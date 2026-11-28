@@ -6,18 +6,23 @@ import { EncartOutils } from "@/components/outils/encart-outils";
 import { Article } from "@/components/coquille-legale";
 import { CartesOffresPubliques } from "@/components/cartes-offres-publiques";
 import { REGIME_TVA } from "@/lib/editeur";
-import { badgeEssai, dureeEssai, etiquetteTaxes, euros, mentionTaxesPubliques, montantAbonnementUnique } from "@/lib/tarifs";
+import { badgeEssai, dateParis, dureeEssai, etiquetteTaxes, euros, finEssaiInitial, mentionTaxesPubliques, montantAbonnementUnique } from "@/lib/tarifs";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 
 import { clientDeService } from "@/lib/supabase/service";
 import { datePremierPrelevement } from "@/lib/stripe-offres";
 import { jourEnLettres } from "@/lib/delai-retractation";
+import { lireReglageSouscription } from "@/lib/reglage-souscription-serveur";
+import { lireMotifIdentiteEditeur } from "@/lib/garde-souscription-serveur";
+import { configurationStripe } from "@/lib/stripe";
+import { nouvellesSouscriptionsFermees } from "@/lib/verrou-pilote";
 
 export const revalidate = 3600;
 
 const TTC = etiquetteTaxes("ttc", REGIME_TVA);
 const avec = (e: string | null) => (e ? ` ${e}` : "");
-const dateExemple = datePremierPrelevement("2027-01-27", Date.parse("2026-11-27T12:00:00+01:00"));
+const ouvertureExemple = new Date("2026-11-27T12:00:00+01:00");
+const dateExemple = datePremierPrelevement(finEssaiInitial(ouvertureExemple), ouvertureExemple.getTime());
 
 export function generateMetadata() {
   return metadonneesPubliques({
@@ -31,16 +36,16 @@ const AIDE_SOUSCRIPTION = "Consultez « Mon abonnement » dans votre espace pour
 
 async function EtatSouscriptions() {
   await connection();
-  const reglages = await clientDeService()?.from("supervision_identite")
-    .select("souscriptions_payantes_ouvertes").eq("singleton", true).maybeSingle();
-  const ventesOuvertes = reglages?.data?.souscriptions_payantes_ouvertes;
-  return (
-    <p className="mt-4">{ventesOuvertes === true
-      ? "Les souscriptions sont ouvertes. Dans votre espace, choisissez le paiement mensuel ou annuel dans « Mon abonnement »."
-      : ventesOuvertes === false
-        ? "Les souscriptions sont fermées pour le moment. Vous pouvez commencer votre essai."
-        : AIDE_SOUSCRIPTION}</p>
-  );
+  const db = clientDeService();
+  if (!db || process.env.GERIMMO_MODE !== "commercial" || !REGIME_TVA || !configurationStripe().pret) {
+    return <p className="mt-4">{AIDE_SOUSCRIPTION}</p>;
+  }
+  const reglage = await lireReglageSouscription(db);
+  const ouverts = !nouvellesSouscriptionsFermees(reglage.ventesOuvertes)
+    && !await lireMotifIdentiteEditeur(db, false, true, true, reglage);
+  return <p className="mt-4">{ouverts
+    ? "Les souscriptions sont ouvertes. Dans votre espace, choisissez le paiement mensuel ou annuel dans « Mon abonnement »."
+    : AIDE_SOUSCRIPTION}</p>;
 }
 
 export default function PageTarifs() {
@@ -62,7 +67,7 @@ export default function PageTarifs() {
           <p className="public-note">{mentionTaxes}</p>
           <section className="offre-publique mx-auto mt-8 max-w-2xl">
             <h2 id="exemples-prelevement">Exemples de premier prélèvement</h2>
-            <p className="my-3">Pour un espace ouvert le 27 novembre 2026, avec une souscription ce jour-là et un nombre de biens stable, le premier prélèvement a lieu le {jourEnLettres(dateExemple!)}.</p>
+            <p className="my-3">Pour un espace ouvert le {jourEnLettres(dateParis(ouvertureExemple))}, avec une souscription ce jour-là et un nombre de biens stable, le premier prélèvement a lieu le {jourEnLettres(dateExemple!)}.</p>
             <table aria-labelledby="exemples-prelevement" className="w-full text-left text-sm">
               <thead><tr><th scope="col" className="py-2">Biens</th><th scope="col">Mensuel</th><th scope="col">Annuel</th></tr></thead>
               <tbody>

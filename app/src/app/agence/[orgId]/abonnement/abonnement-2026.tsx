@@ -31,6 +31,7 @@ import {
   FORMULES_PARTICULIER,
   etiquetteTaxes,
   euros,
+  finReouverturePremierBien,
   formuleParCode,
   montantsOffre,
   offreAgence,
@@ -154,8 +155,9 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
   const cadeaux = (cadeauxLus.data ?? []) as { id: string; nature: string; fin: string | null; montant_cents: number; applique_le: string | null }[];
   const accesOffert = enEssai && !ferme && cadeaux.some(c => c.nature === "acces" && c.fin === etat.essai_fin);
   const souscrit = paiement.souscrit;
-  const peutRouvrir = estProprietaire && !traverseeLectureSeule && ferme && enEssai
-    && enGestion === 0 && !souscrit && !fermeture
+  const aidePremierBien = estProprietaire && !traverseeLectureSeule && ferme && enEssai
+    && enGestion === 0 && !souscrit && !fermeture;
+  const peutRouvrir = aidePremierBien
     && (await supabase.rpc("reprise_premier_bien_possible", { p_org: orgId })).data === true;
   // Relecture adverse du 24/10 (I2) : un défaut de paiement encore inscrit sur une souscription terminée. Résiliée pour
   // impayé (ni résiliation demandée, ni rétractation), le statut du contrat ne prouve pas le règlement ou l’annulation de sa facture.
@@ -364,7 +366,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
               {peutSouscrire && (estAgence || enGestion > 0) && " Souscrivez ci-dessous pour reprendre la saisie exactement où vous l’avez laissée."}
             </span>
           </p>
-          {peutRouvrir && <FormulaireReprisePremierBien orgId={orgId} />}
+          {aidePremierBien && <FormulaireReprisePremierBien orgId={orgId} base={base} fin={peutRouvrir ? finReouverturePremierBien() : null} />}
         </div>
       )}
 

@@ -44,3 +44,27 @@ test("la saisie exacte affiche six quantités aux deux tarifs du code", async ({
   }
   await expect(page.locator("main")).not.toContainText(/\b(Solo|Investisseur|Patrimoine)\b|offre de lancement/i);
 });
+
+test("la saisie invalide ne laisse pas le prix d’un autre nombre de biens à l’écran", async ({ page }, info) => {
+  await page.goto("/tarifs");
+  const simulateur = page.getByRole("region", { name: "Simuler mon abonnement" });
+  const nombre = simulateur.getByRole("spinbutton", { name: "Nombre exact de biens" });
+  const prix = simulateur.locator(".offre-prix");
+  for (const invalide of ["0", "-3", "2.5"]) {
+    await nombre.fill(invalide);
+    await expect(nombre).toHaveAttribute("aria-invalid", "true");
+    await expect(simulateur.getByText(/Saisissez un nombre entier de biens/)).toBeVisible();
+    await expect(prix).toHaveCount(0);
+  }
+  if (!process.env.CI) {
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await simulateur.screenshot({ path: info.outputPath(`tarifs-saisie-invalide-${width}.png`), animations: "disabled" });
+    }
+  }
+  await simulateur.getByRole("slider").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(nombre).toHaveValue("2");
+  await expect(nombre).toHaveAttribute("aria-invalid", "false");
+  await expect(prix).toContainText(euros(montantAbonnementUnique(2, "mensuel")));
+});

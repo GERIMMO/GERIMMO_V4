@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
+import { jourEnLettres } from "../src/lib/delai-retractation";
 import { sansSyntheseAlertes } from "./aides";
 import { baseApiFictive } from "./local/base-api-fictive";
 
@@ -40,13 +41,25 @@ test("sur téléphone, un nouvel inscrit peut rouvrir son essai expiré et ajout
   const db = new Client({ connectionString: process.env.SUPALOCAL_DB });
   await db.connect();
   try {
-    await db.query("begin");
-    await db.query("select set_config('gerimmo.systeme','on',true)");
-    await db.query("update public.organizations set essai_fin=public.aujourdhui_paris()-1 where id=$1", [org]);
-    await db.query("commit");
+    const { rows: [{ veille, fin }] } = await db.query<{ veille: string; fin: string }>(
+      "select (public.aujourdhui_paris()-1)::text as veille, (public.aujourdhui_paris()+6)::text as fin",
+    );
+    const simulerFinEssai = async (date: string) => {
+      await db.query("begin");
+      try {
+        await db.query("select set_config('gerimmo.systeme','on',true)");
+        await db.query("update public.organizations set essai_fin=$2 where id=$1", [org, date]);
+        await db.query("commit");
+      } catch (error) {
+        await db.query("rollback");
+        throw error;
+      }
+    };
+    await simulerFinEssai(veille);
     await page.goto(espace + "/abonnement");
     const reprise = page.getByRole("button", { name: "Rouvrir mon espace 7 jours pour ajouter mon premier bien" });
     await expect(reprise).toBeVisible();
+    await expect(page.getByText(`jusqu’au ${jourEnLettres(fin)} inclus`, { exact: false })).toBeVisible();
     await expect(page.getByRole("button", { name: /paiement sécurisé/ })).toHaveCount(0);
     if (!process.env.CI) {
       for (const width of [390, 768, 1440]) {
@@ -57,6 +70,26 @@ test("sur téléphone, un nouvel inscrit peut rouvrir son essai expiré et ajout
     }
     await reprise.click();
     await expect(page).toHaveURL(espace + "/parc/nouveau");
+    // Avance l’horloge du dossier fictif jusqu’à la fin de la réouverture unique.
+    await simulerFinEssai(veille);
+    try {
+      await page.goto(espace + "/abonnement");
+      await expect(reprise).toHaveCount(0);
+      const aide = page.getByRole("link", { name: "Obtenir de l’aide pour ajouter mon premier bien", exact: true });
+      await expect(aide).toBeVisible();
+      if (!process.env.CI) {
+        for (const width of [390, 768, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.screenshot({ path: info.outputPath(`reprise-aide-${width}.png`), fullPage: true, animations: "disabled" });
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+      }
+      await aide.click();
+      await expect(page).toHaveURL(/\/(?:assistance|faq)(?:\?|#|$)/);
+    } finally {
+      await simulerFinEssai(fin);
+    }
+    await page.goto(espace + "/parc/nouveau");
     for (const [nom, valeur] of [["Nom du bien", "Premier logement fictif"], ["Adresse", "9 rue du Test"], ["Code postal", "69003"], ["Ville", "Lyon"], ["Année de construction", "1998"], ["Parties communes", "Hall"], ["Accès internet", "Fibre"]]) {
       await page.getByLabel(nom, { exact: ["Nom du bien", "Adresse"].includes(nom) }).fill(valeur);
     }

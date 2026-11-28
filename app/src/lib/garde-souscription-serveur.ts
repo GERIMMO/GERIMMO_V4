@@ -43,9 +43,10 @@ export async function lireMotifIdentiteEditeur(
   supabase: Client,
   enEssai: boolean,
   nouvelleSouscriptionParticulier = false,
-  premiereSouscription = nouvelleSouscriptionParticulier
+  premiereSouscription = nouvelleSouscriptionParticulier,
+  reglage?: Awaited<ReturnType<typeof lireReglageSouscription>>,
 ): Promise<string | null> {
-  const [{ editeur }, { blocageIdentiteActif, venteSansMediateurLe }] = await Promise.all([lireEditeur(), lireReglageSouscription()]);
+  const [{ editeur }, { blocageIdentiteActif, venteSansMediateurLe }] = await Promise.all([lireEditeur(), reglage ?? lireReglageSouscription()]);
   const contexte: ContexteGarde = { enEssai, blocageIdentiteActif, venteSansMediateurDecidee: Boolean(venteSansMediateurLe), premiereSouscription, nouvelleSouscriptionParticulier };
   // Relecture de la fusion du 25/11/2026 (E-01) : la comparaison avec l'identité archivée vaut pour TOUTE première
   // souscription, agence comprise (elle ne valait que pour un particulier, reste du temps où elle portait sur le

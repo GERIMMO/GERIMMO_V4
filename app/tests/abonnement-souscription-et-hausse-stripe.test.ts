@@ -538,6 +538,13 @@ it.skipIf(!urlBaseReprise)("rouvre l’essai réel en base, refuse zéro bien, p
     etatOrganisation(false, await relireEtat(), fin);
     expect((await issue(demarrerAbonnement(ORG, {}, souscrire()))).url).toMatch(/^https:\/\/checkout\.stripe\.test/);
     expect(ouvertes()).toHaveLength(1);
+    const { rows: [{ trial_end: trialEnd }] } = await db.query<{ trial_end: string }>(
+      "select extract(epoch from (($1::date + 1)::timestamp at time zone 'Europe/Paris'))::bigint::text as trial_end", [fin],
+    );
+    expect(faux.etat.creations).toHaveLength(1);
+    expect(faux.etat.creations[0].params).toMatchObject({
+      mode: "subscription", subscription_data: { trial_end: Number(trialEnd) },
+    });
     const preuve = m.serviceRpc.mock.calls.find(([nom]) => nom === "abonnement_geste_consigner");
     expect(preuve?.[1]).toMatchObject({
       p_details: { montant_cents: 599, periodicite: "mensuel", premier_prelevement_differe: true },

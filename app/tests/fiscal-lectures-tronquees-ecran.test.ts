@@ -302,3 +302,49 @@ describe("Justificatifs des lignes de la 2044", () => {
     expect(texte).not.toContain("Loyers bruts encaissés hors charges");
   });
 });
+
+describe("Lecture des justificatifs et quote-part affichée", () => {
+  it("signale le plafond des justificatifs sans proposer un rechargement", async () => {
+    const tables = dossier();
+    tables.ecritures_factures_fourniture = Array.from({ length: 1000 }, (_, i) => ({
+      ecriture_id: "loyer1", paiement_id: `paiement-${i}`,
+    }));
+    poser(tables);
+    const texte = await page();
+    expect(texte).toContain("la lecture des justificatifs a atteint la limite de 1 000 lignes et peut être incomplète");
+    expect(texte).not.toContain("Rechargez la page");
+    expect(texte).toContain("2 340,00 €");
+  });
+
+  it("marque chaque opération Justificatifs non lus après une erreur de lecture", async () => {
+    poser(dossier(), { ecritures_factures_fourniture: "panne" });
+    const texte = await page();
+    expect(texte.match(/Justificatifs non lus/g)).toHaveLength(4); // Trois loyers et la régularisation 230.
+    expect(texte).not.toContain("Aucun justificatif consultable pour ce calcul.");
+    expect(texte).not.toContain("limite de 1 000 lignes");
+    expect(texte).toContain("2 340,00 €");
+  });
+
+  it("affiche la quote-part de 50 % par opération, le sous-total arrondi et les liens de l’indivisaire", async () => {
+    const tables = dossier();
+    tables.fiscal_exercices_lots = [{ ...exercice, periodes: [{ debut: "2026-01-01", fin: "2026-12-31", quote_part: 50, regime: "nu" }] }];
+    tables.ecritures.push(
+      piece("travaux-a", { montant: 10.01, libelle: "Entretien A" }),
+      piece("travaux-b", { montant: 10.01, libelle: "Entretien B" }),
+    );
+    tables.fiscal_qualifications_ecritures.push(qualification("travaux-a"), qualification("travaux-b"));
+    tables.intervention_facture_reglements = ["a", "b"].map(id => ({ ...o, ecriture_id: `travaux-${id}`, facture_id: `facture-${id}` }));
+    tables.intervention_factures = ["a", "b"].map(id => ({ ...o, id: `facture-${id}`, document_id: `doc-${id}` }));
+    tables.documents = ["a", "b"].map(id => ({ ...o, id: `doc-${id}`, titre: `Facture ${id}`, purged_at: null, storage_path: `${id}.pdf` }));
+    poser(tables);
+
+    const html = renderToStaticMarkup(await PageRecap({
+      params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2026" }),
+    }));
+    const texte = texteDe(html);
+    expect(texte.match(/Montant retenu 10,01 € × 50 % = 5,01 €/g)).toHaveLength(2);
+    expect(texte).toContain("Sous-total confirmé 20,02 € · Votre quote-part après arrondi 10,01 €");
+    expect(html).toContain('href="/espace/org/documents/doc-a/fichier"');
+    expect(html).toContain('href="/espace/org/documents/doc-b/fichier"');
+  });
+});

@@ -1,4 +1,4 @@
-import { lireJustificatifs2044, type Justificatif2044 } from "@/lib/justificatifs-2044";
+import { lireJustificatifs2044 } from "@/lib/justificatifs-2044";
 import { biensDuPerimetre, dansPerimetreFinancier } from "@/lib/finances";
 import { lireEntitesPatrimoine } from "@/lib/entites-patrimoine";
 import Link from "next/link";
@@ -380,8 +380,12 @@ export async function RecapitulatifFiscal(props: {
         </Card>
       )}
 
-      {justificatifs.incomplet && <p role="status" className="loc-carte text-sm">
-        Certains justificatifs n’ont pas pu être lus. Rechargez la page avant de vérifier les montants.
+      {justificatifs.erreur && <p role="status" className="loc-carte text-sm">
+        Certains justificatifs n’ont pas pu être lus. Rechargez la page pour les consulter.
+      </p>}
+      {justificatifs.tronquee && <p role="status" className="loc-carte text-sm">
+        La liste des pièces peut être incomplète car {phraseLimiteAtteinte(["des justificatifs"])}.
+        Signalez-le depuis Aide et retours.
       </p>}
       {!anneeVide && (
         <>
@@ -390,7 +394,7 @@ export async function RecapitulatifFiscal(props: {
             description="Lignes 211 à 213 confirmées. Les loyers proviennent des composantes historiques conservées ou d’une qualification justifiée. Les provisions récupérées restent hors recettes imposables. Les recettes anciennes non démontrées restent à compléter."
             rubriques={recettes}
             ventile={recap.ventile}
-            justificatifs={justificatifs.parEcriture}
+            justificatifs={justificatifs}
             nomsLots={nomsLots}
           />
           {/* L'organisation parle, pas la marque de l'outil (24/09) : l'espace
@@ -400,7 +404,7 @@ export async function RecapitulatifFiscal(props: {
             description="Les seules dépenses qualifiées sont comptées. Ligne 229 : provisions éligibles effectivement versées, sans retirer les charges récupérables de cette même année. Ligne 230 : régularisation de l’année précédente, retranchée du total des charges. Les intérêts nécessitent leurs pièces ; le forfait 222 reste à compléter séparément."
             rubriques={charges}
             ventile={recap.ventile}
-            justificatifs={justificatifs.parEcriture}
+            justificatifs={justificatifs}
             nomsLots={nomsLots}
           />
         </>
@@ -497,7 +501,7 @@ function TableauRubriques({
   description: string;
   rubriques: ReturnType<typeof recapitulatifFiscal>["rubriques"];
   ventile: boolean;
-  justificatifs: Map<string, Justificatif2044[]>;
+  justificatifs: Awaited<ReturnType<typeof lireJustificatifs2044>>;
   nomsLots: Map<string, string>;
 }) {
   return (
@@ -526,7 +530,7 @@ function TableauRubriques({
                   </p> : <ul className="space-y-3">
                     {r.detail.map((c, i) => {
                       const e = "ecriture" in c ? c.ecriture : null;
-                      const liens = e?.id ? justificatifs.get(e.id) ?? [] : [];
+                      const liens = e?.id ? justificatifs.parEcriture.get(e.id) ?? [] : [];
                       const lot = "lotId" in c ? c.lotId : e?.lot_id;
                       return <li key={e?.id ?? lot ?? i} className="rounded-lg border border-border p-3 [overflow-wrap:anywhere]">
                         <p className="font-medium">{e ? `${e.date_piece} · ${e.libelle || e.categorie}` : nomsLots.get(lot ?? "") ?? "Régularisation du logement"}</p>
@@ -536,12 +540,15 @@ function TableauRubriques({
                           {c.nonVentile ? ` et ${eur(c.nonVentile)} restant à répartir` : ""}.
                         </p>}
                         <p>Montant retenu {eur(c.montant)}
-                          {ventile && <> × {c.quotePart.toLocaleString("fr-FR")} %</>}
+                          {ventile && <> × {c.quotePart.toLocaleString("fr-FR")} % = {eur(c.montant * c.quotePart / 100)}</>}
                         </p>
                         {c.justification && <p className="text-muted-foreground">{c.justification}</p>}
                         {liens.length ? <ul>{liens.map(l => <li key={l.href}>
                           <a className="inline-flex min-h-11 items-center underline" href={l.href}>{l.titre}</a>
-                        </li>)}</ul> : <p className="text-muted-foreground">Aucun justificatif consultable pour ce calcul.</p>}
+                        </li>)}</ul> : !justificatifs.erreur && <p className="text-muted-foreground">
+                          {justificatifs.tronquee ? "Liste de justificatifs incomplète." : "Aucun justificatif consultable pour ce calcul."}
+                        </p>}
+                        {justificatifs.erreur && <p className="text-muted-foreground">Justificatifs non lus</p>}
                       </li>;
                     })}
                   </ul>}

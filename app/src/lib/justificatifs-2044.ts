@@ -74,8 +74,10 @@ export async function lireJustificatifs2044(
     }
     parEcriture.set(ecriture.id, liens);
   }
+  const lectures = [avis, fournitures, interventions, quittances, paiements, factures, documents];
   return {
     parEcriture,
-    incomplet: [avis, fournitures, interventions, quittances, paiements, factures, documents].some(l => l.error || l.tronquee),
+    erreur: lectures.some(l => l.error),
+    tronquee: lectures.some(l => l.tronquee),
   };
 }

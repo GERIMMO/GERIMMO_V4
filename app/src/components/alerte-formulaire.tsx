@@ -27,7 +27,7 @@ export function AlerteFormulaire({
     ref.current?.focus();
   }, [signal]);
   return (
-    <p ref={ref} role="alert" data-alerte="erreur" tabIndex={-1} className={className}>
+    <p ref={ref} role="alert" data-alerte={children ? "erreur" : undefined} tabIndex={-1} className={className}>
       {children}
     </p>
   );

@@ -183,3 +183,11 @@ mot pour mot :
   [#364](https://github.com/GERIMMO/GERIMMO_V4/pull/364) fusionnée en squash (`main` `8f2e6178`) après deux relectures
   et la CI n° 46068873262 verte sans reprise sur `48f84a6e`. **Publication non autorisée à ce stade** (la demande
   « Fusionne et publie » n'a reçu que « Fusionne »).
+- **Relecture des 11 PR des missions, 28/11.** Réponses de Claude aux questions de Codex transmises par le dirigeant avec
+  les messages de correction (`livrables/CORRECTIONS-CODEX-2026-11-28.md`) ; elles valent décision une fois envoyées.
+  Point n° 3 corrigé par Claude avant réponse : la PR CAF #367 ne se fusionne pas en l'état ; décision proposée n° 11 :
+  rattacher chaque versement CAF au mois qu'il couvre (migration).
+- **Fusion de la PR #365 (guide de décembre), 28/11**, texte reçu mot pour mot : « Fusionne » (réponse à « répondez
+  « Fusionne 365 » ») → PR [#365](https://github.com/GERIMMO/GERIMMO_V4/pull/365) sortie du brouillon puis fusionnée
+  en squash (`main` `74019c97`), CI n° 46079184585 verte sans reprise sur `03cbba23`. Document seul : aucune publication
+  nécessaire. La mise à jour du guide sur les trois rappels viendra dans une nouvelle petite PR.

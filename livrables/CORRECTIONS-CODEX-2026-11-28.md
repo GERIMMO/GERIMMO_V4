@@ -5,19 +5,17 @@ sécurité (un relecteur indépendant, puis Claude sur les points d'argent et de
 **conversation Codex qui a fait la PR**. En les envoyant, le dirigeant valide les réponses de Claude aux questions de
 Codex.
 
-Ordre de fusion prévu : #365 d'abord ; #369 avant #372 (même manifeste de migrations) ; #366 seulement pendant la séance
+Ordre de fusion prévu : #365 (fusionnée le 28/11, `74019c97`) ; #369 avant #372 (même manifeste de migrations) ; #366 seulement pendant la séance
 de bascule des secrets avec le dirigeant ; #375 en dernier.
 
-## PR 365 | Mission 8 — Guide de décembre | pret
+## PR 365 | Mission 8 — Guide de décembre (fusionnée) | pret
 
 ```
-Relecture de la PR #365 par Claude : le guide est juste, aucune correction de fond.
+La PR #365 est fusionnée dans main (74019c97). Merci.
 
-Décision du dirigeant sur ta question : pour les trois rappels (rendez-vous d'intervention, invitation de locataire, demande de report), l'action de départ suffit, sans accord distinct de l'espace. On les ouvre un par un, dans l'ordre du tableau, comme pour les deux premiers.
+Décision du dirigeant sur ta question : pour les trois rappels (rendez-vous d'intervention, invitation de locataire, demande de report), l'action de départ suffit, sans accord distinct de l'espace. On les ouvre un par un, dans l'ordre du tableau, comme les deux premiers.
 
-Mets le guide à jour en ce sens : retire la consigne « Laissez les lignes 3 à 5 fermées tant que… » et garde le contrôle après chaque ouverture.
-
-Puis CI verte sans relance sur la nouvelle tête, et sors la PR du brouillon.
+Ouvre une nouvelle petite PR, partie de main à jour, qui met livrables/DECEMBRE-PAS-A-PAS.md à jour en ce sens : retire la consigne « Laissez les lignes 3 à 5 fermées tant que… » et garde le contrôle après chaque ouverture. Document seul. CI verte sans relance, puis donne-moi le numéro de PR.
 ```
 
 ## PR 366 | Mission 7 — Secrets et restauration | corriger

@@ -8503,3 +8503,8 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Fait vérifié : le dépôt GitHub GERIMMO/GERIMMO_V4 est **public**. À traiter avec le dirigeant (séance secrets).
 - Messages de correction : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, et page mobile « Missions Codex Gerimmo ».
 - Ordre de fusion : #365 ; #369 avant #372 (manifeste de migrations) ; #366 pendant la séance de bascule ; #375 en dernier.
+
+## [2026-11-28] decision | PR #365 fusionnée (guide de décembre)
+
+- « Fusionne » → #365 fusionnée (`main` `74019c97`). Document seul, pas de publication. Le message de correction de #365
+  devient une demande de petite PR (trois rappels : l'action de départ suffit).

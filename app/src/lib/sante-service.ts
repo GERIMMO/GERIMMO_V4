@@ -492,7 +492,7 @@ export function etatTaches(
         ...t,
         etat: age > MARGES[t.periodicite] ? "retard" : "non_configuree",
         le: d.le,
-        bilan: "service non configuré ou en mode essai : la passe n'a rien traité — voir les connexions ci-dessus",
+        bilan: "Service non configuré : ce passage n’a rien traité. Voir les connexions.",
       };
     }
     const etat: EtatTache = enEchec ? "echec" : age > MARGES[t.periodicite] ? "retard" : "ok";
@@ -594,8 +594,16 @@ export type PassageDeMission = { mission: string; debut: string; fin: string | n
 
 /** Le bilan d'un passage : celui qu'il a gardé, sinon la ligne de journal de sa tâche pendant le passage. */
 export function bilanDuPassage(p: { mission: string; debut: string; fin: string | null; bilan: unknown }, journaux: LigneJournal[]): unknown {
-  if (p.bilan && typeof p.bilan === "object") return p.bilan;
   const debut = new Date(p.debut).getTime(), fin = p.fin ? new Date(p.fin).getTime() : debut + HEURE;
+  if (p.bilan && typeof p.bilan === "object") {
+    if (p.mission === "signatures" || p.mission === "abonnements") {
+      const nonConfiguree = journaux.some(l => l.evenement === `tache_${p.mission}`
+        && (l.details as { non_configuree?: boolean } | null)?.non_configuree === true
+        && Date.parse(l.created_at) >= debut && Date.parse(l.created_at) <= fin);
+      if (nonConfiguree) return { ...p.bilan, non_configuree: true };
+    }
+    return p.bilan;
+  }
   const ligne = journaux.find((l) => l.evenement === `tache_${p.mission}` && new Date(l.created_at).getTime() >= debut - 1000 && new Date(l.created_at).getTime() <= fin + 60_000);
   return ligne?.details ?? null;
 }

@@ -76,11 +76,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
     );
   }
   const estResponsable = ROLES_RESPONSABLES.includes(role);
-  // L'assistant propose l'automatisation au bon moment (audit du 20/09) : dès
-  // qu'un lot est loué et qu'un des trois envois automatiques est éteint, il
-  // le dit — une fois par écran, un lien, jamais un geste à la place du
-  // responsable. Les réglages se lisent ici parce que `verifierAccesEspace`
-  // ne les porte pas.
+  const peutReglerLesEnvois = estResponsable && !traverseeLectureSeule;
   const [reglagesEnvoi, envoisProposes] = await Promise.all([
     supabase.from("organizations")
       .select("quittances_envoi_auto, appels_envoi_auto, relances_envoi_auto")
@@ -207,9 +203,6 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   );
   const nomsLots = new Map(lotsActifs.map((l) => [l.id, { nom: l.nom, bienId: l.bien_id }]));
   const nbLoues = lotsActifs.filter((l) => l.etat === "loue" || l.etat === "preavis").length;
-  // L'assistant propose l'automatique dès qu'un lot est loué ; le parcours de
-  // démarrage ne le redit pas sur le même écran.
-  const assistantProposeAutomatique = estResponsable && !traverseeLectureSeule && nbLoues > 0 && reglagesEnvoi.data?.quittances_envoi_auto === false;
   const enPreparation = lotsActifs.filter((l) => l.etat === "brouillon");
   // Vide, la carte « Lots en préparation » ne s'affiche pas ; un échec de
   // lecture, lui, se dit toujours (voir LectureImpossible).
@@ -429,7 +422,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           <ParcoursDemarrage
             supabase={supabase}
             orgId={orgId}
-            automatiqueProposeAilleurs={assistantProposeAutomatique}
+            automatiqueProposeAilleurs={peutReglerLesEnvois}
           />
         </div>
       )}
@@ -547,7 +540,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
         </div>
 
         <CanauxAccueilAgence base={base} reglages={reglagesEnvoi.error ? null : reglagesEnvoi.data}
-          envois={envoisProposes} peutRegler={estResponsable && !traverseeLectureSeule} />
+          envois={envoisProposes} peutRegler={peutReglerLesEnvois} />
 
         {planIllisible ? (
           <div className="p-4">

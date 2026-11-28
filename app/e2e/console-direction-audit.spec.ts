@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { Client } from "pg";
 import { debordementHorizontal, entrerDansEspace, sansSyntheseAlertes } from "./aides";
+import { baseApiFictive } from "./local/base-api-fictive";
 
 async function capturer(page: Page, ecran: string, dossier: string) {
   for (const largeur of [390, 768, 1440]) {
@@ -49,6 +52,38 @@ test.describe("Direction", () => {
     await page.getByRole("link", { name: "Voir les prospects" }).click();
     await expect(page.getByRole("heading", { name: "Prospects et prochaines actions" })).toBeVisible();
   });
+
+  test("signale une échéance en retard et laisse le portefeuille accessible dans un volet", async ({ page }, info) => {
+    const cible = process.env.SUPALOCAL_DB;
+    baseApiFictive(cible);
+    const db = new Client({ connectionString: cible });
+    const id = randomUUID();
+    await db.connect();
+    try {
+      const { rows: [superviseur] } = await db.query<{ id: string }>(
+        "select id from public.accounts where email = 'superadmin@example.com'",
+      );
+      expect(superviseur).toBeDefined();
+      await db.query("select set_config('request.jwt.claim.sub', $1, false)", [superviseur.id]);
+      await db.query(`insert into public.supervision_prospects (id, nom, email, origine, echeance, prochaine_action)
+        values ($1, 'Prospect fictif : échéance passée', 'prospect-direction@example.test', 'formulaire',
+          date '2000-01-01', 'Prévoir un rappel')`, [id]);
+      await page.goto("/admin/territoire");
+      const echeance = page.getByRole("heading", { name: "Échéance la plus proche" }).locator("..");
+      await expect(echeance.getByRole("link", { name: /Prospect fictif/ })).toContainText("En retard");
+      await expect(echeance.getByRole("link", { name: /actions? en retard/i })).toHaveAttribute("href", /retard=1/);
+      await expect(page.getByText(/Une demande peut concerner l’assistance ou des données personnelles/)).toBeVisible();
+      const portefeuille = page.getByText("Derniers espaces créés et chiffres clés", { exact: true });
+      await expect(portefeuille.locator("..")).not.toHaveAttribute("open", "");
+      await capturer(page, "priorites-commerciales", info.outputPath("."));
+      await portefeuille.click();
+      await expect(page.getByText("Propriétaires bailleurs", { exact: true })).toBeVisible();
+      await expect(portefeuille.locator("..").getByRole("link", { name: /Ouvrir la fiche/ }).first()).toBeVisible();
+    } finally {
+      await db.query("delete from public.supervision_prospects where id = $1", [id]);
+      await db.end();
+    }
+  });
 });
 
 test.describe("Agence", () => {
@@ -64,5 +99,19 @@ test.describe("Agence", () => {
     await canaux.getByRole("link", { name: "Régler l’envoi des quittances" }).click();
     await expect(page).toHaveURL(/\/profil#quittances$/);
     await expect(page.locator("#pr-envoi-auto")).toBeVisible();
+  });
+});
+
+test.describe("Agent", () => {
+  test.use({ storageState: path.join(__dirname, ".auth", "agent.json") });
+
+  test("l’agent lit les canaux sans lien de réglage ni envoi groupé", async ({ page }, info) => {
+    await entrerDansEspace(page, "agence");
+    const canaux = page.getByRole("region", { name: "Canaux d’envoi des loyers" });
+    await expect(canaux.getByRole("heading", { name: "Quittances" })).toBeVisible();
+    await expect(canaux.getByRole("link", { name: /Régler l’envoi/ })).toHaveCount(0);
+    await expect(canaux.getByText(/Envoi manuel groupé/)).toHaveCount(0);
+    await expect(canaux.getByRole("link", { name: "Consulter les impayés" })).toBeVisible();
+    await capturer(page, "accueil-agent", info.outputPath("."));
   });
 });

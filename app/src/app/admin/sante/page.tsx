@@ -115,13 +115,13 @@ export default async function PageSante() {
   // journal, une seule fenêtre, un seul chiffre.
   const maintenant = new Date();
   const [sante, orgs, passagesRelais, succes] = await Promise.all([
-    chargerSante(supabase, process.env, manquants.length),
+    chargerSante(supabase, process.env, manquants.length, maintenant),
     supabase
       .from("organizations")
       .select("status, quittances_envoi_auto, appels_envoi_auto, relances_envoi_auto"),
     // Incident du 12 au 19/11 : l'alerte e-mail de 5 h n'est plus le seul signal de son propre échec.
     lirePassagesRelais(supabase),
-    lireSuccesTraitements(supabase),
+    lireSuccesTraitements(supabase, maintenant),
   ]);
 
   const { configuration, taches, cycleMensuel: cycle } = sante;

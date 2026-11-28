@@ -1,10 +1,11 @@
-import { formaterDate } from '@/lib/ged';
+import { aujourdhuiParis, formaterDate } from '@/lib/ged';
+import { LIBELLES_STATUT_ORGANISATION } from '@/lib/libelles';
 import {SuiviProspects} from "./prospects";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from 'next/link';
 import {appliquerEtudes,type EtudeTerritoriale} from '@/lib/etudes-territoriales';
 import {FormulaireEtude} from './etude';
-import { ArrowRight, ArrowUpRight, Inbox, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock3, Inbox, MapPin, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { formaterDateParis } from '@/lib/heure-paris';
 import base from '../repertoires.module.css';
 import styles from '../pilotage.module.css';
@@ -32,7 +33,8 @@ function sourcePublique(url?: string) {
 export default async function PageTerritoire({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}) {
   const p=await searchParams;
   const supabase = await createClient();
-  const [orgs, biens, lots, baux, passes, erreurs, bugs, donneesMarche, etudes, demandes, echeance] = await Promise.all([
+  const aujourdhui = aujourdhuiParis();
+  const [orgs, biens, lots, baux, passes, erreurs, bugs, donneesMarche, etudes, demandes, echeance, retards] = await Promise.all([
     lireTerritoire(supabase, 'organizations', 'id,name,type,status,postal_code,created_at'),
     lireTerritoire(supabase, 'biens', 'id,organization_id,postal_code'),
     lireTerritoire(supabase, 'lots', 'id,bien_id,etat'),
@@ -46,6 +48,8 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
     supabase.from('supervision_prospects').select('id,nom,echeance,prochaine_action')
       .not('etape', 'in', '(gagne,perdu)').not('echeance', 'is', null)
       .order('echeance').order('id').limit(1).maybeSingle(),
+    supabase.from('supervision_prospects').select('id', {count:'exact', head:true})
+      .not('etape', 'in', '(gagne,perdu)').lt('echeance', aujourdhui),
   ]);
   const echec = [orgs.error, biens.error, lots.error, baux.error].some(Boolean);
   const empreinte = empreinteParDepartement({ organisations: (orgs.data ?? []) as LigneOrganisation[], biens: (biens.data ?? []) as LigneBien[], lots: (lots.data ?? []) as LigneLot[], baux: (baux.data ?? []) as LigneBail[] });
@@ -87,6 +91,14 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
     { titre: 'Marché locatif documenté', valeur: marcheDocumente, detail: 'départements · données INSEE', accent: marcheDocumente === 0 ? 'ambre' : '' },
     { titre: 'Réseau vérifié', valeur: reseauVerifie, detail: 'départements dont la couverture est connue', accent: reseauVerifie === 0 ? 'ambre' : '' },
   ];
+  const organisations = (orgs.data ?? []) as (LigneOrganisation & { name: string; created_at: string })[];
+  const derniersEspaces = organisations.toSorted((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
+  const indicateurs = [
+    { titre: 'Demandes à qualifier', valeur: demandes.error ? '—' : demandes.count ?? 0, detail: 'Contacts du site en attente', icone: Inbox, couleur: 'ambre' },
+    { titre: 'Propriétaires bailleurs', valeur: orgs.error ? '—' : organisations.filter(o => o.type === 'proprietaire_direct').length, detail: 'Espaces enregistrés, tous statuts', icone: UserRound, couleur: 'vert' },
+    { titre: 'Espaces en essai', valeur: orgs.error ? '—' : organisations.filter(o => o.status === 'essai').length, detail: 'Propriétaires et agences', icone: Clock3, couleur: 'bleu' },
+    { titre: 'Départements présents', valeur: echec ? '—' : empreinte.lignes.length, detail: 'Présence du parc immobilier', icone: MapPin, couleur: 'bleu' },
+  ];
 
   return <main className={base.page}>
     <header className={base.header}><div><TitreEcran rubrique="territoire">Développement commercial</TitreEcran><p className={base.subtitle}>Les demandes à examiner, vos espaces clients et les territoires à explorer.</p></div><div className={styles.actions}><Link href="/admin/clients" className="btn-secondaire"><Users size={15} aria-hidden="true"/>Utilisateurs</Link><Link href="/admin/devis" className="btn-secondaire"><Inbox size={16} aria-hidden="true"/>Demandes de contact</Link></div></header>
@@ -100,16 +112,21 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
           </Link>)}
         </>}
         <Link href="/admin/devis" className={styles.link}>Examiner les demandes <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        <p className={styles.note}>Une demande peut concerner l’assistance ou des données personnelles. Une demande n’est pas une inscription.</p>
       </section>
       <section className={styles.panel}>
         <h2>Échéance la plus proche</h2>
         {echeance.error ? <p role="alert">L’échéance est indisponible.</p> : echeance.data ? (
           <Link href={`/admin/territoire/prospects/${echeance.data.id}`} className={styles.contentRow}>
             <strong>{formaterDate(echeance.data.echeance)}</strong>
+            {echeance.data.echeance && echeance.data.echeance < aujourdhui && <span className="puce puce-rouge">En retard</span>}
             <span className="break-words">{echeance.data.nom}</span>
             <small className="break-words">{echeance.data.prochaine_action ?? 'Ouvrir le dossier'}</small>
           </Link>
         ) : <p>Aucune échéance prévue pour les prospects en cours.</p>}
+        {retards.error ? <p role="alert">Le nombre d’actions en retard est indisponible.</p> : retards.count ?
+          <Link href="/admin/territoire?suivi=1&retard=1#prospects" className={styles.link}>{pluriel(retards.count, 'action en retard', 'actions en retard')}</Link> :
+          <p>Aucune action en retard.</p>}
       </section>
       <section className={styles.panel}>
         <h2>Suivi</h2>
@@ -121,6 +138,28 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
       </section>
     </div>
     {(p.suivi || p.qProspect || p.etapeProspect || p.retard || p.pageProspects || p.opposition) && <SuiviProspects p={p}/>}
+    <details className={styles.panel}>
+      <summary className="cursor-pointer text-lg font-semibold">Derniers espaces créés et chiffres clés</summary>
+      <div className={`${base.stats} mt-3`}>
+        {indicateurs.map(t => <div key={t.titre} className={base.stat} data-tone={t.couleur}>
+          <span className={base.statIcon}><t.icone size={19} aria-hidden="true" /></span>
+          <strong>{t.valeur}</strong><span>{t.titre}</span><small>{t.detail}</small>
+        </div>)}
+      </div>
+      {orgs.error ? <p role="alert" className="err">Les espaces sont momentanément indisponibles.</p> :
+        derniersEspaces.length === 0 ? <p>Aucun espace client enregistré.</p> :
+          <div className={styles.columns}>
+            {derniersEspaces.map(o => <Link key={o.id} href={`/admin/organisations/${o.id}`} className={styles.contentRow}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <strong className="break-words">{o.name}</strong>
+                <span className={base.badge} data-tone={o.status === 'essai' ? 'ambre' : o.status === 'active' ? 'vert' : 'gris'}>{LIBELLES_STATUT_ORGANISATION[o.status] ?? o.status}</span>
+              </div>
+              <small>{o.type === 'proprietaire_direct' ? 'Propriétaire bailleur' : 'Agence'} · créé le {date(o.created_at)}</small>
+              <span className={styles.link}>Ouvrir la fiche <ArrowUpRight size={14} aria-hidden="true" /></span>
+            </Link>)}
+          </div>}
+      <p className={styles.note}>L’état de l’espace concerne son accès. Un abonnement payé se vérifie dans <Link href="/admin" className="underline">Abonnements et finances</Link>.</p>
+    </details>
     <details className={styles.panel}>
       <summary className="cursor-pointer text-lg font-semibold">Études territoriales</summary>
       <section className={styles.territory} aria-label="Marché et présence territoriale">

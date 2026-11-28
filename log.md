@@ -8486,3 +8486,20 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
     archivé ; un montant illisible d'un loyer à rattacher s'afficherait « NaN € ».
   - Fusion autorisée (« Fusionne ») : `main` `8f2e6178`. Publication : en attente de l'accord du dirigeant.
 - Voir [[Décisions du dirigeant]].
+
+## [2026-11-28] lint | Relecture des 11 PR des missions de l'audit (#365 à #375)
+
+- Les 11 PR sont arrivées le 27-28/11, CI verte sur chaque tête. Relecture : un relecteur indépendant par PR ; Claude en
+  second relecteur sur l'argent, le juridique et la sécurité (#366, #367, #368, #369, #371, #372), et seul sur #365.
+- **Prête** : #365 (guide de décembre). **Corrections mineures** : #371 (fiscalité, annexes des contrats types relues sur
+  Légifrance le 28/11 : courriel « (facultatif) »), #374 (console), #375 (visuel ; aucun fichier partagé avec les autres
+  PR). **Corrections importantes** : #367 (quittance CAF : « Dont aide… » et imputation par date de paiement, qui
+  reproduit AUD-007 quand la CAF paie après le loyer suivant), #368 (« À recevoir » de l'artisan sans les clients
+  extérieurs, test inversé, avenant ignoré, deux prochaines actions), #373 (export complet en échec au-delà de ~6 000
+  lots, fichiers comptés deux fois, doublons sensibles à la casse). **Autres corrections** : #366 (garde des secrets
+  sans contrôle des déclencheurs, guide de bascule à réordonner), #369 (/tarifs « ouvertes » sans la garde du
+  paiement), #370 (captures de démonstration non présentables), #372 (colocataire parti vu comme « bail pas encore
+  actif », actions d'occupant encore possibles).
+- Fait vérifié : le dépôt GitHub GERIMMO/GERIMMO_V4 est **public**. À traiter avec le dirigeant (séance secrets).
+- Messages de correction : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, et page mobile « Missions Codex Gerimmo ».
+- Ordre de fusion : #365 ; #369 avant #372 (manifeste de migrations) ; #366 pendant la séance de bascule ; #375 en dernier.

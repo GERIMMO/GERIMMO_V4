@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import styles from "./console-direction.module.css";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { premierPlan } from "@/lib/use-fenetre-modale";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GROUPES_SUPERVISION, RUBRIQUES, ongletActif, rubriqueActive } from "@/lib/rubriques-supervision";
 import { LayoutDashboard, Users, ShieldCheck, Megaphone, PanelsTopLeft, History, Settings2, Menu, X, Search, ClipboardCheck, Files, Wrench, MessagesSquare, Wallet, TrendingUp, Workflow, CalendarClock, Activity, BookOpen } from "lucide-react";
@@ -15,17 +16,35 @@ const ICONES = { bureau: LayoutDashboard, decisions: ClipboardCheck, "comptes-re
 // contenu (logo, « Menu supervision », recherche/alertes). Le bouton du menu
 // vit désormais DANS la barre haute ; le panneau s'ouvre dessous. L'état est
 // partagé par ce contexte entre le bouton (bandeau) et le panneau.
-const MenuSupervision = createContext<{ ouvert: boolean; basculer: () => void; fermer: () => void }>({ ouvert: false, basculer: () => {}, fermer: () => {} });
+const MenuSupervision = createContext<{
+  ouvert: boolean;
+  bouton: RefObject<HTMLButtonElement | null>;
+  basculer: () => void;
+  fermer: () => void;
+}>({ ouvert: false, bouton: { current: null }, basculer: () => {}, fermer: () => {} });
 
 export function MenuSupervisionProvider({ children }: { children: ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
-  return <MenuSupervision.Provider value={{ ouvert, basculer: () => setOuvert((o) => !o), fermer: () => setOuvert(false) }}>{children}</MenuSupervision.Provider>;
+  const bouton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!ouvert) return;
+    const surTouche = (evenement: KeyboardEvent) => {
+      if (evenement.key !== "Escape" || evenement.defaultPrevented || !bouton.current?.getClientRects().length) return;
+      if (premierPlan() || document.querySelector('.menu-compte-bouton[aria-expanded="true"]')) return;
+      evenement.preventDefault();
+      setOuvert(false);
+      bouton.current.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [ouvert]);
+  return <MenuSupervision.Provider value={{ ouvert, bouton, basculer: () => setOuvert((o) => !o), fermer: () => setOuvert(false) }}>{children}</MenuSupervision.Provider>;
 }
 
 /** Le bouton du menu, posé dans la barre haute ; visible sous 900 px seulement (classe commune). */
 export function BoutonMenuSupervision() {
-  const { ouvert, basculer } = useContext(MenuSupervision);
-  return <button type="button" className="admin-menu-mobile w-auto! shrink-0" aria-label={ouvert ? "Fermer le menu" : "Menu supervision"} aria-expanded={ouvert} aria-controls="menu-supervision" onClick={basculer}>{ouvert ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}<span className="max-[360px]:sr-only">{ouvert ? "Fermer" : "Menu"}</span></button>;
+  const { ouvert, bouton, basculer } = useContext(MenuSupervision);
+  return <button ref={bouton} type="button" className="admin-menu-mobile w-auto! shrink-0" aria-label={ouvert ? "Fermer le menu" : "Menu supervision"} aria-expanded={ouvert} aria-controls="menu-supervision" onClick={basculer}>{ouvert ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}<span className="max-[360px]:sr-only">{ouvert ? "Fermer" : "Menu"}</span></button>;
 }
 
 /** La colonne latérale : toujours là sur ordinateur ; au téléphone, seulement quand le menu est ouvert (un seul menu dans la page). */
@@ -72,11 +91,11 @@ function Groupes({ artisansEnAttente, decisions, auClic }: { artisansEnAttente: 
 
 /** La navigation de la colonne latérale (ordinateur). */
 export function NavAdmin({ artisansEnAttente = 0, decisions = 0 }: { artisansEnAttente?: number | null; decisions?: number | null }) {
-  const { fermer } = useContext(MenuSupervision);
+  const { bouton, fermer } = useContext(MenuSupervision);
   return <div className="admin-menu-conteneur">
     {/* Au téléphone, la recherche vit dans le menu (audit C26) ; la fenêtre est celle de la barre haute. Le menu se
         replie : le focus passe d'abord au bouton du menu, où la recherche le rendra en se fermant (audit #264, TRV-02). */}
-    <button type="button" className="admin-nav-lien min-[901px]:hidden" onClick={() => { document.querySelector<HTMLElement>('[aria-controls="menu-supervision"]')?.focus(); fermer(); window.dispatchEvent(new Event("gerimmo:ouvrir-recherche")); }}><Search size={18} aria-hidden="true" /><span>Rechercher un client ou un dossier…</span></button>
+    <button type="button" className="admin-nav-lien min-[901px]:hidden" onClick={() => { bouton.current?.focus(); fermer(); window.dispatchEvent(new Event("gerimmo:ouvrir-recherche")); }}><Search size={18} aria-hidden="true" /><span>Rechercher un client ou un dossier…</span></button>
     <Groupes artisansEnAttente={artisansEnAttente} decisions={decisions} auClic={fermer} />
   </div>;
 }

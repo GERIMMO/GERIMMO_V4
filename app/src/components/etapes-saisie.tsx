@@ -76,7 +76,7 @@ export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = tr
     setEtape(i);
     requestAnimationFrame(() => {
       document.getElementById(id)?.focus({ preventScroll: true });
-      root.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      root.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     });
   }
   function suivant() {

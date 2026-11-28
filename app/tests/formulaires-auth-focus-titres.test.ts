@@ -26,6 +26,7 @@ describe("AlerteFormulaire", () => {
 
   it("garde le style d'erreur des formulaires, ou celui qu'on lui donne", () => {
     expect(html).toContain('class="text-sm text-destructive"');
+    expect(html).toContain('data-alerte="erreur"');
     expect(renderToStaticMarkup(createElement(AlerteFormulaire, { className: "x" }, "m"))).toContain('class="x"');
   });
 });

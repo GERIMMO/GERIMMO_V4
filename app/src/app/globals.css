@@ -2785,12 +2785,6 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
 /* La couleur de fond seule s’anime jusqu’à la couleur propre à chaque voile. */
 @keyframes voile-arrive { from { background-color: transparent; } }
 @keyframes jauge-remplit { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes pastille-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  70% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* 1. Les chiffres arrivent en cascade : tuiles du tableau de bord, KPI,
         cartes de l'espace locataire. 50 ms d'écart, six rangs au plus —
@@ -2824,12 +2818,6 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   .barre i {
     transform-origin: left center;
     animation: jauge-remplit 0.6s var(--courbe) 0.1s both;
-  }
-
-  /* 5. Une pastille de compte apparaît d'un petit rebond de taille — le seul
-        « pop » du produit : quelque chose attend. */
-  .coquille-badge {
-    animation: pastille-pop var(--duree) var(--courbe) both;
   }
 
   /* 6. Le geste est pris : un bouton s'enfonce d'un pixel à l'appui. Les
@@ -3308,20 +3296,6 @@ h2 { font-size: 1.3125rem; }
 .outil-barre-succes { background: var(--success); }
 .outil-barre-attention { background: var(--warning); }
 .outil-barre-pale { background: color-mix(in srgb, var(--marque) 30%, var(--filet)); }
-
-.outil-alerte {
-  display: flex;
-  gap: 10px;
-  border-radius: 12px;
-  border: 1px solid;
-  padding: 11px 13px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-.outil-alerte-erreur { background: var(--destructive-soft); border-color: color-mix(in srgb, var(--destructive) 30%, transparent); color: var(--destructive-soft-foreground); }
-.outil-alerte-attention { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); color: var(--warning-soft-foreground); }
-.outil-alerte-info { background: var(--turquoise-doux); border-color: color-mix(in srgb, var(--turquoise) 25%, transparent); color: var(--turquoise-texte); }
-.outil-alerte-succes { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 25%, transparent); color: var(--success-soft-foreground); }
 
 /* « Comment c'est calculé » (repliable) et « Bon à savoir ». */
 .outil-repli {

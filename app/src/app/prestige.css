@@ -219,7 +219,7 @@ body.gerimmo-prestige :is(input, select, textarea, button, a, summary):focus-vis
 }
 .gerimmo-prestige :is(label, [data-slot="label"]) { font-size: 12px; font-weight: 600; }
 .gerimmo-prestige :is(.btn-or, .btn-secondaire, .bouton-gerimmo, [data-slot="button"]) {
-  min-height: 44px;
+  min-height: var(--cible-tactile);
   height: auto;
   border-radius: var(--rayon-bouton);
   padding: 10px 18px;
@@ -231,9 +231,9 @@ body.gerimmo-prestige :is(input, select, textarea, button, a, summary):focus-vis
   box-shadow: none;
 }
 /* Action principale : bleu nuit partout (Design System « Maison »). La charte d'une agence pose --bouton-principal. */
-.gerimmo-prestige .btn-or { background: var(--bouton-principal, var(--marque)); color: var(--sur-bouton-principal, #fff); border-color: var(--bouton-principal, var(--marque)); }
-.gerimmo-prestige .btn-or:hover { background: var(--bouton-principal-survol, var(--marque-sombre)); transform: none; }
-.gerimmo-prestige .btn-secondaire { background: #fff; border-color: var(--filet-champ, var(--filet)); }
+.gerimmo-prestige .btn-or { background: var(--action-principale); color: var(--action-principale-texte); border-color: var(--action-principale); }
+.gerimmo-prestige .btn-or:hover { background: var(--action-principale-survol); transform: none; }
+.gerimmo-prestige .btn-secondaire { background: var(--action-secondaire); border-color: var(--action-secondaire-filet); color: var(--action-secondaire-texte); }
 .gerimmo-prestige :is(.bouton-gerimmo-icone, [data-slot="button"][data-size^="icon"]) { min-width: 44px; padding: 10px; }
 .gerimmo-prestige .tableau th { background: #f7f8fa; color: var(--texte-secondaire); }
 
@@ -354,13 +354,6 @@ body.gerimmo-prestige [role="dialog"] > div:first-child :is(h2, h3) {
   font-size: var(--titre-2, 22px);
   font-weight: var(--graisse-titre, 480);
 }
-body.gerimmo-prestige [role="dialog"] :is(.btn-or, .btn-secondaire, .bouton-gerimmo, [data-slot="button"]) {
-  min-height: 44px;
-  border-radius: 7px;
-  padding: 10px 16px;
-}
-body.gerimmo-prestige [role="dialog"] .btn-or { background: var(--marque); color: #fff; }
-
 body.gerimmo-prestige .lot-resume-carte { background: #fff; border-color: var(--filet); }
 body.gerimmo-prestige .lot-monogramme { background: #fbf8f1; border-color: #e3d6bc; color: #826838; }
 body.gerimmo-prestige [role="dialog"] > div:last-child :is(a, button) { min-height: 44px; }
@@ -415,13 +408,12 @@ body.gerimmo-prestige [role="dialog"] > div:last-child :is(a, button) { min-heig
 /* La supervision garde sa navigation et rejoint la même charte. */
 @media (min-width: 901px) {
   .gerimmo-prestige .admin-coquille { grid-template-columns: 250px minmax(0, 1fr); }
-  .gerimmo-prestige .admin-late { background: var(--prestige-nuit); color: #cbd5e0; border: 0; }
+  .gerimmo-prestige .admin-late { background: var(--nuit-menu); color: var(--sur-nuit-doux); border: 0; }
   .gerimmo-prestige .admin-marque { justify-content: center; padding: 14px 20px; border-color: #ffffff24; }
   .gerimmo-prestige .admin-nav { padding: 18px 15px; gap: 5px; }
-  .gerimmo-prestige .admin-nav-lien { min-height: 44px; color: #cbd5e0; border-radius: 7px; font-weight: 400; }
-  .gerimmo-prestige .admin-nav-lien:hover,
-  .gerimmo-prestige .admin-nav-lien[aria-current="page"] { background: #293a51; color: #fff; box-shadow: none; }
-  .gerimmo-prestige .admin-nav-lien[aria-current="page"] { box-shadow: inset 3px 0 var(--prestige-champagne); }
+  .gerimmo-prestige .admin-nav-lien { min-height: var(--cible-tactile); color: var(--sur-nuit-doux); border-radius: var(--rayon-bouton); }
+  .gerimmo-prestige .admin-nav-lien:hover { background: var(--nuit-menu-survol); color: var(--sur-encre); }
+  .gerimmo-prestige .admin-nav-lien[aria-current="page"] { background: var(--nuit-menu-actif); color: var(--sur-encre); box-shadow: inset 3px 0 var(--champagne-vif); font-weight: 600; }
   .gerimmo-prestige .admin-nav-lien-bas::before { border-color: #ffffff24; }
   .gerimmo-prestige .admin-bandeau-interieur { min-height: 76px; }
 }

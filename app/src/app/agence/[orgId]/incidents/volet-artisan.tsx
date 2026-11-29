@@ -1,5 +1,6 @@
 import { LienSectionIncident } from "@/components/lien-section-incident";
 import { lireRetraitsDeMesNotes, phraseNoteRetiree } from "@/lib/evaluation-retiree";
+import { prochaineActionIncident } from "@/lib/prochaine-action-incident";
 import { PrioriteIncident, RubriqueIncident } from "@/components/navigation-incident";
 import { consigneMission } from "@/lib/consigne-incident";
 import { EchangesIntervention } from "@/components/echanges-intervention";
@@ -573,8 +574,13 @@ export async function VoletArtisan({
       ? compteRenduCourant.montant_final_cents - devisRetenu.montant_ttc_cents
       : null;
 
-  const devisAttendu = consultationOuverte && devis.find(d => d.statut === "depose" && d.valide_jusqu_au >= aujourdhui && sollicitations.some(sol => sol.id === d.sollicitation_id && sol.consultation_id === consultationOuverte.id));
-  const consigne = mission ? consigneMission(mission, creneauxEnAttente, !lotId, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
+  const demandesOuvertes = consultationOuverte ? sollicitations.filter(s => s.consultation_id === consultationOuverte.id) : [];
+  const devisAttendu = devis.find(d => d.statut === "depose" && d.valide_jusqu_au >= aujourdhui &&
+    demandesOuvertes.some(s => s.id === d.sollicitation_id && s.statut === "devis_depose"));
+  const actionDevis = prochaineActionIncident(etat, { statut: mission?.statut, devis: devisAttendu ? "recu" : undefined },
+    "Vous", demandesOuvertes.map(s => s.statut));
+  const prochainsCreneaux = creneauxEnAttente.filter(c => new Date(c.debut).getTime() > maintenant);
+  const consigne = mission ? consigneMission(mission, prochainsCreneaux, !lotId, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
 
   return (
     <div className="space-y-4">
@@ -582,9 +588,10 @@ export async function VoletArtisan({
       {estProprietaire && <>
         {lecturesManquees.length > 0 && <PrioriteIncident id="lecture" action={{ titre: "Vérifier les informations indisponibles", cible: "intervention", responsable: "Vous", priorite: 120, etat: "Suivi à vérifier" }}/>}
         {revisionAttendue && <PrioriteIncident id="revision" action={{ titre: "Décider de la prise en charge après diagnostic", cible: "revision-imputation", responsable: "Vous", priorite: 110 }}/>}
-        {devisAttendu && <PrioriteIncident id="devis" action={{ titre: "Examiner les devis et choisir", cible: "devis-incident", responsable: "Vous", priorite: 85, etat: "Devis reçu", echeance: `Valable jusqu’au ${formaterDate(devisAttendu.valide_jusqu_au)}` }}/>}
-        {consultationOuverte && !devisAttendu && !mission && <PrioriteIncident id="attente-devis" action={{ titre: "Suivre les demandes de devis", cible: "devis-incident", responsable: "Artisans sollicités", priorite: 20, etat: "Devis attendu" }}/>}
-        {mission && consigne && !["terminee", "annulee", "refusee"].includes(mission.statut) && <PrioriteIncident id="mission" action={{ titre: consigne.liens?.[0]?.titre ?? consigne.titre, cible: consigne.liens?.[0]?.cible ?? `mission-${mission.id}`, responsable: mission.debut_prevu ? nom(mission.artisan_id) : creneauxEnAttente[0]?.propose_par === "artisan" && lotId ? "Locataire" : creneauxEnAttente[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants", priorite: 30, etat: mission.statut === "en_cours" ? "Intervention en cours" : ["proposee", "confiee"].includes(mission.statut) ? "Artisan sollicité" : mission.debut_prevu ? "Rendez-vous prévu" : "Rendez-vous à organiser", echeance: mission.debut_prevu ? `Prévu le ${formaterDateHeure(mission.debut_prevu)}` : undefined }}/>}
+        {devisAttendu && actionDevis.devis === "recu" && <PrioriteIncident id="devis" action={{ titre: actionDevis.titre, cible: "devis-incident", responsable: "Vous", priorite: 85, etat: "Devis reçu", echeance: `Valable jusqu’au ${formaterDate(devisAttendu.valide_jusqu_au)}` }}/>}
+        {actionDevis.devis === "attendu" && <PrioriteIncident id="attente-devis" action={{ titre: "Suivre les demandes de devis", cible: "devis-incident", responsable: "Artisan sollicité", priorite: 20, etat: "Devis attendu" }}/>}
+        {consultationOuverte && !demandesOuvertes.length && !mission && etat !== "clos" && <PrioriteIncident id="solliciter" action={{ titre: "Suivre les demandes de devis", cible: "devis-incident", responsable: "Vous", priorite: 20, etat: "Artisan à solliciter" }}/>}
+        {mission && consigne && !["terminee", "annulee", "refusee"].includes(mission.statut) && <PrioriteIncident id="mission" action={{ titre: consigne.liens?.[0]?.titre ?? consigne.titre, cible: consigne.liens?.[0]?.cible ?? `mission-${mission.id}`, responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" && lotId ? "Locataire" : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants", priorite: 30, etat: mission.statut === "en_cours" ? "Intervention en cours" : ["proposee", "confiee"].includes(mission.statut) ? "Artisan sollicité" : mission.debut_prevu ? "Rendez-vous prévu" : "Rendez-vous à organiser", echeance: mission.debut_prevu ? `Prévu le ${formaterDateHeure(mission.debut_prevu)}` : undefined }}/>}
         {mission?.statut === "terminee" && !noteDuGerant && !erreurEvaluations && <PrioriteIncident id="evaluation" action={{ titre: `Noter ${nom(mission.artisan_id)}`, cible: `notation-${mission.id}`, responsable: "Vous", priorite: 15, etat: "Intervention réalisée" }}/>}
       </>}
 

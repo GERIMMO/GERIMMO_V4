@@ -34,6 +34,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
  const db=new Client({connectionString:cible});await db.connect();
  let sessionLocataire: Awaited<ReturnType<ReturnType<typeof page.context>['storageState']>> | undefined;
  let incident=randomUUID() as string,mission=randomUUID() as string;
+ const montantFacture = mode === "sci" ? 150 : 100;
+ const montantAffiche = `${montantFacture},00`;
  const numero=`FA-${new Date().getFullYear()}-${randomUUID().slice(0,8)}`;
  const bilan="Joint du siphon remplacé. Essai d’écoulement effectué, aucune fuite constatée.";
  const preuve:Record<string,unknown>={mission,statut:'en cours',fixture:'Mission acceptée sans devis ; tous les gestes suivants sont faits dans le navigateur'};
@@ -43,7 +45,14 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   const {rows:[existant]}=await db.query("select i.organization_id,i.lot_id from incidents i join organizations o on o.id=i.organization_id where o.name='Agence Alpha' and i.id in (select incident_id from incident_interventions where artisan_id=$1) order by i.id limit 1",[a.id]);
   const lot=mode==='depot'?existant:await locationIntervention(db,a.id,mode==='sci');
   if (mode !== 'depot') {
-    const dossier = await preparerEtPlanifierFuite(db, browser, page, lot.organization_id, a.id, lot, undefined, async ({ locataire, incident, mission }) => {
+    const dossier = await preparerEtPlanifierFuite(db, browser, page, lot.organization_id, a.id, lot, async ({ evenement, destinataire }) => {
+      if (evenement !== "devis_recu") return;
+      await destinataire.reload();
+      const action = destinataire.getByRole("region", { name: "Ce qu’il vous reste à faire" });
+      await expect(action.getByRole("link", { name: /^Examiner les devis reçus/ })).toBeVisible();
+      await expect(action).toContainText("Responsable : Vous");
+      if (mode === "sci") await capturer(destinataire, info, "prochaine-action-devis-recu");
+    }, async ({ locataire, incident, mission }) => {
       const demande = locataire.locator("#demande-" + incident);
       await expect(demande).toContainText("à faire par : Locataire");
       await expect(demande.getByRole("button", { name: "Confirmer ce rendez-vous" })).toHaveCount(1);
@@ -83,6 +92,27 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   await expect(page.getByText('Photo envoyée.',{exact:true})).toBeVisible({timeout:20000});
   await page.getByRole('link',{name:'Continuer — le bilan',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Le bilan',exact:true})).toBeVisible();
+  if (mode === "sci") {
+    const titreAvenant = "Remplacement du siphon en plus du joint";
+    const volet = page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Le coût dépasse le devis accepté ?" }) });
+    await volet.locator("summary").click();
+    await volet.getByLabel("Ligne 1 : prestation").fill(titreAvenant);
+    await volet.getByLabel("Ligne 1 : prix unitaire HT").fill("150");
+    await volet.getByLabel("Pourquoi le montant change").fill("Le siphon fissuré doit aussi être remplacé.");
+    await volet.getByRole("button", { name: "Demander l’accord" }).click();
+    const lireAvenant = async () => (await db.query(
+      "select statut from devis_avenants where intervention_id=$1 and nouveau_montant_cents=15000", [mission],
+    )).rows[0]?.statut;
+    await expect.poll(lireAvenant).toBe("a_decider");
+    const decision = await gestion.newPage();
+    try {
+      await sansSyntheseAlertes(decision);
+      await decision.goto(`/espace/${lot.organization_id}/incidents/${incident}`);
+      await decision.getByRole("button", { name: /Accepter l.avenant/ }).click();
+      await expect.poll(lireAvenant).toBe("accepte");
+    } finally { await decision.close(); }
+    await page.reload();
+  }
   await page.getByLabel('Ce que vous avez fait',{exact:true}).fill(bilan);
   await page.getByRole('button',{name:"Terminer l'intervention",exact:true}).click();
   await expect(page).toHaveURL(url => url.pathname === `/artisan/missions/${mission}` && url.searchParams.get('termine') === '1');
@@ -94,14 +124,22 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await page.getByLabel('Votre facture',{exact:true}).setInputFiles({name:'facture-fictive.pdf',mimeType:'application/pdf',buffer:pdfFictif()});
   } else {
     await page.getByLabel(mode === 'sci' ? 'Créer une facture pour une SCI' : 'Créer une facture de travaux pour un particulier').check();
-    await expect(page.getByLabel('Ligne 1 : prestation')).toHaveValue('Réparation du joint de l’évier');
-    await expect(page.getByLabel('Ligne 1 : prix unitaire HT')).toHaveValue('100,00');
+    await expect(page.getByLabel('Ligne 1 : prestation')).toHaveValue(mode === "sci" ? "Remplacement du siphon en plus du joint" : "Réparation du joint de l’évier");
+    await expect(page.getByLabel('Ligne 1 : prix unitaire HT')).toHaveValue(montantAffiche);
     await expect(page.getByLabel('Ligne 1 : TVA')).toHaveValue('0');
     const prix = page.getByLabel('Ligne 1 : prix unitaire HT');
-    await prix.fill('110');
-    await expect(page.getByText(/Écart avec le devis retenu.*10,00/)).toBeVisible();
-    await prix.fill('100');
-    await expect(page.getByText(/Écart avec le devis retenu.*0,00/)).toBeVisible();
+    if (mode === "sci") {
+      await expect(page.getByText(/Écart avec l’avenant accepté : 0,00/)).toBeVisible();
+      await prix.fill('100');
+      await expect(page.getByText(/Écart avec l’avenant accepté : -50,00/)).toBeVisible();
+    } else {
+      await prix.fill('110');
+      await expect(page.getByText(/Écart avec le devis retenu : \+10,00/)).toBeVisible();
+      await prix.fill('95');
+      await expect(page.getByText(/Écart avec le devis retenu : -5,00/)).toBeVisible();
+      await prix.fill('100');
+      await expect(page.getByText(/Écart avec le devis retenu : 0,00/)).toBeVisible();
+    }
     await page.getByLabel('Adresse de votre entreprise').fill('8 rue des Tilleuls, 75012 Paris');
     if (mode === 'sci') {
       await page.getByLabel('SIREN de la SCI cliente').fill('123456789');
@@ -116,8 +154,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await page.getByLabel('Date limite de règlement').fill('2099-12-31');
     await page.getByLabel('Conditions de règlement').fill('Par virement fictif.');
     await page.getByLabel(/Mentions de votre entreprise et de TVA/).fill('Entreprise individuelle. TVA non applicable, art. 293 B du CGI.');
-    await page.getByLabel('Ligne 1 : prestation').fill('Remplacement du joint et contrôle');
-    await page.getByLabel('Ligne 1 : prix unitaire HT').fill('100');
+    if (mode === "creation") await page.getByLabel('Ligne 1 : prestation').fill('Remplacement du joint et contrôle');
+    await page.getByLabel('Ligne 1 : prix unitaire HT').fill(String(montantFacture));
     await page.getByLabel('Ligne 1 : TVA').selectOption('0');
     await page.getByLabel('Je confirme le destinataire', {exact:false}).check();
   }
@@ -126,11 +164,12 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   await page.getByRole('button',{name:mode === 'depot' ? 'Déposer ma facture' : 'Créer et transmettre ma facture',exact:true}).click();
   await expect(page).toHaveURL(/\/artisan\/facturation\?facture=[0-9a-f-]{36}/);
   const {rows:[f]}=await db.query('select id,document_id,montant_ttc_cents from intervention_factures where intervention_id=$1',[mission]);
-  expect(f.montant_ttc_cents).toBe('10000');
+  expect(f.montant_ttc_cents).toBe(String(montantFacture * 100));
   if (mode === "sci") {
     const totaux = page.getByRole("region", { name: "Suivi des factures Gerimmo" });
     await expect(totaux).toContainText("À recevoir");
     await expect(totaux).toContainText("En attente de validation");
+    await expect(totaux).toContainText("Annoncé réglé par vos clients, à vérifier");
     await expect(page.locator(`[data-facture="${f.id}"]`)).toContainText("En attente de validation");
     await capturer(page, info, "facturation-artisan");
   }
@@ -139,8 +178,9 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   const gerant=await gestion.newPage();await sansSyntheseAlertes(gerant);
   await gerant.goto(`/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents/${incident}`);
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
-  await expect(gerant.getByText('Prochaine action :', {exact:true})).toHaveCount(mode === 'depot' ? 0 : 1);
-  await expect(gerant.getByRole('heading',{name:`Facture ${numero} — 100,00 € TTC`,exact:true})).toBeVisible();
+  await expect(gerant.getByText("Prochaine action :", { exact: true })).toHaveCount(0);
+  await expect(gerant.getByRole("region", { name: "Ce qu’il vous reste à faire" })).toHaveCount(mode === "depot" ? 0 : 1);
+  await expect(gerant.getByRole('heading',{name:`Facture ${numero} — ${montantAffiche} € TTC`,exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
   await expect(gerant.getByText(`« ${bilan} »`,{exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();

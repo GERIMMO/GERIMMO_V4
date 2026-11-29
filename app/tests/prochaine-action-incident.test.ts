@@ -26,6 +26,51 @@ describe("prochaine action du dossier", () => {
     expect(prochaineActionIncident("affecte", { statut }).responsable).toBe(responsable);
   });
 
+  it.each(["envoyee", "revision_demandee"])("un devis %s relève de l’artisan", statutSollicitation => {
+    expect(prochaineActionIncident("qualifie", undefined, "Propriétaire", [statutSollicitation])).toMatchObject({
+      titre: "Remettre un devis", responsable: "Artisan",
+    });
+  });
+
+  it("conserve l’indication reçue par le portail locataire", () => {
+    expect(prochaineActionIncident("qualifie", { devis: "attendu" }, "Gestionnaire")).toMatchObject({
+      titre: "Remettre un devis", responsable: "Artisan",
+    });
+  });
+
+  it("priorise un devis encore recevable, même si une autre demande reste en attente", () => {
+    expect(prochaineActionIncident("qualifie", { devis: "recu" }, "Propriétaire", ["envoyee", "devis_depose"])).toMatchObject({
+      titre: "Examiner les devis reçus", responsable: "Propriétaire",
+    });
+  });
+
+  it("n’attend pas un devis expiré, refusé ou simplement déjà déposé", () => {
+    expect(prochaineActionIncident("qualifie", undefined, "Propriétaire", ["expiree", "refusee", "devis_depose"]).titre).toBe("Organiser la résolution");
+  });
+
+  const etats = ["declare", "rouvert", "clos", "qualifie", "affecte", "en_cours", "termine"];
+  const statuts = ["proposee", "acceptee", "planifiee", "en_cours", "terminee", "refusee", "annulee"];
+  it.each(etats.flatMap(etat => statuts.map(statut => [etat, statut] as const)))(
+    "incident %s et mission %s : une seule action, au bon stade",
+    (etat, statut) => {
+      const action = prochaineActionIncident(etat, { statut }, "Propriétaire", ["envoyee"]);
+      if (["declare", "rouvert", "clos"].includes(etat)) {
+        expect(action).toEqual(prochaineActionIncident(etat));
+      } else if (["refusee", "annulee"].includes(statut)) {
+        expect(action).toMatchObject({ titre: "Remettre un devis", responsable: "Artisan" });
+      } else {
+        expect(action).toEqual(prochaineActionIncident(etat, { statut }));
+      }
+    },
+  );
+
+  it.each(["depot", "correction"] as const)("une facture à traiter (%s) relève de l’artisan", facture => {
+    expect(prochaineActionIncident("termine", { statut: "terminee", facture })).toMatchObject({
+      titre: facture === "correction" ? "Déposer une facture corrigée" : "Déposer ma facture",
+      responsable: "Artisan",
+    });
+  });
+
   it("attribue le choix au locataire et conserve la date du rendez-vous confirmé", () => {
     expect(prochaineActionIncident("affecte", { statut: "acceptee", attendLocataire: true }).responsable).toBe("Locataire");
     const date = "2026-12-01T10:00:00Z";

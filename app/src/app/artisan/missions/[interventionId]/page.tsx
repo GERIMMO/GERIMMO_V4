@@ -43,7 +43,7 @@ import { AccepterOuRefuser } from "./accepter-refuser";
 import { AvertissementRendezVousAnticipe } from "./avertissement-rendez-vous";
 import { BoutonDemarrer } from "./bouton-demarrer";
 import { DatesLocataire } from "./dates-locataire";
-import { raisonRetourFacture } from "./facture/depot-possible";
+import { factureDeposable, raisonRetourFacture } from "./facture/depot-possible";
 
 export const metadata = { title: "Ma mission" };
 
@@ -202,7 +202,12 @@ export default async function PageMission(
       </EnteteSousPage>
       <BandeauProchaineAction action={prochaineActionIncident(
         mission.statut === "terminee" ? "termine" : "affecte",
-        { statut: mission.statut, date: mission.debut_prevu, attendLocataire: mission.creneaux_en_attente > 0 && mission.dates_locataire_en_attente === 0 },
+        {
+          statut: mission.statut,
+          date: mission.debut_prevu,
+          attendLocataire: mission.creneaux_en_attente > 0 && mission.dates_locataire_en_attente === 0,
+          facture: factureDeposable(mission) ? factureRefusee ? "correction" : "depot" : undefined,
+        },
         mission.agence_nom,
       )} />
 

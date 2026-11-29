@@ -5,7 +5,8 @@ type Mission = {
   date?: string | null;
   attendLocataire?: boolean;
   arbitrage?: boolean;
-  devis?: "attendu" | "recu";
+  devis?: "recu" | "attendu";
+  facture?: "depot" | "correction";
 };
 
 const ACTIONS: Record<EtatIncident, string> = {
@@ -18,13 +19,18 @@ const ACTIONS: Record<EtatIncident, string> = {
   rouvert: "Réexaminer le signalement",
 };
 
-export function prochaineActionIncident(etat: string, mission?: Mission, bailleur = "Propriétaire") {
-  const action = (titre: string, responsable: string | null = bailleur, date: string | null = null) => ({ titre, responsable, date });
+export function prochaineActionIncident(etat: string, mission?: Mission, bailleur = "Propriétaire", sollicitations: readonly string[] = []) {
+  const action = (titre: string, responsable: string | null = bailleur, date: string | null = null, devis?: "recu" | "attendu") =>
+    ({ titre, responsable, date, devis });
   const standard = Object.hasOwn(ACTIONS, etat) ? ACTIONS[etat as EtatIncident] : "Vérifier le suivi du dossier";
   if (etat === "clos") return action(standard, null);
   if (etat === "declare" || etat === "rouvert") return action(standard);
-  if (mission?.devis === "recu") return action("Examiner les devis reçus");
-  if (mission?.devis === "attendu") return action("Remettre un devis", "Artisan");
+  if (!mission?.statut || mission.statut === "refusee" || mission.statut === "annulee") {
+    if (mission?.devis === "recu") return action("Examiner les devis reçus", bailleur, null, "recu");
+    if (mission?.devis === "attendu" || sollicitations.some(statut => statut === "envoyee" || statut === "revision_demandee")) {
+      return action("Remettre un devis", "Artisan", null, "attendu");
+    }
+  }
   switch (mission?.statut) {
     case "proposee": return action("Répondre à la demande d’intervention", "Artisan");
     case "acceptee":
@@ -33,7 +39,9 @@ export function prochaineActionIncident(etat: string, mission?: Mission, bailleu
       return action("Organiser le rendez-vous", "Artisan");
     case "planifiee": return action("Intervenir au rendez-vous", "Artisan", mission.date);
     case "en_cours": return action(ACTIONS.en_cours, "Artisan");
-    case "terminee": return action(etat === "qualifie" ? standard : ACTIONS.termine);
+    case "terminee":
+      if (mission.facture) return action(mission.facture === "correction" ? "Déposer une facture corrigée" : "Déposer ma facture", "Artisan");
+      return action(etat === "qualifie" ? standard : ACTIONS.termine);
     case "refusee":
     case "annulee": return action("Trouver un artisan pour reprendre l’intervention");
     default: return action(standard, etat === "en_cours" ? "Artisan" : bailleur);

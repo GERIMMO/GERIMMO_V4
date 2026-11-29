@@ -5,6 +5,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { useFormStatus } from "react-dom";
 import { deposerMaFacture, type EtatArtisanAction } from "@/app/actions/artisan";
 import { LignesDevis } from "../../../lignes-devis";
+import { euros } from "../../../libelles";
 import { ChampFichier } from "@/components/champ-fichier";
 import { compresserChampFichiers } from "@/lib/compresser-image";
 import { montantEnCentimes, type LigneDevis } from "@/lib/devis-structure";
@@ -41,11 +42,11 @@ function enSaisie(cents: number | null): string {
 
 export function FormulaireFacture({
   interventionId,
-  plafondCents, devisCents, lignesDevis, referenceDossier, adresseEntreprise, mentionsEntreprise, lieuTravaux,
+  plafondCents, avecAvenant, lignesDevis, referenceDossier, adresseEntreprise, mentionsEntreprise, lieuTravaux,
 }: {
   interventionId: string;
   plafondCents: number | null;
-  devisCents: number | null;
+  avecAvenant: boolean;
   lignesDevis: LigneDevis[];
   referenceDossier: string;
   adresseEntreprise?: string;
@@ -58,7 +59,8 @@ export function FormulaireFacture({
   );
   const [montant, setMontant] = useState(etat.valeurs?.montant ?? enSaisie(plafondCents));
   const saisi = montantEnCentimes(montant);
-  const ecart = plafondCents !== null && saisi !== null && saisi !== plafondCents;
+  const ecart = plafondCents !== null && saisi !== null ? saisi - plafondCents : 0;
+  const libelleReference = avecAvenant ? "l’avenant accepté" : "le devis retenu";
 
   const [mode, setMode] = useState<"depot" | "particulier" | "sci">("depot");
   const creation = mode !== "depot";
@@ -119,10 +121,11 @@ export function FormulaireFacture({
         </p>
       </div>}
 
-      {!creation && ecart && (
+      {!creation && ecart !== 0 && (
         <div className="space-y-1.5">
+          <p>Écart avec {libelleReference} : {ecart > 0 ? "+" : ""}{euros(ecart)} TTC</p>
           <label htmlFor={idJustification} className={CLASSE_LIBELLE}>
-            Pourquoi le montant diffère-t-il du devis ?
+            Pourquoi le montant diffère-t-il du montant engagé ?
           </label>
           <textarea
             id={idJustification}
@@ -158,8 +161,8 @@ export function FormulaireFacture({
         ] as const).filter(([nom]) => mode !== "sci" || (nom !== "client_facture" && nom !== "adresse_client")).map(([nom, libelle, type, max]) => <label key={nom} className="block space-y-1"><span className={CLASSE_LIBELLE}>{libelle}</span><input name={nom} type={type} required maxLength={max} defaultValue={etat.valeurs?.[nom] ?? suggestions[nom]} className={CLASSE_CHAMP}/></label>)}
         <label className="block space-y-1"><span className={CLASSE_LIBELLE}>Mentions de votre entreprise et de TVA</span><textarea required maxLength={3000} className={CLASSE_ZONE_TEXTE} name="mentions_facture" defaultValue={etat.valeurs?.mentions_facture ?? mentionsEntreprise}/><span className={CLASSE_AIDE}>Indiquez vos mentions professionnelles, votre numéro de TVA ou le motif d’exonération applicable et, si nécessaire, votre assurance.</span></label>
         <p>Référence du dossier : <strong>{referenceDossier}</strong></p>
-        <LignesDevis titre="Prestations facturées" initiales={lignesDevis} referenceDevisCents={devisCents} afficherHtIncomplet />
-        {plafondCents !== null && <label className="block space-y-1"><span className={CLASSE_LIBELLE}>Justification si le total diffère du devis accepté</span><textarea name="justification" maxLength={4000} className={CLASSE_ZONE_TEXTE} defaultValue={etat.valeurs?.justification}/></label>}
+        <LignesDevis titre="Prestations facturées" initiales={lignesDevis} referenceDevisCents={plafondCents} libelleReference={libelleReference} afficherHtIncomplet />
+        {plafondCents !== null && <label className="block space-y-1"><span className={CLASSE_LIBELLE}>Justification si le total diffère du montant engagé</span><textarea name="justification" maxLength={4000} className={CLASSE_ZONE_TEXTE} defaultValue={etat.valeurs?.justification}/></label>}
         <label className="flex items-start gap-2"><input type="checkbox" required name="confirmation_facture" value="oui"/>Je confirme le destinataire, le numéro de ma série, les mentions et le total à facturer.</label>
       </fieldset> : <div className="space-y-1.5">
         <label htmlFor={idFichier} className={CLASSE_LIBELLE}>

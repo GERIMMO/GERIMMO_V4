@@ -59,6 +59,8 @@ describe("la synthèse de la facturation", () => {
     expect(v.lignes.map((l) => l.statut)).toEqual(["Refusée par votre client", "À régler"]);
     expect([v.attendues, v.reste, v.enValidation]).toEqual([1, 100000, 0]);
     // Une facture déposée figure uniquement dans le compteur de validation.
+    const validees = preparerVueFactures(sim.activite as ActiviteArtisanPrivee, [client("refusee", "validee"), client("corrigee", "validee")]);
+    expect([validees.attendues, validees.reste, validees.enValidation]).toEqual([2, 220000, 0]);
     const sans = preparerVueFactures(sim.activite as ActiviteArtisanPrivee, [client("refusee", "deposee"), client("corrigee", "validee")]);
     expect([sans.attendues, sans.reste, sans.enValidation]).toEqual([1, 100000, 1]);
   });

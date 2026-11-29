@@ -73,7 +73,9 @@ export default async function PageRenovation({ params, searchParams }: {
         <h2 id="titre-simulateur" className="text-lg font-semibold">Simuler des travaux</h2>
         <p className="mt-1 text-sm text-muted-foreground">Reprenez les montants de votre devis. Le calcul applique les plafonds et les taux des fiches officielles ; rien n’est enregistré.</p>
       </div>
-      <form method="get" action={`${base}/renovation#simulateur`} className="grid gap-3 sm:grid-cols-2">
+      {/* `key` : essai navigateur du 29/11 — arrivé par le lien « Simuler des travaux pour ce logement » (navigation sans
+          rechargement), le formulaire gardait ses anciens champs ; il est remonté quand l'adresse change. */}
+      <form key={JSON.stringify(saisie)} method="get" action={`${base}/renovation#simulateur`} className="grid gap-3 sm:grid-cols-2">
         <input type="hidden" name="calcul" value="1" />
         <label className="text-sm">Classe du DPE avant les travaux
           <select name="avant" defaultValue={saisie.avant ?? ""} required className={champ}><option value="">Choisir</option>{["A", "B", "C", "D", "E", "F", "G"].map(x => <option key={x} value={x}>{x}</option>)}</select>

@@ -1,5 +1,5 @@
 import { assemblerLivreFiscal, lireLivreFiscal, lirePerimetreFiscal } from "@/lib/fiscal-2044/donnees";
-import { raisonFicheIndisponible } from "@/lib/fiscal-2044/fiche";
+import { MESSAGE_PLUSIEURS_PROPRIETAIRES, raisonFicheIndisponible } from "@/lib/fiscal-2044/fiche";
 import { millesime2044 } from "@/lib/fiscal-2044/lignes";
 import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
@@ -192,6 +192,8 @@ export async function RecapitulatifFiscal(props: {
   };
   const ficheSciIndisponible = sciIr ? raisonFicheSciIndisponible({ annee, anneeCouverte: Boolean(millesime2072(annee)), bien, recap }) : null;
   const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
+  // Relecture du 29/11 : un couple marié ou pacsé fait une seule 2044 ; la fiche du foyer réunit ses détenteurs, sur confirmation.
+  const proposerFoyer = ficheIndisponible === MESSAGE_PLUSIEURS_PROPRIETAIRES && raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, foyer: true, nbDetenteurs: cadreFiscal.detenteurs.length, recap }) === null;
   const lotsMeubles=lots.filter(l=>exercices.get(l.id)?.periodes.some(p=>p.regime==='meuble'));
   const recettes = recap.rubriques.filter((r) => r.sens === "recette");
   const charges = recap.rubriques.filter((r) => r.sens === "depense");
@@ -439,7 +441,15 @@ export async function RecapitulatifFiscal(props: {
         {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
         {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} /> : <div className="space-y-1 border-t border-border pt-3">
           <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
-          {ficheIndisponible
+          {ficheIndisponible && proposerFoyer
+            ? <form data-saisie-libre method="get" action={`${base}/comptabilite/fiscal/fiche-2044`} className="space-y-2">
+              <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
+              <input type="hidden" name="annee" value={annee} />
+              <input type="hidden" name="foyer" value="oui" />
+              <label className="flex gap-2 text-sm"><input type="checkbox" required className="mt-1 size-4" />{cadreFiscal.detenteurs.map(p => [p.prenom, p.nom].filter(Boolean).join(" ")).join(" et ")} forment un seul foyer fiscal (une seule déclaration de revenus).</label>
+              <button type="submit" className="btn-secondaire inline-flex min-h-11">Télécharger la fiche 2044 du foyer</button>
+            </form>
+            : ficheIndisponible
             ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
             : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : Gerimmo ne dépose rien.</p>
               <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}

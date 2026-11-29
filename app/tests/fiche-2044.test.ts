@@ -101,7 +101,7 @@ describe("fiche 2044 — calcul", () => {
 // Route et écran, sur une base simulée qui applique vraiment les filtres
 // ---------------------------------------------------------------------------------------------------------------------------
 
-const banc = vi.hoisted(() => ({ base: null as unknown, traversee: false, documents: [] as { html: string }[] }));
+const banc = vi.hoisted(() => ({ base: null as unknown, traversee: false, documents: [] as { html: string }[], entites: [] as unknown[] }));
 const supabase = { from: (table: string) => (banc.base as BaseSimulee).client.from(table), rpc: vi.fn() };
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn(), redirect: vi.fn(), unstable_rethrow: vi.fn() }));
@@ -110,6 +110,7 @@ vi.mock("@/lib/espace", () => ({
 }));
 vi.mock("@/lib/documents/rendu", () => ({ rendrePdf: async (doc: { html: string }) => { banc.documents.push(doc); return new Uint8Array([37, 80, 68, 70]); } }));
 vi.mock("@/lib/ged", async (original) => ({ ...(await original<typeof import("../src/lib/ged")>()), aujourdhuiParis: () => "2026-11-29" }));
+vi.mock("@/lib/entites-patrimoine", async (original) => ({ ...(await original<typeof import("../src/lib/entites-patrimoine")>()), lireEntitesPatrimoine: async () => ({ entites: banc.entites, periodes: [], erreur: false }) }));
 
 import { GET } from "../src/app/agence/[orgId]/comptabilite/fiscal/fiche-2044/route";
 import { RecapitulatifFiscal as PageRecap } from "../src/components/recapitulatif-fiscal";
@@ -148,7 +149,7 @@ const poser = (tables: Record<string, Ligne[]>) => { banc.base = baseSimulee(ave
 const appeler = (requete = "annee=2025") => GET(new Request(`https://gerimmo.test/espace/org/comptabilite/fiscal/fiche-2044?${requete}`), { params: Promise.resolve({ orgId: "org" }) });
 const texteDe = (html: string) => (html.split("<body>")[1] ?? html).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/[  ]/g, " ").replace(/\s+/g, " ");
 
-beforeEach(() => { banc.traversee = false; banc.documents = []; poser(dossier()); });
+beforeEach(() => { banc.traversee = false; banc.documents = []; banc.entites = []; poser(dossier()); });
 
 describe("fiche 2044 — route PDF", () => {
   it("produit le PDF : une colonne par immeuble, les lignes officielles, les totaux et la case 4BA", async () => {
@@ -227,3 +228,96 @@ describe("fiche 2044 — route PDF", () => {
     expect(banc.documents).toHaveLength(0);
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Relecture indépendante du 29/11 : propriétaires, foyer, indivision, dépense d'immeuble
+// ---------------------------------------------------------------------------------------------------------------------------
+
+const ALICE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", BOB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+/** Deux personnes au réel ; `parts` : leurs détentions de chaque lot (pourcentage). */
+function deuxProprietaires(parts: Record<string, [number, number]>): Record<string, Ligne[]> {
+  const t = dossier();
+  const profil = (id: string) => ({ id: `profil-${id}`, person_id: id, organization_id: "org", annee: 2025, version: 1, qualite: "Personne physique", imposition: "ir", location_nue: "reel", location_meublee: "non_concerne", justification: "Confirmé", cree_le: "2026-11-29" });
+  t.organizations = [{ id: "org", type: "proprietaire_direct" }];
+  t.persons = [{ ...o, id: ALICE, nom: "Martin", prenom: "Alice", qualite: "Personne physique" }, { ...o, id: BOB, nom: "Martin", prenom: "Bob", qualite: "Personne physique" }];
+  t.fiscal_profils_detenteurs = [profil(ALICE), profil(BOB)];
+  t.journal_par_bien = t.ecritures.map(e => ({ ...e, bien_id: String(e.lot_id).startsWith("lot-a") ? "bien-a" : "bien-b" }));
+  t.detentions = Object.entries(parts).flatMap(([lot, [a, b]]) => [
+    ...(a ? [{ ...o, id: `d-a-${lot}`, lot_id: lot, person_id: ALICE, date_debut: "2020-01-01", date_fin: null, quote_part: a }] : []),
+    ...(b ? [{ ...o, id: `d-b-${lot}`, lot_id: lot, person_id: BOB, date_debut: "2020-01-01", date_fin: null, quote_part: b }] : []),
+  ]);
+  return t;
+}
+
+describe("fiche 2044 — propriétaires et foyer (relecture du 29/11)", () => {
+  it("refuse la fiche d'un propriétaire quand un autre détient aussi un de ses logements : le loyer serait déclaré deux fois", async () => {
+    banc.base = baseSimulee(deuxProprietaires({ "lot-a1": [70, 30], "lot-a2": [100, 0], "lot-b": [100, 0] }), { plafondLignes: 1000 });
+    banc.entites = [{ id: ALICE, nom: "Alice Martin", qualite: "Personne physique", lots: ["lot-a1", "lot-a2", "lot-b"] }, { id: BOB, nom: "Bob Martin", qualite: "Personne physique", lots: ["lot-a1"] }];
+    const r = await appeler(`annee=2025&entite=${ALICE}`);
+    expect(r.status).toBe(409);
+    expect(await r.text()).toMatch(/Le logement « Lilas 1 » a un autre propriétaire enregistré en 2025/);
+    banc.entites = [...banc.entites];
+    expect((await appeler(`annee=2025&entite=${BOB}`)).status).toBe(409);
+    expect(banc.documents).toHaveLength(0);
+  });
+
+  it("foyer : sans confirmation, refus ; avec « foyer=oui », une seule fiche pour les deux, à 100 % chacun des logements", async () => {
+    banc.base = baseSimulee(deuxProprietaires({ "lot-a1": [50, 50], "lot-a2": [50, 50], "lot-b": [100, 0] }), { plafondLignes: 1000 });
+    const sans = await appeler();
+    expect(sans.status).toBe(409);
+    expect(await sans.text()).toMatch(/seul foyer fiscal/);
+    const r = await appeler("annee=2025&foyer=oui");
+    expect(r.status).toBe(200);
+    const t = texteDe(banc.documents[0].html);
+    expect(t).toContain("foyer de Alice Martin et Bob Martin");
+    expect(t).toMatch(/E 215 2 250 €/);
+  });
+
+  it("l'écran propose la fiche du foyer, avec une confirmation obligatoire", async () => {
+    banc.base = baseSimulee(deuxProprietaires({ "lot-a1": [50, 50], "lot-a2": [50, 50], "lot-b": [100, 0] }), { plafondLignes: 1000 });
+    const html = renderToStaticMarkup(await PageRecap({ params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2025" }) }));
+    const balise = html.match(/<form[^>]*fiche-2044[^>]*>/)?.[0] ?? "";
+    expect(balise).toContain('method="get"');
+    expect(html).toContain('name="foyer" value="oui"');
+    expect(html).toContain("Alice Martin et Bob Martin forment un seul foyer fiscal");
+    expect(html).toContain("Télécharger la fiche 2044 du foyer");
+  });
+
+  it("refuse quand les droits de la période fiscale ne correspondent pas à la détention enregistrée", async () => {
+    const t = dossier();
+    t.fiscal_exercices_lots = t.fiscal_exercices_lots.map(x => x.lot_id === "lot-b" ? { ...x, periodes: [{ debut: "2025-01-01", fin: "2025-12-31", quote_part: 50, regime: "nu" }] } : x);
+    poser(t);
+    const r = await appeler();
+    expect(r.status).toBe(409);
+    expect(await r.text()).toMatch(/Logement « Rhône » : les droits de la période fiscale \(50 %\) ne correspondent pas aux détentions enregistrées \(100 %\)/);
+  });
+
+  it("indivision avec un tiers hors Gerimmo : forfait 222 à compléter, cases 2042 « à recalculer »", async () => {
+    const t = avecDetenteursAuReel(dossier());
+    t.detentions = t.detentions.map(d => d.lot_id === "lot-b" ? { ...d, quote_part: 50 } : d);
+    t.fiscal_exercices_lots = t.fiscal_exercices_lots.map(x => x.lot_id === "lot-b" ? { ...x, periodes: [{ debut: "2025-01-01", fin: "2025-12-31", quote_part: 50, regime: "nu" }] } : x);
+    banc.base = baseSimulee(t, { plafondLignes: 1000 });
+    const r = await appeler();
+    expect(r.status).toBe(200);
+    const texte = texteDe(banc.documents[0].html);
+    expect(texte).toMatch(/4BC Déficit imputable sur le revenu global à recalculer après la ligne 222|4BA Revenus fonciers imposables à recalculer après la ligne 222/);
+    expect(texte).toContain("ajoutez-la au total de la ligne 240");
+    expect(texte).toContain("Rhône");
+  });
+
+  it("refuse une dépense d'immeuble rattachée à un logement d'un autre immeuble", async () => {
+    const t = dossier();
+    t.ecritures.push({ ...o, id: "toiture", lot_id: null, bien_source_id: "bien-a", bail_id: null, encaissement_id: null, categorie: "Travaux", sens: "depense", montant: 500, date_piece: "2025-09-01", libelle: "Toiture", contre_ecriture_de: null });
+    t.fiscal_qualifications_ecritures.push(qualif("toiture", "lot-b", "224"));
+    poser(t);
+    const r = await appeler();
+    expect(r.status).toBe(409);
+    expect(await r.text()).toMatch(/« Toiture » du 01\/09\/2025 concerne un immeuble mais est rattachée à un logement d’un autre immeuble/);
+  });
+
+  it("calcul : un immeuble en indivision garde la ligne 222 à compléter même sans pièce ventilée", () => {
+    const f = calculerFiche2044(2025, [{ ...bien("A", { "211": 1000 }), indivision: true }], false);
+    expect(ligne(f, 1, "222")).toMatchObject({ origine: "a_completer", euros: null });
+  });
+});
+

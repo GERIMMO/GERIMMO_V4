@@ -21,7 +21,8 @@ export type OrigineMontant =
   | "non_suivi";   // ligne que le livre ne suit pas, non comptée
 
 export type LigneFiche = { code: CodeLigneImmeuble; libelle: string; total: boolean; exactCents: number | null; euros: number | null; origine: OrigineMontant };
-export type BienFiche = { bienId: string; nom: string; adresse: string; nbLocaux: number; recap: RecapitulatifFiscal };
+/** `indivision` : un logement loué nu de l'immeuble est détenu à moins de 100 % (droits de la période fiscale confirmée). */
+export type BienFiche = { bienId: string; nom: string; adresse: string; nbLocaux: number; recap: RecapitulatifFiscal; indivision?: boolean };
 export type ColonneFiche = { numero: number; bien: BienFiche; lignes: LigneFiche[] };
 
 export type DeficitFiche = {
@@ -66,7 +67,8 @@ function colonne(numero: number, bien: BienFiche, annee: number, ventile: boolea
     const r = rubrique(l.code);
     // Indivision (quote-part ≠ 100 %) : la part du forfait 222 revenant à chacun n'est pas lue dans une source ; il reste à compléter.
     if (l.code === "222" && (!r || r.aCompleter)) {
-      if (!ventile && bien.nbLocaux > 0) { const c = bien.nbLocaux * FORFAIT_222_PAR_LOCAL_CENTS; poser("222", l.libelle, false, c, versEuros(c), "forfait"); }
+      // Relecture du 29/11 : l'indivision se lit aussi sur les droits des périodes confirmées, pas seulement sur les pièces comptées.
+      if (!ventile && !bien.indivision && bien.nbLocaux > 0) { const c = bien.nbLocaux * FORFAIT_222_PAR_LOCAL_CENTS; poser("222", l.libelle, false, c, versEuros(c), "forfait"); }
       else poser("222", l.libelle, false, null, null, "a_completer");
       continue;
     }
@@ -124,10 +126,11 @@ export function calculerFiche2044(annee: number, biens: BienFiche[], ventile: bo
  * bouton que si la fiche existe, et par la route, qui refuse avec la même phrase. Une déclaration n° 2044 couvre tout le foyer :
  * la fiche porte sur tous les biens d'un seul propriétaire, jamais sur un bien isolé.
  */
-export function raisonFicheIndisponible(p: { annee: number; anneeCouverte: boolean; bien?: string | null; entite?: string | null; nbDetenteurs: number; recap: RecapitulatifFiscal }): string | null {
+export const MESSAGE_PLUSIEURS_PROPRIETAIRES = "Plusieurs propriétaires sont enregistrés. S’ils forment un seul foyer fiscal (couple marié ou pacsé), créez la fiche du foyer ci-dessous ; sinon, choisissez le propriétaire depuis Finances, puis ouvrez « Préparer ma déclaration ».";
+export function raisonFicheIndisponible(p: { annee: number; anneeCouverte: boolean; bien?: string | null; entite?: string | null; foyer?: boolean; nbDetenteurs: number; recap: RecapitulatifFiscal }): string | null {
   if (!p.anneeCouverte) return "La fiche 2044 couvre les revenus 2024 à 2026 : les lignes du formulaire des autres années n’ont pas été vérifiées.";
   if (p.bien) return "La fiche 2044 reprend tous vos biens : affichez « Tous mes biens » pour la créer.";
-  if (!p.entite && p.nbDetenteurs !== 1) return "Plusieurs propriétaires sont enregistrés : depuis Finances, choisissez le propriétaire, puis ouvrez « Préparer ma déclaration » pour créer sa fiche.";
+  if (!p.entite && p.nbDetenteurs !== 1 && !(p.foyer && p.nbDetenteurs > 1)) return MESSAGE_PLUSIEURS_PROPRIETAIRES;
   if (p.recap.incomplet) return "Complétez d’abord ce récapitulatif (pièces à qualifier, régularisation 230) : la fiche reprend exactement ses montants.";
   if (p.recap.nbEcritures === 0) return `Aucune écriture de ${p.annee} à reprendre.`;
   return null;

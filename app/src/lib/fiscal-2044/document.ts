@@ -43,10 +43,13 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
 
   // En bref : les cases de la 2042.
   const c = fiche.cases2042;
+  // Relecture du 29/11 (point 3) : sans la ligne 222, les cases imprimées seraient fausses ; elles restent à recalculer.
+  const sans222 = fiche.colonnesSans222.length > 0;
+  const montantCase = (n: number) => sans222 ? aCompleter("à recalculer après la ligne 222") : `<b>${euros(n)}</b>`;
   const bref: string[][] = [];
-  if (c["4BA"] !== null) bref.push(["4BA", echapper(CASES_2042["4BA"]), `<b>${euros(c["4BA"])}</b>`]);
-  if (c["4BB"] !== null) bref.push(["4BB", echapper(CASES_2042["4BB"]), `<b>${euros(c["4BB"])}</b>`]);
-  if (c["4BC"] !== null) bref.push(["4BC", echapper(CASES_2042["4BC"]), `<b>${euros(c["4BC"])}</b>`]);
+  if (c["4BA"] !== null) bref.push(["4BA", echapper(CASES_2042["4BA"]), montantCase(c["4BA"])]);
+  if (c["4BB"] !== null) bref.push(["4BB", echapper(CASES_2042["4BB"]), montantCase(c["4BB"])]);
+  if (c["4BC"] !== null) bref.push(["4BC", echapper(CASES_2042["4BC"]), montantCase(c["4BC"])]);
   bref.push(["4BD", echapper(CASES_2042["4BD"]), aCompleter("colonne C de votre 2044 de l’an dernier")]);
   corps.push(section("En bref : votre déclaration n° 2042"));
   corps.push(`<p>Si tous vos biens loués nus sont gérés dans Gerimmo et que vous ne détenez pas de parts de société immobilière, voici les cases à reporter. Sinon, ajoutez vos autres biens : une seule déclaration n° 2044 est faite pour tout le foyer fiscal.</p>`);
@@ -54,10 +57,13 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
 
   // À vérifier.
   const verifier: string[] = [];
-  if (fiche.colonnesSans222.length) verifier.push(`Ligne 222 à compléter (immeuble${fiche.colonnesSans222.length > 1 ? "s" : ""} n° ${fiche.colonnesSans222.join(", ")}) : en indivision, Gerimmo ne calcule pas votre part du forfait de 20 € par local. Les totaux et le résultat ci-dessous ne la comprennent pas : retranchez-la.`);
+  if (sans222) verifier.push(`Ligne 222 à compléter (immeuble${fiche.colonnesSans222.length > 1 ? "s" : ""} n° ${fiche.colonnesSans222.join(", ")}) : en indivision, Gerimmo ne calcule pas votre part du forfait de 20 € par local. Inscrivez-la ligne 222, ajoutez-la au total de la ligne 240, puis refaites les lignes 261, 263 et 420 à 442 : les totaux et le résultat imprimés ci-dessous ne la comprennent pas.`);
+  if (fiche.colonnes.length > 8) verifier.push(`${fiche.colonnes.length} immeubles : le formulaire n’a que 8 colonnes et sa notice ne dit pas comment déclarer les suivants (regroupement ou état annexe) ; à vérifier.`);
+  verifier.push("Si l’un de vos immeubles relève d’un régime particulier prévu par la notice (par exemple un monument historique), c’est la déclaration n° 2044 spéciale (case 4BZ) qui s’applique : cette fiche ne convient pas.");
+  verifier.push("Une seule déclaration n° 2044 par foyer fiscal : un couple marié ou pacsé la remplit ensemble, avec les biens de chacun.");
   if (fiche.colonnes.some(col => col.lignes.some(l => l.origine === "forfait"))) verifier.push("Ligne 222 : Gerimmo compte un local par logement loué nu dans l’année. Un garage ou une cave loué au même locataire avec le logement ne compte pas à part (notice 2044, § 222) : corrigez le nombre si besoin.");
   if (fiche.colonnesSansInterets.length) verifier.push(`Aucun intérêt d’emprunt n’est enregistré pour l’immeuble${fiche.colonnesSansInterets.length > 1 ? "s" : ""} n° ${fiche.colonnesSansInterets.join(", ")}. S’il est financé par un emprunt, ajoutez les intérêts de l’année à votre livre (ligne 250) et créez à nouveau la fiche.`);
-  if (recap.ventile) verifier.push("Indivision : les montants sont ceux de votre quote-part de détention ; chaque indivisaire déclare sa part.");
+  if (recap.ventile) verifier.push("Indivision : les montants sont ceux de la part détenue, telle qu’enregistrée ; chaque foyer déclare la sienne.");
   verifier.push("Montants arrondis par Gerimmo à l’euro le plus proche, 0,50 compté pour 1 (le formulaire demande des montants sans centimes ; la règle d’arrondi n’y est pas précisée). Le montant exact du livre est imprimé à côté.");
   for (const a of recap.alertes) verifier.push(a);
   corps.push(section("À vérifier avant de recopier"));

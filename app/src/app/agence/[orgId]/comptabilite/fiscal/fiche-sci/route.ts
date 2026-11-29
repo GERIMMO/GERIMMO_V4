@@ -8,7 +8,7 @@ import { lireAnneeExercice } from "@/lib/annee-exercice";
 import { aujourdhuiParis } from "@/lib/ged";
 import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
 import { phraseLimiteAtteinte } from "@/lib/lectures-fiscales";
-import { assemblerLivreFiscal, lireColonnesImmeubles, lireLivreFiscal, lirePerimetreFiscal } from "@/lib/fiscal-2044/donnees";
+import { assemblerLivreFiscal, lireColonnesImmeubles, lireLivreFiscal, lirePerimetreFiscal, verifierProprietairesFiche } from "@/lib/fiscal-2044/donnees";
 import { calculerFicheSci, lireAssocies } from "@/lib/fiscal-2072/fiche";
 import { documentFicheSci } from "@/lib/fiscal-2072/document";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
@@ -49,6 +49,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
   if (recap.meuble.nbEcritures > 0) return refus("Location meublée détectée : faites vérifier le maintien de la société à l’impôt sur le revenu avant de préparer la déclaration.", 409);
   if (recap.nbEcritures === 0) return refus(`Aucune écriture de ${annee} à reprendre.`, 409);
 
+  const controle = await verifierProprietairesFiche(supabase, orgId, annee, assemblage, new Set([entite]));
+  if (controle) return refus(controle.erreur.replace(" S’il s’agit de votre conjoint, créez la fiche du foyer.", ""), controle.status);
   const lues = await lireColonnesImmeubles(supabase, orgId, annee, assemblage, lecture.lotsRows);
   if ("erreur" in lues) return refus(lues.erreur, lues.status);
   const fiche = calculerFicheSci(annee, lues.colonnes, recap.ventile, associes.associes);

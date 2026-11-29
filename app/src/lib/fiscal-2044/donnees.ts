@@ -138,7 +138,7 @@ export function recapitulatifsParBien(assemblage: LivreFiscalAssemble, lotsRows:
 }
 
 type BienLu = { id: string; nom: string; address_line1: string | null; address_line2: string | null; postal_code: string | null; city: string | null };
-export type ColonneImmeuble = { bienId: string; nom: string; adresse: string; nbLocaux: number; recap: RecapitulatifFiscal };
+export type ColonneImmeuble = { bienId: string; nom: string; adresse: string; nbLocaux: number; recap: RecapitulatifFiscal; indivision: boolean };
 
 /**
  * Les colonnes « immeuble » d'une fiche (2044 ou 2072) : les biens qui ont au moins un logement en location nue sur l'année
@@ -146,9 +146,17 @@ export type ColonneImmeuble = { bienId: string; nom: string; adresse: string; nb
  * récapitulatif global, à un centime près par immeuble ; sinon rien n'est produit.
  */
 export async function lireColonnesImmeubles(db: SupabaseClient, orgId: string, annee: number, assemblage: LivreFiscalAssemble, lotsRows: LotFiscal[]): Promise<{ colonnes: ColonneImmeuble[] } | { erreur: string; status: number }> {
+  // Relecture du 29/11 (point 7) : une dépense d'immeuble qualifiée sur un logement d'un AUTRE immeuble serait imprimée dans la
+  // mauvaise colonne (la fonction de qualification ne le vérifie pas). La fiche refuse plutôt que de mélanger deux immeubles.
+  const bienDuLot = new Map(lotsRows.map(l => [l.id, l.bien_id]));
+  for (const e of assemblage.pieces) {
+    const lotQualifie = e.lot_id ? null : assemblage.qualifications.get(e.contre_ecriture_de ?? e.id ?? "")?.lot_id;
+    if (lotQualifie && e.bien_id && bienDuLot.get(lotQualifie) !== e.bien_id) return { erreur: `La pièce « ${e.libelle || e.categorie} » du ${e.date_piece.split("-").reverse().join("/")} concerne un immeuble mais est rattachée à un logement d’un autre immeuble : corrigez sa qualification dans « Qualifier les pièces ».`, status: 409 };
+  }
   const nus = new Set(assemblage.lots.filter(l => assemblage.exercices.get(l.id)?.periodes.some(p => p.regime === "nu")).map(l => l.id));
+  const enIndivision = new Set(assemblage.lots.filter(l => assemblage.exercices.get(l.id)?.periodes.some(p => p.regime === "nu" && Number(p.quote_part) !== 100)).map(l => l.id));
   const parBien = recapitulatifsParBien(assemblage, lotsRows, annee)
-    .map(b => ({ ...b, nbLocaux: b.lots.filter(l => nus.has(l.id)).length }))
+    .map(b => ({ ...b, nbLocaux: b.lots.filter(l => nus.has(l.id)).length, indivision: b.lots.some(l => enIndivision.has(l.id)) }))
     .filter(b => b.nbLocaux > 0 || b.recap.rubriques.some(r => r.montantQuotePart !== 0));
   if (!parBien.length) return { erreur: `Aucun logement en location nue en ${annee} : aucune ligne de revenus fonciers à reporter.`, status: 409 };
   for (const r of assemblage.recap.rubriques) {
@@ -161,7 +169,33 @@ export async function lireColonnesImmeubles(db: SupabaseClient, orgId: string, a
   const colonnes = parBien.map(b => {
     const l = biensLus.find(x => x.id === b.bienId)!;
     const adresse = [l.address_line1, l.address_line2, [l.postal_code, l.city].filter(Boolean).join(" ")].map(x => (x ?? "").trim()).filter(Boolean).join(", ");
-    return { bienId: b.bienId, nom: l.nom, adresse, nbLocaux: b.nbLocaux, recap: b.recap };
+    return { bienId: b.bienId, nom: l.nom, adresse, nbLocaux: b.nbLocaux, recap: b.recap, indivision: b.indivision };
   }).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   return { colonnes };
+}
+
+type DetentionLue = { lot_id: string; person_id: string; date_debut: string; date_fin: string | null; quote_part: number | string };
+
+/**
+ * Relecture du 29/11 (point bloquant) : la période fiscale d'un logement porte ses droits (« Vos droits (%) ») sans dire à quel
+ * propriétaire ils appartiennent. Avant de produire une fiche pour un propriétaire (ou un foyer), chaque logement loué nu du
+ * périmètre doit n'avoir, sur l'année, que des détenteurs de ce propriétaire ou de ce foyer, et chaque période « nu » doit être
+ * couverte par leurs détentions, avec la même part. Sinon le même loyer pourrait figurer sur deux fiches. `null` : tout concorde.
+ */
+export async function verifierProprietairesFiche(db: SupabaseClient, orgId: string, annee: number, assemblage: LivreFiscalAssemble, personnes: Set<string>): Promise<{ erreur: string; status: number } | null> {
+  const lots = assemblage.lots.filter(l => assemblage.exercices.get(l.id)?.periodes.some(p => p.regime === "nu"));
+  if (!lots.length) return null;
+  const lus = await db.from("detentions").select("lot_id,person_id,date_debut,date_fin,quote_part").eq("organization_id", orgId).in("lot_id", lots.map(l => l.id)).lte("date_debut", `${annee}-12-31`);
+  if (lus.error || lectureTronquee(lus.data)) return { erreur: "Les détentions des logements n’ont pas pu être vérifiées. Réessayez dans un instant.", status: 503 };
+  const detentions = ((lus.data ?? []) as DetentionLue[]).filter(d => !d.date_fin || d.date_fin >= `${annee}-01-01`);
+  for (const lot of lots) {
+    const duLot = detentions.filter(d => d.lot_id === lot.id);
+    if (duLot.some(d => !personnes.has(d.person_id))) return { erreur: `Le logement « ${lot.nom} » a un autre propriétaire enregistré en ${annee} (indivision ou changement de propriétaire) : la fiche ne peut pas répartir ses montants. S’il s’agit de votre conjoint, créez la fiche du foyer.`, status: 409 };
+    for (const p of assemblage.exercices.get(lot.id)?.periodes.filter(x => x.regime === "nu") ?? []) {
+      const couvrent = duLot.filter(d => d.date_debut <= p.debut && (!d.date_fin || d.date_fin >= p.fin));
+      const part = couvrent.reduce((s, d) => s + Number(d.quote_part), 0);
+      if (!couvrent.length || Math.abs(part - Number(p.quote_part)) > 0.001) return { erreur: `Logement « ${lot.nom} » : les droits de la période fiscale (${p.quote_part} %) ne correspondent pas aux détentions enregistrées (${part.toLocaleString("fr-FR")} %). Corrigez la période fiscale ou la détention avant de créer la fiche.`, status: 409 };
+    }
+  }
+  return null;
 }

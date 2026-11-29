@@ -88,7 +88,8 @@ export function baseSimulee(tables: Record<string, Ligne[]>, options: OptionsBas
       if (lecture.colonnes === "*") return lignes.map((l) => ({ ...l }));
       if (lecture.colonnes.includes("(")) throw new Error(`Lecture imbriquée non simulée : ${lecture.colonnes}`);
       const colonnes = lecture.colonnes.split(",").map((c) => c.trim()).filter(Boolean);
-      return lignes.map((l) => Object.fromEntries(colonnes.map((c) => [c, l[c]])));
+      // « alias:colonne » (renommage PostgREST, ex. `bien_id:bien_source_id`) rend la colonne sous son alias.
+      return lignes.map((l) => Object.fromEntries(colonnes.map((c) => { const [alias, colonne] = c.includes(":") ? c.split(":").map(x => x.trim()) : [c, c]; return [alias, l[colonne]]; })));
     };
     const requete: Record<string, unknown> = {
       select(colonnes = "*", optionsSelect?: {count?:string}) { compter=optionsSelect?.count === "exact"; lecture.colonnes = colonnes; return requete; },

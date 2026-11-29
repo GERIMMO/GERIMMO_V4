@@ -97,7 +97,8 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   qu'un DPE tout récent peut manquer ; 60 vérifications au plus par compte et par heure (compteur gardé sous forme d'empreinte, effacé après un jour). L'ADEME est nommée dans la page de confidentialité (mise à jour du
   29/11/2026) ; la migration `20261129130000` ouvre les deux champs à saisir dans les paramètres (localisation et
   coordonnées de l'ADEME).
-- **Dates du bail en cours** (29/11, suite demandée par le dirigeant : « continue ») : les fiches officielles lisent le
+- **Dates du bail en cours** (29/11 ; le dirigeant a dit « continue », cette suite a été choisie par l'agent parmi
+  celles annoncées, à confirmer par lui) : les fiches officielles lisent le
   calendrier de la décence « à partir de la date du bail » — signature, renouvellement ou reconduction tacite (mémo,
   § 1.2). Pour un logement dont la classe a une échéance, la carte donne donc, pour chaque bail actif ([[Bail]]) :
   - bail commencé à compter de l'échéance : « déjà concerné » ;

@@ -49,7 +49,8 @@ export const veille = (iso: string) => decaler(iso, -1);
 export const lendemain = (iso: string) => decaler(iso, 1);
 
 /**
- * Où en est UN bail en cours par rapport à une échéance de décence (29/11/2026, suite décidée par le dirigeant : « continue »).
+ * Où en est UN bail en cours par rapport à une échéance de décence (29/11/2026 ; suite du chantier choisie par l'agent après
+ * « continue » du dirigeant).
  * Les fiches officielles lisent le calendrier « à partir de la date du bail » : sa signature, son renouvellement ou sa
  * reconduction tacite (mémo, § 1.2). Gerimmo applique donc la date de l'échéance à deux dates qu'il connaît : le début du
  * bail, et sa première reconduction à compter de l'échéance, calculée par la base (`terme_bail`, la règle du congé du

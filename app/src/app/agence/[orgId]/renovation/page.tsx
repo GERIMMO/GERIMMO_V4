@@ -7,6 +7,7 @@ import { baseEspace } from "@/lib/racine-espace";
 import { formaterDateFr } from "@/lib/documents/gabarit";
 import { VerificationDpe } from "@/components/renovation/verification-dpe";
 import { lireParcRenovation, seuilDesBaux, type LogementRenovation } from "@/lib/renovation/lecture";
+import { normaliserNumeroDpe } from "@/lib/renovation/ademe";
 import { DEFICIT_FONCIER, ECO_PTZ, FRANCE_RENOV, LIBELLES_CATEGORIE, LIBELLES_ECO_PTZ, MA_PRIME_RENOV_AMPLEUR, SOURCES, type Source } from "@/lib/renovation/parametres";
 import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovation/simulation";
 import type { Reponse } from "@/lib/renovation/regles";
@@ -32,6 +33,9 @@ export default async function PageRenovation({ params, searchParams }: {
   const jour = aujourdhuiParis();
   const parc = await lireParcRenovation(supabase, orgId, jour);
   const saisie = saisieDepuisRecherche(recherche);
+  // Lien « Vérifier ce DPE auprès de l'ADEME » d'une carte : le numéro enregistré et son logement préremplissent le formulaire.
+  // Lus de l'adresse, donc validés : un numéro au format de l'ADEME, un logement de la liste affichée ; sinon rien.
+  const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const c = (cents: number) => eur(cents / 100);
   const date = (iso: string) => formaterDateFr(iso);
 
@@ -50,6 +54,7 @@ export default async function PageRenovation({ params, searchParams }: {
   // Relecture du 29/11 : la simulation porte sur le logement choisi ; ce qu'il ne remplit pas (outre-mer, logement trop récent…)
   // écarte la prime au lieu de laisser le simulateur chiffrer ce que sa carte refuse.
   const logement = parc.logements.find(l => l.lotId === saisie.logement) ?? null;
+  const dpeInitial = { numero: normaliserNumeroDpe(un(recherche.dpe)) ?? "", logement: parc.logements.some(l => l.lotId === un(recherche.lotDpe)) ? un(recherche.lotDpe) : "" };
   const exclusions = logement ? logement.maPrimeRenov.criteres.filter(k => k.reponse === "non" && !k.libelle.startsWith("Classe E, F ou G")).map(k => k.detail ? `${k.libelle.toLowerCase()} (${k.detail.replace(/\.$/, "")})` : k.libelle.toLowerCase()) : [];
   const lecture = simuler(saisie, exclusions);
 
@@ -68,6 +73,7 @@ export default async function PageRenovation({ params, searchParams }: {
           <Logement l={l} date={date} jour={jour} />
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/parc/${l.bienId}/lots/${l.lotId}`}>Ouvrir le logement et son DPE →</Link>
+            {l.dpe?.numero && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?dpe=${l.dpe.numero}&lotDpe=${l.lotId}#verifier-dpe`}>Vérifier ce DPE auprès de l’ADEME →</Link>}
             {l.dpe?.classe && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?logement=${l.lotId}&avant=${l.dpe.classe}#simulateur`}>Simuler des travaux pour ce logement →</Link>}
           </p>
         </li>)}
@@ -115,7 +121,8 @@ export default async function PageRenovation({ params, searchParams }: {
         <h2 id="titre-verifier" className="text-lg font-semibold">Vérifier un DPE auprès de l’ADEME</h2>
         <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables. L’ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.</p>
       </div>
-      <VerificationDpe orgId={orgId} base={base} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
+      {/* `key` : le lien d'une carte change l'adresse ; le formulaire se remonte avec le numéro et le logement préremplis. */}
+      <VerificationDpe key={`${dpeInitial.numero}-${dpeInitial.logement}`} orgId={orgId} base={base} initial={dpeInitial} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
     </section>
 
     <section aria-labelledby="titre-autres" className="loc-carte space-y-2">
@@ -159,6 +166,7 @@ function Logement({ l, date, jour }: { l: LogementRenovation; date: (iso: string
     else if (v.valable) lignes.push(<>DPE établi le {date(l.dpe.realiseLe)}, valable jusqu’au {date(v.valableJusquAu!)}.</>);
     else lignes.push(<>DPE établi le {date(l.dpe.realiseLe)} ; date d’expiration non enregistrée.</>);
   }
+  if (l.dpe?.numero) lignes.push(<>Numéro du DPE : {l.dpe.numero}.</>);
   if (l.dpe && !l.dpe.classe) lignes.push(<>Indiquez la classe (A à G) de ce DPE sur la fiche du logement.</>);
   if (l.dpe && l.dpe.autresClasses.length > 0) lignes.push(<><strong>Plusieurs DPE sont en vigueur</strong> pour ce logement (autre{l.dpe.autresClasses.length > 1 ? "s" : ""} classe{l.dpe.autresClasses.length > 1 ? "s" : ""} : {l.dpe.autresClasses.join(", ")}). Cette page retient le plus récent par date d’établissement ; archivez celui qui ne vaut plus sur la fiche du logement.</>);
   if (l.dpe?.classe && !l.territoire) lignes.push(<>Code postal du bien à vérifier : le calendrier applicable n’a pas pu être déterminé.</>);

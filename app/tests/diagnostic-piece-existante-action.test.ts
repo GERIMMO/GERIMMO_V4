@@ -408,3 +408,35 @@ describe("DOC-07 : le résultat du CREP décide de son échéance", () => {
     expect(insertionsDiagnostic()[0].ligne).toMatchObject({ type: "plomb", date_expiration: "2021-06-01" });
   });
 });
+
+// Décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE ». Le numéro est facultatif, réservé au DPE, au
+// format de l'ADEME ; il est lu avant tout dépôt de fichier.
+describe("numéro du DPE enregistré avec le diagnostic", () => {
+  it("numéro mal formé : refus avant tout dépôt, la saisie est rendue au formulaire", async () => {
+    const r = await deposerDiagnostic(ORG, BIEN, LOT_B, {}, formulaire({ numero_dpe: "12345" }));
+    expect(r.erreur).toMatch(/13 caractères/);
+    expect(r.valeurs?.numero_dpe).toBe("12345");
+    expect(banc.depot).not.toHaveBeenCalled();
+    expect(insertionsDiagnostic()).toHaveLength(0);
+  });
+
+  it("numéro valable : enregistré tel que l'ADEME le publie (majuscules, sans espaces ni tirets)", async () => {
+    const r = await deposerDiagnostic(ORG, BIEN, LOT_B, {}, formulaire({ piece_existante: PIECE, numero_dpe: " 2669 e-0081199 x " }));
+    expect(r.erreur).toBeUndefined();
+    expect(insertionsDiagnostic()[0].ligne).toMatchObject({ type: "dpe", classe_dpe: "D", numero_dpe: "2669E0081199X" });
+  });
+
+  it("sans numéro : la clé n'est pas écrite (un dépôt sans numéro ne dépend pas de la colonne)", async () => {
+    await deposerDiagnostic(ORG, BIEN, LOT_B, {}, formulaire({ piece_existante: PIECE }));
+    await deposerDiagnostic(ORG, BIEN, LOT_C, {}, formulaire({ piece_existante: PIECE, numero_dpe: "   " }));
+    expect(insertionsDiagnostic()).toHaveLength(2);
+    for (const e of insertionsDiagnostic()) expect(Object.hasOwn(e.ligne as object, "numero_dpe")).toBe(false);
+  });
+
+  it("autre diagnostic qu'un DPE : le champ est ignoré, jamais refusé ni écrit", async () => {
+    const r = await deposerDiagnostic(ORG, BIEN, null, {}, formulaire({ type: "erp", date_expiration: "2026-07-10", piece_existante: PIECE, numero_dpe: "pas un numéro" }));
+    expect(r.erreur).toBeUndefined();
+    expect(insertionsDiagnostic()).toHaveLength(1);
+    expect(Object.hasOwn(insertionsDiagnostic()[0].ligne as object, "numero_dpe")).toBe(false);
+  });
+});

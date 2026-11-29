@@ -5,6 +5,7 @@
 // saisie. Seul un compteur d'usage par compte, gardé sous forme d'empreinte (une heure glissante, effacé après un jour), borne le
 // nombre de vérifications.
 
+import { revalidatePath } from "next/cache";
 import { verifierAccesEspace } from "@/lib/espace";
 import { clientDeService } from "@/lib/supabase/service";
 import { estUuid } from "@/lib/identifiants";
@@ -13,8 +14,8 @@ import { LIMITE_VERIFICATIONS_DPE_PAR_HEURE, lireDpeAdeme, normaliserNumeroDpe, 
 
 export type ComparaisonDpe = {
   logementId: string;
-  /** Classe et date d'établissement du DPE retenu par Gerimmo pour ce logement ; `null` : aucun DPE enregistré. */
-  enregistre: { classe: string | null; etabliLe: string } | null;
+  /** Le DPE retenu par Gerimmo pour ce logement (classe, date d'établissement, numéro s'il est enregistré) ; `null` : aucun. */
+  enregistre: { id: string; classe: string | null; etabliLe: string; numero: string | null } | null;
   memeClasse: boolean | null;
   memeDate: boolean | null;
 };
@@ -38,7 +39,7 @@ export type EtatVerificationDpe = {
 const INDISPONIBLE = "La vérification n’est pas disponible pour l’instant. Réessayez dans quelques minutes ; rien n’est modifié.";
 const jourFr = (iso: string) => iso.split("-").reverse().join("/");
 
-type DpeEnregistre = { id: string; classe_dpe: string | null; date_realisation: string; created_at: string };
+type DpeEnregistre = { id: string; classe_dpe: string | null; numero_dpe: string | null; date_realisation: string; created_at: string };
 
 export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe, f: FormData): Promise<EtatVerificationDpe> {
   const { supabase, user, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
@@ -55,7 +56,7 @@ export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe
     const lot = await supabase.from("lots").select("id").eq("organization_id", orgId).eq("id", logement).maybeSingle();
     if (lot.error) return { saisie, erreur: "Le logement n’a pas pu être lu. Réessayez dans un instant." };
     if (!lot.data) return { saisie: { ...saisie, logement: "" }, erreur: "Logement inconnu : rechargez la page." };
-    const dpe = await supabase.from("diagnostics").select("id,classe_dpe,date_realisation,created_at").eq("organization_id", orgId).eq("lot_id", logement).eq("type", "dpe").is("archived_at", null).limit(50);
+    const dpe = await supabase.from("diagnostics").select("id,classe_dpe,numero_dpe,date_realisation,created_at").eq("organization_id", orgId).eq("lot_id", logement).eq("type", "dpe").is("archived_at", null).limit(50);
     if (dpe.error) return { saisie, erreur: "Le DPE enregistré n’a pas pu être lu. Réessayez dans un instant." };
     // Même choix que le bail et le pilotage : le plus récent par date d'établissement.
     enregistre = ((dpe.data ?? []) as DpeEnregistre[]).sort((a, b) => b.date_realisation.localeCompare(a.date_realisation) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))[0] ?? null;
@@ -87,11 +88,32 @@ export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe
       valable: dpe.finValidite ? aujourdhuiParis() <= dpe.finValidite : null,
       comparaison: logement ? {
         logementId: logement,
-        enregistre: enregistre ? { classe: classeEnregistree, etabliLe: enregistre.date_realisation } : null,
+        enregistre: enregistre ? { id: enregistre.id, classe: classeEnregistree, etabliLe: enregistre.date_realisation, numero: normaliserNumeroDpe(enregistre.numero_dpe) } : null,
         memeClasse: classeEnregistree && dpe.classe ? classeEnregistree === dpe.classe : null,
         memeDate: enregistre && dpe.etabliLe ? enregistre.date_realisation.slice(0, 10) === dpe.etabliLe : null,
       } : null,
       donneesAu: lecture.donneesAu,
     },
   };
+}
+
+export type EtatNumeroDpe = { erreur?: string; succes?: string };
+
+/**
+ * Garde le numéro d'un DPE avec le diagnostic du logement (décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro
+ * du DPE »). Proposé après une vérification concordante (même classe, même date) : le propriétaire n'a rien à retaper, et la
+ * vérification suivante se lance depuis la carte du logement. Aucun appel extérieur ici ; la base n'accepte qu'un numéro au
+ * format de l'ADEME, sur un DPE (contrainte `diagnostics_numero_dpe_check`), et les règles d'accès par ligne bornent à l'espace.
+ */
+export async function enregistrerNumeroDpe(orgId: string, _etat: EtatNumeroDpe, f: FormData): Promise<EtatNumeroDpe> {
+  const { supabase, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
+  if (!estProprietaire || traverseeLectureSeule) return { erreur: "Accès refusé." };
+  const diagnostic = String(f.get("diagnostic") ?? ""), numero = normaliserNumeroDpe(f.get("numero"));
+  if (!estUuid(diagnostic) || !numero) return { erreur: "Numéro ou diagnostic illisible : rechargez la page." };
+  const { data, error } = await supabase.from("diagnostics").update({ numero_dpe: numero })
+    .eq("id", diagnostic).eq("organization_id", orgId).eq("type", "dpe").is("archived_at", null).select("id");
+  if (error) return { erreur: "Le numéro n’a pas pu être enregistré. Réessayez dans un instant." };
+  if (!data?.length) return { erreur: "Ce DPE n’est plus celui du logement. Rechargez la page." };
+  for (const racine of ["agence", "espace"]) revalidatePath(`/${racine}/${orgId}/renovation`);
+  return { succes: `Numéro ${numero} enregistré avec le DPE de ce logement.` };
 }

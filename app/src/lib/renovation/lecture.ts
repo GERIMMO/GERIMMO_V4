@@ -11,6 +11,7 @@ import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { lireParIdentifiants } from "@/lib/lectures-fiscales";
 import { estSociete } from "@/lib/profil-fiscal";
 import { estBienHabitation } from "@/lib/parc";
+import { normaliserNumeroDpe } from "./ademe";
 import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { estClasseDpe, gelLoyersDepuis, prefiltreMaPrimeRenovAmpleur, signatureDuBail, situationBail, statutDecence, termeNecessaire, territoireDuCodePostal, validiteDpe, veille, type Bailleur, type Critere, type Reponse, type SituationBail, type StatutDecence, type ValiditeDpe } from "./regles";
 import type { ClasseDpe, Territoire } from "./parametres";
@@ -18,13 +19,14 @@ import type { ClasseDpe, Territoire } from "./parametres";
 type LotLu = { id: string; nom: string; bien_id: string; etat: string; meuble: boolean | null };
 type BienLu = { id: string; nom: string; type: string | null; postal_code: string | null; annee_construction: number | null };
 export type BailLu = { id: string; lot_id: string; type: string | null; date_debut: string | null; date_conclusion_prevue: string | null; meuble_etudiant: boolean | null };
-type DpeLu = { id: string; lot_id: string | null; classe_dpe: string | null; date_realisation: string; date_expiration: string | null; created_at: string };
+type DpeLu = { id: string; lot_id: string | null; classe_dpe: string | null; numero_dpe?: string | null; date_realisation: string; date_expiration: string | null; created_at: string };
 
 export type LogementRenovation = {
   lotId: string; bienId: string; nom: string; meuble: boolean;
   territoire: Territoire | null; anneeConstruction: number | null;
   /** `null` : aucun DPE enregistré. `autresClasses` : classes d'autres DPE encore en vigueur pour ce logement, si elles diffèrent. */
-  dpe: { classe: ClasseDpe | null; realiseLe: string; validite: ValiditeDpe; autresClasses: string[] } | null;
+  /** `numero` : le numéro du DPE retenu, s'il est enregistré (décision du dirigeant du 29/11) ; il sert à le vérifier auprès de l'ADEME. */
+  dpe: { classe: ClasseDpe | null; numero: string | null; realiseLe: string; validite: ValiditeDpe; autresClasses: string[] } | null;
   decence: StatutDecence | null;
   /**
    * Les baux actifs du logement, du plus récent au plus ancien (au plus `BAUX_PAR_LOGEMENT`), quand sa classe a une échéance
@@ -114,7 +116,7 @@ export function assemblerParcRenovation(lots: LotLu[], biens: BienLu[], dpe: Dpe
       // Essai navigateur du 29/11 : un logement qui porte le nom de son bien s'écrivait deux fois (« Studio du Rhône — Studio du Rhône »).
       nom: !lot.nom.trim() || lot.nom === "Lot unique" || lot.nom.trim() === bien.nom.trim() ? bien.nom : `${bien.nom} — ${lot.nom}`,
       territoire, anneeConstruction,
-      dpe: d ? { classe, realiseLe: d.date_realisation, validite: validiteDpe(d.date_realisation, d.date_expiration, jour), autresClasses } : null,
+      dpe: d ? { classe, numero: normaliserNumeroDpe(d.numero_dpe), realiseLe: d.date_realisation, validite: validiteDpe(d.date_realisation, d.date_expiration, jour), autresClasses } : null,
       decence: classe && territoire ? statutDecence(classe, territoire, jour) : null,
       baux: [], autresBaux: 0,
       gelLoyersDepuis: classe && territoire ? gelLoyersDepuis(classe, territoire) : null,
@@ -136,7 +138,7 @@ export async function lireParcRenovation(db: SupabaseClient, orgId: string, jour
   const [lots, biens, dpe, detentions, baux] = await Promise.all([
     lireToutesLesPages<LotLu>((debut, fin) => db.from("lots").select("id,nom,bien_id,etat,meuble", { count: "exact" }).eq("organization_id", orgId).neq("etat", "archive").order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<BienLu>((debut, fin) => db.from("biens").select("id,nom,type,postal_code,annee_construction", { count: "exact" }).eq("organization_id", orgId).is("archived_at", null).order("id").range(debut, fin), l => l.id),
-    lireToutesLesPages<DpeLu>((debut, fin) => db.from("diagnostics").select("id,lot_id,classe_dpe,date_realisation,date_expiration,created_at", { count: "exact" }).eq("organization_id", orgId).eq("type", "dpe").is("archived_at", null).order("id").range(debut, fin), l => l.id),
+    lireToutesLesPages<DpeLu>((debut, fin) => db.from("diagnostics").select("id,lot_id,classe_dpe,numero_dpe,date_realisation,date_expiration,created_at", { count: "exact" }).eq("organization_id", orgId).eq("type", "dpe").is("archived_at", null).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<{ id: string; person_id: string }>((debut, fin) => db.from("detentions").select("id,person_id", { count: "exact" }).eq("organization_id", orgId).is("date_fin", null).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<BailLu>((debut, fin) => db.from("baux").select("id,lot_id,type,date_debut,date_conclusion_prevue,meuble_etudiant", { count: "exact" }).eq("organization_id", orgId).eq("etat", "actif").order("id").range(debut, fin), l => l.id),
   ]);

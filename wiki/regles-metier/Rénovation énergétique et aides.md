@@ -126,7 +126,14 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   et six risques, tous traités (terme lointain présenté comme « son terme », phrase générale qui disparaissait, bail
   étudiant échu dit au présent, baux les plus récents masqués, reconduction affirmée comme un fait, début pris pour la
   signature, DPE périmé, case « étudiant » sur un bail nu, appels non bornés, contrat avec la base non testé).
-- **Pas encore** : enregistrer le numéro ADEME avec le diagnostic (relecture automatique), API Mes Aides Réno (déplacée
+- **Numéro du DPE gardé avec le diagnostic** (décision du dirigeant du 29/11 : « Oui, enregistre le numéro du DPE,
+  continue ») : champ facultatif au dépôt d'un DPE ([[Diagnostic]]) ; sur l'écran, la carte du logement donne le numéro
+  et un lien « Vérifier ce DPE auprès de l'ADEME » qui prépare la vérification sans rien retaper (rien n'est envoyé sans
+  appui sur le bouton). Après une vérification concordante — même classe, même date d'établissement — Gerimmo propose de
+  garder le numéro avec le DPE du logement ; un DPE remplacé ne se garde pas, c'est le nouveau qu'il faut enregistrer.
+  Migration `20261129140000` (colonne `diagnostics.numero_dpe`, format de l'ADEME imposé par la base).
+- **Pas encore** : vérification sans appui (elle changerait la phrase de la page de confidentialité, qui dit « à votre
+  demande »), numéro saisi depuis le parcours du bail, API Mes Aides Réno (déplacée
   vers `mesaides.france-renov.gouv.fr`, documentation non lue), 
   parcours par geste chiffré, aides locales.
 

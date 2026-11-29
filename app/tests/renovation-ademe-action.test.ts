@@ -14,10 +14,11 @@ const NUMERO = "2669E0081199X";
 const banc = vi.hoisted(() => ({ base: null as unknown, proprietaire: true, traversee: false, lecture: null as unknown, appels: [] as string[], service: true, limite: { data: true as unknown, error: null as unknown }, compteurs: [] as { fonction: string; args: unknown }[] }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: async () => ({ supabase: (banc.base as BaseSimulee).client, user: { id: "compte-1" }, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }) }));
 vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => banc.service ? { rpc: async (fonction: string, args: unknown) => { banc.compteurs.push({ fonction, args }); return banc.limite; } } : null }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/ged", async (original) => ({ ...(await original<typeof import("../src/lib/ged")>()), aujourdhuiParis: () => "2026-11-29" }));
 vi.mock("@/lib/renovation/ademe", async (original) => ({ ...(await original<typeof import("../src/lib/renovation/ademe")>()), lireDpeAdeme: async (numero: string) => { banc.appels.push(numero); return banc.lecture; } }));
 
-import { verifierDpeAdeme } from "../src/app/actions/renovation";
+import { enregistrerNumeroDpe, verifierDpeAdeme } from "../src/app/actions/renovation";
 
 const LOT = "11111111-1111-4111-8111-111111111111", LOT_AUTRE = "22222222-2222-4222-8222-222222222222";
 const o = { organization_id: "org" };
@@ -70,7 +71,7 @@ describe("verifierDpeAdeme (action)", () => {
 
   it("avec un logement : compare au DPE retenu (le plus récent non archivé), classes différentes puis identiques", async () => {
     const differe = await verifier({ numero: NUMERO, logement: LOT });
-    expect(differe.resultat?.comparaison).toEqual({ logementId: LOT, enregistre: { classe: "F", etabliLe: "2022-09-01" }, memeClasse: false, memeDate: false });
+    expect(differe.resultat?.comparaison).toEqual({ logementId: LOT, enregistre: { id: "d1", classe: "F", etabliLe: "2022-09-01", numero: null }, memeClasse: false, memeDate: false });
     banc.lecture = { etat: "trouve", dpe: { ...DPE, classe: "F", etabliLe: "2022-09-01" }, remplacePar: null, donneesAu: null };
     expect((await verifier({ numero: NUMERO, logement: LOT })).resultat?.comparaison).toMatchObject({ memeClasse: true, memeDate: true });
     // Logement sans DPE enregistré : dit, sans comparer.
@@ -122,5 +123,52 @@ describe("verifierDpeAdeme (action)", () => {
     banc.lecture = { etat: "introuvable", donneesAu: null };
     expect((await verifier({ numero: NUMERO })).erreur).toContain("dans les données publiées par l’ADEME. Vérifiez");
     expect(r.resultat).toBeUndefined();
+  });
+
+  it("le numéro enregistré avec le DPE du logement est rendu pour la comparaison (normalisé, jamais une valeur mal formée)", async () => {
+    const tables = dossier(); tables.diagnostics[0].numero_dpe = NUMERO;
+    banc.base = baseSimulee(tables);
+    expect((await verifier({ numero: NUMERO, logement: LOT })).resultat?.comparaison?.enregistre).toMatchObject({ id: "d1", numero: NUMERO });
+    tables.diagnostics[0].numero_dpe = "n'importe quoi";
+    banc.base = baseSimulee(tables);
+    expect((await verifier({ numero: NUMERO, logement: LOT })).resultat?.comparaison?.enregistre?.numero).toBeNull();
+  });
+});
+
+// Décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE ».
+describe("enregistrerNumeroDpe (action)", () => {
+  const D1 = "33333333-3333-4333-8333-333333333333", D_ARCHIVE = "44444444-4444-4444-8444-444444444444", D_AUTRE = "55555555-5555-4555-8555-555555555555", D_ERP = "66666666-6666-4666-8666-666666666666";
+  const tables = (): Record<string, Ligne[]> => ({
+    diagnostics: [
+      { ...o, id: D1, lot_id: LOT, type: "dpe", classe_dpe: "E", numero_dpe: null, archived_at: null },
+      { ...o, id: D_ARCHIVE, lot_id: LOT, type: "dpe", classe_dpe: "G", numero_dpe: null, archived_at: "2022-09-02T10:00:00Z" },
+      { ...o, id: D_ERP, lot_id: LOT, type: "erp", classe_dpe: null, numero_dpe: null, archived_at: null },
+      { organization_id: "autre", id: D_AUTRE, lot_id: LOT_AUTRE, type: "dpe", classe_dpe: "E", numero_dpe: null, archived_at: null },
+    ],
+  });
+  const garder = (champs: Record<string, string>) => enregistrerNumeroDpe("org", {}, formulaire(champs));
+  const numeros = () => Object.fromEntries(((banc.base as BaseSimulee).tables.diagnostics as Ligne[]).map(d => [d.id, d.numero_dpe]));
+  beforeEach(() => { banc.base = baseSimulee(tables(), { modifiables: ["diagnostics"] }); });
+
+  it("réservée au propriétaire, hors supervision", async () => {
+    banc.proprietaire = false;
+    expect(await garder({ diagnostic: D1, numero: NUMERO })).toEqual({ erreur: "Accès refusé." });
+    banc.proprietaire = true; banc.traversee = true;
+    expect(await garder({ diagnostic: D1, numero: NUMERO })).toEqual({ erreur: "Accès refusé." });
+    expect(numeros()[D1]).toBeNull();
+  });
+
+  it("garde le numéro normalisé sur le DPE en vigueur du logement, sans aucun appel à l'ADEME", async () => {
+    expect(await garder({ diagnostic: D1, numero: " 2669 e 0081199 x " })).toEqual({ succes: `Numéro ${NUMERO} enregistré avec le DPE de ce logement.` });
+    expect(numeros()).toEqual({ [D1]: NUMERO, [D_ARCHIVE]: null, [D_ERP]: null, [D_AUTRE]: null });
+    expect(banc.appels).toEqual([]);
+    expect(banc.compteurs).toEqual([]);
+  });
+
+  it("numéro mal formé, DPE archivé, autre diagnostic, DPE d'un autre espace : rien n'est écrit", async () => {
+    expect((await garder({ diagnostic: D1, numero: "12345" })).erreur).toMatch(/illisible/);
+    expect((await garder({ diagnostic: "pas-un-uuid", numero: NUMERO })).erreur).toMatch(/illisible/);
+    for (const id of [D_ARCHIVE, D_ERP, D_AUTRE]) expect((await garder({ diagnostic: id, numero: NUMERO })).erreur).toMatch(/n’est plus celui du logement/);
+    expect(Object.values(numeros()).every(n => n === null)).toBe(true);
   });
 });

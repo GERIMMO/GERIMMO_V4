@@ -13,6 +13,8 @@ vi.mock("@/lib/espace", () => ({ verifierAccesEspace: async () => ({ supabase: (
 vi.mock("@/lib/ged", async (original) => ({ ...(await original<typeof import("../src/lib/ged")>()), aujourdhuiParis: () => "2026-11-29" }));
 
 import PageRenovation from "../src/app/agence/[orgId]/renovation/page";
+import { NumeroEnregistre } from "../src/components/renovation/verification-dpe";
+import { createElement } from "react";
 
 const o = { organization_id: "org" };
 const lot = (id: string, bien: string, extra: Ligne = {}): Ligne => ({ ...o, id, nom: "Lot unique", bien_id: bien, etat: "loue", meuble: false, ...extra });
@@ -319,6 +321,70 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(html).toMatch(/<option value="lg">Studio Gambetta<\/option>/);
     // Aucun résultat tant que rien n'est demandé.
     expect(t).not.toContain("DPE n°");
+  });
+
+  // Décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE ». Le numéro gardé avec le diagnostic se lit sur la
+  // carte, et la vérification auprès de l'ADEME se prépare d'un geste, sans rien retaper. Rien n'est envoyé sans appui.
+  describe("numéro du DPE enregistré", () => {
+    const NUMERO = "2669E0081199X";
+    const avecNumero = () => { const t = dossier(); t.diagnostics[0] = dpe("d-g", "lg", "G", "2023-04-10", "2033-04-09", { numero_dpe: NUMERO }); t.diagnostics[1] = dpe("d-f", "lf", "F", "2022-09-01", "2032-08-31", { numero_dpe: "pas un numéro" }); return t; };
+
+    it("la carte donne le numéro et un lien qui prépare la vérification ; sans numéro (ou numéro mal formé), ni l'un ni l'autre", async () => {
+      poser(avecNumero());
+      const html = await afficher(), t = texteDe(html);
+      expect(carte(t, "Studio Gambetta")).toContain(`Numéro du DPE : ${NUMERO}.`);
+      expect(html).toContain(`href="/espace/org/renovation?dpe=${NUMERO}&amp;lotDpe=lg#verifier-dpe"`);
+      expect(html.match(/Vérifier ce DPE auprès de l’ADEME →/g)).toHaveLength(1);
+      expect(carte(t, "T2 Foch")).not.toContain("Numéro du DPE");
+      expect(carte(t, "Maison Dumas")).not.toContain("Numéro du DPE");
+    });
+
+    it("arrivé par ce lien : le formulaire est prérempli (numéro normalisé, logement choisi), et rien n'est encore vérifié", async () => {
+      poser(avecNumero());
+      const html = await afficher({ dpe: " 2669 e 0081199 x ", lotDpe: "lg" });
+      expect(html).toMatch(new RegExp(`<input[^>]*name="numero"[^>]*value="${NUMERO}"`));
+      expect(html).toMatch(/<option value="lg" selected="">Studio Gambetta<\/option>/);
+      expect(texteDe(html)).not.toContain("DPE n°");
+    });
+
+    it("adresse trafiquée : un numéro mal formé ou un logement hors de la liste ne préremplissent rien", async () => {
+      poser(avecNumero());
+      const html = await afficher({ dpe: "\"><script>alert(1)</script>", lotDpe: "autre" });
+      expect(html).toMatch(/<input[^>]*name="numero"[^>]*value=""/);
+      expect(html).not.toMatch(/<option value="[^"]+" selected=""/);
+      expect(html).not.toContain("<script>alert(1)</script>");
+    });
+
+    // Le bloc affiché sous la comparaison, après une vérification avec un logement choisi.
+    const DPE_ADEME = { numero: NUMERO, nature: "existant" as const, classe: "E" as const, classeGes: "E", etabliLe: "2026-01-12", finValidite: "2036-01-11", typeBatiment: null, anneeConstruction: null, surface: null, adresse: null, codePostal: null, remplace: null };
+    const bloc = (enregistre: { id: string; classe: string | null; etabliLe: string; numero: string | null } | null, extra: Record<string, unknown> = {}) =>
+      texteDe(renderToStaticMarkup(createElement(NumeroEnregistre, { orgId: "org", r: { dpe: DPE_ADEME, ancienNumero: null, remplacePar: null, valable: true, donneesAu: null, comparaison: { logementId: "lg", enregistre, memeClasse: true, memeDate: true }, ...extra } as never })));
+
+    it("vérification concordante (même classe, même date) et aucun numéro gardé : Gerimmo propose de le garder", () => {
+      const t = bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: null });
+      expect(t).toContain("Même classe et même date : c'est le DPE enregistré pour ce logement.");
+      expect(t).toContain("Garder ce numéro avec le DPE du logement");
+    });
+
+    it("classe ou date différente, ou aucun DPE enregistré : rien n'est proposé", () => {
+      const e = { id: "d-g", classe: "F", etabliLe: "2022-09-01", numero: null };
+      expect(bloc(e, { comparaison: { logementId: "lg", enregistre: e, memeClasse: false, memeDate: false } })).not.toContain("Garder ce numéro");
+      expect(bloc(e, { comparaison: { logementId: "lg", enregistre: e, memeClasse: true, memeDate: false } })).not.toContain("Garder ce numéro");
+      expect(bloc(e, { comparaison: { logementId: "lg", enregistre: e, memeClasse: true, memeDate: null } })).not.toContain("Garder ce numéro");
+      expect(bloc(null)).toBe("");
+    });
+
+    it("numéro déjà gardé, autre numéro gardé, DPE remplacé : dit, sans proposer d'écraser", () => {
+      expect(bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: NUMERO })).toContain("Ce numéro est enregistré avec le DPE de ce logement.");
+      const autre = bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: "2575E2183562F" });
+      expect(autre).toContain("Le DPE enregistré dans Gerimmo porte un autre numéro (2575E2183562F). Vérifiez lequel est celui de ce logement.");
+      expect(autre).not.toContain("Garder ce numéro");
+      // Le numéro tapé a été remplacé : c'est le nouveau DPE qu'il faut enregistrer sur la fiche, jamais l'ancien numéro.
+      const remplace = bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: "2575E2183562F" }, { ancienNumero: "2575E2183562F" });
+      expect(remplace).toContain("Le DPE enregistré dans Gerimmo est celui qui a été remplacé. Enregistrez le nouveau DPE sur la fiche du logement.");
+      expect(remplace).not.toContain("Garder ce numéro");
+      expect(bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: null }, { ancienNumero: "2575E2183562F" })).toContain("Si le DPE enregistré dans Gerimmo est l'ancien, enregistrez le nouveau DPE sur la fiche du logement.");
+    });
   });
 
   it("à connaître aussi : TVA en métropole seulement, CEE à vérifier", async () => {

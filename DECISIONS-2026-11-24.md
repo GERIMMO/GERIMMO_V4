@@ -240,4 +240,11 @@ mot pour mot :
   (`02b219bd`, tête relue `aaaebb50`, contrôle automatique vert sur cette tête). Rien n'est publié : la migration
   `20261128053102` reste à appliquer à la publication. Trois suites restent à corriger par Codex avant la publication
   (`livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Troisième relecture »).
+- **Numéro du DPE, 29/11**, texte reçu mot pour mot : « Oui, enregistre le numéro du DPE, continue », en réponse à « Je
+  recommande d'enregistrer le numéro du DPE avec le diagnostic : Gerimmo pourrait alors signaler tout seul un DPE
+  remplacé ou périmé ». Fait sur la branche de la PR #377 : colonne facultative `diagnostics.numero_dpe` (migration
+  `20261129140000`), champ au dépôt d'un DPE, vérification préparée d'un geste depuis la carte du logement, numéro gardé
+  après une vérification concordante. **Écart avec ma phrase** : la vérification reste lancée par un appui du
+  propriétaire, parce que la page de confidentialité dit que l'ADEME est interrogée « à votre demande ». Une vérification
+  sans appui demanderait de changer cette phrase : décision du dirigeant à prendre.
 

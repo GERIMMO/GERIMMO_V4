@@ -11,6 +11,7 @@ import { deposerFichierGed } from "@/lib/ged-depot";
 import { aujourdhuiParis, formaterDate, motifLitteral } from "@/lib/ged";
 import { piecesHabituelles } from "@/lib/pieces";
 import { valeursDuFormulaire } from "@/lib/formulaires";
+import { normaliserNumeroDpe } from "@/lib/renovation/ademe";
 import { estUuid } from "@/lib/identifiants";
 import { verifierAnneeConstruction, verifierCodePostalBien, verifierSurface } from "@/lib/validation-fiches";
 import { erreurDuChamp, lireDecimal, lireDecimalFacultatif } from "@/lib/saisie-montant";
@@ -621,6 +622,12 @@ export async function deposerDiagnostic(
     return { erreur: "Un constat qui relève du plomb vaut six ans pour la location : indiquez son échéance.", valeurs };
   }
 
+  // Numéro du DPE : `null` (champ vide ou autre diagnostic), le numéro normalisé, ou `undefined` s'il est mal formé. Lu
+  // ici, avant tout dépôt de fichier ; le refus est rendu plus bas avec les autres contrôles du DPE.
+  const numeroSaisi = type === "dpe" ? String(formData.get("numero_dpe") ?? "").trim() : "";
+  const numeroDpe = numeroSaisi ? normaliserNumeroDpe(numeroSaisi) ?? undefined : null;
+  if (numeroDpe === undefined) return { erreur: "Le numéro du DPE compte 13 caractères : quatre chiffres, une lettre, sept chiffres, une lettre (exemple : 2669E0081199X). Laissez le champ vide si vous ne l’avez pas.", valeurs };
+
   // Rattachement bien OU lot selon la nature du diagnostic (RM-0.6.2) ;
   // le dépôt archive l'ancien du même type et lève seul le blocage (RM-0.8.5)
   const auLot = referentiel.niveau === "lot";
@@ -708,6 +715,8 @@ export async function deposerDiagnostic(
     diagnostiqueur: diagnostiqueur || null,
     document_id: documentId,
     classe_dpe: classeDpe,
+    // La clé n'est écrite que si un numéro est saisi : un dépôt sans numéro ne dépend pas de la colonne.
+    ...(numeroDpe ? { numero_dpe: numeroDpe } : {}),
   });
   if (error) return { erreur: sansJargon(error.message), valeurs };
 

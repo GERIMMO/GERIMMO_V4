@@ -25,6 +25,11 @@ export type OptionsBase = {
   rpc?: Record<string, (args: Record<string, unknown>) => Reponse | Promise<Reponse>>;
   /** Remplace l'ajout par défaut (la ligne est ajoutée à la table) : utile pour simuler un refus. */
   inserer?: (table: string, valeurs: unknown) => { error: { message: string } | null } | void | Promise<{ error: { message: string } | null } | void>;
+  /**
+   * Tables dont la MODIFICATION (`update`) est simulée : les lignes que les filtres retiennent reçoivent les valeurs, et
+   * `.select()` les rend. Les autres tables continuent de refuser toute écriture autre qu'un ajout (rien ne passe en silence).
+   */
+  modifiables?: string[];
   /** Tables dont la LECTURE échoue (table → message) : pour vérifier ce que devient l'écran quand une lecture tombe. */
   lecturesEnErreur?: Record<string, string>;
   /**
@@ -71,9 +76,12 @@ export function baseSimulee(tables: Record<string, Ligne[]>, options: OptionsBas
     let lue = false;
     let compter = false;
     let totalFiltre = 0;
+    let modification: Ligne | null = null;
     const executer = (): Ligne[] => {
       if (!lue) { lectures.push(lecture); lue = true; }
       let lignes = (tables[table] ?? []).filter((l) => lecture.filtres.every((f) => convient(l, f)));
+      // `update` simulé : les lignes retenues par les filtres sont modifiées en place, une seule fois.
+      if (modification) { for (const l of lignes) Object.assign(l, modification); modification = null; }
       totalFiltre = lignes.length;
       for (const { col, croissant } of [...lecture.ordre].reverse()) {
         lignes = [...lignes].sort((a, b) => {
@@ -131,7 +139,11 @@ export function baseSimulee(tables: Record<string, Ligne[]>, options: OptionsBas
       requete[op] = (col: string, val: unknown) => { lecture.filtres.push({ op, col, val }); return requete; };
     }
     for (const op of NON_SIMULEES) requete[op] = () => { throw new Error(`Opération non simulée : ${op} (la base simulée ne laisse rien passer en silence)`); };
-    for (const op of ECRITURES_NON_SIMULEES) requete[op] = (valeurs?: unknown) => { ecritures.push({ table, op, valeurs }); throw new Error(`Écriture non simulée : ${op} sur ${table}`); };
+    for (const op of ECRITURES_NON_SIMULEES) requete[op] = (valeurs?: unknown) => {
+      ecritures.push({ table, op, valeurs });
+      if (op === "update" && options.modifiables?.includes(table)) { modification = valeurs as Ligne; return requete; }
+      throw new Error(`Écriture non simulée : ${op} sur ${table}`);
+    };
     return requete;
   }
 

@@ -207,6 +207,23 @@ export function FormulaireDiagnostic({
             </select>
           </div>
         )}
+        {/* Décision du dirigeant du 29/11/2026 : le numéro du DPE est gardé avec le diagnostic, pour le vérifier auprès de l'ADEME sans le retaper. */}
+        {type === "dpe" && (
+          <div className="space-y-1.5">
+            <Label htmlFor={`diag-numero-${niveau}-${identifiant}`}>Numéro du DPE (facultatif)</Label>
+            <Input
+              id={`diag-numero-${niveau}-${identifiant}`}
+              name="numero_dpe"
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={20}
+              placeholder="2669E0081199X"
+              defaultValue={etat.valeurs?.numero_dpe ?? ""}
+              aria-describedby={`diag-numero-aide-${niveau}-${identifiant}`}
+            />
+            <p id={`diag-numero-aide-${niveau}-${identifiant}`} className="text-xs text-muted-foreground">13 caractères, en haut du rapport. Il permet de vérifier ce DPE auprès de l’ADEME depuis « Rénovation et aides ».</p>
+          </div>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor={`diag-realisation-${niveau}-${identifiant}`}>Réalisé le</Label>
           <Input

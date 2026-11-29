@@ -94,6 +94,13 @@ de RM-0.6.5, contraire à RM-A2.2 ; la traçabilité en litige est couverte par 
 prescription). Formats PDF/JPG/PNG. Le diagnostic est **annexé au
 bail** ; côté preuve, « le bail fait foi » ([[Notification et valeur probante]]).
 
+**Numéro du DPE** (décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE, continue » ; préparé, non
+publié) : le DPE peut porter son numéro, tel que l'ADEME le publie — 13 caractères, quatre chiffres, une lettre, sept
+chiffres, une lettre. Il est facultatif, réservé au DPE, saisi au dépôt du diagnostic ou gardé après une vérification
+concordante sur l'écran « Rénovation et aides ». La base refuse tout autre format (migration `20261129140000`). Un DPE
+collectif porte le même numéro sur plusieurs logements. Il sert à vérifier le DPE auprès de l'ADEME sans le retaper :
+[[Rénovation énergétique et aides]].
+
 ## Relations
 
 Conditionne l'état du [[Lot]] et la génération du [[Bail]] · alertes via

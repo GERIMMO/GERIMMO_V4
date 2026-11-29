@@ -8674,3 +8674,13 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   et corrigé (écran qui glissait de côté sur téléphone dès qu'une ligne figurait au registre), couvert par un test.
   [[Location meublée au réel (LMNP)]].
 
+## [2026-11-29] decision | « Oui, enregistre le numéro du DPE, continue »
+
+- Colonne facultative `diagnostics.numero_dpe` (migration `20261129140000`, retour arrière qui refuse d'effacer un numéro
+  saisi, ligne au manifeste) ; format de l'ADEME imposé par la base ; pas d'unicité (DPE collectif).
+- Champ « Numéro du DPE (facultatif) » au dépôt d'un DPE ; sur « Rénovation et aides », numéro sur la carte du logement,
+  lien qui prépare la vérification, bouton « Garder ce numéro » après une vérification concordante.
+- La vérification reste à la demande du propriétaire (page de confidentialité : « à votre demande ») ; une vérification
+  sans appui est une décision à prendre. [[Rénovation énergétique et aides]], [[Diagnostic]].
+- Tests : dépôt, action, écran, base (format, droits, aller-retour de la migration) ; 27 fichiers liés verts.
+

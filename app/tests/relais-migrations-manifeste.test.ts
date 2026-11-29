@@ -359,6 +359,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261128053102_etat_des_lieux_archive_locataire.sql",
       "20261129120000_lmnp_registre_immobilisations.sql",
       "20261129130000_identite_prestataire_ademe.sql",
+      "20261129140000_diagnostic_numero_dpe.sql",
     ]);
   });
 

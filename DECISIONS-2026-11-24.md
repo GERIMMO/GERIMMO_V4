@@ -235,3 +235,9 @@ mot pour mot :
   (`src/lib/editeur.ts`), page confidentialité datée du 29 novembre 2026, migration `20261129130000` (deux clés de
   saisie), vérification d'un DPE par son numéro sur l'écran « Rénovation et aides ». À faire par le dirigeant avant la
   publication : saisir la localisation et les coordonnées de l'ADEME dans /admin/parametres.
+- **Fusion de la PR #372 de Codex, 29/11**, texte reçu mot pour mot : « Fusionne », en réponse à « PR #372 de Codex : je
+  recommande de la fusionner. Dites « Fusionne » et je le fais ». Fusionnée en un seul commit sur `main`
+  (`02b219bd`, tête relue `aaaebb50`, contrôle automatique vert sur cette tête). Rien n'est publié : la migration
+  `20261128053102` reste à appliquer à la publication. Trois suites restent à corriger par Codex avant la publication
+  (`livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Troisième relecture »).
+

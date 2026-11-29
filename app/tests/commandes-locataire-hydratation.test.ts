@@ -16,7 +16,7 @@ describe("commandes du locataire avant le chargement du navigateur", () => {
     expect(bouton).toContain(AIDE_BOUTON_EN_ATTENTE);
   });
   it("attend que les suggestions puissent effectivement remplir le brouillon", () => {
-    const html = renderToStaticMarkup(createElement(FilMessages, {orgId: "fictif", messages: [], agence: "Gestion fictive", interlocuteur: "gestionnaire"}));
+    const html = renderToStaticMarkup(createElement(FilMessages, {orgId: "fictif", messages: [], nomContact: "Gestion fictive", interlocuteur: "gestionnaire"}));
     const boutons = [...html.matchAll(/<button([^>]*)>([^<]*)<\/button>/g)]
       .filter(([, , texte]) => SUGGESTIONS.includes(texte.replaceAll("&#x27;", "'")));
     expect(boutons).toHaveLength(3);

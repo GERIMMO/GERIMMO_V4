@@ -13,8 +13,8 @@
  *    suppression est dans la DERNIÈRE instruction du fichier : joué par `psql -v ON_ERROR_STOP=1 -f`, un fichier arrêté
  *    par une erreur garde sa version (il n'a pas tout défait) ; un fichier d'un seul bloc passe ou s'arrête d'un tenant,
  *    suppression comprise. Le LISEZ-MOI le dit et donne la requête de contrôle ;
- *  — sur base : la chaîne des 52 retours, dans l'ordre du plan (inverse du manifeste), jouée dans une transaction annulée
- *    à la fin, ne laisse aucune des 52 versions au registre (versions écrites comme le chantier les écrit : 14 chiffres).
+ *  — sur base : les 52 retours du lot et ceux de la réouverture d’essai et de l’historique locataire sont joués dans
+ *    l’ordre inverse du manifeste, puis la transaction est annulée. Aucune de leurs versions ne reste au registre avant l’annulation.
  *
  * Nécessite SUPABASE_DB_URL pour le second bloc. La chaîne rejoue du DDL sur tout le schéma : le fichier tourne en série
  * (FICHIERS_EN_SERIE de vitest.config.ts).
@@ -34,7 +34,7 @@ if (url && (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)
 const DERNIERE_EN_PRODUCTION = "20261120200000";
 const manifeste = readFileSync("e2e/local/ordre-migrations.txt", "utf8").trim().split(/\r?\n/);
 /** Le lot, dans l'ordre du manifeste (celui du champ `fichiers` de migrations.yml). */
-const LOT = manifeste.filter((f) => f.slice(0, 14) > DERNIERE_EN_PRODUCTION && f.slice(0, 14) <= "20261125154000").map((f) => f.replace(/\.sql$/, ""));
+const LOT = manifeste.filter((f) => f.slice(0, 14) > DERNIERE_EN_PRODUCTION && f.slice(0, 14) <= "20261128053102").map((f) => f.replace(/\.sql$/, ""));
 /** L'ordre des retours : l'inverse exact du manifeste (plan de publication, § 5.4). */
 const CHAINE = [...LOT].reverse();
 const retour = (nom: string) => readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8");
@@ -84,11 +84,15 @@ function instructions(sql: string): string[] {
   return resultat;
 }
 
-describe("RET-01 — les 52 retours du lot retirent leur version du registre (sans base)", () => {
-  it("le lot compte 52 migrations, de 20261122090000 à 20261125154000, chacune avec son retour", () => {
-    expect(LOT).toHaveLength(52);
+describe("RET-01 — les retours depuis le lot du 25/11 retirent leur version du registre (sans base)", () => {
+  it("les 52 migrations du lot du 25/11 et les deux migrations suivantes ont chacune un retour", () => {
+    expect(LOT).toHaveLength(54);
     expect(LOT[0]).toBe("20261122090000_bail_repris_dpe_g_et_edl_entree");
     expect(LOT[51]).toBe("20261125154000_bail_epoux_pacses_marque_a_la_nouvelle_signature");
+    expect(LOT.slice(52)).toEqual([
+      "20261127210000_reprise_essai_premier_bien",
+      "20261128053102_etat_des_lieux_archive_locataire",
+    ]);
     for (const nom of LOT) expect(() => retour(nom), nom).not.toThrow();
   });
 
@@ -113,7 +117,7 @@ describe("RET-01 — les 52 retours du lot retirent leur version du registre (sa
   });
 });
 
-describe.skipIf(!url)("RET-01 — la chaîne des 52 retours ne laisse aucune version au registre (avec base)", () => {
+describe.skipIf(!url)("RET-01 — la chaîne des retours ne laisse aucune version au registre (avec base)", () => {
   let db: Client;
   beforeAll(async () => {
     db = new Client({ connectionString: url });
@@ -124,7 +128,7 @@ describe.skipIf(!url)("RET-01 — la chaîne des 52 retours ne laisse aucune ver
     await db.end();
   });
 
-  it("dans l'ordre du plan, chaque retour passe ; à la fin, aucune des 52 versions ne reste (transaction annulée)", async () => {
+  it("dans l'ordre du plan, chaque retour passe ; à la fin, aucune des versions ne reste (transaction annulée)", async () => {
     const versions = LOT.map((nom) => nom.slice(0, 14));
     await db.query("begin");
     try {
@@ -134,7 +138,7 @@ describe.skipIf(!url)("RET-01 — la chaîne des 52 retours ne laisse aucune ver
         "insert into supabase_migrations.schema_migrations(version, name) select v, 'essai RET-01' from unnest($1::text[]) v on conflict do nothing",
         [versions]
       );
-      expect((await db.query("select count(*)::int n from supabase_migrations.schema_migrations where version = any($1::text[])", [versions])).rows[0].n).toBe(52);
+      expect((await db.query("select count(*)::int n from supabase_migrations.schema_migrations where version = any($1::text[])", [versions])).rows[0].n).toBe(54);
       for (const nom of CHAINE) {
         try {
           await db.query(retour(nom));

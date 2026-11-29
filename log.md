@@ -8645,3 +8645,16 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   d'authentification réel absent, version du navigateur de la suite, et `fichier-signe-navigateur` (nom du fichier
   téléchargé), non prouvé ici et à lire dans le prochain passage du contrôle automatique.
 
+## [2026-11-29] decision | « Fusionne » — PR #372 de Codex fusionnée dans `main`
+
+- PR [#372](https://github.com/GERIMMO/GERIMMO_V4/pull/372) (locataire : invitation, accueil, départ) fusionnée en un
+  commit (`02b219bd`) sur la tête relue `aaaebb50`, contrôle automatique vert. Rien n'est publié.
+- `main` fusionné dans la branche de la PR #377 : trois conflits (manifeste, test du relais, ordre complet des retours),
+  résolus dans l'ordre chronologique `20261127210000`, `20261128053102`, `20261129120000`, `20261129130000` (ordre
+  inverse pour les retours). Base neuve : 580 migrations rejouées dans l'ordre ; tests de manifeste, de schéma et de
+  retours verts (161 tests).
+- PR #377 : contrôle automatique vert sur la version des deux index (`47960419`), parcours navigateur compris. Sur la
+  version suivante (journal seul), un échec à l'étape du dépôt de bail sur le véritable PostgREST, sans rapport avec la
+  PR ; relancé une fois, journal illisible depuis la session (téléchargement bloqué).
+- Reste à Codex : les trois suites de la relecture, puis le rebase de #367.
+

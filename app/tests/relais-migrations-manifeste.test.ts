@@ -334,8 +334,6 @@ const MISSION_OCTOBRE = [
   // 25/11, reprise de la relecture de la fusion (X-01) : la marque « entrée après la signature » est remise à faux, à la sortie
   // du brouillon, pour les personnes présentes à cette signature (« Corriger » puis nouveau bail signé).
   "20261125154000_bail_epoux_pacses_marque_a_la_nouvelle_signature.sql",
-
-
 ];
 /** Appliquées en production avant ce lot, dans cet ordre (messages des PR #189 et #190). */
 const DEJA_EN_PRODUCTION = [
@@ -358,6 +356,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
     expect(lignes.slice(premiere + LOT.length)).toEqual([
       ...POSTERIEURES, ...MISSION_OCTOBRE,
       "20261127210000_reprise_essai_premier_bien.sql",
+      "20261128053102_etat_des_lieux_archive_locataire.sql",
       "20261129120000_lmnp_registre_immobilisations.sql",
       "20261129130000_identite_prestataire_ademe.sql",
     ]);

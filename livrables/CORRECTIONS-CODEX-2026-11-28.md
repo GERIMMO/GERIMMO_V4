@@ -223,3 +223,27 @@ Puis, une fois #369 et #372 fusionnées, rebase sur main (ordre des migrations :
 
 PR #372 (locataire) : dès que le dirigeant te dit que #369 est fusionnée, rebase sur main, ordre 20261127210000 puis 20261128053102, CI verte sans relance, et sors la PR du brouillon.
 ```
+
+---
+
+## Troisième relecture (29/11, soir) — PR #372, tête `aaaebb50`
+
+Verdict : **fusionnable, avec trois suites**. Pas de faille ; migration `20261128053102` saine et rejouable (migration,
+retour, retour, migration : fonctions identiques) ; les huit corrections demandées sont faites et testées ; contrôle
+automatique vert au premier passage sur cette tête (run 46289840422, tentative 1). Vérifié par rôle : le locataire
+principal et le colocataire parti voient le PDF de l'état des lieux signé ; ni le garant, ni un locataire d'un autre bail,
+ni un autre espace, ni un visiteur.
+
+Message à envoyer à Codex (une petite PR à part, avant la publication) :
+
+```
+Relecture de la PR #372 par Claude (tête aaaebb50) : fusionnable, pas de faille, les 8 corrections sont faites. Trois suites à traiter dans une petite PR à part (pas dans #367), avant la publication :
+
+1. (Important, régression) mon_depart_individuel_locataire regarde toute l'organisation. Un colocataire parti du bail A, qui a un nouveau bail en préparation chez le même propriétaire, se voit refuser deposer_ma_piece et envoyer_message_locataire (« vous avez quitté ce logement ») et voit l'accueil « Vous avez quitté ce logement » au lieu de l'écran d'attente. Sur main, ces deux actions passent. Attendu : le départ s'apprécie bail par bail ; un autre bail (en préparation, actif ou en préavis) où la personne est locataire ou colocataire non partie la laisse agir. Test serveur : parti du bail A + bail B en préparation → dépôt et message acceptés, congé du bail A toujours refusé.
+
+2. (Important, à faire valider par le juriste) « Loyer restant dû » de la vue historique additionne tous les impayés du bail, sans s'arrêter à la date de départ ni à la fin de la solidarité. Exemple joué : départ il y a 70 jours, solidarité finie il y a 40 jours, terme échu il y a 20 jours → 640 € affichés à l'ancien colocataire. Attendu : ne compter que les termes échus au plus tard à date_solidarite_fin (ou à date_depart sans solidarité), et écrire « Loyers restant dus pour la période où vous étiez engagé ». Test avec ces trois dates : rien à afficher.
+
+3. (Mineur) layout.tsx (lignes 128 et 138) : un colocataire parti garde la pastille « Mes documents » quand une pièce lui est demandée, et le bouton « Urgence », alors que l'onglet « À transmettre » est masqué et le dépôt refusé. Attendu : ni pastille ni bouton d'urgence pour un colocataire parti.
+
+Ensuite, rebase de #367 sur main (ordre du manifeste : 20261127210000, 20261128053102, 20261129102500). La PR #377 de Claude ajoutera 20261129120000 et 20261129130000 après. CI verte au premier passage.
+```

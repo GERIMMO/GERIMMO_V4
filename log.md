@@ -8684,3 +8684,13 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   sans appui est une décision à prendre. [[Rénovation énergétique et aides]], [[Diagnostic]].
 - Tests : dépôt, action, écran, base (format, droits, aller-retour de la migration) ; 27 fichiers liés verts.
 
+## [2026-11-29] dev | « Corrige le contrôle » — port occupé entre deux étapes du contrôle automatique
+
+- `main` rouge après la fusion de la PR #372 : étape « envois admis » en échec en une seconde, toutes les étapes
+  précédentes vertes (run 46309790952) ; relancé. Même cause que l'échec passager de la PR #377 (étape « dépôt du bail »).
+- Cause reproduite ici : à l'arrêt de `npm run start`, le processus `next-server` continue de répondre sur le port 3100 ;
+  l'étape suivante, qui démarre son propre serveur, échoue.
+- Correction : `app/e2e/local/liberer-port.mjs` attend la libération du port puis arrête le serveur resté à l'écoute ;
+  appelé au début des cinq étapes navigateur ; cinq tests `node --test`. Dans la PR #377 (branche à part refusée par les
+  garde-fous de la session).
+

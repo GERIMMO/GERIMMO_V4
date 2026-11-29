@@ -247,4 +247,10 @@ mot pour mot :
   après une vérification concordante. **Écart avec ma phrase** : la vérification reste lancée par un appui du
   propriétaire, parce que la page de confidentialité dit que l'ADEME est interrogée « à votre demande ». Une vérification
   sans appui demanderait de changer cette phrase : décision du dirigeant à prendre.
+- **Fragilité du contrôle automatique, 29/11**, texte reçu mot pour mot : « Corrige le contrôle », en réponse à « Je
+  recommande de la corriger dans une petite PR à part, qui ferait attendre chaque étape jusqu'à la libération du port.
+  Dites « Corrige le contrôle » et je la prépare ». Correction écrite et testée (`e2e/local/liberer-port.mjs`, appelée au
+  début des cinq étapes navigateur de `ci.yml`). **Écart** : la branche à part n'a pas pu être poussée — la session de
+  Claude ne peut pousser que sur sa propre branche ; la correction est donc dans la PR #377, en attendant une
+  autorisation explicite du dirigeant pour une branche et une PR séparées.
 

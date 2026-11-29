@@ -52,7 +52,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - name: Tester les contrôles de publication sans connexion externe
-        run: node --test scripts/deploiement/conditionner-migration.test.mjs scripts/deploiement/controle.test.mjs scripts/deploiement/verifier-environnement.test.mjs scripts/surveillance/disponibilite.test.mjs scripts/surveillance/sauvegarde.test.mjs scripts/atelier/controle.test.mjs scripts/sauvegarde/fichiers.test.mjs
+        run: node --test scripts/deploiement/conditionner-migration.test.mjs scripts/deploiement/controle.test.mjs scripts/deploiement/verifier-environnement.test.mjs scripts/surveillance/disponibilite.test.mjs scripts/surveillance/sauvegarde.test.mjs scripts/atelier/controle.test.mjs scripts/sauvegarde/fichiers.test.mjs e2e/local/liberer-port.test.mjs
       - run: npm ci
       # 03/10 (décision du porteur) : seules les dépendances livrées comptent.
       # Les outils de développement (CLI shadcn, greffon ESLint) tirent des
@@ -197,19 +197,27 @@ jobs:
           # Même hôte que le site : Chromium accepte les cookies Secure du build local sur localhost.
           E2E_BASE_URL: http://localhost:3100
           E2E_INVITATION_ISOLEE: "0"
-        run: npm run test:e2e
+        # Chaque étape navigateur démarre l'application sur le port 3100 : on s'assure d'abord qu'il est libre (le serveur
+        # d'une étape terminée peut survivre un instant à son lanceur ; e2e/local/liberer-port.mjs, 29/11/2026).
+        run: |
+          node e2e/local/liberer-port.mjs 3100
+          npm run test:e2e
       - name: Vérifier les envois admis avec boîte fictive et réseau extérieur bloqué
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
           E2E_BASE_URL: http://localhost:3100
-        run: npx playwright test --config e2e/playwright.courriels.config.ts
+        run: |
+          node e2e/local/liberer-port.mjs 3100 55520
+          npx playwright test --config e2e/playwright.courriels.config.ts
       - name: Vérifier les parcours essentiels sur WebKit mobile
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
           E2E_BASE_URL: http://localhost:3100
-        run: npm run test:e2e:webkit
+        run: |
+          node e2e/local/liberer-port.mjs 3100
+          npm run test:e2e:webkit
       - name: Vérifier le dépôt et l’activation du bail sur le véritable PostgREST
         env:
           E2E_CI: "1"
@@ -226,6 +234,7 @@ jobs:
           echo "$relais" > /tmp/gerimmo-relais.pid
           curl --fail --silent --retry 20 --retry-connrefused "$NEXT_PUBLIC_SUPABASE_URL/health"
           kill -0 "$relais"
+          node e2e/local/liberer-port.mjs 3100
           npx playwright test --config e2e/playwright.revue-lot.config.ts depot-bail-signe-papier.spec.ts detention-confirmation.spec.ts attestations-refus.spec.ts
       - name: Vérifier l’invitation artisan dans une base jetable indépendante
         env:
@@ -235,6 +244,7 @@ jobs:
           SUPALOCAL_DB: postgres://postgres:gerimmo-ci-local@127.0.0.1:5432/gerimmo_ci_invitation_api
         run: |
           kill "$(cat /tmp/gerimmo-relais.pid)"
+          node e2e/local/liberer-port.mjs 54321 3100
           psql "$SUPALOCAL_DB" -v ON_ERROR_STOP=1 -f supabase/seed.sql >/dev/null
           SUPALOCAL_STORAGE="$RUNNER_TEMP/stockage-invitation" node e2e/local/serveur-supabase-local.mjs >/tmp/gerimmo-api-invitation.log 2>&1 &
           api=$!

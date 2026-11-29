@@ -51,6 +51,7 @@ import PagePublication from "@/app/admin/publications/[id]/page";
 import { EditeurPublication } from "@/app/admin/publications/[id]/editeur-publication";
 import { SuiviStripe, type ControleStripe } from "@/app/admin/sante/controle-stripe";
 import PageSante from "@/app/admin/sante/page";
+import PageTerritoire from "@/app/admin/territoire/page";
 
 const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 
@@ -59,6 +60,23 @@ beforeEach(() => {
   banc.facebook = { configure: false };
 });
 afterEach(() => vi.unstubAllEnvs());
+
+it("le développement commercial distingue le retard et garde les chiffres et les espaces dans un volet", async () => {
+  banc.resultats["supervision_prospects:un"] = {
+    error: null, data: { id: "prospect-fictif", nom: "Prospect fictif", echeance: "2000-01-01", prochaine_action: "Rappeler" },
+  };
+  banc.resultats.supervision_prospects = { data: [], count: 2, error: null };
+  banc.resultats.organizations = {
+    error: null, data: [{ id: "organisation-fictive", name: "Espace fictif", type: "proprietaire_direct", status: "essai", postal_code: "75001", created_at: "2026-11-27T09:00:00Z" }],
+  };
+  const html = renderToStaticMarkup(await PageTerritoire({ searchParams: Promise.resolve({}) }));
+  expect(texte(html)).toContain("2 actions en retard");
+  expect(texte(html)).toContain("Une demande peut concerner l’assistance ou des données personnelles");
+  expect(html).toMatch(/href="\/admin\/territoire\/prospects\/prospect-fictif"[^>]*>(?:(?!<\/a>).)*En retard/);
+  const volet = html.match(/<details(?![^>]*\bopen\b)[^>]*><summary[^>]*>Derniers espaces créés et chiffres clés<\/summary>.*?<\/details>/)?.[0];
+  expect(volet).toContain('href="/admin/organisations/organisation-fictive"');
+  expect(volet).toContain("Propriétaires bailleurs");
+});
 
 describe("E069 = E179 : demandes de contact, état vide", () => {
   it("ne propose plus un lien vers la vitrine, que le proxy ferme au superviseur connecté", async () => {

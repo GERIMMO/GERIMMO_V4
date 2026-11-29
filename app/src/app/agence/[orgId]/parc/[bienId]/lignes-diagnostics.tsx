@@ -28,6 +28,8 @@ export type DiagnosticDepose = {
   diagnostiqueur: string | null;
   document_id: string | null;
   classe_dpe?: string | null;
+  /** Numéro du DPE tel que l'ADEME le publie, s'il est gardé avec le diagnostic (décision du dirigeant du 29/11/2026). */
+  numero_dpe?: string | null;
 };
 
 // Une ligne par diagnostic ATTENDU, déposé ou non — le manque se voit au même
@@ -133,6 +135,7 @@ export function LignesDiagnostics({
           ? `${d.date_expiration < jourAParis() ? "Échu" : "Échéance"} le ${formaterDate(d.date_expiration)}`
           : d ? "Aucune échéance renseignée" : type === "termites" ? "Hors dossier de location. Conservez ici un éventuel rapport termites." : lectureSeule ? "Aucun fichier déposé." : "Ajoutez le fichier pour le retrouver ici."}
           {type === "dpe" && d?.classe_dpe && <> · Classe {d.classe_dpe}</>}
+          {type === "dpe" && d?.numero_dpe && <> · N° {d.numero_dpe}</>}
         </p>}
         {question && <QualificationDuDiagnostic orgId={orgId} bienId={bienId} lotId={lotId!}
           type={type as "gaz" | "electricite"} qualification={qualification} anneeConstruction={anneeConstruction} lectureSeule={lectureSeule || qualificationIndisponible}
@@ -172,7 +175,7 @@ export function LignesDiagnostics({
           {!lectureSeule && type === "dpe" && lotId && niveau === "lot" && <div hidden={!classeOuverte}><FormulaireClasseDpeLot orgId={orgId} lotId={lotId} diagnosticId={d.id} classe={d.classe_dpe ?? null} /></div>}
         </details>}
         {/* Ne pas démonter un dépôt commencé en refermant sa rubrique. */}
-        {!lectureSeule && commences.has(type) && <div hidden={ouvert !== type} className={styles.depot} role="region" aria-label={`Déposer le rapport : ${nom}`}><h4 className="mb-3 text-sm font-semibold">Déposer le rapport — {nom}</h4><FormulaireDiagnostic orgId={orgId} bienId={bienId} lotId={lotId} niveau={niveau} typeInitial={type} onDepotConfirmeAction={message => confirmerDepot(type, message)} /></div>}
+        {!lectureSeule && commences.has(type) && <div hidden={ouvert !== type} className={styles.depot} role="region" aria-label={`Déposer le rapport : ${nom}`}><h4 className="mb-3 text-sm font-semibold">Déposer le rapport — {nom}</h4><FormulaireDiagnostic orgId={orgId} bienId={bienId} lotId={lotId} niveau={niveau} typeInitial={type} numeroInitial={type === "dpe" && !renouveler ? d?.numero_dpe ?? null : null} onDepotConfirmeAction={message => confirmerDepot(type, message)} /></div>}
       </li>;
   }
 

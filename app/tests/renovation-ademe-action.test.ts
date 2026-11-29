@@ -135,40 +135,75 @@ describe("verifierDpeAdeme (action)", () => {
   });
 });
 
-// Décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE ».
+// Décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE ». Attendus revus après la relecture indépendante.
 describe("enregistrerNumeroDpe (action)", () => {
-  const D1 = "33333333-3333-4333-8333-333333333333", D_ARCHIVE = "44444444-4444-4444-8444-444444444444", D_AUTRE = "55555555-5555-4555-8555-555555555555", D_ERP = "66666666-6666-4666-8666-666666666666";
+  const D1 = "33333333-3333-4333-8333-333333333333", D_ARCHIVE = "44444444-4444-4444-8444-444444444444", D_AUTRE = "55555555-5555-4555-8555-555555555555", D_ERP = "66666666-6666-4666-8666-666666666666", D_VOISIN = "77777777-7777-4777-8777-777777777777";
+  const LOT_VOISIN = "88888888-8888-4888-8888-888888888888", AUTRE_NUMERO = "2575E2183562F";
   const tables = (): Record<string, Ligne[]> => ({
     diagnostics: [
       { ...o, id: D1, lot_id: LOT, type: "dpe", classe_dpe: "E", numero_dpe: null, archived_at: null },
       { ...o, id: D_ARCHIVE, lot_id: LOT, type: "dpe", classe_dpe: "G", numero_dpe: null, archived_at: "2022-09-02T10:00:00Z" },
       { ...o, id: D_ERP, lot_id: LOT, type: "erp", classe_dpe: null, numero_dpe: null, archived_at: null },
+      // Un autre logement du MÊME espace, diagnostiqué le même jour avec la même classe.
+      { ...o, id: D_VOISIN, lot_id: LOT_VOISIN, type: "dpe", classe_dpe: "E", numero_dpe: null, archived_at: null },
       { organization_id: "autre", id: D_AUTRE, lot_id: LOT_AUTRE, type: "dpe", classe_dpe: "E", numero_dpe: null, archived_at: null },
     ],
   });
-  const garder = (champs: Record<string, string>) => enregistrerNumeroDpe("org", {}, formulaire(champs));
+  const geste = (champs: Record<string, string>) => enregistrerNumeroDpe("org", {}, formulaire({ diagnostic: D1, logement: LOT, numero: NUMERO, geste: "garder", ...champs }));
   const numeros = () => Object.fromEntries(((banc.base as BaseSimulee).tables.diagnostics as Ligne[]).map(d => [d.id, d.numero_dpe]));
-  beforeEach(() => { banc.base = baseSimulee(tables(), { modifiables: ["diagnostics"] }); });
+  const poser = (surcharge: (t: Record<string, Ligne[]>) => void = () => {}, options = {}) => { const t = tables(); surcharge(t); banc.base = baseSimulee(t, { modifiables: ["diagnostics"], ...options }); };
+  beforeEach(() => poser());
 
   it("réservée au propriétaire, hors supervision", async () => {
     banc.proprietaire = false;
-    expect(await garder({ diagnostic: D1, numero: NUMERO })).toEqual({ erreur: "Accès refusé." });
+    expect(await geste({})).toEqual({ erreur: "Accès refusé." });
     banc.proprietaire = true; banc.traversee = true;
-    expect(await garder({ diagnostic: D1, numero: NUMERO })).toEqual({ erreur: "Accès refusé." });
+    expect(await geste({})).toEqual({ erreur: "Accès refusé." });
     expect(numeros()[D1]).toBeNull();
   });
 
-  it("garde le numéro normalisé sur le DPE en vigueur du logement, sans aucun appel à l'ADEME", async () => {
-    expect(await garder({ diagnostic: D1, numero: " 2669 e 0081199 x " })).toEqual({ succes: `Numéro ${NUMERO} enregistré avec le DPE de ce logement.` });
-    expect(numeros()).toEqual({ [D1]: NUMERO, [D_ARCHIVE]: null, [D_ERP]: null, [D_AUTRE]: null });
+  it("« garder » : le numéro normalisé sur le DPE en vigueur du logement, sans aucun appel à l'ADEME", async () => {
+    expect(await geste({ numero: " 2669 e 0081199 x " })).toEqual({ succes: `Numéro ${NUMERO} enregistré avec le DPE de ce logement.` });
+    expect(numeros()).toEqual({ [D1]: NUMERO, [D_ARCHIVE]: null, [D_ERP]: null, [D_VOISIN]: null, [D_AUTRE]: null });
     expect(banc.appels).toEqual([]);
     expect(banc.compteurs).toEqual([]);
   });
 
-  it("numéro mal formé, DPE archivé, autre diagnostic, DPE d'un autre espace : rien n'est écrit", async () => {
-    expect((await garder({ diagnostic: D1, numero: "12345" })).erreur).toMatch(/illisible/);
-    expect((await garder({ diagnostic: "pas-un-uuid", numero: NUMERO })).erreur).toMatch(/illisible/);
-    for (const id of [D_ARCHIVE, D_ERP, D_AUTRE]) expect((await garder({ diagnostic: id, numero: NUMERO })).erreur).toMatch(/n’est plus celui du logement/);
+  it("le diagnostic doit être celui du logement comparé : un DPE voisin, archivé, d'un autre type ou d'un autre espace ne reçoit rien", async () => {
+    // Relecture du 29/11 : sans le logement, le DPE d'un voisin de l'espace pouvait recevoir le numéro.
+    expect((await geste({ diagnostic: D_VOISIN })).erreur).toMatch(/le DPE de ce logement a changé/);
+    expect((await geste({ diagnostic: D1, logement: LOT_VOISIN })).erreur).toMatch(/le DPE de ce logement a changé/);
+    for (const id of [D_ARCHIVE, D_ERP, D_AUTRE]) expect((await geste({ diagnostic: id })).erreur).toMatch(/le DPE de ce logement a changé/);
     expect(Object.values(numeros()).every(n => n === null)).toBe(true);
+  });
+
+  it("saisie illisible : numéro mal formé, identifiants ou geste inconnus ; rien n'est écrit", async () => {
+    const illisibles: Record<string, string>[] = [{ numero: "12345" }, { diagnostic: "pas-un-uuid" }, { logement: "" }, { geste: "ecraser" }, { geste: "" }, { geste: "remplacer" }, { geste: "retirer", ancien: "x" }];
+    for (const faux of illisibles)
+      expect((await geste(faux)).erreur, JSON.stringify(faux)).toMatch(/illisible/);
+    expect(Object.values(numeros()).every(n => n === null)).toBe(true);
+  });
+
+  it("jamais d'écrasement silencieux : « garder » ne remplace pas un numéro déjà gardé", async () => {
+    poser(t => { t.diagnostics[0].numero_dpe = AUTRE_NUMERO; });
+    expect((await geste({})).erreur).toMatch(/le DPE de ce logement a changé/);
+    expect(numeros()[D1]).toBe(AUTRE_NUMERO);
+  });
+
+  it("« remplacer » et « retirer » portent sur le numéro que le propriétaire a sous les yeux", async () => {
+    poser(t => { t.diagnostics[0].numero_dpe = AUTRE_NUMERO; });
+    // Le numéro a changé entre-temps (autre onglet) : refus, rien n'est écrit.
+    expect((await geste({ geste: "remplacer", ancien: "2099Z0000000Z" })).erreur).toMatch(/le DPE de ce logement a changé/);
+    expect(numeros()[D1]).toBe(AUTRE_NUMERO);
+    expect(await geste({ geste: "remplacer", ancien: AUTRE_NUMERO })).toEqual({ succes: `Numéro ${NUMERO} enregistré avec le DPE de ce logement.` });
+    expect(numeros()[D1]).toBe(NUMERO);
+    expect(await geste({ geste: "retirer", ancien: NUMERO, numero: "" })).toEqual({ succes: "Numéro retiré du DPE de ce logement." });
+    expect(numeros()[D1]).toBeNull();
+  });
+
+  it("refus de la base (abonnement suspendu, lecture seule…) : son message est rendu, pas « réessayez »", async () => {
+    poser(() => {}, { modificationsEnErreur: { diagnostics: "Abonnement suspendu : la saisie est fermée." } });
+    expect(await geste({})).toEqual({ erreur: "Abonnement suspendu : la saisie est fermée." });
+    expect(numeros()[D1]).toBeNull();
   });
 });

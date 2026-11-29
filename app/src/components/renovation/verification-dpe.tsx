@@ -31,7 +31,7 @@ export function VerificationDpe({ orgId, base, logements, initial }: { orgId: st
         {/* `key` : une liste déroulante ne reprend sa valeur par défaut qu'à sa création (essai navigateur : elle revenait à « Aucun »). */}
         <select key={saisie.logement} name="logement" defaultValue={saisie.logement} className={champ}><option value="">Aucun</option>{logements.map(l => <option key={l.id} value={l.id}>{l.nom}</option>)}</select>
       </label>
-      <p className="text-xs text-muted-foreground sm:col-span-2">Gerimmo transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n’est pas enregistré dans Gerimmo.</p>
+      <p className="text-xs text-muted-foreground sm:col-span-2">Gerimmo transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n’est pas enregistré dans Gerimmo ; seul son numéro peut être gardé, à votre demande.</p>
       <div className="sm:col-span-2"><button type="submit" disabled={enCours} className="btn-secondaire inline-flex min-h-11 items-center">{enCours ? "Recherche…" : "Vérifier auprès de l’ADEME"}</button></div>
     </form>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
@@ -54,33 +54,46 @@ export function VerificationDpe({ orgId, base, logements, initial }: { orgId: st
           : c.memeClasse === false ? <p><strong>Les classes diffèrent</strong> : Gerimmo a enregistré la classe {c.enregistre.classe}, l’ADEME publie la classe {r.dpe.classe}. Vérifiez que c’est bien le DPE de ce logement, puis corrigez sa fiche.</p>
           : c.memeClasse ? <p>La classe enregistrée dans Gerimmo ({c.enregistre.classe}) est celle que publie l’ADEME.{c.memeDate === false ? ` La date d’établissement diffère : ${date(c.enregistre.etabliLe.slice(0, 10))} dans Gerimmo.` : ""}</p>
           : <p>La classe n’a pas pu être comparée.</p>}
-        <NumeroEnregistre orgId={orgId} r={r} />
+        <NumeroEnregistre key={`${c.enregistre?.id ?? "aucun"}-${r.dpe.numero}-${c.enregistre?.numero ?? ""}`} orgId={orgId} r={r} />
         <p className="mt-1"><Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/parc/${logement.bienId}/lots/${logement.id}`}>Ouvrir le logement et son DPE →</Link></p>
       </div>}
-      {r.dpe.classe && <p><Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?${c && logement ? `logement=${logement.id}&` : ""}avant=${r.dpe.classe}#simulateur`}>Simuler des travaux à partir de la classe {r.dpe.classe} →</Link></p>}
+      {r.dpe.classe && <p><Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?${c && logement ? `logement=${logement.id}&` : ""}${initial?.logement ? `lotDpe=${initial.logement}&` : ""}avant=${r.dpe.classe}#simulateur`}>Simuler des travaux à partir de la classe {r.dpe.classe} →</Link></p>}
       <p className="text-xs text-muted-foreground">Source : <a className="underline" href={SOURCE_ADEME.url} target="_blank" rel="noreferrer">{SOURCE_ADEME.nom}</a>, {SOURCE_ADEME.licence}{r.donneesAu ? `, données mises à jour le ${date(r.donneesAu)}` : ""}. Vérifiez que l’adresse est bien celle de votre logement.</p>
     </div>}
   </div>;
 }
 
 /**
- * Le numéro et le DPE enregistré du logement comparé (décision du dirigeant du 29/11/2026). Gerimmo ne propose de garder le
- * numéro que si la vérification concorde : même classe et même date d'établissement. Un DPE remplacé ne se garde pas : c'est
- * le nouveau DPE qu'il faut enregistrer sur la fiche du logement.
+ * Le numéro gardé avec le DPE du logement comparé (décision du dirigeant du 29/11/2026 ; relecture indépendante du même jour).
+ *  · Gerimmo ne propose de garder le numéro que si la vérification concorde : même classe et même date d'établissement. Ce
+ *    n'est pas une preuve d'identité (deux logements diagnostiqués le même jour) : l'écran demande de vérifier l'adresse.
+ *  · Un autre numéro déjà gardé se remplace (vérification concordante) ou se retire : jamais une impasse.
+ *  · DPE remplacé : le résultat affiché est le NOUVEAU DPE ; son numéro se garde s'il concorde avec le DPE enregistré.
  */
 export function NumeroEnregistre({ orgId, r }: { orgId: string; r: NonNullable<EtatVerificationDpe["resultat"]> }) {
   const [etat, action, enCours] = useActionState<EtatNumeroDpe, FormData>(enregistrerNumeroDpe.bind(null, orgId), {});
-  const e = r.comparaison?.enregistre;
-  if (!e) return null;
+  const c = r.comparaison, e = c?.enregistre;
+  if (!c || !e) return null;
   if (etat.succes) return <p role="status" className="mt-1">{etat.succes}</p>;
-  if (r.ancienNumero) return <p className="mt-1">{e.numero === r.ancienNumero ? "Le DPE enregistré dans Gerimmo est celui qui a été remplacé." : "Si le DPE enregistré dans Gerimmo est l’ancien,"} {e.numero === r.ancienNumero ? "Enregistrez" : "enregistrez"} le nouveau DPE sur la fiche du logement.</p>;
   if (e.numero === r.dpe.numero) return <p className="mt-1">Ce numéro est enregistré avec le DPE de ce logement.</p>;
-  if (e.numero) return <p className="mt-1">Le DPE enregistré dans Gerimmo porte un autre numéro ({e.numero}). Vérifiez lequel est celui de ce logement.</p>;
-  if (r.comparaison?.memeClasse !== true || r.comparaison.memeDate !== true) return null;
+  const concorde = c.memeClasse === true && c.memeDate === true;
+  const ancienDpe = r.ancienNumero && !concorde ? " S’il s’agit de l’ancien DPE, enregistrez le nouveau sur la fiche du logement." : "";
+  const cibles = <><input type="hidden" name="diagnostic" value={e.id} /><input type="hidden" name="logement" value={c.logementId} /><input type="hidden" name="numero" value={r.dpe.numero} /></>;
+  const bouton = "btn-secondaire inline-flex min-h-11 items-center";
+  if (e.numero) return <form data-saisie-libre action={action} className="mt-1 space-y-2">
+    {cibles}<input type="hidden" name="ancien" value={e.numero} />
+    <p>Le DPE enregistré dans Gerimmo porte un autre numéro ({e.numero}){r.ancienNumero === e.numero ? ", celui du DPE remplacé" : ""}.{concorde ? " La classe et la date sont pourtant les mêmes : vérifiez l’adresse ci-dessus avant de le remplacer." : ancienDpe || " Vérifiez lequel est celui de ce logement."}</p>
+    <div className="flex flex-wrap gap-2">
+      {concorde && <button type="submit" name="geste" value="remplacer" disabled={enCours} className={bouton}>Remplacer par le numéro {r.dpe.numero}</button>}
+      <button type="submit" name="geste" value="retirer" disabled={enCours} className={bouton}>Retirer le numéro enregistré</button>
+    </div>
+    {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
+  </form>;
+  if (!concorde) return ancienDpe ? <p className="mt-1">Le DPE enregistré dans Gerimmo n’a pas la classe et la date du nouveau DPE.{ancienDpe}</p> : null;
   return <form data-saisie-libre action={action} className="mt-1 space-y-1">
-    <input type="hidden" name="diagnostic" value={e.id} /><input type="hidden" name="numero" value={r.dpe.numero} />
-    <p>Même classe et même date : c’est le DPE enregistré pour ce logement.</p>
-    <button type="submit" disabled={enCours} className="btn-secondaire inline-flex min-h-11 items-center">{enCours ? "Enregistrement…" : "Garder ce numéro avec le DPE du logement"}</button>
+    {cibles}
+    <p>Même classe et même date que le DPE enregistré pour ce logement. Vérifiez l’adresse ci-dessus avant de garder ce numéro.</p>
+    <button type="submit" name="geste" value="garder" disabled={enCours} className={bouton}>{enCours ? "Enregistrement…" : "Garder ce numéro avec le DPE du logement"}</button>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
   </form>;
 }

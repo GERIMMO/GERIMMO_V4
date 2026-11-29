@@ -315,7 +315,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     const html = await afficher();
     const t = texteDe(html);
     expect(t).toContain("Vérifier un DPE auprès de l'ADEME");
-    expect(t).toContain("Gerimmo transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n'est pas enregistré dans Gerimmo.");
+    expect(t).toContain("Gerimmo transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n'est pas enregistré dans Gerimmo ; seul son numéro peut être gardé, à votre demande.");
     expect(t).toContain("L'ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.");
     expect(html).toContain('name="numero"');
     expect(html).toMatch(/<option value="lg">Studio Gambetta<\/option>/);
@@ -325,65 +325,104 @@ describe("écran « Rénovation et aides » — logements", () => {
 
   // Décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE ». Le numéro gardé avec le diagnostic se lit sur la
   // carte, et la vérification auprès de l'ADEME se prépare d'un geste, sans rien retaper. Rien n'est envoyé sans appui.
+  // Attendus revus après la relecture indépendante du même jour.
   describe("numéro du DPE enregistré", () => {
     const NUMERO = "2669E0081199X";
     const avecNumero = () => { const t = dossier(); t.diagnostics[0] = dpe("d-g", "lg", "G", "2023-04-10", "2033-04-09", { numero_dpe: NUMERO }); t.diagnostics[1] = dpe("d-f", "lf", "F", "2022-09-01", "2032-08-31", { numero_dpe: "pas un numéro" }); return t; };
 
-    it("la carte donne le numéro et un lien qui prépare la vérification ; sans numéro (ou numéro mal formé), ni l'un ni l'autre", async () => {
+    it("la carte donne le numéro et un lien qui PRÉPARE la vérification ; sans numéro (ou numéro mal formé), ni l'un ni l'autre", async () => {
       poser(avecNumero());
       const html = await afficher(), t = texteDe(html);
       expect(carte(t, "Studio Gambetta")).toContain(`Numéro du DPE : ${NUMERO}.`);
-      expect(html).toContain(`href="/espace/org/renovation?dpe=${NUMERO}&amp;lotDpe=lg#verifier-dpe"`);
-      expect(html.match(/Vérifier ce DPE auprès de l’ADEME →/g)).toHaveLength(1);
+      // L'adresse ne porte que le logement : le numéro prérempli est celui qui est gardé, jamais un numéro venu de l'adresse.
+      expect(html).toContain('href="/espace/org/renovation?lotDpe=lg#verifier-dpe"');
+      expect(html.match(/Préparer la vérification de ce DPE auprès de l’ADEME ↓/g)).toHaveLength(1);
+      expect(html).not.toContain("dpe=");
       expect(carte(t, "T2 Foch")).not.toContain("Numéro du DPE");
       expect(carte(t, "Maison Dumas")).not.toContain("Numéro du DPE");
     });
 
-    it("arrivé par ce lien : le formulaire est prérempli (numéro normalisé, logement choisi), et rien n'est encore vérifié", async () => {
+    it("arrivé par ce lien : le formulaire est prérempli avec le numéro GARDÉ et son logement, et rien n'est encore vérifié", async () => {
       poser(avecNumero());
-      const html = await afficher({ dpe: " 2669 e 0081199 x ", lotDpe: "lg" });
+      const html = await afficher({ lotDpe: "lg" });
       expect(html).toMatch(new RegExp(`<input[^>]*name="numero"[^>]*value="${NUMERO}"`));
       expect(html).toMatch(/<option value="lg" selected="">Studio Gambetta<\/option>/);
       expect(texteDe(html)).not.toContain("DPE n°");
+      // La préparation survit à une simulation : le formulaire du simulateur et les liens des cartes gardent le logement.
+      expect(html).toContain('<input type="hidden" name="lotDpe" value="lg"/>');
+      expect(html).toContain('href="/espace/org/renovation?logement=lf&amp;avant=F&amp;lotDpe=lg#simulateur"');
     });
 
-    it("adresse trafiquée : un numéro mal formé ou un logement hors de la liste ne préremplissent rien", async () => {
+    it("adresse trafiquée : un numéro passé dans l'adresse est ignoré ; un logement sans numéro gardé, ou hors de la liste, ne prépare rien", async () => {
       poser(avecNumero());
-      const html = await afficher({ dpe: "\"><script>alert(1)</script>", lotDpe: "autre" });
-      expect(html).toMatch(/<input[^>]*name="numero"[^>]*value=""/);
-      expect(html).not.toMatch(/<option value="[^"]+" selected=""/);
-      expect(html).not.toContain("<script>alert(1)</script>");
+      const adresses: Record<string, string>[] = [{ dpe: "2575E2183562F", lotDpe: "ld" }, { dpe: "\"><script>alert(1)</script>", lotDpe: "autre" }, { lotDpe: "lf" }, { dpe: "2575E2183562F" }];
+      for (const recherche of adresses) {
+        const html = await afficher(recherche);
+        expect(html, JSON.stringify(recherche)).toMatch(/<input[^>]*name="numero"[^>]*value=""/);
+        expect(html).not.toMatch(/<option value="[^"]+" selected=""/);
+        expect(html).not.toContain("2575E2183562F");
+        expect(html).not.toContain("<script>alert(1)</script>");
+        expect(html).not.toContain('name="lotDpe"');
+      }
+      // Avec un logement préparé, un numéro de l'adresse ne remplace pas le numéro gardé.
+      expect(await afficher({ dpe: "2575E2183562F", lotDpe: "lg" })).toMatch(new RegExp(`<input[^>]*name="numero"[^>]*value="${NUMERO}"`));
     });
 
     // Le bloc affiché sous la comparaison, après une vérification avec un logement choisi.
     const DPE_ADEME = { numero: NUMERO, nature: "existant" as const, classe: "E" as const, classeGes: "E", etabliLe: "2026-01-12", finValidite: "2036-01-11", typeBatiment: null, anneeConstruction: null, surface: null, adresse: null, codePostal: null, remplace: null };
-    const bloc = (enregistre: { id: string; classe: string | null; etabliLe: string; numero: string | null } | null, extra: Record<string, unknown> = {}) =>
-      texteDe(renderToStaticMarkup(createElement(NumeroEnregistre, { orgId: "org", r: { dpe: DPE_ADEME, ancienNumero: null, remplacePar: null, valable: true, donneesAu: null, comparaison: { logementId: "lg", enregistre, memeClasse: true, memeDate: true }, ...extra } as never })));
+    type Enregistre = { id: string; classe: string | null; etabliLe: string; numero: string | null };
+    const rendu = (enregistre: Enregistre | null, extra: Record<string, unknown> = {}) =>
+      renderToStaticMarkup(createElement(NumeroEnregistre, { orgId: "org", r: { dpe: DPE_ADEME, ancienNumero: null, remplacePar: null, valable: true, donneesAu: null, comparaison: { logementId: "lg", enregistre, memeClasse: true, memeDate: true }, ...extra } as never }));
+    const bloc = (enregistre: Enregistre | null, extra: Record<string, unknown> = {}) => texteDe(rendu(enregistre, extra));
+    const SANS = { id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: null }, AUTRE = { ...SANS, numero: "2575E2183562F" };
+    const different = (e: Enregistre, memeClasse: boolean | null, memeDate: boolean | null) => ({ comparaison: { logementId: "lg", enregistre: e, memeClasse, memeDate } });
 
-    it("vérification concordante (même classe, même date) et aucun numéro gardé : Gerimmo propose de le garder", () => {
-      const t = bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: null });
-      expect(t).toContain("Même classe et même date : c'est le DPE enregistré pour ce logement.");
-      expect(t).toContain("Garder ce numéro avec le DPE du logement");
+    it("vérification concordante et aucun numéro gardé : « Garder ce numéro », avec le diagnostic ET le logement, et l'adresse à vérifier", () => {
+      const html = rendu(SANS), t = texteDe(html);
+      expect(t).toContain("Même classe et même date que le DPE enregistré pour ce logement. Vérifiez l'adresse ci-dessus avant de garder ce numéro.");
+      expect(html).toMatch(/<button[^>]*value="garder"[^>]*>Garder ce numéro avec le DPE du logement<\/button>/);
+      expect(html.match(/<button[^>]*>/g)).toEqual([expect.stringContaining('name="geste"')]);
+      for (const champ of ['name="diagnostic" value="d-g"', 'name="logement" value="lg"', `name="numero" value="${NUMERO}"`]) expect(html).toContain(champ);
+      expect(html).not.toContain('name="ancien"');
     });
 
     it("classe ou date différente, ou aucun DPE enregistré : rien n'est proposé", () => {
       const e = { id: "d-g", classe: "F", etabliLe: "2022-09-01", numero: null };
-      expect(bloc(e, { comparaison: { logementId: "lg", enregistre: e, memeClasse: false, memeDate: false } })).not.toContain("Garder ce numéro");
-      expect(bloc(e, { comparaison: { logementId: "lg", enregistre: e, memeClasse: true, memeDate: false } })).not.toContain("Garder ce numéro");
-      expect(bloc(e, { comparaison: { logementId: "lg", enregistre: e, memeClasse: true, memeDate: null } })).not.toContain("Garder ce numéro");
-      expect(bloc(null)).toBe("");
+      for (const [classe, date] of [[false, false], [true, false], [true, null], [null, true]] as [boolean | null, boolean | null][]) expect(bloc(e, different(e, classe, date)).trim()).toBe("");
+      expect(bloc(null).trim()).toBe("");
     });
 
-    it("numéro déjà gardé, autre numéro gardé, DPE remplacé : dit, sans proposer d'écraser", () => {
-      expect(bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: NUMERO })).toContain("Ce numéro est enregistré avec le DPE de ce logement.");
-      const autre = bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: "2575E2183562F" });
-      expect(autre).toContain("Le DPE enregistré dans Gerimmo porte un autre numéro (2575E2183562F). Vérifiez lequel est celui de ce logement.");
-      expect(autre).not.toContain("Garder ce numéro");
-      // Le numéro tapé a été remplacé : c'est le nouveau DPE qu'il faut enregistrer sur la fiche, jamais l'ancien numéro.
-      const remplace = bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: "2575E2183562F" }, { ancienNumero: "2575E2183562F" });
-      expect(remplace).toContain("Le DPE enregistré dans Gerimmo est celui qui a été remplacé. Enregistrez le nouveau DPE sur la fiche du logement.");
-      expect(remplace).not.toContain("Garder ce numéro");
-      expect(bloc({ id: "d-g", classe: "E", etabliLe: "2026-01-12", numero: null }, { ancienNumero: "2575E2183562F" })).toContain("Si le DPE enregistré dans Gerimmo est l'ancien, enregistrez le nouveau DPE sur la fiche du logement.");
+    it("numéro déjà gardé : dit, sans rien proposer", () => {
+      const t = bloc({ ...SANS, numero: NUMERO });
+      expect(t).toContain("Ce numéro est enregistré avec le DPE de ce logement.");
+      expect(t).not.toContain("Garder ce numéro");
+    });
+
+    it("un autre numéro est gardé : jamais une impasse — le remplacer si la vérification concorde, le retirer dans tous les cas", () => {
+      const concorde = rendu(AUTRE), t = texteDe(concorde);
+      expect(t).toContain("Le DPE enregistré dans Gerimmo porte un autre numéro (2575E2183562F). La classe et la date sont pourtant les mêmes : vérifiez l'adresse ci-dessus avant de le remplacer.");
+      expect(concorde).toMatch(new RegExp(`<button[^>]*value="remplacer"[^>]*>Remplacer par le numéro ${NUMERO}</button>`));
+      expect(concorde).toMatch(/<button[^>]*value="retirer"[^>]*>Retirer le numéro enregistré<\/button>/);
+      expect(concorde).toContain('name="ancien" value="2575E2183562F"');
+      const differe = rendu(AUTRE, different(AUTRE, false, false));
+      expect(texteDe(differe)).toContain("porte un autre numéro (2575E2183562F). Vérifiez lequel est celui de ce logement.");
+      expect(differe).not.toContain('value="remplacer"');
+      expect(differe).toContain('value="retirer"');
+    });
+
+    it("DPE remplacé : le résultat est le NOUVEAU DPE ; son numéro se garde s'il concorde, sinon l'écran renvoie à la fiche du logement", () => {
+      // Le DPE enregistré est déjà le nouveau (même classe, même date) : garder son numéro, sans parler de l'ancien.
+      const nouveau = bloc(SANS, { ancienNumero: "2575E2183562F" });
+      expect(nouveau).toContain("Garder ce numéro avec le DPE du logement");
+      expect(nouveau).not.toContain("ancien DPE");
+      // Le DPE enregistré ne concorde pas avec le nouveau : c'est sans doute l'ancien.
+      const e = { id: "d-g", classe: "F", etabliLe: "2022-09-01", numero: null };
+      expect(bloc(e, { ancienNumero: "2575E2183562F", ...different(e, false, false) }).trim()).toBe("Le DPE enregistré dans Gerimmo n'a pas la classe et la date du nouveau DPE. S'il s'agit de l'ancien DPE, enregistrez le nouveau sur la fiche du logement.");
+      // Il porte le numéro remplacé : dit, avec le retrait possible.
+      const ancien = { ...e, numero: "2575E2183562F" };
+      const t = bloc(ancien, { ancienNumero: "2575E2183562F", ...different(ancien, false, false) });
+      expect(t).toContain("porte un autre numéro (2575E2183562F), celui du DPE remplacé. S'il s'agit de l'ancien DPE, enregistrez le nouveau sur la fiche du logement.");
+      expect(t).toContain("Retirer le numéro enregistré");
     });
   });
 

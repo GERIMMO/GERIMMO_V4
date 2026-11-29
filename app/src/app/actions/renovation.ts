@@ -7,6 +7,7 @@
 
 import { revalidatePath } from "next/cache";
 import { verifierAccesEspace } from "@/lib/espace";
+import { sansJargon } from "@/lib/erreurs";
 import { clientDeService } from "@/lib/supabase/service";
 import { estUuid } from "@/lib/identifiants";
 import { aujourdhuiParis } from "@/lib/ged";
@@ -100,20 +101,27 @@ export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe
 export type EtatNumeroDpe = { erreur?: string; succes?: string };
 
 /**
- * Garde le numéro d'un DPE avec le diagnostic du logement (décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro
- * du DPE »). Proposé après une vérification concordante (même classe, même date) : le propriétaire n'a rien à retaper, et la
- * vérification suivante se lance depuis la carte du logement. Aucun appel extérieur ici ; la base n'accepte qu'un numéro au
- * format de l'ADEME, sur un DPE (contrainte `diagnostics_numero_dpe_check`), et les règles d'accès par ligne bornent à l'espace.
+ * Garde, remplace ou retire le numéro d'un DPE sur le diagnostic du logement (décision du dirigeant du 29/11/2026 : « Oui,
+ * enregistre le numéro du DPE »). Aucun appel extérieur ici.
+ *  · « garder » : proposé après une vérification concordante (même classe, même date) ; n'écrit que si aucun numéro n'est gardé ;
+ *  · « remplacer » et « retirer » : sur le numéro que le propriétaire a sous les yeux (`ancien`) — jamais d'écrasement silencieux.
+ * Le diagnostic doit être le DPE en vigueur DE CE LOGEMENT (relecture du 29/11 : sans le logement, un DPE d'un autre logement de
+ * l'espace pouvait recevoir le numéro). La base n'accepte qu'un numéro au format de l'ADEME, sur un DPE, et borne à l'espace.
  */
 export async function enregistrerNumeroDpe(orgId: string, _etat: EtatNumeroDpe, f: FormData): Promise<EtatNumeroDpe> {
   const { supabase, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire || traverseeLectureSeule) return { erreur: "Accès refusé." };
-  const diagnostic = String(f.get("diagnostic") ?? ""), numero = normaliserNumeroDpe(f.get("numero"));
-  if (!estUuid(diagnostic) || !numero) return { erreur: "Numéro ou diagnostic illisible : rechargez la page." };
-  const { data, error } = await supabase.from("diagnostics").update({ numero_dpe: numero })
-    .eq("id", diagnostic).eq("organization_id", orgId).eq("type", "dpe").is("archived_at", null).select("id");
-  if (error) return { erreur: "Le numéro n’a pas pu être enregistré. Réessayez dans un instant." };
-  if (!data?.length) return { erreur: "Ce DPE n’est plus celui du logement. Rechargez la page." };
+  const diagnostic = String(f.get("diagnostic") ?? ""), logement = String(f.get("logement") ?? ""), geste = String(f.get("geste") ?? "");
+  const numero = normaliserNumeroDpe(f.get("numero")), ancien = normaliserNumeroDpe(f.get("ancien"));
+  const illisible = { erreur: "Numéro ou diagnostic illisible : rechargez la page." };
+  if (!estUuid(diagnostic) || !estUuid(logement) || !["garder", "remplacer", "retirer"].includes(geste)) return illisible;
+  if ((geste !== "retirer" && !numero) || (geste !== "garder" && !ancien)) return illisible;
+  const cible = supabase.from("diagnostics").update({ numero_dpe: geste === "retirer" ? null : numero })
+    .eq("id", diagnostic).eq("organization_id", orgId).eq("lot_id", logement).eq("type", "dpe").is("archived_at", null);
+  const { data, error } = await (geste === "garder" ? cible.is("numero_dpe", null) : cible.eq("numero_dpe", ancien!)).select("id");
+  // Le message de la base est rendu (abonnement suspendu, lecture seule…), comme pour la classe du DPE.
+  if (error) return { erreur: sansJargon(error.message) };
+  if (!data?.length) return { erreur: "Ce numéro n’a pas pu être enregistré : le DPE de ce logement a changé. Rechargez la page, puis relancez la vérification." };
   for (const racine of ["agence", "espace"]) revalidatePath(`/${racine}/${orgId}/renovation`);
-  return { succes: `Numéro ${numero} enregistré avec le DPE de ce logement.` };
+  return { succes: geste === "retirer" ? "Numéro retiré du DPE de ce logement." : `Numéro ${numero} enregistré avec le DPE de ce logement.` };
 }

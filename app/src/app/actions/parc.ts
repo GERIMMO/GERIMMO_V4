@@ -623,7 +623,7 @@ export async function deposerDiagnostic(
   }
 
   // Numéro du DPE : `null` (champ vide ou autre diagnostic), le numéro normalisé, ou `undefined` s'il est mal formé. Lu
-  // ici, avant tout dépôt de fichier ; le refus est rendu plus bas avec les autres contrôles du DPE.
+  // ici, avant tout dépôt de fichier, et refusé aussitôt.
   const numeroSaisi = type === "dpe" ? String(formData.get("numero_dpe") ?? "").trim() : "";
   const numeroDpe = numeroSaisi ? normaliserNumeroDpe(numeroSaisi) ?? undefined : null;
   if (numeroDpe === undefined) return { erreur: "Le numéro du DPE compte 13 caractères : quatre chiffres, une lettre, sept chiffres, une lettre (exemple : 2669E0081199X). Laissez le champ vide si vous ne l’avez pas.", valeurs };

@@ -91,7 +91,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
       .order("created_at"),
     supabase
       .from("diagnostics")
-      .select("id, type, date_realisation, date_expiration, diagnostiqueur, document_id, classe_dpe")
+      .select("id, type, date_realisation, date_expiration, diagnostiqueur, document_id, classe_dpe, numero_dpe")
       .eq("bien_id", bienId)
       .is("archived_at", null)
       .order("type"),

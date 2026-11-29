@@ -30,6 +30,8 @@ export type OptionsBase = {
    * `.select()` les rend. Les autres tables continuent de refuser toute écriture autre qu'un ajout (rien ne passe en silence).
    */
   modifiables?: string[];
+  /** Tables dont la MODIFICATION est refusée par la base (table → message) : rien n'est modifié, l'erreur est rendue. */
+  modificationsEnErreur?: Record<string, string>;
   /** Tables dont la LECTURE échoue (table → message) : pour vérifier ce que devient l'écran quand une lecture tombe. */
   lecturesEnErreur?: Record<string, string>;
   /**
@@ -77,11 +79,21 @@ export function baseSimulee(tables: Record<string, Ligne[]>, options: OptionsBas
     let compter = false;
     let totalFiltre = 0;
     let modification: Ligne | null = null;
+    let selection = false;
+    let sansRetour = false;
+    let refus: string | null = null;
     const executer = (): Ligne[] => {
       if (!lue) { lectures.push(lecture); lue = true; }
       let lignes = (tables[table] ?? []).filter((l) => lecture.filtres.every((f) => convient(l, f)));
-      // `update` simulé : les lignes retenues par les filtres sont modifiées en place, une seule fois.
-      if (modification) { for (const l of lignes) Object.assign(l, modification); modification = null; }
+      // `update` simulé : les lignes retenues par les filtres sont modifiées en place, une seule fois. Comme PostgREST, il ne
+      // rend rien sans `.select()` ; sans aucun filtre il est refusé (l'API refuse aussi une mise à jour de toute la table).
+      if (modification) {
+        if (!lecture.filtres.length) throw new Error(`update sans filtre sur ${table} : refusé, comme par l'API`);
+        if (options.modificationsEnErreur?.[table]) { modification = null; refus = options.modificationsEnErreur[table]; return []; }
+        for (const l of lignes) Object.assign(l, modification);
+        modification = null;
+        if (!selection) { sansRetour = true; return []; }
+      }
       totalFiltre = lignes.length;
       for (const { col, croissant } of [...lecture.ordre].reverse()) {
         lignes = [...lignes].sort((a, b) => {
@@ -100,7 +112,7 @@ export function baseSimulee(tables: Record<string, Ligne[]>, options: OptionsBas
       return lignes.map((l) => Object.fromEntries(colonnes.map((c) => { const [alias, colonne] = c.includes(":") ? c.split(":").map(x => x.trim()) : [c, c]; return [alias, l[colonne]]; })));
     };
     const requete: Record<string, unknown> = {
-      select(colonnes = "*", optionsSelect?: {count?:string}) { compter=optionsSelect?.count === "exact"; lecture.colonnes = colonnes; return requete; },
+      select(colonnes = "*", optionsSelect?: {count?:string}) { selection = true; compter=optionsSelect?.count === "exact"; lecture.colonnes = colonnes; return requete; },
       order(col: string, opts?: { ascending?: boolean }) { lecture.ordre.push({ col, croissant: opts?.ascending !== false }); return requete; },
       limit(n: number) { lecture.limite = n; return requete; },
       range(de: number, a: number) { lecture.plage = [de, a]; return requete; },
@@ -124,6 +136,8 @@ export function baseSimulee(tables: Record<string, Ligne[]>, options: OptionsBas
           const panne = options.lecturesEnErreur?.[table];
           if (panne) { executer(); return Promise.resolve({ data: null, error: { message: panne } } as Reponse).then(resolve, rejeter); }
           const lignes = executer();
+          if (refus) return Promise.resolve({ data: null, error: { message: refus } } as Reponse).then(resolve, rejeter);
+          if (sansRetour) return Promise.resolve({ data: null, error: null } as Reponse).then(resolve, rejeter);
           return Promise.resolve({ data: options.plafondLignes === undefined ? lignes : lignes.slice(0, options.plafondLignes), error: null, ...(compter ? {count:totalFiltre} : {}) } as Reponse).then(resolve, rejeter);
         }
         catch (e) { return Promise.reject(e).then(resolve, rejeter); }

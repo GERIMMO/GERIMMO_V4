@@ -7,7 +7,6 @@ import { baseEspace } from "@/lib/racine-espace";
 import { formaterDateFr } from "@/lib/documents/gabarit";
 import { VerificationDpe } from "@/components/renovation/verification-dpe";
 import { lireParcRenovation, seuilDesBaux, type LogementRenovation } from "@/lib/renovation/lecture";
-import { normaliserNumeroDpe } from "@/lib/renovation/ademe";
 import { DEFICIT_FONCIER, ECO_PTZ, FRANCE_RENOV, LIBELLES_CATEGORIE, LIBELLES_ECO_PTZ, MA_PRIME_RENOV_AMPLEUR, SOURCES, type Source } from "@/lib/renovation/parametres";
 import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovation/simulation";
 import type { Reponse } from "@/lib/renovation/regles";
@@ -54,7 +53,11 @@ export default async function PageRenovation({ params, searchParams }: {
   // Relecture du 29/11 : la simulation porte sur le logement choisi ; ce qu'il ne remplit pas (outre-mer, logement trop récent…)
   // écarte la prime au lieu de laisser le simulateur chiffrer ce que sa carte refuse.
   const logement = parc.logements.find(l => l.lotId === saisie.logement) ?? null;
-  const dpeInitial = { numero: normaliserNumeroDpe(un(recherche.dpe)) ?? "", logement: parc.logements.some(l => l.lotId === un(recherche.lotDpe)) ? un(recherche.lotDpe) : "" };
+  // Relecture du 29/11 : l'adresse ne porte que le logement ; le numéro prérempli est celui qui est GARDÉ avec son DPE (jamais
+  // un numéro venu de l'adresse).
+  const prepare = parc.logements.find(l => l.lotId === un(recherche.lotDpe) && l.dpe?.numero) ?? null;
+  const dpeInitial = { numero: prepare?.dpe?.numero ?? "", logement: prepare?.lotId ?? "" };
+  const suiteDpe = prepare ? `&lotDpe=${prepare.lotId}` : "";
   const exclusions = logement ? logement.maPrimeRenov.criteres.filter(k => k.reponse === "non" && !k.libelle.startsWith("Classe E, F ou G")).map(k => k.detail ? `${k.libelle.toLowerCase()} (${k.detail.replace(/\.$/, "")})` : k.libelle.toLowerCase()) : [];
   const lecture = simuler(saisie, exclusions);
 
@@ -73,8 +76,8 @@ export default async function PageRenovation({ params, searchParams }: {
           <Logement l={l} date={date} jour={jour} />
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/parc/${l.bienId}/lots/${l.lotId}`}>Ouvrir le logement et son DPE →</Link>
-            {l.dpe?.numero && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?dpe=${l.dpe.numero}&lotDpe=${l.lotId}#verifier-dpe`}>Vérifier ce DPE auprès de l’ADEME →</Link>}
-            {l.dpe?.classe && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?logement=${l.lotId}&avant=${l.dpe.classe}#simulateur`}>Simuler des travaux pour ce logement →</Link>}
+            {l.dpe?.numero && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?lotDpe=${l.lotId}#verifier-dpe`}>Préparer la vérification de ce DPE auprès de l’ADEME ↓</Link>}
+            {l.dpe?.classe && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?logement=${l.lotId}&avant=${l.dpe.classe}${suiteDpe}#simulateur`}>Simuler des travaux pour ce logement →</Link>}
           </p>
         </li>)}
       </ul>
@@ -90,6 +93,8 @@ export default async function PageRenovation({ params, searchParams }: {
           rechargement), le formulaire gardait ses anciens champs ; il est remonté quand l'adresse change. */}
       <form key={JSON.stringify(saisie)} method="get" action={`${base}/renovation#simulateur`} className="grid gap-3 sm:grid-cols-2">
         <input type="hidden" name="calcul" value="1" />
+        {/* La vérification préparée par le lien d'une carte survit au calcul (relecture du 29/11 : le formulaire se vidait). */}
+        {prepare && <input type="hidden" name="lotDpe" value={prepare.lotId} />}
         {logement && <input type="hidden" name="logement" value={logement.lotId} />}
         <label className="text-sm">Classe du DPE avant les travaux
           <select name="avant" defaultValue={saisie.avant ?? ""} required className={champ}><option value="">Choisir</option>{["A", "B", "C", "D", "E", "F", "G"].map(x => <option key={x} value={x}>{x}</option>)}</select>
@@ -122,7 +127,7 @@ export default async function PageRenovation({ params, searchParams }: {
         <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables. L’ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.</p>
       </div>
       {/* `key` : le lien d'une carte change l'adresse ; le formulaire se remonte avec le numéro et le logement préremplis. */}
-      <VerificationDpe key={`${dpeInitial.numero}-${dpeInitial.logement}`} orgId={orgId} base={base} initial={dpeInitial} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
+      <VerificationDpe key={`verification-${dpeInitial.logement}`} orgId={orgId} base={base} initial={dpeInitial} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
     </section>
 
     <section aria-labelledby="titre-autres" className="loc-carte space-y-2">

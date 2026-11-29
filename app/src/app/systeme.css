@@ -286,6 +286,11 @@ body.gerimmo-prestige :is(input, select, textarea, button, a, summary, [tabindex
 .gerimmo-prestige :is(.coquille-late, .loc-late, .admin-late, [data-espace-menu], .public-pied, .panneau-marque, .public-contact-interieur, .vitrine-bandeau, .public-suivi-etiquette, .accueil-bandeau, .portail-hero:not(.portail-hero-accueil)) :is(a, button, summary):focus-visible {
   outline-color: var(--champagne-vif);
 }
+@media (max-width: 900px) {
+  body.gerimmo-prestige .admin-late .admin-nav :is(a, button, summary):focus-visible {
+    outline-color: var(--prestige-champagne-texte);
+  }
+}
 
 /* --- Bandeau de retour vers l'espace (pages publiques et transversales ouvertes depuis une session) ------------------ */
 .retour-espace {

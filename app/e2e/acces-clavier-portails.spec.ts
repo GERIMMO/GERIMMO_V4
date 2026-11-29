@@ -37,7 +37,17 @@ test.describe("menu de supervision", () => {
       await page.waitForLoadState("networkidle");
       await bouton.press("Enter");
       await expect(menu).toBeVisible();
-      await menu.getByRole("button", { name: "Rechercher un client ou un dossier…" }).focus();
+      const recherche = menu.getByRole("button", { name: "Rechercher un client ou un dossier…" });
+      await recherche.focus();
+      const couleurFocus = await recherche.evaluate(element => {
+        const temoin = document.createElement("span");
+        temoin.style.color = "var(--prestige-champagne-texte)";
+        element.append(temoin);
+        const couleur = getComputedStyle(temoin).color;
+        temoin.remove();
+        return couleur;
+      });
+      await expect(recherche).toHaveCSS("outline-color", couleurFocus);
       await page.screenshot({ animations: "disabled", scale: "css", style: "nextjs-portal { display: none; }", path: info.outputPath(`supervision-${largeur}.png`) });
       await page.keyboard.press("Escape");
 
@@ -46,6 +56,27 @@ test.describe("menu de supervision", () => {
       await expect(bouton).toBeFocused();
     });
   }
+
+  test("Échap dans la recherche de la page conserve le menu et le focus à 768 px", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await sansSyntheseAlertes(page);
+    await page.goto("/admin/equipes");
+
+    const bouton = page.locator('button[aria-controls="menu-supervision"]');
+    const menu = page.locator("#menu-supervision");
+    await bouton.click();
+    await expect(menu).toBeVisible();
+    const recherche = page.getByRole("searchbox", { name: "Rechercher une tâche" });
+    await recherche.click();
+    await expect(recherche).toBeFocused();
+    await recherche.press("Escape");
+    await expect(recherche).toBeFocused();
+    await expect(bouton).toHaveAttribute("aria-expanded", "true");
+
+    await bouton.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(bouton).toBeFocused();
+  });
 
   test("la navigation de supervision reste visible à 1440 px", async ({ page }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 });

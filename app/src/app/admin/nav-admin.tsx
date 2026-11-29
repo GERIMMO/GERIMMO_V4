@@ -29,11 +29,15 @@ export function MenuSupervisionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ouvert) return;
     const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key !== "Escape" || evenement.defaultPrevented || !bouton.current?.getClientRects().length) return;
+      const commande = bouton.current;
+      if (evenement.key !== "Escape" || evenement.defaultPrevented || !commande?.getClientRects().length) return;
+      const origine = evenement.target;
+      const panneau = document.getElementById("menu-supervision");
+      if (!(origine instanceof Node) || (!commande.contains(origine) && !panneau?.contains(origine))) return;
       if (premierPlan() || document.querySelector('.menu-compte-bouton[aria-expanded="true"]')) return;
       evenement.preventDefault();
       setOuvert(false);
-      bouton.current.focus({ preventScroll: true });
+      commande.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", surTouche);
     return () => document.removeEventListener("keydown", surTouche);

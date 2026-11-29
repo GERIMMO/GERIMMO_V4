@@ -97,8 +97,22 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   qu'un DPE tout récent peut manquer ; 60 vérifications au plus par compte et par heure (compteur gardé sous forme d'empreinte, effacé après un jour). L'ADEME est nommée dans la page de confidentialité (mise à jour du
   29/11/2026) ; la migration `20261129130000` ouvre les deux champs à saisir dans les paramètres (localisation et
   coordonnées de l'ADEME).
+- **Dates du bail en cours** (29/11, suite demandée par le dirigeant : « continue ») : les fiches officielles lisent le
+  calendrier de la décence « à partir de la date du bail » — signature, renouvellement ou reconduction tacite (mémo,
+  § 1.2). Pour un logement dont la classe a une échéance, la carte donne donc, pour chaque bail actif ([[Bail]]) :
+  - bail commencé à compter de l'échéance : « déjà concerné » ;
+  - bail plus ancien, reconduit depuis l'échéance : « reconduit le … : déjà concerné » ;
+  - bail plus ancien pas encore reconduit : son terme, la date de sa prochaine reconduction, et le renvoi vers un
+    professionnel du droit pour l'effet d'ici là (aucune source lue ne le traite) ;
+  - échéance à venir (classe F en 2028, E en 2034) : la date de la première reconduction à compter de l'échéance,
+    c'est-à-dire la date utile pour ce bail ;
+  - bail étudiant de neuf mois : sa fin, sans reconduction ; terme non calculé (durée réduite) : dit tel quel.
+  Le terme vient de la fonction de base `terme_bail`, la règle unique du congé du bailleur (3 ou 6 ans en location nue,
+  1 an en meublé, reconductions de même durée). La base reçoit la veille de l'échéance : un terme au 31/12 se reconduit
+  le 1er janvier. Aucune migration. Le gel du loyer garde sa phrase générale : le module de révision l'applique déjà à
+  tout bail F ou G (écart connu, [[Bail]], « Points à trancher »).
 - **Pas encore** : enregistrer le numéro ADEME avec le diagnostic (relecture automatique), API Mes Aides Réno (déplacée
-  vers `mesaides.france-renov.gouv.fr`, documentation non lue), date de la prochaine reconduction de chaque bail,
+  vers `mesaides.france-renov.gouv.fr`, documentation non lue), 
   parcours par geste chiffré, aides locales.
 
 > [!warning] Points à trancher / contradictions

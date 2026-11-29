@@ -3,7 +3,7 @@
  * livrables/aides-20261129/MEMO-AIDES-RENOVATION.md (paragraphe entre parenthèses).
  */
 import { describe, expect, it } from "vitest";
-import { estimerEcoPtz, estimerMaPrimeRenovAmpleur, finValiditeAncienDpe, gainDeClasses, gelLoyersDepuis, limiteDeficitFoncier, prefiltreMaPrimeRenovAmpleur, statutDecence, territoireDuCodePostal, validiteDpe } from "../src/lib/renovation/regles";
+import { estimerEcoPtz, estimerMaPrimeRenovAmpleur, finValiditeAncienDpe, gainDeClasses, gelLoyersDepuis, limiteDeficitFoncier, prefiltreMaPrimeRenovAmpleur, lendemain, situationBail, statutDecence, territoireDuCodePostal, validiteDpe, veille } from "../src/lib/renovation/regles";
 
 describe("décence énergétique (mémo § 1.2)", () => {
   it("métropole : G depuis le 01/01/2025, F au 01/01/2028, E au 01/01/2034, A à D sans échéance", () => {
@@ -31,6 +31,48 @@ describe("décence énergétique (mémo § 1.2)", () => {
     expect(territoireDuCodePostal("98000")).toBeNull();
     expect(territoireDuCodePostal("abc")).toBeNull();
     expect(territoireDuCodePostal(null)).toBeNull();
+  });
+});
+
+// Le calendrier se lit « à partir de la date du bail » : signature, renouvellement ou reconduction tacite (mémo § 1.2). Le
+// terme vient de la base (`terme_bail`, la règle du congé du bailleur) ; ici, il est donné.
+describe("un bail en cours face à une échéance de décence (mémo § 1.2)", () => {
+  const G = { seuil: "2025-01-01", jour: "2026-11-29", reconductible: true };
+  it("bail commencé à compter de l'échéance : concerné depuis son début, sans regarder le terme", () => {
+    expect(situationBail({ ...G, debut: "2025-02-10", premierTerme: null })).toEqual({ etat: "concerne", motif: "debut", depuis: "2025-02-10" });
+    expect(situationBail({ ...G, debut: "2025-01-01", premierTerme: null })).toEqual({ etat: "concerne", motif: "debut", depuis: "2025-01-01" });
+  });
+  it("bail plus ancien déjà reconduit depuis l'échéance : concerné depuis sa reconduction, le lendemain du terme", () => {
+    // Trois ans depuis le 15/03/2022 : terme le 14/03/2025, reconduction le 15/03/2025.
+    expect(situationBail({ ...G, debut: "2022-03-15", premierTerme: "2025-03-14" })).toEqual({ etat: "concerne", motif: "reconduction", depuis: "2025-03-15" });
+    // Terme la veille de l'échéance : la reconduction tombe le jour même, elle compte.
+    expect(situationBail({ ...G, debut: "2022-01-01", premierTerme: "2024-12-31" })).toEqual({ etat: "concerne", motif: "reconduction", depuis: "2025-01-01" });
+    // Reconduit aujourd'hui même.
+    expect(situationBail({ ...G, debut: "2023-11-29", premierTerme: "2026-11-28" })).toEqual({ etat: "concerne", motif: "reconduction", depuis: "2026-11-29" });
+  });
+  it("bail plus ancien pas encore reconduit : la date de sa prochaine reconduction, rien d'affirmé d'ici là", () => {
+    expect(situationBail({ ...G, debut: "2024-06-01", premierTerme: "2027-05-31" })).toEqual({ etat: "a_la_reconduction", terme: "2027-05-31", reconduction: "2027-06-01" });
+    expect(situationBail({ ...G, debut: "2023-11-30", premierTerme: "2026-11-29" })).toEqual({ etat: "a_la_reconduction", terme: "2026-11-29", reconduction: "2026-11-30" });
+  });
+  it("échéance à venir (classe F, 01/01/2028) : la première reconduction à compter de l'échéance", () => {
+    const F = { seuil: "2028-01-01", jour: "2026-11-29", reconductible: true };
+    expect(situationBail({ ...F, debut: "2025-09-01", premierTerme: "2028-08-31" })).toEqual({ etat: "a_la_reconduction", terme: "2028-08-31", reconduction: "2028-09-01" });
+    expect(situationBail({ ...F, debut: "2025-01-01", premierTerme: "2027-12-31" })).toEqual({ etat: "a_la_reconduction", terme: "2027-12-31", reconduction: "2028-01-01" });
+  });
+  it("bail étudiant de neuf mois : il prend fin à son terme, sans reconduction", () => {
+    expect(situationBail({ ...G, reconductible: false, debut: "2024-09-01", premierTerme: "2025-05-31" })).toEqual({ etat: "sans_reconduction", terme: "2025-05-31" });
+  });
+  it("terme non calculé, date de début absente ou terme incohérent : rien n'est déduit", () => {
+    expect(situationBail({ ...G, debut: "2024-06-01", premierTerme: null })).toEqual({ etat: "terme_inconnu" });
+    expect(situationBail({ ...G, debut: null, premierTerme: "2027-05-31" })).toEqual({ etat: "terme_inconnu" });
+    expect(situationBail({ ...G, debut: "pas une date", premierTerme: "2027-05-31" })).toEqual({ etat: "terme_inconnu" });
+    expect(situationBail({ ...G, debut: "2020-01-01", premierTerme: "2022-12-31" })).toEqual({ etat: "terme_inconnu" });
+  });
+  it("veille et lendemain : fins de mois, d'année, 29 février", () => {
+    expect(veille("2025-01-01")).toBe("2024-12-31");
+    expect(veille("2028-03-01")).toBe("2028-02-29");
+    expect(lendemain("2027-02-28")).toBe("2027-03-01");
+    expect(lendemain("2026-12-31")).toBe("2027-01-01");
   });
 });
 

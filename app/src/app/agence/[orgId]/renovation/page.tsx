@@ -13,6 +13,9 @@ import type { Reponse } from "@/lib/renovation/regles";
 
 export const metadata = { title: "Rénovation et aides — Gerimmo" };
 
+/** Baux en cours détaillés par logement (colocation à baux individuels) ; au-delà, l'écran renvoie à la fiche. */
+const BAUX_AFFICHES = 4;
+
 /**
  * RÉNOVATION ÉNERGÉTIQUE ET AIDES — chantier du 29/11/2026, en local (« commence les aides rénovation »).
  *
@@ -158,8 +161,21 @@ function Logement({ l, date }: { l: LogementRenovation; date: (iso: string) => s
   if (l.dpe && !l.dpe.classe) lignes.push(<>Indiquez la classe (A à G) de ce DPE sur la fiche du logement.</>);
   if (l.dpe && l.dpe.autresClasses.length > 0) lignes.push(<><strong>Plusieurs DPE sont en vigueur</strong> pour ce logement (autre{l.dpe.autresClasses.length > 1 ? "s" : ""} classe{l.dpe.autresClasses.length > 1 ? "s" : ""} : {l.dpe.autresClasses.join(", ")}). Cette page retient le plus récent par date d’établissement ; archivez celui qui ne vaut plus sur la fiche du logement.</>);
   if (l.dpe?.classe && !l.territoire) lignes.push(<>Code postal du bien à vérifier : le calendrier applicable n’a pas pu être déterminé.</>);
-  if (l.decence?.etat === "interdit") lignes.push(<><strong>Location :</strong> depuis le {date(l.decence.depuis)}, un logement classé {l.dpe!.classe} ne peut plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l’effet avant son renouvellement est à vérifier avec un professionnel du droit. <Reference s={SOURCES.decence} /></>);
+  if (l.decence?.etat === "interdit") lignes.push(<><strong>Location :</strong> depuis le {date(l.decence.depuis)}, un logement classé {l.dpe!.classe} ne peut plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement.{l.baux.length === 0 ? " Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l’effet avant son renouvellement est à vérifier avec un professionnel du droit." : ""} <Reference s={SOURCES.decence} /></>);
   if (l.decence?.etat === "echeance") lignes.push(<><strong>Location :</strong> à partir du {date(l.decence.le)} (dans {l.decence.jours.toLocaleString("fr-FR")} jours), un logement classé {l.dpe!.classe} ne pourra plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. <Reference s={SOURCES.decence} /></>);
+  // Les baux en cours, lus avec leurs propres dates (29/11) : le calendrier se lit à partir de la date du bail.
+  const futur = l.decence?.etat === "echeance";
+  for (const b of l.baux.slice(0, BAUX_AFFICHES)) {
+    const debut = b.debut ? <> commencé le {date(b.debut)}</> : null, e = b.situation;
+    if (e.etat === "concerne" && e.motif === "debut") lignes.push(<><strong>Bail en cours</strong>{debut}, après cette date : ce logement est déjà concerné par cette règle.</>);
+    else if (e.etat === "concerne") lignes.push(<><strong>Bail en cours</strong>{debut}, reconduit le {date(e.depuis)} : ce logement est déjà concerné par cette règle.</>);
+    else if (e.etat === "a_la_reconduction" && futur) lignes.push(<><strong>Bail en cours</strong>{debut} : s’il est reconduit à son terme du {date(e.terme)}, ce sera le {date(e.reconduction)}. C’est à cette date que la règle s’appliquerait à ce bail.</>);
+    else if (e.etat === "a_la_reconduction") lignes.push(<><strong>Bail en cours</strong>{debut} : son terme est le {date(e.terme)}. S’il est reconduit, ce sera le {date(e.reconduction)}, et ce logement sera alors concerné. D’ici là, l’effet sur ce bail est à vérifier avec un professionnel du droit.</>);
+    else if (e.etat === "sans_reconduction") lignes.push(<><strong>Bail en cours</strong> (étudiant, neuf mois){debut} : il prend fin le {date(e.terme)}, sans reconduction.</>);
+    else if (e.etat === "indisponible") lignes.push(<><strong>Bail en cours</strong>{debut} : son terme n’a pas pu être lu. Rechargez la page dans un instant.</>);
+    else lignes.push(<><strong>Bail en cours</strong>{debut} : Gerimmo ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.</>);
+  }
+  if (l.baux.length > BAUX_AFFICHES) lignes.push(<>{l.baux.length - BAUX_AFFICHES > 1 ? `${l.baux.length - BAUX_AFFICHES} autres baux` : "1 autre bail"} en cours pour ce logement : ouvrez sa fiche.</>);
   if (l.decence?.etat === "sans_echeance") lignes.push(<><strong>Location :</strong> aucune échéance prévue par la loi pour la classe {l.dpe!.classe}{l.territoire === "outre_mer" ? " en outre-mer" : ""}.</>);
   if (l.gelLoyersDepuis) lignes.push(<><strong>Loyer gelé :</strong> ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le {date(l.gelLoyersDepuis)}. <Reference s={SOURCES.gel} /></>);
   const aides: string[] = [];

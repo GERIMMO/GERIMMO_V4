@@ -43,6 +43,46 @@ export function statutDecence(classe: ClasseDpe, territoire: Territoire, jour: s
   return { etat: "echeance", le: echeance.depuis, jours: joursEntre(jour, echeance.depuis) };
 }
 
+const decaler = (iso: string, jours: number) => new Date(jourUtc(iso) + jours * 86_400_000).toISOString().slice(0, 10);
+/** La veille et le lendemain d'un jour (AAAA-MM-JJ). */
+export const veille = (iso: string) => decaler(iso, -1);
+export const lendemain = (iso: string) => decaler(iso, 1);
+
+/**
+ * Où en est UN bail en cours par rapport à une échéance de décence (29/11/2026, suite décidée par le dirigeant : « continue »).
+ * Les fiches officielles lisent le calendrier « à partir de la date du bail » : sa signature, son renouvellement ou sa
+ * reconduction tacite (mémo, § 1.2). Gerimmo applique donc la date de l'échéance à deux dates qu'il connaît : le début du
+ * bail, et sa première reconduction à compter de l'échéance, calculée par la base (`terme_bail`, la règle du congé du
+ * bailleur : durée de 3 ou 6 ans en location nue, 1 an en meublé, reconductions de même durée).
+ *  · « concerne » : le bail a commencé, ou s'est reconduit, à compter de l'échéance ;
+ *  · « a_la_reconduction » : bail plus ancien ; `reconduction` est le jour où il se reconduira à compter de l'échéance ;
+ *  · « sans_reconduction » : bail étudiant de neuf mois, qui prend fin à son terme ;
+ *  · « terme_inconnu » : date de début absente ou durée réduite, la base ne calcule pas le terme.
+ * Aucune source lue ne dit l'effet de l'échéance sur un bail ancien AVANT sa reconduction : l'écran renvoie alors vers un
+ * professionnel du droit.
+ */
+export type SituationBail =
+  | { etat: "concerne"; motif: "debut" | "reconduction"; depuis: string }
+  | { etat: "a_la_reconduction"; terme: string; reconduction: string }
+  | { etat: "sans_reconduction"; terme: string }
+  | { etat: "terme_inconnu" };
+
+/**
+ * `premierTerme` : le premier terme du bail qui ne précède pas la VEILLE de l'échéance (`terme_bail(bail, veille(seuil))`) :
+ * un bail dont le terme tombe la veille se reconduit le jour même de l'échéance. `reconductible` : faux pour un bail étudiant.
+ */
+export function situationBail(p: { debut: string | null; seuil: string; premierTerme: string | null; reconductible: boolean; jour: string }): SituationBail {
+  const estJour = (v: string | null): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  if (!estJour(p.debut)) return { etat: "terme_inconnu" };
+  if (p.debut >= p.seuil) return { etat: "concerne", motif: "debut", depuis: p.debut };
+  if (!estJour(p.premierTerme)) return { etat: "terme_inconnu" };
+  if (!p.reconductible) return { etat: "sans_reconduction", terme: p.premierTerme };
+  const reconduction = lendemain(p.premierTerme);
+  // Garde : la base rend un terme à compter de la veille de l'échéance ; une reconduction antérieure ne se lit pas.
+  if (reconduction < p.seuil) return { etat: "terme_inconnu" };
+  return reconduction <= p.jour ? { etat: "concerne", motif: "reconduction", depuis: reconduction } : { etat: "a_la_reconduction", terme: p.premierTerme, reconduction };
+}
+
 /** Le loyer d'un logement F ou G est gelé pour les baux signés, renouvelés ou reconduits depuis cette date ; `null` sinon. */
 export function gelLoyersDepuis(classe: ClasseDpe, territoire: Territoire): string | null {
   return classe === "F" || classe === "G" ? GEL_LOYERS_DEPUIS[territoire] : null;

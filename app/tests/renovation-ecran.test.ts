@@ -77,6 +77,85 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(c).toContain("Aides à étudier : MaPrimeRénov' rénovation d'ampleur (sous conditions) ; éco-prêt à taux zéro ; déficit foncier relevé à 21 400 € (location nue au réel).");
   });
 
+  // Suite du 29/11 : le calendrier se lit à partir de la date du bail. Le terme vient de la fonction de base `terme_bail`.
+  describe("baux en cours", () => {
+    const bail = (id: string, lotId: string, debut: string | null, extra: Ligne = {}): Ligne => ({ ...o, id, lot_id: lotId, etat: "actif", date_debut: debut, meuble_etudiant: false, ...extra });
+    /** Pose le dossier avec ces baux ; `termes` : par bail, le terme rendu par la base, ou une erreur. */
+    function avecBaux(baux: Ligne[], termes: Record<string, string | null | Error> = {}) {
+      const appels: Record<string, unknown>[] = [];
+      poser({ ...dossier(), baux }, { rpc: { terme_bail: (args: Record<string, unknown>) => {
+        appels.push(args);
+        const t = termes[String(args.p_bail)];
+        if (t === undefined) throw new Error(`terme non prévu : ${String(args.p_bail)}`);
+        return t instanceof Error ? { data: null, error: { message: t.message } } : { data: t, error: null };
+      } } });
+      return appels;
+    }
+
+    it("classe G, bail reconduit depuis le 01/01/2025 : déjà concerné, avec ses dates ; la phrase générale laisse la place", async () => {
+      const appels = avecBaux([bail("bail-g", "lg", "2022-03-15")], { "bail-g": "2025-03-14" });
+      const c = carte(texteDe(await afficher()), "Studio Gambetta");
+      expect(c).toContain("Bail en cours commencé le 15/03/2022, reconduit le 15/03/2025 : ce logement est déjà concerné par cette règle.");
+      expect(c).not.toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date");
+      // La base reçoit la VEILLE de l'échéance : un terme au 31/12/2024 se reconduit le 01/01/2025.
+      expect(appels).toEqual([{ p_bail: "bail-g", p_date: "2024-12-31" }]);
+    });
+
+    it("classe G, bail commencé après l'échéance : concerné sans appel à la base ; bail plus ancien non reconduit : sa date, et le renvoi au professionnel", async () => {
+      let appels = avecBaux([bail("bail-g", "lg", "2025-02-10")]);
+      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("Bail en cours commencé le 10/02/2025, après cette date : ce logement est déjà concerné par cette règle.");
+      expect(appels).toEqual([]);
+      appels = avecBaux([bail("bail-g", "lg", "2024-06-01")], { "bail-g": "2027-05-31" });
+      const c = carte(texteDe(await afficher()), "Studio Gambetta");
+      expect(c).toContain("Bail en cours commencé le 01/06/2024 : son terme est le 31/05/2027. S'il est reconduit, ce sera le 01/06/2027, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
+      expect(c).not.toContain("déjà concerné");
+    });
+
+    it("classe F (échéance à venir) : la reconduction à compter du 01/01/2028 ; classe D : aucune ligne de bail, aucun appel", async () => {
+      const appels = avecBaux([bail("bail-f", "lf", "2025-09-01"), bail("bail-d", "ld", "2020-01-01")], { "bail-f": "2028-08-31" });
+      const t = texteDe(await afficher());
+      expect(carte(t, "T2 Foch")).toContain("Bail en cours commencé le 01/09/2025 : s'il est reconduit à son terme du 31/08/2028, ce sera le 01/09/2028. C'est à cette date que la règle s'appliquerait à ce bail.");
+      expect(carte(t, "Maison Dumas")).not.toContain("Bail en cours");
+      expect(appels).toEqual([{ p_bail: "bail-f", p_date: "2027-12-31" }]);
+    });
+
+    it("bail étudiant, terme non calculé, terme illisible : dit tel quel, rien n'est déduit", async () => {
+      avecBaux([bail("etu", "lg", "2024-09-01", { meuble_etudiant: true })], { etu: "2025-05-31" });
+      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("Bail en cours (étudiant, neuf mois) commencé le 01/09/2024 : il prend fin le 31/05/2025, sans reconduction.");
+      avecBaux([bail("reduit", "lg", "2024-06-01")], { reduit: null });
+      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("Bail en cours commencé le 01/06/2024 : Gerimmo ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.");
+      avecBaux([bail("panne", "lg", "2024-06-01")], { panne: new Error("indisponible") });
+      const c = carte(texteDe(await afficher()), "Studio Gambetta");
+      expect(c).toContain("Bail en cours commencé le 01/06/2024 : son terme n'a pas pu être lu. Rechargez la page dans un instant.");
+      expect(c).not.toContain("concerné");
+      // La fonction qui lève (au lieu de rendre une erreur) ne casse pas l'écran non plus.
+      avecBaux([bail("imprevu", "lg", "2024-06-01")]);
+      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("son terme n'a pas pu être lu");
+    });
+
+    it("seuls les baux actifs de l'espace ; colocation : quatre baux détaillés, les autres renvoyés à la fiche", async () => {
+      avecBaux([bail("fini", "lg", "2025-03-01", { etat: "termine" }), bail("preavis", "lg", "2025-03-01", { etat: "preavis" }), bail("ailleurs", "lg", "2025-03-01", { organization_id: "autre" })]);
+      const sans = carte(texteDe(await afficher()), "Studio Gambetta");
+      expect(sans).not.toContain("Bail en cours");
+      expect(sans).toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date");
+      avecBaux(["2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01"].map((d, i) => bail(`c${i}`, "lg", d)));
+      const c = carte(texteDe(await afficher()), "Studio Gambetta");
+      expect(c.match(/Bail en cours commencé le/g)).toHaveLength(4);
+      expect(c).toContain("commencé le 01/02/2025");
+      expect(c).not.toContain("commencé le 01/06/2025");
+      expect(c).toContain("2 autres baux en cours pour ce logement : ouvrez sa fiche.");
+      avecBaux(["2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01"].map((d, i) => bail(`c${i}`, "lg", d)));
+      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("1 autre bail en cours pour ce logement : ouvrez sa fiche.");
+    });
+
+    it("lecture des baux en échec : aucune liste partielle", async () => {
+      poser({ ...dossier(), baux: [bail("bail-g", "lg", "2022-03-15")] }, { lecturesEnErreur: { baux: "indisponible" } });
+      const t = texteDe(await afficher());
+      expect(t).toContain("n'ont pas pu être lus en entier. Aucune liste partielle n'est affichée");
+      expect(t).not.toContain("Studio Gambetta");
+    });
+  });
+
   it("classe F : échéance du 01/01/2028 avec le nombre de jours ; classe D : aucune échéance, pas de rénovation d'ampleur", async () => {
     const t = texteDe(await afficher());
     expect(carte(t, "T2 Foch")).toContain("à partir du 01/01/2028 (dans 398 jours), un logement classé F ne pourra plus faire l'objet d'un bail");

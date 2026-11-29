@@ -8658,3 +8658,11 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   PR ; relancé une fois, journal illisible depuis la session (téléchargement bloqué).
 - Reste à Codex : les trois suites de la relecture, puis le rebase de #367.
 
+## [2026-11-29] dev | « C'est transmis à Codex, continue » — dates du bail sur l'écran « Rénovation et aides »
+
+- Message des trois suites transmis à Codex par le dirigeant.
+- Écran « Rénovation et aides » : pour chaque bail actif d'un logement dont la classe a une échéance de décence, la carte
+  dit s'il est déjà concerné (commencé ou reconduit depuis l'échéance) ou à quelle date il se reconduira. Terme calculé
+  par la base (`terme_bail`), sans migration ; vérifié sur deux baux fictifs (15/03/2022 → reconduit le 15/03/2025 ;
+  01/09/2025 → terme le 31/08/2028). 17 tests de plus. [[Rénovation énergétique et aides]].
+

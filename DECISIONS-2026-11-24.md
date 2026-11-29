@@ -213,3 +213,7 @@ mot pour mot :
   Supabase »). Compte rendu de Codex : environnement déjà présent, branche `main` seule, aucun relecteur ni délai, secret
   `SUPABASE_SERVICE_ROLE_KEY` ajouté par copier-coller. Claude : cette clé ayant été vue par un outil extérieur, elle sera
   remplacée pendant la séance de bascule.
+- **Mise en ligne des sept PR fusionnées, 29/11**, texte reçu mot pour mot : « attends » (réponse au choix « Publie » /
+  « Attends ») → rien n'est publié ni appliqué en production ; la mise en ligne se fera avec #372 (et #367 si elle est
+  prête), migrations `20261127210000` et `20261128053102` (puis `20261129102500`) appliquées ensemble. CI de `main`
+  `5cd019f1` verte sans reprise (run 46283902754).

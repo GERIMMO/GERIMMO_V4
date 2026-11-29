@@ -203,3 +203,13 @@ mot pour mot :
 - **Environnement `gerimmo-donnees`, 29/11** : le dirigeant demande que Codex fasse les réglages (« Codex peux faire tout
   ça à ma place !! »). Claude : Codex crée l'environnement (aucune clé) ; la clé de service est copiée par le dirigeant
   lui-même, pour qu'aucun outil extérieur ne la lise.
+- **Fusion de sept PR des missions, 29/11**, texte reçu mot pour mot : « fusionne les 7, j'envoie le prompt que tu viens de
+  me donner » → fusionnées en squash, chacune sur la tête relue deux fois (seconde passe du 29/11), CI verte sans reprise :
+  #376 (`295313f7`), #371 (`5b17d68c`), #368 (`2e4542c8`), #373 (`d7cf76bf`), #374 (`e4f3a9ad`), #370 (`481af0bf`),
+  #369 (`5cd019f1`, migration `20261127210000` à appliquer avant ou avec le code). Restent : #372 (rebase après #369),
+  #367 (correction de la ventilation CAF dans l'aide 2044), #375 (en dernier), #366 (séance de bascule).
+- **Environnement `gerimmo-donnees`, 29/11** : le dirigeant a fait faire par Codex la création et la copie de la clé de
+  service (« refait un prompt pour demander a codex de préparer le coffre-fort des clés de la base et Copier la clé depuis
+  Supabase »). Compte rendu de Codex : environnement déjà présent, branche `main` seule, aucun relecteur ni délai, secret
+  `SUPABASE_SERVICE_ROLE_KEY` ajouté par copier-coller. Claude : cette clé ayant été vue par un outil extérieur, elle sera
+  remplacée pendant la séance de bascule.

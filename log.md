@@ -8542,3 +8542,13 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   l'année (loyers acquis par les appels, charges du livre, travaux à classer), écran « Meublé au réel (LMNP) » lié
   depuis Finances. 39 tests verts (dont 9 sur une base locale avec les 577 migrations). Relecture indépendante lancée.
   Rien n'est fusionné ni publié. Détail : [[Location meublée au réel (LMNP)]].
+
+## [2026-11-29] decision | Sept PR des missions fusionnées (seconde relecture)
+
+- Seconde passe de relecture sur les corrections de Codex : prêtes #376, #371, #368, #373, #374, #370, #369 et #375 ;
+  #367 encore à corriger (la CAF reste « non ventilée » dans l'aide 2044 dans l'ordre normal des versements) ; #372 à
+  rebaser après #369 ; #366 en attente de la séance de bascule.
+- Fusionnées sur « fusionne les 7 » : `main` `5cd019f1`. Publication à venir : migrations `20261127210000` (#369) puis
+  `20261128053102` (#372) par le chantier « Migrations Supabase », puis publication contrôlée.
+- Suites mineures notées pour Codex (arrondi d'une opération dans la 2044, « Solliciter un artisan », écran Santé en fin de
+  mois, aperçu d'import effacé, « 2 photos » vu par le locataire).

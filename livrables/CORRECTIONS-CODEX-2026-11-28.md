@@ -208,3 +208,18 @@ Décision du dirigeant : oui pour l'or #D3B677 du logo comme référence, mais p
 
 Puis CI verte sans relance sur la nouvelle tête. Cette PR sera fusionnée en dernier ; après la fusion, il faudra régénérer les références visuelles de e2e/visuel.spec.ts-snapshots.
 ```
+
+## Seconde relecture (29/11) — message pour Codex
+
+```
+Seconde relecture de Claude (29/11). Prêtes à fusionner : #376, #371, #368, #373, #374, #370, #369, puis #375 en dernier. Deux suites :
+
+PR #367 (CAF) — quatre corrections avant fusion :
+1. capturer_composantes_fiscales (v2, migration 20261129102500) : dans l'ordre normal, la CAF reste « non ventilée » dans l'aide 2044. Cas : locataire 390 € le 01/10, 390 € le 01/11, CAF 210 € pour octobre le 05/11. Aujourd'hui : la CAF a non_ventile = 210 et novembre n'est ventilé qu'à 180. Attendu : non_ventile 0, octobre capté 600, novembre 390. Quand le mois d'une CAF est déjà capté, ventile le reste sur les trous les plus anciens, plafonné par terme au montant_couvert de etat_loyers_bail_brut. Test en base sur trois mois.
+2. ajouterEncaissement : si le montant CAF dépasse le dû du mois choisi moins la CAF déjà rattachée à ce mois, refuse ou demande confirmation, et propose une saisie par mois. Test.
+3. Ajoute la note CAF / virement à côté du bouton « Encaisser » de fenetre-lot.tsx (vers la ligne 1339).
+4. Quand le dossier est déjà en cours, affiche « Repère indicatif » sans « Ce délai est dépassé » ; majuscule à « Répartition… ».
+Puis, une fois #369 et #372 fusionnées, rebase sur main (ordre des migrations : 20261127210000, 20261128053102, 20261129102500), CI verte sans relance.
+
+PR #372 (locataire) : dès que le dirigeant te dit que #369 est fusionnée, rebase sur main, ordre 20261127210000 puis 20261128053102, CI verte sans relance, et sors la PR du brouillon.
+```

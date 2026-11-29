@@ -1,6 +1,9 @@
 import { assemblerLivreFiscal, lireLivreFiscal, lirePerimetreFiscal } from "@/lib/fiscal-2044/donnees";
 import { raisonFicheIndisponible } from "@/lib/fiscal-2044/fiche";
 import { millesime2044 } from "@/lib/fiscal-2044/lignes";
+import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
+import { millesime2072 } from "@/lib/fiscal-2072/lignes";
+import { FicheSci } from "@/components/fiche-sci";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
@@ -166,7 +169,9 @@ export async function RecapitulatifFiscal(props: {
   const cadreFiscal = await lireCadreFiscal(supabase, orgId, annee, perimetre ?? undefined);
   const profilsFiscaux = <ProfilsFiscaux orgId={orgId} annee={annee} base={base} detenteurs={cadreFiscal.detenteurs} profils={cadreFiscal.profils} erreur={cadreFiscal.erreur} lectureSeule={traverseeLectureSeule} />;
   const preparation = <section className="loc-carte space-y-2"><h2 className="text-lg">Dossier pour votre déclaration ou votre comptable</h2><p className="text-sm text-muted-foreground">Les situations fiscales et le journal du 1er janvier au 31 décembre du périmètre sélectionné, sans calcul d’impôt ni liasse fiscale. Les montants restent à affecter au bon propriétaire et au bon régime.</p><a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/preparation?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Exporter le dossier de préparation</a></section>;
-  if (cadreFiscal.blocage2044) {
+  // 29/11/2026 : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran (qualifier ses pièces) ; sa fiche est la 2072.
+  const sciIr = cadreFiscal.blocage2044 ? cadreFiscal.sciIr : null;
+  if (cadreFiscal.blocage2044 && !sciIr) {
     if (props.compact) return <div className="space-y-2"><p className="text-sm">{cadreFiscal.blocage2044}</p><Link href={`${base}/comptabilite/fiscal?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`} className="lien-discret inline-flex min-h-11 items-center">Préparer ma déclaration en {annee + 1} (revenus {annee}) →</Link></div>;
     return <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7"><div>{retour}<div className="entete-page"><TitreEcran rubrique="finances">{titreExercice}</TitreEcran></div>{navigation}</div>{choixPerimetre}<p role="status" className="loc-carte text-sm">{cadreFiscal.blocage2044}</p>{profilsFiscaux}{!cadreFiscal.erreur && preparation}</main>;
   }
@@ -185,6 +190,7 @@ export async function RecapitulatifFiscal(props: {
     const nature = ({ deductible: "déductible", recette: "recette imposable", non_deductible: "non déductible", hors_2044: "hors revenus fonciers", a_qualifier: "à qualifier" } as const)[q.nature];
     return q.rubrique ? `${nature} ${q.rubrique}` : nature;
   };
+  const ficheSciIndisponible = sciIr ? raisonFicheSciIndisponible({ annee, anneeCouverte: Boolean(millesime2072(annee)), bien, recap }) : null;
   const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
   const lotsMeubles=lots.filter(l=>exercices.get(l.id)?.periodes.some(p=>p.regime==='meuble'));
   const recettes = recap.rubriques.filter((r) => r.sens === "recette");
@@ -277,6 +283,9 @@ export async function RecapitulatifFiscal(props: {
         </div>
       )}
 
+      {sciIr && <p role="status" className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
+        {sciIr.nom} est une SCI à l’impôt sur le revenu : la société dépose la déclaration n° 2072 (en ligne), et chaque associé reporte sa part sur sa propre déclaration. Les rubriques ci-dessous, numérotées comme la déclaration n° 2044, alimentent les lignes de la 2072 ; la fiche SCI donne la correspondance.
+      </p>}
       {/* Recettes en vert, charges en neutre : la couleur dit ce qu'on compte
           (24/09 — `.kpi.or` et `.kpi.bleu` rendaient la même tuile). */}
       <div className="grid gap-3.5 sm:grid-cols-3">
@@ -425,15 +434,16 @@ export async function RecapitulatifFiscal(props: {
       {!anneeVide && <section className="loc-carte space-y-3">
         <h2 className="text-lg">3. Conserver le récapitulatif</h2>
         <p className="text-sm text-muted-foreground">Exportez les mêmes montants confirmés et alertes que ceux affichés. Les rubriques à compléter restent vides. Ce fichier daté ne remplace aucun export antérieur.</p>
-        <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee))}`}>Exporter les montants (CSV)</a>
+        {/* Décision du 29/10 (#272) : aucun export « 2044 » pour une SCI ; sa fiche 2072 le remplace (29/11/2026). */}
+        {!sciIr && <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee))}`}>Exporter les montants (CSV)</a>}
         {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
-        <div className="space-y-1 border-t border-border pt-3">
+        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} /> : <div className="space-y-1 border-t border-border pt-3">
           <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
           {ficheIndisponible
             ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
             : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : Gerimmo ne dépose rien.</p>
               <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}
-        </div>
+        </div>}
       </section>}
       {preparation}
       <details className="loc-carte space-y-3"><summary className="min-h-11 cursor-pointer font-medium">Références fiscales et limites de cette aide</summary>

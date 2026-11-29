@@ -136,3 +136,32 @@ export function recapitulatifsParBien(assemblage: LivreFiscalAssemble, lotsRows:
     return { bienId, lots, recap };
   });
 }
+
+type BienLu = { id: string; nom: string; address_line1: string | null; address_line2: string | null; postal_code: string | null; city: string | null };
+export type ColonneImmeuble = { bienId: string; nom: string; adresse: string; nbLocaux: number; recap: RecapitulatifFiscal };
+
+/**
+ * Les colonnes « immeuble » d'une fiche (2044 ou 2072) : les biens qui ont au moins un logement en location nue sur l'année
+ * (période confirmée) ou un montant, avec leur adresse, triés par nom. Garde : la somme des colonnes redonne chaque rubrique du
+ * récapitulatif global, à un centime près par immeuble ; sinon rien n'est produit.
+ */
+export async function lireColonnesImmeubles(db: SupabaseClient, orgId: string, annee: number, assemblage: LivreFiscalAssemble, lotsRows: LotFiscal[]): Promise<{ colonnes: ColonneImmeuble[] } | { erreur: string; status: number }> {
+  const nus = new Set(assemblage.lots.filter(l => assemblage.exercices.get(l.id)?.periodes.some(p => p.regime === "nu")).map(l => l.id));
+  const parBien = recapitulatifsParBien(assemblage, lotsRows, annee)
+    .map(b => ({ ...b, nbLocaux: b.lots.filter(l => nus.has(l.id)).length }))
+    .filter(b => b.nbLocaux > 0 || b.recap.rubriques.some(r => r.montantQuotePart !== 0));
+  if (!parBien.length) return { erreur: `Aucun logement en location nue en ${annee} : aucune ligne de revenus fonciers à reporter.`, status: 409 };
+  for (const r of assemblage.recap.rubriques) {
+    const somme = parBien.reduce((s, b) => s + (b.recap.rubriques.find(x => x.code === r.code)?.montantQuotePart ?? 0), 0);
+    if (Math.abs(somme - r.montantQuotePart) > 0.01 * parBien.length + 1e-9) return { erreur: "Les montants par immeuble ne redonnent pas ceux du récapitulatif. Aucune fiche n’est produite ; signalez-le au support.", status: 503 };
+  }
+  const lus = await db.from("biens").select("id,nom,address_line1,address_line2,postal_code,city").eq("organization_id", orgId).in("id", parBien.map(b => b.bienId));
+  const biensLus = (lus.data ?? []) as BienLu[];
+  if (lus.error || biensLus.length !== parBien.length) return { erreur: "Les adresses des biens n’ont pas pu être lues. Réessayez dans un instant.", status: 503 };
+  const colonnes = parBien.map(b => {
+    const l = biensLus.find(x => x.id === b.bienId)!;
+    const adresse = [l.address_line1, l.address_line2, [l.postal_code, l.city].filter(Boolean).join(" ")].map(x => (x ?? "").trim()).filter(Boolean).join(", ");
+    return { bienId: b.bienId, nom: l.nom, adresse, nbLocaux: b.nbLocaux, recap: b.recap };
+  }).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  return { colonnes };
+}

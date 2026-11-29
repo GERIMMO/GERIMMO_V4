@@ -74,6 +74,9 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   - une société propriétaire : « à vérifier », jamais « non » (la position de l'Anah n'a pas été lue) ;
   - les collectivités hors des deux calendriers lus (975, 977, 978, 98x) : rien n'est affirmé ;
   - une lecture en échec n'affiche aucune liste partielle.
+- **Essai dans un vrai navigateur** (29/11, gabarit téléphone, base de test locale, données fictives) : cartes des
+  logements, simulateur, lien de préremplissage, aucun défilement horizontal, aucune erreur ; un défaut trouvé et
+  corrigé (formulaire non prérempli après un lien).
 - **Pas encore** : lecture du DPE par son numéro ADEME, API Mes Aides Réno (hôtes inaccessibles depuis la session, à
   ouvrir), date de la prochaine reconduction de chaque bail, parcours par geste chiffré, aides locales.
 

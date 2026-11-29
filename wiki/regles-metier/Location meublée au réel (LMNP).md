@@ -80,7 +80,9 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
   chiffres que l'écran.
 - **Relectures** : deux relecteurs indépendants ; leurs constats sont corrigés et couverts par des tests (unitaires,
   écran, export, base locale avec toutes les migrations).
-- **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033, essai dans un vrai navigateur.
+- **Navigateur** (29/11) : l'écran s'ouvre sans erreur au gabarit téléphone sur la base de test locale ; le parcours de
+  saisie complet n'a pas encore été joué dans un navigateur.
+- **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033.
 
 > [!warning] Points à trancher / contradictions
 > - **Projet de loi de finances 2027** : la presse rapporte un plafonnement de l'amortissement LMNP et la fin du report.

@@ -78,9 +78,12 @@ Ce sont des **aides à recopier**, jamais des déclarations : Gerimmo ne dépose
 - **Dépense d'immeuble** rattachée à un logement d'un autre immeuble : refus, à corriger dans « Qualifier les pièces ».
 - **SCI** : le total des parts saisies doit être égal au nombre de parts de la société ; la fiche ne s'ouvre que
   depuis l'écran affichant les seuls biens de la société.
+- **Essai dans un vrai navigateur** (29/11, gabarit téléphone, application construite, base de test locale avec les
+  règles d'accès réelles, données fictives) : bouton et PDF de la fiche 2044, parcours complet de la fiche SCI (lien
+  vers la société, associés, téléchargement), refus attendus ; aucune erreur relevée.
 - **Écran ouvert aux SCI à l'IR** : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran pour qualifier ses
-  pièces, avec un bandeau « déclaration 2072 ». Toujours sans export ni fiche 2044 (décision du 29/10, #272, adaptée
-  le 29/11).
+  pièces, avec un bandeau « déclaration 2072 » et l'export des montants (décision du dirigeant du 29/11 : « Oui aux
+  trois, propose les exports 2044 »). La fiche 2044 PDF reste réservée aux personnes physiques.
 
 > [!warning] Points à trancher / contradictions
 > - **Arrondi** : aucune règle écrite pour les lignes de la 2044 ou de la 2072. Le choix de Gerimmo (euro le plus
@@ -92,8 +95,6 @@ Ce sont des **aides à recopier**, jamais des déclarations : Gerimmo ne dépose
 >   quote-part déficitaire non traité par les sources lues.
 > - **Démembrement de parts**, entrées et sorties d'associés en cours d'année : retraitements non codés, la fiche les
 >   refuse.
-> - **Décision du 29/10 adaptée** : une SCI à l'IR voit de nouveau des montants à l'écran (base de sa 2072, sans export
->   2044). À confirmer par le dirigeant.
 > - **Qualification d'une dépense d'immeuble** : la fonction `qualifier_ecriture_fiscale` accepte un logement d'un autre
 >   immeuble (migration `20261012224100`). La fiche le refuse ; la fonction reste à corriger par une migration.
 > - **Exercice de la SCI** : la fiche suppose une clôture au 31 décembre ; rien ne le vérifie.

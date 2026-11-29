@@ -131,7 +131,9 @@ export default async function PageLmnp({ params, searchParams }: {
       <h2 id="titre-registre" className="titre-rubrique text-lg font-semibold">Registre des immobilisations</h2>
       <p className="text-sm text-muted-foreground">Inscrivez ici le bâti, les composants, les meubles, les gros travaux et, si vous avez choisi de les incorporer, les frais d&apos;acquisition. Le terrain s&apos;inscrit mais ne s&apos;amortit pas.</p>
       {lecture.registre.length === 0 ? <p className="text-sm">Aucun élément inscrit pour l&apos;instant.</p> :
-        <div className="overflow-x-auto"><table className="w-full text-sm">
+        // `relative` : le libellé « Actions » réservé aux lecteurs d'écran est en position absolue ; sans cela il échappait au
+        // défilement du tableau et élargissait tout l'écran du téléphone (essai navigateur du 29/11 : 560 px au lieu de 390).
+        <div className="relative overflow-x-auto"><table className="w-full text-sm">
           <thead><tr className="text-left text-muted-foreground"><th className="py-2 pr-3">Élément</th><th className="pr-3">Logement</th><th className="pr-3 text-right">Prix de revient</th><th className="pr-3">Mise en service</th><th className="pr-3 text-right">Durée</th><th className="pr-3 text-right">Dotation {annee}</th><th className="pr-3 text-right">Valeur nette fin {annee}</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody className="divide-y divide-border">{lecture.registre.map(e => {
             const dotation = dotationExercice(e, annee, convention);
@@ -144,13 +146,15 @@ export default async function PageLmnp({ params, searchParams }: {
             </tr>;
           })}</tbody>
         </table></div>}
+      {/* Essai navigateur du 29/11 : sur téléphone, rien n'indiquait que le tableau continue vers la droite (durée, dotation, retrait). */}
+      {lecture.registre.length > 0 && <p className="text-xs text-muted-foreground sm:hidden">Faites glisser le tableau vers la gauche pour voir la durée, la dotation, la valeur nette et le bouton « Retirer ».</p>}
       {(() => {
         const tableau = tableauImmobilisations(lecture.registre, annee, convention);
         if (!tableau?.length) return null;
         return <details className="rounded-lg border p-3 text-sm">
           <summary className="min-h-11 cursor-pointer content-center font-medium">Mouvements de {annee} (aide pour le tableau des immobilisations 2033-C)</summary>
           <p className="mt-2 text-xs text-muted-foreground">Regroupement indicatif des éléments ; les cases du formulaire de l&apos;année sont à recontrôler avec votre comptable.</p>
-          <div className="mt-2 overflow-x-auto"><table className="w-full text-sm">
+          <div className="relative mt-2 overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-left text-muted-foreground"><th className="py-2 pr-3">Groupe</th><th className="pr-3 text-right">Valeur au 1er janvier</th><th className="pr-3 text-right">Entrées</th><th className="pr-3 text-right">Sorties</th><th className="pr-3 text-right">Valeur au 31 décembre</th><th className="pr-3 text-right">Amortissements au 1er janvier</th><th className="pr-3 text-right">Dotations</th><th className="pr-3 text-right">Amortissements sortis</th><th className="text-right">Amortissements au 31 décembre</th></tr></thead>
             <tbody className="divide-y divide-border">{tableau.map(l => <tr key={l.groupe}>
               <td className="py-2 pr-3">{l.groupe}</td><td className="pr-3 text-right">{c(l.valeurDebutCents)}</td><td className="pr-3 text-right">{c(l.augmentationsCents)}</td><td className="pr-3 text-right">{c(l.diminutionsCents)}</td><td className="pr-3 text-right">{c(l.valeurFinCents)}</td>

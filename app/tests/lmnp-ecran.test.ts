@@ -70,6 +70,19 @@ it("les travaux restent à classer, l'élément retiré n'est pas compté, le re
   expect(t).toMatch(/Mobilier du studio Studio du Verger 5 000,00 € 01\/01\/2026 10 ans 500,00 € 4 500,00 €/);
 });
 
+// Essai navigateur du 29/11 (téléphone 390 px) : dès qu'une ligne figurait au registre, tout l'écran glissait de côté
+// (560 px). Le libellé « Actions », réservé aux lecteurs d'écran, est en position absolue : hors d'un conteneur `relative`,
+// il échappe au défilement horizontal du tableau. Chaque tableau qui défile porte donc aussi `relative`.
+it("les tableaux du registre défilent dans un conteneur positionné, qui retient le libellé réservé aux lecteurs d'écran", async () => {
+  const html = renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve({ annee: "2026" }) }));
+  const tableaux = html.match(/<div class="[^"]*"><table/g) ?? [];
+  expect(tableaux.length).toBeGreaterThanOrEqual(1);
+  for (const conteneur of tableaux) { expect(conteneur).toContain("overflow-x-auto"); expect(conteneur).toMatch(/class="(?:[^"]* )?relative(?: [^"]*)?"/); }
+  expect(html).toMatch(/<span class="sr-only">Actions<\/span>/);
+  // Sur téléphone, l'écran dit que le tableau continue vers la droite.
+  expect(html).toMatch(/<p class="[^"]*sm:hidden[^"]*">Faites glisser le tableau vers la gauche pour voir la durée, la dotation, la valeur nette et le bouton « Retirer »\.<\/p>/);
+});
+
 it("année de 360 jours proposée, comparaison micro-BIC avec le seuil daté", async () => {
   const t = await rendre({ annee: "2026", jours: "360" });
   expect(t).toMatch(/au micro-BIC, la base imposable serait de 3 900,00 €/);

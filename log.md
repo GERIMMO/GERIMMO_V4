@@ -8670,4 +8670,7 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   bail n'est pas situé, DPE périmé écarté, baux les plus récents d'abord, gel du loyer reformulé). Contrat avec la
   fonction `terme_bail` fixé par un test en base (7 cas). Essai navigateur au format téléphone et ordinateur : 12 points
   sur 12. Suite complète jouée sur le code fusionné avec la PR #372 : aucun échec dû à la PR.
+- LMNP : parcours de saisie joué dans un vrai navigateur (téléphone puis ordinateur), 20 points sur 20 ; un défaut trouvé
+  et corrigé (écran qui glissait de côté sur téléphone dès qu'une ligne figurait au registre), couvert par un test.
+  [[Location meublée au réel (LMNP)]].
 

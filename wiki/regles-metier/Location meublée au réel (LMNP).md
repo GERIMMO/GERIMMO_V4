@@ -80,8 +80,12 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
   chiffres que l'écran.
 - **Relectures** : deux relecteurs indépendants ; leurs constats sont corrigés et couverts par des tests (unitaires,
   écran, export, base locale avec toutes les migrations).
-- **Navigateur** (29/11) : l'écran s'ouvre sans erreur au gabarit téléphone sur la base de test locale ; le parcours de
-  saisie complet n'a pas encore été joué dans un navigateur.
+- **Navigateur** (29/11, soir) : parcours de saisie complet joué dans un vrai navigateur, au gabarit téléphone (390 px)
+  puis ordinateur (1440 px), application construite, base de test locale, données fictives — 20 points sur 20 : saisie
+  refusée (prix illisible) avec message et saisie conservée, ajout d'un élément, double appui sans doublon, frais de
+  l'activité, rechargement, export CSV, retrait avec confirmation. **Un défaut trouvé et corrigé** : sur téléphone, dès
+  qu'une ligne figurait au registre, tout l'écran glissait de côté (le libellé « Actions » réservé aux lecteurs d'écran
+  échappait au défilement du tableau). Ajout : une phrase, sur téléphone, dit que le tableau continue vers la droite.
 - **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033.
 
 > [!warning] Points à trancher / contradictions

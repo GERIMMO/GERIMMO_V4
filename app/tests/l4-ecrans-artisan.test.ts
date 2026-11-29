@@ -26,6 +26,7 @@ const b = vi.hoisted(() => ({
   redirections: [] as string[],
   activite: null as unknown,
   chemin: "/artisan",
+  lireBudget: vi.fn(),
 }));
 
 vi.mock("next/navigation", async () => ({
@@ -46,7 +47,7 @@ vi.mock("@/lib/supabase/server", () => ({
 const fiche = { artisan_id: "a1", statut_plateforme: "valide", siret_etat: "verifie", visibilite: "publique", metiers: ["plomberie"], codes_postaux: ["75012"] };
 vi.mock("@/app/artisan/acces", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app/artisan/acces")>()),
-  verifierAccesArtisan: async () => ({ fiche, user: { id: "u1" }, supabase: { rpc: async () => ({ data: null, error: null }) } }),
+  verifierAccesArtisan: async () => ({ fiche, user: { id: "u1" }, supabase: { rpc: b.lireBudget } }),
   chargerFicheArtisan: async () => ({ user: { id: "u1" }, fiche: b.lectureEnEchec || b.sansFiche ? null : fiche, erreur: b.lectureEnEchec }),
   chargerAgenda: async () => b.agenda,
   chargerCreneauxMission: async (id: string) => b.creneaux.get(id) ?? { lignes: [], erreur: false },
@@ -74,6 +75,10 @@ vi.mock("@/app/artisan/missions/[interventionId]/avertissement-rendez-vous", () 
 vi.mock("@/app/artisan/missions/[interventionId]/bouton-demarrer", () => ({ BoutonDemarrer: () => null }));
 vi.mock("@/app/artisan/missions/[interventionId]/dates-locataire", () => ({ DatesLocataire: () => null }));
 vi.mock("@/components/echanges-intervention", () => ({ EchangesIntervention: () => null }));
+vi.mock("@/app/artisan/missions/[interventionId]/facture/formulaire-facture", () => ({
+  FormulaireFacture: ({ plafondCents, lignesDevis }: { plafondCents: number; lignesDevis: { libelle: string; prix_unitaire_ht_cents: number }[] }) =>
+    createElement("div", null, [plafondCents, ...lignesDevis.map(ligne => `${ligne.libelle} : ${ligne.prix_unitaire_ht_cents}`)].join(" | ")),
+}));
 
 import PageArtisanAccueil from "@/app/artisan/page";
 import PageChantier from "@/app/artisan/chantiers/[chantierId]/page";
@@ -101,6 +106,7 @@ beforeEach(() => {
   b.agenda = { lignes: [], erreur: false };
   b.creneaux = new Map();
   b.lectureEnEchec = false;
+  b.lireBudget.mockReset().mockResolvedValue({ data: null, error: null });
   b.sansFiche = false;
   b.redirections = [];
   b.chemin = "/artisan";
@@ -194,6 +200,20 @@ describe("/facture : le renvoi à la fiche de mission dit pourquoi", () => {
     expect(b.redirections).toEqual(["/artisan/missions/mission?raison=facture", "/artisan/missions/mission?raison=facture"]);
   });
 
+  it("préremplit la facture avec les prestations de l’avenant accepté à 150 €, plutôt que le devis à 100 €", async () => {
+    b.lireBudget.mockResolvedValue({
+      data: {
+        plafond_cents: 15000,
+        lignes: [{ libelle: "Remplacement du siphon", quantite: 1, prix_unitaire_ht_cents: 15000, tva_bps: 0 }],
+        avenants: [{ statut: "accepte", nouveau_montant_cents: 15000 }],
+      },
+      error: null,
+    });
+    const page = await facture(mission({ statut: "terminee", compte_rendu_depose: true, photo_apres_deposee: true, montant_ttc_cents: 10000, montant_plafond_cents: 15000 }));
+    expect(b.lireBudget).toHaveBeenCalledWith("mon_budget_intervention", { p_intervention: "mission" });
+    expect(texte(renderToStaticMarkup(page as never))).toContain("15000 | Remplacement du siphon : 15000");
+  });
+
   it("la fiche de mission écrit la raison qui vaut encore", async () => {
     expect(await fiche(mission({ statut: "en_cours" }), "facture")).toContain(TROP_TOT);
     const deposee = await fiche(mission({ statut: "terminee", compte_rendu_depose: true, photo_apres_deposee: true, facture_deposee: true }), "facture");
@@ -207,6 +227,7 @@ describe("/facture : le renvoi à la fiche de mission dit pourquoi", () => {
     expect(deposable).not.toContain(TROP_TOT);
     expect(deposable).not.toContain(DEJA);
     expect(deposable).toContain("Déposer ma facture");
+    expect(deposable).toContain("Prochaine action : Déposer ma facture — à faire par : Artisan");
   });
 });
 

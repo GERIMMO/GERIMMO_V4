@@ -13,7 +13,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArretSupervision } from "@/lib/controle-effets";
 import { neutraliserFormule } from "@/lib/csv-sur";
-import { creerZip, type EntreeZip } from "@/lib/zip";
+import { creerZip, MAX_ENTREES_ZIP, nomZipSur, type EntreeZip } from "@/lib/zip";
 
 export const COMPARTIMENT_EXPORTS = "exports-complets";
 /** Au-delà, l'archive n'est pas préparée : la demande échoue avec un message, sans rien déposer. */
@@ -66,17 +66,143 @@ export function celluleCsv(valeur: unknown): string {
 }
 
 /** Les lignes d'une table en CSV (séparateur « ; », BOM pour les tableurs), colonnes dans l'ordre de première apparition. */
-export function tableEnCsv(lignes: Record<string, unknown>[]): string {
-  const colonnes: string[] = [];
-  for (const l of lignes) for (const c of Object.keys(l)) if (!colonnes.includes(c)) colonnes.push(c);
+export function tableEnCsv(lignes: Record<string, unknown>[], colonnesFixes?: readonly string[]): string {
+  const ensemble = new Set<string>();
+  if (!colonnesFixes) for (const ligne of lignes) for (const cle of Object.keys(ligne)) ensemble.add(cle);
+  const colonnes = colonnesFixes ?? [...ensemble];
   const corps = lignes.map((l) => colonnes.map((c) => celluleCsv(l[c])).join(";"));
   return `﻿${[colonnes.join(";"), ...corps].join("\r\n")}\r\n`;
+}
+
+type LigneDonnee = Record<string, unknown>;
+type TablesExport = Record<string, LigneDonnee[]>;
+
+function identifiants(lignes: LigneDonnee[], colonne = "id"): Set<string> {
+  return new Set(lignes.map(ligne => ligne[colonne]).filter((id): id is string => typeof id === "string" && id.length > 0));
+}
+
+function parIdentifiant(lignes: LigneDonnee[]) {
+  return new Map(lignes.map(ligne => [ligne.id, ligne]));
+}
+
+function grouper(lignes: LigneDonnee[], cle: (ligne: LigneDonnee) => unknown) {
+  const groupes = new Map<unknown, LigneDonnee[]>();
+  for (const ligne of lignes) {
+    const id = cle(ligne);
+    const groupe = groupes.get(id);
+    if (groupe) groupe.push(ligne);
+    else groupes.set(id, [ligne]);
+  }
+  return groupes;
+}
+
+const COLONNES_PIECES = ["id", "titre", "type", "created_at", "fichier", "etat_fichier"];
+function tailleEntree({ contenu }: EntreeZip) {
+  return typeof contenu === "string" ? Buffer.byteLength(contenu) : contenu.byteLength;
+}
+
+/** Classe uniquement les lignes et fichiers déjà inclus dans l’archive de cet espace. */
+function dossiersLogements(tables: TablesExport, fichiers: Map<string, EntreeZip>, places: number, octetsDisponibles: number): { entrees: EntreeZip[]; raison?: string } {
+  const logements = (tables.lots ?? []).filter((lot): lot is LigneDonnee & { id: string } => typeof lot.id === "string");
+  const entrees: EntreeZip[] = [];
+  if (!logements.length) return { entrees };
+  const index: LigneDonnee[] = [];
+  const lots = parIdentifiant(logements);
+  const biens = parIdentifiant(tables.biens ?? []);
+  const baux = parIdentifiant(tables.baux ?? []);
+  const personnes = parIdentifiant(tables.persons ?? []);
+  const documents = parIdentifiant(tables.documents ?? []);
+  const mandats = parIdentifiant(tables.mandats ?? []);
+  const etats = grouper(tables.edl_lignes ?? [], ligne => ligne.edl_id);
+  const liensParEntite = grouper(tables.document_liens ?? [], ligne => `${ligne.entite}:${ligne.entite_id}`);
+  const occupants = new Set([
+    ...identifiants(tables.baux ?? [], "locataire_principal"),
+    ...identifiants((tables.bail_personnes ?? []).filter(p => p.role === "colocataire"), "person_id"),
+  ]);
+  const piecesPersonnelles = identifiants((tables.document_liens ?? []).filter(l =>
+    l.entite === "personne" && typeof l.entite_id === "string" && occupants.has(l.entite_id)), "document_id");
+  const historiques = new Map<string, TablesExport>();
+  for (const [table, lignes] of Object.entries(tables)) {
+    if (["document_liens", "edl_lignes"].includes(table)) continue;
+    for (const ligne of lignes) {
+      const lot = lots.get(ligne.lot_id) ?? lots.get(baux.get(ligne.bail_id)?.lot_id);
+      if (!lot || typeof lot.id !== "string") continue;
+      const historique = historiques.get(lot.id) ?? {};
+      (historique[table] ??= []).push(ligne);
+      historiques.set(lot.id, historique);
+    }
+  }
+  let volume = 0;
+  // Une entrée d’index est réservée pour tous les logements.
+  const ajouter = (entree: EntreeZip) => {
+    volume += tailleEntree(entree);
+    if (entrees.length + 2 > places || volume > octetsDisponibles) return false;
+    entrees.push(entree);
+    return true;
+  };
+  const limite = (raison: string) => ({ entrees: [], raison });
+  const raisonTaille = () => entrees.length + 2 > places ? "la limite de 65 535 entrées ZIP" : "la limite de 400 Mo";
+  for (const lot of logements) {
+    const dossier = `logements/${lot.id}`;
+    const bien = biens.get(lot.bien_id);
+    const historique = historiques.get(lot.id) ?? {};
+    const idsBaux = identifiants(historique.baux ?? []);
+    const idsMandats = identifiants(historique.mandat_lignes ?? [], "mandat_id");
+    historique.persons = [...new Set([
+      ...identifiants(historique.detentions ?? [], "person_id"),
+      ...identifiants(historique.baux ?? [], "locataire_principal"),
+      ...identifiants(historique.bail_personnes ?? [], "person_id"),
+    ])].map(id => personnes.get(id)).filter(personne => personne !== undefined);
+    historique.lots = [lot];
+    if (bien) historique.biens = [bien];
+    historique.mandats = [...idsMandats].map(id => mandats.get(id)).filter(mandat => mandat !== undefined);
+    historique.edl_lignes = (historique.etats_des_lieux ?? []).flatMap(edl => etats.get(edl.id) ?? []);
+
+    const clesEntites = [
+      `lot:${lot.id}`,
+      ...[...idsBaux].map(id => `bail:${id}`),
+      ...[...identifiants(historique.incidents ?? [])].map(id => `incident:${id}`),
+      ...[...idsMandats].map(id => `mandat:${id}`),
+    ];
+    const liens = clesEntites.flatMap(cle => liensParEntite.get(cle) ?? []);
+    const idsDocuments = identifiants(liens, "document_id");
+    for (const circuit of historique.bail_signature_circuits ?? []) {
+      if (!Array.isArray(circuit.annexes)) continue;
+      for (const annexe of circuit.annexes) {
+        if (annexe && typeof annexe.id === "string") idsDocuments.add(annexe.id);
+      }
+    }
+    for (const lignes of Object.values(historique)) {
+      for (const colonne of ["document_id", "document_signe", "preuve_document_id", "photo_document_id", "reglement_copropriete"]) {
+        for (const id of identifiants(lignes, colonne)) idsDocuments.add(id);
+      }
+    }
+    const indexPieces = [...idsDocuments].flatMap(id => {
+      const document = documents.get(id);
+      if (!document) return [];
+      if (piecesPersonnelles.has(id) && (TYPES_SENSIBLES.has(String(document.type)) || document.type === "attestation_assurance")) return [];
+      const fichier = typeof document.storage_path === "string" ? fichiers.get(document.storage_path)?.nom : undefined;
+      return { ...document, fichier, etat_fichier: fichier ? "inclus" : "indisponible" };
+    });
+    if (!ajouter({ nom: `${dossier}/index.csv`, contenu: tableEnCsv(indexPieces, COLONNES_PIECES) })) return limite(raisonTaille());
+    const references = identifiants(indexPieces);
+    historique.document_liens = liens.filter(lien => typeof lien.document_id === "string" && references.has(lien.document_id));
+    for (const [table, lignes] of Object.entries(historique)) {
+      if (lignes.length && !ajouter({ nom: `${dossier}/historique/${table}.csv`, contenu: tableEnCsv(lignes) })) return limite(raisonTaille());
+    }
+    index.push({ logement: lot.nom, bien: bien?.nom, adresse: bien?.address_line1, ville: bien?.city, dossier, pieces: indexPieces.length });
+  }
+  const racine = { nom: "logements/index.csv", contenu: tableEnCsv(index) };
+  if (tailleEntree(racine) + volume > octetsDisponibles) return limite("la limite de 400 Mo");
+  return { entrees: [racine, ...entrees] };
 }
 
 const LISEZ_MOI = `Archive complète de votre espace Gerimmo
 
 - donnees/ : un fichier CSV par table de votre espace (séparateur point-virgule, encodage UTF-8).
 - compte.json : votre compte, vos accès et vos acceptations des conditions générales.
+- logements/ : l’index et l’historique par logement, avec des chemins vers les originaux dans fichiers/.
+  Les pièces personnelles du locataire restent dans l’archive complète hors de ces dossiers.
 - fichiers/ : tous les fichiers de votre espace, documents signés et certificats compris, rangés comme dans Gerimmo.
 
 Cette archive contient des données personnelles (les vôtres, celles de vos locataires et de leurs garants) :
@@ -116,6 +242,9 @@ export async function construireExportComplet(
     if (donnees.error || compte.error || fichiers.error) return await echec("Les données de l'espace n'ont pas pu être lues.");
     const tables = (donnees.data ?? {}) as Record<string, Record<string, unknown>[]>;
     const listeFichiers = (fichiers.data ?? []) as { chemin: string; taille: number | string }[];
+    if (listeFichiers.length + Object.keys(tables).length + 2 > MAX_ENTREES_ZIP) {
+      return await echec("Les tables et fichiers dépassent déjà 65 535 entrées ZIP. Écrivez-nous depuis « Mes données personnelles » pour recevoir vos données.");
+    }
     const total = listeFichiers.reduce((n, f) => n + Number(f.taille ?? 0), 0);
     if (total > TAILLE_MAX_EXPORT_OCTETS) {
       return await echec("Les fichiers de cet espace dépassent 400 Mo : écrivez-nous depuis « Mes données personnelles », nous vous transmettons l'archive autrement.");
@@ -128,15 +257,30 @@ export async function construireExportComplet(
       entrees.push({ nom: `donnees/${table}.csv`, contenu: tableEnCsv(lignes) });
     }
     const prefixe = `${x.organisation_id_export}/`;
+    const fichiersParChemin = new Map<string, EntreeZip>();
     for (const f of listeFichiers) {
       await avant();
       const { data: blob, error: telechargement } = await db.storage.from("documents").download(f.chemin);
       if (telechargement || !blob) return await echec("Un fichier de l'espace n'a pas pu être lu ; réessayez plus tard.");
-      entrees.push({ nom: `fichiers/${f.chemin.startsWith(prefixe) ? f.chemin.slice(prefixe.length) : f.chemin}`, contenu: new Uint8Array(await blob.arrayBuffer()) });
+      const entree = {
+        nom: nomZipSur(`fichiers/${f.chemin.startsWith(prefixe) ? f.chemin.slice(prefixe.length) : f.chemin}`),
+        contenu: new Uint8Array(await blob.arrayBuffer()),
+      };
+      fichiersParChemin.set(f.chemin, entree);
+      entrees.push(entree);
     }
     const pieces = (tables.documents ?? [])
       .filter((d) => TYPES_SENSIBLES.has(String(d.type)) && typeof d.storage_path === "string" && typeof d.id === "string")
       .map((d) => String(d.id));
+    const taillePrincipale = entrees.reduce((total, entree) => total + tailleEntree(entree), 0);
+    const dossiers = dossiersLogements(tables, fichiersParChemin, MAX_ENTREES_ZIP - entrees.length, TAILLE_MAX_EXPORT_OCTETS - taillePrincipale);
+    if (dossiers.raison) {
+      entrees[0] = { nom: "LISEZ-MOI.txt", contenu: LISEZ_MOI + `\nLes dossiers par logement sont omis pour respecter ${dossiers.raison}. Les tables et fichiers de l’espace restent disponibles.\n` };
+    }
+    entrees.push(...dossiers.entrees);
+    if (entrees.reduce((total, entree) => total + tailleEntree(entree), 0) > TAILLE_MAX_EXPORT_OCTETS) {
+      return await echec("L’archive dépasse 400 Mo : écrivez-nous depuis « Mes données personnelles » pour recevoir vos données.");
+    }
     const archive = creerZip(entrees);
     const empreinte = createHash("sha256").update(archive).digest("hex");
     const chemin = `${x.organisation_id_export}/${exportId}.zip`;

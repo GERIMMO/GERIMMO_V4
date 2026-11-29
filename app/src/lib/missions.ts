@@ -59,6 +59,7 @@ export function bilanMission(b:unknown,status:number){
  const bilan:Record<string,number|boolean>={};
  for(const k of COMPTES){const v=x[k];if(typeof v==='number'&&Number.isSafeInteger(v)&&v>=0)bilan[k]=v;else if(Array.isArray(v))bilan[k]=v.length;}
  for(const k of DRAPEAUX){if(x[k])bilan[k]=true;}
+ if(x.non_configuree===true)bilan.non_configuree=true;
  const mauvais=DRAPEAUX.some(k=>bilan[k]===true)||['echecs','echecs_envoi','avoirs_en_echec','stripe_echecs','stripe_ecarts'].some(k=>typeof bilan[k]==='number'&&bilan[k]>0);
  const compte=['envoyees','envoyes','rappeles','traites','preparees','publiees','rapports_prepares'].reduce((n,k)=>n+(typeof bilan[k]==='number'&&bilan[k]>0?bilan[k]:0),0);
  return {ok:status>=200&&status<300&&!mauvais,compte:Math.min(compte,2147483647),bilan};

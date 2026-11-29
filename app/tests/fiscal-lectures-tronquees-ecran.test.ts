@@ -104,7 +104,13 @@ describe("X12 (FIN-12) : qualifications et captures se lisent pour les écriture
       expect(filtre, `${table} sans filtre sur les identifiants`).toBeDefined();
       expect(filtre!.val).toEqual(expect.arrayContaining(["loyer1", "loyer2", "loyer3", "loyer-inverse", "loyer-origine"]));
     }
-    expect(lecturesSansFiltreOrganisation(baseCourante(), "org")).toEqual([]);
+    const horsOrganisation = lecturesSansFiltreOrganisation(baseCourante(), "org");
+    expect(horsOrganisation.filter(table => table !== "ecritures_factures_fourniture")).toEqual([]);
+    // Cette table de liaison n'a pas de colonne organisation : elle est
+    // bornée par les écritures retenues, déjà lues dans l'organisation.
+    expect(filtresDe(baseCourante(), "ecritures_factures_fourniture")).toContainEqual({
+      op: "in", col: "ecriture_id", val: ["loyer1", "loyer2", "loyer3"],
+    });
   });
 
   it("la contre-écriture d'un loyer de l'an dernier retrouve la capture de sa pièce d'origine : 1 560,00 €", async () => {
@@ -241,5 +247,118 @@ describe("X12 : une lecture en panne fait refuser tout montant, quelle que soit 
     poser(dossier(), { fiscal_exercices_lots: "panne", lots: "panne" });
     const texte = await page();
     expect(texte).toContain("Aucun montant n'est affiché : les exercices confirmés, les lots n'ont pas pu être lues.");
+  });
+});
+
+describe("Justificatifs des lignes de la 2044", () => {
+  it("rattache les pièces exactes du dossier nu et écarte une facture indisponible", async () => {
+    const tables = dossier();
+    tables.fiscal_encaissements_composantes[0].appels = [{ appel_id: "mars" }];
+    tables.ecritures.push(
+      piece("avis", { categorie: "Taxe foncière", montant: 900, avis_fiscal_id: "doc-avis" }),
+      piece("travaux", { categorie: "Travaux de plomberie", montant: 350 }),
+      piece("facture-remplacee", { categorie: "Entretien", montant: 99 }),
+    );
+    tables.fiscal_qualifications_ecritures.push(
+      qualification("avis", 1, { rubrique: "227" }), qualification("travaux"), qualification("facture-remplacee"),
+    );
+    tables.quittances = [{ ...o, id: "quittance-mars", appel_id: "mars", est_quittance: true }];
+    tables.intervention_facture_reglements = [
+      { ...o, ecriture_id: "travaux", facture_id: "facture" },
+      { ...o, ecriture_id: "facture-remplacee", facture_id: "facture-purgee" },
+    ];
+    tables.intervention_factures = [
+      { ...o, id: "facture", document_id: "doc-facture" },
+      { ...o, id: "facture-purgee", document_id: "doc-purge" },
+    ];
+    tables.documents = [
+      { ...o, id: "doc-avis", titre: "Avis taxe foncière 2026", purged_at: null, storage_path: "avis.pdf" },
+      { ...o, id: "doc-facture", titre: "Facture plomberie", purged_at: null, storage_path: "plomberie.pdf" },
+      { ...o, id: "doc-purge", titre: "Facture purgée", purged_at: "2026-12-20", storage_path: null },
+    ];
+    poser(tables);
+
+    const html = renderToStaticMarkup(await PageRecap({
+      params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2026" }),
+    }));
+    expect(html).toContain('href="/quittance/quittance-mars"');
+    expect(html).toContain('href="/espace/org/documents/doc-avis/fichier"');
+    expect(html).toContain('href="/espace/org/documents/doc-facture/fichier"');
+    expect(html).not.toContain("doc-purge");
+    expect(html).toContain("Aucun justificatif consultable pour ce calcul.");
+  });
+
+  // Décision du dirigeant du 29/11/2026 : une SCI seule confirmée à l'impôt sur le revenu garde l'écran et l'export des
+  // montants, présentés comme la base de sa déclaration 2072 (fiche SCI) ; voir tests/profil-fiscal-ecran et tests/fiche-sci.
+  it("ouvre l'écran à la SCI familiale à l'impôt sur le revenu, pour sa déclaration 2072", async () => {
+    const tables = avecDetenteursAuReel(dossier());
+    tables.persons[0].qualite = "SCI familiale";
+    Object.assign(tables.fiscal_profils_detenteurs[0], { qualite: "SCI familiale", location_nue: "reel", location_meublee: "non_concerne" });
+    banc.base = baseSimulee(tables);
+    const texte = await page();
+    // `texteDe` rend les apostrophes droites.
+    expect(texte).toContain("est une SCI à l'impôt sur le revenu : la société dépose la déclaration n° 2072");
+    expect(texte).toContain("Exporter les montants (CSV)");
+    expect(texte).toContain("Fiche SCI préremplie");
+    expect(texte).not.toContain("Télécharger la fiche 2044");
+  });
+
+  it.each([
+    { qualite: "Personne physique", nue: "non_concerne", meuble: "micro", formulaire: "2042-C-PRO" },
+  ])("garde le dossier $qualite hors de la 2044 lorsque son régime le demande", async ({ qualite, nue, meuble, formulaire }) => {
+    const tables = avecDetenteursAuReel(dossier());
+    tables.persons[0].qualite = qualite;
+    Object.assign(tables.fiscal_profils_detenteurs[0], { qualite, location_nue: nue, location_meublee: meuble });
+    banc.base = baseSimulee(tables);
+    const texte = await page();
+    expect(texte).toContain(formulaire);
+    expect(texte).not.toContain("Exporter les montants (CSV)");
+    expect(texte).not.toContain("Loyers bruts encaissés hors charges");
+  });
+});
+
+describe("Lecture des justificatifs et quote-part affichée", () => {
+  it("signale le plafond des justificatifs sans proposer un rechargement", async () => {
+    const tables = dossier();
+    tables.ecritures_factures_fourniture = Array.from({ length: 1000 }, (_, i) => ({
+      ecriture_id: "loyer1", paiement_id: `paiement-${i}`,
+    }));
+    poser(tables);
+    const texte = await page();
+    expect(texte).toContain("la lecture des justificatifs a atteint la limite de 1 000 lignes et peut être incomplète");
+    expect(texte).not.toContain("Rechargez la page");
+    expect(texte).toContain("2 340,00 €");
+  });
+
+  it("marque chaque opération Justificatifs non lus après une erreur de lecture", async () => {
+    poser(dossier(), { ecritures_factures_fourniture: "panne" });
+    const texte = await page();
+    expect(texte.match(/Justificatifs non lus/g)).toHaveLength(4); // Trois loyers et la régularisation 230.
+    expect(texte).not.toContain("Aucun justificatif consultable pour ce calcul.");
+    expect(texte).not.toContain("limite de 1 000 lignes");
+    expect(texte).toContain("2 340,00 €");
+  });
+
+  it("affiche la quote-part de 50 % par opération, le sous-total arrondi et les liens de l’indivisaire", async () => {
+    const tables = dossier();
+    tables.fiscal_exercices_lots = [{ ...exercice, periodes: [{ debut: "2026-01-01", fin: "2026-12-31", quote_part: 50, regime: "nu" }] }];
+    tables.ecritures.push(
+      piece("travaux-a", { montant: 10.01, libelle: "Entretien A" }),
+      piece("travaux-b", { montant: 10.01, libelle: "Entretien B" }),
+    );
+    tables.fiscal_qualifications_ecritures.push(qualification("travaux-a"), qualification("travaux-b"));
+    tables.intervention_facture_reglements = ["a", "b"].map(id => ({ ...o, ecriture_id: `travaux-${id}`, facture_id: `facture-${id}` }));
+    tables.intervention_factures = ["a", "b"].map(id => ({ ...o, id: `facture-${id}`, document_id: `doc-${id}` }));
+    tables.documents = ["a", "b"].map(id => ({ ...o, id: `doc-${id}`, titre: `Facture ${id}`, purged_at: null, storage_path: `${id}.pdf` }));
+    poser(tables);
+
+    const html = renderToStaticMarkup(await PageRecap({
+      params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2026" }),
+    }));
+    const texte = texteDe(html);
+    expect(texte.match(/Montant retenu 10,01 € × 50 % = 5,01 €/g)).toHaveLength(2);
+    expect(texte).toContain("Sous-total confirmé 20,02 € · Votre quote-part après arrondi 10,01 €");
+    expect(html).toContain('href="/espace/org/documents/doc-a/fichier"');
+    expect(html).toContain('href="/espace/org/documents/doc-b/fichier"');
   });
 });

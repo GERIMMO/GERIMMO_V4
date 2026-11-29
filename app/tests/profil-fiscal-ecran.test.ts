@@ -35,16 +35,20 @@ describe("Déclaration adaptée : garde effective écran, export et document", (
   it("le particulier confirmé au réel conserve ses montants et son export 2044", async () => {
     const html = await afficher(); expect(html).toContain("Exporter les montants (CSV)"); expect(html).toContain("780,00");
   });
-  // 29/11/2026 (fiche SCI) : une SCI seule confirmée à l'IR garde l'écran pour qualifier ses pièces, présenté comme la base de sa
-  // déclaration 2072 ; elle n'a toujours ni export ni fiche 2044 (décision du 29/10, #272). Les autres régimes restent bloqués.
-  it("SCI ir : montants présentés pour la 2072, sans export ni fiche 2044", async () => {
+  // Décisions du dirigeant du 29/11/2026 (« Oui aux trois, propose les exports 2044 ») : une SCI seule confirmée à l'impôt sur
+  // le revenu garde l'écran pour qualifier ses pièces, présenté comme la base de sa déclaration 2072, avec l'export des
+  // montants ; sa fiche est la fiche SCI, jamais la fiche 2044 (une société ne dépose pas de 2044). Remplace, pour ce seul
+  // cas, la décision du 29/10 (#272) ; les autres régimes restent bloqués.
+  it("SCI ir : montants présentés pour la 2072, export des montants, fiche SCI et jamais la fiche 2044", async () => {
     const tables = dossier(); tables.persons[0].qualite = "SCI"; Object.assign(tables.fiscal_profils_detenteurs[0], { qualite: "SCI", imposition: "ir", location_nue: "non_concerne" });
     banc.base = baseSimulee(tables); const html = await afficher();
     expect(html).toContain("est une SCI à l’impôt sur le revenu : la société dépose la déclaration n° 2072");
-    expect(html).not.toContain("Exporter les montants (CSV)"); expect(html).not.toContain('download="recapitulatif-fiscal');
+    expect(html).toContain("Exporter les montants (CSV)");
+    expect(decodeURIComponent(html.match(/href="data:text\/csv;charset=utf-8,([^"]+)"/)?.[1] ?? "")).toContain("SCI à l’impôt sur le revenu. Rubriques numérotées comme la déclaration n° 2044");
     expect(html).not.toContain("Télécharger la fiche 2044");
     expect(html).toContain("Fiche SCI préremplie");
     expect(html).toContain("Exporter le dossier de préparation");
+    expect(html).toContain("780,00");
   });
   it.each([["SCI", "is", "2065"], ["Personne physique", "ir", "2042 — micro-foncier"]])("%s %s n’affiche aucun tableau ou export 2044", async (qualite, imposition, attendu) => {
     const tables = dossier(); tables.persons[0].qualite = qualite; Object.assign(tables.fiscal_profils_detenteurs[0], { qualite, imposition, location_nue: qualite === "SCI" ? "non_concerne" : "micro" });

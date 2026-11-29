@@ -357,6 +357,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
     expect(lignes.slice(premiere, premiere + LOT.length)).toEqual(LOT);
     expect(lignes.slice(premiere + LOT.length)).toEqual([
       ...POSTERIEURES, ...MISSION_OCTOBRE,
+      "20261127210000_reprise_essai_premier_bien.sql",
       "20261129120000_lmnp_registre_immobilisations.sql",
     ]);
   });

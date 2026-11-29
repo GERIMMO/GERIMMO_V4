@@ -8614,3 +8614,15 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - PR #372 de Codex relue (tête `aaaebb50`) : fusionnable, sans faille ; trois suites à donner (ancien colocataire avec
   un nouveau bail en préparation, « loyer restant dû » non borné, pastille « Mes documents »). Fusion en attente de
   l'accord du dirigeant.
+
+## [2026-11-29] audit | Relecture indépendante de la vérification d'un DPE auprès de l'ADEME
+
+- Verdict : aucun défaut bloquant ; sécurité, confidentialité et migration tiennent. Un défaut important et quatre
+  mineurs, tous corrigés sur la branche de la PR #377.
+- Important : un DPE remplacé était dit « introuvable ». L'ADEME ne publie que les DPE actifs ; seul le DPE qui le
+  remplace le cite. Gerimmo cherche désormais ce remplaçant et l'affiche. Vérifié sur le service avec un cas réel
+  (mémo des aides, § 10.1).
+- Mineurs : limite de 60 vérifications par compte et par heure ; message « introuvable » complété (DPE tout récent,
+  données mises à jour chaque semaine, date affichée) ; comparaison sans classe enregistrée dite telle quelle ; ordre
+  des retours arrière complété dans le LISEZ-MOI (`20261129130000` avant `20261125106000`).
+- [[Rénovation énergétique et aides]], [[Registre des traitements]].

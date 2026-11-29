@@ -1,12 +1,15 @@
 "use server";
 // RÉNOVATION — vérifier un DPE auprès de l'ADEME (29/11/2026, décision du dirigeant). À la demande du propriétaire, le serveur
 // transmet le seul numéro du DPE aux données ouvertes de l'ADEME (lib/renovation/ademe.ts), puis compare la réponse au DPE
-// enregistré pour le logement choisi. Rien n'est enregistré ni modifié : la fiche du logement reste la seule saisie.
+// enregistré pour le logement choisi. Le diagnostic retrouvé n'est ni enregistré ni recopié : la fiche du logement reste la seule
+// saisie. Seul un compteur d'usage par compte, gardé sous forme d'empreinte (une heure glissante, effacé après un jour), borne le
+// nombre de vérifications.
 
 import { verifierAccesEspace } from "@/lib/espace";
+import { clientDeService } from "@/lib/supabase/service";
 import { estUuid } from "@/lib/identifiants";
 import { aujourdhuiParis } from "@/lib/ged";
-import { lireDpeAdeme, normaliserNumeroDpe, type DpeAdeme } from "@/lib/renovation/ademe";
+import { LIMITE_VERIFICATIONS_DPE_PAR_HEURE, lireDpeAdeme, normaliserNumeroDpe, type DpeAdeme } from "@/lib/renovation/ademe";
 
 export type ComparaisonDpe = {
   logementId: string;
@@ -22,13 +25,23 @@ export type EtatVerificationDpe = {
   erreur?: string;
   /** Le numéro tel qu'il a été recherché. */
   numero?: string;
-  resultat?: { dpe: DpeAdeme; remplacePar: string | null | undefined; valable: boolean | null; comparaison: ComparaisonDpe | null };
+  resultat?: {
+    dpe: DpeAdeme;
+    /** Le numéro demandé, quand l'ADEME ne le publie plus et que `dpe` est le DPE qui le remplace ; `null` sinon. */
+    ancienNumero: string | null;
+    remplacePar: string | null | undefined; valable: boolean | null; comparaison: ComparaisonDpe | null;
+    /** Jour de la dernière mise à jour des données de l'ADEME (AAAA-MM-JJ), `null` si le service ne le dit pas. */
+    donneesAu: string | null;
+  };
 };
+
+const INDISPONIBLE = "La vérification n’est pas disponible pour l’instant. Réessayez dans quelques minutes ; rien n’est modifié.";
+const jourFr = (iso: string) => iso.split("-").reverse().join("/");
 
 type DpeEnregistre = { id: string; classe_dpe: string | null; date_realisation: string; created_at: string };
 
 export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe, f: FormData): Promise<EtatVerificationDpe> {
-  const { supabase, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
+  const { supabase, user, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire || traverseeLectureSeule) return { erreur: "Accès refusé." };
   const logement = String(f.get("logement") ?? "");
   const saisie = { numero: String(f.get("numero") ?? "").slice(0, 20), logement: estUuid(logement) ? logement : "" };
@@ -48,22 +61,37 @@ export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe
     enregistre = ((dpe.data ?? []) as DpeEnregistre[]).sort((a, b) => b.date_realisation.localeCompare(a.date_realisation) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))[0] ?? null;
   }
 
+  const service = clientDeService();
+  if (!service) return { saisie, numero, erreur: INDISPONIBLE };
+  const limite = await service.rpc("autoriser_lien_mot_de_passe_cle", { p_cle: `verification-dpe-ademe:compte:${user.id}`, p_max: LIMITE_VERIFICATIONS_DPE_PAR_HEURE });
+  if (limite.error) return { saisie, numero, erreur: INDISPONIBLE };
+  if (limite.data !== true) return { saisie, numero, erreur: `Vous avez atteint ${LIMITE_VERIFICATIONS_DPE_PAR_HEURE} vérifications en une heure. Réessayez plus tard ; rien n’est modifié.` };
+
   const lecture = await lireDpeAdeme(numero);
   if (lecture.etat === "indisponible") return { saisie, numero, erreur: "Le service de l’ADEME n’a pas répondu. Réessayez dans quelques minutes ; rien n’est modifié." };
-  if (lecture.etat === "introuvable") return { saisie, numero, erreur: `Aucun DPE ne porte le numéro ${numero} dans les données de l’ADEME (DPE réalisés depuis juillet 2021). Vérifiez le numéro sur le rapport ; un DPE plus ancien n’y figure pas et n’est plus valable.` };
-  const { dpe } = lecture;
+  if (lecture.etat === "introuvable") return {
+    saisie, numero,
+    erreur: `Aucun DPE ne porte le numéro ${numero} dans les données publiées par l’ADEME${lecture.donneesAu ? `, mises à jour le ${jourFr(lecture.donneesAu)}` : ""}. Vérifiez le numéro sur le rapport. Un DPE établi ces derniers jours peut ne pas être encore publié (mise à jour chaque semaine) ; un DPE d’avant juillet 2021 n’y figure pas et n’est plus valable.`,
+  };
+  // Remplacé : l'ADEME ne publie plus le numéro demandé ; le résultat est le DPE qui déclare le remplacer.
+  const dpe = lecture.etat === "remplace" ? lecture.par : lecture.dpe;
+  // Sans classe enregistrée, rien à comparer : l'écran le dit au lieu d'annoncer une différence (relecture du 29/11).
+  const classeEnregistree = enregistre?.classe_dpe || null;
   return {
     saisie: { ...saisie, numero },
     numero,
     resultat: {
-      dpe, remplacePar: lecture.remplacePar,
+      dpe,
+      ancienNumero: lecture.etat === "remplace" ? numero : null,
+      remplacePar: lecture.etat === "remplace" ? null : lecture.remplacePar,
       valable: dpe.finValidite ? aujourdhuiParis() <= dpe.finValidite : null,
       comparaison: logement ? {
         logementId: logement,
-        enregistre: enregistre ? { classe: enregistre.classe_dpe, etabliLe: enregistre.date_realisation } : null,
-        memeClasse: enregistre && dpe.classe ? enregistre.classe_dpe === dpe.classe : null,
+        enregistre: enregistre ? { classe: classeEnregistree, etabliLe: enregistre.date_realisation } : null,
+        memeClasse: classeEnregistree && dpe.classe ? classeEnregistree === dpe.classe : null,
         memeDate: enregistre && dpe.etabliLe ? enregistre.date_realisation.slice(0, 10) === dpe.etabliLe : null,
       } : null,
+      donneesAu: lecture.donneesAu,
     },
   };
 }

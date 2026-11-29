@@ -113,7 +113,7 @@ export default async function PageRenovation({ params, searchParams }: {
     <section id="verifier-dpe" aria-labelledby="titre-verifier" className="loc-carte space-y-3">
       <div>
         <h2 id="titre-verifier" className="text-lg font-semibold">Vérifier un DPE auprès de l’ADEME</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables. L’ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.</p>
       </div>
       <VerificationDpe orgId={orgId} base={base} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
     </section>

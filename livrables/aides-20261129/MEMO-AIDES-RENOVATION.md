@@ -693,3 +693,21 @@ accord du dirigeant. Ce qui suit a été lu sur le service lui-même, le 29/11/2
   veut que tout service extérieur soit nommé dans les pages légales : cela demande une entrée « ADEME » dans la liste
   des services, une migration qui ouvre deux clés de saisie (`coordonneesAdeme`, `localisationAdeme`) et la saisie de
   ces coordonnées par le dirigeant. **Décision attendue du dirigeant** avant de coder l'appel.
+
+### 10.1 Complément après la relecture indépendante (29/11/2026, nuit)
+
+Lu sur le service le 29/11/2026, après la relecture de la vérification d'un DPE.
+
+- **Un DPE remplacé n'est plus publié.** Les jeux `dpe03existant` et `dpe02neuf` sont des vues filtrées sur
+  `dpe_desactive = 0` (métadonnées du jeu, champ `virtual.filters`). Exemple lu : le numéro `2575E2183562F` rend
+  `{"total":0,"results":[]}` dans les deux jeux, alors que `…/lines?numero_dpe_remplace_eq=2575E2183562F` rend le DPE
+  `2675E0004081B`, établi le 02/01/2026, qui le cite dans `numero_dpe_remplace`. Conséquence : chercher le seul numéro
+  ne suffit pas, il faut aussi chercher le DPE qui le remplace. Gerimmo le fait désormais (il disait « introuvable »).
+- **Mise à jour hebdomadaire.** Les métadonnées du jeu portent `frequency: weekly`. Le 29/11/2026, la dernière mise à
+  jour datait du 25/11/2026 (`dataUpdatedAt` 20 h 12 UTC, `finalizedAt` 20 h 23 UTC) ; l'en-tête `Last-Modified` des
+  réponses porte cette même date. Un DPE établi depuis peut donc ne pas être encore publié.
+- **Mention de la source.** La Licence Ouverte 2.0 demande de citer la source et la date de dernière mise à jour :
+  l'écran affiche désormais « données mises à jour le JJ/MM/AAAA », d'après l'en-tête `Last-Modified`.
+- **Limite d'usage côté Gerimmo.** Une vérification envoie quatre requêtes (deux jeux, numéro et remplaçant). Les 600
+  requêtes par minute valent pour tous les utilisateurs de Gerimmo réunis : Gerimmo borne à 60 le nombre de
+  vérifications par compte et par heure.

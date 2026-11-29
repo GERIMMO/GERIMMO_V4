@@ -90,8 +90,11 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   publiée est la veille du dixième anniversaire : Gerimmo plafonne de la même façon.
 - **Vérifier un DPE auprès de l'ADEME** (décision du dirigeant du 29/11 : « Oui, déclare l'ADEME ») : sur l'écran, le
   propriétaire saisit le numéro du DPE ; Gerimmo affiche la classe, les dates et l'adresse publiées par l'ADEME, signale
-  un DPE remplacé, et compare avec le DPE enregistré du logement choisi. Rien n'est enregistré ; seul le numéro est
-  transmis, et l'écran le dit avant l'envoi. L'ADEME est nommée dans la page de confidentialité (mise à jour du
+  un DPE remplacé, et compare avec le DPE enregistré du logement choisi. Le diagnostic retrouvé n'est pas enregistré ;
+  seul le numéro est transmis, et l'écran le dit avant l'envoi. Relecture indépendante du 29/11 (mémo, § 10.1) :
+  l'ADEME ne publie plus un DPE remplacé, Gerimmo cherche donc aussi le DPE qui le remplace et l'affiche (il disait
+  « introuvable ») ; les données de l'ADEME sont mises à jour chaque semaine, l'écran en donne la date et prévient
+  qu'un DPE tout récent peut manquer ; 60 vérifications au plus par compte et par heure (compteur gardé sous forme d'empreinte, effacé après un jour). L'ADEME est nommée dans la page de confidentialité (mise à jour du
   29/11/2026) ; la migration `20261129130000` ouvre les deux champs à saisir dans les paramètres (localisation et
   coordonnées de l'ADEME).
 - **Pas encore** : enregistrer le numéro ADEME avec le diagnostic (relecture automatique), API Mes Aides Réno (déplacée

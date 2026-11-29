@@ -11,8 +11,9 @@ const NUMERO = "2669E0081199X";
 // L'action du propriétaire
 // ---------------------------------------------------------------------------------------------------------------------------
 
-const banc = vi.hoisted(() => ({ base: null as unknown, proprietaire: true, traversee: false, lecture: null as unknown, appels: [] as string[] }));
-vi.mock("@/lib/espace", () => ({ verifierAccesEspace: async () => ({ supabase: (banc.base as BaseSimulee).client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }) }));
+const banc = vi.hoisted(() => ({ base: null as unknown, proprietaire: true, traversee: false, lecture: null as unknown, appels: [] as string[], service: true, limite: { data: true as unknown, error: null as unknown }, compteurs: [] as { fonction: string; args: unknown }[] }));
+vi.mock("@/lib/espace", () => ({ verifierAccesEspace: async () => ({ supabase: (banc.base as BaseSimulee).client, user: { id: "compte-1" }, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }) }));
+vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => banc.service ? { rpc: async (fonction: string, args: unknown) => { banc.compteurs.push({ fonction, args }); return banc.limite; } } : null }));
 vi.mock("@/lib/ged", async (original) => ({ ...(await original<typeof import("../src/lib/ged")>()), aujourdhuiParis: () => "2026-11-29" }));
 vi.mock("@/lib/renovation/ademe", async (original) => ({ ...(await original<typeof import("../src/lib/renovation/ademe")>()), lireDpeAdeme: async (numero: string) => { banc.appels.push(numero); return banc.lecture; } }));
 
@@ -33,7 +34,8 @@ const verifier = (champs: Record<string, string>) => verifierDpeAdeme("org", {},
 
 beforeEach(() => {
   banc.base = baseSimulee(dossier()); banc.proprietaire = true; banc.traversee = false; banc.appels = [];
-  banc.lecture = { etat: "trouve", dpe: DPE, remplacePar: null };
+  banc.service = true; banc.limite = { data: true, error: null }; banc.compteurs = [];
+  banc.lecture = { etat: "trouve", dpe: DPE, remplacePar: null, donneesAu: "2026-11-25" };
 });
 
 describe("verifierDpeAdeme (action)", () => {
@@ -43,6 +45,7 @@ describe("verifierDpeAdeme (action)", () => {
     banc.proprietaire = true; banc.traversee = true;
     expect(await verifier({ numero: NUMERO })).toEqual({ erreur: "Accès refusé." });
     expect(banc.appels).toEqual([]);
+    expect(banc.compteurs).toEqual([]);
   });
 
   it("numéro mal formé ou logement d'un autre espace : refus AVANT tout envoi à l'ADEME", async () => {
@@ -53,33 +56,71 @@ describe("verifierDpeAdeme (action)", () => {
     expect((await verifier({ numero: NUMERO, logement: "pas-un-uuid" })).erreur).toMatch(/Logement inconnu/);
     expect((await verifier({ numero: NUMERO, logement: LOT_AUTRE })).erreur).toMatch(/Logement inconnu/);
     expect(banc.appels).toEqual([]);
+    // Une saisie refusée ne consomme pas la limite d'usage.
+    expect(banc.compteurs).toEqual([]);
   });
 
   it("sans logement : le DPE officiel, sa validité au jour de Paris, aucune comparaison", async () => {
     const r = await verifier({ numero: " 2669 e 0081199 x " });
     expect(banc.appels).toEqual([NUMERO]);
-    expect(r).toEqual({ saisie: { numero: NUMERO, logement: "" }, numero: NUMERO, resultat: { dpe: DPE, remplacePar: null, valable: true, comparaison: null } });
-    banc.lecture = { etat: "trouve", dpe: { ...DPE, finValidite: "2026-11-28" }, remplacePar: null };
+    expect(r).toEqual({ saisie: { numero: NUMERO, logement: "" }, numero: NUMERO, resultat: { dpe: DPE, ancienNumero: null, remplacePar: null, valable: true, comparaison: null, donneesAu: "2026-11-25" } });
+    banc.lecture = { etat: "trouve", dpe: { ...DPE, finValidite: "2026-11-28" }, remplacePar: null, donneesAu: null };
     expect((await verifier({ numero: NUMERO })).resultat?.valable).toBe(false);
   });
 
   it("avec un logement : compare au DPE retenu (le plus récent non archivé), classes différentes puis identiques", async () => {
     const differe = await verifier({ numero: NUMERO, logement: LOT });
     expect(differe.resultat?.comparaison).toEqual({ logementId: LOT, enregistre: { classe: "F", etabliLe: "2022-09-01" }, memeClasse: false, memeDate: false });
-    banc.lecture = { etat: "trouve", dpe: { ...DPE, classe: "F", etabliLe: "2022-09-01" }, remplacePar: null };
+    banc.lecture = { etat: "trouve", dpe: { ...DPE, classe: "F", etabliLe: "2022-09-01" }, remplacePar: null, donneesAu: null };
     expect((await verifier({ numero: NUMERO, logement: LOT })).resultat?.comparaison).toMatchObject({ memeClasse: true, memeDate: true });
     // Logement sans DPE enregistré : dit, sans comparer.
     const tables = dossier(); tables.diagnostics = [];
     banc.base = baseSimulee(tables);
     expect((await verifier({ numero: NUMERO, logement: LOT })).resultat?.comparaison).toEqual({ logementId: LOT, enregistre: null, memeClasse: null, memeDate: null });
+    // DPE enregistré sans classe (ou classe vide) : rien à comparer, jamais « les classes diffèrent » (relecture du 29/11).
+    for (const classe of [null, ""]) {
+      const sansClasse = dossier(); sansClasse.diagnostics[0].classe_dpe = classe;
+      banc.base = baseSimulee(sansClasse);
+      expect((await verifier({ numero: NUMERO, logement: LOT })).resultat?.comparaison).toMatchObject({ enregistre: { classe: null, etabliLe: "2022-09-01" }, memeClasse: null });
+    }
+  });
+
+  it("DPE remplacé : le résultat est le DPE qui le remplace, l'ancien numéro est dit, la comparaison se fait avec le nouveau", async () => {
+    const NOUVEAU = { ...DPE, numero: "2675E0004081B", classe: "F", etabliLe: "2026-01-02", remplace: NUMERO };
+    banc.lecture = { etat: "remplace", par: NOUVEAU, donneesAu: "2026-11-25" };
+    const r = await verifier({ numero: NUMERO, logement: LOT });
+    expect(r.erreur).toBeUndefined();
+    // Le champ garde le numéro tapé ; le résultat porte le nouveau.
+    expect(r.saisie).toEqual({ numero: NUMERO, logement: LOT });
+    expect(r.resultat).toMatchObject({ dpe: NOUVEAU, ancienNumero: NUMERO, remplacePar: null, valable: true, donneesAu: "2026-11-25", comparaison: { memeClasse: true, memeDate: false } });
+  });
+
+  it("limite d'usage par compte : une clé par compte, comptée seulement pour une saisie valable ; au-delà, rien n'est envoyé à l'ADEME", async () => {
+    await verifier({ numero: NUMERO, logement: LOT });
+    expect(banc.compteurs).toEqual([{ fonction: "autoriser_lien_mot_de_passe_cle", args: { p_cle: "verification-dpe-ademe:compte:compte-1", p_max: 60 } }]);
+    expect(banc.appels).toEqual([NUMERO]);
+    banc.appels = [];
+    banc.limite = { data: false, error: null };
+    expect(await verifier({ numero: NUMERO })).toEqual({ saisie: { numero: NUMERO, logement: "" }, numero: NUMERO, erreur: expect.stringMatching(/60 vérifications en une heure/) });
+    // Compteur illisible ou clé de service absente : refus, jamais d'envoi sans limite.
+    banc.limite = { data: null, error: { message: "panne" } };
+    expect((await verifier({ numero: NUMERO })).erreur).toMatch(/n’est pas disponible pour l’instant/);
+    banc.service = false;
+    expect((await verifier({ numero: NUMERO })).erreur).toMatch(/n’est pas disponible pour l’instant/);
+    expect(banc.appels).toEqual([]);
   });
 
   it("service en défaut ou numéro introuvable : un message clair, aucun résultat", async () => {
     banc.lecture = { etat: "indisponible" };
     expect(await verifier({ numero: NUMERO })).toEqual({ saisie: { numero: NUMERO, logement: "" }, numero: NUMERO, erreur: expect.stringMatching(/n’a pas répondu/) });
-    banc.lecture = { etat: "introuvable" };
+    banc.lecture = { etat: "introuvable", donneesAu: "2026-11-25" };
     const r = await verifier({ numero: NUMERO });
-    expect(r.erreur).toContain(`Aucun DPE ne porte le numéro ${NUMERO}`);
+    expect(r.erreur).toContain(`Aucun DPE ne porte le numéro ${NUMERO} dans les données publiées par l’ADEME, mises à jour le 25/11/2026.`);
+    // Les deux autres causes sont dites : DPE tout récent, DPE d'avant juillet 2021 (relecture du 29/11).
+    expect(r.erreur).toMatch(/ces derniers jours peut ne pas être encore publié/);
+    expect(r.erreur).toMatch(/avant juillet 2021/);
+    banc.lecture = { etat: "introuvable", donneesAu: null };
+    expect((await verifier({ numero: NUMERO })).erreur).toContain("dans les données publiées par l’ADEME. Vérifiez");
     expect(r.resultat).toBeUndefined();
   });
 });

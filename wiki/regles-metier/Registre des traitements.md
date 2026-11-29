@@ -133,7 +133,9 @@ n'appellent jamais l'IA. Les conditions
 de l'espace artisan ne citent d'OpenAI que les propositions de devis. Stripe relève du volet 1. La **Base Adresse
 Nationale** n'est pas un sous-traitant : le navigateur l'appelle directement. L'**ADEME** (données ouvertes des DPE)
 non plus : à la demande du propriétaire, le serveur lui transmet le seul numéro d'un DPE pour en retrouver la classe et
-les dates (préparé le 29/11/2026, décision du dirigeant ; déclarée sur la page confidentialité, non publiée au 29/11 ;
+les dates ; le diagnostic retrouvé n'est pas enregistré, seul un compteur d'usage par compte (empreinte, une heure
+glissante, effacée après un jour) limite le nombre de vérifications (préparé le 29/11/2026, décision du dirigeant ;
+déclarée sur la page confidentialité, non publiée au 29/11 ;
 voir [[Rénovation énergétique et aides]]). **Yousign** est retiré de la liste
 publique : aucun circuit en production, clés révoquées le 23/10 ; l'ancien adaptateur et le format des archives restent
 dans le code, sans en supprimer les anciennes preuves.

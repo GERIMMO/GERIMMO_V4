@@ -169,7 +169,8 @@ describe("écran « Rénovation et aides » — logements", () => {
     const html = await afficher();
     const t = texteDe(html);
     expect(t).toContain("Vérifier un DPE auprès de l'ADEME");
-    expect(t).toContain("Gerimmo transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Rien n'est enregistré.");
+    expect(t).toContain("Gerimmo transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n'est pas enregistré dans Gerimmo.");
+    expect(t).toContain("L'ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.");
     expect(html).toContain('name="numero"');
     expect(html).toMatch(/<option value="lg">Studio Gambetta<\/option>/);
     // Aucun résultat tant que rien n'est demandé.

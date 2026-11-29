@@ -80,6 +80,8 @@ export default async function PageDocumentsLocataire(
 ) {
   const { orgId } = await props.params;
   const { supabase, adhesionActive, personne } = await verifierAccesEspaceLocataire(orgId);
+  const { data: depart, error: eDepart } = await supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId });
+  const peutDeposer = adhesionActive && !eDepart && depart !== true;
   // Lot 47 : « votre gestionnaire » seulement dans un espace d'agence ; chez un propriétaire, « votre bailleur ».
   const qui = interlocuteurDeLIdentite(await lireIdentiteContact(orgId));
   const accord = personne
@@ -161,11 +163,11 @@ export default async function PageDocumentsLocataire(
 
       <SignaturesElectroniques signatures={signaturesElectroniques} />
 
-      {(demandes.length > 0 || (adhesionActive && !lecturePiecesKO && !etatAssurance.nonExpiree)) && <p className="flex flex-wrap items-center gap-x-2 rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-[var(--carte)] px-4 py-2 text-sm shadow-[var(--ombre-1)]"><span><b>À faire :</b> vérifiez les pièces attendues.</span> <a className="inline-flex min-h-11 items-center font-medium text-[var(--bleu)] underline underline-offset-2" href="#documents-a-transmettre">Voir les éléments à transmettre →</a></p>}
+      {peutDeposer && (demandes.length > 0 || (!lecturePiecesKO && !etatAssurance.nonExpiree)) && <p className="flex flex-wrap items-center gap-x-2 rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-[var(--carte)] px-4 py-2 text-sm shadow-[var(--ombre-1)]"><span><b>À faire :</b> vérifiez les pièces attendues.</span> <a className="inline-flex min-h-11 items-center font-medium text-[var(--bleu)] underline underline-offset-2" href="#documents-a-transmettre">Voir les éléments à transmettre →</a></p>}
       <OngletsDossier libelle="Rubriques de mes documents"
         initiale="documents-disponibles"
         rubriques={[
-          { id: "documents-a-transmettre", titre: "À transmettre", contenu: <>
+          ...(peutDeposer ? [{ id: "documents-a-transmettre", titre: "À transmettre", contenu: <>
       {/* Les pièces que votre gestionnaire attend (RM-0b.2.5) */}
       {demandes.length > 0 && (
         <div className="loc-carte">
@@ -197,7 +199,7 @@ export default async function PageDocumentsLocataire(
           <h2 className="titre-carte text-base font-medium">Votre assurance habitation</h2>
           {/* Filet doré et badge du menu disaient « à faire » ; l'en-tête,
               lui, ne disait rien — contrairement à ses voisines (24/09). */}
-          {!lecturePiecesKO && !assurance && adhesionActive && (
+          {!lecturePiecesKO && !assurance && peutDeposer && (
             <span className="loc-tag ambre">à déposer</span>
           )}
           {!lecturePiecesKO && assurance && (
@@ -216,19 +218,19 @@ export default async function PageDocumentsLocataire(
               " Votre attestation validée reste en vigueur pendant la vérification de la nouvelle."}
           </p>
         ) : (
-          adhesionActive ? null : (
+          adhesionActive && depart !== true ? null : (
             <p className="text-sm text-muted-foreground">
-              Bail terminé — plus d&apos;attestation à fournir.
+              Votre occupation est terminée. Vous n’avez plus d’attestation à fournir.
             </p>
           )
         )}
-        {adhesionActive && (
+        {peutDeposer && (
           <RubriqueDossier id="depot-assurance" titre={assurance ? "Déposer une nouvelle attestation" : "Ajouter mon attestation"} resume="PDF ou photo lisible" ouverte={!assurance}>
             <FormulaireAttestation orgId={orgId} renouvellement={Boolean(assurance)} sansTitre />
           </RubriqueDossier>
         )}
       </div>
-</> },
+</> }] : []),
           { id: "documents-disponibles", titre: "Mes fichiers", contenu: <>
 
       <div className="loc-carte">

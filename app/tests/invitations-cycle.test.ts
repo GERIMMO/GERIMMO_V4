@@ -64,6 +64,84 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect((await db.query("select * from memberships where account_id=$1 and organization_id=$2",[target,org])).rows).toHaveLength(1);
   expect((await db.query("select * from audit_log where organization_id=$1 and action='invitation_locataire_acceptee'",[org])).rows).toHaveLength(1);
  });
+ it("un colocataire dont le départ est passé conserve les PDF de son bail et perd les quatre actions d’occupant", async () => {
+  await as(target);
+  await reply();
+  await admin();
+  const { rows: [{ id: autrePersonne }] } = await db.query("insert into public.persons (organization_id, nom, account_id) values ($1,'Colocataire fictif',$2) returning id", [org, other]);
+  const { rows: [{ id: bien }] } = await db.query("insert into public.biens (organization_id,nom,type,address_line1,postal_code,city,zone_tendue) values ($1,'Immeuble fictif','immeuble','Rue fictive','45000','Orléans',false) returning id", [org]);
+  const { rows: [{ id: lot }] } = await db.query("insert into public.lots (organization_id,bien_id,nom,etat) values ($1,$2,'Appartement fictif','loue') returning id", [org, bien]);
+  const { rows: [{ id: bail }] } = await db.query("insert into public.baux (organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values ($1,$2,$3,'colocation','actif',public.aujourdhui_paris()-90,600,40) returning id", [org, lot, autrePersonne]);
+  await db.query("insert into public.bail_personnes (organization_id,bail_id,person_id,role) values ($1,$2,$3,'colocataire')", [org, bail, person]);
+  const { rows: [{ id: demande }] } = await db.query("insert into public.pieces_demandees (organization_id,person_id,type,libelle) values ($1,$2,'justificatif','Justificatif fictif') returning id", [org, person]);
+  const piece = `${org}/22222222-2222-4222-8222-222222222222.pdf`;
+  const assurance = `${org}/33333333-3333-4333-8333-333333333333.pdf`;
+  await db.query("insert into storage.objects (bucket_id,name,owner,metadata) values ('documents',$1,$3,'{\"size\":1000}'),('documents',$2,$3,'{\"size\":1000}')", [piece, assurance, target]);
+  const actions: [string, unknown[]][] = [
+   ["select public.mon_conge_locataire($1)", [org]],
+   ["select public.deposer_ma_piece($1,$2,$3,'application/pdf',1000,'piece-fictive')", [org, demande, piece]],
+   ["select public.deposer_mon_attestation($1,$2,'application/pdf',1000,'assurance-fictive','Assurance fictive',public.aujourdhui_paris()+365)", [org, assurance]],
+   ["select public.envoyer_message_locataire($1,'Message du colocataire fictif')", [org]],
+  ];
+  await as(target);
+  await db.query("savepoint actions_occuper");
+  for (const [sql, args] of actions) expect(await fail(sql, args)).toBe("");
+  await db.query("rollback to savepoint actions_occuper");
+  await admin();
+  await db.query("update public.bail_personnes set date_depart=public.aujourdhui_paris()-1 where bail_id=$1 and person_id=$2", [bail, person]);
+  await as(target);
+  for (const [sql, args] of actions) expect(await fail(sql, args)).toMatch(/Accès refusé.*quitté ce logement/);
+  expect((await db.query("select public.mon_depart_individuel_locataire($1) as parti", [org])).rows).toEqual([{ parti: true }]);
+  expect((await db.query("select * from public.mon_bail_locataire($1)", [org])).rows).toHaveLength(0);
+
+  await admin();
+  await db.query("update public.baux set etat='preavis', date_fin=public.aujourdhui_paris() where id=$1", [bail]);
+  const { rows: [{ id: edl }] } = await db.query("insert into public.etats_des_lieux (organization_id,bail_id,type) values ($1,$2,'sortie') returning id", [org, bail]);
+  await as(owner);
+  await db.query("select public.generer_grille_edl($1)", [edl]);
+  await db.query("update public.edl_lignes set etat='bon' where edl_id=$1", [edl]);
+  await db.query("select public.signer_edl_avec_preuve($1,'pdf_signe',$2,'application/pdf',1000,gen_random_uuid()::text)", [edl, `${org}/edl-signe-apres-depart.pdf`]);
+  await admin();
+  const { rows: [{ preuve_signature_document: documentId }] } = await db.query("select preuve_signature_document from public.etats_des_lieux where id=$1", [edl]);
+  await as(target);
+  expect((await db.query("select * from public.mes_pdf_edl_locataire($1)", [org])).rows).toEqual([{ edl_id: edl, document_id: documentId }]);
+  expect((await db.query("select document_id from public.mon_document_locataire($1,$2)", [org, documentId])).rows).toEqual([{ document_id: documentId }]);
+  await as(other);
+  expect((await db.query("select * from public.mes_pdf_edl_locataire($1)", [org])).rows).toEqual([]);
+ });
+ it("le même locataire conserve son historique après la clôture, et le serveur refuse un nouvel envoi", async () => {
+  await as(target);
+  await reply();
+  await admin();
+  const bien = (await db.query("insert into biens(organization_id,nom,type,address_line1,postal_code,city,zone_tendue) values($1,'Immeuble fictif','immeuble','Rue fictive','45000','Orléans',false) returning id", [org])).rows[0].id;
+  const lot = (await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Appartement fictif','preavis') returning id", [org, bien])).rows[0].id;
+  const bail = (await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,date_fin,loyer_hc,charges) values($1,$2,$3,'nu','preavis',current_date-90,current_date,600,40) returning id", [org, lot, person])).rows[0].id;
+  const edl = (await db.query("insert into etats_des_lieux(organization_id,bail_id,type) values($1,$2,'sortie') returning id", [org, bail])).rows[0].id;
+  await as(owner);
+  await db.query("select generer_grille_edl($1)", [edl]);
+  await db.query("update edl_lignes set etat='bon' where edl_id=$1", [edl]);
+  await db.query("select signer_edl_avec_preuve($1,'pdf_signe',$2,'application/pdf',1000,gen_random_uuid()::text)", [edl, org + "/edl-fictif.pdf"]);
+  await as(target);
+  await db.query("select envoyer_message_locataire($1,$2)", [org, "Message fictif avant la sortie"]);
+  await as(owner);
+  await db.query("select terminer_bail($1)", [bail]);
+  await admin();
+  const fichier = (await db.query("select preuve_signature_document from etats_des_lieux where id=$1", [edl])).rows[0].preuve_signature_document;
+  await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'locataire')", [other,org]);
+  await db.query("insert into persons(organization_id,account_id,nom) values($1,$2,'Autre locataire fictif')", [org,other]);
+  await as(target);
+  expect(await fail("select envoyer_message_locataire($1,$2)", [org, "Message fictif après la sortie"])).toMatch(/Accès refusé/);
+  expect((await db.query("select texte from mes_messages_locataire($1)", [org])).rows).toEqual([{ texte: "Message fictif avant la sortie" }]);
+  expect((await db.query("select id, etat from mes_edl_locataire($1)", [org])).rows).toEqual([{ id: edl, etat: "signe" }]);
+  expect((await db.query("select document_id from mes_pieces_locataire($1) where document_id=$2", [org,fichier])).rows).toEqual([{ document_id: fichier }]);
+  expect((await db.query("select document_id from mon_document_locataire($1,$2)", [org,fichier])).rows).toEqual([{ document_id: fichier }]);
+  expect((await db.query("select * from chemins_pieces_locataire() chemin where chemin=$1", [org + "/edl-fictif.pdf"])).rowCount).toBe(1);
+  await db.query("select log_document_access($1,'consultation')", [fichier]);
+  await as(other);
+  expect((await db.query("select document_id from mon_document_locataire($1,$2)", [org,fichier])).rows).toEqual([]);
+  expect((await db.query("select * from chemins_pieces_locataire() chemin where chemin=$1", [org + "/edl-fictif.pdf"])).rowCount).toBe(0);
+  expect(await fail("select log_document_access($1,'consultation')", [fichier])).toMatch(/acces refuse/);
+ });
  it("le refus est définitif pour ce lien et ne donne aucun accès",async()=>{
   await as(target);expect(await reply(false)).toMatchObject({etat:"refusee"});expect(await reply()).toMatchObject({etat:"refusee",erreur:expect.any(String)});
   await admin();expect((await db.query("select * from memberships where account_id=$1",[target])).rows).toHaveLength(0);

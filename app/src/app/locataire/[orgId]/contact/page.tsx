@@ -33,11 +33,14 @@ export default async function PageContactLocataire(
   const [
     { data: gestionnaires, error: eGestionnaire },
     { data: fil, error: eFil },
+    depart,
   ] = await Promise.all([
     supabase.rpc("mon_gestionnaire_locataire", { p_org: orgId }),
     // Lire marque lu : les réponses du gérant cessent de compter au badge
     supabase.rpc("mes_messages_locataire", { p_org: orgId }),
+    supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
   ]);
+  const lectureSeule = !adhesionActive || Boolean(depart.error) || depart.data === true;
   const g = ((gestionnaires ?? []) as Gestionnaire[])[0];
   const messages = (fil ?? []) as MessageFil[];
   const libelleBailleur = identiteContact.agence ? "Votre agence de gestion" : "Votre bailleur";
@@ -60,25 +63,16 @@ export default async function PageContactLocataire(
         <PanneLecture quoi="votre fil de messages" interlocuteur={interlocuteurDeLIdentite(identiteContact)} />
       )}
 
-      <div className="loc-grille">
-        <FilMessages
-          orgId={orgId}
-          messages={messages}
-          agence={identiteContact.nom ?? (identiteContact.agence ? "votre gestionnaire" : "votre bailleur")}
-          lectureSeule={!adhesionActive}
-          lectureEnEchec={aEchoue(eFil)}
-          interlocuteur={interlocuteurDeLIdentite(identiteContact)}
-        />
-        <div className="space-y-4">
-          {g && (
+      <div className="space-y-4">
+        {(g || identiteContact.nom) && (
             <div className="loc-carte">
               <h2 className="titre-carte text-base font-medium">{identiteContact.nom ?? "Identité à confirmer"}</h2>
               <p className="mt-1 text-[13px] text-muted-foreground">{libelleBailleur}</p>
               <div className="mt-2">
-                <Interlocuteur gestionnaire={g} />
+                {g && <Interlocuteur gestionnaire={g} />}
               </div>
               <div className="mt-2">
-                {g.email_contact && (
+                {g?.email_contact && (
                   <div className="ligne-info">
                     <span className="shrink-0 whitespace-nowrap">E-mail</span>
                     <a href={`mailto:${g.email_contact}`} className="lien-discret min-w-0 py-1.5 wrap-anywhere">
@@ -86,7 +80,7 @@ export default async function PageContactLocataire(
                     </a>
                   </div>
                 )}
-                {g.telephone && (
+                {g?.telephone && (
                   <div className="ligne-info">
                     <span className="shrink-0 whitespace-nowrap">Téléphone</span>
                     <a
@@ -101,7 +95,7 @@ export default async function PageContactLocataire(
               {/* Le nom de l'action devient l'action (24/09) : le locataire
                   devait deviner où la trouver. Bail terminé, le formulaire
                   est fermé : la phrase n'a plus lieu d'être. */}
-              {adhesionActive && (
+              {!lectureSeule && (
                 <p className="mt-3 text-xs text-muted-foreground">
                   Pour un problème dans le logement, préférez{" "}
                   <Link href={`/locataire/${orgId}/incident`} className="lien-discret">
@@ -111,11 +105,17 @@ export default async function PageContactLocataire(
                 </p>
               )}
             </div>
-          )}
-
-        </div>
+        )}
+        <FilMessages
+          orgId={orgId}
+          messages={messages}
+          nomContact={identiteContact.nom}
+          lectureSeule={lectureSeule}
+          lectureEnEchec={aEchoue(eFil)}
+          interlocuteur={interlocuteurDeLIdentite(identiteContact)}
+        />
       </div>
-      <AssistantPrive key={`${orgId}:${user.id}`} orgId={orgId} compteId={user.id} lectureSeule={!adhesionActive}
+      <AssistantPrive key={`${orgId}:${user.id}`} orgId={orgId} compteId={user.id} lectureSeule={lectureSeule}
         aides={[{ href: `/locataire/${orgId}/faq`, libelle: "Aide et questions fréquentes" }, { href: `/locataire/${orgId}/regles`, libelle: "Les règles à connaître" }]} />
     </div>
   );

@@ -163,6 +163,7 @@ export async function PageFinances({ orgId, recherche }: {
         <Link className={bouton} href={`${base}/comptabilite?vue=saisie`}>Saisir une écriture</Link>
         <Link className={bouton} href={`${base}/comptabilite?vue=cloture`}>Clôturer un mois</Link>
         <Link className={bouton} href={`${base}/comptabilite/reprise`}>Reprise des comptes</Link>
+        <Link className={bouton} href={`${base}/comptabilite/lmnp`}>Meublé au réel (LMNP)</Link>
       </nav>
     <section id="declaration" aria-labelledby="titre-declaration" data-ton="or" className="carte-rubrique p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-declaration" className="titre-rubrique text-lg font-semibold"><FileCheck2 size={22} aria-hidden="true" />Déclaration fiscale</h2><span className="text-sm text-muted-foreground">Revenus {annee}</span></div>

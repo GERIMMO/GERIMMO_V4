@@ -1,0 +1,88 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, expect, it, vi } from "vitest";
+import { baseSimulee, type BaseSimulee } from "./fixtures/base-simulee";
+
+const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, proprietaire: true, traversee: false }));
+vi.mock("@/lib/espace", () => ({
+  verifierAccesEspace: async () => ({ supabase: banc.db!.client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }),
+}));
+vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}) }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
+
+import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
+
+const org = { organization_id: "parc" };
+const autre = { organization_id: "autre" };
+const appels = (o: Record<string, string>, bail: string) => Array.from({ length: 12 }, (_, i) => ({ ...o, id: `${bail}-${i}`, bail_id: bail, periode: `2026-${String(i + 1).padStart(2, "0")}-01`, montant_du: "650.00" }));
+
+beforeEach(() => {
+  banc.proprietaire = true; banc.traversee = false;
+  banc.db = baseSimulee({
+    detentions: [
+      { ...org, person_id: "p1", lot_id: "L1", quote_part: 100, date_debut: "2025-01-01", date_fin: null },
+      { ...autre, person_id: "p9", lot_id: "L9", quote_part: 100, date_debut: "2025-01-01", date_fin: null },
+    ],
+    persons: [{ ...org, id: "p1", nom: "Claire Fictive", qualite: "Personne physique" }, { ...autre, id: "p9", nom: "Autre espace", qualite: null }],
+    lots: [{ ...org, id: "L1", nom: "Studio du Verger", bien_id: "B1", meuble: true }, { ...autre, id: "L9", nom: "Lot étranger", bien_id: "B9", meuble: true }],
+    fiscal_exercices_lots: [{ ...org, lot_id: "L1", annee: 2026, version: 1, periodes: [{ debut: "2026-01-01", fin: "2026-12-31", regime: "meuble", quote_part: 100 }] }],
+    baux: [{ ...org, id: "bail1", lot_id: "L1", date_fin: null }, { ...autre, id: "bail9", lot_id: "L9", date_fin: null }],
+    appels_loyer: [...appels(org, "bail1"), ...appels(autre, "bail9")],
+    ecritures: [
+      { ...org, id: "e1", lot_id: "L1", bien_source_id: null, categorie: "assurance", sens: "depense", montant: "180.00", date_piece: "2026-02-01", contre_ecriture_de: null, libelle: "Assurance PNO" },
+      { ...org, id: "e2", lot_id: "L1", bien_source_id: null, categorie: "taxe_fonciere", sens: "depense", montant: "900.00", date_piece: "2026-10-15", contre_ecriture_de: null, libelle: "Taxe foncière" },
+      { ...org, id: "e3", lot_id: "L1", bien_source_id: null, categorie: "travaux", sens: "depense", montant: "2400.00", date_piece: "2026-05-02", contre_ecriture_de: null, libelle: "Remplacement chauffe-eau" },
+      { ...autre, id: "e9", lot_id: "L9", bien_source_id: null, categorie: "assurance", sens: "depense", montant: "999.00", date_piece: "2026-02-01", contre_ecriture_de: null, libelle: "Étrangère" },
+    ],
+    lmnp_immobilisations: [
+      { ...org, id: "11111111-1111-4111-8111-111111111111", person_id: "p1", lot_id: "L1", nature: "mobilier", libelle: "Mobilier du studio", valeur_cents: 500_000, acquis_le: "2025-12-20", mise_en_service: "2026-01-01", duree_annees: "10.00", sortie_le: null, retiree_le: null },
+      { ...org, id: "22222222-2222-4222-8222-222222222222", person_id: "p1", lot_id: "L1", nature: "structure", libelle: "Bâti", valeur_cents: 9_000_000, acquis_le: "2025-12-20", mise_en_service: "2026-01-01", duree_annees: "30.00", sortie_le: null, retiree_le: null },
+      { ...org, id: "33333333-3333-4333-8333-333333333333", person_id: "p1", lot_id: "L1", nature: "mobilier", libelle: "Retiré par erreur", valeur_cents: 100_000, acquis_le: "2026-01-01", mise_en_service: "2026-01-01", duree_annees: "5.00", sortie_le: null, retiree_le: "2026-11-01T10:00:00Z" },
+    ],
+  });
+});
+
+const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/[\s  ]+/g, " ");
+const rendre = async (recherche: Record<string, string> = { annee: "2026" }) =>
+  texte(renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve(recherche) })));
+
+it("calcule le résultat de l'année depuis les appels, le livre et le registre, sans les données d'un autre espace", async () => {
+  const t = await rendre();
+  expect(t).toContain("Résultat estimé 2026 · Claire Fictive");
+  expect(t).toMatch(/Loyers acquis de l'année \(appels, provisions de charges comprises\) 7 800,00 €/);
+  expect(t).toMatch(/Charges du bien relevées dans le livre 1 080,00 €/);
+  expect(t).toMatch(/Amortissements de l'année 3 500,00 €/);
+  expect(t).toMatch(/Amortissement déduit 3 500,00 €/);
+  expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
+  expect(t).toMatch(/Prélèvements sociaux estimés \(18,6 %\) 598,92 €/);
+  expect(t).not.toContain("Lot étranger");
+  expect(t).not.toContain("999,00");
+});
+
+it("les travaux restent à classer, l'élément retiré n'est pas compté, le registre montre la dotation", async () => {
+  const t = await rendre();
+  expect(t).toMatch(/Dépenses non comptées, à classer \(1\)/);
+  expect(t).toContain("Remplacement chauffe-eau");
+  expect(t).not.toContain("Retiré par erreur");
+  expect(t).toMatch(/Mobilier du studio Studio du Verger 5 000,00 € 01\/01\/2026 10 ans 500,00 € 4 500,00 €/);
+});
+
+it("année de 360 jours proposée, comparaison micro-BIC avec le seuil daté", async () => {
+  const t = await rendre({ annee: "2026", jours: "360" });
+  expect(t).toMatch(/au micro-BIC, la base imposable serait de 3 900,00 €/);
+  expect(t).toMatch(/83 600,00 € \(seuil 2026\)/);
+});
+
+it("une lecture en échec n'affiche aucun montant", async () => {
+  banc.db = baseSimulee({ detentions: [{ ...org, person_id: "p1", lot_id: "L1", quote_part: 100, date_debut: "2025-01-01", date_fin: null }], persons: [{ ...org, id: "p1", nom: "Claire Fictive", qualite: null }], lots: [] }, { lecturesEnErreur: { appels_loyer: "panne", baux: "panne" } });
+  const t = await rendre();
+  expect(t).toMatch(/Impossible de lire les baux/);
+  expect(t).not.toMatch(/Bénéfice imposable/);
+});
+
+it("réservé au propriétaire direct ; en supervision, la saisie est fermée", async () => {
+  banc.proprietaire = false;
+  await expect(rendre()).rejects.toThrow("introuvable");
+  banc.proprietaire = true; banc.traversee = true;
+  const html = renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve({ annee: "2026" }) }));
+  expect(html).toMatch(/<fieldset disabled=""/);
+});

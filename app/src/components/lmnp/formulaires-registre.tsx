@@ -1,0 +1,81 @@
+"use client";
+// LMNP AU RÉEL — saisie d'un élément du registre et retrait (29/11/2026).
+import { useActionState, useState } from "react";
+import { enregistrerImmobilisationLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
+
+export type ChoixLot = { id: string; nom: string };
+export type ReperesDuree = Record<"structure" | "composant" | "mobilier" | "travaux", string>;
+
+const NATURES = [
+  { valeur: "mobilier", libelle: "Mobilier et équipement" },
+  { valeur: "structure", libelle: "Bâti (gros œuvre)" },
+  { valeur: "composant", libelle: "Composant (toiture, menuiseries, chauffage…)" },
+  { valeur: "travaux", libelle: "Travaux immobilisés" },
+  { valeur: "frais_acquisition", libelle: "Frais d'acquisition incorporés" },
+  { valeur: "terrain", libelle: "Terrain (non amortissable)" },
+] as const;
+
+const champ = "mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3";
+
+export function FormulaireImmobilisation({ orgId, personne, lots, reperes, desactive }: {
+  orgId: string; personne: string; lots: ChoixLot[]; reperes: ReperesDuree; desactive: boolean;
+}) {
+  const [id, setId] = useState(() => crypto.randomUUID());
+  const [nature, setNature] = useState<string>("mobilier");
+  const [etat, action, enCours] = useActionState(async (precedent: EtatRegistreLmnp, f: FormData) => {
+    const resultat = await enregistrerImmobilisationLmnp(orgId, precedent, f);
+    if (resultat.succes) setId(crypto.randomUUID());
+    return resultat;
+  }, {});
+  const repere = nature in reperes ? reperes[nature as keyof ReperesDuree] : null;
+  if (!lots.length) return <p className="text-sm text-muted-foreground">Aucun logement détenu par ce propriétaire.</p>;
+  return <form action={action} className="space-y-3" aria-label="Ajouter un élément au registre">
+    <fieldset disabled={desactive || enCours} className="grid gap-3 sm:grid-cols-2">
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="personne" value={personne} />
+      <label className="text-sm">Logement
+        <select name="lot" required className={champ} defaultValue={lots[0].id}>{lots.map(l => <option key={l.id} value={l.id}>{l.nom}</option>)}</select>
+      </label>
+      <label className="text-sm">Nature
+        <select name="nature" required className={champ} value={nature} onChange={e => setNature(e.target.value)}>
+          {NATURES.map(n => <option key={n.valeur} value={n.valeur}>{n.libelle}</option>)}
+        </select>
+      </label>
+      <label className="text-sm sm:col-span-2">Désignation
+        <input name="libelle" required minLength={2} maxLength={200} className={champ} placeholder="Ex. : canapé, lit et literie, cuisine équipée" />
+      </label>
+      <label className="text-sm">Prix de revient (€)
+        <input name="valeur" required inputMode="decimal" className={champ} placeholder="Ex. : 4 800,00" />
+      </label>
+      <label className="text-sm">Date d’acquisition
+        <input name="acquis_le" type="date" required className={champ} />
+      </label>
+      <label className="text-sm">Mise en service
+        <input name="mise_en_service" type="date" required className={champ} />
+      </label>
+      {nature !== "terrain" && <label className="text-sm">Durée d’amortissement (années)
+        <input name="duree" required inputMode="decimal" className={champ} placeholder="Ex. : 10" aria-describedby="repere-duree" />
+      </label>}
+      <label className="text-sm">Sortie (vente ou mise au rebut), facultatif
+        <input name="sortie_le" type="date" className={champ} />
+      </label>
+    </fieldset>
+    <p id="repere-duree" className="text-xs text-muted-foreground">
+      {nature === "terrain"
+        ? "Le terrain ne s'amortit pas. Sa part dans le prix d'achat se fixe d'après l'acte ou des ventes de terrains proches, sous votre responsabilité."
+        : `${repere ?? ""} Aucune durée n'est imposée par l'administration : choisissez-la avec votre comptable.`}
+    </p>
+    {nature === "mobilier" && <p className="text-xs text-muted-foreground">L’ameublement initial d’un logement s’inscrit ici, même si chaque meuble coûte moins de 500 € HT.</p>}
+    <button type="submit" disabled={desactive || enCours} className="btn-or min-h-11">{enCours ? "Enregistrement…" : "Ajouter au registre"}</button>
+    {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
+    {etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
+  </form>;
+}
+
+export function BoutonRetirer({ orgId, id, libelle, desactive }: { orgId: string; id: string; libelle: string; desactive: boolean }) {
+  const [etat, action, enCours] = useActionState(retirerImmobilisationLmnp.bind(null, orgId, id), {});
+  return <form action={action} className="inline">
+    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} » du calcul`}>Retirer</button>
+    {etat.erreur && <span role="alert" className="err ml-2">{etat.erreur}</span>}
+  </form>;
+}

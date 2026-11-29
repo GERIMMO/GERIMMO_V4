@@ -94,6 +94,7 @@ test("100 biens fictifs, deux doublons repérés et une adresse corrigée au cla
     const adresse = page.getByRole("group", { name: "Modifier la ligne 1", exact: true }).getByLabel("Adresse", { exact: true });
     await expect(adresse).toHaveValue("1 rue Fictive");
     await adresse.fill("1 rue de la Recette fictive");
+    await expect(page.getByRole("button", { name: "Contrôler la correction" })).toBeEnabled();
     await adresse.press("Enter");
     await expect(page.getByText(/1 rue de la Recette fictive/)).toBeVisible();
 

@@ -8,6 +8,7 @@ import { importerParc, type EtatImport } from "@/app/actions/import-parc";
 import { COLONNES, lireCsv } from "@/lib/import-parc";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { ChampFichier } from "@/components/champ-fichier";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 
@@ -166,9 +167,9 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
                             />
                           </label>
                         ))}
-                        <EnvoiImport classe="btn-secondaire" enCoursTexte="Contrôle…" disabled={enCours}>
+                        <BoutonEnvoi variant="outline" enCoursTexte="Contrôle…" disabled={enCours}>
                           Contrôler la correction
-                        </EnvoiImport>
+                        </BoutonEnvoi>
                       </fieldset>
                     </form>
                   )}

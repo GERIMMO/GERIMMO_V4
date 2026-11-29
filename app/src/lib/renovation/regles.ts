@@ -61,11 +61,14 @@ export function finValiditeAncienDpe(dateRealisation: string | null | undefined)
 
 export type ValiditeDpe = { valableJusquAu: string | null; valable: boolean | null; ancien: boolean };
 
-/** Le dixième anniversaire d'une date (le 29 février donne le 28). */
+/**
+ * Dernier jour de validité d'un DPE de dix ans : la veille du dixième anniversaire de son établissement. C'est la date que
+ * l'ADEME publie (« date_fin_validite_dpe ») : relevé le 29/11/2026 sur 2 000 DPE de ses données ouvertes, sans exception.
+ */
 function dixAnsApres(date: string): string {
-  const a = Number(date.slice(0, 4)) + 10, m = Number(date.slice(5, 7)), j = Number(date.slice(8, 10));
-  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
-  return `${a}-${String(m).padStart(2, "0")}-${String(Math.min(j, dernier)).padStart(2, "0")}`;
+  const fin = new Date(Date.UTC(Number(date.slice(0, 4)) + 10, Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))));
+  fin.setUTCDate(fin.getUTCDate() - 1);
+  return fin.toISOString().slice(0, 10);
 }
 
 /**

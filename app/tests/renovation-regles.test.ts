@@ -53,10 +53,12 @@ describe("validité du DPE (mémo § 2.1)", () => {
     expect(validiteDpe("2021-07-01", "2031-06-30", "2026-11-29")).toEqual({ valableJusquAu: "2031-06-30", valable: true, ancien: false });
     expect(validiteDpe("2022-03-15", "2032-03-14", "2032-03-15")).toEqual({ valableJusquAu: "2032-03-14", valable: false, ancien: false });
     // Une date saisie vingt ans plus tard n'est pas suivie : dix ans au plus.
-    expect(validiteDpe("2022-03-15", "2042-03-15", "2026-11-29")).toEqual({ valableJusquAu: "2032-03-15", valable: true, ancien: false });
+    // Dernier jour : la veille du dixième anniversaire, comme la date de fin de validité publiée par l'ADEME.
+    expect(validiteDpe("2022-03-15", "2042-03-15", "2026-11-29")).toEqual({ valableJusquAu: "2032-03-14", valable: true, ancien: false });
+    expect(validiteDpe("2026-01-12", "2036-01-11", "2026-11-29")).toEqual({ valableJusquAu: "2036-01-11", valable: true, ancien: false });
     expect(validiteDpe("2024-02-29", "2040-01-01", "2034-03-01")).toEqual({ valableJusquAu: "2034-02-28", valable: false, ancien: false });
     // Avant 2013 avec une date d'expiration saisie : plafonnée elle aussi, donc expirée.
-    expect(validiteDpe("2012-06-01", "2030-06-01", "2026-11-29")).toEqual({ valableJusquAu: "2022-06-01", valable: false, ancien: false });
+    expect(validiteDpe("2012-06-01", "2030-06-01", "2026-11-29")).toEqual({ valableJusquAu: "2022-05-31", valable: false, ancien: false });
     expect(finValiditeAncienDpe("2021-07-01")).toBeNull();
   });
   it("sans date d'expiration enregistrée, ni règle : rien n'est affirmé", () => {

@@ -659,3 +659,37 @@ https://www.data.gouv.fr/dataservices/api-mes-aides-reno) :
 12. Texte réglementaire (CCH) de la fin de validité des DPE 2013-2017, connue ici par le BOFiP seulement.
 13. Effet de la classe G sur un bail en cours avant son renouvellement (question pour le juriste).
 14. Citations Légifrance à recopier mot pour mot depuis le site (elles ont été restituées par l'outil de lecture).
+
+---
+
+## 10. Complément du 29/11/2026 (soir) : l'API DPE de l'ADEME, lue directement
+
+Les hôtes `data.ademe.fr` et `mesaidesreno.beta.gouv.fr` ont été autorisés dans l'environnement de la session, sur
+accord du dirigeant. Ce qui suit a été lu sur le service lui-même, le 29/11/2026.
+
+- **Jeu de données** — https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant — « DPE Logements existants
+  (depuis juillet 2021) », producteur ADEME, **Licence Ouverte / Open Licence version 2.0**, 16 091 409 lignes,
+  données mises à jour le 25/11/2026. Logements neufs : alias `dpe02neuf` (1 479 672 lignes). Les DPE d'avant juillet
+  2021 sont dans un autre jeu (`dpe-france`) ; ils ne sont plus valables (§ 2.1).
+- **Sans clé** : la documentation de l'API (`…/dpe03existant/api-docs.json`) ne déclare aucun schéma de sécurité et les
+  appels anonymes répondent 200.
+- **Limites** (même documentation) : « Un utilisateur anonyme ne peut pas effectuer plus de 600 requêtes par
+  intervalle de 60 secondes » ; « le temps de traitement cumulé de ses requêtes ne peut pas dépasser 20 secondes par
+  intervalle de 60 secondes ; au-delà, les requêtes sont rejetées (code 429) ». Conditions du service :
+  https://koumoul.com/terms-of-service (non lues). Contact : cdo@ademe.fr.
+- **Recherche par numéro** : `GET …/dpe03existant/lines?numero_dpe_eq=<numéro>&select=<colonnes>` rend
+  `{"total": 1, "results": [...]}` ; un numéro inconnu rend `{"total":0,"results":[]}`.
+- **Colonnes utiles** (230 au total) : `numero_dpe`, `date_etablissement_dpe`, `date_fin_validite_dpe`,
+  `etiquette_dpe`, `etiquette_ges`, `type_batiment`, `annee_construction`, `surface_habitable_logement`, `adresse_ban`,
+  `code_postal_ban`, `nom_commune_ban`, `numero_dpe_remplace`, `version_dpe`, `modele_dpe`.
+- **Format du numéro** : 13 caractères, quatre chiffres, une lettre, sept chiffres, une lettre (exemple :
+  `2669E0081199X`). Vérifié sur 2 000 DPE (1 000 existants, 1 000 neufs), sans exception.
+- **Fin de validité** : sur ces 2 000 DPE, `date_fin_validite_dpe` est toujours la veille du dixième anniversaire de
+  `date_etablissement_dpe`. Gerimmo plafonne désormais ainsi une date d'expiration saisie trop tard.
+- **Mes Aides Réno** : `https://mesaidesreno.beta.gouv.fr/api-doc` répond par une redirection permanente (301) vers
+  `https://mesaides.france-renov.gouv.fr/api-doc`, hôte non autorisé dans l'environnement. **Documentation non lue.**
+- **Conséquence pour Gerimmo** : interroger l'ADEME depuis l'application est un nouvel envoi de données vers un
+  service extérieur (le numéro du DPE). La règle du dépôt (audit du 25/09, C2 ; `tests/prestataires-declares.test.ts`)
+  veut que tout service extérieur soit nommé dans les pages légales : cela demande une entrée « ADEME » dans la liste
+  des services, une migration qui ouvre deux clés de saisie (`coordonneesAdeme`, `localisationAdeme`) et la saisie de
+  ces coordonnées par le dirigeant. **Décision attendue du dirigeant** avant de coder l'appel.

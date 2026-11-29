@@ -153,7 +153,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     const tables = dossier();
     tables.diagnostics = tables.diagnostics.map(d => d.id === "d-d" ? { ...d, date_expiration: "2044-01-15" } : d);
     poser(tables);
-    expect(carte(texteDe(await afficher()), "Maison Dumas")).toContain("DPE établi le 15/01/2024, valable jusqu'au 15/01/2034.");
+    expect(carte(texteDe(await afficher()), "Maison Dumas")).toContain("DPE établi le 15/01/2024, valable jusqu'au 14/01/2034.");
   });
 
   it("nom du logement : le bien seul quand le logement porte son nom, sinon « bien — logement »", async () => {

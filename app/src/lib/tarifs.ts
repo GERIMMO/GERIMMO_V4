@@ -17,6 +17,8 @@
 // formule n'est gratuite en permanence : l'essai est la seule période sans
 // paiement (2 mois calendaires).
 
+import { ajouterMois } from "./delai-conge-bailleur";
+
 /** Toute somme de ce module est un nombre ENTIER de centimes. */
 export type Centimes = number;
 
@@ -89,6 +91,18 @@ export function dateParis(date: Date = new Date()): string {
 
 export function dureeEssai(): string {
   return `${MOIS_ESSAI} mois`;
+}
+
+/** Dernier jour compris dans l’essai ordinaire, comme le calcule la base. */
+export function finEssaiInitial(ouverture: Date): string {
+  return ajouterMois(dateParis(ouverture), MOIS_ESSAI);
+}
+
+export function finReouverturePremierBien(maintenant = new Date()): string {
+  // La date affichée et l’enregistrement SQL incluent le jour de la demande, à Paris.
+  const jour = new Date(`${dateParis(maintenant)}T00:00:00Z`);
+  jour.setUTCDate(jour.getUTCDate() + 6);
+  return jour.toISOString().slice(0, 10);
 }
 
 export function badgeEssai(): string {

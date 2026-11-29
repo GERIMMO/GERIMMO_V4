@@ -9,8 +9,8 @@ import { createClient } from "@/lib/supabase/server";
  * requête séparée : si la colonne manque (code déployé avant sa migration) ou si la lecture échoue, la décision vaut
  * « non prise » — fermé par défaut — sans fermer pour autant ce que les deux autres réglages ouvrent.
  */
-export async function lireReglageSouscription() {
-  const db = await createClient();
+export async function lireReglageSouscription(client?: Awaited<ReturnType<typeof createClient>>) {
+  const db = client ?? await createClient();
   const [{ data, error }, decision] = await Promise.all([
     db.from("supervision_identite")
       .select("blocage_souscription_identite,souscriptions_payantes_ouvertes,revision")

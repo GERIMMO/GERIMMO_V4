@@ -8586,3 +8586,13 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   (double déclaration possible en indivision entre propriétaires de l'espace, fiche du foyer, cases « à recalculer »
   sans la ligne 222, total des parts de la SCI, périmètre de l'écran égal à celui de la fiche SCI). Reste à corriger par
   migration : `qualifier_ecriture_fiscale` accepte un logement d'un autre immeuble (la fiche le refuse).
+
+## [2026-11-29] decision | « Oui aux trois, propose les exports 2044, commence les aides rénovation »
+
+- SCI à l'impôt sur le revenu : écran fiscal rouvert et export des montants proposé (décision du dirigeant ; deux tests
+  de `main` adaptés). `main` fusionné dans la branche (sept PR des missions), trois conflits résolus.
+- PR en brouillon [#377](https://github.com/GERIMMO/GERIMMO_V4/pull/377) : LMNP, fiches 2044 et SCI. Suite unitaire
+  complète verte hors environnement, base locale à 578 migrations, lint, types et construction verts.
+- Chantier « Rénovation et aides » ouvert : mémo des sources (`livrables/aides-20261129/`), écran par logement et
+  simulateur (prime indicative MaPrimeRénov', éco-PTZ, déficit foncier), 29 tests, relecture indépendante lancée. En
+  local, sur la même branche. [[Rénovation énergétique et aides]].

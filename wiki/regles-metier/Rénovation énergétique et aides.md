@@ -1,0 +1,95 @@
+---
+type: business-rule
+tags: [dpe, renovation, aides, decence, maprimerenov, eco-ptz, deficit-foncier]
+status: draft
+created: 2026-11-29
+updated: 2026-11-29
+sources: ["livrables/aides-20261129/MEMO-AIDES-RENOVATION.md (Légifrance, service-public.gouv.fr, BOFiP et impots.gouv.fr lus le 29/11/2026)", "[[Diagnostic]]", "[[Vision de l'écosystème Gerimmo]]", "log.md — entrées du 29/11/2026"]
+---
+
+# Rénovation énergétique et aides
+
+Ce que le DPE d'un logement loué change pour le bailleur, et les aides publiques qui financent ses travaux. Premier
+volet de l'« aide pour les aides » de [[Vision de l'écosystème Gerimmo]] (section 8), ouvert le 29/11/2026 à la demande du
+dirigeant (« commence les aides rénovation »). Gerimmo **informe à partir de textes lus** : il ne dépose aucun dossier
+et ne promet aucun montant.
+
+Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adresses dans
+`livrables/aides-20261129/MEMO-AIDES-RENOVATION.md`.
+
+## Louer selon la classe du DPE
+
+- **Décence énergétique** (loi n° 89-462, art. 6 ; décret n° 2002-120, art. 3 bis). Un logement n'est plus décent pour
+  un bail **signé, renouvelé ou reconduit tacitement** :
+
+  | Classe | Métropole | Guadeloupe, Martinique, Guyane, La Réunion, Mayotte |
+  |---|---|---|
+  | G | depuis le 01/01/2025 | à partir du 01/01/2028 |
+  | F | à partir du 01/01/2028 | à partir du 01/01/2031 |
+  | E | à partir du 01/01/2034 | pas d'échéance |
+
+- **Gel des loyers F et G** (art. 17, 17-1 et 17-2) : ni révision annuelle, ni majoration pour travaux, ni hausse à la
+  relocation ou au renouvellement, pour les baux signés, renouvelés ou reconduits depuis le **24/08/2022** en métropole
+  et le **01/07/2024** outre-mer.
+- **Le locataire d'un logement non décent** peut demander la mise en conformité, puis saisir la commission de
+  conciliation ou le juge, qui peut ordonner des travaux et réduire ou suspendre le loyer (art. 20-1).
+- **Validité du DPE** : 10 ans. Les DPE réalisés de 2018 au 30/06/2021 ne sont plus valables depuis le 01/01/2025 ;
+  ceux de 2013 à 2017 depuis le 01/01/2023 (BOFiP, § 285 : comble le « non lu » du 24/11). Voir [[Diagnostic]].
+- **Au 01/01/2027** : le facteur de conversion de l'électricité passe de 1,9 à 1,7 et une nouvelle classe apparaît. La
+  classe d'un logement chauffé à l'électricité peut s'améliorer par une simple attestation de l'ADEME.
+
+## Les aides
+
+- **MaPrimeRénov' rénovation d'ampleur** (fiche F35083, vérifiée le 01/09/2026 ; décret n° 2020-26) :
+  - bailleur **personne physique**, logement d'au moins 15 ans, classé **E, F ou G**, en métropole ;
+  - gain d'au moins **2 classes** ; au plus 3 logements sur 5 ans ; location en résidence principale pendant 6 ans ;
+  - taux selon les revenus **du bailleur** : 80 %, 60 %, 45 % ou 10 % du montant hors taxes, plafonné à 30 000 €
+    (2 classes) ou 40 000 € (3 classes ou plus) ; total des aides limité à 100, 90, 80 ou 50 % du montant TTC ;
+  - rendez-vous **obligatoire** avec France Rénov' (0 808 800 700) et Mon Accompagnateur Rénov' ; accord de l'Anah
+    dans la limite de son budget.
+- **MaPrimeRénov' par geste** : réduite depuis le 01/09/2026 aux pompes à chaleur, réseaux de chaleur, dépose de cuve à
+  fioul et audits.
+- **Éco-prêt à taux zéro** (fiche F19905) : sans condition de ressources ; 7 000, 15 000, 25 000 ou 30 000 € selon les
+  travaux, 50 000 € pour une rénovation globale ; 15 ou 20 ans ; offres émises jusqu'au 31/12/2027 ; logement loué dans
+  les 6 mois suivant les travaux.
+- **Déficit foncier relevé** (CGI, art. 156 ; loi de finances 2026, art. 47) : la limite de 10 700 € sur le revenu
+  global monte jusqu'à **21 400 €**, à concurrence des travaux faisant passer un bien de E, F ou G à A, B, C ou D ;
+  dépenses payées et nouvelle classe justifiée au plus tard le **31/12/2027** ; location nue au réel ; option sur la
+  2044 (ligne 224 bis, voir [[Fiches d'aide 2044 et 2072]]).
+- **TVA à 5,5 %**, **certificats d'économies d'énergie**, **aides locales** : principes seulement ; renvoi vers France
+  Rénov'.
+
+## Ce que fait Gerimmo (29/11/2026, en local, non publié)
+
+- **Écran « Rénovation et aides »** (Finances → outils ; `…/renovation`), réservé au propriétaire direct :
+  - une carte par logement : classe et validité du DPE retenu, échéance de décence avec le nombre de jours, gel du
+    loyer, aides à étudier, conditions de MaPrimeRénov' une à une (oui / non / à vérifier) ;
+  - un **simulateur** : classes avant et après, montants du devis, catégorie de revenus, nature des travaux → prime
+    indicative, reste à payer, éco-prêt possible et mensualité, limite du déficit foncier. Rien n'est enregistré.
+- **Paramètres datés** (`app/src/lib/renovation/parametres.ts`) : chaque date, taux et plafond porte sa source et sa
+  date de lecture. Règles pures et testées (`regles.ts`, `simulation.ts`).
+- **Prudences** :
+  - le DPE retenu est celui du bail et du pilotage (le dernier non archivé par date d'établissement) ;
+  - la validité se lit sur la date d'expiration enregistrée, sauf pour les anciens DPE ;
+  - une société propriétaire : « à vérifier », jamais « non » (la position de l'Anah n'a pas été lue) ;
+  - les collectivités hors des deux calendriers lus (975, 977, 978, 98x) : rien n'est affirmé ;
+  - une lecture en échec n'affiche aucune liste partielle.
+- **Pas encore** : lecture du DPE par son numéro ADEME, API Mes Aides Réno (hôtes inaccessibles depuis la session, à
+  ouvrir), date de la prochaine reconduction de chaque bail, parcours par geste chiffré, aides locales.
+
+> [!warning] Points à trancher / contradictions
+> - **Projet de loi « relance et décentralisation du logement »** : en discussion (commission mixte paritaire annoncée
+>   pour le 14/12/2026). Vote de l'Assemblée du 24/11 et contenu sur les passoires thermiques **non lus** sur une
+>   source officielle. Rien ne change dans Gerimmo avant une publication au Journal officiel.
+> - **Outre-mer** : la fiche F2042 annonce « A à E » dès 2028 ; la loi dit « A à F » en 2028 puis « A à E » en 2031.
+>   Gerimmo suit la loi.
+> - **Bail en cours et classe G** : l'effet avant la date de renouvellement n'est traité par aucune source lue ;
+>   question pour le juriste. La décision 2B (action à mener, sans blocage) reste en vigueur.
+> - **SCI et MaPrimeRénov'** : le décret ne vise que des personnes physiques ; position de l'Anah non lue. La vision
+>   écrit « SCI exclues » : à confirmer.
+> - **Montants de MaPrimeRénov'** : barème du 01/09/2026, modifiable ; l'écran dit « prime indicative ».
+> - **Déficit foncier** : mise à jour du BOFiP après la loi de finances 2026 non trouvée (condition du devis accepté
+>   depuis le 05/11/2022 à vérifier pour les paiements de 2026 et 2027).
+> - **CEE et Coup de pouce** : fiches contradictoires sur l'accès du bailleur ; arrêtés d'août et de novembre 2026 non
+>   lus.
+> - **Citations Légifrance** relevées par extraits : à recopier mot à mot avant tout affichage littéral.

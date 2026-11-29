@@ -3,7 +3,7 @@ type: concept
 tags: [diagnostic, dpe, obligation-legale, bien, lot]
 status: draft
 created: 2026-07-24
-updated: 2026-11-26
+updated: 2026-11-29
 sources: ["log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "[[2026-07-24-gerimmo-v3-module-0-biens-et-lots]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[2026-08-05-bailpdf-modele-bail-non-meuble]]"]
 ---
 
@@ -69,6 +69,10 @@ Au-delà de l'expiration du DPE, sa **lettre** conditionne le droit même de lou
 Le calendrier outre-mer et la formulation exacte (« niveau de performance minimal »)
 viennent du rappel de décence imprimé dans le formulaire officiel
 ([[2026-08-05-bailpdf-modele-bail-non-meuble]], section II).
+
+Calendrier relu sur la loi le 29/11/2026 (art. 6 de la loi n° 89-462), avec le gel des loyers et les aides aux travaux :
+voir [[Rénovation énergétique et aides]]. Les DPE de 2013 à 2017 ne sont plus valables depuis le 01/01/2023, ceux de
+2018 au 30/06/2021 depuis le 01/01/2025.
 
 Le wiki documentait déjà le **gel de révision IRL** pour F/G ([[Révision annuelle IRL]],
 RM-3.8.6) ; l'interdiction de louer est plus forte. Depuis 2024, le bail doit en outre

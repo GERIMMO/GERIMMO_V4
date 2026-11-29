@@ -217,3 +217,11 @@ mot pour mot :
   « Attends ») → rien n'est publié ni appliqué en production ; la mise en ligne se fera avec #372 (et #367 si elle est
   prête), migrations `20261127210000` et `20261128053102` (puis `20261129102500`) appliquées ensemble. CI de `main`
   `5cd019f1` verte sans reprise (run 46283902754).
+- **Fiches fiscales et aides, 29/11**, texte reçu mot pour mot : « oui, ajoute la possibilité de production des fiches de
+  déclaration 2044 et pour les sci, préremplie et en pdf », puis, en réponse à trois questions de Claude (SCI à l'écran,
+  PR en brouillon, aides rénovation) : « Oui aux trois, propose les exports 2044, commence les aides rénovation ».
+  Conséquences : (1) l'écran « Préparer ma déclaration » est rouvert à une SCI seule confirmée à l'impôt sur le revenu,
+  avec l'export des montants ; cela remplace, pour ce seul cas, la décision du 29/10 (#272) qui lui masquait tout
+  montant ; la fiche 2044 PDF reste réservée aux personnes physiques (une société ne dépose pas de 2044 : sa fiche est
+  la fiche SCI, qui donne aussi les lignes de la 2044 de chaque associé) ; (2) PR en brouillon
+  [#377](https://github.com/GERIMMO/GERIMMO_V4/pull/377) ; (3) chantier « Rénovation et aides » ouvert en local.

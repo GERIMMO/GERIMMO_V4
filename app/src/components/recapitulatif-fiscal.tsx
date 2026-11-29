@@ -1,4 +1,6 @@
 import { assemblerLivreFiscal, lireLivreFiscal, lirePerimetreFiscal } from "@/lib/fiscal-2044/donnees";
+import { raisonFicheIndisponible } from "@/lib/fiscal-2044/fiche";
+import { millesime2044 } from "@/lib/fiscal-2044/lignes";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
@@ -183,6 +185,7 @@ export async function RecapitulatifFiscal(props: {
     const nature = ({ deductible: "déductible", recette: "recette imposable", non_deductible: "non déductible", hors_2044: "hors revenus fonciers", a_qualifier: "à qualifier" } as const)[q.nature];
     return q.rubrique ? `${nature} ${q.rubrique}` : nature;
   };
+  const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
   const lotsMeubles=lots.filter(l=>exercices.get(l.id)?.periodes.some(p=>p.regime==='meuble'));
   const recettes = recap.rubriques.filter((r) => r.sens === "recette");
   const charges = recap.rubriques.filter((r) => r.sens === "depense");
@@ -423,6 +426,14 @@ export async function RecapitulatifFiscal(props: {
         <h2 className="text-lg">3. Conserver le récapitulatif</h2>
         <p className="text-sm text-muted-foreground">Exportez les mêmes montants confirmés et alertes que ceux affichés. Les rubriques à compléter restent vides. Ce fichier daté ne remplace aucun export antérieur.</p>
         <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee))}`}>Exporter les montants (CSV)</a>
+        {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
+        <div className="space-y-1 border-t border-border pt-3">
+          <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
+          {ficheIndisponible
+            ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
+            : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : Gerimmo ne dépose rien.</p>
+              <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}
+        </div>
       </section>}
       {preparation}
       <details className="loc-carte space-y-3"><summary className="min-h-11 cursor-pointer font-medium">Références fiscales et limites de cette aide</summary>

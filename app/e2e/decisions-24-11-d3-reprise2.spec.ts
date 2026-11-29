@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { Client } from "pg";
-import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
+import { CONDITIONS_VERSION } from "../src/lib/editeur";
+import { connecterVers, debordementHorizontal, sansSyntheseAlertes } from "./aides";
 import { pdfFictif } from "./pdf-fictif";
 
 // DÉCISIONS DU DIRIGEANT DU 24/11/2026, LOT D3 — SECONDE REPRISE après relecture.
@@ -74,28 +75,40 @@ test.describe("propriétaire", () => {
     test.skip(!db, "Base API fictive locale requise");
     await db!.connect();
     const A = dossierNeuf(), B = dossierNeuf(), marque = A.bien.slice(0, 8);
+    const org = randomUUID(), compte = randomUUID();
+    const email = `d3r2-${compte}@example.invalid`, motDePasse = randomUUID();
     const devis = pdfFictif(), constatLogementB = pdfFictif(), identiteB = pdfFictif(), ancienDevis = pdfFictif();
     try {
       await db!.query("begin");
-      await bailTermine(db!, ORG, `ESSAI D3R2 bail A ${marque}`, A);
-      await bailTermine(db!, ORG, `ESSAI D3R2 bail B ${marque}`, B);
+      // Le compteur porte sur tout l'espace. Il faut un espace et un compte que les autres tests ne modifient pas.
+      await db!.query(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,
+        created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current)
+        values('00000000-0000-0000-0000-000000000000',$1,'authenticated','authenticated',$2,extensions.crypt($3,extensions.gen_salt('bf')),now(),
+          '{"provider":"email","providers":["email"]}','{"prenom":"Propriétaire","nom":"Essai D3R2"}',now(),now(),'','','','','')`, [compte, email, motDePasse]);
+      await db!.query("insert into acceptations_cgu(account_id,version,source,document) values($1,$2,'inscription','conditions_clients')", [compte, CONDITIONS_VERSION]);
+      await db!.query(`insert into organizations(id,name,type,status,address_line1,postal_code,city,email_contact)
+        values($1,$2,'proprietaire_direct','active','1 rue ESSAI D3R2','75001','Paris',$3)`, [org, `ESSAI D3R2 ${marque}`, email]);
+      await db!.query("insert into memberships(organization_id,account_id,role) values($1,$2,'proprietaire_direct')", [org, compte]);
+      await bailTermine(db!, org, `ESSAI D3R2 bail A ${marque}`, A);
+      await bailTermine(db!, org, `ESSAI D3R2 bail B ${marque}`, B);
       // Deux pièces du dossier d'un autre : un constat rangé au logement B, la pièce d'identité du locataire B.
-      await ranger(db!, ORG, "etat_des_lieux", `Constat du logement B, essai ${marque}`, constatLogementB, [["lot", B.lot]]);
-      await ranger(db!, ORG, "piece_identite", `Pièce d'identité du locataire B, essai ${marque}`, identiteB, [["personne", B.locataire]]);
+      await ranger(db!, org, "etat_des_lieux", `Constat du logement B, essai ${marque}`, constatLogementB, [["lot", B.lot]]);
+      await ranger(db!, org, "piece_identite", `Pièce d'identité du locataire B, essai ${marque}`, identiteB, [["personne", B.locataire]]);
       // Deux retenues du bail A : la première sans pièce ; la seconde avec une pièce, purgée ensuite (on pose ici le
       // résultat d'une purge : la fiche reste, le fichier n'existe plus ; aucune règle de conservation n'est jouée).
-      const pieceAncienne = await ranger(db!, ORG, "devis", `Ancien devis, essai ${marque}`, ancienDevis, []);
-      await db!.query("insert into retenues(organization_id,restitution_id,libelle,cout,montant_retenu,sans_justificatif,created_at) values($1,$2,$3,150,150,true,now() - interval '2 minutes')", [ORG, A.restitution, `Peinture du séjour, essai ${marque}`]);
-      await db!.query("insert into retenues(organization_id,restitution_id,libelle,cout,montant_retenu,sans_justificatif,justificatif_document,created_at) values($1,$2,$3,150,150,false,$4,now() - interval '1 minute')", [ORG, A.restitution, `Plan de travail, essai ${marque}`, pieceAncienne]);
+      const pieceAncienne = await ranger(db!, org, "devis", `Ancien devis, essai ${marque}`, ancienDevis, []);
+      await db!.query("insert into retenues(organization_id,restitution_id,libelle,cout,montant_retenu,sans_justificatif,created_at) values($1,$2,$3,150,150,true,now() - interval '2 minutes')", [org, A.restitution, `Peinture du séjour, essai ${marque}`]);
+      await db!.query("insert into retenues(organization_id,restitution_id,libelle,cout,montant_retenu,sans_justificatif,justificatif_document,created_at) values($1,$2,$3,150,150,false,$4,now() - interval '1 minute')", [org, A.restitution, `Plan de travail, essai ${marque}`, pieceAncienne]);
       await db!.query("commit");
       await db!.query("set session_replication_role = replica");
       await db!.query("update documents set purged_at = now(), storage_path = null where id = $1", [pieceAncienne]);
       await db!.query("set session_replication_role = origin");
       const retenues = async () => (await db!.query("select justificatif_document piece from retenues where restitution_id = $1 order by created_at", [A.restitution])).rows.map((l) => l.piece as string | null);
-      const nombreDeDocuments = async () => (await db!.query("select count(*)::int n from documents where organization_id = $1", [ORG])).rows[0].n as number;
+      const nombreDeDocuments = async () => (await db!.query("select count(*)::int n from documents where organization_id = $1", [org])).rows[0].n as number;
 
+      await page.context().clearCookies();
       await sansSyntheseAlertes(page);
-      await page.goto(`/espace/${ORG}/baux/${A.bail}#restitution`);
+      await connecterVers(page, email, motDePasse, `/espace/${org}/baux/${A.bail}#restitution`);
       const carte = page.locator("#restitution");
       await expect(carte).toBeVisible({ timeout: 60_000 });
 
@@ -111,6 +124,7 @@ test.describe("propriétaire", () => {
 
       // ── Points 1 et 4 : la pièce rangée au logement B est refusée ; le refus dit l'issue pour une pièce commune.
       const avant = await nombreDeDocuments();
+      expect(avant).toBe(3);
       await joindre(carte, constatLogementB, "constat-logement-b.pdf");
       const refus = carte.getByText(/Cette pièce est rangée dans le dossier d'un autre bail ou d'un autre logement : elle ne peut pas justifier cette retenue\. Déposez le justificatif propre à ce bail, ou rangez-la aussi dans le dossier de ce bail/);
       await expect(refus).toBeVisible({ timeout: 60_000 });
@@ -137,7 +151,7 @@ test.describe("propriétaire", () => {
       await carte.getByRole("button", { name: "Générer le décompte PDF" }).click();
       await expect(carte.getByRole("link", { name: "Ouvrir le PDF" })).toBeVisible({ timeout: 120_000 });
       await capturer(page, info, "point3-piece-remplacee-decompte-genere", carte);
-      await page.goto(`/espace/${ORG}/documents/catalogue?modele=decompte_retenues&bail=${A.bail}`);
+      await page.goto(`/espace/${org}/documents/catalogue?modele=decompte_retenues&bail=${A.bail}`);
       await page.locator('select[name="cible"]').selectOption(A.bail);
       await page.getByRole("button", { name: "Générer le PDF" }).click();
       await expect(page.getByRole("link", { name: "Ouvrir le PDF" })).toBeVisible({ timeout: 120_000 });

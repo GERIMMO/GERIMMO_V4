@@ -15,9 +15,10 @@ type EtapesDemo = {
 };
 export async function jouerLeSignalementEtLeRendezVous(db: Client, browser: Browser, artisan: Page, organisation: string, artisanId: string, loc: {email:string;mot:string;description:string}, demo: EtapesDemo) {
   baseApiFictive(process.env.SUPALOCAL_DB);
-  const locataire = await browser.newContext({storageState:{cookies:[],origins:[]}, viewport:artisan.viewportSize()});
+  const locataire = await browser.newContext({storageState:{cookies:[],origins:[]}, viewport:artisan.viewportSize(), locale:"fr-FR", timezoneId:"Europe/Paris"});
   try {
     const page = await locataire.newPage();
+    expect(await page.evaluate(() => navigator.language)).toBe("fr-FR");
     page.setDefaultNavigationTimeout(45_000);
     artisan.setDefaultNavigationTimeout(45_000);
     await sansSyntheseAlertes(page);
@@ -39,9 +40,10 @@ export async function jouerLeSignalementEtLeRendezVous(db: Client, browser: Brow
       where l.organization_id=$1 and l.entite='incident' and l.entite_id=$2 and d.type='photo_incident'`,
     [organisation, incident.id])).rows.map(ligne => ligne.mime_type)).toEqual([expect.stringMatching(/^image\/(png|jpeg)$/)]);
     const racine = baseEspace(organisation, true);
-    const responsable=await browser.newContext({storageState:"e2e/.auth/proprietaire.json", viewport:artisan.viewportSize()});
+    const responsable=await browser.newContext({storageState:"e2e/.auth/proprietaire.json", viewport:artisan.viewportSize(), locale:"fr-FR", timezoneId:"Europe/Paris"});
     try {
       const gestion=await responsable.newPage();
+      expect(await gestion.evaluate(() => navigator.language)).toBe("fr-FR");
       gestion.setDefaultNavigationTimeout(45_000);
       await sansSyntheseAlertes(gestion);
       await demo.alerte(gestion, incident.id);
@@ -120,7 +122,7 @@ export async function jouerLeSignalementEtLeRendezVous(db: Client, browser: Brow
     await artisan.goto(`/artisan/missions/${mission}`, { waitUntil: "domcontentloaded" });
     await artisan.getByRole("button",{name:"Accepter la mission"}).click();
     await expect(artisan).toHaveURL(new RegExp(mission+"/creneaux"));
-    // Plusieurs exécutions peuvent partager le calendrier de cet artisan.
+    // Le carnet de démonstration contient déjà des rendez-vous fictifs.
     const {rows:jours}=await db.query("select to_char(j,'YYYY-MM-DD') jour from generate_series(current_date+2,current_date+55,'1 day') j where not public.plage_artisan_occupee($1,j,j+interval '1 day',null,null) order by j limit 3",[artisanId]);
     expect(jours).toHaveLength(3);
     for (const [i,{jour}] of jours.entries()) {

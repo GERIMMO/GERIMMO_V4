@@ -18,13 +18,18 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
       await expect(repere).toBeVisible();
       await repere.evaluate(element => element.scrollIntoView({ block: "center" }));
     }
-    await vue.screenshot({ path: info.outputPath(nom + ".png"), animations: "disabled", caret: "hide", style: "nextjs-portal { display: none !important; }" });
+    await vue.screenshot({ path: info.outputPath(nom + ".png"), animations: "disabled", caret: "hide", scale: "css", style: "nextjs-portal { display: none !important; }" });
   };
-  const gestion = await browser.newContext({ storageState: "e2e/.auth/proprietaire.json", viewport: page.viewportSize() });
+  const gestion = await browser.newContext({ storageState: "e2e/.auth/proprietaire.json", viewport: page.viewportSize(), locale: "fr-FR", timezoneId: "Europe/Paris" });
   try {
     const { rows: [artisan] } = await db.query(
-      "select a.id from artisans a join auth.users u on u.id=a.account_id where u.email='artisan.alpha@example.com'",
+      "select a.id, a.raison_sociale from artisans a join auth.users u on u.id=a.account_id where u.email='artisan.alpha@example.com'",
     );
+    expect(artisan.raison_sociale).toBe("Atelier Dubois Plomberie");
+    const { rows: [{ n: dossiersAvant }] } = await db.query(
+      "select count(*)::int n from biens where nom = 'Maison des Amandiers'",
+    );
+    expect(dossiersAvant).toBe(0);
     const lot = await locationIntervention(db, artisan.id, false, true);
     const racine = baseEspace(lot.organization_id, true);
     const suffixe = randomUUID().slice(0, 8);
@@ -53,7 +58,8 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
             await route.fulfill({ response: apercu });
           });
           await vue.goto(`${racine}/alertes`);
-          const lien = vue.locator(`a[href$="incidents?sel=${incident}"]:visible`).first();
+          const lien = vue.locator(`a[href$="incidents?sel=${incident}"]:visible`);
+          await expect(lien).toHaveCount(1);
           await capture("02-alerte")(vue, lien);
           await lien.click();
           const signalement = vue.locator("summary").filter({ hasText: "Signalement, contacts et pièces jointes" });
@@ -98,6 +104,7 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     await expect(page).toHaveURL(/\/artisan\/facturation\?facture=/);
 
     const bailleur = await gestion.newPage();
+    expect(await bailleur.evaluate(() => navigator.language)).toBe("fr-FR");
     await sansSyntheseAlertes(bailleur);
     await bailleur.goto(`${racine}/incidents/${incidentId}`);
     await bailleur.getByRole("link", { name: "Suivi", exact: true }).click();
@@ -159,6 +166,10 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
       .or(bailleur.getByRole("row").filter({ hasText: libelle }));
     await expect(ligne).toContainText("100,00");
     await capture("08-aide-2044")(bailleur, ligne);
+    const { rows: [{ n: signalements }] } = await db.query(
+      "select count(*)::int n from incidents where organization_id=$1 and description=$2", [lot.organization_id, description],
+    );
+    expect(signalements).toBe(1);
   } finally {
     await gestion.close();
     await db.end();

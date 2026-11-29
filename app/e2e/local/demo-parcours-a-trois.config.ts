@@ -21,11 +21,11 @@ export default defineConfig({
   expect: { timeout: 25_000 },
   use: {
     baseURL: site.origin, locale: "fr-FR", timezoneId: "Europe/Paris",
-    launchOptions: process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {},
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined, args: ["--lang=fr-FR"] },
   },
   projects: [
     { name: "sessions", testMatch: "auth.setup.ts" },
-    ...[390, 1440].map(width => ({
+    ...[390, 768, 1440].map(width => ({
       name: String(width),
       testMatch: "demo-parcours-a-trois.presentation.ts",
       dependencies: ["sessions"],

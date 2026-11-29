@@ -1339,6 +1339,7 @@ function LigneTerme({
           Encaisser
         </BoutonEnvoi>
       </form>
+      <p className="w-full text-xs text-muted-foreground">Virement uniquement. Pour la CAF / APL, saisissez le versement et son mois dans le bail.</p>
       {etat.erreur && (
         <p className="w-full text-xs text-destructive" role="alert">
           {etat.erreur}

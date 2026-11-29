@@ -145,6 +145,17 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
     const totalEncaissements = async () => (await db.query(
       "select count(*)::int as n from encaissements where bail_id=$1", [locataire.bail],
     )).rows[0].n;
+    const cleAvantRefus = await cleEnvoi.inputValue();
+    await saisie.getByLabel("Montant (€)", { exact: true }).fill("390,01");
+    await saisie.getByLabel("Date", { exact: true }).fill(jour);
+    await saisie.getByLabel("Payé par", { exact: true }).selectOption("caf");
+    await mois.selectOption(octobre);
+    await saisie.getByRole("button", { name: "Encaisser", exact: true }).click();
+    await expect(saisie.getByText(/dépasse le montant encore attribuable à ce mois.*un versement par mois couvert/)).toBeVisible();
+    await expect(saisie.getByLabel("Montant (€)", { exact: true })).toHaveValue("390,01");
+    await expect(cleEnvoi).toHaveValue(cleAvantRefus);
+    expect(await totalEncaissements()).toBe(1);
+
     await enregistrer(octobre, "390", "virement");
     await expect.poll(totalEncaissements).toBe(2);
     await enregistrer(novembre, "390", "virement");

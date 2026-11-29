@@ -111,6 +111,35 @@ test.describe("Côté agence", () => {
     await expect(f.getByText("Dépense sur ce lot")).toBeVisible();
   });
 
+  test("le raccourci Encaisser distingue le virement de la saisie CAF", async ({ page, browser, baseURL }, info) => {
+    const ouvrir = async (ecran: Page) => {
+      await ecran.goto(`/agence/${ORG}/parc`);
+      await ecran.getByRole("button", { name: /E2E Lot 1/ }).first().click();
+      const f = fenetre(ecran);
+      await f.getByRole("tab", { name: "Comptabilité" }).click();
+      const terme = f.getByRole("listitem").filter({ has: ecran.getByRole("button", { name: "Encaisser", exact: true }) }).first();
+      await expect(terme.getByText("Virement uniquement. Pour la CAF / APL, saisissez le versement et son mois dans le bail.")).toBeVisible();
+      await expect(terme.getByRole("button", { name: "Encaisser", exact: true })).toBeEnabled();
+      return terme;
+    };
+    const mobile = await ouvrir(page);
+    await mobile.screenshot({ path: info.outputPath("encaisser-caf-390.png"), scale: "css", animations: "disabled" });
+    await page.setViewportSize({ width: 768, height: 900 });
+    await mobile.screenshot({ path: info.outputPath("encaisser-caf-768.png"), scale: "css", animations: "disabled" });
+    const bureau = await browser.newContext({
+      baseURL, storageState: await page.context().storageState(),
+      viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false,
+    });
+    try {
+      const ecran = await bureau.newPage();
+      await sansSyntheseAlertes(ecran);
+      const terme = await ouvrir(ecran);
+      await terme.screenshot({ path: info.outputPath("encaisser-caf-1440.png"), scale: "css", animations: "disabled" });
+    } finally {
+      await bureau.close();
+    }
+  });
+
   test("l'historique est reconstitué depuis les faits", async ({ page }) => {
     await page.goto(`/agence/${ORG}/parc`);
     await page.getByRole("button", { name: /E2E Lot 1/ }).first().click();

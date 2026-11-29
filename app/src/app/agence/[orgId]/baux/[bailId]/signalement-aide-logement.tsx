@@ -29,9 +29,7 @@ export function SignalementAideLogement({ jour, soldesProposes }: {
     && (!ancienRegime || (Number.isSafeInteger(centimes(termeNet)) && centimes(termeNet) > 0));
   const resultat = confirme && valide ? signalementAideLogement(jour, historique, centimes(termeNet)) : null;
 
-  const transition = resultat && verificationTransitionImpayes(jour, resultat);
-  const episode = historique.slice(historique.findLastIndex(s => s.detteCentimes <= 0) + 1);
-  const dossierDejaEnCours = !ancienRegime && episode.some(s => s.jour < ENTREE_EN_VIGUEUR_IMPAYES);
+  const repereIndicatif = verificationTransitionImpayes(jour, resultat, valide ? historique : []);
 
   return (
     <details className="rounded-lg border p-4 text-sm" open>
@@ -65,12 +63,12 @@ export function SignalementAideLogement({ jour, soldesProposes }: {
             Ajouter un changement de solde
           </button>
           <div aria-live="polite" className="space-y-2">
-            {(transition || dossierDejaEnCours) && (
+            {repereIndicatif && (
               <p>À vérifier auprès de la caisse : les règles changent le 1ᵉʳ janvier 2027. Demandez quel délai s’applique à votre dossier.</p>
             )}
             {resultat ? <p className="font-medium">
-              Signalez vous-même l’impayé à votre caisse. {transition ? "Repère indicatif" : "Date limite calculée"} : {formaterDate(resultat.limite)}.
-              {!transition && resultat.limite < jour && " Ce délai est dépassé. Contactez votre caisse dès maintenant."}
+              Signalez vous-même l’impayé à votre caisse. {repereIndicatif ? "Repère indicatif" : "Date limite calculée"} : {formaterDate(resultat.limite)}.
+              {!repereIndicatif && resultat.limite < jour && " Ce délai est dépassé. Contactez votre caisse dès maintenant."}
               {" "}Préparez le détail des loyers dus et des versements.
             </p> : valide ? <p>Sur les soldes renseignés, aucun délai de signalement n’est calculé à ce jour.</p> : null}
           </div>

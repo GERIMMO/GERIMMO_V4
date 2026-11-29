@@ -5,6 +5,9 @@ comment on column public.encaissements.mois_caf is
 
 create or replace function public.verifier_mois_versement_caf()
 returns trigger language plpgsql set search_path='' as $$
+declare
+  du_mois numeric;
+  caf_deja_rattachee numeric;
 begin
   if new.mode is distinct from 'caf' then
     if new.mois_caf is not null then raise exception 'Le mois concerné est réservé aux versements CAF.'; end if;
@@ -17,18 +20,32 @@ begin
   if new.mois_caf is null or not isfinite(new.mois_caf) or extract(day from new.mois_caf) <> 1 then
     raise exception 'Choisissez le mois couvert par le versement CAF.';
   end if;
-  if not exists (
-    select 1 from public.appels_loyer a join public.baux b on b.id=a.bail_id and b.organization_id=a.organization_id
-    where a.organization_id=new.organization_id and a.bail_id=new.bail_id and a.periode=new.mois_caf
-      and a.montant_du > 0 and (b.date_fin is null or a.periode <= date_trunc('month',b.date_fin)::date)
-  ) then
+  select a.montant_du into du_mois
+  from public.appels_loyer a join public.baux b on b.id=a.bail_id and b.organization_id=a.organization_id
+  where a.organization_id=new.organization_id and a.bail_id=new.bail_id and a.periode=new.mois_caf
+    and a.montant_du > 0 and (b.date_fin is null or a.periode <= date_trunc('month',b.date_fin)::date);
+  if not found then
     raise exception 'Le mois concerné doit correspondre à une échéance due de ce bail.';
+  end if;
+  -- Laisser l’index unique signaler un rejeu déjà enregistré, même si le mois est soldé.
+  if tg_op = 'INSERT' and new.cle_envoi is not null and exists (
+    select 1 from public.encaissements e where e.organization_id=new.organization_id and e.cle_envoi=new.cle_envoi
+  ) then
+    return new;
+  end if;
+  -- a_verrou_echeancier tient déjà le verrou du bail, y compris lorsque deux versements arrivent ensemble.
+  select coalesce(sum(e.montant),0) into caf_deja_rattachee
+  from public.encaissements e
+  where e.organization_id=new.organization_id and e.bail_id=new.bail_id
+    and e.mode='caf' and e.mois_caf=new.mois_caf and e.id is distinct from new.id;
+  if new.montant > greatest(0, du_mois-caf_deja_rattachee) then
+    raise exception 'Ce versement CAF dépasse le montant encore attribuable à ce mois. Saisissez un versement par mois couvert.';
   end if;
   return new;
 end $$;
 revoke all on function public.verifier_mois_versement_caf() from public, anon, authenticated;
 drop trigger if exists encaissements_mois_caf on public.encaissements;
-create trigger encaissements_mois_caf before insert or update of mois_caf, mode, bail_id, organization_id
+create trigger encaissements_mois_caf before insert or update of mois_caf, mode, bail_id, organization_id, montant
 on public.encaissements for each row execute function public.verifier_mois_versement_caf();
 
 create or replace function public.etat_loyers_bail_brut(p_bail uuid)
@@ -166,8 +183,15 @@ begin
                            where y.encaissement_id=o.id and y.categorie='loyer' and y.sens='recette'
                              and y.xmin=mn.x and y.cmin=mn.c)));
  end if;
- for a in select * from public.appels_loyer where bail_id=enc.bail_id and organization_id=enc.organization_id order by periode,id loop
-  if enc.mois_caf is not null and a.periode <> enc.mois_caf then continue; end if;
+ -- La CAF reste rattachée à son mois pour le loyer. Pour la preuve fiscale uniquement,
+ -- une couverture déjà captée libère le versement pour les autres termes réellement couverts.
+ for a in
+  select al.*, e.montant_couvert as couvert_echeancier
+  from public.appels_loyer al
+  left join public.etat_loyers_bail_brut(enc.bail_id) e on v_caf_flechee and e.appel_id=al.id
+  where al.bail_id=enc.bail_id and al.organization_id=enc.organization_id
+  order by (al.periode is not distinct from enc.mois_caf) desc, al.periode, al.id
+ loop
   -- Un terme d'un mois postérieur à la fin du bail n'est pas dû : rien ne s'y impute (section 8).
   if v_fin is not null and a.periode > v_fin then continue; end if;
   if a.montant_du<=0 or a.loyer_hc<0 or a.charges<0 or a.montant_du<>a.loyer_hc+a.charges then
@@ -185,7 +209,8 @@ begin
   if du<=0 then continue; end if;
   if v_caf_flechee then
    gauche:=least(du,greatest(0,coalesce((v_captures->>(a.id::text))::numeric,0)));
-   droite:=least(du,gauche+greatest(0,new.montant-affecte));
+   droite:=gauche+least(greatest(0,least(du,coalesce(a.couvert_echeancier,0))-gauche),
+                        greatest(0,new.montant-affecte));
   else
    gauche:=least(du,greatest(0,avant-cumul));
    droite:=least(du,greatest(0,avant+new.montant-cumul));

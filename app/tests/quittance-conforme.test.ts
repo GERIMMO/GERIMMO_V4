@@ -58,7 +58,7 @@ describe("le document conforme délivré au locataire", () => {
     d.appels[0].montant_du = d.montant_du;
     const { html } = assemblerQuittanceDelivree(d);
     expect(html).toContain("Total reçu");
-    expect(html).toContain("répartition selon l’ordre d’enregistrement — à vérifier");
+    expect(html).toContain("Répartition selon l’ordre d’enregistrement — à vérifier");
     expect(html).toMatch(/part versée par le locataire.*390,00/);
     expect(html).toMatch(/aide au logement versée par la CAF \(tiers payant\).*210,00/);
     expect(html).not.toMatch(/déclare avoir reçu de\s+.*600,00/);
@@ -73,7 +73,7 @@ describe("le document conforme délivré au locataire", () => {
     const { html } = assemblerQuittanceDelivree(d);
     expect(html).toContain("aucun versement du locataire");
     expect(html).toMatch(/Total reçu.*210,00/);
-    expect(html).not.toContain("répartition selon l’ordre d’enregistrement");
+    expect(html).not.toMatch(/répartition selon l’ordre d’enregistrement/i);
   });
 
   it("agence : l'émetteur, son adresse, son SIRET et sa carte professionnelle ; le bailleur « représenté par »", () => {

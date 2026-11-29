@@ -133,7 +133,7 @@ type AppelImpute = { id: string; periode: string; montant_du: number | string };
 type Versement = { date_paiement: string; mode: string | null; montant: number | string; created_at?: string | null; mois_caf?: string | null };
 type VersementImpute = { date: string; mode: string | null; montant: number; cafHistorique?: true };
 
-export const MENTION_CAF_HISTORIQUE = "répartition selon l’ordre d’enregistrement — à vérifier";
+export const MENTION_CAF_HISTORIQUE = "Répartition selon l’ordre d’enregistrement — à vérifier";
 
 export function partsVersements(versements: readonly VersementImpute[]) {
   let caf = 0;

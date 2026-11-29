@@ -4,10 +4,14 @@ export const ENTREE_EN_VIGUEUR_IMPAYES = "2027-01-01";
 
 type Solde = { jour: string; detteCentimes: number };
 
-/** Soldes nets confirmés, ordonnés par date. Un solde nul clôt l'épisode. */
+/** Soldes nets ordonnés par date. Un solde nul clôt l’épisode. */
+function episodeDeDette(jour: string, soldes: readonly Solde[]) {
+  const aujourdhui = soldes.filter(s => s.jour <= jour);
+  return aujourdhui.slice(aujourdhui.findLastIndex(s => s.detteCentimes <= 0) + 1);
+}
+
 export function signalementAideLogement(jour: string, soldes: readonly Solde[], termeNetCentimes?: number) {
-  const soldeAujourdhui = soldes.filter((s) => s.jour <= jour);
-  const episode = soldeAujourdhui.slice(soldeAujourdhui.findLastIndex((s) => s.detteCentimes <= 0) + 1);
+  const episode = episodeDeDette(jour, soldes);
   if (!episode.length) return null;
 
   const nouveauRegime = jour >= ENTREE_EN_VIGUEUR_IMPAYES;
@@ -22,11 +26,16 @@ export function signalementAideLogement(jour: string, soldes: readonly Solde[], 
     : null;
 }
 
-/** Date de signalement et constitution peuvent relever de deux régimes différents. */
-export function verificationTransitionImpayes(jour: string, resultat: { constitution: string; limite: string }) {
+/** Un dossier déjà en cours au changement de régime reste à vérifier auprès de la caisse. */
+export function verificationTransitionImpayes(
+  jour: string,
+  resultat: { constitution: string; limite: string } | null,
+  soldes: readonly Solde[] = [],
+) {
   return jour < ENTREE_EN_VIGUEUR_IMPAYES
-    ? resultat.limite >= ENTREE_EN_VIGUEUR_IMPAYES
-    : resultat.constitution < ENTREE_EN_VIGUEUR_IMPAYES;
+    ? resultat !== null && resultat.limite >= ENTREE_EN_VIGUEUR_IMPAYES
+    : (resultat !== null && resultat.constitution < ENTREE_EN_VIGUEUR_IMPAYES)
+      || episodeDeDette(jour, soldes).some(solde => solde.jour < ENTREE_EN_VIGUEUR_IMPAYES);
 }
 
 /** Repères modifiables issus des échéances et versements réels, sans prévoir les aides futures. */

@@ -482,8 +482,13 @@ export async function ajouterEncaissement(
     termeDuBail = Math.round(Number(bail?.loyer_hc ?? 0) * 100 + Number(bail?.charges ?? 0) * 100) / 100;
   }
   const moisCaf = mode === "caf" ? String(formData.get("mois_caf") ?? "").trim() : null;
-  if (mode === "caf" && (!moisCaf || !termes.some(terme => terme.periode === moisCaf && Number(terme.montant_du) > 0))) {
-    return { erreur: "Choisissez le mois couvert par le versement CAF parmi les échéances du bail.", valeurs };
+  if (mode === "caf") {
+    const termeCAF = termes.find(terme => terme.periode === moisCaf && Number(terme.montant_du) > 0);
+    if (!termeCAF) return { erreur: "Choisissez le mois couvert par le versement CAF parmi les échéances du bail.", valeurs };
+    if (montant > Number(termeCAF.montant_du)) {
+      return { erreur: "Ce versement CAF dépasse le montant dû pour ce mois. Saisissez un versement par mois couvert.", valeurs };
+    }
+    // La base contrôle aussi la somme des aides déjà rattachées, sous le verrou de l’échéancier.
   }
   const verdict = evaluerEncaissement(montant, termes, termeDuBail);
   if (verdict.confirmationRequise && !confirmationDonnee(formData.get(CHAMP_CONFIRMATION_MONTANT), montant)) {

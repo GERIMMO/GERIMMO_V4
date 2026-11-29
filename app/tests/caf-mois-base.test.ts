@@ -52,6 +52,46 @@ describe.skipIf(!url)("versements CAF et quittances, sur la base fictive", () =>
     expect(doc.source.encaissements[0]).not.toHaveProperty("mois_caf");
   });
 
+  it("ventile le virement CAF arrivé après les deux virements et respecte la couverture de trois mois", async () => {
+    const dec = "2026-12-01";
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
+      values($1,$2,$3,480,120,600,$3)`, [org, bail, dec]);
+    await verser(390, oct, "virement");
+    const novembre = await verser(390, nov, "virement");
+    const lirePreuve = async (encaissement: string) => (await db.query(
+      `select c.appels, c.loyer_hc::float8, c.charges::float8, c.non_ventile::float8
+       from public.ecritures x join public.fiscal_encaissements_composantes c on c.ecriture_id=x.id
+       where x.encaissement_id=$1 and x.categorie='loyer'`, [encaissement],
+    )).rows[0];
+    const preuveNovembre = await lirePreuve(novembre);
+    expect(preuveNovembre.appels).toMatchObject([
+      { periode: oct, couvert_avant: 390, couvert_apres: 600 },
+      { periode: nov, couvert_avant: 0, couvert_apres: 180 },
+    ]);
+
+    const caf = await verser(210, "2026-11-05", "caf", oct);
+    expect(await lirePreuve(caf)).toEqual({
+      appels: [expect.objectContaining({ periode: nov, couvert_avant: 180, couvert_apres: 390, loyer_hc: 175, charges: 35 })],
+      loyer_hc: 175, charges: 35, non_ventile: 0,
+    });
+    expect(await lirePreuve(novembre)).toEqual(preuveNovembre);
+    const { rows } = await db.query(`select l.periode::text, l.montant_couvert::float8,
+          coalesce(sum((d.valeur->>'loyer_hc')::numeric+(d.valeur->>'charges')::numeric),0)::float8 as capte
+        from public.etat_loyers_bail_brut($1) l
+        left join (
+          select valeur from public.ecritures x
+          join public.fiscal_encaissements_composantes c on c.ecriture_id=x.id
+          cross join lateral jsonb_array_elements(c.appels) as detail(valeur)
+          where x.bail_id=$1 and x.categorie='loyer' and x.contre_ecriture_de is null
+        ) d on d.valeur->>'appel_id'=l.appel_id::text
+        group by l.periode,l.montant_couvert order by l.periode`, [bail]);
+    expect(rows).toEqual([
+      { periode: oct, montant_couvert: 600, capte: 600 },
+      { periode: nov, montant_couvert: 390, capte: 390 },
+      { periode: dec, montant_couvert: 0, capte: 0 },
+    ]);
+  });
+
   it("garde l’aide de novembre sur novembre, y compris quand octobre reste dû, sans fausse ventilation fiscale", async () => {
     const caf = await verser(210, "2026-11-05", "caf", nov);
     expect(await couverts()).toEqual([0, 210]);

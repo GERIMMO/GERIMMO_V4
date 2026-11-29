@@ -45,6 +45,22 @@ describe("repères pour l’encart CAF", () => {
     expect(verificationTransitionImpayes("2027-03-01", { constitution: "2027-01-01", limite: "2027-03-01" })).toBe(false);
   });
 
+  it("garde un repère indicatif pour un épisode commencé en 2026, même au-delà de la date calculée", () => {
+    const soldes = [
+      { jour: "2026-12-15", detteCentimes: 10000 },
+      { jour: "2027-01-10", detteCentimes: 46000 },
+    ];
+    const jour = "2027-04-01";
+    const resultat = signalementAideLogement(jour, soldes);
+    expect(resultat).toEqual({ constitution: "2027-01-10", limite: "2027-03-10" });
+    expect(verificationTransitionImpayes(jour, resultat!, soldes)).toBe(true);
+
+    const apresPaiement = [...soldes, { jour: "2027-01-20", detteCentimes: 0 },
+      { jour: "2027-01-25", detteCentimes: 46000 }];
+    const nouveau = signalementAideLogement(jour, apresPaiement);
+    expect(verificationTransitionImpayes(jour, nouveau!, apresPaiement)).toBe(false);
+  });
+
   it("propose des soldes nets modifiables et ne compte pas deux fois la CAF", () => {
     const termes = [{ periode: "2026-10-01", date_echeance: "2026-10-05", montant_du: 600 }, { periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 600 }];
     const paiements = [

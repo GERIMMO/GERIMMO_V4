@@ -8699,3 +8699,14 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   581 migrations) ; test `conservation-prospection-base` (B2) qui tombe chaque soir d'hiver de 22 h à 23 h UTC (heure
   d'été huit mois plus tôt) — attendu corrigé, reproduit avant et vert après.
 
+## [2026-11-29] audit | Relecture des PR #378 (suites locataire) et #367 (CAF) de Codex
+
+- Compte rendu de Codex transmis par le dirigeant. Deux relectures indépendantes, sur des bases de test à part.
+- PR #378 : non fusionnable. Régression (loyers déjà retenus sur un dépôt soldé réclamés de nouveau, 1 920 € dans le cas
+  joué) ; époux et partenaires de PACS sous-comptés (640 € au lieu de 1 920 €) — consigne fausse de la troisième relecture,
+  corrigée d'après [[Bail]] ; borne absente hors de l'accueil historique. Sécurité tenue.
+- PR #367 : non fusionnable en l'état. Une aide supérieure au dû d'un terme réduit ensuite (fin de bail proratisée) disparaît :
+  l'échéancier dit 600 €, le décompte 490 € ; quatre mutations du calcul passent les tests. Cas de référence et sécurité tenus.
+- Essai de fusion à blanc des trois PR (#367, #377, #378) : 583 migrations dans l'ordre, retours du lot verts.
+- Message de corrections : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Quatrième relecture ».
+

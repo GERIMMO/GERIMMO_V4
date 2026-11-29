@@ -247,3 +247,66 @@ Relecture de la PR #372 par Claude (tête aaaebb50) : fusionnable, pas de faille
 
 Ensuite, rebase de #367 sur main (ordre du manifeste : 20261127210000, 20261128053102, 20261129102500). La PR #377 de Claude ajoutera 20261129120000 et 20261129130000 après. CI verte au premier passage.
 ```
+
+## Quatrième relecture (29/11, nuit) — PR #378 (tête `e1454dd6`) et PR #367 (tête `a77cc421`)
+
+Verdict : **aucune des deux n'est fusionnable en l'état**. La sécurité tient dans les deux ; les blocages sont des montants
+(PR #378 : loyers déjà retenus sur le dépôt réclamés une seconde fois, époux et partenaires de PACS sous-comptés ; PR #367 :
+aide supérieure au dû d'un terme qui disparaît, tests qui ne fixent pas les règles). Deux relecteurs indépendants, chacun sur
+sa base de test ; constats reproduits en transactions annulées. Le point 2 de la PR #378 vient d'une consigne fausse de la
+troisième relecture (« ou à date_depart sans solidarité »).
+
+Essai de fusion à blanc des PR #367, #377 et #378 : pas de conflit de fond ; 583 migrations rejouées dans l'ordre sur une base
+neuve ; tous les retours du lot passent. Seul `tests/retours-lot-publication-registre.test.ts` est à ajuster par le dernier à
+fusionner (borne du lot, liste, deux compteurs).
+
+Message pour Codex :
+
+```
+Relecture de Claude (relecteurs indépendants, bases de test à part) des PR #378 (tête e1454dd6) et #367 (tête a77cc421). Aucune des deux n'est fusionnable en l'état. La sécurité tient dans les deux ; les blocages sont des montants.
+
+PR #378 — suites locataire
+
+1. (Bloquant, régression) mon_reste_du_historique_locataire lit etat_loyers_bail_brut et perd la règle « au décompte » de mon_echeancier_locataire. Bail terminé, 3 termes impayés, restitution du dépôt au statut « finalise » : avant la PR le total était 0, il vaut maintenant 1 920 €, affiché à côté de la carte du dépôt qui les a déjà retenus. Touche tout ancien locataire, pas seulement les colocataires. Attendu : ne rien compter pour un bail dont la restitution est finalisée (même règle que l'échéancier). Test en base, et assertion dans l'étape « accueil-apres-depart ».
+
+2. (Bloquant — la consigne précédente de Claude était fausse sur ce point) coalesce(date_solidarite_fin, date_depart) : l'application n'enregistre « départ sans fin de solidarité » que pour un bail « mariés ou pacsés », où cela veut dire « pas de fin » (enregistrer_depart_colocataire ; wiki Bail, « Solidarité et case mariés ou pacsés » ; reception-loyer.ts:124). Résultat : 640 € au lieu de 1 920 €. Attendu : fin de solidarité absente = aucune borne. Corriger le test qui fige 640 pour ce cas.
+
+3. (Important) La borne n'existe que sur l'accueil « historique ». Parti du bail A avec un bail B actif : la tuile « Loyer restant à régler » (page.tsx:109 et :560) affiche 2 420 € (tout A, dont les 640 € échus après la fin de solidarité, plus B) et « Mes paiements » (loyers/page.tsx:170) liste ces termes « Reste à régler ». Attendu : même borne sur la tuile ; dans « Mes paiements », marquer les termes échus après la fin de l'engagement.
+
+4. (Important) Avec un bail B en préparation, mon_dernier_bail_locataire rend B : les états des lieux et le décompte du bail A disparaissent de l'espace (1 → 0, reproduit). Attendu : l'historique du bail A reste accessible pendant la préparation de B.
+
+5. (À borner) N'importe quel brouillon rouvre les droits, quel que soit son âge : un brouillon daté de deux ans avant le départ suffit (reproduit). Attendu : seulement une préparation postérieure au départ.
+
+6. (Mineur) layout.tsx:98 : une erreur de lecture masque « Urgence » pour tous les locataires ; en cas d'erreur, garder le bouton. Le retour arrière (ligne 5) teste l'autre fonction.
+
+7. Tests : trois mutations passent (garant au lieu de colocataire sur le brouillon ; bail « termine » qui rouvre ; filtre de statut retiré) ; ux-locataire-priorites.test.ts:85-86 obtient 640 des deux sources, il ne dit pas laquelle la page lit.
+
+8. Texte : « Loyers » inclut les charges ; « où vous étiez engagé » affirme trop. Écrire « Loyers et charges restant dus (montant indicatif) ».
+
+PR #367 — CAF
+
+1. (Bloquant, argent) Une aide supérieure au dû d'un terme disparaît (20261129102500_mois_versement_caf.sql:71 et :83). Cas : octobre 600 € impayé, CAF 210 € pour novembre, puis fin de bail le 05/11 qui ramène novembre à 100 €. Reçu 210, couvert 100 : l'échéancier (écran locataire, dette_echue_bail, relances) dit 600 € de dette, le décompte de sortie (montants_reels_bail) dit 490 €, et l'écran du bail affiche « Reste dû 490 » au-dessus de lignes qui totalisent 600. Sans la migration : 490 partout. Attendu : l'excédent (versé − aide retenue) rejoint le reliquat libre, ou une ligne « trop-perçu CAF à régulariser ». Test avec un dernier mois proratisé.
+
+2. (Bloquant, tests) Quatre mutations passent caf-mois-base et les tests d'action : priorité au mois CAF retirée (:193) ; plafond de couverture retiré (:212, celui que la seconde relecture exigeait) ; aide non plafonnée au dû (:71) ; garde de fin de bail retirée (:26). À couvrir aussi : suppression après capture, terme réduit après la CAF, locataire qui a tout payé puis CAF, mélange ancien et nouveau, passage d'année.
+
+3. (Important) fenetre-lot.tsx:722 : « Ce bouton enregistre un virement » est faux, FormulairePartiel n'envoie pas de mode (NULL enregistré). Corriger le texte ou envoyer le mode.
+
+4. (Important) Versements CAF déjà enregistrés : ils gardent un mois vide, sans moyen de le rattacher (ni droit de modification, ni fonction) ; supprimer puis ressaisir écrit une contre-passation datée du jour, qui déplace des paiements d'une année fiscale à l'autre. Attendu : une fonction dédiée « rattacher ce versement à un mois ».
+
+5. (Important) actions-attendues.ts:299 additionne encore tous les encaissements : avec 1 200 € échus et une CAF de 210 € rattachée à un terme non échu, l'accueil dirait 990 € et le bail 1 200 €.
+
+6. (À revoir) L'encadré de signalement s'ouvre chaque mois où la CAF est attendue (loyer 900, locataire 440, CAF 460 en attente : constitution au 01/02, échéance au 01/04/2027 pour un locataire à jour).
+
+7. (À revoir) Une quittance déjà envoyée change sans trace (octobre « reçu 600 » devient 390 + 210) : le montant ne change pas, email_envoye_at n'est pas remis à zéro.
+
+8. Textes : quittance.ts:217 « pour le compte de » se lit comme des fonds détenus pour le locataire, écrire « au titre du loyer dû par… » ; « à vérifier » ne dit pas par qui ; signalement-aide-logement.tsx:70-71 affirme une date limite sans règle ni source ; « CAF » est écrit en dur alors que la MSA existe ; fil-activite.tsx:123 dit « X a réglé » pour de l'argent de la CAF ; wiki RM-3.3.2 non mis à jour.
+
+9. À la publication : entre la migration et le code, toute saisie CAF est refusée (« Choisissez le mois couvert… ») ; c'est un refus propre, à annoncer dans la procédure.
+
+Ce qui tient (vérifié) : cas de référence correct (octobre 390 + 210, novembre 390 ; fiscal 600 et 390, non ventilé 0) ; 3 500 opérations aléatoires sans double compte ; aucun accès indu ; migrations et retours rejouables.
+
+Intégration : les trois PR (#367, #377, #378) se fusionnent à blanc sans conflit de fond ; 583 migrations dans l'ordre 20261127210000, 20261128053102, 20261129102500, 20261129120000, 20261129130000, 20261129140000, 20261129210823. Le dernier à fusionner met à jour tests/retours-lot-publication-registre.test.ts (borne du lot, liste, deux compteurs : 55 devient 59). Deux fragilités du contrôle automatique sont corrigées dans la PR #377 : port occupé entre deux étapes navigateur (e2e/local/liberer-port.mjs) et test conservation-prospection-base B2, qui tombe chaque soir d'hiver de 22 h à 23 h UTC.
+
+CI verte au premier passage sur chaque nouvelle tête.
+```
+

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  assemblerExercice, enchainerExercices, periodesRetenues, premiereAnneeChainee,
+  anneeDeDepart, anneeIncomplete, assemblerExercice, enchainerExercices, periodesRetenues, premiereAnneeChainee,
   type Classement, type EcritureLmnp, type ImmobilisationRattachee, type LotLmnp,
 } from "@/lib/lmnp/recapitulatif";
 
@@ -29,13 +29,28 @@ describe("loyers acquis", () => {
     expect(d.loyersAcquisCents).toBe(650_00 * 6);
   });
 
-  it("régularisation facturée : ajoutée ; remboursée : retranchée", () => {
-    const d = assembler([lot()], douze("100.00"), [
+  it("régularisation annuelle : écart provisions − charges réelles, rattaché à l'année de son émission ; encaissements du plan non recomptés", () => {
+    const regularisations = [
+      { lotId: "lot-a", dateEmission: "2026-03-15", ecartCents: 30_000 },
+      { lotId: "lot-a", dateEmission: "2026-04-01", ecartCents: -20_000 },
+      { lotId: "lot-a", dateEmission: "2025-03-15", ecartCents: 99_900 },
+    ];
+    const d = assemblerExercice(2026, [lot()], douze("100.00"), [
       ecriture({ categorie: "regularisation_charges", sens: "recette", montant: "80.00" }),
       ecriture({ categorie: "Régularisation des charges", sens: "depense", montant: "30.00" }),
-    ]);
-    expect(d.loyersAcquisCents).toBe(120_000 + 8_000 - 3_000);
+    ], unLotParBien, new Map(), regularisations);
+    expect(d.loyersAcquisCents).toBe(120_000 - 30_000 + 20_000);
     expect(d.chargesBienCents).toBe(0);
+  });
+
+  it("un bail meublé qui finit le 15 juin et un bail nu qui commence le 16 ne se mêlent pas", () => {
+    const appels = [
+      { lotId: "lot-a", periode: "2026-06-01", montantDu: "325.00", bailDebut: "2025-01-01", bailFin: "2026-06-15" },
+      { lotId: "lot-a", periode: "2026-06-01", montantDu: "300.00", bailDebut: "2026-06-16", bailFin: null },
+      { lotId: "lot-a", periode: "2026-07-01", montantDu: "600.00", bailDebut: "2026-06-16", bailFin: null },
+    ];
+    const d = assembler([lot({ periodesMeublees: [{ debut: "2026-01-01", fin: "2026-06-15" }] })], appels);
+    expect(d.loyersAcquisCents).toBe(32_500);
   });
 
   it("reprise d'un bail en cours : les loyers d'avant la date de suivi manquent, c'est dit", () => {
@@ -151,6 +166,20 @@ describe("enchaînement des exercices", () => {
     })!;
     expect(r[0].dotationsCents).toBe(0);
     expect(r[0].alertes.join(" ")).toMatch(/n'est pas retenu en meublé pour 2026/);
+  });
+
+  it("une année dont les loyers ne sont suivis qu'en partie (reprise d'un bail) n'entre pas dans la chaîne", () => {
+    const repris = lot({ loyersSuivisDepuis: ["2025-11-01"], periodesMeublees: [{ debut: "2025-01-01", fin: "2025-12-31" }] });
+    expect(anneeIncomplete([repris], 2025)).toBe(true);
+    expect(anneeIncomplete([lot({ loyersSuivisDepuis: ["2025-11-01"] })], 2026)).toBe(false);
+    expect(premiereAnneeChainee(2026, () => "reel", a => !anneeIncomplete([{ ...repris, periodesMeublees: [{ debut: `${a}-01-01`, fin: `${a}-12-31` }] }], a))).toBe(2026);
+  });
+
+  it("les reports saisis ancrent le départ, sans limite d'ancienneté ; sinon la remontée par défaut", () => {
+    expect(anneeDeDepart(2037, [2026], 2030)).toBe(2026);
+    expect(anneeDeDepart(2026, [2024, 2027], 2025)).toBe(2024);
+    expect(anneeDeDepart(2026, [2027], 2025)).toBe(2025);
+    expect(anneeDeDepart(2026, [], 2026)).toBe(2026);
   });
 
   it("la chaîne ne remonte qu'aux années au réel connues de Gerimmo (pas de stock fantôme)", () => {

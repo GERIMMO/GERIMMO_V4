@@ -189,6 +189,9 @@ begin
     raise exception 'Accès refusé';
   end if;
   if p_classement is null or p_classement not in ('charge','immobilisation') then raise exception 'Classement invalide'; end if;
+  if piece.sens is distinct from 'depense' or piece.contre_ecriture_de is not null then
+    raise exception 'Seule une dépense du livre se classe (une annulation suit sa pièce)';
+  end if;
   select * into precedent from public.lmnp_classements_ecritures where ecriture_id = p_ecriture order by version desc limit 1;
   if precedent.classement is not distinct from p_classement then return precedent.id; end if;
   insert into public.lmnp_classements_ecritures(organization_id, ecriture_id, classement, version, auteur)
@@ -268,7 +271,8 @@ begin
   if p_differes_cents is null or p_differes_cents < 0 or p_differes_cents > 100000000000 then raise exception 'Montant invalide'; end if;
   if p_deficits is null or jsonb_typeof(p_deficits) <> 'array' or jsonb_array_length(p_deficits) > 10 then raise exception 'Déficits invalides'; end if;
   for d in select value from jsonb_array_elements(p_deficits) loop
-    if jsonb_typeof(d->'annee') <> 'number' or jsonb_typeof(d->'montant_cents') <> 'number'
+    if jsonb_typeof(d) is distinct from 'object' or not (d ? 'annee') or not (d ? 'montant_cents')
+       or jsonb_typeof(d->'annee') is distinct from 'number' or jsonb_typeof(d->'montant_cents') is distinct from 'number'
        or (d->>'annee')::numeric <> trunc((d->>'annee')::numeric) or (d->>'montant_cents')::numeric <> trunc((d->>'montant_cents')::numeric)
        or (d->>'annee')::integer not between p_annee - 10 and p_annee - 1
        or (d->>'montant_cents')::bigint not between 1 and 100000000000

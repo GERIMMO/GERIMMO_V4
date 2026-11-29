@@ -5,9 +5,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { estSociete } from "@/lib/profil-fiscal";
 import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { baseMicroBicCents, type ConventionJours } from "./amortissements";
-import { lireDonneesLmnp, lireProfilsFiscaux, lotsDeLAnnee, type DetenteurLmnp, type DonneesLmnp, type ReportsInitiaux } from "./lecture";
+import { lireAnneesReports, lireDonneesLmnp, lireProfilsFiscaux, lotsDeLAnnee, type DetenteurLmnp, type DonneesLmnp, type ReportsInitiaux } from "./lecture";
 import { ABATTEMENT_MICRO_BIC_MEUBLE, parametreAnnee, PRELEVEMENTS_SOCIAUX_LMNP, SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, type ParametreDate } from "./parametres";
-import { assemblerExercice, enchainerExercices, premiereAnneeChainee, type ExerciceCalcule, type LigneAVerifier } from "./recapitulatif";
+import { anneeDeDepart, anneeIncomplete, assemblerExercice, enchainerExercices, premiereAnneeChainee, type ExerciceCalcule, type LigneAVerifier } from "./recapitulatif";
 
 export type CalculLmnp =
   | { etat: "societe" }
@@ -35,9 +35,11 @@ export async function calculerLmnp(supabase: SupabaseClient, orgId: string, pers
   if (estSociete(personne.qualite) || profils?.get(annee)?.imposition === "is") return { etat: "societe" };
   if (!profils) return { etat: "erreur", message: "Impossible de lire le profil fiscal de ce propriétaire. Rechargez la page." };
   const regime = (a: number) => profils.get(a)?.locationMeublee ?? null;
-  // Lecture bornée aux années que le profil dit « au réel » ; le calcul s'arrête ensuite à la première année sans loyers
-  // connus de Gerimmo (aucun stock différé reconstitué sur des années inconnues).
-  const lue = await lireDonneesLmnp(supabase, orgId, personne.id, premiereAnneeChainee(annee, regime, () => true), annee);
+  const anneesReports = await lireAnneesReports(supabase, orgId, personne.id);
+  if (!anneesReports) return { etat: "erreur", message: "Impossible de lire les reports saisis. Rechargez la page." };
+  // Départ : les reports saisis par le loueur (au 1er janvier de leur année), sinon les années « au réel » du profil où
+  // Gerimmo a des loyers complets. Aucun stock différé reconstitué sur des années inconnues ou incomplètes.
+  const lue = await lireDonneesLmnp(supabase, orgId, personne.id, anneeDeDepart(annee, anneesReports, premiereAnneeChainee(annee, regime, () => true)), annee);
   if (!lue.ok) return { etat: "erreur", message: lue.message };
   const lecture: DonneesLmnp = lue;
 
@@ -45,13 +47,14 @@ export async function calculerLmnp(supabase: SupabaseClient, orgId: string, pers
     const lots = new Set(lotsDeLAnnee(lecture, a).map(l => l.id));
     return lecture.appels.some(x => x.periode.startsWith(String(a)) && lots.has(x.lotId));
   };
-  const debut = premiereAnneeChainee(annee, regime, aDesLoyers);
+  const debut = anneeDeDepart(annee, anneesReports, premiereAnneeChainee(annee, regime, a => aDesLoyers(a) && !anneeIncomplete(lotsDeLAnnee(lecture, a), a)));
+  const horsReel = Array.from({ length: annee - debut }, (_, i) => debut + i).filter(a => regime(a) !== "reel");
   const reports = lecture.reports.get(debut) ?? null;
   const chargesActivite = (a: number) => lecture.chargesActivite.filter(x => x.annee === a).reduce((s, x) => s + x.montantCents, 0);
   const calcul = enchainerExercices({
     debut, fin: annee, convention, immobilisations: lecture.registre, chargesActiviteCents: chargesActivite,
     reportsInitiaux: reports ? { amortissementsDifferesCents: reports.amortissementsDifferesCents, deficits: reports.deficits } : undefined,
-    donnees: a => assemblerExercice(a, lotsDeLAnnee(lecture, a), lecture.appels, lecture.ecritures, lecture.lotsParBien, lecture.classements),
+    donnees: a => assemblerExercice(a, lotsDeLAnnee(lecture, a), lecture.appels, lecture.ecritures, lecture.lotsParBien, lecture.classements, lecture.regularisations),
   });
   const regimeAnnee = regime(annee);
   const avisRegime = regimeAnnee === "reel" ? null
@@ -63,7 +66,11 @@ export async function calculerLmnp(supabase: SupabaseClient, orgId: string, pers
     etat: "ok", lecture, debut, reports, chargesActivite, calcul, courant, avisRegime,
     autresReports: [...lecture.reports.keys()].filter(a => a !== debut),
     indivision: normaliserQualiteBailleur(personne.qualite) === "Indivision (personnes physiques)",
-    alertes: [...new Set((calcul ?? []).flatMap(x => x.alertes.map(a => x.donnees.annee === annee ? a : `${x.donnees.annee} : ${a}`)))],
+    alertes: [...new Set([
+      ...(horsReel.length ? [`Le calcul part de vos reports au 1er janvier ${debut}, mais votre profil fiscal n'indique pas le réel pour ${horsReel.join(", ")}.`] : []),
+      ...(normaliserQualiteBailleur(personne.qualite) === "Indivision (personnes physiques)" ? ["Indivision : ce résultat est celui de l'indivision ; chaque indivisaire déclare sa part, avec son comptable."] : []),
+      ...(calcul ?? []).flatMap(x => x.alertes.map(a => x.donnees.annee === annee ? a : `${x.donnees.annee} : ${a}`)),
+    ])],
     aVerifier: (calcul ?? []).flatMap(x => [...x.donnees.aClasser, ...x.donnees.aRepartir]),
     prelevements: parametreAnnee(PRELEVEMENTS_SOCIAUX_LMNP, annee),
     seuilMicro: parametreAnnee(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, annee),

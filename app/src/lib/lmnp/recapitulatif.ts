@@ -3,9 +3,11 @@
 // Pur et testable : reçoit les logements du détenteur, les appels de loyer et les écritures du livre, rend les montants
 // de l'année et ce qui reste à vérifier. Aucun montant n'est deviné : ce qui ne se rattache pas sans doute est listé.
 //
-// - Loyers acquis = loyers courus (art. 38, 2 bis CGI) : appels de loyer des mois qui chevauchent une période retenue
-//   (loyer et provisions de charges : dépenses mises à la charge du locataire, BOI-BIC-AMT-20-40-10-20, § 50), plus les
-//   régularisations de charges facturées (moins celles remboursées).
+// - Loyers acquis = loyers courus (art. 38, 2 bis CGI) : appels de loyer dont la période du bail, dans le mois, chevauche
+//   une période retenue (loyer et provisions de charges : dépenses mises à la charge du locataire,
+//   BOI-BIC-AMT-20-40-10-20, § 50), corrigés des régularisations annuelles de charges (écart provisions − charges
+//   réelles, rattaché à l'année de son émission ; rattachement à confirmer avec le comptable). Les encaissements d'un
+//   plan de régularisation sont de la trésorerie : ils ne comptent pas une seconde fois.
 // - Charges du bien : dépenses du livre sur les périodes retenues. Ne sont jamais des charges : dépôt de garantie,
 //   trop-perçu restitué (loyer rendu, jamais acquis), reversement. Les travaux et achats de mobilier sont « à classer »
 //   par le loueur (charge de l'année ou élément du registre) ; tant qu'ils ne le sont pas, ils ne sont pas comptés.
@@ -32,7 +34,10 @@ export type LotLmnp = {
   loyersSuivisDepuis: string[];
 };
 
-export type AppelLmnp = { lotId: string; periode: string; montantDu: number | string };
+export type AppelLmnp = { lotId: string; periode: string; montantDu: number | string; bailDebut?: string | null; bailFin?: string | null };
+
+/** Régularisation annuelle des charges d'un bail : écart = provisions − charges réelles (positif : dû au locataire). */
+export type RegularisationLmnp = { lotId: string; dateEmission: string; ecartCents: number };
 
 export type EcritureLmnp = {
   id: string;
@@ -79,6 +84,7 @@ export type DonneesExercice = {
 const centimes = (v: number | string) => Math.round(Number(v) * 100);
 const normaliser = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().replace(/[\s-]+/g, "_");
 const JAMAIS_CHARGES = new Set(["depot_garantie", "trop_percu_restitue", "reversement"]);
+/** Encaissements d'un plan de régularisation : déjà comptés par la régularisation elle-même (voir l'en-tête). */
 const REGULARISATIONS = new Set(["regularisation_charges", "regularisation_des_charges"]);
 /** Catégories qui désignent des travaux ou du mobilier, mot entier seulement (« immeuble » n'est pas « meuble »). */
 const IMMOBILISABLE = /(^|_)(travaux|mobilier|meubles?|equipements?|electromenager|ameublement)(_|$)/;
@@ -89,6 +95,14 @@ function dernierJourDuMois(periode: string): string {
 }
 const chevauche = (debut: string, fin: string, periodes: PeriodeMeublee[]) => periodes.some(p => p.debut <= fin && debut <= p.fin);
 const dans = (date: string, periodes: PeriodeMeublee[]) => periodes.some(p => p.debut <= date && date <= p.fin);
+
+/** L'année est incomplète dans Gerimmo si le suivi des loyers d'un lot retenu commence après le début de sa période. */
+export function anneeIncomplete(lots: LotLmnp[], annee: number): boolean {
+  return lots.some(lot => {
+    const { periodes } = periodesRetenues(lot, annee);
+    return periodes.length > 0 && lot.loyersSuivisDepuis.some(d => d > periodes[0].debut && d <= `${annee}-12-31`);
+  });
+}
 
 /** Périodes où le lot compte pour le LMNP du détenteur dans l'année : régime meublé, détention à 100 %. */
 export function periodesRetenues(lot: LotLmnp, annee: number): { periodes: PeriodeMeublee[]; alertes: string[] } {
@@ -142,7 +156,7 @@ function couvreLAnnee(periodes: PeriodeMeublee[], annee: number): boolean {
   return curseur > `${annee}-12-31`;
 }
 
-export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelLmnp[], ecritures: EcritureLmnp[], lotsParBien: Map<string, number>, classements: Map<string, Classement> = new Map()): DonneesExercice {
+export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelLmnp[], ecritures: EcritureLmnp[], lotsParBien: Map<string, number>, classements: Map<string, Classement> = new Map(), regularisations: RegularisationLmnp[] = []): DonneesExercice {
   const alertes = new Set<string>();
   const retenus = new Map<string, PeriodeMeublee[]>();
   const partiels: string[] = [];
@@ -161,7 +175,15 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
     if (!periodes || !a.periode.startsWith(String(annee))) continue;
     const montant = centimes(a.montantDu);
     if (!Number.isSafeInteger(montant) || montant < 0) { alertes.add("Un appel de loyer porte un montant illisible : il n'est pas compté."); continue; }
-    if (chevauche(a.periode, dernierJourDuMois(a.periode), periodes)) loyers += montant;
+    // La part du mois couverte par CE bail : un bail meublé qui finit le 15 et un bail nu qui commence le 16 ne se mêlent pas.
+    const debutMois = a.bailDebut && a.bailDebut > a.periode ? a.bailDebut : a.periode;
+    const finMois = a.bailFin && a.bailFin < dernierJourDuMois(a.periode) ? a.bailFin : dernierJourDuMois(a.periode);
+    if (debutMois <= finMois && chevauche(debutMois, finMois, periodes)) loyers += montant;
+  }
+  for (const r of regularisations) {
+    if (!r.dateEmission.startsWith(String(annee)) || !retenus.has(r.lotId)) continue;
+    if (!Number.isSafeInteger(r.ecartCents)) { alertes.add("Une régularisation de charges porte un montant illisible : elle n'est pas comptée."); continue; }
+    loyers -= r.ecartCents;
   }
 
   let charges = 0, enImmobilisation = 0;
@@ -192,11 +214,7 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
     }
     if (!dans(e.datePiece, retenus.get(lotId)!)) continue;
 
-    if (REGULARISATIONS.has(categorie)) {
-      // Régularisation facturée au locataire : acquise ; remboursée : vient en moins des sommes acquises.
-      loyers += sens === "recette" ? signe * brut : -signe * brut;
-      continue;
-    }
+    if (REGULARISATIONS.has(categorie)) continue;
     if (sens !== "depense") continue;
     const classement = classements.get(piece);
     if (classement === "immobilisation") { enImmobilisation++; continue; }
@@ -273,11 +291,20 @@ export function enchainerExercices(params: {
  * location meublée et que Gerimmo a des loyers pour l'année. Jamais avant : un stock d'amortissements différés ne se
  * reconstitue pas sur des années inconnues (passage du micro au réel, reprise : mémo § 2.10 et § 7.9).
  */
-export function premiereAnneeChainee(annee: number, regimeMeuble: (a: number) => string | null, aDesLoyers: (a: number) => boolean, limite = 10): number {
+export function premiereAnneeChainee(annee: number, regimeMeuble: (a: number) => string | null, anneeUtilisable: (a: number) => boolean, limite = 10): number {
   let debut = annee;
   for (let a = annee - 1; a >= annee - limite; a--) {
-    if (regimeMeuble(a) !== "reel" || !aDesLoyers(a)) break;
+    if (regimeMeuble(a) !== "reel" || !anneeUtilisable(a)) break;
     debut = a;
   }
   return debut;
+}
+
+/**
+ * Point de départ retenu : la dernière année (au plus celle affichée) pour laquelle le loueur a saisi ses reports — ils
+ * valent au 1er janvier de cette année, sans limite d'ancienneté ; à défaut, la remontée de `premiereAnneeChainee`.
+ */
+export function anneeDeDepart(annee: number, anneesAvecReports: number[], parDefaut: number): number {
+  const ancrages = anneesAvecReports.filter(a => a <= annee);
+  return ancrages.length ? Math.max(...ancrages) : parDefaut;
 }

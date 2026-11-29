@@ -9,7 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireToutesLesPages, type PageLue } from "@/lib/lecture-complete";
 import { lireParIdentifiants, TAILLE_PAQUET_IDENTIFIANTS } from "@/lib/lectures-fiscales";
 import type { DeficitReporte, NatureImmobilisation } from "./amortissements";
-import type { AppelLmnp, Classement, EcritureLmnp, ImmobilisationRattachee, LotLmnp, PeriodeMeublee } from "./recapitulatif";
+import type { AppelLmnp, Classement, EcritureLmnp, ImmobilisationRattachee, LotLmnp, PeriodeMeublee, RegularisationLmnp } from "./recapitulatif";
 
 export type DetenteurLmnp = { id: string; nom: string; qualite: string | null };
 export type ProfilAnnee = { imposition: string; locationMeublee: string };
@@ -28,6 +28,7 @@ export type DonneesLmnp = {
   /** Reports d'avant Gerimmo saisis par le loueur, par première année calculée (dernière version). */
   reports: Map<number, ReportsInitiaux>;
   chargesActivite: ChargeActivite[];
+  regularisations: RegularisationLmnp[];
 };
 export type LectureLmnp = ({ ok: true } & DonneesLmnp) | { ok: false; message: string };
 
@@ -54,6 +55,13 @@ export async function lireDetenteurs(supabase: SupabaseClient, orgId: string): P
   if (personnes.error || personnes.tronquee) return null;
   return (personnes.data ?? []).map(p => ({ id: p.id as string, nom: p.nom as string, qualite: (p.qualite as string | null) ?? null }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+
+/** Les années pour lesquelles le loueur a saisi ses reports ; null si la lecture échoue. */
+export async function lireAnneesReports(supabase: SupabaseClient, orgId: string, personId: string): Promise<number[] | null> {
+  const { data, error } = await supabase.from("lmnp_reports_initiaux").select("annee").eq("organization_id", orgId).eq("person_id", personId).limit(1000);
+  if (error || !data || data.length >= 1000) return null;
+  return [...new Set(data.map(r => Number(r.annee)))];
 }
 
 /** Profil fiscal du détenteur par année (dernière version) ; null si la lecture échoue. */
@@ -84,7 +92,7 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
   const [exercices, baux, registre, reportsLus, chargesLues] = await Promise.all([
     lireParIdentifiants(lotIds, paquet => supabase.from("fiscal_exercices_lots").select("lot_id, annee, version, periodes")
       .eq("organization_id", orgId).in("lot_id", paquet).gte("annee", debut).lte("annee", fin).order("version", { ascending: false })),
-    lireParIdentifiants(lotIds, paquet => supabase.from("baux").select("id, lot_id, date_fin, loyers_suivis_depuis").eq("organization_id", orgId).in("lot_id", paquet)),
+    lireParIdentifiants(lotIds, paquet => supabase.from("baux").select("id, lot_id, date_debut, date_fin, loyers_suivis_depuis").eq("organization_id", orgId).in("lot_id", paquet)),
     lireToutesLesPages<Record<string, unknown>>((a, b) => supabase.from("lmnp_immobilisations")
       .select("id, person_id, lot_id, nature, libelle, valeur_cents, acquis_le, mise_en_service, duree_annees, sortie_le", { count: "exact" })
       .eq("organization_id", orgId).eq("person_id", personId).is("retiree_le", null).order("id").range(a, b), l => String(l.id)),
@@ -117,7 +125,7 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
     periodesParAnnee.set(x.annee, parLot);
   }
 
-  const lotDuBail = new Map((baux.data ?? []).map(b => [b.id as string, { lot: b.lot_id as string, fin: b.date_fin as string | null }]));
+  const lotDuBail = new Map((baux.data ?? []).map(b => [b.id as string, { lot: b.lot_id as string, debut: b.date_debut as string | null, fin: b.date_fin as string | null }]));
   const appelsLus = await lirePaquetsPagines<{ id: string; bail_id: string; periode: string; montant_du: number | string }>([...lotDuBail.keys()], (paquet, a, b) => supabase.from("appels_loyer")
     .select("id, bail_id, periode, montant_du", { count: "exact" }).eq("organization_id", orgId).in("bail_id", paquet)
     .gte("periode", debutDate).lte("periode", finDate).order("id").range(a, b), l => l.id);
@@ -127,7 +135,17 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
     const bail = lotDuBail.get(a.bail_id);
     if (!bail) return [];
     const nonDu = bail.fin && a.periode.slice(0, 7) > bail.fin.slice(0, 7);
-    return [{ lotId: bail.lot, periode: a.periode, montantDu: nonDu ? 0 : a.montant_du }];
+    return [{ lotId: bail.lot, periode: a.periode, montantDu: nonDu ? 0 : a.montant_du, bailDebut: bail.debut, bailFin: bail.fin }];
+  });
+
+  const regularisationsLues = await lirePaquetsPagines<{ id: string; bail_id: string; ecart: number | string; date_emission: string | null; created_at: string }>([...lotDuBail.keys()], (paquet, a, b) => supabase.from("regularisations_charges")
+    .select("id, bail_id, ecart, date_emission, created_at", { count: "exact" }).eq("organization_id", orgId).in("bail_id", paquet).order("id").range(a, b), l => l.id);
+  if (!regularisationsLues) return echec("les régularisations de charges");
+  const regularisations: RegularisationLmnp[] = regularisationsLues.flatMap(r => {
+    const bail = lotDuBail.get(r.bail_id);
+    const date = r.date_emission ?? r.created_at?.slice(0, 10);
+    if (!bail || !date || date < debutDate || date > finDate) return [];
+    return [{ lotId: bail.lot, dateEmission: date, ecartCents: Math.round(Number(r.ecart) * 100) }];
   });
 
   type LigneJournal = { id: string; lot_id: string | null; bien_id: string | null; categorie: string | null; sens: string; montant: number | string; date_piece: string; contre_ecriture_de: string | null; libelle: string | null };
@@ -160,7 +178,7 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
   });
 
   return {
-    ok: true, lots, lotsParBien, periodesParAnnee, appels, ecritures, classements, reports,
+    ok: true, lots, lotsParBien, periodesParAnnee, appels, ecritures, classements, reports, regularisations,
     chargesActivite: chargesLues.lignes.map(c => ({ id: c.id, annee: c.annee, libelle: c.libelle, montantCents: Number(c.montant_cents) })),
     registre: registre.lignes.map(r => ({
       id: String(r.id), personId: String(r.person_id), lotId: String(r.lot_id), lotNom: infos.get(String(r.lot_id))?.nom ?? "Logement",

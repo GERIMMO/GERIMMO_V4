@@ -133,6 +133,10 @@ describe.skipIf(!url)("LMNP au réel : registre des immobilisations", () => {
     await db.query("select public.classer_ecriture_lmnp($1,'immobilisation')", [piece]);
     expect((await db.query("select version, classement from lmnp_classements_ecritures order by version")).rows).toEqual([{ version: 1, classement: "charge" }, { version: 2, classement: "immobilisation" }]);
     expect(await refus("select public.classer_ecriture_lmnp($1,'autre')", [piece])).toMatch(/Classement invalide/);
+    await admin();
+    const recette = (await db.query("insert into ecritures(organization_id,lot_id,categorie,sens,montant,date_piece,libelle) values($1,$2,'loyer','recette',650,'2026-05-02','TEST loyer') returning id", [org, lot])).rows[0].id;
+    await as(owner);
+    expect(await refus("select public.classer_ecriture_lmnp($1,'charge')", [recette])).toMatch(/Seule une dépense/);
     expect(await refus("select public.classer_ecriture_lmnp($1,'charge')", [etrangere])).toMatch(/Accès refusé/);
     expect(await refus("insert into lmnp_classements_ecritures(organization_id,ecriture_id,classement,version,auteur) values($1,$2,'charge',9,$3)", [org, piece, owner])).toMatch(/permission denied/);
     await as(other);
@@ -149,7 +153,7 @@ describe.skipIf(!url)("LMNP au réel : registre des immobilisations", () => {
     expect(a.rows[0].id).toBe(b.rows[0].id);
     await db.query(REPORTS, [personne, 150000, JSON.stringify([]), "Correction du comptable"]);
     expect((await db.query("select version, amortissements_differes_cents d from lmnp_reports_initiaux order by version")).rows).toEqual([{ version: 1, d: "120000" }, { version: 2, d: "150000" }]);
-    for (const deficits of [[{ annee: 2015, montant_cents: 1 }], [{ annee: 2026, montant_cents: 1 }], [{ annee: 2024, montant_cents: 1 }, { annee: 2024, montant_cents: 2 }], [{ annee: 2024.5, montant_cents: 1 }], [{ annee: 2024, montant_cents: 0 }]]) {
+    for (const deficits of [[{}], [5], ["x"], [null], [{ annee: 2024 }], [{ annee: 2015, montant_cents: 1 }], [{ annee: 2026, montant_cents: 1 }], [{ annee: 2024, montant_cents: 1 }, { annee: 2024, montant_cents: 2 }], [{ annee: 2024.5, montant_cents: 1 }], [{ annee: 2024, montant_cents: 0 }]]) {
       expect(await refus(REPORTS, [personne, 0, JSON.stringify(deficits), "Source vérifiée"])).toMatch(/dix précédentes/);
     }
     expect(await refus(REPORTS, [personne, 0, "[]", ""])).toMatch(/source/);

@@ -145,9 +145,13 @@ export function FormulaireChargeActivite({ orgId, personne, annee, desactive }: 
 }
 
 export function BoutonRetirerCharge({ orgId, id, libelle, desactive }: { orgId: string; id: string; libelle: string; desactive: boolean }) {
+  const [confirmer, setConfirmer] = useState(false);
   const [etat, action, enCours] = useActionState(retirerChargeActiviteLmnp.bind(null, orgId, id), {});
-  return <form action={action} className="inline">
-    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} »`}>Retirer</button>
-    {etat.erreur && <span role="alert" className="err ml-2">{etat.erreur}</span>}
+  if (!confirmer) return <button type="button" disabled={desactive} onClick={() => setConfirmer(true)} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} »`}>Retirer</button>;
+  return <form action={action} className="inline-flex flex-wrap items-center gap-2">
+    <span className="text-sm">Retirer ce frais du calcul ?</span>
+    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm font-medium underline">Confirmer</button>
+    <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 text-sm underline">Annuler</button>
+    {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
   </form>;
 }

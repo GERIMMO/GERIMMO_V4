@@ -151,3 +151,24 @@ it("export : propriétaire d'un autre espace introuvable, société refusée", a
   banc.db!.tables.persons[0].qualite = "SCI";
   expect((await exporter()).status).toBe(409);
 });
+
+it("reprise d'un bail en novembre 2025 : 2025 incomplète n'entre pas dans le calcul, aucun report fantôme", async () => {
+  const tables = banc.db!.tables;
+  tables.baux[0].loyers_suivis_depuis = "2025-11-01";
+  tables.appels_loyer.push(...["2025-11-01", "2025-12-01"].map((periode, i) => ({ ...org, id: `rep-${i}`, bail_id: "bail1", periode, montant_du: "650.00" })));
+  tables.fiscal_profils_detenteurs.push({ ...org, person_id: "p1", annee: 2025, version: 1, imposition: "ir", location_meublee: "reel" });
+  tables.fiscal_exercices_lots.push({ ...org, lot_id: "L1", annee: 2025, version: 1, periodes: [{ debut: "2025-01-01", fin: "2025-12-31", regime: "meuble", quote_part: 100 }] });
+  for (const i of [0, 1]) { tables.lmnp_immobilisations[i].mise_en_service = "2024-01-01"; tables.lmnp_immobilisations[i].acquis_le = "2024-01-01"; }
+  const t = await rendre();
+  expect(t).toMatch(/Calcul depuis 2026/);
+  expect(t).toMatch(/Amortissement déduit 3 500,00 €/);
+  expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
+});
+
+it("indivision : résultat de l'indivision signalé, sans estimation de prélèvements ni comparaison micro", async () => {
+  banc.db!.tables.persons[0].qualite = "Indivision (personnes physiques)";
+  const t = await rendre();
+  expect(t).toMatch(/ce résultat est celui de l'indivision/);
+  expect(t).not.toMatch(/Prélèvements sociaux estimés/);
+  expect(t).not.toMatch(/au micro-BIC, la base imposable/);
+});

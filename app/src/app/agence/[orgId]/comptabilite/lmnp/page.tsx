@@ -98,7 +98,7 @@ export default async function PageLmnp({ params, searchParams }: {
           {r.deficitExerciceCents > 0
             ? <Ligne libelle="Déficit de l'année (imputable sur vos revenus de meublé des 10 années suivantes)" valeur={c(r.deficitExerciceCents)} fort />
             : <Ligne libelle="Bénéfice imposable estimé" valeur={c(r.beneficeImposableCents)} fort />}
-          {prelevements && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
+          {prelevements && !indivision && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
         </dl>
         {!traverseeLectureSeule && <p><a className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/lmnp/export?${parametres(annee)}`}>Exporter pour mon comptable (CSV)</a></p>}
         {baseMicro !== null && !indivision && <p className="text-sm text-muted-foreground">

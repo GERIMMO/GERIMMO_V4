@@ -84,6 +84,7 @@ Les nouvelles datées (publications, décisions, contrôles) sont dans `log.md`,
 - [[Grille tarifaire]] — les prix : abonnement unique selon le nombre de biens actifs depuis le 11/11 (5,99 € par mois pour un bien) ; grille agences non publiée ; ventes fermées au 26/11.
 - [[Isolation multi-organisation]] — les données d'une organisation ne sont jamais visibles d'une autre : `organization_id` partout et RLS ; réécrite d'après le code le 26/11.
 - [[Le jour de référence est le jour de Paris]] — « aujourd'hui » est la date du calendrier à Paris, jamais le jour UTC ; convention du produit (14-16/10) ; restitution du dépôt : interprétation à ratifier.
+- [[Location meublée au réel (LMNP)]] — règles sourcées (lues le 29/11/2026) du meublé au réel : amortissement linéaire au prorata, plafond de l'art. 39 C et report sans limite, déficits sur 10 ans, micro-BIC 83 600 € en 2026, 18,6 % de prélèvements ; calcul en local, PLF 2027 à surveiller.
 - [[Machines à états et événements]] — huit machines à états (46 états) du cahier V3 : toute transition non listée est interdite, un état terminal n'a aucune sortie.
 - [[Mentions obligatoires du bail]] — modèle-type du décret n° 2015-587 et ses compléments ; contrat type et notice relus sur le texte fourni (non recontrôlé sur Légifrance), en production depuis le 25/11.
 - [[Notification et valeur probante]] — Gerimmo génère et suit, il ne notifie jamais ; une trace GED n'est pas une preuve ; cinq niveaux de preuve, de l'acte de commissaire de justice à la mise en ligne.

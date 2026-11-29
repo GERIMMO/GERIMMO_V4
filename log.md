@@ -8525,3 +8525,13 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Séance secrets du 29/11 : dépôt laissé public (« On reste public »), protection de `main` vérifiée, environnement
   `gerimmo-donnees` en préparation. Reste, après correction de la PR #366 par Codex : fusion, nouveau mot de passe de la
   base, suppression des anciens secrets du dépôt, sauvegarde relancée à la main.
+
+## [2026-11-29] ingest | Textes officiels du meublé au réel (LMNP) — mémo sourcé
+
+- Demande du dirigeant : « Oui, commence à la travailler en local » (aide au meublé au réel). Recherche des textes
+  officiels lus le 29/11/2026 (CGI, BOFiP, impots.gouv.fr) : `livrables/lmnp-20261129/MEMO-SOURCES.md`.
+- Nouvelle page [[Location meublée au réel (LMNP)]] ; [[Fiscalité]] corrigée : micro-BIC 83 600 € dès les revenus 2026
+  (77 700 € pour 2025) ; 18,6 % de prélèvements issus de la LFSS 2026, dès les revenus 2025.
+- Code local (non fusionné) : `app/src/lib/lmnp/amortissements.ts`, `parametres.ts`, 16 tests verts, lint et types OK.
+- Non lu : PLF 2027 (plafonnement annoncé par la presse), commentaire BOFiP de l'art. 150 VB III, contenu légal du
+  registre des immobilisations ; points à faire valider par un expert-comptable listés sur la page.

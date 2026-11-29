@@ -46,7 +46,8 @@ export function assemblerParcRenovation(lots: LotLu[], biens: BienLu[], dpe: Dpe
     const autresClasses = [...new Set(enVigueur.slice(1).map(x => x.classe_dpe).filter((c): c is string => Boolean(c) && c !== d?.classe_dpe))];
     return {
       lotId: lot.id, bienId: bien.id, meuble: Boolean(lot.meuble),
-      nom: !lot.nom.trim() || lot.nom === "Lot unique" ? bien.nom : `${bien.nom} — ${lot.nom}`,
+      // Essai navigateur du 29/11 : un logement qui porte le nom de son bien s'écrivait deux fois (« Studio du Rhône — Studio du Rhône »).
+      nom: !lot.nom.trim() || lot.nom === "Lot unique" || lot.nom.trim() === bien.nom.trim() ? bien.nom : `${bien.nom} — ${lot.nom}`,
       territoire, anneeConstruction,
       dpe: d ? { classe, realiseLe: d.date_realisation, validite: validiteDpe(d.date_realisation, d.date_expiration, jour), autresClasses } : null,
       decence: classe && territoire ? statutDecence(classe, territoire, jour) : null,

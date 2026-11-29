@@ -156,6 +156,15 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(carte(texteDe(await afficher()), "Maison Dumas")).toContain("DPE établi le 15/01/2024, valable jusqu'au 15/01/2034.");
   });
 
+  it("nom du logement : le bien seul quand le logement porte son nom, sinon « bien — logement »", async () => {
+    const tables = dossier();
+    tables.lots = tables.lots.map(l => l.id === "lg" ? { ...l, nom: "Studio Gambetta" } : l.id === "lf" ? { ...l, nom: "2e étage" } : l);
+    poser(tables);
+    const t = texteDe(await afficher());
+    expect(t).not.toContain("Studio Gambetta — Studio Gambetta");
+    expect(t).toContain("T2 Foch — 2e étage");
+  });
+
   it("à connaître aussi : TVA en métropole seulement, CEE à vérifier", async () => {
     const t = texteDe(await afficher());
     expect(t).toContain("TVA à 5,5 %, en métropole");

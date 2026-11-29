@@ -6,7 +6,8 @@ import { lireMontant } from "@/lib/saisie-montant";
 import { estClasseDpe, estimerEcoPtz, estimerMaPrimeRenovAmpleur, gainDeClasses, limiteDeficitFoncier, type EstimationEcoPtz, type EstimationMaPrimeRenov } from "./regles";
 import { DEFICIT_FONCIER, ECO_PTZ, LIBELLES_CATEGORIE, MA_PRIME_RENOV_AMPLEUR, type CategorieRevenus, type ClasseDpe, type TravauxEcoPtz } from "./parametres";
 
-export type SaisieSimulation = { avant?: string; apres?: string; ht?: string; ttc?: string; revenus?: string; pret?: string };
+/** `calcul` : posé par le bouton « Calculer ». Sans lui (lien « Simuler des travaux pour ce logement »), le formulaire est seulement prérempli. */
+export type SaisieSimulation = { avant?: string; apres?: string; ht?: string; ttc?: string; revenus?: string; pret?: string; calcul?: string };
 
 export type Simulation = {
   avant: ClasseDpe; apres: ClasseDpe; gain: number; htCents: number; ttcCents: number; categorie: CategorieRevenus; pret: TravauxEcoPtz;
@@ -24,12 +25,12 @@ const premier = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] :
 
 /** Les champs de l'adresse, tels que reçus (une valeur répétée ne compte qu'une fois). */
 export function saisieDepuisRecherche(recherche: Record<string, string | string[] | undefined>): SaisieSimulation {
-  return { avant: premier(recherche.avant), apres: premier(recherche.apres), ht: premier(recherche.ht), ttc: premier(recherche.ttc), revenus: premier(recherche.revenus), pret: premier(recherche.pret) };
+  return { avant: premier(recherche.avant), apres: premier(recherche.apres), ht: premier(recherche.ht), ttc: premier(recherche.ttc), revenus: premier(recherche.revenus), pret: premier(recherche.pret), calcul: premier(recherche.calcul) };
 }
 
 export function simuler(saisie: SaisieSimulation): LectureSimulation {
   const { avant = "", apres = "", ht = "", ttc = "", revenus = "", pret = "" } = saisie;
-  if (![avant, apres, ht, ttc, revenus, pret].some(v => v.trim() !== "")) return { etat: "vide" };
+  if (!saisie.calcul) return { etat: "vide" };
   if (!estClasseDpe(avant) || !estClasseDpe(apres)) return { etat: "erreur", message: "Choisissez la classe du DPE avant les travaux et la classe visée après." };
   const montantHt = lireMontant(ht.replace(/[\s  ]/g, "")), montantTtc = lireMontant(ttc.replace(/[\s  ]/g, ""));
   if ("erreur" in montantHt) return { etat: "erreur", message: `Montant hors taxes des travaux : ${montantHt.erreur}` };

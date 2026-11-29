@@ -127,7 +127,7 @@ describe("écran « Rénovation et aides » — logements", () => {
 });
 
 describe("écran « Rénovation et aides » — simulateur", () => {
-  const saisie = { avant: "F", apres: "C", ht: "40000", ttc: "42 200,00", revenus: "modeste", pret: "renovation_globale" };
+  const saisie = { calcul: "1", avant: "F", apres: "C", ht: "40000", ttc: "42 200,00", revenus: "modeste", pret: "renovation_globale" };
 
   it("sans saisie : le formulaire seul, aucun résultat", async () => {
     const t = texteDe(await afficher());
@@ -166,12 +166,19 @@ describe("écran « Rénovation et aides » — simulateur", () => {
     expect(texteDe(await afficher({ ...saisie, ht: "abc" }))).toContain("Montant hors taxes des travaux :");
     expect(texteDe(await afficher({ ...saisie, ttc: "100" }))).toContain("Le montant toutes taxes comprises ne peut pas être inférieur au montant hors taxes.");
     expect(texteDe(await afficher({ ...saisie, revenus: "riche" }))).toContain("Choisissez la catégorie de revenus de votre foyer.");
-    expect(texteDe(await afficher({ avant: "G" }))).toContain("Choisissez la classe du DPE avant les travaux et la classe visée après.");
+    expect(texteDe(await afficher({ calcul: "1", avant: "G" }))).toContain("Choisissez la classe du DPE avant les travaux et la classe visée après.");
     for (const r of [{ ...saisie, ht: "abc" }, { ...saisie, ttc: "100" }]) expect(texteDe(await afficher(r))).not.toContain("Prime indicative");
   });
 
+  it("le lien « Simuler des travaux pour ce logement » préremplit la classe sans afficher d'erreur ni de résultat", async () => {
+    const html = await afficher({ avant: "G" });
+    expect(html).toMatch(/<option value="G" selected="">G<\/option>/);
+    expect(html).not.toContain('role="alert"');
+    expect(texteDe(html)).not.toContain("Résultat pour un passage");
+  });
+
   it("simuler() : pur, sans arrondi caché ; les montants saisis à la française sont lus", () => {
-    const r = simuler({ avant: "G", apres: "D", ht: "12 500,50", ttc: "13188,03", revenus: "intermediaire", pret: "deux_travaux" });
+    const r = simuler({ calcul: "1", avant: "G", apres: "D", ht: "12 500,50", ttc: "13188,03", revenus: "intermediaire", pret: "deux_travaux" });
     expect(r.etat).toBe("ok");
     if (r.etat !== "ok") return;
     expect(r.simulation).toMatchObject({ gain: 3, htCents: 1_250_050, ttcCents: 1_318_803, resteAPayerCents: 1_318_803 - 562_523 });
@@ -179,5 +186,6 @@ describe("écran « Rénovation et aides » — simulateur", () => {
     expect(r.simulation.ecoPtz).toMatchObject({ plafondCents: 2_500_000, montantCents: 756_280, dureeMaxAnnees: 15 });
     expect(r.simulation.deficit).toEqual({ eligible: true, limiteCents: 2_140_000 });
     expect(simuler({})).toEqual({ etat: "vide" });
+    expect(simuler({ avant: "G", apres: "D", ht: "100", ttc: "100", revenus: "modeste", pret: "une_action" })).toEqual({ etat: "vide" });
   });
 });

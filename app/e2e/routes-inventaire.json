@@ -198,6 +198,12 @@
     "dynamic": "orgId"
   },
   {
+    "path": "/espace/ORG/comptabilite/lmnp",
+    "persona": "proprietaire",
+    "label": "Meublé au réel (LMNP)",
+    "dynamic": "orgId"
+  },
+  {
     "path": "/agence/ORG/comptabilite/reprise",
     "persona": "admin-agence",
     "label": "Reprise comptable",

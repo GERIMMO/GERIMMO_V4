@@ -64,7 +64,7 @@ export default async function PageLmnp({ params, searchParams }: {
   return <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
     {titre}
 
-    <form action={`${base}/comptabilite/lmnp`} className="flex flex-wrap items-end gap-3 rounded-xl border border-border p-3">
+    <form method="get" action={`${base}/comptabilite/lmnp`} className="flex flex-wrap items-end gap-3 rounded-xl border border-border p-3">
       {detenteurs.length > 1 && <label className="min-w-0 text-sm sm:flex-1">Propriétaire
         <select name="personne" defaultValue={personne.id} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3">
           {detenteurs.map(d => <option key={d.id} value={d.id}>{d.nom}</option>)}

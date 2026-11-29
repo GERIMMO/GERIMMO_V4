@@ -1,6 +1,7 @@
 "use client";
 // LMNP AU RÉEL — saisie d'un élément du registre et retrait (29/11/2026).
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { classerDepenseLmnp, enregistrerChargeActiviteLmnp, enregistrerImmobilisationLmnp, enregistrerReportsLmnp, retirerChargeActiviteLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
 
 export type ChoixLot = { id: string; nom: string };
@@ -22,14 +23,14 @@ export function FormulaireImmobilisation({ orgId, personne, lots, reperes, desac
 }) {
   const [id, setId] = useState(() => crypto.randomUUID());
   const [nature, setNature] = useState<string>("mobilier");
-  const [etat, action, enCours] = useActionState(async (precedent: EtatRegistreLmnp, f: FormData) => {
+  const [etat, action, enCours] = useActionStateProtegee(async (precedent: EtatRegistreLmnp, f: FormData) => {
     const resultat = await enregistrerImmobilisationLmnp(orgId, precedent, f);
     if (resultat.succes) setId(crypto.randomUUID());
     return resultat;
   }, {});
   const repere = nature in reperes ? reperes[nature as keyof ReperesDuree] : null;
   if (!lots.length) return <p className="text-sm text-muted-foreground">Aucun logement détenu par ce propriétaire.</p>;
-  return <form action={action} className="space-y-3" aria-label="Ajouter un élément au registre">
+  return <form data-saisie-confirmee action={action} className="space-y-3" aria-label="Ajouter un élément au registre">
     <fieldset disabled={desactive || enCours} className="grid gap-3 sm:grid-cols-2">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="personne" value={personne} />
@@ -74,9 +75,9 @@ export function FormulaireImmobilisation({ orgId, personne, lots, reperes, desac
 
 export function BoutonRetirer({ orgId, id, libelle, desactive }: { orgId: string; id: string; libelle: string; desactive: boolean }) {
   const [confirmer, setConfirmer] = useState(false);
-  const [etat, action, enCours] = useActionState(retirerImmobilisationLmnp.bind(null, orgId, id), {});
+  const [etat, action, enCours] = useActionStateProtegee(retirerImmobilisationLmnp.bind(null, orgId, id), {});
   if (!confirmer) return <button type="button" disabled={desactive} onClick={() => setConfirmer(true)} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} » du calcul`}>Retirer</button>;
-  return <form action={action} className="inline-flex flex-wrap items-center gap-2">
+  return <form data-saisie-confirmee action={action} className="inline-flex flex-wrap items-center gap-2">
     <span className="text-sm">Retirer du calcul ? La ligne reste conservée.</span>
     <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm font-medium underline">Confirmer</button>
     <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 text-sm underline">Annuler</button>
@@ -85,13 +86,13 @@ export function BoutonRetirer({ orgId, id, libelle, desactive }: { orgId: string
 }
 
 export function BoutonsClassement({ orgId, piece, desactive }: { orgId: string; piece: string; desactive: boolean }) {
-  const [etatCharge, compterEnCharge, enCoursCharge] = useActionState(classerDepenseLmnp.bind(null, orgId, piece, "charge"), {});
-  const [etatImmo, noterAuRegistre, enCoursImmo] = useActionState(classerDepenseLmnp.bind(null, orgId, piece, "immobilisation"), {});
+  const [etatCharge, compterEnCharge, enCoursCharge] = useActionStateProtegee(classerDepenseLmnp.bind(null, orgId, piece, "charge"), {});
+  const [etatImmo, noterAuRegistre, enCoursImmo] = useActionStateProtegee(classerDepenseLmnp.bind(null, orgId, piece, "immobilisation"), {});
   const occupe = desactive || enCoursCharge || enCoursImmo;
   const etat = etatCharge.erreur || etatCharge.succes ? etatCharge : etatImmo;
   return <div className="mt-1 flex flex-wrap items-center gap-2">
-    <form action={compterEnCharge}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Compter en charge</button></form>
-    <form action={noterAuRegistre}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Inscrite au registre</button></form>
+    <form data-saisie-confirmee action={compterEnCharge}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Compter en charge</button></form>
+    <form data-saisie-confirmee action={noterAuRegistre}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Inscrite au registre</button></form>
     {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
     {etat.succes && <span role="status" className="text-sm">{etat.succes}</span>}
   </div>;
@@ -102,9 +103,9 @@ const euros = (cents: number) => cents ? (cents / 100).toFixed(2).replace(".", "
 export function FormulaireReports({ orgId, personne, annee, differesCents, deficits, justification, desactive }: {
   orgId: string; personne: string; annee: number; differesCents: number; deficits: { annee: number; montantCents: number }[]; justification: string; desactive: boolean;
 }) {
-  const [etat, action, enCours] = useActionState(enregistrerReportsLmnp.bind(null, orgId, personne, annee), {});
+  const [etat, action, enCours] = useActionStateProtegee(enregistrerReportsLmnp.bind(null, orgId, personne, annee), {});
   const annees = Array.from({ length: 10 }, (_, i) => annee - 10 + i);
-  return <form action={action} className="space-y-3" aria-label="Reports d’avant Gerimmo">
+  return <form data-saisie-confirmee action={action} className="space-y-3" aria-label="Reports d’avant Gerimmo">
     <fieldset disabled={desactive || enCours} className="space-y-3">
       <label className="block text-sm">Amortissements différés non encore déduits au 1er janvier {annee} (€)
         <input name="differes" inputMode="decimal" defaultValue={euros(differesCents)} className={champ} placeholder="0,00" />
@@ -125,12 +126,12 @@ export function FormulaireReports({ orgId, personne, annee, differesCents, defic
 
 export function FormulaireChargeActivite({ orgId, personne, annee, desactive }: { orgId: string; personne: string; annee: number; desactive: boolean }) {
   const [id, setId] = useState(() => crypto.randomUUID());
-  const [etat, action, enCours] = useActionState(async (precedent: EtatRegistreLmnp, f: FormData) => {
+  const [etat, action, enCours] = useActionStateProtegee(async (precedent: EtatRegistreLmnp, f: FormData) => {
     const resultat = await enregistrerChargeActiviteLmnp(orgId, precedent, f);
     if (resultat.succes) setId(crypto.randomUUID());
     return resultat;
   }, {});
-  return <form action={action} className="flex flex-wrap items-end gap-3" aria-label="Ajouter un frais de l’activité">
+  return <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-3" aria-label="Ajouter un frais de l’activité">
     <input type="hidden" name="id" value={id} /><input type="hidden" name="personne" value={personne} /><input type="hidden" name="annee" value={annee} />
     <label className="min-w-0 flex-1 text-sm">Désignation
       <input name="libelle" required minLength={2} maxLength={200} disabled={desactive || enCours} className={champ} placeholder="Ex. : honoraires du comptable, CFE" />
@@ -146,9 +147,9 @@ export function FormulaireChargeActivite({ orgId, personne, annee, desactive }: 
 
 export function BoutonRetirerCharge({ orgId, id, libelle, desactive }: { orgId: string; id: string; libelle: string; desactive: boolean }) {
   const [confirmer, setConfirmer] = useState(false);
-  const [etat, action, enCours] = useActionState(retirerChargeActiviteLmnp.bind(null, orgId, id), {});
+  const [etat, action, enCours] = useActionStateProtegee(retirerChargeActiviteLmnp.bind(null, orgId, id), {});
   if (!confirmer) return <button type="button" disabled={desactive} onClick={() => setConfirmer(true)} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} »`}>Retirer</button>;
-  return <form action={action} className="inline-flex flex-wrap items-center gap-2">
+  return <form data-saisie-confirmee action={action} className="inline-flex flex-wrap items-center gap-2">
     <span className="text-sm">Retirer ce frais du calcul ?</span>
     <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm font-medium underline">Confirmer</button>
     <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 text-sm underline">Annuler</button>

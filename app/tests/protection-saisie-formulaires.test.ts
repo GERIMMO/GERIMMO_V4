@@ -91,8 +91,8 @@ const LIBRE_DANS_FICHIER_A_HOOK: Exception[] = [
   {
     fichier: "app/agence/[orgId]/parc/import/formulaire-import.tsx",
     balise: "<form id={`${base}-import`}",
-    raison: "Seul un fichier à rechoisir ; EtatImport n'a pas de `succes`, le formulaire ne se confirmerait jamais "
-      + "et la boîte « Quitter la page ? » s'ouvrirait après chaque import réussi.",
+    raison: "Seul un fichier à rechoisir. Le contrôle du fichier ne confirme pas une saisie. "
+      + "Le formulaire distinct de correction confirme, lui, l’enregistrement de la ligne.",
   },
   {
     fichier: "app/agence/[orgId]/abonnement/formulaire-souscription.tsx",

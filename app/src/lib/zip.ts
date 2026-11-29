@@ -9,6 +9,8 @@ import { crc32, deflateRawSync } from "node:zlib";
 
 export type EntreeZip = { nom: string; contenu: Uint8Array | string; date?: Date };
 
+export const MAX_ENTREES_ZIP = 0xffff;
+
 const LIMITE_32 = 0xffffffff;
 
 function dateDos(d: Date): { heure: number; jour: number } {
@@ -27,7 +29,7 @@ export function nomZipSur(nom: string): string {
 }
 
 export function creerZip(entrees: EntreeZip[]): Buffer {
-  if (entrees.length > 0xffff) throw new Error("Trop d'entrées pour une archive ZIP sans ZIP64.");
+  if (entrees.length > MAX_ENTREES_ZIP) throw new Error("Trop d'entrées pour une archive ZIP sans ZIP64.");
   const locaux: Buffer[] = [];
   const central: Buffer[] = [];
   let decalage = 0;

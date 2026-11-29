@@ -2,7 +2,7 @@
 // Tableur français : séparateur « ; », virgule décimale, BOM UTF-8 ; cellules de texte neutralisées contre les formules.
 
 import { neutraliserFormule } from "@/lib/csv-sur";
-import { dotationExercice, planAmortissement, type ConventionJours } from "./amortissements";
+import { dotationExercice, planAmortissement, tableauImmobilisations, type ConventionJours } from "./amortissements";
 import type { CalculLmnp } from "./calcul";
 
 const LIBELLES_NATURE: Record<string, string> = {
@@ -59,6 +59,13 @@ export function csvLmnp(calcul: Extract<CalculLmnp, { etat: "ok" }>, contexte: {
     ]);
   }
   vide();
+
+  const tableau = tableauImmobilisations(calcul.lecture.registre, annee, convention);
+  if (tableau?.length) {
+    lignes.push([`Mouvements ${annee} (aide pour le tableau 2033-C, cases à recontrôler)`, "Valeur au 1er janvier", "Entrées", "Sorties", "Valeur au 31 décembre", "Amortissements au 1er janvier", "Dotations", "Amortissements sortis", "Amortissements au 31 décembre"].map(texte));
+    for (const l of tableau) lignes.push([texte(l.groupe), ...[l.valeurDebutCents, l.augmentationsCents, l.diminutionsCents, l.valeurFinCents, l.amortissementsDebutCents, l.dotationsCents, l.amortissementsSortisCents, l.amortissementsFinCents].map(montant)]);
+    vide();
+  }
 
   lignes.push([texte(`Frais liés à l'activité ${annee}`), texte("Montant (€)")]);
   for (const f of calcul.lecture.chargesActivite.filter(x => x.annee === annee)) lignes.push([texte(f.libelle), montant(f.montantCents)]);

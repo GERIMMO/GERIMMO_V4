@@ -228,3 +228,46 @@ export function baseMicroBicCents(recettesCents: number, taux: number, minimumEu
   const abattement = Math.min(recettesCents, Math.max(Math.round(recettesCents * taux), minimumEuros * 100));
   return recettesCents - abattement;
 }
+
+export type GroupeTableau = "Terrains" | "Constructions" | "Autres immobilisations corporelles (mobilier)";
+export type LigneTableauImmobilisations = {
+  groupe: GroupeTableau;
+  valeurDebutCents: number; augmentationsCents: number; diminutionsCents: number; valeurFinCents: number;
+  amortissementsDebutCents: number; dotationsCents: number; amortissementsSortisCents: number; amortissementsFinCents: number;
+};
+
+/** Regroupement indicatif des natures du registre, proche des rubriques du tableau des immobilisations : à vérifier. */
+export function groupeDe(nature: NatureImmobilisation): GroupeTableau {
+  if (nature === "terrain") return "Terrains";
+  if (nature === "mobilier") return "Autres immobilisations corporelles (mobilier)";
+  return "Constructions";
+}
+
+/**
+ * Mouvements de l'année par groupe, pour aider à remplir le tableau des immobilisations et des amortissements (2033-C) :
+ * valeurs brutes (entrées à l'acquisition, sorties à la cession) et amortissements (début, dotations, sortis, fin).
+ * Aucun numéro de case : les formulaires de l'année sont à recontrôler (mémo, § 4 et § 7.13).
+ */
+export function tableauImmobilisations(immobilisations: (Immobilisation & { acquisLe: string })[], annee: number, convention: ConventionJours = "jours_exacts"): LigneTableauImmobilisations[] | null {
+  const debutAnnee = `${annee}-01-01`, finAnnee = `${annee}-12-31`;
+  const groupes = new Map<GroupeTableau, LigneTableauImmobilisations>();
+  for (const immo of immobilisations) {
+    if (verifierImmobilisation(immo)) return null;
+    const groupe = groupeDe(immo.nature);
+    const l = groupes.get(groupe) ?? { groupe, valeurDebutCents: 0, augmentationsCents: 0, diminutionsCents: 0, valeurFinCents: 0, amortissementsDebutCents: 0, dotationsCents: 0, amortissementsSortisCents: 0, amortissementsFinCents: 0 };
+    const presentDebut = immo.acquisLe < debutAnnee && !(immo.sortieLe && immo.sortieLe < debutAnnee);
+    const entreeAnnee = immo.acquisLe >= debutAnnee && immo.acquisLe <= finAnnee;
+    const sortieAnnee = Boolean(immo.sortieLe && immo.sortieLe >= debutAnnee && immo.sortieLe <= finAnnee);
+    if (!presentDebut && !entreeAnnee) continue;
+    const cumulAvant = cumulFinExercice(immo, annee - 1, convention);
+    const cumulFin = cumulFinExercice(immo, annee, convention);
+    if (presentDebut) { l.valeurDebutCents += immo.valeurCents; l.amortissementsDebutCents += cumulAvant; }
+    if (entreeAnnee) l.augmentationsCents += immo.valeurCents;
+    l.dotationsCents += cumulFin - cumulAvant;
+    if (sortieAnnee) { l.diminutionsCents += immo.valeurCents; l.amortissementsSortisCents += cumulFin; }
+    else { l.valeurFinCents += immo.valeurCents; l.amortissementsFinCents += cumulFin; }
+    groupes.set(groupe, l);
+  }
+  const ordre: GroupeTableau[] = ["Terrains", "Constructions", "Autres immobilisations corporelles (mobilier)"];
+  return ordre.flatMap(g => groupes.get(g) ?? []);
+}

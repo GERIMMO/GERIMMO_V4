@@ -140,6 +140,8 @@ it("l'export CSV donne les chiffres de l'écran, neutralise les formules, et res
   expect(csv).toContain('"Bénéfice imposable estimé";3220,00');
   expect(csv).toContain(`"'=HYPERLINK(""http://x"")";"Mobilier et équipement";"Studio du Verger";5000,00;20/12/2025;01/01/2026;10;500,00;4500,00;`);
   expect(csv).not.toContain("Lot étranger");
+  // Bâti acquis le 20/12/2025, en service le 01/01/2026 : présent au 1er janvier, sans amortissement avant 2026.
+  expect(csv).toContain('"Constructions";90000,00;0,00;0,00;90000,00;0,00;3000,00;0,00;3000,00');
   banc.traversee = true;
   expect((await exporter()).status).toBe(403);
   banc.traversee = false; banc.proprietaire = false;

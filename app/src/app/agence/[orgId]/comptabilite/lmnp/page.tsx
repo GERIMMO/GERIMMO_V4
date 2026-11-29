@@ -5,7 +5,7 @@ import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireCharge
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
-import { dotationExercice, planAmortissement, type ConventionJours } from "@/lib/lmnp/amortissements";
+import { dotationExercice, planAmortissement, tableauImmobilisations, type ConventionJours } from "@/lib/lmnp/amortissements";
 import { calculerLmnp } from "@/lib/lmnp/calcul";
 import { lireDetenteurs } from "@/lib/lmnp/lecture";
 import { REPERES_DUREES } from "@/lib/lmnp/parametres";
@@ -143,6 +143,21 @@ export default async function PageLmnp({ params, searchParams }: {
             </tr>;
           })}</tbody>
         </table></div>}
+      {(() => {
+        const tableau = tableauImmobilisations(lecture.registre, annee, convention);
+        if (!tableau?.length) return null;
+        return <details className="rounded-lg border p-3 text-sm">
+          <summary className="min-h-11 cursor-pointer content-center font-medium">Mouvements de {annee} (aide pour le tableau des immobilisations 2033-C)</summary>
+          <p className="mt-2 text-xs text-muted-foreground">Regroupement indicatif des éléments ; les cases du formulaire de l&apos;année sont à recontrôler avec votre comptable.</p>
+          <div className="mt-2 overflow-x-auto"><table className="w-full text-sm">
+            <thead><tr className="text-left text-muted-foreground"><th className="py-2 pr-3">Groupe</th><th className="pr-3 text-right">Valeur au 1er janvier</th><th className="pr-3 text-right">Entrées</th><th className="pr-3 text-right">Sorties</th><th className="pr-3 text-right">Valeur au 31 décembre</th><th className="pr-3 text-right">Amortissements au 1er janvier</th><th className="pr-3 text-right">Dotations</th><th className="pr-3 text-right">Amortissements sortis</th><th className="text-right">Amortissements au 31 décembre</th></tr></thead>
+            <tbody className="divide-y divide-border">{tableau.map(l => <tr key={l.groupe}>
+              <td className="py-2 pr-3">{l.groupe}</td><td className="pr-3 text-right">{c(l.valeurDebutCents)}</td><td className="pr-3 text-right">{c(l.augmentationsCents)}</td><td className="pr-3 text-right">{c(l.diminutionsCents)}</td><td className="pr-3 text-right">{c(l.valeurFinCents)}</td>
+              <td className="pr-3 text-right">{c(l.amortissementsDebutCents)}</td><td className="pr-3 text-right">{c(l.dotationsCents)}</td><td className="pr-3 text-right">{c(l.amortissementsSortisCents)}</td><td className="text-right">{c(l.amortissementsFinCents)}</td>
+            </tr>)}</tbody>
+          </table></div>
+        </details>;
+      })()}
       <details className="rounded-lg border p-3">
         <summary className="min-h-11 cursor-pointer content-center font-medium">Ajouter un élément</summary>
         <div className="mt-3"><FormulaireImmobilisation orgId={orgId} personne={personne.id} lots={lotsDuDetenteur} desactive={traverseeLectureSeule}

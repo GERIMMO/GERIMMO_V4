@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  baseMicroBicCents, dotationExercice, planAmortissement, resultatExercice, verifierImmobilisation,
+  baseMicroBicCents, dotationExercice, planAmortissement, resultatExercice, tableauImmobilisations, verifierImmobilisation,
   type EntreeExercice, type Immobilisation,
 } from "@/lib/lmnp/amortissements";
 import { ABATTEMENT_MICRO_BIC_MEUBLE, parametreAnnee, SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE } from "@/lib/lmnp/parametres";
@@ -142,5 +142,34 @@ describe("comparaison indicative avec le micro-BIC", () => {
     expect(parametreAnnee(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, 2026)?.valeur).toBe(83_600);
     expect(parametreAnnee(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, 2025)?.valeur).toBe(77_700);
     expect(parametreAnnee(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, 2027)).toBeNull();
+  });
+});
+
+describe("tableau des immobilisations de l'année (aide au 2033-C)", () => {
+  const avec = (patch: Partial<Immobilisation> & { acquisLe?: string } = {}) => ({ ...mobilier(patch), acquisLe: patch.acquisLe ?? "2026-06-15" });
+  it("valeurs brutes et amortissements : début, entrées, dotations, sorties, fin, par groupe", () => {
+    const lignes = tableauImmobilisations([
+      { ...avec({ id: "t", nature: "terrain", libelle: "Terrain", valeurCents: 3_000_000, dureeAnnees: null, miseEnService: "2024-01-01" }), acquisLe: "2024-01-01" },
+      { ...avec({ id: "b", nature: "structure", libelle: "Bâti", valeurCents: 9_000_000, dureeAnnees: 30, miseEnService: "2024-01-01" }), acquisLe: "2024-01-01" },
+      { ...avec({ id: "m", valeurCents: 700_000, miseEnService: "2026-07-01" }) },
+      { ...avec({ id: "v", libelle: "Ancien canapé", valeurCents: 100_000, dureeAnnees: 5, miseEnService: "2024-01-01", sortieLe: "2026-06-30" }), acquisLe: "2024-01-01" },
+    ], 2026)!;
+    expect(lignes.map(l => l.groupe)).toEqual(["Terrains", "Constructions", "Autres immobilisations corporelles (mobilier)"]);
+    expect(lignes[0]).toMatchObject({ valeurDebutCents: 3_000_000, valeurFinCents: 3_000_000, dotationsCents: 0 });
+    expect(lignes[1]).toMatchObject({ valeurDebutCents: 9_000_000, amortissementsDebutCents: 600_000, dotationsCents: 300_000, amortissementsFinCents: 900_000 });
+    const mob = lignes[2];
+    expect(mob.augmentationsCents).toBe(700_000);
+    expect(mob.valeurDebutCents).toBe(100_000);
+    expect(mob.diminutionsCents).toBe(100_000);
+    expect(mob.valeurFinCents).toBe(700_000);
+    expect(mob.amortissementsDebutCents).toBe(40_000);
+    // Canapé : 20 000 par an, sorti au 30/06 (181/365) ; mobilier neuf : 184/365 de 70 000.
+    expect(mob.dotationsCents).toBe(Math.round(100_000 * (2 + 181 / 365) / 5) - 40_000 + Math.round(700_000 * (184 / 365) / 10));
+    expect(mob.amortissementsSortisCents).toBe(Math.round(100_000 * (2 + 181 / 365) / 5));
+    expect(mob.valeurDebutCents + mob.augmentationsCents - mob.diminutionsCents).toBe(mob.valeurFinCents);
+    expect(mob.amortissementsDebutCents + mob.dotationsCents - mob.amortissementsSortisCents).toBe(mob.amortissementsFinCents);
+  });
+  it("un élément invalide empêche le tableau", () => {
+    expect(tableauImmobilisations([{ ...avec({ dureeAnnees: 0 }) }], 2026)).toBeNull();
   });
 });

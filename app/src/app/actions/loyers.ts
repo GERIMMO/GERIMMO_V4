@@ -18,7 +18,7 @@ import {
   motifQuittanceIncomplete,
   parties,
 } from "@/lib/quittance-conforme";
-import { aujourdhuiParis, eur } from "@/lib/ged";
+import { aujourdhuiParis, eur, moisEnFrancais } from "@/lib/ged";
 import { avertissementExerciceAncien, avertissementExerciceNonTermine, etatDecompteSortie, exerciceDePlusDeTroisAns, exerciceNonTermine, messageSoldeNonAppele, type EtatDecompteSortie } from "@/lib/baux";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import {
@@ -462,9 +462,8 @@ export async function ajouterEncaissement(
   if ("erreur" in connu) return { erreur: connu.erreur, valeurs };
   if (connu.ligne) return dejaEnregistre(connu.ligne);
 
-  // L'état d'AVANT, lu avant l'écriture : la couverture des termes n'est
-  // stockée nulle part (etat_loyers_bail la recalcule depuis le total
-  // encaissé), donc seul l'écart avant/après dit où l'argent est allé.
+  // La base recalcule la couverture de chaque terme. Pour un virement sans
+  // mois explicite, l’écart avant/après indique la destination de la somme.
   const { data: lignesAvant, error: erreurAvant } = await supabase.rpc("etat_loyers_bail", {
     p_bail: bailId,
   });
@@ -528,11 +527,10 @@ export async function ajouterEncaissement(
     return {
       succes: `Encaissement enregistré — l'imputation n'a pas pu être relue : ${sansJargon(erreurApres.message)}`,
     };
-  const compteRendu = compteRenduEncaissement(
-    montant,
-    (lignesAvant ?? []) as EtatAppel[],
-    (lignesApres ?? []) as EtatAppel[]
-  );
+  // Le mois CAF est explicite. Un éventuel surplus n’est pas une avance sur le mois suivant.
+  const compteRendu = moisCaf
+    ? `${eur(montant)} de CAF enregistrés pour ${moisEnFrancais(moisCaf)}.`
+    : compteRenduEncaissement(montant, (lignesAvant ?? []) as EtatAppel[], (lignesApres ?? []) as EtatAppel[]);
   if (emission.erreur)
     return { succes: `${compteRendu} Rattrapage des documents en échec : ${emission.erreur}` };
   return { succes: compteRendu };

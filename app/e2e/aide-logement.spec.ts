@@ -64,12 +64,18 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
     await bailleur.goto(ficheBail);
     const alerte = bailleur.locator("details").filter({ has: bailleur.getByText(/Impayé avec versement CAF enregistré/, { exact: false }) }).last();
     const saisie = bailleur.locator("form").filter({ has: bailleur.getByLabel("Payé par", { exact: true }) });
+    const cleEnvoi = saisie.locator('input[name="cle_envoi"]');
     const enregistrer = async (date: string, montant: string, mode: "caf" | "virement", mois?: string) => {
+      await expect(cleEnvoi).toHaveValue(/^[a-f0-9-]{36}$/);
+      const cleAvant = await cleEnvoi.inputValue();
       await saisie.getByLabel("Montant (€)", { exact: true }).fill(montant);
       await saisie.getByLabel("Date", { exact: true }).fill(date);
       await saisie.getByLabel("Payé par", { exact: true }).selectOption(mode);
       if (mois) await saisie.getByLabel("Mois concerné", { exact: true }).selectOption(mois);
       await saisie.getByRole("button", { name: "Encaisser", exact: true }).click();
+      // Une connaissance de l’INSERT côté base ne signifie pas que le navigateur a reçu la réponse.
+      await expect(cleEnvoi).not.toHaveValue(cleAvant);
+      await expect(saisie.getByText(mode === "caf" ? /210,00\s*€ de CAF enregistrés pour/ : /390,00\s*€ encaissés/)).toBeVisible();
     };
     await expect(alerte).toHaveCount(0);
     await saisie.getByLabel("Payé par", { exact: true }).selectOption("caf");

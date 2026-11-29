@@ -26,7 +26,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   }
   await page.getByRole("button",{name:"Ouvrir mon espace"}).click();
   await expect(page.getByText(/Vérifiez votre boîte mail/)).toBeVisible();
-  const courriers = await (await page.request.get("http://127.0.0.1:55520/messages")).json() as {to:string[];html:string}[];
+  const courriers = await (await page.request.get("http://127.0.0.1:25520/messages")).json() as {to:string[];html:string}[];
   const courrier = courriers.findLast(m => m.to.includes(email));
   const confirmation = new URL(courrier!.html.match(/href="([^"]*\/auth\/confirm[^"]*)"/)![1].replaceAll("&amp;","&"));
   expect(confirmation.origin).toBe(origine);

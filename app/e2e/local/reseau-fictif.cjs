@@ -6,7 +6,7 @@ for (const name of ['NEXT_PUBLIC_SITE_URL', 'NEXT_PUBLIC_SUPABASE_URL']) {
 const original = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === 'string' ? input : input.url ?? String(input));
-  if (url.hostname === 'api.resend.com') return original('http://127.0.0.1:55520' + url.pathname, init);
+  if (url.hostname === 'api.resend.com') return original('http://127.0.0.1:25520' + url.pathname, init);
   if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new Error('Réseau extérieur interdit pour la recette');
   return original(input, init);
 };

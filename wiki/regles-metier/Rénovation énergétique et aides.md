@@ -98,20 +98,34 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   29/11/2026) ; la migration `20261129130000` ouvre les deux champs à saisir dans les paramètres (localisation et
   coordonnées de l'ADEME).
 - **Dates du bail en cours** (29/11 ; le dirigeant a dit « continue », cette suite a été choisie par l'agent parmi
-  celles annoncées, à confirmer par lui) : les fiches officielles lisent le
-  calendrier de la décence « à partir de la date du bail » — signature, renouvellement ou reconduction tacite (mémo,
-  § 1.2). Pour un logement dont la classe a une échéance, la carte donne donc, pour chaque bail actif ([[Bail]]) :
-  - bail commencé à compter de l'échéance : « déjà concerné » ;
-  - bail plus ancien, reconduit depuis l'échéance : « reconduit le … : déjà concerné » ;
+  celles annoncées, à confirmer par lui) : les fiches officielles lisent le calendrier de la décence « à partir de la
+  date du bail » — signature, renouvellement ou reconduction tacite (mémo, § 1.2). Pour un logement dont la classe a
+  une échéance et dont le DPE n'est pas périmé, la carte donne, pour chaque bail actif ([[Bail]]) :
+  - bail commencé à compter de l'échéance : « déjà concerné » si sa date de signature est enregistrée et postérieure à
+    l'échéance ; sinon la phrase reste conditionnelle (« s'il a été signé à compter du … ») : le début ne vaut pas
+    signature ;
+  - bail signé avant l'échéance et commencé après : traité comme un bail plus ancien ;
+  - bail plus ancien, reconduit depuis l'échéance : « d'après sa durée légale, il a été reconduit le … (sauf congé ou
+    durée différente prévue au contrat) » — c'est une déduction, et l'écran le dit ;
   - bail plus ancien pas encore reconduit : son terme, la date de sa prochaine reconduction, et le renvoi vers un
     professionnel du droit pour l'effet d'ici là (aucune source lue ne le traite) ;
-  - échéance à venir (classe F en 2028, E en 2034) : la date de la première reconduction à compter de l'échéance,
-    c'est-à-dire la date utile pour ce bail ;
-  - bail étudiant de neuf mois : sa fin, sans reconduction ; terme non calculé (durée réduite) : dit tel quel.
-  Le terme vient de la fonction de base `terme_bail`, la règle unique du congé du bailleur (3 ou 6 ans en location nue,
-  1 an en meublé, reconductions de même durée). La base reçoit la veille de l'échéance : un terme au 31/12 se reconduit
-  le 1er janvier. Aucune migration. Le gel du loyer garde sa phrase générale : le module de révision l'applique déjà à
-  tout bail F ou G (écart connu, [[Bail]], « Points à trancher »).
+  - échéance à venir (classe F en 2028, E en 2034) : la première reconduction à compter de l'échéance, et le même
+    renvoi pour l'effet avant cette date ;
+  - bail meublé étudiant de neuf mois : sa fin, sans reconduction ; terme passé : « mettez sa fiche à jour » ;
+  - terme non calculé (durée réduite) ou illisible : dit tel quel, et la phrase générale reste affichée ;
+  - colocation à baux individuels : les quatre baux les plus récents sont détaillés, les autres comptés.
+  Le terme vient de la fonction de base `terme_bail`, la règle unique du congé du bailleur (3 ans en location nue,
+  6 ans si un bailleur est une personne morale, 1 an en meublé, reconductions de même durée ; 3 ans si la qualité du
+  propriétaire n'est pas renseignée). Le terme est le dernier jour de la période, la reconduction commence le
+  lendemain ; la base reçoit la veille de l'échéance, car un terme au 31/12 se reconduit le 1er janvier. Ce contrat
+  est fixé par un test en base (`tests/renovation-baux-base.test.ts`). Aucune migration.
+  **Gel du loyer** : la carte garde la condition du texte (bail signé, renouvelé ou reconduit depuis le 24/08/2022) et
+  ajoute ce que fait Gerimmo : par prudence, la révision et la hausse du loyer sont refusées pour tout logement classé
+  F ou G (écart connu, [[Bail]], « Points à trancher »).
+  **Relecture indépendante du 29/11** : calcul des dates juste (vérifié sur 25 cas en base) ; quatre défauts d'affichage
+  et six risques, tous traités (terme lointain présenté comme « son terme », phrase générale qui disparaissait, bail
+  étudiant échu dit au présent, baux les plus récents masqués, reconduction affirmée comme un fait, début pris pour la
+  signature, DPE périmé, case « étudiant » sur un bail nu, appels non bornés, contrat avec la base non testé).
 - **Pas encore** : enregistrer le numéro ADEME avec le diagnostic (relecture automatique), API Mes Aides Réno (déplacée
   vers `mesaides.france-renov.gouv.fr`, documentation non lue), 
   parcours par geste chiffré, aides locales.

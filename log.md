@@ -8665,4 +8665,9 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   dit s'il est déjà concerné (commencé ou reconduit depuis l'échéance) ou à quelle date il se reconduira. Terme calculé
   par la base (`terme_bail`), sans migration ; vérifié sur deux baux fictifs (15/03/2022 → reconduit le 15/03/2025 ;
   01/09/2025 → terme le 31/08/2028). 17 tests de plus. [[Rénovation énergétique et aides]].
+- Relecture indépendante de cette suite : calcul des dates juste ; quatre défauts d'affichage et six risques, tous
+  corrigés (reconduction dite comme une déduction, signature distinguée du début, phrase générale conservée quand un
+  bail n'est pas situé, DPE périmé écarté, baux les plus récents d'abord, gel du loyer reformulé). Contrat avec la
+  fonction `terme_bail` fixé par un test en base (7 cas). Essai navigateur au format téléphone et ordinateur : 12 points
+  sur 12. Suite complète jouée sur le code fusionné avec la PR #372 : aucun échec dû à la PR.
 

@@ -50,34 +50,57 @@ export const lendemain = (iso: string) => decaler(iso, 1);
 
 /**
  * Où en est UN bail en cours par rapport à une échéance de décence (29/11/2026 ; suite du chantier choisie par l'agent après
- * « continue » du dirigeant).
+ * « continue » du dirigeant ; relecture indépendante du même jour).
  * Les fiches officielles lisent le calendrier « à partir de la date du bail » : sa signature, son renouvellement ou sa
- * reconduction tacite (mémo, § 1.2). Gerimmo applique donc la date de l'échéance à deux dates qu'il connaît : le début du
- * bail, et sa première reconduction à compter de l'échéance, calculée par la base (`terme_bail`, la règle du congé du
- * bailleur : durée de 3 ou 6 ans en location nue, 1 an en meublé, reconductions de même durée).
- *  · « concerne » : le bail a commencé, ou s'est reconduit, à compter de l'échéance ;
- *  · « a_la_reconduction » : bail plus ancien ; `reconduction` est le jour où il se reconduira à compter de l'échéance ;
- *  · « sans_reconduction » : bail étudiant de neuf mois, qui prend fin à son terme ;
+ * reconduction tacite (mémo, § 1.2). Gerimmo applique donc la date de l'échéance à ce qu'il connaît : la date de conclusion
+ * du bail quand elle est enregistrée, son début, et sa première reconduction à compter de l'échéance, calculée par la base
+ * (`terme_bail`, la règle du congé du bailleur : 3 ou 6 ans en location nue, 1 an en meublé, reconductions de même durée).
+ * Cette reconduction est une DÉDUCTION : Gerimmo ne connaît ni un congé non enregistré, ni une durée différente au contrat ;
+ * l'écran le dit.
+ *  · « concerne », motif « debut » : le bail a commencé à compter de l'échéance. `signature` : sa date de conclusion si elle
+ *    est enregistrée ; sinon l'écran reste conditionnel (un bail peut être signé avant l'échéance et commencer après) ;
+ *  · « concerne », motif « reconduction » : bail plus ancien, reconduit depuis l'échéance d'après sa durée légale ;
+ *  · « a_la_reconduction » : bail plus ancien ; `reconduction` est sa première reconduction à compter de l'échéance. Pour
+ *    une échéance PASSÉE, `terme` est le terme en cours ; pour une échéance à venir, d'autres termes peuvent le précéder ;
+ *  · « sans_reconduction » : bail meublé étudiant de neuf mois ; `echu` : son terme est passé ;
  *  · « terme_inconnu » : date de début absente ou durée réduite, la base ne calcule pas le terme.
  * Aucune source lue ne dit l'effet de l'échéance sur un bail ancien AVANT sa reconduction : l'écran renvoie alors vers un
  * professionnel du droit.
  */
 export type SituationBail =
-  | { etat: "concerne"; motif: "debut" | "reconduction"; depuis: string }
+  | { etat: "concerne"; motif: "debut"; depuis: string; signature: string | null }
+  | { etat: "concerne"; motif: "reconduction"; depuis: string }
   | { etat: "a_la_reconduction"; terme: string; reconduction: string }
-  | { etat: "sans_reconduction"; terme: string }
+  | { etat: "sans_reconduction"; terme: string; echu: boolean }
   | { etat: "terme_inconnu" };
+
+const estJour = (v: string | null | undefined): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** La date de conclusion du bail, si elle est enregistrée et ne suit pas son début (une date postérieure n'est pas une signature). */
+export const signatureDuBail = (conclusion: string | null | undefined, debut: string | null): string | null =>
+  estJour(conclusion) && estJour(debut) && conclusion <= debut ? conclusion : null;
+
+/**
+ * Le terme du bail est-il nécessaire pour le situer ? Non quand il a commencé à compter de l'échéance sans avoir été signé
+ * avant elle : son début suffit. Une seule règle pour la lecture (appels à la base) et pour le calcul.
+ */
+export function termeNecessaire(p: { debut: string | null; conclusion: string | null; seuil: string }): boolean {
+  if (!estJour(p.debut)) return false;
+  const signature = signatureDuBail(p.conclusion, p.debut);
+  return p.debut < p.seuil || (signature !== null && signature < p.seuil);
+}
 
 /**
  * `premierTerme` : le premier terme du bail qui ne précède pas la VEILLE de l'échéance (`terme_bail(bail, veille(seuil))`) :
- * un bail dont le terme tombe la veille se reconduit le jour même de l'échéance. `reconductible` : faux pour un bail étudiant.
+ * un bail dont le terme tombe la veille se reconduit le jour même de l'échéance. `reconductible` : faux pour un bail
+ * meublé étudiant de neuf mois.
  */
-export function situationBail(p: { debut: string | null; seuil: string; premierTerme: string | null; reconductible: boolean; jour: string }): SituationBail {
-  const estJour = (v: string | null): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+export function situationBail(p: { debut: string | null; conclusion?: string | null; seuil: string; premierTerme: string | null; reconductible: boolean; jour: string }): SituationBail {
   if (!estJour(p.debut)) return { etat: "terme_inconnu" };
-  if (p.debut >= p.seuil) return { etat: "concerne", motif: "debut", depuis: p.debut };
+  const signature = signatureDuBail(p.conclusion, p.debut);
+  if (!termeNecessaire({ debut: p.debut, conclusion: p.conclusion ?? null, seuil: p.seuil })) return { etat: "concerne", motif: "debut", depuis: p.debut, signature };
   if (!estJour(p.premierTerme)) return { etat: "terme_inconnu" };
-  if (!p.reconductible) return { etat: "sans_reconduction", terme: p.premierTerme };
+  if (!p.reconductible) return { etat: "sans_reconduction", terme: p.premierTerme, echu: p.premierTerme < p.jour };
   const reconduction = lendemain(p.premierTerme);
   // Garde : la base rend un terme à compter de la veille de l'échéance ; une reconduction antérieure ne se lit pas.
   if (reconduction < p.seuil) return { etat: "terme_inconnu" };

@@ -73,17 +73,20 @@ describe("écran « Rénovation et aides » — logements", () => {
     // Relecture du 29/11 (bloquant) : rien n'est affirmé sur un bail plus ancien ; aucun conseil de calendrier de travaux.
     expect(c).toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l'effet avant son renouvellement est à vérifier avec un professionnel du droit.");
     expect(c).not.toContain("Des travaux sont à prévoir");
-    expect(c).toContain("Loyer gelé : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022.");
+    // Relecture du 29/11 : « Gel du loyer » (la condition tient à la date du bail), et ce que Gerimmo fait lui-même.
+    expect(c).toContain("Gel du loyer : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022. Par prudence, Gerimmo refuse aujourd'hui la révision et la hausse du loyer de tout logement classé F ou G.");
     expect(c).toContain("Aides à étudier : MaPrimeRénov' rénovation d'ampleur (sous conditions) ; éco-prêt à taux zéro ; déficit foncier relevé à 21 400 € (location nue au réel).");
   });
 
-  // Suite du 29/11 : le calendrier se lit à partir de la date du bail. Le terme vient de la fonction de base `terme_bail`.
+  // Suite du 29/11 : le calendrier se lit à partir de la date du bail. Le terme vient de la fonction de base `terme_bail`
+  // (contrat vérifié en base : tests/renovation-baux-base.test.ts). Attendus revus après la relecture indépendante du 29/11.
   describe("baux en cours", () => {
-    const bail = (id: string, lotId: string, debut: string | null, extra: Ligne = {}): Ligne => ({ ...o, id, lot_id: lotId, etat: "actif", date_debut: debut, meuble_etudiant: false, ...extra });
+    const GENERALE = "Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l'effet avant son renouvellement est à vérifier avec un professionnel du droit.";
+    const bail = (id: string, lotId: string, debut: string | null, extra: Ligne = {}): Ligne => ({ ...o, id, lot_id: lotId, etat: "actif", type: "nu", date_debut: debut, date_conclusion_prevue: null, meuble_etudiant: false, ...extra });
     /** Pose le dossier avec ces baux ; `termes` : par bail, le terme rendu par la base, ou une erreur. */
-    function avecBaux(baux: Ligne[], termes: Record<string, string | null | Error> = {}) {
+    function avecBaux(baux: Ligne[], termes: Record<string, string | null | Error> = {}, tables: Record<string, Ligne[]> = dossier()) {
       const appels: Record<string, unknown>[] = [];
-      poser({ ...dossier(), baux }, { rpc: { terme_bail: (args: Record<string, unknown>) => {
+      poser({ ...tables, baux }, { rpc: { terme_bail: (args: Record<string, unknown>) => {
         appels.push(args);
         const t = termes[String(args.p_bail)];
         if (t === undefined) throw new Error(`terme non prévu : ${String(args.p_bail)}`);
@@ -91,61 +94,123 @@ describe("écran « Rénovation et aides » — logements", () => {
       } } });
       return appels;
     }
+    const studio = async () => carte(texteDe(await afficher()), "Studio Gambetta");
 
-    it("classe G, bail reconduit depuis le 01/01/2025 : déjà concerné, avec ses dates ; la phrase générale laisse la place", async () => {
+    it("classe G, bail reconduit depuis le 01/01/2025 : déjà concerné, dit comme une déduction de la durée légale ; la phrase générale laisse la place", async () => {
       const appels = avecBaux([bail("bail-g", "lg", "2022-03-15")], { "bail-g": "2025-03-14" });
-      const c = carte(texteDe(await afficher()), "Studio Gambetta");
-      expect(c).toContain("Bail en cours commencé le 15/03/2022, reconduit le 15/03/2025 : ce logement est déjà concerné par cette règle.");
-      expect(c).not.toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date");
+      const c = await studio();
+      expect(c).toContain("Bail en cours commencé le 15/03/2022 : d'après sa durée légale, il a été reconduit le 15/03/2025 (sauf congé ou durée différente prévue au contrat). Ce logement est alors déjà concerné par cette règle.");
+      expect(c).not.toContain(GENERALE);
       // La base reçoit la VEILLE de l'échéance : un terme au 31/12/2024 se reconduit le 01/01/2025.
       expect(appels).toEqual([{ p_bail: "bail-g", p_date: "2024-12-31" }]);
     });
 
-    it("classe G, bail commencé après l'échéance : concerné sans appel à la base ; bail plus ancien non reconduit : sa date, et le renvoi au professionnel", async () => {
+    it("classe G, bail commencé à compter de l'échéance : affirmé si sa signature est enregistrée, conditionnel sinon ; aucun appel à la base", async () => {
       let appels = avecBaux([bail("bail-g", "lg", "2025-02-10")]);
-      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("Bail en cours commencé le 10/02/2025, après cette date : ce logement est déjà concerné par cette règle.");
+      expect(await studio()).toContain("Bail en cours commencé le 10/02/2025. S'il a été signé à compter du 01/01/2025, ce logement est déjà concerné par cette règle ; sa date de signature n'est pas enregistrée dans Gerimmo.");
+      appels = avecBaux([bail("bail-g", "lg", "2025-02-10", { date_conclusion_prevue: "2025-01-20" })]);
+      expect(await studio()).toContain("Bail en cours commencé le 10/02/2025, signé le 20/01/2025 : daté d'après le 01/01/2025, ce logement est déjà concerné par cette règle.");
+      // Le jour même de l'échéance compte (« à compter du »).
+      avecBaux([bail("bail-g", "lg", "2025-01-01", { date_conclusion_prevue: "2025-01-01" })]);
+      expect(await studio()).toContain("signé le 01/01/2025 : daté d'après le 01/01/2025, ce logement est déjà concerné");
       expect(appels).toEqual([]);
-      appels = avecBaux([bail("bail-g", "lg", "2024-06-01")], { "bail-g": "2027-05-31" });
-      const c = carte(texteDe(await afficher()), "Studio Gambetta");
-      expect(c).toContain("Bail en cours commencé le 01/06/2024 : son terme est le 31/05/2027. S'il est reconduit, ce sera le 01/06/2027, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
-      expect(c).not.toContain("déjà concerné");
     });
 
-    it("classe F (échéance à venir) : la reconduction à compter du 01/01/2028 ; classe D : aucune ligne de bail, aucun appel", async () => {
-      const appels = avecBaux([bail("bail-f", "lf", "2025-09-01"), bail("bail-d", "ld", "2020-01-01")], { "bail-f": "2028-08-31" });
+    it("bail signé AVANT l'échéance et commencé après : traité comme un bail plus ancien (sa reconduction), jamais « déjà concerné »", async () => {
+      const appels = avecBaux([bail("bail-g", "lg", "2025-01-15", { date_conclusion_prevue: "2024-12-20" })], { "bail-g": "2028-01-14" });
+      const c = await studio();
+      expect(c).toContain("Bail en cours commencé le 15/01/2025, signé le 20/12/2024, avant le 01/01/2025 : d'après sa durée légale, son terme est le 14/01/2028. S'il est reconduit, ce sera le 15/01/2028, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
+      expect(c).not.toContain("déjà concerné par cette règle");
+      expect(appels).toEqual([{ p_bail: "bail-g", p_date: "2024-12-31" }]);
+    });
+
+    it("classe G, bail plus ancien non reconduit : son terme, sa reconduction et le renvoi au professionnel", async () => {
+      avecBaux([bail("bail-g", "lg", "2024-06-01")], { "bail-g": "2027-05-31" });
+      const c = await studio();
+      expect(c).toContain("Bail en cours commencé le 01/06/2024 : d'après sa durée légale, son terme est le 31/05/2027. S'il est reconduit, ce sera le 01/06/2027, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
+      expect(c).not.toContain("déjà concerné par cette règle");
+    });
+
+    it("classe F (échéance à venir) : la PREMIÈRE reconduction à compter du 01/01/2028, sans parler du « terme » (plusieurs reconductions peuvent la précéder) ; classe D : rien", async () => {
+      // Meublé d'un an depuis le 01/03/2026 : terme en cours le 28/02/2027, mais la base rend le 29/02/2028 pour l'échéance.
+      const appels = avecBaux([bail("bail-f", "lf", "2026-03-01", { type: "meuble" }), bail("bail-d", "ld", "2020-01-01")], { "bail-f": "2028-02-29" });
       const t = texteDe(await afficher());
-      expect(carte(t, "T2 Foch")).toContain("Bail en cours commencé le 01/09/2025 : s'il est reconduit à son terme du 31/08/2028, ce sera le 01/09/2028. C'est à cette date que la règle s'appliquerait à ce bail.");
+      const f = carte(t, "T2 Foch");
+      expect(f).toContain("Bail en cours commencé le 01/03/2026 : d'après sa durée légale, sa première reconduction à compter du 01/01/2028 tomberait le 01/03/2028. La règle s'appliquerait à ce bail à compter de cette reconduction ; avant, l'effet est à vérifier avec un professionnel du droit.");
+      expect(f).not.toContain("son terme");
       expect(carte(t, "Maison Dumas")).not.toContain("Bail en cours");
       expect(appels).toEqual([{ p_bail: "bail-f", p_date: "2027-12-31" }]);
     });
 
-    it("bail étudiant, terme non calculé, terme illisible : dit tel quel, rien n'est déduit", async () => {
-      avecBaux([bail("etu", "lg", "2024-09-01", { meuble_etudiant: true })], { etu: "2025-05-31" });
-      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("Bail en cours (étudiant, neuf mois) commencé le 01/09/2024 : il prend fin le 31/05/2025, sans reconduction.");
+    it("bail étudiant (meublé seulement), terme non calculé, terme illisible : dit tel quel, et la phrase générale RESTE", async () => {
+      const meuble = dossier(); meuble.lots[0] = lot("lg", "bg", { meuble: true });
+      let c: string;
+      avecBaux([bail("etu", "lg", "2024-09-01", { type: "meuble", meuble_etudiant: true })], { etu: "2025-05-31" }, meuble);
+      c = await studio();
+      // Terme passé, bail encore enregistré comme actif : jamais « il prend fin » au présent.
+      expect(c).toContain("Bail en cours (étudiant, neuf mois) commencé le 01/09/2024 : son terme, le 31/05/2025, est passé, et un bail étudiant de neuf mois ne se reconduit pas. Mettez sa fiche à jour.");
+      expect(c).toContain(GENERALE);
+      // La case « étudiant » cochée sur un bail NU : la base le traite sur trois ans, l'écran aussi.
+      avecBaux([bail("nu-coche", "lg", "2022-03-15", { meuble_etudiant: true })], { "nu-coche": "2025-03-14" });
+      c = await studio();
+      expect(c).not.toContain("étudiant");
+      expect(c).toContain("il a été reconduit le 15/03/2025");
       avecBaux([bail("reduit", "lg", "2024-06-01")], { reduit: null });
-      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("Bail en cours commencé le 01/06/2024 : Gerimmo ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.");
+      c = await studio();
+      expect(c).toContain("Bail en cours commencé le 01/06/2024 : Gerimmo ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.");
+      expect(c).toContain(GENERALE);
       avecBaux([bail("panne", "lg", "2024-06-01")], { panne: new Error("indisponible") });
-      const c = carte(texteDe(await afficher()), "Studio Gambetta");
+      c = await studio();
       expect(c).toContain("Bail en cours commencé le 01/06/2024 : son terme n'a pas pu être lu. Rechargez la page dans un instant.");
-      expect(c).not.toContain("concerné");
+      expect(c).toContain(GENERALE);
+      expect(c).not.toContain("déjà concerné par cette règle");
       // La fonction qui lève (au lieu de rendre une erreur) ne casse pas l'écran non plus.
       avecBaux([bail("imprevu", "lg", "2024-06-01")]);
-      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("son terme n'a pas pu être lu");
+      expect(await studio()).toContain("son terme n'a pas pu être lu");
     });
 
-    it("seuls les baux actifs de l'espace ; colocation : quatre baux détaillés, les autres renvoyés à la fiche", async () => {
+    it("bail étudiant en cours (terme à venir) : « il prend fin », sans reconduction", async () => {
+      const meuble = dossier(); meuble.lots[1] = lot("lf", "bf", { meuble: true });
+      avecBaux([bail("etu", "lf", "2026-09-01", { type: "meuble", meuble_etudiant: true })], { etu: "2027-05-31" }, meuble);
+      expect(carte(texteDe(await afficher()), "T2 Foch")).toContain("Bail en cours (étudiant, neuf mois) commencé le 01/09/2026 : il prend fin le 31/05/2027, sans reconduction.");
+    });
+
+    it("DPE périmé : sa classe ne vaut plus, aucun bail n'est situé et la base n'est pas interrogée", async () => {
+      // « Ancien DPE » : classe E établie en 2019, plus valable depuis le 31/12/2024.
+      const appels = avecBaux([bail("bail-a", "la", "2020-01-01")], { "bail-a": "2035-12-31" });
+      const c = carte(texteDe(await afficher()), "Ancien DPE");
+      expect(c).toContain("DPE plus valable");
+      expect(c).not.toContain("Bail en cours");
+      expect(appels).toEqual([]);
+    });
+
+    it("seuls les baux actifs de l'espace ; colocation : les quatre plus RÉCENTS détaillés, les autres comptés, et la phrase générale reste pour eux", async () => {
       avecBaux([bail("fini", "lg", "2025-03-01", { etat: "termine" }), bail("preavis", "lg", "2025-03-01", { etat: "preavis" }), bail("ailleurs", "lg", "2025-03-01", { organization_id: "autre" })]);
-      const sans = carte(texteDe(await afficher()), "Studio Gambetta");
+      const sans = await studio();
       expect(sans).not.toContain("Bail en cours");
-      expect(sans).toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date");
-      avecBaux(["2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01"].map((d, i) => bail(`c${i}`, "lg", d)));
-      const c = carte(texteDe(await afficher()), "Studio Gambetta");
+      expect(sans).toContain(GENERALE);
+      // Six baux : deux anciens (2019, 2020) et quatre récents ; seuls les récents sont détaillés, la base n'est pas interrogée pour les autres.
+      const appels = avecBaux(["2019-02-01", "2020-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01"].map((d, i) => bail(`c${i}`, "lg", d)));
+      const c = await studio();
       expect(c.match(/Bail en cours commencé le/g)).toHaveLength(4);
-      expect(c).toContain("commencé le 01/02/2025");
-      expect(c).not.toContain("commencé le 01/06/2025");
-      expect(c).toContain("2 autres baux en cours pour ce logement : ouvrez sa fiche.");
-      avecBaux(["2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01"].map((d, i) => bail(`c${i}`, "lg", d)));
-      expect(carte(texteDe(await afficher()), "Studio Gambetta")).toContain("1 autre bail en cours pour ce logement : ouvrez sa fiche.");
+      expect(c.indexOf("commencé le 01/07/2025")).toBeLessThan(c.indexOf("commencé le 01/04/2025"));
+      expect(c).not.toContain("commencé le 01/03/2020");
+      expect(c).toContain("2 autres baux en cours, plus anciens, pour ce logement : ouvrez sa fiche.");
+      expect(c).toContain(GENERALE);
+      expect(appels).toEqual([]);
+      avecBaux(["2020-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01"].map((d, i) => bail(`c${i}`, "lg", d)));
+      expect(await studio()).toContain("1 autre bail en cours, plus ancien, pour ce logement : ouvrez sa fiche.");
+    });
+
+    it("outre-mer : le calendrier de la loi (G au 01/01/2028) s'applique aux dates du bail", async () => {
+      const appels = avecBaux([bail("bail-r", "lr", "2025-09-01")], { "bail-r": "2028-08-31" });
+      expect(carte(texteDe(await afficher()), "Case Réunion")).toContain("sa première reconduction à compter du 01/01/2028 tomberait le 01/09/2028");
+      expect(appels).toEqual([{ p_bail: "bail-r", p_date: "2027-12-31" }]);
+    });
+
+    it("bail signé, pas encore commencé : « prenant effet le »", async () => {
+      avecBaux([bail("futur", "lg", "2026-12-15", { date_conclusion_prevue: "2026-11-20" })]);
+      expect(await studio()).toContain("Bail en cours prenant effet le 15/12/2026, signé le 20/11/2026 : daté d'après le 01/01/2025, ce logement est déjà concerné par cette règle.");
     });
 
     it("lecture des baux en échec : aucune liste partielle", async () => {
@@ -159,10 +224,10 @@ describe("écran « Rénovation et aides » — logements", () => {
   it("classe F : échéance du 01/01/2028 avec le nombre de jours ; classe D : aucune échéance, pas de rénovation d'ampleur", async () => {
     const t = texteDe(await afficher());
     expect(carte(t, "T2 Foch")).toContain("à partir du 01/01/2028 (dans 398 jours), un logement classé F ne pourra plus faire l'objet d'un bail");
-    expect(carte(t, "T2 Foch")).toContain("Loyer gelé");
+    expect(carte(t, "T2 Foch")).toContain("Gel du loyer");
     const d = carte(t, "Maison Dumas");
     expect(d).toContain("aucune échéance prévue par la loi pour la classe D.");
-    expect(d).not.toContain("Loyer gelé");
+    expect(d).not.toContain("Gel du loyer");
     expect(d).toContain("Aides à étudier : éco-prêt à taux zéro.");
     expect(d).toContain("Classe E, F ou G avant les travaux : non");
     expect(d).toContain("Logement d'au moins 15 ans : non — Construit en 2020.");
@@ -215,7 +280,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     const c = carte(texteDe(await afficher()), "Villa Saint-Martin");
     expect(c).toContain("Code postal du bien à vérifier : le calendrier applicable n'a pas pu être déterminé.");
     expect(c).not.toContain("ne peut plus faire l'objet");
-    expect(c).not.toContain("Loyer gelé");
+    expect(c).not.toContain("Gel du loyer");
     expect(c).toContain("Bailleur personne physique : à vérifier — Propriétaire du logement non renseigné.");
   });
 

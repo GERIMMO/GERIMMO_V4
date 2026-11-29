@@ -12,12 +12,12 @@ import { lireParIdentifiants } from "@/lib/lectures-fiscales";
 import { estSociete } from "@/lib/profil-fiscal";
 import { estBienHabitation } from "@/lib/parc";
 import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
-import { estClasseDpe, gelLoyersDepuis, prefiltreMaPrimeRenovAmpleur, situationBail, statutDecence, territoireDuCodePostal, validiteDpe, veille, type Bailleur, type Critere, type Reponse, type SituationBail, type StatutDecence, type ValiditeDpe } from "./regles";
+import { estClasseDpe, gelLoyersDepuis, prefiltreMaPrimeRenovAmpleur, signatureDuBail, situationBail, statutDecence, termeNecessaire, territoireDuCodePostal, validiteDpe, veille, type Bailleur, type Critere, type Reponse, type SituationBail, type StatutDecence, type ValiditeDpe } from "./regles";
 import type { ClasseDpe, Territoire } from "./parametres";
 
 type LotLu = { id: string; nom: string; bien_id: string; etat: string; meuble: boolean | null };
 type BienLu = { id: string; nom: string; type: string | null; postal_code: string | null; annee_construction: number | null };
-export type BailLu = { id: string; lot_id: string; date_debut: string | null; meuble_etudiant: boolean | null };
+export type BailLu = { id: string; lot_id: string; type: string | null; date_debut: string | null; date_conclusion_prevue: string | null; meuble_etudiant: boolean | null };
 type DpeLu = { id: string; lot_id: string | null; classe_dpe: string | null; date_realisation: string; date_expiration: string | null; created_at: string };
 
 export type LogementRenovation = {
@@ -27,25 +27,42 @@ export type LogementRenovation = {
   dpe: { classe: ClasseDpe | null; realiseLe: string; validite: ValiditeDpe; autresClasses: string[] } | null;
   decence: StatutDecence | null;
   /**
-   * Les baux actifs du logement, du plus ancien au plus récent, quand sa classe a une échéance de décence ; vide sinon.
-   * « indisponible » : le terme du bail n'a pas pu être lu (l'écran le dit, sans rien déduire).
+   * Les baux actifs du logement, du plus récent au plus ancien (au plus `BAUX_PAR_LOGEMENT`), quand sa classe a une échéance
+   * de décence et que son DPE n'est pas périmé ; vide sinon. « indisponible » : le terme du bail n'a pas pu être lu (l'écran
+   * le dit, sans rien déduire). `autresBaux` : les baux actifs plus anciens, non détaillés (colocation à baux individuels).
    */
   baux: BailRenovation[];
+  autresBaux: number;
   gelLoyersDepuis: string | null;
   maPrimeRenov: { verdict: Reponse; criteres: Critere[] };
 };
 
-export type BailRenovation = { id: string; debut: string | null; situation: SituationBail | { etat: "indisponible" } };
+export type BailRenovation = { id: string; debut: string | null; signature: string | null; etudiant: boolean; situation: SituationBail | { etat: "indisponible" } };
 
-/** La date de l'échéance de décence d'un logement (passée ou à venir), ou `null` si sa classe n'en a pas. */
-export const seuilDecence = (d: StatutDecence | null): string | null => (d?.etat === "interdit" ? d.depuis : d?.etat === "echeance" ? d.le : null);
+/** Baux détaillés par logement ; au-delà, l'écran renvoie à la fiche (et la base n'est pas interrogée pour eux). */
+export const BAUX_PAR_LOGEMENT = 4;
 
-/** Les baux dont il faut demander le terme à la base, avec la date à lui passer : ceux qui ont commencé avant l'échéance. */
+/**
+ * La date de l'échéance de décence à appliquer aux baux d'un logement, ou `null` : classe sans échéance, ou DPE périmé (sa
+ * classe ne vaut plus ; l'écran demande d'abord un nouveau DPE — relecture du 29/11).
+ */
+export function seuilDesBaux(l: Pick<LogementRenovation, "decence" | "dpe">): string | null {
+  if (!l.dpe || l.dpe.validite.valable === false) return null;
+  return l.decence?.etat === "interdit" ? l.decence.depuis : l.decence?.etat === "echeance" ? l.decence.le : null;
+}
+
+/** Les baux actifs détaillés d'un logement : les plus récents d'abord (ce sont eux qui ont le plus de chances d'être concernés). */
+function bauxRetenus(lotId: string, baux: BailLu[]): { retenus: BailLu[]; autres: number } {
+  const duLot = baux.filter(b => b.lot_id === lotId).sort((a, b) => (b.date_debut ?? "").localeCompare(a.date_debut ?? "") || a.id.localeCompare(b.id));
+  return { retenus: duLot.slice(0, BAUX_PAR_LOGEMENT), autres: Math.max(0, duLot.length - BAUX_PAR_LOGEMENT) };
+}
+
+/** Les baux dont il faut demander le terme à la base, avec la date à lui passer (la veille de l'échéance). */
 export function termesADemander(logements: LogementRenovation[], baux: BailLu[]): { bailId: string; date: string }[] {
-  const seuils = new Map(logements.map(l => [l.lotId, seuilDecence(l.decence)]));
-  return baux.flatMap(b => {
-    const seuil = seuils.get(b.lot_id);
-    return seuil && b.date_debut && b.date_debut < seuil ? [{ bailId: b.id, date: veille(seuil) }] : [];
+  return logements.flatMap(l => {
+    const seuil = seuilDesBaux(l);
+    if (!seuil) return [];
+    return bauxRetenus(l.lotId, baux).retenus.filter(b => termeNecessaire({ debut: b.date_debut, conclusion: b.date_conclusion_prevue, seuil })).map(b => ({ bailId: b.id, date: veille(seuil) }));
   });
 }
 
@@ -55,15 +72,20 @@ export function termesADemander(logements: LogementRenovation[], baux: BailLu[])
  */
 export function rattacherBaux(logements: LogementRenovation[], baux: BailLu[], termes: Map<string, string | null>, jour: string): LogementRenovation[] {
   return logements.map(l => {
-    const seuil = seuilDecence(l.decence);
+    const seuil = seuilDesBaux(l);
     if (!seuil) return l;
-    const duLot = baux.filter(b => b.lot_id === l.lotId).sort((a, b) => (a.date_debut ?? "").localeCompare(b.date_debut ?? "") || a.id.localeCompare(b.id));
+    const { retenus, autres } = bauxRetenus(l.lotId, baux);
     return {
       ...l,
-      baux: duLot.map(b => {
-        const aDemander = Boolean(b.date_debut) && b.date_debut! < seuil;
-        if (aDemander && !termes.has(b.id)) return { id: b.id, debut: b.date_debut, situation: { etat: "indisponible" as const } };
-        return { id: b.id, debut: b.date_debut, situation: situationBail({ debut: b.date_debut, seuil, premierTerme: termes.get(b.id) ?? null, reconductible: !b.meuble_etudiant, jour }) };
+      autresBaux: autres,
+      baux: retenus.map(b => {
+        // Même règle que la base (`terme_bail_calcule`) : étudiant seulement si le bail est meublé (relecture du 29/11 : la
+        // case peut rester cochée sur un bail nu, que la base traite alors sur trois ans).
+        const etudiant = Boolean(b.meuble_etudiant) && (b.type === "meuble" || (b.type === "colocation" && l.meuble));
+        const commun = { id: b.id, debut: b.date_debut, signature: signatureDuBail(b.date_conclusion_prevue, b.date_debut), etudiant };
+        const aDemander = termeNecessaire({ debut: b.date_debut, conclusion: b.date_conclusion_prevue, seuil });
+        if (aDemander && !termes.has(b.id)) return { ...commun, situation: { etat: "indisponible" as const } };
+        return { ...commun, situation: situationBail({ debut: b.date_debut, conclusion: b.date_conclusion_prevue, seuil, premierTerme: termes.get(b.id) ?? null, reconductible: !etudiant, jour }) };
       }),
     };
   });
@@ -94,7 +116,7 @@ export function assemblerParcRenovation(lots: LotLu[], biens: BienLu[], dpe: Dpe
       territoire, anneeConstruction,
       dpe: d ? { classe, realiseLe: d.date_realisation, validite: validiteDpe(d.date_realisation, d.date_expiration, jour), autresClasses } : null,
       decence: classe && territoire ? statutDecence(classe, territoire, jour) : null,
-      baux: [],
+      baux: [], autresBaux: 0,
       gelLoyersDepuis: classe && territoire ? gelLoyersDepuis(classe, territoire) : null,
       maPrimeRenov: prefiltreMaPrimeRenovAmpleur({ classe, territoire, anneeConstruction, bailleur, anneeDuJour: Number(jour.slice(0, 4)) }),
     };
@@ -108,13 +130,15 @@ export function bailleurDe(qualites: (string | null)[]): Bailleur {
   return "physique";
 }
 
+const APPELS_SIMULTANES = 8;
+
 export async function lireParcRenovation(db: SupabaseClient, orgId: string, jour: string): Promise<ParcRenovation> {
   const [lots, biens, dpe, detentions, baux] = await Promise.all([
     lireToutesLesPages<LotLu>((debut, fin) => db.from("lots").select("id,nom,bien_id,etat,meuble", { count: "exact" }).eq("organization_id", orgId).neq("etat", "archive").order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<BienLu>((debut, fin) => db.from("biens").select("id,nom,type,postal_code,annee_construction", { count: "exact" }).eq("organization_id", orgId).is("archived_at", null).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<DpeLu>((debut, fin) => db.from("diagnostics").select("id,lot_id,classe_dpe,date_realisation,date_expiration,created_at", { count: "exact" }).eq("organization_id", orgId).eq("type", "dpe").is("archived_at", null).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<{ id: string; person_id: string }>((debut, fin) => db.from("detentions").select("id,person_id", { count: "exact" }).eq("organization_id", orgId).is("date_fin", null).order("id").range(debut, fin), l => l.id),
-    lireToutesLesPages<BailLu>((debut, fin) => db.from("baux").select("id,lot_id,date_debut,meuble_etudiant", { count: "exact" }).eq("organization_id", orgId).eq("etat", "actif").order("id").range(debut, fin), l => l.id),
+    lireToutesLesPages<BailLu>((debut, fin) => db.from("baux").select("id,lot_id,type,date_debut,date_conclusion_prevue,meuble_etudiant", { count: "exact" }).eq("organization_id", orgId).eq("etat", "actif").order("id").range(debut, fin), l => l.id),
   ]);
   if (lots.echec || biens.echec || dpe.echec || detentions.echec || baux.echec) return { erreur: "Vos logements ou leurs diagnostics n’ont pas pu être lus en entier. Aucune liste partielle n’est affichée : rechargez la page dans un instant." };
   const ids = [...new Set(detentions.lignes.map(d => d.person_id))];
@@ -126,11 +150,18 @@ export async function lireParcRenovation(db: SupabaseClient, orgId: string, jour
   // Le terme de chaque bail antérieur à l'échéance, par la fonction de la base (celle du congé du bailleur). Un terme
   // illisible n'empêche pas l'écran : le bail est dit « indisponible », rien n'est déduit.
   const termes = new Map<string, string | null>();
-  await Promise.all(termesADemander(logements, baux.lignes).map(async ({ bailId, date }) => {
-    try {
-      const { data, error } = await db.rpc("terme_bail", { p_bail: bailId, p_date: date });
-      if (!error) termes.set(bailId, typeof data === "string" ? data.slice(0, 10) : null);
-    } catch { /* terme illisible : le bail reste « indisponible » */ }
-  }));
+  const demandes = termesADemander(logements, baux.lignes);
+  // Par paquets : un grand parc ne lance pas des dizaines d'appels à la fois (relecture du 29/11).
+  for (let i = 0; i < demandes.length; i += APPELS_SIMULTANES) {
+    await Promise.all(demandes.slice(i, i + APPELS_SIMULTANES).map(async ({ bailId, date }) => {
+      try {
+        const { data, error } = await db.rpc("terme_bail", { p_bail: bailId, p_date: date });
+        if (error) console.error(`[renovation] terme du bail ${bailId} illisible : ${error.message}`);
+        else termes.set(bailId, typeof data === "string" ? data.slice(0, 10) : null);
+      } catch (e) {
+        console.error(`[renovation] terme du bail ${bailId} illisible : ${e instanceof Error ? e.message : "erreur inconnue"}`);
+      }
+    }));
+  }
   return { logements: rattacherBaux(logements, baux.lignes, termes, jour), bailleur };
 }

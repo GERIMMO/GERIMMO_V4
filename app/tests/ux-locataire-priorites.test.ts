@@ -83,12 +83,13 @@ describe("prochaine étape du locataire", () => {
   it("le départ individuel affiche l’historique même si l’adhésion de colocation est encore active", async () => {
     banc.donnees.mon_depart_individuel_locataire = true;
     banc.donnees.mon_echeancier_locataire = [{ periode: "2026-10-01", montant_du: 700, montant_couvert: 60, statut: "partiel", quittance_id: null }];
+    banc.donnees.mon_reste_du_historique_locataire = 640;
     banc.donnees.mes_edl_locataire = [{ id: "sortie", type: "sortie", etat: "signe", signe_le: null }];
     banc.donnees.mes_pdf_edl_locataire = [{ edl_id: "sortie", document_id: "pdf-signe" }];
     const accueil = renderToStaticMarkup(await Accueil(params));
     expect(accueil).toContain("Vous avez quitté ce logement");
     expect(accueil).not.toContain("Votre bail n’est pas encore actif");
-    expect(accueil).toContain("Loyer restant dû");
+    expect(accueil).toContain("Loyers restant dus pour la période où vous étiez engagé");
     expect(accueil).toMatch(/640,00\s*€/);
     expect(accueil).toContain('href="/locataire/org/loyers"');
 

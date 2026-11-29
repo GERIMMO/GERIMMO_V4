@@ -64,6 +64,7 @@ export default async function LayoutLocataire({
     { data: nonLus, error: eNonLus },
     { data: demandes, error: eDemandes },
     { data: baux, error: eBaux },
+    { data: depart, error: eDepart },
     echangesNonLus,
   ] =
     await Promise.all([
@@ -72,6 +73,7 @@ export default async function LayoutLocataire({
       supabase.rpc("messages_non_lus_locataire", { p_org: orgId }),
       supabase.rpc("mes_pieces_demandees", { p_org: orgId }),
       supabase.rpc("mon_bail_locataire", { p_org: orgId }),
+      supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
       // Audit palier 1 (P1-05) : les discussions d'intervention qui portent un message qu'il n'a pas lu.
       lireEchangesNonLus(supabase, orgId),
     ]);
@@ -93,6 +95,7 @@ export default async function LayoutLocataire({
   // pendant que « Ce qui vous attend » réclamait le renouvellement).
   const etatAssurance = etatAssuranceLocataire(derniere);
   const assuranceOk = !bailActif || (etatAssurance.nonExpiree && !etatAssurance.aRenouveler);
+  const gestesOuverts = adhesionActive && !eDepart && depart !== true;
   const demandesEnCours = ((incidents ?? []) as { etat: string }[]).filter(
     (i) => i.etat !== "clos"
   ).length;
@@ -105,6 +108,7 @@ export default async function LayoutLocataire({
     eNonLus,
     eDemandes,
     eBaux,
+    eDepart,
     // (aEchoue attend une erreur ou rien : « false » y passerait pour une panne.)
     echangesNonLus.erreur ? true : null
   );
@@ -125,7 +129,7 @@ export default async function LayoutLocataire({
           orgId={orgId}
           libelleContact={identite.titre}
           badgeDocuments={
-            adhesionActive ? (assuranceOk ? 0 : 1) + ((demandes ?? []) as unknown[]).length : 0
+            gestesOuverts ? (assuranceOk ? 0 : 1) + ((demandes ?? []) as unknown[]).length : 0
           }
           // Audit palier 1 (P1-05) : une discussion d'intervention à lire s'ajoute aux demandes en cours.
           badgeDemandes={demandesEnCours + echangesNonLus.lignes.length}
@@ -135,7 +139,7 @@ export default async function LayoutLocataire({
       <div className="min-w-0">
         <header className="loc-haut">
           <span className="ambiance-repere" aria-hidden="true" />
-          {adhesionActive && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
+          {gestesOuverts && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
           <MenuCompte
             initiales={
               personne

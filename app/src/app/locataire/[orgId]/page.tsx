@@ -350,28 +350,33 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         <ConsultationDocument titre={`Décompte de charges ${avis.annee}`} cible={{ fichier: `/locataire/${orgId}/documents/${avis.document_id}/fichier`, mime: "application/pdf" }} className="lien-discret">Voir le PDF</ConsultationDocument>
       </section>);
 
-  if (historique) return (
-    <div className="flex flex-col gap-4">
-      <section className="loc-carte">
-        {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
-        <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
-        {eEcheancier ? <LectureImpossible quoi="vos paiements" /> : totalRetard > 0 && <p className="mt-2 text-sm"><strong>Loyer restant dû</strong> · {eur(totalRetard)}</p>}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {documents}
-          <Link href={`/locataire/${orgId}/loyers`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes paiements</Link>
-          <Link href={`/locataire/${orgId}/logement#etats-des-lieux`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes états des lieux</Link>
-        </div>
-      </section>
-      {decomptes}
-      {eRestitution ? (
-        <section className="loc-carte"><LectureImpossible quoi="votre dépôt de garantie" /></section>
-      ) : restitution ? (
-        <CarteDepotGarantie orgId={orgId} restitution={restitution} classeCarte={CARTE_KPI} classeLien={LIEN_ETIRE} />
-      ) : !eEcheancier && !prochaine && (
-        <p className="text-sm text-muted-foreground">Rien à régler pour l&apos;instant.</p>
-      )}
-    </div>
-  );
+  if (historique) {
+    const { data: soldeHistorique, error: eSoldeHistorique } = await supabase.rpc("mon_reste_du_historique_locataire", { p_org: orgId });
+    return (
+      <div className="flex flex-col gap-4">
+        <section className="loc-carte">
+          {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
+          <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
+          {eSoldeHistorique ? <LectureImpossible quoi="vos paiements" /> : Number(soldeHistorique) > 0 && (
+            <p className="mt-2 text-sm"><strong>Loyers restant dus pour la période où vous étiez engagé</strong> · {eur(Number(soldeHistorique))}</p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {documents}
+            <Link href={`/locataire/${orgId}/loyers`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes paiements</Link>
+            <Link href={`/locataire/${orgId}/logement#etats-des-lieux`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes états des lieux</Link>
+          </div>
+        </section>
+        {decomptes}
+        {eRestitution ? (
+          <section className="loc-carte"><LectureImpossible quoi="votre dépôt de garantie" /></section>
+        ) : restitution ? (
+          <CarteDepotGarantie orgId={orgId} restitution={restitution} classeCarte={CARTE_KPI} classeLien={LIEN_ETIRE} />
+        ) : !eSoldeHistorique && !eEcheancier && !prochaine && (
+          <p className="text-sm text-muted-foreground">Rien à régler pour l&apos;instant.</p>
+        )}
+      </div>
+    );
+  }
 
   if (enAttente) return (
     <section className="loc-carte">

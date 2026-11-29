@@ -30,14 +30,14 @@ export const SUGGESTIONS = [
 export function FilMessages({
   orgId,
   messages,
-  agence,
+  nomContact,
   lectureSeule = false,
   lectureEnEchec = false,
   interlocuteur,
 }: {
   orgId: string;
   messages: MessageFil[];
-  agence: string;
+  nomContact: string | null;
   /** Lot 47 : « gestionnaire » dans un espace d'agence, « bailleur » chez un propriétaire. */
   interlocuteur: InterlocuteurLocataire;
   // Bail terminé : l'historique reste lisible, l'envoi est fermé
@@ -63,15 +63,14 @@ export function FilMessages({
 
   return (
     <div className="loc-carte">
-      <h2 className="titre-carte text-base font-medium">Écrire à {agence}</h2>
+      <h2 className="titre-carte text-base font-medium">{lectureSeule ? "Vos messages avec" : "Écrire à"} votre {interlocuteur}{nomContact ? ` (${nomContact})` : ""}</h2>
       {lectureEnEchec ? (
         <div className="mt-2">
           <LectureImpossible quoi="votre fil de messages" />
         </div>
       ) : messages.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          Posez votre question ici : elle arrive directement chez votre
-          contact, et sa réponse restera conservée dans ce fil.
+          {lectureSeule ? "Aucun message dans ce fil." : "Posez votre question ici : elle arrive directement chez votre contact, et sa réponse restera conservée dans ce fil."}
         </p>
       ) : (
         <div className="mt-3 space-y-2.5">
@@ -91,7 +90,7 @@ export function FilMessages({
                     : "text-muted-foreground"
                 }`}
               >
-                {m.auteur === "locataire" ? "Vous" : agence} · {quand(m.cree_le)}
+                {m.auteur === "locataire" ? "Vous" : nomContact ?? `Votre ${interlocuteur}`} · {quand(m.cree_le)}
               </p>
               {m.texte}
             </div>
@@ -101,10 +100,7 @@ export function FilMessages({
 
       {lectureSeule ? (
         <p className="mt-4 text-xs text-muted-foreground">
-          Votre bail est terminé : le fil reste consultable, mais l&apos;envoi de
-          nouveaux messages est fermé. Besoin de joindre votre ancien{" "}
-          {interlocuteur} ? Ses coordonnées figurent sur cette page, dans la carte
-          «&nbsp;{agence}&nbsp;».
+          Le fil reste consultable. Pour joindre votre {interlocuteur}, utilisez les coordonnées affichées sur cette page.
         </p>
       ) : (
       <>

@@ -58,6 +58,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   const avisCharges = await supabase.rpc("mes_avis_decompte",{p_org:orgId});
   const [
     { data: baux, error: eBaux },
+    { data: depart, error: eDepart },
     { data: echeancier, error: eEcheancier },
     { data: pieces, error: ePieces },
     { data: incidentsBruts, error: eIncidents },
@@ -69,6 +70,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     { data: restitutions, error: eRestitution },
   ] = await Promise.all([
     supabase.rpc("mon_bail_locataire", { p_org: orgId }),
+    supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
     supabase.rpc("mon_echeancier_locataire", { p_org: orgId }),
     supabase.rpc("mes_pieces_locataire", { p_org: orgId }),
     supabase.rpc("mes_incidents_locataire", { p_org: orgId }),
@@ -218,8 +220,9 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     ? Number(prochaine.montant_du) - Number(prochaine.montant_couvert)
     : 0;
 
-  const historique = !adhesionActive || (!eBaux && bail?.etat === "termine" && !peutSignaler);
-  const enAttente = !eBaux && adhesionActive && (!bail || bail.etat === "brouillon") && !peutSignaler;
+  const departIndividuel = depart === true;
+  const historique = departIndividuel || !adhesionActive || (!eBaux && bail?.etat === "termine" && !peutSignaler);
+  const enAttente = !eBaux && !eDepart && adhesionActive && (!bail || bail.etat === "brouillon") && !peutSignaler;
   const prochainsRendezVous = rendezVous.error ? [] : rendezVous.data ?? [];
   const aUnRendezVousConfirme = prochainsRendezVous.some(
     (rdv: { statut_mission: string; rdv_debut: string | null; rdv_fin: string | null }) =>
@@ -350,10 +353,12 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   if (historique) return (
     <div className="flex flex-col gap-4">
       <section className="loc-carte">
-        <h1>Votre bail est terminé</h1>
+        {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
         <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
+        {eEcheancier ? <LectureImpossible quoi="vos paiements" /> : totalRetard > 0 && <p className="mt-2 text-sm"><strong>Loyer restant dû</strong> · {eur(totalRetard)}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {documents}
+          <Link href={`/locataire/${orgId}/loyers`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes paiements</Link>
           <Link href={`/locataire/${orgId}/logement#etats-des-lieux`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes états des lieux</Link>
         </div>
       </section>
@@ -371,7 +376,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   if (enAttente) return (
     <section className="loc-carte">
       <h1>Votre bail n’est pas encore actif</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{bail ? (bail.document_signe ? `Un contrat signé est enregistré. Votre ${qui} doit encore vérifier le dossier et activer le bail.` : `Le contrat signé n’est pas encore disponible dans votre espace. Votre ${qui} doit finaliser le dossier, puis activer le bail.`) : `Aucun bail n’est encore rattaché à votre espace. Votre ${qui} doit préparer ou vérifier ce rattachement.`}</p>
+      <p className="mt-2 text-sm text-muted-foreground">Aucun bail actif n’est encore visible dans votre espace. Votre {qui} doit vérifier votre dossier et activer le bail quand il est prêt.</p>
       <p className="mt-2 text-sm">Responsable de la prochaine étape : votre {qui}.{nbPiecesDemandees > 0 && " Des pièces vous sont aussi demandées dans Mes documents."}</p>
       <div className="mt-3 flex flex-wrap gap-2">{documents}{contact}</div>
     </section>
@@ -410,6 +415,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
 
       {aEchoue(
         eBaux,
+        eDepart,
         eEcheancier,
         ePieces,
         eIncidents,

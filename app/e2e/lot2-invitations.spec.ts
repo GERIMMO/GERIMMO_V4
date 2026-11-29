@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 import { Client } from 'pg';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { sansSyntheseAlertes, debordementHorizontal } from './aides';
 const org='3c1d1e95-3570-400b-8012-44530be145b1';
 async function login(p:Page,email:string){await sansSyntheseAlertes(p);await p.goto('/connexion');await p.locator('#email').fill(email);await p.locator('#mot-de-passe').fill('Gerimmo-Demo-2026');await p.getByRole('button',{name:'Se connecter',exact:true}).click();await p.waitForURL(/\/(espaces|espace|agence|locataire)(\/|$)/);}
@@ -54,9 +56,11 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   // Le bail, le terme et l'état des lieux sont des données fictives du même dossier.
   const bien = (await db.query("insert into biens(organization_id,nom,type,address_line1,postal_code,city,zone_tendue) values($1,'Immeuble Invitation','immeuble','12 rue fictive','45000','Orléans',false) returning id", [org])).rows[0].id;
   await db.query("begin");
+  const titulaire = (await db.query("insert into persons(organization_id,nom) values($1,'Locataire principal fictif') returning id", [org])).rows[0].id;
   const lot = (await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Appartement fictif','loue') returning id", [org,bien])).rows[0].id;
-  const bail = (await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'nu','actif',current_date-90,600,40) returning id", [org,lot,person])).rows[0].id;
-  await db.query("insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du) values($1,$2,date_trunc('month',current_date),current_date,600,40,640) on conflict do nothing", [org,bail]);
+  const bail = (await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'colocation','actif',current_date-90,600,40) returning id", [org,lot,titulaire])).rows[0].id;
+  await db.query("insert into bail_personnes(organization_id,bail_id,person_id,role) values($1,$2,$3,'colocataire')", [org,bail,person]);
+  await db.query("insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du) values($1,$2,date_trunc('month',current_date-interval '1 month'),current_date-7,600,40,640) on conflict do nothing", [org,bail]);
   await db.query("commit");
   await t.reload();
   await expect(t.getByRole('heading',{name:'À faire en priorité'})).toHaveCount(1);
@@ -65,17 +69,40 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await expect(t.getByRole('button',{name:'Envoyer le message'})).toBeVisible();
   await captures(t, 'contact-actif', (nom) => info.outputPath(nom));
 
+  await db.query("update bail_personnes set date_depart=aujourdhui_paris()-1 where bail_id=$1 and person_id=$2", [bail,person]);
+  await t.goto(`/locataire/${org}`);
+  await expect(t.getByRole('heading',{name:'Vous avez quitté ce logement'})).toBeVisible();
+  await expect(t.getByText('Loyer restant dû',{exact:true})).toBeVisible();
+  await expect(t.getByText(/640,00\s*€/)).toBeVisible();
+  await expect(t.getByRole('link',{name:'Mes paiements',exact:true})).toHaveAttribute('href', `/locataire/${org}/loyers`);
+  await captures(t, 'accueil-colocataire-parti', (nom) => info.outputPath(nom));
+  await t.goto(`/locataire/${org}/contact`);
+  await expect(t.getByRole('button',{name:'Envoyer le message'})).toHaveCount(0);
+  await captures(t, 'contact-colocataire-parti', (nom) => info.outputPath(nom));
+  await t.goto(`/locataire/${org}/documents`);
+  await expect(t.getByRole('tab',{name:'À transmettre'})).toHaveCount(0);
+
+  const urlStockage = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+  expect(urlStockage).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):[0-9]{1,5}$/);
+  const stockage = createClient(urlStockage, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const pagePdf = await owner.newPage();
+  await pagePdf.setContent('<h1>État des lieux de sortie fictif</h1><p>Appartement du dossier de test.</p>');
+  const pdf = await pagePdf.pdf();
+  await pagePdf.close();
+  const cheminPdf = `${org}/edl-${bail}.pdf`;
+  expect((await stockage.storage.from('documents').upload(cheminPdf,pdf,{contentType:'application/pdf'})).error).toBeNull();
+
   const gestionnaire = (await db.query("select account_id from memberships where organization_id=$1 and role='proprietaire_direct' and status='active' limit 1", [org])).rows[0].account_id;
   await db.query('begin');
   try {
-   await db.query("update baux set etat='preavis', date_fin=current_date where id=$1", [bail]);
+   await db.query("update baux set etat='preavis', date_fin=aujourdhui_paris() where id=$1", [bail]);
+   await db.query("update lots set etat=etat_location_du_lot(id) where id=$1", [lot]);
    const edl = (await db.query("insert into etats_des_lieux(organization_id,bail_id,type) values($1,$2,'sortie') returning id", [org,bail])).rows[0].id;
    await db.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify({sub:gestionnaire,role:'authenticated',aal:'aal2'})]);
    await db.query('set local role authenticated');
    await db.query("select generer_grille_edl($1)", [edl]);
    await db.query("update edl_lignes set etat='bon' where edl_id=$1", [edl]);
-   await db.query("select signer_edl_avec_preuve($1,'pdf_signe',$2,'application/pdf',1000,gen_random_uuid()::text)", [edl,`${org}/edl-${edl}.pdf`]);
-   await db.query("select terminer_bail($1)", [bail]);
+   await db.query("select signer_edl_avec_preuve($1,'pdf_signe',$2,'application/pdf',$3,$4)", [edl,cheminPdf,pdf.length,createHash('sha256').update(pdf).digest('hex')]);
    await db.query('reset role');
    const quittance = (await db.query("insert into documents(organization_id,type,titre,storage_path,mime_type,taille_octets,empreinte,partage_le) values($1,'quittance','Quittance fictive archivée',$2,'application/pdf',1000,gen_random_uuid()::text,now()) returning id", [org,`${org}/quittance-${bail}.pdf`])).rows[0].id;
    await db.query("insert into document_liens(document_id,organization_id,entite,entite_id) values($1,$2,'personne',$3)", [quittance,org,person]);
@@ -86,6 +113,30 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
    throw erreur;
   }
 
+  await t.goto(`/locataire/${org}/logement#etats-des-lieux`);
+  await expect(t.getByText(/Vous avez quitté ce logement./)).toBeVisible();
+  await t.getByRole('button',{name:'Consulter le PDF signé'}).click();
+  const lecteur = t.getByRole('dialog',{name:'État des lieux de sortie'});
+  await expect(lecteur.getByRole('status').filter({hasText:'1 page'})).toBeVisible();
+  const telecharger = lecteur.getByRole('button',{name:'Télécharger',exact:true});
+  await expect(telecharger).toBeEnabled();
+  const telechargement = t.waitForEvent('download');
+  await telecharger.click();
+  const fichier = await (await telechargement).path();
+  expect(fichier).not.toBeNull();
+  expect(await readFile(fichier!)).toEqual(pdf);
+  await t.keyboard.press('Escape');
+  await expect(lecteur).toHaveCount(0);
+  await captures(t, 'etat-des-lieux-colocataire-parti', (nom) => info.outputPath(nom));
+
+  await db.query('begin');
+  await db.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify({sub:gestionnaire,role:'authenticated',aal:'aal2'})]);
+  await db.query('set local role authenticated');
+  await db.query('select terminer_bail($1)', [bail]);
+  await db.query('commit');
+  // Le départ individuel a priorité sur la fin du bail. On vérifie aussi la
+  // présentation d’une fin de bail sans date de départ individuelle.
+  await db.query("update bail_personnes set date_depart=null where bail_id=$1 and person_id=$2", [bail,person]);
   await t.goto(`/locataire/${org}`);
   await expect(t.getByRole('heading',{name:'Votre bail est terminé'})).toBeVisible();
   await expect(t.getByRole('heading',{name:'À faire en priorité'})).toHaveCount(0);

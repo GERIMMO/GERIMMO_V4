@@ -42,4 +42,79 @@ as $$
                       and bp.role = 'colocataire'));
 $$;
 
+create or replace function public.mon_depart_individuel_locataire(p_org uuid)
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.bail_personnes bp
+    join public.persons p on p.id = bp.person_id and p.organization_id = bp.organization_id
+    join public.memberships m on m.account_id = p.account_id and m.organization_id = p.organization_id
+    where bp.organization_id = p_org and p.account_id = (select auth.uid())
+      and m.role = 'locataire' and m.status in ('active', 'inactive')
+      and bp.role = 'colocataire' and bp.date_depart < public.aujourdhui_paris()
+  ) and not exists (
+    select 1 from public.baux b
+    where b.organization_id = p_org and b.etat in ('actif', 'preavis')
+      and public.occupant_bail_incident(p_org, b.id)
+  );
+$$;
+revoke all on function public.mon_depart_individuel_locataire(uuid) from public, anon;
+grant execute on function public.mon_depart_individuel_locataire(uuid) to authenticated;
+
+-- Les fonctions existantes gardent leurs règles : seul le départ déjà passé
+-- ferme ces quatre gestes, même si l’adhésion sert encore à lire l’historique.
+do $gestes$
+declare
+  cible regprocedure;
+  definition text;
+  ancre constant text := chr(10) || 'begin' || chr(10);
+  marque constant text := '  -- départ individuel mission 9';
+  garde constant text := $bloc$  -- départ individuel mission 9
+  if public.mon_depart_individuel_locataire(p_org) then
+    raise exception 'Accès refusé : vous avez quitté ce logement.' using errcode = '42501';
+  end if;
+  -- fin départ individuel mission 9
+$bloc$;
+  conge constant regprocedure := 'public.mon_conge_locataire(uuid,text)'::regprocedure;
+  critere_conge constant text := 'where b.organization_id = p_org and b.etat = ''actif''';
+  filtre_conge constant text := chr(10) || '    and public.occupant_bail_incident(p_org, b.id) -- congé mission 9';
+begin
+  foreach cible in array array[
+    conge, 'public.deposer_ma_piece(uuid,uuid,text,text,bigint,text)'::regprocedure,
+    'public.deposer_mon_attestation(uuid,text,text,bigint,text,text,date)'::regprocedure,
+    'public.envoyer_message_locataire(uuid,text)'::regprocedure
+  ] loop
+    definition := pg_get_functiondef(cible);
+    if strpos(definition, marque) > 0 then continue; end if;
+    if array_length(string_to_array(definition, ancre), 1) <> 2 then
+      raise exception 'Début de fonction inattendu : %', cible;
+    end if;
+    definition := replace(definition, ancre, ancre || garde);
+    if cible = conge then
+      -- Un nouveau bail actif dans l’organisation ne redonne pas accès au congé de l’ancien.
+      if array_length(string_to_array(definition, critere_conge), 1) <> 2 then
+        raise exception 'Sélection du bail pour le congé inattendue';
+      end if;
+      definition := replace(definition, critere_conge, critere_conge || filtre_conge);
+    end if;
+    execute definition;
+  end loop;
+end $gestes$;
+
+create or replace function public.mes_pdf_edl_locataire(p_org uuid)
+returns table (edl_id uuid, document_id uuid)
+language sql stable security definer
+set search_path = ''
+as $$
+  select e.id, p.document_id from public.etats_des_lieux e
+  join public.pieces_bail_locataire() p on p.document_id = e.preuve_signature_document
+                                     and p.organization_id = e.organization_id
+  where e.organization_id = p_org and e.bail_id = public.mon_dernier_bail_locataire(p_org)
+    and e.etat = 'signe' and e.signature_mode = 'pdf_signe';
+$$;
+revoke all on function public.mes_pdf_edl_locataire(uuid) from public, anon;
+grant execute on function public.mes_pdf_edl_locataire(uuid) to authenticated;
+
 select public.fermer_fonctions_a_anon();

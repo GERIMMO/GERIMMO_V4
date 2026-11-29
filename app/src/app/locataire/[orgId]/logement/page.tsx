@@ -28,18 +28,22 @@ export default async function PageLogementLocataire(
 
   const [
     { data: baux, error: eBaux },
+    { data: depart, error: eDepart },
     { data: depotRows, error: eDepot },
     { data: infosRows, error: eInfos },
     { data: intentions, error: eIntentions },
     { data: edlRows, error: eEdl },
+    { data: pdfRows, error: ePdf },
     { data: revisions },
   ] =
     await Promise.all([
       supabase.rpc("mon_bail_locataire", { p_org: orgId }),
+      supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
       supabase.rpc("mon_depot_locataire", { p_org: orgId }),
       supabase.rpc("mes_infos_pratiques_locataire", { p_org: orgId }),
       supabase.rpc("mon_intention_conge", { p_org: orgId }),
       supabase.rpc("mes_edl_locataire", { p_org: orgId }),
+      supabase.rpc("mes_pdf_edl_locataire", { p_org: orgId }),
       // Reprise du lot D2 (24/11) : les révisions du bail, pour afficher le loyer du terme en cours et annoncer le loyer
       // révisé avec son premier terme. Lecture ratée : le loyer du bail s'affiche comme avant, sans annonce.
       supabase.rpc("revisions_de_mon_loyer_locataire", { p_org: orgId }),
@@ -49,6 +53,8 @@ export default async function PageLogementLocataire(
   // a besoin de l'identifiant pour s'ouvrir (12/09).
   const { data: lotId } = await supabase.rpc("mon_lot_locataire", { p_org: orgId });
   const bail = ((baux ?? []) as BailLocataire[])[0];
+  const departIndividuel = depart === true;
+  const occupationEnCours = adhesionActive && !departIndividuel;
   const depot = ((depotRows ?? []) as {
     depot_du: number;
     encaisse: number;
@@ -63,40 +69,50 @@ export default async function PageLogementLocataire(
       etat: string;
       date_edl: string | null;
       signe_le: string | null;
-    }[]).filter((e) => (e.type === "entree" || e.type === "sortie") && (adhesionActive || e.etat === "signe"));
+    }[]).filter((e) => (e.type === "entree" || e.type === "sortie") && (occupationEnCours || e.etat === "signe"));
+    const pdfParEtatDesLieux = new Map(((pdfRows ?? []) as { edl_id: string; document_id: string }[])
+      .map(p => [p.edl_id, p.document_id]));
     if (edls.length === 0) return null;
     return (
       <div id="etats-des-lieux" className="loc-carte scroll-mt-24">
         <h2 className="titre-carte text-base font-medium">Mes états des lieux</h2>
         <div className="mt-2">
-          {edls.map((e) => (
-            // La pastille passe sous le libellé à 390 px (25/09 au soir) :
-            // « État des lieux d'entrée » se cassait en deux lignes en
-            // face de « en préparation — prévu le … ».
-            <div key={e.id} className="ligne-info flex-wrap gap-y-1.5">
-              <span className="shrink-0">État des lieux {e.type === "entree" ? "d'entrée" : "de sortie"}</span>
-              <span className="ml-auto text-right">
-                {e.etat === "signe" ? (
-                  <span className="loc-tag vert">
-                    signé{e.signe_le ? ` le ${formaterDate(e.signe_le)}` : ""}
-                  </span>
-                ) : (
-                  <span className="loc-tag ambre">
-                    en préparation
-                    {e.date_edl
-                      ? // Une date passée ne s'annonce pas comme à venir
-                        // (27/09) : « prévu le 25/09 » un 27/09.
-                        e.date_edl.slice(0, 10) < aujourdhuiParis()
-                        ? ` — prévu le ${formaterDate(e.date_edl)} (date dépassée : voyez-la avec votre ${qui})`
-                        : ` — prévu le ${formaterDate(e.date_edl)}`
-                      : ""}
-                  </span>
+          {edls.map((e) => {
+            const document = pdfParEtatDesLieux.get(e.id);
+            const titre = e.type === "entree" ? "État des lieux d’entrée" : "État des lieux de sortie";
+            return (
+              // La pastille passe sous le libellé à 390 px pour laisser le titre lisible.
+              <div key={e.id} className="ligne-info flex-wrap gap-y-1.5">
+                <span className="shrink-0">{titre}</span>
+                <span className="ml-auto text-right">
+                  {e.etat === "signe" ? (
+                    <span className="loc-tag vert">
+                      signé{e.signe_le ? ` le ${formaterDate(e.signe_le)}` : ""}
+                    </span>
+                  ) : (
+                    <span className="loc-tag ambre">
+                      en préparation
+                      {e.date_edl
+                        ? e.date_edl.slice(0, 10) < aujourdhuiParis()
+                          ? ` — prévu le ${formaterDate(e.date_edl)} (date dépassée : voyez-la avec votre ${qui})`
+                          : ` — prévu le ${formaterDate(e.date_edl)}`
+                        : ""}
+                    </span>
+                  )}
+                </span>
+                {e.etat === "signe" && document && (
+                  <ConsultationDocument
+                    titre={titre}
+                    cible={{ fichier: `/locataire/${orgId}/documents/${document}/fichier`, mime: "application/pdf" }}
+                    className="lien-discret basis-full text-left"
+                  >Consulter le PDF signé</ConsultationDocument>
                 )}
-              </span>
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
-        {adhesionActive && <p className="mt-3 text-[13px] text-muted-foreground">
+        {aEchoue(ePdf) && <LectureImpossible quoi="les PDF de vos états des lieux" />}
+        {occupationEnCours && <p className="mt-3 text-[13px] text-muted-foreground">
           L&apos;état des lieux se signe sur place, le jour du rendez-vous avec
           votre {qui} — vous en gardez un exemplaire.
         </p>}
@@ -106,18 +122,18 @@ export default async function PageLogementLocataire(
 
   // « Aucun bail actif » est la phrase la plus lourde de l'espace : elle ne
   // doit jamais tomber sur une simple lecture ratée (relevé 11/09).
-  if (!bail) {
+  if (!bail || departIndividuel) {
     return (
       <div className="loc-logement space-y-4">
         <div className="entete-page">
           <TitreEcran rubrique="lots">Mon logement</TitreEcran>
         </div>
         <div className="loc-carte">
-          {aEchoue(eBaux) ? (
+          {aEchoue(eBaux, eDepart) ? (
             <LectureImpossible quoi="votre logement" />
           ) : (
             <p className="text-sm text-muted-foreground">
-              {adhesionActive
+              {departIndividuel ? "Vous avez quitté ce logement. Retrouvez ci-dessous vos états des lieux signés." : adhesionActive
                 ? "Aucun bail actif. Votre logement apparaîtra ici après l’activation du bail."
                 : "Votre bail est terminé. Retrouvez ci-dessous les états des lieux enregistrés."}
             </p>
@@ -350,7 +366,7 @@ export default async function PageLogementLocataire(
 
       {etatsDesLieux}
 
-      {adhesionActive && (bail.etat === "actif" || bail.etat === "preavis") && <CarteConge
+      {occupationEnCours && (bail.etat === "actif" || bail.etat === "preavis") && <CarteConge
         orgId={orgId}
         enPreavis={bail.etat === "preavis"}
         dateFin={bail.date_fin}

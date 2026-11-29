@@ -319,7 +319,7 @@ describe("la fiche personne dit « Relancé le … »", () => {
     const { createElement } = await import("react");
     const { renderToStaticMarkup } = await import("react-dom/server");
     const { FormulaireInvitation } = await import("@/app/agence/[orgId]/personnes/[personId]/formulaire-invitation");
-    const invitation = { id: "inv-1", etat: "en_attente", email: "loc@exemple.fr", expire_le: "2099-01-01T00:00:00Z", cree_le: "2026-11-02T08:00:00Z", envoye_le: "2026-11-02T08:00:00Z", erreur_envoi: false, relances_prevues: true };
+    const invitation = { id: "inv-1", etat: "en_attente", email: "loc@exemple.fr", expire_le: "2099-01-01T00:00:00Z", cree_le: "2026-11-02T08:00:00Z", envoye_le: "2026-11-03T08:00:00Z", erreur_envoi: false, relances_prevues: true };
     const relance = { invitation_id: "inv-1", rang: 1, jour: "2026-11-05", etat: "envoyee", envoyee_le: "2026-11-05T06:00:03Z" };
     const rendu = (props: Record<string, unknown>) =>
       renderToStaticMarkup(createElement(FormulaireInvitation, { orgId: "org", personId: "p", email: "loc@exemple.fr", dejaInvite: false, ...props }));

@@ -1,0 +1,197 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { TitreEcran } from "@/components/titre-ecran";
+import { verifierAccesEspace } from "@/lib/espace";
+import { aujourdhuiParis, eur } from "@/lib/ged";
+import { baseEspace } from "@/lib/racine-espace";
+import { formaterDateFr } from "@/lib/documents/gabarit";
+import { lireParcRenovation, type LogementRenovation } from "@/lib/renovation/lecture";
+import { DEFICIT_FONCIER, ECO_PTZ, FRANCE_RENOV, LIBELLES_CATEGORIE, LIBELLES_ECO_PTZ, MA_PRIME_RENOV_AMPLEUR, SOURCES, type Source } from "@/lib/renovation/parametres";
+import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovation/simulation";
+import type { Reponse } from "@/lib/renovation/regles";
+
+export const metadata = { title: "Rénovation et aides — Gerimmo" };
+
+/**
+ * RÉNOVATION ÉNERGÉTIQUE ET AIDES — chantier du 29/11/2026, en local (« commence les aides rénovation »).
+ *
+ * À partir du DPE enregistré de chaque logement : ce qui change pour le louer (décence, gel du loyer, validité du DPE) et les
+ * aides publiques à étudier, avec un simulateur de plafonds et de taux. Gerimmo informe à partir de textes officiels lus le
+ * 29/11/2026 ; il ne dépose aucun dossier et ne promet aucun montant. Règles et sources : wiki « Rénovation énergétique et aides ».
+ */
+export default async function PageRenovation({ params, searchParams }: {
+  params: Promise<{ orgId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { orgId } = await params;
+  const recherche = await searchParams;
+  const { supabase, estProprietaire } = await verifierAccesEspace(orgId);
+  if (!estProprietaire) notFound();
+  const base = baseEspace(orgId, estProprietaire);
+  const jour = aujourdhuiParis();
+  const parc = await lireParcRenovation(supabase, orgId, jour);
+  const saisie = saisieDepuisRecherche(recherche);
+  const lecture = simuler(saisie);
+  const c = (cents: number) => eur(cents / 100);
+  const date = (iso: string) => formaterDateFr(iso);
+
+  const titre = <>
+    <Link href={`${base}/loyers`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
+    <TitreEcran rubrique="finances">Rénovation et aides</TitreEcran>
+    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+      À partir du diagnostic de performance énergétique (DPE) de chaque logement : ce qui change pour le louer, et les aides
+      publiques à étudier avant des travaux. Gerimmo vous informe à partir des textes officiels lus le {date(SOURCES.decence.lu)} ;
+      il ne dépose aucun dossier et ne promet aucun montant.
+    </p>
+  </>;
+
+  if ("erreur" in parc) return <main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{parc.erreur}</p></main>;
+
+  return <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-7">
+    {titre}
+
+    <section aria-labelledby="titre-logements" className="space-y-3">
+      <h2 id="titre-logements" className="text-lg font-semibold">Vos logements</h2>
+      {parc.logements.length === 0 && <p className="loc-carte text-sm">Aucun logement n’est encore enregistré dans cet espace.</p>}
+      <ul className="space-y-3">
+        {parc.logements.map(l => <li key={l.lotId} className="loc-carte space-y-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="font-medium">{l.nom}</h3>
+            <span className="text-sm">{l.dpe?.classe ? <>Classe <strong>{l.dpe.classe}</strong></> : l.dpe ? "DPE sans classe enregistrée" : "DPE non enregistré"}</span>
+          </div>
+          <Logement l={l} date={date} />
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/parc/${l.bienId}/lots/${l.lotId}`}>Ouvrir le logement et son DPE →</Link>
+            {l.dpe?.classe && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/renovation?avant=${l.dpe.classe}#simulateur`}>Simuler des travaux pour ce logement →</Link>}
+          </p>
+        </li>)}
+      </ul>
+    </section>
+
+    <section id="simulateur" aria-labelledby="titre-simulateur" className="loc-carte space-y-4">
+      <div>
+        <h2 id="titre-simulateur" className="text-lg font-semibold">Simuler des travaux</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Reprenez les montants de votre devis. Le calcul applique les plafonds et les taux des fiches officielles ; rien n’est enregistré.</p>
+      </div>
+      <form method="get" action={`${base}/renovation#simulateur`} className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm">Classe du DPE avant les travaux
+          <select name="avant" defaultValue={saisie.avant ?? ""} required className={champ}><option value="">Choisir</option>{["A", "B", "C", "D", "E", "F", "G"].map(x => <option key={x} value={x}>{x}</option>)}</select>
+        </label>
+        <label className="text-sm">Classe visée après les travaux
+          <select name="apres" defaultValue={saisie.apres ?? ""} required className={champ}><option value="">Choisir</option>{["A", "B", "C", "D", "E", "F", "G"].map(x => <option key={x} value={x}>{x}</option>)}</select>
+        </label>
+        <label className="text-sm">Montant des travaux hors taxes (€)
+          <input name="ht" inputMode="decimal" defaultValue={saisie.ht ?? ""} required autoComplete="off" className={champ} />
+        </label>
+        <label className="text-sm">Montant toutes taxes comprises (€)
+          <input name="ttc" inputMode="decimal" defaultValue={saisie.ttc ?? ""} required autoComplete="off" className={champ} />
+        </label>
+        <label className="text-sm">Revenus de votre foyer (catégorie MaPrimeRénov’)
+          <select name="revenus" defaultValue={saisie.revenus ?? ""} required className={champ}><option value="">Choisir</option>{Object.entries(LIBELLES_CATEGORIE).map(([v, lib]) => <option key={v} value={v}>{lib}</option>)}</select>
+          <span className="mt-1 block text-xs text-muted-foreground">Ce sont vos revenus de bailleur qui comptent. <a className="underline" href={SOURCES.maPrimeRenov.url} target="_blank" rel="noreferrer">Trouver ma catégorie (barème officiel)</a>.</span>
+        </label>
+        <label className="text-sm">Nature des travaux (éco-prêt à taux zéro)
+          <select name="pret" defaultValue={saisie.pret ?? ""} required className={champ}><option value="">Choisir</option>{Object.entries(LIBELLES_ECO_PTZ).map(([v, lib]) => <option key={v} value={v}>{lib}</option>)}</select>
+        </label>
+        <div className="sm:col-span-2"><button type="submit" className="btn-or inline-flex min-h-11 items-center">Calculer</button></div>
+      </form>
+      {lecture.etat === "erreur" && <p role="alert" className="err">{lecture.message}</p>}
+      {lecture.etat === "ok" && <Resultat s={lecture.simulation} c={c} date={date} societe={parc.societe} />}
+    </section>
+
+    <section aria-labelledby="titre-autres" className="loc-carte space-y-2">
+      <h2 id="titre-autres" className="text-lg font-semibold">À connaître aussi</h2>
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        <li><strong>TVA à 5,5 %</strong> sur certains travaux de rénovation énergétique d’un logement achevé depuis plus de 2 ans ; les chaudières pouvant utiliser une énergie fossile en sont exclues. <Reference s={SOURCES.tva} /></li>
+        <li><strong>Certificats d’économies d’énergie (CEE)</strong> : une prime versée par les fournisseurs d’énergie, à accepter avant de signer le devis ; son montant dépend de chaque fournisseur. <Reference s={SOURCES.cee} /></li>
+        <li><strong>Aides locales</strong> : certaines collectivités ajoutent leurs propres aides. France Rénov’ vous les indique.</li>
+      </ul>
+      <p className="text-sm">Le point d’entrée officiel est <a className="underline" href={FRANCE_RENOV.url} target="_blank" rel="noreferrer">France Rénov’</a>, au {FRANCE_RENOV.telephone} (service public gratuit).</p>
+    </section>
+
+    <details className="loc-carte space-y-2">
+      <summary className="min-h-11 cursor-pointer font-medium">Sources et limites de cette aide</summary>
+      <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+        {Object.values(SOURCES).map(s => <li key={s.url}><a className="underline" href={s.url} target="_blank" rel="noreferrer">{s.texte}</a>, lu le {date(s.lu)}.</li>)}
+      </ul>
+      <p className="text-xs text-muted-foreground">Un projet de loi sur le logement est en discussion au Parlement ; le droit en vigueur n’a pas changé au {date(SOURCES.decence.lu)}. Ces règles peuvent évoluer : vérifiez-les avant de vous engager. Gerimmo ne donne pas de conseil fiscal ou juridique personnalisé.</p>
+    </details>
+  </main>;
+}
+
+const champ = "mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3";
+const LIBELLE_REPONSE: Record<Reponse, string> = { oui: "oui", non: "non", a_verifier: "à vérifier" };
+
+function Reference({ s }: { s: Source }) {
+  return <a className="underline text-muted-foreground" href={s.url} target="_blank" rel="noreferrer">Source</a>;
+}
+
+function Logement({ l, date }: { l: LogementRenovation; date: (iso: string) => string }) {
+  const lignes: React.ReactNode[] = [];
+  if (!l.dpe) lignes.push(<>Enregistrez le DPE de ce logement pour connaître ses échéances et les aides à étudier.</>);
+  else {
+    const v = l.dpe.validite;
+    if (v.valable === false && v.ancien) lignes.push(<><strong>DPE plus valable</strong> depuis le {date(v.valableJusquAu!)} : les DPE réalisés avant le 1er juillet 2021 ont une durée de validité réduite, quelle que soit la date inscrite sur le rapport. Un nouveau DPE est nécessaire. <Reference s={SOURCES.dpe} /></>);
+    else if (v.valable === false) lignes.push(<><strong>DPE expiré</strong> depuis le {date(v.valableJusquAu!)} (établi le {date(l.dpe.realiseLe)}).</>);
+    else if (v.valable) lignes.push(<>DPE établi le {date(l.dpe.realiseLe)}, valable jusqu’au {date(v.valableJusquAu!)}.</>);
+    else lignes.push(<>DPE établi le {date(l.dpe.realiseLe)} ; date d’expiration non enregistrée.</>);
+  }
+  if (l.dpe && !l.dpe.classe) lignes.push(<>Indiquez la classe (A à G) de ce DPE sur la fiche du logement.</>);
+  if (l.dpe?.classe && !l.territoire) lignes.push(<>Code postal du bien à vérifier : le calendrier applicable n’a pas pu être déterminé.</>);
+  if (l.decence?.etat === "interdit") lignes.push(<><strong>Location :</strong> depuis le {date(l.decence.depuis)}, un logement classé {l.dpe!.classe} ne peut plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. Des travaux sont à prévoir avant la prochaine échéance du bail. <Reference s={SOURCES.decence} /></>);
+  if (l.decence?.etat === "echeance") lignes.push(<><strong>Location :</strong> à partir du {date(l.decence.le)} (dans {l.decence.jours.toLocaleString("fr-FR")} jours), un logement classé {l.dpe!.classe} ne pourra plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. <Reference s={SOURCES.decence} /></>);
+  if (l.decence?.etat === "sans_echeance") lignes.push(<><strong>Location :</strong> aucune échéance prévue par la loi pour la classe {l.dpe!.classe}{l.territoire === "outre_mer" ? " en outre-mer" : ""}.</>);
+  if (l.gelLoyersDepuis) lignes.push(<><strong>Loyer gelé :</strong> ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le {date(l.gelLoyersDepuis)}. <Reference s={SOURCES.gel} /></>);
+  const aides: string[] = [];
+  if (l.dpe?.classe) {
+    if (l.maPrimeRenov.verdict !== "non") aides.push("MaPrimeRénov’ rénovation d’ampleur (sous conditions)");
+    aides.push("éco-prêt à taux zéro");
+    if (DEFICIT_FONCIER.classesAvant.includes(l.dpe.classe) && !l.meuble) aides.push("déficit foncier relevé à 21 400 € (location nue au réel)");
+  }
+  return <>
+    <ul className="list-disc space-y-1 pl-5 text-sm">{lignes.map((x, i) => <li key={i}>{x}</li>)}</ul>
+    {aides.length > 0 && <p className="text-sm"><strong>Aides à étudier :</strong> {aides.join(" ; ")}.</p>}
+    {l.dpe?.classe && <details className="text-sm">
+      <summary className="min-h-11 cursor-pointer text-muted-foreground">MaPrimeRénov’ rénovation d’ampleur : conditions une à une</summary>
+      <ul className="mt-1 space-y-1">{l.maPrimeRenov.criteres.map(k => <li key={k.libelle}>{k.libelle} : <strong>{LIBELLE_REPONSE[k.reponse]}</strong>{k.detail ? ` — ${k.detail}` : ""}</li>)}</ul>
+    </details>}
+  </>;
+}
+
+function Resultat({ s, c, date, societe }: { s: Simulation; c: (cents: number) => string; date: (iso: string) => string; societe: boolean }) {
+  const p = MA_PRIME_RENOV_AMPLEUR;
+  return <div className="space-y-4 border-t border-border pt-4" role="status">
+    <h3 className="font-medium">Résultat pour un passage de {s.avant} à {s.apres} ({s.gain} classe{s.gain > 1 ? "s" : ""} gagnée{s.gain > 1 ? "s" : ""})</h3>
+
+    <div className="space-y-1 text-sm">
+      <h4 className="font-medium">1. MaPrimeRénov’ rénovation d’ampleur</h4>
+      {s.prime ? <>
+        <p>Prime indicative : <strong className="montant">{c(s.prime.retenueCents)}</strong>, soit {Math.round(s.prime.taux * 100)} % de {c(s.prime.baseCents)} hors taxes{s.prime.baseCents < s.htCents ? ` (travaux retenus dans la limite de ${c(s.prime.plafondCents)})` : ""}.</p>
+        {s.prime.ecretementCents !== null && s.prime.ecretementCents < s.prime.primeCents && <p>Le total des aides est limité à {c(s.prime.ecretementCents)} pour votre catégorie de revenus.</p>}
+        <p className="text-muted-foreground">Barème du {date(p.baremeDu)}. L’aide est accordée par l’Anah dans la limite de son budget, après un rendez-vous obligatoire avec France Rénov’ et avec Mon Accompagnateur Rénov’. Les travaux ne commencent qu’après l’accusé de réception de l’Anah. Engagements : logement loué en résidence principale pendant {p.dureeLocationAnnees} ans ; au plus {p.logementsMaxSurCinqAns} logements aidés sur 5 ans ; logement d’au moins {p.ancienneteMinimaleAnnees} ans ; métropole seulement.</p>
+        {societe && <p className="text-muted-foreground">Un propriétaire de cet espace est une société : le décret ne vise que les personnes physiques. À confirmer avec France Rénov’.</p>}
+      </> : <>
+        <p>{s.motifSansPrime}</p>
+        <p className="text-muted-foreground">Certains équipements restent aidés « par geste » (pompe à chaleur, raccordement à un réseau de chaleur, dépose d’une cuve à fioul) : voir la fiche officielle.</p>
+      </>}
+      <p><Reference s={SOURCES.maPrimeRenov} /></p>
+    </div>
+
+    <div className="space-y-1 text-sm">
+      <h4 className="font-medium">2. Éco-prêt à taux zéro</h4>
+      <p>Reste à payer après la prime indicative : <strong className="montant">{c(s.resteAPayerCents)}</strong>.</p>
+      {s.ecoPtz ? <p>Prêt sans intérêt possible jusqu’à <strong className="montant">{c(s.ecoPtz.montantCents)}</strong> (plafond de {c(s.ecoPtz.plafondCents)} pour « {LIBELLES_ECO_PTZ[s.pret].toLowerCase()} »), soit environ <strong className="montant">{c(s.ecoPtz.mensualiteCents)}</strong> par mois sur {s.ecoPtz.dureeMaxAnnees} ans au plus.</p> : <p>Aucun reste à payer : pas de prêt à prévoir.</p>}
+      <p className="text-muted-foreground">Sans condition de ressources, accordé par une banque partenaire, pour un logement achevé depuis plus de {ECO_PTZ.ancienneteMinimaleAnnees} ans, loué en résidence principale dans les {ECO_PTZ.locationDansLesMois} mois après les travaux. Offres de prêt émises jusqu’au {date(ECO_PTZ.offresJusquAu)}. Avec MaPrimeRénov’, le prêt couvre le reste à charge de la notification, dans la limite de 50 000 €.</p>
+      <p><Reference s={SOURCES.ecoPtz} /></p>
+    </div>
+
+    <div className="space-y-1 text-sm">
+      <h4 className="font-medium">3. Déficit foncier (location nue au régime réel)</h4>
+      {s.deficit.eligible
+        ? <p>Passage de {s.avant} à {s.apres} : la part de votre déficit foncier imputable sur votre revenu global peut atteindre <strong className="montant">{c(s.deficit.limiteCents)}</strong> au lieu de {c(DEFICIT_FONCIER.limiteCents)}, pour l’année où les travaux sont payés.</p>
+        : <p>La limite ordinaire de {c(DEFICIT_FONCIER.limiteCents)} s’applique : elle n’est relevée que pour des travaux faisant passer le logement de E, F ou G à A, B, C ou D.</p>}
+      <p className="text-muted-foreground">Travaux payés au plus tard le {date(DEFICIT_FONCIER.depensesPayeesJusquAu)}, nouvelle classe justifiée par un DPE au plus tard le {date(DEFICIT_FONCIER.nouvelleClasseJustifieeJusquAu)}, logement loué jusqu’au 31 décembre de la troisième année suivante. C’est une option à cocher sur la déclaration n° 2044 (ligne 224 bis). Ne concerne pas la location meublée. Information, pas un conseil fiscal : voyez votre comptable.</p>
+      <p><Reference s={SOURCES.deficit} /></p>
+    </div>
+  </div>;
+}

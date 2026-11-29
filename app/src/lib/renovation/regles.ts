@@ -1,0 +1,143 @@
+// RÉNOVATION ÉNERGÉTIQUE ET AIDES — règles (29/11/2026). Fonctions pures, à partir des paramètres datés (./parametres) : aucune
+// lecture, aucune date du jour implicite. Chaque règle est « mécanique » au sens du mémo (§ 8.1) : une date, un plafond, un
+// taux lus dans un texte officiel. Tout ce qui dépend d'un examen (montant accordé, éligibilité du ménage, position de l'Anah
+// sur une SCI) reste « à vérifier » et renvoie vers France Rénov'.
+
+import { departementDuCodePostal } from "@/lib/territoire";
+import { DEFICIT_FONCIER, ECHEANCES_DECENCE, ECO_PTZ, GEL_LOYERS_DEPUIS, MA_PRIME_RENOV_AMPLEUR, VALIDITE_DPE, type CategorieRevenus, type ClasseDpe, type Territoire, type TravauxEcoPtz } from "./parametres";
+
+const CLASSES: ClasseDpe[] = ["A", "B", "C", "D", "E", "F", "G"];
+const OUTRE_MER = new Set(["971", "972", "973", "974", "976"]);
+
+export const estClasseDpe = (v: unknown): v is ClasseDpe => typeof v === "string" && (CLASSES as string[]).includes(v);
+
+/** Le territoire d'un logement d'après son code postal ; `null` si le code n'est pas lisible ou hors des deux calendriers lus. */
+export function territoireDuCodePostal(codePostal: string | null | undefined): Territoire | null {
+  const departement = departementDuCodePostal(codePostal);
+  if (!departement) return null;
+  if (OUTRE_MER.has(departement)) return "outre_mer";
+  // 975, 977, 978, 98x : collectivités dont le calendrier n'a pas été lu.
+  return departement.length === 3 ? null : "metropole";
+}
+
+const jourUtc = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+export const joursEntre = (du: string, au: string) => Math.round((jourUtc(au) - jourUtc(du)) / 86_400_000);
+
+export type StatutDecence =
+  /** La classe n'est plus admise pour un bail signé, renouvelé ou reconduit depuis `depuis`. */
+  | { etat: "interdit"; depuis: string }
+  /** Elle ne le sera plus à partir de `le`, dans `jours` jours. */
+  | { etat: "echeance"; le: string; jours: number }
+  /** Aucune échéance prévue par la loi pour cette classe. */
+  | { etat: "sans_echeance" };
+
+/** Décence énergétique d'un logement de cette classe, au jour donné (AAAA-MM-JJ). */
+export function statutDecence(classe: ClasseDpe, territoire: Territoire, jour: string): StatutDecence {
+  const echeance = ECHEANCES_DECENCE[territoire].find(e => e.classe === classe);
+  if (!echeance) return { etat: "sans_echeance" };
+  if (echeance.depuis <= jour) return { etat: "interdit", depuis: echeance.depuis };
+  return { etat: "echeance", le: echeance.depuis, jours: joursEntre(jour, echeance.depuis) };
+}
+
+/** Le loyer d'un logement F ou G est gelé pour les baux signés, renouvelés ou reconduits depuis cette date ; `null` sinon. */
+export function gelLoyersDepuis(classe: ClasseDpe, territoire: Territoire): string | null {
+  return classe === "F" || classe === "G" ? GEL_LOYERS_DEPUIS[territoire] : null;
+}
+
+/**
+ * Fin de validité LÉGALE d'un ancien DPE, d'après sa date d'établissement : réalisé de 2013 à 2017, valable jusqu'au 31/12/2022 ;
+ * du 01/01/2018 au 30/06/2021, jusqu'au 31/12/2024. `null` pour les autres : leur validité (10 ans) se lit sur la date
+ * d'expiration du rapport, déjà enregistrée avec le diagnostic ; Gerimmo ne la recalcule pas.
+ */
+export function finValiditeAncienDpe(dateRealisation: string | null | undefined): string | null {
+  const date = (dateRealisation ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  return VALIDITE_DPE.anciens.find(a => a.du <= date && date <= a.au)?.valableJusquAu ?? null;
+}
+
+export type ValiditeDpe = { valableJusquAu: string | null; valable: boolean | null; ancien: boolean };
+
+/**
+ * Validité d'un DPE au jour donné : la règle des anciens DPE l'emporte sur la date du rapport ; sinon la date d'expiration
+ * enregistrée ; sans l'une ni l'autre, rien n'est affirmé.
+ */
+export function validiteDpe(dateRealisation: string | null | undefined, dateExpiration: string | null | undefined, jour: string): ValiditeDpe {
+  const ancien = finValiditeAncienDpe(dateRealisation);
+  const fin = ancien ?? ((dateExpiration ?? "").slice(0, 10) || null);
+  return { valableJusquAu: fin, valable: fin ? jour <= fin : null, ancien: ancien !== null };
+}
+
+export type Reponse = "oui" | "non" | "a_verifier";
+export type Critere = { libelle: string; reponse: Reponse; detail?: string };
+
+/**
+ * Pré-filtre MaPrimeRénov' « Rénovation d'ampleur » pour un bailleur : ce que les données de Gerimmo permettent de dire, sans
+ * montant. « à vérifier » : ce que seul le propriétaire ou France Rénov' sait.
+ */
+export function prefiltreMaPrimeRenovAmpleur(d: { classe: ClasseDpe | null; territoire: Territoire | null; anneeConstruction: number | null; societe: boolean; anneeDuJour: number }): { verdict: Reponse; criteres: Criteres } {
+  const p = MA_PRIME_RENOV_AMPLEUR;
+  const criteres: Critere[] = [
+    d.classe === null ? { libelle: "Classe E, F ou G avant les travaux", reponse: "a_verifier", detail: "Enregistrez le DPE du logement." }
+      : { libelle: "Classe E, F ou G avant les travaux", reponse: p.classesAvantTravaux.includes(d.classe) ? "oui" : "non", detail: `Classe ${d.classe} enregistrée.` },
+    d.territoire === null ? { libelle: "Logement en métropole", reponse: "a_verifier", detail: "Code postal du bien à vérifier." }
+      : { libelle: "Logement en métropole", reponse: d.territoire === "metropole" ? "oui" : "non", detail: d.territoire === "outre_mer" ? "La rénovation d’ampleur ne s’applique pas en outre-mer." : undefined },
+    d.anneeConstruction === null ? { libelle: `Logement d’au moins ${p.ancienneteMinimaleAnnees} ans`, reponse: "a_verifier", detail: "Année de construction non renseignée sur le bien." }
+      : { libelle: `Logement d’au moins ${p.ancienneteMinimaleAnnees} ans`, reponse: d.anneeDuJour - d.anneeConstruction > p.ancienneteMinimaleAnnees ? "oui" : d.anneeDuJour - d.anneeConstruction < p.ancienneteMinimaleAnnees ? "non" : "a_verifier", detail: `Construit en ${d.anneeConstruction}.` },
+    // Le décret ne vise que des personnes physiques ; la position de l'Anah sur les SCI n'a pas été lue (mémo, § 3.1).
+    { libelle: "Bailleur personne physique", reponse: d.societe ? "a_verifier" : "oui", detail: d.societe ? "Le décret vise les personnes physiques : une société n’y figure pas. À confirmer avec France Rénov’." : undefined },
+    { libelle: `Gain d’au moins ${p.gainMinimalClasses} classes après travaux`, reponse: "a_verifier", detail: "Établi par l’audit énergétique." },
+    { libelle: `Au plus ${p.logementsMaxSurCinqAns} logements aidés sur 5 ans`, reponse: "a_verifier" },
+    { libelle: `Location en résidence principale pendant ${p.dureeLocationAnnees} ans`, reponse: "a_verifier", detail: "Engagement à prendre." },
+  ];
+  const verdict: Reponse = criteres.some(c => c.reponse === "non") ? "non" : "a_verifier";
+  return { verdict, criteres };
+}
+type Criteres = Critere[];
+
+export type EstimationMaPrimeRenov = {
+  /** Montant hors taxes retenu, plafonné. */
+  baseCents: number; plafondCents: number; taux: number;
+  /** Prime indicative avant écrêtement. */
+  primeCents: number;
+  /** Plafond de l'ensemble des aides (part du montant TTC), si le montant TTC est donné. */
+  ecretementCents: number | null;
+  /** Prime indicative retenue : la plus petite des deux. */
+  retenueCents: number;
+};
+
+/** Montant indicatif de MaPrimeRénov' « Rénovation d'ampleur » (barème du 01/09/2026). `null` si le gain est inférieur à 2 classes. */
+export function estimerMaPrimeRenovAmpleur(d: { categorie: CategorieRevenus; gainClasses: number; travauxHtCents: number; travauxTtcCents?: number | null }): EstimationMaPrimeRenov | null {
+  const p = MA_PRIME_RENOV_AMPLEUR;
+  if (!Number.isInteger(d.gainClasses) || d.gainClasses < p.gainMinimalClasses || !(d.travauxHtCents > 0)) return null;
+  const plafondCents = d.gainClasses >= 3 ? p.plafondTravauxHtCents.troisClassesOuPlus : p.plafondTravauxHtCents.deuxClasses;
+  const baseCents = Math.min(d.travauxHtCents, plafondCents), taux = p.taux[d.categorie];
+  const primeCents = Math.round(baseCents * taux);
+  const ecretementCents = d.travauxTtcCents && d.travauxTtcCents > 0 ? Math.round(d.travauxTtcCents * p.ecretementTtc[d.categorie]) : null;
+  return { baseCents, plafondCents, taux, primeCents, ecretementCents, retenueCents: ecretementCents === null ? primeCents : Math.min(primeCents, ecretementCents) };
+}
+
+export type EstimationEcoPtz = { plafondCents: number; montantCents: number; dureeMaxAnnees: number; mensualiteCents: number };
+
+/** Éco-PTZ : montant finançable (reste à payer, dans la limite du plafond) et mensualité sans intérêt sur la durée maximale. */
+export function estimerEcoPtz(d: { travaux: TravauxEcoPtz; resteAPayerCents: number }): EstimationEcoPtz | null {
+  if (!(d.resteAPayerCents > 0)) return null;
+  const plafondCents = ECO_PTZ.plafondsCents[d.travaux];
+  const dureeMaxAnnees = d.travaux === "renovation_globale" ? ECO_PTZ.dureeMaxAnnees.renovation_globale : ECO_PTZ.dureeMaxAnnees.ponctuelle;
+  const montantCents = Math.min(d.resteAPayerCents, plafondCents);
+  return { plafondCents, montantCents, dureeMaxAnnees, mensualiteCents: Math.ceil(montantCents / (dureeMaxAnnees * 12)) };
+}
+
+/**
+ * Limite d'imputation du déficit foncier sur le revenu global : 10 700 €, relevée des dépenses de rénovation énergétique
+ * éligibles sans dépasser 21 400 € (ligne 436 ou 441 de la déclaration n° 2044). `eligible` : passage de E, F ou G à A, B, C ou D.
+ */
+export function limiteDeficitFoncier(d: { classeAvant: ClasseDpe; classeApres: ClasseDpe; travauxEnergetiquesCents: number }): { eligible: boolean; limiteCents: number } {
+  const eligible = DEFICIT_FONCIER.classesAvant.includes(d.classeAvant) && DEFICIT_FONCIER.classesApres.includes(d.classeApres);
+  if (!eligible || !(d.travauxEnergetiquesCents > 0)) return { eligible, limiteCents: DEFICIT_FONCIER.limiteCents };
+  return { eligible, limiteCents: Math.min(DEFICIT_FONCIER.limiteCents + d.travauxEnergetiquesCents, DEFICIT_FONCIER.limiteRenovationCents) };
+}
+
+/** Le nombre de classes gagnées entre deux lettres (0 si la classe ne s'améliore pas). */
+export function gainDeClasses(avant: ClasseDpe, apres: ClasseDpe): number {
+  return Math.max(0, CLASSES.indexOf(avant) - CLASSES.indexOf(apres));
+}

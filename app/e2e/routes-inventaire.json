@@ -204,6 +204,12 @@
     "dynamic": "orgId"
   },
   {
+    "path": "/espace/ORG/renovation",
+    "persona": "proprietaire",
+    "label": "Rénovation et aides",
+    "dynamic": "orgId"
+  },
+  {
     "path": "/agence/ORG/comptabilite/reprise",
     "persona": "admin-agence",
     "label": "Reprise comptable",

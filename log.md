@@ -8626,3 +8626,22 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   données mises à jour chaque semaine, date affichée) ; comparaison sans classe enregistrée dite telle quelle ; ordre
   des retours arrière complété dans le LISEZ-MOI (`20261129130000` avant `20261125106000`).
 - [[Rénovation énergétique et aides]], [[Registre des traitements]].
+- Essai dans un vrai navigateur après ces corrections (gabarit téléphone, application construite, émulateur local, vrai
+  service de l'ADEME) : 17 points sur 17, dont le DPE remplacé (2575E2183562F → 2675E0004081B), la date des données et le
+  message « introuvable » ; trois vérifications comptées par la limite d'usage, la saisie mal formée non comptée.
+
+## [2026-11-29] dev | Contrôle automatique de la PR #377 en échec : deux index manquants (LMNP)
+
+- Le contrôle automatique échouait à l'étape des tests depuis l'ouverture de la PR. Cause : le test
+  `tests/schema-performance-securite.test.ts` exige un index couvrant pour chaque clé étrangère ; les clés vers la
+  personne de `lmnp_immobilisations` et de `lmnp_charges_activite` n'en avaient pas (leurs index commencent par
+  l'organisation).
+- Correction : deux index de plus dans la migration `20261129120000` (jamais appliquée en production), rejouée sur les
+  bases de test ; test de schéma et tests du registre verts.
+- Erreur de méthode à ne pas refaire : la suite complète avait été jouée ici sans base de données, et les échecs
+  restants classés « environnement » sans rejouer les tests en base un à un. La suite se joue désormais avec les
+  réglages du contrôle automatique (bases `gerimmo_ci_sql`, `_api`, `historique`, `GERIMMO_TEST_PDF=1`).
+- Rejouée ainsi (1 133 fichiers) : ce seul échec venait de la PR. Restent, propres au banc local : service
+  d'authentification réel absent, version du navigateur de la suite, et `fichier-signe-navigateur` (nom du fichier
+  téléchargé), non prouvé ici et à lire dans le prochain passage du contrôle automatique.
+

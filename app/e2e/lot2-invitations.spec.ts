@@ -11,7 +11,7 @@ async function captures(page: Page, nom: string, fichier: (nom: string) => strin
  for (const width of [390, 768, 1440]) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
   expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
-  await page.screenshot({ path: fichier(`${nom}-${width}.png`), fullPage: true });
+  await page.screenshot({ path: fichier(`${nom}-${width}.png`), fullPage: true, animations: 'disabled' });
  }
  if (formatInitial) await page.setViewportSize(formatInitial);
 }

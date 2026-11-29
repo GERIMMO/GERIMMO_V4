@@ -59,13 +59,22 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 - **Prélèvements sociaux : 18,6 %** sur les revenus LMNP, dès les revenus 2025 (LFSS 2026, loi n° 2025-1403,
   art. 12) ; la location nue reste à 17,2 %. **CFE** due en meublé.
 
-## Ce que fait le calcul de Gerimmo (29/11/2026, en local)
+## Ce que fait Gerimmo (29/11/2026, en local, non publié)
 
-`app/src/lib/lmnp/amortissements.ts` et `parametres.ts`, testés par `app/tests/lmnp-amortissements.test.ts` (16 cas,
-dont l'exemple officiel) : plan d'amortissement linéaire au prorata, cumul exact au centime, sortie au prorata ;
-plafond de l'art. 39 C et stock reporté ; déficits par année d'origine, imputés les plus anciens d'abord, expirés après
-10 ans ; comparaison indicative avec le micro-BIC ; paramètres datés avec leur source. Pas encore : registre en base,
-lecture des loyers et charges, écran.
+- **Calcul** : `app/src/lib/lmnp/amortissements.ts` et `parametres.ts` : plan linéaire au prorata (jours exacts ou
+  360 jours, au choix), cumul exact au centime, sortie au prorata ; plafond de l'art. 39 C et stock reporté ; déficits
+  par année d'origine, imputés les plus anciens d'abord, expirés après 10 ans ; comparaison avec le micro-BIC.
+- **Registre** : table `lmnp_immobilisations` (migration `20261129120000`), propriétaire direct seul, écriture par
+  fonction tracée, retrait sans effacement, retour arrière préparé.
+- **Données de l'année** (`recapitulatif.ts`, `lecture.ts`) : loyers acquis = appels de loyer de l'année ; charges =
+  dépenses du livre sur les périodes meublées confirmées (ou la fiche du logement, signalé) ; travaux et achats de
+  mobilier **non comptés d'office**, listés « à classer » ; dépense de l'immeuble comptée seulement si l'immeuble n'a
+  qu'un logement ; indivision hors calcul, signalée.
+- **Écran** : Finances → « Pour mon comptable » → « Meublé au réel (LMNP) » : résultat estimé, prélèvements sociaux
+  estimés, comparaison micro, registre (ajout, retrait), règles et limites.
+- **Tests** : 16 (calcul) + 9 (assemblage) + 5 (écran) + 9 (base : droits, isolation, double envoi, retrait).
+- **Pas encore** : reports d'avant Gerimmo, frais liés à l'activité, indivision, brouillon 2033, essai dans un vrai
+  navigateur.
 
 > [!warning] Points à trancher / contradictions
 > - **Projet de loi de finances 2027** : la presse rapporte un plafonnement de l'amortissement LMNP et la fin du report.

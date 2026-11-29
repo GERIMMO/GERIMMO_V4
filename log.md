@@ -8535,3 +8535,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Code local (non fusionné) : `app/src/lib/lmnp/amortissements.ts`, `parametres.ts`, 16 tests verts, lint et types OK.
 - Non lu : PLF 2027 (plafonnement annoncé par la presse), commentaire BOFiP de l'art. 150 VB III, contenu légal du
   registre des immobilisations ; points à faire valider par un expert-comptable listés sur la page.
+
+## [2026-11-29] decision | Meublé au réel (LMNP) : registre en base et écran du propriétaire (local)
+
+- « Fais l'étape suivante » : registre `lmnp_immobilisations` (migration `20261129120000` + retour), assemblage de
+  l'année (loyers acquis par les appels, charges du livre, travaux à classer), écran « Meublé au réel (LMNP) » lié
+  depuis Finances. 39 tests verts (dont 9 sur une base locale avec les 577 migrations). Relecture indépendante lancée.
+  Rien n'est fusionné ni publié. Détail : [[Location meublée au réel (LMNP)]].

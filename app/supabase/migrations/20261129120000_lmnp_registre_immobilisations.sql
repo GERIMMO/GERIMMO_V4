@@ -32,6 +32,9 @@ create table if not exists public.lmnp_immobilisations (
   constraint lmnp_immobilisations_dates check (mise_en_service >= acquis_le and (sortie_le is null or sortie_le >= mise_en_service))
 );
 create index if not exists lmnp_immobilisations_org_personne_idx on public.lmnp_immobilisations(organization_id, person_id);
+-- Chaque clé étrangère a son index couvrant (tests/schema-performance-securite.test.ts) : l'index ci-dessus commence par
+-- l'organisation et ne couvre pas la clé vers la personne seule (contrôle automatique de la PR #377, 29/11).
+create index if not exists lmnp_immobilisations_personne_idx on public.lmnp_immobilisations(person_id);
 create index if not exists lmnp_immobilisations_lot_idx on public.lmnp_immobilisations(lot_id);
 create index if not exists lmnp_immobilisations_auteur_idx on public.lmnp_immobilisations(auteur);
 
@@ -238,6 +241,8 @@ create table if not exists public.lmnp_charges_activite (
   modifie_le timestamptz not null default now()
 );
 create index if not exists lmnp_charges_activite_org_idx on public.lmnp_charges_activite(organization_id, person_id, annee);
+-- Même règle : la clé vers la personne a son propre index.
+create index if not exists lmnp_charges_activite_personne_idx on public.lmnp_charges_activite(person_id);
 create index if not exists lmnp_charges_activite_auteur_idx on public.lmnp_charges_activite(auteur);
 
 do $gardes_lmnp$

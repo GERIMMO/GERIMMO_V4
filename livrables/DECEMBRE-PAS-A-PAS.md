@@ -34,9 +34,9 @@ Les cinq étaient fermés le 27 novembre. Le plan R5 prévoit une ouverture prog
 | 4 | Relance d’une invitation de locataire | Invitation en attente, relance arrivée à échéance et réservée. Le code ne demande aucun accord distinct de l’espace. |
 | 5 | Relance d’une demande de report de rendez-vous | Demande de report ouverte, relance arrivée à échéance et réservée. Le code ne demande aucun accord distinct de l’espace. |
 
-**Laissez les lignes 3 à 5 fermées tant que vous n’avez pas confirmé si l’action initiale suffit ou si un accord distinct doit être ajouté.** Dans les trois cas, la base vérifie le destinataire et que le rappel est toujours dû juste avant l’envoi. Cette vérification ne vaut pas accord explicite.
+Pour les lignes 3 à 5, l’action initiale suffit. Le rappel s’appuie sur le rendez-vous fixé, l’invitation envoyée ou la demande de report ouverte. Dans les trois cas, la base vérifie le destinataire et que le rappel est toujours dû juste avant l’envoi.
 
-Pour chaque ligne autorisée, dans l’ordre du tableau :
+Ouvrez une seule ligne à la fois, dans l’ordre du tableau. Effectuez les contrôles ci-dessous avant de passer à la suivante.
 
 1. Ouvrez [Paramètres](https://www.gerimmo.app/admin/parametres#titre-envois-automatiques), carte « Envois automatiques d’e-mails ». Pour les deux premières lignes, relevez le nombre d’espaces qui ont donné leur accord. Si le nombre surprend ou si une adresse de test reste concernée, arrêtez-vous.
 2. Cochez « Je confirme : de vrais e-mails partiront aux personnes concernées dès la prochaine passe. », puis cliquez « Ouvrir cet envoi ». Rechargez et vérifiez que cette ligne indique « Ouvert ».

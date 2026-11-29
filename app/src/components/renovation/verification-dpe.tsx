@@ -16,12 +16,15 @@ export function VerificationDpe({ orgId, base, logements }: { orgId: string; bas
   const r = etat.resultat, c = r?.comparaison ?? null;
   const logement = c ? logements.find(l => l.id === c.logementId) ?? null : null;
   return <div className="space-y-3">
+    {/* Après un envoi, le formulaire est vidé puis reprend ses valeurs par défaut : celles de la saisie rendue par l'action
+        (essai navigateur du 29/11 : une faute de frappe obligeait à retaper les treize caractères). */}
     <form data-saisie-libre action={action} className="grid gap-3 sm:grid-cols-2">
       <label className="text-sm">Numéro du DPE (13 caractères, en haut du rapport)
-        <input name="numero" required autoComplete="off" autoCapitalize="characters" maxLength={20} placeholder="2669E0081199X" className={champ} />
+        <input name="numero" required autoComplete="off" autoCapitalize="characters" maxLength={20} placeholder="2669E0081199X" defaultValue={etat.saisie?.numero ?? ""} className={champ} />
       </label>
       <label className="text-sm">Comparer avec le DPE d’un logement (facultatif)
-        <select name="logement" defaultValue="" className={champ}><option value="">Aucun</option>{logements.map(l => <option key={l.id} value={l.id}>{l.nom}</option>)}</select>
+        {/* `key` : une liste déroulante ne reprend sa valeur par défaut qu'à sa création (essai navigateur : elle revenait à « Aucun »). */}
+        <select key={etat.saisie?.logement ?? ""} name="logement" defaultValue={etat.saisie?.logement ?? ""} className={champ}><option value="">Aucun</option>{logements.map(l => <option key={l.id} value={l.id}>{l.nom}</option>)}</select>
       </label>
       <p className="text-xs text-muted-foreground sm:col-span-2">Gerimmo transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic. Rien n’est enregistré.</p>
       <div className="sm:col-span-2"><button type="submit" disabled={enCours} className="btn-secondaire inline-flex min-h-11 items-center">{enCours ? "Recherche…" : "Vérifier auprès de l’ADEME"}</button></div>

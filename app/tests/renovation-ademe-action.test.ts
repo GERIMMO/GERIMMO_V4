@@ -47,6 +47,9 @@ describe("verifierDpeAdeme (action)", () => {
 
   it("numéro mal formé ou logement d'un autre espace : refus AVANT tout envoi à l'ADEME", async () => {
     expect((await verifier({ numero: "12345" })).erreur).toMatch(/13 caractères/);
+    // La saisie est rendue au formulaire telle que tapée (bornée), pour corriger sans tout retaper.
+    expect(await verifier({ numero: "2669E008119X", logement: LOT })).toMatchObject({ saisie: { numero: "2669E008119X", logement: LOT } });
+    expect((await verifier({ numero: "x".repeat(500) })).saisie?.numero).toHaveLength(20);
     expect((await verifier({ numero: NUMERO, logement: "pas-un-uuid" })).erreur).toMatch(/Logement inconnu/);
     expect((await verifier({ numero: NUMERO, logement: LOT_AUTRE })).erreur).toMatch(/Logement inconnu/);
     expect(banc.appels).toEqual([]);
@@ -55,7 +58,7 @@ describe("verifierDpeAdeme (action)", () => {
   it("sans logement : le DPE officiel, sa validité au jour de Paris, aucune comparaison", async () => {
     const r = await verifier({ numero: " 2669 e 0081199 x " });
     expect(banc.appels).toEqual([NUMERO]);
-    expect(r).toEqual({ numero: NUMERO, resultat: { dpe: DPE, remplacePar: null, valable: true, comparaison: null } });
+    expect(r).toEqual({ saisie: { numero: NUMERO, logement: "" }, numero: NUMERO, resultat: { dpe: DPE, remplacePar: null, valable: true, comparaison: null } });
     banc.lecture = { etat: "trouve", dpe: { ...DPE, finValidite: "2026-11-28" }, remplacePar: null };
     expect((await verifier({ numero: NUMERO })).resultat?.valable).toBe(false);
   });
@@ -73,7 +76,7 @@ describe("verifierDpeAdeme (action)", () => {
 
   it("service en défaut ou numéro introuvable : un message clair, aucun résultat", async () => {
     banc.lecture = { etat: "indisponible" };
-    expect(await verifier({ numero: NUMERO })).toEqual({ numero: NUMERO, erreur: expect.stringMatching(/n’a pas répondu/) });
+    expect(await verifier({ numero: NUMERO })).toEqual({ saisie: { numero: NUMERO, logement: "" }, numero: NUMERO, erreur: expect.stringMatching(/n’a pas répondu/) });
     banc.lecture = { etat: "introuvable" };
     const r = await verifier({ numero: NUMERO });
     expect(r.erreur).toContain(`Aucun DPE ne porte le numéro ${NUMERO}`);

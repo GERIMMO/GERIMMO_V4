@@ -17,6 +17,8 @@ export type ComparaisonDpe = {
 };
 
 export type EtatVerificationDpe = {
+  /** Ce qui a été saisi, rendu au formulaire : un envoi le vide, et une faute de frappe obligerait à tout retaper. */
+  saisie?: { numero: string; logement: string };
   erreur?: string;
   /** Le numéro tel qu'il a été recherché. */
   numero?: string;
@@ -28,28 +30,30 @@ type DpeEnregistre = { id: string; classe_dpe: string | null; date_realisation: 
 export async function verifierDpeAdeme(orgId: string, _etat: EtatVerificationDpe, f: FormData): Promise<EtatVerificationDpe> {
   const { supabase, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire || traverseeLectureSeule) return { erreur: "Accès refusé." };
-  const numero = normaliserNumeroDpe(f.get("numero"));
-  if (!numero) return { erreur: "Le numéro d’un DPE compte 13 caractères : quatre chiffres, une lettre, sept chiffres, une lettre (exemple : 2669E0081199X). Il figure en haut du rapport." };
   const logement = String(f.get("logement") ?? "");
-  if (logement && !estUuid(logement)) return { erreur: "Logement inconnu : rechargez la page." };
+  const saisie = { numero: String(f.get("numero") ?? "").slice(0, 20), logement: estUuid(logement) ? logement : "" };
+  const numero = normaliserNumeroDpe(f.get("numero"));
+  if (!numero) return { saisie, erreur: "Le numéro d’un DPE compte 13 caractères : quatre chiffres, une lettre, sept chiffres, une lettre (exemple : 2669E0081199X). Il figure en haut du rapport." };
+  if (logement && !estUuid(logement)) return { saisie, erreur: "Logement inconnu : rechargez la page." };
 
   // Le DPE enregistré pour le logement choisi, lu AVANT l'appel extérieur : un logement d'un autre espace n'envoie rien.
   let enregistre: DpeEnregistre | null = null;
   if (logement) {
     const lot = await supabase.from("lots").select("id").eq("organization_id", orgId).eq("id", logement).maybeSingle();
-    if (lot.error) return { erreur: "Le logement n’a pas pu être lu. Réessayez dans un instant." };
-    if (!lot.data) return { erreur: "Logement inconnu : rechargez la page." };
+    if (lot.error) return { saisie, erreur: "Le logement n’a pas pu être lu. Réessayez dans un instant." };
+    if (!lot.data) return { saisie: { ...saisie, logement: "" }, erreur: "Logement inconnu : rechargez la page." };
     const dpe = await supabase.from("diagnostics").select("id,classe_dpe,date_realisation,created_at").eq("organization_id", orgId).eq("lot_id", logement).eq("type", "dpe").is("archived_at", null).limit(50);
-    if (dpe.error) return { erreur: "Le DPE enregistré n’a pas pu être lu. Réessayez dans un instant." };
+    if (dpe.error) return { saisie, erreur: "Le DPE enregistré n’a pas pu être lu. Réessayez dans un instant." };
     // Même choix que le bail et le pilotage : le plus récent par date d'établissement.
     enregistre = ((dpe.data ?? []) as DpeEnregistre[]).sort((a, b) => b.date_realisation.localeCompare(a.date_realisation) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))[0] ?? null;
   }
 
   const lecture = await lireDpeAdeme(numero);
-  if (lecture.etat === "indisponible") return { numero, erreur: "Le service de l’ADEME n’a pas répondu. Réessayez dans quelques minutes ; rien n’est modifié." };
-  if (lecture.etat === "introuvable") return { numero, erreur: `Aucun DPE ne porte le numéro ${numero} dans les données de l’ADEME (DPE réalisés depuis juillet 2021). Vérifiez le numéro sur le rapport ; un DPE plus ancien n’y figure pas et n’est plus valable.` };
+  if (lecture.etat === "indisponible") return { saisie, numero, erreur: "Le service de l’ADEME n’a pas répondu. Réessayez dans quelques minutes ; rien n’est modifié." };
+  if (lecture.etat === "introuvable") return { saisie, numero, erreur: `Aucun DPE ne porte le numéro ${numero} dans les données de l’ADEME (DPE réalisés depuis juillet 2021). Vérifiez le numéro sur le rapport ; un DPE plus ancien n’y figure pas et n’est plus valable.` };
   const { dpe } = lecture;
   return {
+    saisie: { ...saisie, numero },
     numero,
     resultat: {
       dpe, remplacePar: lecture.remplacePar,

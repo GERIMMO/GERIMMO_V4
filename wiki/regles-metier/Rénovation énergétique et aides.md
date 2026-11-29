@@ -132,6 +132,17 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   appui sur le bouton). Après une vérification concordante — même classe, même date d'établissement — Gerimmo propose de
   garder le numéro avec le DPE du logement ; un DPE remplacé ne se garde pas, c'est le nouveau qu'il faut enregistrer.
   Migration `20261129140000` (colonne `diagnostics.numero_dpe`, format de l'ADEME imposé par la base).
+  **Relecture indépendante du 29/11** (sécurité et migration tenues ; cinq défauts et cinq risques, tous traités) :
+  - le numéro se garde sur le DPE en vigueur du logement comparé, et le serveur exige ce logement ; « garder » n'écrase
+    jamais un numéro déjà gardé ;
+  - même classe et même date ne prouvent pas que c'est le même DPE (deux logements diagnostiqués le même jour) : l'écran
+    demande de vérifier l'adresse avant de garder le numéro ;
+  - un autre numéro déjà gardé se remplace (vérification concordante) ou se retire : jamais une impasse ;
+  - le lien de la carte s'appelle « Préparer la vérification » (il n'envoie rien) et l'adresse ne porte que le logement :
+    le numéro prérempli est celui qui est gardé ;
+  - le numéro est repris quand on remplace le fichier du même DPE, et s'affiche sur la ligne du diagnostic.
+  Essai dans un vrai navigateur avec le vrai service de l'ADEME (téléphone 390 px) : garder, préparer, remplacer,
+  retirer — 23 points sur 23, base vérifiée après chaque geste ; champ du dépôt vérifié à 390 et 1440 px.
 - **Pas encore** : vérification sans appui (elle changerait la phrase de la page de confidentialité, qui dit « à votre
   demande »), numéro saisi depuis le parcours du bail, API Mes Aides Réno (déplacée
   vers `mesaides.france-renov.gouv.fr`, documentation non lue), 

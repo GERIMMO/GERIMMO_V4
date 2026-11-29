@@ -8693,4 +8693,9 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Correction : `app/e2e/local/liberer-port.mjs` attend la libération du port puis arrête le serveur resté à l'écoute ;
   appelé au début des cinq étapes navigateur ; cinq tests `node --test`. Dans la PR #377 (branche à part refusée par les
   garde-fous de la session).
+- Numéro du DPE : relecture indépendante (sécurité et migration tenues ; cinq défauts, cinq risques) corrigée et
+  testée ; essai navigateur avec le vrai service de l'ADEME, 23 points sur 23 (garder, préparer, remplacer, retirer).
+- Deux échecs de la suite locale expliqués : base de test locale salie (la restauration passe sur une base neuve,
+  581 migrations) ; test `conservation-prospection-base` (B2) qui tombe chaque soir d'hiver de 22 h à 23 h UTC (heure
+  d'été huit mois plus tôt) — attendu corrigé, reproduit avant et vert après.
 

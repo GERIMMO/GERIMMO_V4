@@ -8508,3 +8508,11 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 
 - « Fusionne » → #365 fusionnée (`main` `74019c97`). Document seul, pas de publication. Le message de correction de #365
   devient une demande de petite PR (trois rappels : l'action de départ suffit).
+
+## [2026-11-29] query  | Le prix des meubles est-il pris en compte en LMNP ?
+
+- Réponse : oui dans le simulateur public LMNP (`app/src/lib/outils/lmnp.ts` : mobilier ÷ durée, amortissement plafonné
+  au résultat, excédent reporté) ; non dans l'espace de gestion : l'aide fiscale ne couvre que la 2044, les lots meublés
+  sont « hors récapitulatif (BIC) », l'inventaire du meublé n'a pas de prix d'achat ([[Fiscalité]], V2 décidée).
+- Proposé au dirigeant : une mission « LMNP au réel » (registre des biens, du mobilier et des travaux, amortissements,
+  aide à la 2031) après les corrections en cours, textes officiels à lire avant tout engagement.

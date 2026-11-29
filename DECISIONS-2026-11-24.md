@@ -191,3 +191,15 @@ mot pour mot :
   « Fusionne 365 » ») → PR [#365](https://github.com/GERIMMO/GERIMMO_V4/pull/365) sortie du brouillon puis fusionnée
   en squash (`main` `74019c97`), CI n° 46079184585 verte sans reprise sur `03cbba23`. Document seul : aucune publication
   nécessaire. La mise à jour du guide sur les trois rappels viendra dans une nouvelle petite PR.
+- **Publication de la mission Finances, 29/11**, texte reçu mot pour mot : « Publié. Séance sur les clés secrète et dépôt
+  aujourd'hui » (« Publie. … ») → publication contrôlée n° 31 (run 46254059003) de `74019c97` (`dpl_zPpLUdkyC9gnB9GG2mimQrEDvHyR`,
+  CI n° 46182038209), après l'approbation GitHub du dirigeant (« Fait »). Aucune migration depuis `77e33d70`.
+- **Dépôt GitHub, 29/11**, texte reçu mot pour mot : « On reste public ». Recommandation de Claude (coût des minutes de
+  tests en privé et verrou d'approbation lié au dépôt public, à vérifier sur la documentation GitHub, inaccessible depuis
+  la session). Recherche de clés réelles dans les fichiers suivis : aucune trouvée.
+- **Protection de `main`, 29/11** : règle déjà présente ; vérifiée par le dirigeant (« C'est vérifié ») : PR obligatoire
+  sans approbation requise, contrôle « Lint, types, tests, build » obligatoire, branche à jour non exigée, aucun
+  contournement.
+- **Environnement `gerimmo-donnees`, 29/11** : le dirigeant demande que Codex fasse les réglages (« Codex peux faire tout
+  ça à ma place !! »). Claude : Codex crée l'environnement (aucune clé) ; la clé de service est copiée par le dirigeant
+  lui-même, pour qu'aucun outil extérieur ne la lise.

@@ -8516,3 +8516,12 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   sont « hors récapitulatif (BIC) », l'inventaire du meublé n'a pas de prix d'achat ([[Fiscalité]], V2 décidée).
 - Proposé au dirigeant : une mission « LMNP au réel » (registre des biens, du mobilier et des travaux, amortissements,
   aide à la 2031) après les corrections en cours, textes officiels à lire avant tout engagement.
+
+## [2026-11-29] deploy | Mission Finances en production (`main` `74019c9`)
+
+- Publication contrôlée n° 31 réussie (run 46254059003) après l'approbation du dirigeant ; `/api/sante` : commit
+  `74019c9`, base OK ; aucune erreur d'exécution Vercel sur l'heure ; recette de production n° 65 (run 46254315702)
+  réussie, avec les contrôles D04/D05 adaptés (840 € reçus, 15 € versés d'avance).
+- Séance secrets du 29/11 : dépôt laissé public (« On reste public »), protection de `main` vérifiée, environnement
+  `gerimmo-donnees` en préparation. Reste, après correction de la PR #366 par Codex : fusion, nouveau mot de passe de la
+  base, suppression des anciens secrets du dépôt, sauvegarde relancée à la main.

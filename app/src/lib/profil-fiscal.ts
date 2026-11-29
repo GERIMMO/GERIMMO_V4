@@ -74,5 +74,7 @@ export function sciAuRevenuFoncier(detenteurs: DetenteurFiscal[], profils: Profi
   if (detenteurs.length !== 1 || !estSci(detenteurs[0].qualite)) return null;
   const profil = dernierProfilFiscal(profils, detenteurs[0].id, annee);
   if (!profil || normaliserQualiteBailleur(detenteurs[0].qualite) !== profil.qualite || profil.imposition !== "ir") return null;
+  // Relecture du 29/11 (S6) : une activité meublée déclarée ou non tranchée remet en cause l'impôt sur le revenu de la société.
+  if (profil.location_meublee !== "non_concerne") return null;
   return detenteurs[0];
 }

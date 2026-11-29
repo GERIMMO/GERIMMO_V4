@@ -322,14 +322,19 @@ export async function RecapitulatifFiscal(props: {
 
       {/* Indivision : les montants se déclarent à la quote-part de détention
           (les tantièmes de copropriété restent informatifs, jamais une clé) */}
-      {recap.ventile && (
+      {recap.ventile && (sciIr ? (
+        <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
+          La société ne détient pas un ou plusieurs lots en entier : la colonne « votre
+          quote-part » applique sa part à chaque rubrique. La fiche SCI ne traite pas ce cas.
+        </p>
+      ) : (
         <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
           Un ou plusieurs lots sont détenus en indivision : la colonne « votre
           quote-part » applique votre pourcentage de détention à chaque
           rubrique — c&apos;est elle qui se recopie sur votre 2044, chaque
           indivisaire déclarant sa part.
         </p>
-      )}
+      ))}
 
       {/* Lot(s) meublé(s) : BIC, hors récapitulatif — gestion complète maintenue */}
       {recap.meuble.nbEcritures > 0 && (
@@ -439,7 +444,7 @@ export async function RecapitulatifFiscal(props: {
         {/* Décision du 29/10 (#272) : aucun export « 2044 » pour une SCI ; sa fiche 2072 le remplace (29/11/2026). */}
         {!sciIr && <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee))}`}>Exporter les montants (CSV)</a>}
         {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
-        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} /> : <div className="space-y-1 border-t border-border pt-3">
+        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
           <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
           {ficheIndisponible && proposerFoyer
             ? <form data-saisie-libre method="get" action={`${base}/comptabilite/fiscal/fiche-2044`} className="space-y-2">

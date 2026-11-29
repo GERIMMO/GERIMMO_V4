@@ -2,6 +2,7 @@
 // LMNP AU RÉEL — saisie d'un élément du registre et retrait (29/11/2026).
 import { useState } from "react";
 import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { classerDepenseLmnp, enregistrerChargeActiviteLmnp, enregistrerImmobilisationLmnp, enregistrerReportsLmnp, retirerChargeActiviteLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
 
 export type ChoixLot = { id: string; nom: string };
@@ -67,7 +68,7 @@ export function FormulaireImmobilisation({ orgId, personne, lots, reperes, desac
         : `${repere ?? ""} Aucune durée n'est imposée par l'administration : choisissez-la avec votre comptable.`}
     </p>
     {nature === "mobilier" && <p className="text-xs text-muted-foreground">L’ameublement initial d’un logement s’inscrit ici, même si chaque meuble coûte moins de 500 € HT.</p>}
-    <button type="submit" disabled={desactive || enCours} className="btn-or min-h-11">{enCours ? "Enregistrement…" : "Ajouter au registre"}</button>
+    <BoutonEnvoi enCours={enCours} enCoursTexte="Enregistrement…" disabled={desactive} className="min-h-11">Ajouter au registre</BoutonEnvoi>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
     {etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
   </form>;
@@ -79,7 +80,7 @@ export function BoutonRetirer({ orgId, id, libelle, desactive }: { orgId: string
   if (!confirmer) return <button type="button" disabled={desactive} onClick={() => setConfirmer(true)} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} » du calcul`}>Retirer</button>;
   return <form data-saisie-confirmee action={action} className="inline-flex flex-wrap items-center gap-2">
     <span className="text-sm">Retirer du calcul ? La ligne reste conservée.</span>
-    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm font-medium underline">Confirmer</button>
+    <BoutonEnvoi variant="link" enCours={enCours} disabled={desactive} className="min-h-11 text-sm font-medium underline">Confirmer</BoutonEnvoi>
     <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 text-sm underline">Annuler</button>
     {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
   </form>;
@@ -91,8 +92,8 @@ export function BoutonsClassement({ orgId, piece, desactive }: { orgId: string; 
   const occupe = desactive || enCoursCharge || enCoursImmo;
   const etat = etatCharge.erreur || etatCharge.succes ? etatCharge : etatImmo;
   return <div className="mt-1 flex flex-wrap items-center gap-2">
-    <form data-saisie-confirmee action={compterEnCharge}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Compter en charge</button></form>
-    <form data-saisie-confirmee action={noterAuRegistre}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Inscrite au registre</button></form>
+    <form data-saisie-confirmee action={compterEnCharge}><BoutonEnvoi variant="outline" enCours={enCoursCharge} disabled={occupe} className="min-h-11 text-sm">Compter en charge</BoutonEnvoi></form>
+    <form data-saisie-confirmee action={noterAuRegistre}><BoutonEnvoi variant="outline" enCours={enCoursImmo} disabled={occupe} className="min-h-11 text-sm">Inscrite au registre</BoutonEnvoi></form>
     {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
     {etat.succes && <span role="status" className="text-sm">{etat.succes}</span>}
   </div>;
@@ -118,7 +119,7 @@ export function FormulaireReports({ orgId, personne, annee, differesCents, defic
         <input name="justification" required minLength={3} maxLength={1000} defaultValue={justification} className={champ} placeholder="Ex. : liasse 2031 de l’an dernier, tableau de suivi du comptable" />
       </label>
     </fieldset>
-    <button type="submit" disabled={desactive || enCours} className="btn-secondaire min-h-11">{enCours ? "Enregistrement…" : "Enregistrer les reports"}</button>
+    <BoutonEnvoi variant="outline" enCours={enCours} enCoursTexte="Enregistrement…" disabled={desactive} className="min-h-11">Enregistrer les reports</BoutonEnvoi>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
     {etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
   </form>;
@@ -139,7 +140,7 @@ export function FormulaireChargeActivite({ orgId, personne, annee, desactive }: 
     <label className="text-sm">Montant (€)
       <input name="montant" required inputMode="decimal" disabled={desactive || enCours} className={`${champ} w-32`} />
     </label>
-    <button type="submit" disabled={desactive || enCours} className="btn-secondaire min-h-11">Ajouter</button>
+    <BoutonEnvoi variant="outline" enCours={enCours} enCoursTexte="Enregistrement…" disabled={desactive} className="min-h-11">Ajouter</BoutonEnvoi>
     {etat.erreur && <p role="alert" className="err w-full">{etat.erreur}</p>}
     {etat.succes && <p role="status" className="w-full text-sm">{etat.succes}</p>}
   </form>;
@@ -151,7 +152,7 @@ export function BoutonRetirerCharge({ orgId, id, libelle, desactive }: { orgId: 
   if (!confirmer) return <button type="button" disabled={desactive} onClick={() => setConfirmer(true)} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} »`}>Retirer</button>;
   return <form data-saisie-confirmee action={action} className="inline-flex flex-wrap items-center gap-2">
     <span className="text-sm">Retirer ce frais du calcul ?</span>
-    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm font-medium underline">Confirmer</button>
+    <BoutonEnvoi variant="link" enCours={enCours} disabled={desactive} className="min-h-11 text-sm font-medium underline">Confirmer</BoutonEnvoi>
     <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 text-sm underline">Annuler</button>
     {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
   </form>;

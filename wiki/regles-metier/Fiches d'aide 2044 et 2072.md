@@ -66,8 +66,18 @@ Ce sont des **aides à recopier**, jamais des déclarations : Gerimmo ne dépose
 - **Ligne 250 sans intérêt dans le livre** : comptée 0 et signalée.
 - **Années** : 2044 pour les revenus 2024 à 2026, SCI pour 2025 et 2026. Revenus 2026 = provisoire (formulaires 2027
   non publiés).
-- **Refus** : récapitulatif incomplet, supervision, plusieurs propriétaires sans choix, bien isolé, SCI à l'IS, SCI qui
-  loue en meublé.
+- **Refus** : récapitulatif incomplet, supervision, bien isolé, SCI à l'IS, SCI qui loue en meublé ou dont le profil
+  déclare du meublé, SCI qui ne détient pas un logement en entier.
+- **Propriétaires vérifiés** (relecture du 29/11) : la période fiscale d'un logement porte des droits sans dire à qui
+  ils sont. Avant toute fiche, chaque logement loué nu ne doit avoir que des détenteurs du propriétaire (ou du foyer)
+  choisi, et les droits de la période doivent être égaux à leurs détentions. Sinon refus : le même loyer pourrait
+  figurer sur deux fiches.
+- **Fiche du foyer** : plusieurs propriétaires d'un même espace peuvent confirmer qu'ils forment un seul foyer fiscal
+  (couple marié ou pacsé) ; une seule fiche, donc une seule limite de 10 700 €.
+- **Indivision** : forfait 222 à compléter ; les cases 4BA, 4BB et 4BC s'impriment alors « à recalculer ».
+- **Dépense d'immeuble** rattachée à un logement d'un autre immeuble : refus, à corriger dans « Qualifier les pièces ».
+- **SCI** : le total des parts saisies doit être égal au nombre de parts de la société ; la fiche ne s'ouvre que
+  depuis l'écran affichant les seuls biens de la société.
 - **Écran ouvert aux SCI à l'IR** : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran pour qualifier ses
   pièces, avec un bandeau « déclaration 2072 ». Toujours sans export ni fiche 2044 (décision du 29/10, #272, adaptée
   le 29/11).
@@ -84,4 +94,7 @@ Ce sont des **aides à recopier**, jamais des déclarations : Gerimmo ne dépose
 >   refuse.
 > - **Décision du 29/10 adaptée** : une SCI à l'IR voit de nouveau des montants à l'écran (base de sa 2072, sans export
 >   2044). À confirmer par le dirigeant.
+> - **Qualification d'une dépense d'immeuble** : la fonction `qualifier_ecriture_fiscale` accepte un logement d'un autre
+>   immeuble (migration `20261012224100`). La fiche le refuse ; la fonction reste à corriger par une migration.
+> - **Exercice de la SCI** : la fiche suppose une clôture au 31 décembre ; rien ne le vérifie.
 > - **Formulaires 2027** (revenus 2026) : à intégrer dès leur parution, au printemps 2027.

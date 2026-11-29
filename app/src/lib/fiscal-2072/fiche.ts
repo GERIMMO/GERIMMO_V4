@@ -61,7 +61,7 @@ export type LectureAssocies = { associes: Associe[] } | { erreur: string };
  * Les associés saisis au moment de créer la fiche (« nom » et « parts », répétés). Parts : nombre entier de parts détenues en
  * pleine propriété toute l'année ; 1 à 40 associés. Aucun n'est enregistré par Gerimmo.
  */
-export function lireAssocies(noms: string[], parts: string[]): LectureAssocies {
+export function lireAssocies(noms: string[], parts: string[], totalSociete: string): LectureAssocies {
   const associes: Associe[] = [];
   for (let i = 0; i < Math.max(noms.length, parts.length); i++) {
     const nom = (noms[i] ?? "").trim().replace(/\s+/g, " "), brut = (parts[i] ?? "").trim().replace(/[\s  ]/g, "");
@@ -72,14 +72,22 @@ export function lireAssocies(noms: string[], parts: string[]): LectureAssocies {
   }
   if (!associes.length) return { erreur: "Indiquez au moins un associé et son nombre de parts." };
   if (associes.length > 40) return { erreur: "Au-delà de 40 associés, préparez la déclaration avec votre comptable." };
+  // Relecture du 29/11 (S3) : la quote-part se calcule sur le capital de la société ; un associé oublié gonflerait celle des autres.
+  const total = totalSociete.trim().replace(/[\s  ]/g, ""), somme = associes.reduce((s, a) => s + a.parts, 0);
+  if (!/^\d{1,10}$/.test(total) || Number(total) < 1) return { erreur: "Indiquez le nombre total de parts de la société (un nombre entier)." };
+  if (somme !== Number(total)) return { erreur: `Les parts saisies font ${somme.toLocaleString("fr-FR")} au total, pour ${Number(total).toLocaleString("fr-FR")} parts dans la société : indiquez tous les associés et leurs parts.` };
   return { associes };
 }
+
+/** Relecture du 29/11 (S2) : un logement que la société ne détient pas en entier demande des retraitements que la fiche ne fait pas. */
+export const MESSAGE_SCI_INDIVISION = "La société ne détient pas tous ses logements en entier (indivision) : préparez sa déclaration avec votre comptable.";
 
 /** Pourquoi la fiche SCI ne peut pas être créée (`null` : elle le peut). Mêmes refus que la route. */
 export function raisonFicheSciIndisponible(p: { annee: number; anneeCouverte: boolean; bien?: string | null; recap: RecapitulatifFiscal }): string | null {
   if (!p.anneeCouverte) return "La fiche SCI couvre les revenus 2025 et 2026 : les lignes des autres années n’ont pas été vérifiées.";
   if (p.bien) return "La fiche SCI reprend tous les biens de la société : affichez « Tous mes biens » pour la créer.";
   if (p.recap.incomplet) return "Complétez d’abord ce récapitulatif (pièces à qualifier, régularisation 230) : la fiche reprend exactement ses montants.";
+  if (p.recap.ventile) return MESSAGE_SCI_INDIVISION;
   if (p.recap.meuble.nbEcritures > 0) return "Location meublée détectée : faites vérifier le maintien de la société à l’impôt sur le revenu avant de préparer la déclaration.";
   if (p.recap.nbEcritures === 0) return `Aucune écriture de ${p.annee} à reprendre.`;
   return null;

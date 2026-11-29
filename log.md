@@ -8582,3 +8582,7 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   l'inventaire navigateur. Relecture indépendante en cours. Rien de fusionné ni publié. [[Fiches d'aide 2044 et 2072]].
 - Mémo des aides à la rénovation liées au DPE rangé (`livrables/aides-20261129/MEMO-AIDES-RENOVATION.md`) pour le
   chantier suivant.
+- Relecture indépendante des deux fiches : 2 défauts sérieux et 12 remarques, tous corrigés et couverts par des tests
+  (double déclaration possible en indivision entre propriétaires de l'espace, fiche du foyer, cases « à recalculer »
+  sans la ligne 222, total des parts de la SCI, périmètre de l'écran égal à celui de la fiche SCI). Reste à corriger par
+  migration : `qualifier_ecriture_fiscale` accepte un logement d'un autre immeuble (la fiche le refuse).

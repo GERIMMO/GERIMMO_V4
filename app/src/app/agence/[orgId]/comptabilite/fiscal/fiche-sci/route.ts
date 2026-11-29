@@ -9,7 +9,7 @@ import { aujourdhuiParis } from "@/lib/ged";
 import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
 import { phraseLimiteAtteinte } from "@/lib/lectures-fiscales";
 import { assemblerLivreFiscal, lireColonnesImmeubles, lireLivreFiscal, lirePerimetreFiscal, verifierProprietairesFiche } from "@/lib/fiscal-2044/donnees";
-import { calculerFicheSci, lireAssocies } from "@/lib/fiscal-2072/fiche";
+import { MESSAGE_SCI_INDIVISION, calculerFicheSci, lireAssocies } from "@/lib/fiscal-2072/fiche";
 import { documentFicheSci } from "@/lib/fiscal-2072/document";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
 
@@ -30,7 +30,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
   const entite = champ(f, "entite");
   if (!estUuid(entite)) return refus("Choisissez la société.", 400);
   if (champ(f, "pleine_propriete") !== "oui" || champ(f, "sans_changement") !== "oui") return refus(`Confirmez les deux conditions : sinon la déclaration relève de la 2072-C ou de retraitements à faire avec votre comptable.`, 409);
-  const associes = lireAssocies(f.getAll("associe_nom").map(String), f.getAll("associe_parts").map(String));
+  const associes = lireAssocies(f.getAll("associe_nom").map(String), f.getAll("associe_parts").map(String), champ(f, "total_parts"));
   if ("erreur" in associes) return refus(associes.erreur, 400);
 
   const perimetre = await lirePerimetreFiscal(supabase, orgId, annee, undefined, entite);
@@ -53,6 +53,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
   if (controle) return refus(controle.erreur.replace(" S’il s’agit de votre conjoint, créez la fiche du foyer.", ""), controle.status);
   const lues = await lireColonnesImmeubles(supabase, orgId, annee, assemblage, lecture.lotsRows);
   if ("erreur" in lues) return refus(lues.erreur, lues.status);
+  if (recap.ventile || lues.colonnes.some(c => c.indivision)) return refus(MESSAGE_SCI_INDIVISION, 409);
   const fiche = calculerFicheSci(annee, lues.colonnes, recap.ventile, associes.associes);
   const societe = perimetre.entite?.nom ?? [cadre.sciIr.prenom, cadre.sciIr.nom].filter(Boolean).join(" ");
   try {

@@ -48,11 +48,14 @@ describe("fiche SCI — calcul", () => {
     ]);
   });
 
-  it("lit les associés saisis et refuse une saisie incomplète", () => {
-    expect(lireAssocies(["  Alice  Martin ", "Bruno", ""], ["60", "1 940", ""])).toEqual({ associes: [{ nom: "Alice Martin", parts: 60 }, { nom: "Bruno", parts: 1940 }] });
-    expect(lireAssocies(["Alice"], ["2,5"])).toEqual({ erreur: expect.stringMatching(/Associé n° 1 : indiquez son nombre de parts/) });
-    expect(lireAssocies(["", ""], ["", ""])).toEqual({ erreur: expect.stringMatching(/au moins un associé/) });
-    expect(lireAssocies(["A"], ["10"])).toEqual({ erreur: expect.stringMatching(/indiquez son nom/) });
+  it("lit les associés saisis, exige le total des parts de la société et refuse une saisie incomplète", () => {
+    expect(lireAssocies(["  Alice  Martin ", "Bruno", ""], ["60", "1 940", ""], "2 000")).toEqual({ associes: [{ nom: "Alice Martin", parts: 60 }, { nom: "Bruno", parts: 1940 }] });
+    expect(lireAssocies(["Alice"], ["2,5"], "10")).toEqual({ erreur: expect.stringMatching(/Associé n° 1 : indiquez son nombre de parts/) });
+    expect(lireAssocies(["", ""], ["", ""], "10")).toEqual({ erreur: expect.stringMatching(/au moins un associé/) });
+    expect(lireAssocies(["A"], ["10"], "10")).toEqual({ erreur: expect.stringMatching(/indiquez son nom/) });
+    // Un associé oublié (50 + 30 saisis pour 100 parts) gonflerait les quotes-parts : refus.
+    expect(lireAssocies(["Alice", "Bruno"], ["50", "30"], "100")).toEqual({ erreur: expect.stringMatching(/Les parts saisies font 80 au total, pour 100 parts dans la société/) });
+    expect(lireAssocies(["Alice"], ["50"], "")).toEqual({ erreur: expect.stringMatching(/nombre total de parts de la société/) });
   });
 
   it("millésimes : 2025 lu, 2026 provisoire, les autres refusés", () => {
@@ -69,6 +72,8 @@ describe("fiche SCI — calcul", () => {
     expect(sciAuRevenuFoncier([{ ...sci, qualite: "Personne physique" }], [{ ...profil, qualite: "Personne physique" }], 2025)).toBeNull();
     expect(sciAuRevenuFoncier([sci, { ...sci, id: "t" }], [profil], 2025)).toBeNull();
     expect(sciAuRevenuFoncier([sci], [profil], 2026)).toBeNull();
+    expect(sciAuRevenuFoncier([sci], [{ ...profil, location_meublee: "reel" }], 2025)).toBeNull();
+    expect(sciAuRevenuFoncier([sci], [{ ...profil, location_meublee: "a_confirmer" }], 2025)).toBeNull();
   });
 });
 
@@ -119,7 +124,7 @@ function dossier(imposition = "ir"): Record<string, Ligne[]> {
 const poser = (tables: Record<string, Ligne[]>) => { banc.base = baseSimulee(tables, { plafondLignes: 1000 }); };
 function formulaire(extra: Record<string, string | string[]> = {}) {
   const f = new FormData();
-  const valeurs: Record<string, string | string[]> = { annee: "2025", entite: SCI, pleine_propriete: "oui", sans_changement: "oui", associe_nom: ["Alice Martin", "Bruno Martin", ""], associe_parts: ["60", "40", ""], ...extra };
+  const valeurs: Record<string, string | string[]> = { annee: "2025", entite: SCI, pleine_propriete: "oui", sans_changement: "oui", associe_nom: ["Alice Martin", "Bruno Martin", ""], associe_parts: ["60", "40", ""], total_parts: "100", ...extra };
   for (const [k, v] of Object.entries(valeurs)) for (const x of Array.isArray(v) ? v : [v]) f.append(k, x);
   return f;
 }
@@ -175,6 +180,27 @@ describe("fiche SCI — route PDF et écran", () => {
     const r = await envoyer();
     expect(r.status).toBe(409);
     expect(await r.text()).toMatch(/Location meublée détectée/);
+  });
+
+  it("refuse des parts qui ne font pas le total de la société, et une société qui ne détient pas un logement en entier", async () => {
+    const r = await envoyer(formulaire({ total_parts: "200" }));
+    expect(r.status).toBe(400);
+    expect(await r.text()).toMatch(/Les parts saisies font 100 au total, pour 200 parts dans la société/);
+    const t = dossier();
+    t.detentions = t.detentions.map(d => d.lot_id === "lot-b" ? { ...d, quote_part: 50 } : d);
+    t.fiscal_exercices_lots = [exercice("lot-a"), { ...exercice("lot-b"), periodes: [{ debut: "2025-01-01", fin: "2025-12-31", quote_part: 50, regime: "nu" }] }];
+    poser(t);
+    const indivision = await envoyer();
+    expect(indivision.status).toBe(409);
+    expect(await indivision.text()).toMatch(/ne détient pas tous ses logements en entier/);
+    expect(banc.documents).toHaveLength(0);
+  });
+
+  it("sans la société choisie, l'écran renvoie d'abord vers ses seuls montants au lieu d'offrir le formulaire", async () => {
+    const html = renderToStaticMarkup(await PageRecap({ params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2025" }) }));
+    expect(html).toContain("Afficher les montants de SCI Les Tilleuls");
+    expect(html).toMatch(new RegExp(`href="/espace/org/comptabilite/fiscal\\?annee=2025&amp;entite=${SCI}"`));
+    expect(html).not.toContain('name="associe_nom"');
   });
 
   it("l'écran reste ouvert à la SCI à l'IR et propose le formulaire des associés ; une SCI à l'IS reste bloquée", async () => {

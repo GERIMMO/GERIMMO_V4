@@ -8568,3 +8568,17 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   Loca-Pass et FSL. Recommandation de Claude : commencer par le bouquet rénovation lié au DPE, à partir des textes
   officiels lus et des API publiques citées dans la vision. Décision attendue du dirigeant.
 - LMNP : tableau des mouvements de l'année (aide pour le 2033-C) ajouté, à l'écran et dans l'export.
+
+## [2026-11-29] decision | Fiches 2044 et SCI (2072-S) préremplies en PDF (local)
+
+- « Ajoute la possibilité de production des fiches de déclaration 2044 et pour les SCI, préremplie et en pdf » :
+  formulaires, notices, BOFiP et CGI lus le 29/11 (`livrables/fiches-20261129/MEMO-2044-2072.md`) ; fiche 2044 (une
+  colonne par immeuble, totaux, ligne 420, déficit 4BB / 4BC) et fiche SCI (annexe A1, R1 à R5, quote-part de chaque
+  associé, parts saisies sans être enregistrées). Mêmes chiffres que l'écran « Préparer ma déclaration » (calcul
+  partagé). Document non officiel, sans logo ni numéro Cerfa.
+- Écart signalé : l'écran est rouvert à une SCI seule confirmée à l'IR (sans export 2044), contre la décision du 29/10
+  (#272) qui lui masquait tout montant. À confirmer.
+- Corrections au passage : deux lectures d'année du chantier LMNP, formulaires LMNP protégés, écran LMNP inscrit à
+  l'inventaire navigateur. Relecture indépendante en cours. Rien de fusionné ni publié. [[Fiches d'aide 2044 et 2072]].
+- Mémo des aides à la rénovation liées au DPE rangé (`livrables/aides-20261129/MEMO-AIDES-RENOVATION.md`) pour le
+  chantier suivant.

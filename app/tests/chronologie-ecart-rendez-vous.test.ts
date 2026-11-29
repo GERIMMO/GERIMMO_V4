@@ -12,14 +12,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fauxClient, table, type BancFaux, type Ligne } from "./faux-postgrest";
 
-const etat = vi.hoisted(() => ({ supabase: null as unknown }));
+const etat = vi.hoisted(() => ({ supabase: null as unknown, proprietaire: false }));
 
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({
     supabase: etat.supabase,
     user: { id: "gerant-1" },
-    role: "admin_agence",
-    estProprietaire: false,
+    role: etat.proprietaire ? "proprietaire_direct" : "admin_agence",
+    estProprietaire: etat.proprietaire,
   }),
 }));
 // Ces blocs ont leurs propres lectures et leurs propres tests ; ils ne sont pas l'objet ici.
@@ -174,6 +174,14 @@ describe("la section « Clôturer l'incident » est la cible des liens #cloture 
     }
   );
 
+  it("le propriétaire n’a qu’une consigne en tête, avec ses quatre rubriques", async () => {
+    etat.proprietaire = true;
+    const html = await afficher("qualifie");
+    expect(html.match(/aria-label="Ce qu’il vous reste à faire"/g) ?? []).toHaveLength(1);
+    expect(html).toContain('aria-label="Rubriques de l’incident"');
+    expect(texte(html)).not.toContain("Prochaine action :");
+  });
+
   it("le lien « Passer à la clôture » de la carte de prise en charge mène à cette section", async () => {
     const html = await afficher("qualifie");
     expect(cibles(html)).toContain("cloture");
@@ -202,4 +210,5 @@ describe("la section « Clôturer l'incident » est la cible des liens #cloture 
 
 beforeEach(() => {
   etat.supabase = null;
+  etat.proprietaire = false;
 });

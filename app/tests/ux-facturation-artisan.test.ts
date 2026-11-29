@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { preparerVueFactures, VueFactures } from "@/app/artisan/facturation/vue-factures";
 import { bilanReglements, type ActiviteArtisanPrivee, type FactureArtisanPrivee, type ReglementArtisan } from "@/lib/artisan-prive";
 import type { FactureVueParArtisan } from "@/lib/reglement-facture";
@@ -12,12 +12,14 @@ const client = (id: string, etat: FactureVueParArtisan["etat"]): FactureVueParAr
 function activite(factures = [facture("f")], reglements: ReglementArtisan[] = []): ActiviteArtisanPrivee {
   return { factures, reglements, avoirs: [], clients: [], chantiers: [], devis: [], rendez_vous: [], pieces: [], evenements: [], activation: { clients: true, reglements: true } };
 }
+afterEach(() => vi.unstubAllEnvs());
+
 describe("facturation lisible sans modifier les comptes", () => {
   it("sépare attente de validation et facture à régler", () => {
     const d = activite([facture("a"), facture("b")]);
     const v = preparerVueFactures(d, [client("a", "deposee"), client("b", "validee")]);
     expect(v.lignes.map(l => l.statut)).toEqual(["En attente de validation", "À régler"]);
-    expect([v.reste, v.attendues, v.enValidation]).toEqual([20000, 2, 1]);
+    expect([v.reste, v.attendues, v.enValidation, v.montantEnValidation]).toEqual([10000, 1, 1, 10000]);
   });
   it("particulier, SCI et externe : 100 + (200 − 50) + (300 − 300) = 250 €", () => {
     const d = activite([facture("a"), facture("b", "SCI des Amandiers", 20000), facture("c", "Client extérieur", 30000, "externe")], [reglement("b", 5000), { ...reglement("c", 30000), facture_gerimmo_id: null, facture_externe_id: "c" }]);
@@ -28,18 +30,35 @@ describe("facturation lisible sans modifier les comptes", () => {
     const html = renderToStaticMarkup(createElement(VueFactures, { data: d, clients: [], erreurClients: false, agenda: [] }));
     for (const nom of ["Élise Morel", "SCI des Amandiers", "Client extérieur", "sans confirmation bancaire"]) expect(html).toContain(nom);
   });
+  it("inclut les 300 € encore dus par un client extérieur", () => {
+    const d = activite([facture("a"), facture("c", "Client extérieur", 30000, "externe")]);
+    const v = preparerVueFactures(d, [client("a", "validee")]);
+    expect([v.reste, v.attendues]).toEqual([40000, 2]);
+    expect(v.lignes[1].bilan.solde).toBe(30000);
+  });
   it("ne cumule jamais la déclaration du client avec celle de l’artisan", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54999");
+    vi.stubEnv("GERIMMO_ARTISAN_REGLEMENTS_LOCAUX", "1");
     const d = activite([facture("a")], [reglement("a", 4000)]);
     const v = preparerVueFactures(d, [client("a", "reglee")]);
-    expect(v.reste).toBe(6000); expect(v.lignes[0].bilan.declare).toBe(4000);
+    expect(v.lignes[0].bilan.declare).toBe(4000);
+    expect(v.lignes[0].bilan.solde).toBe(6000);
     expect(v.lignes[0].client?.etat).toBe("reglee");
-    expect(preparerVueFactures(activite([facture("a")]), [client("a", "reglee")]).lignes[0].statut).toBe("Réception à confirmer");
+    expect([v.reste, v.montantEnValidation, v.montantAVerifier]).toEqual([0, 0, 6000]);
+    const libelle = "Réglée selon votre client — vérifiez la réception";
+    expect(v.lignes[0].statut).toBe(libelle);
+    expect(preparerVueFactures(activite([facture("a")]), [client("a", "reglee")]).lignes[0].statut).toBe(libelle);
+    const html = renderToStaticMarkup(createElement(VueFactures, { data: d, clients: [client("a", "reglee")], erreurClients: false, agenda: [] }));
+    expect(html).toMatch(/Annoncé réglé par vos clients, à vérifier<\/p><strong>60,00\s*€/);
+    expect(html).toContain(libelle);
+    expect(html).toContain('href="/artisan/facturation/a#declarer-reglement"');
+    expect(html).toContain("Déclarer un règlement reçu");
   });
   it("une même facture présente deux fois ne double pas le total", () => {
-    const f = facture("a"); expect(preparerVueFactures(activite([f, f]), []).reste).toBe(10000);
+    const f = facture("a"); expect(preparerVueFactures(activite([f, f]), [client("a", "validee")]).reste).toBe(10000);
   });
   it("une déclaration annulée ne réduit pas le solde", () => {
-    expect(preparerVueFactures(activite([facture("a")], [reglement("a", 10000, true)]), []).reste).toBe(10000);
+    expect(preparerVueFactures(activite([facture("a")], [reglement("a", 10000, true)]), [client("a", "validee")]).reste).toBe(10000);
   });
   it("un avoir reste visible et n’entre pas dans les sommes attendues", () => {
     const d = activite([facture("a", "Client extérieur", 10000, "externe")]);
@@ -52,6 +71,8 @@ describe("facturation lisible sans modifier les comptes", () => {
     expect(html).toContain("total est indisponible"); expect(html).not.toContain("0,00");
   });
   it("ne propose aucune déclaration si le module existant est désactivé", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54999");
+    vi.stubEnv("GERIMMO_ARTISAN_REGLEMENTS_LOCAUX", "1");
     const d = activite(); d.activation.reglements = false;
     const html = renderToStaticMarkup(createElement(VueFactures, { data: d, clients: [], erreurClients: false, agenda: [] }));
     expect(html).not.toContain("Déclarer un règlement reçu"); expect(html).toContain("Voir le détail et l’historique");

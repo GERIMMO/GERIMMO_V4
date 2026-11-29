@@ -36,12 +36,13 @@ type Saisie = LigneDevisSaisie;
 // quel dans un devis que l'artisan n'avait pas relu ; le taux dépend de son
 // régime et des travaux, et lui seul le sait. Le choix est obligatoire.
 const vide = (): Saisie => ({ code: "", libelle: "", quantite: "1", prix: "", tva: "" });
-export function LignesDevis({ initiales = [], saisieInitiale, titre = "Détail des travaux", afficherHtIncomplet = false, mesLignes }: { mesLignes?: MesLignesGardees; afficherHtIncomplet?: boolean; saisieInitiale?: LigneDevisSaisie[]; initiales?: (Omit<LigneDevis, "tva_bps" | "prix_unitaire_ht_cents"> & {code?: string; tva_bps: number | null; prix_unitaire_ht_cents: number | null})[]; titre?: string }) {
+export function LignesDevis({ initiales = [], saisieInitiale, titre = "Détail des travaux", afficherHtIncomplet = false, referenceDevisCents, libelleReference = "le devis retenu", mesLignes }: { referenceDevisCents?: number | null; libelleReference?: string; mesLignes?: MesLignesGardees; afficherHtIncomplet?: boolean; saisieInitiale?: LigneDevisSaisie[]; initiales?: (Omit<LigneDevis, "tva_bps" | "prix_unitaire_ht_cents"> & {code?: string; tva_bps: number | null; prix_unitaire_ht_cents: number | null})[]; titre?: string }) {
   const id = useId();
   const [lignes, setLignes] = useState<Saisie[]>(() => saisieInitiale ?? (initiales.length ? initiales.map(l => ({ code: l.code ?? "", libelle: l.libelle, quantite: String(l.quantite).replace(".", ","), prix: l.prix_unitaire_ht_cents === null ? "" : (l.prix_unitaire_ht_cents/100).toFixed(2).replace(".", ","), tva: l.tva_bps === null ? "" : String(l.tva_bps) })) : [vide()]));
   const donnees = lignes.map(l => ({ code: l.code ?? "", libelle: l.libelle, quantite: lireQuantite(l.quantite) ?? Number.NaN, prix_unitaire_ht_cents: montantEnCentimes(l.prix), tva_bps: l.tva === "" ? Number.NaN : Number(l.tva) }));
   let total: ReturnType<typeof calculerDevis> | null = null;
   try { total = calculerDevis(donnees); } catch { /* Le formulaire et le serveur expliquent les champs invalides. */ }
+  const ecart = total && referenceDevisCents != null ? total.montant_ttc_cents - referenceDevisCents : null;
   // Aperçu HT uniquement : même moteur et mêmes arrondis, sans modifier les lignes soumises.
   let totalHt: number | null = total?.montant_ht_cents ?? null;
   if (afficherHtIncomplet && totalHt === null) {
@@ -126,6 +127,9 @@ export function LignesDevis({ initiales = [], saisieInitiale, titre = "Détail d
         <p className="text-[1.0625rem] font-semibold text-[var(--encre)]">Total TTC : {euros(total?.montant_ttc_cents ?? 0)}</p>
         {!total && <p className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">{aDesErreurs ? "Le total n’est pas calculé : corrigez les champs signalés ci-dessus." : "Le total se met à jour à mesure que les lignes se complètent (prestation, prix et taux de TVA)."}</p>}
       </>}
+      {ecart !== null && <p className="text-sm">
+        Écart avec {libelleReference} : {ecart > 0 ? "+" : ""}{euros(ecart)} TTC
+      </p>}
     </div>
   </fieldset>;
 }

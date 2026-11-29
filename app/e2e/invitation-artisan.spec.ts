@@ -221,12 +221,17 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
     await p.locator("summary").filter({hasText:"Options du devis"}).click();
     await p.getByRole("checkbox", { name: /Demander un seul devis/ }).check();
     await p.getByRole("button", { name: "Ouvrir avec mon carnet" }).click();
-    await expect(p.getByRole("link", { name: /^Suivre les demandes de devis/ })).toBeVisible();
+    const prochaineAction = p.getByRole("region", { name: "Ce qu’il vous reste à faire" });
+    await expect(prochaineAction.getByRole("link", { name: /^Suivre les demandes de devis/ })).toBeVisible();
+    await expect(prochaineAction).toContainText("Artisan à solliciter");
+    await expect(prochaineAction).toContainText("Responsable : Vous");
     await p.getByRole("link", { name: "Devis et facture", exact: true }).click();
     await p.getByRole("button", { name: `Demander un devis à ${raisonSociale}` }).click();
     await expect.poll(async () => (await db.query(
       "select origine_reseau from public.incident_sollicitations where incident_id=$1 and artisan_id=$2", [incident, fiche.id]
     )).rows.map((r) => r.origine_reseau)).toEqual(["carnet"]);
+    await expect(prochaineAction).toContainText("Devis attendu");
+    await expect(prochaineAction).toContainText("Responsable : Artisan sollicité");
     await p.screenshot({ path: info.outputPath("6-proprietaire-sollicitation.png"), fullPage: true });
   } finally {
     await proprietaire.close();

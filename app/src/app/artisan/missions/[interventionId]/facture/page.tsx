@@ -1,3 +1,4 @@
+import type { LigneDevis } from "@/lib/devis-structure";
 import { clientDeService } from "@/lib/supabase/service";
 import { LectureImpossibleArtisan } from "../../../ui";
 import { notFound, redirect } from "next/navigation";
@@ -24,7 +25,7 @@ export const metadata = { title: "Déposer ma facture" };
 export default async function PageFacture(
   props: PageProps<"/artisan/missions/[interventionId]/facture">
 ) {
-  const { fiche } = await verifierAccesArtisan();
+  const { fiche, supabase } = await verifierAccesArtisan();
   const { interventionId } = await props.params;
   const agenda = await chargerAgenda();
   if (agenda.erreur) return <LectureImpossibleArtisan href={`/artisan/missions/${interventionId}/facture`} />;
@@ -38,8 +39,15 @@ export default async function PageFacture(
   // Audit palier 1 (P1-03) : si la facture précédente a été refusée, son motif se relit au moment de la corriger.
   const factureRefusee = (await chargerFacturesRefusees()).lignes.find((r) => r.intervention_id === interventionId);
 
-  const profil = await clientDeService()?.from("artisan_profils_documents")
-    .select("adresse,mentions").eq("artisan_id", fiche.artisan_id).maybeSingle();
+  const service = clientDeService();
+  const [profil, { data: budgetBrut, error: erreurBudget }] = await Promise.all([
+    service?.from("artisan_profils_documents").select("adresse,mentions").eq("artisan_id", fiche.artisan_id).maybeSingle(),
+    supabase.rpc("mon_budget_intervention", { p_intervention: interventionId }),
+  ]);
+  const budget = budgetBrut as { plafond_cents: number | null; lignes: LigneDevis[] } | null;
+  const plafond = budget?.plafond_cents ?? mission.montant_plafond_cents;
+  const lignes = Array.isArray(budget?.lignes) ? budget.lignes : [];
+  const avecAvenant = plafond !== null && plafond !== mission.montant_ttc_cents;
 
   return (
     <div className="space-y-5">
@@ -59,10 +67,9 @@ export default async function PageFacture(
         <LigneInfo libelle="Devis retenu">
           {mission.montant_ttc_cents !== null ? `${euros(mission.montant_ttc_cents)} TTC` : "—"}
         </LigneInfo>
-        {mission.montant_plafond_cents !== null &&
-          mission.montant_plafond_cents !== mission.montant_ttc_cents && (
+        {avecAvenant && (
             <LigneInfo libelle="Avenant accepté">
-              {euros(mission.montant_plafond_cents)} TTC
+              {euros(plafond)} TTC
             </LigneInfo>
           )}
         {mission.montant_final_cents !== null && (
@@ -75,9 +82,13 @@ export default async function PageFacture(
       {/* D20 (ART-21) : facturer plus de 2 h avant le rendez-vous confirmé reste possible ; on le dit. */}
       <AvertissementRendezVousAnticipe debutPrevu={mission.debut_prevu} finPrevue={mission.fin_prevue} geste="facturer" />
 
+      {(erreurBudget || !budget) && <p role="status">Les prestations du budget accepté sont indisponibles. Vous pouvez les saisir à partir de votre exemplaire.</p>}
       <FormulaireFacture
         interventionId={interventionId}
-        plafondCents={mission.montant_plafond_cents}
+        plafondCents={plafond}
+        avecAvenant={avecAvenant}
+        lignesDevis={lignes}
+        referenceDossier={mission.incident_numero}
         adresseEntreprise={profil?.data?.adresse ?? ""}
         mentionsEntreprise={profil?.data?.mentions ?? ""}
         lieuTravaux={[mission.adresse, mission.code_postal, mission.ville].filter(Boolean).join(" ")}

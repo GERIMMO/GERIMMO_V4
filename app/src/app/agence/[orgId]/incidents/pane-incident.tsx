@@ -406,7 +406,12 @@ export async function PaneIncident({
           ? { titre: "Dossier clos", texte: "Retrouvez les décisions et les échanges dans la chronologie.", cible: "chronologie", bouton: "Voir l’historique", ton: "termine" }
           : { titre: "Suivre l’intervention", texte: "Consultez l’avancement et les informations transmises par l’artisan.", cible: "intervention", bouton: "Voir le suivi", ton: "info" };
 
-  const actionPrincipale = { titre: prochaineAction.bouton, cible: prochaineAction.cible, responsable: "Vous", priorite: aQualifier && decisionRequise ? 100 : etatIncident === "termine" ? 45 : 0 };
+  const actionPrincipale = {
+    titre: etatIncident === "qualifie" && !decisionRequise ? "Voir le suivi du dossier" : prochaineAction.bouton,
+    cible: prochaineAction.cible,
+    responsable: "Vous",
+    priorite: aQualifier && decisionRequise ? 100 : etatIncident === "termine" ? 45 : 0,
+  };
   const decisionRepliee = estProprietaire && !(aQualifier && decisionRequise);
   const ConteneurDecision = decisionRepliee ? "details" : "div";
   const consigneDecision = consigneIncident(etatIncident, decisionRequise, Boolean(incident.imputation_contestation), false);

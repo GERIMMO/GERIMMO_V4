@@ -8559,3 +8559,12 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   écran), calcul partagé entre l'écran et un export CSV pour le comptable ; seconde relecture indépendante et ses
   corrections (reprise de bail, régularisations annuelles, baux d'un même mois, indivision, contrôles des fonctions).
   Tests : unitaires, écran et export, 13 en base. Toujours sur la branche, rien de fusionné. [[Location meublée au réel (LMNP)]].
+
+## [2026-11-29] query  | Gerimmo propose-t-il une calculatrice et des conseils sur les aides de l'État ?
+
+- Réponse : pas encore, hormis le tiers payant CAF/APL (PR #367 en correction) et le comparateur GLI / Visale (outil
+  public). La « aide pour les aides » est prévue à l'étage 2 de [[Vision de l'écosystème Gerimmo]] (section 8) : APL en
+  tiers payant, Visale, bouquet rénovation lié au DPE (MaPrimeRénov', éco-PTZ, déficit foncier), Loc'Avantages,
+  Loca-Pass et FSL. Recommandation de Claude : commencer par le bouquet rénovation lié au DPE, à partir des textes
+  officiels lus et des API publiques citées dans la vision. Décision attendue du dirigeant.
+- LMNP : tableau des mouvements de l'année (aide pour le 2033-C) ajouté, à l'écran et dans l'export.

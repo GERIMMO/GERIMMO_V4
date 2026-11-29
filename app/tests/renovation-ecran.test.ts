@@ -16,7 +16,7 @@ import PageRenovation from "../src/app/agence/[orgId]/renovation/page";
 
 const o = { organization_id: "org" };
 const lot = (id: string, bien: string, extra: Ligne = {}): Ligne => ({ ...o, id, nom: "Lot unique", bien_id: bien, etat: "loue", meuble: false, ...extra });
-const bien = (id: string, nom: string, cp: string, annee: number | null = 1970): Ligne => ({ ...o, id, nom, postal_code: cp, annee_construction: annee, archived_at: null });
+const bien = (id: string, nom: string, cp: string, annee: number | null = 1970, type = "appartement"): Ligne => ({ ...o, id, nom, type, postal_code: cp, annee_construction: annee, archived_at: null });
 const dpe = (id: string, lotId: string, classe: string | null, realise: string, expire: string | null, extra: Ligne = {}): Ligne => ({ ...o, id, lot_id: lotId, type: "dpe", classe_dpe: classe, date_realisation: realise, date_expiration: expire, archived_at: null, created_at: `${realise}T10:00:00Z`, ...extra });
 
 function dossier(): Record<string, Ligne[]> {
@@ -70,6 +70,9 @@ describe("écran « Rénovation et aides » — logements", () => {
   it("classe G en métropole : plus de bail signé, renouvelé ou reconduit depuis le 01/01/2025 ; loyer gelé depuis le 24/08/2022", async () => {
     const c = carte(texteDe(await afficher()), "Studio Gambetta");
     expect(c).toContain("depuis le 01/01/2025, un logement classé G ne peut plus faire l'objet d'un bail signé, renouvelé ou reconduit tacitement");
+    // Relecture du 29/11 (bloquant) : rien n'est affirmé sur un bail plus ancien ; aucun conseil de calendrier de travaux.
+    expect(c).toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l'effet avant son renouvellement est à vérifier avec un professionnel du droit.");
+    expect(c).not.toContain("Des travaux sont à prévoir");
     expect(c).toContain("Loyer gelé : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022.");
     expect(c).toContain("Aides à étudier : MaPrimeRénov' rénovation d'ampleur (sous conditions) ; éco-prêt à taux zéro ; déficit foncier relevé à 21 400 € (location nue au réel).");
   });
@@ -96,7 +99,7 @@ describe("écran « Rénovation et aides » — logements", () => {
 
   it("ancien DPE (2019) : plus valable depuis le 31/12/2024, même si le rapport annonce 2029 ; logement sans DPE : invitation à l'enregistrer", async () => {
     const t = texteDe(await afficher());
-    expect(carte(t, "Ancien DPE")).toContain("DPE plus valable depuis le 31/12/2024");
+    expect(carte(t, "Ancien DPE")).toContain("DPE plus valable : établi le 20/05/2019, il ne l'était que jusqu'au 31/12/2024.");
     expect(carte(t, "Ancien DPE")).not.toContain("valable jusqu'au 19/05/2029");
     expect(carte(t, "Sans DPE")).toContain("DPE non enregistré");
     expect(carte(t, "Sans DPE")).toContain("Enregistrez le DPE de ce logement");
@@ -111,6 +114,55 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(c).toContain("MaPrimeRénov' rénovation d'ampleur (sous conditions)");
   });
 
+  it("seuls les biens d'habitation : ni parking ni local, même avec un DPE (relecture du 29/11)", async () => {
+    const tables = dossier();
+    tables.biens.push(bien("bp", "Parking Vauban", "69006", 1990, "parking"), bien("bl", "Local Carnot", "69002", 1960, "local"));
+    tables.lots.push(lot("lp", "bp"), lot("ll", "bl"));
+    tables.diagnostics.push(dpe("d-l", "ll", "G", "2023-01-01", "2033-01-01"));
+    poser(tables);
+    const t = texteDe(await afficher());
+    expect(t).not.toContain("Parking Vauban");
+    expect(t).not.toContain("Local Carnot");
+    expect(t).toContain("Studio Gambetta");
+  });
+
+  it("Saint-Martin (97150) : aucun calendrier affirmé ; propriétaire non renseigné : « à vérifier »", async () => {
+    const tables = dossier();
+    tables.biens.push(bien("bs", "Villa Saint-Martin", "97150"));
+    tables.lots.push(lot("ls", "bs"));
+    tables.diagnostics.push(dpe("d-s", "ls", "G", "2023-01-01", "2033-01-01"));
+    tables.detentions = []; tables.persons = [];
+    poser(tables);
+    const c = carte(texteDe(await afficher()), "Villa Saint-Martin");
+    expect(c).toContain("Code postal du bien à vérifier : le calendrier applicable n'a pas pu être déterminé.");
+    expect(c).not.toContain("ne peut plus faire l'objet");
+    expect(c).not.toContain("Loyer gelé");
+    expect(c).toContain("Bailleur personne physique : à vérifier — Propriétaire du logement non renseigné.");
+  });
+
+  it("deux DPE en vigueur de classes différentes : le plus récent est retenu, et l'écran le signale", async () => {
+    const tables = dossier();
+    tables.diagnostics.push(dpe("d-g-2", "lg", "D", "2024-05-01", "2034-04-30"));
+    poser(tables);
+    const c = carte(texteDe(await afficher()), "Studio Gambetta");
+    expect(c).toContain("Classe D");
+    expect(c).toContain("Plusieurs DPE sont en vigueur pour ce logement (autre classe : G).");
+  });
+
+  it("date d'expiration saisie au-delà de dix ans : plafonnée", async () => {
+    const tables = dossier();
+    tables.diagnostics = tables.diagnostics.map(d => d.id === "d-d" ? { ...d, date_expiration: "2044-01-15" } : d);
+    poser(tables);
+    expect(carte(texteDe(await afficher()), "Maison Dumas")).toContain("DPE établi le 15/01/2024, valable jusqu'au 15/01/2034.");
+  });
+
+  it("à connaître aussi : TVA en métropole seulement, CEE à vérifier", async () => {
+    const t = texteDe(await afficher());
+    expect(t).toContain("TVA à 5,5 %, en métropole");
+    expect(t).toContain("Taux outre-mer non vérifié.");
+    expect(t).toContain("Accès du bailleur à vérifier avec France Rénov'");
+  });
+
   it("une lecture en échec n'affiche aucune liste partielle", async () => {
     poser(dossier(), { lecturesEnErreur: { diagnostics: "indisponible" } });
     const t = texteDe(await afficher());
@@ -121,7 +173,7 @@ describe("écran « Rénovation et aides » — logements", () => {
   it("les liens passent par /espace (décision D27) et proposent la simulation avec la classe du logement", async () => {
     const html = await afficher();
     expect(html).toContain('href="/espace/org/parc/bg/lots/lg"');
-    expect(html).toContain('href="/espace/org/renovation?avant=G#simulateur"');
+    expect(html).toContain('href="/espace/org/renovation?logement=lg&amp;avant=G#simulateur"');
     expect(html).not.toContain('href="/agence/');
   });
 });
@@ -139,25 +191,32 @@ describe("écran « Rénovation et aides » — simulateur", () => {
     const t = texteDe(await afficher(saisie));
     expect(t).toContain("Résultat pour un passage de F à C (3 classes gagnées)");
     // 60 % × 40 000 € = 24 000 € ; plafond des aides 90 % × 42 200 € = 37 980 € (sans effet).
-    expect(t).toContain("Prime indicative : 24 000,00 €, soit 60 % de 40 000,00 € hors taxes.");
-    expect(t).toContain("Reste à payer après la prime indicative : 18 200,00 €.");
+    // Relecture du 29/11 : un maximum non garanti, avec le renvoi vers France Rénov' sur la même ligne ; jamais « prime indicative ».
+    expect(t).toContain("Prime : au plus 60 % de 40 000,00 € hors taxes, soit 24 000,00 € au maximum, non garantis : seule l'Anah l'accorde, après un rendez-vous obligatoire avec France Rénov' (0 808 800 700).");
+    expect(t).not.toContain("Prime indicative");
+    expect(t).toContain("Le gain de classes est celui que constate l'audit énergétique");
+    expect(t).toContain("pas de prime si une maison individuelle garde un chauffage au gaz");
+    expect(t).toContain("Reste à payer si la prime maximale est accordée : 18 200,00 €.");
+    expect(t).toContain("dans la limite de 50 000,00 €, sur 20 ans au plus.");
+    expect(t).toContain("si tout le devis porte sur des travaux de rénovation énergétique éligibles");
+    expect(t).toContain("exercée en inscrivant ces dépenses ligne 224 bis de la déclaration n° 2044");
     // 18 200 € sur 20 ans : 75,84 € par mois (arrondi au centime supérieur).
     expect(t).toContain("Prêt sans intérêt possible jusqu'à 18 200,00 € (plafond de 50 000,00 €");
     expect(t).toContain("soit environ 75,84 € par mois sur 20 ans au plus.");
     expect(t).toContain("peut atteindre 21 400,00 € au lieu de 10 700,00 €");
-    expect(t).toContain("Barème du 01/09/2026.");
+    expect(t).toContain("Barème du 01/09/2026, dans la limite du budget de l'Anah.");
   });
 
   it("travaux au-delà du plafond : la base hors taxes est limitée (30 000 € pour 2 classes)", async () => {
     const t = texteDe(await afficher({ ...saisie, avant: "E", apres: "C", ht: "45000", ttc: "47475", revenus: "tres_modeste" }));
-    expect(t).toContain("Prime indicative : 24 000,00 €, soit 80 % de 30 000,00 € hors taxes (travaux retenus dans la limite de 30 000,00 €).");
+    expect(t).toContain("Prime : au plus 80 % de 30 000,00 € hors taxes (travaux retenus dans la limite de 30 000,00 €), soit 24 000,00 € au maximum");
   });
 
   it("logement classé D, ou gain d'une seule classe : pas de rénovation d'ampleur, et le dit", async () => {
     const d = texteDe(await afficher({ ...saisie, avant: "D", apres: "B" }));
     expect(d).toContain("La rénovation d'ampleur concerne les logements classés E, F ou G avant travaux ; le vôtre est classé D.");
     expect(d).toContain("La limite ordinaire de 10 700,00 € s'applique");
-    expect(d).toContain("Reste à payer après la prime indicative : 42 200,00 €.");
+    expect(d).toContain("Reste à payer : 42 200,00 €.");
     const un = texteDe(await afficher({ ...saisie, avant: "F", apres: "E" }));
     expect(un).toContain("demande un gain d'au moins 2 classes ; de F à E, le gain est de 1.");
   });
@@ -167,11 +226,36 @@ describe("écran « Rénovation et aides » — simulateur", () => {
     expect(texteDe(await afficher({ ...saisie, ttc: "100" }))).toContain("Le montant toutes taxes comprises ne peut pas être inférieur au montant hors taxes.");
     expect(texteDe(await afficher({ ...saisie, revenus: "riche" }))).toContain("Choisissez la catégorie de revenus de votre foyer.");
     expect(texteDe(await afficher({ calcul: "1", avant: "G" }))).toContain("Choisissez la classe du DPE avant les travaux et la classe visée après.");
-    for (const r of [{ ...saisie, ht: "abc" }, { ...saisie, ttc: "100" }]) expect(texteDe(await afficher(r))).not.toContain("Prime indicative");
+    for (const r of [{ ...saisie, ht: "abc" }, { ...saisie, ttc: "100" }]) expect(texteDe(await afficher(r))).not.toContain("au maximum");
+    // Un TTC sans rapport avec le hors taxes (plus de 20 % d'écart) est une erreur de saisie.
+    expect(texteDe(await afficher({ ...saisie, ht: "1000", ttc: "9000000" }))).toContain("dépasse le hors taxes de plus de 20 %");
+    // « toString » et « constructor » ne sont ni une catégorie de revenus ni une nature de travaux.
+    expect(texteDe(await afficher({ ...saisie, revenus: "toString" }))).toContain("Choisissez la catégorie de revenus de votre foyer.");
+    expect(texteDe(await afficher({ ...saisie, pret: "constructor" }))).toContain("Choisissez la nature des travaux pour l'éco-prêt à taux zéro.");
+  });
+
+  it("simulation d'un logement que sa carte écarte (outre-mer, trop récent) : aucune prime chiffrée, et le motif", async () => {
+    const reunion = texteDe(await afficher({ ...saisie, logement: "lr", avant: "G", apres: "D" }));
+    expect(reunion).toContain("Simulation pour Case Réunion.");
+    expect(reunion).toContain("Ce logement ne remplit pas une condition de la rénovation d'ampleur : logement en métropole (La rénovation d'ampleur ne s'applique pas en outre-mer).");
+    expect(reunion).not.toContain("au maximum, non garantis");
+    expect(reunion).toContain("Reste à payer : 42 200,00 €.");
+    // Le logement reste porté par le formulaire pour le calcul suivant.
+    expect(await afficher({ ...saisie, logement: "lr" })).toContain('<input type="hidden" name="logement" value="lr"/>');
+    // Un identifiant inconnu (ou d'un autre espace) ne change rien : simulation sans logement.
+    expect(texteDe(await afficher({ ...saisie, logement: "autre" }))).toContain("au maximum, non garantis");
+  });
+
+  it("éco-prêt « rénovation globale » sans gain de 2 classes : aucun montant, et pourquoi", async () => {
+    const t = texteDe(await afficher({ ...saisie, avant: "F", apres: "E" }));
+    expect(t).toContain("L'éco-prêt « rénovation globale » demande un audit montrant un gain d'au moins 2 classes ; de F à E, le gain est de 1.");
+    expect(t).not.toContain("Prêt sans intérêt possible");
+    expect(texteDe(await afficher({ ...saisie, avant: "F", apres: "E", pret: "une_action" }))).toContain("Prêt sans intérêt possible jusqu'à 15 000,00 €");
   });
 
   it("le lien « Simuler des travaux pour ce logement » préremplit la classe sans afficher d'erreur ni de résultat", async () => {
-    const html = await afficher({ avant: "G" });
+    const html = await afficher({ logement: "lg", avant: "G" });
+    expect(texteDe(html)).toContain("Simulation pour Studio Gambetta.");
     expect(html).toMatch(/<option value="G" selected="">G<\/option>/);
     expect(html).not.toContain('role="alert"');
     expect(texteDe(html)).not.toContain("Résultat pour un passage");
@@ -184,6 +268,7 @@ describe("écran « Rénovation et aides » — simulateur", () => {
     expect(r.simulation).toMatchObject({ gain: 3, htCents: 1_250_050, ttcCents: 1_318_803, resteAPayerCents: 1_318_803 - 562_523 });
     expect(r.simulation.prime).toMatchObject({ baseCents: 1_250_050, taux: 0.45, primeCents: 562_523 });
     expect(r.simulation.ecoPtz).toMatchObject({ plafondCents: 2_500_000, montantCents: 756_280, dureeMaxAnnees: 15 });
+    expect(r.simulation.motifSansPret).toBeNull();
     expect(r.simulation.deficit).toEqual({ eligible: true, limiteCents: 2_140_000 });
     expect(simuler({})).toEqual({ etat: "vide" });
     expect(simuler({ avant: "G", apres: "D", ht: "100", ttc: "100", revenus: "modeste", pret: "une_action" })).toEqual({ etat: "vide" });

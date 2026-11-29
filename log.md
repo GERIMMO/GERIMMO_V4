@@ -8596,3 +8596,8 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Chantier « Rénovation et aides » ouvert : mémo des sources (`livrables/aides-20261129/`), écran par logement et
   simulateur (prime indicative MaPrimeRénov', éco-PTZ, déficit foncier), 29 tests, relecture indépendante lancée. En
   local, sur la même branche. [[Rénovation énergétique et aides]].
+- Rénovation et aides : relecture indépendante (1 défaut bloquant, 12 remarques) corrigée et testée (phrase sur les
+  logements G, biens d'habitation seulement, prime présentée comme un maximum non garanti, simulation liée au logement,
+  éco-prêt global sans gain de 2 classes). Essais dans un vrai navigateur (gabarit téléphone, base de test locale,
+  données fictives) : écran rénovation et simulateur, fiche 2044 en PDF, parcours complet de la fiche SCI ; un défaut
+  trouvé et corrigé.

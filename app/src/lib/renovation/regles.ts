@@ -8,6 +8,7 @@ import { DEFICIT_FONCIER, ECHEANCES_DECENCE, ECO_PTZ, GEL_LOYERS_DEPUIS, MA_PRIM
 
 const CLASSES: ClasseDpe[] = ["A", "B", "C", "D", "E", "F", "G"];
 const OUTRE_MER = new Set(["971", "972", "973", "974", "976"]);
+const HORS_GUADELOUPE = new Set(["97133", "97150"]);
 
 export const estClasseDpe = (v: unknown): v is ClasseDpe => typeof v === "string" && (CLASSES as string[]).includes(v);
 
@@ -15,6 +16,9 @@ export const estClasseDpe = (v: unknown): v is ClasseDpe => typeof v === "string
 export function territoireDuCodePostal(codePostal: string | null | undefined): Territoire | null {
   const departement = departementDuCodePostal(codePostal);
   if (!departement) return null;
+  // Saint-Barthélemy (97133) et Saint-Martin (97150) portent un code postal en 971 sans être la Guadeloupe : la loi nomme
+  // cinq territoires, ces deux collectivités n'en sont pas (relecture du 29/11).
+  if (HORS_GUADELOUPE.has((codePostal ?? "").replace(/\s/g, ""))) return null;
   if (OUTRE_MER.has(departement)) return "outre_mer";
   // 975, 977, 978, 98x : collectivités dont le calendrier n'a pas été lu.
   return departement.length === 3 ? null : "metropole";
@@ -57,14 +61,26 @@ export function finValiditeAncienDpe(dateRealisation: string | null | undefined)
 
 export type ValiditeDpe = { valableJusquAu: string | null; valable: boolean | null; ancien: boolean };
 
+/** Le dixième anniversaire d'une date (le 29 février donne le 28). */
+function dixAnsApres(date: string): string {
+  const a = Number(date.slice(0, 4)) + 10, m = Number(date.slice(5, 7)), j = Number(date.slice(8, 10));
+  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  return `${a}-${String(m).padStart(2, "0")}-${String(Math.min(j, dernier)).padStart(2, "0")}`;
+}
+
 /**
  * Validité d'un DPE au jour donné : la règle des anciens DPE l'emporte sur la date du rapport ; sinon la date d'expiration
- * enregistrée ; sans l'une ni l'autre, rien n'est affirmé.
+ * enregistrée, sans dépasser dix ans après l'établissement (un DPE vaut dix ans au plus : une date saisie plus tardive n'est pas
+ * suivie) ; sans date d'expiration, rien n'est affirmé.
  */
 export function validiteDpe(dateRealisation: string | null | undefined, dateExpiration: string | null | undefined, jour: string): ValiditeDpe {
   const ancien = finValiditeAncienDpe(dateRealisation);
-  const fin = ancien ?? ((dateExpiration ?? "").slice(0, 10) || null);
-  return { valableJusquAu: fin, valable: fin ? jour <= fin : null, ancien: ancien !== null };
+  if (ancien) return { valableJusquAu: ancien, valable: jour <= ancien, ancien: true };
+  const realise = (dateRealisation ?? "").slice(0, 10), expire = (dateExpiration ?? "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(expire)) return { valableJusquAu: null, valable: null, ancien: false };
+  const plafond = /^\d{4}-\d{2}-\d{2}$/.test(realise) ? dixAnsApres(realise) : null;
+  const fin = plafond && plafond < expire ? plafond : expire;
+  return { valableJusquAu: fin, valable: jour <= fin, ancien: false };
 }
 
 export type Reponse = "oui" | "non" | "a_verifier";
@@ -74,17 +90,22 @@ export type Critere = { libelle: string; reponse: Reponse; detail?: string };
  * Pré-filtre MaPrimeRénov' « Rénovation d'ampleur » pour un bailleur : ce que les données de Gerimmo permettent de dire, sans
  * montant. « à vérifier » : ce que seul le propriétaire ou France Rénov' sait.
  */
-export function prefiltreMaPrimeRenovAmpleur(d: { classe: ClasseDpe | null; territoire: Territoire | null; anneeConstruction: number | null; societe: boolean; anneeDuJour: number }): { verdict: Reponse; criteres: Criteres } {
+export type Bailleur = "physique" | "societe" | "inconnu";
+
+export function prefiltreMaPrimeRenovAmpleur(d: { classe: ClasseDpe | null; territoire: Territoire | null; anneeConstruction: number | null; bailleur: Bailleur; anneeDuJour: number }): { verdict: Reponse; criteres: Criteres } {
   const p = MA_PRIME_RENOV_AMPLEUR;
   const criteres: Critere[] = [
     d.classe === null ? { libelle: "Classe E, F ou G avant les travaux", reponse: "a_verifier", detail: "Enregistrez le DPE du logement." }
       : { libelle: "Classe E, F ou G avant les travaux", reponse: p.classesAvantTravaux.includes(d.classe) ? "oui" : "non", detail: `Classe ${d.classe} enregistrée.` },
     d.territoire === null ? { libelle: "Logement en métropole", reponse: "a_verifier", detail: "Code postal du bien à vérifier." }
       : { libelle: "Logement en métropole", reponse: d.territoire === "metropole" ? "oui" : "non", detail: d.territoire === "outre_mer" ? "La rénovation d’ampleur ne s’applique pas en outre-mer." : undefined },
+    // L'ancienneté s'apprécie à la décision d'octroi, à venir : à un an près de part et d'autre, « à vérifier » (relecture du 29/11).
     d.anneeConstruction === null ? { libelle: `Logement d’au moins ${p.ancienneteMinimaleAnnees} ans`, reponse: "a_verifier", detail: "Année de construction non renseignée sur le bien." }
-      : { libelle: `Logement d’au moins ${p.ancienneteMinimaleAnnees} ans`, reponse: d.anneeDuJour - d.anneeConstruction > p.ancienneteMinimaleAnnees ? "oui" : d.anneeDuJour - d.anneeConstruction < p.ancienneteMinimaleAnnees ? "non" : "a_verifier", detail: `Construit en ${d.anneeConstruction}.` },
+      : { libelle: `Logement d’au moins ${p.ancienneteMinimaleAnnees} ans`, reponse: d.anneeDuJour - d.anneeConstruction > p.ancienneteMinimaleAnnees ? "oui" : d.anneeDuJour - d.anneeConstruction < p.ancienneteMinimaleAnnees - 1 ? "non" : "a_verifier", detail: `Construit en ${d.anneeConstruction}.` },
     // Le décret ne vise que des personnes physiques ; la position de l'Anah sur les SCI n'a pas été lue (mémo, § 3.1).
-    { libelle: "Bailleur personne physique", reponse: d.societe ? "a_verifier" : "oui", detail: d.societe ? "Le décret vise les personnes physiques : une société n’y figure pas. À confirmer avec France Rénov’." : undefined },
+    d.bailleur === "physique" ? { libelle: "Bailleur personne physique", reponse: "oui" }
+      : d.bailleur === "societe" ? { libelle: "Bailleur personne physique", reponse: "a_verifier", detail: "Le décret vise les personnes physiques : une société n’y figure pas. À confirmer avec France Rénov’." }
+      : { libelle: "Bailleur personne physique", reponse: "a_verifier", detail: "Propriétaire du logement non renseigné." },
     { libelle: `Gain d’au moins ${p.gainMinimalClasses} classes après travaux`, reponse: "a_verifier", detail: "Établi par l’audit énergétique." },
     { libelle: `Au plus ${p.logementsMaxSurCinqAns} logements aidés sur 5 ans`, reponse: "a_verifier" },
     { libelle: `Location en résidence principale pendant ${p.dureeLocationAnnees} ans`, reponse: "a_verifier", detail: "Engagement à prendre." },
@@ -119,8 +140,10 @@ export function estimerMaPrimeRenovAmpleur(d: { categorie: CategorieRevenus; gai
 export type EstimationEcoPtz = { plafondCents: number; montantCents: number; dureeMaxAnnees: number; mensualiteCents: number };
 
 /** Éco-PTZ : montant finançable (reste à payer, dans la limite du plafond) et mensualité sans intérêt sur la durée maximale. */
-export function estimerEcoPtz(d: { travaux: TravauxEcoPtz; resteAPayerCents: number }): EstimationEcoPtz | null {
+export function estimerEcoPtz(d: { travaux: TravauxEcoPtz; resteAPayerCents: number; gainClasses?: number }): EstimationEcoPtz | null {
   if (!(d.resteAPayerCents > 0)) return null;
+  // Rénovation globale : un audit doit montrer un gain d'au moins 2 classes (fiche F19905).
+  if (d.travaux === "renovation_globale" && (d.gainClasses ?? 0) < ECO_PTZ.gainMinimalRenovationGlobale) return null;
   const plafondCents = ECO_PTZ.plafondsCents[d.travaux];
   const dureeMaxAnnees = d.travaux === "renovation_globale" ? ECO_PTZ.dureeMaxAnnees.renovation_globale : ECO_PTZ.dureeMaxAnnees.ponctuelle;
   const montantCents = Math.min(d.resteAPayerCents, plafondCents);

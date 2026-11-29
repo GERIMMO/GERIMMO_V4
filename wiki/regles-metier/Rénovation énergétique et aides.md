@@ -65,10 +65,18 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   - une carte par logement : classe et validité du DPE retenu, échéance de décence avec le nombre de jours, gel du
     loyer, aides à étudier, conditions de MaPrimeRénov' une à une (oui / non / à vérifier) ;
   - un **simulateur** : classes avant et après, montants du devis, catégorie de revenus, nature des travaux → prime
-    indicative, reste à payer, éco-prêt possible et mensualité, limite du déficit foncier. Rien n'est enregistré.
+    **maximale, non garantie**, reste à payer, éco-prêt possible et mensualité, limite du déficit foncier. Rien n'est
+    enregistré. Lancé depuis un logement, il n'affiche aucune prime si ce logement ne remplit pas une condition.
 - **Paramètres datés** (`app/src/lib/renovation/parametres.ts`) : chaque date, taux et plafond porte sa source et sa
   date de lecture. Règles pures et testées (`regles.ts`, `simulation.ts`).
-- **Prudences** :
+- **Prudences** (relecture indépendante du 29/11 : 1 défaut bloquant et 12 remarques, corrigés et testés) :
+  - seuls les biens d'habitation (ni parking, ni local) ;
+  - classe G : rien n'est affirmé sur un bail antérieur au 01/01/2025 avant son renouvellement (« à vérifier avec un
+    professionnel du droit ») ; aucun conseil de calendrier de travaux ;
+  - Saint-Barthélemy et Saint-Martin (codes postaux en 971) : hors des deux calendriers ;
+  - date d'expiration du DPE plafonnée à dix ans après son établissement ; plusieurs DPE en vigueur : signalé ;
+  - éco-prêt « rénovation globale » : aucun montant sans gain de 2 classes ;
+  - propriétaire non renseigné : « à vérifier » ; logement de 14 ou 15 ans : « à vérifier » ;
   - le DPE retenu est celui du bail et du pilotage (le dernier non archivé par date d'établissement) ;
   - la validité se lit sur la date d'expiration enregistrée, sauf pour les anciens DPE ;
   - une société propriétaire : « à vérifier », jamais « non » (la position de l'Anah n'a pas été lue) ;

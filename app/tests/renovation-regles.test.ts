@@ -25,6 +25,9 @@ describe("décence énergétique (mémo § 1.2)", () => {
     expect(territoireDuCodePostal("20200")).toBe("metropole");
     for (const cp of ["97110", "97200", "97300", "97400", "97600"]) expect(territoireDuCodePostal(cp)).toBe("outre_mer");
     expect(territoireDuCodePostal("97500")).toBeNull();
+    // Saint-Barthélemy et Saint-Martin : code postal en 971, mais hors des cinq territoires nommés par la loi.
+    expect(territoireDuCodePostal("97133")).toBeNull();
+    expect(territoireDuCodePostal("97150")).toBeNull();
     expect(territoireDuCodePostal("98000")).toBeNull();
     expect(territoireDuCodePostal("abc")).toBeNull();
     expect(territoireDuCodePostal(null)).toBeNull();
@@ -46,9 +49,14 @@ describe("validité du DPE (mémo § 2.1)", () => {
     expect(validiteDpe("2017-12-31", null, "2026-11-29")).toEqual({ valableJusquAu: "2022-12-31", valable: false, ancien: true });
     expect(finValiditeAncienDpe("2013-01-01")).toBe("2022-12-31");
   });
-  it("DPE depuis le 01/07/2021 : la date d'expiration du rapport, jamais recalculée", () => {
+  it("DPE depuis le 01/07/2021 : la date d'expiration du rapport, sans dépasser dix ans après l'établissement", () => {
     expect(validiteDpe("2021-07-01", "2031-06-30", "2026-11-29")).toEqual({ valableJusquAu: "2031-06-30", valable: true, ancien: false });
     expect(validiteDpe("2022-03-15", "2032-03-14", "2032-03-15")).toEqual({ valableJusquAu: "2032-03-14", valable: false, ancien: false });
+    // Une date saisie vingt ans plus tard n'est pas suivie : dix ans au plus.
+    expect(validiteDpe("2022-03-15", "2042-03-15", "2026-11-29")).toEqual({ valableJusquAu: "2032-03-15", valable: true, ancien: false });
+    expect(validiteDpe("2024-02-29", "2040-01-01", "2034-03-01")).toEqual({ valableJusquAu: "2034-02-28", valable: false, ancien: false });
+    // Avant 2013 avec une date d'expiration saisie : plafonnée elle aussi, donc expirée.
+    expect(validiteDpe("2012-06-01", "2030-06-01", "2026-11-29")).toEqual({ valableJusquAu: "2022-06-01", valable: false, ancien: false });
     expect(finValiditeAncienDpe("2021-07-01")).toBeNull();
   });
   it("sans date d'expiration enregistrée, ni règle : rien n'est affirmé", () => {
@@ -76,17 +84,21 @@ describe("MaPrimeRénov' rénovation d'ampleur (mémo § 3)", () => {
     expect(estimerMaPrimeRenovAmpleur({ categorie: "modeste", gainClasses: 2, travauxHtCents: 0 })).toBeNull();
   });
   it("pré-filtre : « non » dès qu'une condition lue n'est pas remplie, sinon « à vérifier » (jamais « oui » : l'Anah décide)", () => {
-    const base = { classe: "F" as const, territoire: "metropole" as const, anneeConstruction: 1975, societe: false, anneeDuJour: 2026 };
+    const base = { classe: "F" as const, territoire: "metropole" as const, anneeConstruction: 1975, bailleur: "physique" as const, anneeDuJour: 2026 };
     expect(prefiltreMaPrimeRenovAmpleur(base).verdict).toBe("a_verifier");
     expect(prefiltreMaPrimeRenovAmpleur({ ...base, classe: "D" }).verdict).toBe("non");
     expect(prefiltreMaPrimeRenovAmpleur({ ...base, territoire: "outre_mer" }).verdict).toBe("non");
     expect(prefiltreMaPrimeRenovAmpleur({ ...base, anneeConstruction: 2020 }).verdict).toBe("non");
     // Une société : le décret ne la vise pas, mais la position de l'Anah n'a pas été lue → « à vérifier », pas « non ».
-    const societe = prefiltreMaPrimeRenovAmpleur({ ...base, societe: true });
+    const societe = prefiltreMaPrimeRenovAmpleur({ ...base, bailleur: "societe" });
     expect(societe.verdict).toBe("a_verifier");
     expect(societe.criteres.find(c => c.libelle === "Bailleur personne physique")).toMatchObject({ reponse: "a_verifier" });
-    // Quinze ans tout juste dans l'année : dépend de la date exacte → « à vérifier ».
-    expect(prefiltreMaPrimeRenovAmpleur({ ...base, anneeConstruction: 2011 }).criteres.find(c => c.libelle.startsWith("Logement d’au moins"))).toMatchObject({ reponse: "a_verifier" });
+    // Propriétaire non renseigné : « à vérifier », jamais « oui ».
+    expect(prefiltreMaPrimeRenovAmpleur({ ...base, bailleur: "inconnu" }).criteres.find(c => c.libelle === "Bailleur personne physique")).toMatchObject({ reponse: "a_verifier", detail: "Propriétaire du logement non renseigné." });
+    // L'ancienneté s'apprécie à la décision d'octroi : 14 ou 15 ans dans l'année → « à vérifier » ; 16 → oui ; 13 → non.
+    const anciennete = (annee: number) => prefiltreMaPrimeRenovAmpleur({ ...base, anneeConstruction: annee }).criteres.find(c => c.libelle.startsWith("Logement d’au moins"))!.reponse;
+    expect([anciennete(2010), anciennete(2011), anciennete(2012), anciennete(2013)]).toEqual(["oui", "a_verifier", "a_verifier", "non"]);
+    expect(prefiltreMaPrimeRenovAmpleur({ ...base, anneeConstruction: 2012 }).verdict).toBe("a_verifier");
     expect(prefiltreMaPrimeRenovAmpleur({ ...base, classe: null, anneeConstruction: null, territoire: null }).verdict).toBe("a_verifier");
   });
 });
@@ -97,7 +109,10 @@ describe("éco-PTZ (mémo § 4)", () => {
     expect(estimerEcoPtz({ travaux: "une_action", resteAPayerCents: 900_000 })).toMatchObject({ plafondCents: 1_500_000, montantCents: 900_000, mensualiteCents: 5_000 });
     expect(estimerEcoPtz({ travaux: "deux_travaux", resteAPayerCents: 9_000_000 })).toMatchObject({ montantCents: 2_500_000 });
     expect(estimerEcoPtz({ travaux: "trois_travaux_ou_plus", resteAPayerCents: 9_000_000 })).toMatchObject({ montantCents: 3_000_000 });
-    expect(estimerEcoPtz({ travaux: "renovation_globale", resteAPayerCents: 6_000_000 })).toEqual({ plafondCents: 5_000_000, montantCents: 5_000_000, dureeMaxAnnees: 20, mensualiteCents: 20_834 });
+    expect(estimerEcoPtz({ travaux: "renovation_globale", resteAPayerCents: 6_000_000, gainClasses: 2 })).toEqual({ plafondCents: 5_000_000, montantCents: 5_000_000, dureeMaxAnnees: 20, mensualiteCents: 20_834 });
+    // Rénovation globale : l'audit doit montrer un gain d'au moins 2 classes ; sinon aucun montant.
+    expect(estimerEcoPtz({ travaux: "renovation_globale", resteAPayerCents: 6_000_000, gainClasses: 1 })).toBeNull();
+    expect(estimerEcoPtz({ travaux: "renovation_globale", resteAPayerCents: 6_000_000 })).toBeNull();
     expect(estimerEcoPtz({ travaux: "une_action", resteAPayerCents: 0 })).toBeNull();
   });
 });

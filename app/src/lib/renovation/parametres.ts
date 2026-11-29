@@ -79,6 +79,10 @@ export const ECO_PTZ = {
   plafondsCents: { parois_vitrees: 700_000, une_action: 1_500_000, deux_travaux: 2_500_000, trois_travaux_ou_plus: 3_000_000, renovation_globale: 5_000_000 },
   dureeMaxAnnees: { ponctuelle: 15, renovation_globale: 20 },
   offresJusquAu: "2027-12-31",
+  /** Rénovation globale : gain minimal de classes démontré par l'audit. */
+  gainMinimalRenovationGlobale: 2,
+  /** Cumul avec MaPrimeRénov' (fiche F36448) : reste à charge de la notification, plafonné, sur 20 ans au plus. */
+  cumulMaPrimeRenov: { plafondCents: 5_000_000, dureeMaxAnnees: 20 },
   ancienneteMinimaleAnnees: 2,
   locationDansLesMois: 6,
 } as const;

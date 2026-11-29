@@ -18,7 +18,7 @@ beforeEach(() => {
     typeVendeur: "entrepreneur_individuel", denomination: "Personne fictive", forme: "Entrepreneur individuel (EI)",
     siege: "1 rue Exemple, Paris", rcs: "RNE — 000 000 000", siret: "00000000000000",
     directeurPublication: "Personne fictive", email: "contact@example.test",
-    telephone: "01 00 00 00 00", localisationBan: "France",
+    telephone: "01 00 00 00 00", localisationBan: "France", localisationAdeme: "France",
     ...Object.fromEntries(PRESTATAIRES.map((p) => [cleCoordonnees(p), "Coordonnées fictives"])),
   };
 });

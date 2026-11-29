@@ -10,6 +10,8 @@ import { CHAMPS_PRESTATAIRES, PRESTATAIRES, cleCoordonnees, cleLocalisation } fr
 import { CHAMPS_EDITEUR } from "../src/lib/identite-editeur";
 
 const SRC = path.resolve(__dirname, "..", "src");
+/** Les deux clés de saisie de l'ADEME (29/11/2026), ouvertes par la migration 20261129130000. */
+const CLES_ADEME = ["localisationAdeme", "coordonneesAdeme"];
 const lire = (p: string) => fs.readFileSync(path.join(SRC, p), "utf8");
 const lireApp = (p: string) => fs.readFileSync(path.resolve(__dirname, "..", p), "utf8");
 
@@ -22,11 +24,26 @@ describe("PRESTATAIRES", () => {
       ["Zoho Sign", "lib/zoho-sign.ts"],
       ["OpenAI", "lib/visuel-marketing.ts"],
       ["Meta", "lib/facebook.ts"],
+      ["ADEME", "lib/renovation/ademe.ts"],
     ];
     for (const [nom, fichier] of attendus) {
       expect(fs.existsSync(path.join(SRC, fichier))).toBe(true);
       expect(PRESTATAIRES.some((p) => p.nom.includes(nom))).toBe(true);
     }
+  });
+
+  // Décision du dirigeant du 29/11/2026 : la lecture d'un DPE par son numéro envoie ce numéro à l'ADEME. Le service est
+  // nommé, dit ce qu'il reçoit, et l'écran le rappelle avant l'envoi.
+  it("ADEME : le rôle public dit ce qui est transmis, et l'écran le rappelle avant l'envoi", () => {
+    expect(lire("lib/renovation/ademe.ts")).toContain("https://data.ademe.fr/");
+    const ademe = PRESTATAIRES.find((p) => p.cle === "ademe")!;
+    expect(ademe.sousTraitantClient).toBeUndefined();
+    expect(ademe.role).toContain("à partir de son numéro");
+    expect(ademe.role).toContain("il reçoit ce seul numéro");
+    expect(lire("components/renovation/verification-dpe.tsx")).toContain("Gerimmo transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic.");
+    // Aucun autre fichier du code n'appelle l'ADEME.
+    const appelants = (fs.readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.(ts|tsx)$/.test(f) && fs.readFileSync(path.join(SRC, f), "utf8").includes("data.ademe.fr/data-fair")).map((f) => f.replaceAll("\\", "/"));
+    expect(appelants).toEqual(["lib/renovation/ademe.ts"]);
   });
 
   it("dit pour chacun ce qui lui est transmis, en une phrase lisible", () => {
@@ -101,10 +118,23 @@ describe("prestataires saisissables (19/10) : clés du formulaire et de la base"
     // Seconde reprise du 24/11/2026 (T4R-03) : le formulaire a une vingt-sixième clé, `typeVendeur`, ajoutée en dernier
     // par la migration 20261125106000 ; celle du 19/10 ouvre toujours la liste aux vingt-cinq premières, dans l'ordre.
     expect(Object.keys(CHAMPS_EDITEUR).at(-1)).toBe("typeVendeur");
-    expect(listes[0]).toEqual(Object.keys(CHAMPS_EDITEUR).slice(0, -1));
+    // 29/11/2026 : la lecture d'un DPE auprès de l'ADEME ajoute deux clés, placées avant `typeVendeur` par la migration
+    // 20261129130000 ; les deux migrations précédentes gardent leurs listes d'origine.
+    const sansAdeme = Object.keys(CHAMPS_EDITEUR).filter((k) => !CLES_ADEME.includes(k));
+    expect(listes[0]).toEqual(sansAdeme.slice(0, -1));
     const suite = lireApp("supabase/migrations/20261125106000_type_vendeur_et_vente_sans_mediateur.sql");
-    const listesSuite = [...suite.matchAll(/array\[([^\]]+)\]::text\[\]/g)].map((m) => [...m[1].matchAll(/'([A-Za-z]+)'/g)].map((c) => c[1]));
-    expect(listesSuite).toEqual([Object.keys(CHAMPS_EDITEUR)]);
+    const listesDe = (texte: string) => [...texte.matchAll(/array\[([^\]]+)\]::text\[\]/g)].map((m) => [...m[1].matchAll(/'([A-Za-z]+)'/g)].map((c) => c[1]));
+    expect(listesDe(suite)).toEqual([sansAdeme]);
+    const ademe = lireApp("supabase/migrations/20261129130000_identite_prestataire_ademe.sql");
+    expect(listesDe(ademe)).toEqual([Object.keys(CHAMPS_EDITEUR)]);
+    expect(ademe).toMatch(/^select public\.fermer_fonctions_a_anon\(\);\s*$/m);
+    expect(ademe).toContain("lock_timeout");
+    // Son retour refuse de retirer une valeur saisie, repose la liste des vingt-six clés et retire sa seule version.
+    const retourAdeme = lireApp("supabase/retours-arriere/20261129130000_identite_prestataire_ademe.retour.sql");
+    expect(listesDe(retourAdeme)).toEqual([sansAdeme]);
+    expect(retourAdeme).toContain("array['localisationAdeme','coordonneesAdeme']");
+    expect(retourAdeme).toMatch(/raise exception 'Retour refusé/);
+    expect(retourAdeme).toContain("delete from supabase_migrations.schema_migrations where version = '20261129130000'");
     expect(sql).toMatch(/octet_length\(valeurs::text\)\s*<\s*40000/);
     expect(sql).toMatch(/^select public\.fermer_fonctions_a_anon\(\);\s*$/m);
     expect(sql).toContain("lock_timeout");
@@ -112,7 +142,7 @@ describe("prestataires saisissables (19/10) : clés du formulaire et de la base"
 
   it("le retour arrière nomme les clés nouvelles, refuse d'en retirer une saisie, et retire sa seule version", () => {
     const sql = lireApp(`supabase/retours-arriere/${MIGRATION}.retour.sql`);
-    for (const k of Object.keys(CHAMPS_PRESTATAIRES)) expect(sql).toContain(`'${k}'`);
+    for (const k of Object.keys(CHAMPS_PRESTATAIRES).filter((k) => !CLES_ADEME.includes(k))) expect(sql).toContain(`'${k}'`);
     expect(sql).toMatch(/raise exception 'Retour refusé/);
     expect(sql).toContain("delete from supabase_migrations.schema_migrations where version = '20261019123000'");
     // Il se joue dans une transaction externe, comme 20261018231827, dans la chaîne « Ordre complet » (après 20261019124000,

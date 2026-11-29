@@ -165,6 +165,17 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(t).toContain("T2 Foch — 2e étage");
   });
 
+  it("vérifier un DPE auprès de l'ADEME : le formulaire dit ce qui est transmis avant l'envoi, et propose les logements", async () => {
+    const html = await afficher();
+    const t = texteDe(html);
+    expect(t).toContain("Vérifier un DPE auprès de l'ADEME");
+    expect(t).toContain("Gerimmo transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Rien n'est enregistré.");
+    expect(html).toContain('name="numero"');
+    expect(html).toMatch(/<option value="lg">Studio Gambetta<\/option>/);
+    // Aucun résultat tant que rien n'est demandé.
+    expect(t).not.toContain("DPE n°");
+  });
+
   it("à connaître aussi : TVA en métropole seulement, CEE à vérifier", async () => {
     const t = texteDe(await afficher());
     expect(t).toContain("TVA à 5,5 %, en métropole");

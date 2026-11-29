@@ -5,6 +5,7 @@ import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
 import { formaterDateFr } from "@/lib/documents/gabarit";
+import { VerificationDpe } from "@/components/renovation/verification-dpe";
 import { lireParcRenovation, type LogementRenovation } from "@/lib/renovation/lecture";
 import { DEFICIT_FONCIER, ECO_PTZ, FRANCE_RENOV, LIBELLES_CATEGORIE, LIBELLES_ECO_PTZ, MA_PRIME_RENOV_AMPLEUR, SOURCES, type Source } from "@/lib/renovation/parametres";
 import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovation/simulation";
@@ -107,6 +108,14 @@ export default async function PageRenovation({ params, searchParams }: {
       </form>
       {lecture.etat === "erreur" && <p role="alert" className="err">{lecture.message}</p>}
       {lecture.etat === "ok" && <Resultat s={lecture.simulation} c={c} date={date} societe={parc.bailleur === "societe"} />}
+    </section>
+
+    <section id="verifier-dpe" aria-labelledby="titre-verifier" className="loc-carte space-y-3">
+      <div>
+        <h2 id="titre-verifier" className="text-lg font-semibold">Vérifier un DPE auprès de l’ADEME</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables.</p>
+      </div>
+      <VerificationDpe orgId={orgId} base={base} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
     </section>
 
     <section aria-labelledby="titre-autres" className="loc-carte space-y-2">

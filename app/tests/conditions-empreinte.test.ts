@@ -62,6 +62,7 @@ const IDENTITE_FIXE: Record<string, string | null> = {
   mediateurAdresse: null,
   mediateurSite: null,
   localisationBan: "France",
+  localisationAdeme: "France",
   ...Object.fromEntries(PRESTATAIRES.map((p) => [cleCoordonnees(p), `Coordonnées fictives de ${p.nom}`])),
 };
 

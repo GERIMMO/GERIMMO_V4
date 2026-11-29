@@ -8601,3 +8601,16 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   éco-prêt global sans gain de 2 classes). Essais dans un vrai navigateur (gabarit téléphone, base de test locale,
   données fictives) : écran rénovation et simulateur, fiche 2044 en PDF, parcours complet de la fiche SCI ; un défaut
   trouvé et corrigé.
+
+## [2026-11-29] decision | « Oui aux deux, continue » puis « Oui, déclare l'ADEME »
+
+- PR #377 surveillée. Deux hôtes publics autorisés dans l'environnement de la session (`data.ademe.fr`,
+  `mesaidesreno.beta.gouv.fr` ; ce dernier redirige vers `mesaides.france-renov.gouv.fr`, non autorisé).
+- API DPE de l'ADEME lue directement (mémo des aides, § 10) : sans clé, Licence Ouverte 2.0, recherche par numéro ; fin de
+  validité publiée = veille du dixième anniversaire (Gerimmo plafonne de même).
+- Vérification d'un DPE auprès de l'ADEME sur l'écran « Rénovation et aides » : lecteur, action, formulaire, tests ;
+  ADEME déclarée dans les pages légales ; migration `20261129130000` et son retour, joués sur la base locale
+  (579 migrations). En local, sur la branche de la PR #377. [[Rénovation énergétique et aides]].
+- PR #372 de Codex relue (tête `aaaebb50`) : fusionnable, sans faille ; trois suites à donner (ancien colocataire avec
+  un nouveau bail en préparation, « loyer restant dû » non borné, pastille « Mes documents »). Fusion en attente de
+  l'accord du dirigeant.

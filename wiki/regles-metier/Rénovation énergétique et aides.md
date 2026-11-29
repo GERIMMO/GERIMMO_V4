@@ -88,7 +88,13 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
 - **API DPE de l'ADEME, vérifiée le 29/11** (mémo, § 10) : données ouvertes sous Licence Ouverte 2.0, sans clé,
   600 requêtes par minute ; recherche par numéro de DPE (13 caractères) ; classe, dates et adresse. La fin de validité
   publiée est la veille du dixième anniversaire : Gerimmo plafonne de la même façon.
-- **Pas encore** : l'appel à l'ADEME depuis l'application (voir les points à trancher), API Mes Aides Réno (déplacée
+- **Vérifier un DPE auprès de l'ADEME** (décision du dirigeant du 29/11 : « Oui, déclare l'ADEME ») : sur l'écran, le
+  propriétaire saisit le numéro du DPE ; Gerimmo affiche la classe, les dates et l'adresse publiées par l'ADEME, signale
+  un DPE remplacé, et compare avec le DPE enregistré du logement choisi. Rien n'est enregistré ; seul le numéro est
+  transmis, et l'écran le dit avant l'envoi. L'ADEME est nommée dans la page de confidentialité (mise à jour du
+  29/11/2026) ; la migration `20261129130000` ouvre les deux champs à saisir dans les paramètres (localisation et
+  coordonnées de l'ADEME).
+- **Pas encore** : enregistrer le numéro ADEME avec le diagnostic (relecture automatique), API Mes Aides Réno (déplacée
   vers `mesaides.france-renov.gouv.fr`, documentation non lue), date de la prochaine reconduction de chaque bail,
   parcours par geste chiffré, aides locales.
 
@@ -107,8 +113,6 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
 >   depuis le 05/11/2022 à vérifier pour les paiements de 2026 et 2027).
 > - **CEE et Coup de pouce** : fiches contradictoires sur l'accès du bailleur ; arrêtés d'août et de novembre 2026 non
 >   lus.
-> - **Lire le DPE auprès de l'ADEME depuis l'application** : c'est un envoi de données (le numéro du DPE) à un
->   service extérieur. Comme pour la Base Adresse Nationale, il doit être nommé dans la page de confidentialité, ce qui
->   demande une migration (deux clés de saisie) et la saisie des coordonnées de l'ADEME par le dirigeant. Décision
->   attendue.
+> - **Localisation et coordonnées de l'ADEME** : à saisir par le dirigeant dans les paramètres avant la publication ; tant
+>   que la localisation manque, la page de confidentialité s'affiche « en cours de finalisation ».
 > - **Citations Légifrance** relevées par extraits : à recopier mot à mot avant tout affichage littéral.

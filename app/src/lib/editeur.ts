@@ -432,6 +432,17 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     role: "Publication des articles du Journal sur Facebook : titre, texte et illustration. Meta traite également les interactions et statistiques des visiteurs de la page Facebook selon ses propres règles",
     localisation: "Irlande, avec transfert vers les États-Unis",
     documentation: "https://www.facebook.com/privacy/policy/",
+  },  // Lecture d'un DPE par son numéro (écran « Rénovation et aides », lib/renovation/ademe.ts) : à la demande de
+  // l'utilisateur, le SERVEUR de Gerimmo interroge les données ouvertes de l'ADEME. Décision du dirigeant du 29/11/2026.
+  // En dernier dans la liste : ses deux clés de saisie suivent celles de Meta (migration 20261129130000).
+  {
+    cle: "ademe",
+    nom: "ADEME (data.ademe.fr)",
+    // Un service public interrogé à la demande, pas un sous-traitant de Gerimmo (comme la Base Adresse Nationale).
+    role: "Service public interrogé par Gerimmo, à votre demande, pour retrouver un diagnostic de performance énergétique à partir de son numéro ; il reçoit ce seul numéro, jamais votre identité ni l'adresse de votre connexion",
+    // Non établie par le code : à saisir dans /admin/parametres (clé `localisationAdeme`), jamais devinée ici.
+    localisation: null,
+    documentation: "https://data.ademe.fr/datasets/dpe03existant",
   },
 ];
 
@@ -575,7 +586,8 @@ export const CONDITIONS_DATE = "24 novembre 2026";
 // 24/11/2026 : factures conservées dix ans, médiateur, droits des comptes sans espace (lots D7 et T4).
 // 26/11/2026 : défauts d'écran E057 = E170, l'espace manquant dans « 24 mois après » (formulaire de contact) ; règle Q99 :
 // la date suit toute modification du texte, et l'empreinte est relevée avec elle.
-export const CONFIDENTIALITE_DATE = "26 novembre 2026";
+// 29/11/2026 : l'ADEME entre dans la liste des services (lecture d'un DPE par son numéro, décision du dirigeant).
+export const CONFIDENTIALITE_DATE = "29 novembre 2026";
 
 // ── Version des conditions de l'espace artisan ─────────────────────────────
 //

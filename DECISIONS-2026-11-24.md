@@ -225,3 +225,13 @@ mot pour mot :
   montant ; la fiche 2044 PDF reste réservée aux personnes physiques (une société ne dépose pas de 2044 : sa fiche est
   la fiche SCI, qui donne aussi les lignes de la 2044 de chaque associé) ; (2) PR en brouillon
   [#377](https://github.com/GERIMMO/GERIMMO_V4/pull/377) ; (3) chantier « Rénovation et aides » ouvert en local.
+- **Surveillance de la PR et suite des aides, 29/11**, texte reçu mot pour mot : « Oui aux deux, continue » → la PR #377
+  est surveillée ; deux sites publics (`data.ademe.fr`, `mesaidesreno.beta.gouv.fr`) ajoutés aux sites autorisés de
+  l'environnement de travail de Claude, sur accord affiché.
+- **Déclaration de l'ADEME, 29/11**, réponse du dirigeant à la question « Pour lire un DPE auprès de l'ADEME, Gerimmo devra
+  lui envoyer le numéro du DPE. […] Cela ajoute trois choses : une ligne « ADEME » dans cette page [de confidentialité],
+  une petite migration de la base, et la saisie de l'adresse de l'ADEME dans vos paramètres au moment de publier. Vous
+  êtes d'accord ? » : « Oui, déclare l'ADEME (Recommandé) ». Conséquences : ligne ADEME dans la liste des services
+  (`src/lib/editeur.ts`), page confidentialité datée du 29 novembre 2026, migration `20261129130000` (deux clés de
+  saisie), vérification d'un DPE par son numéro sur l'écran « Rénovation et aides ». À faire par le dirigeant avant la
+  publication : saisir la localisation et les coordonnées de l'ADEME dans /admin/parametres.

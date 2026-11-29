@@ -359,6 +359,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       ...POSTERIEURES, ...MISSION_OCTOBRE,
       "20261127210000_reprise_essai_premier_bien.sql",
       "20261129120000_lmnp_registre_immobilisations.sql",
+      "20261129130000_identite_prestataire_ademe.sql",
     ]);
   });
 

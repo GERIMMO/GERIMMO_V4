@@ -5,12 +5,10 @@ import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireCharge
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
-import { baseMicroBicCents, dotationExercice, planAmortissement, type ConventionJours } from "@/lib/lmnp/amortissements";
-import { lireDetenteurs, lireDonneesLmnp, lireProfilsFiscaux, lotsDeLAnnee } from "@/lib/lmnp/lecture";
-import { estSociete } from "@/lib/profil-fiscal";
-import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
-import { ABATTEMENT_MICRO_BIC_MEUBLE, parametreAnnee, PRELEVEMENTS_SOCIAUX_LMNP, REPERES_DUREES, SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE } from "@/lib/lmnp/parametres";
-import { assemblerExercice, enchainerExercices, premiereAnneeChainee } from "@/lib/lmnp/recapitulatif";
+import { dotationExercice, planAmortissement, type ConventionJours } from "@/lib/lmnp/amortissements";
+import { calculerLmnp } from "@/lib/lmnp/calcul";
+import { lireDetenteurs } from "@/lib/lmnp/lecture";
+import { REPERES_DUREES } from "@/lib/lmnp/parametres";
 
 export const metadata = { title: "Meublé au réel (LMNP) — Gerimmo" };
 
@@ -38,13 +36,7 @@ export default async function PageLmnp({ params, searchParams }: {
 
   const detenteurs = await lireDetenteurs(supabase, orgId);
   const personne = detenteurs?.find(d => d.id === recherche.personne) ?? detenteurs?.[0] ?? null;
-  const profils = personne ? await lireProfilsFiscaux(supabase, orgId, personne.id) : null;
-  const regime = (a: number) => profils?.get(a)?.locationMeublee ?? null;
-  // Première lecture bornée aux années que le profil dit « au réel » ; le calcul s'arrête ensuite à la première année
-  // sans loyers connus de Gerimmo (aucun stock différé reconstitué sur des années inconnues).
-  const debutLecture = premiereAnneeChainee(annee, regime, () => true);
-  const societe = personne ? estSociete(personne.qualite) || profils?.get(annee)?.imposition === "is" : false;
-  const lecture = personne && profils && !societe ? await lireDonneesLmnp(supabase, orgId, personne.id, debutLecture, annee) : null;
+  const resultat = personne ? await calculerLmnp(supabase, orgId, personne, annee, convention) : null;
 
   const titre = <>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
@@ -58,34 +50,12 @@ export default async function PageLmnp({ params, searchParams }: {
 
   if (!detenteurs) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire les propriétaires de cet espace. Rechargez la page.</p></main>;
   if (!personne) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p>Aucun logement n&apos;est encore rattaché à un propriétaire dans cet espace.</p></main>;
-  if (societe) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="status" className="rounded-lg border p-3">{personne.nom} est une société, ou relève de l&apos;impôt sur les sociétés : ses revenus de location meublée ne relèvent pas du LMNP. Ce calcul ne s&apos;applique pas ; voyez-les avec votre comptable.</p></main>;
-  if (!profils) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire le profil fiscal de ce propriétaire. Rechargez la page.</p></main>;
-  if (!lecture || !lecture.ok) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{lecture?.message ?? "Lecture impossible."}</p></main>;
+  if (resultat?.etat === "societe") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="status" className="rounded-lg border p-3">{personne.nom} est une société, ou relève de l&apos;impôt sur les sociétés : ses revenus de location meublée ne relèvent pas du LMNP. Ce calcul ne s&apos;applique pas ; voyez-les avec votre comptable.</p></main>;
+  if (!resultat || resultat.etat !== "ok") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{resultat?.etat === "erreur" ? resultat.message : "Lecture impossible."}</p></main>;
+  const { lecture, debut, reports, autresReports, chargesActivite, calcul, courant, avisRegime, indivision, prelevements, seuilMicro } = resultat;
+  const alertesChaine = resultat.alertes, aVerifierChaine = resultat.aVerifier, baseMicro = resultat.baseMicroCents;
 
-  const lotsRetenus = (a: number) => new Set(lotsDeLAnnee(lecture, a).map(l => l.id));
-  const aDesLoyers = (a: number) => lecture.appels.some(x => x.periode.startsWith(String(a)) && lotsRetenus(a).has(x.lotId));
-  const debut = premiereAnneeChainee(annee, regime, aDesLoyers);
-  const reports = lecture.reports.get(debut) ?? null;
-  const autresReports = [...lecture.reports.keys()].filter(a => a !== debut);
-  const chargesActivite = (a: number) => lecture.chargesActivite.filter(x => x.annee === a).reduce((s, x) => s + x.montantCents, 0);
-  const calcul = enchainerExercices({
-    debut, fin: annee, convention, immobilisations: lecture.registre, chargesActiviteCents: chargesActivite,
-    reportsInitiaux: reports ? { amortissementsDifferesCents: reports.amortissementsDifferesCents, deficits: reports.deficits } : undefined,
-    donnees: a => assemblerExercice(a, lotsDeLAnnee(lecture, a), lecture.appels, lecture.ecritures, lecture.lotsParBien, lecture.classements),
-  });
-  const regimeAnnee = regime(annee);
-  const avisRegime = regimeAnnee === "reel" ? null
-    : regimeAnnee === "micro" ? `Votre profil fiscal indique le micro-BIC pour ${annee} : ce calcul au réel est une simulation.`
-    : regimeAnnee === "non_concerne" ? `Votre profil fiscal indique « non concerné » par la location meublée en ${annee}.`
-    : `Le régime de la location meublée de ${annee} est à confirmer dans votre profil fiscal (Finances, déclaration fiscale).`;
-  const indivision = normaliserQualiteBailleur(personne.qualite) === "Indivision (personnes physiques)";
-  const alertesChaine = (calcul ?? []).flatMap(x => x.alertes.map(a => x.donnees.annee === annee ? a : `${x.donnees.annee} : ${a}`));
-  const aVerifierChaine = (calcul ?? []).flatMap(x => [...x.donnees.aClasser, ...x.donnees.aRepartir]);
-  const courant = calcul?.at(-1) ?? null;
   const r = courant?.resultat ?? null;
-  const prelevements = parametreAnnee(PRELEVEMENTS_SOCIAUX_LMNP, annee);
-  const seuilMicro = parametreAnnee(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, annee);
-  const baseMicro = courant ? baseMicroBicCents(courant.donnees.loyersAcquisCents, ABATTEMENT_MICRO_BIC_MEUBLE.valeur.taux, ABATTEMENT_MICRO_BIC_MEUBLE.valeur.minimum) : null;
   const c = (cents: number) => eur(cents / 100);
   const lotsDuDetenteur = lecture.lots.map(l => ({ id: l.id, nom: l.nom }));
   const parametres = (a: number) => new URLSearchParams({ annee: String(a), personne: personne.id, ...(convention === "annee_360" ? { jours: "360" } : {}) });
@@ -130,6 +100,7 @@ export default async function PageLmnp({ params, searchParams }: {
             : <Ligne libelle="Bénéfice imposable estimé" valeur={c(r.beneficeImposableCents)} fort />}
           {prelevements && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
         </dl>
+        {!traverseeLectureSeule && <p><a className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/lmnp/export?${parametres(annee)}`}>Exporter pour mon comptable (CSV)</a></p>}
         {baseMicro !== null && !indivision && <p className="text-sm text-muted-foreground">
           Pour comparer : au micro-BIC, la base imposable serait de {c(baseMicro)} (abattement de 50 %, au moins 305 €)
           {seuilMicro ? `, si vos recettes ne dépassent pas ${eur(seuilMicro.valeur)} (seuil ${annee})` : " ; seuil de cette année à vérifier"}.

@@ -10,6 +10,7 @@ vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () =
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
 
 import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
+import { GET as exporterLmnp } from "@/app/agence/[orgId]/comptabilite/lmnp/export/route";
 
 const org = { organization_id: "parc" };
 const autre = { organization_id: "autre" };
@@ -122,4 +123,31 @@ it("frais de l'activité et reports d'avant Gerimmo entrent dans le calcul de l'
   expect(t).toMatch(/Bénéfice imposable estimé 1 440,00 €/);
   expect(t).toMatch(/avec vos reports au 1er janvier 2026/);
   expect(t).toContain("Honoraires du comptable");
+});
+
+const exporter = (q = "annee=2026&personne=p1") => exporterLmnp(new Request(`https://gerimmo.test/espace/parc/comptabilite/lmnp/export?${q}`), { params: Promise.resolve({ orgId: "parc" }) });
+
+it("l'export CSV donne les chiffres de l'écran, neutralise les formules, et reste fermé en supervision", async () => {
+  banc.db!.tables.lmnp_immobilisations[0].libelle = "=HYPERLINK(\"http://x\")";
+  const reponse = await exporter();
+  expect(reponse.status).toBe(200);
+  expect(reponse.headers.get("content-type")).toMatch(/text\/csv/);
+  const octets = new Uint8Array(await reponse.clone().arrayBuffer());
+  expect([...octets.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+  const csv = await reponse.text();
+  expect(csv).toContain('"Loyers acquis (appels de l\'année, provisions de charges comprises)";7800,00');
+  expect(csv).toContain('"Amortissement déduit";3500,00');
+  expect(csv).toContain('"Bénéfice imposable estimé";3220,00');
+  expect(csv).toContain(`"'=HYPERLINK(""http://x"")";"Mobilier et équipement";"Studio du Verger";5000,00;20/12/2025;01/01/2026;10;500,00;4500,00;`);
+  expect(csv).not.toContain("Lot étranger");
+  banc.traversee = true;
+  expect((await exporter()).status).toBe(403);
+  banc.traversee = false; banc.proprietaire = false;
+  expect((await exporter()).status).toBe(403);
+});
+
+it("export : propriétaire d'un autre espace introuvable, société refusée", async () => {
+  expect((await exporter("annee=2026&personne=p9")).status).toBe(404);
+  banc.db!.tables.persons[0].qualite = "SCI";
+  expect((await exporter()).status).toBe(409);
 });

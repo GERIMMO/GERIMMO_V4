@@ -8552,3 +8552,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   `20261128053102` (#372) par le chantier « Migrations Supabase », puis publication contrôlée.
 - Suites mineures notées pour Codex (arrondi d'une opération dans la 2044, « Solliciter un artisan », écran Santé en fin de
   mois, aperçu d'import effacé, « 2 photos » vu par le locataire).
+
+## [2026-11-29] decision | Meublé au réel (LMNP) : reports, frais d'activité, export, deux relectures (local)
+
+- « Continue le chantier LMNP en attendant » : reports d'avant Gerimmo et frais liés à l'activité (tables, fonctions,
+  écran), calcul partagé entre l'écran et un export CSV pour le comptable ; seconde relecture indépendante et ses
+  corrections (reprise de bail, régularisations annuelles, baux d'un même mois, indivision, contrôles des fonctions).
+  Tests : unitaires, écran et export, 13 en base. Toujours sur la branche, rien de fusionné. [[Location meublée au réel (LMNP)]].

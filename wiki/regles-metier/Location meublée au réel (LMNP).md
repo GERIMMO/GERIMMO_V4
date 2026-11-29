@@ -61,20 +61,26 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 
 ## Ce que fait Gerimmo (29/11/2026, en local, non publié)
 
-- **Calcul** : `app/src/lib/lmnp/amortissements.ts` et `parametres.ts` : plan linéaire au prorata (jours exacts ou
-  360 jours, au choix), cumul exact au centime, sortie au prorata ; plafond de l'art. 39 C et stock reporté ; déficits
-  par année d'origine, imputés les plus anciens d'abord, expirés après 10 ans ; comparaison avec le micro-BIC.
-- **Registre** : table `lmnp_immobilisations` (migration `20261129120000`), propriétaire direct seul, écriture par
-  fonction tracée, retrait sans effacement, retour arrière préparé.
-- **Données de l'année** (`recapitulatif.ts`, `lecture.ts`) : loyers acquis = appels de loyer de l'année ; charges =
-  dépenses du livre sur les périodes meublées confirmées (ou la fiche du logement, signalé) ; travaux et achats de
-  mobilier **non comptés d'office**, listés « à classer » ; dépense de l'immeuble comptée seulement si l'immeuble n'a
-  qu'un logement ; indivision hors calcul, signalée.
-- **Écran** : Finances → « Pour mon comptable » → « Meublé au réel (LMNP) » : résultat estimé, prélèvements sociaux
-  estimés, comparaison micro, registre (ajout, retrait), règles et limites.
-- **Tests** : 16 (calcul) + 9 (assemblage) + 5 (écran) + 9 (base : droits, isolation, double envoi, retrait).
-- **Pas encore** : reports d'avant Gerimmo, frais liés à l'activité, indivision, brouillon 2033, essai dans un vrai
-  navigateur.
+- **Calcul** (`app/src/lib/lmnp/amortissements.ts`, `parametres.ts`) : plan linéaire au prorata (jours exacts ou 360
+  jours), cumul exact au centime, sortie au prorata ; plafond de l'art. 39 C et stock reporté ; déficits par année
+  d'origine (les plus anciens d'abord, dix ans) ; comparaison avec le micro-BIC.
+- **Données de l'année** (`recapitulatif.ts`, `lecture.ts`) : loyers acquis = appels de loyer, pour la part du mois
+  couverte par chaque bail meublé, corrigés des régularisations annuelles de charges (année d'émission) ; charges = dépenses
+  du livre (vue `journal_par_bien`) sur les périodes meublées confirmées ; dépôt de garantie, trop-perçu rendu et
+  encaissements de régularisation jamais comptés en charge ; travaux et mobilier **à classer** par le loueur (charge ou
+  registre) ; dépense d'immeuble comptée seulement si l'immeuble n'a qu'un logement ; quote-part ≠ 100 % hors calcul.
+- **Années enchaînées** (`calcul.ts`) : départ aux reports saisis par le loueur (au 1er janvier de leur année), sinon
+  aux années « au réel » du profil fiscal où Gerimmo a des loyers complets (une reprise de bail en cours d'année
+  l'exclut) ; aucun stock différé reconstitué sur des années inconnues.
+- **Profil** : société ou IS refusés ; micro = simulation ; indivision : résultat de l'indivision signalé, sans
+  estimation de prélèvements.
+- **Base** (migration `20261129120000`) : registre, classement des dépenses, reports d'avant Gerimmo, frais liés à
+  l'activité ; propriétaire direct seul, écritures par fonction tracées, versions ou retraits, jamais d'effacement.
+- **Écran** : Finances → « Pour mon comptable » → « Meublé au réel (LMNP) » ; **export CSV** pour le comptable, mêmes
+  chiffres que l'écran.
+- **Relectures** : deux relecteurs indépendants ; leurs constats sont corrigés et couverts par des tests (unitaires,
+  écran, export, base locale avec toutes les migrations).
+- **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033, essai dans un vrai navigateur.
 
 > [!warning] Points à trancher / contradictions
 > - **Projet de loi de finances 2027** : la presse rapporte un plafonnement de l'amortissement LMNP et la fin du report.

@@ -1,7 +1,7 @@
 "use client";
 // LMNP AU RÉEL — saisie d'un élément du registre et retrait (29/11/2026).
 import { useActionState, useState } from "react";
-import { enregistrerImmobilisationLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
+import { classerDepenseLmnp, enregistrerImmobilisationLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
 
 export type ChoixLot = { id: string; nom: string };
 export type ReperesDuree = Record<"structure" | "composant" | "mobilier" | "travaux", string>;
@@ -73,9 +73,26 @@ export function FormulaireImmobilisation({ orgId, personne, lots, reperes, desac
 }
 
 export function BoutonRetirer({ orgId, id, libelle, desactive }: { orgId: string; id: string; libelle: string; desactive: boolean }) {
+  const [confirmer, setConfirmer] = useState(false);
   const [etat, action, enCours] = useActionState(retirerImmobilisationLmnp.bind(null, orgId, id), {});
-  return <form action={action} className="inline">
-    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} » du calcul`}>Retirer</button>
-    {etat.erreur && <span role="alert" className="err ml-2">{etat.erreur}</span>}
+  if (!confirmer) return <button type="button" disabled={desactive} onClick={() => setConfirmer(true)} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} » du calcul`}>Retirer</button>;
+  return <form action={action} className="inline-flex flex-wrap items-center gap-2">
+    <span className="text-sm">Retirer du calcul ? La ligne reste conservée.</span>
+    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm font-medium underline">Confirmer</button>
+    <button type="button" onClick={() => setConfirmer(false)} className="min-h-11 text-sm underline">Annuler</button>
+    {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
   </form>;
+}
+
+export function BoutonsClassement({ orgId, piece, desactive }: { orgId: string; piece: string; desactive: boolean }) {
+  const [etatCharge, compterEnCharge, enCoursCharge] = useActionState(classerDepenseLmnp.bind(null, orgId, piece, "charge"), {});
+  const [etatImmo, noterAuRegistre, enCoursImmo] = useActionState(classerDepenseLmnp.bind(null, orgId, piece, "immobilisation"), {});
+  const occupe = desactive || enCoursCharge || enCoursImmo;
+  const etat = etatCharge.erreur || etatCharge.succes ? etatCharge : etatImmo;
+  return <div className="mt-1 flex flex-wrap items-center gap-2">
+    <form action={compterEnCharge}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Compter en charge</button></form>
+    <form action={noterAuRegistre}><button type="submit" disabled={occupe} className="btn-secondaire min-h-11 text-sm">Inscrite au registre</button></form>
+    {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
+    {etat.succes && <span role="status" className="text-sm">{etat.succes}</span>}
+  </div>;
 }

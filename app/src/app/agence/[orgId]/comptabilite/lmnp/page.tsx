@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitreEcran } from "@/components/titre-ecran";
-import { BoutonRetirer, FormulaireImmobilisation } from "@/components/lmnp/formulaires-registre";
+import { BoutonRetirer, BoutonsClassement, FormulaireImmobilisation } from "@/components/lmnp/formulaires-registre";
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
 import { baseMicroBicCents, dotationExercice, planAmortissement, type ConventionJours } from "@/lib/lmnp/amortissements";
-import { lireDetenteurs, lireDonneesLmnp, lotsDeLAnnee } from "@/lib/lmnp/lecture";
+import { lireDetenteurs, lireDonneesLmnp, lireProfilsFiscaux, lotsDeLAnnee } from "@/lib/lmnp/lecture";
+import { estSociete } from "@/lib/profil-fiscal";
+import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { ABATTEMENT_MICRO_BIC_MEUBLE, parametreAnnee, PRELEVEMENTS_SOCIAUX_LMNP, REPERES_DUREES, SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE } from "@/lib/lmnp/parametres";
-import { assemblerExercice, enchainerExercices } from "@/lib/lmnp/recapitulatif";
+import { assemblerExercice, enchainerExercices, premiereAnneeChainee } from "@/lib/lmnp/recapitulatif";
 
 export const metadata = { title: "Meublé au réel (LMNP) — Gerimmo" };
 
@@ -36,7 +38,13 @@ export default async function PageLmnp({ params, searchParams }: {
 
   const detenteurs = await lireDetenteurs(supabase, orgId);
   const personne = detenteurs?.find(d => d.id === recherche.personne) ?? detenteurs?.[0] ?? null;
-  const lecture = personne ? await lireDonneesLmnp(supabase, orgId, personne.id, annee - 10, annee) : null;
+  const profils = personne ? await lireProfilsFiscaux(supabase, orgId, personne.id) : null;
+  const regime = (a: number) => profils?.get(a)?.locationMeublee ?? null;
+  // Première lecture bornée aux années que le profil dit « au réel » ; le calcul s'arrête ensuite à la première année
+  // sans loyers connus de Gerimmo (aucun stock différé reconstitué sur des années inconnues).
+  const debutLecture = premiereAnneeChainee(annee, regime, () => true);
+  const societe = personne ? estSociete(personne.qualite) || profils?.get(annee)?.imposition === "is" : false;
+  const lecture = personne && profils && !societe ? await lireDonneesLmnp(supabase, orgId, personne.id, debutLecture, annee) : null;
 
   const titre = <>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
@@ -50,17 +58,25 @@ export default async function PageLmnp({ params, searchParams }: {
 
   if (!detenteurs) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire les propriétaires de cet espace. Rechargez la page.</p></main>;
   if (!personne) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p>Aucun logement n&apos;est encore rattaché à un propriétaire dans cet espace.</p></main>;
+  if (societe) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="status" className="rounded-lg border p-3">{personne.nom} est une société, ou relève de l&apos;impôt sur les sociétés : ses revenus de location meublée ne relèvent pas du LMNP. Ce calcul ne s&apos;applique pas ; voyez-les avec votre comptable.</p></main>;
+  if (!profils) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire le profil fiscal de ce propriétaire. Rechargez la page.</p></main>;
   if (!lecture || !lecture.ok) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{lecture?.message ?? "Lecture impossible."}</p></main>;
 
-  const anneesActives = [
-    ...lecture.registre.map(r => Number(r.miseEnService.slice(0, 4))),
-    ...lecture.appels.map(a => Number(a.periode.slice(0, 4))),
-  ].filter(a => a >= annee - 10 && a <= annee);
-  const debut = anneesActives.length ? Math.min(...anneesActives) : annee;
+  const lotsRetenus = (a: number) => new Set(lotsDeLAnnee(lecture, a).map(l => l.id));
+  const aDesLoyers = (a: number) => lecture.appels.some(x => x.periode.startsWith(String(a)) && lotsRetenus(a).has(x.lotId));
+  const debut = premiereAnneeChainee(annee, regime, aDesLoyers);
   const calcul = enchainerExercices({
     debut, fin: annee, convention, immobilisations: lecture.registre,
-    donnees: a => assemblerExercice(a, lotsDeLAnnee(lecture, a), lecture.appels, lecture.ecritures, lecture.lotsParBien),
+    donnees: a => assemblerExercice(a, lotsDeLAnnee(lecture, a), lecture.appels, lecture.ecritures, lecture.lotsParBien, lecture.classements),
   });
+  const regimeAnnee = regime(annee);
+  const avisRegime = regimeAnnee === "reel" ? null
+    : regimeAnnee === "micro" ? `Votre profil fiscal indique le micro-BIC pour ${annee} : ce calcul au réel est une simulation.`
+    : regimeAnnee === "non_concerne" ? `Votre profil fiscal indique « non concerné » par la location meublée en ${annee}.`
+    : `Le régime de la location meublée de ${annee} est à confirmer dans votre profil fiscal (Finances, déclaration fiscale).`;
+  const indivision = normaliserQualiteBailleur(personne.qualite) === "Indivision (personnes physiques)";
+  const alertesChaine = (calcul ?? []).flatMap(x => x.alertes.map(a => x.donnees.annee === annee ? a : `${x.donnees.annee} : ${a}`));
+  const aVerifierChaine = (calcul ?? []).flatMap(x => [...x.donnees.aClasser, ...x.donnees.aRepartir]);
   const courant = calcul?.at(-1) ?? null;
   const r = courant?.resultat ?? null;
   const prelevements = parametreAnnee(PRELEVEMENTS_SOCIAUX_LMNP, annee);
@@ -109,22 +125,26 @@ export default async function PageLmnp({ params, searchParams }: {
             : <Ligne libelle="Bénéfice imposable estimé" valeur={c(r.beneficeImposableCents)} fort />}
           {prelevements && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
         </dl>
-        {baseMicro !== null && <p className="text-sm text-muted-foreground">
+        {baseMicro !== null && !indivision && <p className="text-sm text-muted-foreground">
           Pour comparer : au micro-BIC, la base imposable serait de {c(baseMicro)} (abattement de 50 %, au moins 305 €)
           {seuilMicro ? `, si vos recettes ne dépassent pas ${eur(seuilMicro.valeur)} (seuil ${annee})` : " ; seuil de cette année à vérifier"}.
         </p>}
         <p className="text-xs text-muted-foreground">
-          Calcul depuis {debut} avec les données de Gerimmo. Les reports d&apos;avant votre arrivée sur Gerimmo (amortissements différés,
+          Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal). Le plafond
+          d&apos;amortissement est appliqué à l&apos;ensemble de vos logements meublés retenus ; logement par logement, il peut différer :
+          à valider avec votre comptable. Les reports d&apos;avant votre arrivée sur Gerimmo (amortissements différés,
           déficits) ne sont pas connus ici : ajoutez-les avec votre comptable. Les frais liés à l&apos;activité (comptabilité, CFE…) ne figurent
           pas dans le livre d&apos;un logement : ils diminuent encore le résultat.
         </p>
-        {(courant.alertes.length > 0) && <div role="status" className="rounded-lg border p-3 text-sm"><p className="font-medium">À vérifier</p><ul className="list-disc pl-5">{courant.alertes.map(a => <li key={a}>{a}</li>)}</ul></div>}
-        {(courant.donnees.aClasser.length > 0 || courant.donnees.aRepartir.length > 0) && <details className="rounded-lg border p-3 text-sm">
-          <summary className="min-h-11 cursor-pointer content-center font-medium">Dépenses non comptées, à classer ({courant.donnees.aClasser.length + courant.donnees.aRepartir.length})</summary>
-          <ul className="mt-2 divide-y divide-border">{[...courant.donnees.aClasser, ...courant.donnees.aRepartir].map(l => <li key={l.id} className="py-2">
-            {l.date} · {l.libelle ?? l.categorie} · {c(l.montantCents)}<br /><span className="text-muted-foreground">{l.motif}</span>
+        {(avisRegime || alertesChaine.length > 0) && <div role="status" className="rounded-lg border p-3 text-sm"><p className="font-medium">À vérifier</p><ul className="list-disc pl-5">{avisRegime && <li>{avisRegime}</li>}{[...new Set(alertesChaine)].map(a => <li key={a}>{a}</li>)}</ul></div>}
+        {aVerifierChaine.length > 0 && <details className="rounded-lg border p-3 text-sm" open>
+          <summary className="min-h-11 cursor-pointer content-center font-medium">Dépenses non comptées, à classer ou à répartir ({aVerifierChaine.length})</summary>
+          <ul className="mt-2 divide-y divide-border">{aVerifierChaine.map(l => <li key={l.id} className="py-2">
+            {l.date.split("-").reverse().join("/")} · {l.libelle ?? l.categorie} · {c(l.montantCents)}<br /><span className="text-muted-foreground">{l.motif}</span>
+            {l.classable && <BoutonsClassement orgId={orgId} piece={l.piece} desactive={traverseeLectureSeule} />}
           </li>)}</ul>
         </details>}
+        {courant.donnees.classeesEnImmobilisation > 0 && <p className="text-xs text-muted-foreground">{courant.donnees.classeesEnImmobilisation} dépense(s) de {annee} classée(s) comme éléments du registre : non comptées en charges.</p>}
       </>}
     </section>
 
@@ -156,6 +176,7 @@ export default async function PageLmnp({ params, searchParams }: {
       <summary className="min-h-11 cursor-pointer content-center font-medium">Règles appliquées et limites</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
         <li>Amortissement linéaire depuis la mise en service, première année au prorata des jours (BOFiP BOI-BIC-AMT-20-10).</li>
+        <li>Loyers acquis : les appels de loyer des mois meublés de l&apos;année, régularisations de charges comprises ; le dépôt de garantie et le trop-perçu rendu ne sont pas des charges.</li>
         <li>L&apos;amortissement déduit ne dépasse pas les loyers moins les charges du bien ; le reste est reporté sans limite de durée (art. 39 C du CGI).</li>
         <li>Un déficit s&apos;impute sur vos seuls revenus de location meublée des dix années suivantes (art. 156 du CGI).</li>
         <li>Prélèvements sociaux de 18,6 % sur les revenus de location meublée (loi de financement de la sécurité sociale pour 2026).</li>

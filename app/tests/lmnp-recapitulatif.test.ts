@@ -1,77 +1,128 @@
 import { describe, expect, it } from "vitest";
-import { assemblerExercice, enchainerExercices, periodesRetenues, type EcritureLmnp, type ImmobilisationRattachee, type LotLmnp } from "@/lib/lmnp/recapitulatif";
+import {
+  assemblerExercice, enchainerExercices, periodesRetenues, premiereAnneeChainee,
+  type Classement, type EcritureLmnp, type ImmobilisationRattachee, type LotLmnp,
+} from "@/lib/lmnp/recapitulatif";
 
 const lot = (patch: Partial<LotLmnp> = {}): LotLmnp => ({
-  id: "lot-a", nom: "Studio du Verger", bienId: "bien-a", quotePart: 100, detenuDu: "2020-01-01", detenuAu: null,
-  periodesMeublees: [{ debut: "2026-01-01", fin: "2026-12-31" }], meubleSelonFiche: true, ...patch,
+  id: "lot-a", nom: "Studio du Verger", bienId: "bien-a", detentions: [{ du: "2020-01-01", au: null, quotePart: 100 }],
+  periodesMeublees: [{ debut: "2026-01-01", fin: "2026-12-31", quotePart: 100 }], meubleSelonFiche: true, loyersSuivisDepuis: [], ...patch,
 });
 const ecriture = (patch: Partial<EcritureLmnp> = {}): EcritureLmnp => ({
-  id: crypto.randomUUID(), lotId: "lot-a", bienId: null, categorie: "assurance", sens: "depense", montant: "100.00",
+  id: crypto.randomUUID(), lotId: "lot-a", bienId: "bien-a", categorie: "assurance", sens: "depense", montant: "100.00",
   datePiece: "2026-03-10", contreEcritureDe: null, ...patch,
 });
 const unLotParBien = new Map([["bien-a", 1], ["bien-b", 3]]);
 const douze = (montant: string, annee = 2026) => Array.from({ length: 12 }, (_, i) => ({ lotId: "lot-a", periode: `${annee}-${String(i + 1).padStart(2, "0")}-01`, montantDu: montant }));
+const assembler = (lots: LotLmnp[], appels = douze("650.00"), ecritures: EcritureLmnp[] = [], classements = new Map<string, Classement>()) =>
+  assemblerExercice(2026, lots, appels, ecritures, unLotParBien, classements);
 
-describe("assemblage d'un exercice LMNP", () => {
-  it("loyers acquis = appels de l'année (loyer et provisions), pas les encaissements", () => {
-    const d = assemblerExercice(2026, [lot()], [...douze("650.00"), ...douze("650.00", 2025)], [], unLotParBien);
+describe("loyers acquis", () => {
+  it("appels de l'année (loyer et provisions), pas les encaissements ni l'année d'avant", () => {
+    const d = assembler([lot()], [...douze("650.00"), ...douze("650.00", 2025)]);
     expect(d.loyersAcquisCents).toBe(780_000);
-    expect(d.lotsRetenus).toEqual(["lot-a"]);
     expect(d.alertes).toEqual([]);
   });
 
-  it("charges du bien par catégorie, contre-écritures déduites, dépôt de garantie et recettes ignorés", () => {
-    const annulee = ecriture({ categorie: "assurance", montant: "240.00" });
-    const d = assemblerExercice(2026, [lot()], [], [
+  it("un mois compte dès qu'il chevauche la période meublée (début au 15 juillet : juillet compté)", () => {
+    const d = assembler([lot({ periodesMeublees: [{ debut: "2026-07-15", fin: "2026-12-31" }] })]);
+    expect(d.loyersAcquisCents).toBe(650_00 * 6);
+  });
+
+  it("régularisation facturée : ajoutée ; remboursée : retranchée", () => {
+    const d = assembler([lot()], douze("100.00"), [
+      ecriture({ categorie: "regularisation_charges", sens: "recette", montant: "80.00" }),
+      ecriture({ categorie: "Régularisation des charges", sens: "depense", montant: "30.00" }),
+    ]);
+    expect(d.loyersAcquisCents).toBe(120_000 + 8_000 - 3_000);
+    expect(d.chargesBienCents).toBe(0);
+  });
+
+  it("reprise d'un bail en cours : les loyers d'avant la date de suivi manquent, c'est dit", () => {
+    const d = assembler([lot({ loyersSuivisDepuis: ["2026-11-01"] })], douze("650.00").slice(10));
+    expect(d.alertes.join(" ")).toMatch(/ne suit les loyers que depuis le 01\/11\/2026/);
+  });
+});
+
+describe("charges du bien", () => {
+  it("par catégorie, annulations déduites ; dépôt de garantie, trop-perçu rendu et recettes jamais comptés", () => {
+    const annulee = ecriture({ montant: "240.00" });
+    const d = assembler([lot()], [], [
       annulee,
-      ecriture({ id: "x", categorie: "assurance", sens: "recette", montant: "240.00", contreEcritureDe: annulee.id }),
-      ecriture({ categorie: "assurance", montant: "180.00" }),
+      ecriture({ categorie: "assurance", sens: "recette", montant: "240.00", contreEcritureDe: annulee.id }),
+      ecriture({ montant: "180.00" }),
       ecriture({ categorie: "taxe_fonciere", montant: "900.00" }),
       ecriture({ categorie: "depot_garantie", montant: "1300.00" }),
+      ecriture({ categorie: "trop_percu_restitue", montant: "650.00" }),
       ecriture({ categorie: "loyer", sens: "recette", montant: "650.00" }),
-      ecriture({ categorie: "assurance", montant: "50.00", datePiece: "2025-12-31" }),
-    ], unLotParBien);
+      ecriture({ montant: "50.00", datePiece: "2025-12-31" }),
+    ]);
     expect(d.chargesBienCents).toBe(108_000);
     expect(d.chargesParCategorie).toEqual([{ categorie: "taxe_fonciere", montantCents: 90_000 }, { categorie: "assurance", montantCents: 18_000 }]);
   });
 
-  it("travaux et achats de mobilier ne sont pas comptés d'office : ils sont à classer", () => {
-    const d = assemblerExercice(2026, [lot()], [], [
+  it("travaux et mobilier à classer ; « immeuble » n'est pas « meuble », et le libellé ne compte pas", () => {
+    const d = assembler([lot()], [], [
       ecriture({ categorie: "travaux", montant: "2400.00" }),
-      ecriture({ categorie: "Fournitures", libelle: "Achat canapé", montant: "800.00" }),
-      ecriture({ categorie: "charges", montant: "300.00" }),
-    ], unLotParBien);
-    expect(d.chargesBienCents).toBe(30_000);
+      ecriture({ categorie: "Mobilier", montant: "800.00" }),
+      ecriture({ categorie: "Assurance immeuble", montant: "300.00" }),
+      ecriture({ categorie: "Taxe foncière", libelle: "Taxe foncière · Immeuble des Lilas", montant: "900.00" }),
+      ecriture({ categorie: "charges", libelle: "Achat ampoules", montant: "20.00" }),
+    ]);
+    expect(d.chargesBienCents).toBe(122_000);
     expect(d.aClasser.map(l => l.montantCents)).toEqual([240_000, 80_000]);
+    expect(d.aClasser.every(l => l.classable)).toBe(true);
   });
 
-  it("dépense de l'immeuble : comptée si l'immeuble n'a que ce lot, sinon à répartir", () => {
-    const seul = assemblerExercice(2026, [lot()], [], [ecriture({ lotId: null, bienId: "bien-a", categorie: "Taxe foncière", montant: "700.00" })], unLotParBien);
-    expect(seul.chargesBienCents).toBe(70_000);
-    const partage = assemblerExercice(2026, [lot({ bienId: "bien-b" })], [], [ecriture({ lotId: null, bienId: "bien-b", categorie: "Taxe foncière", montant: "700.00" })], unLotParBien);
+  it("le classement du loueur s'applique : en charge, compté ; au registre, exclu ; une annulation suit sa pièce", () => {
+    const travaux = ecriture({ categorie: "travaux", montant: "2400.00" });
+    const meubles = ecriture({ categorie: "mobilier", montant: "800.00" });
+    const annulation = ecriture({ categorie: "mobilier", sens: "recette", montant: "800.00", contreEcritureDe: meubles.id });
+    const d = assembler([lot()], [], [travaux, meubles, annulation], new Map([[travaux.id, "charge"], [meubles.id, "immobilisation"]]));
+    expect(d.chargesBienCents).toBe(240_000);
+    expect(d.aClasser).toEqual([]);
+    expect(d.classeesEnImmobilisation).toBe(2);
+  });
+
+  it("dépense de l'immeuble : comptée si l'immeuble n'a que ce lot (annulation comprise), sinon à répartir", () => {
+    const taxe = ecriture({ lotId: null, categorie: "Taxe foncière", montant: "700.00" });
+    const seul = assembler([lot()], [], [taxe, ecriture({ lotId: null, categorie: "Taxe foncière", sens: "recette", montant: "700.00", contreEcritureDe: taxe.id }), ecriture({ lotId: null, categorie: "Taxe foncière", montant: "650.00" })]);
+    expect(seul.chargesBienCents).toBe(65_000);
+    const partage = assembler([lot({ bienId: "bien-b" })], [], [ecriture({ lotId: null, bienId: "bien-b", categorie: "Taxe foncière", montant: "700.00" })]);
     expect(partage.chargesBienCents).toBe(0);
     expect(partage.aRepartir).toHaveLength(1);
+    expect(partage.aRepartir[0].classable).toBe(false);
   });
+});
 
+describe("périmètre : périodes, détentions, quote-parts", () => {
   it("seules les périodes meublées confirmées et détenues comptent", () => {
-    const l = lot({ periodesMeublees: [{ debut: "2026-01-01", fin: "2026-06-30" }, { debut: "2026-10-01", fin: "2026-12-31" }], detenuDu: "2026-02-01" });
+    const l = lot({ periodesMeublees: [{ debut: "2026-01-01", fin: "2026-06-30" }, { debut: "2026-10-01", fin: "2026-12-31" }], detentions: [{ du: "2026-02-01", au: null, quotePart: 100 }] });
     expect(periodesRetenues(l, 2026).periodes).toEqual([{ debut: "2026-02-01", fin: "2026-06-30" }, { debut: "2026-10-01", fin: "2026-12-31" }]);
-    const d = assemblerExercice(2026, [l], douze("650.00"), [ecriture({ datePiece: "2026-08-15" }), ecriture({ datePiece: "2026-11-02" })], unLotParBien);
+    const d = assembler([l], douze("650.00"), [ecriture({ datePiece: "2026-08-15" }), ecriture({ datePiece: "2026-11-02" })]);
     expect(d.loyersAcquisCents).toBe(650_00 * 8);
     expect(d.chargesBienCents).toBe(10_000);
+    expect(d.alertes.join(" ")).toMatch(/Meublé une partie de 2026 seulement/);
+  });
+
+  it("deux détentions du même lot se cumulent", () => {
+    const d = assembler([lot({ detentions: [{ du: "2020-01-01", au: "2026-06-30", quotePart: 100 }, { du: "2026-07-01", au: null, quotePart: 100 }] })], douze("100.00"));
+    expect(d.loyersAcquisCents).toBe(120_000);
+    expect(d.lotsPartiels).toEqual([]);
+  });
+
+  it("quote-part autre que 100 % (détention ou période confirmée) : hors calcul, signalée", () => {
+    expect(assembler([lot({ detentions: [{ du: "2020-01-01", au: null, quotePart: 50 }] })]).alertes[0]).toMatch(/50 %/);
+    const periode = assembler([lot({ periodesMeublees: [{ debut: "2026-01-01", fin: "2026-12-31", quotePart: 50 }] })]);
+    expect(periode.loyersAcquisCents).toBe(0);
+    expect(periode.alertes[0]).toMatch(/confirmée à 50 %/);
   });
 
   it("année non confirmée : la fiche meublée sert de repli, signalé ; un lot non meublé n'est pas retenu", () => {
-    const repli = assemblerExercice(2026, [lot({ periodesMeublees: null })], douze("100.00"), [], unLotParBien);
+    const repli = assembler([lot({ periodesMeublees: null })], douze("100.00"));
     expect(repli.loyersAcquisCents).toBe(120_000);
     expect(repli.alertes[0]).toMatch(/n'est pas confirmé/);
-    expect(assemblerExercice(2026, [lot({ periodesMeublees: null, meubleSelonFiche: false })], douze("100.00"), [], unLotParBien).lotsRetenus).toEqual([]);
-  });
-
-  it("indivision : hors calcul, signalée", () => {
-    const d = assemblerExercice(2026, [lot({ quotePart: 50 })], douze("100.00"), [ecriture()], unLotParBien);
-    expect(d.loyersAcquisCents).toBe(0);
-    expect(d.alertes[0]).toMatch(/50 %/);
+    expect(assembler([lot({ periodesMeublees: null, meubleSelonFiche: false })]).lotsRetenus).toEqual([]);
   });
 });
 
@@ -86,11 +137,9 @@ describe("enchaînement des exercices", () => {
       donnees: annee => ({ ...assemblerExercice(annee, [lot({ periodesMeublees: [{ debut: `${annee}-01-01`, fin: `${annee}-12-31` }] })], [], [], unLotParBien), loyersAcquisCents: loyers.get(annee)!, chargesBienCents: 300_000 }),
       chargesActiviteCents: () => 20_000,
     })!;
-    // 2025 : plafond 400 000, dotations 100 000 + 300 000 = 400 000 → tout déduit ; frais de comptabilité → déficit 20 000.
     expect(r[0].dotationsCents).toBe(400_000);
     expect(r[0].resultat.amortissementDeductibleCents).toBe(400_000);
     expect(r[0].resultat.deficitExerciceCents).toBe(20_000);
-    // 2026 : plafond 600 000, dotations 400 000 → déduites ; résultat 600 000 − 400 000 − 20 000 = 180 000 ; déficit 2025 imputé.
     expect(r[1].resultat.deficitsImputes).toEqual([{ annee: 2025, montantCents: 20_000 }]);
     expect(r[1].resultat.beneficeImposableCents).toBe(160_000);
   });
@@ -102,5 +151,13 @@ describe("enchaînement des exercices", () => {
     })!;
     expect(r[0].dotationsCents).toBe(0);
     expect(r[0].alertes.join(" ")).toMatch(/n'est pas retenu en meublé pour 2026/);
+  });
+
+  it("la chaîne ne remonte qu'aux années au réel connues de Gerimmo (pas de stock fantôme)", () => {
+    const reel = new Set([2023, 2024, 2025, 2026]);
+    const loyers = new Set([2025, 2026]);
+    expect(premiereAnneeChainee(2026, a => reel.has(a) ? "reel" : "micro", a => loyers.has(a))).toBe(2025);
+    expect(premiereAnneeChainee(2026, () => null, () => true)).toBe(2026);
+    expect(premiereAnneeChainee(2026, () => "reel", () => true)).toBe(2016);
   });
 });

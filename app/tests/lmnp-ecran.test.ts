@@ -6,7 +6,7 @@ const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, proprietaire: t
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }),
 }));
-vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}) }));
+vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}) }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
 
 import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
@@ -25,13 +25,15 @@ beforeEach(() => {
     persons: [{ ...org, id: "p1", nom: "Claire Fictive", qualite: "Personne physique" }, { ...autre, id: "p9", nom: "Autre espace", qualite: null }],
     lots: [{ ...org, id: "L1", nom: "Studio du Verger", bien_id: "B1", meuble: true }, { ...autre, id: "L9", nom: "Lot étranger", bien_id: "B9", meuble: true }],
     fiscal_exercices_lots: [{ ...org, lot_id: "L1", annee: 2026, version: 1, periodes: [{ debut: "2026-01-01", fin: "2026-12-31", regime: "meuble", quote_part: 100 }] }],
-    baux: [{ ...org, id: "bail1", lot_id: "L1", date_fin: null }, { ...autre, id: "bail9", lot_id: "L9", date_fin: null }],
+    baux: [{ ...org, id: "bail1", lot_id: "L1", date_fin: null, loyers_suivis_depuis: null }, { ...autre, id: "bail9", lot_id: "L9", date_fin: null, loyers_suivis_depuis: null }],
+    fiscal_profils_detenteurs: [{ ...org, person_id: "p1", annee: 2026, version: 1, imposition: "ir", location_meublee: "reel" }],
+    lmnp_classements_ecritures: [],
     appels_loyer: [...appels(org, "bail1"), ...appels(autre, "bail9")],
-    ecritures: [
-      { ...org, id: "e1", lot_id: "L1", bien_source_id: null, categorie: "assurance", sens: "depense", montant: "180.00", date_piece: "2026-02-01", contre_ecriture_de: null, libelle: "Assurance PNO" },
-      { ...org, id: "e2", lot_id: "L1", bien_source_id: null, categorie: "taxe_fonciere", sens: "depense", montant: "900.00", date_piece: "2026-10-15", contre_ecriture_de: null, libelle: "Taxe foncière" },
-      { ...org, id: "e3", lot_id: "L1", bien_source_id: null, categorie: "travaux", sens: "depense", montant: "2400.00", date_piece: "2026-05-02", contre_ecriture_de: null, libelle: "Remplacement chauffe-eau" },
-      { ...autre, id: "e9", lot_id: "L9", bien_source_id: null, categorie: "assurance", sens: "depense", montant: "999.00", date_piece: "2026-02-01", contre_ecriture_de: null, libelle: "Étrangère" },
+    journal_par_bien: [
+      { ...org, id: "e1", lot_id: "L1", bien_id: "B1", categorie: "assurance", sens: "depense", montant: "180.00", date_piece: "2026-02-01", contre_ecriture_de: null, libelle: "Assurance PNO" },
+      { ...org, id: "e2", lot_id: "L1", bien_id: "B1", categorie: "taxe_fonciere", sens: "depense", montant: "900.00", date_piece: "2026-10-15", contre_ecriture_de: null, libelle: "Taxe foncière" },
+      { ...org, id: "e3", lot_id: "L1", bien_id: "B1", categorie: "travaux", sens: "depense", montant: "2400.00", date_piece: "2026-05-02", contre_ecriture_de: null, libelle: "Remplacement chauffe-eau" },
+      { ...autre, id: "e9", lot_id: "L9", bien_id: "B9", categorie: "assurance", sens: "depense", montant: "999.00", date_piece: "2026-02-01", contre_ecriture_de: null, libelle: "Étrangère" },
     ],
     lmnp_immobilisations: [
       { ...org, id: "11111111-1111-4111-8111-111111111111", person_id: "p1", lot_id: "L1", nature: "mobilier", libelle: "Mobilier du studio", valeur_cents: 500_000, acquis_le: "2025-12-20", mise_en_service: "2026-01-01", duree_annees: "10.00", sortie_le: null, retiree_le: null },
@@ -60,7 +62,8 @@ it("calcule le résultat de l'année depuis les appels, le livre et le registre,
 
 it("les travaux restent à classer, l'élément retiré n'est pas compté, le registre montre la dotation", async () => {
   const t = await rendre();
-  expect(t).toMatch(/Dépenses non comptées, à classer \(1\)/);
+  expect(t).toMatch(/Dépenses non comptées, à classer ou à répartir \(1\)/);
+  expect(t).toMatch(/Compter en charge/);
   expect(t).toContain("Remplacement chauffe-eau");
   expect(t).not.toContain("Retiré par erreur");
   expect(t).toMatch(/Mobilier du studio Studio du Verger 5 000,00 € 01\/01\/2026 10 ans 500,00 € 4 500,00 €/);
@@ -85,4 +88,25 @@ it("réservé au propriétaire direct ; en supervision, la saisie est fermée", 
   banc.proprietaire = true; banc.traversee = true;
   const html = renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve({ annee: "2026" }) }));
   expect(html).toMatch(/<fieldset disabled=""/);
+});
+
+it("une société n'est pas calculée en LMNP", async () => {
+  banc.db!.tables.persons[0].qualite = "SCI";
+  const t = await rendre();
+  expect(t).toMatch(/est une société, ou relève de l'impôt sur les sociétés/);
+  expect(t).not.toMatch(/Bénéfice imposable/);
+});
+
+it("profil au micro-BIC : le calcul est présenté comme une simulation", async () => {
+  banc.db!.tables.fiscal_profils_detenteurs[0].location_meublee = "micro";
+  expect(await rendre()).toMatch(/indique le micro-BIC pour 2026 : ce calcul au réel est une simulation/);
+});
+
+it("pas de stock d'amortissement fantôme : sans années au réel connues, le calcul part de l'année affichée", async () => {
+  banc.db!.tables.lmnp_immobilisations[1].mise_en_service = "2018-01-01";
+  banc.db!.tables.lmnp_immobilisations[1].acquis_le = "2018-01-01";
+  const t = await rendre();
+  expect(t).toMatch(/Calcul depuis 2026/);
+  expect(t).toMatch(/Amortissement différé, reporté sans limite de durée 0,00 €/);
+  expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
 });

@@ -1,8 +1,9 @@
 -- RETOUR de 20261129120000_lmnp_registre_immobilisations.sql (registre des immobilisations LMNP, 29/11/2026).
 --
--- Ferme l'écriture : les deux fonctions ne sont plus exécutables par les comptes. Les lignes déjà saisies et leur trace
+-- Ferme l'écriture : les trois fonctions (registre, retrait, classement des dépenses) ne sont plus exécutables par les comptes. Les lignes déjà saisies et leur trace
 -- (audit_log) sont conservées ; la table reste lisible par le propriétaire direct, comme le veut la règle d'archivage.
--- Pour retirer aussi la table, à la main et seulement si elle est vide : drop table public.lmnp_immobilisations.
+-- Pour retirer aussi les tables, à la main et seulement si elles sont vides : drop table public.lmnp_classements_ecritures ;
+-- drop table public.lmnp_immobilisations.
 -- Une seule instruction : le fichier passe ou s'arrête d'un bloc. Rejouable.
 
 do $retour_lmnp_registre$
@@ -17,5 +18,8 @@ begin
   end if;
   if to_regprocedure('public.retirer_immobilisation_lmnp(uuid)') is not null then
     revoke execute on function public.retirer_immobilisation_lmnp(uuid) from authenticated;
+  end if;
+  if to_regprocedure('public.classer_ecriture_lmnp(uuid,text)') is not null then
+    revoke execute on function public.classer_ecriture_lmnp(uuid, text) from authenticated;
   end if;
 end $retour_lmnp_registre$;

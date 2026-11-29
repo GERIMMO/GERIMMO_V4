@@ -124,6 +124,29 @@ describe.skipIf(!url)("LMNP au réel : registre des immobilisations", () => {
     expect((await db.query("select count(*)::int n from lmnp_immobilisations")).rows[0].n).toBe(1);
   });
 
+  it("classement d'une dépense : versionné, sans doublon, réservé à l'espace, valeurs contrôlées", async () => {
+    const piece = (await db.query("insert into ecritures(organization_id,lot_id,categorie,sens,montant,date_piece,libelle) values($1,$2,'travaux','depense',2400,'2026-05-02','TEST chauffe-eau') returning id", [org, lot])).rows[0].id;
+    const etrangere = (await db.query("insert into ecritures(organization_id,lot_id,categorie,sens,montant,date_piece,libelle) values($1,$2,'travaux','depense',100,'2026-05-02','TEST autre') returning id", [orgB, lotEtranger])).rows[0].id;
+    await as(owner);
+    await db.query("select public.classer_ecriture_lmnp($1,'charge')", [piece]);
+    await db.query("select public.classer_ecriture_lmnp($1,'charge')", [piece]);
+    await db.query("select public.classer_ecriture_lmnp($1,'immobilisation')", [piece]);
+    expect((await db.query("select version, classement from lmnp_classements_ecritures order by version")).rows).toEqual([{ version: 1, classement: "charge" }, { version: 2, classement: "immobilisation" }]);
+    expect(await refus("select public.classer_ecriture_lmnp($1,'autre')", [piece])).toMatch(/Classement invalide/);
+    expect(await refus("select public.classer_ecriture_lmnp($1,'charge')", [etrangere])).toMatch(/Accès refusé/);
+    expect(await refus("insert into lmnp_classements_ecritures(organization_id,ecriture_id,classement,version,auteur) values($1,$2,'charge',9,$3)", [org, piece, owner])).toMatch(/permission denied/);
+    await as(other);
+    expect((await db.query("select * from lmnp_classements_ecritures")).rows).toHaveLength(0);
+    await admin();
+    expect((await db.query("select count(*)::int n from audit_log where action='lmnp_classement_ecriture' and organization_id=$1", [org])).rows[0].n).toBe(2);
+  });
+
+  it("dates hors bornes refusées", async () => {
+    await as(owner);
+    expect(await refus(ENREGISTRER, mobilier(randomUUID(), { service: "12026-01-01" }))).toMatch(/Date invalide|out of range|invalid/i);
+    expect(await refus(ENREGISTRER, mobilier(randomUUID(), { sortie: "2301-01-01" }))).toMatch(/Date invalide/);
+  });
+
   it("adhésion inactive et appel anonyme ne peuvent rien enregistrer", async () => {
     await db.query("update memberships set status='inactive' where account_id=$1", [owner]); await as(owner);
     expect(await refus(ENREGISTRER, mobilier(randomUUID()))).toMatch(/Accès refusé/);

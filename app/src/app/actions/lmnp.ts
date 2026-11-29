@@ -57,3 +57,13 @@ export async function retirerImmobilisationLmnp(orgId: string, id: string, _etat
   revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
   return { succes: "Élément retiré du calcul. Il reste conservé, avec sa trace." };
 }
+
+export async function classerDepenseLmnp(orgId: string, ecritureId: string, classement: "charge" | "immobilisation", _etat: EtatRegistreLmnp, _f: FormData): Promise<EtatRegistreLmnp> {
+  const { supabase, autorise } = await acces(orgId);
+  if (!autorise) return { erreur: "Accès refusé." };
+  if (!UUID.test(ecritureId) || !["charge", "immobilisation"].includes(classement)) return { erreur: "Dépense introuvable." };
+  const { error } = await supabase.rpc("classer_ecriture_lmnp", { p_ecriture: ecritureId, p_classement: classement });
+  if (error) return { erreur: sansJargon(error.message) };
+  revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
+  return { succes: classement === "charge" ? "Comptée en charge de l'année." : "Notée comme élément du registre : elle n'est plus comptée en charge." };
+}

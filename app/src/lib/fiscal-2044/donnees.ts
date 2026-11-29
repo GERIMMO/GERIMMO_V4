@@ -1,0 +1,138 @@
+// AIDE 2044 — lecture et assemblage partagés (29/11/2026). L'écran « Préparer ma déclaration » (components/recapitulatif-fiscal)
+// et la fiche PDF préremplie lisent les MÊMES tables avec les MÊMES filtres et appellent le même `recapitulatifFiscal` : la fiche
+// ne peut pas imprimer un autre chiffre que l'écran. Aucune règle fiscale nouvelle ici : ce module déplace du code existant.
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { biensDuPerimetre, dansPerimetreFinancier } from "@/lib/finances";
+import { lireEntitesPatrimoine, type EntitePatrimoine } from "@/lib/entites-patrimoine";
+import { recapitulatifFiscal, type ComposantesFiscales, type EcritureFiscale, type ExerciceFiscalLot, type QualificationFiscale, type RecapitulatifFiscal } from "@/lib/fiscal";
+import { identifiantsDesEcritures, lectureTronquee, lireParIdentifiants } from "@/lib/lectures-fiscales";
+
+export type LotFiscal = { id: string; nom: string; bien_id: string | null };
+export type PieceFiscale = EcritureFiscale & { bien_id?: string | null };
+
+export type PerimetreFiscal = {
+  /** Lots retenus ; `null` : tout le patrimoine de l'espace. */
+  perimetre: Set<string> | null;
+  /** La lecture des lots du bien choisi a échoué (l'écran affiche « les lots du bien » parmi les lectures en échec). */
+  erreurBien: boolean;
+  /** Le propriétaire demandé n'a pas pu être vérifié (lecture en échec ou propriétaire inconnu de l'année). */
+  entiteIntrouvable: boolean;
+  entite: EntitePatrimoine | null;
+};
+
+/** Le périmètre d'un récapitulatif : un bien, un propriétaire (ses lots de l'année), ou les deux, ou tout l'espace. */
+export async function lirePerimetreFiscal(db: SupabaseClient, orgId: string, annee: number, bien?: string, entite?: string): Promise<PerimetreFiscal> {
+  const { data: lotsDuBien, error: erreurBien } = bien
+    ? await db.from("lots").select("id").eq("organization_id", orgId).eq("bien_id", bien)
+    : { data: null, error: null };
+  let perimetre = lotsDuBien ? new Set((lotsDuBien as { id: string }[]).map(l => l.id)) : null;
+  if (!entite) return { perimetre, erreurBien: Boolean(erreurBien), entiteIntrouvable: false, entite: null };
+  const patrimoine = await lireEntitesPatrimoine(db, orgId, annee);
+  const choisie = patrimoine.entites.find(e => e.id === entite);
+  if (patrimoine.erreur || !choisie) return { perimetre, erreurBien: Boolean(erreurBien), entiteIntrouvable: true, entite: null };
+  perimetre = new Set(choisie.lots.filter(id => !perimetre || perimetre.has(id)));
+  return { perimetre, erreurBien: Boolean(erreurBien), entiteIntrouvable: false, entite: choisie };
+}
+
+export type LectureLivreFiscal = {
+  ecritures: PieceFiscale[]; exercicesRows: ExerciceFiscalLot[]; lotsRows: LotFiscal[];
+  qualificationsRows: QualificationFiscale[]; composantesRows: ComposantesFiscales[];
+  /** Lectures en échec, dans l'ordre où l'écran les cite. */
+  enEchec: string[];
+  /** Lectures qui ont atteint le plafond de lignes de l'API (X12) : peut-être coupées. */
+  tronquees: string[];
+};
+
+/**
+ * X12 (FIN-12) : les écritures de l'année se lisent d'abord ; qualifications et captures ne se lisent QUE pour elles (et pour les
+ * pièces d'origine de leurs contre-écritures), par paquets d'identifiants. Avec un bien ou un propriétaire, les écritures viennent
+ * de la vue `journal_par_bien` (qui rattache une dépense d'immeuble à son bien).
+ */
+export async function lireLivreFiscal(db: SupabaseClient, orgId: string, annee: number, parBien: boolean): Promise<LectureLivreFiscal> {
+  const [
+    { data: ecritures, error: erreurEcritures },
+    { data: exercicesRows, error: erreurExercices },
+    { data: lotsRows, error: erreurLots },
+  ] = await Promise.all([
+    (parBien
+      ? db.from("journal_par_bien").select("bien_id,id,categorie,sens,montant,date_piece,contre_ecriture_de,lot_id,bail_id,encaissement_id,libelle")
+      : db.from("ecritures").select("bien_id:bien_source_id,id,categorie,sens,montant,date_piece,contre_ecriture_de,lot_id,bail_id,encaissement_id,libelle")).eq("organization_id", orgId).gte("date_piece", `${annee}-01-01`).lte("date_piece", `${annee}-12-31`),
+    db.from("fiscal_exercices_lots").select("*").eq("organization_id", orgId).eq("annee", annee).order("version", { ascending: false }),
+    db.from("lots").select("id,nom,bien_id").eq("organization_id", orgId).order("nom"),
+  ]);
+  const ecrituresTronquees = lectureTronquee(ecritures);
+  const identifiants = erreurEcritures || ecrituresTronquees ? [] : identifiantsDesEcritures(ecritures ?? []);
+  const [
+    { data: qualificationsRows, error: erreurQualifications, tronquee: qualificationsTronquees },
+    { data: composantesRows, error: erreurComposantes, tronquee: composantesTronquees },
+  ] = await Promise.all([
+    lireParIdentifiants(identifiants, paquet => db.from("fiscal_qualifications_ecritures").select("*").eq("organization_id", orgId).in("ecriture_id", paquet).order("version", { ascending: false })),
+    lireParIdentifiants(identifiants, paquet => db.from("fiscal_encaissements_composantes").select("*").eq("organization_id", orgId).in("ecriture_id", paquet)),
+  ]);
+  return {
+    ecritures: (ecritures ?? []) as PieceFiscale[],
+    exercicesRows: (exercicesRows ?? []) as ExerciceFiscalLot[],
+    lotsRows: (lotsRows ?? []) as LotFiscal[],
+    qualificationsRows: (qualificationsRows ?? []) as QualificationFiscale[],
+    composantesRows: (composantesRows ?? []) as ComposantesFiscales[],
+    enEchec: [erreurEcritures && "les écritures", erreurQualifications && "les qualifications", erreurComposantes && "les composantes historiques", erreurExercices && "les exercices confirmés", erreurLots && "les lots"].filter((x): x is string => Boolean(x)),
+    tronquees: [ecrituresTronquees && `des écritures de ${annee}`, qualificationsTronquees && "des qualifications fiscales", composantesTronquees && "des captures d’encaissement", lectureTronquee(exercicesRows) && "des exercices confirmés", lectureTronquee(lotsRows) && "des lots"].filter((x): x is string => Boolean(x)),
+  };
+}
+
+export type LivreFiscalAssemble = {
+  qualifications: Map<string, QualificationFiscale>;
+  composantes: Map<string, ComposantesFiscales>;
+  exercices: Map<string, ExerciceFiscalLot>;
+  /** Lots du périmètre, triés par nom. */
+  lots: LotFiscal[];
+  biensInclus: Set<string>;
+  /** Pièces de l'année retenues dans le périmètre. */
+  pieces: PieceFiscale[];
+  /** Un avis de taxe foncière du patrimoine n'est rattaché à aucun bien : aucun résultat par bien ne peut être retenu. */
+  taxeFonciereARattacher: boolean;
+  recap: RecapitulatifFiscal;
+};
+
+export function assemblerLivreFiscal(lecture: LectureLivreFiscal, annee: number, perimetre: Set<string> | null, bien?: string, entite?: string): LivreFiscalAssemble {
+  const qualifications = new Map<string, QualificationFiscale>();
+  for (const q of lecture.qualificationsRows) if (!qualifications.has(q.ecriture_id)) qualifications.set(q.ecriture_id, q);
+  const composantes = new Map(lecture.composantesRows.map(c => [c.ecriture_id, c]));
+  const exercices = new Map<string, ExerciceFiscalLot>();
+  for (const x of lecture.exercicesRows) if ((!perimetre || perimetre.has(x.lot_id)) && !exercices.has(x.lot_id)) exercices.set(x.lot_id, x);
+  const lots = lecture.lotsRows.filter(l => !perimetre || perimetre.has(l.id));
+  const biensInclus = bien && !entite ? new Set([bien]) : biensDuPerimetre(lecture.lotsRows as { id: string; bien_id: string }[], perimetre, bien);
+  const pieces = lecture.ecritures.filter(e => {
+    const lot = e.lot_id ?? qualifications.get(e.contre_ecriture_de ?? e.id ?? "")?.lot_id;
+    return dansPerimetreFinancier(lot, e.bien_id, perimetre, biensInclus);
+  });
+  const taxeFonciereARattacher = Boolean(perimetre) && lecture.ecritures.some(e => e.categorie === "Taxe foncière" && !e.lot_id && !e.bien_id && !qualifications.get(e.contre_ecriture_de ?? e.id ?? "")?.lot_id);
+  const recap = recapitulatifFiscal(pieces, annee, { qualifications, composantes, exercices, exigerPerimetre: true });
+  return { qualifications, composantes, exercices, lots, biensInclus, pieces, taxeFonciereARattacher, recap };
+}
+
+export type RecapitulatifDuBien = { bienId: string; lots: LotFiscal[]; recap: RecapitulatifFiscal };
+
+/**
+ * La 2044 se remplit immeuble par immeuble : le même calcul, refait sur les pièces et les exercices des lots de chaque bien.
+ * Une pièce est rangée au bien de son lot (ou du lot de sa qualification), sinon au bien que porte la vue `journal_par_bien`.
+ * Une pièce sans bien connu reste « à qualifier » dans le récapitulatif global : la fiche n'est alors pas produite.
+ */
+export function recapitulatifsParBien(assemblage: LivreFiscalAssemble, lotsRows: LotFiscal[], annee: number): RecapitulatifDuBien[] {
+  const bienDuLot = new Map(lotsRows.map(l => [l.id, l.bien_id]));
+  const bienDe = (e: PieceFiscale) => {
+    const lot = e.lot_id ?? assemblage.qualifications.get(e.contre_ecriture_de ?? e.id ?? "")?.lot_id;
+    return (lot ? bienDuLot.get(lot) : null) ?? e.bien_id ?? null;
+  };
+  const biens = new Set<string>();
+  for (const l of assemblage.lots) if (l.bien_id) biens.add(l.bien_id);
+  for (const e of assemblage.pieces) { const b = bienDe(e); if (b) biens.add(b); }
+  return [...biens].map(bienId => {
+    const lots = assemblage.lots.filter(l => l.bien_id === bienId);
+    const exercices = new Map([...assemblage.exercices].filter(([lot]) => bienDuLot.get(lot) === bienId));
+    const pieces = assemblage.pieces.filter(e => bienDe(e) === bienId);
+    const recap = recapitulatifFiscal(pieces, annee, { qualifications: assemblage.qualifications, composantes: assemblage.composantes, exercices, exigerPerimetre: true });
+    return { bienId, lots, recap };
+  });
+}

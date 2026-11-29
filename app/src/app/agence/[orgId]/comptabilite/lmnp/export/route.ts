@@ -1,4 +1,5 @@
 // LMNP AU RÉEL — export CSV pour le comptable (29/11/2026). Propriétaire direct seul ; mêmes chiffres que l'écran.
+import { lireAnneeExercice } from "@/lib/annee-exercice";
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis } from "@/lib/ged";
 import { calculerLmnp } from "@/lib/lmnp/calcul";
@@ -13,8 +14,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ orgId: string }
   if (!estProprietaire || traverseeLectureSeule) return new Response("Accès refusé.", { status: 403, headers: entetes });
   const params = new URL(req.url).searchParams;
   const anneeCourante = Number(aujourdhuiParis().slice(0, 4));
-  const demandee = Number(params.get("annee"));
-  const annee = Number.isInteger(demandee) && demandee >= 2000 && demandee <= anneeCourante ? demandee : anneeCourante;
+  const demandee = lireAnneeExercice(params.get("annee"));
+  const annee = demandee !== null && demandee >= 2000 && demandee <= anneeCourante ? demandee : anneeCourante;
   const convention = params.get("jours") === "360" ? "annee_360" : "jours_exacts";
   const detenteurs = await lireDetenteurs(supabase, orgId);
   const personne = detenteurs?.find(d => d.id === params.get("personne")) ?? null;

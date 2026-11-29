@@ -1,3 +1,4 @@
+import { lireAnneeExercice } from "@/lib/annee-exercice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -30,8 +31,8 @@ export default async function PageLmnp({ params, searchParams }: {
   if (!estProprietaire) notFound();
   const base = baseEspace(orgId, estProprietaire);
   const anneeCourante = Number(aujourdhuiParis().slice(0, 4));
-  const demandee = Number(recherche.annee);
-  const annee = Number.isInteger(demandee) && demandee >= 2000 && demandee <= anneeCourante ? demandee : anneeCourante;
+  const demandee = lireAnneeExercice(recherche.annee);
+  const annee = demandee !== null && demandee >= 2000 && demandee <= anneeCourante ? demandee : anneeCourante;
   const convention: ConventionJours = recherche.jours === "360" ? "annee_360" : "jours_exacts";
 
   const detenteurs = await lireDetenteurs(supabase, orgId);

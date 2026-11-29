@@ -2,6 +2,7 @@
 // LMNP AU RÉEL — enregistrer ou retirer une immobilisation du registre (29/11/2026).
 // L'écriture passe par les fonctions de la base (20261129120000), qui revérifient tout : droits, détention, dates,
 // terrain sans durée. Ici on lit seulement la saisie et on rend un message clair.
+import { lireAnneeExercice } from "@/lib/annee-exercice";
 import { revalidatePath } from "next/cache";
 import { verifierGerant } from "@/lib/ged-acces";
 import { sansJargon } from "@/lib/erreurs";
@@ -98,8 +99,8 @@ export async function enregistrerReportsLmnp(orgId: string, personne: string, an
 export async function enregistrerChargeActiviteLmnp(orgId: string, _etat: EtatRegistreLmnp, f: FormData): Promise<EtatRegistreLmnp> {
   const { supabase, autorise } = await acces(orgId);
   if (!autorise) return { erreur: "Accès refusé." };
-  const id = texte(f, "id"), personne = texte(f, "personne"), annee = Number(texte(f, "annee"));
-  if (!UUID.test(id) || !UUID.test(personne) || !Number.isInteger(annee)) return { erreur: "Formulaire incomplet : rechargez la page." };
+  const id = texte(f, "id"), personne = texte(f, "personne"), annee = lireAnneeExercice(texte(f, "annee"));
+  if (!UUID.test(id) || !UUID.test(personne) || annee === null) return { erreur: "Formulaire incomplet : rechargez la page." };
   const libelle = texte(f, "libelle");
   if (libelle.length < 2 || libelle.length > 200) return { erreur: "Indiquez une désignation (2 à 200 caractères)." };
   const montant = lireMontantAvecEspaces(f.get("montant"));

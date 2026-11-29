@@ -719,6 +719,7 @@ function FormulairePartiel({
         Tant que le terme n’est pas soldé, le locataire reçoit un <b>reçu</b>, pas une
         quittance.
       </p>
+      <p className="w-full text-xs text-muted-foreground">Ce bouton enregistre un virement. Pour la CAF, utilisez la saisie des loyers du bail et choisissez le mois concerné.</p>
       {etat.erreur && (
         <p className="w-full text-xs text-destructive" role="alert">
           {etat.erreur}

@@ -198,8 +198,10 @@ describe("W30 à W32 — attestation de loyer et dossier de préparation CAF", (
       ],
     }), "org", "b1")).document;
     const texte = texteDe(document.html);
-    expect(texte.includes("versé par le locataire : 390,00")).toBe(true);
-    expect(texte.includes("Dont aide au logement versée par la CAF : 210,00")).toBe(true);
+    expect(texte).toContain("Total reçu : 600,00");
+    expect(texte).toContain("part versée par le locataire : 390,00");
+    expect(texte).toContain("répartition selon l’ordre d’enregistrement — à vérifier");
+    expect(texte.includes("aide au logement versée par la CAF (tiers payant) : 210,00")).toBe(true);
   });
 
   it.each(["attestation_loyer", "attestation_caf"] as const)("W30 — %s : en-tête « Contrat n° », sans sous-titre « Dossier de location »", async (code) => {

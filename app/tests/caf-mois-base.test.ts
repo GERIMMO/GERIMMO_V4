@@ -1,0 +1,93 @@
+import { readFileSync } from "node:fs";
+import { Client } from "pg";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { verifierBaseDeTest } from "./garde-base";
+
+const url = process.env.SUPABASE_DB_URL;
+verifierBaseDeTest(url);
+const nom = "20261129102500_mois_versement_caf";
+const oct = "2026-10-01";
+const nov = "2026-11-01";
+
+describe.skipIf(!url)("versements CAF et quittances, sur la base fictive", () => {
+  let db: Client;
+  let org: string, bail: string;
+  beforeAll(async () => { db = new Client({ connectionString: url }); await db.connect(); });
+  afterAll(async () => { await db?.end(); });
+  beforeEach(async () => {
+    await db.query("begin");
+    org = (await db.query(`insert into organizations(name,type,status,essai_fin)
+      values('Recette CAF fictive','proprietaire_direct','essai',public.aujourdhui_paris()+30) returning id`)).rows[0].id;
+    const bien = (await db.query("insert into biens(organization_id,nom,type,address_line1,postal_code,city) values($1,'Chêne fictif','appartement','1 rue fictive','75001','Paris') returning id", [org])).rows[0].id;
+    const lot = (await db.query("insert into lots(organization_id,bien_id,nom) values($1,$2,'Logement fictif') returning id", [org, bien])).rows[0].id;
+    const locataire = (await db.query("insert into persons(organization_id,nom) values($1,'Locataire fictif') returning id", [org])).rows[0].id;
+    bail = (await db.query(`insert into baux(organization_id,lot_id,locataire_principal,etat,date_debut,loyer_hc,charges)
+      values($1,$2,$3,'actif',$4,560,40) returning id`, [org, lot, locataire, oct])).rows[0].id;
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
+      values($1,$2,$3,560,40,600,$3),($1,$2,$4,500,100,600,$4)`, [org, bail, oct, nov]);
+  });
+  afterEach(async () => { await db.query("rollback"); });
+  async function verser(montant: number, date: string, mode: string, mois?: string) {
+    return (await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement,mode,mois_caf)
+      values($1,$2,$3,$4,$5,$6) returning id`, [org, bail, montant, date, mode, mois ?? null])).rows[0].id as string;
+  }
+  async function couverts() {
+    return (await db.query("select montant_couvert::float8 as montant from public.etat_loyers_bail_brut($1)", [bail])).rows.map(r => r.montant);
+  }
+
+  it("garde le virement de novembre sur novembre et ajoute 210 € CAF au seul mois d’octobre", async () => {
+    await verser(390, oct, "virement");
+    await verser(390, nov, "virement");
+    await verser(210, "2026-11-05", "caf", oct);
+    expect(await couverts()).toEqual([600, 390]);
+    const { rows } = await db.query(`select q.est_quittance, q.montant::float8 as montant from quittances q
+      join appels_loyer a on a.id=q.appel_id where q.bail_id=$1 order by a.periode`, [bail]);
+    expect(rows).toEqual([{ est_quittance: true, montant: 600 }, { est_quittance: false, montant: 390 }]);
+    await db.query("select set_config('request.jwt.claims','{\"role\":\"service_role\"}',true)");
+    const { rows: [doc] } = await db.query(`select public.quittance_document(q.id) as source from quittances q
+      join appels_loyer a on a.id=q.appel_id where q.bail_id=$1 and a.periode=$2`, [bail, oct]);
+    expect(doc.source.encaissements.filter((e: { mode: string }) => e.mode === "caf")).toEqual([
+      expect.objectContaining({ date_paiement: "2026-11-05", mois_caf: oct, montant: 210 }),
+    ]);
+    expect(doc.source.encaissements[0]).not.toHaveProperty("mois_caf");
+  });
+
+  it("garde l’aide de novembre sur novembre, y compris quand octobre reste dû, sans fausse ventilation fiscale", async () => {
+    const caf = await verser(210, "2026-11-05", "caf", nov);
+    expect(await couverts()).toEqual([0, 210]);
+    const virement = await verser(600, "2026-11-06", "virement");
+    expect(await couverts()).toEqual([600, 210]);
+    const { rows } = await db.query(`select x.encaissement_id, c.loyer_hc::float8, c.charges::float8, c.non_ventile::float8
+      from public.ecritures x join public.fiscal_encaissements_composantes c on c.ecriture_id=x.id
+      where x.encaissement_id in ($1,$2)`, [caf, virement]);
+    expect(rows).toHaveLength(2);
+    expect(rows).toEqual(expect.arrayContaining([
+      { encaissement_id: caf, loyer_hc: 175, charges: 35, non_ventile: 0 },
+      { encaissement_id: virement, loyer_hc: 560, charges: 40, non_ventile: 0 },
+    ]));
+  });
+
+  it("refuse de défaire le calcul dès qu’une quittance repose sur un mois CAF confirmé", async () => {
+    await verser(210, "2026-11-05", "caf", nov);
+    await db.query("savepoint retour");
+    await expect(db.query(readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8")))
+      .rejects.toThrow(/Retour refusé/);
+    await db.query("rollback to retour");
+    expect(await couverts()).toEqual([0, 210]);
+  });
+
+  it("refuse une nouvelle aide sans mois et conserve l’imputation d’une aide historique après retour et rejeu", async () => {
+    await db.query("savepoint saisie");
+    await expect(verser(210, "2026-11-05", "caf")).rejects.toThrow(/Choisissez le mois/);
+    await db.query("rollback to saisie");
+    await db.query("savepoint autre_echeance");
+    await expect(verser(210, "2026-11-05", "caf", "2026-09-01")).rejects.toThrow(/échéance due de ce bail/);
+    await db.query("rollback to autre_echeance");
+    await db.query(readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8"));
+    const historique = await verser(210, "2026-11-05", "caf");
+    await db.query(readFileSync(`supabase/migrations/${nom}.sql`, "utf8"));
+    await db.query(readFileSync(`supabase/migrations/${nom}.sql`, "utf8"));
+    expect(await couverts()).toEqual([210, 0]);
+    expect((await db.query("select mois_caf from encaissements where id=$1", [historique])).rows[0].mois_caf).toBeNull();
+  });
+});

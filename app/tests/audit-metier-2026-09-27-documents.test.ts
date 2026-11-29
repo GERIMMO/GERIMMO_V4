@@ -129,6 +129,32 @@ describe("quittance : les versements qui ont couvert CE terme", () => {
     ]);
   });
 
+  it("les 210 € CAF reçus en novembre complètent uniquement le terme d’octobre", () => {
+    const termes = [
+      { id: "oct", periode: "2026-10-01", montant_du: 600 },
+      { id: "nov", periode: "2026-11-01", montant_du: 600 },
+    ];
+    const paiements = [
+      { date_paiement: "2026-10-01", mode: "virement", montant: 390 },
+      { date_paiement: "2026-11-01", mode: "virement", montant: 390 },
+      { date_paiement: "2026-11-05", mode: "caf", montant: 210, mois_caf: "2026-10-01" },
+    ];
+    expect(versementsDuTerme(termes, paiements, "oct")).toEqual([
+      { date: "2026-10-01", mode: "virement", montant: 390 },
+      { date: "2026-11-05", mode: "caf", montant: 210 },
+    ]);
+    expect(versementsDuTerme(termes, paiements, "nov")).toEqual([
+      { date: "2026-11-01", mode: "virement", montant: 390 },
+    ]);
+  });
+
+  it("l’aide d’un autre mois et un excédent CAF ne soldent pas le terme le plus ancien", () => {
+    const termes = [{ id: "oct", periode: "2026-10-01", montant_du: 600 }, { id: "nov", periode: "2026-11-01", montant_du: 600 }];
+    const paiements = [{ date_paiement: "2026-11-05", mode: "caf", montant: 630, mois_caf: "2026-11-01" }];
+    expect(versementsDuTerme(termes, paiements, "oct")).toEqual([]);
+    expect(versementsDuTerme(termes, paiements, "nov")).toEqual([{ date: "2026-11-05", mode: "caf", montant: 600 }]);
+  });
+
   function donnees(sur: Partial<DonneesQuittance> = {}): DonneesQuittance {
     return {
       estQuittance: true,

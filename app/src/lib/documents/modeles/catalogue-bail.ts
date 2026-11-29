@@ -1,4 +1,4 @@
-import { partsVersements, versementsDuTerme } from "./quittance";
+import { MENTION_CAF_HISTORIQUE, partsVersements, resumeVersementsCaf, versementsDuTerme } from "./quittance";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Fusion, assemblerPage, cadreSignature, blocSignatureEmetteur, cartouches, enTete, faitA, faitALaSignature, section, tableau, titre, eur, nombreFr, pointFinal, facultatif, ouNeant, echapper, formaterDateFr, moisEnToutesLettres } from "../gabarit";
 import { CATALOGUE_DOCUMENTS } from "../catalogue";
@@ -174,7 +174,7 @@ export async function assemblerComplementBail(code: typeof CODES_COMPLEMENTS_BAI
         <p>${caf ? "Caisse concernée" : "Destinataire"} : ${opt("destinataire","organisme ou destinataire")}${pointFinal(options.destinataire)}</p>
         <p>${caf ? "Ce récapitulatif reprend" : "Cette attestation décrit"} les conditions du bail ; les paiements effectifs sont justifiés par les quittances ou reçus.</p>`;
       const paiements = await lireLignes(supabase.from("encaissements")
-        .select("date_paiement, mode, montant, created_at").eq("organization_id", orgId)
+        .select("date_paiement, mode, montant, created_at, mois_caf").eq("organization_id", orgId)
         .eq("bail_id", bailId).lte("date_paiement", aujourdhui));
       if (paiements.some((p) => p.mode === "caf")) {
         const periode = `${aujourdhui.slice(0, 7)}-01`;
@@ -187,14 +187,13 @@ export async function assemblerComplementBail(code: typeof CODES_COMPLEMENTS_BAI
             appels.map((a) => ({ id: texte(a.id), periode: texte(a.periode), montant_du: montant(a.montant_du) })),
             paiements.map((p) => ({
               date_paiement: texte(p.date_paiement), mode: texte(p.mode) || null,
-              montant: montant(p.montant), created_at: texte(p.created_at),
+              montant: montant(p.montant), created_at: texte(p.created_at), mois_caf: texte(p.mois_caf) || null,
             })),
             texte(terme.id),
           ));
           if (parts.caf > 0) {
             contenu += `<p>Encaissements imputés au terme ${deElide(moisEnToutesLettres(periode))} au ${formaterDateFr(aujourdhui)} :
-              Total reçu : ${eur(parts.locataire + parts.caf)}.<br>Montant versé par le locataire : ${eur(parts.locataire)}.<br>
-              Dont aide au logement versée par la CAF : ${eur(parts.caf)}.</p>`;
+              ${resumeVersementsCaf(parts)}.</p>${parts.historique ? `<p>${MENTION_CAF_HISTORIQUE}.</p>` : ""}`;
           }
         }
       }

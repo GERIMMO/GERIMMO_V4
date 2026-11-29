@@ -4,7 +4,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { Client } from "pg";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 import { baseApiFictive } from "./local/base-api-fictive";
-import { appelerTermeNonEchu, creerEspaceLot61, creerLocataireLot61 } from "./local/lot61-locataires";
+import { creerEspaceLot61, creerLocataireLot61 } from "./local/lot61-locataires";
 
 // Le parcours vérifie les paiements et les documents. Les deux sessions sont
 // ouvertes auprès de l’API fictive, avec les mêmes cookies que le site.
@@ -49,15 +49,13 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
       [compteBailleur, emailBailleur, motDePasseBailleur]);
     await db.query(`insert into memberships(organization_id,account_id,role)
       values($1,$2,'proprietaire_direct')`, [espace.org, compteBailleur]);
-    await appelerTermeNonEchu(db, espace, locataire.bail, 0);
-
-    await db.query(`update appels_loyer set date_echeance=public.aujourdhui_paris()-1, loyer_hc=560, charges=40, montant_du=600
-      where bail_id=$1`, [locataire.bail]);
-    await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement,mode)
-      values($1,$2,210,public.aujourdhui_paris(),'caf')`, [espace.org, locataire.bail]);
-    const { rows: [{ jour, hier }] } = await db.query(
-      "select public.aujourdhui_paris()::text as jour, (public.aujourdhui_paris()-1)::text as hier",
+    const { rows: [{ jour, hier, octobre, novembre }] } = await db.query(
+      `select public.aujourdhui_paris()::text as jour, (public.aujourdhui_paris()-1)::text as hier,
+              (date_trunc('month',public.aujourdhui_paris()) - interval '1 month')::date::text as octobre,
+              date_trunc('month',public.aujourdhui_paris())::date::text as novembre`,
     );
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
+      values($1,$2,$3,560,40,600,$3),($1,$2,$4,560,40,600,$4)`, [espace.org, locataire.bail, octobre, novembre]);
 
     const bailleur = await contexteBailleur.newPage();
     await sansSyntheseAlertes(bailleur);
@@ -65,12 +63,33 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
     await ouvrirSession(contexteBailleur, baseURL, emailBailleur, motDePasseBailleur);
     await bailleur.goto(ficheBail);
     const alerte = bailleur.locator("details").filter({ has: bailleur.getByText(/Impayé avec versement CAF enregistré/, { exact: false }) }).last();
+    const saisie = bailleur.locator("form").filter({ has: bailleur.getByLabel("Payé par", { exact: true }) });
+    const enregistrer = async (date: string, montant: string, mode: "caf" | "virement", mois?: string) => {
+      await saisie.getByLabel("Montant (€)", { exact: true }).fill(montant);
+      await saisie.getByLabel("Date", { exact: true }).fill(date);
+      await saisie.getByLabel("Payé par", { exact: true }).selectOption(mode);
+      if (mois) await saisie.getByLabel("Mois concerné", { exact: true }).selectOption(mois);
+      await saisie.getByRole("button", { name: "Encaisser", exact: true }).click();
+    };
+    await expect(alerte).toHaveCount(0);
+    await saisie.getByLabel("Payé par", { exact: true }).selectOption("caf");
+    const mois = saisie.getByLabel("Mois concerné", { exact: true });
+    await expect(mois).toBeVisible();
+    await expect(mois).toHaveJSProperty("required", true);
+    await enregistrer(jour, "210", "caf", octobre);
+    await expect.poll(async () => (await db.query(
+      "select mode, montant::float8, mois_caf::text from encaissements where bail_id=$1", [locataire.bail],
+    )).rows).toEqual([{ mode: "caf", montant: 210, mois_caf: octobre }]);
     await expect(alerte).toBeVisible();
     await alerte.getByRole("checkbox").check();
     if (jour < "2027-01-01") {
       await alerte.getByLabel(/Loyer mensuel et charges après déduction/).fill("390");
     }
+    await expect(alerte.getByLabel("Dette restante en euros").first()).toHaveValue("390,00");
     await alerte.getByLabel("Date du solde 1").fill(hier);
+    // Éviter un repère en double si la veille est aussi la date du deuxième terme.
+    const retirerSecond = alerte.getByRole("button", { name: "Retirer le solde 2" });
+    if (await retirerSecond.count()) await retirerSecond.click();
     await alerte.getByLabel("Dette restante en euros").fill("800");
     await expect(alerte.getByText(/Signalez vous-même l’impayé à votre caisse/)).toBeVisible();
     for (const width of [390, 768, 1440]) {
@@ -82,16 +101,19 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
     const paiements = `/locataire/${espace.org}/loyers`;
     await ouvrirSession(page.context(), baseURL, locataire.email, locataire.mot);
     await page.goto(paiements);
-    await expect(page.getByText(/Dont aide au logement versée par la CAF : 210,00/)).toBeVisible();
+    await expect(page.getByText(/aide au logement versée par la CAF \(tiers payant\) : 210,00/)).toBeVisible();
+    const octobreId = async () => (await db.query(
+      "select q.id from quittances q join appels_loyer a on a.id=q.appel_id where q.bail_id=$1 and a.periode=$2", [locataire.bail, octobre],
+    )).rows[0].id as string;
     const ouvrirDocument = async () => {
-      const lien = page.locator('a[href^="/quittance/"]');
+      const lien = page.locator(`a[href="/quittance/${await octobreId()}"]`).first();
       await expect(lien).toBeVisible();
       const href = await lien.getAttribute("href");
       if (!href) throw new Error("Le lien du document est absent.");
       const document = await page.context().newPage();
       await document.goto(href);
       await expect(document.frameLocator("iframe[srcdoc]").locator("body"))
-        .toContainText("Dont aide au logement versée par la CAF");
+        .toContainText("aide au logement versée par la CAF (tiers payant)");
       return document;
     };
     const style = "nextjs-portal { display: none !important; }";
@@ -110,12 +132,23 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
       }
       await document.close();
     };
-    await capturerDocument(await ouvrirDocument(), "recu");
+    const recu = await ouvrirDocument();
+    await expect(recu.frameLocator("iframe[srcdoc]").locator("body")).toContainText("aucun versement du locataire");
+    await capturerDocument(recu, "recu");
 
-    await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement,mode)
-      values($1,$2,390,public.aujourdhui_paris(),'virement')`, [espace.org, locataire.bail]);
+    const totalEncaissements = async () => (await db.query(
+      "select count(*)::int as n from encaissements where bail_id=$1", [locataire.bail],
+    )).rows[0].n;
+    await enregistrer(octobre, "390", "virement");
+    await expect.poll(totalEncaissements).toBe(2);
+    await enregistrer(novembre, "390", "virement");
+    await expect.poll(totalEncaissements).toBe(3);
+    const { rows: termes } = await db.query(
+      "select periode::text, montant_couvert::text from public.etat_loyers_bail_brut($1)", [locataire.bail],
+    );
+    expect(termes).toEqual([{ periode: octobre, montant_couvert: "600.00" }, { periode: novembre, montant_couvert: "390.00" }]);
     await page.goto(paiements);
-    await expect(page.getByText(/Versé par le locataire : 390,00/)).toBeVisible();
+    await expect(page.getByText(/part versée par le locataire : 390,00/)).toBeVisible();
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);

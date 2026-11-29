@@ -1,4 +1,5 @@
 import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges";
+import { MENTION_CAF_HISTORIQUE, resumeVersementsCaf, type partsVersements } from "@/lib/documents/modeles/quittance";
 import { disponibilitesQuittances, manquantsEmetteurQuittance } from "@/lib/quittance-conforme";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -106,7 +107,7 @@ export default async function PagePaiementsLocataire(
     charges?: number | null;
     prorata?: boolean | null;
   }[];
-  const versements = new Map<string, { caf: number; locataire: number }>();
+  const versements = new Map<string, ReturnType<typeof partsVersements>>();
   const disponibilites = await disponibilitesQuittances(supabase, lignesLoyer.map(l => l.quittance_id),
     (id, parts) => versements.set(id, parts));
   const partsDuTerme = (id: string | null) => id ? versements.get(id) : undefined;
@@ -365,8 +366,8 @@ export default async function PagePaiementsLocataire(
                       </span>
                       {parts && parts.caf > 0 && (
                         <span className="block text-[13px] text-muted-foreground">
-                          <span className="block">Versé par le locataire : {eur(parts.locataire)}</span>
-                          <span className="block">Dont aide au logement versée par la CAF : {eur(parts.caf)}</span>
+                          <span className="block">{resumeVersementsCaf(parts)}</span>
+                          {parts.historique && <span className="block">{MENTION_CAF_HISTORIQUE}</span>}
                         </span>
                       )}
                     </span>

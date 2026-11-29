@@ -70,6 +70,7 @@ export type DonneesQuittanceDocument = {
     mode: string | null;
     montant: number | string;
     created_at: string | null;
+    mois_caf?: string | null;
   }[];
   vue_gestionnaire: boolean;
 };

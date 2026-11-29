@@ -471,7 +471,7 @@ export async function ajouterEncaissement(
   if (erreurAvant) return { erreur: sansJargon(erreurAvant.message), valeurs };
 
   // D04 (2) : le montant est-il plausible au regard du dû ? Sans terme appelé, le terme est celui du bail.
-  const termes = (lignesAvant ?? []) as LigneTerme[];
+  const termes = (lignesAvant ?? []) as (LigneTerme & { periode: string })[];
   let termeDuBail = 0;
   if (termes.length === 0) {
     const { data: bail } = await supabase
@@ -481,6 +481,10 @@ export async function ajouterEncaissement(
       .eq("organization_id", orgId)
       .maybeSingle();
     termeDuBail = Math.round(Number(bail?.loyer_hc ?? 0) * 100 + Number(bail?.charges ?? 0) * 100) / 100;
+  }
+  const moisCaf = mode === "caf" ? String(formData.get("mois_caf") ?? "").trim() : null;
+  if (mode === "caf" && (!moisCaf || !termes.some(terme => terme.periode === moisCaf && Number(terme.montant_du) > 0))) {
+    return { erreur: "Choisissez le mois couvert par le versement CAF parmi les échéances du bail.", valeurs };
   }
   const verdict = evaluerEncaissement(montant, termes, termeDuBail);
   if (verdict.confirmationRequise && !confirmationDonnee(formData.get(CHAMP_CONFIRMATION_MONTANT), montant)) {
@@ -493,6 +497,7 @@ export async function ajouterEncaissement(
     montant,
     date_paiement: date ?? undefined,
     mode,
+    mois_caf: moisCaf,
     note,
     cle_envoi: cle,
   });

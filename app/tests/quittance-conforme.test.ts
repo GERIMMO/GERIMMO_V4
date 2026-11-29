@@ -57,11 +57,23 @@ describe("le document conforme délivré au locataire", () => {
     });
     d.appels[0].montant_du = d.montant_du;
     const { html } = assemblerQuittanceDelivree(d);
-    expect(html.includes("Versé par le locataire")).toBe(true);
-    expect(html.includes("Dont aide au logement versée par la CAF")).toBe(true);
-    expect(html).toMatch(/Versé par le locataire.*390,00/);
-    expect(html).toMatch(/Dont aide au logement versée par la CAF.*210,00/);
+    expect(html).toContain("Total reçu");
+    expect(html).toContain("répartition selon l’ordre d’enregistrement — à vérifier");
+    expect(html).toMatch(/part versée par le locataire.*390,00/);
+    expect(html).toMatch(/aide au logement versée par la CAF \(tiers payant\).*210,00/);
     expect(html).not.toMatch(/déclare avoir reçu de\s+.*600,00/);
+  });
+
+  it("ne déclare aucun versement du locataire pour un reçu composé uniquement de l’aide", () => {
+    const d = quittanceDocumentComplete({
+      est_quittance: false, montant: 210, montant_du: 600,
+      encaissements: [{ date_paiement: "2026-09-05", montant: 210, mode: "caf", created_at: null, mois_caf: "2026-09-01" }],
+    });
+    d.appels[0].montant_du = 600;
+    const { html } = assemblerQuittanceDelivree(d);
+    expect(html).toContain("aucun versement du locataire");
+    expect(html).toMatch(/Total reçu.*210,00/);
+    expect(html).not.toContain("répartition selon l’ordre d’enregistrement");
   });
 
   it("agence : l'émetteur, son adresse, son SIRET et sa carte professionnelle ; le bailleur « représenté par »", () => {

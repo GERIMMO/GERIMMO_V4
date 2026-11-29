@@ -14,4 +14,8 @@ Relecture de `8f2e6178` et de l’inventaire `preuves/routes-source.csv` de l’
 | `/nouveau-mot-de-passe` | Véritable session de récupération non essayée dans le balayage | La demande fictive de récupération ouvre une session qui autorise le formulaire. Une visite ordinaire applique la garde. |
 | `/quittance/[quittanceId]` | Référence périmée dans la matrice | Les deux 404 du balayage utilisaient la même référence. Le rapport a par ailleurs lu une quittance créée pour Acacias. Rejouer avec une quittance issue du jeu de recette actuel. |
 
-Les consultations de code ci-dessus n’établissent pas de nouveau défaut de ces routes. Les variantes d’accès à confirmer séparément sont le retrait d’un mandat du portefeuille, un tiers délégué et un accès provisoire de supervision. Le dépôt contient déjà les scénarios navigateur « artisan refusé » dans `decision-artisan-motifs.spec.ts` et « ancien locataire » dans `lot61-espace-locataire.spec.ts`.
+Les consultations de code ci-dessus n’établissent pas de nouveau défaut. Le contrôle des droits dans `app/e2e/import-patrimoine.spec.ts` couvre le tiers délégué (un agent à portefeuille limité), le retrait de son mandat pendant la même session et la révocation d’un relais de supervision après validation du second facteur.
+
+Deux contrôles de droit existants restent recensés ici : l’artisan refusé dans `app/e2e/decision-artisan-motifs.spec.ts:21` et l’ancien locataire dans `app/e2e/lot61-espace-locataire.spec.ts:157`.
+
+Le scénario d’archive demande puis télécharge depuis « Mes données personnelles » le ZIP d’un compte fictif avec un logement en nom propre et un logement en SCI. Il vérifie les détentions, la présence de l’original de la facture et la conservation de la pièce personnelle dans l’archive générale uniquement. Un test séparé couvre les pièces de mandat, les photos d’état des lieux et l’omission des dossiers facultatifs au-delà des limites ZIP.

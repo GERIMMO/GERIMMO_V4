@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { useFormStatus } from "react-dom";
 import { importerParc, type EtatImport } from "@/app/actions/import-parc";
-import { COLONNES } from "@/lib/import-parc";
+import { COLONNES, lireCsv } from "@/lib/import-parc";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { ChampFichier } from "@/components/champ-fichier";
@@ -21,6 +21,9 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
   const base = useId();
   const [edition, ouvrirEdition] = useState<{ ligne: number; apercu: EtatImport }>();
   const ligneEnEdition = edition?.apercu === etat ? edition.ligne : undefined;
+
+  const csv = ligneEnEdition && etat.contenu ? lireCsv(etat.contenu) : undefined;
+  const ligneEditee = ligneEnEdition && csv && "lignes" in csv ? csv.lignes[ligneEnEdition - 1] : undefined;
 
   const resultats = etat.resultats ?? [];
   const ok = resultats.filter((r) => r.statut === "ok");
@@ -46,11 +49,6 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
             </p>
           )}
         </div>
-
-        {/* Le contenu voyage avec le formulaire : « Importer » ne doit pas
-            exiger de redéposer le fichier qu'on vient de contrôler. */}
-        {etat.contenu && <input type="hidden" name="contenu" value={etat.contenu} />}
-        {etat.fichier && <input type="hidden" name="nom_fichier" value={etat.fichier} />}
 
         <div className="flex flex-wrap items-center gap-2">
           <EnvoiImport classe="btn-secondaire" enCoursTexte="Lecture…">
@@ -98,6 +96,9 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
                 : `${erreurs.length} ligne${erreurs.length > 1 ? "s" : ""} à corriger avant d’importer — les autres passeront.`}
           </p>
 
+          {etat.correspondancesIndisponibles && (
+            <p className="text-sm">Le parc existant n’a pas pu être comparé au fichier. Vérifiez les rattachements après l’import.</p>
+          )}
           {doublons > 0 && (
             <p className="text-sm">{doublons} {doublons === 1 ? "ligne identique écartée" : "lignes identiques écartées"}.</p>
           )}
@@ -115,9 +116,10 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
             {resultats.map((r) => {
               const contenu = (
                 <>
-                  <span className="min-w-0 flex-1">
+                  <span className={`min-w-0 flex-1 ${apresBascule ? "" : "basis-full sm:basis-auto"}`}>
                     <b className="block break-words">{r.message}</b>
                     <small className="block tabular-nums">Ligne {r.ligne}</small>
+                    {r.existant && <small className="block">{r.existant === "lot" ? "Lot existant" : "Bien existant"}</small>}
                   </span>
                   <span className={`puce shrink-0 ${r.statut === "ok" ? "puce-loue" : "puce-rouge"}`}>
                     {r.statut === "ok" ? (apresBascule ? "importée" : "prête") : r.statut === "doublon" ? "doublon" : "à corriger"}
@@ -149,24 +151,26 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
                       )}
                     </div>
                   )}
-                  {ligneEnEdition === r.ligne && etat.lignes && (
-                    <fieldset className="grid gap-3 p-3 sm:grid-cols-2">
-                      <legend>Modifier la ligne {r.ligne}</legend>
-                      {COLONNES.map(([cle, libelle]) => (
-                        <label key={cle} className="grid gap-1 text-sm">
-                          {libelle}
-                          <input
-                            className="w-full rounded border bg-background p-2"
-                            name={`correction-${cle}`}
-                            form={`${base}-import`}
-                            defaultValue={etat.lignes?.[r.ligne - 1]?.[cle]}
-                          />
-                        </label>
-                      ))}
-                      <button type="submit" form={`${base}-import`} name="corriger" value={r.ligne} disabled={enCours} className="btn-secondaire">
-                        Contrôler la correction
-                      </button>
-                    </fieldset>
+                  {ligneEnEdition === r.ligne && ligneEditee && (
+                    <form data-saisie-confirmee action={action}>
+                      <input type="hidden" name="corriger" value={r.ligne} />
+                      <fieldset className="grid gap-3 p-3 sm:grid-cols-2">
+                        <legend>Modifier la ligne {r.ligne}</legend>
+                        {COLONNES.map(([cle, libelle]) => (
+                          <label key={cle} className="grid gap-1 text-sm">
+                            {libelle}
+                            <input
+                              className="w-full rounded border bg-background p-2"
+                              name={`correction-${cle}`}
+                              defaultValue={ligneEditee[cle]}
+                            />
+                          </label>
+                        ))}
+                        <EnvoiImport classe="btn-secondaire" enCoursTexte="Contrôle…" disabled={enCours}>
+                          Contrôler la correction
+                        </EnvoiImport>
+                      </fieldset>
+                    </form>
                   )}
                 </li>
               );

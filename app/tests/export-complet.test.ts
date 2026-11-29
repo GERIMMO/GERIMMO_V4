@@ -137,7 +137,7 @@ describe("préparation de l'archive", () => {
 
   it("range les pièces et l’historique daté des deux patrimoines dans leurs logements", async () => {
     const b = fausseBase({
-      fichiers: ["bail.pdf", "annexe.pdf", "justificatif.pdf"].map((nom) => ({ chemin: `${ORG}/${nom}`, taille: 3 })),
+      fichiers: ["bail.pdf", "annexe.pdf", "justificatif.pdf", "mandat.pdf", "photo.jpg", "piece-personnelle.pdf"].map((nom) => ({ chemin: `${ORG}/${nom}`, taille: 3 })),
       tables: {
         organizations: [{ id: ORG, name: "Espace fictif", trial_ends_at: "2026-11-01" }],
         lots: [{ id: "lot1", bien_id: "bien1", nom: "Acacias" }, { id: "lot2", bien_id: "bien2", nom: "Mimosas" }],
@@ -148,13 +148,21 @@ describe("préparation de l'archive", () => {
           { lot_id: "lot2", person_id: "sci", date_debut: "2025-09-01" },
         ],
         persons: [{ id: "nom", nom: "Dupont" }, { id: "sci", nom: "SCI Fictive" }, { id: "loc", nom: "Locataire fictif" }],
-        documents: ["bail.pdf", "annexe.pdf", "justificatif.pdf"].map((nom, i) => ({
+        documents: ["bail.pdf", "annexe.pdf", "justificatif.pdf", "mandat.pdf", "photo.jpg", "piece-personnelle.pdf"].map((nom, i) => ({
           id: `doc${i + 1}`, storage_path: `${ORG}/${nom}`, created_at: "2025-09-01",
+          type: i === 5 ? "piece_identite" : "autre",
         })),
         bail_signature_circuits: [{ bail_id: "bail1", annexes: [{ id: "doc2" }] }],
+        mandats: [{ id: "mandat1" }],
+        mandat_lignes: [{ mandat_id: "mandat1", lot_id: "lot1" }],
+        etats_des_lieux: [{ id: "edl1", bail_id: "bail1" }],
+        edl_lignes: [{ edl_id: "edl1", photo_document_id: "doc5" }],
         document_liens: [
           { document_id: "doc1", entite: "bail", entite_id: "bail1" },
           { document_id: "doc3", entite: "lot", entite_id: "lot2" },
+          { document_id: "doc4", entite: "mandat", entite_id: "mandat1" },
+          { document_id: "doc6", entite: "personne", entite_id: "loc" },
+          { document_id: "doc6", entite: "lot", entite_id: "lot1" },
         ],
       },
     });
@@ -167,10 +175,47 @@ describe("préparation de l'archive", () => {
     expect(lu.get("logements/lot1/historique/persons.csv")?.toString()).not.toContain("SCI Fictive");
     expect(lu.get("logements/lot2/historique/persons.csv")?.toString()).toContain("SCI Fictive");
     expect(lu.get("logements/lot2/index.csv")?.toString()).toContain("2025-09-01");
-    expect(lu.has("logements/lot1/pieces/doc1/bail.pdf")).toBe(true);
-    expect(lu.has("logements/lot1/pieces/doc2/annexe.pdf")).toBe(true);
-    expect(lu.has("logements/lot1/pieces/doc3/justificatif.pdf")).toBe(false);
-    expect(lu.has("logements/lot2/pieces/doc3/justificatif.pdf")).toBe(true);
+    const index1 = lu.get("logements/lot1/index.csv")!.toString();
+    const index2 = lu.get("logements/lot2/index.csv")!.toString();
+    for (const chemin of ["fichiers/bail.pdf", "fichiers/annexe.pdf", "fichiers/mandat.pdf", "fichiers/photo.jpg"]) {
+      expect(index1).toContain(chemin);
+      expect(index2).not.toContain(chemin);
+      expect([...lu.keys()].filter(nom => nom.endsWith(chemin.slice(8)))).toEqual([chemin]);
+    }
+    expect(index1).not.toContain("justificatif.pdf");
+    expect(index2).toContain("fichiers/justificatif.pdf");
+    expect(lu.get("logements/lot1/historique/edl_lignes.csv")?.toString()).toContain("doc5");
+    expect(index1).not.toContain("piece-personnelle.pdf");
+    expect(lu.has("fichiers/piece-personnelle.pdf")).toBe(true);
+    expect(lu.get("LISEZ-MOI.txt")?.toString()).toMatch(/pièces personnelles du locataire/i);
+  });
+
+  it("conserve le même en-tête BOM pour les index remplis et vides", async () => {
+    const b = fausseBase({ tables: {
+      lots: [{ id: "vide" }, { id: "rempli" }],
+      documents: [{ id: "d", type: "bail", storage_path: `${ORG}/bail.pdf` }],
+      document_liens: [{ document_id: "d", entite: "lot", entite_id: "rempli" }],
+    } });
+    expect(await construireExportComplet(b.db, EXPORT)).toMatchObject({ ok: true });
+    const lu = lireZip(b.depots[0].contenu);
+    const vide = lu.get("logements/vide/index.csv")!.toString();
+    const rempli = lu.get("logements/rempli/index.csv")!.toString();
+    expect(vide.charCodeAt(0)).toBe(0xfeff);
+    expect(vide).toBe(`${rempli.split("\r\n")[0]}\r\n`);
+  });
+
+  it("au-delà de 65 535 entrées, garde les tables, fichiers et comptes sans les dossiers facultatifs", async () => {
+    const lots = Array.from({ length: 1024 }, (_, i) => ({ id: `lot-${i}` }));
+    const tables = { lots, ...Object.fromEntries(Array.from({ length: 64 }, (_, i) =>
+      [`test_${i}`, lots.map(lot => ({ lot_id: lot.id, valeur: "fictive" }))])) };
+    const b = fausseBase({ tables });
+    expect(await construireExportComplet(b.db, EXPORT)).toMatchObject({ ok: true, fichiers: 1, tables: 65 });
+    const lu = lireZip(b.depots[0].contenu);
+    expect([...lu.keys()].some(nom => nom.startsWith("logements/"))).toBe(false);
+    expect(lu.has("donnees/test_63.csv")).toBe(true);
+    expect(lu.has("fichiers/pieces/p.pdf")).toBe(true);
+    expect(lu.has("compte.json")).toBe(true);
+    expect(lu.get("LISEZ-MOI.txt")?.toString()).toMatch(/65 535/);
   });
 
   it("déjà prise par une autre passe : rien ; trop volumineuse : échec écrit, rien de déposé", async () => {

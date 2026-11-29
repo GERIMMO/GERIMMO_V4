@@ -38,6 +38,29 @@ export const COLONNES = [
   ["jour_echeance", "Jour d'échéance (1 si vide)", false],
 ] as const satisfies readonly Colonne[];
 
+const COLONNES_BIEN = ["bien", "adresse", "adresse2", "code_postal", "ville"] as const;
+const COLONNES_IDENTITE = new Set<string>([...COLONNES_BIEN, "lot"]);
+
+/** Garde les accents : deux adresses différentes ne doivent pas être réunies par l’aperçu. */
+function normaliserIdentite(valeur?: string | null): string {
+  return (valeur ?? "").normalize("NFC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("fr-FR");
+}
+
+export function cleBienImport(ligne: Partial<Record<(typeof COLONNES_BIEN)[number], string | null>>): string {
+  return JSON.stringify(COLONNES_BIEN.map(cle => normaliserIdentite(ligne[cle])));
+}
+
+export function cleLotImport(nom?: string | null): string {
+  return normaliserIdentite(nom);
+}
+
+/** Deux lignes du même lot peuvent décrire des titulaires ou des baux distincts. */
+export function cleDoublonImport(ligne: LigneImport): string {
+  return JSON.stringify(COLONNES.map(([cle]) =>
+    COLONNES_IDENTITE.has(cle) ? normaliserIdentite(ligne[cle]) : ligne[cle] ?? "",
+  ));
+}
+
 /** Le gabarit, en-tête seul plus une ligne d'exemple. */
 export function gabaritCsv(): string {
   return gabarit(COLONNES, [

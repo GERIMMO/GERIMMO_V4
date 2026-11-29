@@ -11,6 +11,14 @@ const autorisations = {
   'sauvegarde.yml': { sauvegarder: 'gerimmo-donnees' },
 };
 const secretProtege = /\b(SUPABASE_DB_PASSWORD|SUPABASE_SERVICE_ROLE_KEY|GERIMMO_BACKUP_SERVICE_KEY)\b/i;
+const evenementsInterdits = new Set(['pull_request_target', 'workflow_run']);
+const evenementsDonnees = new Set(['schedule', 'workflow_dispatch']);
+
+function evenementsDeclares(declaration) {
+  if (typeof declaration === 'string') return [declaration];
+  if (Array.isArray(declaration)) return declaration;
+  return Object.keys(declaration ?? {});
+}
 
 function litDesSecretsProteges(valeur) {
   if (typeof valeur === 'object' && valeur !== null) {
@@ -29,6 +37,12 @@ function litDesSecretsProteges(valeur) {
 
 function verifierWorkflow(fichier, document) {
   const { jobs = {}, ...global } = document;
+  for (const evenement of evenementsDeclares(document.on)) {
+    assert.ok(!evenementsInterdits.has(evenement), `déclencheur interdit dans ${fichier} : ${evenement}`);
+    if (Object.hasOwn(autorisations, fichier)) {
+      assert.ok(evenementsDonnees.has(evenement), `déclencheur non autorisé dans ${fichier} : ${evenement}`);
+    }
+  }
   assert.ok(!litDesSecretsProteges(global), `${fichier} lit un secret de données hors d’un job`);
 
   for (const [nom, job] of Object.entries(jobs)) {
@@ -43,6 +57,11 @@ function verifierWorkflow(fichier, document) {
       [mainUniquement, `${mainUniquement} && vars.SCW_BUCKET != ''`].includes(job.if),
       `${contexte} doit être limité à main`,
     );
+    assert.ok(!litDesSecretsProteges(job.env), `${contexte} place un secret de données dans les variables du job`);
+    for (const action of [job, ...(job.steps ?? [])]) {
+      if (!litDesSecretsProteges(action.with)) continue;
+      assert.match(action.uses ?? '', /@[0-9a-f]{40}$/i, `${contexte} transmet un secret de données à une action sans commit épinglé`);
+    }
   }
 }
 
@@ -64,4 +83,49 @@ test('Refuse une lecture globale, un job étranger et un accès indirect', () =>
   assert.throws(() => verifierWorkflow('autre.yaml', {
     jobs: { copie: { secrets: 'inherit' } },
   }), /hérite/);
+});
+
+for (const evenement of ['pull_request_target', 'workflow_run']) {
+  test(`Refuse ${evenement} dans la recette et dans les autres workflows`, () => {
+    const recette = 'recette-production-autonome.yml';
+    const document = yaml.load(readFileSync(new URL(recette, workflows), 'utf8'));
+    document.on[evenement] = null;
+    assert.throws(() => verifierWorkflow(recette, document), /déclencheur interdit.*recette-production-autonome/);
+    assert.throws(() => verifierWorkflow('autre.yml', { on: evenement }), /déclencheur interdit.*autre/);
+  });
+}
+
+test('Réserve les déclencheurs manuels et planifiés aux workflows qui lisent les secrets', () => {
+  const sauvegarde = 'sauvegarde.yml';
+  assert.throws(() => verifierWorkflow(sauvegarde, {
+    on: ['schedule', 'workflow_dispatch', 'push'],
+  }), /déclencheur non autorisé.*sauvegarde/);
+  assert.doesNotThrow(() => verifierWorkflow(sauvegarde, { on: ['schedule', 'workflow_dispatch'] }));
+  assert.doesNotThrow(() => verifierWorkflow('autre.yml', { on: ['push', 'pull_request'] }));
+});
+
+test('Refuse un secret protégé dans les variables du job autorisé', () => {
+  const document = {
+    on: 'workflow_dispatch',
+    jobs: { recette: {
+      environment: 'gerimmo-donnees',
+      if: mainUniquement,
+      env: { CLE: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" },
+    } },
+  };
+  assert.throws(() => verifierWorkflow('recette-production-autonome.yml', document), /variables du job/);
+});
+
+test('Accepte un secret protégé dans with seulement si l’action est épinglée sur un commit', () => {
+  const etape = { uses: 'exemple/action@v1', with: { cle: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" } };
+  const document = {
+    on: 'workflow_dispatch',
+    jobs: { recette: { environment: 'gerimmo-donnees', if: mainUniquement, steps: [etape] } },
+  };
+  assert.throws(() => verifierWorkflow('recette-production-autonome.yml', document), /sans commit épinglé/);
+  etape.uses = `exemple/action@${'a'.repeat(40)}`;
+  assert.doesNotThrow(() => verifierWorkflow('recette-production-autonome.yml', document));
+  etape.uses = 'exemple/action@main';
+  etape.with.cle = "${{ secrets.AUTRE_SECRET }}";
+  assert.doesNotThrow(() => verifierWorkflow('recette-production-autonome.yml', document));
 });

@@ -6,7 +6,7 @@ const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, proprietaire: t
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }),
 }));
-vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}) }));
+vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}), enregistrerReportsLmnp: async () => ({}), enregistrerChargeActiviteLmnp: async () => ({}), retirerChargeActiviteLmnp: async () => ({}) }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
 
 import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
@@ -109,4 +109,17 @@ it("pas de stock d'amortissement fantôme : sans années au réel connues, le ca
   expect(t).toMatch(/Calcul depuis 2026/);
   expect(t).toMatch(/Amortissement différé, reporté sans limite de durée 0,00 €/);
   expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
+});
+
+it("frais de l'activité et reports d'avant Gerimmo entrent dans le calcul de l'année", async () => {
+  banc.db!.tables.lmnp_charges_activite = [{ ...org, id: "c1", person_id: "p1", annee: 2026, libelle: "Honoraires du comptable", montant_cents: 48_000, retiree_le: null }];
+  banc.db!.tables.lmnp_reports_initiaux = [{ ...org, person_id: "p1", annee: 2026, version: 1, amortissements_differes_cents: 100_000, deficits: [{ annee: 2020, montant_cents: 30_000 }], justification: "Liasse 2031 de 2025" }];
+  const t = await rendre();
+  // Plafond 6 720 ; 3 500 de l'année + 1 000 reportés = 4 500 déduits ; 7 800 − 1 080 − 480 − 4 500 = 1 740 ; déficit 2020 imputé (300).
+  expect(t).toMatch(/Frais liés à l'activité \(comptable, CFE…\) 480,00 €/);
+  expect(t).toMatch(/Amortissement déduit 4 500,00 €/);
+  expect(t).toMatch(/Déficits antérieurs imputés 300,00 €/);
+  expect(t).toMatch(/Bénéfice imposable estimé 1 440,00 €/);
+  expect(t).toMatch(/avec vos reports au 1er janvier 2026/);
+  expect(t).toContain("Honoraires du comptable");
 });

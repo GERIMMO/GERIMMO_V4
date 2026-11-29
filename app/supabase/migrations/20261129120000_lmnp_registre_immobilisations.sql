@@ -201,4 +201,152 @@ end $$;
 revoke all on function public.classer_ecriture_lmnp(uuid, text) from public, anon;
 grant execute on function public.classer_ecriture_lmnp(uuid, text) to authenticated;
 
+-- Reports d'avant Gerimmo, saisis par le loueur pour la première année calculée : stock d'amortissements différés
+-- (art. 39 C, sans limite de durée) et déficits LMNP non encore imputés, par année d'origine (dix ans au plus).
+-- Versionnés : une correction ajoute une version.
+create table if not exists public.lmnp_reports_initiaux (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id),
+  person_id uuid not null references public.persons(id),
+  annee integer not null check (annee between 2000 and 2200),
+  version integer not null check (version > 0),
+  amortissements_differes_cents bigint not null check (amortissements_differes_cents between 0 and 100000000000),
+  deficits jsonb not null default '[]'::jsonb check (jsonb_typeof(deficits) = 'array'),
+  justification text not null check (length(btrim(justification)) between 3 and 1000),
+  auteur uuid not null references public.accounts(id),
+  cree_le timestamptz not null default now(),
+  unique (person_id, annee, version)
+);
+create index if not exists lmnp_reports_initiaux_org_idx on public.lmnp_reports_initiaux(organization_id, person_id);
+create index if not exists lmnp_reports_initiaux_auteur_idx on public.lmnp_reports_initiaux(auteur);
+
+-- Charges liées à l'activité mais pas au bien (comptabilité, adhésion, CFE…), saisies par année : elles diminuent le
+-- résultat sans réduire le plafond de l'art. 39 C.
+create table if not exists public.lmnp_charges_activite (
+  id uuid primary key,
+  organization_id uuid not null references public.organizations(id),
+  person_id uuid not null references public.persons(id),
+  annee integer not null check (annee between 2000 and 2200),
+  libelle text not null check (length(btrim(libelle)) between 2 and 200),
+  montant_cents bigint not null check (montant_cents > 0 and montant_cents <= 100000000000),
+  retiree_le timestamptz,
+  auteur uuid not null references public.accounts(id),
+  cree_le timestamptz not null default now(),
+  modifie_le timestamptz not null default now()
+);
+create index if not exists lmnp_charges_activite_org_idx on public.lmnp_charges_activite(organization_id, person_id, annee);
+create index if not exists lmnp_charges_activite_auteur_idx on public.lmnp_charges_activite(auteur);
+
+do $gardes_lmnp$
+declare t text;
+begin
+  foreach t in array array['lmnp_reports_initiaux', 'lmnp_charges_activite'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from public, anon, authenticated', t);
+    execute format('grant select on public.%I to authenticated', t);
+    execute format('grant all on public.%I to service_role', t);
+    execute format('drop policy if exists %I on public.%I', t || '_lecture', t);
+    execute format('create policy %I on public.%I for select to authenticated using (organization_id in (select public.org_ids_avec_roles(array[''proprietaire_direct'']::public.membership_role[])))', t || '_lecture', t);
+    execute format('drop trigger if exists %I on public.%I', 'abonnement_' || t, t);
+    execute format('create trigger %I before insert or update or delete on public.%I for each row execute function public.refuser_ecriture_si_fermee()', 'abonnement_' || t, t);
+    execute format('drop trigger if exists traversee_lecture_seule on public.%I', t);
+    execute format('create trigger traversee_lecture_seule before insert or update or delete on public.%I for each row execute function support_interne.garder_ecriture_traversee()', t);
+  end loop;
+end $gardes_lmnp$;
+
+create or replace function public.enregistrer_reports_lmnp(p_personne uuid, p_annee integer, p_differes_cents bigint, p_deficits jsonb, p_justification text)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare personne public.persons; precedent public.lmnp_reports_initiaux; d jsonb; vues integer[] := '{}'; resultat uuid; normalises jsonb := '[]'::jsonb;
+begin
+  if auth.uid() is null then raise exception 'Accès refusé'; end if;
+  select * into personne from public.persons where id = p_personne;
+  if personne.id is null or personne.organization_id not in
+     (select public.org_ids_avec_roles(array['proprietaire_direct']::public.membership_role[])) then
+    raise exception 'Accès refusé';
+  end if;
+  if p_annee is null or p_annee not between 2000 and 2200 then raise exception 'Année invalide'; end if;
+  if p_differes_cents is null or p_differes_cents < 0 or p_differes_cents > 100000000000 then raise exception 'Montant invalide'; end if;
+  if p_deficits is null or jsonb_typeof(p_deficits) <> 'array' or jsonb_array_length(p_deficits) > 10 then raise exception 'Déficits invalides'; end if;
+  for d in select value from jsonb_array_elements(p_deficits) loop
+    if jsonb_typeof(d->'annee') <> 'number' or jsonb_typeof(d->'montant_cents') <> 'number'
+       or (d->>'annee')::numeric <> trunc((d->>'annee')::numeric) or (d->>'montant_cents')::numeric <> trunc((d->>'montant_cents')::numeric)
+       or (d->>'annee')::integer not between p_annee - 10 and p_annee - 1
+       or (d->>'montant_cents')::bigint not between 1 and 100000000000
+       or (d->>'annee')::integer = any(vues) then
+      raise exception 'Chaque déficit porte une année des dix précédentes, une seule fois, et un montant positif';
+    end if;
+    vues := vues || (d->>'annee')::integer;
+    normalises := normalises || jsonb_build_object('annee', (d->>'annee')::integer, 'montant_cents', (d->>'montant_cents')::bigint);
+  end loop;
+  if length(btrim(coalesce(p_justification, ''))) not between 3 and 1000 then raise exception 'Indiquez la source de ces reports (déclaration, comptable)'; end if;
+  select * into precedent from public.lmnp_reports_initiaux where person_id = p_personne and annee = p_annee order by version desc limit 1 for update;
+  if precedent.id is not null and (precedent.amortissements_differes_cents, precedent.deficits, precedent.justification)
+     is not distinct from (p_differes_cents, normalises, btrim(p_justification)) then
+    return precedent.id;
+  end if;
+  insert into public.lmnp_reports_initiaux(organization_id, person_id, annee, version, amortissements_differes_cents, deficits, justification, auteur)
+  values (personne.organization_id, p_personne, p_annee, coalesce(precedent.version, 0) + 1, p_differes_cents, normalises, btrim(p_justification), auth.uid())
+  returning id into resultat;
+  insert into public.audit_log(account_id, organization_id, action, details)
+  values (auth.uid(), personne.organization_id, 'lmnp_reports_initiaux', jsonb_build_object(
+    'person_id', p_personne, 'annee', p_annee, 'version', coalesce(precedent.version, 0) + 1,
+    'amortissements_differes_cents', p_differes_cents, 'deficits', normalises));
+  return resultat;
+end $$;
+revoke all on function public.enregistrer_reports_lmnp(uuid, integer, bigint, jsonb, text) from public, anon;
+grant execute on function public.enregistrer_reports_lmnp(uuid, integer, bigint, jsonb, text) to authenticated;
+
+create or replace function public.enregistrer_charge_activite_lmnp(p_id uuid, p_personne uuid, p_annee integer, p_libelle text, p_montant_cents bigint)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare personne public.persons; existante public.lmnp_charges_activite;
+begin
+  if auth.uid() is null or p_id is null then raise exception 'Accès refusé'; end if;
+  select * into personne from public.persons where id = p_personne;
+  if personne.id is null or personne.organization_id not in
+     (select public.org_ids_avec_roles(array['proprietaire_direct']::public.membership_role[])) then
+    raise exception 'Accès refusé';
+  end if;
+  if p_annee is null or p_annee not between 2000 and 2200 then raise exception 'Année invalide'; end if;
+  if length(btrim(coalesce(p_libelle, ''))) not between 2 and 200 then raise exception 'Indiquez une désignation'; end if;
+  if p_montant_cents is null or p_montant_cents <= 0 or p_montant_cents > 100000000000 then raise exception 'Montant invalide'; end if;
+  select * into existante from public.lmnp_charges_activite where id = p_id for update;
+  if existante.id is null then
+    insert into public.lmnp_charges_activite(id, organization_id, person_id, annee, libelle, montant_cents, auteur)
+    values (p_id, personne.organization_id, p_personne, p_annee, btrim(p_libelle), p_montant_cents, auth.uid());
+  else
+    if existante.organization_id <> personne.organization_id or existante.retiree_le is not null then raise exception 'Accès refusé'; end if;
+    if (existante.person_id, existante.annee, existante.libelle, existante.montant_cents)
+       is not distinct from (p_personne, p_annee, btrim(p_libelle), p_montant_cents) then return p_id; end if;
+    update public.lmnp_charges_activite set person_id = p_personne, annee = p_annee, libelle = btrim(p_libelle),
+      montant_cents = p_montant_cents, modifie_le = now() where id = p_id;
+  end if;
+  insert into public.audit_log(account_id, organization_id, action, details)
+  values (auth.uid(), personne.organization_id, 'lmnp_charge_activite', jsonb_build_object(
+    'id', p_id, 'operation', case when existante.id is null then 'creation' else 'modification' end,
+    'annee', p_annee, 'libelle', btrim(p_libelle), 'montant_cents', p_montant_cents,
+    'avant', case when existante.id is null then null else jsonb_build_object('annee', existante.annee, 'libelle', existante.libelle, 'montant_cents', existante.montant_cents) end));
+  return p_id;
+end $$;
+revoke all on function public.enregistrer_charge_activite_lmnp(uuid, uuid, integer, text, bigint) from public, anon;
+grant execute on function public.enregistrer_charge_activite_lmnp(uuid, uuid, integer, text, bigint) to authenticated;
+
+create or replace function public.retirer_charge_activite_lmnp(p_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare existante public.lmnp_charges_activite;
+begin
+  if auth.uid() is null then raise exception 'Accès refusé'; end if;
+  select * into existante from public.lmnp_charges_activite where id = p_id for update;
+  if existante.id is null or existante.organization_id not in
+     (select public.org_ids_avec_roles(array['proprietaire_direct']::public.membership_role[])) then
+    raise exception 'Accès refusé';
+  end if;
+  if existante.retiree_le is not null then return; end if;
+  update public.lmnp_charges_activite set retiree_le = now(), modifie_le = now() where id = p_id;
+  insert into public.audit_log(account_id, organization_id, action, details)
+  values (auth.uid(), existante.organization_id, 'lmnp_charge_activite', jsonb_build_object(
+    'id', p_id, 'operation', 'retrait', 'annee', existante.annee, 'montant_cents', existante.montant_cents));
+end $$;
+revoke all on function public.retirer_charge_activite_lmnp(uuid) from public, anon;
+grant execute on function public.retirer_charge_activite_lmnp(uuid) to authenticated;
+
 select public.fermer_fonctions_a_anon();

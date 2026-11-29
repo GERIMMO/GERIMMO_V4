@@ -1,7 +1,7 @@
 "use client";
 // LMNP AU RÉEL — saisie d'un élément du registre et retrait (29/11/2026).
 import { useActionState, useState } from "react";
-import { classerDepenseLmnp, enregistrerImmobilisationLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
+import { classerDepenseLmnp, enregistrerChargeActiviteLmnp, enregistrerImmobilisationLmnp, enregistrerReportsLmnp, retirerChargeActiviteLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
 
 export type ChoixLot = { id: string; nom: string };
 export type ReperesDuree = Record<"structure" | "composant" | "mobilier" | "travaux", string>;
@@ -95,4 +95,59 @@ export function BoutonsClassement({ orgId, piece, desactive }: { orgId: string; 
     {etat.erreur && <span role="alert" className="err">{etat.erreur}</span>}
     {etat.succes && <span role="status" className="text-sm">{etat.succes}</span>}
   </div>;
+}
+
+const euros = (cents: number) => cents ? (cents / 100).toFixed(2).replace(".", ",") : "";
+
+export function FormulaireReports({ orgId, personne, annee, differesCents, deficits, justification, desactive }: {
+  orgId: string; personne: string; annee: number; differesCents: number; deficits: { annee: number; montantCents: number }[]; justification: string; desactive: boolean;
+}) {
+  const [etat, action, enCours] = useActionState(enregistrerReportsLmnp.bind(null, orgId, personne, annee), {});
+  const annees = Array.from({ length: 10 }, (_, i) => annee - 10 + i);
+  return <form action={action} className="space-y-3" aria-label="Reports d’avant Gerimmo">
+    <fieldset disabled={desactive || enCours} className="space-y-3">
+      <label className="block text-sm">Amortissements différés non encore déduits au 1er janvier {annee} (€)
+        <input name="differes" inputMode="decimal" defaultValue={euros(differesCents)} className={champ} placeholder="0,00" />
+      </label>
+      <p className="text-sm">Déficits de location meublée non encore imputés, par année d’origine (€) :</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{annees.map(a => <label key={a} className="text-xs">{a}
+        <input name={`deficit_${a}`} inputMode="decimal" defaultValue={euros(deficits.find(d => d.annee === a)?.montantCents ?? 0)} className={champ} />
+      </label>)}</div>
+      <label className="block text-sm">Source de ces montants
+        <input name="justification" required minLength={3} maxLength={1000} defaultValue={justification} className={champ} placeholder="Ex. : liasse 2031 de l’an dernier, tableau de suivi du comptable" />
+      </label>
+    </fieldset>
+    <button type="submit" disabled={desactive || enCours} className="btn-secondaire min-h-11">{enCours ? "Enregistrement…" : "Enregistrer les reports"}</button>
+    {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
+    {etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
+  </form>;
+}
+
+export function FormulaireChargeActivite({ orgId, personne, annee, desactive }: { orgId: string; personne: string; annee: number; desactive: boolean }) {
+  const [id, setId] = useState(() => crypto.randomUUID());
+  const [etat, action, enCours] = useActionState(async (precedent: EtatRegistreLmnp, f: FormData) => {
+    const resultat = await enregistrerChargeActiviteLmnp(orgId, precedent, f);
+    if (resultat.succes) setId(crypto.randomUUID());
+    return resultat;
+  }, {});
+  return <form action={action} className="flex flex-wrap items-end gap-3" aria-label="Ajouter un frais de l’activité">
+    <input type="hidden" name="id" value={id} /><input type="hidden" name="personne" value={personne} /><input type="hidden" name="annee" value={annee} />
+    <label className="min-w-0 flex-1 text-sm">Désignation
+      <input name="libelle" required minLength={2} maxLength={200} disabled={desactive || enCours} className={champ} placeholder="Ex. : honoraires du comptable, CFE" />
+    </label>
+    <label className="text-sm">Montant (€)
+      <input name="montant" required inputMode="decimal" disabled={desactive || enCours} className={`${champ} w-32`} />
+    </label>
+    <button type="submit" disabled={desactive || enCours} className="btn-secondaire min-h-11">Ajouter</button>
+    {etat.erreur && <p role="alert" className="err w-full">{etat.erreur}</p>}
+    {etat.succes && <p role="status" className="w-full text-sm">{etat.succes}</p>}
+  </form>;
+}
+
+export function BoutonRetirerCharge({ orgId, id, libelle, desactive }: { orgId: string; id: string; libelle: string; desactive: boolean }) {
+  const [etat, action, enCours] = useActionState(retirerChargeActiviteLmnp.bind(null, orgId, id), {});
+  return <form action={action} className="inline">
+    <button type="submit" disabled={desactive || enCours} className="min-h-11 text-sm underline" aria-label={`Retirer « ${libelle} »`}>Retirer</button>
+    {etat.erreur && <span role="alert" className="err ml-2">{etat.erreur}</span>}
+  </form>;
 }

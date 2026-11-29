@@ -67,3 +67,57 @@ export async function classerDepenseLmnp(orgId: string, ecritureId: string, clas
   revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
   return { succes: classement === "charge" ? "Comptée en charge de l'année." : "Notée comme élément du registre : elle n'est plus comptée en charge." };
 }
+
+/** Un montant facultatif en euros : vide vaut 0, sinon lu comme les autres montants (au centime, sans exposant). */
+function centimesFacultatifs(brut: FormDataEntryValue | null): number | { erreur: string } {
+  if (!String(brut ?? "").trim()) return 0;
+  const lu = lireMontantAvecEspaces(brut);
+  return "erreur" in lu ? { erreur: lu.erreur } : Math.round(lu.montant * 100);
+}
+
+export async function enregistrerReportsLmnp(orgId: string, personne: string, annee: number, _etat: EtatRegistreLmnp, f: FormData): Promise<EtatRegistreLmnp> {
+  const { supabase, autorise } = await acces(orgId);
+  if (!autorise) return { erreur: "Accès refusé." };
+  if (!UUID.test(personne) || !Number.isInteger(annee)) return { erreur: "Formulaire incomplet : rechargez la page." };
+  const differes = centimesFacultatifs(f.get("differes"));
+  if (typeof differes !== "number") return { erreur: erreurDuChamp("Amortissements différés", differes.erreur) };
+  const deficits: { annee: number; montant_cents: number }[] = [];
+  for (let a = annee - 10; a < annee; a++) {
+    const montant = centimesFacultatifs(f.get(`deficit_${a}`));
+    if (typeof montant !== "number") return { erreur: erreurDuChamp(`Déficit de ${a}`, montant.erreur) };
+    if (montant > 0) deficits.push({ annee: a, montant_cents: montant });
+  }
+  const { error } = await supabase.rpc("enregistrer_reports_lmnp", {
+    p_personne: personne, p_annee: annee, p_differes_cents: differes, p_deficits: deficits, p_justification: texte(f, "justification"),
+  });
+  if (error) return { erreur: sansJargon(error.message) };
+  revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
+  return { succes: "Reports enregistrés dans une nouvelle version. Le calcul est mis à jour." };
+}
+
+export async function enregistrerChargeActiviteLmnp(orgId: string, _etat: EtatRegistreLmnp, f: FormData): Promise<EtatRegistreLmnp> {
+  const { supabase, autorise } = await acces(orgId);
+  if (!autorise) return { erreur: "Accès refusé." };
+  const id = texte(f, "id"), personne = texte(f, "personne"), annee = Number(texte(f, "annee"));
+  if (!UUID.test(id) || !UUID.test(personne) || !Number.isInteger(annee)) return { erreur: "Formulaire incomplet : rechargez la page." };
+  const libelle = texte(f, "libelle");
+  if (libelle.length < 2 || libelle.length > 200) return { erreur: "Indiquez une désignation (2 à 200 caractères)." };
+  const montant = lireMontantAvecEspaces(f.get("montant"));
+  if ("erreur" in montant) return { erreur: erreurDuChamp("Montant", montant.erreur) };
+  const { error } = await supabase.rpc("enregistrer_charge_activite_lmnp", {
+    p_id: id, p_personne: personne, p_annee: annee, p_libelle: libelle, p_montant_cents: Math.round(montant.montant * 100),
+  });
+  if (error) return { erreur: sansJargon(error.message) };
+  revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
+  return { succes: "Frais enregistré. Le calcul est mis à jour." };
+}
+
+export async function retirerChargeActiviteLmnp(orgId: string, id: string, _etat: EtatRegistreLmnp, _f: FormData): Promise<EtatRegistreLmnp> {
+  const { supabase, autorise } = await acces(orgId);
+  if (!autorise) return { erreur: "Accès refusé." };
+  if (!UUID.test(id)) return { erreur: "Frais introuvable." };
+  const { error } = await supabase.rpc("retirer_charge_activite_lmnp", { p_id: id });
+  if (error) return { erreur: sansJargon(error.message) };
+  revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
+  return { succes: "Frais retiré du calcul. Il reste conservé, avec sa trace." };
+}

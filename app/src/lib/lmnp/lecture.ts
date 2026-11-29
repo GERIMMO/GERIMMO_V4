@@ -8,12 +8,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireToutesLesPages, type PageLue } from "@/lib/lecture-complete";
 import { lireParIdentifiants, TAILLE_PAQUET_IDENTIFIANTS } from "@/lib/lectures-fiscales";
-import type { NatureImmobilisation } from "./amortissements";
+import type { DeficitReporte, NatureImmobilisation } from "./amortissements";
 import type { AppelLmnp, Classement, EcritureLmnp, ImmobilisationRattachee, LotLmnp, PeriodeMeublee } from "./recapitulatif";
 
 export type DetenteurLmnp = { id: string; nom: string; qualite: string | null };
 export type ProfilAnnee = { imposition: string; locationMeublee: string };
 export type LigneRegistre = ImmobilisationRattachee & { acquisLe: string; personId: string };
+export type ReportsInitiaux = { annee: number; amortissementsDifferesCents: number; deficits: DeficitReporte[]; justification: string };
+export type ChargeActivite = { id: string; annee: number; libelle: string; montantCents: number };
 
 export type DonneesLmnp = {
   lots: LotLmnp[];
@@ -23,6 +25,9 @@ export type DonneesLmnp = {
   ecritures: EcritureLmnp[];
   classements: Map<string, Classement>;
   registre: LigneRegistre[];
+  /** Reports d'avant Gerimmo saisis par le loueur, par première année calculée (dernière version). */
+  reports: Map<number, ReportsInitiaux>;
+  chargesActivite: ChargeActivite[];
 };
 export type LectureLmnp = ({ ok: true } & DonneesLmnp) | { ok: false; message: string };
 
@@ -76,14 +81,28 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
   const infos = new Map(lotsRows.map(l => [l.id as string, l]));
   const biens = [...new Set(lotIds.map(id => infos.get(id)?.bien_id).filter((x): x is string => Boolean(x)))];
 
-  const [exercices, baux, registre] = await Promise.all([
+  const [exercices, baux, registre, reportsLus, chargesLues] = await Promise.all([
     lireParIdentifiants(lotIds, paquet => supabase.from("fiscal_exercices_lots").select("lot_id, annee, version, periodes")
       .eq("organization_id", orgId).in("lot_id", paquet).gte("annee", debut).lte("annee", fin).order("version", { ascending: false })),
     lireParIdentifiants(lotIds, paquet => supabase.from("baux").select("id, lot_id, date_fin, loyers_suivis_depuis").eq("organization_id", orgId).in("lot_id", paquet)),
     lireToutesLesPages<Record<string, unknown>>((a, b) => supabase.from("lmnp_immobilisations")
       .select("id, person_id, lot_id, nature, libelle, valeur_cents, acquis_le, mise_en_service, duree_annees, sortie_le", { count: "exact" })
       .eq("organization_id", orgId).eq("person_id", personId).is("retiree_le", null).order("id").range(a, b), l => String(l.id)),
+    supabase.from("lmnp_reports_initiaux").select("annee, version, amortissements_differes_cents, deficits, justification")
+      .eq("organization_id", orgId).eq("person_id", personId).order("version", { ascending: false }).limit(1000),
+    lireToutesLesPages<{ id: string; annee: number; libelle: string; montant_cents: number | string }>((a, b) => supabase.from("lmnp_charges_activite")
+      .select("id, annee, libelle, montant_cents", { count: "exact" }).eq("organization_id", orgId).eq("person_id", personId)
+      .is("retiree_le", null).gte("annee", debut).lte("annee", fin).order("id").range(a, b), l => l.id),
   ]);
+  if (reportsLus.error || !reportsLus.data || reportsLus.data.length >= 1000) return echec("les reports saisis");
+  if (chargesLues.echec) return echec("les frais de l'activité");
+  const reports = new Map<number, ReportsInitiaux>();
+  for (const r of reportsLus.data) {
+    if (reports.has(r.annee)) continue;
+    const deficits = (Array.isArray(r.deficits) ? r.deficits : []) as { annee: number; montant_cents: number }[];
+    reports.set(r.annee, { annee: r.annee, amortissementsDifferesCents: Number(r.amortissements_differes_cents), justification: r.justification,
+      deficits: deficits.map(d => ({ annee: Number(d.annee), montantCents: Number(d.montant_cents) })) });
+  }
   if (exercices.error || exercices.tronquee) return echec("les régimes fiscaux confirmés");
   if (baux.error || baux.tronquee) return echec("les baux");
   if (registre.echec) return echec("le registre des immobilisations");
@@ -141,7 +160,8 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
   });
 
   return {
-    ok: true, lots, lotsParBien, periodesParAnnee, appels, ecritures, classements,
+    ok: true, lots, lotsParBien, periodesParAnnee, appels, ecritures, classements, reports,
+    chargesActivite: chargesLues.lignes.map(c => ({ id: c.id, annee: c.annee, libelle: c.libelle, montantCents: Number(c.montant_cents) })),
     registre: registre.lignes.map(r => ({
       id: String(r.id), personId: String(r.person_id), lotId: String(r.lot_id), lotNom: infos.get(String(r.lot_id))?.nom ?? "Logement",
       nature: r.nature as NatureImmobilisation, libelle: String(r.libelle), valeurCents: Number(r.valeur_cents),

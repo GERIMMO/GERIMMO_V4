@@ -141,6 +141,43 @@ describe.skipIf(!url)("LMNP au réel : registre des immobilisations", () => {
     expect((await db.query("select count(*)::int n from audit_log where action='lmnp_classement_ecriture' and organization_id=$1", [org])).rows[0].n).toBe(2);
   });
 
+  it("reports d'avant Gerimmo : versionnés, déficits contrôlés (dix années précédentes, une fois chacune)", async () => {
+    const REPORTS = "select public.enregistrer_reports_lmnp($1,2026,$2,$3::jsonb,$4) id";
+    await as(owner);
+    const a = await db.query(REPORTS, [personne, 120000, JSON.stringify([{ annee: 2024, montant_cents: 30000 }]), "Liasse 2031 de 2025"]);
+    const b = await db.query(REPORTS, [personne, 120000, JSON.stringify([{ annee: 2024, montant_cents: 30000 }]), "Liasse 2031 de 2025"]);
+    expect(a.rows[0].id).toBe(b.rows[0].id);
+    await db.query(REPORTS, [personne, 150000, JSON.stringify([]), "Correction du comptable"]);
+    expect((await db.query("select version, amortissements_differes_cents d from lmnp_reports_initiaux order by version")).rows).toEqual([{ version: 1, d: "120000" }, { version: 2, d: "150000" }]);
+    for (const deficits of [[{ annee: 2015, montant_cents: 1 }], [{ annee: 2026, montant_cents: 1 }], [{ annee: 2024, montant_cents: 1 }, { annee: 2024, montant_cents: 2 }], [{ annee: 2024.5, montant_cents: 1 }], [{ annee: 2024, montant_cents: 0 }]]) {
+      expect(await refus(REPORTS, [personne, 0, JSON.stringify(deficits), "Source vérifiée"])).toMatch(/dix précédentes/);
+    }
+    expect(await refus(REPORTS, [personne, 0, "[]", ""])).toMatch(/source/);
+    expect(await refus(REPORTS, [etranger, 0, "[]", "Source vérifiée"])).toMatch(/Accès refusé/);
+    await as(other);
+    expect((await db.query("select * from lmnp_reports_initiaux")).rows).toHaveLength(0);
+  });
+
+  it("charges liées à l'activité : par année, sans doublon, modifiables, retirées sans effacement", async () => {
+    const CHARGE = "select public.enregistrer_charge_activite_lmnp($1,$2,2026,$3,$4) id";
+    const id = randomUUID();
+    await as(owner);
+    await db.query(CHARGE, [id, personne, "Honoraires du comptable", 48000]);
+    await db.query(CHARGE, [id, personne, "Honoraires du comptable", 48000]);
+    await db.query(CHARGE, [id, personne, "Honoraires du comptable", 52000]);
+    expect((await db.query("select count(*)::int n, max(montant_cents) m from lmnp_charges_activite")).rows[0]).toEqual({ n: 1, m: "52000" });
+    expect(await refus(CHARGE, [randomUUID(), personne, "Zéro", 0])).toMatch(/Montant invalide/);
+    expect(await refus(CHARGE, [randomUUID(), etranger, "Étrangère", 100])).toMatch(/Accès refusé/);
+    await db.query("select public.retirer_charge_activite_lmnp($1)", [id]);
+    expect((await db.query("select retiree_le is not null r from lmnp_charges_activite where id=$1", [id])).rows[0].r).toBe(true);
+    expect(await refus(CHARGE, [id, personne, "Après retrait", 100])).toMatch(/Accès refusé/);
+    expect(await refus("update lmnp_charges_activite set montant_cents=1", [])).toMatch(/permission denied/);
+    await as(other);
+    expect(await refus("select public.retirer_charge_activite_lmnp($1)", [id])).toMatch(/Accès refusé/);
+    await admin();
+    expect((await db.query("select details->>'operation' o from audit_log where action='lmnp_charge_activite' and organization_id=$1 order by created_at, id", [org])).rows.map(r => r.o).sort()).toEqual(["creation", "modification", "retrait"]);
+  });
+
   it("dates hors bornes refusées", async () => {
     await as(owner);
     expect(await refus(ENREGISTRER, mobilier(randomUUID(), { service: "12026-01-01" }))).toMatch(/Date invalide|out of range|invalid/i);

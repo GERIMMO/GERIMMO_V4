@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitreEcran } from "@/components/titre-ecran";
-import { BoutonRetirer, BoutonsClassement, FormulaireImmobilisation } from "@/components/lmnp/formulaires-registre";
+import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireChargeActivite, FormulaireImmobilisation, FormulaireReports } from "@/components/lmnp/formulaires-registre";
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
@@ -65,8 +65,12 @@ export default async function PageLmnp({ params, searchParams }: {
   const lotsRetenus = (a: number) => new Set(lotsDeLAnnee(lecture, a).map(l => l.id));
   const aDesLoyers = (a: number) => lecture.appels.some(x => x.periode.startsWith(String(a)) && lotsRetenus(a).has(x.lotId));
   const debut = premiereAnneeChainee(annee, regime, aDesLoyers);
+  const reports = lecture.reports.get(debut) ?? null;
+  const autresReports = [...lecture.reports.keys()].filter(a => a !== debut);
+  const chargesActivite = (a: number) => lecture.chargesActivite.filter(x => x.annee === a).reduce((s, x) => s + x.montantCents, 0);
   const calcul = enchainerExercices({
-    debut, fin: annee, convention, immobilisations: lecture.registre,
+    debut, fin: annee, convention, immobilisations: lecture.registre, chargesActiviteCents: chargesActivite,
+    reportsInitiaux: reports ? { amortissementsDifferesCents: reports.amortissementsDifferesCents, deficits: reports.deficits } : undefined,
     donnees: a => assemblerExercice(a, lotsDeLAnnee(lecture, a), lecture.appels, lecture.ecritures, lecture.lotsParBien, lecture.classements),
   });
   const regimeAnnee = regime(annee);
@@ -118,6 +122,7 @@ export default async function PageLmnp({ params, searchParams }: {
           <Ligne libelle="Amortissements de l'année" valeur={c(courant.dotationsCents)} />
           <Ligne libelle="Amortissement déduit" valeur={c(r.amortissementDeductibleCents)} fort />
           <Ligne libelle="Amortissement différé, reporté sans limite de durée" valeur={c(r.amortissementsDifferesFinCents)} />
+          <Ligne libelle="Frais liés à l'activité (comptable, CFE…)" valeur={c(chargesActivite(annee))} />
           <Ligne libelle="Résultat de l'année" valeur={c(r.resultatExerciceCents)} />
           <Ligne libelle="Déficits antérieurs imputés" valeur={c(r.deficitsImputes.reduce((s, d) => s + d.montantCents, 0))} />
           {r.deficitExerciceCents > 0
@@ -130,11 +135,13 @@ export default async function PageLmnp({ params, searchParams }: {
           {seuilMicro ? `, si vos recettes ne dépassent pas ${eur(seuilMicro.valeur)} (seuil ${annee})` : " ; seuil de cette année à vérifier"}.
         </p>}
         <p className="text-xs text-muted-foreground">
-          Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal). Le plafond
+          Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal)
+          {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
           d&apos;amortissement est appliqué à l&apos;ensemble de vos logements meublés retenus ; logement par logement, il peut différer :
           à valider avec votre comptable. Les reports d&apos;avant votre arrivée sur Gerimmo (amortissements différés,
-          déficits) ne sont pas connus ici : ajoutez-les avec votre comptable. Les frais liés à l&apos;activité (comptabilité, CFE…) ne figurent
-          pas dans le livre d&apos;un logement : ils diminuent encore le résultat.
+          déficits) se saisissent plus bas, une fois. Les frais liés à l&apos;activité (comptabilité, CFE…) ne figurent pas dans le livre
+          d&apos;un logement : ajoutez-les plus bas.
+          {autresReports.length > 0 && !reports && ` Vos reports sont saisis pour ${autresReports.join(", ")} : ils ne servent que si le calcul part de cette année.`}
         </p>
         {(avisRegime || alertesChaine.length > 0) && <div role="status" className="rounded-lg border p-3 text-sm"><p className="font-medium">À vérifier</p><ul className="list-disc pl-5">{avisRegime && <li>{avisRegime}</li>}{[...new Set(alertesChaine)].map(a => <li key={a}>{a}</li>)}</ul></div>}
         {aVerifierChaine.length > 0 && <details className="rounded-lg border p-3 text-sm" open>
@@ -169,6 +176,23 @@ export default async function PageLmnp({ params, searchParams }: {
         <summary className="min-h-11 cursor-pointer content-center font-medium">Ajouter un élément</summary>
         <div className="mt-3"><FormulaireImmobilisation orgId={orgId} personne={personne.id} lots={lotsDuDetenteur} desactive={traverseeLectureSeule}
           reperes={{ structure: REPERES_DUREES.structure.texte, composant: REPERES_DUREES.composant.texte, mobilier: REPERES_DUREES.mobilier.texte, travaux: REPERES_DUREES.travaux.texte }} /></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="titre-reports" className="carte-rubrique space-y-4 p-4 sm:p-5">
+      <h2 id="titre-reports" className="titre-rubrique text-lg font-semibold">Reports et frais de l&apos;activité</h2>
+      <div className="space-y-2">
+        <h3 className="font-medium">Frais liés à l&apos;activité en {annee}</h3>
+        <p className="text-sm text-muted-foreground">Ils diminuent le résultat mais pas le plafond d&apos;amortissement. Classement de la CFE et des charges de copropriété : à confirmer avec votre comptable.</p>
+        {lecture.chargesActivite.filter(x => x.annee === annee).length > 0 && <ul className="divide-y divide-border text-sm">{lecture.chargesActivite.filter(x => x.annee === annee).map(x =>
+          <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-1"><span>{x.libelle}</span><span className="montant">{c(x.montantCents)}</span><BoutonRetirerCharge orgId={orgId} id={x.id} libelle={x.libelle} desactive={traverseeLectureSeule} /></li>)}</ul>}
+        <FormulaireChargeActivite orgId={orgId} personne={personne.id} annee={annee} desactive={traverseeLectureSeule} />
+      </div>
+      <details className="rounded-lg border p-3" open={!reports && debut === annee}>
+        <summary className="min-h-11 cursor-pointer content-center font-medium">Reports d&apos;avant Gerimmo, au 1er janvier {debut}</summary>
+        <p className="mt-2 text-sm text-muted-foreground">Reprenez-les de votre dernière déclaration 2031 ou du tableau de suivi de votre comptable. Sans eux, le calcul suppose qu&apos;il n&apos;y en a pas.</p>
+        <div className="mt-3"><FormulaireReports orgId={orgId} personne={personne.id} annee={debut} desactive={traverseeLectureSeule}
+          differesCents={reports?.amortissementsDifferesCents ?? 0} deficits={reports?.deficits ?? []} justification={reports?.justification ?? ""} /></div>
       </details>
     </section>
 

@@ -363,6 +363,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261129140000_diagnostic_numero_dpe.sql",
       "20261130120000_lmnp_convention_jours.sql",
       "20261130130000_quittancement_mois_baux_termines.sql",
+      "20261130140000_garde_fous_audit_gestes.sql",
     ]);
   });
 

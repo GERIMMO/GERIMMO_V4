@@ -1,4 +1,4 @@
-import { resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { estReprisAuDecompte, resteReprisAuDecompte, resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
 import { PageFinances } from "@/components/page-finances";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -51,8 +51,17 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
   const appele = loyers?.attendu ?? 0;
   const encaisse = loyers?.encaisse ?? 0;
   const reste = (Math.round(appele * 100) - Math.round(encaisse * 100)) / 100;
-  const impayes = lignes.filter((l) => Number(l.montant_couvert) < Number(l.montant_du));
-  const nbRegles = lignes.length - impayes.length;
+  // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Un terme resté dû d'un bail dont le
+  // décompte de départ est finalisé (« repris au décompte ») reste compté dans l'appelé et dans le reste dû, mais il
+  // n'est plus réclamé comme loyer : il n'est ni « à relancer » ni listé parmi les impayés à suivre.
+  const nonCouverts = lignes.filter((l) => Number(l.montant_couvert) < Number(l.montant_du));
+  const reprisAuDecompte = nonCouverts.filter(estReprisAuDecompte);
+  const impayes = nonCouverts.filter((l) => !estReprisAuDecompte(l));
+  const resteRepris = resteReprisAuDecompte(lignes);
+  const mentionRepris = reprisAuDecompte.length > 0 && resteRepris !== null
+    ? `${eur(resteRepris)} repris au décompte de départ (${reprisAuDecompte.length} terme${reprisAuDecompte.length > 1 ? "s" : ""})`
+    : null;
+  const nbRegles = lignes.length - nonCouverts.length;
   const sousPlan = impayes.filter((l) => l.plan_apurement === "en_cours").length;
   const planIllisible = impayes.some((l) => l.plan_apurement === "illisible");
   const aRelancer = planIllisible ? 0 : impayes.length - sousPlan;
@@ -167,16 +176,21 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
               <span className="block text-xs text-muted-foreground">
                 {moisVide
                   ? "rien n’était dû"
-                  : impayes.length === 0
-                    ? "rien à relancer"
-                    : planIllisible
-                      ? `${impayes.length} terme${impayes.length > 1 ? "s" : ""} non couvert${impayes.length > 1 ? "s" : ""} · plans d’apurement à vérifier`
-                      : [
-                          aRelancer > 0 && `${aRelancer} locataire${aRelancer > 1 ? "s" : ""} à relancer`,
-                          sousPlan > 0 && `${sousPlan} sous plan d’apurement`,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
+                  : [
+                      impayes.length === 0
+                        ? "rien à relancer"
+                        : planIllisible
+                          ? `${impayes.length} terme${impayes.length > 1 ? "s" : ""} non couvert${impayes.length > 1 ? "s" : ""} · plans d’apurement à vérifier`
+                          : [
+                              aRelancer > 0 && `${aRelancer} locataire${aRelancer > 1 ? "s" : ""} à relancer`,
+                              sousPlan > 0 && `${sousPlan} sous plan d’apurement`,
+                            ]
+                              .filter(Boolean)
+                              .join(" · "),
+                      mentionRepris && `dont ${mentionRepris}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
               </span>
             </div>
           </section>
@@ -236,9 +250,17 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {/* Un terme repris au décompte de départ n'est pas « encaissé » : la carte le dit sans inviter à le relancer. */}
+              {mentionRepris && (
+                <p className="text-sm text-muted-foreground" data-repris-au-decompte>
+                  {mentionRepris} : ce reste n’est plus réclamé comme loyer, il se suit dans le décompte de départ du bail.
+                </p>
+              )}
               {impayes.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Aucun impayé sur {moisEnFrancais(mois)} : tout est encaissé.
+                  {reprisAuDecompte.length > 0
+                    ? `Aucun impayé à relancer sur ${moisEnFrancais(mois)}.`
+                    : `Aucun impayé sur ${moisEnFrancais(mois)} : tout est encaissé.`}
                 </p>
               ) : (
                 <ul className="divide-y divide-border">

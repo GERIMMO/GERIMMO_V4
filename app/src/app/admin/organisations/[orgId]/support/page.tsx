@@ -4,6 +4,7 @@ import { deElide } from "@/lib/elision";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { chargerQuittancementDuMois } from "@/lib/quittancement-du-mois";
+import { estReprisAuDecompte } from "@/lib/loyers-parc-mois";
 import { eur, moisEnFrancais } from "@/lib/ged";
 import { FormulaireSupport } from "./formulaire-support";
 
@@ -17,7 +18,11 @@ export default async function PageSupport({ params }: { params: Promise<{ orgId:
   if (acces || sa !== true) redirect("/espaces");
   const { data: org } = await supabase.from("organizations").select("id,name").eq("id", orgId).maybeSingle();
   if (!org) notFound();
-  const { lignes, mois, error } = await chargerQuittancementDuMois(supabase, orgId, () => true);
+  const quittancement = await chargerQuittancementDuMois(supabase, orgId, () => true);
+  const { mois, error } = quittancement;
+  // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Un terme repris au décompte de départ
+  // (décompte finalisé) ne s'encaisse plus d'ici : la base répond « au_decompte » et n'enregistre rien. Il n'est pas proposé.
+  const lignes = quittancement.lignes.filter((l) => !estReprisAuDecompte(l));
   return <main>
     <Link href={`/admin/organisations/${orgId}`} className="lien-retour">← {org.name}</Link>
     <header className="entete-page"><div><TitreEcran rubrique="finances">Support — {org.name}</TitreEcran>

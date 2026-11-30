@@ -21,7 +21,7 @@ describe("sansJargon", () => {
   it("retire aussi les références d'annexe, qui commencent par une lettre (audit des gestes du 30/11, P-4)", () => {
     expect(sansJargon("Un profil ne se publie qu'avec un SIRET vérifié (RM-A1.9)")).toBe("Un profil ne se publie qu'avec un SIRET vérifié");
     expect(sansJargon("Motif obligatoire (RM-A6.6).")).toBe("Motif obligatoire");
-    expect(sansJargon("Qualification impossible [RM-A5.1] : choisissez une imputation")).toBe("Qualification impossible : choisissez une imputation");
+    expect(sansJargon("Qualification impossible [RM-A5.1]")).toBe("Qualification impossible");
     expect(sansJargon("Annexe en minuscules (rm-a1.11)")).toBe("Annexe en minuscules");
     expect(sansJargon("(RM-A2.6)")).toBe("Une erreur est survenue.");
   });

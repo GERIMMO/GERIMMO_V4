@@ -17,7 +17,10 @@ export function lireSelectionLoyers(recherche: Record<string, string | string[] 
   return { annee, anneeCourante, numeroMois, mois, bien, entiteId };
 }
 
-/** Le quittancement porte sur les baux actifs et en préavis de l’espace, même si leur lot est archivé. */
+/**
+ * Le quittancement porte sur les baux actifs, en préavis et clôturés de l’espace, même si leur lot est archivé : un terme
+ * appelé reste dans son mois après la clôture du bail (30/11/2026). Un bail en brouillon n’y figure pas.
+ */
 export async function lireEcheancesMensuelles(supabase: SupabaseClient, orgId: string, mois: string): Promise<LigneQuittancement[] | null> {
   try {
     const { data, error } = await supabase.rpc("quittancement_mois", { p_org: orgId, p_mois: `${mois}-01` });

@@ -34,6 +34,9 @@ export function FormulaireDepot({
   // Le dépôt s'encaisse à l'entrée et se restitue à la sortie (RM-2.1.3) :
   // fermé sur un bail terminé ou après l'arrêté du décompte (RM-2.7.3).
   encaissementOuvert = true,
+  // Audit des gestes du 30/11 (D1) : après le décompte de restitution finalisé, un encaissement ne se retire plus (la
+  // base le refuse, 20261130140000) : le décompte remis au locataire annonce ce dépôt. Le bouton n'est plus proposé.
+  retraitOuvert = true,
 }: {
   orgId: string;
   bailId: string;
@@ -42,6 +45,7 @@ export function FormulaireDepot({
   personnes: { id: string; nom: string }[];
   locataireNom: string;
   encaissementOuvert?: boolean;
+  retraitOuvert?: boolean;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
@@ -110,11 +114,17 @@ export function FormulaireDepot({
                   libelle="Reçu PDF"
                   variant="ghost"
                 />
-                <BoutonSupprimer orgId={orgId} bailId={bailId} encId={e.id} />
+                {retraitOuvert && <BoutonSupprimer orgId={orgId} bailId={bailId} encId={e.id} />}
               </span>
             </li>
           ))}
         </ul>
+      )}
+
+      {encaissements.length > 0 && !retraitOuvert && (
+        <p className="text-sm text-muted-foreground">
+          Le décompte de restitution est finalisé : les encaissements du dépôt ne se retirent plus.
+        </p>
       )}
 
       {reste > 0 &&

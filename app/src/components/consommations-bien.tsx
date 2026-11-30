@@ -11,7 +11,7 @@ import { TYPES_COMPTEUR, CATEGORIES_FOURNITURE } from "@/lib/consommations";
 import type { CompteurConsommation, ContratFourniture, DemandeReleve, FactureFourniture, ReleveConsommation } from "@/lib/consommations";
 import Link from "next/link";
 import { lireLivreFinances, resumerLivre } from "@/lib/finances";
-import { resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { resteReprisAuDecompte, resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
 import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { lireCollectionConsommations, lireLiensConsommations } from "@/lib/lecture-consommations";
 import styles from "./consommations.module.css";
@@ -86,6 +86,9 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
   const termesLot = termes && !termes.error && Array.isArray(termes.data)
     ? termes.data.filter((t: {lot_id: string}) => t.lot_id === lotId) : null;
   const loyers = termesLot ? resumerLoyersParcMois(termesLot) : null;
+  // Baux clôturés (30/11/2026) : le mois du logement compte aussi le terme d'un bail clôturé (logement devenu vacant, ou
+  // deux baux le même mois). Le reste d'un terme repris au décompte de départ n'est plus réclamé comme loyer : on le dit.
+  const resteRepris = termesLot && loyers ? resteReprisAuDecompte(termesLot) : null;
   const operations = journal && !journal.error ? resumerLivre(journal.lignes, Number(mois.slice(0,4)), null).lignes.filter(e => e.date_imputation.startsWith(mois)) : null;
   const depenses = operations?.reduce((total, e) => e.sens === "depense" ? total + Math.round(Number(e.montant) * 100) : total, 0);
   const compteursLot = compteurs.filter(c => c.lot_id === lotId);
@@ -103,6 +106,7 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
         <div><dt>Dépenses comptabilisées</dt><dd>{depenses != null ? eur(depenses / 100) : "Indisponible"}</dd></div>
       </dl>
       {operations?.slice(0,3).map(e => <p key={e.id}>{formaterDate(e.date_imputation)} · {e.libelle} · {e.sens === "depense" ? "−" : "+"}{eur(Number(e.montant))}</p>)}
+      {!!resteRepris && <p data-repris-au-decompte>Dont {eur(resteRepris)} repris au décompte de départ.</p>}
       {loyers && loyers.attendu > loyers.encaisse && <Link href={`${base}/loyers`}>Vérifier les loyers</Link>}
     </div>}
     <ParcoursDepense><div className={styles.body}>

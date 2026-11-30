@@ -8792,3 +8792,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   seul commit (`e1469460`), contrôle automatique vert au premier passage sur sa tête `a8e6d985`. Aucune migration ; rien
   n'est publié.
 - La branche de travail repart de `main`.
+
+## [2026-11-30] decision | « Concernant les décisions, fais ce que tu me conseils »
+
+- Retenu, d'après les conseils donnés : refus gardé pour la révision d'un logement F ou G à bail ancien ; meublé au réel
+  à 360 jours par défaut avec convention enregistrée (à coder, une migration) ; fin d'engagement d'un époux ou partenaire
+  à prévoir sans urgence ; dossier de revue à préparer pour un avocat et un expert-comptable ; pas de vérification
+  automatique des DPE pour l'instant. Détail : `DECISIONS-2026-11-24.md`.

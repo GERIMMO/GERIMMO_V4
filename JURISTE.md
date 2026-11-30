@@ -31,6 +31,14 @@ valent pas avis : un juriste doit encore confirmer, et le texte doit être relu 
 « conforme ». La **partie 9** ajoute les points que le texte fourni ne tranche pas, ou que les corrections ont fait
 naître.
 
+**Note du 30 novembre 2026 — réponses reçues sur onze questions ; aucune question n'est retirée.** Le 30/11, le dirigeant
+a envoyé onze questions (sept de droit locatif, quatre de comptabilité et de fiscalité) et a collé les deux réponses dans
+la session (`REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md` ; page du wiki « Réponses du juriste et de l'expert-comptable
+du 30 novembre 2026 »). Elles ne portent ni nom ni signature : la règle du 24/11 reste la même, le texte officiel
+l'emporte. Elles touchent notamment le point 7 de la partie 1 (gel du loyer et bail de six ans : Gerimmo dit désormais
+son refus comme une limite du service pour un bail ancien) et les points sur la solidarité, la CAF et les aides
+fiscales. Le rapprochement point par point, et ce qui a été corrigé, est dans la page du wiki.
+
 Tant qu'une question reste ouverte, Gerimmo garde le comportement le plus prudent : il avertit au lieu d'affirmer,
 et ne présente pas un document comme valable s'il manque une mention.
 

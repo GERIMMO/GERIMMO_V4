@@ -3,8 +3,10 @@
 --
 -- À jouer APRÈS avoir remis le code précédent. Rend à `quittancement_mois` sa définition d'avant, à l'identique (celle de
 -- 20260927186000_quittancement_mois_portefeuille_et_nom.sql, relue par `pg_get_functiondef` sur une base reconstruite) :
--- les baux clôturés ne sont plus lus et le statut « repris au décompte » n'est plus rendu. RÉINTRODUIT le défaut corrigé :
--- dès la clôture d'un bail, ses loyers disparaissent des vues mensuelles et des exports, y compris pour les mois passés.
+-- les baux clôturés ne sont plus lus, le statut « repris au décompte » n'est plus rendu, et le filtre posé en amont du
+-- calcul (seuls les baux qui ont un appel sur le mois demandé) disparaît avec eux — sans les baux clôturés, il ne
+-- changeait que le coût de la lecture, jamais son résultat. RÉINTRODUIT le défaut corrigé : dès la clôture d'un bail, ses
+-- loyers disparaissent des vues mensuelles et des exports, y compris pour les mois passés.
 -- Aucune donnée n'est touchée ; les droits d'exécution en place sont conservés.
 -- Une seule instruction : le fichier passe ou s'arrête d'un bloc. Rejouable.
 

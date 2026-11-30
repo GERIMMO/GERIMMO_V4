@@ -358,5 +358,15 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       }
       expect(await infos()).toEqual([]);
     });
+
+    // Correction du 30/11 (défaut P-1 de l'audit des gestes) : l'action refuse elle-même, en le disant, le bien qui n'est
+    // pas de son espace. La base le refuse aussi (clé étrangère, tests/garde-fous-audit-gestes-base.test.ts) : sans cet
+    // essai, retirer le contrôle de l'action passerait inaperçu, le refus de la base prenant le relais sous un message de panne.
+    it("refuse le bien d'un autre espace en le disant, sans rien écrire ; la saisie est rendue", async () => {
+      expect(await enregistrerInfosPratiques(org, chezLAutre.bien, {}, formulaire({ gardien: "Texte posé chez le voisin" })))
+        .toEqual({ erreur: "Ce bien est introuvable dans cet espace. Rechargez la page.", valeurs: { gardien: "Texte posé chez le voisin" } });
+      expect(await infos(chezLAutre.bien)).toEqual([]);
+      expect(banc.revalidations).toEqual([]);
+    });
   });
 });

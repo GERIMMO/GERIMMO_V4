@@ -148,11 +148,11 @@ describe("quittance : les versements qui ont couvert CE terme", () => {
     ]);
   });
 
-  it("l’aide d’un autre mois et un excédent CAF ne soldent pas le terme le plus ancien", () => {
-    const termes = [{ id: "oct", periode: "2026-10-01", montant_du: 600 }, { id: "nov", periode: "2026-11-01", montant_du: 600 }];
-    const paiements = [{ date_paiement: "2026-11-05", mode: "caf", montant: 630, mois_caf: "2026-11-01" }];
-    expect(versementsDuTerme(termes, paiements, "oct")).toEqual([]);
-    expect(versementsDuTerme(termes, paiements, "nov")).toEqual([{ date: "2026-11-05", mode: "caf", montant: 600 }]);
+  it("le dernier mois réduit conserve 100 € CAF et libère 110 € pour le terme le plus ancien", () => {
+    const termes = [{ id: "oct", periode: "2026-10-01", montant_du: 600 }, { id: "nov", periode: "2026-11-01", montant_du: 100 }];
+    const paiements = [{ date_paiement: "2026-11-05", mode: "caf", montant: 210, mois_caf: "2026-11-01" }];
+    expect(versementsDuTerme(termes, paiements, "oct")).toEqual([{ date: "2026-11-05", mode: "caf", montant: 110 }]);
+    expect(versementsDuTerme(termes, paiements, "nov")).toEqual([{ date: "2026-11-05", mode: "caf", montant: 100 }]);
   });
 
   function donnees(sur: Partial<DonneesQuittance> = {}): DonneesQuittance {

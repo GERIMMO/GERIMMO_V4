@@ -60,7 +60,7 @@ describe("le document conforme délivré au locataire", () => {
     expect(html).toContain("Total reçu");
     expect(html).toContain("Répartition selon l’ordre d’enregistrement — à vérifier");
     expect(html).toMatch(/part versée par le locataire.*390,00/);
-    expect(html).toMatch(/aide au logement versée par la CAF \(tiers payant\).*210,00/);
+    expect(html).toMatch(/aide au logement versée par la CAF ou la MSA \(tiers payant\).*210,00/);
     expect(html).not.toMatch(/déclare avoir reçu de\s+.*600,00/);
   });
 
@@ -123,7 +123,7 @@ describe("le document conforme délivré au locataire", () => {
 
   it("le mode de règlement s'écrit en toutes lettres", () => {
     expect(libelleMode("cheque")).toBe("chèque");
-    expect(libelleMode("caf")).toBe("versement CAF / APL");
+    expect(libelleMode("caf")).toBe("versement d’aide au logement (CAF ou MSA)");
     expect(libelleMode(null)).toBeNull();
   });
 });

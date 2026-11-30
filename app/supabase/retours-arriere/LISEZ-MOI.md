@@ -1230,3 +1230,10 @@ ne bougent pas.
 - **Un maillon de plus** s'ajoute à `tests/fixtures/chaine-courriels.ts` : les tests de chaque maillon défont alors
   d'eux-mêmes les plus récents avant de défaire le leur (`tests/lien-garant-admis-base.test.ts`,
   `tests/envois-suspendus-base.test.ts`).
+
+## Publication du mois couvert par une aide au logement
+
+Pour la publication du mois CAF ou MSA, annoncer une courte indisponibilité de la saisie des aides.
+Entre la migration et l’activation du nouveau code, l’ancien formulaire ne transmet pas le mois exigé
+par la base. La saisie est refusée sans écriture. Après activation, vérifier la saisie et le rattachement
+historique sur la recette fictive autorisée. Les dates, les montants et les preuves fiscales passés sont conservés.

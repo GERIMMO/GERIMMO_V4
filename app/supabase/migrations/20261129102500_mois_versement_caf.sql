@@ -48,6 +48,68 @@ drop trigger if exists encaissements_mois_caf on public.encaissements;
 create trigger encaissements_mois_caf before insert or update of mois_caf, mode, bail_id, organization_id, montant
 on public.encaissements for each row execute function public.verifier_mois_versement_caf();
 
+-- Seul le mois d’un paiement historique peut être renseigné. L’écriture,
+-- le montant et la date du paiement d’origine restent inchangés.
+create or replace function public.rattacher_versement_caf(p_org uuid, p_bail uuid, p_encaissement uuid, p_mois date)
+returns void language plpgsql security definer set search_path='' as $$
+declare
+  versement public.encaissements%rowtype;
+begin
+  if auth.uid() is null or p_mois is null
+     or not exists(select 1 from public.org_ids_avec_roles(
+       array['admin_agence','agent','proprietaire_direct']::public.membership_role[]) x where x=p_org)
+     or public.bail_hors_portefeuille(p_org,p_bail)
+     or not coalesce(public.org_ecriture_ouverte(p_org),false) then
+    raise exception 'Accès refusé.' using errcode='42501';
+  end if;
+  perform 1 from public.baux where id=p_bail and organization_id=p_org;
+  if not found then raise exception 'Accès refusé.' using errcode='42501'; end if;
+  select * into versement from public.encaissements
+    where id=p_encaissement and bail_id=p_bail and organization_id=p_org and mode='caf' for update;
+  if not found then raise exception 'Versement d’aide au logement introuvable.'; end if;
+  if versement.mois_caf = p_mois then return; end if;
+  if versement.mois_caf is not null then
+    raise exception 'Le mois de ce versement est déjà renseigné.';
+  end if;
+  -- Comme lors d’un retrait, verrouiller la ligne avant le verrou du bail
+  -- que le déclencheur de l’échéancier prend pour contrôler le cumul.
+  update public.encaissements set mois_caf=p_mois where id=versement.id;
+  insert into public.audit_log(account_id,organization_id,action,details)
+    values(auth.uid(),p_org,'mois_aide_logement_rattache',jsonb_build_object(
+      'bail_id',p_bail,'encaissement_id',versement.id,'mois',p_mois,'date_paiement',versement.date_paiement));
+end $$;
+revoke all on function public.rattacher_versement_caf(uuid,uuid,uuid,date) from public, anon, service_role;
+grant execute on function public.rattacher_versement_caf(uuid,uuid,uuid,date) to authenticated;
+
+-- Tracer les documents déjà transmis dont la ventilation peut être modifiée
+-- par un versement fléché. Ne pas effacer la date d'envoi ni renvoyer de document.
+create or replace function public.tracer_repartition_aide_quittances()
+returns trigger language plpgsql security definer set search_path='' as $$
+declare
+  versement public.encaissements%rowtype;
+  documents_envoyes jsonb;
+begin
+  if tg_op = 'UPDATE' and (old.mois_caf,old.montant,old.date_paiement)
+    is not distinct from (new.mois_caf,new.montant,new.date_paiement) then return null; end if;
+  versement := case when tg_op='DELETE' then old else new end;
+  if versement.mois_caf is null then return null; end if;
+  select jsonb_agg(jsonb_build_object('id',q.id,'envoye_le',q.email_envoye_at,
+    'periode',a.periode,'montant',q.montant) order by a.periode)
+  into documents_envoyes
+  from public.quittances q join public.appels_loyer a on a.id=q.appel_id and a.organization_id=q.organization_id
+  where q.bail_id=versement.bail_id and q.organization_id=versement.organization_id and q.email_envoye_at is not null;
+  if documents_envoyes is not null then
+    insert into public.audit_log(account_id,organization_id,action,details)
+      values(auth.uid(),versement.organization_id,'repartition_aide_quittances_a_verifier',jsonb_build_object(
+        'bail_id',versement.bail_id,'operation',tg_op,'encaissement_id',versement.id,'documents',documents_envoyes));
+  end if;
+  return null;
+end $$;
+revoke all on function public.tracer_repartition_aide_quittances() from public, anon, authenticated, service_role;
+drop trigger if exists aide_quittances_deja_envoyees on public.encaissements;
+create trigger aide_quittances_deja_envoyees after insert or update or delete on public.encaissements
+for each row execute function public.tracer_repartition_aide_quittances();
+
 create or replace function public.etat_loyers_bail_brut(p_bail uuid)
  returns table(appel_id uuid, periode date, date_echeance date, montant_du numeric, cumul_du numeric, montant_couvert numeric, statut text)
  language sql
@@ -70,6 +132,9 @@ as $function$
   ), a1 as (
     select a0.*, least(a0.montant_du, coalesce(p.montant, 0)) as aide
     from a0 left join paiements p on p.mois_caf = a0.periode
+  ), libres as (
+    select coalesce((select sum(p.montant) from paiements p), 0)
+      - coalesce((select sum(a1.aide) from a1), 0) as montant
   ), a as (
     select a1.*,
       sum(a1.montant_du) over w as cumul_du,
@@ -80,9 +145,9 @@ as $function$
   ), couverture as (
     select a.*,
       round(a.aide + least(a.montant_du - a.aide, greatest(0,
-        coalesce((select p.montant from paiements p where p.mois_caf is null), 0) - a.libres_deja_requis)), 2)
+        libres.montant - a.libres_deja_requis)), 2)
       as couvert
-    from a
+    from a cross join libres
   )
   select a.id, a.periode, a.date_echeance, a.montant_du, a.cumul_du, a.couvert,
     case
@@ -96,7 +161,7 @@ as $function$
   order by a.periode;
 $function$;
 comment on function public.etat_loyers_bail_brut(uuid) is
-  'L’aide CAF fléchée couvre uniquement son mois, dans la limite du dû. Les autres règlements couvrent ensuite les échéances du plus ancien terme au plus récent.';
+  'L’aide CAF fléchée couvre d’abord son mois, dans la limite du dû. Son reliquat et les autres règlements couvrent ensuite les échéances du plus ancien terme au plus récent.';
 revoke execute on function public.etat_loyers_bail_brut(uuid) from public, anon, authenticated;
 
 -- Ajouter le renseignement au contrat de lecture existant, après ses contrôles.

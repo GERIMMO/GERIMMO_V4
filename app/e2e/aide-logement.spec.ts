@@ -62,7 +62,8 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
     const ficheBail = `/espace/${espace.org}/baux/${locataire.bail}#loyers`;
     await ouvrirSession(contexteBailleur, baseURL, emailBailleur, motDePasseBailleur);
     await bailleur.goto(ficheBail);
-    const alerte = bailleur.locator("details").filter({ has: bailleur.getByText(/Impayé avec versement CAF enregistré/, { exact: false }) }).last();
+    const ouvrirAlerte = bailleur.getByText("Vérifier un impayé avec aide CAF ou MSA", { exact: true });
+    const alerte = bailleur.locator("details").filter({ has: ouvrirAlerte }).last();
     const saisie = bailleur.locator("form").filter({ has: bailleur.getByLabel("Payé par", { exact: true }) });
     const cleEnvoi = saisie.locator('input[name="cle_envoi"]');
     const enregistrer = async (date: string, montant: string, mode: "caf" | "virement", mois?: string) => {
@@ -75,7 +76,7 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
       await saisie.getByRole("button", { name: "Encaisser", exact: true }).click();
       // Une connaissance de l’INSERT côté base ne signifie pas que le navigateur a reçu la réponse.
       await expect(cleEnvoi).not.toHaveValue(cleAvant);
-      await expect(saisie.getByText(mode === "caf" ? /210,00\s*€ de CAF enregistrés pour/ : /390,00\s*€ encaissés/)).toBeVisible();
+      await expect(saisie.getByText(mode === "caf" ? /210,00\s*€ d’aide CAF ou MSA enregistrés pour/ : /390,00\s*€ encaissés/)).toBeVisible();
     };
     await expect(alerte).toHaveCount(0);
     await saisie.getByLabel("Payé par", { exact: true }).selectOption("caf");
@@ -87,16 +88,20 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
       "select mode, montant::float8, mois_caf::text from encaissements where bail_id=$1", [locataire.bail],
     )).rows).toEqual([{ mode: "caf", montant: 210, mois_caf: octobre }]);
     await expect(alerte).toBeVisible();
+    await ouvrirAlerte.click();
     await alerte.getByRole("checkbox").check();
     if (jour < "2027-01-01") {
       await alerte.getByLabel(/Loyer mensuel et charges après déduction/).fill("390");
     }
-    await expect(alerte.getByLabel("Dette restante en euros").first()).toHaveValue("390,00");
+    await expect(alerte.getByLabel("Part du locataire restant due, en euros").first()).toHaveValue("");
+    await expect(alerte.getByText(/Signalez vous-même l’impayé/)).toHaveCount(0);
     await alerte.getByLabel("Date du solde 1").fill(hier);
     // Éviter un repère en double si la veille est aussi la date du deuxième terme.
     const retirerSecond = alerte.getByRole("button", { name: "Retirer le solde 2" });
     if (await retirerSecond.count()) await retirerSecond.click();
-    await alerte.getByLabel("Dette restante en euros").fill("800");
+    await alerte.getByLabel("Part du locataire restant due, en euros").fill("0");
+    await expect(alerte.getByText(/aucun délai de signalement n’est calculé/)).toBeVisible();
+    await alerte.getByLabel("Part du locataire restant due, en euros").fill("800");
     await expect(alerte.getByText(/Signalez vous-même l’impayé à votre caisse/)).toBeVisible();
     for (const width of [390, 768, 1440]) {
       await bailleur.setViewportSize({ width, height: 1000 });
@@ -107,7 +112,7 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
     const paiements = `/locataire/${espace.org}/loyers`;
     await ouvrirSession(page.context(), baseURL, locataire.email, locataire.mot);
     await page.goto(paiements);
-    await expect(page.getByText(/aide au logement versée par la CAF \(tiers payant\) : 210,00/)).toBeVisible();
+    await expect(page.getByText(/aide au logement versée par la CAF ou la MSA \(tiers payant\) : 210,00/)).toBeVisible();
     const octobreId = async () => (await db.query(
       "select q.id from quittances q join appels_loyer a on a.id=q.appel_id where q.bail_id=$1 and a.periode=$2", [locataire.bail, octobre],
     )).rows[0].id as string;
@@ -119,7 +124,7 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
       const document = await page.context().newPage();
       await document.goto(href);
       await expect(document.frameLocator("iframe[srcdoc]").locator("body"))
-        .toContainText("aide au logement versée par la CAF (tiers payant)");
+        .toContainText("aide au logement versée par la CAF ou la MSA (tiers payant)");
       return document;
     };
     const style = "nextjs-portal { display: none !important; }";
@@ -172,6 +177,37 @@ test("CAF : reçu, quittance, Mes paiements et signalement préparé par le bail
       await page.screenshot({ path: info.outputPath(`paiements-${width}.png`), fullPage: true, style, scale: "css", animations: "disabled" });
     }
     await capturerDocument(await ouvrirDocument(), "quittance");
+
+    // Représenter un versement antérieur à la migration dans la seule base
+    // fictive. Le rattachement, lui, passe par l'interface avec les gardes actives.
+    let historique: string;
+    await db.query("begin");
+    try {
+      await db.query("set local session_replication_role='replica'");
+      historique = (await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement,mode)
+        values($1,$2,25,$3,'caf') returning id`, [espace.org, locataire.bail, hier])).rows[0].id;
+      await db.query("commit");
+    } catch (erreur) {
+      await db.query("rollback");
+      throw erreur;
+    }
+    await bailleur.reload();
+    const rattacher = bailleur.getByText("Rattacher ce versement à un mois", { exact: true });
+    const formulaireRattachement = rattacher.locator("..");
+    await expect(rattacher).toBeVisible();
+    await rattacher.click();
+    await formulaireRattachement.getByLabel("Mois couvert").selectOption(novembre);
+    for (const width of [390, 768, 1440]) {
+      await bailleur.setViewportSize({ width, height: 1000 });
+      await formulaireRattachement.screenshot({ path: info.outputPath(`rattachement-${width}.png`), scale: "css", animations: "disabled" });
+    }
+    await formulaireRattachement.getByRole("button", { name: "Confirmer le mois" }).click();
+    await expect.poll(async () => (await db.query(`select date_paiement::text, mois_caf::text, montant::float8
+      from encaissements where id=$1`, [historique])).rows[0]).toEqual({
+      date_paiement: hier, mois_caf: novembre, montant: 25,
+    });
+    await expect(rattacher).toHaveCount(0);
+    await expect.poll(totalEncaissements).toBe(4);
   } finally {
     await contexteBailleur.close();
     await db.end();

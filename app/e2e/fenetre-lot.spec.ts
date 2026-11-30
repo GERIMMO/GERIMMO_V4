@@ -118,7 +118,7 @@ test.describe("Côté agence", () => {
       const f = fenetre(ecran);
       await f.getByRole("tab", { name: "Comptabilité" }).click();
       const terme = f.getByRole("listitem").filter({ has: ecran.getByRole("button", { name: "Encaisser", exact: true }) }).first();
-      await expect(terme.getByText("Virement uniquement. Pour la CAF / APL, saisissez le versement et son mois dans le bail.")).toBeVisible();
+      await expect(terme.getByText("Virement uniquement. Pour une aide CAF ou MSA, saisissez le versement et son mois dans le bail.")).toBeVisible();
       await expect(terme.getByRole("button", { name: "Encaisser", exact: true })).toBeEnabled();
       return terme;
     };

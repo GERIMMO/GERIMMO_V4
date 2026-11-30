@@ -13,6 +13,9 @@ begin
     raise exception 'Retour refusé : des versements CAF sont déjà rattachés à leur mois. Corriger en avant pour conserver les quittances et les preuves.';
   end if;
   execute $instruction$
+drop trigger if exists aide_quittances_deja_envoyees on public.encaissements;
+drop function if exists public.tracer_repartition_aide_quittances();
+drop function if exists public.rattacher_versement_caf(uuid,uuid,uuid,date);
 drop trigger if exists encaissements_mois_caf on public.encaissements;
 drop function if exists public.verifier_mois_versement_caf();
 

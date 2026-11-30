@@ -17,7 +17,7 @@ export function SignalementAideLogement({ jour, soldesProposes }: {
   const [confirme, confirmer] = useState(false);
   const [termeNet, saisirTermeNet] = useState("");
   const [soldes, saisirSoldes] = useState(() => soldesProposes.length
-    ? soldesProposes.map(s => ({ date: s.jour, montant: (s.detteCentimes / 100).toFixed(2).replace(".", ",") }))
+    ? soldesProposes.map(s => ({ date: s.jour, montant: "" }))
     : [{ date: "", montant: "" }]);
   const ancienRegime = jour < ENTREE_EN_VIGUEUR_IMPAYES;
   const historique = soldes.filter((s) => s.date || s.montant).map((s) => ({
@@ -32,25 +32,25 @@ export function SignalementAideLogement({ jour, soldesProposes }: {
   const repereIndicatif = verificationTransitionImpayes(jour, resultat, valide ? historique : []);
 
   return (
-    <details className="rounded-lg border p-4 text-sm" open>
-      <summary className="cursor-pointer font-medium">Impayé avec versement CAF enregistré : signalement à vérifier</summary>
+    <details className="rounded-lg border p-4 text-sm">
+      <summary className="min-h-11 cursor-pointer content-center font-medium">Vérifier un impayé avec aide CAF ou MSA</summary>
       <div className="mt-3 space-y-3">
         <label className="flex items-start gap-2">
           <input type="checkbox" className="mt-1" checked={confirme} onChange={(e) => confirmer(e.target.checked)} />
-          La CAF ou la MSA me verse toujours l’aide et cet impayé reste à signaler.
+          Je reçois l’aide en tiers payant et je veux vérifier si la part du locataire est impayée.
         </label>
         {confirme && <>
           {ancienRegime && <label className="block">Loyer mensuel et charges après déduction de l’aide, en euros
             <input className="block rounded border p-2" inputMode="decimal" value={termeNet} onChange={(e) => saisirTermeNet(e.target.value)} />
           </label>}
-          <p>Les soldes proposés utilisent les échéances et versements enregistrés. Vérifiez la part du locataire et corrigez les dates ou les montants manquants. Saisissez 0 € à chaque règlement intégral.</p>
+          <p>Les dates proposées viennent des échéances et règlements enregistrés. Pour chaque date, saisissez la part du locataire encore due après déduction de l’aide correspondant à la période, même si la caisse doit encore la verser. Saisissez 0 € quand la part du locataire est entièrement réglée.</p>
           {soldes.map((solde, i) => (
             <div className="flex flex-wrap gap-2" key={i}>
               <label>Date du solde {i + 1}
                 <input type="date" max={jour} className="block rounded border p-2" value={solde.date}
                   onChange={(e) => saisirSoldes(soldes.map((s, n) => n === i ? { ...s, date: e.target.value } : s))} />
               </label>
-              <label>Dette restante en euros
+              <label>Part du locataire restant due, en euros
                 <input inputMode="decimal" className="block w-40 rounded border p-2" value={solde.montant}
                   onChange={(e) => saisirSoldes(soldes.map((s, n) => n === i ? { ...s, montant: e.target.value } : s))} />
               </label>
@@ -67,11 +67,20 @@ export function SignalementAideLogement({ jour, soldesProposes }: {
               <p>À vérifier auprès de la caisse : les règles changent le 1ᵉʳ janvier 2027. Demandez quel délai s’applique à votre dossier.</p>
             )}
             {resultat ? <p className="font-medium">
-              Signalez vous-même l’impayé à votre caisse. {repereIndicatif ? "Repère indicatif" : "Date limite calculée"} : {formaterDate(resultat.limite)}.
-              {!repereIndicatif && resultat.limite < jour && " Ce délai est dépassé. Contactez votre caisse dès maintenant."}
-              {" "}Préparez le détail des loyers dus et des versements.
+              Signalez vous-même l’impayé à votre caisse. Repère indicatif au {formaterDate(resultat.limite)}.
+              {" "}Vérifiez ce délai auprès de la caisse et préparez le détail des loyers dus et des versements.
             </p> : valide ? <p>Sur les soldes renseignés, aucun délai de signalement n’est calculé à ce jour.</p> : null}
           </div>
+          <details>
+            <summary className="cursor-pointer">Règles de calcul et sources</summary>
+            <p>Repère à deux mois de la constitution de l’impayé. En tiers payant, la règle de 2026 retient deux termes mensuels nets. À compter du 1er janvier 2027, le calcul tient compte d’une dette nette supérieure à 450 € ou d’un impayé persistant trois mois.</p>
+            <p>À vérifier auprès de la caisse pour chaque dossier. Textes consultés le 30 novembre 2026.</p>
+            <ul className="space-y-1">
+              <li><a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878877">Constitution de l’impayé (article R. 824-1)</a></li>
+              <li><a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878867">Signalement en tiers payant (article R. 824-4)</a></li>
+              <li><a className="underline" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053465727">Décret du 12 février 2026</a></li>
+            </ul>
+          </details>
         </>}
       </div>
     </details>

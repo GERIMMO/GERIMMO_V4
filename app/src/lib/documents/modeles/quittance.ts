@@ -120,7 +120,7 @@ const MODES: Record<string, string> = {
   cheque: "chèque",
   prelevement: "prélèvement",
   especes: "espèces",
-  caf: "versement CAF / APL",
+  caf: "versement d’aide au logement (CAF ou MSA)",
   autre: "autre moyen",
 };
 
@@ -133,7 +133,7 @@ type AppelImpute = { id: string; periode: string; montant_du: number | string };
 type Versement = { date_paiement: string; mode: string | null; montant: number | string; created_at?: string | null; mois_caf?: string | null };
 type VersementImpute = { date: string; mode: string | null; montant: number; cafHistorique?: true };
 
-export const MENTION_CAF_HISTORIQUE = "Répartition selon l’ordre d’enregistrement — à vérifier";
+export const MENTION_CAF_HISTORIQUE = "Répartition selon l’ordre d’enregistrement — à vérifier par le bailleur avec la caisse";
 
 export function partsVersements(versements: readonly VersementImpute[]) {
   let caf = 0;
@@ -153,12 +153,12 @@ export function resumeVersementsCaf(parts: ReturnType<typeof partsVersements>) {
   return [
     `Total reçu : ${eur(parts.total)}`,
     parts.locataire > 0 ? `part versée par le locataire : ${eur(parts.locataire)}` : "aucun versement du locataire",
-    `aide au logement versée par la CAF (tiers payant) : ${eur(parts.caf)}`,
+    `aide au logement versée par la CAF ou la MSA (tiers payant) : ${eur(parts.caf)}`,
   ].join(" — ");
 }
 
 // On réserve d’abord chaque aide au mois explicitement indiqué. Le solde des
-// termes est couvert par les autres versements, du plus ancien terme au plus
+// termes est couvert par les autres versements et le reliquat, du plus ancien terme au plus
 // récent. Une aide sans mois (historique) suit l’ancien ordre avec une mention.
 export function versementsDuTerme(appels: AppelImpute[], versements: Versement[], appelId: string): VersementImpute[] {
   const ordonnes = [...versements].sort(
@@ -166,15 +166,16 @@ export function versementsDuTerme(appels: AppelImpute[], versements: Versement[]
       String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))
   );
   const aidesParMois = new Map<string, Versement[]>();
-  const libres: Versement[] = [];
   for (const v of ordonnes) {
     if (v.mode === "caf" && v.mois_caf) {
       const aides = aidesParMois.get(v.mois_caf) ?? [];
       aides.push(v);
       aidesParMois.set(v.mois_caf, aides);
-    } else libres.push(v);
+    }
   }
+  const reserves = new Map<Versement, number>();
   const resultat: VersementImpute[] = [];
+  let libresRequis = 0;
   let debut = 0;
   let fin = -1;
   for (const a of [...appels].sort((a, b) => a.periode.localeCompare(b.periode))) {
@@ -182,22 +183,23 @@ export function versementsDuTerme(appels: AppelImpute[], versements: Versement[]
     for (const v of aidesParMois.get(a.periode) ?? []) {
       const part = Math.min(disponible, Math.round(Number(v.montant) * 100));
       disponible -= part;
+      reserves.set(v, part);
       if (a.id === appelId && part > 0) resultat.push({ date: v.date_paiement, mode: v.mode, montant: part / 100 });
     }
     if (a.id === appelId) {
+      debut = libresRequis;
       fin = debut + disponible;
-      break;
     }
-    debut += disponible;
+    libresRequis += disponible;
   }
   if (fin < 0) return [];
   let cumul = 0;
-  for (const v of libres) {
-    const m = Math.round(Number(v.montant) * 100);
+  for (const v of ordonnes) {
+    const m = Math.round(Number(v.montant) * 100) - (reserves.get(v) ?? 0);
     const part = Math.min(fin, cumul + m) - Math.max(debut, cumul);
     if (part > 0) resultat.push({
       date: v.date_paiement, mode: v.mode, montant: part / 100,
-      ...(v.mode === "caf" ? { cafHistorique: true } : {}),
+      ...(v.mode === "caf" && !v.mois_caf ? { cafHistorique: true } : {}),
     });
     cumul += m;
     if (cumul >= fin) break;
@@ -214,7 +216,7 @@ export function construireQuittance(d: DonneesQuittance) {
   const solde = d.montantDu - d.montant;
   const parts = partsVersements(d.encaissements);
   const sommeRecue = parts.caf > 0
-    ? `la somme de <b>${eur(d.montant)}</b> pour le compte de ${d.locatairesNoms}`
+    ? `la somme de <b>${eur(d.montant)}</b> au titre du loyer dû par ${d.locatairesNoms}`
     : `de ${d.locatairesNoms} la somme de <b>${eur(d.montant)}</b>`;
   const origine = parts.caf > 0
     ? `<p>${resumeVersementsCaf(parts)}.</p>${parts.historique ? `<p>${MENTION_CAF_HISTORIQUE}.</p>` : ""}`
@@ -361,7 +363,9 @@ export async function assemblerQuittance(
     dateFinBail: ctx.bail.date_fin,
     chargesMode: ctx.bail.charges_mode,
     encaissements: versementsDuTerme(
-      (appels ?? []).map((a) => ({ id: a.id, periode: a.periode, montant_du: Number(a.montant_du) })),
+      (appels ?? [])
+        .filter((a) => !ctx.bail.date_fin || a.periode.slice(0, 7) <= ctx.bail.date_fin.slice(0, 7))
+        .map((a) => ({ id: a.id, periode: a.periode, montant_du: Number(a.montant_du) })),
       (encaissements ?? []).map((e) => ({
         date_paiement: e.date_paiement,
         mode: e.mode,

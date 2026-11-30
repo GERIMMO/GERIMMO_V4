@@ -201,7 +201,7 @@ describe.skipIf(!url)("Actions d'encaissement — clé d'envoi (D05) et confirma
     it("CAF : refuse le centime au-delà du mois, conserve la saisie et accepte la part corrigée", async () => {
       const verser = (montant: string, cle: string, moisCaf = "2026-02-01") =>
         envoyer({ montant, cle_envoi: cle, mode: "caf", mois_caf: moisCaf, confirmation_montant: montant });
-      expect((await verser("630", randomUUID())).succes).toMatch(/CAF enregistrés pour/);
+      expect((await verser("630", randomUUID())).succes).toMatch(/d’aide CAF ou MSA enregistrés pour/);
       const documents = await compter("quittances");
       const ecritures = await compter("ecritures");
       const cle = randomUUID();
@@ -212,9 +212,9 @@ describe.skipIf(!url)("Actions d'encaissement — clé d'envoi (D05) et confirma
       expect(await compter("encaissements")).toBe(1);
       expect(await compter("quittances")).toBe(documents);
       expect(await compter("ecritures")).toBe(ecritures);
-      expect((await verser("210", cle)).succes).toMatch(/CAF enregistrés pour/);
+      expect((await verser("210", cle)).succes).toMatch(/d’aide CAF ou MSA enregistrés pour/);
       expect((await verser("210", cle)).dejaEnregistre).toBe(true);
-      expect((await verser("210", randomUUID(), "2026-01-01")).succes).toMatch(/CAF enregistrés pour/);
+      expect((await verser("210", randomUUID(), "2026-01-01")).succes).toMatch(/d’aide CAF ou MSA enregistrés pour/);
       expect(await sommeEncaissee()).toBe(1050);
     });
 

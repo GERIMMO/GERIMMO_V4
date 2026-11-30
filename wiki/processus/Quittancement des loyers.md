@@ -60,6 +60,9 @@ Voir [[Révision annuelle IRL]] pour l'évolution du loyer.
 
 ## État dans l'application au 11/09/2026
 
+**Aides versées en tiers payant.** La règle d’ancienneté RM-3.3.2 s’applique après
+réservation de l’aide au mois indiqué et dans la limite du dû de ce mois. Voir [[Période de loyer]].
+
 Le modèle appel / encaissement / quittance de la cible V3 **est en place** :
 appels proratisés à l'entrée et à la sortie, encaissement saisi à la main et
 imputé du plus ancien au plus récent (RM-3.3.2), quittance après encaissement

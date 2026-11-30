@@ -62,6 +62,7 @@ type BailEnCours = {
   loyers_suivis_depuis?: string | null;
   /** Audit palier 1, P1-13 : l'entrée et la clause de révision, pour rappeler la révision annuelle à sa date. */
   date_debut?: string | null;
+  date_fin?: string | null;
   revision_irl?: boolean | null;
   lot: UnOuPlusieurs<{
     id: string;
@@ -130,7 +131,7 @@ export async function lireActionsAttendues(
 
   const { data: bauxBruts, error: erreurBaux } = await lectureCompleteSecurisee<BailEnCours>((debut, fin) => {
     let requeteBaux = supabase.from("baux").select(
-      "id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, revision_irl, lot:lots(id, nom, bien_id, bien:biens!lots_bien_id_fkey(id, nom, type, annee_construction))", { count: "exact" },
+      "id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, lot:lots(id, nom, bien_id, bien:biens!lots_bien_id_fkey(id, nom, type, annee_construction))", { count: "exact" },
     ).eq("organization_id", orgId).in("etat", ["actif", "preavis"]);
     if (bailId) requeteBaux = requeteBaux.eq("id", bailId);
     return requeteBaux.order("id").range(debut, fin);
@@ -174,14 +175,14 @@ export async function lireActionsAttendues(
           .eq("type", "entree")
           .eq("etat", "signe")
           .in("bail_id", ids).order("id").range(debut, fin)),
-    lirePourLesBaux<{ id: string; bail_id: string; montant_du: number; date_echeance: string }>(bailIds, (ids, debut, fin) => supabase
+    lirePourLesBaux<{ id: string; bail_id: string; periode: string; montant_du: number; date_echeance: string }>(bailIds, (ids, debut, fin) => supabase
           .from("appels_loyer")
-          .select("id,bail_id,montant_du,date_echeance", { count: "exact" })
+          .select("id,bail_id,periode,montant_du,date_echeance", { count: "exact" })
           .eq("organization_id", orgId)
           .in("bail_id", ids).order("id").range(debut, fin)),
-    lirePourLesBaux<{ id: string; bail_id: string; montant: number }>(bailIds, (ids, debut, fin) => supabase
+    lirePourLesBaux<{ id: string; bail_id: string; montant: number; mois_caf: string | null }>(bailIds, (ids, debut, fin) => supabase
           .from("encaissements")
-          .select("id,bail_id,montant", { count: "exact" })
+          .select("id,bail_id,montant,mois_caf", { count: "exact" })
           .eq("organization_id", orgId)
           .in("bail_id", ids).order("id").range(debut, fin)),
     bailIds.length
@@ -233,21 +234,25 @@ export async function lireActionsAttendues(
     ((edlsSignes ?? []) as { bail_id: string }[]).map((e) => e.bail_id)
   );
   const encaisseParBail = new Map<string, number>();
-  for (const e of (encaissements ?? []) as { bail_id: string; montant: number }[]) {
+  const aidesParBail = new Map<string, Map<string, number>>();
+  for (const e of encaissements ?? []) {
     const montant = centimesFiables(e.montant, false), cumul = (encaisseParBail.get(e.bail_id) ?? 0) + (montant ?? 0);
     if (montant === null || !Number.isSafeInteger(cumul)) erreurs.encaissements = true;
-    else encaisseParBail.set(e.bail_id, cumul);
+    else {
+      encaisseParBail.set(e.bail_id, cumul);
+      if (e.mois_caf) {
+        const aides = aidesParBail.get(e.bail_id) ?? new Map<string, number>();
+        aides.set(e.mois_caf, (aides.get(e.mois_caf) ?? 0) + montant);
+        aidesParBail.set(e.bail_id, aides);
+      }
+    }
   }
-  const appelsParBail = new Map<string, { montant_du: number; date_echeance: string }[]>();
-  for (const a of (appels ?? []) as {
-    bail_id: string;
-    montant_du: number;
-    date_echeance: string;
-  }[]) {
+  const appelsParBail = new Map<string, { periode: string; montant_du: number; date_echeance: string }[]>();
+  for (const a of appels ?? []) {
     const liste = appelsParBail.get(a.bail_id) ?? [];
     const montant = centimesFiables(a.montant_du, true);
     if (montant === null || !/^\d{4}-\d{2}-\d{2}$/.test(a.date_echeance)) erreurs.appels = true;
-    else liste.push({ ...a, montant_du: montant });
+    else liste.push({ ...a, periode: a.periode ?? a.date_echeance.slice(0, 7) + "-01", montant_du: montant });
     appelsParBail.set(a.bail_id, liste);
   }
   // DOC-01 : l'échéance d'un DPE d'avant le 01/07/2021 est plafonnée (décret n° 2020-1610), comme en base.
@@ -290,13 +295,23 @@ export async function lireActionsAttendues(
     const chambre = bail.chambre_id ? nomsChambres.get(bail.chambre_id) : null;
     const surLeBail = bailId ? "" : ` — ${nomLot}${chambre ? ` · ${chambre}` : ""}`;
 
-    // Impayés : les appels échus, couverts du plus ancien au plus récent par
-    // le total encaissé — même imputation qu'etat_loyers_bail (SQL).
-    const duEchu = (appelsParBail.get(bail.id) ?? [])
-      .filter((a) => a.date_echeance < aujourdhui)
-      .reduce((s, a) => s + Number(a.montant_du), 0);
-    if (!Number.isSafeInteger(duEchu)) erreurs.appels = true;
-    const reste = (duEchu - (encaisseParBail.get(bail.id) ?? 0)) / 100;
+    // Comme dans l’échéancier, l’aide est réservée à son mois, même si le
+    // terme n’est pas échu. Les autres paiements et les reliquats restent libres.
+    const aides = aidesParBail.get(bail.id);
+    const aCouvrir = (appelsParBail.get(bail.id) ?? [])
+      .filter(a => !bail.date_fin || a.periode.slice(0, 7) <= bail.date_fin.slice(0, 7))
+      .sort((a, b) => a.periode.localeCompare(b.periode))
+      .map(a => ({ ...a, aide: Math.min(a.montant_du, aides?.get(a.periode) ?? 0) }));
+    let libre = (encaisseParBail.get(bail.id) ?? 0) - aCouvrir.reduce((s, a) => s + a.aide, 0);
+    let echeancesImpayees = 0;
+    for (const a of aCouvrir) {
+      const apresAide = a.montant_du - a.aide;
+      const couvert = Math.min(apresAide, libre);
+      libre -= couvert;
+      if (a.date_echeance < aujourdhui) echeancesImpayees += apresAide - couvert;
+    }
+    if (!Number.isSafeInteger(echeancesImpayees)) erreurs.appels = true;
+    const reste = echeancesImpayees / 100;
     if (!erreurs.appels && !erreurs.encaissements && !bauxAuDecompte.has(bail.id) && reste > 0) {
       impayes.push({
         cle: `impaye-${bail.id}`,

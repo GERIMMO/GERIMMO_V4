@@ -9,6 +9,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import {
   genererAppels,
   ajouterEncaissement,
+  rattacherVersementCaf,
   supprimerEncaissement,
   emettreQuittances,
   envoyerQuittance,
@@ -23,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
+import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { deElide } from "@/lib/elision";
 import { CONDITION_GEL_DPE, limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 import {
@@ -61,7 +62,7 @@ export const MODES_PAIEMENT: Record<string, string> = {
   cheque: "Chèque",
   prelevement: "Prélèvement",
   especes: "Espèces",
-  caf: "CAF / APL",
+  caf: "Aide au logement (CAF ou MSA)",
   autre: "Autre",
 };
 
@@ -85,6 +86,38 @@ export type Encaissement = {
   mois_caf?: string | null;
   note: string | null;
 };
+
+function RattacherMoisAide({ orgId, bailId, encaissementId, mois }: {
+  orgId: string;
+  bailId: string;
+  encaissementId: string;
+  mois: string[];
+}) {
+  const [etat, action] = useActionState<EtatLoyers, FormData>(
+    async (_etat, formData) => rattacherVersementCaf(orgId, bailId, encaissementId, formData),
+    {},
+  );
+  return (
+    <details className="w-full">
+      <summary className="min-h-11 cursor-pointer content-center underline">Rattacher ce versement à un mois</summary>
+      <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-2">
+        <p className="w-full text-xs text-muted-foreground">
+          Ce choix ne change ni la date ni le montant du règlement. Vérifiez le mois indiqué par votre caisse avant de confirmer.
+        </p>
+        <label className="grid gap-1">
+          Mois couvert
+          <select className="min-h-11 rounded-md border bg-background px-2" name="mois_caf" required defaultValue="">
+            <option value="" disabled>Choisir un mois</option>
+            {mois.map(periode => <option key={periode} value={periode}>{moisEnFrancais(periode)}</option>)}
+          </select>
+        </label>
+        <BoutonEnvoi variant="outline">Confirmer le mois</BoutonEnvoi>
+        {etat.erreur && <p role="alert" className="w-full text-destructive">{etat.erreur}</p>}
+        {etat.succes && <p role="status" className="w-full">{etat.succes}</p>}
+      </form>
+    </details>
+  );
+}
 export type Quittance = {
   id: string;
   appel_id: string;
@@ -682,7 +715,10 @@ export function FormulaireLoyers({
           <p className="text-sm font-medium">Encaissements</p>
           {encaissementsIndisponibles ? <p role="alert" className="err">La liste des règlements n’a pas pu être lue.</p>
             : encaissements.length === 0 ? <p className="text-sm text-muted-foreground">Aucun règlement enregistré sur ce bail.</p>
-            : <p className="text-xs text-muted-foreground">Les versements couvrent les échéances les plus anciennes en premier. Les reçus et quittances sont associés à chaque échéance.</p>}
+            : <p className="text-xs text-muted-foreground">L’aide au logement couvre d’abord le mois indiqué. Les autres sommes couvrent les échéances les plus anciennes. Les reçus et quittances suivent cette répartition.</p>}
+          {encaissements.some(e => e.mode === "caf") && quittances.some(q => q.email_envoye_at) && (
+            <p className="text-xs text-muted-foreground">Après un changement de répartition, vérifiez les reçus et quittances déjà envoyés avant de communiquer un document rectifié.</p>
+          )}
           <ul className="divide-y divide-border">
             {encaissements.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
@@ -698,6 +734,10 @@ export function FormulaireLoyers({
                     .join(" · ")}
                 </span>
                 <BoutonRetirerEncaissement orgId={orgId} bailId={bailId} encaissementId={e.id} />
+                {e.mode === "caf" && !e.mois_caf && echeancier.some(l => Number(l.montant_du) > 0) && (
+                  <RattacherMoisAide orgId={orgId} bailId={bailId} encaissementId={e.id}
+                    mois={echeancier.filter(l => Number(l.montant_du) > 0).map(l => l.periode)} />
+                )}
               </li>
             ))}
           </ul>

@@ -101,6 +101,18 @@ describe("Actions attendues : ne rien déduire d'une lecture défaillante", () =
     expect(Object.values(resultat.erreurs).some(Boolean)).toBe(false);
   });
 
+  it("ne déduit pas des impayés l’aide réservée à un terme non échu", async () => {
+    const tables = base();
+    tables.appels_loyer = [
+      { ...tables.appels_loyer[0], periode: "2026-10-01", montant_du: 1200 },
+      { ...tables.appels_loyer[0], id: "nov", periode: "2026-11-01", date_echeance: "2026-11-01" },
+    ];
+    tables.encaissements = [{ ...tables.encaissements[0], montant: 210, mode: "caf", mois_caf: "2026-11-01" }];
+    const resultat = await lireActionsAttendues(client(tables).db, "org");
+    expect(cles(resultat)).toEqual(["impaye-bail"]);
+    expect(resultat.actions[0].detail).toMatch(/1\s*200,00/);
+  });
+
   it.each(["NaN", "Infinity", "", -1, 0.004])("un ancien montant incohérent (%s) est aussi une incertitude", async montant => {
     const tables = base(); tables.encaissements[0].montant = montant;
     const resultat = await lireActionsAttendues(client(tables).db, "org");
@@ -157,7 +169,7 @@ describe("Actions attendues : bail repris en cours (décisions 2B et 3A du 22/11
 
   it("la lecture des baux demande la date de bascule, celle des diagnostics la classe du DPE", () => {
     const source = readFileSync("src/lib/actions-attendues.ts", "utf8");
-    expect(source).toContain('"id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, revision_irl, lot:lots(');
+    expect(source).toContain('"id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, lot:lots(');
     expect(source).toContain('.select("id,type,lot_id,bien_id,date_realisation,date_expiration,classe_dpe", { count: "exact" })');
   });
 });

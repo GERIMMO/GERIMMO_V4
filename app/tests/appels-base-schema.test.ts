@@ -49,6 +49,20 @@ function texteDe(noeud: ts.Expression | undefined, constantes: Map<string, strin
   const n = sansEnveloppe(noeud);
   if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text;
   if (ts.isIdentifier(n)) return constantes.get(n.text);
+  // Une sélection assemblée à partir de constantes du même fichier se lit encore : `id, ${COLONNES}` ou "a" + SUITE.
+  if (ts.isTemplateExpression(n)) {
+    let texte = n.head.text;
+    for (const morceau of n.templateSpans) {
+      const valeur = texteDe(morceau.expression, constantes);
+      if (valeur === undefined) return undefined;
+      texte += valeur + morceau.literal.text;
+    }
+    return texte;
+  }
+  if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+    const gauche = texteDe(n.left, constantes), droite = texteDe(n.right, constantes);
+    return gauche !== undefined && droite !== undefined ? gauche + droite : undefined;
+  }
   return undefined;
 }
 
@@ -126,9 +140,9 @@ function releverAppels(sources: ts.SourceFile[]): Appels {
   for (const source of sources) {
     const constantes = new Map<string, string>();
     const collecter = (n: ts.Node) => {
-      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
-        const i = sansEnveloppe(n.initializer);
-        if (ts.isStringLiteral(i) || ts.isNoSubstitutionTemplateLiteral(i)) constantes.set(n.name.text, i.text);
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isVariableDeclarationList(n.parent) && n.parent.flags & ts.NodeFlags.Const) {
+        const valeur = texteDe(n.initializer, constantes);
+        if (valeur !== undefined) constantes.set(n.name.text, valeur);
       }
       ts.forEachChild(n, collecter);
     };
@@ -145,8 +159,60 @@ function releverAppels(sources: ts.SourceFile[]): Appels {
         else return "public";
       }
     };
+    /** Les étapes chaînées après un appel : `.select(…).eq(…)…`. */
+    const chaineDe = (depart: ts.Node): Etape[] => {
+      const etapes: Etape[] = [];
+      let courant: ts.Node = depart;
+      while (ts.isPropertyAccessExpression(courant.parent) && courant.parent.expression === courant && ts.isCallExpression(courant.parent.parent)) {
+        const m = courant.parent.name.text;
+        const appel: ts.CallExpression = courant.parent.parent;
+        const args = appel.arguments;
+        if (m === "select") etapes.push({ m, texte: args.length ? texteDe(args[0], constantes) : "*", dynamique: args.length > 0 && texteDe(args[0], constantes) === undefined });
+        else if (["insert", "update", "upsert", "match"].includes(m)) etapes.push({ m, ...clesObjet(args[0]), ignoreDoublons: /ignoreDuplicates\s*:\s*true/.test(args[1]?.getText(source) ?? "") });
+        else if (FILTRES.includes(m)) etapes.push({ m, col: texteDe(args[0], constantes), dynamique: texteDe(args[0], constantes) === undefined });
+        else etapes.push({ m });
+        courant = appel;
+      }
+      return etapes;
+    };
+    // Petites aides locales qui reçoivent le nom en paramètre : `const lire = (table: string) => db.from(table)…` ou
+    // `appeler(nom, args)`. Le nom se lit alors à chaque appel de l'aide, pas dans son corps.
+    const aides = new Map<string, { genre: "rpc" | "from"; rang: number; interne: ts.CallExpression }>();
+    const internes = new Set<ts.Node>();
+    const collecterAides = (n: ts.Node) => {
+      let nom: string | undefined;
+      let fonction: ts.FunctionLikeDeclaration | undefined;
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+        const i = sansEnveloppe(n.initializer);
+        if (ts.isArrowFunction(i) || ts.isFunctionExpression(i)) [nom, fonction] = [n.name.text, i];
+      } else if (ts.isFunctionDeclaration(n) && n.name) [nom, fonction] = [n.name.text, n];
+      if (nom && fonction?.body) {
+        const parametres = fonction.parameters.map((p) => (ts.isIdentifier(p.name) ? p.name.text : ""));
+        const nomAide = nom;
+        const chercher = (m: ts.Node) => {
+          if (m !== fonction!.body && ts.isFunctionLike(m)) return;
+          if (ts.isCallExpression(m) && ts.isPropertyAccessExpression(m.expression) && ["rpc", "from"].includes(m.expression.name.text) && m.arguments[0] && ts.isIdentifier(m.arguments[0])) {
+            const rang = parametres.indexOf(m.arguments[0].text);
+            if (rang >= 0 && !aides.has(nomAide)) {
+              aides.set(nomAide, { genre: m.expression.name.text as "rpc" | "from", rang, interne: m });
+              internes.add(m);
+            }
+          }
+          ts.forEachChild(m, chercher);
+        };
+        chercher(fonction.body);
+      }
+      ts.forEachChild(n, collecterAides);
+    };
+    collecterAides(source);
     const visiter = (n: ts.Node) => {
-      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && aides.has(n.expression.text)) {
+        const aide = aides.get(n.expression.text)!;
+        const cible = (aide.interne.expression as ts.PropertyAccessExpression).expression;
+        const valeur = texteDe(n.arguments[aide.rang], constantes);
+        if (aide.genre === "rpc") appels.rpc.push({ ou: ou(n), nom: valeur, schema: schemaDe(cible), origine: origineClient(cible, source), cles: [], complet: false, inconnu: true });
+        else appels.from.push({ ou: ou(n), table: valeur, schema: schemaDe(cible), origine: origineClient(cible, source), etapes: [...chaineDe(aide.interne), ...chaineDe(n)] });
+      } else if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && !internes.has(n)) {
         const methode = n.expression.name.text;
         const cible = n.expression.expression;
         if (methode === "rpc") {
@@ -154,19 +220,7 @@ function releverAppels(sources: ts.SourceFile[]): Appels {
         } else if (methode === "from" && n.arguments.length === 1) {
           const stockage = ts.isPropertyAccessExpression(cible) && cible.name.text === "storage";
           if (!stockage && !AUTRES_FROM.test(cible.getText(source))) {
-            const etapes: Etape[] = [];
-            let courant: ts.Node = n;
-            while (ts.isPropertyAccessExpression(courant.parent) && courant.parent.expression === courant && ts.isCallExpression(courant.parent.parent)) {
-              const m = courant.parent.name.text;
-              const appel: ts.CallExpression = courant.parent.parent;
-              const args = appel.arguments;
-              if (m === "select") etapes.push({ m, texte: args.length ? texteDe(args[0], constantes) : "*", dynamique: args.length > 0 && texteDe(args[0], constantes) === undefined });
-              else if (["insert", "update", "upsert", "match"].includes(m)) etapes.push({ m, ...clesObjet(args[0]), ignoreDoublons: /ignoreDuplicates\s*:\s*true/.test(args[1]?.getText(source) ?? "") });
-              else if (FILTRES.includes(m)) etapes.push({ m, col: texteDe(args[0], constantes), dynamique: texteDe(args[0], constantes) === undefined });
-              else etapes.push({ m });
-              courant = appel;
-            }
-            appels.from.push({ ou: ou(n), table: texteDe(n.arguments[0], constantes), schema: schemaDe(cible), origine: origineClient(cible, source), etapes });
+            appels.from.push({ ou: ou(n), table: texteDe(n.arguments[0], constantes), schema: schemaDe(cible), origine: origineClient(cible, source), etapes: chaineDe(n) });
           }
         }
       }
@@ -278,13 +332,15 @@ function colonnesSelection(texte: string, schema: string, rel: string, s: Schema
   return sortie;
 }
 
-type Constats = { existence: string[]; droits: string[]; verifies: { rpc: number; from: number; colonnes: number } };
+type Constats = { existence: string[]; droits: string[]; verifies: { rpc: number; from: number; colonnes: number }; nonVerifies: string[] };
 
 function comparer(appels: Appels, s: Schema, routees: Set<string>): Constats {
   const existence: string[] = [];
   const droits: string[] = [];
   const verifies = { rpc: 0, from: 0, colonnes: 0 };
+  const nonVerifies: string[] = [];
   for (const a of appels.rpc) {
+    if (a.nom === undefined) nonVerifies.push(`${a.ou} — nom de fonction construit à l'exécution`);
     if (a.nom === undefined || routees.has(a.nom)) continue;
     verifies.rpc++;
     const surcharges = s.fonctions.get(`${a.schema}.${a.nom}`);
@@ -300,7 +356,10 @@ function comparer(appels: Appels, s: Schema, routees: Set<string>): Constats {
     if (a.origine === "service" && !surcharges.some((f) => f.service)) droits.push(`${a.ou} — ${a.nom} est appelée avec la clé de service, mais fermée à ce rôle`);
   }
   for (const a of appels.from) {
-    if (a.table === undefined) continue;
+    if (a.table === undefined) {
+      nonVerifies.push(`${a.ou} — nom de table construit à l'exécution`);
+      continue;
+    }
     verifies.from++;
     const cleTable = `${a.schema}.${a.table}`;
     const table = s.relations.get(cleTable);
@@ -313,7 +372,10 @@ function comparer(appels: Appels, s: Schema, routees: Set<string>): Constats {
     if (session && a.etapes.some((e) => e.m === "delete") && !droitsTable?.del) droits.push(`${a.ou} — suppression dans ${a.table} interdite aux comptes connectés`);
     for (const e of a.etapes) {
       if (e.m === "select") {
-        if (e.dynamique) continue;
+        if (e.dynamique) {
+          nonVerifies.push(`${a.ou} — sélection de ${a.table} construite à l'exécution`);
+          continue;
+        }
         const inconnues: string[] = [];
         for (const [rel, col] of colonnesSelection(e.texte ?? "*", a.schema, a.table, s, inconnues)) {
           if (col === "*") {
@@ -345,7 +407,7 @@ function comparer(appels: Appels, s: Schema, routees: Set<string>): Constats {
       }
     }
   }
-  return { existence, droits, verifies };
+  return { existence, droits, verifies, nonVerifies };
 }
 
 /**
@@ -377,6 +439,12 @@ describe.skipIf(!url)("Appels à la base : fonctions, paramètres, tables, colon
     expect(constats.verifies.rpc).toBeGreaterThan(500);
     expect(constats.verifies.from).toBeGreaterThan(800);
     expect(constats.verifies.colonnes).toBeGreaterThan(5000);
+  });
+
+  // Limite dite en tête : ce qui est construit à l'exécution n'est pas comparé. Le plafond garde ce reste marginal ; s'il
+  // est atteint, préférer des noms littéraux (ou des constantes du même fichier), que ce test sait lire.
+  it("les appels construits à l'exécution, que ce test ne peut pas comparer, restent une petite minorité", () => {
+    expect(constats.nonVerifies.length).toBeLessThan(40);
   });
 
   it("chaque fonction, paramètre, table, relation et colonne nommés dans src/ existe dans la base", () => {
@@ -416,6 +484,10 @@ describe.skipIf(!url)("Appels à la base : fonctions, paramètres, tables, colon
         await service.from("lmnp_conventions_jours").insert({ convention: "annee_360" });
         await supabase.storage.from("documents").upload("x", "y");
         Array.from([1, 2]);
+        const lire = (table: string) => supabase.from(table).select("*").eq("organization_id", orgId);
+        await lire("baux"); await lire("table_par_aide").order("id");
+        const appeler = (nom: string, args?: object) => supabase.rpc(nom, args);
+        await appeler("fonction_par_aide", {}); await appeler("fermer_fonctions_a_anon");
       }`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     const { existence, droits } = comparer(releverAppels([faux]), schema, new Set());
     const lignes = (liste: string[]) => liste.map((l) => l.replace(/^essai\.ts:\d+ — /, ""));
@@ -423,6 +495,7 @@ describe.skipIf(!url)("Appels à la base : fonctions, paramètres, tables, colon
       "fonction absente : public.fonction_inexistante",
       "paramètres de enregistrer_convention_jours_lmnp : reçus (p_personne, p_conventionx), attendus (p_personne, p_convention) ; inconnus [p_conventionx], manquants [p_convention]",
       "paramètres de enregistrer_convention_jours_lmnp : reçus (p_personne), attendus (p_personne, p_convention) ; inconnus [], manquants [p_convention]",
+      "fonction absente : public.fonction_par_aide",
       "colonne absente : baux.colonne_inexistante (select)",
       "colonne absente : lots.truc (select)",
       "relation inconnue : baux → inconnue(…)",
@@ -432,6 +505,7 @@ describe.skipIf(!url)("Appels à la base : fonctions, paramètres, tables, colon
       "colonne absente : baux.encore_fausse (order)",
       "colonne absente : baux.pas_la (select)",
       "colonne absente : biens.faux_champ (select)",
+      "table absente : public.table_par_aide",
     ]);
     // Droits : une fonction d'entretien fermée aux comptes, et une table que la session lit sans pouvoir y écrire.
     expect(lignes(droits)).toEqual([

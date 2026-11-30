@@ -5,6 +5,7 @@ import { resoudreDepotsFormulaire } from "@/lib/depot-direct";
 import { sansJargon } from "@/lib/erreurs";
 import { expliquerRefusRevisionDpe } from "@/lib/refus-revision-dpe";
 import { revalidatePath } from "next/cache";
+import { baseEspace } from "@/lib/racine-espace";
 import { verifierGerant } from "@/lib/ged-acces";
 import { abandonnerPieceGed, preparerFichierGed } from "@/lib/ged-depot";
 import { cleQuittance } from "@/lib/cles-idempotence-courriels";
@@ -18,7 +19,7 @@ import {
   motifQuittanceIncomplete,
   parties,
 } from "@/lib/quittance-conforme";
-import { aujourdhuiParis, eur } from "@/lib/ged";
+import { aujourdhuiParis, eur, moisEnFrancais } from "@/lib/ged";
 import { avertissementExerciceAncien, avertissementExerciceNonTermine, etatDecompteSortie, exerciceDePlusDeTroisAns, exerciceNonTermine, messageSoldeNonAppele, type EtatDecompteSortie } from "@/lib/baux";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import {
@@ -225,8 +226,8 @@ export async function ajouterRelance(
     note: String(formData.get("note") ?? "").trim() || null,
   });
   if (error) return { erreur: sansJargon(error.message), valeurs };
-  revalidatePath(`/agence/${orgId}/baux/${bailId}`);
-  revalidatePath(`/espace/${orgId}/baux/${bailId}`);
+  revalidatePath(`${baseEspace(orgId, false)}/baux/${bailId}`);
+  revalidatePath(`${baseEspace(orgId, true)}/baux/${bailId}`);
   revalidatePath(`/espace/${orgId}`);
   return { succes: "Relance enregistrée." };
 }
@@ -462,16 +463,15 @@ export async function ajouterEncaissement(
   if ("erreur" in connu) return { erreur: connu.erreur, valeurs };
   if (connu.ligne) return dejaEnregistre(connu.ligne);
 
-  // L'état d'AVANT, lu avant l'écriture : la couverture des termes n'est
-  // stockée nulle part (etat_loyers_bail la recalcule depuis le total
-  // encaissé), donc seul l'écart avant/après dit où l'argent est allé.
+  // La base recalcule la couverture de chaque terme. Pour un virement sans
+  // mois explicite, l’écart avant/après indique la destination de la somme.
   const { data: lignesAvant, error: erreurAvant } = await supabase.rpc("etat_loyers_bail", {
     p_bail: bailId,
   });
   if (erreurAvant) return { erreur: sansJargon(erreurAvant.message), valeurs };
 
   // D04 (2) : le montant est-il plausible au regard du dû ? Sans terme appelé, le terme est celui du bail.
-  const termes = (lignesAvant ?? []) as LigneTerme[];
+  const termes = (lignesAvant ?? []) as (LigneTerme & { periode: string })[];
   let termeDuBail = 0;
   if (termes.length === 0) {
     const { data: bail } = await supabase
@@ -481,6 +481,15 @@ export async function ajouterEncaissement(
       .eq("organization_id", orgId)
       .maybeSingle();
     termeDuBail = Math.round(Number(bail?.loyer_hc ?? 0) * 100 + Number(bail?.charges ?? 0) * 100) / 100;
+  }
+  const moisCaf = mode === "caf" ? String(formData.get("mois_caf") ?? "").trim() : null;
+  if (mode === "caf") {
+    const termeCAF = termes.find(terme => terme.periode === moisCaf && Number(terme.montant_du) > 0);
+    if (!termeCAF) return { erreur: "Choisissez le mois couvert par le versement CAF ou MSA parmi les échéances du bail.", valeurs };
+    if (montant > Number(termeCAF.montant_du)) {
+      return { erreur: "Ce versement d’aide dépasse le montant dû pour ce mois. Saisissez un versement par mois couvert.", valeurs };
+    }
+    // La base contrôle aussi la somme des aides déjà rattachées, sous le verrou de l’échéancier.
   }
   const verdict = evaluerEncaissement(montant, termes, termeDuBail);
   if (verdict.confirmationRequise && !confirmationDonnee(formData.get(CHAMP_CONFIRMATION_MONTANT), montant)) {
@@ -493,6 +502,7 @@ export async function ajouterEncaissement(
     montant,
     date_paiement: date ?? undefined,
     mode,
+    mois_caf: moisCaf,
     note,
     cle_envoi: cle,
   });
@@ -523,14 +533,30 @@ export async function ajouterEncaissement(
     return {
       succes: `Encaissement enregistré — l'imputation n'a pas pu être relue : ${sansJargon(erreurApres.message)}`,
     };
-  const compteRendu = compteRenduEncaissement(
-    montant,
-    (lignesAvant ?? []) as EtatAppel[],
-    (lignesApres ?? []) as EtatAppel[]
-  );
+  // Le mois de l’aide est explicite, même si une réduction ultérieure du terme libère un reliquat.
+  const compteRendu = moisCaf
+    ? `${eur(montant)} d’aide CAF ou MSA enregistrés pour ${moisEnFrancais(moisCaf)}.`
+    : compteRenduEncaissement(montant, (lignesAvant ?? []) as EtatAppel[], (lignesApres ?? []) as EtatAppel[]);
   if (emission.erreur)
     return { succes: `${compteRendu} Rattrapage des documents en échec : ${emission.erreur}` };
   return { succes: compteRendu };
+}
+
+export async function rattacherVersementCaf(
+  orgId: string, bailId: string, encaissementId: string, formData: FormData,
+): Promise<EtatLoyers> {
+  const { supabase, user } = await verifierGerant(orgId, { geste: "encaissement", cible: bailId });
+  if (!user) return { erreur: "Accès refusé." };
+  const mois = String(formData.get("mois_caf") ?? "").trim();
+  if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(mois)) return { erreur: "Choisissez un mois couvert." };
+  const { error } = await supabase.rpc("rattacher_versement_caf", {
+    p_org: orgId, p_bail: bailId, p_encaissement: encaissementId, p_mois: mois,
+  });
+  if (error) return { erreur: sansJargon(error.message) };
+  revalidatePath(`/agence/${orgId}/baux/${bailId}`);
+  revalidatePath(`/espace/${orgId}/baux/${bailId}`);
+  revalidatePath(`/locataire/${orgId}/loyers`);
+  return { succes: "Mois rattaché. La date et le montant du versement restent inchangés." };
 }
 
 // Supprimer un encaissement, c'est CORRIGER le journal : la suppression

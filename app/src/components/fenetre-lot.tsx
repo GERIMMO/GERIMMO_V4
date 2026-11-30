@@ -719,6 +719,7 @@ function FormulairePartiel({
         Tant que le terme n’est pas soldé, le locataire reçoit un <b>reçu</b>, pas une
         quittance.
       </p>
+      <p className="w-full text-xs text-muted-foreground">Ce raccourci n’indique pas le mode de règlement. Pour une aide CAF ou MSA, saisissez le versement et son mois dans le bail.</p>
       {etat.erreur && (
         <p className="w-full text-xs text-destructive" role="alert">
           {etat.erreur}
@@ -1338,6 +1339,7 @@ function LigneTerme({
           Encaisser
         </BoutonEnvoi>
       </form>
+      <p className="w-full text-xs text-muted-foreground">Virement uniquement. Pour une aide CAF ou MSA, saisissez le versement et son mois dans le bail.</p>
       {etat.erreur && (
         <p className="w-full text-xs text-destructive" role="alert">
           {etat.erreur}

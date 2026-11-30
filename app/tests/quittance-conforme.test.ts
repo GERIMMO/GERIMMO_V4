@@ -44,6 +44,55 @@ describe("le document conforme délivré au locataire", () => {
     expect(manquantsQuittance(doc)).toEqual([]);
   });
 
+  it.each([true, false])("distingue les versements du locataire et de la CAF (%s)", (est_quittance) => {
+    const d = quittanceDocumentComplete({
+      est_quittance,
+      montant: 600,
+      loyer_hc: est_quittance ? 550 : 650,
+      montant_du: est_quittance ? 600 : 700,
+      encaissements: [
+        { date_paiement: "2026-09-04", montant: 390, mode: "virement", created_at: null },
+        { date_paiement: "2026-09-05", montant: 210, mode: "caf", created_at: null },
+      ],
+    });
+    d.appels[0].montant_du = d.montant_du;
+    const { html } = assemblerQuittanceDelivree(d);
+    expect(html).toContain("Total reçu");
+    expect(html).toContain("Répartition selon l’ordre d’enregistrement — à vérifier");
+    expect(html).toMatch(/part versée par le locataire.*390,00/);
+    expect(html).toMatch(/aide au logement versée par la CAF ou la MSA \(tiers payant\).*210,00/);
+    expect(html).not.toMatch(/déclare avoir reçu de\s+.*600,00/);
+  });
+
+  it("ne déclare aucun versement du locataire pour un reçu composé uniquement de l’aide", () => {
+    const d = quittanceDocumentComplete({
+      est_quittance: false, montant: 210, montant_du: 600,
+      encaissements: [{ date_paiement: "2026-09-05", montant: 210, mode: "caf", created_at: null, mois_caf: "2026-09-01" }],
+    });
+    d.appels[0].montant_du = 600;
+    const { html } = assemblerQuittanceDelivree(d);
+    expect(html).toContain("aucun versement du locataire");
+    expect(html).toMatch(/Total reçu.*210,00/);
+    expect(html).not.toMatch(/répartition selon l’ordre d’enregistrement/i);
+  });
+
+  it("attribue à la caisse le reçu financé par une aide initialement rattachée à un mois non dû", () => {
+    const d = quittanceDocumentComplete({
+      est_quittance: false, appel_id: "octobre", periode: "2026-10-01", montant: 210, montant_du: 600,
+      bail_date_fin: "2026-11-30",
+      appels: [
+        { id: "octobre", periode: "2026-10-01", montant_du: 600 },
+        { id: "novembre", periode: "2026-11-01", montant_du: 600 },
+        { id: "decembre", periode: "2026-12-01", montant_du: 600 },
+      ],
+      encaissements: [{ date_paiement: "2026-11-27", montant: 210, mode: "caf", created_at: null, mois_caf: "2026-12-01" }],
+    });
+    const { html } = assemblerQuittanceDelivree(d);
+    expect(html).toContain("aucun versement du locataire");
+    expect(html).toMatch(/aide au logement versée par la CAF ou la MSA \(tiers payant\).*210,00/);
+    expect(html).not.toMatch(/déclare avoir reçu de\s/);
+  });
+
   it("agence : l'émetteur, son adresse, son SIRET et sa carte professionnelle ; le bailleur « représenté par »", () => {
     const d = quittanceDocumentComplete();
     const doc = assemblerQuittanceDelivree(d);
@@ -91,7 +140,7 @@ describe("le document conforme délivré au locataire", () => {
 
   it("le mode de règlement s'écrit en toutes lettres", () => {
     expect(libelleMode("cheque")).toBe("chèque");
-    expect(libelleMode("caf")).toBe("versement CAF / APL");
+    expect(libelleMode("caf")).toBe("versement d’aide au logement (CAF ou MSA)");
     expect(libelleMode(null)).toBeNull();
   });
 });

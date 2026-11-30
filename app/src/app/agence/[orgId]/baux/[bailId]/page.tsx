@@ -313,7 +313,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         supabase.rpc("etat_loyers_bail", { p_bail: bailId }),
         supabase
           .from("encaissements")
-          .select("id, montant, date_paiement, mode, note")
+          .select("id, montant, date_paiement, mode, mois_caf, note")
           .eq("organization_id", orgId)
           .eq("bail_id", bailId)
           .order("date_paiement", { ascending: false }),

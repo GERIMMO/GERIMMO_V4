@@ -198,6 +198,26 @@ describe.skipIf(!url)("Actions d'encaissement — clé d'envoi (D05) et confirma
       expect(r.erreur).toBeUndefined();
     });
 
+    it("CAF : refuse le centime au-delà du mois, conserve la saisie et accepte la part corrigée", async () => {
+      const verser = (montant: string, cle: string, moisCaf = "2026-02-01") =>
+        envoyer({ montant, cle_envoi: cle, mode: "caf", mois_caf: moisCaf, confirmation_montant: montant });
+      expect((await verser("630", randomUUID())).succes).toMatch(/d’aide CAF ou MSA enregistrés pour/);
+      const documents = await compter("quittances");
+      const ecritures = await compter("ecritures");
+      const cle = randomUUID();
+      const refus = await verser("210.01", cle);
+      expect(refus.erreur).toMatch(/dépasse.*ce mois.*un versement par mois couvert/);
+      expect(refus.valeurs).toMatchObject({ montant: "210.01", mode: "caf", mois_caf: "2026-02-01" });
+      expect(refus.succes).toBeUndefined();
+      expect(await compter("encaissements")).toBe(1);
+      expect(await compter("quittances")).toBe(documents);
+      expect(await compter("ecritures")).toBe(ecritures);
+      expect((await verser("210", cle)).succes).toMatch(/d’aide CAF ou MSA enregistrés pour/);
+      expect((await verser("210", cle)).dejaEnregistre).toBe(true);
+      expect((await verser("210", randomUUID(), "2026-01-01")).succes).toMatch(/d’aide CAF ou MSA enregistrés pour/);
+      expect(await sommeEncaissee()).toBe(1050);
+    });
+
     // ─── D04 (2) : la confirmation, au centime ───
     describe("confirmation d'un montant très supérieur au dû (D04, option A : 2 × (reste dû + un terme))", () => {
       // Deux termes de 840 € impayés : reste dû 1 680 €, un terme 840 €, seuil 5 040 €.
@@ -521,4 +541,22 @@ describe.skipIf(!url)("Actions d'encaissement — deux envois simultanés de la 
     expect([a.dejaEnregistre, b.dejaEnregistre]).toEqual([undefined, undefined]);
     expect(await n("select count(*)::int n from public.encaissements where bail_id=$1", [f.autreBail])).toBe(2);
   });
+
+  it("CAF : refuse deux clés dont le cumul dépasse le mois et reconnaît deux envois d’une même clé", async () => {
+    const { ajouterEncaissement } = await import("@/app/actions/loyers");
+    const envoyer = (bail: string, montant: string, cle: string) => ajouterEncaissement(
+      f.org, bail, {}, formulaire({ mode: "caf", mois_caf: "2026-02-01", date_paiement: "2026-02-10", montant, cle_envoi: cle }),
+    );
+    const distincts = await Promise.all([envoyer(f.autreBail, "500", randomUUID()), envoyer(f.autreBail, "500", randomUUID())]);
+    expect(distincts.filter(r => r.succes)).toHaveLength(1);
+    expect(distincts.filter(r => r.erreur).map(r => r.erreur)).toEqual([expect.stringMatching(/un versement par mois couvert/)]);
+
+    const cle = randomUUID();
+    const rejeux = await Promise.all([envoyer(f.bail, "840", cle), envoyer(f.bail, "840", cle)]);
+    expect(rejeux.map(r => r.erreur)).toEqual([undefined, undefined]);
+    expect(rejeux.filter(r => r.dejaEnregistre)).toHaveLength(1);
+    expect(await n("select sum(montant)::int n from public.encaissements where bail_id=$1 and mode='caf'", [f.bail])).toBe(840);
+    expect(await n("select sum(montant)::int n from public.encaissements where bail_id=$1 and mode='caf'", [f.autreBail])).toBe(500);
+  });
+
 });

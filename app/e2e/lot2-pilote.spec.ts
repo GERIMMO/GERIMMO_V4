@@ -11,7 +11,7 @@ test('inscription et récupération avec boîte fictive locale',async({page,cont
  await expect(page.getByLabel('Adresse postale',{exact:false})).toHaveCount(0);
  await page.getByRole('button',{name:'Ouvrir mon espace',exact:true}).click();await expect(page.getByText(/Vérifiez votre boîte mail/)).toBeVisible();
  async function dernierLien(){
-  const mails=await (await page.request.get('http://127.0.0.1:55520/messages')).json();
+  const mails=await (await page.request.get('http://127.0.0.1:25520/messages')).json();
   const m=mails.filter((x:{to:string[]})=>x.to.includes(email)).at(-1);expect(m).toBeTruthy();
   const link=m.html.match(/href="([^"]*\/auth\/confirm[^\"]*)"/)[1].replaceAll('&amp;','&');
   return link as string;

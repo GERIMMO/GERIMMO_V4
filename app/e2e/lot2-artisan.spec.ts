@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 async function terminerInscriptionLocale(page: Page, email: string, motDePasse: string) {
   await expect(page.getByText(/Vérifiez votre boîte mail/)).toBeVisible();
-  const messages=await (await page.request.get('http://127.0.0.1:55520/messages')).json();
+  const messages=await (await page.request.get('http://127.0.0.1:25520/messages')).json();
   const dernier=messages.filter((m:{to:string[]})=>m.to.includes(email)).at(-1);
   expect(dernier).toBeTruthy();
   const lien=dernier.html.match(/href="([^"]*\/auth\/confirm[^"]*)"/)[1].replaceAll('&amp;','&');

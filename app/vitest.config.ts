@@ -42,6 +42,12 @@ export const FICHIERS_EN_SERIE = [
   "tests/lmnp-convention-jours-base.test.ts",
   // Loyers du mois et baux clôturés (30/11) : retour et rejeu de 20261130130000 (fonction réécrite, droits refermés).
   "tests/quittancement-mois-baux-termines-base.test.ts",
+  // Garde-fous de l'audit des gestes (30/11) : retour et rejeu de 20261130140000 dans la transaction du fichier (clé
+  // étrangère posée sur `bien_infos_pratiques` vers `biens` : verrou sur les deux tables ; quatre fonctions réécrites).
+  "tests/garde-fous-audit-gestes-base.test.ts",
+  // Audit des gestes de la console (30/11) : son essai `actualiserDossiers` prend le verrou global de l'orchestration,
+  // qui peut croiser tests/jour-de-paris-loyers.test.ts lancé en parallèle.
+  "tests/audit-gestes-console-relais.test.ts",
   "tests/identite-prestataire-ademe-base.test.ts",
   // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
   "tests/diagnostic-numero-dpe-base.test.ts",

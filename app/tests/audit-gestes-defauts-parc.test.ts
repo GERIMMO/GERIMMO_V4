@@ -12,6 +12,11 @@
  *
  * Même banc que les autres fichiers de l'audit (`audit-gestes-parc-banc.test.ts`) : action serveur réelle, compte
  * fictif, base locale, transaction annulée. Nécessite SUPABASE_DB_URL.
+ *
+ * CORRECTIONS DU 30/11/2026 : P-1 à P-4 et A-2 à A-4 sont corrigés (code de `src/` et migration 20261130140000). Leurs
+ * essais sont passés de `defaut(` à `corrige(` (un `it` ordinaire), attendu inchangé : ils doivent maintenant réussir, sur
+ * une base où la migration est appliquée. Les commentaires « DÉFAUT … » gardent le constat d'origine (ce qui était
+ * observé AVANT la correction). Reste en `defaut(` : A-1 (politique des agents d'agence, hors périmètre de ce lot).
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ajouterMembre, annuler, clientDeSession, creer, creerArtisan, creerCompte, creerDossier, creerEspace, creerLocation, creerLogement, debuter, fermerBanc, formulaire, lire, ouvrirBanc, seConnecter, terminerEtFacturer, urlBase } from "./audit-gestes-parc-banc.test";
@@ -37,6 +42,19 @@ function defaut<T>(nom: string, observer: () => Promise<T>, attendu: (observe: T
       return;
     }
     // AUDIT_GESTES_MONTRER=1 : affiche ce que le geste a réellement rendu ou laissé en base (la preuve du défaut).
+    if (process.env.AUDIT_GESTES_MONTRER) console.log(`[observé] ${nom}\n${JSON.stringify(observe, null, 1)}`);
+    attendu(observe);
+  });
+}
+
+/**
+ * Un défaut CORRIGÉ (30/11/2026, migration 20261130140000 et corrections de `src/`) : le même essai, son attendu inchangé,
+ * désormais EXIGÉ (`it`). Une préparation qui casse n'est plus avalée : elle fait échouer l'essai (un `it` qui rendrait la
+ * main sans rien vérifier passerait au vert à tort).
+ */
+function corrige<T>(nom: string, observer: () => Promise<T>, attendu: (observe: T) => void): void {
+  it(nom, async () => {
+    const observe = await observer();
     if (process.env.AUDIT_GESTES_MONTRER) console.log(`[observé] ${nom}\n${JSON.stringify(observe, null, 1)}`);
     attendu(observe);
   });
@@ -73,11 +91,11 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
       const luParLeLocataire = (await clientDeSession().rpc("mes_infos_pratiques_locataire", { p_org: b.org })).data as { gardien: string | null }[];
       return { gesteDeA, lignes, gesteDeB, luParLeLocataire };
     };
-    defaut("le geste de l'espace A sur le bien de B est refusé et n'écrit rien", scenario, ({ gesteDeA, lignes }) => {
+    corrige("le geste de l'espace A sur le bien de B est refusé et n'écrit rien", scenario, ({ gesteDeA, lignes }) => {
       expect(gesteDeA.succes).toBeUndefined();
       expect(lignes).toEqual([]);
     });
-    defaut("le gérant de B enregistre ses informations pratiques, et son locataire lit les siennes", scenario, ({ gesteDeB, luParLeLocataire }) => {
+    corrige("le gérant de B enregistre ses informations pratiques, et son locataire lit les siennes", scenario, ({ gesteDeB, luParLeLocataire }) => {
       expect(gesteDeB).toEqual({ succes: "Informations pratiques enregistrées." });
       expect(luParLeLocataire.map((l) => l.gardien)).toEqual(["Mme Vrai, loge au rez-de-chaussée"]);
     });
@@ -115,7 +133,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
   // Attendu : un refus qui dit quoi faire (« contrôlez la facture : la valider ou la refuser ferme l'alerte »).
   // Correction proposée : dans `fermerAlerte`, relire les lignes modifiées (`.select("id")`, comme `escaladerAlerte`)
   // et refuser quand aucune ne revient fermée ; ou ne pas proposer la clôture à la main pour ce type d'alerte.
-  defaut("A-2 — clore à la main l'alerte d'une facture non contrôlée n'annonce pas « Alerte traitée. »", async () => {
+  corrige("A-2 — clore à la main l'alerte d'une facture non contrôlée n'annonce pas « Alerte traitée. »", async () => {
     const { org, gerant } = await creerEspace();
     const dossier = await creerDossier(org, await creerLocation(org), await creerArtisan(), "en_cours");
     const facture = await terminerEtFacturer(dossier);
@@ -136,7 +154,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
   // mais écrit une nouvelle ligne « detention_rouverte » au journal, et l'action répond encore « Détention rouverte. ».
   // Attendu : une seule trace par réouverture réelle. Correction proposée : n'écrire la trace que si la mise à jour
   // a touché une ligne (`if found`), comme `supprimer_detention` le fait depuis l'audit du 13/10 (AUD-A-04).
-  defaut("P-2 — « Rouvrir » envoyé deux fois ne laisse qu'une trace au journal", async () => {
+  corrige("P-2 — « Rouvrir » envoyé deux fois ne laisse qu'une trace au journal", async () => {
     const { org, gerant } = await creerEspace();
     const logement = await creerLogement(org);
     const personne = await creer("insert into public.persons(organization_id,nom,prenom) values($1,'Durand','Paul') returning id", [org]);
@@ -164,13 +182,13 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
       seConnecter(moi.gerant);
       return { moi, voisin, monLogement, sonLogement };
     };
-    defaut("modifierBien : le bien d'un autre espace n'est pas « mis à jour »", async () => {
+    corrige("modifierBien : le bien d'un autre espace n'est pas « mis à jour »", async () => {
       const { moi, sonLogement } = await voisins();
       return modifierBien(moi.org, sonLogement.bien, {}, formulaire({ nom: "Détourné", address_line1: "1 rue du Test", postal_code: "75011", city: "Paris", annee_construction: "1990" }));
     }, (rendu) => {
       expect(rendu.succes).toBeUndefined();
     });
-    defaut("cloreDetention : une détention qui n'existe pas dans l'espace n'est pas « close »", async () => {
+    corrige("cloreDetention : une détention qui n'existe pas dans l'espace n'est pas « close »", async () => {
       const { moi, voisin, monLogement, sonLogement } = await voisins();
       const personne = await creer("insert into public.persons(organization_id,nom,prenom) values($1,'Durand','Paul') returning id", [voisin.org]);
       const detention = await creer("insert into public.detentions(organization_id,lot_id,person_id,quote_part,date_debut) values($1,$2,$3,100,current_date-30) returning id", [voisin.org, sonLogement.lot, personne]);
@@ -178,7 +196,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
     }, (rendu) => {
       expect(rendu.succes).toBeUndefined();
     });
-    defaut("supprimerPieceLot : la pièce d'un autre espace n'est pas « retirée »", async () => {
+    corrige("supprimerPieceLot : la pièce d'un autre espace n'est pas « retirée »", async () => {
       const { moi, voisin, monLogement, sonLogement } = await voisins();
       const piece = await creer("insert into public.lot_pieces(lot_id,organization_id,nom,ordre) values($1,$2,'Salon du voisin',0) returning id", [sonLogement.lot, voisin.org]);
       return supprimerPieceLot(moi.org, monLogement.bien, monLogement.lot, piece);
@@ -194,7 +212,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
       seConnecter(moi.gerant);
       return { moi, voisin, maLocation, monEdl, sonEdl };
     };
-    defaut("enregistrerMentionsEdl : les mentions de l'état des lieux d'un autre espace ne sont pas « enregistrées »", async () => {
+    corrige("enregistrerMentionsEdl : les mentions de l'état des lieux d'un autre espace ne sont pas « enregistrées »", async () => {
       const { moi, maLocation, sonEdl } = await etatsDesLieux();
       return enregistrerMentionsEdl(moi.org, maLocation.bail, sonEdl, "entree", {}, formulaire({
         personnes_presentes: "Personne", observations: "Néant", detecteur_fumee_present: "oui", detecteur_fumee_etat: "Bon", attestation_assurance_fournie: "oui",
@@ -202,7 +220,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
     }, (rendu) => {
       expect(rendu.succes).toBeUndefined();
     });
-    defaut("supprimerCle / supprimerCompteur : la clé et le relevé d'un autre espace ne sont pas « retirés »", async () => {
+    corrige("supprimerCle / supprimerCompteur : la clé et le relevé d'un autre espace ne sont pas « retirés »", async () => {
       const { moi, voisin, maLocation, monEdl, sonEdl } = await etatsDesLieux();
       const cle = await creer("insert into public.edl_cles(organization_id,edl_id,libelle,nombre) values($1,$2,'Porte',1) returning id", [voisin.org, sonEdl]);
       const compteur = await creer("insert into public.edl_compteurs(organization_id,edl_id,type) values($1,$2,'eau_froide') returning id", [voisin.org, sonEdl]);
@@ -219,7 +237,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
   // Correction proposée : vérifier dans l'action (ou par un déclencheur) que le destinataire a une adhésion active de
   // gestion dans l'espace.
   describe("A-3 — une alerte se confie à un compte qui n'est pas de l'espace", () => {
-    defaut("creerAlerte refuse un destinataire étranger à l'espace", async () => {
+    corrige("creerAlerte refuse un destinataire étranger à l'espace", async () => {
       const { org, gerant } = await creerEspace();
       const etranger = await creerCompte("etranger");
       seConnecter(gerant);
@@ -229,7 +247,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
       expect(rendu.succes).toBeUndefined();
       expect(lignes).toEqual([]);
     });
-    defaut("escaladerAlerte refuse un destinataire étranger à l'espace", async () => {
+    corrige("escaladerAlerte refuse un destinataire étranger à l'espace", async () => {
       const { org, gerant } = await creerEspace();
       const etranger = await creerCompte("etranger");
       const alerte = await creer("insert into public.alerts(organization_id,type,titre,assigned_all) values($1,'manuelle','Alerte fictive',true) returning id", [org]);
@@ -245,7 +263,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
   // l'alerte est « confiée » à celui qui l'a déjà, et l'historique gagne une ligne « de X vers X ». La garde de
   // concurrence ne compare que l'état lu à l'état écrit, jamais le destinataire à l'assigné actuel. Attendu : refus
   // (« déjà confiée à cette personne »), une seule ligne d'historique.
-  defaut("A-4 — « Confier » envoyé deux fois ne laisse qu'une ligne dans l'historique des transmissions", async () => {
+  corrige("A-4 — « Confier » envoyé deux fois ne laisse qu'une ligne dans l'historique des transmissions", async () => {
     const agence = await creerEspace("admin_agence", "Agence fictive des alertes");
     const agent = await ajouterMembre(agence.org, "agent");
     const alerte = await creer("insert into public.alerts(organization_id,type,titre,assigned_all) values($1,'manuelle','Alerte fictive',true) returning id", [agence.org]);
@@ -264,7 +282,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (parc, ét
   // tant que le SIRET n'est pas vérifié : il faut un écran resté ouvert pendant qu'une vérification est retirée. Les
   // messages « (RM-A5.1) » de la qualification et de la clôture d'un incident passent par le même filtre (lus, non
   // essayés ici). Correction proposée : admettre une lettre après « RM- » dans le motif (`RM-[0-9A-Z]…`).
-  defaut("P-4 — le refus de publier un profil sans SIRET vérifié s'affiche sans référence interne", async () => {
+  corrige("P-4 — le refus de publier un profil sans SIRET vérifié s'affiche sans référence interne", async () => {
     const artisan = await creerArtisan();
     await lire("update public.artisans set siret_etat='non_verifie' where id=$1 returning id", [artisan.artisan]);
     seConnecter(artisan.compte);

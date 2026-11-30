@@ -15,6 +15,11 @@
  *
  * Même banc que les autres fichiers du lot : action serveur réelle, compte fictif, base locale, transaction annulée.
  * Nécessite SUPABASE_DB_URL.
+ *
+ * CORRECTIONS DU 30/11/2026 : C-1, C-2, C-6, C-8 et C-13 sont corrigés (code de `src/` et migration 20261130140000). Leurs
+ * essais sont passés de `defaut(` à `corrige(` (un `it` ordinaire), attendu inchangé : ils doivent maintenant réussir, sur
+ * une base où la migration est appliquée. Les commentaires « DÉFAUT … » gardent le constat d'origine (ce qui était
+ * observé AVANT la correction). Restent en `defaut(` : C-3, C-4, C-5, C-7 et C-9 à C-12.
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +56,17 @@ function defaut<T>(nom: string, observer: () => Promise<T>, attendu: (observe: T
       return;
     }
     // AUDIT_GESTES_MONTRER=1 : affiche ce que le geste a réellement rendu ou laissé en base (la preuve du défaut).
+    if (process.env.AUDIT_GESTES_MONTRER) console.log(`[observé] ${nom}\n${JSON.stringify(vu, null, 1)}`);
+    attendu(vu);
+  });
+}
+/**
+ * Un défaut CORRIGÉ (30/11/2026, migration 20261130140000 et corrections de `src/`) : le même essai, son attendu inchangé,
+ * désormais EXIGÉ (`it`). Une préparation qui casse (`exiger`) n'est plus avalée : elle fait échouer l'essai.
+ */
+function corrige<T>(nom: string, observer: () => Promise<T>, attendu: (observe: T) => void): void {
+  it(nom, async () => {
+    const vu = await observer();
     if (process.env.AUDIT_GESTES_MONTRER) console.log(`[observé] ${nom}\n${JSON.stringify(vu, null, 1)}`);
     attendu(vu);
   });
@@ -108,7 +124,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (console d
   // Correction proposée : dans `simuler_fermeture_compte`, quand `p_fermeture` est fourni et que la ligne est mise à jour,
   // insérer `audit_log(action = 'fermeture_bilan_enregistre', details = { fermeture_id, espaces avant/après })` ; ou une
   // fonction dédiée `enregistrer_bilan_fermeture` appelée par l'action.
-  defaut("C-1 — « Enregistrer le nouveau bilan » laisse une ligne au journal d'audit, au nom du superviseur", async () => {
+  corrige("C-1 — « Enregistrer le nouveau bilan » laisse une ligne au journal d'audit, au nom du superviseur", async () => {
     const { fermeture } = await bilanChange();
     const avant = (await lire<{ n: number }>("select count(*)::int as n from public.audit_log"))[0].n;
     const rendu = await enregistrerNouveauBilan({}, formulaire({ fermeture_id: fermeture }));
@@ -130,7 +146,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (console d
   // Attendu : le refus levé disparaît de la ligne dès que le nouveau bilan est enregistré.
   // Correction proposée : remettre `derniere_erreur` à NULL dans la mise à jour faite par `simuler_fermeture_compte`
   // quand `p_fermeture` est fourni (ou filtrer l'affichage sur `simulee_le > derniere_tentative_le`).
-  defaut("C-2 — après « Enregistrer le nouveau bilan », la ligne n'affiche plus le refus « Bilan changé »", async () => {
+  corrige("C-2 — après « Enregistrer le nouveau bilan », la ligne n'affiche plus le refus « Bilan changé »", async () => {
     const { fermeture } = await bilanChange();
     const rendu = await enregistrerNouveauBilan({}, formulaire({ fermeture_id: fermeture }));
     exiger(rendu.succes, `le geste devait réussir, il a rendu ${JSON.stringify(rendu)}`);
@@ -209,7 +225,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (console d
   // Attendu : un message en français, sans nom de table ni de contrainte ; rien n'est créé (c'est déjà le cas).
   // Correction proposée : valider titre, texte, plafonds et responsable dans l'action avant l'appel, et passer le
   // message de la base par `sansJargon` (qui devrait aussi retenir « invalid input syntax »).
-  defaut("C-6 — « Préparer la consigne » refuse un titre fait d'espaces par un message lisible, sans jargon de la base", async () => {
+  corrige("C-6 — « Préparer la consigne » refuse un titre fait d'espaces par un message lisible, sans jargon de la base", async () => {
     const dans = (heures: number) => champParis(new Date(Date.now() + heures * 3_600_000).toISOString());
     const saisie = (champs: Record<string, string>) => formulaire({
       id: "", version: "0", titre: "Surveiller les quittances", texte: "Observer uniquement la mission de quittances.", mission: "quittances",
@@ -255,7 +271,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (console d
   // Attendu : un refus en français courant, sans nom de fonction (« Compte de supervision avec double vérification requis »).
   // Correction proposée : garder l'action par `is_permanent_super_admin` comme les autres gestes de la console, avec son
   // message ; ou réécrire le message de la fonction SQL.
-  defaut("C-8 — « Diagnostiquer l'espace » sans second facteur est refusé par un message lisible, sans nom de fonction", async () => {
+  corrige("C-8 — « Diagnostiquer l'espace » sans second facteur est refusé par un message lisible, sans nom de fonction", async () => {
     const { artisan } = await creerArtisan("Plomberie fictive diagnostiquée");
     seConnecter(superviseur, "aal1");
     const rendu = await renduOuRedirection(entrerDansSessionArtisan(artisan, {}, formulaire({ motif: "Vérifier une attestation" })));
@@ -375,7 +391,7 @@ describe.skipIf(!urlBase)("défauts constatés par l'audit des gestes (console d
   // Observé : « invalid input syntax for type uuid: "" ». Rien n'est modifié.
   // Attendu : « Choisissez un responsable de reprise. » (le message que la base réserve à ce cas).
   // Correction proposée : `p_repreneur: … || null` au lieu de `|| ""`, et retenir « invalid input syntax » dans `sansJargon`.
-  defaut("C-13 — « Retirer l'accès » sans repreneur est refusé par le message prévu, pas par une erreur de la base", async () => {
+  corrige("C-13 — « Retirer l'accès » sans repreneur est refusé par le message prévu, pas par une erreur de la base", async () => {
     const a = await agenceAvecMandat();
     seConnecter(a.admin);
     return modifierCollaborateur(a.org, a.agent, {}, formulaire({ operation: "retirer", confirme: "oui" }));

@@ -32,7 +32,9 @@ export function sansJargon(message: string | null | undefined): string {
     return "Une autre action vient d’être enregistrée en même temps : rechargez la page pour voir l’état à jour.";
   }
   if (
-    /(?:SQLSTATE|PostgREST|postgres|supabase|row-level security|RLS|violates|constraint|duplicate key|foreign key|relation ["']|column ["']|schema cache|JWT|fetch failed|ECONN|ENOTFOUND|permission denied|statement timeout|\b5\d\d\b|\bPGRST\d+\b)/i.test(
+    // Audit des gestes du 30/11 (D5, C-6, C-13) : « invalid input syntax for type uuid: "" » et « null value in column… »
+    // sont des refus de la base pour une valeur mal formée ou absente ; ils s'affichaient tels quels, en anglais.
+    /(?:SQLSTATE|PostgREST|postgres|supabase|row-level security|RLS|violates|constraint|duplicate key|foreign key|invalid input syntax|null value in column|relation ["']|column ["']|schema cache|JWT|fetch failed|ECONN|ENOTFOUND|permission denied|statement timeout|\b5\d\d\b|\bPGRST\d+\b)/i.test(
       propre
     )
   ) {

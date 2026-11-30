@@ -12,6 +12,13 @@
  *
  * Les actions sont jouées pour de vrai sur la base locale (voir tests/audit-gestes-argent-banc.test.ts).
  * Nécessite SUPABASE_DB_URL. Transaction annulée à la fin de chaque essai.
+ *
+ * CORRECTIONS DU 30/11/2026 : les six premiers défauts (retrait du dépôt après le décompte, format du solde, double
+ * annulation, double dépense, mois mal écrit, règlement de copropriété sans bail) sont corrigés (code de `src/` et
+ * migration 20261130140000). Leurs essais sont passés de `it.fails` à `it`, attendu inchangé : ils doivent maintenant
+ * réussir, sur une base où la migration est appliquée ; une préparation en panne les fait échouer. Les commentaires
+ * gardent le constat d'origine (ce qui était observé AVANT la correction). Reste en `it.fails` : le fournisseur créé
+ * alors que la dépense est refusée (dernier essai).
  */
 import { describe, expect, it, vi } from "vitest";
 import { URL_BASE, formulaire, ouvrirBanc, pdfFictif } from "./audit-gestes-argent-banc.test";
@@ -30,6 +37,8 @@ const PANNE = Symbol("préparation en panne");
 async function preparer<T>(travail: () => Promise<T>): Promise<T | typeof PANNE> {
   try { return await travail(); } catch (e) { console.error("[audit] préparation en panne :", e); return PANNE; }
 }
+/** Essai CORRIGÉ (`it`) : une préparation en panne fait échouer l'essai, au lieu de le laisser passer au vert sans rien vérifier. */
+const PREPARATION_EN_PANNE = "préparation en panne : l'essai ne prouve rien (voir l'erreur affichée au-dessus)";
 const GENERIQUE = /Gerimmo n’a pas pu terminer cette action/;
 
 describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais attendus en échec)", () => {
@@ -60,14 +69,14 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
    * Attendu : refus, comme `encaisser_depot` refuse d'encaisser après la finalisation (RM-2.7.3, « le décompte est figé » ;
    * la confirmation de l'écran dit elle-même que Gerimmo ne produit pas de décompte rectificatif).
    */
-  it.fails("retirer l'encaissement du dépôt est refusé une fois le décompte de restitution finalisé", async () => {
+  it("retirer l'encaissement du dépôt est refusé une fois le décompte de restitution finalisé", async () => {
     const pret = await preparer(async () => {
       const r = await restitutionEnCours("780");
       const finalise = await finaliserDecompte(r.espace.org, r.b.bail, r.restitution);
       if (!finalise.succes) throw new Error(`décompte non finalisé : ${finalise.erreur}`);
       return r;
     });
-    if (pret === PANNE) return;
+    if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
     const retour = await supprimerEncaissementDepot(pret.espace.org, pret.b.bail, pret.encaissement, formulaire({ motif: "Saisi par erreur" }));
     const [{ solde }] = await banc.sql<{ solde: number }>(
       "select coalesce(sum(case when sens='recette' then montant else -montant end),0)::float8 as solde from public.ecritures where bail_id=$1 and categorie='depot_garantie'", [pret.b.bail]);
@@ -81,9 +90,9 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
    * Attendu : le format monétaire du reste de l'écran (« 779,50 € », lib/ged `eur`), comme la modale de confirmation.
    * La base est juste (solde 779,50) : seul le message est en cause.
    */
-  it.fails("le message de finalisation écrit le solde au format monétaire français", async () => {
+  it("le message de finalisation écrit le solde au format monétaire français", async () => {
     const pret = await preparer(() => restitutionEnCours("779,50"));
-    if (pret === PANNE) return;
+    if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
     const retour = await finaliserDecompte(pret.espace.org, pret.b.bail, pret.restitution);
     expect(retour.succes).toMatch(/779,50\s€/);
   });
@@ -97,7 +106,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
    * Attendu : un message qui dit que l'écriture est déjà annulée (la fonction `ecriture_annulable_depuis_le_journal`
    * explique déjà les autres refus).
    */
-  it.fails("annuler deux fois la même écriture dit qu'elle est déjà annulée, pas qu'une panne est survenue", async () => {
+  it("annuler deux fois la même écriture dit qu'elle est déjà annulée, pas qu'une panne est survenue", async () => {
     const pret = await preparer(async () => {
       const espace = await banc.creerEspace();
       const b = await banc.creerBail(espace.org);
@@ -109,7 +118,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
       if (!premiere.succes) throw new Error(`première annulation refusée : ${premiere.erreur}`);
       return { espace, id };
     });
-    if (pret === PANNE) return;
+    if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
     const second = await passerContreEcriture(pret.espace.org, pret.id, {}, formulaire({ motif: "Doublon" }));
     expect(second.erreur).not.toMatch(GENERIQUE);
   });
@@ -121,7 +130,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
    * répond « Gerimmo n'a pas pu terminer cette action. Réessayez dans un instant… » : même faux signal de panne.
    * Attendu : un message qui dit que cette facture est déjà enregistrée.
    */
-  it.fails("envoyer deux fois la même dépense dit qu'elle est déjà enregistrée, pas qu'une panne est survenue", async () => {
+  it("envoyer deux fois la même dépense dit qu'elle est déjà enregistrée, pas qu'une panne est survenue", async () => {
     const depense = () => formulaire({ fournisseur: "Plomberie fictive", categorie: "entretien", periode_debut: "2026-10-01", periode_fin: "2026-10-31", total: "120,50", document: pdfFictif("Facture plombier octobre", "facture-plombier-octobre.pdf") });
     const pret = await preparer(async () => {
       const espace = await banc.creerEspace();
@@ -131,7 +140,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
       if (!premiere.succes) throw new Error(`première dépense refusée : ${premiere.erreur}`);
       return { espace, b };
     });
-    if (pret === PANNE) return;
+    if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
     const second = await ajouterDepenseSimple(pret.espace.org, pret.b.bien, {}, depense());
     expect(second.erreur).not.toMatch(GENERIQUE);
   });
@@ -145,13 +154,13 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
    * Attendu : un refus en français qui dit le format à écrire, avant tout appel à la base.
    * Le comportement du navigateur n'a pas été joué ici : seul le retour de l'action pour cette saisie l'a été.
    */
-  it.fails("un mois tapé « 10/2026 » est refusé en français, sans message brut de la base", async () => {
+  it("un mois tapé « 10/2026 » est refusé en français, sans message brut de la base", async () => {
     const pret = await preparer(async () => {
       const espace = await banc.creerEspace();
       await banc.agir(espace.compte);
       return espace;
     });
-    if (pret === PANNE) return;
+    if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
     const cloture = await cloturerMois(pret.org, {}, formulaire({ mois: "10/2026" }));
     const rapport = await genererRapport(pret.org, crypto.randomUUID(), {}, formulaire({ mois: "10/2026" }));
     expect([cloture.erreur, rapport.erreur].join(" | ")).not.toMatch(/invalid input syntax|date\/time field/);
@@ -166,13 +175,13 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
    * Attendu : une erreur qui dit que le bail est introuvable (et, idéalement, pas de PDF laissé sans rattachement).
    * Aucune fuite : le bail d'un autre espace n'est pas modifié (vérifié dans tests/audit-gestes-argent-bail.test.ts).
    */
-  it.fails("déposer le règlement de copropriété sur un bail introuvable n'annonce pas un succès", async () => {
+  it("déposer le règlement de copropriété sur un bail introuvable n'annonce pas un succès", async () => {
     const pret = await preparer(async () => {
       const espace = await banc.creerEspace();
       await banc.agir(espace.compte);
       return espace;
     });
-    if (pret === PANNE) return;
+    if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
     const retour = await deposerReglementCopropriete(pret.org, crypto.randomUUID(), {}, formulaire({ fichier: pdfFictif("Règlement sans bail") }));
     expect(retour.succes).toBeUndefined();
   });

@@ -236,7 +236,9 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       expect(await fin(chezVoisin)).toBeNull();
       expect(await supprimerDetention(org, logement.bien, logement.lot, chezVoisin)).toEqual({ erreur: "Accès refusé" });
       await lire("update public.detentions set date_fin = current_date where id=$1 returning id", [chezVoisin]);
-      expect(await rouvrirDetention(org, logement.bien, logement.lot, chezVoisin)).toEqual({ erreur: "Accès refusé" });
+      // Correction du 30/11 (P-2) : l'action relit la détention DANS son espace avant d'appeler la base ; celle d'un autre
+      // espace y est introuvable (avant : « Accès refusé », rendu par la fonction de la base).
+      expect(await rouvrirDetention(org, logement.bien, logement.lot, chezVoisin)).toEqual({ erreur: "Cette détention est introuvable dans cet espace. Rechargez la page." });
       expect(await fin(chezVoisin)).not.toBeNull();
 
       const mienne = await detenir(logement);

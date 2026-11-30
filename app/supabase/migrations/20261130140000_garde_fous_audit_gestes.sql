@@ -1,9 +1,10 @@
--- GARDE-FOUS DE L'AUDIT DES GESTES — trois défauts fermés en base (30/11/2026).
+-- GARDE-FOUS DE L'AUDIT DES GESTES — cinq défauts fermés en base (30/11/2026).
 --
--- L'audit du 30/11/2026 a joué pour de vrai les actions serveur du propriétaire et du gérant sur une base locale, et a
--- figé chaque défaut dans un essai (tests/audit-gestes-defauts-parc.test.ts et tests/audit-gestes-defauts-argent.test.ts).
--- Trois d'entre eux tiennent à la base elle-même : l'application est corrigée dans le même lot, mais la base doit refuser
--- seule, même pour une écriture qui ne passe pas par l'application.
+-- L'audit du 30/11/2026 a joué pour de vrai les actions serveur du propriétaire, du gérant et de la console de supervision
+-- sur une base locale, et a
+-- figé chaque défaut dans un essai (tests/audit-gestes-defauts-parc.test.ts, tests/audit-gestes-defauts-argent.test.ts et
+-- tests/audit-gestes-defauts-console.test.ts). Cinq d'entre eux tiennent à la base elle-même : l'application est corrigée
+-- dans le même lot, mais la base doit refuser ou tracer seule, même pour un geste qui ne passe pas par l'application.
 --
 -- 1. INFORMATIONS PRATIQUES D'UN BIEN, cloisonnement entre espaces (défaut P-1).
 --    `bien_infos_pratiques` porte un bien et un espace, sans que rien ne les lie : le gérant de l'espace A pouvait créer
@@ -27,6 +28,17 @@
 -- 3. DÉTENTION ROUVERTE, trace au journal (défaut P-2).
 --    `rouvrir_detention` écrivait « detention_rouverte » au journal d'audit même quand la détention n'était pas close
 --    (second clic) : une trace sans réouverture. La trace n'est plus écrite que si la détention a réellement été rouverte.
+--
+-- 4. FERMETURE DE COMPTE, nouveau bilan enregistré par la supervision (défauts C-1 et C-2).
+--    Après un refus de la tâche de nuit (« Bilan changé depuis la programmation »), le superviseur enregistre le nouveau
+--    bilan par `simuler_fermeture_compte(compte, fermeture)` : ce qui sera effacé s'élargit (un espace devient deux),
+--    et la nuit suivante l'effacement suit ce nouveau bilan. Rien ne restait au journal d'audit : ni qui a accepté le
+--    périmètre élargi, ni quand, ni lequel. Geler, programmer et annuler une fermeture laissent chacun leur ligne.
+--    - C-1 : une ligne « fermeture_bilan_enregistre » au nom de la personne connectée, avec les espaces et la fiche
+--      d'artisan avant et après (identifiants seulement). Elle n'est pas écrite à la programmation (la ligne vient
+--      d'être créée, sa trace est « fermeture_programmee ») ni par la relecture automatique d'un compte inactif.
+--    - C-2 : le refus de la dernière tentative restait sur la ligne (`derniere_erreur`) et l'écran reproposait le bouton
+--      sous le message de succès. Il est levé dans la même écriture que le nouveau bilan.
 --
 -- Chaque fonction part de sa définition en place (`pg_get_functiondef` sur une base reconstruite depuis le manifeste) ;
 -- seules les lignes marquées « 30/11 » changent. Signatures, droits d'exécution et mode d'exécution inchangés
@@ -157,5 +169,121 @@ begin
   end if;
 end;
 $function$;
+
+-- ── 4. Fermeture de compte : le nouveau bilan laisse sa ligne, et lève le refus de la veille ─────────────────────────
+
+create or replace function public.simuler_fermeture_compte(p_account uuid, p_fermeture uuid default null::uuid)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare
+  v_orgs uuid[];
+  v_org uuid;
+  v_par_org jsonb := '[]'::jsonb;
+  v_artisan uuid;
+  v_bilan jsonb;
+  v_archive jsonb := '[]'::jsonb;
+  v_refs jsonb;
+  v_inactif boolean := false;
+  -- 30/11 (C-1) : le bilan enregistré avant cet appel, et si la fermeture était déjà suivie (bilan ou passage de nuit).
+  v_avant jsonb;
+  v_deja_suivie boolean := false;
+begin
+  if (select auth.role()) is not null and (select auth.role()) <> 'service_role'
+     and not public.is_permanent_super_admin() then
+    raise exception 'Accès refusé' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.accounts where id = p_account) then
+    raise exception 'Compte inconnu' using errcode = 'P0002';
+  end if;
+  if p_fermeture is not null then
+    select f.origine = 'inactivite' into v_inactif from public.fermetures_comptes f where f.id = p_fermeture;
+    v_inactif := coalesce(v_inactif, false);
+  end if;
+  select coalesce(array_agg(o), '{}') into v_orgs from public.organisations_effacees_par(p_account, v_inactif) o;
+  foreach v_org in array v_orgs loop
+    v_par_org := v_par_org || jsonb_build_array(jsonb_build_object(
+      'organisation', v_org,
+      'nom', (select name from public.organizations where id = v_org),
+      'biens', (select count(*) from public.biens where organization_id = v_org),
+      'lots', (select count(*) from public.lots where organization_id = v_org),
+      'baux', (select count(*) from public.baux where organization_id = v_org),
+      'personnes', (select count(*) from public.persons where organization_id = v_org),
+      'documents', (select count(*) from public.documents where organization_id = v_org),
+      'fichiers', (select count(*) from storage.objects o where o.bucket_id = 'documents' and o.name like v_org::text || '/%'),
+      'membres_invites', (select count(*) from public.memberships m where m.organization_id = v_org and m.account_id <> p_account),
+      'demandes_zoho', (select count(*) from public.bail_signature_circuits c where c.organization_id = v_org and c.external_request_id is not null),
+      -- Ce qui reste aux autres comptes, détaché de l'espace (relecture du 24/10, B1 et I8).
+      'demandes_tiers_detachees', (select count(*) from public.retours_utilisateurs r where r.organization_id = v_org and r.auteur_id <> p_account),
+      'reglements_artisans_detaches', (select count(*) from public.artisan_reglements g
+                                         join public.intervention_factures f on f.id = g.facture_gerimmo_id
+                                        where f.organization_id = v_org),
+      'parrainages_detaches', (select count(*) from public.parrainages p
+                                where p.parrain_organization_id = v_org or p.filleul_organization_id = v_org),
+      -- Finitions du 24/10 (consigne A, relecture transverse B1) : les déclarations de rétractation restent, détachées
+      -- de l'espace (preuve de dix ans) ; une rétractation pas encore terminée retient l'exécution.
+      'retractations_conservees', (select count(*) from public.retractations_abonnement r where r.organization_id = v_org),
+      'retractations_en_cours', (select count(*) from public.retractations_abonnement r
+                                  where r.organization_id = v_org and (r.executee_le is null or r.accuse_envoye_le is null))));
+    if public.organisation_a_paye(v_org) then
+      v_archive := v_archive || to_jsonb(v_org);
+    end if;
+  end loop;
+  select id into v_artisan from public.artisans where account_id = p_account;
+  -- Une fois l'effacement fait, il ne reste que ces références (les acceptations partent avec le compte).
+  v_refs := public.references_hors_perimetre(p_account, v_orgs);
+  v_bilan := jsonb_build_object(
+    'simule_le', now(),
+    'organisations_effacees', v_par_org,
+    'adhesions_retirees', (select count(*) from public.memberships m
+                            where m.account_id = p_account and m.organization_id is not null
+                              and not (m.organization_id = any(v_orgs))),
+    'dossiers_tiers', (select count(*) from public.persons p
+                        where p.account_id = p_account and not (p.organization_id = any(v_orgs))),
+    'proprietaires_prevenus', (select count(distinct p.organization_id) from public.persons p
+                                where p.account_id = p_account and not (p.organization_id = any(v_orgs))),
+    'artisan', v_artisan,
+    'archive_requise', v_archive,
+    'acceptations', (select count(*) from public.acceptations_cgu where account_id = p_account),
+    'abonnement', public.abonnement_de_fermeture(p_account, v_inactif),
+    'souscriptions_laissees', to_jsonb(public.souscriptions_laissees(p_account, v_inactif)),
+    'references_restantes', v_refs,
+    'mode_prevu', case when v_refs = '{}'::jsonb then 'suppression' else 'neutralisation' end,
+    'super_admin', exists (select 1 from public.memberships where account_id = p_account and role = 'super_admin'));
+  if p_fermeture is not null then
+    -- 30/11 (C-1) : ce que la ligne portait avant, lu sous verrou. À la programmation la ligne vient d'être créée : elle
+    -- n'a ni bilan ni passage de nuit, et sa trace est « fermeture_programmee ».
+    select f.bilan_simulation, (f.bilan_simulation is not null or f.derniere_tentative_le is not null)
+      into v_avant, v_deja_suivie
+      from public.fermetures_comptes f
+     where f.id = p_fermeture and f.account_id = p_account and f.statut = 'programmee'
+       for update;
+    -- 30/11 (C-2) : le refus de la dernière tentative (« Bilan changé… ») ne décrit plus la ligne une fois le nouveau
+    -- bilan enregistré ; il est levé dans la même écriture.
+    update public.fermetures_comptes set bilan_simulation = v_bilan, simulee_le = now(), derniere_erreur = null
+     where id = p_fermeture and account_id = p_account and statut = 'programmee';
+    -- 30/11 (C-1) : une personne qui remplace le bilan d'une fermeture déjà suivie décide de ce qui sera effacé. Sa
+    -- ligne au journal, à son nom, dit ce qui change (identifiants seulement : aucun nom d'espace). Même forme que
+    -- « fermeture_gelee » et « fermeture_programmee » ; le préfixe la range parmi les preuves gardées 36 mois.
+    -- La relecture automatique d'un compte inactif (tâche de nuit, sans personne connectée) n'écrit pas cette ligne :
+    -- son exécution laisse déjà « compte_ferme ».
+    if found and coalesce(v_deja_suivie, false) and (select auth.uid()) is not null then
+      insert into public.audit_log (account_id, organization_id, action, details)
+      values ((select auth.uid()), null, 'fermeture_bilan_enregistre',
+              jsonb_build_object(
+                'fermeture_id', p_fermeture, 'compte', p_account,
+                'espaces_avant', coalesce((select jsonb_agg(e -> 'organisation')
+                                             from jsonb_array_elements(
+                                               case when jsonb_typeof(v_avant -> 'organisations_effacees') = 'array'
+                                                    then v_avant -> 'organisations_effacees' else '[]'::jsonb end) e), '[]'::jsonb),
+                'espaces_apres', coalesce((select jsonb_agg(e -> 'organisation')
+                                             from jsonb_array_elements(v_par_org) e), '[]'::jsonb),
+                'artisan_avant', v_avant -> 'artisan', 'artisan_apres', to_jsonb(v_artisan)));
+    end if;
+  end if;
+  return v_bilan;
+end $function$;
 
 select public.fermer_fonctions_a_anon();

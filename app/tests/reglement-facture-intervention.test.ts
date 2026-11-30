@@ -487,12 +487,15 @@ describe.skipIf(!DB_URL)("D23 — règlement déclaratif de la facture d'interve
     await devenir(agentA);
     await retirer(reglement, "Erreur de saisie");
     await postgres();
-    const fil = (await db.query("select type, acteur_account_id, details from public.incident_evenements where incident_id=$1 and type in ('facture_validee','facture_reglee','reglement_retire') order by created_at", [incident])).rows;
+    // Les trois gestes s'écrivent dans la transaction du test : même `created_at` (now() est figé). L'ordre d'écriture se
+    // lit donc par `cmin`, le rang de la commande dans la transaction — sans lui, l'ordre rendu dépend de la place des
+    // lignes sur le disque (échec constaté en CI le 30/11/2026, sans défaut du produit).
+    const fil = (await db.query("select type, acteur_account_id, details from public.incident_evenements where incident_id=$1 and type in ('facture_validee','facture_reglee','reglement_retire') order by created_at, cmin::text::int", [incident])).rows;
     expect(fil.map((e) => e.type)).toEqual(["facture_validee", "facture_reglee", "reglement_retire"]);
     expect(fil[1].acteur_account_id).toBe(admin);
     expect(fil[1].details).toMatchObject({ facture_id: facture, numero: "F-2026-17", montant_cents: 23968, date_reglement: "2026-10-10", moyen: "virement", reglee: true, total_regle_cents: 23968 });
     expect(JSON.stringify(fil[1].details)).not.toContain("VIR-TEST");
-    const audit = (await db.query("select action, account_id, details from public.audit_log where organization_id=$1 and action in ('facture_validee','reglement_facture_enregistre','reglement_facture_retire') order by created_at", [org])).rows;
+    const audit = (await db.query("select action, account_id, details from public.audit_log where organization_id=$1 and action in ('facture_validee','reglement_facture_enregistre','reglement_facture_retire') order by created_at, cmin::text::int", [org])).rows;
     expect(audit.map((a) => a.action)).toEqual(["facture_validee", "reglement_facture_enregistre", "reglement_facture_retire"]);
     expect(audit[0].account_id).toBe(agentA);
     expect(audit[0].details).toMatchObject({ facture_id: facture, numero: "F-2026-17", montant_ttc_cents: 23968, imputation: "proprietaire", incident_id: incident });

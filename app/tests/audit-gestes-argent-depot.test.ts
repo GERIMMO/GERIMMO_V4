@@ -121,7 +121,8 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — dépôt de garantie", () => {
 
       const retour = await finaliserDecompte(espace.org, b.bail, id);
 
-      expect(retour).toEqual({ succes: "Décompte finalisé — 780 € à restituer au locataire." });
+      // Correction du 30/11 (D2) : le solde au format monétaire de l'écran (espace insécable avant « € »).
+      expect(retour).toEqual({ succes: "Décompte finalisé — 780,00\u00A0€ à restituer au locataire." });
       expect(await restitution(id)).toEqual({ statut: "finalise", solde: 780, depot: 780, impayes: 0, emise: true });
       expect(await journal()).toEqual([
         { sens: "recette", montant: 780, contre: false, motif: null },
@@ -141,7 +142,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — dépôt de garantie", () => {
 
       const retour = await finaliserDecompte(espace.org, b.bail, id);
 
-      expect(retour).toEqual({ succes: "Décompte finalisé — créance de 900 € sur le locataire." });
+      expect(retour).toEqual({ succes: "Décompte finalisé — créance de 900,00\u00A0€ sur le locataire." });
       expect(await restitution(id)).toMatchObject({ statut: "finalise", solde: -900 });
       expect(await journal()).toEqual([{ sens: "recette", montant: 780, contre: false, motif: null }]);
       expect(await alertes(id)).toEqual([{ type: "decompte", titre: "Solde de tout compte : créance sur le locataire" }]);

@@ -23,7 +23,8 @@ export type EtatCompta = {
 // Audit des gestes du 30/11 (D5) : le champ « mois » (`<input type="month">`) est un champ de texte libre dans les
 // navigateurs qui ne connaissent pas ce type. Une saisie comme « 10/2026 » partait telle quelle à la base, qui répondait
 // par son message brut (« invalid input syntax for type date »). On la refuse ici, en disant quoi écrire.
-const MOIS_SAISI = /^\d{4}-(0[1-9]|1[0-2])$/;
+// Années 1900 à 2099 : tout ce que le motif admet est une date que la base sait lire.
+const MOIS_SAISI = /^(19|20)\d{2}-(0[1-9]|1[0-2])$/;
 const MOIS_MAL_ECRIT = "Écrivez le mois sous la forme AAAA-MM, par exemple 2026-10 pour octobre 2026.";
 
 // Générer le rapport de gestion d'un mandat pour un mois (clôture requise).

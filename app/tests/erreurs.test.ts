@@ -51,6 +51,15 @@ describe("sansJargon", () => {
       .toContain("Gerimmo n’a pas pu terminer");
   });
 
+  it("cache une valeur mal formée ou absente refusée par la base (audit des gestes du 30/11 : D5, C-6, C-13)", () => {
+    const attendu = "Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.";
+    for (const brut of [
+      'invalid input syntax for type uuid: ""',
+      'invalid input syntax for type date: "10/2026-01"',
+      'null value in column "budget_total" of relation "supervision_consignes_versions" violates not-null constraint',
+    ]) expect(sansJargon(brut), brut).toBe(attendu);
+  });
+
   it("cache une référence brute", () => {
     expect(sansJargon("PGRST204")).toBe(
       "Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours."

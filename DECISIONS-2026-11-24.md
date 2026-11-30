@@ -269,4 +269,9 @@ mot pour mot :
   réponses ont été collées par le dirigeant dans la session le même jour, sans autre consigne ; elles sont recopiées mot
   pour mot dans `REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md` (§ 2 et 4). Elles ne portent ni nom ni signature : règle du
   24/11 maintenue (le texte officiel l'emporte sur une réponse).
+- **PR des corrections du 30/11**, texte reçu mot pour mot : « Ouvre une pr, quelle décision à prendre ? », en réponse à
+  « Mes corrections de ce matin attendent toujours sur ma branche : dites « Ouvre une PR » pour qu'elles rejoignent la
+  branche principale ». PR ouverte depuis `claude/inspiring-faraday-nz2i4q` : formulations issues des réponses du juriste
+  et de l'expert-comptable, relecture des textes officiels, cinquième relecture des PR de Codex. Aucune migration. Rien
+  n'est fusionné ni publié par cette ouverture.
 

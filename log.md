@@ -8778,3 +8778,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   mutations d'alors détectées, droits du rattachement tenus. À joindre : reçu faux quand l'aide est rattachée à un mois
   devenu non dû ; tests des droits du rattachement.
 - Message pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Cinquième relecture ».
+
+## [2026-11-30] decision | « Ouvre une pr, quelle décision à prendre ? »
+
+- PR ouverte depuis la branche de travail vers `main` : corrections du 30/11 (formulations, fiches, écran LMNP), sources
+  et journal. Aucune migration ; rien n'est fusionné ni publié.
+- Décisions en attente rappelées au dirigeant : révision d'un logement F ou G à bail ancien ; année de 360 jours en
+  meublé ; fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.

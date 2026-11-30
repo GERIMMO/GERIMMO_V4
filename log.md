@@ -8940,3 +8940,11 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   interrompu par le dirigeant pendant son exécution, fusion constatée faite ; « Continue » ensuite. Rien n'est publié.
 - Branche de la PR #381 remise à jour sur `main` : 586 migrations, `20261129210823` avant les trois migrations du 30/11 ;
   registre des retours du lot à 62.
+
+## [2026-11-30] dev | Corrections de la septième relecture de la PR #378, dans la PR #381
+
+- Plan de paiement d'un ancien bail de nouveau lu par son seul titulaire (migration `20261130150000`, retour préparé) ;
+  « ✓ À jour » retiré de l'accueil à côté d'un montant à vérifier ; sept tests ajoutés (attestation, accueil, fenêtre,
+  droits après retour, terme soldé hors engagement).
+- Manifeste à 587, registre des retours du lot à 63. Vérifié sur une base neuve sous PostgreSQL 16 et 18 (version du
+  contrôle automatique) : 213 tests clés verts sur 18, 1 082 tests liés verts sur 16.

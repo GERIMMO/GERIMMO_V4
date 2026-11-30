@@ -585,3 +585,9 @@ lieu de 640 €), cas laissé au juriste.
 
 **Intégration** : `main` + #378 + #381 essayés ensemble sur une base neuve : 586 migrations, typage vert, 771 tests ciblés
 verts. Conflits limités aux trois listes de migrations, que la #381 résout (registre des retours à 62).
+
+**Suite (30/11, nuit)** — PR #378 fusionnée (`19b89bd5`, « Fusionnel » puis « Continue »). Les trois corrections sont
+faites dans la PR #381 : plan de paiement d'un ancien bail de nouveau lu par son seul titulaire (seul le plan d'un bail
+quitté comme colocataire est écarté ; migration `20261130150000`, retour arrière vérifié, empreinte d'avant retrouvée) ;
+« ✓ À jour » retiré de l'accueil quand un terme est à vérifier ; les sept tests manquants ajoutés. Huit altérations
+volontaires, toutes détectées. Vérifié sur une base neuve à 587 migrations, sous PostgreSQL 16 et 18.

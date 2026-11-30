@@ -119,6 +119,8 @@ Quatre des cinq défauts importants de cohérence sont corrigés ; le cinquième
   refusé après un décompte finalisé (I3) ; bouton « Retirer l'encaissement » masqué après un décompte finalisé.
 - **Simulateur du déficit foncier relevé à 21 400 €** — condition du DPE de départ (décret n° 2026-1062) dite à l'écran ;
   un DPE enregistré qui n'était plus valide au 01/01/2026 est signalé.
+- **Suites de la PR #378** (fusionnée le 30/11) — plan de paiement d'un ancien bail de nouveau lu par son seul titulaire
+  (migration `20261130150000`) ; « ✓ À jour » retiré de l'accueil à côté d'un montant à vérifier.
 - **Tests** — 306 tests des gestes, le test permanent des appels à la base, les tests des corrections. Un test ancien
   lisait l'ordre de trois lignes écrites au même instant : il lit maintenant l'ordre réel d'écriture.
 

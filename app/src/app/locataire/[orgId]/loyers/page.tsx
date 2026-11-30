@@ -158,10 +158,10 @@ export default async function PagePaiementsLocataire(
   const pastilles = douzeDerniers.length > 1 && (
     <>
       <div className="loc-pts" aria-hidden>
-        {douzeDerniers.map((l) => (
+        {douzeDerniers.map((l, rang) => (
           <i
-            key={l.periode}
-            className={l.statut === "paye" ? "v" : l.statut === "attendu" ? "a" : "r"}
+            key={`${l.periode}-${rang}`}
+            className={l.statut === "paye" ? "v" : ["impaye", "partiel"].includes(l.statut) ? "r" : "a"}
             title={`${moisLong(l.periode)} — ${STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}`}
           />
         ))}
@@ -351,7 +351,7 @@ export default async function PagePaiementsLocataire(
             // pour une légende. Un mois sans document garde le même gabarit,
             // sans survol ni chevron. -mx-4 : texte aligné sur le titre.
             <ul className="divide-y divide-border">
-              {[...lignesLoyer].reverse().map((l) => {
+              {[...lignesLoyer].reverse().map((l, rang) => {
                 const parts = partsDuTerme(l.quittance_id);
                 const contenu = (
                   <>
@@ -379,7 +379,7 @@ export default async function PagePaiementsLocataire(
                   </>
                 );
                 return (
-                  <li key={l.periode}>
+                  <li key={`${l.periode}-${rang}`}>
                     {l.quittance_id && disponibilites[l.quittance_id] === "disponible" ? (
                       <Link href={`/quittance/${l.quittance_id}`} className="rang -mx-4 gap-2 text-sm">
                         {contenu}

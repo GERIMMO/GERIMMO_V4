@@ -358,7 +358,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
           {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
           <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
           {eSoldeHistorique ? <LectureImpossible quoi="vos paiements" /> : Number(soldeHistorique) > 0 && (
-            <p className="mt-2 text-sm"><strong>Loyers restant dus pour la période où vous étiez engagé</strong> · {eur(Number(soldeHistorique))}</p>
+            <p className="mt-2 text-sm"><strong>Loyers et charges restant dus (montant indicatif)</strong> · {eur(Number(soldeHistorique))}</p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             {documents}

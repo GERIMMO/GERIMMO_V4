@@ -126,8 +126,29 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   const { rows: [{ id: nouveau }] } = await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'nu','brouillon',aujourdhui_paris()+15,600,40) returning id", [org, lot, titulaire]);
   await as(target);
   expect((await db.query("select mon_depart_individuel_locataire($1) parti", [org])).rows).toEqual([{ parti: true }]);
+  const parti = async () => (await db.query("select mon_depart_individuel_locataire($1) parti", [org])).rows[0].parti;
   await admin();
-  await db.query("update baux set locataire_principal=$1 where id=$2", [person, nouveau]);
+  await db.query("insert into bail_personnes(organization_id,bail_id,person_id,role) values($1,$2,$3,'garant')", [org, nouveau, person]);
+  await as(target);
+  expect(await parti()).toBe(true);
+  await admin();
+  await db.query("update bail_personnes set role='colocataire' where bail_id=$1 and person_id=$2", [nouveau, person]);
+  await db.query("update baux set date_debut=aujourdhui_paris()-730 where id=$1", [nouveau]);
+  await as(target);
+  expect(await parti()).toBe(true);
+  await admin();
+  await db.query("update baux set date_debut=aujourdhui_paris()+15 where id=$1", [nouveau]);
+  await db.query("savepoint bail_termine");
+  await db.query("update baux set etat='termine', date_fin=aujourdhui_paris()+16 where id=$1", [nouveau]);
+  await as(target);
+  expect(await parti()).toBe(true);
+  await admin();
+  await db.query("rollback to bail_termine");
+  await db.query("release savepoint bail_termine");
+  await as(target);
+  expect(await parti()).toBe(false);
+  expect((await db.query("select mon_dernier_bail_locataire($1) id", [org])).rows).toEqual([{ id: bail }]);
+  await admin();
   const { rows: [{ id: demande }] } = await db.query("insert into pieces_demandees(organization_id,person_id,type,libelle) values($1,$2,'justificatif','Dossier du nouveau bail') returning id", [org, person]);
   const piece = `${org}/${nouveau}.pdf`;
   await db.query("insert into storage.objects(bucket_id,name,owner,metadata) values('documents',$1,$2,'{\"size\":1000}')", [piece, target]);
@@ -144,7 +165,7 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect((await db.query("select id from intentions_conge where bail_id=$1", [bail])).rows).toEqual([]);
  });
  it("le montant historique exclut une échéance après la fin de la solidarité et inclut le jour de fin", async () => {
-  const { bail } = await preparerColocationQuittee();
+  const { bail, bien } = await preparerColocationQuittee();
   await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
     select $1,$2,(date_trunc('month',aujourdhui_paris()) - v.mois * interval '1 month')::date,
            aujourdhui_paris()-v.jours,600,40,640
@@ -152,12 +173,37 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   await as(target);
   const solde = async () => Number((await db.query("select mon_reste_du_historique_locataire($1) montant", [org])).rows[0].montant);
   expect(await solde()).toBe(1280);
+  expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows)
+    .toEqual([{ statut: "impaye" }, { statut: "impaye" }, { statut: "hors_engagement" }]);
   await admin();
   await db.query("update bail_personnes set date_solidarite_fin=null where bail_id=$1 and person_id=$2", [bail, person]);
   await as(target);
-  expect(await solde()).toBe(640);
+  expect(await solde()).toBe(1920);
+  await admin();
+  await db.query("update bail_personnes set date_solidarite_fin=aujourdhui_paris()-40 where bail_id=$1 and person_id=$2", [bail, person]);
+  const { rows: [{ id: lot }] } = await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement B','loue') returning id", [org, bien]);
+  const { rows: [{ id: nouveau }] } = await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'nu','actif',aujourdhui_paris()-30,450,50) returning id", [org, lot, person]);
+  await db.query("insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du) values($1,$2,date_trunc('month',aujourdhui_paris())::date,aujourdhui_paris()-2,450,50,500)", [org, nouveau]);
+  await as(target);
+  expect(await solde()).toBe(1780);
+  expect((await db.query("select statut from mon_echeancier_locataire($1) where montant_du=500", [org])).rows).toEqual([{ statut: "impaye" }]);
   await as(owner);
   expect(await solde()).toBe(0);
+ });
+ it("un bail finalisé affiche ses termes au décompte sans les réclamer au locataire principal", async () => {
+  await as(target);
+  await reply();
+  await admin();
+  const { rows: [{ id: bien }] } = await db.query("insert into biens(organization_id,nom,type,address_line1,postal_code,city,zone_tendue) values($1,'Bien fictif','immeuble','12 rue fictive','45000','Orléans',false) returning id", [org]);
+  const { rows: [{ id: lot }] } = await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement fictif','disponible') returning id", [org, bien]);
+  const { rows: [{ id: bail }] } = await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,date_fin,loyer_hc,charges) values($1,$2,$3,'nu','termine',aujourdhui_paris()-160,aujourdhui_paris(),600,40) returning id", [org, lot, person]);
+  await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+    select $1,$2,(date_trunc('month',aujourdhui_paris()) - n * interval '1 month')::date,
+           aujourdhui_paris()-20*n,600,40,640 from generate_series(1,3) n on conflict do nothing`, [org, bail]);
+  await db.query("insert into restitutions(organization_id,bail_id,date_remise_cles,delai_mois,depot,statut,solde,date_emission) values($1,$2,aujourdhui_paris(),1,0,'finalise',-1920,aujourdhui_paris())", [org, bail]);
+  await as(target);
+  expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows).toEqual(Array(3).fill({ statut: "au_decompte" }));
+  expect(Number((await db.query("select mon_reste_du_historique_locataire($1) montant", [org])).rows[0].montant)).toBe(0);
  });
  it("le même locataire conserve son historique après la clôture, et le serveur refuse un nouvel envoi", async () => {
   await as(target);

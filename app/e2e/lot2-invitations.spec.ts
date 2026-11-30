@@ -77,13 +77,16 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await db.query("update bail_personnes set date_depart=aujourdhui_paris()-70,date_solidarite_fin=aujourdhui_paris()-40 where bail_id=$1 and person_id=$2", [bail,person]);
   await t.goto(`/locataire/${org}`);
   await expect(t.getByRole('heading',{name:'Vous avez quitté ce logement'})).toBeVisible();
-  await expect.soft(t.getByText('Loyers restant dus pour la période où vous étiez engagé',{exact:true})).toBeVisible({timeout:3000});
+  await expect.soft(t.getByText('Loyers et charges restant dus (montant indicatif)',{exact:true})).toBeVisible({timeout:3000});
   await expect.soft(t.getByText(/640,00\s*€/)).toBeVisible({timeout:3000});
   await expect.soft(t.getByText(/1\s*280,00\s*€/)).toHaveCount(0,{timeout:3000});
   await expect.soft(t.getByRole('link',{name:'Urgence',exact:true})).toHaveCount(0,{timeout:3000});
   await expect.soft(t.locator('nav a[href$="/documents"] .loc-badge')).toHaveCount(0,{timeout:3000});
   await expect(t.getByRole('link',{name:'Mes paiements',exact:true})).toHaveAttribute('href', `/locataire/${org}/loyers`);
   await captures(t, 'accueil-colocataire-parti', (nom) => info.outputPath(nom));
+  await t.getByRole('link',{name:'Mes paiements',exact:true}).click();
+  await expect(t.getByText('Après la fin de votre engagement',{exact:true})).toBeVisible();
+  await captures(t, 'paiements-colocataire-parti', (nom) => info.outputPath(nom));
   await t.goto(`/locataire/${org}/contact`);
   await expect(t.getByRole('button',{name:'Envoyer le message'})).toHaveCount(0);
 
@@ -148,6 +151,7 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await db.query("update bail_personnes set date_depart=null where bail_id=$1 and person_id=$2", [bail,person]);
   await t.goto(`/locataire/${org}`);
   await expect(t.getByRole('heading',{name:'Votre bail est terminé'})).toBeVisible();
+  await expect(t.getByText('Loyers et charges restant dus (montant indicatif)',{exact:true})).toHaveCount(0);
   await expect(t.getByRole('heading',{name:'À faire en priorité'})).toHaveCount(0);
   await expect(t.getByRole('link',{name:/Voir le décompte/})).toBeVisible();
   await captures(t, 'accueil-apres-depart', (nom) => info.outputPath(nom));
@@ -176,6 +180,10 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await expect(t.getByRole('tab',{name:'À transmettre'})).toBeVisible();
   await t.goto(`/locataire/${org}/contact`);
   await expect(t.getByRole('button',{name:'Envoyer le message'})).toBeVisible();
+  await t.goto(`/locataire/${org}/logement#etats-des-lieux`);
+  await expect(t.getByRole('button',{name:'Consulter le PDF signé'})).toBeVisible();
+  await t.goto(`/locataire/${org}/loyers`);
+  await expect(t.getByRole('heading',{name:/dépôt de garantie/i})).toBeVisible();
  }finally{
   await owner.close();await tenant.close();
   await db.end();

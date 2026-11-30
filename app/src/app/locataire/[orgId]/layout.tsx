@@ -139,7 +139,7 @@ export default async function LayoutLocataire({
       <div className="min-w-0">
         <header className="loc-haut">
           <span className="ambiance-repere" aria-hidden="true" />
-          {gestesOuverts && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
+          {adhesionActive && depart !== true && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
           <MenuCompte
             initiales={
               personne

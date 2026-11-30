@@ -5,14 +5,15 @@ returns boolean
 language sql stable security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1 from public.bail_personnes bp
+  with dernier_depart as (
+    select max(bp.date_depart) as jour from public.bail_personnes bp
     join public.persons p on p.id = bp.person_id and p.organization_id = bp.organization_id
     join public.memberships m on m.account_id = p.account_id and m.organization_id = p.organization_id
     where bp.organization_id = p_org and p.account_id = (select auth.uid())
       and m.role = 'locataire' and m.status in ('active', 'inactive')
       and bp.role = 'colocataire' and bp.date_depart < public.aujourdhui_paris()
-  ) and not exists (
+  )
+  select d.jour is not null and not exists (
     select 1 from public.baux b
     where b.organization_id = p_org and b.etat in ('actif', 'preavis')
       and public.occupant_bail_incident(p_org, b.id)
@@ -23,42 +24,52 @@ as $$
     left join public.bail_personnes bp on bp.organization_id = b.organization_id
         and bp.bail_id = b.id and bp.person_id = p.id and bp.role = 'colocataire'
     where b.organization_id = p_org and b.etat = 'brouillon'
+      and b.date_debut > d.jour and (b.created_at at time zone 'Europe/Paris')::date >= d.jour
       and (b.locataire_principal = p.id or bp.id is not null)
       and (bp.date_depart is null or bp.date_depart >= public.aujourdhui_paris())
-  );
+  ) from dernier_depart d;
 $$;
 revoke all on function public.mon_depart_individuel_locataire(uuid) from public, anon;
 grant execute on function public.mon_depart_individuel_locataire(uuid) to authenticated;
 
--- Montant indicatif de l'accueil historique. Les écritures et l'échéancier restent intacts.
--- La limite est propre au bail et à la personne. Réutiliser l'imputation de l'échéancier.
+-- Le statut est calculé côté base avant les totaux du locataire.
+-- L’ordre des archives privilégie un bail déjà entré en vigueur sur un brouillon.
+do $lectures$
+declare
+  lecture record;
+  definition text;
+begin
+  for lecture in select * from (values
+    ('public.mon_echeancier_locataire(uuid)', $avant$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists$avant$, $apres$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists (
+      select 1 from public.bail_personnes bp
+      join public.persons p on p.id=bp.person_id and p.organization_id=bp.organization_id
+      where bp.bail_id=b.id and bp.organization_id=b.organization_id and p.account_id=(select auth.uid())
+        and bp.role='colocataire' and bp.date_depart < public.aujourdhui_paris()
+        and e.date_echeance > bp.date_solidarite_fin
+    ) then 'hors_engagement' when e.montant_du>e.montant_couvert and exists$apres$),
+    ('public.mon_dernier_bail_locataire(uuid)', $avant$order by b.created_at desc limit 1$avant$, $apres$order by (b.etat = 'brouillon'), b.created_at desc, b.id desc limit 1$apres$)
+  ) as lectures(signature, de, vers)
+  loop
+    if to_regprocedure(lecture.signature) is null then
+      raise exception 'Lecture locataire absente : %', lecture.signature;
+    end if;
+    definition := pg_get_functiondef(to_regprocedure(lecture.signature));
+    if position(lecture.vers in definition) > 0 then continue; end if;
+    if length(definition)-length(replace(definition,lecture.de,'')) <> length(lecture.de) then
+      raise exception 'Lecture locataire inattendue : %', lecture.signature;
+    end if;
+    execute replace(definition,lecture.de,lecture.vers);
+  end loop;
+end $lectures$;
+
 create or replace function public.mon_reste_du_historique_locataire(p_org uuid)
 returns numeric
-language sql stable security definer
+language sql stable security invoker
 set search_path = ''
 as $$
-  with mes_baux as (
-    select b.id, max(case
-      when bp.date_depart < public.aujourdhui_paris() then coalesce(bp.date_solidarite_fin, bp.date_depart)
-      else public.aujourdhui_paris()
-    end) dernier_jour
-    from public.baux b
-    join public.persons p on p.organization_id = b.organization_id and p.account_id = (select auth.uid())
-    left join public.bail_personnes bp on bp.organization_id = b.organization_id
-        and bp.bail_id = b.id and bp.person_id = p.id and bp.role = 'colocataire'
-    where b.organization_id = p_org and b.etat in ('actif', 'preavis', 'termine')
-      and (b.locataire_principal = p.id or bp.id is not null)
-      and exists (
-        select 1 from public.memberships m where m.account_id = p.account_id
-          and m.organization_id = b.organization_id and m.role = 'locataire'
-          and m.status in ('active', 'inactive')
-      )
-    group by b.id
-  )
   select coalesce(sum(greatest(0, round(e.montant_du, 2) - round(e.montant_couvert, 2))), 0)
-  from mes_baux b cross join lateral public.etat_loyers_bail_brut(b.id) e
-  where e.date_echeance <= least(b.dernier_jour, public.aujourdhui_paris())
-    and e.statut in ('impaye', 'partiel');
+  from public.mon_echeancier_locataire(p_org) e
+  where e.statut in ('impaye', 'partiel');
 $$;
 revoke all on function public.mon_reste_du_historique_locataire(uuid) from public, anon;
 grant execute on function public.mon_reste_du_historique_locataire(uuid) to authenticated;

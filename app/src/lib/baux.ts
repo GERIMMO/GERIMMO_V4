@@ -54,6 +54,7 @@ export const ETATS_EDL: Record<string, string> = {
 export const STATUTS_APPEL_LOYER: Record<string, string> = {
   paye: "Payé",
   au_decompte: "Repris au décompte",
+  hors_engagement: "Après la fin de votre engagement",
   non_du: "Non dû",
   partiel: "Partiel",
   impaye: "Impayé",

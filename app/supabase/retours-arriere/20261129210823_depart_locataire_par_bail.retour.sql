@@ -1,4 +1,33 @@
 -- À jouer après le retour du code sur la révision précédente.
+do $lectures$
+declare
+  lecture record;
+  definition text;
+begin
+  if to_regprocedure('public.mon_reste_du_historique_locataire(uuid)') is null then return; end if;
+  for lecture in select * from (values
+    ('public.mon_echeancier_locataire(uuid)', $avant$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists (
+      select 1 from public.bail_personnes bp
+      join public.persons p on p.id=bp.person_id and p.organization_id=bp.organization_id
+      where bp.bail_id=b.id and bp.organization_id=b.organization_id and p.account_id=(select auth.uid())
+        and bp.role='colocataire' and bp.date_depart < public.aujourdhui_paris()
+        and e.date_echeance > bp.date_solidarite_fin
+    ) then 'hors_engagement' when e.montant_du>e.montant_couvert and exists$avant$, $apres$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists$apres$),
+    ('public.mon_dernier_bail_locataire(uuid)', $avant$order by (b.etat = 'brouillon'), b.created_at desc, b.id desc limit 1$avant$, $apres$order by b.created_at desc limit 1$apres$)
+  ) as lectures(signature, de, vers)
+  loop
+    if to_regprocedure(lecture.signature) is null then
+      raise exception 'Lecture locataire absente : %', lecture.signature;
+    end if;
+    definition := pg_get_functiondef(to_regprocedure(lecture.signature));
+    if position(lecture.de in definition) = 0 and position(lecture.vers in definition) > 0 then continue; end if;
+    if length(definition)-length(replace(definition,lecture.de,'')) <> length(lecture.de) then
+      raise exception 'Lecture locataire inattendue : %', lecture.signature;
+    end if;
+    execute replace(definition,lecture.de,lecture.vers);
+  end loop;
+end $lectures$;
+
 do $retour$
 begin
   -- Le plan complet peut aussi être joué sur une base antérieure à ce correctif.

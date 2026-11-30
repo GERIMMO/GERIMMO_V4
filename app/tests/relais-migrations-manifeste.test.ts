@@ -362,6 +362,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261129130000_identite_prestataire_ademe.sql",
       "20261129140000_diagnostic_numero_dpe.sql",
       "20261130120000_lmnp_convention_jours.sql",
+      "20261130130000_quittancement_mois_baux_termines.sql",
     ]);
   });
 

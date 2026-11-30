@@ -8923,3 +8923,13 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Contrôles automatiques : plusieurs versions intermédiaires ont échoué (typage d'un fichier de test, migration non
   inscrite au manifeste, tests « échec attendu » pendant leur conversion) ; causes lues et corrigées une à une.
 - Vérification sur une base reconstruite de zéro : 574 tests des fichiers de l'audit et des corrections, tous verts.
+
+## [2026-11-30] audit | Septième relecture — PR #378 (suites locataire) de Codex, tête `03f265c5`
+
+- Compte rendu de Codex : PR reprise sur `main` (`23abc6c9`), contrôle automatique vert au premier passage.
+- Verdict : fusionnable. Les six demandes de la sixième relecture sont traitées (cinq corrigées, les tests en partie).
+- À corriger avant la publication : plan de paiement d'un ancien bail masqué même pour son seul titulaire (régression par
+  rapport à `main`) ; « ✓ À jour » sur l'accueil à côté d'un montant à vérifier ; cinq tests manquants.
+- Contrôle de la PR #381 : un test de performance échouait sur PostgreSQL 18 (version du contrôle automatique) ;
+  requête réécrite, vérifiée sur un PostgreSQL 18 local.
+- Détail : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Septième relecture ».

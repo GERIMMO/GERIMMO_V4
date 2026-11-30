@@ -543,3 +543,45 @@ Intégration
 
 Comme d'habitude : pas de fusion ni d'intervention en production ; un compte rendu avec la tête et le résultat du contrôle automatique.
 ```
+
+## Septième relecture (30/11, soir) — PR #378, tête `03f265c5`
+
+Codex a repris la PR #378 sur `main` (`23abc6c9`, après la fusion de la #367) ; contrôle automatique vert sur la tête.
+Relecture indépendante sur des bases à part (`gerimmo_ci_sept_locataire`, `_mut`, `_avant`), puis vérification des
+défauts dans le code. Verdict : **fusionnable**, avec trois corrections courtes à faire avant la publication.
+
+**Les six demandes de la sixième relecture**
+
+| # | Demande | État |
+|---|---|---|
+| 1 | Attestation malgré un terme à cheval | Corrigé : attestation refusée et « à jour » retiré ; un terme entièrement hors engagement n'empêche pas d'attester les seuls mois du bail occupé (choix écrit et gardé par un test) |
+| 2 | Plan du bail quitté sans borne | Corrigé, en masquant le plan ; le masquage va trop loin (point 1 ci-dessous) |
+| 3 | « Impayé » avant l'échéance | Corrigé : cinq jours avant et le jour même, « Aucun impayé échu » ; le lendemain, « Impayé 340 € » |
+| 4 | Demande de plan à deux baux | Corrigé à l'écran et en base : la demande porte sur les 500 € échus du bail occupé ; refusée quand il est soldé |
+| 5 | Tests | Partiellement : les six altérations d'origine sont détectées ; 31 altérations sur 46 du code nouveau le sont par les tests |
+| 6 | Retour arrière | Corrigé : après retour, les 1 077 fonctions sont identiques à une base arrêtée avant la migration ; arrêt propre sur onze formes inattendues |
+
+Aucune assertion retirée ni affaiblie ; l'assertion du terme partiel réduite dans un commit intermédiaire est rétablie à
+l'identique de `main`. Sécurité : les neuf fonctions touchées sont fermées à l'anonyme ; aucune fuite entre baux ou espaces.
+
+**À corriger avant la publication** (rien de faux à l'écran ; un plan caché et un libellé contradictoire)
+
+1. Plan de paiement masqué trop largement, régression par rapport à `main` : `mon_plan_apurement` (migration, l. 75-78)
+   et `loyers/page.tsx:141-143` ne gardent que le plan du bail le plus récent. Un locataire seul titulaire, bail A terminé
+   avec 1 280 € impayés sous plan actif, bail B actif et soldé : sur `main` le plan est lu, avec la PR il disparaît
+   (tranches et alerte « Tranche en retard »). Attendu : n'écarter que le plan d'un bail dont la personne est un
+   colocataire parti.
+2. Accueil du locataire : « ✓ À jour » à côté de « 640,00 € à vérifier… » quand un terme est à cheval
+   (`locataire/[orgId]/page.tsx:567-573`) ; « Mes paiements » retire déjà cette étiquette dans le même cas.
+3. Tests manquants : attestation refusée pour un impayé né dans l'engagement du bail quitté ; étiquette de l'accueil
+   (point 2) ; fenêtre et accueil « Aucun impayé échu » ou « Rien à régler » malgré un terme à vérifier ; retour qui
+   recrée l'échéancier sans retirer les droits ; terme soldé hors engagement qui perd « payé ».
+
+**Non bloquant, noté** : fenêtre « Aucun contrat en cours » quand le bail quitté est le plus récent (cause antérieure à la
+PR) ; ordre de publication : la migration doit passer avant le code (le plan de publication le prévoit) ; libellé « à
+vérifier » d'un terme hors engagement alors que l'attestation est délivrée ; historique des deux baux mêlé par période ;
+sans date de fin de solidarité, le total d'un colocataire parti compte encore les dettes nées après son départ (2 560 € au
+lieu de 640 €), cas laissé au juriste.
+
+**Intégration** : `main` + #378 + #381 essayés ensemble sur une base neuve : 586 migrations, typage vert, 771 tests ciblés
+verts. Conflits limités aux trois listes de migrations, que la #381 résout (registre des retours à 62).

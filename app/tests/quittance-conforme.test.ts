@@ -76,6 +76,23 @@ describe("le document conforme délivré au locataire", () => {
     expect(html).not.toMatch(/répartition selon l’ordre d’enregistrement/i);
   });
 
+  it("attribue à la caisse le reçu financé par une aide initialement rattachée à un mois non dû", () => {
+    const d = quittanceDocumentComplete({
+      est_quittance: false, appel_id: "octobre", periode: "2026-10-01", montant: 210, montant_du: 600,
+      bail_date_fin: "2026-11-30",
+      appels: [
+        { id: "octobre", periode: "2026-10-01", montant_du: 600 },
+        { id: "novembre", periode: "2026-11-01", montant_du: 600 },
+        { id: "decembre", periode: "2026-12-01", montant_du: 600 },
+      ],
+      encaissements: [{ date_paiement: "2026-11-27", montant: 210, mode: "caf", created_at: null, mois_caf: "2026-12-01" }],
+    });
+    const { html } = assemblerQuittanceDelivree(d);
+    expect(html).toContain("aucun versement du locataire");
+    expect(html).toMatch(/aide au logement versée par la CAF ou la MSA \(tiers payant\).*210,00/);
+    expect(html).not.toMatch(/déclare avoir reçu de\s/);
+  });
+
   it("agence : l'émetteur, son adresse, son SIRET et sa carte professionnelle ; le bailleur « représenté par »", () => {
     const d = quittanceDocumentComplete();
     const doc = assemblerQuittanceDelivree(d);

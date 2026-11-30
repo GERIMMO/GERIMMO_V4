@@ -8785,3 +8785,8 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   et journal. Aucune migration ; rien n'est fusionné ni publié.
 - Décisions en attente rappelées au dirigeant : révision d'un logement F ou G à bail ancien ; année de 360 jours en
   meublé ; fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.
+
+
+## [2026-11-30] maintenance | Aide au logement et périodes de loyer (#367)
+
+Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mois couvert par l’aide CAF ou MSA et le sort du reliquat si le terme est réduit ou cesse d’être dû. Le reçu et la quittance appliquent la même règle.

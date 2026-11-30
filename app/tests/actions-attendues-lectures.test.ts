@@ -113,6 +113,22 @@ describe("Actions attendues : ne rien déduire d'une lecture défaillante", () =
     expect(resultat.actions[0].detail).toMatch(/1\s*200,00/);
   });
 
+  it.each([
+    ["2026-10-12", "2026-10-01"],
+    ["2026-09-30", "2026-10-01"],
+  ])("répartit le reliquat sur septembre quand le bail finit le %s et l’aide vise %s", async (fin, mois) => {
+    const tables = base();
+    tables.baux[0].date_fin = fin;
+    tables.appels_loyer = [
+      { ...tables.appels_loyer[0], periode: "2026-09-01", date_echeance: "2026-09-01" },
+      { ...tables.appels_loyer[0], id: "oct", periode: "2026-10-01", date_echeance: "2026-10-01", montant_du: 100 },
+    ];
+    tables.encaissements[0] = { ...tables.encaissements[0], montant: 210, mode: "caf", mois_caf: mois };
+    const resultat = await lireActionsAttendues(client(tables).db, "org");
+    expect(cles(resultat)).toEqual(["impaye-bail"]);
+    expect(resultat.actions[0].detail).toContain(fin.startsWith("2026-10") ? "490,00" : "390,00");
+  });
+
   it.each(["NaN", "Infinity", "", -1, 0.004])("un ancien montant incohérent (%s) est aussi une incertitude", async montant => {
     const tables = base(); tables.encaissements[0].montant = montant;
     const resultat = await lireActionsAttendues(client(tables).db, "org");

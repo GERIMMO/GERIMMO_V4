@@ -3,7 +3,7 @@ type: concept
 tags: [loyer, quittance, facturation-locative]
 status: stable
 created: 2026-07-21
-updated: 2026-11-26
+updated: 2026-11-30
 sources: ["[[Dépôt Gerimmo-V3]]", "[[2026-07-24-gerimmo-v3-module-3-loyers-et-charges]]", "app/supabase/migrations (état du 26/11/2026)"]
 ---
 

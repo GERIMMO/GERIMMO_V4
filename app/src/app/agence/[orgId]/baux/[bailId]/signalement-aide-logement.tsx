@@ -73,12 +73,12 @@ export function SignalementAideLogement({ jour, soldesProposes }: {
           </div>
           <details>
             <summary className="cursor-pointer">Règles de calcul et sources</summary>
-            <p>Repère à deux mois de la constitution de l’impayé. En tiers payant, la règle de 2026 retient deux termes mensuels nets. À compter du 1er janvier 2027, le calcul tient compte d’une dette nette supérieure à 450 € ou d’un impayé persistant trois mois.</p>
+            <p>Repère à deux mois de la constitution de l’impayé. Jusqu’au 31 décembre 2026, le seuil en tiers payant est de deux termes mensuels nets. À compter du 1er janvier 2027, le repère retient un impayé de plus de 450 € ou une dépense toujours impayée trois mois après un premier défaut de paiement constaté. Ce seuil ne dépend plus du destinataire de l’aide.</p>
             <p>À vérifier auprès de la caisse pour chaque dossier. Textes consultés le 30 novembre 2026.</p>
             <ul className="space-y-1">
-              <li><a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878877">Constitution de l’impayé (article R. 824-1)</a></li>
-              <li><a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878867">Signalement en tiers payant (article R. 824-4)</a></li>
-              <li><a className="underline" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053465727">Décret du 12 février 2026</a></li>
+              <li><a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878877">Constitution de l’impayé jusqu’au 31 décembre 2026 (article R. 824-1)</a></li>
+              <li><a className="underline" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878867">Signalement jusqu’au 31 décembre 2026 (article R. 824-4)</a></li>
+              <li><a className="underline" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053465727">Règles à compter du 1er janvier 2027 (articles R. 824-2 et R. 824-3)</a></li>
             </ul>
           </details>
         </>}

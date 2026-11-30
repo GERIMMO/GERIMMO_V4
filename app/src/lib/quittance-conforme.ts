@@ -134,7 +134,7 @@ function nombre(v: number | string | null | undefined): number | null {
 
 /** Le document conforme, prêt à afficher ou à contrôler. */
 function versementsQuittance(d: DonneesQuittanceDocument) {
-  return versementsDuTerme(d.appels ?? [], d.encaissements ?? [], d.appel_id);
+  return versementsDuTerme(d.appels ?? [], d.encaissements ?? [], d.appel_id, d.bail_date_fin);
 }
 
 export function assemblerQuittanceDelivree(d: DonneesQuittanceDocument): DocumentAssemble {

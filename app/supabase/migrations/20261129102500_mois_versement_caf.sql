@@ -10,7 +10,7 @@ declare
   caf_deja_rattachee numeric;
 begin
   if new.mode is distinct from 'caf' then
-    if new.mois_caf is not null then raise exception 'Le mois concerné est réservé aux versements CAF.'; end if;
+    if new.mois_caf is not null then raise exception 'Le mois concerné est réservé aux aides CAF ou MSA.'; end if;
     return new;
   end if;
   if tg_op = 'UPDATE' and old.mode = 'caf' and old.mois_caf is null and new.mois_caf is null
@@ -18,7 +18,7 @@ begin
     return new;
   end if;
   if new.mois_caf is null or not isfinite(new.mois_caf) or extract(day from new.mois_caf) <> 1 then
-    raise exception 'Choisissez le mois couvert par le versement CAF.';
+    raise exception 'Choisissez le mois couvert par le versement CAF ou MSA.';
   end if;
   select a.montant_du into du_mois
   from public.appels_loyer a join public.baux b on b.id=a.bail_id and b.organization_id=a.organization_id
@@ -39,7 +39,7 @@ begin
   where e.organization_id=new.organization_id and e.bail_id=new.bail_id
     and e.mode='caf' and e.mois_caf=new.mois_caf and e.id is distinct from new.id;
   if new.montant > greatest(0, du_mois-caf_deja_rattachee) then
-    raise exception 'Ce versement CAF dépasse le montant encore attribuable à ce mois. Saisissez un versement par mois couvert.';
+    raise exception 'Ce versement CAF ou MSA dépasse le montant encore attribuable à ce mois. Saisissez un versement par mois couvert.';
   end if;
   return new;
 end $$;

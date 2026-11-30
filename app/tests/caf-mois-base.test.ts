@@ -161,6 +161,27 @@ describe.skipIf(!url)("versements CAF et quittances, sur la base fictive", () =>
     expect(await lirePreuve(caf)).toEqual({ appels: [], charges: 0, loyer_hc: 0, non_ventile: 210 });
   });
 
+  it("plafonne chaque capture fiscale au montant du versement même en présence d’un trou antérieur", async () => {
+    await db.query("delete from appels_loyer where bail_id=$1 and periode=$2", [bail, nov]);
+    await db.query("update appels_loyer set montant_du=100,loyer_hc=60,charges=40 where bail_id=$1 and periode=$2", [bail, oct]);
+    const virement = await verser(590, oct, "virement");
+    expect((await lirePreuve(virement)).non_ventile).toBe(490);
+    await db.query("update appels_loyer set montant_du=600,loyer_hc=560,charges=40 where bail_id=$1 and periode=$2", [bail, oct]);
+    const aide = await verser(50, nov, "caf", oct);
+    expect(await couverts()).toEqual([600]);
+    const preuve = await lirePreuve(aide);
+    expect(preuve.appels).toMatchObject([{ periode: oct, couvert_avant: 100, couvert_apres: 150 }]);
+    expect(preuve.loyer_hc + preuve.charges).toBe(50);
+    expect(preuve.non_ventile).toBe(0);
+  });
+
+  it("refuse un mois d’aide au logement sur un virement ordinaire", async () => {
+    await db.query("savepoint mode");
+    await expect(verser(210, nov, "virement", nov)).rejects.toThrow(/mois concerné est réservé/);
+    await db.query("rollback to mode");
+    expect(await couverts()).toEqual([0, 0]);
+  });
+
   it("plafonne la preuve à la couverture même quand la base mensuelle est plus haute", async () => {
     await verser(600, oct, "virement");
     await db.query("update baux set date_fin='2026-11-30' where id=$1", [bail]);
@@ -256,5 +277,35 @@ describe.skipIf(!url)("versements CAF et quittances, sur la base fictive", () =>
       { action: "repartition_aide_quittances_a_verifier", details: { documents: [{ periode: dec, montant: 210 }] } },
     ]);
     expect((await db.query("select count(*)::int as envoyes from quittances where bail_id=$1 and email_envoye_at is not null", [bail])).rows[0].envoyes).toBe(1);
+  });
+
+  it.each([
+    ["locataire", "locataire", false, false],
+    ["propriétaire d’un autre espace", "proprietaire_direct", true, false],
+    ["agent hors portefeuille", "agent", false, false],
+    ["propriétaire d’un espace en lecture seule", "proprietaire_direct", false, true],
+  ])("refuse le rattachement à un %s sans modifier l’aide d’origine", async (_cas, role, autreEspace, lectureSeule) => {
+    await db.query(readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8"));
+    const aide = await verser(210, nov, "caf");
+    await db.query(readFileSync(`supabase/migrations/${nom}.sql`, "utf8"));
+    const compte = (await db.query(`insert into auth.users(id,aud,role,email,email_confirmed_at)
+      values(gen_random_uuid(),'authenticated','authenticated',concat(gen_random_uuid(),'@exemple.test'),now()) returning id`)).rows[0].id;
+    const espace = autreEspace ? (await db.query(`insert into organizations(name,type,status,essai_fin)
+      values('Autre espace fictif','proprietaire_direct','essai',public.aujourdhui_paris()+30) returning id`)).rows[0].id : org;
+    await db.query("insert into memberships(organization_id,account_id,role,status) values($1,$2,$3,'active')", [espace, compte, role]);
+    if (lectureSeule || role === "agent") {
+      await db.query("select public.tache_systeme()");
+      if (lectureSeule) await db.query("update organizations set status='suspendue' where id=$1", [org]);
+      if (role === "agent") await db.query("update organizations set type='agence' where id=$1", [org]);
+      await db.query("select set_config('gerimmo.systeme','',true)");
+    }
+    await db.query("select set_config('request.jwt.claims',json_build_object('sub',$1::text,'role','authenticated','aal','aal2')::text,true)", [compte]);
+    await db.query("set local role authenticated");
+    await db.query("savepoint refus");
+    await expect(db.query("select public.rattacher_versement_caf($1,$2,$3,$4)", [org, bail, aide, nov]))
+      .rejects.toMatchObject({ code: "42501", message: "Accès refusé." });
+    await db.query("rollback to refus");
+    await db.query("reset role");
+    expect((await db.query("select mois_caf from encaissements where id=$1", [aide])).rows).toEqual([{ mois_caf: null }]);
   });
 });

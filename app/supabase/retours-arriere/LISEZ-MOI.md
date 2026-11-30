@@ -269,7 +269,7 @@ Si un seul défaut gêne, préférer un retour d'**une** fonction (copier son bl
    **Ne jamais le passer à `migrations.yml`** (ce chantier laisse d'ailleurs passer un nom avec chemin, `../retours-arriere/...`, et inscrirait une version fantaisiste).
 4. **Vérifier.** `verifier-etat.sql` : tout doit se lire « antérieure (A) » et la liste des versions doit être vide. Les scripts retirent eux-mêmes les versions
    `20261013110000`, `20261013120000`, `20261014210000` et `20261014211000` de `supabase_migrations.schema_migrations`, sans quoi `migrations.yml` refuserait de les rejouer (« version déjà enregistrée »).
-   Chacun des 53 retours du lot à publier (migrations postérieures à `20261120200000`, de `20261122090000` à `20261125154000` ;
+   Chacun des 52 retours du lot du 25/11 (migrations postérieures à `20261120200000`, de `20261122090000` à `20261125154000` ;
    plan de publication, § 5.4) retire de même **sa propre** version du registre. Onze d'entre eux (`20261125101500`, `103000`,
    `104000`, `105000`, `106000`, `111000`, `140000`, `151000`, `152000`, `153000`, `154000`) ne le faisaient pas avant le 25/11 :
    après la chaîne complète, `migrations.yml` refusait de réappliquer le lot (« la version 20261125101500 est déjà enregistrée

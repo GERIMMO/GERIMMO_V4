@@ -102,7 +102,7 @@ function RattacherMoisAide({ orgId, bailId, encaissementId, mois }: {
       <summary className="min-h-11 cursor-pointer content-center underline">Rattacher ce versement à un mois</summary>
       <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-2">
         <p className="w-full text-xs text-muted-foreground">
-          Ce choix ne change ni la date ni le montant du règlement. Vérifiez le mois indiqué par votre caisse avant de confirmer.
+          Ce choix ne change ni la date ni le montant du règlement. Le choix est définitif. Vérifiez le mois indiqué par votre caisse avant de confirmer.
         </p>
         <label className="grid gap-1">
           Mois couvert

@@ -127,7 +127,7 @@ function ActionsLigne({ orgId, ligne: l }: { orgId: string; ligne: LigneQuittanc
                 : `Encaisser ${eur(reste)}`}
             </BoutonEnvoi>
           </form>
-          <span className="text-xs text-muted-foreground">Ce bouton enregistre un virement. Pour la CAF, indiquez le mois concerné dans les loyers du bail.</span>
+          <span className="text-xs text-muted-foreground">Ce bouton enregistre un virement. Pour la CAF ou la MSA, indiquez le mois concerné dans les loyers du bail.</span>
           {termeServiDAbord && (
             <span className="montant text-xs text-muted-foreground">
               {eur(detteAnterieure)} de dette antérieure

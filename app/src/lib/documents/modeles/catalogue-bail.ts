@@ -189,7 +189,7 @@ export async function assemblerComplementBail(code: typeof CODES_COMPLEMENTS_BAI
               date_paiement: texte(p.date_paiement), mode: texte(p.mode) || null,
               montant: montant(p.montant), created_at: texte(p.created_at), mois_caf: texte(p.mois_caf) || null,
             })),
-            texte(terme.id),
+            texte(terme.id), ctx.bail.date_fin,
           ));
           if (parts.caf > 0) {
             contenu += `<p>Encaissements imputés au terme ${deElide(moisEnToutesLettres(periode))} au ${formaterDateFr(aujourdhui)} :

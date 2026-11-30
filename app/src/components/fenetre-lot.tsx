@@ -371,7 +371,8 @@ function FenetreLot({
 
 /* ── L'en-tête ────────────────────────────────────────────────────────── */
 
-function EnteteLot({
+// Exporté pour tests/fenetre-lot-plan-apurement.test.ts (portée locataire, période de solidarité à vérifier).
+export function EnteteLot({
   fiche,
   libelle,
   estProprietaire,

@@ -138,9 +138,12 @@ export default async function PagePaiementsLocataire(
   const dettePlan = bailActif && !eEcheancier
     ? soldeDesTermesLocataire(lignesLoyer, l => l.bail_id === bail.bail_id && termeLocataireEnRetard(l, jour))
     : 0;
-  const planApurement = bailActif
-    ? ((plansRows ?? []) as MonPlanApurement[]).find(p => p.bail_id === bail.bail_id) ?? null
-    : null;
+  // Les plans que la base rend : ceux de tous les baux de la personne dans l'espace, sauf un bail qu'elle a quitté comme
+  // colocataire (20261130150000). Le plan du bail occupé partage sa carte avec la demande ; chaque autre plan (bail
+  // terminé, second bail en cours) a la sienne : aucun n'est caché. Le composant n'affiche qu'un plan vivant.
+  const plans = (plansRows ?? []) as MonPlanApurement[];
+  const planApurement = bailActif ? plans.find(p => p.bail_id === bail.bail_id) ?? null : null;
+  const autresPlans = plans.filter(p => p !== planApurement);
 
   const moisLong = (d: string) =>
     new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -525,6 +528,10 @@ export default async function PagePaiementsLocataire(
         demandeEnCours={bailActif && demandePlan === true}
         detteEchue={dettePlan}
       />
+      {autresPlans.map(p => (
+        <PlanApurementLocataire key={p.plan_id} ancre={`plan-apurement-${p.plan_id}`} orgId={orgId} interlocuteur={qui}
+          plan={p} demandeEnCours={false} detteEchue={0} />
+      ))}
 
       {/* Restitution du dépôt de garantie (module 2.7) : le suivi dès la
           remise des clés, le décompte détaillé seulement une fois établi */}

@@ -30,8 +30,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/app/actions/loyers", () => ({ ajouterEncaissement: vi.fn(), ajouterRelance: vi.fn() }));
 
-import { GestesImpaye, impayesFenetreLocataire, type EtatPlanDuBail } from "@/components/fenetre-lot";
-import { chargerPlanApurementEnCours, type EchelonRelance } from "@/app/actions/fiche-lot";
+import { EnteteLot, GestesImpaye, impayesFenetreLocataire, type EtatPlanDuBail } from "@/components/fenetre-lot";
+import { chargerPlanApurementEnCours, type EchelonRelance, type FicheLot } from "@/app/actions/fiche-lot";
 import { RELANCES_SUSPENDUES_SOUS_PLAN } from "@/lib/paliers-reception-loyer";
 
 const echelon = (niveau: string, rang: number, libelle: string, envoye_le: string | null = null): EchelonRelance =>
@@ -50,6 +50,35 @@ it("la fenêtre locataire ne compte un terme partiel parmi les impayés qu’apr
   expect(impayesFenetreLocataire([terme], "2026-10-31")).toEqual({ montant: 0, nombre: 0 });
   expect(impayesFenetreLocataire([terme], "2026-11-05")).toEqual({ montant: 0, nombre: 0 });
   expect(impayesFenetreLocataire([terme], "2026-11-06")).toEqual({ montant: 340, nombre: 1 });
+});
+
+// T16 à T18 (septième relecture de la PR #378) : un terme « à vérifier » (période à cheval sur la fin de solidarité)
+// n'est pas un impayé échu, mais il n'est pas réglé non plus : la fenêtre du logement du locataire ne dit pas
+// « Aucun impayé échu ».
+describe("fenêtre du logement (locataire) : un terme à vérifier n'est pas dit « Aucun impayé échu »", () => {
+  const fiche = {
+    portee: "locataire", lot_id: "lot", lot_nom: "Appartement fictif", lot_etat: "loue", surface_m2: 40, pieces: 2, etage: "1", meuble: false,
+    bien_id: "bien", bien_nom: "Immeuble fictif", bien_type: "immeuble", adresse: "1 rue fictive", code_postal: "45000", ville: "Orléans",
+    copropriete: false, bail_id: "bail", bail_etat: "actif", mandat_id: null, taux_honoraires: null,
+  } as unknown as FicheLot;
+  const entete = (impaye: number, soldeAVerifier: number) =>
+    renderToStaticMarkup(createElement(EnteteLot, { fiche, estProprietaire: false, impaye, soldeAVerifier }));
+
+  it("aucun retard échu et 640 € à vérifier : la période est signalée, sans « Aucun impayé échu »", () => {
+    const html = entete(0, 640);
+    expect(html).toContain("Période de solidarité à vérifier");
+    expect(html).not.toContain("Aucun impayé échu");
+  });
+  it("témoin : rien à vérifier, « Aucun impayé échu » reste affiché", () => {
+    expect(entete(0, 0)).toContain("Aucun impayé échu");
+  });
+  it("le terme à vérifier n'entre pas dans les impayés échus, et la fenêtre en passe le montant à l'en-tête", () => {
+    const aVerifier = { periode: "2026-09-01", date_echeance: "2026-09-05", montant_du: 640, montant_couvert: 0, statut: "solidarite_a_verifier", quittance_id: null };
+    expect(impayesFenetreLocataire([aVerifier], "2026-11-30")).toEqual({ montant: 0, nombre: 0 });
+    const source = readFileSync(resolve(__dirname, "../src/components/fenetre-lot.tsx"), "utf8");
+    expect(source).toContain("soldeDesTermesLocataire(termesLocataire, termeSolidariteAVerifier)");
+    expect(source).toMatch(/<EnteteLot[^>]*soldeAVerifier=\{soldeAVerifier\}/);
+  });
 });
 
 beforeEach(() => {

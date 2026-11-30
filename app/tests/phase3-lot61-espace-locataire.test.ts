@@ -110,6 +110,7 @@ vi.mock("@/lib/espace", () => ({
 }));
 
 import PageLoyers from "@/app/locataire/[orgId]/loyers/page";
+import PageAccueil from "@/app/locataire/[orgId]/page";
 import PageAttestation from "@/app/attestation-loyer/[orgId]/page";
 import PageFaq from "@/app/locataire/[orgId]/faq/page";
 import PageDemandes from "@/app/locataire/[orgId]/demandes/page";
@@ -293,10 +294,12 @@ describe("Paiements après un départ individuel", () => {
   });
 
   it("montre la dette historique sans proposer de plan ni afficher les montants du plan de l’ancien bail", async () => {
+    // Le plan du bail quitté comme colocataire n'est pas rendu par la base (20261130150000, tests/plan-apurement-base.test.ts) :
+    // l'écran affiche les plans que la base rend.
     banc.donnees = {
       mon_depart_individuel_locataire: true,
       mon_echeancier_locataire: [{ ...septembre, statut: "impaye" }],
-      mon_plan_apurement: [{ bail_id: "bail-quitte", plan_id: "plan", etat: "actif", dette_initiale: 2560, dette_restante: 2560, acompte: 0, mensualite: 640, nombre_tranches: 4, date_arrete: "2026-11-25", tranches: [] }],
+      mon_plan_apurement: [],
     };
     const texte = texteDe(await rendre(PageLoyers));
     expect(texte).toContain("640,00 €");
@@ -319,6 +322,100 @@ describe("Paiements après un départ individuel", () => {
     expect(texte).not.toMatch(/Il reste 1\s*480,00 € à régler/);
     banc.donnees.mon_echeancier_locataire = [{ ...septembre, statut: "impaye" }, moisPaye];
     expect(texteDe(await rendre(PageLoyers))).not.toContain("Demander un plan de paiement");
+  });
+
+  // T20 (septième relecture de la PR #378) : fin de solidarité au 30/09, septembre reste dû — une dette née PENDANT
+  // l'engagement, sur le bail quitté. Elle refuse l'attestation, même si le bail occupé est soldé.
+  it("un impayé né pendant l’engagement sur le bail quitté refuse l’attestation", async () => {
+    const octobre = { ...septembre, periode: "2026-10-01", date_echeance: "2026-10-05", statut: "hors_engagement" };
+    banc.donnees = { mon_echeancier_locataire: [{ ...septembre, statut: "impaye" }, octobre, moisPaye], mon_bail_locataire: [bail] };
+    const attestation = texteDe(await rendre(PageAttestation));
+    expect(attestation).toContain("Attestation indisponible");
+    expect(attestation).toContain("1 loyer reste dû sur votre échéancier.");
+    expect(attestation).not.toContain("est à jour du paiement");
+    expect(await rendre(PageLoyers)).not.toContain(`href="/attestation-loyer/${ORG}"`);
+  });
+});
+
+// Réserve 1 de la septième relecture de la PR #378 : la base rend les plans de tous les baux de la personne, sauf celui
+// d'un bail quitté comme colocataire (20261130150000). L'écran les affiche tous, le bail occupé gardant la demande.
+describe("Mes paiements : le plan de paiement d’un autre bail reste affiché à son titulaire", () => {
+  const tranche = (rang: number, statut: string) => ({ rang, echeance: `2026-1${rang}-05`, montant: 320, statut, constatee_le: null, en_retard: false });
+  const planDe = (bailId: string, etat: string, tranches: unknown[], dette: number) => ({
+    bail_id: bailId, plan_id: `plan-${bailId}`, etat, dette_initiale: dette, dette_restante: dette, acompte: 0, mensualite: dette / tranches.length,
+    nombre_tranches: tranches.length, premiere_echeance: "2026-11-05", date_arrete: "2026-10-15", date_acceptation: null, conditions: null,
+    document_id: null, document_signe_id: null, tranches, demande_en_cours: false,
+  });
+  const moisPaye = { ...novembre, montant_couvert: 700, statut: "paye" };
+  // Bail A terminé le 30/09 : août et septembre impayés (1 280 €) sous un plan, une tranche en retard ; bail B (occupé) soldé.
+  const planA = planDe("bail-a", "en_defaut", [tranche(1, "manquee"), tranche(2, "a_venir"), tranche(3, "a_venir"), tranche(4, "a_venir")], 1280);
+
+  it("titulaire seul : le plan du bail terminé, ses tranches et la tranche en retard sont affichés", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [moisPaye], mon_plan_apurement: [planA] };
+    const html = await rendre(PageLoyers);
+    const texte = texteDe(html);
+    expect(texte).toContain("Mon plan de paiement");
+    expect(texte).toContain("Une tranche est en retard");
+    expect(texte).toContain("Dette arrêtée au 15/10/2026 : 1 280,00 €");
+    expect(texte).toMatch(/Tranche en retard : 320,00 € le 05\/11\/2026\./);
+    expect(texte).not.toContain("Demander un plan de paiement");
+    expect(html).toContain('id="plan-apurement-plan-bail-a"');
+  });
+
+  it("deux plans (deux baux) : les deux sont affichés, chacun dans sa carte, sans identifiant en double", async () => {
+    const planB = planDe(bail.bail_id, "propose", [tranche(1, "a_venir"), tranche(2, "a_venir")], 500);
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [moisPaye], mon_plan_apurement: [planA, planB] };
+    const html = await rendre(PageLoyers);
+    expect(html.match(/Mon plan de paiement/g)).toHaveLength(2);
+    expect(texteDe(html)).toContain("Dette arrêtée au 15/10/2026 : 1 280,00 €");
+    expect(texteDe(html)).toContain("Dette arrêtée au 15/10/2026 : 500,00 €");
+    expect(html.match(/id="plan-apurement"/g)).toHaveLength(1);
+    expect(html.match(/id="plan-apurement-plan-bail-a"/g)).toHaveLength(1);
+  });
+
+  it("témoin : un plan terminé (soldé) d’un autre bail ne prend pas de carte", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [moisPaye], mon_plan_apurement: [{ ...planA, etat: "solde" }] };
+    expect(texteDe(await rendre(PageLoyers))).not.toContain("Mon plan de paiement");
+  });
+});
+
+// T10, T16 à T18 (septième relecture de la PR #378) : un terme « à vérifier » (période à cheval sur la fin de solidarité)
+// n'est jamais présenté comme réglé — ni « À jour », ni « Rien à régler » sur l'accueil.
+describe("Accueil : un terme à vérifier n'est pas dit « à jour »", () => {
+  const aVerifier = { bail_id: "bail-quitte", periode: "2026-09-01", date_echeance: "2026-09-05", montant_du: 640, montant_couvert: 0, statut: "solidarite_a_verifier", quittance_id: null };
+  const decembre = { bail_id: bail.bail_id, periode: "2026-12-01", date_echeance: "2999-12-05", montant_du: 500, montant_couvert: 0, statut: "attendu", quittance_id: null };
+  const moisPaye = { ...novembre, montant_couvert: 700, statut: "paye" };
+
+  it("prochain loyer à échoir et terme à vérifier : le montant à vérifier, sans « À jour »", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [aVerifier, decembre] };
+    const texte = texteDe(await rendre(PageAccueil));
+    expect(texte).toContain("500,00 €");
+    expect(texte).toContain("640,00 € à vérifier pour les périodes à cheval sur la fin de solidarité.");
+    expect(texte).not.toContain("À jour");
+  });
+
+  it("témoin : sans terme à vérifier, le prochain loyer est dit « À jour »", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [decembre] };
+    expect(texteDe(await rendre(PageAccueil))).toContain("✓ À jour");
+  });
+
+  it("aucun loyer à suivre et un terme à vérifier : jamais « Rien à régler pour l’instant » (bail en cours, puis départ)", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [aVerifier, moisPaye] };
+    const enCours = texteDe(await rendre(PageAccueil));
+    expect(enCours).toContain("640,00 € à vérifier");
+    expect(enCours).not.toContain("Rien à régler pour l'instant");
+    banc.donnees = { mon_depart_individuel_locataire: true, mon_echeancier_locataire: [aVerifier] };
+    const apresDepart = texteDe(await rendre(PageAccueil));
+    expect(apresDepart).toContain("Vous avez quitté ce logement");
+    expect(apresDepart).toContain("640,00 € à vérifier");
+    expect(apresDepart).not.toContain("Rien à régler pour l'instant");
+  });
+
+  it("témoin : sans terme à vérifier, l'accueil dit « Rien à régler pour l'instant »", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [moisPaye] };
+    expect(texteDe(await rendre(PageAccueil))).toContain("Rien à régler pour l'instant");
+    banc.donnees = { mon_depart_individuel_locataire: true, mon_echeancier_locataire: [] };
+    expect(texteDe(await rendre(PageAccueil))).toContain("Rien à régler pour l'instant");
   });
 });
 

@@ -8859,3 +8859,18 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Suite complète aux réglages du contrôle automatique après ces corrections : 17 188 tests réussis. Cinq fichiers en
   échec : les quatre du banc local, et `exercice-restauration`, qui échoue sur la base locale déjà utilisée par la série
   précédente (ligne orpheline laissée par un autre test) et passe, 3 sur 3, sur une base neuve.
+
+## [2026-11-30] audit | Sixième relecture — PR #378 (suites locataire) de Codex, tête `924e27cc`
+
+- Compte rendu de Codex : les deux PR à jour sur `main` (`e1469460`), contrôles verts ; la #378 est empilée sur la #367.
+- PR #378 : relecture indépendante sur des bases à part, puis vérification des deux défauts dans le code et les écrans
+  rendus. Verdict : non fusionnable en l'état. À corriger : l'attestation de bon paiement sort alors qu'un terme impayé
+  est « à vérifier » ; le plan de paiement du bail quitté affiche un montant non borné (2 560 € contre 1 280 €).
+- À traiter dans le même passage : « Impayé » affiché pour un acompte versé avant l'échéance (locataire ordinaire) ;
+  demande de plan incohérente à deux baux ; tests de droit manquants (20 altérations détectées sur 37) ; retour arrière.
+- Tenu : base, droits, migration rejouable et retour ; constats 1, 2 et 5 corrigés ; aucun test affaibli.
+- PR #367 (`b2dd6893`) : toujours fusionnable.
+- Essai d'intégration : fusion « squash » seule autorisée, donc la #378 sera en conflit sur trois fichiers après la
+  fusion de la #367 ; `main` + #367 + #378 : 583 migrations, registre des retours à 59 ; avec la branche du décompte des
+  jours : 584 migrations, 17 247 tests réussis, quatre fichiers en échec propres au banc local.
+- Détail et message pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Sixième relecture — PR #378 ».

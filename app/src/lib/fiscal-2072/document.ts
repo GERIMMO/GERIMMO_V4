@@ -82,6 +82,9 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
     })) + "</div>");
   }
   corps.push(`<p>Chaque associé reporte sa quote-part dans la rubrique 110 de sa déclaration n° 2044 (une colonne par société), en ajoutant ligne 113 les intérêts des emprunts qu’il a lui-même contractés pour acheter ses parts, détaillés rubrique 410 (notice 2044, § 110). La société remet à chaque associé une attestation annuelle du détail des revenus et des charges (notice 2072-S) : ce tableau peut l’aider à la rédiger ; aucun modèle officiel n’a été lu.</p>`);
+  // 30/11/2026 — réponse de l'expert-comptable (point 4), relue sur les textes : la dispense de 2044 est une faculté (notice 2044, § 110 ;
+  // BOFiP BOI-RFPI-DECLA-30, § 70, version du 09/04/2026) ; la case 4BA ne reçoit qu'un bénéfice (notice 2044, § 420).
+  corps.push(`<p>Un associé qui n’a pas d’autres revenus fonciers que ceux de parts de sociétés immobilières non soumises à l’impôt sur les sociétés est dispensé de déclaration n° 2044 : il peut porter ses revenus directement case 4BA de sa déclaration n° 2042, en joignant une note annexe (coordonnées des sociétés, revenus par société, intérêts de ses emprunts personnels) (notice 2044, § 110 ; BOFiP, BOI-RFPI-DECLA-30, § 70). La case 4BA ne reçoit qu’un bénéfice : si sa quote-part est un déficit, sa répartition entre les cases 4BB et 4BC se calcule aux lignes 430 à 442 de la déclaration n° 2044 ; ces textes ne traitent pas ce cas pour l’associé dispensé.</p>`);
 
   corps.push(section("À compléter dans la déclaration"));
   corps.push(`<ul>${[

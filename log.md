@@ -8724,3 +8724,28 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Questions pour le juriste et l'expert-comptable données au dirigeant, qui les a envoyées (« C'est envoyé au juriste et
   au comptable, continue »).
 - La branche de travail repart de `main`.
+
+## [2026-11-30] ingest | Réponses du juriste et de l'expert-comptable (collées par le dirigeant)
+
+- Source : onze questions de l'agent, envoyées par le dirigeant, et les deux réponses collées dans la session, sans nom
+  ni signature. Recopiées mot pour mot dans `REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md` ; page
+  [[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]. Règle du 24/11 maintenue : le texte officiel
+  l'emporte.
+- Textes relus le même jour (Légifrance par fragments, BOFiP et service-public en entier) : loi de 1989, art. 8-1 et
+  8-2 ; code civil, art. 220, 1751, 515-4, 515-7 ; code de la construction et de l'habitation, art. R. 824-1 et
+  R. 824-4, et décret n° 2026-84 ; loi de finances pour 2026, art. 47, et décret n° 2026-1062 ; BOFiP
+  BOI-RFPI-DECLA-30, § 70, et BOI-BIC-AMT-20-40-10-20, § 50 à 100 ; notice du bail. Tous retrouvés. Deux écarts entre
+  sources officielles notés (seuil de 450 kWh ; « hors charges » de la fiche F31272).
+- Confirmé sans changement : calendrier outre-mer, dates du gel, absence de blocage d'un bail reconduit, chaîne
+  d'arrondi des fiches, plafond global de l'art. 39 C, classement de la CFE, deux stocks de reports, date du 31/12/2027.
+- Corrigé sur la branche de travail (non publié, sans PR) : reconduction dite « estimée, à confirmer » sur la carte
+  « Rénovation et aides » ; gel du loyer dit avec sa condition de date, et refus pour un bail ancien dit comme une
+  limite de Gerimmo (carte, outil public « Calcul IRL », révision annuelle du bail) ; mention « aide préparatoire » en
+  tête des fiches 2044 et SCI ; fiche SCI : dispense de 2044 et report direct en 4BA pour l'associé qui n'a que des
+  parts ; écran LMNP : plafond global cité, part de loyer du terrain non retirée dite telle quelle.
+- Pages touchées : [[Rénovation énergétique et aides]], [[Location meublée au réel (LMNP)]],
+  [[Fiches d'aide 2044 et 2072]], [[Bail]], `index.md`, `JURISTE.md`.
+- Pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Note du 30/11 » (PR #378 : prorata, loyer à cheval,
+  bornes de la solidarité, époux et PACS ; PR #367 : quittance, impayé de 2026 et de 2027).
+- Décisions à prendre par le dirigeant : révision d'un logement F ou G à bail ancien ; convention de 360 jours et son
+  enregistrement ; saisie de la fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.

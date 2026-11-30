@@ -99,8 +99,11 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 >     texte ; Gerimmo la suit ;
 >   - jours exacts ou 360 jours : les deux sont admis, **360 jours recommandé par défaut** ; Gerimmo propose « jours
 >     exacts » par défaut et **n'enregistre pas la convention** avec le registre — décision du dirigeant à prendre ;
->   - **part de loyer du terrain** : seule la part des éléments amortissables compte dans le plafond (BOI-BIC-AMT-20-40-10-20,
->     § 50, déjà relevé au mémo) ; Gerimmo ne la retire pas — à faire ;
+>   - **part de loyer du terrain** : seule la part des loyers des biens amortissables compte dans le plafond
+>     (BOI-BIC-AMT-20-40-10-20, § 50, relu le 30/11 ; le mot « terrain » n'y figure pas) ; Gerimmo ne la retire pas et
+>     l'écran le dit depuis le 30/11 ; la retirer dans le calcul reste à décider, faute de méthode de ventilation lue ;
+>   - plafond global : § 100 relu le 30/11 (« il n'y a pas lieu d'appliquer cette limite en considérant isolément chacun
+>     de ces biens ») ; l'écran le cite ;
 >   - registre : référence de la pièce, justification de la ventilation du terrain, motif et prix de sortie, suivi des
 >     amortissements écartés par bien — absents aujourd'hui, à faire.
 > - Restent à faire valider : logement LMNP « immeuble de placement » ou non ; passage du micro au réel.

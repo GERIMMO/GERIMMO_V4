@@ -162,8 +162,10 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
 > - **Bail en cours et classe G** : l'effet avant la date de renouvellement n'est traité par aucune source lue le
 >   29/11. Réponse reçue le 30/11 ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], points 1 a et 1 b) : le nouveau seuil s'applique au
 >   prochain renouvellement ou à la prochaine reconduction ; le bail reste valable et le locataire peut demander la
->   mise en conformité. Réponse sans signature : l'écran garde le renvoi vers un professionnel du droit tant que la
->   source officielle citée n'est pas relue. La décision 2B (action à mener, sans blocage) reste en vigueur.
+>   mise en conformité. Relecture du 30/11 : la notice du bail (version du 18/10/2026) dit les critères applicables aux
+>   contrats « conclus, renouvelés ou tacitement reconduits à compter de chacune de ces dates », mais aucun texte lu ne
+>   dit en toutes lettres le sort d'un bail en cours avant sa reconduction : l'écran garde le renvoi vers un
+>   professionnel du droit. La décision 2B (action à mener, sans blocage) reste en vigueur.
 > - **Gel du loyer et bail ancien** : ouvrir ou non la révision d'un logement F ou G dont le bail n'a été ni renouvelé
 >   ni reconduit depuis le 24/08/2022 — décision du dirigeant à prendre (même page, « Décisions à prendre »).
 > - **Reconduction « confirmée »** : Gerimmo ne sait pas distinguer une date calculée d'une date confirmée par le
@@ -172,7 +174,10 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
 >   écrit « SCI exclues » : à confirmer.
 > - **Montants de MaPrimeRénov'** : barème du 01/09/2026, modifiable ; l'écran dit « prime indicative ».
 > - **Déficit foncier** : mise à jour du BOFiP après la loi de finances 2026 non trouvée (condition du devis accepté
->   depuis le 05/11/2022 à vérifier pour les paiements de 2026 et 2027).
+>   depuis le 05/11/2022 à vérifier pour les paiements de 2026 et 2027). Relus le 30/11 : loi de finances pour 2026,
+>   art. 47 (dépenses payées du 01/01/2026 au 31/12/2027) et décret n° 2026-1062 du 17/11/2026 (DPE initial E, F ou G
+>   valide entre le 01/01/2026 et la veille des travaux ; DPE final A à D ; travaux réalisés au plus tard le
+>   31/12/2027). Le simulateur ne vérifie pas la condition du DPE initial : à faire.
 > - **CEE et Coup de pouce** : fiches contradictoires sur l'accès du bailleur ; arrêtés d'août et de novembre 2026 non
 >   lus.
 > - **Localisation et coordonnées de l'ADEME** : à saisir par le dirigeant dans les paramètres avant la publication ; tant

@@ -8749,3 +8749,7 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   bornes de la solidarité, époux et PACS ; PR #367 : quittance, impayé de 2026 et de 2027).
 - Décisions à prendre par le dirigeant : révision d'un logement F ou G à bail ancien ; convention de 360 jours et son
   enregistrement ; saisie de la fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.
+- Relecture indépendante des corrections (30/11) : onze constats, dont un défaut (date d'outre-mer oubliée à quatre
+  endroits) et cinq risques (« bail plus ancien » imprécis, « non une interdiction de la loi », avenant, tests qui ne
+  gardaient pas le changement, mention des fiches). Tous traités : un seul texte partagé
+  (`app/src/lib/refus-revision-dpe.ts`), tests ajoutés.

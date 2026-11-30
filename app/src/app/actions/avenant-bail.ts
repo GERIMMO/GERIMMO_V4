@@ -15,6 +15,7 @@ import { verifierGerant } from "@/lib/ged-acces";
 import { abandonnerPieceGed, preparerFichierGed } from "@/lib/ged-depot";
 import { resoudreDepotsFormulaire } from "@/lib/depot-direct";
 import { sansJargon } from "@/lib/erreurs";
+import { expliquerRefusHausseDpe } from "@/lib/refus-revision-dpe";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { erreurDuChamp, lireMontant, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { estUuid } from "@/lib/identifiants";
@@ -77,7 +78,8 @@ export async function enregistrerAvenantBail(orgId: string, bailId: string, _eta
   });
   if (error) {
     await abandonnerPieceGed(supabase, piece);
-    return { erreur: sansJargon(error.message), valeurs };
+    // 30/11/2026 : le refus « classe F ou G » de la base est complété de la condition de date de la loi (lib/refus-revision-dpe).
+    return { erreur: expliquerRefusHausseDpe(sansJargon(error.message)), valeurs };
   }
   rafraichir(orgId, bailId);
   const applique = dateEffet <= aujourdhuiParis();

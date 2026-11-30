@@ -17,6 +17,8 @@
 //    l'outil, dite comme telle, et non une interdiction de la loi (réponse
 //    du juriste du 30/11/2026, point 3).
 
+import { CONDITION_GEL_DPE, VERIFICATION_BAIL_ANCIEN } from "@/lib/refus-revision-dpe";
+
 export const URL_API_ADRESSE = "https://api-adresse.data.gouv.fr/search/";
 
 export type SuggestionAdresse = {
@@ -93,4 +95,7 @@ export function revisionInterditeDpe(classe: ClasseDpe): boolean {
 }
 
 export const MESSAGE_GEL_DPE =
-  "Révision non calculée : le logement est classé F ou G au diagnostic de performance énergétique. Le loyer d'un logement classé F ou G ne peut plus être révisé ni augmenté quand le bail a été signé, renouvelé ou reconduit tacitement depuis le 24 août 2022 (depuis le 1er juillet 2024 en Guadeloupe, en Guyane, en Martinique, à La Réunion et à Mayotte) : c'est le gel des loyers des passoires thermiques, loi Climat et résilience. Dans ce cas, aucune lettre de révision n'est à envoyer. Pour un bail plus ancien, ni renouvelé ni reconduit depuis cette date, cet outil ne fait pas le calcul : faites vérifier le bail avant toute révision.";
+  `Révision non calculée : le logement est classé F ou G. La loi Climat et résilience interdit de réviser ou d'augmenter son loyer ${CONDITION_GEL_DPE} : aucune lettre de révision n'est alors à envoyer. Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, cet outil ne fait pas le calcul. ${VERIFICATION_BAIL_ANCIEN}`;
+
+/** Le rappel court, sous le choix de la classe et sous le résultat. */
+export const RAPPEL_GEL_DPE = `Logement classé F ou G : la loi interdit de réviser le loyer ${CONDITION_GEL_DPE}.`;

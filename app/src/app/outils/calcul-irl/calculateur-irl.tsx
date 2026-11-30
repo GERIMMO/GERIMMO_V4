@@ -31,6 +31,7 @@ import {
 import {
   CLASSES_DPE,
   MESSAGE_GEL_DPE,
+  RAPPEL_GEL_DPE,
   MESSAGE_ZONE_SPECIFIQUE,
   codePostalDeAdresse,
   revisionInterditeDpe,
@@ -293,7 +294,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
           onChange={setDpe}
           options={CLASSES_DPE}
           colonnes="grid-cols-4 sm:grid-cols-[repeat(7,minmax(0,1fr))_minmax(0,2.4fr)]"
-          aide="Logement classé F ou G : le loyer ne peut plus être révisé quand le bail a été signé, renouvelé ou reconduit depuis le 24 août 2022."
+          aide={RAPPEL_GEL_DPE}
         />
       </Groupe>
 
@@ -394,7 +395,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
             libelle="Loyer hors charges"
             valeur={loyerActuel != null ? formaterEuros(loyerActuel) : "—"}
             ton="encre"
-            sous="Inchangé : révision non calculée pour un logement classé F ou G."
+            sous="Révision non calculée pour un logement classé F ou G."
           />
           <div data-testid="irl-gel-dpe">
             <Alerte gravite="erreur">{MESSAGE_GEL_DPE}</Alerte>
@@ -469,8 +470,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
       )}
       {!gel && (dpe == null || dpe === "inconnue") && (
         <p className="text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
-          Vérifiez la classe du diagnostic de performance énergétique : le loyer d’un logement classé F ou G ne peut plus
-          être révisé quand le bail a été signé, renouvelé ou reconduit depuis le 24 août 2022.
+          Vérifiez la classe du diagnostic de performance énergétique. {RAPPEL_GEL_DPE}
         </p>
       )}
     </PanneauResultat>

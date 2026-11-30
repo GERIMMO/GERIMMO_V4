@@ -93,9 +93,9 @@ Ce sont des **aides à recopier**, jamais des déclarations : Gerimmo ne dépose
 >   quotes-parts des associés à leur précision exacte, écart montré, aucun euro attribué d'office. La réponse cite
 >   l'article 1649 undecies du CGI, le code de Gerimmo l'article 1657 : à rapprocher.
 > - **Mention des fiches** (30/11) : « document non officiel » ne suffit pas à cadrer le service (juriste, point 7). Les
->   deux fiches portent désormais en tête : « Aide préparatoire établie à partir des données et des choix que vous avez
->   enregistrés ; les montants du livre et les calculs sont détaillés dans ce document. Vérifiez leur exactitude et leur
->   adéquation à votre situation avant toute déclaration. »
+>   deux fiches portent désormais en tête : « Aide préparatoire : les montants viennent de votre livre et de vos choix ;
+>   chaque ligne montre le montant du livre et le montant à inscrire. Vérifiez-les, et vérifiez qu'ils correspondent à
+>   votre situation, avant de déclarer. »
 > - **Fenêtre des travaux de rénovation énergétique** : la notice 2044 2026 dit « payées … jusqu'au 31 décembre 2027 ».
 >   La notice 2072-S et le BOFiP disent 2025. Le CGI en vigueur dit 2027. Relus le 30/11 : loi de finances pour 2026,
 >   art. 47, et décret n° 2026-1062 du 17/11/2026 — la prolongation vaut pour les dépenses payées en 2026 et 2027,

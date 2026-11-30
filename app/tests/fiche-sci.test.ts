@@ -146,8 +146,8 @@ describe("fiche SCI — route PDF et écran", () => {
     const t = texteDe(banc.documents[0].html);
     expect(t).toContain("Document non officiel");
     // 30/11 : la mention ne suffit pas seule (juriste, point 7) ; la fiche dit d'où viennent ses chiffres et ce qu'il reste à vérifier.
-    expect(t).toContain("Aide préparatoire établie à partir des données et des choix enregistrés pour la société, et des parts saisies à la création de cette fiche");
-    expect(t).toContain("Vérifiez leur exactitude et leur adéquation à la situation de la société et de chaque associé avant toute déclaration.");
+    expect(t).toContain("Aide préparatoire : les montants viennent du livre de la société, des choix enregistrés pour elle et des parts saisies à la création de cette fiche ; chaque ligne montre le montant du livre et le montant à saisir.");
+    expect(t).toContain("Vérifiez-les, et vérifiez qu’ils correspondent à la situation de la société et de chaque associé, avant de déclarer.");
     // 30/11 : associé qui n'a que des parts — faculté de report direct (notice 2044, § 110 ; BOFiP, § 70) ; 4BA ne reçoit qu'un bénéfice.
     expect(t).toContain("est dispensé de déclaration n° 2044 : il peut porter ses revenus directement case 4BA de sa déclaration n° 2042, en joignant une note annexe");
     expect(t).toContain("La case 4BA ne reçoit qu’un bénéfice : si sa quote-part est un déficit, sa répartition entre les cases 4BB et 4BC se calcule aux lignes 430 à 442 de la déclaration n° 2044");

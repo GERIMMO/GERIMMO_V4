@@ -105,10 +105,9 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
     l'échéance ; sinon la phrase reste conditionnelle (« s'il a été signé à compter du … ») : le début ne vaut pas
     signature ;
   - bail signé avant l'échéance et commencé après : traité comme un bail plus ancien ;
-  - bail plus ancien, reconduit depuis l'échéance : « d'après son début et la durée légale de ce type de bail, sa
-    première reconduction à compter du … est estimée au … Cette date est à confirmer au regard du contrat, de ses
-    avenants et d'un éventuel congé. Si elle est confirmée, ce logement est concerné par cette règle depuis cette
-    date. » — formulation du 30/11 : la précédente (« il a été reconduit le … ») était trop affirmative quand Gerimmo
+  - bail plus ancien, reconduit depuis l'échéance : « d'après sa date de début et la durée légale de ce type de bail,
+    il aurait été reconduit le … Cette date est une estimation, à confirmer au regard du contrat, de ses avenants et
+    d'un éventuel congé. Si elle est confirmée, ce logement est concerné par cette règle depuis cette date. » — formulation du 30/11 : la précédente (« il a été reconduit le … ») était trop affirmative quand Gerimmo
     ne connaît que le début du bail ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], point 1 c) ;
   - bail plus ancien pas encore reconduit : son terme, la date de sa prochaine reconduction, et le renvoi vers un
     professionnel du droit pour l'effet d'ici là (aucune source lue ne le traite) ;
@@ -124,9 +123,15 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   est fixé par un test en base (`tests/renovation-baux-base.test.ts`). Aucune migration.
   **Gel du loyer** : la carte garde la condition du texte (bail signé, renouvelé ou reconduit depuis le 24/08/2022) et
   ajoute ce que fait Gerimmo : par prudence, la révision et la hausse du loyer sont refusées pour tout logement classé
-  F ou G (écart connu, [[Bail]], « Points à trancher »). Depuis le 30/11, la carte ajoute que, pour un bail plus ancien,
-  ni renouvelé ni reconduit depuis cette date, ce refus est **une limite de Gerimmo et non une interdiction de la
-  loi** ; l'outil public « Calcul IRL » dit la même chose ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], point 3).
+  F ou G (écart connu, [[Bail]], « Points à trancher »). Depuis le 30/11, la carte ajoute : « Si le bail est plus ancien
+  et n'a été ni renouvelé ni reconduit tacitement depuis, ce refus **vient de Gerimmo, pas du gel des loyers prévu par
+  la loi** ; les autres conditions de la révision restent à vérifier. Faites vérifier par un professionnel du droit la
+  date de son dernier renouvellement ou de sa dernière reconduction. » Le même texte (`app/src/lib/refus-revision-dpe.ts`)
+  sert à l'outil public « Calcul IRL », au formulaire de révision du bail, et aux refus de la révision annuelle et de
+  la hausse par avenant, toujours avec les deux dates : 24/08/2022 en métropole, 01/07/2024 dans les cinq territoires
+  d'outre-mer ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], point 3 ; relecture indépendante du 30/11 : la
+  date d'outre-mer manquait à quatre endroits, « bail plus ancien » seul pouvait tromper, « non une interdiction de la
+  loi » pouvait se lire « la loi l'autorise » — corrigés).
   **Relecture indépendante du 29/11** : calcul des dates juste (vérifié sur 25 cas en base) ; quatre défauts d'affichage
   et six risques, tous traités (terme lointain présenté comme « son terme », phrase générale qui disparaissait, bail
   étudiant échu dit au présent, baux les plus récents masqués, reconduction affirmée comme un fait, début pris pour la
@@ -168,6 +173,8 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
 >   professionnel du droit. La décision 2B (action à mener, sans blocage) reste en vigueur.
 > - **Gel du loyer et bail ancien** : ouvrir ou non la révision d'un logement F ou G dont le bail n'a été ni renouvelé
 >   ni reconduit depuis le 24/08/2022 — décision du dirigeant à prendre (même page, « Décisions à prendre »).
+> - **Outre-mer, « depuis » ou « après » le 1er juillet 2024** : la loi écrit « après », la fiche F1310 « depuis ».
+>   Gerimmo suit la fiche ; le cas d'un bail signé le 1er juillet 2024 même reste à trancher.
 > - **Reconduction « confirmée »** : Gerimmo ne sait pas distinguer une date calculée d'une date confirmée par le
 >   bailleur ; la réponse du 30/11 le recommande.
 > - **SCI et MaPrimeRénov'** : le décret ne vise que des personnes physiques ; position de l'Anah non lue. La vision

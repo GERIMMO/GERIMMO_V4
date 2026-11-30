@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
 import { deElide } from "@/lib/elision";
+import { CONDITION_GEL_DPE, limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 import {
   STATUTS_APPEL_LOYER,
   COULEURS_STATUT_APPEL_LOYER,
@@ -824,9 +825,8 @@ export function FormulaireLoyers({
             l&apos;enregistrez ici ; un terme déjà appelé n&apos;est pas modifié. La révision d&apos;une année se demande au plus tard un an après sa date
             de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
             consultée le 24/11/2026). Une seule
-            révision par année de bail ; refusée si le dernier DPE classe le logement F ou G (la loi l&apos;interdit pour
-            un bail signé, renouvelé ou reconduit depuis le 24 août 2022 ; pour un bail plus ancien, c&apos;est une limite
-            de Gerimmo : faites vérifier le bail) ; le dépôt et les provisions ne changent pas.
+            révision par année de bail ; le dépôt et les provisions ne changent pas. Gerimmo refuse la révision si le
+            dernier DPE classe le logement F ou G : la loi l&apos;interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
           </p>
           {datesDuJour && (
             <p className="text-sm text-muted-foreground" data-revision-dates>

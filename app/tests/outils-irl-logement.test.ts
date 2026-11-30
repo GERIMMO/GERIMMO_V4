@@ -85,10 +85,13 @@ describe("DPE : gel des loyers des passoires thermiques", () => {
   it("le choix propose A à G et « Je ne sais pas »", () => {
     expect(CLASSES_DPE.map((c) => c.libelle)).toEqual(["A", "B", "C", "D", "E", "F", "G", "Je ne sais pas"]);
     expect(MESSAGE_GEL_DPE).toMatch(/24 août 2022/);
+    // 30/11 : la date d'outre-mer et la limite de l'outil pour un bail jamais renouvelé ni reconduit (tests/refus-revision-dpe.test.ts).
+    expect(MESSAGE_GEL_DPE).toMatch(/1er juillet 2024 en Guadeloupe/);
+    expect(MESSAGE_GEL_DPE).toMatch(/^Révision non calculée/);
     expect(MESSAGE_GEL_DPE).toMatch(/Climat et résilience/);
   });
 
-  it("l'écran ne produit pas de lettre quand la révision est interdite", () => {
+  it("l'écran ne produit pas de lettre pour un logement classé F ou G", () => {
     const ecran = readFileSync(path.resolve(__dirname, "../src/app/outils/calcul-irl/calculateur-irl.tsx"), "utf8");
     expect(ecran).toContain("revisionInterditeDpe(");
     expect(ecran).toMatch(/\{!gel && \(\s*<>/);

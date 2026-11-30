@@ -3,8 +3,8 @@ type: business-rule
 tags: [dpe, renovation, aides, decence, maprimerenov, eco-ptz, deficit-foncier]
 status: draft
 created: 2026-11-29
-updated: 2026-11-29
-sources: ["livrables/aides-20261129/MEMO-AIDES-RENOVATION.md (Légifrance, service-public.gouv.fr, BOFiP et impots.gouv.fr lus le 29/11/2026)", "[[Diagnostic]]", "[[Vision de l'écosystème Gerimmo]]", "log.md — entrées du 29/11/2026"]
+updated: 2026-11-30
+sources: ["livrables/aides-20261129/MEMO-AIDES-RENOVATION.md (Légifrance, service-public.gouv.fr, BOFiP et impots.gouv.fr lus le 29/11/2026)", "[[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]", "[[Diagnostic]]", "[[Vision de l'écosystème Gerimmo]]", "log.md — entrées du 29/11/2026"]
 ---
 
 # Rénovation énergétique et aides
@@ -105,8 +105,11 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
     l'échéance ; sinon la phrase reste conditionnelle (« s'il a été signé à compter du … ») : le début ne vaut pas
     signature ;
   - bail signé avant l'échéance et commencé après : traité comme un bail plus ancien ;
-  - bail plus ancien, reconduit depuis l'échéance : « d'après sa durée légale, il a été reconduit le … (sauf congé ou
-    durée différente prévue au contrat) » — c'est une déduction, et l'écran le dit ;
+  - bail plus ancien, reconduit depuis l'échéance : « d'après son début et la durée légale de ce type de bail, sa
+    première reconduction à compter du … est estimée au … Cette date est à confirmer au regard du contrat, de ses
+    avenants et d'un éventuel congé. Si elle est confirmée, ce logement est concerné par cette règle depuis cette
+    date. » — formulation du 30/11 : la précédente (« il a été reconduit le … ») était trop affirmative quand Gerimmo
+    ne connaît que le début du bail ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], point 1 c) ;
   - bail plus ancien pas encore reconduit : son terme, la date de sa prochaine reconduction, et le renvoi vers un
     professionnel du droit pour l'effet d'ici là (aucune source lue ne le traite) ;
   - échéance à venir (classe F en 2028, E en 2034) : la première reconduction à compter de l'échéance, et le même
@@ -121,7 +124,9 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
   est fixé par un test en base (`tests/renovation-baux-base.test.ts`). Aucune migration.
   **Gel du loyer** : la carte garde la condition du texte (bail signé, renouvelé ou reconduit depuis le 24/08/2022) et
   ajoute ce que fait Gerimmo : par prudence, la révision et la hausse du loyer sont refusées pour tout logement classé
-  F ou G (écart connu, [[Bail]], « Points à trancher »).
+  F ou G (écart connu, [[Bail]], « Points à trancher »). Depuis le 30/11, la carte ajoute que, pour un bail plus ancien,
+  ni renouvelé ni reconduit depuis cette date, ce refus est **une limite de Gerimmo et non une interdiction de la
+  loi** ; l'outil public « Calcul IRL » dit la même chose ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], point 3).
   **Relecture indépendante du 29/11** : calcul des dates juste (vérifié sur 25 cas en base) ; quatre défauts d'affichage
   et six risques, tous traités (terme lointain présenté comme « son terme », phrase générale qui disparaissait, bail
   étudiant échu dit au présent, baux les plus récents masqués, reconduction affirmée comme un fait, début pris pour la
@@ -154,8 +159,15 @@ Toutes les règles ci-dessous ont été lues le 29/11/2026 ; citations et adress
 >   source officielle. Rien ne change dans Gerimmo avant une publication au Journal officiel.
 > - **Outre-mer** : la fiche F2042 annonce « A à E » dès 2028 ; la loi dit « A à F » en 2028 puis « A à E » en 2031.
 >   Gerimmo suit la loi.
-> - **Bail en cours et classe G** : l'effet avant la date de renouvellement n'est traité par aucune source lue ;
->   question pour le juriste. La décision 2B (action à mener, sans blocage) reste en vigueur.
+> - **Bail en cours et classe G** : l'effet avant la date de renouvellement n'est traité par aucune source lue le
+>   29/11. Réponse reçue le 30/11 ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], points 1 a et 1 b) : le nouveau seuil s'applique au
+>   prochain renouvellement ou à la prochaine reconduction ; le bail reste valable et le locataire peut demander la
+>   mise en conformité. Réponse sans signature : l'écran garde le renvoi vers un professionnel du droit tant que la
+>   source officielle citée n'est pas relue. La décision 2B (action à mener, sans blocage) reste en vigueur.
+> - **Gel du loyer et bail ancien** : ouvrir ou non la révision d'un logement F ou G dont le bail n'a été ni renouvelé
+>   ni reconduit depuis le 24/08/2022 — décision du dirigeant à prendre (même page, « Décisions à prendre »).
+> - **Reconduction « confirmée »** : Gerimmo ne sait pas distinguer une date calculée d'une date confirmée par le
+>   bailleur ; la réponse du 30/11 le recommande.
 > - **SCI et MaPrimeRénov'** : le décret ne vise que des personnes physiques ; position de l'Anah non lue. La vision
 >   écrit « SCI exclues » : à confirmer.
 > - **Montants de MaPrimeRénov'** : barème du 01/09/2026, modifiable ; l'écran dit « prime indicative ».

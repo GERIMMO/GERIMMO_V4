@@ -7,10 +7,15 @@
 //    ont leurs propres séries Insee, dont les identifiants ne sont pas
 //    vérifiés ici : l'indice s'y saisit à la main, et l'indice métropolitain
 //    n'y est JAMAIS appliqué.
-// 2. Le DPE : un logement classé F ou G ne peut plus voir son loyer révisé
-//    (gel des loyers des « passoires thermiques », loi Climat et résilience,
-//    depuis le 24/08/2022 ; RM-3.8.6 du wiki). L'outil le dit et ne produit
-//    pas de lettre.
+// 2. Le DPE : le loyer d'un logement classé F ou G ne peut plus être révisé
+//    quand le bail a été signé, renouvelé ou reconduit tacitement depuis le
+//    24/08/2022 (01/07/2024 dans cinq territoires d'outre-mer) : gel des
+//    loyers des « passoires thermiques », loi Climat et résilience, art. 159
+//    (RM-3.8.6 du wiki ; fiches F1310 et F1311 lues les 24 et 29/11/2026).
+//    L'outil ne produit pas de lettre pour un logement F ou G, quelle que
+//    soit la date du bail : pour un bail plus ancien, c'est une limite de
+//    l'outil, dite comme telle, et non une interdiction de la loi (réponse
+//    du juriste du 30/11/2026, point 3).
 
 export const URL_API_ADRESSE = "https://api-adresse.data.gouv.fr/search/";
 
@@ -82,10 +87,10 @@ export const CLASSES_DPE: { valeur: ClasseDpe; libelle: string }[] = [
   { valeur: "inconnue", libelle: "Je ne sais pas" },
 ];
 
-/** F ou G : le loyer ne peut pas être révisé (gel des passoires thermiques). */
+/** F ou G : l'outil ne calcule pas la révision (gel des passoires thermiques ; bail plus ancien : à faire vérifier). */
 export function revisionInterditeDpe(classe: ClasseDpe): boolean {
   return classe === "F" || classe === "G";
 }
 
 export const MESSAGE_GEL_DPE =
-  "Révision interdite : le logement est classé F ou G au diagnostic de performance énergétique. Depuis le 24 août 2022, le loyer des logements F et G ne peut plus être révisé, ni augmenté (gel des loyers des passoires thermiques, loi Climat et résilience). Aucune lettre de révision n'est à envoyer.";
+  "Révision non calculée : le logement est classé F ou G au diagnostic de performance énergétique. Le loyer d'un logement classé F ou G ne peut plus être révisé ni augmenté quand le bail a été signé, renouvelé ou reconduit tacitement depuis le 24 août 2022 (depuis le 1er juillet 2024 en Guadeloupe, en Guyane, en Martinique, à La Réunion et à Mayotte) : c'est le gel des loyers des passoires thermiques, loi Climat et résilience. Dans ce cas, aucune lettre de révision n'est à envoyer. Pour un bail plus ancien, ni renouvelé ni reconduit depuis cette date, cet outil ne fait pas le calcul : faites vérifier le bail avant toute révision.";

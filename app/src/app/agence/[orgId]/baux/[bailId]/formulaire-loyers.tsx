@@ -824,8 +824,9 @@ export function FormulaireLoyers({
             l&apos;enregistrez ici ; un terme déjà appelé n&apos;est pas modifié. La révision d&apos;une année se demande au plus tard un an après sa date
             de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
             consultée le 24/11/2026). Une seule
-            révision par année de bail ; interdite si DPE F/G ; le dépôt et les provisions ne
-            changent pas.
+            révision par année de bail ; refusée si le dernier DPE classe le logement F ou G (la loi l&apos;interdit pour
+            un bail signé, renouvelé ou reconduit depuis le 24 août 2022 ; pour un bail plus ancien, c&apos;est une limite
+            de Gerimmo : faites vérifier le bail) ; le dépôt et les provisions ne changent pas.
           </p>
           {datesDuJour && (
             <p className="text-sm text-muted-foreground" data-revision-dates>

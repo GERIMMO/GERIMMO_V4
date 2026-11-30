@@ -3,8 +3,8 @@ type: business-rule
 tags: [fiscalite, lmnp, meuble, bic, amortissement]
 status: draft
 created: 2026-11-29
-updated: 2026-11-29
-sources: ["livrables/lmnp-20261129/MEMO-SOURCES.md (textes officiels lus le 29/11/2026 : CGI, BOFiP, impots.gouv.fr)", "[[Fiscalité]]", "log.md — entrées du 29/11/2026"]
+updated: 2026-11-30
+sources: ["livrables/lmnp-20261129/MEMO-SOURCES.md (textes officiels lus le 29/11/2026 : CGI, BOFiP, impots.gouv.fr)", "[[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]", "[[Fiscalité]]", "log.md — entrées du 29/11/2026"]
 ---
 
 # Location meublée au réel (LMNP)
@@ -92,10 +92,20 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 > - **Projet de loi de finances 2027** : la presse rapporte un plafonnement de l'amortissement LMNP et la fin du report.
 >   Texte officiel **non lu** (sites du Parlement inaccessibles depuis la session) : rien n'est codé ; à surveiller
 >   jusqu'à la promulgation.
-> - À faire valider par un expert-comptable : jours exacts ou 360 jours ; plafond bien par bien ou global ; liste des
->   charges « bien » ou « activité » (CFE, copropriété, TEOM) ; logement LMNP « immeuble de placement » ou non ;
->   passage du micro au réel ; contenu exact du registre des immobilisations.
-> - Ordre d'imputation des déficits (les plus anciens d'abord) : choix de Gerimmo, non lu dans un texte.
+> - **Réponse de l'expert-comptable reçue le 30/11** ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], sans signature) :
+>   - plafond de l'art. 39 C **global**, classement de la CFE (activité), de la copropriété et de la TEOM (bien), deux
+>     stocks de reports distincts : c'est ce que fait Gerimmo ;
+>   - déficits « les plus anciens d'abord » : recommandation de gestion, que la réponse dit ne pas avoir trouvée dans un
+>     texte ; Gerimmo la suit ;
+>   - jours exacts ou 360 jours : les deux sont admis, **360 jours recommandé par défaut** ; Gerimmo propose « jours
+>     exacts » par défaut et **n'enregistre pas la convention** avec le registre — décision du dirigeant à prendre ;
+>   - **part de loyer du terrain** : seule la part des éléments amortissables compte dans le plafond (BOI-BIC-AMT-20-40-10-20,
+>     § 50, déjà relevé au mémo) ; Gerimmo ne la retire pas — à faire ;
+>   - registre : référence de la pièce, justification de la ventilation du terrain, motif et prix de sortie, suivi des
+>     amortissements écartés par bien — absents aujourd'hui, à faire.
+> - Restent à faire valider : logement LMNP « immeuble de placement » ou non ; passage du micro au réel.
 > - Limites du conseil : expertise comptable et consultation juridique réservées (ordonnance de 1945, art. 2 et 20 ;
 >   loi de 1971, art. 54). Le cadrage « calcul à partir des choix de l'utilisateur » est **à faire valider par un avocat**.
+>   Réponse du 30/11 (juriste, point 7) : la mention « document non officiel » ne suffit pas ; une revue de trois parcours
+>   réels (2044, 2072, meublé) par un avocat et un expert-comptable est recommandée avant l'ouverture au public.
 > - Citations Légifrance relevées par extraits : à recontrôler mot à mot avant tout affichage dans l'application.

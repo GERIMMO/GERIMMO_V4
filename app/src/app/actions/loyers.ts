@@ -3,6 +3,7 @@ import { resoudreDepotsFormulaire } from "@/lib/depot-direct";
 
 
 import { sansJargon } from "@/lib/erreurs";
+import { expliquerRefusRevisionDpe } from "@/lib/refus-revision-dpe";
 import { revalidatePath } from "next/cache";
 import { verifierGerant } from "@/lib/ged-acces";
 import { abandonnerPieceGed, preparerFichierGed } from "@/lib/ged-depot";
@@ -606,7 +607,8 @@ export async function reviserLoyer(
     p_date_demande: dateDemande,
     ...(precedentLu ? { p_irl_precedent: precedentLu.valeur } : {}),
   });
-  if (error) return { erreur: sansJargon(error.message), valeurs };
+  // 30/11/2026 : le refus « classe F ou G » de la base est complété de la condition de date de la loi (lib/refus-revision-dpe).
+  if (error) return { erreur: expliquerRefusRevisionDpe(sansJargon(error.message)), valeurs };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   return { succes: `Loyer révisé à ${data} € HC. Il s’applique au premier terme dont la période commence après la demande et après son enregistrement : la lettre PDF donne ce terme.` };
 }

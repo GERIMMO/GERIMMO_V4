@@ -54,8 +54,10 @@ export default async function PageCalculIrl() {
             pour la demander. Demandée en retard, elle prend effet à la date de la demande, sans rétroactivité.
           </li>
           <li>
-            Logement classé F ou G au diagnostic de performance énergétique : depuis le 24 août 2022, son loyer ne peut
-            plus être révisé ni augmenté (gel des loyers des passoires thermiques, loi Climat et résilience).
+            Logement classé F ou G au diagnostic de performance énergétique : son loyer ne peut plus être révisé ni
+            augmenté quand le bail a été signé, renouvelé ou reconduit tacitement depuis le 24 août 2022 (gel des loyers
+            des passoires thermiques, loi Climat et résilience). Pour un bail plus ancien, faites vérifier le bail :
+            cet outil ne fait pas le calcul.
           </li>
           <li>
             Corse et outre-mer ont leur propre indice, publié par l&apos;Insee : l&apos;indice de la France

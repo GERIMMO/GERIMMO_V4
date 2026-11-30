@@ -76,7 +76,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(c).toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l'effet avant son renouvellement est à vérifier avec un professionnel du droit.");
     expect(c).not.toContain("Des travaux sont à prévoir");
     // Relecture du 29/11 : « Gel du loyer » (la condition tient à la date du bail), et ce que Gerimmo fait lui-même.
-    expect(c).toContain("Gel du loyer : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022. Par prudence, Gerimmo refuse aujourd'hui la révision et la hausse du loyer de tout logement classé F ou G.");
+    expect(c).toContain("Gel du loyer : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022. Par prudence, Gerimmo refuse aujourd'hui la révision et la hausse du loyer de tout logement classé F ou G. Pour un bail plus ancien, ni renouvelé ni reconduit depuis cette date, ce refus est une limite de Gerimmo et non une interdiction de la loi : faites vérifier le bail avant tout calcul.");
     expect(c).toContain("Aides à étudier : MaPrimeRénov' rénovation d'ampleur (sous conditions) ; éco-prêt à taux zéro ; déficit foncier relevé à 21 400 € (location nue au réel).");
   });
 
@@ -98,10 +98,10 @@ describe("écran « Rénovation et aides » — logements", () => {
     }
     const studio = async () => carte(texteDe(await afficher()), "Studio Gambetta");
 
-    it("classe G, bail reconduit depuis le 01/01/2025 : déjà concerné, dit comme une déduction de la durée légale ; la phrase générale laisse la place", async () => {
+    it("classe G, bail reconduit depuis le 01/01/2025 : concerné si la reconduction est confirmée : date dite « estimée » et « à confirmer » (juriste, 30/11) ; la phrase générale laisse la place", async () => {
       const appels = avecBaux([bail("bail-g", "lg", "2022-03-15")], { "bail-g": "2025-03-14" });
       const c = await studio();
-      expect(c).toContain("Bail en cours commencé le 15/03/2022 : d'après sa durée légale, il a été reconduit le 15/03/2025 (sauf congé ou durée différente prévue au contrat). Ce logement est alors déjà concerné par cette règle.");
+      expect(c).toContain("Bail en cours commencé le 15/03/2022 : d'après son début et la durée légale de ce type de bail, sa première reconduction à compter du 01/01/2025 est estimée au 15/03/2025. Cette date est à confirmer au regard du contrat, de ses avenants et d'un éventuel congé. Si elle est confirmée, ce logement est concerné par cette règle depuis cette date.");
       expect(c).not.toContain(GENERALE);
       // La base reçoit la VEILLE de l'échéance : un terme au 31/12/2024 se reconduit le 01/01/2025.
       expect(appels).toEqual([{ p_bail: "bail-g", p_date: "2024-12-31" }]);
@@ -121,7 +121,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     it("bail signé AVANT l'échéance et commencé après : traité comme un bail plus ancien (sa reconduction), jamais « déjà concerné »", async () => {
       const appels = avecBaux([bail("bail-g", "lg", "2025-01-15", { date_conclusion_prevue: "2024-12-20" })], { "bail-g": "2028-01-14" });
       const c = await studio();
-      expect(c).toContain("Bail en cours commencé le 15/01/2025, signé le 20/12/2024, avant le 01/01/2025 : d'après sa durée légale, son terme est le 14/01/2028. S'il est reconduit, ce sera le 15/01/2028, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
+      expect(c).toContain("Bail en cours commencé le 15/01/2025, signé le 20/12/2024, avant le 01/01/2025 : d'après son début et la durée légale de ce type de bail, son terme est estimé au 14/01/2028 (à confirmer au regard du contrat, de ses avenants et d'un éventuel congé). S'il est reconduit, ce sera le 15/01/2028, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
       expect(c).not.toContain("déjà concerné par cette règle");
       expect(appels).toEqual([{ p_bail: "bail-g", p_date: "2024-12-31" }]);
     });
@@ -129,7 +129,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     it("classe G, bail plus ancien non reconduit : son terme, sa reconduction et le renvoi au professionnel", async () => {
       avecBaux([bail("bail-g", "lg", "2024-06-01")], { "bail-g": "2027-05-31" });
       const c = await studio();
-      expect(c).toContain("Bail en cours commencé le 01/06/2024 : d'après sa durée légale, son terme est le 31/05/2027. S'il est reconduit, ce sera le 01/06/2027, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
+      expect(c).toContain("Bail en cours commencé le 01/06/2024 : d'après son début et la durée légale de ce type de bail, son terme est estimé au 31/05/2027 (à confirmer au regard du contrat, de ses avenants et d'un éventuel congé). S'il est reconduit, ce sera le 01/06/2027, et ce logement sera alors concerné. D'ici là, l'effet sur ce bail est à vérifier avec un professionnel du droit.");
       expect(c).not.toContain("déjà concerné par cette règle");
     });
 
@@ -138,7 +138,7 @@ describe("écran « Rénovation et aides » — logements", () => {
       const appels = avecBaux([bail("bail-f", "lf", "2026-03-01", { type: "meuble" }), bail("bail-d", "ld", "2020-01-01")], { "bail-f": "2028-02-29" });
       const t = texteDe(await afficher());
       const f = carte(t, "T2 Foch");
-      expect(f).toContain("Bail en cours commencé le 01/03/2026 : d'après sa durée légale, sa première reconduction à compter du 01/01/2028 tomberait le 01/03/2028. La règle s'appliquerait à ce bail à compter de cette reconduction ; avant, l'effet est à vérifier avec un professionnel du droit.");
+      expect(f).toContain("Bail en cours commencé le 01/03/2026 : d'après son début et la durée légale de ce type de bail, sa première reconduction à compter du 01/01/2028 est estimée au 01/03/2028 (à confirmer au regard du contrat, de ses avenants et d'un éventuel congé). La règle s'appliquerait à ce bail à compter de cette reconduction ; avant, l'effet est à vérifier avec un professionnel du droit.");
       expect(f).not.toContain("son terme");
       expect(carte(t, "Maison Dumas")).not.toContain("Bail en cours");
       expect(appels).toEqual([{ p_bail: "bail-f", p_date: "2027-12-31" }]);
@@ -156,7 +156,7 @@ describe("écran « Rénovation et aides » — logements", () => {
       avecBaux([bail("nu-coche", "lg", "2022-03-15", { meuble_etudiant: true })], { "nu-coche": "2025-03-14" });
       c = await studio();
       expect(c).not.toContain("étudiant");
-      expect(c).toContain("il a été reconduit le 15/03/2025");
+      expect(c).toContain("sa première reconduction à compter du 01/01/2025 est estimée au 15/03/2025");
       avecBaux([bail("reduit", "lg", "2024-06-01")], { reduit: null });
       c = await studio();
       expect(c).toContain("Bail en cours commencé le 01/06/2024 : Gerimmo ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.");
@@ -206,7 +206,7 @@ describe("écran « Rénovation et aides » — logements", () => {
 
     it("outre-mer : le calendrier de la loi (G au 01/01/2028) s'applique aux dates du bail", async () => {
       const appels = avecBaux([bail("bail-r", "lr", "2025-09-01")], { "bail-r": "2028-08-31" });
-      expect(carte(texteDe(await afficher()), "Case Réunion")).toContain("sa première reconduction à compter du 01/01/2028 tomberait le 01/09/2028");
+      expect(carte(texteDe(await afficher()), "Case Réunion")).toContain("sa première reconduction à compter du 01/01/2028 est estimée au 01/09/2028 (à confirmer au regard du contrat, de ses avenants et d'un éventuel congé)");
       expect(appels).toEqual([{ p_bail: "bail-r", p_date: "2027-12-31" }]);
     });
 

@@ -8759,3 +8759,6 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   puis ordinateur (1440 px) : 26 points sur 26 (alerte d'un logement classé F, deux dates, limite de l'outil, ni calcul ni
   lettre, aucune page qui déborde, retour au calcul en classe D). Non essayés dans un navigateur : la carte « Rénovation
   et aides », le formulaire de révision du bail et les deux fiches PDF (couverts par les tests de rendu seulement).
+- Contrôle automatique de `main` après la fusion de la PR #377 (`213031b5`, run 46355609248) : **vert au premier passage**,
+  parcours navigateur compris (terminé à 05 h 33 UTC). Les deux fragilités corrigées dans la PR #377 (port occupé, test
+  sensible à l'heure) ne se sont pas reproduites.

@@ -18,7 +18,7 @@ export const SOURCES = {
   dpe: { texte: "service-public.gouv.fr, fiche F16096 ; BOFiP BOI-RFPI-BASE-30-20, § 285", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F16096", lu: LU },
   maPrimeRenov: { texte: "service-public.gouv.fr, fiche F35083 (vérifiée le 01/09/2026) ; décret n° 2020-26", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F35083", lu: LU },
   ecoPtz: { texte: "service-public.gouv.fr, fiche F19905 (vérifiée le 01/09/2026) ; loi n° 2008-1425, art. 99", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F19905", lu: LU },
-  deficit: { texte: "Code général des impôts, art. 156, I, 3° ; loi de finances pour 2026, art. 47", url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051765216", lu: LU },
+  deficit: { texte: "Code général des impôts, art. 156, I, 3° ; loi de finances pour 2026, art. 47 ; décret n° 2026-1062 du 17 novembre 2026", url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051765216", lu: LU },
   tva: { texte: "BOFiP BOI-TVA-LIQ-30-20-95 ; code général des impôts, art. 278-0 bis A", url: "https://bofip.impots.gouv.fr/bofip/9417-PGP.html/identifiant=BOI-TVA-LIQ-30-20-95-20251022", lu: LU },
   cee: { texte: "service-public.gouv.fr, fiche F35584", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F35584", lu: LU },
 } as const satisfies Record<string, Source>;
@@ -95,6 +95,9 @@ export const LIBELLES_ECO_PTZ: Record<TravauxEcoPtz, string> = {
 /**
  * Déficit foncier (location nue au régime réel) : imputation sur le revenu global limitée à 10 700 €, relevée à concurrence des
  * dépenses de rénovation énergétique faisant passer un bien de E, F ou G à A, B, C ou D, sans dépasser 21 400 € par an.
+ * Dépenses payées en 2026 et 2027 (loi de finances pour 2026, art. 47 ; décret n° 2026-1062 du 17/11/2026, relus le 30/11) :
+ * le DPE de départ doit être « en cours de validité à une date comprise entre le 1er janvier 2026 et la veille de la
+ * réalisation des travaux », et les travaux « réalisés au plus tard le 31 décembre 2027 ».
  */
 export const DEFICIT_FONCIER = {
   limiteCents: 1_070_000,
@@ -103,4 +106,6 @@ export const DEFICIT_FONCIER = {
   classesApres: ["A", "B", "C", "D"] as ClasseDpe[],
   depensesPayeesJusquAu: "2027-12-31",
   nouvelleClasseJustifieeJusquAu: "2027-12-31",
+  dpeDepartValideAPartirDu: "2026-01-01",
+  travauxRealisesJusquAu: "2027-12-31",
 } as const;

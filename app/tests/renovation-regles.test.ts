@@ -3,7 +3,7 @@
  * livrables/aides-20261129/MEMO-AIDES-RENOVATION.md (paragraphe entre parenthèses).
  */
 import { describe, expect, it } from "vitest";
-import { estimerEcoPtz, estimerMaPrimeRenovAmpleur, finValiditeAncienDpe, gainDeClasses, gelLoyersDepuis, limiteDeficitFoncier, prefiltreMaPrimeRenovAmpleur, lendemain, signatureDuBail, situationBail, statutDecence, termeNecessaire, territoireDuCodePostal, validiteDpe, veille } from "../src/lib/renovation/regles";
+import { dpeDepartDeficitFoncier, estimerEcoPtz, estimerMaPrimeRenovAmpleur, finValiditeAncienDpe, gainDeClasses, gelLoyersDepuis, limiteDeficitFoncier, prefiltreMaPrimeRenovAmpleur, lendemain, signatureDuBail, situationBail, statutDecence, termeNecessaire, territoireDuCodePostal, validiteDpe, veille } from "../src/lib/renovation/regles";
 
 describe("décence énergétique (mémo § 1.2)", () => {
   it("métropole : G depuis le 01/01/2025, F au 01/01/2028, E au 01/01/2034, A à D sans échéance", () => {
@@ -185,6 +185,16 @@ describe("déficit foncier relevé (mémo § 5)", () => {
     expect(limiteDeficitFoncier({ classeAvant: "G", classeApres: "D", travauxEnergetiquesCents: 5_000_000 })).toEqual({ eligible: true, limiteCents: 2_140_000 });
     expect(limiteDeficitFoncier({ classeAvant: "G", classeApres: "E", travauxEnergetiquesCents: 5_000_000 })).toEqual({ eligible: false, limiteCents: 1_070_000 });
     expect(limiteDeficitFoncier({ classeAvant: "D", classeApres: "B", travauxEnergetiquesCents: 5_000_000 })).toEqual({ eligible: false, limiteCents: 1_070_000 });
+  });
+  // Décret n° 2026-1062 du 17/11/2026, relu le 30/11 : DPE initial « en cours de validité à une date comprise entre le
+  // 1er janvier 2026 et la veille de la réalisation des travaux ».
+  it("DPE de départ : il convient s'il était encore valide au 01/01/2026 ; périmé avant, il ne convient pas ; sans fin de validité, rien n'est affirmé", () => {
+    expect(dpeDepartDeficitFoncier({ valableJusquAu: "2033-04-09", valable: true, ancien: false })).toBe("convient");
+    expect(dpeDepartDeficitFoncier({ valableJusquAu: "2026-01-01", valable: false, ancien: false })).toBe("convient");
+    expect(dpeDepartDeficitFoncier({ valableJusquAu: "2025-12-31", valable: false, ancien: false })).toBe("perime_avant");
+    // Un DPE de 2019 n'était valable que jusqu'au 31/12/2024 (règle des anciens DPE).
+    expect(dpeDepartDeficitFoncier(validiteDpe("2019-05-20", "2029-05-19", "2026-11-30"))).toBe("perime_avant");
+    expect(dpeDepartDeficitFoncier({ valableJusquAu: null, valable: null, ancien: false })).toBe("a_verifier");
   });
   it("gain de classes entre deux lettres", () => {
     expect(gainDeClasses("G", "D")).toBe(3);

@@ -8853,3 +8853,6 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   non enregistré » ; « décompte inchangé » quand rien n'est écrit ; plus de défaut silencieux dans le calcul ;
   `sansJargon` ne laisse plus passer « permission denied » ni « statement timeout ».
 - Laissé à l'expert-comptable : la fin de février en 360 jours (dossier de revue, question C3).
+- Essai dans un vrai navigateur après ces corrections (application construite, téléphone 390 px puis ordinateur 1440 px) :
+  34 points sur 34, dont la confirmation affichée et gardée après un enregistrement réel, le message « décompte
+  inchangé », le sélecteur qui reprend le décompte enregistré et l'export « par défaut, non enregistré ».

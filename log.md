@@ -8762,3 +8762,19 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Contrôle automatique de `main` après la fusion de la PR #377 (`213031b5`, run 46355609248) : **vert au premier passage**,
   parcours navigateur compris (terminé à 05 h 33 UTC). Les deux fragilités corrigées dans la PR #377 (port occupé, test
   sensible à l'heure) ne se sont pas reproduites.
+
+## [2026-11-30] audit | Cinquième relecture des PR #378 (suites locataire) et #367 (CAF) de Codex
+
+- Compte rendu de Codex transmis par le dirigeant (têtes `e639d15b` et `5bf2b9bc`, contrôles automatiques verts). Deux
+  relectures indépendantes, bases de test à part, mutations du code.
+- Les deux PR sont en conflit avec `main` depuis la fusion de la PR #377 (listes de migrations) ; elles se touchent aussi
+  sur la page « Mes paiements » du locataire. Fusion à blanc résolue en local : 583 migrations dans l'ordre, typage
+  vert, 168 tests verts, compteurs du registre des retours à 59.
+- PR #378 : non fusionnable. Corrigé : 0 € après décompte finalisé, 1 920 € pour des époux ou partenaires de PACS,
+  documents du bail précédent visibles. Restent : un troisième écran non borné (2 420 € contre 1 780 €) ; critère de la
+  seule date d'échéance, qui écarte à tort un mois dû d'un bail à terme échu (640 € dans le cas joué) ; « Mes paiements »
+  d'un colocataire parti contradictoire ; brouillon trop strict ; 9 mutations sur 23 non détectées. Sécurité tenue.
+- PR #367 : fusionnable sur le fond une fois repartie de `main`. Reliquat conservé, 490 € sur toutes les lectures, quatre
+  mutations d'alors détectées, droits du rattachement tenus. À joindre : reçu faux quand l'aide est rattachée à un mois
+  devenu non dû ; tests des droits du rattachement.
+- Message pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Cinquième relecture ».

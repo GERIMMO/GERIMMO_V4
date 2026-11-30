@@ -346,3 +346,70 @@ PR #367 — CAF
 
 Comme d'habitude : pas de fusion ni d'intervention en production ; un compte rendu par PR, avec la tête et le résultat du contrôle automatique.
 ```
+
+## Cinquième relecture (30/11) — PR #378 (tête `e639d15b`) et PR #367 (tête `5bf2b9bc`)
+
+Compte rendu de Codex transmis par le dirigeant le 30/11. Deux relectures indépendantes, sur des bases de test à part ;
+fusion à blanc des deux PR avec `main` (`213031b5`). Verdict : **#378 non fusionnable** (deux défauts d'argent affiché au
+locataire) ; **#367 fusionnable sur le fond**, une fois repartie de `main`, avec deux points à corriger dans le même envoi.
+
+```text
+Cinquième relecture (30/11) — PR #378 (tête e639d15b) et PR #367 (tête 5bf2b9bc)
+
+Deux relectures indépendantes, sur des bases de test à part, avec leurs propres données et des mutations du code. Les constats que je cite ont été revus dans le code.
+
+D'abord, pour les deux PR : repars de main (213031b5, la PR #377 y est fusionnée). GitHub refuse la fusion tant que le conflit n'est pas levé.
+- e2e/local/ordre-migrations.txt, tests/relais-migrations-manifeste.test.ts : ordre des dates, soit 20261128053102, 20261129102500, 20261129120000, 20261129130000, 20261129140000, 20261129210823.
+- supabase/retours-arriere/LISEZ-MOI.md, « Ordre complet » : 20261129210823, puis 20261129130000, puis 20261129102500, puis 20261128053102.
+- tests/retours-lot-publication-registre.test.ts : le dernier à fusionner porte la borne à 20261129210823, la liste à sept noms après le rang 52, et les deux compteurs à 59.
+- Les deux PR se touchent : src/app/locataire/[orgId]/loyers/page.tsx, vers la ligne 351. Garder les deux ajouts : `.map((l, rang) => {` puis `const parts = partsDuTerme(l.quittance_id);`.
+Fusion à blanc faite de mon côté avec ces résolutions : 583 migrations rejouées dans l'ordre sur une base neuve, typage vert, 168 tests verts (manifeste, registre des retours à 59, caf-mois-base, invitations-cycle, ux-locataire-priorites, finance-dates-rejeu, schéma, fonctions fermées à l'anonyme).
+
+PR #378 — Suites locataire : non fusionnable
+
+Ce qui est corrigé et vérifié : 0 € après un décompte finalisé (bail terminé et colocataire resté) ; 1 920 € pour des époux ou partenaires de PACS sans date de fin ; documents du bail A visibles pendant la préparation du bail B ; brouillons anciens, redatés, d'un voisin ou d'un autre espace refusés ; lectures par rôle sans fuite ; quatre fonctions fermées à l'anonyme ; migration et retour rejouables, aller-retour-aller identique.
+
+1. (Bloquant, argent affiché) Un troisième total n'est pas borné : src/components/fenetre-lot.tsx:1538. `dus` retient toute ligne non couverte, y compris « hors_engagement », « au_decompte » et « attendu ». Parti du bail A et occupant du bail B : « Mon logement », onglet « Mes loyers » donne 2 420 € quand l'accueil et « Mes paiements » donnent 1 780 €. Filtrer sur « impaye » et « partiel » comme les deux autres écrans, avec un test qui fixe le même total sur les trois.
+
+2. (Bloquant, argent) Le critère est la seule date d'échéance (20261129210823_depart_locataire_par_bail.sql:48, `e.date_echeance > bp.date_solidarite_fin`). Bail payable à terme échu, jour 5, départ avec remplaçant à effet au 31/10 : octobre, occupé en entier avant la fin, échoit le 05/11 et sort du total (2 560 € au lieu de 3 200 €), avec la mention « Après la fin de votre engagement ». Juger sur la période du terme : période entièrement avant la fin, due ; entièrement après, hors engagement ; à cheval, montant à part marqué « à vérifier » (aucune règle établie : réponse du juriste du 30/11). Teste la veille, le jour même et le lendemain de la fin, en terme à échoir et en terme échu.
+
+3. (Important) « Mes paiements » d'un colocataire parti se contredit : src/app/locataire/[orgId]/loyers/page.tsx:215 et :301-306. La carte dit « Rien à régler pour l'instant — votre échéancier apparaîtra ici dès l'activation de votre bail », puis plus bas « Il reste 1 280,00 € à régler » avec « Demander un plan de paiement », que la base refuse (« vous avez quitté ce logement »). Afficher le dû quand il existe sans bail actif ; ne pas proposer le plan à un locataire parti.
+
+4. (Important) « Brouillon postérieur au départ » trop strict (migration :27) : restent bloqués le bail préparé quelques jours avant le départ, celui qui commence le jour même du départ, et celui sans date de début. Accepter un début égal ou postérieur au départ, ou vide, et revoir la condition sur la date de création.
+
+5. (Texte) src/lib/baux.ts:57, « Après la fin de votre engagement » : c'est une conclusion de droit tirée d'une date. Écrire « Échéance postérieure à la fin de solidarité enregistrée — à vérifier ». Pour des époux ou partenaires de PACS : « fin d'engagement à déterminer sur justificatifs », jamais un engagement présenté comme permanent.
+
+6. (À revoir, migration) Après cette migration, 20261112195752_relances_apres_decompte.sql ne se rejoue plus sur une base migrée (« Définition inattendue : mon_echeancier_locataire ») : c'est ce que ton second commit contourne dans tests/finance-dates-rejeu.test.ts. Le test n'est pas affaibli, mais écris cette perte de rejeu dans LISEZ-MOI.md, avec l'ordre à suivre. Le retour ne s'arrête pas sur une forme inattendue (retour :23, le texte cible est un préfixe du texte à retirer) : il passe et laisse « hors_engagement » en place. LISEZ-MOI.md ne dit pas que le retour réécrit aussi mon_echeancier_locataire et mon_dernier_bail_locataire.
+
+7. (À revoir, tests) 9 mutations en base sur 23 passent : lendemain de la fin encore compté ; condition « parti » retirée du marquage ; date de création du brouillon retirée ; début du brouillon `>=` ; création `>` ; colocataire déjà parti du brouillon ; premier départ au lieu du dernier ; adhésion inactive ; départ du jour. Rien ne fixe les totaux de la tuile et de « Mes paiements » avec un bail A et un bail B.
+
+8. (Antérieur à la PR, à signaler) Dès que le bail B devient actif, l'état des lieux et le décompte du bail A disparaissent de l'espace du locataire, alors que ses termes s'affichent « Repris au décompte ».
+
+Note du 30/11 : le prorata du dernier mois et le cas « sans clause de solidarité » ne sont pas traités ; ils rejoignent le point 2.
+
+PR #367 — CAF : fusionnable sur le fond, une fois repartie de main
+
+Ce qui est corrigé et vérifié : le reliquat de 110 € est conservé, et toutes les lectures disent 490 € (échéancier, dette échue, décompte de sortie, écran du locataire, accueil du bailleur, reçu et quittance, capture fiscale) ; second cas à d'autres chiffres, 1 403,34 € partout ; les quatre mutations d'alors sont détectées ; rattachement refusé à l'anonyme, au locataire, au garant, au mandant, à l'artisan, à un autre espace, à l'agent hors portefeuille et à l'espace en lecture seule ; date, montant, écritures et totaux par année inchangés après rattachement ; migration et retour rejouables ; aucun test affaibli.
+
+À corriger dans le même envoi que la reprise de main :
+
+1. (Important, document) Reçu faux quand l'aide est rattachée à un mois devenu non dû : src/lib/quittance-conforme.ts:136-138. Termes d'octobre à décembre à 600 €, aide de 210 € rattachée à décembre, fin de bail au 30/11 : la base couvre octobre de 210 €, mais le document ne trouve aucun versement et écrit « déclare avoir reçu de [locataire] la somme de 210,00 € », « par virement, chèque, espèces… ». Le filtre des termes postérieurs à la fin du bail est à quittance.ts:367, pas ici. Même filtre avec la date de fin du bail, plus un test.
+
+2. (Important, tests) Les droits du rattachement ne sont fixés par aucun test : retirer le contrôle du rôle (migration :59-62) ne fait rien échouer. Ajouter : locataire, autre espace, agent hors portefeuille et espace en lecture seule refusés ; un mois refusé sur un règlement qui n'est pas une aide (:13) ; le plafond de la capture fiscale au montant du versement (:277-278) ; sur l'accueil, l'aide plafonnée au dû et les termes après la fin du bail écartés (actions-attendues.ts:301-304).
+
+À revoir ensuite, sans bloquer la fusion :
+
+3. Document déjà envoyé dont la répartition change (migration :86-111 ; formulaire-loyers.tsx:718-720) : le gérant ne voit qu'une phrase générale. Une alerte par document dont les versements changent, avec l'ancienne répartition.
+
+4. Rattachement définitif (migration :70-73) : un mois mal choisi ne se corrige que par suppression et ressaisie, donc par une contre-passation datée du jour. Écrire « choix définitif » avant de confirmer ; une aide supérieure au terme (rappel de deux mois) ne peut pas être rattachée (:41).
+
+5. Repère de signalement (signalement-aide-logement.tsx:76-81) : citer R. 824-1 et R. 824-4 jusqu'au 31/12/2026, R. 824-2 et R. 824-3 à partir du 01/01/2027 ; écrire « plus de 450 € » sans « nette », et « trois mois après un premier défaut de paiement constaté » ; en 2027 le texte ne distingue plus selon qui reçoit l'aide ; l'encadré reste proposé chaque mois, replié.
+
+6. Excédent d'aide accepté sans message (loyers.ts:488 ; migration :41) : 600 € d'aide sur un mois où 100 € restaient dus deviennent 500 € « versés d'avance », sans avertissement.
+
+7. Règle antérieure à la PR : reçu du dernier mois déjà envoyé avant la fin de bail, le terme n'est pas réduit ; l'échéancier dit 990 €, le décompte de sortie 490 €.
+
+8. Textes : « au titre du loyer dû par X, au titre du loyer et des charges » (quittance.ts:219, doublon) ; « CAF » seul dans trois messages de la base (migration :13, :21, :42) et quittancement-mois.tsx:130 ; LISEZ-MOI.md:272 dit 53 retours pour 52 ; pages du wiki modifiées sans `updated:` ni entrée dans log.md.
+
+Comme d'habitude : pas de fusion ni d'intervention en production ; un compte rendu par PR, avec la tête et le résultat du contrôle automatique.
+```

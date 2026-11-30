@@ -1,5 +1,6 @@
 "use client";
 import { historiqueDettePropose } from "@/lib/impaye-aide-logement";
+import { termeEnRetard } from "@/lib/terme-en-retard";
 import { SignalementAideLogement } from "./signalement-aide-logement";
 import { InputDateJour } from "@/components/input-date-jour";
 
@@ -366,7 +367,8 @@ export function FormulaireLoyers({
   );
   const idNumeroRecommande = useId();
   const recouvrementOuvert = decompteSortie === "non_finalise";
-  const impaye = recouvrementOuvert && echeancier.some((l) => l.statut === "impaye");
+  // Un terme payé en partie dont l'échéance est passée est en retard lui aussi (audit de cohérence du 30/11/2026).
+  const impaye = recouvrementOuvert && echeancier.some((l) => termeEnRetard(l, aujourdhui));
   const rappelCaution = rappelInformationCaution(echeancier, cautionAuBail, aujourdhui);
   // Audit du 27/09 : l'exercice proposé est couvert par le bail.
   // Date de bascule (20/11/2026) : pour un bail repris en cours, on ne propose pas un exercice que la base refusera
@@ -679,7 +681,7 @@ export function FormulaireLoyers({
                       )}
                       {/* Documents-0 : avis d'échéance (17), prorata (21). Phase 3 (C49) : l'avis réclame le terme ; il n'est
                           proposé que pour un terme restant à régler (le document d'un terme soldé est sa quittance). */}
-                      {Number(l.montant_couvert) < Number(l.montant_du) && (
+                      {Number(l.montant_couvert) < Number(l.montant_du) && decompteSortie !== "finalise" && (
                         <BoutonGenererDocument
                           orgId={orgId}
                           code="avis_echeance"

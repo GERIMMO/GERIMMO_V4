@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aujourdhuiParis } from "@/lib/ged";
 import { lirePlansApurementEnCours } from "@/lib/rappels-loyers";
+import { termeEnRetard } from "@/lib/terme-en-retard";
 import type { LigneQuittancement } from "@/app/agence/[orgId]/comptabilite/quittancement-mois";
 
 /**
@@ -24,6 +25,23 @@ export async function marquerPlansApurement(
       ? { ...l, plan_apurement: error ? "illisible" : enCours.has(l.bail_id) ? "en_cours" : "aucun" }
       : l
   );
+}
+
+/**
+ * Pose `en_retard` sur les termes payés en partie dont l'échéance est passée. La fonction de base rend le statut
+ * « partiel » dès qu'une part est couverte, sans l'échéance : avec une aide au logement versée au bailleur, la part
+ * impayée du locataire n'était jamais proposée à la relance sur cet écran (audit de cohérence du 30/11/2026). Sans
+ * lecture de l'échéance, rien n'est affirmé : le terme reste « partiel ». À poser là où les gestes du mois sont proposés,
+ * avec `marquerPlansApurement`.
+ */
+export async function marquerRetards(supabase: SupabaseClient, lignes: LigneQuittancement[]): Promise<LigneQuittancement[]> {
+  const partiels = lignes.filter((l) => l.statut === "partiel");
+  if (!partiels.length) return lignes;
+  const { data, error } = await supabase.from("appels_loyer").select("id, date_echeance").in("id", partiels.map((l) => l.appel_id));
+  if (error) return lignes;
+  const echeances = new Map(((data ?? []) as { id: string; date_echeance: string | null }[]).map((a) => [a.id, a.date_echeance]));
+  const jour = aujourdhuiParis();
+  return lignes.map((l) => (l.statut === "partiel" ? { ...l, en_retard: termeEnRetard({ ...l, date_echeance: echeances.get(l.appel_id) }, jour) } : l));
 }
 
 /**

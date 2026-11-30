@@ -25,7 +25,8 @@ import { assemblerComplementBail, RefusDocument, REFUS_ACCUSE_APRES_SORTIE, REFU
 import { assemblerComplementGestion } from "@/lib/documents/modeles/catalogue-gestion";
 import { assemblerAvenant } from "@/lib/documents/modeles/avenant";
 import { assemblerCautionnement } from "@/lib/documents/modeles/cautionnement";
-import { assemblerAvisEcheance, construireAvisEcheance, REFUS_TERME_NON_DU, REFUS_TERME_SOLDE, type DonneesAvisEcheance } from "@/lib/documents/modeles/avis-echeance";
+import { assemblerAvisEcheance, construireAvisEcheance, REFUS_TERME_NON_DU, REFUS_TERME_SOLDE, type DonneesAvisEcheance, REFUS_SOLDE_DANS_DECOMPTE } from "@/lib/documents/modeles/avis-echeance";
+import { REFUS_SOLDE_DANS_DECOMPTE as REFUS_SOLDE_DANS_DECOMPTE_CATALOGUE } from "@/lib/documents/modeles/catalogue-bail";
 import { Fusion } from "@/lib/documents/gabarit";
 import type { Assemblage } from "@/lib/documents/modeles";
 
@@ -191,6 +192,18 @@ describe("C49 — avis d'échéance : seulement les termes restant à régler", 
     );
     return assemblerAvisEcheance(db, "org", "a1");
   };
+  // Audit de cohérence du 30/11/2026 : un terme repris au décompte de départ finalisé n'est plus réclamé par un avis,
+  // comme la lettre de relance et le relevé de situation le refusaient déjà.
+  it("l'assembleur refuse l'avis d'un bail dont le décompte de départ est finalisé ; un décompte en préparation ne bloque pas", async () => {
+    vi.mocked(chargerContexteBail).mockResolvedValue(Object.assign(contexte(), { bail: { ...contexte().bail, etat: "termine" } }));
+    const assembler = (statut: string) => assemblerAvisEcheance(baseFiltrante(
+      { appels_loyer: [{ ...appel("a1"), loyer_hc: 700, charges: 60, prorata: false }], restitutions: [{ id: "r1", organization_id: "org", bail_id: appel("a1").bail_id, statut }] },
+      { etat_loyers_bail: { data: [{ appel_id: "a1", periode: "2026-03-01", montant_du: 760, montant_couvert: 0, statut: "impaye" }], error: null } },
+    ).db, "org", "a1");
+    expect(await assembler("finalise")).toEqual({ erreur: REFUS_SOLDE_DANS_DECOMPTE });
+    expect(REFUS_SOLDE_DANS_DECOMPTE).toBe(REFUS_SOLDE_DANS_DECOMPTE_CATALOGUE);
+    expect(await assembler("brouillon")).not.toHaveProperty("erreur");
+  });
   it("l'assembleur refuse un terme soldé, et un terme qui suit la fin du bail", async () => {
     expect(await avis({ montant_du: 760, montant_couvert: 760, statut: "paye" })).toEqual({ erreur: REFUS_TERME_SOLDE });
     expect(await avis({ montant_du: 0, montant_couvert: 0, statut: "non_du" })).toEqual({ erreur: REFUS_TERME_NON_DU });
@@ -209,9 +222,10 @@ describe("C49 — avis d'échéance : seulement les termes restant à régler", 
   it("sans la situation des paiements, l'avis n'est pas produit (il ne pourrait ni dire l'arriéré ni écarter un terme payé)", async () => {
     expect(await avis(null, { message: "indisponible" })).toEqual({ erreur: "La situation des paiements du bail n’a pas pu être lue. Réessayez avant de générer cet avis." });
   });
-  it("la fiche du bail ne propose l'avis que pour un terme restant à régler", () => {
+  // Audit de cohérence du 30/11/2026 : ni pour un terme repris au décompte de départ finalisé.
+  it("la fiche du bail ne propose l'avis que pour un terme restant à régler, hors décompte de départ finalisé", () => {
     const source = readFileSync("src/app/agence/[orgId]/baux/[bailId]/formulaire-loyers.tsx", "utf8");
-    expect(source).toMatch(/\{Number\(l\.montant_couvert\) < Number\(l\.montant_du\) && \(\s*<BoutonGenererDocument\s+orgId=\{orgId\}\s+code="avis_echeance"/);
+    expect(source).toMatch(/\{Number\(l\.montant_couvert\) < Number\(l\.montant_du\) && decompteSortie !== "finalise" && \(\s*<BoutonGenererDocument\s+orgId=\{orgId\}\s+code="avis_echeance"/);
   });
 });
 

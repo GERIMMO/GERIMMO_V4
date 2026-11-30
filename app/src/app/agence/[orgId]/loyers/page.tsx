@@ -4,7 +4,7 @@ import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
 import { lotsDuPortefeuille } from "@/lib/portefeuille";
-import { chargerQuittancementDuMois, marquerPlansApurement } from "@/lib/quittancement-du-mois";
+import { chargerQuittancementDuMois, marquerPlansApurement, marquerRetards } from "@/lib/quittancement-du-mois";
 import { gesteImpayeSelonPlan } from "@/lib/paliers-reception-loyer";
 import { eur, moisEnFrancais } from "@/lib/ged";
 import { buttonVariants } from "@/components/ui/button";
@@ -45,7 +45,7 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
   // Phase 3, lot 44 (reprise, C65) : chaque terme non couvert porte l'état du plan d'apurement de son bail. Sous plan en
   // cours, les relances sont suspendues et le bail refuse d'enregistrer une relance datée de l'activation ou après : la
   // page ne compte plus ce terme « à relancer » et mène au plan au lieu d'inviter à « Relancer sur le bail ».
-  const lignes = error ? quittancement.lignes : await marquerPlansApurement(supabase, orgId, quittancement.lignes);
+  const lignes = error ? quittancement.lignes : await marquerRetards(supabase, await marquerPlansApurement(supabase, orgId, quittancement.lignes));
 
   const loyers = resumerLoyersParcMois(lignes);
   const appele = loyers?.attendu ?? 0;

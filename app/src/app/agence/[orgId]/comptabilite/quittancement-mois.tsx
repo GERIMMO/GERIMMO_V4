@@ -47,6 +47,9 @@ export type LigneQuittancement = {
   // Phase 3, lot 44 (reprise, C65) : l'état du plan d'apurement du bail, posé sur les termes non couverts par
   // marquerPlansApurement (lib/quittancement-du-mois). Sous plan en cours, aucune relance n'est proposée (gesteImpayeSelonPlan).
   plan_apurement?: PlanApurementLigne;
+  // Terme payé en partie dont l'échéance est passée (posé par marquerRetards, lib/quittancement-du-mois) : il se relance
+  // comme un impayé, pour ce qui reste dû.
+  en_retard?: boolean;
 };
 
 // Statut et actions d'une ligne (encaisser, relancer, quittance) — partagés
@@ -138,7 +141,7 @@ function ActionsLigne({ orgId, ligne: l }: { orgId: string; ligne: LigneQuittanc
               des loyers du bail (24/09). Phase 3, lot 44 (reprise, C65) : sous
               plan d'apurement en cours, les relances sont suspendues — le lien
               mène au plan au lieu d'inviter à relancer. */}
-          {l.statut === "impaye" && (() => {
+          {(l.statut === "impaye" || l.en_retard) && (() => {
             const geste = gesteImpayeSelonPlan(l.plan_apurement);
             return (
               <>

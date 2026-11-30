@@ -8,7 +8,7 @@ import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { QuittancementMois } from "@/app/agence/[orgId]/comptabilite/quittancement-mois";
-import { marquerPlansApurement } from "@/lib/quittancement-du-mois";
+import { marquerPlansApurement, marquerRetards } from "@/lib/quittancement-du-mois";
 import { RecapitulatifFiscal } from "@/components/recapitulatif-fiscal";
 import { lireLivreFinances, resumerLivre, type EcritureFinances } from "@/lib/finances";
 import { NavigationFinances, FiltresFinances, OutilsComptables } from "@/components/navigation-finances";
@@ -37,7 +37,7 @@ export async function PageFinances({ orgId, recherche }: {
   // Phase 3, lot 44 (reprise, C65) : le tableau du mois en cours invitait à « Relancer sur le bail » un terme impayé sous
   // plan d'apurement en cours (relances suspendues) : ses termes non couverts portent l'état du plan de leur bail.
   const lignesDuMois = mois === actuel.slice(0, 7) && totaux
-    ? await marquerPlansApurement(supabase, orgId, lignes) : lignes;
+    ? await marquerRetards(supabase, await marquerPlansApurement(supabase, orgId, lignes)) : lignes;
   // Une dépense commune d’un bâtiment mixte peut devoir être vérifiée. La
   // ventilation contrôle ensuite la détention de TOUS ses lots à la date de l’écriture.
   const biensDuLivre = entite

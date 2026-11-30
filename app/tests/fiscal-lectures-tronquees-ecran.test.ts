@@ -288,9 +288,23 @@ describe("Justificatifs des lignes de la 2044", () => {
     expect(html).toContain("Aucun justificatif consultable pour ce calcul.");
   });
 
+  // Décision du dirigeant du 29/11/2026 : une SCI seule confirmée à l'impôt sur le revenu garde l'écran et l'export des
+  // montants, présentés comme la base de sa déclaration 2072 (fiche SCI) ; voir tests/profil-fiscal-ecran et tests/fiche-sci.
+  it("ouvre l'écran à la SCI familiale à l'impôt sur le revenu, pour sa déclaration 2072", async () => {
+    const tables = avecDetenteursAuReel(dossier());
+    tables.persons[0].qualite = "SCI familiale";
+    Object.assign(tables.fiscal_profils_detenteurs[0], { qualite: "SCI familiale", location_nue: "reel", location_meublee: "non_concerne" });
+    banc.base = baseSimulee(tables);
+    const texte = await page();
+    // `texteDe` rend les apostrophes droites.
+    expect(texte).toContain("est une SCI à l'impôt sur le revenu : la société dépose la déclaration n° 2072");
+    expect(texte).toContain("Exporter les montants (CSV)");
+    expect(texte).toContain("Fiche SCI préremplie");
+    expect(texte).not.toContain("Télécharger la fiche 2044");
+  });
+
   it.each([
     { qualite: "Personne physique", nue: "non_concerne", meuble: "micro", formulaire: "2042-C-PRO" },
-    { qualite: "SCI familiale", nue: "reel", meuble: "non_concerne", formulaire: "2072" },
   ])("garde le dossier $qualite hors de la 2044 lorsque son régime le demande", async ({ qualite, nue, meuble, formulaire }) => {
     const tables = avecDetenteursAuReel(dossier());
     tables.persons[0].qualite = qualite;

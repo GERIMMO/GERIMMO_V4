@@ -8457,3 +8457,263 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Constat d'ergonomie : un espace sans bien affiche « Aucun bien actif à facturer » sans bouton pour ajouter le premier
   bien ; le dirigeant n'a pas trouvé où payer. Correction proposée pour le week-end (bouton « Ajouter mon premier bien »).
 - Reste conseillé : vérifier un vrai prélèvement fin décembre (conseil COM-2), depuis un espace dont l'essai se termine.
+
+## [2026-11-27] deploy | Bouton « Ajouter mon premier bien » en production (PR #363, `main` `77e33d7`)
+- Constat de l'ouverture de la vente : un espace de particulier sans bien n'affichait pas de quoi payer. La page
+  « Abonnement » propose désormais « Ajouter mon premier bien » (sauf écriture fermée).
+- Première CI de la PR rouge : `tests/racine-pages-espace.test.ts` refusait une base d'espace composée à la main ;
+  corrigé en lisant la base avec `useBaseEspace` (cause reproduite en local, suite complète). CI n° 45966891417 verte
+  sans reprise sur `0019a718`.
+- Fusion squash → `main` `77e33d70` ; CI de `main` n° 45972057692 verte ; construction Vercel
+  `dpl_2hJQ9ah5eJgW9iDpSCzXU7cm4op7` ; publication contrôlée n° 45979001326 réussie (10:08Z) après l'approbation du
+  dirigeant. `/api/sante` : commit `77e33d7`, base OK, pas de maintenance. Aucune erreur d'exécution Vercel.
+- Recette de production n° 64 (run 45981483593) réussie, de 10:22Z à 10:34Z, purge comprise. Aucune migration.
+
+## [2026-11-27] decision | Mission 1 de l'audit (Finances) : PR #364 fusionnée, publication en attente
+
+- **Missions Codex** : `livrables/MISSIONS-CODEX-2026-11-27.md` relie chaque mission aux 33 constats du rapport de Codex
+  (branche `codex/audit-produit-20261127`, `fcd41794`). Missions 9 à 12 ajoutées pour les constats « hors missions »
+  (locataire, fiscalité et baux types, console de direction, import/export). Page mobile avec un bouton « Copier » par
+  mission (artefact privé « Missions Codex Gerimmo »).
+- **PR #364** (AUD-008, AUD-009, AUD-010) : un même calcul en centimes (`ventilerLoyers`) pour l'accueil, Finances, la
+  fiche du bail, le PDF et le CSV : attendu, reçu, compensé (masqué à zéro), reste dû ; « Versé d'avance » sur la fiche du
+  bail ; filtre Patrimoine lisible à 390 px ; compteur « N tâches dans vos logements » ; « D'où vient ce total ? ».
+  - Relecture 1 (Claude) et relecture 2 (indépendante) : calcul juste, pas de double comptage, export réservé à
+    l'espace propriétaire et neutralisé contre les formules. Trois corrections demandées puis faites : tests de recette
+    de production D04/D05 adaptés (plus stricts), avance du locataire rétablie, loyers à rattacher signalés dans les
+    exports.
+  - Reste mineur, pour une prochaine mission : la page « Biens » exclut encore le loyer d'un bail actif sur un bien
+    archivé ; un montant illisible d'un loyer à rattacher s'afficherait « NaN € ».
+  - Fusion autorisée (« Fusionne ») : `main` `8f2e6178`. Publication : en attente de l'accord du dirigeant.
+- Voir [[Décisions du dirigeant]].
+
+## [2026-11-28] lint | Relecture des 11 PR des missions de l'audit (#365 à #375)
+
+- Les 11 PR sont arrivées le 27-28/11, CI verte sur chaque tête. Relecture : un relecteur indépendant par PR ; Claude en
+  second relecteur sur l'argent, le juridique et la sécurité (#366, #367, #368, #369, #371, #372), et seul sur #365.
+- **Prête** : #365 (guide de décembre). **Corrections mineures** : #371 (fiscalité, annexes des contrats types relues sur
+  Légifrance le 28/11 : courriel « (facultatif) »), #374 (console), #375 (visuel ; aucun fichier partagé avec les autres
+  PR). **Corrections importantes** : #367 (quittance CAF : « Dont aide… » et imputation par date de paiement, qui
+  reproduit AUD-007 quand la CAF paie après le loyer suivant), #368 (« À recevoir » de l'artisan sans les clients
+  extérieurs, test inversé, avenant ignoré, deux prochaines actions), #373 (export complet en échec au-delà de ~6 000
+  lots, fichiers comptés deux fois, doublons sensibles à la casse). **Autres corrections** : #366 (garde des secrets
+  sans contrôle des déclencheurs, guide de bascule à réordonner), #369 (/tarifs « ouvertes » sans la garde du
+  paiement), #370 (captures de démonstration non présentables), #372 (colocataire parti vu comme « bail pas encore
+  actif », actions d'occupant encore possibles).
+- Fait vérifié : le dépôt GitHub GERIMMO/GERIMMO_V4 est **public**. À traiter avec le dirigeant (séance secrets).
+- Messages de correction : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, et page mobile « Missions Codex Gerimmo ».
+- Ordre de fusion : #365 ; #369 avant #372 (manifeste de migrations) ; #366 pendant la séance de bascule ; #375 en dernier.
+
+## [2026-11-28] decision | PR #365 fusionnée (guide de décembre)
+
+- « Fusionne » → #365 fusionnée (`main` `74019c97`). Document seul, pas de publication. Le message de correction de #365
+  devient une demande de petite PR (trois rappels : l'action de départ suffit).
+
+## [2026-11-29] query  | Le prix des meubles est-il pris en compte en LMNP ?
+
+- Réponse : oui dans le simulateur public LMNP (`app/src/lib/outils/lmnp.ts` : mobilier ÷ durée, amortissement plafonné
+  au résultat, excédent reporté) ; non dans l'espace de gestion : l'aide fiscale ne couvre que la 2044, les lots meublés
+  sont « hors récapitulatif (BIC) », l'inventaire du meublé n'a pas de prix d'achat ([[Fiscalité]], V2 décidée).
+- Proposé au dirigeant : une mission « LMNP au réel » (registre des biens, du mobilier et des travaux, amortissements,
+  aide à la 2031) après les corrections en cours, textes officiels à lire avant tout engagement.
+
+## [2026-11-29] deploy | Mission Finances en production (`main` `74019c9`)
+
+- Publication contrôlée n° 31 réussie (run 46254059003) après l'approbation du dirigeant ; `/api/sante` : commit
+  `74019c9`, base OK ; aucune erreur d'exécution Vercel sur l'heure ; recette de production n° 65 (run 46254315702)
+  réussie, avec les contrôles D04/D05 adaptés (840 € reçus, 15 € versés d'avance).
+- Séance secrets du 29/11 : dépôt laissé public (« On reste public »), protection de `main` vérifiée, environnement
+  `gerimmo-donnees` en préparation. Reste, après correction de la PR #366 par Codex : fusion, nouveau mot de passe de la
+  base, suppression des anciens secrets du dépôt, sauvegarde relancée à la main.
+
+## [2026-11-29] ingest | Textes officiels du meublé au réel (LMNP) — mémo sourcé
+
+- Demande du dirigeant : « Oui, commence à la travailler en local » (aide au meublé au réel). Recherche des textes
+  officiels lus le 29/11/2026 (CGI, BOFiP, impots.gouv.fr) : `livrables/lmnp-20261129/MEMO-SOURCES.md`.
+- Nouvelle page [[Location meublée au réel (LMNP)]] ; [[Fiscalité]] corrigée : micro-BIC 83 600 € dès les revenus 2026
+  (77 700 € pour 2025) ; 18,6 % de prélèvements issus de la LFSS 2026, dès les revenus 2025.
+- Code local (non fusionné) : `app/src/lib/lmnp/amortissements.ts`, `parametres.ts`, 16 tests verts, lint et types OK.
+- Non lu : PLF 2027 (plafonnement annoncé par la presse), commentaire BOFiP de l'art. 150 VB III, contenu légal du
+  registre des immobilisations ; points à faire valider par un expert-comptable listés sur la page.
+
+## [2026-11-29] decision | Meublé au réel (LMNP) : registre en base et écran du propriétaire (local)
+
+- « Fais l'étape suivante » : registre `lmnp_immobilisations` (migration `20261129120000` + retour), assemblage de
+  l'année (loyers acquis par les appels, charges du livre, travaux à classer), écran « Meublé au réel (LMNP) » lié
+  depuis Finances. 39 tests verts (dont 9 sur une base locale avec les 577 migrations). Relecture indépendante lancée.
+  Rien n'est fusionné ni publié. Détail : [[Location meublée au réel (LMNP)]].
+
+## [2026-11-29] decision | Sept PR des missions fusionnées (seconde relecture)
+
+- Seconde passe de relecture sur les corrections de Codex : prêtes #376, #371, #368, #373, #374, #370, #369 et #375 ;
+  #367 encore à corriger (la CAF reste « non ventilée » dans l'aide 2044 dans l'ordre normal des versements) ; #372 à
+  rebaser après #369 ; #366 en attente de la séance de bascule.
+- Fusionnées sur « fusionne les 7 » : `main` `5cd019f1`. Publication à venir : migrations `20261127210000` (#369) puis
+  `20261128053102` (#372) par le chantier « Migrations Supabase », puis publication contrôlée.
+- Suites mineures notées pour Codex (arrondi d'une opération dans la 2044, « Solliciter un artisan », écran Santé en fin de
+  mois, aperçu d'import effacé, « 2 photos » vu par le locataire).
+
+## [2026-11-29] decision | Meublé au réel (LMNP) : reports, frais d'activité, export, deux relectures (local)
+
+- « Continue le chantier LMNP en attendant » : reports d'avant Gerimmo et frais liés à l'activité (tables, fonctions,
+  écran), calcul partagé entre l'écran et un export CSV pour le comptable ; seconde relecture indépendante et ses
+  corrections (reprise de bail, régularisations annuelles, baux d'un même mois, indivision, contrôles des fonctions).
+  Tests : unitaires, écran et export, 13 en base. Toujours sur la branche, rien de fusionné. [[Location meublée au réel (LMNP)]].
+
+## [2026-11-29] query  | Gerimmo propose-t-il une calculatrice et des conseils sur les aides de l'État ?
+
+- Réponse : pas encore, hormis le tiers payant CAF/APL (PR #367 en correction) et le comparateur GLI / Visale (outil
+  public). La « aide pour les aides » est prévue à l'étage 2 de [[Vision de l'écosystème Gerimmo]] (section 8) : APL en
+  tiers payant, Visale, bouquet rénovation lié au DPE (MaPrimeRénov', éco-PTZ, déficit foncier), Loc'Avantages,
+  Loca-Pass et FSL. Recommandation de Claude : commencer par le bouquet rénovation lié au DPE, à partir des textes
+  officiels lus et des API publiques citées dans la vision. Décision attendue du dirigeant.
+- LMNP : tableau des mouvements de l'année (aide pour le 2033-C) ajouté, à l'écran et dans l'export.
+
+## [2026-11-29] decision | Fiches 2044 et SCI (2072-S) préremplies en PDF (local)
+
+- « Ajoute la possibilité de production des fiches de déclaration 2044 et pour les SCI, préremplie et en pdf » :
+  formulaires, notices, BOFiP et CGI lus le 29/11 (`livrables/fiches-20261129/MEMO-2044-2072.md`) ; fiche 2044 (une
+  colonne par immeuble, totaux, ligne 420, déficit 4BB / 4BC) et fiche SCI (annexe A1, R1 à R5, quote-part de chaque
+  associé, parts saisies sans être enregistrées). Mêmes chiffres que l'écran « Préparer ma déclaration » (calcul
+  partagé). Document non officiel, sans logo ni numéro Cerfa.
+- Écart signalé : l'écran est rouvert à une SCI seule confirmée à l'IR (sans export 2044), contre la décision du 29/10
+  (#272) qui lui masquait tout montant. À confirmer.
+- Corrections au passage : deux lectures d'année du chantier LMNP, formulaires LMNP protégés, écran LMNP inscrit à
+  l'inventaire navigateur. Relecture indépendante en cours. Rien de fusionné ni publié. [[Fiches d'aide 2044 et 2072]].
+- Mémo des aides à la rénovation liées au DPE rangé (`livrables/aides-20261129/MEMO-AIDES-RENOVATION.md`) pour le
+  chantier suivant.
+- Relecture indépendante des deux fiches : 2 défauts sérieux et 12 remarques, tous corrigés et couverts par des tests
+  (double déclaration possible en indivision entre propriétaires de l'espace, fiche du foyer, cases « à recalculer »
+  sans la ligne 222, total des parts de la SCI, périmètre de l'écran égal à celui de la fiche SCI). Reste à corriger par
+  migration : `qualifier_ecriture_fiscale` accepte un logement d'un autre immeuble (la fiche le refuse).
+
+## [2026-11-29] decision | « Oui aux trois, propose les exports 2044, commence les aides rénovation »
+
+- SCI à l'impôt sur le revenu : écran fiscal rouvert et export des montants proposé (décision du dirigeant ; deux tests
+  de `main` adaptés). `main` fusionné dans la branche (sept PR des missions), trois conflits résolus.
+- PR en brouillon [#377](https://github.com/GERIMMO/GERIMMO_V4/pull/377) : LMNP, fiches 2044 et SCI. Suite unitaire
+  complète verte hors environnement, base locale à 578 migrations, lint, types et construction verts.
+- Chantier « Rénovation et aides » ouvert : mémo des sources (`livrables/aides-20261129/`), écran par logement et
+  simulateur (prime indicative MaPrimeRénov', éco-PTZ, déficit foncier), 29 tests, relecture indépendante lancée. En
+  local, sur la même branche. [[Rénovation énergétique et aides]].
+- Rénovation et aides : relecture indépendante (1 défaut bloquant, 12 remarques) corrigée et testée (phrase sur les
+  logements G, biens d'habitation seulement, prime présentée comme un maximum non garanti, simulation liée au logement,
+  éco-prêt global sans gain de 2 classes). Essais dans un vrai navigateur (gabarit téléphone, base de test locale,
+  données fictives) : écran rénovation et simulateur, fiche 2044 en PDF, parcours complet de la fiche SCI ; un défaut
+  trouvé et corrigé.
+
+## [2026-11-29] decision | « Oui aux deux, continue » puis « Oui, déclare l'ADEME »
+
+- PR #377 surveillée. Deux hôtes publics autorisés dans l'environnement de la session (`data.ademe.fr`,
+  `mesaidesreno.beta.gouv.fr` ; ce dernier redirige vers `mesaides.france-renov.gouv.fr`, non autorisé).
+- API DPE de l'ADEME lue directement (mémo des aides, § 10) : sans clé, Licence Ouverte 2.0, recherche par numéro ; fin de
+  validité publiée = veille du dixième anniversaire (Gerimmo plafonne de même).
+- Vérification d'un DPE auprès de l'ADEME sur l'écran « Rénovation et aides » : lecteur, action, formulaire, tests ;
+  ADEME déclarée dans les pages légales ; migration `20261129130000` et son retour, joués sur la base locale
+  (579 migrations). En local, sur la branche de la PR #377. [[Rénovation énergétique et aides]].
+- PR #372 de Codex relue (tête `aaaebb50`) : fusionnable, sans faille ; trois suites à donner (ancien colocataire avec
+  un nouveau bail en préparation, « loyer restant dû » non borné, pastille « Mes documents »). Fusion en attente de
+  l'accord du dirigeant.
+
+## [2026-11-29] audit | Relecture indépendante de la vérification d'un DPE auprès de l'ADEME
+
+- Verdict : aucun défaut bloquant ; sécurité, confidentialité et migration tiennent. Un défaut important et quatre
+  mineurs, tous corrigés sur la branche de la PR #377.
+- Important : un DPE remplacé était dit « introuvable ». L'ADEME ne publie que les DPE actifs ; seul le DPE qui le
+  remplace le cite. Gerimmo cherche désormais ce remplaçant et l'affiche. Vérifié sur le service avec un cas réel
+  (mémo des aides, § 10.1).
+- Mineurs : limite de 60 vérifications par compte et par heure ; message « introuvable » complété (DPE tout récent,
+  données mises à jour chaque semaine, date affichée) ; comparaison sans classe enregistrée dite telle quelle ; ordre
+  des retours arrière complété dans le LISEZ-MOI (`20261129130000` avant `20261125106000`).
+- [[Rénovation énergétique et aides]], [[Registre des traitements]].
+- Essai dans un vrai navigateur après ces corrections (gabarit téléphone, application construite, émulateur local, vrai
+  service de l'ADEME) : 17 points sur 17, dont le DPE remplacé (2575E2183562F → 2675E0004081B), la date des données et le
+  message « introuvable » ; trois vérifications comptées par la limite d'usage, la saisie mal formée non comptée.
+
+## [2026-11-29] dev | Contrôle automatique de la PR #377 en échec : deux index manquants (LMNP)
+
+- Le contrôle automatique échouait à l'étape des tests depuis l'ouverture de la PR. Cause : le test
+  `tests/schema-performance-securite.test.ts` exige un index couvrant pour chaque clé étrangère ; les clés vers la
+  personne de `lmnp_immobilisations` et de `lmnp_charges_activite` n'en avaient pas (leurs index commencent par
+  l'organisation).
+- Correction : deux index de plus dans la migration `20261129120000` (jamais appliquée en production), rejouée sur les
+  bases de test ; test de schéma et tests du registre verts.
+- Erreur de méthode à ne pas refaire : la suite complète avait été jouée ici sans base de données, et les échecs
+  restants classés « environnement » sans rejouer les tests en base un à un. La suite se joue désormais avec les
+  réglages du contrôle automatique (bases `gerimmo_ci_sql`, `_api`, `historique`, `GERIMMO_TEST_PDF=1`).
+- Rejouée ainsi (1 133 fichiers) : ce seul échec venait de la PR. Restent, propres au banc local : service
+  d'authentification réel absent, version du navigateur de la suite, et `fichier-signe-navigateur` (nom du fichier
+  téléchargé), non prouvé ici et à lire dans le prochain passage du contrôle automatique.
+
+## [2026-11-29] decision | « Fusionne » — PR #372 de Codex fusionnée dans `main`
+
+- PR [#372](https://github.com/GERIMMO/GERIMMO_V4/pull/372) (locataire : invitation, accueil, départ) fusionnée en un
+  commit (`02b219bd`) sur la tête relue `aaaebb50`, contrôle automatique vert. Rien n'est publié.
+- `main` fusionné dans la branche de la PR #377 : trois conflits (manifeste, test du relais, ordre complet des retours),
+  résolus dans l'ordre chronologique `20261127210000`, `20261128053102`, `20261129120000`, `20261129130000` (ordre
+  inverse pour les retours). Base neuve : 580 migrations rejouées dans l'ordre ; tests de manifeste, de schéma et de
+  retours verts (161 tests).
+- PR #377 : contrôle automatique vert sur la version des deux index (`47960419`), parcours navigateur compris. Sur la
+  version suivante (journal seul), un échec à l'étape du dépôt de bail sur le véritable PostgREST, sans rapport avec la
+  PR ; relancé une fois, journal illisible depuis la session (téléchargement bloqué).
+- Reste à Codex : les trois suites de la relecture, puis le rebase de #367.
+
+## [2026-11-29] dev | « C'est transmis à Codex, continue » — dates du bail sur l'écran « Rénovation et aides »
+
+- Message des trois suites transmis à Codex par le dirigeant.
+- Écran « Rénovation et aides » : pour chaque bail actif d'un logement dont la classe a une échéance de décence, la carte
+  dit s'il est déjà concerné (commencé ou reconduit depuis l'échéance) ou à quelle date il se reconduira. Terme calculé
+  par la base (`terme_bail`), sans migration ; vérifié sur deux baux fictifs (15/03/2022 → reconduit le 15/03/2025 ;
+  01/09/2025 → terme le 31/08/2028). 17 tests de plus. [[Rénovation énergétique et aides]].
+- Relecture indépendante de cette suite : calcul des dates juste ; quatre défauts d'affichage et six risques, tous
+  corrigés (reconduction dite comme une déduction, signature distinguée du début, phrase générale conservée quand un
+  bail n'est pas situé, DPE périmé écarté, baux les plus récents d'abord, gel du loyer reformulé). Contrat avec la
+  fonction `terme_bail` fixé par un test en base (7 cas). Essai navigateur au format téléphone et ordinateur : 12 points
+  sur 12. Suite complète jouée sur le code fusionné avec la PR #372 : aucun échec dû à la PR.
+- LMNP : parcours de saisie joué dans un vrai navigateur (téléphone puis ordinateur), 20 points sur 20 ; un défaut trouvé
+  et corrigé (écran qui glissait de côté sur téléphone dès qu'une ligne figurait au registre), couvert par un test.
+  [[Location meublée au réel (LMNP)]].
+
+## [2026-11-29] decision | « Oui, enregistre le numéro du DPE, continue »
+
+- Colonne facultative `diagnostics.numero_dpe` (migration `20261129140000`, retour arrière qui refuse d'effacer un numéro
+  saisi, ligne au manifeste) ; format de l'ADEME imposé par la base ; pas d'unicité (DPE collectif).
+- Champ « Numéro du DPE (facultatif) » au dépôt d'un DPE ; sur « Rénovation et aides », numéro sur la carte du logement,
+  lien qui prépare la vérification, bouton « Garder ce numéro » après une vérification concordante.
+- La vérification reste à la demande du propriétaire (page de confidentialité : « à votre demande ») ; une vérification
+  sans appui est une décision à prendre. [[Rénovation énergétique et aides]], [[Diagnostic]].
+- Tests : dépôt, action, écran, base (format, droits, aller-retour de la migration) ; 27 fichiers liés verts.
+
+## [2026-11-29] dev | « Corrige le contrôle » — port occupé entre deux étapes du contrôle automatique
+
+- `main` rouge après la fusion de la PR #372 : étape « envois admis » en échec en une seconde, toutes les étapes
+  précédentes vertes (run 46309790952) ; relancé. Même cause que l'échec passager de la PR #377 (étape « dépôt du bail »).
+- Cause reproduite ici : à l'arrêt de `npm run start`, le processus `next-server` continue de répondre sur le port 3100 ;
+  l'étape suivante, qui démarre son propre serveur, échoue.
+- Correction : `app/e2e/local/liberer-port.mjs` attend la libération du port puis arrête le serveur resté à l'écoute ;
+  appelé au début des cinq étapes navigateur ; cinq tests `node --test`. Dans la PR #377 (branche à part refusée par les
+  garde-fous de la session).
+- Numéro du DPE : relecture indépendante (sécurité et migration tenues ; cinq défauts, cinq risques) corrigée et
+  testée ; essai navigateur avec le vrai service de l'ADEME, 23 points sur 23 (garder, préparer, remplacer, retirer).
+- Deux échecs de la suite locale expliqués : base de test locale salie (la restauration passe sur une base neuve,
+  581 migrations) ; test `conservation-prospection-base` (B2) qui tombe chaque soir d'hiver de 22 h à 23 h UTC (heure
+  d'été huit mois plus tôt) — attendu corrigé, reproduit avant et vert après.
+
+## [2026-11-29] audit | Relecture des PR #378 (suites locataire) et #367 (CAF) de Codex
+
+- Compte rendu de Codex transmis par le dirigeant. Deux relectures indépendantes, sur des bases de test à part.
+- PR #378 : non fusionnable. Régression (loyers déjà retenus sur un dépôt soldé réclamés de nouveau, 1 920 € dans le cas
+  joué) ; époux et partenaires de PACS sous-comptés (640 € au lieu de 1 920 €) — consigne fausse de la troisième relecture,
+  corrigée d'après [[Bail]] ; borne absente hors de l'accueil historique. Sécurité tenue.
+- PR #367 : non fusionnable en l'état. Une aide supérieure au dû d'un terme réduit ensuite (fin de bail proratisée) disparaît :
+  l'échéancier dit 600 €, le décompte 490 € ; quatre mutations du calcul passent les tests. Cas de référence et sécurité tenus.
+- Essai de fusion à blanc des trois PR (#367, #377, #378) : 583 migrations dans l'ordre, retours du lot verts.
+- Message de corrections : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Quatrième relecture ».
+
+## [2026-11-30] decision | « Attendons la fin des correction pour tout publier »
+
+- Aucune publication avant la fin des corrections de Codex sur les PR #378 et #367 et leur relecture ; publication
+  groupée ensuite.
+- État au 30/11, 1 h 30 (Paris) : PR #377 verte sur sa tête `8ad369f6` ; `main` verte sur `02b219bd` à la troisième
+  tentative (les deux premières : port occupé, puis test sensible à l'heure — deux fragilités corrigées dans la PR #377).
+

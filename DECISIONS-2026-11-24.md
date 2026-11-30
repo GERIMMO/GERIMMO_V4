@@ -171,3 +171,92 @@ mot pour mot :
   12 h. Gestes R7 (Stripe), R6 (vente sans médiateur) et R8 (ouvrir les souscriptions) : faits par le dirigeant ou par
   Codex dans son navigateur déjà connecté (« fais un prompt pour que codex fasse etapes 1 et 2 et 3 »), jamais par cet
   agent, sans aucun mot de passe transmis. Souscription d'essai (étape 4) : par le dirigeant.
+- **Publication du bouton « Ajouter mon premier bien », 27/11**, texte reçu mot pour mot : « Publié » (réponse à
+  « écrivez-moi « Publie le bouton » ») → PR [#363](https://github.com/GERIMMO/GERIMMO_V4/pull/363) fusionnée
+  (`77e33d70`) après CI verte sans reprise, publication contrôlée après l'approbation GitHub du dirigeant
+  (« Fais », 27/11).
+- **Avoirs imputés à une échéance : pas maintenant, 27/11.** Question de Codex dans la PR #364 (« Autorisez-vous à
+  enregistrer une imputation d'avoir à une échéance avec justificatif… ? »). Réponse transmise par le dirigeant à Codex,
+  sur la recommandation de Claude : pas d'enregistrement d'avoir pour l'instant, mission à part avec la régularisation
+  annuelle des charges ; aucune migration ; la ligne « Compensé » ne s'affiche que si elle n'est pas nulle.
+- **Fusion de la mission 1 (Finances), 27/11**, texte reçu mot pour mot : « Fusionne » → PR
+  [#364](https://github.com/GERIMMO/GERIMMO_V4/pull/364) fusionnée en squash (`main` `8f2e6178`) après deux relectures
+  et la CI n° 46068873262 verte sans reprise sur `48f84a6e`. **Publication non autorisée à ce stade** (la demande
+  « Fusionne et publie » n'a reçu que « Fusionne »).
+- **Relecture des 11 PR des missions, 28/11.** Réponses de Claude aux questions de Codex transmises par le dirigeant avec
+  les messages de correction (`livrables/CORRECTIONS-CODEX-2026-11-28.md`) ; elles valent décision une fois envoyées.
+  Point n° 3 corrigé par Claude avant réponse : la PR CAF #367 ne se fusionne pas en l'état ; décision proposée n° 11 :
+  rattacher chaque versement CAF au mois qu'il couvre (migration).
+- **Fusion de la PR #365 (guide de décembre), 28/11**, texte reçu mot pour mot : « Fusionne » (réponse à « répondez
+  « Fusionne 365 » ») → PR [#365](https://github.com/GERIMMO/GERIMMO_V4/pull/365) sortie du brouillon puis fusionnée
+  en squash (`main` `74019c97`), CI n° 46079184585 verte sans reprise sur `03cbba23`. Document seul : aucune publication
+  nécessaire. La mise à jour du guide sur les trois rappels viendra dans une nouvelle petite PR.
+- **Publication de la mission Finances, 29/11**, texte reçu mot pour mot : « Publié. Séance sur les clés secrète et dépôt
+  aujourd'hui » (« Publie. … ») → publication contrôlée n° 31 (run 46254059003) de `74019c97` (`dpl_zPpLUdkyC9gnB9GG2mimQrEDvHyR`,
+  CI n° 46182038209), après l'approbation GitHub du dirigeant (« Fait »). Aucune migration depuis `77e33d70`.
+- **Dépôt GitHub, 29/11**, texte reçu mot pour mot : « On reste public ». Recommandation de Claude (coût des minutes de
+  tests en privé et verrou d'approbation lié au dépôt public, à vérifier sur la documentation GitHub, inaccessible depuis
+  la session). Recherche de clés réelles dans les fichiers suivis : aucune trouvée.
+- **Protection de `main`, 29/11** : règle déjà présente ; vérifiée par le dirigeant (« C'est vérifié ») : PR obligatoire
+  sans approbation requise, contrôle « Lint, types, tests, build » obligatoire, branche à jour non exigée, aucun
+  contournement.
+- **Environnement `gerimmo-donnees`, 29/11** : le dirigeant demande que Codex fasse les réglages (« Codex peux faire tout
+  ça à ma place !! »). Claude : Codex crée l'environnement (aucune clé) ; la clé de service est copiée par le dirigeant
+  lui-même, pour qu'aucun outil extérieur ne la lise.
+- **Fusion de sept PR des missions, 29/11**, texte reçu mot pour mot : « fusionne les 7, j'envoie le prompt que tu viens de
+  me donner » → fusionnées en squash, chacune sur la tête relue deux fois (seconde passe du 29/11), CI verte sans reprise :
+  #376 (`295313f7`), #371 (`5b17d68c`), #368 (`2e4542c8`), #373 (`d7cf76bf`), #374 (`e4f3a9ad`), #370 (`481af0bf`),
+  #369 (`5cd019f1`, migration `20261127210000` à appliquer avant ou avec le code). Restent : #372 (rebase après #369),
+  #367 (correction de la ventilation CAF dans l'aide 2044), #375 (en dernier), #366 (séance de bascule).
+- **Environnement `gerimmo-donnees`, 29/11** : le dirigeant a fait faire par Codex la création et la copie de la clé de
+  service (« refait un prompt pour demander a codex de préparer le coffre-fort des clés de la base et Copier la clé depuis
+  Supabase »). Compte rendu de Codex : environnement déjà présent, branche `main` seule, aucun relecteur ni délai, secret
+  `SUPABASE_SERVICE_ROLE_KEY` ajouté par copier-coller. Claude : cette clé ayant été vue par un outil extérieur, elle sera
+  remplacée pendant la séance de bascule.
+- **Mise en ligne des sept PR fusionnées, 29/11**, texte reçu mot pour mot : « attends » (réponse au choix « Publie » /
+  « Attends ») → rien n'est publié ni appliqué en production ; la mise en ligne se fera avec #372 (et #367 si elle est
+  prête), migrations `20261127210000` et `20261128053102` (puis `20261129102500`) appliquées ensemble. CI de `main`
+  `5cd019f1` verte sans reprise (run 46283902754).
+- **Fiches fiscales et aides, 29/11**, texte reçu mot pour mot : « oui, ajoute la possibilité de production des fiches de
+  déclaration 2044 et pour les sci, préremplie et en pdf », puis, en réponse à trois questions de Claude (SCI à l'écran,
+  PR en brouillon, aides rénovation) : « Oui aux trois, propose les exports 2044, commence les aides rénovation ».
+  Conséquences : (1) l'écran « Préparer ma déclaration » est rouvert à une SCI seule confirmée à l'impôt sur le revenu,
+  avec l'export des montants ; cela remplace, pour ce seul cas, la décision du 29/10 (#272) qui lui masquait tout
+  montant ; la fiche 2044 PDF reste réservée aux personnes physiques (une société ne dépose pas de 2044 : sa fiche est
+  la fiche SCI, qui donne aussi les lignes de la 2044 de chaque associé) ; (2) PR en brouillon
+  [#377](https://github.com/GERIMMO/GERIMMO_V4/pull/377) ; (3) chantier « Rénovation et aides » ouvert en local.
+- **Surveillance de la PR et suite des aides, 29/11**, texte reçu mot pour mot : « Oui aux deux, continue » → la PR #377
+  est surveillée ; deux sites publics (`data.ademe.fr`, `mesaidesreno.beta.gouv.fr`) ajoutés aux sites autorisés de
+  l'environnement de travail de Claude, sur accord affiché.
+- **Déclaration de l'ADEME, 29/11**, réponse du dirigeant à la question « Pour lire un DPE auprès de l'ADEME, Gerimmo devra
+  lui envoyer le numéro du DPE. […] Cela ajoute trois choses : une ligne « ADEME » dans cette page [de confidentialité],
+  une petite migration de la base, et la saisie de l'adresse de l'ADEME dans vos paramètres au moment de publier. Vous
+  êtes d'accord ? » : « Oui, déclare l'ADEME (Recommandé) ». Conséquences : ligne ADEME dans la liste des services
+  (`src/lib/editeur.ts`), page confidentialité datée du 29 novembre 2026, migration `20261129130000` (deux clés de
+  saisie), vérification d'un DPE par son numéro sur l'écran « Rénovation et aides ». À faire par le dirigeant avant la
+  publication : saisir la localisation et les coordonnées de l'ADEME dans /admin/parametres.
+- **Fusion de la PR #372 de Codex, 29/11**, texte reçu mot pour mot : « Fusionne », en réponse à « PR #372 de Codex : je
+  recommande de la fusionner. Dites « Fusionne » et je le fais ». Fusionnée en un seul commit sur `main`
+  (`02b219bd`, tête relue `aaaebb50`, contrôle automatique vert sur cette tête). Rien n'est publié : la migration
+  `20261128053102` reste à appliquer à la publication. Trois suites restent à corriger par Codex avant la publication
+  (`livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Troisième relecture »).
+- **Numéro du DPE, 29/11**, texte reçu mot pour mot : « Oui, enregistre le numéro du DPE, continue », en réponse à « Je
+  recommande d'enregistrer le numéro du DPE avec le diagnostic : Gerimmo pourrait alors signaler tout seul un DPE
+  remplacé ou périmé ». Fait sur la branche de la PR #377 : colonne facultative `diagnostics.numero_dpe` (migration
+  `20261129140000`), champ au dépôt d'un DPE, vérification préparée d'un geste depuis la carte du logement, numéro gardé
+  après une vérification concordante. **Écart avec ma phrase** : la vérification reste lancée par un appui du
+  propriétaire, parce que la page de confidentialité dit que l'ADEME est interrogée « à votre demande ». Une vérification
+  sans appui demanderait de changer cette phrase : décision du dirigeant à prendre.
+- **Fragilité du contrôle automatique, 29/11**, texte reçu mot pour mot : « Corrige le contrôle », en réponse à « Je
+  recommande de la corriger dans une petite PR à part, qui ferait attendre chaque étape jusqu'à la libération du port.
+  Dites « Corrige le contrôle » et je la prépare ». Correction écrite et testée (`e2e/local/liberer-port.mjs`, appelée au
+  début des cinq étapes navigateur de `ci.yml`). **Écart** : la branche à part n'a pas pu être poussée — la session de
+  Claude ne peut pousser que sur sa propre branche ; la correction est donc dans la PR #377, en attendant une
+  autorisation explicite du dirigeant pour une branche et une PR séparées.
+- **Publication, 30/11**, texte reçu mot pour mot : « Attendons la fin des correction pour tout publier », en réponse au
+  bilan « Tout est vert : la PR #377 sur sa version courante, et la branche principale » et à la liste des décisions en
+  attente. Conséquences : aucune publication tant que Codex n'a pas corrigé les PR #378 et #367 (quatrième relecture) et
+  qu'elles n'ont pas été relues ; publication groupée ensuite (PR #377, #367, #378, puis #375 et #366 selon le plan). La
+  correction du contrôle automatique reste dans la PR #377 en attendant ; la vérification automatique des DPE n'est pas
+  décidée.
+

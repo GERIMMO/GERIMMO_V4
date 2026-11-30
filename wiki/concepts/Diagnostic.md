@@ -3,7 +3,7 @@ type: concept
 tags: [diagnostic, dpe, obligation-legale, bien, lot]
 status: draft
 created: 2026-07-24
-updated: 2026-11-26
+updated: 2026-11-29
 sources: ["log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "[[2026-07-24-gerimmo-v3-module-0-biens-et-lots]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[2026-08-05-bailpdf-modele-bail-non-meuble]]"]
 ---
 
@@ -70,6 +70,10 @@ Le calendrier outre-mer et la formulation exacte (« niveau de performance minim
 viennent du rappel de décence imprimé dans le formulaire officiel
 ([[2026-08-05-bailpdf-modele-bail-non-meuble]], section II).
 
+Calendrier relu sur la loi le 29/11/2026 (art. 6 de la loi n° 89-462), avec le gel des loyers et les aides aux travaux :
+voir [[Rénovation énergétique et aides]]. Les DPE de 2013 à 2017 ne sont plus valables depuis le 01/01/2023, ceux de
+2018 au 30/06/2021 depuis le 01/01/2025.
+
 Le wiki documentait déjà le **gel de révision IRL** pour F/G ([[Révision annuelle IRL]],
 RM-3.8.6) ; l'interdiction de louer est plus forte. Depuis 2024, le bail doit en outre
 afficher la classe DPE et le calendrier d'interdiction
@@ -89,6 +93,13 @@ bien + 5 ans, puis supprimé** (décision du 2026-07-25 — corrige le « indéf
 de RM-0.6.5, contraire à RM-A2.2 ; la traçabilité en litige est couverte par la
 prescription). Formats PDF/JPG/PNG. Le diagnostic est **annexé au
 bail** ; côté preuve, « le bail fait foi » ([[Notification et valeur probante]]).
+
+**Numéro du DPE** (décision du dirigeant du 29/11/2026 : « Oui, enregistre le numéro du DPE, continue » ; préparé, non
+publié) : le DPE peut porter son numéro, tel que l'ADEME le publie — 13 caractères, quatre chiffres, une lettre, sept
+chiffres, une lettre. Il est facultatif, réservé au DPE, saisi au dépôt du diagnostic ou gardé après une vérification
+concordante sur l'écran « Rénovation et aides ». La base refuse tout autre format (migration `20261129140000`). Un DPE
+collectif porte le même numéro sur plusieurs logements. Il sert à vérifier le DPE auprès de l'ADEME sans le retaper :
+[[Rénovation énergétique et aides]].
 
 ## Relations
 

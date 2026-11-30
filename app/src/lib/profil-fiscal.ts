@@ -63,3 +63,18 @@ export function csvPreparationFiscale(annee: number, detenteurs: DetenteurFiscal
   ];
   return "\uFEFF" + lignes.map(ligne => ligne.map(v => `"${neutraliserFormule(String(v ?? "")).replaceAll('"', '""')}"`).join(";")).join("\r\n");
 }
+
+/**
+ * Fiche SCI (29/11/2026) : le périmètre est exactement une SCI dont la situation de l'année est confirmée à l'impôt sur le revenu,
+ * sous la même qualité. Ses revenus suivent la règle des revenus fonciers (notice 2072-S, cadre VII) : l'écran du récapitulatif
+ * lui reste ouvert pour qualifier les pièces, et la fiche 2072 remplace la fiche 2044. Tout autre cas reste bloqué par
+ * `gardeAide2044`.
+ */
+export function sciAuRevenuFoncier(detenteurs: DetenteurFiscal[], profils: ProfilFiscalDetenteur[], annee: number): DetenteurFiscal | null {
+  if (detenteurs.length !== 1 || !estSci(detenteurs[0].qualite)) return null;
+  const profil = dernierProfilFiscal(profils, detenteurs[0].id, annee);
+  if (!profil || normaliserQualiteBailleur(detenteurs[0].qualite) !== profil.qualite || profil.imposition !== "ir") return null;
+  // Relecture du 29/11 (S6) : une activité meublée déclarée ou non tranchée remet en cause l'impôt sur le revenu de la société.
+  if (profil.location_meublee !== "non_concerne") return null;
+  return detenteurs[0];
+}

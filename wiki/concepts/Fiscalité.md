@@ -3,7 +3,7 @@ type: concept
 tags: [fiscalite, revenus-fonciers, proprietaire]
 status: draft
 created: 2026-07-22
-updated: 2026-11-26
+updated: 2026-11-29
 sources: ["[[Analyse concurrentielle]]", "[[2026-07-24-gerimmo-v3-module-6-rapport-et-fiscalite]]", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "JOURNAL.md (entrée du 26/11/2026 (matin), réglage R4)"]
 ---
 
@@ -35,11 +35,11 @@ sources: ["[[Analyse concurrentielle]]", "[[2026-07-24-gerimmo-v3-module-6-rappo
 | Situation | Régime(s) | Repères 2026 |
 |---|---|---|
 | Particulier, location **nue** | **Micro-foncier** ou **réel** | Micro : recettes ≤ 15 000 €/an, abattement 30 % ; réel au-delà ou sur option (charges déductibles, déficit foncier) |
-| Particulier, location **meublée** (LMNP) | **Micro-BIC** ou **réel BIC** | Micro-BIC : abattement 50 %, plafond 77 700 € (meublé classique) ; réel BIC : amortissements ; ⚠️ meublés de tourisme **non classés** : plafond abaissé à 15 000 € et abattement à 30 % |
+| Particulier, location **meublée** (LMNP) | **Micro-BIC** ou **réel BIC** | Micro-BIC : abattement 50 %, plafond 77 700 € pour les revenus 2025, **83 600 € à partir des revenus 2026** (meublé classique) ; réel BIC : amortissements ; ⚠️ meublés de tourisme **non classés** : plafond abaissé à 15 000 € et abattement à 30 % |
 | **LMP** (loueur meublé professionnel) | Réel BIC + cotisations sociales | Bascule si recettes meublées > 23 000 € **et** > autres revenus du foyer ; URSSAF |
 | **SCI à l'IR** | Translucide : revenus fonciers chez les associés | Déclaration 2072 ; chaque associé déclare sa quote-part (micro-foncier impossible en direct via SCI sauf cas particuliers) |
 | **SCI à l'IS** | Impôt sur les sociétés | Comptabilité commerciale complète, amortissements, imposition à la revente différente — **quasi compta d'entreprise** |
-| Prélèvements sociaux | — | Relèvement 17,2 % → 18,6 % sur les revenus LMNP (LF 2026) |
+| Prélèvements sociaux | — | Relèvement 17,2 % → 18,6 % sur les revenus LMNP, dès les revenus 2025 (**LFSS 2026**, loi n° 2025-1403, art. 12 ; pas la loi de finances) |
 
 ## Relations
 - Consomme : [[Comptabilité]], [[Période de loyer]], [[Régularisation des charges]],
@@ -151,3 +151,5 @@ En préproduction le 23/11 ; **en production depuis le 25/11/2026**, version `06
 > source « BOFiP BOI-RFPI-DECLA-10, version en vigueur du 06/03/2025 (bofip.impots.gouv.fr), relue le 26/11/2026 »,
 > le 26/11 à 06:00Z (vérifié en base, lecture seule ; `JOURNAL.md`, entrée du 26/11/2026 (matin)). Ces valeurs ne
 > servent toujours qu'à la phrase d'aide : le récapitulatif ne calcule ni impôt ni droit au micro-foncier.
+
+> Meublé au réel (LMNP) : règles sourcées et chantier en cours dans [[Location meublée au réel (LMNP)]] (29/11/2026).

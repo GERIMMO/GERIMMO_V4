@@ -38,8 +38,13 @@ const RETOUR = readFileSync(`supabase/retours-arriere/${NOM}.retour.sql`, "utf8"
 // tests/type-vendeur-vente-sans-mediateur-base.test.ts tient la vingt-sixième.
 const RETOUR_TYPE_VENDEUR = readFileSync("supabase/retours-arriere/20261125106000_type_vendeur_et_vente_sans_mediateur.retour.sql", "utf8")
   .replace(/^select public\.fermer_fonctions_a_anon\(\);$/m, "");
-const CLES = Object.keys(CHAMPS_EDITEUR).filter((k) => k !== "typeVendeur");
-const NOUVELLES = Object.keys(CHAMPS_PRESTATAIRES);
+// 29/11/2026 : la migration 20261129130000 (lecture d'un DPE auprès de l'ADEME) ajoute deux clés de plus ; elle est défaite
+// elle aussi dans la transaction, avant celle du 24/11. tests/identite-prestataire-ademe-base.test.ts les tient.
+const CLES_ADEME = ["localisationAdeme", "coordonneesAdeme"];
+const RETOUR_ADEME = readFileSync("supabase/retours-arriere/20261129130000_identite_prestataire_ademe.retour.sql", "utf8")
+  .replace(/^select public\.fermer_fonctions_a_anon\(\);$/m, "");
+const CLES = Object.keys(CHAMPS_EDITEUR).filter((k) => k !== "typeVendeur" && !CLES_ADEME.includes(k));
+const NOUVELLES = Object.keys(CHAMPS_PRESTATAIRES).filter((k) => !CLES_ADEME.includes(k));
 const ANCIENNES = CLES.filter((k) => !NOUVELLES.includes(k));
 /** Les deux contraintes telles que la migration 20261018061548 les a posées (relevé de production du 19/10, identique). */
 const CONTRAINTES_D_ORIGINE = {
@@ -59,6 +64,7 @@ describe.skipIf(!DB_URL)("identité de l'éditeur : clés des prestataires — m
     db = new Client({ connectionString: DB_URL });
     await db.connect();
     await db.query("begin");
+    await db.query(RETOUR_ADEME);
     await db.query(RETOUR_TYPE_VENDEUR);
     // Un superviseur permanent fictif : l'écran écrit sous son identité (politique identite_admin, déclencheur de traçage).
     const { rows: [u] } = await db.query(

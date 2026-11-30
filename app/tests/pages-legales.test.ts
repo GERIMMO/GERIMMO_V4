@@ -312,6 +312,7 @@ describe("confidentialité (29/09)", () => {
 // saisissent désormais dans /admin/parametres, par les mêmes clés JSON que l'identité.
 describe("prestataires saisissables depuis les paramètres (19/10)", () => {
   const ban = PRESTATAIRES.find((p) => p.cle === "ban")!;
+  const ademe = PRESTATAIRES.find((p) => p.cle === "ademe")!;
   const supabase = PRESTATAIRES.find((p) => p.cle === "supabase")!;
   /** Les treize faits d'éditeur, fournis (valeurs fictives). */
   const EDITEUR_COMPLET: Record<string, string | null> = {
@@ -331,7 +332,8 @@ describe("prestataires saisissables depuis les paramètres (19/10)", () => {
   };
   /** La localisation de la BAN et les coordonnées des onze prestataires, fournies (valeurs fictives). */
   const prestatairesComplets = (sauf?: string): Record<string, string | null> => {
-    const v: Record<string, string | null> = { [cleLocalisation(ban)]: "Localisation de test" };
+    // 29/11/2026 : l'ADEME (lecture d'un DPE par son numéro) est le second service dont la localisation se saisit.
+    const v: Record<string, string | null> = { [cleLocalisation(ban)]: "Localisation de test", [cleLocalisation(ademe)]: "Localisation de test" };
     for (const p of PRESTATAIRES) v[cleCoordonnees(p)] = p.cle === sauf ? null : `Coordonnées fictives de ${p.nom}`;
     return v;
   };
@@ -350,6 +352,7 @@ describe("prestataires saisissables depuis les paramètres (19/10)", () => {
   it("la saisie fournit la localisation manquante et les coordonnées, prestataire par prestataire", () => {
     const liste = prestatairesAvecFaits({
       [cleLocalisation(ban)]: "Localisation de test",
+      [cleLocalisation(ademe)]: "Localisation de test",
       [cleCoordonnees(supabase)]: "Coordonnées fictives\nligne 2",
     });
     expect(liste.find((p) => p.cle === "ban")!.localisation).toBe("Localisation de test");
@@ -375,6 +378,8 @@ describe("prestataires saisissables depuis les paramètres (19/10)", () => {
     expect(prestatairesIncomplets(presque)).toBe(false);
     const sansBan = prestatairesAvecFaits({ ...prestatairesComplets(), [cleLocalisation(ban)]: null });
     expect(prestatairesIncomplets(sansBan)).toBe(true);
+    const sansAdeme = prestatairesAvecFaits({ ...prestatairesComplets(), [cleLocalisation(ademe)]: null });
+    expect(prestatairesIncomplets(sansAdeme)).toBe(true);
   });
 
   it("les réserves légales se lisent telles quelles : faits d'éditeur, médiateur à compléter, puis prestataires", () => {
@@ -383,6 +388,7 @@ describe("prestataires saisissables depuis les paramètres (19/10)", () => {
     expect(reserves.slice(0, faits.length)).toEqual(faits);
     expect(reserves.slice(faits.length)).toEqual([
       `la localisation de ${ban.nom}`,
+      `la localisation de ${ademe.nom}`,
       `les coordonnées de ${PRESTATAIRES.length} prestataires sur ${PRESTATAIRES.length} (${PRESTATAIRES.map((p) => p.nom).join(", ")})`,
     ]);
     for (const r of reserves) expect(r).toMatch(/^(le |la |l'|les )/);

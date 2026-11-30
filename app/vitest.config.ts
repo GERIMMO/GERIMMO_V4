@@ -35,6 +35,11 @@ export const FICHIERS_EN_SERIE = [
   "tests/consommations-base.test.ts",
   "tests/consentements-relances-base.test.ts",
   "tests/profil-fiscal-base.test.ts",
+  // Registre des immobilisations LMNP (29/11) : une transaction par fichier, annulée à la fin.
+  "tests/lmnp-registre-base.test.ts",
+  "tests/identite-prestataire-ademe-base.test.ts",
+  // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
+  "tests/diagnostic-numero-dpe-base.test.ts",
   // A01/A02 (23/10) : rejeu et retour de 20261023162446, pose complète des gardes, fixture validée (deux sessions).
   "tests/intention-souscription-base.test.ts",
   // Réseau d'artisans choisi par l'artisan (23/10) : rejeu de 20261023180000 et de son retour (index sur artisan_zones,

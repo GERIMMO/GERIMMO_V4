@@ -117,7 +117,7 @@ export default async function PageLot(
       .order("date_debut", { ascending: false }),
     supabase
       .from("diagnostics")
-      .select("id, type, date_realisation, date_expiration, diagnostiqueur, document_id, classe_dpe")
+      .select("id, type, date_realisation, date_expiration, diagnostiqueur, document_id, classe_dpe, numero_dpe")
       .eq("lot_id", lotId)
       .is("archived_at", null)
       .order("type"),
@@ -130,7 +130,7 @@ export default async function PageLot(
     // plus sa fiche.
     supabase
       .from("diagnostics")
-      .select("id, type, date_realisation, date_expiration, diagnostiqueur, document_id, classe_dpe")
+      .select("id, type, date_realisation, date_expiration, diagnostiqueur, document_id, classe_dpe, numero_dpe")
       .eq("bien_id", bienId)
       .is("archived_at", null)
       .order("type"),

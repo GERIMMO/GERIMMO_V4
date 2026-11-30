@@ -32,7 +32,7 @@ import Confidentialite from "../src/app/confidentialite/page";
 beforeEach(() => {
   lecture.valeurs = {
     denomination: "Personne fictive EI", forme: "Entrepreneur individuel (EI)", siege: "1 rue Exemple, Paris",
-    email: "contact@example.test", telephone: "01 00 00 00 00", localisationBan: "France",
+    email: "contact@example.test", telephone: "01 00 00 00 00", localisationBan: "France", localisationAdeme: "France",
     ...Object.fromEntries(PRESTATAIRES.map((p) => [cleCoordonnees(p), "Coordonnées fictives"])),
   };
 });

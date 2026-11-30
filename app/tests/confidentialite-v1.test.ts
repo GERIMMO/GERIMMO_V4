@@ -41,7 +41,7 @@ beforeEach(() => {
   lecture.valeurs = {
     denomination: "Personne fictive EI", forme: "Entrepreneur individuel (EI)", siege: "1 rue Exemple, Paris",
     rcs: "RNE 000 000 000", siret: "00000000000000", directeurPublication: "Personne fictive",
-    email: "contact@example.test", telephone: "01 00 00 00 00", localisationBan: "France",
+    email: "contact@example.test", telephone: "01 00 00 00 00", localisationBan: "France", localisationAdeme: "France",
     ...Object.fromEntries(PRESTATAIRES.map((p) => [cleCoordonnees(p), "Coordonnées fictives"])),
   };
 });
@@ -49,8 +49,10 @@ beforeEach(() => {
 /**
  * La date de /confidentialite et l'empreinte de son texte rendu, relevées ensemble (défaut d'écran E056).
  * 26/11/2026 : relevées de nouveau ensemble après l'espace rétablie dans « 24 mois après » (E057 = E170, règle Q99).
+ * 29/11/2026 : relevées de nouveau ensemble après l'ajout de l'ADEME à la liste des services (lecture d'un DPE par son
+ * numéro, décision du dirigeant).
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "26 novembre 2026", empreinte: "7754661c3eb09532436591be4ce2c2bac35827eed415adef310488e6c3efce97" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "29 novembre 2026", empreinte: "2f195fc852f009768c6fde3e6dc0aa45c4f83fd5edb3eea31bf37054d18f3032" };
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));
@@ -184,6 +186,9 @@ describe("/confidentialite (lot 4)", () => {
     expect(page).toContain("conservation des documents signés et de leur certificat jusqu'à leur suppression");
     // La Base Adresse Nationale : service public appelé par le navigateur (plan, lot 4).
     expect(page).toContain("Service public appelé directement par votre navigateur pour compléter l'adresse d'un bien ; il reçoit le texte tapé et l'adresse IP de votre connexion");
+    // L'ADEME : service public interrogé par le serveur pour lire un DPE par son numéro (décision du dirigeant du 29/11/2026).
+    expect(page).toContain("ADEME (data.ademe.fr)");
+    expect(page).toContain("Service public interrogé par Gerimmo, à votre demande, pour retrouver un diagnostic de performance énergétique à partir de son numéro ; il reçoit ce seul numéro, jamais votre identité ni l'adresse de votre connexion");
   });
 
   it("l'offre est réservée aux propriétaires : plus d'agence cliente ni de gestionnaire dans les rôles", async () => {

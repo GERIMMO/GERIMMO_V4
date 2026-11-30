@@ -20,6 +20,7 @@ export function FormulaireDiagnostic({
   lotId,
   niveau,
   typeInitial,
+  numeroInitial,
   tousNiveaux = false,
   initialiserDate = false,
   actionDepot,
@@ -31,6 +32,8 @@ export function FormulaireDiagnostic({
   niveau: NiveauDiagnostic;
   // Dépôt depuis la ligne d'un diagnostic précis : le type est déjà choisi
   typeInitial?: string;
+  /** Numéro déjà gardé avec le DPE dont on remplace le fichier : repris, pour ne pas le perdre (relecture du 29/11/2026). */
+  numeroInitial?: string | null;
   tousNiveaux?: boolean;
   initialiserDate?: boolean;
   actionDepot?: (etat:EtatParc,form:FormData)=>Promise<EtatParc>;
@@ -205,6 +208,24 @@ export function FormulaireDiagnostic({
                 </option>
               ))}
             </select>
+          </div>
+        )}
+        {/* Décision du dirigeant du 29/11/2026 : le numéro du DPE est gardé avec le diagnostic, pour le vérifier auprès de l'ADEME sans le retaper. */}
+        {type === "dpe" && (
+          <div className="space-y-1.5">
+            <Label htmlFor={`diag-numero-${niveau}-${identifiant}`}>Numéro du DPE (facultatif)</Label>
+            <Input
+              id={`diag-numero-${niveau}-${identifiant}`}
+              name="numero_dpe"
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={20}
+              placeholder="2669E0081199X"
+              defaultValue={etat.valeurs?.numero_dpe ?? numeroInitial ?? ""}
+              aria-describedby={`diag-numero-aide-${niveau}-${identifiant}`}
+              className="min-h-11 text-base sm:text-sm"
+            />
+            <p id={`diag-numero-aide-${niveau}-${identifiant}`} className="text-xs text-muted-foreground">13 caractères, en haut du rapport. Il sert à retrouver ce DPE dans les données publiques de l’ADEME.</p>
           </div>
         )}
         <div className="space-y-1.5">

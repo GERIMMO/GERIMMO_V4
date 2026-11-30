@@ -1,14 +1,18 @@
 import { lireJustificatifs2044 } from "@/lib/justificatifs-2044";
-import { biensDuPerimetre, dansPerimetreFinancier } from "@/lib/finances";
-import { lireEntitesPatrimoine } from "@/lib/entites-patrimoine";
+import { assemblerLivreFiscal, lireLivreFiscal, lirePerimetreFiscal } from "@/lib/fiscal-2044/donnees";
+import { MESSAGE_PLUSIEURS_PROPRIETAIRES, raisonFicheIndisponible } from "@/lib/fiscal-2044/fiche";
+import { millesime2044 } from "@/lib/fiscal-2044/lignes";
+import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
+import { millesime2072 } from "@/lib/fiscal-2072/lignes";
+import { FicheSci } from "@/components/fiche-sci";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
 import { verifierAccesEspace } from "@/lib/espace";
 import { eur, aujourdhuiParis } from "@/lib/ged";
-import { recapitulatifFiscal, fondsTravauxAlurQualificationIgnoree, phrasePiecesAQualifier, LIBELLE_CUMUL_A_QUALIFIER, LIBELLE_DEPENSES_EXCLUES, LIBELLE_RECETTES_EXCLUES, type EcritureFiscale, type QualificationFiscale, type ComposantesFiscales, type ExerciceFiscalLot } from "@/lib/fiscal";
+import { fondsTravauxAlurQualificationIgnoree, phrasePiecesAQualifier, LIBELLE_CUMUL_A_QUALIFIER, LIBELLE_DEPENSES_EXCLUES, LIBELLE_RECETTES_EXCLUES, type EcritureFiscale, type QualificationFiscale, type RubriqueFiscale } from "@/lib/fiscal";
 import { QualificationPiece, ExerciceLot } from "@/components/formulaires-fiscaux";
-import { identifiantsDesEcritures, lectureTronquee, lireParIdentifiants, messageEcranLectureTronquee, phraseLimiteAtteinte } from "@/lib/lectures-fiscales";
+import { messageEcranLectureTronquee, phraseLimiteAtteinte } from "@/lib/lectures-fiscales";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
@@ -37,10 +41,6 @@ export async function RecapitulatifFiscal(props: {
     ? { data: [], error: null }
     : await supabase.from("biens").select("id, nom").eq("organization_id", orgId).order("nom");
 
-  const { data: lotsDuBien, error: erreurBien } = bien
-    ? await supabase.from("lots").select("id").eq("organization_id", orgId).eq("bien_id", bien)
-    : { data: null, error: null };
-  let perimetre = lotsDuBien ? new Set(lotsDuBien.map(l => l.id)) : null;
   const anneeCourante = Number(aujourdhuiParis().slice(0, 4));
   // Une année hors de portée (« ?annee=abc », « ?annee=99999 ») partait telle
   // quelle dans les bornes de la requête : la lecture échouait, et l'écran
@@ -53,9 +53,9 @@ export async function RecapitulatifFiscal(props: {
       ? demandee
       : anneeCourante;
   const titreExercice = `Revenus ${annee} — déclaration en ${annee + 1}`;
-  const patrimoine=entite?await lireEntitesPatrimoine(supabase,orgId,annee):null;
-  const entiteChoisie=patrimoine?.entites.find(e=>e.id===entite);
-  if(entite){if(patrimoine?.erreur || !entiteChoisie)return <p role="alert" className="err">Le propriétaire sélectionné n’a pas pu être vérifié.</p>;perimetre=new Set(entiteChoisie.lots.filter(id=>!perimetre||perimetre.has(id)));}
+  // 29/11/2026 : le périmètre, les lectures et l'assemblage vivent dans lib/fiscal-2044/donnees, partagés avec la fiche 2044 PDF.
+  const { perimetre, erreurBien, entiteIntrouvable } = await lirePerimetreFiscal(supabase, orgId, annee, bien, entite);
+  if (entiteIntrouvable) return <p role="alert" className="err">Le propriétaire sélectionné n’a pas pu être vérifié.</p>;
   // Les onglets commencent à l'année de la première écriture du livre (audit
   // du 27/09) : un compte ouvert en septembre 2026 se voyait proposer 2024 et
   // 2025, deux récapitulatifs vides. Trois ans au plus, l'année affichée
@@ -76,31 +76,11 @@ export async function RecapitulatifFiscal(props: {
     ]),
   ].sort((a, b) => a - b);
 
-  // X12 (FIN-12) : les écritures de l'année se lisent d'abord ; qualifications et captures ne se lisent QUE pour elles (et pour les
-  // pièces d'origine de leurs contre-écritures), par paquets d'identifiants. Une lecture qui atteint le plafond de lignes de l'API
-  // est peut-être coupée : aucun montant n'est alors affiché (voir `lectures-fiscales`).
-  const [
-    {data:ecritures,error:erreurEcritures},
-    {data:exercicesRows,error:erreurExercices},
-    {data:lotsRows,error:erreurLots},
-  ]=await Promise.all([
-    (bien || entite
-      ? supabase.from("journal_par_bien").select("bien_id,id,categorie,sens,montant,date_piece,contre_ecriture_de,lot_id,bail_id,encaissement_id,libelle")
-      : supabase.from("ecritures").select("bien_id:bien_source_id,id,categorie,sens,montant,date_piece,contre_ecriture_de,lot_id,bail_id,encaissement_id,libelle")).eq("organization_id",orgId).gte("date_piece",`${annee}-01-01`).lte("date_piece",`${annee}-12-31`),
-    supabase.from("fiscal_exercices_lots").select("*").eq("organization_id",orgId).eq("annee",annee).order("version",{ascending:false}),
-    supabase.from("lots").select("id,nom,bien_id").eq("organization_id",orgId).order("nom"),
-  ]);
-  const ecrituresTronquees=lectureTronquee(ecritures);
-  const identifiants=erreurEcritures||ecrituresTronquees?[]:identifiantsDesEcritures(ecritures??[]);
-  const [
-    {data:qualificationsRows,error:erreurQualifications,tronquee:qualificationsTronquees},
-    {data:composantesRows,error:erreurComposantes,tronquee:composantesTronquees},
-  ]=await Promise.all([
-    lireParIdentifiants(identifiants,paquet=>supabase.from("fiscal_qualifications_ecritures").select("*").eq("organization_id",orgId).in("ecriture_id",paquet).order("version",{ascending:false})),
-    lireParIdentifiants(identifiants,paquet=>supabase.from("fiscal_encaissements_composantes").select("*").eq("organization_id",orgId).in("ecriture_id",paquet)),
-  ]);
-  const lecturesEnEchec=[erreurBien&&"les lots du bien",erreurEcritures&&"les écritures",erreurQualifications&&"les qualifications",erreurComposantes&&"les composantes historiques",erreurExercices&&"les exercices confirmés",erreurLots&&"les lots"].filter((x):x is string=>Boolean(x));
-  const lecturesTronquees=[ecrituresTronquees&&`des écritures de ${annee}`,qualificationsTronquees&&"des qualifications fiscales",composantesTronquees&&"des captures d’encaissement",lectureTronquee(exercicesRows)&&"des exercices confirmés",lectureTronquee(lotsRows)&&"des lots"].filter((x):x is string=>Boolean(x));
+  // X12 (FIN-12) : lectures de l'année et de ses seules qualifications et captures (lib/fiscal-2044/donnees). Une lecture qui atteint
+  // le plafond de lignes de l'API est peut-être coupée : aucun montant n'est alors affiché (voir `lectures-fiscales`).
+  const lecture=await lireLivreFiscal(supabase,orgId,annee,Boolean(bien || entite));
+  const lecturesEnEchec=[...(erreurBien?["les lots du bien"]:[]),...lecture.enEchec];
+  const lecturesTronquees=lecture.tronquees;
 
   // Le choix de l'année prend la pastille `.filtre` de l'espace, 44 px au
   // doigt : c'était une rangée de liens soulignés de 36 px (14 px de haut sur
@@ -190,26 +170,17 @@ export async function RecapitulatifFiscal(props: {
   const cadreFiscal = await lireCadreFiscal(supabase, orgId, annee, perimetre ?? undefined);
   const profilsFiscaux = <ProfilsFiscaux orgId={orgId} annee={annee} base={base} detenteurs={cadreFiscal.detenteurs} profils={cadreFiscal.profils} erreur={cadreFiscal.erreur} lectureSeule={traverseeLectureSeule} />;
   const preparation = <section className="loc-carte space-y-2"><h2 className="text-lg">Dossier pour votre déclaration ou votre comptable</h2><p className="text-sm text-muted-foreground">Les situations fiscales et le journal du 1er janvier au 31 décembre du périmètre sélectionné, sans calcul d’impôt ni liasse fiscale. Les montants restent à affecter au bon propriétaire et au bon régime.</p><a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/preparation?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Exporter le dossier de préparation</a></section>;
-  if (cadreFiscal.blocage2044) {
+  // 29/11/2026 : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran (qualifier ses pièces) ; sa fiche est la 2072.
+  const sciIr = cadreFiscal.blocage2044 ? cadreFiscal.sciIr : null;
+  if (cadreFiscal.blocage2044 && !sciIr) {
     if (props.compact) return <div className="space-y-2"><p className="text-sm">{cadreFiscal.blocage2044}</p><Link href={`${base}/comptabilite/fiscal?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`} className="lien-discret inline-flex min-h-11 items-center">Préparer ma déclaration en {annee + 1} (revenus {annee}) →</Link></div>;
     return <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7"><div>{retour}<div className="entete-page"><TitreEcran rubrique="finances">{titreExercice}</TitreEcran></div>{navigation}</div>{choixPerimetre}<p role="status" className="loc-carte text-sm">{cadreFiscal.blocage2044}</p>{profilsFiscaux}{!cadreFiscal.erreur && preparation}</main>;
   }
 
-  const qualifications=new Map<string,QualificationFiscale>();
-  for(const q of (qualificationsRows??[]) as QualificationFiscale[])if(!qualifications.has(q.ecriture_id))qualifications.set(q.ecriture_id,q);
-  const composantes=new Map(((composantesRows??[]) as ComposantesFiscales[]).map(c=>[c.ecriture_id,c]));
-  const exercices=new Map<string,ExerciceFiscalLot>();
-  for(const x of (exercicesRows??[]) as ExerciceFiscalLot[])if((!perimetre||perimetre.has(x.lot_id))&&!exercices.has(x.lot_id))exercices.set(x.lot_id,x);
-  const lots=((lotsRows??[]) as {id:string;nom:string}[]).filter(l=>!perimetre||perimetre.has(l.id));
-  const biensInclus = bien && !entite ? new Set([bien]) : biensDuPerimetre(lotsRows ?? [], perimetre, bien);
-  const pieces=((ecritures??[]) as (EcritureFiscale & {bien_id?:string|null})[]).filter(e=>{
-    const lot=e.lot_id??qualifications.get(e.contre_ecriture_de??e.id??'')?.lot_id;
-    return dansPerimetreFinancier(lot,e.bien_id,perimetre,biensInclus);
-  });
-  if (perimetre && (ecritures ?? []).some(e => e.categorie === "Taxe foncière" && !e.lot_id && !e.bien_id && !qualifications.get(e.contre_ecriture_de ?? e.id)?.lot_id)) {
+  const {qualifications,composantes,lots,pieces,taxeFonciereARattacher,recap,exercices}=assemblerLivreFiscal(lecture,annee,perimetre,bien,entite);
+  if (taxeFonciereARattacher) {
     return <p role="alert" className="err">Un avis de taxe foncière du patrimoine reste à rattacher. Vérifiez son justificatif avant de retenir un résultat fiscal par bien.</p>;
   }
-  const recap=recapitulatifFiscal(pieces,annee,{qualifications,composantes,exercices,exigerPerimetre:true});
   // D02 : le nombre de pièces à qualifier, dit en clair. D03 : les pièces rangées d'office en fonds de travaux ALUR dont le choix est ignoré.
   const phrasePieces = phrasePiecesAQualifier(recap);
   const alurIgnorees = fondsTravauxAlurQualificationIgnoree(recap, qualifications)
@@ -220,6 +191,10 @@ export async function RecapitulatifFiscal(props: {
     const nature = ({ deductible: "déductible", recette: "recette imposable", non_deductible: "non déductible", hors_2044: "hors revenus fonciers", a_qualifier: "à qualifier" } as const)[q.nature];
     return q.rubrique ? `${nature} ${q.rubrique}` : nature;
   };
+  const ficheSciIndisponible = sciIr ? raisonFicheSciIndisponible({ annee, anneeCouverte: Boolean(millesime2072(annee)), bien, recap }) : null;
+  const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
+  // Relecture du 29/11 : un couple marié ou pacsé fait une seule 2044 ; la fiche du foyer réunit ses détenteurs, sur confirmation.
+  const proposerFoyer = ficheIndisponible === MESSAGE_PLUSIEURS_PROPRIETAIRES && raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, foyer: true, nbDetenteurs: cadreFiscal.detenteurs.length, recap }) === null;
   const lotsMeubles=lots.filter(l=>exercices.get(l.id)?.periodes.some(p=>p.regime==='meuble'));
   const recettes = recap.rubriques.filter((r) => r.sens === "recette");
   const charges = recap.rubriques.filter((r) => r.sens === "depense");
@@ -314,6 +289,9 @@ export async function RecapitulatifFiscal(props: {
         </div>
       )}
 
+      {sciIr && <p role="status" className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
+        {sciIr.nom} est une SCI à l’impôt sur le revenu : la société dépose la déclaration n° 2072 (en ligne), et chaque associé reporte sa part sur sa propre déclaration. Les rubriques ci-dessous, numérotées comme la déclaration n° 2044, alimentent les lignes de la 2072 ; la fiche SCI donne la correspondance.
+      </p>}
       {/* Recettes en vert, charges en neutre : la couleur dit ce qu'on compte
           (24/09 — `.kpi.or` et `.kpi.bleu` rendaient la même tuile). */}
       <div className="grid gap-3.5 sm:grid-cols-3">
@@ -348,14 +326,19 @@ export async function RecapitulatifFiscal(props: {
 
       {/* Indivision : les montants se déclarent à la quote-part de détention
           (les tantièmes de copropriété restent informatifs, jamais une clé) */}
-      {recap.ventile && (
+      {recap.ventile && (sciIr ? (
+        <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
+          La société ne détient pas un ou plusieurs lots en entier : la colonne « votre
+          quote-part » applique sa part à chaque rubrique. La fiche SCI ne traite pas ce cas.
+        </p>
+      ) : (
         <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
           Un ou plusieurs lots sont détenus en indivision : la colonne « votre
           quote-part » applique votre pourcentage de détention à chaque
           rubrique — c&apos;est elle qui se recopie sur votre 2044, chaque
           indivisaire déclarant sa part.
         </p>
-      )}
+      ))}
 
       {/* Lot(s) meublé(s) : BIC, hors récapitulatif — gestion complète maintenue */}
       {recap.meuble.nbEcritures > 0 && (
@@ -473,7 +456,25 @@ export async function RecapitulatifFiscal(props: {
       {!anneeVide && <section className="loc-carte space-y-3">
         <h2 className="text-lg">3. Conserver le récapitulatif</h2>
         <p className="text-sm text-muted-foreground">Exportez les mêmes montants confirmés et alertes que ceux affichés. Les rubriques à compléter restent vides. Ce fichier daté ne remplace aucun export antérieur.</p>
-        <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee))}`}>Exporter les montants (CSV)</a>
+        {/* Décision du dirigeant du 29/11/2026 (« propose les exports 2044 ») : la SCI à l'impôt sur le revenu a le même export de
+            montants, avec une ligne qui dit à quoi servent ses rubriques ; sa fiche reste la fiche SCI (2072-S). */}
+        <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee, sciIr ? { societe: [sciIr.prenom, sciIr.nom].filter(Boolean).join(" ") } : {}))}`}>Exporter les montants (CSV)</a>
+        {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
+        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
+          <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
+          {ficheIndisponible && proposerFoyer
+            ? <form data-saisie-libre method="get" action={`${base}/comptabilite/fiscal/fiche-2044`} className="space-y-2">
+              <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
+              <input type="hidden" name="annee" value={annee} />
+              <input type="hidden" name="foyer" value="oui" />
+              <label className="flex gap-2 text-sm"><input type="checkbox" required className="mt-1 size-4" />{cadreFiscal.detenteurs.map(p => [p.prenom, p.nom].filter(Boolean).join(" ")).join(" et ")} forment un seul foyer fiscal (une seule déclaration de revenus).</label>
+              <button type="submit" className="btn-secondaire inline-flex min-h-11">Télécharger la fiche 2044 du foyer</button>
+            </form>
+            : ficheIndisponible
+            ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
+            : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : Gerimmo ne dépose rien.</p>
+              <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}
+        </div>}
       </section>}
       {preparation}
       <details className="loc-carte space-y-3"><summary className="min-h-11 cursor-pointer font-medium">Références fiscales et limites de cette aide</summary>
@@ -499,7 +500,7 @@ function TableauRubriques({
 }: {
   titre: string;
   description: string;
-  rubriques: ReturnType<typeof recapitulatifFiscal>["rubriques"];
+  rubriques: RubriqueFiscale[];
   ventile: boolean;
   justificatifs: Awaited<ReturnType<typeof lireJustificatifs2044>>;
   nomsLots: Map<string, string>;

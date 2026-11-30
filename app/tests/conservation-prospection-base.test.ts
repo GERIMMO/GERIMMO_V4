@@ -880,7 +880,11 @@ describe.skipIf(!url)("conservation et prospection (avec base)", () => {
     expect(archive.factures.map((f) => f.stripe_facture)).toEqual(["in_b2_ancienne", "in_b2_recente"]);
     // Le début archivé est le jour de Paris de la facture (recu_le est un instant) : entre 22 h et minuit UTC, current_date
     // est encore la veille et ce test tombait (CI du 02/11 à 23 h 46 UTC).
-    expect(archive.debut).toBe((await un<{ d: string }>("select ((now() at time zone 'Europe/Paris')::date - make_interval(months => 8))::date::text as d")).d);
+    // 29/11/2026 : l'attendu se calcule sur le MÊME instant que la facture (now() - 8 mois), puis se lit à Paris. L'ancien
+    // calcul (jour de Paris d'aujourd'hui, moins 8 mois) tombait encore de 22 h à 23 h UTC tout l'hiver : huit mois plus tôt,
+    // Paris est à l'heure d'été, et l'instant de la facture y est déjà le lendemain (constaté le 29/11 à 22 h 12 UTC :
+    // « 2026-03-30 » reçu, « 2026-03-29 » attendu).
+    expect(archive.debut).toBe((await un<{ d: string }>("select ((now() - interval '8 months') at time zone 'Europe/Paris')::date::text as d")).d);
     // L'espace effacé, l'archive porte les références : le journal reprend sa durée de six mois.
     await db.query("delete from public.abonnements where organization_id = $1", [espace]);
     await purge();

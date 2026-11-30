@@ -32,6 +32,13 @@ if (url && (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname)
   throw new Error("Base locale fictive gerimmo_ci_… obligatoire.");
 }
 const COLONNE = "vente_particuliers_sans_mediateur_le";
+// 29/11/2026 : la migration 20261129130000 (lecture d'un DPE auprès de l'ADEME) ajoute deux clés à la liste fermée. Ce
+// fichier éprouve la migration du 24/11 SEULE : celle de l'ADEME est défaite dans la transaction (son retour se joue avant
+// celui-ci, comme l'écrit le LISEZ-MOI), et les clés sont les vingt-six de la migration du 24/11.
+// tests/identite-prestataire-ademe-base.test.ts tient les deux clés de l'ADEME.
+const ADEME = "20261129130000_identite_prestataire_ademe";
+const RETOUR_ADEME = readFileSync(`supabase/retours-arriere/${ADEME}.retour.sql`, "utf8").replace(/^select public\.fermer_fonctions_a_anon\(\);$/m, "");
+const CLES = Object.keys(CHAMPS_EDITEUR).filter((k) => !["localisationAdeme", "coordonneesAdeme"].includes(k));
 
 describe("type de vendeur et vente sans médiateur — manifeste et droits (sans base)", () => {
   it("la migration est au manifeste une seule fois, après celles des réglages de l'identité, avec son retour listé et son test en série", () => {
@@ -57,7 +64,8 @@ describe("type de vendeur et vente sans médiateur — manifeste et droits (sans
       // Reprise de la relecture de la fusion (X-01, 25/11) : marque « entrée après la signature » à la nouvelle signature.
       "20261125154000_bail_epoux_pacses_marque_a_la_nouvelle_signature.sql",
     ]);
-    expect(suivantes.filter((m) => /supervision_identite/.test(readFileSync(`supabase/migrations/${m}`, "utf8")))).toEqual([]);
+    // 29/11/2026 : seule la migration de l'ADEME touche ensuite la table de l'identité (deux clés de plus dans la liste).
+    expect(suivantes.filter((m) => /supervision_identite/.test(readFileSync(`supabase/migrations/${m}`, "utf8")))).toEqual([`${ADEME}.sql`]);
     expect(manifeste[manifeste.indexOf(`${NOM}.sql`) - 1]).toBe("20261125105000_archive_compte_apres_client_stripe.sql");
     for (const avant of ["20261019123000_identite_editeur_prestataires.sql", "20261022210326_reglage_blocage_souscription_identite.sql", "20261114001320_ouverture_souscriptions_payantes.sql"]) {
       expect(manifeste.indexOf(`${NOM}.sql`), avant).toBeGreaterThan(manifeste.indexOf(avant));
@@ -82,7 +90,7 @@ describe("type de vendeur et vente sans médiateur — manifeste et droits (sans
 
   it("la liste fermée de la base est exactement celle des clés du formulaire, dans son ordre ; les deux valeurs admises sont celles du code", () => {
     const listes = [...MIGRATION.matchAll(/array\[([^\]]+)\]::text\[\]/g)].map((m) => [...m[1].matchAll(/'([A-Za-z]+)'/g)].map((c) => c[1]));
-    expect(listes).toEqual([Object.keys(CHAMPS_EDITEUR)]);
+    expect(listes).toEqual([CLES]);
     expect([...MIGRATION.matchAll(/in \('([a-z_]+)', '([a-z_]+)'\)/g)].map((m) => [m[1], m[2]])).toEqual([Object.keys(TYPES_VENDEUR)]);
   });
 });
@@ -93,6 +101,7 @@ describe.skipIf(!url)("type de vendeur et vente sans médiateur (avec base)", ()
   let compte: string;
   beforeAll(async () => {
     db = new Client({ connectionString: url }); await db.connect(); await db.query("begin");
+    await db.query(RETOUR_ADEME);
     const users = await db.query(`insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
       select gen_random_uuid(),'authenticated','authenticated','t4r-'||gen_random_uuid()||'@example.invalid','x',now(),'{}','{}'
       from generate_series(1,2) returning id,email`);
@@ -208,10 +217,10 @@ describe.skipIf(!url)("type de vendeur et vente sans médiateur (avec base)", ()
     // La liste reste fermée : une clé inconnue est toujours refusée.
     expect(await echec(() => ecrire("valeurs = valeurs || '{\"typeDeVendeur\":\"personne_morale\"}'::jsonb"))).toMatch(/^23514 .*identite_champs_connus/);
     // Ce que le formulaire écrit — toutes ses clés, vides — passe.
-    expect((await ecrire("valeurs = $1::jsonb", [JSON.stringify(Object.fromEntries(Object.keys(CHAMPS_EDITEUR).map((k) => [k, null])))])).rowCount).toBe(1);
+    expect((await ecrire("valeurs = $1::jsonb", [JSON.stringify(Object.fromEntries(CLES.map((k) => [k, null])))])).rowCount).toBe(1);
     await systeme();
     const def = (await db.query("select pg_get_constraintdef(oid) as d from pg_constraint where conrelid='public.supervision_identite'::regclass and conname='identite_champs_connus'")).rows[0].d as string;
-    expect([...def.matchAll(/'([A-Za-z]+)'::text/g)].map((m) => m[1])).toEqual(Object.keys(CHAMPS_EDITEUR));
+    expect([...def.matchAll(/'([A-Za-z]+)'::text/g)].map((m) => m[1])).toEqual(CLES);
   });
 
   it("la migration se rejoue sans effet ; le retour retire colonne, déclencheur, clé et contraintes sans toucher aux autres faits, se rejoue ; la marche avant redonne le même état", async () => {

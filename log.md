@@ -8710,3 +8710,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Essai de fusion à blanc des trois PR (#367, #377, #378) : 583 migrations dans l'ordre, retours du lot verts.
 - Message de corrections : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Quatrième relecture ».
 
+## [2026-11-30] decision | « Attendons la fin des correction pour tout publier »
+
+- Aucune publication avant la fin des corrections de Codex sur les PR #378 et #367 et leur relecture ; publication
+  groupée ensuite.
+- État au 30/11, 1 h 30 (Paris) : PR #377 verte sur sa tête `8ad369f6` ; `main` verte sur `02b219bd` à la troisième
+  tentative (les deux premières : port occupé, puis test sensible à l'heure — deux fragilités corrigées dans la PR #377).
+

@@ -253,4 +253,10 @@ mot pour mot :
   début des cinq étapes navigateur de `ci.yml`). **Écart** : la branche à part n'a pas pu être poussée — la session de
   Claude ne peut pousser que sur sa propre branche ; la correction est donc dans la PR #377, en attendant une
   autorisation explicite du dirigeant pour une branche et une PR séparées.
+- **Publication, 30/11**, texte reçu mot pour mot : « Attendons la fin des correction pour tout publier », en réponse au
+  bilan « Tout est vert : la PR #377 sur sa version courante, et la branche principale » et à la liste des décisions en
+  attente. Conséquences : aucune publication tant que Codex n'a pas corrigé les PR #378 et #367 (quatrième relecture) et
+  qu'elles n'ont pas été relues ; publication groupée ensuite (PR #377, #367, #378, puis #375 et #366 selon le plan). La
+  correction du contrôle automatique reste dans la PR #377 en attendant ; la vérification automatique des DPE n'est pas
+  décidée.
 

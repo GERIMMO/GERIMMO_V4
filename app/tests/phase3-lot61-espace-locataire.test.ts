@@ -259,7 +259,7 @@ describe("Mes paiements : historique et dette", () => {
     banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2999-11-28", loyer_hc: 650, charges: 50 }], mon_bail_locataire: [{ ...bail, jour_echeance: 28 }] };
     const texte = texteDe(await rendre(PageLoyers));
     expect(texte).not.toContain("loyers échus");
-    expect(texte).toContain("400,00 €");
+    expect(texte).toContain("Il reste 400,00 € à régler sur vos loyers et charges appelés.");
     expect(texte).toContain("Déjà reçu pour cette échéance : 300,00 €.");
     expect(texte).not.toContain("Demander un plan de paiement");
   });

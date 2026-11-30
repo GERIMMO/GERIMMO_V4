@@ -145,6 +145,7 @@ export default async function PagePaiementsLocataire(
   const moisLong = (d: string) =>
     new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
   const prochaine = sommesEchues[0] ?? lignesLoyer.find(l => l.statut === "attendu");
+  const partielNonEchu = prochaine?.statut === "partiel" && !termeLocataireEnRetard(prochaine, jour);
   const forfait = bail?.charges_mode === "forfait";
   // Lot 61 : le premier mois affiché est postérieur au mois de début du bail (comparaison de « AAAA-MM »).
   const historiqueCommenceApresLeBail =
@@ -240,9 +241,15 @@ export default async function PagePaiementsLocataire(
                 {/* Le RESTE dû, comme sur l'accueil : les deux écrans
                     affichaient deux montants différents dès qu'un mois était
                     partiellement couvert. */}
-                <p className="montant font-heading text-3xl text-[var(--encre)]">
-                  {eur(Number(prochaine.montant_du) - Number(prochaine.montant_couvert))}
-                </p>
+                {partielNonEchu ? (
+                  <p className="text-sm">
+                    Il reste <strong className="montant font-heading text-3xl text-[var(--encre)]">{eur(Number(prochaine.montant_du) - Number(prochaine.montant_couvert))}</strong> à régler sur vos loyers et charges appelés.
+                  </p>
+                ) : (
+                  <p className="montant font-heading text-3xl text-[var(--encre)]">
+                    {eur(Number(prochaine.montant_du) - Number(prochaine.montant_couvert))}
+                  </p>
+                )}
                 <p className="mt-1 text-[13px] text-muted-foreground">
                   {eur(Number(prochaine.loyer_hc ?? bail.loyer_hc ?? 0))} de loyer +{" "}
                   {eur(Number(prochaine.charges ?? bail.charges ?? 0))} de{" "}

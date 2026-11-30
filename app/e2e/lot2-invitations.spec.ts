@@ -178,7 +178,8 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await db.query("update bail_personnes set date_depart=aujourdhui_paris()-70 where bail_id=$1 and person_id=$2", [bail,person]);
   await db.query("update memberships set status='active' where account_id=$1 and organization_id=$2 and role='locataire'", [target,org]);
   const lotSuivant = (await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement suivant fictif','disponible') returning id", [org,bien])).rows[0].id;
-  await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'nu','brouillon',aujourdhui_paris()+15,600,40)", [org,lotSuivant,person]);
+  const bailSuivant = (await db.query(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges)
+    values($1,$2,$3,'nu','brouillon',aujourdhui_paris()+15,450,50) returning id`, [org,lotSuivant,person])).rows[0].id;
   await t.goto(`/locataire/${org}`);
   await expect(t.getByRole('heading',{name:'Votre bail n’est pas encore actif'})).toBeVisible();
   await captures(t, 'attente-nouveau-bail-apres-depart', (nom) => info.outputPath(nom));
@@ -193,6 +194,7 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
 
   // Un dossier sorti et un bail actif coexistent. Les trois écrans doivent
   // exclure les 640 € postérieurs à la solidarité et les lignes au décompte.
+  await db.query('begin');
   const ancienLot = (await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Ancien logement fictif','loue') returning id", [org,bien])).rows[0].id;
   const ancienBail = (await db.query(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges)
     values($1,$2,$3,'colocation','actif',aujourdhui_paris()-180,600,40) returning id`, [org,ancienLot,titulaire])).rows[0].id;
@@ -201,11 +203,12 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
     select $1,$2,(date_trunc('month',aujourdhui_paris())-n*interval '1 month')::date,aujourdhui_paris()-n,600,40,640
     from generate_series(1,3) n`, [org,ancienBail]);
-  const bailActif = (await db.query(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges)
-    values($1,$2,$3,'nu','actif',aujourdhui_paris()-30,450,50) returning id`, [org,lotSuivant,person])).rows[0].id;
+  await db.query("update baux set etat='actif',date_debut=aujourdhui_paris()-30 where id=$1", [bailSuivant]);
   await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
     values($1,$2,date_trunc('month',aujourdhui_paris())::date,aujourdhui_paris()-1,450,50,500),
-          ($1,$2,(date_trunc('month',aujourdhui_paris())+interval '1 month')::date,aujourdhui_paris()+15,450,50,500)`, [org,bailActif]);
+          ($1,$2,(date_trunc('month',aujourdhui_paris())+interval '1 month')::date,aujourdhui_paris()+15,450,50,500)`, [org,bailSuivant]);
+  await db.query("update lots set etat=etat_location_du_lot(id) where id=$1", [lotSuivant]);
+  await db.query('commit');
   const total = /1\s*780,00\s*€/;
   const montantNonBorne = /2\s*420,00\s*€/;
   await t.goto(`/locataire/${org}`);

@@ -18,6 +18,20 @@ describe("sansJargon", () => {
     );
   });
 
+  it("retire aussi les références d'annexe, qui commencent par une lettre (audit des gestes du 30/11, P-4)", () => {
+    expect(sansJargon("Un profil ne se publie qu'avec un SIRET vérifié (RM-A1.9)")).toBe("Un profil ne se publie qu'avec un SIRET vérifié");
+    expect(sansJargon("Motif obligatoire (RM-A6.6).")).toBe("Motif obligatoire");
+    expect(sansJargon("Qualification impossible [RM-A5.1] : choisissez une imputation")).toBe("Qualification impossible : choisissez une imputation");
+    expect(sansJargon("Annexe en minuscules (rm-a1.11)")).toBe("Annexe en minuscules");
+    expect(sansJargon("(RM-A2.6)")).toBe("Une erreur est survenue.");
+  });
+
+  it("ne retire que la référence entre parenthèses ou crochets, pas un mot qui lui ressemble", () => {
+    // Hors parenthèses, « RM-… » n'est pas une référence posée par la base : la phrase reste entière.
+    expect(sansJargon("Le formulaire RM-A est attendu")).toBe("Le formulaire RM-A est attendu");
+    expect(sansJargon("Voir la règle (annexe A1.9)")).toBe("Voir la règle (annexe A1.9)");
+  });
+
   it("laisse intact un message sans référence", () => {
     const m = "La somme des quote-parts dépasserait 100 %";
     expect(sansJargon(m)).toBe(m);

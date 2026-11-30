@@ -8785,3 +8785,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   et journal. Aucune migration ; rien n'est fusionné ni publié.
 - Décisions en attente rappelées au dirigeant : révision d'un logement F ou G à bail ancien ; année de 360 jours en
   meublé ; fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.
+
+## [2026-11-30] decision | « Fusionne la 380 » — PR #380 fusionnée
+
+- PR #380 (formulations corrigées d'après les réponses du juriste et de l'expert-comptable) fusionnée dans `main` en un
+  seul commit (`e1469460`), contrôle automatique vert au premier passage sur sa tête `a8e6d985`. Aucune migration ; rien
+  n'est publié.
+- La branche de travail repart de `main`.

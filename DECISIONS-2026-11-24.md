@@ -274,4 +274,7 @@ mot pour mot :
   branche principale ». PR ouverte depuis `claude/inspiring-faraday-nz2i4q` : formulations issues des réponses du juriste
   et de l'expert-comptable, relecture des textes officiels, cinquième relecture des PR de Codex. Aucune migration. Rien
   n'est fusionné ni publié par cette ouverture.
+- **Fusion de la PR #380, 30/11**, texte reçu mot pour mot : « Fusionne la 380 », en réponse à « Le contrôle automatique de
+  la PR #380 est vert au premier passage […] Elle attend votre « Fusionne la 380 » ». Fusionnée en un seul commit sur
+  `main` (`e1469460`, tête `a8e6d985`, contrôle automatique vert sur cette tête). Aucune migration. Rien n'est publié.
 

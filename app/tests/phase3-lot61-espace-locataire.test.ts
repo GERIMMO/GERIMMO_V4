@@ -110,6 +110,7 @@ vi.mock("@/lib/espace", () => ({
 }));
 
 import PageLoyers from "@/app/locataire/[orgId]/loyers/page";
+import PageAttestation from "@/app/attestation-loyer/[orgId]/page";
 import PageFaq from "@/app/locataire/[orgId]/faq/page";
 import PageDemandes from "@/app/locataire/[orgId]/demandes/page";
 import PageReleves from "@/app/locataire/[orgId]/releves/page";
@@ -127,7 +128,7 @@ const sansCommentaires = (source: string) => source.replace(/\{\/\*[\s\S]*?\*\/\
 const props = { params: Promise.resolve({ orgId: ORG }), searchParams: Promise.resolve({}) } as never;
 const rendre = async (page: (p: never) => Promise<unknown>) => renderToStaticMarkup((await page(props)) as never);
 const bail = { bail_id: "bail", etat: "actif", type: "nu", date_debut: "2026-10-01", loyer_hc: 650, charges: 50, document_signe: null, lot_nom: "Lot 1" };
-const novembre = { periode: "2026-11-01", montant_du: 700, montant_couvert: 300, statut: "partiel", quittance_id: "q-nov" };
+const novembre = { bail_id: bail.bail_id, periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 700, montant_couvert: 300, statut: "partiel", quittance_id: "q-nov" };
 
 beforeEach(() => {
   banc.donnees = {};
@@ -255,10 +256,69 @@ describe("Mes paiements : historique et dette", () => {
   });
   it("reprise (M3) : un terme PAS ENCORE ÉCHU payé en partie n'est plus dit « échu »", async () => {
     // « partiel » se dit en base dès qu'un versement entame le terme, que son échéance soit passée ou non.
-    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, loyer_hc: 650, charges: 50 }], mon_bail_locataire: [{ ...bail, jour_echeance: 28 }] };
+    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2999-11-28", loyer_hc: 650, charges: 50 }], mon_bail_locataire: [{ ...bail, jour_echeance: 28 }] };
     const texte = texteDe(await rendre(PageLoyers));
     expect(texte).not.toContain("loyers échus");
-    expect(texte).toContain("Il reste 400,00 € à régler sur vos loyers et charges appelés.");
+    expect(texte).toContain("400,00 €");
+    expect(texte).toContain("Déjà reçu pour cette échéance : 300,00 €.");
+    expect(texte).not.toContain("Demander un plan de paiement");
+  });
+});
+
+describe("Paiements après un départ individuel", () => {
+  const septembre = { ...novembre, bail_id: "bail-quitte", periode: "2026-09-01", date_echeance: "2026-09-05", montant_du: 640, montant_couvert: 0, quittance_id: null };
+  const moisPaye = { ...novembre, montant_couvert: 700, statut: "paye" };
+
+  it("une période de solidarité à vérifier interdit l’attestation et l’état à jour", async () => {
+    banc.donnees = { mon_echeancier_locataire: [{ ...septembre, statut: "solidarite_a_verifier" }, moisPaye], mon_bail_locataire: [bail] };
+    const paiements = await rendre(PageLoyers);
+    expect(texteDe(paiements)).toMatch(/640,00 € à vérifier/);
+    expect(texteDe(paiements)).not.toContain("Tous vos loyers sont à jour");
+    expect(paiements).not.toContain(`href="/attestation-loyer/${ORG}"`);
+    const attestation = texteDe(await rendre(PageAttestation));
+    expect(attestation).toContain("Attestation indisponible");
+    expect(attestation).toContain("solidarité");
+    expect(attestation).not.toContain("est à jour du paiement");
+  });
+
+  it("une période entièrement postérieure à la solidarité laisse attester le seul bail occupé qui est soldé", async () => {
+    const aoutPaye = { ...septembre, periode: "2026-08-01", statut: "paye", montant_couvert: 640 };
+    banc.donnees = { mon_echeancier_locataire: [aoutPaye, { ...septembre, statut: "hors_engagement" }, moisPaye], mon_bail_locataire: [bail] };
+    const paiements = await rendre(PageLoyers);
+    expect(paiements).toContain(`href="/attestation-loyer/${ORG}"`);
+    const attestation = texteDe(await rendre(PageAttestation));
+    expect(attestation).toContain("est à jour du paiement");
+    expect(attestation).toContain("1 mois");
+    expect(attestation).not.toContain("août");
+  });
+
+  it("montre la dette historique sans proposer de plan ni afficher les montants du plan de l’ancien bail", async () => {
+    banc.donnees = {
+      mon_depart_individuel_locataire: true,
+      mon_echeancier_locataire: [{ ...septembre, statut: "impaye" }],
+      mon_plan_apurement: [{ bail_id: "bail-quitte", plan_id: "plan", etat: "actif", dette_initiale: 2560, dette_restante: 2560, acompte: 0, mensualite: 640, nombre_tranches: 4, date_arrete: "2026-11-25", tranches: [] }],
+    };
+    const texte = texteDe(await rendre(PageLoyers));
+    expect(texte).toContain("640,00 €");
+    expect(texte).not.toContain("2 560,00 €");
+    expect(texte).not.toContain("Mon plan de paiement");
+    expect(texte).not.toContain("Demander un plan de paiement");
+  });
+
+  it("la demande de plan ne porte que sur le reste réellement échu du bail occupé", async () => {
+    banc.donnees = {
+      mon_bail_locataire: [bail],
+      mon_echeancier_locataire: [
+        { ...septembre, date_echeance: "2025-09-05", statut: "impaye" },
+        { ...novembre, date_echeance: "2025-11-05", montant_du: 500, montant_couvert: 0, statut: "impaye" },
+        { ...novembre, date_echeance: "2999-12-05", montant_du: 640, montant_couvert: 300, statut: "partiel" },
+      ],
+    };
+    const texte = texteDe(await rendre(PageLoyers));
+    expect(texte).toMatch(/Il reste 500,00 € à régler/);
+    expect(texte).not.toMatch(/Il reste 1\s*480,00 € à régler/);
+    banc.donnees.mon_echeancier_locataire = [{ ...septembre, statut: "impaye" }, moisPaye];
+    expect(texteDe(await rendre(PageLoyers))).not.toContain("Demander un plan de paiement");
   });
 });
 

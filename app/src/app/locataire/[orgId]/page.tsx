@@ -376,7 +376,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
           <section className="loc-carte"><LectureImpossible quoi="votre dépôt de garantie" /></section>
         ) : restitution ? (
           <CarteDepotGarantie orgId={orgId} restitution={restitution} classeCarte={CARTE_KPI} classeLien={LIEN_ETIRE} />
-        ) : !eSoldeHistorique && !eEcheancier && !prochaine && (
+        ) : !eSoldeHistorique && !eEcheancier && !prochaine && totalAVerifier === 0 && (
           <p className="text-sm text-muted-foreground">Rien à régler pour l&apos;instant.</p>
         )}
       </div>
@@ -577,7 +577,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               <div className="mt-2">
                 <LectureImpossible quoi="votre dépôt de garantie" />
               </div>
-            ) : (
+            ) : totalAVerifier === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
                 Rien à régler pour l&apos;instant.
               </p>

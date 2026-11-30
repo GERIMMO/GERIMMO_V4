@@ -44,8 +44,8 @@ import { afficherToast } from "@/components/ui/toast";
 import { ETATS_LOT, formaterSurface } from "@/lib/parc";
 import { identiteLot } from "@/lib/identite-lot";
 import { totalLoyerAffiche } from "@/lib/total-loyer-affiche";
-import { TYPES_BAIL, ETATS_BAIL, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
-import { TYPES_DOCUMENT, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
+import { TYPES_BAIL, ETATS_BAIL, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
+import { TYPES_DOCUMENT, aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { regrouperDocumentsLot } from "@/lib/documents-lot";
 import { CATEGORIES_INCIDENT } from "@/lib/incidents";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
@@ -198,6 +198,11 @@ export function SuiviLotProprietaire({ orgId, lotId, rubrique, lectureSeule = fa
 
 type Onglet = "resume" | "documents" | "compta" | "historique";
 
+export function impayesFenetreLocataire(termes: readonly TermeLocataire[], jour: string) {
+  const retards = termes.filter(terme => termeLocataireEnRetard(terme, jour));
+  return { montant: soldeDesTermesLocataire(retards), nombre: retards.length };
+}
+
 function FenetreLot({
   orgId,
   lotId,
@@ -254,12 +259,11 @@ function FenetreLot({
   const locataire = fiche?.portee === "locataire";
   const termesLocataire = echeancier?.donnees ?? null;
   const soldeAVerifier = termesLocataire ? soldeDesTermesLocataire(termesLocataire, termeSolidariteAVerifier) : 0;
+  const retardsLocataire = termesLocataire ? impayesFenetreLocataire(termesLocataire, aujourdhuiParis()) : null;
   const impaye = locataire
-    ? termesLocataire && soldeDesTermesLocataire(termesLocataire)
+    ? retardsLocataire?.montant ?? null
     : Number(fiche?.impaye_echu ?? 0);
-  const termesImpayes = locataire
-    ? (termesLocataire ?? []).filter(termeLocataireARegler).length
-    : fiche?.termes_impayes ?? 0;
+  const termesImpayes = locataire ? retardsLocataire?.nombre ?? 0 : fiche?.termes_impayes ?? 0;
   const ficheComplete = !fiche
     ? null
     : locataire
@@ -421,8 +425,7 @@ function EnteteLot({
               {impaye !== null && (impaye > 0 ? (
                 <Pastille ton="alerte">Impayé {eur(impaye)}</Pastille>
               ) : soldeAVerifier === 0 && (
-                fiche.bail_id &&
-                (fiche.bail_etat === "actif" || fiche.bail_etat === "preavis") &&
+                (locataire || (fiche.bail_id && (fiche.bail_etat === "actif" || fiche.bail_etat === "preavis"))) &&
                 <Pastille ton="ok">Aucun impayé échu</Pastille>
               ))}
               {soldeAVerifier > 0 && <Pastille ton="neutre">Période de solidarité à vérifier</Pastille>}

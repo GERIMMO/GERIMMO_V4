@@ -64,7 +64,20 @@ begin
     ('public.mon_lot_locataire(uuid)', $avant$and b.etat in ('actif','preavis')
     and (b.locataire_principal$avant$, $apres$and b.etat in ('actif','preavis')
     and public.occupant_bail_incident(p_org, b.id)
-    and (b.locataire_principal$apres$)
+    and (b.locataire_principal$apres$),
+    ('public.mon_bail_locataire(uuid)', $avant$order by b.created_at desc;$avant$, $apres$order by b.created_at desc, b.id desc;$apres$),
+    ('public.mon_lot_locataire(uuid)', $avant$order by b.created_at desc
+  limit 1;$avant$, $apres$order by b.created_at desc, b.id desc
+  limit 1;$apres$),
+    ('public.demander_plan_apurement(uuid,text)', $avant$  select b.id into v_bail from public.baux b where b.organization_id = p_org and b.etat in ('actif','preavis')
+    and (b.locataire_principal = v_person or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = v_person and bp.role = 'colocataire'))
+    order by b.created_at desc limit 1;$avant$, $apres$  select b.bail_id into v_bail from public.mon_bail_locataire(p_org) b limit 1;$apres$),
+    ('public.mon_plan_apurement(uuid)', $avant$  where p.organization_id = p_org and public.verifier_locataire_du_bail(p_org, p.bail_id)
+  order by$avant$, $apres$  where p.organization_id = p_org and public.verifier_locataire_du_bail(p_org, p.bail_id)
+    and p.bail_id = (select b.bail_id from public.mon_bail_locataire(p_org) b limit 1)
+  order by$apres$),
+    ('public.ma_demande_plan_apurement(uuid)', $avant$    where a.organization_id = p_org and a.type = 'plan_apurement_demande' and a.statut = 'ouverte' and public.verifier_locataire_du_bail(p_org, b.id));$avant$, $apres$    where a.organization_id = p_org and a.type = 'plan_apurement_demande' and a.statut = 'ouverte' and public.verifier_locataire_du_bail(p_org, b.id)
+      and b.id = (select c.bail_id from public.mon_bail_locataire(p_org) c limit 1));$apres$)
   ) as lectures(signature, de, vers)
   loop
     if to_regprocedure(lecture.signature) is null then
@@ -77,6 +90,28 @@ begin
     end if;
     execute replace(definition,lecture.de,lecture.vers);
   end loop;
+
+  -- Les lecteurs ont besoin de l’échéance effective et du bail de chaque terme.
+  -- Les huit colonnes historiques et leurs contrôles sont conservés.
+  if position('charges numeric, prorata boolean, bail_id uuid, date_echeance date)' in pg_get_functiondef('public.mon_echeancier_locataire(uuid)'::regprocedure)) = 0 then
+    definition := pg_get_functiondef('public.mon_echeancier_locataire(uuid)'::regprocedure);
+    for lecture in select * from (values
+      ($de$charges numeric, prorata boolean)$de$, $vers$charges numeric, prorata boolean, bail_id uuid, date_echeance date)$vers$),
+      ($de$a.loyer_hc, a.charges, coalesce(a.prorata, false)
+  from public.baux b$de$, $vers$a.loyer_hc, a.charges, coalesce(a.prorata, false), b.id, e.date_echeance
+  from public.baux b$vers$)
+    ) as colonnes(de, vers)
+    loop
+      if length(definition)-length(replace(definition,lecture.de,'')) <> length(lecture.de) then
+        raise exception 'Colonnes de l’échéancier locataire inattendues';
+      end if;
+      definition := replace(definition,lecture.de,lecture.vers);
+    end loop;
+    drop function public.mon_echeancier_locataire(uuid);
+    execute definition;
+    revoke all on function public.mon_echeancier_locataire(uuid) from public, anon;
+    grant execute on function public.mon_echeancier_locataire(uuid) to authenticated, service_role;
+  end if;
 end $lectures$;
 
 create or replace function public.mon_reste_du_historique_locataire(p_org uuid)

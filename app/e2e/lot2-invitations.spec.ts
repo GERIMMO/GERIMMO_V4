@@ -206,7 +206,7 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await db.query("update baux set etat='actif',date_debut=aujourdhui_paris()-30 where id=$1", [bailSuivant]);
   await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
     values($1,$2,date_trunc('month',aujourdhui_paris())::date,aujourdhui_paris()-1,450,50,500),
-          ($1,$2,(date_trunc('month',aujourdhui_paris())+interval '1 month')::date,aujourdhui_paris()+15,450,50,500)`, [org,bailSuivant]);
+          ($1,$2,(date_trunc('month',aujourdhui_paris())+interval '1 month')::date,aujourdhui_paris()+15,600,40,640)`, [org,bailSuivant]);
   await db.query("update lots set etat=etat_location_du_lot(id) where id=$1", [lotSuivant]);
   await db.query('commit');
   const total = /1\s*780,00\s*€/;
@@ -218,6 +218,11 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await t.goto(`/locataire/${org}/loyers`);
   await expect(t.getByText(total).first()).toBeVisible();
   await expect(t.getByText(montantNonBorne)).toHaveCount(0);
+  const planActuel = t.locator('#plan-apurement');
+  await expect(planActuel).toContainText(/Il reste 500,00\s*€ à régler/);
+  await expect(planActuel).not.toContainText(total);
+  await planActuel.getByRole('button',{name:'Demander un plan de paiement'}).click();
+  await expect(planActuel.getByRole('button',{name:'Envoyer la demande'})).toBeVisible();
   await captures(t, 'solde-paiements-deux-baux', (nom) => info.outputPath(nom));
   await t.goto(`/locataire/${org}/logement`);
   await t.getByRole('button',{name:/Tout mon logement/}).click();
@@ -229,6 +234,37 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await expect(loyers.getByText(/1\s*920,00\s*€/)).toHaveCount(0);
   await expect(loyers.getByText(montantNonBorne)).toHaveCount(0);
   await captures(t, 'solde-logement-deux-baux', (nom) => info.outputPath(nom));
+
+  // Deux anciens loyers réglés, puis un troisième qui chevauche la fin.
+  // Le bail occupé est soldé pour toutes ses échéances déjà arrivées.
+  await db.query(`update bail_personnes set date_solidarite_fin=(date_trunc('month',aujourdhui_paris())-interval '1 month')::date+14
+    where bail_id=$1 and person_id=$2`, [ancienBail,person]);
+  await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement)
+    values($1,$2,1280,aujourdhui_paris()),($1,$3,500,aujourdhui_paris())`, [org,ancienBail,bailSuivant]);
+  await t.goto(`/locataire/${org}/loyers`);
+  await expect(t.getByText(/640,00\s*€ à vérifier pour les périodes/)).toBeVisible();
+  await expect(t.getByText(/Tous vos loyers sont à jour/)).toHaveCount(0);
+  await expect(t.getByRole('link',{name:'Attestation de bon paiement'})).toHaveCount(0);
+  await expect(t.getByRole('button',{name:'Demander un plan de paiement'})).toHaveCount(0);
+  await captures(t, 'paiements-solidarite-a-verifier', (nom) => info.outputPath(nom));
+  await t.goto(`/attestation-loyer/${org}`);
+  await expect(t.getByText(/Attestation indisponible/)).toBeVisible();
+  await expect(t.getByText(/est à jour du paiement/)).toHaveCount(0);
+  await captures(t, 'attestation-solidarite-a-verifier', (nom) => info.outputPath(nom));
+
+  await db.query(`update bail_personnes set date_solidarite_fin=(date_trunc('month',aujourdhui_paris())-interval '1 month 1 day')::date
+    where bail_id=$1 and person_id=$2`, [ancienBail,person]);
+  await t.goto(`/locataire/${org}/loyers`);
+  await expect(t.getByRole('link',{name:'Attestation de bon paiement'})).toBeVisible();
+  await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement)
+    values($1,$2,300,aujourdhui_paris())`, [org,bailSuivant]);
+  await t.goto(`/locataire/${org}/logement`);
+  await t.getByRole('button',{name:/Tout mon logement/}).click();
+  await expect(loyers.getByText('Aucun impayé échu')).toBeVisible();
+  await t.getByRole('tab',{name:'Mes loyers'}).click();
+  await expect(loyers.getByText(/340,00\s*€ restent dus sur 1 terme/)).toBeVisible();
+  await expect(loyers.getByRole('region',{name:'Impayé à traiter'})).toHaveCount(0);
+  await captures(t, 'logement-terme-partiel-a-echoir', (nom) => info.outputPath(nom));
  }finally{
   await owner.close();await tenant.close();
   await db.end();

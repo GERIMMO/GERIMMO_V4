@@ -6,7 +6,7 @@ import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
 import { premierDuMoisSuivant } from "@/lib/echeances";
 import { CONSERVATION_DOCUMENTS_LOCATAIRE, FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
-import { COULEURS_STATUT_APPEL_LOYER, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
+import { COULEURS_STATUT_APPEL_LOYER, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
 import { verifierAccesEspaceLocataire } from "@/lib/espace";
 import { buttonVariants } from "@/components/ui/button";
 import { aEchoue, LectureImpossible, PanneLecture } from "../panne-lecture";
@@ -62,7 +62,6 @@ export default async function PagePaiementsLocataire(
     supabase.rpc("attestation_emetteur_locataire", { p_org: orgId }),
     supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
   ]);
-  const planApurement = ((plansRows ?? []) as MonPlanApurement[])[0] ?? null;
   const ibanBrut = String(beneficiaire?.iban ?? "").replace(/\s+/g, "").toUpperCase();
   const ibanLisible = ibanBrut.replace(/(.{4})/g, "$1 ").trim();
   const nomBeneficiaire =
@@ -97,6 +96,8 @@ export default async function PagePaiementsLocataire(
     mise_en_demeure: "Mise en demeure (lettre recommandée)",
   };
   const lignesLoyer = (echeancier ?? []) as {
+    bail_id: string;
+    date_echeance: string;
     periode: string;
     montant_du: number;
     montant_couvert: number;
@@ -130,8 +131,16 @@ export default async function PagePaiementsLocataire(
   const sommesEchues = lignesLoyer.filter(termeLocataireARegler);
   const soldeEchu = soldeDesTermesLocataire(lignesLoyer);
   const soldeAVerifier = soldeDesTermesLocataire(lignesLoyer, termeSolidariteAVerifier);
+  const solidariteIncertaine = lignesLoyer.some(termeSolidariteAVerifier);
   const bail = ((bauxRows ?? []) as BailLocataire[])[0];
-  const bailActif = !eDepart && depart === false && adhesionActive && (bail?.etat === "actif" || bail?.etat === "preavis");
+  const bailActif = !aEchoue(eBaux, eDepart) && depart === false && adhesionActive && (bail?.etat === "actif" || bail?.etat === "preavis");
+  const jour = aujourdhuiParis();
+  const dettePlan = bailActif && !eEcheancier
+    ? soldeDesTermesLocataire(lignesLoyer, l => l.bail_id === bail.bail_id && termeLocataireEnRetard(l, jour))
+    : 0;
+  const planApurement = bailActif
+    ? ((plansRows ?? []) as MonPlanApurement[]).find(p => p.bail_id === bail.bail_id) ?? null
+    : null;
 
   const moisLong = (d: string) =>
     new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -196,7 +205,7 @@ export default async function PagePaiementsLocataire(
         )}
       </div>
 
-      {aEchoue(eEcheancier, eBaux, eRestitution, eRetenues, eRelances) && (
+      {aEchoue(eEcheancier, eBaux, eDepart, eRestitution, eRetenues, eRelances) && (
         <PanneLecture quoi="vos paiements" interlocuteur={qui} />
       )}
 
@@ -214,7 +223,7 @@ export default async function PagePaiementsLocataire(
               <h2 className="titre-carte text-base font-medium">{soldeEchu > 0 ? "Loyer restant à régler" : bailActif ? "Prochain loyer" : "Situation de vos loyers"}</h2>
               {aEchoue(eEcheancier, eBaux) ? null : prochaine ? (
                 <span className="loc-tag bleu capitalize">{moisLong(prochaine.periode)}</span>
-              ) : bailActif ? (
+              ) : bailActif && !solidariteIncertaine ? (
                 <span className="loc-tag vert">À jour</span>
               ) : null}
             </div>
@@ -293,7 +302,7 @@ export default async function PagePaiementsLocataire(
                 </div>}
                 {pastilles}
               </>
-            ) : bailActif ? (
+            ) : solidariteIncertaine ? null : bailActif ? (
               // Bail actif, aucun impayé (audit 09/09) : dire « à jour »
               // plutôt que renvoyer à une activation déjà faite
               <>
@@ -314,6 +323,8 @@ export default async function PagePaiementsLocataire(
               </>
             ) : restitution?.statut === "finalise" ? (
               <p className="text-sm">Le solde de votre ancien bail figure dans le décompte de départ ci-dessous.</p>
+            ) : eDepart ? (
+              <LectureImpossible quoi="la situation de votre bail" />
             ) : depart === true || !adhesionActive ? (
               <p className="text-sm text-muted-foreground">Votre historique reste consultable ci-dessous.</p>
             ) : (
@@ -438,15 +449,11 @@ export default async function PagePaiementsLocataire(
             {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier
             de location.
           </p>
-          {/* PAS DE CLIC POUR RIEN (25/09, D38) : la page d'attestation
-              répondait « indisponible — 1 loyer reste dû » alors que cette
-              page sait déjà quel mois reste à régler. Même règle que
-              /attestation-loyer : un mois échu impayé ou partiel la bloque. */}
+          {/* Mêmes motifs bloquants que sur la page d'attestation. */}
           {(() => {
-            const enSouffrance = lignesLoyer.filter(
-              (l) => l.statut === "impaye" || l.statut === "partiel"
-            );
-            if (enSouffrance.length === 0) {
+            const dernier = sommesEchues.at(-1);
+            const moisCourantRegle = lignesLoyer.some(l => l.bail_id === bail?.bail_id && l.statut === "paye");
+            if (bailActif && !eEcheancier && !solidariteIncertaine && !dernier && moisCourantRegle) {
               return (
                 <Link
                   href={`/attestation-loyer/${orgId}`}
@@ -456,7 +463,6 @@ export default async function PagePaiementsLocataire(
                 </Link>
               );
             }
-            const dernier = enSouffrance[enSouffrance.length - 1];
             return (
               <p className="mt-3 text-xs text-muted-foreground">
                 <span
@@ -466,9 +472,11 @@ export default async function PagePaiementsLocataire(
                   Attestation de bon paiement
                 </span>
                 <span className="mt-1.5 block">
-                  Disponible dès que {moisLong(dernier.periode)}
-                  {enSouffrance.length > 1 ? ` et ${enSouffrance.length - 1} autre mois` : ""} sera
-                  soldé{enSouffrance.length > 1 ? "s" : ""}.
+                  {solidariteIncertaine ? "Une période de solidarité doit d’abord être vérifiée." : dernier ? (
+                    <>Disponible dès que {moisLong(dernier.periode)}
+                      {sommesEchues.length > 1 ? ` et ${sommesEchues.length - 1} autre mois` : ""} sera
+                      soldé{sommesEchues.length > 1 ? "s" : ""}.</>
+                  ) : "Disponible après le premier loyer réglé du bail en cours."}
                 </span>
               </p>
             );
@@ -508,7 +516,7 @@ export default async function PagePaiementsLocataire(
         interlocuteur={qui}
         plan={planApurement}
         demandeEnCours={bailActif && demandePlan === true}
-        detteEchue={bailActif ? soldeEchu : 0}
+        detteEchue={dettePlan}
       />
 
       {/* Restitution du dépôt de garantie (module 2.7) : le suivi dès la

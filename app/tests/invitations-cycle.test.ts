@@ -116,7 +116,8 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   const { rows: [{ id: titulaire }] } = await db.query("insert into persons(organization_id,nom) values($1,'Titulaire fictif') returning id", [org]);
   const { rows: [{ id: bien }] } = await db.query("insert into biens(organization_id,nom,type,address_line1,postal_code,city,zone_tendue) values($1,'Bien fictif','immeuble','12 rue fictive','45000','Orléans',false) returning id", [org]);
   const { rows: [{ id: lot }] } = await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement A','loue') returning id", [org, bien]);
-  const { rows: [{ id: bail }] } = await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'colocation','actif',aujourdhui_paris()-160,600,40) returning id", [org, lot, titulaire]);
+  const { rows: [{ id: bail }] } = await db.query(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,created_at,loyer_hc,charges)
+    values($1,$2,$3,'colocation','actif',aujourdhui_paris()-160,now()-interval '160 days',600,40) returning id`, [org, lot, titulaire]);
   await db.query("insert into bail_personnes(organization_id,bail_id,person_id,role,date_depart,date_solidarite_fin) values($1,$2,$3,'colocataire',aujourdhui_paris()-70,aujourdhui_paris()-40)", [org, bail, person]);
   return { bail, bien, titulaire };
  }
@@ -172,6 +173,11 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   await as(target);
   expect(await parti()).toBe(false);
   await admin();
+  await db.query(`update baux set created_at=(aujourdhui_paris()-101)::timestamp at time zone 'Europe/Paris' where id=$1`, [nouveau]);
+  await as(target);
+  expect(await parti()).toBe(true);
+  await admin();
+  await db.query(`update baux set created_at=(aujourdhui_paris()-100)::timestamp at time zone 'Europe/Paris' where id=$1`, [nouveau]);
   await db.query("update bail_personnes set date_depart=aujourdhui_paris()-1 where bail_id=$1 and person_id=$2", [nouveau, person]);
   await as(target);
   expect(await parti()).toBe(true);
@@ -200,6 +206,24 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect((await db.query("select document_id is not null and satisfaite_le is not null as deposee from pieces_demandees where id=$1", [demande])).rows).toEqual([{ deposee: true }]);
   expect((await db.query("select person_id from messages where organization_id=$1 and texte='Message fictif sur le nouveau bail'", [org])).rows).toEqual([{ person_id: person }]);
   expect((await db.query("select id from intentions_conge where bail_id=$1", [bail])).rows).toEqual([]);
+ });
+ it("le départ et la solidarité restent propres au colocataire et à son espace", async () => {
+  const { bail, titulaire } = await preparerColocationQuittee();
+  await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'locataire')", [other, org]);
+  await db.query("update persons set account_id=$1 where id=$2", [other, titulaire]);
+  const { rows: [{ id: secondEspace }] } = await db.query("insert into organizations(name,type,status) values('Deuxième espace fictif','proprietaire_direct','active') returning id");
+  await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'locataire')", [target, secondEspace]);
+  await db.query("insert into persons(organization_id,nom,account_id) values($1,'Même locataire, espace distinct',$2)", [secondEspace, target]);
+  await db.query(`update bail_personnes set date_solidarite_fin=(date_trunc('month',aujourdhui_paris())-interval '1 month 1 day')::date
+    where bail_id=$1 and person_id=$2`, [bail, person]);
+  await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+    values($1,$2,(date_trunc('month',aujourdhui_paris())-interval '1 month')::date,aujourdhui_paris()-10,600,40,640)`, [org, bail]);
+  await as(target);
+  expect((await db.query("select mon_depart_individuel_locataire($1) ici, mon_depart_individuel_locataire($2) ailleurs", [org, secondEspace])).rows)
+    .toEqual([{ ici: true, ailleurs: false }]);
+  expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows).toEqual([{ statut: "hors_engagement" }]);
+  await as(other);
+  expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows).toEqual([{ statut: "impaye" }]);
  });
  it("le montant historique borne les mois concernés et conserve la dette d’un nouveau bail actif", async () => {
   const { bail, bien } = await preparerColocationQuittee();
@@ -264,6 +288,22 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows).toEqual([{ statut: "impaye" }]);
   expect(Number((await db.query("select mon_reste_du_historique_locataire($1) montant", [org])).rows[0].montant)).toBe(100);
  });
+ it("le premier jour inclus rend le terme à vérifier et un terme partiel antérieur reste dans le solde", async () => {
+  const { bail } = await preparerColocationQuittee();
+  await db.query(`update bail_personnes set date_depart=aujourdhui_paris()-90,
+    date_solidarite_fin=(date_trunc('month',aujourdhui_paris())-interval '1 month')::date where bail_id=$1 and person_id=$2`, [bail, person]);
+  await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+    select $1,$2,(date_trunc('month',aujourdhui_paris())-n*interval '1 month')::date,aujourdhui_paris()-20*n,600,40,640
+    from generate_series(1,2) n`, [org, bail]);
+  await db.query("insert into encaissements(organization_id,bail_id,date_paiement,montant) values($1,$2,aujourdhui_paris()-1,300)", [org, bail]);
+  await as(target);
+  const termes = (await db.query("select bail_id, date_echeance::text, statut from mon_echeancier_locataire($1)", [org])).rows;
+  expect(termes).toEqual([
+    { bail_id: bail, date_echeance: expect.any(String), statut: "partiel" },
+    { bail_id: bail, date_echeance: expect.any(String), statut: "solidarite_a_verifier" },
+  ]);
+  expect(Number((await db.query("select mon_reste_du_historique_locataire($1) montant", [org])).rows[0].montant)).toBe(340);
+ });
  it("garde le statut normal des échéances jusqu’au jour du départ inclus", async () => {
   const { bail } = await preparerColocationQuittee();
   await db.query("update bail_personnes set date_depart=aujourdhui_paris(),date_solidarite_fin=aujourdhui_paris() where bail_id=$1 and person_id=$2", [bail, person]);
@@ -285,6 +325,25 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect(await fail(script)).toContain("Lecture locataire inattendue : " + signature);
   expect(await lire("public.mon_echeancier_locataire(uuid)")).toBe(echeancier);
   expect(await lire(signature)).toBe(definitionDifferente);
+ });
+ it("vérifie la forme du contrôle de départ et restaure sa définition exacte", async () => {
+  const signature = "public.mon_depart_individuel_locataire(uuid)";
+  const retour = readFileSync("supabase/retours-arriere/20261129210823_depart_locataire_par_bail.retour.sql", "utf8");
+  const migrationPrecedente = readFileSync("supabase/migrations/20261128053102_etat_des_lieux_archive_locataire.sql", "utf8");
+  const ancienne = migrationPrecedente.split(`create or replace function ${signature.replace("(uuid)", "(p_org uuid)")}`)[1]?.match(/as \$\$([\s\S]+?)\$\$;/)?.[1];
+  expect(ancienne).toBeTruthy();
+  const lecture = async () => (await db.query("select pg_get_functiondef($1::regprocedure) as ddl, prosrc as corps from pg_proc where oid=$1::regprocedure", [signature])).rows[0];
+  const initiale = await lecture();
+  await db.query(initiale.ddl.replace("with dernier_depart", "with  dernier_depart"));
+  expect(await fail(retour)).toContain("Lecture locataire inattendue : " + signature);
+  expect((await lecture()).corps).not.toBe(initiale.corps);
+  await db.query(initiale.ddl);
+  await db.query(retour);
+  expect((await lecture()).corps).toBe(ancienne);
+  await db.query(retour);
+  expect((await lecture()).corps).toBe(ancienne);
+  await db.query(readFileSync("supabase/migrations/20261129210823_depart_locataire_par_bail.sql", "utf8"));
+  expect(await lecture()).toEqual(initiale);
  });
  it("un bail finalisé affiche ses termes au décompte sans les réclamer au locataire principal", async () => {
   await as(target);

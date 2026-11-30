@@ -68,7 +68,11 @@ export function termeLocataireARegler(terme: { statut: string }): boolean {
   return terme.statut === "impaye" || terme.statut === "partiel";
 }
 
-export function soldeDesTermesLocataire(termes: readonly TermeAvecSolde[], retenir = termeLocataireARegler): number {
+export function termeLocataireEnRetard(terme: { statut: string; date_echeance: string }, jour: string): boolean {
+  return termeLocataireARegler(terme) && Boolean(terme.date_echeance) && terme.date_echeance < jour;
+}
+
+export function soldeDesTermesLocataire<T extends TermeAvecSolde>(termes: readonly T[], retenir: (terme: T) => boolean = termeLocataireARegler): number {
   return termes.filter(retenir).reduce((centimes, terme) => centimes + Math.max(0,
     Math.round(Number(terme.montant_du) * 100) - Math.round(Number(terme.montant_couvert) * 100)), 0) / 100;
 }

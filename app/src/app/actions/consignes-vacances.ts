@@ -40,7 +40,7 @@ function refusSaisieConsigne(c: { id: string; version: number; titre: string; te
 export async function enregistrerConsigne(_etat: RetourSupervision, f: FormData): Promise<RetourSupervision> {
  const debut = instantParis(texte(f,'debut')), fin = instantParis(texte(f,'fin'));
  if (!debut || !fin) return { erreur: 'Indiquez des dates valides à l’heure de Paris. Une heure répétée ou inexistante au changement d’heure doit être précisée autrement.' };
- const saisie = { id: texte(f,'id'), version: Number(texte(f,'version') || 0), titre: texte(f,'titre'), texte: texte(f,'texte'), mission: texte(f,'mission'), responsable: texte(f,'responsable'), total: Number(texte(f,'budget_total') || NaN), mensuel: Number(texte(f,'budget_mensuel') || NaN) };
+ const saisie = { id: texte(f,'id'), version: Number(texte(f,'version') || 0), titre: texte(f,'titre'), texte: texte(f,'texte'), mission: texte(f,'mission'), responsable: texte(f,'responsable'), total: Number(f.get('budget_total')), mensuel: Number(f.get('budget_mensuel')) };
  // Vérifiée après le droit du superviseur, avant tout appel d'écriture : un compte sans droit lit d'abord son refus.
  return appel('enregistrer_consigne', { p_id: saisie.id || null, p_version_attendue: saisie.version, p_titre: saisie.titre, p_texte: saisie.texte, p_mission: saisie.mission, p_debut: debut, p_fin: fin, p_responsable: saisie.responsable, p_budget_total: saisie.total, p_budget_mensuel: saisie.mensuel, p_types: f.getAll('types').map(String) }, async () => refusSaisieConsigne(saisie));
 }

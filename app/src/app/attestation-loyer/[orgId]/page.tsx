@@ -15,7 +15,7 @@ import { aEchoue, PanneLecture } from "@/app/locataire/[orgId]/panne-lecture";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { completerIdentiteContact } from "@/lib/interlocuteur-locataire-serveur";
 import type { BailLocataire } from "@/app/locataire/[orgId]/types";
-import { loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
+import { loyerDuTermeEnCours, termeLocataireARegler, termeSolidariteAVerifier, type RevisionDuLoyer } from "@/lib/baux";
 
 // Le titre de l'onglet porte la marque de l'émetteur, jamais « Gerimmo »
 // (25/09, D04 ; relevé à nouveau le 27/09).
@@ -65,8 +65,8 @@ export default async function PageAttestationLoyer(
 
   const bail = ((baux ?? []) as BailLocataire[])[0];
   const lignes = (echeancier ?? []) as {
+    bail_id: string;
     periode: string;
-    montant_du: number;
     statut: string;
   }[];
   // Chez un propriétaire direct, le bailleur atteste ; chez une agence,
@@ -88,10 +88,11 @@ export default async function PageAttestationLoyer(
       year: "numeric",
       timeZone: "UTC",
     });
-  // À jour = aucun mois échu impayé ou partiel (le mois « à échoir » ne compte pas)
-  const moisEchus = lignes.filter((l) => l.statut !== "attendu");
-  const enSouffrance = moisEchus.filter((l) => l.statut === "impaye" || l.statut === "partiel");
-  const moisPayes = moisEchus.filter((l) => l.statut === "paye");
+  // « Hors engagement » ne bloque pas le document du bail occupé.
+  // Une période à cheval doit en revanche être vérifiée avant toute attestation.
+  const solidariteIncertaine = lignes.some(termeSolidariteAVerifier);
+  const enSouffrance = lignes.filter(termeLocataireARegler);
+  const moisPayes = lignes.filter((l) => l.statut === "paye" && l.bail_id === bail?.bail_id);
   // Loyer charges comprises : inconnu tant que rien n'est renseigné. `eur`
   // imprime « — » ; additionner deux absences donnerait un loyer de 0,00 €.
   // Reprise du lot D2 : tant que le premier terme révisé n'est pas commencé, le loyer attesté est celui du terme en cours.
@@ -114,13 +115,21 @@ export default async function PageAttestationLoyer(
     // Ni attestation ni explication de refus : les deux seraient un mensonge
     // tant qu'on n'a pas pu lire l'échéancier.
     contenu = <PanneLecture quoi="votre attestation de bon paiement" interlocuteur={interlocuteur} />;
-  } else if (!bail || moisEchus.length === 0) {
+  } else if (solidariteIncertaine) {
+    contenu = (
+      <div className="vide-guide">
+        <p className="titre max-sm:pr-14">Attestation indisponible pour l&apos;instant</p>
+        <p className="explication">Une période à cheval sur la fin de solidarité doit être vérifiée avec votre {interlocuteur} avant de délivrer une attestation.</p>
+        <div className="geste"><Link href={`/locataire/${orgId}/contact`} className="btn-or">Écrire à mon {interlocuteur}</Link></div>
+      </div>
+    );
+  } else if (!bail || (moisPayes.length === 0 && enSouffrance.length === 0)) {
     contenu = (
       <div className="vide-guide">
         <p className="titre max-sm:pr-14">Pas encore d&apos;attestation à délivrer</p>
         <p className="explication">
           L&apos;attestation de bon paiement atteste des loyers déjà réglés :
-          elle pourra être établie après votre premier loyer échu.
+          elle pourra être établie après le premier loyer réglé de votre bail en cours.
         </p>
       </div>
     );

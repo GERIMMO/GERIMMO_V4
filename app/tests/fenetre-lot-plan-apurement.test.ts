@@ -30,7 +30,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/app/actions/loyers", () => ({ ajouterEncaissement: vi.fn(), ajouterRelance: vi.fn() }));
 
-import { GestesImpaye, type EtatPlanDuBail } from "@/components/fenetre-lot";
+import { GestesImpaye, impayesFenetreLocataire, type EtatPlanDuBail } from "@/components/fenetre-lot";
 import { chargerPlanApurementEnCours, type EchelonRelance } from "@/app/actions/fiche-lot";
 import { RELANCES_SUSPENDUES_SOUS_PLAN } from "@/lib/paliers-reception-loyer";
 
@@ -44,6 +44,13 @@ const echelle = (franchis: number) => [
 const rendre = (plan: EtatPlanDuBail | null, franchis = 0) =>
   renderToStaticMarkup(createElement(GestesImpaye, { orgId: "org", bailId: "bail", echelle: echelle(franchis), plan, rafraichir: () => {} }));
 const boutonRelance = /<button[^>]*type="submit"[^>]*>[^<]*(Relancer|Seconde relance|Mise en demeure)/;
+
+it("la fenêtre locataire ne compte un terme partiel parmi les impayés qu’après son échéance", () => {
+  const terme = { periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 640, montant_couvert: 300, statut: "partiel", quittance_id: null };
+  expect(impayesFenetreLocataire([terme], "2026-10-31")).toEqual({ montant: 0, nombre: 0 });
+  expect(impayesFenetreLocataire([terme], "2026-11-05")).toEqual({ montant: 0, nombre: 0 });
+  expect(impayesFenetreLocataire([terme], "2026-11-06")).toEqual({ montant: 340, nombre: 1 });
+});
 
 beforeEach(() => {
   banc.plans = [];

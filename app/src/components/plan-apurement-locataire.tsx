@@ -9,7 +9,7 @@ import { Button } from "./ui/button";
 import type { InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
 
 export type MonPlanApurement = {
-  plan_id: string; etat: "propose" | "actif" | "en_defaut" | "caduc" | "solde" | "annule"; date_arrete: string; dette_initiale: number | string; acompte: number | string;
+  plan_id: string; bail_id: string; etat: "propose" | "actif" | "en_defaut" | "caduc" | "solde" | "annule"; date_arrete: string; dette_initiale: number | string; acompte: number | string;
   mensualite: number | string; nombre_tranches: number; premiere_echeance: string; date_acceptation: string | null; conditions: string | null;
   document_id: string | null; document_signe_id: string | null; dette_restante: number | string | null;
   tranches: { rang: number; echeance: string; montant: number | string; statut: "a_venir" | "honoree" | "manquee" | "annulee"; constatee_le: string | null; en_retard: boolean }[];
@@ -71,11 +71,7 @@ function Demande({ orgId, demandeEnCours, detteEchue, interlocuteur }: { orgId: 
   const [etat, submit, pending] = useActionStateProtegee(demanderPlanApurement.bind(null, orgId), {} as EtatPlanApurement);
   if (demandeEnCours || etat.succes) return <p className="text-sm text-muted-foreground" role="status">{etat.succes ?? `Votre demande de plan de paiement est transmise à votre ${interlocuteur}. Sa réponse arrivera dans votre messagerie.`}</p>;
   return <div className="space-y-2 text-sm">
-    {/* Phase 3, lot 61 (E136) : « Des loyers restent dus » au pluriel, même pour le reste d'un seul mois ; la somme est
-        dite comme sur l'accueil (« Il reste … à régler »). Reprise (M3) : « sur vos loyers échus » pouvait être faux — la
-        somme compte aussi le reste d'un terme déjà appelé, payé en partie, dont l'échéance n'est pas encore arrivée, et
-        elle comprend les charges. On dit ce qu'elle est : le reste des loyers et charges appelés. */}
-    <p>Il reste {eur(detteEchue)} à régler sur vos loyers et charges appelés. Si vous traversez une période difficile, vous pouvez proposer de régler cette somme en plusieurs fois, en plus de votre loyer courant.</p>
+    <p>Il reste {eur(detteEchue)} à régler sur vos loyers et charges appelés. La demande porte sur les échéances en retard du bail que vous occupez. Si vous traversez une période difficile, vous pouvez proposer de régler cette somme en plusieurs fois, en plus de votre loyer courant.</p>
     {!ouvert ? <Button type="button" size="sm" variant="outline" disabled={!pret}
       title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE} onClick={() => setOuvert(true)}>Demander un plan de paiement</Button>
       : <form data-saisie-confirmee action={submit} className="space-y-2">

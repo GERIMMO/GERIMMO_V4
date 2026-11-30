@@ -21,6 +21,8 @@ import { aEchoue, LectureImpossible, PanneLecture } from "./panne-lecture";
 import type { IncidentLocataire } from "./incidents-locataire";
 import { noteSignalementFerme, signalementOuvert, type BailLocataire } from "./types";
 import { mentionEtage } from "@/lib/etage";
+import { soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
+import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
 
 // Les cartes indicateurs se cliquent EN ENTIER (24/09), comme les tuiles
 // a.kpi de l'agence : seul le lien de 12 px du bas réagissait, le gros
@@ -105,9 +107,10 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     statut: string;
     quittance_id: string | null;
   }[];
-  const retards = lignes.filter(l => ["impaye", "partiel"].includes(l.statut));
-  const totalRetard = retards.reduce((s, l) => s + Math.max(0, Math.round(Number(l.montant_du) * 100) - Math.round(Number(l.montant_couvert) * 100)), 0) / 100;
-  const prochaine = lignes.find((l) => ["impaye", "partiel", "attendu"].includes(l.statut));
+  const retards = lignes.filter(termeLocataireARegler);
+  const totalRetard = soldeDesTermesLocataire(lignes);
+  const totalAVerifier = soldeDesTermesLocataire(lignes, termeSolidariteAVerifier);
+  const prochaine = retards[0] ?? lignes.find(l => l.statut === "attendu");
   const mesPieces = (pieces ?? []) as {
     type: string;
     depose_le: string;
@@ -350,28 +353,35 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         <ConsultationDocument titre={`Décompte de charges ${avis.annee}`} cible={{ fichier: `/locataire/${orgId}/documents/${avis.document_id}/fichier`, mime: "application/pdf" }} className="lien-discret">Voir le PDF</ConsultationDocument>
       </section>);
 
-  if (historique) return (
-    <div className="flex flex-col gap-4">
-      <section className="loc-carte">
-        {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
-        <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
-        {eEcheancier ? <LectureImpossible quoi="vos paiements" /> : totalRetard > 0 && <p className="mt-2 text-sm"><strong>Loyer restant dû</strong> · {eur(totalRetard)}</p>}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {documents}
-          <Link href={`/locataire/${orgId}/loyers`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes paiements</Link>
-          <Link href={`/locataire/${orgId}/logement#etats-des-lieux`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes états des lieux</Link>
-        </div>
-      </section>
-      {decomptes}
-      {eRestitution ? (
-        <section className="loc-carte"><LectureImpossible quoi="votre dépôt de garantie" /></section>
-      ) : restitution ? (
-        <CarteDepotGarantie orgId={orgId} restitution={restitution} classeCarte={CARTE_KPI} classeLien={LIEN_ETIRE} />
-      ) : !eEcheancier && !prochaine && (
-        <p className="text-sm text-muted-foreground">Rien à régler pour l&apos;instant.</p>
-      )}
-    </div>
-  );
+  if (historique) {
+    const { data: soldeHistorique, error: eSoldeHistorique } = await supabase.rpc("mon_reste_du_historique_locataire", { p_org: orgId });
+    return (
+      <div className="flex flex-col gap-4">
+        <section className="loc-carte">
+          {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
+          <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
+          {eSoldeHistorique ? <LectureImpossible quoi="vos paiements" /> : Number(soldeHistorique) > 0 && (
+            <p className="mt-2 text-sm"><strong>Loyers et charges restant dus (montant indicatif)</strong> · {eur(Number(soldeHistorique))}</p>
+          )}
+          {!eEcheancier && totalAVerifier > 0 && <p className="mt-2 text-sm">{eur(totalAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}
+          {departIndividuel && <p className="mt-2 text-sm text-muted-foreground">{FIN_ENGAGEMENT_EPOUX_PACS}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {documents}
+            <Link href={`/locataire/${orgId}/loyers`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes paiements</Link>
+            <Link href={`/locataire/${orgId}/logement#etats-des-lieux`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes états des lieux</Link>
+          </div>
+        </section>
+        {decomptes}
+        {eRestitution ? (
+          <section className="loc-carte"><LectureImpossible quoi="votre dépôt de garantie" /></section>
+        ) : restitution ? (
+          <CarteDepotGarantie orgId={orgId} restitution={restitution} classeCarte={CARTE_KPI} classeLien={LIEN_ETIRE} />
+        ) : !eSoldeHistorique && !eEcheancier && !prochaine && totalAVerifier === 0 && (
+          <p className="text-sm text-muted-foreground">Rien à régler pour l&apos;instant.</p>
+        )}
+      </div>
+    );
+  }
 
   if (enAttente) return (
     <section className="loc-carte">
@@ -567,11 +577,12 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               <div className="mt-2">
                 <LectureImpossible quoi="votre dépôt de garantie" />
               </div>
-            ) : (
+            ) : totalAVerifier === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
                 Rien à régler pour l&apos;instant.
               </p>
             )}
+            {!eEcheancier && totalAVerifier > 0 && <p className="mt-2 text-sm">{eur(totalAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}
             <Link href={`/locataire/${orgId}/loyers`} className={`${LIEN_ETIRE} mt-3 block`}>
               Voir mes paiements{"\u00a0"}→
             </Link>

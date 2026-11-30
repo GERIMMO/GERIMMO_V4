@@ -181,4 +181,40 @@ describe.skipIf(!url)("plan d'apurement : dette gelée, tranches, suspension des
     expect((await db.query("select * from public.mon_plan_apurement($1)", [org])).rows.length).toBe(0);
     expect((await db.query("select id from public.plans_apurement where id=$1", [id])).rows.length).toBe(0);
   });
+
+  it("la demande et le plan consultable suivent le bail occupé, même si le bail quitté est plus récent", async () => {
+    const titulaire = (await un("insert into persons(organization_id,nom) values($1,'Titulaire fictif') returning id", [org])).id;
+    const ancienLot = (await un("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Ancien logement','loue') returning id", [org, bien])).id;
+    const ancien = (await un(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,created_at,loyer_hc,charges)
+      values($1,$2,$3,'colocation','actif','2026-07-01',now()+interval '1 day',640,0) returning id`, [org, ancienLot, titulaire])).id;
+    await db.query(`insert into bail_personnes(organization_id,bail_id,person_id,role,date_depart,date_solidarite_fin)
+      values($1,$2,$3,'colocataire','2026-09-30','2026-09-30')`, [org, ancien, locataire]);
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+      select $1,$2,m::date,(m+interval '4 days')::date,640,0,640
+      from generate_series('2026-08-01'::date,'2026-11-01'::date,interval '1 month') m`, [org, ancien]);
+    await appel("2026-11-01", 500);
+
+    await session(gerant);
+    const historique = (await un("select proposer_plan_apurement($1,$2,4,aujourdhui_paris()) id", [org, ancien])).id;
+    await db.query("select activer_plan_apurement($1,$2,aujourdhui_paris())", [org, historique]);
+    await postgres();
+    expect(Number((await plan(historique)).dette_initiale)).toBe(2560);
+    await db.query(`insert into alerts(organization_id,type,criticite,titre,origine_type,origine_id,details)
+      values($1,'plan_apurement_demande','normale','Ancienne demande fictive','bail',$2,jsonb_build_object('bail_id',$2::uuid))`, [org, ancien]);
+
+    await session(locataireCompte);
+    expect((await db.query("select plan_id from mon_plan_apurement($1)", [org])).rows).toEqual([]);
+    expect((await un("select ma_demande_plan_apurement($1) d", [org])).d).toBe(false);
+    const message = (await un("select demander_plan_apurement($1,'Demande fictive pour mon logement actuel') id", [org])).id;
+    expect((await un("select ma_demande_plan_apurement($1) d", [org])).d).toBe(true);
+    await postgres();
+    expect((await un("select texte from messages where id=$1", [message])).texte).toContain("dette échue : 500.00 €");
+    expect((await un("select details from alerts where organization_id=$1 and origine_id=$2 and type='plan_apurement_demande'", [org, bailId])).details)
+      .toMatchObject({ bail_id: bailId, dette: 500 });
+
+    await encaisser(500);
+    await session(locataireCompte);
+    await echoue(/Aucune échéance en retard/, "select demander_plan_apurement($1,'Bail actuel soldé')", [org]);
+    expect((await db.query("select plan_id from mon_plan_apurement($1)", [org])).rows).toEqual([]);
+  });
 });

@@ -329,6 +329,12 @@ Nous les listons nous-mêmes, pour que rien ne vous échappe.
   quotes-parts des associés non ajustées. D'accord ?
 - **C7.** L'estimation des prélèvements sociaux (18,6 %) et la comparaison avec le micro-BIC doivent-elles rester à l'écran ?
 - **C8.** Y a-t-il un calcul décrit ici que vous jugez faux ou dangereux ?
+- **C9.** (ajoutée le 30/11, après un audit interne) Loyer encaissé avant la création de son échéance. Un virement reçu le
+  28 pour le loyer du mois suivant est enregistré avant que Gerimmo n'ait créé l'échéance (le 1er). La part de loyer et la
+  part de charges sont figées à l'enregistrement : sans échéance, la somme reste « à qualifier » dans le récapitulatif
+  fiscal (dans notre essai, 750 € en ligne 211 au lieu de 3 000 € sur quatre mois), et la fiche 2044 est refusée tant que
+  chaque paiement n'est pas qualifié à la main. Peut-on répartir ces sommes automatiquement dès que l'échéance existe
+  (ici 750 € de loyer et 50 € de charges), ou la qualification doit-elle rester un geste du bailleur ?
 
 ---
 

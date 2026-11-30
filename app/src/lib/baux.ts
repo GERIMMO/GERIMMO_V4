@@ -54,11 +54,30 @@ export const ETATS_EDL: Record<string, string> = {
 export const STATUTS_APPEL_LOYER: Record<string, string> = {
   paye: "Payé",
   au_decompte: "Repris au décompte",
+  hors_engagement: "Échéance postérieure à la fin de solidarité enregistrée — à vérifier",
+  solidarite_a_verifier: "Période à cheval sur la fin de solidarité — à vérifier",
   non_du: "Non dû",
   partiel: "Partiel",
   impaye: "Impayé",
   attendu: "À échoir",
 };
+
+type TermeAvecSolde = { statut: string; montant_du: number | string; montant_couvert: number | string };
+
+export function termeLocataireARegler(terme: { statut: string }): boolean {
+  return terme.statut === "impaye" || terme.statut === "partiel";
+}
+
+export function termeLocataireEnRetard(terme: { statut: string; date_echeance: string }, jour: string): boolean {
+  return termeLocataireARegler(terme) && Boolean(terme.date_echeance) && terme.date_echeance < jour;
+}
+
+export function soldeDesTermesLocataire<T extends TermeAvecSolde>(termes: readonly T[], retenir: (terme: T) => boolean = termeLocataireARegler): number {
+  return termes.filter(retenir).reduce((centimes, terme) => centimes + Math.max(0,
+    Math.round(Number(terme.montant_du) * 100) - Math.round(Number(terme.montant_couvert) * 100)), 0) / 100;
+}
+
+export const termeSolidariteAVerifier = (terme: { statut: string }) => terme.statut === "solidarite_a_verifier";
 
 export const COULEURS_STATUT_APPEL_LOYER: Record<string, string> = {
   paye: "puce puce-loue",

@@ -322,7 +322,7 @@ describe("écrans du locataire d'un propriétaire (T23)", () => {
     expect(texteDe(renderToStaticMarkup(ReflexesUrgence({ interlocuteur: "bailleur" })))).toContain("Prévenez ensuite votre bailleur pour organiser le suivi.");
     expect(texteDe(renderToStaticMarkup(PanneLecture({ quoi: "vos documents", interlocuteur: "bailleur" })))).toContain("si cela dure, prévenez votre bailleur.");
     const plan = {
-      plan_id: "p", etat: "propose", date_arrete: "2026-10-01", dette_initiale: 1400, acompte: 0, mensualite: 200, nombre_tranches: 7,
+      plan_id: "p", bail_id: "bail", etat: "propose", date_arrete: "2026-10-01", dette_initiale: 1400, acompte: 0, mensualite: 200, nombre_tranches: 7,
       premiere_echeance: "2026-11-05", date_acceptation: null, conditions: null, document_id: null, document_signe_id: null, dette_restante: 1400,
       tranches: [], demande_en_cours: false,
     } as MonPlanApurement;

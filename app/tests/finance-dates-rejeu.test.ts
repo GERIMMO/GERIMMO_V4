@@ -31,6 +31,8 @@ const migration = (nom: string) => readFileSync(`supabase/migrations/${nom}.sql`
 const retour = (nom: string) => readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8");
 const [M410, M412, M413, M414, M415, M416] = LOT.map(migration);
 const gardeDecompteFinalise = migration("20261112195752_relances_apres_decompte");
+const lotDepartLocataire = "20261129210823_depart_locataire_par_bail";
+const ECHEANCIER_LOCATAIRE = "public.mon_echeancier_locataire(uuid)";
 // SCI-2, suite (19/11/2026) : départage de la recherche du propriétaire par e-mail dans `reprendre_soldes`, posé après X09.
 const rechercheEmailParNature = migration("20261119200300_recherche_email_par_nature");
 const [R410, R412, R413, R414, R415, R416] = LOT.map(retour);
@@ -264,6 +266,10 @@ describe.skipIf(!DB_URL)("Lot finance-dates — rejeu sur une base déjà migré
   it("sur les définitions d'AVANT, les migrations posent leur correctif et retrouvent exactement l'état migré", async () => {
     const migre = await empreinte();
     const migreDefs = Object.fromEntries(await Promise.all(FONCTIONS.map(async (s) => [s, await definition(s)])));
+    const echeancier = await definition(ECHEANCIER_LOCATAIRE);
+    // L’ancien lot remplace une ancre de l’échéancier que la suite locataire
+    // prolonge. Rejouer les deux migrations dans leur ordre réel.
+    await db.query(retour(lotDepartLocataire));
     for (const def of Object.values({ ...definitionsAnterieures(R410), ...definitionsAnterieures(R413), ...definitionsAnterieures(R415), ...definitionsAnterieures(R416) })) await db.query(def);
     await db.query("alter table public.quittances alter column date_emission set default current_date");
     for (const signature of FONCTIONS) expect(await definition(signature), signature).not.toMatch(/Décision X(1[34]|09)/);
@@ -271,12 +277,16 @@ describe.skipIf(!DB_URL)("Lot finance-dates — rejeu sur une base déjà migré
     // Reposer la garde financière et le départage par e-mail, postérieurs, avant la comparaison exacte du schéma actuel.
     await db.query(gardeDecompteFinalise);
     await db.query(sansFermetureAnon(rechercheEmailParNature));
+    await db.query(sansFermetureAnon(migration(lotDepartLocataire)));
+    expect(await definition(ECHEANCIER_LOCATAIRE)).toBe(echeancier);
     for (const signature of FONCTIONS) expect(await definition(signature), signature).toBe(migreDefs[signature]);
     expect(await empreinte()).toEqual(migre);
   });
 
   it("les retours arrière (corps joué dans la transaction du test) rétablissent les définitions d'avant, puis la marche avant retrouve l'état migré", async () => {
     const migre = await empreinte();
+    const echeancier = await definition(ECHEANCIER_LOCATAIRE);
+    await db.query(retour(lotDepartLocataire));
     for (const sql of [R416, R415, R414, R413, R412, R410]) await db.query(corpsDuRetour(sql));
     for (const signature of FONCTIONS) expect(await definition(signature), signature).not.toMatch(/Décision X(1[34]|09)/);
     // Le défaut de la colonne revient au jour de la session.
@@ -291,6 +301,8 @@ describe.skipIf(!DB_URL)("Lot finance-dates — rejeu sur une base déjà migré
     // Reposer la garde financière et le départage par e-mail, postérieurs, avant la comparaison exacte du schéma actuel.
     await db.query(gardeDecompteFinalise);
     await db.query(sansFermetureAnon(rechercheEmailParNature));
+    await db.query(sansFermetureAnon(migration(lotDepartLocataire)));
+    expect(await definition(ECHEANCIER_LOCATAIRE)).toBe(echeancier);
     expect(await empreinte()).toEqual(migre);
   });
 

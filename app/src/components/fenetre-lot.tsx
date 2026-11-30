@@ -44,8 +44,8 @@ import { afficherToast } from "@/components/ui/toast";
 import { ETATS_LOT, formaterSurface } from "@/lib/parc";
 import { identiteLot } from "@/lib/identite-lot";
 import { totalLoyerAffiche } from "@/lib/total-loyer-affiche";
-import { TYPES_BAIL, ETATS_BAIL, STATUTS_APPEL_LOYER } from "@/lib/baux";
-import { TYPES_DOCUMENT, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
+import { TYPES_BAIL, ETATS_BAIL, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
+import { TYPES_DOCUMENT, aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { regrouperDocumentsLot } from "@/lib/documents-lot";
 import { CATEGORIES_INCIDENT } from "@/lib/incidents";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
@@ -198,6 +198,11 @@ export function SuiviLotProprietaire({ orgId, lotId, rubrique, lectureSeule = fa
 
 type Onglet = "resume" | "documents" | "compta" | "historique";
 
+export function impayesFenetreLocataire(termes: readonly TermeLocataire[], jour: string) {
+  const retards = termes.filter(terme => termeLocataireEnRetard(terme, jour));
+  return { montant: soldeDesTermesLocataire(retards), nombre: retards.length };
+}
+
 function FenetreLot({
   orgId,
   lotId,
@@ -217,6 +222,7 @@ function FenetreLot({
   const base = useBaseEspace(orgId);
   const [fiche, setFiche] = useState<FicheLot | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [echeancier, setEcheancier] = useState<Awaited<ReturnType<typeof chargerEcheancierLocataire>> | null>(null);
   const [onglet, setOnglet] = useState<Onglet>("resume");
   const [confirmerRetrait, setConfirmerRetrait] = useState(false);
   const retrait = useActionFormulaire(async (_etat: { erreur?: string; succes?: string }, donnees: FormData) => {
@@ -236,17 +242,28 @@ function FenetreLot({
 
   useEffect(() => {
     let vivant = true;
-    chargerFicheLot(lotId).then((r) => {
+    chargerFicheLot(lotId).then(async (r) => {
       if (!vivant) return;
       if (r.erreur) setErreur(r.erreur);
       else setFiche(r.donnees ?? null);
+      if (r.donnees?.portee === "locataire") {
+        const lecture = await chargerEcheancierLocataire(orgId);
+        if (vivant) setEcheancier(lecture);
+      }
     });
     return () => {
       vivant = false;
     };
-  }, [lotId, tour]);
+  }, [lotId, orgId, tour]);
 
   const locataire = fiche?.portee === "locataire";
+  const termesLocataire = echeancier?.donnees ?? null;
+  const soldeAVerifier = termesLocataire ? soldeDesTermesLocataire(termesLocataire, termeSolidariteAVerifier) : 0;
+  const retardsLocataire = termesLocataire ? impayesFenetreLocataire(termesLocataire, aujourdhuiParis()) : null;
+  const impaye = locataire
+    ? retardsLocataire?.montant ?? null
+    : Number(fiche?.impaye_echu ?? 0);
+  const termesImpayes = locataire ? retardsLocataire?.nombre ?? 0 : fiche?.termes_impayes ?? 0;
   const ficheComplete = !fiche
     ? null
     : locataire
@@ -264,7 +281,7 @@ function FenetreLot({
     <Modale
       tresLarge
       titre={fiche?.lot_nom ?? libelle ?? (locataire ? "Logement" : "Lot")}
-      entete={<EnteteLot fiche={fiche} libelle={libelle} estProprietaire={estProprietaire} />}
+      entete={<EnteteLot fiche={fiche} libelle={libelle} estProprietaire={estProprietaire} impaye={impaye} soldeAVerifier={soldeAVerifier} />}
       fermer={fermer}
       pied={
         ficheComplete && fiche ? (
@@ -307,7 +324,7 @@ function FenetreLot({
         </form>
       ) : (
         <>
-          <BandeauAction orgId={orgId} fiche={fiche} rafraichir={rafraichir} />
+          <BandeauAction orgId={orgId} fiche={fiche} rafraichir={rafraichir} impaye={impaye} termesImpayes={termesImpayes} />
 
           {/* Les onglets : une seule question à la fois. Les deux volets de la
               première version obligeaient à faire défiler la fenêtre entière
@@ -341,7 +358,7 @@ function FenetreLot({
           {onglet === "documents" && <OngletDocuments orgId={orgId} fiche={fiche} fermer={fermer} />}
           {onglet === "compta" &&
             (locataire ? (
-              <OngletMesLoyers orgId={orgId} />
+              <OngletMesLoyers orgId={orgId} termes={termesLocataire} erreur={echeancier?.erreur} soldeAVerifier={soldeAVerifier} />
             ) : (
               <OngletComptabilite orgId={orgId} fiche={fiche} rafraichir={rafraichir} estProprietaire={estProprietaire} />
             ))}
@@ -358,13 +375,16 @@ function EnteteLot({
   fiche,
   libelle,
   estProprietaire,
+  impaye,
+  soldeAVerifier,
 }: {
   fiche: FicheLot | null;
   libelle?: string;
   estProprietaire: boolean;
+  impaye: number | null;
+  soldeAVerifier: number;
 }) {
   const locataire = fiche?.portee === "locataire";
-  const impaye = Number(fiche?.impaye_echu ?? 0);
   const identite = fiche ? identiteLot(fiche) : null;
   return (
     <div className="flex min-w-0 flex-1 items-center gap-4">
@@ -402,13 +422,13 @@ function EnteteLot({
               {!locataire && (
                 <Pastille ton="neutre">{ETATS_LOT[fiche.lot_etat] ?? "État à vérifier"}</Pastille>
               )}
-              {impaye > 0 ? (
+              {impaye !== null && (impaye > 0 ? (
                 <Pastille ton="alerte">Impayé {eur(impaye)}</Pastille>
-              ) : (
-                fiche.bail_id &&
-                (fiche.bail_etat === "actif" || fiche.bail_etat === "preavis") &&
+              ) : soldeAVerifier === 0 && (
+                (locataire || (fiche.bail_id && (fiche.bail_etat === "actif" || fiche.bail_etat === "preavis"))) &&
                 <Pastille ton="ok">Aucun impayé échu</Pastille>
-              )}
+              ))}
+              {soldeAVerifier > 0 && <Pastille ton="neutre">Période de solidarité à vérifier</Pastille>}
               {!locataire &&
                 !estProprietaire &&
                 (fiche.mandat_id ? (
@@ -452,20 +472,23 @@ function BandeauAction({
   orgId,
   fiche,
   rafraichir,
+  impaye,
+  termesImpayes,
 }: {
   orgId: string;
   fiche: FicheLot;
   rafraichir: () => void;
+  impaye: number | null;
+  termesImpayes: number;
 }) {
   const locataire = fiche.portee === "locataire";
-  const impaye = Number(fiche.impaye_echu);
   const [echelle, setEchelle] = useState<EchelonRelance[] | null>(null);
   // Phase 3, lot 44 (C65) : null tant que le plan n'est pas lu — aucune relance n'est proposée avant de savoir.
   const [plan, setPlan] = useState<EtatPlanDuBail | null>(null);
   const bailId = fiche.bail_id;
 
   useEffect(() => {
-    if (locataire || impaye <= 0) return;
+    if (locataire || impaye === null || impaye <= 0) return;
     let vivant = true;
     chargerRelancesDuLot(fiche.lot_id).then((r) => {
       if (vivant && !r.erreur) setEchelle(r.donnees ?? []);
@@ -478,7 +501,7 @@ function BandeauAction({
     };
   }, [locataire, impaye, fiche.lot_id, orgId, bailId]);
 
-  if (impaye <= 0) {
+  if (impaye === null || impaye <= 0) {
     // Rien à régler : on le dit une fois, sobrement. Un bandeau vert
     // permanent sur chaque lot apprend à ne plus regarder le bandeau.
     const blocages = fiche.blocages ?? [];
@@ -516,8 +539,8 @@ function BandeauAction({
         </span>
         <div className="min-w-[200px] flex-1 text-[13px] text-muted-foreground">
           <b className="text-foreground">
-            {fiche.termes_impayes} terme{fiche.termes_impayes > 1 ? "s" : ""} échu
-            {fiche.termes_impayes > 1 ? "s" : ""}
+            {termesImpayes} terme{termesImpayes > 1 ? "s" : ""}{" "}
+            {locataire ? "à régler" : termesImpayes > 1 ? "échus" : "échu"}
           </b>
           {locataire
             ? " — le montant qu'il vous reste à régler."
@@ -856,7 +879,7 @@ function OngletResume({
               <Ligne libelle="Charges" valeur={c.charges !== null ? eur(c.charges) : "Non renseignées"} />
               <Ligne libelle="Loyer + charges" valeur={totalLoyerAffiche(c.loyer_hc, c.charges) === null ? "À compléter" : eur(totalLoyerAffiche(c.loyer_hc, c.charges)!)} />
               <Ligne libelle="Fin" valeur={c.date_fin ? formaterDate(c.date_fin) : "Non renseignée"} />
-              {Number(c.impaye_echu) > 0 && <p className="text-sm text-destructive">{eur(Number(c.impaye_echu))} restant dû</p>}
+              {!locataire && Number(c.impaye_echu) > 0 && <p className="text-sm text-destructive">{eur(Number(c.impaye_echu))} restant dû</p>}
             </div>
           ))}</div> : fiche.bail_id ? <>
             <p className="mb-3 text-sm font-medium">{TYPES_BAIL[fiche.bail_type ?? ""] ?? fiche.bail_type}</p>
@@ -867,7 +890,7 @@ function OngletResume({
             <Ligne libelle="Total mensuel" valeur={loyer === null ? "À compléter" : eur(loyer)} />
             <Ligne libelle="Dépôt de garantie" valeur={fiche.depot_garantie !== null ? eur(fiche.depot_garantie) : null} />
             <Ligne libelle="Échéance" valeur={fiche.jour_echeance ? `Le ${jourDuMois(fiche.jour_echeance)} du mois` : null} />
-            {impaye > 0 && <p className="mt-2 text-sm text-destructive">{eur(impaye)} restant dû</p>}
+            {!locataire && impaye > 0 && <p className="mt-2 text-sm text-destructive">{eur(impaye)} restant dû</p>}
             <Link href={locataire ? `/locataire/${orgId}/logement#bail` : `${base}/baux/${fiche.bail_id}`} className="lien-discret mt-3 inline-flex min-h-11 items-center">Ouvrir le bail →</Link>
           </> : <>
             <p className="text-sm text-muted-foreground">Aucun contrat en cours ni en préparation.</p>
@@ -1521,23 +1544,8 @@ function BlocRapport({ lotId, rapport }: { lotId: string; rapport: RapportDuLot 
 
 /* ── Onglet « Mes loyers » (locataire) ────────────────────────────────── */
 
-function OngletMesLoyers({ orgId }: { orgId: string }) {
-  const [termes, setTermes] = useState<TermeLocataire[] | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
-
-  useEffect(() => {
-    let vivant = true;
-    chargerEcheancierLocataire(orgId).then((r) => {
-      if (!vivant) return;
-      if (r.erreur) setErreur(r.erreur);
-      else setTermes(r.donnees ?? []);
-    });
-    return () => {
-      vivant = false;
-    };
-  }, [orgId]);
-
-  const dus = (termes ?? []).filter((t) => Number(t.montant_du) > Number(t.montant_couvert));
+function OngletMesLoyers({ orgId, termes, erreur, soldeAVerifier }: { orgId: string; termes: TermeLocataire[] | null; erreur?: string; soldeAVerifier: number }) {
+  const dus = (termes ?? []).filter(termeLocataireARegler);
   const derniers = (termes ?? []).slice(-8).reverse();
 
   return (
@@ -1554,22 +1562,23 @@ function OngletMesLoyers({ orgId }: { orgId: string }) {
       {termes && termes.length > 0 && (
         <>
           {dus.length === 0 ? (
-            <p className="text-sm text-success-soft-foreground">Vous êtes à jour de vos loyers.</p>
+            <p className="text-sm text-muted-foreground">Aucun reste dû dans les échéances à régler.</p>
           ) : (
             <p className="text-sm text-warning-soft-foreground">
-              {eur(dus.reduce((s, t) => s + (Number(t.montant_du) - Number(t.montant_couvert)), 0))}{" "}
+              {eur(soldeDesTermesLocataire(dus))}{" "}
               restent dus sur {dus.length} terme{dus.length > 1 ? "s" : ""}.
             </p>
           )}
+          {soldeAVerifier > 0 && <p className="text-sm">{eur(soldeAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}
           <ul className="divide-y divide-border">
-            {derniers.map((t) => {
+            {derniers.map((t, rang) => {
               const reste = Number(t.montant_du) - Number(t.montant_couvert);
               return (
-                <li key={String(t.periode)} className="flex flex-wrap items-center gap-x-3 py-2 text-sm">
+                <li key={`${t.periode}-${rang}`} className="flex flex-wrap items-center gap-x-3 py-2 text-sm">
                   <span className="min-w-0 flex-1">
                     {moisEnFrancais(String(t.periode).slice(0, 7))}
                   </span>
-                  <BadgeStatut ton={reste <= 0 ? "ok" : t.statut === "impaye" ? "retard" : "attente"}>
+                  <BadgeStatut className="max-w-full !whitespace-normal" ton={reste <= 0 ? "ok" : t.statut === "impaye" ? "retard" : "attente"}>
                     {STATUTS_APPEL_LOYER[t.statut] ?? "État du paiement à vérifier"}
                   </BadgeStatut>
                   <span className="montant shrink-0 tabular-nums">

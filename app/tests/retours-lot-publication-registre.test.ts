@@ -85,8 +85,8 @@ function instructions(sql: string): string[] {
 }
 
 describe("RET-01 — les retours depuis le lot du 25/11 retirent leur version du registre (sans base)", () => {
-  it("les 52 migrations du lot du 25/11 et les neuf migrations suivantes ont chacune un retour", () => {
-    expect(LOT).toHaveLength(61);
+  it("les 52 migrations du lot du 25/11 et les dix migrations suivantes ont chacune un retour", () => {
+    expect(LOT).toHaveLength(62);
     expect(LOT[0]).toBe("20261122090000_bail_repris_dpe_g_et_edl_entree");
     expect(LOT[51]).toBe("20261125154000_bail_epoux_pacses_marque_a_la_nouvelle_signature");
     expect(LOT.slice(52)).toEqual([
@@ -96,6 +96,7 @@ describe("RET-01 — les retours depuis le lot du 25/11 retirent leur version du
       "20261129120000_lmnp_registre_immobilisations",
       "20261129130000_identite_prestataire_ademe",
       "20261129140000_diagnostic_numero_dpe",
+      "20261129210823_depart_locataire_par_bail",
       "20261130120000_lmnp_convention_jours",
       "20261130130000_quittancement_mois_baux_termines",
       "20261130140000_garde_fous_audit_gestes",
@@ -145,7 +146,7 @@ describe.skipIf(!url)("RET-01 — la chaîne des retours ne laisse aucune versio
         "insert into supabase_migrations.schema_migrations(version, name) select v, 'essai RET-01' from unnest($1::text[]) v on conflict do nothing",
         [versions]
       );
-      expect((await db.query("select count(*)::int n from supabase_migrations.schema_migrations where version = any($1::text[])", [versions])).rows[0].n).toBe(61);
+      expect((await db.query("select count(*)::int n from supabase_migrations.schema_migrations where version = any($1::text[])", [versions])).rows[0].n).toBe(62);
       for (const nom of CHAINE) {
         try {
           await db.query(retour(nom));

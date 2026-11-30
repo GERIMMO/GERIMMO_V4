@@ -200,6 +200,7 @@ test("reprise M3/M5 — terme pas encore échu payé en partie ; le colocataire 
     await expect(chezLePrincipal.getByRole("heading", { level: 1, name: "Mes paiements" })).toBeVisible();
     await expect(chezLePrincipal.getByText(/Il reste 440,00\s€ à régler sur vos loyers et charges appelés\./)).toBeVisible();
     await expect(chezLePrincipal.getByText("loyers échus")).toHaveCount(0);
+    await expect(chezLePrincipal.getByRole("button", { name: "Demander un plan de paiement" })).toHaveCount(0);
     // Témoin : le déclarant lit « Pour votre demande ».
     await chezLePrincipal.goto(`/locataire/${espace.org}/demandes`);
     await expect(chezLePrincipal.locator(`#discussion-${colocataire.intervention} [data-demande-concernee]`)).toContainText("Pour votre demande : ");

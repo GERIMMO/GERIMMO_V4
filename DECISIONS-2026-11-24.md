@@ -297,4 +297,9 @@ mot pour mot :
 - **PR du décompte des jours du meublé, 30/11**, texte reçu mot pour mot : « Ouvre une pr ». PR ouverte depuis la
   branche de travail : année de 360 jours par défaut et décompte enregistré (migration `20261130120000`), dossier de
   revue pour l'avocat et l'expert-comptable, relectures consignées.
+- **PR #378 (suites locataire, de Codex), 30/11**, texte reçu mot pour mot : « Fusionnel », en réponse à « Prochaine étape,
+  de votre côté : « Fusionne la 378 » ». Fusionnée dans `main` en un seul commit (`19b89bd5`), à sa tête relue `03f265c5`
+  (septième relecture : fusionnable ; contrôle automatique vert). Le dirigeant a interrompu l'appel pendant qu'il
+  s'exécutait ; la fusion était faite. Le dirigeant a ensuite écrit « Continue ». Migration `20261129210823` : rien n'est
+  publié. Trois corrections de la relecture sont faites dans la PR #381, avant la publication.
 

@@ -187,7 +187,7 @@ export async function chargerComptabiliteDuLot(
 
 /** Un terme de l'échéancier du locataire — sa dette à lui, telle qu'il la voit. */
 export type TermeLocataire = {
-  periode: string; montant_du: number; montant_couvert: number;
+  periode: string; date_echeance: string; montant_du: number; montant_couvert: number;
   statut: string; quittance_id: string | null;
 };
 

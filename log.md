@@ -8933,3 +8933,10 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Contrôle de la PR #381 : un test de performance échouait sur PostgreSQL 18 (version du contrôle automatique) ;
   requête réécrite, vérifiée sur un PostgreSQL 18 local.
 - Détail : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Septième relecture ».
+
+## [2026-11-30] decision | « Fusionnel » puis « Continue » — PR #378 fusionnée
+
+- PR #378 (suites locataire) fusionnée dans `main` en un seul commit (`19b89bd5`), à sa tête relue `03f265c5`. Appel
+  interrompu par le dirigeant pendant son exécution, fusion constatée faite ; « Continue » ensuite. Rien n'est publié.
+- Branche de la PR #381 remise à jour sur `main` : 586 migrations, `20261129210823` avant les trois migrations du 30/11 ;
+  registre des retours du lot à 62.

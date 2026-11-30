@@ -21,6 +21,8 @@ import { aEchoue, LectureImpossible, PanneLecture } from "./panne-lecture";
 import type { IncidentLocataire } from "./incidents-locataire";
 import { noteSignalementFerme, signalementOuvert, type BailLocataire } from "./types";
 import { mentionEtage } from "@/lib/etage";
+import { soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
+import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
 
 // Les cartes indicateurs se cliquent EN ENTIER (24/09), comme les tuiles
 // a.kpi de l'agence : seul le lien de 12 px du bas réagissait, le gros
@@ -105,9 +107,10 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     statut: string;
     quittance_id: string | null;
   }[];
-  const retards = lignes.filter(l => ["impaye", "partiel"].includes(l.statut));
-  const totalRetard = retards.reduce((s, l) => s + Math.max(0, Math.round(Number(l.montant_du) * 100) - Math.round(Number(l.montant_couvert) * 100)), 0) / 100;
-  const prochaine = lignes.find((l) => ["impaye", "partiel", "attendu"].includes(l.statut));
+  const retards = lignes.filter(termeLocataireARegler);
+  const totalRetard = soldeDesTermesLocataire(lignes);
+  const totalAVerifier = soldeDesTermesLocataire(lignes, termeSolidariteAVerifier);
+  const prochaine = retards[0] ?? lignes.find(l => l.statut === "attendu");
   const mesPieces = (pieces ?? []) as {
     type: string;
     depose_le: string;
@@ -360,6 +363,8 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
           {eSoldeHistorique ? <LectureImpossible quoi="vos paiements" /> : Number(soldeHistorique) > 0 && (
             <p className="mt-2 text-sm"><strong>Loyers et charges restant dus (montant indicatif)</strong> · {eur(Number(soldeHistorique))}</p>
           )}
+          {!eEcheancier && totalAVerifier > 0 && <p className="mt-2 text-sm">{eur(totalAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}
+          {departIndividuel && <p className="mt-2 text-sm text-muted-foreground">{FIN_ENGAGEMENT_EPOUX_PACS}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {documents}
             <Link href={`/locataire/${orgId}/loyers`} className={buttonVariants({ variant: "outline", size: "sm" })}>Mes paiements</Link>
@@ -577,6 +582,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
                 Rien à régler pour l&apos;instant.
               </p>
             )}
+            {!eEcheancier && totalAVerifier > 0 && <p className="mt-2 text-sm">{eur(totalAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}
             <Link href={`/locataire/${orgId}/loyers`} className={`${LIEN_ETIRE} mt-3 block`}>
               Voir mes paiements{"\u00a0"}→
             </Link>

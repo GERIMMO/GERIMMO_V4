@@ -4,34 +4,37 @@ declare
   lecture record;
   definition text;
 begin
-  if to_regprocedure('public.mon_reste_du_historique_locataire(uuid)') is null then return; end if;
-  for lecture in select * from (values
-    ('public.mon_echeancier_locataire(uuid)', $avant$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists (
-      select 1 from public.bail_personnes bp
-      join public.persons p on p.id=bp.person_id and p.organization_id=bp.organization_id
-      where bp.bail_id=b.id and bp.organization_id=b.organization_id and p.account_id=(select auth.uid())
-        and bp.role='colocataire' and bp.date_depart < public.aujourdhui_paris()
-        and e.date_echeance > bp.date_solidarite_fin
-    ) then 'hors_engagement' when e.montant_du>e.montant_couvert and exists$avant$, $apres$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists$apres$),
+  if to_regprocedure('public.mon_reste_du_historique_locataire(uuid)') is not null then
+    for lecture in select * from (values
+    ('public.mon_echeancier_locataire(uuid)', $avant$e.montant_couvert, case
+      when e.montant_du <= e.montant_couvert then e.statut
+      when exists (select from public.restitutions r where r.bail_id=b.id and r.statut='finalise') then 'au_decompte'
+      else coalesce((
+        select case
+          when greatest(e.periode, b.date_debut) > bp.date_solidarite_fin then 'hors_engagement'
+          when least((e.periode + interval '1 month - 1 day')::date, b.date_fin) > bp.date_solidarite_fin then 'solidarite_a_verifier'
+        end
+        from public.bail_personnes bp
+        join public.persons p on p.id=bp.person_id and p.organization_id=bp.organization_id
+        where bp.bail_id=b.id and bp.organization_id=b.organization_id and p.account_id=(select auth.uid())
+          and bp.role='colocataire' and bp.date_depart < public.aujourdhui_paris()
+          and bp.date_solidarite_fin is not null
+        order by bp.date_depart desc, bp.id
+        limit 1
+      ), e.statut)
+    end,$avant$, $apres$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists (select from public.restitutions r where r.bail_id=b.id and r.statut='finalise') then 'au_decompte' else e.statut end,$apres$),
     ('public.mon_dernier_bail_locataire(uuid)', $avant$order by (b.etat = 'brouillon'), b.created_at desc, b.id desc limit 1$avant$, $apres$order by b.created_at desc limit 1$apres$)
-  ) as lectures(signature, de, vers)
-  loop
+    ) as lectures(signature, de, vers)
+    loop
     if to_regprocedure(lecture.signature) is null then
       raise exception 'Lecture locataire absente : %', lecture.signature;
     end if;
     definition := pg_get_functiondef(to_regprocedure(lecture.signature));
-    if position(lecture.de in definition) = 0 and position(lecture.vers in definition) > 0 then continue; end if;
     if length(definition)-length(replace(definition,lecture.de,'')) <> length(lecture.de) then
       raise exception 'Lecture locataire inattendue : %', lecture.signature;
     end if;
     execute replace(definition,lecture.de,lecture.vers);
-  end loop;
-end $lectures$;
-
-do $retour$
-begin
-  -- Le plan complet peut aussi être joué sur une base antérieure à ce correctif.
-  if to_regprocedure('public.mon_reste_du_historique_locataire(uuid)') is not null then
+    end loop;
     drop function public.mon_reste_du_historique_locataire(uuid);
 
     create or replace function public.mon_depart_individuel_locataire(p_org uuid)
@@ -59,4 +62,4 @@ begin
   if to_regclass('supabase_migrations.schema_migrations') is not null then
     delete from supabase_migrations.schema_migrations where version = '20261129210823';
   end if;
-end $retour$;
+end $lectures$;

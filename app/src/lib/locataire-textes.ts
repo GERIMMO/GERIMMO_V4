@@ -11,3 +11,5 @@
  */
 export const CONSERVATION_DOCUMENTS_LOCATAIRE =
   "Vos quittances et reçus restent consultables ici tant que votre espace est ouvert ; leur fichier est retiré trois ans après la fin du bail (page Confidentialité). Enregistrez-les en PDF pour garder votre propre exemplaire.";
+
+export const FIN_ENGAGEMENT_EPOUX_PACS = "Pour les époux ou partenaires de PACS, la fin d’engagement est à déterminer sur justificatifs.";

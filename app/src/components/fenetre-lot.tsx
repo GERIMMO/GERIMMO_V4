@@ -44,7 +44,7 @@ import { afficherToast } from "@/components/ui/toast";
 import { ETATS_LOT, formaterSurface } from "@/lib/parc";
 import { identiteLot } from "@/lib/identite-lot";
 import { totalLoyerAffiche } from "@/lib/total-loyer-affiche";
-import { TYPES_BAIL, ETATS_BAIL, STATUTS_APPEL_LOYER } from "@/lib/baux";
+import { TYPES_BAIL, ETATS_BAIL, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
 import { TYPES_DOCUMENT, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { regrouperDocumentsLot } from "@/lib/documents-lot";
 import { CATEGORIES_INCIDENT } from "@/lib/incidents";
@@ -1537,7 +1537,8 @@ function OngletMesLoyers({ orgId }: { orgId: string }) {
     };
   }, [orgId]);
 
-  const dus = (termes ?? []).filter((t) => Number(t.montant_du) > Number(t.montant_couvert));
+  const dus = (termes ?? []).filter(termeLocataireARegler);
+  const aVerifier = soldeDesTermesLocataire(termes ?? [], termeSolidariteAVerifier);
   const derniers = (termes ?? []).slice(-8).reverse();
 
   return (
@@ -1554,18 +1555,19 @@ function OngletMesLoyers({ orgId }: { orgId: string }) {
       {termes && termes.length > 0 && (
         <>
           {dus.length === 0 ? (
-            <p className="text-sm text-success-soft-foreground">Vous êtes à jour de vos loyers.</p>
+            <p className="text-sm text-muted-foreground">Aucun reste dû dans les échéances à régler.</p>
           ) : (
             <p className="text-sm text-warning-soft-foreground">
-              {eur(dus.reduce((s, t) => s + (Number(t.montant_du) - Number(t.montant_couvert)), 0))}{" "}
+              {eur(soldeDesTermesLocataire(dus))}{" "}
               restent dus sur {dus.length} terme{dus.length > 1 ? "s" : ""}.
             </p>
           )}
+          {aVerifier > 0 && <p className="text-sm">{eur(aVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}
           <ul className="divide-y divide-border">
-            {derniers.map((t) => {
+            {derniers.map((t, rang) => {
               const reste = Number(t.montant_du) - Number(t.montant_couvert);
               return (
-                <li key={String(t.periode)} className="flex flex-wrap items-center gap-x-3 py-2 text-sm">
+                <li key={`${t.periode}-${rang}`} className="flex flex-wrap items-center gap-x-3 py-2 text-sm">
                   <span className="min-w-0 flex-1">
                     {moisEnFrancais(String(t.periode).slice(0, 7))}
                   </span>

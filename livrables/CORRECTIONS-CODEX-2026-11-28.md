@@ -413,3 +413,25 @@ Ce qui est corrigé et vérifié : le reliquat de 110 € est conservé, et tout
 
 Comme d'habitude : pas de fusion ni d'intervention en production ; un compte rendu par PR, avec la tête et le résultat du contrôle automatique.
 ```
+
+## Sixième relecture (30/11, après-midi) — PR #367, tête `b2dd6893`
+
+Codex a repris la PR #367 sur `main` (`e1469460`) et ajouté un commit. Relecture limitée à ce qui a changé depuis la tête
+`5bf2b9bc`. Verdict : **fusionnable**.
+
+- Reprise de `main` : les commits déjà relus sont identiques, à la résolution des listes près (manifeste : `20261129102500`
+  avant `20261129120000` ; chaîne des retours ; test du manifeste). GitHub ne signale plus de conflit. Contrôle
+  automatique vert sur `b2dd6893` (12 h 01 – 12 h 40 UTC).
+- Les deux points demandés sont corrigés : le reçu financé par une aide rattachée à un mois devenu non dû (le filtre des
+  termes postérieurs à la fin du bail est passé dans `versementsDuTerme`, pour ses trois appelants) ; les droits du
+  rattachement sont fixés par des tests (locataire, autre espace, agent hors portefeuille, espace en lecture seule).
+- Vérifié sur une base neuve construite depuis la PR : 582 migrations dans l'ordre ; typage vert ; 315 tests verts sur
+  12 fichiers (CAF, quittance, actions attendues, manifeste, registre des retours à 58, schéma, fonctions fermées à
+  l'anonyme) ; cinq altérations volontaires, toutes détectées (rôle, portefeuille, lecture seule, mois sur un virement,
+  termes après la fin du bail).
+- Textes repris : « Le choix est définitif » avant de rattacher ; articles R. 824-1 et R. 824-4 jusqu'au 31/12/2026,
+  R. 824-2 et R. 824-3 ensuite ; « plus de 450 € » ; « CAF ou MSA » ; doublon de la quittance retiré.
+- Restent ouverts, sans bloquer la fusion (cinquième relecture, points 3, 4, 6 et 7) : alerte par document déjà envoyé dont
+  la répartition change ; aide supérieure au terme impossible à rattacher ; excédent d'aide accepté sans message ; reçu du
+  dernier mois déjà envoyé avant une fin de bail.
+- La PR #378 n'a pas bougé (tête `e639d15b`) : toujours non fusionnable.

@@ -8830,3 +8830,13 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - L'inventaire a été fait par lecture directe du code ; l'agent de lecture lancé pour cela a été interrompu.
 - Contrôle automatique de `main` après la fusion de la PR #380 (`e1469460`, run 46412272795) : **vert au premier passage**,
   parcours navigateur compris (terminé à 12 h 40 UTC).
+
+## [2026-11-30] audit | Sixième relecture — PR #367 (CAF) de Codex, tête `b2dd6893`
+
+- Le dirigeant a écrit « Reprend ». Reprise de la relecture indépendante interrompue du décompte des jours du meublé, et
+  relecture de la PR #367, que Codex venait de mettre à jour.
+- PR #367 : reprise sur `main`, contrôle automatique vert, plus de conflit. Les deux points demandés à la cinquième
+  relecture sont corrigés et gardés par des tests (cinq altérations volontaires détectées). Base neuve : 582 migrations,
+  315 tests verts. Verdict : fusionnable ; quatre points restent ouverts sans bloquer.
+- PR #378 : inchangée, toujours non fusionnable.
+- Détail : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Sixième relecture ».

@@ -8717,3 +8717,10 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - État au 30/11, 1 h 30 (Paris) : PR #377 verte sur sa tête `8ad369f6` ; `main` verte sur `02b219bd` à la troisième
   tentative (les deux premières : port occupé, puis test sensible à l'heure — deux fragilités corrigées dans la PR #377).
 
+## [2026-11-30] decision | « Fusionne la 377 et donne moi les question » — PR #377 fusionnée
+
+- PR #377 fusionnée dans `main` en un seul commit (`213031b5`), contrôle automatique vert sur sa tête `ba31c862`.
+  Rien n'est publié ; trois migrations à appliquer à la publication (`20261129120000`, `20261129130000`, `20261129140000`).
+- Questions pour le juriste et l'expert-comptable données au dirigeant, qui les a envoyées (« C'est envoyé au juriste et
+  au comptable, continue »).
+- La branche de travail repart de `main`.

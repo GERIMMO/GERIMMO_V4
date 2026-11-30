@@ -8828,3 +8828,5 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Relevé en préparant le dossier : le simulateur public affiche un verdict « Réel plus avantageux » ou « Micro-BIC plus
   avantageux », avec l'économie d'impôt — point soumis à l'avocat (question A3), rien n'est changé.
 - L'inventaire a été fait par lecture directe du code ; l'agent de lecture lancé pour cela a été interrompu.
+- Contrôle automatique de `main` après la fusion de la PR #380 (`e1469460`, run 46412272795) : **vert au premier passage**,
+  parcours navigateur compris (terminé à 12 h 40 UTC).

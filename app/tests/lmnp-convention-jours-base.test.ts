@@ -103,16 +103,48 @@ describe.skipIf(!url)("LMNP au réel : convention de décompte des jours", () =>
     expect((await versions(personne)).map(v => v.convention)).toEqual(["jours_exacts"]);
   });
 
-  it("réservé au propriétaire direct : un locataire et un gérant d'agence du même espace ne lisent ni n'écrivent", async () => {
+  it("réservé au propriétaire direct : aucun autre rôle du même espace, ni un compte sans adhésion, ne lit ni n'écrit", async () => {
+    await as(owner); await db.query(ENREGISTRER, [personne, "annee_360"]);
+    // Relecture indépendante du 30/11 : seuls le locataire et l'agent étaient essayés ; ouvrir la lecture ou l'écriture à
+    // l'administrateur d'agence ou au mandant ne faisait échouer aucun test.
+    for (const role of ["admin_agence", "agent", "proprietaire_mandant", "locataire", "garant", "artisan", null]) {
+      await admin();
+      const c = await compte();
+      if (role) await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,$3)", [c, org, role]);
+      await as(c);
+      expect((await db.query("select * from lmnp_conventions_jours")).rows, String(role)).toHaveLength(0);
+      expect(await refus(ENREGISTRER, [personne, "jours_exacts"]), String(role)).toMatch(/Accès refusé/);
+    }
+    await as(owner);
+    expect((await versions(personne)).map(v => v.convention)).toEqual(["annee_360"]);
+  });
+
+  it("supervision : un super-administrateur lit, mais l'écriture est refusée par la garde de la table", async () => {
     await as(owner); await db.query(ENREGISTRER, [personne, "annee_360"]);
     await admin();
-    const locataire = await compte(), agent = await compte();
-    await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'locataire'),($3,$2,'agent')", [locataire, org, agent]);
-    for (const c of [locataire, agent]) {
-      await as(c);
-      expect((await db.query("select * from lmnp_conventions_jours")).rows).toHaveLength(0);
-      expect(await refus(ENREGISTRER, [personne, "jours_exacts"])).toMatch(/Accès refusé/);
-    }
+    const superviseur = await compte();
+    await db.query("insert into memberships(account_id,role) values($1,'super_admin')", [superviseur]);
+    await as(superviseur);
+    expect((await db.query("select convention from lmnp_conventions_jours where person_id=$1", [personne])).rows).toEqual([{ convention: "annee_360" }]);
+    expect(await refus(ENREGISTRER, [personne, "jours_exacts"])).toMatch(/Traversée en lecture seule/);
+    await as(owner);
+    expect((await versions(personne)).map(v => v.convention)).toEqual(["annee_360"]);
+  });
+
+  it("l'enregistrement prend un verrou propre à la personne, tenu jusqu'à la fin de la transaction", async () => {
+    // Sans ce verrou, deux envois simultanés pour la même personne lisaient la même dernière version : le second recevait
+    // une erreur d'unicité (essai à deux sessions de la relecture du 30/11). Il se voit ici dans la table des verrous.
+    const verrous = async (p: string) => (await db.query(
+      "select count(*)::int n from pg_locks where locktype='advisory' and pid=pg_backend_pid() and granted and objsubid=1 and ((classid::bigint << 32) | objid::bigint) = hashtextextended('lmnp_convention_jours:' || $1::text, 0)", [p])).rows[0].n;
+    await db.query("savepoint verrou");
+    expect(await verrous(personne)).toBe(0);
+    await as(owner); await db.query(ENREGISTRER, [personne, "annee_360"]);
+    await admin();
+    expect(await verrous(personne)).toBe(1);
+    // Le verrou ne retient pas une autre personne.
+    expect(await verrous(seconde)).toBe(0);
+    await db.query("rollback to savepoint verrou");
+    expect(await verrous(personne)).toBe(0);
   });
 
   it("abonnement fermé : plus de changement, la convention reste lisible", async () => {
@@ -135,7 +167,15 @@ describe.skipIf(!url)("LMNP au réel : convention de décompte des jours", () =>
     await as(owner); await db.query(ENREGISTRER, [personne, "jours_exacts"]);
     await admin();
     await db.query("savepoint retour");
+    // Le retour retire aussi sa version du registre des migrations, sans quoi le chantier de publication refuserait de
+    // rejouer la migration (constat RET-01) ; les versions voisines restent.
+    const registre = "select version from supabase_migrations.schema_migrations where version like '20261130120000%' or version like '20261129140000%' order by 1";
+    await db.query("delete from supabase_migrations.schema_migrations where version like '20261130120000%'");
+    await db.query("insert into supabase_migrations.schema_migrations(version) values('20261130120000')");
+    const avant = (await db.query(registre)).rows.map(x => x.version);
+    expect(avant).toContain("20261130120000");
     await db.query(RETOUR); await db.query(RETOUR);
+    expect((await db.query(registre)).rows.map(x => x.version)).toEqual(avant.filter(v => v !== "20261130120000"));
     await as(owner);
     expect(await refus(ENREGISTRER, [personne, "annee_360"])).toMatch(/permission denied/);
     // La convention enregistrée et sa trace restent, et restent lisibles par le propriétaire direct.

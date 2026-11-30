@@ -47,4 +47,11 @@ describe("sansJargon", () => {
     expect(sansJargon("deadlock detected")).toBe(attendu);
     expect(sansJargon("could not serialize access due to concurrent update")).toBe(attendu);
   });
+  it("droit retiré sur une fonction ou une table, requête interrompue : jamais le message brut de la base", () => {
+    for (const brut of ["permission denied for function enregistrer_convention_jours_lmnp", "permission denied for table lmnp_conventions_jours", "canceling statement due to statement timeout"]) {
+      expect(sansJargon(brut), brut).toBe("Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.");
+    }
+    // Un refus métier rédigé pour l'utilisateur passe toujours tel quel.
+    expect(sansJargon("Accès refusé")).toBe("Accès refusé");
+  });
 });

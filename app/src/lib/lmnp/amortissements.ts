@@ -16,8 +16,11 @@
 // - déficit LMNP imputable sur les seuls revenus LMNP des dix années suivantes (art. 156, I-1° ter CGI ;
 //   BOI-BIC-CHAMP-40-20, § 240-250).
 //
-// À trancher avec un expert-comptable, donc laissé en paramètre : la convention de décompte des jours (jours exacts
-// ou année de 360 jours), le plafond bien par bien ou global, le classement des charges « bien » ou « activité ».
+// Le décompte des jours (jours exacts ou année de 360 jours) est toujours fourni par l'appelant : c'est celui que le
+// détenteur a enregistré, ou le défaut d'un nouveau plan (./parametres, 30/11/2026). Aucune fonction d'ici n'en choisit un.
+// Année de 360 jours : mois de trente jours, le 31 compté comme un 30 ; la fin de février n'est PAS ramenée à 30 (un
+// élément sorti le 28 février compte 58 jours, un mois de février entier 28) — écart d'au plus 2/360 d'annuité, à faire
+// valider par un expert-comptable (relecture indépendante du 30/11/2026).
 
 import { ANNEES_REPORT_DEFICIT_LMNP } from "./parametres";
 
@@ -117,13 +120,13 @@ function cumulFinExercice(immo: Immobilisation, annee: number, convention: Conve
 }
 
 /** Dotation de l'exercice : différence des cumuls, ce qui évite toute dérive d'arrondi d'une année sur l'autre. */
-export function dotationExercice(immo: Immobilisation, annee: number, convention: ConventionJours = "jours_exacts"): number | null {
+export function dotationExercice(immo: Immobilisation, annee: number, convention: ConventionJours): number | null {
   if (verifierImmobilisation(immo)) return null;
   return cumulFinExercice(immo, annee, convention) - cumulFinExercice(immo, annee - 1, convention);
 }
 
 /** Plan complet, de l'année de mise en service jusqu'à l'amortissement total ou la sortie. */
-export function planAmortissement(immo: Immobilisation, convention: ConventionJours = "jours_exacts"): LignePlan[] | null {
+export function planAmortissement(immo: Immobilisation, convention: ConventionJours): LignePlan[] | null {
   if (verifierImmobilisation(immo)) return null;
   const debut = lireDate(immo.miseEnService)!.a;
   const plan: LignePlan[] = [];

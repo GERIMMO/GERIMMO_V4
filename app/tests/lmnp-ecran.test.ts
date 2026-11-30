@@ -106,7 +106,7 @@ it("aucun décompte enregistré : année de 360 jours, dit comme un défaut ; le
   for (const recherche of recherches) {
     const t = await rendre(recherche);
     expect(t).toMatch(LIGNE_MARS("286,00"));
-    expect(t).toContain("Décompte des jours de votre plan : année de 360 jours (mois de 30 jours) — proposé par défaut, pas encore enregistré.");
+    expect(t).toContain("Décompte des jours de votre plan : année de 360 jours (mois de 30 jours) — appliqué par défaut, pas encore enregistré.");
     expect(t).toContain("Enregistrer ce décompte");
     expect(t).toMatch(/Amortissements de l'année 3 786,00 €/);
   }
@@ -114,7 +114,9 @@ it("aucun décompte enregistré : année de 360 jours, dit comme un défaut ; le
   // Le formulaire d'affichage ne porte plus le choix du décompte ; le lien d'export non plus.
   expect(html).not.toMatch(/<form method="get"[^>]*>(?:(?!<\/form>)[\s\S])*name="jours"/);
   expect(html).toMatch(/comptabilite\/lmnp\/export\?annee=2026&amp;personne=p1"/);
-  expect(html).toMatch(/<select name="jours"[^>]*>\s*<option value="360" selected=""/);
+  expect(html).toMatch(/<select name="jours"[^>]*>\s*<option value="360" selected="">Année de 360 jours<\/option><option value="exacts">Jours exacts<\/option>/);
+  // L'export dit que ce décompte n'est qu'appliqué par défaut.
+  expect(await (await exporter()).text()).toContain('"Décompte des jours";"Année de 360 jours (par défaut, non enregistré)"');
 });
 
 it("décompte enregistré : la dernière version décide, à l'écran comme dans l'export", async () => {
@@ -130,7 +132,10 @@ it("décompte enregistré : la dernière version décide, à l'écran comme dans
   expect(t).toMatch(/Amortissement déduit 3 788,00 €/);
   expect(t).toContain("Décompte des jours de votre plan : jours exacts (365 ou 366 jours), enregistré le 30/11/2026.");
   expect(t).toContain("Changer le décompte");
-  expect(t).toContain("Si vous reprenez un plan d'amortissement existant, gardez le sien : en changer recalcule toutes les annuités");
+  expect(t).toContain("Si vous reprenez un plan d'amortissement existant, gardez le sien : en changer modifie la dotation de la première et de la dernière année de chaque élément, y compris pour des années déjà déclarées");
+  expect(t).toContain("Le texte fiscal compte le temps en jours sans imposer l'un ou l'autre décompte (BOFiP, BOI-BIC-AMT-20-10)");
+  expect(t).toContain("Gerimmo garde la date et l'auteur de chaque changement.");
+  expect(t).not.toMatch(/recalcule toutes les annuités|conservé dans l'historique|Les deux décomptes sont admis/);
   const csv = await (await exporter("annee=2026&personne=p1&jours=360")).text();
   expect(csv).toContain('"Décompte des jours";"Jours exacts"');
   expect(csv).toContain('"Canapé de mars";"Mobilier et équipement";"Studio du Verger";3600,00;10/03/2026;15/03/2026;10;288,00;');
@@ -154,6 +159,22 @@ it("décompte illisible ou inattendu : aucun montant à l'écran, aucun export",
   expect(t).toContain("Impossible de lire le décompte des jours enregistré. Rechargez la page.");
   expect(t).not.toMatch(/Bénéfice imposable/);
   expect((await exporter()).status).toBe(503);
+});
+
+it("date d'enregistrement : au jour de Paris, pas au jour UTC", async () => {
+  // Enregistré le 30/11 à 23 h 30 UTC : il est déjà le 1er décembre à Paris.
+  banc.db!.tables.lmnp_conventions_jours = [{ ...org, person_id: "p1", version: 1, convention: "annee_360", cree_le: "2026-11-30T23:30:00Z" }];
+  expect(await rendre()).toContain("année de 360 jours (mois de 30 jours), enregistré le 01/12/2026.");
+});
+
+it("le formulaire du décompte reste monté par personne ; seul son sélecteur se remonte après un enregistrement", async () => {
+  // Relecture indépendante du 30/11 : avec une clé de formulaire qui changeait à chaque enregistrement, le message de
+  // confirmation disparaissait avant d'être vu. Vérifié au navigateur ; ce test garde la construction.
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync("src/app/agence/[orgId]/comptabilite/lmnp/page.tsx", "utf8"), composant = readFileSync("src/components/lmnp/formulaires-registre.tsx", "utf8");
+  expect(page).toContain('<FormulaireConventionJours key={personne.id} version={`${convention}:${conventionLue.enregistreeLe ?? ""}`}');
+  expect(composant).toContain('<select key={version} name="jours"');
+  expect(composant).not.toMatch(/<form[^>]*key=/);
 });
 
 it("en supervision, le décompte se lit mais ne se change pas", async () => {

@@ -58,7 +58,6 @@ export async function lireDetenteurs(supabase: SupabaseClient, orgId: string): P
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
-/** Les années pour lesquelles le loueur a saisi ses reports ; null si la lecture échoue. */
 /** `enregistreeLe` : la date de la dernière version ; `null` tant que le détenteur n'a rien enregistré (convention d'un nouveau plan). */
 export type ConventionDuDetenteur = { convention: ConventionJours; enregistreeLe: string | null };
 
@@ -77,6 +76,7 @@ export async function lireConventionJours(supabase: SupabaseClient, orgId: strin
   return { convention: derniere.convention, enregistreeLe: typeof derniere.cree_le === "string" ? derniere.cree_le : null };
 }
 
+/** Les années pour lesquelles le loueur a saisi ses reports ; null si la lecture échoue. */
 export async function lireAnneesReports(supabase: SupabaseClient, orgId: string, personId: string): Promise<number[] | null> {
   const { data, error } = await supabase.from("lmnp_reports_initiaux").select("annee").eq("organization_id", orgId).eq("person_id", personId).limit(1000);
   if (error || !data || data.length >= 1000) return null;

@@ -165,14 +165,16 @@ export default async function PageLmnp({ params, searchParams }: {
       })()}
       <div className="space-y-2 rounded-lg border p-3" data-testid="lmnp-decompte-jours">
         <p className="text-sm">
-          <strong>Décompte des jours de votre plan :</strong> {`${convention === "annee_360" ? "année de 360 jours (mois de 30 jours)" : "jours exacts (365 ou 366 jours)"}${conventionLue.enregistreeLe ? `, enregistré le ${new Date(conventionLue.enregistreeLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.` : " — proposé par défaut, pas encore enregistré."}`}
+          <strong>Décompte des jours de votre plan :</strong> {`${convention === "annee_360" ? "année de 360 jours (mois de 30 jours)" : "jours exacts (365 ou 366 jours)"}${conventionLue.enregistreeLe ? `, enregistré le ${new Date(conventionLue.enregistreeLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.` : " — appliqué par défaut, pas encore enregistré."}`}
         </p>
         <p className="text-sm text-muted-foreground">
-          Il sert au prorata de la première et de la dernière année de chaque élément. Les deux décomptes sont admis. Si vous
-          reprenez un plan d&apos;amortissement existant, gardez le sien : en changer recalcule toutes les annuités, à l&apos;écran
-          comme dans l&apos;export. Chaque changement est conservé dans l&apos;historique.
+          Il sert au prorata de la première et de la dernière année de chaque élément. Le texte fiscal compte le temps en jours
+          sans imposer l&apos;un ou l&apos;autre décompte (BOFiP, BOI-BIC-AMT-20-10) : en cas de doute, voyez votre comptable. Si
+          vous reprenez un plan d&apos;amortissement existant, gardez le sien : en changer modifie la dotation de la première et
+          de la dernière année de chaque élément, y compris pour des années déjà déclarées, à l&apos;écran comme dans
+          l&apos;export. Gerimmo garde la date et l&apos;auteur de chaque changement.
         </p>
-        <FormulaireConventionJours key={`${personne.id}:${convention}:${conventionLue.enregistreeLe ?? ""}`} orgId={orgId} personne={personne.id} convention={convention} enregistree={Boolean(conventionLue.enregistreeLe)} desactive={traverseeLectureSeule} />
+        <FormulaireConventionJours key={personne.id} version={`${convention}:${conventionLue.enregistreeLe ?? ""}`} orgId={orgId} personne={personne.id} convention={convention} enregistree={Boolean(conventionLue.enregistreeLe)} desactive={traverseeLectureSeule} />
       </div>
       <details className="rounded-lg border p-3">
         <summary className="min-h-11 cursor-pointer content-center font-medium">Ajouter un élément</summary>
@@ -201,7 +203,7 @@ export default async function PageLmnp({ params, searchParams }: {
     <details className="rounded-xl border border-border p-4 text-sm">
       <summary className="min-h-11 cursor-pointer content-center font-medium">Règles appliquées et limites</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
-        <li>Amortissement linéaire depuis la mise en service, première année au prorata des jours (BOFiP BOI-BIC-AMT-20-10). Le texte compte le temps en jours sans fixer le décompte : année de 360 jours ou jours exacts, selon ce que vous avez enregistré.</li>
+        <li>Amortissement linéaire depuis la mise en service, première année au prorata des jours (BOFiP BOI-BIC-AMT-20-10). Le texte compte le temps en jours sans fixer le décompte : année de 360 jours par défaut, ou le décompte que vous avez enregistré.</li>
         <li>Loyers acquis : les appels de loyer des mois meublés de l&apos;année, régularisations de charges comprises ; le dépôt de garantie et le trop-perçu rendu ne sont pas des charges.</li>
         <li>L&apos;amortissement déduit ne dépasse pas les loyers moins les charges du bien ; le reste est reporté sans limite de durée (art. 39 C du CGI).</li>
         <li>Un déficit s&apos;impute sur vos seuls revenus de location meublée des dix années suivantes (art. 156 du CGI).</li>

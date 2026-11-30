@@ -8840,3 +8840,16 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   315 tests verts. Verdict : fusionnable ; quatre points restent ouverts sans bloquer.
 - PR #378 : inchangée, toujours non fusionnable.
 - Détail : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Sixième relecture ».
+
+## [2026-11-30] audit | Relecture indépendante du décompte des jours du meublé — corrections
+
+- Reprise de la relecture interrompue (« Reprend »). Verdict : à corriger. Base, droits, migration et retour tenus.
+- Défaut corrigé : la confirmation n'apparaissait jamais après un enregistrement réel (le formulaire était remonté) ; le
+  formulaire reste monté par personne, seul le sélecteur se remonte.
+- Tests ajoutés : tous les rôles autres que le propriétaire direct ; supervision (écriture refusée par la garde de la
+  table) ; verrou propre à la personne ; version retirée du registre par le retour ; jour de Paris ; année de 360 jours aux
+  fins de mois, en février, à la sortie. Cinq altérations que la relecture disait non détectées le sont désormais.
+- Textes rendus exacts (ce que change un changement de décompte ; « appliqué par défaut ») ; l'export dit « par défaut,
+  non enregistré » ; « décompte inchangé » quand rien n'est écrit ; plus de défaut silencieux dans le calcul ;
+  `sansJargon` ne laisse plus passer « permission denied » ni « statement timeout ».
+- Laissé à l'expert-comptable : la fin de février en 360 jours (dossier de revue, question C3).

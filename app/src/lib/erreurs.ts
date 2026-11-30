@@ -26,7 +26,7 @@ export function sansJargon(message: string | null | undefined): string {
     return "Une autre action vient d’être enregistrée en même temps : rechargez la page pour voir l’état à jour.";
   }
   if (
-    /(?:SQLSTATE|PostgREST|postgres|supabase|row-level security|RLS|violates|constraint|duplicate key|foreign key|relation ["']|column ["']|schema cache|JWT|fetch failed|ECONN|ENOTFOUND|\b5\d\d\b|\bPGRST\d+\b)/i.test(
+    /(?:SQLSTATE|PostgREST|postgres|supabase|row-level security|RLS|violates|constraint|duplicate key|foreign key|relation ["']|column ["']|schema cache|JWT|fetch failed|ECONN|ENOTFOUND|permission denied|statement timeout|\b5\d\d\b|\bPGRST\d+\b)/i.test(
       propre
     )
   ) {

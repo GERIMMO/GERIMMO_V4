@@ -27,7 +27,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ orgId: string }
   const calcul = await calculerLmnp(supabase, orgId, personne, annee, convention);
   if (calcul.etat === "societe") return new Response("Une société ne relève pas du LMNP : aucun export.", { status: 409, headers: entetes });
   if (calcul.etat !== "ok") return new Response(`${calcul.message} Aucun export n'est disponible.`, { status: 503, headers: entetes });
-  return new Response(csvLmnp(calcul, { personne: personne.nom, annee, convention }), {
+  return new Response(csvLmnp(calcul, { personne: personne.nom, annee, convention, conventionEnregistree: lue.enregistreeLe !== null }), {
     headers: { ...entetes, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="lmnp-${annee}.csv"` },
   });
 }

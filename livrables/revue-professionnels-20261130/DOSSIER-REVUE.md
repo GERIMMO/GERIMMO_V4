@@ -222,7 +222,9 @@ montants » obligatoire.
 
 **e) Le décompte des jours du prorata** (évolution du 30/11, non encore sur la branche principale) : année de 360 jours ou
 jours exacts. Il est enregistré pour chaque propriétaire, avec l'historique des changements. Tant que rien n'est enregistré,
-l'écran calcule sur 360 jours et l'écrit : « proposé par défaut, pas encore enregistré ».
+l'écran calcule sur 360 jours et l'écrit : « appliqué par défaut, pas encore enregistré » ; l'export le dit aussi. En 360
+jours, le 31 d'un mois compte comme un 30 ; **la fin de février n'est pas ramenée à 30** (un élément sorti le 28 février
+compte 58 jours, un mois de février entier 28).
 
 **f) Le régime** (micro-BIC ou réel) vient de la situation fiscale déclarée au § 3.1 : si elle indique le micro, l'écran dit
 que « ce calcul au réel est une simulation ».
@@ -317,7 +319,8 @@ Nous les listons nous-mêmes, pour que rien ne vous échappe.
   compte, ou une tenue de comptabilité pour autrui ?
 - **C2.** Plafond de l'article 39 C : comment ventiler la part de loyer du terrain (point 9) ? Faut-il la retirer dans le
   calcul, ou l'avertissement suffit-il ?
-- **C3.** Année de 360 jours par défaut, décompte enregistré par propriétaire (point 8) : est-ce la bonne conception ?
+- **C3.** Année de 360 jours par défaut, décompte enregistré par propriétaire (point 8) : est-ce la bonne conception ? En
+  360 jours, faut-il compter la fin de février comme un 30 (§ 5.1, e) ? L'écart est d'au plus deux jours sur 360.
 - **C4.** Classement des charges : CFE parmi les frais de l'activité ; charges de copropriété et taxe d'enlèvement des
   ordures ménagères parmi les charges du bien. D'accord ?
 - **C5.** Le registre contient : nature, désignation, prix de revient, dates d'acquisition et de mise en service, durée,

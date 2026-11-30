@@ -37,6 +37,8 @@ export const FICHIERS_EN_SERIE = [
   "tests/profil-fiscal-base.test.ts",
   // Registre des immobilisations LMNP (29/11) : une transaction par fichier, annulée à la fin.
   "tests/lmnp-registre-base.test.ts",
+  // Convention des jours du LMNP (30/11) : retour et rejeu de 20261130120000 (droits d'une fonction).
+  "tests/lmnp-convention-jours-base.test.ts",
   "tests/identite-prestataire-ademe-base.test.ts",
   // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
   "tests/diagnostic-numero-dpe-base.test.ts",

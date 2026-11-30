@@ -579,3 +579,4 @@
 20261129120000_lmnp_registre_immobilisations.sql
 20261129130000_identite_prestataire_ademe.sql
 20261129140000_diagnostic_numero_dpe.sql
+20261130120000_lmnp_convention_jours.sql

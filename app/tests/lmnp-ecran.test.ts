@@ -6,7 +6,7 @@ const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, proprietaire: t
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }),
 }));
-vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}), enregistrerReportsLmnp: async () => ({}), enregistrerChargeActiviteLmnp: async () => ({}), retirerChargeActiviteLmnp: async () => ({}) }));
+vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}), enregistrerReportsLmnp: async () => ({}), enregistrerChargeActiviteLmnp: async () => ({}), retirerChargeActiviteLmnp: async () => ({}), enregistrerConventionJoursLmnp: async () => ({}) }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
 
 import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
@@ -87,10 +87,74 @@ it("les tableaux du registre défilent dans un conteneur positionné, qui retien
   expect(html).toMatch(/<p class="[^"]*sm:hidden[^"]*">Faites glisser le tableau vers la gauche pour voir la durée, la dotation, la valeur nette et le bouton « Retirer »\.<\/p>/);
 });
 
-it("année de 360 jours proposée, comparaison micro-BIC avec le seuil daté", async () => {
-  const t = await rendre({ annee: "2026", jours: "360" });
+it("comparaison micro-BIC avec le seuil daté", async () => {
+  const t = await rendre({ annee: "2026" });
   expect(t).toMatch(/au micro-BIC, la base imposable serait de 3 900,00 €/);
   expect(t).toMatch(/83 600,00 € \(seuil 2026\)/);
+});
+
+// Décompte des jours (30/11/2026) : enregistré par détenteur, il ne se choisit plus à l'affichage. Un meuble de 3 600 € sur
+// dix ans mis en service le 15 mars donne 286 € la première année sur 360 jours (286/360), 288 € en jours exacts (292/365).
+const MEUBLE_DE_MARS = { ...org, id: "44444444-4444-4444-8444-444444444444", person_id: "p1", lot_id: "L1", nature: "mobilier", libelle: "Canapé de mars", valeur_cents: 360_000, acquis_le: "2026-03-10", mise_en_service: "2026-03-15", duree_annees: "10.00", sortie_le: null, retiree_le: null };
+const LIGNE_MARS = (dotation: string) => new RegExp(`Canapé de mars Studio du Verger 3 600,00 € 15/03/2026 10 ans ${dotation} €`);
+
+it("aucun décompte enregistré : année de 360 jours, dit comme un défaut ; le paramètre de l'adresse ne décide plus", async () => {
+  banc.db!.tables.lmnp_immobilisations.push(MEUBLE_DE_MARS);
+  // Le décompte d'un autre espace ou d'un autre propriétaire ne sert jamais.
+  banc.db!.tables.lmnp_conventions_jours = [{ ...autre, person_id: "p1", version: 3, convention: "jours_exacts", cree_le: "2026-11-01T10:00:00Z" }, { ...org, person_id: "p9", version: 1, convention: "jours_exacts", cree_le: "2026-11-01T10:00:00Z" }];
+  const recherches: Record<string, string>[] = [{ annee: "2026" }, { annee: "2026", jours: "exacts" }];
+  for (const recherche of recherches) {
+    const t = await rendre(recherche);
+    expect(t).toMatch(LIGNE_MARS("286,00"));
+    expect(t).toContain("Décompte des jours de votre plan : année de 360 jours (mois de 30 jours) — proposé par défaut, pas encore enregistré.");
+    expect(t).toContain("Enregistrer ce décompte");
+    expect(t).toMatch(/Amortissements de l'année 3 786,00 €/);
+  }
+  const html = renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve({ annee: "2026" }) }));
+  // Le formulaire d'affichage ne porte plus le choix du décompte ; le lien d'export non plus.
+  expect(html).not.toMatch(/<form method="get"[^>]*>(?:(?!<\/form>)[\s\S])*name="jours"/);
+  expect(html).toMatch(/comptabilite\/lmnp\/export\?annee=2026&amp;personne=p1"/);
+  expect(html).toMatch(/<select name="jours"[^>]*>\s*<option value="360" selected=""/);
+});
+
+it("décompte enregistré : la dernière version décide, à l'écran comme dans l'export", async () => {
+  banc.db!.tables.lmnp_immobilisations.push(MEUBLE_DE_MARS);
+  banc.db!.tables.lmnp_conventions_jours = [
+    { ...org, person_id: "p1", version: 1, convention: "annee_360", cree_le: "2026-11-29T09:00:00Z" },
+    { ...org, person_id: "p1", version: 2, convention: "jours_exacts", cree_le: "2026-11-30T09:30:00Z" },
+  ];
+  const t = await rendre();
+  expect(t).toMatch(LIGNE_MARS("288,00"));
+  expect(t).toContain("Décompte des jours de votre plan : jours exacts (365 ou 366 jours), enregistré le 30/11/2026.");
+  expect(t).toContain("Changer le décompte");
+  expect(t).toContain("Si vous reprenez un plan d'amortissement existant, gardez le sien : en changer recalcule toutes les annuités");
+  const csv = await (await exporter("annee=2026&personne=p1&jours=360")).text();
+  expect(csv).toContain('"Décompte des jours";"Jours exacts"');
+  expect(csv).toContain('"Canapé de mars";"Mobilier et équipement";"Studio du Verger";3600,00;10/03/2026;15/03/2026;10;288,00;');
+  // Retour à 360 jours dans une troisième version : l'écran et l'export suivent.
+  banc.db!.tables.lmnp_conventions_jours.push({ ...org, person_id: "p1", version: 3, convention: "annee_360", cree_le: "2026-12-01T08:00:00Z" });
+  expect(await rendre()).toMatch(LIGNE_MARS("286,00"));
+  expect(await (await exporter()).text()).toContain('"Décompte des jours";"Année de 360 jours"');
+});
+
+it("décompte illisible ou inattendu : aucun montant à l'écran, aucun export", async () => {
+  const tables = banc.db!.tables;
+  banc.db = baseSimulee(tables, { lecturesEnErreur: { lmnp_conventions_jours: "panne" } });
+  let t = await rendre();
+  expect(t).toContain("Impossible de lire le décompte des jours enregistré. Rechargez la page.");
+  expect(t).not.toMatch(/Bénéfice imposable|Amortissements de l'année/);
+  expect((await exporter()).status).toBe(503);
+  banc.db = baseSimulee({ ...tables, lmnp_conventions_jours: [{ ...org, person_id: "p1", version: 1, convention: "trente_jours", cree_le: "2026-11-30T09:30:00Z" }] });
+  t = await rendre();
+  expect(t).toContain("Impossible de lire le décompte des jours enregistré. Rechargez la page.");
+  expect(t).not.toMatch(/Bénéfice imposable/);
+  expect((await exporter()).status).toBe(503);
+});
+
+it("en supervision, le décompte se lit mais ne se change pas", async () => {
+  banc.traversee = true;
+  const html = renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve({ annee: "2026" }) }));
+  expect(html).toMatch(/aria-label="Décompte des jours"[^>]*><fieldset disabled=""/);
 });
 
 it("une lecture en échec n'affiche aucun montant", async () => {

@@ -8799,3 +8799,14 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   à 360 jours par défaut avec convention enregistrée (à coder, une migration) ; fin d'engagement d'un époux ou partenaire
   à prévoir sans urgence ; dossier de revue à préparer pour un avocat et un expert-comptable ; pas de vérification
   automatique des DPE pour l'instant. Détail : `DECISIONS-2026-11-24.md`.
+
+## [2026-11-30] dev | Meublé au réel : 360 jours par défaut, décompte enregistré par détenteur
+
+- Décision du dirigeant du jour, après la réponse de l'expert-comptable. Migration `20261130120000_lmnp_convention_jours`
+  (table versionnée, fonction d'écriture, retour arrière qui ferme l'écriture sans rien effacer) ; manifeste et registre
+  des retours à jour (582 migrations).
+- L'écran et l'export lisent le décompte enregistré ; sans enregistrement, 360 jours, dit comme un défaut ; le paramètre
+  de l'adresse ne décide plus ; lecture impossible : aucun montant.
+- Tests : 9 en base (versions, trace, droits, autre espace, abonnement fermé, anonyme, retour et rejeu), 4 de l'action,
+  5 de l'écran et de l'export ; chaîne des retours rejouée sur la base historique.
+- Pages : [[Location meublée au réel (LMNP)]], [[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]].

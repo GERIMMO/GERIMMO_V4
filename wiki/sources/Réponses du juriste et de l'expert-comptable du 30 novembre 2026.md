@@ -44,7 +44,7 @@ Cette page rapproche chaque réponse de ce que fait Gerimmo. Trois niveaux :
 | # | Sujet | Ce que dit la réponse | Gerimmo au 30/11 | Suite |
 |---|---|---|---|---|
 | 1 | Arrondis des fiches 2044 et 2072-S | Additionner les opérations **avec leurs centimes** dans chaque case, arrondir la case à l'euro le plus proche, puis calculer les totaux par les formules du formulaire ; garder la valeur exacte et la valeur déclarée. Quotes-parts des associés : garder la précision des droits, montrer l'écart, **ne pas attribuer d'office un euro** à un associé ; cohérence E = A − B − D par associé. | C'est la chaîne appliquée ([[Fiches d'aide 2044 et 2072]]) : chaque ligne arrondie une fois, totaux refaits sur les lignes arrondies, montant exact du livre imprimé à côté ; parts entières des associés, E = A − B − D, écart annoncé. | **Confirmé.** La réponse cite l'article 1649 undecies du CGI ; le code cite l'article 1657 (lu le 29/11) : à rapprocher. |
-| 2 a | LMNP, prorata de la première année | Les deux conventions sont admises ; **30/360 recommandé par défaut** pour un nouveau plan. Ne pas mêler jours réels et dénominateur 360. **Garder la convention d'un plan** au lieu de recalculer en silence. Séparer date d'achat et date de mise en service. | [[Location meublée au réel (LMNP)]] : les deux conventions existent, « jours exacts » par défaut ; en 360, les jours sont conventionnels ; achat et mise en service sont deux dates. **La convention n'est pas enregistrée** : c'est un choix d'affichage. | **À décider** : défaut à 360 jours, et convention enregistrée avec le registre (migration). |
+| 2 a | LMNP, prorata de la première année | Les deux conventions sont admises ; **30/360 recommandé par défaut** pour un nouveau plan. Ne pas mêler jours réels et dénominateur 360. **Garder la convention d'un plan** au lieu de recalculer en silence. Séparer date d'achat et date de mise en service. | [[Location meublée au réel (LMNP)]] : les deux conventions existent, « jours exacts » par défaut ; en 360, les jours sont conventionnels ; achat et mise en service sont deux dates. **La convention n'est pas enregistrée** : c'est un choix d'affichage. | **Décidé le 30/11** (« fais ce que tu me conseils ») et fait sur la branche de travail : 360 jours par défaut, décompte enregistré par détenteur (migration `20261130120000`). |
 | 2 b | Plafond de l'article 39 C | **Global** pour les biens d'une même entreprise, pas bien par bien (BOI-BIC-AMT-20-40-10-20, § 100). Loyers acquis, pas encaissés. Quand la location porte aussi sur un élément non amortissable (terrain), seule la part de loyer des éléments amortissables compte (§ 50). | Plafond calculé sur l'ensemble des logements meublés du détenteur, à partir des loyers appelés. **La part de loyer du terrain n'est pas retirée.** | **Confirmé** pour le plafond global (§ 100 relu). **Corrigé** : l'écran cite le § 100 et dit que Gerimmo ne retire pas la part de loyer du terrain (§ 50 relu), point à vérifier avec le comptable. Retirer cette part dans le calcul : **à décider** (aucun texte lu ne donne la méthode de ventilation). |
 | 2 c | CFE, copropriété, TEOM | CFE : charge de l'**activité** (déduction du critère, la CFE n'est pas nommée au § 70). Charges courantes de copropriété et TEOM : charges du **bien**, selon leur nature (un appel de fonds peut être une avance ou des travaux à immobiliser). | CFE saisie parmi les frais d'activité ; copropriété et TEOM lues au livre comme charges du bien ; travaux et mobilier à classer un à un. | **Confirmé.** |
 | 2 d | Déficits reportables | Dix ans, sur les seuls bénéfices LMNP. « Les plus anciens d'abord » : **recommandation de gestion**, pas trouvée dans un texte. Deux stocks distincts : déficits (dix ans) et amortissements écartés par l'article 39 C (sans ce délai). | Les deux stocks sont séparés ; déficits imputés du plus ancien au plus récent ; plus de dix ans : écartés. | **Confirmé.** |
@@ -90,7 +90,15 @@ Un relecteur indépendant a relu les corrections du 30/11. Onze constats, dont u
 
 Non traité : le nom interne `revisionInterditeDpe` (sans effet à l'écran).
 
-## Décisions à prendre par le dirigeant
+## Décisions prises le 30/11
+
+Le dirigeant a répondu « Concernant les décisions, fais ce que tu me conseils » : le refus est gardé pour la révision d'un
+logement F ou G à bail ancien ; 360 jours par défaut en meublé, décompte enregistré ; fin d'engagement d'un époux ou
+partenaire à prévoir sans urgence ; revue de trois parcours par des professionnels à faire avant l'ouverture au public
+(dossier préparé par l'agent) ; pas de vérification automatique des DPE pour l'instant. Détail :
+`DECISIONS-2026-11-24.md`.
+
+## Décisions soumises au dirigeant (liste d'origine)
 
 1. **Révision du loyer d'un logement F ou G dont le bail est ancien** : garder le refus (dit désormais comme une limite
    de Gerimmo), ou ouvrir la révision quand le bail n'a été ni renouvelé ni reconduit depuis le 24/08/2022. En

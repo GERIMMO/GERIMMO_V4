@@ -63,11 +63,21 @@ describe.skipIf(!url)("LMNP au réel : convention de décompte des jours", () =>
     await db.query(ENREGISTRER, [seconde, "jours_exacts"]);
     expect((await versions(personne)).map(v => [v.version, v.convention])).toEqual([[1, "annee_360"], [2, "jours_exacts"], [3, "annee_360"]]);
     expect((await versions(seconde)).map(v => [v.version, v.convention])).toEqual([[1, "jours_exacts"]]);
+    // L'auteur d'une version est le compte qui l'enregistre : un second propriétaire direct du même espace signe la sienne.
+    await admin();
+    const associe = await compte();
+    await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'proprietaire_direct')", [associe, org]);
+    await as(associe);
+    await db.query(ENREGISTRER, [personne, "jours_exacts"]);
+    expect((await versions(personne)).map(v => [v.version, v.auteur])).toEqual([[1, owner], [2, owner], [3, owner], [4, associe]]);
+    await as(owner);
+    await db.query(ENREGISTRER, [personne, "annee_360"]);
     // La lecture de l'application : la dernière version du détenteur, dans son espace.
     expect((await db.query("select convention from lmnp_conventions_jours where organization_id=$1 and person_id=$2 order by version desc limit 1", [org, personne])).rows[0].convention).toBe("annee_360");
     await admin();
     expect((await db.query("select details->>'version' v, details->>'convention' c, details->>'avant' avant from audit_log where action='lmnp_convention_jours' and details->>'person_id'=$1 order by (details->>'version')::int", [personne])).rows)
-      .toEqual([{ v: "1", c: "annee_360", avant: null }, { v: "2", c: "jours_exacts", avant: "annee_360" }, { v: "3", c: "annee_360", avant: "jours_exacts" }]);
+      .toEqual([{ v: "1", c: "annee_360", avant: null }, { v: "2", c: "jours_exacts", avant: "annee_360" }, { v: "3", c: "annee_360", avant: "jours_exacts" }, { v: "4", c: "jours_exacts", avant: "annee_360" }, { v: "5", c: "annee_360", avant: "jours_exacts" }]);
+    expect((await db.query("select account_id from audit_log where action='lmnp_convention_jours' and details->>'person_id'=$1 and details->>'version'='4'", [personne])).rows).toEqual([{ account_id: associe }]);
   });
 
   it("valeurs refusées : convention inconnue, vide ou absente ; personne inconnue", async () => {

@@ -153,7 +153,7 @@ describe("tableau des immobilisations de l'année (aide au 2033-C)", () => {
       { ...avec({ id: "b", nature: "structure", libelle: "Bâti", valeurCents: 9_000_000, dureeAnnees: 30, miseEnService: "2024-01-01" }), acquisLe: "2024-01-01" },
       { ...avec({ id: "m", valeurCents: 700_000, miseEnService: "2026-07-01" }) },
       { ...avec({ id: "v", libelle: "Ancien canapé", valeurCents: 100_000, dureeAnnees: 5, miseEnService: "2024-01-01", sortieLe: "2026-06-30" }), acquisLe: "2024-01-01" },
-    ], 2026)!;
+    ], 2026, "jours_exacts")!;
     expect(lignes.map(l => l.groupe)).toEqual(["Terrains", "Constructions", "Autres immobilisations corporelles (mobilier)"]);
     expect(lignes[0]).toMatchObject({ valeurDebutCents: 3_000_000, valeurFinCents: 3_000_000, dotationsCents: 0 });
     expect(lignes[1]).toMatchObject({ valeurDebutCents: 9_000_000, amortissementsDebutCents: 600_000, dotationsCents: 300_000, amortissementsFinCents: 900_000 });
@@ -170,6 +170,6 @@ describe("tableau des immobilisations de l'année (aide au 2033-C)", () => {
     expect(mob.amortissementsDebutCents + mob.dotationsCents - mob.amortissementsSortisCents).toBe(mob.amortissementsFinCents);
   });
   it("un élément invalide empêche le tableau", () => {
-    expect(tableauImmobilisations([{ ...avec({ dureeAnnees: 0 }) }], 2026)).toBeNull();
+    expect(tableauImmobilisations([{ ...avec({ dureeAnnees: 0 }) }], 2026, "jours_exacts")).toBeNull();
   });
 });

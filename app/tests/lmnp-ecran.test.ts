@@ -125,6 +125,9 @@ it("décompte enregistré : la dernière version décide, à l'écran comme dans
   ];
   const t = await rendre();
   expect(t).toMatch(LIGNE_MARS("288,00"));
+  // Le résultat de l'année suit le même décompte que le registre (3 500 € + 288 €), pas le défaut.
+  expect(t).toMatch(/Amortissements de l'année 3 788,00 €/);
+  expect(t).toMatch(/Amortissement déduit 3 788,00 €/);
   expect(t).toContain("Décompte des jours de votre plan : jours exacts (365 ou 366 jours), enregistré le 30/11/2026.");
   expect(t).toContain("Changer le décompte");
   expect(t).toContain("Si vous reprenez un plan d'amortissement existant, gardez le sien : en changer recalcule toutes les annuités");
@@ -133,7 +136,9 @@ it("décompte enregistré : la dernière version décide, à l'écran comme dans
   expect(csv).toContain('"Canapé de mars";"Mobilier et équipement";"Studio du Verger";3600,00;10/03/2026;15/03/2026;10;288,00;');
   // Retour à 360 jours dans une troisième version : l'écran et l'export suivent.
   banc.db!.tables.lmnp_conventions_jours.push({ ...org, person_id: "p1", version: 3, convention: "annee_360", cree_le: "2026-12-01T08:00:00Z" });
-  expect(await rendre()).toMatch(LIGNE_MARS("286,00"));
+  const apres = await rendre();
+  expect(apres).toMatch(LIGNE_MARS("286,00"));
+  expect(apres).toMatch(/Amortissements de l'année 3 786,00 €/);
   expect(await (await exporter()).text()).toContain('"Décompte des jours";"Année de 360 jours"');
 });
 

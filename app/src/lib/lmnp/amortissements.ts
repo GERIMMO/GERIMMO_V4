@@ -246,9 +246,10 @@ export function groupeDe(nature: NatureImmobilisation): GroupeTableau {
 /**
  * Mouvements de l'année par groupe, pour aider à remplir le tableau des immobilisations et des amortissements (2033-C) :
  * valeurs brutes (entrées à l'acquisition, sorties à la cession) et amortissements (début, dotations, sortis, fin).
- * Aucun numéro de case : les formulaires de l'année sont à recontrôler (mémo, § 4 et § 7.13).
+ * Aucun numéro de case : les formulaires de l'année sont à recontrôler (mémo, § 4 et § 7.13). Le décompte des jours est
+ * toujours fourni par l'appelant (celui que le détenteur a enregistré) : aucun défaut silencieux ici (30/11/2026).
  */
-export function tableauImmobilisations(immobilisations: (Immobilisation & { acquisLe: string })[], annee: number, convention: ConventionJours = "jours_exacts"): LigneTableauImmobilisations[] | null {
+export function tableauImmobilisations(immobilisations: (Immobilisation & { acquisLe: string })[], annee: number, convention: ConventionJours): LigneTableauImmobilisations[] | null {
   const debutAnnee = `${annee}-01-01`, finAnnee = `${annee}-12-31`;
   const groupes = new Map<GroupeTableau, LigneTableauImmobilisations>();
   for (const immo of immobilisations) {

@@ -16,7 +16,7 @@
 | Droits des comptes connectés sur ces appels | les mêmes | Aucun défaut (7 alertes lues une à une). |
 | Champs de formulaire lus par le serveur mais jamais envoyés | 283 gestes | 15 signalés, lus un à un : aucun défaut. |
 | Clé de service utilisée sans vérifier l'appelant | 38 gestes et routes | Aucun défaut (3 formulaires publics, voulus). |
-| Gestes jamais cités par un test ni un parcours | 89 sur 391 ; 64 essayés pour de vrai | Tous fonctionnent sur leur parcours normal. 4 défauts importants, 17 mineurs. |
+| Gestes jamais cités par un test ni un parcours | 89 sur 391 ; 87 essayés pour de vrai | Tous fonctionnent sur leur parcours normal. 5 défauts importants, 23 mineurs. |
 | Cohérence des montants du propriétaire | 38 états sur 31 baux fictifs, 89 quittances ou reçus, 26 avis | Aucun écart sur un bail en cours. 5 défauts importants aux frontières, 3 mineurs. |
 | Wiki | 225 pages | Aucune page orpheline ni absente du catalogue ; en-têtes complets. |
 
@@ -37,20 +37,24 @@ entre espaces a été trouvé (P-1), sans effet en production.
 
 ## 3. Gestes jamais essayés (registre `NON-FAIT.md`, § 6)
 
-Relevé refait : 391 actions serveur, 89 qu'aucun test ni parcours ne cite par leur nom. 64 ont été appelées pour de vrai
+Relevé refait : 391 actions serveur, 89 qu'aucun test ni parcours ne cite par leur nom. 87 ont été appelées pour de vrai
 sur la base locale, sous le rôle de l'utilisateur, dans une transaction annulée : parcours normal relu en base, puis
-refus utiles (mauvais rôle, autre espace, saisie invalide, double envoi). Les 25 de la console de direction et des comptes
-sont en cours d'essai.
+refus utiles (mauvais rôle, autre espace, saisie invalide, double envoi). Les deux autres : `deposerMonDevis`, que plus
+aucun écran n'appelle (code mort), et `inscrireMonEntreprise`, jouée par les parcours de l'artisan (lu, non rejoué).
 
 | Lot | Gestes | Déjà cliqués par un parcours | Essayés ici | Tests ajoutés |
 |---|---|---|---|---|
 | Argent et bail du propriétaire | 27 | 4 | 27, tous fonctionnent | 102, plus 7 défauts figés |
 | Logements, états des lieux, incidents, artisan, locataire | 37 | 13 | 37, tous fonctionnent | 93, plus 14 défauts figés |
+| Console de direction, comptes, agences | 23 | 7 | 23, tous fonctionnent | 111, plus 13 défauts figés |
 
-`deposerMonDevis` (espace artisan) n'est appelée par aucun écran : code mort.
+Console de direction : chaque garde a été essayée contre huit profils (visiteur, bailleur, administrateur d'agence,
+locataire, artisan, superviseur temporaire, superviseur permanent sans second facteur, ancien superviseur). Tous sont
+refusés, et aucune ligne n'est écrite ni même tentée. Aucune garde absente ni contournable.
 
-Chaque défaut est figé par un test « échec attendu » dans `app/tests/audit-gestes-defauts-argent.test.ts` et
-`app/tests/audit-gestes-defauts-parc.test.ts` : la suite reste verte et le défaut reste visible jusqu'à sa correction.
+Chaque défaut est figé par un test « échec attendu » dans `app/tests/audit-gestes-defauts-argent.test.ts`,
+`app/tests/audit-gestes-defauts-parc.test.ts` et `app/tests/audit-gestes-defauts-console.test.ts` : la suite reste verte
+et le défaut reste visible jusqu'à sa correction.
 
 ## 4. Défauts des gestes
 
@@ -69,6 +73,13 @@ Chaque défaut est figé par un test « échec attendu » dans `app/tests/audit-
 | P-3 | Mineur | Six gestes annoncent un succès alors qu'aucune ligne n'est touchée (identifiant d'un autre espace ou inexistant) ; rien n'est écrit ailleurs. | Correction en cours |
 | P-4 | Mineur | Une référence interne s'affiche à l'écran (« RM-A1.9 »). | Correction en cours |
 | A-3, A-4 | Mineur | Une alerte se confie à un compte étranger à l'espace (envoi forgé) ; « Confier » rejoué ajoute une ligne « de X vers X ». | Correction en cours |
+| C-1 | Important, console | « Enregistrer le nouveau bilan » d'une fermeture de compte élargit ce qui sera effacé (1 espace devient 2) sans aucune ligne au journal d'audit. | Correction en cours |
+| C-2 | Mineur, console | Après cet enregistrement, l'écran affiche encore l'échec et repropose le bouton. | Correction en cours |
+| C-6, C-8, C-13 | Mineur | Messages bruts de la base à l'écran (consigne, entrée dans la session d'un artisan, retrait d'un collaborateur). | Correction en cours |
+| C-3, C-4 | Mineur, console | Fermeture gelée annoncée « s'exécutera la nuit suivante » ; « Geler » avec un motif vide lève le gel. | Reste ouvert |
+| C-5, C-7 | Mineur, console | Double envoi : deux relais de supervision actifs, deux consignes. | Reste ouvert |
+| C-9, C-10 | Mineur, comptes | Acceptation des conditions écrite alors que l'ouverture de l'espace est refusée ; erreur de déconnexion non lue. | Reste ouvert |
+| C-11, C-12 | Mineur, agences | « Mandat confié » ou « Lot retiré » alors que rien n'est modifié (envoi forgé). | Reporté au palier 2 |
 
 ## 5. Cohérence des montants du propriétaire
 

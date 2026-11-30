@@ -359,7 +359,7 @@ export function clientApi(db: Client, cat: Catalogue, compte: Compte | null, sto
 }
 
 // ───────────────────────────── Personnes, session, données fictives ─────────────────────────────
-export async function creerCompte(db: Client, prefixe = "bailleur"): Promise<Compte> {
+async function creerCompte(db: Client, prefixe = "bailleur"): Promise<Compte> {
   const id = randomUUID();
   const email = `${prefixe}-${id.slice(0, 8)}@example.com`;
   await db.query(
@@ -372,7 +372,7 @@ export async function creerCompte(db: Client, prefixe = "bailleur"): Promise<Com
 
 export type Espace = { org: string; compte: Compte };
 /** Un espace fictif et son responsable. `proprietaire_direct` : le bailleur qui gère seul ; `agence` : un cabinet. */
-export async function creerEspace(db: Client, type: "proprietaire_direct" | "agence" = "proprietaire_direct", role?: string): Promise<Espace> {
+async function creerEspace(db: Client, type: "proprietaire_direct" | "agence" = "proprietaire_direct", role?: string): Promise<Espace> {
   const org = (await db.query("insert into public.organizations(name,type,status,email_contact) values ($1,$2,'active','contact@example.com') returning id",
     [`AUDIT gestes ${randomUUID().slice(0, 8)}`, type])).rows[0].id as string;
   const compte = await creerCompte(db);
@@ -380,18 +380,19 @@ export async function creerEspace(db: Client, type: "proprietaire_direct" | "age
   return { org, compte };
 }
 
-export async function ajouterMembre(db: Client, org: string, role: string): Promise<Compte> {
+async function ajouterMembre(db: Client, org: string, role: string): Promise<Compte> {
   const compte = await creerCompte(db, role.replace(/_/g, "-"));
   await db.query("insert into public.memberships(account_id,organization_id,role) values($1,$2,$3)", [compte.id, org, role]);
   return compte;
 }
 
 export type BailFictif = { bien: string; lot: string; locataire: string; bail: string };
+export type OptionsBail = { etat?: "actif" | "brouillon" | "preavis" | "termine"; nom?: string; emailLocataire?: string | null; depot?: number };
 /**
  * Un bien, un logement, un locataire et un bail, posés directement en base (hors RLS) : 780 € de loyer, 60 € de charges,
  * 780 € de dépôt, effet au 1er janvier 2026. `etat: "brouillon"` laisse le logement disponible ; sinon il est loué.
  */
-export async function creerBail(db: Client, org: string, options: { etat?: "actif" | "brouillon" | "preavis" | "termine"; nom?: string; emailLocataire?: string | null; depot?: number } = {}): Promise<BailFictif> {
+async function creerBail(db: Client, org: string, options: OptionsBail = {}): Promise<BailFictif> {
   const etat = options.etat ?? "actif";
   const nom = options.nom ?? `Logement ${randomUUID().slice(0, 6)}`;
   const bien = (await db.query("insert into public.biens(organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'appartement','1 rue de l’Audit','75001','Paris') returning id", [org, `Bien ${nom}`])).rows[0].id as string;
@@ -453,21 +454,36 @@ export function ouvrirBanc(etat: EtatBanc) {
   });
   afterAll(async () => { await db?.end(); });
 
+  /** Hors RLS (rôle propriétaire de la base), sans changer la personne connectée : préparation et relecture. */
+  async function horsRls<T>(travail: (db: Client) => Promise<T>): Promise<T> {
+    await file.derniere;
+    await db.query("reset role");
+    await db.query("savepoint hors_rls");
+    try {
+      const rendu = await travail(db);
+      await db.query("release savepoint hors_rls");
+      return rendu;
+    } catch (e) {
+      await db.query("rollback to savepoint hors_rls");
+      throw e;
+    } finally { if (etat.client) await endosser(); }
+  }
+
   return {
-    get db() { return db; },
     get stockage() { return stockage; },
+    /** Connecte la personne (`null` : visiteur sans session) : les actions jouées ensuite le sont sous son jeton. */
     async agir(compte: Compte | null) {
       courant = compte;
       await endosser();
       etat.client = clientApi(db, cat, compte, stockage, file);
     },
-    /** Hors RLS (rôle propriétaire de la base), sans changer la personne connectée. */
-    async sql<T extends Record<string, unknown> = Record<string, unknown>>(texte: string, params: unknown[] = []): Promise<T[]> {
-      await file.derniere;
-      await db.query("reset role");
-      try { return (await db.query(texte, params)).rows as T[]; }
-      finally { if (etat.client) await endosser(); }
-    },
+    horsRls,
+    sql: <T extends Record<string, unknown> = Record<string, unknown>>(texte: string, params: unknown[] = []) =>
+      horsRls(async (c) => (await c.query(texte, params)).rows as T[]),
+    creerEspace: (type: "proprietaire_direct" | "agence" = "proprietaire_direct", role?: string) => horsRls((c) => creerEspace(c, type, role)),
+    creerCompte: (prefixe?: string) => horsRls((c) => creerCompte(c, prefixe)),
+    ajouterMembre: (org: string, role: string) => horsRls((c) => ajouterMembre(c, org, role)),
+    creerBail: (org: string, options: OptionsBail = {}) => horsRls((c) => creerBail(c, org, options)),
   };
 }
 
@@ -503,11 +519,11 @@ if (lancePourLuiMeme) {
     const table = (nom: string) => api().from(nom) as unknown as Requete;
 
     async function deuxEspaces() {
-      const a = await creerEspace(banc.db);
-      const b = await creerEspace(banc.db);
+      const a = await banc.creerEspace();
+      const b = await banc.creerEspace();
       const bien = async (org: string, nom: string) => {
-        const id = (await banc.db.query("insert into public.biens(organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'appartement','1 rue du Banc','75001','Paris') returning id", [org, nom])).rows[0].id as string;
-        const lot = (await banc.db.query("insert into public.lots(organization_id,bien_id,nom) values($1,$2,$3) returning id", [org, id, `Lot de ${nom}`])).rows[0].id as string;
+        const id = (await banc.sql<{ id: string }>("insert into public.biens(organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'appartement','1 rue du Banc','75001','Paris') returning id", [org, nom]))[0].id;
+        const lot = (await banc.sql<{ id: string }>("insert into public.lots(organization_id,bien_id,nom) values($1,$2,$3) returning id", [org, id, `Lot de ${nom}`]))[0].id;
         return { id, lot };
       };
       return { a, b, bienA: await bien(a.org, "Bien A"), bienB: await bien(b.org, "Bien B") };

@@ -3,7 +3,7 @@ type: concept
 tags: [loyer, quittance, facturation-locative]
 status: stable
 created: 2026-07-21
-updated: 2026-11-26
+updated: 2026-11-30
 sources: ["[[Dépôt Gerimmo-V3]]", "[[2026-07-24-gerimmo-v3-module-3-loyers-et-charges]]", "app/supabase/migrations (état du 26/11/2026)"]
 ---
 
@@ -64,10 +64,14 @@ départ du flux « appel → encaissement → quittance ou relance » (voir
   Aucun terme antérieur n'est appelé (`20261120200000_loyers_suivis_depuis.sql`).
 
 ## Le statut est calculé, jamais stocké
-`etat_loyers_bail_brut(p_bail)` (dernière version dans
-`20261112120300_conge_ajuste_dernier_terme_et_depot_au_centime.sql`) fait la somme des
-encaissements du bail et l'**impute du terme le plus ancien au plus récent** (RM-3.3.2). Pour
-chaque terme, la fonction rend `montant_du`, `cumul_du`, `montant_couvert` et `statut`.
+`etat_loyers_bail_brut(p_bail)` réserve d’abord chaque aide CAF ou MSA au mois indiqué,
+dans la limite du montant dû pour ce mois (`20261129102500_mois_versement_caf.sql`).
+Les autres règlements, les aides historiques sans mois et le reliquat éventuel d’une aide
+après réduction d’un terme couvrent les échéances du plus ancien au plus récent (RM-3.3.2).
+Le rattachement d’une aide historique est journalisé et conserve la somme, sa date de paiement
+et les écritures fiscales existantes. La quittance indique quand une aide sans mois a été
+répartie par ordre d’enregistrement. Le bailleur vérifie alors la répartition avec la caisse.
+Pour chaque terme, la fonction rend `montant_du`, `cumul_du`, `montant_couvert` et `statut`.
 
 | `statut` | Sens |
 |---|---|

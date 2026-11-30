@@ -290,4 +290,11 @@ mot pour mot :
   5. Réponses du 30/11 signées ou non : question restée sans réponse ; elles restent traitées comme non signées.
   6. PR #380 : fusionnée le même jour (ligne ci-dessus).
   7. Vérification automatique des DPE : **pas pour l'instant** (elle obligerait à changer la page de confidentialité).
+- **PR #367 (aide au logement, de Codex), 30/11**, texte reçu mot pour mot : « Fusionner la 367 ». Fusionnée dans
+  `main` en un seul commit (`23abc6c9`), à sa tête relue `b2dd6893` (sixième relecture : fusionnable ; contrôle
+  automatique vert). Elle porte la migration `20261129102500_mois_versement_caf` : rien n'est publié. La PR #378, bâtie
+  dessus, reste ouverte (non fusionnable à sa tête `924e27cc`).
+- **PR du décompte des jours du meublé, 30/11**, texte reçu mot pour mot : « Ouvre une pr ». PR ouverte depuis la
+  branche de travail : année de 360 jours par défaut et décompte enregistré (migration `20261130120000`), dossier de
+  revue pour l'avocat et l'expert-comptable, relectures consignées.
 

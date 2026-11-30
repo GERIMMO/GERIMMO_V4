@@ -8786,6 +8786,11 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Décisions en attente rappelées au dirigeant : révision d'un logement F ou G à bail ancien ; année de 360 jours en
   meublé ; fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.
 
+
+## [2026-11-30] maintenance | Aide au logement et périodes de loyer (#367)
+
+Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mois couvert par l’aide CAF ou MSA et le sort du reliquat si le terme est réduit ou cesse d’être dû. Le reçu et la quittance appliquent la même règle.
+
 ## [2026-11-30] decision | « Fusionne la 380 » — PR #380 fusionnée
 
 - PR #380 (formulations corrigées d'après les réponses du juriste et de l'expert-comptable) fusionnée dans `main` en un
@@ -8874,3 +8879,18 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
   fusion de la #367 ; `main` + #367 + #378 : 583 migrations, registre des retours à 59 ; avec la branche du décompte des
   jours : 584 migrations, 17 247 tests réussis, quatre fichiers en échec propres au banc local.
 - Détail et message pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Sixième relecture — PR #378 ».
+
+## [2026-11-30] decision | « Fusionner la 367 » — PR #367 fusionnée
+
+- PR #367 (aide au logement : versements CAF ou MSA rattachés à leur mois, reçu, signalement des impayés) fusionnée dans
+  `main` en un seul commit (`23abc6c9`), à sa tête relue `b2dd6893`. Migration `20261129102500_mois_versement_caf` à
+  appliquer à la publication ; rien n'est publié.
+- Conséquence attendue : la PR #378, bâtie dessus, passe en conflit sur trois fichiers ; Codex la reprend avec les
+  corrections de la sixième relecture.
+
+## [2026-11-30] decision | « Ouvre une pr » — décompte des jours du meublé
+
+- Branche de travail remise à jour sur `main` (`23abc6c9`) : 583 migrations, `20261130120000_lmnp_convention_jours` en
+  dernier ; le registre des retours du lot passe à 59 (test `retours-lot-publication-registre`).
+- PR ouverte : année de 360 jours par défaut et décompte enregistré par détenteur, dossier de revue pour l'avocat et
+  l'expert-comptable, relectures des PR de Codex consignées.

@@ -3,7 +3,7 @@ type: process
 tags: [loyer, quittance, facturation-locative]
 status: in-progress
 created: 2026-07-21
-updated: 2026-11-26
+updated: 2026-11-30
 sources: ["[[Dépôt Gerimmo-V3]]", "[[2026-07-24-gerimmo-v3-a3-documents-canaux-preuve]]", "[[2026-07-24-gerimmo-v3-module-3-loyers-et-charges]]", "[[2026-07-24-gerimmo-v3-a6-doctrine-financiere]]", "[[Mission palier 1 — audit du 22 novembre 2026]]", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "JOURNAL.md — entrée du 26/11/2026 (matin), réglages R1 à R4"]
 ---
 
@@ -59,6 +59,9 @@ Le référentiel enrichit le flux actuel :
 Voir [[Révision annuelle IRL]] pour l'évolution du loyer.
 
 ## État dans l'application au 11/09/2026
+
+**Aides versées en tiers payant.** La règle d’ancienneté RM-3.3.2 s’applique après
+réservation de l’aide au mois indiqué et dans la limite du dû de ce mois. Voir [[Période de loyer]].
 
 Le modèle appel / encaissement / quittance de la cible V3 **est en place** :
 appels proratisés à l'entrée et à la sortie, encaissement saisi à la main et

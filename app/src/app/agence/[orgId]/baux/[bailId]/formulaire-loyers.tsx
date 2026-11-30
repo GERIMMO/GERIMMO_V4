@@ -1,4 +1,6 @@
 "use client";
+import { historiqueDettePropose } from "@/lib/impaye-aide-logement";
+import { SignalementAideLogement } from "./signalement-aide-logement";
 import { InputDateJour } from "@/components/input-date-jour";
 
 import Link from "next/link";
@@ -7,6 +9,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import {
   genererAppels,
   ajouterEncaissement,
+  rattacherVersementCaf,
   supprimerEncaissement,
   emettreQuittances,
   envoyerQuittance,
@@ -21,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
+import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { deElide } from "@/lib/elision";
 import { CONDITION_GEL_DPE, limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 import {
@@ -59,7 +62,7 @@ export const MODES_PAIEMENT: Record<string, string> = {
   cheque: "Chèque",
   prelevement: "Prélèvement",
   especes: "Espèces",
-  caf: "CAF / APL",
+  caf: "Aide au logement (CAF ou MSA)",
   autre: "Autre",
 };
 
@@ -80,8 +83,41 @@ export type Encaissement = {
   montant: number;
   date_paiement: string;
   mode: string | null;
+  mois_caf?: string | null;
   note: string | null;
 };
+
+function RattacherMoisAide({ orgId, bailId, encaissementId, mois }: {
+  orgId: string;
+  bailId: string;
+  encaissementId: string;
+  mois: string[];
+}) {
+  const [etat, action] = useActionState<EtatLoyers, FormData>(
+    async (_etat, formData) => rattacherVersementCaf(orgId, bailId, encaissementId, formData),
+    {},
+  );
+  return (
+    <details className="w-full">
+      <summary className="min-h-11 cursor-pointer content-center underline">Rattacher ce versement à un mois</summary>
+      <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-2">
+        <p className="w-full text-xs text-muted-foreground">
+          Ce choix ne change ni la date ni le montant du règlement. Le choix est définitif. Vérifiez le mois indiqué par votre caisse avant de confirmer.
+        </p>
+        <label className="grid gap-1">
+          Mois couvert
+          <select className="min-h-11 rounded-md border bg-background px-2" name="mois_caf" required defaultValue="">
+            <option value="" disabled>Choisir un mois</option>
+            {mois.map(periode => <option key={periode} value={periode}>{moisEnFrancais(periode)}</option>)}
+          </select>
+        </label>
+        <BoutonEnvoi variant="outline">Confirmer le mois</BoutonEnvoi>
+        {etat.erreur && <p role="alert" className="w-full text-destructive">{etat.erreur}</p>}
+        {etat.succes && <p role="status" className="w-full">{etat.succes}</p>}
+      </form>
+    </details>
+  );
+}
 export type Quittance = {
   id: string;
   appel_id: string;
@@ -315,6 +351,7 @@ export function FormulaireLoyers({
     ajouterEncaissement.bind(null, orgId, bailId),
     {}
   );
+  const [modeEncaissement, choisirModeEncaissement] = useState("virement");
   const [etatRev, formRev] = useActionState<EtatLoyers, FormData>(
     reviserLoyer.bind(null, orgId, bailId),
     {}
@@ -418,6 +455,11 @@ export function FormulaireLoyers({
 
   return (
     <div className="space-y-5">
+      {proprietaire && recouvrementOuvert && !encaissementsIndisponibles && !echeancierIndisponible &&
+        encaissements.some((e) => e.mode === "caf") && echeancier.some((l) =>
+        l.date_echeance < aujourdhui && Number(l.montant_du) > Number(l.montant_couvert)) && (
+        <SignalementAideLogement jour={aujourdhui} soldesProposes={historiqueDettePropose(aujourdhui, echeancier, encaissements)} />
+      )}
       {/* Résumé + actions */}
       {/* TROIS CHIFFRES, PAS UNE PHRASE. « Dû 1 859,76 € · Encaissé 920,00 € ·
           Solde 939,76 € » se lisait d'un bout à l'autre pour trouver le seul
@@ -523,7 +565,8 @@ export function FormulaireLoyers({
             <select
               id="enc-mode"
               name="mode"
-              defaultValue={etatEnc.valeurs?.mode ?? "virement"}
+              value={modeEncaissement}
+              onChange={(e) => choisirModeEncaissement(e.target.value)}
               className="h-9 w-36 rounded-md border border-input bg-transparent px-2 text-sm"
             >
               {Object.entries(MODES_PAIEMENT).map(([valeur, libelle]) => (
@@ -533,6 +576,16 @@ export function FormulaireLoyers({
               ))}
             </select>
           </div>
+          {modeEncaissement === "caf" && <div className="space-y-1">
+            <Label htmlFor="enc-mois-caf" className="text-sm">Mois concerné</Label>
+            <select id="enc-mois-caf" name="mois_caf" required className="min-h-11 rounded-md border border-input bg-transparent px-2 text-sm"
+              defaultValue={etatEnc.valeurs?.mois_caf ?? ""}>
+              <option value="">Choisir une échéance</option>
+              {echeancier.filter(l => Number(l.montant_du) > 0).map(l => (
+                <option key={l.appel_id} value={l.periode}>{moisDuTerme(l.periode)}</option>
+              ))}
+            </select>
+          </div>}
           {/* L'action principale de la carte, en plein — comme « Encaisser »
               dans la carte du dépôt de garantie (24/09). */}
           <BoutonEnvoi size="sm">
@@ -662,7 +715,10 @@ export function FormulaireLoyers({
           <p className="text-sm font-medium">Encaissements</p>
           {encaissementsIndisponibles ? <p role="alert" className="err">La liste des règlements n’a pas pu être lue.</p>
             : encaissements.length === 0 ? <p className="text-sm text-muted-foreground">Aucun règlement enregistré sur ce bail.</p>
-            : <p className="text-xs text-muted-foreground">Les versements couvrent les échéances les plus anciennes en premier. Les reçus et quittances sont associés à chaque échéance.</p>}
+            : <p className="text-xs text-muted-foreground">L’aide au logement couvre d’abord le mois indiqué. Les autres sommes couvrent les échéances les plus anciennes. Les reçus et quittances suivent cette répartition.</p>}
+          {encaissements.some(e => e.mode === "caf") && quittances.some(q => q.email_envoye_at) && (
+            <p className="text-xs text-muted-foreground">Après un changement de répartition, vérifiez les reçus et quittances déjà envoyés avant de communiquer un document rectifié.</p>
+          )}
           <ul className="divide-y divide-border">
             {encaissements.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
@@ -673,11 +729,15 @@ export function FormulaireLoyers({
                     (24/09 — rejetée sous les commandes, la note semblait
                     commenter le retrait). */}
                 <span className="w-full text-xs text-muted-foreground sm:w-auto sm:min-w-0 sm:flex-1 sm:truncate">
-                  {[e.mode ? (MODES_PAIEMENT[e.mode] ?? e.mode) : null, e.note]
+                  {[e.mode ? (MODES_PAIEMENT[e.mode] ?? e.mode) : null, e.mois_caf ? moisDuTerme(e.mois_caf) : null, e.note]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
                 <BoutonRetirerEncaissement orgId={orgId} bailId={bailId} encaissementId={e.id} />
+                {e.mode === "caf" && !e.mois_caf && echeancier.some(l => Number(l.montant_du) > 0) && (
+                  <RattacherMoisAide orgId={orgId} bailId={bailId} encaissementId={e.id}
+                    mois={echeancier.filter(l => Number(l.montant_du) > 0).map(l => l.periode)} />
+                )}
               </li>
             ))}
           </ul>

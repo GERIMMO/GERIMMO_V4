@@ -137,9 +137,9 @@ describe("C48 — quittance du catalogue : le mode de règlement en toutes lettr
       encaissements: [{ date_paiement: "2026-05-07", mode, montant: 700, created_at: null }],
     });
   }
-  it.each([["cheque", "chèque"], ["caf", "versement CAF / APL"], ["especes", "espèces"], ["prelevement", "prélèvement"]])("%s → « par %s »", async (code, libelle) => {
+  it.each([["cheque", "chèque"], ["caf", "versement d’aide au logement (CAF ou MSA)"], ["especes", "espèces"], ["prelevement", "prélèvement"]])("%s → « par %s »", async (code, libelle) => {
     const r = succes(await assemblerQuittance(client(code), "org", "q1"));
-    expect(texteDe(r.document.html)).toMatch(new RegExp(`Règlement reçu le 07/05/2026 par ${libelle}`));
+    expect(texteDe(r.document.html)).toContain(`Règlement reçu le 07/05/2026 par ${libelle}`);
     expect(libelleMode(code)).toBe(libelle);
   });
   it("le reçu de dépôt : « Virement » pour le code du sélecteur, un texte saisi en clair inchangé", async () => {

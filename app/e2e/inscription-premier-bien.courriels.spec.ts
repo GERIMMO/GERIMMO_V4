@@ -18,7 +18,7 @@ test("sur téléphone, un nouvel inscrit peut rouvrir son essai expiré et ajout
   await page.getByLabel("Adresse e-mail", { exact: true }).fill(email);
   await page.getByRole("button", { name: "Ouvrir mon espace", exact: true }).click();
   await expect(page.getByText(/Vérifiez votre boîte mail/)).toBeVisible();
-  const courriers = await (await page.request.get("http://127.0.0.1:55520/messages")).json() as { to: string[]; html: string }[];
+  const courriers = await (await page.request.get("http://127.0.0.1:25520/messages")).json() as { to: string[]; html: string }[];
   const courrier = courriers.findLast(m => m.to.includes(email));
   expect(courrier).toBeDefined();
   const confirmation = new URL(courrier!.html.match(/href="([^"]*\/auth\/confirm[^"]*)"/)![1].replaceAll("&amp;", "&"));

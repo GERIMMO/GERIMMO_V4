@@ -75,7 +75,7 @@ export async function FilActivite({
       supabase
         .from("encaissements")
         .select(
-          "id, montant, created_at, bail:baux!encaissements_bail_id_fkey(id, locataire:persons!baux_locataire_meme_org_fk(nom, prenom), lot:lots!baux_lot_meme_org_fk(id, nom))"
+          "id, montant, mode, created_at, bail:baux!encaissements_bail_id_fkey(id, locataire:persons!baux_locataire_meme_org_fk(nom, prenom), lot:lots!baux_lot_meme_org_fk(id, nom))"
         )
         .eq("organization_id", orgId)
         .order("created_at", { ascending: false })
@@ -109,6 +109,7 @@ export async function FilActivite({
   for (const e of (encaissements ?? []) as {
     id: string;
     montant: number;
+    mode: string | null;
     created_at: string;
     bail: BailEmbed;
   }[]) {
@@ -120,7 +121,7 @@ export async function FilActivite({
     evenements.push({
       cle: `enc-${e.id}`,
       ts: e.created_at,
-      titre: `${nom} a réglé ${eur(Number(e.montant))}`,
+      titre: e.mode === "caf" ? `Aide CAF ou MSA reçue · ${eur(Number(e.montant))}` : `${nom} a réglé ${eur(Number(e.montant))}`,
       detail: `${lot?.nom ?? "Lot"} · encaissement imputé, quittance au solde`,
       initiales: initialesDe(nom),
       href: bail ? `/agence/${orgId}/baux/${bail.id}` : `/agence/${orgId}/comptabilite`,

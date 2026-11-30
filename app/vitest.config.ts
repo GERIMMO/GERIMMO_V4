@@ -21,6 +21,7 @@ import { configDefaults, defineConfig } from "vitest/config";
  * `npm test` en local. Le test `tests/execution-en-serie.test.ts` garde cette liste cohérente avec les fichiers.
  */
 export const FICHIERS_EN_SERIE = [
+  "tests/caf-mois-base.test.ts",
   "tests/perimetre-pilote-base.test.ts",
   "tests/finalisation-courriels-base.test.ts",
   "tests/reprise-courriels-base.test.ts",

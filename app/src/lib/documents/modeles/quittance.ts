@@ -52,7 +52,7 @@ export type DonneesQuittance = {
   dateFinBail?: string | null;
   chargesMode?: string | null;
   /** Les versements qui ont couvert CE terme (imputation du plus ancien au plus récent). */
-  encaissements: { date: string; mode: string | null; montant: number }[];
+  encaissements: VersementImpute[];
   bailleurNom: string;
   /**
    * Qui déclare et qui signe, quand une société bailleresse a un représentant actif au bail (SCI-3,
@@ -120,7 +120,7 @@ const MODES: Record<string, string> = {
   cheque: "chèque",
   prelevement: "prélèvement",
   especes: "espèces",
-  caf: "versement CAF / APL",
+  caf: "versement d’aide au logement (CAF ou MSA)",
   autre: "autre moyen",
 };
 
@@ -129,47 +129,86 @@ export function libelleMode(mode: string | null | undefined): string | null {
   return MODES[mode] ?? mode;
 }
 
-type AppelImpute = { id: string; periode: string; montant_du: number };
-type Versement = { date_paiement: string; mode: string | null; montant: number; created_at?: string | null };
+type AppelImpute = { id: string; periode: string; montant_du: number | string };
+type Versement = { date_paiement: string; mode: string | null; montant: number | string; created_at?: string | null; mois_caf?: string | null };
+type VersementImpute = { date: string; mode: string | null; montant: number; cafHistorique?: true };
 
-// Les versements qui ont couvert un terme donné (audit du 27/09). La quittance
-// imprimait la date et le mode du DERNIER encaissement du bail, quel que soit
-// le terme : une quittance de janvier rééditée en mars citait un versement de
-// mars. On rejoue ici l'imputation de la base (etat_loyers_bail_brut : du plus
-// ancien terme au plus récent, versements dans l'ordre de paiement) et on garde
-// la part de chaque versement tombée sur ce terme.
-export function versementsDuTerme(
-  appels: AppelImpute[],
-  versements: Versement[],
-  appelId: string
-): { date: string; mode: string | null; montant: number }[] {
-  const tries = [...appels].sort((a, b) => a.periode.localeCompare(b.periode));
-  let debut = 0;
-  let fin = -1;
-  for (const a of tries) {
-    const du = Math.round(Number(a.montant_du) * 100);
-    if (a.id === appelId) {
-      fin = debut + du;
-      break;
-    }
-    debut += du;
+export const MENTION_CAF_HISTORIQUE = "Répartition selon l’ordre d’enregistrement — à vérifier par le bailleur avec la caisse";
+
+export function partsVersements(versements: readonly VersementImpute[]) {
+  let caf = 0;
+  let locataire = 0;
+  let historique = false;
+  for (const versement of versements) {
+    const centimes = Math.round(versement.montant * 100);
+    if (versement.mode === "caf") {
+      caf += centimes;
+      historique ||= versement.cafHistorique === true;
+    } else locataire += centimes;
   }
-  if (fin < 0) return [];
+  return { caf: caf / 100, locataire: locataire / 100, total: (caf + locataire) / 100, historique };
+}
+
+export function resumeVersementsCaf(parts: ReturnType<typeof partsVersements>) {
+  return [
+    `Total reçu : ${eur(parts.total)}`,
+    parts.locataire > 0 ? `part versée par le locataire : ${eur(parts.locataire)}` : "aucun versement du locataire",
+    `aide au logement versée par la CAF ou la MSA (tiers payant) : ${eur(parts.caf)}`,
+  ].join(" — ");
+}
+
+// On réserve d’abord chaque aide au mois explicitement indiqué. Le solde des
+// termes est couvert par les autres versements et le reliquat, du plus ancien terme au plus
+// récent. Une aide sans mois (historique) suit l’ancien ordre avec une mention.
+export function versementsDuTerme(
+  appels: AppelImpute[], versements: Versement[], appelId: string, dateFinBail?: string | null,
+): VersementImpute[] {
   const ordonnes = [...versements].sort(
-    (a, b) =>
-      a.date_paiement.localeCompare(b.date_paiement) ||
+    (a, b) => a.date_paiement.localeCompare(b.date_paiement) ||
       String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""))
   );
-  const resultat: { date: string; mode: string | null; montant: number }[] = [];
+  const aidesParMois = new Map<string, Versement[]>();
+  for (const v of ordonnes) {
+    if (v.mode === "caf" && v.mois_caf) {
+      const aides = aidesParMois.get(v.mois_caf) ?? [];
+      aides.push(v);
+      aidesParMois.set(v.mois_caf, aides);
+    }
+  }
+  const reserves = new Map<Versement, number>();
+  const resultat: VersementImpute[] = [];
+  let libresRequis = 0;
+  let debut = 0;
+  let fin = -1;
+  const moisFin = dateFinBail?.slice(0, 7);
+  const termesDus = appels.filter(a => !moisFin || a.periode.slice(0, 7) <= moisFin);
+  for (const a of termesDus.sort((a, b) => a.periode.localeCompare(b.periode))) {
+    let disponible = Math.max(0, Math.round(Number(a.montant_du) * 100));
+    for (const v of aidesParMois.get(a.periode) ?? []) {
+      const part = Math.min(disponible, Math.round(Number(v.montant) * 100));
+      disponible -= part;
+      reserves.set(v, part);
+      if (a.id === appelId && part > 0) resultat.push({ date: v.date_paiement, mode: v.mode, montant: part / 100 });
+    }
+    if (a.id === appelId) {
+      debut = libresRequis;
+      fin = debut + disponible;
+    }
+    libresRequis += disponible;
+  }
+  if (fin < 0) return [];
   let cumul = 0;
   for (const v of ordonnes) {
-    const m = Math.round(Number(v.montant) * 100);
+    const m = Math.round(Number(v.montant) * 100) - (reserves.get(v) ?? 0);
     const part = Math.min(fin, cumul + m) - Math.max(debut, cumul);
-    if (part > 0) resultat.push({ date: v.date_paiement, mode: v.mode, montant: part / 100 });
+    if (part > 0) resultat.push({
+      date: v.date_paiement, mode: v.mode, montant: part / 100,
+      ...(v.mode === "caf" && !v.mois_caf ? { cafHistorique: true } : {}),
+    });
     cumul += m;
     if (cumul >= fin) break;
   }
-  return resultat;
+  return resultat.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function construireQuittance(d: DonneesQuittance) {
@@ -179,6 +218,13 @@ export function construireQuittance(d: DonneesQuittance) {
   const au = formaterDateFr(bornes.au);
   const titreDoc = d.estQuittance ? "Quittance de loyer" : "Reçu de paiement partiel";
   const solde = d.montantDu - d.montant;
+  const parts = partsVersements(d.encaissements);
+  const sommeRecue = parts.caf > 0
+    ? `la somme de <b>${eur(d.montant)}</b> pour le logement loué à ${d.locatairesNoms}`
+    : `de ${d.locatairesNoms} la somme de <b>${eur(d.montant)}</b>`;
+  const origine = parts.caf > 0
+    ? `<p>${resumeVersementsCaf(parts)}.</p>${parts.historique ? `<p>${MENTION_CAF_HISTORIQUE}.</p>` : ""}`
+    : "";
 
   const lignes: string[][] = [
     ["Loyer hors charges", f.montant(d.loyerHc)],
@@ -194,9 +240,9 @@ export function construireQuittance(d: DonneesQuittance) {
   const reglements =
     d.encaissements.length > 1
       ? `Règlements reçus sur ce terme : ${d.encaissements
-          .map((e) => `${eur(e.montant)} le ${f.date(e.date)} par ${f.champ(e.mode, "virement, chèque, espèces…")}`)
+          .map((e) => `${eur(e.montant)} le ${f.date(e.date)} par ${f.champ(libelleMode(e.mode), "virement, chèque, espèces…")}`)
           .join(" ; ")}`
-      : `Règlement reçu le ${f.date(d.encaissements[0]?.date)} par ${f.champ(d.encaissements[0]?.mode, "virement, chèque, espèces…")}`;
+      : `Règlement reçu le ${f.date(d.encaissements[0]?.date)} par ${f.champ(libelleMode(d.encaissements[0]?.mode), "virement, chèque, espèces…")}`;
   // SCI-3 : la déclaration et la signature nomment le représentant d'une société bailleresse quand il y en a un
   // (`signataireQuittance`) — formulation à valider juridiquement.
   const corps = `
@@ -208,8 +254,7 @@ export function construireQuittance(d: DonneesQuittance) {
       ["Logement loué", `<div>${f.champ(d.logementAdresse, "adresse complète, étage, porte")}</div>`],
       ["Bail", `Réf. ${f.champ(d.referenceBail, "référence du bail")} prenant effet le ${f.date(d.dateBail)}`],
     ])}
-    <p>Je soussigné(e) ${d.soussigne ?? d.bailleurNom}, bailleur du logement désigné ci-dessus, déclare avoir reçu de
-    ${d.locatairesNoms} la somme de <b>${eur(d.montant)}</b>, au titre du loyer et des charges pour la
+    <p>Je soussigné(e) ${d.soussigne ?? d.bailleurNom}, bailleur du logement désigné ci-dessus, déclare avoir reçu ${sommeRecue}, au titre du loyer et des charges pour la
     période du ${du} au ${au}${
       d.estQuittance
         ? ", et lui en donne <b>quittance</b>, sous réserve de tous mes droits."
@@ -231,6 +276,7 @@ export function construireQuittance(d: DonneesQuittance) {
         ? ligneTotal("Total du terme", f.montant(d.montantDu, "total du terme"))
         : ""
     }
+    ${origine}
     <p>${reglements}.</p>
     <div class="mentions">
       ${
@@ -275,7 +321,7 @@ export async function assemblerQuittance(
   const ctx = await chargerContexteBail(supabase, orgId, q.bail_id);
   if ("erreur" in ctx) return ctx;
 
-  const [{ data: appels }, { data: encaissements }] = await Promise.all([
+  const [{ data: appels, error: erreurAppels }, { data: encaissements, error: erreurEncaissements }] = await Promise.all([
     supabase
       .from("appels_loyer")
       .select("id, periode, loyer_hc, charges, montant_du, prorata")
@@ -283,10 +329,13 @@ export async function assemblerQuittance(
       .order("periode"),
     supabase
       .from("encaissements")
-      .select("date_paiement, mode, montant, created_at")
+      .select("date_paiement, mode, montant, created_at, mois_caf")
       .eq("bail_id", q.bail_id)
       .order("date_paiement"),
   ]);
+  if (erreurAppels || erreurEncaissements || (appels?.length ?? 0) >= 1000 || (encaissements?.length ?? 0) >= 1000) {
+    return { erreur: "Les versements du terme n’ont pas pu être vérifiés. Réessayez avant de délivrer le document." };
+  }
   const appel = (appels ?? []).find((a) => a.id === q.appel_id);
   if (!appel) return { erreur: "Appel de loyer introuvable pour cette quittance." };
 
@@ -324,9 +373,10 @@ export async function assemblerQuittance(
         mode: e.mode,
         montant: Number(e.montant),
         created_at: e.created_at,
+        mois_caf: e.mois_caf,
       })),
-      q.appel_id
-    ).map((e) => ({ ...e, mode: libelleMode(e.mode) })),
+      q.appel_id, ctx.bail.date_fin
+    ),
     bailleurNom: nomsBailleurs(f, ctx.bailleurs),
     soussigne: signataire?.soussigne,
     signataire: signataire?.signature,

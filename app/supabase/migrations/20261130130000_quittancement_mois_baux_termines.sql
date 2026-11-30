@@ -22,7 +22,9 @@
 --    et `appels_loyer_bail_idx`, tous deux de 20260801_s5_appels_loyer.sql ; aucun index n'est créé.
 --    Essai du 30/11/2026 sur le banc local (PostgreSQL 16) : 120 baux clôturés sans terme sur le mois demandé et un bail
 --    avec terme — l'état des loyers est calculé 1 fois au lieu de 121, avec ou sans statistiques de table (environ 20 ms
---    au lieu de 200) ; sur 25 mois, les lignes rendues avec et sans ce filtre sont identiques.
+--    au lieu de 200) ; sur 25 mois, les lignes rendues avec et sans ce filtre sont identiques. Le contrôle automatique
+--    (PostgreSQL 18) a montré que l'ordre n'était pas garanti par une simple condition : les baux à lire sont donc choisis
+--    dans une étape `materialized`, calculée avant l'état des loyers quelle que soit la version.
 -- Aucune donnée n'est réécrite. Rejouable : `create or replace`, les droits d'exécution en place sont conservés.
 
 create or replace function public.quittancement_mois(p_org uuid, p_mois date)
@@ -31,6 +33,23 @@ create or replace function public.quittancement_mois(p_org uuid, p_mois date)
  stable security definer
  set search_path to ''
 as $function$
+  -- Les baux à lire d'abord, et eux seuls : `materialized` force ce calcul AVANT l'état des loyers. Sans lui, le
+  -- planificateur de PostgreSQL 18 (celui du contrôle automatique) calculait l'état de chaque bail de l'espace avant
+  -- d'appliquer le filtre du mois ; PostgreSQL 16 le faisait dans l'ordre (constat du 30/11/2026).
+  with baux_du_mois as materialized (
+    select b.id, b.lot_id, b.locataire_principal
+    from public.baux b
+    where b.organization_id = p_org
+      -- Un bail clôturé garde ses termes dans leur mois : l'historique ne change pas à la clôture (30/11).
+      and b.etat in ('actif', 'preavis', 'termine')
+      -- Avant tout calcul : seuls les baux qui ont un appel sur le mois demandé (index existant sur bail_id, periode).
+      and exists (select from public.appels_loyer a
+                  where a.bail_id = b.id and a.periode = date_trunc('month', p_mois)::date)
+      and b.organization_id in (select public.org_ids_avec_roles(
+        array['admin_agence','agent','proprietaire_direct']::public.membership_role[]))
+      -- RM-18.1.3 : l'agent ne lit que les baux de son portefeuille.
+      and not public.bail_hors_portefeuille(p_org, b.id)
+  )
   select
     b.id, e.appel_id, l.id, l.nom,
     -- « Nom Prénom », comme `nomComplet` partout ailleurs (audit 27/09).
@@ -43,7 +62,7 @@ as $function$
     q.id, q.est_quittance, q.email_envoye_at,
     case when e.dette_anterieure > 0 then e.terme_impute end,
     case when e.dette_anterieure > 0 then e.dette_anterieure end
-  from public.baux b
+  from baux_du_mois b
   join public.lots l on l.id = b.lot_id
   left join public.persons p on p.id = b.locataire_principal
   cross join lateral (
@@ -57,17 +76,7 @@ as $function$
     from public.etat_loyers_bail(b.id) x
   ) e
   left join public.quittances q on q.appel_id = e.appel_id
-  where b.organization_id = p_org
-    -- Un bail clôturé garde ses termes dans leur mois : l'historique ne change pas à la clôture (30/11).
-    and b.etat in ('actif', 'preavis', 'termine')
-    -- Avant tout calcul : seuls les baux qui ont un appel sur le mois demandé (index existant sur bail_id, periode).
-    and exists (select from public.appels_loyer a
-                where a.bail_id = b.id and a.periode = date_trunc('month', p_mois)::date)
-    and e.periode = date_trunc('month', p_mois)::date
-    and b.organization_id in (select public.org_ids_avec_roles(
-      array['admin_agence','agent','proprietaire_direct']::public.membership_role[]))
-    -- RM-18.1.3 : l'agent ne lit que les baux de son portefeuille.
-    and not public.bail_hors_portefeuille(p_org, b.id)
+  where e.periode = date_trunc('month', p_mois)::date
   order by 5 nulls last, 4;
 $function$;
 

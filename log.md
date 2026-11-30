@@ -8856,3 +8856,6 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Essai dans un vrai navigateur après ces corrections (application construite, téléphone 390 px puis ordinateur 1440 px) :
   34 points sur 34, dont la confirmation affichée et gardée après un enregistrement réel, le message « décompte
   inchangé », le sélecteur qui reprend le décompte enregistré et l'export « par défaut, non enregistré ».
+- Suite complète aux réglages du contrôle automatique après ces corrections : 17 188 tests réussis. Cinq fichiers en
+  échec : les quatre du banc local, et `exercice-restauration`, qui échoue sur la base locale déjà utilisée par la série
+  précédente (ligne orpheline laissée par un autre test) et passe, 3 sur 3, sur une base neuve.

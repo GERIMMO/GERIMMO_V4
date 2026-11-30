@@ -10,6 +10,7 @@ import { lireParcRenovation, seuilDesBaux, type LogementRenovation } from "@/lib
 import { DEFICIT_FONCIER, ECO_PTZ, FRANCE_RENOV, LIBELLES_CATEGORIE, LIBELLES_ECO_PTZ, MA_PRIME_RENOV_AMPLEUR, SOURCES, type Source } from "@/lib/renovation/parametres";
 import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovation/simulation";
 import type { Reponse } from "@/lib/renovation/regles";
+import { limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 
 export const metadata = { title: "Rénovation et aides — Gerimmo" };
 
@@ -178,7 +179,9 @@ function Logement({ l, date, jour }: { l: LogementRenovation; date: (iso: string
   if (l.decence?.etat === "interdit") lignes.push(<><strong>Location :</strong> depuis le {date(l.decence.depuis)}, un logement classé {l.dpe!.classe} ne peut plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement.{!bauxSitues ? " Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l’effet avant son renouvellement est à vérifier avec un professionnel du droit." : ""} <Reference s={SOURCES.decence} /></>);
   if (l.decence?.etat === "echeance") lignes.push(<><strong>Location :</strong> à partir du {date(l.decence.le)} (dans {l.decence.jours.toLocaleString("fr-FR")} jours), un logement classé {l.dpe!.classe} ne pourra plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. <Reference s={SOURCES.decence} /></>);
   // Les baux en cours, lus avec leurs propres dates (29/11) : le calendrier se lit à partir de la date du bail. La reconduction
-  // est une déduction de la durée légale : l'écran le dit (relecture indépendante du 29/11).
+  // est une déduction de la durée légale : l'écran le dit (relecture indépendante du 29/11). Réponse du juriste du 30/11
+  // (point 1 c) : « ce bail a été reconduit » était trop affirmatif quand Gerimmo ne connaît que le début du bail et applique
+  // la durée légale ; la date est donc dite « estimée » et « à confirmer » (contrat, avenants, congé).
   const futur = l.decence?.etat === "echeance";
   for (const b of l.baux) {
     const e = b.situation;
@@ -186,9 +189,9 @@ function Logement({ l, date, jour }: { l: LogementRenovation; date: (iso: string
     const tete = <><strong>Bail en cours</strong>{b.etudiant ? " (étudiant, neuf mois)" : ""}{debut}</>;
     if (e.etat === "concerne" && e.motif === "debut" && e.signature) lignes.push(<>{tete}, signé le {date(e.signature)} : daté d’après le {date(seuil!)}, ce logement {futur ? "sera" : "est déjà"} concerné par cette règle.</>);
     else if (e.etat === "concerne" && e.motif === "debut") lignes.push(<>{tete}. S’il a été signé à compter du {date(seuil!)}, ce logement {futur ? "sera" : "est déjà"} concerné par cette règle ; sa date de signature n’est pas enregistrée dans Gerimmo.</>);
-    else if (e.etat === "concerne") lignes.push(<>{tete} : d’après sa durée légale, il a été reconduit le {date(e.depuis)} (sauf congé ou durée différente prévue au contrat). Ce logement est alors déjà concerné par cette règle.</>);
-    else if (e.etat === "a_la_reconduction" && futur) lignes.push(<>{tete} : d’après sa durée légale, sa première reconduction à compter du {date(seuil!)} tomberait le {date(e.reconduction)}. La règle s’appliquerait à ce bail à compter de cette reconduction ; avant, l’effet est à vérifier avec un professionnel du droit.</>);
-    else if (e.etat === "a_la_reconduction") lignes.push(<>{tete}{b.signature && b.debut && b.debut >= seuil! ? <>, signé le {date(b.signature)}, avant le {date(seuil!)}</> : null} : d’après sa durée légale, son terme est le {date(e.terme)}. S’il est reconduit, ce sera le {date(e.reconduction)}, et ce logement sera alors concerné. D’ici là, l’effet sur ce bail est à vérifier avec un professionnel du droit.</>);
+    else if (e.etat === "concerne") lignes.push(<>{tete} : d’après sa date de début et la durée légale de ce type de bail, il aurait été reconduit le {date(e.depuis)}. Cette date est une estimation, à confirmer au regard du contrat, de ses avenants et d’un éventuel congé. Si elle est confirmée, ce logement est concerné par cette règle depuis cette date.</>);
+    else if (e.etat === "a_la_reconduction" && futur) lignes.push(<>{tete} : d’après sa date de début et la durée légale de ce type de bail, sa première reconduction à compter du {date(seuil!)} est estimée au {date(e.reconduction)} (à confirmer au regard du contrat, de ses avenants et d’un éventuel congé). La règle s’appliquerait à ce bail à compter de cette reconduction ; avant, l’effet est à vérifier avec un professionnel du droit.</>);
+    else if (e.etat === "a_la_reconduction") lignes.push(<>{tete}{b.signature && b.debut && b.debut >= seuil! ? <>, signé le {date(b.signature)}, avant le {date(seuil!)}</> : null} : d’après sa date de début et la durée légale de ce type de bail, son terme est estimé au {date(e.terme)} (à confirmer au regard du contrat, de ses avenants et d’un éventuel congé). S’il est reconduit, ce sera le {date(e.reconduction)}, et ce logement sera alors concerné. D’ici là, l’effet sur ce bail est à vérifier avec un professionnel du droit.</>);
     else if (e.etat === "sans_reconduction" && e.echu) lignes.push(<>{tete} : son terme, le {date(e.terme)}, est passé, et un bail étudiant de neuf mois ne se reconduit pas. Mettez sa fiche à jour.</>);
     else if (e.etat === "sans_reconduction") lignes.push(<>{tete} : il prend fin le {date(e.terme)}, sans reconduction.</>);
     else if (e.etat === "indisponible") lignes.push(<>{tete} : son terme n’a pas pu être lu. Rechargez la page dans un instant.</>);
@@ -196,7 +199,7 @@ function Logement({ l, date, jour }: { l: LogementRenovation; date: (iso: string
   }
   if (l.autresBaux > 0) lignes.push(<>{l.autresBaux > 1 ? `${l.autresBaux} autres baux en cours, plus anciens,` : "1 autre bail en cours, plus ancien,"} pour ce logement : ouvrez sa fiche.</>);
   if (l.decence?.etat === "sans_echeance") lignes.push(<><strong>Location :</strong> aucune échéance prévue par la loi pour la classe {l.dpe!.classe}{l.territoire === "outre_mer" ? " en outre-mer" : ""}.</>);
-  if (l.gelLoyersDepuis) lignes.push(<><strong>Gel du loyer :</strong> ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le {date(l.gelLoyersDepuis)}. Par prudence, Gerimmo refuse aujourd’hui la révision et la hausse du loyer de tout logement classé F ou G. <Reference s={SOURCES.gel} /></>);
+  if (l.gelLoyersDepuis) lignes.push(<><strong>Gel du loyer :</strong> ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le {date(l.gelLoyersDepuis)}. Par prudence, Gerimmo refuse aujourd’hui la révision et la hausse du loyer de tout logement classé F ou G. {limiteGerimmoBailAncien("de la révision").replaceAll("'", "’")} <Reference s={SOURCES.gel} /></>);
   const aides: string[] = [];
   if (l.dpe?.classe) {
     if (l.maPrimeRenov.verdict !== "non") aides.push("MaPrimeRénov’ rénovation d’ampleur (sous conditions)");

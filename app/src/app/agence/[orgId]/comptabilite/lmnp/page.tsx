@@ -109,8 +109,10 @@ export default async function PageLmnp({ params, searchParams }: {
         <p className="text-xs text-muted-foreground">
           Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal)
           {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
-          d&apos;amortissement est appliqué à l&apos;ensemble de vos logements meublés retenus ; logement par logement, il peut différer :
-          à valider avec votre comptable. Les reports d&apos;avant votre arrivée sur Gerimmo (amortissements différés,
+          d&apos;amortissement est appliqué à l&apos;ensemble de vos logements meublés retenus, et non logement par logement (BOFiP,
+          BOI-BIC-AMT-20-40-10-20, § 100). Il ne doit retenir que la part des loyers qui correspond aux biens amortissables (même
+          texte, § 50) : Gerimmo compte tous les loyers, sans retirer de part pour le terrain, qui ne s&apos;amortit pas — point à
+          vérifier avec votre comptable. Les reports d&apos;avant votre arrivée sur Gerimmo (amortissements différés,
           déficits) se saisissent plus bas, une fois. Les frais liés à l&apos;activité (comptabilité, CFE…) ne figurent pas dans le livre
           d&apos;un logement : ajoutez-les plus bas.
           {autresReports.length > 0 && !reports && ` Vos reports sont saisis pour ${autresReports.join(", ")} : ils ne servent que si le calcul part de cette année.`}

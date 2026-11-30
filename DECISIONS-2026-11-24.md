@@ -259,4 +259,19 @@ mot pour mot :
   qu'elles n'ont pas été relues ; publication groupée ensuite (PR #377, #367, #378, puis #375 et #366 selon le plan). La
   correction du contrôle automatique reste dans la PR #377 en attendant ; la vérification automatique des DPE n'est pas
   décidée.
+- **Fusion de la PR #377, 30/11**, texte reçu mot pour mot : « Fusionne la 377 et donne moi les question », en réponse au
+  conseil « fusionner la PR #377 sans publier ; lancer le juriste et l'expert-comptable ». Fusionnée en un seul commit sur
+  `main` (`213031b5`, tête `ba31c862`, contrôle automatique vert sur cette tête). Rien n'est publié : les migrations
+  `20261129120000`, `20261129130000` et `20261129140000` restent à appliquer à la publication. Questions données au
+  dirigeant : cinq principales et deux complémentaires pour le juriste, quatre pour l'expert-comptable
+  (`REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md`, § 1 et 3).
+- **Questions envoyées, 30/11**, texte reçu mot pour mot : « C'est envoyé au juriste et au comptable, continue ». Les deux
+  réponses ont été collées par le dirigeant dans la session le même jour, sans autre consigne ; elles sont recopiées mot
+  pour mot dans `REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md` (§ 2 et 4). Elles ne portent ni nom ni signature : règle du
+  24/11 maintenue (le texte officiel l'emporte sur une réponse).
+- **PR des corrections du 30/11**, texte reçu mot pour mot : « Ouvre une pr, quelle décision à prendre ? », en réponse à
+  « Mes corrections de ce matin attendent toujours sur ma branche : dites « Ouvre une PR » pour qu'elles rejoignent la
+  branche principale ». PR ouverte depuis `claude/inspiring-faraday-nz2i4q` : formulations issues des réponses du juriste
+  et de l'expert-comptable, relecture des textes officiels, cinquième relecture des PR de Codex. Aucune migration. Rien
+  n'est fusionné ni publié par cette ouverture.
 

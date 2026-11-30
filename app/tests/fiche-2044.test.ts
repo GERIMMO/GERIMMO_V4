@@ -160,6 +160,8 @@ describe("fiche 2044 — route PDF", () => {
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     const t = texteDe(banc.documents[0].html);
     expect(t).toContain("Document non officiel établi par Gerimmo");
+    // 30/11 : la mention ne suffit pas seule (juriste, point 7).
+    expect(t).toContain("Aide préparatoire : les montants viennent de votre livre et de vos choix ; chaque ligne montre le montant du livre et le montant à inscrire. Vérifiez-les, et vérifiez qu’ils correspondent à votre situation, avant de déclarer.");
     expect(t).toContain("Immeuble 1 — Lilas");
     expect(t).toContain("Immeuble 2 — Rhône");
     expect(t).toContain("12 rue des Lilas, 69003 Lyon");

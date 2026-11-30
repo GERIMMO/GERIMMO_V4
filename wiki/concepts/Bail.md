@@ -3,7 +3,7 @@ type: concept
 tags: [bail, contrat, alur, signature, colocation, preavis, conge, epoux-pacs]
 status: in-progress
 created: 2026-07-22
-updated: 2026-11-26
+updated: 2026-11-30
 sources: ["[[Analyse concurrentielle]]", "[[2026-07-24-gerimmo-v3-a3-documents-canaux-preuve]]", "[[2026-07-24-gerimmo-v3-a5-etats-et-evenements]]", "[[2026-07-24-gerimmo-v3-module-0b-dossier-locataire]]", "[[2026-07-24-gerimmo-v3-module-0-biens-et-lots]]", "[[2026-07-24-gerimmo-v3-module-1-bail]]", "[[2026-07-24-gerimmo-v3-module-2-garanties]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[2026-08-05-bailpdf-modele-bail-non-meuble]]", "[[2026-08-05-bailpdf-modele-bail-meuble]]", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "DECISIONS-2026-11-24.md", "QUESTIONS.md (Q4, Q11, Q23, Q34, Q40, Q43, Q46, Q77, Q102 à Q107, Q111, Q115, Q116, Q121, Q122)", "JURISTE.md (partie 9)", "JOURNAL.md (entrées du 24-25/11/2026)", "livrables/notes-banc/ (notes-T1, notes-T2, notes-T3, notes-mariage, notes-D5, relecture-T1R, relecture-T2R, fusion/fusion-notes, fusion/relecture-contrats, fusion/relecture-argent, fusion/corrections-fusion-notes)", "livrables/recueil/analyse-refs-01-09.md", "livrables/recueil/analyse-refs-10-24.md", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "[[Occupation d'un bien]]", "code relu le 26/11/2026 (lecture seule) : app/supabase/migrations/20260731_sprint4_bail_fondation.sql, 20260801_colocation_bail_personnes_details.sql, 20260929120000_audit_baux_documents.sql"]
 ---
 
@@ -496,6 +496,14 @@ vérifie rien de juridique.
   règle de la colocation ; après « Corriger » et nouvelle signature, comptent les personnes présentes à cette signature.
   L'**avenant de remplacement** n'est plus proposé pour un bail coché. Un bail déjà signé ne peut pas recevoir la case.
   Migrations `20261125152000`, `20261125153000`, `20261125154000`, avec retours arrière.
+- **Réponse du juriste du 30/11** ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], points 4 et 5, sans
+  signature) : ne rien enregistrer au seul départ d'un époux ou d'un partenaire est juste, mais la solidarité n'est pas
+  perpétuelle (divorce opposable aux tiers, attribution du bail, dissolution du PACS publiée, violences de l'article
+  8-2). Gerimmo ne permet pas d'enregistrer ces événements : une date inconnue ne doit pas s'afficher comme une obligation
+  permanente, mais comme une « fin d'engagement à déterminer sur justificatifs ». Colocataire sortant : prorata du
+  dernier mois pour sa dette personnelle ; pour un loyer à cheval sur la fin de la solidarité, aucune règle de principe
+  trouvée — à signaler pour vérification, pas à trancher par le logiciel. Chantier à décider ; points transmis à Codex
+  pour la PR #378.
 - Non traité : sur un bail non coché, un remplaçant arrivé après le départ enregistré ne raccourcit pas les six mois ;
   l'acte de cautionnement n'est pas adapté à la case ([[Garantie]]) ; le second signataire garde la qualité
   « Colocataire » dans le circuit de signature électronique.
@@ -544,7 +552,10 @@ d'un an lu sur la fiche de service-public le 24/11, pas sur l'article de loi ; l
 > - **Révision** : la fiche officielle lue le 24/11 applique le loyer révisé « à partir de la date de la demande » ;
 >   Gerimmo l'applique au terme suivant, choix plus favorable au locataire (Q43 ; `JURISTE.md`, partie 6, point 16). Le
 >   gel en classe F ou G est appliqué à tout bail, alors que le texte fourni ne le prévoit que pour les contrats conclus,
->   renouvelés ou reconduits depuis le 24/08/2022 (écarts R01-A1 et R23-A1, non corrigés).
+>   renouvelés ou reconduits depuis le 24/08/2022 (écarts R01-A1 et R23-A1, non corrigés). Réponse du juriste du 30/11
+>   ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]], point 3) : ce refus peut priver le bailleur d'une
+>   révision encore permise ; s'il est gardé, il doit être dit comme une limite du service. Fait le 30/11 pour la carte
+>   « Rénovation et aides » et l'outil public « Calcul IRL » ; ouvrir la révision aux baux anciens reste à décider.
 > - **Zone tendue** : la notice du recueil annonce un nouveau décret des zones tendues (n° 2026-831) au 1er janvier
 >   2027, non reproduit ; le préavis réduit et la zone figée au bail seront à relire (`JURISTE.md`, partie 9, point 6).
 > - **Un congé par cotitulaire ?** Gerimmo produit une seule lettre pour tous les locataires (`JURISTE.md`, partie 9,

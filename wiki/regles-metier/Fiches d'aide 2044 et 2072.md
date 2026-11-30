@@ -3,8 +3,8 @@ type: business-rule
 tags: [fiscalite, revenus-fonciers, 2044, 2072, sci, declaration, pdf]
 status: draft
 created: 2026-11-29
-updated: 2026-11-29
-sources: ["livrables/fiches-20261129/MEMO-2044-2072.md (formulaires, notices, BOFiP et CGI lus le 29/11/2026)", "[[Fiscalité]]", "log.md — entrées du 29/11/2026"]
+updated: 2026-11-30
+sources: ["livrables/fiches-20261129/MEMO-2044-2072.md (formulaires, notices, BOFiP et CGI lus le 29/11/2026)", "[[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]", "[[Fiscalité]]", "log.md — entrées du 29/11/2026"]
 ---
 
 # Fiches d'aide 2044 et 2072
@@ -87,12 +87,26 @@ Ce sont des **aides à recopier**, jamais des déclarations : Gerimmo ne dépose
 
 > [!warning] Points à trancher / contradictions
 > - **Arrondi** : aucune règle écrite pour les lignes de la 2044 ou de la 2072. Le choix de Gerimmo (euro le plus
->   proche, 0,50 → 1) est à faire confirmer par un expert-comptable.
+>   proche, 0,50 → 1) a été soumis à l'expert-comptable. Réponse du 30/11 ([[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]],
+>   sans signature) : la chaîne de Gerimmo est la bonne convention — opérations additionnées avec leurs centimes dans
+>   chaque case, case arrondie une fois, totaux refaits par les formules du formulaire, montant exact gardé à côté ;
+>   quotes-parts des associés à leur précision exacte, écart montré, aucun euro attribué d'office. La réponse cite
+>   l'article 1649 undecies du CGI, le code de Gerimmo l'article 1657 : à rapprocher.
+> - **Mention des fiches** (30/11) : « document non officiel » ne suffit pas à cadrer le service (juriste, point 7). Les
+>   deux fiches portent désormais en tête : « Aide préparatoire : les montants viennent de votre livre et de vos choix ;
+>   chaque ligne montre le montant du livre et le montant à inscrire. Vérifiez-les, et vérifiez qu'ils correspondent à
+>   votre situation, avant de déclarer. »
 > - **Fenêtre des travaux de rénovation énergétique** : la notice 2044 2026 dit « payées … jusqu'au 31 décembre 2027 ».
->   La notice 2072-S et le BOFiP disent 2025. Le CGI en vigueur dit 2027 (loi de finances 2026, article non lu).
+>   La notice 2072-S et le BOFiP disent 2025. Le CGI en vigueur dit 2027. Relus le 30/11 : loi de finances pour 2026,
+>   art. 47, et décret n° 2026-1062 du 17/11/2026 — la prolongation vaut pour les dépenses payées en 2026 et 2027,
+>   société civile comprise selon la réponse de l'expert-comptable ; deux périodes à distinguer (2023-2025, 2026-2027).
 > - **Plus de 8 immeubles** sur une 2044 : la notice ne dit rien.
 > - **Associé qui n'a que des parts** : « peut » ou « doit » reporter directement en 4BA selon le BOFiP ; cas d'une
->   quote-part déficitaire non traité par les sources lues.
+>   quote-part déficitaire non traité par les sources lues le 29/11. Réponse du 30/11 : c'est une **faculté**
+>   (BOI-RFPI-DECLA-30, § 70), avec une note annexe ; 4BA ne reçoit qu'un bénéfice, un déficit se répartit entre 4BB et
+>   4BC selon les intérêts, les déficits antérieurs vont en 4BD ; pas de micro-foncier pour de seules parts de SCI. La
+>   fiche SCI renvoyait chaque associé vers sa 2044. § 70 relu le 30/11 (version du 09/04/2026) : la fiche dit désormais
+>   la dispense, le report direct en 4BA avec une note annexe, et que 4BA ne reçoit qu'un bénéfice.
 > - **Démembrement de parts**, entrées et sorties d'associés en cours d'année : retraitements non codés, la fiche les
 >   refuse.
 > - **Qualification d'une dépense d'immeuble** : la fonction `qualifier_ecriture_fiscale` accepte un logement d'un autre

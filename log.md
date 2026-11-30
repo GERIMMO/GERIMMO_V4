@@ -8717,3 +8717,71 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - État au 30/11, 1 h 30 (Paris) : PR #377 verte sur sa tête `8ad369f6` ; `main` verte sur `02b219bd` à la troisième
   tentative (les deux premières : port occupé, puis test sensible à l'heure — deux fragilités corrigées dans la PR #377).
 
+## [2026-11-30] decision | « Fusionne la 377 et donne moi les question » — PR #377 fusionnée
+
+- PR #377 fusionnée dans `main` en un seul commit (`213031b5`), contrôle automatique vert sur sa tête `ba31c862`.
+  Rien n'est publié ; trois migrations à appliquer à la publication (`20261129120000`, `20261129130000`, `20261129140000`).
+- Questions pour le juriste et l'expert-comptable données au dirigeant, qui les a envoyées (« C'est envoyé au juriste et
+  au comptable, continue »).
+- La branche de travail repart de `main`.
+
+## [2026-11-30] ingest | Réponses du juriste et de l'expert-comptable (collées par le dirigeant)
+
+- Source : onze questions de l'agent, envoyées par le dirigeant, et les deux réponses collées dans la session, sans nom
+  ni signature. Recopiées mot pour mot dans `REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md` ; page
+  [[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]. Règle du 24/11 maintenue : le texte officiel
+  l'emporte.
+- Textes relus le même jour (Légifrance par fragments, BOFiP et service-public en entier) : loi de 1989, art. 8-1 et
+  8-2 ; code civil, art. 220, 1751, 515-4, 515-7 ; code de la construction et de l'habitation, art. R. 824-1 et
+  R. 824-4, et décret n° 2026-84 ; loi de finances pour 2026, art. 47, et décret n° 2026-1062 ; BOFiP
+  BOI-RFPI-DECLA-30, § 70, et BOI-BIC-AMT-20-40-10-20, § 50 à 100 ; notice du bail. Tous retrouvés. Deux écarts entre
+  sources officielles notés (seuil de 450 kWh ; « hors charges » de la fiche F31272).
+- Confirmé sans changement : calendrier outre-mer, dates du gel, absence de blocage d'un bail reconduit, chaîne
+  d'arrondi des fiches, plafond global de l'art. 39 C, classement de la CFE, deux stocks de reports, date du 31/12/2027.
+- Corrigé sur la branche de travail (non publié, sans PR) : reconduction dite « estimée, à confirmer » sur la carte
+  « Rénovation et aides » ; gel du loyer dit avec sa condition de date, et refus pour un bail ancien dit comme une
+  limite de Gerimmo (carte, outil public « Calcul IRL », révision annuelle du bail) ; mention « aide préparatoire » en
+  tête des fiches 2044 et SCI ; fiche SCI : dispense de 2044 et report direct en 4BA pour l'associé qui n'a que des
+  parts ; écran LMNP : plafond global cité, part de loyer du terrain non retirée dite telle quelle.
+- Pages touchées : [[Rénovation énergétique et aides]], [[Location meublée au réel (LMNP)]],
+  [[Fiches d'aide 2044 et 2072]], [[Bail]], `index.md`, `JURISTE.md`.
+- Pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Note du 30/11 » (PR #378 : prorata, loyer à cheval,
+  bornes de la solidarité, époux et PACS ; PR #367 : quittance, impayé de 2026 et de 2027).
+- Décisions à prendre par le dirigeant : révision d'un logement F ou G à bail ancien ; convention de 360 jours et son
+  enregistrement ; saisie de la fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.
+- Relecture indépendante des corrections (30/11) : onze constats, dont un défaut (date d'outre-mer oubliée à quatre
+  endroits) et cinq risques (« bail plus ancien » imprécis, « non une interdiction de la loi », avenant, tests qui ne
+  gardaient pas le changement, mention des fiches). Tous traités : un seul texte partagé
+  (`app/src/lib/refus-revision-dpe.ts`), tests ajoutés.
+- Vérifications du 30/11 après ces corrections : suite complète des tests unitaires, 12 584 réussis ; les 19 fichiers qui
+  ne démarrent pas sont ceux du banc local (16 sans base, 3 sans navigateur de test), les mêmes qu'avant le changement.
+  Essai dans un vrai navigateur de l'outil public « Calcul IRL », application construite, au format téléphone (390 px)
+  puis ordinateur (1440 px) : 26 points sur 26 (alerte d'un logement classé F, deux dates, limite de l'outil, ni calcul ni
+  lettre, aucune page qui déborde, retour au calcul en classe D). Non essayés dans un navigateur : la carte « Rénovation
+  et aides », le formulaire de révision du bail et les deux fiches PDF (couverts par les tests de rendu seulement).
+- Contrôle automatique de `main` après la fusion de la PR #377 (`213031b5`, run 46355609248) : **vert au premier passage**,
+  parcours navigateur compris (terminé à 05 h 33 UTC). Les deux fragilités corrigées dans la PR #377 (port occupé, test
+  sensible à l'heure) ne se sont pas reproduites.
+
+## [2026-11-30] audit | Cinquième relecture des PR #378 (suites locataire) et #367 (CAF) de Codex
+
+- Compte rendu de Codex transmis par le dirigeant (têtes `e639d15b` et `5bf2b9bc`, contrôles automatiques verts). Deux
+  relectures indépendantes, bases de test à part, mutations du code.
+- Les deux PR sont en conflit avec `main` depuis la fusion de la PR #377 (listes de migrations) ; elles se touchent aussi
+  sur la page « Mes paiements » du locataire. Fusion à blanc résolue en local : 583 migrations dans l'ordre, typage
+  vert, 168 tests verts, compteurs du registre des retours à 59.
+- PR #378 : non fusionnable. Corrigé : 0 € après décompte finalisé, 1 920 € pour des époux ou partenaires de PACS,
+  documents du bail précédent visibles. Restent : un troisième écran non borné (2 420 € contre 1 780 €) ; critère de la
+  seule date d'échéance, qui écarte à tort un mois dû d'un bail à terme échu (640 € dans le cas joué) ; « Mes paiements »
+  d'un colocataire parti contradictoire ; brouillon trop strict ; 9 mutations sur 23 non détectées. Sécurité tenue.
+- PR #367 : fusionnable sur le fond une fois repartie de `main`. Reliquat conservé, 490 € sur toutes les lectures, quatre
+  mutations d'alors détectées, droits du rattachement tenus. À joindre : reçu faux quand l'aide est rattachée à un mois
+  devenu non dû ; tests des droits du rattachement.
+- Message pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Cinquième relecture ».
+
+## [2026-11-30] decision | « Ouvre une pr, quelle décision à prendre ? »
+
+- PR ouverte depuis la branche de travail vers `main` : corrections du 30/11 (formulations, fiches, écran LMNP), sources
+  et journal. Aucune migration ; rien n'est fusionné ni publié.
+- Décisions en attente rappelées au dirigeant : révision d'un logement F ou G à bail ancien ; année de 360 jours en
+  meublé ; fin d'engagement d'un époux ou partenaire ; revue de trois parcours par des professionnels.

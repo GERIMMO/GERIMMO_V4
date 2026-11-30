@@ -147,6 +147,7 @@ Les nouvelles datées (publications, décisions, contrôles) sont dans `log.md`,
 - [[2026-09-28-decision-tarification|Décision tarifaire du 28/09/2026]] — consigne du porteur : nouvelle tarification, le premier bien n'est plus gratuit ; détail dans [[Grille tarifaire]].
 - [[Référentiel vérifiable Gerimmo du 12 septembre 2026]] — 465 exigences et neuf parcours de personas ; « le minimum » selon le porteur (14/09).
 - [[Décisions du dirigeant]] — `DECISIONS-2026-11-24.md` : les réponses écrites du dirigeant mot pour mot depuis le 24/11, avec ce que l'agent en a fait.
+- [[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]] — onze questions de l'agent et les deux réponses collées par le dirigeant le 30/11 (sans signature) : décence et bail en cours, outre-mer, gel du loyer, colocataire parti, époux et PACS, CAF, activités réservées ; arrondis, LMNP, déficit foncier, associé de SCI ; rapprochement point par point avec Gerimmo.
 - [[Recueil des textes officiels (v6)]] — recueil de 166 pages fourni par le dirigeant le 24/11 (bail, consommation, RGPD…) ; non recontrôlé sur Légifrance.
 
 ## Synthèses
@@ -186,5 +187,6 @@ Les nouvelles datées (publications, décisions, contrôles) sont dans `log.md`,
 ## Registres de la racine
 - `QUESTIONS.md` — le registre unique des questions et décisions (Q1 et suivantes).
 - `DECISIONS-2026-11-24.md` — les réponses du dirigeant, mot pour mot ; voir [[Décisions du dirigeant]].
+- `REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md` — questions envoyées et réponses reçues le 30/11, mot pour mot.
 - `JURISTE.md` — les points de droit qu'un juriste, un expert-comptable ou la CNIL doit trancher ; aucun n'est présenté comme conforme.
 - `GUIDE-DE-REPRISE.md` — le guide pour qu'un informaticien reprenne le projet : où est quoi, lancer, publier, revenir en arrière.

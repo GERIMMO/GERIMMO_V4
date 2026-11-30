@@ -57,6 +57,10 @@ it("calcule le résultat de l'année depuis les appels, le livre et le registre,
   expect(t).toMatch(/Amortissement déduit 3 500,00 €/);
   expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
   expect(t).toMatch(/Prélèvements sociaux estimés \(18,6 %\) 598,92 €/);
+  // 30/11 (expert-comptable, point 2 b, relu au BOFiP) : plafond global, et part de loyer du terrain non retirée, dite telle quelle.
+  expect(t).toContain("appliqué à l'ensemble de vos logements meublés retenus, et non logement par logement (BOFiP, BOI-BIC-AMT-20-40-10-20, § 100)");
+  expect(t).toContain("Gerimmo compte tous les loyers, sans retirer de part pour le terrain, qui ne s'amortit pas — point à vérifier avec votre comptable.");
+  expect(t).not.toContain("logement par logement, il peut différer");
   expect(t).not.toContain("Lot étranger");
   expect(t).not.toContain("999,00");
 });

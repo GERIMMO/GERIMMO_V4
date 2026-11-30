@@ -2,6 +2,7 @@ import { CoquilleOutil } from "@/components/outils/coquille-outil";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { URL_SERIE_INSEE_IRL } from "@/lib/outils/irl";
 import { chargerSerieIrl } from "@/lib/outils/irl-insee";
+import { RAPPEL_GEL_DPE } from "@/lib/outils/irl-logement";
 import { CalculateurIrl } from "./calculateur-irl";
 
 export const metadata = metadonneesPubliques({
@@ -54,8 +55,8 @@ export default async function PageCalculIrl() {
             pour la demander. Demandée en retard, elle prend effet à la date de la demande, sans rétroactivité.
           </li>
           <li>
-            Logement classé F ou G au diagnostic de performance énergétique : depuis le 24 août 2022, son loyer ne peut
-            plus être révisé ni augmenté (gel des loyers des passoires thermiques, loi Climat et résilience).
+            {RAPPEL_GEL_DPE} C&apos;est le gel des loyers des passoires thermiques (loi Climat et résilience). Si le bail
+            est plus ancien et n&apos;a été ni renouvelé ni reconduit tacitement depuis, cet outil ne fait pas le calcul.
           </li>
           <li>
             Corse et outre-mer ont leur propre indice, publié par l&apos;Insee : l&apos;indice de la France

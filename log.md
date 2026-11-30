@@ -8908,3 +8908,18 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Corrigé : condition du DPE de départ pour le déficit foncier relevé ; terme payé en partie et échu traité comme en
   retard ; agenda et terme « non dû » ; avis d'échéance refusé après un décompte finalisé.
 - En cours : baux clôturés absents des vues mensuelles ; garde-fous des gestes ; essai des gestes de la console.
+
+## [2026-11-30] audit | Gestes, cohérence des montants : corrections et vérification finale
+
+- 87 des 89 gestes jamais cités sont maintenant appelés pour de vrai par des tests (306 tests) ; console de direction :
+  aucune garde absente ni contournable (huit profils essayés).
+- Corrigés : 18 des 28 défauts des gestes (dont l'écriture possible entre deux espaces, le retrait d'un encaissement du
+  dépôt après un décompte finalisé, le nouveau bilan d'une fermeture de compte sans trace) et 4 des 5 défauts importants
+  de cohérence (baux clôturés absents des vues mensuelles, terme partiel échu, agenda, avis après décompte).
+- Deux migrations de plus : `20261130130000` (vues mensuelles) et `20261130140000` (garde-fous), avec leurs retours ;
+  manifeste à 585, registre des retours du lot à 61.
+- Restent ouverts, consignés dans le compte rendu : 10 défauts mineurs ou de palier 2 ; la ventilation fiscale d'un loyer
+  encaissé avant son terme (question C9 à l'expert-comptable) ; six points à trancher.
+- Contrôles automatiques : plusieurs versions intermédiaires ont échoué (typage d'un fichier de test, migration non
+  inscrite au manifeste, tests « échec attendu » pendant leur conversion) ; causes lues et corrigées une à une.
+- Vérification sur une base reconstruite de zéro : 574 tests des fichiers de l'audit et des corrections, tous verts.

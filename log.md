@@ -8894,3 +8894,17 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   dernier ; le registre des retours du lot passe à 59 (test `retours-lot-publication-registre`).
 - PR ouverte : année de 360 jours par défaut et décompte enregistré par détenteur, dossier de revue pour l'avocat et
   l'expert-comptable, relectures des PR de Codex consignées.
+
+## [2026-11-30] decision | « Utilise les crédit restant pour faire un audit ou corriger !! »
+
+- Contrôles de `main` après la fusion de la PR #367 (`23abc6c9`) et de la PR #381 (premier passage, `10beb809`) : verts.
+- Audit lancé sur la branche de la PR #381 : appels à la base, droits, formulaires, clé de service, gestes jamais
+  essayés, cohérence des montants du propriétaire, santé du wiki. Compte rendu :
+  `livrables/AUDIT-2026-11-30-appels-gestes-coherence.md`.
+- Test permanent ajouté : `app/tests/appels-base-schema.test.ts` (chaque appel de `src/` comparé au schéma réel).
+- 64 gestes jamais cités par un test ni un parcours appelés pour de vrai : tous fonctionnent ; 21 défauts figés par des
+  tests « échec attendu » (4 importants, dont une écriture possible entre deux espaces, sans effet en production où la
+  table est vide).
+- Corrigé : condition du DPE de départ pour le déficit foncier relevé ; terme payé en partie et échu traité comme en
+  retard ; agenda et terme « non dû » ; avis d'échéance refusé après un décompte finalisé.
+- En cours : baux clôturés absents des vues mensuelles ; garde-fous des gestes ; essai des gestes de la console.

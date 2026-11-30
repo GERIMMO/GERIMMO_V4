@@ -88,7 +88,8 @@ function client() {
     rpc: (nom: string) => {
       const emetteur = banc.emetteur === undefined ? emetteurComplet() : banc.emetteur === "erreur" ? null : banc.emetteur;
       const resultat = {
-        data: nom === "attestation_emetteur_locataire" ? emetteur : (banc.donnees[nom] ?? []),
+        data: nom === "attestation_emetteur_locataire" ? emetteur
+          : banc.donnees[nom] ?? (nom === "mon_depart_individuel_locataire" ? false : []),
         error: nom === "attestation_emetteur_locataire" && banc.emetteur === "erreur" ? { message: "lecture en échec" } : null,
         count: ((banc.donnees[nom] as unknown[] | undefined) ?? []).length,
       };

@@ -222,8 +222,11 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   await t.goto(`/locataire/${org}/logement`);
   await t.getByRole('button',{name:/Tout mon logement/}).click();
   const loyers = t.getByRole('dialog');
+  await expect.soft(loyers.getByRole('heading',{name:'Logement suivant fictif',exact:true})).toBeVisible({timeout:3000});
   await t.getByRole('tab',{name:'Mes loyers'}).click();
-  await expect(loyers.getByText(total)).toBeVisible();
+  await expect(loyers.getByText(/1\s*780,00\s*€\s+restent dus sur 3 termes/)).toBeVisible();
+  await expect(loyers.getByRole('region',{name:'Impayé à traiter'})).toContainText(total);
+  await expect(loyers.getByText(/1\s*920,00\s*€/)).toHaveCount(0);
   await expect(loyers.getByText(montantNonBorne)).toHaveCount(0);
   await captures(t, 'solde-logement-deux-baux', (nom) => info.outputPath(nom));
  }finally{

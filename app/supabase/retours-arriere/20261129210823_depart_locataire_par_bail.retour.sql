@@ -23,7 +23,11 @@ begin
         limit 1
       ), e.statut)
     end,$avant$, $apres$e.montant_couvert, case when e.montant_du>e.montant_couvert and exists (select from public.restitutions r where r.bail_id=b.id and r.statut='finalise') then 'au_decompte' else e.statut end,$apres$),
-    ('public.mon_dernier_bail_locataire(uuid)', $avant$order by (b.etat = 'brouillon'), b.created_at desc, b.id desc limit 1$avant$, $apres$order by b.created_at desc limit 1$apres$)
+    ('public.mon_dernier_bail_locataire(uuid)', $avant$order by (b.etat = 'brouillon'), b.created_at desc, b.id desc limit 1$avant$, $apres$order by b.created_at desc limit 1$apres$),
+    ('public.mon_lot_locataire(uuid)', $avant$and b.etat in ('actif','preavis')
+    and public.occupant_bail_incident(p_org, b.id)
+    and (b.locataire_principal$avant$, $apres$and b.etat in ('actif','preavis')
+    and (b.locataire_principal$apres$)
     ) as lectures(signature, de, vers)
     loop
     if to_regprocedure(lecture.signature) is null then

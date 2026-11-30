@@ -214,6 +214,7 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect(await solde()).toBe(1280);
   expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows)
     .toEqual([{ statut: "impaye" }, { statut: "impaye" }, { statut: "hors_engagement" }]);
+  expect((await db.query("select mon_lot_locataire($1) as lot", [org])).rows).toEqual([{ lot: null }]);
   await admin();
   await db.query("update bail_personnes set date_solidarite_fin=null where bail_id=$1 and person_id=$2", [bail, person]);
   await as(target);
@@ -222,10 +223,12 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   await db.query(`update bail_personnes set date_solidarite_fin=(date_trunc('month',aujourdhui_paris()) - interval '1 month 1 day')::date
     where bail_id=$1 and person_id=$2`, [bail, person]);
   const { rows: [{ id: lot }] } = await db.query("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement B','loue') returning id", [org, bien]);
-  const { rows: [{ id: nouveau }] } = await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'nu','actif',aujourdhui_paris()-30,450,50) returning id", [org, lot, person]);
+  const { rows: [{ id: nouveau }] } = await db.query(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,created_at,loyer_hc,charges)
+    values($1,$2,$3,'nu','actif',aujourdhui_paris()-30,now()-interval '1 day',450,50) returning id`, [org, lot, person]);
   await db.query("insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du) values($1,$2,date_trunc('month',aujourdhui_paris())::date,aujourdhui_paris()-2,450,50,500)", [org, nouveau]);
   await as(target);
   expect(await solde()).toBe(1780);
+  expect((await db.query("select mon_lot_locataire($1) as lot", [org])).rows).toEqual([{ lot }]);
   expect((await db.query("select statut from mon_echeancier_locataire($1) where montant_du=500", [org])).rows).toEqual([{ statut: "impaye" }]);
   await as(owner);
   expect(await solde()).toBe(0);

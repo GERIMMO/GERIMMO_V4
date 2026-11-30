@@ -86,7 +86,8 @@ describe.skipIf(!urlBase)("console : relais du dirigeant et pilotage des dossier
     it("saisie invalide : refusée avant tout appel d'écriture, par un seul message", async () => {
       const avant = await ecrituresTentees();
       const attendu = { erreur: "Indiquez l’adresse d’un compte existant, une durée de 1 à 90 jours et un motif." };
-      for (const champs of [{ email: "pas-une-adresse" }, { jours: "0" }, { jours: "91" }, { jours: "7,5" }, { jours: "" }, { motif: "abc" }, { motif: null }]) {
+      const invalides: Record<string, string | null>[] = [{ email: "pas-une-adresse" }, { jours: "0" }, { jours: "91" }, { jours: "7,5" }, { jours: "" }, { motif: "abc" }, { motif: null }];
+      for (const champs of invalides) {
         expect(await ouvrir(champs), JSON.stringify(champs)).toEqual(attendu);
       }
       expect(banc.appels).toEqual(Array(7).fill("rpc:is_permanent_super_admin"));
@@ -182,8 +183,9 @@ describe.skipIf(!urlBase)("console : relais du dirigeant et pilotage des dossier
     it("délai hors bornes ou consignes trop longues : refusé avant tout appel d'écriture", async () => {
       const avant = await ecrituresTentees();
       const attendu = { erreur: "Indiquez un délai de 1 à 90 jours et des consignes courtes." };
-      for (const champs of [{ jours: "0" }, { jours: "91" }, { jours: "2,5" }, { jours: "" }, { consignes: "x".repeat(3001) }]) {
-        expect(await enregistrer(champs), JSON.stringify(champs)).toEqual(attendu);
+      const invalides: Record<string, string>[] = [{ jours: "0" }, { jours: "91" }, { jours: "2,5" }, { jours: "" }, { consignes: "x".repeat(3001) }];
+      for (const champs of invalides) {
+        expect(await enregistrer(champs), Object.keys(champs).join()).toEqual(attendu);
       }
       expect(banc.appels).toEqual(Array(5).fill("rpc:is_permanent_super_admin"));
       expect(await ecrituresTentees()).toBe(avant);

@@ -94,7 +94,11 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
   `enregistrer_convention_jours_lmnp`, tracée avec la convention d'avant, réservée au propriétaire direct. Sans
   enregistrement, l'écran calcule sur 360 jours et le dit (« proposé par défaut, pas encore enregistré »). L'écran et
   l'export lisent le même décompte ; le paramètre de l'adresse ne décide plus. Lecture impossible : aucun montant, aucun
-  export. Le retour arrière ferme l'écriture sans rien effacer.
+  export. Le retour arrière ferme l'écriture sans rien effacer. **Vérifié le 30/11** : suite complète aux réglages du
+  contrôle automatique (17 182 tests réussis ; les quatre fichiers en échec sont ceux du banc local) ; 21 mutations du
+  code et de la migration, toutes détectées après deux tests complétés ; deux enregistrements simultanés sans doublon ni
+  erreur ; essai dans un vrai navigateur, téléphone 390 px puis ordinateur 1440 px, 26 points sur 26. **La relecture
+  indépendante lancée le même jour a été interrompue avant son terme : elle n'a pas eu lieu.**
 - **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033.
 
 > [!warning] Points à trancher / contradictions

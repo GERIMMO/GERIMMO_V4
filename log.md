@@ -8810,3 +8810,21 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 - Tests : 9 en base (versions, trace, droits, autre espace, abonnement fermé, anonyme, retour et rejeu), 4 de l'action,
   5 de l'écran et de l'export ; chaîne des retours rejouée sur la base historique.
 - Pages : [[Location meublée au réel (LMNP)]], [[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]].
+- Vérifications du décompte des jours (30/11) : suite complète aux réglages du contrôle automatique, 17 182 tests réussis,
+  quatre fichiers en échec propres au banc local (`lot2-auth-reel`, `fichier-signe-navigateur`, deux `ux-*-navigateur`) ;
+  11 mutations du code et 10 de la migration, toutes détectées (deux tests complétés pour cela) ; concurrence : deux
+  enregistrements simultanés, ni doublon ni erreur ; navigateur : 26 points sur 26 (téléphone 390 px, ordinateur 1440 px).
+  La relecture indépendante lancée en parallèle a été interrompue : elle n'a pas eu lieu.
+
+## [2026-11-30] query  | Dossier de revue pour un avocat et un expert-comptable (aides fiscales)
+
+- Demandé par la décision du jour (« fais ce que tu me conseils », point 4). Livrable :
+  `livrables/revue-professionnels-20261130/` — `DOSSIER-REVUE.md` et sa version PDF (9 pages), deux fiches d'exemple
+  produites par le moteur réel sur les données fictives des tests (2044 et SCI, six pages chacune), un export du meublé,
+  trois captures d'écran.
+- Contenu : ce que l'utilisateur choisit, ce que le logiciel fait seul, ce qu'il refuse, ce qu'il produit, pour la fiche
+  2044, la fiche SCI et le meublé au réel ; le simulateur public ; dix endroits où le logiciel décide, compare ou
+  oriente ; sept questions à l'avocat, huit à l'expert-comptable.
+- Relevé en préparant le dossier : le simulateur public affiche un verdict « Réel plus avantageux » ou « Micro-BIC plus
+  avantageux », avec l'économie d'impôt — point soumis à l'avocat (question A3), rien n'est changé.
+- L'inventaire a été fait par lecture directe du code ; l'agent de lecture lancé pour cela a été interrompu.

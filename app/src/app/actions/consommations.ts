@@ -25,6 +25,19 @@ function id(f: FormData, cle: string, facultatif = false): string | null {
   return v;
 }
 
+/** Refus d'unicité de `factures_fourniture` : dit ce qui est déjà enregistré, au lieu d'une panne. `null` : autre erreur. */
+function factureDejaEnregistree(erreur: { code?: string | null; message?: string | null; details?: string | null } | null): string | null {
+  if (erreur?.code !== "23505") return null;
+  const texte = `${erreur.message ?? ""} ${erreur.details ?? ""}`;
+  if (/factures_fourniture_document_id_key/.test(texte)) {
+    return "Cette facture est déjà enregistrée : ce justificatif est déjà celui d’une facture. Rien n’a été enregistré une seconde fois.";
+  }
+  if (/factures_fourniture_contrat_id_reference_key/.test(texte)) {
+    return "Cette facture est déjà enregistrée : une facture porte déjà cette référence chez ce fournisseur. Rien n’a été enregistré une seconde fois ; pour une autre facture, donnez-lui une autre référence.";
+  }
+  return null;
+}
+
 export async function enregistrerConsommation(orgId: string, bienId: string, lotId: string | null, _etat: EtatConsommations, f: FormData): Promise<EtatConsommations> {
   const { supabase, user } = await verifierGerant(orgId, { geste: "suivi_consommations", cible: lotId ?? bienId });
   if (!user || ![orgId, bienId, ...(lotId ? [lotId] : [])].every(estUuid)) return { erreur: "Accès refusé." };
@@ -112,6 +125,11 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
         if (liens.error) return { erreur: `Le document est conservé, mais son classement dans le bien a échoué : ${sansJargon(liens.error.message)}`, ...reprise };
       }
       const { data: factureCreee, error } = await supabase.from("factures_fourniture").insert({ ...saisie, organization_id: orgId, contrat_id: contrat, document_id: docId }).select("id").single();
+      // Audit des gestes du 30/11 (D4) : la même facture envoyée deux fois (second clic, formulaire renvoyé). La base n'en
+      // crée pas une seconde (un justificatif par facture, une référence par fournisseur), mais son refus d'unicité
+      // passait pour une panne à réessayer, alors que réessayer échouera toujours.
+      const dejaLa = factureDejaEnregistree(error);
+      if (dejaLa) { actualiser(orgId); return { erreur: dejaLa, ...reprise }; }
       if (error || !factureCreee) return { erreur: sansJargon(error?.message ?? "La facture n’a pas pu être conservée."), ...reprise };
       const automatique=f.get("automatique")==="on" && f.get("suite")!=="conserver";
       const auto=automatique ? await supabase.rpc("regler_facture_automatique",{p_facture:factureCreee.id,p_actif:true}) : null;

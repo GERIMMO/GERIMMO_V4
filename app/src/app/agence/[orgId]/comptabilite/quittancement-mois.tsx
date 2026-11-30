@@ -1,7 +1,7 @@
 "use client";
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
-import { ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { estReprisAuDecompte, ventilerLoyers } from "@/lib/loyers-parc-mois";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
 import { useRef } from "react";
@@ -52,6 +52,13 @@ export type LigneQuittancement = {
   en_retard?: boolean;
 };
 
+// Baux clôturés (30/11/2026) : le tableau du mois porte aussi les termes d'un bail clôturé. Deux statuts ne portent AUCUN
+// geste — ni encaissement, ni relance, ni émission ou envoi de document :
+//  - « au_decompte » : terme resté dû d'un bail dont le décompte de départ est finalisé. Il n'est plus réclamé comme
+//    loyer, et la base refuse d'ailleurs de l'encaisser d'ici (`encaisser_reste_atomique` répond « au_decompte ») ;
+//  - « non_du » : terme d'un mois qui suit la fin du bail, ramené à zéro — il n'y a rien à encaisser.
+const sansGeste = (l: LigneQuittancement) => estReprisAuDecompte(l) || l.statut === "non_du";
+
 // Statut et actions d'une ligne (encaisser, relancer, quittance) — partagés
 // entre le tableau (≥ sm) et les cartes empilées du mobile.
 //
@@ -98,7 +105,7 @@ function ActionsLigne({ orgId, ligne: l }: { orgId: string; ligne: LigneQuittanc
       <span className={COULEURS_STATUT_APPEL_LOYER[l.statut] ?? "puce puce-grise"}>
         {STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
       </span>
-      {l.statut === "paye" ? (
+      {sansGeste(l) ? null : l.statut === "paye" ? (
         l.quittance_id ? (
           <>
             {/* .lien-discret EST ce lien bleu 12 px : il était refait à la
@@ -193,7 +200,9 @@ export function QuittancementMois({
   // partiel : le bouton nomme ce qu'il envoie. « Envoyer les quittances (1) »
   // pour un seul reçu faisait croire qu'on quittançait un loyer non soldé
   // (24/09). Même accord que libelleEmission (lib/quittances).
-  const nonEnvoyes = lignes.filter((l) => l.quittance_id && !l.email_envoye_at);
+  // Un terme repris au décompte ne porte aucun geste : son reçu partiel n'appelle pas l'envoi groupé (il reste
+  // consultable et envoyable depuis les loyers du bail).
+  const nonEnvoyes = lignes.filter((l) => l.quittance_id && !l.email_envoye_at && !estReprisAuDecompte(l));
   const quittancesAEnvoyer = nonEnvoyes.filter((l) => l.est_quittance).length;
   const recusAEnvoyer = nonEnvoyes.length - quittancesAEnvoyer;
   const libelleEnvoi = `Envoyer ${[
@@ -262,7 +271,7 @@ export function QuittancementMois({
                 </Link>
                 <span className="montant whitespace-nowrap">
                   {!proprietaire && eur(l.montant_du)}
-                  {!proprietaire && l.statut === "partiel" && (
+                  {!proprietaire && regleEnPartie(l) && (
                     <span className="ml-2 text-xs text-muted-foreground">
                       réglé {eur(l.montant_couvert)}
                     </span>
@@ -307,7 +316,7 @@ export function QuittancementMois({
                   <td className="nombre montant">
                     {proprietaire ? <VentilationTerme ligne={l} /> : <>
                       {eur(l.montant_du)}
-                      {l.statut === "partiel" && <span className="block text-xs text-muted-foreground">réglé {eur(l.montant_couvert)}</span>}
+                      {regleEnPartie(l) && <span className="block text-xs text-muted-foreground">réglé {eur(l.montant_couvert)}</span>}
                     </>}
                   </td>
                   <td className="text-right">
@@ -361,7 +370,14 @@ export function QuittancementMois({
   );
 }
 
+// « réglé 300,00 € » sous le montant : un terme payé en partie, y compris quand son reste a été repris au décompte de
+// départ (le statut « partiel » devient alors « au_decompte », la part réglée ne disparaît pas).
+function regleEnPartie(l: LigneQuittancement) {
+  return l.statut === "partiel" || (estReprisAuDecompte(l) && Number(l.montant_couvert) > 0);
+}
+
 function VentilationTerme({ ligne }: { ligne: LigneQuittancement }) {
   const montants = ventilerLoyers([ligne]);
-  return montants ? <MontantsDuLoyer montants={montants} compact /> : <span>Montants à vérifier.</span>;
+  // Repris au décompte : « Écart avant décompte » au lieu de « Reste dû », comme sur la fiche du bail.
+  return montants ? <MontantsDuLoyer montants={montants} compact enDecompte={estReprisAuDecompte(ligne)} /> : <span>Montants à vérifier.</span>;
 }

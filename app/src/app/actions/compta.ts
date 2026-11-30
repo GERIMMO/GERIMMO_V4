@@ -20,6 +20,12 @@ export type EtatCompta = {
   dejaEnregistre?: boolean;
 };
 
+// Audit des gestes du 30/11 (D5) : le champ « mois » (`<input type="month">`) est un champ de texte libre dans les
+// navigateurs qui ne connaissent pas ce type. Une saisie comme « 10/2026 » partait telle quelle à la base, qui répondait
+// par son message brut (« invalid input syntax for type date »). On la refuse ici, en disant quoi écrire.
+const MOIS_SAISI = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MOIS_MAL_ECRIT = "Écrivez le mois sous la forme AAAA-MM, par exemple 2026-10 pour octobre 2026.";
+
 // Générer le rapport de gestion d'un mandat pour un mois (clôture requise).
 export async function genererRapport(
   orgId: string,
@@ -32,6 +38,7 @@ export async function genererRapport(
   const valeurs = valeursDuFormulaire(formData);
   const mois = String(formData.get("mois") ?? "").trim();
   if (!mois) return { erreur: "Choisissez le mois.", valeurs };
+  if (!MOIS_SAISI.test(mois)) return { erreur: MOIS_MAL_ECRIT, valeurs };
   const { error } = await supabase.rpc("generer_rapport", { p_mandat: mandatId, p_mois: `${mois}-01` });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/comptabilite`);
@@ -169,6 +176,11 @@ export async function ajouterEcriture(
   return { succes: "Écriture enregistrée." };
 }
 
+/** Violation de l'index unique `ecritures_une_contre_ecriture_par_origine` : l'écriture d'origine a déjà sa contre-écriture. */
+function estContreEcritureDejaPassee(erreur: { code?: string | null; message?: string | null; details?: string | null }): boolean {
+  return erreur.code === "23505" && /ecritures_une_contre_ecriture_par_origine/.test(`${erreur.message ?? ""} ${erreur.details ?? ""}`);
+}
+
 export async function passerContreEcriture(
   orgId: string,
   ecritureId: string,
@@ -180,6 +192,12 @@ export async function passerContreEcriture(
   const valeurs = valeursDuFormulaire(formData);
   const motif = String(formData.get("motif") ?? "").trim();
   const { error } = await supabase.rpc("contre_ecriture", { p_ecriture: ecritureId, p_motif: motif });
+  // Audit des gestes du 30/11 (D3) : second envoi de la même annulation (double clic, deux onglets). La base n'écrit
+  // rien (une seule contre-écriture par écriture d'origine), mais son refus d'unicité passait pour une panne à réessayer.
+  if (error && estContreEcritureDejaPassee(error)) {
+    revalidatePath(`/agence/${orgId}/comptabilite`);
+    return { erreur: "Cette écriture est déjà annulée : sa contre-écriture figure au journal. Rien n'a été écrit une seconde fois.", valeurs };
+  }
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/comptabilite`);
   revalidatePath(`/agence/${orgId}/loyers`);
@@ -228,6 +246,7 @@ export async function cloturerMois(
   const valeurs = valeursDuFormulaire(formData);
   const mois = String(formData.get("mois") ?? "").trim();
   if (!mois) return { erreur: "Mois obligatoire.", valeurs };
+  if (!MOIS_SAISI.test(mois)) return { erreur: MOIS_MAL_ECRIT, valeurs };
   const { error } = await supabase.rpc("cloturer_mois", { p_org: orgId, p_mois: `${mois}-01` });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/comptabilite`);

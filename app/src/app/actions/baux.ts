@@ -424,6 +424,8 @@ async function blocagesActionables(
   }));
 }
 
+const BAIL_INTROUVABLE_POUR_PIECE = "Ce bail est introuvable dans cet espace : le document n'a pas été rattaché. Rechargez la page.";
+
 // Pièces PDF rattachées au bail : le bail signé et le règlement de
 // copropriété (facultatif). Même contrôle : un PDF complet, une image d'une
 // page ne vaut pas le document.
@@ -493,6 +495,16 @@ async function deposerPieceBail(
     }
   }
 
+  // Audit des gestes du 30/11 (D6) : hors activation, rien ne vérifiait que le bail existe encore dans cet espace
+  // (brouillon supprimé dans un autre onglet). Le PDF était rangé dans les documents, rattaché à aucun bail, et l'action
+  // annonçait un succès. On vérifie AVANT le dépôt : un bail introuvable ne laisse aucun PDF derrière lui.
+  if (!activation) {
+    const { data: bailConnu, error: erreurBail } = await supabase.from("baux").select("id")
+      .eq("id", bailId).eq("organization_id", orgId).maybeSingle();
+    if (erreurBail) return { erreur: sansJargon(erreurBail.message) };
+    if (!bailConnu) return { erreur: BAIL_INTROUVABLE_POUR_PIECE };
+  }
+
   const res = await deposerFichierGed(supabase, user, orgId, fichier, piece.type, piece.titre, { bailPapier: activation ? bailId : undefined, reutiliserReglement: piece.colonne === "reglement_copropriete" });
   if (res.erreur || !res.documentId) return { erreur: res.erreur ?? "Échec du dépôt." };
 
@@ -512,9 +524,11 @@ async function deposerPieceBail(
       "Bail signé déposé — le contrat est actif, l’occupation du logement est actualisée." +
       (count ? "" : " L'état des lieux d'entrée reste à signer : une alerte le rappelle.");
   } else {
-    const { error } = await supabase.from("baux").update({ [piece.colonne]: res.documentId })
-      .eq("id", bailId).eq("organization_id", orgId);
+    const { data: rattaches, error } = await supabase.from("baux").update({ [piece.colonne]: res.documentId })
+      .eq("id", bailId).eq("organization_id", orgId).select("id");
     if (error) return { erreur: sansJargon(error.message) };
+    // Le bail a disparu entre la vérification et l'écriture : aucune ligne touchée, donc pas de succès.
+    if (!rattaches?.length) return { erreur: BAIL_INTROUVABLE_POUR_PIECE };
   }
 
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);

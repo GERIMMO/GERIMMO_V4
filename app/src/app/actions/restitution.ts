@@ -5,6 +5,7 @@ import { resoudreDepotsFormulaire } from "@/lib/depot-direct";
 import { sansJargon } from "@/lib/erreurs";
 import { revalidatePath } from "next/cache";
 import { verifierGerant } from "@/lib/ged-acces";
+import { eur } from "@/lib/ged";
 import { preparerFichierGed, type FichierPrepareGed } from "@/lib/ged-depot";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { erreurDuChamp, lireDecimalFacultatif, lireMontant } from "@/lib/saisie-montant";
@@ -272,7 +273,8 @@ export async function finaliserDecompte(
   return {
     succes:
       solde < 0
-        ? `Décompte finalisé — créance de ${Math.abs(solde)} € sur le locataire.`
-        : `Décompte finalisé — ${solde} € à restituer au locataire.`,
+        // Audit des gestes du 30/11 (D2) : le montant au format de l'écran (« 779,50 € »), pas le nombre brut (« 779.5 € »).
+        ? `Décompte finalisé — créance de ${eur(Math.abs(solde))} sur le locataire.`
+        : `Décompte finalisé — ${eur(solde)} à restituer au locataire.`,
   };
 }

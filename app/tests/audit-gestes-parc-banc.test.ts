@@ -20,9 +20,17 @@
  *  - les lignes lues reviennent par `json_agg` (date en texte, `numeric` en nombre, horodatage ISO), comme PostgREST ;
  *  - une modification ou une suppression qui ne touche aucune ligne ne rend PAS d'erreur (c'est le comportement réel,
  *    et la source de plusieurs « succès » affichés à tort) ;
- *  - une fonction appelée avec des paramètres qui ne correspondent à aucune signature rend PGRST202.
+ *  - une fonction appelée avec des paramètres qui ne correspondent à aucune signature rend PGRST202 ;
+ *  - `upsert(..., { ignoreDuplicates: true })` écrit ON CONFLICT … DO NOTHING, sinon DO UPDATE (droits différents) ;
+ *  - les lignes rendues par une fonction se filtrent (`rpc(...).lt("periode", fin)`), comme le compte rendu de gestion
+ *    le fait.
  * Ce qu'il ne sait pas faire lève aussitôt (« non pris en charge ») : rien n'est deviné. Ressources imbriquées,
  * `or()`, comptages : absents des gestes de ce lot.
+ *
+ * LIMITES, À GARDER EN TÊTE EN LISANT UN RÉSULTAT. Ce client n'est pas PostgREST : il en rejoue le SQL. Un défaut qu'il
+ * montre a donc été recoupé soit par du SQL direct, soit par la lecture de la politique ou de la fonction en cause (voir
+ * `audit-gestes-defauts-parc.test.ts`). Une seule connexion : les appels simultanés d'une action (`Promise.all`) passent
+ * l'un après l'autre, et un « double envoi » est ici deux envois successifs, jamais deux envois au même instant.
  *
  * LE STOCKAGE. `storage.from(seau).upload()` écrit la ligne de `storage.objects` sous l'identité du compte (les
  * politiques du seau s'appliquent, comme sur l'émulateur e2e/local) et garde les octets en mémoire. Aucun fichier sur
@@ -33,6 +41,7 @@
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { typesCommePostgrest } from "./fixtures/supabase-sur-pg";
 import { verifierBaseDeTest } from "./garde-base";
 
 export const urlBase = process.env.SUPABASE_DB_URL;
@@ -79,10 +88,23 @@ function erreurDe(e: unknown): ErreurBase {
 }
 
 let compteurPoints = 0;
-/** Joue `travail` comme PostgREST joue une requête : sous l'identité de la session, dans sa propre transaction. */
-async function sousIdentite<T>(travail: (db: Client) => Promise<T>): Promise<{ ok: T } | { erreur: ErreurBase }> {
+let file: Promise<unknown> = Promise.resolve();
+/**
+ * Joue `travail` comme PostgREST joue une requête : sous l'identité de la session, dans sa propre transaction.
+ * Les actions lancent parfois plusieurs lectures à la fois (`Promise.all`) : sur l'unique connexion du test, elles
+ * passent l'une après l'autre (sinon leurs points de sauvegarde et leurs changements de rôle s'entremêleraient).
+ */
+function sousIdentite<T>(travail: (db: Client) => Promise<T>): Promise<{ ok: T } | { erreur: ErreurBase }> {
+  const session = { ...banc.session };
+  return enFile(() => jouerSousIdentite(session, travail));
+}
+function enFile<T>(travail: () => Promise<T>): Promise<T> {
+  const tour = file.then(travail);
+  file = tour.catch(() => undefined);
+  return tour;
+}
+async function jouerSousIdentite<T>({ compte, aal }: Session, travail: (db: Client) => Promise<T>): Promise<{ ok: T } | { erreur: ErreurBase }> {
   const db = base();
-  const { compte, aal } = banc.session;
   const role = compte ? "authenticated" : "anon";
   const jeton = compte ? { sub: compte, role, aal, session_id: compte } : { role };
   const point = `geste_${++compteurPoints}`;
@@ -111,14 +133,14 @@ const signatures = new Map<string, Signature[]>();
 async function signaturesDe(nom: string): Promise<Signature[]> {
   const connues = signatures.get(nom);
   if (connues) return connues;
-  const { rows } = await base().query<{ noms: string[] | null; modes: string[] | null; types: string[]; defauts: number; ensemble: boolean; retour: string; genre: string }>(
+  const { rows } = await enFile(() => base().query<{ noms: string[] | null; modes: string[] | null; types: string[]; defauts: number; ensemble: boolean; retour: string; genre: string }>(
     `select p.proargnames as noms, p.proargmodes::text[] as modes, p.pronargdefaults::int as defauts, p.proretset as ensemble,
             p.prorettype::regtype::text as retour, t.typtype::text as genre,
             array(select format_type(u.t, null) from unnest(coalesce(p.proallargtypes, p.proargtypes::oid[])) with ordinality u(t, o) order by u.o) as types
        from pg_proc p join pg_type t on t.oid = p.prorettype
       where p.pronamespace = 'public'::regnamespace and p.proname = $1 and p.prokind = 'f'`,
     [nom]
-  );
+  ));
   const lues = rows.map((r): Signature => {
     const entrees = r.types
       .map((type, i) => ({ nom: r.noms?.[i] ?? "", type, mode: r.modes?.[i] ?? "i" }))
@@ -134,7 +156,9 @@ async function signaturesDe(nom: string): Promise<Signature[]> {
   return lues;
 }
 
-async function appelerFonction(nom: string, args: Record<string, unknown>): Promise<Reponse> {
+type Filtre = { sql: (prochain: (valeur: unknown) => string) => string };
+
+async function appelerFonction(nom: string, args: Record<string, unknown>, filtres: Filtre[] = []): Promise<Reponse> {
   banc.appels.push(`rpc:${nom}`);
   const cles = Object.keys(args);
   const candidates = (await signaturesDe(nom)).filter((s) => {
@@ -148,11 +172,15 @@ async function appelerFonction(nom: string, args: Record<string, unknown>): Prom
   const fournies = s.entrees.filter((e) => cles.includes(e.nom));
   const appel = `public.${nomSql(nom)}(${fournies.map((e) => `${nomSql(e.nom)} => _.${nomSql(e.nom)}`).join(", ")})`;
   const source = fournies.length ? `json_to_record($1::json) as _(${fournies.map((e) => `${nomSql(e.nom)} ${e.type}`).join(", ")})` : "(select 1) as _";
-  const params = fournies.length ? [JSON.stringify(args)] : [];
+  const params: unknown[] = fournies.length ? [JSON.stringify(args)] : [];
+  // Filtres posés sur les lignes rendues (`rpc(...).lt("periode", fin)`) : seulement pour une fonction qui rend des lignes.
+  if (filtres.length && !(s.ensemble && s.forme === "ligne")) throw new Error(`client simulé : filtre sur le résultat de ${nom}() non pris en charge`);
+  const prochain = (valeur: unknown) => { params.push(valeur); return `$${params.length}`; };
+  const ou = filtres.length ? ` where ${filtres.map((f) => f.sql(prochain)).join(" and ")}` : "";
   let texte: string;
   if (s.forme === "vide") texte = `select ${appel} as r from ${source}`;
   else if (s.ensemble) texte = s.forme === "ligne"
-    ? `select coalesce(json_agg(row_to_json(f)), '[]'::json) as r from ${source}, lateral ${appel} f`
+    ? `select coalesce(json_agg(row_to_json(f)), '[]'::json) as r from ${source}, lateral ${appel} f${ou}`
     : `select coalesce(json_agg(f.v), '[]'::json) as r from ${source}, lateral ${appel} f(v)`;
   else texte = s.forme === "ligne" ? `select row_to_json(f) as r from ${source}, lateral ${appel} f` : `select to_json(${appel}) as r from ${source}`;
   const r = await sousIdentite((db) => db.query<{ r: unknown }>(texte, params));
@@ -160,9 +188,26 @@ async function appelerFonction(nom: string, args: Record<string, unknown>): Prom
   return { data: s.forme === "vide" ? null : (r.ok.rows[0]?.r ?? null), error: null };
 }
 
+/** `rpc(nom, args)` : s'attend comme une promesse ; accepte avant cela des filtres sur les lignes rendues. */
+class AppelFonction<T = unknown> implements PromiseLike<Reponse<T>> {
+  private filtres: Filtre[] = [];
+  constructor(private readonly nom: string, private readonly args: Record<string, unknown>) {}
+  private comparer(colonne: string, operateur: string, valeur: unknown): this {
+    this.filtres.push({ sql: (prochain) => `f.${nomSql(colonne)} ${operateur} ${prochain(valeur)}` });
+    return this;
+  }
+  eq(colonne: string, valeur: unknown): this { return this.comparer(colonne, "=", valeur); }
+  gt(colonne: string, valeur: unknown): this { return this.comparer(colonne, ">", valeur); }
+  gte(colonne: string, valeur: unknown): this { return this.comparer(colonne, ">=", valeur); }
+  lt(colonne: string, valeur: unknown): this { return this.comparer(colonne, "<", valeur); }
+  lte(colonne: string, valeur: unknown): this { return this.comparer(colonne, "<=", valeur); }
+  then<A = Reponse<T>, B = never>(suite?: ((valeur: Reponse<T>) => A | PromiseLike<A>) | null, echec?: ((raison: unknown) => B | PromiseLike<B>) | null): PromiseLike<A | B> {
+    return (appelerFonction(this.nom, this.args, this.filtres) as Promise<Reponse<T>>).then(suite, echec);
+  }
+}
+
 // ───────────────────────────────────────── Tables (from) ─────────────────────────────────────────
 
-type Filtre = { sql: (prochain: (valeur: unknown) => string) => string };
 type Verbe = "select" | "insert" | "update" | "upsert" | "delete";
 
 /** Liste de colonnes simples (« a, b »), ou toutes (« * ») ; toujours préfixées par la table : une écriture relue croise aussi les valeurs envoyées. */
@@ -178,6 +223,7 @@ class Requete implements PromiseLike<Reponse> {
   private relire = false;
   private charge: Record<string, unknown>[] = [];
   private conflit: string | null = null;
+  private ignorerDoublons = false;
   private filtres: Filtre[] = [];
   private tri: string[] = [];
   private limite: number | null = null;
@@ -198,9 +244,11 @@ class Requete implements PromiseLike<Reponse> {
     this.charge = Array.isArray(valeurs) ? valeurs : [valeurs];
     return this;
   }
-  upsert(valeurs: Record<string, unknown> | Record<string, unknown>[], options?: { onConflict?: string }): this {
+  upsert(valeurs: Record<string, unknown> | Record<string, unknown>[], options?: { onConflict?: string; ignoreDuplicates?: boolean }): this {
     if (!options?.onConflict) throw new Error("client simulé : upsert() sans onConflict non pris en charge");
     this.verbe = "upsert";
+    // `ignoreDuplicates` : PostgREST écrit alors ON CONFLICT … DO NOTHING (aucun droit de modification n'est exigé).
+    this.ignorerDoublons = options.ignoreDuplicates === true;
     this.charge = Array.isArray(valeurs) ? valeurs : [valeurs];
     this.conflit = options.onConflict.split(",").map((c) => nomSql(c.trim())).join(", ");
     return this;
@@ -284,7 +332,9 @@ class Requete implements PromiseLike<Reponse> {
       if (this.verbe === "insert" || this.verbe === "upsert") {
         if (this.filtres.length) throw new Error("client simulé : filtre sur une insertion non pris en charge");
         const source = `select ${cles.join(", ")} from json_populate_recordset(null::${cible}, ${prochain(JSON.stringify(this.charge))}::json)`;
-        const surConflit = this.verbe === "upsert" ? ` on conflict (${this.conflit}) do update set ${cles.map((c) => `${c} = excluded.${c}`).join(", ")}` : "";
+        const surConflit = this.verbe !== "upsert" ? "" : this.ignorerDoublons
+          ? ` on conflict (${this.conflit}) do nothing`
+          : ` on conflict (${this.conflit}) do update set ${cles.map((c) => `${c} = excluded.${c}`).join(", ")}`;
         corps = `insert into ${cible} (${cles.join(", ")}) ${source}${surConflit}${retour}`;
       } else {
         const charge = this.verbe === "update" ? prochain(JSON.stringify(this.charge[0])) : "";
@@ -344,7 +394,7 @@ export function clientDeSession() {
         return { data: { user: compte ? { id: compte, email: `${compte}@exemple.invalid` } : null }, error: null };
       },
     },
-    rpc: (nom: string, args: Record<string, unknown> = {}) => appelerFonction(nom, args),
+    rpc: <T = unknown>(nom: string, args: Record<string, unknown> = {}) => new AppelFonction<T>(nom, args),
     from: (table: string) => new Requete(table),
     storage: { from: seau },
   };
@@ -375,7 +425,8 @@ export async function redirectionDe(geste: Promise<unknown>): Promise<string> {
 // ───────────────────────────────────────── Cycle de vie ─────────────────────────────────────────
 
 export async function ouvrirBanc(): Promise<void> {
-  banc.db = new Client({ connectionString: urlBase });
+  // Relectures : `numeric` en nombre et `date` en texte, comme les lit l'application.
+  banc.db = new Client({ connectionString: urlBase, types: typesCommePostgrest });
   await banc.db.connect();
 }
 export async function fermerBanc(): Promise<void> {
@@ -384,6 +435,7 @@ export async function fermerBanc(): Promise<void> {
 }
 /** Début d'un test : transaction ouverte, personne de connecté, journaux vides. */
 export async function debuter(): Promise<void> {
+  await file;
   await base().query("reset role");
   await base().query("begin");
   banc.session = { compte: null, aal: "aal2" };
@@ -393,6 +445,8 @@ export async function debuter(): Promise<void> {
 }
 /** Fin d'un test : tout est annulé. */
 export async function annuler(): Promise<void> {
+  // Une action interrompue par une erreur peut avoir laissé des lectures en attente : elles passent avant l'annulation.
+  await file;
   await base().query("rollback");
   await base().query("reset role");
   await base().query("select set_config('request.jwt.claims', '', false)");
@@ -479,6 +533,82 @@ export async function creerLocation(org: string, etatBail = "actif"): Promise<Lo
   );
   return { ...logement, locataire, compteLocataire, bail };
 }
+
+export type Artisan = { artisan: string; compte: string };
+/** Un artisan fictif inscrit, avec son compte (inscription validée, SIRET vérifié par défaut). */
+export async function creerArtisan(nom = "Plomberie fictive", statut: "valide" | "en_attente" | "refuse" = "valide"): Promise<Artisan> {
+  const compte = await creerCompte("artisan");
+  const artisan = await creer(
+    "insert into public.artisans(account_id,raison_sociale,siret,telephone,statut_plateforme,siret_etat) values($1,$2,$3,'0611111111',$4,'verifie') returning id",
+    [compte, nom, SIRET_FICTIF(), statut]
+  );
+  return { artisan, compte };
+}
+
+export type Dossier = { org: string; incident: string; consultation: string; sollicitation: string; devis: string; intervention: string; artisan: string; compteArtisan: string };
+/**
+ * Un dossier d'intervention fictif sur un logement loué : incident qualifié (à la charge du propriétaire), consultation,
+ * demande retenue, devis retenu de 1 000,00 €, intervention dans l'état demandé. Mêmes lignes que
+ * tests/facture-artisan-refus-base.test.ts.
+ */
+export async function creerDossier(org: string, location: Location, artisan: Artisan, statut: "proposee" | "acceptee" | "planifiee" | "en_cours" = "en_cours"): Promise<Dossier> {
+  const incident = await creer(
+    `insert into public.incidents(organization_id,numero,lot_id,bail_id,declarant_person_id,canal,categorie,description,etat,imputation,imputation_justification)
+     values($1,'INC-'||substr(gen_random_uuid()::text,1,8),$2,$3,$4,'espace_locataire','plomberie_canalisation','Fuite sous évier',$5,'proprietaire','Joint usé par le temps') returning id`,
+    [org, location.lot, location.bail, location.locataire, statut === "proposee" ? "affecte" : "en_cours"]
+  );
+  const consultation = await creer("insert into public.incident_consultations(organization_id,incident_id,metier,nature_travaux) values($1,$2,'plomberie','entretien_courant') returning id", [org, incident]);
+  const sollicitation = await creer("insert into public.incident_sollicitations(organization_id,consultation_id,incident_id,artisan_id,statut) values($1,$2,$3,$4,'retenue') returning id", [org, consultation, incident, artisan.artisan]);
+  const devis = await creer(
+    "insert into public.incident_devis(organization_id,sollicitation_id,incident_id,artisan_id,montant_ttc_cents,description,valide_jusqu_au,statut) values($1,$2,$3,$4,100000,'Remplacement du joint',current_date+30,'retenu') returning id",
+    [org, sollicitation, incident, artisan.artisan]
+  );
+  const intervention = await creer(
+    `insert into public.incident_interventions(organization_id,incident_id,artisan_id,devis_id,nature_travaux,statut,acceptee_le,demarree_le)
+     values($1,$2,$3,$4,'entretien_courant',$5::public.intervention_statut,case when $6 then null else now() end,case when $7 then now() else null end) returning id`,
+    [org, incident, artisan.artisan, devis, statut, statut === "proposee", statut === "en_cours"]
+  );
+  return { org, incident, consultation, sollicitation, devis, intervention, artisan: artisan.artisan, compteArtisan: artisan.compte };
+}
+
+/** Joue un appel sous l'identité d'un compte (par le client simulé), puis rend la session précédente ; lève si la base refuse. */
+export async function enTantQue<T>(compte: string, appel: (client: ReturnType<typeof clientDeSession>) => PromiseLike<Reponse<T>>): Promise<T | null> {
+  const avant = banc.session;
+  banc.session = { compte, aal: "aal2" };
+  try {
+    const { data, error } = await appel(clientDeSession());
+    if (error) throw new Error(`fixture refusée par la base : ${error.message}`);
+    return data;
+  } finally {
+    banc.session = avant;
+  }
+}
+
+/**
+ * L'artisan termine son intervention (photo « après », compte rendu) puis dépose sa facture par les vraies fonctions,
+ * sous son identité. Rend l'identifiant de la facture ; l'alerte « facture à contrôler » de l'espace est alors ouverte.
+ */
+export async function terminerEtFacturer(d: Dossier, numero = "F-2026-12", montantCents = 100000): Promise<string> {
+  const photo = `${d.org}/apres-${randomUUID()}.jpg`;
+  await base().query("insert into storage.objects(bucket_id,name) values('documents',$1)", [photo]);
+  const document = await creer("insert into public.documents(organization_id,type,storage_path,mime_type,taille_octets,empreinte) values($1,'photo_incident',$2,'image/jpeg',10,$3) returning id", [d.org, photo, `emp-${randomUUID()}`]);
+  await base().query("insert into public.intervention_photos(organization_id,intervention_id,document_id,moment) values($1,$2,$3,'apres')", [d.org, d.intervention, document]);
+  await enTantQue(d.compteArtisan, (c) => c.rpc("deposer_compte_rendu", { p_intervention: d.intervention, p_travaux: "Joint remplacé", p_cause_reelle: null, p_imputation_suggeree: null, p_montant_final_cents: montantCents, p_nouvelle_intervention: false }));
+  const chemin = `${d.org}/factures-artisan/${d.intervention}/${randomUUID()}.pdf`;
+  await enTantQue(d.compteArtisan, async (c) => {
+    const depot = await c.storage.from("documents").upload(chemin, new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]), { contentType: "application/pdf" });
+    return { data: null, error: depot.error ? { code: "", message: depot.error.message, details: null, hint: null } : null };
+  });
+  const facture = await enTantQue(d.compteArtisan, (c) => c.rpc<string>("deposer_facture_artisan", {
+    p_intervention: d.intervention, p_numero: numero, p_montant_ttc_cents: montantCents, p_justification: null, p_storage_path: chemin, p_mime: "application/pdf", p_taille: 5, p_empreinte: `emp-${randomUUID()}`,
+  }));
+  return String(facture);
+}
+
+/** Un petit JPEG et un petit PNG fictifs (signatures réelles : le type est relu dans les octets par l'application). */
+export const octetsJpeg = (grain = 0) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, grain & 0xff, (grain >> 8) & 0xff, 0xff, 0xd9]);
+export const octetsPng = (grain = 0) => new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, grain & 0xff, (grain >> 8) & 0xff]);
+export const fichier = (octets: Uint8Array, nom: string, type: string) => new File([octets.slice()], nom, { type });
 
 // ───────────────────────────────────────── Les essais du banc lui-même ─────────────────────────────────────────
 // Inscrits seulement quand ce fichier est celui que vitest exécute (un fichier qui l'importe ne les rejoue pas).

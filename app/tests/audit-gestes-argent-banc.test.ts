@@ -45,7 +45,8 @@ export type EtatBanc = { client: unknown; revalidations: string[] };
 
 // ───────────────────────────── Catalogue de la base ─────────────────────────────
 type CleEtrangere = { nom: string; source: string; colonnes_source: string[]; cible: string; colonnes_cible: string[] };
-type Fonction = { ensembliste: boolean; vide: boolean; json: Set<string> };
+/** `lignes` : la fonction rend des lignes à colonnes (type composé ou `returns table`), pas une valeur simple. */
+type Fonction = { ensembliste: boolean; vide: boolean; lignes: boolean; json: Set<string> };
 type Catalogue = {
   cles: CleEtrangere[];
   uniques: Map<string, string[][]>;
@@ -66,8 +67,9 @@ async function lireCatalogue(db: Client): Promise<Catalogue> {
              where a.attrelid = i.indrelid and a.attnum = any(i.indkey::int2[])) as colonnes
       from pg_index i join pg_class t on t.oid = i.indrelid
      where i.indisunique and i.indpred is null and t.relnamespace = 'public'::regnamespace`);
-  const { rows: fonctions } = await db.query<{ nom: string; ensembliste: boolean; retour: string; noms: string[]; types: string[] }>(`
+  const { rows: fonctions } = await db.query<{ nom: string; ensembliste: boolean; retour: string; lignes: boolean; noms: string[]; types: string[] }>(`
     select p.proname as nom, p.proretset as ensembliste, p.prorettype::regtype::text as retour,
+           (select t.typtype = 'c' or t.typname = 'record' from pg_type t where t.oid = p.prorettype) as lignes,
            coalesce(p.proargnames, '{}')::text[] as noms,
            coalesce((select array_agg(t.t::regtype::text order by t.ord) from unnest(p.proargtypes) with ordinality t(t, ord)), '{}') as types
       from pg_proc p where p.pronamespace = 'public'::regnamespace`);
@@ -77,7 +79,7 @@ async function lireCatalogue(db: Client): Promise<Catalogue> {
   for (const u of uniques) parTable.set(u.table_nom, [...(parTable.get(u.table_nom) ?? []), u.colonnes ?? []]);
   const parNom = new Map<string, Fonction>();
   for (const f of fonctions) {
-    const connue = parNom.get(f.nom) ?? { ensembliste: f.ensembliste, vide: f.retour === "void", json: new Set<string>() };
+    const connue = parNom.get(f.nom) ?? { ensembliste: f.ensembliste, vide: f.retour === "void", lignes: f.lignes, json: new Set<string>() };
     f.types.forEach((type, i) => { if (/^jsonb?$/.test(type) && f.noms[i]) connue.json.add(f.noms[i]); });
     parNom.set(f.nom, connue);
   }
@@ -176,6 +178,24 @@ function erreurDe(e: unknown): ErreurApi {
   return { code: x.code ?? "", message: x.message ?? String(e), details: x.detail ?? null, hint: x.hint ?? null };
 }
 
+/** La clause `where` des filtres posés, sur l'alias `t0` ; les valeurs partent en paramètres. */
+function clauseOu(filtres: Filtre[], params: unknown[]): string {
+  const conditions = filtres.map((f) => {
+    const colonne = `t0.${ident(f.colonne)}`;
+    if (f.op === "is" || f.op === "not.is") {
+      if (f.valeur !== null && typeof f.valeur !== "boolean") throw new Error(`banc : .is(${f.colonne}, ${String(f.valeur)}) non pris en charge`);
+      return `${colonne} is ${f.op === "not.is" ? "not " : ""}${f.valeur === null ? "null" : String(f.valeur)}`;
+    }
+    params.push(f.valeur);
+    if (f.op === "in") return `${colonne} = any($${params.length})`;
+    if (f.op === "not.eq") return `not (${colonne} = $${params.length})`;
+    return `${colonne} ${SYMBOLES[f.op]} $${params.length}`;
+  });
+  return conditions.length ? ` where ${conditions.join(" and ")}` : "";
+}
+const FILTRES = ["eq", "neq", "gt", "gte", "lt", "lte", "like", "ilike", "is", "in"];
+const plusieursLignes = (n: number): ErreurApi => ({ code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned", details: `The result contains ${n} rows`, hint: null });
+
 export type Stockage = Map<string, Uint8Array>;
 
 export function clientApi(db: Client, cat: Catalogue, compte: Compte | null, stockage: Stockage, file: { derniere: Promise<unknown> }) {
@@ -208,20 +228,7 @@ export function clientApi(db: Client, cat: Catalogue, compte: Compte | null, sto
     let decalage: number | null = null;
     let ecriture: { genre: "insert" | "update" | "delete" | "upsert"; valeurs?: unknown; conflit?: { colonnes: string; ignorer: boolean } } | null = null;
 
-    const ou = (params: unknown[], alias = "t0") => {
-      const conditions = filtres.map((f) => {
-        const colonne = `${alias}.${ident(f.colonne)}`;
-        if (f.op === "is" || f.op === "not.is") {
-          if (f.valeur !== null && typeof f.valeur !== "boolean") throw new Error(`banc : .is(${f.colonne}, ${String(f.valeur)}) non pris en charge`);
-          return `${colonne} is ${f.op === "not.is" ? "not " : ""}${f.valeur === null ? "null" : String(f.valeur)}`;
-        }
-        params.push(f.valeur);
-        if (f.op === "in") return `${colonne} = any($${params.length})`;
-        if (f.op === "not.eq") return `not (${colonne} = $${params.length})`;
-        return `${colonne} ${SYMBOLES[f.op]} $${params.length}`;
-      });
-      return conditions.length ? ` where ${conditions.join(" and ")}` : "";
-    };
+    const ou = (params: unknown[]) => clauseOu(filtres, params);
 
     async function executer(): Promise<{ lignes: Record<string, unknown>[] | null; total: number | null; erreur: ErreurApi | null }> {
       const r = await jouer(async () => {
@@ -268,7 +275,7 @@ export function clientApi(db: Client, cat: Catalogue, compte: Compte | null, sto
       return "erreur" in r ? { lignes: null, total: null, erreur: r.erreur } : { ...r.ok, erreur: null };
     }
 
-    const plusieurs = (n: number): ErreurApi => ({ code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned", details: `The result contains ${n} rows`, hint: null });
+    const plusieurs = plusieursLignes;
     const requete: Record<string, unknown> = {
       select(colonnes = "*", opts: { count?: string; head?: boolean } = {}) { champs = colonnes.replace(/\s+/g, ""); options = opts; return requete; },
       insert(valeurs: unknown) { ecriture = { genre: "insert", valeurs }; return requete; },
@@ -300,23 +307,49 @@ export function clientApi(db: Client, cat: Catalogue, compte: Compte | null, sto
         return executer().then(({ lignes, total, erreur }) => (erreur ? { data: null, error: erreur, count: null } : { data: lignes, error: null, count: total })).then(resoudre, rejeter);
       },
     };
-    for (const op of ["eq", "neq", "gt", "gte", "lt", "lte", "like", "ilike", "is", "in"]) {
-      requete[op] = (colonne: string, valeur: unknown) => { filtres.push({ op, colonne, valeur }); return requete; };
-    }
+    for (const op of FILTRES) requete[op] = (colonne: string, valeur: unknown) => { filtres.push({ op, colonne, valeur }); return requete; };
     for (const op of NON_SIMULEES) requete[op] = () => { throw new Error(`banc : opération non simulée « ${op} » sur ${table}`); };
     return requete;
   }
 
-  async function rpc(nom: string, args: Record<string, unknown> = {}): Promise<ReponseApi> {
-    const fonction = cat.fonctions.get(nom);
-    if (!fonction) return { data: null, error: { code: "PGRST202", message: `Could not find the function public.${nom} in the schema cache`, details: null, hint: null } };
-    const cles = Object.keys(args).filter((c) => args[c] !== undefined);
-    const valeurs = cles.map((c) => (fonction.json.has(c) && args[c] !== null ? JSON.stringify(args[c]) : args[c]));
-    const appel = `public.${ident(nom)}(${cles.map((c, i) => `${ident(c)} => $${i + 1}`).join(", ")})`;
-    const sql = fonction.vide ? `select ${appel}` : fonction.ensembliste ? `select coalesce(json_agg(q), '[]'::json) as r from ${appel} q` : `select to_json(${appel}) as r`;
-    const r = await jouer(() => db.query(sql, valeurs));
-    if ("erreur" in r) return { data: null, error: r.erreur };
-    return { data: fonction.vide ? null : r.ok.rows[0]?.r ?? null, error: null };
+  /** Appel de fonction. Comme supabase-js, le résultat d'une fonction qui rend des lignes se filtre, se trie et se borne. */
+  function rpc(nom: string, args: Record<string, unknown> = {}) {
+    const filtres: Filtre[] = [];
+    const tris: string[] = [];
+    let limite: number | null = null;
+    async function executer(): Promise<ReponseApi> {
+      const fonction = cat.fonctions.get(nom);
+      if (!fonction) return { data: null, error: { code: "PGRST202", message: `Could not find the function public.${nom} in the schema cache`, details: null, hint: null } };
+      const cles = Object.keys(args).filter((c) => args[c] !== undefined);
+      const valeurs = cles.map((c) => (fonction.json.has(c) && args[c] !== null ? JSON.stringify(args[c]) : args[c]));
+      const appel = `public.${ident(nom)}(${cles.map((c, i) => `${ident(c)} => $${i + 1}`).join(", ")})`;
+      const enLignes = fonction.ensembliste && fonction.lignes;
+      if (!enLignes && (filtres.length || tris.length || limite !== null)) throw new Error(`banc : filtre ou tri sur ${nom}, qui ne rend pas de lignes`);
+      const fin = `${clauseOu(filtres, valeurs)}${tris.length ? ` order by ${tris.join(", ")}` : ""}${limite !== null ? ` limit ${limite}` : ""}`;
+      const sql = fonction.vide ? `select ${appel}`
+        : enLignes ? `select coalesce(json_agg(row_to_json(q)), '[]'::json) as r from (select t0.* from ${appel} t0${fin}) q`
+        : fonction.ensembliste ? `select coalesce(json_agg(t0), '[]'::json) as r from ${appel} t0`
+        : `select to_json(${appel}) as r`;
+      const r = await jouer(() => db.query(sql, valeurs));
+      if ("erreur" in r) return { data: null, error: r.erreur };
+      return { data: fonction.vide ? null : r.ok.rows[0]?.r ?? null, error: null };
+    }
+    const uneLigne = async (stricte: boolean): Promise<ReponseApi> => {
+      const r = await executer();
+      if (r.error || !Array.isArray(r.data)) return r;
+      if (r.data.length > 1 || (stricte && r.data.length !== 1)) return { data: null, error: plusieursLignes(r.data.length) };
+      return { data: r.data[0] ?? null, error: null };
+    };
+    const requete: Record<string, unknown> = {
+      order(colonne: string, opts: { ascending?: boolean } = {}) { tris.push(`t0.${ident(colonne)} ${opts.ascending === false ? "desc" : "asc"}`); return requete; },
+      limit(n: number) { limite = n; return requete; },
+      single: () => uneLigne(true),
+      maybeSingle: () => uneLigne(false),
+      then(resoudre: (r: ReponseApi) => unknown, rejeter?: (e: unknown) => unknown) { return executer().then(resoudre, rejeter); },
+    };
+    for (const op of FILTRES) requete[op] = (colonne: string, valeur: unknown) => { filtres.push({ op, colonne, valeur }); return requete; };
+    for (const op of [...NON_SIMULEES, "select", "range", "not"]) requete[op] = () => { throw new Error(`banc : opération non simulée « ${op} » sur la fonction ${nom}`); };
+    return requete as Record<string, unknown> & PromiseLike<ReponseApi>;
   }
 
   const storage = {
@@ -480,6 +513,11 @@ export function ouvrirBanc(etat: EtatBanc) {
     horsRls,
     sql: <T extends Record<string, unknown> = Record<string, unknown>>(texte: string, params: unknown[] = []) =>
       horsRls(async (c) => (await c.query(texte, params)).rows as T[]),
+    /** Sous le jeton de la personne connectée (RLS et gardes actives) : pour préparer un état par une fonction de la base. */
+    async sqlSession<T extends Record<string, unknown> = Record<string, unknown>>(texte: string, params: unknown[] = []): Promise<T[]> {
+      await file.derniere;
+      return (await db.query(texte, params)).rows as T[];
+    },
     creerEspace: (type: "proprietaire_direct" | "agence" = "proprietaire_direct", role?: string) => horsRls((c) => creerEspace(c, type, role)),
     creerCompte: (prefixe?: string) => horsRls((c) => creerCompte(c, prefixe)),
     ajouterMembre: (org: string, role: string) => horsRls((c) => ajouterMembre(c, org, role)),

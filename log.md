@@ -8985,3 +8985,13 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   paiement 3 × 166,66 € pour 500 €, espace suspendu au motif inexact, cibles tactiles de 20 à 31 px) ; corrections en
   brouillon #384 (taille du rappel prioritaire) et #385 (montants exacts du plan). Cinq décisions à prendre par le
   dirigeant, avec maquettes.
+
+## [2026-12-01] audit | Gerimmo vu par un concurrent hostile — part de Claude (site public et marché)
+
+- Demande du dirigeant : « L'objectif est de vous mettre en position de conçurent qui cherche à me nuit et donc qui
+  cherches les détails fonctionnel et Estetique à utiliser contre Gerimmo ». Claude : ce qui se voit sans compte ;
+  Codex : le produit après inscription (dossier à venir).
+- Rapport : `livrables/AUDIT-CONCURRENT-CLAUDE-2026-12-01.md`. Deux risques hors produit en tête : aucun médiateur de
+  la consommation désigné alors que la vente aux particuliers est ouverte ; nom « Gerimmo » déjà porté dans
+  l'immobilier (à vérifier à l'INPI, avis du juriste). Site rapide, sans lien cassé ni erreur d'accessibilité
+  automatique. Chiffres des concurrents non relus sur leurs pages (non joignables depuis la session).

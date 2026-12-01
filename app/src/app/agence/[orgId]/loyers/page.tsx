@@ -5,8 +5,10 @@ import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
 import { lotsDuPortefeuille } from "@/lib/portefeuille";
 import { chargerQuittancementDuMois, marquerPlansApurement, marquerRetards } from "@/lib/quittancement-du-mois";
+import { chargerRetardsARelancer, resteDuMois, type RetardBail, type RetardsARelancer } from "@/lib/retards-a-relancer";
 import { gesteImpayeSelonPlan } from "@/lib/paliers-reception-loyer";
-import { eur, moisEnFrancais } from "@/lib/ged";
+import { jourEnLettres } from "@/lib/delai-retractation";
+import { aujourdhuiParis, eur, moisEnFrancais } from "@/lib/ged";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { QuittancementMois } from "../comptabilite/quittancement-mois";
@@ -50,23 +52,25 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
   const loyers = resumerLoyersParcMois(lignes);
   const appele = loyers?.attendu ?? 0;
   const encaisse = loyers?.encaisse ?? 0;
-  const reste = (Math.round(appele * 100) - Math.round(encaisse * 100)) / 100;
   // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Un terme resté dû d'un bail dont le
-  // décompte de départ est finalisé (« repris au décompte ») reste compté dans l'appelé et dans le reste dû, mais il
-  // n'est plus réclamé comme loyer : il n'est ni « à relancer » ni listé parmi les impayés à suivre.
+  // décompte de départ est finalisé (« repris au décompte ») reste compté dans l'appelé, mais il n'est plus réclamé comme
+  // loyer : il n'est ni « à relancer » ni listé parmi les retards à suivre.
   const nonCouverts = lignes.filter((l) => Number(l.montant_couvert) < Number(l.montant_du));
   const reprisAuDecompte = nonCouverts.filter(estReprisAuDecompte);
-  const impayes = nonCouverts.filter((l) => !estReprisAuDecompte(l));
   const resteRepris = resteReprisAuDecompte(lignes);
   const mentionRepris = reprisAuDecompte.length > 0 && resteRepris !== null
     ? `${eur(resteRepris)} repris au décompte de départ (${reprisAuDecompte.length} terme${reprisAuDecompte.length > 1 ? "s" : ""})`
     : null;
   const nbRegles = lignes.length - nonCouverts.length;
-  const sousPlan = impayes.filter((l) => l.plan_apurement === "en_cours").length;
-  const planIllisible = impayes.some((l) => l.plan_apurement === "illisible");
-  const aRelancer = planIllisible ? 0 : impayes.length - sousPlan;
+  // Audit « concurrent hostile » du 01/12/2026 : la tuile rouge disait « 700 € restant dus · 1 locataire à relancer »
+  // pour un terme « À échoir », pendant que la dette réellement échue (400 € de novembre) n'était qu'une « dette
+  // antérieure » plus bas. Le mois se lit désormais en sommes (appelé, couvert, à échoir) ; ce qui est à relancer — les
+  // seuls termes échus et non couverts, tous mois confondus — a son bloc daté, au-dessus du tableau.
+  const jour = aujourdhuiParis();
+  const resteMois = resteDuMois(lignes);
+  const retards: RetardsARelancer = error ? { erreur: true } : await chargerRetardsARelancer(supabase, orgId, lignes, jour);
   // Un mois sans appel n'est pas un mois réussi : rien n'était dû. Les tuiles
-  // restent neutres et la carte des impayés se tait (24/09).
+  // restent neutres (24/09).
   const moisVide = lignes.length === 0;
   // Un seul mot par rôle pour la même destination, celui du menu et du titre
   // de /parc : « Mes lots » pour le propriétaire, « Mon portefeuille » pour
@@ -170,30 +174,30 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
                   : `${estProprietaire ? "" : "encaissé ou compensé · "}${nbRegles} sur ${lignes.length} réglé${nbRegles > 1 ? "s" : ""} en entier`}
               </span>
             </div>
-            <div className={`kpi ${reste > 0 ? "rouge" : moisVide ? "" : "vert"}`}>
-              <span className="eyebrow">Reste dû</span>
-              <span className="chiffre montant mt-1 block">{eur(reste)}</span>
+            {/* Audit du 01/12/2026 : ce que le mois attend encore, sans aucun mot de relance. La part déjà échue de ce
+                mois est comptée dans les retards, plus bas ; un terme repris au décompte n'est plus réclamé comme loyer. */}
+            <div className={`kpi ${resteMois.aEchoir > 0 ? "or" : ""}`}>
+              <span className="eyebrow">À échoir</span>
+              <span className="chiffre montant mt-1 block">{eur(resteMois.aEchoir / 100)}</span>
               <span className="block text-xs text-muted-foreground">
                 {moisVide
                   ? "rien n’était dû"
                   : [
-                      impayes.length === 0
-                        ? "rien à relancer"
-                        : planIllisible
-                          ? `${impayes.length} terme${impayes.length > 1 ? "s" : ""} non couvert${impayes.length > 1 ? "s" : ""} · plans d’apurement à vérifier`
-                          : [
-                              aRelancer > 0 && `${aRelancer} locataire${aRelancer > 1 ? "s" : ""} à relancer`,
-                              sousPlan > 0 && `${sousPlan} sous plan d’apurement`,
-                            ]
-                              .filter(Boolean)
-                              .join(" · "),
-                      mentionRepris && `dont ${mentionRepris}`,
+                      resteMois.termesAEchoir > 0
+                        ? `${resteMois.termesAEchoir} terme${resteMois.termesAEchoir > 1 ? "s" : ""} dont l’échéance n’est pas encore passée`
+                        : "aucun terme de ce mois en attente de son échéance",
+                      resteMois.echu > 0 && `${eur(resteMois.echu / 100)} de ce mois déjà échus : voir les retards`,
+                      mentionRepris,
+                      resteMois.aVerifier > 0 && `${eur(resteMois.aVerifier / 100)} dont l’échéance n’a pas pu être lue`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
               </span>
             </div>
           </section>
+
+          {/* Les retards, datés, avant le tableau du mois : ce qui est à relancer se lit avant ce qui est à encaisser. */}
+          {!moisVide && <BlocRetards retards={retards} jour={jour} base={base} mentionRepris={mentionRepris} />}
 
           {!moisVide ? (
             // L'en-tête et le corps viennent du composant, posés directement
@@ -234,70 +238,109 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
               </CardContent>
             </Card>
           )}
+        </>
+      )}
+    </main>
+  );
+}
 
-          {/* Sans appel ce mois-ci, la carte d'état vide dit déjà qu'il n'y a
-              rien à encaisser : « tout est encaissé » y mentait (24/09). */}
-          {!moisVide && (
-          <Card>
-            <CardHeader>
-              {/* Phase 3, lot 44 (reprise, C65) : un terme sous plan d'apurement n'est pas « à relancer ». */}
-              <CardTitle>{sousPlan > 0 || planIllisible ? "Impayés du mois" : "Impayés à relancer"}</CardTitle>
-              <CardDescription>
-                Chaque terme non couvert, avec son reste. La relance se consigne sur le bail —
-                elle vaut preuve.
-                {sousPlan > 0 && <> Sous un plan d’apurement en cours, les relances sont suspendues jusqu’à sa fin (dette soldée, plan caduc ou annulé).</>}
-                {planIllisible && <> Impossible de vérifier les plans d’apurement : aucune relance n’est proposée ici.</>}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {/* Un terme repris au décompte de départ n'est pas « encaissé » : la carte le dit sans inviter à le relancer. */}
-              {mentionRepris && (
-                <p className="text-sm text-muted-foreground" data-repris-au-decompte>
-                  {mentionRepris} : ce reste n’est plus réclamé comme loyer, il se suit dans le décompte de départ du bail.
-                </p>
-              )}
-              {impayes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {reprisAuDecompte.length > 0
-                    ? `Aucun impayé à relancer sur ${moisEnFrancais(mois)}.`
-                    : `Aucun impayé sur ${moisEnFrancais(mois)} : tout est encaissé.`}
-                </p>
-              ) : (
-                <ul className="divide-y divide-border">
-                  {impayes.map((l) => {
-                    // Phase 3, lot 44 (reprise, C65) : sous plan d'apurement en cours, le rang mène au plan du bail et
-                    // le dit (relances suspendues) ; plan illisible, aucune relance n'est proposée.
-                    const geste = gesteImpayeSelonPlan(l.plan_apurement);
-                    return (
-                    <li key={l.appel_id}>
-                      {/* La relance se fait sur le bail, section des loyers :
-                          le lien le dit et y mène directement — et c'est TOUT
-                          le rang qui se clique, pas ces trois mots (retour du
-                          24/09 : « je veux que tout le carré soit cliquable »). */}
+/** « novembre 2026 (échéance du 5 novembre 2026) » ; au-delà de trois termes, le plus ancien et le nombre. */
+function termesDuRetard(retard: RetardBail): string {
+  const terme = (t: RetardBail["termes"][number]) => `${moisEnFrancais(t.periode)} (échéance du ${jourEnLettres(t.date_echeance)})`;
+  if (retard.termes.length <= 3) return retard.termes.map(terme).join(", ");
+  return `${retard.termes.length} termes, depuis ${terme(retard.termes[0])}`;
+}
+
+/**
+ * RETARDS À RELANCER (audit du 01/12/2026) — daté, au-dessus du tableau du mois. Seuls les termes échus et non couverts
+ * des baux du mois, tous mois confondus (`chargerRetardsARelancer`). Un bail sous plan d'apurement en cours mène au plan
+ * (relances suspendues) ; plans illisibles, aucune relance n'est proposée (phase 3, lot 44, C65). Une lecture en échec est
+ * dite comme telle.
+ */
+function BlocRetards({
+  retards,
+  jour,
+  base,
+  mentionRepris,
+}: {
+  retards: RetardsARelancer;
+  jour: string;
+  base: string;
+  mentionRepris: string | null;
+}) {
+  const baux = retards.erreur ? [] : retards.baux;
+  const sousPlan = baux.filter((b) => b.plan_apurement === "en_cours").length;
+  const planIllisible = baux.some((b) => b.plan_apurement === "illisible");
+  const aRelancer = baux.filter((b) => b.plan_apurement === "aucun").length;
+  return (
+    <section data-retards-a-relancer aria-labelledby="titre-retards">
+      <Card>
+        <CardHeader>
+          {/* Niveau 2, comme le tableau du mois : la page ne porte qu'un h1. Un bail sous plan n'est pas « à relancer ». */}
+          <CardTitle id="titre-retards" role="heading" aria-level={2}>
+            {sousPlan > 0 || planIllisible ? "Retards de paiement" : "Retards à relancer"}
+          </CardTitle>
+          <CardDescription>
+            Au {jourEnLettres(jour)} : les loyers dont l’échéance est passée et qui restent à régler, tous mois
+            confondus, pour les baux du tableau ci-dessous. La relance se consigne sur le bail — elle vaut preuve.
+            {sousPlan > 0 && <> Sous un plan d’apurement en cours, les relances sont suspendues jusqu’à sa fin (dette soldée, plan caduc ou annulé).</>}
+            {planIllisible && <> Impossible de vérifier les plans d’apurement : aucune relance n’est proposée ici.</>}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {/* Un terme repris au décompte de départ n'est pas « encaissé » : la carte le dit sans inviter à le relancer. */}
+          {mentionRepris && (
+            <p className="text-sm text-muted-foreground" data-repris-au-decompte>
+              {mentionRepris} : ce reste n’est plus réclamé comme loyer, il se suit dans le décompte de départ du bail.
+            </p>
+          )}
+          {retards.erreur ? (
+            <p className="err mb-0" role="alert">
+              Impossible de vérifier les retards de paiement pour le moment : aucune relance n’est proposée ici. Les
+              loyers de chaque bail restent consultables depuis le bail.
+            </p>
+          ) : baux.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Aucun loyer échu ne reste à régler au {jourEnLettres(jour)}.</p>
+          ) : (
+            <>
+              <p className="text-sm font-medium" data-total-retards>
+                {[
+                  `${eur(retards.total / 100)} échus et non réglés`,
+                  aRelancer > 0 && `${aRelancer} locataire${aRelancer > 1 ? "s" : ""} à relancer`,
+                  sousPlan > 0 && `${sousPlan} sous plan d’apurement`,
+                  planIllisible && "plans d’apurement à vérifier",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <ul className="divide-y divide-border">
+                {baux.map((b) => {
+                  const geste = gesteImpayeSelonPlan(b.plan_apurement);
+                  return (
+                    <li key={b.bail_id}>
+                      {/* Tout le rang mène au bail (retour du 24/09 : « je veux que tout le carré soit cliquable »). */}
                       <Link
-                        href={`${base}/baux/${l.bail_id}${geste.ancre}`}
+                        href={`${base}/baux/${b.bail_id}${geste.ancre}`}
                         className="-mx-2 flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-2.5 hover:bg-[var(--survol)]"
                       >
                         <span className="min-w-0">
-                          <span className="block font-medium">{l.locataire ?? "Locataire"}</span>
+                          <span className="block font-medium">{b.locataire ?? "Locataire"}</span>
                           <span className="block text-xs text-muted-foreground">
-                            {l.lot_nom} · reste {eur(Number(l.montant_du) - Number(l.montant_couvert))}
-                            {l.dette_anterieure_reste ? ` · dette antérieure ${eur(Number(l.dette_anterieure_reste))}` : ""}
+                            {b.lot_nom ? `${b.lot_nom} · ` : ""}
+                            {eur(b.reste / 100)} échus : {termesDuRetard(b)}
                             {geste.detail ? ` · ${geste.detail}` : ""}
                           </span>
                         </span>
                         <span className="lien-discret">{geste.libelle}</span>
                       </Link>
                     </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+                  );
+                })}
+              </ul>
+            </>
           )}
-        </>
-      )}
-    </main>
+        </CardContent>
+      </Card>
+    </section>
   );
 }

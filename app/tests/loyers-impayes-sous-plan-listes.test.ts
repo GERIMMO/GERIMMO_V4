@@ -26,7 +26,13 @@ const banc = vi.hoisted(() => ({
 /** Une base simulée : le quittancement du mois (rpc) et les plans d'apurement en cours (table), filtres consignés. */
 function base() {
   return {
-    rpc: async (nom: string) => (nom === "quittancement_mois" ? { data: banc.lignes, error: null } : { data: [], error: null }),
+    // Audit du 01/12/2026 : le bloc « Retards à relancer » relit l'échéancier de chaque bail qui porte un impayé. Ici,
+    // chaque terme du mois est l'unique terme de son bail, échu le 5 novembre.
+    rpc: async (nom: string, args: { p_bail?: string } = {}) => (nom === "quittancement_mois"
+      ? { data: banc.lignes, error: null }
+      : nom === "etat_loyers_bail"
+        ? { data: banc.lignes.filter((l) => l.bail_id === args.p_bail).map((l) => ({ ...l, periode: "2026-11-01", date_echeance: "2026-11-05" })), error: null }
+        : { data: [], error: null }),
     from: (table: string) => {
       const filtres: unknown[] = [];
       const chaine: Record<string, unknown> = {
@@ -152,10 +158,12 @@ describe("« Loyers & charges » d'une agence : aucune relance proposée sous pl
     expect(libre.href).toBe(`/agence/${ORG}/baux/${SANS_PLAN}#loyers`);
     expect(libre.texte).toContain("Relancer sur le bail →");
     const texte = texteDe(html);
-    // La tuile ne compte plus le terme sous plan « à relancer » ; la carte ne se dit plus « à relancer » et dit pourquoi.
-    expect(texte).toContain("1 locataire à relancer · 1 sous plan d’apurement");
-    expect(texte).toContain("Impayés du mois");
-    expect(texte).not.toContain("Impayés à relancer");
+    // Le terme sous plan n'est pas compté « à relancer » ; le bloc ne se dit plus « à relancer » et dit pourquoi.
+    // Audit du 01/12/2026 : la carte « Impayés du mois » du bas de page est remplacée par le bloc daté des retards,
+    // au-dessus du tableau ; le compte des relances n'est plus dans la tuile du mois (elle dit « À échoir »).
+    expect(texte).toContain("1 420,50 € échus et non réglés · 1 locataire à relancer · 1 sous plan d’apurement");
+    expect(texte).toContain("Retards de paiement");
+    expect(texte).not.toContain("Retards à relancer");
     expect(texte).toContain("Sous un plan d’apurement en cours, les relances sont suspendues jusqu’à sa fin (dette soldée, plan caduc ou annulé).");
     // Le tableau du quittancement : un seul « Relancer sur le bail » (celui du bail sans plan), dans la carte et le tableau.
     expect(html).toContain(`href="/agence/${ORG}/baux/${SOUS_PLAN}#plan-apurement"`);
@@ -168,8 +176,9 @@ describe("« Loyers & charges » d'une agence : aucune relance proposée sous pl
     banc.plans = [];
     const html = await rendrePage();
     const texte = texteDe(html);
-    expect(texte).toContain("Impayés à relancer");
-    expect(texte).toContain("2 locataires à relancer");
+    // Audit du 01/12/2026 : « Impayés à relancer » (bas de page) devient le bloc daté « Retards à relancer ».
+    expect(texte).toContain("Retards à relancer");
+    expect(texte).toContain("1 420,50 € échus et non réglés · 2 locataires à relancer");
     expect(texte).not.toMatch(/plan d’apurement/);
     expect(rangImpaye(html, "Durand Lucie").href).toBe(`/agence/${ORG}/baux/${SOUS_PLAN}#loyers`);
     expect(rangImpaye(html, "Durand Lucie").texte).toContain("Relancer sur le bail →");
@@ -181,7 +190,8 @@ describe("« Loyers & charges » d'une agence : aucune relance proposée sous pl
     const texte = texteDe(html);
     expect(texte).not.toContain("Relancer sur le bail");
     expect(texte).not.toContain("à relancer ·");
-    expect(texte).toContain("2 termes non couverts · plans d’apurement à vérifier");
+    // Audit du 01/12/2026 : le compte vient du bloc des retards (la tuile du mois ne parle plus de relance).
+    expect(texte).toContain("1 420,50 € échus et non réglés · plans d’apurement à vérifier");
     expect(texte).toContain("Impossible de vérifier les plans d’apurement : aucune relance n’est proposée ici.");
   });
 });

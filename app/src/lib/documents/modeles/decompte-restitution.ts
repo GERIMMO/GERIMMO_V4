@@ -238,12 +238,16 @@ export async function assemblerDecompteRestitution(
 
     ${section("Mentions")}
     <div class="mentions">
+      ${/* Audit « droit visible » du 01/12/2026 (défaut 5) : l'exception de l'article 22 (pas de majoration quand le
+           retard vient de ce que le locataire n'a pas transmis l'adresse de son nouveau domicile) manquait ; elle est
+           reprise mot pour mot du résumé de la notice (notice.ts). */ ""}
       <p>Le dépôt de garantie est restitué dans un délai maximal de ${restitution.delai_mois} mois à
       compter de la remise des clés (un mois lorsque l'état des lieux de sortie est conforme à celui
       d'entrée, deux mois sinon). À défaut de restitution dans le délai imparti, le solde dû au
       locataire est majoré d'une somme égale à 10 % du loyer mensuel hors charges${
         loyerHc !== null ? ` (soit ${eur(loyerHc * 0.1)})` : ""
-      } pour chaque période mensuelle commencée en retard (article 22 de la loi du 6 juillet 1989).</p>
+      } pour chaque période mensuelle commencée en retard ; cette majoration n'est pas due si le retard vient de ce
+      que le locataire n'a pas communiqué l'adresse de son nouveau domicile (article 22 de la loi du 6 juillet 1989).</p>
       <p>Les justificatifs déposés (devis, facture, constat comparé des états des lieux) sont tenus à la
       disposition du locataire sur demande.</p>
     </div>

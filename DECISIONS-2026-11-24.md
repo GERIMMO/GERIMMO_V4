@@ -303,3 +303,29 @@ mot pour mot :
   s'exécutait ; la fusion était faite. Le dirigeant a ensuite écrit « Continue ». Migration `20261129210823` : rien n'est
   publié. Trois corrections de la relecture sont faites dans la PR #381, avant la publication.
 
+- **PR #381 (meublé au réel, audit, corrections de la #378), 01/12**, texte reçu mot pour mot : « Fusionne puis publie ».
+  Fusionnée dans `main` en un seul commit (`b741e5da`), à sa tête relue `ea5e7cc9` (contrôle automatique vert). Le
+  contrôle de `main` est ensuite tombé sur un test daté du 15/12/2026, devenu faux le 01/12 : publication suspendue.
+- **PR #382 (tests datés, données de démonstration), 01/12**, texte reçu mot pour mot : « Ouvre une PR et fusionne-la ».
+  Pendant le tour, demande du dirigeant sur l'en-tête de l'espace locataire, avec la règle qu'il a validée :
+  « Propriétaire particulier ou SCI → logo Gerimmo. Agence avec un logo personnalisé qui s'affiche → logo de l'agence.
+  Agence sans logo, ou dont le logo échoue au chargement → logo Gerimmo. Garder « Espace locataire » sous le logo et
+  l'identité du bailleur dans « Mon bailleur ». Limiter la correction à l'en-tête locataire pour préserver les autres
+  usages de MarqueOrganisation. Vérifier le rendu sur ordinateur et mobile, y compris pour un ancien locataire. »
+  Correction ajoutée à la PR #382 (12 cas sur 12 vérifiés au navigateur). Fusionnée dans `main` en un seul commit
+  (`ae97089b`), à sa tête `68cf0f96` (contrôle automatique vert).
+- **PR #375 et #366 (de Codex), 01/12**, texte reçu mot pour mot : « Fusionne la 375, traite la 366, quelle décision il
+  faut prendre (avec tes conseils) ». #375 fusionnée dans `main` (`aad631f5`) après un essai d'intégration avec la #382.
+  #366 relue (six corrections faites, sans conflit) et **non fusionnée** : elle change la sauvegarde et doit passer dans
+  la séance des secrets.
+- **Secrets, 01/12**, textes reçus mot pour mot : « On a pas déjeuné changer les secrets ?! », puis « On oublie dès que
+  tout ce qu'il ya à faire sera terminé », puis « Je t'ai dis "on publie lorsque tout sera mes excepté la pr366 qu'on
+  fera après publication" ». Constat : le 29/11, seule la préparation a été faite (dépôt public, protection de `main`
+  vérifiée, environnement `gerimmo-donnees`). Restent, **après la publication** : fusion de la #366, nouveau mot de
+  passe de la base, suppression des anciens secrets du dépôt, sauvegarde à la main, exercice de restauration,
+  remplacement de la clé de service copiée par Codex.
+- **Publication du 01/12**, texte reçu mot pour mot : « Oui et maintenant, j'accepte la comptabilité, publie dès que
+  c'est fusionne » (« comptabilité » lu comme « compatibilité »). Accord sur la compatibilité de la base avec l'ancien
+  code pendant les quelques minutes entre l'application des migrations et la mise en ligne (la saisie des versements
+  CAF/MSA peut échouer pendant ce temps), et créneau : tout de suite. Onze migrations à publier, de `20261127210000` à
+  `20261130150000`.

@@ -4,6 +4,7 @@ import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { AIDE_BOUTON_EN_ATTENTE, useHydrate } from "@/lib/use-hydrate";
 import { demanderPlanApurement, type EtatPlanApurement } from "@/app/actions/plan-apurement";
 import { eur, formaterDate } from "@/lib/ged";
+import { resumeTranchesPlan } from "@/lib/resume-tranches-plan";
 import { BoutonEnvoi } from "./ui/bouton-envoi";
 import { Button } from "./ui/button";
 import type { InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
@@ -50,7 +51,7 @@ function Plan({ plan, interlocuteur }: { plan: MonPlanApurement; interlocuteur: 
   const restant = plan.dette_restante == null ? null : Number(plan.dette_restante);
   const progression = restant == null || total <= 0 ? 0 : Math.max(0, Math.min(100, Math.round(((total - Math.min(restant, total)) / total) * 100)));
   return <div className="space-y-3 text-sm">
-    <p className="text-muted-foreground">Dette arrêtée au {formaterDate(plan.date_arrete)} : {eur(plan.dette_initiale)}{Number(plan.acompte) > 0 && ` dont ${eur(plan.acompte)} d’acompte`} · {plan.nombre_tranches} tranche{plan.nombre_tranches > 1 ? "s" : ""} de {eur(plan.mensualite)}, à régler en plus de votre loyer courant.</p>
+    <p className="text-muted-foreground">Dette arrêtée au {formaterDate(plan.date_arrete)} : {eur(plan.dette_initiale)}{Number(plan.acompte) > 0 && ` dont ${eur(plan.acompte)} d’acompte`} · {resumeTranchesPlan(plan.nombre_tranches, tranches)}. À régler en plus de votre loyer courant.</p>
     {plan.etat === "propose" && <p>Votre {interlocuteur} vous a proposé ce plan. Lisez le protocole, signez-le ou donnez votre accord par message : le plan démarre à son activation.</p>}
     {restant != null && <div>
       <div className="flex items-baseline justify-between"><span>Reste à régler</span><strong>{eur(restant)}</strong></div>

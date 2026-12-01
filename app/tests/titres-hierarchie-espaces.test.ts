@@ -41,7 +41,9 @@ describe("DES-A-03 : hiérarchie des titres", () => {
     // l'ancien locataire et les comptes sans adhésion active de locataire.
     // 45 depuis le 24/11/2026 (lot D5, décision Q21) : la carte « Documents à signer » de « Mes documents » du
     // locataire (ancien parcours « télécharger, signer, redéposer ») est retirée.
-    expect(avecClasse.length).toBe(45);
+    // 46 depuis le 01/12/2026 (audit « concurrent hostile », constat 3) : la carte « Vous avez quitté ce logement » /
+    // « Votre bail est terminé » de « Mes demandes », pour l'ancien locataire.
+    expect(avecClasse.length).toBe(46);
     const accueil = readFileSync("src/app/locataire/[orgId]/page.tsx", "utf8");
     // Mission 9 : l’état d’attente est un écran à part entière, avec son titre principal.
     expect(accueil).toMatch(/<h1>Votre bail n’est pas encore actif<\/h1>/);

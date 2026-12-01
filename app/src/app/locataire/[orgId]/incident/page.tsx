@@ -1,6 +1,6 @@
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
-import { noteSignalementFerme, signalementOuvert } from "../types";
+import { noteSignalementFerme, situationLocataire } from "../types";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { verifierAccesEspaceLocataire } from "@/lib/espace";
@@ -23,8 +23,17 @@ export default async function PageSignalerIncident(
   // Lot 47 : « votre gestionnaire » seulement dans un espace d'agence ; chez un propriétaire, « votre bailleur ».
   const qui = interlocuteurDeLIdentite(await lireIdentiteContact(orgId));
 
-  const { data: baux, error: erreurBail } = await supabase.rpc("mon_bail_locataire", { p_org: orgId });
-  const bailActif = adhesionActive && !erreurBail && signalementOuvert(baux as { etat: string }[] | null);
+  const [{ data: baux, error: erreurBail }, { data: depart, error: erreurDepart }] = await Promise.all([
+    supabase.rpc("mon_bail_locataire", { p_org: orgId }),
+    supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
+  ]);
+  // Audit du 01/12/2026 : même lecture que l'accueil et « Mes demandes » ; une personne partie lisait « Contactez votre
+  // gestionnaire pour vérifier votre dossier », comme si son bail restait à activer.
+  const situation = situationLocataire({
+    adhesionActive, baux: baux as { etat: string }[] | null, erreurBaux: erreurBail, depart, erreurDepart,
+  });
+  const bailActif = !erreurBail && situation.peutSignaler;
+  const logementQuitte = !bailActif && situation.historique;
   // Bail en préparation (recette 03/10) : dire ce qui manque, pas seulement
   // « contactez votre gestionnaire ».
   const bailEnPreparation = !bailActif && ((baux ?? []) as { etat: string }[]).some((b) => b.etat === "brouillon");
@@ -65,7 +74,9 @@ export default async function PageSignalerIncident(
       ) : (
         <div className="loc-carte">
           <p className="text-sm text-muted-foreground">
-            {erreurBail
+            {logementQuitte
+              ? `${situation.departIndividuel ? "Vous avez quitté ce logement" : "Votre bail est terminé"} : vous ne pouvez plus y signaler de problème. Pour toute question sur ce logement, contactez votre ${qui}.`
+              : erreurBail
               ? `Votre bail ne peut pas être vérifié pour le moment. Réessayez ou contactez votre ${qui}.`
               : bailEnPreparation
                 ? `La déclaration nécessite un bail actif. ${noteSignalementFerme(qui)}`

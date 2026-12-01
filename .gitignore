@@ -10,3 +10,6 @@
 # Système
 Thumbs.db
 desktop.ini
+
+# Copies de travail temporaires des agents (Claude Code) : jamais versionnées.
+.claude/worktrees/

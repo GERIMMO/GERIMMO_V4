@@ -19,6 +19,7 @@
 .groupes li[data-statut="connu"] .statut { color: var(--success); }
 .groupes li[data-statut="a_verifier"] .statut { color: var(--texte-secondaire); }
 .etat { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--warning-soft-foreground); overflow-wrap: anywhere; }
+.etat svg { flex-shrink: 0; }
 a.etat { min-height: 32px; }
 a.etat:hover { text-decoration: underline; }
 .groupes li[data-statut="connu"] .etat { color: var(--success-soft-foreground); }

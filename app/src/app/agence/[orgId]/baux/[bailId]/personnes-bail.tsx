@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { House, Users, ShieldCheck, Plus, Pencil, X, Check } from "lucide-react";
@@ -16,6 +16,7 @@ import { correspond } from "@/lib/roles-personnes";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
 import { enregistrerLocatairesEpouxPacs, type EtatBail } from "@/app/actions/baux";
 import { AIDE_CASE_EPOUX_PACS, LIBELLE_CASE_EPOUX_PACS, NOTE_TROISIEME_EPOUX_PACS } from "@/lib/solidarite-colocation";
+import { choixPourPersonneProposee, type RolePersonneBail } from "@/lib/retour-bail-personne";
 
 export type PersonneBail = {
   id: string; nom: string; prenom: string | null; email: string | null; telephone: string | null;
@@ -46,9 +47,25 @@ function ResumePersonne({ personne: p, badge, actions }: { personne: PersonneBai
   </div>;
 }
 
-function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false, existantes = [], adresseSource, emailInitial = "", reutiliser, enregistrer, annuler }: {
+/** Une adresse déjà connue, proposée à la création d'une fiche : reprise seulement sur un choix explicite. */
+type AdresseProposee = { titre: string; reprise: string; address_line1: string | null; postal_code: string | null; city: string | null };
+export type AdresseLogementBail = { address_line1: string; postal_code: string; city: string };
+const adresseDeLaFiche = (p: PersonneBail): AdresseProposee => ({ titre: `Adresse de ${nom(p)}`, reprise: `Adresse reprise de la fiche de ${nom(p)}. Elle reste modifiable.`, address_line1: p.address_line1, postal_code: p.postal_code, city: p.city });
+// Audit du 01/12/2026 : l'adresse du logement est déjà saisie avec le bien ; pour un locataire déjà en place (bail commencé),
+// c'est la sienne. Jamais reprise d'office : un nouveau locataire habite encore ailleurs.
+const adresseDuLogement = (a: AdresseLogementBail): AdresseProposee => ({ titre: "Adresse du logement loué", reprise: "Adresse du logement reprise : le locataire y habite déjà. Elle reste modifiable.", ...a });
+/** Colocataire : l'adresse du locataire principal, à défaut celle du logement ; locataire principal d'un bail déjà
+ * commencé : celle du logement. Un garant habite ailleurs : rien n'est proposé. */
+function adresseProposee(role: Role, principal: PersonneBail | undefined, logement: AdresseLogementBail | null | undefined): AdresseProposee | undefined {
+  if (role === "colocataire" && principal) return adresseDeLaFiche(principal);
+  return role !== "garant" && logement ? adresseDuLogement(logement) : undefined;
+}
+
+function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false, existantes = [], adresseSource, emailInitial = "", creationComplete, reutiliser, enregistrer, annuler }: {
   orgId: string; bailId: string; personne?: PersonneBail; proprietaire: boolean; garant?: boolean;
-  existantes?: PersonneBail[]; adresseSource?: PersonneBail; emailInitial?: string; reutiliser?: (p: PersonneBail) => void;
+  existantes?: PersonneBail[]; adresseSource?: AdresseProposee; emailInitial?: string; reutiliser?: (p: PersonneBail) => void;
+  /** Lien vers la création complète dans « Personnes » (justificatifs), qui revient à ce bail. */
+  creationComplete?: string;
   enregistrer: (p: PersonneBail, avertissement?: string) => void; annuler: () => void;
 }) {
   const id = `personne-bail-${personne?.id ?? "nouvelle"}`;
@@ -94,6 +111,7 @@ function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false,
     {!personne && <input type="hidden" name="creation_id" value={creationId} />}
     {!personne && <input type="hidden" name="usage_bail" value={proprietaire ? "proprietaire" : garant ? "garant" : "locataire"} />}
     {!personne && emailInitial && <p className="text-sm text-muted-foreground">Adresse e-mail reprise de votre recherche.</p>}
+    {!personne && creationComplete && <p className="text-xs text-muted-foreground" data-creation-complete>Vous voulez joindre ses justificatifs dès maintenant ? <a className="underline underline-offset-2" href={creationComplete}>Créer sa fiche complète dans « Personnes »</a> : vous reviendrez ensuite à cette étape, la fiche proposée.</p>}
     {personnesConnues.length > 0 && reutiliser && <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
       <p className="text-sm font-medium">Cette adresse e-mail figure déjà dans votre annuaire.</p>
       {personnesConnues.map(p => <ResumePersonne key={p.id} personne={p} actions={<Button type="button" variant="outline" onClick={() => reutiliser(p)}>Réutiliser cette fiche</Button>} />)}
@@ -106,12 +124,12 @@ function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false,
     {!personne && proprietaire && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={morale} onChange={e => setMorale(e.target.checked)} />Il s’agit d’une société</label>}
     {morale && <input type="hidden" name="morale" value="on" />}
     {peutReprendreAdresse && adresseSource && <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
-      <p className="text-sm"><strong>Adresse de {nom(adresseSource)}</strong><br />{adresseSource.address_line1}, {adresseSource.postal_code} {adresseSource.city}</p>
+      <p className="text-sm"><strong>{adresseSource.titre}</strong><br />{adresseSource.address_line1}, {adresseSource.postal_code} {adresseSource.city}</p>
       <Button type="button" variant="outline" onClick={() => {
         setValeurs(v => ({ ...v, address_line1: adresseSource.address_line1!, postal_code: adresseSource.postal_code!, city: adresseSource.city! }));
         setAdresseReprise(true);
       }}>Utiliser cette adresse</Button>
-      {adresseReprise && <p role="status" className="text-xs text-muted-foreground">Adresse reprise de la fiche de {nom(adresseSource)}. Elle reste modifiable.</p>}
+      {adresseReprise && <p role="status" className="text-xs text-muted-foreground">{adresseSource.reprise}</p>}
     </div>}
     <div className="grid gap-3 sm:grid-cols-2">{champs.map(c => <div key={c.name} className={c.name === "address_line1" ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"}>
       <Label htmlFor={`${id}-${c.name}`} champ={`${proprietaire ? "proprietaire" : garant ? "garant" : "locataire"}.${c.name}`} renseigne={Boolean(personne?.[c.name as keyof PersonneBail])}>{c.label}{c.required ? " *" : ""}</Label>
@@ -126,11 +144,14 @@ function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false,
   </form>;
 }
 
-function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrables, enregistrerLocal, choisir, fermer }: {
+function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrables, adresseLogement, creationComplete, selectionInitiale, enregistrerLocal, choisir, fermer }: {
   orgId: string; bailId: string; role: Role; personnes: PersonneBail[]; principalId: string | null; couvrables: PersonneBail[];
+  adresseLogement?: AdresseLogementBail | null; creationComplete?: string;
+  /** Fiche créée dans « Personnes » depuis ce bail : présélectionnée, à confirmer d'un clic. */
+  selectionInitiale?: string;
   enregistrerLocal: (p: PersonneBail) => void; choisir: (p: PersonneBail) => void; fermer: () => void;
 }) {
-  const [selection, setSelection] = useState("");
+  const [selection, setSelection] = useState(selectionInitiale ?? "");
   const [recherche, setRecherche] = useState("");
   const [nouvelle, setNouvelle] = useState(personnes.length === 0);
   const [creee, setCreee] = useState<PersonneBail | null>(null);
@@ -149,7 +170,7 @@ function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrabl
   if (nouvelle) return <EditerPersonne orgId={orgId} bailId={bailId} proprietaire={false} garant={role === "garant"}
     existantes={personnes} reutiliser={selectionnerFiche} enregistrer={selectionnerFiche}
     emailInitial={/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recherche.trim()) ? recherche.trim() : ""}
-    adresseSource={role === "colocataire" ? couvrables.find(p => p.id === principalId) : undefined}
+    adresseSource={adresseProposee(role, couvrables.find(p => p.id === principalId), adresseLogement)} creationComplete={creationComplete}
     annuler={() => personnes.length === 0 ? fermer() : setNouvelle(false)} />;
   const choix = creee && !personnes.some(p => p.id === creee.id) ? [...personnes, creee] : personnes;
   const resultats = choix.filter(p => p.id === selection || correspond(recherche, p.nom, p.prenom, p.email, p.telephone));
@@ -165,6 +186,7 @@ function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrabl
     {choix.length === 0 && <p className="text-sm text-muted-foreground">Aucune personne disponible. Créez sa fiche ici pour l’utiliser dans ce bail.</p>}
     {choix.length > 0 && recherche.trim() && <p role="status" className="text-xs text-muted-foreground">{resultats.length ? `${resultats.length} fiche${resultats.length > 1 ? "s" : ""} trouvée${resultats.length > 1 ? "s" : ""}.` : "Aucune fiche ne correspond à cette recherche."}</p>}
     {avertissement && <p role="status" className="text-sm text-warning-soft-foreground">{avertissement}</p>}
+    {personne && selectionInitiale === personne.id && <p role="status" className="text-sm text-success-soft-foreground" data-personne-proposee>Fiche créée dans « Personnes » : vérifiez-la, puis confirmez.</p>}
     {personne && <><ResumePersonne personne={personne} badge="Fiche existante" /><p className="text-xs text-muted-foreground">Identité et coordonnées reprises de votre annuaire.</p></>}
     {role === "garant" && <div className="space-y-1.5"><Label htmlFor="garant-couvre">Ce garant couvre</Label><select id="garant-couvre" name="garant_de" required className={selectClasse} defaultValue={couvrables.length === 1 ? couvrables[0].id : ""}><option value="">Choisir le locataire…</option>{couvrables.map(p => <option key={p.id} value={p.id}>{nom(p)}</option>)}</select><p className="text-xs text-muted-foreground">{couvrables.length === 1 ? "Le seul locataire du bail est présélectionné." : "Plusieurs locataires : choisissez la personne couverte."}</p></div>}
     <Retour etat={etat} /><div className="flex flex-wrap gap-2"><Button type="submit" disabled={enCours || !personne}>{enCours ? "Enregistrement…" : role === "principal" ? "Utiliser ce locataire" : `Ajouter ce ${libelle}`}</Button><Button type="button" variant="ghost" disabled={enCours} onClick={fermer}>Annuler</Button></div>
@@ -188,20 +210,42 @@ function CaseEpouxPacs({ orgId, bailId, coche, nombre, actualiser }: { orgId: st
   </form>;
 }
 
-export function PersonnesBail({ orgId, bailId, personnes, detentions, participants, principalId, personneConnecteeId, colocation, epouxPacs = false, proprietairesHref, conseils = null }: {
+export function PersonnesBail({ orgId, bailId, personnes, detentions, participants, principalId, personneConnecteeId, colocation, epouxPacs = false, proprietairesHref, conseils = null, proposee = null, adresseLogement = null, creationHrefs }: {
   orgId: string; bailId: string; personnes: PersonneBail[]; detentions: DetentionBail[]; participants: ParticipantBail[];
   principalId: string | null; personneConnecteeId: string | null; colocation: boolean; proprietairesHref: string;
   /** Case « mariés ou pacsés » enregistrée au bail. */
   epouxPacs?: boolean;
   /** Les conseils pour choisir son locataire, déjà rendus côté serveur : posés sous le titre de la section, avant le choix. */
   conseils?: ReactNode;
+  /** Fiche créée dans « Personnes » depuis ce bail (retour `?personne=…&role=…`) : son choix s'ouvre, présélectionné. */
+  proposee?: { id: string; role: RolePersonneBail } | null;
+  /** Adresse du logement, proposée pour un locataire déjà en place (bail commencé). */
+  adresseLogement?: AdresseLogementBail | null;
+  /** Création complète dans « Personnes » (justificatifs), avec retour à cette étape. */
+  creationHrefs?: Record<RolePersonneBail, string>;
 }) {
   const router = useRouter();
   const notifier = useContext(SuiviEnregistrement);
   const [locales, setLocales] = useState<PersonneBail[]>([]);
   const annuaire = personnes.map(p => locales.find(l => l.id === p.id) ?? p).concat(locales.filter(l => !personnes.some(p => p.id === l.id)));
   const parId = (id: string | null) => annuaire.find(p => p.id === id);
-  const [ouvert, setOuvert] = useState<Role | null>(null);
+  // Lue une fois, à l'arrivée : la fiche proposée doit être active et pas encore dans le bail. Un bail qui a déjà son
+  // locataire (hors colocation) ne le voit pas remplacé : la personne le décide avec « Changer de locataire ».
+  const [proposition] = useState(() => {
+    const fiche = proposee ? personnes.find(p => p.id === proposee.id && !p.archived_at) : undefined;
+    if (!proposee || !fiche || fiche.id === principalId || detentions.some(d => d.person_id === fiche.id) || participants.some(p => p.person_id === fiche.id)) return null;
+    return { id: fiche.id, nom: nom(fiche), role: proposee.role, choix: choixPourPersonneProposee(proposee.role, { principalId, colocation }) };
+  });
+  const [ouvert, setOuvert] = useState<Role | null>(proposition?.choix ?? null);
+  // La proposition est lue : l'adresse la perd (l'ancre de l'étape reste), pour qu'un rechargement ou un lien du
+  // récapitulatif ne la rejoue pas. API publique de l'historique, sans recopier l'état interne de Next (voir assistant-bail).
+  useEffect(() => {
+    if (!proposee) return;
+    const url = new URL(location.href);
+    if (!url.searchParams.has("personne")) return;
+    url.searchParams.delete("personne"); url.searchParams.delete("role");
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [proposee]);
   const [edition, setEdition] = useState<string | null>(null);
   const [retour, setRetour] = useState<EtatPersonnesBail>({});
   const [retraitEnCours, setRetraitEnCours] = useState(false);
@@ -237,11 +281,16 @@ export function PersonnesBail({ orgId, bailId, personnes, detentions, participan
   const choix = annuaire.filter(p => !p.archived_at && !exclus.has(p.id));
   function selecteur(role: Role) {
     return ouvert === role && <ChoisirPersonne key={role} orgId={orgId} bailId={bailId} role={role} personnes={choix} principalId={principalId}
-      couvrables={locataires.map(id => parId(id)).filter((p): p is PersonneBail => Boolean(p))} enregistrerLocal={enregistrerLocal} choisir={selectionner} fermer={() => setOuvert(null)} />;
+      couvrables={locataires.map(id => parId(id)).filter((p): p is PersonneBail => Boolean(p))} enregistrerLocal={enregistrerLocal} choisir={selectionner} fermer={() => setOuvert(null)}
+      adresseLogement={adresseLogement} creationComplete={creationHrefs?.[role === "garant" ? "garant" : "locataire"]}
+      selectionInitiale={proposition && (proposition.role === "garant") === (role === "garant") && choix.some(p => p.id === proposition.id) ? proposition.id : undefined} />;
   }
   return <div id="completer-personnes" className="bail-personnes space-y-5">
     <p className="text-sm text-muted-foreground">Retrouvez vos personnes enregistrées ou créez une fiche ici. Leurs informations sont reprises dans le bail.</p>
     <Retour etat={retour} />
+    {proposition && !proposition.choix && <p role="status" className="text-sm text-muted-foreground" data-personne-proposee>
+      La fiche de {proposition.nom} est créée. {proposition.role === "garant" ? "Choisissez d’abord le locataire : vous pourrez ensuite l’ajouter comme garant." : "Ce bail a déjà son locataire : choisissez « Changer de locataire » pour la retenir à sa place."}
+    </p>}
     <ProfilBailACompleter orgId={orgId}/>
     <section className="bail-personnes-section bail-personnes-proprietaires" aria-labelledby="titre-proprietaires-bail">
       <div className="bail-personnes-entete"><span className="bail-personnes-icone"><House size={19} /></span><div><h3 id="titre-proprietaires-bail">{detentions.length > 1 ? "Propriétaires · Indivision" : "Propriétaire"}</h3><p>{personneConnecteeId && proprietaires.includes(personneConnecteeId) ? "Votre fiche est reprise automatiquement depuis votre compte." : "La répartition est reprise du lot. Aucune nouvelle saisie n’est nécessaire."}</p></div></div>

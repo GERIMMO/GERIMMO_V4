@@ -2,6 +2,7 @@ import { StrictMode, useContext, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AssistantBail } from "../../../src/app/agence/[orgId]/baux/[bailId]/assistant-bail";
 import { EtapeComplementsBail } from "../../../src/lib/etape-complements-bail";
+import { AnnonceDossierBail } from "../../../src/app/agence/[orgId]/baux/[bailId]/annonce-dossier-bail";
 declare global { interface Window { __navigationBail: { invalides: number; envois: number } } }
 window.__navigationBail = { invalides: 0, envois: 0 };
 function Formulaire() {
@@ -38,6 +39,8 @@ function Recapitulatif(){
     <button type="button" onClick={()=>parcours?.signalerEnregistrement?.(false)}>Terminer l’enregistrement</button>
   </div>;
 }
+// Audit du 01/12/2026 : l'annonce de la première étape ; un blocage de la surface se corrige à l'étape Logement.
+const annonce = <AnnonceDossierBail orgId="org" activation={{ mentions: [], logement: { pret: false, dejaEnCours: false, blocages: ["Surface manquante"] } }} locataireDesigne={false} meuble={false} />;
 createRoot(document.getElementById("racine")!).render(<StrictMode><AssistantBail
-  orgId="org" bailId="bail" controleInitial={{ manquants: [] }} contenus={[null,<section key="personnes"><h3 id="titre-proprietaires-bail">Propriétaire d’essai</h3></section>,null,null,<section key="documents" id="reglement-copro"><h3>Règlement d’essai</h3><details><summary>Déposer le règlement</summary><input type="file" name="fichier" aria-label="Fichier d’essai"/></details></section>,null,<Recapitulatif key="recap"/>]} formulaire={<Formulaire />}
+  orgId="org" bailId="bail" controleInitial={{ manquants: [] }} annonce={annonce} contenus={[null,<section key="personnes"><h3 id="titre-proprietaires-bail">Propriétaire d’essai</h3></section>,null,null,<section key="documents" id="reglement-copro"><h3>Règlement d’essai</h3><details><summary>Déposer le règlement</summary><input type="file" name="fichier" aria-label="Fichier d’essai"/></details></section>,null,<Recapitulatif key="recap"/>]} formulaire={<Formulaire />}
 /></StrictMode>);

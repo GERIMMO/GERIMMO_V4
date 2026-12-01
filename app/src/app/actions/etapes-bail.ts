@@ -11,6 +11,7 @@ import { valeursDuFormulaire } from "@/lib/formulaires";
 import { CHAMPS_ETAPE_BAIL, champsDifferents, lireEtapeBail, lireValeursLues, type EtapeSaisieBail } from "@/lib/champs-etape-bail";
 import { initialiserParcoursBail } from "@/lib/initialiser-parcours-bail";
 import { bailPrecedentDuLot, valeursReprisesDuBail } from "@/lib/reprise-bail-precedent";
+import { lirePersonneProposee } from "@/lib/retour-bail-personne";
 import type { EtatBail } from "./baux";
 
 function revaliderBailEtLot(orgId: string, bailId: string, lotId: string, bienId: string | null | undefined, proprietaire: boolean) {
@@ -74,8 +75,10 @@ async function brouillonVierge(supabase: SupabaseClient, orgId: string, lotId: s
 /** Créer le dossier de préparation et ouvrir son parcours dans la même réponse.
  * Un brouillon vierge du lot est repris : un second clic ne crée pas de contrat vide en double.
  * Un contrat individuel de colocation devient distinct dès que sa chambre est choisie à l’étape 1.
- * Les mentions restent exigées avant le PDF et l’activation. */
-export async function commencerBail(orgId:string,lotId:string,bienId:string):Promise<EtatBail>{
+ * Les mentions restent exigées avant le PDF et l’activation.
+ * Audit du 01/12/2026 : préparé juste après la création d'une fiche (`personne_proposee`, `role_propose`), le parcours
+ * s'ouvre avec cette personne proposée à l'étape des personnes — à confirmer, rien n'est rattaché ici. */
+export async function commencerBail(orgId:string,lotId:string,bienId:string,_etat?:EtatBail,form?:FormData):Promise<EtatBail>{
   const {supabase,user,role}=await verifierGerant(orgId);
   if(!user)return {erreur:"Accès refusé."};
   const {data:lot,error:lecture}=await supabase.from("lots").select("id,meuble").eq("id",lotId).eq("bien_id",bienId).eq("organization_id",orgId).maybeSingle();
@@ -98,5 +101,6 @@ export async function commencerBail(orgId:string,lotId:string,bienId:string):Pro
   revaliderBailEtLot(orgId, bailId, lotId, bienId, role === "proprietaire_direct");
   // La navigation fait partie de l'action : aucun router.push client ne peut
   // être supplanté par la revalidation de la fiche du lot.
-  redirect(`${baseEspace(orgId, role === "proprietaire_direct")}/baux/${bailId}#etape-bail-1`);
+  const proposee=lirePersonneProposee({personne:form?.get("personne_proposee")??undefined,role:form?.get("role_propose")??undefined});
+  redirect(`${baseEspace(orgId, role === "proprietaire_direct")}/baux/${bailId}${proposee?`?${new URLSearchParams({personne:proposee.id,role:proposee.role})}`:""}#etape-bail-1`);
 }

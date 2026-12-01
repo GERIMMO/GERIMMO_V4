@@ -9,17 +9,19 @@ import { racineEspace } from "@/lib/racine-espace";
 import { BilanBail } from "./bilan-bail";
 import type { ReactNode } from "react";
 
-export async function RecapitulatifParcoursBail({ orgId, lotId, bailId, bail, personnes, documents, signature, lectureSeule = false, estProprietaire = false, erreurPersonnes = false }: {
+export async function RecapitulatifParcoursBail({ orgId, lotId, bailId, bail, personnes, documents, signature, lectureSeule = false, estProprietaire = false, erreurPersonnes = false, piecesLues }: {
   orgId: string; lotId: string; bailId?: string; bail: ValeursParcoursBail;
   personnes: { nom: string; role: string }[]; documents: ReactNode; signature: ReactNode;
   lectureSeule?: boolean; estProprietaire?: boolean; erreurPersonnes?: boolean;
+  /** Pièces déjà lues par la page (annonce de la première étape) : une seule lecture pour les deux. */
+  piecesLues?: Awaited<ReturnType<typeof lireRecapitulatifPiecesBail>>;
 }) {
   const db = await createClient();
   const [logement, detentions, pieces, terme] = await Promise.all([
     db.from("lots").select("*,bien:biens!lots_bien_id_fkey(*)").eq("id", lotId).eq("organization_id", orgId).maybeSingle(),
     db.from("detentions").select("quote_part,person:persons!detentions_person_id_fkey(nom,prenom,qualite)")
       .eq("lot_id", lotId).eq("organization_id", orgId).is("date_fin", null),
-    bailId && !lectureSeule ? lireRecapitulatifPiecesBail(db, { orgId, bailId, estProprietaire }) : undefined,
+    bailId && !lectureSeule ? piecesLues ?? lireRecapitulatifPiecesBail(db, { orgId, bailId, estProprietaire }) : undefined,
     // Fin de la première période : la règle de la base, celle du congé du bailleur (terme_bail).
     bailId && !lectureSeule && bail.date_debut ? db.rpc("terme_bail", { p_bail: bailId, p_date: String(bail.date_debut) }) : undefined,
   ]);

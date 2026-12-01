@@ -8966,3 +8966,8 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Recette n° 66 (n° 46603514967) : 67 parcours sur 68 ; l'échec vient de la recette, qui attendait « Bonjour » sur
   l'accueil du locataire sans bail, titré « Votre bail n’est pas encore actif » depuis la PR #372. Recette corrigée sur
   la branche de travail. Détail : `JOURNAL.md`.
+
+## [2026-12-01] deploy | Recette de production rejouée après la PR #383 : 68 sur 68
+
+- PR #383 fusionnée (`main` `09599e7e`, « Ouvre une PR et fusionne-la ») ; recette n° 67 (run 46647997986) : 68 parcours
+  réussis, purge vérifiée (organisations 0, comptes 0, artisans 0, supervision 0). Publication du 01/12 close.

@@ -806,3 +806,5 @@ La première passe de recette a relu de nouveau tous les documents produits. Ell
 - **Pas vérifié en ligne** : les écrans nouveaux (meublé au réel, aide au logement, départ par bail, plan de paiement,
   en-tête du locataire) ne sont vus que par la CI et par les parcours généraux de la recette.
 - **Après** : séance des secrets avec la PR #366 ; réglages de l'ADEME dans `/admin/parametres` par le dirigeant.
+- **Recette rejouée** après la PR #383 (`main` `09599e7e`) : recette n° 67 (n° 46647997986) **réussie**, 68 parcours
+  sur 68, purge vérifiée (organisations 0, comptes 0, artisans 0, supervision 0).

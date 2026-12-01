@@ -1,0 +1,7 @@
+{"etape":"signalement et alerte","reference":"79df3618","numero":"INC-2026-0001","photoJointe":1}
+{"etape":"prise en charge et sollicitation","reference":"79df3618","numero":"INC-2026-0001"}
+{"etape":"devis PDF reçu et retenu","reference":"79df3618","numero":"INC-2026-0001"}
+{"etape":"créneaux et rendez-vous relu","reference":"79df3618","numero":"INC-2026-0001","retenus":1}
+{"etape":"report demandé, accepté et relu","reference":"79df3618","numero":"INC-2026-0001","statut":"acceptee"}
+{"etape":"travaux terminés, compte rendu et facture transmis","reference":"79df3618","numero":"INC-2026-0001","numeroFacture":"AUDIT-79DF3618","factureCentimes":10000}
+{"etape":"clôture relue","reference":"79df3618","numero":"INC-2026-0001","etat":"clos","facture":{"numero":"AUDIT-79DF3618","cents":10000,"validee":true,"reglee":false},"signalementDePersistanceDisponible":true}

@@ -83,3 +83,36 @@ Données fictives, Chromium. Les colonnes de largeur ouvrent la capture correspo
 | Facture agence | Facture validée et aucun règlement · relire le résultat | vérifié | [390](echanges/agence-facture-validee-390.jpg) | [768](echanges/agence-facture-validee-768.jpg) | [1440](echanges/agence-facture-validee-1440.jpg) | non exécuté dans ce scénario |
 | Régularisation bailleur | Provisions de 480 €, charges de 720 €, complément de 240 € · relire le montant | vérifié pour ce rôle | [390](echanges/bailleur-charges-390.jpg) | [768](echanges/bailleur-charges-768.jpg) | [1440](echanges/bailleur-charges-1440.jpg) | non exécuté dans ce scénario |
 | Connexion | Formulaire · reconnaître l’étape à effectuer | défaut constaté · explications sous 16 px | [390](transversal/connexion-390.jpg) | [768](transversal/connexion-768.jpg) | [1440](transversal/connexion-1440.jpg) | 0 sur les quatre tailles, contraste à revoir sur certains fonds |
+
+## Décompte de charges remis au locataire
+
+| Écran | Résultat observé | 390 | 768 | 1440 |
+|---|---|---:|---:|---:|
+| Notification bailleur | Décompte prêt et avis interne envoyé | [390](cloture-charges/r04-bailleur-avis-390.jpg) | [768](cloture-charges/r04-bailleur-avis-768.jpg) | [1440](cloture-charges/r04-bailleur-avis-1440.jpg) |
+| Accueil locataire | Avis de décompte visible après rechargement | [390](cloture-charges/r04-locataire-avis-390.jpg) | [768](cloture-charges/r04-locataire-avis-768.jpg) | [1440](cloture-charges/r04-locataire-avis-1440.jpg) |
+| Lecteur PDF locataire | Décompte 2025 ouvert. Le téléchargement confirme 720 €, 480 € et 240 €. | [390](cloture-charges/r04-locataire-pdf-390.jpg) | [768](cloture-charges/r04-locataire-pdf-768.jpg) | [1440](cloture-charges/r04-locataire-pdf-1440.jpg) |
+
+La consultation est présente au journal et le document dans « Mes fichiers ». À 390 px, les montants gagnent à être agrandis. Le bouton d’agrandissement est visible. Son fonctionnement et une nouvelle passe axe-core restent à vérifier pour ce lecteur. [PDF téléchargé](cloture-charges/r04-decompte-locataire.pdf) · [Contrôles du parcours](cloture-charges/resultat-r04.json) · [Extraction PDF](cloture-charges/resultat-pdf.json)
+
+## Incident suivi jusqu’à sa clôture
+
+Sept points de contrôle navigateur sur le dossier fictif `INC-2026-0001` (repère `79df3618`). Seuls les comptes locataire, bailleur et artisan du banc ont été utilisés.
+
+| Écran | Résultat observé | 390 | 768 | 1440 |
+|---|---|---:|---:|---:|
+| Locataire · déclaration | Une photo jointe au signalement | [390](cloture-incident/01-signalement-390.jpg) | [768](cloture-incident/01-signalement-768.jpg) | [1440](cloture-incident/01-signalement-1440.jpg) |
+| Bailleur · alerte interne | Alerte visible, avec lien vers le dossier | [390](cloture-incident/02-alerte-bailleur-390.jpg) | [768](cloture-incident/02-alerte-bailleur-768.jpg) | [1440](cloture-incident/02-alerte-bailleur-1440.jpg) |
+| Bailleur · dossier reçu | Le lien ouvre la demande exacte | [390](cloture-incident/03-dossier-recu-390.jpg) | [768](cloture-incident/03-dossier-recu-768.jpg) | [1440](cloture-incident/03-dossier-recu-1440.jpg) |
+| Bailleur · devis reçu | Le PDF ouvert correspond à l’empreinte du devis archivé | [390](cloture-incident/04-devis-pdf-390.jpg) | [768](cloture-incident/04-devis-pdf-768.jpg) | [1440](cloture-incident/04-devis-pdf-1440.jpg) |
+| Locataire · créneaux | Trois dates proposées par l’artisan | [390](cloture-incident/05-creneaux-locataire-390.jpg) | [768](cloture-incident/05-creneaux-locataire-768.jpg) | [1440](cloture-incident/05-creneaux-locataire-1440.jpg) |
+| Locataire · confirmation | Un seul rendez-vous confirmé, visible après rechargement | [390](cloture-incident/06-rendez-vous-confirme-390.jpg) | [768](cloture-incident/06-rendez-vous-confirme-768.jpg) | [1440](cloture-incident/06-rendez-vous-confirme-1440.jpg) |
+| Locataire · demande de report | Le premier rendez-vous reste valable tant que l’artisan n’a pas répondu | [390](cloture-incident/07-report-demande-390.jpg) | [768](cloture-incident/07-report-demande-768.jpg) | [1440](cloture-incident/07-report-demande-1440.jpg) |
+| Locataire · report accepté | Nouvelle date relue après la décision de l’artisan | [390](cloture-incident/08-report-relu-390.jpg) | [768](cloture-incident/08-report-relu-768.jpg) | [1440](cloture-incident/08-report-relu-1440.jpg) |
+| Artisan · compte rendu | Photo des travaux, bilan transmis et intervention terminée | [390](cloture-incident/09-compte-rendu-390.jpg) | [768](cloture-incident/09-compte-rendu-768.jpg) | [1440](cloture-incident/09-compte-rendu-1440.jpg) |
+| Bailleur · facture | 100 € validés, intégralement à régler | [390](cloture-incident/10-facture-validee-390.jpg) | [768](cloture-incident/10-facture-validee-768.jpg) | [1440](cloture-incident/10-facture-validee-1440.jpg) |
+| Locataire · avis | Avis et commentaire de résolution enregistrés | [390](cloture-incident/11-resolution-locataire-390.jpg) | [768](cloture-incident/11-resolution-locataire-768.jpg) | [1440](cloture-incident/11-resolution-locataire-1440.jpg) |
+| Locataire · dossier clos | Clôture relue, avec accès à « Le problème persiste » | [390](cloture-incident/12-incident-clos-390.jpg) | [768](cloture-incident/12-incident-clos-768.jpg) | [1440](cloture-incident/12-incident-clos-1440.jpg) |
+
+Le travail fictif a été déclaré terminé avant la date réservée. Le bailleur a vu l’avertissement et confirmé son contrôle avant de valider la facture. Les captures proviennent de Chromium à trois largeurs simulées. Les actions ont été exécutées sur ordinateur. [Résultats des sept points de contrôle](cloture-incident/etapes.ndjson)
+
+La fiche locataire affiche « 4 photos » après clôture, alors que le dossier contient deux images et deux PDF. Le compteur inclut toutes les pièces liées à l’incident. [Écran à 390 px](cloture-incident/12-incident-clos-390.jpg) · [Types de pièces relevés en base](cloture-incident/documents-lies.json)

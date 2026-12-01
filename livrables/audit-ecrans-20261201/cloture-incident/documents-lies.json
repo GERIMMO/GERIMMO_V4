@@ -1,0 +1,14 @@
+{
+  "reference": "79df3618",
+  "documentsLies": [
+    {
+      "mime_type": "application/pdf",
+      "nombre": 2
+    },
+    {
+      "mime_type": "image/jpeg",
+      "nombre": 2
+    }
+  ],
+  "compteurAffiche": 4
+}

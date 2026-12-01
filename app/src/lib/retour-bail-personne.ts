@@ -19,6 +19,7 @@ export type RetourBailPersonne = { bailId: string; etape: number; role: RolePers
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Étape des personnes dans l'assistant du bail (lib/champs-etape-bail.ts, ETAPES_BAIL). */
 export const ETAPE_PERSONNES_BAIL = 2;
+const NUMEROS_ETAPES = ["1", "2", "3", "4", "5", "6", "7"];
 
 const texte = (valeur: unknown) => (Array.isArray(valeur) ? undefined : typeof valeur === "string" ? valeur : undefined);
 const role = (valeur: unknown): RolePersonneBail | null => {
@@ -39,8 +40,9 @@ export function lireRetourBailPersonne(params: { retourBail?: unknown; retourEta
   if (!bailId || !UUID.test(bailId)) return null;
   const roleAttendu = params?.role === undefined ? "locataire" : role(params.role);
   if (!roleAttendu) return null;
-  const etape = texte(params?.retourEtape);
-  return { bailId, etape: etape && /^[1-7]$/.test(etape) ? Number(etape) : ETAPE_PERSONNES_BAIL, role: roleAttendu };
+  // Une des sept étapes de l'assistant, lue dans une liste fermée (pas de conversion d'une saisie libre).
+  const position = NUMEROS_ETAPES.indexOf(texte(params?.retourEtape) ?? "");
+  return { bailId, etape: position >= 0 ? position + 1 : ETAPE_PERSONNES_BAIL, role: roleAttendu };
 }
 
 /** L'adresse de retour au bail : l'étape d'origine et, si une fiche vient d'être créée, la personne à proposer. */

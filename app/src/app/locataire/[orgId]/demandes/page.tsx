@@ -245,7 +245,9 @@ export default async function PageDemandesLocataire(
         suivis={suivis}
         creneaux={creneaux}
         rendezVous={rendezVous}
-        peutAgir={adhesionActive}
+        // Audit du 01/12/2026 : logement quitté, aucun geste sur ses demandes (« Le problème persiste », contester,
+        // noter) — la base les refuse à qui n'occupe plus le logement (occupant_bail_incident, 20261116141850).
+        peutAgir={adhesionActive && !logementQuitte}
         peutSignaler={peutSignaler}
         logementQuitte={logementQuitte}
         noteSansSignalement={noteSansSignalement}

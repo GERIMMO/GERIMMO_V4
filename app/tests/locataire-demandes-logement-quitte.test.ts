@@ -124,6 +124,8 @@ describe("Mes demandes, logement quitté", () => {
     expect(html).toContain('id="demande-a"');
     expect(texte).not.toMatch(ACTIVATION);
     expect(texte).not.toContain("Signaler un problème");
+    // Rouvrir une demande close vaudrait en ouvrir une : la base le refuse à qui n'occupe plus le logement.
+    expect(texte).not.toContain("Le problème persiste");
     // La carte du départ vient avant la liste.
     expect(html.indexOf("data-logement-quitte")).toBeLessThan(html.indexOf('id="demande-a"'));
   });
@@ -151,10 +153,11 @@ describe("Mes demandes, logement quitté", () => {
     expect(texte).toContain("Votre bail n’a pas pu être vérifié pour le moment : le signalement n’est pas proposé. Réessayez dans un instant, ou contactez votre gestionnaire.");
   });
 
-  it("témoin : bail actif, le bouton « Signaler un problème » reste", async () => {
-    banc.donnees = { mon_bail_locataire: [{ etat: "actif" }] };
+  it("témoin : bail actif, le bouton « Signaler un problème » et la réouverture d'une demande close restent", async () => {
+    banc.donnees = { mon_bail_locataire: [{ etat: "actif" }], mes_incidents_locataire: [incidentClos] };
     const texte = texteDe(await rendre(PageDemandes));
     expect(texte).toContain("Signaler un problème");
+    expect(texte).toContain("Le problème persiste");
     expect(texte).not.toContain("Vous avez quitté ce logement");
   });
 });

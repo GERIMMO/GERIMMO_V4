@@ -2,7 +2,7 @@
    n'est réaffecté. Le calendrier est synchronisé sur Paris par AmbianceSite.
    Tous les ornements sont limités à l'écran : jamais dans les courriers imprimés. */
 :root {
-  --ambiance-accent: #d5b777;
+  --ambiance-accent: var(--champagne-vif);
   --ambiance-encre: #74603c;
   --ambiance-fond: #faf7f1;
   --ambiance-filet: color-mix(in srgb, var(--ambiance-accent) 42%, #e4e8ec);

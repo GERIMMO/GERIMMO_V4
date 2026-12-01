@@ -31,6 +31,13 @@ body.gerimmo-prestige,
   /* --- Marque ------------------------------------------------------------------------------------------------------ */
   --champagne-vif: #d5b777;              /* liseré et repère posés sur le bleu nuit */
   --nuit-menu: #14304f;
+  --action-secondaire: var(--carte);
+  --action-secondaire-texte: var(--encre);
+  --action-secondaire-filet: var(--filet-champ);
+  --action-secondaire-survol: var(--survol);
+  --action-danger: var(--destructive);
+  --action-danger-texte: var(--ivoire);
+  --action-danger-survol: color-mix(in srgb, var(--action-danger) 90%, var(--encre));
   --pas-mention: 0.75rem;               /* 12 px : la mention la plus discrète (elle valait 11 px) */
   --sur-nuit-doux: #cad4e1;             /* texte d'un lien de menu au repos, sur le bleu nuit */
   --nuit-menu-survol: #1c3d62;
@@ -83,19 +90,43 @@ body.gerimmo-prestige,
 
 /* --- Boutons : une forme, un retour au toucher ---------------------------------------------------------------------- */
 .gerimmo-prestige :is(.btn-or, .btn-secondaire, .bouton-gerimmo, [data-slot="button"]) {
+  --action-principale: var(--bouton-principal, var(--marque));
+  --action-principale-texte: var(--sur-bouton-principal, var(--sur-marque));
+  --action-principale-survol: var(--bouton-principal-survol, var(--marque-sombre));
   border-radius: var(--rayon-bouton);
   font-weight: 600;
   transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease, transform var(--duree-rapide) ease;
 }
+/* Les utilitaires du composant gardent leur contrat, avec les couleurs Maison au niveau du bouton. */
+.gerimmo-prestige .bouton-gerimmo {
+  --primary: var(--action-principale);
+  --primary-foreground: var(--action-principale-texte);
+}
+.gerimmo-prestige .bouton-gerimmo.border-border { --border: var(--action-secondaire-filet); }
 .gerimmo-prestige :is(.btn-or, .btn-secondaire, .bouton-gerimmo, [data-slot="button"]):active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
-.gerimmo-prestige .btn-or:hover:not(:disabled) { box-shadow: 0 4px 14px rgb(20 48 79 / 0.2); }
-.gerimmo-prestige .btn-secondaire:hover:not(:disabled) { border-color: var(--marque); background: var(--survol); transform: none; }
+.gerimmo-prestige .btn-or:hover:not(:disabled) { box-shadow: var(--ombre-2); }
+.gerimmo-prestige .btn-secondaire:hover:not(:disabled) { border-color: var(--marque); background: var(--action-secondaire-survol); transform: none; }
 .gerimmo-prestige :is(.btn-or, .btn-secondaire):disabled { box-shadow: none; }
 
 /* Le bouton de recherche des en-têtes faisait 42 à 43 px : une cible tactile fait 44 px (audit du 20/11). */
 .gerimmo-prestige .recherche-ouvrir { min-height: var(--cible-tactile); }
+
+/* --- Alertes ------------------------------------------------------------------------------------------------------- */
+:is(.outil-alerte, [data-alerte]) {
+  display: flex;
+  gap: 10px;
+  border-radius: var(--rayon-bouton);
+  border: 1px solid;
+  padding: 11px 13px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+:is(.outil-alerte-erreur, [data-alerte="erreur"]) { background: var(--destructive-soft); border-color: color-mix(in srgb, var(--destructive) 30%, transparent); color: var(--destructive-soft-foreground); }
+:is(.outil-alerte-attention, [data-alerte="attention"]) { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); color: var(--warning-soft-foreground); }
+:is(.outil-alerte-info, [data-alerte="info"]) { background: var(--marque-clair); border-color: color-mix(in srgb, var(--marque) 25%, transparent); color: var(--marque-sombre); }
+.outil-alerte-succes { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 25%, transparent); color: var(--success-soft-foreground); }
 
 /* --- Champs --------------------------------------------------------------------------------------------------------- */
 body.gerimmo-prestige :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [role="combobox"], [hidden], .sr-only)) {
@@ -255,6 +286,11 @@ body.gerimmo-prestige :is(input, select, textarea, button, a, summary, [tabindex
 .gerimmo-prestige :is(.coquille-late, .loc-late, .admin-late, [data-espace-menu], .public-pied, .panneau-marque, .public-contact-interieur, .vitrine-bandeau, .public-suivi-etiquette, .accueil-bandeau, .portail-hero:not(.portail-hero-accueil)) :is(a, button, summary):focus-visible {
   outline-color: var(--champagne-vif);
 }
+@media (max-width: 900px) {
+  body.gerimmo-prestige .admin-late .admin-nav :is(a, button, summary):focus-visible {
+    outline-color: var(--prestige-champagne-texte);
+  }
+}
 
 /* --- Bandeau de retour vers l'espace (pages publiques et transversales ouvertes depuis une session) ------------------ */
 .retour-espace {
@@ -309,6 +345,12 @@ html[data-depuis-espace] .gerimmo-prestige :is(.bandeau-public, .bandeau-appli) 
   [data-valeur-vivante][data-change="1"] { animation: ds-halo 1.2s ease-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Filet commun pour les styles de page, modules et utilitaires. Les états restent visibles instantanément. */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
   .gerimmo-prestige :is(.btn-or, .btn-secondaire, .bouton-gerimmo, [data-slot="button"]),
   .gerimmo-prestige a:is(.loc-carte, [data-slot="card"], .tuile, .kpi, .carte-rubrique),
   .retour-espace a { transition: none; transform: none; }

@@ -24,8 +24,15 @@ describe("AlerteFormulaire", () => {
     expect(html).toContain("Identifiants invalides.");
   });
 
+  it("garde le repère sans encadré quand le formulaire n’a pas encore d’erreur", () => {
+    const vide = renderToStaticMarkup(createElement(AlerteFormulaire));
+    expect(vide).toContain('role="alert"');
+    expect(vide).not.toContain('data-alerte');
+  });
+
   it("garde le style d'erreur des formulaires, ou celui qu'on lui donne", () => {
     expect(html).toContain('class="text-sm text-destructive"');
+    expect(html).toContain('data-alerte="erreur"');
     expect(renderToStaticMarkup(createElement(AlerteFormulaire, { className: "x" }, "m"))).toContain('class="x"');
   });
 });

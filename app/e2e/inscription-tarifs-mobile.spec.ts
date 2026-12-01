@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { euros, montantAbonnementUnique } from "../src/lib/tarifs";
+import { dateParis, euros, finEssaiInitial, montantAbonnementUnique } from "../src/lib/tarifs";
+import { datePremierPrelevement } from "../src/lib/stripe-offres";
+import { jourEnLettres } from "../src/lib/delai-retractation";
 
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 } });
 
@@ -20,7 +22,10 @@ test("le bouton d’inscription est entièrement visible sans défilement", asyn
 
 test("les exemples de premier prélèvement affichent le tarif du code", async ({ page }) => {
   await page.goto("/tarifs");
-  await expect(page.locator("main")).toContainText("28 janvier 2027");
+  // L'exemple part du jour même depuis l'audit du 01/12/2026 (il était daté en dur du 27/11/2026).
+  const maintenant = new Date();
+  await expect(page.locator("main")).toContainText(`le ${jourEnLettres(dateParis(maintenant))}`);
+  await expect(page.locator("main")).toContainText(`a lieu le ${jourEnLettres(datePremierPrelevement(finEssaiInitial(maintenant), maintenant.getTime())!)}`);
   const exemples = page.getByRole("table", { name: "Exemples de premier prélèvement" });
   for (const biens of [1, 2, 8]) {
     const ligne = exemples.getByRole("row").filter({ has: page.getByRole("rowheader", { name: String(biens), exact: true }) });

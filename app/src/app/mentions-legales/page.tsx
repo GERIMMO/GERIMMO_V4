@@ -27,7 +27,7 @@ export default async function PageMentionsLegales() {
   return (
     <CoquilleLegale
       titre="Mentions légales"
-      chapo="Les informations essentielles sur l’éditeur de Gerimmo."
+      chapo="Les informations essentielles sur l’éditeur de Gerimmo. Vos données sont stockées à Paris (France) : voir la page Confidentialité."
       chemin="/mentions-legales"
       incomplet={indisponible || documentsIncomplets(EDITEUR) || type === null || prestatairesIncomplets(hebergeurs, true)}
       courriel={courrielDeContact(EDITEUR)}

@@ -587,7 +587,7 @@ export const CONDITIONS_DATE = "24 novembre 2026";
 // 26/11/2026 : défauts d'écran E057 = E170, l'espace manquant dans « 24 mois après » (formulaire de contact) ; règle Q99 :
 // la date suit toute modification du texte, et l'empreinte est relevée avec elle.
 // 29/11/2026 : l'ADEME entre dans la liste des services (lecture d'un DPE par son numéro, décision du dirigeant).
-export const CONFIDENTIALITE_DATE = "29 novembre 2026";
+export const CONFIDENTIALITE_DATE = "1er décembre 2026";
 
 // ── Version des conditions de l'espace artisan ─────────────────────────────
 //

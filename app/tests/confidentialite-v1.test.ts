@@ -51,8 +51,10 @@ beforeEach(() => {
  * 26/11/2026 : relevées de nouveau ensemble après l'espace rétablie dans « 24 mois après » (E057 = E170, règle Q99).
  * 29/11/2026 : relevées de nouveau ensemble après l'ajout de l'ADEME à la liste des services (lecture d'un DPE par son
  * numéro, décision du dirigeant).
+ * 01/12/2026 : relevées de nouveau ensemble après « Elles sont stockées à Paris (France). » ajouté au chapeau (audit
+ * « concurrent hostile » : l'argument « vos données partent aux États-Unis » était trompeur, la réponse est en tête).
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "29 novembre 2026", empreinte: "2f195fc852f009768c6fde3e6dc0aa45c4f83fd5edb3eea31bf37054d18f3032" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "1er décembre 2026", empreinte: "919275c7e8fedec8ec2e9ea5aa5fe33e610a3aaf3a86c2202ae93502f34944ab" };
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));

@@ -57,9 +57,14 @@ describe("phrases visibles des parcours propriétaire, locataire et artisan", ()
   });
 
   it("DES-A-02 : même phrase de promesse que sur /connexion", () => {
-    const phrase = "Baux, quittances, régularisations, rapports de gestion et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.";
+    const phrase = "Baux, quittances, régularisations et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.";
     expect(lire("src/app/auth/confirmer/page.tsx")).toContain(phrase);
     expect(lire("src/app/connexion/page.tsx")).toContain(phrase);
+  });
+
+  it("audit « concurrent hostile » du 01/12/2026 : la connexion ne promet plus de rapports de gestion, réservés à l'offre agences non ouverte", () => {
+    expect(lire("src/app/connexion/page.tsx")).not.toMatch(/rapports de gestion/);
+    expect(lire("src/app/auth/confirmer/page.tsx")).not.toMatch(/rapports de gestion/);
   });
 
   it("DES-A-07 : le formulaire d'aide ne cite plus « l'administrateur de l'agence concernée »", () => {

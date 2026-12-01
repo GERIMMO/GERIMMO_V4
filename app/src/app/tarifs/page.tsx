@@ -21,8 +21,24 @@ export const revalidate = 3600;
 
 const TTC = etiquetteTaxes("ttc", REGIME_TVA);
 const avec = (e: string | null) => (e ? ` ${e}` : "");
-const ouvertureExemple = new Date("2026-11-27T12:00:00+01:00");
-const dateExemple = datePremierPrelevement(finEssaiInitial(ouvertureExemple), ouvertureExemple.getTime());
+
+/**
+ * L'exemple de premier prélèvement part du jour même (audit « concurrent hostile » du 01/12/2026) : daté en dur du
+ * 27/11/2026, il vieillissait avec la page. `connection()` le calcule à chaque affichage, hors du cache de la page.
+ */
+function exemplePremierPrelevement(maintenant = new Date()): { ouverture: string; prelevement: string | null } {
+  const ouverture = dateParis(maintenant);
+  return { ouverture, prelevement: datePremierPrelevement(finEssaiInitial(maintenant), maintenant.getTime()) };
+}
+
+const EXEMPLE_SANS_DATE = "Le premier prélèvement part à la fin de l’essai, à la date affichée dans « Mon abonnement » avant toute confirmation.";
+
+async function ExemplePrelevement() {
+  await connection();
+  const { ouverture, prelevement } = exemplePremierPrelevement();
+  if (!prelevement) return <p className="my-3">{EXEMPLE_SANS_DATE}</p>;
+  return <p className="my-3">Pour un espace ouvert aujourd’hui, le {jourEnLettres(ouverture)}, avec une souscription ce jour-là et un nombre de biens stable, le premier prélèvement a lieu le {jourEnLettres(prelevement)}.</p>;
+}
 
 export function generateMetadata() {
   return metadonneesPubliques({
@@ -67,7 +83,9 @@ export default function PageTarifs() {
           <p className="public-note">{mentionTaxes}</p>
           <section className="offre-publique mx-auto mt-8 max-w-2xl">
             <h2 id="exemples-prelevement">Exemples de premier prélèvement</h2>
-            <p className="my-3">Pour un espace ouvert le {jourEnLettres(dateParis(ouvertureExemple))}, avec une souscription ce jour-là et un nombre de biens stable, le premier prélèvement a lieu le {jourEnLettres(dateExemple!)}.</p>
+            <Suspense fallback={<p className="my-3">{EXEMPLE_SANS_DATE}</p>}>
+              <ExemplePrelevement />
+            </Suspense>
             <table aria-labelledby="exemples-prelevement" className="w-full text-left text-sm">
               <thead><tr><th scope="col" className="py-2">Biens</th><th scope="col">Mensuel</th><th scope="col">Annuel</th></tr></thead>
               <tbody>
@@ -90,6 +108,16 @@ export default function PageTarifs() {
             <li>Annuel : payé en une fois pour douze mois (deux mois offerts), renouvelé à sa date anniversaire ; résiliable pour la prochaine échéance annuelle. Le montant annuel prélevé est affiché avant paiement.</li>
             <li>Sont comptés les biens activement gérés, occupés ou vacants. Un logement et ses annexes louées au même bail comptent pour un bien ; un parking loué séparément compte pour un bien. Un bien archivé n&apos;est plus compté et reste consultable.</li>
             <li>Une SCI ou une indivision qui gère ses propres biens relève de cette grille.</li>
+          </ul>
+        </Article>
+
+        {/* Audit « concurrent hostile » du 01/12/2026 : « que deviennent mes données ? ». Seulement ce que disent déjà les
+            conditions générales (articles 4.8 et 9) et la page Confidentialité ; aucune promesse nouvelle. */}
+        <Article titre="Vos données restent les vôtres">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Vos données sont stockées à Paris (France). Le détail des prestataires est sur la page <Link href="/confidentialite" className="lien-texte">Confidentialité</Link>.</li>
+            <li>Vos documents sont produits en PDF et vos données s&apos;exportent au format CSV, lisible par les tableurs courants.</li>
+            <li>À la fin de l&apos;essai ou de l&apos;abonnement, rien n&apos;est supprimé d&apos;office : vos données restent consultables et exportables, en lecture seule. Aucun frais de sortie.</li>
           </ul>
         </Article>
 
@@ -117,9 +145,10 @@ export default function PageTarifs() {
         <Article titre="Ce qui est dans l'abonnement">
           <ul className="list-disc space-y-1 pl-5">
             <li>Le suivi des baux, des loyers, des dépenses et des interventions, avec un espace pour vos locataires. Le tableau de bord signale les échéances. Vous pouvez préparer les relances de loyer en PDF.</li>
+            <li>Gerimmo s&apos;utilise dans le navigateur, sur ordinateur, tablette ou téléphone, sans rien installer. Vous pouvez aussi l&apos;ajouter à l&apos;écran d&apos;accueil de votre téléphone pour l&apos;ouvrir comme une application.</li>
             <li>La révision IRL se prépare à votre initiative. Pour la location nue au réel, vous pouvez vérifier les montants du récapitulatif 2044. Le simulateur LMNP propose une estimation distincte pour le meublé.</li>
             {/* Décision du 24/11/2026 (Q11) : même contenu qu'avant, la signature électronique citée en premier, le papier toujours possible. */}
-            <li>Si le service est ouvert pour votre dossier, vous pouvez demander la signature électronique du bail et de ses avenants, des accords d&apos;échelonnement et de travaux, de l&apos;acceptation des devis, de l&apos;acte de cautionnement et de l&apos;état des lieux, avec un code envoyé par SMS à chaque signataire. Elle est comprise dans l&apos;abonnement et dans l&apos;essai, sans supplément pour vous ni pour les signataires. Elle n&apos;est pas illimitée : elle dépend d&apos;un volume mensuel commun et peut être momentanément suspendue. Vous pouvez toujours déposer votre bail signé sur papier.</li>
+            <li>Si le service est ouvert pour votre dossier, vous pouvez demander la signature électronique du bail et de ses avenants, des accords d&apos;échelonnement et de travaux, de l&apos;acceptation des devis, de l&apos;acte de cautionnement et de l&apos;état des lieux, avec un code envoyé par SMS à chaque signataire. Elle est comprise dans l&apos;abonnement et dans l&apos;essai, sans supplément pour vous ni pour les signataires, dans la limite d&apos;un volume mensuel commun à l&apos;ensemble des clients (conditions générales) ; si elle est momentanément indisponible, l&apos;écran vous le dit. Vous pouvez toujours déposer votre bail signé sur papier.</li>
           </ul>
         </Article>
 

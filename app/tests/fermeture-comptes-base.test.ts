@@ -551,7 +551,10 @@ describe.skipIf(!url)("fermeture des comptes, inactivité, export complet (avec 
     const org = await espace(titulaire);
     await db.query(
       `insert into public.abonnements (organization_id, stripe_customer_id, stripe_subscription_id, stripe_statut, premiere_facture_payee, periode_debut, periode_fin)
-       values ($1, 'cus_abonne1', 'sub_abonne1', 'active', true, now() - interval '10 days', '2026-12-15 10:00:00+00')`, [org]);
+       values ($1, 'cus_abonne1', 'sub_abonne1', 'active', true, now() - interval '10 days',
+               ((now() at time zone 'Europe/Paris')::date + 20 + time '11:00') at time zone 'Europe/Paris')`, [org]);
+    // La fin de période est datée par rapport au jour du test : un 15/12/2026 écrit en dur a cessé, le 01/12/2026, d'être
+    // au-delà du quatorzième jour, et la fermeture à J+14 était refusée à bon droit (règle inchangée).
     const demande = await demandeFermeture(titulaire);
     await serviceRole();
     expect(await echec("select public.programmer_fermeture_compte($1, 'titulaire', null, $2)", [titulaire, demande])).toMatch(/^22023 Abonnement payé en cours/);
@@ -559,7 +562,9 @@ describe.skipIf(!url)("fermeture des comptes, inactivité, export complet (avec 
       .toMatch(/^22023 Remboursement au prorata réservé/);
     await db.query("savepoint choix");
     const fin = (await un<{ r: Record<string, any> }>("select public.programmer_fermeture_compte($1, 'titulaire', 'fin_periode', $2) as r", [titulaire, demande])).r; // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(fin).toMatchObject({ choix: "fin_periode", effacement_prevu_le: "2026-12-16", abonnement: { payee_en_cours: true, stripe_subscription_id: "sub_abonne1" } });
+    // Le lendemain de la fin de la période payée (jour de Paris).
+    const lendemain = await un<{ d: string }>("select to_char((now() at time zone 'Europe/Paris')::date + 21, 'YYYY-MM-DD') as d");
+    expect(fin).toMatchObject({ choix: "fin_periode", effacement_prevu_le: lendemain.d, abonnement: { payee_en_cours: true, stripe_subscription_id: "sub_abonne1" } });
     await db.query("rollback to savepoint choix");
     const j14 = (await un<{ r: Record<string, any> }>( // eslint-disable-line @typescript-eslint/no-explicit-any
       "select public.programmer_fermeture_compte($1, 'titulaire', 'j14_prorata', $2, null, '{\"facture\":\"in_abonne1\",\"montant_cents\":420}'::jsonb) as r", [titulaire, demande])).r;

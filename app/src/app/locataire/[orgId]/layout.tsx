@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import { verifierAccesEspaceLocataire } from "@/lib/espace";
-import { MarqueOrganisation } from "@/components/marque-organisation";
+import { MarqueEnTeteLocataire } from "./marque-en-tete";
 import { styleMarque } from "@/lib/marque-organisation";
 import { SidebarLocataire } from "@/components/nav-locataire";
 import { MenuCompte } from "@/components/menu-compte";
@@ -56,7 +56,6 @@ export default async function LayoutLocataire({
   const etatDeLIA = await etatIA(supabase);
   const apparence = await lireApparence(orgId);
   const identite = await lireIdentiteContact(orgId);
-  const nomPublic = identite.nom ?? "Mon espace locataire";
 
   const [
     { data: pieces, error: ePieces },
@@ -119,7 +118,8 @@ export default async function LayoutLocataire({
       <aside className="loc-late">
         <div className="loc-logo min-w-0">
           <Link href={`/locataire/${orgId}`} className="block min-w-0 max-w-full overflow-hidden">
-            <MarqueOrganisation marque={{ ...apparence, name: nomPublic, nom_portail: identite.agence ? apparence?.nom_portail : nomPublic }} /><span className="sr-only"> — Accueil de mon espace</span>
+            {/* Règle du 01/12/2026 : logo de l'agence s'il s'affiche, sinon logo Gerimmo ; jamais un nom en texte ici. */}
+            <MarqueEnTeteLocataire agence={identite.agence} logoUrl={apparence?.logo_url} nomAgence={apparence?.nom_portail?.trim() || identite.nom} /><span className="sr-only"> — Accueil de mon espace</span>
           </Link>
           <span className="loc-logo-texte eyebrow">
             Espace locataire

@@ -13,6 +13,8 @@ import type { BailLocataire } from "../types";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { mentionEtage } from "@/lib/etage";
+import { CONDITION_PREAVIS_REDUIT, DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
+import { MotifsPreavisReduit } from "../motifs-preavis-reduit";
 
 export const metadata = { title: "Mon logement" };
 
@@ -144,7 +146,7 @@ export default async function PageLogementLocataire(
     );
   }
 
-  // Le type du bail prime (un bail nu reste à 3 mois hors zone tendue) ; pour
+  // Le type du bail prime (un bail nu : 3 mois par défaut, 1 mois sur motif précisé et justifié) ; pour
   // une colocation à bail unique, le meublé du logement fait foi — même règle
   // que le serveur (enregistrer_conge).
   const bailMeuble = bail.type === "meuble" || (bail.type === "colocation" && bail.meuble);
@@ -243,18 +245,36 @@ export default async function PageLogementLocataire(
           </div>
           <div className="ligne-info">
             <span>Préavis si vous partez</span>
+            {/* Audit « droit visible » du 01/12/2026 (défaut 4) : « 1 mois si … zone tendue …, 3 mois sinon » omettait les
+                autres cas de l'article 15 I (emploi, santé, violences, RSA ou AAH, logement social). Le délai par défaut
+                d'abord, puis la réduction et ses motifs (liste sous la ligne). Reprise T1R-3 conservée : en zone tendue, le
+                mois n'est jamais acquis d'office, la lettre de congé doit préciser et justifier le motif. */}
             <span className="text-right">
-              {zoneInconnue
-                ? // Reprise T1R-3 : en zone tendue, le mois de préavis n'est pas acquis d'office (article 15 I : le locataire précise
-                  // le motif et le justifie dans sa lettre ; à défaut, trois mois). Le texte de la zone inconnue le promettait encore.
-                  `1 mois si le logement est en zone tendue et que votre lettre le précise et le justifie, 3 mois sinon (zone en cours de vérification par votre ${qui})`
-                : <>
-                    {zoneTendue
-                      ? "1 mois si votre lettre de congé précise que le logement est en zone tendue et le justifie ; sinon 3 mois"
-                      : `${preavisMois} mois${bailMeuble ? " (logement meublé)" : ""}`}
-                  </>}
+              {`${preavisMois} mois${bailMeuble ? " (logement meublé)" : ""}`}
+              {!bailMeuble && (
+                <span className="block text-xs font-normal text-muted-foreground" data-preavis-reduit>
+                  1 mois si votre lettre de congé précise et justifie un motif prévu par la loi
+                  {zoneTendue
+                    ? ", comme la zone tendue où se trouve votre logement"
+                    : zoneInconnue
+                      ? ` (la zone tendue en est un : elle est en cours de vérification par votre ${qui})`
+                      : ""}
+                </span>
+              )}
             </span>
           </div>
+          {!bailMeuble && (
+            <details className="border-b border-[var(--filet)] text-[13px] text-muted-foreground" data-motifs-preavis>
+              <summary className="min-h-11 cursor-pointer content-center font-medium text-[var(--encre)]">
+                Quels motifs réduisent le préavis à 1 mois ?
+              </summary>
+              <MotifsPreavisReduit
+                className="mt-1"
+                noteZoneTendue={zoneTendue ? "c'est le cas du vôtre" : zoneInconnue ? `en cours de vérification par votre ${qui}` : null}
+              />
+              <p className="mt-2 pb-2">{CONDITION_PREAVIS_REDUIT}</p>
+            </details>
+          )}
           <div className="ligne-info">
             <span>Loyer</span>
             <span className="montant text-right">
@@ -298,11 +318,11 @@ export default async function PageLogementLocataire(
         </div>
         {depot && depotDu > 0 && (
           <p className="mt-3 text-[13px] text-muted-foreground">
+            {/* Audit « droit visible » du 01/12/2026 (défaut 3) : le délai court à compter de la remise des clés, pas
+                de l'état des lieux (art. 22) ; formulation commune : lib/rappels-droit-locataire. */}
             {depotRecu > 0 ? "Cet argent reste le vôtre" : "Une fois versé, cet argent reste le vôtre"}{" "}
-            : il vous est restitué sous 1 mois après un état des lieux de sortie
-            conforme à celui d&apos;entrée (2 mois sinon ; toute retenue doit
-            être justifiée, pièces à l&apos;appui). L&apos;usure normale du logement
-            ne peut pas vous être retenue.
+            : il vous est restitué {DELAI_RESTITUTION_DEPOT} (toute retenue doit
+            être justifiée, pièces à l&apos;appui). L&apos;usure normale du logement ne peut pas vous être retenue.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">

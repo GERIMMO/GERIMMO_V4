@@ -425,15 +425,24 @@ describe("textes : rappel d'assurance (R16-A2), espace locataire (R11-A3, T1R-3)
     expect(texte).toContain("Cette mise en demeure vaut renoncement à la clause de résiliation.");
     expect(texte).not.toContain("après mise en demeure restée sans effet, constitue un motif de résiliation");
   });
+  // Audit « droit visible » du 01/12/2026 (défauts 3 et 4) : ces deux tests lisaient dans chaque fichier « 2 mois sinon »
+  // et « 1 mois si le logement est en zone tendue … , 3 mois sinon ». Les trois écrans reprennent désormais une
+  // formulation commune (lib/rappels-droit-locataire : délai compté depuis la remise des clés ; six motifs de préavis
+  // réduit). Les intentions sont gardées — le critère est l'état des lieux conforme, pas des retenues ; en zone inconnue,
+  // aucun mois promis d'office — et le rendu est vérifié dans tests/rappels-droit-locataire.test.ts.
   it("R11-A3 — l'espace du locataire donne le critère du texte (état des lieux conforme), plus « si des retenues sont justifiées »", () => {
+    const delai = source("src/lib/rappels-droit-locataire.ts");
+    expect(delai).toContain("si l'état des lieux de sortie est conforme à celui d'entrée, de deux mois sinon");
     for (const f of ["src/app/locataire/[orgId]/logement/carte-conge.tsx", "src/app/locataire/[orgId]/logement/page.tsx", "src/app/locataire/[orgId]/faq/page.tsx"]) {
       const s = source(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
       expect(s, f).not.toContain("2 mois si des retenues sont justifiées");
-      expect(s, f).toMatch(/2 mois sinon/);
+      expect(s, f).toContain("DELAI_RESTITUTION_DEPOT");
     }
   });
   it("T1R-3 — zone inconnue : le mois de préavis n'est plus promis d'office", () => {
-    expect(source("src/app/locataire/[orgId]/logement/page.tsx")).toContain("1 mois si le logement est en zone tendue et que votre lettre le précise et le justifie, 3 mois sinon");
+    const page = source("src/app/locataire/[orgId]/logement/page.tsx");
+    expect(page).toContain("1 mois si votre lettre de congé précise et justifie un motif prévu par la loi");
+    expect(page).toContain("` (la zone tendue en est un : elle est en cours de vérification par votre ${qui})`");
   });
   it("T1R-6 — la lettre de congé ne dit plus que la désignation est « telle qu'elle figure au bail »", () => {
     const modele = source("src/lib/documents/modeles/conge-bailleur.ts");

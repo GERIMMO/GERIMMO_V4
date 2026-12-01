@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { formaterDate } from "@/lib/ged";
 import { interlocuteurMajuscule, type InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
+import { DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
+import { MotifsPreavisReduit } from "../motifs-preavis-reduit";
 
 // « Vous quittez le logement ? » — le congé se donne par lettre recommandée
 // (elle seule fait courir le préavis, RM-A3) ; l'espace sert à prévenir le
@@ -63,9 +65,10 @@ export function CarteConge({
             <span className="pt" />
             <span>
               {/* Lot T3 (R11-A3) : le critère de l'article 22 est la conformité de l'état des lieux de sortie à celui
-                  d'entrée, pas l'existence de retenues (« 2 mois si des retenues sont justifiées »). */}
-              Dépôt de garantie restitué sous 1 mois après un état des lieux de
-              sortie conforme à celui d’entrée (2 mois sinon)
+                  d'entrée, pas l'existence de retenues (« 2 mois si des retenues sont justifiées »). Audit « droit
+                  visible » du 01/12/2026 (défaut 3) : le délai court à compter de la remise des clés, pas de l'état des
+                  lieux ; formulation commune : lib/rappels-droit-locataire. */}
+              Dépôt de garantie restitué {DELAI_RESTITUTION_DEPOT}
             </span>
           </div>
         </div>
@@ -144,13 +147,19 @@ export function CarteConge({
               suggérait « Mutation… » sans dire que la mutation ramène le
               préavis à un mois — à condition de le justifier ([[Bail]],
               RM-1.10.5 : justificatif obligatoire). */}
+          {/* Audit « droit visible » du 01/12/2026 (défaut 4) : la liste partielle d'avant (« mutation, perte d'emploi,
+              RSA ou AAH, état de santé, violences conjugales… ») devient celle de l'article 15 I, la même que dans
+              « Mon logement » et la FAQ. */}
           {preavisMois > 1 && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Certaines situations ramènent le préavis à <b className="font-semibold">1 mois</b>{" "}
-              : {zoneTendue ? "logement en zone tendue (c’est le cas du vôtre), " : ""}mutation, perte d&apos;emploi,
-              bénéficiaire du RSA ou de l&apos;AAH, état de santé, violences conjugales… Indiquez-la dans votre
-              lettre et joignez-y le justificatif — sans cela, le préavis reste de 3 mois.
-            </p>
+            <div className="mt-2 text-sm text-muted-foreground">
+              <p>
+                Le préavis est ramené à <b className="font-semibold">1 mois</b> dans les cas suivants :
+              </p>
+              <MotifsPreavisReduit className="mt-1" noteZoneTendue={zoneTendue ? "c'est le cas du vôtre" : null} />
+              <p className="mt-1">
+                Indiquez le motif dans votre lettre et joignez-y le justificatif — sans cela, le préavis reste de 3 mois.
+              </p>
+            </div>
           )}
           <Label htmlFor="conge-motif" className="mt-3">
             Un mot pour votre {interlocuteur} (facultatif)

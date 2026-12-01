@@ -19,7 +19,7 @@ export function csvRepartitionFourniture(r: RepartitionFourniture, lots: { id: s
     ["Frais de gestion — propriétaire (€)", euros(r.source?.frais_gestion_cents ?? 0)],
     ["Total locataires (€)", euros(r.total_recuperable_cents)], ["Total propriétaire, écarts et frais compris (€)", euros(r.total_proprietaire_cents)],
     ["Total facture (€)", euros(Number(r.total_recuperable_cents) + Number(r.total_proprietaire_cents))], ["Méthode", r.motif],
-    ["Provisions", "Ce décompte ne crée pas un nouvel appel de charges. Les provisions déjà versées doivent être déduites lors de la régularisation."],
+    ["Provisions", "Ce décompte ne crée pas un nouvel appel de charges. Les provisions appelées sur l’exercice doivent être déduites lors de la régularisation."],
   ];
   return "\uFEFF" + lignes.map(l => l.map(cellule).join(";")).join("\r\n");
 }

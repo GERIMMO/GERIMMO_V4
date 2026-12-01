@@ -29,12 +29,14 @@ import {
 } from "@/lib/tarifs";
 import { useBaseEspace, useRacineEspace } from "@/components/racine-espace-contexte";
 
-export function DetailMontants({ offre, regime }: { offre: Offre; regime: RegimeTva | null }) {
+export function DetailMontants({ offre, regime, indicatif = false }: { offre: Offre; regime: RegimeTva | null; indicatif?: boolean }) {
   const m = montantsOffre(offre, regime);
   const periode = parPeriode(offre.periodicite);
   // Plan du 23/10 (R55) : en franchise de TVA, ni « TTC » ni « HT » (aucune TVA facturée) ; la mention de franchise
   // s'affiche sous le total.
   const ttc = etiquetteTaxes("ttc", regime);
+  // Audit du 01/12/2026 : souscription fermée, le total n'est pas « à payer » — c'est un tarif indicatif.
+  const total = indicatif ? "Total indicatif" : "Total à payer";
   return (
     <div>
       {offre.lignes.map((l) => (
@@ -54,7 +56,7 @@ export function DetailMontants({ offre, regime }: { offre: Offre; regime: Regime
         // Relecture transverse du 24/10 (M2, agences hors V1) : en franchise, aucune TVA ne s'ajoute ; ni « HT », ni
         // ligne de TVA à zéro, ni « TTC » : un seul total, comme pour un particulier, la mention de franchise dessous.
         <div className="ligne-info font-medium">
-          <span className="!text-foreground">Total à payer</span>
+          <span className="!text-foreground">{total}</span>
           <span className="montant font-heading text-lg">{euros(offre.montantCents)} {periode}</span>
         </div>
       ) : offre.public === "agence" ? (
@@ -70,7 +72,7 @@ export function DetailMontants({ offre, regime }: { offre: Offre; regime: Regime
                 <span className="montant">{euros(m.tvaCents)}</span>
               </div>
               <div className="ligne-info font-medium">
-                <span className="!text-foreground">Total à payer TTC</span>
+                <span className="!text-foreground">{total} TTC</span>
                 <span className="montant font-heading text-lg">{euros(m.ttcCents)} {periode}</span>
               </div>
             </>
@@ -78,7 +80,7 @@ export function DetailMontants({ offre, regime }: { offre: Offre; regime: Regime
         </>
       ) : (
         <div className="ligne-info font-medium">
-          <span className="!text-foreground">Total à payer{ttc ? ` ${ttc}` : ""}</span>
+          <span className="!text-foreground">{total}{ttc ? ` ${ttc}` : ""}</span>
           <span className="montant font-heading text-lg">{euros(offre.montantCents)} {periode}</span>
         </div>
       )}
@@ -269,6 +271,33 @@ export function FormulaireSouscription({
         <p>Ces tarifs ne constituent pas une commande. Vous pourrez choisir volontairement votre abonnement lorsque la souscription sera disponible.</p>
         <p><Link href="/conditions" target="_blank" rel="noopener" className="underline underline-offset-4">Conditions générales d’utilisation et de vente, version du {CONDITIONS_DATE}<span className="sr-only"> (nouvel onglet)</span></Link></p>
       </details>
+    </div>
+  );
+
+  // Audit « concurrent hostile » du 01/12/2026 : pour une agence, souscription fermée, l'écran présentait le
+  // récapitulatif de paiement complet (« Total à payer », « Premier prélèvement », « Paiement par carte bancaire ») et ne
+  // disait le motif qu'en bas, à la place du bouton. Vue de consultation, comme chez le particulier : aucune commande,
+  // aucun consentement de paiement, un montant présenté comme indicatif. Le motif est dit en tête de page, pas ici.
+  if (estAgence && motifIndisponible) return (
+    <div className="space-y-3" data-tarif-indicatif>
+      <p className="mesure-lecture text-sm">
+        {unites > 0
+          ? `Montant indicatif pour ${unites} lot${unites > 1 ? "s" : ""} sous mandat, selon la grille en vigueur :`
+          : "Montant indicatif sans lot sous mandat (le socle de la grille en vigueur) :"}
+      </p>
+      <div className="rounded-lg border border-border p-3">
+        <DetailMontants offre={choisie} regime={regime} indicatif />
+      </div>
+      <p className="mesure-lecture text-sm text-muted-foreground">
+        Ce tarif ne constitue pas une commande : aucun abonnement ni prélèvement ne démarre. Le montant exact et ses
+        conditions vous seront présentés avant toute souscription, lorsqu’elle sera ouverte.
+      </p>
+      <p className="text-xs text-muted-foreground">
+        <Link href="/conditions" target="_blank" rel="noopener" className="underline underline-offset-4">
+          Conditions générales d&apos;utilisation et de vente, version du {CONDITIONS_DATE}
+          <span className="sr-only"> (nouvel onglet)</span>
+        </Link>
+      </p>
     </div>
   );
 

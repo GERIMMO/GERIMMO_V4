@@ -17,8 +17,15 @@
 // relecteur : bail du 01/01/2024, indice du bail T3 2023 ; le 28/10/2025, la révision encore possible est celle du
 // 01/01/2025, son indice est le T3 2024 — pas le T3 2025, déjà publié, qui est celui de la révision suivante.
 
+//
+// Audit « droit visible » du 01/12/2026 (défaut 1) : la série lue est la série NATIONALE (France métropolitaine). La Corse
+// et l'outre-mer ont leur propre IRL, publié par l'Insee : pour un logement dont le code postal les désigne, rien n'est
+// proposé, comme dans l'outil public (`zoneIrlDuCodePostal`). Un code postal absent ou illisible ne permet pas d'écarter
+// ces zones : rien n'est proposé non plus, l'indice se saisit à la main (`zoneSansSerieNationale`).
+
 import { derniereDateAnniversaire, indicePrecedentExige, numeroTrimestreIrl } from "@/lib/baux";
 import type { ObservationIrl } from "@/lib/outils/irl-insee";
+import { zoneIrlDuCodePostal } from "@/lib/outils/irl-logement";
 
 export type RevisionPassee = { date_effet: string; irl_trimestre: string | null; irl_nouveau: number | string | null };
 
@@ -50,7 +57,37 @@ export type PropositionIndice =
   /** L'indice de l'échéance est déjà l'indice de référence du bail : le loyer le porte déjà, rien à réviser pour elle. */
   | { etat: "deja_applique"; trimestre: 1 | 2 | 3 | 4; annee: number; echeance: string }
   /** La série n'a pas pu être lue chez l'Insee. */
-  | { etat: "indisponible" };
+  | { etat: "indisponible" }
+  /** Logement en Corse ou outre-mer (code postal 20xxx, 97xxx ou 98xxx) : la série nationale ne s'y applique pas. */
+  | { etat: "zone_specifique"; zone: "corse" | "outre-mer"; codePostal: string }
+  /** Code postal du logement absent ou illisible : la zone de l'IRL n'est pas sûre, rien n'est proposé. */
+  | { etat: "zone_inconnue"; codePostal: string | null };
+
+/** Les deux cas où la série nationale ne doit pas être proposée, faute de logement situé en métropole. */
+export type HorsSerieNationale = Extract<PropositionIndice, { etat: "zone_specifique" | "zone_inconnue" }>;
+
+/**
+ * Le code postal du logement, lu dans la relation intégrée « lot → bien » du bail (`lot:lots(bien:biens(postal_code))`).
+ * PostgREST rend une relation « à un » comme un objet ; un tableau d'un élément est lu de même. null : absent ou vide.
+ */
+export function codePostalDuLogement(lot: unknown): string | null {
+  const un = (x: unknown) => (Array.isArray(x) ? x[0] : x) as Record<string, unknown> | null | undefined;
+  const codePostal = un(un(lot)?.bien)?.postal_code;
+  return typeof codePostal === "string" && codePostal.trim() ? codePostal.trim() : null;
+}
+
+/**
+ * null : le code postal désigne la France métropolitaine, la série nationale peut être proposée. Sinon, la raison de ne
+ * RIEN proposer : Corse ou outre-mer (indice propre à la zone), ou code postal absent ou illisible. Dans ce dernier cas,
+ * la conduite la plus sûre est de ne rien supposer : proposer l'indice national à un logement peut-être situé en Corse ou
+ * outre-mer ferait réviser le loyer avec un indice qui ne s'y applique pas ; ne rien proposer laisse la saisie à la main.
+ */
+export function zoneSansSerieNationale(codePostal: string | null): HorsSerieNationale | null {
+  const zone = zoneIrlDuCodePostal(codePostal);
+  if (zone === "metropole") return null;
+  if (zone === null) return { etat: "zone_inconnue", codePostal };
+  return { etat: "zone_specifique", zone, codePostal: (codePostal ?? "").replace(/\s/g, "") };
+}
 
 /** « T2 2025 » → 2025. Miroir de `trimestre_irl_annee` (base) : la première année à quatre chiffres du libellé. */
 export function anneeTrimestreIrl(libelle: string | null | undefined): number | null {

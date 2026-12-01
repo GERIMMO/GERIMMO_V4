@@ -7,12 +7,16 @@
 //
 // Appelé au clic, jamais à l'affichage de la fiche : quand l'Insee ne répond pas, la fiche du bail ne doit pas attendre.
 // Sans réponse, le bailleur saisit l'indice lui-même, comme avant.
+//
+// Audit « droit visible » du 01/12/2026 (défaut 1) : la série lue est la série nationale (France métropolitaine). Le
+// code postal du logement (bail → lot → bien) est lu avec le bail : Corse, outre-mer, ou code postal absent ou
+// illisible, rien n'est proposé et l'Insee n'est pas interrogé (`zoneSansSerieNationale`).
 
 import { verifierGerant } from "@/lib/ged-acces";
 import { estUuid } from "@/lib/identifiants";
 import { aujourdhuiParis } from "@/lib/ged";
 import { chargerSerieIrl } from "@/lib/outils/irl-insee";
-import { proposerIndice, type PropositionIndice, type RevisionPassee } from "@/lib/indice-revision";
+import { codePostalDuLogement, proposerIndice, zoneSansSerieNationale, type PropositionIndice, type RevisionPassee } from "@/lib/indice-revision";
 
 export type RetourPropositionIndice =
   | { erreur: string }
@@ -28,15 +32,21 @@ export async function chercherIndiceRevision(orgId: string, bailId: string, date
   if (!user) return { erreur: "Accès refusé." };
 
   const [{ data: bail, error: erreurBail }, { data: revisions, error: erreurRevisions }] = await Promise.all([
-    supabase.from("baux").select("id, revision_irl, irl_trimestre, irl_valeur, date_debut").eq("id", bailId).eq("organization_id", orgId).maybeSingle(),
+    supabase.from("baux")
+      .select("id, revision_irl, irl_trimestre, irl_valeur, date_debut, lot:lots!baux_lot_meme_org_fk(bien:biens!lots_bien_id_fkey(postal_code))")
+      .eq("id", bailId).eq("organization_id", orgId).maybeSingle(),
     supabase.from("revisions_loyer").select("date_effet, irl_trimestre, irl_nouveau").eq("bail_id", bailId).eq("organization_id", orgId).order("date_effet", { ascending: true }),
   ]);
   if (erreurBail || erreurRevisions) return { erreur: "Le bail n’a pas pu être relu. Rechargez la page, ou saisissez l’indice vous-même." };
   if (!bail) return { erreur: "Accès refusé." };
   if (!bail.revision_irl) return { erreur: "Ce bail ne prévoit pas de révision annuelle du loyer." };
 
-  // Ne lit l'Insee que si le bail dit quel trimestre chercher : sinon la réponse est déjà connue.
   const aujourdhui = aujourdhuiParis();
+  // La série nationale ne vaut que pour un logement situé en France métropolitaine : jugé avant tout le reste.
+  const horsMetropole = zoneSansSerieNationale(codePostalDuLogement(bail.lot));
+  if (horsMetropole) return { proposition: horsMetropole, luLe: aujourdhui };
+
+  // Ne lit l'Insee que si le bail dit quel trimestre chercher : sinon la réponse est déjà connue.
   const bailLu = {
     irlTrimestreBail: bail.irl_trimestre, irlValeurBail: bail.irl_valeur, revisions: (revisions ?? []) as RevisionPassee[],
     dateDebut: bail.date_debut, dateDemande: typeof dateDemande === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateDemande) ? dateDemande : aujourdhui,

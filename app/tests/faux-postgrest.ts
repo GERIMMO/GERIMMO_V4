@@ -248,9 +248,11 @@ export const SCHEMA_CONNU = {
   },
   // Audit palier 1, P1-13 : la recherche de l'indice de révision relit le bail et ses révisions passées.
   // Troisième reprise du lot D2 (24/11) : elle lit aussi le début du bail, qui dit de quelle date de révision on cherche l'indice.
+  // Audit « droit visible » du 01/12/2026 (défaut 1) : elle lit aussi le code postal du logement (lot → bien), qui dit
+  // si la série nationale de l'IRL s'applique (Corse et outre-mer ont leur propre indice).
   baux: {
     colonnes: ["id", "organization_id", "revision_irl", "irl_trimestre", "irl_valeur", "date_debut"],
-    integrees: [],
+    integrees: ["lot"],
   },
   revisions_loyer: {
     colonnes: ["id", "organization_id", "bail_id", "date_effet", "irl_trimestre", "irl_nouveau"],

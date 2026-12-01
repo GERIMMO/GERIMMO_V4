@@ -1,0 +1,106 @@
+{
+  "phase": "avant",
+  "vue": [
+    {
+      "largeur": 390,
+      "contenu": 390,
+      "textes": [
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "taille": "15px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "taille": "14px"
+        }
+      ],
+      "lien": "Choisir",
+      "basLien": 436
+    },
+    {
+      "largeur": 768,
+      "contenu": 768,
+      "textes": [
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "taille": "15px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "taille": "14px"
+        }
+      ],
+      "lien": "Choisir",
+      "basLien": 417
+    },
+    {
+      "largeur": 1440,
+      "contenu": 1440,
+      "textes": [
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "taille": "15px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "taille": "14px"
+        }
+      ],
+      "lien": "Choisir",
+      "basLien": 412
+    }
+  ],
+  "animation": [
+    {
+      "preference": false,
+      "mouvement": [
+        {
+          "duree": 150,
+          "etat": "running"
+        },
+        {
+          "duree": 150,
+          "etat": "running"
+        },
+        {
+          "duree": 150,
+          "etat": "running"
+        },
+        {
+          "duree": 150,
+          "etat": "running"
+        },
+        {
+          "duree": 150,
+          "etat": "running"
+        },
+        {
+          "duree": 150,
+          "etat": "running"
+        },
+        {
+          "duree": 240,
+          "etat": "running"
+        }
+      ],
+      "transition": "0s",
+      "focus": "",
+      "focusAvant": false,
+      "focusRendu": true
+    },
+    {
+      "preference": true,
+      "mouvement": [],
+      "transition": "0s",
+      "focus": "",
+      "focusAvant": true,
+      "focusRendu": true
+    }
+  ],
+  "zoom": {
+    "zoom": 2,
+    "css": 720,
+    "contenu": 720,
+    "important": "À faire en prioritéUn rendez-vous attend votre choixL'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.Choisir"
+  }
+}

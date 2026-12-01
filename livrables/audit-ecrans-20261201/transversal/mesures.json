@@ -1,0 +1,1394 @@
+[
+  {
+    "label": "connexion-1440",
+    "chemin": "/connexion",
+    "zoom": 1,
+    "vue": {
+      "largeur": 1440,
+      "contenu": 1440,
+      "hauteur": 900,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "La gestion locative, tenue au carré.",
+          "px": "31.68px",
+          "lignes": "35.4816px"
+        },
+        {
+          "texte": "Baux, quittances, régularisations, rapports de gestion et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.",
+          "px": "15px",
+          "lignes": "24.375px"
+        },
+        {
+          "texte": "Un seul compte, tous vos espaces",
+          "px": "12px",
+          "lignes": "19.2px"
+        },
+        {
+          "texte": "Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.",
+          "px": "14px",
+          "lignes": "22.75px"
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Propriétaire bailleur ? Ouvrir mon espace",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Artisan ? Inscrire mon entreprise",
+          "px": "14px",
+          "lignes": "20px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Gerimmo — accueil",
+          "largeur": 180,
+          "hauteur": 142
+        },
+        {
+          "texte": "Chargement…",
+          "largeur": 282,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "largeur": 136,
+          "hauteur": 44
+        },
+        {
+          "texte": "Ouvrir mon espace",
+          "largeur": 118,
+          "hauteur": 44
+        },
+        {
+          "texte": "Inscrire mon entreprise",
+          "largeur": 144,
+          "hauteur": 44
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Connexion"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 22,
+      "aRevoir": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "Gerimmo — accueil",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "email",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "mot-de-passe",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Se connecter",
+        "etiquette": "BUTTON",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mot de passe oublié ?",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Ouvrir mon espace",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Inscrire mon entreprise",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- main:\n  - link \"Gerimmo — accueil\":\n    - /url: /\n    - img \"Gerimmo — L’immobilier en confiance\"\n  - paragraph: La gestion locative, tenue au carré.\n  - paragraph: Baux, quittances, régularisations, rapports de gestion et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.\n  - paragraph: Un seul compte, tous vos espaces\n  - heading \"Connexion\" [level=1]\n  - paragraph: \"Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.\"\n  - text: Adresse e-mail\n  - textbox \"Adresse e-mail\"\n  - text: Mot de passe\n  - textbox \"Mot de passe\"\n  - button \"Se connecter\"\n  - paragraph:\n    - link \"Mot de passe oublié ?\":\n      - /url: /mot-de-passe-oublie\n  - paragraph:\n    - text: Propriétaire bailleur ?\n    - link \"Ouvrir mon espace\":\n      - /url: /inscription\n  - paragraph:\n    - text: Artisan ?\n    - link \"Inscrire mon entreprise\":\n      - /url: /artisan/inscription\n- alert"
+  },
+  {
+    "label": "connexion-1024",
+    "chemin": "/connexion",
+    "zoom": 1,
+    "vue": {
+      "largeur": 1024,
+      "contenu": 1024,
+      "hauteur": 900,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "La gestion locative, tenue au carré.",
+          "px": "26px",
+          "lignes": "29.12px"
+        },
+        {
+          "texte": "Baux, quittances, régularisations, rapports de gestion et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.",
+          "px": "15px",
+          "lignes": "24.375px"
+        },
+        {
+          "texte": "Un seul compte, tous vos espaces",
+          "px": "12px",
+          "lignes": "19.2px"
+        },
+        {
+          "texte": "Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.",
+          "px": "14px",
+          "lignes": "22.75px"
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Propriétaire bailleur ? Ouvrir mon espace",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Artisan ? Inscrire mon entreprise",
+          "px": "14px",
+          "lignes": "20px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Gerimmo — accueil",
+          "largeur": 180,
+          "hauteur": 142
+        },
+        {
+          "texte": "Se connecter",
+          "largeur": 282,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "largeur": 136,
+          "hauteur": 44
+        },
+        {
+          "texte": "Ouvrir mon espace",
+          "largeur": 118,
+          "hauteur": 44
+        },
+        {
+          "texte": "Inscrire mon entreprise",
+          "largeur": 144,
+          "hauteur": 44
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Connexion"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 26,
+      "aRevoir": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "",
+        "etiquette": "NEXTJS-PORTAL",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "Gerimmo — accueil",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "email",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "mot-de-passe",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Se connecter",
+        "etiquette": "BUTTON",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mot de passe oublié ?",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Ouvrir mon espace",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- main:\n  - link \"Gerimmo — accueil\":\n    - /url: /\n    - img \"Gerimmo — L’immobilier en confiance\"\n  - paragraph: La gestion locative, tenue au carré.\n  - paragraph: Baux, quittances, régularisations, rapports de gestion et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.\n  - paragraph: Un seul compte, tous vos espaces\n  - heading \"Connexion\" [level=1]\n  - paragraph: \"Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.\"\n  - text: Adresse e-mail\n  - textbox \"Adresse e-mail\"\n  - text: Mot de passe\n  - textbox \"Mot de passe\"\n  - button \"Se connecter\"\n  - paragraph:\n    - link \"Mot de passe oublié ?\":\n      - /url: /mot-de-passe-oublie\n  - paragraph:\n    - text: Propriétaire bailleur ?\n    - link \"Ouvrir mon espace\":\n      - /url: /inscription\n  - paragraph:\n    - text: Artisan ?\n    - link \"Inscrire mon entreprise\":\n      - /url: /artisan/inscription\n- alert"
+  },
+  {
+    "label": "connexion-768",
+    "chemin": "/connexion",
+    "zoom": 1,
+    "vue": {
+      "largeur": 768,
+      "contenu": 768,
+      "hauteur": 900,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.",
+          "px": "14px",
+          "lignes": "22.75px"
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Propriétaire bailleur ? Ouvrir mon espace",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Artisan ? Inscrire mon entreprise",
+          "px": "14px",
+          "lignes": "20px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Gerimmo — accueil",
+          "largeur": 120,
+          "hauteur": 84
+        },
+        {
+          "texte": "Se connecter",
+          "largeur": 282,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "largeur": 136,
+          "hauteur": 44
+        },
+        {
+          "texte": "Ouvrir mon espace",
+          "largeur": 118,
+          "hauteur": 44
+        },
+        {
+          "texte": "Inscrire mon entreprise",
+          "largeur": 144,
+          "hauteur": 44
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Connexion"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 26,
+      "aRevoir": [],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "Inscrire mon entreprise",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "",
+        "etiquette": "NEXTJS-PORTAL",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "La gestion locative, tenue au carré.Baux, quittances, régularisations, rapports de gestion et interv",
+        "etiquette": "BODY",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "Gerimmo — accueil",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "email",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "mot-de-passe",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Se connecter",
+        "etiquette": "BUTTON",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- main:\n  - link \"Gerimmo — accueil\":\n    - /url: /\n    - img \"Gerimmo — L’immobilier en confiance\"\n  - heading \"Connexion\" [level=1]\n  - paragraph: \"Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.\"\n  - text: Adresse e-mail\n  - textbox \"Adresse e-mail\"\n  - text: Mot de passe\n  - textbox \"Mot de passe\"\n  - button \"Se connecter\"\n  - paragraph:\n    - link \"Mot de passe oublié ?\":\n      - /url: /mot-de-passe-oublie\n  - paragraph:\n    - text: Propriétaire bailleur ?\n    - link \"Ouvrir mon espace\":\n      - /url: /inscription\n  - paragraph:\n    - text: Artisan ?\n    - link \"Inscrire mon entreprise\":\n      - /url: /artisan/inscription\n- alert"
+  },
+  {
+    "label": "connexion-390",
+    "chemin": "/connexion",
+    "zoom": 1,
+    "vue": {
+      "largeur": 390,
+      "contenu": 390,
+      "hauteur": 844,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.",
+          "px": "14px",
+          "lignes": "22.75px"
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Propriétaire bailleur ? Ouvrir mon espace",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Artisan ? Inscrire mon entreprise",
+          "px": "14px",
+          "lignes": "20px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Gerimmo — accueil",
+          "largeur": 96,
+          "hauteur": 65
+        },
+        {
+          "texte": "Se connecter",
+          "largeur": 306,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mot de passe oublié ?",
+          "largeur": 136,
+          "hauteur": 44
+        },
+        {
+          "texte": "Ouvrir mon espace",
+          "largeur": 118,
+          "hauteur": 44
+        },
+        {
+          "texte": "Inscrire mon entreprise",
+          "largeur": 144,
+          "hauteur": 44
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Connexion"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 26,
+      "aRevoir": [],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "Mot de passe oublié ?",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Ouvrir mon espace",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Inscrire mon entreprise",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "",
+        "etiquette": "NEXTJS-PORTAL",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "Gerimmo — accueil",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "email",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "mot-de-passe",
+        "etiquette": "INPUT",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- main:\n  - link \"Gerimmo — accueil\":\n    - /url: /\n    - img \"Gerimmo — L’immobilier en confiance\"\n  - heading \"Connexion\" [level=1]\n  - paragraph: \"Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.\"\n  - text: Adresse e-mail\n  - textbox \"Adresse e-mail\"\n  - text: Mot de passe\n  - textbox \"Mot de passe\"\n  - button \"Se connecter\"\n  - paragraph:\n    - link \"Mot de passe oublié ?\":\n      - /url: /mot-de-passe-oublie\n  - paragraph:\n    - text: Propriétaire bailleur ?\n    - link \"Ouvrir mon espace\":\n      - /url: /inscription\n  - paragraph:\n    - text: Artisan ?\n    - link \"Inscrire mon entreprise\":\n      - /url: /artisan/inscription\n- alert"
+  },
+  {
+    "label": "connexion-zoom-200",
+    "chemin": "/connexion",
+    "zoom": 2,
+    "vue": {
+      "largeur": 720,
+      "contenu": 720,
+      "hauteur": 450,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.",
+          "px": "14px",
+          "lignes": "22.75px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Gerimmo — accueil",
+          "largeur": 120,
+          "hauteur": 84
+        },
+        {
+          "texte": "Se connecter",
+          "largeur": 282,
+          "hauteur": 44
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Connexion"
+        ]
+      ]
+    },
+    "clavier": [
+      {
+        "texte": "Se connecter",
+        "etiquette": "BUTTON",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mot de passe oublié ?",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Ouvrir mon espace",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Inscrire mon entreprise",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "",
+        "etiquette": "NEXTJS-PORTAL",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "La gestion locative, tenue au carré.Baux, quittances, régularisations, rapports de gestion et interv",
+        "etiquette": "BODY",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "Gerimmo — accueil",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- main:\n  - link \"Gerimmo — accueil\":\n    - /url: /\n    - img \"Gerimmo — L’immobilier en confiance\"\n  - heading \"Connexion\" [level=1]\n  - paragraph: \"Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace.\"\n  - text: Adresse e-mail\n  - textbox \"Adresse e-mail\"\n  - text: Mot de passe\n  - textbox \"Mot de passe\"\n  - button \"Se connecter\"\n  - paragraph:\n    - link \"Mot de passe oublié ?\":\n      - /url: /mot-de-passe-oublie\n  - paragraph:\n    - text: Propriétaire bailleur ?\n    - link \"Ouvrir mon espace\":\n      - /url: /inscription\n  - paragraph:\n    - text: Artisan ?\n    - link \"Inscrire mon entreprise\":\n      - /url: /artisan/inscription\n- alert"
+  },
+  {
+    "label": "locataire-accueil-1440",
+    "chemin": "/locataire/c14c3187-1258-4e58-8822-368c6007e3fa",
+    "zoom": 1,
+    "vue": {
+      "largeur": 1440,
+      "contenu": 1440,
+      "hauteur": 900,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "mardi 1 décembre 2026",
+          "px": "12px",
+          "lignes": "16px"
+        },
+        {
+          "texte": "Vos prochaines actions, puis le suivi de votre logement et de vos paiements.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "18 rue des Acacias, 75012 Paris",
+          "px": "20px",
+          "lignes": "28px"
+        },
+        {
+          "texte": "E2E Lot 1 · 45 m² · 2 pièces",
+          "px": "13px",
+          "lignes": "20.8px"
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes paiements›",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la durée du bail — une photo lisible suffit.Déposer›",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "Une difficulté de paiement ? Écrivez à votre gestionnaire : une solution se trouve toujours plus tôt que tard.",
+          "px": "14px",
+          "lignes": "20px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Accueil",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mon logement",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes documents: 1 élément à traiter1",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes paiements",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes demandes: 2 éléments à traiter2",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mon gestionnaire",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Les règles à connaître",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Questions fréquentes",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Aide et retours",
+          "largeur": 245,
+          "hauteur": 44
+        },
+        {
+          "texte": "Locataire E2ELEMon compte — ouvrir le menu",
+          "largeur": 128,
+          "hauteur": 44
+        },
+        {
+          "texte": "Choisir",
+          "largeur": 80,
+          "hauteur": 44
+        },
+        {
+          "texte": "Voir les détails →",
+          "largeur": 140,
+          "hauteur": 44
+        },
+        {
+          "texte": "Consulter mon bail signé",
+          "largeur": 184,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes documents",
+          "largeur": 132,
+          "hauteur": 44
+        },
+        {
+          "texte": "Écrire à mon gestionnaire",
+          "largeur": 188,
+          "hauteur": 44
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes",
+          "largeur": 1079,
+          "hauteur": 67
+        },
+        {
+          "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la dur",
+          "largeur": 1079,
+          "hauteur": 67
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Bonjour E2E,"
+        ],
+        [
+          "H2",
+          "À faire en priorité"
+        ],
+        [
+          "H2",
+          "Ce qui vous attend"
+        ],
+        [
+          "H2",
+          "Mon gestionnaire"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 26,
+      "aRevoir": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "",
+        "etiquette": "NEXTJS-PORTAL",
+        "focusVisible": false,
+        "outline": "none"
+      },
+      {
+        "texte": "Aller au contenu",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "— Accueil de mon espace",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Accueil",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mon logement",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mes documents: 1 élément à traiter1",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mes paiements",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- alert\n- link \"Aller au contenu\":\n  - /url: \"#contenu-espace\"\n- complementary:\n  - link \"Gerimmo — L’immobilier en confiance — Accueil de mon espace\":\n    - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - img \"Gerimmo — L’immobilier en confiance\"\n    - text: — Accueil de mon espace\n  - text: Espace locataire\n  - navigation \"Mon espace\":\n    - link \"Accueil\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - link \"Mon logement\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/logement\n    - 'link \"Mes documents : 1 élément à traiter\"':\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/documents\n    - link \"Mes paiements\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/loyers\n    - 'link \"Mes demandes : 2 éléments à traiter\"':\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/demandes\n    - link \"Mon gestionnaire\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/contact\n    - link \"Les règles à connaître\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/regles\n    - link \"Questions fréquentes\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/faq\n    - link \"Aide et retours\":\n      - /url: /assistance?ecran=%2Flocataire%2F%5Bdossier%5D&action=navigation&retour=%2Flocataire%2Fc14c3187-1258-4e58-8822-368c6007e3fa\n- banner:\n  - link \"Urgence\":"
+  },
+  {
+    "label": "locataire-accueil-1024",
+    "chemin": "/locataire/c14c3187-1258-4e58-8822-368c6007e3fa",
+    "zoom": 1,
+    "vue": {
+      "largeur": 1024,
+      "contenu": 1024,
+      "hauteur": 900,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "mardi 1 décembre 2026",
+          "px": "12px",
+          "lignes": "16px"
+        },
+        {
+          "texte": "Vos prochaines actions, puis le suivi de votre logement et de vos paiements.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "18 rue des Acacias, 75012 Paris",
+          "px": "20px",
+          "lignes": "28px"
+        },
+        {
+          "texte": "E2E Lot 1 · 45 m² · 2 pièces",
+          "px": "13px",
+          "lignes": "20.8px"
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes paiements›",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la durée du bail — une photo lisible suffit.Déposer›",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "Une difficulté de paiement ? Écrivez à votre gestionnaire : une solution se trouve toujours plus tôt que tard.",
+          "px": "14px",
+          "lignes": "20px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Accueil",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mon logement",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes documents: 1 élément à traiter1",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes paiements",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes demandes: 2 éléments à traiter2",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mon gestionnaire",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Les règles à connaître",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Questions fréquentes",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Aide et retours",
+          "largeur": 202,
+          "hauteur": 44
+        },
+        {
+          "texte": "Locataire E2ELEMon compte — ouvrir le menu",
+          "largeur": 128,
+          "hauteur": 44
+        },
+        {
+          "texte": "Choisir",
+          "largeur": 80,
+          "hauteur": 44
+        },
+        {
+          "texte": "Voir les détails →",
+          "largeur": 140,
+          "hauteur": 44
+        },
+        {
+          "texte": "Consulter mon bail signé",
+          "largeur": 184,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes documents",
+          "largeur": 132,
+          "hauteur": 44
+        },
+        {
+          "texte": "Écrire à mon gestionnaire",
+          "largeur": 188,
+          "hauteur": 44
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes",
+          "largeur": 734,
+          "hauteur": 67
+        },
+        {
+          "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la dur",
+          "largeur": 734,
+          "hauteur": 67
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Bonjour E2E,"
+        ],
+        [
+          "H2",
+          "À faire en priorité"
+        ],
+        [
+          "H2",
+          "Ce qui vous attend"
+        ],
+        [
+          "H2",
+          "Mon gestionnaire"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 26,
+      "aRevoir": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "Mes demandes: 2 éléments à traiter2",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mon gestionnaire",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Les règles à connaître",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Questions fréquentes",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Aide et retours",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Urgence",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Locataire E2ELEMon compte — ouvrir le menu",
+        "etiquette": "BUTTON",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- alert\n- link \"Aller au contenu\":\n  - /url: \"#contenu-espace\"\n- complementary:\n  - link \"Gerimmo — L’immobilier en confiance — Accueil de mon espace\":\n    - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - img \"Gerimmo — L’immobilier en confiance\"\n    - text: — Accueil de mon espace\n  - text: Espace locataire\n  - navigation \"Mon espace\":\n    - link \"Accueil\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - link \"Mon logement\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/logement\n    - 'link \"Mes documents : 1 élément à traiter\"':\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/documents\n    - link \"Mes paiements\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/loyers\n    - 'link \"Mes demandes : 2 éléments à traiter\"':\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/demandes\n    - link \"Mon gestionnaire\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/contact\n    - link \"Les règles à connaître\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/regles\n    - link \"Questions fréquentes\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/faq\n    - link \"Aide et retours\":\n      - /url: /assistance?ecran=%2Flocataire%2F%5Bdossier%5D&action=navigation&retour=%2Flocataire%2Fc14c3187-1258-4e58-8822-368c6007e3fa\n- banner:\n  - link \"Urgence\":"
+  },
+  {
+    "label": "locataire-accueil-768",
+    "chemin": "/locataire/c14c3187-1258-4e58-8822-368c6007e3fa",
+    "zoom": 1,
+    "vue": {
+      "largeur": 768,
+      "contenu": 768,
+      "hauteur": 900,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "mardi 1 décembre 2026",
+          "px": "12px",
+          "lignes": "16px"
+        },
+        {
+          "texte": "Vos prochaines actions, puis le suivi de votre logement et de vos paiements.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "18 rue des Acacias, 75012 Paris",
+          "px": "20px",
+          "lignes": "28px"
+        },
+        {
+          "texte": "E2E Lot 1 · 45 m² · 2 pièces",
+          "px": "13px",
+          "lignes": "20.8px"
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes paiements›",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la durée du bail — une photo lisible suffit.Déposer›",
+          "px": "15px",
+          "lignes": "24px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Accueil",
+          "largeur": 68,
+          "hauteur": 50
+        },
+        {
+          "texte": "Mon logement",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Mes documents: 1 élément à traiter1",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Mes paiements",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Mes demandes: 2 éléments à traiter2",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Mon gestionnaire",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Les règles à connaître",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Questions fréquentes",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Aide et retours",
+          "largeur": 68,
+          "hauteur": 62
+        },
+        {
+          "texte": "Locataire E2ELEMon compte — ouvrir le menu",
+          "largeur": 128,
+          "hauteur": 44
+        },
+        {
+          "texte": "Choisir",
+          "largeur": 80,
+          "hauteur": 44
+        },
+        {
+          "texte": "Voir les détails →",
+          "largeur": 140,
+          "hauteur": 44
+        },
+        {
+          "texte": "Consulter mon bail signé",
+          "largeur": 184,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes documents",
+          "largeur": 132,
+          "hauteur": 44
+        },
+        {
+          "texte": "Écrire à mon gestionnaire",
+          "largeur": 188,
+          "hauteur": 44
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes",
+          "largeur": 634,
+          "hauteur": 67
+        },
+        {
+          "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la dur",
+          "largeur": 634,
+          "hauteur": 86
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Bonjour E2E,"
+        ],
+        [
+          "H2",
+          "À faire en priorité"
+        ],
+        [
+          "H2",
+          "Ce qui vous attend"
+        ],
+        [
+          "H2",
+          "Mon gestionnaire"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 26,
+      "aRevoir": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "Choisir",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Voir les détails →",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Consulter mon bail signé",
+        "etiquette": "BUTTON",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Mes documents",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Écrire à mon gestionnaire",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes paie",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Votre attestation d'assurance manqueL'assurance habitation est obligatoire pendant toute la durée du",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      }
+    ],
+    "a11yArbre": "- alert\n- link \"Aller au contenu\":\n  - /url: \"#contenu-espace\"\n- complementary:\n  - link \"Gerimmo — L’immobilier en confiance — Accueil de mon espace\":\n    - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - img \"Gerimmo — L’immobilier en confiance\"\n    - text: — Accueil de mon espace\n  - navigation \"Mon espace\":\n    - link \"Accueil\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - link \"Mon logement\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/logement\n    - 'link \"Mes documents : 1 élément à traiter\"':\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/documents\n    - link \"Mes paiements\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/loyers\n    - 'link \"Mes demandes : 2 éléments à traiter\"':\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/demandes\n    - link \"Mon gestionnaire\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/contact\n    - link \"Les règles à connaître\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/regles\n    - link \"Questions fréquentes\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/faq\n    - link \"Aide et retours\":\n      - /url: /assistance?ecran=%2Flocataire%2F%5Bdossier%5D&action=navigation&retour=%2Flocataire%2Fc14c3187-1258-4e58-8822-368c6007e3fa\n- banner:\n  - link \"Urgence\":\n    - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/incident#consignes-urgence"
+  },
+  {
+    "label": "locataire-accueil-390",
+    "chemin": "/locataire/c14c3187-1258-4e58-8822-368c6007e3fa",
+    "zoom": 1,
+    "vue": {
+      "largeur": 390,
+      "contenu": 390,
+      "hauteur": 844,
+      "prefReduction": true,
+      "prose": [
+        {
+          "texte": "mardi 1 décembre 2026",
+          "px": "12px",
+          "lignes": "16px"
+        },
+        {
+          "texte": "Vos prochaines actions, puis le suivi de votre logement et de vos paiements.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "Un rendez-vous attend votre choix",
+          "px": "15px",
+          "lignes": "24px"
+        },
+        {
+          "texte": "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+          "px": "14px",
+          "lignes": "20px"
+        },
+        {
+          "texte": "18 rue des Acacias, 75012 Paris",
+          "px": "20px",
+          "lignes": "28px"
+        },
+        {
+          "texte": "E2E Lot 1 · 45 m² · 2 pièces",
+          "px": "13px",
+          "lignes": "20.8px"
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes paiements›",
+          "px": "15px",
+          "lignes": "24px"
+        }
+      ],
+      "boutons": [
+        {
+          "texte": "Accueil",
+          "largeur": 78,
+          "hauteur": 56
+        },
+        {
+          "texte": "Documents1 — Mes documents — 1 élément à traiter",
+          "largeur": 78,
+          "hauteur": 56
+        },
+        {
+          "texte": "Paiements — Mes paiements",
+          "largeur": 78,
+          "hauteur": 56
+        },
+        {
+          "texte": "Demandes2 — Mes demandes — 2 éléments à traiter",
+          "largeur": 78,
+          "hauteur": 56
+        },
+        {
+          "texte": "Locataire E2ELEMon compte — ouvrir le menu",
+          "largeur": 38,
+          "hauteur": 44
+        },
+        {
+          "texte": "Choisir",
+          "largeur": 80,
+          "hauteur": 44
+        },
+        {
+          "texte": "Voir les détails →",
+          "largeur": 140,
+          "hauteur": 44
+        },
+        {
+          "texte": "Consulter mon bail signé",
+          "largeur": 184,
+          "hauteur": 44
+        },
+        {
+          "texte": "Mes documents",
+          "largeur": 132,
+          "hauteur": 44
+        },
+        {
+          "texte": "Écrire à mon gestionnaire",
+          "largeur": 188,
+          "hauteur": 44
+        },
+        {
+          "texte": "Loyer de novembre 2026 à réglerIl reste 400,00 € à régler par virement à votre gestionnaire.Mes",
+          "largeur": 356,
+          "hauteur": 107
+        }
+      ],
+      "titres": [
+        [
+          "H1",
+          "Bonjour E2E,"
+        ],
+        [
+          "H2",
+          "À faire en priorité"
+        ],
+        [
+          "H2",
+          "Ce qui vous attend"
+        ],
+        [
+          "H2",
+          "Mon gestionnaire"
+        ]
+      ]
+    },
+    "axe": {
+      "passes": 25,
+      "aRevoir": [],
+      "violations": []
+    },
+    "clavier": [
+      {
+        "texte": "Voir mes paiements →",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Voir mes documents →",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Signaler un problème →",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Suivre mes demandes (2) →",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "agent.alpha@example.com",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "Écrire",
+        "etiquette": "A",
+        "focusVisible": true,
+        "outline": "solid"
+      },
+      {
+        "texte": "",
+        "etiquette": "NEXTJS-PORTAL",
+        "focusVisible": false,
+        "outline": "none"
+      }
+    ],
+    "a11yArbre": "- alert\n- link \"Aller au contenu\":\n  - /url: \"#contenu-espace\"\n- complementary:\n  - link \"Gerimmo — L’immobilier en confiance — Accueil de mon espace\":\n    - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - img \"Gerimmo — L’immobilier en confiance\"\n    - text: — Accueil de mon espace\n  - navigation \"Mon espace (téléphone)\":\n    - link \"Accueil\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa\n    - link \"Documents 1 — Mes documents — 1 élément à traiter\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/documents\n    - link \"Paiements — Mes paiements\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/loyers\n    - link \"Demandes 2 — Mes demandes — 2 éléments à traiter\":\n      - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/demandes\n    - button \"Menu\"\n- banner:\n  - link \"Urgence\":\n    - /url: /locataire/c14c3187-1258-4e58-8822-368c6007e3fa/incident#consignes-urgence\n  - button \"LE Mon compte — ouvrir le menu\"\n- main:\n  - paragraph: mardi 1 décembre 2026\n  - heading \"Bonjour E2E,\" [level=1]\n  - paragraph: Vos prochaines actions, puis le suivi de votre logement et de vos paiements.\n  - region \"À faire en priorité\":\n    - heading \"À faire en priorité\" [level=2]\n    - paragraph: Un rendez-vous attend votre choix\n    - paragraph: L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée."
+  }
+]

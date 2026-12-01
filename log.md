@@ -8790,3 +8790,161 @@ cahier V3 et le wiki (sans autre document). La décision la plus récente l'empo
 ## [2026-11-30] maintenance | Aide au logement et périodes de loyer (#367)
 
 Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mois couvert par l’aide CAF ou MSA et le sort du reliquat si le terme est réduit ou cesse d’être dû. Le reçu et la quittance appliquent la même règle.
+
+## [2026-11-30] decision | « Fusionne la 380 » — PR #380 fusionnée
+
+- PR #380 (formulations corrigées d'après les réponses du juriste et de l'expert-comptable) fusionnée dans `main` en un
+  seul commit (`e1469460`), contrôle automatique vert au premier passage sur sa tête `a8e6d985`. Aucune migration ; rien
+  n'est publié.
+- La branche de travail repart de `main`.
+
+## [2026-11-30] decision | « Concernant les décisions, fais ce que tu me conseils »
+
+- Retenu, d'après les conseils donnés : refus gardé pour la révision d'un logement F ou G à bail ancien ; meublé au réel
+  à 360 jours par défaut avec convention enregistrée (à coder, une migration) ; fin d'engagement d'un époux ou partenaire
+  à prévoir sans urgence ; dossier de revue à préparer pour un avocat et un expert-comptable ; pas de vérification
+  automatique des DPE pour l'instant. Détail : `DECISIONS-2026-11-24.md`.
+
+## [2026-11-30] dev | Meublé au réel : 360 jours par défaut, décompte enregistré par détenteur
+
+- Décision du dirigeant du jour, après la réponse de l'expert-comptable. Migration `20261130120000_lmnp_convention_jours`
+  (table versionnée, fonction d'écriture, retour arrière qui ferme l'écriture sans rien effacer) ; manifeste et registre
+  des retours à jour (582 migrations).
+- L'écran et l'export lisent le décompte enregistré ; sans enregistrement, 360 jours, dit comme un défaut ; le paramètre
+  de l'adresse ne décide plus ; lecture impossible : aucun montant.
+- Tests : 9 en base (versions, trace, droits, autre espace, abonnement fermé, anonyme, retour et rejeu), 4 de l'action,
+  5 de l'écran et de l'export ; chaîne des retours rejouée sur la base historique.
+- Pages : [[Location meublée au réel (LMNP)]], [[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]].
+- Vérifications du décompte des jours (30/11) : suite complète aux réglages du contrôle automatique, 17 182 tests réussis,
+  quatre fichiers en échec propres au banc local (`lot2-auth-reel`, `fichier-signe-navigateur`, deux `ux-*-navigateur`) ;
+  11 mutations du code et 10 de la migration, toutes détectées (deux tests complétés pour cela) ; concurrence : deux
+  enregistrements simultanés, ni doublon ni erreur ; navigateur : 26 points sur 26 (téléphone 390 px, ordinateur 1440 px).
+  La relecture indépendante lancée en parallèle a été interrompue : elle n'a pas eu lieu.
+
+## [2026-11-30] query  | Dossier de revue pour un avocat et un expert-comptable (aides fiscales)
+
+- Demandé par la décision du jour (« fais ce que tu me conseils », point 4). Livrable :
+  `livrables/revue-professionnels-20261130/` — `DOSSIER-REVUE.md` et sa version PDF (9 pages), deux fiches d'exemple
+  produites par le moteur réel sur les données fictives des tests (2044 et SCI, six pages chacune), un export du meublé,
+  trois captures d'écran.
+- Contenu : ce que l'utilisateur choisit, ce que le logiciel fait seul, ce qu'il refuse, ce qu'il produit, pour la fiche
+  2044, la fiche SCI et le meublé au réel ; le simulateur public ; dix endroits où le logiciel décide, compare ou
+  oriente ; sept questions à l'avocat, huit à l'expert-comptable.
+- Relevé en préparant le dossier : le simulateur public affiche un verdict « Réel plus avantageux » ou « Micro-BIC plus
+  avantageux », avec l'économie d'impôt — point soumis à l'avocat (question A3), rien n'est changé.
+- L'inventaire a été fait par lecture directe du code ; l'agent de lecture lancé pour cela a été interrompu.
+- Contrôle automatique de `main` après la fusion de la PR #380 (`e1469460`, run 46412272795) : **vert au premier passage**,
+  parcours navigateur compris (terminé à 12 h 40 UTC).
+
+## [2026-11-30] audit | Sixième relecture — PR #367 (CAF) de Codex, tête `b2dd6893`
+
+- Le dirigeant a écrit « Reprend ». Reprise de la relecture indépendante interrompue du décompte des jours du meublé, et
+  relecture de la PR #367, que Codex venait de mettre à jour.
+- PR #367 : reprise sur `main`, contrôle automatique vert, plus de conflit. Les deux points demandés à la cinquième
+  relecture sont corrigés et gardés par des tests (cinq altérations volontaires détectées). Base neuve : 582 migrations,
+  315 tests verts. Verdict : fusionnable ; quatre points restent ouverts sans bloquer.
+- PR #378 : inchangée, toujours non fusionnable.
+- Détail : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Sixième relecture ».
+
+## [2026-11-30] audit | Relecture indépendante du décompte des jours du meublé — corrections
+
+- Reprise de la relecture interrompue (« Reprend »). Verdict : à corriger. Base, droits, migration et retour tenus.
+- Défaut corrigé : la confirmation n'apparaissait jamais après un enregistrement réel (le formulaire était remonté) ; le
+  formulaire reste monté par personne, seul le sélecteur se remonte.
+- Tests ajoutés : tous les rôles autres que le propriétaire direct ; supervision (écriture refusée par la garde de la
+  table) ; verrou propre à la personne ; version retirée du registre par le retour ; jour de Paris ; année de 360 jours aux
+  fins de mois, en février, à la sortie. Cinq altérations que la relecture disait non détectées le sont désormais.
+- Textes rendus exacts (ce que change un changement de décompte ; « appliqué par défaut ») ; l'export dit « par défaut,
+  non enregistré » ; « décompte inchangé » quand rien n'est écrit ; plus de défaut silencieux dans le calcul ;
+  `sansJargon` ne laisse plus passer « permission denied » ni « statement timeout ».
+- Laissé à l'expert-comptable : la fin de février en 360 jours (dossier de revue, question C3).
+- Essai dans un vrai navigateur après ces corrections (application construite, téléphone 390 px puis ordinateur 1440 px) :
+  34 points sur 34, dont la confirmation affichée et gardée après un enregistrement réel, le message « décompte
+  inchangé », le sélecteur qui reprend le décompte enregistré et l'export « par défaut, non enregistré ».
+- Suite complète aux réglages du contrôle automatique après ces corrections : 17 188 tests réussis. Cinq fichiers en
+  échec : les quatre du banc local, et `exercice-restauration`, qui échoue sur la base locale déjà utilisée par la série
+  précédente (ligne orpheline laissée par un autre test) et passe, 3 sur 3, sur une base neuve.
+
+## [2026-11-30] audit | Sixième relecture — PR #378 (suites locataire) de Codex, tête `924e27cc`
+
+- Compte rendu de Codex : les deux PR à jour sur `main` (`e1469460`), contrôles verts ; la #378 est empilée sur la #367.
+- PR #378 : relecture indépendante sur des bases à part, puis vérification des deux défauts dans le code et les écrans
+  rendus. Verdict : non fusionnable en l'état. À corriger : l'attestation de bon paiement sort alors qu'un terme impayé
+  est « à vérifier » ; le plan de paiement du bail quitté affiche un montant non borné (2 560 € contre 1 280 €).
+- À traiter dans le même passage : « Impayé » affiché pour un acompte versé avant l'échéance (locataire ordinaire) ;
+  demande de plan incohérente à deux baux ; tests de droit manquants (20 altérations détectées sur 37) ; retour arrière.
+- Tenu : base, droits, migration rejouable et retour ; constats 1, 2 et 5 corrigés ; aucun test affaibli.
+- PR #367 (`b2dd6893`) : toujours fusionnable.
+- Essai d'intégration : fusion « squash » seule autorisée, donc la #378 sera en conflit sur trois fichiers après la
+  fusion de la #367 ; `main` + #367 + #378 : 583 migrations, registre des retours à 59 ; avec la branche du décompte des
+  jours : 584 migrations, 17 247 tests réussis, quatre fichiers en échec propres au banc local.
+- Détail et message pour Codex : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Sixième relecture — PR #378 ».
+
+## [2026-11-30] decision | « Fusionner la 367 » — PR #367 fusionnée
+
+- PR #367 (aide au logement : versements CAF ou MSA rattachés à leur mois, reçu, signalement des impayés) fusionnée dans
+  `main` en un seul commit (`23abc6c9`), à sa tête relue `b2dd6893`. Migration `20261129102500_mois_versement_caf` à
+  appliquer à la publication ; rien n'est publié.
+- Conséquence attendue : la PR #378, bâtie dessus, passe en conflit sur trois fichiers ; Codex la reprend avec les
+  corrections de la sixième relecture.
+
+## [2026-11-30] decision | « Ouvre une pr » — décompte des jours du meublé
+
+- Branche de travail remise à jour sur `main` (`23abc6c9`) : 583 migrations, `20261130120000_lmnp_convention_jours` en
+  dernier ; le registre des retours du lot passe à 59 (test `retours-lot-publication-registre`).
+- PR ouverte : année de 360 jours par défaut et décompte enregistré par détenteur, dossier de revue pour l'avocat et
+  l'expert-comptable, relectures des PR de Codex consignées.
+
+## [2026-11-30] decision | « Utilise les crédit restant pour faire un audit ou corriger !! »
+
+- Contrôles de `main` après la fusion de la PR #367 (`23abc6c9`) et de la PR #381 (premier passage, `10beb809`) : verts.
+- Audit lancé sur la branche de la PR #381 : appels à la base, droits, formulaires, clé de service, gestes jamais
+  essayés, cohérence des montants du propriétaire, santé du wiki. Compte rendu :
+  `livrables/AUDIT-2026-11-30-appels-gestes-coherence.md`.
+- Test permanent ajouté : `app/tests/appels-base-schema.test.ts` (chaque appel de `src/` comparé au schéma réel).
+- 64 gestes jamais cités par un test ni un parcours appelés pour de vrai : tous fonctionnent ; 21 défauts figés par des
+  tests « échec attendu » (4 importants, dont une écriture possible entre deux espaces, sans effet en production où la
+  table est vide).
+- Corrigé : condition du DPE de départ pour le déficit foncier relevé ; terme payé en partie et échu traité comme en
+  retard ; agenda et terme « non dû » ; avis d'échéance refusé après un décompte finalisé.
+- En cours : baux clôturés absents des vues mensuelles ; garde-fous des gestes ; essai des gestes de la console.
+
+## [2026-11-30] audit | Gestes, cohérence des montants : corrections et vérification finale
+
+- 87 des 89 gestes jamais cités sont maintenant appelés pour de vrai par des tests (306 tests) ; console de direction :
+  aucune garde absente ni contournable (huit profils essayés).
+- Corrigés : 18 des 28 défauts des gestes (dont l'écriture possible entre deux espaces, le retrait d'un encaissement du
+  dépôt après un décompte finalisé, le nouveau bilan d'une fermeture de compte sans trace) et 4 des 5 défauts importants
+  de cohérence (baux clôturés absents des vues mensuelles, terme partiel échu, agenda, avis après décompte).
+- Deux migrations de plus : `20261130130000` (vues mensuelles) et `20261130140000` (garde-fous), avec leurs retours ;
+  manifeste à 585, registre des retours du lot à 61.
+- Restent ouverts, consignés dans le compte rendu : 10 défauts mineurs ou de palier 2 ; la ventilation fiscale d'un loyer
+  encaissé avant son terme (question C9 à l'expert-comptable) ; six points à trancher.
+- Contrôles automatiques : plusieurs versions intermédiaires ont échoué (typage d'un fichier de test, migration non
+  inscrite au manifeste, tests « échec attendu » pendant leur conversion) ; causes lues et corrigées une à une.
+- Vérification sur une base reconstruite de zéro : 574 tests des fichiers de l'audit et des corrections, tous verts.
+
+## [2026-11-30] audit | Septième relecture — PR #378 (suites locataire) de Codex, tête `03f265c5`
+
+- Compte rendu de Codex : PR reprise sur `main` (`23abc6c9`), contrôle automatique vert au premier passage.
+- Verdict : fusionnable. Les six demandes de la sixième relecture sont traitées (cinq corrigées, les tests en partie).
+- À corriger avant la publication : plan de paiement d'un ancien bail masqué même pour son seul titulaire (régression par
+  rapport à `main`) ; « ✓ À jour » sur l'accueil à côté d'un montant à vérifier ; cinq tests manquants.
+- Contrôle de la PR #381 : un test de performance échouait sur PostgreSQL 18 (version du contrôle automatique) ;
+  requête réécrite, vérifiée sur un PostgreSQL 18 local.
+- Détail : `livrables/CORRECTIONS-CODEX-2026-11-28.md`, « Septième relecture ».
+
+## [2026-11-30] decision | « Fusionnel » puis « Continue » — PR #378 fusionnée
+
+- PR #378 (suites locataire) fusionnée dans `main` en un seul commit (`19b89bd5`), à sa tête relue `03f265c5`. Appel
+  interrompu par le dirigeant pendant son exécution, fusion constatée faite ; « Continue » ensuite. Rien n'est publié.
+- Branche de la PR #381 remise à jour sur `main` : 586 migrations, `20261129210823` avant les trois migrations du 30/11 ;
+  registre des retours du lot à 62.
+
+## [2026-11-30] dev | Corrections de la septième relecture de la PR #378, dans la PR #381
+
+- Plan de paiement d'un ancien bail de nouveau lu par son seul titulaire (migration `20261130150000`, retour préparé) ;
+  « ✓ À jour » retiré de l'accueil à côté d'un montant à vérifier ; sept tests ajoutés (attestation, accueil, fenêtre,
+  droits après retour, terme soldé hors engagement).
+- Manifeste à 587, registre des retours du lot à 63. Vérifié sur une base neuve sous PostgreSQL 16 et 18 (version du
+  contrôle automatique) : 213 tests clés verts sur 18, 1 082 tests liés verts sur 16.

@@ -8,14 +8,14 @@ import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { QuittancementMois } from "@/app/agence/[orgId]/comptabilite/quittancement-mois";
-import { marquerPlansApurement } from "@/lib/quittancement-du-mois";
+import { marquerPlansApurement, marquerRetards } from "@/lib/quittancement-du-mois";
 import { RecapitulatifFiscal } from "@/components/recapitulatif-fiscal";
 import { lireLivreFinances, resumerLivre, type EcritureFinances } from "@/lib/finances";
 import { NavigationFinances, FiltresFinances, OutilsComptables } from "@/components/navigation-finances";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireSelectionLoyers, lireSuiviMensuelLoyers } from "@/lib/suivi-mensuel-loyers";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
-import { ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { estReprisAuDecompte, resteReprisAuDecompte, ventilerLoyers } from "@/lib/loyers-parc-mois";
 
 export async function PageFinances({ orgId, recherche }: {
   orgId: string; recherche: Record<string, string | string[] | undefined>;
@@ -37,7 +37,7 @@ export async function PageFinances({ orgId, recherche }: {
   // Phase 3, lot 44 (reprise, C65) : le tableau du mois en cours invitait à « Relancer sur le bail » un terme impayé sous
   // plan d'apurement en cours (relances suspendues) : ses termes non couverts portent l'état du plan de leur bail.
   const lignesDuMois = mois === actuel.slice(0, 7) && totaux
-    ? await marquerPlansApurement(supabase, orgId, lignes) : lignes;
+    ? await marquerRetards(supabase, await marquerPlansApurement(supabase, orgId, lignes)) : lignes;
   // Une dépense commune d’un bâtiment mixte peut devoir être vérifiée. La
   // ventilation contrôle ensuite la détention de TOUS ses lots à la date de l’écriture.
   const biensDuLivre = entite
@@ -51,6 +51,9 @@ export async function PageFinances({ orgId, recherche }: {
   const resume = entiteId ? { lignes: titulaire?.ecritures ?? [], recettes: (titulaire?.recettes ?? 0)/100, depenses: (titulaire?.depenses ?? 0)/100 } : livreDuPerimetre;
   const ventilation = !entiteId && !bien ? groupes : null;
   const bouton = buttonVariants({ variant: "outline", size: "sm" });
+  // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Le reste d'un terme repris au décompte
+  // de départ reste compté dans « Reste dû » (l'historique du mois ne change pas), et l'écran le dit.
+  const resteRepris = totaux ? resteReprisAuDecompte(lignes) : null;
   return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
     <div className="entete-page gap-3"><div><TitreEcran rubrique="finances">Finances</TitreEcran><p className="mt-2 text-sm text-muted-foreground">Ce qui est attendu, ce qui est reçu et ce que vous dépensez.</p></div><Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link></div>
     <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
@@ -84,6 +87,7 @@ export async function PageFinances({ orgId, recherche }: {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
       {!totaux ? <p role="alert" className="err">Impossible de lire les loyers de cette période.</p> : <>
         <MontantsDuLoyer montants={totaux} />
+        {!!resteRepris && <p className="text-sm" data-repris-au-decompte>Dont {eur(resteRepris)} repris au décompte de départ : ce reste n’est plus réclamé comme loyer.</p>}
         <p className="text-xs text-muted-foreground">Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part.</p>
         {lignes.length > 0 && <details id="detail-total-loyers" open={recherche.detail === "1" || undefined} className="scroll-mt-28 rounded-lg border border-border p-3">
           <summary className="min-h-11 cursor-pointer content-center font-medium">D’où vient ce total ?</summary>
@@ -92,7 +96,8 @@ export async function PageFinances({ orgId, recherche }: {
               const montants = ventilerLoyers([l]);
               return montants && <li key={l.appel_id} className="space-y-2 py-3">
                 <p className="font-medium">{l.lot_nom} · {l.locataire ?? "Locataire non renseigné"}</p>
-                <MontantsDuLoyer montants={montants} />
+                <MontantsDuLoyer montants={montants} enDecompte={estReprisAuDecompte(l)} />
+                {estReprisAuDecompte(l) && <p className="text-sm text-muted-foreground">Repris au décompte : ce loyer a été pris en compte dans le décompte de départ du bail.</p>}
                 <div className="flex flex-wrap gap-x-4 text-sm">
                   <Link className="inline-flex min-h-11 items-center underline" href={`${base}/baux/${l.bail_id}#versements-loyers`}>Consulter les règlements du bail</Link>
                   {l.quittance_id && <Link className="inline-flex min-h-11 items-center underline" href={`/quittance/${l.quittance_id}`}>{l.est_quittance ? "Quittance" : "Reçu partiel"}</Link>}

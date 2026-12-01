@@ -37,6 +37,21 @@ export function ventilerLoyers(lignes: ReadonlyArray<MontantsTerme>): MontantsLo
   return { attendu: attendu / 100, recu: recu / 100, compense: compense / 100, resteDu: (attendu - recu - compense) / 100 };
 }
 
+/**
+ * Terme « repris au décompte » : resté dû sur un bail dont le décompte de départ est finalisé (`quittancement_mois` rend
+ * alors le statut `au_decompte`, 30/11/2026). Il reste compté dans l'attendu et dans le reste dû de son mois — l'historique
+ * ne change pas —, mais il n'est plus réclamé comme loyer : aucun geste (encaissement, relance) ne lui est proposé.
+ */
+export function estReprisAuDecompte(ligne: { statut?: string | null }): boolean {
+  return ligne.statut === "au_decompte";
+}
+
+/** Le reste dû des termes repris au décompte, en euros ; `null` si un montant est illisible (jamais converti en zéro). */
+export function resteReprisAuDecompte(lignes: ReadonlyArray<MontantsTerme & { statut?: string | null }>): number | null {
+  const ventilation = ventilerLoyers(lignes.filter(estReprisAuDecompte));
+  return ventilation && ventilation.resteDu;
+}
+
 /** Projection gardée pour les tuiles historiques de l'agence et du parc. */
 export function resumerLoyersParcMois(lignes: ReadonlyArray<MontantsTerme>) {
   const ventilation = ventilerLoyers(lignes);

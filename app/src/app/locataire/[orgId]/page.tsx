@@ -110,6 +110,8 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   const retards = lignes.filter(termeLocataireARegler);
   const totalRetard = soldeDesTermesLocataire(lignes);
   const totalAVerifier = soldeDesTermesLocataire(lignes, termeSolidariteAVerifier);
+  // Même règle que « Mes paiements » : tant qu'une période de solidarité reste à vérifier, rien n'est dit « à jour ».
+  const solidariteIncertaine = lignes.some(termeSolidariteAVerifier);
   const prochaine = retards[0] ?? lignes.find(l => l.statut === "attendu");
   const mesPieces = (pieces ?? []) as {
     type: string;
@@ -564,13 +566,15 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               <>
                 <p className="v montant"><ValeurVivante valeur={enRetard ? totalRetard : resteADevoir}>{eur(enRetard ? totalRetard : resteADevoir)}</ValeurVivante></p>
                 <p className="text-xs text-muted-foreground">{enRetard && retards.length > 1 ? `${retards.length} échéances à régulariser` : moisLong(prochaine.periode)}</p>
-                <span className={`loc-tag mt-2.5 ${enRetard ? "rouge" : "vert"}`}>
-                  {prochaine.statut === "impaye"
-                    ? "En retard — régularisez vite"
-                    : prochaine.statut === "partiel"
-                      ? "Partiellement réglé"
-                      : "✓ À jour"}
-                </span>
+                {(enRetard || !solidariteIncertaine) && (
+                  <span className={`loc-tag mt-2.5 ${enRetard ? "rouge" : "vert"}`}>
+                    {prochaine.statut === "impaye"
+                      ? "En retard — régularisez vite"
+                      : prochaine.statut === "partiel"
+                        ? "Partiellement réglé"
+                        : "✓ À jour"}
+                  </span>
+                )}
               </>
             ) : eRestitution ? (
               // Sans cette lecture, « Rien à régler » pourrait cacher un décompte établi

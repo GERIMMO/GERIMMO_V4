@@ -28,7 +28,10 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 ## Amortissements
 
 - **Linéaire**, à partir de la **mise en service** ; première annuité **au prorata, en jours** (BOI-BIC-AMT-20-10,
-  § 120, § 190, § 240). Jours exacts ou année de 360 jours : **à trancher avec un expert-comptable**, réglable.
+  § 120, § 190, § 240). Jours exacts ou année de 360 jours : le texte compte le temps en jours sans fixer le
+  dénominateur ; les deux décomptes sont admis et **l'année de 360 jours est le défaut d'un nouveau plan** (réponse de
+  l'expert-comptable du 30/11, sans signature ; décision du dirigeant du même jour). Le décompte d'un plan se garde : il
+  est **enregistré par détenteur**, plus choisi à l'affichage.
 - **Le terrain ne s'amortit pas.** La ventilation terrain / construction est faite par le loueur (BOI-BIC-CHAMP-40-20,
   § 58) : Gerimmo ne propose aucun pourcentage d'office.
 - **Composants** séparés en principe (art. 15 bis ann. II CGI ; BOI-BIC-CHG-20-10-10).
@@ -86,6 +89,20 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
   l'activité, rechargement, export CSV, retrait avec confirmation. **Un défaut trouvé et corrigé** : sur téléphone, dès
   qu'une ligne figurait au registre, tout l'écran glissait de côté (le libellé « Actions » réservé aux lecteurs d'écran
   échappait au défilement du tableau). Ajout : une phrase, sur téléphone, dit que le tableau continue vers la droite.
+- **Décompte des jours enregistré** (30/11, sur la branche de travail, non publié) : migration `20261130120000`, table
+  `lmnp_conventions_jours` — une convention par détenteur, versionnée, écrite par la seule fonction
+  `enregistrer_convention_jours_lmnp`, tracée avec la convention d'avant, réservée au propriétaire direct. Sans
+  enregistrement, l'écran calcule sur 360 jours et le dit (« proposé par défaut, pas encore enregistré »). L'écran et
+  l'export lisent le même décompte ; le paramètre de l'adresse ne décide plus. Lecture impossible : aucun montant, aucun
+  export. Le retour arrière ferme l'écriture sans rien effacer. **Vérifié le 30/11** : suite complète aux réglages du
+  contrôle automatique (17 182 tests réussis ; les quatre fichiers en échec sont ceux du banc local) ; 21 mutations du
+  code et de la migration, toutes détectées après deux tests complétés ; deux enregistrements simultanés sans doublon ni
+  erreur ; essai dans un vrai navigateur, téléphone 390 px puis ordinateur 1440 px. **Relecture indépendante**, reprise
+  le 30/11 après une interruption : base, droits, migration et retour tenus ; un défaut (la confirmation n'apparaissait
+  jamais après un enregistrement réel, le formulaire étant remonté à chaque fois) et treize risques ou détails, tous
+  traités — rôles, verrou, supervision et registre du retour désormais couverts par des tests ; textes de l'écran
+  rendus exacts ; l'export dit « par défaut, non enregistré » ; plus aucun défaut silencieux dans le calcul ; un message
+  général remplace le message brut de la base si le retour est joué avant la remise du code.
 - **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033.
 
 > [!warning] Points à trancher / contradictions
@@ -97,8 +114,9 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 >     stocks de reports distincts : c'est ce que fait Gerimmo ;
 >   - déficits « les plus anciens d'abord » : recommandation de gestion, que la réponse dit ne pas avoir trouvée dans un
 >     texte ; Gerimmo la suit ;
->   - jours exacts ou 360 jours : les deux sont admis, **360 jours recommandé par défaut** ; Gerimmo propose « jours
->     exacts » par défaut et **n'enregistre pas la convention** avec le registre — décision du dirigeant à prendre ;
+>   - jours exacts ou 360 jours : les deux sont admis, **360 jours recommandé par défaut** ; décision du dirigeant du
+>     30/11 : 360 jours par défaut et décompte enregistré avec le registre — fait sur la branche de travail (voir « Ce que
+>     fait Gerimmo ») ;
 >   - **part de loyer du terrain** : seule la part des loyers des biens amortissables compte dans le plafond
 >     (BOI-BIC-AMT-20-40-10-20, § 50, relu le 30/11 ; le mot « terrain » n'y figure pas) ; Gerimmo ne la retire pas et
 >     l'écran le dit depuis le 30/11 ; la retirer dans le calcul reste à décider, faute de méthode de ventilation lue ;
@@ -106,6 +124,11 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 >     de ces biens ») ; l'écran le cite ;
 >   - registre : référence de la pièce, justification de la ventilation du terrain, motif et prix de sortie, suivi des
 >     amortissements écartés par bien — absents aujourd'hui, à faire.
+> - **Fin de février en 360 jours** (relecture du 30/11) : le 31 d'un mois vaut un 30, mais le 28 ou le 29 février n'est
+>   pas ramené à 30 — un élément sorti le 28/02 compte 58 jours, un mois de février entier 28. Écart d'au plus deux jours
+>   sur 360, sur la seule année concernée. Question posée à l'expert-comptable (dossier de revue, C3) ; rien n'est changé.
+> - **Une personne qui ne détient aucun logement** peut recevoir un décompte (comme pour les reports) : sans effet à
+>   l'écran, qui ne liste que les détenteurs.
 > - Restent à faire valider : logement LMNP « immeuble de placement » ou non ; passage du micro au réel.
 > - Limites du conseil : expertise comptable et consultation juridique réservées (ordonnance de 1945, art. 2 et 20 ;
 >   loi de 1971, art. 54). Le cadrage « calcul à partir des choix de l'utilisateur » est **à faire valider par un avocat**.

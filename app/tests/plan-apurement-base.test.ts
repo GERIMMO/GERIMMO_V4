@@ -217,4 +217,61 @@ describe.skipIf(!url)("plan d'apurement : dette gelée, tranches, suspension des
     await echoue(/Aucune échéance en retard/, "select demander_plan_apurement($1,'Bail actuel soldé')", [org]);
     expect((await db.query("select plan_id from mon_plan_apurement($1)", [org])).rows).toEqual([]);
   });
+
+  // Réserve de la septième relecture de la PR #378 (20261130150000) : le filtre « bail occupé » masquait aussi le plan d'un
+  // bail dont la personne est le SEUL titulaire. Seul le plan d'un bail quitté comme colocataire est écarté.
+  it("le titulaire lit le plan de son autre bail (en cours ou terminé) ; l'ancien colocataire ne lit pas celui du bail quitté", async () => {
+    const lirePlans = async () => (await db.query("select plan_id, bail_id, etat, dette_restante, tranches from mon_plan_apurement($1)", [org])).rows;
+    // Bail A : le locataire en est le seul titulaire ; août et septembre impayés (1 280 €) sous un plan, une tranche en retard.
+    const lotA = (await un("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement A','loue') returning id", [org, bien])).id;
+    const bailA = (await un(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,created_at,loyer_hc,charges)
+      values($1,$2,$3,'nu','actif','2026-03-01',now()-interval '300 days',640,0) returning id`, [org, lotA, locataire])).id;
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+      values($1,$2,'2026-08-01','2026-08-05',640,0,640),($1,$2,'2026-09-01','2026-09-05',640,0,640)`, [org, bailA]);
+    await session(gerant);
+    const planA = (await un("select proposer_plan_apurement($1,$2,4,aujourdhui_paris()) id", [org, bailA])).id;
+    await db.query("select activer_plan_apurement($1,$2,aujourdhui_paris())", [org, planA]);
+    await postgres();
+    await db.query("update plan_apurement_tranches set echeance=aujourdhui_paris()-10 where plan_id=$1 and rang=1", [planA]);
+    await db.query("select suivre_plan_apurement($1)", [planA]);
+    const planDeA = expect.objectContaining({ plan_id: planA, bail_id: bailA, etat: "en_defaut" });
+
+    // Deux baux en cours : B (celui du banc, créé après A) est le bail occupé ; le plan, sur le plus ancien, reste lu.
+    await session(locataireCompte);
+    expect((await un("select bail_id from mon_bail_locataire($1) limit 1", [org])).bail_id).toBe(bailId);
+    expect(await lirePlans()).toEqual([planDeA]);
+
+    // A terminé le 30/09, B en cours et soldé : le plan de A, sa dette et sa tranche en retard restent lus.
+    await postgres();
+    await db.query("update baux set etat='termine', date_fin='2026-09-30' where id=$1", [bailA]);
+    await session(locataireCompte);
+    const plans = await lirePlans();
+    expect(plans).toEqual([planDeA]);
+    expect(Number(plans[0].dette_restante)).toBe(1280);
+    expect(plans[0].tranches.map((t: { statut: string }) => t.statut)).toEqual(["manquee", "a_venir", "a_venir", "a_venir"]);
+    // La demande d'un nouveau plan reste celle du bail occupé, ici soldé : rien à demander.
+    expect((await un("select ma_demande_plan_apurement($1) d", [org])).d).toBe(false);
+    await echoue(/Aucune échéance en retard/, "select demander_plan_apurement($1,'Bail occupé soldé')", [org]);
+
+    // Bail C : une colocation que le locataire a quittée le 30/09 (fin de solidarité le même jour), sous un plan.
+    await postgres();
+    const titulaire = (await un("insert into persons(organization_id,nom) values($1,'Titulaire fictif') returning id", [org])).id;
+    const lotC = (await un("insert into lots(organization_id,bien_id,nom,etat) values($1,$2,'Logement C','loue') returning id", [org, bien])).id;
+    const bailC = (await un(`insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,created_at,loyer_hc,charges)
+      values($1,$2,$3,'colocation','actif','2026-03-01',now()-interval '250 days',640,0) returning id`, [org, lotC, titulaire])).id;
+    await db.query(`insert into bail_personnes(organization_id,bail_id,person_id,role,date_depart,date_solidarite_fin)
+      values($1,$2,$3,'colocataire','2026-09-30','2026-09-30')`, [org, bailC, locataire]);
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+      select $1,$2,m::date,(m+interval '4 days')::date,640,0,640 from generate_series('2026-08-01'::date,'2026-10-01'::date,interval '1 month') m`, [org, bailC]);
+    await session(gerant);
+    const planC = (await un("select proposer_plan_apurement($1,$2,3,aujourdhui_paris()) id", [org, bailC])).id;
+    await db.query("select activer_plan_apurement($1,$2,aujourdhui_paris())", [org, planC]);
+    await session(locataireCompte);
+    expect(await lirePlans()).toEqual([planDeA]);
+    // Témoin : tant que son départ n'est pas arrivé, le colocataire lit le plan de la colocation.
+    await postgres();
+    await db.query("update bail_personnes set date_depart=aujourdhui_paris()+10 where bail_id=$1 and person_id=$2", [bailC, locataire]);
+    await session(locataireCompte);
+    expect((await lirePlans()).map((p) => p.plan_id).sort()).toEqual([planA, planC].sort());
+  });
 });

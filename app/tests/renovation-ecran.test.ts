@@ -448,6 +448,24 @@ describe("écran « Rénovation et aides » — logements", () => {
   });
 });
 
+describe("écran « Rénovation et aides » — déficit foncier relevé : condition du DPE de départ (décret n° 2026-1062)", () => {
+  it("un DPE encore valide au 01/01/2026 laisse l'aide telle quelle ; un DPE périmé avant cette date demande un nouveau diagnostic", async () => {
+    const t = texteDe(await afficher());
+    // « Studio Gambetta » : DPE du 10/04/2023, valable jusqu'au 09/04/2033.
+    expect(carte(t, "Studio Gambetta")).toContain("déficit foncier relevé à 21 400 € (location nue au réel).");
+    // « Ancien DPE » : classe E établie en 2019, valable jusqu'au 31/12/2024 seulement.
+    const ancien = carte(t, "Ancien DPE");
+    expect(ancien).toContain("DPE plus valable");
+    expect(ancien).toContain("déficit foncier relevé à 21 400 € (location nue au réel) — le DPE enregistré n'était plus valide au 01/01/2026 : il en faut un nouveau, établi avant les travaux.");
+  });
+
+  it("le simulateur dit la condition du DPE de départ et la date limite des travaux", async () => {
+    const t = texteDe(await afficher({ calcul: "1", avant: "F", apres: "C", ht: "40000", ttc: "42 200,00", revenus: "modeste", pret: "renovation_globale" }));
+    expect(t).toContain("DPE de départ en cours de validité à une date comprise entre le 01/01/2026 et la veille des travaux. Travaux réalisés au plus tard le 31/12/2027 et payés au plus tard le 31/12/2027, nouvelle classe justifiée par un DPE au plus tard le 31/12/2027");
+    expect(t).toContain("décret n° 2026-1062 du 17 novembre 2026");
+  });
+});
+
 describe("écran « Rénovation et aides » — simulateur", () => {
   const saisie = { calcul: "1", avant: "F", apres: "C", ht: "40000", ttc: "42 200,00", revenus: "modeste", pret: "renovation_globale" };
 

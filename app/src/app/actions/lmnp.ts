@@ -6,6 +6,7 @@ import { lireAnneeExercice } from "@/lib/annee-exercice";
 import { revalidatePath } from "next/cache";
 import { verifierGerant } from "@/lib/ged-acces";
 import { sansJargon } from "@/lib/erreurs";
+import { lireConventionJours } from "@/lib/lmnp/lecture";
 import { erreurDuChamp, lireDecimal, lireMontantAvecEspaces } from "@/lib/saisie-montant";
 
 export type EtatRegistreLmnp = { erreur?: string; succes?: string };
@@ -94,6 +95,27 @@ export async function enregistrerReportsLmnp(orgId: string, personne: string, an
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
   return { succes: "Reports enregistrés dans une nouvelle version. Le calcul est mis à jour." };
+}
+
+/**
+ * La convention de décompte des jours du détenteur (30/11/2026), enregistrée par la base dans une nouvelle version
+ * (20261130120000). Elle remplace le choix d'affichage : l'écran et l'export lisent la convention enregistrée.
+ */
+export async function enregistrerConventionJoursLmnp(orgId: string, personne: string, _etat: EtatRegistreLmnp, f: FormData): Promise<EtatRegistreLmnp> {
+  const { supabase, autorise } = await acces(orgId);
+  if (!autorise) return { erreur: "Accès refusé." };
+  if (!UUID.test(personne)) return { erreur: "Formulaire incomplet : rechargez la page." };
+  const jours = texte(f, "jours");
+  if (jours !== "360" && jours !== "exacts") return { erreur: "Choisissez le décompte des jours : année de 360 jours ou jours exacts." };
+  const convention = jours === "360" ? "annee_360" : "jours_exacts";
+  const libelle = convention === "annee_360" ? "année de 360 jours" : "jours exacts";
+  // Le décompte en place avant l'appel : la base n'écrit rien quand il est renvoyé à l'identique, et le message le dit.
+  const avant = await lireConventionJours(supabase, orgId, personne);
+  const { error } = await supabase.rpc("enregistrer_convention_jours_lmnp", { p_personne: personne, p_convention: convention });
+  if (error) return { erreur: sansJargon(error.message) };
+  revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
+  if (avant?.enregistreeLe && avant.convention === convention) return { succes: `Décompte inchangé : ${libelle}, déjà enregistré.` };
+  return { succes: `Décompte des jours enregistré : ${libelle}. Le calcul et l’export le suivent.` };
 }
 
 export async function enregistrerChargeActiviteLmnp(orgId: string, _etat: EtatRegistreLmnp, f: FormData): Promise<EtatRegistreLmnp> {

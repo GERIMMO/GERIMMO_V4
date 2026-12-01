@@ -12,6 +12,7 @@ import { adresseDuSite, MESSAGE_SITE_NON_CONFIGURE } from "@/lib/site";
 import { erreurDuChamp, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { AUCUN_ENVOI_PROPOSE, lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { adresseDiscordante, champsAdresseARecopier, type FicheTitulaire } from "@/lib/fiche-titulaire";
+import { estUuid } from "@/lib/identifiants";
 
 export type EtatProfilOrganisation = {
   erreur?: string;
@@ -344,9 +345,14 @@ export async function modifierCollaborateur(orgId: string, compte: string, _etat
   if (!user || role !== "admin_agence" || user.id === compte) return { erreur: "Accès refusé." };
   if (form.get("confirme") !== "oui") return { erreur: "Confirmez la modification de cet accès." };
   const action = String(form.get("operation"));
+  // Audit des gestes du 30/11 (C-13) : « Retirer l'accès » sans repreneur envoyait une chaîne vide à la base, qui
+  // répondait par son message brut (« invalid input syntax for type uuid »). Le refus prévu est dit ici, avec les mots
+  // que la base réserve à ce cas.
+  const repreneur = String(form.get("repreneur") ?? "").trim();
+  if (action === "retirer" && !estUuid(repreneur)) return { erreur: "Choisissez un responsable de reprise." };
   const { error } = await supabase.rpc("gerer_collaborateur_agence", {
     p_org: orgId, p_compte: compte, p_action: action,
-    p_repreneur: action === "retirer" ? String(form.get("repreneur") || "") : null,
+    p_repreneur: action === "retirer" ? repreneur : null,
   });
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath(`/agence/${orgId}/administration`);

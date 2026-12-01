@@ -274,4 +274,32 @@ mot pour mot :
   branche principale ». PR ouverte depuis `claude/inspiring-faraday-nz2i4q` : formulations issues des réponses du juriste
   et de l'expert-comptable, relecture des textes officiels, cinquième relecture des PR de Codex. Aucune migration. Rien
   n'est fusionné ni publié par cette ouverture.
+- **Fusion de la PR #380, 30/11**, texte reçu mot pour mot : « Fusionne la 380 », en réponse à « Le contrôle automatique de
+  la PR #380 est vert au premier passage […] Elle attend votre « Fusionne la 380 » ». Fusionnée en un seul commit sur
+  `main` (`e1469460`, tête `a8e6d985`, contrôle automatique vert sur cette tête). Aucune migration. Rien n'est publié.
+- **Décisions issues des réponses du juriste et de l'expert-comptable, 30/11**, texte reçu mot pour mot : « Concernant
+  les décisions, fais ce que tu me conseils », en réponse à la liste de sept décisions donnée avec la PR #380. Ce que
+  l'agent avait conseillé, et qui est donc retenu :
+  1. Loyer d'un logement classé F ou G dont le bail est ancien : **le refus est gardé pour l'instant** (Gerimmo dit
+     désormais qu'il vient de lui). À revoir après la mise en service.
+  2. Meublé au réel : **année de 360 jours par défaut, et convention enregistrée** avec le registre (une migration de
+     plus), avant l'ouverture de cette fonction au public.
+  3. Fin d'engagement d'un époux ou d'un partenaire de PACS : **à prévoir, sans urgence** ; rien n'est codé maintenant.
+  4. Revue de trois parcours réels (fiche 2044, fiche SCI, meublé au réel) par un avocat et un expert-comptable : **à
+     faire avant l'ouverture au public** ; le dirigeant les mandate, l'agent prépare le dossier à leur remettre.
+  5. Réponses du 30/11 signées ou non : question restée sans réponse ; elles restent traitées comme non signées.
+  6. PR #380 : fusionnée le même jour (ligne ci-dessus).
+  7. Vérification automatique des DPE : **pas pour l'instant** (elle obligerait à changer la page de confidentialité).
+- **PR #367 (aide au logement, de Codex), 30/11**, texte reçu mot pour mot : « Fusionner la 367 ». Fusionnée dans
+  `main` en un seul commit (`23abc6c9`), à sa tête relue `b2dd6893` (sixième relecture : fusionnable ; contrôle
+  automatique vert). Elle porte la migration `20261129102500_mois_versement_caf` : rien n'est publié. La PR #378, bâtie
+  dessus, reste ouverte (non fusionnable à sa tête `924e27cc`).
+- **PR du décompte des jours du meublé, 30/11**, texte reçu mot pour mot : « Ouvre une pr ». PR ouverte depuis la
+  branche de travail : année de 360 jours par défaut et décompte enregistré (migration `20261130120000`), dossier de
+  revue pour l'avocat et l'expert-comptable, relectures consignées.
+- **PR #378 (suites locataire, de Codex), 30/11**, texte reçu mot pour mot : « Fusionnel », en réponse à « Prochaine étape,
+  de votre côté : « Fusionne la 378 » ». Fusionnée dans `main` en un seul commit (`19b89bd5`), à sa tête relue `03f265c5`
+  (septième relecture : fusionnable ; contrôle automatique vert). Le dirigeant a interrompu l'appel pendant qu'il
+  s'exécutait ; la fusion était faite. Le dirigeant a ensuite écrit « Continue ». Migration `20261129210823` : rien n'est
+  publié. Trois corrections de la relecture sont faites dans la PR #381, avant la publication.
 

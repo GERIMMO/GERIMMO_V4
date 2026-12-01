@@ -6,6 +6,7 @@ import { verifierBaseDeTest } from "./garde-base";
 import { etatInvitation } from "../src/lib/invitations-locataire";
 config({ path: ".env.local", quiet: true });
 const url = process.env.SUPABASE_DB_URL; verifierBaseDeTest(url);
+const RETOUR_PLAN_TITULAIRE = "supabase/retours-arriere/20261130150000_plan_apurement_titulaire.retour.sql";
 describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement", () => {
  let db: Client, org: string, owner: string, other: string, person: string, invite: string, target: string;
  const admin = async () => { await db.query("reset role"); await db.query("select set_config('request.jwt.claims','',true)"); };
@@ -313,6 +314,19 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows).toEqual([{ statut: "attendu" }]);
   expect((await db.query("select mon_depart_individuel_locataire($1) parti", [org])).rows).toEqual([{ parti: false }]);
  });
+ // S15 (septième relecture de la PR #378) : seul un terme resté dû change de statut après la fin de l’engagement.
+ it("un terme soldé après la fin de l’engagement reste « payé » pour l’ancien colocataire", async () => {
+  const { bail } = await preparerColocationQuittee();
+  await db.query(`insert into appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+    select $1,$2,date_trunc('month',aujourdhui_paris())::date,aujourdhui_paris()-1,600,40,640`, [org, bail]);
+  await as(target);
+  expect((await db.query("select statut from mon_echeancier_locataire($1)", [org])).rows).toEqual([{ statut: "hors_engagement" }]);
+  await admin();
+  await db.query("insert into encaissements(organization_id,bail_id,date_paiement,montant) values($1,$2,aujourdhui_paris(),640)", [org, bail]);
+  await as(target);
+  expect((await db.query("select statut, montant_couvert from mon_echeancier_locataire($1)", [org])).rows).toEqual([{ statut: "paye", montant_couvert: "640.00" }]);
+  expect(Number((await db.query("select mon_reste_du_historique_locataire($1) montant", [org])).rows[0].montant)).toBe(0);
+ });
  it("refuse un retour sur une définition modifiée et conserve les autres fonctions", async () => {
   const signature = "public.mon_dernier_bail_locataire(uuid)";
   const lire = async (sig: string) => (await db.query("select pg_get_functiondef($1::regprocedure) as ddl", [sig])).rows[0].ddl as string;
@@ -338,12 +352,36 @@ describe.skipIf(!url)("LOC008 - accès accordé uniquement après consentement",
   expect(await fail(retour)).toContain("Lecture locataire inattendue : " + signature);
   expect((await lecture()).corps).not.toBe(initiale.corps);
   await db.query(initiale.ddl);
+  // Les retours se jouent dans l’ordre inverse du manifeste : celui de 20261130150000 rend d’abord à
+  // `mon_plan_apurement` le filtre que ce retour attend.
+  await db.query(readFileSync(RETOUR_PLAN_TITULAIRE, "utf8"));
   await db.query(retour);
   expect((await lecture()).corps).toBe(ancienne);
   await db.query(retour);
   expect((await lecture()).corps).toBe(ancienne);
   await db.query(readFileSync("supabase/migrations/20261129210823_depart_locataire_par_bail.sql", "utf8"));
   expect(await lecture()).toEqual(initiale);
+ });
+ // R4 (septième relecture de la PR #378) : le retour supprime puis recrée l’échéancier du locataire ; une fonction recréée
+ // reprend les droits par défaut (exécution ouverte à PUBLIC, donc à anon) si le retour ne les retire pas.
+ it("le retour de la suite locataire recrée l’échéancier sans le rouvrir à anon ni à public", async () => {
+  const signature = "public.mon_echeancier_locataire(uuid)";
+  const droits = async () => (await db.query(`select has_function_privilege('anon', p.oid, 'execute') as anon,
+      exists (select from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where a.grantee = 0 and a.privilege_type = 'EXECUTE') as public,
+      has_function_privilege('authenticated', p.oid, 'execute') as authenticated,
+      has_function_privilege('service_role', p.oid, 'execute') as service_role,
+      pg_get_function_result(p.oid) as colonnes, p.oid::int as oid
+    from pg_proc p where p.oid = $1::regprocedure`, [signature])).rows[0];
+  const avant = await droits();
+  expect(avant).toMatchObject({ anon: false, public: false, authenticated: true, service_role: true });
+  await db.query(readFileSync(RETOUR_PLAN_TITULAIRE, "utf8"));
+  await db.query(readFileSync("supabase/retours-arriere/20261129210823_depart_locataire_par_bail.retour.sql", "utf8"));
+  const apres = await droits();
+  // La fonction a bien été recréée (nouvel identifiant, colonnes d’avant la suite locataire)…
+  expect(apres.oid).not.toBe(avant.oid);
+  expect(apres.colonnes).not.toContain("bail_id uuid");
+  // …et ses droits sont ceux d’avant : ni anon ni PUBLIC, les comptes connectés et le service seuls.
+  expect(apres).toMatchObject({ anon: false, public: false, authenticated: true, service_role: true });
  });
  it("un bail finalisé affiche ses termes au décompte sans les réclamer au locataire principal", async () => {
   await as(target);

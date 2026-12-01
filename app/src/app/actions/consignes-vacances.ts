@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { instantParis } from '@/lib/dates-supervision';
+import { sansJargon } from '@/lib/erreurs';
+import { estUuid } from '@/lib/identifiants';
 import { envoyerUrgencesRelais } from '@/lib/relais-urgences-envoi';
 export type RetourSupervision = { erreur?: string; succes?: string };
 const texte = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -14,14 +16,33 @@ async function appel(nom: string, args: Record<string, unknown>, verifier?: (db:
  const refus = await verifier?.(db);
  if (refus) return { erreur: refus };
  const { error } = await db.rpc(nom, args);
- if (error) return { erreur: error.message };
+ // Audit des gestes du 30/11 (C-6) : le message de la base était rendu tel quel (nom de table, de contrainte, anglais).
+ // Un refus rédigé pour l'écran passe inchangé ; un message technique devient une consigne lisible.
+ if (error) return { erreur: sansJargon(error.message) };
  revalidatePath('/admin/consignes'); revalidatePath('/admin/relais'); revalidatePath('/admin/brief');
  return { succes: 'Enregistré. Le suivi ci-dessous est à jour.' };
+}
+// Audit des gestes du 30/11 (C-6) : ce que la base exige d'une consigne (longueurs, plafonds, responsable) est vérifié ici,
+// avant l'appel : un titre fait d'espaces, un plafond à 0 ou un responsable non choisi recevaient le message brut de la
+// base (« violates check constraint… », « invalid input syntax for type uuid »). Mêmes bornes que les champs de l'écran.
+const plafondValide = (n: number) => Number.isInteger(n) && n >= 1 && n <= 100;
+function refusSaisieConsigne(c: { id: string; version: number; titre: string; texte: string; mission: string; responsable: string; total: number; mensuel: number }): string | null {
+ if (c.id && !estUuid(c.id)) return 'Consigne inconnue : rechargez la page.';
+ if (!Number.isInteger(c.version) || c.version < 0) return 'La version de cette consigne est illisible : rechargez la page.';
+ if (c.titre.length < 3 || c.titre.length > 120) return 'Le titre compte 3 à 120 caractères, sans les espaces de début et de fin.';
+ if (c.texte.length < 3 || c.texte.length > 4000) return 'La consigne et son contexte comptent 3 à 4 000 caractères, sans les espaces de début et de fin.';
+ if (!c.mission) return 'Choisissez la mission observée.';
+ if (!estUuid(c.responsable)) return 'Choisissez un responsable déjà habilité.';
+ if (!plafondValide(c.total)) return 'Le plafond total de lectures est un nombre entier de 1 à 100.';
+ if (!plafondValide(c.mensuel)) return 'Le plafond mensuel de lectures est un nombre entier de 1 à 100.';
+ return null;
 }
 export async function enregistrerConsigne(_etat: RetourSupervision, f: FormData): Promise<RetourSupervision> {
  const debut = instantParis(texte(f,'debut')), fin = instantParis(texte(f,'fin'));
  if (!debut || !fin) return { erreur: 'Indiquez des dates valides à l’heure de Paris. Une heure répétée ou inexistante au changement d’heure doit être précisée autrement.' };
- return appel('enregistrer_consigne', { p_id: texte(f,'id') || null, p_version_attendue: Number(texte(f,'version') || 0), p_titre: texte(f,'titre'), p_texte: texte(f,'texte'), p_mission: texte(f,'mission'), p_debut: debut, p_fin: fin, p_responsable: texte(f,'responsable'), p_budget_total: Number(f.get('budget_total')), p_budget_mensuel: Number(f.get('budget_mensuel')), p_types: f.getAll('types').map(String) });
+ const saisie = { id: texte(f,'id'), version: Number(texte(f,'version') || 0), titre: texte(f,'titre'), texte: texte(f,'texte'), mission: texte(f,'mission'), responsable: texte(f,'responsable'), total: Number(f.get('budget_total')), mensuel: Number(f.get('budget_mensuel')) };
+ // Vérifiée après le droit du superviseur, avant tout appel d'écriture : un compte sans droit lit d'abord son refus.
+ return appel('enregistrer_consigne', { p_id: saisie.id || null, p_version_attendue: saisie.version, p_titre: saisie.titre, p_texte: saisie.texte, p_mission: saisie.mission, p_debut: debut, p_fin: fin, p_responsable: saisie.responsable, p_budget_total: saisie.total, p_budget_mensuel: saisie.mensuel, p_types: f.getAll('types').map(String) }, async () => refusSaisieConsigne(saisie));
 }
 // SA-03 : sans tâche, l'écran dit « Aucune tâche proposée » ; la base, elle,
 // enregistrait quand même l'accord, et la version apparaissait ensuite parmi les

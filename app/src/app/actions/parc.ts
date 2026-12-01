@@ -204,7 +204,7 @@ export async function modifierBien(
   if (refusBien) return { erreur: refusBien, valeurs };
 
   // L'adresse est verrouillée en base si un lot est loué (trigger RM-0.5.1)
-  const { error } = await supabase
+  const { data: modifies, error } = await supabase
     .from("biens")
     .update({
       nom,
@@ -223,8 +223,12 @@ export async function modifierBien(
       acces_tic: String(formData.get("acces_tic") ?? "").trim() || null,
     })
     .eq("id", bienId)
-    .eq("organization_id", orgId);
+    .eq("organization_id", orgId)
+    .select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
+  // Audit des gestes du 30/11 (P-3) : un identifiant qui n'est pas (ou plus) de cet espace ne modifie rien, sans erreur
+  // de la base. On relit la ligne écrite : rien de modifié, pas de « Bien mis à jour. ».
+  if (!modifies?.length) return { erreur: "Ce bien n'a pas pu être modifié : il est introuvable dans cet espace. Rechargez la page.", valeurs };
 
   revalidatePath(`/agence/${orgId}/parc`);
   revalidatePath(`/agence/${orgId}/parc/${bienId}`);
@@ -522,11 +526,15 @@ export async function cloreDetention(
   // supprime.
   const { data: detention } = await supabase
     .from("detentions")
-    .select("date_debut")
+    .select("date_debut, date_fin")
     .eq("id", detentionId)
     .eq("organization_id", orgId)
     .maybeSingle();
-  if (detention && detention.date_debut > aujourdhui) {
+  // Audit des gestes du 30/11 (P-3) : une détention qui n'est pas (ou plus) de cet espace, ou déjà close, n'est pas
+  // « close » une seconde fois : la mise à jour ne toucherait aucune ligne, sans erreur de la base.
+  if (!detention) return { erreur: "Cette détention est introuvable dans cet espace. Rechargez la page." };
+  if (detention.date_fin) return { erreur: "Cette détention est déjà close." };
+  if (detention.date_debut > aujourdhui) {
     return {
       erreur:
         "Cette détention n'a pas encore débuté : elle ne peut pas être close. " +
@@ -534,13 +542,16 @@ export async function cloreDetention(
     };
   }
 
-  const { error } = await supabase
+  const { data: closes, error } = await supabase
     .from("detentions")
     .update({ date_fin: aujourdhui })
     .eq("id", detentionId)
     .eq("organization_id", orgId)
-    .is("date_fin", null);
+    .is("date_fin", null)
+    .select("id");
   if (error) return { erreur: sansJargon(error.message) };
+  // Close entre la lecture et l'écriture (second clic, autre onglet) : rien n'a été écrit par cet envoi.
+  if (!closes?.length) return { erreur: "Cette détention est déjà close." };
 
   // Mêmes chemins que changerEtatLot : le blocage « détention » peut renaître
   // sur la fiche bien, le parc et le tableau de bord.
@@ -584,6 +595,17 @@ export async function rouvrirDetention(
 ): Promise<EtatParc> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
+
+  // Audit des gestes du 30/11 (P-2) : « Rouvrir » sur une détention qui n'est pas close ne rouvre rien. La base n'écrit
+  // plus de trace dans ce cas (20261130140000) ; l'action ne dit plus « Détention rouverte. ».
+  const { data: detention } = await supabase
+    .from("detentions")
+    .select("date_fin")
+    .eq("id", detentionId)
+    .eq("organization_id", orgId)
+    .maybeSingle();
+  if (!detention) return { erreur: "Cette détention est introuvable dans cet espace. Rechargez la page." };
+  if (!detention.date_fin) return { erreur: "Cette détention est déjà ouverte : rien n'a été modifié." };
 
   const { error } = await supabase.rpc("rouvrir_detention", { p_detention: detentionId });
   if (error) return { erreur: sansJargon(error.message) };
@@ -862,12 +884,15 @@ export async function supprimerPieceLot(
 ): Promise<EtatParc> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  const { error } = await supabase
+  const { data: retirees, error } = await supabase
     .from("lot_pieces")
     .delete()
     .eq("id", pieceId)
-    .eq("organization_id", orgId);
+    .eq("organization_id", orgId)
+    .select("id");
   if (error) return { erreur: sansJargon(error.message) };
+  // Audit des gestes du 30/11 (P-3) : aucune ligne retirée (pièce d'un autre espace, ou déjà retirée), pas de succès.
+  if (!retirees?.length) return { erreur: "Cette pièce n'a pas pu être retirée : elle n'est plus dans la liste de ce logement. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/parc`);
   revalidatePath(`/agence/${orgId}/parc/${bienId}/lots/${lotId}`);
   revalidatePath(`/agence/${orgId}/baux`, "layout");
@@ -890,6 +915,17 @@ export async function enregistrerInfosPratiques(
     const v = String(formData.get(nom) ?? "").trim();
     return v || null;
   };
+  // Audit des gestes du 30/11 (P-1) : la fiche se range sous l'espace de SON bien. Sans ce contrôle, l'identifiant du
+  // bien d'un autre espace créait sa fiche sous celui-ci : le locataire de l'autre espace la lisait, et son gérant ne
+  // pouvait plus enregistrer la sienne. La base le refuse aussi (clé étrangère (bien, espace), 20261130140000).
+  const { data: bien, error: erreurBien } = await supabase
+    .from("biens")
+    .select("id")
+    .eq("id", bienId)
+    .eq("organization_id", orgId)
+    .maybeSingle();
+  if (erreurBien) return { erreur: sansJargon(erreurBien.message), valeurs };
+  if (!bien) return { erreur: "Ce bien est introuvable dans cet espace. Rechargez la page.", valeurs };
   const { error } = await supabase.from("bien_infos_pratiques").upsert(
     {
       bien_id: bienId,

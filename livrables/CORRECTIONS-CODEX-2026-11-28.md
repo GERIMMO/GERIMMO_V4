@@ -413,3 +413,181 @@ Ce qui est corrigé et vérifié : le reliquat de 110 € est conservé, et tout
 
 Comme d'habitude : pas de fusion ni d'intervention en production ; un compte rendu par PR, avec la tête et le résultat du contrôle automatique.
 ```
+
+## Sixième relecture (30/11, après-midi) — PR #367, tête `b2dd6893`
+
+Codex a repris la PR #367 sur `main` (`e1469460`) et ajouté un commit. Relecture limitée à ce qui a changé depuis la tête
+`5bf2b9bc`. Verdict : **fusionnable**.
+
+- Reprise de `main` : les commits déjà relus sont identiques, à la résolution des listes près (manifeste : `20261129102500`
+  avant `20261129120000` ; chaîne des retours ; test du manifeste). GitHub ne signale plus de conflit. Contrôle
+  automatique vert sur `b2dd6893` (12 h 01 – 12 h 40 UTC).
+- Les deux points demandés sont corrigés : le reçu financé par une aide rattachée à un mois devenu non dû (le filtre des
+  termes postérieurs à la fin du bail est passé dans `versementsDuTerme`, pour ses trois appelants) ; les droits du
+  rattachement sont fixés par des tests (locataire, autre espace, agent hors portefeuille, espace en lecture seule).
+- Vérifié sur une base neuve construite depuis la PR : 582 migrations dans l'ordre ; typage vert ; 315 tests verts sur
+  12 fichiers (CAF, quittance, actions attendues, manifeste, registre des retours à 58, schéma, fonctions fermées à
+  l'anonyme) ; cinq altérations volontaires, toutes détectées (rôle, portefeuille, lecture seule, mois sur un virement,
+  termes après la fin du bail).
+- Textes repris : « Le choix est définitif » avant de rattacher ; articles R. 824-1 et R. 824-4 jusqu'au 31/12/2026,
+  R. 824-2 et R. 824-3 ensuite ; « plus de 450 € » ; « CAF ou MSA » ; doublon de la quittance retiré.
+- Restent ouverts, sans bloquer la fusion (cinquième relecture, points 3, 4, 6 et 7) : alerte par document déjà envoyé dont
+  la répartition change ; aide supérieure au terme impossible à rattacher ; excédent d'aide accepté sans message ; reçu du
+  dernier mois déjà envoyé avant une fin de bail.
+- La PR #378 n'a pas bougé (tête `e639d15b`) : toujours non fusionnable.
+
+## Sixième relecture (30/11, fin d'après-midi) — PR #378, tête `924e27cc`
+
+Codex a repris la PR #378 sur `main` (`e1469460`) ; elle est **empilée sur la PR #367** (ses huit commits, puis sept).
+Relecture indépendante sur des bases à part (`gerimmo_ci_six_locataire`), puis vérification des deux défauts bloquants
+dans le code et dans les écrans rendus. Verdict : **non fusionnable en l'état** — deux défauts d'écran dans le sujet même
+de la PR ; la base, les droits des cinq fonctions touchées, la migration et son retour tiennent.
+
+**Les huit constats de la cinquième relecture**
+
+| # | Constat | État |
+|---|---|---|
+| 1 | Troisième total non borné dans la fenêtre | Corrigé (`fenetre-lot.tsx:254-262`, `:1545`, `:1566` ; 1 780 € en base et à l'écran) |
+| 2 | Critère de la seule date d'échéance | Corrigé : période couverte, terme à échoir comme terme échu ; bornes vérifiées (veille, jour même, lendemain) |
+| 3 | « Mes paiements » contradictoire | Partiellement : cas simple corrigé ; restent les défauts 1, 2 et 4 ci-dessous |
+| 4 | Bail en préparation trop strict | Partiellement : 30 jours, un seul endroit en base ; trop court face à un préavis de trois mois |
+| 5 | Texte « Après la fin de votre engagement » | Corrigé (« Échéance postérieure à la fin de solidarité enregistrée — à vérifier ») |
+| 6 | Rejeu de la migration, retour arrière | Partiellement : rejouable, aller-retour-aller identique, arrêt propre sur trois formes inattendues ; une fonction réécrite sans contrôle |
+| 7 | Mutations non détectées | Partiellement : 20 détectées sur 37 valides |
+| 8 | Documents du bail A quand B devient actif | Non corrigé (Codex le dit) ; mieux qu'avant la PR |
+
+**À corriger avant fusion**
+
+1. **Attestation de bon paiement délivrée malgré un terme impayé « à vérifier ».** `attestation-loyer/[orgId]/page.tsx:92-93`
+   et `locataire/[orgId]/loyers/page.tsx:296-301`, `:445-449` ne bloquent que « impaye » et « partiel ». Colocation A à
+   640 €, départ et fin de solidarité le 15/09, septembre impayé ; bail B actif depuis le 01/10, soldé. Septembre devient
+   « solidarite_a_verifier », le solde vaut 0 € : « Tous vos loyers sont à jour », puis « 640,00 € à vérifier », et
+   l'attestation sort (« est à jour du paiement de ses loyers et charges », « 2 mois, d'août à novembre »). Sur `main`,
+   ce terme est « impayé » et l'attestation est refusée.
+2. **Plan de paiement du bail quitté non borné.** `loyers/page.tsx:506-512` passe `plan={planApurement}` sans condition.
+   Engagement fini le 30/09, quatre termes de 640 € impayés d'août à novembre, plan du 25/11 sur 2 560 € : l'écran dit
+   « Loyer restant à régler 1 280,00 € » puis « Mon plan de paiement — Reste à régler 2 560,00 € ». Antérieur à la PR,
+   mais de même nature que le troisième total de la cinquième relecture.
+
+**À traiter dans le même passage**
+
+3. Fenêtre du logement, locataire ordinaire : un terme de 640 € exigible dans cinq jours, avec un acompte de 300 €, est
+   affiché « Impayé 340,00 € » et « Impayé à traiter » (`fenetre-lot.tsx:257-259`, `:422`, `:530` ; le statut
+   « partiel » est donné avant l'échéance). Sur `main` : « Aucun impayé échu ».
+4. Demande de plan incohérente à deux baux : l'écran dit « Il reste 1 780,00 € », la demande part avec 500 € (bail B
+   seul) ; bail B soldé, l'écran propose un plan pour 1 280 € et le serveur répond « Aucune échéance en retard » ; bail A
+   créé après B, la demande part sur le bail quitté pour 1 920 € non bornés.
+5. Tests : aucune altération de droit n'est détectée quand `auth.uid()` est retiré du calcul de l'engagement, ni quand
+   le filtre d'espace est oublié sur le dernier départ ; de même le début de période (`>` contre `>=`), 30 → 31 jours,
+   les partiels dans le total, la priorité du bail en vigueur sur le brouillon. Aucun test vitest ne garde « Mes
+   paiements » de l'ancien occupant ni la fenêtre : seul le parcours navigateur le fait.
+6. Retour arrière : `mon_depart_individuel_locataire` est réécrite sans contrôle de forme (retour l. 44), alors que
+   `LISEZ-MOI.md:1159` dit le contraire ; l'empreinte après retour diffère (indentation).
+
+**Non bloquant, à noter**
+
+- 30 jours : un bail B créé 45 jours avant le départ n'est pas reconnu (« Vous avez quitté ce logement », dépôt de
+  l'attestation d'assurance refusé). Recommandation : trois mois, le plus long préavis.
+- Bail A puis bail B actif : l'état des lieux de sortie de A disparaît de « Mon logement » ; la carte « Votre dépôt de
+  garantie » de A (suivi, décompte, retenues, solde à restituer) disparaît de l'accueil et de « Mes paiements ». Le PDF de
+  l'état des lieux et les quittances restent dans « Mes documents ».
+- Ancien colocataire : seul le total est borné ; il lit encore les termes, quittances et relances nés après la fin de son
+  engagement, et `fiche_lot` en appel direct rend un impayé non borné et les coordonnées du titulaire restant. Antérieur
+  à la PR.
+- Écrans : « 640,00 € à vérifier… » suivi de « Rien à régler pour l'instant. » (`page.tsx:366`, `:380`) ; lecture du
+  départ en échec, présentation « ancien occupant » sans bandeau de panne (`loyers/page.tsx:134`) ; fenêtre « Aucun
+  contrat » si le bail quitté a été créé après le bail occupé ; la phrase sur les époux et le PACS s'affiche à tout
+  colocataire parti.
+- Sans clause de solidarité : `enregistrer_depart_colocataire` applique six mois à tous ; la réponse du 30/11 (non
+  signée, § 4 b) dit que l'obligation cesse à la date d'effet du congé.
+
+**Tests modifiés** : aucune assertion retirée ni affaiblie, aucun test sauté (comparé ligne retirée par ligne retirée sur
+`app/tests` et `app/e2e`). Les onze échecs de la tête intermédiaire sont reproduits avec l'ancienne doublure de
+`phase3-lot61-espace-locataire.test.ts` : l'explication de Codex est exacte.
+
+**Intégration (essai à blanc)**
+
+- Le dépôt n'autorise que la fusion « squash ». Après la fusion de la #367, la #378 est en conflit sur trois fichiers
+  (`loyers/page.tsx`, `retours-arriere/LISEZ-MOI.md`, `retours-lot-publication-registre.test.ts`) : Codex devra reprendre
+  `main` en gardant sa version.
+- `main` + #367 + #378 = l'arbre de `924e27cc` : 583 migrations jouées, typage vert, registre des retours à 59.
+- Avec la branche du décompte des jours du meublé par-dessus : 584 migrations ; conflits limités au manifeste, à son test
+  et à `log.md` ; registre des retours à porter à 60. Suite complète aux réglages du contrôle automatique : 17 247 tests
+  réussis ; restent en échec les quatre fichiers propres au banc local.
+
+**Message pour Codex**
+
+```
+PR #378, tête 924e27cc — sixième relecture : non fusionnable en l'état. La base, les droits, la migration et son retour tiennent ; les constats 1, 2 et 5 sont corrigés ; aucun test n'a été affaibli et l'explication des onze échecs est exacte.
+
+À corriger avant fusion
+1. Attestation de bon paiement délivrée malgré un terme impayé « à vérifier ». attestation-loyer/[orgId]/page.tsx:92-93 et locataire/[orgId]/loyers/page.tsx:296-301, :445-449 ne bloquent que « impaye » et « partiel ». Cas : colocation A à 640 €, départ et fin de solidarité le 15/09, septembre impayé ; bail B actif depuis le 01/10, soldé. Septembre devient « solidarite_a_verifier », le solde vaut 0 € : « Tous vos loyers sont à jour », puis « 640,00 € à vérifier », et l'attestation sort (« est à jour du paiement de ses loyers et charges », « 2 mois, d'août à novembre »). Sur main, elle est refusée. Attendu : ni attestation ni « Tous vos loyers sont à jour » tant qu'un terme est à cheval ; un choix écrit et gardé par un test pour « hors_engagement ».
+2. Plan de paiement du bail quitté non borné. loyers/page.tsx:506-512 passe plan={planApurement} sans condition. Cas : engagement fini le 30/09, quatre termes de 640 € impayés d'août à novembre, plan du 25/11 sur 2 560 €. L'écran dit « Loyer restant à régler 1 280,00 € » puis « Mon plan de paiement — Reste à régler 2 560,00 € ». Attendu : aucun montant incluant des dettes nées après la fin d'engagement.
+
+À traiter dans le même passage
+3. Fenêtre du logement, locataire ordinaire : un terme de 640 € exigible dans cinq jours, avec un acompte de 300 €, s'affiche « Impayé 340,00 € » et « Impayé à traiter » (fenetre-lot.tsx:257-259, :422, :530 ; « partiel » est donné avant l'échéance). Sur main : « Aucun impayé échu ». Attendu : ne pas dire « impayé » avant l'échéance.
+4. Demande de plan incohérente à deux baux : l'écran dit « Il reste 1 780,00 € », la demande part avec 500 € (bail B seul) ; bail B soldé, l'écran propose un plan pour 1 280 € et le serveur répond « Aucune échéance en retard » ; bail A créé après B, la demande part sur le bail quitté pour 1 920 € non bornés.
+5. Tests. Non détecté par aucun test : auth.uid() retiré du calcul de l'engagement ; filtre d'espace oublié sur le dernier départ ; début de période > contre >= ; 30 → 31 jours ; partiels oubliés dans le total ; priorité du bail en vigueur sur le brouillon. Aucun test vitest ne garde « Mes paiements » de l'ancien occupant ni la fenêtre. 20 altérations détectées sur 37.
+6. Retour arrière : mon_depart_individuel_locataire est réécrite sans contrôle de forme (retour l. 44), alors que LISEZ-MOI.md:1159 dit le contraire ; l'empreinte après retour diffère (indentation).
+
+Non bloquant, à noter dans le compte rendu
+- 30 jours : un bail B créé 45 jours avant le départ (préavis de trois mois) n'est pas reconnu. Recommandation : trois mois.
+- Bail A puis bail B actif : l'état des lieux de sortie de A disparaît de « Mon logement » ; la carte « Votre dépôt de garantie » de A disparaît de l'accueil et de « Mes paiements ».
+- Ancien colocataire : il lit encore les termes, quittances et relances nés après son engagement ; fiche_lot en appel direct rend un impayé non borné et les coordonnées du titulaire restant.
+- Écrans : « 640,00 € à vérifier… » suivi de « Rien à régler pour l'instant. » (page.tsx:366, :380) ; lecture du départ en échec sans bandeau de panne (loyers/page.tsx:134) ; fenêtre « Aucun contrat » si le bail quitté a été créé après le bail occupé.
+- Sans clause de solidarité : enregistrer_depart_colocataire applique six mois à tous ; voir REPONSES-JURISTE-ET-COMPTABLE-2026-11-30.md, § 4 b.
+
+Intégration
+- Le dépôt n'autorise que la fusion « squash ». Dès que la #367 sera fusionnée, la #378 sera en conflit sur trois fichiers (loyers/page.tsx, retours-arriere/LISEZ-MOI.md, retours-lot-publication-registre.test.ts) : reprendre main en gardant la version de la #378.
+- Si la PR du décompte des jours du meublé (migration 20261130120000) est fusionnée avant la #378 : placer 20261129210823 avant elle dans le manifeste et son test, et porter le registre des retours à 60.
+
+Comme d'habitude : pas de fusion ni d'intervention en production ; un compte rendu avec la tête et le résultat du contrôle automatique.
+```
+
+## Septième relecture (30/11, soir) — PR #378, tête `03f265c5`
+
+Codex a repris la PR #378 sur `main` (`23abc6c9`, après la fusion de la #367) ; contrôle automatique vert sur la tête.
+Relecture indépendante sur des bases à part (`gerimmo_ci_sept_locataire`, `_mut`, `_avant`), puis vérification des
+défauts dans le code. Verdict : **fusionnable**, avec trois corrections courtes à faire avant la publication.
+
+**Les six demandes de la sixième relecture**
+
+| # | Demande | État |
+|---|---|---|
+| 1 | Attestation malgré un terme à cheval | Corrigé : attestation refusée et « à jour » retiré ; un terme entièrement hors engagement n'empêche pas d'attester les seuls mois du bail occupé (choix écrit et gardé par un test) |
+| 2 | Plan du bail quitté sans borne | Corrigé, en masquant le plan ; le masquage va trop loin (point 1 ci-dessous) |
+| 3 | « Impayé » avant l'échéance | Corrigé : cinq jours avant et le jour même, « Aucun impayé échu » ; le lendemain, « Impayé 340 € » |
+| 4 | Demande de plan à deux baux | Corrigé à l'écran et en base : la demande porte sur les 500 € échus du bail occupé ; refusée quand il est soldé |
+| 5 | Tests | Partiellement : les six altérations d'origine sont détectées ; 31 altérations sur 46 du code nouveau le sont par les tests |
+| 6 | Retour arrière | Corrigé : après retour, les 1 077 fonctions sont identiques à une base arrêtée avant la migration ; arrêt propre sur onze formes inattendues |
+
+Aucune assertion retirée ni affaiblie ; l'assertion du terme partiel réduite dans un commit intermédiaire est rétablie à
+l'identique de `main`. Sécurité : les neuf fonctions touchées sont fermées à l'anonyme ; aucune fuite entre baux ou espaces.
+
+**À corriger avant la publication** (rien de faux à l'écran ; un plan caché et un libellé contradictoire)
+
+1. Plan de paiement masqué trop largement, régression par rapport à `main` : `mon_plan_apurement` (migration, l. 75-78)
+   et `loyers/page.tsx:141-143` ne gardent que le plan du bail le plus récent. Un locataire seul titulaire, bail A terminé
+   avec 1 280 € impayés sous plan actif, bail B actif et soldé : sur `main` le plan est lu, avec la PR il disparaît
+   (tranches et alerte « Tranche en retard »). Attendu : n'écarter que le plan d'un bail dont la personne est un
+   colocataire parti.
+2. Accueil du locataire : « ✓ À jour » à côté de « 640,00 € à vérifier… » quand un terme est à cheval
+   (`locataire/[orgId]/page.tsx:567-573`) ; « Mes paiements » retire déjà cette étiquette dans le même cas.
+3. Tests manquants : attestation refusée pour un impayé né dans l'engagement du bail quitté ; étiquette de l'accueil
+   (point 2) ; fenêtre et accueil « Aucun impayé échu » ou « Rien à régler » malgré un terme à vérifier ; retour qui
+   recrée l'échéancier sans retirer les droits ; terme soldé hors engagement qui perd « payé ».
+
+**Non bloquant, noté** : fenêtre « Aucun contrat en cours » quand le bail quitté est le plus récent (cause antérieure à la
+PR) ; ordre de publication : la migration doit passer avant le code (le plan de publication le prévoit) ; libellé « à
+vérifier » d'un terme hors engagement alors que l'attestation est délivrée ; historique des deux baux mêlé par période ;
+sans date de fin de solidarité, le total d'un colocataire parti compte encore les dettes nées après son départ (2 560 € au
+lieu de 640 €), cas laissé au juriste.
+
+**Intégration** : `main` + #378 + #381 essayés ensemble sur une base neuve : 586 migrations, typage vert, 771 tests ciblés
+verts. Conflits limités aux trois listes de migrations, que la #381 résout (registre des retours à 62).
+
+**Suite (30/11, nuit)** — PR #378 fusionnée (`19b89bd5`, « Fusionnel » puis « Continue »). Les trois corrections sont
+faites dans la PR #381 : plan de paiement d'un ancien bail de nouveau lu par son seul titulaire (seul le plan d'un bail
+quitté comme colocataire est écarté ; migration `20261130150000`, retour arrière vérifié, empreinte d'avant retrouvée) ;
+« ✓ À jour » retiré de l'accueil quand un terme est à vérifier ; les sept tests manquants ajoutés. Huit altérations
+volontaires, toutes détectées. Vérifié sur une base neuve à 587 migrations, sous PostgreSQL 16 et 18.

@@ -18,9 +18,34 @@ const exercice = (patch: Partial<EntreeExercice> = {}): EntreeExercice => ({
 describe("plan d'amortissement linéaire (BOI-BIC-AMT-20-10)", () => {
   it("première annuité au prorata en jours exacts depuis la mise en service, puis annuités pleines", () => {
     // 1er juillet → 31 décembre 2026 : 184 jours sur 365.
-    expect(dotationExercice(mobilier(), 2026)).toBe(Math.round(700_000 * (184 / 365) / 10));
-    expect(dotationExercice(mobilier(), 2027)).toBe(70_000);
-    expect(dotationExercice(mobilier(), 2025)).toBe(0);
+    expect(dotationExercice(mobilier(), 2026, "jours_exacts")).toBe(Math.round(700_000 * (184 / 365) / 10));
+    expect(dotationExercice(mobilier(), 2027, "jours_exacts")).toBe(70_000);
+    expect(dotationExercice(mobilier(), 2025, "jours_exacts")).toBe(0);
+  });
+
+  // Année de 360 jours, défaut d'un nouveau plan depuis le 30/11/2026 : 3 600 € sur dix ans = 360 € par an, soit 1 € par
+  // jour du décompte. Chaque cas se lit donc en jours. Le 31 vaut un 30 ; la fin de février n'est PAS ramenée à 30
+  // (point soumis à l'expert-comptable : écart d'au plus 2 jours sur 360).
+  it("360 jours : fins de mois, février, sortie et entrée-sortie la même année", () => {
+    const d = (miseEnService: string, annee: number, sortieLe: string | null = null) => dotationExercice(mobilier({ valeurCents: 360_000, dureeAnnees: 10, miseEnService, sortieLe }), annee, "annee_360");
+    expect(d("2026-01-31", 2026)).toBe(33_100);          // le 31 compté comme un 30 : 331 jours
+    expect(d("2026-01-30", 2026)).toBe(33_100);          // même décompte que le 31
+    expect(d("2026-03-15", 2026)).toBe(28_600);          // 286 jours (288 € en jours exacts)
+    expect(d("2026-02-28", 2026)).toBe(30_300);          // 303 jours : le 28 février reste un 28
+    expect(d("2028-02-29", 2028)).toBe(30_200);          // 302 jours, année bissextile
+    expect(d("2026-03-01", 2026)).toBe(30_000);          // dix mois pleins
+    expect(d("2026-12-31", 2026)).toBe(100);             // un jour
+    // Sortie : l'année de sortie est comptée du 1er janvier au jour de la sortie.
+    expect(d("2025-01-01", 2026, "2026-06-30")).toBe(18_000);   // six mois
+    expect(d("2025-01-01", 2026, "2026-02-28")).toBe(5_800);    // 58 jours : février non ramené à 30
+    expect(d("2025-01-01", 2026, "2026-03-01")).toBe(6_100);    // 61 jours
+    expect(d("2025-01-01", 2027, "2026-06-30")).toBe(0);        // plus rien après la sortie
+    // Entrée et sortie la même année.
+    expect(d("2026-03-15", 2026, "2026-09-14")).toBe(18_000);   // 180 jours
+    // Le plan entier rend exactement le prix de revient, dernière année comprise.
+    const plan = planAmortissement(mobilier({ valeurCents: 360_000, dureeAnnees: 10, miseEnService: "2026-03-15" }), "annee_360")!;
+    expect(plan.reduce((s, l) => s + l.dotationCents, 0)).toBe(360_000);
+    expect(plan.find(l => l.annee === 2036)?.dotationCents).toBe(7_400);   // 74 jours la onzième année (72 € en jours exacts)
   });
 
   it("avec la convention de 360 jours, le 1er juillet donne exactement une demi-annuité", () => {
@@ -43,19 +68,19 @@ describe("plan d'amortissement linéaire (BOI-BIC-AMT-20-10)", () => {
 
   it("une année bissextile compte 366 jours", () => {
     // 1er juillet → 31 décembre 2028 : 184 jours sur 366.
-    expect(dotationExercice(mobilier({ miseEnService: "2028-07-01" }), 2028)).toBe(Math.round(700_000 * (184 / 366) / 10));
+    expect(dotationExercice(mobilier({ miseEnService: "2028-07-01" }), 2028, "jours_exacts")).toBe(Math.round(700_000 * (184 / 366) / 10));
   });
 
   it("la sortie arrête le plan à sa date, au prorata", () => {
-    const plan = planAmortissement(mobilier({ miseEnService: "2026-01-01", sortieLe: "2028-06-30" }))!;
+    const plan = planAmortissement(mobilier({ miseEnService: "2026-01-01", sortieLe: "2028-06-30" }), "jours_exacts")!;
     expect(plan.map(l => l.annee)).toEqual([2026, 2027, 2028]);
     expect(plan[2].dotationCents).toBe(Math.round(700_000 * (2 + 182 / 366) / 10) - 140_000);
-    expect(dotationExercice(mobilier({ miseEnService: "2026-01-01", sortieLe: "2028-06-30" }), 2029)).toBe(0);
+    expect(dotationExercice(mobilier({ miseEnService: "2026-01-01", sortieLe: "2028-06-30" }), 2029, "jours_exacts")).toBe(0);
   });
 
   it("le terrain ne s'amortit pas et n'a pas de durée", () => {
     const terrain = mobilier({ nature: "terrain", libelle: "Terrain", valeurCents: 3_000_000, dureeAnnees: null });
-    expect(planAmortissement(terrain)).toEqual([{ annee: 2026, dotationCents: 0, cumulCents: 0, valeurNetteCents: 3_000_000 }]);
+    expect(planAmortissement(terrain, "jours_exacts")).toEqual([{ annee: 2026, dotationCents: 0, cumulCents: 0, valeurNetteCents: 3_000_000 }]);
     expect(verifierImmobilisation({ ...terrain, dureeAnnees: 50 })).toMatch(/terrain/i);
   });
 
@@ -64,8 +89,8 @@ describe("plan d'amortissement linéaire (BOI-BIC-AMT-20-10)", () => {
     expect(verifierImmobilisation(mobilier({ dureeAnnees: 0 }))).toMatch(/durée/);
     expect(verifierImmobilisation(mobilier({ valeurCents: -1 }))).toMatch(/prix de revient/);
     expect(verifierImmobilisation(mobilier({ sortieLe: "2026-06-30" }))).toMatch(/sortie/);
-    expect(dotationExercice(mobilier({ dureeAnnees: null }), 2026)).toBeNull();
-    expect(planAmortissement(mobilier({ valeurCents: 1.5 }))).toBeNull();
+    expect(dotationExercice(mobilier({ dureeAnnees: null }), 2026, "jours_exacts")).toBeNull();
+    expect(planAmortissement(mobilier({ valeurCents: 1.5 }), "jours_exacts")).toBeNull();
   });
 });
 
@@ -153,7 +178,7 @@ describe("tableau des immobilisations de l'année (aide au 2033-C)", () => {
       { ...avec({ id: "b", nature: "structure", libelle: "Bâti", valeurCents: 9_000_000, dureeAnnees: 30, miseEnService: "2024-01-01" }), acquisLe: "2024-01-01" },
       { ...avec({ id: "m", valeurCents: 700_000, miseEnService: "2026-07-01" }) },
       { ...avec({ id: "v", libelle: "Ancien canapé", valeurCents: 100_000, dureeAnnees: 5, miseEnService: "2024-01-01", sortieLe: "2026-06-30" }), acquisLe: "2024-01-01" },
-    ], 2026)!;
+    ], 2026, "jours_exacts")!;
     expect(lignes.map(l => l.groupe)).toEqual(["Terrains", "Constructions", "Autres immobilisations corporelles (mobilier)"]);
     expect(lignes[0]).toMatchObject({ valeurDebutCents: 3_000_000, valeurFinCents: 3_000_000, dotationsCents: 0 });
     expect(lignes[1]).toMatchObject({ valeurDebutCents: 9_000_000, amortissementsDebutCents: 600_000, dotationsCents: 300_000, amortissementsFinCents: 900_000 });
@@ -170,6 +195,6 @@ describe("tableau des immobilisations de l'année (aide au 2033-C)", () => {
     expect(mob.amortissementsDebutCents + mob.dotationsCents - mob.amortissementsSortisCents).toBe(mob.amortissementsFinCents);
   });
   it("un élément invalide empêche le tableau", () => {
-    expect(tableauImmobilisations([{ ...avec({ dureeAnnees: 0 }) }], 2026)).toBeNull();
+    expect(tableauImmobilisations([{ ...avec({ dureeAnnees: 0 }) }], 2026, "jours_exacts")).toBeNull();
   });
 });

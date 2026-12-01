@@ -104,17 +104,28 @@ export async function chargerEcheancesAgenda(
 
   // L'état des règlements, mois appelé par mois appelé (un loyer échu le 5 décembre peut être celui de novembre).
   const couverts = new Map<string, number>();
+  // Le dû et l'état viennent de la même lecture : un terme devenu « non dû » (congé enregistré après l'appel) n'est pas
+  // un loyer attendu, et un dernier terme ramené au prorata s'affiche pour son montant réel (audit du 30/11/2026).
+  // Baux clôturés (30/11/2026) : la même lecture rend aussi les termes des baux clôturés (leur état s'affichait « non
+  // lu ») et dit « repris au décompte » le terme resté dû d'un bail dont le décompte de départ est finalisé.
+  const dus = new Map<string, number>(), nonDus = new Set<string>(), repris = new Set<string>();
   const periodes = [...new Set(lignesAppels.filter((a) => premier(a.bail)?.etat !== "brouillon").map((a) => jour(a.periode).slice(0, 7)))];
   const etats = await Promise.all(periodes.map((p) => supabase.rpc("quittancement_mois", { p_org: orgId, p_mois: `${p}-01` })));
   const etatLu = etats.every((e) => !e.error);
-  for (const e of etats) for (const l of ((e.data ?? []) as { appel_id: string; montant_couvert: number | string }[])) couverts.set(l.appel_id, centimes(l.montant_couvert));
+  for (const e of etats) for (const l of ((e.data ?? []) as { appel_id: string; montant_du?: number | string | null; montant_couvert: number | string; statut?: string | null }[])) {
+    couverts.set(l.appel_id, centimes(l.montant_couvert));
+    if (l.montant_du != null) dus.set(l.appel_id, centimes(l.montant_du));
+    if (l.statut === "non_du") nonDus.add(l.appel_id);
+    if (l.statut === "au_decompte") repris.add(l.appel_id);
+  }
 
   const loyers: LoyerLu[] = lignesAppels
-    .filter((a) => premier(a.bail)?.etat !== "brouillon")
+    .filter((a) => premier(a.bail)?.etat !== "brouillon" && !(etatLu && nonDus.has(a.id)))
     .map((a) => ({
       appelId: a.id, bailId: a.bail_id, jour: jour(a.date_echeance), ...identite(premier(a.bail)),
-      duCentimes: centimes(a.montant_du),
+      duCentimes: etatLu && dus.has(a.id) ? dus.get(a.id)! : centimes(a.montant_du),
       couvertCentimes: etatLu && couverts.has(a.id) ? couverts.get(a.id)! : null,
+      ...(etatLu && repris.has(a.id) ? { reprisAuDecompte: true } : {}),
     }));
   const etatsDesLieux: EdlLu[] = lignesEdl.map((e) => ({
     id: e.id, bailId: e.bail_id, jour: jour(e.date_edl), type: e.type, signe: e.etat === "signe", ...identite(premier(e.bail)),

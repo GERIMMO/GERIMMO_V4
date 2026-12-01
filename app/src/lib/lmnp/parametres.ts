@@ -45,6 +45,15 @@ export const PRELEVEMENTS_SOCIAUX_LMNP: Record<number, ParametreDate<number>> = 
   },
 };
 
+/**
+ * Convention de décompte des jours d'un NOUVEAU plan d'amortissement : année de 360 jours (douze mois de trente jours).
+ * Le temps couru « s'apprécie en nombre de jours » (BOI-BIC-AMT-20-10, § 120) sans que le texte fixe le dénominateur : jours
+ * exacts ou 360 jours sont admis, la réponse de l'expert-comptable du 30/11/2026 (point 2 a, sans signature) recommande 360
+ * jours par défaut. Ce n'est qu'un défaut : la convention du détenteur est enregistrée en base (`lmnp_conventions_jours`)
+ * et c'est elle qui sert, pour que deux affichages ou deux exports du même registre donnent les mêmes annuités.
+ */
+export const CONVENTION_JOURS_PAR_DEFAUT = "annee_360" as const;
+
 /** Durée de report des déficits de location meublée non professionnelle (art. 156, I-1° ter CGI). */
 export const ANNEES_REPORT_DEFICIT_LMNP = 10;
 

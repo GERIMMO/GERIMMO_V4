@@ -9,7 +9,7 @@ import { VerificationDpe } from "@/components/renovation/verification-dpe";
 import { lireParcRenovation, seuilDesBaux, type LogementRenovation } from "@/lib/renovation/lecture";
 import { DEFICIT_FONCIER, ECO_PTZ, FRANCE_RENOV, LIBELLES_CATEGORIE, LIBELLES_ECO_PTZ, MA_PRIME_RENOV_AMPLEUR, SOURCES, type Source } from "@/lib/renovation/parametres";
 import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovation/simulation";
-import type { Reponse } from "@/lib/renovation/regles";
+import { dpeDepartDeficitFoncier, type Reponse } from "@/lib/renovation/regles";
 import { limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 
 export const metadata = { title: "Rénovation et aides — Gerimmo" };
@@ -204,7 +204,15 @@ function Logement({ l, date, jour }: { l: LogementRenovation; date: (iso: string
   if (l.dpe?.classe) {
     if (l.maPrimeRenov.verdict !== "non") aides.push("MaPrimeRénov’ rénovation d’ampleur (sous conditions)");
     aides.push("éco-prêt à taux zéro");
-    if (DEFICIT_FONCIER.classesAvant.includes(l.dpe.classe) && !l.meuble) aides.push("déficit foncier relevé à 21 400 € (location nue au réel)");
+    if (DEFICIT_FONCIER.classesAvant.includes(l.dpe.classe) && !l.meuble) {
+      // Décret n° 2026-1062 : le DPE de départ doit être valide à une date comprise entre le 01/01/2026 et la veille des travaux.
+      const depart = dpeDepartDeficitFoncier(l.dpe.validite);
+      aides.push(depart === "perime_avant"
+        ? `déficit foncier relevé à 21 400 € (location nue au réel) — le DPE enregistré n’était plus valide au ${date(DEFICIT_FONCIER.dpeDepartValideAPartirDu)} : il en faut un nouveau, établi avant les travaux`
+        : depart === "a_verifier"
+          ? "déficit foncier relevé à 21 400 € (location nue au réel ; validité du DPE de départ à vérifier)"
+          : "déficit foncier relevé à 21 400 € (location nue au réel)");
+    }
   }
   return <>
     <ul className="list-disc space-y-1 pl-5 text-sm">{lignes.map((x, i) => <li key={i}>{x}</li>)}</ul>
@@ -248,7 +256,7 @@ function Resultat({ s, c, date, societe }: { s: Simulation; c: (cents: number) =
       {s.deficit.eligible
         ? <p>Passage de {s.avant} à {s.apres} : si tout le devis porte sur des travaux de rénovation énergétique éligibles, la part de votre déficit foncier imputable sur votre revenu global peut atteindre <strong className="montant">{c(s.deficit.limiteCents)}</strong> au lieu de {c(DEFICIT_FONCIER.limiteCents)}, pour l’année où les travaux sont payés.</p>
         : <p>La limite ordinaire de {c(DEFICIT_FONCIER.limiteCents)} s’applique : elle n’est relevée que pour des travaux faisant passer le logement de E, F ou G à A, B, C ou D.</p>}
-      <p className="text-muted-foreground">Travaux payés au plus tard le {date(DEFICIT_FONCIER.depensesPayeesJusquAu)}, nouvelle classe justifiée par un DPE au plus tard le {date(DEFICIT_FONCIER.nouvelleClasseJustifieeJusquAu)}, logement loué jusqu’au 31 décembre de la troisième année suivante. C’est une option, exercée en inscrivant ces dépenses ligne 224 bis de la déclaration n° 2044. Ne concerne pas la location meublée. Information, pas un conseil fiscal : voyez votre comptable.</p>
+      <p className="text-muted-foreground">DPE de départ en cours de validité à une date comprise entre le {date(DEFICIT_FONCIER.dpeDepartValideAPartirDu)} et la veille des travaux. Travaux réalisés au plus tard le {date(DEFICIT_FONCIER.travauxRealisesJusquAu)} et payés au plus tard le {date(DEFICIT_FONCIER.depensesPayeesJusquAu)}, nouvelle classe justifiée par un DPE au plus tard le {date(DEFICIT_FONCIER.nouvelleClasseJustifieeJusquAu)}, logement loué jusqu’au 31 décembre de la troisième année suivante. C’est une option, exercée en inscrivant ces dépenses ligne 224 bis de la déclaration n° 2044. Ne concerne pas la location meublée. Information, pas un conseil fiscal : voyez votre comptable.</p>
       <p><Reference s={SOURCES.deficit} /></p>
     </div>
   </div>;

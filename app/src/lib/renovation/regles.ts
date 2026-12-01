@@ -227,6 +227,17 @@ export function limiteDeficitFoncier(d: { classeAvant: ClasseDpe; classeApres: C
   return { eligible, limiteCents: Math.min(DEFICIT_FONCIER.limiteCents + d.travauxEnergetiquesCents, DEFICIT_FONCIER.limiteRenovationCents) };
 }
 
+/**
+ * Le DPE de départ pour le déficit foncier relevé (dépenses payées en 2026 et 2027) : il doit être « en cours de validité à
+ * une date comprise entre le 1er janvier 2026 et la veille de la réalisation des travaux » (décret n° 2026-1062). Pour des
+ * travaux à venir, un DPE déjà établi convient donc s'il était encore valide au 1er janvier 2026 ; un DPE périmé avant cette
+ * date ne convient pas ; sans date de fin de validité connue, rien n'est affirmé.
+ */
+export function dpeDepartDeficitFoncier(validite: ValiditeDpe): "convient" | "perime_avant" | "a_verifier" {
+  if (!validite.valableJusquAu) return "a_verifier";
+  return validite.valableJusquAu >= DEFICIT_FONCIER.dpeDepartValideAPartirDu ? "convient" : "perime_avant";
+}
+
 /** Le nombre de classes gagnées entre deux lettres (0 si la classe ne s'améliore pas). */
 export function gainDeClasses(avant: ClasseDpe, apres: ClasseDpe): number {
   return Math.max(0, CLASSES.indexOf(avant) - CLASSES.indexOf(apres));

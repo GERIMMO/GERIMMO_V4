@@ -14,14 +14,15 @@ const texte = (v: string) => `"${neutraliserFormule(v.trim()).replaceAll('"', '"
 const montant = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 const date = (iso: string | null | undefined) => iso ? iso.split("-").reverse().join("/") : "";
 
-export function csvLmnp(calcul: Extract<CalculLmnp, { etat: "ok" }>, contexte: { personne: string; annee: number; convention: ConventionJours }): string {
+export function csvLmnp(calcul: Extract<CalculLmnp, { etat: "ok" }>, contexte: { personne: string; annee: number; convention: ConventionJours; conventionEnregistree: boolean }): string {
   const { annee, convention } = contexte;
   const lignes: string[][] = [];
   const vide = () => lignes.push([]);
   lignes.push([texte("Meublé au réel (LMNP) — aide au calcul Gerimmo, ce n'est pas une déclaration")]);
   lignes.push([texte("Propriétaire"), texte(contexte.personne)]);
   lignes.push([texte("Année"), String(annee)]);
-  lignes.push([texte("Décompte des jours"), texte(convention === "annee_360" ? "Année de 360 jours" : "Jours exacts")]);
+  // 30/11/2026 : le fichier dit si le décompte a été enregistré par le loueur ou s'il est seulement appliqué par défaut.
+  lignes.push([texte("Décompte des jours"), texte(`${convention === "annee_360" ? "Année de 360 jours" : "Jours exacts"}${contexte.conventionEnregistree ? "" : " (par défaut, non enregistré)"}`)]);
   lignes.push([texte("Calcul depuis"), String(calcul.debut)]);
   if (calcul.reports) lignes.push([texte(`Reports saisis au 1er janvier ${calcul.debut}`), texte(calcul.reports.justification)]);
   vide();

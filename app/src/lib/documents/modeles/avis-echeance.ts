@@ -169,6 +169,8 @@ export function construireAvisEcheance(d: DonneesAvisEcheance) {
 // réclamerait une somme déjà payée : le document qui atteste le paiement est la quittance.
 export const REFUS_TERME_SOLDE =
   "Ce terme est déjà réglé : l’avis d’échéance n’a plus lieu d’être. Pour attester le paiement, préparez la quittance de ce terme.";
+/** Le même refus que la lettre de relance et le relevé de situation (catalogue-bail), redit ici pour éviter un import croisé. */
+export const REFUS_SOLDE_DANS_DECOMPTE = "Le solde de ce bail figure dans le décompte de départ. Consultez ce document avant toute demande de règlement.";
 export const REFUS_TERME_NON_DU =
   "Ce terme suit la fin du bail : aucun loyer n’est dû pour cette période, l’avis d’échéance n’a pas lieu d’être.";
 
@@ -187,6 +189,13 @@ export async function assemblerAvisEcheance(
 
   const ctx = await chargerContexteBail(supabase, orgId, appel.bail_id);
   if ("erreur" in ctx) return ctx;
+
+  // Décompte de départ finalisé : le solde du bail y figure. Comme la lettre de relance et le relevé de situation
+  // (catalogue-bail), l'avis ne réclame plus un terme repris au décompte (audit de cohérence du 30/11/2026).
+  const { data: decomptes, error: erreurDecompte } = await supabase.from("restitutions").select("id")
+    .eq("organization_id", orgId).eq("bail_id", appel.bail_id).eq("statut", "finalise").limit(1);
+  if (erreurDecompte) return { erreur: "Le décompte de départ du bail n’a pas pu être lu. Réessayez avant de générer cet avis." };
+  if (decomptes?.length) return { erreur: REFUS_SOLDE_DANS_DECOMPTE };
 
   // L'arriéré : ce qui reste dû sur les termes antérieurs à celui-ci. La même lecture dit si ce terme-ci est soldé (C49) :
   // sans elle, l'avis ne peut ni dire l'arriéré ni écarter un terme déjà payé.

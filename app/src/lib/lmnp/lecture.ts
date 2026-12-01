@@ -8,7 +8,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireToutesLesPages, type PageLue } from "@/lib/lecture-complete";
 import { lireParIdentifiants, TAILLE_PAQUET_IDENTIFIANTS } from "@/lib/lectures-fiscales";
-import type { DeficitReporte, NatureImmobilisation } from "./amortissements";
+import type { ConventionJours, DeficitReporte, NatureImmobilisation } from "./amortissements";
+import { CONVENTION_JOURS_PAR_DEFAUT } from "./parametres";
 import type { AppelLmnp, Classement, EcritureLmnp, ImmobilisationRattachee, LotLmnp, PeriodeMeublee, RegularisationLmnp } from "./recapitulatif";
 
 export type DetenteurLmnp = { id: string; nom: string; qualite: string | null };
@@ -55,6 +56,24 @@ export async function lireDetenteurs(supabase: SupabaseClient, orgId: string): P
   if (personnes.error || personnes.tronquee) return null;
   return (personnes.data ?? []).map(p => ({ id: p.id as string, nom: p.nom as string, qualite: (p.qualite as string | null) ?? null }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+
+/** `enregistreeLe` : la date de la dernière version ; `null` tant que le détenteur n'a rien enregistré (convention d'un nouveau plan). */
+export type ConventionDuDetenteur = { convention: ConventionJours; enregistreeLe: string | null };
+
+/**
+ * La convention de décompte des jours du détenteur (30/11/2026) : la dernière version enregistrée ; à défaut, celle d'un
+ * nouveau plan (360 jours). `null` : lecture impossible ou valeur inattendue — l'appelant n'affiche alors aucun montant,
+ * plutôt qu'un calcul fait avec une autre convention que celle du plan.
+ */
+export async function lireConventionJours(supabase: SupabaseClient, orgId: string, personId: string): Promise<ConventionDuDetenteur | null> {
+  const { data, error } = await supabase.from("lmnp_conventions_jours").select("convention, version, cree_le")
+    .eq("organization_id", orgId).eq("person_id", personId).order("version", { ascending: false }).limit(1);
+  if (error || !data) return null;
+  const derniere = data[0];
+  if (!derniere) return { convention: CONVENTION_JOURS_PAR_DEFAUT, enregistreeLe: null };
+  if (derniere.convention !== "jours_exacts" && derniere.convention !== "annee_360") return null;
+  return { convention: derniere.convention, enregistreeLe: typeof derniere.cree_le === "string" ? derniere.cree_le : null };
 }
 
 /** Les années pour lesquelles le loueur a saisi ses reports ; null si la lecture échoue. */

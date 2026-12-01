@@ -2,13 +2,13 @@ import { lireAnneeExercice } from "@/lib/annee-exercice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitreEcran } from "@/components/titre-ecran";
-import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireChargeActivite, FormulaireImmobilisation, FormulaireReports } from "@/components/lmnp/formulaires-registre";
+import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireChargeActivite, FormulaireConventionJours, FormulaireImmobilisation, FormulaireReports } from "@/components/lmnp/formulaires-registre";
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
-import { dotationExercice, planAmortissement, tableauImmobilisations, type ConventionJours } from "@/lib/lmnp/amortissements";
+import { dotationExercice, planAmortissement, tableauImmobilisations } from "@/lib/lmnp/amortissements";
 import { calculerLmnp } from "@/lib/lmnp/calcul";
-import { lireDetenteurs } from "@/lib/lmnp/lecture";
+import { lireConventionJours, lireDetenteurs } from "@/lib/lmnp/lecture";
 import { REPERES_DUREES } from "@/lib/lmnp/parametres";
 
 export const metadata = { title: "Meublé au réel (LMNP) — Gerimmo" };
@@ -33,11 +33,13 @@ export default async function PageLmnp({ params, searchParams }: {
   const anneeCourante = Number(aujourdhuiParis().slice(0, 4));
   const demandee = lireAnneeExercice(recherche.annee);
   const annee = demandee !== null && demandee >= 2000 && demandee <= anneeCourante ? demandee : anneeCourante;
-  const convention: ConventionJours = recherche.jours === "360" ? "annee_360" : "jours_exacts";
 
   const detenteurs = await lireDetenteurs(supabase, orgId);
   const personne = detenteurs?.find(d => d.id === recherche.personne) ?? detenteurs?.[0] ?? null;
-  const resultat = personne ? await calculerLmnp(supabase, orgId, personne, annee, convention) : null;
+  // 30/11/2026 : le décompte des jours est celui que le détenteur a enregistré (360 jours tant qu'il n'a rien enregistré),
+  // plus un paramètre de l'adresse. Lecture impossible : aucun montant, plutôt qu'un calcul fait avec un autre décompte.
+  const conventionLue = personne ? await lireConventionJours(supabase, orgId, personne.id) : null;
+  const resultat = personne && conventionLue ? await calculerLmnp(supabase, orgId, personne, annee, conventionLue.convention) : null;
 
   const titre = <>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
@@ -51,6 +53,8 @@ export default async function PageLmnp({ params, searchParams }: {
 
   if (!detenteurs) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire les propriétaires de cet espace. Rechargez la page.</p></main>;
   if (!personne) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p>Aucun logement n&apos;est encore rattaché à un propriétaire dans cet espace.</p></main>;
+  if (!conventionLue) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire le décompte des jours enregistré. Rechargez la page.</p></main>;
+  const convention = conventionLue.convention;
   if (resultat?.etat === "societe") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="status" className="rounded-lg border p-3">{personne.nom} est une société, ou relève de l&apos;impôt sur les sociétés : ses revenus de location meublée ne relèvent pas du LMNP. Ce calcul ne s&apos;applique pas ; voyez-les avec votre comptable.</p></main>;
   if (!resultat || resultat.etat !== "ok") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{resultat?.etat === "erreur" ? resultat.message : "Lecture impossible."}</p></main>;
   const { lecture, debut, reports, autresReports, chargesActivite, calcul, courant, avisRegime, indivision, prelevements, seuilMicro } = resultat;
@@ -59,7 +63,7 @@ export default async function PageLmnp({ params, searchParams }: {
   const r = courant?.resultat ?? null;
   const c = (cents: number) => eur(cents / 100);
   const lotsDuDetenteur = lecture.lots.map(l => ({ id: l.id, nom: l.nom }));
-  const parametres = (a: number) => new URLSearchParams({ annee: String(a), personne: personne.id, ...(convention === "annee_360" ? { jours: "360" } : {}) });
+  const parametres = (a: number) => new URLSearchParams({ annee: String(a), personne: personne.id });
 
   return <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
     {titre}
@@ -73,12 +77,6 @@ export default async function PageLmnp({ params, searchParams }: {
       {detenteurs.length === 1 && <input type="hidden" name="personne" value={personne.id} />}
       <label className="text-sm">Année
         <input name="annee" type="number" min={2000} max={anneeCourante} defaultValue={annee} className="mt-1 block min-h-11 w-28 rounded-lg border border-border bg-background px-3" />
-      </label>
-      <label className="text-sm">Décompte des jours
-        <select name="jours" defaultValue={convention === "annee_360" ? "360" : "exacts"} className="mt-1 block min-h-11 rounded-lg border border-border bg-background px-3">
-          <option value="exacts">Jours exacts</option>
-          <option value="360">Année de 360 jours</option>
-        </select>
       </label>
       <button type="submit" className="btn-secondaire min-h-11">Afficher</button>
     </form>
@@ -165,6 +163,19 @@ export default async function PageLmnp({ params, searchParams }: {
           </table></div>
         </details>;
       })()}
+      <div className="space-y-2 rounded-lg border p-3" data-testid="lmnp-decompte-jours">
+        <p className="text-sm">
+          <strong>Décompte des jours de votre plan :</strong> {`${convention === "annee_360" ? "année de 360 jours (mois de 30 jours)" : "jours exacts (365 ou 366 jours)"}${conventionLue.enregistreeLe ? `, enregistré le ${new Date(conventionLue.enregistreeLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.` : " — appliqué par défaut, pas encore enregistré."}`}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Il sert au prorata de la première et de la dernière année de chaque élément. Le texte fiscal compte le temps en jours
+          sans imposer l&apos;un ou l&apos;autre décompte (BOFiP, BOI-BIC-AMT-20-10) : en cas de doute, voyez votre comptable. Si
+          vous reprenez un plan d&apos;amortissement existant, gardez le sien : en changer modifie la dotation de la première et
+          de la dernière année de chaque élément, y compris pour des années déjà déclarées, à l&apos;écran comme dans
+          l&apos;export. Gerimmo garde la date et l&apos;auteur de chaque changement.
+        </p>
+        <FormulaireConventionJours key={personne.id} version={`${convention}:${conventionLue.enregistreeLe ?? ""}`} orgId={orgId} personne={personne.id} convention={convention} enregistree={Boolean(conventionLue.enregistreeLe)} desactive={traverseeLectureSeule} />
+      </div>
       <details className="rounded-lg border p-3">
         <summary className="min-h-11 cursor-pointer content-center font-medium">Ajouter un élément</summary>
         <div className="mt-3"><FormulaireImmobilisation orgId={orgId} personne={personne.id} lots={lotsDuDetenteur} desactive={traverseeLectureSeule}
@@ -192,7 +203,7 @@ export default async function PageLmnp({ params, searchParams }: {
     <details className="rounded-xl border border-border p-4 text-sm">
       <summary className="min-h-11 cursor-pointer content-center font-medium">Règles appliquées et limites</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
-        <li>Amortissement linéaire depuis la mise en service, première année au prorata des jours (BOFiP BOI-BIC-AMT-20-10).</li>
+        <li>Amortissement linéaire depuis la mise en service, première année au prorata des jours (BOFiP BOI-BIC-AMT-20-10). Le texte compte le temps en jours sans fixer le décompte : année de 360 jours par défaut, ou le décompte que vous avez enregistré.</li>
         <li>Loyers acquis : les appels de loyer des mois meublés de l&apos;année, régularisations de charges comprises ; le dépôt de garantie et le trop-perçu rendu ne sont pas des charges.</li>
         <li>L&apos;amortissement déduit ne dépasse pas les loyers moins les charges du bien ; le reste est reporté sans limite de durée (art. 39 C du CGI).</li>
         <li>Un déficit s&apos;impute sur vos seuls revenus de location meublée des dix années suivantes (art. 156 du CGI).</li>

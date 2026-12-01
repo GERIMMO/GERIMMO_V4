@@ -28,6 +28,23 @@ function peutAgir(
   );
 }
 
+// Audit des gestes du 30/11 (A-3) : une alerte ne se confie qu'à une personne qui gère cet espace. Le destinataire vient
+// du formulaire : sans ce contrôle, un compte étranger à l'espace (ou un locataire) recevait une alerte qu'il ne verrait
+// jamais. La liste est celle que l'écran propose (`org_membres_gerants` : adhésions actives de gestion), lisible par
+// tout membre de gestion — un agent ne lit pas directement les adhésions de ses collègues.
+async function refusDestinataire(
+  supabase: Awaited<ReturnType<typeof verifierGerant>>["supabase"],
+  orgId: string,
+  destinataire: string
+): Promise<string | null> {
+  const { data, error } = await supabase.rpc("org_membres_gerants", { org: orgId });
+  if (error) return "Impossible de lire les membres de votre espace. Réessayez dans un instant.";
+  const membres = (data ?? []) as { account_id: string }[];
+  return membres.some((m) => m.account_id === destinataire)
+    ? null
+    : "Cette personne ne fait pas partie de votre espace : choisissez un destinataire dans la liste.";
+}
+
 export async function creerAlerte(
   orgId: string,
   _etat: EtatAlerte,
@@ -53,6 +70,10 @@ export async function creerAlerte(
       erreur: "Seul le responsable de l'agence peut assigner à tout le monde.",
       valeurs,
     };
+  }
+  if (assignee !== ASSIGNATION_TOUS) {
+    const refus = await refusDestinataire(supabase, orgId, assignee);
+    if (refus) return { erreur: refus, valeurs };
   }
 
   const { error } = await supabase.from("alerts").insert({
@@ -109,6 +130,20 @@ export async function escaladerAlerte(
   // Une alerte confiée à quelqu'un d'autre est intouchable (hors responsable)
   if (!peutAgir(alerte, user.id, role)) {
     return { erreur: "Cette alerte est confiée à quelqu'un d'autre.", valeurs };
+  }
+  // Audit des gestes du 30/11 (A-4) : confier à qui l'a déjà (second clic, formulaire renvoyé) ne déplace rien et
+  // ajoutait une ligne « de X vers X » à l'historique des transmissions.
+  if (vers === ASSIGNATION_TOUS ? alerte.assigned_all : !alerte.assigned_all && alerte.assignee_account_id === vers) {
+    return {
+      erreur: vers === ASSIGNATION_TOUS
+        ? "Cette alerte est déjà confiée à tout le monde."
+        : "Cette alerte est déjà confiée à cette personne.",
+      valeurs,
+    };
+  }
+  if (vers !== ASSIGNATION_TOUS) {
+    const refus = await refusDestinataire(supabase, orgId, vers);
+    if (refus) return { erreur: refus, valeurs };
   }
 
   const escalades = Array.isArray(alerte.escalades) ? alerte.escalades : [];
@@ -168,7 +203,7 @@ export async function fermerAlerte(
 
   const { data: alerte } = await supabase
     .from("alerts")
-    .select("assignee_account_id, assigned_all, statut")
+    .select("assignee_account_id, assigned_all, statut, type")
     .eq("id", alerteId)
     .eq("organization_id", orgId)
     .maybeSingle();
@@ -180,7 +215,7 @@ export async function fermerAlerte(
     return { erreur: "Cette alerte est confiée à quelqu'un d'autre.", valeurs };
   }
 
-  const { error } = await supabase
+  const { data: ecrites, error } = await supabase
     .from("alerts")
     .update({
       statut: "fermee",
@@ -190,8 +225,22 @@ export async function fermerAlerte(
     })
     .eq("id", alerteId)
     .eq("organization_id", orgId)
-    .eq("statut", "ouverte");
+    .eq("statut", "ouverte")
+    .select("id, statut");
   if (error) return { erreur: sansJargon(error.message), valeurs };
+  // Audit des gestes du 30/11 (A-2) : on relit ce qui est RÉELLEMENT fermé. La base garde ouverte l'alerte d'une facture
+  // d'artisan tant que la facture n'est ni validée ni refusée (déclencheur `garder_alerte_facture_ouverte`, qui rend
+  // l'ancienne ligne sans erreur) : l'action répondait « Alerte traitée. » et l'alerte restait là.
+  const fermee = ((ecrites ?? []) as { statut: string }[]).some((ligne) => ligne.statut === "fermee");
+  if (!fermee) {
+    revalidatePath(`/agence/${orgId}/alertes`);
+    return {
+      erreur: alerte.type === "facture_artisan_a_valider"
+        ? "Cette alerte ne se ferme pas à la main : contrôlez la facture de l'artisan depuis le dossier de l'incident. La valider ou la refuser ferme l'alerte."
+        : "L'alerte a changé entre-temps — la liste vient d'être rechargée, revérifiez.",
+      valeurs,
+    };
+  }
 
   revalidatePath(`/agence/${orgId}/alertes`);
   revalidatePath(`/agence/${orgId}`);

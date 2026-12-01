@@ -27,12 +27,13 @@ const ETATS = (qui: InterlocuteurLocataire): Record<MonPlanApurement["etat"], { 
 });
 
 // « Mon plan » dans l'espace locataire (02/11/2026) : le plan vivant, sa progression, la prochaine tranche ;
-// sinon, la demande d'un plan quand des loyers sont en retard.
-export function PlanApurementLocataire({ orgId, plan, demandeEnCours, detteEchue, interlocuteur }: { orgId: string; plan: MonPlanApurement | null; demandeEnCours: boolean; detteEchue: number; interlocuteur: InterlocuteurLocataire }) {
+// sinon, la demande d'un plan quand des loyers sont en retard. Une carte par plan : `ancre` distingue celle d'un autre
+// bail de celle du bail occupé, qui garde « plan-apurement ».
+export function PlanApurementLocataire({ orgId, plan, demandeEnCours, detteEchue, interlocuteur, ancre = "plan-apurement" }: { orgId: string; plan: MonPlanApurement | null; demandeEnCours: boolean; detteEchue: number; interlocuteur: InterlocuteurLocataire; ancre?: string }) {
   const etats = ETATS(interlocuteur);
   const vivant = plan && ["propose", "actif", "en_defaut"].includes(plan.etat);
   if (!vivant && detteEchue <= 0 && !demandeEnCours) return null;
-  return <div className="loc-carte scroll-mt-20" id="plan-apurement">
+  return <div className="loc-carte scroll-mt-20" id={ancre}>
     <div className="entete-carte !mb-1">
       <h2 className="titre-carte text-base font-medium">{vivant ? "Mon plan de paiement" : "Difficultés de paiement"}</h2>
       {plan && vivant && <span className={`loc-tag ${etats[plan.etat].tag}`}>{etats[plan.etat].libelle}</span>}

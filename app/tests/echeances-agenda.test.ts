@@ -138,6 +138,23 @@ describe("échéances : la lecture", () => {
     expect(f.rpcs).toEqual([{ p_org: "org", p_mois: "2026-11-01" }]);
   });
 
+  // Audit de cohérence du 30/11/2026 : l'agenda lisait le montant brut de l'appel. Un terme devenu « non dû » (congé
+  // enregistré après l'appel) y restait « Loyer attendu : 800,00 € — Pas encore reçu — échéance passée ».
+  it("un terme « non dû » n'est pas un loyer attendu, et un terme ramené au prorata s'affiche pour son montant réel", async () => {
+    const f = faux({ appels_loyer: { data: [
+      { id: "a1", bail_id: "bail", periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 800, bail: bail() },
+      { id: "a2", bail_id: "bail2", periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 960, bail: bail() },
+    ] } }, () => ({ data: [
+      { appel_id: "a1", montant_du: 0, montant_couvert: 0, statut: "non_du" },
+      { appel_id: "a2", montant_du: 640, montant_couvert: 0, statut: "impaye" },
+    ], error: null }));
+    const r = await chargerEcheancesAgenda(f.client, "org", MOIS, BASE, JOUR);
+    const loyers = r.liste.filter((e) => e.titre.startsWith("Loyer"));
+    expect(loyers).toHaveLength(1);
+    expect(loyers[0].titre.replace(/[\u00a0\u202f]/g, " ")).toContain("640,00 €");
+    expect(loyers[0].etat).toBe("Pas encore reçu — échéance passée");
+  });
+
   it("un loyer échu ce mois-ci mais appelé pour un autre mois lit l'état de SON mois", async () => {
     const f = faux({ appels_loyer: { data: [
       { id: "a1", bail_id: "bail", periode: "2026-10-01", date_echeance: "2026-11-02", montant_du: 800, bail: bail() },

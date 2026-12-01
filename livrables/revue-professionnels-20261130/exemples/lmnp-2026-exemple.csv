@@ -1,0 +1,35 @@
+﻿"Meublé au réel (LMNP) — aide au calcul Gerimmo, ce n'est pas une déclaration"
+"Propriétaire";"Claire Fictive"
+"Année";2026
+"Décompte des jours";"Année de 360 jours"
+"Calcul depuis";2026
+
+"Résultat estimé";"Montant (€)"
+"Loyers acquis (appels de l'année, provisions de charges comprises)";7800,00
+"Charges du bien relevées dans le livre";1080,00
+"Frais liés à l'activité";0,00
+"Plafond d'amortissement (loyers − charges du bien)";6720,00
+"Amortissements de l'année";3786,00
+"Amortissement déduit";3786,00
+"Amortissement différé reporté";0,00
+"Résultat de l'année";2934,00
+"Déficits antérieurs imputés";0,00
+"Bénéfice imposable estimé";2934,00
+"Déficit de l'année";0,00
+
+"Élément";"Nature";"Logement";"Prix de revient (€)";"Acquisition";"Mise en service";"Durée (années)";"Dotation 2026 (€)";"Valeur nette fin 2026 (€)";"Sortie"
+"Mobilier du studio";"Mobilier et équipement";"Studio du Verger";5000,00;20/12/2025;01/01/2026;10;500,00;4500,00;
+"Bâti";"Bâti (gros œuvre)";"Studio du Verger";90000,00;20/12/2025;01/01/2026;30;3000,00;87000,00;
+"Canapé de mars";"Mobilier et équipement";"Studio du Verger";3600,00;10/03/2026;15/03/2026;10;286,00;3314,00;
+
+"Mouvements 2026 (aide pour le tableau 2033-C, cases à recontrôler)";"Valeur au 1er janvier";"Entrées";"Sorties";"Valeur au 31 décembre";"Amortissements au 1er janvier";"Dotations";"Amortissements sortis";"Amortissements au 31 décembre"
+"Constructions";90000,00;0,00;0,00;90000,00;0,00;3000,00;0,00;3000,00
+"Autres immobilisations corporelles (mobilier)";5000,00;3600,00;0,00;8600,00;0,00;786,00;0,00;786,00
+
+"Frais liés à l'activité 2026";"Montant (€)"
+
+"Dépenses non comptées";"Date";"Catégorie";"Montant (€)";"Motif"
+"Remplacement chauffe-eau";02/05/2026;"travaux";2400,00;"Travaux ou mobilier : charge de l'année, ou élément à inscrire au registre ? Classez-le."
+
+"À vérifier"
+"Plafond d'amortissement appliqué à l'ensemble des logements meublés retenus ; à valider avec votre comptable."

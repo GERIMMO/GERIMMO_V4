@@ -57,9 +57,12 @@ export async function enregistrerMentionsEdl(
     if (!adresse) return { erreur: "L’adresse du nouveau domicile ou du lieu d’hébergement du locataire est obligatoire.", valeurs };
     maj.adresse_restitution_depot = adresse;
   }
-  const { error } = await supabase.from("etats_des_lieux").update(maj)
-    .eq("id", edlId).eq("organization_id", orgId).eq("etat", "brouillon");
+  const { data: enregistres, error } = await supabase.from("etats_des_lieux").update(maj)
+    .eq("id", edlId).eq("organization_id", orgId).eq("etat", "brouillon").select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
+  // Audit des gestes du 30/11 (P-3) : un état des lieux qui n'est pas de cet espace, ou qui n'est plus en préparation,
+  // n'est pas modifié, sans erreur de la base. On relit la ligne écrite : rien d'écrit, pas de « Mentions enregistrées ».
+  if (!enregistres?.length) return { erreur: "Les mentions n'ont pas pu être enregistrées : cet état des lieux est introuvable ou n'est plus en préparation. Rechargez la page.", valeurs };
   revalidatePath(`/agence/${orgId}/baux/${bailId}/edl/${edlId}`);
   return { succes: "Mentions du document enregistrées." };
 }
@@ -340,12 +343,15 @@ export async function supprimerCompteur(
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
   if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: MSG_EDL_FIGE };
-  const { error } = await supabase
+  const { data: retires, error } = await supabase
     .from("edl_compteurs")
     .delete()
     .eq("id", compteurId)
-    .eq("organization_id", orgId);
+    .eq("organization_id", orgId)
+    .select("id");
   if (error) return { erreur: sansJargon(error.message) };
+  // Audit des gestes du 30/11 (P-3) : aucune ligne retirée (relevé d'un autre espace, ou déjà retiré), pas de succès.
+  if (!retires?.length) return { erreur: "Ce relevé n'a pas pu être retiré : il n'est plus dans cet état des lieux. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/baux/${bailId}/edl/${edlId}`);
   return { succes: "Relevé retiré." };
 }
@@ -384,12 +390,15 @@ export async function supprimerCle(
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
   if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: MSG_EDL_FIGE };
-  const { error } = await supabase
+  const { data: retirees, error } = await supabase
     .from("edl_cles")
     .delete()
     .eq("id", cleId)
-    .eq("organization_id", orgId);
+    .eq("organization_id", orgId)
+    .select("id");
   if (error) return { erreur: sansJargon(error.message) };
+  // Audit des gestes du 30/11 (P-3) : aucune ligne retirée (clé d'un autre espace, ou déjà retirée), pas de succès.
+  if (!retirees?.length) return { erreur: "Cette clé n'a pas pu être retirée : elle n'est plus dans cet état des lieux. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/baux/${bailId}/edl/${edlId}`);
   return { succes: "Clé retirée." };
 }

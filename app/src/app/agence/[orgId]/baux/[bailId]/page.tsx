@@ -1042,6 +1042,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               orgId={orgId}
               bailId={bailId}
               encaissementOuvert={depotEncaissable}
+              retraitOuvert={restitution?.statut !== "finalise"}
               depotDu={Number(bail.depot_garantie ?? 0)}
               encaissements={(depotEncaissements ?? []) as EncaissementDepot[]}
               personnes={((personnes ?? []) as { id: string; nom: string; prenom: string | null }[]).map(

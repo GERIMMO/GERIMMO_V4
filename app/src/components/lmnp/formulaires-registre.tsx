@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
-import { classerDepenseLmnp, enregistrerChargeActiviteLmnp, enregistrerImmobilisationLmnp, enregistrerReportsLmnp, retirerChargeActiviteLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
+import { classerDepenseLmnp, enregistrerChargeActiviteLmnp, enregistrerConventionJoursLmnp, enregistrerImmobilisationLmnp, enregistrerReportsLmnp, retirerChargeActiviteLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
 
 export type ChoixLot = { id: string; nom: string };
 export type ReperesDuree = Record<"structure" | "composant" | "mobilier" | "travaux", string>;
@@ -120,6 +120,32 @@ export function FormulaireReports({ orgId, personne, annee, differesCents, defic
       </label>
     </fieldset>
     <BoutonEnvoi variant="outline" enCours={enCours} enCoursTexte="Enregistrement…" disabled={desactive} className="min-h-11">Enregistrer les reports</BoutonEnvoi>
+    {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
+    {etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
+  </form>;
+}
+
+/**
+ * Décompte des jours du plan d'amortissement (30/11/2026) : enregistré par détenteur, il ne se choisit plus à l'affichage.
+ * `enregistree` : faux tant que rien n'est enregistré — l'écran calcule alors avec l'année de 360 jours et le dit.
+ * `version` : change à chaque enregistrement. Elle remonte le SEUL sélecteur, pour qu'il reprenne le décompte en vigueur ;
+ * le formulaire, lui, reste monté (l'écran le garde par personne), sans quoi le message de confirmation disparaissait
+ * avant d'être vu (relecture indépendante du 30/11 : aucune confirmation après un enregistrement réel).
+ */
+export function FormulaireConventionJours({ orgId, personne, convention, enregistree, version, desactive }: {
+  orgId: string; personne: string; convention: "jours_exacts" | "annee_360"; enregistree: boolean; version: string; desactive: boolean;
+}) {
+  const [etat, action, enCours] = useActionStateProtegee(enregistrerConventionJoursLmnp.bind(null, orgId, personne), {});
+  return <form data-saisie-confirmee action={action} className="space-y-2" aria-label="Décompte des jours">
+    <fieldset disabled={desactive || enCours} className="flex flex-wrap items-end gap-3">
+      <label className="text-sm">Décompte des jours
+        <select key={version} name="jours" defaultValue={convention === "annee_360" ? "360" : "exacts"} className={`${champ} sm:w-auto`}>
+          <option value="360">Année de 360 jours</option>
+          <option value="exacts">Jours exacts</option>
+        </select>
+      </label>
+      <BoutonEnvoi variant="outline" enCours={enCours} enCoursTexte="Enregistrement…" disabled={desactive} className="min-h-11">{enregistree ? "Changer le décompte" : "Enregistrer ce décompte"}</BoutonEnvoi>
+    </fieldset>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
     {etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
   </form>;

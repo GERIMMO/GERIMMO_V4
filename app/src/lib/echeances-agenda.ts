@@ -32,6 +32,11 @@ export type LoyerLu = {
   duCentimes: number;
   /** `null` : l'état du règlement n'a pas pu être lu. */
   couvertCentimes: number | null;
+  /**
+   * Terme resté dû d'un bail dont le décompte de départ est finalisé (30/11/2026) : il n'est plus réclamé comme loyer,
+   * l'agenda le dit et ne le présente pas comme un geste à faire.
+   */
+  reprisAuDecompte?: boolean;
 };
 export type EdlLu = { id: string; bailId: string; jour: string; type: string; signe: boolean; lotNom: string | null; locataire: string | null };
 export type FinBailLue = { bailId: string; jour: string; lotNom: string | null; locataire: string | null };
@@ -62,10 +67,11 @@ export function construireEcheances(
       detail: quiEtOu(l.locataire, l.lotNom),
       etat: l.couvertCentimes === null ? null
         : solde ? "Reçu"
+        : l.reprisAuDecompte ? `Repris au décompte de départ — reste ${euros(l.duCentimes - l.couvertCentimes)}`
         : partiel ? `Reçu en partie — reste ${euros(l.duCentimes - l.couvertCentimes!)}`
         : l.jour < aujourdHui ? "Pas encore reçu — échéance passée"
         : "À recevoir",
-      aFaire: l.couvertCentimes !== null && !solde && l.jour <= aujourdHui,
+      aFaire: l.couvertCentimes !== null && !solde && !l.reprisAuDecompte && l.jour <= aujourdHui,
       href: `${base}/baux/${l.bailId}#loyers`,
     });
   }

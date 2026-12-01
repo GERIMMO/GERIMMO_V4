@@ -784,3 +784,25 @@ La première passe de recette a relu de nouveau tous les documents produits. Ell
 - **Lien de partage Vercel** : le connecteur Vercel a créé, pour ces lectures, un lien de partage temporaire sur la construction de production (créé à 06:18:33Z, expire le 28/11 vers 05:18Z). Sa valeur n'est écrite nulle part.
 - **PR #362** (documentation seule, ouverte à 06:18:59Z par la session « Discussion Gerimmo ») : elle ne contient pas ces mises à jour du 27/11 ; à réunir avec cette branche avant sa fusion.
 - **Ce qui reste** : la note [[Passation — état du 26 novembre 2026]] est mise à jour (sections a, b, c, d.4, d.8, d.11, f, g, h, i). Aucun nouveau lot de code n'est lancé sans votre demande.
+
+## 01/12/2026 (matin) — Lot du 28/11 au 01/12 publié en production (`main` `ae97089`)
+
+- **Accord** : « Oui et maintenant, j'accepte la comptabilité, publie dès que c'est fusionne » (compatibilité acceptée,
+  créneau immédiat), puis « Fait », « Fait », « C'est fait » pour les trois approbations. `DECISIONS-2026-11-24.md`.
+- **Contenu** : PR #367, #372, #375, #378, #381, #382 et les PR des missions fusionnées depuis `74019c9` ; onze migrations,
+  de `20261127210000` à `20261130150000`.
+- **CI de `main`** n° 46592001694 sur `ae97089bcdbf3559eec09b018a5d86957d507b35` : verte. Construction Vercel
+  `dpl_E1vZBCfL2Vw5kgNNo2vGufr3jj9b`, prête sans domaine ; `/api/sante` servait encore `74019c9` avant la publication.
+- **Simulation** n° 46597389785 : 573 versions en base, dernière `20261125154000` ; les onze fichiers joués puis annulés.
+- **Sauvegarde** n° 46598706838 : réussie, de 07:29Z à 07:34Z.
+- **Application** n° 46599533374 : `COMMIT` ; sauvegarde de 23 minutes au moment de la garde. Lecture seule ensuite :
+  584 versions, les onze nouvelles présentes, fonctions et garde attendues en place.
+- **Publication contrôlée** n° 46602786031 (n° 32) : **`publiee_verifiee`**. `/api/sante` : `ae97089`, base OK, pas de
+  maintenance ; neuf pages publiques en 200 ; aucune erreur d'exécution Vercel sur l'heure.
+- **Recette de production** n° 46603514967 (n° 66) : **67 parcours sur 68**. Échec unique : l'accueil du locataire sans
+  bail attendait « Bonjour » ; depuis la PR #372 (mission 9), cet accueil est titré « Votre bail n’est pas encore actif »,
+  comme le vérifie déjà `e2e/lot2-invitations.spec.ts`. Défaut de la recette, pas du site : la recette est corrigée sur
+  la branche de travail, à fusionner puis à rejouer.
+- **Pas vérifié en ligne** : les écrans nouveaux (meublé au réel, aide au logement, départ par bail, plan de paiement,
+  en-tête du locataire) ne sont vus que par la CI et par les parcours généraux de la recette.
+- **Après** : séance des secrets avec la PR #366 ; réglages de l'ADEME dans `/admin/parametres` par le dirigeant.

@@ -8958,3 +8958,11 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - PR #375 fusionnée (`aad631f5`) ; PR #366 relue, gardée pour la séance des secrets, après la publication.
 - Publication décidée tout de suite, compatibilité acceptée (« j'accepte la comptabilité, publie dès que c'est
   fusionne »). Détail mot pour mot : `DECISIONS-2026-11-24.md`.
+
+## [2026-12-01] deploy | Lot du 28/11 au 01/12 en production (`main` `ae97089`)
+
+- Onze migrations appliquées (simulation n° 46597389785, sauvegarde n° 46598706838, application n° 46599533374) ;
+  publication contrôlée n° 46602786031 `publiee_verifiee` ; `/api/sante` : `ae97089`, base OK ; aucune erreur Vercel.
+- Recette n° 66 (n° 46603514967) : 67 parcours sur 68 ; l'échec vient de la recette, qui attendait « Bonjour » sur
+  l'accueil du locataire sans bail, titré « Votre bail n’est pas encore actif » depuis la PR #372. Recette corrigée sur
+  la branche de travail. Détail : `JOURNAL.md`.

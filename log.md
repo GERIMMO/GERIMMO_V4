@@ -8995,3 +8995,10 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   la consommation désigné alors que la vente aux particuliers est ouverte ; nom « Gerimmo » déjà porté dans
   l'immobilier (à vérifier à l'INPI, avis du juriste). Site rapide, sans lien cassé ni erreur d'accessibilité
   automatique. Chiffres des concurrents non relus sur leurs pages (non joignables depuis la session).
+
+## [2026-12-01] audit | Audit « concurrent hostile » : synthèse croisée Claude et Codex
+
+- Dossier de Codex reçu (PR #388 en brouillon, tête `ffa64381`) ; trois de ses constats juridiques relus dans le code
+  (IRL national proposé pour tout bail, « Provisions versées », délai du dépôt et préavis affichés au locataire).
+- Synthèse : `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md`. Ordre proposé : médiateur et nom (dirigeant), lot
+  « droit visible » (3 à 4 j), lot « confiance et clarté » (2 à 3 j), puis ergonomie. Rien n'est corrigé ni fusionné.

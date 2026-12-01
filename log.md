@@ -8966,3 +8966,39 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Recette n° 66 (n° 46603514967) : 67 parcours sur 68 ; l'échec vient de la recette, qui attendait « Bonjour » sur
   l'accueil du locataire sans bail, titré « Votre bail n’est pas encore actif » depuis la PR #372. Recette corrigée sur
   la branche de travail. Détail : `JOURNAL.md`.
+
+## [2026-12-01] deploy | Recette de production rejouée après la PR #383 : 68 sur 68
+
+- PR #383 fusionnée (`main` `09599e7e`, « Ouvre une PR et fusionne-la ») ; recette n° 67 (run 46647997986) : 68 parcours
+  réussis, purge vérifiée (organisations 0, comptes 0, artisans 0, supervision 0). Publication du 01/12 close.
+
+## [2026-12-01] audit | Relecture de la PR #387 (compteur de photos du locataire) et du rapport d'audit des écrans (PR #386)
+
+- PR #387 (`7f98892d`, Codex) : « Mes demandes » ne compte plus que les photos d'incident (type `photo_incident`,
+  fichier image), plus le devis ni la facture. Vérifié sur une base neuve (588 migrations, PostgreSQL 16) : 17 tests
+  d'incidents verts, dont le nouveau (2 photos, 1 devis, 1 facture → 2) ; retour arrière puis double rejeu sans
+  erreur ; en production (lecture seule), la fonction porte bien le texte que la migration remplace. **Fusionnable**
+  dès que son contrôle passe : il échoue avant les tests sur l'audit des dépendances (`ws` 8.22.0, avis
+  GHSA-37g9-w4hg-h9qr publié le 01/12), comme toute branche ; mise à jour de `ws` en 8.23.1 préparée sur la branche
+  de travail.
+- PR #386 (rapport de Codex, brouillon) : 14 parcours joués en trois largeurs, 11 vérifiés, 3 avec défaut (plan de
+  paiement 3 × 166,66 € pour 500 €, espace suspendu au motif inexact, cibles tactiles de 20 à 31 px) ; corrections en
+  brouillon #384 (taille du rappel prioritaire) et #385 (montants exacts du plan). Cinq décisions à prendre par le
+  dirigeant, avec maquettes.
+
+## [2026-12-01] audit | Gerimmo vu par un concurrent hostile — part de Claude (site public et marché)
+
+- Demande du dirigeant : « L'objectif est de vous mettre en position de conçurent qui cherche à me nuit et donc qui
+  cherches les détails fonctionnel et Estetique à utiliser contre Gerimmo ». Claude : ce qui se voit sans compte ;
+  Codex : le produit après inscription (dossier à venir).
+- Rapport : `livrables/AUDIT-CONCURRENT-CLAUDE-2026-12-01.md`. Deux risques hors produit en tête : aucun médiateur de
+  la consommation désigné alors que la vente aux particuliers est ouverte ; nom « Gerimmo » déjà porté dans
+  l'immobilier (à vérifier à l'INPI, avis du juriste). Site rapide, sans lien cassé ni erreur d'accessibilité
+  automatique. Chiffres des concurrents non relus sur leurs pages (non joignables depuis la session).
+
+## [2026-12-01] audit | Audit « concurrent hostile » : synthèse croisée Claude et Codex
+
+- Dossier de Codex reçu (PR #388 en brouillon, tête `ffa64381`) ; trois de ses constats juridiques relus dans le code
+  (IRL national proposé pour tout bail, « Provisions versées », délai du dépôt et préavis affichés au locataire).
+- Synthèse : `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md`. Ordre proposé : médiateur et nom (dirigeant), lot
+  « droit visible » (3 à 4 j), lot « confiance et clarté » (2 à 3 j), puis ergonomie. Rien n'est corrigé ni fusionné.

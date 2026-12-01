@@ -18,6 +18,9 @@ import {
 // Le compte vient de preparer-comptes.sql : fiche et adhésion dans l'agence
 // de recette, SANS bail. C'est le cas du locataire invité avant la signature :
 // son espace doit s'ouvrir sur un état vide lisible, jamais sur une erreur.
+// Depuis la mission 9 (PR #372, publiée le 01/12/2026), cet état vide est titré
+// « Votre bail n’est pas encore actif », et non plus « Bonjour » (même titre que
+// e2e/lot2-invitations.spec.ts).
 
 test.describe("locataire", () => {
   test("se connecte et son espace s'ouvre, lisible sans bail", SANS_TRACE, async ({ page, context, surveillance }) => {
@@ -26,7 +29,7 @@ test.describe("locataire", () => {
     await page.waitForURL(new RegExp(`${espaceDe("locataire")}(/|\\?|$)`), { timeout: 30_000 });
     const defauts = await jugerEcran(page, espaceDe("locataire"), surveillance);
     expect(defauts, "Accueil du locataire en défaut").toEqual([]);
-    await expect(page.getByRole("heading", { level: 1, name: /Bonjour/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Votre bail n’est pas encore actif" })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(0);
     await retenirSession("locataire", context);
   });

@@ -98,7 +98,11 @@ describe("Agence, souscription fermée (pilote gratuit) : la fermeture d'abord, 
   });
 
   it("le montant se lit comme un tarif indicatif, avec son détail et sans engagement", async () => {
-    const texte = texteDe(await rendre());
+    const html = await rendre();
+    // La section est une région nommée « Tarif indicatif » (l'E2E e2e/abonnement.spec.ts la cherche par ce nom).
+    expect(html).toMatch(/<section[^>]*aria-labelledby="choisir-abonnement"/);
+    expect(html).toMatch(/<h2 id="choisir-abonnement">Tarif indicatif<\/h2>/);
+    const texte = texteDe(html);
     expect(texte).toContain("Tarif indicatif");
     expect(texte).toContain("Montant indicatif pour 12 lots sous mandat");
     expect(texte).toContain("Ce tarif ne constitue pas une commande : aucun abonnement ni prélèvement ne démarre.");

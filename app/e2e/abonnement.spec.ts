@@ -127,20 +127,26 @@ test.describe("Côté agence", () => {
     );
   });
 
-  test("le barème est montré tranche par tranche avant paiement, sans HT ni TTC en franchise", async ({
+  test("le barème est montré tranche par tranche, en tarif indicatif tant que le paiement est fermé, sans HT ni TTC en franchise", async ({
     page,
   }) => {
     // Une facture qu'on ne peut pas recalculer soi-même est une facture qu'on
     // appelle pour contester. Tranches cumulatives : chaque lot au prix de SA
     // tranche. L'éditeur est en franchise de TVA (REGIME_TVA) : plan du 23/10
     // (R55), aucune TVA facturée, donc ni « HT », ni TVA à zéro, ni « TTC ».
-    const recap = page.getByRole("region", { name: "Récapitulatif avant paiement", exact: true });
-    await expect(recap).toContainText("Socle — jusqu'à 10 lots inclus");
-    await expect(recap).toContainText("Lots du 11ᵉ au 50ᵉ");
-    await expect(recap).toContainText("Total à payer");
-    await expect(recap).not.toContainText("Total HT");
-    await expect(recap).not.toContainText("TTC");
-    await expect(recap).toContainText("TVA non applicable, article 293 B du CGI");
+    // Audit « concurrent hostile » du 01/12/2026 : ce banc n'a pas de clés Stripe, le paiement en ligne est fermé. La
+    // fermeture est dite en premier, et le barème n'est plus un « Récapitulatif avant paiement » avec un « Total à
+    // payer » (ce test le figeait) mais un tarif indicatif, sans geste de paiement.
+    await expect(page.getByRole("region", { name: "Récapitulatif avant paiement", exact: true })).toHaveCount(0);
+    await expect(page.locator("main")).toContainText("Souscription en ligne fermée.");
+    const tarif = page.getByRole("region", { name: "Tarif indicatif", exact: true });
+    await expect(tarif).toContainText("Socle — jusqu'à 10 lots inclus");
+    await expect(tarif).toContainText("Lots du 11ᵉ au 50ᵉ");
+    await expect(tarif).toContainText("Total indicatif");
+    await expect(tarif).not.toContainText("Total à payer");
+    await expect(tarif).not.toContainText("Total HT");
+    await expect(tarif).not.toContainText("TTC");
+    await expect(tarif).toContainText("TVA non applicable, article 293 B du CGI");
   });
 
   test("aucun identifiant Stripe ne descend jusqu'au navigateur", async ({

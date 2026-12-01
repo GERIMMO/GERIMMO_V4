@@ -1,0 +1,422 @@
+[
+  {
+    "nom": "01-inscription",
+    "secondes": 3.4,
+    "gestes": {},
+    "titre": [
+      "Ouvrir mon espace propriétaire"
+    ]
+  },
+  {
+    "nom": "02-attente-confirmation",
+    "secondes": 4.4,
+    "gestes": {
+      "inscription": {
+        "clics": 1,
+        "saisies": 2
+      }
+    },
+    "titre": [
+      "Ouvrir mon espace propriétaire"
+    ]
+  },
+  {
+    "nom": "03-activation",
+    "secondes": 10.4,
+    "gestes": {
+      "inscription": {
+        "clics": 2,
+        "saisies": 2
+      }
+    },
+    "titre": [
+      "Choisir mon mot de passe"
+    ]
+  },
+  {
+    "nom": "04-compte-neuf",
+    "secondes": 25.3,
+    "gestes": {
+      "inscription": {
+        "clics": 5,
+        "saisies": 9
+      }
+    },
+    "titre": [
+      "Bonjour Élise",
+      "Commençons votre première location",
+      "Nos articles et conseils",
+      "Gérer une location, étape par étape"
+    ]
+  },
+  {
+    "nom": "04b-profil",
+    "session": 2,
+    "secondes": 20.9,
+    "gestes": {
+      "profil": {
+        "clics": 2,
+        "saisies": 3
+      }
+    },
+    "titre": [
+      "Paramètres",
+      "Identité"
+    ]
+  },
+  {
+    "nom": "05-nouveau-bien",
+    "session": 2,
+    "secondes": 9.1,
+    "gestes": {},
+    "titre": [
+      "Ajouter un bien",
+      "Bâtiment",
+      "Adresse et localisation",
+      "Caractéristiques du bâtiment"
+    ]
+  },
+  {
+    "nom": "06-premier-lot",
+    "session": 2,
+    "secondes": 9.5,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 9
+      }
+    },
+    "titre": [
+      "Ajouter un bien",
+      "Le lot",
+      "Le lot à louer"
+    ]
+  },
+  {
+    "nom": "07-completer-logement",
+    "session": 2,
+    "secondes": 1.8,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      }
+    },
+    "titre": [
+      "Compléter le lot",
+      "Propriétaires",
+      "Propriétaire actuel"
+    ]
+  },
+  {
+    "nom": "08-fiche-locataire",
+    "session": 2,
+    "secondes": 2.3,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 2,
+        "saisies": 0
+      }
+    },
+    "titre": [
+      "Créer une fiche",
+      "Identité"
+    ]
+  },
+  {
+    "nom": "09-debut-bail",
+    "session": 2,
+    "secondes": 4.8,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      }
+    },
+    "titre": [
+      "Résidence des Acacias",
+      "Le bail"
+    ]
+  },
+  {
+    "nom": "10-depot-refuse",
+    "session": 2,
+    "secondes": 5.5,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 7,
+        "saisies": 4
+      }
+    },
+    "titre": [
+      "Résidence des Acacias",
+      "Loyer"
+    ]
+  },
+  {
+    "nom": "11-apres-loyer",
+    "session": 2,
+    "secondes": 5.7,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      }
+    },
+    "titre": [
+      "Résidence des Acacias",
+      "Documents",
+      "Diagnostics du logement et du bâtiment",
+      "Les assurances"
+    ]
+  },
+  {
+    "nom": "12-diagnostics",
+    "session": 2,
+    "secondes": 6.1,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      }
+    },
+    "titre": [
+      "Compléter le lot",
+      "Diagnostics",
+      "Diagnostics du lot",
+      "Diagnostics du bien"
+    ]
+  },
+  {
+    "nom": "13-signature",
+    "session": 2,
+    "secondes": 8.2,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      },
+      "diagnostics": {
+        "clics": 7,
+        "saisies": 0
+      },
+      "signature": {
+        "clics": 1,
+        "saisies": 0
+      }
+    },
+    "titre": [
+      "Résidence des Acacias",
+      "Récapitulatif",
+      "Avant la signature",
+      "À compléter dans le contrat"
+    ]
+  },
+  {
+    "nom": "13b-bail-actif",
+    "session": 2,
+    "secondes": 9.1,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      },
+      "diagnostics": {
+        "clics": 7,
+        "saisies": 0
+      },
+      "signature": {
+        "clics": 2,
+        "saisies": 0
+      }
+    },
+    "titre": [
+      "Résidence des Acacias",
+      "Informations du contrat"
+    ]
+  },
+  {
+    "nom": "14-echeance",
+    "session": 2,
+    "secondes": 9.9,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      },
+      "diagnostics": {
+        "clics": 7,
+        "saisies": 0
+      },
+      "signature": {
+        "clics": 2,
+        "saisies": 0
+      },
+      "loyers": {
+        "clics": 2,
+        "saisies": 0
+      }
+    },
+    "titre": [
+      "Finances",
+      "Loyers et charges",
+      "Quittancement de décembre 2026"
+    ]
+  },
+  {
+    "nom": "15-encaissement",
+    "session": 2,
+    "secondes": 9.9,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      },
+      "diagnostics": {
+        "clics": 7,
+        "saisies": 0
+      },
+      "signature": {
+        "clics": 2,
+        "saisies": 0
+      },
+      "loyers": {
+        "clics": 3,
+        "saisies": 0
+      }
+    },
+    "titre": [
+      "Finances",
+      "Loyers et charges",
+      "Quittancement de décembre 2026"
+    ]
+  },
+  {
+    "nom": "16-quittance",
+    "session": 2,
+    "secondes": 10.2,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      },
+      "diagnostics": {
+        "clics": 7,
+        "saisies": 0
+      },
+      "signature": {
+        "clics": 2,
+        "saisies": 0
+      },
+      "loyers": {
+        "clics": 4,
+        "saisies": 0
+      }
+    },
+    "titre": []
+  },
+  {
+    "nom": "17-envoi-quittance",
+    "session": 2,
+    "secondes": 10.4,
+    "gestes": {
+      "bien-lot": {
+        "clics": 1,
+        "saisies": 6
+      },
+      "locataire": {
+        "clics": 7,
+        "saisies": 7
+      },
+      "bail": {
+        "clics": 8,
+        "saisies": 5
+      },
+      "diagnostics": {
+        "clics": 7,
+        "saisies": 0
+      },
+      "signature": {
+        "clics": 2,
+        "saisies": 0
+      },
+      "loyers": {
+        "clics": 4,
+        "saisies": 0
+      }
+    },
+    "titre": []
+  }
+]

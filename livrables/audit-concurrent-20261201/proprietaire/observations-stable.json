@@ -1,0 +1,2712 @@
+{
+  "revision": "09599e7e32ee8680790225e5909afc265ee98e62",
+  "parcours": {
+    "n07-2044": {
+      "profilConfirmé": true,
+      "erreur": "locator.click: Timeout 7500ms exceeded.\nCall log:\n  - waiting for locator('details').filter({ has: locator('summary').filter({ hasText: 'Provisions des Acacias' }) }).filter({ has: locator('[name=nature]') }).first().locator('summary')\n"
+    },
+    "n07-2072": {
+      "profilConfirmé": true,
+      "erreur": "locator.click: Timeout 7500ms exceeded.\nCall log:\n  - waiting for locator('details').filter({ has: locator('summary').filter({ hasText: 'Provisions de la maison' }) }).filter({ has: locator('[name=nature]') }).first().locator('summary')\n"
+    }
+  },
+  "ecrans": {
+    "n07-2044": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Revenus 2026 — déclaration en 2027",
+        "contenuMs": 483,
+        "extrait": "← Finances Revenus 2026 — déclaration en 2027 1 ÉCRITURE EXAMINÉE · SELON LA DATE DU JUSTIFICATIF Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale. En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce. 1. Choisir l’année et les biens Année des revenus 2026 Biens Tous mes biens Appartement des Acacias Studio des Tilleuls Afficher La bonne déclaration pour chaque propriétaire Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace. Lucie DumasImpôt sur le revenu Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées 2. Vérifier les montants Calculé : les recettes et charges confirmées dans les opérations de l’année. À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux. Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration. À compléter — les totaux portent uniquement sur les montants confirmés. Des pièces attendent une qualification fiscale justifiée. 1 pièce reste à qualifier avant que ce récapitulatif soit complet. Cumul des pièces ou parts à qualifier (recettes et dépenses additionnées, sans compensation) : 1 200,00 €. Ces montants ne sont pas inclus dans les totaux confirmés. Périodes fiscales et régularisation 230 Appartement des Acacias — exercice 2026 confirmé v1 Studio des Tilleuls — exercice 2026 à confirmer Qualifier les pièces Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualific",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "14": 25,
+            "15": 1,
+            "29": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer vot"
+            ],
+            [
+              14,
+              "En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique"
+            ],
+            [
+              12,
+              "Année des revenus 2026"
+            ],
+            [
+              12,
+              "Biens Tous mes biens Appartement des Acacias Studio des Tilleuls"
+            ],
+            [
+              14,
+              "Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace."
+            ],
+            [
+              12,
+              "Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées"
+            ],
+            [
+              14,
+              "Calculé : les recettes et charges confirmées dans les opérations de l’année."
+            ],
+            [
+              14,
+              "À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas"
+            ],
+            [
+              14,
+              "Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration."
+            ],
+            [
+              15,
+              "À compléter — les totaux portent uniquement sur les montants confirmés."
+            ],
+            [
+              14,
+              "Des pièces attendent une qualification fiscale justifiée."
+            ],
+            [
+              14,
+              "1 pièce reste à qualifier avant que ce récapitulatif soit complet."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              96,
+              "← Finances",
+              "A"
+            ],
+            [
+              328,
+              44,
+              554,
+              "2026",
+              "SELECT"
+            ],
+            [
+              328,
+              44,
+              627,
+              "Tous mes biens Appartement des Acacias Studio des Tilleuls",
+              "SELECT"
+            ],
+            [
+              328,
+              44,
+              683,
+              "Afficher",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              13,
+              13,
+              1322,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              34,
+              2714,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              34,
+              2800,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              34,
+              2376,
+              "confirme",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Revenus 2026 — déclaration en 2027",
+        "contenuMs": 185,
+        "extrait": "← Finances Revenus 2026 — déclaration en 2027 1 ÉCRITURE EXAMINÉE · SELON LA DATE DU JUSTIFICATIF Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale. En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce. 1. Choisir l’année et les biens Année des revenus 2026 Biens Tous mes biens Appartement des Acacias Studio des Tilleuls Afficher La bonne déclaration pour chaque propriétaire Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace. Lucie DumasImpôt sur le revenu Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées 2. Vérifier les montants Calculé : les recettes et charges confirmées dans les opérations de l’année. À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux. Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration. À compléter — les totaux portent uniquement sur les montants confirmés. Des pièces attendent une qualification fiscale justifiée. 1 pièce reste à qualifier avant que ce récapitulatif soit complet. Cumul des pièces ou parts à qualifier (recettes et dépenses additionnées, sans compensation) : 1 200,00 €. Ces montants ne sont pas inclus dans les totaux confirmés. Périodes fiscales et régularisation 230 Appartement des Acacias — exercice 2026 confirmé v1 Studio des Tilleuls — exercice 2026 à confirmer Qualifier les pièces Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualific",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "14": 25,
+            "15": 1,
+            "22.8492": 1,
+            "23.2992": 2
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer vot"
+            ],
+            [
+              14,
+              "En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique"
+            ],
+            [
+              12,
+              "Année des revenus 2026"
+            ],
+            [
+              12,
+              "Biens Tous mes biens Appartement des Acacias Studio des Tilleuls"
+            ],
+            [
+              14,
+              "Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace."
+            ],
+            [
+              12,
+              "Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées"
+            ],
+            [
+              14,
+              "Calculé : les recettes et charges confirmées dans les opérations de l’année."
+            ],
+            [
+              14,
+              "À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas"
+            ],
+            [
+              14,
+              "Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration."
+            ],
+            [
+              15,
+              "À compléter — les totaux portent uniquement sur les montants confirmés."
+            ],
+            [
+              14,
+              "Des pièces attendent une qualification fiscale justifiée."
+            ],
+            [
+              14,
+              "1 pièce reste à qualifier avant que ce récapitulatif soit complet."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              157,
+              44,
+              446,
+              "2026",
+              "SELECT"
+            ],
+            [
+              314,
+              44,
+              446,
+              "Tous mes biens Appartement des Acacias Studio des Tilleuls",
+              "SELECT"
+            ],
+            [
+              87,
+              44,
+              446,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              586,
+              44,
+              605,
+              "Lucie DumasImpôt sur le revenu",
+              "SUMMARY"
+            ],
+            [
+              130,
+              17,
+              662,
+              "",
+              "A"
+            ],
+            [
+              287,
+              44,
+              742,
+              "location_nue",
+              "SELECT"
+            ],
+            [
+              287,
+              44,
+              742,
+              "location_meublee",
+              "SELECT"
+            ],
+            [
+              586,
+              44,
+              859,
+              "justification",
+              "INPUT"
+            ],
+            [
+              13,
+              13,
+              939,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              89,
+              14,
+              679,
+              "Déclarations SCI",
+              "A"
+            ],
+            [
+              107,
+              14,
+              679,
+              "Locations meublées",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              13,
+              13,
+              939,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1857,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1939,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1758,
+              "confirme",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Revenus 2026 — déclaration en 2027",
+        "contenuMs": 185,
+        "extrait": "← Finances Revenus 2026 — déclaration en 2027 1 ÉCRITURE EXAMINÉE · SELON LA DATE DU JUSTIFICATIF Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale. En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce. 1. Choisir l’année et les biens Année des revenus 2026 Biens Tous mes biens Appartement des Acacias Studio des Tilleuls Afficher La bonne déclaration pour chaque propriétaire Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace. Lucie DumasImpôt sur le revenu Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées 2. Vérifier les montants Calculé : les recettes et charges confirmées dans les opérations de l’année. À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux. Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration. À compléter — les totaux portent uniquement sur les montants confirmés. Des pièces attendent une qualification fiscale justifiée. 1 pièce reste à qualifier avant que ce récapitulatif soit complet. Cumul des pièces ou parts à qualifier (recettes et dépenses additionnées, sans compensation) : 1 200,00 €. Ces montants ne sont pas inclus dans les totaux confirmés. Périodes fiscales et régularisation 230 Appartement des Acacias — exercice 2026 confirmé v1 Studio des Tilleuls — exercice 2026 à confirmer Qualifier les pièces Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualific",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "14": 25,
+            "15": 1,
+            "29": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer vot"
+            ],
+            [
+              14,
+              "En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique"
+            ],
+            [
+              12,
+              "Année des revenus 2026"
+            ],
+            [
+              12,
+              "Biens Tous mes biens Appartement des Acacias Studio des Tilleuls"
+            ],
+            [
+              14,
+              "Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace."
+            ],
+            [
+              12,
+              "Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées"
+            ],
+            [
+              14,
+              "Calculé : les recettes et charges confirmées dans les opérations de l’année."
+            ],
+            [
+              14,
+              "À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas"
+            ],
+            [
+              14,
+              "Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration."
+            ],
+            [
+              15,
+              "À compléter — les totaux portent uniquement sur les montants confirmés."
+            ],
+            [
+              14,
+              "Des pièces attendent une qualification fiscale justifiée."
+            ],
+            [
+              14,
+              "1 pièce reste à qualifier avant que ce récapitulatif soit complet."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              326,
+              44,
+              395,
+              "2026",
+              "SELECT"
+            ],
+            [
+              653,
+              44,
+              395,
+              "Tous mes biens Appartement des Acacias Studio des Tilleuls",
+              "SELECT"
+            ],
+            [
+              87,
+              44,
+              395,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              1094,
+              44,
+              553,
+              "Lucie DumasImpôt sur le revenu",
+              "SUMMARY"
+            ],
+            [
+              130,
+              17,
+              610,
+              "",
+              "A"
+            ],
+            [
+              541,
+              44,
+              690,
+              "location_nue",
+              "SELECT"
+            ],
+            [
+              541,
+              44,
+              690,
+              "location_meublee",
+              "SELECT"
+            ],
+            [
+              1094,
+              44,
+              792,
+              "justification",
+              "INPUT"
+            ],
+            [
+              13,
+              13,
+              872,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              104,
+              44,
+              924,
+              "",
+              "BUTTON"
+            ],
+            [
+              89,
+              14,
+              627,
+              "Déclarations SCI",
+              "A"
+            ],
+            [
+              107,
+              14,
+              627,
+              "Locations meublées",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              13,
+              13,
+              872,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              134,
+              24,
+              1236,
+              "",
+              "BUTTON"
+            ],
+            [
+              13,
+              17,
+              1685,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              134,
+              24,
+              1318,
+              "",
+              "BUTTON"
+            ],
+            [
+              13,
+              17,
+              1767,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1628,
+              "confirme",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "n07-2072": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Revenus 2026 — déclaration en 2027",
+        "contenuMs": 476,
+        "extrait": "← Finances Revenus 2026 — déclaration en 2027 1 ÉCRITURE EXAMINÉE · SELON LA DATE DU JUSTIFICATIF Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale. En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce. 1. Choisir l’année et les biens Année des revenus 2026 Biens Tous mes biens Maison du Cèdre Afficher La bonne déclaration pour chaque propriétaire Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace. SCI du CèdreSCI à l’impôt sur le revenu Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées 2. Vérifier les montants Calculé : les recettes et charges confirmées dans les opérations de l’année. À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux. Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration. À compléter — les totaux portent uniquement sur les montants confirmés. Des pièces attendent une qualification fiscale justifiée. 1 pièce reste à qualifier avant que ce récapitulatif soit complet. Cumul des pièces ou parts à qualifier (recettes et dépenses additionnées, sans compensation) : 720,00 €. Ces montants ne sont pas inclus dans les totaux confirmés. Périodes fiscales et régularisation 230 Maison du Cèdre — exercice 2026 confirmé v1 Qualifier les pièces Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine. 2026-10-12 · Copropriété · 720.00 € — à qualifie",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "14": 26,
+            "15": 1,
+            "29": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer vot"
+            ],
+            [
+              14,
+              "En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique"
+            ],
+            [
+              12,
+              "Année des revenus 2026"
+            ],
+            [
+              12,
+              "Biens Tous mes biens Maison du Cèdre"
+            ],
+            [
+              14,
+              "Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace."
+            ],
+            [
+              12,
+              "Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées"
+            ],
+            [
+              14,
+              "Calculé : les recettes et charges confirmées dans les opérations de l’année."
+            ],
+            [
+              14,
+              "À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas"
+            ],
+            [
+              14,
+              "Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration."
+            ],
+            [
+              15,
+              "À compléter — les totaux portent uniquement sur les montants confirmés."
+            ],
+            [
+              14,
+              "Des pièces attendent une qualification fiscale justifiée."
+            ],
+            [
+              14,
+              "1 pièce reste à qualifier avant que ce récapitulatif soit complet."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              96,
+              "← Finances",
+              "A"
+            ],
+            [
+              328,
+              44,
+              554,
+              "2026",
+              "SELECT"
+            ],
+            [
+              328,
+              44,
+              627,
+              "Tous mes biens Maison du Cèdre",
+              "SELECT"
+            ],
+            [
+              328,
+              44,
+              683,
+              "Afficher",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              13,
+              13,
+              1317,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              34,
+              2710,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              34,
+              2286,
+              "confirme",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Revenus 2026 — déclaration en 2027",
+        "contenuMs": 477,
+        "extrait": "← Finances Revenus 2026 — déclaration en 2027 1 ÉCRITURE EXAMINÉE · SELON LA DATE DU JUSTIFICATIF Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale. En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce. 1. Choisir l’année et les biens Année des revenus 2026 Biens Tous mes biens Maison du Cèdre Afficher La bonne déclaration pour chaque propriétaire Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace. SCI du CèdreSCI à l’impôt sur le revenu Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées 2. Vérifier les montants Calculé : les recettes et charges confirmées dans les opérations de l’année. À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux. Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration. À compléter — les totaux portent uniquement sur les montants confirmés. Des pièces attendent une qualification fiscale justifiée. 1 pièce reste à qualifier avant que ce récapitulatif soit complet. Cumul des pièces ou parts à qualifier (recettes et dépenses additionnées, sans compensation) : 720,00 €. Ces montants ne sont pas inclus dans les totaux confirmés. Périodes fiscales et régularisation 230 Maison du Cèdre — exercice 2026 confirmé v1 Qualifier les pièces Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine. 2026-10-12 · Copropriété · 720.00 € — à qualifie",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "14": 26,
+            "15": 1,
+            "22.8492": 1,
+            "23.2992": 2
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer vot"
+            ],
+            [
+              14,
+              "En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique"
+            ],
+            [
+              12,
+              "Année des revenus 2026"
+            ],
+            [
+              12,
+              "Biens Tous mes biens Maison du Cèdre"
+            ],
+            [
+              14,
+              "Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace."
+            ],
+            [
+              12,
+              "Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées"
+            ],
+            [
+              14,
+              "Calculé : les recettes et charges confirmées dans les opérations de l’année."
+            ],
+            [
+              14,
+              "À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas"
+            ],
+            [
+              14,
+              "Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration."
+            ],
+            [
+              15,
+              "À compléter — les totaux portent uniquement sur les montants confirmés."
+            ],
+            [
+              14,
+              "Des pièces attendent une qualification fiscale justifiée."
+            ],
+            [
+              14,
+              "1 pièce reste à qualifier avant que ce récapitulatif soit complet."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              157,
+              44,
+              446,
+              "2026",
+              "SELECT"
+            ],
+            [
+              314,
+              44,
+              446,
+              "Tous mes biens Maison du Cèdre",
+              "SELECT"
+            ],
+            [
+              87,
+              44,
+              446,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              586,
+              44,
+              605,
+              "SCI du CèdreSCI à l’impôt sur le revenu",
+              "SUMMARY"
+            ],
+            [
+              130,
+              17,
+              662,
+              "",
+              "A"
+            ],
+            [
+              586,
+              44,
+              814,
+              "imposition",
+              "SELECT"
+            ],
+            [
+              586,
+              44,
+              887,
+              "justification",
+              "INPUT"
+            ],
+            [
+              13,
+              13,
+              967,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              89,
+              14,
+              679,
+              "Déclarations SCI",
+              "A"
+            ],
+            [
+              107,
+              14,
+              679,
+              "Locations meublées",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              13,
+              13,
+              967,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1857,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1676,
+              "confirme",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Revenus 2026 — déclaration en 2027",
+        "contenuMs": 182,
+        "extrait": "← Finances Revenus 2026 — déclaration en 2027 1 ÉCRITURE EXAMINÉE · SELON LA DATE DU JUSTIFICATIF Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale. En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce. 1. Choisir l’année et les biens Année des revenus 2026 Biens Tous mes biens Maison du Cèdre Afficher La bonne déclaration pour chaque propriétaire Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace. SCI du CèdreSCI à l’impôt sur le revenu Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées 2. Vérifier les montants Calculé : les recettes et charges confirmées dans les opérations de l’année. À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux. Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration. À compléter — les totaux portent uniquement sur les montants confirmés. Des pièces attendent une qualification fiscale justifiée. 1 pièce reste à qualifier avant que ce récapitulatif soit complet. Cumul des pièces ou parts à qualifier (recettes et dépenses additionnées, sans compensation) : 720,00 €. Ces montants ne sont pas inclus dans les totaux confirmés. Périodes fiscales et régularisation 230 Maison du Cèdre — exercice 2026 confirmé v1 Qualifier les pièces Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine. 2026-10-12 · Copropriété · 720.00 € — à qualifie",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "14": 26,
+            "15": 1,
+            "29": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044. Gerimmo vous aide à préparer vot"
+            ],
+            [
+              14,
+              "En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c'est dire dans quelle rubrique"
+            ],
+            [
+              12,
+              "Année des revenus 2026"
+            ],
+            [
+              12,
+              "Biens Tous mes biens Maison du Cèdre"
+            ],
+            [
+              14,
+              "Une situation par propriétaire et par année, reprise pour tous ses biens dans cet espace."
+            ],
+            [
+              12,
+              "Gerimmo prépare les informations et les pièces ; il ne télédéclare pas. Déclarations SCI · Locations meublées"
+            ],
+            [
+              14,
+              "Calculé : les recettes et charges confirmées dans les opérations de l’année."
+            ],
+            [
+              14,
+              "À vérifier : les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas"
+            ],
+            [
+              14,
+              "Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration."
+            ],
+            [
+              15,
+              "À compléter — les totaux portent uniquement sur les montants confirmés."
+            ],
+            [
+              14,
+              "Des pièces attendent une qualification fiscale justifiée."
+            ],
+            [
+              14,
+              "1 pièce reste à qualifier avant que ce récapitulatif soit complet."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              326,
+              44,
+              395,
+              "2026",
+              "SELECT"
+            ],
+            [
+              653,
+              44,
+              395,
+              "Tous mes biens Maison du Cèdre",
+              "SELECT"
+            ],
+            [
+              87,
+              44,
+              395,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              1094,
+              44,
+              553,
+              "SCI du CèdreSCI à l’impôt sur le revenu",
+              "SUMMARY"
+            ],
+            [
+              130,
+              17,
+              610,
+              "",
+              "A"
+            ],
+            [
+              1094,
+              44,
+              742,
+              "imposition",
+              "SELECT"
+            ],
+            [
+              1094,
+              44,
+              816,
+              "justification",
+              "INPUT"
+            ],
+            [
+              13,
+              13,
+              896,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              89,
+              14,
+              627,
+              "Déclarations SCI",
+              "A"
+            ],
+            [
+              107,
+              14,
+              627,
+              "Locations meublées",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              13,
+              13,
+              896,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              134,
+              24,
+              1236,
+              "",
+              "BUTTON"
+            ],
+            [
+              13,
+              17,
+              1685,
+              "confirme",
+              "INPUT"
+            ],
+            [
+              13,
+              17,
+              1546,
+              "confirme",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-accueil": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 463,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 3 tâches dans vos logements Toutes les demandes Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE Préparer la location Studio des Tilleuls Continuer Préparer la location Appartement des Acacias Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 2 biens 2 lots Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4,
+            "14": 5,
+            "15": 5
+          },
+          "exemplesSous16": [
+            [
+              12,
+              "Mardi 1 décembre"
+            ],
+            [
+              14,
+              "Votre patrimoine, l’esprit tranquille."
+            ],
+            [
+              15,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE"
+            ],
+            [
+              15,
+              "Préparer la location Studio des Tilleuls Continuer"
+            ],
+            [
+              15,
+              "Préparer la location Appartement des Acacias Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              309,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              336,
+              87,
+              359,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE",
+              "A"
+            ],
+            [
+              336,
+              87,
+              447,
+              "Préparer la location Studio des Tilleuls Continuer",
+              "A"
+            ],
+            [
+              336,
+              87,
+              535,
+              "Préparer la location Appartement des Acacias Continuer",
+              "A"
+            ],
+            [
+              126,
+              44,
+              837,
+              "Voir les finances",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 484,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 3 tâches dans vos logements Toutes les demandes Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE Préparer la location Studio des Tilleuls Continuer Préparer la location Appartement des Acacias Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 2 biens 2 lots Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1,
+            "14": 5,
+            "15": 5
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Mardi 1 décembre"
+            ],
+            [
+              14,
+              "Votre patrimoine, l’esprit tranquille."
+            ],
+            [
+              15,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE"
+            ],
+            [
+              15,
+              "Préparer la location Studio des Tilleuls Continuer"
+            ],
+            [
+              15,
+              "Préparer la location Appartement des Acacias Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              258,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              590,
+              62,
+              308,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE",
+              "A"
+            ],
+            [
+              590,
+              62,
+              371,
+              "Préparer la location Studio des Tilleuls Continuer",
+              "A"
+            ],
+            [
+              590,
+              62,
+              435,
+              "Préparer la location Appartement des Acacias Continuer",
+              "A"
+            ],
+            [
+              97,
+              44,
+              826,
+              "Voir les finances",
+              "A"
+            ],
+            [
+              201,
+              357,
+              528,
+              "Patrimoine 2 biens 2 lots",
+              "A"
+            ],
+            [
+              201,
+              357,
+              528,
+              "Locations en cours 0 0 lot occupé",
+              "A"
+            ],
+            [
+              594,
+              46,
+              900,
+              "Les étapes de ma première location",
+              "SUMMARY"
+            ],
+            [
+              594,
+              46,
+              962,
+              "Réception des loyers et demandes prioritaires",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 464,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 3 tâches dans vos logements Toutes les demandes Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE Préparer la location Studio des Tilleuls Continuer Préparer la location Appartement des Acacias Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 2 biens 2 lots Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1,
+            "14": 4,
+            "15": 5,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Mardi 1 décembre"
+            ],
+            [
+              15,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE"
+            ],
+            [
+              15,
+              "Préparer la location Studio des Tilleuls Continuer"
+            ],
+            [
+              15,
+              "Préparer la location Appartement des Acacias Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ],
+            [
+              15,
+              "Retrouver mes documents"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              258,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              308,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              371,
+              "Préparer la location Studio des Tilleuls Continuer",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              435,
+              "Préparer la location Appartement des Acacias Continuer",
+              "A"
+            ],
+            [
+              126,
+              44,
+              723,
+              "Voir les finances",
+              "A"
+            ],
+            [
+              377,
+              254,
+              528,
+              "Patrimoine 2 biens 2 lots",
+              "A"
+            ],
+            [
+              377,
+              254,
+              528,
+              "Locations en cours 0 0 lot occupé",
+              "A"
+            ],
+            [
+              1122,
+              48,
+              797,
+              "Les étapes de ma première location",
+              "SUMMARY"
+            ],
+            [
+              188,
+              44,
+              865,
+              "",
+              "A"
+            ],
+            [
+              99,
+              28,
+              920,
+              "",
+              "SUMMARY"
+            ],
+            [
+              1122,
+              48,
+              861,
+              "Réception des loyers et demandes prioritaires",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              99,
+              28,
+              920,
+              "",
+              "SUMMARY"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-documents": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 166,
+        "extrait": "Documents Préparer Tous les biens Appartement des Acacias Studio des Tilleuls Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              44,
+              90,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              146,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              212,
+              44,
+              146,
+              "Appartement des Acacias",
+              "A"
+            ],
+            [
+              164,
+              44,
+              146,
+              "Studio des Tilleuls",
+              "A"
+            ],
+            [
+              180,
+              44,
+              325,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": [
+            [
+              358,
+              530,
+              -1,
+              "Tous les biens Appartement des Acacias Studio des Tilleuls"
+            ]
+          ]
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 169,
+        "extrait": "Documents Préparer Tous les biens Appartement des Acacias Studio des Tilleuls Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              44,
+              87,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              143,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              212,
+              44,
+              143,
+              "Appartement des Acacias",
+              "A"
+            ],
+            [
+              164,
+              44,
+              143,
+              "Studio des Tilleuls",
+              "A"
+            ],
+            [
+              180,
+              44,
+              301,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 175,
+        "extrait": "Documents Préparer Tous les biens Appartement des Acacias Studio des Tilleuls Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              19,
+              99,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              143,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              212,
+              44,
+              143,
+              "Appartement des Acacias",
+              "A"
+            ],
+            [
+              164,
+              44,
+              143,
+              "Studio des Tilleuls",
+              "A"
+            ],
+            [
+              180,
+              44,
+              301,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-incidents": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Incidents",
+        "contenuMs": 161,
+        "extrait": "Incidents Carnet d'artisans Déclarer un incident En cours 0 À traiter 0 Clos 0 Tous 0 Aucun incident déclaré Déclarez un problème dans l’un de vos logements. Les signalements de vos locataires apparaissent aussi ici. Déclarer un incident",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Déclarez un problème dans l’un de vos logements. Les signalements de vos locataires apparaissent aussi ici."
+            ]
+          ],
+          "visibles": [
+            [
+              166,
+              44,
+              148,
+              "Carnet d'artisans",
+              "A"
+            ],
+            [
+              185,
+              44,
+              148,
+              "Déclarer un incident",
+              "A"
+            ],
+            [
+              85,
+              64,
+              219,
+              "En cours 0",
+              "A"
+            ],
+            [
+              85,
+              64,
+              219,
+              "À traiter 0",
+              "A"
+            ],
+            [
+              85,
+              64,
+              219,
+              "Clos 0",
+              "A"
+            ],
+            [
+              85,
+              64,
+              219,
+              "Tous 0",
+              "A"
+            ],
+            [
+              157,
+              44,
+              439,
+              "Déclarer un incident",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Incidents",
+        "contenuMs": 169,
+        "extrait": "Incidents Carnet d'artisans Déclarer un incident En cours 0 À traiter 0 Clos 0 Tous 0 Aucun incident déclaré Déclarez un problème dans l’un de vos logements. Les signalements de vos locataires apparaissent aussi ici. Déclarer un incident",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Déclarez un problème dans l’un de vos logements. Les signalements de vos locataires apparaissent aussi ici."
+            ]
+          ],
+          "visibles": [
+            [
+              162,
+              44,
+              95,
+              "Carnet d'artisans",
+              "A"
+            ],
+            [
+              182,
+              44,
+              95,
+              "Déclarer un incident",
+              "A"
+            ],
+            [
+              149,
+              44,
+              172,
+              "En cours 0",
+              "A"
+            ],
+            [
+              149,
+              44,
+              172,
+              "À traiter 0",
+              "A"
+            ],
+            [
+              149,
+              44,
+              172,
+              "Clos 0",
+              "A"
+            ],
+            [
+              149,
+              44,
+              172,
+              "Tous 0",
+              "A"
+            ],
+            [
+              157,
+              44,
+              351,
+              "Déclarer un incident",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Incidents",
+        "contenuMs": 168,
+        "extrait": "Incidents Carnet d'artisans Déclarer un incident En cours 0 À traiter 0 Clos 0 Tous 0 Aucun incident déclaré Déclarez un problème dans l’un de vos logements. Les signalements de vos locataires apparaissent aussi ici. Déclarer un incident",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Déclarez un problème dans l’un de vos logements. Les signalements de vos locataires apparaissent aussi ici."
+            ]
+          ],
+          "visibles": [
+            [
+              162,
+              44,
+              95,
+              "Carnet d'artisans",
+              "A"
+            ],
+            [
+              182,
+              44,
+              95,
+              "Déclarer un incident",
+              "A"
+            ],
+            [
+              276,
+              44,
+              172,
+              "En cours 0",
+              "A"
+            ],
+            [
+              276,
+              44,
+              172,
+              "À traiter 0",
+              "A"
+            ],
+            [
+              276,
+              44,
+              172,
+              "Clos 0",
+              "A"
+            ],
+            [
+              276,
+              44,
+              172,
+              "Tous 0",
+              "A"
+            ],
+            [
+              157,
+              44,
+              351,
+              "Déclarer un incident",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-comptabilite": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Livre recettes-dépenses",
+        "contenuMs": 172,
+        "extrait": "← Finances Livre recettes-dépenses DÉCEMBRE 2026 OUVERT Récapitulatif fiscal 2026 (déclaration 2044) → Journal Ajouter une écriture Clôture Totaux du livre depuis l’origine et suivi des loyers Journal Exporter 2026 Tout exporter Toutes les écritures, de la plus récente à la plus ancienne. La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date. 01/12/2026 −1 200,00 € Copropriété Provisions des Acacias · pièce 12/10/2026 Annuler l'écriture Corriger une écriture",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "14": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →"
+            ],
+            [
+              14,
+              "01/12/2026 −1 200,00 € Copropriété Provisions des Acacias · pièce 12/10/2026 Annuler l'écriture"
+            ],
+            [
+              14,
+              "−1 200,00 €"
+            ],
+            [
+              12,
+              "Provisions des Acacias · pièce 12/10/2026"
+            ]
+          ],
+          "visibles": [
+            [
+              62,
+              44,
+              96,
+              "← Finances",
+              "A"
+            ],
+            [
+              249,
+              44,
+              238,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →",
+              "A"
+            ],
+            [
+              79,
+              44,
+              300,
+              "Journal",
+              "A"
+            ],
+            [
+              162,
+              44,
+              300,
+              "Ajouter une écriture",
+              "A"
+            ],
+            [
+              82,
+              44,
+              300,
+              "Clôture",
+              "A"
+            ],
+            [
+              324,
+              48,
+              392,
+              "Totaux du livre depuis l’origine et suivi des loyers",
+              "SUMMARY"
+            ],
+            [
+              324,
+              44,
+              815,
+              "",
+              "SUMMARY"
+            ],
+            [
+              77,
+              44,
+              496,
+              "Exporter 2026",
+              "A"
+            ],
+            [
+              72,
+              44,
+              496,
+              "Tout exporter",
+              "A"
+            ],
+            [
+              140,
+              44,
+              722,
+              "Annuler l'écriture",
+              "BUTTON"
+            ],
+            [
+              324,
+              44,
+              782,
+              "Corriger une écriture",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Livre recettes-dépenses",
+        "contenuMs": 169,
+        "extrait": "← Finances Livre recettes-dépenses DÉCEMBRE 2026 OUVERT Récapitulatif fiscal 2026 (déclaration 2044) → Journal Ajouter une écriture Clôture Totaux du livre depuis l’origine et suivi des loyers Journal Exporter 2026 Tout exporter Toutes les écritures, de la plus récente à la plus ancienne. La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date. DATE CATÉGORIE LIBELLÉ MONTANT ANNULATION 01/12/2026 Copropriété Provisions des Acacias · pièce 12/10/2026 −1 200,00 € Annuler l'écriture Corriger une écriture",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "14": 1,
+            "13.5": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →"
+            ],
+            [
+              13.5,
+              "−1 200,00 €"
+            ]
+          ],
+          "visibles": [
+            [
+              62,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              249,
+              44,
+              214,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →",
+              "A"
+            ],
+            [
+              79,
+              44,
+              276,
+              "Journal",
+              "A"
+            ],
+            [
+              162,
+              44,
+              276,
+              "Ajouter une écriture",
+              "A"
+            ],
+            [
+              82,
+              44,
+              276,
+              "Clôture",
+              "A"
+            ],
+            [
+              586,
+              44,
+              368,
+              "Totaux du livre depuis l’origine et suivi des loyers",
+              "SUMMARY"
+            ],
+            [
+              586,
+              44,
+              537,
+              "",
+              "SUMMARY"
+            ],
+            [
+              586,
+              99,
+              597,
+              "",
+              "A"
+            ],
+            [
+              77,
+              44,
+              468,
+              "Exporter 2026",
+              "A"
+            ],
+            [
+              72,
+              44,
+              468,
+              "Tout exporter",
+              "A"
+            ],
+            [
+              106,
+              59,
+              633,
+              "Annuler l'écriture",
+              "BUTTON"
+            ],
+            [
+              562,
+              44,
+              726,
+              "Corriger une écriture",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Livre recettes-dépenses",
+        "contenuMs": 168,
+        "extrait": "← Finances Livre recettes-dépenses DÉCEMBRE 2026 OUVERT Récapitulatif fiscal 2026 (déclaration 2044) → Journal Ajouter une écriture Clôture Totaux du livre depuis l’origine et suivi des loyers Journal Exporter 2026 Tout exporter Toutes les écritures, de la plus récente à la plus ancienne. La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date. DATE CATÉGORIE LIBELLÉ MONTANT ANNULATION 01/12/2026 Copropriété Provisions des Acacias · pièce 12/10/2026 −1 200,00 € Annuler l'écriture Corriger une écriture",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "14": 1,
+            "13.5": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →"
+            ],
+            [
+              13.5,
+              "−1 200,00 €"
+            ]
+          ],
+          "visibles": [
+            [
+              62,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              249,
+              17,
+              214,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →",
+              "A"
+            ],
+            [
+              79,
+              44,
+              250,
+              "Journal",
+              "A"
+            ],
+            [
+              162,
+              44,
+              250,
+              "Ajouter une écriture",
+              "A"
+            ],
+            [
+              82,
+              44,
+              250,
+              "Clôture",
+              "A"
+            ],
+            [
+              1094,
+              44,
+              342,
+              "Totaux du livre depuis l’origine et suivi des loyers",
+              "SUMMARY"
+            ],
+            [
+              1094,
+              44,
+              519,
+              "",
+              "SUMMARY"
+            ],
+            [
+              1094,
+              99,
+              579,
+              "",
+              "A"
+            ],
+            [
+              77,
+              17,
+              453,
+              "Exporter 2026",
+              "A"
+            ],
+            [
+              72,
+              17,
+              453,
+              "Tout exporter",
+              "A"
+            ],
+            [
+              140,
+              44,
+              573,
+              "Annuler l'écriture",
+              "BUTTON"
+            ],
+            [
+              1070,
+              44,
+              645,
+              "Corriger une écriture",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-agenda": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Agenda",
+        "contenuMs": 168,
+        "extrait": "Agenda Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du loyer. Voir mes incidents Calendrier 0 Dates à confirmer 0 À vérifier 0 Décembre 2026 0 rendez-vous ce mois-ci · 0 échéance Aujourd’hui Lun. Mar. Mer. Jeu. Ven. Sam. Dim. 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 1 2 3 Aujourd’hui Jour sélectionné Rendez-vous Échéance Heure de Paris 1 DÉC. AUJOURD’HUI Mardi 1 décembre 0 rendez-vous Aucun rendez-vous ce jour Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4
+          },
+          "exemplesSous16": [
+            [
+              12,
+              "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du lo"
+            ],
+            [
+              12,
+              "0 rendez-vous ce mois-ci · 0 échéance"
+            ],
+            [
+              12,
+              "0 rendez-vous"
+            ],
+            [
+              12,
+              "Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos"
+            ]
+          ],
+          "visibles": [
+            [
+              169,
+              44,
+              198,
+              "Voir mes incidents",
+              "A"
+            ],
+            [
+              115,
+              95,
+              269,
+              "Calendrier 0",
+              "A"
+            ],
+            [
+              115,
+              95,
+              269,
+              "Dates à confirmer 0",
+              "A"
+            ],
+            [
+              115,
+              95,
+              269,
+              "À vérifier 0",
+              "A"
+            ],
+            [
+              44,
+              44,
+              460,
+              "Mois précédent",
+              "A"
+            ],
+            [
+              94,
+              44,
+              460,
+              "Aujourd’hui",
+              "A"
+            ],
+            [
+              44,
+              44,
+              460,
+              "Mois suivant",
+              "A"
+            ],
+            [
+              47,
+              52,
+              568,
+              "mardi 1 décembre 2026, aujourd’hui, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              568,
+              "mercredi 2 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              568,
+              "jeudi 3 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              568,
+              "vendredi 4 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              568,
+              "samedi 5 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              568,
+              "dimanche 6 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "lundi 7 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "mardi 8 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "mercredi 9 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "jeudi 10 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "vendredi 11 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "samedi 12 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              47,
+              52,
+              622,
+              "dimanche 13 décembre 2026, 0 rendez-vous",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Agenda",
+        "contenuMs": 170,
+        "extrait": "Agenda Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du loyer. Voir mes incidents Calendrier 0 Dates à confirmer 0 À vérifier 0 Décembre 2026 0 rendez-vous ce mois-ci · 0 échéance Aujourd’hui Lun. Mar. Mer. Jeu. Ven. Sam. Dim. 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 1 2 3 Aujourd’hui Jour sélectionné Rendez-vous Échéance Heure de Paris 1 DÉC. AUJOURD’HUI Mardi 1 décembre 0 rendez-vous Aucun rendez-vous ce jour Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du lo"
+            ],
+            [
+              12,
+              "0 rendez-vous ce mois-ci · 0 échéance"
+            ],
+            [
+              12,
+              "0 rendez-vous"
+            ],
+            [
+              12,
+              "Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos"
+            ]
+          ],
+          "visibles": [
+            [
+              169,
+              44,
+              201,
+              "Voir mes incidents",
+              "A"
+            ],
+            [
+              199,
+              74,
+              278,
+              "Calendrier 0",
+              "A"
+            ],
+            [
+              199,
+              74,
+              278,
+              "Dates à confirmer 0",
+              "A"
+            ],
+            [
+              199,
+              74,
+              278,
+              "À vérifier 0",
+              "A"
+            ],
+            [
+              44,
+              44,
+              398,
+              "Mois précédent",
+              "A"
+            ],
+            [
+              94,
+              44,
+              398,
+              "Aujourd’hui",
+              "A"
+            ],
+            [
+              44,
+              44,
+              398,
+              "Mois suivant",
+              "A"
+            ],
+            [
+              81,
+              70,
+              521,
+              "mardi 1 décembre 2026, aujourd’hui, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              521,
+              "mercredi 2 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              521,
+              "jeudi 3 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              521,
+              "vendredi 4 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              521,
+              "samedi 5 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              521,
+              "dimanche 6 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "lundi 7 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "mardi 8 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "mercredi 9 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "jeudi 10 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "vendredi 11 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "samedi 12 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              81,
+              70,
+              595,
+              "dimanche 13 décembre 2026, 0 rendez-vous",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Agenda",
+        "contenuMs": 176,
+        "extrait": "Agenda Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du loyer. Voir mes incidents Calendrier Vos rendez-vous datés 0 Dates à confirmer Créneaux à convenir 0 À vérifier Interventions à suivre 0 Décembre 2026 0 rendez-vous ce mois-ci · 0 échéance Aujourd’hui Lun. Mar. Mer. Jeu. Ven. Sam. Dim. 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 1 2 3 Aujourd’hui Jour sélectionné Rendez-vous Échéance Heure de Paris 1 DÉC. AUJOURD’HUI Mardi 1 décembre 0 rendez-vous Aucun rendez-vous ce jour Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du lo"
+            ],
+            [
+              12,
+              "0 rendez-vous ce mois-ci · 0 échéance"
+            ],
+            [
+              12,
+              "0 rendez-vous"
+            ],
+            [
+              12,
+              "Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos"
+            ]
+          ],
+          "visibles": [
+            [
+              169,
+              44,
+              109,
+              "Voir mes incidents",
+              "A"
+            ],
+            [
+              368,
+              82,
+              201,
+              "Calendrier Vos rendez-vous datés 0",
+              "A"
+            ],
+            [
+              368,
+              82,
+              201,
+              "Dates à confirmer Créneaux à convenir 0",
+              "A"
+            ],
+            [
+              368,
+              82,
+              201,
+              "À vérifier Interventions à suivre 0",
+              "A"
+            ],
+            [
+              44,
+              44,
+              332,
+              "Mois précédent",
+              "A"
+            ],
+            [
+              94,
+              44,
+              332,
+              "Aujourd’hui",
+              "A"
+            ],
+            [
+              44,
+              44,
+              332,
+              "Mois suivant",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "mardi 1 décembre 2026, aujourd’hui, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "mercredi 2 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "jeudi 3 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "vendredi 4 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "samedi 5 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "dimanche 6 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "lundi 7 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "mardi 8 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "mercredi 9 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "jeudi 10 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "vendredi 11 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "samedi 12 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "dimanche 13 décembre 2026, 0 rendez-vous",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ]
+  }
+}

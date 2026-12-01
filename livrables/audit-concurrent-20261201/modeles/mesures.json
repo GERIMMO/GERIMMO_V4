@@ -1,0 +1,86 @@
+[
+  {
+    "nom": "prorata",
+    "largeur": 390,
+    "texte": "Jours occupés",
+    "largeurDocument": 390,
+    "largeurFenetre": 390
+  },
+  {
+    "nom": "prorata",
+    "largeur": 768,
+    "texte": "Jours occupés",
+    "largeurDocument": 768,
+    "largeurFenetre": 768
+  },
+  {
+    "nom": "prorata",
+    "largeur": 1440,
+    "texte": "Jours occupés",
+    "largeurDocument": 1440,
+    "largeurFenetre": 1440
+  },
+  {
+    "nom": "restitution",
+    "largeur": 390,
+    "texte": "Le dépôt de garantie est restitué dans un délai maximal de 1 mois à compter de la remise des clés (un mois lorsque l'état des lieux de sortie est conforme à celui d'entrée, deux mois sinon). À défaut de restitution dans le délai imparti, le solde dû au locataire est majoré d'une somme égale à 10 % du loyer mensuel hors charges (soit 65,00 €) pour chaque période mensuelle commencée en retard (article 22 de la loi du 6 juillet 1989).",
+    "largeurDocument": 390,
+    "largeurFenetre": 390
+  },
+  {
+    "nom": "restitution",
+    "largeur": 768,
+    "texte": "Le dépôt de garantie est restitué dans un délai maximal de 1 mois à compter de la remise des clés (un mois lorsque l'état des lieux de sortie est conforme à celui d'entrée, deux mois sinon). À défaut de restitution dans le délai imparti, le solde dû au locataire est majoré d'une somme égale à 10 % du loyer mensuel hors charges (soit 65,00 €) pour chaque période mensuelle commencée en retard (article 22 de la loi du 6 juillet 1989).",
+    "largeurDocument": 768,
+    "largeurFenetre": 768
+  },
+  {
+    "nom": "restitution",
+    "largeur": 1440,
+    "texte": "Le dépôt de garantie est restitué dans un délai maximal de 1 mois à compter de la remise des clés (un mois lorsque l'état des lieux de sortie est conforme à celui d'entrée, deux mois sinon). À défaut de restitution dans le délai imparti, le solde dû au locataire est majoré d'une somme égale à 10 % du loyer mensuel hors charges (soit 65,00 €) pour chaque période mensuelle commencée en retard (article 22 de la loi du 6 juillet 1989).",
+    "largeurDocument": 1440,
+    "largeurFenetre": 1440
+  },
+  {
+    "nom": "provisions",
+    "largeur": 390,
+    "texte": "Provisions versées",
+    "largeurDocument": 390,
+    "largeurFenetre": 390
+  },
+  {
+    "nom": "provisions",
+    "largeur": 768,
+    "texte": "Provisions versées",
+    "largeurDocument": 768,
+    "largeurFenetre": 768
+  },
+  {
+    "nom": "provisions",
+    "largeur": 1440,
+    "texte": "Provisions versées",
+    "largeurDocument": 1440,
+    "largeurFenetre": 1440
+  },
+  {
+    "nom": "irl-corse",
+    "largeur": 390,
+    "texte": "Indice du T3 2026 publié par l’Insee : 148,06. Il est reporté dans le formulaire : vérifiez-le avant de réviser.",
+    "largeurDocument": 390,
+    "largeurFenetre": 390
+  },
+  {
+    "nom": "irl-corse",
+    "largeur": 768,
+    "texte": "Indice du T3 2026 publié par l’Insee : 148,06. Il est reporté dans le formulaire : vérifiez-le avant de réviser.",
+    "largeurDocument": 768,
+    "largeurFenetre": 768
+  },
+  {
+    "nom": "irl-corse",
+    "largeur": 1440,
+    "texte": "Indice du T3 2026 publié par l’Insee : 148,06. Il est reporté dans le formulaire : vérifiez-le avant de réviser.",
+    "largeurDocument": 1440,
+    "largeurFenetre": 1440
+  }
+]

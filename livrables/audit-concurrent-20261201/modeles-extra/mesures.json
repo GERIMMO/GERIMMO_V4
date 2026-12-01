@@ -1,0 +1,227 @@
+{
+  "largeurs": [
+    {
+      "nom": "bail-nu",
+      "pages": 4,
+      "octets": 120079
+    },
+    {
+      "nom": "bail-nu",
+      "largeur": 390,
+      "texte": "Le contrat de location est résilié de plein droit pour défaut de paiement du loyer ou des charges aux termes convenus ou pour non versement du dépôt de garantie.La clause de résiliation de plein droit ne produit effet que six semaines après la date d'un commandement de payer demeuré infructueux.",
+      "largeurDocument": 390,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "bail-nu",
+      "largeur": 768,
+      "texte": "Le contrat de location est résilié de plein droit pour défaut de paiement du loyer ou des charges aux termes convenus ou pour non versement du dépôt de garantie.La clause de résiliation de plein droit ne produit effet que six semaines après la date d'un commandement de payer demeuré infructueux.",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "bail-nu",
+      "largeur": 1440,
+      "texte": "Le contrat de location est résilié de plein droit pour défaut de paiement du loyer ou des charges aux termes convenus ou pour non versement du dépôt de garantie.La clause de résiliation de plein droit ne produit effet que six semaines après la date d'un commandement de payer demeuré infructueux.",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    },
+    {
+      "nom": "bail-identite",
+      "largeur": 390,
+      "texte": "Nom et prénom(s) ou dénomination : Moreau Claire — Qualité : Personne physique Domicile ou siège social : 3 rue Ancienne, 69001 Lyon Adresse électronique : julie@exemple.fr — Numéro de téléphone portable : —",
+      "largeurDocument": 390,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "bail-identite",
+      "largeur": 768,
+      "texte": "Nom et prénom(s) ou dénomination : Moreau Claire — Qualité : Personne physique Domicile ou siège social : 3 rue Ancienne, 69001 Lyon Adresse électronique : julie@exemple.fr — Numéro de téléphone portable : —",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "bail-identite",
+      "largeur": 1440,
+      "texte": "Nom et prénom(s) ou dénomination : Moreau Claire — Qualité : Personne physique Domicile ou siège social : 3 rue Ancienne, 69001 Lyon Adresse électronique : julie@exemple.fr — Numéro de téléphone portable : —",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    },
+    {
+      "nom": "etat-des-lieux",
+      "pages": 2,
+      "octets": 88519
+    },
+    {
+      "nom": "etat-des-lieux",
+      "largeur": 390,
+      "texte": "Élément — Séjour",
+      "largeurDocument": 390,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "etat-des-lieux",
+      "largeur": 768,
+      "texte": "Élément — Séjour",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "etat-des-lieux",
+      "largeur": 1440,
+      "texte": "Élément — Séjour",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2044",
+      "pages": 4,
+      "octets": 133158
+    },
+    {
+      "nom": "fiche-2044",
+      "largeur": 390,
+      "texte": "Document non officiel établi par Gerimmo à partir de votre livre. Ne l’envoyez pas à l’administration : recopiez ces montants dans votre déclaration en ligne (ou sur le formulaire n° 2044). Gerimmo ne dépose rien et ne calcule pas votre impôt.",
+      "largeurDocument": 421,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2044",
+      "largeur": 768,
+      "texte": "Document non officiel établi par Gerimmo à partir de votre livre. Ne l’envoyez pas à l’administration : recopiez ces montants dans votre déclaration en ligne (ou sur le formulaire n° 2044). Gerimmo ne dépose rien et ne calcule pas votre impôt.",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2044",
+      "largeur": 1440,
+      "texte": "Document non officiel établi par Gerimmo à partir de votre livre. Ne l’envoyez pas à l’administration : recopiez ces montants dans votre déclaration en ligne (ou sur le formulaire n° 2044). Gerimmo ne dépose rien et ne calcule pas votre impôt.",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2072-s",
+      "pages": 5,
+      "octets": 154069
+    },
+    {
+      "nom": "fiche-2072-s",
+      "largeur": 390,
+      "texte": "Document non officiel établi par Gerimmo à partir du livre de la société. Ne l’envoyez pas à l’administration. La déclaration n° 2072-S se dépose obligatoirement en ligne : espace professionnel de la société, rubrique « Déclarer / Revenus SCI non soumises à l’IS », ou par un partenaire EDI. Gerimmo ne dépose rien.",
+      "largeurDocument": 504,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2072-s",
+      "largeur": 768,
+      "texte": "Document non officiel établi par Gerimmo à partir du livre de la société. Ne l’envoyez pas à l’administration. La déclaration n° 2072-S se dépose obligatoirement en ligne : espace professionnel de la société, rubrique « Déclarer / Revenus SCI non soumises à l’IS », ou par un partenaire EDI. Gerimmo ne dépose rien.",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2072-s",
+      "largeur": 1440,
+      "texte": "Document non officiel établi par Gerimmo à partir du livre de la société. Ne l’envoyez pas à l’administration. La déclaration n° 2072-S se dépose obligatoirement en ligne : espace professionnel de la société, rubrique « Déclarer / Revenus SCI non soumises à l’IS », ou par un partenaire EDI. Gerimmo ne dépose rien.",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2044-tableau",
+      "largeur": 390,
+      "texte": "À inscrire",
+      "largeurDocument": 421,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2044-tableau",
+      "largeur": 768,
+      "texte": "À inscrire",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2044-tableau",
+      "largeur": 1440,
+      "texte": "À inscrire",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2072-s-tableau",
+      "largeur": 390,
+      "texte": "Sur la 2044 de l’associé",
+      "largeurDocument": 504,
+      "largeurFenetre": 390,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2072-s-tableau",
+      "largeur": 768,
+      "texte": "Sur la 2044 de l’associé",
+      "largeurDocument": 768,
+      "largeurFenetre": 768,
+      "scrollX": 0
+    },
+    {
+      "nom": "fiche-2072-s-tableau",
+      "largeur": 1440,
+      "texte": "Sur la 2044 de l’associé",
+      "largeurDocument": 1440,
+      "largeurFenetre": 1440,
+      "scrollX": 0
+    }
+  ],
+  "calcul2044": {
+    "E": 9600,
+    "F": 2303,
+    "G": 334,
+    "I": 6963
+  },
+  "calcul2072": {
+    "R1": 9600,
+    "R2": 1200,
+    "R3": 2303,
+    "R4": 334,
+    "R5": 6963
+  },
+  "quotesParts2072": [
+    {
+      "associe": {
+        "nom": "Claire Moreau",
+        "parts": 60
+      },
+      "A": 5760,
+      "B": 1382,
+      "D": 200,
+      "E": 4178
+    },
+    {
+      "associe": {
+        "nom": "Émilie Moreau",
+        "parts": 40
+      },
+      "A": 3840,
+      "B": 921,
+      "D": 134,
+      "E": 2785
+    }
+  ]
+}

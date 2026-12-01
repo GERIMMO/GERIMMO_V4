@@ -1,0 +1,14 @@
+[
+  {
+    "nom": "refus avant accord",
+    "secondes": 1.6
+  },
+  {
+    "nom": "invitation reçue dans la boîte fictive",
+    "secondes": 2.9
+  },
+  {
+    "nom": "accord donné dans le compte locataire",
+    "secondes": 6.1
+  }
+]

@@ -1,0 +1,4389 @@
+{
+  "revision": "09599e7e32ee8680790225e5909afc265ee98e62",
+  "parcours": {
+    "n07-2044": {
+      "erreur": "page.goto: Timeout 7500ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"load\"\n"
+    },
+    "n07-2072": {
+      "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"load\"\n"
+    }
+  },
+  "ecrans": {
+    "n07-2044": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "erreur": "page.goto: net::ERR_EMPTY_RESPONSE at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      }
+    ],
+    "n07-2072": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite/fiscal?annee=2026&entite=<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      }
+    ],
+    "bailleur-accueil": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 23049,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 3 tâches dans vos logements Toutes les demandes Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE Préparer la location Appartement des Acacias Continuer Préparer la location Studio des Tilleuls Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 2 biens 2 lots Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1,
+            "14": 4,
+            "15": 5,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Mardi 1 décembre"
+            ],
+            [
+              15,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE"
+            ],
+            [
+              15,
+              "Préparer la location Appartement des Acacias Continuer"
+            ],
+            [
+              15,
+              "Préparer la location Studio des Tilleuls Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ],
+            [
+              15,
+              "Retrouver mes documents"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              258,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              308,
+              "Vérifier les conditions de location Studio des Tilleuls · DPE F Voir le DPE",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              371,
+              "Préparer la location Appartement des Acacias Continuer",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              435,
+              "Préparer la location Studio des Tilleuls Continuer",
+              "A"
+            ],
+            [
+              126,
+              44,
+              723,
+              "Voir les finances",
+              "A"
+            ],
+            [
+              377,
+              254,
+              528,
+              "Patrimoine 2 biens 2 lots",
+              "A"
+            ],
+            [
+              377,
+              254,
+              528,
+              "Locations en cours 0 0 lot occupé",
+              "A"
+            ],
+            [
+              1122,
+              48,
+              797,
+              "Les étapes de ma première location",
+              "SUMMARY"
+            ],
+            [
+              188,
+              44,
+              865,
+              "",
+              "A"
+            ],
+            [
+              99,
+              28,
+              920,
+              "",
+              "SUMMARY"
+            ],
+            [
+              1122,
+              48,
+              861,
+              "Réception des loyers et demandes prioritaires",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              99,
+              28,
+              920,
+              "",
+              "SUMMARY"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-parc": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Biens & locations",
+        "contenuMs": 13064,
+        "extrait": "Biens & locations Importer mes lots + Ajouter un bien Biens 2 Lots 2 Loyers de décembre Aucun loyer attendu ce mois-ci Rechercher un bien, un lot ou un locataire Choisir un bien Tous les biens Appartement des Acacias Studio des Tilleuls 2 lots Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot Catalogue d’équipements Préparer les futurs états des lieux ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 5,
+            "13": 1,
+            "15": 2,
+            "24": 3
+          },
+          "exemplesSous16": [
+            [
+              12,
+              "Biens"
+            ],
+            [
+              12,
+              "Lots"
+            ],
+            [
+              12,
+              "Loyers de décembre"
+            ],
+            [
+              12,
+              "Rechercher un bien, un lot ou un locataire"
+            ],
+            [
+              12,
+              "Choisir un bien"
+            ],
+            [
+              13,
+              "2 lots"
+            ],
+            [
+              15,
+              "Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot"
+            ],
+            [
+              15,
+              "Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot"
+            ]
+          ],
+          "visibles": [
+            [
+              103,
+              44,
+              148,
+              "Importer mes lots",
+              "A"
+            ],
+            [
+              140,
+              44,
+              148,
+              "+ Ajouter un bien",
+              "A"
+            ],
+            [
+              325,
+              46,
+              392,
+              "Rechercher un bien, un lot ou un locataire",
+              "INPUT"
+            ],
+            [
+              358,
+              48,
+              451,
+              "Tous les biens Appartement des Acacias Studio des Tilleuls",
+              "SELECT"
+            ],
+            [
+              356,
+              100,
+              564,
+              "Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              356,
+              100,
+              665,
+              "Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              356,
+              52,
+              799,
+              "Catalogue d’équipements Préparer les futurs états des lieux ⌄",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Biens & locations",
+        "contenuMs": 9683,
+        "extrait": "Biens & locations Importer mes lots + Ajouter un bien Biens 2 Lots 2 Loyers de décembre Aucun loyer attendu ce mois-ci Rechercher un bien, un lot ou un locataire Choisir un bien Tous les biens Appartement des Acacias Studio des Tilleuls 2 lots Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 2,
+            "13": 4,
+            "15": 2,
+            "25": 3
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Biens"
+            ],
+            [
+              13,
+              "Lots"
+            ],
+            [
+              13,
+              "Loyers de décembre"
+            ],
+            [
+              12,
+              "Rechercher un bien, un lot ou un locataire"
+            ],
+            [
+              12,
+              "Choisir un bien"
+            ],
+            [
+              13,
+              "2 lots"
+            ],
+            [
+              15,
+              "Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot"
+            ],
+            [
+              15,
+              "Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot"
+            ]
+          ],
+          "visibles": [
+            [
+              103,
+              44,
+              101,
+              "Importer mes lots",
+              "A"
+            ],
+            [
+              140,
+              44,
+              101,
+              "+ Ajouter un bien",
+              "A"
+            ],
+            [
+              349,
+              46,
+              282,
+              "Rechercher un bien, un lot ou un locataire",
+              "INPUT"
+            ],
+            [
+              226,
+              48,
+              281,
+              "Tous les biens Appartement des Acacias Studio des Tilleuls",
+              "SELECT"
+            ],
+            [
+              618,
+              100,
+              402,
+              "Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              618,
+              100,
+              503,
+              "Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              618,
+              47,
+              638,
+              "Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+              "SUMMARY"
+            ],
+            [
+              320,
+              44,
+              793,
+              "nom",
+              "INPUT"
+            ],
+            [
+              162,
+              44,
+              793,
+              "",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Biens & locations",
+        "contenuMs": 5774,
+        "extrait": "Biens & locations Importer mes lots + Ajouter un bien Biens 2 Lots 2 Loyers de décembre Aucun loyer attendu ce mois-ci Rechercher un bien, un lot ou un locataire Choisir un bien Tous les biens Appartement des Acacias Studio des Tilleuls 2 lots Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot Sélectionnez un bien Retrouvez ici sa fiche complète et ses lots. Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 2,
+            "13": 5,
+            "15": 2,
+            "25": 3
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Biens"
+            ],
+            [
+              13,
+              "Lots"
+            ],
+            [
+              13,
+              "Loyers de décembre"
+            ],
+            [
+              12,
+              "Rechercher un bien, un lot ou un locataire"
+            ],
+            [
+              12,
+              "Choisir un bien"
+            ],
+            [
+              13,
+              "2 lots"
+            ],
+            [
+              15,
+              "Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot"
+            ],
+            [
+              15,
+              "Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot"
+            ],
+            [
+              13,
+              "Retrouvez ici sa fiche complète et ses lots."
+            ]
+          ],
+          "visibles": [
+            [
+              103,
+              21,
+              113,
+              "Importer mes lots",
+              "A"
+            ],
+            [
+              140,
+              44,
+              101,
+              "+ Ajouter un bien",
+              "A"
+            ],
+            [
+              857,
+              46,
+              282,
+              "Rechercher un bien, un lot ou un locataire",
+              "INPUT"
+            ],
+            [
+              226,
+              48,
+              281,
+              "Tous les biens Appartement des Acacias Studio des Tilleuls",
+              "SELECT"
+            ],
+            [
+              367,
+              100,
+              402,
+              "Appartement des Acacias 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              367,
+              100,
+              503,
+              "Studio des Tilleuls 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              1126,
+              47,
+              756,
+              "Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+              "SUMMARY"
+            ],
+            [
+              320,
+              44,
+              892,
+              "nom",
+              "INPUT"
+            ],
+            [
+              162,
+              44,
+              892,
+              "",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-personnes": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Personnes",
+        "contenuMs": 2970,
+        "extrait": "Personnes Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit. Créer une fiche Filtrer les fiches Toutes les fiches 1 Locataires 0 Garants 0 Propriétaires 1 Sans bail en cours 0 Toutes les fiches 1 fiche L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un prochain bail.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 2,
+            "13": 1,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              12,
+              "Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit."
+            ],
+            [
+              12,
+              "Filtrer les fiches"
+            ],
+            [
+              15,
+              "L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche"
+            ],
+            [
+              13,
+              "Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un pro"
+            ]
+          ],
+          "visibles": [
+            [
+              152,
+              44,
+              199,
+              "Créer une fiche",
+              "A"
+            ],
+            [
+              328,
+              44,
+              285,
+              "Filtrer les fiches",
+              "INPUT"
+            ],
+            [
+              141,
+              44,
+              346,
+              "Toutes les fiches 1",
+              "BUTTON"
+            ],
+            [
+              121,
+              44,
+              346,
+              "Locataires 0",
+              "BUTTON"
+            ],
+            [
+              107,
+              44,
+              346,
+              "Garants 0",
+              "BUTTON"
+            ],
+            [
+              134,
+              44,
+              346,
+              "Propriétaires 1",
+              "BUTTON"
+            ],
+            [
+              161,
+              44,
+              346,
+              "Sans bail en cours 0",
+              "BUTTON"
+            ],
+            [
+              358,
+              150,
+              472,
+              "L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": [
+            [
+              328,
+              694,
+              -1,
+              "Toutes les fiches 1 Locataires 0 Garants 0 Propriétaires 1 Sans bail en cours 0"
+            ]
+          ]
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Personnes",
+        "contenuMs": 606,
+        "extrait": "Personnes Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit. Créer une fiche Filtrer les fiches 1 fiche enregistrée Toutes les fiches 1 Locataires 0 Garants 0 Propriétaires 1 Sans bail en cours 0 Toutes les fiches 1 fiche L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un prochain bail.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 3,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit."
+            ],
+            [
+              12,
+              "Filtrer les fiches"
+            ],
+            [
+              13,
+              "1 fiche enregistrée"
+            ],
+            [
+              15,
+              "L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche"
+            ],
+            [
+              13,
+              "Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un pro"
+            ]
+          ],
+          "visibles": [
+            [
+              152,
+              44,
+              181,
+              "Créer une fiche",
+              "A"
+            ],
+            [
+              423,
+              44,
+              279,
+              "Filtrer les fiches",
+              "INPUT"
+            ],
+            [
+              154,
+              44,
+              341,
+              "Toutes les fiches 1",
+              "BUTTON"
+            ],
+            [
+              131,
+              44,
+              341,
+              "Locataires 0",
+              "BUTTON"
+            ],
+            [
+              117,
+              44,
+              341,
+              "Garants 0",
+              "BUTTON"
+            ],
+            [
+              146,
+              44,
+              341,
+              "Propriétaires 1",
+              "BUTTON"
+            ],
+            [
+              176,
+              44,
+              393,
+              "Sans bail en cours 0",
+              "BUTTON"
+            ],
+            [
+              620,
+              157,
+              524,
+              "L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Personnes",
+        "contenuMs": 576,
+        "extrait": "Personnes Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit. Créer une fiche Filtrer les fiches 1 fiche enregistrée Toutes les fiches 1 Locataires 0 Garants 0 Propriétaires 1 Sans bail en cours 0 Toutes les fiches 1 fiche L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un prochain bail.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 3,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit."
+            ],
+            [
+              12,
+              "Filtrer les fiches"
+            ],
+            [
+              13,
+              "1 fiche enregistrée"
+            ],
+            [
+              15,
+              "L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche"
+            ],
+            [
+              13,
+              "Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un pro"
+            ]
+          ],
+          "visibles": [
+            [
+              152,
+              44,
+              110,
+              "Créer une fiche",
+              "A"
+            ],
+            [
+              540,
+              44,
+              223,
+              "Filtrer les fiches",
+              "INPUT"
+            ],
+            [
+              154,
+              44,
+              285,
+              "Toutes les fiches 1",
+              "BUTTON"
+            ],
+            [
+              131,
+              44,
+              285,
+              "Locataires 0",
+              "BUTTON"
+            ],
+            [
+              117,
+              44,
+              285,
+              "Garants 0",
+              "BUTTON"
+            ],
+            [
+              146,
+              44,
+              285,
+              "Propriétaires 1",
+              "BUTTON"
+            ],
+            [
+              176,
+              44,
+              285,
+              "Sans bail en cours 0",
+              "BUTTON"
+            ],
+            [
+              1128,
+              106,
+              416,
+              "L Lucie Dumas Propriétaire Email non renseigné Téléphone non renseigné Voir la fiche",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-loyers": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Finances",
+        "contenuMs": 3234,
+        "extrait": "Finances Ce qui est attendu, ce qui est reçu et ce que vous dépensez. Ajouter une dépense Patrimoine Tout mon patrimoine Tout mon patrimoine Lucie Dumas Bien Tous les biens Appartement des Acacias Studio des Tilleuls Année Afficher Loyers Dépenses Bilan de l’année Loyers et charges Échéances de décembre 2026 Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part. Exporter en PDF Exporter en CSV Aucun loyer demandé sur cette période. Pointer mes loyers avec un relevé de banque Historique des loyers ⌄ Pour mon comptable ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 7,
+            "14": 5,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Ce qui est attendu, ce qui est reçu et ce que vous dépensez."
+            ],
+            [
+              12,
+              "Patrimoine Tout mon patrimoine Tout mon patrimoine Lucie Dumas"
+            ],
+            [
+              12,
+              "Bien Tous les biens Appartement des Acacias Studio des Tilleuls"
+            ],
+            [
+              12,
+              "Année"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent"
+            ],
+            [
+              14,
+              "Aucun loyer demandé sur cette période."
+            ]
+          ],
+          "visibles": [
+            [
+              161,
+              44,
+              196,
+              "Ajouter une dépense",
+              "A"
+            ],
+            [
+              330,
+              44,
+              302,
+              "Tout mon patrimoine Lucie Dumas",
+              "SELECT"
+            ],
+            [
+              160,
+              44,
+              379,
+              "Bien",
+              "SELECT"
+            ],
+            [
+              96,
+              45,
+              378,
+              "Année",
+              "INPUT"
+            ],
+            [
+              160,
+              44,
+              435,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              113,
+              48,
+              513,
+              "Loyers",
+              "A"
+            ],
+            [
+              113,
+              48,
+              513,
+              "Dépenses",
+              "A"
+            ],
+            [
+              113,
+              48,
+              513,
+              "Bilan de l’année",
+              "A"
+            ],
+            [
+              134,
+              44,
+              815,
+              "Exporter en PDF",
+              "A"
+            ],
+            [
+              137,
+              44,
+              815,
+              "Exporter en CSV",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Finances",
+        "contenuMs": 721,
+        "extrait": "Finances Ce qui est attendu, ce qui est reçu et ce que vous dépensez. Ajouter une dépense Patrimoine Tout mon patrimoine Tout mon patrimoine Lucie Dumas Bien Tous les biens Appartement des Acacias Studio des Tilleuls Année Afficher Loyers Dépenses Bilan de l’année Loyers et charges Échéances de décembre 2026 Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part. Exporter en PDF Exporter en CSV Aucun loyer demandé sur cette période. Pointer mes loyers avec un relevé de banque Historique des loyers ⌄ Pour mon comptable ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 7,
+            "14": 5,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Ce qui est attendu, ce qui est reçu et ce que vous dépensez."
+            ],
+            [
+              12,
+              "Patrimoine Tout mon patrimoine Tout mon patrimoine Lucie Dumas"
+            ],
+            [
+              12,
+              "Bien Tous les biens Appartement des Acacias Studio des Tilleuls"
+            ],
+            [
+              12,
+              "Année"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent"
+            ],
+            [
+              14,
+              "Aucun loyer demandé sur cette période."
+            ]
+          ],
+          "visibles": [
+            [
+              161,
+              44,
+              101,
+              "Ajouter une dépense",
+              "A"
+            ],
+            [
+              186,
+              44,
+              231,
+              "Tout mon patrimoine Lucie Dumas",
+              "SELECT"
+            ],
+            [
+              188,
+              44,
+              230,
+              "Bien",
+              "SELECT"
+            ],
+            [
+              96,
+              44,
+              230,
+              "Année",
+              "INPUT"
+            ],
+            [
+              87,
+              44,
+              230,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              201,
+              48,
+              308,
+              "Loyers",
+              "A"
+            ],
+            [
+              201,
+              48,
+              308,
+              "Dépenses",
+              "A"
+            ],
+            [
+              201,
+              48,
+              308,
+              "Bilan de l’année",
+              "A"
+            ],
+            [
+              134,
+              44,
+              531,
+              "Exporter en PDF",
+              "A"
+            ],
+            [
+              137,
+              44,
+              531,
+              "Exporter en CSV",
+              "A"
+            ],
+            [
+              300,
+              44,
+              619,
+              "Pointer mes loyers avec un relevé de banque",
+              "A"
+            ],
+            [
+              175,
+              44,
+              675,
+              "Historique des loyers ⌄",
+              "SUMMARY"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Finances",
+        "contenuMs": 757,
+        "extrait": "Finances Ce qui est attendu, ce qui est reçu et ce que vous dépensez. Ajouter une dépense Patrimoine Tout mon patrimoine Tout mon patrimoine Lucie Dumas Bien Tous les biens Appartement des Acacias Studio des Tilleuls Année Afficher Loyers Dépenses Bilan de l’année Loyers et charges Échéances de décembre 2026 Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part. Exporter en PDF Exporter en CSV Aucun loyer demandé sur cette période. Pointer mes loyers avec un relevé de banque Historique des loyers ⌄ Pour mon comptable ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 7,
+            "14": 5,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Ce qui est attendu, ce qui est reçu et ce que vous dépensez."
+            ],
+            [
+              12,
+              "Patrimoine Tout mon patrimoine Tout mon patrimoine Lucie Dumas"
+            ],
+            [
+              12,
+              "Bien Tous les biens Appartement des Acacias Studio des Tilleuls"
+            ],
+            [
+              12,
+              "Année"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent"
+            ],
+            [
+              14,
+              "Aucun loyer demandé sur cette période."
+            ]
+          ],
+          "visibles": [
+            [
+              161,
+              44,
+              101,
+              "Ajouter une dépense",
+              "A"
+            ],
+            [
+              440,
+              44,
+              231,
+              "Tout mon patrimoine Lucie Dumas",
+              "SELECT"
+            ],
+            [
+              442,
+              44,
+              230,
+              "Bien",
+              "SELECT"
+            ],
+            [
+              96,
+              44,
+              230,
+              "Année",
+              "INPUT"
+            ],
+            [
+              87,
+              44,
+              230,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              370,
+              48,
+              308,
+              "Loyers",
+              "A"
+            ],
+            [
+              370,
+              48,
+              308,
+              "Dépenses",
+              "A"
+            ],
+            [
+              370,
+              48,
+              308,
+              "Bilan de l’année",
+              "A"
+            ],
+            [
+              134,
+              44,
+              515,
+              "Exporter en PDF",
+              "A"
+            ],
+            [
+              137,
+              44,
+              515,
+              "Exporter en CSV",
+              "A"
+            ],
+            [
+              300,
+              44,
+              603,
+              "Pointer mes loyers avec un relevé de banque",
+              "A"
+            ],
+            [
+              175,
+              44,
+              659,
+              "Historique des loyers ⌄",
+              "SUMMARY"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-loyers-pointage": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Pointer mes loyers",
+        "contenuMs": 2338,
+        "extrait": "← Finances Pointer mes loyers AVEC UN RELEVÉ DE BANQUE Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des loyers qui restent à recevoir, et n’enregistre que ce que vous confirmez. 1. Votre relevé Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis choisissez le fichier ici. Il est lu sur votre appareil : il n’est ni envoyé à Gerimmo ni conservé. Seules les lignes que vous confirmez sont enregistrées (leur date, leur montant et leur libellé). Choisir le relevé Aucun relevé choisi Aucun loyer ne reste à recevoir pour le moment : il n’y a rien à pointer.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "14": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des loyers qui r"
+            ],
+            [
+              14,
+              "Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis choisissez le fichi"
+            ],
+            [
+              13,
+              "Choisir le relevé"
+            ],
+            [
+              14,
+              "Aucun loyer ne reste à recevoir pour le moment : il n’y a rien à pointer."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              96,
+              "← Finances",
+              "A"
+            ],
+            [
+              1,
+              44,
+              527,
+              "Relevé de banque (CSV ou OFX)",
+              "INPUT"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              1,
+              44,
+              527,
+              "Relevé de banque (CSV ou OFX)",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Pointer mes loyers",
+        "contenuMs": 559,
+        "extrait": "← Finances Pointer mes loyers AVEC UN RELEVÉ DE BANQUE Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des loyers qui restent à recevoir, et n’enregistre que ce que vous confirmez. 1. Votre relevé Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis choisissez le fichier ici. Il est lu sur votre appareil : il n’est ni envoyé à Gerimmo ni conservé. Seules les lignes que vous confirmez sont enregistrées (leur date, leur montant et leur libellé). Choisir le relevé Aucun relevé choisi Aucun loyer ne reste à recevoir pour le moment : il n’y a rien à pointer.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "14": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des loyers qui r"
+            ],
+            [
+              14,
+              "Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis choisissez le fichi"
+            ],
+            [
+              13,
+              "Choisir le relevé"
+            ],
+            [
+              14,
+              "Aucun loyer ne reste à recevoir pour le moment : il n’y a rien à pointer."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              1,
+              44,
+              447,
+              "Relevé de banque (CSV ou OFX)",
+              "INPUT"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              1,
+              44,
+              447,
+              "Relevé de banque (CSV ou OFX)",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Pointer mes loyers",
+        "contenuMs": 588,
+        "extrait": "← Finances Pointer mes loyers AVEC UN RELEVÉ DE BANQUE Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des loyers qui restent à recevoir, et n’enregistre que ce que vous confirmez. 1. Votre relevé Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis choisissez le fichier ici. Il est lu sur votre appareil : il n’est ni envoyé à Gerimmo ni conservé. Seules les lignes que vous confirmez sont enregistrées (leur date, leur montant et leur libellé). Choisir le relevé Aucun relevé choisi Aucun loyer ne reste à recevoir pour le moment : il n’y a rien à pointer.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "14": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des loyers qui r"
+            ],
+            [
+              14,
+              "Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis choisissez le fichi"
+            ],
+            [
+              13,
+              "Choisir le relevé"
+            ],
+            [
+              14,
+              "Aucun loyer ne reste à recevoir pour le moment : il n’y a rien à pointer."
+            ]
+          ],
+          "visibles": [
+            [
+              73,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              1,
+              1,
+              428,
+              "Relevé de banque (CSV ou OFX)",
+              "INPUT"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              1,
+              1,
+              428,
+              "Relevé de banque (CSV ou OFX)",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-parc-import": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Importer mes lots",
+        "contenuMs": 2539,
+        "extrait": "← Biens & locations Importer mes lots Un tableur, une ligne par lot : le bien, son lot, son propriétaire, et le locataire en place s'il y en a un. Vous récupérez en une fois ce qu'il faudrait sinon saisir écran par écran. Préparer votre fichier Partez de ce fichier, ou reprenez l'export de votre outil actuel : les en-têtes sont reconnus sans tenir compte des accents ni de la casse, et les colonnes inconnues sont ignorées, pas refusées. Télécharger le gabarit Obligatoires : Nom du bien, Type, Adresse, Code postal, Ville, Nom du lot, Nom du propriétaire — tout le reste est facultatif. Les colonnes, une par une Importer en trois temps Le contrôle n'écrit rien : il dit, ligne par ligne, ce qui passera. L'import ne devient possible qu'ensuite. Les baux importés restent en brouillon. Vous pourrez les compléter et les activer depuis chaque lot. 1 Fichier 2 Aperçu 3 Résultat Votre fichier (CSV) Choisir un fichier Aucun fichier choisi Contrôler le fichier",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 1,
+            "14": 8
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Un tableur, une ligne par lot : le bien, son lot, son propriétaire, et le locataire en place s'il y en a un. Vous récupé"
+            ],
+            [
+              14,
+              "Partez de ce fichier, ou reprenez l'export de votre outil actuel : les en-têtes sont reconnus sans tenir compte des acce"
+            ],
+            [
+              14,
+              "Obligatoires : Nom du bien, Type, Adresse, Code postal, Ville, Nom du lot, Nom du propriétaire — tout le reste est facul"
+            ],
+            [
+              14,
+              "Le contrôle n'écrit rien : il dit, ligne par ligne, ce qui passera. L'import ne devient possible qu'ensuite."
+            ],
+            [
+              14,
+              "Les baux importés restent en brouillon. Vous pourrez les compléter et les activer depuis chaque lot."
+            ],
+            [
+              14,
+              "1 Fichier"
+            ],
+            [
+              14,
+              "2 Aperçu"
+            ],
+            [
+              14,
+              "3 Résultat"
+            ],
+            [
+              12,
+              "Votre fichier (CSV)"
+            ],
+            [
+              13,
+              "Choisir un fichier"
+            ]
+          ],
+          "visibles": [
+            [
+              124,
+              44,
+              96,
+              "← Biens & locations",
+              "A"
+            ],
+            [
+              166,
+              44,
+              441,
+              "Télécharger le gabarit",
+              "A"
+            ],
+            [
+              328,
+              44,
+              573,
+              "Les colonnes, une par une",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              1,
+              44,
+              943,
+              "Votre fichier (CSV)",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Importer mes lots",
+        "contenuMs": 403,
+        "extrait": "← Biens & locations Importer mes lots Un tableur, une ligne par lot : le bien, son lot, son propriétaire, et le locataire en place s'il y en a un. Vous récupérez en une fois ce qu'il faudrait sinon saisir écran par écran. Préparer votre fichier Partez de ce fichier, ou reprenez l'export de votre outil actuel : les en-têtes sont reconnus sans tenir compte des accents ni de la casse, et les colonnes inconnues sont ignorées, pas refusées. Télécharger le gabarit Obligatoires : Nom du bien, Type, Adresse, Code postal, Ville, Nom du lot, Nom du propriétaire — tout le reste est facultatif. Les colonnes, une par une Importer en trois temps Le contrôle n'écrit rien : il dit, ligne par ligne, ce qui passera. L'import ne devient possible qu'ensuite. Les baux importés restent en brouillon. Vous pourrez les compléter et les activer depuis chaque lot. 1 Fichier 2 Aperçu 3 Résultat Votre fichier (CSV) Choisir un fichier Aucun fichier choisi Contrôler le fichier",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 1,
+            "14": 8
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Un tableur, une ligne par lot : le bien, son lot, son propriétaire, et le locataire en place s'il y en a un. Vous récupé"
+            ],
+            [
+              14,
+              "Partez de ce fichier, ou reprenez l'export de votre outil actuel : les en-têtes sont reconnus sans tenir compte des acce"
+            ],
+            [
+              14,
+              "Obligatoires : Nom du bien, Type, Adresse, Code postal, Ville, Nom du lot, Nom du propriétaire — tout le reste est facul"
+            ],
+            [
+              14,
+              "Le contrôle n'écrit rien : il dit, ligne par ligne, ce qui passera. L'import ne devient possible qu'ensuite."
+            ],
+            [
+              14,
+              "Les baux importés restent en brouillon. Vous pourrez les compléter et les activer depuis chaque lot."
+            ],
+            [
+              14,
+              "1 Fichier"
+            ],
+            [
+              14,
+              "2 Aperçu"
+            ],
+            [
+              14,
+              "3 Résultat"
+            ],
+            [
+              12,
+              "Votre fichier (CSV)"
+            ],
+            [
+              13,
+              "Choisir un fichier"
+            ]
+          ],
+          "visibles": [
+            [
+              124,
+              44,
+              95,
+              "← Biens & locations",
+              "A"
+            ],
+            [
+              166,
+              44,
+              387,
+              "Télécharger le gabarit",
+              "A"
+            ],
+            [
+              582,
+              44,
+              499,
+              "Les colonnes, une par une",
+              "SUMMARY"
+            ],
+            [
+              1,
+              44,
+              859,
+              "Votre fichier (CSV)",
+              "INPUT"
+            ],
+            [
+              149,
+              44,
+              919,
+              "Contrôler le fichier",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              1,
+              44,
+              859,
+              "Votre fichier (CSV)",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Importer mes lots",
+        "contenuMs": 351,
+        "extrait": "← Biens & locations Importer mes lots Un tableur, une ligne par lot : le bien, son lot, son propriétaire, et le locataire en place s'il y en a un. Vous récupérez en une fois ce qu'il faudrait sinon saisir écran par écran. Préparer votre fichier Partez de ce fichier, ou reprenez l'export de votre outil actuel : les en-têtes sont reconnus sans tenir compte des accents ni de la casse, et les colonnes inconnues sont ignorées, pas refusées. Télécharger le gabarit Obligatoires : Nom du bien, Type, Adresse, Code postal, Ville, Nom du lot, Nom du propriétaire — tout le reste est facultatif. Les colonnes, une par une Importer en trois temps Le contrôle n'écrit rien : il dit, ligne par ligne, ce qui passera. L'import ne devient possible qu'ensuite. Les baux importés restent en brouillon. Vous pourrez les compléter et les activer depuis chaque lot. 1 Fichier 2 Aperçu 3 Résultat Votre fichier (CSV) Choisir un fichier Aucun fichier choisi Contrôler le fichier",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 1,
+            "14": 8
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Un tableur, une ligne par lot : le bien, son lot, son propriétaire, et le locataire en place s'il y en a un. Vous récupé"
+            ],
+            [
+              14,
+              "Partez de ce fichier, ou reprenez l'export de votre outil actuel : les en-têtes sont reconnus sans tenir compte des acce"
+            ],
+            [
+              14,
+              "Obligatoires : Nom du bien, Type, Adresse, Code postal, Ville, Nom du lot, Nom du propriétaire — tout le reste est facul"
+            ],
+            [
+              14,
+              "Le contrôle n'écrit rien : il dit, ligne par ligne, ce qui passera. L'import ne devient possible qu'ensuite."
+            ],
+            [
+              14,
+              "Les baux importés restent en brouillon. Vous pourrez les compléter et les activer depuis chaque lot."
+            ],
+            [
+              14,
+              "1 Fichier"
+            ],
+            [
+              14,
+              "2 Aperçu"
+            ],
+            [
+              14,
+              "3 Résultat"
+            ],
+            [
+              12,
+              "Votre fichier (CSV)"
+            ],
+            [
+              13,
+              "Choisir un fichier"
+            ]
+          ],
+          "visibles": [
+            [
+              124,
+              44,
+              95,
+              "← Biens & locations",
+              "A"
+            ],
+            [
+              166,
+              44,
+              354,
+              "Télécharger le gabarit",
+              "A"
+            ],
+            [
+              1090,
+              20,
+              446,
+              "Les colonnes, une par une",
+              "SUMMARY"
+            ],
+            [
+              1,
+              1,
+              763,
+              "Votre fichier (CSV)",
+              "INPUT"
+            ],
+            [
+              149,
+              44,
+              802,
+              "Contrôler le fichier",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              1090,
+              20,
+              446,
+              "Les colonnes, une par une",
+              "SUMMARY"
+            ],
+            [
+              1,
+              1,
+              763,
+              "Votre fichier (CSV)",
+              "INPUT"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-documents": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 4738,
+        "extrait": "Documents Préparer Tous les biens Appartement des Acacias Studio des Tilleuls Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              44,
+              90,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              146,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              212,
+              44,
+              146,
+              "Appartement des Acacias",
+              "A"
+            ],
+            [
+              164,
+              44,
+              146,
+              "Studio des Tilleuls",
+              "A"
+            ],
+            [
+              180,
+              44,
+              325,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": [
+            [
+              358,
+              530,
+              -1,
+              "Tous les biens Appartement des Acacias Studio des Tilleuls"
+            ]
+          ]
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 8296,
+        "extrait": "Documents Préparer Tous les biens Appartement des Acacias Studio des Tilleuls Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              47,
+              44,
+              87,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              139,
+              44,
+              143,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              210,
+              44,
+              143,
+              "Appartement des Acacias",
+              "A"
+            ],
+            [
+              163,
+              44,
+              143,
+              "Studio des Tilleuls",
+              "A"
+            ],
+            [
+              176,
+              44,
+              301,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/documents\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/documents\", waiting until \"domcontentloaded\"\n"
+      }
+    ],
+    "bailleur-incidents": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/incidents\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/incidents\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/incidents\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/incidents\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/incidents\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/incidents\", waiting until \"domcontentloaded\"\n"
+      }
+    ],
+    "bailleur-comptabilite": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/comptabilite\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/comptabilite\", waiting until \"domcontentloaded\"\n"
+      }
+    ],
+    "bailleur-agenda": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/agenda\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/agenda\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "erreur": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3317/espace/<id-fictif>/agenda\nCall log:\n  - navigating to \"http://127.0.0.1:3317/espace/<id-fictif>/agenda\", waiting until \"domcontentloaded\"\n"
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Agenda",
+        "contenuMs": 22141,
+        "extrait": "Agenda Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du loyer. Voir mes incidents Calendrier Vos rendez-vous datés 0 Dates à confirmer Créneaux à convenir 0 À vérifier Interventions à suivre 0 Décembre 2026 0 rendez-vous ce mois-ci · 0 échéance Aujourd’hui Lun. Mar. Mer. Jeu. Ven. Sam. Dim. 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 1 2 3 Aujourd’hui Jour sélectionné Rendez-vous Échéance Heure de Paris 1 DÉC. AUJOURD’HUI Mardi 1 décembre 0 rendez-vous Aucun rendez-vous ce jour Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés.",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du lo"
+            ],
+            [
+              12,
+              "0 rendez-vous ce mois-ci · 0 échéance"
+            ],
+            [
+              12,
+              "0 rendez-vous"
+            ],
+            [
+              12,
+              "Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident. Les échéances viennent de vos"
+            ]
+          ],
+          "visibles": [
+            [
+              169,
+              44,
+              109,
+              "Voir mes incidents",
+              "A"
+            ],
+            [
+              368,
+              82,
+              201,
+              "Calendrier Vos rendez-vous datés 0",
+              "A"
+            ],
+            [
+              368,
+              82,
+              201,
+              "Dates à confirmer Créneaux à convenir 0",
+              "A"
+            ],
+            [
+              368,
+              82,
+              201,
+              "À vérifier Interventions à suivre 0",
+              "A"
+            ],
+            [
+              44,
+              44,
+              332,
+              "Mois précédent",
+              "A"
+            ],
+            [
+              94,
+              44,
+              332,
+              "Aujourd’hui",
+              "A"
+            ],
+            [
+              44,
+              44,
+              332,
+              "Mois suivant",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "mardi 1 décembre 2026, aujourd’hui, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "mercredi 2 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "jeudi 3 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "vendredi 4 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "samedi 5 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              456,
+              "dimanche 6 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "lundi 7 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "mardi 8 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "mercredi 9 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "jeudi 10 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "vendredi 11 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "samedi 12 décembre 2026, 0 rendez-vous",
+              "A"
+            ],
+            [
+              101,
+              66,
+              526,
+              "dimanche 13 décembre 2026, 0 rendez-vous",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "bailleur-abonnement": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Mon abonnement",
+        "contenuMs": 11188,
+        "extrait": "Mon abonnement Votre formule, vos biens et votre facturation, en un coup d’œil. VOTRE SITUATION ACTUELLE Votre espace propriétaire À souscrire Lots comptés dans cet espace 2 Les lots en préparation sont inclus. Les lots archivés et les biens retirés sont exclus. Voir mes lots Abonnement À souscrire Vos données restent conservées Prélèvement Aucun Sans souscription, aucun prélèvement Inclus dans votre abonnement La même qualité de service, quel que soit votre nombre de biens. Votre gestion au complet Toutes les fonctions disponibles pour votre profil. L’espace de vos locataires Leurs accès sont inclus, sans supplément. Aucun frais d’installation Le tarif dépend du nombre de biens et de la périodicité. La signature électronique Disponibilité et documents concernés Services facturés à part ou non inclus Votre offre Gerimmo Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie. Médiateur de la consommation : aucun n'est désigné à ce jour ; ses coordonnées figureront dans les mentions légales dès sa désignation. Le paiement en ligne n'est pas encore ouvert. Contactez Gerimmo si vous avez besoin d’aide pour votre contrat. Contacter Gerimmo Tarifs à titre d’information Abonnement Gerimmo · 2 biens en gestion dans cet espace, en nom propre ou en SCI. Mensuel 7,98 € / mois Annuel 79,80 € / an TVA non applicable, article 293 B du CGI. Aucun abonnement ni prélèvement ne démarre automatiquement. Conditions et détails du contrat",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4,
+            "13": 3,
+            "14": 6,
+            "20": 2
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Votre formule, vos biens et votre facturation, en un coup d’œil."
+            ],
+            [
+              12,
+              "VOTRE SITUATION ACTUELLE"
+            ],
+            [
+              13,
+              "La même qualité de service, quel que soit votre nombre de biens."
+            ],
+            [
+              12,
+              "Toutes les fonctions disponibles pour votre profil."
+            ],
+            [
+              12,
+              "Leurs accès sont inclus, sans supplément."
+            ],
+            [
+              12,
+              "Le tarif dépend du nombre de biens et de la périodicité."
+            ],
+            [
+              13,
+              "Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie."
+            ],
+            [
+              14,
+              "Médiateur de la consommation : aucun n'est désigné à ce jour ; ses coordonnées figureront dans les mentions légales dès "
+            ],
+            [
+              13,
+              "Le paiement en ligne n'est pas encore ouvert. Contactez Gerimmo si vous avez besoin d’aide pour votre contrat."
+            ],
+            [
+              14,
+              "Abonnement Gerimmo · 2 biens en gestion dans cet espace, en nom propre ou en SCI."
+            ],
+            [
+              14,
+              "Mensuel"
+            ],
+            [
+              14,
+              "Annuel"
+            ]
+          ],
+          "visibles": [
+            [
+              320,
+              44,
+              426,
+              "Voir mes lots",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Mon abonnement",
+        "contenuMs": 3473,
+        "extrait": "Mon abonnement Votre formule, vos biens et votre facturation, en un coup d’œil. VOTRE SITUATION ACTUELLE Votre espace propriétaire À souscrire Lots comptés dans cet espace 2 Les lots en préparation sont inclus. Les lots archivés et les biens retirés sont exclus. Voir mes lots Abonnement À souscrire Vos données restent conservées Prélèvement Aucun Sans souscription, aucun prélèvement Inclus dans votre abonnement La même qualité de service, quel que soit votre nombre de biens. Votre gestion au complet Toutes les fonctions disponibles pour votre profil. L’espace de vos locataires Leurs accès sont inclus, sans supplément. Aucun frais d’installation Le tarif dépend du nombre de biens et de la périodicité. La signature électronique Disponibilité et documents concernés Services facturés à part ou non inclus Votre offre Gerimmo Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie. Médiateur de la consommation : aucun n'est désigné à ce jour ; ses coordonnées figureront dans les mentions légales dès sa désignation. Le paiement en ligne n'est pas encore ouvert. Contactez Gerimmo si vous avez besoin d’aide pour votre contrat. Contacter Gerimmo Tarifs à titre d’information Abonnement Gerimmo · 2 biens en gestion dans cet espace, en nom propre ou en SCI. Mensuel 7,98 € / mois Annuel 79,80 € / an TVA non applicable, article 293 B du CGI. Aucun abonnement ni prélèvement ne démarre automatiquement. Conditions et détails du contrat",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4,
+            "13": 3,
+            "14": 6,
+            "20": 2
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Votre formule, vos biens et votre facturation, en un coup d’œil."
+            ],
+            [
+              12,
+              "VOTRE SITUATION ACTUELLE"
+            ],
+            [
+              13,
+              "La même qualité de service, quel que soit votre nombre de biens."
+            ],
+            [
+              12,
+              "Toutes les fonctions disponibles pour votre profil."
+            ],
+            [
+              12,
+              "Leurs accès sont inclus, sans supplément."
+            ],
+            [
+              12,
+              "Le tarif dépend du nombre de biens et de la périodicité."
+            ],
+            [
+              13,
+              "Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie."
+            ],
+            [
+              14,
+              "Médiateur de la consommation : aucun n'est désigné à ce jour ; ses coordonnées figureront dans les mentions légales dès "
+            ],
+            [
+              13,
+              "Le paiement en ligne n'est pas encore ouvert. Contactez Gerimmo si vous avez besoin d’aide pour votre contrat."
+            ],
+            [
+              14,
+              "Abonnement Gerimmo · 2 biens en gestion dans cet espace, en nom propre ou en SCI."
+            ],
+            [
+              14,
+              "Mensuel"
+            ],
+            [
+              14,
+              "Annuel"
+            ]
+          ],
+          "visibles": [
+            [
+              94,
+              44,
+              463,
+              "Voir mes lots",
+              "A"
+            ],
+            [
+              203,
+              44,
+              823,
+              "Disponibilité et documents concernés",
+              "SUMMARY"
+            ],
+            [
+              201,
+              44,
+              902,
+              "Services facturés à part ou non inclus",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Mon abonnement",
+        "contenuMs": 3319,
+        "extrait": "Mon abonnement Votre formule, vos biens et votre facturation, en un coup d’œil. VOTRE SITUATION ACTUELLE Votre espace propriétaire À souscrire Lots comptés dans cet espace 2 Les lots en préparation sont inclus. Les lots archivés et les biens retirés sont exclus. Voir mes lots Abonnement À souscrire Vos données restent conservées Prélèvement Aucun Sans souscription, aucun prélèvement Inclus dans votre abonnement La même qualité de service, quel que soit votre nombre de biens. Votre gestion au complet Toutes les fonctions disponibles pour votre profil. L’espace de vos locataires Leurs accès sont inclus, sans supplément. Aucun frais d’installation Le tarif dépend du nombre de biens et de la périodicité. La signature électronique Disponibilité et documents concernés Services facturés à part ou non inclus Votre offre Gerimmo Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie. Médiateur de la consommation : aucun n'est désigné à ce jour ; ses coordonnées figureront dans les mentions légales dès sa désignation. Le paiement en ligne n'est pas encore ouvert. Contactez Gerimmo si vous avez besoin d’aide pour votre contrat. Contacter Gerimmo Tarifs à titre d’information Abonnement Gerimmo · 2 biens en gestion dans cet espace, en nom propre ou en SCI. Mensuel 7,98 € / mois Annuel 79,80 € / an TVA non applicable, article 293 B du CGI. Aucun abonnement ni prélèvement ne démarre automatiquement. Conditions et détails du contrat",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4,
+            "13": 3,
+            "14": 6,
+            "20": 2
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Votre formule, vos biens et votre facturation, en un coup d’œil."
+            ],
+            [
+              12,
+              "VOTRE SITUATION ACTUELLE"
+            ],
+            [
+              13,
+              "La même qualité de service, quel que soit votre nombre de biens."
+            ],
+            [
+              12,
+              "Toutes les fonctions disponibles pour votre profil."
+            ],
+            [
+              12,
+              "Leurs accès sont inclus, sans supplément."
+            ],
+            [
+              12,
+              "Le tarif dépend du nombre de biens et de la périodicité."
+            ],
+            [
+              13,
+              "Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie."
+            ],
+            [
+              14,
+              "Médiateur de la consommation : aucun n'est désigné à ce jour ; ses coordonnées figureront dans les mentions légales dès "
+            ],
+            [
+              13,
+              "Le paiement en ligne n'est pas encore ouvert. Contactez Gerimmo si vous avez besoin d’aide pour votre contrat."
+            ],
+            [
+              14,
+              "Abonnement Gerimmo · 2 biens en gestion dans cet espace, en nom propre ou en SCI."
+            ],
+            [
+              14,
+              "Mensuel"
+            ],
+            [
+              14,
+              "Annuel"
+            ]
+          ],
+          "visibles": [
+            [
+              94,
+              44,
+              425,
+              "Voir mes lots",
+              "A"
+            ],
+            [
+              203,
+              44,
+              765,
+              "Disponibilité et documents concernés",
+              "SUMMARY"
+            ],
+            [
+              201,
+              44,
+              844,
+              "Services facturés à part ou non inclus",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "sci-accueil": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 3935,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 1 tâche dans vos logements Toutes les demandes Préparer la location Maison du Cèdre Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 1 bien 1 lot Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4,
+            "14": 5,
+            "15": 3
+          },
+          "exemplesSous16": [
+            [
+              12,
+              "Mardi 1 décembre"
+            ],
+            [
+              14,
+              "Votre patrimoine, l’esprit tranquille."
+            ],
+            [
+              15,
+              "Préparer la location Maison du Cèdre Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ],
+            [
+              15,
+              "Retrouver mes documents"
+            ],
+            [
+              15,
+              "Suivre mes incidents"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              285,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              336,
+              87,
+              335,
+              "Préparer la location Maison du Cèdre Continuer",
+              "A"
+            ],
+            [
+              126,
+              44,
+              636,
+              "Voir les finances",
+              "A"
+            ],
+            [
+              179,
+              96,
+              699,
+              "Patrimoine 1 bien 1 lot",
+              "A"
+            ],
+            [
+              179,
+              96,
+              699,
+              "Locations en cours 0 0 lot occupé",
+              "A"
+            ],
+            [
+              332,
+              46,
+              808,
+              "Les étapes de ma première location",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 737,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 1 tâche dans vos logements Toutes les demandes Préparer la location Maison du Cèdre Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 1 bien 1 lot Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1,
+            "14": 5,
+            "15": 3
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Mardi 1 décembre"
+            ],
+            [
+              14,
+              "Votre patrimoine, l’esprit tranquille."
+            ],
+            [
+              15,
+              "Préparer la location Maison du Cèdre Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ],
+            [
+              15,
+              "Retrouver mes documents"
+            ],
+            [
+              15,
+              "Suivre mes incidents"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              258,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              590,
+              62,
+              308,
+              "Préparer la location Maison du Cèdre Continuer",
+              "A"
+            ],
+            [
+              97,
+              44,
+              699,
+              "Voir les finances",
+              "A"
+            ],
+            [
+              201,
+              357,
+              401,
+              "Patrimoine 1 bien 1 lot",
+              "A"
+            ],
+            [
+              201,
+              357,
+              401,
+              "Locations en cours 0 0 lot occupé",
+              "A"
+            ],
+            [
+              594,
+              46,
+              773,
+              "Les étapes de ma première location",
+              "SUMMARY"
+            ],
+            [
+              188,
+              44,
+              862,
+              "",
+              "A"
+            ],
+            [
+              99,
+              44,
+              940,
+              "",
+              "SUMMARY"
+            ],
+            [
+              594,
+              46,
+              835,
+              "Réception des loyers et demandes prioritaires",
+              "SUMMARY"
+            ],
+            [
+              204,
+              56,
+              935,
+              "Ajouter un bien",
+              "A"
+            ],
+            [
+              204,
+              56,
+              935,
+              "Créer une location",
+              "BUTTON"
+            ],
+            [
+              204,
+              56,
+              935,
+              "Ajouter une opération",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Bonjour",
+        "contenuMs": 885,
+        "extrait": "Mardi 1 décembre Bonjour Votre patrimoine, l’esprit tranquille. À faire maintenant 1 tâche dans vos logements Toutes les demandes Préparer la location Maison du Cèdre Continuer Loyers du mois Échéances de décembre Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Aucun loyer attendu ce mois-ci 0,00 € reçus en décembre, toutes échéances confondues Voir les finances Patrimoine 1 bien 1 lot Locations en cours 0 0 lot occupé Les étapes de ma première location Réception des loyers et demandes prioritaires Actions rapides Ajouter un bien Créer une location Ajouter une opération Déclarer un incident Ajouter un document À savoir sur vos envois Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement. Consulter les réglages d’envoi J’ai compris Nos articles et conseils À la une Gérer une location, étape par étape Retrouver mes documents Suivre mes incidents Voir tous les articles Statistiques Incidents, délais et coûts des interventions Journal Actualités et conseils pour votre location Mes automatismes et outils",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 3,
+            "13": 1,
+            "14": 4,
+            "15": 3,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Mardi 1 décembre"
+            ],
+            [
+              15,
+              "Préparer la location Maison du Cèdre Continuer"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              14,
+              "Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent su"
+            ],
+            [
+              15,
+              "Retrouver mes documents"
+            ],
+            [
+              15,
+              "Suivre mes incidents"
+            ]
+          ],
+          "visibles": [
+            [
+              146,
+              44,
+              258,
+              "Toutes les demandes",
+              "A"
+            ],
+            [
+              1118,
+              62,
+              308,
+              "Préparer la location Maison du Cèdre Continuer",
+              "A"
+            ],
+            [
+              126,
+              44,
+              596,
+              "Voir les finances",
+              "A"
+            ],
+            [
+              377,
+              254,
+              401,
+              "Patrimoine 1 bien 1 lot",
+              "A"
+            ],
+            [
+              377,
+              254,
+              401,
+              "Locations en cours 0 0 lot occupé",
+              "A"
+            ],
+            [
+              1122,
+              48,
+              670,
+              "Les étapes de ma première location",
+              "SUMMARY"
+            ],
+            [
+              188,
+              44,
+              738,
+              "",
+              "A"
+            ],
+            [
+              99,
+              28,
+              793,
+              "",
+              "SUMMARY"
+            ],
+            [
+              1122,
+              48,
+              734,
+              "Réception des loyers et demandes prioritaires",
+              "SUMMARY"
+            ],
+            [
+              225,
+              56,
+              836,
+              "Ajouter un bien",
+              "A"
+            ],
+            [
+              225,
+              56,
+              836,
+              "Créer une location",
+              "BUTTON"
+            ],
+            [
+              225,
+              56,
+              836,
+              "Ajouter une opération",
+              "A"
+            ],
+            [
+              225,
+              56,
+              836,
+              "Déclarer un incident",
+              "A"
+            ],
+            [
+              225,
+              56,
+              836,
+              "Ajouter un document",
+              "A"
+            ],
+            [
+              714,
+              44,
+              907,
+              "À savoir sur vos envois",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [
+            [
+              99,
+              28,
+              793,
+              "",
+              "SUMMARY"
+            ]
+          ],
+          "defilements": []
+        }
+      }
+    ],
+    "sci-parc": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Biens & locations",
+        "contenuMs": 5583,
+        "extrait": "Biens & locations Importer mes lots + Ajouter un bien Biens 1 Lots 1 Loyers de décembre Aucun loyer attendu ce mois-ci Rechercher un bien, un lot ou un locataire 1 lot Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot Catalogue d’équipements Préparer les futurs états des lieux ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 4,
+            "13": 1,
+            "15": 1,
+            "24": 3
+          },
+          "exemplesSous16": [
+            [
+              12,
+              "Biens"
+            ],
+            [
+              12,
+              "Lots"
+            ],
+            [
+              12,
+              "Loyers de décembre"
+            ],
+            [
+              12,
+              "Rechercher un bien, un lot ou un locataire"
+            ],
+            [
+              13,
+              "1 lot"
+            ],
+            [
+              15,
+              "Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot"
+            ]
+          ],
+          "visibles": [
+            [
+              103,
+              44,
+              148,
+              "Importer mes lots",
+              "A"
+            ],
+            [
+              140,
+              44,
+              148,
+              "+ Ajouter un bien",
+              "A"
+            ],
+            [
+              325,
+              46,
+              392,
+              "Rechercher un bien, un lot ou un locataire",
+              "INPUT"
+            ],
+            [
+              356,
+              100,
+              504,
+              "Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              356,
+              52,
+              638,
+              "Catalogue d’équipements Préparer les futurs états des lieux ⌄",
+              "SUMMARY"
+            ],
+            [
+              320,
+              44,
+              838,
+              "nom",
+              "INPUT"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Biens & locations",
+        "contenuMs": 729,
+        "extrait": "Biens & locations Importer mes lots + Ajouter un bien Biens 1 Lots 1 Loyers de décembre Aucun loyer attendu ce mois-ci Rechercher un bien, un lot ou un locataire 1 lot Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 4,
+            "15": 1,
+            "25": 3
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Biens"
+            ],
+            [
+              13,
+              "Lots"
+            ],
+            [
+              13,
+              "Loyers de décembre"
+            ],
+            [
+              12,
+              "Rechercher un bien, un lot ou un locataire"
+            ],
+            [
+              13,
+              "1 lot"
+            ],
+            [
+              15,
+              "Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot"
+            ]
+          ],
+          "visibles": [
+            [
+              103,
+              44,
+              101,
+              "Importer mes lots",
+              "A"
+            ],
+            [
+              140,
+              44,
+              101,
+              "+ Ajouter un bien",
+              "A"
+            ],
+            [
+              587,
+              46,
+              282,
+              "Rechercher un bien, un lot ou un locataire",
+              "INPUT"
+            ],
+            [
+              618,
+              100,
+              402,
+              "Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              618,
+              47,
+              536,
+              "Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+              "SUMMARY"
+            ],
+            [
+              320,
+              44,
+              692,
+              "nom",
+              "INPUT"
+            ],
+            [
+              162,
+              44,
+              692,
+              "",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Biens & locations",
+        "contenuMs": 893,
+        "extrait": "Biens & locations Importer mes lots + Ajouter un bien Biens 1 Lots 1 Loyers de décembre Aucun loyer attendu ce mois-ci Rechercher un bien, un lot ou un locataire 1 lot Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot Sélectionnez un bien Retrouvez ici sa fiche complète et ses lots. Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "13": 5,
+            "15": 1,
+            "25": 3
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Biens"
+            ],
+            [
+              13,
+              "Lots"
+            ],
+            [
+              13,
+              "Loyers de décembre"
+            ],
+            [
+              12,
+              "Rechercher un bien, un lot ou un locataire"
+            ],
+            [
+              13,
+              "1 lot"
+            ],
+            [
+              15,
+              "Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot"
+            ],
+            [
+              13,
+              "Retrouvez ici sa fiche complète et ses lots."
+            ]
+          ],
+          "visibles": [
+            [
+              103,
+              21,
+              113,
+              "Importer mes lots",
+              "A"
+            ],
+            [
+              140,
+              44,
+              101,
+              "+ Ajouter un bien",
+              "A"
+            ],
+            [
+              1095,
+              46,
+              282,
+              "Rechercher un bien, un lot ou un locataire",
+              "INPUT"
+            ],
+            [
+              367,
+              100,
+              402,
+              "Maison du Cèdre 8 avenue des Essais, 69003 Lyon 1 lot",
+              "A"
+            ],
+            [
+              1126,
+              47,
+              756,
+              "Catalogue d’équipementsPréparer les futurs états des lieux ⌄",
+              "SUMMARY"
+            ],
+            [
+              320,
+              44,
+              892,
+              "nom",
+              "INPUT"
+            ],
+            [
+              162,
+              44,
+              892,
+              "",
+              "BUTTON"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "sci-loyers": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Finances",
+        "contenuMs": 7183,
+        "extrait": "Finances Ce qui est attendu, ce qui est reçu et ce que vous dépensez. Ajouter une dépense Patrimoine Tout mon patrimoine Tout mon patrimoine SCI du Cèdre · SCI Bien Tous les biens Maison du Cèdre Année Afficher Loyers Dépenses Bilan de l’année Loyers et charges Échéances de décembre 2026 Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part. Exporter en PDF Exporter en CSV Aucun loyer demandé sur cette période. Pointer mes loyers avec un relevé de banque Historique des loyers ⌄ Pour mon comptable ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 7,
+            "14": 5,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Ce qui est attendu, ce qui est reçu et ce que vous dépensez."
+            ],
+            [
+              12,
+              "Patrimoine Tout mon patrimoine Tout mon patrimoine SCI du Cèdre · SCI"
+            ],
+            [
+              12,
+              "Bien Tous les biens Maison du Cèdre"
+            ],
+            [
+              12,
+              "Année"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent"
+            ],
+            [
+              14,
+              "Aucun loyer demandé sur cette période."
+            ]
+          ],
+          "visibles": [
+            [
+              161,
+              44,
+              196,
+              "Ajouter une dépense",
+              "A"
+            ],
+            [
+              330,
+              44,
+              302,
+              "Tout mon patrimoine SCI du Cèdre · SCI",
+              "SELECT"
+            ],
+            [
+              160,
+              44,
+              379,
+              "Bien",
+              "SELECT"
+            ],
+            [
+              96,
+              45,
+              378,
+              "Année",
+              "INPUT"
+            ],
+            [
+              160,
+              44,
+              435,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              113,
+              48,
+              513,
+              "Loyers",
+              "A"
+            ],
+            [
+              113,
+              48,
+              513,
+              "Dépenses",
+              "A"
+            ],
+            [
+              113,
+              48,
+              513,
+              "Bilan de l’année",
+              "A"
+            ],
+            [
+              134,
+              44,
+              815,
+              "Exporter en PDF",
+              "A"
+            ],
+            [
+              137,
+              44,
+              815,
+              "Exporter en CSV",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Finances",
+        "contenuMs": 1409,
+        "extrait": "Finances Ce qui est attendu, ce qui est reçu et ce que vous dépensez. Ajouter une dépense Patrimoine Tout mon patrimoine Tout mon patrimoine SCI du Cèdre · SCI Bien Tous les biens Maison du Cèdre Année Afficher Loyers Dépenses Bilan de l’année Loyers et charges Échéances de décembre 2026 Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part. Exporter en PDF Exporter en CSV Aucun loyer demandé sur cette période. Pointer mes loyers avec un relevé de banque Historique des loyers ⌄ Pour mon comptable ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 7,
+            "14": 5,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Ce qui est attendu, ce qui est reçu et ce que vous dépensez."
+            ],
+            [
+              12,
+              "Patrimoine Tout mon patrimoine Tout mon patrimoine SCI du Cèdre · SCI"
+            ],
+            [
+              12,
+              "Bien Tous les biens Maison du Cèdre"
+            ],
+            [
+              12,
+              "Année"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent"
+            ],
+            [
+              14,
+              "Aucun loyer demandé sur cette période."
+            ]
+          ],
+          "visibles": [
+            [
+              161,
+              44,
+              101,
+              "Ajouter une dépense",
+              "A"
+            ],
+            [
+              186,
+              44,
+              231,
+              "Tout mon patrimoine SCI du Cèdre · SCI",
+              "SELECT"
+            ],
+            [
+              188,
+              44,
+              230,
+              "Bien",
+              "SELECT"
+            ],
+            [
+              96,
+              44,
+              230,
+              "Année",
+              "INPUT"
+            ],
+            [
+              87,
+              44,
+              230,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              201,
+              48,
+              308,
+              "Loyers",
+              "A"
+            ],
+            [
+              201,
+              48,
+              308,
+              "Dépenses",
+              "A"
+            ],
+            [
+              201,
+              48,
+              308,
+              "Bilan de l’année",
+              "A"
+            ],
+            [
+              134,
+              44,
+              531,
+              "Exporter en PDF",
+              "A"
+            ],
+            [
+              137,
+              44,
+              531,
+              "Exporter en CSV",
+              "A"
+            ],
+            [
+              300,
+              44,
+              619,
+              "Pointer mes loyers avec un relevé de banque",
+              "A"
+            ],
+            [
+              175,
+              44,
+              675,
+              "Historique des loyers ⌄",
+              "SUMMARY"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              731,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ],
+            [
+              139,
+              36,
+              775,
+              "",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Finances",
+        "contenuMs": 838,
+        "extrait": "Finances Ce qui est attendu, ce qui est reçu et ce que vous dépensez. Ajouter une dépense Patrimoine Tout mon patrimoine Tout mon patrimoine SCI du Cèdre · SCI Bien Tous les biens Maison du Cèdre Année Afficher Loyers Dépenses Bilan de l’année Loyers et charges Échéances de décembre 2026 Attendu 0,00 € Reçu 0,00 € Reste dû 0,00 € Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part. Exporter en PDF Exporter en CSV Aucun loyer demandé sur cette période. Pointer mes loyers avec un relevé de banque Historique des loyers ⌄ Pour mon comptable ⌄",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 7,
+            "14": 5,
+            "15": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Ce qui est attendu, ce qui est reçu et ce que vous dépensez."
+            ],
+            [
+              12,
+              "Patrimoine Tout mon patrimoine Tout mon patrimoine SCI du Cèdre · SCI"
+            ],
+            [
+              12,
+              "Bien Tous les biens Maison du Cèdre"
+            ],
+            [
+              12,
+              "Année"
+            ],
+            [
+              12,
+              "Attendu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reçu"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Reste dû"
+            ],
+            [
+              14,
+              "0,00 €"
+            ],
+            [
+              12,
+              "Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent"
+            ],
+            [
+              14,
+              "Aucun loyer demandé sur cette période."
+            ]
+          ],
+          "visibles": [
+            [
+              161,
+              44,
+              101,
+              "Ajouter une dépense",
+              "A"
+            ],
+            [
+              440,
+              44,
+              231,
+              "Tout mon patrimoine SCI du Cèdre · SCI",
+              "SELECT"
+            ],
+            [
+              442,
+              44,
+              230,
+              "Bien",
+              "SELECT"
+            ],
+            [
+              96,
+              44,
+              230,
+              "Année",
+              "INPUT"
+            ],
+            [
+              87,
+              44,
+              230,
+              "Afficher",
+              "BUTTON"
+            ],
+            [
+              370,
+              48,
+              308,
+              "Loyers",
+              "A"
+            ],
+            [
+              370,
+              48,
+              308,
+              "Dépenses",
+              "A"
+            ],
+            [
+              370,
+              48,
+              308,
+              "Bilan de l’année",
+              "A"
+            ],
+            [
+              134,
+              44,
+              515,
+              "Exporter en PDF",
+              "A"
+            ],
+            [
+              137,
+              44,
+              515,
+              "Exporter en CSV",
+              "A"
+            ],
+            [
+              300,
+              44,
+              603,
+              "Pointer mes loyers avec un relevé de banque",
+              "A"
+            ],
+            [
+              175,
+              44,
+              659,
+              "Historique des loyers ⌄",
+              "SUMMARY"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              715,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ],
+            [
+              266,
+              36,
+              759,
+              "",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "sci-comptabilite": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Livre recettes-dépenses",
+        "contenuMs": 3028,
+        "extrait": "← Finances Livre recettes-dépenses DÉCEMBRE 2026 OUVERT Récapitulatif fiscal 2026 (déclaration 2044) → Journal Ajouter une écriture Clôture Totaux du livre depuis l’origine et suivi des loyers Journal Exporter 2026 Tout exporter Toutes les écritures, de la plus récente à la plus ancienne. La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date. 01/12/2026 −720,00 € Copropriété Provisions de la maison · pièce 12/10/2026 Annuler l'écriture Corriger une écriture",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "12": 1,
+            "14": 3
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →"
+            ],
+            [
+              14,
+              "01/12/2026 −720,00 € Copropriété Provisions de la maison · pièce 12/10/2026 Annuler l'écriture"
+            ],
+            [
+              14,
+              "−720,00 €"
+            ],
+            [
+              12,
+              "Provisions de la maison · pièce 12/10/2026"
+            ]
+          ],
+          "visibles": [
+            [
+              62,
+              44,
+              96,
+              "← Finances",
+              "A"
+            ],
+            [
+              249,
+              44,
+              238,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →",
+              "A"
+            ],
+            [
+              79,
+              44,
+              300,
+              "Journal",
+              "A"
+            ],
+            [
+              162,
+              44,
+              300,
+              "Ajouter une écriture",
+              "A"
+            ],
+            [
+              82,
+              44,
+              300,
+              "Clôture",
+              "A"
+            ],
+            [
+              324,
+              48,
+              392,
+              "Totaux du livre depuis l’origine et suivi des loyers",
+              "SUMMARY"
+            ],
+            [
+              324,
+              44,
+              815,
+              "",
+              "SUMMARY"
+            ],
+            [
+              77,
+              44,
+              496,
+              "Exporter 2026",
+              "A"
+            ],
+            [
+              72,
+              44,
+              496,
+              "Tout exporter",
+              "A"
+            ],
+            [
+              140,
+              44,
+              722,
+              "Annuler l'écriture",
+              "BUTTON"
+            ],
+            [
+              324,
+              44,
+              782,
+              "Corriger une écriture",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Livre recettes-dépenses",
+        "contenuMs": 2781,
+        "extrait": "← Finances Livre recettes-dépenses DÉCEMBRE 2026 OUVERT Récapitulatif fiscal 2026 (déclaration 2044) → Journal Ajouter une écriture Clôture Totaux du livre depuis l’origine et suivi des loyers Journal Exporter 2026 Tout exporter Toutes les écritures, de la plus récente à la plus ancienne. La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date. DATE CATÉGORIE LIBELLÉ MONTANT ANNULATION 01/12/2026 Copropriété Provisions de la maison · pièce 12/10/2026 −720,00 € Annuler l'écriture Corriger une écriture",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "14": 1,
+            "13.5": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →"
+            ],
+            [
+              13.5,
+              "−720,00 €"
+            ]
+          ],
+          "visibles": [
+            [
+              62,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              249,
+              44,
+              214,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →",
+              "A"
+            ],
+            [
+              79,
+              44,
+              276,
+              "Journal",
+              "A"
+            ],
+            [
+              162,
+              44,
+              276,
+              "Ajouter une écriture",
+              "A"
+            ],
+            [
+              82,
+              44,
+              276,
+              "Clôture",
+              "A"
+            ],
+            [
+              586,
+              44,
+              368,
+              "Totaux du livre depuis l’origine et suivi des loyers",
+              "SUMMARY"
+            ],
+            [
+              586,
+              44,
+              537,
+              "",
+              "SUMMARY"
+            ],
+            [
+              586,
+              99,
+              597,
+              "",
+              "A"
+            ],
+            [
+              77,
+              44,
+              468,
+              "Exporter 2026",
+              "A"
+            ],
+            [
+              72,
+              44,
+              468,
+              "Tout exporter",
+              "A"
+            ],
+            [
+              107,
+              59,
+              633,
+              "Annuler l'écriture",
+              "BUTTON"
+            ],
+            [
+              562,
+              44,
+              726,
+              "Corriger une écriture",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Livre recettes-dépenses",
+        "contenuMs": 2557,
+        "extrait": "← Finances Livre recettes-dépenses DÉCEMBRE 2026 OUVERT Récapitulatif fiscal 2026 (déclaration 2044) → Journal Ajouter une écriture Clôture Totaux du livre depuis l’origine et suivi des loyers Journal Exporter 2026 Tout exporter Toutes les écritures, de la plus récente à la plus ancienne. La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date. DATE CATÉGORIE LIBELLÉ MONTANT ANNULATION 01/12/2026 Copropriété Provisions de la maison · pièce 12/10/2026 −720,00 € Annuler l'écriture Corriger une écriture",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "14": 1,
+            "13.5": 1
+          },
+          "exemplesSous16": [
+            [
+              14,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →"
+            ],
+            [
+              13.5,
+              "−720,00 €"
+            ]
+          ],
+          "visibles": [
+            [
+              62,
+              44,
+              95,
+              "← Finances",
+              "A"
+            ],
+            [
+              249,
+              17,
+              214,
+              "Récapitulatif fiscal 2026 (déclaration 2044) →",
+              "A"
+            ],
+            [
+              79,
+              44,
+              250,
+              "Journal",
+              "A"
+            ],
+            [
+              162,
+              44,
+              250,
+              "Ajouter une écriture",
+              "A"
+            ],
+            [
+              82,
+              44,
+              250,
+              "Clôture",
+              "A"
+            ],
+            [
+              1094,
+              44,
+              342,
+              "Totaux du livre depuis l’origine et suivi des loyers",
+              "SUMMARY"
+            ],
+            [
+              1094,
+              44,
+              519,
+              "",
+              "SUMMARY"
+            ],
+            [
+              1094,
+              99,
+              579,
+              "",
+              "A"
+            ],
+            [
+              77,
+              17,
+              453,
+              "Exporter 2026",
+              "A"
+            ],
+            [
+              72,
+              17,
+              453,
+              "Tout exporter",
+              "A"
+            ],
+            [
+              140,
+              44,
+              573,
+              "Annuler l'écriture",
+              "BUTTON"
+            ],
+            [
+              1070,
+              44,
+              645,
+              "Corriger une écriture",
+              "SUMMARY"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ],
+    "sci-documents": [
+      {
+        "w": 390,
+        "h": 844,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 16012,
+        "extrait": "Documents Préparer Tous les biens Maison du Cèdre Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              44,
+              90,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              146,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              157,
+              44,
+              146,
+              "Maison du Cèdre",
+              "A"
+            ],
+            [
+              180,
+              44,
+              325,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 768,
+        "h": 970,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 1207,
+        "extrait": "Documents Préparer Tous les biens Maison du Cèdre Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              44,
+              87,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              143,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              157,
+              44,
+              143,
+              "Maison du Cèdre",
+              "A"
+            ],
+            [
+              180,
+              44,
+              301,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      },
+      {
+        "w": 1440,
+        "h": 940,
+        "js": [],
+        "http": 200,
+        "titre": "Documents",
+        "contenuMs": 1132,
+        "extrait": "Documents Préparer Tous les biens Maison du Cèdre Aucun document pour l'instant Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi en déposer un directement. + Déposer un document",
+        "ui": {
+          "overflow": 0,
+          "tailles": {
+            "13": 1,
+            "16": 1
+          },
+          "exemplesSous16": [
+            [
+              13,
+              "Baux, diagnostics et justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls. Vous pouvez aussi e"
+            ]
+          ],
+          "visibles": [
+            [
+              45,
+              19,
+              99,
+              "Préparer un document",
+              "A"
+            ],
+            [
+              138,
+              44,
+              143,
+              "Tous les biens",
+              "A"
+            ],
+            [
+              157,
+              44,
+              143,
+              "Maison du Cèdre",
+              "A"
+            ],
+            [
+              180,
+              44,
+              301,
+              "+ Déposer un document",
+              "A"
+            ]
+          ],
+          "ciblesSous44": [],
+          "defilements": []
+        }
+      }
+    ]
+  }
+}

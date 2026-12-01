@@ -1,0 +1,8 @@
+{
+  "boite": 1,
+  "montant": 640,
+  "affichageRecu": true,
+  "traceEnvoi": true,
+  "pieceJointe": 0,
+  "lectureApresRecuperationFictive": true
+}

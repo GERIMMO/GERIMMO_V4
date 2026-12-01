@@ -728,6 +728,27 @@ if (!edl) {
 //     rpc emettre_quittances — le reçu partiel s'émet tout seul)
 // ------------------------------------------------------------
 
+// Bail suivi depuis son entrée (le mois précédent). Depuis la date de bascule (migration 20261120200000), un bail activé
+// après son mois d'entrée n'appelle que les loyers à partir du mois de son activation : le seul terme était alors celui du
+// mois courant. Le 1er du mois, son échéance (jour 1) n'était pas encore passée, plus aucun impayé n'existait, et les
+// parcours de l'impayé échouaient ce jour-là (contrôle du 01/12/2026). Le bail fictif est suivi depuis son entrée : le
+// terme du mois précédent reste impayé à toute date, comme le dit l'en-tête de ce fichier.
+// Un bail signé est figé pour les comptes (y compris cette colonne) : l'écriture passe par la base locale elle-même,
+// celle que sert l'émulateur, comme les données d'essai des tests.
+{
+  const urlBase = process.env.SUPALOCAL_DB;
+  if (!urlBase || !["127.0.0.1", "localhost"].includes(new URL(urlBase).hostname)) {
+    echec("bail suivi depuis son entrée", "SUPALOCAL_DB (base locale de l'émulateur) est requise");
+  }
+  const { default: pg } = await import("pg");
+  const base = new pg.Client({ connectionString: urlBase });
+  await base.connect();
+  try {
+    await base.query("update public.baux set loyers_suivis_depuis = null where id = $1 and organization_id = $2", [bail.id, orgId]);
+  } finally {
+    await base.end();
+  }
+}
 const nbAppels = ok("rpc generer_appels_loyer", await admin.rpc("generer_appels_loyer", { p_bail: bail.id }));
 console.log(`· appels générés : ${nbAppels}`);
 const appel = ok(

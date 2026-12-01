@@ -8971,3 +8971,17 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 
 - PR #383 fusionnée (`main` `09599e7e`, « Ouvre une PR et fusionne-la ») ; recette n° 67 (run 46647997986) : 68 parcours
   réussis, purge vérifiée (organisations 0, comptes 0, artisans 0, supervision 0). Publication du 01/12 close.
+
+## [2026-12-01] audit | Relecture de la PR #387 (compteur de photos du locataire) et du rapport d'audit des écrans (PR #386)
+
+- PR #387 (`7f98892d`, Codex) : « Mes demandes » ne compte plus que les photos d'incident (type `photo_incident`,
+  fichier image), plus le devis ni la facture. Vérifié sur une base neuve (588 migrations, PostgreSQL 16) : 17 tests
+  d'incidents verts, dont le nouveau (2 photos, 1 devis, 1 facture → 2) ; retour arrière puis double rejeu sans
+  erreur ; en production (lecture seule), la fonction porte bien le texte que la migration remplace. **Fusionnable**
+  dès que son contrôle passe : il échoue avant les tests sur l'audit des dépendances (`ws` 8.22.0, avis
+  GHSA-37g9-w4hg-h9qr publié le 01/12), comme toute branche ; mise à jour de `ws` en 8.23.1 préparée sur la branche
+  de travail.
+- PR #386 (rapport de Codex, brouillon) : 14 parcours joués en trois largeurs, 11 vérifiés, 3 avec défaut (plan de
+  paiement 3 × 166,66 € pour 500 €, espace suspendu au motif inexact, cibles tactiles de 20 à 31 px) ; corrections en
+  brouillon #384 (taille du rappel prioritaire) et #385 (montants exacts du plan). Cinq décisions à prendre par le
+  dirigeant, avec maquettes.

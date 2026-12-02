@@ -132,7 +132,10 @@ export default async function PagePaiementsLocataire(
   const soldeAVerifier = soldeDesTermesLocataire(lignesLoyer, termeSolidariteAVerifier);
   const solidariteIncertaine = lignesLoyer.some(termeSolidariteAVerifier);
   const bail = ((bauxRows ?? []) as BailLocataire[])[0];
-  const bailActif = !aEchoue(eBaux, eDepart) && depart === false && adhesionActive && (bail?.etat === "actif" || bail?.etat === "preavis");
+  // Le bail lu reste affichable même si le départ ne peut pas être vérifié. Les actions exigent cette vérification.
+  const bailEnCours = !eBaux && depart !== true && adhesionActive && (bail?.etat === "actif" || bail?.etat === "preavis");
+  const bailActif = bailEnCours && !eDepart && depart === false;
+  const pannePaiements = aEchoue(eEcheancier, eBaux, eRestitution, eRetenues, eRelances);
   const jour = aujourdhuiParis();
   const dettePlan = bailActif && !eEcheancier
     ? soldeDesTermesLocataire(lignesLoyer, l => l.bail_id === bail.bail_id && termeLocataireEnRetard(l, jour))
@@ -148,17 +151,22 @@ export default async function PagePaiementsLocataire(
     new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
   const echeancesArrivees = echeancesNonSoldees.filter(l => l.date_echeance && l.date_echeance <= jour);
   const prochaine = echeancesArrivees[0] ?? lignesLoyer.find(l => l.statut === "attendu" || termeLocataireARegler(l));
-  const termeAffiche = bailActif && !aEchoue(eEcheancier) ? prochaine : undefined;
+  const termeAffiche = bailEnCours && !eEcheancier ? prochaine : undefined;
   const termeAVenir = termeAffiche && (termeAffiche.date_echeance ? termeAffiche.date_echeance > jour : termeAffiche.statut === "attendu");
   const titreSituation = termeAffiche ? (termeAVenir ? "Prochain loyer" : "Reste à payer")
-    : !bailActif && soldeHistorique > 0 ? "Loyer restant à régler"
-      : bailActif && !solidariteIncertaine ? "Prochain loyer" : "Situation de vos loyers";
+    : !bailEnCours && soldeHistorique > 0 ? "Loyer restant à régler"
+      : bailEnCours && !solidariteIncertaine ? "Prochain loyer" : "Situation de vos loyers";
   const recu = termeAffiche?.statut === "partiel" ? termeAffiche.quittance_id : null;
   const etatRecu = recu ? disponibilites[recu] : undefined;
   const recuAccessible = etatRecu === "disponible";
   const contact = `/locataire/${orgId}/contact`;
-  const dateLongue = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+  const dateLongue = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" })
+    .replace(/^1(?:er)? /, "1ᵉʳ ");
   const forfait = bail?.charges_mode === "forfait";
+  const bailDuTerme = termeAffiche?.bail_id === bail?.bail_id ? bail : undefined;
+  const loyerTerme = termeAffiche?.loyer_hc ?? (termeAffiche?.prorata ? null : bailDuTerme?.loyer_hc);
+  const chargesTerme = termeAffiche?.charges ?? (termeAffiche?.prorata ? null : bailDuTerme?.charges);
+  const libelleCharges = bailDuTerme ? (forfait ? "forfait de charges" : "provision de charges") : "charges";
   // Lot 61 : le premier mois affiché est postérieur au mois de début du bail (comparaison de « AAAA-MM »).
   const historiqueCommenceApresLeBail =
     !aEchoue(eEcheancier) && lignesLoyer.length > 0 && Boolean(bail?.date_debut) &&
@@ -178,8 +186,8 @@ export default async function PagePaiementsLocataire(
         <TitreEcran rubrique="finances">Mes paiements</TitreEcran>
       </div>
 
-      {aEchoue(eEcheancier, eBaux, eDepart, eRestitution, eRetenues, eRelances) && (
-        <PanneLecture quoi="vos paiements" interlocuteur={qui} />
+      {(pannePaiements || eDepart) && (
+        <PanneLecture quoi={pannePaiements ? "vos paiements" : "le statut de votre départ"} interlocuteur={qui} />
       )}
 
       <div className="loc-grille min-[861px]:!grid-cols-2">
@@ -188,8 +196,6 @@ export default async function PagePaiementsLocataire(
             <h2 id="situation-loyers" className="titre-carte text-lg font-semibold">{titreSituation}</h2>
             {aEchoue(eEcheancier, eBaux) ? (
               <LectureImpossible quoi="votre échéancier" />
-            ) : eDepart ? (
-              <LectureImpossible quoi="la situation de votre bail" />
             ) : termeAffiche ? (
               <>
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
@@ -206,16 +212,21 @@ export default async function PagePaiementsLocataire(
                   {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
                 </p>
                 <dl className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
-                  <div className="flex justify-between gap-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1">
                     <dt>Loyer et charges</dt>
                     <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_du)}</dd>
+                    {loyerTerme != null && chargesTerme != null && (
+                      <dd className="col-span-2 text-muted-foreground">
+                        dont {eur(loyerTerme)} de loyer et {eur(chargesTerme)} de {libelleCharges}
+                        {termeAffiche.prorata ? " (au prorata des jours occupés)" : ""}.
+                      </dd>
+                    )}
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt>Paiements enregistrés</dt>
                     <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_couvert)}</dd>
                   </div>
                 </dl>
-                {termeAffiche.prorata && <p className="mt-2 text-sm text-muted-foreground">Ce mois est calculé au prorata des jours occupés.</p>}
                 {echeancesArrivees.length > 1 && (
                   <div className="mt-4 flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-[var(--rayon-champ)] bg-[var(--filet-leger)] p-3 text-sm">
                     <p>Total à régler à ce jour ({echeancesArrivees.length} échéances)</p>
@@ -259,12 +270,12 @@ export default async function PagePaiementsLocataire(
                   )}
                 </div>
               </>
-            ) : !bailActif && soldeHistorique > 0 ? (
+            ) : !bailEnCours && soldeHistorique > 0 ? (
               <>
                 <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">{eur(soldeHistorique)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">Loyers et charges restant dus selon l’historique (montant indicatif).</p>
               </>
-            ) : solidariteIncertaine ? null : bailActif ? (
+            ) : solidariteIncertaine ? null : bailEnCours ? (
               <>
                 <p className="mt-2 text-sm text-success-soft-foreground">Tous vos loyers sont à jour. Rien à régler pour l’instant.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -276,6 +287,8 @@ export default async function PagePaiementsLocataire(
               </>
             ) : restitution?.statut === "finalise" ? (
               <p className="mt-2 text-sm">Le solde de votre ancien bail figure dans le décompte de départ ci-dessous.</p>
+            ) : eDepart ? (
+              <LectureImpossible quoi="la situation de votre bail" />
             ) : depart === true || !adhesionActive ? (
               <p className="mt-2 text-sm text-muted-foreground">Votre historique reste consultable ci-dessous.</p>
             ) : (
@@ -393,6 +406,7 @@ export default async function PagePaiementsLocataire(
           {/* Mêmes motifs bloquants que sur la page d'attestation. */}
           {(() => {
             const dernier = echeancesNonSoldees.at(-1);
+            const autresMois = echeancesNonSoldees.length - 1;
             const moisCourantRegle = lignesLoyer.some(l => l.bail_id === bail?.bail_id && l.statut === "paye");
             if (bailActif && !eEcheancier && !solidariteIncertaine && !dernier && moisCourantRegle) {
               return (
@@ -415,8 +429,7 @@ export default async function PagePaiementsLocataire(
                 <span className="mt-1.5 block">
                   {solidariteIncertaine ? "Une période de solidarité doit d’abord être vérifiée." : dernier ? (
                     <>Disponible dès que {moisLong(dernier.periode)}
-                      {echeancesNonSoldees.length > 1 ? ` et ${echeancesNonSoldees.length - 1} autre mois` : ""} sera
-                      soldé{echeancesNonSoldees.length > 1 ? "s" : ""}.</>
+                      {autresMois > 0 ? ` et ${autresMois} ${autresMois === 1 ? "autre" : "autres"} mois seront soldés` : " sera soldé"}.</>
                   ) : "Disponible après le premier loyer réglé du bail en cours."}
                 </span>
               </p>

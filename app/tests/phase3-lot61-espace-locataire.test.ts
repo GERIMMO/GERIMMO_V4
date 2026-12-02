@@ -30,6 +30,7 @@ const banc = vi.hoisted(() => ({
   type: "agence" as "agence" | "proprietaire_direct",
   adhesions: [] as { role: string; organization_id: string }[],
   demandesDonnees: [] as Record<string, unknown>[],
+  erreurDepart: false,
   // Reprise (M2) : ce que rend `attestation_emetteur_locataire`. `undefined` : l'émetteur complet du type courant ;
   // `null` : aucune ligne ; "erreur" : lecture en échec.
   emetteur: undefined as Record<string, unknown> | null | "erreur" | undefined,
@@ -87,10 +88,12 @@ function client() {
     from: table,
     rpc: (nom: string) => {
       const emetteur = banc.emetteur === undefined ? emetteurComplet() : banc.emetteur === "erreur" ? null : banc.emetteur;
+      const erreur = (nom === "attestation_emetteur_locataire" && banc.emetteur === "erreur")
+        || (nom === "mon_depart_individuel_locataire" && banc.erreurDepart);
       const resultat = {
-        data: nom === "attestation_emetteur_locataire" ? emetteur
+        data: erreur ? null : nom === "attestation_emetteur_locataire" ? emetteur
           : banc.donnees[nom] ?? (nom === "mon_depart_individuel_locataire" ? false : []),
-        error: nom === "attestation_emetteur_locataire" && banc.emetteur === "erreur" ? { message: "lecture en échec" } : null,
+        error: erreur ? { message: "lecture en échec" } : null,
         count: ((banc.donnees[nom] as unknown[] | undefined) ?? []).length,
       };
       const q = { order: () => q, range: () => Promise.resolve(resultat), then: (ok: (r: typeof resultat) => unknown) => Promise.resolve(resultat).then(ok) };
@@ -137,6 +140,7 @@ beforeEach(() => {
   banc.type = "agence";
   banc.adhesions = [{ role: "locataire", organization_id: ORG }];
   banc.demandesDonnees = [];
+  banc.erreurDepart = false;
   banc.emetteur = undefined;
 });
 
@@ -237,15 +241,66 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
 
 // ─── E016, E134, E136 : l'historique et la dette ─────────────────────────────────────────────────────────────────────
 describe("Mes paiements : historique et dette", () => {
+  const carteSituation = (html: string) => html.match(/<section[^>]*aria-labelledby="situation-loyers"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+
   it("sépare le reste, le total de l’échéance et les paiements, puis ouvre le véritable reçu", async () => {
-    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2025-11-05" }], mon_bail_locataire: [bail] };
+    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2025-11-05", loyer_hc: 600, charges: 100 }], mon_bail_locataire: [bail] };
     banc.disponibilites = { "q-nov": "disponible" };
-    const html = await rendre(PageLoyers);
-    const situation = html.match(/<section[^>]*aria-labelledby="situation-loyers"[^>]*>([\s\S]*?)<\/section>/)?.[1];
-    expect(situation).toBeDefined();
-    expect(texteDe(situation!)).toMatch(/Reste à payer.*Échu le 5 novembre 2025.*400,00 €.*Loyer et charges700,00 €.*Paiements enregistrés300,00 €/);
+    const situation = carteSituation(await rendre(PageLoyers));
+    expect(texteDe(situation)).toMatch(/Reste à payer.*Échu le 5 novembre 2025.*400,00 €.*Loyer et charges700,00 €.*Paiements enregistrés300,00 €/);
+    expect(texteDe(situation)).toContain("dont 600,00 € de loyer et 100,00 € de provision de charges");
+    expect(texteDe(situation)).not.toContain("prorata");
     expect(situation).toMatch(/href="\/quittance\/q-nov"[^>]*>Ouvrir mon reçu/);
     expect(situation).toContain('href="#historique-loyers"');
+  });
+
+  it("affiche le forfait du terme proratisé et la date du premier jour du mois", async () => {
+    banc.donnees = {
+      mon_echeancier_locataire: [{ ...novembre, periode: "2026-12-01", date_echeance: "2026-12-01", montant_du: 350, montant_couvert: 150, loyer_hc: 300, charges: 50, prorata: true }],
+      mon_bail_locataire: [{ ...bail, charges_mode: "forfait" }],
+    };
+    const situation = carteSituation(await rendre(PageLoyers));
+    expect(situation).toContain('<time dateTime="2026-12-01">1ᵉʳ décembre 2026</time>');
+    expect(texteDe(situation)).toContain("dont 300,00 € de loyer et 50,00 € de forfait de charges (au prorata des jours occupés)");
+  });
+
+  it.each([
+    [1, "novembre 2026 sera soldé"],
+    [2, "novembre 2026 et 1 autre mois seront soldés"],
+    [3, "novembre 2026 et 2 autres mois seront soldés"],
+  ])("accorde le message d’attestation quand %i mois restent à régler", async (nombre, finDePhrase) => {
+    const autresMois = ["2026-09-01", "2026-10-01"].slice(0, nombre - 1).map(periode => ({ ...novembre, periode }));
+    banc.donnees = { mon_echeancier_locataire: [...autresMois, novembre], mon_bail_locataire: [bail] };
+    const html = await rendre(PageLoyers);
+    expect(html).not.toContain(`href="/attestation-loyer/${ORG}"`);
+    expect(texteDe(html)).toContain(`Disponible dès que ${finDePhrase}.`);
+  });
+
+  it("une lecture du départ en échec laisse visible le loyer du bail en cours sans ouvrir la demande de plan", async () => {
+    banc.erreurDepart = true;
+    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2025-11-05" }], mon_bail_locataire: [bail] };
+    const html = await rendre(PageLoyers);
+    const situation = texteDe(carteSituation(html));
+    expect(situation).toMatch(/Reste à payer.*Échu le 5 novembre 2025.*400,00 €/);
+    expect(situation).not.toContain("Impossible d'afficher");
+    expect(texteDe(html)).toContain("Impossible d'afficher le statut de votre départ");
+    expect(texteDe(html)).not.toContain("Demander un plan de paiement");
+  });
+
+  it("le bail soldé reste visible si le départ est illisible, avec l’attestation protégée", async () => {
+    banc.erreurDepart = true;
+    banc.donnees = {
+      mon_echeancier_locataire: [{ ...novembre, statut: "paye", montant_couvert: novembre.montant_du }],
+      mon_bail_locataire: [bail],
+    };
+    const html = await rendre(PageLoyers);
+    expect(texteDe(carteSituation(html))).toContain("Tous vos loyers sont à jour");
+    expect(html).not.toContain(`href="/attestation-loyer/${ORG}"`);
+  });
+
+  it("une lecture du départ en échec sans bail en cours est signalée dans la carte", async () => {
+    banc.erreurDepart = true;
+    expect(texteDe(carteSituation(await rendre(PageLoyers)))).toContain("Impossible d'afficher la situation de votre bail");
   });
 
   it("le bail commence avant le premier mois de l'historique : l'écran le dit", async () => {

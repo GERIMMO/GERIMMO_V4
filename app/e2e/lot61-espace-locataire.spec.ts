@@ -190,8 +190,10 @@ test("Mes paiements : le solde de l’échéance mène au reçu du paiement enre
   try {
     const espace = await creerEspaceLot61(db, "proprietaire_direct", true);
     const locataire = await creerLocataireLot61(db, espace, "actif");
-    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
-      values($1,$2,date_trunc('month',public.aujourdhui_paris()-1)::date,650,50,700,public.aujourdhui_paris()-1)`, [espace.org, locataire.bail]);
+    const { rows: [terme] } = await db.query<{ date_echeance: string }>(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
+      select $1,$2,debut,600,100,700,debut
+      from (select (date_trunc('month',public.aujourdhui_paris()) - interval '1 month')::date as debut) mois
+      returning date_echeance::text`, [espace.org, locataire.bail]);
     await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement,mode)
       values($1,$2,300,public.aujourdhui_paris(),'virement')`, [espace.org, locataire.bail]);
     const { rows: recus } = await db.query("select est_quittance, montant::int from quittances where bail_id=$1", [locataire.bail]);
@@ -202,8 +204,12 @@ test("Mes paiements : le solde de l’échéance mène au reçu du paiement enre
     try {
       const situation = ecran.getByRole("region", { name: "Reste à payer", exact: true });
       await expect(situation.getByText(/Échu le/)).toBeVisible();
+      const echeance = situation.locator("time");
+      await expect(echeance).toHaveAttribute("datetime", terme.date_echeance);
+      await expect(echeance).toHaveText(/^1ᵉʳ /);
       await expect(situation.getByText(/^400,00\s€$/)).toBeVisible();
-      await expect(situation.locator("dl")).toHaveText(/Loyer et charges700,00\s€Paiements enregistrés300,00\s€/);
+      await expect(situation.locator("dl")).toHaveText(/Loyer et charges700,00\s€.*Paiements enregistrés300,00\s€/);
+      await expect(situation.getByText(/dont 600,00\s€ de loyer et 100,00\s€ de provision de charges/)).toBeVisible();
       for (const width of [390, 768, 1440]) {
         await ecran.setViewportSize({ width, height: width === 390 ? 844 : 960 });
         expect(await debordementHorizontal(ecran)).toBeLessThanOrEqual(1);

@@ -258,6 +258,33 @@ describe.skipIf(!DB_URL)("Sprint 7 — incidents : cycle de vie", () => {
     expect(miens.map((m) => m.id)).toContain(incident);
   });
 
+  it("le locataire compte seulement les deux photos, sans le devis ni la facture PDF", async () => {
+    const incident = await declarer();
+    await db.query("reset role");
+    await db.query(
+      `with pieces as (
+         insert into public.documents (organization_id, type, titre, storage_path, mime_type, taille_octets, empreinte)
+         select $1, p.type::public.document_type, p.nom, $1::uuid::text || '/incidents/' || $2::uuid::text || '/' || p.nom,
+           p.mime_type, 100, p.nom
+         from (values ('photo_incident', 'evier.jpg', 'image/jpeg'),
+                      ('photo_incident', 'reparation.png', 'image/png'),
+                      ('devis', 'devis.pdf', 'application/pdf'),
+                      ('facture_artisan', 'facture.pdf', 'application/pdf')) as p(type, nom, mime_type)
+         returning id
+       )
+       insert into public.document_liens (document_id, organization_id, entite, entite_id)
+       select id, $1, 'incident', $2 from pieces`,
+      [orgA, incident],
+    );
+
+    await simuler(db, compteLocataire);
+    const { rows } = await db.query<{ nb_photos: number }>(
+      "select nb_photos::int from public.mes_incidents_locataire($1) where id = $2",
+      [orgA, incident],
+    );
+    expect(rows).toEqual([{ nb_photos: 2 }]);
+  });
+
   it("l'isolation tient : l'agence B ne voit ni ne qualifie les incidents de A (RM-A1.7)", async () => {
     const incident = await declarer();
 

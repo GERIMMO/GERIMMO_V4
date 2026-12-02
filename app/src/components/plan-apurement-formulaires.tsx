@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { activerPlanApurement, annulerPlanApurement, genererProtocolePlan, proposerPlanApurement, type EtatPlanApurement } from "@/app/actions/plan-apurement";
 import { eur, formaterDate } from "@/lib/ged";
+import { resumeTranchesPlan } from "@/lib/resume-tranches-plan";
 import { lireDecimal, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { BoutonEnvoi } from "./ui/bouton-envoi";
 import { Button } from "./ui/button";
@@ -80,7 +81,7 @@ function PlanEnCours({ orgId, bailId, base, plan }: { orgId: string; bailId: str
   return <div className="space-y-3 rounded-lg border border-border p-3 text-sm">
     <div className="flex flex-wrap items-center gap-2">
       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${e.classe}`}>{e.libelle}</span>
-      <span className="text-xs text-muted-foreground">Dette arrêtée au {formaterDate(plan.date_arrete)} : {eur(plan.dette_initiale)}{Number(plan.acompte) > 0 && ` · acompte ${eur(plan.acompte)}`} · {plan.nombre_tranches} tranche{plan.nombre_tranches > 1 ? "s" : ""} de {eur(plan.mensualite)}</span>
+      <span className="text-xs text-muted-foreground">Dette arrêtée au {formaterDate(plan.date_arrete)} : {eur(plan.dette_initiale)}{Number(plan.acompte) > 0 && ` · acompte ${eur(plan.acompte)}`} · {resumeTranchesPlan(plan.nombre_tranches, tranches)}</span>
     </div>
     {plan.dette_restante != null && <p>Dette échue aujourd’hui : <strong>{eur(plan.dette_restante)}</strong> · {honorees}/{tranches.length} tranches honorées</p>}
     {plan.motif_cloture && <p className="text-xs text-muted-foreground">Clos le {formaterDate(plan.clos_le)} · {plan.motif_cloture}</p>}

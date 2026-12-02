@@ -417,8 +417,8 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
       {priorite && (
         <section className="loc-carte" aria-labelledby="priorite-locataire">
           <h2 id="priorite-locataire" className="titre-carte text-base font-medium">À faire en priorité</h2>
-          <p className="mt-2 font-medium">{priorite.titre}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{priorite.detail}</p>
+          <p className="mt-2 text-base font-medium">{priorite.titre}</p>
+          <p className="mt-1 text-base text-muted-foreground">{priorite.detail}</p>
           <Link href={priorite.href} className={`mt-3 ${buttonVariants({ size: "sm" })}`}>{priorite.action}</Link>
         </section>
       )}

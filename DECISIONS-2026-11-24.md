@@ -329,3 +329,16 @@ mot pour mot :
   code pendant les quelques minutes entre l'application des migrations et la mise en ligne (la saisie des versements
   CAF/MSA peut échouer pendant ce temps), et créneau : tout de suite. Onze migrations à publier, de `20261127210000` à
   `20261130150000`.
+- **Audit « concurrent hostile », 01/12**, texte reçu mot pour mot : « Garde tout ça de côté, avant je veux faire un
+  audit par toi et codex. L'objectif est de vous mettre en position de conçurent qui cherche à me nuit et donc qui
+  cherches les détails fonctionnel et Estetique à utiliser contre Gerimmo ». Rapports : `livrables/AUDIT-CONCURRENT-*`.
+- **Corrections, 01/12**, texte reçu mot pour mot : « Ouvre une pr et fusionne la puis corrige tout ». PR #389 (`ws`
+  8.23.1) fusionnée ; corrections réunies dans la PR #392.
+- **PR #392, 02/12**, texte reçu mot pour mot : « Ouvre une PR, fusionne-la et publie ». Fusionnée (`d091f749`) et
+  publiée (publication contrôlée n° 33, `publiee_verifiee` ; recette n° 68 : 68 sur 68).
+- **PR #393, 02/12**, texte reçu mot pour mot : « Ouvre, fusionne et publie ». Fusionnée (`9cd50e69`).
+- **Application installable, 02/12**, texte reçu mot pour mot : « Garde la mention sur la page Tarifs », après
+  l'explication (application web, ajout à l'écran d'accueil, pas d'application de boutique).
+- **PR #384, #385 et #387 de Codex, 02/12**, texte reçu mot pour mot : « Ouvre une pr, fusionne et publie », en
+  réponse à la proposition de les réunir dans une seule PR de Claude (commits de Codex conservés) : leurs branches,
+  antérieures à la mise à jour de `ws`, ne passent plus le contrôle, et Claude ne pousse pas sur les branches de Codex.

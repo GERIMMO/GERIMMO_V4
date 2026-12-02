@@ -19,7 +19,7 @@ import { CarteGestionnaire, type Gestionnaire } from "./cartes-laterales";
 import { CarteDepotGarantie, type RestitutionLocataire } from "./carte-depot-garantie";
 import { aEchoue, LectureImpossible, PanneLecture } from "./panne-lecture";
 import type { IncidentLocataire } from "./incidents-locataire";
-import { noteSignalementFerme, signalementOuvert, type BailLocataire } from "./types";
+import { noteSignalementFerme, situationLocataire, type BailLocataire } from "./types";
 import { mentionEtage } from "@/lib/etage";
 import { soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
 import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
@@ -99,7 +99,11 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   // Recette 03/10 : la porte vers le signalement ne s'ouvre que sur un bail
   // actif ; en brouillon, la page d'en face refusait et le locataire tournait
   // en rond entre l'accueil et « Signaler un problème ».
-  const peutSignaler = adhesionActive && signalementOuvert(baux as BailLocataire[] | null);
+  // Audit du 01/12/2026 : la lecture de la situation (départ, bail terminé, bail en préparation) est partagée avec « Mes
+  // demandes » et « Signaler un problème » (situationLocataire).
+  const { peutSignaler, departIndividuel, historique, enAttente } = situationLocataire({
+    adhesionActive, baux: baux as BailLocataire[] | null, erreurBaux: eBaux, depart, erreurDepart: eDepart,
+  });
   const lignes = (echeancier ?? []) as {
     periode: string;
     montant_du: number;
@@ -225,9 +229,6 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     ? Number(prochaine.montant_du) - Number(prochaine.montant_couvert)
     : 0;
 
-  const departIndividuel = depart === true;
-  const historique = departIndividuel || !adhesionActive || (!eBaux && bail?.etat === "termine" && !peutSignaler);
-  const enAttente = !eBaux && !eDepart && adhesionActive && (!bail || bail.etat === "brouillon") && !peutSignaler;
   const prochainsRendezVous = rendezVous.error ? [] : rendezVous.data ?? [];
   const aUnRendezVousConfirme = prochainsRendezVous.some(
     (rdv: { statut_mission: string; rdv_debut: string | null; rdv_fin: string | null }) =>

@@ -1,0 +1,27 @@
+.annonce { margin-bottom: 22px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--filet-leger); color: var(--encre); }
+.annonce > summary { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.annonce > summary::-webkit-details-marker { display: none; }
+.annonce > summary strong { display: block; font-size: 14px; font-weight: 650; }
+.annonce > summary small { display: block; margin-top: 2px; font-size: 12px; color: var(--texte-secondaire); }
+.annonce > summary:focus-visible { outline: 2px solid var(--marque); outline-offset: 2px; border-radius: var(--rayon-bouton); }
+.icone { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 999px; background: var(--carte); color: var(--marque); }
+.introduction { margin: 0 14px 12px; font-size: 12px; line-height: 1.6; color: var(--texte-secondaire); }
+.groupes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 14px; }
+.groupes section { min-width: 0; padding: 10px 12px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--carte); }
+.groupes h4 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--texte-secondaire); }
+.groupes ul { list-style: none; margin: 0; padding: 0; }
+.groupes li { display: flex; align-items: flex-start; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--filet); }
+.groupes li:last-child { border-bottom: 0; }
+.groupes li > div { min-width: 0; flex: 1; }
+.groupes strong { display: block; font-size: 13px; font-weight: 600; }
+.groupes p { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--texte-secondaire); }
+.statut { flex-shrink: 0; margin-top: 2px; color: var(--warning); }
+.groupes li[data-statut="connu"] .statut { color: var(--success); }
+.groupes li[data-statut="a_verifier"] .statut { color: var(--texte-secondaire); }
+.etat { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--warning-soft-foreground); overflow-wrap: anywhere; }
+.etat svg { flex-shrink: 0; }
+a.etat { min-height: 32px; }
+a.etat:hover { text-decoration: underline; }
+.groupes li[data-statut="connu"] .etat { color: var(--success-soft-foreground); }
+.note { margin: 10px 14px 12px; font-size: 12px; line-height: 1.6; color: var(--texte-secondaire); }
+@media (max-width: 900px) { .groupes { grid-template-columns: minmax(0, 1fr); } }

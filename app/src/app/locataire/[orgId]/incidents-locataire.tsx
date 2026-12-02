@@ -349,6 +349,8 @@ export function IncidentsLocataire({
   rendezVous = [],
   peutAgir = true,
   peutSignaler = true,
+  logementQuitte = false,
+  noteSansSignalement,
   lectureEnEchec = false,
   rappelPromis = false,
   interlocuteur,
@@ -366,6 +368,10 @@ export function IncidentsLocataire({
   peutAgir?: boolean;
   /** Bail actif : sans lui, la déclaration est refusée (recette 03/10). */
   peutSignaler?: boolean;
+  /** Audit du 01/12/2026 : le logement est quitté — la page le dit ; l'état vide ne propose plus de signaler. */
+  logementQuitte?: boolean;
+  /** Ce qui se lit à la place du bouton sans bail actif ; par défaut, l'attente du bail en préparation. */
+  noteSansSignalement?: string;
   // La lecture a échoué : « Rien en cours » serait un mensonge rassurant
   lectureEnEchec?: boolean;
   /** P1-08 : vrai seulement si le superviseur a ouvert le rappel de rendez-vous. */
@@ -380,6 +386,14 @@ export function IncidentsLocataire({
     return (
       <div className="loc-carte">
         <LectureImpossible quoi="vos demandes" />
+      </div>
+    );
+  }
+  // Audit du 01/12/2026 : logement quitté, ni « Un problème dans le logement ? Signalez-le » ni promesse d'ouverture.
+  if (incidents.length === 0 && logementQuitte) {
+    return (
+      <div className="vide-guide">
+        <p className="titre max-sm:pr-14">Aucune demande dans votre historique.</p>
       </div>
     );
   }
@@ -399,7 +413,7 @@ export function IncidentsLocataire({
             </Link>
           </span>
         ) : (
-          <p className="explication">{noteSignalementFerme(interlocuteur)}</p>
+          <p className="explication">{noteSansSignalement ?? noteSignalementFerme(interlocuteur)}</p>
         )}
       </div>
     );

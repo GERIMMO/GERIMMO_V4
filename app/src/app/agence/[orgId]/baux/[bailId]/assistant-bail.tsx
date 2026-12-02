@@ -11,7 +11,8 @@ import { ArrowLeft, ArrowRight, House, FileText, UsersRound, Wallet, FolderOpen,
 import { verifierDossierBail } from "./verifier-dossier";
 import { ETAPES_BAIL, indexEtapeBail } from "@/lib/champs-etape-bail";
 const icones = [FileText, UsersRound, House, Wallet, FolderOpen, ScrollText, ClipboardCheck];
-export function AssistantBail({ orgId, bailId, contenus, formulaire, controleInitial }: {formulaire:ReactNode; orgId:string; bailId:string; contenus:ReactNode[]; controleInitial:{erreur?:string; manquants:string[]}}) {
+/** `annonce` : ce que le PDF et l’activation demanderont, en tête de la première étape (audit du 01/12/2026). */
+export function AssistantBail({ orgId, bailId, contenus, formulaire, controleInitial, annonce = null }: {formulaire:ReactNode; orgId:string; bailId:string; contenus:ReactNode[]; controleInitial:{erreur?:string; manquants:string[]}; annonce?:ReactNode}) {
   const etapes = ETAPES_BAIL;
   const positionChamp = (champ: string) => {
     const position = etapes.findIndex(e => e.id === cibleChampBail(champ, orgId).etape);
@@ -148,6 +149,7 @@ export function AssistantBail({ orgId, bailId, contenus, formulaire, controleIni
         </div>
       </header>
       <div className={styles.corps}>
+      {etape === 0 && annonce}
       {etape < etapes.length-1 && etape !== 4 && !controle.erreur && !manquantsEtape.length && <p className={styles.validee} role="status"><CircleCheck size={17} aria-hidden="true"/>Informations requises enregistrées.</p>}
       <EtapeComplementsBail.Provider value={{etape:etapes[etape].id, revision, signalerEnregistrement, ouvrir:(id)=>{const i=etapes.findIndex(e=>e.id===id);if(i>=0)changer(i);}, allerA, signalerNonEnregistrees:setNonEnregistrees, definirGarde}}>
         {formulaire}

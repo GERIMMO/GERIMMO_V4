@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { formaterDate } from "@/lib/ged";
 import { indiceEnClair, memeIndice } from "@/lib/indice-revision";
 import { URL_SERIE_INSEE_IRL } from "@/lib/outils/irl";
+import { MESSAGE_ZONE_SPECIFIQUE } from "@/lib/outils/irl-logement";
 import { AIDE_BOUTON_EN_ATTENTE, useHydrate } from "@/lib/use-hydrate";
 
 const LienSerie = ({ children }: { children: string }) => (
@@ -117,6 +118,21 @@ export function MessageIndicePropose({ retour }: { retour: RetourPropositionIndi
         {p?.etat === "sans_reference" && (
           <p data-indice-etat="sans_reference">
             Le trimestre de l’indice de référence ne se lit pas sur ce bail : saisissez l’indice vous-même.
+          </p>
+        )}
+        {/* Audit « droit visible » du 01/12/2026 (défaut 1) : hors métropole, le texte de l'outil public, et le code
+            postal qui a décidé, pour qu'une adresse mal saisie se repère. */}
+        {p?.etat === "zone_specifique" && (
+          <p data-indice-etat="zone_specifique">
+            {MESSAGE_ZONE_SPECIFIQUE[p.zone]} Aucun indice n’est proposé pour ce bail : le code postal du logement (
+            {p.codePostal}) le situe {p.zone === "corse" ? "en Corse" : "outre-mer"}.
+          </p>
+        )}
+        {p?.etat === "zone_inconnue" && (
+          <p data-indice-etat="zone_inconnue">
+            Le code postal du logement ({p.codePostal ?? "non renseigné"}) ne permet pas de savoir si l’indice de la France
+            métropolitaine s’applique : la Corse et l’outre-mer ont leur propre IRL, publié par l’Insee. Aucun indice
+            n’est proposé : corrigez l’adresse du logement, ou saisissez vous-même l’indice de sa zone.
           </p>
         )}
         {p?.etat === "indisponible" && (

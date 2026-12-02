@@ -6,11 +6,16 @@ import { CONSEILS_LOCATAIRE_VALIDES } from "@/lib/conseils-locataire";
 import { PersonnesBail, type PersonneBail, type DetentionBail, type ParticipantBail } from "./personnes-bail";
 import { racineEspace } from "@/lib/racine-espace";
 import { estBailleurSociete } from "@/lib/qualite-bailleur";
+import { ETAPE_PERSONNES_BAIL, lienCreationPersonneDepuisBail, type RolePersonneBail } from "@/lib/retour-bail-personne";
 
-export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, colocation, epouxPacs = false }: {
+export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, colocation, epouxPacs = false, proposee = null, locataireEnPlace = false }: {
   orgId: string; bailId: string; lotId: string; principalId: string | null; colocation: boolean;
   /** Case « mariés ou pacsés » (décision du 24/11/2026), proposée dès deux locataires. */
   epouxPacs?: boolean;
+  /** Fiche créée dans « Personnes » depuis ce bail (lib/retour-bail-personne.ts) : son choix s'ouvre, à confirmer. */
+  proposee?: { id: string; role: RolePersonneBail } | null;
+  /** Bail déjà commencé : le locataire habite le logement, dont l'adresse peut être reprise sur sa fiche. */
+  locataireEnPlace?: boolean;
 }) {
   const { supabase, user, estProprietaire } = await verifierAccesEspace(orgId);
   const [annuaire, detentions, participants, lot] = await Promise.all([
@@ -23,6 +28,12 @@ export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, co
     supabase.from("lots").select("bien_id").eq("id", lotId).eq("organization_id", orgId).maybeSingle(),
   ]);
   if (annuaire.error || detentions.error || participants.error || lot.error || !lot.data) return <p role="alert" className="err">Les personnes n’ont pas pu être chargées. Rechargez le dossier avant de modifier le bail.</p>;
+  // L'adresse du logement, déjà saisie avec le bien : proposée (jamais imposée) pour un locataire déjà en place.
+  const { data: bien } = locataireEnPlace
+    ? await supabase.from("biens").select("address_line1,postal_code,city").eq("id", lot.data.bien_id).eq("organization_id", orgId).maybeSingle()
+    : { data: null };
+  const adresseLogement = bien?.address_line1?.trim() && bien.postal_code?.trim() && bien.city?.trim()
+    ? { address_line1: bien.address_line1, postal_code: bien.postal_code, city: bien.city } : null;
   const moi = estProprietaire ? annuaire.data?.find(p => p.account_id === user.id && !p.archived_at)?.id ?? null : null;
   const personnes: PersonneBail[] = (annuaire.data ?? []).map(({ account_id: _compte, ...p }) => p);
   const societes = personnes.filter(p => estProprietaire && !p.archived_at && estBailleurSociete(p.qualite)
@@ -44,6 +55,9 @@ export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, co
   }));
   return <><PersonnesBail orgId={orgId} bailId={bailId} personnes={personnes} detentions={(detentions.data as DetentionBail[]).map(d => ({ ...d, quote_part: Number(d.quote_part) }))}
     participants={participants.data as ParticipantBail[]} principalId={principalId} personneConnecteeId={moi} colocation={colocation} epouxPacs={epouxPacs} proprietairesHref={lienLotDepuisBail(orgId, lot.data.bien_id, lotId, bailId, "proprietaires", 2, racineEspace(estProprietaire))}
+    proposee={proposee} adresseLogement={adresseLogement}
+    creationHrefs={{ locataire: lienCreationPersonneDepuisBail(orgId, bailId, "locataire", ETAPE_PERSONNES_BAIL, racineEspace(estProprietaire)),
+      garant: lienCreationPersonneDepuisBail(orgId, bailId, "garant", ETAPE_PERSONNES_BAIL, racineEspace(estProprietaire)) }}
     // Les conseils pour choisir son locataire s'adressent au propriétaire en gestion directe ; l'agence ne les voit pas (V1 publique).
     conseils={estProprietaire && CONSEILS_LOCATAIRE_VALIDES ? <ConseilsChoixLocataire emplacement="creation-bail" /> : null} />{formulaires}</>;
 }

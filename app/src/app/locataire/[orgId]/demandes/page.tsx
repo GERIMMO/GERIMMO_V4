@@ -9,7 +9,7 @@ import { nomDemande } from "@/lib/incidents";
 import { aEchoue, PanneLecture } from "../panne-lecture";
 import { BORD_ETAT } from "../pastille-locataire";
 import type { CreneauPropose, SuiviIntervention } from "./suivi-intervention";
-import { signalementOuvert } from "../types";
+import { noteSignalementFerme, noteSignalementInverifiable, situationLocataire } from "../types";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { auteurCoteEspace } from "@/lib/interlocuteur-locataire";
@@ -40,17 +40,19 @@ export default async function PageDemandesLocataire(
   const { orgId } = await props.params;
   const { supabase, adhesionActive } = await verifierAccesEspaceLocataire(orgId);
   // Lot 47 : « votre gestionnaire » seulement dans un espace d'agence ; chez un propriétaire, « votre bailleur ».
-  const interlocuteur = interlocuteurDeLIdentite(await lireIdentiteContact(orgId));
+  const identiteContact = await lireIdentiteContact(orgId);
+  const interlocuteur = interlocuteurDeLIdentite(identiteContact);
 
   const [
     { data: incidentsBruts, error: eIncidents },
     { data: suivisBruts, error: eSuivis },
     { data: creneauxBruts, error: eCreneaux },
-    { data: baux },
+    { data: baux, error: eBaux },
     { data: rendezVousBruts, error: eRendezVous },
     echangesNonLus,
     { data: rdvManquesBruts },
     retraitsDeMesNotes,
+    { data: depart, error: eDepart },
   ] = await Promise.all([
     supabase.rpc("mes_incidents_locataire", { p_org: orgId }),
     supabase.rpc("mon_suivi_intervention", { p_org: orgId }),
@@ -74,8 +76,17 @@ export default async function PageDemandesLocataire(
     // Décision du 24/11/2026 (Q20, reprise M5) : le locataire lit le motif du retrait de SA note. La base ne rend que
     // les notes retirées dont il est l'auteur.
     lireRetraitsDeMesNotes(supabase, orgId),
+    // Audit du 01/12/2026 : le départ d'une colocation qui continue, lu comme l'accueil.
+    supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
   ]);
-  const peutSignaler = adhesionActive && signalementOuvert(baux as { etat: string }[] | null);
+  // Audit « concurrent hostile » du 01/12/2026 : une personne partie lisait « Le signalement s'ouvrira dès que votre bail
+  // sera actif, c'est-à-dire une fois le contrat signé déposé » — le texte d'un bail en préparation. Même lecture que
+  // l'accueil : logement quitté (départ individuel, bail terminé), bail en préparation, ou situation invérifiable.
+  const { peutSignaler, departIndividuel, historique, enAttente } = situationLocataire({
+    adhesionActive, baux: baux as { etat: string }[] | null, erreurBaux: eBaux, depart, erreurDepart: eDepart,
+  });
+  const logementQuitte = !peutSignaler && historique;
+  const noteSansSignalement = enAttente ? noteSignalementFerme(interlocuteur) : noteSignalementInverifiable(interlocuteur);
   // Audit palier 1 (P1-08) : le rappel de la veille est un envoi que le superviseur ouvre. Fermé (le défaut) ou
   // illisible, l'écran ne le promet pas et dit de noter la date.
   const rappelPromis = (await lireEnvoisProposes(supabase)).rappel_rendez_vous;
@@ -162,6 +173,28 @@ export default async function PageDemandesLocataire(
         )}
       </div>
 
+      {/* Audit du 01/12/2026 : le logement quitté a sa propre branche, avant la liste — ce qui reste (l'historique), ce
+          qui n'est plus possible (une nouvelle demande pour ce logement), et à qui s'adresser. */}
+      {logementQuitte && (
+        <section className="loc-carte" data-logement-quitte aria-labelledby="logement-quitte">
+          <h2 id="logement-quitte" className="titre-carte text-base font-medium">
+            {departIndividuel ? "Vous avez quitté ce logement" : "Votre bail est terminé"}
+          </h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            L’historique de vos demandes reste consultable ici. Vous ne pouvez plus ouvrir de nouvelle demande pour ce
+            logement.
+          </p>
+          <p className="mt-1.5 text-sm">
+            Pour toute question sur ce logement, contactez{" "}
+            {identiteContact.agence ? "votre agence de gestion" : "votre bailleur"}
+            {identiteContact.nom ? ` (${identiteContact.nom})` : ""} : ses coordonnées sont sur la page « {identiteContact.titre} ».
+          </p>
+          <Link href={`/locataire/${orgId}/contact`} className="btn-secondaire mt-3">
+            {identiteContact.titre}{" "}→
+          </Link>
+        </section>
+      )}
+
       {!eRendezVous && <RendezVousLocataireConfirme orgId={orgId} lignes={rendezVous} selection={typeof selection === "string" ? selection : undefined}/>}
       {aEchoue(eIncidents) && <PanneLecture quoi="vos demandes" interlocuteur={interlocuteur} />}
       {/* Le suivi tombé ne doit pas faire croire qu'il ne se passe rien : sans
@@ -212,8 +245,12 @@ export default async function PageDemandesLocataire(
         suivis={suivis}
         creneaux={creneaux}
         rendezVous={rendezVous}
-        peutAgir={adhesionActive}
+        // Audit du 01/12/2026 : logement quitté, aucun geste sur ses demandes (« Le problème persiste », contester,
+        // noter) — la base les refuse à qui n'occupe plus le logement (occupant_bail_incident, 20261116141850).
+        peutAgir={adhesionActive && !logementQuitte}
         peutSignaler={peutSignaler}
+        logementQuitte={logementQuitte}
+        noteSansSignalement={noteSansSignalement}
         lectureEnEchec={aEchoue(eIncidents)}
         rappelPromis={rappelPromis}
         interlocuteur={interlocuteur}

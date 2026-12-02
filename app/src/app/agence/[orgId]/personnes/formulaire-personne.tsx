@@ -25,7 +25,11 @@ import { NavigationParcours } from "@/components/navigation-parcours";
 import { formaterDate } from "@/lib/ged";
 import parcours from "@/components/presentation-parcours.module.css";
 import styles from "./creation-personne.module.css";
-import { useBaseEspace } from "@/components/racine-espace-contexte";
+import { useBaseEspace, useRacineEspace } from "@/components/racine-espace-contexte";
+import { useRouter } from "next/navigation";
+import { ETAPES_BAIL } from "@/lib/champs-etape-bail";
+import { ETAPE_PERSONNES_BAIL, lienRetourBailApresPersonne, type RolePersonneBail, type SuiteBailPersonne } from "@/lib/retour-bail-personne";
+import { FormulaireBailLot } from "../parc/[bienId]/lots/[lotId]/formulaire-bail-lot";
 
 export type LotRattachable = { id: string; libelle: string };
 const ROLES = [
@@ -43,22 +47,29 @@ const ETAPES = [
 const VIDE = { siren:"", nom:"", prenom:"", date_naissance:"", commune_naissance:"", email:"", telephone:"", address_line1:"", postal_code:"", city:"" };
 type Champ = keyof typeof VIDE;
 
-type Props = { orgId: string; compteId: string; lots: LotRattachable[]; estBailleurDirect?: boolean; dansParcours?: boolean };
+type Props = { orgId: string; compteId: string; lots: LotRattachable[]; estBailleurDirect?: boolean; dansParcours?: boolean;
+  /** Audit du 01/12/2026 : la suite pour un bail (lib/retour-bail-personne.ts). `retour` : la création vient d'un bail en
+   * préparation, la fiche créée y revient d'elle-même ; sinon une suite proposée à la fin. */
+  suiteBail?: SuiteBailPersonne | null };
 export function FormulairePersonne(props: Props) {
   const cle = cleCopieFichiers("personne", props.compteId, props.orgId);
   return <RepriseLocale cle={cle} valider={validerBrouillonPersonne}>{copie => <FormulairePersonneSaisie {...props} cleLocale={cle} copie={copie} />}</RepriseLocale>;
 }
-function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dansParcours = false, cleLocale, copie }: Props & { cleLocale: string; copie: CopieFichiers<BrouillonPersonne> | null }) {
+function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dansParcours = false, suiteBail = null, cleLocale, copie }: Props & { cleLocale: string; copie: CopieFichiers<BrouillonPersonne> | null }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
+  const racine = useRacineEspace();
+  const router = useRouter();
+  const retourBail = suiteBail?.type === "retour" ? suiteBail : null;
   const initial = copie?.donnees;
   const { enregistrer, differer, statut } = useCopieFichiers(cleLocale, copie);
   const [pieces, setPieces] = useState<JustificatifPrepare[]>(initial?.pieces ?? []);
   const formulaire = useRef<HTMLFormElement>(null);
   const navigation = useRef<HTMLDivElement>(null);
   const titre = useRef<HTMLHeadingElement>(null);
-  const [role, setRole] = useState<string | null>(initial?.role ?? null);
-  const [etape, setEtape] = useState(initial?.etape ?? 0);
+  // Venu d'un bail, le rôle attendu est déjà connu : la saisie commence à l'identité (une copie reprise garde le sien).
+  const [role, setRole] = useState<string | null>(initial?.role ?? retourBail?.role ?? null);
+  const [etape, setEtape] = useState(initial?.etape ?? (retourBail ? 1 : 0));
   const [morale, setMorale] = useState(initial?.morale ?? false);
   const [qualiteSociete, setQualiteSociete] = useState<BrouillonPersonne["qualiteSociete"]>(initial?.qualiteSociete ?? "SCI");
   const [valeurs, setValeurs] = useState({ ...VIDE, ...initial?.valeurs, siren: initial?.valeurs.siren ?? "" });
@@ -86,6 +97,14 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
   // Audit du 13/10 (PR178-A-04) : écrire à chaque frappe réécrivait tous les fichiers joints (1,2 Go d'écritures pour
   // 40 frappes avec trois pièces de 9 Mo). La copie est écrite une fois la frappe terminée (`differer`) ; les envois écrivent tout de suite.
   useEffect(() => { if (role && !enCours && !etat.terminee) differer(snapshot); }, [role, enCours, etat.terminee, snapshot, differer]);
+  // Audit du 01/12/2026 : la fiche créée depuis un bail y revient d'elle-même, à l'étape d'origine, la personne proposée
+  // (rien n'est rattaché au bail sans sa confirmation). Un avertissement (pièce, invitation) retient l'écran pour être lu.
+  const pourBail: RolePersonneBail | null = role === "locataire" || role === "garant" ? role : null;
+  const creeeTerminee = etat.terminee ? etat.personneCreee ?? null : null;
+  const retourApresCreation = creeeTerminee && retourBail
+    ? lienRetourBailApresPersonne(orgId, retourBail.bailId, retourBail.etape, pourBail ? { id: creeeTerminee.id, role: pourBail } : null, racine) : null;
+  const aLire = Boolean(etat.avertissement) || pieces.some(p => Boolean(etat.pieces?.[p.id]?.avertissement));
+  useEffect(() => { if (retourApresCreation && !aLire) router.replace(retourApresCreation); }, [retourApresCreation, aLire, router]);
   // Sans clé, une création incertaine ne peut pas être renvoyée sans risque de doublon (copie d'avant la décision D31).
   const envoiBloque = Boolean(etat.creationIncertaine) && !creationId;
   const estProprio = role === "proprietaire_mandant";
@@ -140,16 +159,32 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
   }
   if (etat.terminee && etat.personneCreee) {
     const href = `${base}/personnes/${etat.personneCreee.id}`;
+    const proposee = pourBail ? { id: etat.personneCreee.id, role: pourBail } : null;
+    // Sans contexte, une suite seulement proposée : le bail en préparation sans locataire, ou le premier bail du logement.
+    const versBrouillon = !retourApresCreation && proposee && suiteBail?.type === "brouillon" ? suiteBail : null;
+    const versLot = !retourApresCreation && proposee?.role === "locataire" && suiteBail?.type === "lot" ? suiteBail : null;
+    const suiteProposee = Boolean(retourApresCreation || versBrouillon || versLot);
     return <section className={`${parcours.cadre} ${styles.creationReussie}`} aria-label="Fiche créée">
       <CheckCircle2 size={38} aria-hidden="true" /><h2>La fiche est créée</h2><p>{[valeurs.prenom,valeurs.nom].filter(Boolean).join(" ")}</p>
       {etat.avertissement && <p role="status" className="text-warning-soft-foreground">{etat.avertissement}</p>}
       {etat.succes && etat.succes!=="Fiche créée." && <p role="status">{etat.succes}</p>}
       {pieces.length>0 && <ul>{pieces.map(p=><li key={p.id}><strong>{p.titre}</strong><span>{etat.pieces?.[p.id]?.succes}</span>{etat.pieces?.[p.id]?.avertissement && <span className="text-warning-soft-foreground">{etat.pieces[p.id].avertissement}</span>}</li>)}</ul>}
-      <div className="flex flex-wrap gap-3"><Link className="btn-or" href={`${href}#pieces`}>Ouvrir la fiche</Link>{pieces.some(p=>p.mode==="demande") && <Link className="btn-secondaire" href={`${href}#acces-locataire`}>Inviter la personne</Link>}</div>
+      {retourApresCreation && <p role="status" data-retour-bail-auto>{aLire ? "Lisez ces informations, puis revenez au bail : la fiche y sera proposée." : "Retour au bail, la fiche proposée…"}</p>}
+      {versLot && <p data-suite-lot>Vous préparez le bail de « {versLot.lot} » ? Le parcours s’ouvre avec cette fiche proposée comme locataire.</p>}
+      <div className="flex flex-wrap gap-3">
+        {retourApresCreation && <Link className="btn-or" href={retourApresCreation}>Revenir au bail{retourBail?.lot ? ` (${retourBail.lot})` : ""}</Link>}
+        {versBrouillon && proposee && <Link className="btn-or" href={lienRetourBailApresPersonne(orgId, versBrouillon.bailId, ETAPE_PERSONNES_BAIL, proposee, racine)}>Utiliser cette fiche dans le bail en préparation{versBrouillon.lot ? ` (${versBrouillon.lot})` : ""}</Link>}
+        {versLot && proposee && <FormulaireBailLot orgId={orgId} bienId={versLot.bienId} lotId={versLot.lotId} personneProposee={proposee} libelle="Préparer son bail" />}
+        <Link className={suiteProposee ? "btn-secondaire" : "btn-or"} href={`${href}#pieces`}>Ouvrir la fiche</Link>{pieces.some(p=>p.mode==="demande") && <Link className="btn-secondaire" href={`${href}#acces-locataire`}>Inviter la personne</Link>}
+      </div>
     </section>;
   }
   return <div ref={navigation} className={`assistant-location ${parcours.presentation} ${parcours.parcoursLot}`}>
     <StatutCopieLocale statut={statut} />
+    {retourBail && <p className="mb-4 rounded-xl border border-border bg-card p-4 text-sm" data-retour-bail>
+      Fiche pour le bail en préparation{retourBail.lot ? ` (${retourBail.lot})` : ""} : une fois créée, vous revenez à l’étape « {ETAPES_BAIL[retourBail.etape - 1]?.titre ?? "Personnes"} » du bail, la fiche proposée.{" "}
+      <Link className="underline underline-offset-2" href={lienRetourBailApresPersonne(orgId, retourBail.bailId, retourBail.etape, null, racine)}>Revenir au bail sans créer de fiche</Link>
+    </p>}
     {etat.creationIncertaine && (creationId
       ? <p role="alert" className="mb-4 rounded-xl bg-warning-soft p-4 text-sm">Un enregistrement a été interrompu. Vous pouvez relancer l’envoi : si la fiche a bien été créée, elle sera retrouvée et ne sera pas créée une seconde fois. Votre saisie et vos documents restent disponibles ici. <Link className="underline" href={`${base}/personnes`}>Voir les fiches</Link></p>
       : <p role="alert" className="mb-4 rounded-xl bg-warning-soft p-4 text-sm">Un enregistrement a été interrompu. Vérifiez la fiche dans la liste avant de recommencer. Votre saisie et vos documents restent disponibles ici. <Link className="underline" href={`${base}/personnes`}>Voir les fiches</Link></p>)}
@@ -214,7 +249,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
             {pieces.length ? <ul>{pieces.map(p => <li key={p.id}><span><strong>{p.titre}</strong>{p.mode==="depot" && <small>{p.fichier?.name}</small>}</span><span className={styles.documentBadge} data-etat={etat.pieces?.[p.id]?.succes ? "recu" : p.mode}>{etat.pieces?.[p.id]?.succes ? "Enregistré" : p.mode==="depot" ? "À déposer" : "Demande à préparer"}</span></li>)}</ul> : <p>Aucun document pour le moment. Le dossier pourra être complété depuis la fiche.</p>}
             {pieces.some(p=>p.mode==="demande") && <p>Après création, invitez la personne à Gerimmo pour qu’elle retrouve les demandes dans son espace.</p>}
           </section>
-          {!estProprio && <p className={parcours.creationNote}>{role==="locataire" ? "Vous pourrez choisir cette personne comme locataire lors de la création du bail." : "Vous pourrez choisir ce garant dans le bail du locataire qu’il cautionne."}</p>}
+          {!estProprio && <p className={parcours.creationNote}>{retourBail ? "Une fois la fiche créée, vous revenez au bail : elle y est proposée, à confirmer d’un clic." : role==="locataire" ? "Vous pourrez choisir cette personne comme locataire lors de la création du bail." : "Vous pourrez choisir ce garant dans le bail du locataire qu’il cautionne."}</p>}
         </div>
         {(etat.personneCreee ?? etat.ficheExistante) && <p className="mt-4 text-sm"><Link className="underline underline-offset-4" href={`${base}/personnes/${(etat.personneCreee ?? etat.ficheExistante)!.id}#pieces`}>Ouvrir la fiche déjà créée</Link></p>}
         {etat.erreur && <p role="alert" className="mt-4 text-sm text-destructive">{etat.erreur}</p>}

@@ -152,6 +152,47 @@ describe.skipIf(!chrome)("Personnes du bail : parcours sans détour", () => {
     const [envoi]=await page.evaluate(()=>window.__personnesBailEnvois);
     expect(envoi).toMatchObject({nom:"Test",prenom:"Alice",usage_bail:"locataire",date_naissance:"",commune_naissance:""});
   });
+  // Audit du 01/12/2026 : retour de la création d'une fiche dans « Personnes », lancée depuis ce bail.
+  it("au retour de « Personnes », la fiche créée est présélectionnée et ne part qu'au clic de confirmation", async () => {
+    await page.goto("http://localhost/banc?scenario=proposee&personne=autre&role=locataire#etape-bail-2");
+    const choix = page.getByLabel("Choisir un locataire enregistré", { exact: true });
+    expect(await choix.inputValue()).toBe("autre");
+    await page.getByText("Fiche créée dans « Personnes » : vérifiez-la, puis confirmez.", { exact: true }).waitFor();
+    expect(await page.evaluate(() => window.__personnesBailEnvois)).toEqual([]);
+    // L'adresse perd la proposition (l'ancre de l'étape et le reste de la requête demeurent).
+    expect(await page.evaluate(() => [location.search, location.hash])).toEqual(["?scenario=proposee", "#etape-bail-2"]);
+    await page.getByRole("button", { name: "Utiliser ce locataire", exact: true }).click();
+    await page.waitForFunction(() => window.__personnesBailEnvois.length === 1);
+    expect((await page.evaluate(() => window.__personnesBailEnvois))[0]).toMatchObject({ person_id: "autre", role: "principal" });
+  });
+  it("un garant proposé attend le locataire ; un locataire déjà choisi n'est jamais remplacé d'office", async () => {
+    await page.goto("http://localhost/banc?scenario=proposee_garant");
+    await page.getByText(/Choisissez d’abord le locataire : vous pourrez ensuite l’ajouter comme garant\./).waitFor();
+    expect(await page.locator("#choix-bail-garant").count()).toBe(0);
+    await page.goto("http://localhost/banc?scenario=proposee_changement");
+    await page.getByText(/Ce bail a déjà son locataire : choisissez « Changer de locataire »/).waitFor();
+    expect(await page.locator("#choix-bail-principal").count()).toBe(0);
+    await page.getByRole("button", { name: "Changer de locataire", exact: true }).click();
+    expect(await page.getByLabel("Choisir un locataire enregistré", { exact: true }).inputValue()).toBe("autre");
+    expect(await page.evaluate(() => window.__personnesBailEnvois)).toEqual([]);
+  });
+  it("locataire déjà en place : l'adresse du logement est proposée, reprise sur un choix explicite seulement", async () => {
+    await page.getByRole("button", { name: "Choisir un locataire", exact: true }).click();
+    expect(await page.getByRole("button", { name: "Utiliser cette adresse", exact: true }).count()).toBe(0);
+    await page.goto("http://localhost/banc?scenario=en_place");
+    await page.getByRole("button", { name: "Choisir un locataire", exact: true }).click();
+    await page.getByText("Adresse du logement loué", { exact: true }).waitFor();
+    expect(await page.getByLabel("Adresse *", { exact: true }).inputValue()).toBe("");
+    await page.getByRole("button", { name: "Utiliser cette adresse", exact: true }).click();
+    expect(await page.getByLabel("Adresse *", { exact: true }).inputValue()).toBe("9 rue des Acacias");
+    expect(await page.getByLabel("Code postal *", { exact: true }).inputValue()).toBe("69003");
+    expect(await page.getByLabel("Ville *", { exact: true }).inputValue()).toBe("Lyon");
+    await page.getByText(/le locataire y habite déjà/).waitFor();
+    // La création complète (justificatifs) dans « Personnes » revient à cette étape.
+    expect(await page.getByRole("link", { name: "Créer sa fiche complète dans « Personnes »", exact: true }).getAttribute("href"))
+      .toBe("/agence/org/personnes?retourBail=bail&retourEtape=2&role=locataire#creer-fiche");
+    expect(await page.evaluate(() => window.__personnesBailEnvois)).toEqual([]);
+  });
   it("une réponse perdue conserve la saisie et la même clé de création", async () => {
     await page.getByRole("button",{name:"Choisir un locataire",exact:true}).click();
     for(const [label,valeur] of Object.entries({"Nom *":"Test","Prénom *":"Alice","Adresse e-mail *":"alice@example.test","Date de naissance":"1990-01-01","Commune de naissance":"Lyon","Adresse *":"1 rue Test","Code postal *":"69003","Ville *":"Lyon"}))await page.getByLabel(label,{exact:true}).fill(valeur);

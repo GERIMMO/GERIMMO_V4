@@ -6,6 +6,7 @@ import { rolesDePersonne } from "@/lib/roles-personnes";
 import { EchecLecture } from "../documents/echec-lecture";
 import { FormulairePersonne } from "./formulaire-personne";
 import { ListePersonnes, type PersonneListe } from "./liste-personnes";
+import { lireRetourBailPersonne, suiteCreationPersonne } from "@/lib/retour-bail-personne";
 
 // La rubrique comprend aussi les propriétaires : son titre couvre tous les rôles.
 export async function generateMetadata(props: PageProps<"/agence/[orgId]/personnes">) {
@@ -20,6 +21,8 @@ export async function generateMetadata(props: PageProps<"/agence/[orgId]/personn
 export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/personnes">) {
   const { orgId } = await props.params;
   const { supabase, role, user } = await verifierAccesEspace(orgId);
+  // Audit du 01/12/2026 : une fiche créée depuis un bail en préparation y revient (lib/retour-bail-personne.ts).
+  const retourDemande = lireRetourBailPersonne(await props.searchParams);
 
   const aujourdhui = aujourdhuiParis();
   const [
@@ -40,7 +43,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
       .order("nom"),
     supabase
       .from("detentions")
-      .select("person_id, date_fin")
+      .select("person_id, date_fin, lot_id")
       .eq("organization_id", orgId),
     supabase
       .from("mandats")
@@ -49,7 +52,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
       .eq("etat", "actif"),
     supabase
       .from("baux")
-      .select("id, locataire_principal, etat")
+      .select("id, locataire_principal, etat, lot_id")
       .eq("organization_id", orgId),
     supabase
       .from("bail_personnes")
@@ -170,6 +173,15 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     erreurNonLus && "les messages non lus",
   ].filter((q): q is string => Boolean(q));
 
+  // Ce que la fin de la création propose pour un bail : retour d'office au bail d'origine, ou suite proposée.
+  const suiteBail = suiteCreationPersonne({
+    retour: retourDemande,
+    baux: erreurBaux ? null : (baux ?? []) as { id: string; etat: string; lot_id: string | null; locataire_principal: string | null }[],
+    lots: erreurLots ? null : (lots ?? []) as { id: string; nom: string; bien_id: string }[],
+    detentions: erreurDetentions ? null : (detentions ?? []) as { lot_id: string | null; date_fin: string | null }[],
+    aujourdhui,
+  });
+
   return (
     <main className={`mx-auto w-full p-4 sm:p-7 ${parcours.pageCreation}`}>
       <EchecLecture quoi={lecturesManquees} />
@@ -177,7 +189,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
         estProprietaire={role === "proprietaire_direct"}
         nombre={erreurPersonnes ? "nombre indisponible" : `${fiches.length} fiche${fiches.length > 1 ? "s" : ""}`}
         liste={<ListePersonnes orgId={orgId} personnes={fiches} listeIllisible={Boolean(erreurPersonnes)} estBailleurDirect={role === "proprietaire_direct"} />}
-        creation={<FormulairePersonne compteId={user.id} orgId={orgId} lots={lotsRattachables} estBailleurDirect={role === "proprietaire_direct"} />}
+        creation={<FormulairePersonne compteId={user.id} orgId={orgId} lots={lotsRattachables} estBailleurDirect={role === "proprietaire_direct"} suiteBail={suiteBail} />}
       />
     </main>
   );

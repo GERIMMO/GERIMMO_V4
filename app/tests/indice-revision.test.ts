@@ -192,7 +192,10 @@ describe("choix de l'indice dans la série", () => {
 });
 
 describe("action chercherIndiceRevision", () => {
-  const bail = (plus: Ligne = {}): Ligne => ({ id: BAIL, organization_id: ORG, revision_irl: true, irl_trimestre: "T2 2024", irl_valeur: 200.2, date_debut: "2024-07-20", ...plus });
+  // Audit « droit visible » du 01/12/2026 (défaut 1) : l'action lit aussi le code postal du logement (lot → bien) et ne
+  // propose la série nationale qu'en métropole. Ce banc est un logement lyonnais ; les autres zones sont dans
+  // tests/indice-revision-zone.test.ts.
+  const bail = (plus: Ligne = {}): Ligne => ({ id: BAIL, organization_id: ORG, revision_irl: true, irl_trimestre: "T2 2024", irl_valeur: 200.2, date_debut: "2024-07-20", lot: { bien: { postal_code: "69003" } }, ...plus });
   const supabase = (o: { baux?: Ligne[]; revisions?: Ligne[]; erreurBaux?: string; erreurRevisions?: string } = {}) => fauxClient({
     baux: table("baux", o.baux ?? [bail()], o.erreurBaux),
     revisions_loyer: table("revisions_loyer", o.revisions ?? [], o.erreurRevisions),

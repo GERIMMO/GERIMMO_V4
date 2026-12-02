@@ -194,3 +194,23 @@ it("CB-01 : un montant relu sous une autre écriture (« 500.00 ») n’est pas 
  const loyer=new FormData();for(const [k,v] of Object.entries({loyer_hc:"500",charges:"40",depot_garantie:"400",jour_echeance:"1",valeurs_lues:JSON.stringify({loyer_hc:"500.00",charges:"40.00",depot_garantie:"400"})}))loyer.set(k,v);
  expect((await modifierEtapeBail("org","bail","loyer",{},loyer)).succes).toBeTruthy();
 });
+
+// Audit du 01/12/2026 : préparé juste après la création d'une fiche, le parcours s'ouvre en la proposant à l'étape des
+// personnes. L'action ne rattache rien : elle transmet seulement un identifiant bien formé et un rôle connu.
+it("ouvre le parcours avec la fiche créée proposée, sans la rattacher au bail",async()=>{
+ const {insert}=contexteCreation();
+ const form=new FormData();form.set("personne_proposee","11111111-2222-4333-8444-555555555555");form.set("role_propose","locataire");
+ await expect(commencerBail("org","lot","bien",{},form)).rejects.toBe(m.redirection);
+ expect(insert).toHaveBeenCalledExactlyOnceWith({organization_id:"org",lot_id:"lot",type:"nu",etat:"brouillon"});
+ expect(m.redirect).toHaveBeenCalledExactlyOnceWith("/espace/org/baux/nouveau?personne=11111111-2222-4333-8444-555555555555&role=locataire#etape-bail-1");
+});
+
+it.each([
+ {nom:"identifiant mal formé",personne:"../admin",role:"locataire"},
+ {nom:"rôle inconnu",personne:"11111111-2222-4333-8444-555555555555",role:"proprietaire"},
+])("ignore une proposition invalide ($nom)",async({personne,role})=>{
+ contexteCreation();
+ const form=new FormData();form.set("personne_proposee",personne);form.set("role_propose",role);
+ await expect(commencerBail("org","lot","bien",{},form)).rejects.toBe(m.redirection);
+ expect(m.redirect).toHaveBeenCalledExactlyOnceWith("/espace/org/baux/nouveau#etape-bail-1");
+});

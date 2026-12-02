@@ -201,11 +201,19 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
 describe("« Loyers & charges » (agence) : le terme repris au décompte reste compté, il n'est plus à relancer", () => {
   const plans = () => filtresDe(banc.db as BaseSimulee, "plans_apurement");
   async function page(lignes: LigneQuittancement[]) {
-    banc.db = baseSimulee({ plans_apurement: [] }, { rpc: { quittancement_mois: () => ({ data: lignes, error: null }) } });
+    // Audit du 01/12/2026 : le bloc daté « Retards à relancer » relit l'échéancier des baux qui portent un impayé (ici,
+    // le terme du mois, échu le 5 novembre, est l'unique terme de son bail) et les décomptes finalisés.
+    banc.db = baseSimulee({ plans_apurement: [], restitutions: [] }, { rpc: {
+      quittancement_mois: () => ({ data: lignes, error: null }),
+      etat_loyers_bail: ({ p_bail }) => ({
+        data: lignes.filter((l) => l.bail_id === p_bail).map((l) => ({ ...l, periode: "2026-11-01", date_echeance: "2026-11-05" })), error: null,
+      }),
+    } });
     banc.acces = { user: { id: "gerant" }, role: "admin_agence", estProprietaire: false };
     const rendu = await PageLoyers({ params: Promise.resolve({ orgId: ORG }), searchParams: Promise.resolve({}) } as never);
     const html = propre(renderToStaticMarkup(rendu as ReactElement));
-    const carte = html.slice(html.indexOf("Impayés"));
+    // La carte « Impayés » du bas de page est devenue le bloc des retards, au-dessus du tableau (audit du 01/12/2026).
+    const carte = html.match(/<section[^>]*data-retards-a-relancer[^>]*>.*?<\/section>/)?.[0] ?? "";
     return { html, texte: texteDe(html), carte, rangsImpayes: [...carte.matchAll(/<li><a [^>]*?href="([^"]+)"[^>]*>(.*?)<\/a><\/li>/g)].map((m) => ({ href: m[1], texte: texteDe(m[2]) })) };
   }
 
@@ -213,19 +221,23 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
     const { texte, carte, rangsImpayes } = await page([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 0, "impaye"), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
     expect(texte).toContain("Appelé ce mois 1 540,00 €");
     expect(texte).toContain("Couvert sur la période 400,00 € encaissé ou compensé · 1 sur 3 réglé en entier");
-    expect(texte).toContain("Reste dû 1 140,00 € 1 locataire à relancer · dont 640,00 € repris au décompte de départ (1 terme)");
-    expect(rangsImpayes).toEqual([{ href: `/agence/${ORG}/baux/${AUTRE}#loyers`, texte: "Martin Paul Les Ormes · reste 500,00 € Relancer sur le bail →" }]);
+    // Audit du 01/12/2026 : la tuile du mois dit ce qui reste à échoir, sans relance ; le reste dû se ventile (échu de ce
+    // mois, repris au décompte) et le compte des relances est dans le bloc des retards.
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 500,00 € de ce mois déjà échus : voir les retards · 640,00 € repris au décompte de départ (1 terme)");
+    expect(texteDe(carte)).toContain("500,00 € échus et non réglés · 1 locataire à relancer");
+    expect(rangsImpayes).toEqual([{ href: `/agence/${ORG}/baux/${AUTRE}#loyers`, texte: "Martin Paul Les Ormes · 500,00 € échus : novembre 2026 (échéance du 5 novembre 2026) Relancer sur le bail →" }]);
     expect(texteDe(carte)).toContain("640,00 € repris au décompte de départ (1 terme) : ce reste n’est plus réclamé comme loyer");
     // Aucun plan d'apurement n'est lu pour le bail dont le terme est repris au décompte.
     expect(plans().filter((f) => f.col === "bail_id").map((f) => f.val)).toEqual([[AUTRE]]);
   });
 
-  it("seul impayé du mois : « rien à relancer », et l'écran ne dit plus « tout est encaissé »", async () => {
+  it("seul impayé du mois : rien à relancer, et l'écran ne dit plus « tout est encaissé »", async () => {
     const { texte, rangsImpayes, html } = await page([repris(), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
-    expect(texte).toContain("Reste dû 640,00 € rien à relancer · dont 640,00 € repris au décompte de départ (1 terme)");
+    // Audit du 01/12/2026 : tuile « À échoir » (sans relance), et le bloc daté des retards à la place de la carte du bas.
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 640,00 € repris au décompte de départ (1 terme)");
     expect(texte).toContain("1 sur 2 réglé en entier");
     expect(rangsImpayes).toEqual([]);
-    expect(texte).toContain("Aucun impayé à relancer sur novembre 2026.");
+    expect(texte).toContain("Aucun loyer échu ne reste à régler au 30 novembre 2026.");
     expect(texte).not.toContain("tout est encaissé");
     expect(texte).not.toContain("locataire à relancer");
     expect(html).toContain("data-repris-au-decompte");
@@ -236,16 +248,21 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
 
   it("témoin : le même terme, tant que le décompte n'est pas finalisé, est un impayé à relancer", async () => {
     const { texte, rangsImpayes, html } = await page([impayeClos(), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
-    expect(texte).toContain("Reste dû 640,00 € 1 locataire à relancer");
+    // Audit du 01/12/2026 : le compte des relances est dans le bloc daté des retards, plus dans la tuile du mois.
+    expect(texte).toContain("640,00 € échus et non réglés · 1 locataire à relancer");
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 640,00 € de ce mois déjà échus : voir les retards");
     expect(texte).not.toContain("repris au décompte");
     expect(html).not.toContain("data-repris-au-decompte");
-    expect(rangsImpayes).toEqual([{ href: `/agence/${ORG}/baux/${CLOS}#loyers`, texte: "Sortant Camille Les Ormes · reste 640,00 € Relancer sur le bail →" }]);
+    expect(rangsImpayes).toEqual([{ href: `/agence/${ORG}/baux/${CLOS}#loyers`, texte: "Sortant Camille Les Ormes · 640,00 € échus : novembre 2026 (échéance du 5 novembre 2026) Relancer sur le bail →" }]);
   });
 
-  it("sans terme repris, un mois soldé dit toujours « tout est encaissé »", async () => {
+  it("sans terme repris, un mois soldé : aucun retard, rien à échoir", async () => {
     const { texte } = await page([ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
-    expect(texte).toContain("Aucun impayé sur novembre 2026 : tout est encaissé.");
-    expect(texte).toContain("Reste dû 0,00 € rien à relancer");
+    // Audit du 01/12/2026 : « tout est encaissé » (carte du bas, supprimée) — la tuile « Couvert » dit « 1 sur 1 réglé en
+    // entier » et le bloc daté dit qu'aucun loyer échu ne reste à régler.
+    expect(texte).toContain("Aucun loyer échu ne reste à régler au 30 novembre 2026.");
+    expect(texte).toContain("1 sur 1 réglé en entier");
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance");
   });
 });
 

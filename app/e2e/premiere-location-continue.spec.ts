@@ -81,18 +81,44 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await suivant(); await suivant();
   await page.getByRole("button",{name:"Créer la fiche",exact:true}).click();
   await expect(page.getByText("La fiche est créée")).toBeVisible();
-  await page.goto(lot);
-  await page.getByRole("button",{name:"Commencer un bail",exact:true}).first().click();
+  // Audit du 01/12/2026 : le premier bail du logement se prépare depuis la fiche créée, sans repasser par le lot ; la
+  // fiche y est proposée à l'étape des personnes, sans ressaisie ni recherche.
+  await page.getByRole("button",{name:"Préparer son bail",exact:true}).click();
   await page.waitForURL(/\/baux\/[a-f0-9-]{36}/);
   const bail = new URL(page.url()).pathname;
+  // La première étape annonce ce que le PDF et l'activation demanderont, et ce qui est déjà connu.
+  const annonce = page.locator("[data-annonce-bail]");
+  await expect(annonce).toContainText("Pour produire le PDF du bail");
+  await expect(annonce).toContainText("Pour activer le bail");
+  await expect(annonce.locator("summary")).toContainText(/\d+ éléments? déjà connus? sur \d+/);
+  await expect(annonce.locator("li").filter({hasText:"Locataire(s)"})).toContainText("À choisir ou à créer");
+  await expect(annonce.locator("li").filter({hasText:"Logement prêt à louer"})).toContainText("DPE absent ou expiré");
+  await annonce.screenshot({path:info.outputPath("annonce-premier-bail.png")});
+  expect(await debordementHorizontal(page)).toBe(0);
   await page.locator("[name=date_debut]:visible").fill(debut);
   await page.locator("[name=date_conclusion_prevue]:visible").fill(debut);
   await continuer(); await etape(page,"02");
-  await page.getByRole("button",{name:"Choisir un locataire",exact:true}).click();
   const choix=page.locator("#choix-bail-principal");
-  await choix.selectOption({label:await choix.locator("option").filter({hasText:"sam@example.invalid"}).innerText()});
+  await expect(choix.locator("option:checked")).toContainText("sam@example.invalid");
+  await expect(page.getByText("Fiche créée dans « Personnes » : vérifiez-la, puis confirmez.")).toBeVisible();
   await page.getByRole("button",{name:"Utiliser ce locataire",exact:true}).click();
   await expect(choix).toBeHidden();
+  // Partir créer la fiche complète d'un garant dans « Personnes » ramène d'office à cette étape, la fiche proposée.
+  await page.getByRole("button",{name:"Ajouter un garant",exact:true}).click();
+  await page.getByRole("link",{name:"Créer sa fiche complète dans « Personnes »",exact:true}).click();
+  await page.waitForURL(/\/personnes\?retourBail=/);
+  await expect(page.locator("[data-retour-bail]")).toContainText("une fois créée, vous revenez à l’étape « Personnes » du bail");
+  for (const [id,v] of Object.entries({nom:"Rivière",prenom:"Claude",date_naissance:"1962-09-14",commune_naissance:"Lyon"})) await page.locator("#p-"+id).fill(v);
+  await suivant();
+  for (const [id,v] of Object.entries({email:"claude.riviere@example.invalid",address_line1:"3 rue des Tilleuls",postal_code:"69003",city:"Lyon"})) await page.locator("#p-"+id).fill(v);
+  await suivant(); await suivant();
+  await page.getByRole("button",{name:"Créer la fiche",exact:true}).click();
+  await page.waitForURL(url => url.pathname === bail && url.hash === "#etape-bail-2");
+  const garant=page.locator("#choix-bail-garant");
+  await expect(garant.locator("option:checked")).toContainText("claude.riviere@example.invalid");
+  await expect(page.getByLabel("Ce garant couvre",{exact:true}).locator("option:checked")).toContainText("Rivière");
+  await page.getByRole("button",{name:"Ajouter ce garant",exact:true}).click();
+  await expect(page.getByText("Garant ajouté au bail.")).toBeVisible();
   await etape(page,"04");
   for(const [nom,v] of Object.entries({loyer_hc:"600",charges:"40",depot_garantie:"2400",jour_echeance:"1"})) await page.locator("[name="+nom+"]:visible").fill(v);
   await page.locator("[name=precedente_location]:visible").selectOption("premiere");

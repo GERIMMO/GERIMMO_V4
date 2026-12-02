@@ -87,23 +87,28 @@ export function EncadreLectureImpossible({
 //   - puis payé, essai, rien à régler, et enfin à souscrire.
 // Les pages ne l'appellent que si les lectures ont abouti : sur un échec,
 // « À souscrire » serait un mensonge pour qui paie.
+// Audit « concurrent hostile » du 01/12/2026 : quand la souscription en ligne est fermée (pilote gratuit, paiement pas
+// encore ouvert), « À souscrire » invitait à un geste impossible ; la pastille dit alors « Souscription fermée ».
 export function statutAbonnement({
   paye,
   essai,
   ferme,
   enRetard = false,
   rienAPayer = false,
+  souscriptionFermee = false,
 }: {
   paye: boolean;
   essai: boolean;
   ferme: boolean;
   enRetard?: boolean;
   rienAPayer?: boolean;
+  souscriptionFermee?: boolean;
 }): { libelle: string; puce: string } {
   if (ferme) return { libelle: "Lecture seule", puce: "puce-rouge" };
   if (enRetard) return { libelle: "Paiement en retard", puce: "puce-prep" };
   if (paye) return { libelle: "Abonnement actif", puce: "puce-loue" };
   if (essai) return { libelle: "Essai gratuit", puce: "puce-prep" };
   if (rienAPayer) return { libelle: "Rien à régler", puce: "puce-grise" };
+  if (souscriptionFermee) return { libelle: "Souscription fermée", puce: "puce-grise" };
   return { libelle: "À souscrire", puce: "puce-grise" };
 }

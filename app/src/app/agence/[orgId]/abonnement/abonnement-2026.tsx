@@ -43,7 +43,7 @@ import {
   type Periodicite,
 } from "@/lib/tarifs";
 import { EncadreLectureImpossible, EnteteReglages, statutAbonnement } from "../profil/famille-reglages";
-import { baseEspace } from "@/lib/racine-espace";
+import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { FormulaireReprisePremierBien } from "./formulaire-reprise-premier-bien";
 
 type Etat = {
@@ -187,6 +187,11 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
   const motifSouscription = !souscrit && reglages.pret && nouvellesSouscriptionsFermees(garde.ventesOuvertes)
     ? MESSAGE_SOUSCRIPTIONS_FERMEES : motifIndisponible;
   const peutSouscrire = !souscrit && !accesOffert && !motifSouscription && (estAgence || enGestion > 0);
+  // Audit « concurrent hostile » du 01/12/2026 : une agence sans abonnement, souscription fermée, lisait d'abord « À
+  // souscrire », « Souscrire à Gerimmo », un « Récapitulatif avant paiement » et un « Total à payer » ; la fermeture ne
+  // venait qu'en bas. Elle est désormais dite en premier, et le montant n'est plus qu'un tarif indicatif. Même critère
+  // que le formulaire (le public du tarif) : le motif, que le formulaire ne redit plus, n'est jamais perdu.
+  const souscriptionFermeeAgence = publicTarif === "agence" && !souscrit && !accesOffert && Boolean(motifSouscription);
 
   // ── La hausse à présenter : nécessaire (portefeuille au-delà de la capacité)
   // ou demandée (?capacite= pour une agence, ?formule= pour un particulier).
@@ -252,6 +257,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
     essai: enEssai && !souscrit,
     ferme,
     enRetard: paiement.paiement_en_retard,
+    souscriptionFermee: souscriptionFermeeAgence,
   });
   const retour = (cle: string) => (Array.isArray(recherche[cle]) ? recherche[cle]?.[0] : recherche[cle]);
 
@@ -262,6 +268,24 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
           ? "Ce que vous payez, selon vos lots sous mandat, et l'état de votre compte."
           : "Votre formule, vos biens et votre facturation, en un coup d’œil."}
       </EnteteReglages>
+
+      {/* Audit du 01/12/2026 : la fermeture de la souscription, AVANT l'état du compte et avant tout montant. */}
+      {souscriptionFermeeAgence && (
+        <div role="status" className="loc-carte border-l-4 border-l-[var(--warning)]" data-souscription-fermee>
+          <p className="mesure-lecture text-sm">
+            <b className="font-semibold">Souscription en ligne fermée.</b>{" "}
+            <span className="text-muted-foreground">
+              {motifSouscription} Aucun paiement ne peut être lancé depuis cet écran, et rien ne vous est prélevé.
+            </span>
+          </p>
+          <Link
+            href={`/assistance?ecran=${encodeURIComponent(`${racineEspace(estProprietaire)}/[dossier]/abonnement`)}&action=lien&retour=${encodeURIComponent(`${base}/abonnement`)}`}
+            className="lien-discret mt-1 inline-flex min-h-11 items-center text-sm"
+          >
+            Contacter Gerimmo
+          </Link>
+        </div>
+      )}
 
       {accesOffert && <div className="loc-carte" role="status"><h2 className="font-semibold">Votre abonnement est offert</h2><p>Accès jusqu’au {formaterDate(etat.essai_fin!)}. Aucun prélèvement automatique à la fin. Vous pourrez alors choisir de souscrire.</p></div>}
       {cadeaux.filter(c => c.nature === "credit").slice(0,3).map(c => <p key={c.id} className="loc-carte text-sm">Geste commercial : {euros(c.montant_cents)} {c.applique_le ? "crédités pour vos prochaines factures" : "en cours de transmission"}. Vos factures passées restent inchangées.</p>)}
@@ -382,9 +406,11 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
                 : "."}
             </b>{" "}
             <span className="text-muted-foreground">
-              Aucune carte n&apos;est demandée pendant l&apos;essai, et rien ne sera prélevé sans votre accord. À son
-              terme, la saisie se suspend jusqu&apos;à votre souscription ; vos données restent consultables et
-              exportables. Souscrire avant la fin ne raccourcit pas l&apos;essai.
+              {/* Audit du 01/12/2026 : souscription fermée, ni « jusqu'à votre souscription » ni « Souscrire avant la
+                  fin » — un geste que l'écran ne permet pas. */}
+              {souscriptionFermeeAgence
+                ? "Aucune carte n'est demandée pendant l'essai, et rien n'est prélevé. À son terme, la saisie se suspend ; vos données restent consultables et exportables."
+                : "Aucune carte n'est demandée pendant l'essai, et rien ne sera prélevé sans votre accord. À son terme, la saisie se suspend jusqu'à votre souscription ; vos données restent consultables et exportables. Souscrire avant la fin ne raccourcit pas l'essai."}
             </span>
           </p>
         </div>
@@ -568,7 +594,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
       {!souscrit && !accesOffert && (
         <section className={estAgence ? "loc-carte" : styles.choix} aria-labelledby="choisir-abonnement">
           <div className={estAgence ? "entete-carte" : styles.titreSection}>
-            <h2 id="choisir-abonnement">{!estAgence && motifSouscription ? "Votre offre Gerimmo" : ferme ? "Reprendre avec un abonnement" : "Souscrire à Gerimmo"}</h2>
+            <h2 id="choisir-abonnement">{souscriptionFermeeAgence ? "Tarif indicatif" : !estAgence && motifSouscription ? "Votre offre Gerimmo" : ferme ? "Reprendre avec un abonnement" : "Souscrire à Gerimmo"}</h2>
             {!estAgence && <p>Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie.</p>}
           </div>
           {/* Sans médiateur saisi, le paiement d'un particulier est fermé par défaut (lib/garde-souscription.ts) ; si le

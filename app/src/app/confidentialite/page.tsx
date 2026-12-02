@@ -65,7 +65,7 @@ export default async function PageConfidentialite() {
   return (
     <CoquilleLegale
       titre="Confidentialité"
-      chapo="Ce que nous faisons de vos données, et ce que nous n'en faisons pas."
+      chapo="Ce que nous faisons de vos données, et ce que nous n'en faisons pas. Elles sont stockées à Paris (France)."
       chemin="/confidentialite"
       incomplet={indisponible || confidentialiteIncomplete(EDITEUR) || prestatairesIncomplets(prestataires)}
       courriel={contact}

@@ -423,7 +423,13 @@ describe("R02-A5 — préavis réduit du locataire : jamais un mois d'office en 
   it("l'espace du locataire ne promet plus un mois parce que le logement est en zone tendue", () => {
     const page = sansCommentaires(source("src/app/locataire/[orgId]/logement/page.tsx"));
     expect(page).toContain("const preavisMois = bailMeuble ? 1 : 3;");
-    expect(page).toContain("1 mois si votre lettre de congé précise que le logement est en zone tendue et le justifie ; sinon 3 mois");
+    // Audit « droit visible » du 01/12/2026 (défaut 4) : ce test exigeait « 1 mois si votre lettre de congé précise que le
+    // logement est en zone tendue et le justifie ; sinon 3 mois », phrase qui oubliait les autres motifs de l'article 15 I
+    // (« sinon 3 mois » était faux pour une mutation justifiée). L'intention est gardée : en zone tendue, trois mois par
+    // défaut, un mois seulement si la lettre précise et justifie le motif. Rendu vérifié dans tests/rappels-droit-locataire.test.ts.
+    expect(page).toContain("1 mois si votre lettre de congé précise et justifie un motif prévu par la loi");
+    expect(page).toContain('", comme la zone tendue où se trouve votre logement"');
+    expect(page).not.toMatch(/sinon 3 mois|3 mois sinon/);
     const carte = sansCommentaires(source("src/app/locataire/[orgId]/logement/carte-conge.tsx"));
     expect(carte).not.toContain("logement meublé ou zone tendue");
     expect(carte).toContain("sans cela, le préavis reste de 3 mois");

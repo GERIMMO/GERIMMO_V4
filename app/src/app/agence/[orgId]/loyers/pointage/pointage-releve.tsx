@@ -219,6 +219,14 @@ export function PointageReleve({
             aria-label="Relevé de banque (CSV ou OFX)"
             onChange={lire}
           />
+          {/* Audit « concurrent hostile » du 01/12/2026 : pourquoi un fichier plutôt qu'une connexion bancaire, dit près
+              du bouton. Vérifié dans le code : aucune connexion bancaire n'existe dans l'application ; le fichier est lu
+              ici, dans le navigateur (lireReleve, sans appel réseau) ; seules les lignes confirmées partent au serveur. */}
+          <p className="mt-2 text-sm text-muted-foreground" data-pourquoi-fichier>
+            <b className="font-semibold text-foreground">Pourquoi un fichier ?</b> Gerimmo ne se connecte pas à votre
+            banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même
+            téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.
+          </p>
         </div>
         {erreurFichier && <p className="err mt-3 mb-0" role="alert" data-erreur-releve>{erreurFichier}</p>}
         {appels.length === 0 && (

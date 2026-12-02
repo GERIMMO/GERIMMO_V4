@@ -143,4 +143,22 @@ describe.skipIf(!chrome)("Navigation du bail : entrer dans une étape sans l’e
     await page.getByRole("heading",{name:"Le logement",exact:true}).waitFor();
     expect(new URL(page.url()).hash).toBe("#etape-bail-3");
   });
+  // Audit du 01/12/2026 : la première étape annonce ce que le PDF et l'activation demanderont ; chaque manque mène à
+  // l'étape où il se corrige, sans quitter l'assistant. Les autres étapes ne la répètent pas.
+  it("l'annonce n'apparaît qu'à la première étape et ses liens ouvrent l'étape où corriger",async()=>{
+    expect(await page.locator("[data-annonce-bail]").count()).toBe(0);
+    await page.getByRole("button",{name:/Étape 01 Le bail/}).click();
+    await page.getByRole("heading",{name:"Le bail",exact:true}).waitFor();
+    await page.getByText("Ce que ce bail va vous demander",{exact:true}).waitFor();
+    expect(await page.locator("[data-annonce-bail] h4").allTextContents()).toEqual(["Pour produire le PDF du bail","Pour activer le bail"]);
+    await page.getByRole("link",{name:/Surface manquante/}).click();
+    await page.getByRole("heading",{name:"Le logement",exact:true}).waitFor();
+    expect(new URL(page.url()).hash).toBe("#etape-bail-3");
+    expect(await page.locator("[data-annonce-bail]").count()).toBe(0);
+    // Sur mobile, l'annonce tient dans la largeur de l'écran.
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.getByRole("button",{name:/Étape 01 Le bail/}).click();
+    const boite = await page.locator("[data-annonce-bail]").boundingBox();
+    expect(boite && boite.x >= 0 && boite.x + boite.width <= 390).toBe(true);
+  });
 });

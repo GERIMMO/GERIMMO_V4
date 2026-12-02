@@ -5,6 +5,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import type { InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
+import { CONDITION_PREAVIS_REDUIT, DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
+import { MotifsPreavisReduit } from "../motifs-preavis-reduit";
 
 export const metadata = { title: "Questions fréquentes" };
 
@@ -57,8 +59,10 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
     },
     {
       question: "Comment récupérer mon dépôt de garantie ?",
-      reponse:
-        "Il vous est restitué sous 1 mois après un état des lieux de sortie conforme à l'entrée (2 mois sinon ; toute retenue doit être justifiée, pièces à l'appui). L'usure normale du logement ne peut pas vous être facturée.",
+      // Audit « droit visible » du 01/12/2026 (défaut 3) : « sous 1 mois après un état des lieux de sortie conforme »
+      // faisait partir le délai de l'état des lieux ; il court à compter de la remise des clés (art. 22), l'état des
+      // lieux n'en fixe que la durée. Formulation commune : lib/rappels-droit-locataire.
+      reponse: `Il vous est restitué ${DELAI_RESTITUTION_DEPOT}. Toute retenue doit être justifiée, pièces à l'appui. L'usure normale du logement ne peut pas vous être facturée.`,
     },
     {
       question: "Comment donner mon congé ?",
@@ -67,10 +71,14 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
           Par lettre recommandée avec accusé de réception adressée à votre{" "}
           {qui} — c&apos;est elle qui fait courir le préavis, à sa réception effective par le destinataire. Un recommandé non retiré ne fait pas courir ce délai. Prévenez-le d&apos;abord depuis {rubrique("logement", "Mon logement")}{" "}
           (deux minutes) : il attendra votre courrier et confirmera votre date de
-          fin de bail. Préavis : 1 mois en meublé, 3 mois sinon —
-          ramené à 1 mois pour certaines situations (logement en zone tendue, mutation, perte d&apos;emploi,
-          RSA ou AAH, état de santé, violences conjugales…), à condition de préciser le motif dans
-          votre lettre et d&apos;y joindre le justificatif.
+          fin de bail.
+          {/* Audit « droit visible » du 01/12/2026 (défaut 4) : la liste d'avant était partielle (ni premier emploi,
+              ni nouvel emploi après une perte d'emploi, ni logement social). Les six cas de l'article 15 I et sa
+              condition, communs à « Mon logement » et à la carte du congé. */}
+          {" "}Préavis : 1 mois pour un logement meublé. Pour un logement loué vide, 3 mois, ramené à 1 mois dans les
+          cas suivants :
+          <MotifsPreavisReduit className="my-1.5" />
+          {CONDITION_PREAVIS_REDUIT}
         </>
       ),
     },
@@ -123,7 +131,8 @@ export default async function PageFaqLocataire(props: PageProps<"/locataire/[org
             >
               <details>
                 <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-[var(--encre)]">{question}</summary>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{reponse}</p>
+                {/* Une division, plus un paragraphe : la réponse sur le congé contient une liste (01/12/2026). */}
+                <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{reponse}</div>
               </details>
             </li>
           ))}

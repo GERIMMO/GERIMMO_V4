@@ -288,8 +288,12 @@ export async function assemblerComplementGestion(code: typeof CODES_COMPLEMENTS_
       const phrasePeriode = periode && periodeCertaine
         ? `<p>Période d’occupation sur l’exercice : du ${formaterDateFr(periode.debut)} au ${formaterDateFr(periode.fin)}, soit ${periode.jours}\u00a0jours sur ${periode.joursAnnee}.${r.quote_part_colocation != null ? "" : " Les charges réelles ci-dessus sont la part des charges récupérables de l’exercice ramenée à ces jours d’occupation."}</p>`
         : "";
-      contenu = `${section(`Charges de l’exercice ${texte(r.annee)}`)}${lignesTableau(f,[r],[["Provisions versées","provisions","montant"],["Charges réelles","charges_reelles","montant"],["Écart enregistré","ecart","montant"]])}
-        <p>${libelleSoldeRegularisation(montant(r.ecart))}.</p>${
+      // Audit « droit visible » du 01/12/2026 (défaut 2) : `provisions` est la somme des provisions APPELÉES sur l'exercice
+      // (provisions_charges_annee : appels_loyer.charges), réglées ou non. « Provisions versées » affirmait payé un terme
+      // resté impayé. Libellé et phrase alignés sur le décompte guidé par les fournitures (lib/regularisation-fournitures.ts).
+      contenu = `${section(`Charges de l’exercice ${texte(r.annee)}`)}${lignesTableau(f,[r],[["Provisions appelées sur l’exercice","provisions","montant"],["Charges réelles","charges_reelles","montant"],["Écart enregistré","ecart","montant"]])}
+        <p>${libelleSoldeRegularisation(montant(r.ecart))}.</p>
+        <p>Les provisions appelées sont celles des termes de l’exercice, réglés ou non. Les éventuels loyers ou provisions impayés restent suivis séparément dans le compte locataire.</p>${
           // Audit gestion du 29/09 : quote-part d'un contrat individuel de
           // colocation, et régularisation tardive (art. 23 loi 89-462).
           r.quote_part_colocation != null

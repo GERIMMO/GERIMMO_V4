@@ -15,6 +15,10 @@ import { archiveSignee, signatureDuBail } from "@/lib/presentation-signatures";
 import { FinaliserParcoursBail } from "./finaliser-parcours-bail";
 import { EtapePersonnesBail } from "./etape-personnes-bail";
 import { AssistantBail } from "./assistant-bail";
+import { AnnonceDossierBail } from "./annonce-dossier-bail";
+import { logementPretPourBail } from "@/lib/annonce-dossier-bail";
+import { lireRecapitulatifPiecesBail } from "@/lib/recapitulatif-pieces-bail";
+import { lirePersonneProposee } from "@/lib/retour-bail-personne";
 import { verifierDossierBail } from "./verifier-dossier";
 import Link from "next/link";
 import { ChambresLogement } from "../../parc/[bienId]/lots/[lotId]/chambres-logement";
@@ -1223,6 +1227,28 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       {conservation && <CarteConservationBail conservation={conservation.error ? null : conservation.data} erreur={conservation.error ? (conservation.error.code === "42501" ? "acces" : "lecture") : undefined} orgId={orgId} bailId={bailId} base={base} />}
 
       </RubriqueDossier>);
+  // Audit du 01/12/2026 : la première étape annonce ce que le PDF et l'activation demanderont. Les pièces sont lues une
+  // fois, pour l'annonce et le récapitulatif ; les blocages sont ceux que la base applique au dépôt du contrat signé
+  // (bail_blocages_mise_en_location, ou ceux du lot tant que cette fonction manque — même repli que l'action de dépôt).
+  const annonceBail = assistantBailAffiche ? await (async () => {
+    const [pieces, duBail] = await Promise.all([
+      lireRecapitulatifPiecesBail(supabase, { orgId, bailId, estProprietaire }),
+      supabase.rpc("bail_blocages_mise_en_location", { p_bail: bailId }),
+    ]);
+    const duLot = !duBail.error && Array.isArray(duBail.data) ? null : await supabase.rpc("lot_blocages_location", { p_lot: bail.lot_id });
+    const causes = duLot ? (duLot.error ? null : duLot.data) : duBail.data;
+    const blocages = Array.isArray(causes) ? (causes as unknown[]).filter((c): c is string => typeof c === "string") : null;
+    return {
+      pieces,
+      activation: {
+        mentions,
+        logement: lot && blocages ? { pret: logementPretPourBail({ etatLot: lot.etat, chambre: Boolean(bail.chambre_id), dejaEnCours, blocages }), dejaEnCours, blocages } : null,
+        logementHref: lot ? `${base}/parc/${lot.bien_id}/lots/${lot.id}#statut-lot` : undefined,
+      },
+    };
+  })() : null;
+  // Retour de la création d'une fiche dans « Personnes » : la personne à proposer à l'étape des personnes.
+  const personneProposee = lirePersonneProposee(await props.searchParams);
   return (
     <main className={`${styles.page} dossier-bail mx-auto w-full max-w-6xl space-y-[1.125rem] p-4 sm:p-7`}>
       <Link href={lot ? `${base}/parc/${lot.bien_id}/lots/${lot.id}` : `${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {lot?.nom ?? (estProprietaire ? "Biens & locations" : "Parc")}</Link>
@@ -1356,14 +1382,17 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       ]} /> : bail.etat === "brouillon" ? <AssistantBail
         formulaire={<FormulaireParcoursBail lienChambres={lot?lienLotDepuisBail(orgId,lot.bien_id,bail.lot_id,bailId,"equipements",1,racineEspace(estProprietaire)):undefined} surfaceHabitable={lot?.surface_m2} orgId={orgId} bailId={bailId} defauts={bail} bailPrecedent={bailPrecedent} sorties={sorties} agence={agence} meuble={Boolean(lot?.meuble)} chambres={chambres ?? []} />}
         orgId={orgId} bailId={bailId} controleInitial={await verifierDossierBail(orgId, bailId)}
+        annonce={annonceBail && <AnnonceDossierBail orgId={orgId} pieces={annonceBail.pieces} activation={annonceBail.activation} locataireDesigne={Boolean(bail.locataire_principal)}
+          meuble={bail.type === "meuble" || (bail.type === "colocation" && lot?.meuble === true)} />}
         contenus={[
           null,
-          <EtapePersonnesBail key="personnes" orgId={orgId} bailId={bailId} lotId={bail.lot_id} principalId={bail.locataire_principal} colocation={bail.type === "colocation" && !bail.chambre_id} epouxPacs={epouxPacs} />,
+          <EtapePersonnesBail key="personnes" orgId={orgId} bailId={bailId} lotId={bail.lot_id} principalId={bail.locataire_principal} colocation={bail.type === "colocation" && !bail.chambre_id} epouxPacs={epouxPacs}
+            proposee={personneProposee} locataireEnPlace={dejaEnCours} />,
           <CompleterSurPlace key="logement" orgId={orgId} bailId={bailId} lotId={bail.lot_id} individuel={Boolean(bail.chambre_id)} />,
           bail.chambre_id && lot ? <div key="plafond" id="loyer-plafond-colocation"><ChambresLogement orgId={orgId} lotId={bail.lot_id} bienId={lot.bien_id} chambres={[]} plafond={lot.colocation_loyer_reference} mode="plafond" /></div> : null,
           lot ? <DocumentsParcoursBail key="documents" orgId={orgId} bailId={bailId} lotId={bail.lot_id} bienId={lot.bien_id} copropriete={premier(lot.bien)?.copropriete ?? null} reglementId={bail.reglement_copropriete} annexes={annexesContrat} dateDebut={bail.date_debut} edlEntree={(edls ?? []).find(e => e.type === "entree") ?? null} erreurEdl={Boolean(erreurEdls)} /> : <p key="documents">Le logement est indisponible.</p>,
           null,
-          <div key="recapitulatif" className="space-y-4"><AvertissementsLoyer avertissements={avertissementsCoherenceLoyer(bail, lot?.surface_m2)} /><RecapitulatifParcoursBail orgId={orgId} lotId={bail.lot_id} bailId={bailId} bail={bail} estProprietaire={estProprietaire} erreurPersonnes={Boolean(erreurLocataire || erreurPersonnes || erreurBailPersonnes)}
+          <div key="recapitulatif" className="space-y-4"><AvertissementsLoyer avertissements={avertissementsCoherenceLoyer(bail, lot?.surface_m2)} /><RecapitulatifParcoursBail orgId={orgId} lotId={bail.lot_id} bailId={bailId} bail={bail} estProprietaire={estProprietaire} erreurPersonnes={Boolean(erreurLocataire || erreurPersonnes || erreurBailPersonnes)} piecesLues={annonceBail?.pieces}
             personnes={[...(locataire ? [{nom:nomComplet(locataire),role:"Locataire principal"}]:[]),...lignesColoc.filter(p=>!p.date_depart).map(p=>({nom:p.person_nom,role:p.role === "garant"?"Garant":"Colocataire"}))]}
             documents={null}
             signature={<FinaliserParcoursBail recapitulatifStructure key={JSON.stringify([bail,lignesColoc,inventaire])} orgId={orgId} bailId={bailId}

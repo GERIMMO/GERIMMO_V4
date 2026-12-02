@@ -20,7 +20,9 @@ const fiche=async()=>renderToStaticMarkup(await Page({params:Promise.resolve({or
 
 describe("UX 12A — présentation commerciale sans invention",()=>{
  it.each([
-  ["essai",{status:"essai",stripe_statut:null,montant_periode_cents:null,formule:null,essai_fin:"2026-12-01",periode_fin:null},"Essai gratuit"],
+  // La fiche lit la date du jour réelle (la liste, le 18/11/2026) : une fin d'essai écrite en dur (01/12/2026) rendait la
+  // fiche « Essai terminé » dès le 02/12/2026. La fin d'essai suit le jour du test, toujours après les deux dates.
+  ["essai",{status:"essai",stripe_statut:null,montant_periode_cents:null,formule:null,essai_fin:new Date(Date.now()+60*86400000).toISOString().slice(0,10),periode_fin:null},"Essai gratuit"],
   ["actif",{},"Abonnement actif"],
   ["attente",{stripe_statut:"incomplete"},"Paiement en attente"],
   ["impayé",{stripe_statut:"unpaid",paiement_en_defaut_depuis:"2026-11-01"},"Impayé"],

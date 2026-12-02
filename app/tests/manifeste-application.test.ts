@@ -30,4 +30,11 @@ describe("manifeste de l'application", () => {
       expect(taillePng(icone.src)).toEqual([l, h]);
     }
   });
+  // Constaté en production le 02/12/2026 : /manifest.webmanifest répondait 307 vers /connexion, faute d'être déclaré
+  // public dans le proxy. Le navigateur ne pouvait pas lire le manifeste.
+  it("est public dans le proxy, comme robots.txt et le plan du site", () => {
+    const proxy = readFileSync(join(process.cwd(), "src/proxy.ts"), "utf8");
+    const liste = proxy.slice(proxy.indexOf("const PUBLIC_PATHS"), proxy.indexOf("const REDIRECT_SI_CONNECTE"));
+    expect([...liste.matchAll(/"(\/[^"]*)"/g)].map((m) => m[1])).toContain("/manifest.webmanifest");
+  });
 });

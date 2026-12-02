@@ -17,6 +17,13 @@ export function BilanConservationContacts() {
     {bilan?.erreur && <p role="alert" className="err">{bilan.erreur}</p>}
     {bilan?.categories && <div role="status" className="space-y-3 text-sm">
       <p><strong>Aucune suppression.</strong> {bilan.preuves_protegees} pièce(s) de signature protégée(s) tant que le bail qu’elles prouvent n’est pas arrivé au terme de sa conservation.</p>
+      <p>{bilan.hors_bilan === null || bilan.hors_bilan === undefined
+        ? `Ce bilan compte ${bilan.categories.length} catégorie(s). Le catalogue n’a pas pu être relu : l’écart éventuel avec « Durées de conservation » n’est pas expliqué ici.`
+        : bilan.hors_bilan.length === 0
+          ? `Ce bilan compte les ${bilan.categories.length} catégories du catalogue.`
+          : `Ce bilan compte ${bilan.categories.length} catégories sur les ${bilan.categories.length + bilan.hors_bilan.length} du catalogue. Les ${bilan.hors_bilan.length} autres sont des registres techniques (journal technique, planificateur, équipes et relais) : ils ne sont pas comptés ici, et leur nettoyage s’applique chaque nuit selon la durée du catalogue.`}</p>
+      {bilan.hors_bilan && bilan.hors_bilan.length > 0 && <details><summary className="cursor-pointer">Voir les registres techniques non comptés</summary>
+        <ul className="mt-2 list-disc pl-5">{bilan.hors_bilan.map(h => <li key={h.categorie}>{h.libelle}</li>)}</ul></details>}
       <ul className="divide-y">{bilan.categories.map(c => <li className="py-2" key={c.categorie}><strong>{c.libelle}</strong> · {c.echus === null ? "nombre non calculé" : `${c.echus} arrivé(s) à échéance`} · durée : {c.duree_mois} mois
         <p className="text-muted-foreground">{c.echus === null ? "Nettoyage pas encore écrit dans le code : rien n’est supprimé" : c.actif ? "Nettoyage programmé selon le catalogue" : "Nettoyage désactivé — durée préparée, à valider avant activation"}</p></li>)}</ul>
     </div>}

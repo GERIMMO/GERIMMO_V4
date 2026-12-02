@@ -18,7 +18,7 @@ import { verifierAccesEspaceLocataire } from "@/lib/espace";
 import { ConsultationDocument } from "../consultation-document";
 import { FormulaireAttestation } from "../formulaire-attestation";
 import { SignaturesElectroniques, type SignatureLocataire } from "./signatures-electroniques";
-import { DepotPiece, type DemandePiece } from "./depot-piece";
+import { DemandesPieces, type DemandePiece } from "./depot-piece";
 import { aEchoue, LectureImpossible, PanneLecture } from "../panne-lecture";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
@@ -169,21 +169,8 @@ export default async function PageDocumentsLocataire(
         rubriques={[
           ...(peutDeposer ? [{ id: "documents-a-transmettre", titre: "À transmettre", contenu: <>
       {/* Les pièces que votre gestionnaire attend (RM-0b.2.5) */}
-      {demandes.length > 0 && (
-        <div className="loc-carte">
-          <div className="entete-carte !mb-0">
-            <h2 className="titre-carte text-base font-medium">
-              {demandes.length > 1 ? "Des pièces vous sont demandées" : "Une pièce vous est demandée"}
-            </h2>
-            <span className="loc-tag ambre">à déposer</span>
-          </div>
-          <div className="divide-y divide-border">
-            {demandes.map((d) => (
-              <DepotPiece key={d.id} orgId={orgId} demande={d} interlocuteur={qui} />
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Toujours montée (même sans demande) : elle garde l'accusé d'un dépôt fait ici après le rafraîchissement (02/12). */}
+      <DemandesPieces orgId={orgId} demandes={demandes} interlocuteur={qui} />
 
       {/* L'obligation annuelle d'abord : l'assurance, avec le dépôt sur place.
           id="assurance" : les lignes d'assurance de l'accueil pointent sur

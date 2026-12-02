@@ -14,7 +14,7 @@ vi.mock("@/lib/quittance-conforme", () => ({
   disponibilitesQuittances: async () => ({ "q-sept": "disponible", "q-oct": "en_preparation" }),
 }));
 vi.mock("@/app/locataire/[orgId]/formulaire-attestation", () => ({ FormulaireAttestation: () => null }));
-vi.mock("@/app/locataire/[orgId]/documents/depot-piece", () => ({ DepotPiece: () => null }));
+vi.mock("@/app/locataire/[orgId]/documents/depot-piece", () => ({ DepotPiece: () => null, DemandesPieces: () => null }));
 vi.mock("@/components/fenetre-lot", () => ({ FenetreLotProvider: ({ children }: { children: unknown }) => children, BoutonLot: () => null }));
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspaceLocataire: async () => ({

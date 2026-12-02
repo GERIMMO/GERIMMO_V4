@@ -21,12 +21,17 @@ export const CODES_COMPLEMENTS_GESTION = ["regularisation_charges", "decompte_ch
 
 // Sens du solde d'une régularisation (audit métier du 27/09, BLOQUANT).
 // La base enregistre `ecart = provisions − charges réelles` (regulariser_charges) :
-// un écart POSITIF est un trop-perçu qui revient au locataire, un écart
+// un écart POSITIF est un solde qui revient au locataire, un écart
 // NÉGATIF un complément qu'il doit. Le PDF disait l'inverse (« Solde à
 // régler » pour un trop-perçu). Wiki « Régularisation des charges » : le solde
 // se fait dans le bon sens, remboursement ou complément.
+//
+// Audit « concurrent hostile » du 02/12/2026 (complément de Codex) : « Trop-perçu » affirmait un paiement que rien
+// n'atteste — l'écart compare les provisions APPELÉES aux charges réelles, réglées ou non (un dossier sans aucun
+// encaissement imprimait « Trop-perçu en faveur du locataire : 55,00 € »). Même mot que le décompte guidé par les
+// fournitures (lib/regularisation-fournitures.ts) : « Solde en faveur du locataire ».
 export function libelleSoldeRegularisation(ecart: number): string {
-  if (ecart > 0) return `Trop-perçu en faveur du locataire : ${eur(ecart)}`;
+  if (ecart > 0) return `Solde en faveur du locataire : ${eur(ecart)}`;
   if (ecart < 0) return `Complément à régler par le locataire : ${eur(-ecart)}`;
   return "Charges équilibrées : aucun solde";
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { deposerMaPiece, type EtatPieceDemandee } from "@/app/actions/pieces-demandees";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
@@ -19,9 +20,15 @@ export type DemandePiece = {
 // Une pièce réclamée par le gestionnaire : la ligne porte son dépôt —
 // choisir le fichier, envoyer, c'est réglé (RM-0b.2.5).
 // Lot 47 : `interlocuteur` — « gestionnaire » dans un espace d'agence, « bailleur » chez un propriétaire.
-export function DepotPiece({ orgId, demande, interlocuteur }: { orgId: string; demande: DemandePiece; interlocuteur: InterlocuteurLocataire }) {
+export function DepotPiece({ orgId, demande, interlocuteur, surDepot }: { orgId: string; demande: DemandePiece; interlocuteur: InterlocuteurLocataire; surDepot?: (demande: DemandePiece) => void }) {
   const [etat, action] = useActionState<EtatPieceDemandee, FormData>(
-    deposerMaPiece.bind(null, orgId, demande.id),
+    async (precedent, donnees) => {
+      const retour = await deposerMaPiece(orgId, demande.id, precedent, donnees);
+      // Dans la même transition que le rafraîchissement de la page : la liste qui garde l'accusé l'apprend avant que
+      // cette ligne disparaisse (la demande satisfaite n'est plus relue par la page).
+      if (retour.succes) surDepot?.(demande);
+      return retour;
+    },
     {}
   );
 
@@ -65,5 +72,50 @@ export function DepotPiece({ orgId, demande, interlocuteur }: { orgId: string; d
         </p>
       )}
     </form>
+  );
+}
+
+/** Ce que la carte des pièces demandées affiche : les demandes encore attendues, et les dépôts faits sur cet écran. */
+export function etatDemandesPieces(demandes: DemandePiece[], deposees: DemandePiece[]) {
+  const ids = new Set(deposees.map((d) => d.id));
+  const enAttente = demandes.filter((d) => !ids.has(d.id));
+  const titre = enAttente.length > 1
+    ? "Des pièces vous sont demandées"
+    : enAttente.length === 1
+      ? "Une pièce vous est demandée"
+      : deposees.length > 1 ? "Pièces déposées" : "Pièce déposée";
+  return { enAttente, deposees, titre, aDeposer: enAttente.length > 0, vide: enAttente.length === 0 && deposees.length === 0 };
+}
+
+/**
+ * La carte « Des pièces vous sont demandées » (audit « concurrent hostile » du 02/12/2026, complément de Codex) :
+ * après un dépôt, la page se rafraîchit et ne relit plus la demande satisfaite ; la ligne qui portait l'accusé
+ * « ✓ Déposée » disparaissait avec elle — et la carte entière quand c'était la dernière —, laissant le locataire sans
+ * preuve que son envoi avait abouti (la pièce était pourtant enregistrée). La carte garde désormais, pour la durée de
+ * l'écran, l'accusé de chaque dépôt fait ici ; « Mes fichiers » le retrouve après un rechargement.
+ */
+export function DemandesPieces({ orgId, demandes, interlocuteur }: { orgId: string; demandes: DemandePiece[]; interlocuteur: InterlocuteurLocataire }) {
+  const [deposees, setDeposees] = useState<DemandePiece[]>([]);
+  const etat = etatDemandesPieces(demandes, deposees);
+  if (etat.vide) return null;
+  return (
+    <div className="loc-carte">
+      <div className="entete-carte !mb-0">
+        <h2 className="titre-carte text-base font-medium">{etat.titre}</h2>
+        {etat.aDeposer ? <span className="loc-tag ambre">à déposer</span> : <span className="loc-tag vert">transmise{deposees.length > 1 ? "s" : ""}</span>}
+      </div>
+      <div className="divide-y divide-border">
+        {etat.enAttente.map((d) => (
+          <DepotPiece key={d.id} orgId={orgId} demande={d} interlocuteur={interlocuteur}
+            surDepot={(depose) => setDeposees((avant) => (avant.some((x) => x.id === depose.id) ? avant : [...avant, depose]))} />
+        ))}
+        {etat.deposees.map((d) => (
+          <div key={`depose-${d.id}`} role="status" className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
+            <span className="min-w-0 flex-1"><b className="font-medium">{d.libelle}</b></span>
+            <span className="loc-tag vert">✓ Déposée — votre {interlocuteur} est notifié</span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -9024,3 +9024,14 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   base neuve à 587 migrations : 507 tests verts. Aucune migration.
 - Restent au dirigeant : médiateur de la consommation, recherche INPI sur le nom, adresse de contact sur le domaine,
   premiers avis, retrait des deux articles hors sujet du journal, adresse de la Page Facebook pour le pied de page.
+
+## [2026-12-02] deploy | Corrections de l'audit « concurrent hostile » en production (`main` `d091f74`)
+
+- PR #392 fusionnée ; publication contrôlée n° 33 (run 46864664345) `publiee_verifiee` ; `/api/sante` : `d091f74` ;
+  aucune erreur Vercel sur l'heure ; recette n° 68 (run 46865866714) : 68 sur 68, purge vérifiée. Aucune migration.
+- Constaté après la publication : `/manifest.webmanifest` redirigé vers `/connexion` (chemin absent des chemins
+  publics du proxy) ; corrigé dans la PR #393.
+- PR #393 (suite : solde du décompte, accusé de dépôt, onglets de la console, bilan de conservation, manifeste public)
+  fusionnée (`9cd50e69`), publication à suivre.
+- PR #384, #385, #387 de Codex relues (essai commun sur une base neuve à 588 migrations : 147 tests verts), réunies
+  dans une PR de Claude avec leurs commits. Décisions : `DECISIONS-2026-11-24.md`.

@@ -58,6 +58,9 @@ const PUBLIC_PATHS = [
   // ni les règles ni le plan du site.
   "/robots.txt",
   "/sitemap.xml",
+  // Le manifeste d'application (src/app/manifest.ts, 01/12/2026) : sans session, il était redirigé vers /connexion
+  // (constaté en production le 02/12) et le navigateur ne pouvait pas proposer d'installer Gerimmo.
+  "/manifest.webmanifest",
 ];
 const REDIRECT_SI_CONNECTE = ["/connexion", "/inscription", "/mot-de-passe-oublie"];
 

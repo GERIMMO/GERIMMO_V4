@@ -9035,3 +9035,13 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   fusionnée (`9cd50e69`), publication à suivre.
 - PR #384, #385, #387 de Codex relues (essai commun sur une base neuve à 588 migrations : 147 tests verts), réunies
   dans une PR de Claude avec leurs commits. Décisions : `DECISIONS-2026-11-24.md`.
+
+## [2026-12-02] deploy | Suite de l'audit (PR #393) et corrections de Codex (PR #394) en production (`main` `10acdd4`)
+
+- PR #393 (sans migration) : publication contrôlée n° 34 (run 46884081749) `publiee_verifiee` ; `/manifest.webmanifest`
+  servi (200, `application/manifest+json`) ; recette n° 69 (run 46886666548) : 68 sur 68, purge vérifiée.
+- PR #394 (corrections de Codex #384, #385, #387 réunies, commits conservés) : migration `20261201195435` simulée
+  (run 46893829289), sauvegarde (run 46894527205), appliquée (run 46895409162, `COMMIT`) ; publication contrôlée n° 35
+  (run 46896436944) `publiee_verifiee` ; `/api/sante` : `10acdd4`, base OK ; recette n° 70 (run 46899556909) : 68 sur
+  68, purge vérifiée ; aucune erreur d'exécution Vercel sur deux heures.
+- Les PR #384, #385 et #387 de Codex sont devenues sans objet (contenu publié par la #394) : à fermer.

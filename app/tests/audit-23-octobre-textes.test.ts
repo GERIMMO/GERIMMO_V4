@@ -19,7 +19,10 @@ describe("tarifs : disponibilité de la signature électronique", () => {
   });
   it("nomme les circuits ouverts et ne promet pas un volume illimité", () => {
     for (const circuit of ["du bail", "cautionnement", "acceptation des devis"]) expect(page).toContain(circuit);
-    expect(page).toContain("n&apos;est pas illimitée");
+    // Audit « concurrent hostile » du 01/12/2026 : « Elle n'est pas illimitée… peut être momentanément suspendue » se
+    // lisait comme une signature rationnée. Les mêmes réserves restent, dites comme dans les conditions générales.
+    expect(page).toContain("dans la limite d&apos;un volume mensuel commun à l&apos;ensemble des clients");
+    expect(page).toContain("momentanément indisponible");
     expect(page).not.toMatch(/signatures? illimitée|SMS illimités|gratuite?s?\b.*signature/i);
   });
 });
@@ -58,7 +61,7 @@ describe("tarifs : la signature électronique est rangée dans l'abonnement", ()
     }
     expect(inclus).toContain("code envoyé par SMS à chaque signataire");
     expect(inclus).toContain("sans supplément pour vous ni pour les signataires");
-    expect(inclus).toContain("Elle n'est pas illimitée : elle dépend d'un volume mensuel commun et peut être momentanément suspendue.");
+    expect(inclus).toContain("dans la limite d'un volume mensuel commun à l'ensemble des clients (conditions générales) ; si elle est momentanément indisponible, l'écran vous le dit.");
     expect(inclus).not.toMatch(/gratuit|illimitées?\s*(?:[.,;]|$)|à volonté/i);
     // L'article précède « Ce qui n'est pas dans l'abonnement ».
     const titres = [...tous.keys()];

@@ -9002,3 +9002,25 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   (IRL national proposé pour tout bail, « Provisions versées », délai du dépôt et préavis affichés au locataire).
 - Synthèse : `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md`. Ordre proposé : médiateur et nom (dirigeant), lot
   « droit visible » (3 à 4 j), lot « confiance et clarté » (2 à 3 j), puis ergonomie. Rien n'est corrigé ni fusionné.
+
+## [2026-12-02] dev | Corrections de l'audit « concurrent hostile » (branche de travail, non fusionnées)
+
+- Demande du dirigeant : « Ouvre une pr et fusionne la puis corrige tout ». PR #389 (`ws` 8.23.1 et rapports)
+  fusionnée (`main` `dcb679e5`).
+- Droit visible (agent, relu) : IRL jamais national hors métropole ou sans code postal lisible (aucun bien concerné en
+  production, 15 biens lus le 02/12) ; « provisions appelées » au lieu de « versées » ; délai du dépôt à compter de la
+  remise des clés ; les six motifs de préavis réduit (art. 15 I, dont violences) ; exception à la majoration de retard
+  (art. 22). Sources lues sur Légifrance et service-public.fr le 01/12.
+- Écrans (agent) : loyers de l'agence (« À échoir » séparé d'un bloc daté « Retards à relancer ») ; abonnement de
+  l'agence fermé dit en premier, tarif indicatif ; « Mes demandes » propre au logement quitté ; pourquoi un relevé
+  dans le pointage.
+- Premier bail (agent) : annonce de ce que le bail demandera dès l'étape 1 ; retour au bail après la fiche d'une
+  personne, personne présélectionnée.
+- Site public (Claude) : image cassée du journal, « rapports de gestion » retiré de la connexion, exemple de
+  prélèvement daté du jour, signature électronique sans ton alarmant (mêmes réserves), « Vos données restent les
+  vôtres », données à Paris en tête des mentions et de la confidentialité, application installable (manifeste).
+- Vérifications : types et lint sans erreur ; suite sans base 12 931 tests verts (échecs restants : fichiers qui
+  exigent une base ou un navigateur, puis 2 tests de texte mis à jour) ; 31 fichiers ciblés et liés à la base sur une
+  base neuve à 587 migrations : 507 tests verts. Aucune migration.
+- Restent au dirigeant : médiateur de la consommation, recherche INPI sur le nom, adresse de contact sur le domaine,
+  premiers avis, retrait des deux articles hors sujet du journal, adresse de la Page Facebook pour le pied de page.

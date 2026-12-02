@@ -20,8 +20,7 @@ import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 
 export const metadata = { title: "Mes paiements" };
 
-// « Mes paiements » (maquette v10) : la prochaine échéance, les douze
-// derniers mois en pastilles, les quittances, et les charges expliquées.
+// « Mes paiements » : la situation du loyer, les documents et l’historique.
 export default async function PagePaiementsLocataire(
   props: PageProps<"/locataire/[orgId]/loyers">
 ) {
@@ -128,8 +127,8 @@ export default async function PagePaiementsLocataire(
   const promesseQuittance: "en-preparation" | "disponible" | "en-principe" =
     documentEnPreparation || (emetteurLu && manquantsEmetteurQuittance(emetteurLu).length > 0) ? "en-preparation"
       : emetteurLu ? "disponible" : "en-principe";
-  const sommesEchues = lignesLoyer.filter(termeLocataireARegler);
-  const soldeEchu = soldeDesTermesLocataire(lignesLoyer);
+  const echeancesNonSoldees = lignesLoyer.filter(termeLocataireARegler);
+  const soldeHistorique = soldeDesTermesLocataire(lignesLoyer);
   const soldeAVerifier = soldeDesTermesLocataire(lignesLoyer, termeSolidariteAVerifier);
   const solidariteIncertaine = lignesLoyer.some(termeSolidariteAVerifier);
   const bail = ((bauxRows ?? []) as BailLocataire[])[0];
@@ -147,8 +146,18 @@ export default async function PagePaiementsLocataire(
 
   const moisLong = (d: string) =>
     new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
-  const prochaine = sommesEchues[0] ?? lignesLoyer.find(l => l.statut === "attendu");
-  const partielNonEchu = prochaine?.statut === "partiel" && !termeLocataireEnRetard(prochaine, jour);
+  const echeancesArrivees = echeancesNonSoldees.filter(l => l.date_echeance && l.date_echeance <= jour);
+  const prochaine = echeancesArrivees[0] ?? lignesLoyer.find(l => l.statut === "attendu" || termeLocataireARegler(l));
+  const termeAffiche = bailActif && !aEchoue(eEcheancier) ? prochaine : undefined;
+  const termeAVenir = termeAffiche && (termeAffiche.date_echeance ? termeAffiche.date_echeance > jour : termeAffiche.statut === "attendu");
+  const titreSituation = termeAffiche ? (termeAVenir ? "Prochain loyer" : "Reste à payer")
+    : !bailActif && soldeHistorique > 0 ? "Loyer restant à régler"
+      : bailActif && !solidariteIncertaine ? "Prochain loyer" : "Situation de vos loyers";
+  const recu = termeAffiche?.statut === "partiel" ? termeAffiche.quittance_id : null;
+  const etatRecu = recu ? disponibilites[recu] : undefined;
+  const recuAccessible = etatRecu === "disponible";
+  const contact = `/locataire/${orgId}/contact`;
+  const dateLongue = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" });
   const forfait = bail?.charges_mode === "forfait";
   // Lot 61 : le premier mois affiché est postérieur au mois de début du bail (comparaison de « AAAA-MM »).
   const historiqueCommenceApresLeBail =
@@ -157,213 +166,135 @@ export default async function PagePaiementsLocataire(
   // Seuls les mois SOLDÉS ont une quittance ; un paiement partiel n'a qu'un
   // reçu, et la mention le comptait comme une quittance (24/09).
   const nbQuittances = lignesLoyer.filter((l) => l.statut === "paye" && l.quittance_id && disponibilites[l.quittance_id] === "disponible").length;
-  // Les 12 derniers mois en pastilles : payé plein, à venir cerclé laiton,
-  // impayé rouge — le « parcours » du locataire en un regard.
-  const douzeDerniers = lignesLoyer.slice(-12);
-  const payes = douzeDerniers.filter((l) => l.statut === "paye").length;
-  // Les pastilles ne parlent qu'au survol (title) : au tactile, les mois
-  // restant à régler sont nommés en clair sous la frise.
-  const aRegler = douzeDerniers.filter(
-    (l) => ["impaye", "partiel"].includes(l.statut)
-  );
   // Bail actif et tout soldé (audit 09/09) : la prochaine échéance réelle —
   // le jour d'échéance du bail, au mois suivant
   // Le mois se compte au jour de Paris, comme la base : le serveur tourne en UTC, et entre 22 h et 24 h
   // le dernier jour du mois, `new Date()` dirait encore le mois qui finit alors que Paris est déjà au suivant.
   const moisSuivant = premierDuMoisSuivant(aujourdhuiParis());
 
-  const pastilles = douzeDerniers.length > 1 && (
-    <>
-      <div className="loc-pts" aria-hidden>
-        {douzeDerniers.map((l, rang) => (
-          <i
-            key={`${l.periode}-${rang}`}
-            className={l.statut === "paye" ? "v" : ["impaye", "partiel"].includes(l.statut) ? "r" : "a"}
-            title={`${moisLong(l.periode)} — ${STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}`}
-          />
-        ))}
-      </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        Vos {douzeDerniers.length} derniers mois — {payes} réglé
-        {payes > 1 ? "s" : ""}
-        .
-        {aRegler.length > 0 &&
-          ` Reste à régler : ${aRegler
-            .map(
-              (l) =>
-                `${moisLong(l.periode)} (${(STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier").toLowerCase()})`
-            )
-            .join(", ")}.`}
-      </p>
-    </>
-  );
-
   return (
     <div className="space-y-4">
       <div className="entete-page">
         <TitreEcran rubrique="finances">Mes paiements</TitreEcran>
-        {bail?.jour_echeance != null && (
-          <span className="mono-discret">
-            Loyer dû le {bail.jour_echeance === 1 ? "1ᵉʳ" : bail.jour_echeance} du mois
-          </span>
-        )}
       </div>
 
       {aEchoue(eEcheancier, eBaux, eDepart, eRestitution, eRetenues, eRelances) && (
         <PanneLecture quoi="vos paiements" interlocuteur={qui} />
       )}
 
-      {/* Sous le titre de l'écran (20/11) : ce bloc et son titre passaient
-          avant le h1 de la page. */}
-      <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
-
-      {/* Deux colonnes égales en large. En classe (pas en style inline) pour
-          que la media query 860 px de .loc-grille garde la main sur mobile ;
-          le ! est requis, .loc-grille étant du CSS hors layer. */}
       <div className="loc-grille min-[861px]:!grid-cols-2">
         <div className="space-y-4">
-          <div className="loc-carte">
-            <div className="entete-carte !mb-1">
-              <h2 className="titre-carte text-base font-medium">{soldeEchu > 0 ? "Loyer restant à régler" : bailActif ? "Prochain loyer" : "Situation de vos loyers"}</h2>
-              {aEchoue(eEcheancier, eBaux) ? null : prochaine ? (
-                <span className="loc-tag bleu capitalize">{moisLong(prochaine.periode)}</span>
-              ) : bailActif && !solidariteIncertaine ? (
-                <span className="loc-tag vert">À jour</span>
-              ) : null}
-            </div>
+          <section className="loc-carte" aria-labelledby="situation-loyers">
+            <h2 id="situation-loyers" className="titre-carte text-lg font-semibold">{titreSituation}</h2>
             {aEchoue(eEcheancier, eBaux) ? (
               <LectureImpossible quoi="votre échéancier" />
-            ) : !bailActif && soldeEchu > 0 ? (
+            ) : eDepart ? (
+              <LectureImpossible quoi="la situation de votre bail" />
+            ) : termeAffiche ? (
               <>
-                <p className="montant font-heading text-3xl text-[var(--encre)]">{eur(soldeEchu)}</p>
-                <p className="mt-1 text-sm text-muted-foreground">Loyers et charges restant dus selon l’historique ci-dessous (montant indicatif).</p>
-                {pastilles}
-              </>
-            ) : prochaine && bailActif ? (
-              <>
-                {/* Le RESTE dû, comme sur l'accueil : les deux écrans
-                    affichaient deux montants différents dès qu'un mois était
-                    partiellement couvert. */}
-                {partielNonEchu ? (
-                  <p className="text-sm">
-                    Il reste <strong className="montant font-heading text-3xl text-[var(--encre)]">{eur(Number(prochaine.montant_du) - Number(prochaine.montant_couvert))}</strong> à régler sur vos loyers et charges appelés.
-                  </p>
-                ) : (
-                  <p className="montant font-heading text-3xl text-[var(--encre)]">
-                    {eur(Number(prochaine.montant_du) - Number(prochaine.montant_couvert))}
-                  </p>
-                )}
-                <p className="mt-1 text-[13px] text-muted-foreground">
-                  {eur(Number(prochaine.loyer_hc ?? bail.loyer_hc ?? 0))} de loyer +{" "}
-                  {eur(Number(prochaine.charges ?? bail.charges ?? 0))} de{" "}
-                  {forfait ? "forfait" : "provision"} de charges
-                  {prochaine.prorata ? " (au prorata des jours occupés)" : ""} — à régler par
-                  virement à{" "}
-                  {ibanBrut ? (
-                    `votre ${qui}, coordonnées ci-dessous`
-                  ) : (
-                    <Link
-                      href={`/locataire/${orgId}/contact`}
-                      className="font-medium text-[var(--bleu)] underline underline-offset-2"
-                    >
-                      votre {qui}
-                    </Link>
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+                  <span className="capitalize">{moisLong(termeAffiche.periode)}</span>
+                  {termeAffiche.date_echeance && (
+                    <span>
+                      <span aria-hidden>· </span>
+                      {termeAVenir ? "À régler le " : termeAffiche.date_echeance === jour ? "À régler aujourd’hui, le " : "Échu le "}
+                      <time dateTime={termeAffiche.date_echeance}>{dateLongue(termeAffiche.date_echeance)}</time>
+                    </span>
                   )}
-                  .
-                  {prochaine.statut === "partiel"
-                    ? ` Déjà reçu pour cette échéance : ${eur(Number(prochaine.montant_couvert))}.`
-                    : ""}
                 </p>
+                <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">
+                  {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
+                </p>
+                <dl className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <dt>Loyer et charges</dt>
+                    <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_du)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt>Paiements enregistrés</dt>
+                    <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_couvert)}</dd>
+                  </div>
+                </dl>
+                {termeAffiche.prorata && <p className="mt-2 text-sm text-muted-foreground">Ce mois est calculé au prorata des jours occupés.</p>}
+                {echeancesArrivees.length > 1 && (
+                  <div className="mt-4 flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-[var(--rayon-champ)] bg-[var(--filet-leger)] p-3 text-sm">
+                    <p>Total à régler à ce jour ({echeancesArrivees.length} échéances)</p>
+                    <p className="montant font-semibold">{eur(soldeDesTermesLocataire(echeancesArrivees))}</p>
+                  </div>
+                )}
                 {ibanBrut && (
-                  <div className="mt-2.5 rounded-[var(--rayon-champ)] border border-[var(--filet)] bg-[var(--filet-leger)] px-3 py-2.5">
-                    <p className="text-xs text-muted-foreground">Virement à {nomBeneficiaire}</p>
+                  <div className="mt-4 rounded-[var(--rayon-champ)] border border-border px-3 py-2.5">
+                    <p className="text-sm font-medium">Virement à {nomBeneficiaire}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className="font-mono text-sm tracking-wide text-[var(--encre)] [overflow-wrap:anywhere]">
-                        IBAN {ibanLisible}
-                      </span>
+                      <span className="font-mono text-sm text-[var(--encre)] [overflow-wrap:anywhere]">IBAN {ibanLisible}</span>
                       <BoutonCopierIban iban={ibanBrut} />
                     </div>
                   </div>
                 )}
-                {/* Phase 3, lot 61 (E013, E130) : la phrase promettait « rien à demander » alors qu'un document du même
-                    historique attend que l'émetteur complète ses informations obligatoires — la même barrière
-                    retiendra la quittance. Dans ce cas, la phrase le dit et mène à l'interlocuteur. Reprise (M2) : la
-                    même bascule sans document, quand le profil de l'émetteur est incomplet (`promesseQuittance`). */}
-                <p className="mt-2 text-[13px] text-muted-foreground" data-phrase-quittance={promesseQuittance}>
-                  {promesseQuittance === "en-preparation" ? (
-                    <>
-                      Après paiement intégral, votre quittance sera disponible ici dès que votre {qui} aura
-                      complété les informations obligatoires du document. Vous pouvez le lui demander :{" "}
-                      <Link href={`/locataire/${orgId}/contact`} className="lien-texte">
-                        écrire à mon {qui}
-                      </Link>
-                      .
-                    </>
-                  ) : promesseQuittance === "disponible" ? (
-                    "Après paiement intégral, votre quittance est établie et disponible ici — rien à demander."
-                  ) : (
-                    "Après paiement intégral, votre quittance est établie et disponible ici — en principe, rien à demander."
+                <div className="mt-4 space-y-2 border-t border-border pt-3" data-phrase-quittance={promesseQuittance}>
+                  {recu && <h3 className="text-sm font-semibold">Reçu de {eur(termeAffiche.montant_couvert)}</h3>}
+                  {recuAccessible ? (
+                    <Link href={`/quittance/${recu}`} className={`${buttonVariants()} min-h-11`}>Ouvrir mon reçu</Link>
+                  ) : etatRecu === "lecture_impossible" ? (
+                    <p className="text-sm text-muted-foreground">Votre reçu est à vérifier.</p>
+                  ) : etatRecu === "en_preparation" ? (
+                    <p className="text-sm text-muted-foreground">Votre {qui} doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu.</p>
+                  ) : null}
+                  {!etatRecu && (
+                    <p className="text-sm text-muted-foreground">
+                      {promesseQuittance === "en-preparation" ? (
+                        <>Votre {qui} doit compléter les informations du document pour que la quittance soit disponible après paiement intégral.</>
+                      ) : promesseQuittance === "disponible" ? (
+                        "Votre quittance apparaît dans l’historique après paiement intégral."
+                      ) : (
+                        "Après paiement intégral, vérifiez si votre quittance apparaît dans l’historique."
+                      )}
+                    </p>
                   )}
-                  {prochaine.prorata &&
-                    " Ce mois-ci est calculé au prorata de votre date d'entrée ou de sortie."}
-                </p>
-                {sommesEchues.length > 1 && <div className="mt-4 rounded-[var(--rayon-champ)] border border-[var(--filet)] bg-[var(--filet-leger)] p-3">
-                  <p className="text-sm">Total restant sur les {sommesEchues.length} échéances dues</p><p className="montant text-xl font-semibold">{eur(soldeEchu)}</p>
-                </div>}
-                {pastilles}
+                  {!ibanBrut && <p className="text-sm text-muted-foreground">Pour les coordonnées de virement, contactez votre {qui}.</p>}
+                  {(!ibanBrut || (!recuAccessible && (promesseQuittance === "en-preparation" || etatRecu === "lecture_impossible"))) && (
+                    <Link href={contact} className={`${buttonVariants({ variant: recuAccessible ? "outline" : "default" })} min-h-11`}>
+                      Écrire à mon {qui}
+                    </Link>
+                  )}
+                </div>
+              </>
+            ) : !bailActif && soldeHistorique > 0 ? (
+              <>
+                <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">{eur(soldeHistorique)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">Loyers et charges restant dus selon l’historique (montant indicatif).</p>
               </>
             ) : solidariteIncertaine ? null : bailActif ? (
-              // Bail actif, aucun impayé (audit 09/09) : dire « à jour »
-              // plutôt que renvoyer à une activation déjà faite
               <>
-                <p className="text-sm text-success-soft-foreground">
-                  Tous vos loyers sont à jour — rien à régler pour l&apos;instant.
-                </p>
-                <p className="mt-1 text-[13px] text-muted-foreground">
+                <p className="mt-2 text-sm text-success-soft-foreground">Tous vos loyers sont à jour. Rien à régler pour l’instant.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Prochaine échéance{" "}
                   {bail.jour_echeance != null
                     ? `le ${bail.jour_echeance === 1 ? "1ᵉʳ" : bail.jour_echeance} ${moisLong(moisSuivant)}`
-                    : `en ${moisLong(moisSuivant)}`}
-                  .
+                    : `en ${moisLong(moisSuivant)}`}.
                 </p>
-                {sommesEchues.length > 1 && <div className="mt-4 rounded-[var(--rayon-champ)] border border-[var(--filet)] bg-[var(--filet-leger)] p-3">
-                  <p className="text-sm">Total restant sur les {sommesEchues.length} échéances dues</p><p className="montant text-xl font-semibold">{eur(soldeEchu)}</p>
-                </div>}
-                {pastilles}
               </>
             ) : restitution?.statut === "finalise" ? (
-              <p className="text-sm">Le solde de votre ancien bail figure dans le décompte de départ ci-dessous.</p>
-            ) : eDepart ? (
-              <LectureImpossible quoi="la situation de votre bail" />
+              <p className="mt-2 text-sm">Le solde de votre ancien bail figure dans le décompte de départ ci-dessous.</p>
             ) : depart === true || !adhesionActive ? (
-              <p className="text-sm text-muted-foreground">Votre historique reste consultable ci-dessous.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Votre historique reste consultable ci-dessous.</p>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Rien à régler pour l&apos;instant — votre échéancier apparaîtra ici
-                dès l&apos;activation de votre bail.
-              </p>
+              <p className="mt-2 text-sm text-muted-foreground">Votre échéancier apparaîtra à l’activation du bail.</p>
             )}
             {!aEchoue(eEcheancier) && soldeAVerifier > 0 && (
-              <p className="mt-2 text-sm">{eur(soldeAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>
+              <p className="mt-3 text-sm">{eur(soldeAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>
             )}
             {depart === true && <p className="mt-2 text-sm text-muted-foreground">{FIN_ENGAGEMENT_EPOUX_PACS}</p>}
-          </div>
-
-          {bail && (
-            <div className="loc-carte">
-              <div className="entete-carte !mb-1">
-                <h2 className="titre-carte text-base font-medium">Vos charges</h2>
-              </div>
-              <p className="text-[13px] text-muted-foreground">
-                {forfait
-                  ? `Forfait de ${eur(Number(bail.charges ?? 0))} par mois : il couvre les charges sans régularisation — aucun décompte annuel à attendre.`
-                  : `Provision de ${eur(Number(bail.charges ?? 0))} par mois : une fois par an, votre ${qui} la compare aux charges réelles. Le décompte de régularisation arrive dans Mes documents — vous ne payez que ce qui a été réellement dépensé.`}
-              </p>
-            </div>
-          )}
+            {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
+              <Link href="#historique-loyers" className="lien-texte mt-2 inline-flex min-h-11 items-center">
+                Voir l’historique des paiements
+              </Link>
+            )}
+          </section>
+          <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
         </div>
 
-        <div className="loc-carte">
+        <div className="loc-carte scroll-mt-24" id="historique-loyers" tabIndex={-1}>
           <div className="entete-carte">
             <h2 className="titre-carte text-base font-medium">Historique des loyers</h2>
             {/* La liste montre TOUS les mois de l'échéancier : dire seulement
@@ -408,10 +339,10 @@ export default async function PagePaiementsLocataire(
                         </span>
                       )}
                     </span>
-                    <span
-                      className={`max-w-[55%] whitespace-normal text-right ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}
-                    >
-                      {STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
+                    <span className={`max-w-[55%] whitespace-normal text-right !text-sm ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}>
+                      {l.statut === "partiel" ? (l.date_echeance > jour ? "Paiement partiel · à venir" : "Paiement partiel")
+                        : l.statut === "attendu" ? (l.date_echeance === jour ? "À régler aujourd’hui" : "À venir")
+                          : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
                     </span>
                   </>
                 );
@@ -461,7 +392,7 @@ export default async function PagePaiementsLocataire(
           </p>
           {/* Mêmes motifs bloquants que sur la page d'attestation. */}
           {(() => {
-            const dernier = sommesEchues.at(-1);
+            const dernier = echeancesNonSoldees.at(-1);
             const moisCourantRegle = lignesLoyer.some(l => l.bail_id === bail?.bail_id && l.statut === "paye");
             if (bailActif && !eEcheancier && !solidariteIncertaine && !dernier && moisCourantRegle) {
               return (
@@ -484,8 +415,8 @@ export default async function PagePaiementsLocataire(
                 <span className="mt-1.5 block">
                   {solidariteIncertaine ? "Une période de solidarité doit d’abord être vérifiée." : dernier ? (
                     <>Disponible dès que {moisLong(dernier.periode)}
-                      {sommesEchues.length > 1 ? ` et ${sommesEchues.length - 1} autre mois` : ""} sera
-                      soldé{sommesEchues.length > 1 ? "s" : ""}.</>
+                      {echeancesNonSoldees.length > 1 ? ` et ${echeancesNonSoldees.length - 1} autre mois` : ""} sera
+                      soldé{echeancesNonSoldees.length > 1 ? "s" : ""}.</>
                   ) : "Disponible après le premier loyer réglé du bail en cours."}
                 </span>
               </p>
@@ -493,6 +424,17 @@ export default async function PagePaiementsLocataire(
           })()}
         </div>
       </div>
+
+      {bail && (
+        <section className="loc-carte" aria-labelledby="charges-paiements">
+          <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {forfait
+              ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
+              : `Provision de ${eur(bail.charges ?? 0)} par mois. Votre ${qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.`}
+          </p>
+        </section>
+      )}
 
       {/* Relances reçues (module 3.12) — sans les notes internes de l'agence */}
       {relances.length > 0 && (

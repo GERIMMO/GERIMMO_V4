@@ -148,11 +148,11 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
     const html = await rendre(PageLoyers);
     const texte = texteDe(html);
     expect(texte).toContain("Document en préparation");
-    expect(texte).toContain(
-      "Après paiement intégral, votre quittance sera disponible ici dès que votre gestionnaire aura complété les informations obligatoires du document. Vous pouvez le lui demander : écrire à mon gestionnaire",
-    );
+    expect(texte).toContain("Votre gestionnaire doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu.");
+    expect(texte).toContain("Écrire à mon gestionnaire");
     expect(texte).not.toContain("rien à demander");
     expect(html).toContain(`href="/locataire/${ORG}/contact"`);
+    expect(html).not.toContain('href="/quittance/q-nov"');
   });
 
   it("chez un propriétaire qui gère lui-même : « votre bailleur » (Q42), jamais « gestionnaire »", async () => {
@@ -160,16 +160,16 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
     banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [bail] };
     banc.disponibilites = { "q-nov": "en_preparation" };
     const texte = texteDe(await rendre(PageLoyers));
-    expect(texte).toContain("dès que votre bailleur aura complété les informations obligatoires du document");
-    expect(texte).toContain("écrire à mon bailleur");
+    expect(texte).toContain("Votre bailleur doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu.");
+    expect(texte).toContain("Écrire à mon bailleur");
   });
 
-  it("témoin : document disponible, la phrase d'origine reste", async () => {
+  it("témoin : le reçu disponible est directement accessible", async () => {
     banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [bail] };
     banc.disponibilites = { "q-nov": "disponible" };
     const texte = texteDe(await rendre(PageLoyers));
-    expect(texte).toContain("Après paiement intégral, votre quittance est établie et disponible ici — rien à demander.");
-    expect(texte).not.toContain("aura complété les informations obligatoires");
+    expect(texte).toContain("Ouvrir mon reçu");
+    expect(texte).not.toContain("doit compléter les informations");
   });
 
   // ── Reprise (M2) : le NOUVEAU locataire, sans aucun reçu, chez un émetteur au profil incomplet.
@@ -184,7 +184,7 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
       // Avant la reprise : aucun document dans l'historique, donc « rien à demander ».
       expect(texte).not.toContain("Document en préparation");
       expect(html).toContain('data-phrase-quittance="en-preparation"');
-      expect(texte).toContain(`votre quittance sera disponible ici dès que votre ${cas.qui} aura complété les informations obligatoires du document`);
+      expect(texte).toContain(`Votre ${cas.qui} doit compléter les informations du document pour que la quittance soit disponible après paiement intégral.`);
       expect(texte).not.toContain("rien à demander");
     });
   }
@@ -194,22 +194,22 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
     banc.donnees = { mon_echeancier_locataire: [attendu], mon_bail_locataire: [bail] };
     expect(await rendre(PageLoyers)).toContain('data-phrase-quittance="en-preparation"');
   });
-  it("témoin : aucun document, émetteur complet (agence puis propriétaire) : la phrase d'origine", async () => {
+  it("témoin : aucun document, émetteur complet (agence puis propriétaire) : la quittance suit le paiement intégral", async () => {
     for (const type of ["agence", "proprietaire_direct"] as const) {
       banc.type = type;
       banc.donnees = { mon_echeancier_locataire: [attendu], mon_bail_locataire: [bail] };
       const html = await rendre(PageLoyers);
       expect(html).toContain('data-phrase-quittance="disponible"');
-      expect(texteDe(html)).toContain("Après paiement intégral, votre quittance est établie et disponible ici — rien à demander.");
+      expect(texteDe(html)).toContain("Votre quittance apparaît dans l’historique après paiement intégral.");
     }
   });
   for (const illisible of [null, "erreur"] as const) {
-    it(`émetteur illisible (${illisible ?? "aucune ligne"}) : on ne promet pas sans savoir — « en principe », comme la FAQ`, async () => {
+    it(`émetteur illisible (${illisible ?? "aucune ligne"}) : l’écran invite à vérifier l’historique`, async () => {
       banc.emetteur = illisible;
       banc.donnees = { mon_echeancier_locataire: [attendu], mon_bail_locataire: [bail] };
       const html = await rendre(PageLoyers);
       expect(html).toContain('data-phrase-quittance="en-principe"');
-      expect(texteDe(html)).toContain("Après paiement intégral, votre quittance est établie et disponible ici — en principe, rien à demander.");
+      expect(texteDe(html)).toContain("Après paiement intégral, vérifiez si votre quittance apparaît dans l’historique.");
     });
   }
   it("le contrôle de l'émetteur est la barrière de la vraie quittance : rien ne manque à un émetteur complet, et chaque champ obligatoire vide est relevé", () => {
@@ -237,6 +237,17 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
 
 // ─── E016, E134, E136 : l'historique et la dette ─────────────────────────────────────────────────────────────────────
 describe("Mes paiements : historique et dette", () => {
+  it("sépare le reste, le total de l’échéance et les paiements, puis ouvre le véritable reçu", async () => {
+    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2025-11-05" }], mon_bail_locataire: [bail] };
+    banc.disponibilites = { "q-nov": "disponible" };
+    const html = await rendre(PageLoyers);
+    const situation = html.match(/<section[^>]*aria-labelledby="situation-loyers"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    expect(situation).toBeDefined();
+    expect(texteDe(situation!)).toMatch(/Reste à payer.*Échu le 5 novembre 2025.*400,00 €.*Loyer et charges700,00 €.*Paiements enregistrés300,00 €/);
+    expect(situation).toMatch(/href="\/quittance\/q-nov"[^>]*>Ouvrir mon reçu/);
+    expect(situation).toContain('href="#historique-loyers"');
+  });
+
   it("le bail commence avant le premier mois de l'historique : l'écran le dit", async () => {
     banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [bail] };
     const texte = texteDe(await rendre(PageLoyers));
@@ -248,20 +259,20 @@ describe("Mes paiements : historique et dette", () => {
     banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [{ ...bail, date_debut: "2026-11-15" }] };
     expect(texteDe(await rendre(PageLoyers))).not.toContain("Cet historique commence");
   });
-  it("la dette d'un seul mois ne se dit plus « Des loyers restent dus »", async () => {
-    banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [bail] };
+  it("une seule échéance arrivée à date s’affiche sans total distinct", async () => {
+    banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2025-11-05" }], mon_bail_locataire: [bail] };
     const texte = texteDe(await rendre(PageLoyers));
     expect(texte).not.toContain("Des loyers restent dus");
-    // Reprise (M3) : ce test affirmait « sur vos loyers échus », faux pour un terme pas encore échu et charges comprises.
-    expect(texte).toMatch(/Il reste 400,00 € à régler sur vos loyers et charges appelés\./);
+    expect(texte).toMatch(/Reste à payer.*Échu le 5 novembre 2025.*400,00 €/);
+    expect(texte).not.toContain("Total à régler à ce jour");
   });
   it("reprise (M3) : un terme PAS ENCORE ÉCHU payé en partie n'est plus dit « échu »", async () => {
     // « partiel » se dit en base dès qu'un versement entame le terme, que son échéance soit passée ou non.
     banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2999-11-28", loyer_hc: 650, charges: 50 }], mon_bail_locataire: [{ ...bail, jour_echeance: 28 }] };
     const texte = texteDe(await rendre(PageLoyers));
-    expect(texte).not.toContain("loyers échus");
-    expect(texte).toContain("Il reste 400,00 € à régler sur vos loyers et charges appelés.");
-    expect(texte).toContain("Déjà reçu pour cette échéance : 300,00 €.");
+    expect(texte).not.toMatch(/Échu le|loyers échus|Reste à payer/);
+    expect(texte).toMatch(/Prochain loyer.*À régler le 28 novembre 2999.*400,00 €/);
+    expect(texte).toContain("Paiements enregistrés300,00 €");
     expect(texte).not.toContain("Demander un plan de paiement");
   });
 });
@@ -318,6 +329,7 @@ describe("Paiements après un départ individuel", () => {
       ],
     };
     const texte = texteDe(await rendre(PageLoyers));
+    expect(texte).toMatch(/Total à régler à ce jour \(2 échéances\)1\s*140,00 €/);
     expect(texte).toMatch(/Il reste 500,00 € à régler/);
     expect(texte).not.toMatch(/Il reste 1\s*480,00 € à régler/);
     banc.donnees.mon_echeancier_locataire = [{ ...septembre, statut: "impaye" }, moisPaye];

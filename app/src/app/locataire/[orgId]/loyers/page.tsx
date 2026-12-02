@@ -232,7 +232,7 @@ export default async function PagePaiementsLocataire(
                   </div>
                 )}
                 <div className="mt-4 space-y-2 border-t border-border pt-3" data-phrase-quittance={promesseQuittance}>
-                  {recu && <h3 className="text-sm font-semibold">Reçu de {eur(termeAffiche.montant_couvert)}</h3>}
+                  {recu && <p className="text-base leading-5 font-semibold text-[var(--encre)]">Reçu de {eur(termeAffiche.montant_couvert)}</p>}
                   {recuAccessible ? (
                     <Link href={`/quittance/${recu}`} className={`${buttonVariants()} min-h-11`}>Ouvrir mon reçu</Link>
                   ) : etatRecu === "lecture_impossible" ? (

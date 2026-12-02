@@ -38,7 +38,9 @@ const exp = { nom: "Agence Alpha", adresse: "5 place du Marché, 69001 Lyon", em
 describe("régularisation : le PDF dit le bon sens du solde", () => {
   it("écart positif = trop-perçu en faveur du locataire, négatif = complément", () => {
     // Exemple du wiki : 1 200 € de provisions, 1 006,03 € de réel → +193,97 €
-    expect(libelleSoldeRegularisation(193.97)).toMatch(/^Trop-perçu en faveur du locataire : 193,97/);
+    expect(libelleSoldeRegularisation(193.97)).toMatch(/^Solde en faveur du locataire : 193,97/);
+    // 02/12/2026 : plus de « trop-perçu », que rien n'atteste quand les provisions appelées n'ont pas été réglées.
+    expect(libelleSoldeRegularisation(55)).not.toMatch(/trop-perçu/i);
     expect(libelleSoldeRegularisation(-300)).toMatch(/^Complément à régler par le locataire : 300,00/);
     expect(libelleSoldeRegularisation(0)).toMatch(/équilibrées/);
   });
@@ -64,7 +66,7 @@ describe("régularisation : le PDF dit le bon sens du solde", () => {
     const db = { from: q, rpc: q } as unknown as SupabaseClient;
     const r = await assemblerComplementGestion("regularisation_charges", db, "org", "reg", { consultation: "à l'agence" });
     if ("erreur" in r) throw new Error(r.erreur);
-    expect(r.document.html).toContain("Trop-perçu en faveur du locataire : 193,97");
+    expect(r.document.html).toContain("Solde en faveur du locataire : 193,97");
     expect(r.document.html).not.toContain("Solde à régler");
   });
 });

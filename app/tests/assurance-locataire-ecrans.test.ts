@@ -5,7 +5,7 @@ const banc = vi.hoisted(() => ({ expire: null as string | null, verifie: "2026-0
 vi.mock("next/navigation", () => ({ usePathname: () => "/locataire/org/documents", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("@/lib/quittance-conforme", () => ({ disponibilitesQuittances: async () => ({}) }));
 vi.mock("@/app/locataire/[orgId]/formulaire-attestation", () => ({ FormulaireAttestation: () => null }));
-vi.mock("@/app/locataire/[orgId]/documents/depot-piece", () => ({ DepotPiece: () => null }));
+vi.mock("@/app/locataire/[orgId]/documents/depot-piece", () => ({ DepotPiece: () => null, DemandesPieces: () => null }));
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspaceLocataire: async () => ({
     personne: { id: "alice", prenom: "Alice" }, adhesionActive: true,

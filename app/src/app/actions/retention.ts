@@ -27,6 +27,13 @@ export type BilanConservation = {
   /** `echus` vaut null pour une catégorie du catalogue dont le nettoyage n'est pas encore écrit (plan du 23/10, lot 2). */
   categories?: { categorie: string; libelle: string; duree_mois: number; actif: boolean; echus: number | null }[];
   preuves_protegees?: number;
+  /**
+   * Les catégories du catalogue que ce bilan ne compte pas (audit « concurrent hostile » du 02/12/2026, complément de
+   * Codex : 46 catégories listées pour 58 au catalogue, sans explication). Ce sont les registres techniques
+   * (`journal:*` hors journaux d'audit et d'abonnement) : `simuler_conservation_contacts` les écarte, et leur
+   * nettoyage s'applique chaque nuit par `appliquer_retention`. `null` si le catalogue n'a pas pu être relu.
+   */
+  hors_bilan?: { categorie: string; libelle: string }[] | null;
 };
 export async function simulerConservation(): Promise<BilanConservation> {
   const db = await createClient();
@@ -36,7 +43,11 @@ export async function simulerConservation(): Promise<BilanConservation> {
   if (resultat.error || !resultat.data || resultat.data.suppressions !== 0 || !Array.isArray(resultat.data.categories)) {
     return { erreur: "Le bilan est indisponible. Aucun nettoyage n’a été lancé." };
   }
-  return { categories: resultat.data.categories, preuves_protegees: resultat.data.preuves_protegees };
+  const catalogue = await db.from("retention_rules").select("data_type,libelle").order("libelle");
+  const comptees = new Set((resultat.data.categories as { categorie: string }[]).map((c) => c.categorie));
+  const horsBilan = catalogue.error || !catalogue.data ? null
+    : (catalogue.data as { data_type: string; libelle: string }[]).filter((r) => !comptees.has(r.data_type)).map((r) => ({ categorie: r.data_type, libelle: r.libelle }));
+  return { categories: resultat.data.categories, preuves_protegees: resultat.data.preuves_protegees, hors_bilan: horsBilan };
 }
 
 export type ResultatPurge = {

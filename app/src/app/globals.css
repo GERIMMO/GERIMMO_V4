@@ -2906,7 +2906,10 @@ select[id^="m-titulaire-"] { scroll-margin-top: 96px; }
 .admin-onglet[aria-current="page"] { color: var(--marque); border-bottom-color: var(--marque); }
 .admin-onglet:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 @media (min-width: 901px) { .admin-onglets-interieur { padding-inline: 32px; } }
-@media (max-width: 640px) { .admin-onglets-interieur { padding-inline: 8px; } .admin-onglet { padding: 0 10px; font-size: 13.5px; } }
+/* Audit « concurrent hostile » du 02/12/2026 (complément de Codex) : au téléphone, la rangée défilait sans barre visible
+   et cachait la moitié des onglets à droite (« Liste d'attente des agences », « Veille réglementaire » hors cadre). Les
+   onglets passent à la ligne : tous visibles d'emblée, sans deviner qu'il faut glisser. */
+@media (max-width: 640px) { .admin-onglets-interieur { padding-inline: 8px; flex-wrap: wrap; overflow-x: visible; } .admin-onglet { padding: 0 10px; font-size: 13.5px; } }
 
 .admin-menu-conteneur { width: 100%; min-width: 0; }
 .admin-menu-mobile { display: none; }

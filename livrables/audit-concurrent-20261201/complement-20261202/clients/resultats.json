@@ -1,0 +1,3943 @@
+{
+  "jeu": "fixtures fictives du complément, 587 migrations",
+  "donnees": [
+    {
+      "controle": "connexion avec deuxième facteur du seul compte dédié",
+      "etat": "vérifié"
+    },
+    {
+      "id": "clients-personnes",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 424,
+      "destination": "/admin/clients"
+    },
+    {
+      "id": "clients-espaces",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 95,
+      "destination": "/admin/clients"
+    },
+    {
+      "id": "compte",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 88,
+      "destination": "/admin/comptes/:id"
+    },
+    {
+      "id": "equipes",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 424,
+      "destination": "/admin/equipes"
+    },
+    {
+      "id": "artisans",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 82,
+      "destination": "/admin/artisans"
+    },
+    {
+      "id": "artisan-detail",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 163,
+      "destination": "/admin/clients/artisans/:id"
+    },
+    {
+      "id": "devis",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 82,
+      "destination": "/admin/devis"
+    },
+    {
+      "id": "liste-attente",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 79,
+      "destination": "/admin/liste-attente"
+    },
+    {
+      "id": "retours",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 406,
+      "destination": "/admin/retours"
+    },
+    {
+      "id": "organisation-nouvelle",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 399,
+      "destination": "/admin/organisations/nouvelle"
+    },
+    {
+      "id": "organisation-detail",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 394,
+      "destination": "/admin/organisations/:id"
+    },
+    {
+      "id": "support",
+      "etat": "vérifié à l’affichage",
+      "http": 200,
+      "latenceMs": 84,
+      "destination": "/admin/organisations/:id/support"
+    },
+    {
+      "controle": "Liste d’attente",
+      "etat": "vérifié",
+      "audit": [
+        {
+          "avant": "en_attente",
+          "apres": "contactee"
+        },
+        {
+          "avant": "contactee",
+          "apres": "en_attente"
+        }
+      ],
+      "retour": [
+        {
+          "statut": "en_attente",
+          "dernier_contact": true
+        }
+      ],
+      "limite": "la date du contact noté est conservée et aucun lien de messagerie ouvert"
+    },
+    {
+      "controle": "Consultation d’évaluation",
+      "etat": "vérifié",
+      "traces": 1,
+      "lecture": "trace dès le clic, conservée sans doublon au rechargement immédiat",
+      "noteRetiree": false
+    },
+    {
+      "controle": "Préparation du geste support fictif",
+      "etat": "vérifié",
+      "resteEUR": 560,
+      "carteApresRecharge": "560,00 €",
+      "encaissement": 0,
+      "journal": [
+        {
+          "action": "support_encaissement_prepare",
+          "reste": "560"
+        }
+      ],
+      "prepareNonExecute": 1
+    },
+    {
+      "controle": "connexion avec deuxième facteur du seul compte dédié",
+      "etat": "vérifié"
+    },
+    {
+      "id": "fiche-personne",
+      "etat": "vérifié",
+      "destination": "/admin/clients/personnes/:id",
+      "preuve": "Clic depuis « Personnes », lecture de la fiche sans compte, lien vers son organisation et retour au répertoire."
+    }
+  ],
+  "captures": [
+    {
+      "id": "clients-personnes",
+      "width": 390,
+      "fichier": "clients-personnes-390.jpg",
+      "titres": [
+        "Utilisateurs"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Personnes",
+          "h": 46,
+          "y": 231
+        },
+        {
+          "texte": "Espaces et entreprises",
+          "h": 46,
+          "y": 231
+        },
+        {
+          "texte": "Rechercher",
+          "h": 44,
+          "y": 471
+        },
+        {
+          "texte": "AD Alice Dupont Sans rôle attribué Agence Alpha Sans compte Ouvrir la fiche",
+          "h": 140,
+          "y": 529
+        },
+        {
+          "texte": "BM Bruno Martin Sans rôle attribué Agence Beta Sans compte Ouvrir la fiche",
+          "h": 140,
+          "y": 670
+        },
+        {
+          "texte": "CT Camille Test audit-compte-client-685a91f@example.invalid Artisan Propriétaire TEST Gestion des Ti",
+          "h": 184,
+          "y": 812
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Nom, e-mail ou espace",
+          "px": 12
+        },
+        {
+          "texte": "Rôle Tous les rôles Propriétaires Locataires Garants Artisans Superviseurs Relais de supervision Administrateurs d’agence Agents Sans rôle attribué",
+          "px": 12
+        },
+        {
+          "texte": "Compte Tous Avec compte Sans compte",
+          "px": 12
+        }
+      ],
+      "extrait": "Utilisateurs\n40 personnes\nPersonnes\nEspaces et entreprises\nNom, e-mail ou espace\nRôle\nTous les rôles\nPropriétaires\nLocataires\nGarants\nArtisans\nSuperviseurs\nRelais de supervision\nAdministrateurs d’agence\nAgents\nSans rôle attribué\nCompte\nTous\nAvec compte\nSans compte\nRechercher\nAD\nAlice Dupont\nSans rôle attribué\nAgence Alpha\nSans compte\nOuvrir la fiche\nBM\nBruno Martin\nSans rôle attribué\nAgence Beta\nSans compte\nOuvrir la fiche\nCT\nCamille Test\naudit-compte-client-685a91f@example.invalid\nArtisan\nPropriétaire\nTEST Gestion des Tilleuls 685a91f\nCompte créé\nOuvrir la fiche\nCT\nCamille Test\naudit-compte-client-0581fa8@example.invalid\nArtisan\nPropriétaire\nTEST Gestion des Tilleuls 0581fa8\nCompte créé\nOuvrir la fiche\nCM\nClaire Moreau\nproprietaire@example.com\nPropriétaire\nParc de Claire Moreau\nCompte créé\nOuvrir la fiche\nEL\nE2E Locataire\nlocataire.alpha@example.com\nLocataire\nAgence Alpha\nCompte créé\nOuvrir la fiche\nEM\nE2E Mandant\ne2e.mandant@example.com\nPropriétaire\nAgence Alpha\nSans compte\nOuvrir la fiche\nHV\nHélène Vasseur\nPropriétaire\nAgence Alpha\nSans compte\nOuvrir la fiche\nLT\nLouise Test\naudit-locataire-client-685a91f@example.invalid\nLocataire\nTEST Gestion des Tilleuls 685a91f\nCompte créé\nOuvrir la fiche\nLT\nLouise Test\naudit-locataire-client-0581fa8@example.invalid\nLocataire\nTEST Gestion des Tilleuls 0581fa8\nCompte créé\nOuvrir la fiche\nLB\nLucas Bernard\nlocataire.pd@example.com\nLocataire\nParc de Claire Moreau\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nMD\nMorgan Dumas\nLocataire\nAudit concurrent historique locataire\nSans compte\nOuvrir la fiche\nMD\nMorgan Dumas\nLocataire\nAudit concurrent historique locataire\nSans compte\nOuvrir la fiche\nSC\nSCI du Cèdre\nPropriétaire\nPatrimoin"
+    },
+    {
+      "id": "clients-personnes",
+      "width": 768,
+      "fichier": "clients-personnes-768.jpg",
+      "titres": [
+        "Utilisateurs"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Personnes",
+          "h": 46,
+          "y": 302
+        },
+        {
+          "texte": "Espaces et entreprises",
+          "h": 46,
+          "y": 302
+        },
+        {
+          "texte": "Rechercher",
+          "h": 44,
+          "y": 551
+        },
+        {
+          "texte": "AD Alice Dupont Sans rôle attribué Agence Alpha Sans compte Ouvrir la fiche",
+          "h": 140,
+          "y": 613
+        },
+        {
+          "texte": "BM Bruno Martin Sans rôle attribué Agence Beta Sans compte Ouvrir la fiche",
+          "h": 140,
+          "y": 754
+        },
+        {
+          "texte": "CT Camille Test audit-compte-client-685a91f@example.invalid Artisan Propriétaire TEST Gestion des Ti",
+          "h": 163,
+          "y": 895
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Nom, e-mail ou espace",
+          "px": 12
+        },
+        {
+          "texte": "Rôle Tous les rôles Propriétaires Locataires Garants Artisans Superviseurs Relais de supervision Administrateurs d’agence Agents Sans rôle attribué",
+          "px": 12
+        },
+        {
+          "texte": "Compte Tous Avec compte Sans compte",
+          "px": 12
+        }
+      ],
+      "extrait": "Utilisateurs\n40 personnes\nPersonnes\nEspaces et entreprises\nNom, e-mail ou espace\nRôle\nTous les rôles\nPropriétaires\nLocataires\nGarants\nArtisans\nSuperviseurs\nRelais de supervision\nAdministrateurs d’agence\nAgents\nSans rôle attribué\nCompte\nTous\nAvec compte\nSans compte\nRechercher\nAD\nAlice Dupont\nSans rôle attribué\nAgence Alpha\nSans compte\nOuvrir la fiche\nBM\nBruno Martin\nSans rôle attribué\nAgence Beta\nSans compte\nOuvrir la fiche\nCT\nCamille Test\naudit-compte-client-685a91f@example.invalid\nArtisan\nPropriétaire\nTEST Gestion des Tilleuls 685a91f\nCompte créé\nOuvrir la fiche\nCT\nCamille Test\naudit-compte-client-0581fa8@example.invalid\nArtisan\nPropriétaire\nTEST Gestion des Tilleuls 0581fa8\nCompte créé\nOuvrir la fiche\nCM\nClaire Moreau\nproprietaire@example.com\nPropriétaire\nParc de Claire Moreau\nCompte créé\nOuvrir la fiche\nEL\nE2E Locataire\nlocataire.alpha@example.com\nLocataire\nAgence Alpha\nCompte créé\nOuvrir la fiche\nEM\nE2E Mandant\ne2e.mandant@example.com\nPropriétaire\nAgence Alpha\nSans compte\nOuvrir la fiche\nHV\nHélène Vasseur\nPropriétaire\nAgence Alpha\nSans compte\nOuvrir la fiche\nLT\nLouise Test\naudit-locataire-client-685a91f@example.invalid\nLocataire\nTEST Gestion des Tilleuls 685a91f\nCompte créé\nOuvrir la fiche\nLT\nLouise Test\naudit-locataire-client-0581fa8@example.invalid\nLocataire\nTEST Gestion des Tilleuls 0581fa8\nCompte créé\nOuvrir la fiche\nLB\nLucas Bernard\nlocataire.pd@example.com\nLocataire\nParc de Claire Moreau\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nMD\nMorgan Dumas\nLocataire\nAudit concurrent historique locataire\nSans compte\nOuvrir la fiche\nMD\nMorgan Dumas\nLocataire\nAudit concurrent historique locataire\nSans compte\nOuvrir la fiche\nSC\nSCI du Cèdre\nPropriétaire\nPatrimoin"
+    },
+    {
+      "id": "clients-personnes",
+      "width": 1440,
+      "fichier": "clients-personnes-1440.jpg",
+      "titres": [
+        "Utilisateurs"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Personnes",
+          "h": 46,
+          "y": 250
+        },
+        {
+          "texte": "Espaces et entreprises",
+          "h": 46,
+          "y": 250
+        },
+        {
+          "texte": "Rechercher",
+          "h": 44,
+          "y": 361
+        },
+        {
+          "texte": "AD Alice Dupont Sans rôle attribué Agence Alpha Sans compte Ouvrir la fiche",
+          "h": 84,
+          "y": 465
+        },
+        {
+          "texte": "BM Bruno Martin Sans rôle attribué Agence Beta Sans compte Ouvrir la fiche",
+          "h": 84,
+          "y": 550
+        },
+        {
+          "texte": "CT Camille Test audit-compte-client-685a91f@example.invalid Artisan Propriétaire TEST Gestion des Ti",
+          "h": 107,
+          "y": 635
+        },
+        {
+          "texte": "CT Camille Test audit-compte-client-0581fa8@example.invalid Artisan Propriétaire TEST Gestion des Ti",
+          "h": 107,
+          "y": 743
+        },
+        {
+          "texte": "CM Claire Moreau proprietaire@example.com Propriétaire Parc de Claire Moreau Compte créé Ouvrir la f",
+          "h": 107,
+          "y": 850
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Nom, e-mail ou espace",
+          "px": 12
+        },
+        {
+          "texte": "Rôle Tous les rôles Propriétaires Locataires Garants Artisans Superviseurs Relais de supervision Administrateurs d’agence Agents Sans rôle attribué",
+          "px": 12
+        },
+        {
+          "texte": "Compte Tous Avec compte Sans compte",
+          "px": 12
+        }
+      ],
+      "extrait": "Utilisateurs\n40 personnes\nPersonnes\nEspaces et entreprises\nNom, e-mail ou espace\nRôle\nTous les rôles\nPropriétaires\nLocataires\nGarants\nArtisans\nSuperviseurs\nRelais de supervision\nAdministrateurs d’agence\nAgents\nSans rôle attribué\nCompte\nTous\nAvec compte\nSans compte\nRechercher\nPERSONNE ET PROFIL\nESPACE RATTACHÉ\nCOMPTE\nAD\nAlice Dupont\nSans rôle attribué\nAgence Alpha\nSans compte\nOuvrir la fiche\nBM\nBruno Martin\nSans rôle attribué\nAgence Beta\nSans compte\nOuvrir la fiche\nCT\nCamille Test\naudit-compte-client-685a91f@example.invalid\nArtisan\nPropriétaire\nTEST Gestion des Tilleuls 685a91f\nCompte créé\nOuvrir la fiche\nCT\nCamille Test\naudit-compte-client-0581fa8@example.invalid\nArtisan\nPropriétaire\nTEST Gestion des Tilleuls 0581fa8\nCompte créé\nOuvrir la fiche\nCM\nClaire Moreau\nproprietaire@example.com\nPropriétaire\nParc de Claire Moreau\nCompte créé\nOuvrir la fiche\nEL\nE2E Locataire\nlocataire.alpha@example.com\nLocataire\nAgence Alpha\nCompte créé\nOuvrir la fiche\nEM\nE2E Mandant\ne2e.mandant@example.com\nPropriétaire\nAgence Alpha\nSans compte\nOuvrir la fiche\nHV\nHélène Vasseur\nPropriétaire\nAgence Alpha\nSans compte\nOuvrir la fiche\nLT\nLouise Test\naudit-locataire-client-685a91f@example.invalid\nLocataire\nTEST Gestion des Tilleuls 685a91f\nCompte créé\nOuvrir la fiche\nLT\nLouise Test\naudit-locataire-client-0581fa8@example.invalid\nLocataire\nTEST Gestion des Tilleuls 0581fa8\nCompte créé\nOuvrir la fiche\nLB\nLucas Bernard\nlocataire.pd@example.com\nLocataire\nParc de Claire Moreau\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nLD\nLucie Dumas\naudit-1201-<id-fictif>@example.invalid\nPropriétaire\nPatrimoine Lucie Dumas\nCompte créé\nOuvrir la fiche\nMD\nMorgan Dumas\nLocataire\nAudit concurrent historique locataire\nSans compte\nOuvrir la fiche\nMD\nMorgan Dumas\nLocataire\nAudit concurrent historique locataire\nSans compte\nOuvrir la fi"
+    },
+    {
+      "id": "clients-espaces",
+      "width": 390,
+      "fichier": "clients-espaces-390.jpg",
+      "titres": [
+        "Utilisateurs",
+        "Espaces et entreprises"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Ouvrir une organisation",
+          "h": 44,
+          "y": 204
+        },
+        {
+          "texte": "Personnes",
+          "h": 46,
+          "y": 291
+        },
+        {
+          "texte": "Espaces et entreprises",
+          "h": 46,
+          "y": 291
+        },
+        {
+          "texte": "12 Propriétaires bailleurs",
+          "h": 79,
+          "y": 354
+        },
+        {
+          "texte": "3 Artisans",
+          "h": 79,
+          "y": 354
+        },
+        {
+          "texte": "2 Agences",
+          "h": 101,
+          "y": 445
+        },
+        {
+          "texte": "0 Inscriptions à valider Artisans",
+          "h": 101,
+          "y": 445
+        },
+        {
+          "texte": "Rechercher",
+          "h": 44,
+          "y": 738
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Artisans",
+          "px": 12
+        },
+        {
+          "texte": "Rechercher dans l’annuaire",
+          "px": 12
+        },
+        {
+          "texte": "Statut Tous les statuts Essai Active Suspendue Archivée En attente de validation Validé Refusé",
+          "px": 12
+        }
+      ],
+      "extrait": "Utilisateurs\nOuvrir une organisation\nPersonnes\nEspaces et entreprises\n12\nPropriétaires bailleurs\n3\nArtisans\n2\nAgences\n0\nInscriptions à valider\nArtisans\nEspaces et entreprises\nRechercher dans l’annuaire\nStatut\nTous les statuts\nEssai\nActive\nSuspendue\nArchivée\nEn attente de validation\nValidé\nRefusé\nRechercher\nPropriétaires bailleurs\n12 sur 12\nAC\nAudit concurrent historique locataire\nLyon · Essai jusqu’au 01/01/2027\nEssai\nAC\nAudit concurrent historique locataire\nLyon · Essai jusqu’au 31/12/2026\nEssai\nCM\nParc de Claire Moreau\nEssai jusqu’au 15/12/2026\nEssai\nÉM\nParc de Élise Morel\nLyon · acacias-<id-fictif>@example.invalid · Essai jusqu’au 01/02/2027\nEssai\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nTG\nTEST Gestion des Tilleuls 0581fa8\nLyon · audit-compte-client-0581fa8@example.invalid\nActive\nTG\nTEST Gestion des Tilleuls 685a91f\nLyon · audit-compte-client-685a91f@example.invalid\nActive\nArtisans\n3 sur 3\nEP\nE2E Plomberie Dubois\nSIRET vérifié · Inscrit le 01/12/2026\nValidé\nTA\nTEST Atelier des Tilleuls 0581fa8\nSIRET vérifié · Inscrit le 02/12/2026\nValidé\nTA\nTEST Atelier des Tilleuls 685a91f\nSIRET vérifié · Inscrit le 02/12/2026\nValidé\nAgences\n2 sur 2\nAA\nAgence Alpha\nVille de recette · agence-alpha@exemple.invalid\nActive\nAB\nAgence Beta\nInscrit le 01/12/2026\nActive"
+    },
+    {
+      "id": "clients-espaces",
+      "width": 768,
+      "fichier": "clients-espaces-768.jpg",
+      "titres": [
+        "Utilisateurs",
+        "Espaces et entreprises"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Ouvrir une organisation",
+          "h": 44,
+          "y": 214
+        },
+        {
+          "texte": "Personnes",
+          "h": 46,
+          "y": 302
+        },
+        {
+          "texte": "Espaces et entreprises",
+          "h": 46,
+          "y": 302
+        },
+        {
+          "texte": "12 Propriétaires bailleurs",
+          "h": 129,
+          "y": 369
+        },
+        {
+          "texte": "3 Artisans",
+          "h": 129,
+          "y": 369
+        },
+        {
+          "texte": "2 Agences",
+          "h": 129,
+          "y": 369
+        },
+        {
+          "texte": "0 Inscriptions à valider Artisans",
+          "h": 129,
+          "y": 369
+        },
+        {
+          "texte": "Rechercher",
+          "h": 46,
+          "y": 577
+        },
+        {
+          "texte": "AC Audit concurrent historique locataire Lyon · Essai jusqu’au 01/01/2027 Essai",
+          "h": 79,
+          "y": 687
+        },
+        {
+          "texte": "AC Audit concurrent historique locataire Lyon · Essai jusqu’au 31/12/2026 Essai",
+          "h": 79,
+          "y": 766
+        },
+        {
+          "texte": "CM Parc de Claire Moreau Essai jusqu’au 15/12/2026 Essai",
+          "h": 79,
+          "y": 845
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Artisans",
+          "px": 12
+        },
+        {
+          "texte": "Rechercher dans l’annuaire",
+          "px": 12
+        },
+        {
+          "texte": "Statut Tous les statuts Essai Active Suspendue Archivée En attente de validation Validé Refusé",
+          "px": 12
+        },
+        {
+          "texte": "Lyon · Essai jusqu’au 01/01/2027",
+          "px": 13
+        },
+        {
+          "texte": "Lyon · Essai jusqu’au 31/12/2026",
+          "px": 13
+        },
+        {
+          "texte": "Essai jusqu’au 15/12/2026",
+          "px": 13
+        }
+      ],
+      "extrait": "Utilisateurs\nOuvrir une organisation\nPersonnes\nEspaces et entreprises\n12\nPropriétaires bailleurs\n3\nArtisans\n2\nAgences\n0\nInscriptions à valider\nArtisans\nEspaces et entreprises\nRechercher dans l’annuaire\nStatut\nTous les statuts\nEssai\nActive\nSuspendue\nArchivée\nEn attente de validation\nValidé\nRefusé\nRechercher\nPropriétaires bailleurs\n12 sur 12\nAC\nAudit concurrent historique locataire\nLyon · Essai jusqu’au 01/01/2027\nEssai\nAC\nAudit concurrent historique locataire\nLyon · Essai jusqu’au 31/12/2026\nEssai\nCM\nParc de Claire Moreau\nEssai jusqu’au 15/12/2026\nEssai\nÉM\nParc de Élise Morel\nLyon · acacias-<id-fictif>@example.invalid · Essai jusqu’au 01/02/2027\nEssai\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nTG\nTEST Gestion des Tilleuls 0581fa8\nLyon · audit-compte-client-0581fa8@example.invalid\nActive\nTG\nTEST Gestion des Tilleuls 685a91f\nLyon · audit-compte-client-685a91f@example.invalid\nActive\nArtisans\n3 sur 3\nEP\nE2E Plomberie Dubois\nSIRET vérifié · Inscrit le 01/12/2026\nValidé\nTA\nTEST Atelier des Tilleuls 0581fa8\nSIRET vérifié · Inscrit le 02/12/2026\nValidé\nTA\nTEST Atelier des Tilleuls 685a91f\nSIRET vérifié · Inscrit le 02/12/2026\nValidé\nAgences\n2 sur 2\nAA\nAgence Alpha\nVille de recette · agence-alpha@exemple.invalid\nActive\nAB\nAgence Beta\nInscrit le 01/12/2026\nActive"
+    },
+    {
+      "id": "clients-espaces",
+      "width": 1440,
+      "fichier": "clients-espaces-1440.jpg",
+      "titres": [
+        "Utilisateurs",
+        "Espaces et entreprises"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Ouvrir une organisation",
+          "h": 44,
+          "y": 162
+        },
+        {
+          "texte": "Personnes",
+          "h": 46,
+          "y": 250
+        },
+        {
+          "texte": "Espaces et entreprises",
+          "h": 46,
+          "y": 250
+        },
+        {
+          "texte": "12 Propriétaires bailleurs",
+          "h": 109,
+          "y": 317
+        },
+        {
+          "texte": "3 Artisans",
+          "h": 109,
+          "y": 317
+        },
+        {
+          "texte": "2 Agences",
+          "h": 109,
+          "y": 317
+        },
+        {
+          "texte": "0 Inscriptions à valider Artisans",
+          "h": 109,
+          "y": 317
+        },
+        {
+          "texte": "Rechercher",
+          "h": 46,
+          "y": 505
+        },
+        {
+          "texte": "AC Audit concurrent historique locataire Lyon · Essai jusqu’au 01/01/2027 Essai",
+          "h": 79,
+          "y": 615
+        },
+        {
+          "texte": "AC Audit concurrent historique locataire Lyon · Essai jusqu’au 31/12/2026 Essai",
+          "h": 79,
+          "y": 694
+        },
+        {
+          "texte": "CM Parc de Claire Moreau Essai jusqu’au 15/12/2026 Essai",
+          "h": 79,
+          "y": 773
+        },
+        {
+          "texte": "ÉM Parc de Élise Morel Lyon · acacias-<id-fictif>@example.invalid · Essai j",
+          "h": 79,
+          "y": 852
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Artisans",
+          "px": 12
+        },
+        {
+          "texte": "Rechercher dans l’annuaire",
+          "px": 12
+        },
+        {
+          "texte": "Statut Tous les statuts Essai Active Suspendue Archivée En attente de validation Validé Refusé",
+          "px": 12
+        },
+        {
+          "texte": "Lyon · Essai jusqu’au 01/01/2027",
+          "px": 13
+        },
+        {
+          "texte": "Lyon · Essai jusqu’au 31/12/2026",
+          "px": 13
+        },
+        {
+          "texte": "Essai jusqu’au 15/12/2026",
+          "px": 13
+        },
+        {
+          "texte": "Lyon · acacias-<id-fictif>@example.invalid · Essai jusqu’au 01/02/2027",
+          "px": 13
+        }
+      ],
+      "extrait": "Utilisateurs\nOuvrir une organisation\nPersonnes\nEspaces et entreprises\n12\nPropriétaires bailleurs\n3\nArtisans\n2\nAgences\n0\nInscriptions à valider\nArtisans\nEspaces et entreprises\nRechercher dans l’annuaire\nStatut\nTous les statuts\nEssai\nActive\nSuspendue\nArchivée\nEn attente de validation\nValidé\nRefusé\nRechercher\nPropriétaires bailleurs\n12 sur 12\nAC\nAudit concurrent historique locataire\nLyon · Essai jusqu’au 01/01/2027\nEssai\nAC\nAudit concurrent historique locataire\nLyon · Essai jusqu’au 31/12/2026\nEssai\nCM\nParc de Claire Moreau\nEssai jusqu’au 15/12/2026\nEssai\nÉM\nParc de Élise Morel\nLyon · acacias-<id-fictif>@example.invalid · Essai jusqu’au 01/02/2027\nEssai\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPL\nPatrimoine Lucie Dumas\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nPS\nPatrimoine SCI du Cèdre\nLyon · audit-1201-<id-fictif>@example.invalid\nActive\nTG\nTEST Gestion des Tilleuls 0581fa8\nLyon · audit-compte-client-0581fa8@example.invalid\nActive\nTG\nTEST Gestion des Tilleuls 685a91f\nLyon · audit-compte-client-685a91f@example.invalid\nActive\nArtisans\n3 sur 3\nEP\nE2E Plomberie Dubois\nSIRET vérifié · Inscrit le 01/12/2026\nValidé\nTA\nTEST Atelier des Tilleuls 0581fa8\nSIRET vérifié · Inscrit le 02/12/2026\nValidé\nTA\nTEST Atelier des Tilleuls 685a91f\nSIRET vérifié · Inscrit le 02/12/2026\nValidé\nAgences\n2 sur 2\nAA\nAgence Alpha\nVille de recette · agence-alpha@exemple.invalid\nActive\nAB\nAgence Beta\nInscrit le 01/12/2026\nActive"
+    },
+    {
+      "id": "compte",
+      "width": 390,
+      "fichier": "compte-390.jpg",
+      "titres": [
+        "audit-compte-client-0581fa8@example.invalid",
+        "État du compte",
+        "Offrir des mois d’abonnement"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 150
+        },
+        {
+          "texte": "État du compte Connexion, identité et protection du compte.",
+          "h": 94,
+          "y": 371
+        },
+        {
+          "texte": "Offrir des mois d’abonnement Un cadeau ou un geste commercial après un problème.",
+          "h": 94,
+          "y": 743
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Fiche du compte · 1 rôle actif",
+          "px": 12
+        },
+        {
+          "texte": "Les consultations et actions réalisées dans les espaces restent enregistrées à votre nom.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\naudit-compte-client-0581fa8@example.invalid\n\nFiche du compte · 1 rôle actif\n\nLes consultations et actions réalisées dans les espaces restent enregistrées à votre nom.\n\nÉtat du compte\nConnexion, identité et protection du compte.\nCompte créé le\n02/12/2026 10:04\nDernière connexion\nJamais connecté\nAdresse confirmée\noui, le 02/12/2026 10:04\nSecond facteur\naucun\nBlocage\naucun\nOffrir des mois d’abonnement\nUn cadeau ou un geste commercial après un problème.\nEspace bénéficiaire\nTEST Gestion des Tilleuls 0581fa8\nMois offerts\nMotif interne\nVérifier le cadeau\nContrôler l’accès\nBlocage et second facteur, avec confirmation.\nRôles et espaces\nRetrouver les dossiers et les accès rattachés.\n1 rôle\n1\nPropriétaire direct · TEST Gestion des Tilleuls 0581fa8 (propriétaire bailleur) — adhésion active\nFiche de l’organisation →\nEntrer dans son espace\nArtisan · TEST Atelier des Tilleuls 0581fa8\nFiche artisan\nActions faites par ce compte\nActions sensibles dont ce compte est l’auteur, y compris sur d’autres comptes. Les gestes faits sur ce compte figurent sous « Contrôler l’accès ».\nÉvénements techniques\nÉléments utiles pour rechercher un problème."
+    },
+    {
+      "id": "compte",
+      "width": 768,
+      "fichier": "compte-768.jpg",
+      "titres": [
+        "audit-compte-client-0581fa8@example.invalid",
+        "État du compte",
+        "Offrir des mois d’abonnement"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "État du compte Connexion, identité et protection du compte.",
+          "h": 82,
+          "y": 430
+        },
+        {
+          "texte": "Offrir des mois d’abonnement Un cadeau ou un geste commercial après un problème.",
+          "h": 82,
+          "y": 703
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Fiche du compte · 1 rôle actif",
+          "px": 12
+        },
+        {
+          "texte": "Les consultations et actions réalisées dans les espaces restent enregistrées à votre nom.",
+          "px": 14
+        },
+        {
+          "texte": "Espace bénéficiaire TEST Gestion des Tilleuls 0581fa8",
+          "px": 12
+        },
+        {
+          "texte": "Mois offerts",
+          "px": 12
+        },
+        {
+          "texte": "Motif interne",
+          "px": 12
+        }
+      ],
+      "extrait": "← Utilisateurs\naudit-compte-client-0581fa8@example.invalid\n\nFiche du compte · 1 rôle actif\n\nLes consultations et actions réalisées dans les espaces restent enregistrées à votre nom.\n\nÉtat du compte\nConnexion, identité et protection du compte.\nCompte créé le\n02/12/2026 10:04\nDernière connexion\nJamais connecté\nAdresse confirmée\noui, le 02/12/2026 10:04\nSecond facteur\naucun\nBlocage\naucun\nOffrir des mois d’abonnement\nUn cadeau ou un geste commercial après un problème.\nEspace bénéficiaire\nTEST Gestion des Tilleuls 0581fa8\nMois offerts\nMotif interne\nVérifier le cadeau\nContrôler l’accès\nBlocage et second facteur, avec confirmation.\nRôles et espaces\nRetrouver les dossiers et les accès rattachés.\n1 rôle\n1\nPropriétaire direct · TEST Gestion des Tilleuls 0581fa8 (propriétaire bailleur) — adhésion active\nFiche de l’organisation →\nEntrer dans son espace\nArtisan · TEST Atelier des Tilleuls 0581fa8\nFiche artisan\nActions faites par ce compte\nActions sensibles dont ce compte est l’auteur, y compris sur d’autres comptes. Les gestes faits sur ce compte figurent sous « Contrôler l’accès ».\nÉvénements techniques\nÉléments utiles pour rechercher un problème."
+    },
+    {
+      "id": "compte",
+      "width": 1440,
+      "fichier": "compte-1440.jpg",
+      "titres": [
+        "audit-compte-client-0581fa8@example.invalid",
+        "État du compte",
+        "Offrir des mois d’abonnement"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "État du compte Connexion, identité et protection du compte.",
+          "h": 82,
+          "y": 382
+        },
+        {
+          "texte": "Offrir des mois d’abonnement Un cadeau ou un geste commercial après un problème.",
+          "h": 82,
+          "y": 656
+        },
+        {
+          "texte": "Vérifier le cadeau",
+          "h": 44,
+          "y": 920
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Fiche du compte · 1 rôle actif",
+          "px": 12
+        },
+        {
+          "texte": "Les consultations et actions réalisées dans les espaces restent enregistrées à votre nom.",
+          "px": 14
+        },
+        {
+          "texte": "Espace bénéficiaire TEST Gestion des Tilleuls 0581fa8",
+          "px": 12
+        },
+        {
+          "texte": "Mois offerts",
+          "px": 12
+        },
+        {
+          "texte": "Motif interne",
+          "px": 12
+        }
+      ],
+      "extrait": "← Utilisateurs\naudit-compte-client-0581fa8@example.invalid\n\nFiche du compte · 1 rôle actif\n\nLes consultations et actions réalisées dans les espaces restent enregistrées à votre nom.\n\nÉtat du compte\nConnexion, identité et protection du compte.\nCompte créé le\n02/12/2026 10:04\nDernière connexion\nJamais connecté\nAdresse confirmée\noui, le 02/12/2026 10:04\nSecond facteur\naucun\nBlocage\naucun\nOffrir des mois d’abonnement\nUn cadeau ou un geste commercial après un problème.\nEspace bénéficiaire\nTEST Gestion des Tilleuls 0581fa8\nMois offerts\nMotif interne\nVérifier le cadeau\nContrôler l’accès\nBlocage et second facteur, avec confirmation.\nRôles et espaces\nRetrouver les dossiers et les accès rattachés.\n1 rôle\n1\nPropriétaire direct · TEST Gestion des Tilleuls 0581fa8 (propriétaire bailleur) — adhésion active\nFiche de l’organisation →\nEntrer dans son espace\nArtisan · TEST Atelier des Tilleuls 0581fa8\nFiche artisan\nActions faites par ce compte\nActions sensibles dont ce compte est l’auteur, y compris sur d’autres comptes. Les gestes faits sur ce compte figurent sous « Contrôler l’accès ».\nÉvénements techniques\nÉléments utiles pour rechercher un problème."
+    },
+    {
+      "id": "equipes",
+      "width": 390,
+      "fichier": "equipes-390.jpg",
+      "titres": [
+        "Automatismes et consignes"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Actualiser",
+          "h": 44,
+          "y": 283
+        },
+        {
+          "texte": "Consignes du dirigeant",
+          "h": 44,
+          "y": 283
+        },
+        {
+          "texte": "Vacances et relais : limites et arrêt d’urgence",
+          "h": 39,
+          "y": 689
+        },
+        {
+          "texte": "Vérifier les connexions",
+          "h": 17,
+          "y": 784
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Vérifiez les exécutions, puis intervenez sur les tâches qui le demandent.",
+          "px": 14
+        },
+        {
+          "texte": "Les missions de Gerimmo",
+          "px": 12
+        },
+        {
+          "texte": "Dernière exécution confirmée",
+          "px": 12
+        },
+        {
+          "texte": "Retard, connexion ou première exécution",
+          "px": 12
+        },
+        {
+          "texte": "Pause volontaire",
+          "px": 12
+        },
+        {
+          "texte": "Mettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. Vacances et relais : limites et arrêt d’urgence.",
+          "px": 14
+        },
+        {
+          "texte": "Le lancement manuel attend la connexion des traitements. Vérifier les connexions.",
+          "px": 14
+        }
+      ],
+      "extrait": "Automatismes et consignes\n\nVérifiez les exécutions, puis intervenez sur les tâches qui le demandent.\n\nActualiser\nConsignes du dirigeant\n10\nTâches suivies\nLes missions de Gerimmo\n0\nÀ l’heure\nDernière exécution confirmée\n10\nÀ vérifier\nRetard, connexion ou première exécution\n0\nEn pause\nPause volontaire\n\nMettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. Vacances et relais : limites et arrêt d’urgence.\n\nLe lancement manuel attend la connexion des traitements. Vérifier les connexions.\n\nVos tâches automatiques\n\nConsultez le dernier résultat avant de relancer une tâche.\n\nToutes10\nÀ vérifier10\nÀ l’heure0\nEn pause0\nIndisponibles0\nRechercher une tâche\n\n10 tâches affichées\n\nVeille réglementaire\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nAvis d’échéance\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nQuittances\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nRelances de loyers\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nRendez-vous, invitations et suivi des dossiers\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nAbonnements\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nSignatures et classement\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nPublications et publicité\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nÉtude des départements\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause"
+    },
+    {
+      "id": "equipes",
+      "width": 768,
+      "fichier": "equipes-768.jpg",
+      "titres": [
+        "Automatismes et consignes",
+        "Vos tâches automatiques"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Actualiser",
+          "h": 44,
+          "y": 307
+        },
+        {
+          "texte": "Consignes du dirigeant",
+          "h": 44,
+          "y": 307
+        },
+        {
+          "texte": "Vacances et relais : limites et arrêt d’urgence",
+          "h": 39,
+          "y": 579
+        },
+        {
+          "texte": "Vérifier les connexions",
+          "h": 17,
+          "y": 652
+        },
+        {
+          "texte": "Toutes10",
+          "h": 44,
+          "y": 797
+        },
+        {
+          "texte": "À vérifier10",
+          "h": 44,
+          "y": 797
+        },
+        {
+          "texte": "À l’heure0",
+          "h": 44,
+          "y": 797
+        },
+        {
+          "texte": "En pause0",
+          "h": 44,
+          "y": 797
+        },
+        {
+          "texte": "Indisponibles0",
+          "h": 44,
+          "y": 797
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Vérifiez les exécutions, puis intervenez sur les tâches qui le demandent.",
+          "px": 14
+        },
+        {
+          "texte": "Les missions de Gerimmo",
+          "px": 12
+        },
+        {
+          "texte": "Dernière exécution confirmée",
+          "px": 12
+        },
+        {
+          "texte": "Retard, connexion ou première exécution",
+          "px": 12
+        },
+        {
+          "texte": "Pause volontaire",
+          "px": 12
+        },
+        {
+          "texte": "Mettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. Vacances et relais : limites et arrêt d’urgence.",
+          "px": 14
+        },
+        {
+          "texte": "Le lancement manuel attend la connexion des traitements. Vérifier les connexions.",
+          "px": 14
+        },
+        {
+          "texte": "Consultez le dernier résultat avant de relancer une tâche.",
+          "px": 14
+        },
+        {
+          "texte": "Rechercher une tâche",
+          "px": 12
+        },
+        {
+          "texte": "10 tâches affichées",
+          "px": 13
+        }
+      ],
+      "extrait": "Automatismes et consignes\n\nVérifiez les exécutions, puis intervenez sur les tâches qui le demandent.\n\nActualiser\nConsignes du dirigeant\n10\nTâches suivies\nLes missions de Gerimmo\n0\nÀ l’heure\nDernière exécution confirmée\n10\nÀ vérifier\nRetard, connexion ou première exécution\n0\nEn pause\nPause volontaire\n\nMettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. Vacances et relais : limites et arrêt d’urgence.\n\nLe lancement manuel attend la connexion des traitements. Vérifier les connexions.\n\nVos tâches automatiques\n\nConsultez le dernier résultat avant de relancer une tâche.\n\nToutes10\nÀ vérifier10\nÀ l’heure0\nEn pause0\nIndisponibles0\nRechercher une tâche\n\n10 tâches affichées\n\nVeille réglementaire\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nAvis d’échéance\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nQuittances\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nRelances de loyers\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nRendez-vous, invitations et suivi des dossiers\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nAbonnements\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nSignatures et classement\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nPublications et publicité\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nÉtude des départements\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause"
+    },
+    {
+      "id": "equipes",
+      "width": 1440,
+      "fichier": "equipes-1440.jpg",
+      "titres": [
+        "Automatismes et consignes",
+        "Vos tâches automatiques",
+        "Veille réglementaire"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Actualiser",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "Consignes du dirigeant",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "Vacances et relais : limites et arrêt d’urgence",
+          "h": 17,
+          "y": 428
+        },
+        {
+          "texte": "Vérifier les connexions",
+          "h": 17,
+          "y": 479
+        },
+        {
+          "texte": "Toutes10",
+          "h": 44,
+          "y": 624
+        },
+        {
+          "texte": "À vérifier10",
+          "h": 44,
+          "y": 624
+        },
+        {
+          "texte": "À l’heure0",
+          "h": 44,
+          "y": 624
+        },
+        {
+          "texte": "En pause0",
+          "h": 44,
+          "y": 624
+        },
+        {
+          "texte": "Indisponibles0",
+          "h": 44,
+          "y": 624
+        },
+        {
+          "texte": "Détails techniques",
+          "h": 44,
+          "y": 837
+        },
+        {
+          "texte": "Mettre en pause",
+          "h": 44,
+          "y": 758
+        },
+        {
+          "texte": "Ouvrir les dossiers",
+          "h": 44,
+          "y": 802
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Vérifiez les exécutions, puis intervenez sur les tâches qui le demandent.",
+          "px": 14
+        },
+        {
+          "texte": "Les missions de Gerimmo",
+          "px": 12
+        },
+        {
+          "texte": "Dernière exécution confirmée",
+          "px": 12
+        },
+        {
+          "texte": "Retard, connexion ou première exécution",
+          "px": 12
+        },
+        {
+          "texte": "Pause volontaire",
+          "px": 12
+        },
+        {
+          "texte": "Mettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. Vacances et relais : limites et arrêt d’urgence.",
+          "px": 14
+        },
+        {
+          "texte": "Le lancement manuel attend la connexion des traitements. Vérifier les connexions.",
+          "px": 14
+        },
+        {
+          "texte": "Consultez le dernier résultat avant de relancer une tâche.",
+          "px": 14
+        },
+        {
+          "texte": "Rechercher une tâche",
+          "px": 12
+        },
+        {
+          "texte": "10 tâches affichées",
+          "px": 13
+        },
+        {
+          "texte": "Aucune exécution enregistrée.",
+          "px": 14
+        }
+      ],
+      "extrait": "Automatismes et consignes\n\nVérifiez les exécutions, puis intervenez sur les tâches qui le demandent.\n\nActualiser\nConsignes du dirigeant\n10\nTâches suivies\nLes missions de Gerimmo\n0\nÀ l’heure\nDernière exécution confirmée\n10\nÀ vérifier\nRetard, connexion ou première exécution\n0\nEn pause\nPause volontaire\n\nMettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. Vacances et relais : limites et arrêt d’urgence.\n\nLe lancement manuel attend la connexion des traitements. Vérifier les connexions.\n\nVos tâches automatiques\n\nConsultez le dernier résultat avant de relancer une tâche.\n\nToutes10\nÀ vérifier10\nÀ l’heure0\nEn pause0\nIndisponibles0\nRechercher une tâche\n\n10 tâches affichées\n\nVeille réglementaire\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nAvis d’échéance\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nQuittances\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nRelances de loyers\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nRendez-vous, invitations et suivi des dossiers\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nAbonnements\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nSignatures et classement\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nPublications et publicité\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause\nOuvrir les dossiers\nÉtude des départements\nPremière exécution attendue\nDernière exécution\n\nAucune exécution enregistrée.\n\nDétails techniques\nMettre en pause"
+    },
+    {
+      "id": "artisans",
+      "width": 390,
+      "fichier": "artisans-390.jpg",
+      "titres": [
+        "Réseau d’artisans",
+        "Les inscriptions à examiner"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Couverture du réseau",
+          "h": 44,
+          "y": 260
+        },
+        {
+          "texte": "0 Inscriptions à examiner Dans la file de validation",
+          "h": 74,
+          "y": 347
+        },
+        {
+          "texte": "0 SIRET à vérifier Parmi les inscriptions en attente",
+          "h": 74,
+          "y": 430
+        },
+        {
+          "texte": "3 Inscriptions traitées Validées ou refusées",
+          "h": 74,
+          "y": 513
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Examinez les nouvelles entreprises et retrouvez vos décisions, au même endroit.",
+          "px": 14
+        },
+        {
+          "texte": "Dans la file de validation",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les inscriptions en attente",
+          "px": 12
+        },
+        {
+          "texte": "Validées ou refusées",
+          "px": 12
+        },
+        {
+          "texte": "L’identité de l’entreprise, ses justificatifs, puis votre décision.",
+          "px": 14
+        }
+      ],
+      "extrait": "Réseau d’artisans\n\nExaminez les nouvelles entreprises et retrouvez vos décisions, au même endroit.\n\nCouverture du réseau\n0\nInscriptions à examiner\nDans la file de validation\n0\nSIRET à vérifier\nParmi les inscriptions en attente\n3\nInscriptions traitées\nValidées ou refusées\nLes inscriptions à examiner\n\nL’identité de l’entreprise, ses justificatifs, puis votre décision.\n\nAucune inscription en attente\n\nLes nouvelles entreprises apparaîtront ici pour examen. Vous pouvez consulter les artisans déjà inscrits dans l’annuaire.\n\nOuvrir l’annuaire\nVos décisions récentes\n\nDe la plus récente à la plus ancienne. Une inscription refusée peut être réexaminée.\n\nE2E Plomberie Dubois\n01/12/2026\nValidée\n\nPièces conformes (jeu de démonstration).\n\nTEST Atelier des Tilleuls 0581fa8\nValidée\nTEST Atelier des Tilleuls 685a91f\nValidée\n\nLE RÉSEAU SUR LE TERRAIN\n\nChaque artisan choisit sa zone\n\nIl déclare ses métiers et sa zone ; validé et public, il y est proposé. Suivez la couverture qui en résulte.\n\nVoir la couverture\n\nVOTRE EXAMEN\n\nTrois points de contrôle\nL’identité de l’entreprise\nVérifier le SIRET et les coordonnées.\nLes justificatifs\nRelire les pièces et leurs dates.\nUne décision tracée\nValider ou préciser le motif du refus.\nConsulter l’annuaire\n\nLa validation d’un artisan le rend proposable dans la zone et pour les métiers qu’il a déclarés, dès que son profil est public ; elle conserve sa visibilité choisie. Les contrôles d’assurance restent appliqués à chaque intervention."
+    },
+    {
+      "id": "artisans",
+      "width": 768,
+      "fichier": "artisans-768.jpg",
+      "titres": [
+        "Réseau d’artisans",
+        "Les inscriptions à examiner",
+        "Vos décisions récentes"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Couverture du réseau",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "0 Inscriptions à examiner Dans la file de validation",
+          "h": 120,
+          "y": 334
+        },
+        {
+          "texte": "0 SIRET à vérifier Parmi les inscriptions en attente",
+          "h": 120,
+          "y": 334
+        },
+        {
+          "texte": "3 Inscriptions traitées Validées ou refusées",
+          "h": 120,
+          "y": 334
+        },
+        {
+          "texte": "Ouvrir l’annuaire",
+          "h": 44,
+          "y": 783
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Examinez les nouvelles entreprises et retrouvez vos décisions, au même endroit.",
+          "px": 14
+        },
+        {
+          "texte": "Dans la file de validation",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les inscriptions en attente",
+          "px": 12
+        },
+        {
+          "texte": "Validées ou refusées",
+          "px": 12
+        },
+        {
+          "texte": "L’identité de l’entreprise, ses justificatifs, puis votre décision.",
+          "px": 14
+        },
+        {
+          "texte": "Les nouvelles entreprises apparaîtront ici pour examen. Vous pouvez consulter les artisans déjà inscrits dans l’annuaire.",
+          "px": 14
+        }
+      ],
+      "extrait": "Réseau d’artisans\n\nExaminez les nouvelles entreprises et retrouvez vos décisions, au même endroit.\n\nCouverture du réseau\n0\nInscriptions à examiner\nDans la file de validation\n0\nSIRET à vérifier\nParmi les inscriptions en attente\n3\nInscriptions traitées\nValidées ou refusées\nLes inscriptions à examiner\n\nL’identité de l’entreprise, ses justificatifs, puis votre décision.\n\nAucune inscription en attente\n\nLes nouvelles entreprises apparaîtront ici pour examen. Vous pouvez consulter les artisans déjà inscrits dans l’annuaire.\n\nOuvrir l’annuaire\nVos décisions récentes\n\nDe la plus récente à la plus ancienne. Une inscription refusée peut être réexaminée.\n\nE2E Plomberie Dubois\n01/12/2026\nValidée\n\nPièces conformes (jeu de démonstration).\n\nTEST Atelier des Tilleuls 0581fa8\nValidée\nTEST Atelier des Tilleuls 685a91f\nValidée\n\nLE RÉSEAU SUR LE TERRAIN\n\nChaque artisan choisit sa zone\n\nIl déclare ses métiers et sa zone ; validé et public, il y est proposé. Suivez la couverture qui en résulte.\n\nVoir la couverture\n\nVOTRE EXAMEN\n\nTrois points de contrôle\nL’identité de l’entreprise\nVérifier le SIRET et les coordonnées.\nLes justificatifs\nRelire les pièces et leurs dates.\nUne décision tracée\nValider ou préciser le motif du refus.\nConsulter l’annuaire\n\nLa validation d’un artisan le rend proposable dans la zone et pour les métiers qu’il a déclarés, dès que son profil est public ; elle conserve sa visibilité choisie. Les contrôles d’assurance restent appliqués à chaque intervention."
+    },
+    {
+      "id": "artisans",
+      "width": 1440,
+      "fichier": "artisans-1440.jpg",
+      "titres": [
+        "Réseau d’artisans",
+        "Les inscriptions à examiner",
+        "Vos décisions récentes",
+        "Chaque artisan choisit sa zone",
+        "Trois points de contrôle"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Couverture du réseau",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "0 Inscriptions à examiner Dans la file de validation",
+          "h": 120,
+          "y": 282
+        },
+        {
+          "texte": "0 SIRET à vérifier Parmi les inscriptions en attente",
+          "h": 120,
+          "y": 282
+        },
+        {
+          "texte": "3 Inscriptions traitées Validées ou refusées",
+          "h": 120,
+          "y": 282
+        },
+        {
+          "texte": "Ouvrir l’annuaire",
+          "h": 44,
+          "y": 732
+        },
+        {
+          "texte": "Voir la couverture",
+          "h": 44,
+          "y": 633
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Examinez les nouvelles entreprises et retrouvez vos décisions, au même endroit.",
+          "px": 14
+        },
+        {
+          "texte": "Dans la file de validation",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les inscriptions en attente",
+          "px": 12
+        },
+        {
+          "texte": "Validées ou refusées",
+          "px": 12
+        },
+        {
+          "texte": "L’identité de l’entreprise, ses justificatifs, puis votre décision.",
+          "px": 14
+        },
+        {
+          "texte": "Les nouvelles entreprises apparaîtront ici pour examen. Vous pouvez consulter les artisans déjà inscrits dans l’annuaire.",
+          "px": 14
+        },
+        {
+          "texte": "De la plus récente à la plus ancienne. Une inscription refusée peut être réexaminée.",
+          "px": 14
+        },
+        {
+          "texte": "LE RÉSEAU SUR LE TERRAIN",
+          "px": 12
+        },
+        {
+          "texte": "Il déclare ses métiers et sa zone ; validé et public, il y est proposé. Suivez la couverture qui en résulte.",
+          "px": 14
+        },
+        {
+          "texte": "VOTRE EXAMEN",
+          "px": 12
+        }
+      ],
+      "extrait": "Réseau d’artisans\n\nExaminez les nouvelles entreprises et retrouvez vos décisions, au même endroit.\n\nCouverture du réseau\n0\nInscriptions à examiner\nDans la file de validation\n0\nSIRET à vérifier\nParmi les inscriptions en attente\n3\nInscriptions traitées\nValidées ou refusées\nLes inscriptions à examiner\n\nL’identité de l’entreprise, ses justificatifs, puis votre décision.\n\nAucune inscription en attente\n\nLes nouvelles entreprises apparaîtront ici pour examen. Vous pouvez consulter les artisans déjà inscrits dans l’annuaire.\n\nOuvrir l’annuaire\nVos décisions récentes\n\nDe la plus récente à la plus ancienne. Une inscription refusée peut être réexaminée.\n\nE2E Plomberie Dubois\n01/12/2026\nValidée\n\nPièces conformes (jeu de démonstration).\n\nTEST Atelier des Tilleuls 0581fa8\nValidée\nTEST Atelier des Tilleuls 685a91f\nValidée\n\nLE RÉSEAU SUR LE TERRAIN\n\nChaque artisan choisit sa zone\n\nIl déclare ses métiers et sa zone ; validé et public, il y est proposé. Suivez la couverture qui en résulte.\n\nVoir la couverture\n\nVOTRE EXAMEN\n\nTrois points de contrôle\nL’identité de l’entreprise\nVérifier le SIRET et les coordonnées.\nLes justificatifs\nRelire les pièces et leurs dates.\nUne décision tracée\nValider ou préciser le motif du refus.\nConsulter l’annuaire\n\nLa validation d’un artisan le rend proposable dans la zone et pour les métiers qu’il a déclarés, dès que son profil est public ; elle conserve sa visibilité choisie. Les contrôles d’assurance restent appliqués à chaque intervention."
+    },
+    {
+      "id": "artisan-detail",
+      "width": 390,
+      "fichier": "artisan-detail-390.jpg",
+      "titres": [
+        "TEST Atelier des Tilleuls 0581fa8",
+        "Entreprise"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 152
+        },
+        {
+          "texte": "Suspendre la validation",
+          "h": 36,
+          "y": 429
+        },
+        {
+          "texte": "Entreprise Coordonnées, métiers et zones d’intervention.",
+          "h": 94,
+          "y": 509
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Artisan · inscrit le 02/12/2026",
+          "px": 12
+        }
+      ],
+      "extrait": "← Utilisateurs\nTA\nTEST Atelier des Tilleuls 0581fa8\n\nArtisan · inscrit le 02/12/2026\n\nValidé\nAnomalie : validé sans ses deux assurances — décennale et RC pro en cours manquantes alors que l'inscription est validée. Demandez les pièces à l'artisan, ou suspendez la validation ci-dessous. Suspendre la validation\nEntreprise\nCoordonnées, métiers et zones d’intervention.\nSIRET\n72188606692056 · SIRET vérifié\nMétiers\nNon renseignés\nEmail\nNon renseigné\nTéléphone\n0600000000\nVisibilité\nVisible des seules agences qui l'ont sollicité\nZones d'intervention\nNon renseignées\nJustificatifs\nConsulter les pièces avant de décider.\n0\n\nAucune pièce déposée. Une inscription se valide avec une décennale ET une RC pro en cours.\n\nAgences clientes\nAgences qui sollicitent cet artisan.\nInscription de l’artisan\nExaminer les justificatifs puis prendre une décision.\n\nLa validation appartient à Gerimmo. Elle ne modifie ni la visibilité choisie par l'artisan, ni les contrôles d'assurance appliqués à chaque intervention.\n\nInscription validée.\n\nSuspendre la validation\nMotif communiqué à l’artisan\nJe confirme : l’inscription redevient « à examiner » et n’est plus proposée aux agences. Les interventions en cours ne sont pas interrompues.\n\nCe motif est envoyé à l’artisan par e-mail et reste visible dans son espace.\n\nSuspendre la validation\nConsulter l’espace artisan\nAccès de supervision et traçabilité."
+    },
+    {
+      "id": "artisan-detail",
+      "width": 768,
+      "fichier": "artisan-detail-768.jpg",
+      "titres": [
+        "TEST Atelier des Tilleuls 0581fa8",
+        "Entreprise",
+        "Justificatifs"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "Suspendre la validation",
+          "h": 15,
+          "y": 403
+        },
+        {
+          "texte": "Entreprise Coordonnées, métiers et zones d’intervention.",
+          "h": 82,
+          "y": 462
+        },
+        {
+          "texte": "Justificatifs Consulter les pièces avant de décider.",
+          "h": 82,
+          "y": 743
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Artisan · inscrit le 02/12/2026",
+          "px": 12
+        },
+        {
+          "texte": "Aucune pièce déposée. Une inscription se valide avec une décennale ET une RC pro en cours.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nTA\nTEST Atelier des Tilleuls 0581fa8\n\nArtisan · inscrit le 02/12/2026\n\nValidé\nAnomalie : validé sans ses deux assurances — décennale et RC pro en cours manquantes alors que l'inscription est validée. Demandez les pièces à l'artisan, ou suspendez la validation ci-dessous. Suspendre la validation\nEntreprise\nCoordonnées, métiers et zones d’intervention.\nSIRET\n72188606692056 · SIRET vérifié\nMétiers\nNon renseignés\nEmail\nNon renseigné\nTéléphone\n0600000000\nVisibilité\nVisible des seules agences qui l'ont sollicité\nZones d'intervention\nNon renseignées\nJustificatifs\nConsulter les pièces avant de décider.\n0\n\nAucune pièce déposée. Une inscription se valide avec une décennale ET une RC pro en cours.\n\nAgences clientes\nAgences qui sollicitent cet artisan.\nInscription de l’artisan\nExaminer les justificatifs puis prendre une décision.\n\nLa validation appartient à Gerimmo. Elle ne modifie ni la visibilité choisie par l'artisan, ni les contrôles d'assurance appliqués à chaque intervention.\n\nInscription validée.\n\nSuspendre la validation\nMotif communiqué à l’artisan\nJe confirme : l’inscription redevient « à examiner » et n’est plus proposée aux agences. Les interventions en cours ne sont pas interrompues.\n\nCe motif est envoyé à l’artisan par e-mail et reste visible dans son espace.\n\nSuspendre la validation\nConsulter l’espace artisan\nAccès de supervision et traçabilité."
+    },
+    {
+      "id": "artisan-detail",
+      "width": 1440,
+      "fichier": "artisan-detail-1440.jpg",
+      "titres": [
+        "TEST Atelier des Tilleuls 0581fa8",
+        "Entreprise",
+        "Justificatifs",
+        "Agences clientes"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "Suspendre la validation",
+          "h": 15,
+          "y": 355
+        },
+        {
+          "texte": "Entreprise Coordonnées, métiers et zones d’intervention.",
+          "h": 82,
+          "y": 414
+        },
+        {
+          "texte": "Justificatifs Consulter les pièces avant de décider.",
+          "h": 82,
+          "y": 695
+        },
+        {
+          "texte": "Agences clientes Agences qui sollicitent cet artisan.",
+          "h": 81,
+          "y": 892
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Artisan · inscrit le 02/12/2026",
+          "px": 12
+        },
+        {
+          "texte": "Aucune pièce déposée. Une inscription se valide avec une décennale ET une RC pro en cours.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nTA\nTEST Atelier des Tilleuls 0581fa8\n\nArtisan · inscrit le 02/12/2026\n\nValidé\nAnomalie : validé sans ses deux assurances — décennale et RC pro en cours manquantes alors que l'inscription est validée. Demandez les pièces à l'artisan, ou suspendez la validation ci-dessous. Suspendre la validation\nEntreprise\nCoordonnées, métiers et zones d’intervention.\nSIRET\n72188606692056 · SIRET vérifié\nMétiers\nNon renseignés\nEmail\nNon renseigné\nTéléphone\n0600000000\nVisibilité\nVisible des seules agences qui l'ont sollicité\nZones d'intervention\nNon renseignées\nJustificatifs\nConsulter les pièces avant de décider.\n0\n\nAucune pièce déposée. Une inscription se valide avec une décennale ET une RC pro en cours.\n\nAgences clientes\nAgences qui sollicitent cet artisan.\nInscription de l’artisan\nExaminer les justificatifs puis prendre une décision.\n\nLa validation appartient à Gerimmo. Elle ne modifie ni la visibilité choisie par l'artisan, ni les contrôles d'assurance appliqués à chaque intervention.\n\nInscription validée.\n\nSuspendre la validation\nMotif communiqué à l’artisan\nJe confirme : l’inscription redevient « à examiner » et n’est plus proposée aux agences. Les interventions en cours ne sont pas interrompues.\n\nCe motif est envoyé à l’artisan par e-mail et reste visible dans son espace.\n\nSuspendre la validation\nConsulter l’espace artisan\nAccès de supervision et traçabilité."
+    },
+    {
+      "id": "devis",
+      "width": 390,
+      "fichier": "devis-390.jpg",
+      "titres": [
+        "Demandes de contact"
+      ],
+      "debordement": 0,
+      "cibles": [],
+      "petits": [
+        {
+          "texte": "Les messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur ",
+          "px": 14
+        },
+        {
+          "texte": "Les demandes arrivent depuis le formulaire de contact de l'accueil du site vitrine. Ce formulaire ne s'affiche que hors connexion : pour le voir comme un visiteur, ouvrez l'ac",
+          "px": 14
+        }
+      ],
+      "extrait": "Demandes de contact\n\nLes messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur l’accueil, les outils et les articles. Les devis d’intervention des artisans se trouvent dans les dossiers d’incident.\n\nAucune demande reçue\n\nAucune demande de contact\n\nLes demandes arrivent depuis le formulaire de contact de l'accueil du site vitrine. Ce formulaire ne s'affiche que hors connexion : pour le voir comme un visiteur, ouvrez l'accueil du site dans une fenêtre de navigation privée."
+    },
+    {
+      "id": "devis",
+      "width": 768,
+      "fichier": "devis-768.jpg",
+      "titres": [
+        "Demandes de contact"
+      ],
+      "debordement": 0,
+      "cibles": [],
+      "petits": [
+        {
+          "texte": "Les messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur ",
+          "px": 14
+        },
+        {
+          "texte": "Les demandes arrivent depuis le formulaire de contact de l'accueil du site vitrine. Ce formulaire ne s'affiche que hors connexion : pour le voir comme un visiteur, ouvrez l'ac",
+          "px": 14
+        }
+      ],
+      "extrait": "Demandes de contact\n\nLes messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur l’accueil, les outils et les articles. Les devis d’intervention des artisans se trouvent dans les dossiers d’incident.\n\nAucune demande reçue\n\nAucune demande de contact\n\nLes demandes arrivent depuis le formulaire de contact de l'accueil du site vitrine. Ce formulaire ne s'affiche que hors connexion : pour le voir comme un visiteur, ouvrez l'accueil du site dans une fenêtre de navigation privée."
+    },
+    {
+      "id": "devis",
+      "width": 1440,
+      "fichier": "devis-1440.jpg",
+      "titres": [
+        "Demandes de contact"
+      ],
+      "debordement": 0,
+      "cibles": [],
+      "petits": [
+        {
+          "texte": "Les messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur ",
+          "px": 14
+        },
+        {
+          "texte": "Les demandes arrivent depuis le formulaire de contact de l'accueil du site vitrine. Ce formulaire ne s'affiche que hors connexion : pour le voir comme un visiteur, ouvrez l'ac",
+          "px": 14
+        }
+      ],
+      "extrait": "Demandes de contact\n\nLes messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur l’accueil, les outils et les articles. Les devis d’intervention des artisans se trouvent dans les dossiers d’incident.\n\nAucune demande reçue\n\nAucune demande de contact\n\nLes demandes arrivent depuis le formulaire de contact de l'accueil du site vitrine. Ce formulaire ne s'affiche que hors connexion : pour le voir comme un visiteur, ouvrez l'accueil du site dans une fenêtre de navigation privée."
+    },
+    {
+      "id": "liste-attente",
+      "width": 390,
+      "fichier": "liste-attente-390.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 343
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 37,
+          "y": 612
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 671
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "liste-attente",
+      "width": 768,
+      "fichier": "liste-attente-768.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 395
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 603
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 642
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 833
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "liste-attente",
+      "width": 1440,
+      "fichier": "liste-attente-1440.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 475
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 514
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 705
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 786
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 786
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 786
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "retours",
+      "width": 390,
+      "fichier": "retours-390.jpg",
+      "titres": [
+        "Assistance clients",
+        "Les demandes clients"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Demandes sur les données",
+          "h": 44,
+          "y": 200
+        },
+        {
+          "texte": "Revue des idées",
+          "h": 44,
+          "y": 252
+        },
+        {
+          "texte": "3 Demandes reçues Tous les états et catégories",
+          "h": 74,
+          "y": 339
+        },
+        {
+          "texte": "3 Nouvelles demandes Parmi les demandes affichées",
+          "h": 74,
+          "y": 422
+        },
+        {
+          "texte": "0 Blocages à traiter Parmi les demandes affichées",
+          "h": 74,
+          "y": 505
+        },
+        {
+          "texte": "Tous",
+          "h": 44,
+          "y": 711
+        },
+        {
+          "texte": "Problèmes",
+          "h": 44,
+          "y": 711
+        },
+        {
+          "texte": "Questions",
+          "h": 44,
+          "y": 711
+        },
+        {
+          "texte": "Idées",
+          "h": 44,
+          "y": 711
+        },
+        {
+          "texte": "Réclamations",
+          "h": 44,
+          "y": 763
+        },
+        {
+          "texte": "Contestations artisan",
+          "h": 44,
+          "y": 763
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Comprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.",
+          "px": 14
+        },
+        {
+          "texte": "Tous les états et catégories",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Problèmes, questions, idées et contestations : un suivi pour chaque demande.",
+          "px": 14
+        },
+        {
+          "texte": "État de la demande Tous les états Reçu En examen En cours de traitement Résolu Idée retenue Non retenue pour le moment Déjà couverte",
+          "px": 12
+        }
+      ],
+      "extrait": "Assistance clients\n\nComprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.\n\nDemandes sur les données\nRevue des idées\n3\nDemandes reçues\nTous les états et catégories\n3\nNouvelles demandes\nParmi les demandes affichées\n0\nBlocages à traiter\nParmi les demandes affichées\nLes demandes clients\n\nProblèmes, questions, idées et contestations : un suivi pour chaque demande.\n\nTous\nProblèmes\nQuestions\nIdées\nRéclamations\nContestations artisan\nÉtat de la demande\nTous les états\nReçu\nEn examen\nEn cours de traitement\nRésolu\nIdée retenue\nNon retenue pour le moment\nDéjà couverte\nOrganisation\nToutes les organisations\nAgence Alpha\nAgence Beta\nAudit concurrent historique locataire\nAudit concurrent historique locataire\nParc de Claire Moreau\nParc de Élise Morel\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nTEST Gestion des Tilleuls 0581fa8\nTEST Gestion des Tilleuls 685a91f\nAppliquer\nTEST Contestation Tilleuls 0581fa8\n\nEspace artisan privé · 02/12/2026 10:04\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. BCE3B723\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nTEST Contestation Tilleuls 685a91f\n\nEspace artisan privé · 02/12/2026 10:02\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. 3909C6F5\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nNote à réexaminer (recette)\n\nEspace artisan privé · 01/12/2026 21:34\n\nReçu\nContestations artisan\nMajeur\n\nJe demande le réexamen d’une évaluation qui ne correspond pas à mon intervention.\n\nPortail artisan · Navigation\nRéf. C00A0EFB\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 1\nRépondre et décider\n\nLES IDÉES FONT AVANCER GERIMMO\n\nÉcouter.\nPuis améliorer.\n\nRetrouvez les propositions, leurs soutiens et les décisions de la revu"
+    },
+    {
+      "id": "retours",
+      "width": 768,
+      "fichier": "retours-768.jpg",
+      "titres": [
+        "Assistance clients",
+        "Les demandes clients"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Demandes sur les données",
+          "h": 44,
+          "y": 270
+        },
+        {
+          "texte": "Revue des idées",
+          "h": 44,
+          "y": 270
+        },
+        {
+          "texte": "3 Demandes reçues Tous les états et catégories",
+          "h": 120,
+          "y": 357
+        },
+        {
+          "texte": "3 Nouvelles demandes Parmi les demandes affichées",
+          "h": 120,
+          "y": 357
+        },
+        {
+          "texte": "0 Blocages à traiter Parmi les demandes affichées",
+          "h": 120,
+          "y": 357
+        },
+        {
+          "texte": "Tous",
+          "h": 40,
+          "y": 618
+        },
+        {
+          "texte": "Problèmes",
+          "h": 40,
+          "y": 618
+        },
+        {
+          "texte": "Questions",
+          "h": 40,
+          "y": 618
+        },
+        {
+          "texte": "Idées",
+          "h": 40,
+          "y": 618
+        },
+        {
+          "texte": "Réclamations",
+          "h": 40,
+          "y": 618
+        },
+        {
+          "texte": "Contestations artisan",
+          "h": 40,
+          "y": 618
+        },
+        {
+          "texte": "Appliquer",
+          "h": 44,
+          "y": 699
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Comprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.",
+          "px": 14
+        },
+        {
+          "texte": "Tous les états et catégories",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Problèmes, questions, idées et contestations : un suivi pour chaque demande.",
+          "px": 14
+        },
+        {
+          "texte": "État de la demande Tous les états Reçu En examen En cours de traitement Résolu Idée retenue Non retenue pour le moment Déjà couverte",
+          "px": 12
+        },
+        {
+          "texte": "Organisation Toutes les organisations Agence Alpha Agence Beta Audit concurrent historique locataire Audit concurrent historique locataire Parc de Claire Moreau Parc de Élise ",
+          "px": 12
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:04",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        }
+      ],
+      "extrait": "Assistance clients\n\nComprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.\n\nDemandes sur les données\nRevue des idées\n3\nDemandes reçues\nTous les états et catégories\n3\nNouvelles demandes\nParmi les demandes affichées\n0\nBlocages à traiter\nParmi les demandes affichées\nLes demandes clients\n\nProblèmes, questions, idées et contestations : un suivi pour chaque demande.\n\nTous\nProblèmes\nQuestions\nIdées\nRéclamations\nContestations artisan\nÉtat de la demande\nTous les états\nReçu\nEn examen\nEn cours de traitement\nRésolu\nIdée retenue\nNon retenue pour le moment\nDéjà couverte\nOrganisation\nToutes les organisations\nAgence Alpha\nAgence Beta\nAudit concurrent historique locataire\nAudit concurrent historique locataire\nParc de Claire Moreau\nParc de Élise Morel\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nTEST Gestion des Tilleuls 0581fa8\nTEST Gestion des Tilleuls 685a91f\nAppliquer\nTEST Contestation Tilleuls 0581fa8\n\nEspace artisan privé · 02/12/2026 10:04\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. BCE3B723\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nTEST Contestation Tilleuls 685a91f\n\nEspace artisan privé · 02/12/2026 10:02\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. 3909C6F5\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nNote à réexaminer (recette)\n\nEspace artisan privé · 01/12/2026 21:34\n\nReçu\nContestations artisan\nMajeur\n\nJe demande le réexamen d’une évaluation qui ne correspond pas à mon intervention.\n\nPortail artisan · Navigation\nRéf. C00A0EFB\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 1\nRépondre et décider\n\nLES IDÉES FONT AVANCER GERIMMO\n\nÉcouter.\nPuis améliorer.\n\nRetrouvez les propositions, leurs soutiens et les décisions de la revu"
+    },
+    {
+      "id": "retours",
+      "width": 1440,
+      "fichier": "retours-1440.jpg",
+      "titres": [
+        "Assistance clients",
+        "Les demandes clients",
+        "Écouter. Puis améliorer.",
+        "Les idées à réexaminer"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Demandes sur les données",
+          "h": 44,
+          "y": 101
+        },
+        {
+          "texte": "Revue des idées",
+          "h": 44,
+          "y": 101
+        },
+        {
+          "texte": "3 Demandes reçues Tous les états et catégories",
+          "h": 120,
+          "y": 245
+        },
+        {
+          "texte": "3 Nouvelles demandes Parmi les demandes affichées",
+          "h": 120,
+          "y": 245
+        },
+        {
+          "texte": "0 Blocages à traiter Parmi les demandes affichées",
+          "h": 120,
+          "y": 245
+        },
+        {
+          "texte": "Tous",
+          "h": 40,
+          "y": 506
+        },
+        {
+          "texte": "Problèmes",
+          "h": 40,
+          "y": 506
+        },
+        {
+          "texte": "Questions",
+          "h": 40,
+          "y": 506
+        },
+        {
+          "texte": "Idées",
+          "h": 40,
+          "y": 506
+        },
+        {
+          "texte": "Réclamations",
+          "h": 40,
+          "y": 506
+        },
+        {
+          "texte": "Contestations artisan",
+          "h": 40,
+          "y": 506
+        },
+        {
+          "texte": "Appliquer",
+          "h": 44,
+          "y": 587
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 24,
+          "y": 836
+        },
+        {
+          "texte": "Historique des réponses · 0",
+          "h": 44,
+          "y": 873
+        },
+        {
+          "texte": "Ouvrir la revue des idées",
+          "h": 44,
+          "y": 637
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Comprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.",
+          "px": 14
+        },
+        {
+          "texte": "Tous les états et catégories",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Problèmes, questions, idées et contestations : un suivi pour chaque demande.",
+          "px": 14
+        },
+        {
+          "texte": "État de la demande Tous les états Reçu En examen En cours de traitement Résolu Idée retenue Non retenue pour le moment Déjà couverte",
+          "px": 12
+        },
+        {
+          "texte": "Organisation Toutes les organisations Agence Alpha Agence Beta Audit concurrent historique locataire Audit concurrent historique locataire Parc de Claire Moreau Parc de Élise ",
+          "px": 12
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:04",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "LES IDÉES FONT AVANCER GERIMMO",
+          "px": 12
+        },
+        {
+          "texte": "Retrouvez les propositions, leurs soutiens et les décisions de la revue mensuelle.",
+          "px": 14
+        },
+        {
+          "texte": "À REPRENDRE",
+          "px": 12
+        },
+        {
+          "texte": "La revue de décembre 2026 reste à compléter.",
+          "px": 14
+        }
+      ],
+      "extrait": "Assistance clients\n\nComprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.\n\nDemandes sur les données\nRevue des idées\n3\nDemandes reçues\nTous les états et catégories\n3\nNouvelles demandes\nParmi les demandes affichées\n0\nBlocages à traiter\nParmi les demandes affichées\nLes demandes clients\n\nProblèmes, questions, idées et contestations : un suivi pour chaque demande.\n\nTous\nProblèmes\nQuestions\nIdées\nRéclamations\nContestations artisan\nÉtat de la demande\nTous les états\nReçu\nEn examen\nEn cours de traitement\nRésolu\nIdée retenue\nNon retenue pour le moment\nDéjà couverte\nOrganisation\nToutes les organisations\nAgence Alpha\nAgence Beta\nAudit concurrent historique locataire\nAudit concurrent historique locataire\nParc de Claire Moreau\nParc de Élise Morel\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nTEST Gestion des Tilleuls 0581fa8\nTEST Gestion des Tilleuls 685a91f\nAppliquer\nTEST Contestation Tilleuls 0581fa8\n\nEspace artisan privé · 02/12/2026 10:04\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. BCE3B723\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nTEST Contestation Tilleuls 685a91f\n\nEspace artisan privé · 02/12/2026 10:02\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. 3909C6F5\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nNote à réexaminer (recette)\n\nEspace artisan privé · 01/12/2026 21:34\n\nReçu\nContestations artisan\nMajeur\n\nJe demande le réexamen d’une évaluation qui ne correspond pas à mon intervention.\n\nPortail artisan · Navigation\nRéf. C00A0EFB\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 1\nRépondre et décider\n\nLES IDÉES FONT AVANCER GERIMMO\n\nÉcouter.\nPuis améliorer.\n\nRetrouvez les propositions, leurs soutiens et les décisions de la revu"
+    },
+    {
+      "id": "organisation-nouvelle",
+      "width": 390,
+      "fichier": "organisation-nouvelle-390.jpg",
+      "titres": [
+        "Ouvrir une organisation"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 151
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Le responsable recevra une invitation pour accéder à son nouvel espace et choisir son mot de passe.",
+          "px": 14
+        },
+        {
+          "texte": "Nom de l'organisation",
+          "px": 12
+        },
+        {
+          "texte": "Tel qu'il apparaîtra en tête des documents générés. Il se corrige ensuite depuis le profil de l'organisation.",
+          "px": 12
+        },
+        {
+          "texte": "Adresse postale",
+          "px": 12
+        },
+        {
+          "texte": "Code postal",
+          "px": 12
+        },
+        {
+          "texte": "Ville",
+          "px": 12
+        },
+        {
+          "texte": "Agence de gestion Son responsable est administrateur d'agence et peut créer des agents.",
+          "px": 12
+        },
+        {
+          "texte": "Propriétaire en gestion directe Un parc géré par son propriétaire, sans mandat.",
+          "px": 12
+        },
+        {
+          "texte": "Adresse du premier responsable",
+          "px": 12
+        }
+      ],
+      "extrait": "← Utilisateurs\nOuvrir une organisation\n\nLe responsable recevra une invitation pour accéder à son nouvel espace et choisir son mot de passe.\n\nNom de l'organisation\n\nTel qu'il apparaîtra en tête des documents générés. Il se corrige ensuite depuis le profil de l'organisation.\n\nAdresse postale\nCode postal\nVille\nType\nAgence de gestion\nSon responsable est administrateur d'agence et peut créer des agents.\nPropriétaire en gestion directe\nUn parc géré par son propriétaire, sans mandat.\nAdresse du premier responsable\n\nCette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S'il a déjà un compte Gerimmo (autre agence, ou espace locataire), c'est celui-là qui est rattaché — on n'en crée pas un second.\n\nDémarrage\nContrat déjà signé — activer les accès Gerimmo\nDurée de l'essai, en jours (vide : 2 mois)\n\nUn propriétaire bénéficie d’au moins deux mois calendaires. Une durée plus longue peut être accordée. Pour une agence, laissez le champ vide pour appliquer l’essai standard. À son terme, le compte passe en lecture seule : l'agence garde l'accès à tout et à ses exports, mais ne saisit plus rien.\n\nCode de parrainage (facultatif)\n\nL’ouverture et l’activation de l’espace ne créent pas de souscription Stripe. La facturation se règle séparément.\n\nOuvrir l'organisation"
+    },
+    {
+      "id": "organisation-nouvelle",
+      "width": 768,
+      "fichier": "organisation-nouvelle-768.jpg",
+      "titres": [
+        "Ouvrir une organisation"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 213
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Le responsable recevra une invitation pour accéder à son nouvel espace et choisir son mot de passe.",
+          "px": 14
+        },
+        {
+          "texte": "Nom de l'organisation",
+          "px": 12
+        },
+        {
+          "texte": "Tel qu'il apparaîtra en tête des documents générés. Il se corrige ensuite depuis le profil de l'organisation.",
+          "px": 12
+        },
+        {
+          "texte": "Adresse postale",
+          "px": 12
+        },
+        {
+          "texte": "Code postal",
+          "px": 12
+        },
+        {
+          "texte": "Ville",
+          "px": 12
+        },
+        {
+          "texte": "Agence de gestion Son responsable est administrateur d'agence et peut créer des agents.",
+          "px": 12
+        },
+        {
+          "texte": "Propriétaire en gestion directe Un parc géré par son propriétaire, sans mandat.",
+          "px": 12
+        },
+        {
+          "texte": "Adresse du premier responsable",
+          "px": 12
+        },
+        {
+          "texte": "Cette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S'il a déjà un compte Gerimmo (autre agence, ou espace locata",
+          "px": 12
+        }
+      ],
+      "extrait": "← Utilisateurs\nOuvrir une organisation\n\nLe responsable recevra une invitation pour accéder à son nouvel espace et choisir son mot de passe.\n\nNom de l'organisation\n\nTel qu'il apparaîtra en tête des documents générés. Il se corrige ensuite depuis le profil de l'organisation.\n\nAdresse postale\nCode postal\nVille\nType\nAgence de gestion\nSon responsable est administrateur d'agence et peut créer des agents.\nPropriétaire en gestion directe\nUn parc géré par son propriétaire, sans mandat.\nAdresse du premier responsable\n\nCette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S'il a déjà un compte Gerimmo (autre agence, ou espace locataire), c'est celui-là qui est rattaché — on n'en crée pas un second.\n\nDémarrage\nContrat déjà signé — activer les accès Gerimmo\nDurée de l'essai, en jours (vide : 2 mois)\n\nUn propriétaire bénéficie d’au moins deux mois calendaires. Une durée plus longue peut être accordée. Pour une agence, laissez le champ vide pour appliquer l’essai standard. À son terme, le compte passe en lecture seule : l'agence garde l'accès à tout et à ses exports, mais ne saisit plus rien.\n\nCode de parrainage (facultatif)\n\nL’ouverture et l’activation de l’espace ne créent pas de souscription Stripe. La facturation se règle séparément.\n\nOuvrir l'organisation"
+    },
+    {
+      "id": "organisation-nouvelle",
+      "width": 1440,
+      "fichier": "organisation-nouvelle-1440.jpg",
+      "titres": [
+        "Ouvrir une organisation"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 161
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Le responsable recevra une invitation pour accéder à son nouvel espace et choisir son mot de passe.",
+          "px": 14
+        },
+        {
+          "texte": "Nom de l'organisation",
+          "px": 12
+        },
+        {
+          "texte": "Tel qu'il apparaîtra en tête des documents générés. Il se corrige ensuite depuis le profil de l'organisation.",
+          "px": 12
+        },
+        {
+          "texte": "Adresse postale",
+          "px": 12
+        },
+        {
+          "texte": "Code postal",
+          "px": 12
+        },
+        {
+          "texte": "Ville",
+          "px": 12
+        },
+        {
+          "texte": "Agence de gestion Son responsable est administrateur d'agence et peut créer des agents.",
+          "px": 12
+        },
+        {
+          "texte": "Propriétaire en gestion directe Un parc géré par son propriétaire, sans mandat.",
+          "px": 12
+        },
+        {
+          "texte": "Adresse du premier responsable",
+          "px": 12
+        },
+        {
+          "texte": "Cette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S'il a déjà un compte Gerimmo (autre agence, ou espace locata",
+          "px": 12
+        }
+      ],
+      "extrait": "← Utilisateurs\nOuvrir une organisation\n\nLe responsable recevra une invitation pour accéder à son nouvel espace et choisir son mot de passe.\n\nNom de l'organisation\n\nTel qu'il apparaîtra en tête des documents générés. Il se corrige ensuite depuis le profil de l'organisation.\n\nAdresse postale\nCode postal\nVille\nType\nAgence de gestion\nSon responsable est administrateur d'agence et peut créer des agents.\nPropriétaire en gestion directe\nUn parc géré par son propriétaire, sans mandat.\nAdresse du premier responsable\n\nCette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S'il a déjà un compte Gerimmo (autre agence, ou espace locataire), c'est celui-là qui est rattaché — on n'en crée pas un second.\n\nDémarrage\nContrat déjà signé — activer les accès Gerimmo\nDurée de l'essai, en jours (vide : 2 mois)\n\nUn propriétaire bénéficie d’au moins deux mois calendaires. Une durée plus longue peut être accordée. Pour une agence, laissez le champ vide pour appliquer l’essai standard. À son terme, le compte passe en lecture seule : l'agence garde l'accès à tout et à ses exports, mais ne saisit plus rien.\n\nCode de parrainage (facultatif)\n\nL’ouverture et l’activation de l’espace ne créent pas de souscription Stripe. La facturation se règle séparément.\n\nOuvrir l'organisation"
+    },
+    {
+      "id": "organisation-detail",
+      "width": 390,
+      "fichier": "organisation-detail-390.jpg",
+      "titres": [
+        "TEST Gestion des Tilleuls 0581fa8",
+        "Abonnement",
+        "Identité de l’organisation",
+        "Détails de l’abonnement",
+        "Parc immobilier"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 151
+        },
+        {
+          "texte": "Entrer dans son espace",
+          "h": 44,
+          "y": 312
+        },
+        {
+          "texte": "Identité de l’organisation Coordonnées et informations principales.",
+          "h": 74,
+          "y": 591
+        },
+        {
+          "texte": "Détails de l’abonnement Contrat, données techniques et vérification des courriers.",
+          "h": 93,
+          "y": 683
+        },
+        {
+          "texte": "Parc immobilier Biens et lots de cette organisation.",
+          "h": 75,
+          "y": 810
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Propriétaire bailleur · cliente depuis le 02/12/2026",
+          "px": 12
+        },
+        {
+          "texte": "Entrer dans un espace client donne accès à ses données réelles. Chaque traversée est inscrite au journal d'audit, conservée trois ans — y compris l'ouverture de cette fiche.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nTG\nTEST Gestion des Tilleuls 0581fa8\n\nPropriétaire bailleur · cliente depuis le 02/12/2026\n\nActive\nEntrer dans son espace\nAbonnement\nSans souscription payante\n\nEntrer dans un espace client donne accès à ses données réelles. Chaque traversée est inscrite au journal d'audit, conservée trois ans — y compris l'ouverture de cette fiche.\n\nIdentité de l’organisation\nCoordonnées et informations principales.\nDétails de l’abonnement\nContrat, données techniques et vérification des courriers.\nParc immobilier\nBiens et lots de cette organisation.\nLots gérés (base de facturation)\n1\nBaux\n1\nFiches personnes\n2\nParrainage\nRecommandations et avantages associés.\nComptes rattachés\nMembres et rôles dans cette organisation.\n2\naudit-compte-client-0581fa8@example.invalid — Propriétaire direct (adhésion active)\nFiche du compte →\naudit-locataire-client-0581fa8@example.invalid — Locataire (adhésion active)\nFiche du compte →\nInviter le responsable\nSuivi de l’invitation et nouvel envoi.\nAccès à l’espace client\nSuspendre, réactiver ou archiver l’accès, avec confirmation."
+    },
+    {
+      "id": "organisation-detail",
+      "width": 768,
+      "fichier": "organisation-detail-768.jpg",
+      "titres": [
+        "TEST Gestion des Tilleuls 0581fa8",
+        "Abonnement",
+        "Identité de l’organisation",
+        "Détails de l’abonnement",
+        "Parc immobilier",
+        "Parrainage"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "Entrer dans son espace",
+          "h": 44,
+          "y": 342
+        },
+        {
+          "texte": "Identité de l’organisation Coordonnées et informations principales.",
+          "h": 81,
+          "y": 614
+        },
+        {
+          "texte": "Détails de l’abonnement Contrat, données techniques et vérification des courriers.",
+          "h": 81,
+          "y": 712
+        },
+        {
+          "texte": "Parc immobilier Biens et lots de cette organisation.",
+          "h": 82,
+          "y": 827
+        },
+        {
+          "texte": "Parrainage Recommandations et avantages associés.",
+          "h": 100,
+          "y": 827
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Propriétaire bailleur · cliente depuis le 02/12/2026",
+          "px": 12
+        },
+        {
+          "texte": "Entrer dans un espace client donne accès à ses données réelles. Chaque traversée est inscrite au journal d'audit, conservée trois ans — y compris l'ouverture de cette fiche.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nTG\nTEST Gestion des Tilleuls 0581fa8\n\nPropriétaire bailleur · cliente depuis le 02/12/2026\n\nActive\nEntrer dans son espace\nAbonnement\nSans souscription payante\n\nEntrer dans un espace client donne accès à ses données réelles. Chaque traversée est inscrite au journal d'audit, conservée trois ans — y compris l'ouverture de cette fiche.\n\nIdentité de l’organisation\nCoordonnées et informations principales.\nDétails de l’abonnement\nContrat, données techniques et vérification des courriers.\nParc immobilier\nBiens et lots de cette organisation.\nLots gérés (base de facturation)\n1\nBaux\n1\nFiches personnes\n2\nParrainage\nRecommandations et avantages associés.\nComptes rattachés\nMembres et rôles dans cette organisation.\n2\naudit-compte-client-0581fa8@example.invalid — Propriétaire direct (adhésion active)\nFiche du compte →\naudit-locataire-client-0581fa8@example.invalid — Locataire (adhésion active)\nFiche du compte →\nInviter le responsable\nSuivi de l’invitation et nouvel envoi.\nAccès à l’espace client\nSuspendre, réactiver ou archiver l’accès, avec confirmation."
+    },
+    {
+      "id": "organisation-detail",
+      "width": 1440,
+      "fichier": "organisation-detail-1440.jpg",
+      "titres": [
+        "TEST Gestion des Tilleuls 0581fa8",
+        "Abonnement",
+        "Identité de l’organisation",
+        "Détails de l’abonnement",
+        "Parc immobilier",
+        "Parrainage"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "Entrer dans son espace",
+          "h": 44,
+          "y": 209
+        },
+        {
+          "texte": "Identité de l’organisation Coordonnées et informations principales.",
+          "h": 81,
+          "y": 513
+        },
+        {
+          "texte": "Détails de l’abonnement Contrat, données techniques et vérification des courriers.",
+          "h": 81,
+          "y": 612
+        },
+        {
+          "texte": "Parc immobilier Biens et lots de cette organisation.",
+          "h": 82,
+          "y": 727
+        },
+        {
+          "texte": "Parrainage Recommandations et avantages associés.",
+          "h": 81,
+          "y": 727
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Propriétaire bailleur · cliente depuis le 02/12/2026",
+          "px": 12
+        },
+        {
+          "texte": "Entrer dans un espace client donne accès à ses données réelles. Chaque traversée est inscrite au journal d'audit, conservée trois ans — y compris l'ouverture de cette fiche.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nTG\nTEST Gestion des Tilleuls 0581fa8\n\nPropriétaire bailleur · cliente depuis le 02/12/2026\n\nActive\nEntrer dans son espace\nAbonnement\nSans souscription payante\n\nEntrer dans un espace client donne accès à ses données réelles. Chaque traversée est inscrite au journal d'audit, conservée trois ans — y compris l'ouverture de cette fiche.\n\nIdentité de l’organisation\nCoordonnées et informations principales.\nDétails de l’abonnement\nContrat, données techniques et vérification des courriers.\nParc immobilier\nBiens et lots de cette organisation.\nLots gérés (base de facturation)\n1\nBaux\n1\nFiches personnes\n2\nParrainage\nRecommandations et avantages associés.\nComptes rattachés\nMembres et rôles dans cette organisation.\n2\naudit-compte-client-0581fa8@example.invalid — Propriétaire direct (adhésion active)\nFiche du compte →\naudit-locataire-client-0581fa8@example.invalid — Locataire (adhésion active)\nFiche du compte →\nInviter le responsable\nSuivi de l’invitation et nouvel envoi.\nAccès à l’espace client\nSuspendre, réactiver ou archiver l’accès, avec confirmation."
+    },
+    {
+      "id": "support",
+      "width": 390,
+      "fichier": "support-390.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 150
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 45,
+          "y": 466
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €"
+    },
+    {
+      "id": "support",
+      "width": 768,
+      "fichier": "support-768.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 44,
+          "y": 505
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €"
+    },
+    {
+      "id": "support",
+      "width": 1440,
+      "fichier": "support-1440.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 44,
+          "y": 461
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €"
+    },
+    {
+      "id": "attente-message",
+      "width": 390,
+      "fichier": "attente-message-390.jpg",
+      "titres": [],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 117
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 37,
+          "y": 386
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 445
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 557
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 609
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 609
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 37,
+          "y": 786
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente. Précision fictive à replier.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\n\nTEST Message fictif de la liste d’attente.\nPrécision fictive à replier.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-message",
+      "width": 768,
+      "fichier": "attente-message-768.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 226
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 434
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 473
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 585
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 585
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 585
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 710
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 791
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 791
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 791
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente. Précision fictive à replier.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\n\nTEST Message fictif de la liste d’attente.\nPrécision fictive à replier.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-message",
+      "width": 1440,
+      "fichier": "attente-message-1440.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 120
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 434
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 473
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 585
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 585
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 585
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 710
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 791
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 791
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 791
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente. Précision fictive à replier.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\n\nTEST Message fictif de la liste d’attente.\nPrécision fictive à replier.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-contactee",
+      "width": 390,
+      "fichier": "attente-contactee-390.jpg",
+      "titres": [],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 122
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 37,
+          "y": 391
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 450
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 37,
+          "y": 781
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n1 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nContactée\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nContactée le 02/12/2026 10:04\nRemettre en attente\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-contactee",
+      "width": 768,
+      "fichier": "attente-contactee-768.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 231
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 439
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 478
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 705
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n1 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nContactée\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nContactée le 02/12/2026 10:04\nRemettre en attente\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-contactee",
+      "width": 1440,
+      "fichier": "attente-contactee-1440.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 125
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 439
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 478
+        },
+        {
+          "texte": "Remettre en attente",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 705
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 786
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 786
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 786
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n1 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nContactée\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nContactée le 02/12/2026 10:04\nRemettre en attente\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-retablie",
+      "width": 390,
+      "fichier": "attente-retablie-390.jpg",
+      "titres": [],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 122
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 37,
+          "y": 391
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 450
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 37,
+          "y": 781
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nContactée le 02/12/2026 10:04\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-retablie",
+      "width": 768,
+      "fichier": "attente-retablie-768.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 231
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 439
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 478
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 705
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nContactée le 02/12/2026 10:04\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "attente-retablie",
+      "width": 1440,
+      "fichier": "attente-retablie-1440.jpg",
+      "titres": [
+        "Liste d’attente des agences"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Exporter en CSV",
+          "h": 44,
+          "y": 125
+        },
+        {
+          "texte": "audit-agence-0581fa8@example.invalid",
+          "h": 17,
+          "y": 439
+        },
+        {
+          "texte": "Lire le message",
+          "h": 44,
+          "y": 478
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 580
+        },
+        {
+          "texte": "audit-agence-685a91f@example.invalid",
+          "h": 17,
+          "y": 705
+        },
+        {
+          "texte": "Marquer comme contactée",
+          "h": 44,
+          "y": 786
+        },
+        {
+          "texte": "Devenue cliente",
+          "h": 44,
+          "y": 786
+        },
+        {
+          "texte": "Retirée à sa demande",
+          "h": 44,
+          "y": 786
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne le",
+          "px": 14
+        },
+        {
+          "texte": "L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003",
+          "px": 14
+        },
+        {
+          "texte": "TEST Message fictif de la liste d’attente.",
+          "px": 14
+        },
+        {
+          "texte": "Heures affichées à l'heure de Paris.",
+          "px": 12
+        }
+      ],
+      "extrait": "Liste d’attente des agences\n\nLes agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.\n\n2 en attente · 2 inscrites\nExporter en CSV\n\nL’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la supervision et laisse une ligne au journal d’audit.\n\nTEST Agence en attente 0581fa8\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:04\n\nTEST Camille · audit-agence-0581fa8@example.invalid · 0600000000 · 69003\n\nLire le message\nContactée le 02/12/2026 10:04\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\nTEST Agence en attente 685a91f\n— De 50 à 199 lots\nEn attente\nInscrite le 02/12/2026 10:02\n\nTEST Camille · audit-agence-685a91f@example.invalid · 0600000000 · 69003\n\nTEST Message fictif de la liste d’attente.\n\nMarquer comme contactée\nDevenue cliente\nRetirée à sa demande\n\nHeures affichées à l'heure de Paris."
+    },
+    {
+      "id": "retours-contestation",
+      "width": 390,
+      "fichier": "retours-contestation-390.jpg",
+      "titres": [],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Tous",
+          "h": 44,
+          "y": -42
+        },
+        {
+          "texte": "Problèmes",
+          "h": 44,
+          "y": -42
+        },
+        {
+          "texte": "Questions",
+          "h": 44,
+          "y": -42
+        },
+        {
+          "texte": "Idées",
+          "h": 44,
+          "y": -42
+        },
+        {
+          "texte": "Réclamations",
+          "h": 44,
+          "y": 10
+        },
+        {
+          "texte": "Contestations artisan",
+          "h": 44,
+          "y": 10
+        },
+        {
+          "texte": "Appliquer",
+          "h": 44,
+          "y": 228
+        },
+        {
+          "texte": "Tout effacer",
+          "h": 44,
+          "y": 229
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 48,
+          "y": 472
+        },
+        {
+          "texte": "Historique des réponses · 0",
+          "h": 44,
+          "y": 532
+        },
+        {
+          "texte": "Répondre et décider",
+          "h": 46,
+          "y": 595
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 48,
+          "y": 838
+        }
+      ],
+      "petits": [
+        {
+          "texte": "État de la demande Tous les états Reçu En examen En cours de traitement Résolu Idée retenue Non retenue pour le moment Déjà couverte",
+          "px": 12
+        },
+        {
+          "texte": "Organisation Toutes les organisations Agence Alpha Agence Beta Audit concurrent historique locataire Audit concurrent historique locataire Parc de Claire Moreau Parc de Élise ",
+          "px": 12
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:04",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:02",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        }
+      ],
+      "extrait": "Assistance clients\n\nComprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.\n\nDemandes sur les données\nRevue des idées\n3\nDemandes sélectionnées\nSelon les filtres en cours\n3\nNouvelles demandes\nParmi les demandes affichées\n0\nBlocages à traiter\nParmi les demandes affichées\nLes demandes clients\n\nLa liste tient compte de la catégorie, de l’état et de l’organisation choisis.\n\nTous\nProblèmes\nQuestions\nIdées\nRéclamations\nContestations artisan\nÉtat de la demande\nTous les états\nReçu\nEn examen\nEn cours de traitement\nRésolu\nIdée retenue\nNon retenue pour le moment\nDéjà couverte\nOrganisation\nToutes les organisations\nAgence Alpha\nAgence Beta\nAudit concurrent historique locataire\nAudit concurrent historique locataire\nParc de Claire Moreau\nParc de Élise Morel\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nTEST Gestion des Tilleuls 0581fa8\nTEST Gestion des Tilleuls 685a91f\nAppliquer\nTout effacer\nTEST Contestation Tilleuls 0581fa8\n\nEspace artisan privé · 02/12/2026 10:04\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. BCE3B723\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nTEST Contestation Tilleuls 685a91f\n\nEspace artisan privé · 02/12/2026 10:02\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. 3909C6F5\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nNote à réexaminer (recette)\n\nEspace artisan privé · 01/12/2026 21:34\n\nReçu\nContestations artisan\nMajeur\n\nJe demande le réexamen d’une évaluation qui ne correspond pas à mon intervention.\n\nPortail artisan · Navigation\nRéf. C00A0EFB\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 1\nRépondre et décider\n\nLES IDÉES FONT AVANCER GERIMMO\n\nÉcouter.\nPuis améliorer.\n\nRetrouvez les propositions, leurs soutiens et les "
+    },
+    {
+      "id": "retours-contestation",
+      "width": 768,
+      "fichier": "retours-contestation-768.jpg",
+      "titres": [
+        "Les demandes clients"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "3 Demandes sélectionnées Selon les filtres en cours",
+          "h": 140,
+          "y": -86
+        },
+        {
+          "texte": "3 Nouvelles demandes Parmi les demandes affichées",
+          "h": 140,
+          "y": -86
+        },
+        {
+          "texte": "0 Blocages à traiter Parmi les demandes affichées",
+          "h": 140,
+          "y": -86
+        },
+        {
+          "texte": "Tous",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Problèmes",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Questions",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Idées",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Réclamations",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Contestations artisan",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Appliquer",
+          "h": 44,
+          "y": 276
+        },
+        {
+          "texte": "Tout effacer",
+          "h": 44,
+          "y": 277
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 24,
+          "y": 525
+        },
+        {
+          "texte": "Historique des réponses · 0",
+          "h": 44,
+          "y": 562
+        },
+        {
+          "texte": "Répondre et décider",
+          "h": 46,
+          "y": 625
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 24,
+          "y": 877
+        },
+        {
+          "texte": "Historique des réponses · 0",
+          "h": 44,
+          "y": 914
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Selon les filtres en cours",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "La liste tient compte de la catégorie, de l’état et de l’organisation choisis.",
+          "px": 14
+        },
+        {
+          "texte": "État de la demande Tous les états Reçu En examen En cours de traitement Résolu Idée retenue Non retenue pour le moment Déjà couverte",
+          "px": 12
+        },
+        {
+          "texte": "Organisation Toutes les organisations Agence Alpha Agence Beta Audit concurrent historique locataire Audit concurrent historique locataire Parc de Claire Moreau Parc de Élise ",
+          "px": 12
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:04",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:02",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        }
+      ],
+      "extrait": "Assistance clients\n\nComprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.\n\nDemandes sur les données\nRevue des idées\n3\nDemandes sélectionnées\nSelon les filtres en cours\n3\nNouvelles demandes\nParmi les demandes affichées\n0\nBlocages à traiter\nParmi les demandes affichées\nLes demandes clients\n\nLa liste tient compte de la catégorie, de l’état et de l’organisation choisis.\n\nTous\nProblèmes\nQuestions\nIdées\nRéclamations\nContestations artisan\nÉtat de la demande\nTous les états\nReçu\nEn examen\nEn cours de traitement\nRésolu\nIdée retenue\nNon retenue pour le moment\nDéjà couverte\nOrganisation\nToutes les organisations\nAgence Alpha\nAgence Beta\nAudit concurrent historique locataire\nAudit concurrent historique locataire\nParc de Claire Moreau\nParc de Élise Morel\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nTEST Gestion des Tilleuls 0581fa8\nTEST Gestion des Tilleuls 685a91f\nAppliquer\nTout effacer\nTEST Contestation Tilleuls 0581fa8\n\nEspace artisan privé · 02/12/2026 10:04\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. BCE3B723\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nTEST Contestation Tilleuls 685a91f\n\nEspace artisan privé · 02/12/2026 10:02\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. 3909C6F5\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nNote à réexaminer (recette)\n\nEspace artisan privé · 01/12/2026 21:34\n\nReçu\nContestations artisan\nMajeur\n\nJe demande le réexamen d’une évaluation qui ne correspond pas à mon intervention.\n\nPortail artisan · Navigation\nRéf. C00A0EFB\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 1\nRépondre et décider\n\nLES IDÉES FONT AVANCER GERIMMO\n\nÉcouter.\nPuis améliorer.\n\nRetrouvez les propositions, leurs soutiens et les "
+    },
+    {
+      "id": "retours-contestation",
+      "width": 1440,
+      "fichier": "retours-contestation-1440.jpg",
+      "titres": [
+        "Les demandes clients",
+        "Écouter. Puis améliorer.",
+        "Les idées à réexaminer"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "3 Demandes sélectionnées Selon les filtres en cours",
+          "h": 120,
+          "y": -66
+        },
+        {
+          "texte": "3 Nouvelles demandes Parmi les demandes affichées",
+          "h": 120,
+          "y": -66
+        },
+        {
+          "texte": "0 Blocages à traiter Parmi les demandes affichées",
+          "h": 120,
+          "y": -66
+        },
+        {
+          "texte": "Tous",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Problèmes",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Questions",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Idées",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Réclamations",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Contestations artisan",
+          "h": 40,
+          "y": 195
+        },
+        {
+          "texte": "Appliquer",
+          "h": 44,
+          "y": 276
+        },
+        {
+          "texte": "Tout effacer",
+          "h": 44,
+          "y": 276
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 24,
+          "y": 525
+        },
+        {
+          "texte": "Historique des réponses · 0",
+          "h": 44,
+          "y": 562
+        },
+        {
+          "texte": "Répondre et décider",
+          "h": 46,
+          "y": 625
+        },
+        {
+          "texte": "Examiner les évaluations de cet artisan (consultation enregistrée)",
+          "h": 24,
+          "y": 877
+        },
+        {
+          "texte": "Historique des réponses · 0",
+          "h": 44,
+          "y": 913
+        },
+        {
+          "texte": "Ouvrir la revue des idées",
+          "h": 44,
+          "y": 326
+        },
+        {
+          "texte": "Améliorations du produit",
+          "h": 44,
+          "y": 613
+        },
+        {
+          "texte": "Compte rendu de l’équipe qualité",
+          "h": 46,
+          "y": 657
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Selon les filtres en cours",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "Parmi les demandes affichées",
+          "px": 12
+        },
+        {
+          "texte": "La liste tient compte de la catégorie, de l’état et de l’organisation choisis.",
+          "px": 14
+        },
+        {
+          "texte": "État de la demande Tous les états Reçu En examen En cours de traitement Résolu Idée retenue Non retenue pour le moment Déjà couverte",
+          "px": 12
+        },
+        {
+          "texte": "Organisation Toutes les organisations Agence Alpha Agence Beta Audit concurrent historique locataire Audit concurrent historique locataire Parc de Claire Moreau Parc de Élise ",
+          "px": 12
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:04",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "Espace artisan privé · 02/12/2026 10:02",
+          "px": 13
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "LES IDÉES FONT AVANCER GERIMMO",
+          "px": 12
+        },
+        {
+          "texte": "Retrouvez les propositions, leurs soutiens et les décisions de la revue mensuelle.",
+          "px": 14
+        },
+        {
+          "texte": "À REPRENDRE",
+          "px": 12
+        },
+        {
+          "texte": "La revue de décembre 2026 reste à compléter.",
+          "px": 14
+        }
+      ],
+      "extrait": "Assistance clients\n\nComprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.\n\nDemandes sur les données\nRevue des idées\n3\nDemandes sélectionnées\nSelon les filtres en cours\n3\nNouvelles demandes\nParmi les demandes affichées\n0\nBlocages à traiter\nParmi les demandes affichées\nLes demandes clients\n\nLa liste tient compte de la catégorie, de l’état et de l’organisation choisis.\n\nTous\nProblèmes\nQuestions\nIdées\nRéclamations\nContestations artisan\nÉtat de la demande\nTous les états\nReçu\nEn examen\nEn cours de traitement\nRésolu\nIdée retenue\nNon retenue pour le moment\nDéjà couverte\nOrganisation\nToutes les organisations\nAgence Alpha\nAgence Beta\nAudit concurrent historique locataire\nAudit concurrent historique locataire\nParc de Claire Moreau\nParc de Élise Morel\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine Lucie Dumas\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nPatrimoine SCI du Cèdre\nTEST Gestion des Tilleuls 0581fa8\nTEST Gestion des Tilleuls 685a91f\nAppliquer\nTout effacer\nTEST Contestation Tilleuls 0581fa8\n\nEspace artisan privé · 02/12/2026 10:04\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. BCE3B723\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nTEST Contestation Tilleuls 685a91f\n\nEspace artisan privé · 02/12/2026 10:02\n\nReçu\nContestations artisan\nMajeur\n\nTEST : je souhaite faire examiner cette note.\n\nPortail artisan · Navigation\nRéf. 3909C6F5\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 0\nRépondre et décider\nNote à réexaminer (recette)\n\nEspace artisan privé · 01/12/2026 21:34\n\nReçu\nContestations artisan\nMajeur\n\nJe demande le réexamen d’une évaluation qui ne correspond pas à mon intervention.\n\nPortail artisan · Navigation\nRéf. C00A0EFB\nExaminer les évaluations de cet artisan (consultation enregistrée)\nHistorique des réponses · 1\nRépondre et décider\n\nLES IDÉES FONT AVANCER GERIMMO\n\nÉcouter.\nPuis améliorer.\n\nRetrouvez les propositions, leurs soutiens et les "
+    },
+    {
+      "id": "evaluation-journalisee",
+      "width": 390,
+      "fichier": "evaluation-journalisee-390.jpg",
+      "titres": [
+        "Évaluations contestées",
+        "Ce que conteste l’artisan",
+        "Ses évaluations"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Revenir à la contestation",
+          "h": 44,
+          "y": 201
+        },
+        {
+          "texte": "Retirer cette évaluation",
+          "h": 44,
+          "y": 772
+        }
+      ],
+      "petits": [
+        {
+          "texte": "TEST Atelier des Tilleuls 0581fa8 · contestation du 02/12/2026",
+          "px": 14
+        },
+        {
+          "texte": "Sa demande, telle qu’il l’a écrite.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Contestation Tilleuls 0581fa8",
+          "px": 14
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "1 comptée dans sa moyenne. De la plus récente à la plus ancienne.",
+          "px": 14
+        },
+        {
+          "texte": "Qualité 2/5 · Délai 2/5 · Prix 2/5",
+          "px": 14
+        },
+        {
+          "texte": "Commentaire : « TEST commentaire du gestionnaire »",
+          "px": 14
+        }
+      ],
+      "extrait": "Évaluations contestées\n\nTEST Atelier des Tilleuls 0581fa8 · contestation du 02/12/2026\n\nRevenir à la contestation\nCe que conteste l’artisan\n\nSa demande, telle qu’il l’a écrite.\n\nTEST Contestation Tilleuls 0581fa8\n\nTEST : je souhaite faire examiner cette note.\n\nSes évaluations\n\n1 comptée dans sa moyenne. De la plus récente à la plus ancienne.\n\n2/5 · Gestionnaire · TEST Gestion des Tilleuls 0581fa8\nDéposée le 02/12/2026 10:04 · dossier TEST-0581fa8\nComptée\n\nQualité 2/5 · Délai 2/5 · Prix 2/5\n\nCommentaire : « TEST commentaire du gestionnaire »\n\nRetirer cette évaluation\n\nCette consultation est enregistrée au journal : les commentaires sont privés à l’organisation qui les a écrits, et la supervision n’y accède que pour trancher une contestation.\n\nRetirer une évaluation recalcule la moyenne de l’artisan ; il le lit dans le suivi de sa contestation, et l’organisation reçoit une alerte. Pour maintenir une note, répondez à la contestation en expliquant pourquoi : aucune évaluation n’est modifiée."
+    },
+    {
+      "id": "evaluation-journalisee",
+      "width": 768,
+      "fichier": "evaluation-journalisee-768.jpg",
+      "titres": [
+        "Évaluations contestées",
+        "Ce que conteste l’artisan",
+        "Ses évaluations"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Revenir à la contestation",
+          "h": 44,
+          "y": 153
+        },
+        {
+          "texte": "Retirer cette évaluation",
+          "h": 44,
+          "y": 690
+        }
+      ],
+      "petits": [
+        {
+          "texte": "TEST Atelier des Tilleuls 0581fa8 · contestation du 02/12/2026",
+          "px": 14
+        },
+        {
+          "texte": "Sa demande, telle qu’il l’a écrite.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Contestation Tilleuls 0581fa8",
+          "px": 14
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "1 comptée dans sa moyenne. De la plus récente à la plus ancienne.",
+          "px": 14
+        },
+        {
+          "texte": "Qualité 2/5 · Délai 2/5 · Prix 2/5",
+          "px": 14
+        },
+        {
+          "texte": "Commentaire : « TEST commentaire du gestionnaire »",
+          "px": 14
+        },
+        {
+          "texte": "Cette consultation est enregistrée au journal : les commentaires sont privés à l’organisation qui les a écrits, et la supervision n’y accède que pour trancher une contestation",
+          "px": 13
+        },
+        {
+          "texte": "Retirer une évaluation recalcule la moyenne de l’artisan ; il le lit dans le suivi de sa contestation, et l’organisation reçoit une alerte. Pour maintenir une note, répondez à",
+          "px": 13
+        }
+      ],
+      "extrait": "Évaluations contestées\n\nTEST Atelier des Tilleuls 0581fa8 · contestation du 02/12/2026\n\nRevenir à la contestation\nCe que conteste l’artisan\n\nSa demande, telle qu’il l’a écrite.\n\nTEST Contestation Tilleuls 0581fa8\n\nTEST : je souhaite faire examiner cette note.\n\nSes évaluations\n\n1 comptée dans sa moyenne. De la plus récente à la plus ancienne.\n\n2/5 · Gestionnaire · TEST Gestion des Tilleuls 0581fa8\nDéposée le 02/12/2026 10:04 · dossier TEST-0581fa8\nComptée\n\nQualité 2/5 · Délai 2/5 · Prix 2/5\n\nCommentaire : « TEST commentaire du gestionnaire »\n\nRetirer cette évaluation\n\nCette consultation est enregistrée au journal : les commentaires sont privés à l’organisation qui les a écrits, et la supervision n’y accède que pour trancher une contestation.\n\nRetirer une évaluation recalcule la moyenne de l’artisan ; il le lit dans le suivi de sa contestation, et l’organisation reçoit une alerte. Pour maintenir une note, répondez à la contestation en expliquant pourquoi : aucune évaluation n’est modifiée."
+    },
+    {
+      "id": "evaluation-journalisee",
+      "width": 1440,
+      "fichier": "evaluation-journalisee-1440.jpg",
+      "titres": [
+        "Évaluations contestées",
+        "Ce que conteste l’artisan",
+        "Ses évaluations"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "Revenir à la contestation",
+          "h": 44,
+          "y": 101
+        },
+        {
+          "texte": "Retirer cette évaluation",
+          "h": 44,
+          "y": 638
+        }
+      ],
+      "petits": [
+        {
+          "texte": "TEST Atelier des Tilleuls 0581fa8 · contestation du 02/12/2026",
+          "px": 14
+        },
+        {
+          "texte": "Sa demande, telle qu’il l’a écrite.",
+          "px": 14
+        },
+        {
+          "texte": "TEST Contestation Tilleuls 0581fa8",
+          "px": 14
+        },
+        {
+          "texte": "TEST : je souhaite faire examiner cette note.",
+          "px": 14
+        },
+        {
+          "texte": "1 comptée dans sa moyenne. De la plus récente à la plus ancienne.",
+          "px": 14
+        },
+        {
+          "texte": "Qualité 2/5 · Délai 2/5 · Prix 2/5",
+          "px": 14
+        },
+        {
+          "texte": "Commentaire : « TEST commentaire du gestionnaire »",
+          "px": 14
+        },
+        {
+          "texte": "Cette consultation est enregistrée au journal : les commentaires sont privés à l’organisation qui les a écrits, et la supervision n’y accède que pour trancher une contestation",
+          "px": 13
+        },
+        {
+          "texte": "Retirer une évaluation recalcule la moyenne de l’artisan ; il le lit dans le suivi de sa contestation, et l’organisation reçoit une alerte. Pour maintenir une note, répondez à",
+          "px": 13
+        }
+      ],
+      "extrait": "Évaluations contestées\n\nTEST Atelier des Tilleuls 0581fa8 · contestation du 02/12/2026\n\nRevenir à la contestation\nCe que conteste l’artisan\n\nSa demande, telle qu’il l’a écrite.\n\nTEST Contestation Tilleuls 0581fa8\n\nTEST : je souhaite faire examiner cette note.\n\nSes évaluations\n\n1 comptée dans sa moyenne. De la plus récente à la plus ancienne.\n\n2/5 · Gestionnaire · TEST Gestion des Tilleuls 0581fa8\nDéposée le 02/12/2026 10:04 · dossier TEST-0581fa8\nComptée\n\nQualité 2/5 · Délai 2/5 · Prix 2/5\n\nCommentaire : « TEST commentaire du gestionnaire »\n\nRetirer cette évaluation\n\nCette consultation est enregistrée au journal : les commentaires sont privés à l’organisation qui les a écrits, et la supervision n’y accède que pour trancher une contestation.\n\nRetirer une évaluation recalcule la moyenne de l’artisan ; il le lit dans le suivi de sa contestation, et l’organisation reçoit une alerte. Pour maintenir une note, répondez à la contestation en expliquant pourquoi : aucune évaluation n’est modifiée."
+    },
+    {
+      "id": "support-avant",
+      "width": 390,
+      "fichier": "support-avant-390.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 38
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 45,
+          "y": 355
+        },
+        {
+          "texte": "Préparer ce seul encaissement",
+          "h": 44,
+          "y": 601
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        },
+        {
+          "texte": "Motif du support",
+          "px": 12
+        },
+        {
+          "texte": "Je confirme que le virement de 560,00 € a déjà été reçu. Ce geste enregistre le règlement dans le dossier.",
+          "px": 12
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €\nMotif du support\nJe confirme que le virement de 560,00 € a déjà été reçu. Ce geste enregistre le règlement dans le dossier.\nPréparer ce seul encaissement"
+    },
+    {
+      "id": "support-avant",
+      "width": 768,
+      "fichier": "support-avant-768.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 44,
+          "y": 505
+        },
+        {
+          "texte": "Préparer ce seul encaissement",
+          "h": 44,
+          "y": 736
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        },
+        {
+          "texte": "Motif du support",
+          "px": 12
+        },
+        {
+          "texte": "Je confirme que le virement de 560,00 € a déjà été reçu. Ce geste enregistre le règlement dans le dossier.",
+          "px": 12
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €\nMotif du support\nJe confirme que le virement de 560,00 € a déjà été reçu. Ce geste enregistre le règlement dans le dossier.\nPréparer ce seul encaissement"
+    },
+    {
+      "id": "support-avant",
+      "width": 1440,
+      "fichier": "support-avant-1440.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 44,
+          "y": 461
+        },
+        {
+          "texte": "Préparer ce seul encaissement",
+          "h": 44,
+          "y": 692
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        },
+        {
+          "texte": "Motif du support",
+          "px": 12
+        },
+        {
+          "texte": "Je confirme que le virement de 560,00 € a déjà été reçu. Ce geste enregistre le règlement dans le dossier.",
+          "px": 12
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €\nMotif du support\nJe confirme que le virement de 560,00 € a déjà été reçu. Ce geste enregistre le règlement dans le dossier.\nPréparer ce seul encaissement"
+    },
+    {
+      "id": "support-prepare-sans-execution",
+      "width": 390,
+      "fichier": "support-prepare-sans-execution-390.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 108
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 45,
+          "y": 425
+        },
+        {
+          "texte": "Exécuter ce geste de support",
+          "h": 44,
+          "y": 601
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        },
+        {
+          "texte": "Geste préparé pour votre compte, valable cinq minutes à compter de sa préparation. Le solde sera vérifié de nouveau avant l’écriture.",
+          "px": 14
+        },
+        {
+          "texte": "Enregistrer maintenant le virement reçu de 560,00 €.",
+          "px": 12
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €\n\nGeste préparé pour votre compte, valable cinq minutes à compter de sa préparation. Le solde sera vérifié de nouveau avant l’écriture.\n\nEnregistrer maintenant le virement reçu de 560,00 €.\nExécuter ce geste de support"
+    },
+    {
+      "id": "support-prepare-sans-execution",
+      "width": 768,
+      "fichier": "support-prepare-sans-execution-768.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 44,
+          "y": 505
+        },
+        {
+          "texte": "Exécuter ce geste de support",
+          "h": 44,
+          "y": 657
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        },
+        {
+          "texte": "Geste préparé pour votre compte, valable cinq minutes à compter de sa préparation. Le solde sera vérifié de nouveau avant l’écriture.",
+          "px": 14
+        },
+        {
+          "texte": "Enregistrer maintenant le virement reçu de 560,00 €.",
+          "px": 12
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €\n\nGeste préparé pour votre compte, valable cinq minutes à compter de sa préparation. Le solde sera vérifié de nouveau avant l’écriture.\n\nEnregistrer maintenant le virement reçu de 560,00 €.\nExécuter ce geste de support"
+    },
+    {
+      "id": "support-prepare-sans-execution",
+      "width": 1440,
+      "fichier": "support-prepare-sans-execution-1440.jpg",
+      "titres": [
+        "Support — TEST Gestion des Tilleuls 0581fa8",
+        "Appels de loyer de décembre 2026"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← TEST Gestion des Tilleuls 0581fa8",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "TEST Lot des Tilleuls — Test Louise — reste 560,00 €",
+          "h": 44,
+          "y": 461
+        },
+        {
+          "texte": "Exécuter ce geste de support",
+          "h": 44,
+          "y": 614
+        }
+      ],
+      "petits": [
+        {
+          "texte": "L’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minute",
+          "px": 14
+        },
+        {
+          "texte": "Geste préparé pour votre compte, valable cinq minutes à compter de sa préparation. Le solde sera vérifié de nouveau avant l’écriture.",
+          "px": 14
+        },
+        {
+          "texte": "Enregistrer maintenant le virement reçu de 560,00 €.",
+          "px": 12
+        }
+      ],
+      "extrait": "← TEST Gestion des Tilleuls 0581fa8\nSupport — TEST Gestion des Tilleuls 0581fa8\n\nL’espace client reste en lecture seule. Ici, vous pouvez enregistrer un virement déjà reçu pour un appel de loyer précis. Chaque geste exige un motif, expire après cinq minutes et conserve votre identité au journal. Les autres modifications de gestion restent fermées.\n\nAppels de loyer de décembre 2026\nTEST Lot des Tilleuls — Test Louise — reste 560,00 €\n\nGeste préparé pour votre compte, valable cinq minutes à compter de sa préparation. Le solde sera vérifié de nouveau avant l’écriture.\n\nEnregistrer maintenant le virement reçu de 560,00 €.\nExécuter ce geste de support"
+    },
+    {
+      "id": "fiche-personne",
+      "width": 390,
+      "fichier": "fiche-personne-390.jpg",
+      "titres": [
+        "Alice Dupont"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 151
+        },
+        {
+          "texte": "Ouvrir la fiche de l’organisation",
+          "h": 44,
+          "y": 430
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Fiche métier sans compte de connexion",
+          "px": 14
+        },
+        {
+          "texte": "La consultation des données du logement passe par l’entrée tracée dans l’espace client.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nAlice Dupont\n\nFiche métier sans compte de connexion\n\nE-mail\nNon renseigné\nTéléphone\nNon renseigné\nOuvrir la fiche de l’organisation\n\nLa consultation des données du logement passe par l’entrée tracée dans l’espace client."
+    },
+    {
+      "id": "fiche-personne",
+      "width": 768,
+      "fichier": "fiche-personne-768.jpg",
+      "titres": [
+        "Alice Dupont"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 213
+        },
+        {
+          "texte": "Ouvrir la fiche de l’organisation",
+          "h": 44,
+          "y": 454
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Fiche métier sans compte de connexion",
+          "px": 14
+        },
+        {
+          "texte": "La consultation des données du logement passe par l’entrée tracée dans l’espace client.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nAlice Dupont\n\nFiche métier sans compte de connexion\n\nE-mail\nNon renseigné\nTéléphone\nNon renseigné\nOuvrir la fiche de l’organisation\n\nLa consultation des données du logement passe par l’entrée tracée dans l’espace client."
+    },
+    {
+      "id": "fiche-personne",
+      "width": 1440,
+      "fichier": "fiche-personne-1440.jpg",
+      "titres": [
+        "Alice Dupont"
+      ],
+      "debordement": 0,
+      "cibles": [
+        {
+          "texte": "← Utilisateurs",
+          "h": 44,
+          "y": 161
+        },
+        {
+          "texte": "Ouvrir la fiche de l’organisation",
+          "h": 44,
+          "y": 410
+        }
+      ],
+      "petits": [
+        {
+          "texte": "Fiche métier sans compte de connexion",
+          "px": 14
+        },
+        {
+          "texte": "La consultation des données du logement passe par l’entrée tracée dans l’espace client.",
+          "px": 14
+        }
+      ],
+      "extrait": "← Utilisateurs\nAlice Dupont\n\nFiche métier sans compte de connexion\n\nE-mail\nNon renseigné\nTéléphone\nNon renseigné\nOuvrir la fiche de l’organisation\n\nLa consultation des données du logement passe par l’entrée tracée dans l’espace client."
+    }
+  ]
+}

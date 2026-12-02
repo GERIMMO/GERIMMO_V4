@@ -1,0 +1,23 @@
+{
+  "database": {
+    "base": "gerimmo_ci_concurrent_decembre_api",
+    "migrations": 587
+  },
+  "decompte": {
+    "annee": 2025,
+    "provisions": 480,
+    "charges_reelles": 425,
+    "ecart": 55,
+    "nombre_appels": 12,
+    "provisions_appelees": 480,
+    "nombre_encaissements": 0,
+    "encaissements": 0,
+    "justificatif_lie": true
+  },
+  "archive": {
+    "statut": "demande",
+    "commencee": false,
+    "prete": false,
+    "erreur": null
+  }
+}

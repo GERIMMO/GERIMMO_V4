@@ -1,0 +1,784 @@
+[
+  {
+    "id": "mfa",
+    "statut": "vérifié",
+    "observation": "Second facteur exigé à la connexion, accès après validation du code et session autorisée à la réouverture.",
+    "captures": [
+      "mfa-requis-390.jpg",
+      "mfa-requis-768.jpg",
+      "mfa-requis-1440.jpg"
+    ]
+  },
+  {
+    "id": "sante-details",
+    "statut": "vérifié",
+    "observation": "Ancre vers les services, détail replié puis ouvert et refermé.",
+    "captures": [
+      "sante-detail-ouvert-390.jpg",
+      "sante-detail-ouvert-768.jpg",
+      "sante-detail-ouvert-1440.jpg"
+    ]
+  },
+  {
+    "id": "article-brouillon",
+    "statut": "vérifié",
+    "observation": "Validation du titre puis création et modification d’un brouillon sur un dossier fictif. Texte retrouvé après rechargement. Statut local brouillon et dates de publication absentes.",
+    "captures": [
+      "article-formulaire-vierge-390.jpg",
+      "article-formulaire-vierge-768.jpg",
+      "article-formulaire-vierge-1440.jpg",
+      "article-brouillon-relu-390.jpg",
+      "article-brouillon-relu-768.jpg",
+      "article-brouillon-relu-1440.jpg"
+    ]
+  },
+  {
+    "id": "marque-reglages",
+    "statut": "vérifié",
+    "observation": "Le raccourci de personnalisation aboutit à la fiche de l’agence fictive.",
+    "captures": [
+      "marque-lien-agence-390.jpg",
+      "marque-lien-agence-768.jpg",
+      "marque-lien-agence-1440.jpg"
+    ]
+  },
+  {
+    "id": "navigation",
+    "statut": "vérifié",
+    "constats": [
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 390,
+        "destination": "/admin/brief?vue=decisions",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 390,
+        "destination": "/admin/clients",
+        "vérifié": true
+      },
+      {
+        "groupe": "Assistance",
+        "largeur": 390,
+        "destination": "/admin/retours",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 390,
+        "destination": "/admin/marketing",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/sante",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 768,
+        "destination": "/admin/brief?vue=decisions",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 768,
+        "destination": "/admin/clients",
+        "vérifié": true
+      },
+      {
+        "groupe": "Assistance",
+        "largeur": 768,
+        "destination": "/admin/retours",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 768,
+        "destination": "/admin/marketing",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/sante",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 1440,
+        "destination": "/admin/brief?vue=decisions",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 1440,
+        "destination": "/admin/clients",
+        "vérifié": true
+      },
+      {
+        "groupe": "Assistance",
+        "largeur": 1440,
+        "destination": "/admin/retours",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 1440,
+        "destination": "/admin/marketing",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/sante",
+        "vérifié": true
+      }
+    ],
+    "captures": [
+      "menu-1-390.jpg",
+      "menu-1-768.jpg",
+      "menu-1-1440.jpg",
+      "menu-2-390.jpg",
+      "menu-2-768.jpg",
+      "menu-2-1440.jpg",
+      "menu-3-390.jpg",
+      "menu-3-768.jpg",
+      "menu-3-1440.jpg",
+      "menu-4-390.jpg",
+      "menu-4-768.jpg",
+      "menu-4-1440.jpg",
+      "menu-5-390.jpg",
+      "menu-5-768.jpg",
+      "menu-5-1440.jpg"
+    ]
+  },
+  {
+    "id": "journal-filtre",
+    "statut": "vérifié",
+    "observation": "Filtre de journal soumis par le formulaire et conservé après actualisation.",
+    "captures": [
+      "journal-filtre-390.jpg",
+      "journal-filtre-768.jpg",
+      "journal-filtre-1440.jpg"
+    ]
+  },
+  {
+    "id": "prospect",
+    "statut": "vérifié",
+    "observation": "Prospect local créé par le formulaire, fiche persistante. L’échéance de la veille figure dans le filtre des retards. Aucun envoi.",
+    "captures": [
+      "prospect-enregistre-390.jpg",
+      "prospect-enregistre-768.jpg",
+      "prospect-enregistre-1440.jpg",
+      "prospect-en-retard-390.jpg",
+      "prospect-en-retard-768.jpg",
+      "prospect-en-retard-1440.jpg"
+    ]
+  },
+  {
+    "id": "consigne-lecture",
+    "statut": "vérifié",
+    "observation": "Consigne versionnée de lecture seule, activation explicite puis une lecture traçable et relue après actualisation. Aucun déclenchement de la mission elle-même.",
+    "captures": [
+      "consigne-resultat-390.jpg",
+      "consigne-resultat-768.jpg",
+      "consigne-resultat-1440.jpg"
+    ]
+  },
+  {
+    "id": "automatisations-filtre",
+    "statut": "vérifié",
+    "observation": "Le filtre vide ramène à la liste de 10 tâches, et le détail de la première mission s’ouvre. Aucune exécution ni mise en pause.",
+    "captures": [
+      "automatisations-vide-filtre-390.jpg",
+      "automatisations-vide-filtre-768.jpg",
+      "automatisations-vide-filtre-1440.jpg",
+      "automatisations-mission-ouverte-390.jpg",
+      "automatisations-mission-ouverte-768.jpg",
+      "automatisations-mission-ouverte-1440.jpg"
+    ]
+  },
+  {
+    "id": "veille-onglets",
+    "statut": "vérifié",
+    "observation": "Les trois onglets filtrent les états. L’état vide mène vers Santé, sans lancer de collecte.",
+    "captures": [
+      "veille-ecartees-390.jpg",
+      "veille-ecartees-768.jpg",
+      "veille-ecartees-1440.jpg"
+    ]
+  },
+  {
+    "id": "conservation-simulation",
+    "statut": "vérifié",
+    "observation": "Lien profond ouvert, bilan de 46 catégories dont 6 sans nombre calculé. Comptage identique avant et après : 27 objets stockés et 0 lignes dans la file.",
+    "captures": [
+      "conservation-bilan-390.jpg",
+      "conservation-bilan-768.jpg",
+      "conservation-bilan-1440.jpg"
+    ]
+  },
+  {
+    "id": "abonnements-essais",
+    "statut": "vérifié",
+    "observation": "Les deux onglets s’ouvrent ; retour avec la flèche gauche et focus conservé. Le filtre essais affiche 7 dossiers. Aucun paiement lancé.",
+    "captures": [
+      "abonnements-encaissements-390.jpg",
+      "abonnements-encaissements-768.jpg",
+      "abonnements-encaissements-1440.jpg",
+      "abonnements-filtre-essais-390.jpg",
+      "abonnements-filtre-essais-768.jpg",
+      "abonnements-filtre-essais-1440.jpg"
+    ]
+  },
+  {
+    "id": "navigation-complete",
+    "statut": "partiel",
+    "observation": "75/78 vérifications de liens. 17 entrées latérales et 9 destinations secondaires essayées à chaque largeur.",
+    "constats": [
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 390,
+        "destination": "/admin/brief",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 390,
+        "destination": "/admin/brief?vue=decisions",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 390,
+        "destination": "/admin/brief?vue=equipes",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 390,
+        "destination": "/admin/clients",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 390,
+        "destination": "/admin",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 390,
+        "destination": "/admin/artisans",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 390,
+        "destination": "/admin/autonomie?vue=dossiers",
+        "vérifié": true
+      },
+      {
+        "groupe": "Assistance",
+        "largeur": 390,
+        "destination": "/admin/retours",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 390,
+        "destination": "/admin/marketing",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 390,
+        "destination": "/admin/territoire",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/sante",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/equipes",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/relais",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/autonomie?vue=ameliorations",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/securite",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/journaux",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 390,
+        "destination": "/admin/parametres",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/clients",
+        "largeur": 390,
+        "destination": "/admin/marque-blanche",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/artisans",
+        "largeur": 390,
+        "destination": "/admin/couverture",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/marketing",
+        "largeur": 390,
+        "destination": "/admin/publications",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/territoire",
+        "largeur": 390,
+        "destination": "/admin/devis",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/territoire",
+        "largeur": 390,
+        "destination": "/admin/liste-attente",
+        "raison": "expect(page).toHaveURL(expected) failed Expected: \"http://localhost:3318/admin/liste-attente\" Received: \"http://localhost:3318/admin/territoire\" Timeout: 5000ms Call log: - Expect \"toHaveURL\" with timeout 5000ms 14 × locator resolved to <html lang=\"fr\" data-ambiance-site=\"noel\" class=\"__variable_2672f2 __variable_13fe17 __variable_b8b2b1 __variable_2acee7 h-full antialiased\">…</html> - unexpected value \"http://localhost:3318/admin/territoire\" "
+      },
+      {
+        "départ": "/admin/equipes",
+        "largeur": 390,
+        "destination": "/admin/consignes",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 390,
+        "destination": "/admin/donnees",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 390,
+        "destination": "/admin/conservation",
+        "raison": "expect(page).toHaveURL(expected) failed Expected: \"http://localhost:3318/admin/conservation\" Received: \"http://localhost:3318/admin/securite\" Timeout: 5000ms Call log: - Expect \"toHaveURL\" with timeout 5000ms 14 × locator resolved to <html lang=\"fr\" data-ambiance-site=\"noel\" class=\"__variable_2672f2 __variable_13fe17 __variable_b8b2b1 __variable_2acee7 h-full antialiased\">…</html> - unexpected value \"http://localhost:3318/admin/securite\" "
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 390,
+        "destination": "/admin/veille",
+        "raison": "expect(page).toHaveURL(expected) failed Expected: \"http://localhost:3318/admin/veille\" Received: \"http://localhost:3318/admin/securite\" Timeout: 5000ms Call log: - Expect \"toHaveURL\" with timeout 5000ms 14 × locator resolved to <html lang=\"fr\" data-ambiance-site=\"noel\" class=\"__variable_2672f2 __variable_13fe17 __variable_b8b2b1 __variable_2acee7 h-full antialiased\">…</html> - unexpected value \"http://localhost:3318/admin/securite\" "
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 768,
+        "destination": "/admin/brief",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 768,
+        "destination": "/admin/brief?vue=decisions",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 768,
+        "destination": "/admin/brief?vue=equipes",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 768,
+        "destination": "/admin/clients",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 768,
+        "destination": "/admin",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 768,
+        "destination": "/admin/artisans",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 768,
+        "destination": "/admin/autonomie?vue=dossiers",
+        "vérifié": true
+      },
+      {
+        "groupe": "Assistance",
+        "largeur": 768,
+        "destination": "/admin/retours",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 768,
+        "destination": "/admin/marketing",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 768,
+        "destination": "/admin/territoire",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/sante",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/equipes",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/relais",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/autonomie?vue=ameliorations",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/securite",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/journaux",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 768,
+        "destination": "/admin/parametres",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/clients",
+        "largeur": 768,
+        "destination": "/admin/marque-blanche",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/artisans",
+        "largeur": 768,
+        "destination": "/admin/couverture",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/marketing",
+        "largeur": 768,
+        "destination": "/admin/publications",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/territoire",
+        "largeur": 768,
+        "destination": "/admin/devis",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/territoire",
+        "largeur": 768,
+        "destination": "/admin/liste-attente",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/equipes",
+        "largeur": 768,
+        "destination": "/admin/consignes",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 768,
+        "destination": "/admin/donnees",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 768,
+        "destination": "/admin/conservation",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 768,
+        "destination": "/admin/veille",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 1440,
+        "destination": "/admin/brief",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 1440,
+        "destination": "/admin/brief?vue=decisions",
+        "vérifié": true
+      },
+      {
+        "groupe": "Aujourd’hui",
+        "largeur": 1440,
+        "destination": "/admin/brief?vue=equipes",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 1440,
+        "destination": "/admin/clients",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 1440,
+        "destination": "/admin",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 1440,
+        "destination": "/admin/artisans",
+        "vérifié": true
+      },
+      {
+        "groupe": "Clients et abonnements",
+        "largeur": 1440,
+        "destination": "/admin/autonomie?vue=dossiers",
+        "vérifié": true
+      },
+      {
+        "groupe": "Assistance",
+        "largeur": 1440,
+        "destination": "/admin/retours",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 1440,
+        "destination": "/admin/marketing",
+        "vérifié": true
+      },
+      {
+        "groupe": "Croissance",
+        "largeur": 1440,
+        "destination": "/admin/territoire",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/sante",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/equipes",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/relais",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/autonomie?vue=ameliorations",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/securite",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/journaux",
+        "vérifié": true
+      },
+      {
+        "groupe": "Exploitation et sécurité",
+        "largeur": 1440,
+        "destination": "/admin/parametres",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/clients",
+        "largeur": 1440,
+        "destination": "/admin/marque-blanche",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/artisans",
+        "largeur": 1440,
+        "destination": "/admin/couverture",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/marketing",
+        "largeur": 1440,
+        "destination": "/admin/publications",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/territoire",
+        "largeur": 1440,
+        "destination": "/admin/devis",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/territoire",
+        "largeur": 1440,
+        "destination": "/admin/liste-attente",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/equipes",
+        "largeur": 1440,
+        "destination": "/admin/consignes",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 1440,
+        "destination": "/admin/donnees",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 1440,
+        "destination": "/admin/conservation",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 1440,
+        "destination": "/admin/veille",
+        "vérifié": true
+      }
+    ]
+  },
+  {
+    "id": "navigation-balayer",
+    "statut": "vérifié",
+    "observation": "3/3 liens mobiles supplémentaires : la rangée interne est défilée horizontalement, puis le lien rendu visible est activé au toucher simulé.",
+    "captures": [
+      "territoire-attente-avant-390.jpg",
+      "territoire-attente-apres-390.jpg",
+      "securite-conservation-avant-390.jpg",
+      "securite-conservation-apres-390.jpg",
+      "securite-veille-avant-390.jpg",
+      "securite-veille-apres-390.jpg"
+    ],
+    "constats": [
+      {
+        "départ": "/admin/territoire",
+        "largeur": 390,
+        "destination": "/admin/liste-attente",
+        "avant": {
+          "position": 0,
+          "max": 220,
+          "largeurVisible": 0,
+          "largeurLien": 202
+        },
+        "après": {
+          "position": 220,
+          "max": 220,
+          "largeurVisible": 202,
+          "largeurLien": 202
+        },
+        "cibleAuToucher": "/admin/liste-attente",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 390,
+        "destination": "/admin/conservation",
+        "avant": {
+          "position": 0,
+          "max": 337,
+          "largeurVisible": 20,
+          "largeurLien": 178
+        },
+        "après": {
+          "position": 337,
+          "max": 337,
+          "largeurVisible": 178,
+          "largeurLien": 178
+        },
+        "cibleAuToucher": "/admin/conservation",
+        "vérifié": true
+      },
+      {
+        "départ": "/admin/securite",
+        "largeur": 390,
+        "destination": "/admin/veille",
+        "avant": {
+          "position": 0,
+          "max": 337,
+          "largeurVisible": 0,
+          "largeurLien": 155
+        },
+        "après": {
+          "position": 337,
+          "max": 337,
+          "largeurVisible": 155,
+          "largeurLien": 155
+        },
+        "cibleAuToucher": "/admin/veille",
+        "vérifié": true
+      }
+    ]
+  }
+]

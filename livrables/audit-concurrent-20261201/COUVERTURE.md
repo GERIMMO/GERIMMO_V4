@@ -106,3 +106,7 @@ Les lignes identifient les écrans, étapes et états illustrés. Une capture ne
 ## Locataire, ancien locataire et artisan
 
 Voir le [registre par écran et par largeur](roles/COUVERTURE.md). Les temps d’apparition du contenu ont été mesurés sur le banc. Les compilations initiales et les redémarrages sont traités à part dans le rapport.
+
+## Complément du 2 décembre 2026
+
+[Console de direction et parcours restants à 390, 768 et 1440 px](complement-20261202/CONSOLE-ET-SUITES.md). Les registres détaillent les vues ouvertes, les commandes exercées et les actions restées non testées.

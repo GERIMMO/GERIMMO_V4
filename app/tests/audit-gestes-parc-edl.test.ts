@@ -54,22 +54,36 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
     });
 
     it("entrée : les mentions sont enregistrées et relues en base", async () => {
-      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree())).toEqual({ succes: "Mentions du document enregistrées." });
+      // Audit Codex du 02/12/2026 (PA-EDL-11) : la réponse rend les valeurs relues dans la ligne écrite, que le formulaire
+      // affiche après sa remise à zéro (les deux sélecteurs revenaient à « Choisir ») ; les deux adresses sont rafraîchies.
+      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree())).toEqual({
+        succes: "Mentions du document enregistrées.",
+        valeurs: {
+          date_edl: "2026-03-02", personnes_presentes: "Léa Martin, locataire ; Paul Durand, bailleur", observations: "Néant",
+          detecteur_fumee_present: "oui", detecteur_fumee_etat: "Fonctionne, testé sur place", attestation_assurance_fournie: "non",
+        },
+      });
       expect(await mentions()).toEqual([{
         etat: "brouillon", date_edl: "2026-03-02", personnes_presentes: "Léa Martin, locataire ; Paul Durand, bailleur", observations: "Néant",
         detecteur_fumee_present: true, detecteur_fumee_etat: "Fonctionne, testé sur place", attestation_assurance_fournie: false, adresse_restitution_depot: null,
       }]);
-      expect(banc.revalidations).toEqual([`/agence/${org}/baux/${location.bail}/edl/${edl}`]);
-      // Sans date saisie, la date existante est gardée.
-      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree({ date_edl: "", observations: "Trace d'humidité au plafond de la salle d'eau" }))).toEqual({ succes: "Mentions du document enregistrées." });
-      expect(await mentions()).toMatchObject([{ date_edl: "2026-03-02", observations: "Trace d'humidité au plafond de la salle d'eau" }]);
+      expect(banc.revalidations).toEqual([`/agence/${org}/baux/${location.bail}/edl/${edl}`, `/espace/${org}/baux/${location.bail}/edl/${edl}`]);
+      // Sans date saisie, la date existante est gardée, et c'est elle que la réponse rend.
+      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree({ date_edl: "", detecteur_fumee_present: "non", attestation_assurance_fournie: "oui", observations: "Trace d'humidité au plafond de la salle d'eau" }))).toMatchObject({
+        succes: "Mentions du document enregistrées.",
+        valeurs: { date_edl: "2026-03-02", detecteur_fumee_present: "non", attestation_assurance_fournie: "oui", observations: "Trace d'humidité au plafond de la salle d'eau" },
+      });
+      expect(await mentions()).toMatchObject([{ date_edl: "2026-03-02", detecteur_fumee_present: false, attestation_assurance_fournie: true, observations: "Trace d'humidité au plafond de la salle d'eau" }]);
     });
 
     it("sortie : l'adresse du nouveau domicile est exigée, puis enregistrée", async () => {
       const sortie = await creerEdl(org, location.bail, "sortie");
       const saisie = { personnes_presentes: "Léa Martin", observations: "Néant" };
       expect((await enregistrerMentionsEdl(org, location.bail, sortie, "sortie", {}, formulaire(saisie))).erreur).toBe("L’adresse du nouveau domicile ou du lieu d’hébergement du locataire est obligatoire.");
-      expect(await enregistrerMentionsEdl(org, location.bail, sortie, "sortie", {}, formulaire({ ...saisie, adresse_restitution_depot: " 3 rue des Fictifs, 69003 Lyon " }))).toEqual({ succes: "Mentions du document enregistrées." });
+      expect(await enregistrerMentionsEdl(org, location.bail, sortie, "sortie", {}, formulaire({ ...saisie, adresse_restitution_depot: " 3 rue des Fictifs, 69003 Lyon " }))).toEqual({
+        succes: "Mentions du document enregistrées.",
+        valeurs: { date_edl: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), personnes_presentes: "Léa Martin", observations: "Néant", adresse_restitution_depot: "3 rue des Fictifs, 69003 Lyon" },
+      });
       expect(await mentions(sortie)).toMatchObject([{ personnes_presentes: "Léa Martin", observations: "Néant", adresse_restitution_depot: "3 rue des Fictifs, 69003 Lyon", detecteur_fumee_present: null }]);
     });
 

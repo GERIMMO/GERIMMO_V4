@@ -14,6 +14,7 @@ import { detecterMimeReel, TAILLE_MAX_DEPOT_OCTETS } from "@/lib/file-type";
 import { estUuid } from "@/lib/identifiants";
 import { lireDecimal, lireDecimalFacultatif } from "@/lib/saisie-montant";
 import { baseEspace } from "@/lib/racine-espace";
+import { mentionsRelues } from "@/lib/edl-mentions";
 
 // Un relevé de compteur illisible se refuse en le disant (jamais « non renseigné »). Le message existait avant la
 // lecture du texte tapé : il est gardé tel quel.
@@ -24,7 +25,8 @@ export type EtatEdl = {
   cle?: { id: string; libelle: string; nombre: number; reference: string | null };
   erreur?: string;
   succes?: string;
-  // Saisie renvoyée en erreur pour que le formulaire la repose (recette 22/08)
+  // Saisie renvoyée en erreur pour que le formulaire la repose (recette 22/08) ; pour les mentions, aussi les valeurs
+  // enregistrées en cas de succès (PA-EDL-11, 02/12/2026).
   valeurs?: Record<string, string>;
 };
 
@@ -60,13 +62,18 @@ export async function enregistrerMentionsEdl(
     maj.adresse_restitution_depot = adresse;
   }
   const { data: enregistres, error } = await supabase.from("etats_des_lieux").update(maj)
-    .eq("id", edlId).eq("bail_id", bailId).eq("organization_id", orgId).eq("etat", "brouillon").select("id");
+    .eq("id", edlId).eq("bail_id", bailId).eq("organization_id", orgId).eq("etat", "brouillon")
+    .select("id, date_edl, personnes_presentes, observations, detecteur_fumee_present, detecteur_fumee_etat, attestation_assurance_fournie, adresse_restitution_depot");
   if (error) return { erreur: sansJargon(error.message), valeurs };
   // Audit des gestes du 30/11 (P-3) : un état des lieux qui n'est pas de cet espace, ou qui n'est plus en préparation,
   // n'est pas modifié, sans erreur de la base. On relit la ligne écrite : rien d'écrit, pas de « Mentions enregistrées ».
   if (!enregistres?.length) return { erreur: "Les mentions n'ont pas pu être enregistrées : cet état des lieux est introuvable ou n'est plus en préparation. Rechargez la page.", valeurs };
+  // Audit Codex du 02/12/2026 (PA-EDL-11) : les deux adresses de l'écran (propriétaire sous /espace, agence sous /agence)
+  // sont rafraîchies, et la réponse rend les valeurs relues dans la ligne écrite : le formulaire, remis à zéro par React
+  // après l'action, les affiche aussitôt, sélecteurs compris, sans attendre ni exiger un rechargement.
   revalidatePath(`/agence/${orgId}/baux/${bailId}/edl/${edlId}`);
-  return { succes: "Mentions du document enregistrées." };
+  revalidatePath(`/espace/${orgId}/baux/${bailId}/edl/${edlId}`);
+  return { succes: "Mentions du document enregistrées.", valeurs: mentionsRelues(enregistres[0], type) };
 }
 
 // Créer un EDL (entrée ou sortie) pour un bail, puis générer sa grille.

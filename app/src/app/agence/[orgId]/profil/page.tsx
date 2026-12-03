@@ -73,7 +73,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
   // Parrainage (19/09) : le code, le lien à partager, qui a été amené — et par
   // qui. La RLS ne rend que les rattachements où cette organisation est
   // parrain ou filleule ; on trie ici de quel côté elle est.
-  const { data: parrainages } = await supabase
+  const { data: parrainages, error: erreurParrainages } = await supabase
     .from("parrainages")
     .select(
       "parrain_organization_id, filleul_organization_id, parrain:organizations!parrainages_parrain_organization_id_fkey(name)"
@@ -91,12 +91,17 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
   const lienParrainage =
     site && codeParrainage ? lienDeParrainage(site, codeParrainage) : null;
 
-  // Ce que le parrainage a rapporté À CETTE organisation (19/09). La RLS ne
-  // rend que ses propres lignes : un avantage ne se lit pas de l'extérieur.
-  const { data: avantagesLus } = await supabase
+  // Ce que le parrainage a rapporté À CETTE organisation (19/09).
+  // PA-PROFIL-03 (audit Codex du 02/12/2026) : la RLS rend les avantages de TOUS les espaces où le compte est gérant
+  // (un propriétaire peut aussi être agent d'une agence), et tous à la supervision : sans filtre, le profil de B
+  // affichait et comptait l'avoir de l'agence A. On ne lit que ceux de cet espace ; une lecture en échec se dit, elle
+  // ne vaut pas « aucun avantage ».
+  const { data: avantagesLus, error: erreurAvantages } = await supabase
     .from("avantages_parrainage")
     .select("nature, jours, montant_cents, etat")
+    .eq("beneficiaire_organization_id", orgId)
     .order("created_at", { ascending: false });
+  const suiviIllisible = Boolean(erreurParrainages || erreurAvantages);
   const mesAvantages = (avantagesLus ?? []) as unknown as AvantageParrainage[];
   // Côté parrain (30/09) : un mois par filleul converti. « Obtenus » = déjà
   // appliqués (essai prolongé, avoir porté au solde) ; « en cours » = avoir
@@ -162,13 +167,15 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
       </div>
 
       <details className="loc-carte" open={!estProprietaire || undefined}>
-        <summary className="min-h-11 cursor-pointer content-center font-semibold">Parrainage — {filleuls} filleul{filleuls > 1 ? "s" : ""}</summary>
+        <summary className="min-h-11 cursor-pointer content-center font-semibold">Parrainage{erreurParrainages ? "" : ` — ${filleuls} filleul${filleuls > 1 ? "s" : ""}`}</summary>
         <div className="mt-4">
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Parrainage</h2>
-          <span className="mono-discret">
-            {filleuls} filleul{filleuls > 1 ? "s" : ""}
-          </span>
+          {!erreurParrainages && (
+            <span className="mono-discret">
+              {filleuls} filleul{filleuls > 1 ? "s" : ""}
+            </span>
+          )}
         </div>
         {/* Décision du porteur (30/09) : le parrainage est réactivé — un mois
             offert au parrain à la conversion de chaque filleul ; rien de plus
@@ -177,7 +184,13 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         <p className="mesure-lecture mb-3 text-sm text-muted-foreground">
           {PARRAINAGE_PROGRAMME}
         </p>
-        {filleuls > 0 && (
+        {suiviIllisible && (
+          <p role="alert" className="mb-3 text-sm text-destructive">
+            Le suivi des récompenses n’a pas pu être lu : rechargez la page. Votre code et votre lien de parrainage
+            restent valables.
+          </p>
+        )}
+        {!suiviIllisible && filleuls > 0 && (
           <p className="mb-3 text-sm">
             Récompenses : {recompensesObtenues} obtenue{recompensesObtenues > 1 ? "s" : ""}
             {"\u00a0· "}
@@ -187,7 +200,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
             converti{filleulsAConvertir > 1 ? "s" : ""}
           </p>
         )}
-        {mesAvantages.length > 0 && (
+        {!suiviIllisible && mesAvantages.length > 0 && (
           <ul className="mb-3 space-y-1">
             {mesAvantages.map((a, i) => (
               <li key={i} className="ligne-info">

@@ -1386,7 +1386,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       ]} /> : bail.etat === "brouillon" ? <AssistantBail
         formulaire={<FormulaireParcoursBail lienChambres={lot?lienLotDepuisBail(orgId,lot.bien_id,bail.lot_id,bailId,"equipements",1,racineEspace(estProprietaire)):undefined} surfaceHabitable={lot?.surface_m2} orgId={orgId} bailId={bailId} defauts={bail} bailPrecedent={bailPrecedent} sorties={sorties} agence={agence} meuble={Boolean(lot?.meuble)} chambres={chambres ?? []} />}
         orgId={orgId} bailId={bailId} controleInitial={await verifierDossierBail(orgId, bailId)}
-        annonce={annonceBail && <AnnonceDossierBail orgId={orgId} pieces={annonceBail.pieces} activation={annonceBail.activation} locataireDesigne={Boolean(bail.locataire_principal)}
+        annonce={annonceBail && <AnnonceDossierBail orgId={orgId} bailId={bailId} pieces={annonceBail.pieces} activation={annonceBail.activation} locataireDesigne={Boolean(bail.locataire_principal)}
           meuble={bail.type === "meuble" || (bail.type === "colocation" && lot?.meuble === true)} />}
         contenus={[
           null,

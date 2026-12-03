@@ -1,9 +1,10 @@
 import { RACINE_AGENCE } from "@/lib/racine-espace";
 import { CHAMPS_ETAPE_BAIL } from "@/lib/champs-etape-bail";
+import { joindreRetourBail } from "@/lib/retour-bail-personne";
 import { champsManquantsBail } from "@/lib/reperes-bail";
 
 /** Liens communs au contrôle du dossier et aux erreurs de génération. */
-export function cibleChampBail(champ: string, orgId: string, racine: string = RACINE_AGENCE): { href: string; etape: string } {
+export function cibleChampBail(champ: string, orgId: string, racine: string = RACINE_AGENCE, retour?: { bailId: string; etape: number }): { href: string; etape: string } {
   const cle = champ.trim();
   const champContrat = cle.replace(/^bail\./, "");
   const versChamp = (nom: string) => {
@@ -45,7 +46,10 @@ export function cibleChampBail(champ: string, orgId: string, racine: string = RA
     return { href: "#completer-lot", etape: "logement" };
   }
   const vers = (href: string, etape: string) => ({ href, etape });
-  if (/^(commune|adresse du mandataire)$|carte et CCI|garantie financière|siret|coordonnées bancaires|\(profil\)$/i.test(champ)) return vers(`${racine}/${orgId}/profil`, "personnes");
+  if (/^(commune|adresse du mandataire)$|carte et CCI|garantie financière|siret|coordonnées bancaires|\(profil\)$/i.test(champ)) {
+    const profil = `${racine}/${orgId}/profil`;
+    return vers(retour ? joindreRetourBail(profil, retour.bailId, retour.etape) : profil, "personnes");
+  }
   if (/Date d[’']entrée/i.test(champ)) return vers("#parcours-date_debut", "bail");
   if (/date prévue/i.test(champ)) return vers("#parcours-date_conclusion_prevue", "bail");
   if (/inventaire du mobilier/i.test(champ)) return vers("#inventaire", "documents");

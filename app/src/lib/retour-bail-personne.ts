@@ -1,4 +1,5 @@
 import { RACINE_AGENCE } from "@/lib/racine-espace";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 // ALLER-RETOUR ENTRE UN BAIL EN PRÉPARATION ET LA CRÉATION D'UNE FICHE (audit « concurrent hostile » du 01/12/2026).
 //
@@ -19,6 +20,7 @@ export type RetourBailPersonne = { bailId: string; etape: number; role: RolePers
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Étape des personnes dans l'assistant du bail (lib/champs-etape-bail.ts, ETAPES_BAIL). */
 export const ETAPE_PERSONNES_BAIL = 2;
+export const ETAPE_RECAPITULATIF_BAIL = 7;
 const NUMEROS_ETAPES = ["1", "2", "3", "4", "5", "6", "7"];
 
 const texte = (valeur: unknown) => (Array.isArray(valeur) ? undefined : typeof valeur === "string" ? valeur : undefined);
@@ -26,6 +28,31 @@ const role = (valeur: unknown): RolePersonneBail | null => {
   const brut = texte(valeur);
   return brut === "locataire" || brut === "garant" ? brut : null;
 };
+
+/** Transporte l’étape d’origine sur un lien de correction du dossier, avant son éventuelle ancre. */
+export function joindreRetourBail(destination: string, bailId: string, etape = ETAPE_PERSONNES_BAIL): string {
+  const [chemin, ancre] = destination.split("#", 2);
+  const parametres = new URLSearchParams({ retourBail: bailId, retourEtape: String(etape) });
+  return `${chemin}${chemin.includes("?") ? "&" : "?"}${parametres}${ancre ? `#${ancre}` : ""}`;
+}
+
+/** Le compte en cours doit encore pouvoir lire le brouillon dans le même espace. */
+export async function lireBailBrouillonDeRetour(supabase: SupabaseClient, orgId: string, params: { retourBail?: unknown; retourEtape?: unknown }) {
+  const retour = lireRetourBailPersonne({ retourBail: params.retourBail, retourEtape: params.retourEtape });
+  if (!retour) return null;
+  const { data, error } = await supabase.from("baux").select("id, lot_id")
+    .eq("id", retour.bailId).eq("organization_id", orgId).eq("etat", "brouillon").maybeSingle();
+  return error || !data ? null : { bailId: data.id as string, etape: retour.etape, lotId: data.lot_id as string };
+}
+
+/** Le justificatif de la société ne ramène au brouillon que pour un lot qu'elle détient. */
+export function lienRetourBailApresSociete(
+  orgId: string, racine: string, bail: { bailId: string; lotId: string; etape: number } | null,
+  detentions: { lot_id: string }[] | null,
+) {
+  return bail && detentions?.some(d => d.lot_id === bail.lotId)
+    ? lienRetourBailApresPersonne(orgId, bail.bailId, bail.etape, null, racine) : null;
+}
 
 /** Lien vers la création d'une fiche dans « Personnes », depuis l'étape d'un bail en préparation. */
 export function lienCreationPersonneDepuisBail(orgId: string, bailId: string, roleAttendu: RolePersonneBail = "locataire", etape = ETAPE_PERSONNES_BAIL, racine: string = RACINE_AGENCE) {

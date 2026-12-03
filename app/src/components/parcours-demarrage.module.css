@@ -15,7 +15,6 @@
 .details[open] > summary svg { transform:rotate(180deg); }
 .details[open] .ferme, .details:not([open]) .ouvert { display:none; }
 .contenu { margin-top:10px; padding-top:4px; border-top:1px solid var(--filet); }
-.liste { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; }
 .liste li { padding:10px 0; }
 @media(max-width:700px) {
   .carte:global(.loc-carte) { padding:14px 16px; }
@@ -25,5 +24,4 @@
   .avancement { min-width:100px; }
   .carte .action { min-height:44px; max-width:65%; }
   .details > summary { min-height:44px; }
-  .liste { grid-template-columns:1fr; }
 }

@@ -3,6 +3,7 @@ import { TYPES_BAIL } from "@/lib/baux";
 import type { ValeursParcoursBail } from "@/lib/champs-etape-bail";
 import { informationsLogementBail } from "@/lib/logement-bail-complements";
 import { champsManquantsBail } from "@/lib/reperes-bail";
+import { ETAPE_RECAPITULATIF_BAIL } from "@/lib/retour-bail-personne";
 import { cibleChampBail } from "@/lib/documents/champs-bail-parcours";
 import { dureeBailNuAnnees } from "@/lib/qualite-bailleur";
 import { jourDuMois } from "@/lib/jour-du-mois";
@@ -94,13 +95,14 @@ export function rubriquesRecapBail({ bail, lot, bien, personnes, liens, erreurLo
   ];
 }
 
-export function correctionsRecapBail(manquants: string[], rubriques: RubriqueRecapBail[], orgId: string, racine: string) {
+export function correctionsRecapBail(manquants: string[], rubriques: RubriqueRecapBail[], orgId: string, racine: string, bailId?: string) {
+  const retour = bailId ? { bailId, etape: ETAPE_RECAPITULATIF_BAIL } : undefined;
   const corrections = [...new Set(manquants)].map(mention => {
     if (/^jj\/mm\/aaaa$/i.test(mention)) return { mention, libelle: "Date de naissance du locataire", ...cibleChampBail(mention, orgId, racine) };
     const champs = champsManquantsBail([mention]);
     const lignes = rubriques.flatMap(r => r.lignes).filter(l => champs.has(l.champ) && (l.valeur === null || l.aCorriger));
     // L’étape suit le champ réellement vide : « loyer + charges » sans date d’entrée vise la date, pas le loyer.
-    const cible = cibleChampBail(lignes[0]?.champ.startsWith("bail.") ? lignes[0].champ : mention, orgId, racine);
+    const cible = cibleChampBail(lignes[0]?.champ.startsWith("bail.") ? lignes[0].champ : mention, orgId, racine, retour);
     const libelle = lignes.length ? [...new Set(lignes.map(l => l.libelle))].join(" et ") : LIBELLES_MENTIONS[mention] ?? mention;
     return { mention, libelle, etape: cible.etape, href: lignes[0]?.href ?? cible.href };
   });

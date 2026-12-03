@@ -45,11 +45,13 @@ describe("finalisation du bail : contrôle avant génération et consultation su
     expect(vi.mocked(SignatureElectroniqueBail).mock.lastCall?.[0].manquantsDejaAffiches).toBeUndefined();
   });
   it("garde les nouveaux manquants de génération accessibles quand le bilan ne les connaît pas", () => {
+    const bailId = "6f1c1f3e-2a4b-4c5d-8e9f-0a1b2c3d4e5f";
     const html = renderToStaticMarkup(createElement(PointsManquantsFinalisation, {
-      manquants: ["Surface habitable", "Commune de naissance du locataire"], manquantsRecap: ["Surface habitable"], recapitulatifStructure: true, orgId: "org", racine: "/espace",
+      manquants: ["Surface habitable", "Commune de naissance du locataire", "adresse de l’organisation (profil)"], manquantsRecap: ["Surface habitable"], recapitulatifStructure: true, orgId: "org", racine: "/espace", bailId,
     }));
     expect(html).toContain("Commune de naissance du locataire"); expect(html).toContain("Autres informations à compléter");
     expect(html).toContain('href="'); expect(html).not.toContain("Surface habitable");
+    expect(html).toContain(`href="/espace/org/profil?retourBail=${bailId}&amp;retourEtape=7"`);
   });
   it("ouvre le contrat signé dans une fenêtre sans lien vers un nouvel onglet", () => {
     const html = rendre({ manquants: [], erreur: "Contrôle indisponible" }, { documentSigne: "doc-signe" });

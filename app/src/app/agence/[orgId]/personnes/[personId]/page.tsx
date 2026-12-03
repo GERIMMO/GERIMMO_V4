@@ -48,7 +48,9 @@ import { lireRegimePieces } from "@/lib/pieces-regime";
 import { EchecLecture, PageEchecLecture } from "../../documents/echec-lecture";
 import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { exigerUuids } from "@/lib/identifiants";
-import { baseEspace } from "@/lib/racine-espace";
+import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { estBailleurSociete } from "@/lib/qualite-bailleur";
+import { lienRetourBailApresSociete, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
 import { etatInvitation, LIBELLES_INVITATION } from "@/lib/invitations-locataire";
 import { jourDuMois } from "@/lib/jour-du-mois";
 
@@ -103,7 +105,8 @@ export default async function PagePersonne(
   const { orgId, personId } = await props.params;
   exigerUuids(personId);
   // « Ajouter un email » (carte Accès locataire) ouvre l'édition de la fiche
-  const { modifier } = await props.searchParams;
+  const recherche = await props.searchParams;
+  const { modifier } = recherche;
   const { supabase, user, estProprietaire, role } = await verifierAccesEspace(orgId);
   // PA-MANDAT-07 (audit Codex du 02/12/2026) : la base refuse à l'agent TOUTE écriture sur les mandats et leurs lots
   // (« Les mandats sont gérés par l'administrateur de l'agence », garde_portefeuille_agent). La fiche ne lui propose donc
@@ -444,6 +447,10 @@ export default async function PagePersonne(
   const piecesExpirees = (pieces ?? []).filter((p: { expire_le: string | null }) => p.expire_le && p.expire_le < aujourdhui).length;
   const assurancesAVerifier = (pieces ?? []).filter((p: { type: string; verifie_le: string | null; expire_le: string | null }) => p.type === "attestation_assurance" && !p.verifie_le && (!p.expire_le || p.expire_le >= aujourdhui)).length;
   const demandesEnAttente = demandesPieces.filter(d => !d.satisfaite_le).length;
+  const bailRetour = estBailleurSociete(personne.qualite) && !erreurDetentions
+    ? await lireBailBrouillonDeRetour(supabase, orgId, recherche)
+    : null;
+  const retourAuBail = lienRetourBailApresSociete(orgId, racineEspace(estProprietaire), bailRetour, detentions);
   const lienModifier = `${base}/personnes/${personId}?modifier=1#identite`;
   const erreurAcces = Boolean(erreurInvitations || erreurAccesLocataire || erreurRelances);
   const statutDerniereInvitation = invitations?.[0] ? etatInvitation(invitations[0]) : null;
@@ -599,6 +606,7 @@ export default async function PagePersonne(
           <CardDescription>
             Pièces de la personne, réutilisables d’un bail à l’autre. Les versions précédentes restent disponibles.
           </CardDescription>
+          {retourAuBail && <Link href={retourAuBail} className="inline-flex min-h-11 items-center font-semibold underline">Revenir au bail</Link>}
         </CardHeader>
         <CardContent className="space-y-4">
           {/* 24/09 : un fait, pas une deuxième explication sous la première */}

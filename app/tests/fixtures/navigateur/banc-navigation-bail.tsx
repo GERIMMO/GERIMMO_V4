@@ -40,7 +40,7 @@ function Recapitulatif(){
   </div>;
 }
 // Audit du 01/12/2026 : l'annonce de la première étape ; un blocage de la surface se corrige à l'étape Logement.
-const annonce = <AnnonceDossierBail orgId="org" activation={{ mentions: [], logement: { pret: false, dejaEnCours: false, blocages: ["Surface manquante"] } }} locataireDesigne={false} meuble={false} />;
+const annonce = <AnnonceDossierBail orgId="org" bailId="bail" activation={{ mentions: [], logement: { pret: false, dejaEnCours: false, blocages: ["Surface manquante"] } }} locataireDesigne={false} meuble={false} />;
 createRoot(document.getElementById("racine")!).render(<StrictMode><AssistantBail
   orgId="org" bailId="bail" controleInitial={{ manquants: [] }} annonce={annonce} contenus={[null,<section key="personnes"><h3 id="titre-proprietaires-bail">Propriétaire d’essai</h3></section>,null,null,<section key="documents" id="reglement-copro"><h3>Règlement d’essai</h3><details><summary>Déposer le règlement</summary><input type="file" name="fichier" aria-label="Fichier d’essai"/></details></section>,null,<Recapitulatif key="recap"/>]} formulaire={<Formulaire />}
 /></StrictMode>);

@@ -179,9 +179,20 @@ export async function envoyerEmailTransport(params: {
 }
 
 /** Point d’entrée unique : la réservation durable précède tout appel au fournisseur. */
-export async function envoyerEmail(params:Parameters<typeof envoyerEmailTransport>[0]):Promise<ResultatCourriel> {
+export async function envoyerEmail(params:Parameters<typeof envoyerEmailTransport>[0] & {
+  /** Vérifie une confirmation qui doit être renouvelée avant toute réservation durable. */
+  avantReservation?: () => Promise<void>;
+}):Promise<ResultatCourriel> {
  const db=clientDeService();
  if(!db)return {erreur:"Suivi durable des e-mails indisponible. Aucun envoi effectué."};
+ if(params.avantReservation) {
+  try { await params.avantReservation(); }
+  catch(e) {
+   if(e instanceof ArretSupervision) throw e;
+   if(e instanceof RefusContexteCourriel) return {erreur:e.message,recuperable:e.recuperable};
+   return {erreur:"La liste d’envoi ne peut pas être vérifiée pour le moment. Aucun envoi effectué."};
+  }
+ }
  const charge={to:params.to,subject:params.subject,html:params.html,piecesJointes:params.piecesJointes,cleIdempotence:params.cleIdempotence,organisationId:params.organisation?.id,contexteMetier:params.contexteMetier};
  if(piloteLimite()&&!circuitAdmisPilote(charge))return suspendreCourrielPilote(db,charge,params.circuit);
  if(maintenanceLivraison())return {erreur:MESSAGE_TRANSITION};

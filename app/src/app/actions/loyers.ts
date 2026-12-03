@@ -56,13 +56,16 @@ export async function envoyerQuittance(
   quittanceId: string,
   quittanceAttendue?: boolean,
   empreinteAttendue?: string,
-): Promise<EtatLoyers & { envoyeLe?: string; dateNonConsignee?: boolean; lotModifie?: boolean }> {
+): Promise<EtatLoyers & { envoyeLe?: string; dateNonConsignee?: boolean; lotModifie?: boolean; envoiInterrompu?: boolean }> {
   const { supabase, user } = await verifierGerant(orgId, { geste: "envoi_quittance", cible: bailId });
   const envoiGroupe = empreinteAttendue !== undefined;
-  if (!user) return envoiGroupe ? { erreur: MESSAGE_QUITTANCE_MODIFIEE, lotModifie: true } : { erreur: "Accès refusé." };
+  if (!user) return envoiGroupe
+    ? { erreur: "Accès à l’envoi indisponible. Reconnectez-vous ou vérifiez vos droits.", envoiInterrompu: true }
+    : { erreur: "Accès refusé." };
 
   const verifier = () => preparerQuittancePourEnvoi(supabase, orgId, bailId, quittanceId, quittanceAttendue, envoiGroupe);
   const preparation = await verifier();
+  if (envoiGroupe && "erreur" in preparation && preparation.indisponible) return { erreur: preparation.erreur, envoiInterrompu: true };
   if (empreinteAttendue !== undefined && (!("empreinte" in preparation) || preparation.empreinte !== empreinteAttendue)) {
     return { erreur: MESSAGE_QUITTANCE_MODIFIEE, lotModifie: true };
   }
@@ -76,21 +79,22 @@ export async function envoyerQuittance(
   // mémorisation échoue, un second clic ne le double pas, et la tâche qui
   // reprendrait la quittance non marquée non plus — tant que le service retient
   // la clé (24 h, voir lib/email.ts).
+  let controleIndisponible = false;
   const envoi = await envoyerEmail({
     contexteMetier: {type:"quittance",acteur:user.id,id:quittanceId,montant:Number(message.montant),est_quittance:message.estQuittance},
-    avantEnvoi: async () => {
-      if (empreinteAttendue !== undefined) {
+    ...(empreinteAttendue !== undefined ? {
+      avantReservation: async () => {
         const derniereLecture = await verifier();
+        if ("erreur" in derniereLecture && derniereLecture.indisponible) {
+          controleIndisponible = true;
+          throw new RefusContexteCourriel(derniereLecture.erreur);
+        }
         if (!("empreinte" in derniereLecture) || derniereLecture.empreinte !== empreinteAttendue) {
           throw new RefusContexteCourriel(MESSAGE_QUITTANCE_MODIFIEE);
         }
-      }
-      try { await verifierAccordQuittance(supabase, orgId, bailId, email); }
-      catch (e) {
-        if (envoiGroupe) throw new RefusContexteCourriel(MESSAGE_QUITTANCE_MODIFIEE);
-        throw e;
-      }
-    },
+      },
+    } : {}),
+    avantEnvoi: async () => { await verifierAccordQuittance(supabase, orgId, bailId, email); },
     organisation: { db: supabase, id: orgId },
     to: email,
     cleIdempotence: cleQuittance({ quittanceId, estQuittance: message.estQuittance, montant: message.montant, destinataire: email }),
@@ -99,7 +103,8 @@ export async function envoyerQuittance(
   });
   if (envoi.erreur) {
     console.error("[quittance email] échec:", envoi.erreur);
-    return envoi.erreur === MESSAGE_QUITTANCE_MODIFIEE ? { erreur: envoi.erreur, lotModifie: true } : { erreur: envoi.erreur };
+    if (envoi.erreur === MESSAGE_QUITTANCE_MODIFIEE) return { erreur: envoi.erreur, lotModifie: true };
+    return { erreur: envoi.erreur, ...(controleIndisponible ? { envoiInterrompu: true } : {}) };
   }
 
   if(envoi.finalisationEnAttente)return {succes:"Envoi accepté par le prestataire. Enregistrement métier en attente de vérification ; ne renvoyez pas le document."};

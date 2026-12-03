@@ -106,16 +106,19 @@ async function preparerLotQuittances(supabase: SupabaseClient, orgId: string, mo
   const exclus: DocumentExclu[] = [];
   // Borner les lectures simultanées lors d’un aperçu de grand portefeuille.
   for (let i = 0; i < candidats.length; i += 8) {
-    await Promise.all(candidats.slice(i, i + 8).map(async (l) => {
-      const p = await preparerQuittancePourEnvoi(supabase, orgId, l.bail_id, l.quittance_id, l.est_quittance, true);
+    const lectures = await Promise.all(candidats.slice(i, i + 8).map(async (l) => ({
+      l, p: await preparerQuittancePourEnvoi(supabase, orgId, l.bail_id, l.quittance_id, l.est_quittance, true),
+    })));
+    for (const { l, p } of lectures) {
       const commun = { id: l.quittance_id, logement: l.lot_nom };
       if ("erreur" in p) {
+        if (p.indisponible) return null;
         exclus.push({ ...commun, sujet: sujetQuittance({ estQuittance: l.est_quittance, periode: `${mois}-01` }), motif: p.erreur });
       } else if ("empreinte" in p) {
         cibles.push({ document: { ...commun, sujet: sujetQuittance(p.message), nom: p.nom, email: p.email, montant: p.message.montant },
           bail: l.bail_id, quittance: l.est_quittance, empreinte: p.empreinte });
       }
-    }));
+    }
   }
   cibles.sort((a, b) => a.document.id.localeCompare(b.document.id));
   exclus.sort((a, b) => a.id.localeCompare(b.id));
@@ -136,20 +139,27 @@ export async function envoyerQuittancesMois(orgId: string, mois: string, confirm
   if (confirmation !== lot.apercu.empreinte) {
     return { erreur: "La liste d’envoi a changé. Vérifiez la nouvelle liste avant de confirmer.", apercu: lot.apercu };
   }
-  if (lot.cibles.length === 0) return { erreur: "Aucun document ne peut être envoyé.", apercu: lot.apercu };
+  if (lot.cibles.length === 0) {
+    const exclus = lot.apercu.exclus.length;
+    return { erreur: exclus ? `0 document envoyé, ${exclus} non envoyé${exclus > 1 ? "s" : ""}.` : "Aucun document ne peut être envoyé.", apercu: lot.apercu };
+  }
 
   let envoyes = 0;
   let listeModifiee = false;
+  let interruption: string | undefined;
   const echecs: string[] = [];
   for (const cible of lot.cibles) {
     const resultat = await envoyerQuittance(orgId, cible.bail, cible.document.id, cible.quittance, cible.empreinte);
     if (resultat.lotModifie) { listeModifiee = true; break; }
+    if (resultat.envoiInterrompu) { interruption = resultat.erreur; break; }
     if (resultat.erreur) echecs.push(resultat.erreur);
     else envoyes += 1;
   }
   revalidatePath(`/agence/${orgId}/comptabilite`);
   revalidatePath(`/agence/${orgId}/loyers`);
-  const bilan = `${envoyes} document${envoyes === 1 ? " envoyé" : "s envoyés"}`;
+  const nonEnvoyes = lot.cibles.length - envoyes + lot.apercu.exclus.length;
+  const bilan = `${envoyes} document${envoyes <= 1 ? " envoyé" : "s envoyés"}${nonEnvoyes ? `, ${nonEnvoyes} non envoyé${nonEnvoyes > 1 ? "s" : ""}` : ""}`;
+  if (interruption) return { erreur: `${bilan}. ${interruption}` };
   if (listeModifiee) {
     const restant = await lireLot();
     return { erreur: `${bilan}. La liste a changé pendant l’envoi. Vérifiez les documents restants avant de confirmer.`, apercu: restant?.apercu };

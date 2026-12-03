@@ -7,10 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { codeTotpValide } from "@/lib/mfa";
 import {
+  anciennesApplications,
+  applicationEnPlace,
   etatSecondFacteur,
   libelleFacteur,
   nomPourNouveauFacteur,
+  retirerAnciennesApplications,
   type FacteurTotp,
+  type IssueRetrait,
 } from "@/lib/compte";
 import { formaterDate } from "@/lib/ged";
 
@@ -72,6 +76,10 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
 
   const etat = etatSecondFacteur(facteurs, niveau);
   const verifies = facteurs.filter((f) => f.status === "verified");
+  // SP-04 : plusieurs applications actives = un remplacement dont le retrait de l'ancienne a échoué (Gerimmo n'en
+  // installe qu'une). L'écran nomme celle en place et propose de reprendre le retrait des autres, même après un rechargement.
+  const enPlace = applicationEnPlace(verifies);
+  const anciennes = anciennesApplications(verifies);
 
   async function ajouter() {
     if (enCours) return;
@@ -89,7 +97,11 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
       for (const f of liste.data.all.filter(
         (f) => f.factor_type === "totp" && f.status === "unverified"
       )) {
-        await client.auth.mfa.unenroll({ factorId: f.id });
+        const { error: refus } = await client.auth.mfa.unenroll({ factorId: f.id });
+        if (refus) {
+          setErreur("Une configuration précédente n’a pas pu être annulée. Rechargez la page avant de recommencer.");
+          return;
+        }
       }
       const { data, error } = await client.auth.mfa.enroll({
         factorType: "totp",
@@ -114,7 +126,8 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
   async function valider(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (enCours) return;
-    const cible = inscription?.id ?? verifies[0]?.id;
+    // Plusieurs applications actives : le code demandé est celui de la plus récente, celle que la personne a en main.
+    const cible = inscription?.id ?? enPlace?.id;
     if (!cible) return;
     if (!codeTotpValide(code)) {
       setErreur("Saisissez les six chiffres affichés dans votre application.");
@@ -132,18 +145,15 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
       }
       if (inscription) {
         // La nouvelle application est vérifiée : les anciennes n'ont plus de
-        // raison d'être, et ce retrait-ci passe, car la session vient de
-        // monter en aal2.
-        const remplacement = verifies.length > 0;
-        for (const ancien of verifies) {
-          await client.auth.mfa.unenroll({ factorId: ancien.id });
-        }
+        // raison d'être, et leur retrait est permis, car la session vient de
+        // monter en aal2. Il peut pourtant échouer (SP-04) : le message suit
+        // ce que la relecture des facteurs constate, jamais l'intention.
         setInscription(null);
-        setMessage(
-          remplacement
-            ? "Nouvelle application enregistrée. L’ancienne ne donne plus de codes valables."
-            : "Double authentification activée. Gardez l’application à portée : elle sera demandée à chaque connexion."
-        );
+        if (verifies.length === 0) {
+          setMessage("Double authentification activée. Gardez l’application à portée : elle sera demandée à chaque connexion.");
+        } else {
+          annoncerRetrait(await retirerAnciennesApplications(client.auth.mfa, verifies.map((f) => f.id)), true);
+        }
       } else {
         setMessage("Code vérifié. Vous pouvez remplacer ou retirer votre application.");
       }
@@ -156,12 +166,48 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
     }
   }
 
+  // Le retrait des anciennes applications, constaté : le message dit ce que la relecture a trouvé.
+  function annoncerRetrait(issue: IssueRetrait, remplacement: boolean) {
+    if (issue.statut === "retirees") {
+      setMessage(
+        remplacement
+          ? "Nouvelle application enregistrée. L’ancienne a été retirée : elle ne donne plus de codes valables."
+          : "Ancienne application retirée : elle ne donne plus de codes valables."
+      );
+      return;
+    }
+    const prefixe = remplacement ? "Nouvelle application enregistrée et active. " : "";
+    setErreur(
+      issue.statut === "restantes"
+        ? `${prefixe}L’ancienne application n’a pas pu être retirée : elle donne toujours des codes valables. Retirez-la avec « Retirer l’ancienne application ».`
+        : `${prefixe}Le retrait de l’ancienne application n’a pas pu être vérifié. Rechargez la page : si deux applications apparaissent, retirez l’ancienne.`
+    );
+  }
+
+  // Reprise du retrait après un échec (SP-04) : sans créer une nouvelle application.
+  async function reprendreRetrait() {
+    if (enCours || anciennes.length === 0) return;
+    setEnCours(true);
+    setErreur("");
+    setMessage("");
+    try {
+      annoncerRetrait(await retirerAnciennesApplications(client.auth.mfa, anciennes.map((f) => f.id)), false);
+      await rafraichir();
+    } finally {
+      setEnCours(false);
+    }
+  }
+
   async function annuler() {
     if (!inscription || enCours) return;
     setEnCours(true);
     setErreur("");
     try {
-      await client.auth.mfa.unenroll({ factorId: inscription.id });
+      const { error: refus } = await client.auth.mfa.unenroll({ factorId: inscription.id });
+      if (refus) {
+        setErreur("La configuration n’a pas pu être annulée. Rechargez la page.");
+        return;
+      }
       setInscription(null);
       setCode("");
       await rafraichir();
@@ -228,7 +274,9 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
               {verifies.map((f) => (
                 <li key={f.id} className="ligne-info">
                   <span>{libelleFacteur(f, formaterDate)}</span>
-                  <span className="mono-discret">vérifiée</span>
+                  <span className="mono-discret">
+                    {anciennes.length === 0 ? "vérifiée" : f.id === enPlace?.id ? "en place" : "ancienne, encore active"}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -244,9 +292,24 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
           {/* 2. Un facteur en place, session non élevée : le code d'abord. */}
           {etat === "a-confirmer" && !inscription && (
             <p className="mt-4 text-sm">
-              Pour remplacer ou retirer cette application, saisissez d’abord un
-              de ses codes — c’est la preuve que vous l’avez toujours.
+              {anciennes.length > 0 && enPlace
+                ? `Plusieurs applications sont actives. Saisissez d’abord un code de la plus récente (${libelleFacteur(enPlace, formaterDate).toLowerCase()}) : vous pourrez ensuite retirer l’ancienne.`
+                : "Pour remplacer ou retirer cette application, saisissez d’abord un de ses codes — c’est la preuve que vous l’avez toujours."}
             </p>
+          )}
+
+          {/* SP-04 : l'ancienne application est restée active (retrait refusé ou interrompu) : on le dit, et on
+              propose de reprendre son retrait, sans repasser par une nouvelle application. */}
+          {etat === "actif" && !inscription && anciennes.length > 0 && (
+            <div className="mt-4 border-l-[3px] border-l-warning bg-warning-soft p-3 text-sm text-warning-soft-foreground">
+              <p>
+                {anciennes.length > 1 ? "Des anciennes applications donnent" : "L’ancienne application donne"} toujours des codes
+                valables. Retirez-{anciennes.length > 1 ? "les" : "la"} : seule l’application la plus récente restera active.
+              </p>
+              <Button type="button" variant="outline" className="mt-3" onClick={reprendreRetrait} disabled={enCours}>
+                {enCours ? "Retrait…" : "Retirer l’ancienne application"}
+              </Button>
+            </div>
           )}
 
           {/* 3. Session élevée : les deux gestes sont ouverts. */}
@@ -255,7 +318,7 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
               <Button type="button" variant="outline" onClick={ajouter} disabled={enCours}>
                 Remplacer l’application
               </Button>
-              {retraitDemande ? (
+              {anciennes.length > 0 ? null : retraitDemande ? (
                 <>
                   <Button
                     type="button"

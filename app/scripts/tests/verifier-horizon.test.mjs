@@ -44,8 +44,16 @@ test("refuse de lancer quand .env.local redonnerait une base ou un service retir
     await copyFile(new URL("../../tests/fixtures/horloge-avancee.cjs", import.meta.url), join(app, "tests/fixtures/horloge-avancee.cjs"));
     const lance = join(app, "vitest-lance");
     await writeFile(join(app, "node_modules/vitest/vitest.mjs"), `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(lance)}, "oui");`);
+    // L'environnement de la CI définit déjà des bases de test (GERIMMO_AUTH_REEL_DB…) : on part d'un environnement sans
+    // aucune base ni service, pour que seul `.env.local` en apporte.
+    const retires = new Set(["SUPABASE_DB_URL", "SUPALOCAL_DB", "GERIMMO_PILOTE_DB", "GERIMMO_HISTORIQUE_DB", "GERIMMO_ALERTES_TEST_DB",
+      "GERIMMO_AUTH_REEL_DB", "SIGNATURE_TEST_DB_URL", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_SERVICE_ROLE_KEY", "GERIMMO_AUTH_REEL_URL", "GERIMMO_AUTH_REEL_SERVICE", "POSTGREST_REEL_URL",
+      "POSTGREST_REEL_JWT_SECRET", "SIGNATURE_TEST_API_URL", "PLANNING_CONFLITS_CONCURRENCE", "GERIMMO_ARTISAN_CLIENTS_LOCAUX",
+      "GERIMMO_ARTISAN_REGLEMENTS_LOCAUX"]);
+    const sansBase = Object.fromEntries(Object.entries(process.env).filter(([nom]) => !retires.has(nom)));
     const essayer = (contenu, args = [], env = {}) => writeFile(join(app, ".env.local"), contenu).then(() => spawnSync(process.execPath, [verificateur, ...args], {
-      cwd: app, env: { ...process.env, SUPABASE_DB_URL: "", SUPALOCAL_DB: "", ...env }, encoding: "utf8",
+      cwd: app, env: { ...sansBase, ...env }, encoding: "utf8",
     }));
     // Hors base : une base du poste dans .env.local arrête tout, avant Vitest.
     const refus = await essayer('SUPABASE_DB_URL="postgresql://postgres:x@127.0.0.1:5432/ma_base"\n# SUPALOCAL_DB=ignore\n');

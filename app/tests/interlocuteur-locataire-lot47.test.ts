@@ -119,7 +119,8 @@ describe("une seule règle : « gestionnaire » seulement dans un espace d'agenc
     const base = [
       "Ce rendez-vous a déjà fait l'objet de 2 demandes de report : pour un nouveau changement, contactez votre gestionnaire",
       "Le rendez-vous est dans moins de 24 heures : il ne peut plus être reporté ici. Vous pouvez encore l'annuler, ou appeler votre gestionnaire",
-      "Votre demande est déjà transmise — votre gestionnaire la confirmera à réception de votre lettre recommandée",
+      // 03/12/2026 (migration 20261203110000, LA-01) : « … la confirmera à réception de votre lettre recommandée » devient :
+      "Votre départ est déjà annoncé — votre gestionnaire confirmera la date de fin de bail à réception de votre congé",
       "Ce rendez-vous est passé ou a commencé : il ne peut plus être annulé ici. Contactez votre gestionnaire",
     ];
     for (const m of base) {

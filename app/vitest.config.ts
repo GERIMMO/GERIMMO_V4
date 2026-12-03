@@ -127,6 +127,9 @@ export const FICHIERS_EN_SERIE = [
   // Textes officiels, lot T1 (25/11) : rejeu de 20261125101500 et de son retour dans la transaction du fichier
   // (`enregistrer_conge` réécrite, même fonction que tests/conge-dernier-terme-base.test.ts).
   "tests/textes-t1-conges-base.test.ts",
+  // Audit Codex du 02/12 (LA-01), 03/12 : rejeu de 20261203110000 et de son retour dans la transaction du fichier
+  // (`mon_conge_locataire` et `enregistrer_conge` réécrites, mêmes fonctions que le fichier ci-dessus).
+  "tests/textes-conge-modes-motifs-base.test.ts",
   // Textes officiels, lot T4 (24/11) : rejeu de 20261125103000 et de son retour dans la transaction du fichier
   // (trois fonctions de la conservation des factures réécrites).
   "tests/factures-conservation-dix-ans-base.test.ts",

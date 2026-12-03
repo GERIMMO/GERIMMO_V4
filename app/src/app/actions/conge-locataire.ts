@@ -6,7 +6,7 @@ import { messageDeLaBasePourLocataire } from "@/lib/interlocuteur-locataire";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { valeursDuFormulaire } from "@/lib/formulaires";
-import { MODES_CONGE_EN_BREF, reformulerRefusAnnonceDepart } from "@/lib/rappels-droit-locataire";
+import { MODES_CONGE_EN_BREF } from "@/lib/rappels-droit-locataire";
 
 export type EtatConge = {
   erreur?: string;
@@ -41,8 +41,9 @@ export async function donnerMonConge(
     p_motif: motif,
   });
   // Lot 47 : les refus de la base renvoient à « votre gestionnaire » ; hors agence, c'est le bailleur.
-  // LA-01 : le refus d'une seconde annonce, écrit en base, citait la seule lettre recommandée ; il est reformulé ici.
-  if (error) return { erreur: reformulerRefusAnnonceDepart(messageDeLaBasePourLocataire(sansJargon(error.message), await lireInterlocuteurLocataire(supabase, orgId))), valeurs };
+  // LA-01 : le refus d'une seconde annonce, écrit en base, ne cite plus la seule lettre recommandée (migration
+  // 20261203110000) ; il passe tel quel, « votre gestionnaire » devenant « votre bailleur » hors agence.
+  if (error) return { erreur: messageDeLaBasePourLocataire(sansJargon(error.message), await lireInterlocuteurLocataire(supabase, orgId)), valeurs };
 
   revalidatePath(`/locataire/${orgId}`);
   revalidatePath(`/locataire/${orgId}/logement`);

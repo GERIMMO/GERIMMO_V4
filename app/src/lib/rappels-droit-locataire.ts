@@ -56,20 +56,6 @@ export const MODES_NOTIFICATION_CONGE: readonly string[] = [
   "remis en main propre contre récépissé ou émargement : à compter du jour de la remise.",
 ];
 
-/**
- * LA-01 : la base refuse une seconde annonce de départ avec « Votre demande est déjà transmise — votre gestionnaire la
- * confirmera à réception de votre lettre recommandée » (mon_conge_locataire, migration 20260906140000). Ce texte ne
- * change pas sans migration ; l'écran le reformule sans citer la seule lettre recommandée. Appliquée après
- * messageDeLaBasePourLocataire, elle garde l'interlocuteur déjà choisi (« gestionnaire » ou « bailleur »). Tout autre
- * message passe tel quel.
- */
-export function reformulerRefusAnnonceDepart(message: string): string {
-  return message.replace(
-    /Votre demande est déjà transmise — votre (gestionnaire|bailleur) la confirmera à réception de votre lettre recommandée/,
-    "Votre départ est déjà annoncé — votre $1 confirmera la date de fin de bail à réception de votre congé",
-  );
-}
-
 /** Les trois modes en une incise, pour une phrase courte (« donnez-lui votre congé : … »). */
 export const MODES_CONGE_EN_BREF =
   "lettre recommandée avec avis de réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement";

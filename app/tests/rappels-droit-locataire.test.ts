@@ -59,7 +59,6 @@ import {
   MODES_NOTIFICATION_CONGE,
   MOTIFS_PREAVIS_REDUIT,
   motifsPreavisReduit,
-  reformulerRefusAnnonceDepart,
 } from "@/lib/rappels-droit-locataire";
 
 const params = { params: Promise.resolve({ orgId: "org" }) } as never;
@@ -262,19 +261,14 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Geri
     for (const i of [0, 1, 2, 4, 5]) expect(gestion[i]).toBe(MOTIFS_PREAVIS_REDUIT[i]);
   });
 
-  it("refus d'une seconde annonce : le texte de la base (« … à réception de votre lettre recommandée ») est reformulé à l'écran", () => {
-    // Texte levé par mon_conge_locataire (migration 20260906140000), inchangé faute de migration dans ce lot.
-    const base = "Votre demande est déjà transmise — votre gestionnaire la confirmera à réception de votre lettre recommandée";
-    expect(reformulerRefusAnnonceDepart(base)).toBe(
-      "Votre départ est déjà annoncé — votre gestionnaire confirmera la date de fin de bail à réception de votre congé",
-    );
-    // Hors agence, messageDeLaBasePourLocataire a déjà mis « votre bailleur » : la reformulation le garde.
-    expect(reformulerRefusAnnonceDepart(base.replace("votre gestionnaire", "votre bailleur"))).toBe(
-      "Votre départ est déjà annoncé — votre bailleur confirmera la date de fin de bail à réception de votre congé",
-    );
-    expect(reformulerRefusAnnonceDepart("Vous n'êtes pas connecté.")).toBe("Vous n'êtes pas connecté.");
+  // Le refus d'une seconde annonce était reformulé ici ; depuis la migration 20261203110000, la base porte le bon texte
+  // (tests/textes-conge-modes-motifs-base.test.ts) : plus aucune reformulation à l'écran.
+  it("refus d'une seconde annonce : l'action passe le texte de la base tel quel, sans reformulation", () => {
     const action = sansCommentaires(readFileSync("src/app/actions/conge-locataire.ts", "utf8"));
-    expect(action).toContain("reformulerRefusAnnonceDepart(messageDeLaBasePourLocataire(sansJargon(error.message), await lireInterlocuteurLocataire(supabase, orgId)))");
+    expect(action).not.toContain("reformulerRefusAnnonceDepart");
+    expect(action).toContain("{ erreur: messageDeLaBasePourLocataire(sansJargon(error.message), await lireInterlocuteurLocataire(supabase, orgId)), valeurs }");
+    const migration = readFileSync("supabase/migrations/20261203110000_textes_conge_modes_et_motifs.sql", "utf8");
+    expect(migration).toContain("'Votre départ est déjà annoncé — votre gestionnaire confirmera la date de fin de bail à réception de votre congé'");
   });
 
   it("LA-02 — FAQ : le forfait n'est pas régularisé sur les dépenses réelles, mais son montant peut être révisé chaque année", async () => {

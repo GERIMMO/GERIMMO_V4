@@ -86,10 +86,13 @@ export async function remettreRapportMensuel(
     }
     // Le rattachement est également réparé après une interruption entre dépôt
     // et liens. La clé composée empêche les doublons de liens.
-    const { error: erreurLiens } = await db.from("document_liens").upsert([
-      { document_id: documentId, organization_id: orgId, entite: "mandat", entite_id: rapport.mandat_id },
-      { document_id: documentId, organization_id: orgId, entite: "personne", entite_id: mandat.person_id },
-    ], { onConflict: "document_id,entite,entite_id", ignoreDuplicates: true });
+    const { error: erreurLiens } = await db.rpc("rattacher_liens_ged", {
+      p_org: orgId, p_document: documentId,
+      p_liens: [
+        { entite: "mandat", entite_id: rapport.mandat_id },
+        { entite: "personne", entite_id: mandat.person_id },
+      ],
+    });
     if (erreurLiens) return { erreur: "Le PDF est conservé, mais son rattachement a échoué. Aucun e-mail envoyé ; réessayez.", documentId };
 
     const mois = rapport.mois.slice(0, 7);

@@ -27,6 +27,7 @@ vi.mock("@/lib/ged-acces", () => ({
   verifierGerant: async () => ({
     user: { id: "gerant-test" },
     supabase: {
+      rpc: async (nom: string, valeurs: unknown) => { banc.ecritures.push({ table: nom, operation: "rpc", valeurs, filtres: {} }); return { error: null }; },
       from(table: string) {
         const filtres: Record<string, unknown> = {};
         let operation = "select";
@@ -35,7 +36,6 @@ vi.mock("@/lib/ged-acces", () => ({
           select() { return q; },
           eq(c: string, v: unknown) { filtres[c] = v; return q; },
           update(v: unknown) { operation = "update"; valeurs = v; banc.ecritures.push({ table, operation, valeurs, filtres }); return q; },
-          upsert: async (v: unknown) => { banc.ecritures.push({ table, operation: "upsert", valeurs: v, filtres }); return { error: null }; },
           maybeSingle: async () => ({ data: table === "etats_des_lieux" ? { etat: banc.signe ? "signe" : "brouillon" } : banc.ligne, error: null }),
           then: (suite: (r: { data: unknown; error: null | { message: string } }) => unknown) =>
             Promise.resolve(operation === "update" && banc.refus ? { data: null, error: { message: banc.refus } } : { data: operation === "update" ? [{ id: filtres.id }] : [], error: null }).then(suite),
@@ -207,7 +207,7 @@ describe("actions : ajouter, remplacer, retirer la photo d'un élément", () => 
     expect(banc.ecritures).toEqual([
       // L'essai à blanc réécrit la valeur actuelle AVANT le dépôt : la base y dit ses refus.
       { table: "edl_lignes", operation: "update", valeurs: { photo_document_id: null }, filtres: { id: LIGNE, edl_id: EDL, organization_id: ORG } },
-      { table: "document_liens", operation: "upsert", valeurs: { document_id: "doc-neuf", organization_id: ORG, entite: "bail", entite_id: BAIL }, filtres: {} },
+      { table: "rattacher_liens_ged", operation: "rpc", valeurs: { p_org: ORG, p_document: "doc-neuf", p_liens: [{ entite: "bail", entite_id: BAIL }] }, filtres: {} },
       { table: "edl_lignes", operation: "update", valeurs: { photo_document_id: "doc-neuf" }, filtres: { id: LIGNE, edl_id: EDL, organization_id: ORG } },
     ]);
   });

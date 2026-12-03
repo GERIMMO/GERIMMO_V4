@@ -20,7 +20,7 @@ function banc(statut = "a_valider") {
   };
   const erreurs = new Set<string>();
   const liens = vi.fn().mockResolvedValue({ error: null });
-  const rpc = vi.fn().mockResolvedValue({ error: null });
+  const rpc = vi.fn((nom: string, parametres?: unknown) => nom === "rattacher_liens_ged" ? liens(parametres) : Promise.resolve({ error: null }));
   const download = vi.fn().mockResolvedValue({ data: new Blob([pdf]), error: null });
   const from = (table: string) => {
     const filtres: [string, unknown][] = [];
@@ -31,7 +31,6 @@ function banc(statut = "a_valider") {
       eq: (k: string, v: unknown) => { filtres.push([k,v]); return q; },
       limit: async () => resultat(),
       maybeSingle: async () => { const r = resultat(); return { ...r, data: r.data?.[0] ?? null }; },
-      upsert: liens,
     };
     return q;
   };
@@ -54,6 +53,11 @@ describe("Compte rendu mensuel sans compte propriétaire", () => {
     const r = await remettreRapportMensuel(b.db, user, "org", "rapport", "Commentaire", "admin_agence");
     expect(r).toMatchObject({ documentId: "doc", succes: expect.stringContaining("réception n’est pas encore confirmée") });
     expect(b.rpc).toHaveBeenCalledWith("envoyer_rapport", { p_rapport: "rapport", p_commentaire: "Commentaire" });
+    expect(b.rpc).toHaveBeenCalledWith("rattacher_liens_ged", {
+      p_org: "org", p_document: "doc", p_liens: [
+        { entite: "mandat", entite_id: "mandat" }, { entite: "personne", entite_id: "personne" },
+      ],
+    });
     expect(m.email).toHaveBeenCalledWith(expect.objectContaining({ to: "mandant@recette.test", piecesJointes: [{ nom: "compte-rendu-2026-08-rapport.pdf", contenuBase64: Buffer.from(pdf).toString("base64") }] }));
     expect(m.email.mock.calls[0][0].html).toContain("sans compte Gerimmo");
     expect(b.rpc).toHaveBeenCalledWith("log_tech", expect.objectContaining({ details: expect.objectContaining({ resultat: "accepte_prestataire", email_id: "resend-test" }) }));

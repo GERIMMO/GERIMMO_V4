@@ -506,10 +506,9 @@ export async function joindrePhotoLigneEdl(
   const documentId = depot.documentId ?? depot.doublonId;
   if (!documentId) return { erreur: depot.erreur ?? "La photo n’a pas pu être déposée." };
 
-  const { error: erreurLien } = await supabase.from("document_liens").upsert(
-    { document_id: documentId, organization_id: orgId, entite: "bail", entite_id: bailId },
-    { onConflict: "document_id,entite,entite_id", ignoreDuplicates: true }
-  );
+  const { error: erreurLien } = await supabase.rpc("rattacher_liens_ged", {
+    p_org: orgId, p_document: documentId, p_liens: [{ entite: "bail", entite_id: bailId }],
+  });
   if (erreurLien) return { erreur: "La photo est déposée dans Documents, mais son rattachement au bail a échoué. Réessayez." };
 
   const { data: maj, error } = await supabase

@@ -47,10 +47,11 @@ export async function preparerQuittancePourEnvoi(
     .eq("id", bailId)
     .eq("organization_id", orgId)
     .maybeSingle();
-  const { data: loc, error: erreurLocataire } = bail?.locataire_principal
-    ? await supabase.from("persons").select("email, nom, prenom").eq("id", bail.locataire_principal).maybeSingle()
-    : { data: null, error: null };
-  if (erreurBail || erreurLocataire) return { erreur: "Le destinataire ne peut pas être vérifié. Réessayez." };
+  if (erreurBail) return { erreur: "Le destinataire ne peut pas être vérifié. Réessayez." };
+  if (!bail?.locataire_principal) return { erreur: "Le locataire n'a pas d'email renseigné." };
+  const { data: loc, error: erreurLocataire } = await supabase.from("persons").select("email, nom, prenom")
+    .eq("id", bail.locataire_principal).maybeSingle();
+  if (erreurLocataire) return { erreur: "Le destinataire ne peut pas être vérifié. Réessayez." };
   if (!loc?.email) return { erreur: "Le locataire n'a pas d'email renseigné." };
   const accord = await supabase.rpc("quittance_envoi_autorise", { p_org: orgId, p_bail: bailId });
   if (accord.error) return { erreur: "L’accord du locataire pour l’envoi électronique ne peut pas être vérifié. Aucun envoi effectué." };

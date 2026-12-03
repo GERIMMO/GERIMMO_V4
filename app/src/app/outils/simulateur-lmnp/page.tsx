@@ -57,8 +57,8 @@ export default function PageSimulateurLmnp() {
           </p>
           <p>
             Micro-BIC : base = recettes − abattement forfaitaire
-            {ABATTEMENT ? ` de ${formaterPourcent(ABATTEMENT.taux)} (${euros(ABATTEMENT.minimum)} au minimum)` : ""}. Ouvert
-            jusqu&apos;à {SEUILS} de recettes.
+            {ABATTEMENT ? ` de ${formaterPourcent(ABATTEMENT.taux)} (${euros(ABATTEMENT.minimum)} au minimum)` : ""}. Seuil
+            de recettes : {SEUILS}.
           </p>
           <p>
             Régime réel : base = recettes − charges déductibles − amortissements (bâti hors terrain, mobilier, travaux,

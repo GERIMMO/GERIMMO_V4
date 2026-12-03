@@ -108,7 +108,7 @@ describe("SP-01 — année fiscale explicite, référentiel daté partagé avec 
       .replace(/ ([.,)])/g, "$1");
     expect(t).toContain("Impôt = base imposable × (tranche marginale + prélèvements sociaux de l'année)");
     expect(t).toContain("Prélèvements sociaux en location meublée : 18,6 % pour les revenus 2025 et 2026.");
-    expect(t).toContain("Micro-BIC : base = recettes − abattement forfaitaire de 50 % (305 € au minimum). Ouvert jusqu'à 83 600 € pour les revenus 2026 et 77 700 € pour les revenus 2025 de recettes.");
+    expect(t).toContain("Micro-BIC : base = recettes − abattement forfaitaire de 50 % (305 € au minimum). Seuil de recettes : 83 600 € pour les revenus 2026 et 77 700 € pour les revenus 2025.");
     expect(t).toContain("Les meublés de tourisme non classés relèvent d'un autre seuil et d'un autre abattement (15 000 € et 30 %).");
     expect(t).toContain("Les meublés de tourisme classés et les chambres d'hôtes suivent, pour ces années, le seuil et l'abattement de la longue durée.");
     expect(t).not.toMatch(/17,2\s?%/);

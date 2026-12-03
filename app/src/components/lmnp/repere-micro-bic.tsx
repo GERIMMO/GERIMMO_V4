@@ -4,7 +4,7 @@ import { useState } from "react";
 import { SOURCE_REGLE_MICRO_BIC, situationPlafondMicroBic } from "@/lib/lmnp/parametres";
 import { formaterEuros, lireNombre } from "@/lib/outils/nombres";
 
-export function RepereMicroBic({ annee, seuil, base }: { annee: number; seuil: number | null; base: number | null }) {
+export function RepereMicroBic({ annee, seuil, baseImposableCents }: { annee: number; seuil: number | null; baseImposableCents: number | null }) {
   const [precedente, setPrecedente] = useState("");
   const [avantDerniere, setAvantDerniere] = useState("");
   if (seuil === null) return <p>Le seuil du micro-BIC pour {annee} est à vérifier.</p>;
@@ -34,7 +34,7 @@ export function RepereMicroBic({ annee, seuil, base }: { annee: number; seuil: n
           : situation === "a-verifier"
             ? "Le plafond reste à vérifier. Renseignez vos recettes des années précédentes."
             : "Le plafond est respecté sur au moins une des deux années. Le micro-BIC reste possible, sauf option pour le réel ou situation particulière."}
-        {situation === "sous-le-seuil" && base !== null && ` Sur les loyers connus de Gerimmo, la base indicative serait de ${formaterEuros(base / 100)}.`}
+        {situation === "sous-le-seuil" && baseImposableCents !== null && ` Sur les loyers connus de Gerimmo, la base indicative serait de ${formaterEuros(baseImposableCents / 100)}.`}
       </p>
       <p className="text-sm text-muted-foreground">
         Cette vérification ne modifie pas votre profil fiscal.{" "}

@@ -94,7 +94,7 @@ it("les tableaux du registre défilent dans un conteneur positionné, qui retien
 
 it("comparaison micro-BIC avec le seuil daté", async () => {
   const t = await rendre({ annee: "2026" });
-  expect(RepereMicroBic).toHaveBeenCalledWith({ annee: 2026, seuil: 83_600, base: 390_000 }, undefined);
+  expect(RepereMicroBic).toHaveBeenCalledWith({ annee: 2026, seuil: 83_600, baseImposableCents: 390_000 }, undefined);
   expect(t).toMatch(/Pour 2026, comparez vos deux années de recettes HT à 83 600,00 €/);
   expect(t).toContain("Le plafond reste à vérifier");
   expect(t).not.toContain("la base indicative");

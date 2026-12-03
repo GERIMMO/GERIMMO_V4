@@ -173,7 +173,7 @@ describe("les deux années de référence du micro-BIC", () => {
   });
 
   it("le module privé demande les années de référence sans annoncer une base micro prématurée", () => {
-    const rendu = renderToStaticMarkup(createElement(RepereMicroBic, { annee: 2026, seuil: 83_600, base: 480_000 }));
+    const rendu = renderToStaticMarkup(createElement(RepereMicroBic, { annee: 2026, seuil: 83_600, baseImposableCents: 480_000 }));
     expect(rendu).toContain("Recettes 2025");
     expect(rendu).toContain("Recettes 2024");
     expect(rendu).toContain("Le plafond reste à vérifier");

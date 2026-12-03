@@ -124,7 +124,7 @@ export default async function PageLmnp({ params, searchParams }: {
       </>}
     </section>
 
-    {!indivision && <RepereMicroBic key={`${personne.id}-${annee}`} annee={annee} seuil={seuilMicro?.valeur ?? null} base={baseMicro} />}
+    {!indivision && <RepereMicroBic key={`${personne.id}-${annee}`} annee={annee} seuil={seuilMicro?.valeur ?? null} baseImposableCents={baseMicro} />}
 
     <section aria-labelledby="titre-registre" className="carte-rubrique space-y-3 p-4 sm:p-5">
       <h2 id="titre-registre" className="titre-rubrique text-lg font-semibold">Registre des immobilisations</h2>

@@ -109,8 +109,8 @@ type Reponse = { data: unknown; error: unknown; count?: number | null };
 /** Tables distinctes, compte exact avant pagination et plages inclusives comme l'API réelle. */
 function fauxClient(reponses: Record<string, Reponse>) {
   const tablesLues: string[] = [];
-  const chaine = (table: string): unknown => {
-    let compter = false;
+  const chaine = (table: string, compteExact = false): unknown => {
+    let compter = compteExact;
     let plage: [number, number] | null = null;
     const ordres: string[] = [];
     const p: unknown = new Proxy(() => undefined, {
@@ -141,7 +141,7 @@ function fauxClient(reponses: Record<string, Reponse>) {
         tablesLues.push(table);
         return chaine(table);
       },
-      rpc: async () => ({ data: [], error: null }),
+      rpc: (nom: string, _args?: unknown, options?: { count?: string }) => chaine(nom, options?.count === "exact"),
     },
   };
 }

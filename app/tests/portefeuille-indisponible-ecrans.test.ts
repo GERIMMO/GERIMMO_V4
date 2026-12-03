@@ -25,15 +25,15 @@ const banc = vi.hoisted(() => ({
 }));
 
 function fauxClient() {
-  const chaine = (table: string) => {
-    let compter = false;
+  const chaine = (table: string, compteExact = false, lignesRpc?: unknown) => {
+    let compter = compteExact;
     let plage: [number, number] | null = null;
     const requete: Record<string, unknown> = {};
     for (const methode of ["eq", "neq", "is", "in", "not", "gte", "lte", "lt", "gt", "order", "limit", "or", "ilike"]) requete[methode] = () => requete;
     requete.select = (_colonnes?: string, options?: { count?: string }) => { compter = options?.count === "exact"; return requete; };
     requete.range = (debut: number, fin: number) => { plage = [debut, fin]; return requete; };
     const reponse = (): Reponse => {
-      const data = banc.tables[table] ?? [];
+      const data = lignesRpc ?? banc.tables[table] ?? [];
       const lignes = Array.isArray(data) && plage ? data.slice(plage[0], plage[1] + 1) : data;
       return { data: lignes, error: null, count: compter ? (Array.isArray(data) ? data.length : 1) : null };
     };
@@ -43,12 +43,12 @@ function fauxClient() {
   };
   return {
     from: (table: string) => { banc.tablesLues.push(table); return chaine(table); },
-    rpc: async (nom: string): Promise<Reponse> => {
+    rpc: (nom: string, _args?: unknown, options?: { count?: string }) => {
       if (nom === "lots_de_mon_portefeuille") {
-        return banc.panne ? { data: null, error: { message: "503 Service Unavailable" } } : { data: ["l1", "l2", "l3", "l4"], error: null };
+        return Promise.resolve(banc.panne ? { data: null, error: { message: "503 Service Unavailable" } } : { data: ["l1", "l2", "l3", "l4"], error: null });
       }
       banc.tablesLues.push(`rpc:${nom}`);
-      return { data: banc.rpcs[nom] ?? [], error: null };
+      return chaine(nom, options?.count === "exact", banc.rpcs[nom] ?? []);
     },
   };
 }

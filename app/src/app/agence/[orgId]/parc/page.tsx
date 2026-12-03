@@ -108,8 +108,12 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
       .eq("organization_id", orgId)
       .order("nom"),
     chargerBauxActifsDuParc(supabase, orgId),
-    // Motifs de blocage de tous les lots en préparation, en un aller-retour (perf 30/08)
-    supabase.rpc("lots_blocages_location", { p_org: orgId }),
+    // Un résultat par lot en préparation : au-delà du plafond API, lire aussi les pages suivantes.
+    lireToutEnReponse<{ lot_id: string; blocages: string[] | null }>(
+      (debut, fin) => supabase.rpc("lots_blocages_location", { p_org: orgId }, { count: "exact" })
+        .order("lot_id").range(debut, fin),
+      (lot) => lot.lot_id,
+    ),
     // Même suite : propriétaires, diagnostics et pièces des lots (plusieurs lignes par lot) se lisent en entier, pour
     // l'agence comme pour le propriétaire (qui, jusqu'ici, voyait seulement un échec au-delà du plafond).
     lireToutEnReponse<{ id: string; lot_id: string; quote_part: number | string }>(

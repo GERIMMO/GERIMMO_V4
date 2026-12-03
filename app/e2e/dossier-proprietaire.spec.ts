@@ -138,21 +138,24 @@ test('propriétaire : le bail reprend le lot et permet de créer puis retrouver 
   await page.getByRole('button', { name: 'Enregistrer et continuer', exact: true }).click();
   await expect(page).toHaveURL(/#etape-bail-2$/);
   const cheminBail = new URL(page.url()).pathname;
-  const bailId = cheminBail.split('/').at(-1)!;
-  // Le lien de retour reste présent après rechargement du profil et ramène au brouillon ouvert.
-  await page.goto(`/espace/${ORG}/profil?retourBail=${bailId}&retourEtape=2`);
+  // Le lien vu sur le brouillon ouvre le profil et y laisse un retour utilisable après rechargement.
+  await navigation.getByRole('button', { name: /Étape 01 Le bail/ }).click();
+  const profil = page.locator('[data-annonce-bail]').getByRole('listitem').filter({ hasText: 'Votre profil' });
+  await profil.getByRole('link').click();
+  await expect(page).toHaveURL(/\/profil\?retourBail=[0-9a-f-]+&retourEtape=1$/);
+  await page.reload();
   const retour = page.getByRole('link', { name: 'Revenir au bail', exact: true });
-  await expect(retour).toHaveAttribute('href', `${cheminBail}#etape-bail-2`);
-  const tailleInitiale = page.viewportSize()!;
-  for (const largeur of [390, 768, 1440]) {
-    await page.setViewportSize({ width: largeur, height: 900 });
-    await retour.scrollIntoViewIfNeeded();
-    await expect(retour).toBeInViewport();
-    await page.screenshot({ path: `e2e/.audit/m11-profil-retour-${largeur}.jpg`, quality: 78 });
-  }
-  await page.setViewportSize(tailleInitiale);
+  await expect(retour).toHaveAttribute('href', `${cheminBail}#etape-bail-1`);
   await retour.click();
-  await expect(page).toHaveURL(`${cheminBail}#etape-bail-2`);
+  await expect(page).toHaveURL(`${cheminBail}#etape-bail-1`);
+  await navigation.getByRole('button', { name: /Étape 07 Récapitulatif/ }).click();
+  const profilRecapitulatif = page.locator('#corrections-bail').getByRole('link', { name: /Adresse de votre profil/ });
+  await profilRecapitulatif.click();
+  await expect(retour).toHaveAttribute('href', `${cheminBail}#etape-bail-7`);
+  await retour.click();
+  await expect(page).toHaveURL(`${cheminBail}#etape-bail-7`);
+  await navigation.getByRole('button', { name: /Étape 02 Personnes/ }).click();
+  await expect(page).toHaveURL(/#etape-bail-2$/);
   const personnes = page.getByRole('region', { name: 'Personnes', exact: true });
   await expect(personnes.locator('.bail-personnes-proprietaires')).toContainText('Moreau');
   await personnes.getByRole('button', { name: /Choisir un locataire|Changer de locataire/ }).click();

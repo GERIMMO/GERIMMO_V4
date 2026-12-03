@@ -50,7 +50,7 @@ import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { exigerUuids } from "@/lib/identifiants";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { estBailleurSociete } from "@/lib/qualite-bailleur";
-import { lienRetourBailApresPersonne, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
+import { lienRetourBailApresSociete, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
 import { etatInvitation, LIBELLES_INVITATION } from "@/lib/invitations-locataire";
 import { jourDuMois } from "@/lib/jour-du-mois";
 
@@ -450,8 +450,7 @@ export default async function PagePersonne(
   const bailRetour = estBailleurSociete(personne.qualite) && !erreurDetentions
     ? await lireBailBrouillonDeRetour(supabase, orgId, recherche)
     : null;
-  const retourAuBail = bailRetour && detentions?.some(d => d.lot_id === bailRetour.lotId)
-    ? lienRetourBailApresPersonne(orgId, bailRetour.bailId, bailRetour.etape, null, racineEspace(estProprietaire)) : null;
+  const retourAuBail = lienRetourBailApresSociete(orgId, racineEspace(estProprietaire), bailRetour, detentions);
   const lienModifier = `${base}/personnes/${personId}?modifier=1#identite`;
   const erreurAcces = Boolean(erreurInvitations || erreurAccesLocataire || erreurRelances);
   const statutDerniereInvitation = invitations?.[0] ? etatInvitation(invitations[0]) : null;

@@ -119,6 +119,7 @@ export async function ParcoursDemarrage({
 
   const faites = etapes.filter((e) => e.faite).length;
   const suivante = etapes.find((e) => !e.faite);
+  const logementACompleter = etapes.some(e => e.etape === "lot_pret" && !e.faite);
 
   // Le démarrage reste disponible sans repousser les chiffres sous l’écran.
   // La prochaine action est visible ; le détail se déplie seulement au besoin.
@@ -144,7 +145,7 @@ export async function ParcoursDemarrage({
         <summary><span className={styles.ferme}>Voir les étapes</span><span className={styles.ouvert}>Masquer les étapes</span><ChevronDown size={14} aria-hidden="true" /></summary>
         <div className={styles.contenu}>
       <ol className={styles.liste}>
-        {etapes.map((e) => {
+        {etapes.map((e, index) => {
           const libelle = libelles[e.etape];
           const courante = suivante?.etape === e.etape;
           return (
@@ -162,7 +163,7 @@ export async function ParcoursDemarrage({
                       : "border border-[var(--filet)] text-[var(--texte-secondaire)]"
                 }`}
               >
-                {e.faite ? "✓" : ""}
+                {e.faite ? "✓" : index + 1}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
@@ -185,8 +186,8 @@ export async function ParcoursDemarrage({
                   </Link>
                 )}
                 {/* Décision B du 20/11/2026 : un bail déjà commencé s'active par son contrat signé, sans attendre les
-                    diagnostics. On le dit là où le guide réclame la préparation du logement. */}
-                {estProprietaire && !e.faite && e.etape === "lot_pret" && (
+                    diagnostics. L’exception accompagne l’étape du bail. */}
+                {estProprietaire && logementACompleter && !e.faite && e.etape === "bail" && (
                   <span className="mt-2 block text-xs text-muted-foreground" data-raccourci-locataire-en-place>
                     Votre locataire est déjà en place ? Créez son bail depuis la fiche du logement : le contrat signé suffit à l’activer, le DPE et l’état des risques pourront suivre.
                   </span>

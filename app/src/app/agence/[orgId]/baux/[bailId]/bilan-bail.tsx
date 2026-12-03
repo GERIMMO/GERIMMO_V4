@@ -11,9 +11,9 @@ import styles from "./bilan-bail.module.css";
 const nomsEtapes: Record<string, string> = { bail: "Le contrat", personnes: "Les personnes", logement: "Logement et bâtiment", loyer: "Loyer et paiement", documents: "Documents et énergie", clauses: "Conditions du bail" };
 const nomsStatuts = { pret: "Disponible", a_completer: "À compléter", a_verifier: "À vérifier", non_concerne: "Non concerné" };
 
-export function BilanBail({ orgId, rubriques, pieces, lectureSeule, children }: { orgId: string; rubriques: RubriqueRecapBail[]; pieces?: RecapitulatifPiecesBail; lectureSeule: boolean; children?: ReactNode }) {
+export function BilanBail({ orgId, bailId, rubriques, pieces, lectureSeule, children }: { orgId: string; bailId?: string; rubriques: RubriqueRecapBail[]; pieces?: RecapitulatifPiecesBail; lectureSeule: boolean; children?: ReactNode }) {
   const controle = useContext(CompletudeBail), racine = useRacineEspace();
-  const corrections = correctionsRecapBail(controle?.manquants ?? [], rubriques, orgId, racine);
+  const corrections = correctionsRecapBail(controle?.manquants ?? [], rubriques, orgId, racine, bailId);
   const groupes = Object.entries(nomsEtapes).map(([id, titre]) => ({ id, titre, corrections: corrections.filter(c => c.etape === id) })).filter(g => g.corrections.length);
   const piecesSignature = pieces?.pieces.filter(p => p.moment === "signature" && p.statut !== "non_concerne") ?? [];
   const piecesPretes = piecesSignature.filter(p => p.statut === "pret").length;

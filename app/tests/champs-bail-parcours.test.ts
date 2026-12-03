@@ -74,3 +74,12 @@ it("ignore une ancre de champ inconnue ou mal encodée",()=>{
 it.each(["#annexes-attendues", "#assurances-bail"])("ouvre l’étape documents pour %s", ancre => {
   expect(indexEtapeBail(ancre)).toBe(4);
 });
+
+
+it("ramène au brouillon et à son étape après correction du profil", () => {
+  const retour = { bailId: "6f1c1f3e-2a4b-4c5d-8e9f-0a1b2c3d4e5f", etape: 7 };
+  expect(cibleChampBail("adresse de l’organisation (profil)", "org", "/espace", retour)).toEqual({
+    href: `/espace/org/profil?retourBail=${retour.bailId}&retourEtape=7`, etape: "personnes",
+  });
+  expect(cibleChampBail("Date d’entrée", "org", "/espace", retour).href).toBe("#parcours-date_debut");
+});

@@ -2,7 +2,7 @@
 // l'étape du bail d'où l'on est parti, la personne proposée ; sans contexte, la fin de la création propose une suite.
 import { describe, expect, it, vi } from "vitest";
 import {
-  choixPourPersonneProposee, lienCreationPersonneDepuisBail, lienRetourBailApresPersonne, lirePersonneProposee,
+  choixPourPersonneProposee, lienCreationPersonneDepuisBail, lienRetourBailApresPersonne, lienRetourBailApresSociete, lirePersonneProposee,
   joindreRetourBail, lireBailBrouillonDeRetour, lireRetourBailPersonne, suiteCreationPersonne,
 } from "@/lib/retour-bail-personne";
 import { indexEtapeBail } from "@/lib/champs-etape-bail";
@@ -17,6 +17,15 @@ describe("retour au bail depuis le profil ou le justificatif d’une société",
     expect(href.searchParams.get("retourBail")).toBe(BAIL);
     expect(href.searchParams.get("retourEtape")).toBe("2");
     expect(`${href.pathname}${href.hash}`).toBe(destination);
+  });
+
+  it("réserve le retour depuis la société au bail du logement qu'elle détient", () => {
+    const bail = { bailId: BAIL, lotId: LOT, etape: 2 };
+    const lien = (detentions: { lot_id: string }[] | null) => lienRetourBailApresSociete("org", "/espace", bail, detentions);
+    expect(lien([{ lot_id: "autre" }, { lot_id: LOT }])).toBe(`/espace/org/baux/${BAIL}#etape-bail-2`);
+    expect(lien([{ lot_id: "autre" }])).toBeNull();
+    expect(lien(null)).toBeNull();
+    expect(lienRetourBailApresSociete("org", "/espace", null, [{ lot_id: LOT }])).toBeNull();
   });
 
   it("ne propose le retour qu’après lecture du brouillon par l’utilisateur dans son espace", async () => {

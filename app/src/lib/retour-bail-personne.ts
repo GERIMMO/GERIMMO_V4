@@ -20,6 +20,7 @@ export type RetourBailPersonne = { bailId: string; etape: number; role: RolePers
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Étape des personnes dans l'assistant du bail (lib/champs-etape-bail.ts, ETAPES_BAIL). */
 export const ETAPE_PERSONNES_BAIL = 2;
+export const ETAPE_RECAPITULATIF_BAIL = 7;
 const NUMEROS_ETAPES = ["1", "2", "3", "4", "5", "6", "7"];
 
 const texte = (valeur: unknown) => (Array.isArray(valeur) ? undefined : typeof valeur === "string" ? valeur : undefined);
@@ -42,6 +43,15 @@ export async function lireBailBrouillonDeRetour(supabase: SupabaseClient, orgId:
   const { data, error } = await supabase.from("baux").select("id, lot_id")
     .eq("id", retour.bailId).eq("organization_id", orgId).eq("etat", "brouillon").maybeSingle();
   return error || !data ? null : { bailId: data.id as string, etape: retour.etape, lotId: data.lot_id as string };
+}
+
+/** Le justificatif de la société ne ramène au brouillon que pour un lot qu'elle détient. */
+export function lienRetourBailApresSociete(
+  orgId: string, racine: string, bail: { bailId: string; lotId: string; etape: number } | null,
+  detentions: { lot_id: string }[] | null,
+) {
+  return bail && detentions?.some(d => d.lot_id === bail.lotId)
+    ? lienRetourBailApresPersonne(orgId, bail.bailId, bail.etape, null, racine) : null;
 }
 
 /** Lien vers la création d'une fiche dans « Personnes », depuis l'étape d'un bail en préparation. */

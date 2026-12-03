@@ -148,7 +148,7 @@ describe("le logement peut-il être loué par ce bail ?", () => {
 describe("le rendu de l'annonce", () => {
   it("se met à jour avec le contrôle de l'assistant et dit ce qui est déjà connu", () => {
     const html = renderToStaticMarkup(createElement(CompletudeBail.Provider, { value: { manquants: ["nom et prénom(s)"] } },
-      createElement(AnnonceDossierBail, { orgId: "org", activation: activationVide, locataireDesigne: false, meuble: false })));
+      createElement(AnnonceDossierBail, { orgId: "org", bailId: "bail", activation: activationVide, locataireDesigne: false, meuble: false })));
     expect(html).toContain("Ce que ce bail va vous demander");
     expect(html).toContain("Pour produire le PDF du bail");
     expect(html).toContain("Pour activer le bail");
@@ -157,6 +157,13 @@ describe("le rendu de l'annonce", () => {
     expect(html).toContain('href="#titre-locataires-bail"');
     // L'état se lit aussi sans la couleur ni l'icône.
     expect(html).toContain('<span class="sr-only">Déjà connu : </span>');
+  });
+
+  it("ouvre le profil avec le retour vers l’étape de l’annonce", () => {
+    const bailId = "6f1c1f3e-2a4b-4c5d-8e9f-0a1b2c3d4e5f";
+    const html = renderToStaticMarkup(createElement(CompletudeBail.Provider, { value: { manquants: ["adresse de l’organisation (profil)"] } },
+      createElement(AnnonceDossierBail, { orgId: "org", bailId, activation: activationVide, locataireDesigne: false, meuble: false })));
+    expect(html).toContain(`href="/agence/org/profil?retourBail=${bailId}&amp;retourEtape=1"`);
   });
 
   it("n'est montrée qu'à la première étape de l'assistant, et la page la nourrit des contrôles existants", () => {

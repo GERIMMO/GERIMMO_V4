@@ -98,6 +98,12 @@ describe("le guide de démarrage", () => {
     expect(html).toContain("Préparation du logement");
     expect(html).toContain("Votre locataire est déjà en place ?");
     expect(html).toContain("le contrat signé suffit à l’activer");
+    const preparation = html.split("<li").find(ligne => ligne.includes("Préparation du logement") && ligne.includes("DPE absent"));
+    const bail = html.split("<li").find(ligne => ligne.includes(">Le bail<"));
+    expect(preparation).toBeDefined();
+    expect(preparation).not.toContain("Votre locataire est déjà en place ?");
+    expect(bail).toContain("Votre locataire est déjà en place ?");
+    expect(html.indexOf(">Un locataire<")).toBeLessThan(html.indexOf(">Le bail<"));
   });
 
   it("ne le dit plus une fois le logement prêt ou loué, ni à une agence", async () => {

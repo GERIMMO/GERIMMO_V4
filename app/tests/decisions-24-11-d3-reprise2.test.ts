@@ -12,7 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contexte } from "./fixtures/contexte-document";
 
 const m = vi.hoisted(() => ({ acces: vi.fn(), preparer: vi.fn(), rpc: vi.fn() }));
@@ -139,6 +139,12 @@ describe("point 3 — une pièce purgée ne justifie plus une retenue pour un no
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 describe("point 5 — hors habitation, le résumé de la notice n'est plus exigé", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-25T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
   const ORG = "org", BAIL = "bail", LOT = "lot", BIEN = "bien";
   const fichier = (id: string, titre: string, type: string): Ligne => ({ id, organization_id: ORG, titre, type, created_at: "2026-11-20T10:00:00+00:00", purged_at: null, mime_type: "application/pdf", storage_path: `${ORG}/${id}.pdf`, empreinte: `e-${id}` });
   /** Une base simulée, réduite à ce que lit annexesSignatureBail (la même que tests/decisions-24-11-d3-reprise.test.ts). */

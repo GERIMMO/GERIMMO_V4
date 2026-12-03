@@ -406,24 +406,31 @@ describe.skipIf(!url)("versions des conditions et archives des comptes (avec bas
 
   it("archives : la purge retire chaque facture à ses six ans, puis la ligne au terme de la preuve ; réservée à la clé de service", async () => {
     await serviceRole();
-    // Fin payée en 2014 : preuve jusqu'au 31/01/2024, échue. Une facture de 2012 (échue), une de 2021 (pas encore).
+    const dateIlYa = async (ans: number) => (await db.query<{ date: string }>(
+      "select (current_date - make_interval(years => $1))::date::text as date", [ans],
+    )).rows[0].date;
+    const ancienDebut = await dateIlYa(14);
+    const ancienneFin = await dateIlYa(12);
+    const factureConservee = { numero: "F-conservee", emise_le: await dateIlYa(5) };
+    // Preuve échue. La facture de cinq ans conserve néanmoins cette archive.
     const { rows: [encore] } = await db.query<{ id: string }>(INSERER_ARCHIVE, [
-      autre, null, "2012-01-01", "2014-01-31", JSON.stringify([{ numero: "F-2012", emise_le: "2012-01-31" }, { numero: "F-2021", emise_le: "2021-01-31" }]),
+      autre, null, ancienDebut, ancienneFin, JSON.stringify([{ numero: "F-ancienne", emise_le: ancienDebut }, factureConservee]),
     ]);
-    // Tout est échu : factures de 2013, preuve jusqu'au 31/01/2024.
+    // Tout est échu : facture de treize ans et fin du dernier abonnement payé il y a douze ans.
     const { rows: [echue] } = await db.query<{ id: string }>(INSERER_ARCHIVE, [
-      client, null, "2012-01-01", "2014-01-31", JSON.stringify([{ numero: "F-2013", emise_le: "2013-06-30" }]),
+      client, null, ancienDebut, ancienneFin, JSON.stringify([{ numero: "F-echue", emise_le: await dateIlYa(13) }]),
     ]);
     // Rien d'échu.
-    const { rows: [recente] } = await db.query<{ id: string }>(INSERER_ARCHIVE, [superviseur, null, "2026-01-01", "2026-10-31", JSON.stringify([{ emise_le: "2026-10-01" }])]);
+    const factureRecente = { emise_le: await dateIlYa(1) };
+    const { rows: [recente] } = await db.query<{ id: string }>(INSERER_ARCHIVE, [superviseur, null, await dateIlYa(2), factureRecente.emise_le, JSON.stringify([factureRecente])]);
     const { rows: [{ bilan }] } = await db.query("select public.purger_archives_comptes() as bilan");
     expect(bilan).toEqual({ archives_comptes_factures_retirees: 2, archives_comptes_supprimees: 1 });
     const { rows } = await db.query<{ id: string; factures: unknown[]; purge: boolean }>(
       "select id, factures, factures_purgees_le is not null as purge from public.archives_comptes where id = any($1)", [[encore.id, echue.id, recente.id]]
     );
     expect(rows.find((r) => r.id === echue.id)).toBeUndefined();
-    expect(rows.find((r) => r.id === encore.id)).toMatchObject({ factures: [{ numero: "F-2021", emise_le: "2021-01-31" }], purge: true });
-    expect(rows.find((r) => r.id === recente.id)).toMatchObject({ factures: [{ emise_le: "2026-10-01" }], purge: false });
+    expect(rows.find((r) => r.id === encore.id)).toMatchObject({ factures: [factureConservee], purge: true });
+    expect(rows.find((r) => r.id === recente.id)).toMatchObject({ factures: [factureRecente], purge: false });
     // Rejouée, elle ne retire rien de plus.
     expect((await db.query("select public.purger_archives_comptes() as bilan")).rows[0].bilan)
       .toEqual({ archives_comptes_factures_retirees: 0, archives_comptes_supprimees: 0 });

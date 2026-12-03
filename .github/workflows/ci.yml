@@ -175,6 +175,8 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run typecheck
+      - name: Vérifier les tests calendaires sur les 60 prochains jours
+        run: node scripts/tests/verifier-horizon.mjs
       - name: Installer Chromium et WebKit pour les PDF et les essais interactifs
         run: |
           npx playwright install --with-deps chromium webkit

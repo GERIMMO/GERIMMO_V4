@@ -764,16 +764,20 @@ describe.skipIf(!url)("conservation et prospection (avec base)", () => {
     const archive = async (qui: string, fin: string, factures: unknown[]) => (await un<{ id: string; f: string; p: string }>(
       `insert into public.archives_comptes (account_id_origine, fin_dernier_abonnement_paye, factures) values ($1, $2::date, $3::jsonb)
        returning id, factures_conservees_jusqu_au::text as f, preuve_conservee_jusqu_au::text as p`, [qui, fin, JSON.stringify(factures)]));
-    // Fin payée en 2021 : la facture de 2019 (six ans après son émission : 2025) reste jusqu'au 31/01/2027.
-    const a = await archive(gerant, "2021-01-31", [{ numero: "F-2019", emise_le: "2019-01-31" }]);
-    expect(a.f).toBe("2027-01-31");
+    // La facture a plus de six ans, mais l'abonnement payé a pris fin il y a moins de six ans.
+    const factureArchiveAbonnement = { numero: "F-avant-abonnement", emise_le: await dateIlYa(96) };
+    const a = await archive(gerant, await dateIlYa(71), [factureArchiveAbonnement]);
+    expect(a.f).toBe(await dateIlYa(71, 72));
     // Exercice connu : six ans après sa clôture ; échue.
-    const b = await archive(autreGerant, "2024-01-31", [{ numero: "F-2018", emise_le: "2018-03-01", exercice_clos_le: "2018-12-31" }, { numero: "F-2023", emise_le: "2023-12-31" }]);
-    expect(b.f).toBe("2030-01-31");
+    const factureArchiveRecente = { numero: "F-recente", emise_le: await dateIlYa(30) };
+    const b = await archive(autreGerant, await dateIlYa(24), [
+      { numero: "F-exercice-echu", emise_le: await dateIlYa(85), exercice_clos_le: await dateIlYa(73) }, factureArchiveRecente,
+    ]);
+    expect(b.f).toBe(await dateIlYa(24, 72));
     expect(await echec("insert into public.archives_comptes (account_id_origine, fin_dernier_abonnement_paye, factures) values (gen_random_uuid(), '2024-01-31', '[{\"emise_le\":\"2023-01-01\",\"exercice_clos_le\":\"31/12/2023\"}]')"))
       .toMatch(/^22023/);
-    // Tout échu : fin payée en 2014, preuve jusqu'au 31/01/2024.
-    const c = await archive(superviseur, "2014-01-31", [{ numero: "F-2013", emise_le: "2013-06-30" }]);
+    // La fin du dernier abonnement payé remonte à plus de dix ans : facture et preuve sont échues.
+    const c = await archive(superviseur, await dateIlYa(132), [{ numero: "F-echue", emise_le: await dateIlYa(144) }]);
     await proprietaire();
     await db.query("update public.retention_rules set actif = false where data_type in ('archive:facture', 'archive:preuve_contrat')");
     await purge();
@@ -781,8 +785,8 @@ describe.skipIf(!url)("conservation et prospection (avec base)", () => {
     await activer("archive:facture", "archive:preuve_contrat");
     const r = await purge();
     expect(r.journaux).toMatchObject({ archives_comptes_factures_retirees: 2, archives_comptes_supprimees: 1 });
-    expect(await un("select factures from public.archives_comptes where id = $1", [a.id])).toEqual({ factures: [{ numero: "F-2019", emise_le: "2019-01-31" }] });
-    expect(await un("select factures from public.archives_comptes where id = $1", [b.id])).toEqual({ factures: [{ numero: "F-2023", emise_le: "2023-12-31" }] });
+    expect(await un("select factures from public.archives_comptes where id = $1", [a.id])).toEqual({ factures: [factureArchiveAbonnement] });
+    expect(await un("select factures from public.archives_comptes where id = $1", [b.id])).toEqual({ factures: [factureArchiveRecente] });
     expect(await nombre("select count(*) from public.archives_comptes where id = $1", [c.id])).toBe(0);
   });
 

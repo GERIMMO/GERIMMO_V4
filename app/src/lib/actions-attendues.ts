@@ -4,11 +4,12 @@ import { aujourdhuiParis, estExpiree, eur, formaterDate } from "@/lib/ged";
 import { diagnosticsExigibles, obligatoireEnDefaut } from "@/lib/diagnostics";
 import { statutDiagnostic } from "@/lib/parc";
 import { avecEcheanceReglementaire } from "@/lib/documents-bail";
-import { RACINE_AGENCE } from "@/lib/racine-espace";
+import { RACINE_AGENCE, RACINE_PROPRIETAIRE } from "@/lib/racine-espace";
+import { lirePlansApurementEnCours } from "@/lib/rappels-loyers";
 import { lireToutesLesPages, type PageLue } from "@/lib/lecture-complete";
 import { dateLimiteRevision, derniereDateAnniversaire } from "@/lib/baux";
 
-// Actions attendues sur les baux en cours — LA source commune (audit 09/09,
+// Actions attendues sur les baux — LA source commune (audit 09/09,
 // P2). L'accueil du propriétaire disait « tout est en ordre » pendant que la
 // fiche du bail listait un impayé, un état des lieux d'entrée non signé et
 // des diagnostics manquants : chaque écran calculait dans son coin. Ce module
@@ -45,6 +46,7 @@ export type ActionAttendue = {
   detail: string | null;
   href: string;
   critique: boolean;
+  bailClotureId?: string;
   /**
    * Les diagnostics expirés que porte un item « DPE/ERP absent ou expiré » :
    * l'alerte `diagnostic_expiration` ne connaît que son `diagnostic_id`, pas
@@ -53,7 +55,7 @@ export type ActionAttendue = {
   diagnosticIds?: string[];
 };
 
-type BailEnCours = {
+type BailSuivi = {
   id: string;
   etat: string;
   lot_id: string;
@@ -129,19 +131,20 @@ export async function lireActionsAttendues(
   const { bailId, portefeuille, racine = RACINE_AGENCE } = options;
   const base = `${racine}/${orgId}`;
 
-  const { data: bauxBruts, error: erreurBaux } = await lectureCompleteSecurisee<BailEnCours>((debut, fin) => {
+  const { data: bauxBruts, error: erreurBaux } = await lectureCompleteSecurisee<BailSuivi>((debut, fin) => {
     let requeteBaux = supabase.from("baux").select(
       "id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, lot:lots(id, nom, bien_id, bien:biens!lots_bien_id_fkey(id, nom, type, annee_construction))", { count: "exact" },
-    ).eq("organization_id", orgId).in("etat", ["actif", "preavis"]);
+    ).eq("organization_id", orgId).in("etat", ["actif", "preavis", "termine"]);
     if (bailId) requeteBaux = requeteBaux.eq("id", bailId);
     return requeteBaux.order("id").range(debut, fin);
   });
   const bauxIllisibles = Boolean(erreurBaux) || !Array.isArray(bauxBruts);
 
-  const baux = ((bauxIllisibles ? [] : bauxBruts) as unknown as BailEnCours[]).filter(
+  const baux = ((bauxIllisibles ? [] : bauxBruts) as unknown as BailSuivi[]).filter(
     (b) => !portefeuille || portefeuille.has(b.lot_id)
   );
   const bailIds = baux.map((b) => b.id);
+  const bauxEnCoursIds = baux.filter(b => b.etat !== "termine").map(b => b.id);
   // Rappel de la révision annuelle (audit palier 1, P1-13) : seuls les baux en cours qui prévoient la révision et
   // dont la date anniversaire vient de passer sont relus.
   // Décision Q23 du 24/11 : ils sont relus aussi dans les trente jours qui précèdent la date limite de la révision.
@@ -168,7 +171,7 @@ export async function lireActionsAttendues(
     { data: decompte, error: erreurDecompte },
     { data: revisionsLues, error: erreurRevisions },
   ] = await Promise.all([
-    lirePourLesBaux<{ id: string; bail_id: string }>(bailIds, (ids, debut, fin) => supabase
+    lirePourLesBaux<{ id: string; bail_id: string }>(bauxEnCoursIds, (ids, debut, fin) => supabase
           .from("etats_des_lieux")
           .select("id,bail_id", { count: "exact" })
           .eq("organization_id", orgId)
@@ -185,7 +188,7 @@ export async function lireActionsAttendues(
           .select("id,bail_id,montant,mois_caf", { count: "exact" })
           .eq("organization_id", orgId)
           .in("bail_id", ids).order("id").range(debut, fin)),
-    bailIds.length
+    bauxEnCoursIds.length
       ? lectureCompleteSecurisee<{ id: string; type: string; lot_id: string | null; bien_id: string | null; date_realisation: string | null; date_expiration: string | null; classe_dpe: string | null }>((debut, fin) => supabase
           .from("diagnostics")
           .select("id,type,lot_id,bien_id,date_realisation,date_expiration,classe_dpe", { count: "exact" })
@@ -312,15 +315,21 @@ export async function lireActionsAttendues(
     }
     if (!Number.isSafeInteger(echeancesImpayees)) erreurs.appels = true;
     const reste = echeancesImpayees / 100;
+    const cloture = bail.etat === "termine";
     if (!erreurs.appels && !erreurs.encaissements && !bauxAuDecompte.has(bail.id) && reste > 0) {
       impayes.push({
         cle: `impaye-${bail.id}`,
-        titre: `Loyer impayé${surLeBail}`,
-        detail: `${eur(reste)} échus non couverts`,
+        titre: `${cloture ? "Impayé d’un bail clôturé" : "Loyer impayé"}${surLeBail}`,
+        detail: cloture
+          ? `${eur(reste)} échus non couverts · À traiter par ${racine === RACINE_PROPRIETAIRE ? "le bailleur" : "le gestionnaire du bail"}`
+          : `${eur(reste)} échus non couverts`,
+        ...(cloture ? { bailClotureId: bail.id } : {}),
         href: `${base}/baux/${bail.id}#loyers`,
         critique: true,
       });
     }
+
+    if (cloture) continue;
 
     // Révision annuelle du loyer (audit palier 1, P1-13) : rien ne la rappelait, et une révision demandée en retard ne
     // s'applique jamais aux jours d'avant la demande. Le rappel paraît à la date
@@ -435,9 +444,17 @@ export async function lireActionsAttendues(
       critique: false,
     }));
 
+  // Un bail clôturé avec un plan en cours est déjà suivi. Une lecture en échec ne permet pas de lancer une seconde action.
+  const idsClos = impayes.flatMap(action => action.bailClotureId ? [action.bailClotureId] : []);
+  const plans = await lirePlansApurementEnCours(supabase, orgId, idsClos).catch(() => null);
+  const plansIllisibles = !plans || Boolean(plans.error);
+  if (plansIllisibles) erreurs.appels = true;
+  const impayesATraiter = impayes.filter(action =>
+    !action.bailClotureId || (!plansIllisibles && !plans?.enCours.has(action.bailClotureId)));
+
   // Les impayés d'abord (argent en jeu), puis ce qui fragilise le bail, puis
   // la conformité, la révision annuelle à ne pas laisser passer, et l'intendance documentaire.
-  return { actions: [...impayes, ...edls, ...diags, ...revisionsPossibles, ...pieces], erreurs };
+  return { actions: [...impayesATraiter, ...edls, ...diags, ...revisionsPossibles, ...pieces], erreurs };
 }
 
 // Une alerte ouverte peut porter la même nouvelle qu'un item calculé : on ne

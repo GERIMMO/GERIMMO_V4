@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { actionsAttendues, lireActionsAttendues } from "@/lib/actions-attendues";
-import { chargerActionsDuJour } from "@/lib/actions-du-jour";
+import { chargerActionsDuJour, regrouperActionsDuJour } from "@/lib/actions-du-jour";
+import { preparerVerificationsProprietaire } from "@/lib/verifications-proprietaire";
 
 type Ligne = Record<string, unknown> & { id: string };
 type Lecture = { table: string; count?: string; ordres: string[]; filtres: [string, string, unknown][]; plage?: [number, number] };
@@ -99,6 +100,51 @@ describe("Actions attendues : ne rien déduire d'une lecture défaillante", () =
     const resultat = await lireActionsAttendues(client(tables).db, "org");
     expect(cles(resultat)).toEqual(["impaye-bail"]); expect(resultat.actions[0].detail).toContain("100,00");
     expect(Object.values(resultat.erreurs).some(Boolean)).toBe(false);
+  });
+
+  it("le solde échu d’un bail clôturé est une seule tâche, vers son dossier et avec le responsable", async () => {
+    const tables = base();
+    tables.baux[0] = { ...tables.baux[0], etat: "termine", date_fin: "2026-10-15" };
+    tables.etats_des_lieux = [];
+    tables.diagnostics = [];
+    tables.encaissements[0].montant = 500;
+    const { actions: attendues } = await lireActionsAttendues(client(tables).db, "org", { racine: "/espace" });
+    expect(attendues).toEqual([expect.objectContaining({
+      cle: "impaye-bail", titre: "Impayé d’un bail clôturé — Logement",
+      detail: expect.stringMatching(/^100,00\s€ échus non couverts · À traiter par le bailleur$/),
+      href: "/espace/org/baux/bail#loyers",
+    })]);
+    const plan = regrouperActionsDuJour({ orgId: "org", userId: "bailleur", portefeuille: null, attendues, alertes: [], rapports: [], racine: "/espace" });
+    const verifications = preparerVerificationsProprietaire({
+      actions: plan.surLesBaux, aujourdHui: "2026-10-26", loyersIndisponibles: false,
+      lignesLoyers: [{ appel_id: "appel", bail_id: "bail", lot_nom: "Logement", locataire: "Essai", periode: "2026-10-01",
+        date_echeance: "2026-10-01", montant_du: 600, montant_couvert: 500, non_recu_signale_le: null }],
+    });
+    expect(verifications.actions).toHaveLength(1);
+    expect(verifications.actions[0].nature).toBe("Bail clôturé");
+    expect(verifications.rappels.dus).toEqual([]);
+    expect(verifications.total).toBe(1);
+    expect(verifications.premiere).toEqual({ titre: "Impayé d’un bail clôturé — Logement", source: "action" });
+  });
+
+  it.each(["solde", "decompte", "plan", "portefeuille"])("l’impayé clôturé n’apparaît pas si le dossier est déjà traité ou hors périmètre (%s)", async situation => {
+    const tables = base();
+    tables.baux[0] = { ...tables.baux[0], etat: "termine", date_fin: "2026-10-15" };
+    tables.encaissements[0].montant = situation === "solde" ? 600 : 500;
+    if (situation === "decompte") tables.restitutions = [ligne({ id: "restitution", bail_id: "bail", statut: "finalise" })];
+    if (situation === "plan") tables.plans_apurement = [ligne({ id: "plan", bail_id: "bail", etat: "actif" })];
+    const resultat = await lireActionsAttendues(client(tables).db, "org", { portefeuille: situation === "portefeuille" ? new Set() : null });
+    expect(resultat.actions).toEqual([]);
+  });
+
+  it("garde l’impayé courant si les plans d’apurement des baux clôturés n’ont pas pu être lus", async () => {
+    const tables = base();
+    tables.encaissements = [];
+    tables.baux.push({ ...tables.baux[0], id: "clos", etat: "termine", date_fin: "2026-10-15" });
+    tables.appels_loyer.push({ ...tables.appels_loyer[0], id: "clos-appel", bail_id: "clos" });
+    const resultat = await lireActionsAttendues(client(tables, { plans_apurement: "rejete" }).db, "org");
+    expect(resultat.erreurs.appels).toBe(true);
+    expect(cles(resultat)).toEqual(["impaye-bail"]);
   });
 
   it("ne déduit pas des impayés l’aide réservée à un terme non échu", async () => {

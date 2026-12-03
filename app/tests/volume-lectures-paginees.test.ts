@@ -67,8 +67,8 @@ const texte = (html: string) =>
 const id = (prefixe: string, i: number) => `${prefixe}-${String(i).padStart(5, "0")}`;
 
 /** Client « PostgREST » sans filtre (le jeu ne contient que l'agence testée), avec le plafond de lignes et le compte exact. */
-function clientPlafonne(tables: Record<string, Ligne[]>, rpcs: Record<string, unknown> = {}) {
-  const chaine = (lignes: Ligne[], compteExact = false) => {
+function clientPlafonne(tables: Record<string, Ligne[]>, rpcs: Record<string, unknown> = {}, comptesRpc: Record<string, number> = {}) {
+  const chaine = (lignes: Ligne[], compteExact = false, compteAnnonce = lignes.length) => {
     let compter = compteExact;
     let plage: [number, number] | null = null;
     const requete: Record<string, unknown> = {};
@@ -77,7 +77,7 @@ function clientPlafonne(tables: Record<string, Ligne[]>, rpcs: Record<string, un
     requete.range = (a: number, b: number) => { plage = [a, b]; return requete; };
     requete.then = (ok: (r: unknown) => unknown, ko?: (e: unknown) => unknown) => {
       const fenetre = plage ? lignes.slice(plage[0], plage[1] + 1) : lignes;
-      return Promise.resolve({ data: fenetre.slice(0, PLAFOND), error: null, count: compter ? lignes.length : null }).then(ok, ko);
+      return Promise.resolve({ data: fenetre.slice(0, PLAFOND), error: null, count: compter ? compteAnnonce : null }).then(ok, ko);
     };
     return requete;
   };
@@ -85,7 +85,7 @@ function clientPlafonne(tables: Record<string, Ligne[]>, rpcs: Record<string, un
     from: (nom: string) => chaine(tables[nom] ?? []),
     rpc: (nom: string, _args?: unknown, options?: { count?: string }) => {
       const donnees = rpcs[nom] ?? [];
-      return Array.isArray(donnees) ? chaine(donnees, options?.count === "exact") : Promise.resolve({ data: donnees, error: null });
+      return Array.isArray(donnees) ? chaine(donnees, options?.count === "exact", comptesRpc[nom]) : Promise.resolve({ data: donnees, error: null });
     },
   };
 }
@@ -192,6 +192,15 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     expect(texte(html)).toContain("1200 interventions à noter");
     expect(html).toMatch(/href="[^"]*sel=incident-01199"[^>]*>Logement fictif — Artisan fictif 1200 \(INC-01199\)/);
   });
+
+  it("Incidents : un compte de notation incohérent affiche le bandeau et écarte les liens partiels", async () => {
+    banc.supabase = clientPlafonne({}, {
+      interventions_a_evaluer: [{ intervention_id: "intervention-1", incident_id: "incident-partiel", raison_sociale: "Entreprise fictive", lot_nom: "Lot fictif" }],
+    }, { interventions_a_evaluer: 2 });
+    const html = renderToStaticMarkup(await PageIncidents(params()) as never);
+    expect(html).toMatch(/role="alert"[^>]*>[\s\S]*les interventions à noter/);
+    expect(html).not.toContain("sel=incident-partiel");
+  });
   it("Comptabilité : la saisie propose les 1 200 lots, la ventilation les 1 200 biens", async () => {
     banc.supabase = clientPlafonne({
       lots: Array.from({ length: 1200 }, (_, i) => ({ id: id("lot", i), nom: `Lot ${i}`, bien: { nom: `Bien ${i}` } })),
@@ -227,5 +236,15 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     expect(t).toContain("1200 éléments à régler");
     expect(t).not.toContain("n’ont pas pu être lues");
     expect(t).not.toContain("n’a pas pu être lue");
+  });
+
+  it("Parc : un compte de blocages incohérent affiche « blocages non lus » et le bandeau", async () => {
+    banc.supabase = clientPlafonne({
+      biens: [{ id: "bien", nom: "Bien fictif", type: "appartement", archived_at: null }],
+      lots: [{ id: "lot", bien_id: "bien", nom: "Lot fictif", etat: "brouillon" }],
+    }, { lots_blocages_location: [{ lot_id: "lot", blocages: ["DPE manquant"] }] }, { lots_blocages_location: 2 });
+    const html = renderToStaticMarkup(await PageParc(params()));
+    expect(texte(html)).toContain("blocages non lus");
+    expect(html).toMatch(/role="alert"[^>]*>[\s\S]*les éléments qui bloquent la mise en location/);
   });
 });

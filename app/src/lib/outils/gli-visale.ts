@@ -32,6 +32,24 @@ export const PLAFONDS_VISALE_2026: Record<ZoneVisale, { general: number; etudian
   reste: { general: 1365, etudiantSansRevenus: 680 },
 };
 
+/**
+ * Audit Codex du 02/12/2026 (SP-02) : la tranche jeune de Visale va jusqu'à 30 ans INCLUS. L'outil opposait « moins de
+ * 30 ans » à « 30 ans ou plus », et un locataire de 30 ans se voyait demander une situation, puis exclure avec « Autre ».
+ * Source : service-public.gouv.fr, fiche F33453 (« Vérifié le 23 janvier 2026 », lue le 03/12/2026), sections
+ * « Locataire de 30 ans et moins » et « Locataire de 31 ans et plus ».
+ */
+export type TrancheAgeVisale = "30-ou-moins" | "plus-de-30";
+
+export const TRANCHES_AGE_VISALE: { valeur: TrancheAgeVisale; libelle: string }[] = [
+  { valeur: "30-ou-moins", libelle: "30 ans ou moins" },
+  { valeur: "plus-de-30", libelle: "Plus de 30 ans" },
+];
+
+/** La tranche d'un âge en années révolues : 30 ans appartient à la tranche jeune, 31 ans n'y appartient plus. */
+export function trancheAgeVisale(age: number): TrancheAgeVisale {
+  return age <= 30 ? "30-ou-moins" : "plus-de-30";
+}
+
 /** Au-delà de 30 ans, le motif qui ouvre Visale. */
 export type SituationTrentePlus =
   | "salarie-recent"
@@ -39,17 +57,20 @@ export type SituationTrentePlus =
   | "mobilite"
   | "autre";
 
+// SP-02 : le plafond de 1 710 € vise le salaire d'un salarié du secteur privé (service-public.gouv.fr, actualité A17759
+// du 21/01/2026 et fiche F33453, lues le 03/12/2026) ; le libellé d'avant (« Revenu inférieur ou égal à 1 710 € net par
+// mois ») l'ouvrait à toute personne.
 export const SITUATIONS_TRENTE_PLUS: { valeur: SituationTrentePlus; libelle: string }[] = [
   { valeur: "salarie-recent", libelle: "Salarié du privé embauché depuis moins de 6 mois" },
-  { valeur: "revenu-modeste", libelle: "Revenu inférieur ou égal à 1 710 € net par mois" },
+  { valeur: "revenu-modeste", libelle: "Salarié du privé dont le salaire ne dépasse pas 1 710 € net par mois" },
   { valeur: "mobilite", libelle: "En mobilité professionnelle ou avec une promesse d'embauche" },
   { valeur: "autre", libelle: "Autre situation" },
 ];
 
 export type EntreeVisale = {
   zone: ZoneVisale;
-  moinsDe30Ans: boolean;
-  /** Seulement si 30 ans ou plus (`null` avant 30 ans : elle n'est pas demandée). */
+  tranche: TrancheAgeVisale;
+  /** Seulement après 30 ans (`null` jusqu'à 30 ans inclus : elle n'est pas demandée). */
   situation: SituationTrentePlus | null;
   etudiantSansRevenus: boolean;
   loyerCc: number | null;
@@ -57,7 +78,7 @@ export type EntreeVisale = {
 
 export type ResultatVisale = {
   /**
-   * « possible » ou « exclue » : le verdict. « non-evaluable » : une donnée nécessaire manque (à 30 ans ou plus, la
+   * « possible » ou « exclue » : le verdict. « non-evaluable » : une donnée nécessaire manque (après 30 ans, la
    * situation du locataire, seule à ouvrir Visale) ; il n'y a alors ni verdict ni motif, `eligible` vaut false et
    * `manque` dit quoi renseigner.
    */
@@ -72,15 +93,16 @@ export type ResultatVisale = {
 export function evaluerVisale(e: EntreeVisale): ResultatVisale {
   const p = PLAFONDS_VISALE_2026[e.zone];
   const plafond = e.etudiantSansRevenus ? p.etudiantSansRevenus : p.general;
-  // À 30 ans ou plus, Visale n'est ouverte que pour certaines situations : sans situation, rien ne permet de conclure.
+  // Après 30 ans, Visale n'est ouverte que pour certaines situations : sans situation, rien ne permet de conclure.
   // Avant, l'absence de motif d'exclusion donnait « éligible » sans que la situation ait été dite.
-  if (!e.moinsDe30Ans && e.situation == null) {
+  const apres30Ans = e.tranche === "plus-de-30";
+  if (apres30Ans && e.situation == null) {
     return { statut: "non-evaluable", eligible: false, plafond, motifs: [], manque: ["la situation du locataire"] };
   }
   const motifs: string[] = [];
-  if (!e.moinsDe30Ans && e.situation === "autre") {
+  if (apres30Ans && e.situation === "autre") {
     motifs.push(
-      "À partir de 30 ans, Visale n'est ouverte qu'aux salariés du privé embauchés depuis moins de 6 mois, aux personnes gagnant au plus 1 710 € net par mois, ou en mobilité professionnelle ou avec une promesse d'embauche."
+      "Au-delà de 30 ans, Visale n'est ouverte qu'aux salariés du privé embauchés depuis moins de 6 mois, aux salariés du privé dont le salaire ne dépasse pas 1 710 € net par mois, ou en mobilité professionnelle ou avec une promesse d'embauche."
     );
   }
   if (e.loyerCc != null && e.loyerCc > plafond) {

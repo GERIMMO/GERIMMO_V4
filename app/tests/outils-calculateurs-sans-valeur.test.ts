@@ -111,11 +111,24 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     );
   });
 
-  it("saisi, l'exemple donne 314,28 € brut et 165,94 € net ; à 30 ans et plus, la situation est demandée", async () => {
+  // Audit Codex du 02/12/2026 (SP-02) : les tranches étaient « Moins de 30 ans » et « 30 ans ou plus » (valeurs
+  // « moins-30 », « 30-plus ») ; un locataire de 30 ans tombait du mauvais côté. La tranche jeune va jusqu'à 30 ans inclus.
+  it("les tranches d'âge : « 30 ans ou moins » (aucune situation demandée) et « Plus de 30 ans »", async () => {
+    const i = await demarrer(ComparateurGliVisale);
+    const age = segments(i, "cmp-age");
+    expect((age?.props.options as { valeur: string; libelle: string }[]).map((o) => o.libelle)).toEqual(["30 ans ou moins", "Plus de 30 ans"]);
+    await saisir(i, "cmp-loyer", "600");
+    await saisir(i, "cmp-zone", "reste");
+    await cocher(i, "cmp-age", "30-ou-moins");
+    expect(champ(i, "cmp-situation")).toBeUndefined();
+    expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est possible");
+  });
+
+  it("saisi, l'exemple donne 314,28 € brut et 165,94 € net ; après 30 ans, la situation est demandée", async () => {
     const i = await demarrer(ComparateurGliVisale);
     await saisir(i, "cmp-loyer", "970");
     await saisir(i, "cmp-zone", "reste");
-    await cocher(i, "cmp-age", "moins-30");
+    await cocher(i, "cmp-age", "30-ou-moins");
     expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est possible");
     expect(pastille(i)).toBe("Visale possible");
     // Le coût attend encore le taux et la tranche.
@@ -124,7 +137,7 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     await cocher(i, "cmp-tmi", "0.3");
     expect(valeurDe(i, "cmp-gli-brut")).toMatch(/^314,28\s€$/);
     expect(valeurDe(i, "cmp-gli-net")).toMatch(/^165,94\s€$/);
-    await cocher(i, "cmp-age", "30-plus");
+    await cocher(i, "cmp-age", "plus-de-30");
     expect(champ(i, "cmp-situation")?.props.valeur).toBe("");
     expect(parTestId(i, "cmp-visale-verdict")).toBeUndefined();
     expect(texte(parTestId(i, "cmp-visale-manque")?.props.children)).toBe("Renseignez la situation du locataire.");

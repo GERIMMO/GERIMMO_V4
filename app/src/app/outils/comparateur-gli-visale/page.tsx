@@ -33,7 +33,8 @@ export default function PageComparateurGliVisale() {
           </p>
           <p>
             Visale : le loyer charges comprises est comparé au plafond de la zone (plafond réduit pour un étudiant sans
-            revenus) ; à partir de 30 ans, seules certaines situations ouvrent la garantie.
+            revenus) ; jusqu&apos;à 30 ans inclus, sans condition de situation ; au-delà de 30 ans, seules certaines
+            situations ouvrent la garantie.
           </p>
         </>
       }

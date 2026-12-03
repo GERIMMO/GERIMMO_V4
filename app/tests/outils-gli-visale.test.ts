@@ -1,13 +1,22 @@
 /**
  * Outil gratuit « Comparateur GLI / Visale » (29/09). Règles Visale vérifiées
  * le 29/09/2026 (Action Logement), à revérifier chaque janvier.
+ *
+ * Audit Codex du 02/12/2026 (SP-02) : l'outil opposait « moins de 30 ans » à « 30 ans ou plus » et demandait une
+ * situation à un locataire de 30 ans, qu'il excluait avec « Autre ». La tranche jeune de Visale va jusqu'à 30 ans
+ * inclus : service-public.gouv.fr, fiche F33453 (« Vérifié le 23 janvier 2026 », lue le 03/12/2026), sections
+ * « Locataire de 30 ans et moins » et « Locataire de 31 ans et plus ». Les entrées de ce fichier disent désormais la
+ * tranche (`tranche`) au lieu de `moinsDe30Ans`.
  */
 import { describe, expect, it } from "vitest";
 import {
   DATE_VERIFICATION_VISALE,
   PLAFONDS_VISALE_2026,
+  SITUATIONS_TRENTE_PLUS,
+  TRANCHES_AGE_VISALE,
   coutGli,
   evaluerVisale,
+  trancheAgeVisale,
 } from "../src/lib/outils/gli-visale";
 import { formaterEuros } from "../src/lib/outils/nombres";
 
@@ -24,34 +33,68 @@ describe("coût d'une GLI", () => {
   });
 });
 
+describe("SP-02 — la tranche jeune de Visale va jusqu'à 30 ans inclus", () => {
+  it("les deux tranches proposées : « 30 ans ou moins » et « Plus de 30 ans »", () => {
+    expect(TRANCHES_AGE_VISALE).toEqual([
+      { valeur: "30-ou-moins", libelle: "30 ans ou moins" },
+      { valeur: "plus-de-30", libelle: "Plus de 30 ans" },
+    ]);
+  });
+
+  it("témoins 29, 30 et 31 ans, même loyer (600 €, reste du territoire), même situation « Autre »", () => {
+    expect([29, 30, 31].map(trancheAgeVisale)).toEqual(["30-ou-moins", "30-ou-moins", "plus-de-30"]);
+    const verdict = (age: number) =>
+      evaluerVisale({ zone: "reste", tranche: trancheAgeVisale(age), situation: "autre", etudiantSansRevenus: false, loyerCc: 600 });
+    expect(verdict(29)).toMatchObject({ statut: "possible", eligible: true, motifs: [] });
+    // Le cas limite : à 30 ans, aucune situation n'est demandée, la situation « Autre » ne l'exclut pas.
+    expect(verdict(30)).toMatchObject({ statut: "possible", eligible: true, motifs: [] });
+    expect(verdict(31).statut).toBe("exclue");
+    expect(verdict(31).motifs[0]).toMatch(/^Au-delà de 30 ans,/);
+  });
+
+  it("à 30 ans, la situation n'est pas demandée ; à 31 ans, elle l'est", () => {
+    expect(evaluerVisale({ zone: "reste", tranche: trancheAgeVisale(30), situation: null, etudiantSansRevenus: false, loyerCc: 600 }).statut).toBe("possible");
+    expect(evaluerVisale({ zone: "reste", tranche: trancheAgeVisale(31), situation: null, etudiantSansRevenus: false, loyerCc: 600 }).statut).toBe("non-evaluable");
+  });
+
+  it("le motif de revenu au plus égal à 1 710 € vise le salarié du privé (service-public.gouv.fr, A17759 et F33453)", () => {
+    expect(SITUATIONS_TRENTE_PLUS.find((s) => s.valeur === "revenu-modeste")?.libelle).toBe(
+      "Salarié du privé dont le salaire ne dépasse pas 1 710 € net par mois",
+    );
+    const motif = evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "autre", etudiantSansRevenus: false, loyerCc: 600 }).motifs[0];
+    expect(motif).toContain("aux salariés du privé dont le salaire ne dépasse pas 1 710 € net par mois");
+    expect(motif).not.toMatch(/À partir de 30 ans|30 ans ou plus/);
+  });
+});
+
 describe("éligibilité Visale", () => {
-  it("30 ans et plus, situation « Autre » : Visale est exclue", () => {
-    const r = evaluerVisale({ zone: "reste", moinsDe30Ans: false, situation: "autre", etudiantSansRevenus: false, loyerCc: 600 });
+  it("plus de 30 ans, situation « Autre » : Visale est exclue", () => {
+    const r = evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "autre", etudiantSansRevenus: false, loyerCc: 600 });
     expect(r.eligible).toBe(false);
     expect(r.motifs[0]).toMatch(/30 ans/);
   });
 
-  it("moins de 30 ans, 2 500 € en Île-de-France : exclue par le plafond de 1 940 €", () => {
-    const r = evaluerVisale({ zone: "ile-de-france", moinsDe30Ans: true, situation: "autre", etudiantSansRevenus: false, loyerCc: 2500 });
+  it("30 ans ou moins, 2 500 € en Île-de-France : exclue par le plafond de 1 940 €", () => {
+    const r = evaluerVisale({ zone: "ile-de-france", tranche: "30-ou-moins", situation: "autre", etudiantSansRevenus: false, loyerCc: 2500 });
     expect(r.eligible).toBe(false);
     expect(r.plafond).toBe(1940);
     expect(r.motifs.join(" ")).toMatch(/plafond/);
   });
 
-  it("moins de 30 ans sous le plafond : éligible", () => {
-    expect(evaluerVisale({ zone: "reste", moinsDe30Ans: true, situation: "autre", etudiantSansRevenus: false, loyerCc: 970 }).eligible).toBe(true);
+  it("30 ans ou moins, sous le plafond : éligible", () => {
+    expect(evaluerVisale({ zone: "reste", tranche: "30-ou-moins", situation: "autre", etudiantSansRevenus: false, loyerCc: 970 }).eligible).toBe(true);
   });
 
-  it("30 ans et plus, salarié embauché depuis moins de 6 mois : éligible", () => {
+  it("plus de 30 ans, salarié embauché depuis moins de 6 mois : éligible", () => {
     expect(
-      evaluerVisale({ zone: "grande-agglomeration", moinsDe30Ans: false, situation: "salarie-recent", etudiantSansRevenus: false, loyerCc: 1500 }).eligible
+      evaluerVisale({ zone: "grande-agglomeration", tranche: "plus-de-30", situation: "salarie-recent", etudiantSansRevenus: false, loyerCc: 1500 }).eligible
     ).toBe(true);
   });
 
-  it("30 ans et plus, situation non dite : ni possible ni exclue, « non évaluable », et la situation est demandée", () => {
+  it("plus de 30 ans, situation non dite : ni possible ni exclue, « non évaluable », et la situation est demandée", () => {
     // Avant : aucun motif d'exclusion, donc « éligible », sans que la situation qui seule ouvre Visale ait été dite.
     for (const loyerCc of [600, 2000, null]) {
-      const r = evaluerVisale({ zone: "reste", moinsDe30Ans: false, situation: null, etudiantSansRevenus: false, loyerCc });
+      const r = evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: null, etudiantSansRevenus: false, loyerCc });
       expect(r.statut, String(loyerCc)).toBe("non-evaluable");
       expect(r.eligible, String(loyerCc)).toBe(false);
       expect(r.motifs, String(loyerCc)).toEqual([]);
@@ -59,22 +102,22 @@ describe("éligibilité Visale", () => {
       expect(r.plafond).toBe(1365);
     }
     // Les cas qui ont un verdict le gardent, avec leur statut.
-    expect(evaluerVisale({ zone: "reste", moinsDe30Ans: false, situation: "salarie-recent", etudiantSansRevenus: false, loyerCc: 600 })).toMatchObject({
+    expect(evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "salarie-recent", etudiantSansRevenus: false, loyerCc: 600 })).toMatchObject({
       statut: "possible",
       eligible: true,
       manque: [],
     });
-    expect(evaluerVisale({ zone: "reste", moinsDe30Ans: false, situation: "autre", etudiantSansRevenus: false, loyerCc: 600 })).toMatchObject({
+    expect(evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "autre", etudiantSansRevenus: false, loyerCc: 600 })).toMatchObject({
       statut: "exclue",
       eligible: false,
       manque: [],
     });
-    // Avant 30 ans, la situation n'est pas demandée : son absence ne gêne pas.
-    expect(evaluerVisale({ zone: "reste", moinsDe30Ans: true, situation: null, etudiantSansRevenus: false, loyerCc: 970 }).statut).toBe("possible");
+    // Jusqu'à 30 ans inclus, la situation n'est pas demandée : son absence ne gêne pas.
+    expect(evaluerVisale({ zone: "reste", tranche: "30-ou-moins", situation: null, etudiantSansRevenus: false, loyerCc: 970 }).statut).toBe("possible");
   });
 
   it("étudiant sans revenus : plafond réduit", () => {
-    const r = evaluerVisale({ zone: "reste", moinsDe30Ans: true, situation: "autre", etudiantSansRevenus: true, loyerCc: 700 });
+    const r = evaluerVisale({ zone: "reste", tranche: "30-ou-moins", situation: "autre", etudiantSansRevenus: true, loyerCc: 700 });
     expect(r.plafond).toBe(680);
     expect(r.eligible).toBe(false);
   });

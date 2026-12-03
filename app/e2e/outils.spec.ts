@@ -287,7 +287,9 @@ test("quittance : rien de prérempli ; 850 + 120, reçu 500 → reçu de paiemen
   await expect.poll(() => page.evaluate(() => localStorage.getItem("gerimmo_quittance"))).toBeNull();
 });
 
-test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; 30 ans et plus « Autre » → Visale exclue", async ({ page }) => {
+// Audit Codex du 02/12/2026 (SP-02) : ce scénario encodait la frontière « Moins de 30 ans » / « 30 ans ou plus ». La
+// tranche jeune de Visale va jusqu'à 30 ans inclus (service-public.gouv.fr, F33453) : « 30 ans ou moins » / « Plus de 30 ans ».
+test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; plus de 30 ans « Autre » → Visale exclue", async ({ page }) => {
   const erreurs = surveillerConsole(page);
   await page.goto("/outils/comparateur-gli-visale");
   // Q123 : ce test lisait le résultat de l'exemple prérempli (970 €, 2,7 %, 30 %). Tout part vide ; l'exemple se saisit.
@@ -302,13 +304,14 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; 3
   await expect(page.getByTestId("cmp-gli-brut")).toHaveCount(0);
   await premiereSaisie(page, "Loyer mensuel charges comprises", "970", "cmp-gli-manque", "le loyer");
   await page.getByLabel("Situation du logement").selectOption("reste");
-  await page.getByRole("radio", { name: "Moins de 30 ans" }).check();
+  await page.getByRole("radio", { name: "30 ans ou moins" }).check();
+  await expect(page.getByLabel("Situation du locataire")).toHaveCount(0);
   await page.getByLabel("Taux de la prime").fill("2,7");
   await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
   await expect(page.getByTestId("cmp-gli-brut")).toHaveText(/314,28\s€/);
   await expect(page.getByTestId("cmp-gli-net")).toHaveText(/165,94\s€/);
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
-  await page.getByRole("radio", { name: "30 ans ou plus" }).check();
+  await page.getByRole("radio", { name: "Plus de 30 ans" }).check();
   await page.getByLabel("Situation du locataire").selectOption("autre");
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est exclue");
   await expect(page.getByText(/revérifier chaque mois de janvier/)).toBeVisible();

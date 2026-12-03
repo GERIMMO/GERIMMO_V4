@@ -11,8 +11,10 @@ import {
   type EtatEncaissementReste,
   emettreQuittanceBail,
   envoyerQuittancesMois,
+  type EtatEnvoiGroupe,
 } from "@/app/actions/quittancement";
 import type { EtatLoyers } from "@/app/actions/loyers";
+import { ApercuEnvoiQuittances } from "./apercu-envoi-quittances";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { eur, moisEnFrancais } from "@/lib/ged";
@@ -191,8 +193,12 @@ export function QuittancementMois({
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
-  const [etatEnvoi, actionEnvoi] = useActionState<EtatLoyers, FormData>(
-    async () => envoyerQuittancesMois(orgId, mois),
+  const [etatEnvoi, actionEnvoi, envoiEnCours] = useActionState<EtatEnvoiGroupe, FormData>(
+    async (_, donnees) => {
+      if (donnees.has("annuler")) return {};
+      const empreinte = donnees.get("empreinte");
+      return envoyerQuittancesMois(orgId, mois, typeof empreinte === "string" ? empreinte : undefined);
+    },
     {}
   );
   const payees = lignes.filter((l) => l.statut === "paye").length;
@@ -202,10 +208,10 @@ export function QuittancementMois({
   // (24/09). Même accord que libelleEmission (lib/quittances).
   // Un terme repris au décompte ne porte aucun geste : son reçu partiel n'appelle pas l'envoi groupé (il reste
   // consultable et envoyable depuis les loyers du bail).
-  const nonEnvoyes = lignes.filter((l) => l.quittance_id && !l.email_envoye_at && !estReprisAuDecompte(l));
+  const nonEnvoyes = lignes.filter((l) => l.quittance_id && l.est_quittance !== null && !l.email_envoye_at && !sansGeste(l));
   const quittancesAEnvoyer = nonEnvoyes.filter((l) => l.est_quittance).length;
   const recusAEnvoyer = nonEnvoyes.length - quittancesAEnvoyer;
-  const libelleEnvoi = `Envoyer ${[
+  const libelleEnvoi = `Préparer l’envoi · ${[
     quittancesAEnvoyer > 0 && `${quittancesAEnvoyer} quittance${quittancesAEnvoyer > 1 ? "s" : ""}`,
     recusAEnvoyer > 0 && `${recusAEnvoyer} reçu${recusAEnvoyer > 1 ? "s" : ""}`,
   ]
@@ -230,9 +236,9 @@ export function QuittancementMois({
             semblait compter des quittances (24/09). Sur téléphone, le bloc
             passe sous le titre au lieu de le comprimer. */}
         <CardAction className={`flex flex-wrap items-center justify-end gap-3 max-sm:col-start-1 max-sm:row-span-1 ${proprietaire ? "max-sm:row-start-2" : "max-sm:row-start-3"} max-sm:justify-self-start max-sm:justify-start`}>
-          {envoiGroupe && nonEnvoyes.length > 0 && (
+          {envoiGroupe && nonEnvoyes.length > 0 && !etatEnvoi.apercu && (
             <form data-saisie-confirmee action={actionEnvoi}>
-              <BoutonEnvoi enCoursTexte="Envoi…" size="sm" variant="outline">
+              <BoutonEnvoi enCoursTexte="Vérification…" size="sm" variant="outline" className="min-h-11">
                 {libelleEnvoi}
               </BoutonEnvoi>
             </form>
@@ -245,10 +251,11 @@ export function QuittancementMois({
       <CardContent className="space-y-3">
         {!envoiGroupe && nonEnvoyes.length > 0 && <p className="text-xs text-muted-foreground">L’envoi groupé est disponible dans la vue de tout le patrimoine, sans filtre.</p>}
         {(etatEnvoi.succes || etatEnvoi.erreur) && (
-          <p className={`text-sm ${etatEnvoi.erreur ? "text-destructive" : "text-success-soft-foreground"}`}>
+          <p role={etatEnvoi.erreur ? "alert" : "status"} className={`text-sm ${etatEnvoi.erreur ? "text-destructive" : "text-success-soft-foreground"}`}>
             {etatEnvoi.succes ?? etatEnvoi.erreur}
           </p>
         )}
+        {etatEnvoi.apercu && <ApercuEnvoiQuittances apercu={etatEnvoi.apercu} action={actionEnvoi} enCours={envoiEnCours} />}
         {/* Sous sm, le tableau devient des cartes empilées : « Encaisser » reste
             atteignable sans défilement horizontal. */}
         {/* TOUT LE RANG MÈNE AU BAIL (24/09, « je veux que tout le carré soit

@@ -367,6 +367,8 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261130140000_garde_fous_audit_gestes.sql",
       "20261130150000_plan_apurement_titulaire.sql",
       "20261201195435_compteur_photos_locataire.sql",
+      // 03/12, audit Codex du 02/12 (en marge de PA-EDL-02) : relevés et clés d'un état des lieux rangés sous son espace.
+      "20261203100000_edl_compteurs_cles_meme_espace.sql",
     ]);
   });
 

@@ -45,6 +45,9 @@ export const FICHIERS_EN_SERIE = [
   // Garde-fous de l'audit des gestes (30/11) : retour et rejeu de 20261130140000 dans la transaction du fichier (clé
   // étrangère posée sur `bien_infos_pratiques` vers `biens` : verrou sur les deux tables ; quatre fonctions réécrites).
   "tests/garde-fous-audit-gestes-base.test.ts",
+  // Relevés et clés d'un état des lieux rangés sous son espace (03/12) : retour et rejeu de 20261203100000 dans la
+  // transaction du fichier (clés étrangères posées et retirées sur `edl_compteurs` et `edl_cles` vers `etats_des_lieux`).
+  "tests/edl-compteurs-cles-meme-espace-base.test.ts",
   // Audit des gestes de la console (30/11) : son essai `actualiserDossiers` prend le verrou global de l'orchestration,
   // qui peut croiser tests/jour-de-paris-loyers.test.ts lancé en parallèle.
   "tests/audit-gestes-console-relais.test.ts",

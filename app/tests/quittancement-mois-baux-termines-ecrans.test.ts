@@ -211,6 +211,8 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
     for (const rang of rangs(html, "Sortant Camille")) {
       const texte = texteDe(rang);
       expect(texte).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 0,00 € Repris au décompte de départ 640,00 €");
+      // Deuxième relecture de la M5 : la part reprise est dite une seule fois (pas de pastille du même nom en plus).
+      expect(texte.match(/Repris au décompte de départ/g)).toHaveLength(1);
       expect(texte).not.toMatch(/Reste dû|Écart avant décompte/);
       expect(rang).not.toMatch(GESTE);
     }

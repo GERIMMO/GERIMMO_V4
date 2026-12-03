@@ -69,7 +69,7 @@ export type SituationTrentePlus =
 // Action Logement, critères des locataires et directive PP_VISALE_2_DIR, et Service Public, fiche F33453, lus le 03/12/2026.
 // Les situations sont déclarées par l'utilisateur. Le visa officiel vérifie aussi le logement, les justificatifs et le dossier.
 export const SITUATIONS_TRENTE_PLUS: { valeur: SituationTrentePlus; libelle: string }[] = [
-  { valeur: "bail-mobilite", libelle: "Bail mobilité signé avec ce locataire" },
+  { valeur: "bail-mobilite", libelle: "Bail mobilité prévu avec ce locataire" },
   { valeur: "intermediation", libelle: "Logé par un organisme d’intermédiation locative" },
   { valeur: "salarie-recent", libelle: "Salarié du privé ou agricole, embauché depuis moins de 6 mois (hors CDI confirmé)" },
   { valeur: "revenu-modeste", libelle: "Salarié du privé (y compris agricole), jusqu’à 1 710 € nets par mois" },

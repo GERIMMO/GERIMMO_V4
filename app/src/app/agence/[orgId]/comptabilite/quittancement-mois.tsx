@@ -74,7 +74,10 @@ const sansGeste = (l: LigneQuittancement) => estReprisAuDecompte(l) || l.statut 
 // encaissement réussi fait basculer la ligne en « payé » et retire le bouton
 // de l'arbre. Son compte rendu disparaîtrait avec lui — soit exactement le
 // défaut qu'on répare. Porté par la ligne, il survit au basculement.
-function ActionsLigne({ orgId, ligne: l }: { orgId: string; ligne: LigneQuittancement }) {
+// `ventilationAffichee` : la ligne montre déjà ses montants (`VentilationTerme`, chez le propriétaire), dont la part
+// « Repris au décompte de départ ». La pastille du même nom ferait doublon (deuxième relecture de la M5, 03/12/2026) :
+// elle n'est alors pas répétée, et le lien vers le décompte reste.
+function ActionsLigne({ orgId, ligne: l, ventilationAffichee = false }: { orgId: string; ligne: LigneQuittancement; ventilationAffichee?: boolean }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
   const commande = useRef<string | null>(null);
@@ -106,9 +109,11 @@ function ActionsLigne({ orgId, ligne: l }: { orgId: string; ligne: LigneQuittanc
 
   return (
     <>
-      <span className={COULEURS_STATUT_APPEL_LOYER[l.statut] ?? "puce puce-grise"}>
-        {STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
-      </span>
+      {!(ventilationAffichee && l.statut === "au_decompte" && reste > 0) && (
+        <span className={COULEURS_STATUT_APPEL_LOYER[l.statut] ?? "puce puce-grise"}>
+          {STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
+        </span>
+      )}
       {l.statut === "au_decompte" && <LienDecompteDepart base={base} documentId={l.decompte_document_id} />}
       {sansGeste(l) ? null : l.statut === "paye" ? (
         l.quittance_id ? (
@@ -291,7 +296,7 @@ export function QuittancementMois({
               <p className="text-xs text-muted-foreground">{l.lot_nom}</p>
               {proprietaire && <VentilationTerme ligne={l} />}
               <div className="flex flex-wrap items-center gap-2">
-                <ActionsLigne orgId={orgId} ligne={l} />
+                <ActionsLigne orgId={orgId} ligne={l} ventilationAffichee={proprietaire} />
               </div>
             </li>
           ))}
@@ -331,7 +336,7 @@ export function QuittancementMois({
                   </td>
                   <td className="text-right">
                     <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                      <ActionsLigne orgId={orgId} ligne={l} />
+                      <ActionsLigne orgId={orgId} ligne={l} ventilationAffichee={proprietaire} />
                     </span>
                   </td>
                 </tr>

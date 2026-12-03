@@ -79,7 +79,7 @@ describe("éligibilité Visale", () => {
   });
 
   it("nomme le bail mobilité et laisse vérifier les conditions propres à l'organisme d'intermédiation", () => {
-    expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "bail-mobilite", libelle: "Bail mobilité signé avec ce locataire" });
+    expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "bail-mobilite", libelle: "Bail mobilité prévu avec ce locataire" });
     expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "intermediation", libelle: "Logé par un organisme d’intermédiation locative" });
   });
 

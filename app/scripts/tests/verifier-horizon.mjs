@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +20,22 @@ const variablesBase = ["SUPABASE_DB_URL", "SUPALOCAL_DB", "GERIMMO_PILOTE_DB", "
 const servicesTest = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY",
   "GERIMMO_AUTH_REEL_URL", "GERIMMO_AUTH_REEL_SERVICE", "POSTGREST_REEL_URL", "POSTGREST_REEL_JWT_SECRET",
   "SIGNATURE_TEST_API_URL", "PLANNING_CONFLITS_CONCURRENCE", "GERIMMO_ARTISAN_CLIENTS_LOCAUX", "GERIMMO_ARTISAN_REGLEMENTS_LOCAUX"];
+
+// Deuxième relecture de la M1 (03/12/2026) : les tests rechargent `.env.local` avec dotenv, qui remplit les variables
+// absentes. Une base ou un service retiré ci-dessous (ou jamais contrôlé, en mode avec base) y reviendrait, et la
+// vérification écrirait, horloge avancée, dans la base du poste. On refuse donc de lancer tant que ce fichier en définit.
+const fichierLocal = resolve(application, ".env.local");
+const definisLocalement = existsSync(fichierLocal)
+  ? readFileSync(fichierLocal, "utf8").split(/\r?\n/).flatMap((ligne) => {
+    const trouve = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(ligne);
+    return trouve && trouve[2].replace(/^(["'])(.*)\1$/, "$2") !== "" ? [trouve[1]] : [];
+  })
+  : [];
+const reviendraient = [...variablesBase, ...servicesTest].filter((nom) => definisLocalement.includes(nom) && (!avecBase || !env[nom]));
+if (reviendraient.length) {
+  throw new Error(`.env.local définit ${reviendraient.join(", ")} : les tests le rechargeraient pendant la vérification. `
+    + "Lancez-la sans ce fichier (renommez-le le temps de la vérification).");
+}
 
 if (!avecBase) {
   for (const nom of [...variablesBase, ...servicesTest]) delete env[nom];

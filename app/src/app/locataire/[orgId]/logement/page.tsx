@@ -1,7 +1,7 @@
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
-import { TYPES_BAIL, chargesDuTermeEnCours, loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
+import { TYPES_BAIL, chargesDuTermeEnCours, forfaitDuTermeEnCours, loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
 import { deElide } from "@/lib/elision";
 import { verifierAccesEspaceLocataire } from "@/lib/espace";
 import { buttonVariants } from "@/components/ui/button";
@@ -170,6 +170,8 @@ export default async function PageLogementLocataire(
     bail.date_fin,
   );
   const chargesEnCours = chargesDuTermeEnCours(bail.charges, bail.charges_mode, revisionsDuBail, jour);
+  // Deuxième relecture de la M10 : le forfait révisé s'annonce avec son premier terme, comme le loyer.
+  const forfaitAVenir = forfaitDuTermeEnCours(bail.charges, bail.charges_mode, revisionsDuBail, jour, bail.date_fin).aVenir;
   const moisDuTerme = (terme: string) =>
     new Date(`${terme}T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
   const depotDu = Number(depot?.depot_du ?? 0);
@@ -288,6 +290,13 @@ export default async function PageLogementLocataire(
                   loyer de {eur(Number(duTerme.loyer ?? 0))} jusqu&apos;au terme {deElide(moisDuTerme(duTerme.aVenir.dernierTermeAvant))},{" "}
                   {eur(duTerme.aVenir.loyer)} à compter du terme {deElide(moisDuTerme(duTerme.aVenir.premierTerme))}{" "}
                   (révision annuelle du loyer)
+                </span>
+              )}
+              {forfaitAVenir && (
+                <span className="block text-xs font-normal text-muted-foreground" data-forfait-a-venir>
+                  forfait de charges de {eur(Number(chargesEnCours ?? 0))} jusqu&apos;au terme {deElide(moisDuTerme(forfaitAVenir.dernierTermeAvant))},{" "}
+                  {eur(forfaitAVenir.loyer)} à compter du terme {deElide(moisDuTerme(forfaitAVenir.premierTerme))}{" "}
+                  (révision annuelle du forfait)
                 </span>
               )}
             </span>

@@ -3627,9 +3627,14 @@ h2 { font-size: 1.3125rem; }
 .texte-lisible :is(
   .dossier-chiffres span, .dossier-chiffres small, .dossier-chiffres a, .ligne-info small, .rang small,
   .bouton-gerimmo:not(.bouton-gerimmo-icone), [role="tab"], .btn-or, .btn-secondaire,
-  .offre-publique th, .offre-prix small, .outil-lien-carte span span, .public-lien
+  .offre-publique th, .offre-prix small, .outil-lien-carte span span, .public-lien, .offres-choix button
 ) {
   font-size: 1rem;
+}
+/* Deuxième relecture de la M7 (03/12/2026) : à 200 % de zoom sur un téléphone (195 px), « Mensuel » et « Annuel » se
+   coupaient au milieu du mot ; sous 240 px, les deux boutons s'empilent sur toute la largeur. */
+@media (max-width: 240px) {
+  .texte-lisible .offres-choix { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 .texte-lisible :is(button, [role="tab"], [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a) {
   min-block-size: 44px;

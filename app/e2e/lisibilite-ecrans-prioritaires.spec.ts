@@ -49,12 +49,20 @@ test("tarifs : les explications de prix et d’essai gardent le corps de 16 pixe
   const explications = page.locator("main .public-page-intro p, main .offre-publique p:not(.offre-prix), main .public-note").filter({ visible: true });
   await expect.poll(() => explications.count()).toBeGreaterThan(2);
   for (const texte of await explications.all()) await expect(texte).toHaveCSS("font-size", "16px");
-  const mentions = page.locator("main :is(.btn-or, .btn-secondaire, .offre-publique th, .outil-lien-carte span span)").filter({ visible: true });
+  const mentions = page.locator("main :is(.btn-or, .btn-secondaire, .offre-publique th, .outil-lien-carte span span, .offres-choix button)").filter({ visible: true });
   expect(await mentions.count()).toBeGreaterThan(5);
   for (const mention of await mentions.all()) await expect(mention).toHaveCSS("font-size", "16px");
   for (const largeur of [390, 768, 1440, 195]) {
     await page.setViewportSize({ width: largeur, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur + 1);
+    // Deuxième relecture de la M7 : « Mensuel » et « Annuel » tiennent chacun sur une ligne, même à 195 px.
+    const lignesParBouton = await page.locator("main .offres-choix button").evaluateAll(boutons => boutons.map(bouton => {
+      const texte = new Range();
+      texte.selectNodeContents(bouton);
+      return new Set([...texte.getClientRects()].map(r => Math.round(r.top))).size;
+    }));
+    expect(lignesParBouton.length, `boutons de rythme à ${largeur} px`).toBeGreaterThan(0);
+    expect(lignesParBouton, `boutons de rythme à ${largeur} px`).toEqual(lignesParBouton.map(() => 1));
     if (largeur <= 390) {
       const boite = await page.locator(".public-menu-mobile summary").boundingBox();
       expect(boite?.width).toBeGreaterThanOrEqual(44);

@@ -30,6 +30,14 @@ for (const { session, parc, pages } of zones) {
           await expect(contenu).toHaveCSS("font-size", "16px");
           expect(await textes.count(), nom).toBeGreaterThan(0);
           for (const texte of await textes.all()) await expect(texte).toHaveCSS("font-size", "16px");
+          // Deuxième relecture de la M7 : la carte des tâches de l'accueil du propriétaire est mesurée elle aussi.
+          // La carte n'existe pas sur un compte neuf sans tâche : elle n'est mesurée que si l'accueil l'affiche.
+          const carteTaches = contenu.locator("#taches-proprietaire");
+          if (session === "proprietaire" && chemin === "" && await carteTaches.count()) {
+            const carte = carteTaches.locator("header a, b, small, p, summary").filter({ visible: true });
+            expect(await carte.count(), "carte des tâches").toBeGreaterThan(0);
+            for (const texte of await carte.all()) await expect(texte).toHaveCSS("font-size", "16px");
+          }
           const cibles = contenu.locator("[role=tab], .btn-or, .btn-secondaire, button.bouton-gerimmo").filter({ visible: true });
           for (const cible of await cibles.all()) {
             const boite = await cible.boundingBox();

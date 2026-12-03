@@ -400,20 +400,32 @@ export function loyerDuTermeEnCours(
   return { loyer: Number(premiere.ancien_loyer), aVenir: { loyer, premierTerme, dernierTermeAvant } };
 }
 
-export function chargesDuTermeEnCours(
+// Le forfait de charges révisé suit la même règle que le loyer : le forfait du terme en cours, puis l'annonce du forfait
+// révisé avec son premier terme (champ `loyer` = montant du forfait). Une provision n'est jamais révisée ici.
+export function forfaitDuTermeEnCours(
   chargesDuBail: number | string | null,
   mode: string | null,
   revisions: RevisionDuLoyer[],
   aujourdhui: string,
-): number | null {
-  if (mode !== "forfait") return chargesDuBail === null ? null : Number(chargesDuBail);
+  dateFin?: string | null,
+): LoyerDuTerme {
+  if (mode !== "forfait") return { loyer: chargesDuBail === null ? null : Number(chargesDuBail), aVenir: null };
   const revisionsDuForfait = revisions.flatMap((revision) =>
     revision.ancien_forfait == null || revision.nouveau_forfait == null ? [] : [{
       ancien_loyer: revision.ancien_forfait,
       nouveau_loyer: revision.nouveau_forfait,
       premier_terme: revision.premier_terme,
     }]);
-  return loyerDuTermeEnCours(chargesDuBail, revisionsDuForfait, aujourdhui).loyer;
+  return loyerDuTermeEnCours(chargesDuBail, revisionsDuForfait, aujourdhui, dateFin);
+}
+
+export function chargesDuTermeEnCours(
+  chargesDuBail: number | string | null,
+  mode: string | null,
+  revisions: RevisionDuLoyer[],
+  aujourdhui: string,
+): number | null {
+  return forfaitDuTermeEnCours(chargesDuBail, mode, revisions, aujourdhui).loyer;
 }
 
 // Numéro (1 à 4) du trimestre IRL lu dans un libellé libre : « T2 2026 »,

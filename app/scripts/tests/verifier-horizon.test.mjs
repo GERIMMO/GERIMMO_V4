@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -30,6 +30,37 @@ test("l’horizon découvre toute la suite sans base et transmet l’horloge aux
       encoding: "utf8",
     });
     assert.equal(resultat.status, 0, resultat.stderr || resultat.stdout);
+  } finally {
+    await rm(app, { recursive: true, force: true });
+  }
+});
+
+test("refuse de lancer quand .env.local redonnerait une base ou un service retiré", async () => {
+  const app = await mkdtemp(join(tmpdir(), "gerimmo horizon local "));
+  try {
+    for (const chemin of ["scripts/tests", "tests/fixtures", "node_modules/vitest"]) await mkdir(join(app, chemin), { recursive: true });
+    const verificateur = join(app, "scripts/tests/verifier-horizon.mjs");
+    await copyFile(new URL("./verifier-horizon.mjs", import.meta.url), verificateur);
+    await copyFile(new URL("../../tests/fixtures/horloge-avancee.cjs", import.meta.url), join(app, "tests/fixtures/horloge-avancee.cjs"));
+    const lance = join(app, "vitest-lance");
+    await writeFile(join(app, "node_modules/vitest/vitest.mjs"), `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(lance)}, "oui");`);
+    const essayer = (contenu, args = [], env = {}) => writeFile(join(app, ".env.local"), contenu).then(() => spawnSync(process.execPath, [verificateur, ...args], {
+      cwd: app, env: { ...process.env, SUPABASE_DB_URL: "", SUPALOCAL_DB: "", ...env }, encoding: "utf8",
+    }));
+    // Hors base : une base du poste dans .env.local arrête tout, avant Vitest.
+    const refus = await essayer('SUPABASE_DB_URL="postgresql://postgres:x@127.0.0.1:5432/ma_base"\n# SUPALOCAL_DB=ignore\n');
+    assert.notEqual(refus.status, 0);
+    assert.match(refus.stderr, /\.env\.local définit SUPABASE_DB_URL :/);
+    await assert.rejects(readFile(lance, "utf8"));
+    // Une ligne vide ou commentée ne gêne pas ; Vitest est alors lancé.
+    const accepte = await essayer("SUPABASE_DB_URL=\nNEXT_PUBLIC_SITE_URL=http://localhost:3000\n");
+    assert.equal(accepte.status, 0, accepte.stderr || accepte.stdout);
+    assert.equal(await readFile(lance, "utf8"), "oui");
+    // Avec base : une base de .env.local que l'environnement ne donne pas échapperait au contrôle.
+    const avecBase = await essayer("GERIMMO_AUTH_REEL_DB=postgresql://postgres:x@127.0.0.1:5432/autre\n", ["--avec-base"],
+      { SUPABASE_DB_URL: "postgresql://postgres:x@127.0.0.1:5432/gerimmo_ci_sql" });
+    assert.notEqual(avecBase.status, 0);
+    assert.match(avecBase.stderr, /\.env\.local définit GERIMMO_AUTH_REEL_DB :/);
   } finally {
     await rm(app, { recursive: true, force: true });
   }

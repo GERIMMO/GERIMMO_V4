@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
 import { connecterVers, debordementHorizontal } from "./aides";
 import { baseApiFictive } from "./local/base-api-fictive";
 import { creerEspaceLot61, creerLocataireLot61 } from "./local/lot61-locataires";
 
-test("le bailleur peut traiter le solde d’un bail clôturé depuis ses tâches", async ({ browser, baseURL }, info) => {
+test("le bailleur peut traiter le solde d’un bail clôturé depuis ses tâches", async ({ browser, baseURL }) => {
   baseApiFictive(process.env.SUPALOCAL_DB);
   expect(baseURL && new URL(baseURL).hostname).toMatch(/^(?:localhost|127\.0\.0\.1)$/);
   const db = new Client({ connectionString: process.env.SUPALOCAL_DB });
@@ -37,11 +39,13 @@ test("le bailleur peut traiter le solde d’un bail clôturé depuis ses tâches
     await expect(action).toContainText(/140,00\s€ échus non couverts · À traiter par le bailleur/);
     await expect(action).toHaveAttribute("href", dossier);
     await expect(taches.getByText("Confirmer les loyers reçus", { exact: true })).toHaveCount(0);
+    const captures = join(__dirname, ".audit", "impaye-bail-clos");
+    await mkdir(captures, { recursive: true });
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
       await action.scrollIntoViewIfNeeded();
-      await page.screenshot({ path: info.outputPath(`accueil-${width}.png`), animations: "disabled", scale: "css" });
+      await page.screenshot({ path: join(captures, `accueil-${width}.png`), animations: "disabled", scale: "css" });
     }
 
     await action.click();

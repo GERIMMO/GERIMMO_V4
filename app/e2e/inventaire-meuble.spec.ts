@@ -39,7 +39,7 @@ for (const largeur of [390, 1440]) {
         select gen_random_uuid(),$1,organization_id,person_id,quote_part,date_debut,date_fin from public.detentions
         where lot_id=$3 and organization_id=$2`, [lotId, ORG, sources[0].id]);
       bail = (await db.query(`insert into public.baux(organization_id,lot_id,type,etat,date_debut,loyer_hc,charges,depot_garantie,jour_echeance)
-        values($1,$2,'meuble','brouillon','2026-12-01',650,40,1300,1) returning id`, [ORG, lotId])).rows[0].id;
+        values($1,$2,'meuble','brouillon',(date_trunc('month', public.aujourdhui_paris()) + interval '1 month')::date,650,40,1300,1) returning id`, [ORG, lotId])).rows[0].id;
       // Un meuble déjà saisi à la main, dans une autre casse : il ne doit pas être dupliqué.
       await db.query(`insert into public.inventaire_lignes(bail_id,organization_id,designation,quantite,etat) values($1,$2,'luminaires',3,'bon')`, [bail, ORG]);
 

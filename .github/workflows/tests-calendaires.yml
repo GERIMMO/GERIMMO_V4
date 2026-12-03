@@ -1,0 +1,77 @@
+name: Tests en base à J+60
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  horizon:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '54460'
+      PGUSER: postgres
+      SUPABASE_DB_URL: postgres://postgres@127.0.0.1:54460/gerimmo_ci_sql
+      SUPALOCAL_DB: postgres://postgres@127.0.0.1:54460/gerimmo_ci_sql_api
+      GERIMMO_PILOTE_DB: postgres://postgres@127.0.0.1:54460/gerimmo_ci_lottrois
+      GERIMMO_HISTORIQUE_DB: postgres://postgres@127.0.0.1:54460/gerimmo_ci_historique
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle-locale
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NODE_OPTIONS: --max-old-space-size=4096
+      GERIMMO_ARTISAN_CLIENTS_LOCAUX: '1'
+      GERIMMO_ARTISAN_REGLEMENTS_LOCAUX: '1'
+      PLANNING_CONFLITS_CONCURRENCE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Installer PostgreSQL et l’horloge du banc
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error --retry 3 https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/gerimmo-horizon.list >/dev/null
+          sudo apt-get update --error-on=any -qq
+          sudo apt-get install -y -qq libfaketime postgresql-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+      - name: Démarrer le PostgreSQL fictif à J+60 et préparer ses bases
+        run: |
+          set -euo pipefail
+          lib=$(dpkg -L libfaketime | grep '/libfaketime\.so\.1$')
+          initdb -D "$RUNNER_TEMP/pg-horizon" -U postgres --auth=trust
+          LD_PRELOAD="$lib" FAKETIME='+60d' FAKETIME_DONT_FAKE_MONOTONIC=1 \
+            pg_ctl -D "$RUNNER_TEMP/pg-horizon" -l "$RUNNER_TEMP/pg-horizon.log" -o '-h 127.0.0.1 -p 54460' -w start
+          createdb gerimmo_ci_sql
+          node e2e/local/preparer-ci.mjs
+          node scripts/deploiement/preparer-pilote-local.mjs
+          createdb gerimmo_ci_historique
+          SUPABASE_DB_URL="$GERIMMO_HISTORIQUE_DB" GERIMMO_BASE_AVANT_LOTS=1 node e2e/local/preparer-ci.mjs
+      - name: Installer Chromium pour les tests des PDF et des formulaires
+        run: |
+          npx playwright install --with-deps chromium
+          node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
+      - name: Vérifier la suite avec la base et l’API locales à J+60
+        run: |
+          set -euo pipefail
+          horloge="--require=$PWD/tests/fixtures/horloge-avancee.cjs"
+          export SUPABASE_SERVICE_ROLE_KEY="$(GERIMMO_TEST_AVANCE_JOURS=60 NODE_OPTIONS="$NODE_OPTIONS $horloge" node -e 'const c=require("node:crypto");const b=v=>Buffer.from(JSON.stringify(v)).toString("base64url");const h=b({alg:"HS256",typ:"JWT"})+"."+b({role:"service_role",exp:Math.floor(Date.now()/1000)+7200});process.stdout.write(h+"."+c.createHmac("sha256","gerimmo-local-secret").update(h).digest("base64url"));')"
+          GERIMMO_TEST_AVANCE_JOURS=60 NODE_OPTIONS="$NODE_OPTIONS $horloge" node e2e/local/serveur-supabase-local.mjs > "$RUNNER_TEMP/horizon-api.log" 2>&1 &
+          api=$!
+          trap 'kill "$api" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-max-time 60 "$NEXT_PUBLIC_SUPABASE_URL/health" -o /dev/null
+          node scripts/tests/verifier-horizon.mjs --avec-base

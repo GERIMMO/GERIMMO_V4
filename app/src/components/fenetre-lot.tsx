@@ -17,10 +17,10 @@ import {
   envoyerRapportDuLot,
   type FicheLot,
   type DocumentDuLot,
-  type EcritureDuLot,
   type TermeDuLot,
   type TermeLocataire,
   type RapportDuLot,
+  type ComptabiliteDuLot,
   type EchelonRelance,
   type EvenementDuLot,
   type EtatEnvoiRapport,
@@ -1205,11 +1205,7 @@ function OngletComptabilite({
   saisieDepense?: boolean;
 }) {
   const bailId = fiche.bail_id;
-  const [donnees, setDonnees] = useState<{
-    ecritures: EcritureDuLot[];
-    rapport: RapportDuLot | null;
-    termes: TermeDuLot[];
-  } | null>(null);
+  const [donnees, setDonnees] = useState<ComptabiliteDuLot | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [tour, setTour] = useState(0);
 
@@ -1229,10 +1225,6 @@ function OngletComptabilite({
     setTour((t) => t + 1);
     rafraichir();
   };
-  const dus = (donnees?.termes ?? []).filter(
-    (t) => Number(t.montant_du) > Number(t.montant_couvert)
-  );
-
   return (
     <div className="space-y-5">
       {erreur && (
@@ -1243,73 +1235,125 @@ function OngletComptabilite({
       {!donnees && !erreur && <EnAttente quoi="Lecture de la comptabilité…" />}
 
       {donnees && (
-        <>
-          {bailId && (
-            <div>
-              <p className="eyebrow mb-1">Termes de loyer</p>
-              {dus.length === 0 ? (
-                <p className="text-sm text-success-soft-foreground">
-                  Tous les termes appelés sont soldés.
-                </p>
-              ) : (
-                <ul className="divide-y divide-border">
-                  {dus.map((t) => (
-                    <LigneTerme key={t.appel_id} orgId={orgId} bailId={bailId} terme={t} detteAnterieure={donnees.termes.filter(x => x.periode < t.periode).reduce((total, x) => total + Number(x.montant_du) - Number(x.montant_couvert), 0)} relire={relire} />
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-          <div>
-            {saisieDepense && <p className="eyebrow mb-1">Journal du lot</p>}
-            {donnees.ecritures.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Aucune écriture sur ce lot pour l’instant.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {(estProprietaire ? donnees.ecritures : donnees.ecritures.slice(0, 12)).map((e) => (
-                  <li key={e.ecriture_id} className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm">
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {formaterDate(e.date_piece)}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">
-                      {e.libelle || e.categorie}
-                      {e.contre_passee && (
-                        <span className="ml-2 text-xs text-muted-foreground">annulée</span>
-                      )}
-                    </span>
-                    <span
-                      className={`montant shrink-0 tabular-nums ${
-                        e.contre_passee
-                          ? "text-muted-foreground line-through"
-                          : Number(e.montant_signe) < 0
-                            ? "text-destructive"
-                            : ""
-                      }`}
-                    >
-                      {eur(e.montant_signe)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!estProprietaire && donnees.ecritures.length > 12 && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Les {donnees.ecritures.length - 12} écritures plus anciennes sont dans la
-                fiche complète du lot.
-              </p>
-            )}
-          </div>
-
-          {!lectureSeule && saisieDepense && <FormulaireDepense orgId={orgId} lotId={fiche.lot_id} relire={relire} estProprietaire={estProprietaire} />}
-          {/* Le rapport de gestion va au mandant : un propriétaire en direct
-              n'a personne à qui l'adresser. */}
-          {!estProprietaire && <BlocRapport lotId={fiche.lot_id} rapport={donnees.rapport} />}
-        </>
+        <ContenuComptabiliteLot
+          orgId={orgId}
+          lotId={fiche.lot_id}
+          bailId={bailId}
+          donnees={donnees}
+          estProprietaire={estProprietaire}
+          lectureSeule={lectureSeule}
+          saisieDepense={saisieDepense}
+          relire={relire}
+        />
       )}
     </div>
+  );
+}
+
+/**
+ * Le contenu du volet Comptabilité, une fois lu : les termes du bail, le journal du lot, la saisie, le rapport.
+ * Séparé du chargement pour se rendre tel quel (tests côté serveur).
+ */
+export function ContenuComptabiliteLot({
+  orgId,
+  lotId,
+  bailId,
+  donnees,
+  estProprietaire,
+  lectureSeule = false,
+  saisieDepense = true,
+  relire,
+}: {
+  orgId: string;
+  lotId: string;
+  bailId: string | null;
+  donnees: ComptabiliteDuLot;
+  estProprietaire: boolean;
+  lectureSeule?: boolean;
+  saisieDepense?: boolean;
+  relire: () => void;
+}) {
+  const dus = donnees.termes.filter(
+    (t) => Number(t.montant_du) > Number(t.montant_couvert)
+  );
+  return (
+    <>
+      {bailId && (
+        <div>
+          <p className="eyebrow mb-1">Termes de loyer</p>
+          {donnees.termesIllisibles ? (
+            // PA-ERREUR-08 : une lecture en échec ne conclut pas au solde. Le montant d'impayé de l'en-tête vient
+            // d'une autre lecture ; ici, on dit seulement qu'on ne sait pas.
+            <div className="err mb-0" role="alert">
+              <p>
+                Les termes de loyer n’ont pas pu être lus : impossible de dire ce qui reste dû sur ce bail. Ce n’est
+                pas un bail soldé, c’est la lecture qui a échoué.
+              </p>
+              <button type="button" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" onClick={relire}>
+                Réessayer
+              </button>
+            </div>
+          ) : dus.length === 0 ? (
+            <p className="text-sm text-success-soft-foreground">
+              Tous les termes appelés sont soldés.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {dus.map((t) => (
+                <LigneTerme key={t.appel_id} orgId={orgId} bailId={bailId} terme={t} detteAnterieure={donnees.termes.filter(x => x.periode < t.periode).reduce((total, x) => total + Number(x.montant_du) - Number(x.montant_couvert), 0)} relire={relire} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div>
+        {saisieDepense && <p className="eyebrow mb-1">Journal du lot</p>}
+        {donnees.ecritures.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Aucune écriture sur ce lot pour l’instant.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {(estProprietaire ? donnees.ecritures : donnees.ecritures.slice(0, 12)).map((e) => (
+              <li key={e.ecriture_id} className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm">
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {formaterDate(e.date_piece)}
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  {e.libelle || e.categorie}
+                  {e.contre_passee && (
+                    <span className="ml-2 text-xs text-muted-foreground">annulée</span>
+                  )}
+                </span>
+                <span
+                  className={`montant shrink-0 tabular-nums ${
+                    e.contre_passee
+                      ? "text-muted-foreground line-through"
+                      : Number(e.montant_signe) < 0
+                        ? "text-destructive"
+                        : ""
+                  }`}
+                >
+                  {eur(e.montant_signe)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!estProprietaire && donnees.ecritures.length > 12 && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Les {donnees.ecritures.length - 12} écritures plus anciennes sont dans la
+            fiche complète du lot.
+          </p>
+        )}
+      </div>
+
+      {!lectureSeule && saisieDepense && <FormulaireDepense orgId={orgId} lotId={lotId} relire={relire} estProprietaire={estProprietaire} />}
+      {/* Le rapport de gestion va au mandant : un propriétaire en direct
+          n'a personne à qui l'adresser. */}
+      {!estProprietaire && <BlocRapport lotId={lotId} rapport={donnees.rapport} illisible={donnees.rapportIllisible} relire={relire} />}
+    </>
   );
 }
 
@@ -1483,7 +1527,13 @@ function FormulaireDepense({
  * confiés, pas seulement celui-ci : l'écran le dit AVANT le clic, sinon l'agent
  * croit envoyer le compte d'un lot.
  */
-function BlocRapport({ lotId, rapport }: { lotId: string; rapport: RapportDuLot | null }) {
+function BlocRapport({ lotId, rapport, illisible = false, relire }: {
+  lotId: string;
+  rapport: RapportDuLot | null;
+  /** La lecture du rapport a échoué : ni « pas de mandat », ni geste d'envoi (PA-ERREUR-08). */
+  illisible?: boolean;
+  relire?: () => void;
+}) {
   const { etat, soumettre, enCours } = useActionFormulaire<EtatEnvoiRapport>(
     async (e, formData) => {
       const r = await envoyerRapportDuLot(lotId, e, formData);
@@ -1491,6 +1541,23 @@ function BlocRapport({ lotId, rapport }: { lotId: string; rapport: RapportDuLot 
       return r;
     }
   );
+  if (illisible) {
+    return (
+      <div className="border-t border-border pt-4">
+        <div className="err mb-0" role="alert">
+          <p>
+            Le rapport de gestion n’a pas pu être lu : impossible de vérifier pour l’instant le mandat de ce lot et le
+            rapport du mois. Aucun envoi n’est proposé tant que la lecture n’a pas abouti.
+          </p>
+          {relire && (
+            <button type="button" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" onClick={relire}>
+              Réessayer
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
   if (!rapport) {
     return (
       <p className="border-t border-border pt-4 text-sm text-muted-foreground">

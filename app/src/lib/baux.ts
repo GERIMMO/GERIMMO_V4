@@ -360,7 +360,13 @@ export function indicePrecedentExige(
 // Les révisions doivent arriver rangées par premier terme puis par date d'enregistrement : c'est l'ordre que rend
 // `revisions_de_mon_loyer_locataire`, et celui que demande le dossier du bail. Le tri ci-dessous garde cet ordre à
 // premier terme égal.
-export type RevisionDuLoyer = { ancien_loyer: number | string; nouveau_loyer: number | string; premier_terme: string | null };
+export type RevisionDuLoyer = {
+  ancien_loyer: number | string;
+  nouveau_loyer: number | string;
+  premier_terme: string | null;
+  ancien_forfait?: number | string | null;
+  nouveau_forfait?: number | string | null;
+};
 export type LoyerDuTerme = {
   /** Le loyer hors charges du terme en cours. */
   loyer: number | null;
@@ -392,6 +398,22 @@ export function loyerDuTermeEnCours(
   const [a, m] = premierTerme.split("-").map(Number);
   const dernierTermeAvant = new Date(Date.UTC(a, m - 2, 1)).toISOString().slice(0, 10);
   return { loyer: Number(premiere.ancien_loyer), aVenir: { loyer, premierTerme, dernierTermeAvant } };
+}
+
+export function chargesDuTermeEnCours(
+  chargesDuBail: number | string | null,
+  mode: string | null,
+  revisions: RevisionDuLoyer[],
+  aujourdhui: string,
+): number | null {
+  if (mode !== "forfait") return chargesDuBail === null ? null : Number(chargesDuBail);
+  const revisionsDuForfait = revisions.flatMap((revision) =>
+    revision.ancien_forfait == null || revision.nouveau_forfait == null ? [] : [{
+      ancien_loyer: revision.ancien_forfait,
+      nouveau_loyer: revision.nouveau_forfait,
+      premier_terme: revision.premier_terme,
+    }]);
+  return loyerDuTermeEnCours(chargesDuBail, revisionsDuForfait, aujourdhui).loyer;
 }
 
 // Numéro (1 à 4) du trimestre IRL lu dans un libellé libre : « T2 2026 »,

@@ -145,6 +145,8 @@ export type Revision = {
   irl_nouveau: number;
   /** Reprise D2 : trimestre de l'indice de référence quand c'est celui de l'année précédente (révision d'une année non faite). */
   irl_reference_trimestre?: string | null;
+  ancien_forfait?: number | null;
+  nouveau_forfait?: number | null;
 };
 export type RelanceLigne = {
   id: string;
@@ -298,6 +300,7 @@ export function FormulaireLoyers({
   relances,
   regularisations,
   chargesForfait,
+  forfaitRevisable = false,
   dateDebut = null,
   dateFin = null,
   loyersSuivisDepuis = null,
@@ -330,6 +333,7 @@ export function FormulaireLoyers({
   relances: RelanceLigne[];
   regularisations: RegulLigne[];
   chargesForfait: boolean;
+  forfaitRevisable?: boolean;
   dateDebut?: string | null;
   dateFin?: string | null;
   /** Date de bascule (20/11/2026) : premier mois suivi d'un bail repris en cours, déjà en clair (« novembre 2026 »). */
@@ -771,6 +775,7 @@ export function FormulaireLoyers({
                       dit seulement ce qui a servi au calcul. */}
                   {r.irl_reference_trimestre ? ` · calcul sur un an, avec l'indice du ${r.irl_reference_trimestre} (même trimestre, année précédente)` : ""}
                   {r.premier_terme ? ` · loyer révisé appliqué à partir du terme ${deElide(moisDuTerme(r.premier_terme))}` : ""}
+                  {r.ancien_forfait != null && r.nouveau_forfait != null ? ` · Forfait de charges : ${eur(r.ancien_forfait)} → ${eur(r.nouveau_forfait)}` : ""}
                   {/* Documents-0 : la lettre de révision (23) */}
                   <BoutonGenererDocument
                     orgId={orgId}
@@ -856,6 +861,15 @@ export function FormulaireLoyers({
               <Label htmlFor="irl-demande" className="text-sm">Demandée le</Label>
               <InputDateJour id="irl-demande" name="date_demande" className="h-9" valeurSoumise={etatRev.valeurs?.date_demande} surChangement={setDateDemandeSaisie} />
             </div>
+            {forfaitRevisable && (
+              <label className="flex min-h-11 w-full items-start gap-3 rounded-lg border border-border p-3 text-sm">
+                <input type="checkbox" name="confirmer_clause_forfait" value="oui" className="mt-0.5 size-4 shrink-0" defaultChecked={etatRev.valeurs?.confirmer_clause_forfait === "oui"} />
+                <span>
+                  Le bail signé prévoit aussi la révision du forfait de charges.
+                  <span className="mt-1 block text-muted-foreground">Si vous cochez cette case, le forfait sera révisé avec le loyer, avec le même indice et à partir du même terme.</span>
+                </span>
+              </label>
+            )}
             <BoutonEnvoi size="sm" variant="outline">
               Réviser le loyer
             </BoutonEnvoi>

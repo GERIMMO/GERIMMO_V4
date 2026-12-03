@@ -373,6 +373,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261203110000_textes_conge_modes_et_motifs.sql",
       "20261203123000_rattachements_documents_agent.sql",
       "20261203124000_decomptes_depart_locataire.sql",
+      "20261203132000_revision_forfait_charges.sql",
     ]);
   });
 

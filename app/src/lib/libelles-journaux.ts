@@ -62,6 +62,7 @@ const ACTIONS: Record<string, string> = {
   // Audit palier 1, P1-14 (migration 20261122190000) : l'avenant signé, son application au bail, son annulation.
   avenant_bail_enregistre: "Avenant signé enregistré sur un bail",
   avenant_bail_applique: "Avenant appliqué : loyer et charges du bail mis à jour",
+  forfait_charges_revise: "Forfait de charges révisé selon le bail signé",
   avenant_bail_annule: "Avenant annulé avant son application",
   reglement_facture_enregistre: "Règlement d’une facture d’artisan déclaré (écriture de dépense liée)",
   reglement_facture_retire: "Règlement d’une facture d’artisan retiré (contre-écriture passée)",

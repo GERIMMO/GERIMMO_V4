@@ -40,6 +40,7 @@ const retour = () => lire(`supabase/retours-arriere/${NOM}.retour.sql`);
 // ou défont CETTE migration jouent donc d'abord le retour de la troisième reprise, dans leur transaction : c'est l'ordre
 // du LISEZ-MOI.
 const retourTroisiemeReprise = () => lire("supabase/retours-arriere/20261124170000_revision_loyer_troisieme_reprise_d2.retour.sql");
+const retourForfait = () => lire("supabase/retours-arriere/20261203132000_revision_forfait_charges.retour.sql");
 
 describe("révision du loyer, seconde reprise du lot D2 — manifeste, retour et écriture de la migration (sans base)", () => {
   it("la migration est au manifeste une seule fois, après la reprise, avec son retour listé et en tête de l'ordre des retours", () => {
@@ -575,6 +576,7 @@ describe.skipIf(!url)("révision du loyer, seconde reprise du lot D2 (avec base)
       await db.query(retourTroisiemeReprise());
       const apres = await serie();
       await base();
+      await db.query(retourForfait());
       await db.query(retour());
       const avant = await serie();
       expect(apres).toHaveLength(20);
@@ -639,6 +641,7 @@ describe.skipIf(!url)("révision du loyer, seconde reprise du lot D2 (avec base)
     });
 
     it("rejouée deux fois, la migration ne change rien ; une définition inattendue l'arrête ; la migration de la reprise, rejouée par-dessus, s'arrête sans rien modifier", async () => {
+      await db.query(retourForfait());
       await db.query(retourTroisiemeReprise());
       const avant = await etat();
       await db.query(migration());
@@ -656,6 +659,7 @@ describe.skipIf(!url)("révision du loyer, seconde reprise du lot D2 (avec base)
     });
 
     it("le retour rend les définitions d'avant, garde les révisions, les appels et les avenants, se rejoue ; la migration se rejoue ensuite", async () => {
+      await db.query(retourForfait());
       await db.query(retourTroisiemeReprise());
       await nousSommesLe("2025-11-24");
       const b = await bail({ date_debut: "2023-10-15", irl_trimestre: "T2" });

@@ -70,6 +70,8 @@ export type DonneesRevisionIrl = {
   charges: number | null;
   /** 'provision' | 'forfait' — le libellé des charges suit le bail. */
   chargesMode?: string | null;
+  forfaitRevise?: { ancien: number; nouveau: number } | null;
+  forfaitHistoriqueIncertain?: boolean;
   bailleurNom: string;
   locatairesNoms: string;
   logementAdresse: string;
@@ -201,9 +203,12 @@ function phraseApplication(application: ApplicationRevision | null | undefined, 
 export function phrasePremierTerme(d: {
   premierTerme: string; dateDemande: string | null | undefined; ancienLoyer: number; nouveauLoyer: number; dateFinBail?: string | null;
   enregistreLe?: string | null;
+  variationForfait?: boolean;
 }): string {
   if (centimes(d.nouveauLoyer) === centimes(d.ancienLoyer)) {
-    return `<p>Le loyer révisé est égal au loyer avant révision : la révision ne modifie le montant d'aucun terme.</p>`;
+    return d.variationForfait
+      ? `<p>Le loyer hors charges reste inchangé. Seul le forfait de charges varie selon la date indiquée ci-dessous.</p>`
+      : `<p>Le loyer révisé est égal au loyer avant révision : la révision ne modifie le montant d'aucun terme.</p>`;
   }
   const premierTerme = d.premierTerme.slice(0, 10);
   const dernierInchange = veille(premierTerme);
@@ -311,6 +316,14 @@ export function construireRevisionIrl(d: DonneesRevisionIrl) {
   const premierTermeAppele = d.premierTerme
     ? (centimes(d.nouveauLoyer) === centimes(d.ancienLoyer) || (d.dateFinBail && d.dateFinBail.slice(0, 10) < d.premierTerme.slice(0, 10)) ? null : d.premierTerme)
     : d.application?.premierTerme ?? null;
+  const termeForfait = d.premierTerme && (!d.dateFinBail || d.dateFinBail.slice(0, 10) >= d.premierTerme)
+    ? ` à partir du terme ${deElide(moisEnToutesLettres(d.premierTerme))}` : " (aucun terme concerné)";
+  const variationForfait = Boolean(d.forfaitRevise && centimes(d.forfaitRevise.ancien) !== centimes(d.forfaitRevise.nouveau));
+  const lignesCharges = d.forfaitRevise ? [
+    ["Forfait de charges avant révision", f.montant(d.forfaitRevise.ancien)],
+    [`Forfait de charges révisé${termeForfait}`, f.montant(d.forfaitRevise.nouveau)],
+  ] : [[`${libelleCharges(d.chargesMode)} (${chargesInchangees(d.chargesMode)})`,
+    d.forfaitHistoriqueIncertain ? "Montant historique à vérifier dans la lettre d’origine" : f.montant(d.charges, "montant inchangé")]];
   // Reprise du lot D2 : une lettre établie alors que le premier terme révisé a déjà commencé le dit, avec les dates réelles.
   const apresPremierTerme = Boolean(d.premierTerme && premierTermeAppele && etabliLe.slice(0, 10) >= premierTermeAppele.slice(0, 10));
   // Décision Q43 du 24/11/2026 : pour une révision qui porte son premier terme, la lettre ne parle plus d'une « date
@@ -369,7 +382,7 @@ export function construireRevisionIrl(d: DonneesRevisionIrl) {
     variation de l'indice de référence des loyers publié par l'INSEE.</p>
     ${phraseEffet}
     ${d.premierTerme
-      ? phrasePremierTerme({ premierTerme: d.premierTerme, dateDemande: d.dateDemande, ancienLoyer: d.ancienLoyer, nouveauLoyer: d.nouveauLoyer, dateFinBail: d.dateFinBail, enregistreLe: d.enregistreLe })
+      ? phrasePremierTerme({ premierTerme: d.premierTerme, dateDemande: d.dateDemande, ancienLoyer: d.ancienLoyer, nouveauLoyer: d.nouveauLoyer, dateFinBail: d.dateFinBail, enregistreLe: d.enregistreLe, variationForfait })
       : phraseApplication(d.application, d.dateFinBail, d.nouveauLoyer)}
     ${/* Reprise du lot D2 : dit de façon neutre, avec les deux indices réellement utilisés (tableau « Indices retenus »).
          Seconde reprise : la lettre n'affirme plus que « la révision de l'année précédente n'a pas été appliquée ». Ce calcul
@@ -386,7 +399,7 @@ export function construireRevisionIrl(d: DonneesRevisionIrl) {
       [
         ["Loyer hors charges avant révision", f.montant(d.ancienLoyer)],
         [`<b>Loyer hors charges révisé${premierTermeAppele ? `, appelé à compter du terme ${deElide(moisEnToutesLettres(premierTermeAppele))}` : ""}</b>`, `<b>${f.montant(d.nouveauLoyer)}</b>`],
-        [`${libelleCharges(d.chargesMode)} (${chargesInchangees(d.chargesMode)})`, f.montant(d.charges, "montant inchangé")],
+        ...lignesCharges,
       ]
     )}
     ${/* Phase 3, lot 52 (W28) : le titre et ce tableau de cinq lignes restent ensemble (comme les compteurs d'un état des lieux,
@@ -409,6 +422,7 @@ export function construireRevisionIrl(d: DonneesRevisionIrl) {
     ${section("Note de calcul")}
     <p>${f.champ(rapport, "rapport des indices")} = ${f.montant(d.nouveauLoyer, "montant avant arrondi")}
     (arrondi au centime le plus proche).</p>
+    ${d.forfaitRevise && d.irlNouveau && d.irlReference ? `<p>Forfait : ${eur(d.forfaitRevise.ancien)} × ${indice(d.irlNouveau)} / ${indice(d.irlReference)} = ${eur(d.forfaitRevise.nouveau)} (arrondi au centime le plus proche).</p>` : ""}
     ${section("Mentions")}
     <div class="mentions">
       ${mentions}
@@ -432,7 +446,7 @@ export async function assemblerRevisionIrl(
 ): Promise<Assemblage> {
   const { data: r } = await supabase
     .from("revisions_loyer")
-    .select("id, bail_id, date_effet, date_echeance, date_demande, premier_terme, irl_trimestre, ancien_loyer, nouveau_loyer, irl_reference, irl_nouveau, irl_reference_trimestre, created_at")
+    .select("id, bail_id, date_effet, date_echeance, date_demande, premier_terme, irl_trimestre, ancien_loyer, nouveau_loyer, ancien_forfait, nouveau_forfait, irl_reference, irl_nouveau, irl_reference_trimestre, created_at")
     .eq("id", revisionId)
     .eq("organization_id", orgId)
     .maybeSingle();
@@ -440,6 +454,18 @@ export async function assemblerRevisionIrl(
 
   const ctx = await chargerContexteBail(supabase, orgId, r.bail_id);
   if ("erreur" in ctx) return ctx;
+
+  const forfaitRevise = r.ancien_forfait != null && r.nouveau_forfait != null
+    ? { ancien: Number(r.ancien_forfait), nouveau: Number(r.nouveau_forfait) } : null;
+  let forfaitHistoriqueIncertain = false;
+  if (!forfaitRevise && ctx.bail.charges_mode === "forfait") {
+    // Pour une ancienne révision, le bail peut désormais porter une autre valeur.
+    // La lettre archivée reste la source de son montant d’origine.
+    const { data: suivantes, error } = await supabase.from("revisions_loyer").select("id")
+      .eq("organization_id", orgId).eq("bail_id", r.bail_id).gt("date_effet", r.date_effet)
+      .not("nouveau_forfait", "is", null).limit(1);
+    forfaitHistoriqueIncertain = Boolean(error || suivantes?.length);
+  }
 
   // C54 : les termes émis depuis le mois de la date d'effet disent à partir de quand le loyer révisé est appelé.
   const { data: appels, error: erreurAppels } = await supabase
@@ -484,6 +510,8 @@ export async function assemblerRevisionIrl(
     trimestre: ctx.bail.irl_trimestre,
     charges: ctx.bail.charges === null ? null : Number(ctx.bail.charges),
     chargesMode: ctx.bail.charges_mode,
+    forfaitRevise,
+    forfaitHistoriqueIncertain,
     bailleurNom: nomsBailleurs(f, ctx.bailleurs),
     locatairesNoms: nomsLocataires(f, ctx.locataires),
     logementAdresse: adresseLogement(ctx.lot, ctx.bien),

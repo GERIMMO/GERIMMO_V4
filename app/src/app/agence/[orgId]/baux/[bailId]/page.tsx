@@ -328,7 +328,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           .eq("bail_id", bailId),
         supabase
           .from("revisions_loyer")
-          .select("id, date_effet, date_echeance, date_demande, premier_terme, irl_trimestre, ancien_loyer, nouveau_loyer, irl_reference, irl_nouveau, irl_reference_trimestre")
+          .select("id, date_effet, date_echeance, date_demande, premier_terme, irl_trimestre, ancien_loyer, nouveau_loyer, irl_reference, irl_nouveau, irl_reference_trimestre, ancien_forfait, nouveau_forfait")
           .eq("bail_id", bailId)
           .order("date_effet", { ascending: false }),
         supabase
@@ -1027,6 +1027,8 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               relances={(relances ?? []) as RelanceLigne[]}
               regularisations={(regularisations ?? []) as RegulLigne[]}
               chargesForfait={bail.charges_mode === "forfait"}
+              forfaitRevisable={bail.charges_mode === "forfait" && bail.charges != null && (bail.type === "meuble" || bail.type === "colocation")
+                && (bail.etat === "actif" || bail.etat === "preavis")}
               dateDebut={bail.date_debut}
               dateFin={bail.date_fin}
               loyersSuivisDepuis={moisEnClair(loyersSuivisDepuis)}

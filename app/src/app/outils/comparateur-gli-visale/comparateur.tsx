@@ -19,6 +19,9 @@ import {
   ZONES_VISALE,
   coutGli,
   evaluerVisale,
+  SOURCE_INTERMEDIATION_VISALE,
+  SOURCE_SIGNATURE_BAIL_VISALE,
+  SOURCE_SITUATIONS_VISALE,
   type SituationTrentePlus,
   type TrancheAgeVisale,
   type ZoneVisale,
@@ -71,7 +74,8 @@ export function ComparateurGliVisale() {
       : null;
   // « Non évaluable » (une donnée manque encore à l'évaluation) n'est pas un verdict : ni « possible » ni « exclue »,
   // le message dit quoi renseigner, comme pour un champ vide.
-  const visale = evaluation && evaluation.statut !== "non-evaluable" ? evaluation : null;
+  const aVerifierVisale = evaluation?.statut === "a-verifier";
+  const visale = evaluation?.statut === "possible" || evaluation?.statut === "exclue" ? evaluation : null;
   const aRenseignerVisale = manquesVisale.length > 0 ? manquesVisale : (evaluation?.manque ?? []);
   const gli =
     manquesGli.length === 0 && tauxSaisi != null && tmi
@@ -143,7 +147,7 @@ export function ComparateurGliVisale() {
       pastille={
         !visale ? (
           <Pastille ton="neutre" testId="cmp-etat">
-            À compléter
+            {aVerifierVisale ? "À vérifier" : "À compléter"}
           </Pastille>
         ) : visale.eligible ? (
           <Pastille ton="succes">Visale possible</Pastille>
@@ -175,7 +179,32 @@ export function ComparateurGliVisale() {
               Plafond de loyer charges comprises retenu :{" "}
               <b className="montant text-[var(--encre)]">{formaterEuros(visale.plafond)}</b>. Coût pour le bailleur : aucun.
             </p>
+            {visale.eligible && !etudiant && (age !== "plus-de-30" || situation !== "saisonnier") && (
+              <p className="text-[13.5px] text-[var(--texte-secondaire)]">
+                En règle générale, le loyer charges comprises ne doit pas dépasser 50 % des ressources retenues par Action Logement.
+              </p>
+            )}
+            {visale.eligible && age === "plus-de-30" && situation === "bail-mobilite" && (
+              <p className="text-[13.5px] text-[var(--texte-secondaire)]">
+                Faites valider le cautionnement avant la signature du bail. Visale ne couvre pas un bail déjà signé sans cette validation.{" "}
+                <a className="lien-texte" href={SOURCE_SIGNATURE_BAIL_VISALE}>Vérifier l’ordre des démarches</a>.
+              </p>
+            )}
           </>
+        ) : aVerifierVisale ? (
+          <p data-testid="cmp-visale-a-verifier" className={MESSAGE_A_COMPLETER}>
+            {situation === "intermediation" ? (
+              <>
+                Demandez à l’organisme de vérifier la garantie prévue par sa convention avec Action Logement.{" "}
+                <a className="lien-texte" href={SOURCE_INTERMEDIATION_VISALE}>Consulter les conditions d’intermédiation Visale</a>.
+              </>
+            ) : (
+              <>
+                Vérifiez cette situation auprès d’Action Logement.{" "}
+                <a className="lien-texte" href={SOURCE_SITUATIONS_VISALE}>Consulter les critères Visale</a>.
+              </>
+            )}
+          </p>
         ) : (
           <p data-testid="cmp-visale-manque" className={MESSAGE_A_COMPLETER}>
             Renseignez {enumerer(aRenseignerVisale)}.

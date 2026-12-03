@@ -142,7 +142,11 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     expect(parTestId(i, "cmp-visale-verdict")).toBeUndefined();
     expect(texte(parTestId(i, "cmp-visale-manque")?.props.children)).toBe("Renseignez la situation du locataire.");
     await saisir(i, "cmp-situation", "autre");
-    expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est exclue");
+    expect(pastille(i)).toBe("À vérifier");
+    expect(parTestId(i, "cmp-visale-verdict")).toBeUndefined();
+    expect(texte(parTestId(i, "cmp-visale-a-verifier")?.props.children)).toContain("Consulter les critères Visale");
+    await saisir(i, "cmp-situation", "bail-mobilite");
+    expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est possible");
   });
 });
 

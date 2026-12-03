@@ -1,6 +1,7 @@
 import { lireAnneeExercice } from "@/lib/annee-exercice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RepereMicroBic } from "@/components/lmnp/repere-micro-bic";
 import { TitreEcran } from "@/components/titre-ecran";
 import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireChargeActivite, FormulaireConventionJours, FormulaireImmobilisation, FormulaireReports } from "@/components/lmnp/formulaires-registre";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -9,7 +10,7 @@ import { baseEspace } from "@/lib/racine-espace";
 import { dotationExercice, planAmortissement, tableauImmobilisations } from "@/lib/lmnp/amortissements";
 import { calculerLmnp } from "@/lib/lmnp/calcul";
 import { lireConventionJours, lireDetenteurs } from "@/lib/lmnp/lecture";
-import { REPERES_DUREES } from "@/lib/lmnp/parametres";
+import { MICRO_BIC_TOURISME_NON_CLASSE, parametreAnnee, REPERES_DUREES } from "@/lib/lmnp/parametres";
 
 export const metadata = { title: "Meublé au réel (LMNP) — Gerimmo" };
 
@@ -39,7 +40,7 @@ export default async function PageLmnp({ params, searchParams }: {
   // 30/11/2026 : le décompte des jours est celui que le détenteur a enregistré (360 jours tant qu'il n'a rien enregistré),
   // plus un paramètre de l'adresse. Lecture impossible : aucun montant, plutôt qu'un calcul fait avec un autre décompte.
   const conventionLue = personne ? await lireConventionJours(supabase, orgId, personne.id) : null;
-  const resultat = personne && conventionLue ? await calculerLmnp(supabase, orgId, personne, annee, conventionLue.convention) : null;
+  const resultat = personne && conventionLue ? await calculerLmnp(supabase, orgId, personne, annee, conventionLue.convention, { lireRecettesDeReference: true }) : null;
 
   const titre = <>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
@@ -100,10 +101,6 @@ export default async function PageLmnp({ params, searchParams }: {
           {prelevements && !indivision && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
         </dl>
         {!traverseeLectureSeule && <p><a className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/lmnp/export?${parametres(annee)}`}>Exporter pour mon comptable (CSV)</a></p>}
-        {baseMicro !== null && !indivision && <p className="text-sm text-muted-foreground">
-          Pour comparer : au micro-BIC, la base imposable serait de {c(baseMicro)} (abattement de 50 %, au moins 305 €)
-          {seuilMicro ? `, si vos recettes ne dépassent pas ${eur(seuilMicro.valeur)} (seuil ${annee})` : " ; seuil de cette année à vérifier"}.
-        </p>}
         <p className="text-xs text-muted-foreground">
           Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal)
           {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
@@ -126,6 +123,10 @@ export default async function PageLmnp({ params, searchParams }: {
         {courant.donnees.classeesEnImmobilisation > 0 && <p className="text-xs text-muted-foreground">{courant.donnees.classeesEnImmobilisation} dépense(s) de {annee} classée(s) comme éléments du registre : non comptées en charges.</p>}
       </>}
     </section>
+
+    {!indivision && <RepereMicroBic key={`${personne.id}-${annee}`} annee={annee} seuil={seuilMicro?.valeur ?? null}
+      baseImposableCents={baseMicro} recettesConnues={resultat.recettesConnues} profilMicro={resultat.profilMicro}
+      seuilTourisme={parametreAnnee(MICRO_BIC_TOURISME_NON_CLASSE, annee)?.valeur.seuil ?? null} />}
 
     <section aria-labelledby="titre-registre" className="carte-rubrique space-y-3 p-4 sm:p-5">
       <h2 id="titre-registre" className="titre-rubrique text-lg font-semibold">Registre des immobilisations</h2>

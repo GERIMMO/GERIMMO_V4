@@ -149,6 +149,8 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
 describe("simulateur LMNP : rien de prérempli (Q123)", () => {
   const exemple: [string, string][] = [
     ["lmnp-recettes", "9600"],
+    ["lmnp-precedente", "9600"],
+    ["lmnp-avant-derniere", "9600"],
     ["lmnp-charges", "3800"],
     ["lmnp-prix", "160000"],
     ["lmnp-frais", "14000"],
@@ -168,18 +170,34 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
     expect(annee?.props.valeur).toBe("2026");
     expect((annee?.props.options as { valeur: string; libelle: string }[]).map((o) => o.libelle)).toEqual(["Revenus 2026", "Revenus 2025"]);
     expect(texte(parTestId(i, "lmnp-parametres")?.props.children)).toMatch(
-      /^Revenus 2026, location meublée de longue durée : micro-BIC jusqu'à 83\s600 € de recettes, abattement de 50\s% \(305 € au minimum\), prélèvements sociaux de 18,6\s%\.$/
+      /^Revenus 2026, location meublée de longue durée : seuil micro-BIC de 83\s600 € à comparer aux recettes des années précédentes, abattement de 50\s% \(305 € au minimum\), prélèvements sociaux de 18,6\s%\.$/
     );
     for (const [id, v] of exemple) await saisir(i, id, v);
     await cocher(i, "lmnp-tmi", "0.3");
     expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s332,80\s€$/);
-    // 80 000 € de recettes : sous le seuil de 2026, au-dessus de celui de 2025.
-    await saisir(i, "lmnp-recettes", "80000");
+    // 80 000 € dans chacune des années de référence : sous le seuil de 2026, au-dessus de celui de 2025.
+    await saisir(i, "lmnp-recettes", "90000");
+    await saisir(i, "lmnp-precedente", "80000");
+    await saisir(i, "lmnp-avant-derniere", "80000");
     expect(valeurDe(i, "lmnp-impot-micro")).toBeDefined();
     await cocher(i, "lmnp-annee", "2025");
-    expect(texte(parTestId(i, "lmnp-parametres")?.props.children)).toContain("Revenus 2025, location meublée de longue durée : micro-BIC jusqu'à 77");
+    expect(texte(parTestId(i, "lmnp-parametres")?.props.children)).toContain("Revenus 2025, location meublée de longue durée : seuil micro-BIC de 77");
+    expect(valeurDe(i, "lmnp-impot-micro")).toBeUndefined();
+    expect(pastille(i)).toBe("Micro-BIC à vérifier");
+    expect(champ(i, "lmnp-precedente")?.props.valeur).toBe("");
+    await saisir(i, "lmnp-precedente", "80000");
+    await saisir(i, "lmnp-avant-derniere", "80000");
     expect(valeurDe(i, "lmnp-impot-micro")).toBeUndefined();
     expect(pastille(i)).toBe("Micro-BIC non ouvert");
+  });
+
+  it("indique comment saisir une activité nouvelle et calcule le micro pour zéro recette antérieure", async () => {
+    const i = await demarrer(SimulateurLmnp);
+    const groupe = tous(i).find(e => e.props.legende === "Les recettes des années précédentes");
+    expect(texte(groupe?.props.description)).toContain("0 € si vous n’aviez pas d’activité");
+    for (const [id, valeur] of exemple) await saisir(i, id, ["lmnp-precedente", "lmnp-avant-derniere"].includes(id) ? "0" : valeur);
+    await cocher(i, "lmnp-tmi", "0.3");
+    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s332,80\s€$/);
   });
 
   it("au départ : champs vides, tranche non cochée, aucun impôt, et le message dit ce qui manque", async () => {

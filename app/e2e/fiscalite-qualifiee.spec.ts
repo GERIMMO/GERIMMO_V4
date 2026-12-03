@@ -85,6 +85,24 @@ test('fiscalité : qualifier copro, terrain et 230, puis retrouver le même expo
   }
   await page.setViewportSize(initial);
 
+  // Le module privé prend les mêmes années que le simulateur public, sans toucher au profil fiscal testé ci-dessus.
+  await page.goto(`/espace/${ORG}/comptabilite/lmnp?annee=2026&personne=${personne}`);
+  const repere = page.getByRole("group", { name: "Vérifier le plafond du micro-BIC" });
+  const resultat = repere.getByRole("status");
+  await expect(resultat).toContainText("Le plafond reste à vérifier");
+  await repere.getByLabel("Recettes 2025 (€)").fill("83601");
+  await repere.getByLabel("Recettes 2024 (€)").fill("83600");
+  await expect(resultat).toContainText("Le micro-BIC reste possible");
+  await repere.getByLabel("Recettes 2024 (€)").fill("83601");
+  await expect(resultat).toHaveText("Deux dépassements consécutifs si ces recettes couvrent toute votre activité. Le régime réel s’applique dans ce cas.");
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await repere.scrollIntoViewIfNeeded();
+    await expect(repere).toBeInViewport();
+    await page.screenshot({ path: `e2e/.audit/m8-lmnp-prive-${width}.jpg`, quality: 78 });
+  }
+  await page.setViewportSize(initial);
+
  }finally{
   await db.query('delete from fiscal_qualifications_ecritures where ecriture_id=any($1::uuid[])',[[copro,terrain]]);await db.query('delete from fiscal_exercices_lots where lot_id=$1',[lot]);await db.query("delete from audit_log where details->>'ecriture_id'=any($1::text[]) or details->>'lot_id'=$2",[[copro,terrain],lot]);await db.query('delete from ecritures where id=any($1::uuid[])',[[copro,terrain]]);await db.query('delete from fiscal_profils_detenteurs where person_id=$1',[personne]);await db.query("delete from audit_log where details->>'person_id'=$1",[personne]);await db.query('delete from detentions where person_id=$1',[personne]);await db.query('delete from persons where id=$1',[personne]);await db.query('delete from lots where id=$1',[lot]);await db.query('delete from biens where id=$1',[bien]);await db.end();
  }

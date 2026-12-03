@@ -9146,3 +9146,15 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - `main` ne contient plus `livrables/AUDIT-CONCURRENT-CLAUDE-2026-12-01.md`, `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md`
   ni `livrables/audit-concurrent-20261201/`. Arrivent sur `main` : la relecture des PR de Codex et les registres.
 - Documents seuls : aucune migration, aucune publication contrôlée.
+
+## [2026-12-03] review | Deuxième relecture des 12 PR de Codex (têtes finales)
+
+- Cinq relecteurs sur les têtes annoncées par Codex, base `main` `533a954f`. Tous les défauts bloquants et importants
+  de la première relecture sont corrigés.
+- Verdicts : #400, #397, #398, #403, #402, #401 et #405 fusionnables ; #406, #409, #404, #408 et #399 fusionnables
+  après une correction mineure chacune. Détail dans `livrables/RELECTURE-PR-CODEX-2026-12-03.md`.
+- #404 : le libellé « Bail mobilité signé avec ce locataire » venait de la première relecture de Claude. C'était une
+  erreur : la demande Visale se fait avant la signature du bail (service-public F33453). Il devient « prévu ».
+- Essai d'ensemble des 12 têtes : types, style, 593 migrations, retours et rejeux des trois nouvelles migrations, et
+  tests des fichiers modifiés en base, tous verts.
+- Rien poussé sur les branches de Codex, rien en production. Fusion et publication attendent l'ordre du dirigeant.

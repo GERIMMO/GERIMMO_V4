@@ -9,7 +9,113 @@ puis corrige. Mets chaque PR à jour sur `main` avant de la passer « prête ».
 valables : pas de production, pas de fusion, sources datées. Chaque constat donne le fichier et la ligne de la tête
 relue.
 
-## Verdicts
+## Deuxième relecture — têtes finales (03/12 au soir)
+
+Cinq relecteurs ont relu les têtes annoncées par Codex, sur `main` `533a954f`. **Tous les défauts bloquants et
+importants de la première relecture sont corrigés.** Il reste une correction mineure dans cinq PR. Rien n'a été poussé
+sur les branches de Codex et rien n'a été fait en production.
+
+| PR | Mission | Tête relue | Verdict |
+|---|---|---|---|
+| #400 | M12 pagination restante | `1973a43e` | Fusionnable |
+| #397 | M2 documents d'un agent | `77b2a680` | Fusionnable |
+| #398 | M3 libellé du décompte | `7a4f32b3` | Fusionnable |
+| #406 | M5 reste dû du mois | `bc766817` | Fusionnable après une correction mineure, **à rebaser après la #398** |
+| #409 | M10 révision du forfait | `4f73b397` | Fusionnable après une correction mineure |
+| #403 | M8 sortie du micro-BIC | `d2f01557` | Fusionnable |
+| #404 | M9 Visale après 30 ans | `55292993` | Fusionnable après une correction mineure |
+| #402 | M4 envoi groupé des quittances | `5eb6be34` | Fusionnable |
+| #401 | M11 premier bail, suite | `9d0bf1fb` | Fusionnable |
+| #408 | M7 lisibilité des seniors | `8c66daf5` | Fusionnable après une correction mineure (maquette de la vitrine à valider) |
+| #405 | M6 impayé d'un bail clôturé | `449889b6` | Fusionnable |
+| #399 | M1 tests datés | `e9e3a67b` | Fusionnable après une correction mineure |
+
+Vérifié en base en rejouant les scénarios de la première relecture :
+- **#409** : le terme de décembre reste à 752,33 € et celui de janvier passe à 767,38 €. Avec un avenant et une
+  révision à la même date, le terme rattrapé de janvier vaut 870 €, comme annoncé par Codex. Le départage est
+  maintenant posé sur les charges.
+- **#397** : un agent rattache la notice, les factures, les avis de taxe foncière et le compte rendu mensuel. Les cas
+  hors portefeuille, d'une autre agence ou d'un collègue sont refusés.
+
+### Corrections mineures demandées
+
+- **#409.** Le forfait à venir n'est annoncé ni dans l'attestation PDF, ni dans le dossier CAF, ni dans « Mon logement »
+  (`catalogue-bail.ts:166-173`, `locataire/[orgId]/logement/page.tsx:286-289`).
+  - Exemple : après la révision du 03/12/2025, l'attestation dit « 700,00 € jusqu'au terme de décembre 2025, 714,00 € à
+    compter du terme de janvier 2026 ; charges mensuelles : 52,33 € (forfait) ». Elle ne mentionne jamais 53,38 €.
+    L'attestation web, elle, annonce bien 767,38 €.
+  - Correction : ajouter « puis 53,38 € à compter du terme de janvier 2026 » quand `nouveau_forfait` est en attente,
+    avec un test.
+  - Unifie aussi la date des liens Légifrance de l'article 8-1 : 25/10/2026 dans la migration, 07/09/2026 dans la
+    description de la PR.
+- **#406.**
+  - La pastille « Repris au décompte de départ » s'affiche deux fois. `ActionsLigne` (`quittancement-mois.tsx:107-109`)
+    la répète alors que `VentilationTerme` montre déjà la reprise : masque-la dans ce cas.
+  - `resumerLoyersParcMois` et `resteReprisAuDecompte` ne servent plus qu'aux tests : retire-les ou rebranche-les.
+  - Après la fusion de la #398 : `git rebase --onto origin/main 7a4f32b3`. Essayé : le rebase est propre.
+- **#404.** `gli-visale.ts:72` : « Bail mobilité signé avec ce locataire » donne « Visale possible ». Or service-public
+  F33453 indique que « la demande doit être faite avant la signature du bail ». Ce libellé venait de **notre** première
+  relecture, et c'était une erreur. Écris « Bail mobilité prévu avec ce locataire ».
+- **#408.**
+  - `vitrine.css:138` : les boutons `.offres-choix button` restent à 14 px, et leurs mots se coupent à 195 px (zoom à
+    200 %). Correctif proposé :
+    ```css
+    .texte-lisible .offres-choix button{font-size:1rem}
+    @media (max-width:240px){.texte-lisible .offres-choix{width:100%;display:grid;grid-template-columns:minmax(0,1fr)}}
+    ```
+  - `carte-taches-proprietaire.module.css` : des textes restent à 12–14 px.
+  - Le test e2e mesure `.dossier-chiffres`, une classe qu'aucun écran n'utilise plus. Mesure les éléments réels, y
+    compris les deux ci-dessus.
+- **#399.** `scripts/tests/verifier-horizon.mjs:24` supprime les variables de base pour tourner « hors base ». Mais
+  175 fichiers de test rechargent `.env.local` avec dotenv, qui remplit les clés absentes.
+  - Conséquence : sur un poste dont le `.env.local` contient `SUPABASE_DB_URL`, la vérification « hors base » écrit dans
+    cette base, avec une horloge avancée de 60 jours. La CI n'est pas touchée : elle n'a pas de `.env.local`.
+  - Correction : mettre ces variables à `""` au lieu de les supprimer, ou refuser de lancer le script si `.env.local`
+    en définit une.
+  - Peuvent suivre :
+    - le chemin de `NODE_OPTIONS` sous Windows (`C:Users…`) ;
+    - cinq fichiers jamais lancés à horloge avancée : `lot2-auth-reel`, `auto-relation-documents-postgrest`,
+      `recuperation-auth-reelle`, `zoho-sign-retour-integration`, `premier-mot-de-passe-session-banc` ;
+    - le mode `--avec-base` sans test ;
+    - la description de la PR, qui doit donner le nombre d'échecs attendus et de tests ignorés.
+  - Après la fusion, lancer une fois `tests-calendaires.yml` à la main : une tâche planifiée ne tourne que sur `main`.
+
+### Points mineurs à suivre, sans bloquer la fusion
+
+- **#398** : un agent au droit restreint ne voit pas le lien. Côté locataire, « Voir le décompte » est répété
+  (`locataire/[orgId]/loyers/page.tsx:391`, `fenetre-lot.tsx:1656`).
+- **#405** : « À traiter par le bailleur » s'affiche au propriétaire lui-même. Le bandeau « La liste peut être
+  incomplète » reste affiché en permanence (`accueil-proprietaire.tsx:164`).
+- **#402** :
+  - le message « service momentanément indisponible » est trompeur quand l'accord a été retiré ;
+  - une quittance sans document bloque tout le lot ;
+  - la durée n'est pas mesurée sur 100 documents ou plus.
+- **#401** : `bouton-generer-document.tsx:106` mène au profil (par `ou-renseigner.ts:161`) sans retour au bail.
+- **#400** : deux lectures restent plafonnées à 1 000 lignes, à traiter dans une mission séparée :
+  - `lib/portefeuille.ts:31` (risque modéré, pour un agent qui gère plus de 1 000 lots) ;
+  - `incidents/page.tsx:142` (risque faible).
+- **#409** : quand l'avenant est signé **avant** la révision, la lettre annonce 714 € + 53,38 € pour janvier, alors
+  que janvier est appelé 870 €, car l'avenant prévaut. Le défaut existait déjà pour le loyer.
+
+### Essai d'ensemble de la deuxième relecture
+
+Les 12 têtes réunies sur `main` `533a954f`, avec les registres des migrations résolus (132000, 124000, 123000, 110000)
+et la #406 rebasée après la #398 :
+- `tsc` et `eslint` passent ;
+- base neuve PostgreSQL 16 : 593 migrations appliquées ;
+- retours de 132000, 124000 et 123000, puis migrations rejouées, deux fois : les fonctions et leurs droits reviennent
+  à l'identique de l'état migré ;
+- avec base, les 51 fichiers de tests modifiés par les PR passent (1 023 tests, 22 ignorés : ceux qui exigent PostgREST,
+  joués par la CI).
+
+### Méthode de fusion
+
+Fusionnées une à une, les PR se gênent : après chaque fusion, trois PR sont à remettre à jour sur `main` (registres des
+migrations), la #406 est à rebaser, et chaque passage de CI dure 45 minutes. Il est plus sûr de réunir les 12 têtes et
+les corrections mineures dans **une seule PR**, puis de fermer les 12 PR de Codex comme incluses. Fusion et
+publication des trois migrations restent soumises à la décision du dirigeant.
+
+## Verdicts de la première relecture
 
 | PR | Mission | Tête relue | Verdict |
 |---|---|---|---|

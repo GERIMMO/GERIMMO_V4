@@ -7,10 +7,10 @@ Vérifications du 2 décembre 2026 sur `09599e7e`, base Postgres fictive prépar
 | Profil | Écran ou état | 390 px | 768 px | 1440 px |
 |---|---|---:|---:|---:|
 | ancien-locataire | Accueil après départ | [390](captures/ancien-locataire-accueil-390.jpg) | [768](captures/ancien-locataire-accueil-768.jpg) | [1440](captures/ancien-locataire-accueil-1440.jpg) |
-| ancien-locataire | Mon logement après départ | [390](captures/ancien-locataire-logement-390.jpg) | [768](captures/ancien-locataire-logement-768.jpg) | [1440](captures/ancien-locataire-logement-1440.jpg) |
-| ancien-locataire | Mes documents après départ | [390](captures/ancien-locataire-documents-390.jpg) | [768](captures/ancien-locataire-documents-768.jpg) | [1440](captures/ancien-locataire-documents-1440.jpg) |
+| ancien-locataire | Mon logement après départ | [390](../../roles/captures/ancien-locataire-logement-390.jpg) | [768](captures/ancien-locataire-logement-768.jpg) | [1440](captures/ancien-locataire-logement-1440.jpg) |
+| ancien-locataire | Mes documents après départ | [390](captures/ancien-locataire-documents-390.jpg) | [768](captures/ancien-locataire-documents-768.jpg) | [1440](../../roles/captures/ancien-locataire-documents-1440.jpg) |
 | ancien-locataire | Échéancier historique | [390](captures/ancien-locataire-paiements-390.jpg) | [768](captures/ancien-locataire-paiements-768.jpg) | [1440](captures/ancien-locataire-paiements-1440.jpg) |
-| ancien-locataire | Mes demandes après départ | [390](captures/ancien-locataire-demandes-390.jpg) | [768](captures/ancien-locataire-demandes-768.jpg) | [1440](captures/ancien-locataire-demandes-1440.jpg) |
+| ancien-locataire | Mes demandes après départ | [390](../../roles/captures/ancien-locataire-demandes-390.jpg) | [768](../../roles/captures/ancien-locataire-demandes-768.jpg) | [1440](captures/ancien-locataire-demandes-1440.jpg) |
 | artisan | Mission et agenda partagé | [390](captures/artisan-mission-390.jpg) | [768](captures/artisan-mission-768.jpg) | [1440](captures/artisan-mission-1440.jpg) |
 | artisan | Détail d’une sollicitation et préparation du devis | [390](captures/artisan-fiche-devis-390.jpg) | [768](captures/artisan-fiche-devis-768.jpg) | [1440](captures/artisan-fiche-devis-1440.jpg) |
 | artisan-prive-fictif | Client fictif retrouvé après recharge | [390](captures/artisan-prive-fictif-fiche-client-390.jpg) | [768](captures/artisan-prive-fictif-fiche-client-768.jpg) | [1440](captures/artisan-prive-fictif-fiche-client-1440.jpg) |

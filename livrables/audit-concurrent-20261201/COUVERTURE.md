@@ -13,7 +13,7 @@ Les lignes identifient les écrans, étapes et états illustrés. Une capture ne
 | 04b profil | [Capture](premiere/04b-profil-390.jpg) | [Capture](premiere/04b-profil-768.jpg) | [Capture](premiere/04b-profil-1440.jpg) |
 | 05 nouveau bien | [Capture](premiere/05-nouveau-bien-390.jpg) | [Capture](premiere/05-nouveau-bien-768.jpg) | [Capture](premiere/05-nouveau-bien-1440.jpg) |
 | 06 premier lot | [Capture](premiere/06-premier-lot-390.jpg) | [Capture](premiere/06-premier-lot-768.jpg) | [Capture](premiere/06-premier-lot-1440.jpg) |
-| 07 completer logement | [Capture](premiere/07-completer-logement-390.jpg) | [Capture](premiere/07-completer-logement-768.jpg) | [Capture](premiere/07-completer-logement-1440.jpg) |
+| 07 completer logement | [Capture](premiere/07-completer-logement-390.jpg) | [Capture](premiere/16-quittance-768.jpg) | [Capture](premiere/16-quittance-1440.jpg) |
 | 08 fiche locataire | [Capture](premiere/08-fiche-locataire-390.jpg) | [Capture](premiere/08-fiche-locataire-768.jpg) | [Capture](premiere/08-fiche-locataire-1440.jpg) |
 | 09 debut bail | [Capture](premiere/09-debut-bail-390.jpg) | [Capture](premiere/09-debut-bail-768.jpg) | [Capture](premiere/09-debut-bail-1440.jpg) |
 | 10 depot refuse | [Capture](premiere/10-depot-refuse-390.jpg) | [Capture](premiere/10-depot-refuse-768.jpg) | [Capture](premiere/10-depot-refuse-1440.jpg) |
@@ -24,7 +24,7 @@ Les lignes identifient les écrans, étapes et états illustrés. Une capture ne
 | 14 echeance | [Capture](premiere/14-echeance-390.jpg) | [Capture](premiere/14-echeance-768.jpg) | [Capture](premiere/14-echeance-1440.jpg) |
 | 15 encaissement | [Capture](premiere/15-encaissement-390.jpg) | [Capture](premiere/15-encaissement-768.jpg) | [Capture](premiere/15-encaissement-1440.jpg) |
 | 16 quittance | [Capture](premiere/16-quittance-390.jpg) | [Capture](premiere/16-quittance-768.jpg) | [Capture](premiere/16-quittance-1440.jpg) |
-| 17 envoi quittance | [Capture](premiere/17-envoi-quittance-390.jpg) | [Capture](premiere/17-envoi-quittance-768.jpg) | [Capture](premiere/17-envoi-quittance-1440.jpg) |
+| 17 envoi quittance | [Capture](premiere/16-quittance-390.jpg) | [Capture](premiere/16-quittance-768.jpg) | [Capture](premiere/16-quittance-1440.jpg) |
 | 18 accord manquant | [Capture](premiere/18-accord-manquant-390.jpg) | [Capture](premiere/18-accord-manquant-768.jpg) | [Capture](premiere/18-accord-manquant-1440.jpg) |
 | 19 invitation | [Capture](premiere/19-invitation-390.jpg) | [Capture](premiere/19-invitation-768.jpg) | [Capture](premiere/19-invitation-1440.jpg) |
 | 20 accord locataire | [Capture](premiere/20-accord-locataire-390.jpg) | [Capture](premiere/20-accord-locataire-768.jpg) | [Capture](premiere/20-accord-locataire-1440.jpg) |
@@ -74,7 +74,7 @@ Les lignes identifient les écrans, étapes et états illustrés. Une capture ne
 | admin loyers | [Capture](agence/admin-loyers-390.jpg) | [Capture](agence/admin-loyers-768.jpg) | [Capture](agence/admin-loyers-1440.jpg) |
 | admin mandats | [Capture](agence/admin-mandats-390.jpg) | [Capture](agence/admin-mandats-768.jpg) | [Capture](agence/admin-mandats-1440.jpg) |
 | admin messages | [Capture](agence/admin-messages-390.jpg) | [Capture](agence/admin-messages-768.jpg) | [Capture](agence/admin-messages-1440.jpg) |
-| admin navigation | [Capture](agence/admin-navigation-390.jpg) | [Capture](agence/admin-navigation-768.jpg) | [Capture](agence/admin-navigation-1440.jpg) |
+| admin navigation | [Capture](agence/admin-navigation-390.jpg) | [Capture](agence/admin-navigation-768.jpg) | [Capture](agence/admin-accueil-1440.jpg) |
 | admin personnes | [Capture](agence/admin-personnes-390.jpg) | [Capture](agence/admin-personnes-768.jpg) | [Capture](agence/admin-personnes-1440.jpg) |
 | admin profil | [Capture](agence/admin-profil-390.jpg) | [Capture](agence/admin-profil-768.jpg) | [Capture](agence/admin-profil-1440.jpg) |
 | admin regles | [Capture](agence/admin-regles-390.jpg) | [Capture](agence/admin-regles-768.jpg) | [Capture](agence/admin-regles-1440.jpg) |
@@ -92,10 +92,10 @@ Les lignes identifient les écrans, étapes et états illustrés. Une capture ne
 | agent profil | [Capture](agence/agent-profil-390.jpg) | [Capture](agence/agent-profil-768.jpg) | [Capture](agence/agent-profil-1440.jpg) |
 | agent regles | [Capture](agence/agent-regles-390.jpg) | [Capture](agence/agent-regles-768.jpg) | [Capture](agence/agent-regles-1440.jpg) |
 | agent statistiques | [Capture](agence/agent-statistiques-390.jpg) | [Capture](agence/agent-statistiques-768.jpg) | [Capture](agence/agent-statistiques-1440.jpg) |
-| complet avis formulaire | [Capture](agence/complet-avis-formulaire-390.jpg) | [Capture](agence/complet-avis-formulaire-768.jpg) | [Capture](agence/complet-avis-formulaire-1440.jpg) |
+| complet avis formulaire | [Capture](agence/stable-avis-formulaire-390.jpg) | [Capture](agence/stable-avis-formulaire-768.jpg) | [Capture](agence/stable-avis-formulaire-1440.jpg) |
 | complet avis generation | [Capture](agence/complet-avis-generation-390.jpg) | [Capture](agence/complet-avis-generation-768.jpg) | [Capture](agence/complet-avis-generation-1440.jpg) |
 | complet avis lecteur | [Capture](agence/complet-avis-lecteur-390.jpg) | [Capture](agence/complet-avis-lecteur-768.jpg) | [Capture](agence/complet-avis-lecteur-1440.jpg) |
-| complet relance formulaire | [Capture](agence/complet-relance-formulaire-390.jpg) | [Capture](agence/complet-relance-formulaire-768.jpg) | [Capture](agence/complet-relance-formulaire-1440.jpg) |
+| complet relance formulaire | [Capture](agence/stable-relance-formulaire-390.jpg) | [Capture](agence/stable-relance-formulaire-768.jpg) | [Capture](agence/stable-relance-formulaire-1440.jpg) |
 | complet relance generation | [Capture](agence/complet-relance-generation-390.jpg) | [Capture](agence/complet-relance-generation-768.jpg) | [Capture](agence/complet-relance-generation-1440.jpg) |
 | complet relance lecteur | [Capture](agence/complet-relance-lecteur-390.jpg) | [Capture](agence/complet-relance-lecteur-768.jpg) | [Capture](agence/complet-relance-lecteur-1440.jpg) |
 | stable avis formulaire | [Capture](agence/stable-avis-formulaire-390.jpg) | [Capture](agence/stable-avis-formulaire-768.jpg) | [Capture](agence/stable-avis-formulaire-1440.jpg) |

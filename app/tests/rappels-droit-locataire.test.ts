@@ -277,6 +277,20 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Geri
     expect(action).toContain("reformulerRefusAnnonceDepart(messageDeLaBasePourLocataire(sansJargon(error.message), await lireInterlocuteurLocataire(supabase, orgId)))");
   });
 
+  it("LA-02 — FAQ : le forfait n'est pas régularisé sur les dépenses réelles, mais son montant peut être révisé chaque année", async () => {
+    // Audit Codex du 02/12/2026 (LA-02) : « Au forfait (meublé), rien ne bouge : le forfait est définitif. » effaçait la
+    // révision annuelle. Loi du 6 juillet 1989, art. 25-10 (meublé) et 8-1 V (colocation), lus sur Légifrance le
+    // 03/12/2026 : le forfait « ne peut donner lieu à complément ou à régularisation ultérieure » et « peut être révisé
+    // chaque année aux mêmes conditions que le loyer principal » ; contrat type (recueil v6, note 10) : s'il est convenu.
+    const t = texteDe(renderToStaticMarkup(await PageFaq(params)));
+    const reponse = t.slice(t.indexOf("Ma provision de charges, ça couvre quoi ?"));
+    expect(reponse).toContain(
+      "Au forfait (possible en meublé ou en colocation), il n'y a pas de régularisation sur les dépenses réelles : ni remboursement, ni complément. Son montant peut toutefois être révisé chaque année, aux mêmes conditions que le loyer, si votre bail le prévoit.",
+    );
+    expect(reponse).not.toContain("rien ne bouge");
+    expect(reponse).not.toContain("définitif");
+  });
+
   it("aide du propriétaire : le locataire annonce son départ en ligne, il ne donne pas son congé en ligne", () => {
     const reponse = QUESTIONS.find((q) => q.question === "Comment mes locataires me joignent-ils ?")?.reponse ?? "";
     expect(reponse).not.toContain("donner son congé en ligne");

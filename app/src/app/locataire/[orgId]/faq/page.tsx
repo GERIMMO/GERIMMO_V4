@@ -105,8 +105,15 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
           Les charges récupérables : eau, entretien des parties communes, une partie
           des taxes… Une fois par an, elle est comparée aux dépenses réelles : trop
           versé, on vous rembourse ; pas assez, un complément vous est demandé — le
-          décompte détaillé arrive dans {rubrique("documents", "Mes documents")}. Au
-          forfait (meublé), rien ne bouge : le forfait est définitif.
+          décompte détaillé arrive dans {rubrique("documents", "Mes documents")}.
+          {/* Audit Codex du 02/12/2026 (LA-02) : « Au forfait (meublé), rien ne bouge : le forfait est définitif »
+              effaçait la révision annuelle. Loi du 6 juillet 1989, art. 25-10 (meublé) et 8-1 V (colocation), lus sur
+              Légifrance le 03/12/2026 : pas de « complément ou […] régularisation ultérieure », mais révision possible
+              « chaque année aux mêmes conditions que le loyer principal » ; contrat type (recueil v6, note 10) : si les
+              parties en sont convenues. La base n'ouvre le forfait qu'au meublé et à la colocation. */}{" "}
+          Au forfait (possible en meublé ou en colocation), il n&apos;y a pas de régularisation sur les dépenses
+          réelles : ni remboursement, ni complément. Son montant peut toutefois être révisé chaque année, aux mêmes
+          conditions que le loyer, si votre bail le prévoit.
         </>
       ),
     },

@@ -69,7 +69,7 @@ export default function PageTarifs() {
   return (
     <div className="site-public flex min-h-full flex-1 flex-col">
       <EnTetePublic />
-      <main className="flex-1">
+      <main className="texte-lisible flex-1">
         <header className="public-page-intro"><div className="public-conteneur">
           <h1>L’abonnement Gerimmo pour votre espace propriétaire.</h1>
           <p>{badgeEssai()}, sans carte bancaire.</p>

@@ -181,7 +181,7 @@ export default async function PagePaiementsLocataire(
   const moisSuivant = premierDuMoisSuivant(aujourdhuiParis());
 
   return (
-    <div className="space-y-4">
+    <div className="texte-lisible space-y-4">
       <div className="entete-page">
         <TitreEcran rubrique="finances">Mes paiements</TitreEcran>
       </div>
@@ -211,7 +211,7 @@ export default async function PagePaiementsLocataire(
                 <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">
                   {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
                 </p>
-                <dl className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
+                <dl className="loc-detail-paiement mt-3 space-y-2 border-t border-border pt-3 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1">
                     <dt>Loyer et charges</dt>
                     <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_du)}</dd>

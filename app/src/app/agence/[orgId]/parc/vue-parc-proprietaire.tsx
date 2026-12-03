@@ -4,7 +4,8 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Banknote, Building2, ChevronRight, House, Search, X } from "lucide-react";
 import { deElide } from "@/lib/elision";
-import { eur } from "@/lib/ged";
+import { MontantsDuLoyer } from "@/components/montants-loyer";
+import type { MontantsLoyerMensuels } from "@/lib/loyers-parc-mois";
 import { correspond } from "@/lib/roles-personnes";
 import type { occupationLot } from "@/lib/occupation-lot";
 import styles from "./liste-lots.module.css";
@@ -20,7 +21,7 @@ export type LotDuParc = {
 export type BienDuParc = { id: string; nom: string; adresse: string; href: string; lots: LotDuParc[] };
 export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "", bienSelectionne = null, children }: {
   base?: string; bienSelectionne?: string | null; children?: ReactNode;
-  biens: BienDuParc[]; retires: { id: string; nom: string; href: string }[]; mois: string; loyersMois: { attendu: number; encaisse: number } | null;
+  biens: BienDuParc[]; retires: { id: string; nom: string; href: string }[]; mois: string; loyersMois: MontantsLoyerMensuels | null;
 }) {
   const [recherche, chercher] = useState("");
   const [bien, choisirBien] = useState("");
@@ -36,6 +37,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
     }
   }, [bienSelectionne]);
   const nomMois = new Date(`${mois}-01T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", timeZone: "Europe/Paris" });
+  const [annee, numeroMois] = mois.split("-");
   const tous = biens.flatMap(item => item.lots);
   const groupes = biens.filter(item => !bien || item.id === bien).map(item => ({ ...item, lots: item.lots.filter(lot =>
     correspond(recherche, item.nom, item.adresse, lot.nom, ...lot.locataires),
@@ -50,7 +52,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
       <div className={styles.carteLoyers}><dt><Banknote size={18} aria-hidden="true" />Loyers {deElide(nomMois)}</dt>
         <dd>{loyersMois === null ? <span className={styles.messageLoyers} role="status">Montants indisponibles</span>
           : loyersMois.attendu === 0 ? <span className={styles.messageLoyers}>Aucun loyer attendu ce mois-ci</span>
-          : <><strong>{eur(loyersMois.encaisse)}</strong><span className={styles.attenduLoyers}> encaissé{loyersMois.encaisse > 1 ? "s" : ""} sur <b>{eur(loyersMois.attendu)}</b> attendus</span></>}
+          : <MontantsDuLoyer montants={loyersMois} compact hrefDecompte={`${base}/loyers?annee=${annee}&mois=${numeroMois}&detail=1#detail-total-loyers`} />}
         </dd>
         {loyersMois !== null && loyersMois.attendu > 0 && <p className={styles.precisionLoyers}>Charges comprises</p>}
       </div>

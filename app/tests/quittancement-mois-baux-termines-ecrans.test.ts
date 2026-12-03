@@ -20,6 +20,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { baseSimulee, filtresDe, type BaseSimulee } from "./fixtures/base-simulee";
+import { rendreServeur } from "./fixtures/rendu-serveur";
 import type { LigneQuittancement } from "@/app/agence/[orgId]/comptabilite/quittancement-mois";
 
 const banc = vi.hoisted(() => ({
@@ -36,6 +37,10 @@ vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("introuvable"); },
 }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: async () => ({ supabase: banc.db.client, ...banc.acces }) }));
+vi.mock("@/lib/identite-compte", () => ({ identiteDuCompte: async () => ({ prenom: "Camille" }) }));
+vi.mock("@/lib/actions-du-jour", () => ({ chargerActionsDuJour: async () => ({ plan: { surLesBaux: [], enRetard: [], aVenir: [], total: 0 }, erreurs: {} }) }));
+vi.mock("@/lib/messagerie", () => ({ totalMessagesNonLus: async () => 0 }));
+vi.mock("@/app/agence/[orgId]/fil-activite", () => ({ FilActivite: () => null }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => banc.db.client }));
 vi.mock("@/app/actions/quittancement", () => ({ encaisserReste: vi.fn(), emettreQuittanceBail: vi.fn(), envoyerQuittancesMois: vi.fn() }));
 vi.mock("@/app/actions/support-encaissement", () => ({ preparerEncaissementSupport: vi.fn(), executerEncaissementSupport: vi.fn() }));
@@ -47,14 +52,16 @@ vi.mock("@/lib/entites-patrimoine", async (importOriginal) => ({
 
 import { QuittancementMois } from "@/app/agence/[orgId]/comptabilite/quittancement-mois";
 import PageLoyers from "@/app/agence/[orgId]/loyers/page";
+import PageTableauDeBord from "@/app/agence/[orgId]/page";
 import { GET as exporterLoyers } from "@/app/agence/[orgId]/loyers/export/route";
 import PageSupport from "@/app/admin/organisations/[orgId]/support/page";
 import { PageFinances } from "@/components/page-finances";
 import { construireEcheances } from "@/lib/echeances-agenda";
 import { chargerEcheancesAgenda } from "@/lib/echeances-agenda-lecture";
 import { csvSuiviLoyers, documentSuiviLoyers } from "@/lib/export-suivi-loyers";
-import { estReprisAuDecompte, resteReprisAuDecompte, resumerLoyersParcMois, ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { estReprisAuDecompte, resteReprisAuDecompte, resumerLoyersParcMois, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { chargerQuittancementDuMois, marquerPlansApurement } from "@/lib/quittancement-du-mois";
+import { VueParcProprietaire } from "@/app/agence/[orgId]/parc/vue-parc-proprietaire";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 const LOT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -96,6 +103,23 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("Les totaux : un terme de bail clôturé reste compté dans son mois", () => {
+  it("l’accueil agence sépare les montants et relie sa tuile au détail des décomptes du mois", async () => {
+    banc.acces = { user: { id: "gerant" }, role: "admin_agence", estProprietaire: false, organisation: { name: "Agence fictive" } };
+    const vide = () => ({ data: [], error: null });
+    banc.db = baseSimulee({}, { rpc: { lots_blocages_location: vide, org_membres_gerants: vide, parcours_demarrage: vide,
+      quittancement_mois: () => ({ data: [repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 200, "partiel")], error: null }),
+    } });
+    const html = await rendreServeur(await PageTableauDeBord({ params: Promise.resolve({ orgId: ORG }) } as never));
+    expect(texteDe(html)).toContain("À encaisser 300,00 € Repris au décompte de départ 640,00 €");
+    expect(html).toContain(`href="/agence/${ORG}/loyers#decomptes-du-mois"`);
+  });
+  it("le parc sépare la part à encaisser des décomptes et permet d’ouvrir le détail du mois", () => {
+    const loyers = ventilerLoyersMensuels([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 200, "partiel")])!;
+    const loyersMois = { ...loyers, encaisse: loyers.recu };
+    const html = renderToStaticMarkup(createElement(VueParcProprietaire, { biens: [], retires: [], mois: "2026-11", base: `/espace/${ORG}`, loyersMois }));
+    expect(texteDe(html)).toContain("À encaisser 300,00 € Repris au décompte de départ 640,00 €");
+    expect(html).toContain(`href="/espace/${ORG}/loyers?annee=2026&amp;mois=11&amp;detail=1#detail-total-loyers"`);
+  });
   it("deux baux du même logement le même mois s'additionnent ; le terme repris au décompte reste dans l'attendu et le reste dû", () => {
     const novembre = [repris(), ligne(SUIVANT, "appel-suivant", "Entrant Dominique", 192, 192, "paye")];
     expect(ventilerLoyers(novembre)).toEqual({ attendu: 832, recu: 192, compense: 0, resteDu: 640 });
@@ -182,12 +206,12 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
     expect(texteDe(tableau([{ ...repris(recu), statut: "partiel" }]))).toContain("Envoyer 1 reçu");
   });
 
-  it("chez le propriétaire : « Écart avant décompte » au lieu de « Reste dû », comme sur la fiche du bail", () => {
+  it("chez le propriétaire : le terme repris indique zéro à encaisser et son montant au décompte", () => {
     const html = tableau([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 650, 0, "impaye")], { proprietaire: true });
     for (const rang of rangs(html, "Sortant Camille")) {
       const texte = texteDe(rang);
-      expect(texte).toContain("Attendu 640,00 € Reçu 0,00 € Écart avant décompte 640,00 €");
-      expect(texte).not.toContain("Reste dû");
+      expect(texte).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 0,00 € Repris au décompte de départ 640,00 €");
+      expect(texte).not.toMatch(/Reste dû|Écart avant décompte/);
       expect(rang).not.toMatch(GESTE);
     }
     for (const rang of rangs(html, "Martin Paul")) expect(texteDe(rang)).toContain("Reste dû 650,00 €");
@@ -210,12 +234,12 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
 
 describe("« Loyers & charges » (agence) : le terme repris au décompte reste compté, il n'est plus à relancer", () => {
   const plans = () => filtresDe(banc.db as BaseSimulee, "plans_apurement");
-  async function page(lignes: LigneQuittancement[]) {
+  async function page(lignes: LigneQuittancement[], documentId?: string) {
     // Audit du 01/12/2026 : le bloc daté « Retards à relancer » relit l'échéancier des baux qui portent un impayé (ici,
     // le terme du mois, échu le 5 novembre, est l'unique terme de son bail) et les décomptes finalisés.
     banc.db = baseSimulee({ plans_apurement: [], restitutions: [] }, { rpc: {
       quittancement_mois: () => ({ data: lignes, error: null }),
-      pdf_decomptes_depart_finalises: () => ({ data: [], error: null }),
+      pdf_decomptes_depart_finalises: () => ({ data: documentId ? [{ bail_id: CLOS, document_id: documentId }] : [], error: null }),
       etat_loyers_bail: ({ p_bail }) => ({
         data: lignes.filter((l) => l.bail_id === p_bail).map((l) => ({ ...l, periode: "2026-11-01", date_echeance: "2026-11-05" })), error: null,
       }),
@@ -228,16 +252,34 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
     return { html, texte: texteDe(html), carte, rangsImpayes: [...carte.matchAll(/<li><a [^>]*?href="([^"]+)"[^>]*>(.*?)<\/a><\/li>/g)].map((m) => ({ href: m[1], texte: texteDe(m[2]) })) };
   }
 
+  it("le détail des décomptes de l’agence mène en priorité au PDF disponible", async () => {
+    const documentId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const { html } = await page([repris()], documentId);
+    const detail = html.match(/<section id="decomptes-du-mois"[^>]*>.*?<\/section>/)?.[0] ?? "";
+    expect([...detail.matchAll(/href="([^"]+)"/g)].map((lien) => lien[1])).toEqual([
+      `/agence/${ORG}/documents/${documentId}/fichier`,
+    ]);
+  });
+
+  it("la tuile de l’agence annonce uniquement ce qui est reçu, sans ajouter un crédit", async () => {
+    const avecCredit = { ...ligne(SUIVANT, "appel-paye", "Petit Anne", 600, 400, "partiel"), montant_compense: 100 };
+    const { texte } = await page([avecCredit]);
+    expect(texte).toContain("Reçu sur la période 400,00 €");
+    expect(texte).not.toContain("Couvert sur la période 500,00 €");
+  });
+
   it("il pèse dans l'appelé et le reste dû, mais seul l'autre impayé est compté et listé « à relancer »", async () => {
-    const { texte, carte, rangsImpayes } = await page([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 0, "impaye"), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
+    const { texte, carte, rangsImpayes, html } = await page([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 0, "impaye"), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
     expect(texte).toContain("Appelé ce mois 1 540,00 €");
-    expect(texte).toContain("Couvert sur la période 400,00 € encaissé ou compensé · 1 sur 3 réglé en entier");
+    expect(texte).toContain("Reçu sur la période 400,00 € 1 sur 3 réglé en entier");
     // Audit du 01/12/2026 : la tuile du mois dit ce qui reste à échoir, sans relance ; le reste dû se ventile (échu de ce
     // mois, repris au décompte) et le compte des relances est dans le bloc des retards.
-    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 500,00 € de ce mois déjà échus : voir les retards · 640,00 € repris au décompte de départ (1 terme)");
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 500,00 € de ce mois déjà échus : voir les retards À encaisser 500,00 € Repris au décompte de départ · 640,00 €");
     expect(texteDe(carte)).toContain("500,00 € échus et non réglés · 1 locataire à relancer");
     expect(rangsImpayes).toEqual([{ href: `/agence/${ORG}/baux/${AUTRE}#loyers`, texte: "Martin Paul Les Ormes · 500,00 € échus : novembre 2026 (échéance du 5 novembre 2026) Relancer sur le bail →" }]);
-    expect(texteDe(carte)).toContain("640,00 € repris au décompte de départ (1 terme) : ce reste n’est plus réclamé comme loyer");
+    expect(texteDe(carte)).not.toContain("640,00 €");
+    expect(texte).toContain("640,00 € repris au décompte de départ (1 terme). Ces montants se suivent dans les décomptes de départ.");
+    expect(html).toContain(`href="/agence/${ORG}/baux/${CLOS}#restitution"`);
     // Aucun plan d'apurement n'est lu pour le bail dont le terme est repris au décompte.
     expect(plans().filter((f) => f.col === "bail_id").map((f) => f.val)).toEqual([[AUTRE]]);
   });
@@ -245,7 +287,7 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
   it("seul impayé du mois : rien à relancer, et l'écran ne dit plus « tout est encaissé »", async () => {
     const { texte, rangsImpayes, html } = await page([repris(), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
     // Audit du 01/12/2026 : tuile « À échoir » (sans relance), et le bloc daté des retards à la place de la carte du bas.
-    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 640,00 € repris au décompte de départ (1 terme)");
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance À encaisser 0,00 € Repris au décompte de départ · 640,00 €");
     expect(texte).toContain("1 sur 2 réglé en entier");
     expect(rangsImpayes).toEqual([]);
     expect(texte).toContain("Aucun loyer échu ne reste à régler au 30 novembre 2026.");
@@ -279,11 +321,11 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
 
 describe("Finances du propriétaire : l'historique d'un mois ne change pas à la clôture, la part reprise au décompte est nommée", () => {
   /** Ce que rend la fonction pour le bail du scénario, selon le mois demandé et l'état du décompte. */
-  function scenario(novembre: "impaye" | "au_decompte", autres: LigneQuittancement[] = []) {
+  function scenario(novembre: "impaye" | "au_decompte", autres: LigneQuittancement[] = [], recuClos = 0, documentId?: string) {
     const parMois: Record<string, LigneQuittancement[]> = {
       "2026-09-01": [ligne(CLOS, "appel-sept", "Sortant Camille", 512, 512, "paye", { quittance_id: "q-sept", est_quittance: true })],
       "2026-10-01": [ligne(CLOS, "appel-oct", "Sortant Camille", 960, 960, "paye", { quittance_id: "q-oct", est_quittance: true })],
-      "2026-11-01": [ligne(CLOS, "appel-clos", "Sortant Camille", 640, 0, novembre), ...autres],
+      "2026-11-01": [ligne(CLOS, "appel-clos", "Sortant Camille", 640, recuClos, novembre), ...autres],
     };
     const org = { organization_id: ORG };
     // Le logement est devenu vacant : aucun bail actif dans l'espace.
@@ -293,7 +335,7 @@ describe("Finances du propriétaire : l'historique d'un mois ne change pas à la
       baux: [{ ...org, id: CLOS, etat: "termine" }], journal_par_bien: [], plans_apurement: [], appels_loyer: [],
     }, { rpc: {
       quittancement_mois: (args) => ({ data: parMois[String(args.p_mois)] ?? [], error: null }),
-      pdf_decomptes_depart_finalises: () => ({ data: [], error: null }),
+      pdf_decomptes_depart_finalises: () => ({ data: documentId ? [{ bail_id: CLOS, document_id: documentId }] : [], error: null }),
     } });
     banc.acces = { estProprietaire: true, traverseeLectureSeule: false, organisation: { name: "SCI des Ormes" } };
   }
@@ -308,14 +350,23 @@ describe("Finances du propriétaire : l'historique d'un mois ne change pas à la
     return propre(await reponse.text());
   }
 
+  it.each([undefined, "dddddddd-dddd-4ddd-8ddd-dddddddddddd"])("affiche un seul accès au décompte dans le détail avec document %s", async (documentId) => {
+    scenario("au_decompte", [], 0, documentId);
+    const { section } = await loyers({ annee: "2026", mois: "11", detail: "1" });
+    const detail = section.match(/<details id="detail-total-loyers"[^>]*>.*?<\/details>/)?.[0] ?? "";
+    const liens = [...detail.matchAll(/href="([^"]+(?:#restitution|\/fichier))"/g)].map((lien) => lien[1]);
+    const base = `/espace/${ORG}`;
+    expect(liens).toEqual([documentId ? `${base}/documents/${documentId}/fichier` : `${base}/baux/${CLOS}#restitution`]);
+  });
+
   it("bail clôturé, logement vacant : octobre et novembre gardent leurs montants, à l'écran et dans l'export", async () => {
     scenario("impaye");
     const octobre = await loyers({ annee: "2026", mois: "10" });
-    expect(octobre.texte).toContain("Attendu 960,00 € Reçu 960,00 € Reste dû 0,00 €");
+    expect(octobre.texte).toContain("Attendu 960,00 € Reçu 960,00 € À encaisser 0,00 €");
     expect(octobre.texte).toContain("Voir le loyer d’octobre 2026");
     expect(octobre.texte).not.toContain("Aucun loyer demandé sur cette période");
     const novembre = await loyers({});
-    expect(novembre.texte).toContain("Attendu 640,00 € Reçu 0,00 € Reste dû 640,00 €");
+    expect(novembre.texte).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 640,00 €");
     expect(novembre.texte).not.toContain("Aucun loyer demandé sur cette période");
     expect(novembre.texte).not.toContain("repris au décompte");
     // Le tableau du mois en cours : « Impayé », avec ses gestes.
@@ -323,58 +374,70 @@ describe("Finances du propriétaire : l'historique d'un mois ne change pas à la
       expect(rang).toContain("Impayé");
       expect(rang).toContain("Encaisser 640,00 €");
     }
-    expect(await exportCsv("10")).toContain('"Les Ormes";"Sortant Camille";960,00;960,00;0,00\r\nTotal;;960,00;960,00;0,00\r\n');
+    expect(await exportCsv("10")).toContain('"Les Ormes";"Sortant Camille";960,00;960,00;;0,00;\r\nTotal;;960,00;960,00;;0,00;\r\n');
     const csv = await exportCsv("11");
-    expect(csv).toContain('"Les Ormes";"Sortant Camille";640,00;0,00;640,00\r\nTotal;;640,00;0,00;640,00\r\n');
-    expect(csv).not.toContain("Repris au décompte");
-    expect(await exportCsv("12")).toContain("Total;;0,00;0,00;0,00");
+    expect(csv).toContain('"Les Ormes";"Sortant Camille";640,00;0,00;;640,00;\r\nTotal;;640,00;0,00;;640,00;\r\n');
+    expect(csv.split("\r\n")[2].split(";").at(-1)).toBe("");
+    expect(await exportCsv("12")).toContain("Total;;0,00;0,00;;0,00;");
   });
 
   it("décompte finalisé : mêmes totaux, « Repris au décompte » à la place de « Impayé », aucun geste, la part reprise nommée", async () => {
     scenario("au_decompte");
     const novembre = await loyers({ detail: "1" });
-    expect(novembre.texte).toContain("Attendu 640,00 € Reçu 0,00 € Reste dû 640,00 €");
-    expect(novembre.texte).toContain("Dont 640,00 € repris au décompte de départ : ce reste n’est plus réclamé comme loyer.");
+    expect(novembre.texte).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 0,00 € Repris au décompte de départ 640,00 €");
     // « D'où vient ce total ? » : la ligne dit son état et ne s'appelle plus « Reste dû ».
     const detail = texteDe(novembre.section.split('id="detail-total-loyers"')[1].split("</details>")[0]);
-    expect(detail).toContain("Les Ormes · Sortant Camille Attendu 640,00 € Reçu 0,00 € Écart avant décompte 640,00 € Repris au décompte de départ");
+    expect(detail).toContain("Les Ormes · Sortant Camille Attendu 640,00 € Reçu 0,00 € À encaisser 0,00 € Repris au décompte de départ 640,00 €");
     for (const rang of rangs(novembre.section, "Sortant Camille")) {
       expect(rang).toContain("Repris au décompte");
       expect(rang).not.toContain("Impayé");
       expect(rang).not.toMatch(GESTE);
     }
     // Octobre ne bouge pas.
-    expect((await loyers({ annee: "2026", mois: "10" })).texte).toContain("Attendu 960,00 € Reçu 960,00 € Reste dû 0,00 €");
+    expect((await loyers({ annee: "2026", mois: "10" })).texte).toContain("Attendu 960,00 € Reçu 960,00 € À encaisser 0,00 €");
     expect((await loyers({ annee: "2026", mois: "10" })).texte).not.toContain("repris au décompte");
     const csv = await exportCsv("11");
-    expect(csv).toContain('"Les Ormes";"Sortant Camille";640,00;0,00;640,00\r\nTotal;;640,00;0,00;640,00\r\n');
-    expect(csv).toContain('"Repris au décompte de départ, compris dans le reste dû";;;;\r\n"Les Ormes · Sortant Camille · 640,00 €";;;;\r\n');
-    expect(await exportCsv("10")).not.toContain("Repris au décompte");
+    expect(csv).toContain('"Les Ormes";"Sortant Camille";640,00;0,00;;0,00;640,00\r\nTotal;;640,00;0,00;;0,00;640,00\r\n');
+    expect((await exportCsv("10")).split("\r\n")[2].split(";").at(-1)).toBe("");
+  });
+
+  it("sépare le montant repris au décompte de la somme à encaisser, sur la page, le CSV et le document PDF", async () => {
+    const courant = ligne(SUIVANT, "appel-suivant", "Entrant Dominique", 580, 280, "partiel");
+    const lignes = [repris({ montant_couvert: 100 }), courant];
+    scenario("au_decompte", [courant], 100);
+    const novembre = await loyers({ detail: "1" });
+    expect(novembre.texte).toContain("À encaisser 300,00 € Repris au décompte de départ 540,00 €");
+    expect(novembre.section).toContain(`href="/espace/${ORG}/baux/${CLOS}#restitution"`);
+    const csv = await exportCsv("11");
+    expect(csv).toContain("Logement;Locataire;Attendu;Reçu;Compensé;À encaisser;Repris au décompte de départ");
+    expect(csv).toContain("Total;;1220,00;380,00;;300,00;540,00");
+    const pdf = documentSuiviLoyers(lignes, ventilerLoyersMensuels(lignes)!, { mois: "2026-11", espace: "SCI des Ormes", selection: "Tout le patrimoine" });
+    expect(texteDe(pdf.html)).toContain("Total 1 220,00 € 380,00 € 300,00 € 540,00 €");
   });
 
   it("deux baux du même logement en novembre : les deux lignes comptent, seule celle du bail clôturé est reprise au décompte", async () => {
     scenario("au_decompte", [ligne(SUIVANT, "appel-suivant", "Entrant Dominique", 192, 192, "paye", { quittance_id: "q-2", est_quittance: true })]);
     const novembre = await loyers({});
-    expect(novembre.texte).toContain("Attendu 832,00 € Reçu 192,00 € Reste dû 640,00 €");
-    expect(novembre.texte).toContain("Dont 640,00 € repris au décompte de départ");
+    expect(novembre.texte).toContain("Attendu 832,00 € Reçu 192,00 € À encaisser 0,00 € Repris au décompte de départ 640,00 €");
     expect(novembre.texte).toContain("Voir les 2 loyers de novembre 2026");
     expect(rangs(novembre.section, "Entrant Dominique")[1]).toContain("Payé");
     const csv = await exportCsv("11");
-    expect(csv).toContain("Total;;832,00;192,00;640,00");
-    expect(csv).toContain('"Les Ormes · Sortant Camille · 640,00 €"');
-    expect(csv).not.toContain("Entrant Dominique · ");
+    expect(csv).toContain("Total;;832,00;192,00;;0,00;640,00");
+    expect(csv).toContain('"Les Ormes";"Sortant Camille";640,00;0,00;;0,00;640,00');
+    expect(csv).toContain('"Les Ormes";"Entrant Dominique";192,00;192,00;;0,00;\r\n');
   });
 
   it("l'export en PDF nomme aussi la part reprise au décompte, sans toucher au total", () => {
     const lignes = [repris(), ligne(SUIVANT, "appel-suivant", "Entrant Dominique", 192, 192, "paye")];
-    const totaux = ventilerLoyers(lignes)!;
+    const totaux = ventilerLoyersMensuels(lignes)!;
     const contexte = { mois: "2026-11", espace: "SCI des Ormes", selection: "Tout le patrimoine" };
     const html = propre(documentSuiviLoyers(lignes, totaux, contexte).html);
-    expect(html).toContain("<h2>Repris au décompte de départ, compris dans le reste dû</h2><ul><li>Les Ormes · Sortant Camille · 640,00 €</li></ul>");
-    expect(texteDe(html.split("<table>")[1].split("</table>")[0])).toContain("Total 832,00 € 192,00 € 640,00 €");
+    expect(html).toContain("Les montants repris au décompte de départ sont exclus du montant à encaisser.");
+    expect(html).toContain("Repris au décompte de départ</th>");
+    expect(texteDe(html.split("<table>")[1].split("</table>")[0])).toContain("Total 832,00 € 192,00 € 0,00 € 640,00 €");
     // Témoins : sans terme repris, ni titre ni note ; un terme repris entièrement couvert n'existe pas, et ne note rien.
-    expect(documentSuiviLoyers([impayeClos()], ventilerLoyers([impayeClos()])!, contexte).html).not.toContain("Repris au décompte");
-    expect(csvSuiviLoyers([repris({ montant_couvert: 640 })], ventilerLoyers([repris({ montant_couvert: 640 })])!)).not.toContain("Repris au décompte");
+    expect(documentSuiviLoyers([impayeClos()], ventilerLoyersMensuels([impayeClos()])!, contexte).html).not.toContain("Repris au décompte");
+    expect(csvSuiviLoyers([repris({ montant_couvert: 640 })], ventilerLoyersMensuels([repris({ montant_couvert: 640 })])!).split("\r\n")[2].split(";").at(-1)).toBe("");
   });
 });
 

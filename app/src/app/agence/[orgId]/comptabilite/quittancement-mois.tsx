@@ -1,7 +1,7 @@
 "use client";
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
-import { estReprisAuDecompte, ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { estReprisAuDecompte, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
 import { useRef } from "react";
@@ -380,7 +380,6 @@ function regleEnPartie(l: LigneQuittancement) {
 }
 
 function VentilationTerme({ ligne }: { ligne: LigneQuittancement }) {
-  const montants = ventilerLoyers([ligne]);
-  // Repris au décompte : « Écart avant décompte » au lieu de « Reste dû », comme sur la fiche du bail.
-  return montants ? <MontantsDuLoyer montants={montants} compact enDecompte={estReprisAuDecompte(ligne)} /> : <span>Montants à vérifier.</span>;
+  const montants = estReprisAuDecompte(ligne) ? ventilerLoyersMensuels([ligne]) : ventilerLoyers([ligne]);
+  return montants ? <MontantsDuLoyer montants={montants} compact /> : <span>Montants à vérifier.</span>;
 }

@@ -70,7 +70,7 @@ export const MODES_PAIEMENT: Record<string, string> = {
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
-import { totalEncaissements, ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { totalEncaissements, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 
 export type LigneEcheance = {
   prorata?: boolean;
@@ -449,7 +449,10 @@ export function FormulaireLoyers({
     numeroTrimestreIrl(irlTrimestre) ??
     numeroTrimestreIrl([...revisions].sort((a, b) => a.date_effet.localeCompare(b.date_effet))[0]?.irl_trimestre);
 
-  const ventilation = !echeancierIndisponible && echeancier.length < 1000 ? ventilerLoyers(echeancier) : null;
+  const ventiler = (termes: readonly LigneEcheance[]) => decompteSortie === "finalise"
+    ? ventilerLoyersMensuels(termes.map(terme => ({ ...terme, statut: "au_decompte" })))
+    : ventilerLoyers(termes);
+  const ventilation = !echeancierIndisponible && echeancier.length < 1000 ? ventiler(echeancier) : null;
   const totalVerse = proprietaire && !encaissementsIndisponibles ? totalEncaissements(encaissements) : null;
   const avance = recouvrementOuvert && ventilation && totalVerse !== null
     ? (Math.round(totalVerse * 100) - Math.round(ventilation.attendu * 100)) / 100
@@ -472,8 +475,8 @@ export function FormulaireLoyers({
           nombre qui compte — le solde. Les trois prennent la forme des tuiles
           de la charte, et le solde porte sa couleur : rouge s'il reste dû,
           vert si le bail est à jour (relevé du 19/09). */}
-      {proprietaire ? (ventilation ? <div className="space-y-2">
-        <MontantsDuLoyer montants={ventilation} enDecompte={!recouvrementOuvert} />
+      {proprietaire || decompteSortie === "finalise" ? (ventilation ? <div className="space-y-2">
+        <MontantsDuLoyer montants={ventilation} enDecompte={!recouvrementOuvert} hrefDecompte={decompteDocumentId ? undefined : "#restitution"} />
         {avance > 0 && <p className="text-sm font-medium">Versé d’avance : {eur(avance)}</p>}
         <p className="text-xs text-muted-foreground">
           {echeancier.length} terme{echeancier.length > 1 ? "s" : ""} appelé{echeancier.length > 1 ? "s" : ""} sur ce bail.
@@ -503,7 +506,7 @@ export function FormulaireLoyers({
           <span className="eyebrow">{!recouvrementOuvert ? "Écart appels / encaissements" : solde < 0 ? "En avance" : "Reste dû"}</span>
           <span className="chiffre block">{eur(Math.abs(solde))}</span>
           <span className="block text-xs text-muted-foreground">
-            {!recouvrementOuvert ? (decompteSortie === "finalise" ? "Consulter le décompte de départ" : "Décompte à vérifier") : solde > 0
+            {!recouvrementOuvert ? "Décompte à vérifier" : solde > 0
               ? "à régler par le locataire"
               : solde < 0
                 ? "versé d'avance par le locataire"
@@ -616,7 +619,7 @@ export function FormulaireLoyers({
       {echeancier.length > 0 && (
         <ul className="echeancier">
           {echeancier.map((l) => {
-            const montants = proprietaire ? ventilerLoyers([l]) : null;
+            const montants = proprietaire || decompteSortie === "finalise" ? ventiler([l]) : null;
             return (
               <li
                 key={l.appel_id}

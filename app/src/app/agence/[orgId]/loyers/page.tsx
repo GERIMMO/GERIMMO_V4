@@ -1,4 +1,6 @@
-import { estReprisAuDecompte, resteReprisAuDecompte, resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { estReprisAuDecompte, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
+import { LIBELLE_REPRIS_AU_DECOMPTE } from "@/lib/libelle-decompte-depart";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { PageFinances } from "@/components/page-finances";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -54,20 +56,25 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
   // Phase 3, lot 44 (reprise, C65) : chaque terme non couvert porte l'état du plan d'apurement de son bail. Sous plan en
   // cours, les relances sont suspendues et le bail refuse d'enregistrer une relance datée de l'activation ou après : la
   // page ne compte plus ce terme « à relancer » et mène au plan au lieu d'inviter à « Relancer sur le bail ».
-  const lignes = error ? quittancement.lignes : await marquerRetards(supabase, await marquerPlansApurement(supabase, orgId, quittancement.lignes));
+  const lignes = error ? quittancement.lignes : await marquerDecomptesDepart(
+    supabase,
+    orgId,
+    await marquerRetards(supabase, await marquerPlansApurement(supabase, orgId, quittancement.lignes)),
+  );
 
-  const loyers = resumerLoyersParcMois(lignes);
+  const loyers = ventilerLoyersMensuels(lignes);
   const appele = loyers?.attendu ?? 0;
-  const encaisse = loyers?.encaisse ?? 0;
+  const recu = loyers?.recu ?? 0;
   // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Un terme resté dû d'un bail dont le
   // décompte de départ est finalisé (« repris au décompte ») reste compté dans l'appelé, mais il n'est plus réclamé comme
   // loyer : il n'est ni « à relancer » ni listé parmi les retards à suivre.
   const nonCouverts = lignes.filter((l) => Number(l.montant_couvert) < Number(l.montant_du));
   const reprisAuDecompte = nonCouverts.filter(estReprisAuDecompte);
-  const resteRepris = resteReprisAuDecompte(lignes);
-  const mentionRepris = reprisAuDecompte.length > 0 && resteRepris !== null
+  const resteRepris = loyers?.reprisAuDecompte ?? 0;
+  const mentionRepris = resteRepris > 0
     ? `${eur(resteRepris)} repris au décompte de départ (${reprisAuDecompte.length} terme${reprisAuDecompte.length > 1 ? "s" : ""})`
     : null;
+  const bauxRepris = [...new Map(reprisAuDecompte.map(l => [l.bail_id, l])).values()];
   const nbRegles = lignes.length - nonCouverts.length;
   // Audit « concurrent hostile » du 01/12/2026 : la tuile rouge disait « 700 € restant dus · 1 locataire à relancer »
   // pour un terme « À échoir », pendant que la dette réellement échue (400 € de novembre) n'était qu'une « dette
@@ -171,14 +178,14 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
               </span>
             </div>
             <div className={`kpi ${moisVide ? "" : "vert"}`}>
-              <span className="eyebrow">Couvert sur la période</span>
-              <span className="chiffre montant mt-1 block">{eur(encaisse)}</span>
+              <span className="eyebrow">Reçu sur la période</span>
+              <span className="chiffre montant mt-1 block">{eur(recu)}</span>
               <span className="block text-xs text-muted-foreground">
                 {moisVide
                   ? estProprietaire
                     ? "aucun loyer ce mois-ci"
                     : "aucun terme ce mois-ci"
-                  : `${estProprietaire ? "" : "encaissé ou compensé · "}${nbRegles} sur ${lignes.length} réglé${nbRegles > 1 ? "s" : ""} en entier`}
+                  : `${nbRegles} sur ${lignes.length} réglé${nbRegles > 1 ? "s" : ""} en entier`}
               </span>
             </div>
             {/* Audit du 01/12/2026 : ce que le mois attend encore, sans aucun mot de relance. La part déjà échue de ce
@@ -194,17 +201,34 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
                         ? `${resteMois.termesAEchoir} terme${resteMois.termesAEchoir > 1 ? "s" : ""} dont l’échéance n’est pas encore passée`
                         : "aucun terme de ce mois en attente de son échéance",
                       resteMois.echu > 0 && `${eur(resteMois.echu / 100)} de ce mois déjà échus : voir les retards`,
-                      mentionRepris,
                       resteMois.aVerifier > 0 && `${eur(resteMois.aVerifier / 100)} dont l’échéance n’a pas pu être lue`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
               </span>
             </div>
+            {loyers && !moisVide && <div className="kpi">
+              <span className="eyebrow">À encaisser</span>
+              <span className="chiffre montant mt-1 block">{eur(loyers.aEncaisser)}</span>
+              {resteRepris > 0 && <a className="inline-flex min-h-11 items-center gap-1 text-xs underline" href="#decomptes-du-mois">
+                {LIBELLE_REPRIS_AU_DECOMPTE} · {eur(resteRepris)}
+              </a>}
+            </div>}
           </section>
 
+          {mentionRepris && <section id="decomptes-du-mois" className="scroll-mt-24 text-sm text-muted-foreground" data-repris-au-decompte>
+            <p>{mentionRepris}. Ces montants se suivent dans les décomptes de départ.</p>
+            <ul>{bauxRepris.map((l) => <li key={l.bail_id}>
+              {l.decompte_document_id ? <>
+                <span>{l.lot_nom} · </span><LienDecompteDepart base={base} documentId={l.decompte_document_id} />
+              </> : <Link className="inline-flex min-h-11 items-center underline underline-offset-2" href={`${base}/baux/${l.bail_id}#restitution`}>
+                Décompte de départ · {l.lot_nom}
+              </Link>}
+            </li>)}</ul>
+          </section>}
+
           {/* Les retards, datés, avant le tableau du mois : ce qui est à relancer se lit avant ce qui est à encaisser. */}
-          {!moisVide && <BlocRetards retards={retards} jour={jour} base={base} mentionRepris={mentionRepris} />}
+          {!moisVide && <BlocRetards retards={retards} jour={jour} base={base} />}
 
           {!moisVide ? (
             // L'en-tête et le corps viennent du composant, posés directement
@@ -214,7 +238,7 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
                 orgId={orgId}
                 mois={mois}
                 moisLabel={moisEnFrancais(mois)}
-                lignes={await marquerDecomptesDepart(supabase, orgId, lignes)}
+                lignes={lignes}
                 proprietaire={estProprietaire}
               />
             </Card>
@@ -268,12 +292,10 @@ function BlocRetards({
   retards,
   jour,
   base,
-  mentionRepris,
 }: {
   retards: RetardsARelancer;
   jour: string;
   base: string;
-  mentionRepris: string | null;
 }) {
   const baux = retards.erreur ? [] : retards.baux;
   const sousPlan = baux.filter((b) => b.plan_apurement === "en_cours").length;
@@ -295,12 +317,6 @@ function BlocRetards({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          {/* Un terme repris au décompte de départ n'est pas « encaissé » : la carte le dit sans inviter à le relancer. */}
-          {mentionRepris && (
-            <p className="text-sm text-muted-foreground" data-repris-au-decompte>
-              {mentionRepris} : ce reste n’est plus réclamé comme loyer, il se suit dans le décompte de départ du bail.
-            </p>
-          )}
           {retards.erreur ? (
             <p className="err mb-0" role="alert">
               Impossible de vérifier les retards de paiement pour le moment : aucune relance n’est proposée ici. Les

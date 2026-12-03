@@ -16,7 +16,8 @@ import {
 } from "./formulaire-compta";
 import Link from "next/link";
 import { chargerQuittancementDuMois } from "@/lib/quittancement-du-mois";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { baseEspace } from "@/lib/racine-espace";
 import { libelleCategorieEcriture } from "@/lib/categories-ecriture";
 
@@ -85,6 +86,11 @@ export default async function PageComptabilite(props: {
   // « Mon portefeuille » (maquette v3, RM-18.1.3) : l'agent lit sa
   // comptabilité à travers ses mandats — null : il voit tout.
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04) : un portefeuille illisible n'est pas un portefeuille vide. On s'arrête avant
+  // toute lecture et tout total (les totaux se demanderaient pour une liste de lots vide) ; le refus reste fermé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="finances" titre={titreComptabilite(role, estProprietaire)} reessayer={`${base}/comptabilite`} />;
+  }
   const dansPortefeuille = (lotId: string | null | undefined) =>
     !portefeuille || (lotId != null && portefeuille.has(lotId));
 

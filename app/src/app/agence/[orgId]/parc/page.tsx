@@ -4,7 +4,8 @@ import { ChevronRight, MapPin } from "lucide-react";
 import { TitreEcran } from "@/components/titre-ecran";
 import { BoutonResumeBien } from "@/components/resume-bien";
 import { verifierAccesEspace } from "@/lib/espace";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { boutonPremierBien, doitLireLeProfilBailleur, elementsManquantsDuBailleur } from "@/lib/profil-bailleur";
 import { ROLES_RESPONSABLES, eur, aujourdhuiParis } from "@/lib/ged";
 import { avancementLot } from "@/lib/avancement-lot";
@@ -79,6 +80,11 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   // « Mon portefeuille » (RM-18.1.3) : l'agent ne voit que les lots des
   // mandats qui lui sont confiés — null : il voit tout.
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04) : un portefeuille illisible n'est pas un portefeuille vide. On s'arrête avant
+  // toute lecture et tout agrégat ; le refus reste fermé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="lots" titre="Mon portefeuille" reessayer={`${base}/parc`} />;
+  }
 
   const [
     { data: biens, error: erreurBiens },

@@ -30,7 +30,8 @@ vi.mock("@/lib/espace", () => ({
     },
   }),
 }));
-vi.mock("@/lib/portefeuille", () => ({ lotsDuPortefeuille: async () => banc.portefeuille }));
+// La classe de la panne reste la vraie : la page la reconnaît avant toute lecture (PA-ERREUR-04, portefeuille-indisponible-ecrans.test.ts).
+vi.mock("@/lib/portefeuille", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/portefeuille")>()), lotsDuPortefeuille: async () => banc.portefeuille }));
 vi.mock("@/lib/quittancement-du-mois", () => ({ chargerQuittancementDuMois: async () => ({ mois: "2026-09", lignes: [], error: null }) }));
 vi.mock("@/app/agence/[orgId]/comptabilite/formulaire-compta", () => ({
   FormulaireEcriture: () => createElement("form", { "aria-label": "Saisie test" }),

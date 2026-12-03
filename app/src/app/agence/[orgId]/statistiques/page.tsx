@@ -1,7 +1,8 @@
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { eur } from "@/lib/ged";
 import { IMPUTATIONS_INCIDENT } from "@/lib/incidents";
 import { centsEnEuros } from "../artisans/referentiel";
@@ -33,6 +34,13 @@ export default async function PageStatistiques(
   const { supabase, user, role, estProprietaire } = await verifierAccesEspace(orgId);
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
+  // lotsDuPortefeuille renvoie déjà null pour tout rôle autre qu'agent.
+  // Audit du 02/12/2026 (PA-ERREUR-04) : le périmètre se lit AVANT les incidents. Un portefeuille illisible n'est pas un
+  // portefeuille sans incident : on s'arrête avant toute lecture et tout taux, le refus reste fermé.
+  const perimetre = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  if (perimetre instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="statistiques" titre="Statistiques" reessayer={`${base}/statistiques`} />;
+  }
 
   const [
     { data: incidentsBruts, error: erreurIncidents },
@@ -91,8 +99,6 @@ export default async function PageStatistiques(
       </main>
     );
   }
-  // lotsDuPortefeuille renvoie déjà null pour tout rôle autre qu'agent
-  const perimetre = await lotsDuPortefeuille(supabase, orgId, role, user.id);
   const lotParId = new Map(
     ((lots ?? []) as { id: string; nom: string; bien_id: string | null }[]).map((l) => [l.id, l])
   );

@@ -2,7 +2,9 @@
 -- conserver la règle de calcul historique, les montants et le courrier.
 do $retour$
 declare
-  definition text := pg_get_functiondef('public.appliquer_revision_a_l_appel()'::regprocedure);
+  declencheur regprocedure := to_regprocedure('public.appliquer_revision_a_l_appel()');
+  definition text;
+  colonnes_forfait boolean;
   changements text[][] := array[
     ['rv.ancien_forfait as anciennes_charges, rv.nouveau_forfait as nouvelles_charges', 'null::numeric as anciennes_charges, null::numeric as nouvelles_charges'],
     ['where a.nouvelles_charges is not null order by a.effet desc, a.rang desc, a.ordre desc limit 1),', 'where a.nouvelles_charges is not null order by a.effet desc limit 1),'],
@@ -12,8 +14,16 @@ declare
 begin
   perform set_config('lock_timeout','10s',true);
   lock table public.revisions_loyer in access exclusive mode;
-  if exists (select 1 from information_schema.columns where table_schema='public'
-    and table_name='revisions_loyer' and column_name='ancien_forfait') then
+  select exists (select 1 from information_schema.columns where table_schema='public'
+    and table_name='revisions_loyer' and column_name in ('ancien_forfait','nouveau_forfait')) into colonnes_forfait;
+  if declencheur is null then
+    if colonnes_forfait or to_regprocedure('public.reviser_loyer_et_forfait(uuid,uuid,numeric,text,date,boolean,numeric)') is not null then
+      raise exception 'Le déclencheur du forfait est absent alors que la révision du forfait est encore installée.';
+    end if;
+    return;
+  end if;
+  definition := pg_get_functiondef(declencheur);
+  if colonnes_forfait then
     if exists (select 1 from public.revisions_loyer where ancien_forfait is not null or nouveau_forfait is not null) then
       raise exception 'Des forfaits révisés sont déjà enregistrés. Conservez la migration et l’historique ; préparez un correctif en avant.';
     end if;

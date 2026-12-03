@@ -131,6 +131,15 @@ test('propriétaire : le bail reprend le lot et permet de créer puis retrouver 
   await expect(page).toHaveURL(/#nouvelle-location$/);
   await page.getByRole('button', { name: 'Commencer un bail', exact: true }).click();
   await expect(page).toHaveURL(/\/baux\/[0-9a-f-]+#etape-bail-1$/);
+  const ficheBail = page.locator("main.dossier-bail.texte-lisible");
+  const typeDeBail = ficheBail.locator("header p").filter({ hasText: /^Bail ·/ });
+  await expect(typeDeBail).toHaveCSS("font-size", "16px");
+  for (const largeur of [390, 768, 1440]) {
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: largeur, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur + 1);
+    if (viewport) await page.setViewportSize(viewport);
+  }
   const navigation = page.getByRole('navigation', { name: 'Étapes du bail' });
   await expect(navigation.getByRole('button')).toHaveCount(7);
   const contrat = page.locator('#form-parcours-bail');

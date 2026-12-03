@@ -1254,7 +1254,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   // Retour de la création d'une fiche dans « Personnes » : la personne à proposer à l'étape des personnes.
   const personneProposee = lirePersonneProposee(await props.searchParams);
   return (
-    <main className={`${styles.page} dossier-bail mx-auto w-full max-w-6xl space-y-[1.125rem] p-4 sm:p-7`}>
+    <main className={`${styles.page} dossier-bail mx-auto w-full max-w-6xl space-y-[1.125rem] p-4 sm:p-7 ${estProprietaire ? "texte-lisible" : ""}`}>
       <Link href={lot ? `${base}/parc/${lot.bien_id}/lots/${lot.id}` : `${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {lot?.nom ?? (estProprietaire ? "Biens & locations" : "Parc")}</Link>
       <header className={`${styles.entete}${assistantBailAffiche ? ` ${styles.enteteBrouillon}` : ""}`}>
         <span className={styles.icone}><FileText size={26} aria-hidden="true" /></span>

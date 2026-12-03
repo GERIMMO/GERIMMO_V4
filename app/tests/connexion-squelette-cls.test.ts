@@ -24,8 +24,9 @@ describe("PRF-01 : premier affichage de /connexion", () => {
     expect(html).toContain("<h1>Connexion</h1>");
     const reserve = /data-squelette-connexion[^>]*class="([^"]*)"|class="([^"]*)"[^>]*data-squelette-connexion/.exec(html);
     expect(reserve, "un repli doit tenir la place du formulaire").not.toBeNull();
-    // 439 px mesurés pour la carte du formulaire (27,4 rem) : le repli en garde au moins autant.
-    expect(reserve![1] ?? reserve![2]).toMatch(/min-h-\[27\.5rem\]/);
+    // La carte atteint 471 px avec le texte courant à 16 px.
+    const hauteurRem = Number(/min-h-\[([\d.]+)rem\]/.exec(reserve![1] ?? reserve![2])?.[1]);
+    expect(hauteurRem * 16).toBeGreaterThanOrEqual(471);
     expect(html).toMatch(/aria-hidden="true"[^>]*data-squelette-connexion|data-squelette-connexion[^>]*aria-hidden="true"/);
   });
 });

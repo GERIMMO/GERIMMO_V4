@@ -54,7 +54,7 @@ export async function PageFinances({ orgId, recherche }: {
   // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Le reste d'un terme repris au décompte
   // de départ reste compté dans « Reste dû » (l'historique du mois ne change pas), et l'écran le dit.
   const resteRepris = totaux ? resteReprisAuDecompte(lignes) : null;
-  return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
+  return <main className="texte-lisible mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
     <div className="entete-page gap-3"><div><TitreEcran rubrique="finances">Finances</TitreEcran><p className="mt-2 text-sm text-muted-foreground">Ce qui est attendu, ce qui est reçu et ce que vous dépensez.</p></div><Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link></div>
     <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
       <label className="col-span-2 min-w-0 text-sm sm:flex-1">

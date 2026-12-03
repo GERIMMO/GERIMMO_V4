@@ -141,7 +141,7 @@ export default async function PageDocumentsLocataire(
   const lecturePiecesKO = aEchoue(ePieces);
 
   return (
-    <div className="space-y-4">
+    <div className="texte-lisible space-y-4">
       <div className="entete-page">
         <TitreEcran rubrique="documents">Mes documents</TitreEcran>
         {/* Un seul compte, un seul mot — celui du menu (24/09 : « 2 pièces »

@@ -15,16 +15,17 @@ export const metadata = metadonneesPubliques({
 /**
  * Audit du 13/10 (PRF-01) : le formulaire lit l'URL (useSearchParams), il se rend donc côté client, sous ce <Suspense>.
  * Sans repli, la page s'affichait d'abord réduite au titre et au chapeau, centrés à mi-hauteur, puis le formulaire
- * arrivait et le bloc remontait de 220 px (CLS 0,212 en mobile sur réseau lent). Le repli garde la place : la carte du
- * formulaire mesure 439 px (27,4 rem), le repli en réserve 440.
+ * arrivait et le bloc remontait de 220 px (CLS 0,212 en mobile sur réseau lent). Le repli et le formulaire partagent
+ * une hauteur minimale de 472 px pour conserver la place avec le texte courant à 16 px.
  */
 function PlaceDuFormulaire() {
-  return <Card aria-hidden="true" data-squelette-connexion className="min-h-[27.5rem]" />;
+  return <Card aria-hidden="true" data-squelette-connexion className="min-h-[29.5rem]" />;
 }
 
 export default function PageConnexion() {
   return (
     <CoquilleAuth
+      texteLisible
       promesse="La gestion locative, tenue au carré."
       sousPromesse="Baux, quittances, régularisations et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans."
       mention="Un seul compte, tous vos espaces"

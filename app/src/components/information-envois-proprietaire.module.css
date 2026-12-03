@@ -1,4 +1,4 @@
-.information { border:1px solid var(--or-filet); border-radius:var(--rayon-carte); background:var(--or-clair); color:var(--encre); padding:0 16px; font-size:14px; line-height:1.6; }
+.information { border:1px solid var(--or-filet); border-radius:var(--rayon-carte); background:var(--or-clair); color:var(--encre); padding:0 16px; font-size:1rem; line-height:1.6; }
 .information summary { min-height:44px; padding:11px 0; cursor:pointer; color:var(--encre); font-weight:600; }
 .information p { margin:0; max-width:80ch; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; padding:8px 0; }

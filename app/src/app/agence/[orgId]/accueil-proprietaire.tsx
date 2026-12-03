@@ -121,7 +121,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     { nom: "Relances d’impayés", suspendu: !envoisOuverts.relance_loyer, active: reglages?.relances_envoi_auto },
   ];
 
-  return <main className={styles.page}>
+  return <main className={`${styles.page} texte-lisible`}>
     <AccueilBienvenue jourParis={aujourdHui} prenom={prenom} base={base} lectureSeule={lectureSeule} />
 
     {compteNeuf && <div className={styles.demarrage}>

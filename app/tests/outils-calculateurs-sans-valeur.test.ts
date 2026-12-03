@@ -191,6 +191,15 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
     expect(pastille(i)).toBe("Micro-BIC non ouvert");
   });
 
+  it("indique comment saisir une activité nouvelle et calcule le micro pour zéro recette antérieure", async () => {
+    const i = await demarrer(SimulateurLmnp);
+    const groupe = tous(i).find(e => e.props.legende === "Les recettes des années précédentes");
+    expect(texte(groupe?.props.description)).toContain("0 € si vous n’aviez pas d’activité");
+    for (const [id, valeur] of exemple) await saisir(i, id, ["lmnp-precedente", "lmnp-avant-derniere"].includes(id) ? "0" : valeur);
+    await cocher(i, "lmnp-tmi", "0.3");
+    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s332,80\s€$/);
+  });
+
   it("au départ : champs vides, tranche non cochée, aucun impôt, et le message dit ce qui manque", async () => {
     const i = await demarrer(SimulateurLmnp);
     toutEstVide(i, ["lmnp-tmi"]);

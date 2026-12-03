@@ -30,6 +30,9 @@ export const SOURCE_REGLE_MICRO_BIC = {
   lu: "2026-12-03",
 } as const;
 
+export const DATE_LECTURE_REGLE_MICRO_BIC = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" })
+  .format(new Date(SOURCE_REGLE_MICRO_BIC.lu));
+
 export type RecettesReferenceMicroBic = {
   precedente?: number | null;
   avantDerniere?: number | null;

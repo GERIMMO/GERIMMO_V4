@@ -10,7 +10,7 @@ import { baseEspace } from "@/lib/racine-espace";
 import { dotationExercice, planAmortissement, tableauImmobilisations } from "@/lib/lmnp/amortissements";
 import { calculerLmnp } from "@/lib/lmnp/calcul";
 import { lireConventionJours, lireDetenteurs } from "@/lib/lmnp/lecture";
-import { REPERES_DUREES } from "@/lib/lmnp/parametres";
+import { MICRO_BIC_TOURISME_NON_CLASSE, parametreAnnee, REPERES_DUREES } from "@/lib/lmnp/parametres";
 
 export const metadata = { title: "Meublé au réel (LMNP) — Gerimmo" };
 
@@ -40,7 +40,7 @@ export default async function PageLmnp({ params, searchParams }: {
   // 30/11/2026 : le décompte des jours est celui que le détenteur a enregistré (360 jours tant qu'il n'a rien enregistré),
   // plus un paramètre de l'adresse. Lecture impossible : aucun montant, plutôt qu'un calcul fait avec un autre décompte.
   const conventionLue = personne ? await lireConventionJours(supabase, orgId, personne.id) : null;
-  const resultat = personne && conventionLue ? await calculerLmnp(supabase, orgId, personne, annee, conventionLue.convention) : null;
+  const resultat = personne && conventionLue ? await calculerLmnp(supabase, orgId, personne, annee, conventionLue.convention, { lireRecettesDeReference: true }) : null;
 
   const titre = <>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
@@ -124,7 +124,9 @@ export default async function PageLmnp({ params, searchParams }: {
       </>}
     </section>
 
-    {!indivision && <RepereMicroBic key={`${personne.id}-${annee}`} annee={annee} seuil={seuilMicro?.valeur ?? null} baseImposableCents={baseMicro} />}
+    {!indivision && <RepereMicroBic key={`${personne.id}-${annee}`} annee={annee} seuil={seuilMicro?.valeur ?? null}
+      baseImposableCents={baseMicro} recettesConnues={resultat.recettesConnues} profilMicro={resultat.profilMicro}
+      seuilTourisme={parametreAnnee(MICRO_BIC_TOURISME_NON_CLASSE, annee)?.valeur.seuil ?? null} />}
 
     <section aria-labelledby="titre-registre" className="carte-rubrique space-y-3 p-4 sm:p-5">
       <h2 id="titre-registre" className="titre-rubrique text-lg font-semibold">Registre des immobilisations</h2>

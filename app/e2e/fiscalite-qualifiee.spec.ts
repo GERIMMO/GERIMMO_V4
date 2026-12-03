@@ -94,7 +94,7 @@ test('fiscalité : qualifier copro, terrain et 230, puis retrouver le même expo
   await repere.getByLabel("Recettes 2024 (€)").fill("83600");
   await expect(resultat).toContainText("Le micro-BIC reste possible");
   await repere.getByLabel("Recettes 2024 (€)").fill("83601");
-  await expect(resultat).toHaveText("Deux dépassements consécutifs. Le régime réel s’applique.");
+  await expect(resultat).toHaveText("Deux dépassements consécutifs si ces recettes couvrent toute votre activité. Le régime réel s’applique dans ce cas.");
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await repere.scrollIntoViewIfNeeded();

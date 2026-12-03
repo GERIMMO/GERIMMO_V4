@@ -2,6 +2,7 @@ import { CoquilleOutil } from "@/components/outils/coquille-outil";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import {
   ANNEES_FISCALES_LMNP,
+  DATE_LECTURE_REGLE_MICRO_BIC,
   MICRO_BIC_TOURISME_NON_CLASSE,
   parametreAnnee,
   parametresLmnpAnnee,
@@ -64,7 +65,7 @@ export default function PageSimulateurLmnp() {
           <p>
             Le seuil correspond à l’année simulée. Le réel s’applique si les recettes HT des deux années précédentes le dépassent.
             Le micro-BIC peut rester applicable si une seule année dépasse ce seuil, sauf option pour le réel ou situation particulière.
-            {" "}<a href={SOURCE_REGLE_MICRO_BIC.url}>Règle du seuil (BOFiP, lu le 3 décembre 2026)</a>.
+            {" "}<a href={SOURCE_REGLE_MICRO_BIC.url}>Règle du seuil (BOFiP, lu le {DATE_LECTURE_REGLE_MICRO_BIC})</a>.
           </p>
           <p>
             Régime réel : base = recettes − charges déductibles − amortissements (bâti hors terrain, mobilier, travaux,

@@ -133,7 +133,7 @@ export function SimulateurLmnp() {
         </div>
         <Segments nom="lmnp-tmi" libelle="Tranche marginale d'imposition" valeur={tmi} onChange={setTmi} options={TMI} colonnes="grid-cols-5" />
       </Groupe>
-      <Groupe legende="Les recettes des années précédentes" description="Saisissez les recettes HT de votre activité. En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.">
+      <Groupe legende="Les recettes des années précédentes" description="Saisissez les recettes HT de votre activité, ou 0 € si vous n’aviez pas d’activité cette année-là. En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.">
         <div className="grid gap-4 sm:grid-cols-2" key={annee}>
           <Champ id="lmnp-precedente" libelle={`Recettes ${Number(annee) - 1}`} valeur={precedente} onChange={setPrecedente} suffixe="€" decimal />
           <Champ id="lmnp-avant-derniere" libelle={`Recettes ${Number(annee) - 2}`} valeur={avantDerniere} onChange={setAvantDerniere} suffixe="€" decimal />

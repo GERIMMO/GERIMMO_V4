@@ -94,7 +94,7 @@ it("les tableaux du registre défilent dans un conteneur positionné, qui retien
 
 it("comparaison micro-BIC avec le seuil daté", async () => {
   const t = await rendre({ annee: "2026" });
-  expect(RepereMicroBic).toHaveBeenCalledWith({ annee: 2026, seuil: 83_600, baseImposableCents: 390_000 }, undefined);
+  expect(RepereMicroBic).toHaveBeenCalledWith(expect.objectContaining({ annee: 2026, seuil: 83_600, baseImposableCents: 390_000 }), undefined);
   expect(t).toMatch(/Pour 2026, comparez vos deux années de recettes HT à 83 600,00 €/);
   expect(t).toContain("Le plafond reste à vérifier");
   expect(t).not.toContain("la base indicative");
@@ -215,6 +215,22 @@ it("une société n'est pas calculée en LMNP", async () => {
 it("profil au micro-BIC : le calcul est présenté comme une simulation", async () => {
   banc.db!.tables.fiscal_profils_detenteurs[0].location_meublee = "micro";
   expect(await rendre()).toMatch(/indique le micro-BIC pour 2026 : ce calcul au réel est une simulation/);
+});
+
+it("reprend les recettes suivies des deux exercices et signale un profil micro à vérifier", async () => {
+  const tables = banc.db!.tables;
+  tables.fiscal_profils_detenteurs[0].location_meublee = "micro";
+  tables.detentions[0].date_debut = "2024-01-01";
+  for (const [annee, montant] of [[2024, 90_000], [2025, 95_000]]) {
+    tables.fiscal_exercices_lots.push({ ...org, lot_id: "L1", annee, version: 1, periodes: [{ debut: `${annee}-01-01`, fin: `${annee}-12-31`, regime: "meuble", quote_part: 100 }] });
+    tables.appels_loyer.push({ ...org, id: `annee-${annee}`, bail_id: "bail1", periode: `${annee}-01-01`, montant_du: montant });
+  }
+  const rendu = await rendre();
+  expect(RepereMicroBic).toHaveBeenLastCalledWith(expect.objectContaining({
+    recettesConnues: { precedente: 95_000, avantDerniere: 90_000 }, profilMicro: true,
+  }), undefined);
+  expect(rendu).toMatch(/votre profil fiscal indique le micro-BIC.*vérifiez/i);
+  expect(rendu).toMatch(/15 000,00 €.*meublés de tourisme non classés/i);
 });
 
 it("pas de stock d'amortissement fantôme : sans années au réel connues, le calcul part de l'année affichée", async () => {

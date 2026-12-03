@@ -311,6 +311,7 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
   await expect(page.getByTestId("cmp-gli-brut")).toHaveText(/314,28\s€/);
   await expect(page.getByTestId("cmp-gli-net")).toHaveText(/165,94\s€/);
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
+  await expect(page.getByText(/ne doit pas dépasser 50 % des ressources/)).toBeVisible();
   await page.getByRole("radio", { name: "Plus de 30 ans" }).check();
   const situation = page.getByLabel("Situation du locataire");
   await situation.selectOption("autre");
@@ -323,9 +324,19 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
     await page.screenshot({ path: `e2e/.audit/m9-visale-a-verifier-${largeur}.jpg`, fullPage: true, quality: 78 });
   }
   await page.setViewportSize(tailleInitiale);
-  for (const voie of ["bail-mobilite", "intermediation", "promesse-embauche", "saisonnier"]) {
+  await loyer.fill("2500");
+  await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est exclue");
+  await expect(page.getByText(/dépasse le plafond Visale/)).toBeVisible();
+  await loyer.fill("970");
+  await situation.selectOption("intermediation");
+  await expect(page.getByTestId("cmp-etat")).toHaveText("À vérifier");
+  await expect(page.getByRole("link", { name: "Consulter les conditions d’intermédiation Visale" })).toBeVisible();
+  for (const voie of ["bail-mobilite", "promesse-embauche", "saisonnier"]) {
     await situation.selectOption(voie);
     await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
+    if (voie === "bail-mobilite") {
+      await expect(page.getByText(/Faites valider le cautionnement avant la signature du bail/)).toBeVisible();
+    }
   }
   await loyer.fill("1400");
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est exclue");

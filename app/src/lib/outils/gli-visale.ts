@@ -16,6 +16,8 @@ export const DATE_VERIFICATION_VISALE = "29/09/2026";
 export const DATE_VERIFICATION_SITUATIONS_VISALE = "03/12/2026";
 export const SOURCE_SITUATIONS_VISALE = "https://www.visale.fr/visale-pour-les-locataires/eligibilite/";
 export const SOURCE_SERVICE_PUBLIC_VISALE = "https://www.service-public.gouv.fr/particuliers/vosdroits/F33453";
+export const SOURCE_SIGNATURE_BAIL_VISALE = "https://www.visale.fr/faq/quelles-sont-les-conditions-liees-a-la-date-de-signature-et-deffet-du-bail/";
+export const SOURCE_INTERMEDIATION_VISALE = "https://groupe.actionlogement.fr/sites/default/files/2026-01/ALG_DIRECTIVE_PP_VISALE.pdf";
 
 export type ZoneVisale = "ile-de-france" | "grande-agglomeration" | "reste";
 
@@ -67,8 +69,8 @@ export type SituationTrentePlus =
 // Action Logement, critères des locataires et directive PP_VISALE_2_DIR, et Service Public, fiche F33453, lus le 03/12/2026.
 // Les situations sont déclarées par l'utilisateur. Le visa officiel vérifie aussi le logement, les justificatifs et le dossier.
 export const SITUATIONS_TRENTE_PLUS: { valeur: SituationTrentePlus; libelle: string }[] = [
-  { valeur: "bail-mobilite", libelle: "Éligible à un bail mobilité" },
-  { valeur: "intermediation", libelle: "Logé par un organisme d’intermédiation locative agréé pour Visale" },
+  { valeur: "bail-mobilite", libelle: "Bail mobilité signé avec ce locataire" },
+  { valeur: "intermediation", libelle: "Logé par un organisme d’intermédiation locative" },
   { valeur: "salarie-recent", libelle: "Salarié du privé ou agricole, embauché depuis moins de 6 mois (hors CDI confirmé)" },
   { valeur: "revenu-modeste", libelle: "Salarié du privé (y compris agricole), jusqu’à 1 710 € nets par mois" },
   { valeur: "mobilite", libelle: "Salarié du privé ou agricole, en mutation depuis moins de 6 mois" },
@@ -108,9 +110,6 @@ export function evaluerVisale(e: EntreeVisale): ResultatVisale {
   if (apres30Ans && e.situation == null) {
     return { statut: "non-evaluable", eligible: false, plafond, motifs: [], manque: ["la situation du locataire"] };
   }
-  if (apres30Ans && e.situation === "autre") {
-    return { statut: "a-verifier", eligible: false, plafond, motifs: [], manque: [] };
-  }
   const motifs: string[] = [];
   if (e.loyerCc != null && e.loyerCc > plafond) {
     motifs.push(
@@ -118,6 +117,10 @@ export function evaluerVisale(e: EntreeVisale): ResultatVisale {
         e.etudiantSansRevenus ? " pour un étudiant sans revenus" : ""
       }).`
     );
+  }
+  // La directive Visale prévoit des conditions propres à l'organisme et à sa convention.
+  if (motifs.length === 0 && apres30Ans && (e.situation === "autre" || e.situation === "intermediation")) {
+    return { statut: "a-verifier", eligible: false, plafond, motifs, manque: [] };
   }
   const eligible = motifs.length === 0;
   return { statut: eligible ? "possible" : "exclue", eligible, plafond, motifs, manque: [] };

@@ -70,7 +70,20 @@ describe("éligibilité Visale", () => {
     expect(r).toMatchObject({ statut: "a-verifier", eligible: false, manque: [] });
   });
 
-  it.each(["bail-mobilite", "intermediation", "promesse-embauche", "saisonnier"] as const)("plus de 30 ans : la voie %s est proposée, avec le plafond inchangé", (situation) => {
+  it.each(["autre", "intermediation"] as const)("écarte un loyer au-dessus du plafond même pour la situation %s", (situation) => {
+    const entree = { zone: "reste", tranche: "plus-de-30", situation, etudiantSansRevenus: false } as const;
+    expect(evaluerVisale({ ...entree, loyerCc: 1365 })).toMatchObject({ statut: "a-verifier", eligible: false });
+    const horsPlafond = evaluerVisale({ ...entree, loyerCc: 2500 });
+    expect(horsPlafond).toMatchObject({ statut: "exclue", eligible: false, plafond: 1365 });
+    expect(horsPlafond.motifs[0]).toContain("dépasse le plafond");
+  });
+
+  it("nomme le bail mobilité et laisse vérifier les conditions propres à l'organisme d'intermédiation", () => {
+    expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "bail-mobilite", libelle: "Bail mobilité signé avec ce locataire" });
+    expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "intermediation", libelle: "Logé par un organisme d’intermédiation locative" });
+  });
+
+  it.each(["bail-mobilite", "promesse-embauche", "saisonnier"] as const)("plus de 30 ans : la voie %s est proposée, avec le plafond inchangé", (situation) => {
     expect(SITUATIONS_TRENTE_PLUS.some(s => s.valeur === situation)).toBe(true);
     const entree = { zone: "reste", tranche: "plus-de-30", situation, etudiantSansRevenus: false } as const;
     expect(evaluerVisale({ ...entree, loyerCc: 600 })).toMatchObject({ statut: "possible", plafond: 1365 });

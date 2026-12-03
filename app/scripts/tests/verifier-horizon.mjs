@@ -11,6 +11,7 @@ const tests = [
   "tests/comptes-fermeture.test.ts",
   "tests/decisions-24-11-d3-reprise.test.ts",
   "tests/decisions-24-11-d3-reprise2.test.ts",
+  "tests/documents-interlocuteurs-phase3.test.ts",
   "tests/reprise-abonnement-accord.test.ts",
   "tests/horloge-avancee.test.ts",
   "tests/verrou-facturation.test.ts",

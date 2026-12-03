@@ -620,7 +620,8 @@ export function FormulaireLoyers({
         <ul className="echeancier">
           {echeancier.map((l) => {
             const montants = proprietaire || decompteSortie === "finalise" ? ventiler([l]) : null;
-            const repriseDejaAffichee = montants && "reprisAuDecompte" in montants && montants.reprisAuDecompte > 0;
+            const repriseDejaAffichee = montants && "reprisAuDecompte" in montants
+              && typeof montants.reprisAuDecompte === "number" && montants.reprisAuDecompte > 0;
             return (
               <li
                 key={l.appel_id}

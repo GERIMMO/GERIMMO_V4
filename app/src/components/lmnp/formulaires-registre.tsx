@@ -160,7 +160,10 @@ export function FormulaireChargeActivite({ orgId, personne, annee, desactive }: 
   }, {});
   return <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-3" aria-label="Ajouter un frais de l’activité">
     <input type="hidden" name="id" value={id} /><input type="hidden" name="personne" value={personne} /><input type="hidden" name="annee" value={annee} />
-    <label className="min-w-0 flex-1 text-sm">Désignation
+    {/* Audit Codex du 02/12/2026 (PA-LMNP-01) : en `flex-1` sans largeur de base, la désignation cédait toute la ligne
+        au montant et au bouton (26 px à 390 px, libellés superposés). Elle garde au moins 16 rem : faute de place, le
+        montant et « Ajouter » passent à la ligne suivante. */}
+    <label className="min-w-[min(100%,16rem)] flex-1 text-sm">Désignation
       <input name="libelle" required minLength={2} maxLength={200} disabled={desactive || enCours} className={champ} placeholder="Ex. : honoraires du comptable, CFE" />
     </label>
     <label className="text-sm">Montant (€)

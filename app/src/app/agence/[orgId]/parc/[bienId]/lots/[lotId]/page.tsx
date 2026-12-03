@@ -367,8 +367,12 @@ export default async function PageLot(
                 <ul className="divide-y divide-border">
                   {(detentions ?? []).map((d) => (
                     <li key={d.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                      {/* Audit Codex du 02/12/2026 (PA-DETENTION-09) : en `flex-1` sans largeur de base, le nom cédait toute la
+                          place à la quote-part, à la date et au bouton, et se réduisait à « M… » à 390 px. Il garde
+                          désormais au moins 12 rem : faute de place, la date et les boutons passent à la ligne suivante,
+                          et un nom plus long que la ligne revient à la ligne au lieu d'être coupé. */}
                       <span
-                        className={`min-w-0 flex-1 truncate ${situerDetention(d, jourPropriete) === "terminee" ? "text-muted-foreground line-through" : ""}`}
+                        className={`min-w-[min(100%,12rem)] flex-1 break-words ${situerDetention(d, jourPropriete) === "terminee" ? "text-muted-foreground line-through" : ""}`}
                       >
                         {nomPersonne(d.person as unknown as { nom: string; prenom: string | null })}
                       </span>

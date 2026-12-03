@@ -202,13 +202,18 @@ function FormEncaisser({
         </div>
       </div>
       <div className="flex flex-wrap items-end gap-2">
-        <div className="space-y-1">
+        {/* Audit Codex du 02/12/2026 (PA-SUIVI-12) : la liste prend la largeur de son plus long nom (toutes les fiches de
+            l'espace). Avec « TEST AUDIT Mandant du premier agent… », elle élargissait le suivi déplié au-delà de l'écran
+            (390 px de fenêtre, 426 px de page). Bornée à 18 rem (une borne en pourcentage ne suffit pas : la largeur
+            minimale du panneau se calcule d'après celle de son contenu), elle tient dans l'écran le plus étroit : un nom
+            trop long est coupé dans le champ fermé et se lit en entier dans la liste ouverte. */}
+        <div className="min-w-0 max-w-full space-y-1">
           <Label htmlFor="dep-versant" className="text-sm">Versé par (si tiers)</Label>
           <select
             id="dep-versant"
             name="versant_person"
             defaultValue={etat.valeurs?.versant_person ?? ""}
-            className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+            className="h-9 max-w-72 rounded-md border border-input bg-transparent px-2 text-sm"
           >
             <option value="">Le locataire</option>
             {personnes.map((p) => (

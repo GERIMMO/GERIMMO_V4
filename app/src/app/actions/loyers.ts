@@ -626,16 +626,23 @@ export async function reviserLoyer(
   const precedentSaisi = String(formData.get("irl_precedent") ?? "").trim();
   const precedentLu = precedentSaisi ? lireDecimal(precedentSaisi) : null;
   if (precedentLu && "erreur" in precedentLu) return { erreur: erreurDuChamp("Indice IRL de l’année précédente", precedentLu.erreur), valeurs };
-  const { data, error } = await supabase.rpc("reviser_loyer", {
+  const contratPrevoitRevisionDuForfait = formData.get("confirmer_clause_forfait") === "oui";
+  const parametres = {
     p_bail: bailId,
     p_irl_nouveau: nouv,
     p_irl_trimestre: `T${trimestre} ${anneeIndice}`,
     p_date_demande: dateDemande,
     ...(precedentLu ? { p_irl_precedent: precedentLu.valeur } : {}),
-  });
+  };
+  const { data, error } = contratPrevoitRevisionDuForfait
+    ? await supabase.rpc("reviser_loyer_et_forfait", { ...parametres, p_org: orgId, p_clause_forfait_confirmee: true })
+    : await supabase.rpc("reviser_loyer", parametres);
   // 30/11/2026 : le refus « classe F ou G » de la base est complété de la condition de date de la loi (lib/refus-revision-dpe).
   if (error) return { erreur: expliquerRefusRevisionDpe(sansJargon(error.message)), valeurs };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
+  if (contratPrevoitRevisionDuForfait) {
+    return { succes: `Loyer révisé à ${data} € HC. Le forfait de charges a été révisé avec le même indice. La lettre PDF indique les montants et le premier terme concerné.` };
+  }
   return { succes: `Loyer révisé à ${data} € HC. Il s’applique au premier terme dont la période commence après la demande et après son enregistrement : la lettre PDF donne ce terme.` };
 }
 

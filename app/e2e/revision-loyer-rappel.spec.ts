@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
+import { baseApiFictive } from "./local/base-api-fictive";
 
 // LA RÉVISION ANNUELLE DU LOYER EST RAPPELÉE À SA DATE, ET L'INDICE SE CHERCHE CHEZ L'INSEE (audit palier 1 du
 // 22/11/2026, P1-13).
@@ -162,5 +163,66 @@ test("révision annuelle : rappelée à la date anniversaire, indice cherché ch
       await db.query("commit");
     } catch (e) { await db.query("rollback").catch(() => {}); console.warn("Nettoyage du décor incomplet :", (e as Error).message); }
     await db.end();
+  }
+});
+
+test("forfait du bail signé : choix explicite, même indice et nouveau forfait enregistré", async ({ page, context, baseURL }, info) => {
+  baseApiFictive(process.env.SUPALOCAL_DB);
+  expect(new URL(baseURL!).hostname).toMatch(/^(?:localhost|127\.0\.0\.1)$/);
+  await context.route("**/*", (route) => ["localhost", "127.0.0.1"].includes(new URL(route.request().url()).hostname)
+    ? route.continue() : route.abort());
+  await sansSyntheseAlertes(page);
+  const db = new Client({ connectionString: process.env.SUPALOCAL_DB });
+  await db.connect();
+  const bien = randomUUID(), lot = randomUUID(), personne = randomUUID(), bail = randomUUID();
+  try {
+    const { rows: [d] } = await db.query(`select (public.aujourdhui_paris()-interval '1 year'-interval '5 days')::date::text debut,
+      date_trunc('month',public.aujourdhui_paris())::date::text mois,
+      extract(year from public.aujourdhui_paris()-interval '5 days')::int annee`);
+    await db.query("begin");
+    await db.query("insert into biens(id,organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'Immeuble des Lilas','appartement','15 rue des Lilas','69003','Lyon')", [bien, ORG]);
+    await db.query("insert into lots(id,organization_id,bien_id,nom,etat) values($1,$2,$3,'Appartement des Lilas','loue')", [lot, ORG, bien]);
+    await db.query("insert into persons(id,organization_id,nom,prenom) values($1,$2,'Belin','Camille')", [personne, ORG]);
+    await db.query(`insert into baux(id,organization_id,lot_id,type,etat,loyer_hc,charges,charges_mode,date_debut,jour_echeance,locataire_principal,revision_irl,irl_trimestre,irl_valeur,loyers_suivis_depuis)
+      values($1,$2,$3,'meuble','actif',700,52.33,'forfait',$4,5,$5,true,$6,100,$7)`, [bail, ORG, lot, d.debut, personne, `T3 ${d.annee - 2}`, d.mois]);
+    await db.query("commit");
+    await page.goto(`/espace/${ORG}/baux/${bail}`);
+    const rappel = page.locator('a[href$="#revision-loyer"]');
+    await expect(async () => {
+      const replie = page.locator("details:not([open])").filter({ has: rappel }).locator("summary").first();
+      if (!(await rappel.isVisible()) && (await replie.count()) > 0) await replie.click({ timeout: 2_000 });
+      await expect(rappel).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+    await rappel.click();
+    const revision = page.locator("#revision-loyer");
+    const clause = page.getByRole("checkbox", { name: /Le bail signé prévoit aussi la révision du forfait de charges/ });
+    const formulaire = revision.locator("form").filter({ has: clause });
+    await expect(clause).toBeVisible();
+    await expect(clause).not.toBeChecked();
+    await revision.locator("#irl-nouv").fill("102");
+    await revision.locator("#irl-trim").selectOption("3");
+    await revision.locator("#irl-annee").fill(String(d.annee - 1));
+    await clause.check();
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await formulaire.screenshot({ path: info.outputPath(`forfait-${width}.png`), animations: "disabled", scale: "css" });
+    }
+    await revision.getByRole("button", { name: "Réviser le loyer", exact: true }).click();
+    await expect(revision.getByText(/Le forfait de charges a été révisé avec le même indice/)).toBeVisible();
+    expect((await db.query(`select rr.ancien_forfait::float8 avant,rr.nouveau_forfait::float8 apres,b.charges::float8 courant,b.loyer_hc::float8 loyer
+      from revisions_loyer rr join baux b on b.id=rr.bail_id where rr.bail_id=$1`, [bail])).rows).toEqual([
+      { avant: 52.33, apres: 53.38, courant: 53.38, loyer: 714 },
+    ]);
+    await expect(revision.getByRole("button", { name: "Lettre PDF" })).toBeVisible();
+  } finally {
+    try {
+      await db.query("rollback");
+      await db.query("begin");
+      await db.query("select public.tache_systeme()");
+      for (const [table, cle, id] of [["revisions_loyer", "bail_id", bail], ["baux", "id", bail], ["lots", "id", lot], ["biens", "id", bien], ["persons", "id", personne]])
+        await db.query(`delete from ${table} where ${cle}=$1`, [id]);
+      await db.query("commit");
+    } finally { await db.end(); }
   }
 });

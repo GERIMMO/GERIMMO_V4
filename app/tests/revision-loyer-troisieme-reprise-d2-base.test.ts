@@ -31,6 +31,7 @@ const NOM = `${CODE}_revision_loyer_troisieme_reprise_d2`;
 const SECONDE = "20261124150000_revision_loyer_seconde_reprise_d2";
 const REPRISE = "20261124130000_revision_loyer_reprise_d2";
 const LOT = "20261124100000_revision_loyer_delai_et_premier_terme";
+const FORFAIT = "20261203132000_revision_forfait_charges";
 const ORIGINE = "public.reviser_loyer(uuid,numeric,text,date)";
 const CINQ = "public.reviser_loyer(uuid,numeric,text,date,numeric)";
 const url = process.env.SUPABASE_DB_URL;
@@ -215,6 +216,72 @@ describe.skipIf(!url)("révision du loyer, troisième reprise du lot D2 (avec ba
     await db.query("insert into public.memberships(account_id,organization_id,role) values($1,$2,'proprietaire_direct')", [gerant, org]);
     bien = await id("insert into public.biens(organization_id,nom,type,address_line1,postal_code,city,zone_tendue) values($1,'Immeuble fictif','appartement','1 rue du Test','69001','Lyon',false) returning id", [org]);
     locataire = await id("insert into public.persons(organization_id,nom,prenom) values($1,'Fictif','Camille') returning id", [org]);
+  });
+
+  describe("révision du forfait confirmé dans le bail signé", () => {
+    const demande = "2025-11-02";
+    const appliquer = "select public.reviser_loyer_et_forfait($1,$2,102,'T2 2025',$3::date,$4)::float8 as loyer";
+    const lecture = "select loyer_hc::float8 loyer, charges::float8 charges from public.baux where id=$1";
+
+    it("applique le même rapport aux deux montants, à partir du premier futur terme et une seule fois", async () => {
+      await nousSommesLe("2025-10-25");
+      const b = await bail({ type: "meuble", charges_mode: "forfait", charges: 52.33, loyers_suivis_depuis: "2025-10-01" });
+      await appeler(b);
+      const octobre = "select id, montant_du::float8 du from public.appels_loyer where bail_id=$1 and periode='2025-10-01'";
+      const dejaAppele = await un(octobre, [b]);
+      expect(dejaAppele).toMatchObject({ du: 752.33 });
+      await nousSommesLe(demande);
+      await enGerant();
+      expect(await refus(appliquer, [org,b,demande,false])).toMatch(/Confirmez que le bail signé/);
+      expect(await un(appliquer, [org,b,demande,true])).toEqual({ loyer: 714 });
+      expect(await refus(appliquer, [org,b,demande,true])).toMatch(/déjà été révisé/);
+      await base();
+      expect(await un(lecture, [b])).toEqual({ loyer: 714, charges: 53.38 });
+      expect(await un(`select ancien_forfait::float8 avant,nouveau_forfait::float8 apres,premier_terme::text terme
+        from public.revisions_loyer where bail_id=$1`, [b])).toEqual({ avant: 52.33, apres: 53.38, terme: "2025-12-01" });
+      await nousSommesLe("2025-12-02");
+      await appeler(b);
+      expect(await un(octobre, [b])).toEqual(dejaAppele);
+      expect((await db.query(`select periode::text mois,loyer_hc::float8 loyer,charges::float8 charges,montant_du::float8 du
+        from public.appels_loyer where bail_id=$1 order by periode`,[b])).rows).toEqual([
+        { mois: "2025-10-01", loyer: 700, charges: 52.33, du: 752.33 },
+        { mois: "2025-11-01", loyer: 700, charges: 52.33, du: 752.33 },
+        { mois: "2025-12-01", loyer: 714, charges: 53.38, du: 767.38 },
+      ]);
+      expect(await refus(lire(`supabase/retours-arriere/${FORFAIT}.retour.sql`))).toMatch(/Des forfaits révisés sont déjà enregistrés/);
+      expect(await un(lecture, [b])).toEqual({ loyer: 714, charges: 53.38 });
+    });
+
+    it("garde la provision au même montant et ne change aucun terme si le bail se termine avant la révision du forfait", async () => {
+      await nousSommesLe(demande);
+      const provision = await bail({ type: "meuble", charges_mode: "provision" });
+      const futurTermeAbsent = await bail({ type: "meuble", charges_mode: "forfait", date_fin: "2025-11-20" });
+      await enGerant();
+      expect(await refus(appliquer, [org,provision,demande,true])).toMatch(/ne permet pas de réviser un forfait/);
+      expect(await refus(appliquer, [org,futurTermeAbsent,demande,true])).toMatch(/se termine avant le premier terme/);
+      await base();
+      expect(await revisions(futurTermeAbsent)).toEqual([]);
+      expect(await un(lecture, [futurTermeAbsent])).toEqual({ loyer: 700, charges: 50 });
+      expect(await reviser(provision, 102, "T2 2025", demande)).toBe(714);
+      expect(await un(lecture, [provision])).toEqual({ loyer: 714, charges: 50 });
+    });
+
+    it("rend le schéma précédent puis rejoue la migration, avec un seul manifeste et sans droit anonyme", async () => {
+      const retourForfait = lire(`supabase/retours-arriere/${FORFAIT}.retour.sql`);
+      const empreinte = await etat();
+      const signature = "public.reviser_loyer_et_forfait(uuid,uuid,numeric,text,date,boolean,numeric)";
+      expect(lire("e2e/local/ordre-migrations.txt").trim().split(/\r?\n/).filter((l) => l === `${FORFAIT}.sql`)).toHaveLength(1);
+      expect((await un("select has_function_privilege('anon',$1,'execute') permis", [signature])).permis).toBe(false);
+      expect((await un("select has_function_privilege('service_role',$1,'execute') permis", [signature])).permis).toBe(false);
+      await db.query(`insert into supabase_migrations.schema_migrations(version,name) values('20261203132000','revision_forfait_charges') on conflict do nothing`);
+      await db.query(retourForfait);
+      await db.query(retourForfait);
+      expect((await un("select to_regprocedure($1) is null absente", [signature])).absente).toBe(true);
+      expect((await un("select count(*)::int n from supabase_migrations.schema_migrations where version='20261203132000'")).n).toBe(0);
+      await db.query(lire(`supabase/migrations/${FORFAIT}.sql`));
+      await db.query(lire(`supabase/migrations/${FORFAIT}.sql`));
+      expect(await etat()).toEqual(empreinte);
+    });
   });
 
   describe("point 1 — l'indice de la révision suivante est refusé, quel que soit le décalage entre l'indice et le début du bail", () => {
@@ -536,7 +603,7 @@ describe.skipIf(!url)("révision du loyer, troisième reprise du lot D2 (avec ba
       const b = await bail({ date_debut: "2024-01-01", irl_trimestre: "T3 2023", irl_valeur: 141.03 });
       await appeler(b);
       await reviser(b, 144.51, "T3 2024", "2025-10-28");
-      const compter = async () => un("select (select count(*)::int from public.revisions_loyer where bail_id=$1) revisions, (select count(*)::int from public.appels_loyer where bail_id=$1) appels, (select md5(string_agg(a::text,'|' order by periode)) from public.appels_loyer a where bail_id=$1) empreinte, (select md5(string_agg(r::text,'|' order by date_effet)) from public.revisions_loyer r where bail_id=$1) empreinte_revisions, (select md5(x::text) from public.baux x where id=$1) empreinte_bail", [b]);
+      const compter = async () => un("select (select count(*)::int from public.revisions_loyer where bail_id=$1) revisions, (select count(*)::int from public.appels_loyer where bail_id=$1) appels, (select md5(string_agg(a::text,'|' order by periode)) from public.appels_loyer a where bail_id=$1) empreinte, (select md5(string_agg(jsonb_strip_nulls(to_jsonb(r))::text,'|' order by date_effet)) from public.revisions_loyer r where bail_id=$1) empreinte_revisions, (select md5(x::text) from public.baux x where id=$1) empreinte_bail", [b]);
       const donnees = await compter();
       const migre = await etat();
       await db.query("insert into supabase_migrations.schema_migrations(version,name) values($1,'revision_loyer_troisieme_reprise_d2') on conflict do nothing", [CODE]);
@@ -560,7 +627,7 @@ describe.skipIf(!url)("révision du loyer, troisième reprise du lot D2 (avec ba
 
       // 2. L'ordre complet du LISEZ-MOI : après celui-ci, les retours des trois migrations précédentes passent sans refus.
       await db.query("savepoint chaine");
-      for (const nom of [SECONDE, REPRISE, LOT]) await db.query(lire(`supabase/retours-arriere/${nom}.retour.sql`));
+      for (const nom of [FORFAIT, SECONDE, REPRISE, LOT]) await db.query(lire(`supabase/retours-arriere/${nom}.retour.sql`));
       const def0 = await definition();
       expect(def0).not.toMatch(/Décision Q23|Reprise du lot D2|Seconde reprise|Troisième reprise|v_premier_terme|v_irl_precedent/);
       expect((await un("select to_regprocedure($1) is null as absente", [CINQ])).absente).toBe(true);
@@ -572,7 +639,7 @@ describe.skipIf(!url)("révision du loyer, troisième reprise du lot D2 (avec ba
       await db.query(retour());
       expect(await etat()).toEqual(auPlusLoin);
       // Les quatre migrations rejouées dans l'ordre du manifeste : l'état migré revient, à l'octet.
-      for (const nom of [LOT, REPRISE, SECONDE, NOM]) await db.query(lire(`supabase/migrations/${nom}.sql`));
+      for (const nom of [LOT, REPRISE, SECONDE, NOM, FORFAIT]) await db.query(lire(`supabase/migrations/${nom}.sql`));
       expect(await etat()).toEqual(migre);
       expect(await compter()).toEqual(donnees);
       await db.query("rollback to savepoint chaine");

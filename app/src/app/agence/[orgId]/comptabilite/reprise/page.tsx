@@ -32,7 +32,7 @@ export default async function PageRepriseComptable(
 
   // Ce qui a déjà été repris : une bascule est définitive, et la page doit le
   // dire avant qu'on en lance une seconde.
-  const { data: reprises } = await supabase
+  const { data: reprises, error: erreurHistorique } = await supabase
     .from("reprises_portefeuille")
     .select("id, statut, date_bascule, tresorerie_annoncee, basculee_le, totaux")
     .eq("organization_id", orgId)
@@ -50,6 +50,10 @@ export default async function PageRepriseComptable(
   // rechargement. Il n'y en a jamais qu'une à la fois, et c'est la plus récente (`ouvrir_reprise`).
   const ouverte = passees.find((r) => r.statut === "en_cours" || r.statut === "controle");
   const dateReprise = basculee ? basculee.basculee_le ?? basculee.date_bascule : null;
+  // Audit du 02/12/2026 (PA-ERREUR-05) : un historique ILLISIBLE n'est pas un historique vide. Sans lui, la page ne sait
+  // ni si une balance a déjà basculé (une bascule est définitive), ni si un contrôle est ouvert : elle le dit, ne propose
+  // aucun geste sur cette foi, et offre de relire. La lecture revenue, la reprise existante réapparaît telle quelle.
+  const historiqueIllisible = Boolean(erreurHistorique);
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-7">
@@ -69,7 +73,9 @@ export default async function PageRepriseComptable(
           <TitreEcran rubrique="finances">Reprendre mes comptes</TitreEcran>
           <span className="mono-discret">
             Balance d&apos;ouverture ·{" "}
-            {dateReprise ? `reprise le ${formaterDate(dateReprise)}` : "aucune reprise"}
+            {historiqueIllisible
+              ? "historique indisponible"
+              : dateReprise ? `reprise le ${formaterDate(dateReprise)}` : "aucune reprise"}
           </span>
         </div>
         {/* « de Agence Alpha » : le nom s'insérait sans élision. La phrase le
@@ -81,6 +87,22 @@ export default async function PageRepriseComptable(
           solde, et le compte doit tomber juste.
         </p>
       </div>
+
+      {historiqueIllisible && (
+        <div role="alert" className="err">
+          <p className="font-medium">L’historique de vos reprises n’a pas pu être lu.</p>
+          <p className="mt-1">
+            Ce n’est pas une première reprise : c’est la lecture qui a échoué. Une balance a peut-être déjà basculé, ou un
+            contrôle est peut-être en cours — le contrôle et la bascule restent fermés tant que l’historique n’est pas lu.
+          </p>
+          <Link
+            href={`${base}/comptabilite/reprise`}
+            className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+          >
+            Réessayer
+          </Link>
+        </div>
+      )}
 
       {basculee && (
         <p role="status" className="loc-carte text-sm">
@@ -163,14 +185,18 @@ export default async function PageRepriseComptable(
           le détail justifie. La bascule ne s&apos;ouvre qu&apos;à écart nul : quand le
           total annoncé est égal au total du détail.
         </p>
-        <FormulaireReprise
+        {historiqueIllisible ? (
+          <p className="text-sm text-muted-foreground">
+            Le contrôle et la bascule s’ouvriront quand l’historique de vos reprises aura pu être lu.
+          </p>
+        ) : <FormulaireReprise
           orgId={orgId}
           ouverte={ouverte ? {
             id: ouverte.id,
             dateBascule: ouverte.date_bascule ? ouverte.date_bascule.slice(0, 10) : null,
             tresorerie: ouverte.tresorerie_annoncee === null ? null : Number(ouverte.tresorerie_annoncee),
           } : null}
-        />
+        />}
       </section>
 
       {/* Les conséquences les plus lourdes de la reprise ne sont pas des

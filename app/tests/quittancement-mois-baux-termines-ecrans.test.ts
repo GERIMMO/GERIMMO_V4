@@ -163,13 +163,13 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
     }
     // Aucun bouton d'envoi groupé pour ce seul reçu.
     expect(seule).not.toMatch(/<form|<button/);
-    expect(texteDe(seule)).not.toMatch(/Envoyer \d/);
+    expect(texteDe(seule)).not.toContain("Préparer l’envoi");
     // Avec une quittance à envoyer sur une autre ligne, le bouton ne compte que celle-là.
     const avec = texteDe(tableau([repris(recu), ligne(AUTRE, "appel-paye", "Petit Anne", 500, 500, "paye", { quittance_id: "q-1", est_quittance: true })]));
-    expect(avec).toContain("Envoyer 1 quittance");
-    expect(avec).not.toMatch(/Envoyer \d+ (?:quittances? et \d+ )?reçu/);
+    expect(avec).toContain("Préparer l’envoi · 1 quittance");
+    expect(avec).not.toMatch(/Préparer l’envoi · \d+ (?:quittances? et \d+ )?reçu/);
     // Témoin : le même reçu, sur un terme encore « partiel », appelle bien l'envoi groupé.
-    expect(texteDe(tableau([{ ...repris(recu), statut: "partiel" }]))).toContain("Envoyer 1 reçu");
+    expect(texteDe(tableau([{ ...repris(recu), statut: "partiel" }]))).toContain("Préparer l’envoi · 1 reçu");
   });
 
   it("chez le propriétaire : « Écart avant décompte » au lieu de « Reste dû », comme sur la fiche du bail", () => {

@@ -12,13 +12,8 @@ import { cleQuittance } from "@/lib/cles-idempotence-courriels";
 import { envoyerEmail } from "@/lib/email";
 import { verifierAccordQuittance } from "@/lib/accord-quittance";
 import { corpsQuittance, sujetQuittance } from "@/lib/quittance-email";
-import {
-  assemblerQuittanceDelivree,
-  chargerQuittanceDocument,
-  manquantsQuittance,
-  motifQuittanceIncomplete,
-  parties,
-} from "@/lib/quittance-conforme";
+import { MESSAGE_QUITTANCE_MODIFIEE, preparerQuittancePourEnvoi } from "@/lib/preparer-envoi-quittance";
+import { RefusContexteCourriel } from "@/lib/finalisation-courriels";
 import { aujourdhuiParis, eur, moisEnFrancais } from "@/lib/ged";
 import { avertissementExerciceAncien, avertissementExerciceNonTermine, etatDecompteSortie, exerciceDePlusDeTroisAns, exerciceNonTermine, messageSoldeNonAppele, type EtatDecompteSortie } from "@/lib/baux";
 import { valeursDuFormulaire } from "@/lib/formulaires";
@@ -31,7 +26,6 @@ import {
 } from "@/lib/saisie-montant";
 import { emettreRecusQuittances, libelleEmission } from "@/lib/quittances";
 import { compteRenduEncaissement, type EtatAppel } from "@/lib/imputation";
-import { adresseDeRetour, MESSAGE_SITE_NON_CONFIGURE } from "@/lib/site";
 import { estRejeuCleEnvoi, lireCleEnvoi, messageDejaEnregistre } from "@/lib/cle-envoi";
 import { lirePlanApurementDuBail } from "@/lib/rappels-loyers";
 import { relanceRefuseeSousPlan } from "@/lib/paliers-reception-loyer";
@@ -61,106 +55,56 @@ export async function envoyerQuittance(
   bailId: string,
   quittanceId: string,
   quittanceAttendue?: boolean,
-): Promise<EtatLoyers & { envoyeLe?: string; dateNonConsignee?: boolean }> {
+  empreinteAttendue?: string,
+): Promise<EtatLoyers & { envoyeLe?: string; dateNonConsignee?: boolean; lotModifie?: boolean; envoiInterrompu?: boolean }> {
   const { supabase, user } = await verifierGerant(orgId, { geste: "envoi_quittance", cible: bailId });
-  if (!user) return { erreur: "Accès refusé." };
+  const envoiGroupe = empreinteAttendue !== undefined;
+  if (!user) return envoiGroupe
+    ? { erreur: "Accès à l’envoi indisponible. Reconnectez-vous ou vérifiez vos droits.", envoiInterrompu: true }
+    : { erreur: "Accès refusé." };
 
-  // Les identifiants reçus peuvent être incohérents, même si les boutons
-  // habituels transmettent le bon trio. La lecture respecte la RLS et lie
-  // le document au bail dont on va chercher le destinataire.
-  const { data: document, error: erreurDocument } = await supabase
-    .from("quittances")
-    .select("id,est_quittance,email_envoye_at")
-    .eq("id", quittanceId)
-    .eq("bail_id", bailId)
-    .eq("organization_id", orgId)
-    .maybeSingle();
-  if (erreurDocument)
-    return { erreur: "Impossible de vérifier le document à envoyer. Réessayez." };
-  if (!document)
-    return { erreur: "Ce document est introuvable ou inaccessible pour ce bail." };
-
-  if (quittanceAttendue !== undefined && document.est_quittance !== quittanceAttendue)
-    return { erreur: "Le document a changé. Vérifiez le solde du loyer." };
-  if (document.email_envoye_at)
-    return { succes: "L’envoi est déjà enregistré.", envoyeLe: document.email_envoye_at };
-
-  const { data: bail } = await supabase
-    .from("baux")
-    .select("locataire_principal")
-    .eq("id", bailId)
-    .eq("organization_id", orgId)
-    .maybeSingle();
-  const { data: loc } = bail?.locataire_principal
-    ? await supabase.from("persons").select("email, nom, prenom").eq("id", bail.locataire_principal).maybeSingle()
-    : { data: null };
-  if (!loc?.email) return { erreur: "Le locataire n'a pas d'email renseigné." };
-  const accord = await supabase.rpc("quittance_envoi_autorise", { p_org: orgId, p_bail: bailId });
-  if (accord.error) return { erreur: "L’accord du locataire pour l’envoi électronique ne peut pas être vérifié. Aucun envoi effectué." };
-  if (accord.data !== true) return { erreur: "Le locataire n’a pas accepté les quittances électroniques. Il peut choisir ce mode dans ses documents ; en attendant, remettez-lui un exemplaire papier." };
-
-  const { data, error: erreurDetail } = await supabase.rpc("quittance_detail", { p_quittance: quittanceId });
-  if (erreurDetail)
-    return { erreur: "Impossible de lire le document à envoyer. Réessayez." };
-  const q = ((data ?? []) as {
-    emetteur: string;
-    periode: string;
-    loyer_hc: number;
-    charges: number;
-    montant: number;
-    est_quittance: boolean;
-  }[])[0];
-  if (!q) return { erreur: "Document de paiement introuvable." };
-
-  // La même barrière que le PDF (audit du 27/09, [[Quittance conforme]]) :
-  // le lien de l'e-mail ouvre le document conforme ; s'il lui manque
-  // l'identité ou l'adresse de l'émetteur, on ne l'envoie pas — on dit quoi
-  // compléter.
-  const conforme = await chargerQuittanceDocument(supabase, quittanceId);
-  if (!conforme) return { erreur: "Impossible de lire le document à envoyer. Réessayez." };
-  if (quittanceAttendue !== undefined && (q.est_quittance !== quittanceAttendue || conforme.est_quittance !== quittanceAttendue || Number(q.montant) !== Number(conforme.montant)))
-    return { erreur: "Le document a changé. Vérifiez le solde du loyer." };
-  const manquants = manquantsQuittance(assemblerQuittanceDelivree(conforme));
-  if (manquants.length > 0) return { erreur: motifQuittanceIncomplete(manquants, q.est_quittance) };
-  const libelleEnvoi = q.est_quittance ? "Quittance envoyée" : "Reçu de paiement partiel envoyé";
-
-  // Audit du 30/09 (B4) : sans adresse configurée, le lien de la quittance
-  // serait relatif — mort dans un e-mail. On ne l'envoie pas, on dit quoi
-  // configurer.
-  const origine = adresseDeRetour();
-  if (!origine) return { erreur: MESSAGE_SITE_NON_CONFIGURE };
-  // Le corps vit dans lib/quittance-email : la tâche planifiée envoie le même
-  // document, et deux mises en forme pour une même quittance ne s'expliquent
-  // pas au locataire qui la conserve.
-  const message = {
-    estQuittance: q.est_quittance,
-    periode: q.periode,
-    loyerHc: q.loyer_hc,
-    charges: q.charges,
-    montant: q.montant,
-    // Chez un propriétaire direct, le bailleur signe : pas le nom du « parc ».
-    emetteur: parties(conforme).emetteur ?? q.emetteur,
-    prenom: loc.prenom,
-    lien: `${origine}/quittance/${quittanceId}`,
-  };
+  const verifier = () => preparerQuittancePourEnvoi(supabase, orgId, bailId, quittanceId, quittanceAttendue, envoiGroupe);
+  const preparation = await verifier();
+  if (envoiGroupe && "erreur" in preparation && preparation.indisponible) return { erreur: preparation.erreur, envoiInterrompu: true };
+  if (empreinteAttendue !== undefined && (!("empreinte" in preparation) || preparation.empreinte !== empreinteAttendue)) {
+    return { erreur: MESSAGE_QUITTANCE_MODIFIEE, lotModifie: true };
+  }
+  if ("erreur" in preparation) return { erreur: preparation.erreur };
+  if ("envoyeLe" in preparation) return { succes: "L’envoi est déjà enregistré.", envoyeLe: preparation.envoyeLe };
+  const { message, email } = preparation;
+  const libelleEnvoi = message.estQuittance ? "Quittance envoyée" : "Reçu de paiement partiel envoyé";
   const html = corpsQuittance(message);
 
   // La même clé que la tâche d'envoi (D47) : si l'e-mail est accepté mais que sa
   // mémorisation échoue, un second clic ne le double pas, et la tâche qui
   // reprendrait la quittance non marquée non plus — tant que le service retient
   // la clé (24 h, voir lib/email.ts).
+  let controleIndisponible = false;
   const envoi = await envoyerEmail({
-    contexteMetier: {type:"quittance",acteur:user.id,id:quittanceId,montant:Number(q.montant),est_quittance:q.est_quittance},
-    avantEnvoi: () => verifierAccordQuittance(supabase, orgId, bailId, loc.email),
+    contexteMetier: {type:"quittance",acteur:user.id,id:quittanceId,montant:Number(message.montant),est_quittance:message.estQuittance},
+    ...(empreinteAttendue !== undefined ? {
+      avantReservation: async () => {
+        const derniereLecture = await verifier();
+        if ("erreur" in derniereLecture && derniereLecture.indisponible) {
+          controleIndisponible = true;
+          throw new RefusContexteCourriel(derniereLecture.erreur);
+        }
+        if (!("empreinte" in derniereLecture) || derniereLecture.empreinte !== empreinteAttendue) {
+          throw new RefusContexteCourriel(MESSAGE_QUITTANCE_MODIFIEE);
+        }
+      },
+    } : {}),
+    avantEnvoi: async () => { await verifierAccordQuittance(supabase, orgId, bailId, email); },
     organisation: { db: supabase, id: orgId },
-    to: loc.email,
-    cleIdempotence: cleQuittance({ quittanceId, estQuittance: q.est_quittance, montant: q.montant, destinataire: loc.email }),
+    to: email,
+    cleIdempotence: cleQuittance({ quittanceId, estQuittance: message.estQuittance, montant: message.montant, destinataire: email }),
     subject: sujetQuittance(message),
     html,
   });
   if (envoi.erreur) {
     console.error("[quittance email] échec:", envoi.erreur);
-    return { erreur: envoi.erreur };
+    if (envoi.erreur === MESSAGE_QUITTANCE_MODIFIEE) return { erreur: envoi.erreur, lotModifie: true };
+    return { erreur: envoi.erreur, ...(controleIndisponible ? { envoiInterrompu: true } : {}) };
   }
 
   if(envoi.finalisationEnAttente)return {succes:"Envoi accepté par le prestataire. Enregistrement métier en attente de vérification ; ne renvoyez pas le document."};
@@ -170,20 +114,20 @@ export async function envoyerQuittance(
   const envoyeLe = new Date().toISOString();
   const miseAJour = await supabase.from("quittances").update({ email_envoye_at: envoyeLe })
     .eq("organization_id", orgId).eq("bail_id", bailId).eq("id", quittanceId)
-    .eq("est_quittance", q.est_quittance).eq("montant", q.montant)
+    .eq("est_quittance", message.estQuittance).eq("montant", message.montant)
     .is("email_envoye_at", null).select("email_envoye_at").maybeSingle();
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   if (miseAJour.data?.email_envoye_at)
-    return { succes: `${libelleEnvoi} à ${loc.email}.`, envoyeLe: miseAJour.data.email_envoye_at };
+    return { succes: `${libelleEnvoi} à ${email}.`, envoyeLe: miseAJour.data.email_envoye_at };
   if (!miseAJour.error) {
     const { data: deja } = await supabase.from("quittances").select("email_envoye_at")
       .eq("organization_id", orgId).eq("bail_id", bailId).eq("id", quittanceId)
-      .eq("est_quittance", q.est_quittance).eq("montant", q.montant).maybeSingle();
+      .eq("est_quittance", message.estQuittance).eq("montant", message.montant).maybeSingle();
     if (deja?.email_envoye_at) return { succes: libelleEnvoi, envoyeLe: deja.email_envoye_at };
   }
   return {
     envoyeLe, dateNonConsignee: true,
-    succes: `${libelleEnvoi} à ${loc.email}, mais l'envoi n'a pas pu être mémorisé — le bouton peut réapparaître.`,
+    succes: `${libelleEnvoi} à ${email}, mais l'envoi n'a pas pu être mémorisé — le bouton peut réapparaître.`,
   };
 }
 

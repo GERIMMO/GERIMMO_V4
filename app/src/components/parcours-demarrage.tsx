@@ -48,6 +48,7 @@ const LIBELLES_PROPRIETAIRE: Record<string, { titre: string; geste: string }> = 
   ...LIBELLES,
   lot_pret: { titre: "Préparation du logement", geste: "Compléter le logement" },
 };
+const ORDRE_ETAPES = new Map(Object.keys(LIBELLES).map((etape, ordre) => [etape, ordre]));
 
 // `base` : « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27).
 function lien(base: string, e: Etape): string {
@@ -112,7 +113,8 @@ export async function ParcoursDemarrage({
   };
   const proposerAutomatique = !automatiqueProposeAilleurs && toutManuel(envois);
 
-  const etapes = (data ?? []) as Etape[];
+  const etapes = ((data ?? []) as Etape[]).toSorted((a, b) =>
+    (ORDRE_ETAPES.get(a.etape) ?? ORDRE_ETAPES.size) - (ORDRE_ETAPES.get(b.etape) ?? ORDRE_ETAPES.size));
   if (etapes.length === 0 || etapes.every((e) => e.faite)) return null;
 
   const faites = etapes.filter((e) => e.faite).length;

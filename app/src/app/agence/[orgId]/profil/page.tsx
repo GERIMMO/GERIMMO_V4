@@ -16,7 +16,8 @@ import {
 } from "@/lib/parrainage";
 import { eur } from "@/lib/ged";
 import { adresseDuSite } from "@/lib/site";
-import { baseEspace } from "@/lib/racine-espace";
+import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { lienRetourBailApresPersonne, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
 
 export const metadata = { title: "Profil — Gerimmo" };
 
@@ -29,7 +30,8 @@ export const metadata = { title: "Profil — Gerimmo" };
 // les cas, et distingue les deux causes.
 export default async function PageProfil(props: PageProps<"/agence/[orgId]/profil">) {
   const { orgId } = await props.params;
-  const { retour } = await props.searchParams;
+  const recherche = await props.searchParams;
+  const { retour } = recherche;
   const { supabase, role, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
@@ -61,6 +63,8 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
       </main>
     );
   }
+  const bailRetour = await lireBailBrouillonDeRetour(supabase, orgId, recherche);
+  const retourAuBail = bailRetour ? lienRetourBailApresPersonne(orgId, bailRetour.bailId, bailRetour.etape, null, racineEspace(estProprietaire)) : null;
 
   // Audit palier 1 (P1-08) : l'accord pour l'avis d'échéance et la relance automatique n'est demandé que si le
   // superviseur a ouvert l'envoi. Illisible ou fermé : « envoi suspendu », comme avant.
@@ -146,6 +150,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         <p>Complétez et enregistrez votre profil pour reprendre l’ajout de votre logement.</p>
         <Link href={`${base}/parc/nouveau`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline">Reprendre la création du lot →</Link>
       </div>}
+      {retourAuBail && <Link href={retourAuBail} className="inline-flex min-h-11 items-center font-semibold underline">Revenir au bail</Link>}
       <div className={estProprietaire ? "space-y-4" : "loc-carte"}>
         {!estProprietaire && <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Identité</h2>

@@ -104,6 +104,14 @@ describe("le guide de démarrage", () => {
     expect(await rendre(true, true)).not.toContain("Votre locataire est déjà en place ?");
     expect(await rendre(false, false)).not.toContain("Votre locataire est déjà en place ?");
   });
+
+  it("propose le locataire avant le bail même si les deux lignes de la base arrivent dans l’ordre inverse", async () => {
+    const base = supabase(true);
+    base.rpc = async () => ({ data: etapes(true).reverse(), error: null });
+    const html = renderToStaticMarkup((await ParcoursDemarrage({ supabase: base as never, orgId: "org", estProprietaire: true }))!);
+    expect(html).toMatch(/Prochaine étape : <strong>Un locataire<\/strong>/);
+    expect(html.indexOf("Un locataire")).toBeLessThan(html.indexOf("Le bail"));
+  });
 });
 
 describe("l'action de dépôt lit les blocages du bail, et ceux du lot seulement à défaut", () => {

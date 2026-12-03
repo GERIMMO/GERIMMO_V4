@@ -1,15 +1,38 @@
 // Audit « concurrent hostile » du 01/12/2026 : la fiche créée dans « Personnes » depuis un bail en préparation revient à
 // l'étape du bail d'où l'on est parti, la personne proposée ; sans contexte, la fin de la création propose une suite.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   choixPourPersonneProposee, lienCreationPersonneDepuisBail, lienRetourBailApresPersonne, lirePersonneProposee,
-  lireRetourBailPersonne, suiteCreationPersonne,
+  joindreRetourBail, lireBailBrouillonDeRetour, lireRetourBailPersonne, suiteCreationPersonne,
 } from "@/lib/retour-bail-personne";
 import { indexEtapeBail } from "@/lib/champs-etape-bail";
 
 const BAIL = "6f1c1f3e-2a4b-4c5d-8e9f-0a1b2c3d4e5f";
 const PERSONNE = "11111111-2222-4333-8444-555555555555";
 const LOT = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+
+describe("retour au bail depuis le profil ou le justificatif d’une société", () => {
+  it.each([`/espace/org/profil`, `/espace/org/personnes/${PERSONNE}#pieces`])("transmet le bail et conserve l’ancre de %s", (destination) => {
+    const href = new URL(joindreRetourBail(destination, BAIL), "http://localhost");
+    expect(href.searchParams.get("retourBail")).toBe(BAIL);
+    expect(href.searchParams.get("retourEtape")).toBe("2");
+    expect(`${href.pathname}${href.hash}`).toBe(destination);
+  });
+
+  it("ne propose le retour qu’après lecture du brouillon par l’utilisateur dans son espace", async () => {
+    const maybeSingle = vi.fn().mockResolvedValueOnce({ data: { id: BAIL, lot_id: LOT }, error: null })
+      .mockResolvedValueOnce({ data: null, error: null });
+    const eq = vi.fn<(colonne: string, valeur: string) => unknown>();
+    eq.mockImplementation(() => ({ eq, maybeSingle }));
+    const db = { from: vi.fn(() => ({ select: () => ({ eq }) })) };
+    const lire = (id: string) => lireBailBrouillonDeRetour(db as never, "org", { retourBail: id, retourEtape: "2" });
+    expect(await lire(BAIL)).toEqual({ bailId: BAIL, etape: 2, lotId: LOT });
+    expect(eq.mock.calls).toEqual([["id", BAIL], ["organization_id", "org"], ["etat", "brouillon"]]);
+    expect(await lire(BAIL)).toBeNull();
+    expect(await lire("https://exemple.invalid")).toBeNull();
+    expect(db.from).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("aller-retour entre le bail et la création d'une fiche", () => {
   it("le lien de création porte le bail, l'étape et le rôle, et ouvre le formulaire", () => {

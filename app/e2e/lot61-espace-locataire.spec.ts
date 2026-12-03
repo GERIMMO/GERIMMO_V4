@@ -134,9 +134,9 @@ for (const type of ["agence", "proprietaire_direct"] as const) {
       await expect(ecran.getByText("Document en préparation")).toHaveCount(0);
       await expect(phrase).toHaveCount(1);
       await expect(phrase).toHaveAttribute("data-phrase-quittance", "en-preparation");
-      await expect(phrase).toContainText(`votre quittance sera disponible ici dès que votre ${qui} aura complété les informations obligatoires du document`);
+      await expect(phrase).toContainText(`Votre ${qui} doit compléter les informations du document pour que la quittance soit disponible après paiement intégral.`);
       await expect(phrase).not.toContainText("rien à demander");
-      await expect(phrase.getByRole("link", { name: `écrire à mon ${qui}` })).toHaveAttribute("href", `/locataire/${espace.org}/contact`);
+      await expect(phrase.getByRole("link", { name: `Écrire à mon ${qui}`, exact: true })).toHaveAttribute("href", `/locataire/${espace.org}/contact`);
       await expect(ecran.locator("h1")).toHaveCount(1);
       expect(await debordementHorizontal(ecran)).toBeLessThanOrEqual(1);
 
@@ -145,8 +145,8 @@ for (const type of ["agence", "proprietaire_direct"] as const) {
       await ecran.goto(loyers);
       await expect(phrase).toHaveCount(1);
       await expect(phrase).toHaveAttribute("data-phrase-quittance", "disponible");
-      await expect(phrase).toHaveText(/Après paiement intégral, votre quittance est établie et disponible ici — rien à demander\./);
-      await expect(phrase).not.toContainText("aura complété les informations obligatoires");
+      await expect(phrase).toContainText("Votre quittance apparaît dans l’historique après paiement intégral.");
+      await expect(phrase).not.toContainText("doit compléter les informations");
       await ecran.context().close();
     } finally {
       await db.end();
@@ -184,6 +184,59 @@ test("reprise M1 — ancien locataire (bail terminé, adhésion inactive) : /com
   }
 });
 
+test("Mes paiements : le solde de l’échéance mène au reçu du paiement enregistré", async ({ page, browser }, info) => {
+  test.setTimeout(120_000);
+  const db = await base();
+  try {
+    const espace = await creerEspaceLot61(db, "proprietaire_direct", true);
+    const locataire = await creerLocataireLot61(db, espace, "actif");
+    const { rows: [terme] } = await db.query<{ date_echeance: string }>(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
+      select $1,$2,debut,600,100,700,debut
+      from (select (date_trunc('month',public.aujourdhui_paris()) - interval '1 month')::date as debut) mois
+      returning date_echeance::text`, [espace.org, locataire.bail]);
+    await db.query(`insert into encaissements(organization_id,bail_id,montant,date_paiement,mode)
+      values($1,$2,300,public.aujourdhui_paris(),'virement')`, [espace.org, locataire.bail]);
+    const { rows: recus } = await db.query("select est_quittance, montant::int from quittances where bail_id=$1", [locataire.bail]);
+    expect(recus).toEqual([{ est_quittance: false, montant: 300 }]);
+
+    const loyers = `/locataire/${espace.org}/loyers`;
+    const ecran = await ouvrir(browser, page, locataire, loyers);
+    try {
+      const situation = ecran.getByRole("region", { name: "Reste à payer", exact: true });
+      await expect(situation.getByText(/Échu le/)).toBeVisible();
+      const echeance = situation.locator("time");
+      await expect(echeance).toHaveAttribute("datetime", terme.date_echeance);
+      await expect(echeance).toHaveText(/^1ᵉʳ /);
+      await expect(situation.getByText(/^400,00\s€$/)).toBeVisible();
+      await expect(situation.locator("dl")).toHaveText(/Loyer et charges700,00\s€.*Paiements enregistrés300,00\s€/);
+      await expect(situation.getByText(/dont 600,00\s€ de loyer et 100,00\s€ de provision de charges/)).toBeVisible();
+      for (const width of [390, 768, 1440]) {
+        await ecran.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+        expect(await debordementHorizontal(ecran)).toBeLessThanOrEqual(1);
+        await ecran.screenshot({ path: info.outputPath(`mes-paiements-${width}.png`), animations: "disabled", scale: "css" });
+      }
+      await situation.getByRole("link", { name: "Voir l’historique des paiements", exact: true }).click();
+      await expect(ecran).toHaveURL(/#historique-loyers$/);
+      await expect(ecran.getByRole("heading", { name: "Historique des loyers", exact: true })).toBeVisible();
+      await situation.getByRole("link", { name: "Ouvrir mon reçu", exact: true }).click();
+      await expect(ecran.getByRole("heading", { name: /Reçu de paiement partiel/ })).toBeVisible();
+      await expect(ecran.frameLocator("iframe[srcdoc]").locator("body")).toContainText(/300,00\s€|300,00 euros/);
+
+      await reglerAdresseEspaceLot61(db, espace.org, false);
+      await ecran.setViewportSize({ width: 390, height: 844 });
+      await ecran.goto(loyers);
+      await expect(situation.getByText(/^400,00\s€$/)).toBeVisible();
+      await expect(situation.getByRole("link", { name: "Ouvrir mon reçu", exact: true })).toHaveCount(0);
+      await expect(situation.getByRole("link", { name: "Écrire à mon bailleur", exact: true })).toHaveAttribute("href", `/locataire/${espace.org}/contact`);
+      await ecran.screenshot({ path: info.outputPath("mes-paiements-recu-en-preparation-390.png"), animations: "disabled", scale: "css" });
+    } finally {
+      await ecran.context().close();
+    }
+  } finally {
+    await db.end();
+  }
+});
+
 test("reprise M3/M5 — terme pas encore échu payé en partie ; le colocataire non déclarant lit « Pour la demande »", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const db = await base();
@@ -198,8 +251,12 @@ test("reprise M3/M5 — terme pas encore échu payé en partie ; le colocataire 
 
     const chezLePrincipal = await ouvrir(browser, page, principal, `/locataire/${espace.org}/loyers`);
     await expect(chezLePrincipal.getByRole("heading", { level: 1, name: "Mes paiements" })).toBeVisible();
-    await expect(chezLePrincipal.getByText(/Il reste 440,00\s€ à régler sur vos loyers et charges appelés\./)).toBeVisible();
-    await expect(chezLePrincipal.getByText("loyers échus")).toHaveCount(0);
+    const prochainLoyer = chezLePrincipal.getByRole("region", { name: "Prochain loyer" });
+    await expect(prochainLoyer.getByText(/440,00\s€/, { exact: true })).toBeVisible();
+    await expect(prochainLoyer.locator("time")).toBeVisible();
+    await expect(prochainLoyer.getByText(/À régler le/)).toBeVisible();
+    await expect(prochainLoyer.getByText(/Échu le|Total à régler à ce jour/)).toHaveCount(0);
+    await expect(chezLePrincipal.getByText("Paiement partiel · à venir", { exact: true })).toBeVisible();
     await expect(chezLePrincipal.getByRole("button", { name: "Demander un plan de paiement" })).toHaveCount(0);
     // Témoin : le déclarant lit « Pour votre demande ».
     await chezLePrincipal.goto(`/locataire/${espace.org}/demandes`);

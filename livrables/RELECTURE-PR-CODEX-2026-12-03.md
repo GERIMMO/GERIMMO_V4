@@ -118,6 +118,12 @@ migrations), la #406 est à rebaser, et chaque passage de CI dure 45 minutes. Il
 les corrections mineures dans **une seule PR**, puis de fermer les 12 PR de Codex comme incluses. Fusion et
 publication des trois migrations restent soumises à la décision du dirigeant.
 
+**Décision du 03/12 au soir** (« Ouvre une pr, fusionne et publie tout ce que t'as à publier ») : Claude réunit les 12
+têtes dans sa branche et y fait lui-même les cinq corrections mineures ci-dessus, chacune avec un test qui échouait
+avant. Pour la #399, il refuse de lancer la vérification si `.env.local` définit une base ou un service. Pour la #406,
+`resumerLoyersParcMois` et `resteReprisAuDecompte` restent en place : elles ne servent qu'aux tests, sans risque. Les
+12 PR de Codex sont fermées comme incluses. **Codex n'a plus rien à faire sur ces PR.**
+
 ## Verdicts de la première relecture
 
 | PR | Mission | Tête relue | Verdict |

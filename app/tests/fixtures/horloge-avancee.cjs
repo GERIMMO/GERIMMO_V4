@@ -14,7 +14,9 @@ const DateAvancee = function Date(...argumentsDate) {
   if (!new.target) return new DateReelle(maintenant()).toString();
   return Reflect.construct(DateReelle, argumentsDate.length ? argumentsDate : [maintenant()], new.target);
 };
-Object.setPrototypeOf(DateAvancee, DateReelle);
 DateAvancee.prototype = DateReelle.prototype;
+for (const methode of ["parse", "UTC"]) {
+  Object.defineProperty(DateAvancee, methode, Object.getOwnPropertyDescriptor(DateReelle, methode));
+}
 Object.defineProperty(DateAvancee, "now", { value: maintenant, configurable: true, writable: true });
 globalThis.Date = DateAvancee;

@@ -104,7 +104,11 @@ export default async function PagePersonne(
   exigerUuids(personId);
   // « Ajouter un email » (carte Accès locataire) ouvre l'édition de la fiche
   const { modifier } = await props.searchParams;
-  const { supabase, user, estProprietaire } = await verifierAccesEspace(orgId);
+  const { supabase, user, estProprietaire, role } = await verifierAccesEspace(orgId);
+  // PA-MANDAT-07 (audit Codex du 02/12/2026) : la base refuse à l'agent TOUTE écriture sur les mandats et leurs lots
+  // (« Les mandats sont gérés par l'administrateur de l'agence », garde_portefeuille_agent). La fiche ne lui propose donc
+  // aucune de ces commandes : il lit le mandat, attribution comprise. La garde de la base reste la vraie porte.
+  const gereMandats = role !== "agent";
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const rubrique = "Personnes";
@@ -799,7 +803,7 @@ export default async function PagePersonne(
                   key={m.id}
                   className={`rounded-lg border border-border p-3 ${historise ? "bg-muted opacity-70" : ""}`}
                 >
-                  {m.etat === "brouillon" && <FormulaireDateMandat orgId={orgId} personId={personId} mandatId={m.id} dateDebut={m.date_debut} />}
+                  {m.etat === "brouillon" && gereMandats && <FormulaireDateMandat orgId={orgId} personId={personId} mandatId={m.id} dateDebut={m.date_debut} />}
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     {/* flex-wrap : au téléphone, le résumé passe sous la puce
                         au lieu de s'y serrer en colonne étroite (24/09) */}
@@ -825,21 +829,37 @@ export default async function PagePersonne(
                     </div>
                     {!historise && (
                       <span className="flex flex-wrap items-center gap-3">
-                        <SelectTitulaireMandat
-                          orgId={orgId}
-                          personId={personId}
-                          mandatId={m.id}
-                          titulaire={m.agent_account_id}
-                          gerants={gerants}
-                        />
-                        <BoutonsEtatMandat
-                          orgId={orgId}
-                          personId={personId}
-                          mandatId={m.id}
-                          etat={m.etat}
-                          nbLignesActives={sesLignes.filter((l) => !l.date_fin).length}
-                          impact={impacts.get(m.id) ?? null}
-                        />
+                        {gereMandats ? (
+                          <>
+                            <SelectTitulaireMandat
+                              orgId={orgId}
+                              personId={personId}
+                              mandatId={m.id}
+                              titulaire={m.agent_account_id}
+                              gerants={gerants}
+                            />
+                            <BoutonsEtatMandat
+                              orgId={orgId}
+                              personId={personId}
+                              mandatId={m.id}
+                              etat={m.etat}
+                              nbLignesActives={sesLignes.filter((l) => !l.date_fin).length}
+                              impact={impacts.get(m.id) ?? null}
+                            />
+                          </>
+                        ) : (
+                          // L'agent lit à qui le mandat est confié, sans pouvoir le changer.
+                          <span className="text-xs text-muted-foreground">
+                            Confié à{" "}
+                            <span className="text-[var(--corps)]">
+                              {!m.agent_account_id
+                                ? "toute l’agence"
+                                : m.agent_account_id === user.id
+                                  ? "vous"
+                                  : gerants.find((g) => g.account_id === m.agent_account_id)?.email ?? "un membre de l’agence"}
+                            </span>
+                          </span>
+                        )}
                         {/* Le mandat de gestion en PDF (loi Hoguet) — champs
                             absents en libellé d'épreuve, comme le bail */}
                         <BoutonGenererDocument
@@ -874,7 +894,7 @@ export default async function PagePersonne(
                               maximumFractionDigits: 2,
                             })}
                             {"\u00A0"}%{l.date_fin ? " (clos)" : ""}
-                            {m.etat === "brouillon" && !l.date_fin && (
+                            {m.etat === "brouillon" && !l.date_fin && gereMandats && (
                               <BoutonRetirerLigne
                                 orgId={orgId}
                                 personId={personId}
@@ -889,7 +909,7 @@ export default async function PagePersonne(
                   )}
                   {/* Recette 21/08 : les lots et taux se composent en brouillon
                       — signé, le mandat affiche le contenu du contrat, figé. */}
-                  {m.etat === "brouillon" ? (
+                  {m.etat === "brouillon" && gereMandats ? (
                     <FormulaireLigneMandat
                       orgId={orgId}
                       personId={personId}
@@ -898,7 +918,7 @@ export default async function PagePersonne(
                       nbLotsDetenus={lotsOptions.length}
                     />
                   ) : (
-                    !historise && (
+                    !historise && m.etat !== "brouillon" && (
                       <p className="border-t border-border pt-2 text-xs text-muted-foreground">
                         Lots et taux figés — ils sont ceux du contrat signé.
                       </p>
@@ -911,7 +931,11 @@ export default async function PagePersonne(
           {/* 24/09 : « Nouveau mandat » seulement s'il reste un lot à couvrir —
               sinon « Créer le mandat » menait à un brouillon vide et à l'impasse
               « Cette personne ne détient aucun lot ». */}
-          {lotsProposables.length > 0 || lotsIllisibles ? (
+          {!gereMandats ? (
+            <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+              Les mandats sont gérés par l’administrateur de l’agence : vous les consultez ici, sans les modifier.
+            </p>
+          ) : lotsProposables.length > 0 || lotsIllisibles ? (
             <FormulaireMandat orgId={orgId} personId={personId} />
           ) : (detentions ?? []).length === 0 ? (
             <p className="border-t border-border pt-4 text-sm text-muted-foreground">

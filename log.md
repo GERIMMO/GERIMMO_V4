@@ -9124,3 +9124,17 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   `npm audit` du résultat : 0 critique, 0 haute, 2 moyennes. #379 est à faire mettre à jour, car son fichier de
   verrouillage, antérieur au 01/12, ramène l'ancienne version de `ws`. Aucune PR de Codex ne touche `package.json`.
 - M14 (rapports #386 et #388) pas encore livrée.
+
+## [2026-12-03] maintenance | Rapports confidentiels hors du dépôt public (« Oui, d'accord avec les quatre points »)
+
+- Copiés à l'identique dans un document Claude privé du dirigeant, sans les captures : rapport M13 (#407, `6081f844`),
+  synthèse croisée et rapport de Claude de l'audit « concurrent hostile » (`main`), audit concurrent de Codex (#388,
+  `38b326d7`), audit des écrans de Codex (#386, `c5765b78`). Les liens vers les captures pointent vers ces révisions.
+- #407, #386 et #388 fermées sans fusion entre 17:41:55Z et 17:41:57Z. Une PR fermée reste lisible dans un dépôt
+  public ; seul le support GitHub peut l'effacer.
+- Retirés de la branche de Claude, à fusionner : `livrables/AUDIT-CONCURRENT-CLAUDE-2026-12-01.md`,
+  `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md` et `livrables/audit-concurrent-20261201/` (7 fichiers). Ils
+  restent dans l'historique de git ; les entrées du 01/12 qui les citent ne sont pas réécrites.
+- Relecture des PR de Codex mise à jour : #407 n'est plus « fusionnable » mais fermée ; consigne à Codex de ne plus
+  commiter de rapport d'audit, de concurrence ou d'analyse juridique dans ce dépôt.
+- Reste au dirigeant : demander au juriste si la visibilité passée du rapport sur le nom pose un problème.

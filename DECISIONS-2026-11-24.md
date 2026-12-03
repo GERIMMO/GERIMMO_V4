@@ -359,3 +359,10 @@ mot pour mot :
 - **Missions de Codex, 03/12**, texte reçu mot pour mot : « Donne des missions à codex, le maximum de cette liste ».
   Quatorze missions (M1 à M14) remises au dirigeant pour Codex : PR en brouillon, aucune action en production, aucune
   fusion ; M13 (médiateur, antériorité du nom) en rapport seul, sans contact ni formulaire.
+- **Rapports confidentiels, 03/12**, texte reçu mot pour mot : « Oui, d'accord avec les quatre points », en réponse à
+  quatre propositions de Claude : (1) ne fusionner ni la #407, ni la #386, ni la #388 ; (2) ranger leurs rapports dans
+  un espace privé, puis fermer ces PR ; (3) retirer de `main` les deux rapports concurrentiels du 01/12, qui restent
+  dans l'historique de git ; (4) demander au juriste si la visibilité passée du rapport sur le nom pose un problème.
+  Fait le 03/12 : rapports copiés à l'identique dans un document Claude privé du dirigeant ; #407, #386 et #388 fermées
+  sans fusion ; retrait préparé sur la branche de Claude, à fusionner sur l'ordre du dirigeant. Point 4 : démarche du
+  dirigeant.

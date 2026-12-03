@@ -13,7 +13,7 @@ relue.
 
 | PR | Mission | Tête relue | Verdict |
 |---|---|---|---|
-| #407 | M13 médiation et nom (rapport) | — | **Fusionnable** (document seul) |
+| #407 | M13 (rapport) | `6081f844` | **Fermée le 03/12 sans fusion** (rapport rangé hors du dépôt) |
 | #400 | M12 pagination restante | `3e53efd4` | Fusionnable après une correction mineure |
 | #397 | M2 documents d'un agent | `2a889da0` | Fusionnable après corrections |
 | #398 | M3 libellé du décompte | `9b495203` | Fusionnable après corrections |
@@ -26,11 +26,11 @@ relue.
 | #408 | M7 lisibilité des seniors | `29a1a8d9`, puis `0cb64fa2` | Fusionnable après corrections (un défaut bloquant) |
 | #405 | M6 impayé d'un bail clôturé | `a6fc334a` | **À reprendre** |
 | #399 | M1 tests datés | `5ec50ab7`, puis `19ea24a8` | **À reprendre** |
-| #386, #388 | M14 rapports d'audit | `c5765b78`, `38b326d7` | **En attente d'une décision du dirigeant** (dépôt public) |
+| #386, #388 | M14 rapports d'audit | `c5765b78`, `38b326d7` | **Fermées le 03/12 sans fusion** (rapports rangés hors du dépôt) |
 
 ## Ordre de fusion et conflits entre PR
 
-- **Ordre conseillé** : #407, #400, #397, #398, #406, #409, puis #403, #404, #402, #401, #408, et enfin #405 et #399
+- **Ordre conseillé** : #400, #397, #398, #406, #409, puis #403, #404, #402, #401, #408, et enfin #405 et #399
   une fois reprises.
 - **Registres des migrations.** #397 (123000), #398 (124000) et #409 (132000) se heurtent sur
   `e2e/local/ordre-migrations.txt`, `supabase/retours-arriere/LISEZ-MOI.md` et `tests/relais-migrations-manifeste.test.ts`.
@@ -294,16 +294,17 @@ base passe à J+60, J+90 et J+365 (essai du relecteur).
      `bail-epoux-pacses.spec.ts:96`.
 4. **Mineur.** Le commentaire ajouté dans `.env.example` est mal placé.
 
-## M14 — rapports #386 et #388
+## M13 et M14 — rapports #407, #386 et #388
 
 Livrée après la première relecture. Les deux PR ne touchent que `livrables/` : 287 fichiers et 17,9 Mo pour la #386,
 718 fichiers et 39,2 Mo pour la #388. Chacune des 951 captures est citée dans un rapport, et l'archive de 94 Mo est
 retirée.
 
-**Ne pas fusionner pour l'instant.** Le dépôt est **public** (décision du 29/11, « On reste public »). Un rapport
-fusionné, et même une PR ouverte, peut donc être lu par n'importe qui, concurrents compris. Le dirigeant doit d'abord
-décider où ranger ces rapports, ainsi que celui de la #407 (risques juridiques sur le nom). En attendant, ne commite plus
-aucun rapport d'audit, de concurrence ou d'analyse juridique dans ce dépôt.
+**Fermées sans fusion le 03/12.** Le dépôt est **public** (décision du 29/11, « On reste public ») : un rapport
+fusionné, et même une PR ouverte, peut être lu par n'importe qui, concurrents compris. Décision du dirigeant du 03/12
+(« Oui, d'accord avec les quatre points ») : les rapports des #407, #386 et #388 sont rangés dans un espace privé, et les
+trois PR sont fermées. **Ne commite plus aucun rapport d'audit, de concurrence ou d'analyse juridique dans ce dépôt** ;
+remets-les au dirigeant hors de GitHub.
 
 ## Mise à jour du 03/12 au soir (après le compte rendu de Codex)
 

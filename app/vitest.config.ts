@@ -343,7 +343,7 @@ export const FICHIERS_EN_SERIE = [
 // l’import ou dans une préparation globale. La CI courante ne passe pas GERIMMO_TEST_HORIZON et les exécute tous.
 const servicesRequis = {
   GERIMMO_AUTH_REEL_URL: ["tests/lot2-auth-reel.test.ts"],
-  POSTGREST_REEL_URL: ["tests/auto-relation-documents-postgrest.test.ts"],
+  POSTGREST_REEL_URL: ["tests/auto-relation-documents-postgrest.test.ts", "tests/rattachement-documents-agent-postgrest.test.ts"],
   GERIMMO_PILOTE_DB: ["tests/lot3-notifications-base.test.ts"],
   SUPABASE_DB_URL: [
     "tests/abonnement-lecture-seule.test.ts",

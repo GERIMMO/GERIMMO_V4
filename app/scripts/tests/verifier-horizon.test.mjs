@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -72,4 +72,17 @@ test("refuse de lancer quand .env.local redonnerait une base ou un service retir
   } finally {
     await rm(app, { recursive: true, force: true });
   }
+});
+
+test("chaque test qui refuse de se désactiver dans la CI est écarté de la suite sans service", async () => {
+  // Réunion des M1 et M2 (03/12/2026) : un test PostgREST ajouté par la M2 lève une erreur dans la CI sans service, et
+  // la vérification à J+60 de la M1 lance toute la suite sans service. Il doit figurer dans `servicesRequis`.
+  const dossier = new URL("../../tests/", import.meta.url);
+  const configuration = await readFile(new URL("../../vitest.config.ts", import.meta.url), "utf8");
+  const exigeants = [];
+  for (const nom of (await readdir(dossier)).filter((f) => f.endsWith(".test.ts"))) {
+    if (/process\.env\.CI\s*&&/.test(await readFile(new URL(nom, dossier), "utf8"))) exigeants.push(`tests/${nom}`);
+  }
+  assert.ok(exigeants.length >= 2, exigeants.join(", "));
+  assert.deepEqual(exigeants.filter((fichier) => !configuration.includes(`"${fichier}"`)), []);
 });

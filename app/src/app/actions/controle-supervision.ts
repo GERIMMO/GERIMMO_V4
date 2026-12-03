@@ -165,7 +165,10 @@ export async function controlerCompte(accountId: string, _etat: EtatControle, fo
     succes:
       geste === "bloquer" ? "Compte bloqué : il ne peut plus se connecter ni prolonger sa session."
         : geste === "debloquer" ? "Compte débloqué."
-          : "Second facteur réinitialisé : le compte devra en enregistrer un nouveau à sa prochaine connexion.",
+          // SP-11 (audit Codex du 02/12/2026) : rien n'impose un nouveau facteur à un compte ordinaire (le proxy ne
+          // l'exige que de la supervision, exclue de ce geste ; aucun drapeau de réenrôlement). Le message dit l'effet
+          // réel et ce qui reste à faire, plutôt que de promettre une protection rétablie d'elle-même.
+          : "Double authentification désactivée : les applications d’authentification de ce compte sont supprimées. Il se connecte désormais avec son seul mot de passe ; invitez son titulaire à la réactiver depuis « Sécurité du compte ».",
   };
 }
 

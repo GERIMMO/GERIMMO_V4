@@ -184,7 +184,7 @@ export default async function PageCompte({ params }: { params: Promise<{ account
             )}
             {(dossier.facteurs_mfa ?? 0) > 0 && (
               <GesteControle action={controlerCompte.bind(null, accountId)} geste="reinitialiser_mfa" titre="Réinitialiser le second facteur" bouton="Réinitialiser le second facteur" motif destructif
-                confirmation="Je supprime les seconds facteurs de ce compte (téléphone perdu, par exemple) : il devra en enregistrer un nouveau. J’ai vérifié l’identité du demandeur hors de Gerimmo." />
+                confirmation="Je supprime les seconds facteurs de ce compte (téléphone perdu, par exemple) : il se connectera avec son seul mot de passe jusqu’à ce que son titulaire réactive la double authentification. J’ai vérifié l’identité du demandeur hors de Gerimmo." />
             )}
           </div>
         )}

@@ -63,9 +63,10 @@ describe.skipIf(!url)("PDF du décompte de départ (base fictive)", () => {
       await document(false, personne, undefined, "11:01");
       await document(true, personneVoisine, undefined, "11:02");
       await document(true, personne, "Décompte de charges annuelles — TEST Sortant");
-      const lire = async (qui: string, baux: string[] = [bail], commeGerant = false) => {
+      const lire = async (qui: string | null, baux: string[] = [bail], commeGerant = false) => {
         await db.query("reset role");
-        await db.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify({ sub: qui, role: "authenticated", aal: "aal2" })]);
+        const identite = qui ? { sub: qui } : {};
+        await db.query("select set_config('request.jwt.claims',$1,true)", [JSON.stringify({ ...identite, role: "authenticated", aal: "aal2" })]);
         await db.query("set local role authenticated");
         return (await db.query(commeGerant ? "select * from public.pdf_decomptes_depart_finalises($1,$2,false)"
           : "select * from public.mes_decomptes_depart_locataire($1,$2)", [org, baux])).rows;
@@ -80,6 +81,8 @@ describe.skipIf(!url)("PDF du décompte de départ (base fictive)", () => {
       expect(await lire(occupant)).toEqual([{ bail_id: bail, document_id: partage }]);
       expect(await lire(occupant, [randomUUID()])).toEqual([]);
       expect(await lire(voisin)).toEqual([]);
+      expect(await lire(bailleur)).toEqual([]);
+      expect(await lire(null)).toEqual([]);
     } finally { await db.query("rollback"); }
   });
 

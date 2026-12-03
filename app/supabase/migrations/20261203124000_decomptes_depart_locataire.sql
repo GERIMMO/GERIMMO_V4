@@ -42,7 +42,13 @@ create or replace function public.mes_decomptes_depart_locataire(p_org uuid, p_b
 returns table (bail_id uuid, document_id uuid)
 language sql stable security definer set search_path = ''
 as $$
-  select d.bail_id, d.document_id from public.pdf_decomptes_depart_finalises(p_org, p_baux, true) d;
+  select d.bail_id, d.document_id
+  from public.pdf_decomptes_depart_finalises(p_org, p_baux, true) d
+  where exists (
+    select 1 from public.memberships m
+    where m.account_id = (select auth.uid()) and m.organization_id = p_org
+      and m.role = 'locataire' and m.status in ('active', 'inactive')
+  );
 $$;
 
 revoke all on function public.pdf_decomptes_depart_finalises(uuid, uuid[], boolean) from public, anon;

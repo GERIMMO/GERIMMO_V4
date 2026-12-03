@@ -126,7 +126,7 @@ async function preparerLotQuittances(supabase: SupabaseClient, orgId: string, mo
 
 // Le premier clic ne fait que lire. Au second, relire exactement le même lot avant tout effet externe.
 export async function envoyerQuittancesMois(orgId: string, mois: string, confirmation?: string): Promise<EtatEnvoiGroupe> {
-  const { supabase, user, role } = await verifierGerant(orgId, confirmation ? { geste: "envoi_quittances_mois" } : undefined);
+  const { supabase, user, role } = await verifierGerant(orgId, { geste: "envoi_quittances_mois" });
   if (!user) return { erreur: "Accès refusé." };
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mois)) return { erreur: "Le mois des documents est invalide." };
   const lireLot = () => preparerLotQuittances(supabase, orgId, mois, role ?? "", user.id);

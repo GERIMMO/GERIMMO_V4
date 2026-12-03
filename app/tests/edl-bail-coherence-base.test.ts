@@ -115,7 +115,7 @@ describe.skipIf(!urlBase)("PA-EDL-02 : les actions de l'état des lieux refusent
     expect(banc.revalidations).toContain(`/agence/${org}/baux/${a.bail}/edl/${edlA}`);
     expect(await enregistrerMentionsEdl(org, a.bail, edlA, "entree", {}, formulaire({
       personnes_presentes: "Personne fictive", observations: "Néant", detecteur_fumee_present: "oui", detecteur_fumee_etat: "Fonctionne", attestation_assurance_fournie: "non",
-    }))).toEqual({ succes: "Mentions du document enregistrées." });
+    }))).toMatchObject({ succes: "Mentions du document enregistrées." }); // + `valeurs` relues (PA-EDL-11)
   });
 
   it("hors portefeuille : le gérant d'un autre espace est refusé avant toute lecture de l'état des lieux", async () => {

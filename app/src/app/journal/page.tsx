@@ -66,9 +66,9 @@ export default async function PageJournal() {
               a échoué. Réessayez dans un instant.
             </p>
             <div className="geste">
-              <a href="/journal" className="btn-secondaire">
+              <Link href="/journal" className="btn-secondaire">
                 Réessayer
-              </a>
+              </Link>
             </div>
           </div>
         ) : articles.length === 0 ? (

@@ -55,8 +55,8 @@ test("case « mariés ou pacsés » : cochée à la préparation d'un bail à de
     // ajouté, puis le bail sort du brouillon. Une personne ajoutée à un bail déjà signé est, pour la base, entrée après la
     // signature (migration 20261125153000) : à son départ, la règle de la colocation s'applique.
     await db.query(`insert into baux(id,organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges,charges_mode,jour_echeance,locataires_epoux_pacses) values
-      ($1,$3,$4,$5,'colocation','brouillon',(date_trunc('month',current_date)+interval '1 month')::date,900,60,'provision',5,false),
-      ($2,$3,$6,$7,'colocation','brouillon','2025-01-01',900,60,'provision',5,true)`, [bailA, bailB, ORG, lotA, lea, lotB, ines]);
+      ($1,$3,$4,$5,'colocation','brouillon',(date_trunc('month',public.aujourdhui_paris())+interval '1 month')::date,900,60,'provision',5,false),
+      ($2,$3,$6,$7,'colocation','brouillon',(public.aujourdhui_paris()-interval '1 year')::date,900,60,'provision',5,true)`, [bailA, bailB, ORG, lotA, lea, lotB, ines]);
     await db.query("insert into bail_personnes(organization_id,bail_id,person_id,role,quote_part) values($1,$2,$3,'colocataire',50)", [ORG, bailA, hugo]);
     await db.query("insert into bail_personnes(id,organization_id,bail_id,person_id,role,quote_part) values($1,$2,$3,$4,'colocataire',50)", [ligne, ORG, bailB, paul]);
     await db.query("update baux set etat='actif' where id=$1", [bailB]);
@@ -93,11 +93,13 @@ test("case « mariés ou pacsés » : cochée à la préparation d'un bail à de
     await expect(depart.locator("[data-aide-depart-colocataire]")).toHaveText(AIDE_DEPART_EPOUX_PACS);
     await expect(depart.locator('select[name="remplacant"] option').first()).toHaveText(OPTION_SANS_REMPLACANT_EPOUX_PACS);
     await tientDansLEcran(page, depart.locator("[data-aide-depart-colocataire]"));
-    await depart.locator('input[name="date_effet_conge"]').fill("2026-10-31");
+    const { rows: [{ dateDepart, dateAffichee }] } = await db.query<{ dateDepart: string; dateAffichee: string }>(`select
+      (public.aujourdhui_paris()-1)::text "dateDepart", to_char(public.aujourdhui_paris()-1,'DD/MM/YYYY') "dateAffichee"`);
+    await depart.locator('input[name="date_effet_conge"]').fill(dateDepart);
     await depart.getByRole("button", { name: "Enregistrer le départ" }).click();
     // La ligne du colocataire parti remplace le formulaire : elle dit qu'aucune fin de solidarité n'est enregistrée.
-    await expect(page.getByText(`parti le 31/10/2026 · ${SOLIDAIRE_SANS_FIN_EPOUX_PACS}`)).toBeVisible({ timeout: 30_000 });
-    expect((await db.query("select date_depart::text depart, date_solidarite_fin::text fin from bail_personnes where id=$1", [ligne])).rows).toEqual([{ depart: "2026-10-31", fin: null }]);
+    await expect(page.getByText(`parti le ${dateAffichee} · ${SOLIDAIRE_SANS_FIN_EPOUX_PACS}`)).toBeVisible({ timeout: 30_000 });
+    expect((await db.query("select date_depart::text depart, date_solidarite_fin::text fin from bail_personnes where id=$1", [ligne])).rows).toEqual([{ depart: dateDepart, fin: null }]);
     await page.screenshot({ path: info.outputPath("epoux-pacses-depart-390.png"), fullPage: true });
   } finally {
     await db.query("rollback").catch(() => undefined);

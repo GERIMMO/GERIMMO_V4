@@ -179,6 +179,10 @@ jobs:
         run: |
           npx playwright install --with-deps chromium webkit
           node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
+      - name: Vérifier toute la suite sans base à J+60
+        run: |
+          node --test scripts/tests/verifier-horizon.test.mjs
+          node scripts/tests/verifier-horizon.mjs
       - name: Tester la logique et produire les documents PDF
         run: |
           export GERIMMO_CATALOGUE_PDF_DIR="$RUNNER_TEMP/gerimmo-pdfs"

@@ -31,6 +31,9 @@ for (const largeur of [390, 1440]) {
     const lotId = randomUUID();
     const enBase = async () => (await db.query('select loyer_hc::float as loyer, charges::float as charges from public.baux where lot_id=$1', [lotId])).rows[0];
     try {
+      const { rows: [{ debut, lendemain }] } = await db.query<{ debut: string; lendemain: string }>(`select
+        (date_trunc('month', public.aujourdhui_paris()) + interval '1 month')::date::text debut,
+        (date_trunc('month', public.aujourdhui_paris()) + interval '1 month 1 day')::date::text lendemain`);
       const sources = (await db.query('select id from public.lots where organization_id=$1 and nom=$2', [ORG, 'Appartement T2 — 12 rue des Lilas'])).rows;
       expect(sources).toHaveLength(1);
       await db.query(`insert into public.lots select (jsonb_populate_record(null::public.lots,
@@ -40,7 +43,7 @@ for (const largeur of [390, 1440]) {
         select gen_random_uuid(),$1,organization_id,person_id,quote_part,date_debut,date_fin from public.detentions
         where lot_id=$3 and organization_id=$2`, [lotId, ORG, sources[0].id]);
       const bail = (await db.query(`insert into public.baux(organization_id,lot_id,type,etat,date_debut,loyer_hc,charges,depot_garantie,jour_echeance)
-        values($1,$2,'nu','brouillon','2026-12-01',800,50,800,1) returning id`, [ORG, lotId])).rows[0].id;
+        values($1,$2,'nu','brouillon',$3,800,50,800,1) returning id`, [ORG, lotId, debut])).rows[0].id;
       const adresse = `/espace/${ORG}/baux/${bail}`;
       await page.setViewportSize({ width: largeur, height: 900 });
       await connecter(page);
@@ -114,7 +117,7 @@ for (const largeur of [390, 1440]) {
       await expect(fenetre).toHaveCount(0);
 
       // La fenêtre ouverte se referme quand le bouton Retour change l'étape.
-      await page.locator('#parcours-date_debut').fill('2026-12-02');
+      await page.locator('#parcours-date_debut').fill(lendemain);
       await navigation.getByRole('button', { name: /Étape 06 Clauses/ }).click();
       await expect(fenetre).toBeVisible();
       await page.goBack();

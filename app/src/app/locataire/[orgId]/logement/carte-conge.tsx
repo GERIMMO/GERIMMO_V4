@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { formaterDate } from "@/lib/ged";
 import { interlocuteurMajuscule, type InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
-import { DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
-import { MotifsPreavisReduit } from "../motifs-preavis-reduit";
+import { DELAI_RESTITUTION_DEPOT, MODES_CONGE_EN_BREF } from "@/lib/rappels-droit-locataire";
+import { ModesNotificationConge } from "@/components/modes-notification-conge";
+import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 
-// « Vous quittez le logement ? » — le congé se donne par lettre recommandée
-// (elle seule fait courir le préavis, RM-A3) ; l'espace sert à prévenir le
-// gestionnaire tout de suite (intention de congé) et à suivre la suite.
+// « Vous quittez le logement ? » — le congé se donne hors de Gerimmo (RM-A3 : l'espace ne notifie pas) ; l'espace sert à
+// prévenir le gestionnaire tout de suite (intention de congé) et à suivre la suite. Audit Codex du 02/12/2026 (LA-01) :
+// la carte ne dit plus que la lettre recommandée « seule » fait courir le préavis ; l'article 15 I (25-8 en meublé)
+// prévoit trois modes, chacun avec son point de départ (lib/rappels-droit-locataire).
 export function CarteConge({
   orgId,
   enPreavis,
@@ -90,19 +92,16 @@ export function CarteConge({
           </div>
           <div className="loc-etape">
             <span className="pt" />
-            <span>
-              <b className="font-semibold">
-                Envoyez votre congé par lettre recommandée avec accusé de
-                réception
-              </b>{" "}
-              à votre {interlocuteur} — c&apos;est elle qui fait courir votre
-              préavis, à compter de sa réception effective
-            </span>
+            <div className="min-w-0">
+              <b className="font-semibold">Donnez maintenant votre congé à votre {interlocuteur}</b> : cette annonce
+              ne le remplace pas. Le congé se donne :
+              <ModesNotificationConge className="mt-1" />
+            </div>
           </div>
           <div className="loc-etape">
             <span className="pt" />
             <span>
-              À réception, votre {interlocuteur} confirme la date de fin de bail —
+              À réception de votre congé, votre {interlocuteur} confirme la date de fin de bail —
               vous la verrez ici
             </span>
           </div>
@@ -117,9 +116,8 @@ export function CarteConge({
         <>
           <h2 className="titre-carte text-base font-medium">Vous quittez le logement ?</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Prévenez votre {interlocuteur} ici, puis envoyez votre congé par lettre
-            recommandée — tout ce qui suit (état des lieux, dépôt de garantie)
-            s&apos;organise ensuite.
+            Prévenez votre {interlocuteur} ici, puis donnez-lui votre congé : {MODES_CONGE_EN_BREF}. Tout ce qui
+            suit (état des lieux, dépôt de garantie) s&apos;organise ensuite.
           </p>
           <Button
             type="button"
@@ -134,15 +132,17 @@ export function CarteConge({
       ) : (
         <form data-saisie-confirmee action={action}>
           <h2 className="titre-carte text-base font-medium">Annoncer votre départ</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Votre préavis sera d&apos;environ{" "}
-            <b className="font-semibold">{preavisMois} mois</b>
-            {preavisMois === 1 ? " (logement meublé)" : ""} : il
-            court à compter de la réception effective de votre{" "}
-            <b className="font-semibold">lettre recommandée</b> — l&apos;annonce
-            faite ici prévient votre {interlocuteur}, elle ne remplace pas le
-            courrier.
-          </p>
+          <div className="mt-1.5 text-sm text-muted-foreground">
+            <p>
+              Votre préavis sera d&apos;environ <b className="font-semibold">{preavisMois} mois</b>
+              {preavisMois === 1 ? " (logement meublé)" : ""}. Son point de départ dépend de la façon dont vous donnez
+              votre congé :
+            </p>
+            <ModesNotificationConge className="mt-1" />
+            <p className="mt-1">
+              L&apos;annonce faite ici prévient votre {interlocuteur}, elle ne remplace pas le congé.
+            </p>
+          </div>
           {/* Les motifs qui réduisent le préavis (audit du 27/09) : le champ
               suggérait « Mutation… » sans dire que la mutation ramène le
               préavis à un mois — à condition de le justifier ([[Bail]],

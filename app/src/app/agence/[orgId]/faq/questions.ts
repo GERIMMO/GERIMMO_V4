@@ -28,7 +28,7 @@ export const QUESTIONS: QuestionAide[] = [
   },
   {
     "question": "Comment mes locataires me joignent-ils ?",
-    "reponse": "Chaque locataire a son espace, dès qu'il a accepté votre invitation : il vous écrit depuis « Mon bailleur » (vous répondez depuis « Messages »), signale un incident photo à l'appui, dépose ses pièces quand vous les réclamez, et peut donner son congé en ligne — vous êtes alerté à chaque fois.",
+    "reponse": "Chaque locataire a son espace, dès qu'il a accepté votre invitation : il vous écrit depuis « Mon bailleur » (vous répondez depuis « Messages »), signale un incident photo à l'appui, dépose ses pièces quand vous les réclamez, et peut vous annoncer son départ (cette annonce ne remplace pas son congé) — vous êtes alerté à chaque fois.",
     "theme": "Locataires",
     "lien": "messages"
   },

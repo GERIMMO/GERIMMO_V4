@@ -6,7 +6,8 @@ import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import type { InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
 import { CONDITION_PREAVIS_REDUIT, DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
-import { MotifsPreavisReduit } from "../motifs-preavis-reduit";
+import { ModesNotificationConge } from "@/components/modes-notification-conge";
+import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 
 export const metadata = { title: "Questions fréquentes" };
 
@@ -68,10 +69,14 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
       question: "Comment donner mon congé ?",
       reponse: (
         <>
-          Par lettre recommandée avec accusé de réception adressée à votre{" "}
-          {qui} — c&apos;est elle qui fait courir le préavis, à sa réception effective par le destinataire. Un recommandé non retiré ne fait pas courir ce délai. Prévenez-le d&apos;abord depuis {rubrique("logement", "Mon logement")}{" "}
-          (deux minutes) : il attendra votre courrier et confirmera votre date de
-          fin de bail.
+          {/* Audit Codex du 02/12/2026 (LA-01) : « Par lettre recommandée … c'est elle qui fait courir le préavis »
+              présentait la lettre recommandée comme le seul moyen. L'article 15 I (et 25-8 en meublé) en prévoit trois,
+              chacun avec son point de départ : lib/rappels-droit-locataire, formulation commune avec la carte du congé.
+              L'annonce faite dans l'espace n'est qu'une information. */}
+          Votre congé se donne à votre {qui} de l&apos;une de ces trois façons :
+          <ModesNotificationConge className="my-1.5" />
+          L&apos;annonce de votre départ depuis {rubrique("logement", "Mon logement")} prévient votre {qui}, mais elle
+          ne remplace pas le congé : à sa réception, votre {qui} confirme votre date de fin de bail.
           {/* Audit « droit visible » du 01/12/2026 (défaut 4) : la liste d'avant était partielle (ni premier emploi,
               ni nouvel emploi après une perte d'emploi, ni logement social). Les six cas de l'article 15 I et sa
               condition, communs à « Mon logement » et à la carte du congé. */}

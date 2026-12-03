@@ -332,10 +332,13 @@ describe("écrans du locataire d'un propriétaire (T23)", () => {
     expect(html).not.toMatch(/gestionnaire/i);
   });
 
-  it("l'annonce du départ : « Bailleur prévenu », et la lettre recommandée adressée au bailleur", () => {
+  // Audit Codex du 02/12/2026 (LA-01) : la carte disait « Envoyez votre congé par lettre recommandée … à votre bailleur —
+  // c'est elle qui fait courir votre préavis », comme si la lettre recommandée était le seul mode (art. 15 I : trois
+  // modes). Ce test garde son objet (l'interlocuteur nommé), sur la nouvelle phrase.
+  it("l'annonce du départ : « Bailleur prévenu », et le congé à donner au bailleur", () => {
     const html = texteDe(renderToStaticMarkup(createElement(CarteConge, { orgId: "org", enPreavis: false, dateFin: null, preavisMois: 3, intentionDu: "2026-11-02", interlocuteur: "bailleur" })));
     expect(html).toContain("Bailleur prévenu le 02/11/2026");
-    expect(html).toContain("à votre bailleur — c'est elle qui fait courir votre préavis");
+    expect(html).toContain("Donnez maintenant votre congé à votre bailleur : cette annonce ne le remplace pas.");
     expect(html).not.toMatch(/gestionnaire/i);
   });
 });

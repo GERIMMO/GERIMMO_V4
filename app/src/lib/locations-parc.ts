@@ -53,9 +53,11 @@ export type LotDuPatrimoine = {
   identifiant_fiscal: string | null; chauffage: string | null; eau_chaude: string | null;
   locaux_privatifs: string | null; description: string | null; meuble: boolean;
 };
+// L'adresse est obligatoire en base (biens.address_line1, postal_code, city : not null) : le type le dit, comme l'écran
+// du parc l'attend (la lecture de l'agence passe par ici depuis le 03/12, PA-VOLUME-06).
 type BienDuPatrimoine = {
-  id: string; nom: string; type: string; address_line1: string | null; postal_code: string | null;
-  city: string | null; archived_at: string | null;
+  id: string; nom: string; type: string; address_line1: string; postal_code: string;
+  city: string; archived_at: string | null;
 };
 
 /** Les lots se paginent indépendamment : le compte d'une jointure imbriquée ne prouve pas leur exhaustivité. */

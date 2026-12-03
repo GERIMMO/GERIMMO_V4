@@ -31,7 +31,8 @@ import { FenetreLotProvider, BoutonLot } from "@/components/fenetre-lot";
 import { EchecLecture } from "./echec-lecture";
 import styles from "./liste-lots.module.css";
 import { baseEspace } from "@/lib/racine-espace";
-import { chargerBauxActifsDuParc, chargerBrouillonsDuParc, chargerChambresDuParc, chargerPatrimoineDuParc, verifierLectureDuParc, totalLoyersDuParc } from "@/lib/locations-parc";
+import { chargerBauxActifsDuParc, chargerBrouillonsDuParc, chargerChambresDuParc, chargerPatrimoineDuParc, totalLoyersDuParc } from "@/lib/locations-parc";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { occupationLot } from "@/lib/occupation-lot";
 import { avecEcheanceReglementaire } from "@/lib/documents-bail";
 import { VueParcProprietaire } from "./vue-parc-proprietaire";
@@ -97,15 +98,10 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
     { data: chambres, error: erreurChambres },
     { data: brouillons, error: erreurBrouillons },
   ] = await Promise.all([
-    estProprietaire ? chargerPatrimoineDuParc(supabase, orgId) : supabase
-      .from("biens")
-      // !lots_bien_id_fkey : depuis les FK composites (revue 2), deux relations
-      // lient lots à biens — sans ce choix explicite, PostgREST refuse la jointure
-      .select(
-        "id, nom, type, address_line1, postal_code, city, archived_at, lots!lots_bien_id_fkey(id, nom, etat, surface_m2, pieces, identifiant_fiscal, chauffage, eau_chaude, locaux_privatifs, description, meuble)"
-      )
-      .eq("organization_id", orgId)
-      .order("nom"),
+    // Audit du 02/12/2026 (PA-VOLUME-06, suite du 03/12) : l'agence lisait ses biens, lots imbriqués, d'une seule requête
+    // — au-delà de 1 000 biens, le plafond de lignes de l'API coupait le parc sans le dire. Elle lit désormais comme le
+    // propriétaire : biens puis lots, chacun en entier, page par page.
+    chargerPatrimoineDuParc(supabase, orgId),
     supabase
       .from("equipements_catalogue")
       .select("id, nom, actif")
@@ -114,9 +110,23 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
     chargerBauxActifsDuParc(supabase, orgId),
     // Motifs de blocage de tous les lots en préparation, en un aller-retour (perf 30/08)
     supabase.rpc("lots_blocages_location", { p_org: orgId }),
-    verifierLectureDuParc(supabase.from("detentions").select("lot_id, quote_part", { count: "exact" }).eq("organization_id", orgId).is("date_fin", null), estProprietaire),
-    verifierLectureDuParc(supabase.from("diagnostics").select("lot_id, bien_id, type, date_realisation, date_expiration, classe_dpe", { count: "exact" }).eq("organization_id", orgId).is("archived_at", null), estProprietaire),
-    verifierLectureDuParc(supabase.from("lot_pieces").select("lot_id", { count: "exact" }).eq("organization_id", orgId), estProprietaire),
+    // Même suite : propriétaires, diagnostics et pièces des lots (plusieurs lignes par lot) se lisent en entier, pour
+    // l'agence comme pour le propriétaire (qui, jusqu'ici, voyait seulement un échec au-delà du plafond).
+    lireToutEnReponse<{ id: string; lot_id: string; quote_part: number | string }>(
+      (debut, fin) => supabase.from("detentions").select("id, lot_id, quote_part", { count: "exact" })
+        .eq("organization_id", orgId).is("date_fin", null).order("id").range(debut, fin),
+      (d) => d.id
+    ),
+    lireToutEnReponse<{ id: string; lot_id: string | null; bien_id: string | null; type: string; date_realisation: string; date_expiration: string | null; classe_dpe: string | null }>(
+      (debut, fin) => supabase.from("diagnostics").select("id, lot_id, bien_id, type, date_realisation, date_expiration, classe_dpe", { count: "exact" })
+        .eq("organization_id", orgId).is("archived_at", null).order("id").range(debut, fin),
+      (d) => d.id
+    ),
+    lireToutEnReponse<{ id: string; lot_id: string }>(
+      (debut, fin) => supabase.from("lot_pieces").select("id, lot_id", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (p) => p.id
+    ),
     chargerChambresDuParc(supabase, orgId),
     // Seule la vue du propriétaire signale un bail en préparation sur la carte du lot (audit #264, CB-03).
     estProprietaire ? chargerBrouillonsDuParc(supabase, orgId) : Promise.resolve({ data: [] as { id: string; lot_id: string }[], error: null }),

@@ -20,9 +20,10 @@ vi.mock("@/lib/espace", () => ({
           contre_ecriture_de: null, encaissement_id: null, depot_encaissement_id: null,
           lot_id: i % 2 ? "autre" : "lot",
         })) : table === "intervention_facture_reglements" ? banc.reglements : [];
-        const result = { data, error: banc.erreur && table === "ecritures" ? { message: "lecture refusée" } : null };
+        // `count` et `range` : les listes de la page se lisent page par page, compte exact vérifié (PA-VOLUME-06).
+        const result = { data, error: banc.erreur && table === "ecritures" ? { message: "lecture refusée" } : null, count: data.length };
         const query: Record<string, unknown> = {};
-        for (const method of ["select", "eq", "order", "limit", "in"]) query[method] = () => query;
+        for (const method of ["select", "eq", "order", "limit", "in", "range"]) query[method] = () => query;
         query.then = (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve);
         return query;
       },

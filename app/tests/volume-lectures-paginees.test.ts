@@ -42,12 +42,23 @@ vi.mock("@/app/agence/[orgId]/personnes/formulaire-personne", () => ({ Formulair
 vi.mock("@/app/agence/[orgId]/administration/gestion-collaborateur", () => ({ GestionCollaborateur: () => null }));
 vi.mock("@/app/agence/[orgId]/administration/formulaire-invitation-agent", () => ({ FormulaireInvitationAgent: () => null }));
 vi.mock("@/app/agence/[orgId]/incidents/pane-incident", () => ({ PaneIncident: () => null }));
+// Comptabilité (suite du 03/12) : les formulaires rendent le nombre d'éléments qu'ils reçoivent.
+vi.mock("@/app/agence/[orgId]/comptabilite/formulaire-compta", () => ({
+  FormulaireEcriture: ({ lots }: { lots: unknown[] }) => createElement("output", { "data-lots-saisie": lots.length }),
+  FormulaireVentilation: ({ biens }: { biens: unknown[] }) => createElement("output", { "data-biens-ventilation": biens.length }),
+  FormulaireCloture: () => null,
+  RapportsGestion: ({ mandats, rapports }: { mandats: unknown[]; rapports: unknown[] }) =>
+    createElement("output", { "data-mandats": mandats.length, "data-rapports": rapports.length }),
+  BoutonContre: () => null,
+}));
 
 import PageStatistiques from "@/app/agence/[orgId]/statistiques/page";
 import PagePersonnes from "@/app/agence/[orgId]/personnes/page";
 import PageMandats from "@/app/agence/[orgId]/mandats/page";
 import PageAdministration from "@/app/agence/[orgId]/administration/page";
 import PageIncidents from "@/app/agence/[orgId]/incidents/page";
+import PageComptabilite from "@/app/agence/[orgId]/comptabilite/page";
+import PageParc from "@/app/agence/[orgId]/parc/page";
 
 const params = (searchParams: Record<string, string> = {}) =>
   ({ params: Promise.resolve({ orgId: ORG }), searchParams: Promise.resolve(searchParams) }) as never;
@@ -164,5 +175,40 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     const compte = html.match(/data-vue="en-cours"(?:(?!<\/a>)[\s\S])*?<strong>([^<]*)<\/strong>/)?.[1];
     expect(compte).toBe("1100");
     expect((html.match(/INC--\d{5}/g) ?? []).length).toBeGreaterThanOrEqual(1100);
+  });
+  it("Comptabilité : la saisie propose les 1 200 lots, la ventilation les 1 200 biens", async () => {
+    banc.supabase = clientPlafonne({
+      lots: Array.from({ length: 1200 }, (_, i) => ({ id: id("lot", i), nom: `Lot ${i}`, bien: { nom: `Bien ${i}` } })),
+      biens: Array.from({ length: 1200 }, (_, i) => ({ id: id("bien", i), nom: `Bien ${i}` })),
+    }, { totaux_ecritures: { recettes: 0, depenses: 0 } });
+    const html = renderToStaticMarkup(await PageComptabilite({ params: Promise.resolve({ orgId: ORG }), searchParams: Promise.resolve({ vue: "saisie" }) }));
+    expect(html).toContain('data-lots-saisie="1200"');
+    expect(html).toContain('data-biens-ventilation="1200"');
+  });
+
+  it("Comptabilité : les rapports reçoivent les 1 100 mandats et les 1 300 rapports", async () => {
+    banc.supabase = clientPlafonne({
+      mandats: Array.from({ length: 1100 }, (_, i) => ({ id: id("m", i), etat: "actif", agent_account_id: null, mandant: { nom: `Bailleur ${i}`, prenom: null } })),
+      rapports_gestion: Array.from({ length: 1300 }, (_, i) => ({ id: id("r", i), mandat_id: id("m", i % 1100), mois: "2026-10-01", statut: "a_valider", net: 10, versement_montant: null })),
+    }, { totaux_ecritures: { recettes: 0, depenses: 0 } });
+    const html = renderToStaticMarkup(await PageComptabilite({ params: Promise.resolve({ orgId: ORG }), searchParams: Promise.resolve({ vue: "rapports" }) }));
+    expect(html).toContain('data-mandats="1100"');
+    expect(html).toContain('data-rapports="1300"');
+  });
+
+  it("Parc (agence) : 1 200 biens et leurs 1 200 lots sont tous listés", async () => {
+    // Le jeu porte les lots imbriqués dans leur bien ET dans leur table : la lecture d'avant (biens et lots imbriqués,
+    // d'une seule requête) comme celle d'après (biens, puis lots, page par page) trouvent les mêmes données.
+    const lot = (i: number) => ({ id: id("lot", i), bien_id: id("bien", i), nom: `Lot ${i}`, etat: "loue", surface_m2: 30, pieces: 1, identifiant_fiscal: null, chauffage: null, eau_chaude: null, locaux_privatifs: null, description: null, meuble: false });
+    banc.supabase = clientPlafonne({
+      biens: Array.from({ length: 1200 }, (_, i) => ({ id: id("bien", i), nom: `Bien ${id("", i)}`, type: "appartement", address_line1: "1 rue Fictive", postal_code: "45000", city: "Orléans", archived_at: null, lots: [lot(i)] })),
+      lots: Array.from({ length: 1200 }, (_, i) => lot(i)),
+      detentions: Array.from({ length: 1200 }, (_, i) => ({ id: id("d", i), lot_id: id("lot", i), quote_part: 100 })),
+      lot_pieces: Array.from({ length: 2400 }, (_, i) => ({ id: id("piece", i), lot_id: id("lot", i % 1200) })),
+    });
+    const t = texte(renderToStaticMarkup(await PageParc(params())));
+    expect(t).toContain("1200 biens · 1200 lots");
+    expect(t).not.toContain("n’ont pas pu être lues");
+    expect(t).not.toContain("n’a pas pu être lue");
   });
 });

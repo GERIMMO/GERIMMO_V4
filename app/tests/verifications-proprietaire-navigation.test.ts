@@ -4,10 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActionDuJour, LectureActionsDuJour } from "@/lib/actions-du-jour";
 import type { RappelLoyer } from "@/lib/rappels-loyers";
 
-const m = vi.hoisted(() => ({ acces: vi.fn(), charger: vi.fn(), loyers: vi.fn(), rappels: vi.fn(), liste: vi.fn() }));
+const m = vi.hoisted(() => ({
+  acces: vi.fn(), charger: vi.fn(), loyers: vi.fn(), rappels: vi.fn(), liste: vi.fn(), enrichir: vi.fn(),
+}));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 vi.mock("@/lib/actions-du-jour", () => ({ chargerActionsDuJour: m.charger }));
-vi.mock("@/lib/rappels-loyers", async importer => ({ ...await importer<typeof import("@/lib/rappels-loyers")>(), lireRappelsLoyers: m.loyers }));
+vi.mock("@/lib/rappels-loyers", async importer => ({
+  ...await importer<typeof import("@/lib/rappels-loyers")>(), lireRappelsLoyers: m.loyers, enrichirRappelsLoyers: m.enrichir,
+}));
 vi.mock("@/lib/ged", async importer => ({ ...await importer<typeof import("@/lib/ged")>(), aujourdhuiParis: () => "2026-10-26" }));
 // La classe de la panne reste la vraie : les écrans la reconnaissent (PA-ERREUR-04, portefeuille-indisponible-complements.test.ts).
 vi.mock("@/lib/portefeuille", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/portefeuille")>()), lotsDuPortefeuille: async () => null }));
@@ -69,6 +73,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.charger.mockResolvedValue(plan());
   m.loyers.mockResolvedValue({ lignes: [], error: null });
+  m.enrichir.mockImplementation(async (_db, _org, lignes: RappelLoyer[]) => lignes);
 });
 async function rendre({ proprietaire = true, lectureSeule = false, ouvertes = [] as object[] } = {}) {
   const db = client(ouvertes);
@@ -128,6 +133,18 @@ describe("page À faire du propriétaire", () => {
     expect(html).not.toContain("Impayé TEST");
     expect(html).not.toContain("Alerte impayée TEST");
     expect(m.liste).toHaveBeenCalledWith(expect.objectContaining({ actionsAuDessus: 2, alertes: [] }));
+  });
+
+  it("présente le solde du bail clôturé une fois, avec les rappels des autres baux", async () => {
+    m.charger.mockResolvedValue(plan([{ ...impaye, source: "bail", bailClotureId: "bail", titre: "Impayé clôturé TEST" }]));
+    m.loyers.mockResolvedValue({ lignes: [rappel(), rappel({ appel_id: "autre-appel", bail_id: "autre-bail" })], error: null });
+    const html = await rendre();
+    expect(html).toContain("Impayé clôturé TEST");
+    expect(html).toContain("2 à traiter");
+    expect(m.rappels).toHaveBeenCalledWith(expect.objectContaining({
+      rappelsLus: expect.objectContaining({ dus: [expect.objectContaining({ bail_id: "autre-bail" })] }),
+    }));
+    expect(m.enrichir).toHaveBeenCalledWith(expect.anything(), org, [expect.objectContaining({ bail_id: "autre-bail" })], "2026-10-26");
   });
 
   it.each([

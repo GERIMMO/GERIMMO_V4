@@ -18,13 +18,15 @@ export function SuiviBailLecture({ base, bailId, echeances, encaissements, edls,
   return <div className="space-y-5">
     <section className="rounded-xl border bg-card p-4" aria-labelledby="lecture-loyers">
       <h2 id="lecture-loyers" className="text-base font-semibold">Échéancier enregistré</h2>
+      {!indisponibles.loyers && decompteFinalise && echeances.some(e => e.montant_couvert < e.montant_du) && (
+        <LienDecompteDepart base={base} documentId={decompteDocumentId} />
+      )}
       {indisponibles.loyers ? <p role="alert">Les loyers sont indisponibles.</p> : echeances.length ?
         <ul className="divide-y">{echeances.map(e => {
           const repris = decompteFinalise && e.montant_couvert < e.montant_du;
           return <li key={e.appel_id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
             <span>{formaterDate(e.date_echeance)} · {repris ? LIBELLE_REPRIS_AU_DECOMPTE : STATUTS_APPEL_LOYER[e.statut] ?? "État à vérifier"}</span>
             <span>{eur(e.montant_couvert)} réglés sur {eur(e.montant_du)}</span>
-            {repris && <LienDecompteDepart base={base} documentId={decompteDocumentId} />}
           </li>;
         })}</ul> : <p className="mt-2 text-sm text-muted-foreground">Aucune échéance enregistrée.</p>}
     </section>

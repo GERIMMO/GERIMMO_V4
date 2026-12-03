@@ -610,6 +610,9 @@ export function FormulaireLoyers({
       </div>}
 
       {/* Échéancier */}
+      {decompteSortie === "finalise" && echeancier.some(l => l.montant_couvert < l.montant_du) && (
+        <LienDecompteDepart base={base} documentId={decompteDocumentId} />
+      )}
       {echeancier.length > 0 && (
         <ul className="echeancier">
           {echeancier.map((l) => {
@@ -642,7 +645,6 @@ export function FormulaireLoyers({
                   const q = quittanceParAppel.get(l.appel_id);
                   return (
                     <span className="actions-terme">
-                      {decompteSortie === "finalise" && l.montant_couvert < l.montant_du && <LienDecompteDepart base={base} documentId={decompteDocumentId} />}
                       {q && (
                         <>
                           {/* Au tactile, le lien texte garde une cible ~40px

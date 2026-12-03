@@ -33,8 +33,14 @@ test("l’ancien locataire retrouve le même décompte de départ que son baille
     const { rows: [terme] } = await db.query<{ mois: string; annee: string }>(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
       select $1,id,date_trunc('month',date_fin)::date,600,40,640,date_trunc('month',date_fin)::date from baux where id=$2
       returning to_char(periode,'MM') mois,to_char(periode,'YYYY') annee`, [espace.org, locataire.bail]);
-    await db.query(`insert into restitutions(organization_id,bail_id,date_remise_cles,delai_mois,impayes,solde,statut,date_emission)
-      select $1,id,date_fin,1,640,-640,'finalise',public.aujourdhui_paris() from baux where id=$2`, [espace.org, locataire.bail]);
+    const { rows: [restitution] } = await db.query<{ id: string }>(`insert into restitutions(organization_id,bail_id,date_remise_cles,delai_mois,impayes,solde,statut,date_emission)
+      select $1,id,date_fin,1,640,-640,'finalise',public.aujourdhui_paris() from baux where id=$2 returning id`, [espace.org, locataire.bail]);
+    await db.query(`insert into alerts(organization_id,type,titre,details,created_at)
+      values ($1,'decompte','Décompte à envoyer',jsonb_build_object('restitution_id',$2::text,'bail_id',$3::text),now()-interval '1 minute')`,
+      [espace.org, restitution.id, locataire.bail]);
+    await db.query(`insert into appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance)
+      select $1,id,((date_trunc('month',date_fin) - interval '1 month')::date),600,40,640,((date_trunc('month',date_fin) - interval '1 month')::date)
+      from baux where id=$2`, [espace.org, locataire.bail]);
 
     await page.setContent("<h1>Décompte de restitution du dépôt de garantie</h1><p>Dossier de recette fictif.</p>");
     const pdf = await page.pdf();
@@ -80,7 +86,9 @@ test("l’ancien locataire retrouve le même décompte de départ que son baille
     await bail.goto(`/espace/${espace.org}/baux/${locataire.bail}#loyers`);
     const echeancier = bail.locator("#loyers");
     await expect(echeancier.getByText(LIBELLE, { exact: true }).first()).toBeVisible();
-    const lienBailleur = echeancier.getByRole("link", { name: "Voir le décompte" }).first();
+    await expect(echeancier.getByText(LIBELLE, { exact: true })).toHaveCount(2);
+    const lienBailleur = echeancier.getByRole("link", { name: "Voir le décompte" });
+    await expect(lienBailleur).toHaveCount(1);
     await expect(lienBailleur).toHaveAttribute("href", `/espace/${espace.org}/documents/${document}/fichier`);
     const pdfBailleur = await bail.request.get(`${await lienBailleur.getAttribute("href")}?apercu=integre`);
     expect(pdfBailleur.ok()).toBe(true);

@@ -24,6 +24,25 @@ export const SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE: Record<number, ParametreDate<n
   },
 };
 
+export const SOURCE_REGLE_MICRO_BIC = {
+  source: "CGI, article 50-0 et BOFiP BOI-BIC-DECLA-10-10-10, § 30 et 40",
+  url: "https://bofip.impots.gouv.fr/bofip/1802-PGP.html/identifiant%3DBOI-BIC-DECLA-10-10-10-20260819",
+  lu: "2026-12-03",
+} as const;
+
+export type RecettesReferenceMicroBic = {
+  precedente?: number | null;
+  avantDerniere?: number | null;
+};
+
+/** Les deux recettes HT de référence se comparent au seuil de l’année déclarée. */
+export function situationPlafondMicroBic(seuil: number, { precedente, avantDerniere }: RecettesReferenceMicroBic) {
+  const connues = [precedente, avantDerniere].filter((recettes): recettes is number =>
+    recettes != null && Number.isFinite(recettes) && recettes >= 0);
+  if (connues.some(recettes => recettes <= seuil)) return "sous-le-seuil";
+  return connues.length === 2 ? "deux-depassements" : "a-verifier";
+}
+
 /** Abattement du micro-BIC pour la location meublée de longue durée, et son minimum en euros. */
 export const ABATTEMENT_MICRO_BIC_MEUBLE: ParametreDate<{ taux: number; minimum: number }> = {
   valeur: { taux: 0.5, minimum: 305 },

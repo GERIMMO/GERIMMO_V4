@@ -34,6 +34,7 @@ import {
   SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE,
   type ParametresLmnpAnnee,
 } from "../src/lib/lmnp/parametres";
+import { RepereMicroBic } from "../src/components/lmnp/repere-micro-bic";
 import { DEFAUTS_LMNP, simulerLmnp, simulerMicroBic, simulerReel } from "../src/lib/outils/lmnp";
 
 const annee = (a: number): ParametresLmnpAnnee => {
@@ -74,26 +75,26 @@ describe("SP-01 — année fiscale explicite, référentiel daté partagé avec 
     const attendu = Math.round(9600 * 0.5 * (0.3 + 0.186) * 100) / 100;
     expect(attendu).toBe(2332.8);
     for (const p of [p2025, p2026]) {
-      expect(simulerMicroBic({ recettes: 9600, tmi: 0.3 }, p)).toEqual({ applicable: true, abattement: 4800, base: 4800, impot: attendu });
+      expect(simulerMicroBic({ recettes: 9600, precedente: 9600, tmi: 0.3 }, p)).toEqual({ applicable: true, abattement: 4800, base: 4800, impot: attendu });
     }
   });
 
   it("revenus 2025 : ouvert jusqu'à 77 700 € inclus, fermé à 77 701 €", () => {
-    expect(simulerMicroBic({ recettes: 77_700, tmi: 0.3 }, p2025).applicable).toBe(true);
-    const ferme = simulerMicroBic({ recettes: 77_701, tmi: 0.3 }, p2025);
+    expect(simulerMicroBic({ recettes: 77_700, precedente: 77_700, avantDerniere: 77_701, tmi: 0.3 }, p2025).applicable).toBe(true);
+    const ferme = simulerMicroBic({ recettes: 77_701, precedente: 77_701, avantDerniere: 77_701, tmi: 0.3 }, p2025);
     expect(ferme.applicable).toBe(false);
     expect(!ferme.applicable && ferme.motif).toMatch(/77\s700 €/);
     expect(!ferme.applicable && ferme.motif).toContain("revenus 2025");
   });
 
   it("revenus 2026 : ouvert jusqu'à 83 600 € inclus, fermé à 83 601 € ; 80 000 € : fermé en 2025, ouvert en 2026", () => {
-    expect(simulerMicroBic({ recettes: 83_600, tmi: 0.3 }, p2026).applicable).toBe(true);
-    const ferme = simulerMicroBic({ recettes: 83_601, tmi: 0.3 }, p2026);
+    expect(simulerMicroBic({ recettes: 83_600, precedente: 83_600, avantDerniere: 83_601, tmi: 0.3 }, p2026).applicable).toBe(true);
+    const ferme = simulerMicroBic({ recettes: 83_601, precedente: 83_601, avantDerniere: 83_601, tmi: 0.3 }, p2026);
     expect(ferme.applicable).toBe(false);
     expect(!ferme.applicable && ferme.motif).toMatch(/83\s600 €/);
     expect(!ferme.applicable && ferme.motif).toContain("revenus 2026");
-    expect(simulerMicroBic({ recettes: 80_000, tmi: 0.3 }, p2025).applicable).toBe(false);
-    const ouvert = simulerMicroBic({ recettes: 80_000, tmi: 0.3 }, p2026);
+    expect(simulerMicroBic({ recettes: 80_000, precedente: 80_000, avantDerniere: 80_000, tmi: 0.3 }, p2025).applicable).toBe(false);
+    const ouvert = simulerMicroBic({ recettes: 80_000, precedente: 80_000, avantDerniere: 80_000, tmi: 0.3 }, p2026);
     expect(ouvert).toEqual({ applicable: true, abattement: 40_000, base: 40_000, impot: 19_440 });
   });
 
@@ -127,6 +128,8 @@ describe("l'exemple de la page (texte indicatif des champs vides, Q123)", () => 
   it("les valeurs documentées de l'exemple (le taux social vient de l'année, plus de l'exemple)", () => {
     expect(DEFAUTS_LMNP).toEqual({
       recettes: 9600,
+      precedente: 9600,
+      avantDerniere: 9600,
       charges: 3800,
       prix: 160000,
       frais: 14000,
@@ -156,16 +159,43 @@ describe("l'exemple de la page (texte indicatif des champs vides, Q123)", () => 
   });
 });
 
+describe("les deux années de référence du micro-BIC", () => {
+  const pour2026 = (recettes: number, precedente?: number, avantDerniere?: number) =>
+    simulerMicroBic(Object.assign({ recettes, tmi: 0.3 }, { precedente, avantDerniere }), p2026);
+
+  it("maintient le micro avec un seul dépassement, même si les revenus courants dépassent aussi le seuil", () => {
+    expect(pour2026(90_000, 90_000, 83_600)).toMatchObject({ applicable: true, base: 45_000 });
+    expect(pour2026(90_000, 83_600, 90_000).applicable).toBe(true);
+  });
+
+  it("sort du micro après deux dépassements même quand les revenus courants ont baissé", () => {
+    expect(pour2026(9_600, 83_601, 83_601).applicable).toBe(false);
+  });
+
+  it("le module privé demande les années de référence sans annoncer une base micro prématurée", () => {
+    const rendu = renderToStaticMarkup(createElement(RepereMicroBic, { annee: 2026, seuil: 83_600, base: 480_000 }));
+    expect(rendu).toContain("Recettes 2025");
+    expect(rendu).toContain("Recettes 2024");
+    expect(rendu).toContain("Le plafond reste à vérifier");
+    expect(rendu).not.toContain("la base indicative");
+  });
+
+  it("demande de vérifier en l’absence d’historique suffisant", () => {
+    expect(pour2026(9_600, 90_000)).toMatchObject({ applicable: false, aVerifier: true });
+    expect(pour2026(9_600, 0).applicable).toBe(true);
+  });
+});
+
 describe("micro-BIC", () => {
   it("fermé au-delà du seuil de l'année : pas de comparaison", () => {
-    expect(simulerLmnp({ ...DEFAUTS_LMNP, recettes: 90000 }, p2026).economieReel).toBeNull();
-    expect(simulerLmnp({ ...DEFAUTS_LMNP, recettes: 80000 }, p2025).economieReel).toBeNull();
+    expect(simulerLmnp({ ...DEFAUTS_LMNP, recettes: 90000, precedente: 90_000, avantDerniere: 90_000 }, p2026).economieReel).toBeNull();
+    expect(simulerLmnp({ ...DEFAUTS_LMNP, recettes: 80000, precedente: 80_000, avantDerniere: 80_000 }, p2025).economieReel).toBeNull();
   });
 
   it("abattement minimum de 305 €, sans dépasser les recettes", () => {
-    const petit = simulerMicroBic({ recettes: 500, tmi: 0.3 }, p2026);
+    const petit = simulerMicroBic({ recettes: 500, precedente: 0, tmi: 0.3 }, p2026);
     expect(petit.applicable && petit.abattement).toBe(305);
-    const minuscule = simulerMicroBic({ recettes: 200, tmi: 0.3 }, p2026);
+    const minuscule = simulerMicroBic({ recettes: 200, precedente: 0, tmi: 0.3 }, p2026);
     expect(minuscule.applicable && minuscule.base).toBe(0);
   });
 });

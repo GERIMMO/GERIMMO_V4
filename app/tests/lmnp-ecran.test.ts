@@ -7,8 +7,13 @@ vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }),
 }));
 vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}), enregistrerReportsLmnp: async () => ({}), enregistrerChargeActiviteLmnp: async () => ({}), retirerChargeActiviteLmnp: async () => ({}), enregistrerConventionJoursLmnp: async () => ({}) }));
+vi.mock("@/components/lmnp/repere-micro-bic", async importOriginal => {
+  const actual = await importOriginal<typeof import("@/components/lmnp/repere-micro-bic")>();
+  return { RepereMicroBic: vi.fn(actual.RepereMicroBic) };
+});
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
 
+import { RepereMicroBic } from "@/components/lmnp/repere-micro-bic";
 import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
 import { GET as exporterLmnp } from "@/app/agence/[orgId]/comptabilite/lmnp/export/route";
 
@@ -89,8 +94,10 @@ it("les tableaux du registre défilent dans un conteneur positionné, qui retien
 
 it("comparaison micro-BIC avec le seuil daté", async () => {
   const t = await rendre({ annee: "2026" });
-  expect(t).toMatch(/au micro-BIC, la base imposable serait de 3 900,00 €/);
-  expect(t).toMatch(/83 600,00 € \(seuil 2026\)/);
+  expect(RepereMicroBic).toHaveBeenCalledWith({ annee: 2026, seuil: 83_600, base: 390_000 }, undefined);
+  expect(t).toMatch(/Pour 2026, comparez vos deux années de recettes HT à 83 600,00 €/);
+  expect(t).toContain("Le plafond reste à vérifier");
+  expect(t).not.toContain("la base indicative");
 });
 
 // Décompte des jours (30/11/2026) : enregistré par détenteur, il ne se choisit plus à l'affichage. Un meuble de 3 600 € sur
@@ -279,5 +286,5 @@ it("indivision : résultat de l'indivision signalé, sans estimation de prélèv
   const t = await rendre();
   expect(t).toMatch(/ce résultat est celui de l'indivision/);
   expect(t).not.toMatch(/Prélèvements sociaux estimés/);
-  expect(t).not.toMatch(/au micro-BIC, la base imposable/);
+  expect(t).not.toContain("Vérifier le plafond du micro-BIC");
 });

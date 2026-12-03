@@ -1,6 +1,7 @@
 import { lireAnneeExercice } from "@/lib/annee-exercice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RepereMicroBic } from "@/components/lmnp/repere-micro-bic";
 import { TitreEcran } from "@/components/titre-ecran";
 import { BoutonRetirer, BoutonRetirerCharge, BoutonsClassement, FormulaireChargeActivite, FormulaireConventionJours, FormulaireImmobilisation, FormulaireReports } from "@/components/lmnp/formulaires-registre";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -100,10 +101,6 @@ export default async function PageLmnp({ params, searchParams }: {
           {prelevements && !indivision && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
         </dl>
         {!traverseeLectureSeule && <p><a className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/lmnp/export?${parametres(annee)}`}>Exporter pour mon comptable (CSV)</a></p>}
-        {baseMicro !== null && !indivision && <p className="text-sm text-muted-foreground">
-          Pour comparer : au micro-BIC, la base imposable serait de {c(baseMicro)} (abattement de 50 %, au moins 305 €)
-          {seuilMicro ? `, si vos recettes ne dépassent pas ${eur(seuilMicro.valeur)} (seuil ${annee})` : " ; seuil de cette année à vérifier"}.
-        </p>}
         <p className="text-xs text-muted-foreground">
           Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal)
           {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
@@ -126,6 +123,8 @@ export default async function PageLmnp({ params, searchParams }: {
         {courant.donnees.classeesEnImmobilisation > 0 && <p className="text-xs text-muted-foreground">{courant.donnees.classeesEnImmobilisation} dépense(s) de {annee} classée(s) comme éléments du registre : non comptées en charges.</p>}
       </>}
     </section>
+
+    {!indivision && <RepereMicroBic key={`${personne.id}-${annee}`} annee={annee} seuil={seuilMicro?.valeur ?? null} base={baseMicro} />}
 
     <section aria-labelledby="titre-registre" className="carte-rubrique space-y-3 p-4 sm:p-5">
       <h2 id="titre-registre" className="titre-rubrique text-lg font-semibold">Registre des immobilisations</h2>

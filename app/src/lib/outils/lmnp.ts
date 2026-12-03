@@ -8,7 +8,7 @@
 // privé (lib/lmnp/parametres.ts, une seule source). Avant, ce fichier fixait le seuil des revenus 2025 et le taux de la
 // location nue, sans année.
 //
-// Micro-BIC : recettes ≤ seuil de l'année ; abattement de l'année (avec son minimum en euros) ;
+// Micro-BIC : plafond vérifié avec les recettes des deux années précédentes ; abattement de l'année ;
 // impôt = base × (TMI + prélèvements sociaux de l'année).
 //
 // Régime réel : résultat avant amortissement = recettes − charges.
@@ -19,10 +19,10 @@
 // sans limite de durée. Un résultat négatif AVANT amortissement est un
 // déficit, imputable sur les bénéfices de même nature des 10 années suivantes.
 
-import type { ParametresLmnpAnnee } from "@/lib/lmnp/parametres";
+import { situationPlafondMicroBic, type ParametresLmnpAnnee, type RecettesReferenceMicroBic } from "@/lib/lmnp/parametres";
 import { arrondiCentime, formaterNombre } from "./nombres";
 
-export type EntreeLmnp = {
+export type EntreeLmnp = RecettesReferenceMicroBic & {
   recettes: number;
   charges: number;
   prix: number;
@@ -53,6 +53,8 @@ export type EntreeLmnp = {
  */
 export const DEFAUTS_LMNP: EntreeLmnp = {
   recettes: 9600,
+  precedente: 9600,
+  avantDerniere: 9600,
   charges: 3800,
   prix: 160_000,
   frais: 14_000,
@@ -67,7 +69,7 @@ export const DEFAUTS_LMNP: EntreeLmnp = {
 };
 
 export type ResultatMicro =
-  | { applicable: false; motif: string }
+  | { applicable: false; motif: string; aVerifier?: true }
   | { applicable: true; abattement: number; base: number; impot: number };
 
 export type ResultatReel = {
@@ -95,12 +97,16 @@ export type ResultatLmnp = {
 
 const division = (montant: number, duree: number) => (duree > 0 && montant > 0 ? arrondiCentime(montant / duree) : 0);
 
-export function simulerMicroBic(e: Pick<EntreeLmnp, "recettes" | "tmi">, p: ParametresLmnpAnnee): ResultatMicro {
+export function simulerMicroBic(e: Pick<EntreeLmnp, "recettes" | "tmi"> & RecettesReferenceMicroBic, p: ParametresLmnpAnnee): ResultatMicro {
   const seuil = p.seuilMicro.valeur;
-  if (e.recettes > seuil) {
+  const situation = situationPlafondMicroBic(seuil, e);
+  if (situation === "a-verifier") {
+    return { applicable: false, aVerifier: true, motif: "Indiquez les recettes des années précédentes pour vérifier le plafond du micro-BIC." };
+  }
+  if (situation === "deux-depassements") {
     return {
       applicable: false,
-      motif: `Recettes supérieures à ${formaterNombre(seuil)} €, seuil du micro-BIC pour les revenus ${p.annee} : le micro-BIC n'est pas calculé, seul le régime réel l'est.`,
+      motif: `Les recettes de ${p.annee - 2} et de ${p.annee - 1} dépassent toutes deux le seuil du micro-BIC pour les revenus ${p.annee} (${formaterNombre(seuil)} €). Le régime réel s’applique.`,
     };
   }
   const { taux, minimum } = p.abattement.valeur;

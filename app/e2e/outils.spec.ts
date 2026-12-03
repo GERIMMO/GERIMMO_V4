@@ -345,15 +345,22 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
     ["Durée des travaux", "10"],
   ]);
   await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
+  await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
+  await page.getByLabel("Recettes 2025").fill("9600");
   await expect(page.getByTestId("lmnp-impot-reel")).toHaveText(/^0,00\s€$/);
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveText(/2\s332,80\s€/);
   await expect(page.getByTestId("lmnp-economie")).toHaveText(/2\s332,80\s€/);
   await expect(page.getByTestId("lmnp-reporte")).toContainText(/554,29\s€/);
   await expect(page.getByText(/meublés de tourisme non classés/)).toBeVisible();
-  // 80 000 € : sous le seuil des revenus 2026 (83 600 €), au-dessus de celui des revenus 2025 (77 700 €).
-  await page.getByLabel("Loyers encaissés (recettes)").fill("80000");
+  // L'année actuelle dépasse le seuil. Deux années historiques à 80 000 € restent sous le seuil 2026.
+  await page.getByLabel("Loyers encaissés (recettes)").fill("90000");
+  await page.getByLabel("Recettes 2025").fill("80000");
+  await page.getByLabel("Recettes 2024").fill("80000");
   await expect(page.getByTestId("lmnp-impot-micro")).toBeVisible();
   await page.getByRole("group", { name: "Année des revenus" }).getByRole("radio", { name: "Revenus 2025" }).check();
+  await expect(page.getByLabel("Recettes 2024")).toHaveValue("");
+  await page.getByLabel("Recettes 2024").fill("80000");
+  await page.getByLabel("Recettes 2023").fill("80000");
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
   await expect(page.getByText(/seuil du micro-BIC pour les revenus 2025/).first()).toBeVisible();
   await verifierPage(page, erreurs);

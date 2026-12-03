@@ -7,11 +7,14 @@ if (!Number.isSafeInteger(jours) || jours < 0 || !Number.isSafeInteger(decalage)
 }
 
 const DateReelle = globalThis.Date;
-const maintenant = () => DateReelle.now() + decalage;
-globalThis.Date = new Proxy(DateReelle, {
-  apply: () => new DateReelle(maintenant()).toString(),
-  construct: (cible, argumentsDate, constructeur) => Reflect.construct(
-    cible, argumentsDate.length ? argumentsDate : [maintenant()], constructeur,
-  ),
-  get: (cible, propriete) => propriete === "now" ? maintenant : Reflect.get(cible, propriete),
-});
+const maintenantReel = DateReelle.now.bind(DateReelle);
+const maintenant = () => maintenantReel() + decalage;
+
+const DateAvancee = function Date(...argumentsDate) {
+  if (!new.target) return new DateReelle(maintenant()).toString();
+  return Reflect.construct(DateReelle, argumentsDate.length ? argumentsDate : [maintenant()], new.target);
+};
+Object.setPrototypeOf(DateAvancee, DateReelle);
+DateAvancee.prototype = DateReelle.prototype;
+Object.defineProperty(DateAvancee, "now", { value: maintenant, configurable: true, writable: true });
+globalThis.Date = DateAvancee;

@@ -247,7 +247,9 @@ describe("pages publiques (lot 4)", () => {
   it("l'accueil réserve l'offre à vos propres biens (V1, articles 1 et 2)", () => {
     const t = source("app/page.tsx");
     expect(t).not.toMatch(/bien d'un proche|gérer pour quelqu'un d'autre/);
-    expect(t).toContain("Oui, pour vos propres biens : en nom propre, en SCI ou en indivision.");
+    // Audit Codex du 02/12/2026 (SP-09) : la réponse dit aussi le modèle d'espace unique (« …, dans un même espace où chaque
+    // bien dit qui le détient ») ; l'offre reste réservée à vos propres biens.
+    expect(t).toContain("Oui, pour vos propres biens : en nom propre, en SCI ou en indivision, dans un même espace où chaque bien dit qui le détient.");
   });
 
   it("l'accueil et /tarifs disent la suppression après vingt-quatre mois et le renvoi à la confidentialité", () => {

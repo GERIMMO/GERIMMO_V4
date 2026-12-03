@@ -62,3 +62,19 @@ export async function lireToutesLesPages<T>(
   }
   return { lignes, echec: null };
 }
+
+/**
+ * `lireToutesLesPages`, rendue sous la forme d'une réponse du client Supabase (`{ data, error }`) : un écran qui lisait
+ * `const { data, error } = await requete` passe à la lecture complète sans changer sa façon de traiter l'échec. `error` est
+ * non nul dès que la lecture n'est pas prouvée complète (erreur de l'API, compte absent, données modifiées, lignes
+ * manquantes) : l'écran le dit comme une lecture en échec, jamais comme une liste plus courte (audit du 02/12/2026,
+ * PA-VOLUME-06).
+ */
+export async function lireToutEnReponse<T>(
+  page: (debut: number, fin: number) => PromiseLike<PageLue<T>>,
+  cle: (ligne: T) => string,
+  taille: number = LIMITE_LIGNES_API,
+): Promise<{ data: T[] | null; error: EchecLecture | null }> {
+  const lecture = await lireToutesLesPages(page, cle, taille);
+  return { data: lecture.lignes, error: lecture.echec };
+}

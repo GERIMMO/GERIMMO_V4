@@ -21,6 +21,7 @@ import { EchecLecture } from "../documents/echec-lecture";
 import { PaneIncident, type MembreGerant } from "./pane-incident";
 import { baseEspace } from "@/lib/racine-espace";
 import { etiquetteNouveauxMessages, lireEchangesNonLus, nonLusPar } from "@/lib/echanges-intervention";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
 
 export const metadata = { title: "Incidents — Gerimmo" };
 
@@ -98,16 +99,21 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   }
   const colonnes =
     "id, lot_id, bien_id, titre, description, numero, categorie, urgence, etat, created_at, responsable_account_id, lot:lots(nom,bien:biens!lots_bien_id_fkey(address_line1)), bien:biens!incidents_bien_meme_org_fk(nom,address_line1), declarant:persons(nom, prenom)";
-  let vivantsQuery = supabase.from("incidents").select(colonnes)
-    .eq("organization_id", orgId).neq("etat", "clos")
-    .order("created_at", { ascending: false });
+  // Audit du 02/12/2026 (PA-VOLUME-06) : « sans plafond » côté écran ne l'était pas côté API — PostgREST rend au plus
+  // 1 000 lignes par requête, sans le dire. Les dossiers vivants se lisent donc page par page, en entier (ordre stable,
+  // compte exact vérifié) : au-delà de 1 000, l'onglet et la file « À traiter » ne perdent plus aucun dossier en silence.
+  const pageVivants = (debut: number, fin: number) => {
+    let q = supabase.from("incidents").select(colonnes, { count: "exact" })
+      .eq("organization_id", orgId).neq("etat", "clos");
+    if (portefeuille) q = q.in("lot_id", [...portefeuille]);
+    return q.order("created_at", { ascending: false }).order("id").range(debut, fin);
+  };
   let closQuery = supabase.from("incidents").select(colonnes, { count: "exact" })
     .eq("organization_id", orgId).eq("etat", "clos")
     .order("created_at", { ascending: false }).limit(PLAFOND_CLOS);
   // Le périmètre précède le comptage et le plafond : les dossiers des
   // collègues ne doivent ni gonfler les onglets, ni consommer la fenêtre.
   if (portefeuille) {
-    vivantsQuery = vivantsQuery.in("lot_id", [...portefeuille]);
     closQuery = closQuery.in("lot_id", [...portefeuille]);
   }
   const [
@@ -118,7 +124,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     { data: devisADeciderBruts, error: erreurDevisADecider },
     echangesNonLus,
   ] = await Promise.all([
-      vivantsQuery,
+      lireToutEnReponse<Rang>(pageVivants, (i) => i.id),
       closQuery,
       supabase.rpc("org_membres_gerants", { org: orgId }),
       // RM-7.6.2 : « la clôture déclenche la notation ». Il n'y a pas d'alerte

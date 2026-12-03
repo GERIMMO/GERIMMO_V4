@@ -7,7 +7,9 @@
  *   · `select` ne rend QUE les colonnes demandées — une colonne oubliée arrive `undefined`, comme avec PostgREST ;
  *   · `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `is` filtrent vraiment (dates ISO et horodatages se comparent
  *     comme du texte, ce que fait aussi Postgres pour ces formats) ;
- *   · `order`, `limit` et `count: "exact"` se comportent comme en base ;
+ *   · `order`, `limit`, `range` et `count: "exact"` se comportent comme en base ;
+ *   · l'option `plafondLignes` coupe chaque réponse de liste comme le réglage « Max rows » de PostgREST (1 000 par
+ *     défaut) : sans erreur ni avertissement, le compte exact restant celui de toutes les lignes (PA-VOLUME-06) ;
  *   · une table inconnue, une colonne inconnue (lue ou filtrée) ou une méthode non prévue FONT ÉCHOUER la requête,
  *     comme PostgREST ; c'est ce qui fait tomber un test dont l'écran lit une colonne qui n'existe pas.
  *
@@ -58,10 +60,11 @@ class RequeteFausse implements PromiseLike<RetourFaux> {
   private conditions: Condition[] = [];
   private tris: { colonne: string; croissant: boolean }[] = [];
   private plafond: number | null = null;
+  private plage: [number, number] | null = null;
   private compter = false;
   private unique: "maybe" | "single" | null = null;
 
-  constructor(private nom: string, private banc: BancFaux) {}
+  constructor(private nom: string, private banc: BancFaux, private plafondApi: number | null = null) {}
 
   select(colonnes = "*", options?: { count?: "exact" | "planned" | "estimated" }) {
     this.colonnesDemandees = decouper(colonnes);
@@ -102,6 +105,10 @@ class RequeteFausse implements PromiseLike<RetourFaux> {
   }
   limit(n: number) {
     this.plafond = n;
+    return this;
+  }
+  range(debut: number, fin: number) {
+    this.plage = [debut, fin];
     return this;
   }
   maybeSingle() {
@@ -149,7 +156,9 @@ class RequeteFausse implements PromiseLike<RetourFaux> {
       lignes = [...lignes].sort((a, b) => (croissant ? 1 : -1) * comparer(a[colonne], b[colonne]));
     }
     const total = lignes.length;
+    if (this.plage) lignes = lignes.slice(this.plage[0], this.plage[1] + 1);
     if (this.plafond !== null) lignes = lignes.slice(0, this.plafond);
+    if (this.plafondApi !== null && !this.unique) lignes = lignes.slice(0, this.plafondApi);
     const rendues = lignes.map((l) => Object.fromEntries(projetees.map((c) => [c, l[c]])));
 
     if (this.unique) {
@@ -171,9 +180,9 @@ class RequeteFausse implements PromiseLike<RetourFaux> {
 export type RpcFaux = Record<string, (args: Record<string, unknown>) => { data?: unknown; error?: { message: string } | null }>;
 
 /** Le client : `from(table)` filtre vraiment ; `rpc(nom)` rend ce que le banc prévoit, et échoue pour le reste. */
-export function fauxClient(banc: BancFaux, rpc: RpcFaux = {}) {
+export function fauxClient(banc: BancFaux, rpc: RpcFaux = {}, options: { plafondLignes?: number } = {}) {
   return {
-    from: (table: string) => new RequeteFausse(table, banc),
+    from: (table: string) => new RequeteFausse(table, banc, options.plafondLignes ?? null),
     rpc: (nom: string, args: Record<string, unknown> = {}) => {
       const reponse = rpc[nom];
       const r = reponse ? reponse(args) : { data: null, error: { message: `fonction « ${nom} » non prévue` } };

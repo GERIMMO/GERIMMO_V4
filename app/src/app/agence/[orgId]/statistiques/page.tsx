@@ -9,6 +9,7 @@ import { centsEnEuros } from "../artisans/referentiel";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EchecLecture } from "../documents/echec-lecture";
 import { baseEspace } from "@/lib/racine-espace";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
 
 export const metadata = { title: "Statistiques — Gerimmo" };
 
@@ -49,27 +50,37 @@ export default async function PageStatistiques(
     { data: missionsBrutes, error: erreurMissions },
     { data: comptesRendusBruts, error: erreurComptesRendus },
   ] = await Promise.all([
-    supabase
-      .from("incidents")
-      .select("id, lot_id, etat, imputation, created_at, clos_le")
-      .eq("organization_id", orgId),
+    // Audit du 02/12/2026 (PA-VOLUME-06) : ces cinq lectures portent sur TOUT l'historique de l'agence et dépassent vite
+    // le plafond de 1 000 lignes de l'API, qui coupe sans le dire — les taux et les coûts se calculaient alors sur une
+    // partie des incidents. Elles se lisent en entier, page par page (ordre stable, compte exact vérifié) ; une lecture
+    // qui ne peut pas être prouvée complète compte comme une lecture en échec.
+    lireToutEnReponse<{ id: string; lot_id: string; etat: string; imputation: string | null; created_at: string; clos_le: string | null }>(
+      (debut, fin) => supabase.from("incidents").select("id, lot_id, etat, imputation, created_at, clos_le", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (i) => i.id
+    ),
     // bien_id : chaque rang de « Lots les plus signalés » mène à sa fiche.
-    supabase.from("lots").select("id, nom, bien_id").eq("organization_id", orgId),
+    lireToutEnReponse<{ id: string; nom: string; bien_id: string | null }>(
+      (debut, fin) => supabase.from("lots").select("id, nom, bien_id", { count: "exact" }).eq("organization_id", orgId).order("id").range(debut, fin),
+      (l) => l.id
+    ),
     // Le devis RETENU, et lui seul : un devis reçu puis écarté n'a jamais
     // engagé un euro, l'additionner gonflerait le coût de l'agence.
-    supabase
-      .from("incident_devis")
-      .select("incident_id, montant_ttc_cents")
-      .eq("organization_id", orgId)
-      .eq("statut", "retenu"),
-    supabase
-      .from("incident_interventions")
-      .select("id, incident_id")
-      .eq("organization_id", orgId),
-    supabase
-      .from("intervention_comptes_rendus")
-      .select("intervention_id, montant_final_cents")
-      .eq("organization_id", orgId),
+    lireToutEnReponse<{ id: string; incident_id: string; montant_ttc_cents: number }>(
+      (debut, fin) => supabase.from("incident_devis").select("id, incident_id, montant_ttc_cents", { count: "exact" })
+        .eq("organization_id", orgId).eq("statut", "retenu").order("id").range(debut, fin),
+      (d) => d.id
+    ),
+    lireToutEnReponse<{ id: string; incident_id: string }>(
+      (debut, fin) => supabase.from("incident_interventions").select("id, incident_id", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (m) => m.id
+    ),
+    lireToutEnReponse<{ id: string; intervention_id: string; montant_final_cents: number | null }>(
+      (debut, fin) => supabase.from("intervention_comptes_rendus").select("id, intervention_id, montant_final_cents", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (cr) => cr.id
+    ),
   ]);
   // Un échec de lecture ne doit pas devenir « 0 incident » (audit 09/09) :
   // une agence sans incident et une base injoignable se ressemblaient trait

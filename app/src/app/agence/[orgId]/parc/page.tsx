@@ -38,7 +38,7 @@ import { avecEcheanceReglementaire } from "@/lib/documents-bail";
 import { VueParcProprietaire } from "./vue-parc-proprietaire";
 import { FicheBien } from "./[bienId]/fiche-bien";
 
-import { resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import type { LigneQuittancement } from "../comptabilite/quittancement-mois";
 
 export const metadata = { title: "Parc — Gerimmo" };
@@ -182,7 +182,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   // Le mois courant uniquement : aucun report silencieux du mois précédent.
   const echeancesMois = estProprietaire ? await supabase.rpc("quittancement_mois", { p_org: orgId, p_mois: `${moisLoyers}-01` }) : null;
   const loyersMois = echeancesMois && !echeancesMois.error && !erreurBiens
-    ? resumerLoyersParcMois(((echeancesMois.data ?? []) as LigneQuittancement[]).filter(ligne => lotsConnus.has(ligne.lot_id))) : null;
+    ? ventilerLoyersMensuels(((echeancesMois.data ?? []) as LigneQuittancement[]).filter(ligne => lotsConnus.has(ligne.lot_id))) : null;
 
   const totalBlocages = (blocagesParc ?? []).filter((l: { lot_id: string }) => lotsConnus.has(l.lot_id))
     .reduce((n: number, l: { blocages: string[] | null }) => n + new Set((l.blocages ?? []).map(message => etiqueterNiveau(resumerBlocage(message), message))).size, 0);

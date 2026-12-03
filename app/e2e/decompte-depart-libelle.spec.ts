@@ -86,7 +86,13 @@ test("l’ancien locataire retrouve le même décompte de départ que son baille
     await bail.goto(`/espace/${espace.org}/baux/${locataire.bail}#loyers`);
     const echeancier = bail.locator("#loyers");
     await expect(echeancier.getByText(LIBELLE, { exact: true }).first()).toBeVisible();
-    await expect(echeancier.getByText(LIBELLE, { exact: true })).toHaveCount(2);
+    const termesRepris = echeancier.locator(".rang-echeance").filter({ hasText: LIBELLE });
+    await expect(termesRepris).toHaveCount(2);
+    for (const terme of await termesRepris.all()) {
+      await expect(terme.getByText(LIBELLE, { exact: true })).toHaveCount(1);
+      await expect(terme.locator("[data-repris-au-decompte]")).toContainText(/640,00\s*€/);
+    }
+    await expect(echeancier.getByText(LIBELLE, { exact: true })).toHaveCount(3); // Deux termes et leur total.
     const lienBailleur = echeancier.getByRole("link", { name: "Voir le décompte" });
     await expect(lienBailleur).toHaveCount(1);
     await expect(lienBailleur).toHaveAttribute("href", `/espace/${espace.org}/documents/${document}/fichier`);

@@ -125,8 +125,9 @@ describe("Le scénario du banc : 700 € à échoir, 400 € de novembre échus"
     expect(texte).not.toContain("Reste dû 700,00 €");
     expect(tuiles).toEqual([
       "Appelé ce mois 1 200,00 € 2 termes de loyer — les loyers demandés pour ce mois",
-      "Couvert sur la période 500,00 € encaissé ou compensé · 1 sur 2 réglé en entier",
+      "Reçu sur la période 500,00 € 1 sur 2 réglé en entier",
       "À échoir 700,00 € 1 terme dont l’échéance n’est pas encore passée",
+      "À encaisser 700,00 €",
     ]);
     for (const tuile of tuiles) expect(tuile).not.toMatch(/relanc/i);
   });

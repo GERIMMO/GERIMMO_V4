@@ -23,10 +23,10 @@ relue.
 | #404 | M9 Visale après 30 ans | `edf5464a` | Fusionnable après corrections |
 | #402 | M4 envoi groupé des quittances | `2751f1bf` | Fusionnable après corrections |
 | #401 | M11 premier bail, suite | `710bcee6` | Fusionnable après corrections |
-| #408 | M7 lisibilité des seniors | `29a1a8d9` | Fusionnable après corrections (un défaut bloquant) |
+| #408 | M7 lisibilité des seniors | `29a1a8d9`, puis `0cb64fa2` | Fusionnable après corrections (un défaut bloquant) |
 | #405 | M6 impayé d'un bail clôturé | `a6fc334a` | **À reprendre** |
-| #399 | M1 tests datés | `5ec50ab7` | **À reprendre** |
-| — | M14 rapports #386 et #388 | — | Pas encore livrée |
+| #399 | M1 tests datés | `5ec50ab7`, puis `19ea24a8` | **À reprendre** |
+| #386, #388 | M14 rapports d'audit | `c5765b78`, `38b326d7` | **En attente d'une décision du dirigeant** (dépôt public) |
 
 ## Ordre de fusion et conflits entre PR
 
@@ -296,7 +296,22 @@ base passe à J+60, J+90 et J+365 (essai du relecteur).
 
 ## M14 — rapports #386 et #388
 
-Pas encore livrée. À faire quand le reste est corrigé.
+Livrée après la première relecture. Les deux PR ne touchent que `livrables/` : 287 fichiers et 17,9 Mo pour la #386,
+718 fichiers et 39,2 Mo pour la #388. Chacune des 951 captures est citée dans un rapport, et l'archive de 94 Mo est
+retirée.
+
+**Ne pas fusionner pour l'instant.** Le dépôt est **public** (décision du 29/11, « On reste public »). Un rapport
+fusionné, et même une PR ouverte, peut donc être lu par n'importe qui, concurrents compris. Le dirigeant doit d'abord
+décider où ranger ces rapports, ainsi que celui de la #407 (risques juridiques sur le nom). En attendant, ne commite plus
+aucun rapport d'audit, de concurrence ou d'analyse juridique dans ce dépôt.
+
+## Mise à jour du 03/12 au soir (après le compte rendu de Codex)
+
+- **#408**, nouvelle tête `0cb64fa2` (zoom, fiche du bail, captures) : les constats 1, 2 et 3 sont **toujours
+  présents**. Il s'agit de `coquille-auth.tsx:49`, de `min-inline-size: 44px` sur `[role="tab"]` (`globals.css:3627-3630`)
+  et de `overflow-wrap: anywhere` (`globals.css:3616`). Le reste de la liste est à revoir sur cette tête.
+- **#399**, nouvelle tête `19ea24a8` (date des courriers de recette figée) : le constat bloquant reste entier.
+- Les autres PR n'ont pas changé depuis la relecture : les constats s'appliquent tels quels.
 
 ## Essai d'ensemble (Claude, 03/12)
 

@@ -42,6 +42,8 @@ const CHROMIUM = trouverChromium();
 const REMPLACEMENTS: Record<string, string> = {
   "@/app/actions/acceptation-conditions": resolve(RACINE, "tests/fixtures/navigateur/actions-acceptation-neutre.ts"),
   "next/link": resolve(RACINE, "tests/fixtures/navigateur/next-link-neutre.tsx"),
+  // L'encart lit l'adresse de la page (usePathname) pour la porter dans le lien des conditions (SP-03, 02/12/2026).
+  "next/navigation": resolve(RACINE, "tests/fixtures/navigateur/next-navigation-neutre.ts"),
 };
 
 async function assembler(): Promise<string> {

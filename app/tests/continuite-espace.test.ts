@@ -3,8 +3,9 @@
  * confidentialité, aide, compte, quittance, outils…) propose de revenir à la page d'où l'on vient. Logique pure de
  * `src/lib/continuite-espace.ts` : quels chemins appartiennent à un espace, ce qui est retenu, ce qui est refusé.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { accueilEspaceDuChemin, cheminEntreeSession, espaceAMemoriser, espaceDuChemin, lireEspaceMemorise } from "../src/lib/continuite-espace";
+import { RETOUR_ESPACES, accueilEspaceDuChemin, cheminEntreeSession, espaceAMemoriser, espaceDepuisRecherche, espaceDuChemin, lienAvecOrigine, lireEspaceMemorise, retourParSession, temoinDeSessionPresent } from "../src/lib/continuite-espace";
 
 const ID = "c14c3187-1258-4e58-8822-368c6007e3fa";
 
@@ -70,5 +71,58 @@ describe("continuité entre un espace et les pages hors coquille", () => {
     expect(accueilEspaceDuChemin("/compte")).toBeNull();
     expect(accueilEspaceDuChemin("/artisan/inscription")).toBeNull();
     expect(accueilEspaceDuChemin("/")).toBeNull();
+  });
+});
+
+/**
+ * Audit Codex du 02/12/2026 (SP-03) : les conditions générales ouvertes dans un nouvel onglet depuis l'encart
+ * « Nos conditions générales évoluent » affichaient « Se connecter » à une personne connectée : l'onglet naît sans le
+ * stockage de session qui retenait l'espace.
+ */
+describe("onglet ouvert depuis un espace (SP-03)", () => {
+  const COOKIE = "sb-rddlxunppddzpsaatdaz-auth-token=base64-abc; autre=1";
+
+  it("le lien emporte la page d'origine, et seulement une page d'espace", () => {
+    expect(lienAvecOrigine("/conditions", `/espace/${ID}`)).toBe(`/conditions?depuis=${encodeURIComponent(`/espace/${ID}`)}`);
+    expect(lienAvecOrigine("/conditions/versions", `/agence/${ID}/baux`)).toBe(`/conditions/versions?depuis=${encodeURIComponent(`/agence/${ID}/baux`)}`);
+    expect(lienAvecOrigine("/conditions?x=1", "/artisan")).toBe("/conditions?x=1&depuis=%2Fartisan");
+    for (const hors of [null, undefined, "", "/conditions", "https://exemple.invalid/espace/" + ID, "//exemple.invalid"]) {
+      expect(lienAvecOrigine("/conditions", hors), String(hors)).toBe("/conditions");
+    }
+  });
+
+  it("la page d'origine lue dans l'adresse est validée comme celle du stockage", () => {
+    expect(espaceDepuisRecherche(`?depuis=${encodeURIComponent(`/espace/${ID}/parc`)}`)).toEqual({ href: `/espace/${ID}/parc`, libelle: "mon espace propriétaire" });
+    expect(espaceDepuisRecherche("?depuis=%2Fadmin%2Fbrief")).toEqual({ href: "/admin/brief", libelle: "la supervision" });
+    for (const mauvais of ["", "?depuis=", "?depuis=%2F%2Fexemple.invalid", "?depuis=https%3A%2F%2Fexemple.invalid%2Fespace%2F" + ID, "?depuis=%2Fconditions", "?depuis=javascript%3Aalert(1)", "?autre=1"]) {
+      expect(espaceDepuisRecherche(mauvais), mauvais).toBeNull();
+    }
+  });
+
+  it("reconnaît le témoin de session Supabase, entier ou découpé, et lui seul", () => {
+    expect(temoinDeSessionPresent(COOKIE)).toBe(true);
+    expect(temoinDeSessionPresent("a=1; sb-127-auth-token.0=base64-abc; sb-127-auth-token.1=def")).toBe(true);
+    expect(temoinDeSessionPresent("")).toBe(false);
+    expect(temoinDeSessionPresent("sb-127-auth-token-code-verifier=xyz")).toBe(false);
+    expect(temoinDeSessionPresent("sb-127-auth-token=")).toBe(false);
+    expect(temoinDeSessionPresent("autre-sb-127-auth-token=x")).toBe(false);
+  });
+
+  it("avec une session et sans page d'origine, propose « mes espaces » (le serveur choisit l'espace), jamais sans session", () => {
+    expect(retourParSession("/conditions", COOKIE)).toEqual(RETOUR_ESPACES);
+    expect(RETOUR_ESPACES).toEqual({ href: "/espaces", libelle: "mes espaces" });
+    expect(retourParSession("/", COOKIE)).toEqual(RETOUR_ESPACES);
+    expect(retourParSession("/conditions", "autre=1")).toBeNull();
+    // Ni sur le choix des espaces lui-même, ni sur le sas du second facteur.
+    expect(retourParSession("/espaces", COOKIE)).toBeNull();
+    expect(retourParSession("/securite", COOKIE)).toBeNull();
+  });
+
+  it("le composant n'utilise la page portée par l'adresse qu'avec un témoin de session", () => {
+    const composant = readFileSync(new URL("../src/components/continuite-espace.tsx", import.meta.url), "utf8");
+    expect(composant).toContain("temoinDeSessionPresent(document.cookie) ? espaceDepuisRecherche(window.location.search) : null");
+    const encart = readFileSync(new URL("../src/components/ecran-nouvelle-version-conditions.tsx", import.meta.url), "utf8");
+    expect(encart).not.toMatch(/href="\/conditions/);
+    expect(encart.match(/target="_blank" rel="noopener"/g)).toHaveLength(3);
   });
 });

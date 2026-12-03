@@ -67,7 +67,8 @@ const client = () => ({
     return q;
   },
 });
-vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+// usePathname : l'encart des conditions porte la page d'origine dans son lien (SP-03, 02/12/2026).
+vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => null }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "www.gerimmo.test" }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => client() }));

@@ -3,13 +3,17 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { CLE_ESPACE, cheminEntreeSession, espaceAMemoriser, lireEspaceMemorise, type EspaceMemorise } from "@/lib/continuite-espace";
+import { CLE_ESPACE, cheminEntreeSession, espaceAMemoriser, espaceDepuisRecherche, espaceDuChemin, lireEspaceMemorise, retourParSession, temoinDeSessionPresent, type EspaceMemorise } from "@/lib/continuite-espace";
 
 /**
  * Posé une fois, dans le layout racine. Dans un espace, il retient la page courante (par onglet). Hors d'un espace,
  * il affiche un bandeau « Revenir à … » vers cette page et signale à la feuille de style de masquer les appels
  * « Se connecter » et « Créer mon compte » de la vitrine. Aucune lecture de session côté serveur : les pages
  * publiques restent statiques. Sans JavaScript, ou sans espace retenu, rien ne change.
+ *
+ * Audit Codex du 02/12/2026 (SP-03) : un onglet ouvert par `target="_blank" rel="noopener"` naît sans stockage de
+ * session. Avec un témoin de session présent, la page d'origine portée par `?depuis=` (retenue ensuite pour l'onglet),
+ * sinon le retour générique vers /espaces, prennent le relais (lib/continuite-espace.ts).
  */
 export function ContinuiteEspace() {
   const chemin = usePathname() ?? "/";
@@ -25,10 +29,13 @@ export function ContinuiteEspace() {
       } else if (cheminEntreeSession(chemin)) {
         window.sessionStorage.removeItem(CLE_ESPACE);
       } else {
-        retenu = lireEspaceMemorise(window.sessionStorage.getItem(CLE_ESPACE));
+        const porte = temoinDeSessionPresent(document.cookie) ? espaceDepuisRecherche(window.location.search) : null;
+        if (porte) window.sessionStorage.setItem(CLE_ESPACE, JSON.stringify(porte));
+        retenu = porte ?? lireEspaceMemorise(window.sessionStorage.getItem(CLE_ESPACE)) ?? retourParSession(chemin, document.cookie);
       }
     } catch {
-      // Stockage indisponible (navigation privée stricte) : pas de bandeau, la page reste utilisable.
+      // Stockage indisponible (navigation privée stricte) : seul le retour générique reste possible.
+      if (!espaceDuChemin(chemin) && !cheminEntreeSession(chemin)) retenu = retourParSession(chemin, document.cookie);
     }
     // Une page rangée hors des espaces peut tout de même s'afficher dans une coquille (la page « panne » de l'artisan
     // connecté) : le menu est là, le bandeau ferait doublon.

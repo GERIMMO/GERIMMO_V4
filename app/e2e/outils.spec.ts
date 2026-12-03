@@ -315,13 +315,18 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; 3
   await verifierPage(page, erreurs);
 });
 
-test("LMNP : rien de prérempli ; réel 0,00 €, micro 2 265,60 €, amortissement reporté 554,29 €", async ({ page }) => {
+// Audit Codex du 02/12/2026 (SP-01) : 2 332,80 € au micro (18,6 % de prélèvements sociaux en location meublée, revenus
+// 2025 et 2026 ; LFSS 2026, art. 12) au lieu de 2 265,60 € (17,2 %, taux de la location nue, sans année). L'année des
+// revenus est le seul bouton coché au départ : la plus récente vérifiée, 2026.
+test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, micro 2 332,80 €, amortissement reporté 554,29 €", async ({ page }) => {
   const erreurs = surveillerConsole(page);
   await page.goto("/outils/simulateur-lmnp");
   // Q123 : ce test lisait le résultat des valeurs de départ (DEFAUTS_LMNP). Tout part vide ; l'exemple se saisit.
   await expect(page.getByLabel("Loyers encaissés (recettes)")).toHaveValue("");
   await expect(page.getByLabel("Prix d'achat")).toHaveValue("");
-  await expect(page.locator("main").getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.locator("main").getByRole("radio", { checked: true })).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Année des revenus" }).getByRole("radio", { name: "Revenus 2026" })).toBeChecked();
+  await expect(page.getByTestId("lmnp-parametres")).toContainText(/83\s600\s€/);
   await expect(page.getByTestId("lmnp-etat")).toHaveText("À compléter");
   await expect(page.getByTestId("lmnp-impot-reel")).toHaveCount(0);
   await premiereSaisie(page, "Loyers encaissés (recettes)", "9600", "lmnp-manque", "les loyers encaissés");
@@ -338,10 +343,16 @@ test("LMNP : rien de prérempli ; réel 0,00 €, micro 2 265,60 €, amortissem
   ]);
   await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
   await expect(page.getByTestId("lmnp-impot-reel")).toHaveText(/^0,00\s€$/);
-  await expect(page.getByTestId("lmnp-impot-micro")).toHaveText(/2\s265,60\s€/);
-  await expect(page.getByTestId("lmnp-economie")).toHaveText(/2\s265,60\s€/);
+  await expect(page.getByTestId("lmnp-impot-micro")).toHaveText(/2\s332,80\s€/);
+  await expect(page.getByTestId("lmnp-economie")).toHaveText(/2\s332,80\s€/);
   await expect(page.getByTestId("lmnp-reporte")).toContainText(/554,29\s€/);
-  await expect(page.getByText(/meublés de tourisme/)).toBeVisible();
+  await expect(page.getByText(/meublés de tourisme non classés/)).toBeVisible();
+  // 80 000 € : sous le seuil des revenus 2026 (83 600 €), au-dessus de celui des revenus 2025 (77 700 €).
+  await page.getByLabel("Loyers encaissés (recettes)").fill("80000");
+  await expect(page.getByTestId("lmnp-impot-micro")).toBeVisible();
+  await page.getByRole("group", { name: "Année des revenus" }).getByRole("radio", { name: "Revenus 2025" }).check();
+  await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
+  await expect(page.getByText(/seuil du micro-BIC pour les revenus 2025/).first()).toBeVisible();
   await verifierPage(page, erreurs);
 });
 

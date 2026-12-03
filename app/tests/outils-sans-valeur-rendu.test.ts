@@ -41,7 +41,11 @@ const OUTILS = [
     nom: "simulateur LMNP",
     composant: SimulateurLmnp,
     exemples: { "lmnp-recettes": "Ex. 9 600", "lmnp-prix": "Ex. 160 000", "lmnp-duree-bati": "Ex. 30" },
-    absents: [/2 265,60/, /554,29/, /Micro-BIC, le détail/],
+    // SP-01 (audit Codex du 02/12/2026) : 2 332,80 € au taux social de la location meublée (18,6 %), 2 265,60 € avant.
+    absents: [/2 332,80/, /2 265,60/, /554,29/, /Micro-BIC, le détail/],
+    // SP-01 : l'année des revenus n'est pas une donnée mais le jeu de paramètres fiscaux appliqué ; elle part sur la plus
+    // récente vérifiée (consigne de correction de l'audit), seule exception à « aucun bouton radio coché ».
+    cochesAdmis: [{ nom: "lmnp-annee", valeur: "2026" }],
   },
   {
     nom: "rentabilité locative",
@@ -51,7 +55,7 @@ const OUTILS = [
   },
 ];
 
-describe.each(OUTILS)("$nom : la page arrive vide (Q123)", ({ composant, exemples, absents }) => {
+describe.each(OUTILS)("$nom : la page arrive vide (Q123)", ({ composant, exemples, absents, cochesAdmis = [] }: (typeof OUTILS)[number] & { cochesAdmis?: { nom: string; valeur: string }[] }) => {
   const html = rendre(composant);
   const t = texte(html).replace(/[\u00a0\u202f]/g, " ");
 
@@ -59,7 +63,10 @@ describe.each(OUTILS)("$nom : la page arrive vide (Q123)", ({ composant, exemple
     const champs = champsTexte(html);
     expect(champs.length).toBeGreaterThan(1);
     for (const balise of champs) expect(balise, idDe(balise)).toMatch(/\bvalue=""/);
-    expect([...html.matchAll(/<input[^>]*type="radio"[^>]*>/g)].filter((m) => /\bchecked/.test(m[0]))).toEqual([]);
+    const coches = [...html.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map((m) => m[0]).filter((b) => /\bchecked/.test(b));
+    const admis = (b: string) => cochesAdmis.some((c) => b.includes(`name="${c.nom}"`) && b.includes(`value="${c.valeur}"`));
+    expect(coches.filter((b) => !admis(b))).toEqual([]);
+    expect(coches.length).toBe(cochesAdmis.length);
     expect([...html.matchAll(/<option[^>]*selected[^>]*>/g)].filter((m) => !/value=""/.test(m[0]))).toEqual([]);
   });
 

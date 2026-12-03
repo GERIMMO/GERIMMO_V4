@@ -72,3 +72,52 @@ export const REPERES_DUREES = {
 export function parametreAnnee<T>(table: Record<number, ParametreDate<T>>, annee: number): ParametreDate<T> | null {
   return table[annee] ?? null;
 }
+
+/**
+ * Meublés de tourisme NON classés : seuil et abattement propres, hors du simulateur public (location de longue durée).
+ * Les meublés de tourisme classés et les chambres d'hôtes relèvent, pour les revenus 2025 et 2026, du même seuil et du
+ * même abattement que la location de longue durée (impots.gouv.fr « Les régimes d'imposition », 08/04/2026, pour 2025 ;
+ * BOFiP ACTU-2025-00127 du 19/08/2026, § 2, pour 2026 : « l'ensemble des activités de location en meublé relève du
+ * seuil de chiffre d'affaires de 83 600 € […] à l'exception des activités de location de meublés touristiques non
+ * classés »). Affiché par la page publique du simulateur pour distinguer ces cas.
+ */
+export const MICRO_BIC_TOURISME_NON_CLASSE: Record<number, ParametreDate<{ seuil: number; taux: number }>> = {
+  2025: {
+    valeur: { seuil: 15_000, taux: 0.3 },
+    source: "BOI-BAREME-000044, § 10 ; impots.gouv.fr « Les régimes d'imposition » (08/04/2026)",
+    lu: "2026-11-29",
+  },
+  2026: {
+    valeur: { seuil: 15_000, taux: 0.3 },
+    source: "BOFiP ACTU-2025-00127 du 19/08/2026, § 2 ; art. 50-0 CGI, version en vigueur depuis le 01/07/2026",
+    lu: "2026-11-29",
+  },
+};
+
+/** Les paramètres du micro-BIC et des prélèvements sociaux d'une année de revenus (location meublée de longue durée). */
+export type ParametresLmnpAnnee = {
+  annee: number;
+  seuilMicro: ParametreDate<number>;
+  abattement: ParametreDate<{ taux: number; minimum: number }>;
+  prelevementsSociaux: ParametreDate<number>;
+};
+
+/**
+ * Audit Codex du 02/12/2026 (SP-01) : le simulateur public et le module privé lisent les MÊMES paramètres datés. Une
+ * année n'est proposée que si son seuil ET son taux de prélèvements sociaux sont vérifiés ; une autre renvoie `null`.
+ */
+export function parametresLmnpAnnee(annee: number): ParametresLmnpAnnee | null {
+  const seuilMicro = parametreAnnee(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE, annee);
+  const prelevementsSociaux = parametreAnnee(PRELEVEMENTS_SOCIAUX_LMNP, annee);
+  if (!seuilMicro || !prelevementsSociaux) return null;
+  return { annee, seuilMicro, abattement: ABATTEMENT_MICRO_BIC_MEUBLE, prelevementsSociaux };
+}
+
+/** Les années de revenus vérifiées, la plus récente d'abord. */
+export const ANNEES_FISCALES_LMNP: readonly number[] = Object.keys(SEUIL_MICRO_BIC_MEUBLE_LONGUE_DUREE)
+  .map(Number)
+  .filter((a) => parametresLmnpAnnee(a) !== null)
+  .sort((a, b) => b - a);
+
+/** L'année proposée d'office : la plus récente dont les paramètres sont vérifiés. */
+export const ANNEE_FISCALE_LMNP_PAR_DEFAUT: number = ANNEES_FISCALES_LMNP[0];

@@ -11,7 +11,8 @@ const zones = [
 for (const { session, parc, pages } of zones) {
   test(`les écrans prioritaires de l’espace ${session} restent lisibles`, async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
-    const contexte = await browser.newContext({ baseURL, locale: "fr-FR", storageState: `e2e/.auth/${session}.json` });
+    // Mesurer les cibles au repos, sans le déplacement transitoire de l’animation d’entrée.
+    const contexte = await browser.newContext({ baseURL, locale: "fr-FR", reducedMotion: "reduce", storageState: `e2e/.auth/${session}.json` });
     const page = await contexte.newPage();
     try {
       await sansSyntheseAlertes(page);
@@ -22,6 +23,7 @@ for (const { session, parc, pages } of zones) {
         const nom = chemin.slice(1) || "accueil";
         const titre = contenu.getByRole("heading", { level: 1 });
         await expect(titre).toBeVisible();
+        await page.evaluate(async () => { await document.fonts.ready; });
         const textes = contenu.locator("p.text-sm, p.text-xs, p:has(time), label, [role=tab], button.bouton-gerimmo:not(.bouton-gerimmo-icone)").filter({ visible: true });
         for (const largeur of [390, 768, 1440]) {
           await page.setViewportSize({ width: largeur, height: 900 });
@@ -31,20 +33,30 @@ for (const { session, parc, pages } of zones) {
           const cibles = contenu.locator("[role=tab], .btn-or, .btn-secondaire, button.bouton-gerimmo").filter({ visible: true });
           for (const cible of await cibles.all()) {
             const boite = await cible.boundingBox();
-            expect(boite?.width).toBeGreaterThanOrEqual(44);
-            expect(boite?.height).toBeGreaterThanOrEqual(44);
+            expect(boite?.width, `${session}/${nom}, largeur de la cible`).toBeGreaterThanOrEqual(44);
+            expect(boite?.height, `${session}/${nom}, hauteur de la cible`).toBeGreaterThanOrEqual(44);
           }
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur + 1);
           if (process.env.E2E_AUDIT_DIR) await page.screenshot({ animations: "disabled", path: join(process.env.E2E_AUDIT_DIR, `m7-${session}-${nom}-${largeur}.jpg`), quality: 78 });
         }
         await page.setViewportSize({ width: 195, height: 900 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(196);
+        const mesure = await page.evaluate(() => {
+          const largeur = document.documentElement.scrollWidth;
+          const debords = largeur <= innerWidth + 1 ? [] : [...document.body.querySelectorAll("*")]
+            .filter(element => {
+              const boite = element.getBoundingClientRect();
+              return boite.width > 0 && boite.right > innerWidth + 1 && getComputedStyle(element).visibility === "visible";
+            })
+            .slice(0, 12).map(element => `${element.tagName}.${element.classList.value}`);
+          return { largeur, debords };
+        });
+        expect(mesure.largeur, `${session}/${nom} à 195 px (${mesure.debords.join(", ")})`).toBeLessThanOrEqual(196);
         if (session === "locataire") {
           const navigation = page.getByRole("navigation", { name: /\(téléphone\)/ });
           for (const commande of await navigation.locator("a, button").all()) {
             const boite = await commande.boundingBox();
-            expect(boite?.width).toBeGreaterThanOrEqual(44);
-            expect(boite?.height).toBeGreaterThanOrEqual(44);
+            expect(boite?.width, `${session}/${nom}, largeur de la cible`).toBeGreaterThanOrEqual(44);
+            expect(boite?.height, `${session}/${nom}, hauteur de la cible`).toBeGreaterThanOrEqual(44);
             expect((boite?.x ?? 0) + (boite?.width ?? 195)).toBeLessThanOrEqual(196);
           }
           const urgence = page.locator(".loc-haut").getByRole("link", { name: "Urgence" });

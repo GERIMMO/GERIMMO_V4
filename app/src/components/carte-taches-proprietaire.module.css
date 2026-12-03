@@ -40,4 +40,9 @@
   .geste { margin-left: 40px; max-width: 100%; text-align: left; }
 }
 
+@media (max-width: 240px) {
+  .entete h2 { flex-wrap: wrap; min-width: 0; }
+  .compteur { min-width: 0; }
+}
+
 .contenu small[data-en-retard="true"] { color:var(--destructive-soft-foreground); }

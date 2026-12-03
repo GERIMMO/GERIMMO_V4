@@ -78,6 +78,23 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
     });
   }
 
+  it("au zoom, le compteur de tâches du propriétaire tient dans la carte", async () => {
+    const page = await ouvrir(195, 900, false);
+    try {
+      await page.addStyleTag({ content: readFileSync(resolve(racine, "src/components/carte-taches-proprietaire.module.css"), "utf8") });
+      await page.evaluate(() => {
+        document.body.innerHTML = '<main class="texte-lisible" style="padding:16px"><section class="carte" aria-labelledby="taches-proprietaire-titre"><header class="entete"><h2 id="taches-proprietaire-titre">À faire maintenant<span class="compteur">23 tâches dans vos logements</span></h2></header></section></main>';
+      });
+      const mesures = await page.locator(".compteur").evaluate(compteur => ({
+        bordCompteur: compteur.getBoundingClientRect().right,
+        bordCarte: compteur.closest("section")!.getBoundingClientRect().right,
+        largeurDocument: document.documentElement.scrollWidth,
+      }));
+      expect(mesures.bordCompteur).toBeLessThanOrEqual(mesures.bordCarte);
+      expect(mesures.largeurDocument).toBe(195);
+    } finally { await page.close(); }
+  });
+
   it("à 390 px, le libellé d’une ligne peut revenir à la ligne et son montant reste entier", async () => {
     const page = await ouvrir(390, 844, false);
     try {

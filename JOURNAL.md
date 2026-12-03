@@ -808,3 +808,20 @@ La première passe de recette a relu de nouveau tous les documents produits. Ell
 - **Après** : séance des secrets avec la PR #366 ; réglages de l'ADEME dans `/admin/parametres` par le dirigeant.
 - **Recette rejouée** après la PR #383 (`main` `09599e7e`) : recette n° 67 (n° 46647997986) **réussie**, 68 parcours
   sur 68, purge vérifiée (organisations 0, comptes 0, artisans 0, supervision 0).
+
+## 02-03/12/2026 — Cinq publications : audit « concurrent hostile », Codex, audit complet du 02/12 (`main` `f64fdf7`)
+
+- **Fait** : PR #392 et #393 (corrections de l'audit « concurrent hostile »), #394 (corrections de Codex), #395
+  (« Mes paiements », Codex), #396 (audit complet de Codex du 02/12 : états des lieux, pannes de lecture, règles et
+  textes, affichage), toutes fusionnées puis publiées ; trois migrations en tout (`20261201195435`, `20261203100000`,
+  `20261203110000`), chacune simulée, sauvegardée puis appliquée par le chantier.
+- **Vérifié** : publications contrôlées n° 33 à 37 `publiee_verifiee` ; recettes n° 68 à 72 : 68 parcours sur 68
+  chacune, purge vérifiée ; `/api/sante` sert `f64fdf7` ; aucune erreur d'exécution Vercel ; en base, les nouvelles
+  protections des états des lieux et les textes du congé sont en place.
+- **Accords** : « Ouvre une PR, fusionne-la et publie », « Ouvre, fusionne et publie », « Ouvre une pr, fusionne et
+  publie », « Fusionne la 395 et publie », « Oui corrige tout », puis les approbations dans GitHub.
+  `DECISIONS-2026-11-24.md`.
+- **Limite** : les écrans changés ne sont vus que par la CI et les parcours généraux de la recette.
+- **Reste** : missions M1 à M14 de Codex ; deux choix à confirmer (2026 par défaut dans le simulateur LMNP, « Revenir
+  à mes espaces ») ; séance des secrets avec la PR #366 ; démarches du dirigeant (médiateur, nom, adresse de contact,
+  avis, réseaux sociaux, ADEME) ; mise à jour des outils de développement signalés par GitHub.

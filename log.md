@@ -9075,3 +9075,66 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   tronquée ; retour, LISEZ-MOI, manifeste et tests ; jouée sur une base locale PostgreSQL 16 (texte rendu, retour
   identique à l'octet à la base d'avant, rejeu du retour et de la migration sans erreur). La reformulation faite à
   l'écran est retirée. Non exécutée en production. → [[Bail]].
+
+## [2026-12-03] deploy | « Mes paiements » de Codex (PR #395) en production (`main` `5d310f1`)
+
+- PR #395 de Codex relue puis fusionnée (`5d310f1d`) sur « Fusionne la 395 et publie » ; CI de `main` n° 47042564911
+  verte ; aucune migration ; publication contrôlée n° 36 (run 47049229175) `publiee_verifiee` ; recette n° 71
+  (run 47056085612) : 68 sur 68, purge vérifiée. Décisions : `DECISIONS-2026-11-24.md`.
+
+## [2026-12-03] deploy | Corrections de l'audit complet de Codex du 02/12 (PR #396) en production (`main` `f64fdf7`)
+
+- PR #396 fusionnée (`f64fdf70`) sur « Ouvre une PR, fusionne-la et publie » ; CI de `main` n° 47063475192 verte ;
+  construction Vercel `dpl_Eaw3F1cSKVeawmh9y5NzXREP3Xxh`.
+- Migrations `20261203100000_edl_compteurs_cles_meme_espace` et `20261203110000_textes_conge_modes_et_motifs` :
+  simulation (run 47069608732, `ROLLBACK`), sauvegarde (run 47072317648, préfixe `20261203-0904`), application
+  (run 47073043309, `COMMIT`, sauvegarde de 6 minutes). Lecture seule ensuite : les deux clés étrangères composées
+  présentes et validées ; les trois textes du congé en place, plus aucune mention de la seule lettre recommandée dans
+  `mon_conge_locataire` ni `enregistrer_conge`.
+- Publication contrôlée n° 37 (run 47074450106) `publiee_verifiee` ; `/api/sante` : `f64fdf7`, base OK, pas de
+  maintenance ; recette n° 72 (run 47074770448) : 68 sur 68, purge vérifiée ; aucune erreur d'exécution Vercel depuis
+  la mise en ligne.
+- Pas vérifié en ligne : les écrans changés (EDL, pannes de lecture, simulateurs, agenda de l'artisan) ne sont vus
+  que par la CI et les parcours généraux de la recette.
+- Constat annexe : GitHub signale des failles (une critique : `cross-spawn`, Windows ; une haute : `body-parser`)
+  dans des outils de développement (`eslint`, `shadcn`) ; `npm audit --omit=dev` : zéro faille dans ce qui part en
+  production. Mise à jour à prévoir, non urgente.
+- Choix à confirmer par le dirigeant : 2026 cochée d'office dans le simulateur LMNP ; « Revenir à mes espaces » sur les
+  pages publiques. Missions M1 à M14 remises pour Codex.
+
+## [2026-12-03] maintenance | PR #384, #385 et #387 de Codex fermées par le dirigeant
+
+- Fermées sans fusion le 03/12 entre 14:29Z et 14:30Z (contenu publié par la PR #394, commits de Codex conservés).
+  Restent ouvertes : #386 et #388 (rapports d'audit de Codex, mission M14).
+
+## [2026-12-03] review | Relecture des 13 PR de Codex (missions M1 à M13) et des PR Dependabot
+
+- Cinq relecteurs indépendants, sur les têtes exactes, plus la relecture des trois migrations par Claude et un essai de
+  fusion des 13 branches sur `main` `f64fdf70`. Rapport : `livrables/RELECTURE-PR-CODEX-2026-12-03.md`.
+- Verdicts :
+  - fusionnable : #407 (M13, rapport) ;
+  - fusionnable après une correction mineure : #400 (M12) ;
+  - fusionnable après corrections : #397 (M2), #398 (M3), #406 (M5, après #398), #409 (M10), #403 (M8), #404 (M9),
+    #402 (M4), #401 (M11), #408 (M7) ;
+  - à reprendre : #405 (M6, une vieille échéance masque tous les impayés) et #399 (M1, le garde-fou ne couvre que
+    7 fichiers).
+- Conflits : #398 et #406 se réunissent sans conflit signalé dans le code mais cassent (`ReferenceError`) ; registres
+  des migrations entre #397, #398 et #409 ; `page-finances.tsx` entre #406 et #408.
+- Dependabot : #390 (cross-spawn) et #391 (minimatch, typescript-eslint, shadcn) se réunissent proprement sur `main` ;
+  `npm audit` du résultat : 0 critique, 0 haute, 2 moyennes. #379 est à faire mettre à jour, car son fichier de
+  verrouillage, antérieur au 01/12, ramène l'ancienne version de `ws`. Aucune PR de Codex ne touche `package.json`.
+- M14 (rapports #386 et #388) pas encore livrée.
+
+## [2026-12-03] maintenance | Rapports confidentiels hors du dépôt public (« Oui, d'accord avec les quatre points »)
+
+- Copiés à l'identique dans un document Claude privé du dirigeant, sans les captures : rapport M13 (#407, `6081f844`),
+  synthèse croisée et rapport de Claude de l'audit « concurrent hostile » (`main`), audit concurrent de Codex (#388,
+  `38b326d7`), audit des écrans de Codex (#386, `c5765b78`). Les liens vers les captures pointent vers ces révisions.
+- #407, #386 et #388 fermées sans fusion entre 17:41:55Z et 17:41:57Z. Une PR fermée reste lisible dans un dépôt
+  public ; seul le support GitHub peut l'effacer.
+- Retirés de la branche de Claude, à fusionner : `livrables/AUDIT-CONCURRENT-CLAUDE-2026-12-01.md`,
+  `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md` et `livrables/audit-concurrent-20261201/` (7 fichiers). Ils
+  restent dans l'historique de git ; les entrées du 01/12 qui les citent ne sont pas réécrites.
+- Relecture des PR de Codex mise à jour : #407 n'est plus « fusionnable » mais fermée ; consigne à Codex de ne plus
+  commiter de rapport d'audit, de concurrence ou d'analyse juridique dans ce dépôt.
+- Reste au dirigeant : demander au juriste si la visibilité passée du rapport sur le nom pose un problème.

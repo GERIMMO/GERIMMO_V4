@@ -342,3 +342,27 @@ mot pour mot :
 - **PR #384, #385 et #387 de Codex, 02/12**, texte reçu mot pour mot : « Ouvre une pr, fusionne et publie », en
   réponse à la proposition de les réunir dans une seule PR de Claude (commits de Codex conservés) : leurs branches,
   antérieures à la mise à jour de `ws`, ne passent plus le contrôle, et Claude ne pousse pas sur les branches de Codex.
+- **PR #395 de Codex (« Mes paiements »), 03/12**, texte reçu mot pour mot : « Fusionne la 395 et publie ». Fusionnée
+  (`5d310f1d`), sans migration ; approbation de la publication donnée dans GitHub (compte `GERIMMO`), puis « C'est
+  fait ». Publication contrôlée n° 36 `publiee_verifiee`, recette n° 71 : 68 sur 68.
+- **Audit complet de Codex du 02/12** (fichiers `Audit_Complet_Gerimmo_2026-12-02.pdf` et
+  `Matrice_Audit_Gerimmo_2026-12-02.xlsx`), texte reçu mot pour mot : « Oui corrige tout ». Corrections réunies dans la
+  PR #396. Deux choix faits par défaut, **à confirmer par le dirigeant** : l'année de revenus 2026 cochée d'office dans
+  le simulateur LMNP (2025 proposée) ; le lien « Revenir à mes espaces » affiché sur les pages publiques quand on vient
+  de son espace.
+- **PR #396, 03/12**, texte reçu mot pour mot : « Ouvre une PR, fusionne-la et publie ». Fusionnée (`f64fdf70`), puis
+  publiée avec deux migrations (`20261203100000`, `20261203110000`). Approbations dans GitHub (compte `GERIMMO`) : la
+  simulation après « Fait », l'application sans message, la mise en ligne avant « Fais ». Compatibilité de la base
+  avec l'ancien code entre l'application et la mise en ligne : jugée par Claude (deux contraintes et trois textes, sans
+  effet sur l'ancien code), pas d'accord nouveau du dirigeant sur ce point ; `base_compatible=true`, sur le modèle de
+  l'accord du 01/12.
+- **Missions de Codex, 03/12**, texte reçu mot pour mot : « Donne des missions à codex, le maximum de cette liste ».
+  Quatorze missions (M1 à M14) remises au dirigeant pour Codex : PR en brouillon, aucune action en production, aucune
+  fusion ; M13 (médiateur, antériorité du nom) en rapport seul, sans contact ni formulaire.
+- **Rapports confidentiels, 03/12**, texte reçu mot pour mot : « Oui, d'accord avec les quatre points », en réponse à
+  quatre propositions de Claude : (1) ne fusionner ni la #407, ni la #386, ni la #388 ; (2) ranger leurs rapports dans
+  un espace privé, puis fermer ces PR ; (3) retirer de `main` les deux rapports concurrentiels du 01/12, qui restent
+  dans l'historique de git ; (4) demander au juriste si la visibilité passée du rapport sur le nom pose un problème.
+  Fait le 03/12 : rapports copiés à l'identique dans un document Claude privé du dirigeant ; #407, #386 et #388 fermées
+  sans fusion ; retrait préparé sur la branche de Claude, à fusionner sur l'ordre du dirigeant. Point 4 : démarche du
+  dirigeant.

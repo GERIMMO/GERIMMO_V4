@@ -9045,3 +9045,29 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   (run 46896436944) `publiee_verifiee` ; `/api/sante` : `10acdd4`, base OK ; recette n° 70 (run 46899556909) : 68 sur
   68, purge vérifiée ; aucune erreur d'exécution Vercel sur deux heures.
 - Les PR #384, #385 et #387 de Codex sont devenues sans objet (contenu publié par la #394) : à fermer.
+
+## [2026-12-03] dev | Audit Codex du 02/12 — lot « règles métier et textes » (branche de travail, non fusionnée)
+
+- Branche `worktree-agent-a518fb3df75c34512`, sur `main` `5d310f1d` ; commits locaux, rien de poussé, aucune action sur
+  la production, aucune migration.
+- **SP-01** : le simulateur LMNP public lit le référentiel daté du module privé (`lib/lmnp/parametres.ts`, une seule
+  source) pour l'année de revenus choisie (2026 par défaut, 2025 proposée). 9 600 € de recettes, TMI 30 % : 2 332,80 €
+  au micro (2 265,60 € avant). Meublés de tourisme non classés distingués. → [[Location meublée au réel (LMNP)]].
+- **SP-02** : comparateur Visale, « 30 ans ou moins » / « Plus de 30 ans » (service-public F33453, lu ce jour) ;
+  témoins 29/30/31 ans. Voies bail mobilité et intermédiation locative non codées (visale.fr injoignable). → [[Garantie]].
+- **LA-01** : congé — trois modes de l'art. 15 I (Légifrance, lu ce jour) dans la FAQ, la carte du départ et l'annonce ;
+  l'annonce dans Gerimmo n'est pas le congé ; côté gestion, bandeau d'annonce et liste complète des six motifs.
+  → [[Bail]].
+- **LA-02** : forfait de charges — pas de régularisation, révision annuelle possible (art. 25-10 et 8-1 V, Légifrance,
+  lus ce jour) : FAQ, écran des loyers, choix du mode. → [[Régularisation des charges]].
+- **SP-09** : aide du propriétaire, SCI et nom propre dans un même espace (détention du lot, Finances, déclaration par
+  propriétaire) ; réponse publique alignée.
+- **État des lieux de sortie** : la mention du dépôt dit le point de départ (remise des clés, art. 22 relu ce jour) ;
+  empreinte `edl_sortie` changée volontairement (circuits préparés non envoyés à préparer de nouveau, règle Q40).
+  → [[Restitution du dépôt de garantie]].
+- Sources lues le 03/12/2026 : Légifrance (loi du 6 juillet 1989, texte consolidé : art. 15, 8-1, 22, 25-10 ; CGI
+  art. 50-0 ; LFSS 2026 art. 12), service-public.gouv.fr (F1168, F33453, A17759), impots.gouv.fr (prélèvements
+  sociaux, régimes d'imposition). Injoignables : visale.fr (hors réseau autorisé), bofip.impots.gouv.fr (HTTP 403).
+- Restent à trancher : sortie du micro-BIC après deux années de dépassement (non modélisée par le simulateur) ; année
+  cochée d'office dans le simulateur (écart assumé avec Q100/Q123) ; textes en base qui citent encore la seule lettre
+  recommandée ou une liste de motifs tronquée (migration nécessaire).

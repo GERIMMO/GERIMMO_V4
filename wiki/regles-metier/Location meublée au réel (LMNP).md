@@ -3,8 +3,8 @@ type: business-rule
 tags: [fiscalite, lmnp, meuble, bic, amortissement]
 status: draft
 created: 2026-11-29
-updated: 2026-11-30
-sources: ["livrables/lmnp-20261129/MEMO-SOURCES.md (textes officiels lus le 29/11/2026 : CGI, BOFiP, impots.gouv.fr)", "[[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]", "[[Fiscalité]]", "log.md — entrées du 29/11/2026"]
+updated: 2026-12-03
+sources: ["livrables/lmnp-20261129/MEMO-SOURCES.md (textes officiels lus le 29/11/2026 : CGI, BOFiP, impots.gouv.fr)", "[[Réponses du juriste et de l'expert-comptable du 30 novembre 2026]]", "[[Fiscalité]]", "log.md — entrées du 29/11/2026 et du 03/12/2026", "Légifrance, art. 50-0 CGI et LFSS 2026 art. 12, relus le 03/12/2026 ; impots.gouv.fr, pages « Je donne un bien en location… » (17/07/2026) et « Les régimes d'imposition » (08/04/2026), relues le 03/12/2026"]
 ---
 
 # Location meublée au réel (LMNP)
@@ -104,6 +104,18 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
   rendus exacts ; l'export dit « par défaut, non enregistré » ; plus aucun défaut silencieux dans le calcul ; un message
   général remplace le message brut de la base si le retour est joué avant la remise du code.
 - **Pas encore** : indivision calculée par indivisaire, brouillon des tableaux 2033.
+- **Simulateur public sur le même référentiel** (03/12/2026, branche de travail, non publié ; audit Codex du 02/12,
+  SP-01) : l'outil gratuit `/outils/simulateur-lmnp` fixait 77 700 € et 17,2 % sans année. Il lit désormais les
+  paramètres datés de `parametres.ts` (une seule source avec le module privé) pour l'**année de revenus choisie**, la
+  plus récente vérifiée par défaut (2026 ; 2025 proposée) : seuil, abattement et 18,6 % de prélèvements sociaux, dits à
+  l'écran avec l'année. Exemple de contrôle : 9 600 € de recettes, TMI 30 % → **2 332,80 €** au micro (4 800 × 48,6 %),
+  contre 2 265,60 € avant. Meublés de tourisme non classés (15 000 €, 30 %) distingués ; meublés de tourisme classés et
+  chambres d'hôtes signalés au même seuil que la longue durée pour 2025 et 2026 ; le tourisme reste hors du simulateur.
+- **Relecture du 03/12/2026** (Légifrance, impots.gouv.fr) : art. 50-0 CGI en vigueur depuis le 01/07/2026 (83 600 €,
+  15 000 € pour le meublé de tourisme, 50 % et 30 %, minimum 305 €) ; LFSS 2026, art. 12 (CSG à 10,6 % « à compter de
+  l'imposition des revenus de l'année 2025 ») ; impots.gouv.fr : 18,6 % en meublé, 17,2 % en location nue (17/07/2026),
+  77 700 € pour les revenus 2025 (08/04/2026). Le BOFiP (ACTU-2025-00127, barème du 19/08/2026) a refusé la lecture
+  (HTTP 403) ce jour : sa lecture du 29/11 reste la référence pour 2026.
 
 > [!warning] Points à trancher / contradictions
 > - **Projet de loi de finances 2027** : la presse rapporte un plafonnement de l'amortissement LMNP et la fin du report.
@@ -135,3 +147,11 @@ Toutes les références ci-dessous ont été lues le 29/11/2026 ; le détail, av
 >   Réponse du 30/11 (juriste, point 7) : la mention « document non officiel » ne suffit pas ; une revue de trois parcours
 >   réels (2044, 2072, meublé) par un avocat et un expert-comptable est recommandée avant l'ouverture au public.
 > - Citations Légifrance relevées par extraits : à recontrôler mot à mot avant tout affichage dans l'application.
+> - **Simulateur public et sortie du micro** (03/12/2026) : le simulateur compare les recettes de l'année simulée au
+>   seuil de cette année et ne calcule plus le micro au-delà. Or le seuil s'apprécie sur les recettes de l'année
+>   précédente ou de l'avant-dernière (art. 50-0, 1 ; FAQ DGFiP : le réel n'est obligatoire qu'après deux années
+>   consécutives de dépassement). Le message de l'écran ne dit plus que « le régime réel s'impose », mais le simulateur
+>   ne modélise pas cette règle : à trancher (afficher l'avertissement, ou demander les recettes N-1 et N-2).
+> - **Année par défaut** : le simulateur public part sur l'année la plus récente vérifiée (consigne de correction de
+>   l'audit) ; c'est le seul choix coché à l'ouverture, en écart assumé avec la règle « aucun champ prérempli » (Q100,
+>   Q123), l'année étant un jeu de paramètres et non une donnée. À confirmer par le dirigeant.

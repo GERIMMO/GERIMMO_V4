@@ -3,8 +3,8 @@ type: concept
 tags: [garantie, caution, garant, visale, gli, caution-bancaire, bail]
 status: draft
 created: 2026-07-24
-updated: 2026-11-26
-sources: ["[[2026-07-24-gerimmo-v3-module-2-garanties]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[Signature électronique]]", "log.md — entrées « decision » du 23/10/2026 (« Cautionnement et état des lieux signés dans Gerimmo ») et du 24/10/2026 (choix délégué n° 1), « deploy » du 24/10/2026 (PR #246)", "app/src/lib/textes-signature-actes.ts", "app/docs/signature-electronique-bail.md", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "[[Bail]]", "DECISIONS-2026-11-24.md (Q6, Q24, case « mariés ou pacsés »)", "QUESTIONS.md (Q19, Q40, Q112, Q113)", "JURISTE.md (partie 9, points 12 à 14, 21 à 23)", "livrables/notes-banc/ (notes-T2, relecture-T2R, notes-T3, notes-mariage, notes-D4, fusion/relecture-argent, fusion/corrections-fusion-notes)", "livrables/recueil/analyse-refs-01-09.md (réf. 03 et 04)", "livrables/recueil/analyse-refs-10-24.md (réf. 17 et 24)", "code de la branche réunie : app/src/lib/documents/modeles/cautionnement.ts", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "livrables/PLAN-DE-PUBLICATION.md (§ 4, réglage R5)"]
+updated: 2026-12-03
+sources: ["service-public.gouv.fr, fiche F33453 et actualité A17759 (Visale), lues le 03/12/2026", "[[2026-07-24-gerimmo-v3-module-2-garanties]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[Signature électronique]]", "log.md — entrées « decision » du 23/10/2026 (« Cautionnement et état des lieux signés dans Gerimmo ») et du 24/10/2026 (choix délégué n° 1), « deploy » du 24/10/2026 (PR #246)", "app/src/lib/textes-signature-actes.ts", "app/docs/signature-electronique-bail.md", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "[[Bail]]", "DECISIONS-2026-11-24.md (Q6, Q24, case « mariés ou pacsés »)", "QUESTIONS.md (Q19, Q40, Q112, Q113)", "JURISTE.md (partie 9, points 12 à 14, 21 à 23)", "livrables/notes-banc/ (notes-T2, relecture-T2R, notes-T3, notes-mariage, notes-D4, fusion/relecture-argent, fusion/corrections-fusion-notes)", "livrables/recueil/analyse-refs-01-09.md (réf. 03 et 04)", "livrables/recueil/analyse-refs-10-24.md (réf. 17 et 24)", "code de la branche réunie : app/src/lib/documents/modeles/cautionnement.ts", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "livrables/PLAN-DE-PUBLICATION.md (§ 4, réglage R5)"]
 ---
 
 # Garantie
@@ -108,6 +108,18 @@ bailleur reçoit notification de la résiliation. »
   vérification en ligne auprès d'Action Logement, pas de déclaration de sinistre GLI.
 - **Plusieurs garanties peuvent coexister** sur un même bail (RM-2.3.2).
 - **Visale peut se substituer au dépôt de garantie**, qui reste alors à zéro (RM-2.3.3).
+
+### Visale : la tranche d'âge (outil public, 03/12/2026)
+
+- **Jusqu'à 30 ans inclus, sans condition de situation ; à partir de 31 ans, certaines situations seulement** :
+  service-public.gouv.fr, fiche F33453 (« Vérifié le 23 janvier 2026 », lue le 03/12/2026), sections « Locataire de 30
+  ans et moins » et « Locataire de 31 ans et plus ». Le plafond de 1 710 € vise le **salaire d'un salarié du secteur
+  privé** (même fiche ; actualité A17759 du 21/01/2026, lue le 03/12/2026). Plafonds 2026 de loyer charges comprises :
+  1 940 €, 1 575 € et 1 365 € (étudiants : 1 000 €, 840 €, 680 €), confirmés par A17759.
+- **Comparateur public GLI / Visale** (branche de travail, non publié ; audit Codex du 02/12/2026, SP-02) : les tranches
+  « Moins de 30 ans » / « 30 ans ou plus » excluaient à tort un locataire de 30 ans ; elles deviennent « 30 ans ou
+  moins » / « Plus de 30 ans », avec des témoins à 29, 30 et 31 ans dans les tests.
+- visale.fr n'est pas joignable depuis la session : la fiche service-public en tient lieu.
 
 ## État dans l'application au 23/11/2026 — bailleur en société (mission palier 1, lot 33)
 En préproduction le 23/11 ; en production depuis le 25/11/2026 dans la version `062296e2`, modifié par le lot T2 (voir
@@ -230,3 +242,8 @@ recontrôlé sur Légifrance**.
 > - **Note du 01/08 ci-dessus** : « si l'acte porte une clause de solidarité, le bailleur peut le solliciter au-delà de
 >   la part de son colocataire » ; le texte fourni impose seulement que l'acte nomme le colocataire couvert — la portée
 >   au-delà de sa part n'est pas tranchée par le recueil.
+> - **Comparateur Visale, autres voies (03/12/2026)** : l'audit Codex du 02/12 (SP-02) demande aussi de représenter le
+>   bail mobilité et l'intermédiation locative « quel que soit l'âge » et de ne pas annoncer une exclusion définitive
+>   sans elles. Service-public (A17759) cite le bail mobilité sans préciser l'âge ; l'intermédiation locative n'y figure
+>   pas ; visale.fr était injoignable. Rien n'est codé : à vérifier sur visale.fr avant de compléter l'outil, qui
+>   affiche toujours « Visale est exclue » pour « Autre situation » après 30 ans.

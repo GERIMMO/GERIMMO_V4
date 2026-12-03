@@ -29,6 +29,7 @@ export function CoquilleAuth({
   titre,
   chapo,
   largeur = "340px",
+  texteLisible = false,
   children,
 }: {
   /** La phrase du panneau encre — ce que le produit fait, pas ce que la page demande. */
@@ -41,10 +42,11 @@ export function CoquilleAuth({
   titre: string;
   chapo?: ReactNode;
   largeur?: string;
+  texteLisible?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="coquille-auth grid min-h-full flex-1 lg:grid-cols-[1.05fr_1fr]">
+    <main className={`coquille-auth grid min-h-full flex-1 lg:grid-cols-[1.05fr_1fr] ${texteLisible ? "texte-lisible" : ""}`}>
       <div className="panneau-marque hidden flex-col justify-between p-13 text-[var(--sur-marque)] lg:flex">
         {/* La marque ramène à la vitrine (24/09), comme sur la vitrine, le
             journal et les pages légales : c'était ici le seul logo inerte. */}
@@ -66,7 +68,7 @@ export function CoquilleAuth({
         <p className="mono-discret text-[var(--sur-marque)]">{mention}</p>
       </div>
 
-      <div className="flex items-center justify-center p-6 sm:p-8">
+      <div className="flex min-w-0 items-center justify-center p-4 min-[300px]:p-6 sm:p-8">
         <div className="w-full" style={{ maxWidth: largeur }}>
           <div className="ambiance-marque-auth mb-6 lg:hidden">
             {/* Sur le fond clair du formulaire, le logo doré se pose dans la tuile bleu nuit (D28 A, DES-A-10) :

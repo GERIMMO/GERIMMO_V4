@@ -38,7 +38,7 @@ import { avecEcheanceReglementaire } from "@/lib/documents-bail";
 import { VueParcProprietaire } from "./vue-parc-proprietaire";
 import { FicheBien } from "./[bienId]/fiche-bien";
 
-import { resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import type { LigneQuittancement } from "../comptabilite/quittancement-mois";
 
 export const metadata = { title: "Parc — Gerimmo" };
@@ -108,8 +108,12 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
       .eq("organization_id", orgId)
       .order("nom"),
     chargerBauxActifsDuParc(supabase, orgId),
-    // Motifs de blocage de tous les lots en préparation, en un aller-retour (perf 30/08)
-    supabase.rpc("lots_blocages_location", { p_org: orgId }),
+    // Un résultat par lot en préparation : au-delà du plafond API, lire aussi les pages suivantes.
+    lireToutEnReponse<{ lot_id: string; blocages: string[] | null }>(
+      (debut, fin) => supabase.rpc("lots_blocages_location", { p_org: orgId }, { count: "exact" })
+        .order("lot_id").range(debut, fin),
+      (lot) => lot.lot_id,
+    ),
     // Même suite : propriétaires, diagnostics et pièces des lots (plusieurs lignes par lot) se lisent en entier, pour
     // l'agence comme pour le propriétaire (qui, jusqu'ici, voyait seulement un échec au-delà du plafond).
     lireToutEnReponse<{ id: string; lot_id: string; quote_part: number | string }>(
@@ -178,7 +182,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   // Le mois courant uniquement : aucun report silencieux du mois précédent.
   const echeancesMois = estProprietaire ? await supabase.rpc("quittancement_mois", { p_org: orgId, p_mois: `${moisLoyers}-01` }) : null;
   const loyersMois = echeancesMois && !echeancesMois.error && !erreurBiens
-    ? resumerLoyersParcMois(((echeancesMois.data ?? []) as LigneQuittancement[]).filter(ligne => lotsConnus.has(ligne.lot_id))) : null;
+    ? ventilerLoyersMensuels(((echeancesMois.data ?? []) as LigneQuittancement[]).filter(ligne => lotsConnus.has(ligne.lot_id))) : null;
 
   const totalBlocages = (blocagesParc ?? []).filter((l: { lot_id: string }) => lotsConnus.has(l.lot_id))
     .reduce((n: number, l: { blocages: string[] | null }) => n + new Set((l.blocages ?? []).map(message => etiqueterNiveau(resumerBlocage(message), message))).size, 0);

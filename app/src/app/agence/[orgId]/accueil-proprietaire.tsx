@@ -14,7 +14,7 @@ import { RappelsLoyers } from "@/components/rappels-loyers";
 import { ActionsAccueilProprietaire } from "@/components/actions-accueil-proprietaire";
 import { ConseilsAccueilProprietaire } from "@/components/conseils-accueil-proprietaire";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
-import { resteReprisAuDecompte, ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { lireEcheancesMensuelles } from "@/lib/suivi-mensuel-loyers";
 import { AccueilBienvenue } from "@/components/accueil-bienvenue";
 import { pointReception } from "@/lib/paliers-reception-loyer";
@@ -53,10 +53,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     : a.href?.startsWith(`${base}/incidents?`) ? "Ouvrir l’incident" : "Traiter";
   const { patrimoine, reglages, diagnostics } = pilotage;
   const envoisOuverts = await lireEnvoisProposes(supabase);
-  const loyersMois = echeances ? ventilerLoyers(echeances) : null;
-  // Baux clôturés (30/11/2026) : les loyers du mois comptent aussi les termes des baux clôturés. Le reste d'un terme repris
-  // au décompte de départ reste dans « Reste dû » ; l'accueil le dit, comme les Finances.
-  const resteRepris = echeances && loyersMois ? resteReprisAuDecompte(echeances) : null;
+  const loyersMois = echeances ? ventilerLoyersMensuels(echeances) : null;
   const pourcentage = loyersMois && loyersMois.attendu > 0 ? Math.min(100, Math.round((1 - loyersMois.resteDu / loyersMois.attendu) * 100)) : null;
   const nomsLots = new Map(patrimoine?.lots.map(lot => [lot.id, lot.nom]) ?? []);
   const contexteAction = (action: ActionDuJour) => action.source === "alerte" && typeof action.alerte.details?.lot_id === "string"
@@ -121,7 +118,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     { nom: "Relances d’impayés", suspendu: !envoisOuverts.relance_loyer, active: reglages?.relances_envoi_auto },
   ];
 
-  return <main className={styles.page}>
+  return <main className={`${styles.page} texte-lisible`}>
     <AccueilBienvenue jourParis={aujourdHui} prenom={prenom} base={base} lectureSeule={lectureSeule} />
 
     {compteNeuf && <div className={styles.demarrage}>
@@ -136,8 +133,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       <div className={styles.indicateur}>
         <span><Banknote size={22} aria-hidden="true"/>Loyers du mois</span>
         <small>Échéances {deElide(nomMois)}</small>
-        {loyersMois && <MontantsDuLoyer montants={loyersMois} compact />}
-        {!!resteRepris && <small data-repris-au-decompte>Dont {eur(resteRepris)} repris au décompte de départ</small>}
+        {loyersMois && <MontantsDuLoyer montants={loyersMois} hrefDecompte={`${base}/loyers?detail=1#detail-total-loyers`} compact />}
         {pourcentage !== null ? <div className={styles.progressionLoyer}><span role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{width:`${pourcentage}%`}}/></span><small>{pourcentage} %</small></div> : <small>{loyersMois ? "Aucun loyer attendu ce mois-ci" : "Montants indisponibles"}</small>}
         <small>{pilotage.encaisse === null ? "Encaissements du mois indisponibles" : `${eur(pilotage.encaisse)} reçus en ${nomMois}, toutes échéances confondues`}</small>
         <Link href={loyersMois?.attendu ? `${base}/loyers?detail=1#detail-total-loyers` : `${base}/loyers`} className="inline-flex min-h-11 items-center gap-2 text-sm underline">{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}<ArrowRight size={16} aria-hidden="true" /></Link>

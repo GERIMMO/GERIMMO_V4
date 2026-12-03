@@ -289,7 +289,7 @@ test("quittance : rien de prérempli ; 850 + 120, reçu 500 → reçu de paiemen
 
 // Audit Codex du 02/12/2026 (SP-02) : ce scénario encodait la frontière « Moins de 30 ans » / « 30 ans ou plus ». La
 // tranche jeune de Visale va jusqu'à 30 ans inclus (service-public.gouv.fr, F33453) : « 30 ans ou moins » / « Plus de 30 ans ».
-test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; plus de 30 ans « Autre » → Visale exclue", async ({ page }) => {
+test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; plus de 30 ans et voies d’accès", async ({ page }) => {
   const erreurs = surveillerConsole(page);
   await page.goto("/outils/comparateur-gli-visale");
   // Q123 : ce test lisait le résultat de l'exemple prérempli (970 €, 2,7 %, 30 %). Tout part vide ; l'exemple se saisit.
@@ -311,9 +311,36 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
   await expect(page.getByTestId("cmp-gli-brut")).toHaveText(/314,28\s€/);
   await expect(page.getByTestId("cmp-gli-net")).toHaveText(/165,94\s€/);
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
+  await expect(page.getByText(/ne doit pas dépasser 50 % des ressources/)).toBeVisible();
   await page.getByRole("radio", { name: "Plus de 30 ans" }).check();
-  await page.getByLabel("Situation du locataire").selectOption("autre");
+  const situation = page.getByLabel("Situation du locataire");
+  await situation.selectOption("autre");
+  await expect(page.getByTestId("cmp-etat")).toHaveText("À vérifier");
+  await expect(page.getByTestId("cmp-visale-verdict")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Consulter les critères Visale" })).toBeVisible();
+  const tailleInitiale = page.viewportSize()!;
+  for (const largeur of [390, 768, 1440]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.screenshot({ path: `e2e/.audit/m9-visale-a-verifier-${largeur}.jpg`, fullPage: true, quality: 78 });
+  }
+  await page.setViewportSize(tailleInitiale);
+  await loyer.fill("2500");
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est exclue");
+  await expect(page.getByText(/dépasse le plafond Visale/)).toBeVisible();
+  await loyer.fill("970");
+  await situation.selectOption("intermediation");
+  await expect(page.getByTestId("cmp-etat")).toHaveText("À vérifier");
+  await expect(page.getByRole("link", { name: "Consulter les conditions d’intermédiation Visale" })).toBeVisible();
+  for (const voie of ["bail-mobilite", "promesse-embauche", "saisonnier"]) {
+    await situation.selectOption(voie);
+    await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
+    if (voie === "bail-mobilite") {
+      await expect(page.getByText(/Faites valider le cautionnement avant la signature du bail/)).toBeVisible();
+    }
+  }
+  await loyer.fill("1400");
+  await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est exclue");
+  await expect(page.getByText(/dépasse le plafond Visale/)).toBeVisible();
   await expect(page.getByText(/revérifier chaque mois de janvier/)).toBeVisible();
   await verifierPage(page, erreurs);
 });
@@ -345,17 +372,30 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
     ["Durée des travaux", "10"],
   ]);
   await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
+  await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
+  await page.getByLabel("Recettes 2025").fill("9600");
   await expect(page.getByTestId("lmnp-impot-reel")).toHaveText(/^0,00\s€$/);
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveText(/2\s332,80\s€/);
   await expect(page.getByTestId("lmnp-economie")).toHaveText(/2\s332,80\s€/);
   await expect(page.getByTestId("lmnp-reporte")).toContainText(/554,29\s€/);
   await expect(page.getByText(/meublés de tourisme non classés/)).toBeVisible();
-  // 80 000 € : sous le seuil des revenus 2026 (83 600 €), au-dessus de celui des revenus 2025 (77 700 €).
-  await page.getByLabel("Loyers encaissés (recettes)").fill("80000");
+  // L'année actuelle dépasse le seuil. Deux années historiques à 80 000 € restent sous le seuil 2026.
+  await page.getByLabel("Loyers encaissés (recettes)").fill("90000");
+  await page.getByLabel("Recettes 2025").fill("80000");
+  await page.getByLabel("Recettes 2024").fill("80000");
   await expect(page.getByTestId("lmnp-impot-micro")).toBeVisible();
   await page.getByRole("group", { name: "Année des revenus" }).getByRole("radio", { name: "Revenus 2025" }).check();
+  await expect(page.getByLabel("Recettes 2024")).toHaveValue("");
+  await page.getByLabel("Recettes 2024").fill("80000");
+  await page.getByLabel("Recettes 2023").fill("80000");
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
   await expect(page.getByText(/seuil du micro-BIC pour les revenus 2025/).first()).toBeVisible();
+  const tailleInitiale = page.viewportSize()!;
+  for (const largeur of [390, 768, 1440]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.screenshot({ path: `e2e/.audit/m8-lmnp-double-depassement-${largeur}.jpg`, fullPage: true, quality: 78 });
+  }
+  await page.setViewportSize(tailleInitiale);
   await verifierPage(page, erreurs);
 });
 

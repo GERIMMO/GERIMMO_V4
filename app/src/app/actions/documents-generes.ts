@@ -115,15 +115,11 @@ export async function genererDocument(
     // Rattachements : le dépôt GED lie déjà à l'organisation ; on ajoute les
     // objets métier (bail, personne, lot) pour la navigation documentaire.
     if (assemblage.liens.length > 0) {
-      const { error: erreurLiens } = await supabase.from("document_liens").upsert(
-        assemblage.liens.map((l) => ({
-          document_id: documentId,
-          organization_id: orgId,
-          entite: l.entite,
-          entite_id: l.entiteId,
-        })),
-        { onConflict: "document_id,entite,entite_id", ignoreDuplicates: true }
-      );
+      const { error: erreurLiens } = await supabase.rpc("rattacher_liens_ged", {
+        p_org: orgId,
+        p_document: documentId,
+        p_liens: assemblage.liens.map((l) => ({ entite: l.entite, entite_id: l.entiteId })),
+      });
       if (erreurLiens) {
         revalidatePath(`/agence/${orgId}/documents`);
         return { documentId, erreur: "Le PDF a été enregistré dans Documents, mais son rattachement au dossier a échoué. Ouvrez le document pour corriger ses liens avant de le partager." };

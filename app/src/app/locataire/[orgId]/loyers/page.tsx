@@ -15,6 +15,8 @@ import { BORD_ETAT, tagLocataire } from "../pastille-locataire";
 import type { BailLocataire } from "../types";
 import { BoutonCopierIban } from "./bouton-copier-iban";
 import { PlanApurementLocataire, type MonPlanApurement } from "@/components/plan-apurement-locataire";
+import { LienDecompteDepartLocataire } from "@/components/lien-decompte-depart";
+import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 
@@ -112,6 +114,7 @@ export default async function PagePaiementsLocataire(
   const versements = new Map<string, ReturnType<typeof partsVersements>>();
   const disponibilites = await disponibilitesQuittances(supabase, lignesLoyer.map(l => l.quittance_id),
     (id, parts) => versements.set(id, parts));
+  const lignesDocumentees = await marquerDecomptesDepart(supabase, orgId, lignesLoyer, true);
   const partsDuTerme = (id: string | null) => id ? versements.get(id) : undefined;
   // Lot 61 : un document de l'historique est retenu faute d'informations obligatoires de l'émetteur (« Document en
   // préparation ») : la quittance du mois soldé le sera aussi, tant qu'elles manquent.
@@ -181,7 +184,7 @@ export default async function PagePaiementsLocataire(
   const moisSuivant = premierDuMoisSuivant(aujourdhuiParis());
 
   return (
-    <div className="space-y-4">
+    <div className="texte-lisible space-y-4">
       <div className="entete-page">
         <TitreEcran rubrique="finances">Mes paiements</TitreEcran>
       </div>
@@ -211,7 +214,7 @@ export default async function PagePaiementsLocataire(
                 <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">
                   {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
                 </p>
-                <dl className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
+                <dl className="loc-detail-paiement mt-3 space-y-2 border-t border-border pt-3 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1">
                     <dt>Loyer et charges</dt>
                     <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_du)}</dd>
@@ -332,7 +335,7 @@ export default async function PagePaiementsLocataire(
             // pour une légende. Un mois sans document garde le même gabarit,
             // sans survol ni chevron. -mx-4 : texte aligné sur le titre.
             <ul className="divide-y divide-border">
-              {[...lignesLoyer].reverse().map((l, rang) => {
+              {[...lignesDocumentees].reverse().map((l, rang) => {
                 const parts = partsDuTerme(l.quittance_id);
                 const contenu = (
                   <>
@@ -385,6 +388,7 @@ export default async function PagePaiementsLocataire(
                         {l.quittance_id && <span className="max-sm:basis-full"><span className="loc-tag ambre">{disponibilites[l.quittance_id] === "lecture_impossible" ? "Document à vérifier" : "Document en préparation"}</span></span>}
                       </div>
                     )}
+                    <LienDecompteDepartLocataire orgId={orgId} documentId={l.decompte_document_id} />
                   </li>
                 );
               })}

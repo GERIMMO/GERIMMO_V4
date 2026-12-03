@@ -7,10 +7,11 @@ import { resumerBlocage } from "@/lib/echeances";
 import { cibleBlocage } from "@/lib/parc";
 import { chargerActionsDuJour, type ActionDuJour } from "@/lib/actions-du-jour";
 import { chargerQuittancementDuMois } from "@/lib/quittancement-du-mois";
-import { resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
+import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { totalMessagesNonLus } from "@/lib/messagerie";
-import { ROLES_RESPONSABLES, eur, aujourdhuiParis } from "@/lib/ged";
+import { ROLES_RESPONSABLES, aujourdhuiParis } from "@/lib/ged";
 import { TraiterAlerte } from "./alertes/traiter-alerte";
 import { GroupeActions, LienGeste, type RangDuJour } from "./alertes/groupe-actions";
 import { Card, CardContent } from "@/components/ui/card";
@@ -148,7 +149,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // Le bandeau nomme ce qui manque : un écran incomplet le dit en tête, puis
   // chaque bloc concerné le répète là où le vide se verrait.
   const loyers = quittancement.error || portefeuille instanceof PortefeuilleIndisponible
-    ? null : resumerLoyersParcMois(quittancement.lignes);
+    ? null : ventilerLoyersMensuels(quittancement.lignes);
   const lecturesEnEchec = [
     erreurLots && "le parc",
     portefeuille instanceof PortefeuilleIndisponible && "votre portefeuille",
@@ -325,10 +326,6 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // après, et les statistiques sont repliées.
   const elementsEnAttente = nbActions + (messagesNonLus && messagesNonLus > 0 ? 1 : 0);
   const toutEnOrdre = !planIllisible && elementsEnAttente === 0 && aQualifier === 0;
-  const tauxQuittancement =
-    loyers && loyers.attendu > 0
-      ? Math.round((loyers.encaisse / loyers.attendu) * 100)
-      : null;
   // Au-delà de SEUIL_PLAN_OUVERT, les groupes restent REPLIÉS à l'arrivée
   // (demande du 12/09 : « des listes déroulantes par défaut repliées ») : la
   // phrase d'accueil et l'en-tête de l'assistant disent déjà combien.
@@ -451,29 +448,22 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
         </Link>
 
         <Link
-          href={`/agence/${orgId}/loyers`}
+          href={`${base}/loyers${loyers?.reprisAuDecompte ? "#decomptes-du-mois" : ""}`}
           className={`tuile ${
             !loyers
               ? ""
-              : tauxQuittancement === null
+              : loyers.attendu === 0 || (loyers.aEncaisser === 0 && loyers.reprisAuDecompte > 0)
                 ? "neutre"
-                : tauxQuittancement >= 100
+                : loyers.aEncaisser === 0
                   ? "ok"
                   : "attention"
           }`}
         >
           <span className="ico"><IconeTrait nom="euro" /></span>
           <span className="lib">Loyers {deElide(nomMois)}</span>
-          <span className="val montant whitespace-nowrap">
-            {loyers ? <ValeurVivante valeur={loyers.encaisse}>{eur(loyers.encaisse)}</ValeurVivante> : "—"}
-          </span>
-          <span className="sous">
-            {!loyers
-              ? "Lecture impossible"
-              : tauxQuittancement === null
-                ? "Aucune échéance sur cette période"
-                : `${tauxQuittancement} % des ${eur(loyers.attendu)} appelés`}
-          </span>
+          {loyers && loyers.attendu > 0
+            ? <MontantsDuLoyer montants={loyers} compact />
+            : <span className="sous">{loyers ? "Aucune échéance sur cette période" : "Lecture impossible"}</span>}
         </Link>
 
         <Link

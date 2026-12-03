@@ -359,7 +359,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   if (historique) {
     const { data: soldeHistorique, error: eSoldeHistorique } = await supabase.rpc("mon_reste_du_historique_locataire", { p_org: orgId });
     return (
-      <div className="flex flex-col gap-4">
+      <div className="texte-lisible flex flex-col gap-4">
         <section className="loc-carte">
           {departIndividuel ? <h1>Vous avez quitté ce logement</h1> : <h1>Votre bail est terminé</h1>}
           <p className="mt-2 text-sm text-muted-foreground">Vos quittances et documents restent consultables.</p>
@@ -387,7 +387,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   }
 
   if (enAttente) return (
-    <section className="loc-carte">
+    <section className="texte-lisible loc-carte">
       <h1>Votre bail n’est pas encore actif</h1>
       <p className="mt-2 text-sm text-muted-foreground">Aucun bail actif n’est encore visible dans votre espace. Votre {qui} doit vérifier votre dossier et activer le bail quand il est prêt.</p>
       <p className="mt-2 text-sm">Responsable de la prochaine étape : votre {qui}.{nbPiecesDemandees > 0 && " Des pièces vous sont aussi demandées dans Mes documents."}</p>
@@ -398,7 +398,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   return (
     // `flex` + `gap` et non `space-y-4` : entre deux `.loc-carte` voisines, la règle commune pose 28 px, entre une
     // carte et une grille 16 px. L'accueil garde un seul pas, 16 px, entre tous ses blocs.
-    <div className="flex flex-col gap-4">
+    <div className="texte-lisible flex flex-col gap-4">
       {/* Le titre de l'écran d'abord (20/11) : le rendez-vous confirmé, les
           décomptes de charges et les rappels passaient AVANT le h1, et leurs
           h2 et h3 précédaient le titre de la page. La carte est une carte du

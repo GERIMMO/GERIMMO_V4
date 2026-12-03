@@ -56,6 +56,71 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
   });
   const hexa = (rgb: string) => "#" + (rgb.match(/\d+/g) ?? []).slice(0, 3).map(n => Number(n).toString(16).padStart(2, "0")).join("");
 
+  for (const largeur of [360, 390]) {
+    it(`les intitulés d’onglets s’affichent sans couper les mots à ${largeur} px`, async () => {
+      const page = await ouvrir(largeur, 844, false);
+      try {
+        await page.addStyleTag({ content: readFileSync(resolve(racine, "src/components/onglets-dossier.module.css"), "utf8") });
+        await page.evaluate(() => {
+          document.body.insertAdjacentHTML("beforeend", '<section class="texte-lisible" style="width:calc(100% - 64px)"><div class="onglets" role="tablist"><button role="tab">Résumé</button><button role="tab">Documents</button><button role="tab">Paiements</button><button role="tab">Historique</button></div></section>');
+        });
+        for (const onglet of await page.getByRole("tab").all()) {
+          const mesures = await onglet.evaluate(e => {
+            const texte = new Range();
+            texte.selectNodeContents(e);
+            return { lignes: texte.getClientRects().length, police: getComputedStyle(e).fontSize, hauteur: e.clientHeight, largeur: e.clientWidth };
+          });
+          expect(mesures, await onglet.innerText()).toMatchObject({ lignes: 1, police: "16px" });
+          expect(mesures.hauteur).toBeGreaterThanOrEqual(44);
+          expect(mesures.largeur).toBeGreaterThanOrEqual(44);
+        }
+      } finally { await page.close(); }
+    });
+  }
+
+  it("au zoom, le compteur de tâches du propriétaire tient dans la carte", async () => {
+    const page = await ouvrir(195, 900, false);
+    try {
+      await page.addStyleTag({ content: readFileSync(resolve(racine, "src/components/carte-taches-proprietaire.module.css"), "utf8") });
+      await page.evaluate(() => {
+        document.body.innerHTML = '<main class="texte-lisible" style="padding:16px"><section class="carte" aria-labelledby="taches-proprietaire-titre"><header class="entete"><h2 id="taches-proprietaire-titre">À faire maintenant<span class="compteur">23 tâches dans vos logements</span></h2></header></section></main>';
+      });
+      const mesures = await page.locator(".compteur").evaluate(compteur => ({
+        bordCompteur: compteur.getBoundingClientRect().right,
+        bordCarte: compteur.closest("section")!.getBoundingClientRect().right,
+        largeurDocument: document.documentElement.scrollWidth,
+      }));
+      expect(mesures.bordCompteur).toBeLessThanOrEqual(mesures.bordCarte);
+      expect(mesures.largeurDocument).toBe(195);
+    } finally { await page.close(); }
+  });
+
+  it("à 390 px, le libellé d’une ligne peut revenir à la ligne et son montant reste entier", async () => {
+    const page = await ouvrir(390, 844, false);
+    try {
+      await page.evaluate(() => {
+        document.body.insertAdjacentHTML("beforeend", '<section class="texte-lisible"><dl style="width:166px; display:flex; gap:8px; align-items:baseline"><dt>Prélèvement enregistré</dt><dd style="margin:0">1&#8239;234,56&nbsp;€</dd></dl></section>');
+      });
+      const lignes = await page.locator(".texte-lisible dd").evaluate(e => {
+        const texte = new Range();
+        texte.selectNodeContents(e);
+        return texte.getClientRects().length;
+      });
+      expect(lignes).toBe(1);
+    } finally { await page.close(); }
+  });
+
+  it("les légendes des montants et les détails des rangées font 16 px dans le périmètre lisible", async () => {
+    const page = await ouvrir(390, 844, false);
+    try {
+      await page.evaluate(() => {
+        document.body.insertAdjacentHTML("beforeend", '<section class="texte-lisible"><div class="dossier-chiffres"><div><span>Solde</span><small>Loyer hors charges</small></div></div><div class="ligne-info"><small>Charges comprises</small></div></section>');
+      });
+      const polices = await page.locator(".texte-lisible :is(.dossier-chiffres span, small)").evaluateAll(elements => elements.map(e => getComputedStyle(e).fontSize));
+      expect(polices).toEqual(["16px", "16px", "16px"]);
+    } finally { await page.close(); }
+  });
+
   for (const largeur of [390, 900]) {
     it(`ED-02 : à ${largeur} px, le menu de la supervision reste clair et ses liens lisibles`, async () => {
       const page = await ouvrir(largeur, 900, true);

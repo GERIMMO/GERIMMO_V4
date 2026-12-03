@@ -44,7 +44,13 @@ function baseFictive(tables: Record<string, Row[]>, erreur?: (table: string, ope
     };
     return q;
   };
-  return { from, rpc: h.rpc, operations };
+  const rpc = (nom: string, parametres: { p_org: string; p_document: string; p_liens: Row[] }) => {
+    if (nom !== "rattacher_liens_ged") return h.rpc(nom, parametres);
+    return from("document_liens").upsert(parametres.p_liens.map(lien => ({
+      ...lien, organization_id: parametres.p_org, document_id: parametres.p_document,
+    }))).executer();
+  };
+  return { from, rpc, operations };
 }
 const fd = (valeurs: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(valeurs)) f.set(k, v); return f; };
 const org = randomUUID(), bien = randomUUID(), lot = randomUUID(), autreLot = randomUUID(), contratId = randomUUID(), documentId = randomUUID(), factureId = randomUUID(), compteurId = randomUUID();

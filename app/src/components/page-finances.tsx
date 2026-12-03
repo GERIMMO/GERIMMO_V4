@@ -15,7 +15,9 @@ import { NavigationFinances, FiltresFinances, OutilsComptables } from "@/compone
 import { baseEspace } from "@/lib/racine-espace";
 import { lireSelectionLoyers, lireSuiviMensuelLoyers } from "@/lib/suivi-mensuel-loyers";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
-import { estReprisAuDecompte, resteReprisAuDecompte, ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
+import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
+import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 
 export async function PageFinances({ orgId, recherche }: {
   orgId: string; recherche: Record<string, string | string[] | undefined>;
@@ -38,6 +40,7 @@ export async function PageFinances({ orgId, recherche }: {
   // plan d'apurement en cours (relances suspendues) : ses termes non couverts portent l'état du plan de leur bail.
   const lignesDuMois = mois === actuel.slice(0, 7) && totaux
     ? await marquerRetards(supabase, await marquerPlansApurement(supabase, orgId, lignes)) : lignes;
+  const lignesDocumentees = await marquerDecomptesDepart(supabase, orgId, lignesDuMois);
   // Une dépense commune d’un bâtiment mixte peut devoir être vérifiée. La
   // ventilation contrôle ensuite la détention de TOUS ses lots à la date de l’écriture.
   const biensDuLivre = entite
@@ -51,10 +54,7 @@ export async function PageFinances({ orgId, recherche }: {
   const resume = entiteId ? { lignes: titulaire?.ecritures ?? [], recettes: (titulaire?.recettes ?? 0)/100, depenses: (titulaire?.depenses ?? 0)/100 } : livreDuPerimetre;
   const ventilation = !entiteId && !bien ? groupes : null;
   const bouton = buttonVariants({ variant: "outline", size: "sm" });
-  // Baux clôturés (30/11/2026) : le mois porte aussi les termes des baux clôturés. Le reste d'un terme repris au décompte
-  // de départ reste compté dans « Reste dû » (l'historique du mois ne change pas), et l'écran le dit.
-  const resteRepris = totaux ? resteReprisAuDecompte(lignes) : null;
-  return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
+  return <main className="texte-lisible mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
     <div className="entete-page gap-3"><div><TitreEcran rubrique="finances">Finances</TitreEcran><p className="mt-2 text-sm text-muted-foreground">Ce qui est attendu, ce qui est reçu et ce que vous dépensez.</p></div><Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link></div>
     <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
       <label className="col-span-2 min-w-0 text-sm sm:flex-1">
@@ -86,19 +86,18 @@ export async function PageFinances({ orgId, recherche }: {
     <section id="loyers" aria-labelledby="titre-loyers" data-ton="bleu" className="carte-rubrique p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
       {!totaux ? <p role="alert" className="err">Impossible de lire les loyers de cette période.</p> : <>
-        <MontantsDuLoyer montants={totaux} />
-        {!!resteRepris && <p className="text-sm" data-repris-au-decompte>Dont {eur(resteRepris)} repris au décompte de départ : ce reste n’est plus réclamé comme loyer.</p>}
+        <MontantsDuLoyer montants={totaux} hrefDecompte={`${base}/loyers?${parametres()}&detail=1#detail-total-loyers`} />
         <p className="text-xs text-muted-foreground">Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part.</p>
         {lignes.length > 0 && <details id="detail-total-loyers" open={recherche.detail === "1" || undefined} className="scroll-mt-28 rounded-lg border border-border p-3">
           <summary className="min-h-11 cursor-pointer content-center font-medium">D’où vient ce total ?</summary>
           <ul className="mt-2 divide-y divide-border">
-            {lignes.map(l => {
-              const montants = ventilerLoyers([l]);
+            {lignesDocumentees.map(l => {
+              const montants = ventilerLoyersMensuels([l]);
               return montants && <li key={l.appel_id} className="space-y-2 py-3">
                 <p className="font-medium">{l.lot_nom} · {l.locataire ?? "Locataire non renseigné"}</p>
-                <MontantsDuLoyer montants={montants} enDecompte={estReprisAuDecompte(l)} />
-                {estReprisAuDecompte(l) && <p className="text-sm text-muted-foreground">Repris au décompte : ce loyer a été pris en compte dans le décompte de départ du bail.</p>}
+                <MontantsDuLoyer montants={montants} hrefDecompte={l.decompte_document_id ? undefined : `${base}/baux/${l.bail_id}#restitution`} />
                 <div className="flex flex-wrap gap-x-4 text-sm">
+                  <LienDecompteDepart base={base} documentId={l.decompte_document_id} />
                   <Link className="inline-flex min-h-11 items-center underline" href={`${base}/baux/${l.bail_id}#versements-loyers`}>Consulter les règlements du bail</Link>
                   {l.quittance_id && <Link className="inline-flex min-h-11 items-center underline" href={`/quittance/${l.quittance_id}`}>{l.est_quittance ? "Quittance" : "Reçu partiel"}</Link>}
                 </div>
@@ -114,7 +113,7 @@ export async function PageFinances({ orgId, recherche }: {
           <p className="text-sm">Vérifiez la détention de ces lots pour la période, c’est-à-dire qui en était propriétaire à cette date. Ces sommes sont exclues du total de {entite?.nom}.</p>
           <ul>{incertaines.map(l => <li key={l.appel_id}>{l.lot_nom} · {eur(Number(l.montant_du))} demandé</li>)}</ul>
         </div>}
-        {lignes.length ? <details className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer content-center text-sm font-medium">Voir {lignes.length === 1 ? "le loyer" : `les ${lignes.length} loyers`} {deElide(moisEnFrancais(mois))}</summary>{mois === actuel.slice(0, 7) ? <Card size="sm" className="mt-3"><QuittancementMois orgId={orgId} mois={mois} moisLabel={moisEnFrancais(mois)} lignes={lignesDuMois} proprietaire envoiGroupe={!bien && !entiteId} /></Card> : <ul className="mt-3 divide-y divide-border">{lignes.map(l => <li key={l.appel_id}><Link className="flex flex-wrap justify-between gap-2 py-3 text-sm" href={`${base}/baux/${l.bail_id}#loyers`}><span>{l.locataire ?? "Locataire non renseigné"} · {l.lot_nom}</span><span>Voir cette échéance →</span></Link></li>)}</ul>}</details> : <p className="text-sm text-muted-foreground">Aucun loyer demandé sur cette période.{premierBail?.data?.length === 1 && <> <Link className="underline" href={`${base}/baux/${premierBail.data[0].id}#loyers`}>Vérifier l’échéancier du bail</Link></>}</p>}
+        {lignes.length ? <details className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer content-center text-sm font-medium">Voir {lignes.length === 1 ? "le loyer" : `les ${lignes.length} loyers`} {deElide(moisEnFrancais(mois))}</summary>{mois === actuel.slice(0, 7) ? <Card size="sm" className="mt-3"><QuittancementMois orgId={orgId} mois={mois} moisLabel={moisEnFrancais(mois)} lignes={lignesDocumentees} proprietaire envoiGroupe={!bien && !entiteId} /></Card> : <ul className="mt-3 divide-y divide-border">{lignes.map(l => <li key={l.appel_id}><Link className="flex flex-wrap justify-between gap-2 py-3 text-sm" href={`${base}/baux/${l.bail_id}#loyers`}><span>{l.locataire ?? "Locataire non renseigné"} · {l.lot_nom}</span><span>Voir cette échéance →</span></Link></li>)}</ul>}</details> : <p className="text-sm text-muted-foreground">Aucun loyer demandé sur cette période.{premierBail?.data?.length === 1 && <> <Link className="underline" href={`${base}/baux/${premierBail.data[0].id}#loyers`}>Vérifier l’échéancier du bail</Link></>}</p>}
       </>}
       {/* Audit palier 1, P2-05 : partir du relevé exporté par la banque plutôt que confirmer les loyers un par un. */}
       <p><Link className={`${bouton} min-h-11`} href={`${base}/loyers/pointage`} data-lien-pointage>Pointer mes loyers avec un relevé de banque</Link></p>

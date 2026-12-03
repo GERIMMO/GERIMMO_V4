@@ -3,19 +3,18 @@
    il garde le texte lisible. */
 .bienvenue { position:relative; isolation:isolate; display:flex; align-items:center; min-height:138px; overflow:hidden; border:1px solid var(--filet); border-radius:var(--rayon-carte); background:var(--carte); color:var(--encre); box-shadow:var(--ombre-1); }
 .texte { position:relative; z-index:2; min-width:0; max-width:68%; padding:18px 24px; }
-.date { display:flex; align-items:center; gap:10px; color:var(--prestige-champagne-texte); font-size:13px; line-height:1.5; }
+.date { display:flex; align-items:center; gap:10px; color:var(--prestige-champagne-texte); font-size:1rem; line-height:1.5; }
 .date::before { content:""; width:16px; height:1px; background:var(--prestige-champagne); }
 .date time::first-letter { text-transform:uppercase; }
 .bienvenue .texte .titre { margin:7px 0 0; color:var(--encre); font:var(--graisse-titre) var(--titre-1)/1.1 var(--font-display); overflow-wrap:anywhere; }
-.description { margin-top:6px; color:var(--texte-secondaire); font-size:clamp(14px,1.4vw,16px); line-height:1.4; }
+.description { margin-top:6px; color:var(--texte-secondaire); font-size:1rem; line-height:1.4; }
 .visuel { position:absolute; z-index:0; inset:0; overflow:hidden; }
 .visuel::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,var(--carte) 0%,color-mix(in srgb, var(--carte) 96%, transparent) 27%,color-mix(in srgb, var(--carte) 79%, transparent) 40%,color-mix(in srgb, var(--carte) 29%, transparent) 57%,transparent 73%); }
 .image { object-fit:cover; object-position:center 43%; filter:saturate(.78); opacity:.82; }
 @media(max-width:700px) {
   .bienvenue { min-height:132px; }
   .texte { padding:17px 17px; max-width:90%; }
-  .description { max-width:240px; font-size:14px; }
+  .description { max-width:240px; }
   .visuel::after { background:linear-gradient(90deg,color-mix(in srgb, var(--carte) 98%, transparent) 0%,color-mix(in srgb, var(--carte) 90%, transparent) 35%,color-mix(in srgb, var(--carte) 60%, transparent) 62%,color-mix(in srgb, var(--carte) 13%, transparent) 100%); }
   .image { object-position:65% center; }
-  .date { font-size:12px; }
 }

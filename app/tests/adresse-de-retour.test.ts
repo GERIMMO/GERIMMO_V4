@@ -19,15 +19,23 @@ describe("adresse de retour des e-mails", () => {
     expect(adresseDeRetour()).toBe("");
   });
 
-  it.each(["loyers", "baux"])(
-    "l'action %s ne lit plus l'en-tête Origin, et refuse d'envoyer sans adresse configurée (30/09, B4)",
+  it.each(["app/actions/baux", "lib/preparer-envoi-quittance"])(
+    "%s ne lit plus l'en-tête Origin, et refuse d'envoyer sans adresse configurée (30/09, B4)",
     (fichier) => {
-      const source = readFileSync(new URL(`../src/app/actions/${fichier}.ts`, import.meta.url), "utf-8");
+      const source = readFileSync(new URL(`../src/${fichier}.ts`, import.meta.url), "utf-8");
       expect(source).not.toMatch(/get\(["']origin["']\)/);
       expect(source).toContain("adresseDeRetour()");
       expect(source).toContain("if (!origine) return { erreur: MESSAGE_SITE_NON_CONFIGURE }");
     }
   );
+
+  it("les envois de loyers et leur aperçu vérifient l’adresse dans la même préparation", () => {
+    for (const nom of ["loyers", "quittancement"]) {
+      const source = readFileSync(new URL(`../src/app/actions/${nom}.ts`, import.meta.url), "utf-8");
+      expect(source).not.toMatch(/get\(["']origin["']\)/);
+      expect(source).toContain("preparerQuittancePourEnvoi(supabase");
+    }
+  });
 
   // 30/09 (M2) : inviter un agent déjà inscrit lit la configuration, jamais
   // l'en-tête Origin, et n'envoie rien sans adresse.

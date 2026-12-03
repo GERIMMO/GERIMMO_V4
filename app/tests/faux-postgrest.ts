@@ -183,9 +183,16 @@ export type RpcFaux = Record<string, (args: Record<string, unknown>) => { data?:
 export function fauxClient(banc: BancFaux, rpc: RpcFaux = {}, options: { plafondLignes?: number } = {}) {
   return {
     from: (table: string) => new RequeteFausse(table, banc, options.plafondLignes ?? null),
-    rpc: (nom: string, args: Record<string, unknown> = {}) => {
+    rpc: (nom: string, args: Record<string, unknown> = {}, optionsRpc?: { count?: "exact" }) => {
       const reponse = rpc[nom];
       const r = reponse ? reponse(args) : { data: null, error: { message: `fonction « ${nom} » non prévue` } };
+      if (optionsRpc?.count === "exact") {
+        const lignes: Ligne[] = Array.isArray(r.data) ? r.data : [];
+        const colonnes = lignes.length ? Object.keys(lignes[0])
+          : nom === "interventions_a_evaluer" ? ["terminee_le", "intervention_id"] : [];
+        const table = { lignes, colonnes, erreur: r.error?.message };
+        return new RequeteFausse(nom, { [nom]: table }, options.plafondLignes ?? null).select("*", { count: "exact" });
+      }
       return Promise.resolve({ data: r.data ?? null, error: r.error ?? null, count: null });
     },
   };

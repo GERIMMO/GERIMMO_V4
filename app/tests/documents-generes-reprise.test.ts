@@ -19,7 +19,7 @@ const liens = [{ entite: "bail", entiteId: "bail-1" }, { entite: "personne", ent
 const generer = () => genererDocument("org-1", "notice", "bail-1", "/agence/org-1/baux/bail-1");
 beforeEach(() => {
   vi.clearAllMocks();
-  m.verifier.mockResolvedValue({ user: { id: "user-1" }, role: "proprietaire_direct", supabase: { from: () => ({ upsert: m.liens }) } });
+  m.verifier.mockResolvedValue({ user: { id: "user-1" }, role: "proprietaire_direct", supabase: { rpc: m.liens } });
   m.assembler.mockResolvedValue({ document: {}, liens, titreGed: "Notice", nomFichier: "notice" });
   m.rendre.mockResolvedValue(new Uint8Array([37, 80, 68, 70]));
   m.depot.mockResolvedValue({ documentId: "doc-1" });
@@ -55,7 +55,9 @@ describe("reprise d'un PDF déjà rangé", () => {
     expect(suite.documentId).toBe("doc-1");
     expect(suite.succes).toMatch(/rattaché à ce dossier/);
     expect(m.liens).toHaveBeenCalledTimes(2);
-    expect(m.liens).toHaveBeenLastCalledWith(liens.map(l => ({ document_id: "doc-1", organization_id: "org-1", entite: l.entite, entite_id: l.entiteId })), { onConflict: "document_id,entite,entite_id", ignoreDuplicates: true });
+    expect(m.liens).toHaveBeenLastCalledWith("rattacher_liens_ged", {
+      p_org: "org-1", p_document: "doc-1", p_liens: liens.map(l => ({ entite: l.entite, entite_id: l.entiteId })),
+    });
     expect(m.revalider).toHaveBeenCalledWith("/agence/org-1/baux/bail-1");
   });
   it("ne prétend pas réussir si le rattachement du document réutilisé échoue encore", async () => {

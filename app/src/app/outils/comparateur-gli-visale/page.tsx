@@ -1,6 +1,6 @@
 import { CoquilleOutil } from "@/components/outils/coquille-outil";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
-import { DATE_VERIFICATION_VISALE } from "@/lib/outils/gli-visale";
+import { DATE_VERIFICATION_SITUATIONS_VISALE, DATE_VERIFICATION_VISALE, SOURCE_SERVICE_PUBLIC_VISALE, SOURCE_SITUATIONS_VISALE } from "@/lib/outils/gli-visale";
 import { ComparateurGliVisale } from "./comparateur";
 
 export const metadata = metadonneesPubliques({
@@ -33,20 +33,24 @@ export default function PageComparateurGliVisale() {
           </p>
           <p>
             Visale : le loyer charges comprises est comparé au plafond de la zone (plafond réduit pour un étudiant sans
-            revenus) ; jusqu&apos;à 30 ans inclus, sans condition de situation ; au-delà de 30 ans, seules certaines
-            situations ouvrent la garantie.
+            revenus). Au-delà de 30 ans, l’outil indique si la situation déclarée correspond à une voie possible. Le visa
+            est délivré par Action Logement après examen du logement et du dossier.
           </p>
         </>
       }
       bonASavoir={
         <>
           <p className="rounded-[var(--rayon-bouton)] border border-[var(--or-filet)] bg-[var(--carte)] px-3.5 py-2.5 text-[var(--encre)]">
-            Règles Visale vérifiées le {DATE_VERIFICATION_VISALE} auprès d&apos;Action Logement. Les plafonds changent
+            Plafonds Visale vérifiés le {DATE_VERIFICATION_VISALE} auprès d&apos;Action Logement. Les plafonds changent
             chaque année : ils sont à revérifier chaque mois de janvier, sur{" "}
             <a href="https://www.visale.fr" target="_blank" rel="noopener noreferrer" className="lien-texte">
               visale.fr
             </a>
             .
+          </p>
+          <p>Situations après 30 ans vérifiées le {DATE_VERIFICATION_SITUATIONS_VISALE} auprès de{" "}
+            <a href={SOURCE_SITUATIONS_VISALE} className="lien-texte">Visale</a> et de{" "}
+            <a href={SOURCE_SERVICE_PUBLIC_VISALE} className="lien-texte">Service Public</a>.
           </p>
           <ul>
             <li>

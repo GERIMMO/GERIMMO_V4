@@ -15,7 +15,7 @@ import { aEchoue, PanneLecture } from "@/app/locataire/[orgId]/panne-lecture";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { completerIdentiteContact } from "@/lib/interlocuteur-locataire-serveur";
 import type { BailLocataire } from "@/app/locataire/[orgId]/types";
-import { loyerDuTermeEnCours, termeLocataireARegler, termeSolidariteAVerifier, type RevisionDuLoyer } from "@/lib/baux";
+import { chargesDuTermeEnCours, loyerDuTermeEnCours, termeLocataireARegler, termeSolidariteAVerifier, type RevisionDuLoyer } from "@/lib/baux";
 
 // Le titre de l'onglet porte la marque de l'émetteur, jamais « Gerimmo »
 // (25/09, D04 ; relevé à nouveau le 27/09).
@@ -96,16 +96,18 @@ export default async function PageAttestationLoyer(
   // Loyer charges comprises : inconnu tant que rien n'est renseigné. `eur`
   // imprime « — » ; additionner deux absences donnerait un loyer de 0,00 €.
   // Reprise du lot D2 : tant que le premier terme révisé n'est pas commencé, le loyer attesté est celui du terme en cours.
+  const revisionsDuBail = ((revisions ?? []) as (RevisionDuLoyer & { bail_id: string })[]).filter((r) => r.bail_id === bail?.bail_id);
   const duTerme = loyerDuTermeEnCours(
     bail?.loyer_hc ?? null,
-    ((revisions ?? []) as (RevisionDuLoyer & { bail_id: string })[]).filter((r) => r.bail_id === bail?.bail_id),
+    revisionsDuBail,
     aujourdhui,
     // Seconde reprise du lot D2 : un bail qui finit avant le premier terme révisé n'annonce rien.
     bail?.date_fin,
   );
+  const chargesEnCours = chargesDuTermeEnCours(bail?.charges ?? null, bail?.charges_mode ?? null, revisionsDuBail, aujourdhui);
   const loyerCc =
-    bail && (duTerme.loyer !== null || bail.charges !== null)
-      ? Number(duTerme.loyer ?? 0) + Number(bail.charges ?? 0)
+    bail && (duTerme.loyer !== null || chargesEnCours !== null)
+      ? Number(duTerme.loyer ?? 0) + Number(chargesEnCours ?? 0)
       : null;
 
   let contenu: ReactNode;
@@ -203,7 +205,7 @@ export default async function PageAttestationLoyer(
               {duTerme.aVenir && (
                 <span className="block text-xs font-normal">
                   jusqu&apos;au terme {deElide(moisLong(duTerme.aVenir.dernierTermeAvant))} ;{" "}
-                  {eur(duTerme.aVenir.loyer + Number(bail.charges ?? 0))} à compter du terme{" "}
+                  {eur(duTerme.aVenir.loyer + (chargesDuTermeEnCours(bail.charges, bail.charges_mode, revisionsDuBail, duTerme.aVenir.premierTerme) ?? 0))} à compter du terme{" "}
                   {deElide(moisLong(duTerme.aVenir.premierTerme))} (révision annuelle du loyer)
                 </span>
               )}

@@ -12,7 +12,7 @@
  * Chaque cas « propriétaire » échouait avant le correctif ; chaque cas « agence » garde la formulation de l'agence.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contexte, personne } from "./fixtures/contexte-document";
 
 vi.mock("@/lib/documents/modeles/communs", async (importOriginal) => ({
@@ -82,11 +82,14 @@ function espace(type: Espace) {
 const bailleuse = () => ({ ...personne({ id: "prop", nom: "Moreau", prenom: "Claire", telephone: "06 11 11 11 11", email: "claire@exemple.fr", address_line1: "3 rue du Domicile" }), quote_part: 100 });
 
 beforeEach(() => {
+  // Le dossier de décembre est lu avant les échéances de l’avis et de l’attestation.
+  vi.setSystemTime(new Date("2026-12-03T12:00:00+01:00"));
   ctx = contexte();
   ctx.bail.etat = "actif";
   ctx.bailleurs = [bailleuse()];
   vi.mocked(chargerContexteBail).mockImplementation(async () => ctx);
 });
+afterEach(() => { vi.useRealTimers(); });
 
 describe("les deux utilitaires partagés", () => {
   it("« gestionnaire » et « ou son mandataire » seulement dans une agence", () => {
@@ -164,6 +167,7 @@ describe("C56, C58 — demande d'attestation d'assurance", () => {
   });
   it("C58 : sans compte, seulement l'adresse de dépôt", async () => {
     const texte = texteDe(succes(await assemblerRappelAssurance(base(tables("proprietaire_direct", null)), "org", "doc1")).document.html);
+    expect(texte).not.toContain("arrivée à échéance le");
     expect(texte).not.toContain("espace locataire");
     expect(texte).toContain("explosion), à l'adresse suivante : parc@exemple.fr.");
   });
@@ -213,7 +217,9 @@ describe("C41, C52, C70, C71 — l'interlocuteur du locataire : « gestionnaire 
   it("C52 : l'avis assemblé lit le type de l'espace du bail", async () => {
     const db = base({ appels_loyer: [{ id: "a1", bail_id: "b1", periode: "2026-12-01", loyer_hc: 650, charges: 90, montant_du: 740, date_echeance: "2026-12-05", prorata: false }], etat_loyers_bail: [] });
     espace("proprietaire_direct");
-    expect(texteDe(succes(await assemblerAvisEcheance(db, "org", "a1")).document.html)).toContain("de votre bailleur :");
+    const avisBailleur = texteDe(succes(await assemblerAvisEcheance(db, "org", "a1")).document.html);
+    expect(avisBailleur).toContain("de votre bailleur :");
+    expect(avisBailleur).toContain("arrive à échéance");
     espace("agence");
     expect(texteDe(succes(await assemblerAvisEcheance(db, "org", "a1")).document.html)).toContain("de votre gestionnaire :");
   });

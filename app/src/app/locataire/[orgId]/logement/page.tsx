@@ -1,7 +1,7 @@
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
-import { TYPES_BAIL, loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
+import { TYPES_BAIL, chargesDuTermeEnCours, loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
 import { deElide } from "@/lib/elision";
 import { verifierAccesEspaceLocataire } from "@/lib/espace";
 import { buttonVariants } from "@/components/ui/button";
@@ -160,13 +160,16 @@ export default async function PageLogementLocataire(
   const forfait = bail.charges_mode === "forfait";
   // Reprise du lot D2 : le bail porte le loyer révisé dès l'enregistrement de la révision ; avant son premier terme,
   // l'écran affiche le loyer du terme en cours et annonce le suivant.
+  const jour = aujourdhuiParis();
+  const revisionsDuBail = ((revisions ?? []) as (RevisionDuLoyer & { bail_id: string })[]).filter((r) => r.bail_id === bail.bail_id);
   const duTerme = loyerDuTermeEnCours(
     bail.loyer_hc,
-    ((revisions ?? []) as (RevisionDuLoyer & { bail_id: string })[]).filter((r) => r.bail_id === bail.bail_id),
-    aujourdhuiParis(),
+    revisionsDuBail,
+    jour,
     // Seconde reprise du lot D2 : un bail qui finit avant le premier terme révisé n'annonce rien.
     bail.date_fin,
   );
+  const chargesEnCours = chargesDuTermeEnCours(bail.charges, bail.charges_mode, revisionsDuBail, jour);
   const moisDuTerme = (terme: string) =>
     new Date(`${terme}T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
   const depotDu = Number(depot?.depot_du ?? 0);
@@ -278,7 +281,7 @@ export default async function PageLogementLocataire(
           <div className="ligne-info">
             <span>Loyer</span>
             <span className="montant text-right">
-              {eur(Number(duTerme.loyer ?? 0))} + {eur(Number(bail.charges ?? 0))} de{" "}
+              {eur(Number(duTerme.loyer ?? 0))} + {eur(Number(chargesEnCours ?? 0))} de{" "}
               {forfait ? "forfait" : "provision"} de charges
               {duTerme.aVenir && (
                 <span className="block text-xs font-normal text-muted-foreground" data-loyer-a-venir>

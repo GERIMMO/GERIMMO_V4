@@ -1,3 +1,4 @@
+import { LIBELLE_REPRIS_AU_DECOMPTE } from "@/lib/libelle-decompte-depart";
 import { SuiviLotProprietaire } from "./fenetre-lot";
 import { ParcoursDepense } from "./parcours-depense";
 import { ChargesCommunesLot } from "./charges-communes-lot";
@@ -11,7 +12,7 @@ import { TYPES_COMPTEUR, CATEGORIES_FOURNITURE } from "@/lib/consommations";
 import type { CompteurConsommation, ContratFourniture, DemandeReleve, FactureFourniture, ReleveConsommation } from "@/lib/consommations";
 import Link from "next/link";
 import { lireLivreFinances, resumerLivre } from "@/lib/finances";
-import { resteReprisAuDecompte, resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
+import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { lireCollectionConsommations, lireLiensConsommations } from "@/lib/lecture-consommations";
 import styles from "./consommations.module.css";
@@ -85,10 +86,7 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
   ]) : [null, null];
   const termesLot = termes && !termes.error && Array.isArray(termes.data)
     ? termes.data.filter((t: {lot_id: string}) => t.lot_id === lotId) : null;
-  const loyers = termesLot ? resumerLoyersParcMois(termesLot) : null;
-  // Baux clôturés (30/11/2026) : le mois du logement compte aussi le terme d'un bail clôturé (logement devenu vacant, ou
-  // deux baux le même mois). Le reste d'un terme repris au décompte de départ n'est plus réclamé comme loyer : on le dit.
-  const resteRepris = termesLot && loyers ? resteReprisAuDecompte(termesLot) : null;
+  const loyers = termesLot ? ventilerLoyersMensuels(termesLot) : null;
   const operations = journal && !journal.error ? resumerLivre(journal.lignes, Number(mois.slice(0,4)), null).lignes.filter(e => e.date_imputation.startsWith(mois)) : null;
   const depenses = operations?.reduce((total, e) => e.sens === "depense" ? total + Math.round(Number(e.montant) * 100) : total, 0);
   const compteursLot = compteurs.filter(c => c.lot_id === lotId);
@@ -101,13 +99,14 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
       <h3>{moisEnFrancais(mois)}</h3>
       <dl className={styles.chiffresLot}>
         <div><dt>Loyers attendus</dt><dd>{!loyers ? "Indisponible" : !termesLot?.length ? "Aucun loyer prévu" : eur(loyers.attendu)}</dd></div>
-        <div><dt>Reçus sur ces échéances</dt><dd>{loyers ? eur(loyers.encaisse) : "Indisponible"}</dd></div>
-        <div><dt>Reste à recevoir</dt><dd>{loyers ? eur(loyers.attendu - loyers.encaisse) : "Indisponible"}</dd></div>
+        <div><dt>Reçus sur ces échéances</dt><dd>{loyers ? eur(loyers.recu) : "Indisponible"}</dd></div>
+        <div><dt>À encaisser</dt><dd>{loyers ? eur(loyers.aEncaisser) : "Indisponible"}</dd></div>
+        {!!loyers?.reprisAuDecompte && <div data-repris-au-decompte><dt>{LIBELLE_REPRIS_AU_DECOMPTE}</dt><dd>{eur(loyers.reprisAuDecompte)}</dd></div>}
         <div><dt>Dépenses comptabilisées</dt><dd>{depenses != null ? eur(depenses / 100) : "Indisponible"}</dd></div>
       </dl>
       {operations?.slice(0,3).map(e => <p key={e.id}>{formaterDate(e.date_imputation)} · {e.libelle} · {e.sens === "depense" ? "−" : "+"}{eur(Number(e.montant))}</p>)}
-      {!!resteRepris && <p data-repris-au-decompte>Dont {eur(resteRepris)} repris au décompte de départ.</p>}
-      {loyers && loyers.attendu > loyers.encaisse && <Link href={`${base}/loyers`}>Vérifier les loyers</Link>}
+      {!!loyers?.reprisAuDecompte && <Link className="inline-flex min-h-11 items-center underline" href={`${base}/loyers?bien=${bienId}&detail=1#detail-total-loyers`}>Retrouver les décomptes dans le détail des loyers</Link>}
+      {!!loyers?.aEncaisser && <Link href={`${base}/loyers`}>Vérifier les loyers</Link>}
     </div>}
     <ParcoursDepense><div className={styles.body}>
       <DepensesSimplifiees {...donnees} lotId={lotId} contrats={contratsLot} factures={facturesLot} baux={baux.filter(b=>!lotId||b.lot_id===lotId)} compteurs={compteurs.filter(c=>!lotId||c.lot_id===lotId)} suggestions={suggestions.filter(c=>!lotId||c.lotId===lotId)} masquerVide={!!lotId} />

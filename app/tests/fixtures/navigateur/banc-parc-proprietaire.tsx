@@ -19,4 +19,4 @@ const biens: BienDuParc[] = [
 ];
 const selection = new URLSearchParams(location.search).get("sel")?.split(":")[1] ?? null;
 const choisi = biens.find(bien => bien.id === selection);
-createRoot(document.getElementById("racine")!).render(<StrictMode><main><h1>Biens & locations</h1><VueParcProprietaire biens={biens} retires={[]} base="/espace/fictif" bienSelectionne={choisi?.id} mois="2026-11" loyersMois={illisible ? null : { attendu: 1800, encaisse: 0 }}><article><h2>Fiche : {choisi?.nom}</h2><p>Informations du bien</p></article></VueParcProprietaire></main></StrictMode>);
+createRoot(document.getElementById("racine")!).render(<StrictMode><main><h1>Biens & locations</h1><VueParcProprietaire biens={biens} retires={[]} base="/espace/fictif" bienSelectionne={choisi?.id} mois="2026-11" loyersMois={illisible ? null : { attendu: 1800, recu: 0, compense: 0, resteDu: 1800, aEncaisser: 1800, reprisAuDecompte: 0 }}><article><h2>Fiche : {choisi?.nom}</h2><p>Informations du bien</p></article></VueParcProprietaire></main></StrictMode>);

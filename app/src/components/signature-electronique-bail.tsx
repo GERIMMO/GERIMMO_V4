@@ -4,6 +4,7 @@ import { useContext, useEffect, useId, useState, useTransition } from "react";
 import { CheckCircle2, FileSignature, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBaseEspace, useRacineEspace } from "@/components/racine-espace-contexte";
+import { ETAPE_RECAPITULATIF_BAIL } from "@/lib/retour-bail-personne";
 import { cibleChampBail } from "@/lib/documents/champs-bail-parcours";
 import { EtapeComplementsBail } from "@/lib/etape-complements-bail";
 import { actualiserSignatureBail, annulerSignatureBail, envoyerSignatureBail, lireSignatureBail, preparerSignatureBail, activerBailApresSignature, type VueSignatureBail } from "@/app/actions/signature-bail";
@@ -99,7 +100,8 @@ export function SignatureElectroniqueBail({orgId,bailId,selection,apresSignature
     if (/notice d’information officielle/i.test(champ)) return "#notice-deposee";
     if (/annexe|notice|règlement|version PDF|diagnostic|étape Documents/i.test(champ)) return "#etape-bail-5";
     if (/signataire|propriétaire|locataire|rôles|e-mail|SMS|représentant/i.test(champ)) return "#etape-bail-2";
-    return cibleChampBail(champ,orgId,racine).href;
+    const retour = estBail && parcours ? { bailId: contratId, etape: ETAPE_RECAPITULATIF_BAIL } : undefined;
+    return cibleChampBail(champ, orgId, racine, retour).href;
   }
   if (!visible) return null;
   return <section aria-labelledby={titreId} className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4 [&_button]:h-auto [&_button]:min-h-10 [&_button]:max-w-full [&_button]:whitespace-normal">

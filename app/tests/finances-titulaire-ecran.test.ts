@@ -142,7 +142,7 @@ it("conserve les montants attendus, couverts et restant dus sans compter deux fo
   ],error:null})}});
   const html=renderToStaticMarkup(await PageFinances({orgId:"parc",recherche:{annee:"2026",mois:"12"}}));
   const texte=html.split('id="loyers"')[1].split('id="depenses"')[0].replace(/<[^>]+>/g," ").replace(/\s+/g," ");
-  expect(texte).toContain("Attendu 1 200,00 € Reçu 950,00 € Reste dû 250,00 €");
+  expect(texte).toContain("Attendu 1 200,00 € Reçu 950,00 € À encaisser 250,00 €");
   expect(texte).toContain("hors avances");
 });
 
@@ -189,5 +189,5 @@ it("garde dans le total d’ensemble le loyer du bail actif d’un lot archivé"
   ], error: null }) } });
   const html = renderToStaticMarkup(await PageFinances({ orgId: "parc", recherche: {} }));
   const texteLoyers = html.split('id="loyers"')[1].split('id="depenses"')[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  expect(texteLoyers).toContain("Attendu 640,00 € Reçu 0,00 € Reste dû 640,00 €");
+  expect(texteLoyers).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 640,00 €");
 });

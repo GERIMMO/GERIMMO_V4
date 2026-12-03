@@ -24,7 +24,7 @@ const ANNEES = ANNEES_FISCALES_LMNP.map((a) => ({ valeur: String(a), libelle: `R
 /** « Revenus 2026, location meublée de longue durée : micro-BIC jusqu'à 83 600 € de recettes, … » */
 function phraseParametres(p: ParametresLmnpAnnee): string {
   const { taux, minimum } = p.abattement.valeur;
-  return `Revenus ${p.annee}, location meublée de longue durée : micro-BIC jusqu'à ${formaterNombre(p.seuilMicro.valeur)} € de recettes, abattement de ${formaterPourcent(taux)} (${formaterNombre(minimum)} € au minimum), prélèvements sociaux de ${formaterPourcent(p.prelevementsSociaux.valeur)}.`;
+  return `Revenus ${p.annee}, location meublée de longue durée : seuil micro-BIC de ${formaterNombre(p.seuilMicro.valeur)} € à comparer aux recettes des années précédentes, abattement de ${formaterPourcent(taux)} (${formaterNombre(minimum)} € au minimum), prélèvements sociaux de ${formaterPourcent(p.prelevementsSociaux.valeur)}.`;
 }
 /** L'exemple d'un champ, en texte indicatif : « Ex. 9 600 ». */
 const ex = (n: number) => `Ex. ${formaterNombre(n)}`;
@@ -40,6 +40,8 @@ export function SimulateurLmnp() {
   // partagé avec le module LMNP privé). Ce n'est pas une donnée de l'exemple : elle part sur la plus récente vérifiée.
   const [annee, setAnnee] = useState<string>(String(ANNEE_FISCALE_LMNP_PAR_DEFAUT));
   const parametres = parametresLmnpAnnee(Number(annee));
+  const [precedente, setPrecedente] = useState("");
+  const [avantDerniere, setAvantDerniere] = useState("");
   const [recettes, setRecettes] = useState("");
   const [charges, setCharges] = useState("");
   const [prix, setPrix] = useState("");
@@ -89,6 +91,8 @@ export function SimulateurLmnp() {
     manques.length === 0 && tmi && parametres
       ? simulerLmnp({
           recettes: n(recettes),
+          precedente: lireNombre(precedente),
+          avantDerniere: lireNombre(avantDerniere),
           charges: n(charges),
           prix: n(prix),
           frais: n(frais),
@@ -110,7 +114,7 @@ export function SimulateurLmnp() {
           nom="lmnp-annee"
           libelle="Année des revenus"
           valeur={annee}
-          onChange={setAnnee}
+          onChange={valeur => { setAnnee(valeur); setPrecedente(""); setAvantDerniere(""); }}
           options={ANNEES}
           aide={parametres ? <span data-testid="lmnp-parametres">{phraseParametres(parametres)}</span> : undefined}
         />
@@ -128,6 +132,12 @@ export function SimulateurLmnp() {
           />
         </div>
         <Segments nom="lmnp-tmi" libelle="Tranche marginale d'imposition" valeur={tmi} onChange={setTmi} options={TMI} colonnes="grid-cols-5" />
+      </Groupe>
+      <Groupe legende="Les recettes des années précédentes" description="Saisissez les recettes HT de votre activité, ou 0 € si vous n’aviez pas d’activité cette année-là. En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.">
+        <div className="grid gap-4 sm:grid-cols-2" key={annee}>
+          <Champ id="lmnp-precedente" libelle={`Recettes ${Number(annee) - 1}`} valeur={precedente} onChange={setPrecedente} suffixe="€" decimal />
+          <Champ id="lmnp-avant-derniere" libelle={`Recettes ${Number(annee) - 2}`} valeur={avantDerniere} onChange={setAvantDerniere} suffixe="€" decimal />
+        </div>
       </Groupe>
       <Groupe legende="Le bien">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -213,7 +223,7 @@ export function SimulateurLmnp() {
       titre={titreResultat}
       pastille={
         !micro.applicable ? (
-          <Pastille ton="attention">Micro-BIC non ouvert</Pastille>
+          <Pastille ton="attention">{micro.aVerifier ? "Micro-BIC à vérifier" : "Micro-BIC non ouvert"}</Pastille>
         ) : reelGagne ? (
           <Pastille ton="succes">Réel plus avantageux</Pastille>
         ) : microGagne ? (

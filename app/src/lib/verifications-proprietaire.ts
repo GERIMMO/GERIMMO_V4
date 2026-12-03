@@ -15,10 +15,13 @@ export function preparerVerificationsProprietaire({
 }) {
   // Une lecture incomplète ne permet ni de compter les loyers, ni de retirer
   // les alertes qui les signalent. L'écran conserve son état d'indisponibilité.
-  const rappels = organiserRappelsLoyers(loyersIndisponibles ? [] : lignesLoyers, aujourdHui);
+  const bauxCloturesATraiter = new Set(actions.flatMap(action =>
+    action.source === "bail" && action.bailClotureId ? [action.bailClotureId] : []));
+  const loyersARappeler = loyersIndisponibles ? [] : lignesLoyers.filter(ligne => !bauxCloturesATraiter.has(ligne.bail_id));
+  const rappels = organiserRappelsLoyers(loyersARappeler, aujourdHui);
   const bauxPresentes = new Set(rappels.dus.map(ligne => ligne.bail_id));
   const impayesPresentes = new Set([...bauxPresentes].map(id => `impaye-${id}`));
-  const bauxAvecEchu = new Set(loyersIndisponibles ? [] : lignesLoyers
+  const bauxAvecEchu = new Set(loyersARappeler
     .filter(l => Number(l.montant_du) > Number(l.montant_couvert) && l.date_echeance.slice(0,10) < aujourdHui).map(l => l.bail_id));
   // Le rappel du bail porte déjà la dette. Sans terme échu à recevoir, l'alerte d'impayé est périmée (la base la
   // ferme à l'encaissement, audit du 27/10) : elle ne devient jamais l'action prioritaire d'un bail à jour.

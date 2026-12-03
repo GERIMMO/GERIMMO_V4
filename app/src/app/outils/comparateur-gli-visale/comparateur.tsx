@@ -19,6 +19,7 @@ import {
   ZONES_VISALE,
   coutGli,
   evaluerVisale,
+  SOURCE_SITUATIONS_VISALE,
   type SituationTrentePlus,
   type TrancheAgeVisale,
   type ZoneVisale,
@@ -71,7 +72,8 @@ export function ComparateurGliVisale() {
       : null;
   // « Non évaluable » (une donnée manque encore à l'évaluation) n'est pas un verdict : ni « possible » ni « exclue »,
   // le message dit quoi renseigner, comme pour un champ vide.
-  const visale = evaluation && evaluation.statut !== "non-evaluable" ? evaluation : null;
+  const aVerifierVisale = evaluation?.statut === "a-verifier";
+  const visale = evaluation?.statut === "possible" || evaluation?.statut === "exclue" ? evaluation : null;
   const aRenseignerVisale = manquesVisale.length > 0 ? manquesVisale : (evaluation?.manque ?? []);
   const gli =
     manquesGli.length === 0 && tauxSaisi != null && tmi
@@ -143,7 +145,7 @@ export function ComparateurGliVisale() {
       pastille={
         !visale ? (
           <Pastille ton="neutre" testId="cmp-etat">
-            À compléter
+            {aVerifierVisale ? "À vérifier" : "À compléter"}
           </Pastille>
         ) : visale.eligible ? (
           <Pastille ton="succes">Visale possible</Pastille>
@@ -176,6 +178,10 @@ export function ComparateurGliVisale() {
               <b className="montant text-[var(--encre)]">{formaterEuros(visale.plafond)}</b>. Coût pour le bailleur : aucun.
             </p>
           </>
+        ) : aVerifierVisale ? (
+          <p data-testid="cmp-visale-a-verifier" className={MESSAGE_A_COMPLETER}>
+            Vérifiez cette situation auprès d’Action Logement. <a className="lien-texte" href={SOURCE_SITUATIONS_VISALE}>Consulter les critères Visale</a>.
+          </p>
         ) : (
           <p data-testid="cmp-visale-manque" className={MESSAGE_A_COMPLETER}>
             Renseignez {enumerer(aRenseignerVisale)}.

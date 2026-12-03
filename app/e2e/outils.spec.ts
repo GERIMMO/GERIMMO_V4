@@ -312,8 +312,18 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
   await expect(page.getByTestId("cmp-gli-net")).toHaveText(/165,94\s€/);
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
   await page.getByRole("radio", { name: "Plus de 30 ans" }).check();
-  await page.getByLabel("Situation du locataire").selectOption("autre");
+  const situation = page.getByLabel("Situation du locataire");
+  await situation.selectOption("autre");
+  await expect(page.getByTestId("cmp-etat")).toHaveText("À vérifier");
+  await expect(page.getByTestId("cmp-visale-verdict")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Consulter les critères Visale" })).toBeVisible();
+  for (const voie of ["bail-mobilite", "intermediation", "promesse-embauche", "saisonnier"]) {
+    await situation.selectOption(voie);
+    await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
+  }
+  await loyer.fill("1400");
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est exclue");
+  await expect(page.getByText(/dépasse le plafond Visale/)).toBeVisible();
   await expect(page.getByText(/revérifier chaque mois de janvier/)).toBeVisible();
   await verifierPage(page, erreurs);
 });

@@ -5,8 +5,9 @@ import {euros} from "../libelles";
 import {formaterDateHeureParis,formaterDateParis,formaterHeureParis} from "@/lib/heure-paris";
 import {libelleEtatPrive,CLASSE_DETAIL,CLASSE_LIEN_LISTE,CLASSE_RANG,LIBELLE_EXPORT_ARTISAN,PRECISION_EXPORT_ARTISAN} from "./elements";
 // Composant serveur : sans fuseau explicite il affiche l'heure d'UTC (2 h de moins que Paris l'été) — ARC-02.
-export async function ChantiersDansAgenda(){
- const {data,erreur}=await chargerActivitePrivee();if(!data)return <Erreur>{erreur}</Erreur>;
+// `lecture` (LA-03, 02/12/2026) : l'agenda a déjà lu l'activité privée pour ranger les rendez-vous externes dans ses jours.
+export async function ChantiersDansAgenda({lecture}:{lecture?:Awaited<ReturnType<typeof chargerActivitePrivee>>}={}){
+ const {data,erreur}=lecture??await chargerActivitePrivee();if(!data)return <Erreur>{erreur}</Erreur>;
  return <Carte><TitreSection>Mes chantiers externes</TitreSection><p className={`flex flex-wrap items-center gap-x-2 ${CLASSE_DETAIL}`}><Link href="/artisan/clients" className="inline-flex min-h-11 items-center font-semibold text-[var(--encre)] underline underline-offset-4">Clients externes</Link> · <Link href="/artisan/devis/nouveau" className="inline-flex min-h-11 items-center font-semibold text-[var(--encre)] underline underline-offset-4">Nouveau chantier et devis</Link></p>{!data.chantiers.length?<p className={CLASSE_DETAIL}>Aucun chantier externe.</p>:<ul>{[...data.chantiers].sort((a,b)=>(data.rendez_vous.find(r=>r.chantier_id===a.id&&r.statut==="retenu")?.debut??"9999").localeCompare(data.rendez_vous.find(r=>r.chantier_id===b.id&&r.statut==="retenu")?.debut??"9999")).map(h=>{const r=data.rendez_vous.find(x=>x.chantier_id===h.id&&x.statut==="retenu");return <li key={h.id} className={CLASSE_RANG}><Link className={CLASSE_LIEN_LISTE} href={`/artisan/chantiers/${h.id}`}>{h.titre}</Link><p className={CLASSE_DETAIL}>Client externe · {data.clients.find(x=>x.id===h.client_id)?.nom} · {libelleEtatPrive(h.statut)}</p><p className="text-[0.9375rem] font-medium tabular-nums text-[var(--corps)]">{r?`${formaterDateHeureParis(r.debut)} — ${formaterHeureParis(r.fin)}`:"Sans rendez-vous courant"}</p></li>;})}</ul>}</Carte>;
 }
 // Audit palier 1 (P1-03) : `refusees` = les factures Gerimmo que le client a refusées ; le registre le dit à côté du solde.

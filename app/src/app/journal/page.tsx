@@ -45,7 +45,11 @@ export default async function PageJournal() {
       {/* Charte v3 : le journal s'ouvre comme la vitrine, sur blanc lumineux —
           plus d'aplat marine sous le bandeau. 24/09 : plus de photo non plus.
           Celle des pages de connexion, sans rapport avec le journal, faisait
-          d'une page secondaire la plus décorée du site. */}
+          d'une page secondaire la plus décorée du site.
+          Audit Codex du 02/12/2026 (SP-08) : cette introduction était un <header> hors du <main>, donc un second repère
+          « bannière » à côté de celui du site. Elle est rangée dans le <main>, comme sur /tarifs, /agences et /outils :
+          le seul repère « bannière » de la page reste l'en-tête du site. */}
+      <main className="flex-1">
       <header className="public-page-intro">
         <div className="public-conteneur">
           <p className="eyebrow">Journal</p>
@@ -57,7 +61,7 @@ export default async function PageJournal() {
         </div>
       </header>
 
-      <main className="public-conteneur flex-1 py-10 sm:py-14">
+      <div className="public-conteneur py-10 sm:py-14">
         {error ? (
           <div className="vide-guide" role="alert">
             <p className="titre">Le journal est momentanément indisponible</p>
@@ -110,6 +114,7 @@ export default async function PageJournal() {
             ))}
           </div>
         )}
+      </div>
       </main>
 
       <PiedPublic courant="/journal" />

@@ -620,6 +620,7 @@ export function FormulaireLoyers({
         <ul className="echeancier">
           {echeancier.map((l) => {
             const montants = proprietaire || decompteSortie === "finalise" ? ventiler([l]) : null;
+            const repriseDejaAffichee = montants && "reprisAuDecompte" in montants && montants.reprisAuDecompte > 0;
             return (
               <li
                 key={l.appel_id}
@@ -641,9 +642,9 @@ export function FormulaireLoyers({
                   </span>
                 </span>
                 {montants ? <div className="col-span-full min-w-0"><MontantsDuLoyer montants={montants} enDecompte={!recouvrementOuvert} /></div> : <span className="montant-terme">{eur(l.montant_du)}</span>}
-                <span className={`max-w-full !whitespace-normal ${decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "puce puce-grise" : COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}>
+                {!repriseDejaAffichee && <span className={`max-w-full !whitespace-normal ${decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "puce puce-grise" : COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}>
                   {decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? LIBELLE_REPRIS_AU_DECOMPTE : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
-                </span>
+                </span>}
                 {(() => {
                   const q = quittanceParAppel.get(l.appel_id);
                   return (

@@ -125,5 +125,6 @@ describe("Le résumé propriétaire distingue le loyer reçu de l’avance", () 
     const texte = html.replace(/<[^>]+>|<!--.*?-->/g, " ").replace(/\s+/g, " ");
     expect(texte).toContain("Attendu 640,00 € Reçu 100,00 € À encaisser 0,00 € Repris au décompte de départ 540,00 €");
     expect(texte).not.toContain("Écart avant décompte");
+    expect(texte.match(/Repris au décompte de départ/g)).toHaveLength(2); // Total et terme, sans seconde étiquette sur le terme.
   });
 });

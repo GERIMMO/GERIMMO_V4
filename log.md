@@ -9156,5 +9156,6 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - #404 : le libellé « Bail mobilité signé avec ce locataire » venait de la première relecture de Claude. C'était une
   erreur : la demande Visale se fait avant la signature du bail (service-public F33453). Il devient « prévu ».
 - Essai d'ensemble des 12 têtes : types, style, 593 migrations, retours et rejeux des trois nouvelles migrations, et
-  tests des fichiers modifiés en base, tous verts.
+  tests des fichiers modifiés en base, tous verts. Suite complète hors base : 13 041 tests réussis, mêmes échecs
+  d'environnement que sur `main`.
 - Rien poussé sur les branches de Codex, rien en production. Fusion et publication attendent l'ordre du dirigeant.

@@ -107,6 +107,9 @@ et la #406 rebasée après la #398 :
   à l'identique de l'état migré ;
 - avec base, les 51 fichiers de tests modifiés par les PR passent (1 023 tests, 22 ignorés : ceux qui exigent PostgREST,
   joués par la CI).
+- suite complète hors base : 13 041 tests réussis. Les 20 fichiers en échec, dont un seul test, sont **exactement les
+  mêmes que sur `main` `533a954f`** (12 968 réussis), lancée dans les mêmes conditions. Ce sont des tests qui exigent une
+  base ou un navigateur absents du poste d'essai.
 
 ### Méthode de fusion
 

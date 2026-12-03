@@ -10,6 +10,8 @@
 //
 // Ce module ne dépend d'aucune API serveur : il transforme des lignes lues en échéances affichables.
 
+import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";
+
 export type NatureEcheance = "loyer" | "edl" | "fin_bail" | "conge" | "limite_revision";
 
 export type EcheanceAgenda = {
@@ -25,6 +27,7 @@ export type EcheanceAgenda = {
   /** Vrai quand la date est atteinte et qu'il reste un geste à faire. */
   aFaire: boolean;
   href: string;
+  decompteDocumentId?: string;
 };
 
 export type LoyerLu = {
@@ -37,6 +40,7 @@ export type LoyerLu = {
    * l'agenda le dit et ne le présente pas comme un geste à faire.
    */
   reprisAuDecompte?: boolean;
+  decompteDocumentId?: string;
 };
 export type EdlLu = { id: string; bailId: string; jour: string; type: string; signe: boolean; lotNom: string | null; locataire: string | null };
 export type FinBailLue = { bailId: string; jour: string; lotNom: string | null; locataire: string | null };
@@ -67,12 +71,13 @@ export function construireEcheances(
       detail: quiEtOu(l.locataire, l.lotNom),
       etat: l.couvertCentimes === null ? null
         : solde ? "Reçu"
-        : l.reprisAuDecompte ? `Repris au décompte de départ — reste ${euros(l.duCentimes - l.couvertCentimes)}`
+        : l.reprisAuDecompte ? `${LIBELLE_REPRIS_AU_DECOMPTE} — reste ${euros(l.duCentimes - l.couvertCentimes)}`
         : partiel ? `Reçu en partie — reste ${euros(l.duCentimes - l.couvertCentimes!)}`
         : l.jour < aujourdHui ? "Pas encore reçu — échéance passée"
         : "À recevoir",
       aFaire: l.couvertCentimes !== null && !solde && !l.reprisAuDecompte && l.jour <= aujourdHui,
       href: `${base}/baux/${l.bailId}#loyers`,
+      ...(l.reprisAuDecompte && l.decompteDocumentId ? { decompteDocumentId: l.decompteDocumentId } : {}),
     });
   }
   for (const e of lu.edls) {

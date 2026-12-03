@@ -372,6 +372,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       // Audit Codex du 02/12 (LA-01), « corrige tout » du 03/12 : textes du congé écrits en base.
       "20261203110000_textes_conge_modes_et_motifs.sql",
       "20261203123000_rattachements_documents_agent.sql",
+      "20261203124000_decomptes_depart_locataire.sql",
     ]);
   });
 

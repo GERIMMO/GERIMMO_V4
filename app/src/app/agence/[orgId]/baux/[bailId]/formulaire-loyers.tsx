@@ -30,6 +30,7 @@ import { deElide } from "@/lib/elision";
 import { CONDITION_GEL_DPE, limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 import {
   STATUTS_APPEL_LOYER,
+  LIBELLE_REPRIS_AU_DECOMPTE,
   COULEURS_STATUT_APPEL_LOYER,
   datesRevisionIrl,
   dateLimiteRevision,
@@ -68,6 +69,7 @@ export const MODES_PAIEMENT: Record<string, string> = {
 };
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { totalEncaissements, ventilerLoyers } from "@/lib/loyers-parc-mois";
 
 export type LigneEcheance = {
@@ -303,6 +305,7 @@ export function FormulaireLoyers({
   copropriete = false,
   aujourdhui = aujourdhuiParis(),
   decompteSortie = "non_finalise",
+  decompteDocumentId,
   planApurement = null,
   avertissementDpe = null,
   cautionAuBail = false,
@@ -339,6 +342,7 @@ export function FormulaireLoyers({
   aujourdhui?: string;
   /** État du décompte de sortie du bail (D40) : « repris au décompte de sortie » ne se dit que s'il n'est pas finalisé. */
   decompteSortie?: EtatDecompteSortie;
+  decompteDocumentId?: string;
   /**
    * Phase 3, lot 44 (reprise, C65) : le plan d'apurement en cours du bail (actif ou en défaut), `depuis` étant le jour de son
    * activation ; null s'il n'y en a pas (ou s'il n'a pas pu être lu : l'action le relit et refuse alors d'enregistrer).
@@ -606,6 +610,9 @@ export function FormulaireLoyers({
       </div>}
 
       {/* Échéancier */}
+      {decompteSortie === "finalise" && echeancier.some(l => l.montant_couvert < l.montant_du) && (
+        <LienDecompteDepart base={base} documentId={decompteDocumentId} />
+      )}
       {echeancier.length > 0 && (
         <ul className="echeancier">
           {echeancier.map((l) => {
@@ -631,10 +638,8 @@ export function FormulaireLoyers({
                   </span>
                 </span>
                 {montants ? <div className="col-span-full min-w-0"><MontantsDuLoyer montants={montants} enDecompte={!recouvrementOuvert} /></div> : <span className="montant-terme">{eur(l.montant_du)}</span>}
-                <span
-                  className={`shrink-0 ${COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}
-                >
-                  {decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "Au décompte de départ" : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
+                <span className={`max-w-full !whitespace-normal ${decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "puce puce-grise" : COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}>
+                  {decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? LIBELLE_REPRIS_AU_DECOMPTE : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
                 </span>
                 {(() => {
                   const q = quittanceParAppel.get(l.appel_id);

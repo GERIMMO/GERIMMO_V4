@@ -120,7 +120,7 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
   it("ni encaisser, ni relancer, ni émettre, ni envoyer — sur le téléphone comme dans le tableau", () => {
     const html = tableau([repris({ plan_apurement: "aucun", en_retard: true }), ligne(AUTRE, "appel-libre", "Martin Paul", 650, 0, "impaye")]);
     for (const rang of rangs(html, "Sortant Camille")) {
-      expect(rang).toContain("Repris au décompte");
+      expect(rang).toContain("Repris au décompte de départ");
       expect(rang).not.toMatch(GESTE);
       // Le seul lien du rang mène au bail : le terme reste consultable.
       expect([...rang.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([`/agence/${ORG}/baux/${CLOS}#loyers`]);
@@ -133,6 +133,16 @@ describe("Le tableau du mois : une ligne « au_decompte » dit « Repris au déc
       expect(rang).toContain("Relancer sur le bail →");
     }
     expect(texteDe(html)).toContain("0 / 2 réglé en entier");
+  });
+
+  it("le même lien PDF est proposé sur mobile et ordinateur si le décompte est disponible", () => {
+    const doc = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const html = tableau([{ ...repris(), decompte_document_id: doc }]);
+    for (const rang of rangs(html, "Sortant Camille")) {
+      expect(rang).toContain("Repris au décompte de départ");
+      expect(rang).toContain(`href="/agence/${ORG}/documents/${doc}/fichier"`);
+      expect(rang).not.toMatch(GESTE);
+    }
   });
 
   it("le terme impayé d'un bail clôturé, sans décompte finalisé, garde l'encaissement et la relance", () => {
@@ -205,6 +215,7 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
     // le terme du mois, échu le 5 novembre, est l'unique terme de son bail) et les décomptes finalisés.
     banc.db = baseSimulee({ plans_apurement: [], restitutions: [] }, { rpc: {
       quittancement_mois: () => ({ data: lignes, error: null }),
+      pdf_decomptes_depart_finalises: () => ({ data: [], error: null }),
       etat_loyers_bail: ({ p_bail }) => ({
         data: lignes.filter((l) => l.bail_id === p_bail).map((l) => ({ ...l, periode: "2026-11-01", date_echeance: "2026-11-05" })), error: null,
       }),
@@ -280,7 +291,10 @@ describe("Finances du propriétaire : l'historique d'un mois ne change pas à la
       biens: [{ ...org, id: "immeuble", nom: "Immeuble des Ormes", archived_at: null }],
       lots: [{ ...org, id: LOT, bien_id: "immeuble", etat: "disponible" }],
       baux: [{ ...org, id: CLOS, etat: "termine" }], journal_par_bien: [], plans_apurement: [], appels_loyer: [],
-    }, { rpc: { quittancement_mois: (args) => ({ data: parMois[String(args.p_mois)] ?? [], error: null }) } });
+    }, { rpc: {
+      quittancement_mois: (args) => ({ data: parMois[String(args.p_mois)] ?? [], error: null }),
+      pdf_decomptes_depart_finalises: () => ({ data: [], error: null }),
+    } });
     banc.acces = { estProprietaire: true, traverseeLectureSeule: false, organisation: { name: "SCI des Ormes" } };
   }
   async function loyers(recherche: Record<string, string>) {
@@ -323,7 +337,7 @@ describe("Finances du propriétaire : l'historique d'un mois ne change pas à la
     expect(novembre.texte).toContain("Dont 640,00 € repris au décompte de départ : ce reste n’est plus réclamé comme loyer.");
     // « D'où vient ce total ? » : la ligne dit son état et ne s'appelle plus « Reste dû ».
     const detail = texteDe(novembre.section.split('id="detail-total-loyers"')[1].split("</details>")[0]);
-    expect(detail).toContain("Les Ormes · Sortant Camille Attendu 640,00 € Reçu 0,00 € Écart avant décompte 640,00 € Repris au décompte : ce loyer a été pris en compte dans le décompte de départ du bail.");
+    expect(detail).toContain("Les Ormes · Sortant Camille Attendu 640,00 € Reçu 0,00 € Écart avant décompte 640,00 € Repris au décompte de départ");
     for (const rang of rangs(novembre.section, "Sortant Camille")) {
       expect(rang).toContain("Repris au décompte");
       expect(rang).not.toContain("Impayé");
@@ -370,7 +384,10 @@ describe("Le repli sur le mois précédent ne joue que pour un bail encore en co
     banc.db = baseSimulee({
       baux: [...Object.entries(etats).map(([id, etat]) => ({ organization_id: ORG, id, etat })), { organization_id: "tiers", id: CLOS, etat: "actif" }],
     }, {
-      rpc: { quittancement_mois: (args) => ({ data: args.p_mois === "2026-12-01" ? decembre : args.p_mois === "2026-11-01" ? novembre : [], error: null }) },
+      rpc: {
+        quittancement_mois: (args) => ({ data: args.p_mois === "2026-12-01" ? decembre : args.p_mois === "2026-11-01" ? novembre : [], error: null }),
+        pdf_decomptes_depart_finalises: () => ({ data: [], error: null }),
+      },
       ...(options.panne ? { lecturesEnErreur: { baux: "indisponible" } } : {}),
     });
     return banc.db as BaseSimulee;
@@ -394,7 +411,10 @@ describe("Le repli sur le mois précédent ne joue que pour un bail encore en co
   it("le portefeuille s'applique avant la vérification : seul le bail hors portefeuille est en cours, pas de repli", async () => {
     const lignes = [novembre[0], { ...novembre[1], lot_id: "lot-hors-portefeuille" }];
     const db = baseSimulee({ baux: [{ organization_id: ORG, id: CLOS, etat: "termine" }, { organization_id: ORG, id: AUTRE, etat: "actif" }] }, {
-      rpc: { quittancement_mois: (args) => ({ data: args.p_mois === "2026-11-01" ? lignes : [], error: null }) },
+      rpc: {
+        quittancement_mois: (args) => ({ data: args.p_mois === "2026-11-01" ? lignes : [], error: null }),
+        pdf_decomptes_depart_finalises: () => ({ data: [], error: null }),
+      },
     });
     expect(await chargerQuittancementDuMois(db.client, ORG, (lot) => lot === LOT)).toEqual({ mois: "2026-12", lignes: [], error: null });
     expect(filtresDe(db, "baux")).toContainEqual({ op: "in", col: "id", val: [CLOS] });
@@ -451,6 +471,7 @@ describe("Plans d'apurement, agenda, support : rien « à faire » sur un terme 
   });
 
   it("la lecture de l'agenda : l'état du terme d'un bail clôturé est lu, et « au_decompte » y devient « repris au décompte »", async () => {
+    const doc = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
     const bail = (id: string, etat: string) => ({ id, etat, locataire: { nom: "Sortant", prenom: "Camille" }, lot: { id: LOT, nom: "Les Ormes" } });
     const appels = [
       { id: "a-repris", bail_id: CLOS, periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 640, bail: bail(CLOS, "termine") },
@@ -459,14 +480,21 @@ describe("Plans d'apurement, agenda, support : rien « à faire » sur un terme 
     const client = {
       from(table: string) {
         const q: Record<string, unknown> = {};
-        for (const m of ["select", "eq", "in", "is", "gte", "lt", "order", "limit"]) q[m] = () => q;
-        q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: table === "appels_loyer" ? appels : [], error: null }).then(ok);
+        for (const m of ["select", "eq", "in", "is", "not", "gte", "lt", "order", "limit", "range"]) q[m] = () => q;
+        const data = table === "appels_loyer" ? appels : [];
+        q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data, count: data.length, error: null }).then(ok);
         return q;
       },
-      rpc: async () => ({ data: [
-        { appel_id: "a-repris", montant_du: 640, montant_couvert: 0, statut: "au_decompte" },
-        { appel_id: "a-impaye", montant_du: 500, montant_couvert: 0, statut: "impaye" },
-      ], error: null }),
+      rpc: async (nom: string, args: Record<string, unknown>) => {
+        if (nom === "pdf_decomptes_depart_finalises") {
+          expect(args).toEqual({ p_org: ORG, p_baux: [CLOS], p_locataire: false });
+          return { data: [{ bail_id: CLOS, document_id: doc }], error: null };
+        }
+        return { data: [
+          { appel_id: "a-repris", montant_du: 640, montant_couvert: 0, statut: "au_decompte" },
+          { appel_id: "a-impaye", montant_du: 500, montant_couvert: 0, statut: "impaye" },
+        ], error: null };
+      },
     };
     const lu = await chargerEcheancesAgenda(client as never, ORG, { premier: "2026-11-01", suivant: "2026-12-01" }, "/espace/org", "2026-11-30");
     expect(lu.erreur).toBe(false);
@@ -474,6 +502,7 @@ describe("Plans d'apurement, agenda, support : rien « à faire » sur un terme 
       ["loyer-a-repris", "Repris au décompte de départ — reste 640,00 €", false],
       ["loyer-a-impaye", "Pas encore reçu — échéance passée", true],
     ]);
+    expect(lu.liste.map(e => e.decompteDocumentId)).toEqual([doc, undefined]);
   });
 
   it("le support ne propose pas d'enregistrer un virement sur un terme repris au décompte", async () => {

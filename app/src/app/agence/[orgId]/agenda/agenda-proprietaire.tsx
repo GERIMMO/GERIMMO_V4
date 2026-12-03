@@ -2,6 +2,7 @@ import { deElide } from "@/lib/elision";
 import Link from "next/link";
 import { ArrowRight, Banknote, CalendarCheck2, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Info, LogOut, MapPin, SearchCheck, Wrench } from "lucide-react";
 import { TitreEcran } from "@/components/titre-ecran";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import type { chargerAgendaGestion, RendezVousGestion } from "@/app/actions/agenda-gestion";
 import { jourParis, decalerJour, TAILLE_PAGE_AGENDA } from "@/lib/agenda-gestion";
 import { compteEcheances, echeancesParJour, type EcheanceAgenda, type NatureEcheance } from "@/lib/echeances-agenda";
@@ -42,7 +43,7 @@ function RendezVous({ rendezVous: r, base }: { rendezVous: RendezVousGestion; ba
 const ICONES_ECHEANCE: Record<NatureEcheance, typeof Banknote> = { loyer: Banknote, edl: ClipboardCheck, conge: LogOut, fin_bail: CalendarClock, limite_revision: CalendarClock };
 
 /** Une échéance du jour (audit palier 1, P2-06) : ce qu'elle est, pour qui, où en est-on ; toute la ligne mène à l'écran concerné. */
-function Echeance({ echeance: e }: { echeance: EcheanceAgenda }) {
+function Echeance({ echeance: e, base }: { echeance: EcheanceAgenda; base: string }) {
   const Icone = ICONES_ECHEANCE[e.nature];
   return <li><Link href={e.href} className={styles.echeance} data-echeance={e.nature} data-a-faire={e.aFaire}>
     <span className={styles.iconeEcheance}><Icone size={17} aria-hidden="true" /></span>
@@ -52,7 +53,7 @@ function Echeance({ echeance: e }: { echeance: EcheanceAgenda }) {
       {e.etat && <span className={styles.etatEcheance} data-etat-echeance>{e.etat}</span>}
     </span>
     <ArrowRight size={15} aria-hidden="true" className={styles.flecheEcheance} />
-  </Link></li>;
+  </Link><LienDecompteDepart base={base} documentId={e.decompteDocumentId} /></li>;
 }
 
 export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, echeances = null }: {
@@ -137,7 +138,7 @@ export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, eche
         </header>
         {echeancesDuJour.length > 0 && <div className={styles.echeancesDuJour} data-echeances-du-jour>
           <h3>Échéances du jour</h3>
-          <ul>{echeancesDuJour.map((e) => <Echeance key={e.cle} echeance={e} />)}</ul>
+          <ul>{echeancesDuJour.map((e) => <Echeance key={e.cle} echeance={e} base={base} />)}</ul>
         </div>}
         {duJour.length ? <div className={styles.rendezVousDuJour}>{duJour.map((r) => <RendezVous key={r.id} rendezVous={r} base={base} />)}</div> : echeancesDuJour.length > 0 ? <p className={styles.sansRendezVous}>Aucun rendez-vous d’intervention ce jour.</p> : <div className={styles.journeeVide}>
           <span className={styles.iconeVide}><CalendarCheck2 size={28} strokeWidth={1.5} aria-hidden="true" /></span>

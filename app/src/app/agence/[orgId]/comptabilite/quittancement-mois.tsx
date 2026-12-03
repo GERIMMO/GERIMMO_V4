@@ -19,6 +19,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { eur, moisEnFrancais } from "@/lib/ged";
 import { COULEURS_STATUT_APPEL_LOYER, STATUTS_APPEL_LOYER } from "@/lib/baux";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { gesteImpayeSelonPlan, type PlanApurementLigne } from "@/lib/paliers-reception-loyer";
 
@@ -32,6 +33,7 @@ import { gesteImpayeSelonPlan, type PlanApurementLigne } from "@/lib/paliers-rec
 
 export type LigneQuittancement = {
   bail_id: string;
+  decompte_document_id?: string;
   appel_id: string;
   lot_id: string;
   lot_nom: string;
@@ -107,6 +109,7 @@ function ActionsLigne({ orgId, ligne: l }: { orgId: string; ligne: LigneQuittanc
       <span className={COULEURS_STATUT_APPEL_LOYER[l.statut] ?? "puce puce-grise"}>
         {STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
       </span>
+      {l.statut === "au_decompte" && <LienDecompteDepart base={base} documentId={l.decompte_document_id} />}
       {sansGeste(l) ? null : l.statut === "paye" ? (
         l.quittance_id ? (
           <>

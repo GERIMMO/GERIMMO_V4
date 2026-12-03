@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { construireEcheances, type CongeLu, type EcheanceAgenda, type EdlLu, type FinBailLue, type LimiteRevisionLue, type LoyerLu } from "@/lib/echeances-agenda";
 import { dateLimiteRevision, derniereDateAnniversaire } from "@/lib/baux";
+import { lireDocumentsDecompteDepart } from "@/lib/decomptes-depart";
 
 // Lecture des échéances d'un mois pour l'agenda du propriétaire (audit palier 1, P2-06).
 //
@@ -119,13 +120,14 @@ export async function chargerEcheancesAgenda(
     if (l.statut === "au_decompte") repris.add(l.appel_id);
   }
 
+  const decomptes = await lireDocumentsDecompteDepart(supabase, orgId, etatLu ? lignesAppels.filter(l => repris.has(l.id)).map(l => l.bail_id) : []);
   const loyers: LoyerLu[] = lignesAppels
     .filter((a) => premier(a.bail)?.etat !== "brouillon" && !(etatLu && nonDus.has(a.id)))
     .map((a) => ({
       appelId: a.id, bailId: a.bail_id, jour: jour(a.date_echeance), ...identite(premier(a.bail)),
       duCentimes: etatLu && dus.has(a.id) ? dus.get(a.id)! : centimes(a.montant_du),
       couvertCentimes: etatLu && couverts.has(a.id) ? couverts.get(a.id)! : null,
-      ...(etatLu && repris.has(a.id) ? { reprisAuDecompte: true } : {}),
+      ...(etatLu && repris.has(a.id) ? { reprisAuDecompte: true, decompteDocumentId: decomptes.get(a.bail_id) } : {}),
     }));
   const etatsDesLieux: EdlLu[] = lignesEdl.map((e) => ({
     id: e.id, bailId: e.bail_id, jour: jour(e.date_edl), type: e.type, signe: e.etat === "signe", ...identite(premier(e.bail)),

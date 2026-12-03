@@ -266,7 +266,7 @@ export async function assemblerDecompteRestitution(
       reference: referenceCourte("REST", restitution.id),
       corps,
     }),
-    titreGed: `Décompte de restitution — ${nomsLocatairesTexte}`,
+    titreGed: `${finalise ? "Décompte de restitution" : "Projet de décompte de restitution"} — ${nomsLocatairesTexte}`,
     nomFichier: `decompte-restitution-${referenceCourte("REST", restitution.id).toLowerCase()}`,
     liens: [
       { entite: "bail", entiteId: ctx.bail.id },

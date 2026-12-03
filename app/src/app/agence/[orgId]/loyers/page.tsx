@@ -1,5 +1,6 @@
 import { estReprisAuDecompte, resteReprisAuDecompte, resumerLoyersParcMois } from "@/lib/loyers-parc-mois";
 import { PageFinances } from "@/components/page-finances";
+import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -213,7 +214,7 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
                 orgId={orgId}
                 mois={mois}
                 moisLabel={moisEnFrancais(mois)}
-                lignes={lignes}
+                lignes={await marquerDecomptesDepart(supabase, orgId, lignes)}
                 proprietaire={estProprietaire}
               />
             </Card>

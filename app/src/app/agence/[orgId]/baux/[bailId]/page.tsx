@@ -85,6 +85,7 @@ import {
   type Retenue,
 } from "./formulaire-restitution";
 import { FormulaireDepot, type EncaissementDepot } from "./formulaire-depot";
+import { lireDocumentsDecompteDepart } from "@/lib/decomptes-depart";
 import { CarteConservationBail } from "./carte-conservation-bail";
 import { EchecLecture, PageEchecLecture } from "../../parc/echec-lecture";
 import { exigerUuids } from "@/lib/identifiants";
@@ -374,6 +375,9 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   const restitution = restitutionBrute as
     | (Restitution & { retenues?: (Retenue & { created_at: string })[] })
     | null;
+  const decompteDocumentId = !erreurRestitution && restitution?.statut === "finalise"
+    ? (await lireDocumentsDecompteDepart(supabase, orgId, [bailId])).get(bailId)
+    : undefined;
   const retenues: Retenue[] = [...(restitution?.retenues ?? [])].sort((a, b) =>
     a.created_at.localeCompare(b.created_at)
   );
@@ -1030,6 +1034,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               copropriete={Boolean(premier(lot?.bien ?? null)?.copropriete)}
               aujourdhui={aujourdhuiParis()}
               decompteSortie={etatDecompteSortie(restitution, erreurRestitution)}
+              decompteDocumentId={decompteDocumentId}
               planApurement={planApurement.enCours ? { depuis: planApurement.depuis } : null}
             />
             <HistoriqueRecommandes orgId={orgId} bailId={bailId} />
@@ -1353,6 +1358,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <p className="text-sm text-muted-foreground">La génération, la signature et l’activation restent réservées au propriétaire ou à son gestionnaire.</p>
         </section> },
         { id: "bail-suivi", titre: "Suivi", contenu: <SuiviBailLecture base={base} bailId={bailId}
+          decompteFinalise={!erreurRestitution && restitution?.statut === "finalise"} decompteDocumentId={decompteDocumentId}
           echeances={(echeancier ?? []) as LigneEcheance[]} encaissements={(encaissements ?? []) as Encaissement[]} edls={edls ?? []}
           indisponibles={{loyers: Boolean(erreurEcheancier), encaissements: Boolean(erreurEncaissements), edls: Boolean(erreurEdls)}}
           historique={<>

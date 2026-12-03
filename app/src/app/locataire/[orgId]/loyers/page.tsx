@@ -15,6 +15,8 @@ import { BORD_ETAT, tagLocataire } from "../pastille-locataire";
 import type { BailLocataire } from "../types";
 import { BoutonCopierIban } from "./bouton-copier-iban";
 import { PlanApurementLocataire, type MonPlanApurement } from "@/components/plan-apurement-locataire";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
+import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 
@@ -112,6 +114,7 @@ export default async function PagePaiementsLocataire(
   const versements = new Map<string, ReturnType<typeof partsVersements>>();
   const disponibilites = await disponibilitesQuittances(supabase, lignesLoyer.map(l => l.quittance_id),
     (id, parts) => versements.set(id, parts));
+  const lignesDocumentees = await marquerDecomptesDepart(supabase, orgId, lignesLoyer, true);
   const partsDuTerme = (id: string | null) => id ? versements.get(id) : undefined;
   // Lot 61 : un document de l'historique est retenu faute d'informations obligatoires de l'émetteur (« Document en
   // préparation ») : la quittance du mois soldé le sera aussi, tant qu'elles manquent.
@@ -332,7 +335,7 @@ export default async function PagePaiementsLocataire(
             // pour une légende. Un mois sans document garde le même gabarit,
             // sans survol ni chevron. -mx-4 : texte aligné sur le titre.
             <ul className="divide-y divide-border">
-              {[...lignesLoyer].reverse().map((l, rang) => {
+              {[...lignesDocumentees].reverse().map((l, rang) => {
                 const parts = partsDuTerme(l.quittance_id);
                 const contenu = (
                   <>
@@ -385,6 +388,7 @@ export default async function PagePaiementsLocataire(
                         {l.quittance_id && <span className="max-sm:basis-full"><span className="loc-tag ambre">{disponibilites[l.quittance_id] === "lecture_impossible" ? "Document à vérifier" : "Document en préparation"}</span></span>}
                       </div>
                     )}
+                    <LienDecompteDepart base={`/locataire/${orgId}`} documentId={l.decompte_document_id} />
                   </li>
                 );
               })}

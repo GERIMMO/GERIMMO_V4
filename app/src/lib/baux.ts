@@ -51,9 +51,10 @@ export const ETATS_EDL: Record<string, string> = {
 };
 
 // Statuts d'un appel de loyer (échéancier agence et espace locataire)
+export const LIBELLE_REPRIS_AU_DECOMPTE = "Repris au décompte de départ";
 export const STATUTS_APPEL_LOYER: Record<string, string> = {
   paye: "Payé",
-  au_decompte: "Repris au décompte",
+  au_decompte: LIBELLE_REPRIS_AU_DECOMPTE,
   hors_engagement: "Échéance postérieure à la fin de solidarité enregistrée — à vérifier",
   solidarite_a_verifier: "Période à cheval sur la fin de solidarité — à vérifier",
   non_du: "Non dû",

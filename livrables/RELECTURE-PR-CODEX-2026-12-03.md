@@ -297,3 +297,19 @@ base passe à J+60, J+90 et J+365 (essai du relecteur).
 ## M14 — rapports #386 et #388
 
 Pas encore livrée. À faire quand le reste est corrigé.
+
+## Essai d'ensemble (Claude, 03/12)
+
+Les 12 branches de code ont été réunies sur `main` `f64fdf70`, **sans la #406** (qui ne se réunit pas avec la #398,
+voir plus haut) et avec les registres des migrations résolus.
+
+- **Types et style** : `tsc` et `eslint` passent.
+- **Tests hors base** : 13 104 tests réussis.
+  - Un seul échec de test, plus des fichiers qui exigent une base ; ce sont les mêmes que sur `main`.
+  - Un seul fichier nouveau en échec : `lecteur-document-navigateur` (lecteur de PDF). En cause, l'environnement : le
+    fichier `public/pdfjs/…/pdf.worker.min.mjs` n'est pas copié dans la copie de travail. Ce n'est pas une PR.
+- **Base neuve PostgreSQL 16** (593 migrations) : les 32 fichiers de tests touchés par les PR, plus les contrôles de
+  schéma, passent (566 tests).
+- **Migrations** : retours de 132000, 124000 et 123000 joués puis migrations rejouées deux fois, sans erreur.
+  Cet essai ne couvre pas le défaut du départage des charges de la #409 : la migration se rejoue sans erreur, mais
+  elle ne pose pas ce départage.

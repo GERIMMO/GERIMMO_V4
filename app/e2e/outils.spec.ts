@@ -289,7 +289,7 @@ test("quittance : rien de prérempli ; 850 + 120, reçu 500 → reçu de paiemen
 
 // Audit Codex du 02/12/2026 (SP-02) : ce scénario encodait la frontière « Moins de 30 ans » / « 30 ans ou plus ». La
 // tranche jeune de Visale va jusqu'à 30 ans inclus (service-public.gouv.fr, F33453) : « 30 ans ou moins » / « Plus de 30 ans ».
-test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; plus de 30 ans « Autre » → Visale exclue", async ({ page }) => {
+test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; plus de 30 ans et voies d’accès", async ({ page }) => {
   const erreurs = surveillerConsole(page);
   await page.goto("/outils/comparateur-gli-visale");
   // Q123 : ce test lisait le résultat de l'exemple prérempli (970 €, 2,7 %, 30 %). Tout part vide ; l'exemple se saisit.
@@ -317,6 +317,12 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
   await expect(page.getByTestId("cmp-etat")).toHaveText("À vérifier");
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Consulter les critères Visale" })).toBeVisible();
+  const tailleInitiale = page.viewportSize()!;
+  for (const largeur of [390, 768, 1440]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.screenshot({ path: `e2e/.audit/m9-visale-a-verifier-${largeur}.jpg`, fullPage: true, quality: 78 });
+  }
+  await page.setViewportSize(tailleInitiale);
   for (const voie of ["bail-mobilite", "intermediation", "promesse-embauche", "saisonnier"]) {
     await situation.selectOption(voie);
     await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");

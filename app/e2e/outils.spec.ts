@@ -363,6 +363,12 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
   await page.getByLabel("Recettes 2023").fill("80000");
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
   await expect(page.getByText(/seuil du micro-BIC pour les revenus 2025/).first()).toBeVisible();
+  const tailleInitiale = page.viewportSize()!;
+  for (const largeur of [390, 768, 1440]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.screenshot({ path: `e2e/.audit/m8-lmnp-double-depassement-${largeur}.jpg`, fullPage: true, quality: 78 });
+  }
+  await page.setViewportSize(tailleInitiale);
   await verifierPage(page, erreurs);
 });
 

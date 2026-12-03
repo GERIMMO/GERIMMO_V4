@@ -15,7 +15,7 @@ import { BORD_ETAT, tagLocataire } from "../pastille-locataire";
 import type { BailLocataire } from "../types";
 import { BoutonCopierIban } from "./bouton-copier-iban";
 import { PlanApurementLocataire, type MonPlanApurement } from "@/components/plan-apurement-locataire";
-import { LienDecompteDepart } from "@/components/lien-decompte-depart";
+import { LienDecompteDepartLocataire } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
@@ -388,7 +388,7 @@ export default async function PagePaiementsLocataire(
                         {l.quittance_id && <span className="max-sm:basis-full"><span className="loc-tag ambre">{disponibilites[l.quittance_id] === "lecture_impossible" ? "Document à vérifier" : "Document en préparation"}</span></span>}
                       </div>
                     )}
-                    <LienDecompteDepart base={`/locataire/${orgId}`} documentId={l.decompte_document_id} />
+                    <LienDecompteDepartLocataire orgId={orgId} documentId={l.decompte_document_id} />
                   </li>
                 );
               })}

@@ -44,7 +44,7 @@ import { afficherToast } from "@/components/ui/toast";
 import { ETATS_LOT, formaterSurface } from "@/lib/parc";
 import { identiteLot } from "@/lib/identite-lot";
 import { totalLoyerAffiche } from "@/lib/total-loyer-affiche";
-import { LienDecompteDepart } from "@/components/lien-decompte-depart";
+import { LienDecompteDepartLocataire } from "@/components/lien-decompte-depart";
 import { TYPES_BAIL, ETATS_BAIL, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
 import { TYPES_DOCUMENT, aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { regrouperDocumentsLot } from "@/lib/documents-lot";
@@ -1653,7 +1653,7 @@ function OngletMesLoyers({ orgId, termes, erreur, soldeAVerifier }: { orgId: str
                   <span className="montant shrink-0 tabular-nums">
                     {reste > 0 ? eur(reste) : eur(t.montant_du)}
                   </span>
-                  <LienDecompteDepart base={`/locataire/${orgId}`} documentId={t.decompte_document_id} />
+                  <LienDecompteDepartLocataire orgId={orgId} documentId={t.decompte_document_id} />
                 </li>
               );
             })}

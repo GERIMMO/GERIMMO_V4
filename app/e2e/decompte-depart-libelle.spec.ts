@@ -11,6 +11,7 @@ const LIBELLE = "Repris au décompte de départ";
 test("l’ancien locataire retrouve le même décompte de départ que son bailleur dès son partage", async ({ browser, page, baseURL }, info) => {
   test.setTimeout(120_000);
   baseApiFictive(process.env.SUPALOCAL_DB);
+  expect(baseURL && new URL(baseURL).hostname).toMatch(/^(?:localhost|127\.0\.0\.1)$/);
   const api = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   expect(new URL(api).hostname).toMatch(/^(?:localhost|127\.0\.0\.1)$/);
   const client = createClient(api, "cle-locale", { auth: { persistSession: false, autoRefreshToken: false } });

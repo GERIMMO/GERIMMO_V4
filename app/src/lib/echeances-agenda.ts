@@ -10,7 +10,7 @@
 //
 // Ce module ne dépend d'aucune API serveur : il transforme des lignes lues en échéances affichables.
 
-import { LIBELLE_REPRIS_AU_DECOMPTE } from "./baux";
+import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";
 
 export type NatureEcheance = "loyer" | "edl" | "fin_bail" | "conge" | "limite_revision";
 

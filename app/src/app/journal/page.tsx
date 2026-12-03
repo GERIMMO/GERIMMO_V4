@@ -26,13 +26,15 @@ function jour(d: string | null) {
 
 export default async function PageJournal() {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("publications")
     .select("id, titre, slug, chapo, publie_le, facebook_image_url")
     .eq("statut", "publiee")
     .order("publie_le", { ascending: false })
     .limit(50);
 
+  // Audit du 02/12/2026 (SP-06) : une lecture en échec n'est pas un journal vide. « Le premier article arrive » ne se dit
+  // que si la base a répondu, sans article ; sinon la page dit que le journal est indisponible et propose de recharger.
   const articles = data ?? [];
 
   return (
@@ -56,7 +58,20 @@ export default async function PageJournal() {
       </header>
 
       <main className="public-conteneur flex-1 py-10 sm:py-14">
-        {articles.length === 0 ? (
+        {error ? (
+          <div className="vide-guide" role="alert">
+            <p className="titre">Le journal est momentanément indisponible</p>
+            <p className="explication">
+              Les articles n&apos;ont pas pu être chargés : ce n&apos;est pas un journal vide, c&apos;est la lecture qui
+              a échoué. Réessayez dans un instant.
+            </p>
+            <div className="geste">
+              <a href="/journal" className="btn-secondaire">
+                Réessayer
+              </a>
+            </div>
+          </div>
+        ) : articles.length === 0 ? (
           <div className="vide-guide">
             <p className="titre">Le premier article arrive</p>
             <p className="explication">

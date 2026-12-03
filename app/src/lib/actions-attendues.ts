@@ -161,14 +161,29 @@ export async function lireActionsAttendues(
   const chambreIds = [...new Set(baux.flatMap((b) => b.chambre_id ? [b.chambre_id] : []))];
 
   const vide = { data: [] as never[], error: false };
+  // Le décompte finalisé porte déjà le solde de départ. Ne relire ni ses échéances ni ses règlements historiques.
+  const lectureFinances = lirePourLesBaux<{ id: string; bail_id: string }>(bailIds, (ids, debut, fin) => supabase
+    .from("restitutions").select("id,bail_id", { count: "exact" })
+    .eq("organization_id", orgId).eq("statut", "finalise")
+    .in("bail_id", ids).order("id").range(debut, fin)).then(async ({ data: decompte, error: erreurDecompte }) => {
+    const bauxAuDecompte = new Set((decompte ?? []).map(r => r.bail_id));
+    const aLire = erreurDecompte ? [] : bailIds.filter(id => !bauxAuDecompte.has(id));
+    const [appels, encaissements] = await Promise.all([
+      lirePourLesBaux<{ id: string; bail_id: string; periode: string; montant_du: number; date_echeance: string }>(aLire, (ids, debut, fin) => supabase
+        .from("appels_loyer").select("id,bail_id,periode,montant_du,date_echeance", { count: "exact" })
+        .eq("organization_id", orgId).in("bail_id", ids).order("id").range(debut, fin)),
+      lirePourLesBaux<{ id: string; bail_id: string; montant: number; mois_caf: string | null }>(aLire, (ids, debut, fin) => supabase
+        .from("encaissements").select("id,bail_id,montant,mois_caf", { count: "exact" })
+        .eq("organization_id", orgId).in("bail_id", ids).order("id").range(debut, fin)),
+    ]);
+    return { appels, encaissements, erreurDecompte, bauxAuDecompte };
+  });
   const [
     { data: edlsSignes, error: erreurEdls },
-    { data: appels, error: erreurAppels },
-    { data: encaissements, error: erreurEncaissements },
+    { appels: { data: appels, error: erreurAppels }, encaissements: { data: encaissements, error: erreurEncaissements }, erreurDecompte, bauxAuDecompte },
     { data: diagnostics, error: erreurDiagnostics },
     { data: piecesARenouveler, error: erreurPieces },
     { data: chambres },
-    { data: decompte, error: erreurDecompte },
     { data: revisionsLues, error: erreurRevisions },
   ] = await Promise.all([
     lirePourLesBaux<{ id: string; bail_id: string }>(bauxEnCoursIds, (ids, debut, fin) => supabase
@@ -178,16 +193,7 @@ export async function lireActionsAttendues(
           .eq("type", "entree")
           .eq("etat", "signe")
           .in("bail_id", ids).order("id").range(debut, fin)),
-    lirePourLesBaux<{ id: string; bail_id: string; periode: string; montant_du: number; date_echeance: string }>(bailIds, (ids, debut, fin) => supabase
-          .from("appels_loyer")
-          .select("id,bail_id,periode,montant_du,date_echeance", { count: "exact" })
-          .eq("organization_id", orgId)
-          .in("bail_id", ids).order("id").range(debut, fin)),
-    lirePourLesBaux<{ id: string; bail_id: string; montant: number; mois_caf: string | null }>(bailIds, (ids, debut, fin) => supabase
-          .from("encaissements")
-          .select("id,bail_id,montant,mois_caf", { count: "exact" })
-          .eq("organization_id", orgId)
-          .in("bail_id", ids).order("id").range(debut, fin)),
+    lectureFinances,
     bauxEnCoursIds.length
       ? lectureCompleteSecurisee<{ id: string; type: string; lot_id: string | null; bien_id: string | null; date_realisation: string | null; date_expiration: string | null; classe_dpe: string | null }>((debut, fin) => supabase
           .from("diagnostics")
@@ -211,10 +217,6 @@ export async function lireActionsAttendues(
           .select("id,nom", { count: "exact" })
           .eq("organization_id", orgId)
           .in("id", ids).order("id").range(debut, fin)),
-    lirePourLesBaux<{ id: string; bail_id: string }>(bailIds, (ids, debut, fin) => supabase
-      .from("restitutions").select("id,bail_id", { count: "exact" })
-      .eq("organization_id", orgId).eq("statut", "finalise")
-      .in("bail_id", ids).order("id").range(debut, fin)),
     lirePourLesBaux<{ id: string; bail_id: string; date_effet: string }>([...echeanceRevision.keys()], (ids, debut, fin) => supabase
       .from("revisions_loyer").select("id,bail_id,date_effet", { count: "exact" })
       .eq("organization_id", orgId)
@@ -231,7 +233,9 @@ export async function lireActionsAttendues(
     revisions: Boolean(erreurRevisions) || !Array.isArray(revisionsLues),
   };
 
-  const bauxAuDecompte = new Set((decompte ?? []).map(r => r.bail_id));
+  // Un montant illisible écarte le bail concerné et laisse les autres dettes vérifiables.
+  const lectureFinanciereEnEchec = erreurs.appels || erreurs.encaissements;
+  const bauxFinancesIllisibles = new Set<string>();
   const nomsChambres = new Map(((chambres ?? []) as { id: string; nom: string }[]).map((c) => [c.id, c.nom]));
   const bailsAvecEdl = new Set(
     ((edlsSignes ?? []) as { bail_id: string }[]).map((e) => e.bail_id)
@@ -240,8 +244,10 @@ export async function lireActionsAttendues(
   const aidesParBail = new Map<string, Map<string, number>>();
   for (const e of encaissements ?? []) {
     const montant = centimesFiables(e.montant, false), cumul = (encaisseParBail.get(e.bail_id) ?? 0) + (montant ?? 0);
-    if (montant === null || !Number.isSafeInteger(cumul)) erreurs.encaissements = true;
-    else {
+    if (montant === null || !Number.isSafeInteger(cumul)) {
+      erreurs.encaissements = true;
+      bauxFinancesIllisibles.add(e.bail_id);
+    } else {
       encaisseParBail.set(e.bail_id, cumul);
       if (e.mois_caf) {
         const aides = aidesParBail.get(e.bail_id) ?? new Map<string, number>();
@@ -254,8 +260,10 @@ export async function lireActionsAttendues(
   for (const a of appels ?? []) {
     const liste = appelsParBail.get(a.bail_id) ?? [];
     const montant = centimesFiables(a.montant_du, true);
-    if (montant === null || !/^\d{4}-\d{2}-\d{2}$/.test(a.date_echeance)) erreurs.appels = true;
-    else liste.push({ ...a, periode: a.periode ?? a.date_echeance.slice(0, 7) + "-01", montant_du: montant });
+    if (montant === null || !/^\d{4}-\d{2}-\d{2}$/.test(a.date_echeance)) {
+      erreurs.appels = true;
+      bauxFinancesIllisibles.add(a.bail_id);
+    } else liste.push({ ...a, periode: a.periode ?? a.date_echeance.slice(0, 7) + "-01", montant_du: montant });
     appelsParBail.set(a.bail_id, liste);
   }
   // DOC-01 : l'échéance d'un DPE d'avant le 01/07/2021 est plafonnée (décret n° 2020-1610), comme en base.
@@ -313,16 +321,17 @@ export async function lireActionsAttendues(
       libre -= couvert;
       if (a.date_echeance < aujourdhui) echeancesImpayees += apresAide - couvert;
     }
-    if (!Number.isSafeInteger(echeancesImpayees)) erreurs.appels = true;
+    if (!Number.isSafeInteger(echeancesImpayees)) {
+      erreurs.appels = true;
+      bauxFinancesIllisibles.add(bail.id);
+    }
     const reste = echeancesImpayees / 100;
     const cloture = bail.etat === "termine";
-    if (!erreurs.appels && !erreurs.encaissements && !bauxAuDecompte.has(bail.id) && reste > 0) {
+    if (!lectureFinanciereEnEchec && !bauxFinancesIllisibles.has(bail.id) && !bauxAuDecompte.has(bail.id) && reste > 0) {
       impayes.push({
         cle: `impaye-${bail.id}`,
         titre: `${cloture ? "Impayé d’un bail clôturé" : "Loyer impayé"}${surLeBail}`,
-        detail: cloture
-          ? `${eur(reste)} échus non couverts · À traiter par ${racine === RACINE_PROPRIETAIRE ? "le bailleur" : "le gestionnaire du bail"}`
-          : `${eur(reste)} échus non couverts`,
+        detail: `${eur(reste)} échus non couverts${cloture && !bailId ? ` · À traiter par ${racine === RACINE_PROPRIETAIRE ? "le bailleur" : "vous"}` : ""}`,
         ...(cloture ? { bailClotureId: bail.id } : {}),
         href: `${base}/baux/${bail.id}#loyers`,
         critique: true,

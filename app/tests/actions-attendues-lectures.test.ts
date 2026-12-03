@@ -95,6 +95,42 @@ describe("Actions attendues : ne rien déduire d'une lecture défaillante", () =
     expect(actions.filter(cle => cle.startsWith("impaye-"))).toEqual(["impaye-second"]);
   });
 
+  it("écarte le bail clôturé au décompte avant de lire ses anciennes échéances", async () => {
+    const tables = base();
+    tables.baux.push({ ...tables.baux[0], id: "clos", etat: "termine", date_fin: "2019-09-30" });
+    tables.appels_loyer.push(ligne({ id: "ancien", bail_id: "clos", montant_du: 600.005, date_echeance: "2019-09-01" }));
+    tables.encaissements = [ligne({ id: "ancien-reglement", bail_id: "clos", montant: 50.005 })];
+    tables.restitutions = [ligne({ id: "sortie", bail_id: "clos", statut: "finalise" })];
+    const { db, lectures } = client(tables);
+    const resultat = await lireActionsAttendues(db, "org");
+    expect(cles(resultat)).toEqual(["impaye-bail"]);
+    expect(resultat.erreurs).toMatchObject({ appels: false, encaissements: false });
+    for (const lecture of lectures.filter(l => ["appels_loyer", "encaissements"].includes(l.table))) {
+      expect(lecture.filtres).toContainEqual(["in", "bail_id", ["bail"]]);
+    }
+  });
+
+  it.each(["appels_loyer", "encaissements"] as const)("isole les montants illisibles de %s au bail concerné", async table => {
+    const tables = base();
+    tables.encaissements = [];
+    tables.baux.push({ ...tables.baux[0], id: "clos", etat: "termine", date_fin: "2019-09-30" });
+    tables.appels_loyer.push(ligne({ id: "ancien", bail_id: "clos", montant_du: 600, date_echeance: "2019-09-01" }));
+    if (table === "appels_loyer") tables.appels_loyer[1].montant_du = 600.005;
+    else tables.encaissements.push(ligne({ id: "ancien-reglement", bail_id: "clos", montant: 50.005 }));
+    const resultat = await lireActionsAttendues(client(tables).db, "org");
+    expect(cles(resultat)).toEqual(["impaye-bail"]);
+    expect(resultat.erreurs[table === "appels_loyer" ? "appels" : "encaissements"]).toBe(true);
+  });
+
+  it("dit à la personne en agence qu’elle doit traiter le solde sans répéter la consigne sur la fiche", async () => {
+    const tables = base();
+    tables.baux[0] = { ...tables.baux[0], etat: "termine", date_fin: "2026-10-15" };
+    tables.encaissements[0].montant = 500;
+    const lire = (bailId?: string) => lireActionsAttendues(client(tables).db, "org", { bailId, racine: "/agence" });
+    expect((await lire()).actions[0].detail).toMatch(/^100,00\s€ échus non couverts · À traiter par vous$/);
+    expect((await lire("bail")).actions[0].detail).toMatch(/^100,00\s€ échus non couverts$/);
+  });
+
   it("continue à montrer une dette réelle seulement lorsque les appels et règlements sont fiables", async () => {
     const tables = base(); tables.encaissements[0].montant = 500;
     const resultat = await lireActionsAttendues(client(tables).db, "org");

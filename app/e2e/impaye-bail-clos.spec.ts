@@ -51,6 +51,18 @@ test("le bailleur peut traiter le solde d’un bail clôturé depuis ses tâches
     await action.click();
     await expect(page).toHaveURL(url => url.pathname + url.hash === dossier);
     await expect(page.locator("#loyers")).toBeAttached();
+    await expect(page.getByText(/À traiter par le (bailleur|gestionnaire du bail)/)).toHaveCount(0);
+
+    await page.goto(`${base}/alertes`);
+    const impayeCloture = page.getByText("Impayé d’un bail clôturé — Appartement des Tilleuls", { exact: true });
+    await expect(impayeCloture).toHaveCount(1);
+    await expect(page.locator("[data-reception]").getByText("Appartement des Tilleuls", { exact: true })).toHaveCount(0);
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await impayeCloture.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(captures, `alertes-${width}.png`), animations: "disabled", scale: "css" });
+    }
 
     await db.query(`insert into restitutions(organization_id,bail_id,date_remise_cles,delai_mois,impayes,solde,statut,date_emission)
       select $1,id,date_fin,1,140,-140,'finalise',public.aujourdhui_paris() from baux where id=$2`, [espace.org, locataire.bail]);

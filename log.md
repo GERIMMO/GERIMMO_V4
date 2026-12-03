@@ -9075,3 +9075,29 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   tronquée ; retour, LISEZ-MOI, manifeste et tests ; jouée sur une base locale PostgreSQL 16 (texte rendu, retour
   identique à l'octet à la base d'avant, rejeu du retour et de la migration sans erreur). La reformulation faite à
   l'écran est retirée. Non exécutée en production. → [[Bail]].
+
+## [2026-12-03] deploy | « Mes paiements » de Codex (PR #395) en production (`main` `5d310f1`)
+
+- PR #395 de Codex relue puis fusionnée (`5d310f1d`) sur « Fusionne la 395 et publie » ; CI de `main` n° 47042564911
+  verte ; aucune migration ; publication contrôlée n° 36 (run 47049229175) `publiee_verifiee` ; recette n° 71
+  (run 47056085612) : 68 sur 68, purge vérifiée. Décisions : `DECISIONS-2026-11-24.md`.
+
+## [2026-12-03] deploy | Corrections de l'audit complet de Codex du 02/12 (PR #396) en production (`main` `f64fdf7`)
+
+- PR #396 fusionnée (`f64fdf70`) sur « Ouvre une PR, fusionne-la et publie » ; CI de `main` n° 47063475192 verte ;
+  construction Vercel `dpl_Eaw3F1cSKVeawmh9y5NzXREP3Xxh`.
+- Migrations `20261203100000_edl_compteurs_cles_meme_espace` et `20261203110000_textes_conge_modes_et_motifs` :
+  simulation (run 47069608732, `ROLLBACK`), sauvegarde (run 47072317648, préfixe `20261203-0904`), application
+  (run 47073043309, `COMMIT`, sauvegarde de 6 minutes). Lecture seule ensuite : les deux clés étrangères composées
+  présentes et validées ; les trois textes du congé en place, plus aucune mention de la seule lettre recommandée dans
+  `mon_conge_locataire` ni `enregistrer_conge`.
+- Publication contrôlée n° 37 (run 47074450106) `publiee_verifiee` ; `/api/sante` : `f64fdf7`, base OK, pas de
+  maintenance ; recette n° 72 (run 47074770448) : 68 sur 68, purge vérifiée ; aucune erreur d'exécution Vercel depuis
+  la mise en ligne.
+- Pas vérifié en ligne : les écrans changés (EDL, pannes de lecture, simulateurs, agenda de l'artisan) ne sont vus
+  que par la CI et les parcours généraux de la recette.
+- Constat annexe : GitHub signale des failles (une critique : `cross-spawn`, Windows ; une haute : `body-parser`)
+  dans des outils de développement (`eslint`, `shadcn`) ; `npm audit --omit=dev` : zéro faille dans ce qui part en
+  production. Mise à jour à prévoir, non urgente.
+- Choix à confirmer par le dirigeant : 2026 cochée d'office dans le simulateur LMNP ; « Revenir à mes espaces » sur les
+  pages publiques. Missions M1 à M14 remises pour Codex.

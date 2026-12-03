@@ -9138,3 +9138,11 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Relecture des PR de Codex mise à jour : #407 n'est plus « fusionnable » mais fermée ; consigne à Codex de ne plus
   commiter de rapport d'audit, de concurrence ou d'analyse juridique dans ce dépôt.
 - Reste au dirigeant : demander au juriste si la visibilité passée du rapport sur le nom pose un problème.
+
+## [2026-12-03] maintenance | PR #410 fusionnée : rapports concurrentiels retirés de `main` (`533a954f`)
+
+- Ordre du dirigeant : « Ouvre une PR et fusionne-la ». Contrôle « Lint, types, tests, build » vert sur `f871b4b3`
+  (17:46Z à 18:30Z environ), fusion en squash à cette tête.
+- `main` ne contient plus `livrables/AUDIT-CONCURRENT-CLAUDE-2026-12-01.md`, `livrables/AUDIT-CONCURRENT-SYNTHESE-2026-12-01.md`
+  ni `livrables/audit-concurrent-20261201/`. Arrivent sur `main` : la relecture des PR de Codex et les registres.
+- Documents seuls : aucune migration, aucune publication contrôlée.

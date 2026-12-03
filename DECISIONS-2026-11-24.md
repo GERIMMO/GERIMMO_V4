@@ -366,3 +366,5 @@ mot pour mot :
   Fait le 03/12 : rapports copiés à l'identique dans un document Claude privé du dirigeant ; #407, #386 et #388 fermées
   sans fusion ; retrait préparé sur la branche de Claude, à fusionner sur l'ordre du dirigeant. Point 4 : démarche du
   dirigeant.
+- **PR #410, 03/12**, texte reçu mot pour mot : « Ouvre une PR et fusionne-la ». Fusionnée (`533a954f`) après le
+  contrôle vert de la tête `f871b4b3` ; documents seuls, sans migration ni publication.

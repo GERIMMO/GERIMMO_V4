@@ -9,7 +9,8 @@ vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 vi.mock("@/lib/actions-du-jour", () => ({ chargerActionsDuJour: m.charger }));
 vi.mock("@/lib/rappels-loyers", async importer => ({ ...await importer<typeof import("@/lib/rappels-loyers")>(), lireRappelsLoyers: m.loyers }));
 vi.mock("@/lib/ged", async importer => ({ ...await importer<typeof import("@/lib/ged")>(), aujourdhuiParis: () => "2026-10-26" }));
-vi.mock("@/lib/portefeuille", () => ({ lotsDuPortefeuille: async () => null }));
+// La classe de la panne reste la vraie : les écrans la reconnaissent (PA-ERREUR-04, portefeuille-indisponible-complements.test.ts).
+vi.mock("@/lib/portefeuille", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/portefeuille")>()), lotsDuPortefeuille: async () => null }));
 vi.mock("@/app/agence/[orgId]/alertes/formulaire-alerte", () => ({ FormulaireAlerte: () => null }));
 vi.mock("@/app/agence/[orgId]/alertes/liste-alertes", () => ({
   ListeAlertes: (props: { alertes: { id: string; titre: string }[] }) => {

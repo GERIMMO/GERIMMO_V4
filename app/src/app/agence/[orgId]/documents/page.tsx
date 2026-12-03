@@ -16,7 +16,8 @@ import {
   motifLitteral,
 } from "@/lib/ged";
 import { formaterTaille } from "@/lib/file-type";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { nomComplet } from "@/lib/roles-personnes";
 import { estUuid } from "@/lib/identifiants";
 import { libelleLot } from "@/lib/parc";
@@ -101,6 +102,16 @@ export default async function PageDocuments(
   const { supabase, role, user, estProprietaire } = await verifierAccesEspace(orgId);
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
+  // Périmètre portefeuille (RM-18.1.3, audit 09/09) : l'agent ne voit que les
+  // pièces rattachées à ses lots, baux, incidents et locataires — les pièces
+  // d'organisation (sans rattachement) restent visibles de tous. Le filtre
+  // s'applique EN SQL, aux listes comme aux agrégats.
+  const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04, suite du 03/12) : illisible, le portefeuille réduisait la liste aux pièces
+  // d'organisation et amputait les comptes par type. On s'arrête avant toute lecture ; le refus reste fermé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="documents" titre="Documents" reessayer={`${base}/documents`} />;
+  }
   // Dépôt ouvert depuis la fiche d'un lot (audit #264, DOC-05) : le lot est
   // relu dans cet espace, sous la RLS (un agent ne lit que son portefeuille),
   // avant d'être proposé au rattachement ; l'action le revérifie. Un lot
@@ -121,11 +132,6 @@ export default async function PageDocuments(
     // dépôt y revient. Celle de l'agence ne les liste pas : pas de retour forcé.
     retour: estProprietaire ? `${base}/parc/${lotLu.bien_id}/lots/${lotLu.id}#documents-lot` : undefined,
   } : undefined;
-  // Périmètre portefeuille (RM-18.1.3, audit 09/09) : l'agent ne voit que les
-  // pièces rattachées à ses lots, baux, incidents et locataires — les pièces
-  // d'organisation (sans rattachement) restent visibles de tous. Le filtre
-  // s'applique EN SQL, aux listes comme aux agrégats.
-  const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
   const lotsPerimetre = portefeuille ? Array.from(portefeuille) : null;
 
   const {data:biens,error:erreurBiens}=estProprietaire?await supabase.from("biens").select("id,nom,archived_at").eq("organization_id",orgId).order("nom"): {data:[],error:null};

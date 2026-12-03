@@ -116,6 +116,46 @@ describe("fiche du chantier encore sans devis", () => {
   });
 });
 
+/**
+ * Audit Codex du 02/12/2026 (LA-05) : le bandeau « Étape suivante » était une région nommée par son titre, et le panneau
+ * de l'action active une région nommée par le même titre (« Fixer le rendez-vous ») — axe : landmark-unique. Chaque
+ * région visible de la fiche porte désormais un nom unique, dans les états principaux et secondaires.
+ */
+describe("fiche du chantier : des régions aux noms uniques (LA-05)", () => {
+  /** Les régions visibles (section nommée, sans `hidden`) et leur nom accessible. */
+  function regions(page: string): string[] {
+    return [...page.matchAll(/<section([^>]*)>/g)].flatMap(([, attributs]) => {
+      if (/\shidden(=|\s|$)/.test(attributs)) return [];
+      const etiquette = attributs.match(/aria-label="([^"]*)"/)?.[1];
+      if (etiquette) return [etiquette];
+      const reference = attributs.match(/aria-labelledby="([^"]*)"/)?.[1];
+      if (!reference) return [];
+      const titre = page.match(new RegExp(`id="${reference}"[^>]*>([\\s\\S]*?)</`))?.[1] ?? "";
+      return [titre.replace(/<[^>]+>/g, "").trim()];
+    });
+  }
+
+  it.each([
+    ["accepte", "Fixer le rendez-vous"],
+    ["planifie", "Démarrer le chantier"],
+    ["en_cours", "Terminer l’intervention"],
+    ["termine", "Suivre ma facture"],
+    ["brouillon", "Enregistrer l’accord du client"],
+  ])("chantier %s : le panneau de l'action est la seule région nommée « %s »", async (statut, action) => {
+    const dossier = activite();
+    // Accepté : le devis est accepté, aucun rendez-vous n'est encore retenu (« Fixer », pas « Reporter »).
+    etat.activite = { ...dossier, chantiers: [{ ...dossier.chantiers[0], statut }], rendez_vous: statut === "accepte" ? [] : dossier.rendez_vous };
+    const page = await html(PageChantier({ params: Promise.resolve({ chantierId: "h1" }) }));
+    const noms = regions(page);
+    expect(noms).toContain(action);
+    expect(noms.filter((n) => n === action)).toHaveLength(1);
+    expect(new Set(noms).size).toBe(noms.length);
+    // Le titre de l'étape reste un titre de niveau 2, atteint par la liste des titres.
+    expect(page).toMatch(/<h2 id="etape-suivante-chantier"[^>]*>/);
+    expect(page).not.toContain('aria-labelledby="etape-suivante-chantier"');
+  });
+});
+
 describe("date du jour : celle de Paris, pas celle d'UTC (ARC-10)", () => {
   it("règlement : date proposée et plafond = 14/10 à 01:47 à Paris", async () => {
     const page = await html(PageFacture({ params: Promise.resolve({ factureId: "f1" }) }));

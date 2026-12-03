@@ -18,15 +18,19 @@ export function ParcoursChantier({ etape, actions }: {
     setSelection(id);
     requestAnimationFrame(() => titre.current?.focus({ preventScroll: false }));
   }
+  // Audit Codex du 02/12/2026 (LA-05) : le bandeau était une région nommée par son titre, et le panneau de l'action
+  // active une région nommée par le titre de cette action, le plus souvent le même (« Fixer le rendez-vous ») : deux
+  // repères du même nom. Le bandeau n'est plus une région : son titre reste un h2, atteint par la liste des titres,
+  // et le panneau de l'action reste la seule région, nommée par son action.
   return <div className={styles.parcours}>
-    <section className={styles.etape} aria-labelledby="etape-suivante-chantier">
+    <div className={styles.etape} data-etape-chantier>
       <p className={styles.repere}>{active !== principale ? "Autre action" : "Étape suivante"}</p>
       <h2 id="etape-suivante-chantier" ref={titre} tabIndex={-1}>
         {active && active !== principale ? actions.find(a => a.id === active)?.titre : etape.titre}
       </h2>
       {active === principale && <p>{etape.detail}</p>}
       {active !== principale && <button type="button" className={styles.retour} onClick={() => choisir(principale)}><ArrowLeft size={16} aria-hidden="true" />Revenir à l’étape suivante</button>}
-    </section>
+    </div>
     {/* Masquer, sans démonter : texte, fichier et écran de relecture sont conservés. */}
     {actions.map(action => <section key={action.id} data-action-chantier={action.id}
       hidden={active !== action.id} aria-label={action.titre} className={styles.action}>

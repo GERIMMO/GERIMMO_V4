@@ -9101,3 +9101,8 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   production. Mise à jour à prévoir, non urgente.
 - Choix à confirmer par le dirigeant : 2026 cochée d'office dans le simulateur LMNP ; « Revenir à mes espaces » sur les
   pages publiques. Missions M1 à M14 remises pour Codex.
+
+## [2026-12-03] maintenance | PR #384, #385 et #387 de Codex fermées par le dirigeant
+
+- Fermées sans fusion le 03/12 entre 14:29Z et 14:30Z (contenu publié par la PR #394, commits de Codex conservés).
+  Restent ouvertes : #386 et #388 (rapports d'audit de Codex, mission M14).

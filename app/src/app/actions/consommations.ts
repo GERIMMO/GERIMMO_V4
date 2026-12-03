@@ -121,7 +121,9 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
       const reprise = { documentId: docId, documentEmpreinte: document.data.empreinte as string };
       if (logements.error) return { erreur: "Le document est conservé, mais les logements n’ont pas pu être vérifiés. Réessayez.", ...reprise };
       if (logements.data.length) {
-        const liens = await supabase.from("document_liens").upsert(logements.data.map(l => ({ organization_id: orgId, document_id: docId, entite: "lot", entite_id: l.id })), { onConflict: "document_id,entite,entite_id", ignoreDuplicates: true });
+        const liens = await supabase.rpc("rattacher_liens_ged", {
+          p_org: orgId, p_document: docId, p_liens: logements.data.map(l => ({ entite: "lot", entite_id: l.id })),
+        });
         if (liens.error) return { erreur: `Le document est conservé, mais son classement dans le bien a échoué : ${sansJargon(liens.error.message)}`, ...reprise };
       }
       const { data: factureCreee, error } = await supabase.from("factures_fourniture").insert({ ...saisie, organization_id: orgId, contrat_id: contrat, document_id: docId }).select("id").single();
@@ -157,7 +159,9 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
       const logements = await lireCollectionConsommations<{ id: string }>((debut, fin) => supabase.from("lots").select("id", { count: "exact" }).eq("organization_id", orgId).eq("bien_id", bienId).order("id").range(debut, fin));
       if (logements.error) return { erreur: "Le document est conservé, mais les logements n’ont pas pu être vérifiés. Réessayez.", ...reprise };
       if (logements.data.length) {
-        const liens = await supabase.from("document_liens").upsert(logements.data.map(l => ({ organization_id: orgId, document_id: docId, entite: "lot", entite_id: l.id })), { onConflict: "document_id,entite,entite_id", ignoreDuplicates: true });
+        const liens = await supabase.rpc("rattacher_liens_ged", {
+          p_org: orgId, p_document: docId, p_liens: logements.data.map(l => ({ entite: "lot", entite_id: l.id })),
+        });
         if (liens.error) return { erreur: `Le document est conservé, mais son classement dans le bien a échoué : ${sansJargon(liens.error.message)}`, ...reprise };
       }
       const avis = await supabase.rpc("enregistrer_avis_foncier", { p_org: orgId, p_bien: bienId, p_doc: docId, p_date: saisie.date_avis, p_annee: saisie.annee, p_reference: saisie.reference, p_total: saisie.total_cents, p_teom: saisie.teom_cents, p_frais: saisie.frais_gestion_cents });

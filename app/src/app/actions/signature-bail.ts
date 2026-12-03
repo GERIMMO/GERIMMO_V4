@@ -155,7 +155,9 @@ export async function preparerSignatureBail(org: string, bail: string, choix?: S
     const depot = await deposerFichierGed(supabase,user,org,new File([Uint8Array.from(pdf).buffer],`${selection.code}-a-signer.pdf`,{type:"application/pdf"}),selection.code === "edl" ? "etat_des_lieux" : ["protocole_apurement","autorisation_travaux","devis_artisan"].includes(selection.code) ? "courrier" : "bail",`${preparation.titreGed} — à signer en ligne`, { genereServeur: true });
     const documentId = depot.documentId ?? depot.doublonId;
     if (!documentId) throw new Error(depot.erreur ?? "Le PDF n’a pas pu être enregistré.");
-    const liens = await supabase.from("document_liens").upsert(preparation.liens.map(l=>({ organization_id:org,document_id:documentId,entite:l.entite,entite_id:l.entiteId })),{onConflict:"document_id,entite,entite_id",ignoreDuplicates:true});
+    const liens = await supabase.rpc("rattacher_liens_ged", {
+      p_org: org, p_document: documentId, p_liens: preparation.liens.map(l => ({ entite: l.entite, entite_id: l.entiteId })),
+    });
     if (liens.error) throw new Error("Le PDF est enregistré, mais son lien avec le bail doit être réparé. Réessayez la préparation.");
     const insertion = await service.from("bail_signature_circuits").insert({ organization_id:org,bail_id:preparation.bailId,document_id:documentId,created_by:user.id,modele:selection.code,cible_id:selection.cibleId,options:selection.options,essai:signatureEnEssai(org),...("incidentId" in preparation ? {incident_id:preparation.incidentId,expire_le:preparation.expireLe} : {}),
       prestataire:fournisseur,environnement:configurationSignatureBail(process.env,fournisseur,org)?.environnement ?? "production",empreinte:preparation.empreinte,pdf_hash:createHash("sha256").update(pdf).digest("hex"),signataires:preparation.signataires,annexes:preparation.annexes });

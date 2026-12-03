@@ -34,8 +34,10 @@ export async function enregistrerMentionsEdl(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: "Cet état des lieux est signé — ses mentions sont figées." };
   const valeurs = valeursDuFormulaire(formData);
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur, valeurs };
+  if (edl.signe) return { erreur: "Cet état des lieux est signé — ses mentions sont figées." };
   const texte = (nom: string) => String(formData.get(nom) ?? "").trim();
   const personnes = texte("personnes_presentes");
   const observations = texte("observations");
@@ -58,7 +60,7 @@ export async function enregistrerMentionsEdl(
     maj.adresse_restitution_depot = adresse;
   }
   const { data: enregistres, error } = await supabase.from("etats_des_lieux").update(maj)
-    .eq("id", edlId).eq("organization_id", orgId).eq("etat", "brouillon").select("id");
+    .eq("id", edlId).eq("bail_id", bailId).eq("organization_id", orgId).eq("etat", "brouillon").select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
   // Audit des gestes du 30/11 (P-3) : un état des lieux qui n'est pas de cet espace, ou qui n'est plus en préparation,
   // n'est pas modifié, sans erreur de la base. On relit la ligne écrite : rien d'écrit, pas de « Mentions enregistrées ».
@@ -120,6 +122,10 @@ export async function regenererGrilleEdl(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
+  // Le refus d'un EDL signé reste celui de la base (« La grille ne se régénère pas sur un EDL signé ») : seul le
+  // rattachement au bail de l'adresse est vérifié ici.
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur };
 
   const { data: nombre, error } = await supabase.rpc("generer_grille_edl", { p_edl: edlId });
   if (error) return { erreur: sansJargon(error.message) };
@@ -142,6 +148,8 @@ export async function majGrilleEdl(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur };
 
   const { data: lignes, error: erreurLecture } = await supabase
     .from("edl_lignes")
@@ -246,6 +254,9 @@ export async function enregistrerAnnexesEdl(
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
   const valeurs = valeursDuFormulaire(formData);
+  // Le refus d'un EDL signé reste celui de enregistrer_annexes_edl : seul le rattachement au bail est vérifié ici.
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur, valeurs };
   const [compteurs, cles] = await Promise.all([
     supabase.from("edl_compteurs").select("id").eq("edl_id", edlId).eq("organization_id", orgId),
     supabase.from("edl_cles").select("id").eq("edl_id", edlId).eq("organization_id", orgId),
@@ -289,21 +300,32 @@ export async function enregistrerAnnexesEdl(
   return { succes: "Relevés enregistrés." };
 }
 
-// Un EDL signé est figé : compteurs et clés compris (revue 23/08 — seules les
-// lignes étaient verrouillées ; un onglet resté ouvert pouvait encore écrire).
-// Le trigger en base est la vraie garde, ceci donne un message propre.
-async function edlEstSigne(
+// PA-EDL-02 (audit Codex du 02/12/2026) : l'état des lieux désigné par l'adresse doit appartenir AU BAIL de l'adresse,
+// dans cet espace. Sans cette garde, `/baux/B/edl/A` écrivait dans l'état des lieux A en le présentant sous le bail B, et
+// la photo d'un élément de A était rattachée, dans les documents, au bail B. Chaque geste de l'écran passe par ici AVANT
+// toute écriture : les identifiants de parent reçus de l'adresse ne sont jamais crus sur parole.
+//
+// Un EDL signé est figé : compteurs et clés compris (revue 23/08 — seules les lignes étaient verrouillées ; un onglet
+// resté ouvert pouvait encore écrire). Le trigger en base est la vraie garde, l'état rendu ici donne un message propre.
+// Une lecture en échec refuse le geste : elle ne vaut ni « non signé », ni « introuvable ».
+const MSG_EDL_HORS_BAIL = "Cet état des lieux n’appartient pas à ce bail. Rien n’a été enregistré : rouvrez-le depuis la fiche de son bail.";
+async function edlDuBail(
   supabase: Awaited<ReturnType<typeof verifierGerant>>["supabase"],
   orgId: string,
+  bailId: string,
   edlId: string
-): Promise<boolean> {
-  const { data } = await supabase
+): Promise<{ signe: boolean } | { erreur: string }> {
+  if (!estUuid(edlId) || !estUuid(bailId)) return { erreur: MSG_EDL_HORS_BAIL };
+  const { data, error } = await supabase
     .from("etats_des_lieux")
     .select("etat")
     .eq("id", edlId)
+    .eq("bail_id", bailId)
     .eq("organization_id", orgId)
     .maybeSingle();
-  return data?.etat === "signe";
+  if (error) return { erreur: "L’état des lieux n’a pas pu être vérifié. Rien n’a été enregistré ; réessayez." };
+  if (!data) return { erreur: MSG_EDL_HORS_BAIL };
+  return { signe: data.etat === "signe" };
 }
 const MSG_EDL_FIGE = "Cet état des lieux est signé — il est figé, compteurs et clés compris.";
 
@@ -317,8 +339,10 @@ export async function ajouterCompteur(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: MSG_EDL_FIGE };
   const valeurs = valeursDuFormulaire(formData);
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur, valeurs };
+  if (edl.signe) return { erreur: MSG_EDL_FIGE };
   const type = String(formData.get("type") ?? "").trim();
   if (!type) return { erreur: "Choisissez le type de compteur.", valeurs };
   const numero = String(formData.get("numero") ?? "").trim() || null;
@@ -342,11 +366,15 @@ export async function supprimerCompteur(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: MSG_EDL_FIGE };
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur };
+  if (edl.signe) return { erreur: MSG_EDL_FIGE };
+  // Le relevé doit être de CET état des lieux (PA-EDL-02) : celui d'un autre EDL du même bail ne se retire pas d'ici.
   const { data: retires, error } = await supabase
     .from("edl_compteurs")
     .delete()
     .eq("id", compteurId)
+    .eq("edl_id", edlId)
     .eq("organization_id", orgId)
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
@@ -366,8 +394,10 @@ export async function ajouterCle(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: MSG_EDL_FIGE };
   const valeurs = valeursDuFormulaire(formData);
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur, valeurs };
+  if (edl.signe) return { erreur: MSG_EDL_FIGE };
   const libelle = String(formData.get("libelle") ?? "").trim();
   if (!libelle) return { erreur: "Précisez le type de clé.", valeurs };
   const nombre = Math.max(0, Math.floor(Number(formData.get("nombre") ?? 1)) || 0);
@@ -389,11 +419,15 @@ export async function supprimerCle(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: MSG_EDL_FIGE };
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur };
+  if (edl.signe) return { erreur: MSG_EDL_FIGE };
+  // La clé doit être de CET état des lieux (PA-EDL-02).
   const { data: retirees, error } = await supabase
     .from("edl_cles")
     .delete()
     .eq("id", cleId)
+    .eq("edl_id", edlId)
     .eq("organization_id", orgId)
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
@@ -434,7 +468,10 @@ export async function joindrePhotoLigneEdl(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: "Cet état des lieux est signé — ses photos sont figées." };
+  // La photo est rattachée au bail de l'adresse : il doit être celui de l'état des lieux (PA-EDL-02).
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur };
+  if (edl.signe) return { erreur: "Cet état des lieux est signé — ses photos sont figées." };
   const ligne = await ligneDeLEdl(supabase, orgId, edlId, ligneId);
   if (!ligne) return { erreur: "Élément introuvable dans cet état des lieux. Rechargez la page." };
 
@@ -490,7 +527,10 @@ export async function retirerPhotoLigneEdl(
 ): Promise<EtatEdl> {
   const { supabase, user } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
-  if (await edlEstSigne(supabase, orgId, edlId)) return { erreur: "Cet état des lieux est signé — ses photos sont figées." };
+  // La photo est rattachée au bail de l'adresse : il doit être celui de l'état des lieux (PA-EDL-02).
+  const edl = await edlDuBail(supabase, orgId, bailId, edlId);
+  if ("erreur" in edl) return { erreur: edl.erreur };
+  if (edl.signe) return { erreur: "Cet état des lieux est signé — ses photos sont figées." };
   const ligne = await ligneDeLEdl(supabase, orgId, edlId, ligneId);
   if (!ligne) return { erreur: "Élément introuvable dans cet état des lieux. Rechargez la page." };
   if (!ligne.photo_document_id) return { succes: "Aucune photo sur cet élément." };

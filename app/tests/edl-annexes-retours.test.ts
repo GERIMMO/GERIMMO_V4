@@ -44,6 +44,8 @@ beforeEach(() => {
     const lecture = {
       select: () => lecture,
       eq: () => lecture,
+      // PA-EDL-02 : l'état des lieux du bail de l'adresse, en préparation.
+      maybeSingle: async () => ({ data: { etat: "brouillon" }, error: null }),
       then: (resoudre: (valeur: unknown) => unknown) => Promise.resolve({
         data: compteurs ? banc.compteurs : banc.cles,
         error: (compteurs ? banc.erreurCompteurs : banc.erreurCles) ? { message: "lecture indisponible" } : null,
@@ -59,7 +61,9 @@ function saisie() {
   form.set("nombre_cle-test", "2");
   return form;
 }
-const enregistrer = (form = saisie()) => enregistrerAnnexesEdl("org-test", "bail-test", "edl-test", {}, form);
+// PA-EDL-02 : identifiants d'URL en forme d'UUID (l'action vérifie que l'état des lieux est celui du bail).
+const BAIL = "2b2b2b2b-2b2b-4b2b-8b2b-2b2b2b2b2b2b", EDL = "3e3e3e3e-3e3e-4e3e-8e3e-3e3e3e3e3e3e";
+const enregistrer = (form = saisie()) => enregistrerAnnexesEdl("org-test", BAIL, EDL, {}, form);
 
 describe("Annexes EDL : enregistrement sans faux succès ni perte de saisie", () => {
   it.each(["compteurs", "cles"])("refuse toute mutation si la lecture des %s échoue", async (lecture) => {
@@ -76,9 +80,9 @@ describe("Annexes EDL : enregistrement sans faux succès ni perte de saisie", ()
   it("transmet les relevés décimaux et le nombre de clés ensemble", async () => {
     expect(await enregistrer()).toEqual({ succes: "Relevés enregistrés." });
     expect(banc.rpc).toHaveBeenCalledWith("enregistrer_annexes_edl", {
-      p_edl: "edl-test", p_compteurs: [{ id: "compteur-test", releve: 123.456 }], p_cles: [{ id: "cle-test", nombre: 2 }],
+      p_edl: EDL, p_compteurs: [{ id: "compteur-test", releve: 123.456 }], p_cles: [{ id: "cle-test", nombre: 2 }],
     });
-    expect(banc.revalider).toHaveBeenCalledWith("/agence/org-test/baux/bail-test/edl/edl-test");
+    expect(banc.revalider).toHaveBeenCalledWith(`/agence/org-test/baux/${BAIL}/edl/${EDL}`);
   });
 
   it("ne touche pas aux lignes ajoutées après l’ouverture du formulaire", async () => {
@@ -86,7 +90,7 @@ describe("Annexes EDL : enregistrement sans faux succès ni perte de saisie", ()
     banc.cles.push({ id: "nouvelle-cle" });
     await enregistrer();
     expect(banc.rpc).toHaveBeenCalledWith("enregistrer_annexes_edl", {
-      p_edl: "edl-test", p_compteurs: [{ id: "compteur-test", releve: 123.456 }], p_cles: [{ id: "cle-test", nombre: 2 }],
+      p_edl: EDL, p_compteurs: [{ id: "compteur-test", releve: 123.456 }], p_cles: [{ id: "cle-test", nombre: 2 }],
     });
   });
 
@@ -96,7 +100,7 @@ describe("Annexes EDL : enregistrement sans faux succès ni perte de saisie", ()
     form.set("nombre_cle-test", "");
     await enregistrer(form);
     expect(banc.rpc).toHaveBeenLastCalledWith("enregistrer_annexes_edl", {
-      p_edl: "edl-test", p_compteurs: [{ id: "compteur-test", releve: null }], p_cles: [],
+      p_edl: EDL, p_compteurs: [{ id: "compteur-test", releve: null }], p_cles: [],
     });
     form.set("nombre_cle-test", "0");
     await enregistrer(form);

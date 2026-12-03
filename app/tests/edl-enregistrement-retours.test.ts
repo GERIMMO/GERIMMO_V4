@@ -78,7 +78,9 @@ function saisie(signer = false, preuve = true) {
   return form;
 }
 
-const enregistrer = (form = saisie()) => majGrilleEdl("org-test", "bail-test", "edl-test", {}, form);
+// PA-EDL-02 : identifiants d'URL en forme d'UUID (l'action vérifie que l'état des lieux est celui du bail).
+const BAIL = "2b2b2b2b-2b2b-4b2b-8b2b-2b2b2b2b2b2b", EDL = "3e3e3e3e-3e3e-4e3e-8e3e-3e3e3e3e3e3e";
+const enregistrer = (form = saisie()) => majGrilleEdl("org-test", BAIL, EDL, {}, form);
 
 describe("Enregistrement EDL : un succès correspond à une grille effectivement transmise", () => {
   it.each([false, true])("ne sauvegarde ni ne signe si la lecture échoue (signer=%s)", async (signer) => {
@@ -107,7 +109,7 @@ describe("Enregistrement EDL : un succès correspond à une grille effectivement
     const resultat = await enregistrer(saisie(false));
     expect(resultat.erreur).toBeUndefined();
     expect(banc.rpc).toHaveBeenCalledWith("enregistrer_grille_edl", {
-      p_edl: "edl-test",
+      p_edl: EDL,
       p_lignes: [{ id: "ligne-test", etat: "bon", commentaire: "Observation conservée" }],
       p_signer: false,
     });
@@ -119,7 +121,7 @@ describe("Enregistrement EDL : un succès correspond à une grille effectivement
     const resultat = await enregistrer(saisie(true));
     expect(resultat.erreur).toBeUndefined();
     expect(banc.rpc).toHaveBeenCalledWith("enregistrer_grille_edl_avec_preuve", {
-      p_edl: "edl-test",
+      p_edl: EDL,
       p_lignes: [{ id: "ligne-test", etat: "bon", commentaire: "Observation conservée" }],
       p_mode: "pdf_signe",
       p_storage_path: "org-test/preuve.pdf",

@@ -359,7 +359,8 @@ const CAS: Cas[] = [
     champ: "releve (compteur)",
     jouer: async (saisie) => {
       banc.etat.listes.edl_compteurs = [{ id: "c1" }];
-      const resultat = await enregistrerAnnexesEdl(ORG, "bail-test", "edl-test", {}, formulaire({ releve_c1: saisie }));
+      banc.etat.lectures.etats_des_lieux = { etat: "brouillon" }; // PA-EDL-02 : l'EDL du bail de l'adresse
+      const resultat = await enregistrerAnnexesEdl(ORG, "2b2b2b2b-2b2b-4b2b-8b2b-2b2b2b2b2b2b", "3e3e3e3e-3e3e-4e3e-8e3e-3e3e3e3e3e3e", {}, formulaire({ releve_c1: saisie }));
       const args = rpcDe("enregistrer_annexes_edl");
       return observer(resultat, (args?.p_compteurs as { releve: unknown }[] | undefined)?.[0]?.releve, Boolean(args));
     },
@@ -374,7 +375,8 @@ const CAS: Cas[] = [
     action: "ajouterCompteur",
     champ: "releve",
     jouer: async (saisie) => {
-      const resultat = await ajouterCompteur(ORG, "bail-test", "edl-test", {}, formulaire({ type: "eau", releve: saisie }));
+      banc.etat.lectures.etats_des_lieux = { etat: "brouillon" }; // PA-EDL-02 : l'EDL du bail de l'adresse
+      const resultat = await ajouterCompteur(ORG, "2b2b2b2b-2b2b-4b2b-8b2b-2b2b2b2b2b2b", "3e3e3e3e-3e3e-4e3e-8e3e-3e3e3e3e3e3e", {}, formulaire({ type: "eau", releve: saisie }));
       const ecrit = ecritureDe("edl_compteurs");
       return observer(resultat, ecrit?.releve, Boolean(ecrit));
     },

@@ -32,10 +32,15 @@ export default async function PageEdl(
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
 
+  // PA-EDL-02 (audit Codex du 02/12/2026) : l'état des lieux se lit sous SON bail. Un autre bail dans l'adresse rendait
+  // l'EDL avec le locataire et le logement de ce bail, et ses formulaires écrivaient sous ce bail. Le couple incohérent
+  // répond « introuvable », comme un EDL d'un autre espace : aucune adresse de l'application ne le forme (toutes
+  // partent de `etats_des_lieux.bail_id`), et une redirection changerait de dossier sous les yeux de qui la suit.
   const { data: edl, error: erreurEdl } = await supabase
     .from("etats_des_lieux")
     .select("id, type, etat, date_edl, personnes_presentes, detecteur_fumee_present, detecteur_fumee_etat, attestation_assurance_fournie, adresse_restitution_depot, observations")
     .eq("id", edlId)
+    .eq("bail_id", bailId)
     .eq("organization_id", orgId)
     .maybeSingle();
   // Lecture refusée : ce n'est pas un état des lieux supprimé.

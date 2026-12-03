@@ -19,6 +19,7 @@ import { enregistrerMentionsEdl, regenererGrilleEdl, supprimerCle, supprimerComp
 
 const REFUS = { erreur: "Accès refusé." };
 const FIGE = "Cet état des lieux est signé — il est figé, compteurs et clés compris.";
+const HORS_BAIL = "Cet état des lieux n’appartient pas à ce bail. Rien n’a été enregistré : rouvrez-le depuis la fiche de son bail.";
 
 describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (actions serveur sur la base locale)", () => {
   let org: string, gerant: string, location: Location, edl: string;
@@ -154,7 +155,9 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
 
     it("refuse l'état des lieux d'un autre espace, le locataire et le visiteur", async () => {
       await lire("insert into public.edl_lignes(organization_id,edl_id,categorie,libelle,etat) values($1,$2,'general','Sols','bon') returning id", [voisin.org, edlVoisin]);
-      expect(await regenererGrilleEdl(org, location.bail, edlVoisin, {}, formulaire())).toEqual({ erreur: "Accès refusé" });
+      // PA-EDL-02 (02/12/2026) : l'action vérifie, avant la base, que l'état des lieux est celui du bail de l'adresse dans
+      // cet espace ; celui du voisin ne l'est pas. (La base refusait aussi : « Accès refusé ».)
+      expect(await regenererGrilleEdl(org, location.bail, edlVoisin, {}, formulaire())).toEqual({ erreur: HORS_BAIL });
       expect(await lignes(edlVoisin)).toEqual([{ categorie: "general", piece: null, libelle: "Sols", etat: "bon", commentaire: null }]);
       for (const compte of [location.compteLocataire, null]) {
         seConnecter(compte);
@@ -186,14 +189,16 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
       expect([await reste("edl_compteurs", c), await reste("edl_cles", k)]).toEqual([1, 1]);
     });
 
-    it("la garde ne se contourne pas en désignant un AUTRE état des lieux, encore en brouillon : la base refuse", async () => {
+    it("la garde ne se contourne pas en désignant un AUTRE état des lieux, encore en brouillon : rien n'est retiré", async () => {
       const [c, k] = [await compteur(), await cle()];
       await signer(edl);
       const brouillon = await creerEdl(org, location.bail, "sortie");
       const refusCompteur = await supprimerCompteur(org, location.bail, brouillon, c);
       const refusCle = await supprimerCle(org, location.bail, brouillon, k);
-      expect(refusCompteur.erreur).toBe("État des lieux signé : il est figé, compteurs et clés compris");
-      expect(refusCle.erreur).toBe("État des lieux signé : il est figé, compteurs et clés compris");
+      // PA-EDL-02 (02/12/2026) : le relevé et la clé doivent être de l'état des lieux désigné ; ils ne le sont pas, rien
+      // n'est retiré avant même la garde de la base (qui refusait : « État des lieux signé : il est figé… »).
+      expect(refusCompteur.erreur).toBe("Ce relevé n'a pas pu être retiré : il n'est plus dans cet état des lieux. Rechargez la page.");
+      expect(refusCle.erreur).toBe("Cette clé n'a pas pu être retirée : elle n'est plus dans cet état des lieux. Rechargez la page.");
       expect([await reste("edl_compteurs", c), await reste("edl_cles", k)]).toEqual([1, 1]);
     });
 

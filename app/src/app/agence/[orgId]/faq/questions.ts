@@ -28,7 +28,7 @@ export const QUESTIONS: QuestionAide[] = [
   },
   {
     "question": "Comment mes locataires me joignent-ils ?",
-    "reponse": "Chaque locataire a son espace, dès qu'il a accepté votre invitation : il vous écrit depuis « Mon bailleur » (vous répondez depuis « Messages »), signale un incident photo à l'appui, dépose ses pièces quand vous les réclamez, et peut donner son congé en ligne — vous êtes alerté à chaque fois.",
+    "reponse": "Chaque locataire a son espace, dès qu'il a accepté votre invitation : il vous écrit depuis « Mon bailleur » (vous répondez depuis « Messages »), signale un incident photo à l'appui, dépose ses pièces quand vous les réclamez, et peut vous annoncer son départ (cette annonce ne remplace pas son congé) — vous êtes alerté à chaque fois.",
     "theme": "Locataires",
     "lien": "messages"
   },
@@ -56,11 +56,16 @@ export const QUESTIONS: QuestionAide[] = [
     "theme": "Biens",
     "lien": "parc"
   },
+  // Audit Codex du 02/12/2026 (SP-09) : la réponse d'avant (« Jamais : chaque espace (votre SCI, votre nom propre) a ses
+  // lots, son livre et sa fiscalité ») décrivait des espaces séparés. Un espace réunit plusieurs titulaires : section
+  // « Détention & quotes-parts » du lot, filtre « Patrimoine » et « Détail par propriétaire et SCI » de Finances
+  // (components/page-finances.tsx), déclaration par propriétaire (components/recapitulatif-fiscal.tsx). Le sélecteur
+  // d'espace n'est cité que pour qui en a plusieurs. Même modèle que l'accueil public et la page Tarifs.
   {
     "question": "Ma SCI et mon nom propre sont-ils mélangés ?",
-    "reponse": "Jamais : chaque espace (votre SCI, votre nom propre) a ses lots, son livre et sa fiscalité. Si vous en avez plusieurs, la bascule se fait par le sélecteur d'espace (en haut de la barre de gauche sur ordinateur, dans « Menu » sur téléphone) — tout suit.",
+    "reponse": "Non, si chaque lot dit qui le détient. Vos biens en nom propre et ceux de votre SCI peuvent être gérés dans ce même espace, sans deuxième abonnement : sur la fiche de chaque lot, « Détention & quotes-parts » indique son propriétaire. Dans Finances, le choix « Patrimoine » isole vos biens ou ceux de la SCI, et le détail par propriétaire et SCI range chaque opération selon la détention du lot à sa date ; une opération partagée ou sans rattachement certain reste à vérifier. La déclaration se prépare par propriétaire : fiche 2044 pour vous, 2072 pour une SCI à l'impôt sur le revenu. Si vous avez ouvert plusieurs espaces, vous passez de l'un à l'autre par le sélecteur d'espace (en haut de la barre de gauche sur ordinateur, dans « Menu » sur téléphone).",
     "theme": "Prise en main",
-    "lien": null
+    "lien": "parc"
   },
   {
     "question": "Le meublé est-il dans le récapitulatif fiscal ?",

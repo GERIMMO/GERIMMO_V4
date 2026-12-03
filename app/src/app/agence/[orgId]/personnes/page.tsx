@@ -7,6 +7,7 @@ import { EchecLecture } from "../documents/echec-lecture";
 import { FormulairePersonne } from "./formulaire-personne";
 import { ListePersonnes, type PersonneListe } from "./liste-personnes";
 import { lireRetourBailPersonne, suiteCreationPersonne } from "@/lib/retour-bail-personne";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
 
 // La rubrique comprend aussi les propriétaires : son titre couvre tous les rôles.
 export async function generateMetadata(props: PageProps<"/agence/[orgId]/personnes">) {
@@ -35,43 +36,50 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     { data: biens, error: erreurBiens },
     { data: nonLusRows, error: erreurNonLus },
   ] = await Promise.all([
-    supabase
-      .from("persons")
-      .select("id, nom, prenom, email, telephone")
-      .eq("organization_id", orgId)
-      .is("archived_at", null)
-      .order("nom"),
-    supabase
-      .from("detentions")
-      .select("person_id, date_fin, lot_id")
-      .eq("organization_id", orgId),
-    supabase
-      .from("mandats")
-      .select("person_id")
-      .eq("organization_id", orgId)
-      .eq("etat", "actif"),
-    supabase
-      .from("baux")
-      .select("id, locataire_principal, etat, lot_id")
-      .eq("organization_id", orgId),
-    supabase
-      .from("bail_personnes")
-      .select("person_id, role, bail_id")
-      .eq("organization_id", orgId),
+    // Audit du 02/12/2026 (PA-VOLUME-06) : une agence de quelques centaines de lots dépasse vite 1 000 personnes, baux ou
+    // liens de bail — le plafond de lignes de l'API, qui coupe sans le dire. Le compte de fiches et les rôles déduits
+    // (un locataire dont le bail tombait après la 1 000ᵉ ligne perdait son rôle) se calculaient sur une partie des données.
+    // Chaque table se lit donc en entier, page par page (ordre stable, compte exact vérifié) ; une lecture qui ne peut pas
+    // être prouvée complète est une lecture en échec, et l'écran la nomme.
+    lireToutEnReponse<{ id: string; nom: string; prenom: string | null; email: string | null; telephone: string | null }>(
+      (debut, fin) => supabase.from("persons").select("id, nom, prenom, email, telephone", { count: "exact" })
+        .eq("organization_id", orgId).is("archived_at", null).order("nom").order("id").range(debut, fin),
+      (p) => p.id
+    ),
+    lireToutEnReponse<{ id: string; person_id: string; date_fin: string | null; lot_id: string | null }>(
+      (debut, fin) => supabase.from("detentions").select("id, person_id, date_fin, lot_id", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (d) => d.id
+    ),
+    lireToutEnReponse<{ id: string; person_id: string }>(
+      (debut, fin) => supabase.from("mandats").select("id, person_id", { count: "exact" })
+        .eq("organization_id", orgId).eq("etat", "actif").order("id").range(debut, fin),
+      (m) => m.id
+    ),
+    lireToutEnReponse<{ id: string; locataire_principal: string | null; etat: string; lot_id: string | null }>(
+      (debut, fin) => supabase.from("baux").select("id, locataire_principal, etat, lot_id", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (b) => b.id
+    ),
+    lireToutEnReponse<{ id: string; person_id: string; role: string; bail_id: string }>(
+      (debut, fin) => supabase.from("bail_personnes").select("id, person_id, role, bail_id", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (l) => l.id
+    ),
     // Lots rattachables depuis l'assistant (adresse du bien pour la recherche).
     // Pas d'embed lots→biens : la table a deux clés étrangères vers biens
     // (simple + composite), PostgREST refuse la jointure ambiguë et la liste
     // sortait vide (recette 13/08) — deux requêtes plates, jointure en mémoire.
-    supabase
-      .from("lots")
-      .select("id, nom, bien_id")
-      .eq("organization_id", orgId)
-      .neq("etat", "archive")
-      .order("nom"),
-    supabase
-      .from("biens")
-      .select("id, address_line1, city")
-      .eq("organization_id", orgId),
+    lireToutEnReponse<{ id: string; nom: string; bien_id: string }>(
+      (debut, fin) => supabase.from("lots").select("id, nom, bien_id", { count: "exact" })
+        .eq("organization_id", orgId).neq("etat", "archive").order("nom").order("id").range(debut, fin),
+      (l) => l.id
+    ),
+    lireToutEnReponse<{ id: string; address_line1: string; city: string }>(
+      (debut, fin) => supabase.from("biens").select("id, address_line1, city", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin),
+      (b) => b.id
+    ),
     supabase.rpc("messages_non_lus_gerant", { p_org: orgId }),
   ]);
 

@@ -119,7 +119,8 @@ describe("une seule règle : « gestionnaire » seulement dans un espace d'agenc
     const base = [
       "Ce rendez-vous a déjà fait l'objet de 2 demandes de report : pour un nouveau changement, contactez votre gestionnaire",
       "Le rendez-vous est dans moins de 24 heures : il ne peut plus être reporté ici. Vous pouvez encore l'annuler, ou appeler votre gestionnaire",
-      "Votre demande est déjà transmise — votre gestionnaire la confirmera à réception de votre lettre recommandée",
+      // 03/12/2026 (migration 20261203110000, LA-01) : « … la confirmera à réception de votre lettre recommandée » devient :
+      "Votre départ est déjà annoncé — votre gestionnaire confirmera la date de fin de bail à réception de votre congé",
       "Ce rendez-vous est passé ou a commencé : il ne peut plus être annulé ici. Contactez votre gestionnaire",
     ];
     for (const m of base) {
@@ -332,10 +333,13 @@ describe("écrans du locataire d'un propriétaire (T23)", () => {
     expect(html).not.toMatch(/gestionnaire/i);
   });
 
-  it("l'annonce du départ : « Bailleur prévenu », et la lettre recommandée adressée au bailleur", () => {
+  // Audit Codex du 02/12/2026 (LA-01) : la carte disait « Envoyez votre congé par lettre recommandée … à votre bailleur —
+  // c'est elle qui fait courir votre préavis », comme si la lettre recommandée était le seul mode (art. 15 I : trois
+  // modes). Ce test garde son objet (l'interlocuteur nommé), sur la nouvelle phrase.
+  it("l'annonce du départ : « Bailleur prévenu », et le congé à donner au bailleur", () => {
     const html = texteDe(renderToStaticMarkup(createElement(CarteConge, { orgId: "org", enPreavis: false, dateFin: null, preavisMois: 3, intentionDu: "2026-11-02", interlocuteur: "bailleur" })));
     expect(html).toContain("Bailleur prévenu le 02/11/2026");
-    expect(html).toContain("à votre bailleur — c'est elle qui fait courir votre préavis");
+    expect(html).toContain("Donnez maintenant votre congé à votre bailleur : cette annonce ne le remplace pas.");
     expect(html).not.toMatch(/gestionnaire/i);
   });
 });

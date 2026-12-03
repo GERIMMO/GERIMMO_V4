@@ -20,9 +20,10 @@ vi.mock("@/lib/espace", () => ({
           contre_ecriture_de: null, encaissement_id: null, depot_encaissement_id: null,
           lot_id: i % 2 ? "autre" : "lot",
         })) : table === "intervention_facture_reglements" ? banc.reglements : [];
-        const result = { data, error: banc.erreur && table === "ecritures" ? { message: "lecture refusée" } : null };
+        // `count` et `range` : les listes de la page se lisent page par page, compte exact vérifié (PA-VOLUME-06).
+        const result = { data, error: banc.erreur && table === "ecritures" ? { message: "lecture refusée" } : null, count: data.length };
         const query: Record<string, unknown> = {};
-        for (const method of ["select", "eq", "order", "limit", "in"]) query[method] = () => query;
+        for (const method of ["select", "eq", "order", "limit", "in", "range"]) query[method] = () => query;
         query.then = (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve);
         return query;
       },
@@ -30,7 +31,8 @@ vi.mock("@/lib/espace", () => ({
     },
   }),
 }));
-vi.mock("@/lib/portefeuille", () => ({ lotsDuPortefeuille: async () => banc.portefeuille }));
+// La classe de la panne reste la vraie : la page la reconnaît avant toute lecture (PA-ERREUR-04, portefeuille-indisponible-ecrans.test.ts).
+vi.mock("@/lib/portefeuille", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/portefeuille")>()), lotsDuPortefeuille: async () => banc.portefeuille }));
 vi.mock("@/lib/quittancement-du-mois", () => ({ chargerQuittancementDuMois: async () => ({ mois: "2026-09", lignes: [], error: null }) }));
 vi.mock("@/app/agence/[orgId]/comptabilite/formulaire-compta", () => ({
   FormulaireEcriture: () => createElement("form", { "aria-label": "Saisie test" }),

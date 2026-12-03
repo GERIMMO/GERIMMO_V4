@@ -100,12 +100,21 @@ export async function enregistrerPublication(
   // Enregistrer un article PARU le laisse en ligne (audit 25/09, C17) : le
   // bouton principal dépubliait sans le dire. « Passer en brouillon » est un
   // geste distinct, explicite.
-  const { data: actuel } = await supabase.from("publications").select("statut, slug").eq("id", id).maybeSingle();
-  const paru = actuel?.statut === "publiee";
+  // SP-10 (audit Codex du 02/12/2026) : une lecture du statut en échec valait « pas paru », et la mise à jour écrivait
+  // « brouillon » : l'article quittait le Journal sous « Brouillon enregistré. ». Une lecture en échec, ou un article
+  // disparu, refuse désormais la sauvegarde sans rien écrire.
+  const { data: actuel, error: erreurLecture } = await supabase.from("publications").select("statut, slug").eq("id", id).maybeSingle();
+  if (erreurLecture) {
+    return { erreur: "Le statut de l’article n’a pas pu être lu : rien n’a été enregistré et l’article garde son statut. Réessayez dans un instant.", valeurs };
+  }
+  if (!actuel) return { erreur: "Cet article est introuvable : il a peut-être été supprimé. Rien n’a été enregistré.", valeurs };
+  const paru = actuel.statut === "publiee";
   const passerEnBrouillon = formData.get("passer_en_brouillon") === "oui";
   const statut = paru && !passerEnBrouillon ? "publiee" : "brouillon";
 
-  const { error } = await supabase
+  // La décision ci-dessus porte sur le statut LU : la mise à jour ne vaut que s'il n'a pas changé entre-temps (parution
+  // ou retrait depuis un autre onglet). Le contrôle se fait dans la requête d'écriture elle-même (ligne verrouillée).
+  const { data: ecrites, error } = await supabase
     .from("publications")
     .update({
       titre,
@@ -118,8 +127,13 @@ export async function enregistrerPublication(
       // Une proposition qu'on commence à écrire cesse d'être une proposition.
       statut,
     })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("statut", actuel.statut)
+    .select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
+  if (!ecrites?.length) {
+    return { erreur: "Le statut de cet article vient de changer (parution ou retrait depuis un autre écran) : rien n’a été enregistré. Rechargez la page, puis enregistrez de nouveau.", valeurs };
+  }
 
   const journal = await journaliserSupervision(supabase, "publication_modifiee", { publication: id, statut });
   revalidatePath(`/admin/publications/${id}`);
@@ -128,7 +142,7 @@ export async function enregistrerPublication(
     revalidatePath("/journal");
     revalidatePath("/agence/[orgId]", "page");
     revalidatePath("/");
-    if (actuel?.slug) revalidatePath(`/journal/${actuel.slug}`);
+    if (actuel.slug) revalidatePath(`/journal/${actuel.slug}`);
   }
   return { succes: (statut === "publiee" ? "Modifications enregistrées. L’article reste en ligne." : paru ? "Article passé en brouillon : il n’est plus dans le journal." : "Brouillon enregistré.") + trace(journal) };
 }

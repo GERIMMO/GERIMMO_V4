@@ -26,13 +26,15 @@ function jour(d: string | null) {
 
 export default async function PageJournal() {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("publications")
     .select("id, titre, slug, chapo, publie_le, facebook_image_url")
     .eq("statut", "publiee")
     .order("publie_le", { ascending: false })
     .limit(50);
 
+  // Audit du 02/12/2026 (SP-06) : une lecture en échec n'est pas un journal vide. « Le premier article arrive » ne se dit
+  // que si la base a répondu, sans article ; sinon la page dit que le journal est indisponible et propose de recharger.
   const articles = data ?? [];
 
   return (
@@ -43,7 +45,11 @@ export default async function PageJournal() {
       {/* Charte v3 : le journal s'ouvre comme la vitrine, sur blanc lumineux —
           plus d'aplat marine sous le bandeau. 24/09 : plus de photo non plus.
           Celle des pages de connexion, sans rapport avec le journal, faisait
-          d'une page secondaire la plus décorée du site. */}
+          d'une page secondaire la plus décorée du site.
+          Audit Codex du 02/12/2026 (SP-08) : cette introduction était un <header> hors du <main>, donc un second repère
+          « bannière » à côté de celui du site. Elle est rangée dans le <main>, comme sur /tarifs, /agences et /outils :
+          le seul repère « bannière » de la page reste l'en-tête du site. */}
+      <main className="flex-1">
       <header className="public-page-intro">
         <div className="public-conteneur">
           <p className="eyebrow">Journal</p>
@@ -55,8 +61,21 @@ export default async function PageJournal() {
         </div>
       </header>
 
-      <main className="public-conteneur flex-1 py-10 sm:py-14">
-        {articles.length === 0 ? (
+      <div className="public-conteneur py-10 sm:py-14">
+        {error ? (
+          <div className="vide-guide" role="alert">
+            <p className="titre">Le journal est momentanément indisponible</p>
+            <p className="explication">
+              Les articles n&apos;ont pas pu être chargés : ce n&apos;est pas un journal vide, c&apos;est la lecture qui
+              a échoué. Réessayez dans un instant.
+            </p>
+            <div className="geste">
+              <Link href="/journal" className="btn-secondaire">
+                Réessayer
+              </Link>
+            </div>
+          </div>
+        ) : articles.length === 0 ? (
           <div className="vide-guide">
             <p className="titre">Le premier article arrive</p>
             <p className="explication">
@@ -95,6 +114,7 @@ export default async function PageJournal() {
             ))}
           </div>
         )}
+      </div>
       </main>
 
       <PiedPublic courant="/journal" />

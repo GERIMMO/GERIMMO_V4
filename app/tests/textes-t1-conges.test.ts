@@ -44,6 +44,7 @@ import { chargerContexteBail } from "@/lib/documents/modeles/communs";
 import { OPTIONS_CATALOGUE, CONGE_NOTICE_A_JOINDRE, CONGE_RECEPTION } from "@/lib/documents/catalogue-options";
 import { refusDocumentIncomplet } from "@/lib/documents/completude";
 import { lienPourManquant } from "@/lib/documents/ou-renseigner";
+import { motifsPreavisReduit } from "@/lib/rappels-droit-locataire";
 
 const NOM = "20261125101500_conge_textes_officiels_t1";
 const texteDe = (html: string) =>
@@ -410,7 +411,14 @@ describe("R02-A5 — préavis réduit du locataire : jamais un mois d'office en 
     const html = await rendre({ zoneTendue: true });
     expect(preavis(html)).toContain('value="3"');
     const texte = texteDe(html);
-    expect(texte).toContain("Préavis réduit à 1 mois : la lettre de congé précise le motif et le justifie (zone tendue, mutation, santé, perte d'emploi, RSA/AAH…)");
+    // Audit Codex du 02/12/2026 (LA-01) : la case finissait par une liste partielle « (zone tendue, mutation, santé, perte
+    // d'emploi, RSA/AAH…) ». Elle renvoie aux six cas de l'article 15 I, affichés sous la case à la troisième personne
+    // (même liste que l'espace du locataire, lib/rappels-droit-locataire), la zone tendue annotée pour ce logement.
+    expect(texte).toContain("Préavis réduit à 1 mois : la lettre de congé précise l'un des motifs prévus par la loi et le justifie");
+    expect(texte).not.toContain("RSA/AAH…");
+    expect(texte).toContain("Les six motifs prévus par la loi (article 15 I)");
+    for (const motif of motifsPreavisReduit("gestion")) expect(texte).toContain(texteDe(motif));
+    expect(texte).toContain("logement situé en zone tendue (c'est le cas de ce logement)");
     expect(texte).toContain("le préavis est d'un mois seulement si le locataire le demande dans sa lettre de congé, en précisant ce motif et en le justifiant. Sinon, le préavis est de trois mois.");
     expect(texte).not.toContain("de plein droit");
   });

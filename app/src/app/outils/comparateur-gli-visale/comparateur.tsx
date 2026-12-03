@@ -14,20 +14,17 @@ import {
   COUVERTURE_VISALE,
   SITUATIONS_TRENTE_PLUS,
   TAUX_GLI_EXEMPLE,
+  TRANCHES_AGE_VISALE,
   TRANCHES_TMI,
   ZONES_VISALE,
   coutGli,
   evaluerVisale,
   type SituationTrentePlus,
+  type TrancheAgeVisale,
   type ZoneVisale,
 } from "@/lib/outils/gli-visale";
 import { formaterEuros, formaterNombre, formaterPourcent, lireNombre } from "@/lib/outils/nombres";
 import { enumerer } from "@/lib/outils/saisie";
-
-const AGES = [
-  { valeur: "moins-30", libelle: "Moins de 30 ans" },
-  { valeur: "30-plus", libelle: "30 ans ou plus" },
-] as const;
 
 const TMI = TRANCHES_TMI.map((t) => ({ valeur: String(t), libelle: formaterPourcent(t) }));
 
@@ -40,7 +37,9 @@ export function ComparateurGliVisale() {
   // s'affiche plus qu'en texte indicatif ; verdict et coût attendent leurs champs, et un message dit lesquels.
   const [loyerCc, setLoyerCc] = useState("");
   const [zone, setZone] = useState<ZoneVisale | "">("");
-  const [age, setAge] = useState<(typeof AGES)[number]["valeur"] | null>(null);
+  // SP-02 (audit Codex du 02/12/2026) : « 30 ans ou moins » / « Plus de 30 ans » — la tranche jeune de Visale va jusqu'à
+  // 30 ans inclus ; « Moins de 30 ans » / « 30 ans ou plus » demandait une situation à un locataire de 30 ans.
+  const [age, setAge] = useState<TrancheAgeVisale | null>(null);
   const [situation, setSituation] = useState<SituationTrentePlus | "">("");
   const [etudiant, setEtudiant] = useState(false);
   const [taux, setTaux] = useState("");
@@ -53,7 +52,7 @@ export function ComparateurGliVisale() {
     ...(loyerSaisi ? [] : ["le loyer charges comprises"]),
     ...(zone ? [] : ["la situation du logement"]),
     ...(age ? [] : ["l'âge du locataire"]),
-    ...(age === "30-plus" && !situation ? ["la situation du locataire"] : []),
+    ...(age === "plus-de-30" && !situation ? ["la situation du locataire"] : []),
   ];
   const manquesGli = [
     ...(loyerSaisi ? [] : ["le loyer charges comprises"]),
@@ -61,11 +60,11 @@ export function ComparateurGliVisale() {
     ...(tmi ? [] : ["la tranche marginale d'imposition"]),
   ];
   const evaluation =
-    manquesVisale.length === 0 && zone
+    manquesVisale.length === 0 && zone && age
       ? evaluerVisale({
           zone,
-          moinsDe30Ans: age === "moins-30",
-          situation: age === "30-plus" && situation ? situation : null,
+          tranche: age,
+          situation: age === "plus-de-30" && situation ? situation : null,
           etudiantSansRevenus: etudiant,
           loyerCc: loyer,
         })
@@ -101,8 +100,8 @@ export function ComparateurGliVisale() {
         />
       </Groupe>
       <Groupe legende="Le locataire">
-        <Segments nom="cmp-age" libelle="Âge du locataire" valeur={age} onChange={setAge} options={[...AGES]} />
-        {age === "30-plus" && (
+        <Segments nom="cmp-age" libelle="Âge du locataire" valeur={age} onChange={setAge} options={TRANCHES_AGE_VISALE} />
+        {age === "plus-de-30" && (
           <Choix
             id="cmp-situation"
             libelle="Situation du locataire"

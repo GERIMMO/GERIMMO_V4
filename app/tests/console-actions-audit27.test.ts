@@ -164,7 +164,7 @@ describe("gestes sur une organisation et un compte (majeur 8)", () => {
     expect(ordre.indexOf("journaliser_supervision")).toBeLessThan(ordre.indexOf("ban"));
     expect(admin.updateUserById).toHaveBeenCalledWith(ID, { ban_duration: "876000h" });
 
-    expect((await controlerCompte(ID, {}, form({ geste: "reinitialiser_mfa", motif: "Téléphone perdu", confirmation: "oui" }))).succes).toMatch(/Second facteur/);
+    expect((await controlerCompte(ID, {}, form({ geste: "reinitialiser_mfa", motif: "Téléphone perdu", confirmation: "oui" }))).succes).toMatch(/Double authentification désactivée/); // SP-11 : l'effet réel
     expect(admin.mfa.deleteFactor).toHaveBeenCalledWith({ id: "f1", userId: ID });
   });
   it("sans ligne d'audit, le geste sur un compte n'est pas appliqué", async () => {

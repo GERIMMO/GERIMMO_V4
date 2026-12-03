@@ -3,7 +3,7 @@ type: process
 tags: [charges, regularisation, loyer]
 status: draft
 created: 2026-07-22
-updated: 2026-11-26
+updated: 2026-12-03
 sources: ["[[Analyse concurrentielle]]", "[[2026-07-24-gerimmo-v3-module-0-biens-et-lots]]", "[[2026-07-24-gerimmo-v3-module-0c-copropriete]]", "[[2026-07-24-gerimmo-v3-module-3-loyers-et-charges]]", "[[2026-08-05-bailpdf-modele-bail-non-meuble]]", "[[2026-08-05-bailpdf-modele-bail-meuble]]", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "[[Registre des anomalies — audit du 13 octobre 2026]]", "QUESTIONS.md (Q50, Q60)", "JURISTE.md (partie 2, points 6 et 7)", "JOURNAL.md (lots 42, 54 et T3, 23-25/11/2026)", "livrables/notes-banc/ (notes-T3, relecture-T3R, fusion/corrections-fusion-notes)", "livrables/recueil/analyse-refs-10-24.md (réf. 12 et 16)", "code de la branche fusionnée claude/palier-1-fusion (89cb87ff, lecture seule)", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)"]
 ---
 
@@ -64,7 +64,14 @@ Le module 3 confirme et précise les décisions du 2026-07-22 :
 - **Bloquée sans [[Appel de charges|appel du syndic]]** en copropriété (RM-3.9.2) ;
   émise → correction par **rectificative** uniquement, jamais par modification
   (RM-3.9.7) ; solde intégré au [[Solde de tout compte]] si le locataire est parti.
-- **Charges au forfait : aucune régularisation** (RM-3.9.8, le forfait est définitif).
+- **Charges au forfait : aucune régularisation sur les dépenses réelles** (RM-3.9.8), **mais révision annuelle
+  possible** : loi du 6 juillet 1989, art. 25-10 (meublé) et 8-1 V (colocation), lus sur Légifrance le 03/12/2026 — le
+  forfait « ne peut donner lieu à complément ou à régularisation ultérieure » et « peut être révisé chaque année aux
+  mêmes conditions que le loyer principal », sans être « manifestement disproportionné » ; le contrat type (recueil v6,
+  note 10) la subordonne à l'accord des parties. *L'ancienne formule « le forfait est définitif » effaçait cette
+  révision ; la FAQ du locataire, l'écran des loyers et le choix du mode de charges distinguent désormais les deux
+  points (03/12/2026, branche de travail, non publié ; audit Codex du 02/12, LA-02). La lettre de révision du loyer
+  (`revision-irl.ts`) imprime le forfait « inchangé » : sa révision annuelle n'est pas outillée.*
   ⚠️ Pour un **bail vide, le forfait n'est possible qu'en colocation** — le formulaire
   officiel le dit en toutes lettres ([[2026-08-05-bailpdf-modele-bail-non-meuble]],
   section IV.B) ; en **meublé, le forfait est libre** et « révisé chaque année dans

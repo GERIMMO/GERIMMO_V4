@@ -36,6 +36,7 @@ import {
 import type { Assemblage } from "./index";
 import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from "./catalogue-bail";
 import { RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT } from "@/lib/textes-signature-actes";
+import { DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
 import { ETATS_ELEMENT } from "@/lib/etats-elements-edl";
 
 // Phase 3, reprise du lot 36 : l'état d'un élément s'imprime avec la table de l'écran de saisie de la grille (« Usagé »,
@@ -290,7 +291,11 @@ export function construireEdl(d: DonneesEdl) {
         ? // Décision du 23/10 : rappel au locataire, repris dans l'invitation à signer (à relire par le juriste,
           // source non ouverte le 23/10/2026 : voir lib/textes-signature-actes.ts).
           `Rappel au locataire : ${RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT}`
-        : "Le dépôt de garantie est restitué dans un délai maximal d'un mois si le présent état est conforme à l'entrée, de deux mois dans le cas contraire, déduction faite des sommes justifiées restant dues."
+        : // 03/12/2026 : la mention donnait le délai sans son point de départ, la remise des clés (art. 22 de la loi du
+          // 6 juillet 1989, lu sur Légifrance le 03/12/2026). Formulation commune avec l'espace du locataire
+          // (lib/rappels-droit-locataire). Le HTML sert d'empreinte aux seuls circuits de signature préparés et pas
+          // encore envoyés : ceux-là se préparent de nouveau (règle de Q40) ; envoyés ou signés, ils ne sont pas relus.
+          `Le dépôt de garantie est restitué ${DELAI_RESTITUTION_DEPOT}, déduction faite des sommes justifiées restant dues.`
     }</p>
     ${
       // Phase 3 (S21) : l'état des lieux est daté du jour du constat, même enregistré ou signé dans Gerimmo plus tard

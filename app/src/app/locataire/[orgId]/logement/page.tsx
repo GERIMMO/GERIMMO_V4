@@ -14,7 +14,7 @@ import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { mentionEtage } from "@/lib/etage";
 import { CONDITION_PREAVIS_REDUIT, DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
-import { MotifsPreavisReduit } from "../motifs-preavis-reduit";
+import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 
 export const metadata = { title: "Mon logement" };
 

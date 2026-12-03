@@ -5,6 +5,9 @@ import { chargerAgenda, chargerCreneauxMission, chargerDemandesRdv, chargerEchan
 import { consigneDatesProposees, datesAGarder, joursAGarder } from "./dates-a-garder";
 import { nonLusPar } from "@/lib/echanges-intervention";
 import { CarteMission } from "../carte-mission";
+import { CarteChantierExterne } from "../carte-chantier-externe";
+import { chargerActivitePrivee } from "@/lib/artisan-prive";
+import { chantiersExternesDansAgenda, rendezVousExternesParJour } from "./chantiers-externes";
 import { creneauTexte, jourCivil, jourLong } from "../libelles";
 import { Carte, EnteteSousPage, Erreur, TitreSection, Vide } from "../ui";
 
@@ -35,6 +38,10 @@ export const metadata = { title: "Mon agenda" };
  * Tout vient de `mon_agenda_artisan`, sauf les dates proposées au locataire
  * (lot 60, voir `dates-a-garder.ts`) : l'agenda n'en reçoit que le nombre,
  * elles sont lues comme sur la fiche de mission (`mes_creneaux_artisan`).
+ *
+ * Audit Codex du 02/12/2026 (LA-03) : les chantiers des clients externes comptent aussi. Un rendez-vous retenu avec
+ * un client externe s'ajoute au chiffre de sa journée et s'affiche dans la journée ; un chantier accepté sans date
+ * rejoint « Sans rendez-vous » et le filtre « À organiser » (`chantiers-externes.ts`).
  */
 /**
  * Ce qui reste à faire sur une mission sans date — et par qui.
@@ -77,7 +84,7 @@ function semaineAVenir(aujourdhui: string): Date[] {
 export default async function PageAgendaArtisan({ searchParams }: PageProps<"/artisan/agenda">) {
   const aOrganiser = (await searchParams).vue === "a-organiser";
   const { fiche } = await verifierAccesArtisan();
-  const [agenda, demandesRdv, echanges] = await Promise.all([chargerAgenda(), chargerDemandesRdv(), chargerEchangesNonLus()]);
+  const [agenda, demandesRdv, echanges, activitePrivee] = await Promise.all([chargerAgenda(), chargerDemandesRdv(), chargerEchangesNonLus(), chargerActivitePrivee()]);
   // Audit palier 1 (P1-05) : la mission dont la discussion porte un message à lire le dit sur sa carte.
   const aLire = nonLusPar(echanges.lignes, "intervention_id");
   const badge = (l: LigneAgenda) => badgeDemandeRdv(demandesRdv.lignes.find(d => d.intervention_id === l.intervention_id), l.statut);
@@ -87,6 +94,10 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
   );
   const maintenant = new Date();
   const aujourdhui = jourCivil(maintenant);
+  const externes = chantiersExternesDansAgenda(activitePrivee.data);
+  const externesParJour = rendezVousExternesParJour(externes.rendezVous, aujourdhui);
+  const aOrganiserExternes = externes.aOrganiser;
+  const nombreSansDate = sansDate.length + aOrganiserExternes.length;
   const datees = agenda.lignes.filter((l) => l.debut_prevu);
 
   // Regroupement par jour, dans l'ordre où ils arrivent (la base trie déjà par
@@ -110,7 +121,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
   );
   const aGarder = joursAGarder([...proposees.values()].filter((c) => c !== null));
 
-  const joursAVenir = [...new Set([...jours.keys(), ...aGarder.keys()])].filter(cle => cle >= aujourdhui).sort();
+  const joursAVenir = [...new Set([...jours.keys(), ...aGarder.keys(), ...externesParJour.keys()])].filter(cle => cle >= aujourdhui).sort();
   const joursPasses = [...historique];
   const semaine = semaineAVenir(aujourdhui);
 
@@ -124,6 +135,8 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
           une journée vide : rechargez dans un instant.
         </Erreur>
       )}
+
+      {!activitePrivee.data && <Erreur>Vos chantiers de clients externes n’ont pas pu être lus : leurs rendez-vous et ceux à organiser manquent ci-dessous. Rechargez dans un instant.</Erreur>}
 
       {demandesRdv.erreur && <Erreur>Les demandes de report et d’annulation n’ont pas pu être lues. Ouvrez la mission pour vérifier son rendez-vous avant de vous déplacer.</Erreur>}
 
@@ -139,7 +152,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
           <ol className="artisan-semaine grid grid-cols-7 gap-1.5 sm:gap-3" aria-label="Rendez-vous des sept prochains jours">
             {semaine.map((d) => {
               const cle = jourCivil(d);
-              const nombre = jours.get(cle)?.length ?? 0;
+              const nombre = (jours.get(cle)?.length ?? 0) + (externesParJour.get(cle)?.length ?? 0);
               const gardees = aGarder.get(cle) ?? 0;
               const estAujourdhui = cle === aujourdhui;
               const contenu = (
@@ -220,13 +233,15 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
                 </Link></li>))}
             </ul>}
             <div className="artisan-liste">
-              {(jours.get(cle) ?? []).map((l) => (
-                <CarteMission key={l.intervention_id} ligne={l} badgeRdv={badge(l)} nouveauxMessages={aLire.get(l.intervention_id)} />
-              ))}
+              {/* Missions et chantiers externes de la journée, dans l'ordre de leur début. */}
+              {[
+                ...(jours.get(cle) ?? []).map((l) => ({ debut: l.debut_prevu ?? "", carte: <CarteMission key={l.intervention_id} ligne={l} badgeRdv={badge(l)} nouveauxMessages={aLire.get(l.intervention_id)} /> })),
+                ...(externesParJour.get(cle) ?? []).map((r) => ({ debut: r.debut, carte: <CarteChantierExterne key={`externe-${r.chantier.id}`} chantier={r.chantier} client={r.client} debut={r.debut} fin={r.fin} /> })),
+              ].sort((a, b) => a.debut.localeCompare(b.debut)).map((c) => c.carte)}
             </div>
           </section>
         ))
-      ) : agenda.erreur ? null : sansDate.length > 0 ? (
+      ) : agenda.erreur ? null : nombreSansDate > 0 ? (
         // Rien de fixé, mais des missions attendent une date : l'état vide
         // renvoie à la liste juste dessous plutôt qu'ailleurs.
         <Vide>
@@ -244,10 +259,10 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
         </Vide>
       ))}
 
-      {aOrganiser && !agenda.erreur && sansDate.length === 0 && <Vide>Aucune intervention à organiser.</Vide>}
-      {sansDate.length > 0 && (
+      {aOrganiser && !agenda.erreur && nombreSansDate === 0 && <Vide>Aucune intervention à organiser.</Vide>}
+      {nombreSansDate > 0 && (
         <section>
-          <TitreSection>Sans rendez-vous ({sansDate.length})</TitreSection>
+          <TitreSection>Sans rendez-vous ({nombreSansDate})</TitreSection>
           <div className="artisan-liste">
             {sansDate.map((l) => (
               <CarteMission
@@ -261,12 +276,15 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
                 datesAGarder={(proposees.get(l.intervention_id) ?? []).map((c) => creneauTexte(c.debut, c.fin))}
               />
             ))}
+            {aOrganiserExternes.map(({ chantier, client }) => (
+              <CarteChantierExterne key={`externe-${chantier.id}`} chantier={chantier} client={client} aFaire="Fixer le rendez-vous avec votre client" />
+            ))}
           </div>
         </section>
       )}
 
       {/* Les chantiers des clients externes viennent après les missions : l'agenda s'ouvre sur la semaine qui vient. */}
-      {!aOrganiser && <ChantiersDansAgenda />}
+      {!aOrganiser && activitePrivee.data && <ChantiersDansAgenda lecture={activitePrivee} />}
 
       {!aOrganiser && joursPasses.length > 0 && (
         <section>
@@ -289,8 +307,8 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
       )}
 
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-        Cet agenda réunit toutes vos interventions. Chaque client ne
-        voit, de son côté, que les siennes.
+        Cet agenda réunit vos interventions sur Gerimmo et vos chantiers de
+        clients externes. Chaque client ne voit, de son côté, que les siens.
       </p>
     </div>
   );

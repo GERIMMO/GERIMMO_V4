@@ -124,7 +124,9 @@ describe.skipIf(!url)("congés : date limite du bailleur, préavis du locataire,
     const hors = await bail("2024-09-21", { zone: false });
     expect(await conge(hors, "locataire", "2026-12-01", { preavis: 3 })).toEqual({ date_effet: "2027-03-01", preavis_mois: 3 });
     const refus = await conge(hors, "locataire", "2026-12-01", { preavis: 1 });
-    expect("refus" in refus && refus.refus).toMatch(/^Préavis réduit à 1 mois hors zone tendue : un justificatif est obligatoire/);
+    // 03/12/2026 (migration 20261203110000, audit Codex du 02/12, LA-01) : le refus ne cite plus une liste de motifs tronquée
+    // (« … un justificatif est obligatoire (mutation, santé, perte d'emploi, RSA/AAH…) »).
+    expect("refus" in refus && refus.refus).toBe("Préavis réduit à 1 mois hors zone tendue : le justificatif du motif de préavis réduit est obligatoire");
     await db.query("reset role"); await db.query("delete from public.baux where id=$1", [hors]); await agir(compte);
     const inconnue = await bail("2024-09-21", { zone: null });
     expect(await conge(inconnue, "locataire", "2026-12-01", { preavis: 1 })).toEqual({ date_effet: "2027-01-01", preavis_mois: 1 });

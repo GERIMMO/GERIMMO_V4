@@ -11,12 +11,21 @@ import {
   PanneauResultat,
   Pastille,
 } from "@/components/outils/resultats";
+import { ANNEE_FISCALE_LMNP_PAR_DEFAUT, ANNEES_FISCALES_LMNP, parametresLmnpAnnee, type ParametresLmnpAnnee } from "@/lib/lmnp/parametres";
 import { TRANCHES_TMI } from "@/lib/outils/gli-visale";
 import { DEFAUTS_LMNP, simulerLmnp } from "@/lib/outils/lmnp";
 import { formaterEuros, formaterNombre, formaterPourcent, lireNombre } from "@/lib/outils/nombres";
 import { enumerer, nombresManquants } from "@/lib/outils/saisie";
 
 const TMI = TRANCHES_TMI.map((t) => ({ valeur: String(t), libelle: formaterPourcent(t) }));
+/** Audit Codex du 02/12/2026 (SP-01) : les années de revenus dont le référentiel daté a vérifié les paramètres. */
+const ANNEES = ANNEES_FISCALES_LMNP.map((a) => ({ valeur: String(a), libelle: `Revenus ${a}` }));
+
+/** « Revenus 2026, location meublée de longue durée : micro-BIC jusqu'à 83 600 € de recettes, … » */
+function phraseParametres(p: ParametresLmnpAnnee): string {
+  const { taux, minimum } = p.abattement.valeur;
+  return `Revenus ${p.annee}, location meublée de longue durée : micro-BIC jusqu'à ${formaterNombre(p.seuilMicro.valeur)} € de recettes, abattement de ${formaterPourcent(taux)} (${formaterNombre(minimum)} € au minimum), prélèvements sociaux de ${formaterPourcent(p.prelevementsSociaux.valeur)}.`;
+}
 /** L'exemple d'un champ, en texte indicatif : « Ex. 9 600 ». */
 const ex = (n: number) => `Ex. ${formaterNombre(n)}`;
 
@@ -27,6 +36,10 @@ export function SimulateurLmnp() {
   // résultat attend chaque champ (0 pour un montant nul), et un message dit lesquels manquent. Seule la façon de traiter
   // les frais d'acquisition (amortis avec le bien) reste cochée d'office : c'est une option de calcul, pas une donnée.
   const d = DEFAUTS_LMNP;
+  // SP-01 : l'année choisie fixe le seuil du micro-BIC, l'abattement et les prélèvements sociaux (référentiel daté
+  // partagé avec le module LMNP privé). Ce n'est pas une donnée de l'exemple : elle part sur la plus récente vérifiée.
+  const [annee, setAnnee] = useState<string>(String(ANNEE_FISCALE_LMNP_PAR_DEFAUT));
+  const parametres = parametresLmnpAnnee(Number(annee));
   const [recettes, setRecettes] = useState("");
   const [charges, setCharges] = useState("");
   const [prix, setPrix] = useState("");
@@ -54,6 +67,7 @@ export function SimulateurLmnp() {
     return d == null ? [libelle] : d > 0 ? [] : [dureeAuDela];
   };
   const manques = [
+    ...(parametres ? [] : ["une année de revenus vérifiée"]),
     ...nombresManquants([
       [recettes, "les loyers encaissés"],
       [charges, "les charges déductibles"],
@@ -72,7 +86,7 @@ export function SimulateurLmnp() {
   ];
 
   const r =
-    manques.length === 0 && tmi
+    manques.length === 0 && tmi && parametres
       ? simulerLmnp({
           recettes: n(recettes),
           charges: n(charges),
@@ -86,13 +100,20 @@ export function SimulateurLmnp() {
           travaux: n(travaux),
           dureeTravaux: n(dureeTravaux),
           tmi: Number(tmi),
-          prelevementsSociaux: d.prelevementsSociaux,
-        })
+        }, parametres)
       : null;
 
   const saisie = (
     <CarteSaisie id="lmnp-saisie" titre="Votre location meublée">
       <Groupe legende="L'année">
+        <Segments
+          nom="lmnp-annee"
+          libelle="Année des revenus"
+          valeur={annee}
+          onChange={setAnnee}
+          options={ANNEES}
+          aide={parametres ? <span data-testid="lmnp-parametres">{phraseParametres(parametres)}</span> : undefined}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Champ id="lmnp-recettes" libelle="Loyers encaissés (recettes)" valeur={recettes} onChange={setRecettes} suffixe="€" decimal placeholder={ex(d.recettes)} />
           <Champ
@@ -154,7 +175,10 @@ export function SimulateurLmnp() {
     </CarteSaisie>
   );
 
-  if (!r) {
+  // SP-01 : le titre dit l'année des paramètres appliqués.
+  const titreResultat = parametres ? `Impôt sur les revenus ${parametres.annee}` : "Impôt de l'année";
+
+  if (!r || !parametres) {
     return (
       <div className="space-y-6">
         <DispositionOutil
@@ -162,7 +186,7 @@ export function SimulateurLmnp() {
           resultat={
             <PanneauResultat
               id="lmnp-resultat"
-              titre="Impôt de l'année"
+              titre={titreResultat}
               pastille={
                 <Pastille ton="neutre" testId="lmnp-etat">
                   À compléter
@@ -186,7 +210,7 @@ export function SimulateurLmnp() {
   const resultat = (
     <PanneauResultat
       id="lmnp-resultat"
-      titre="Impôt de l'année"
+      titre={titreResultat}
       pastille={
         !micro.applicable ? (
           <Pastille ton="attention">Micro-BIC non ouvert</Pastille>
@@ -205,7 +229,7 @@ export function SimulateurLmnp() {
           valeur={formaterEuros(Math.abs(r.economieReel))}
           testId="lmnp-economie"
           ton={r.economieReel > 0 ? "succes" : "marque"}
-          sous="Impôt sur le revenu et prélèvements sociaux, micro-BIC comparé au réel."
+          sous={`Impôt sur le revenu et prélèvements sociaux (${formaterPourcent(parametres.prelevementsSociaux.valeur)}), micro-BIC comparé au réel.`}
         />
       ) : (
         <ChiffreHero libelle="Impôt et prélèvements sociaux, régime réel" valeur={formaterEuros(reel.impot)} />
@@ -259,7 +283,10 @@ export function SimulateurLmnp() {
           {micro.applicable ? (
             <ListeDetail libelle="Détail du micro-BIC">
               <LigneDetail libelle="Recettes" valeur={formaterEuros(n(recettes))} />
-              <LigneDetail libelle="Abattement forfaitaire (50 %, 305 € au minimum)" valeur={`− ${formaterEuros(micro.abattement)}`} />
+              <LigneDetail
+                libelle={`Abattement forfaitaire (${formaterPourcent(parametres.abattement.valeur.taux)}, ${formaterNombre(parametres.abattement.valeur.minimum)} € au minimum)`}
+                valeur={`− ${formaterEuros(micro.abattement)}`}
+              />
               <LigneDetail libelle="Base imposable" valeur={formaterEuros(micro.base)} />
               <LigneDetail libelle="Impôt et prélèvements sociaux" valeur={formaterEuros(micro.impot)} fort />
             </ListeDetail>

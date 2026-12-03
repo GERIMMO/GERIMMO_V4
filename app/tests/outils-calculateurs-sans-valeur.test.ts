@@ -111,11 +111,24 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     );
   });
 
-  it("saisi, l'exemple donne 314,28 € brut et 165,94 € net ; à 30 ans et plus, la situation est demandée", async () => {
+  // Audit Codex du 02/12/2026 (SP-02) : les tranches étaient « Moins de 30 ans » et « 30 ans ou plus » (valeurs
+  // « moins-30 », « 30-plus ») ; un locataire de 30 ans tombait du mauvais côté. La tranche jeune va jusqu'à 30 ans inclus.
+  it("les tranches d'âge : « 30 ans ou moins » (aucune situation demandée) et « Plus de 30 ans »", async () => {
+    const i = await demarrer(ComparateurGliVisale);
+    const age = segments(i, "cmp-age");
+    expect((age?.props.options as { valeur: string; libelle: string }[]).map((o) => o.libelle)).toEqual(["30 ans ou moins", "Plus de 30 ans"]);
+    await saisir(i, "cmp-loyer", "600");
+    await saisir(i, "cmp-zone", "reste");
+    await cocher(i, "cmp-age", "30-ou-moins");
+    expect(champ(i, "cmp-situation")).toBeUndefined();
+    expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est possible");
+  });
+
+  it("saisi, l'exemple donne 314,28 € brut et 165,94 € net ; après 30 ans, la situation est demandée", async () => {
     const i = await demarrer(ComparateurGliVisale);
     await saisir(i, "cmp-loyer", "970");
     await saisir(i, "cmp-zone", "reste");
-    await cocher(i, "cmp-age", "moins-30");
+    await cocher(i, "cmp-age", "30-ou-moins");
     expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est possible");
     expect(pastille(i)).toBe("Visale possible");
     // Le coût attend encore le taux et la tranche.
@@ -124,7 +137,7 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     await cocher(i, "cmp-tmi", "0.3");
     expect(valeurDe(i, "cmp-gli-brut")).toMatch(/^314,28\s€$/);
     expect(valeurDe(i, "cmp-gli-net")).toMatch(/^165,94\s€$/);
-    await cocher(i, "cmp-age", "30-plus");
+    await cocher(i, "cmp-age", "plus-de-30");
     expect(champ(i, "cmp-situation")?.props.valeur).toBe("");
     expect(parTestId(i, "cmp-visale-verdict")).toBeUndefined();
     expect(texte(parTestId(i, "cmp-visale-manque")?.props.children)).toBe("Renseignez la situation du locataire.");
@@ -146,6 +159,28 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
     ["lmnp-travaux", "10000"],
     ["lmnp-duree-travaux", "10"],
   ];
+
+  // Audit Codex du 02/12/2026 (SP-01) : l'année de revenus est explicite. Ce n'est pas une donnée de l'exemple mais le
+  // choix des paramètres fiscaux (comme l'option des frais amortis) : elle part sur la plus récente vérifiée, 2026.
+  it("l'année des revenus se choisit parmi les années vérifiées ; par défaut la plus récente (2026), affichée avec ses paramètres", async () => {
+    const i = await demarrer(SimulateurLmnp);
+    const annee = segments(i, "lmnp-annee");
+    expect(annee?.props.valeur).toBe("2026");
+    expect((annee?.props.options as { valeur: string; libelle: string }[]).map((o) => o.libelle)).toEqual(["Revenus 2026", "Revenus 2025"]);
+    expect(texte(parTestId(i, "lmnp-parametres")?.props.children)).toMatch(
+      /^Revenus 2026, location meublée de longue durée : micro-BIC jusqu'à 83\s600 € de recettes, abattement de 50\s% \(305 € au minimum\), prélèvements sociaux de 18,6\s%\.$/
+    );
+    for (const [id, v] of exemple) await saisir(i, id, v);
+    await cocher(i, "lmnp-tmi", "0.3");
+    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s332,80\s€$/);
+    // 80 000 € de recettes : sous le seuil de 2026, au-dessus de celui de 2025.
+    await saisir(i, "lmnp-recettes", "80000");
+    expect(valeurDe(i, "lmnp-impot-micro")).toBeDefined();
+    await cocher(i, "lmnp-annee", "2025");
+    expect(texte(parTestId(i, "lmnp-parametres")?.props.children)).toContain("Revenus 2025, location meublée de longue durée : micro-BIC jusqu'à 77");
+    expect(valeurDe(i, "lmnp-impot-micro")).toBeUndefined();
+    expect(pastille(i)).toBe("Micro-BIC non ouvert");
+  });
 
   it("au départ : champs vides, tranche non cochée, aucun impôt, et le message dit ce qui manque", async () => {
     const i = await demarrer(SimulateurLmnp);
@@ -222,14 +257,14 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
     await saisir(i, "lmnp-duree-mobilier", "7");
     await saisir(i, "lmnp-duree-travaux", "10");
     expect(parTestId(i, "lmnp-manque")).toBeUndefined();
-    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s265,60\s€$/);
+    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s332,80\s€$/); // SP-01 : 18,6 % (LMNP), plus 17,2 %
     // Sans rien à amortir, une durée de 0 ne gêne pas (elle n'est pas demandée).
     await saisir(i, "lmnp-mobilier", "0");
     await saisir(i, "lmnp-duree-mobilier", "0");
     expect(parTestId(i, "lmnp-manque")).toBeUndefined();
   });
 
-  it("une durée n'est demandée que pour un montant à amortir ; saisi, l'exemple donne réel 0,00 €, micro 2 265,60 €, reporté 554,29 €", async () => {
+  it("une durée n'est demandée que pour un montant à amortir ; saisi, l'exemple donne réel 0,00 €, micro 2 332,80 € (revenus 2026), reporté 554,29 €", async () => {
     const i = await demarrer(SimulateurLmnp);
     for (const [id, v] of exemple.filter(([id]) => !id.startsWith("lmnp-duree-mobilier") && !id.startsWith("lmnp-duree-travaux"))) {
       await saisir(i, id, v);
@@ -241,8 +276,8 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
     await saisir(i, "lmnp-duree-mobilier", "7");
     await saisir(i, "lmnp-duree-travaux", "10");
     expect(valeurDe(i, "lmnp-impot-reel")).toMatch(/^0,00\s€$/);
-    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s265,60\s€$/);
-    expect(valeurDe(i, "lmnp-economie")).toMatch(/^2\s265,60\s€$/);
+    expect(valeurDe(i, "lmnp-impot-micro")).toMatch(/^2\s332,80\s€$/); // SP-01 : 18,6 % (LMNP), plus 17,2 %
+    expect(valeurDe(i, "lmnp-economie")).toMatch(/^2\s332,80\s€$/);
     expect(texte(parTestId(i, "lmnp-reporte")?.props.children)).toMatch(/554,29\s€/);
     // Sans mobilier ni travaux (0), leurs durées ne sont plus demandées.
     await saisir(i, "lmnp-duree-mobilier", "");

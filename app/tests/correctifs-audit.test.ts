@@ -477,9 +477,11 @@ describe.skipIf(!DB_URL)("Correctifs d'audit", () => {
       [orgA, l, locataire]
     );
     await couvrirParMandat(db, l);
+    // 03/12/2026 (migration 20261203110000, audit Codex du 02/12, LA-01) : le refus ne cite plus une liste tronquée de
+    // motifs ; il dit « le justificatif du motif de préavis réduit est obligatoire ». La règle est la même.
     await attendreEchec(
       db,
-      /justificatif est obligatoire/,
+      /justificatif du motif de préavis réduit est obligatoire/,
       `select public.enregistrer_conge($1,'locataire',current_date,1::smallint,null,null)`,
       [bail]
     );

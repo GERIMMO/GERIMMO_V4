@@ -3,7 +3,8 @@ import { PageFinances } from "@/components/page-finances";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { chargerQuittancementDuMois, marquerPlansApurement, marquerRetards } from "@/lib/quittancement-du-mois";
 import { chargerRetardsARelancer, resteDuMois, type RetardBail, type RetardsARelancer } from "@/lib/retards-a-relancer";
 import { gesteImpayeSelonPlan } from "@/lib/paliers-reception-loyer";
@@ -40,6 +41,11 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
   const base = baseEspace(orgId, estProprietaire);
   if (estProprietaire) return <PageFinances orgId={orgId} recherche={await searchParams} />;
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04) : un portefeuille illisible n'est pas un portefeuille vide. On s'arrête avant
+  // toute lecture et tout agrégat ; le refus reste fermé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="finances" titre="Loyers & charges" reessayer={`${base}/loyers`} />;
+  }
   const dansPortefeuille = (lotId: string | null | undefined) =>
     !portefeuille || (lotId != null && portefeuille.has(lotId));
   const quittancement = await chargerQuittancementDuMois(supabase, orgId, dansPortefeuille);

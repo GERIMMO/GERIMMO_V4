@@ -365,6 +365,7 @@ describe.skipIf(!DB_URL)("Audit gestion du 29/09 — corrections en base", () =>
     await db.query(`update public.biens set zone_tendue=false where id=$1`, [bien]);
     const b = await bail({ lot_id: await lot(), date_debut: `${annee - 1}-01-01` });
     await enGerant();
-    await echoue(/justificatif est obligatoire/, `select public.enregistrer_conge($1,'locataire',current_date,1::smallint,null,null)`, [b]);
+    // 03/12/2026 (migration 20261203110000, LA-01) : nouveau texte du refus, sans liste tronquée de motifs ; même règle.
+    await echoue(/justificatif du motif de préavis réduit est obligatoire/, `select public.enregistrer_conge($1,'locataire',current_date,1::smallint,null,null)`, [b]);
   });
 });

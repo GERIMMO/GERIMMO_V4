@@ -76,3 +76,52 @@ export function espaceAMemoriser(chemin: string, recherche = ""): EspaceMemorise
   if (!libelle) return null;
   return { href: `${chemin}${recherche}`.slice(0, 600), libelle };
 }
+
+// ── Pages ouvertes dans un nouvel onglet (audit Codex du 02/12/2026, SP-03) ─────────────────────────────────────────────
+//
+// Le stockage de session appartient à l'onglet : un lien `target="_blank" rel="noopener"` (les conditions générales
+// lues depuis l'encart « Nos conditions générales évoluent ») ouvre un onglet SANS la page retenue, et la vitrine
+// présentait « Se connecter » à une personne connectée. Deux relais, sans lecture de session par le serveur (les pages
+// publiques restent statiques) :
+//  - le lien porte la page d'origine dans `?depuis=` ; elle n'est suivie que si c'est un chemin interne d'espace ;
+//  - à défaut, la présence du témoin de session Supabase (lisible par le navigateur, voir lib/supabase/cookies.ts)
+//    suffit à proposer « Revenir à mon espace » vers /espaces, qui choisit l'espace d'après la session serveur et
+//    renvoie à la connexion si elle a expiré.
+// Sans témoin de session, ni l'un ni l'autre ne s'applique : un lien forgé ne masque pas « Se connecter » à un visiteur.
+
+export const PARAMETRE_DEPUIS = "depuis";
+
+/** Le retour générique, quand une session existe sans page d'origine connue : /espaces choisit l'espace côté serveur. */
+export const RETOUR_ESPACES: EspaceMemorise = { href: "/espaces", libelle: "mes espaces" };
+
+/** Le choix des espaces et le sas du second facteur : y proposer « Revenir à mes espaces » tournerait en rond. */
+const SANS_RETOUR_GENERIQUE = /^\/(espaces|securite)(\/|$)/;
+
+/** Le retour générique pour ce chemin, si un témoin de session est présent. */
+export function retourParSession(chemin: string, cookies: string): EspaceMemorise | null {
+  return !SANS_RETOUR_GENERIQUE.test(chemin) && temoinDeSessionPresent(cookies) ? RETOUR_ESPACES : null;
+}
+
+/** Un lien vers une page hors espace qui emporte la page d'origine (chemin et recherche), pour un nouvel onglet. */
+export function lienAvecOrigine(href: string, origine: string | null | undefined): string {
+  if (!origine) return href;
+  const [chemin] = origine.split(/[?#]/);
+  if (!espaceDuChemin(chemin)) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}${PARAMETRE_DEPUIS}=${encodeURIComponent(origine.slice(0, 600))}`;
+}
+
+/** La page d'origine portée par l'adresse (`?depuis=`), validée comme le stockage : chemin interne d'espace ou rien. */
+export function espaceDepuisRecherche(recherche: string): EspaceMemorise | null {
+  let depuis: string | null;
+  try {
+    depuis = new URLSearchParams(recherche).get(PARAMETRE_DEPUIS);
+  } catch {
+    return null;
+  }
+  return depuis ? lireEspaceMemorise(JSON.stringify({ href: depuis })) : null;
+}
+
+/** Vrai si le navigateur porte un témoin de session Supabase (`sb-<projet>-auth-token`, éventuellement découpé). */
+export function temoinDeSessionPresent(cookies: string): boolean {
+  return /(?:^|;\s*)sb-[A-Za-z0-9-]+-auth-token(?:\.\d+)?=[^;]/.test(cookies);
+}

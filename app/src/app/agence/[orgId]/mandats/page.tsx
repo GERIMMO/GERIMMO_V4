@@ -8,6 +8,8 @@ import { initiales, nomComplet } from "@/lib/roles-personnes";
 import { buttonVariants } from "@/components/ui/button";
 import { IndicateurLien } from "@/components/ui/indicateur-lien";
 import { baseEspace } from "@/lib/racine-espace";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
+import { TAILLE_PAQUET_IDENTIFIANTS } from "@/lib/lectures-fiscales";
 
 export const metadata = { title: "Mandats & versements — Gerimmo" };
 
@@ -22,33 +24,51 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
   const base = baseEspace(orgId, estProprietaire);
   if (estProprietaire || role !== "admin_agence") notFound();
 
+  // Audit du 02/12/2026 (PA-VOLUME-06) : le plafond de 1 000 lignes de l'API coupe sans le dire. Les lignes de mandat
+  // (une par lot sous mandat) et les rapports (un par mandat et par mois) le dépassent vite ; la lecture des personnes
+  // portait sur TOUTES les fiches de l'agence (locataires compris) pour n'en nommer que les mandants. Coupées, elles
+  // faisaient mentir l'écran : moins de lots qu'en réalité, un mandant sans nom, « aucun rapport » pour un mandat dont le
+  // dernier rapport tombait après la 1 000ᵉ ligne. Les trois listes se lisent en entier, page par page (ordre stable,
+  // compte exact vérifié) ; les mandants se lisent par identifiants, par paquets.
   const [
     { data: mandats, error: e1 },
     { data: lignes, error: e2 },
     { data: rapports, error: e3 },
-    { data: personnes, error: e4 },
   ] = await Promise.all([
-    supabase
-      .from("mandats")
-      .select("id, person_id, etat, date_debut")
-      .eq("organization_id", orgId)
-      .in("etat", ["actif", "preavis", "a_signer"])
-      .order("created_at"),
-    supabase
-      .from("mandat_lignes")
-      .select("mandat_id")
-      .eq("organization_id", orgId)
-      .is("date_fin", null),
-    supabase
-      .from("rapports_gestion")
-      .select("mandat_id, mois, net, envoye_le, versement_montant, versement_date")
-      .eq("organization_id", orgId)
-      .order("mois", { ascending: false }),
-    supabase
+    lireToutEnReponse<{ id: string; person_id: string; etat: string; date_debut: string | null }>(
+      (debut, fin) => supabase.from("mandats").select("id, person_id, etat, date_debut", { count: "exact" })
+        .eq("organization_id", orgId).in("etat", ["actif", "preavis", "a_signer"])
+        .order("created_at").order("id").range(debut, fin),
+      (m) => m.id
+    ),
+    lireToutEnReponse<{ id: string; mandat_id: string }>(
+      (debut, fin) => supabase.from("mandat_lignes").select("id, mandat_id", { count: "exact" })
+        .eq("organization_id", orgId).is("date_fin", null).order("id").range(debut, fin),
+      (l) => l.id
+    ),
+    // Le plus récent d'abord : le premier rapport rencontré pour un mandat est son dernier.
+    lireToutEnReponse<{
+      id: string; mandat_id: string; mois: string; net: number | null;
+      envoye_le: string | null; versement_montant: number | null; versement_date: string | null;
+    }>(
+      (debut, fin) => supabase.from("rapports_gestion")
+        .select("id, mandat_id, mois, net, envoye_le, versement_montant, versement_date", { count: "exact" })
+        .eq("organization_id", orgId).order("mois", { ascending: false }).order("id").range(debut, fin),
+      (r) => r.id
+    ),
+  ]);
+  const idsMandants = [...new Set((mandats ?? []).map((m) => m.person_id))];
+  const personnes: { id: string; nom: string; prenom: string | null }[] = [];
+  let e4: unknown = null;
+  for (let i = 0; i < idsMandants.length && !e4; i += TAILLE_PAQUET_IDENTIFIANTS) {
+    const { data, error } = await supabase
       .from("persons")
       .select("id, nom, prenom")
-      .eq("organization_id", orgId),
-  ]);
+      .eq("organization_id", orgId)
+      .in("id", idsMandants.slice(i, i + TAILLE_PAQUET_IDENTIFIANTS));
+    if (error) e4 = error;
+    else personnes.push(...((data ?? []) as { id: string; nom: string; prenom: string | null }[]));
+  }
   // Un échec de lecture ne doit pas se déguiser en « aucun mandat » (audit
   // 09/09). Il était rendu dans .vide — la classe de l'ÉTAT VIDE, centrée et
   // grisée : l'échec ressemblait exactement à ce qu'il n'était pas.
@@ -81,12 +101,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
     );
   }
 
-  const noms = new Map(
-    ((personnes ?? []) as { id: string; nom: string; prenom: string | null }[]).map((p) => [
-      p.id,
-      p,
-    ])
-  );
+  const noms = new Map(personnes.map((p) => [p.id, p]));
   const lotsParMandat = new Map<string, number>();
   for (const l of (lignes ?? []) as { mandat_id: string }[]) {
     lotsParMandat.set(l.mandat_id, (lotsParMandat.get(l.mandat_id) ?? 0) + 1);

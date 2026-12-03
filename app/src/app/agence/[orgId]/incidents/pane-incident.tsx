@@ -6,7 +6,7 @@ import { BilanContactIncident } from "@/components/bilan-contact-incident";
 import Link from "next/link";
 import { ArrowRight, Building2, Camera, Check, CircleDollarSign, History, MessageSquareText, UserRound } from "lucide-react";
 import { verifierAccesEspace } from "@/lib/espace";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { eur, formaterDate, formaterDateHeure } from "@/lib/ged";
 import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { nomComplet } from "@/lib/roles-personnes";
@@ -100,6 +100,12 @@ export async function PaneIncident({
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04, suite du 03/12) : le volet relit le portefeuille ; s'il est illisible, le dossier
+  // n'est ni affiché (refus fermé) ni dit « introuvable » — la liste et ce volet ne lisent pas le portefeuille au même
+  // instant, une panne passagère ne doit pas faire croire le dossier supprimé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EchecLecture quoi={["votre portefeuille"]} />;
+  }
 
   const [
     { data: incident, error: erreurIncident },

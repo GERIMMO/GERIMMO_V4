@@ -3,7 +3,7 @@ type: process
 tags: [restitution, depot-de-garantie, retenue, decompte, delai-legal, vetuste]
 status: draft
 created: 2026-07-24
-updated: 2026-11-26
+updated: 2026-12-03
 sources: ["[[2026-07-24-gerimmo-v3-module-2-garanties]]", "[[2026-07-24-gerimmo-v3-a3-documents-canaux-preuve]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[Le jour de référence est le jour de Paris]]", "[[Décisions groupées — version candidate du 13 octobre 2026]]", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "DECISIONS-2026-11-24.md (Q49)", "QUESTIONS.md (Q40, Q49)", "JURISTE.md (partie 1, point 25 ; partie 2, point 4 ; partie 5, point 14 ; partie 8, point 1)", "JOURNAL.md (lots D3 et T3, 24-25/11/2026)", "livrables/notes-banc/ (notes-T3, relecture-T3R)", "livrables/recueil/analyse-refs-10-24.md (réf. 11, 14 et 15)", "code de la branche fusionnée claude/palier-1-fusion (89cb87ff, lecture seule)", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)"]
 ---
 
@@ -31,6 +31,12 @@ Source : [[2026-07-24-gerimmo-v3-module-2-garanties|Module 2]], parcours 2.4 / 2
   d'entrée », deux mois sinon, depuis la remise des clés), des retenues « dûment justifiées », et la majoration de 10 %
   du loyer mensuel en principal « pour chaque période mensuelle commencée en retard ». Le décompte de Gerimmo imprime
   ces règles ; il ne calcule pas la majoration. Le texte ne prévoit aucune suspension du délai.
+- *Relu sur Légifrance le 03/12/2026* (article 22, version en vigueur depuis le 27/03/2014) : mêmes délais, « à compter
+  de la remise des clés ». **État des lieux de sortie (PDF)** : sa mention donnait le délai sans ce point de départ ;
+  elle reprend depuis le 03/12/2026 la formule de l'espace du locataire (« dans un délai maximal d'un mois à compter de
+  la remise des clés si l'état des lieux de sortie est conforme à celui d'entrée, de deux mois sinon ») — branche de
+  travail, non publié. Le HTML de ce document sert d'empreinte aux circuits de signature préparés mais pas encore
+  envoyés : ceux-là se préparent de nouveau (règle de Q40) ; un circuit envoyé ou signé n'est jamais recalculé.
 
 ## Le circuit (parcours nominal 2.4)
 

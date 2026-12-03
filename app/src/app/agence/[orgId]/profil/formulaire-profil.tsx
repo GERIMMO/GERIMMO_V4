@@ -8,6 +8,7 @@ import { couleurValide, logoAffichable, styleMarque } from "@/lib/marque-organis
 import { useState } from "react";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
+import { estChampDeDonnees } from "@/lib/champ-de-donnees";
 import { afficherToast } from "@/components/ui/toast";
 import {
   modifierProfilOrganisation,
@@ -172,7 +173,8 @@ function Formulaire({
   // « Galian, 120 000 € » seuls passaient pour des valeurs déjà saisies.
   // Un seul marquage des champs obligatoires, l'astérisque, et sa légende.
   return (
-    <form data-saisie-confirmee onSubmit={soumettre} onInput={() => setModifie(true)} className="space-y-4" aria-busy={enCours}>
+    // Seule une saisie dans un champ du profil le marque modifié ; changer d'étape (sélecteur sans nom) ne compte pas.
+    <form data-saisie-confirmee onSubmit={soumettre} onInput={(e) => { if (estChampDeDonnees(e.target)) setModifie(true); }} className="space-y-4" aria-busy={enCours}>
       <fieldset disabled={enCours} className="min-w-0">
       <EtapesSaisie activer={estProprietaire} afficherNumeroEtape={!estProprietaire} titre="Mon profil" etapes={[
         {titre:"Identité", detail:"Ces informations sont nécessaires pour préparer vos documents."},

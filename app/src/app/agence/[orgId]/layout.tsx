@@ -10,7 +10,7 @@ import { chargerSyntheseAlertes } from "@/lib/alertes";
 import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
 import { compterActionsDuJour } from "@/lib/actions-du-jour";
 import { totalMessagesNonLus } from "@/lib/messagerie";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { ROLES_RESPONSABLES, aujourdhuiParis } from "@/lib/ged";
 import { navigationEspace, type RoleEspace } from "@/lib/navigation-espace";
 import { BarreBasse, BarreLaterale } from "@/components/barre-laterale";
@@ -83,6 +83,12 @@ export default async function LayoutAgence({
   // « Mon portefeuille » (RM-18.1.3) d'abord : la pastille Incidents et le
   // plan du jour se lisent à travers lui — null : je vois tout.
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04, suite du 03/12) : la coquille ne BLOQUE pas sur un portefeuille illisible — elle
+  // porte la navigation de tout l'espace, et chaque écran qui dépend des lots de l'agent le dit lui-même. Elle ne chiffre
+  // pas pour autant ce qu'elle ne peut pas borner : les pastilles Incidents et Alertes (comptées sur le portefeuille) ne
+  // sont ni calculées ni affichées, les incidents de l'agence ne sont pas lus pour elles (refus fermé), et un bandeau
+  // d'alerte dit pourquoi, au-dessus de la page.
+  const portefeuilleIllisible = portefeuille instanceof PortefeuilleIndisponible;
   // Revue recette 08/08 : la pop-up de connexion ne montre que les alertes
   // qui me sont confiées, dans l'agence où je me trouve — l'acteur
   // multi-agences navigue d'une agence à l'autre.
@@ -111,11 +117,13 @@ export default async function LayoutAgence({
     // incidents de MON portefeuille (RM-18.1.3). La RLS des incidents, elle,
     // n'est pas restreinte au portefeuille : le compte brut montrait à
     // l'agent des dossiers qu'aucun de ses écrans ne lui listait.
-    supabase
-      .from("incidents")
-      .select("lot_id")
-      .eq("organization_id", orgId)
-      .neq("etat", "clos"),
+    portefeuilleIllisible
+      ? Promise.resolve({ data: [] as { lot_id: string | null }[] })
+      : supabase
+          .from("incidents")
+          .select("lot_id")
+          .eq("organization_id", orgId)
+          .neq("etat", "clos"),
     // « Traiter » depuis la synthèse ouvre la pop-up sur place (recette
     // 24/08) : il lui faut la liste des gérants pour « Confier à »
     supabase.rpc("org_membres_gerants", { org: orgId }),
@@ -128,7 +136,9 @@ export default async function LayoutAgence({
           incomplet: Boolean(lectureLoyers.error || Object.values(erreurs).some(Boolean)),
           alertes: new Set(verifications.actions.flatMap(action => action.source === "alerte" ? [action.alerte.id] : [])),
         }))
-      : compterActionsDuJour(supabase, orgId, { userId: user.id, portefeuille, racine: racineEspace(estProprietaire) }).then(compte => ({ ...compte, alertes: null, incomplet: null })),
+      : portefeuilleIllisible
+        ? Promise.resolve({ total: 0, critiques: 0, alertes: null, incomplet: null })
+        : compterActionsDuJour(supabase, orgId, { userId: user.id, portefeuille, racine: racineEspace(estProprietaire) }).then(compte => ({ ...compte, alertes: null, incomplet: null })),
     // Lu pour TOUTE organisation (audit 29/09) : l'écriture se ferme aussi
     // hors essai — souscription résiliée, prélèvement en défaut —, et l'écran
     // doit le dire au lieu de laisser chaque bouton échouer un à un.
@@ -184,13 +194,17 @@ export default async function LayoutAgence({
   const navigation = navigationEspace({
     orgId,
     role: roleNav,
-    badges: {
-      incidents: badgeIncidents,
-      alertes: actionsDuJour.total,
-      // Rouge dès qu'un rang est critique — un impayé sur un bail compris.
-      alertesCritiques: actionsDuJour.critiques,
-      messages: messagesNonLus ?? 0,
-    },
+    // Portefeuille illisible : aucune pastille Incidents ni Alertes (le bandeau le dit) — jamais un chiffre calculé sur
+    // un périmètre inconnu.
+    badges: portefeuilleIllisible
+      ? { messages: messagesNonLus ?? 0 }
+      : {
+          incidents: badgeIncidents,
+          alertes: actionsDuJour.total,
+          // Rouge dès qu'un rang est critique — un impayé sur un bail compris.
+          alertesCritiques: actionsDuJour.critiques,
+          messages: messagesNonLus ?? 0,
+        },
   });
   const espace = estProprietaire ? "Mon espace" : "Espace agence";
 
@@ -320,6 +334,12 @@ export default async function LayoutAgence({
             traversée de supervision ; rien ne s'affiche tant que sa dernière acceptation porte la version en vigueur. */}
         {estResponsable && !traverseeLectureSeule && (
           <NouvelleVersionConditions supabase={supabase} orgId={orgId} compteId={user.id} derniereConnexion={user.last_sign_in_at ?? null} />
+        )}
+        {portefeuilleIllisible && (
+          <p role="alert" className="err mx-4 mt-4">
+            Votre portefeuille n’a pas pu être chargé : les pastilles Incidents et Alertes ne sont pas affichées, et les
+            écrans qui dépendent de vos lots le signalent. Rechargez la page dans un instant.
+          </p>
         )}
         {messagesNonLus === null && (
           <p role="alert" className="err mx-4 mt-4">

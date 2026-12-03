@@ -19,6 +19,7 @@ import { enregistrerMentionsEdl, regenererGrilleEdl, supprimerCle, supprimerComp
 
 const REFUS = { erreur: "Accès refusé." };
 const FIGE = "Cet état des lieux est signé — il est figé, compteurs et clés compris.";
+const HORS_BAIL = "Cet état des lieux n’appartient pas à ce bail. Rien n’a été enregistré : rouvrez-le depuis la fiche de son bail.";
 
 describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (actions serveur sur la base locale)", () => {
   let org: string, gerant: string, location: Location, edl: string;
@@ -53,22 +54,36 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
     });
 
     it("entrée : les mentions sont enregistrées et relues en base", async () => {
-      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree())).toEqual({ succes: "Mentions du document enregistrées." });
+      // Audit Codex du 02/12/2026 (PA-EDL-11) : la réponse rend les valeurs relues dans la ligne écrite, que le formulaire
+      // affiche après sa remise à zéro (les deux sélecteurs revenaient à « Choisir ») ; les deux adresses sont rafraîchies.
+      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree())).toEqual({
+        succes: "Mentions du document enregistrées.",
+        valeurs: {
+          date_edl: "2026-03-02", personnes_presentes: "Léa Martin, locataire ; Paul Durand, bailleur", observations: "Néant",
+          detecteur_fumee_present: "oui", detecteur_fumee_etat: "Fonctionne, testé sur place", attestation_assurance_fournie: "non",
+        },
+      });
       expect(await mentions()).toEqual([{
         etat: "brouillon", date_edl: "2026-03-02", personnes_presentes: "Léa Martin, locataire ; Paul Durand, bailleur", observations: "Néant",
         detecteur_fumee_present: true, detecteur_fumee_etat: "Fonctionne, testé sur place", attestation_assurance_fournie: false, adresse_restitution_depot: null,
       }]);
-      expect(banc.revalidations).toEqual([`/agence/${org}/baux/${location.bail}/edl/${edl}`]);
-      // Sans date saisie, la date existante est gardée.
-      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree({ date_edl: "", observations: "Trace d'humidité au plafond de la salle d'eau" }))).toEqual({ succes: "Mentions du document enregistrées." });
-      expect(await mentions()).toMatchObject([{ date_edl: "2026-03-02", observations: "Trace d'humidité au plafond de la salle d'eau" }]);
+      expect(banc.revalidations).toEqual([`/agence/${org}/baux/${location.bail}/edl/${edl}`, `/espace/${org}/baux/${location.bail}/edl/${edl}`]);
+      // Sans date saisie, la date existante est gardée, et c'est elle que la réponse rend.
+      expect(await enregistrerMentionsEdl(org, location.bail, edl, "entree", {}, entree({ date_edl: "", detecteur_fumee_present: "non", attestation_assurance_fournie: "oui", observations: "Trace d'humidité au plafond de la salle d'eau" }))).toMatchObject({
+        succes: "Mentions du document enregistrées.",
+        valeurs: { date_edl: "2026-03-02", detecteur_fumee_present: "non", attestation_assurance_fournie: "oui", observations: "Trace d'humidité au plafond de la salle d'eau" },
+      });
+      expect(await mentions()).toMatchObject([{ date_edl: "2026-03-02", detecteur_fumee_present: false, attestation_assurance_fournie: true, observations: "Trace d'humidité au plafond de la salle d'eau" }]);
     });
 
     it("sortie : l'adresse du nouveau domicile est exigée, puis enregistrée", async () => {
       const sortie = await creerEdl(org, location.bail, "sortie");
       const saisie = { personnes_presentes: "Léa Martin", observations: "Néant" };
       expect((await enregistrerMentionsEdl(org, location.bail, sortie, "sortie", {}, formulaire(saisie))).erreur).toBe("L’adresse du nouveau domicile ou du lieu d’hébergement du locataire est obligatoire.");
-      expect(await enregistrerMentionsEdl(org, location.bail, sortie, "sortie", {}, formulaire({ ...saisie, adresse_restitution_depot: " 3 rue des Fictifs, 69003 Lyon " }))).toEqual({ succes: "Mentions du document enregistrées." });
+      expect(await enregistrerMentionsEdl(org, location.bail, sortie, "sortie", {}, formulaire({ ...saisie, adresse_restitution_depot: " 3 rue des Fictifs, 69003 Lyon " }))).toEqual({
+        succes: "Mentions du document enregistrées.",
+        valeurs: { date_edl: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), personnes_presentes: "Léa Martin", observations: "Néant", adresse_restitution_depot: "3 rue des Fictifs, 69003 Lyon" },
+      });
       expect(await mentions(sortie)).toMatchObject([{ personnes_presentes: "Léa Martin", observations: "Néant", adresse_restitution_depot: "3 rue des Fictifs, 69003 Lyon", detecteur_fumee_present: null }]);
     });
 
@@ -154,7 +169,9 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
 
     it("refuse l'état des lieux d'un autre espace, le locataire et le visiteur", async () => {
       await lire("insert into public.edl_lignes(organization_id,edl_id,categorie,libelle,etat) values($1,$2,'general','Sols','bon') returning id", [voisin.org, edlVoisin]);
-      expect(await regenererGrilleEdl(org, location.bail, edlVoisin, {}, formulaire())).toEqual({ erreur: "Accès refusé" });
+      // PA-EDL-02 (02/12/2026) : l'action vérifie, avant la base, que l'état des lieux est celui du bail de l'adresse dans
+      // cet espace ; celui du voisin ne l'est pas. (La base refusait aussi : « Accès refusé ».)
+      expect(await regenererGrilleEdl(org, location.bail, edlVoisin, {}, formulaire())).toEqual({ erreur: HORS_BAIL });
       expect(await lignes(edlVoisin)).toEqual([{ categorie: "general", piece: null, libelle: "Sols", etat: "bon", commentaire: null }]);
       for (const compte of [location.compteLocataire, null]) {
         seConnecter(compte);
@@ -186,14 +203,16 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
       expect([await reste("edl_compteurs", c), await reste("edl_cles", k)]).toEqual([1, 1]);
     });
 
-    it("la garde ne se contourne pas en désignant un AUTRE état des lieux, encore en brouillon : la base refuse", async () => {
+    it("la garde ne se contourne pas en désignant un AUTRE état des lieux, encore en brouillon : rien n'est retiré", async () => {
       const [c, k] = [await compteur(), await cle()];
       await signer(edl);
       const brouillon = await creerEdl(org, location.bail, "sortie");
       const refusCompteur = await supprimerCompteur(org, location.bail, brouillon, c);
       const refusCle = await supprimerCle(org, location.bail, brouillon, k);
-      expect(refusCompteur.erreur).toBe("État des lieux signé : il est figé, compteurs et clés compris");
-      expect(refusCle.erreur).toBe("État des lieux signé : il est figé, compteurs et clés compris");
+      // PA-EDL-02 (02/12/2026) : le relevé et la clé doivent être de l'état des lieux désigné ; ils ne le sont pas, rien
+      // n'est retiré avant même la garde de la base (qui refusait : « État des lieux signé : il est figé… »).
+      expect(refusCompteur.erreur).toBe("Ce relevé n'a pas pu être retiré : il n'est plus dans cet état des lieux. Rechargez la page.");
+      expect(refusCle.erreur).toBe("Cette clé n'a pas pu être retirée : elle n'est plus dans cet état des lieux. Rechargez la page.");
       expect([await reste("edl_compteurs", c), await reste("edl_cles", k)]).toEqual([1, 1]);
     });
 

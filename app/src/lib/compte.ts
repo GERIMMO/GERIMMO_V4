@@ -62,6 +62,8 @@ export type FacteurTotp = {
   id: string;
   friendly_name?: string | null;
   status?: string;
+  /** Rendu par Supabase Auth (horodatage ISO) : départage les applications quand plusieurs sont actives. */
+  created_at?: string;
 };
 
 /**
@@ -111,4 +113,66 @@ export function libelleFacteur(
 /** Le nom donné à un facteur qu'on crée maintenant. */
 export function nomPourNouveauFacteur(maintenant: Date): string {
   return `${PREFIXE_NOM}${maintenant.toISOString().slice(0, 19)}`;
+}
+
+// ── Remplacer son application : le retrait de l'ancienne se constate (SP-04, audit Codex du 02/12/2026) ─────────────
+//
+// L'écran annonçait « L'ancienne ne donne plus de codes valables » sans lire le résultat du retrait : le SDK rend
+// `{ error }` sans lever, et un DELETE refusé laissait deux applications actives sous un message de réussite. La
+// réussite se dit désormais sur deux preuves : chaque retrait demandé, puis une relecture des facteurs au serveur
+// d'authentification (`listFactors` relit le compte, il ne lit pas la session en cache) qui n'y trouve plus l'ancienne.
+// La relecture fait foi : un facteur déjà retiré répond 404 au second essai, et il n'est plus là.
+
+/** Les applications vérifiées, la plus récente en dernier (ordre de création ; à défaut, l'ordre reçu). */
+function parAnciennete(verifies: FacteurTotp[]): FacteurTotp[] {
+  return verifies
+    .map((f, rang) => ({ f, rang }))
+    .sort((a, b) => (a.f.created_at ?? "").localeCompare(b.f.created_at ?? "") || a.rang - b.rang)
+    .map(({ f }) => f);
+}
+
+/** L'application en place : la plus récente des applications vérifiées. */
+export function applicationEnPlace(verifies: FacteurTotp[]): FacteurTotp | undefined {
+  const tries = parAnciennete(verifies);
+  return tries[tries.length - 1];
+}
+
+/**
+ * Les applications restées actives à côté de celle en place. Gerimmo n'en installe qu'une à la fois : plusieurs
+ * applications vérifiées sont le reste d'un remplacement dont le retrait a échoué, que l'écran propose de reprendre.
+ */
+export function anciennesApplications(verifies: FacteurTotp[]): FacteurTotp[] {
+  return parAnciennete(verifies).slice(0, -1);
+}
+
+type ClientMfa = {
+  unenroll(params: { factorId: string }): PromiseLike<{ error: unknown }>;
+  listFactors(): PromiseLike<{ data: { totp: FacteurTotp[] } | null; error: unknown }>;
+};
+export type IssueRetrait =
+  | { statut: "retirees" }
+  /** La relecture trouve encore ces applications : elles donnent toujours des codes valables. */
+  | { statut: "restantes"; restants: string[] }
+  /** Relecture impossible : rien n'est affirmé, l'écran demande de recharger. */
+  | { statut: "inconnue"; restants: string[] };
+
+/** Retire les anciennes applications, puis constate le résultat par une relecture des facteurs. */
+export async function retirerAnciennesApplications(mfa: ClientMfa, anciennes: string[]): Promise<IssueRetrait> {
+  for (const factorId of anciennes) {
+    try {
+      // Un refus n'arrête pas les suivants ; la relecture dira ce qui reste.
+      await mfa.unenroll({ factorId });
+    } catch {
+      // Réseau coupé : même traitement qu'un refus.
+    }
+  }
+  try {
+    const { data, error } = await mfa.listFactors();
+    if (error || !data) return { statut: "inconnue", restants: anciennes };
+    const presents = new Set(data.totp.filter((f) => !f.status || f.status === "verified").map((f) => f.id));
+    const restants = anciennes.filter((id) => presents.has(id));
+    return restants.length ? { statut: "restantes", restants } : { statut: "retirees" };
+  } catch {
+    return { statut: "inconnue", restants: anciennes };
+  }
 }

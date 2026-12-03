@@ -1094,9 +1094,13 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
                   Le locataire a annoncé son départ le {formaterDate(it.created_at)}
                 </b>
                 {it.motif ? <> — « {it.motif} »</> : null}
+                {/* Audit Codex du 02/12/2026 (LA-01) : « À réception de sa lettre recommandée » ne citait qu'un des
+                    trois modes de l'article 15 I ; le formulaire ci-dessous les accepte déjà tous. */}
                 <span className="block text-muted-foreground">
-                  À réception de sa lettre recommandée, enregistrez le congé ci-dessous avec la
-                  date de réception — le locataire verra sa fin de bail confirmée.
+                  Cette annonce n&apos;est pas le congé. À réception du congé (lettre recommandée avec avis de
+                  réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement),
+                  enregistrez-le ci-dessous avec sa date de réception, de signification ou de remise — le locataire
+                  verra sa fin de bail confirmée.
                 </span>
               </p>
             ))}

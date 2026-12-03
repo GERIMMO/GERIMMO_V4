@@ -16,9 +16,11 @@ import {
 } from "./formulaire-compta";
 import Link from "next/link";
 import { chargerQuittancementDuMois } from "@/lib/quittancement-du-mois";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { baseEspace } from "@/lib/racine-espace";
 import { libelleCategorieEcriture } from "@/lib/categories-ecriture";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
 
 // Un seul libellé pour l'onglet, le h1 et le h1 de la branche d'erreur.
 // 25/09 : le MÊME titre pour l'agent et l'admin d'agence — la même url
@@ -85,6 +87,11 @@ export default async function PageComptabilite(props: {
   // « Mon portefeuille » (maquette v3, RM-18.1.3) : l'agent lit sa
   // comptabilité à travers ses mandats — null : il voit tout.
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04) : un portefeuille illisible n'est pas un portefeuille vide. On s'arrête avant
+  // toute lecture et tout total (les totaux se demanderaient pour une liste de lots vide) ; le refus reste fermé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="finances" titre={titreComptabilite(role, estProprietaire)} reessayer={`${base}/comptabilite`} />;
+  }
   const dansPortefeuille = (lotId: string | null | undefined) =>
     !portefeuille || (lotId != null && portefeuille.has(lotId));
 
@@ -105,24 +112,33 @@ export default async function PageComptabilite(props: {
       .order("date_imputation", { ascending: false })
       .limit(LIGNES_JOURNAL),
     supabase.from("clotures_comptables").select("mois").eq("organization_id", orgId).order("mois", { ascending: false }),
-    supabase.from("biens").select("id, nom").eq("organization_id", orgId).order("nom"),
-    supabase
-      .from("lots")
-      .select("id, nom, bien:biens!lots_bien_id_fkey(nom)")
-      .eq("organization_id", orgId)
-      .order("nom"),
+    // Audit du 02/12/2026 (PA-VOLUME-06, suite du 03/12) : biens, lots, mandats et rapports dépassent le plafond de
+    // 1 000 lignes de l'API pour une agence de taille moyenne (les rapports, un par mandat et par mois, en un an). Coupées
+    // sans le dire, ces lectures retiraient des lots du sélecteur de saisie, des biens de la ventilation, des mandats et
+    // des rapports de la carte « Rapports ». Elles se lisent en entier, page par page (ordre stable, compte exact
+    // vérifié) ; une lecture qui ne peut pas être prouvée complète est une lecture en échec, dite comme telle plus bas.
+    lireToutEnReponse<{ id: string; nom: string }>(
+      (debut, fin) => supabase.from("biens").select("id, nom", { count: "exact" })
+        .eq("organization_id", orgId).order("nom").order("id").range(debut, fin),
+      (b) => b.id
+    ),
+    lireToutEnReponse<{ id: string; nom: string; bien: unknown }>(
+      (debut, fin) => supabase.from("lots").select("id, nom, bien:biens!lots_bien_id_fkey(nom)", { count: "exact" })
+        .eq("organization_id", orgId).order("nom").order("id").range(debut, fin),
+      (l) => l.id
+    ),
     // Préavis et résilié restent listés : leurs rapports envoyés attendent
     // parfois encore leur versement.
-    supabase
-      .from("mandats")
-      .select("id, etat, agent_account_id, mandant:persons(nom, prenom)")
-      .eq("organization_id", orgId)
-      .in("etat", ["actif", "preavis", "resilie"]),
-    supabase
-      .from("rapports_gestion")
-      .select("id, mandat_id, mois, statut, net, versement_montant")
-      .eq("organization_id", orgId)
-      .order("mois", { ascending: false }),
+    lireToutEnReponse<{ id: string; etat: string; agent_account_id: string | null; mandant: unknown }>(
+      (debut, fin) => supabase.from("mandats").select("id, etat, agent_account_id, mandant:persons(nom, prenom)", { count: "exact" })
+        .eq("organization_id", orgId).in("etat", ["actif", "preavis", "resilie"]).order("id").range(debut, fin),
+      (m) => m.id
+    ),
+    lireToutEnReponse<{ id: string; mandat_id: string; mois: string; statut: string; net: number | null; versement_montant: number | null }>(
+      (debut, fin) => supabase.from("rapports_gestion").select("id, mandat_id, mois, statut, net, versement_montant", { count: "exact" })
+        .eq("organization_id", orgId).order("mois", { ascending: false }).order("id").range(debut, fin),
+      (r) => r.id
+    ),
     // Les totaux se calculent en base sur tout le journal (hors dépôt de
     // garantie et paires contre-passées) — le journal affiché, lui, reste
     // paginé à LIGNES_JOURNAL lignes.

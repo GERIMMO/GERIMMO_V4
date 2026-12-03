@@ -3,8 +3,8 @@ type: concept
 tags: [bail, contrat, alur, signature, colocation, preavis, conge, epoux-pacs]
 status: in-progress
 created: 2026-07-22
-updated: 2026-11-30
-sources: ["[[Analyse concurrentielle]]", "[[2026-07-24-gerimmo-v3-a3-documents-canaux-preuve]]", "[[2026-07-24-gerimmo-v3-a5-etats-et-evenements]]", "[[2026-07-24-gerimmo-v3-module-0b-dossier-locataire]]", "[[2026-07-24-gerimmo-v3-module-0-biens-et-lots]]", "[[2026-07-24-gerimmo-v3-module-1-bail]]", "[[2026-07-24-gerimmo-v3-module-2-garanties]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[2026-08-05-bailpdf-modele-bail-non-meuble]]", "[[2026-08-05-bailpdf-modele-bail-meuble]]", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "DECISIONS-2026-11-24.md", "QUESTIONS.md (Q4, Q11, Q23, Q34, Q40, Q43, Q46, Q77, Q102 à Q107, Q111, Q115, Q116, Q121, Q122)", "JURISTE.md (partie 9)", "JOURNAL.md (entrées du 24-25/11/2026)", "livrables/notes-banc/ (notes-T1, notes-T2, notes-T3, notes-mariage, notes-D5, relecture-T1R, relecture-T2R, fusion/fusion-notes, fusion/relecture-contrats, fusion/relecture-argent, fusion/corrections-fusion-notes)", "livrables/recueil/analyse-refs-01-09.md", "livrables/recueil/analyse-refs-10-24.md", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "[[Occupation d'un bien]]", "code relu le 26/11/2026 (lecture seule) : app/supabase/migrations/20260731_sprint4_bail_fondation.sql, 20260801_colocation_bail_personnes_details.sql, 20260929120000_audit_baux_documents.sql"]
+updated: 2026-12-03
+sources: ["Légifrance, loi du 6 juillet 1989, art. 15 I (version du 29/07/2023), lu le 03/12/2026 ; service-public.gouv.fr, fiche F1168, lue le 03/12/2026", "[[Analyse concurrentielle]]", "[[2026-07-24-gerimmo-v3-a3-documents-canaux-preuve]]", "[[2026-07-24-gerimmo-v3-a5-etats-et-evenements]]", "[[2026-07-24-gerimmo-v3-module-0b-dossier-locataire]]", "[[2026-07-24-gerimmo-v3-module-0-biens-et-lots]]", "[[2026-07-24-gerimmo-v3-module-1-bail]]", "[[2026-07-24-gerimmo-v3-module-2-garanties]]", "[[2026-08-05-bailpdf-contrat-de-bail]]", "[[2026-08-05-bailpdf-modele-bail-non-meuble]]", "[[2026-08-05-bailpdf-modele-bail-meuble]]", "[[Mission palier 1 — audit du 22 novembre 2026]]", "[[Recueil des textes officiels (v6)]]", "DECISIONS-2026-11-24.md", "QUESTIONS.md (Q4, Q11, Q23, Q34, Q40, Q43, Q46, Q77, Q102 à Q107, Q111, Q115, Q116, Q121, Q122)", "JURISTE.md (partie 9)", "JOURNAL.md (entrées du 24-25/11/2026)", "livrables/notes-banc/ (notes-T1, notes-T2, notes-T3, notes-mariage, notes-D5, relecture-T1R, relecture-T2R, fusion/fusion-notes, fusion/relecture-contrats, fusion/relecture-argent, fusion/corrections-fusion-notes)", "livrables/recueil/analyse-refs-01-09.md", "livrables/recueil/analyse-refs-10-24.md", "log.md — entrée « deploy » du 25/11/2026 (publication de 062296e2)", "[[Occupation d'un bien]]", "code relu le 26/11/2026 (lecture seule) : app/supabase/migrations/20260731_sprint4_bail_fondation.sql, 20260801_colocation_bail_personnes_details.sql, 20260929120000_audit_baux_documents.sql"]
 ---
 
 # Bail
@@ -449,6 +449,22 @@ vérifie rien de juridique.
   réception de la lettre recommandée, de la signification de l'acte du commissaire de justice ou de la remise en main
   propre. » L'écran l'explique (« une lettre présentée mais non retirée ne fait pas courir le délai ») et dit « acte de
   commissaire de justice ».
+- **Ce que lit le locataire sur le congé** (03/12/2026, branche de travail, non publié ; audit Codex du 02/12, LA-01) :
+  la FAQ, la carte « Vous quittez le logement ? », le formulaire « Annoncer votre départ » et la carte « Votre départ
+  est annoncé » présentaient la lettre recommandée comme le seul moyen. Ils listent désormais les **trois modes** de
+  l'article 15 I (et 25-8 en meublé), relu sur Légifrance le 03/12/2026 (version en vigueur depuis le 29/07/2023) —
+  lettre recommandée avec avis de réception (préavis à compter de sa réception ; une lettre non retirée ne le fait pas
+  courir, service-public F1168 vérifié le 16/04/2026, lu le 03/12/2026), acte de commissaire de justice (jour de la
+  signification), remise en main propre contre récépissé ou émargement (jour de la remise) — et disent que l'annonce
+  faite dans Gerimmo **prévient** le bailleur ou le gestionnaire sans **remplacer** le congé (RM-A3.1). Côté gestion,
+  le bandeau d'une annonce de départ cite les trois modes ; la case du préavis réduit affiche les six cas de
+  l'article 15 I (liste commune avec l'espace du locataire, à la troisième personne) au lieu d'une liste partielle
+  terminée par « … ». Textes écrits en base, corrigés par la migration `20261203110000` (« corrige tout » du dirigeant,
+  03/12 ; préparée et vérifiée sur une base locale, non exécutée en production) : refus d'une seconde annonce
+  (« Votre départ est déjà annoncé — votre gestionnaire confirmera la date de fin de bail à réception de votre congé »),
+  titre de l'alerte au gestionnaire (« Intention de congé du locataire — congé à recevoir »), refus d'un préavis réduit
+  sans pièce (« … le justificatif du motif de préavis réduit est obligatoire »). Les alertes déjà ouvertes gardent leur
+  ancien titre.
 - **Congé pour vendre d'un logement nu** : les cinq alinéas de l'article 15 II sont reproduits mot pour mot (texte
   altéré → pas de lettre) ; conditions de la vente exigées (facultatives en meublé) ; désignation des locaux reprise des
   fiches de Gerimmo. La lettre annonce la notice de l'arrêté de 2017 en pièce jointe (vente et reprise, nu) mais ne

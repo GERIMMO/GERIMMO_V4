@@ -311,7 +311,8 @@ export function ChampsBail({
           className={classeSelect}
         >
           <option value="provision">Provision (régularisée chaque année)</option>
-          <option value="forfait">Forfait (définitif, jamais régularisé)</option>
+          {/* LA-02 (audit Codex du 02/12/2026) : « définitif » effaçait la révision annuelle du forfait (art. 25-10, 8-1 V). */}
+          <option value="forfait">Forfait (jamais régularisé, révisable chaque année si le bail le prévoit)</option>
         </select>
       </div>
       <div className="space-y-1.5">

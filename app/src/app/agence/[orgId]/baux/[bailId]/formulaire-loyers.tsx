@@ -1012,8 +1012,10 @@ export function FormulaireLoyers({
             que le texte n'a pas été relu (JURISTE.md) ; la règle, elle, vient du cahier (RM-3.9.8). */}
         {chargesForfait && (
           <p className="text-sm text-muted-foreground" data-charges-forfait>
-            Charges au forfait : aucune régularisation n&apos;est possible, le forfait est
-            définitif.
+            {/* Audit Codex du 02/12/2026 (LA-02) : « le forfait est définitif » effaçait la révision annuelle (loi du
+                6 juillet 1989, art. 25-10 et 8-1 V, lus sur Légifrance le 03/12/2026 ; contrat type, note 10). */}
+            Charges au forfait : aucune régularisation sur les dépenses réelles (ni complément ni remboursement). Le
+            montant peut être révisé chaque année, aux mêmes conditions que le loyer, si le bail le prévoit.
           </p>
         )}
         {regularisations.length > 0 && (

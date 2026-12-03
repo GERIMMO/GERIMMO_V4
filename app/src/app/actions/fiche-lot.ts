@@ -79,6 +79,21 @@ export type RapportDuLot = {
 
 export type Chargement<T> = { donnees?: T; erreur?: string };
 
+/**
+ * Le volet « comptabilité » de la fenêtre d'un lot. Chaque section garde son état de lecture (audit du 02/12/2026,
+ * PA-ERREUR-08) : `rapport: null` ne veut dire « pas de mandat » que si `rapportIllisible` est faux, `termes: []` ne veut
+ * dire « soldé » que si `termesIllisibles` est faux.
+ */
+export type ComptabiliteDuLot = {
+  ecritures: EcritureDuLot[];
+  rapport: RapportDuLot | null;
+  termes: TermeDuLot[];
+  /** La lecture du rapport du mois a échoué : on ne sait pas si le lot est sous mandat. */
+  rapportIllisible: boolean;
+  /** La lecture des termes du bail a échoué : on ne sait pas ce qui reste dû. */
+  termesIllisibles: boolean;
+};
+
 // DOC-01 : la validité affichée d'un DPE d'avant le 01/07/2021 est plafonnée (décret n° 2020-1610).
 function dpeAvecEcheanceReglementaire<T extends { date_realisation: string; date_expiration: string | null }>(dpe: T | undefined): T | null {
   return dpe ? { ...dpe, date_expiration: echeanceReglementaire("dpe", dpe.date_realisation, dpe.date_expiration) } : null;
@@ -158,14 +173,12 @@ export async function chargerDocumentsDuLot(
 export async function chargerComptabiliteDuLot(
   lotId: string,
   bailId: string | null
-): Promise<
-  Chargement<{ ecritures: EcritureDuLot[]; rapport: RapportDuLot | null; termes: TermeDuLot[] }>
-> {
+): Promise<Chargement<ComptabiliteDuLot>> {
   const supabase = await createClient();
   const [
     { data: ecritures, error: erreurEcritures },
     { data: rapport, error: erreurRapport },
-    { data: termes },
+    { data: termes, error: erreurTermes },
   ] = await Promise.all([
     supabase.rpc("comptabilite_du_lot", { p_lot: lotId, p_depuis: null }),
     supabase.rpc("rapport_du_lot", { p_lot: lotId, p_mois: null }),
@@ -174,13 +187,16 @@ export async function chargerComptabiliteDuLot(
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (erreurEcritures) return { erreur: sansJargon(erreurEcritures.message) };
-  // Le rapport peut manquer sans que la comptabilité manque : un lot hors
-  // mandat n'en a pas. On rend les écritures quand même.
+  // Le rapport ou les termes peuvent manquer sans que la comptabilité manque : on rend les écritures quand même. Mais une
+  // lecture en ÉCHEC n'est pas une absence (audit du 02/12/2026, PA-ERREUR-08) : un rapport illisible ne dit pas « pas de
+  // mandat », des termes illisibles ne disent pas « tout est soldé ». Chaque section porte son propre état de lecture.
   return {
     donnees: {
       ecritures: (ecritures ?? []) as EcritureDuLot[],
       rapport: erreurRapport ? null : (((rapport ?? []) as RapportDuLot[])[0] ?? null),
-      termes: (termes ?? []) as TermeDuLot[],
+      termes: erreurTermes ? [] : ((termes ?? []) as TermeDuLot[]),
+      rapportIllisible: Boolean(erreurRapport),
+      termesIllisibles: Boolean(erreurTermes),
     },
   };
 }

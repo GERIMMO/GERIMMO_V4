@@ -10,6 +10,7 @@ import {
   statutAbonnement,
 } from "../profil/famille-reglages";
 import { baseEspace } from "@/lib/racine-espace";
+import { lireToutEnReponse } from "@/lib/lecture-complete";
 
 export const metadata = { title: "Administration — Gerimmo" };
 
@@ -51,16 +52,22 @@ export default async function PageAdministration(
     // Le mandant est lu avec le mandat (24/09) : l'encadré « à confier » nomme
     // les propriétaires concernés et mène à leur fiche, là où se trouve le
     // champ « Confié à ».
-    supabase
-      .from("mandats")
-      .select("id, agent_account_id, etat, person_id, mandant:persons(nom, prenom)")
-      .eq("organization_id", orgId)
-      .in("etat", ETATS_PORTEFEUILLE),
-    supabase
-      .from("mandat_lignes")
-      .select("mandat_id, lot_id")
-      .eq("organization_id", orgId)
-      .is("date_fin", null),
+    //
+    // Audit du 02/12/2026 (PA-VOLUME-06) : une ligne de mandat par lot sous mandat — au-delà de 1 000 lots, le plafond de
+    // lignes de l'API coupait la lecture sans le dire, et les portefeuilles des derniers agents, comme le compte des lots
+    // « à confier », sortaient faux. Mandats et lignes se lisent en entier, page par page (ordre stable, compte exact
+    // vérifié) ; une lecture incomplète est une lecture en échec, que la carte dit comme telle.
+    lireToutEnReponse<{ id: string; agent_account_id: string | null; etat: string; person_id: string; mandant: unknown }>(
+      (debut, fin) => supabase.from("mandats")
+        .select("id, agent_account_id, etat, person_id, mandant:persons(nom, prenom)", { count: "exact" })
+        .eq("organization_id", orgId).in("etat", ETATS_PORTEFEUILLE).order("id").range(debut, fin),
+      (m) => m.id
+    ),
+    lireToutEnReponse<{ id: string; mandat_id: string; lot_id: string }>(
+      (debut, fin) => supabase.from("mandat_lignes").select("id, mandat_id, lot_id", { count: "exact" })
+        .eq("organization_id", orgId).is("date_fin", null).order("id").range(debut, fin),
+      (l) => l.id
+    ),
     supabase.rpc("etat_abonnement", { p_org: orgId }),
     // L'état du paiement, pour que la puce de la carte « Abonnement » dise où
     // en est l'abonnement et non le statut de l'organisation (24/09).

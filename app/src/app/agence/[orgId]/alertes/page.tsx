@@ -7,7 +7,8 @@ import { chargerActionsDuJour, type ActionDuJour } from "@/lib/actions-du-jour";
 import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
 import { RappelsLoyers } from "@/components/rappels-loyers";
 import { sansAlertesDoublonnees } from "@/lib/actions-attendues";
-import { lotsDuPortefeuille } from "@/lib/portefeuille";
+import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
+import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import {
   Card,
   CardContent,
@@ -53,6 +54,11 @@ export default async function PageAlertes(
   // « Mon portefeuille » (RM-18.1.3) : le plan du jour se lit à travers lui,
   // comme sur l'accueil — null : je vois tout.
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
+  // Audit du 02/12/2026 (PA-ERREUR-04, suite du 03/12) : un portefeuille illisible n'est pas un portefeuille vide.
+  // On s'arrête avant toute lecture et tout compte ; le refus reste fermé.
+  if (portefeuille instanceof PortefeuilleIndisponible) {
+    return <EcranPortefeuilleIndisponible rubrique="alertes" titre="Alertes" reessayer={`${racineEspace(estProprietaire)}/${orgId}/alertes`} />;
+  }
 
   // Quatre lectures indépendantes : en parallèle plutôt qu'en cascade
   const [

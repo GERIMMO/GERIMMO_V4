@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useActionState, useSyncExternalStore } from "react";
 import { accepterNouvelleVersionConditions, type EtatAcceptationConditions } from "@/app/actions/acceptation-conditions";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Button } from "@/components/ui/button";
 import { CLE_REPORT_CONDITIONS } from "@/lib/conditions-acceptation";
+import { lienAvecOrigine } from "@/lib/continuite-espace";
 
 /**
  * « Nos conditions générales évoluent » (plan de conformité du 23/10/2026, lot 1A, constat R19).
@@ -62,6 +64,10 @@ export function EcranNouvelleVersionConditions({
     {}
   );
   const reporte = useSyncExternalStore(sAbonner, lireReport, aucunReport) === report;
+  // Audit Codex du 02/12/2026 (SP-03) : le texte s’ouvre dans un nouvel onglet, qui naît sans la page retenue de
+  // l’espace ; le lien la porte (?depuis=), pour que l’onglet juridique propose d’y revenir au lieu de « Se connecter ».
+  const origine = usePathname();
+  const lienConditions = lienAvecOrigine("/conditions", origine);
 
   if (etat.succes) {
     return (
@@ -90,11 +96,11 @@ export function EcranNouvelleVersionConditions({
         <p key={p}>{p}</p>
       ))}
       <p>
-        <Link href="/conditions" target="_blank" rel="noopener" className="lien-texte">
+        <Link href={lienConditions} target="_blank" rel="noopener" className="lien-texte">
           Lire la version du {dateVersion}
         </Link>
         {" · "}
-        <Link href="/conditions/versions" target="_blank" rel="noopener" className="lien-texte">
+        <Link href={lienAvecOrigine("/conditions/versions", origine)} target="_blank" rel="noopener" className="lien-texte">
           Versions archivées
         </Link>
       </p>
@@ -104,7 +110,7 @@ export function EcranNouvelleVersionConditions({
           <input type="checkbox" name="cgu" value="oui" required className="mt-0.5 size-6 shrink-0" />
           <span>
             J’ai lu et j’accepte la{" "}
-            <Link href="/conditions" target="_blank" rel="noopener" className="lien-texte">
+            <Link href={lienConditions} target="_blank" rel="noopener" className="lien-texte">
               version du {dateVersion} des conditions générales d’utilisation et de vente
             </Link>
             .

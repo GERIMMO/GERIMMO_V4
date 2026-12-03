@@ -3,8 +3,13 @@
 // Hors périmètre : les meublés de tourisme (autres plafonds et abattements),
 // le statut de loueur professionnel (LMP), la plus-value à la revente.
 //
-// Micro-BIC : recettes ≤ 77 700 € ; abattement de 50 % (305 € au minimum) ;
-// impôt = base × (TMI + prélèvements sociaux).
+// Audit Codex du 02/12/2026 (SP-01) : aucun paramètre fiscal n'est écrit ici. Le seuil du micro-BIC, l'abattement et
+// le taux des prélèvements sociaux sont ceux de l'année de revenus choisie, lus dans le référentiel daté du module LMNP
+// privé (lib/lmnp/parametres.ts, une seule source). Avant, ce fichier fixait le seuil des revenus 2025 et le taux de la
+// location nue, sans année.
+//
+// Micro-BIC : recettes ≤ seuil de l'année ; abattement de l'année (avec son minimum en euros) ;
+// impôt = base × (TMI + prélèvements sociaux de l'année).
 //
 // Régime réel : résultat avant amortissement = recettes − charges.
 // Amortissement annuel = (prix + frais si retenus) × (1 − part du terrain)
@@ -14,11 +19,8 @@
 // sans limite de durée. Un résultat négatif AVANT amortissement est un
 // déficit, imputable sur les bénéfices de même nature des 10 années suivantes.
 
-import { arrondiCentime } from "./nombres";
-
-export const PLAFOND_MICRO_BIC = 77_700;
-export const ABATTEMENT_MICRO_BIC = 0.5;
-export const ABATTEMENT_MINIMUM = 305;
+import type { ParametresLmnpAnnee } from "@/lib/lmnp/parametres";
+import { arrondiCentime, formaterNombre } from "./nombres";
 
 export type EntreeLmnp = {
   recettes: number;
@@ -36,13 +38,15 @@ export type EntreeLmnp = {
   dureeTravaux: number;
   /** Tranche marginale d'imposition, en fraction (0,30). */
   tmi: number;
-  prelevementsSociaux: number;
 };
 
 /**
  * L'exemple de la page. Il est choisi pour un cas d'école lisible — un studio
  * loué 800 € par mois — et vérifié dans tests/outils-lmnp.test.ts : impôt au
- * réel nul, micro-BIC 2 265,60 €, amortissement reporté 554,29 €. Depuis la
+ * réel nul, micro-BIC 2 332,80 € pour les revenus 2025 comme 2026 (18,6 % de
+ * prélèvements sociaux ; 2 265,60 € avant SP-01, au taux de la location nue),
+ * amortissement reporté 554,29 €. Le taux social n'est plus dans l'exemple : il
+ * vient de l'année choisie. Depuis la
  * décision du 25/11/2026 (Q123), il n'est plus posé dans les champs : il ne
  * s'affiche qu'en texte indicatif, et seule l'option « frais amortis » sert
  * encore de valeur de départ.
@@ -60,7 +64,6 @@ export const DEFAUTS_LMNP: EntreeLmnp = {
   travaux: 10_000,
   dureeTravaux: 10,
   tmi: 0.3,
-  prelevementsSociaux: 0.172,
 };
 
 export type ResultatMicro =
@@ -92,20 +95,22 @@ export type ResultatLmnp = {
 
 const division = (montant: number, duree: number) => (duree > 0 && montant > 0 ? arrondiCentime(montant / duree) : 0);
 
-export function simulerMicroBic(e: Pick<EntreeLmnp, "recettes" | "tmi" | "prelevementsSociaux">): ResultatMicro {
-  if (e.recettes > PLAFOND_MICRO_BIC) {
+export function simulerMicroBic(e: Pick<EntreeLmnp, "recettes" | "tmi">, p: ParametresLmnpAnnee): ResultatMicro {
+  const seuil = p.seuilMicro.valeur;
+  if (e.recettes > seuil) {
     return {
       applicable: false,
-      motif: `Recettes supérieures à ${PLAFOND_MICRO_BIC.toLocaleString("fr-FR")} € : le micro-BIC n'est pas ouvert, le régime réel s'impose.`,
+      motif: `Recettes supérieures à ${formaterNombre(seuil)} €, seuil du micro-BIC pour les revenus ${p.annee} : le micro-BIC n'est pas calculé, seul le régime réel l'est.`,
     };
   }
+  const { taux, minimum } = p.abattement.valeur;
   const recettes = Math.max(0, e.recettes);
-  const abattement = arrondiCentime(Math.min(recettes, Math.max(recettes * ABATTEMENT_MICRO_BIC, ABATTEMENT_MINIMUM)));
+  const abattement = arrondiCentime(Math.min(recettes, Math.max(recettes * taux, minimum)));
   const base = arrondiCentime(recettes - abattement);
-  return { applicable: true, abattement, base, impot: arrondiCentime(base * (e.tmi + e.prelevementsSociaux)) };
+  return { applicable: true, abattement, base, impot: arrondiCentime(base * (e.tmi + p.prelevementsSociaux.valeur)) };
 }
 
-export function simulerReel(e: EntreeLmnp): ResultatReel {
+export function simulerReel(e: EntreeLmnp, p: ParametresLmnpAnnee): ResultatReel {
   const resultatAvantAmortissement = arrondiCentime(e.recettes - e.charges);
   const baseBati = (e.prix + (e.fraisAmortis ? e.frais : 0)) * (1 - e.partTerrain);
   const amortissementBati = division(baseBati, e.dureeBati);
@@ -125,13 +130,13 @@ export function simulerReel(e: EntreeLmnp): ResultatReel {
     amortissementReporte: arrondiCentime(amortissementAnnuel - amortissementUtilise),
     deficitReportable: resultatAvantAmortissement < 0 ? -resultatAvantAmortissement : 0,
     base,
-    impot: arrondiCentime(base * (e.tmi + e.prelevementsSociaux)),
+    impot: arrondiCentime(base * (e.tmi + p.prelevementsSociaux.valeur)),
   };
 }
 
-export function simulerLmnp(e: EntreeLmnp): ResultatLmnp {
-  const micro = simulerMicroBic(e);
-  const reel = simulerReel(e);
+export function simulerLmnp(e: EntreeLmnp, p: ParametresLmnpAnnee): ResultatLmnp {
+  const micro = simulerMicroBic(e, p);
+  const reel = simulerReel(e, p);
   return {
     micro,
     reel,

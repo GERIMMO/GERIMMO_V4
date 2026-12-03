@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChampFichier } from "@/components/champ-fichier";
 import { InputDateJour } from "@/components/input-date-jour";
+import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 import { clotureAnticipee, confirmationAAfficher } from "@/lib/cloture-bail";
 import { formaterDate } from "@/lib/ged";
 
@@ -220,9 +221,21 @@ export function FormulaireConge({
                 onChange={(e) => setReduit(e.target.checked)}
                 className="size-4"
               />
-              Préavis réduit à 1 mois : la lettre de congé précise le motif et le justifie
-              ({zoneTendue ? "zone tendue, " : ""}mutation, santé, perte d&apos;emploi, RSA/AAH…)
+              Préavis réduit à 1 mois : la lettre de congé précise l&apos;un des motifs prévus par la loi et le justifie
             </label>
+            {/* Audit Codex du 02/12/2026 (LA-01) : la case finissait par une liste partielle « (…mutation, santé, perte
+                d'emploi, RSA/AAH…) ». Les six cas de l'article 15 I, la même liste que dans l'espace du locataire, à la
+                troisième personne (lib/rappels-droit-locataire). */}
+            <details className="text-sm text-muted-foreground" data-motifs-preavis-gestion>
+              <summary className="min-h-11 cursor-pointer content-center font-medium text-foreground">
+                Les six motifs prévus par la loi (article 15 I)
+              </summary>
+              <MotifsPreavisReduit
+                destinataire="gestion"
+                className="mt-1"
+                noteZoneTendue={zoneTendue ? "c'est le cas de ce logement" : zoneInconnue ? "zone non renseignée pour ce bail" : null}
+              />
+            </details>
             {zoneTendue ? (
               <p className="text-sm text-muted-foreground" data-conge-zone-tendue>
                 Logement en zone tendue : le préavis est d&apos;un mois seulement si le locataire le demande dans

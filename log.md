@@ -9069,5 +9069,9 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   art. 50-0 ; LFSS 2026 art. 12), service-public.gouv.fr (F1168, F33453, A17759), impots.gouv.fr (prélèvements
   sociaux, régimes d'imposition). Injoignables : visale.fr (hors réseau autorisé), bofip.impots.gouv.fr (HTTP 403).
 - Restent à trancher : sortie du micro-BIC après deux années de dépassement (non modélisée par le simulateur) ; année
-  cochée d'office dans le simulateur (écart assumé avec Q100/Q123) ; textes en base qui citent encore la seule lettre
-  recommandée ou une liste de motifs tronquée (migration nécessaire).
+  cochée d'office dans le simulateur (écart assumé avec Q100/Q123 ; 2026 par défaut gardé, soumis au dirigeant).
+- Complément du 03/12 (« corrige tout ») : migration `20261203110000_textes_conge_modes_et_motifs` — trois textes de
+  `mon_conge_locataire` et `enregistrer_conge` ne citent plus la seule lettre recommandée ni une liste de motifs
+  tronquée ; retour, LISEZ-MOI, manifeste et tests ; jouée sur une base locale PostgreSQL 16 (texte rendu, retour
+  identique à l'octet à la base d'avant, rejeu du retour et de la migration sans erreur). La reformulation faite à
+  l'écran est retirée. Non exécutée en production. → [[Bail]].

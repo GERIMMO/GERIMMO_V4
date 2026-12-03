@@ -459,9 +459,12 @@ vérifie rien de juridique.
   faite dans Gerimmo **prévient** le bailleur ou le gestionnaire sans **remplacer** le congé (RM-A3.1). Côté gestion,
   le bandeau d'une annonce de départ cite les trois modes ; la case du préavis réduit affiche les six cas de
   l'article 15 I (liste commune avec l'espace du locataire, à la troisième personne) au lieu d'une liste partielle
-  terminée par « … ». Le refus d'une seconde annonce, écrit en base (« … à réception de votre lettre recommandée »), est
-  reformulé à l'écran ; le texte en base et le message d'erreur du serveur sur le justificatif (« mutation, santé,
-  perte d'emploi, RSA/AAH… ») demandent une migration, non faite.
+  terminée par « … ». Textes écrits en base, corrigés par la migration `20261203110000` (« corrige tout » du dirigeant,
+  03/12 ; préparée et vérifiée sur une base locale, non exécutée en production) : refus d'une seconde annonce
+  (« Votre départ est déjà annoncé — votre gestionnaire confirmera la date de fin de bail à réception de votre congé »),
+  titre de l'alerte au gestionnaire (« Intention de congé du locataire — congé à recevoir »), refus d'un préavis réduit
+  sans pièce (« … le justificatif du motif de préavis réduit est obligatoire »). Les alertes déjà ouvertes gardent leur
+  ancien titre.
 - **Congé pour vendre d'un logement nu** : les cinq alinéas de l'article 15 II sont reproduits mot pour mot (texte
   altéré → pas de lettre) ; conditions de la vente exigées (facultatives en meublé) ; désignation des locaux reprise des
   fiches de Gerimmo. La lettre annonce la notice de l'arrêté de 2017 en pièce jointe (vente et reprise, nu) mais ne

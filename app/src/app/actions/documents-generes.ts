@@ -8,6 +8,7 @@ import { chargerMarque } from "@/lib/marque-organisation-serveur";
 import { appliquerMarqueDocument } from "@/lib/documents/marque";
 import { rendrePdf, copieDeTravail } from "@/lib/documents/rendu";
 import { MODELES, type CodeModele, type Modele } from "@/lib/documents/modeles";
+import { CATALOGUE_DOCUMENTS } from "@/lib/documents/catalogue";
 import { refusDocumentIncomplet } from "@/lib/documents/completude";
 import type { EmetteurEnTete } from "@/lib/documents/gabarit";
 import { versRouteAgence } from "@/lib/racine-espace";
@@ -62,6 +63,13 @@ export async function genererDocument(
   // options sont facultatives), l'appel à 4 arguments reste valide
   if (!Object.hasOwn(MODELES, code)) return { erreur: "Modèle de document inconnu." };
   if (["cloture_mensuelle", "recap_fiscal_agence", "rapport_gestion", "bordereau_versement", "facture_honoraires"].includes(code) && role !== "admin_agence" && role !== "proprietaire_direct") return { erreur: "Ce document global est réservé au responsable de l’organisation." };
+  // PA-MANDAT-07, suite (03/12/2026) : les mandats sont gérés par l'administrateur de l'agence (la base refuse à l'agent
+  // toute écriture sur `mandats` et `mandat_lignes`). Leurs documents — contrat, avenants, résiliation — aussi : joué par
+  // l'agent, « Mandat PDF » rangeait un PDF dans Documents puis échouait à le rattacher au mandat, au mandant et aux lots
+  // (pièce orpheline, invisible de lui). Refus avant toute lecture ou tout dépôt.
+  if (role === "agent" && CATALOGUE_DOCUMENTS.some((e) => e.code === code && e.cible === "mandat")) {
+    return { erreur: "Les documents du mandat sont préparés par l’administrateur de l’agence." };
+  }
   const modele: Modele = MODELES[code];
   if (!modele) return { erreur: "Modèle de document inconnu." };
 

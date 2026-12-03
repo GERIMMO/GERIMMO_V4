@@ -861,14 +861,17 @@ export default async function PagePersonne(
                           </span>
                         )}
                         {/* Le mandat de gestion en PDF (loi Hoguet) — champs
-                            absents en libellé d'épreuve, comme le bail */}
-                        <BoutonGenererDocument
-                          orgId={orgId}
-                          code="mandat_gestion"
-                          cibleId={m.id}
-                          cheminRetour={`${base}/personnes/${personId}`}
-                          libelle="Mandat PDF"
-                        />
+                            absents en libellé d'épreuve, comme le bail. Réservé, comme
+                            le mandat lui-même, à qui le gère (PA-MANDAT-07, 03/12). */}
+                        {gereMandats && (
+                          <BoutonGenererDocument
+                            orgId={orgId}
+                            code="mandat_gestion"
+                            cibleId={m.id}
+                            cheminRetour={`${base}/personnes/${personId}`}
+                            libelle="Mandat PDF"
+                          />
+                        )}
                       </span>
                     )}
                   </div>

@@ -40,7 +40,12 @@ vi.mock("@/app/agence/[orgId]/personnes/[personId]/carte-messages", () => ({ Car
 vi.mock("@/app/agence/[orgId]/personnes/[personId]/gestion-justificatifs", () => ({ GestionJustificatifsPersonne: () => null }));
 vi.mock("@/app/agence/[orgId]/personnes/[personId]/carte-pieces-demandees", () => ({ CartePiecesDemandees: () => null }));
 vi.mock("@/app/agence/[orgId]/messages/conversation-proprietaire", () => ({ ConversationProprietaire: () => null }));
-vi.mock("@/components/bouton-generer-document", () => ({ BoutonGenererDocument: () => null }));
+// « Mandat PDF » (03/12) : le bouton porte le code du document ; les autres boutons de la fiche n'en sont pas.
+vi.mock("@/components/bouton-generer-document", () => ({
+  BoutonGenererDocument: function Bouton({ code }: { code: string }) {
+    return code === "mandat_gestion" ? createElement("span", { "data-commande": "mandat-pdf" }) : null;
+  },
+}));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, redirect: (c: string) => { throw new Error(`REDIRECTION ${c}`); } }));
 vi.mock("@/lib/envois-suspendus", () => ({ lireEnvoisProposes: async () => ({}) }));
 vi.mock("@/lib/pieces-regime", () => ({ lireRegimePieces: async () => ({ regime: "libre" }) }));
@@ -75,7 +80,7 @@ vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: client(), user: { id: "compte-courant" }, role: banc.role, estProprietaire: false, traverseeLectureSeule: false }),
 }));
 
-const COMMANDES_MANDAT = ["confie-a", "etat-mandat", "date-mandat", "ajouter-lot", "retirer-lot", "nouveau-mandat"];
+const COMMANDES_MANDAT = ["confie-a", "etat-mandat", "date-mandat", "ajouter-lot", "retirer-lot", "nouveau-mandat", "mandat-pdf"];
 async function rendre() {
   const { default: PagePersonne } = await import("@/app/agence/[orgId]/personnes/[personId]/page");
   const html = renderToStaticMarkup(await PagePersonne({ params: Promise.resolve({ orgId: ORG, personId: PERSONNE }), searchParams: Promise.resolve({}) } as never));
@@ -109,6 +114,6 @@ describe("PA-MANDAT-07 : les commandes du mandat sur la fiche d'un mandant", () 
   it("administrateur : les commandes restent proposées", async () => {
     banc.role = "admin_agence";
     const { commandes } = await rendre();
-    for (const c of ["confie-a", "etat-mandat", "date-mandat", "ajouter-lot", "retirer-lot"]) expect(commandes, c).toContain(c);
+    for (const c of ["confie-a", "etat-mandat", "date-mandat", "ajouter-lot", "retirer-lot", "mandat-pdf"]) expect(commandes, c).toContain(c);
   });
 });

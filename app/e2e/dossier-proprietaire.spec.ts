@@ -137,6 +137,22 @@ test('propriétaire : le bail reprend le lot et permet de créer puis retrouver 
   await contrat.locator('[name="date_debut"]').fill('2026-12-01');
   await page.getByRole('button', { name: 'Enregistrer et continuer', exact: true }).click();
   await expect(page).toHaveURL(/#etape-bail-2$/);
+  const cheminBail = new URL(page.url()).pathname;
+  const bailId = cheminBail.split('/').at(-1)!;
+  // Le lien de retour reste présent après rechargement du profil et ramène au brouillon ouvert.
+  await page.goto(`/espace/${ORG}/profil?retourBail=${bailId}&retourEtape=2`);
+  const retour = page.getByRole('link', { name: 'Revenir au bail', exact: true });
+  await expect(retour).toHaveAttribute('href', `${cheminBail}#etape-bail-2`);
+  const tailleInitiale = page.viewportSize()!;
+  for (const largeur of [390, 768, 1440]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await retour.scrollIntoViewIfNeeded();
+    await expect(retour).toBeInViewport();
+    await page.screenshot({ path: `e2e/.audit/m11-profil-retour-${largeur}.jpg`, quality: 78 });
+  }
+  await page.setViewportSize(tailleInitiale);
+  await retour.click();
+  await expect(page).toHaveURL(`${cheminBail}#etape-bail-2`);
   const personnes = page.getByRole('region', { name: 'Personnes', exact: true });
   await expect(personnes.locator('.bail-personnes-proprietaires')).toContainText('Moreau');
   await personnes.getByRole('button', { name: /Choisir un locataire|Changer de locataire/ }).click();

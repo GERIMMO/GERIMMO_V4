@@ -9106,3 +9106,21 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 
 - Fermées sans fusion le 03/12 entre 14:29Z et 14:30Z (contenu publié par la PR #394, commits de Codex conservés).
   Restent ouvertes : #386 et #388 (rapports d'audit de Codex, mission M14).
+
+## [2026-12-03] review | Relecture des 13 PR de Codex (missions M1 à M13) et des PR Dependabot
+
+- Cinq relecteurs indépendants, sur les têtes exactes, plus la relecture des trois migrations par Claude et un essai de
+  fusion des 13 branches sur `main` `f64fdf70`. Rapport : `livrables/RELECTURE-PR-CODEX-2026-12-03.md`.
+- Verdicts :
+  - fusionnable : #407 (M13, rapport) ;
+  - fusionnable après une correction mineure : #400 (M12) ;
+  - fusionnable après corrections : #397 (M2), #398 (M3), #406 (M5, après #398), #409 (M10), #403 (M8), #404 (M9),
+    #402 (M4), #401 (M11), #408 (M7) ;
+  - à reprendre : #405 (M6, une vieille échéance masque tous les impayés) et #399 (M1, le garde-fou ne couvre que
+    7 fichiers).
+- Conflits : #398 et #406 se réunissent sans conflit signalé dans le code mais cassent (`ReferenceError`) ; registres
+  des migrations entre #397, #398 et #409 ; `page-finances.tsx` entre #406 et #408.
+- Dependabot : #390 (cross-spawn) et #391 (minimatch, typescript-eslint, shadcn) se réunissent proprement sur `main` ;
+  `npm audit` du résultat : 0 critique, 0 haute, 2 moyennes. #379 est à faire mettre à jour, car son fichier de
+  verrouillage, antérieur au 01/12, ramène l'ancienne version de `ws`. Aucune PR de Codex ne touche `package.json`.
+- M14 (rapports #386 et #388) pas encore livrée.

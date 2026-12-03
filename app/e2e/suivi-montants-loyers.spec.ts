@@ -93,7 +93,7 @@ for (const largeur of [390, 768, 1440]) test(`suivi des loyers : SCI, versement 
     expect(texteCsv).toContain("Logement;Locataire;Attendu;Reçu;Compensé;À encaisser;Repris au décompte de départ");
     expect(texteCsv).toContain("Total;;1240,00;300,00;;400,00;540,00");
     expect(texteCsv.split("\r\n").find(ligne => ligne.startsWith("Total;"))?.split(";")[4]).toBe("");
-    expect(texteCsv).toMatch(/"Loyers à rattacher, exclus du total";;;;;\r\n"Logement à rattacher · 300,00\s*€ demandé";;;;;/);
+    expect(texteCsv).toMatch(/"Loyers à rattacher, exclus du total";{6}\r\n"Logement à rattacher · 300,00\s*€ demandé";{6}\r\n/);
     const pdf = await page.request.get((await dl("PDF"))!);
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()["content-type"]).toBe("application/pdf");

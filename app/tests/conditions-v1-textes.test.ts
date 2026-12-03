@@ -400,7 +400,13 @@ describe("V1 : cohérence entre les articles (relecture du lot 3)", () => {
   it("état des lieux : le modèle généré rattache aussi les deux droits à l'état des lieux d'entrée", () => {
     const modele = readFileSync(resolve(__dirname, "../src/lib/documents/modeles/edl.ts"), "utf8");
     // Le modèle lit la mention dans lib/textes-signature-actes.ts (signature du 24/10), réservée à l'entrée.
-    const mention = modele.slice(modele.indexOf("entree\n        ?"), modele.indexOf(": \"Le dépôt de garantie est restitué"));
+    // 03/12/2026 : la mention de sortie est devenue un gabarit (`Le dépôt de garantie est restitué ${DELAI_RESTITUTION_DEPOT}…`,
+    // point de départ du délai ajouté) ; le repère de fin suit, et les deux repères doivent exister.
+    const debut = modele.indexOf("entree\n        ?");
+    const fin = modele.indexOf("`Le dépôt de garantie est restitué");
+    expect(debut).toBeGreaterThan(-1);
+    expect(fin).toBeGreaterThan(debut);
+    const mention = modele.slice(debut, fin);
     expect(mention).toContain("${RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT}");
     expect(RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT).toContain("dans les dix jours");
     expect(RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT).toContain("pendant le premier mois de la période de chauffe");

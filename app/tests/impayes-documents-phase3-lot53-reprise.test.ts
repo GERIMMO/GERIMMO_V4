@@ -208,7 +208,13 @@ describe("W33 — garde : le HTML des documents signés en ligne ne change pas (
     // « Adresse de restitution du dépôt de garantie ». Un état des lieux de sortie préparé pour la signature mais pas encore
     // envoyé se prépare de nouveau (règle de Q40). Ancienne empreinte :
     //   edl_sortie 7b7b1f541e38f105cd3ebd5addcb4b95a99e7a190338fea149000cb381ac8752
-    edl_sortie: "384b844b3a3d2744d1e21e9a26630414b79aad18d1d25c7d18ef5d927c07a0e5",
+    // 03/12/2026 (lot « règles métier et textes », en marge de l'audit Codex du 02/12) : empreinte changée VOLONTAIREMENT.
+    // La mention du dépôt de garantie dit le point de départ du délai, la remise des clés (art. 22, lu sur Légifrance le
+    // 03/12/2026 ; formulation commune DELAI_RESTITUTION_DEPOT). Les circuits envoyés ou signés ne sont jamais relus
+    // (aucun recalcul d'empreinte après l'envoi pour un état des lieux) ; un état des lieux de sortie préparé mais pas
+    // encore envoyé se prépare de nouveau (règle de Q40). Empreinte du lot T3 :
+    //   edl_sortie 384b844b3a3d2744d1e21e9a26630414b79aad18d1d25c7d18ef5d927c07a0e5
+    edl_sortie: "afce69defb9d6ad10adc0de26504f94401c68ac8ca2c6e2bca2fc4dfab8565ec",
     notice: "41173fa67be66a45b3f10509968d7069f8286c2cffbdbd8aacb56b6124578452",
     // Relecture des reprises 52-53 : l'IBAN du contexte d'essai (« FR76 3000 4000 0500 0012 3456 789 ») est fictif et sa clé de
     // contrôle est fausse ; ibanLisible ne le regroupe plus, il s'imprime tel que saisi. Seul un protocole dont l'IBAN enregistré

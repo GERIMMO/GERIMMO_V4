@@ -21,6 +21,7 @@ import { ajouterPagesSignature, type SignataireBail } from "@/lib/signature-bail
 import { messageInvitationSignature } from "@/lib/message-invitation-signature";
 import { selectionSignatureValide } from "@/lib/politique-signature";
 import { OPTIONS_CATALOGUE } from "@/lib/documents/catalogue-options";
+import { DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
 import {
   CERTIFICATION_SANS_GARANTIE_CUMULEE,
   MENTION_CADRE_CAUTION_BAIL,
@@ -67,6 +68,19 @@ describe("état des lieux : exemplaires et rappel au locataire (R28, décision d
     expect(html).toContain(", en autant d'exemplaires que de parties.");
     expect(html).not.toContain(RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT);
     expect(html).toContain("Le dépôt de garantie est restitué");
+  });
+
+  // Audit du 03/12/2026 (lot « règles métier et textes », point relevé en marge de l'audit Codex du 02/12) : la mention
+  // donnait le délai sans son point de départ (« dans un délai maximal d'un mois si le présent état est conforme à
+  // l'entrée »). Art. 22 de la loi du 6 juillet 1989 (lu sur Légifrance le 03/12/2026) : le délai court à compter de la
+  // remise des clés. Même formulation que l'espace du locataire (lib/rappels-droit-locataire, DELAI_RESTITUTION_DEPOT).
+  it("la sortie dit le point de départ du délai de restitution : la remise des clés", () => {
+    const html = construireEdl(edl("sortie")).html;
+    expect(html).toContain(
+      `Le dépôt de garantie est restitué ${DELAI_RESTITUTION_DEPOT}, déduction faite des sommes justifiées restant dues.`,
+    );
+    expect(DELAI_RESTITUTION_DEPOT).toContain("à compter de la remise des clés");
+    expect(html).not.toContain("si le présent état est conforme à l'entrée");
   });
 
   it("la confirmation sur place a le même texte côté écran et côté base", () => {

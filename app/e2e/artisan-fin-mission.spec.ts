@@ -218,7 +218,14 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       await expect(notes).not.toHaveAttribute("open", "");
       await notes.locator("summary").click();
       await expect(notes.getByRole("link").first()).toBeVisible();
-      await capturer(gerant, info, "interventions-a-noter");
+      const tailleInitiale = gerant.viewportSize()!;
+      for (const largeur of [390, 768, 1440]) {
+        await gerant.setViewportSize({ width: largeur, height: 900 });
+        await expect(notes.getByRole("link").first()).toBeVisible();
+        await notes.scrollIntoViewIfNeeded();
+        await gerant.screenshot({ animations: "disabled", path: `e2e/.audit/m12-interventions-a-noter-${largeur}.jpg`, quality: 78 });
+      }
+      await gerant.setViewportSize(tailleInitiale);
     }
     const locataire=await browser.newContext({storageState:sessionLocataire,viewport:page.viewportSize()});
     try {

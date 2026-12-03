@@ -44,3 +44,17 @@ test("les anciennes adresses du diagnostic, du lot et de l’incident ouvrent le
     await db.end();
   }
 });
+
+test("le parc rend le compteur des blocages de mise en location", async ({ page }) => {
+  await sansSyntheseAlertes(page);
+  await page.goto("/agence/c14c3187-1258-4e58-8822-368c6007e3fa/parc");
+  const tuile = page.locator(".kpi").filter({ hasText: "En préparation" });
+  await expect(tuile).toHaveCount(1);
+  await expect(tuile).toContainText(/éléments? à régler|rien à régler|aucun lot en préparation/);
+  for (const largeur of [390, 768, 1440]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await tuile.scrollIntoViewIfNeeded();
+    await expect(tuile).toBeInViewport();
+    await page.screenshot({ animations: "disabled", path: `e2e/.audit/m12-compteur-parc-${largeur}.jpg`, quality: 78 });
+  }
+});

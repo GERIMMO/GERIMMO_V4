@@ -223,6 +223,59 @@ describe.skipIf(!url)("révision du loyer, troisième reprise du lot D2 (avec ba
     const appliquer = "select public.reviser_loyer_et_forfait($1,$2,102,'T2 2025',$3::date,$4)::float8 as loyer";
     const lecture = "select loyer_hc::float8 loyer, charges::float8 charges from public.baux where id=$1";
 
+    it("transmet au locataire les forfaits avant et après le premier terme révisé", async () => {
+      await nousSommesLe("2025-12-03");
+      const b = await bail({ type: "meuble", charges_mode: "forfait", charges: 52.33, loyers_suivis_depuis: "2025-12-01" });
+      await appeler(b);
+      const titulaire = await compte();
+      await db.query("update public.persons set account_id=$1 where id=$2", [titulaire, locataire]);
+      await db.query("insert into public.memberships(account_id,organization_id,role,status) values($1,$2,'locataire','active')", [titulaire, org]);
+      await enGerant();
+      expect(await un(appliquer, [org,b,"2025-12-03",true])).toEqual({ loyer: 714 });
+      await enCompte(titulaire);
+      expect(await un(`select bail_id,ancien_loyer::float8 ancien_loyer,ancien_forfait::float8 ancien_forfait,
+        nouveau_forfait::float8 nouveau_forfait,premier_terme::text premier_terme
+        from public.revisions_de_mon_loyer_locataire($1)`, [org])).toEqual({
+        bail_id: b, ancien_loyer: 700, ancien_forfait: 52.33, nouveau_forfait: 53.38, premier_terme: "2026-01-01",
+      });
+      await base();
+      expect(await un("select montant_du::float8 total from public.appels_loyer where bail_id=$1 and periode='2025-12-01'", [b])).toEqual({ total: 752.33 });
+    });
+
+    it("départage révision du forfait et avenant du même mois sur les termes rattrapés", async () => {
+      const signer = async (b: string, signe: string, effet: string, loyer: number, charges: number) => {
+        await enGerant();
+        await db.query(
+          "select public.enregistrer_avenant_bail($1,$2,'Montants convenus avec le locataire',$3::date,$4::date,$5,$6,$7,'application/pdf',1234,gen_random_uuid()::text)",
+          [org,b,signe,effet,loyer,charges,`${org}/avenant-${randomUUID()}.pdf`],
+        );
+        await base();
+      };
+      const appelerTerme = async (b: string, periode: string) => {
+        await db.query(`insert into public.appels_loyer(organization_id,bail_id,periode,loyer_hc,charges,montant_du,date_echeance,prorata)
+          select organization_id,id,$2::date,loyer_hc,charges,loyer_hc+charges,$2::date+4,false from public.baux where id=$1`, [b,periode]);
+      };
+      await nousSommesLe("2025-12-03");
+      const b = await bail({ type: "meuble", charges_mode: "forfait", charges: 52.33 });
+      await signer(b, "2025-12-03", "2026-01-01", 800, 70);
+      await enGerant();
+      expect(await un(appliquer, [org,b,"2025-12-03",true])).toEqual({ loyer: 714 });
+      await nousSommesLe("2026-02-05");
+      await appelerTerme(b, "2026-02-01");
+      await signer(b, "2026-02-05", "2026-03-01", 820, 90);
+      await nousSommesLe("2026-03-05");
+      await appelerTerme(b, "2026-03-01");
+      await appelerTerme(b, "2026-01-01");
+      await appelerTerme(b, "2025-12-01");
+      expect((await db.query(`select periode::text mois,loyer_hc::float8 loyer,charges::float8 charges,
+        montant_du::float8 total from public.appels_loyer where bail_id=$1 order by periode`, [b])).rows).toEqual([
+        { mois: "2025-12-01", loyer: 700, charges: 52.33, total: 752.33 },
+        { mois: "2026-01-01", loyer: 800, charges: 70, total: 870 },
+        { mois: "2026-02-01", loyer: 800, charges: 70, total: 870 },
+        { mois: "2026-03-01", loyer: 820, charges: 90, total: 910 },
+      ]);
+    });
+
     it("applique le même rapport aux deux montants, à partir du premier futur terme et une seule fois", async () => {
       await nousSommesLe("2025-10-25");
       const b = await bail({ type: "meuble", charges_mode: "forfait", charges: 52.33, loyers_suivis_depuis: "2025-10-01" });

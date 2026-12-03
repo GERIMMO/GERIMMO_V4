@@ -39,8 +39,9 @@ const retour = () => lire(`supabase/retours-arriere/${NOM}.retour.sql`);
 // modifier (tenu par tests/revision-loyer-seconde-reprise-d2-base.test.ts). Les tests qui rejouent ou défont CETTE migration
 // jouent donc d'abord le retour de la seconde reprise, dans leur transaction : c'est l'ordre du LISEZ-MOI.
 // Troisième reprise (24/11) : la migration 20261124170000 modifie à son tour deux lignes de la seconde reprise. Son retour
-// se joue donc en premier, puis celui de la seconde reprise : les deux scripts sont joués à la suite, dans cet ordre.
+// se joue donc avant celui de la seconde reprise. Le retour du forfait restaure d'abord la signature de lecture locataire.
 const retourSecondeReprise = () =>
+  lire("supabase/retours-arriere/20261203132000_revision_forfait_charges.retour.sql") + "\n" +
   lire("supabase/retours-arriere/20261124170000_revision_loyer_troisieme_reprise_d2.retour.sql") + "\n" +
   lire("supabase/retours-arriere/20261124150000_revision_loyer_seconde_reprise_d2.retour.sql");
 

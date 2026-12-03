@@ -1,5 +1,7 @@
 -- Révision facultative du forfait en même temps que celle du loyer.
--- Texte et date de lecture dans livrables/mission-revision-forfait-20261203/VERIFICATION.md.
+-- Sources lues le 03/12/2026 : loi n° 89-462, articles 8-1 V et 25-10 en vigueur.
+-- https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000509310/2026-10-25#LEGIARTI000041587279
+-- https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000028779195
 -- La clause du contrat signé est attestée par le gérant. La base contrôle le mode,
 -- le type du bail, les droits et l'intégralité des règles de la révision du loyer.
 alter table public.revisions_loyer
@@ -69,8 +71,8 @@ declare
   definition text := pg_get_functiondef('public.appliquer_revision_a_l_appel()'::regprocedure);
   changements text[][] := array[
     ['null::numeric as anciennes_charges, null::numeric as nouvelles_charges', 'rv.ancien_forfait as anciennes_charges, rv.nouveau_forfait as nouvelles_charges'],
-    ['order by a.effet desc limit 1),', 'order by a.effet desc, a.rang desc, a.ordre desc limit 1),'],
-    ['order by p.effet limit 1)) end', 'order by p.effet, p.rang, p.ordre limit 1)) end']
+    ['where a.nouvelles_charges is not null order by a.effet desc limit 1),', 'where a.nouvelles_charges is not null order by a.effet desc, a.rang desc, a.ordre desc limit 1),'],
+    ['where p.nouvelles_charges is not null order by p.effet limit 1)) end', 'where p.nouvelles_charges is not null order by p.effet, p.rang, p.ordre limit 1)) end']
   ];
   changement text[];
 begin
@@ -85,4 +87,38 @@ begin
 end;
 $migration$;
 
+-- PostgreSQL ne peut pas ajouter des colonnes à RETURNS TABLE par CREATE OR REPLACE.
+do $lecture_locataire$
+declare
+  signature regprocedure := 'public.revisions_de_mon_loyer_locataire(uuid)'::regprocedure;
+  resultat text := pg_get_function_result(signature);
+begin
+  if resultat = 'TABLE(bail_id uuid, ancien_loyer numeric, nouveau_loyer numeric, premier_terme date)' then
+    drop function public.revisions_de_mon_loyer_locataire(uuid);
+  elsif resultat <> 'TABLE(bail_id uuid, ancien_loyer numeric, nouveau_loyer numeric, premier_terme date, ancien_forfait numeric, nouveau_forfait numeric)' then
+    raise exception 'Définition inattendue : revisions_de_mon_loyer_locataire.';
+  end if;
+end;
+$lecture_locataire$;
+
+create or replace function public.revisions_de_mon_loyer_locataire(p_org uuid)
+returns table(bail_id uuid, ancien_loyer numeric, nouveau_loyer numeric, premier_terme date,
+              ancien_forfait numeric, nouveau_forfait numeric)
+language sql
+stable
+security definer
+set search_path to ''
+as $fonction$
+  select rv.bail_id, rv.ancien_loyer, rv.nouveau_loyer, rv.premier_terme, rv.ancien_forfait, rv.nouveau_forfait
+    from public.revisions_loyer rv
+   where rv.organization_id = p_org
+     and rv.premier_terme is not null
+     and rv.bail_id in (select mb.bail_id from public.mon_bail_locataire(p_org) mb)
+   order by rv.premier_terme, rv.created_at, rv.date_effet;
+$fonction$;
+
+revoke all on function public.revisions_de_mon_loyer_locataire(uuid) from public, anon;
+grant execute on function public.revisions_de_mon_loyer_locataire(uuid) to authenticated, service_role;
+
+select public.fermer_fonctions_a_anon();
 notify pgrst, 'reload schema';

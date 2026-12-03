@@ -3,12 +3,13 @@
 do $retour$
 declare
   declencheur regprocedure := to_regprocedure('public.appliquer_revision_a_l_appel()');
+  lecture regprocedure := to_regprocedure('public.revisions_de_mon_loyer_locataire(uuid)');
   definition text;
   colonnes_forfait boolean;
   changements text[][] := array[
     ['rv.ancien_forfait as anciennes_charges, rv.nouveau_forfait as nouvelles_charges', 'null::numeric as anciennes_charges, null::numeric as nouvelles_charges'],
     ['where a.nouvelles_charges is not null order by a.effet desc, a.rang desc, a.ordre desc limit 1),', 'where a.nouvelles_charges is not null order by a.effet desc limit 1),'],
-    ['order by p.effet, p.rang, p.ordre limit 1)) end', 'order by p.effet limit 1)) end']
+    ['where p.nouvelles_charges is not null order by p.effet, p.rang, p.ordre limit 1)) end', 'where p.nouvelles_charges is not null order by p.effet limit 1)) end']
   ];
   changement text[];
 begin
@@ -36,6 +37,27 @@ begin
     definition := replace(definition,changement[1],changement[2]);
   end loop;
   execute definition;
+  if pg_get_function_result(lecture) = 'TABLE(bail_id uuid, ancien_loyer numeric, nouveau_loyer numeric, premier_terme date, ancien_forfait numeric, nouveau_forfait numeric)' then
+    drop function public.revisions_de_mon_loyer_locataire(uuid);
+    create function public.revisions_de_mon_loyer_locataire(p_org uuid)
+    returns table(bail_id uuid, ancien_loyer numeric, nouveau_loyer numeric, premier_terme date)
+    language sql
+    stable
+    security definer
+    set search_path to ''
+    as $fonction$
+  select rv.bail_id, rv.ancien_loyer, rv.nouveau_loyer, rv.premier_terme
+    from public.revisions_loyer rv
+   where rv.organization_id = p_org
+     and rv.premier_terme is not null
+     and rv.bail_id in (select mb.bail_id from public.mon_bail_locataire(p_org) mb)
+   order by rv.premier_terme, rv.created_at, rv.date_effet;
+$fonction$;
+    revoke all on function public.revisions_de_mon_loyer_locataire(uuid) from public, anon;
+    grant execute on function public.revisions_de_mon_loyer_locataire(uuid) to authenticated, service_role;
+  elsif pg_get_function_result(lecture) is distinct from 'TABLE(bail_id uuid, ancien_loyer numeric, nouveau_loyer numeric, premier_terme date)' then
+    raise exception 'Définition inattendue : revisions_de_mon_loyer_locataire.';
+  end if;
   drop function if exists public.reviser_loyer_et_forfait(uuid,uuid,numeric,text,date,boolean,numeric);
   alter table public.revisions_loyer drop column if exists ancien_forfait, drop column if exists nouveau_forfait;
   delete from supabase_migrations.schema_migrations where version = '20261203132000';

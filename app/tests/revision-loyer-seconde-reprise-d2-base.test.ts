@@ -576,6 +576,7 @@ describe.skipIf(!url)("révision du loyer, seconde reprise du lot D2 (avec base)
       await db.query(retourTroisiemeReprise());
       const apres = await serie();
       await base();
+      await db.query(retourForfait());
       await db.query(retour());
       const avant = await serie();
       expect(apres).toHaveLength(20);

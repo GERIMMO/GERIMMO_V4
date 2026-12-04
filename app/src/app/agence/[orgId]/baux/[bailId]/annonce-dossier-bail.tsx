@@ -2,6 +2,7 @@
 import { useContext } from "react";
 import { ArrowRight, Check, Circle, CircleHelp, ListChecks } from "lucide-react";
 import { CompletudeBail } from "@/lib/suivi-enregistrement";
+import { joindreRetourBail } from "@/lib/retour-bail-personne";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { annoncerDossierBail, type ActivationAnnonceBail, type StatutAnnonce } from "@/lib/annonce-dossier-bail";
 import type { RecapitulatifPiecesBail } from "@/lib/recapitulatif-pieces-bail";
@@ -12,12 +13,12 @@ const LIBELLES: Record<StatutAnnonce, string> = { connu: "Déjà connu", a_fourn
 
 /** Première étape du bail : ce que la production du PDF et l'activation demanderont, ce qui est déjà connu.
  * Le contrôle du contrat (CompletudeBail) est celui de l'assistant : l'annonce suit chaque enregistrement. */
-export function AnnonceDossierBail({ orgId, pieces, activation, locataireDesigne, meuble }: {
-  orgId: string; pieces?: RecapitulatifPiecesBail; activation: ActivationAnnonceBail; locataireDesigne: boolean; meuble: boolean;
+export function AnnonceDossierBail({ orgId, bailId, pieces, activation, locataireDesigne, meuble }: {
+  orgId: string; bailId: string; pieces?: RecapitulatifPiecesBail; activation: ActivationAnnonceBail; locataireDesigne: boolean; meuble: boolean;
 }) {
   const controle = useContext(CompletudeBail);
   const base = useBaseEspace(orgId);
-  const groupes = annoncerDossierBail({ controle, pieces, activation, locataireDesigne, meuble, profilHref: `${base}/profil` });
+  const groupes = annoncerDossierBail({ controle, pieces, activation, locataireDesigne, meuble, profilHref: joindreRetourBail(`${base}/profil`, bailId, 1) });
   const lignes = groupes.flatMap(g => g.lignes);
   const connues = lignes.filter(l => l.statut === "connu").length;
   return <details open className={styles.annonce} data-annonce-bail>

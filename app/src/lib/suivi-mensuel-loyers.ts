@@ -3,7 +3,7 @@ import type { LigneQuittancement } from "@/app/agence/[orgId]/comptabilite/quitt
 import { lireEntitesPatrimoine, titulaireDuLoyer } from "./entites-patrimoine";
 import { aujourdhuiParis } from "./ged";
 import { lireToutesLesPages } from "./lecture-complete";
-import { ventilerLoyers } from "./loyers-parc-mois";
+import { ventilerLoyersMensuels } from "./loyers-parc-mois";
 
 export function lireSelectionLoyers(recherche: Record<string, string | string[] | undefined>, actuel = aujourdhuiParis()) {
   const anneeCourante = Number(actuel.slice(0, 4));
@@ -51,6 +51,6 @@ export async function lireSuiviMensuelLoyers(supabase: SupabaseClient, orgId: st
   const attribution = (l: LigneQuittancement) => titulaireDuLoyer(periodesParLot.get(l.lot_id) ?? [], mois, dates.get(l.appel_id));
   const lignes = entiteId ? lignesDuParc.filter(l => attribution(l) === entiteId) : lignesDuParc;
   const incertaines = entiteId ? lignesDuParc.filter(l => attribution(l) === null) : [];
-  const totaux = !erreurPerimetre && termes && !datesAppels?.echec ? ventilerLoyers(lignes) : null;
+  const totaux = !erreurPerimetre && termes && !datesAppels?.echec ? ventilerLoyersMensuels(lignes) : null;
   return { patrimoine, biens, lots, entite, perimetre, erreurPerimetre, lignes, incertaines, totaux };
 }

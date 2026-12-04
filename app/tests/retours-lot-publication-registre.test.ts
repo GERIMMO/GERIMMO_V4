@@ -13,7 +13,7 @@
  *    suppression est dans la DERNIÈRE instruction du fichier : joué par `psql -v ON_ERROR_STOP=1 -f`, un fichier arrêté
  *    par une erreur garde sa version (il n'a pas tout défait) ; un fichier d'un seul bloc passe ou s'arrête d'un tenant,
  *    suppression comprise. Le LISEZ-MOI le dit et donne la requête de contrôle ;
- *  — sur base : les 52 retours du lot et ceux de la réouverture d’essai, de l’historique locataire et du mois CAF sont joués dans
+ *  — sur base : les 52 retours du lot et ceux enregistrés jusqu’à la révision du forfait sont joués dans
  *    l’ordre inverse du manifeste, puis la transaction est annulée. Aucune de leurs versions ne reste au registre avant l’annulation.
  *
  * Nécessite SUPABASE_DB_URL pour le second bloc. La chaîne rejoue du DDL sur tout le schéma : le fichier tourne en série
@@ -34,7 +34,7 @@ if (url && (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)
 const DERNIERE_EN_PRODUCTION = "20261120200000";
 const manifeste = readFileSync("e2e/local/ordre-migrations.txt", "utf8").trim().split(/\r?\n/);
 /** Le lot, dans l'ordre du manifeste (celui du champ `fichiers` de migrations.yml). */
-const LOT = manifeste.filter((f) => f.slice(0, 14) > DERNIERE_EN_PRODUCTION && f.slice(0, 14) <= "20261130150000").map((f) => f.replace(/\.sql$/, ""));
+const LOT = manifeste.filter((f) => f.slice(0, 14) > DERNIERE_EN_PRODUCTION && f.slice(0, 14) <= "20261203132000").map((f) => f.replace(/\.sql$/, ""));
 /** L'ordre des retours : l'inverse exact du manifeste (plan de publication, § 5.4). */
 const CHAINE = [...LOT].reverse();
 const retour = (nom: string) => readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8");
@@ -85,11 +85,11 @@ function instructions(sql: string): string[] {
 }
 
 describe("RET-01 — les retours depuis le lot du 25/11 retirent leur version du registre (sans base)", () => {
-  it("les 52 migrations du lot du 25/11 et les onze migrations suivantes ont chacune un retour", () => {
-    expect(LOT).toHaveLength(63);
+  it("les 52 migrations du lot du 25/11 et les migrations jusqu'à la révision du forfait ont chacune un retour", () => {
+    expect(LOT.length).toBeGreaterThanOrEqual(67);
     expect(LOT[0]).toBe("20261122090000_bail_repris_dpe_g_et_edl_entree");
     expect(LOT[51]).toBe("20261125154000_bail_epoux_pacses_marque_a_la_nouvelle_signature");
-    expect(LOT.slice(52)).toEqual([
+    expect(LOT.slice(52, 63)).toEqual([
       "20261127210000_reprise_essai_premier_bien",
       "20261128053102_etat_des_lieux_archive_locataire",
       "20261129102500_mois_versement_caf",
@@ -102,6 +102,12 @@ describe("RET-01 — les retours depuis le lot du 25/11 retirent leur version du
       "20261130140000_garde_fous_audit_gestes",
       "20261130150000_plan_apurement_titulaire",
     ]);
+    expect(LOT.slice(63, 66)).toEqual([
+      "20261201195435_compteur_photos_locataire",
+      "20261203100000_edl_compteurs_cles_meme_espace",
+      "20261203110000_textes_conge_modes_et_motifs",
+    ]);
+    expect(LOT.at(-1)).toBe("20261203132000_revision_forfait_charges");
     for (const nom of LOT) expect(() => retour(nom), nom).not.toThrow();
   });
 
@@ -147,7 +153,7 @@ describe.skipIf(!url)("RET-01 — la chaîne des retours ne laisse aucune versio
         "insert into supabase_migrations.schema_migrations(version, name) select v, 'essai RET-01' from unnest($1::text[]) v on conflict do nothing",
         [versions]
       );
-      expect((await db.query("select count(*)::int n from supabase_migrations.schema_migrations where version = any($1::text[])", [versions])).rows[0].n).toBe(63);
+      expect((await db.query("select count(*)::int n from supabase_migrations.schema_migrations where version = any($1::text[])", [versions])).rows[0].n).toBe(LOT.length);
       for (const nom of CHAINE) {
         try {
           await db.query(retour(nom));

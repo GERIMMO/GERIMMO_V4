@@ -7,8 +7,13 @@ vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client, estProprietaire: banc.proprietaire, traverseeLectureSeule: banc.traversee }),
 }));
 vi.mock("@/app/actions/lmnp", () => ({ enregistrerImmobilisationLmnp: async () => ({}), retirerImmobilisationLmnp: async () => ({}), classerDepenseLmnp: async () => ({}), enregistrerReportsLmnp: async () => ({}), enregistrerChargeActiviteLmnp: async () => ({}), retirerChargeActiviteLmnp: async () => ({}), enregistrerConventionJoursLmnp: async () => ({}) }));
+vi.mock("@/components/lmnp/repere-micro-bic", async importOriginal => {
+  const actual = await importOriginal<typeof import("@/components/lmnp/repere-micro-bic")>();
+  return { RepereMicroBic: vi.fn(actual.RepereMicroBic) };
+});
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("introuvable"); } }));
 
+import { RepereMicroBic } from "@/components/lmnp/repere-micro-bic";
 import PageLmnp from "@/app/agence/[orgId]/comptabilite/lmnp/page";
 import { GET as exporterLmnp } from "@/app/agence/[orgId]/comptabilite/lmnp/export/route";
 
@@ -89,8 +94,10 @@ it("les tableaux du registre défilent dans un conteneur positionné, qui retien
 
 it("comparaison micro-BIC avec le seuil daté", async () => {
   const t = await rendre({ annee: "2026" });
-  expect(t).toMatch(/au micro-BIC, la base imposable serait de 3 900,00 €/);
-  expect(t).toMatch(/83 600,00 € \(seuil 2026\)/);
+  expect(RepereMicroBic).toHaveBeenCalledWith(expect.objectContaining({ annee: 2026, seuil: 83_600, baseImposableCents: 390_000 }), undefined);
+  expect(t).toMatch(/Pour 2026, comparez vos deux années de recettes HT à 83 600,00 €/);
+  expect(t).toContain("Le plafond reste à vérifier");
+  expect(t).not.toContain("la base indicative");
 });
 
 // Décompte des jours (30/11/2026) : enregistré par détenteur, il ne se choisit plus à l'affichage. Un meuble de 3 600 € sur
@@ -210,6 +217,22 @@ it("profil au micro-BIC : le calcul est présenté comme une simulation", async 
   expect(await rendre()).toMatch(/indique le micro-BIC pour 2026 : ce calcul au réel est une simulation/);
 });
 
+it("reprend les recettes suivies des deux exercices et signale un profil micro à vérifier", async () => {
+  const tables = banc.db!.tables;
+  tables.fiscal_profils_detenteurs[0].location_meublee = "micro";
+  tables.detentions[0].date_debut = "2024-01-01";
+  for (const [annee, montant] of [[2024, 90_000], [2025, 95_000]]) {
+    tables.fiscal_exercices_lots.push({ ...org, lot_id: "L1", annee, version: 1, periodes: [{ debut: `${annee}-01-01`, fin: `${annee}-12-31`, regime: "meuble", quote_part: 100 }] });
+    tables.appels_loyer.push({ ...org, id: `annee-${annee}`, bail_id: "bail1", periode: `${annee}-01-01`, montant_du: montant });
+  }
+  const rendu = await rendre();
+  expect(RepereMicroBic).toHaveBeenLastCalledWith(expect.objectContaining({
+    recettesConnues: { precedente: 95_000, avantDerniere: 90_000 }, profilMicro: true,
+  }), undefined);
+  expect(rendu).toMatch(/votre profil fiscal indique le micro-BIC.*vérifiez/i);
+  expect(rendu).toMatch(/15 000,00 €.*meublés de tourisme non classés/i);
+});
+
 it("pas de stock d'amortissement fantôme : sans années au réel connues, le calcul part de l'année affichée", async () => {
   banc.db!.tables.lmnp_immobilisations[1].mise_en_service = "2018-01-01";
   banc.db!.tables.lmnp_immobilisations[1].acquis_le = "2018-01-01";
@@ -279,5 +302,5 @@ it("indivision : résultat de l'indivision signalé, sans estimation de prélèv
   const t = await rendre();
   expect(t).toMatch(/ce résultat est celui de l'indivision/);
   expect(t).not.toMatch(/Prélèvements sociaux estimés/);
-  expect(t).not.toMatch(/au micro-BIC, la base imposable/);
+  expect(t).not.toContain("Vérifier le plafond du micro-BIC");
 });

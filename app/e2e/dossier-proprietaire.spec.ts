@@ -112,6 +112,7 @@ test('propriétaire : le bail reprend le lot et permet de créer puis retrouver 
   const nomLot = `E2E bail ${lotId}`;
   let nomLocataire: string | undefined;
   try {
+    const { rows: [{ debut }] } = await db.query<{ debut: string }>("select (date_trunc('month', public.aujourdhui_paris()) + interval '1 month')::date::text debut");
     // Les identifiants du seed sont générés à chaque base neuve : retrouver
     // la fixture par son organisation et son nom, puis vérifier sa présence.
     const sources = (await db.query("select id from public.lots where organization_id=$1 and nom=$2", [ORG, 'Appartement T2 — 12 rue des Lilas'])).rows;
@@ -131,11 +132,39 @@ test('propriétaire : le bail reprend le lot et permet de créer puis retrouver 
   await expect(page).toHaveURL(/#nouvelle-location$/);
   await page.getByRole('button', { name: 'Commencer un bail', exact: true }).click();
   await expect(page).toHaveURL(/\/baux\/[0-9a-f-]+#etape-bail-1$/);
+  const ficheBail = page.locator("main.dossier-bail.texte-lisible");
+  const typeDeBail = ficheBail.locator("header p").filter({ hasText: /^Bail ·/ });
+  await expect(typeDeBail).toHaveCSS("font-size", "16px");
+  for (const largeur of [390, 768, 1440]) {
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: largeur, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur + 1);
+    if (viewport) await page.setViewportSize(viewport);
+  }
   const navigation = page.getByRole('navigation', { name: 'Étapes du bail' });
   await expect(navigation.getByRole('button')).toHaveCount(7);
   const contrat = page.locator('#form-parcours-bail');
-  await contrat.locator('[name="date_debut"]').fill('2026-12-01');
+  await contrat.locator('[name="date_debut"]').fill(debut);
   await page.getByRole('button', { name: 'Enregistrer et continuer', exact: true }).click();
+  await expect(page).toHaveURL(/#etape-bail-2$/);
+  const cheminBail = new URL(page.url()).pathname;
+  // Le lien vu sur le brouillon ouvre le profil et y laisse un retour utilisable après rechargement.
+  await navigation.getByRole('button', { name: /Étape 01 Le bail/ }).click();
+  const profil = page.locator('[data-annonce-bail]').getByRole('listitem').filter({ hasText: 'Votre profil' });
+  await profil.getByRole('link').click();
+  await expect(page).toHaveURL(/\/profil\?retourBail=[0-9a-f-]+&retourEtape=1$/);
+  await page.reload();
+  const retour = page.getByRole('link', { name: 'Revenir au bail', exact: true });
+  await expect(retour).toHaveAttribute('href', `${cheminBail}#etape-bail-1`);
+  await retour.click();
+  await expect(page).toHaveURL(`${cheminBail}#etape-bail-1`);
+  await navigation.getByRole('button', { name: /Étape 07 Récapitulatif/ }).click();
+  const profilRecapitulatif = page.locator('#corrections-bail').getByRole('link', { name: /Adresse de votre profil/ });
+  await profilRecapitulatif.click();
+  await expect(retour).toHaveAttribute('href', `${cheminBail}#etape-bail-7`);
+  await retour.click();
+  await expect(page).toHaveURL(`${cheminBail}#etape-bail-7`);
+  await navigation.getByRole('button', { name: /Étape 02 Personnes/ }).click();
   await expect(page).toHaveURL(/#etape-bail-2$/);
   const personnes = page.getByRole('region', { name: 'Personnes', exact: true });
   await expect(personnes.locator('.bail-personnes-proprietaires')).toContainText('Moreau');
@@ -170,7 +199,7 @@ test('propriétaire : le bail reprend le lot et permet de créer puis retrouver 
   await navigation.getByRole('button', { name: /Étape 02 Personnes/ }).click();
   await expect(page.locator('.bail-personnes-locataires')).toContainText(nom);
   await navigation.getByRole('button', { name: /Étape 01 Le bail/ }).click();
-  await expect(page.locator('[name="date_debut"]:visible')).toHaveValue('2026-12-01');
+  await expect(page.locator('[name="date_debut"]:visible')).toHaveValue(debut);
   await navigation.getByRole('button', { name: /Étape 06 Clauses/ }).click();
   await expect(page.locator('#form-parcours-bail [name="encadrement_loyer"]')).toBeVisible();
   await navigation.getByRole('button', { name: /Étape 07 Récapitulatif/ }).click();
@@ -213,7 +242,7 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await db.query(`insert into public.persons (id, organization_id, nom, prenom, email) values
       ($1,$3,$4,'Inès',$5), ($2,$3,$6,'Marc',$7)`, [locataireId, garantId, ORG, `Coloc${suffixe}`, `coloc.${suffixe}@example.invalid`, `Garant${suffixe}`, `garant.${suffixe}@example.invalid`]);
     await db.query(`insert into public.baux (id, organization_id, lot_id, type, etat, chambre_id, locataire_principal, date_debut, loyer_hc, charges)
-      values ($1,$2,$3,'colocation','brouillon',$4,$5,'2026-12-01',450,50)`, [bailId, ORG, lotId, chambreId, locataireId]);
+      values ($1,$2,$3,'colocation','brouillon',$4,$5,(date_trunc('month', public.aujourdhui_paris()) + interval '1 month')::date,450,50)`, [bailId, ORG, lotId, chambreId, locataireId]);
     await db.query(`insert into public.bail_personnes (organization_id, bail_id, person_id, role, garant_de) values ($1,$2,$3,'garant',$4)`, [ORG, bailId, garantId, locataireId]);
     await page.goto(`/espace/${ORG}/personnes/${locataireId}`);
     await expect(page.locator('#rattachements')).toContainText(`E2E chambres ${suffixe} · Chambre bleue ${suffixe}`);

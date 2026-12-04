@@ -7,7 +7,7 @@ import { locationIntervention } from "./local/location-intervention";
 import { preparerEtPlanifierFuite } from "./local/fuite-trois-acteurs";
 import { pdfFictif } from './pdf-fictif';
 
-async function capturer(page: Page, info: TestInfo, nom: string) {
+async function capturer(page: Page, info: TestInfo, nom: string, dossier?: string) {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error("Le parcours de recette doit définir un format d’écran.");
   try {
@@ -19,7 +19,8 @@ async function capturer(page: Page, info: TestInfo, nom: string) {
       });
       await expect(page.getByText("Chargement de la page…", { exact: true }).filter({ visible: true })).toHaveCount(0);
       expect(await debordementHorizontal(page)).toBe(0);
-      await page.screenshot({ animations: "disabled", path: info.outputPath(`${nom}-${width}.png`), fullPage: true });
+      const fichier = `${nom}-${width}.png`;
+      await page.screenshot({ animations: "disabled", path: dossier ? `${dossier}/${fichier}` : info.outputPath(fichier), fullPage: true });
     }
   } finally {
     await page.setViewportSize(viewport);
@@ -218,7 +219,7 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       await expect(notes).not.toHaveAttribute("open", "");
       await notes.locator("summary").click();
       await expect(notes.getByRole("link").first()).toBeVisible();
-      await capturer(gerant, info, "interventions-a-noter");
+      await capturer(gerant, info, "m12-interventions-a-noter", "e2e/.audit");
     }
     const locataire=await browser.newContext({storageState:sessionLocataire,viewport:page.viewportSize()});
     try {

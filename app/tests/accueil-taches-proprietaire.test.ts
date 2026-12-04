@@ -67,7 +67,7 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
   });
 
   // Baux clôturés (30/11/2026) : les loyers du mois comptent aussi le terme d'un bail clôturé ; le reste d'un terme repris
-  // au décompte de départ reste dans « Reste dû », et l'accueil le nomme.
+  // au décompte de départ reste dans « Attendu » et sort du total à encaisser.
   it("nomme la part du reste dû reprise au décompte de départ, et seulement elle", async () => {
     m.rpc.mockImplementation(async (nom: string) => ({ error: null, data: nom === "quittancement_mois" ? [
       { lot_id: "lot", montant_du: 640, montant_couvert: 0, statut: "au_decompte" },
@@ -75,7 +75,7 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
       { lot_id: "lot", montant_du: 500, montant_couvert: 0, statut: "impaye" },
     ] : [] }));
     const texte = (await rendre()).replace(/[\u00a0\u202f]/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(texte).toContain("Attendu 1 332,00 € Reçu 192,00 € Reste dû 1 140,00 € Dont 640,00 € repris au décompte de départ");
+    expect(texte).toContain("Attendu 1 332,00 € Reçu 192,00 € À encaisser 500,00 € Repris au décompte de départ 640,00 €");
     m.rpc.mockImplementation(async (nom: string) => ({ error: null, data: nom === "quittancement_mois" ? [
       { lot_id: "lot", montant_du: 640, montant_couvert: 0, statut: "impaye" },
     ] : [] }));

@@ -117,4 +117,14 @@ describe("Le résumé propriétaire distingue le loyer reçu de l’avance", () 
     expect(rendre({ ...options, encaissementsIndisponibles: true })).not.toContain("Versé d’avance");
     expect(rendre({ ...options, decompteSortie: "finalise" })).not.toContain("Versé d’avance");
   });
+
+  it("une fois le décompte finalisé, sépare le montant repris de la somme à encaisser sur le bail", () => {
+    const html = rendre({ ...options, decompteSortie: "finalise", echeancier: [
+      { appel_id: "clos", periode: "2026-08-01", date_echeance: "2026-08-05", montant_du: 640, montant_couvert: 100, statut: "partiel" },
+    ] });
+    const texte = html.replace(/<[^>]+>|<!--.*?-->/g, " ").replace(/\s+/g, " ");
+    expect(texte).toContain("Attendu 640,00 € Reçu 100,00 € À encaisser 0,00 € Repris au décompte de départ 540,00 €");
+    expect(texte).not.toContain("Écart avant décompte");
+    expect(texte.match(/Repris au décompte de départ/g)).toHaveLength(2); // Total et terme, sans seconde étiquette sur le terme.
+  });
 });

@@ -9,7 +9,7 @@ import { modeSignatureDocument } from "@/lib/politique-signature";
 import type { Assemblage } from "./index";
 import { verifierCourrierDuBail } from "@/lib/rappels-loyers";
 import { aujourdhuiParis } from "@/lib/ged";
-import { loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
+import { chargesDuTermeEnCours, forfaitDuTermeEnCours, loyerDuTermeEnCours, type RevisionDuLoyer } from "@/lib/baux";
 import { deElide } from "@/lib/elision";
 import { echeanceReglementaire } from "@/lib/documents-bail";
 import { exigerJustificatifsRetenues } from "./decompte-restitution";
@@ -159,17 +159,24 @@ export async function assemblerComplementBail(code: typeof CODES_COMPLEMENTS_BAI
       // Seconde reprise du lot D2 : les révisions sont lues dans un ordre fixe (premier terme, puis date d'enregistrement,
       // puis date d'effet), le même que `revisions_de_mon_loyer_locataire` ; un bail en préavis qui finit avant le premier
       // terme révisé n'annonce rien (la date de fin est transmise).
-      const revisions = await lireLignes(supabase.from("revisions_loyer").select("ancien_loyer, nouveau_loyer, premier_terme").eq("organization_id", orgId).eq("bail_id", bailId).not("premier_terme", "is", null)
+      const revisions = await lireLignes(supabase.from("revisions_loyer").select("ancien_loyer, nouveau_loyer, premier_terme, ancien_forfait, nouveau_forfait").eq("organization_id", orgId).eq("bail_id", bailId).not("premier_terme", "is", null)
         .order("premier_terme").order("created_at").order("date_effet"));
       const duTerme = loyerDuTermeEnCours(ctx.bail.loyer_hc, revisions as unknown as RevisionDuLoyer[], aujourdhui, ctx.bail.date_fin);
+      const chargesEnCours = chargesDuTermeEnCours(ctx.bail.charges, ctx.bail.charges_mode ?? null, revisions as unknown as RevisionDuLoyer[], aujourdhui);
       const loyerAtteste = duTerme.aVenir
         ? `${montantInsecable(duTerme.loyer)} jusqu’au terme ${deElide(moisEnToutesLettres(duTerme.aVenir.dernierTermeAvant))}, ${montantInsecable(duTerme.aVenir.loyer)} à compter du terme ${deElide(moisEnToutesLettres(duTerme.aVenir.premierTerme))} (révision annuelle du loyer)`
-        : montantInsecable(ctx.bail.loyer_hc);
+        : montantInsecable(duTerme.loyer);
+      // Deuxième relecture de la M10 (03/12/2026) : le forfait révisé s'annonce comme le loyer révisé, avec son premier
+      // terme ; le document ne disait que le forfait en cours, et le lecteur le croyait inchangé après la révision.
+      const forfait = forfaitDuTermeEnCours(ctx.bail.charges, ctx.bail.charges_mode ?? null, revisions as unknown as RevisionDuLoyer[], aujourdhui, ctx.bail.date_fin);
+      const chargesAttestees = forfait.aVenir
+        ? `${montantInsecable(chargesEnCours)} (forfait) jusqu’au terme ${deElide(moisEnToutesLettres(forfait.aVenir.dernierTermeAvant))}, ${montantInsecable(forfait.aVenir.loyer)} à compter du terme ${deElide(moisEnToutesLettres(forfait.aVenir.premierTerme))} (révision annuelle du forfait)`
+        : `${montantInsecable(chargesEnCours)} (${ctx.bail.charges_mode === "forfait" ? "forfait" : "provisions"})`;
       contenu = `${section("Situation locative")}
         <p>${caf ? "Le" : "Le bailleur atteste que le"} locataire désigné est titulaire du contrat relatif aux locaux désignés, prenant effet le ${f.date(ctx.bail.date_debut)}.
         ${/* Phase 3 (C60, C61) : un bail en préavis a une fin connue ; l'attestation la dit (elle ne disait que la date d'effet). */
           ctx.bail.etat === "preavis" ? `Un congé est enregistré : le contrat prend fin le ${f.date(ctx.bail.date_fin, "date de fin du contrat (congé enregistré)")}.` : ""}
-        Loyer mensuel hors charges : ${loyerAtteste} ; charges mensuelles : ${montantInsecable(ctx.bail.charges)} (${ctx.bail.charges_mode === "forfait" ? "forfait" : "provisions"}).
+        Loyer mensuel hors charges : ${loyerAtteste} ; charges mensuelles : ${chargesAttestees}.
         ${ctx.chambre ? "Les montants concernent exclusivement la chambre et le droit d’usage des espaces partagés de ce contrat individuel." : ""}</p>
         <p>${caf ? "Caisse concernée" : "Destinataire"} : ${opt("destinataire","organisme ou destinataire")}${pointFinal(options.destinataire)}</p>
         <p>${caf ? "Ce récapitulatif reprend" : "Cette attestation décrit"} les conditions du bail ; les paiements effectifs sont justifiés par les quittances ou reçus.</p>`;

@@ -201,10 +201,12 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       expect(await fin(future)).toBeNull();
 
       // Sur un autre lot : une détention close aujourd'hui, remplacée dès demain ; la rouvrir ferait 120 %.
+      // « Demain » se compte en jour de Paris, comme la clôture : `current_date` (UTC dans la CI) tombait le même jour
+      // qu'elle entre minuit et 1 h à Paris, et la remplaçante faisait déjà 120 % (échec de la CI du 03/12, 23 h 13 UTC).
       const second = await creerLogement(org, "disponible", "Second logement fictif");
       const close = await detenir(second, 60);
       await cloreDetention(org, second.bien, second.lot, close);
-      const remplacante = await detenir(second, 60, "current_date + 1");
+      const remplacante = await detenir(second, 60, "public.aujourdhui_paris() + 1");
       expect(await rouvrirDetention(org, second.bien, second.lot, close)).toEqual({ erreur: "Réouverture impossible : la somme des quote-parts dépasserait 100 pourcents" });
       expect(await fin(close)).not.toBeNull();
       expect(await fin(remplacante)).toBeNull();

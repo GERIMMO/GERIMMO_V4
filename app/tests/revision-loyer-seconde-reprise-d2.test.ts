@@ -61,7 +61,9 @@ describe("constat 6 — un bail qui finit avant le premier terme révisé n'anno
     expect(readFileSync("src/lib/documents/modeles/catalogue-bail.ts", "utf8"))
       .toContain("loyerDuTermeEnCours(ctx.bail.loyer_hc, revisions as unknown as RevisionDuLoyer[], aujourdhui, ctx.bail.date_fin)");
     expect(readFileSync("src/app/attestation-loyer/[orgId]/page.tsx", "utf8")).toMatch(/aujourdhui,\n\s*\/\/[^\n]*\n\s*bail\?\.date_fin,\n\s*\);/);
-    expect(readFileSync("src/app/locataire/[orgId]/logement/page.tsx", "utf8")).toMatch(/aujourdhuiParis\(\),\n\s*\/\/[^\n]*\n\s*bail\.date_fin,\n\s*\);/);
+    const logement = readFileSync("src/app/locataire/[orgId]/logement/page.tsx", "utf8");
+    expect(logement).toContain("const jour = aujourdhuiParis();");
+    expect(logement).toMatch(/loyerDuTermeEnCours\(\s*bail.loyer_hc,\s*revisionsDuBail,\s*jour,\n\s*\/\/[^\n]*\n\s*bail\.date_fin,\n\s*\);/);
   });
 });
 

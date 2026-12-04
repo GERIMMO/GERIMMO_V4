@@ -73,7 +73,12 @@ describe("échéances : ce que dit chaque ligne", () => {
   });
 
   it("le module ne dépend d'aucune API serveur", () => {
-    expect(readFileSync("src/lib/echeances-agenda.ts", "utf8")).not.toMatch(/^import /m);
+    const agenda = readFileSync("src/lib/echeances-agenda.ts", "utf8");
+    const imports = agenda.match(/^import .*$/gm) ?? [];
+    expect(imports).toEqual(['import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";']);
+    expect(readFileSync("src/lib/libelle-decompte-depart.ts", "utf8").trim()).toMatch(
+      /^export const LIBELLE_REPRIS_AU_DECOMPTE = "[^"]+";$/,
+    );
   });
 });
 

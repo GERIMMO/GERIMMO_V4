@@ -38,5 +38,5 @@ export async function RecapitulatifParcoursBail({ orgId, lotId, bailId, bail, pe
     erreurLogement: logement.error || !lot || !bien ? "Les informations du logement et du bâtiment sont indisponibles." : undefined,
     erreurPersonnes: detentions.error || erreurPersonnes ? "Les personnes associées ne peuvent pas être vérifiées." : undefined,
   });
-  return <BilanBail orgId={orgId} rubriques={rubriques} pieces={pieces} lectureSeule={lectureSeule}>{documents}{signature}</BilanBail>;
+  return <BilanBail orgId={orgId} bailId={bailId} rubriques={rubriques} pieces={pieces} lectureSeule={lectureSeule}>{documents}{signature}</BilanBail>;
 }

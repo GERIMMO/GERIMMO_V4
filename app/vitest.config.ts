@@ -339,6 +339,33 @@ export const FICHIERS_EN_SERIE = [
   "tests/pilotage-dossiers.test.ts",
 ];
 
+// Les tests qui se désactivent déjà eux-mêmes sans base restent découverts. Ceux-ci exigent un service dès
+// l’import ou dans une préparation globale. La CI courante ne passe pas GERIMMO_TEST_HORIZON et les exécute tous.
+const servicesRequis = {
+  GERIMMO_AUTH_REEL_URL: ["tests/lot2-auth-reel.test.ts"],
+  POSTGREST_REEL_URL: ["tests/auto-relation-documents-postgrest.test.ts", "tests/rattachement-documents-agent-postgrest.test.ts"],
+  GERIMMO_PILOTE_DB: ["tests/lot3-notifications-base.test.ts"],
+  SUPABASE_DB_URL: [
+    "tests/abonnement-lecture-seule.test.ts",
+    "tests/abonnement-stripe.test.ts",
+    "tests/alertes-reports-integration.test.ts",
+    "tests/avantage-parrainage.test.ts",
+    "tests/embeds-ambigus.test.ts",
+    "tests/fiabilite-priorites-base.test.ts",
+    "tests/finalisation-courriels-base.test.ts",
+    "tests/grille-agence.test.ts",
+    "tests/lot2-acces-notifications-base.test.ts",
+    "tests/parrainage.test.ts",
+    "tests/perimetre-pilote-base.test.ts",
+    "tests/relance-paiement.test.ts",
+    "tests/reprise-courriels-base.test.ts",
+    "tests/session-supervision-artisan.test.ts",
+  ],
+};
+const servicesAbsents = process.env.GERIMMO_TEST_HORIZON === "1"
+  ? Object.entries(servicesRequis).flatMap(([service, fichiers]) => process.env[service] ? [] : fichiers)
+  : [];
+
 export default defineConfig({
   resolve: {
     // L'alias `@/` de tsconfig, pour que les tests importent le code applicatif
@@ -362,7 +389,7 @@ export default defineConfig({
         test: {
           name: "parallele",
           include: ["tests/**/*.test.ts"],
-          exclude: [...configDefaults.exclude, ...FICHIERS_EN_SERIE],
+          exclude: [...configDefaults.exclude, ...FICHIERS_EN_SERIE, ...servicesAbsents],
           sequence: { groupOrder: 1 },
         },
       },
@@ -371,6 +398,7 @@ export default defineConfig({
         test: {
           name: "serie",
           include: FICHIERS_EN_SERIE,
+          exclude: [...configDefaults.exclude, ...servicesAbsents],
           fileParallelism: false,
           sequence: { groupOrder: 2 },
         },

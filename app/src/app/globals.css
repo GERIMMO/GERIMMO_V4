@@ -3608,3 +3608,87 @@ h2 { font-size: 1.3125rem; }
   .loc-logement .ligne-info { align-items: flex-start; }
   .loc-logement .ligne-info > span:last-child { flex-basis: 100%; margin-left: 0; text-align: left; }
 }
+
+/* Sur les écrans prioritaires, les textes du parcours restent lisibles sans modifier la taille des titres. */
+.texte-lisible {
+  min-inline-size: 0;
+  font-size: 1rem;
+  overflow-wrap: break-word;
+}
+.texte-lisible :is(
+  .text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\],
+  .text-\[13\.5px\], .text-\[14px\], .text-\[15px\],
+  .puce, .ligne-info, .lien-discret, .dossier-nav a, .dossier-raccourcis a, .bail-etape-validee,
+  .public-page-intro p:not(.eyebrow, .public-essai), .offre-publique p:not(.offre-prix), .public-note,
+  label, input, select, textarea
+) {
+  font-size: 1rem;
+}
+.texte-lisible :is(
+  .dossier-chiffres span, .dossier-chiffres small, .dossier-chiffres a, .ligne-info small, .rang small,
+  .bouton-gerimmo:not(.bouton-gerimmo-icone), [role="tab"], .btn-or, .btn-secondaire,
+  .offre-publique th, .offre-prix small, .outil-lien-carte span span, .public-lien, .offres-choix button
+) {
+  font-size: 1rem;
+}
+/* Deuxième relecture de la M7 (03/12/2026) : à 200 % de zoom sur un téléphone (195 px), « Mensuel » et « Annuel » se
+   coupaient au milieu du mot ; sous 240 px, les deux boutons s'empilent sur toute la largeur. */
+@media (max-width: 240px) {
+  .texte-lisible .offres-choix { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+.texte-lisible :is(button, [role="tab"], [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a) {
+  min-block-size: 44px;
+}
+/* Les onglets gardent leur largeur minimale intrinsèque et se répartissent sur plusieurs lignes. */
+.texte-lisible :is(button, [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a):not([role="tab"]) {
+  min-inline-size: 44px;
+}
+.texte-lisible :is(button, [role="tab"], a.inline-flex, a.btn-secondaire, a.btn-or) {
+  white-space: normal;
+}
+
+@media (max-width: 860px) {
+  .texte-lisible .loc-grille { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Au zoom, cinq commandes de 44 px ne tiennent plus toujours sur une ligne. */
+@media (max-width: 240px) {
+  .texte-lisible .titre-ecran { flex-wrap: wrap; }
+  .texte-lisible .titre-ecran h1 { flex-basis: 100%; }
+  .loc-app:has(.texte-lisible) .loc-haut { position: relative; background: var(--carte); }
+  .loc-app:has(.texte-lisible) .menu-compte-bouton { min-inline-size: 44px; }
+  .texte-lisible .loc-detail-paiement > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .texte-lisible .loc-detail-paiement > div > dd { grid-column: 1; }
+  .texte-lisible :is(.barre-filtres, .finances-vues > nav) { grid-template-columns: minmax(0, 1fr); }
+  .texte-lisible .barre-filtres > label { grid-column: 1; min-inline-size: 0; }
+  .texte-lisible .barre-filtres input { max-inline-size: 100%; }
+  .texte-lisible #historique-loyers :is(.montant, .truncate) { white-space: normal; }
+  .texte-lisible #historique-loyers .rang { flex-wrap: wrap; }
+  .espace-proprietaire:has(.texte-lisible) .coquille-haut {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 6px;
+  }
+  .espace-proprietaire:has(.texte-lisible) .coquille-haut .recherche-ouvrir { grid-area: 2 / 1 / 3 / -1; }
+  .espace-proprietaire:has(.texte-lisible) .coquille-haut .menu-compte { grid-area: 1 / 2; }
+  .espace-proprietaire:has(.texte-lisible) .menu-compte-bouton { min-inline-size: 44px; }
+  html:has(.texte-lisible) .coquille-basse { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
+  html:has(.coquille-basse):has(.texte-lisible) { scroll-padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.coquille-basse):has(.texte-lisible) :is(.loc-corps, .coquille-corps) {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+  }
+  .site-public:has(.texte-lisible .offre-publique) .public-navigation-interieur {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding-block: 6px;
+  }
+  .site-public:has(.texte-lisible .offre-publique) .public-acces {
+    grid-area: 2 / 1 / 3 / -1;
+    margin-inline: 0;
+  }
+  .site-public:has(.texte-lisible .offre-publique) .public-menu-mobile { grid-area: 1 / 2; }
+  .site-public:has(.texte-lisible .offre-publique) .public-menu-mobile nav { grid-template-columns: minmax(0, 1fr); }
+  .texte-lisible .public-conteneur:has(.offre-publique) { width: calc(100% - 16px); }
+  .texte-lisible .offre-publique:has(#exemples-prelevement) { padding-inline: 6px; }
+}

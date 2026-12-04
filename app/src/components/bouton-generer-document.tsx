@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { actualiserControleGeneration } from "@/lib/documents/controle-generation";
 import { CompletudeBail } from "@/lib/suivi-enregistrement";
+import { ETAPE_RECAPITULATIF_BAIL } from "@/lib/retour-bail-personne";
 import { cibleChampBail } from "@/lib/documents/champs-bail-parcours";
 import { lienPourManquant } from "@/lib/documents/ou-renseigner";
 import { DOCUMENTS_ZOHO, type ModeleSignature } from "@/lib/politique-signature";
@@ -110,7 +111,7 @@ export function BoutonGenererDocument({
                 {(cible || completionSurPlace) && (
                   <>
                     {" "}
-                    <LienCompletion href={completionSurPlace ? cibleChampBail(m,orgId,racine).href : cible!.href} className="lien-discret">
+                    <LienCompletion href={completionSurPlace ? cibleChampBail(m, orgId, racine, { bailId: cibleId, etape: ETAPE_RECAPITULATIF_BAIL }).href : cible!.href} className="lien-discret">
                       {completionSurPlace ? "Compléter ici" : `renseigner (${cible!.ecran})`} →
                     </LienCompletion>
                   </>

@@ -85,6 +85,7 @@ import {
   type Retenue,
 } from "./formulaire-restitution";
 import { FormulaireDepot, type EncaissementDepot } from "./formulaire-depot";
+import { lireDocumentsDecompteDepart } from "@/lib/decomptes-depart";
 import { CarteConservationBail } from "./carte-conservation-bail";
 import { EchecLecture, PageEchecLecture } from "../../parc/echec-lecture";
 import { exigerUuids } from "@/lib/identifiants";
@@ -327,7 +328,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           .eq("bail_id", bailId),
         supabase
           .from("revisions_loyer")
-          .select("id, date_effet, date_echeance, date_demande, premier_terme, irl_trimestre, ancien_loyer, nouveau_loyer, irl_reference, irl_nouveau, irl_reference_trimestre")
+          .select("id, date_effet, date_echeance, date_demande, premier_terme, irl_trimestre, ancien_loyer, nouveau_loyer, irl_reference, irl_nouveau, irl_reference_trimestre, ancien_forfait, nouveau_forfait")
           .eq("bail_id", bailId)
           .order("date_effet", { ascending: false }),
         supabase
@@ -374,6 +375,9 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   const restitution = restitutionBrute as
     | (Restitution & { retenues?: (Retenue & { created_at: string })[] })
     | null;
+  const decompteDocumentId = !erreurRestitution && restitution?.statut === "finalise"
+    ? (await lireDocumentsDecompteDepart(supabase, orgId, [bailId])).get(bailId)
+    : undefined;
   const retenues: Retenue[] = [...(restitution?.retenues ?? [])].sort((a, b) =>
     a.created_at.localeCompare(b.created_at)
   );
@@ -1023,6 +1027,8 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               relances={(relances ?? []) as RelanceLigne[]}
               regularisations={(regularisations ?? []) as RegulLigne[]}
               chargesForfait={bail.charges_mode === "forfait"}
+              forfaitRevisable={bail.charges_mode === "forfait" && bail.charges != null && (bail.type === "meuble" || bail.type === "colocation")
+                && (bail.etat === "actif" || bail.etat === "preavis")}
               dateDebut={bail.date_debut}
               dateFin={bail.date_fin}
               loyersSuivisDepuis={moisEnClair(loyersSuivisDepuis)}
@@ -1030,6 +1036,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               copropriete={Boolean(premier(lot?.bien ?? null)?.copropriete)}
               aujourdhui={aujourdhuiParis()}
               decompteSortie={etatDecompteSortie(restitution, erreurRestitution)}
+              decompteDocumentId={decompteDocumentId}
               planApurement={planApurement.enCours ? { depuis: planApurement.depuis } : null}
             />
             <HistoriqueRecommandes orgId={orgId} bailId={bailId} />
@@ -1254,7 +1261,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   // Retour de la création d'une fiche dans « Personnes » : la personne à proposer à l'étape des personnes.
   const personneProposee = lirePersonneProposee(await props.searchParams);
   return (
-    <main className={`${styles.page} dossier-bail mx-auto w-full max-w-6xl space-y-[1.125rem] p-4 sm:p-7`}>
+    <main className={`${styles.page} dossier-bail mx-auto w-full max-w-6xl space-y-[1.125rem] p-4 sm:p-7 ${estProprietaire ? "texte-lisible" : ""}`}>
       <Link href={lot ? `${base}/parc/${lot.bien_id}/lots/${lot.id}` : `${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {lot?.nom ?? (estProprietaire ? "Biens & locations" : "Parc")}</Link>
       <header className={`${styles.entete}${assistantBailAffiche ? ` ${styles.enteteBrouillon}` : ""}`}>
         <span className={styles.icone}><FileText size={26} aria-hidden="true" /></span>
@@ -1353,6 +1360,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <p className="text-sm text-muted-foreground">La génération, la signature et l’activation restent réservées au propriétaire ou à son gestionnaire.</p>
         </section> },
         { id: "bail-suivi", titre: "Suivi", contenu: <SuiviBailLecture base={base} bailId={bailId}
+          decompteFinalise={!erreurRestitution && restitution?.statut === "finalise"} decompteDocumentId={decompteDocumentId}
           echeances={(echeancier ?? []) as LigneEcheance[]} encaissements={(encaissements ?? []) as Encaissement[]} edls={edls ?? []}
           indisponibles={{loyers: Boolean(erreurEcheancier), encaissements: Boolean(erreurEncaissements), edls: Boolean(erreurEdls)}}
           historique={<>
@@ -1386,7 +1394,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       ]} /> : bail.etat === "brouillon" ? <AssistantBail
         formulaire={<FormulaireParcoursBail lienChambres={lot?lienLotDepuisBail(orgId,lot.bien_id,bail.lot_id,bailId,"equipements",1,racineEspace(estProprietaire)):undefined} surfaceHabitable={lot?.surface_m2} orgId={orgId} bailId={bailId} defauts={bail} bailPrecedent={bailPrecedent} sorties={sorties} agence={agence} meuble={Boolean(lot?.meuble)} chambres={chambres ?? []} />}
         orgId={orgId} bailId={bailId} controleInitial={await verifierDossierBail(orgId, bailId)}
-        annonce={annonceBail && <AnnonceDossierBail orgId={orgId} pieces={annonceBail.pieces} activation={annonceBail.activation} locataireDesigne={Boolean(bail.locataire_principal)}
+        annonce={annonceBail && <AnnonceDossierBail orgId={orgId} bailId={bailId} pieces={annonceBail.pieces} activation={annonceBail.activation} locataireDesigne={Boolean(bail.locataire_principal)}
           meuble={bail.type === "meuble" || (bail.type === "colocation" && lot?.meuble === true)} />}
         contenus={[
           null,

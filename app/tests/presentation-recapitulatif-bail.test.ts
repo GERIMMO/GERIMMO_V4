@@ -105,6 +105,9 @@ describe("récapitulatif du contrat — audit #264", () => {
       ["Adresse de votre profil (en-tête du contrat)", "/espace/org/profil"],
       ["E-mail de votre profil (en-tête du contrat)", "/espace/org/profil"],
     ]);
+    const bailId = "6f1c1f3e-2a4b-4c5d-8e9f-0a1b2c3d4e5f";
+    const depuisLeBail = correctionsRecapBail(["adresse de l’organisation (profil)"], construire(), "org", "/espace", bailId);
+    expect(depuisLeBail[0].href).toBe(`/espace/org/profil?retourBail=${bailId}&retourEtape=7`);
   });
   it("CB-10 : la rubrique du contrat donne la durée du contrat et la fin de sa première période", () => {
     expect(dureeContratRecapBail({ type: "nu" }, false, ["SCI"])).toBe("6 ans, avec reconduction tacite");

@@ -120,7 +120,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     { data: vivantsBruts, error: erreurVivants },
     { data: closBruts, error: erreurClos, count: totalClosBrut },
     { data: donneesMembres, error: erreurMembres },
-    { data: aEvaluerBrut },
+    { data: aEvaluerBrut, error: erreurAEvaluer },
     { data: devisADeciderBruts, error: erreurDevisADecider },
     echangesNonLus,
   ] = await Promise.all([
@@ -132,7 +132,11 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
       // refermerait la sienne aussitôt. Le déclenchement est donc un ÉTAT
       // interrogeable : la file des interventions terminées que l'agence n'a
       // pas encore notées. Sans cet appel, la fonction n'aurait aucun écran.
-      supabase.rpc("interventions_a_evaluer", { p_org: orgId }),
+      lireToutEnReponse<{ intervention_id: string; incident_id: string; incident_numero: string; raison_sociale: string; lot_nom: string }>(
+        (debut, fin) => supabase.rpc("interventions_a_evaluer", { p_org: orgId }, { count: "exact" })
+          .order("terminee_le").order("intervention_id").range(debut, fin),
+        (intervention) => intervention.intervention_id,
+      ),
       // D19 (PRO2-13) : un devis reçu, encore valable et pas encore retenu, met
       // l'incident dans « À traiter » — l'e-mail seul ne suffisait pas.
       supabase.from("incident_devis").select("incident_id")
@@ -149,14 +153,10 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     ...((vivantsBruts ?? []) as unknown as Rang[]),
     ...((closBruts ?? []) as unknown as Rang[]),
   ].filter(i => !portefeuille || portefeuille.has(i.lot_id));
+  const incidentsParId = new Map(incidents.map(incident => [incident.id, incident]));
   const membres = (donneesMembres ?? []) as MembreGerant[];
-  const aEvaluer = ((aEvaluerBrut ?? []) as {
-    intervention_id: string;
-    incident_id: string;
-    incident_numero: string;
-    raison_sociale: string;
-    lot_nom: string;
-  }[]).filter(e => !portefeuille || incidents.some(i => i.id === e.incident_id));
+  // La fonction filtre déjà le portefeuille. Les dossiers clos hors de la liste récente restent à noter.
+  const aEvaluer = aEvaluerBrut ?? [];
   const emails = new Map(membres.map((m) => [m.account_id, m.email.split("@")[0]]));
 
   const enCours = incidents.filter((i) => i.etat !== "clos");
@@ -205,6 +205,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     erreurVivants && "les incidents en cours",
     erreurClos && "les incidents clos",
     erreurDevisADecider && "les devis reçus à décider",
+    erreurAEvaluer && "les interventions à noter",
     erreurMembres &&
       (estProprietaire ? "les membres de l'espace" : "les gestionnaires de l'agence"),
   ].filter((q): q is string => Boolean(q));
@@ -268,7 +269,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
           </summary>
           <ul className="space-y-2 pb-2 text-muted-foreground">
             {aEvaluer.map(i => {
-              const dossier = incidents.find(d => d.id === i.incident_id);
+              const dossier = incidentsParId.get(i.incident_id);
               const adresse = premier(dossier?.bien ?? null)?.address_line1 ?? premier(premier(dossier?.lot ?? null)?.bien ?? null)?.address_line1 ?? i.lot_nom;
               return <li key={i.intervention_id}>
                 <Link href={lien(vue, i.incident_id)} className="inline-flex min-h-11 items-center underline">

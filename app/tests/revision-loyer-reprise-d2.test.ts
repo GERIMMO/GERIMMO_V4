@@ -24,7 +24,7 @@ import { chargerContexteBail, type ContexteBail } from "@/lib/documents/modeles/
 import { assemblerComplementBail } from "@/lib/documents/modeles/catalogue-bail";
 import { assemblerRevisionIrl, construireRevisionIrl, type DonneesRevisionIrl } from "@/lib/documents/modeles/revision-irl";
 import { Fusion } from "@/lib/documents/gabarit";
-import { loyerDuTermeEnCours } from "@/lib/baux";
+import { chargesDuTermeEnCours, forfaitDuTermeEnCours, loyerDuTermeEnCours } from "@/lib/baux";
 import { contexte as fabriquerContexte } from "./fixtures/contexte-document";
 
 type Ligne = Record<string, unknown>;
@@ -144,6 +144,19 @@ describe("points 3 et 5 — la lettre reste exacte : demande antidatée, courrie
 describe("point 4 — le loyer affiché avant le premier terme révisé", () => {
   const revision = { ancien_loyer: 700, nouveau_loyer: 714, premier_terme: "2026-01-01" };
 
+  it("applique le forfait seulement à partir du premier terme et laisse la provision intacte", () => {
+    const revisions = [{ ...revision, ancien_forfait: "52.33", nouveau_forfait: "53.38" }];
+    expect(chargesDuTermeEnCours(53.38, "forfait", revisions, "2025-12-03")).toBe(52.33);
+    expect(chargesDuTermeEnCours(53.38, "forfait", revisions, "2026-01-01")).toBe(53.38);
+    expect(chargesDuTermeEnCours(53.38, "provision", revisions, "2025-12-03")).toBe(53.38);
+    expect(chargesDuTermeEnCours(75, "forfait", revisions, "2025-12-03")).toBe(75);
+    // L'annonce du forfait révisé, avec son premier terme ; aucune pour une provision ni une fois le terme commencé.
+    expect(forfaitDuTermeEnCours(53.38, "forfait", revisions, "2025-12-03")).toEqual({ loyer: 52.33, aVenir: { loyer: 53.38, premierTerme: "2026-01-01", dernierTermeAvant: "2025-12-01" } });
+    expect(forfaitDuTermeEnCours(53.38, "forfait", revisions, "2026-01-01")).toEqual({ loyer: 53.38, aVenir: null });
+    expect(forfaitDuTermeEnCours(53.38, "provision", revisions, "2025-12-03")).toEqual({ loyer: 53.38, aVenir: null });
+    expect(forfaitDuTermeEnCours(53.38, "forfait", revisions, "2025-12-03", "2025-12-31")).toEqual({ loyer: 52.33, aVenir: null });
+  });
+
   it("la fonction partagée : loyer du terme en cours, puis annonce du loyer révisé avec son terme", () => {
     // Révision enregistrée le 03/12/2025, premier terme janvier 2026 : en décembre, le loyer du terme en cours est 700 €.
     expect(loyerDuTermeEnCours(714, [revision], "2025-12-03")).toEqual({ loyer: 700, aVenir: { loyer: 714, premierTerme: "2026-01-01", dernierTermeAvant: "2025-12-01" } });
@@ -187,6 +200,32 @@ describe("point 4 — le loyer affiché avant le premier terme révisé", () => 
       le("2026-01-02");
       expect(await document(code, [revision])).toContain("Loyer mensuel hors charges : 714,00 € ; charges mensuelles :");
     });
+
+    it.each(["attestation_loyer", "attestation_caf"] as const)("%s : conserve le forfait de décembre avant la révision de janvier", async (code) => {
+      ctx.bail.charges_mode = "forfait";
+      ctx.bail.charges = 53.38;
+      const revisions = [{ ...revision, ancien_forfait: "52.33", nouveau_forfait: "53.38" }];
+      le("2025-12-03");
+      const decembre = await document(code, revisions);
+      expect(decembre).toContain("charges mensuelles : 52,33 € (forfait)");
+      // Deuxième relecture de la M10 : le forfait révisé est annoncé avec son premier terme, comme le loyer.
+      expect(decembre).toContain("charges mensuelles : 52,33 € (forfait) jusqu’au terme de décembre 2025, 53,38 € à compter du terme de janvier 2026 (révision annuelle du forfait).");
+      le("2026-01-02");
+      const janvier = await document(code, revisions);
+      expect(janvier).toContain("charges mensuelles : 53,38 € (forfait).");
+      expect(janvier).not.toContain("révision annuelle du forfait");
+    });
+
+    it.each(["attestation_loyer", "attestation_caf"] as const)("%s : un bail qui finit avant le premier terme révisé n'annonce pas le forfait révisé", async (code) => {
+      ctx.bail.charges_mode = "forfait";
+      ctx.bail.charges = 53.38;
+      ctx.bail.etat = "preavis";
+      ctx.bail.date_fin = "2025-12-31";
+      le("2025-12-03");
+      const texte = await document(code, [{ ...revision, ancien_forfait: "52.33", nouveau_forfait: "53.38" }]);
+      expect(texte).toContain("charges mensuelles : 52,33 € (forfait).");
+      expect(texte).not.toContain("53,38");
+    });
   });
 
   it("l'attestation du locataire et son espace lisent les révisions du bail et passent par la même fonction", () => {
@@ -194,11 +233,14 @@ describe("point 4 — le loyer affiché avant le premier terme révisé", () => 
       const code = readFileSync(page, "utf8");
       expect(code, page).toContain('supabase.rpc("revisions_de_mon_loyer_locataire", { p_org: orgId })');
       expect(code, page).toContain("loyerDuTermeEnCours(");
+      expect(code, page).toMatch(/const chargesEnCours = chargesDuTermeEnCours\([^;]+revisionsDuBail,/);
       expect(code, page).toContain("duTerme.aVenir &&");
     }
     // Le loyer affiché n'est plus lu directement sur le bail.
-    expect(readFileSync("src/app/attestation-loyer/[orgId]/page.tsx", "utf8")).toContain("Number(duTerme.loyer ?? 0) + Number(bail.charges ?? 0)");
-    expect(readFileSync("src/app/locataire/[orgId]/logement/page.tsx", "utf8")).toContain("{eur(Number(duTerme.loyer ?? 0))} + {eur(Number(bail.charges ?? 0))} de");
+    expect(readFileSync("src/app/attestation-loyer/[orgId]/page.tsx", "utf8")).toContain("Number(duTerme.loyer ?? 0) + Number(chargesEnCours ?? 0)");
+    expect(readFileSync("src/app/locataire/[orgId]/logement/page.tsx", "utf8")).toContain("{eur(Number(duTerme.loyer ?? 0))} + {eur(Number(chargesEnCours ?? 0))} de");
+    // Deuxième relecture de la M10 : « Mon logement » annonce aussi le forfait révisé avec son premier terme.
+    expect(readFileSync("src/app/locataire/[orgId]/logement/page.tsx", "utf8")).toMatch(/const forfaitAVenir = forfaitDuTermeEnCours\([^;]+bail\.date_fin\)\.aVenir;[\s\S]+data-forfait-a-venir/);
   });
 });
 

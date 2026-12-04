@@ -30,6 +30,7 @@ import { deElide } from "@/lib/elision";
 import { CONDITION_GEL_DPE, limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 import {
   STATUTS_APPEL_LOYER,
+  LIBELLE_REPRIS_AU_DECOMPTE,
   COULEURS_STATUT_APPEL_LOYER,
   datesRevisionIrl,
   dateLimiteRevision,
@@ -68,7 +69,8 @@ export const MODES_PAIEMENT: Record<string, string> = {
 };
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
-import { totalEncaissements, ventilerLoyers } from "@/lib/loyers-parc-mois";
+import { LienDecompteDepart } from "@/components/lien-decompte-depart";
+import { totalEncaissements, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 
 export type LigneEcheance = {
   prorata?: boolean;
@@ -143,6 +145,8 @@ export type Revision = {
   irl_nouveau: number;
   /** Reprise D2 : trimestre de l'indice de référence quand c'est celui de l'année précédente (révision d'une année non faite). */
   irl_reference_trimestre?: string | null;
+  ancien_forfait?: number | null;
+  nouveau_forfait?: number | null;
 };
 export type RelanceLigne = {
   id: string;
@@ -296,6 +300,7 @@ export function FormulaireLoyers({
   relances,
   regularisations,
   chargesForfait,
+  forfaitRevisable = false,
   dateDebut = null,
   dateFin = null,
   loyersSuivisDepuis = null,
@@ -303,6 +308,7 @@ export function FormulaireLoyers({
   copropriete = false,
   aujourdhui = aujourdhuiParis(),
   decompteSortie = "non_finalise",
+  decompteDocumentId,
   planApurement = null,
   avertissementDpe = null,
   cautionAuBail = false,
@@ -327,6 +333,7 @@ export function FormulaireLoyers({
   relances: RelanceLigne[];
   regularisations: RegulLigne[];
   chargesForfait: boolean;
+  forfaitRevisable?: boolean;
   dateDebut?: string | null;
   dateFin?: string | null;
   /** Date de bascule (20/11/2026) : premier mois suivi d'un bail repris en cours, déjà en clair (« novembre 2026 »). */
@@ -339,6 +346,7 @@ export function FormulaireLoyers({
   aujourdhui?: string;
   /** État du décompte de sortie du bail (D40) : « repris au décompte de sortie » ne se dit que s'il n'est pas finalisé. */
   decompteSortie?: EtatDecompteSortie;
+  decompteDocumentId?: string;
   /**
    * Phase 3, lot 44 (reprise, C65) : le plan d'apurement en cours du bail (actif ou en défaut), `depuis` étant le jour de son
    * activation ; null s'il n'y en a pas (ou s'il n'a pas pu être lu : l'action le relit et refuse alors d'enregistrer).
@@ -445,7 +453,10 @@ export function FormulaireLoyers({
     numeroTrimestreIrl(irlTrimestre) ??
     numeroTrimestreIrl([...revisions].sort((a, b) => a.date_effet.localeCompare(b.date_effet))[0]?.irl_trimestre);
 
-  const ventilation = !echeancierIndisponible && echeancier.length < 1000 ? ventilerLoyers(echeancier) : null;
+  const ventiler = (termes: readonly LigneEcheance[]) => decompteSortie === "finalise"
+    ? ventilerLoyersMensuels(termes.map(terme => ({ ...terme, statut: "au_decompte" })))
+    : ventilerLoyers(termes);
+  const ventilation = !echeancierIndisponible && echeancier.length < 1000 ? ventiler(echeancier) : null;
   const totalVerse = proprietaire && !encaissementsIndisponibles ? totalEncaissements(encaissements) : null;
   const avance = recouvrementOuvert && ventilation && totalVerse !== null
     ? (Math.round(totalVerse * 100) - Math.round(ventilation.attendu * 100)) / 100
@@ -468,8 +479,8 @@ export function FormulaireLoyers({
           nombre qui compte — le solde. Les trois prennent la forme des tuiles
           de la charte, et le solde porte sa couleur : rouge s'il reste dû,
           vert si le bail est à jour (relevé du 19/09). */}
-      {proprietaire ? (ventilation ? <div className="space-y-2">
-        <MontantsDuLoyer montants={ventilation} enDecompte={!recouvrementOuvert} />
+      {proprietaire || decompteSortie === "finalise" ? (ventilation ? <div className="space-y-2">
+        <MontantsDuLoyer montants={ventilation} enDecompte={!recouvrementOuvert} hrefDecompte={decompteDocumentId ? undefined : "#restitution"} />
         {avance > 0 && <p className="text-sm font-medium">Versé d’avance : {eur(avance)}</p>}
         <p className="text-xs text-muted-foreground">
           {echeancier.length} terme{echeancier.length > 1 ? "s" : ""} appelé{echeancier.length > 1 ? "s" : ""} sur ce bail.
@@ -499,7 +510,7 @@ export function FormulaireLoyers({
           <span className="eyebrow">{!recouvrementOuvert ? "Écart appels / encaissements" : solde < 0 ? "En avance" : "Reste dû"}</span>
           <span className="chiffre block">{eur(Math.abs(solde))}</span>
           <span className="block text-xs text-muted-foreground">
-            {!recouvrementOuvert ? (decompteSortie === "finalise" ? "Consulter le décompte de départ" : "Décompte à vérifier") : solde > 0
+            {!recouvrementOuvert ? "Décompte à vérifier" : solde > 0
               ? "à régler par le locataire"
               : solde < 0
                 ? "versé d'avance par le locataire"
@@ -606,10 +617,15 @@ export function FormulaireLoyers({
       </div>}
 
       {/* Échéancier */}
+      {decompteSortie === "finalise" && echeancier.some(l => l.montant_couvert < l.montant_du) && (
+        <LienDecompteDepart base={base} documentId={decompteDocumentId} />
+      )}
       {echeancier.length > 0 && (
         <ul className="echeancier">
           {echeancier.map((l) => {
-            const montants = proprietaire ? ventilerLoyers([l]) : null;
+            const montants = proprietaire || decompteSortie === "finalise" ? ventiler([l]) : null;
+            const repriseDejaAffichee = montants && "reprisAuDecompte" in montants
+              && typeof montants.reprisAuDecompte === "number" && montants.reprisAuDecompte > 0;
             return (
               <li
                 key={l.appel_id}
@@ -631,11 +647,9 @@ export function FormulaireLoyers({
                   </span>
                 </span>
                 {montants ? <div className="col-span-full min-w-0"><MontantsDuLoyer montants={montants} enDecompte={!recouvrementOuvert} /></div> : <span className="montant-terme">{eur(l.montant_du)}</span>}
-                <span
-                  className={`shrink-0 ${COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}
-                >
-                  {decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "Au décompte de départ" : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
-                </span>
+                {!repriseDejaAffichee && <span className={`max-w-full !whitespace-normal ${decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "puce puce-grise" : COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}>
+                  {decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? LIBELLE_REPRIS_AU_DECOMPTE : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
+                </span>}
                 {(() => {
                   const q = quittanceParAppel.get(l.appel_id);
                   return (
@@ -766,6 +780,7 @@ export function FormulaireLoyers({
                       dit seulement ce qui a servi au calcul. */}
                   {r.irl_reference_trimestre ? ` · calcul sur un an, avec l'indice du ${r.irl_reference_trimestre} (même trimestre, année précédente)` : ""}
                   {r.premier_terme ? ` · loyer révisé appliqué à partir du terme ${deElide(moisDuTerme(r.premier_terme))}` : ""}
+                  {r.ancien_forfait != null && r.nouveau_forfait != null ? ` · Forfait de charges : ${eur(r.ancien_forfait)} → ${eur(r.nouveau_forfait)}` : ""}
                   {/* Documents-0 : la lettre de révision (23) */}
                   <BoutonGenererDocument
                     orgId={orgId}
@@ -851,6 +866,15 @@ export function FormulaireLoyers({
               <Label htmlFor="irl-demande" className="text-sm">Demandée le</Label>
               <InputDateJour id="irl-demande" name="date_demande" className="h-9" valeurSoumise={etatRev.valeurs?.date_demande} surChangement={setDateDemandeSaisie} />
             </div>
+            {forfaitRevisable && (
+              <label className="flex min-h-11 w-full items-start gap-3 rounded-lg border border-border p-3 text-sm">
+                <input type="checkbox" name="confirmer_clause_forfait" value="oui" className="mt-0.5 size-4 shrink-0" defaultChecked={etatRev.valeurs?.confirmer_clause_forfait === "oui"} />
+                <span>
+                  Le bail signé prévoit aussi la révision du forfait de charges.
+                  <span className="mt-1 block text-muted-foreground">Si vous cochez cette case, le forfait sera révisé avec le loyer, avec le même indice et à partir du même terme.</span>
+                </span>
+              </label>
+            )}
             <BoutonEnvoi size="sm" variant="outline">
               Réviser le loyer
             </BoutonEnvoi>

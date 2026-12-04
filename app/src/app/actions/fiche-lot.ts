@@ -8,6 +8,7 @@ import { sansJargon } from "@/lib/erreurs";
 import { remettreRapportMensuel } from "@/lib/rapports-mensuels";
 import { verifierGerant } from "@/lib/ged-acces";
 import { lirePlansApurementEnCours } from "@/lib/rappels-loyers";
+import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { revalidatePath } from "next/cache";
 
 // Ce que la fenêtre du lot va chercher, et QUAND.
@@ -205,6 +206,7 @@ export async function chargerComptabiliteDuLot(
 export type TermeLocataire = {
   periode: string; date_echeance: string; montant_du: number; montant_couvert: number;
   statut: string; quittance_id: string | null;
+  bail_id?: string; decompte_document_id?: string;
 };
 
 /**
@@ -221,7 +223,7 @@ export async function chargerEcheancierLocataire(
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("mon_echeancier_locataire", { p_org: orgId });
   if (error) return { erreur: sansJargon(error.message) };
-  return { donnees: (data ?? []) as TermeLocataire[] };
+  return { donnees: await marquerDecomptesDepart(supabase, orgId, (data ?? []) as TermeLocataire[], true) };
 }
 
 /** Un barreau de l'échelle de relance — franchi quand `envoye_le` est posé. */

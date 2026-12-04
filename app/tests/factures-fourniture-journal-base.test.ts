@@ -148,6 +148,8 @@ describe.skipIf(!url)("facture fournisseur : paiement et journal atomiques", () 
     await session(autre);expect((await db.query("select document_id from public.mes_pieces_locataire($1) where document_id=$2",[org,reg.justificatif_document])).rows).toHaveLength(0);
   });
   it("refuse les données ou confirmations périmées sans document orphelin",async()=>{
+    // L'exercice fictif 2026 doit être encore ouvert. Le retour au point de sauvegarde restaure la vraie fonction.
+    await db.query("create or replace function public.aujourdhui_paris() returns date language sql stable set search_path = '' as $$ select date '2026-10-15' $$");
     await session(gerant);await repartitionLocataire();const d=await brouillon();
     await refus("select public.emettre_regularisation_fourniture($1,$2,(select empreinte from public.brouillons_regularisation_fourniture where id=$2),false,true,false,$3,'application/pdf',123,repeat('e',64))",[org,d,`${org}/decompte-test.pdf`],/Confirmez/);
     await refus("select public.emettre_regularisation_fourniture($1,$2,(select empreinte from public.brouillons_regularisation_fourniture where id=$2),true,false,false,$3,'application/pdf',123,repeat('e',64))",[org,d,`${org}/decompte-test.pdf`],/pas terminé/);

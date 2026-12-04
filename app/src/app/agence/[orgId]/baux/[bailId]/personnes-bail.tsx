@@ -291,7 +291,7 @@ export function PersonnesBail({ orgId, bailId, personnes, detentions, participan
     {proposition && !proposition.choix && <p role="status" className="text-sm text-muted-foreground" data-personne-proposee>
       La fiche de {proposition.nom} est créée. {proposition.role === "garant" ? "Choisissez d’abord le locataire : vous pourrez ensuite l’ajouter comme garant." : "Ce bail a déjà son locataire : choisissez « Changer de locataire » pour la retenir à sa place."}
     </p>}
-    <ProfilBailACompleter orgId={orgId}/>
+    <ProfilBailACompleter orgId={orgId} bailId={bailId}/>
     <section className="bail-personnes-section bail-personnes-proprietaires" aria-labelledby="titre-proprietaires-bail">
       <div className="bail-personnes-entete"><span className="bail-personnes-icone"><House size={19} /></span><div><h3 id="titre-proprietaires-bail">{detentions.length > 1 ? "Propriétaires · Indivision" : "Propriétaire"}</h3><p>{personneConnecteeId && proprietaires.includes(personneConnecteeId) ? "Votre fiche est reprise automatiquement depuis votre compte." : "La répartition est reprise du lot. Aucune nouvelle saisie n’est nécessaire."}</p></div></div>
       {detentions.map(d => carte(d.person_id, `${d.quote_part} %`, true))}

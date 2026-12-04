@@ -1,3 +1,5 @@
+import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";
+
 // Référentiels du bail et de ses objets liés — une seule source pour tous les
 // écrans (fiche bail, fiche lot, espace locataire, exports). Les états rendus
 // à l'écran passent par les puces charte v2, comme COULEURS_ETAT_LOT (lib/parc.ts).
@@ -50,10 +52,12 @@ export const ETATS_EDL: Record<string, string> = {
   brouillon: "En cours",
 };
 
+export { LIBELLE_REPRIS_AU_DECOMPTE };
+
 // Statuts d'un appel de loyer (échéancier agence et espace locataire)
 export const STATUTS_APPEL_LOYER: Record<string, string> = {
   paye: "Payé",
-  au_decompte: "Repris au décompte",
+  au_decompte: LIBELLE_REPRIS_AU_DECOMPTE,
   hors_engagement: "Échéance postérieure à la fin de solidarité enregistrée — à vérifier",
   solidarite_a_verifier: "Période à cheval sur la fin de solidarité — à vérifier",
   non_du: "Non dû",
@@ -356,7 +360,13 @@ export function indicePrecedentExige(
 // Les révisions doivent arriver rangées par premier terme puis par date d'enregistrement : c'est l'ordre que rend
 // `revisions_de_mon_loyer_locataire`, et celui que demande le dossier du bail. Le tri ci-dessous garde cet ordre à
 // premier terme égal.
-export type RevisionDuLoyer = { ancien_loyer: number | string; nouveau_loyer: number | string; premier_terme: string | null };
+export type RevisionDuLoyer = {
+  ancien_loyer: number | string;
+  nouveau_loyer: number | string;
+  premier_terme: string | null;
+  ancien_forfait?: number | string | null;
+  nouveau_forfait?: number | string | null;
+};
 export type LoyerDuTerme = {
   /** Le loyer hors charges du terme en cours. */
   loyer: number | null;
@@ -388,6 +398,34 @@ export function loyerDuTermeEnCours(
   const [a, m] = premierTerme.split("-").map(Number);
   const dernierTermeAvant = new Date(Date.UTC(a, m - 2, 1)).toISOString().slice(0, 10);
   return { loyer: Number(premiere.ancien_loyer), aVenir: { loyer, premierTerme, dernierTermeAvant } };
+}
+
+// Le forfait de charges révisé suit la même règle que le loyer : le forfait du terme en cours, puis l'annonce du forfait
+// révisé avec son premier terme (champ `loyer` = montant du forfait). Une provision n'est jamais révisée ici.
+export function forfaitDuTermeEnCours(
+  chargesDuBail: number | string | null,
+  mode: string | null,
+  revisions: RevisionDuLoyer[],
+  aujourdhui: string,
+  dateFin?: string | null,
+): LoyerDuTerme {
+  if (mode !== "forfait") return { loyer: chargesDuBail === null ? null : Number(chargesDuBail), aVenir: null };
+  const revisionsDuForfait = revisions.flatMap((revision) =>
+    revision.ancien_forfait == null || revision.nouveau_forfait == null ? [] : [{
+      ancien_loyer: revision.ancien_forfait,
+      nouveau_loyer: revision.nouveau_forfait,
+      premier_terme: revision.premier_terme,
+    }]);
+  return loyerDuTermeEnCours(chargesDuBail, revisionsDuForfait, aujourdhui, dateFin);
+}
+
+export function chargesDuTermeEnCours(
+  chargesDuBail: number | string | null,
+  mode: string | null,
+  revisions: RevisionDuLoyer[],
+  aujourdhui: string,
+): number | null {
+  return forfaitDuTermeEnCours(chargesDuBail, mode, revisions, aujourdhui).loyer;
 }
 
 // Numéro (1 à 4) du trimestre IRL lu dans un libellé libre : « T2 2026 »,

@@ -125,7 +125,7 @@ export function FormulaireConnexion() {
   }
 
   return (
-    <Card>
+    <Card className="min-h-[29.5rem]">
       <CardContent className="pt-6">
         {message && (
           <p

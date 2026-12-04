@@ -65,7 +65,7 @@ type RangCommun = {
 // geste : un lien vers l'écran qui résout (bail, rapport, alerte incident) ou
 // la pop-up « Traiter » ouverte sur place (les autres alertes).
 export type ActionDuJour =
-  | (RangCommun & { source: "bail"; href: string; type?: undefined; alerte?: undefined })
+  | (RangCommun & { source: "bail"; href: string; bailClotureId?: string; type?: undefined; alerte?: undefined })
   | (RangCommun & { source: "rapport"; href: string; type?: undefined; alerte?: undefined })
   | (RangCommun & {
       source: "alerte";
@@ -178,7 +178,8 @@ export function regrouperActionsDuJour({
   const surLesBaux: ActionSurBail[] = attendues.map((a) => ({
     cle: a.cle,
     source: "bail",
-    nature: a.critique ? "Bail bloqué" : "Sur un bail",
+    nature: a.bailClotureId ? "Bail clôturé" : a.critique ? "Bail bloqué" : "Sur un bail",
+    ...(a.bailClotureId ? { bailClotureId: a.bailClotureId } : {}),
     criticite: a.critique ? "critique" : "normale",
     titre: a.titre,
     detail: a.detail,

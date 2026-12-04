@@ -6,7 +6,7 @@ import { CONSEILS_LOCATAIRE_VALIDES } from "@/lib/conseils-locataire";
 import { PersonnesBail, type PersonneBail, type DetentionBail, type ParticipantBail } from "./personnes-bail";
 import { racineEspace } from "@/lib/racine-espace";
 import { estBailleurSociete } from "@/lib/qualite-bailleur";
-import { ETAPE_PERSONNES_BAIL, lienCreationPersonneDepuisBail, type RolePersonneBail } from "@/lib/retour-bail-personne";
+import { ETAPE_PERSONNES_BAIL, joindreRetourBail, lienCreationPersonneDepuisBail, type RolePersonneBail } from "@/lib/retour-bail-personne";
 
 export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, colocation, epouxPacs = false, proposee = null, locataireEnPlace = false }: {
   orgId: string; bailId: string; lotId: string; principalId: string | null; colocation: boolean;
@@ -51,7 +51,7 @@ export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, co
     return <RepresentantBail key={s.id} org={orgId} bail={bailId} societe={{id:s.id,libelle:s.nom}} actuel={pouvoir.data??undefined}
       personnes={candidats.filter(p => p.prenom?.trim()).map(p => ({id:p.id,libelle:`${p.prenom} ${p.nom}`}))}
       personnesSansPrenom={candidats.filter(p => !p.prenom?.trim()).map(p => ({id:p.id,libelle:p.nom}))}
-      pieces={(pieces.data??[]).map(p=>({id:p.id,libelle:p.titre??"PDF"}))} fiche={`${racineEspace(estProprietaire)}/${orgId}/personnes/${s.id}#pieces`}/>;
+      pieces={(pieces.data??[]).map(p=>({id:p.id,libelle:p.titre??"PDF"}))} fiche={joindreRetourBail(`${racineEspace(estProprietaire)}/${orgId}/personnes/${s.id}#pieces`, bailId)}/>;
   }));
   return <><PersonnesBail orgId={orgId} bailId={bailId} personnes={personnes} detentions={(detentions.data as DetentionBail[]).map(d => ({ ...d, quote_part: Number(d.quote_part) }))}
     participants={participants.data as ParticipantBail[]} principalId={principalId} personneConnecteeId={moi} colocation={colocation} epouxPacs={epouxPacs} proprietairesHref={lienLotDepuisBail(orgId, lot.data.bien_id, lotId, bailId, "proprietaires", 2, racineEspace(estProprietaire))}

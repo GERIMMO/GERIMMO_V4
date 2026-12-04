@@ -146,7 +146,7 @@ export default async function PageDemandesLocataire(
   }
 
   return (
-    <div className="space-y-4">
+    <div className="texte-lisible space-y-4">
       {/* 24/09 : le bouton « Signaler un problème » passe dans l'en-tête, à
           droite de la mention (titre + mention + action) ; la carte « Un
           souci dans le logement ? » qui ne servait qu'à le porter repoussait

@@ -48,8 +48,7 @@ describe("SP-02 — la tranche jeune de Visale va jusqu'à 30 ans inclus", () =>
     expect(verdict(29)).toMatchObject({ statut: "possible", eligible: true, motifs: [] });
     // Le cas limite : à 30 ans, aucune situation n'est demandée, la situation « Autre » ne l'exclut pas.
     expect(verdict(30)).toMatchObject({ statut: "possible", eligible: true, motifs: [] });
-    expect(verdict(31).statut).toBe("exclue");
-    expect(verdict(31).motifs[0]).toMatch(/^Au-delà de 30 ans,/);
+    expect(verdict(31)).toMatchObject({ statut: "a-verifier", eligible: false });
   });
 
   it("à 30 ans, la situation n'est pas demandée ; à 31 ans, elle l'est", () => {
@@ -59,19 +58,36 @@ describe("SP-02 — la tranche jeune de Visale va jusqu'à 30 ans inclus", () =>
 
   it("le motif de revenu au plus égal à 1 710 € vise le salarié du privé (service-public.gouv.fr, A17759 et F33453)", () => {
     expect(SITUATIONS_TRENTE_PLUS.find((s) => s.valeur === "revenu-modeste")?.libelle).toBe(
-      "Salarié du privé dont le salaire ne dépasse pas 1 710 € net par mois",
+      "Salarié du privé (y compris agricole), jusqu’à 1 710 € nets par mois",
     );
-    const motif = evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "autre", etudiantSansRevenus: false, loyerCc: 600 }).motifs[0];
-    expect(motif).toContain("aux salariés du privé dont le salaire ne dépasse pas 1 710 € net par mois");
-    expect(motif).not.toMatch(/À partir de 30 ans|30 ans ou plus/);
+    expect(SITUATIONS_TRENTE_PLUS.find((s) => s.valeur === "salarie-recent")?.libelle).toContain("hors CDI confirmé");
   });
 });
 
 describe("éligibilité Visale", () => {
-  it("plus de 30 ans, situation « Autre » : Visale est exclue", () => {
+  it("plus de 30 ans, autre situation : la vérification officielle reste nécessaire", () => {
     const r = evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "autre", etudiantSansRevenus: false, loyerCc: 600 });
-    expect(r.eligible).toBe(false);
-    expect(r.motifs[0]).toMatch(/30 ans/);
+    expect(r).toMatchObject({ statut: "a-verifier", eligible: false, manque: [] });
+  });
+
+  it.each(["autre", "intermediation"] as const)("écarte un loyer au-dessus du plafond même pour la situation %s", (situation) => {
+    const entree = { zone: "reste", tranche: "plus-de-30", situation, etudiantSansRevenus: false } as const;
+    expect(evaluerVisale({ ...entree, loyerCc: 1365 })).toMatchObject({ statut: "a-verifier", eligible: false });
+    const horsPlafond = evaluerVisale({ ...entree, loyerCc: 2500 });
+    expect(horsPlafond).toMatchObject({ statut: "exclue", eligible: false, plafond: 1365 });
+    expect(horsPlafond.motifs[0]).toContain("dépasse le plafond");
+  });
+
+  it("nomme le bail mobilité et laisse vérifier les conditions propres à l'organisme d'intermédiation", () => {
+    expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "bail-mobilite", libelle: "Bail mobilité prévu avec ce locataire" });
+    expect(SITUATIONS_TRENTE_PLUS).toContainEqual({ valeur: "intermediation", libelle: "Logé par un organisme d’intermédiation locative" });
+  });
+
+  it.each(["bail-mobilite", "promesse-embauche", "saisonnier"] as const)("plus de 30 ans : la voie %s est proposée, avec le plafond inchangé", (situation) => {
+    expect(SITUATIONS_TRENTE_PLUS.some(s => s.valeur === situation)).toBe(true);
+    const entree = { zone: "reste", tranche: "plus-de-30", situation, etudiantSansRevenus: false } as const;
+    expect(evaluerVisale({ ...entree, loyerCc: 600 })).toMatchObject({ statut: "possible", plafond: 1365 });
+    expect(evaluerVisale({ ...entree, loyerCc: 1400 })).toMatchObject({ statut: "exclue", eligible: false });
   });
 
   it("30 ans ou moins, 2 500 € en Île-de-France : exclue par le plafond de 1 940 €", () => {
@@ -108,7 +124,7 @@ describe("éligibilité Visale", () => {
       manque: [],
     });
     expect(evaluerVisale({ zone: "reste", tranche: "plus-de-30", situation: "autre", etudiantSansRevenus: false, loyerCc: 600 })).toMatchObject({
-      statut: "exclue",
+      statut: "a-verifier",
       eligible: false,
       manque: [],
     });

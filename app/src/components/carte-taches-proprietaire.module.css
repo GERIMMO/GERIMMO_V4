@@ -40,4 +40,23 @@
   .geste { margin-left: 40px; max-width: 100%; text-align: left; }
 }
 
+@media (max-width: 240px) {
+  .entete h2 { flex-wrap: wrap; min-width: 0; }
+  .compteur { min-width: 0; }
+}
+
 .contenu small[data-en-retard="true"] { color:var(--destructive-soft-foreground); }
+
+/* Deuxième relecture de la M7 (03/12/2026) : dans un écran « texte-lisible » (accueil du propriétaire), aucun texte de la
+   carte sous 16 px ; les titres gardent leur taille. */
+:global(.texte-lisible) .compteur,
+:global(.texte-lisible) .entete a,
+:global(.texte-lisible) .colocations,
+:global(.texte-lisible) .contenu b,
+:global(.texte-lisible) .contenu small,
+:global(.texte-lisible) .geste,
+:global(.texte-lisible) .lots a,
+:global(.texte-lisible) .lots small,
+:global(.texte-lisible) .suite > summary,
+:global(.texte-lisible) .calme,
+:global(.texte-lisible) .incomplet { font-size: 1rem; }

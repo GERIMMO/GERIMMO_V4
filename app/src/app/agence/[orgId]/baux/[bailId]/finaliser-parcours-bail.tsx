@@ -4,6 +4,7 @@ import { useContext, useId, useState, useTransition, type ReactNode } from "reac
 import { Eye, FileText, ClipboardCheck, ArrowUp } from "lucide-react";
 import { genererDocument, type EtatGeneration } from "@/app/actions/documents-generes";
 import type { CodeModele } from "@/lib/documents/modeles";
+import { ETAPE_RECAPITULATIF_BAIL } from "@/lib/retour-bail-personne";
 import { cibleChampBail } from "@/lib/documents/champs-bail-parcours";
 import { EtapeComplementsBail } from "@/lib/etape-complements-bail";
 import { CompletudeBail } from "@/lib/suivi-enregistrement";
@@ -34,15 +35,15 @@ function ApercuPdf({ fichier, titre, libelle }: { fichier: string; titre: string
   </>;
 }
 
-export function PointsManquantsFinalisation({ manquants, manquantsRecap, recapitulatifStructure, orgId, racine }: {
-  manquants: string[]; manquantsRecap: string[]; recapitulatifStructure: boolean; orgId: string; racine: string;
+export function PointsManquantsFinalisation({ manquants, manquantsRecap, recapitulatifStructure, orgId, racine, bailId }: {
+  manquants: string[]; manquantsRecap: string[]; recapitulatifStructure: boolean; orgId: string; racine: string; bailId: string;
 }) {
   // Le bilan ne connaît pas encore les nouveaux champs signalés par la génération.
   const aAfficher = [...new Set(manquants)].filter(m => !recapitulatifStructure || !manquantsRecap.includes(m));
   if (!aAfficher.length) return null;
   return <div className={styles.manquants}>
     <h4>{recapitulatifStructure ? "Autres informations à compléter" : "À compléter avant le PDF"} · {aAfficher.length}</h4>
-    <ul>{aAfficher.map(m => <li key={m}><a href={cibleChampBail(m, orgId, racine).href}>{m}<span aria-hidden="true">→</span></a></li>)}</ul>
+    <ul>{aAfficher.map(m => <li key={m}><a href={cibleChampBail(m, orgId, racine, { bailId, etape: ETAPE_RECAPITULATIF_BAIL }).href}>{m}<span aria-hidden="true">→</span></a></li>)}</ul>
   </div>;
 }
 
@@ -116,7 +117,7 @@ export function FinaliserParcoursBail({ orgId, bailId, code, edlId, edlSigne = f
       {/* Décision du 24/11/2026 (Q11). Seul le propriétaire direct a la signature électronique du bail : c'est à lui qu'on
           annonce les deux voies, dans l'ordre où l'écran les présente (l'agence ne lit rien de plus qu'avant). */}
       {!documentSigne && proprietaireDirect && !lectureSeule && phraseVoies && <span data-ordre-signatures={voieBail}> {phraseVoies}</span>}</p></header>
-    {!documentSigne && <PointsManquantsFinalisation manquants={manquants} manquantsRecap={controle?.manquants ?? []} recapitulatifStructure={recapitulatifStructure} orgId={orgId} racine={racine}/>}
+    {!documentSigne && <PointsManquantsFinalisation manquants={manquants} manquantsRecap={controle?.manquants ?? []} recapitulatifStructure={recapitulatifStructure} orgId={orgId} racine={racine} bailId={bailId}/>}
     <div className={styles.documents}>
       <section className={styles.carte} aria-labelledby={`${titreId}-contrat`}>
         <header><FileText size={20} aria-hidden="true"/><h4 id={`${titreId}-contrat`}>Contrat de location</h4><span className={styles.statut} data-attention={(controleBloquant && !documentSigne) || perime || undefined}>{statut}</span></header>

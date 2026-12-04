@@ -366,3 +366,10 @@ mot pour mot :
   Fait le 03/12 : rapports copiés à l'identique dans un document Claude privé du dirigeant ; #407, #386 et #388 fermées
   sans fusion ; retrait préparé sur la branche de Claude, à fusionner sur l'ordre du dirigeant. Point 4 : démarche du
   dirigeant.
+- **PR #410, 03/12**, texte reçu mot pour mot : « Ouvre une PR et fusionne-la ». Fusionnée (`533a954f`) après le
+  contrôle vert de la tête `f871b4b3` ; documents seuls, sans migration ni publication.
+- **12 PR de Codex (M1 à M12), 03/12**, texte reçu mot pour mot : « Ouvre une pr, fusionne et publie tout ce que t'as à
+  publier », en réponse à la recommandation de Claude : réunir les 12 têtes relues (#397 à #406, #408, #409) et les cinq
+  corrections mineures de la deuxième relecture dans une seule PR, puis fermer les 12 PR de Codex comme incluses.
+  « Publie » couvre les trois migrations `20261203123000`, `20261203124000` et `20261203132000`. La #408 change la
+  vitrine (tarifs, lisibilité) : la maquette que Codex disait « à valider » part avec cet ordre.

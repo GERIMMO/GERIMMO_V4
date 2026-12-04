@@ -92,7 +92,7 @@ export default async function PageAlertes(
         .limit(FERMEES_AFFICHEES),
       supabase.rpc("org_membres_gerants", { org: orgId }),
       estProprietaire && !traverseeLectureSeule
-        ? chargerVerificationsProprietaire(supabase, orgId, { userId: user.id, portefeuille })
+        ? chargerVerificationsProprietaire(supabase, orgId, { userId: user.id, portefeuille, avecPaliers: true })
         : chargerActionsDuJour(supabase, orgId, { userId: user.id, portefeuille, racine: racineEspace(estProprietaire) })
           .then(lecture => ({ ...lecture, verifications: null, lectureLoyers: null })),
     ]);
@@ -238,7 +238,10 @@ export default async function PageAlertes(
           de bord, eux, tenaient dans leurs 390 px. */}
       <div className={`grid gap-4 ${traverseeLectureSeule || estProprietaire ? "" : "md:grid-cols-[1fr_20rem]"}`}>
         <div className="min-w-0 space-y-4">
-          {estProprietaire && !traverseeLectureSeule && verifications && <RappelsLoyers supabase={supabase} orgId={orgId} lectureSeule={traverseeLectureSeule} dansFenetre={false} />}
+          {estProprietaire && !traverseeLectureSeule && verifications && <RappelsLoyers
+            supabase={supabase} orgId={orgId} lectureSeule={traverseeLectureSeule} dansFenetre={false}
+            rappelsLus={lectureLoyers?.error ? undefined : verifications.rappels}
+          />}
           {/* CE QUE LA PASTILLE COMPTE SE TROUVE ICI (24/09). « Alertes · 2 »
               dans la barre, un seul rang sur cette page : le compte
               additionnait les baux bloqués et les rapports à valider, que

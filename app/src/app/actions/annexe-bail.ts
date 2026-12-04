@@ -59,7 +59,9 @@ export async function deposerNoticeBail(orgId:string,bailId:string,_etat:EtatBai
   if(existant&&existant.type===TYPE_GED_NOTICE_DEPOSEE&&!existant.purged_at){documentId=existant.id;succes="Cette notice est déjà dans vos documents : elle a été rattachée à ce bail, sans copie supplémentaire.";}
  }
  if(!documentId)return {erreur:depot.erreur??"La notice n’a pas pu être déposée."};
- const {error:lien}=await supabase.from("document_liens").upsert({organization_id:orgId,document_id:documentId,entite:"bail",entite_id:bailId},{onConflict:"document_id,entite,entite_id",ignoreDuplicates:true});
+ const {error:lien}=await supabase.rpc("rattacher_liens_ged", {
+  p_org: orgId, p_document: documentId, p_liens: [{entite: "bail", entite_id: bailId}],
+ });
  revalidatePath(`/agence/${orgId}/documents`);
  revalidatePath(`/agence/${orgId}/baux/${bailId}`);
  revalidatePath(`/espace/${orgId}/documents`);

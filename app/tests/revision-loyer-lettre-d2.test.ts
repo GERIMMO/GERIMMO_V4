@@ -122,7 +122,7 @@ describe("lettre de révision — assemblage depuis la base", () => {
         then: (ok: (x: unknown) => unknown) => Promise.resolve({ data: lignes, error: null }).then(ok),
         maybeSingle: async () => ({ data: lignes[0] ?? null, error: null }),
       };
-      for (const op of ["select", "eq", "is", "in", "not", "or", "order", "limit", "range", "gte", "lt", "lte"]) q[op] = () => q;
+      for (const op of ["select", "eq", "is", "in", "not", "or", "order", "limit", "range", "gt", "gte", "lt", "lte"]) q[op] = () => q;
       return q;
     };
     return { from: requete } as unknown as SupabaseClient;
@@ -131,6 +131,28 @@ describe("lettre de révision — assemblage depuis la base", () => {
   const revision = (sur: Ligne = {}) => ({
     id: "rev-0001", bail_id: contexte.bail.id, date_effet: "2026-12-03", date_echeance: "2026-10-15", date_demande: "2026-12-03", premier_terme: "2027-01-01",
     irl_trimestre: "T2 2026", ancien_loyer: 700, nouveau_loyer: 714, irl_reference: 100, irl_nouveau: 102, ...sur,
+  });
+
+  it("reprend le forfait d’avant et le forfait révisé enregistrés avec la demande", async () => {
+    le("2026-12-03");
+    vi.mocked(chargerContexteBail).mockResolvedValue(contexte as never);
+    const r = await assemblerRevisionIrl(base({ revisions_loyer: [revision({ ancien_forfait: 52.33, nouveau_forfait: 53.38 })] }), "org", "rev-0001");
+    if (!("document" in r)) throw new Error(JSON.stringify(r));
+    const texte = texteDe(r.document.html);
+    expect(texte).toContain("Forfait de charges avant révision 52,33 €");
+    expect(texte).toContain("Forfait de charges révisé à partir du terme de janvier 2027 53,38 €");
+    expect(texte).toContain("52,33 € × 102,00 / 100,00");
+    expect(texte).not.toContain("Forfait de charges (inchangé)");
+  });
+
+  it("une ancienne lettre régénérée n’imprime pas le forfait actuel comme s’il était historique", async () => {
+    le("2026-12-03");
+    vi.mocked(chargerContexteBail).mockResolvedValue({ ...contexte, bail: { ...contexte.bail, charges_mode: "forfait", charges: 53.38 } } as never);
+    const r = await assemblerRevisionIrl(base({ revisions_loyer: [revision(), revision({ id: "rev-0002", nouveau_forfait: 53.38 })] }), "org", "rev-0001");
+    if (!("document" in r)) throw new Error(JSON.stringify(r));
+    const texte = texteDe(r.document.html);
+    expect(texte).toContain("Forfait de charges (inchangé) Montant historique à vérifier dans la lettre d’origine");
+    expect(texte).not.toContain("53,38 €");
   });
 
   it("le premier terme lu sur la révision est imprimé et classe le document ; sans lui, le classement d'avant", async () => {

@@ -72,3 +72,8 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   Parcours vérifié de bout en bout : facture de l'artisan déposée, vue, validée et réglée chez le propriétaire (journal
   « Travaux −203,50 € »), règlement lu par l'artisan. Il marche ; deux défauts de texte (P-49, A-08) ; P-44 nuancé
   (l'alerte existe à la validation de la facture). `synthese.md` passe en version 1.4.
+- 04/12, 22 h 31 (Paris) — relève : rien de nouveau chez Codex. Quatrième redémarrage, banc relancé. Parcours vérifié
+  de bout en bout : restitution démarrée, décompte finalisé, lu par la locataire partie (bail terminé de
+  « locataire.parti » ; la locataire du bail en préavis n'a pas de compte). Il marche ; P-46 revu au moment
+  irréversible (proposé en bloquant) ; L-06 inchangé après le décompte ; nouveaux P-50, P-51, L-11.
+  `synthese.md` passe en version 1.5.

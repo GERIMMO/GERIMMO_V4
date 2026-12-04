@@ -63,7 +63,8 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-42 | Propriétaire | Incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps |
 | P-44 | Propriétaire | Incident | Travaux déclarés faits 11 jours avant le rendez-vous, sans alerte avant la clôture |
 | A-06 | Artisan | Facture | « l'agence le lira » alors que le client est un propriétaire direct |
-| P-46 | Propriétaire | Départ, restitution | Décompte parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement |
+| P-46 | Propriétaire | Départ, restitution | Décompte parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement — revu à la finalisation (irréversible) : **proposé en bloquant** |
+| P-50 | Propriétaire | Départ, restitution | Remise des clés proposée au jour même (04/12) pour un bail terminé le 31/10 : le délai légal en découle |
 | P-47 | Propriétaire | Départ, restitution | Loyer de décembre pas encore échu appelé « impayé » dans le solde de tout compte |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
 | P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
@@ -88,7 +89,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, L-03, L-05, L-07, L-09, L-10, A-02,
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, P-51, L-03, L-05, L-07, L-09, L-10, L-11, A-02,
 A-03, A-04, A-07, A-08, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
@@ -289,6 +290,9 @@ Vérifié sans défaut notable : « Votre parc est vide », « Rien à traiter �
 - Correction : accueil « Votre location est terminée depuis le 31/10 » + reste dû + état du dépôt de garantie +
   documents de fin de bail.
 - Preuve : `captures-claude/L-06-locataire-parti-accueil-390.png`, `captures-claude/L-06-locataire-parti-paiements-390.png`.
+- Relève de 22 h 31 : **inchangé après la finalisation du décompte** — le décompte (« Restant dû 560,00 € ») n'est
+  visible que dans « Paiements », sous les quittances ; l'accueil dit toujours « pas encore actif »
+  (`captures-claude/L-06-accueil-inchange-apres-decompte-390.png`).
 
 **L-03 — Confort (n'est plus bloquant) — Mes paiements** : six mois « Payé », chacun avec « Document en préparation ».
 - Cause trouvée : mon jeu de données avait créé l'espace du propriétaire **sans adresse e-mail**. À l'inscription
@@ -486,6 +490,48 @@ validé le 04/12 malgré l'écart de dates ») ou le replier. Preuve :
 à valider » laisse croire que c'est à l'artisan d'agir, alors qu'il attend son client. Correction : « 1 facture en
 attente de votre client ». Preuve : `captures-claude/A-08-facture-deposee-1-facture-a-valider-390.png`.
 
+## Action vérifiée de bout en bout : finaliser le décompte de sortie, puis le lire chez la locataire partie
+
+Relève de 22 h 31, banc local, données fictives, aucun envoi. La locataire du bail en préavis (5f2e933f) n'a pas de
+compte : le parcours est fait sur le bail terminé de « locataire.parti » (1f6c778d, fin le 31/10/2026, 520 € de dépôt
+prévu au bail, aucun versement enregistré, octobre impayé : 560 €).
+
+1. **Démarrer la restitution** (onglet « Départ ») : le champ « Remise des clés » propose **la date du jour (04/12)**
+   alors que le bail est fini depuis le 31/10 ; je l'ai corrigé à la main. Aucun message de confirmation ; la carte
+   change. Décompte : Dépôt encaissé 0,00 € · Impayés imputés 560,00 € · Retenues 0,00 € · « Délai légal (2 mois) :
+   −560,00 € créance locataire » (P-48 retrouvé). Le rappel de l'article 1731 du Code civil (pas d'état des lieux
+   d'entrée) est clair.
+2. **Finaliser le décompte** : une fenêtre claire (« Solde arrêté : −560,00 € … Une fois finalisé, le décompte est
+   figé … Gerimmo ne produit pas de décompte rectificatif »). Mais **elle ne rappelle pas que le bail prévoit 520 € de
+   dépôt, jamais enregistré** — la fiche « Dépôt de garantie » le dit pourtant (« Reste dû 520,00 € à percevoir »).
+   C'est P-46, cette fois au moment **irréversible** (`captures-claude/P-46-finalisation-sans-rappel-du-depot-prevu-1440.png`).
+3. **Après** : « Décompte finalisé le 04/12/2026. Solde de tout compte : −560,00 € », « Générer le décompte PDF »,
+   « Envoyé au locataire le … / Décompte envoyé » ; alerte « Solde de tout compte : créance sur le locataire ». La date
+   de suppression des pièces passe du 31/10/2030 au 04/12/2029 : c'est la règle (une restitution en cours retient le
+   compteur jusqu'à douze mois ; finalisée, les trois ans partent de son émission), pas un défaut.
+4. **La locataire partie** voit, dans « Paiements », une carte nette « Votre dépôt de garantie · Décompte établi » :
+   Dépôt versé 0,00 € · Loyers et charges restés dus − 560,00 € · Restant dû 560,00 € · vétusté jamais facturable ·
+   « Écrivez à votre bailleur » (`captures-claude/L-11-decompte-lu-par-la-locataire-partie-390.png`). Son accueil, lui,
+   ne bouge pas (L-06).
+
+Verdict : **le parcours marche**, les textes juridiques sont justes ; trois risques ou défauts :
+
+**P-46 — proposé en bloquant** : voir plus haut ; à la finalisation, le décompte se fige sur un dépôt à 0 € sans un mot
+sur les 520 € prévus au bail. Correction : dans la fenêtre, « Le bail prévoit 520 € de dépôt ; aucun versement
+n'est enregistré. Confirmez qu'il n'a jamais été versé, ou enregistrez-le avant de finaliser. »
+
+**P-50 — Important — La remise des clés proposée au jour même** : pour un bail terminé, le champ propose aujourd'hui ;
+le délai légal (et la date limite de restitution) en découle. Correction : proposer la date de fin du bail ou de
+l'état des lieux de sortie, et l'écrire à côté.
+
+**P-51 — Confort — Le propriétaire ne sait pas que la locataire voit déjà le décompte** : après la finalisation, il lit
+« Envoyé au locataire le … / Décompte envoyé » comme si rien n'était parti, alors que la carte est déjà dans l'espace
+de la locataire. Correction : « Votre locataire le voit déjà dans son espace ; indiquez ici l'envoi du courrier
+recommandé si vous en faites un » (`captures-claude/P-48-P-51-decompte-finalise-1440.png`).
+
+**L-11 — Confort — « Attestation de bon paiement : disponible après le premier loyer réglé du bail en cours »** chez
+une locataire qui n'a plus de bail en cours. Correction : la masquer, ou dire pourquoi elle n'est pas proposée.
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -513,9 +559,9 @@ Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en d
 Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) ;
 l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire) ; le début
 de la restitution du dépôt (propriétaire seulement) ; la facture de l'artisan, du dépôt au règlement déclaré, lu par
-l'artisan (relève de 21 h 39). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
+l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa lecture par la locataire partie (relève de
+22 h 31). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
-Non testé dans cette version : la finalisation du décompte de sortie et
-sa lecture par le locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
+Non testé dans cette version : les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

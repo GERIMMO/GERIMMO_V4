@@ -32,6 +32,9 @@ propriétaire, cousin direct du « Confier à » de la photo.
   barre d'onglets du bas du téléphone qui apparaît au milieu de la page (éléments fixes) ; les champs de date en
   « mm/dd/yyyy » (langue du navigateur de test) ; les libellés « E2E … » chez l'artisan (données des tests
   automatiques).
+- **Heure du navigateur** : jusqu'au 04/12 à 19 h, le navigateur d'essai était à l'heure UTC (une heure de moins
+  qu'à Paris). Seules les heures calculées dans le navigateur peuvent en être décalées ; aucun constat de ce rapport
+  ne repose sur une heure. Ensuite : navigateur à l'heure de Paris.
 
 ## Liste par priorité
 
@@ -58,6 +61,8 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 |---|---|---|---|
 | P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides ; à 768 px « Loyers » écrasé sur 15 lignes (aussi chez celui qui démarre) |
 | P-42 | Propriétaire | Incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps |
+| P-44 | Propriétaire | Incident | Travaux déclarés faits 11 jours avant le rendez-vous, sans alerte avant la clôture |
+| A-06 | Artisan | Facture | « l'agence le lira » alors que le client est un propriétaire direct |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
 | P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
 | P-10 | Propriétaire | Logement loué par chambres | « Loué » alors qu'une chambre sur trois est vide ; chambres absentes du résumé |
@@ -81,8 +86,8 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, L-03, L-05, L-07, L-09, L-10, A-02,
-A-03, A-04, S-02, S-03, S-06 (détail plus bas).
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, L-03, L-05, L-07, L-09, L-10, A-02,
+A-03, A-04, A-07, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
 
@@ -385,6 +390,36 @@ confirmation courte « Retenir le devis de 203,50 € de E2E Plomberie Dubois ? 
 `app/src/app/agence/[orgId]/incidents/formulaires-artisan.tsx:247-266`.
 Preuve : `captures-claude/P-42-retenir-le-devis-en-un-clic-1440.png`.
 
+## Action vérifiée de bout en bout : l'incident jusqu'à la clôture (artisan 390 px, locataire 390 px, propriétaire 1440 px)
+
+Suite du devis retenu : l'artisan accepte la mission, propose trois créneaux ; la locataire en choisit un ;
+l'artisan démarre, envoie la photo et le compte rendu ; le propriétaire clôt ; l'artisan ouvre sa facture.
+
+- Chaque étape s'enregistre et se relit après rechargement chez les trois rôles. Le rendez-vous (mardi 15/12,
+  9 h – 11 h) est le même chez l'artisan, la locataire et le propriétaire. La locataire voit « Clos » et le compte
+  rendu ; l'artisan peut encore déposer sa facture après la clôture. Le tableau de bord passe de 24 à 22 tâches.
+- Un faux défaut écarté : une première fois, la locataire voyait « 10 h – 12 h » pour un créneau proposé à
+  « 9 h – 11 h ». Cause : le navigateur d'essai était à l'heure UTC, et l'heure est convertie par le navigateur.
+  Refait avec un navigateur à l'heure de Paris : « 9 h – 11 h » partout. Risque résiduel, faible : un artisan dont le
+  téléphone n'est pas à l'heure de Paris décalerait ses créneaux.
+
+**P-44 — Important — Travaux déclarés faits avant le rendez-vous** : l'artisan a pu démarrer, rendre compte et
+facturer le 04/12 pour un rendez-vous fixé au 15/12. On le lui dit (« l'écart sera inscrit au dossier »), mais chez
+le propriétaire rien ne le signale : il voit « Intervention réalisée », des dates en petit, et peut clore. Correction :
+une ligne visible « Compte rendu déposé 11 jours avant le rendez-vous convenu : vérifiez avec le locataire avant de
+clore ». Preuve : `captures-claude/P-44-travaux-declares-avant-le-rendez-vous-1440.png`.
+
+**A-06 — Important — « l'agence » chez l'artisan d'un propriétaire** : sur la facture, « l'écart … sera inscrit au
+dossier, et l'agence le lira avant de la valider », alors que le client est Karim Benali, propriétaire direct.
+Même famille que la photo du dirigeant. Code : `app/src/lib/rendez-vous-anticipe.ts:37`. Correction : « votre
+client ». Preuve : `captures-claude/A-06-agence-chez-l-artisan-d-un-proprietaire-390.png`.
+
+**A-07 — Confort — L'artisan lit son propre rôle à la troisième personne** : « Prochaine action : Déposer ma
+facture — à faire par : Artisan ». Correction : « à faire par vous ».
+
+**P-45 — Confort — Clôture sans retour** : « Clôturer l'incident » ne demande rien et n'affiche aucun message ; la
+page change, c'est tout.
+
 **P-43 — Confort — Libellé d'étape chez le propriétaire** : après avoir retenu le devis, la liste dit « Artisan
 sollicité », le même mot qu'avant le devis ; le locataire lit « Artisan retenu ». Correction : « Devis retenu,
 l'artisan doit confirmer ».
@@ -413,9 +448,8 @@ l'artisan doit confirmer ».
 Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en demeure) chez le propriétaire, à 1440 et
 390 px — vérifiées. « Créer un rappel » s'ouvre dans la page (pas de fenêtre).
 
-Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) et
-« Retenir ce devis » (propriétaire, artisan, locataire).
+Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) ;
+l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire).
 
-Non testé dans cette version : la suite de l'incident (l'artisan accepte, rendez-vous, compte rendu, clôture), le
-départ du locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
+Non testé dans cette version : le dépôt de la facture et son règlement, le départ du locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

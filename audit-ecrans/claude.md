@@ -63,6 +63,8 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-42 | Propriétaire | Incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps |
 | P-44 | Propriétaire | Incident | Travaux déclarés faits 11 jours avant le rendez-vous, sans alerte avant la clôture |
 | A-06 | Artisan | Facture | « l'agence le lira » alors que le client est un propriétaire direct |
+| P-46 | Propriétaire | Départ, restitution | Décompte parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement |
+| P-47 | Propriétaire | Départ, restitution | Loyer de décembre pas encore échu appelé « impayé » dans le solde de tout compte |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
 | P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
 | P-10 | Propriétaire | Logement loué par chambres | « Loué » alors qu'une chambre sur trois est vide ; chambres absentes du résumé |
@@ -86,7 +88,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, L-03, L-05, L-07, L-09, L-10, A-02,
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, L-03, L-05, L-07, L-09, L-10, A-02,
 A-03, A-04, A-07, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
@@ -424,6 +426,29 @@ page change, c'est tout.
 sollicité », le même mot qu'avant le devis ; le locataire lit « Artisan retenu ». Correction : « Devis retenu,
 l'artisan doit confirmer ».
 
+## Action vérifiée : départ du locataire, début de la restitution (propriétaire, 1440 px)
+
+Bail du T2 2e étage (Léa Fontaine, 690 €, préavis jusqu'au 30/12). Onglet « Départ » : remise des clés le 04/12,
+« Démarrer la restitution ». Enregistré et relu après rechargement ; la page propose ensuite les retenues et
+« Finaliser le décompte » (non cliqué). La locataire n'a pas de compte dans le banc : sa vue n'est pas testée.
+
+**P-46 — Important — Dépôt à 0 € sans avertissement** : le décompte part de « Dépôt encaissé 0,00 € » alors que le
+bail prévoit 640 € (et que la fiche du bail demande d'« encaisser le dépôt »). Le 0 € vient de mon jeu de données
+(bail de 2020, dépôt jamais saisi) ; mais l'écran ne signale pas l'écart avec le contrat, et le solde annoncé en
+découle : « −667,74 € créance locataire » au lieu d'environ −27 €. Un propriétaire qui a repris un ancien bail
+tombera dans ce cas. Correction : « Le bail prévoit 640 € de dépôt, aucun versement n'est enregistré : indiquez-le
+avant de finaliser. » Code : `app/src/app/agence/[orgId]/baux/[bailId]/formulaire-restitution.tsx:186-189`.
+
+**P-47 — Important — « Impayés » avant l'échéance** : les 667,74 € « impayés imputés » sont le loyer de décembre au
+prorata (690 € × 30/31), dû le 5 décembre ; le 4, il n'est pas impayé. Dans un solde de tout compte remis au
+locataire, le mot compte. Correction : séparer « Loyers échus non payés » et « Loyer restant dû jusqu'à la fin du
+préavis ».
+
+**P-48 — Confort — Le solde sous le mauvais titre** : la quatrième case s'intitule « Délai légal (2 mois) » et
+affiche le solde (« −667,74 € créance locataire »). Correction : deux cases, « Solde » et « À restituer avant le … ».
+
+Preuve des trois : `captures-claude/P-46-P-47-P-48-decompte-de-sortie-1440.png`.
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -449,7 +474,9 @@ Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en d
 390 px — vérifiées. « Créer un rappel » s'ouvre dans la page (pas de fenêtre).
 
 Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) ;
-l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire).
+l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire) ; le début
+de la restitution du dépôt (propriétaire seulement).
 
-Non testé dans cette version : le dépôt de la facture et son règlement, le départ du locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
+Non testé dans cette version : le dépôt de la facture et son règlement, la finalisation du décompte de sortie et
+sa lecture par le locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

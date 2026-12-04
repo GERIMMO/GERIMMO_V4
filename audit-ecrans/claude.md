@@ -64,6 +64,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-44 | Propriétaire | Incident | Travaux déclarés faits 11 jours avant le rendez-vous, sans alerte avant la clôture |
 | A-06 | Artisan | Facture | « l'agence le lira » alors que le client est un propriétaire direct |
 | P-46 | Propriétaire | Départ, restitution | Décompte parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement — revu à la finalisation (irréversible) : **proposé en bloquant** |
+| P-52 | Propriétaire | Alertes, « J'ai reçu le loyer » | Au clavier, le focus se perd à l'ouverture du formulaire (un lecteur d'écran n'annonce rien) |
 | P-50 | Propriétaire | Départ, restitution | Remise des clés proposée au jour même (04/12) pour un bail terminé le 31/10 : le délai légal en découle |
 | P-47 | Propriétaire | Départ, restitution | Loyer de décembre pas encore échu appelé « impayé » dans le solde de tout compte |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
@@ -532,6 +533,23 @@ recommandé si vous en faites un » (`captures-claude/P-48-P-51-decompte-finalis
 **L-11 — Confort — « Attestation de bon paiement : disponible après le premier loyer réglé du bail en cours »** chez
 une locataire qui n'a plus de bail en cours. Correction : la masquer, ou dire pourquoi elle n'est pas proposée.
 
+## Clavier seul et réduction des animations (relève de 23 h 24)
+
+Banc local, Chromium, Tab / Maj+Tab / Entrée / Échap / flèches, sans souris. Rien n'a été validé ni enregistré.
+
+| Fenêtre | Résultat |
+|---|---|
+| Locataire, « Tout mon logement en un coup d'œil » (390 px) | **vérifié** : atteint au 10e Tab, anneau de focus visible ; à l'ouverture, le focus va sur « Fermer » ; 25 Tab sans jamais sortir de la fenêtre, anneau partout ; Échap ferme et rend le focus au bouton d'origine (`captures-claude/clavier-apercu-logement-focus-sur-fermer-390.png`). Le lien « Mon bailleur » (14 px de haut) est dans une phrase : admis. |
+| Propriétaire, « J'ai reçu le loyer » dans Alertes (1440 px) | **défaut** P-52 : atteint au 18e Tab, anneau visible ; mais à l'ouverture le focus tombe sur la page (le bouton disparaît, rien ne prend sa place). Au clavier, Tab repart bien dans le formulaire ; un lecteur d'écran, lui, n'annonce rien. Échap ne referme pas le formulaire, « Annuler » oui (ce n'est pas une fenêtre : admis). |
+| Propriétaire, fiche du bail, onglets (1440 px) | **vérifié** : l'onglet actif est atteint au 22e Tab, les flèches passent d'un onglet à l'autre (modèle attendu). |
+| Propriétaire, « Finaliser le décompte » (1440 px) | **vérifié, exemplaire** : à l'ouverture, le focus va sur « Fermer », pas sur « Finaliser » ; Tab tourne entre Annuler, Finaliser et Fermer sans sortir ; Échap ferme et rend le focus au bouton (`captures-claude/clavier-finaliser-le-decompte-focus-sur-fermer-1440.png`). |
+| Réduction des animations, accueil locataire (390) et propriétaire (1440) | **vérifié** : chez le locataire, quatre apparitions de 0,32 à 0,36 s ; avec « réduire les animations », aucune. Chez le propriétaire, aucune animation en cours. Aucune vidéo. |
+
+**P-52 — Important (lecteur d'écran) — Le focus se perd à l'ouverture de « J'ai reçu le loyer »** : correction, à
+l'ouverture, placer le focus sur le titre du formulaire ou sur le premier champ (« Montant reçu ») ; à « Annuler »,
+le rendre au bouton. Preuve : `captures-claude/P-52-loyer-focus-perdu-a-l-ouverture-1440.png`. Non testé : un vrai
+lecteur d'écran (NVDA, VoiceOver).
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -563,5 +581,7 @@ l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa le
 22 h 31). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
-Non testé dans cette version : les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
+Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24).
+
+Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

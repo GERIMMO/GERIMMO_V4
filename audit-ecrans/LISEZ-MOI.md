@@ -77,3 +77,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   « locataire.parti » ; la locataire du bail en préavis n'a pas de compte). Il marche ; P-46 revu au moment
   irréversible (proposé en bloquant) ; L-06 inchangé après le décompte ; nouveaux P-50, P-51, L-11.
   `synthese.md` passe en version 1.5.
+- 04/12, 23 h 24 (Paris) — relève : rien de nouveau chez Codex. Cinquième redémarrage, banc relancé. Clavier seul sur
+  trois fenêtres : « Tout mon logement » et « Finaliser le décompte » exemplaires (focus enfermé, rendu à la
+  fermeture) ; « J'ai reçu le loyer » perd le focus à l'ouverture (P-52). « Réduire les animations » respecté.
+  `synthese.md` passe en version 1.6.

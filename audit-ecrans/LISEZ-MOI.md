@@ -57,3 +57,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 04/12, 19 h 11 (Paris) — relève : **PR #412 de Codex reçue** (32 constats, 40 captures). Vérifiés sur le banc de
   Claude : PRO-05 et PRO-12 reproduits, PRO-07 et AR-D01 confirmés par leurs captures, PRO-08 non reproduit.
   `synthese.md` version 1 écrite. Mission 2 envoyée à Codex.
+- 04/12, 19 h 14 (Paris) — le robot Codex de GitHub répond au commentaire : « To use Codex here, create an environment
+  for this repo ». Le commentaire « @codex » n'atteint donc pas Codex. Mission 2 à transmettre par le dirigeant (texte
+  prêt), ou après création d'un environnement Codex pour ce dépôt. En attendant, Claude rejoue seul les constats de
+  Codex : PRO-06, LOC-01 et LOC-07 reproduits.

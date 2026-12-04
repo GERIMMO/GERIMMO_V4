@@ -1,7 +1,7 @@
 # Audit des écrans — rapport de Claude (04/12/2026)
 
-> Version 1 (soirée du 04/12) : propriétaire, locataire, artisan. Super admin et états « neuf » / « en cours » du
-> propriétaire : en cours de capture, ajoutés dans la version suivante.
+> Version 2 (soirée du 04/12) : propriétaire (rempli, en cours, neuf), locataire, artisan, super admin.
+> Le propriétaire rempli à 390 et 768 px est en cours de capture.
 
 ## En deux phrases
 
@@ -50,6 +50,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | L-01 | Locataire colocation | Accueil, paiements, logement | Ne sait pas qu'il a deux colocataires ni que le reste dû est commun |
 | L-06 | Locataire parti | Accueil | « Votre bail n'est pas encore actif » à quelqu'un qui est parti et doit 560 € |
 | L-03 | Locataire | Mes paiements | Six mois payés, aucune quittance (« Document en préparation ») — à confirmer |
+| P-33 | Propriétaire qui démarre | Tableau de bord | « Loyers du mois » dit zéro cinq fois ; « Patrimoine » en grand cadre vide (calibrage) |
 
 ### Important
 
@@ -71,16 +72,20 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | L-02 | Locataire | Mes paiements, 390 px | « 1 200,00 € reçus sur » coupé ; pastille « Paiement partiel · à venir » qui déborde |
 | L-04 | Locataire | Mon logement | « Dépôt de garantie — aucun versement enregistré à ce jour » |
 | L-08 | Locataire d'une chambre | Accueil, Mon logement | Décrit tout le T4 ; sa chambre n'est jamais nommée |
+| P-34 | Propriétaire qui démarre | Tableau de bord | Le guide « Les étapes de ma première location » est un volet fermé sous les zéros |
 | A-01 | Artisan | Aujourd'hui, devis | Le client s'appelle « Parc de Karim Benali », pastille « PD » |
+| S-01 | Super admin | Historique et sauvegardes | 20 lignes « Accès à une organisation accordé (le rôle est indiqué) » sans le rôle |
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, L-05, L-07, L-09, L-10, A-02, A-03, A-04 (détail plus bas).
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, L-05, L-07, L-09, L-10, A-02, A-03, A-04,
+S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
 
 P-28 (documents vides alors que des quittances existent), L-03 (quittances bloquées : données du banc ou défaut ?),
-et dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d'un lot affiché « Disponible ».
+dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d'un lot affiché « Disponible », et A-05 (la
+photo d'une mission ne répond jamais : stockage simulé du banc ou défaut ?).
 
 ## Détail — propriétaire (espace rempli, 1440 px)
 
@@ -213,6 +218,31 @@ loyers et demandes prioritaires » (tableau de bord), « D'où vient ce total ? 
   affiché en entier sous un bouton « + Inviter un artisan ».
 - P-31 (calibrage) Tableau de bord : même icône presse-papiers pour la mise en demeure, l'impayé et les loyers.
 
+## Détail — propriétaire qui démarre (en cours : 1 bien, bail en brouillon ; neuf : rien)
+
+**P-33 — Bloquant (calibrage, toujours présent) — Tableau de bord « en cours »**
+- On voit : « Loyers du mois » : « Attendu 0,00 € », « Reçu 0,00 € », « À encaisser 0,00 € », « Aucun loyer attendu
+  ce mois-ci », « 0,00 € reçus en décembre, toutes échéances confondues » ; à côté, « Patrimoine 1 bien · 1 lot » et
+  « Locations en cours 0 · 0 lot occupé » en grands cadres vides. Finances : trois montants à 0,00 € puis
+  « Exporter en PDF / en CSV » d'une période vide.
+- Pourquoi : ce sont exactement deux photos du dirigeant (« zéro cinq fois », « Patrimoine en grand cadre vide »). Un
+  propriétaire qui démarre voit d'abord des zéros au lieu de sa prochaine étape.
+- Correction : sans loyer attendu, une seule ligne « Aucun loyer ce mois-ci — finalisez le bail pour lancer le
+  premier » à la place des trois cartes ; masquer les exports d'une période vide.
+- Preuve : `captures-claude/P-33-zeros-et-cadres-vides-en-cours-1440.png`.
+
+**P-34 — Important — Tableau de bord « en cours »** : le guide « Les étapes de ma première location » (que le neuf
+voit en tête, « 0 / 6 étapes ») devient un volet fermé sous les cartes à zéro dès le premier bien, alors que la
+première location n'est pas finie. Correction : garder le guide en tête jusqu'à la première quittance.
+
+**Confort**
+- P-35 Neuf, 390 px : l'encadré ouvert « À savoir sur vos envois » occupe un écran entier alors qu'il n'y a encore ni
+  bien ni locataire.
+- P-36 Neuf : Finances montre les filtres Patrimoine / Bien / Année au-dessus de « Vos finances commencent avec votre
+  premier bien » ; À faire renvoie à « Diagnostics et pièces à compléter : Mes lots » sans aucun lot.
+
+Vérifié sans défaut notable : « Votre parc est vide », « Rien à traiter », « Commençons votre première location ».
+
 ## Détail — locataire (390 px d'abord, puis 1440)
 
 **L-01 — Bloquant — Colocation à bail commun (Nora Haddad, référente)**
@@ -270,6 +300,27 @@ Correction : « Karim Benali — propriétaire ». Preuve : `captures-claude/A-0
 - A-03 Clients externes : « Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes) ».
 - A-04 Aujourd'hui, Demandes de devis : cartes d'une demi-largeur, moitié droite vide.
 
+**À confirmer** — A-05 Fiche d'une mission : la page s'affiche en 125 ms, mais la vignette photo
+(`/artisan/missions/<id>/photos/<id>`) ne répond jamais (requête pendante plus d'une minute) ; la page ne finit donc
+pas de charger. Peut venir du stockage simulé du banc ; sinon la route doit répondre une erreur au lieu de pendre.
+
+## Détail — super admin (1440 et 390 px)
+
+Hors défauts : le bandeau rouge « L'alerte quotidienne n'est jamais partie » et « 18 points nécessitent votre
+attention » viennent du banc (aucun service externe branché). La bulle « Aide et retours » qui semble recouvrir les
+cartes sur les photos pleine page est un artefact : vérifié sur un vrai écran 390 × 844, elle reste cachée tant qu'on
+n'est pas en bas de page.
+
+**S-01 — Important — Historique et sauvegardes › Actions sur les comptes** : une vingtaine de lignes identiques
+« Accès à une organisation accordé (le rôle est indiqué) · Parc de Karim Benali » : la parenthèse annonce le rôle mais
+ne le donne pas ; le journal ne permet pas de savoir qui a reçu quel accès. Correction : écrire le rôle et la personne.
+
+**Confort**
+- S-02 Clients et abonnements : un volet brut « ▶ Détails du client » sous chaque client (même défaut que P-32).
+- S-03 Fiche d'une organisation : carte « Parrainage » vide à côté de « Parc immobilier » ouvert.
+- S-06 « Comptes rattachés » : un « 7 » seul avant la liste ; Sécurité et conformité : 3 liens qu'on ne distingue pas
+  du texte (contrôle automatique).
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut relevé sur les 50 écrans du propriétaire. Le « gris clair sur fond clair »
@@ -283,11 +334,14 @@ Correction : « Karim Benali — propriétaire ». Preuve : `captures-claude/A-0
 | Rôle, état | Écrans | 1440 | 768 | 390 | Portée |
 |---|---|---|---|---|---|
 | Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | en cours | en cours | affichage, listes, volets ouverts |
-| Propriétaire en cours, neuf | 7 et 13 routes | en cours | non testé | en cours | |
+| Propriétaire en cours, neuf | 7 et 13 routes | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Locataire colocation | 14 | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |
-| Artisan | 17 | vérifié, défauts (fiche mission principale : page non chargée par le robot, à reprendre) | non testé | en cours | affichage |
-| Super admin | 37 | en cours | non testé | en cours | |
+| Artisan | 17 | vérifié, défauts (fiche mission : vérifiée à part, voir A-05) | non testé | capturé, non regardé une à une | affichage |
+| Super admin | 37 | vérifié, défauts | non testé | vérifié (4 écrans principaux) | affichage |
+
+Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en demeure) chez le propriétaire, à 1440 et
+390 px — vérifiées. « Créer un rappel » s'ouvre dans la page (pas de fenêtre).
 
 Non testé dans cette version : les actions de bout en bout (enregistrer, recharger, vérifier chez le destinataire),
-les fenêtres ouvertes par clic (« Créer un rappel », « Traiter »), le clavier, la réduction des animations.
+les autres fenêtres, le clavier, la réduction des animations, 768 px hors propriétaire rempli.

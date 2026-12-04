@@ -48,3 +48,5 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 ## État de la boucle
 
 - 04/12 — page créée ; audits lancés.
+- 04/12, 18 h 45 (Paris) — `claude.md` version 1 (propriétaire, locataire, artisan ; 9 bloquants). Pas encore de PR
+  de Codex.

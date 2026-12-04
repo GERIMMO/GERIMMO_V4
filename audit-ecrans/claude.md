@@ -87,11 +87,12 @@ et dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d
 **P-19 — Bloquant — À faire — ligne « Devis reçu, à décider — INC-2026-0001 »**
 - On voit : à côté de « Traiter », un bouton « Clore ou confier ».
 - Pourquoi : un propriétaire direct est seul dans son espace. Depuis la correction `8b60af31`, la fenêtre n'offre plus
-  « Confier à » quand on est seul : le bouton promet donc une action qui n'existe pas. C'est le même défaut que la photo
-  du dirigeant, sur un autre écran.
+  « Confier à » quand on est seul : le bouton promet donc une action qui n'existe pas. Vérifié en l'ouvrant (1440 et
+  390 px) : la fenêtre ne propose que « Examiner le devis reçu » et « Clore à la main ». C'est le même défaut que la
+  photo du dirigeant, sur un autre écran.
 - Correction : chez le propriétaire seul, libellé « Clore » (ou rien), avec la même règle `confierPossible(membres)` ;
   `app/src/app/agence/[orgId]/alertes/liste-alertes.tsx:262-266`.
-- Preuve : `captures-claude/P-19-clore-ou-confier-1440.png`.
+- Preuve : `captures-claude/P-19-clore-ou-confier-1440.png`, `captures-claude/P-19-fenetre-sans-confier-390.png`.
 
 **P-20 — Bloquant — Tableau de bord et À faire — compteurs**
 - On voit : tableau de bord « 24 tâches dans vos logements » et « Voir les 21 autres tâches » ; page À faire

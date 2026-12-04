@@ -57,6 +57,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | N° | Rôle | Écran | En une ligne |
 |---|---|---|---|
 | P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides ; à 768 px « Loyers » écrasé sur 15 lignes (aussi chez celui qui démarre) |
+| P-42 | Propriétaire | Incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
 | P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
 | P-10 | Propriétaire | Logement loué par chambres | « Loué » alors qu'une chambre sur trois est vide ; chambres absentes du résumé |
@@ -80,7 +81,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, L-03, L-05, L-07, L-09, L-10, A-02,
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, L-03, L-05, L-07, L-09, L-10, A-02,
 A-03, A-04, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
@@ -365,6 +366,29 @@ quittances. Cause (code) : la page lit seulement les fichiers déposés (`docume
 sont jamais. Le locataire, lui, les voit dans « Mes documents ». Correction : lister les quittances et reçus dans
 Documents (filtre « Quittances »), ou dire clairement « Vos quittances sont dans Finances », avec le lien. Preuve : `captures-claude/P-28-documents-vides-1440.png`.
 
+## Action vérifiée de bout en bout : « Retenir ce devis » (propriétaire, artisan, locataire)
+
+Le propriétaire ouvre l'incident de fuite (devis de 203,50 € reçu), clique « Examiner les devis reçus », puis
+« Retenir ce devis ». Je recharge, puis je me connecte comme l'artisan et comme la locataire (390 px).
+
+- Enregistrement : oui. Chez le propriétaire, « Devis retenu — 203,50 € », « Confiée — l'artisan n'a pas encore
+  répondu », « À traiter » passe de 1 à 0.
+- Chez l'artisan : « Missions à accepter (1) — Accepter ou refuser » et son devis marqué « Devis retenu ». Juste.
+- Chez la locataire : « Artisan retenu — Il confirme sa venue. Vous recevrez ensuite des créneaux ». Juste.
+- Les trois rôles disent la même étape avec des mots adaptés : bon point.
+
+**P-42 — Important — Retenir un devis** : un seul clic engage 203,50 € ; aucune fenêtre ne rappelle le montant,
+l'artisan et qui paie, et aucun message ne confirme (la page change, c'est tout). À l'inverse, **refuser** un devis
+demande deux temps et un motif. Le geste qui engage de l'argent est donc le moins protégé. Correction : une
+confirmation courte « Retenir le devis de 203,50 € de E2E Plomberie Dubois ? À votre charge. » puis un message
+« Devis retenu, l'artisan est prévenu ». Code : `BoutonRetenirDevis`,
+`app/src/app/agence/[orgId]/incidents/formulaires-artisan.tsx:247-266`.
+Preuve : `captures-claude/P-42-retenir-le-devis-en-un-clic-1440.png`.
+
+**P-43 — Confort — Libellé d'étape chez le propriétaire** : après avoir retenu le devis, la liste dit « Artisan
+sollicité », le même mot qu'avant le devis ; le locataire lit « Artisan retenu ». Correction : « Devis retenu,
+l'artisan doit confirmer ».
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -389,8 +413,9 @@ Documents (filtre « Quittances »), ou dire clairement « Vos quittances sont d
 Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en demeure) chez le propriétaire, à 1440 et
 390 px — vérifiées. « Créer un rappel » s'ouvre dans la page (pas de fenêtre).
 
-Action de bout en bout : « J'ai reçu le loyer » — vérifiée (enregistrement, rechargement, compteurs, locataire).
+Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) et
+« Retenir ce devis » (propriétaire, artisan, locataire).
 
-Non testé dans cette version : les autres actions de bout en bout (incident jusqu'à la clôture, départ du locataire,
-devis de l'artisan accepté), les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
+Non testé dans cette version : la suite de l'incident (l'artisan accepte, rendez-vous, compte rendu, clôture), le
+départ du locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

@@ -9159,3 +9159,24 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   tests des fichiers modifiés en base, tous verts. Suite complète hors base : 13 041 tests réussis, mêmes échecs
   d'environnement que sur `main`.
 - Rien poussé sur les branches de Codex, rien en production. Fusion et publication attendent l'ordre du dirigeant.
+
+## [2026-12-04] maintenance | PR #411 fusionnée : missions M1 à M12 de Codex (`7aa99a2b`)
+
+- Ordre du dirigeant (03/12) : « Ouvre une pr, fusionne et publie tout ce que t'as à publier ». Les 12 têtes relues
+  (#397 à #406, #408, #409) réunies sur la branche de Claude, commits de Codex conservés, puis les cinq corrections
+  mineures de la deuxième relecture, chacune avec un test qui échouait avant : forfait révisé annoncé dans
+  l'attestation PDF, le dossier CAF et « Mon logement » (#409) ; « Repris au décompte de départ » dit une seule fois
+  chez le propriétaire (#406) ; « Bail mobilité prévu » (#404) ; boutons Mensuel/Annuel et carte des tâches à 16 px,
+  mesurés par les tests navigateur (#408) ; garde-fou des tests datés contre `.env.local` (#399).
+- Trois échecs de CI corrigés avant la fusion :
+  - le nouveau test du garde-fou héritait des bases de test de la CI ;
+  - réunion #397 × #399 : le test PostgREST de la #397 refuse de se désactiver dans la CI, et la vérification à J+60
+    de la #399 lance toute la suite sans service. Il est écarté comme son jumeau, et un test vérifie que chaque fichier
+    de ce genre est écarté ;
+  - `audit-gestes-parc-biens` (antérieur aux PR) comptait « demain » en UTC alors que la clôture date en jour de Paris :
+    échec entre minuit et 1 h à Paris (CI de 23 h 13 UTC), reproduit en local à 23 h 18 UTC, corrigé.
+- Contrôle « Lint, types, tests, build » vert sur `0f851d19`, fusion en squash à cette tête. Les 12 PR de Codex sont
+  fermées comme incluses.
+- Migrations `20261203123000`, `20261203124000` et `20261203132000` : simulation lancée sur `main` (run 47234808651),
+  en attente de l'approbation du dirigeant. Publication à suivre.
+

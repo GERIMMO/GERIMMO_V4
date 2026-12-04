@@ -373,3 +373,5 @@ mot pour mot :
   corrections mineures de la deuxième relecture dans une seule PR, puis fermer les 12 PR de Codex comme incluses.
   « Publie » couvre les trois migrations `20261203123000`, `20261203124000` et `20261203132000`. La #408 change la
   vitrine (tarifs, lisibilité) : la maquette que Codex disait « à valider » part avec cet ordre.
+  Fusionnée (`7aa99a2b`, PR #411) le 04/12 après le contrôle vert de la tête `0f851d19` ; les 12 PR de Codex sont
+  fermées comme incluses. Publication en cours.

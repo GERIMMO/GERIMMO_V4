@@ -9222,3 +9222,15 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Limite constatée : la conjointe n'a pas d'accès à elle dans l'espace. L'invitation d'un collaborateur est
   réservée aux agences (`administration/page.tsx`, `inviter_agent`) ; les associés de la SCI ne sont pas enregistrés.
 - Pages : [[Propriétaire bailleur]], [[Types de baux]], [[Bail]], [[Fiches d'aide 2044 et 2072]].
+
+## [2026-12-04] audit | Audit des écrans en boucle Claude ↔ Codex (propriétaire, locataire, artisan, super admin)
+
+- Déclencheur : deux photos du dirigeant (fenêtre d'alerte « Confier à » → « Toute l'agence » chez un propriétaire
+  seul ; tableau de bord peu lisible) et sa question « comment faire pour que vous preniez tout en compte ». Cause
+  relevée : les audits précédents portaient sur le code, la loi, la sécurité, les parcours fonctionnels ou la vitrine ;
+  aucun n'ouvrait chaque fenêtre dans chaque rôle avec des données réalistes en jugeant le sens et l'aspect.
+- Décision du dirigeant (mot pour mot dans `DECISIONS-2026-11-24.md`) : branche autorisée, exception pour publier les
+  rapports de cet audit, relève de la branche toutes les 45 minutes, boucle avec Codex s'il répond, sinon Claude
+  continue seul.
+- Page d'échange : `audit-ecrans/LISEZ-MOI.md` (grille commune, fichiers, missions, état). Correction de « Confier à »
+  déjà faite sur la branche (`8b60af31`), non publiée.

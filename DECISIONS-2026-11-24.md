@@ -376,3 +376,11 @@ mot pour mot :
   Fusionnée (`7aa99a2b`, PR #411) le 04/12 après le contrôle vert de la tête `0f851d19` ; les 12 PR de Codex sont
   fermées comme incluses. Publiée le 04/12 : trois migrations appliquées (run 47290477431), mise en ligne de
   `7aa99a2` vérifiée (publication contrôlée n° 38), recette en production 68 sur 68 (n° 73).
+- **Audit des écrans par Claude et Codex en boucle, 04/12 au soir**, texte reçu mot pour mot : « Je te donne
+  l'autorisation de faire la branche. Tu as l'exception pour publier les rapports de ces audits-là. Tu vas faire un
+  essai. En gros, tu vas déjà dans un premier temps, toi tu vas travailler, Codex va travailler et tu feras une analyse
+  de la branche toutes les 45 minutes comme tu me proposes. Et si au bout de 45 minutes, tu as une réponse de Codex, tu
+  continues dans ce cercle. Si tu n'as pas de réponse, continue seul dans cette mission et tu peux me demander, si
+  besoin exceptionnel, d'accepter quelque chose pendant ma soirée. » Exception à la règle du 03/12 limitée aux rapports
+  de cet audit (écrans, données fictives, sans concurrence ni analyse juridique), dans `audit-ecrans/` ; rôles
+  propriétaire, locataire, artisan et super admin ; rien n'est fusionné ni publié sans nouvel ordre.

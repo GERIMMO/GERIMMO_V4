@@ -9208,3 +9208,17 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - Pas vérifié en ligne : les écrans changés par les douze missions (forfait révisé, décomptes de départ côté
   locataire, rattachements de documents, vitrine #408, lisibilité) ne sont vus que par la CI et les parcours généraux
   de la recette. La maquette de la vitrine (#408), que Codex disait « à valider », est en ligne avec cet ordre.
+
+## [2026-12-04] query | Un propriétaire avec un bien en nom propre, un meublé, un vide, une colocation et un immeuble en SCI avec sa conjointe peut-il tout gérer dans Gerimmo ?
+
+- Réponse : oui, dans un seul espace propriétaire, vérifié dans le code de `main` (`7aa99a2`), pas joué de bout en
+  bout sur le site en ligne. Chaque lot a son propriétaire : une personne physique ou une société (SCI, SCI
+  familiale), avec quote-part en cas d'indivision (`formulaire-detention.tsx`, `formulaire-personne.tsx`) ; le bail
+  nomme le propriétaire du lot comme bailleur (`bail-meuble.ts`). Baux nu, meublé et colocation (bail unique, ou
+  un contrat par chambre) ([[Types de baux]], [[Bail]]). Un immeuble = un [[Bien]] à plusieurs [[Lot|lots]].
+  Fiscalité : une situation par propriétaire et par année ; fiche 2044, registre LMNP du meublé, fiche 2072 de la
+  SCI avec les parts des associés saisies à la création ([[Fiches d'aide 2044 et 2072]],
+  [[Location meublée au réel (LMNP)]]). Gerimmo prépare, ne télédéclare pas.
+- Limite constatée : la conjointe n'a pas d'accès à elle dans l'espace. L'invitation d'un collaborateur est
+  réservée aux agences (`administration/page.tsx`, `inviter_agent`) ; les associés de la SCI ne sont pas enregistrés.
+- Pages : [[Propriétaire bailleur]], [[Types de baux]], [[Bail]], [[Fiches d'aide 2044 et 2072]].

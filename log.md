@@ -9182,3 +9182,29 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
 - CI de `main` n° 47234798977 verte sur `7aa99a2b` (04/12, 01:2x UTC) ; construction Vercel prête
   `dpl_2ohMuxPJK3Fyr9x38YgW1BaCssKu` (production, sans domaine attribué).
 
+
+## [2026-12-04] deploy | Missions M1 à M12 de Codex (PR #411) en production (`main` `7aa99a2`)
+
+- Ordre du dirigeant : « Ouvre une pr, fusionne et publie tout ce que t'as à publier ». PR #411 fusionnée
+  (`7aa99a2b`) ; CI de `main` n° 47234798977 verte ; construction Vercel `dpl_2ohMuxPJK3Fyr9x38YgW1BaCssKu`.
+- Premier essai des migrations (run 47234808651, approuvé par le dirigeant) en échec : `canceling statement due to
+  lock timeout` sur l'`alter table revisions_loyer` de `20261203132000`. Cause : Claude avait lancé la sauvegarde
+  (pg_dump) en même temps que l'essai ; c'est l'erreur de Claude. Rien n'est resté : vérifié en lecture seule, aucune
+  version enregistrée, aucune fonction ni colonne créée. Règle retenue : la sauvegarde d'abord, attendre qu'elle
+  réussisse, puis seulement l'essai et l'application, sans rien d'autre en parallèle.
+- Sauvegarde n° 145 (run 47287514219, préfixe `20261204-0714`), puis simulation n° 194 (run 47288154560, `ROLLBACK`),
+  puis application n° 195 (run 47290477431, `COMMIT`, sauvegarde de 24 minutes) des fichiers
+  `20261203123000_rattachements_documents_agent`, `20261203124000_decomptes_depart_locataire` et
+  `20261203132000_revision_forfait_charges`.
+- Lecture seule ensuite : les trois versions enregistrées (590 au total) ; `rattacher_liens_ged`,
+  `pdf_decomptes_depart_finalises`, `mes_decomptes_depart_locataire`, `reviser_loyer_et_forfait` et
+  `revisions_de_mon_loyer_locataire` ouvertes aux comptes connectés, fermées à `anon` ; colonnes
+  `revisions_loyer.ancien_forfait` et `nouveau_forfait` présentes ; le déclencheur `appliquer_revision_a_l_appel`
+  contient les trois remplacements (forfait dans la chronologie, tri par rang et ordre) ; la lecture locataire rend
+  les deux colonnes du forfait.
+- Publication contrôlée n° 38 (run 47291572160) `publiee_verifiee` ; `/api/sante` : `7aa99a2`, base OK, pas de
+  maintenance ; recette n° 73 (run 47295023812) : 68 sur 68, purge vérifiée ; aucune erreur d'exécution Vercel depuis
+  la mise en ligne.
+- Pas vérifié en ligne : les écrans changés par les douze missions (forfait révisé, décomptes de départ côté
+  locataire, rattachements de documents, vitrine #408, lisibilité) ne sont vus que par la CI et les parcours généraux
+  de la recette. La maquette de la vitrine (#408), que Codex disait « à valider », est en ligne avec cet ordre.

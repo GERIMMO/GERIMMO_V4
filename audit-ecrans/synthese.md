@@ -54,7 +54,7 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | 18 | Propriétaire, Documents et Personnes à 390 et 768 px | Filtres en ruban coupé au bord : on ne voit pas qu'il y a d'autres biens (PRO-12) | X | reproduit (358 px visibles pour 1 077 px de boutons) |
 | 19 | Propriétaire, bail | Le propriétaire lui-même, sa SCI, d'autres locataires proposés comme garants ; « Couvre le locataire » ressemble à un choix (P-14, PRO-09) | C+X | même cause |
 | 20 | Locataire d'une chambre | La fiche décrit tout le logement ; la chambre n'est jamais nommée (L-08, LOC-02) | C+X | même cause |
-| 21 | Locataire, Mes demandes | Deux incidents en cours, aucune carte ne dit lequel ; l'action à faire après l'information (LOC-01) | X | non rejoué (un seul incident chez Claude) |
+| 21 | Locataire, Mes demandes ; propriétaire, Incidents | Deux incidents en cours, aucune carte ne dit lequel ; l'action à faire après l'information (LOC-01). Chez le propriétaire aussi : deux lignes « Fuite / robinetterie · Maison entière » identiques, la pièce (cuisine, salle d'eau) n'apparaît pas | X | reproduit chez les deux rôles (`captures-claude/LOC-01-rejoue-deux-incidents-meme-nom-1440.png`) |
 | 22 | Locataire, bail en préparation | « Préférez Signaler un problème » mène à « nécessite un bail actif » (LOC-03) | X | non rejoué |
 | 23 | Locataire, Mes documents | Deux cartes « attestation d'assurance à déposer » sans dire si un dépôt suffit (LOC-05) | X | non rejoué |
 | 24 | Artisan, Aujourd'hui | « Rendez-vous à fixer » sur une mission déjà commencée ; on lui redemande la photo déjà envoyée (AR-D01) | X | preuve lue |

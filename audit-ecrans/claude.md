@@ -478,7 +478,8 @@ Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en d
 
 Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) ;
 l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire) ; le début
-de la restitution du dépôt (propriétaire seulement).
+de la restitution du dépôt (propriétaire seulement). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
+(« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
 Non testé dans cette version : le dépôt de la facture et son règlement, la finalisation du décompte de sortie et
 sa lecture par le locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super

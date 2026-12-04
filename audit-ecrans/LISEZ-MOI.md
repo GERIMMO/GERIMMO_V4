@@ -64,3 +64,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 04/12, 20 h 02 (Paris) — relève : rien de nouveau chez Codex (PR #412 toujours à `20b54d41`). Le conteneur de
   Claude a redémarré : banc relancé (base, émulateur, site). LOC-03 et LOC-05 confirmés dans le code (le seul bail en
   préparation du banc n'a pas de compte locataire). `synthese.md` passe en version 1.2.
+- 04/12, 20 h 49 (Paris) — relève : rien de nouveau chez Codex. Conteneur redémarré une deuxième fois, banc relancé.
+  Super admin rejoué (5 écrans, 390/768/1440 px) : SA-01 à SA-04 et SA-06 à SA-08 reproduits, SA-05 en partie.
+  AR-D02 et AR-D04 confirmés dans le code. `synthese.md` passe en version 1.3 ; il ne reste aucun constat « non rejoué »
+  de Codex hormis PRO-08 (non reproduit).

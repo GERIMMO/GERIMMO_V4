@@ -56,7 +56,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 | N° | Rôle | Écran | En une ligne |
 |---|---|---|---|
-| P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides, étirées à la hauteur de « Loyers » |
+| P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides ; à 768 px « Loyers » écrasé sur 15 lignes |
 | P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
 | P-10 | Propriétaire | Logement loué par chambres | « Loué » alors qu'une chambre sur trois est vide ; chambres absentes du résumé |
 | P-11 | Propriétaire | Bail | Textes techniques : « (Obligatoire en habitation (au lot)) », « (à l'immeuble) » pour un appartement |
@@ -150,8 +150,11 @@ photo d'une mission ne répond jamais : stockage simulé du banc ou défaut ?).
 - Preuve : `captures-claude/P-09-immeuble-sci-1440.png`.
 
 **P-01 — Important — Tableau de bord** : les cartes « Patrimoine » (5 biens) et « Locations en cours » (8) prennent la
-hauteur de « Loyers du mois » et restent vides aux deux tiers. Correction : cartes courtes en ligne, ou y mettre
-l'utile (« 1 lot vide, 1 préavis »).
+hauteur de « Loyers du mois » et restent vides aux deux tiers. **À 768 px (tablette)**, c'est pire : les trois cartes
+restent sur trois colonnes, « Loyers du mois » s'écrase sur une quinzaine de lignes (« reçus en / décembre, / toutes /
+échéances / confondues ») pendant que les deux autres sont vides aux trois quarts. Correction : cartes courtes en
+ligne, ou y mettre l'utile (« 1 lot vide, 1 préavis ») ; « Loyers » pleine largeur sous 1024 px. Preuve :
+`captures-claude/P-40-loyers-ecrases-768.png`.
 
 **P-02 — Important — Tableau de bord** : « 24 tâches dans vos logements », lien « Toutes les demandes », page
 « À faire ». Correction : un seul mot (« À faire ») partout.
@@ -337,9 +340,11 @@ ne le donne pas ; le journal ne permet pas de savoir qui a reçu quel accès. Co
 
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
-- Contraste (axe, 1440 px) : aucun défaut relevé sur les 50 écrans du propriétaire. Le « gris clair sur fond clair »
-  du calibrage n'est donc pas mesurable par l'outil ici ; à revoir à l'œil sur les états vides (version suivante).
-- Débordement horizontal : aucun à 1440 ni à 390 px pour le propriétaire et les locataires. Les textes coupés existent
+- Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
+  l'artisan et du super admin (sauf 3 liens dans Sécurité et conformité, S-06). Les cas « non concluants » de l'outil
+  sont tous les libellés du menu sur le dégradé bleu nuit, lisibles à l'œil. Le « gris clair sur fond clair » du
+  calibrage ne se reproduit plus sur ces écrans.
+- Débordement horizontal : aucun, sur aucun écran, à 1440, 768 et 390 px. Les textes coupés existent
   quand même (L-02) : l'outil ne voit pas une coupe faite par un conteneur.
 - Mots d'agence chez le propriétaire : seulement P-17 et P-18.
 
@@ -347,7 +352,7 @@ ne le donne pas ; le journal ne permet pas de savoir qui a reçu quel accès. Co
 
 | Rôle, état | Écrans | 1440 | 768 | 390 | Portée |
 |---|---|---|---|---|---|
-| Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | en cours | vérifié (10 écrans principaux), défauts | affichage, listes, volets ouverts |
+| Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | capturé ; 3 écrans regardés, défaut | vérifié (10 écrans principaux), défauts | affichage, listes, volets ouverts |
 | Propriétaire en cours, neuf | 7 et 13 routes | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Locataire colocation | 14 | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |

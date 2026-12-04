@@ -64,7 +64,8 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-14 | Propriétaire | Bail | Le propriétaire lui-même, sa SCI et les locataires d'autres biens proposés comme garants |
 | P-16 | Propriétaire | Meublé au réel | Un logement loué vide proposé dans la liste des meublés |
 | P-17 | Propriétaire | Reprendre mes comptes | « agence = votre gestionnaire / proprietaire = vous » |
-| P-21 | Propriétaire | À faire | 13 lignes « DPE/ERP absent ou expiré » identiques, surtitre « SUR UN BAIL » même pour l'immeuble |
+| P-21 | Propriétaire | À faire | 13 lignes DPE/ERP identiques ; sur téléphone, l'alerte critique arrive après 2 800 px |
+| P-39 | Propriétaire | Bail terminé | La restitution du dépôt (délai que l'écran énonce) est cachée dans le 4e onglet |
 | P-22 | Propriétaire | Incident | Un même état écrit de trois façons : « À organiser », « Devis à décider », « Devis reçu » |
 | P-23 | Propriétaire | Personnes | 14 grandes cartes sans le logement ni la dette de chacun |
 | P-24 | Propriétaire | Abonnement | « 8 biens » (il y en a 5) ; « signature électronique incluse » mais « en préparation » ailleurs |
@@ -78,7 +79,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, L-05, L-07, L-09, L-10, A-02, A-03, A-04,
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, L-05, L-07, L-09, L-10, A-02, A-03, A-04,
 S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
@@ -184,8 +185,10 @@ propriétaire, pas de choix (c'est lui).
 
 **P-21 — Important — À faire › Locations** : 8 lignes « DPE absent ou expiré » et 5 « ERP absent ou expiré », chacune
 avec « Résoudre », surtitre « SUR UN BAIL » même pour « Immeuble des Tilleuls ». Les pastilles « Critiques / Normales /
-Informatives » sont sous cette liste alors qu'elles ne filtrent que la liste du dessous. Correction : une ligne
-« Diagnostics à déposer : 8 DPE, 5 états des risques » qui s'ouvre.
+Informatives » sont sous cette liste alors qu'elles ne filtrent que la liste du dessous. **À 390 px**, chaque ligne
+fait environ 125 px : la mise en demeure **critique** du syndic n'arrive qu'à 2 800 px du haut d'une page de 3 700 px
+(plus de trois écrans de défilement). Correction : une ligne « Diagnostics à déposer : 8 DPE, 5 états des risques »
+qui s'ouvre, et les alertes critiques en tête. Preuve : `captures-claude/P-21-P-30-critique-a-2800px-390.png`.
 
 **P-22 — Important — Incident** : pastille « À organiser », carte de liste « Devis à décider », bloc « Devis reçu »
 pour le même état ; « Corriger l'urgence » et « Clôturer l'incident » en panneaux pleine largeur au même poids que
@@ -202,6 +205,12 @@ qui fixe le prix ; « Inclus : la signature électronique » alors que la fiche 
 loyers et demandes prioritaires » (tableau de bord), « D'où vient ce total ? », « Voir les 8 loyers de décembre »
 (Finances), « Corriger l'urgence », « Clôturer l'incident » (incident).
 
+**P-39 — Important — Bail terminé (Marc Lefebvre, fin le 31/10)** : « Prochaine action » ne cite que l'impayé, sans
+bouton. La restitution du dépôt de garantie — l'écran dit lui-même « 1 mois si la sortie est conforme, 2 mois
+sinon », à compter de la remise des clés — est dans le quatrième onglet « Départ » (« Démarrer la restitution »), et
+n'apparaît pas dans À faire. Correction : en « Prochaine action », « Restituer le dépôt (520 €) avant le … », avec le
+bouton.
+
 **Confort**
 - P-03 Tableau de bord : seul « Confirmer les loyers reçus » est souligné parmi les trois tâches.
 - P-04 « Loyers du mois » : « Reçu 1 880,00 € » puis « 1880,00 € reçus en décembre, toutes échéances confondues ».
@@ -217,6 +226,11 @@ loyers et demandes prioritaires » (tableau de bord), « D'où vient ce total ? 
 - P-27 Carnet d'artisans : « Historique des interventions » vide alors qu'un devis attend ; formulaire d'invitation
   affiché en entier sous un bouton « + Inviter un artisan ».
 - P-31 (calibrage) Tableau de bord : même icône presse-papiers pour la mise en demeure, l'impayé et les loyers.
+- P-37 Tableau de bord à 390 px : « À faire maintenant » sur deux lignes à côté d'une pastille « 24 tâches dans vos
+  logements » elle aussi sur deux lignes ; la mise en demeure y affiche « Échéance : 01/12/2026 » quand À faire dit
+  « Dépassée de 3 j ».
+- P-38 Biens à 390 px : la liste des biens est entourée d'un épais trait doré absent à 1440 (à confirmer : trait de
+  focus ?).
 
 ## Détail — propriétaire qui démarre (en cours : 1 bien, bail en brouillon ; neuf : rien)
 
@@ -333,7 +347,7 @@ ne le donne pas ; le journal ne permet pas de savoir qui a reçu quel accès. Co
 
 | Rôle, état | Écrans | 1440 | 768 | 390 | Portée |
 |---|---|---|---|---|---|
-| Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | en cours | en cours | affichage, listes, volets ouverts |
+| Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | en cours | vérifié (10 écrans principaux), défauts | affichage, listes, volets ouverts |
 | Propriétaire en cours, neuf | 7 et 13 routes | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Locataire colocation | 14 | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |

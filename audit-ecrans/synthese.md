@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.1)
+# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.2)
 
 > Sources : `claude.md` (version 3 et ajouts du soir, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`). Les deux audits ont été faits **chacun sur son propre banc**,
@@ -17,8 +17,9 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 
 - **Vu par** : C = Claude, X = Codex, C+X = les deux.
 - **Vérifié par l'autre** : « reproduit » (refait sur l'autre banc), « preuve lue » (capture de l'autre regardée),
-  « même cause » (même défaut trouvé indépendamment), « non rejoué » (état absent de l'autre banc), « non
-  reproduit » (cherché, pas trouvé : plausible avec d'autres données).
+  « même cause » (même défaut trouvé indépendamment), « confirmé dans le code » (le code produit bien ce que la
+  capture montre, sans l'écran rejoué), « non rejoué » (état absent de l'autre banc), « non reproduit » (cherché, pas
+  trouvé : plausible avec d'autres données).
 - **Priorité** : définition de Claude (bloquant = le rôle prend une mauvaise décision ou ne voit pas l'essentiel).
   Codex réserve « bloquant » à un parcours impossible : il n'en a donc aucun ; ses « importants » sont repris tels
   quels sauf mention.
@@ -55,8 +56,8 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | 19 | Propriétaire, bail | Le propriétaire lui-même, sa SCI, d'autres locataires proposés comme garants ; « Couvre le locataire » ressemble à un choix (P-14, PRO-09) | C+X | même cause |
 | 20 | Locataire d'une chambre | La fiche décrit tout le logement ; la chambre n'est jamais nommée (L-08, LOC-02) | C+X | même cause |
 | 21 | Locataire, Mes demandes ; propriétaire, Incidents | Deux incidents en cours, aucune carte ne dit lequel ; l'action à faire après l'information (LOC-01). Chez le propriétaire aussi : deux lignes « Fuite / robinetterie · Maison entière » identiques, la pièce (cuisine, salle d'eau) n'apparaît pas | X | reproduit chez les deux rôles (`captures-claude/LOC-01-rejoue-deux-incidents-meme-nom-1440.png`) |
-| 22 | Locataire, bail en préparation | « Préférez Signaler un problème » mène à « nécessite un bail actif » (LOC-03) | X | non rejoué |
-| 23 | Locataire, Mes documents | Deux cartes « attestation d'assurance à déposer » sans dire si un dépôt suffit (LOC-05) | X | non rejoué |
+| 22 | Locataire, bail en préparation | « Préférez Signaler un problème » mène à « nécessite un bail actif » (LOC-03) | X | confirmé dans le code (le conseil s'affiche dès que le compte est actif, sans regarder l'état du bail) |
+| 23 | Locataire, Mes documents | Deux cartes « attestation d'assurance à déposer » sans dire si un dépôt suffit (LOC-05) | X | confirmé dans le code (la pièce demandée et la carte assurance ne se connaissent pas) |
 | 24 | Artisan, Aujourd'hui | « Rendez-vous à fixer » sur une mission déjà commencée ; on lui redemande la photo déjà envoyée (AR-D01) | X | preuve lue |
 | 25 | Artisan, fiche en attente et facture à 390 px | Deux encarts jaunes avant le geste utile (AR-D02) ; le solde de la facture relégué en bas (AR-D04) | X | non rejoué |
 | 26 | Propriétaire, Reprendre mes comptes | « agence = votre gestionnaire / proprietaire = vous » (P-17) | C | — |

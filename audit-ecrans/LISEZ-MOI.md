@@ -61,3 +61,6 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   for this repo ». Le commentaire « @codex » n'atteint donc pas Codex. Mission 2 à transmettre par le dirigeant (texte
   prêt), ou après création d'un environnement Codex pour ce dépôt. En attendant, Claude rejoue seul les constats de
   Codex : PRO-06, LOC-01 et LOC-07 reproduits.
+- 04/12, 20 h 02 (Paris) — relève : rien de nouveau chez Codex (PR #412 toujours à `20b54d41`). Le conteneur de
+  Claude a redémarré : banc relancé (base, émulateur, site). LOC-03 et LOC-05 confirmés dans le code (le seul bail en
+  préparation du banc n'a pas de compte locataire). `synthese.md` passe en version 1.2.

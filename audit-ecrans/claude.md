@@ -1,0 +1,292 @@
+# Audit des écrans — rapport de Claude (04/12/2026)
+
+> Version 1 (soirée du 04/12) : propriétaire, locataire, artisan. Super admin et états « neuf » / « en cours » du
+> propriétaire : en cours de capture, ajoutés dans la version suivante.
+
+## En deux phrases
+
+Les écrans sont propres et soignés, mais ils **cachent ce qui compte le plus pour chaque rôle** : le propriétaire
+ne voit ni ses impayés ni sa SCI là où il regarde, le locataire en colocation ne sait pas qu'il paie pour trois, et
+le locataire parti lit « votre bail n'est pas encore actif ». Il reste aussi un bouton « Clore ou confier » chez le
+propriétaire, cousin direct du « Confier à » de la photo.
+
+## Comment l'audit a été fait
+
+- **Version** : `main` `7aa99a2` (celle en production) plus la correction `8b60af31` (« Confier à » masqué quand on
+  est seul), construite (`next build`) et lancée en local (`next start`). Base locale : les 593 migrations, puis un
+  jeu de données fictif réaliste. Aucune écriture en production.
+- **Navigateur** : Chromium (Playwright), 1440 × 900 (ordinateur), 768 (tablette, propriétaire seulement à ce stade)
+  et 390 × 844 (téléphone). Simulation : ce n'est pas un vrai téléphone.
+- **Données** (inventées) : Karim Benali, propriétaire direct, 5 biens : un T3 nu (Victor-Hugo), un studio meublé
+  (Gambetta), une maison en colocation à bail commun (3 colocataires et un garant), un T4 loué par chambres
+  (2 chambres louées, 1 vide), un immeuble de 4 lots **détenu par sa SCI familiale** (un T3 impayé en octobre et
+  novembre, un T2 en préavis, un studio vide dont l'ancien locataire est parti en devant 560 €). Un incident de
+  fuite avec un devis d'artisan en attente, quatre rappels (dont un en retard de 39 jours et un critique).
+  Locataires : la colocataire référente, un locataire de chambre, un locataire de meublé, un locataire parti.
+- **Méthode** : un robot ouvre chaque écran du rôle, prend la photo de la page entière (volets fermés, puis volets
+  ouverts), relève le texte, chaque liste déroulante et ses options, les mots réservés aux agences, les débordements
+  et les textes coupés, et passe le contrôle de contraste automatique (axe) à 1440 px. Chaque photo a ensuite été
+  **regardée** ; les relevés ont servi à trouver ce que l'œil rate (options des listes, mots).
+- **Ce qui n'est pas un défaut** (artefacts de la photo pleine page) : la barre latérale qui s'arrête à 900 px et la
+  barre d'onglets du bas du téléphone qui apparaît au milieu de la page (éléments fixes) ; les champs de date en
+  « mm/dd/yyyy » (langue du navigateur de test) ; les libellés « E2E … » chez l'artisan (données des tests
+  automatiques).
+
+## Liste par priorité
+
+Priorités : **bloquant** (le rôle prend une mauvaise décision ou ne voit pas l'essentiel), **important** (gêne
+réelle, confusion), **confort** (finition). « À confirmer » : peut venir des données du banc.
+
+### Bloquant
+
+| N° | Rôle | Écran | En une ligne |
+|---|---|---|---|
+| P-19 | Propriétaire | À faire | Bouton « Clore ou confier » sur l'alerte d'incident : il ne peut confier à personne |
+| P-20 | Propriétaire | Tableau de bord, À faire | Quatre compteurs différents pour la même liste : 24, 20, 2, 5 (+13) |
+| P-30 | Propriétaire | À faire | Un retard de 39 jours a la même couleur qu'une échéance future (calibrage) |
+| P-13 | Propriétaire | Finances | Les impayés (1 680 € + 560 €) ne sont résumés nulle part |
+| P-08 | Propriétaire | Biens | La liste ne dit ni qui détient le bien (SCI), ni l'occupation, ni l'impayé |
+| P-09 | Propriétaire | Fiche de l'immeuble | SCI absente de l'en-tête ; lot impayé affiché « Loué » sans signe |
+| L-01 | Locataire colocation | Accueil, paiements, logement | Ne sait pas qu'il a deux colocataires ni que le reste dû est commun |
+| L-06 | Locataire parti | Accueil | « Votre bail n'est pas encore actif » à quelqu'un qui est parti et doit 560 € |
+| L-03 | Locataire | Mes paiements | Six mois payés, aucune quittance (« Document en préparation ») — à confirmer |
+
+### Important
+
+| N° | Rôle | Écran | En une ligne |
+|---|---|---|---|
+| P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides, étirées à la hauteur de « Loyers » |
+| P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
+| P-10 | Propriétaire | Logement loué par chambres | « Loué » alors qu'une chambre sur trois est vide ; chambres absentes du résumé |
+| P-11 | Propriétaire | Bail | Textes techniques : « (Obligatoire en habitation (au lot)) », « (à l'immeuble) » pour un appartement |
+| P-12 | Propriétaire | Bail de colocation | Référente absente de la liste des colocataires ; pavés juridiques SCI à un particulier |
+| P-14 | Propriétaire | Bail | Le propriétaire lui-même, sa SCI et les locataires d'autres biens proposés comme garants |
+| P-16 | Propriétaire | Meublé au réel | Un logement loué vide proposé dans la liste des meublés |
+| P-17 | Propriétaire | Reprendre mes comptes | « agence = votre gestionnaire / proprietaire = vous » |
+| P-21 | Propriétaire | À faire | 13 lignes « DPE/ERP absent ou expiré » identiques, surtitre « SUR UN BAIL » même pour l'immeuble |
+| P-22 | Propriétaire | Incident | Un même état écrit de trois façons : « À organiser », « Devis à décider », « Devis reçu » |
+| P-23 | Propriétaire | Personnes | 14 grandes cartes sans le logement ni la dette de chacun |
+| P-24 | Propriétaire | Abonnement | « 8 biens » (il y en a 5) ; « signature électronique incluse » mais « en préparation » ailleurs |
+| P-32 | Propriétaire | Plusieurs | Volets bruts avec le triangle ▶ du navigateur (calibrage) |
+| L-02 | Locataire | Mes paiements, 390 px | « 1 200,00 € reçus sur » coupé ; pastille « Paiement partiel · à venir » qui déborde |
+| L-04 | Locataire | Mon logement | « Dépôt de garantie — aucun versement enregistré à ce jour » |
+| L-08 | Locataire d'une chambre | Accueil, Mon logement | Décrit tout le T4 ; sa chambre n'est jamais nommée |
+| A-01 | Artisan | Aujourd'hui, devis | Le client s'appelle « Parc de Karim Benali », pastille « PD » |
+
+### Confort
+
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, L-05, L-07, L-09, L-10, A-02, A-03, A-04 (détail plus bas).
+
+### À confirmer
+
+P-28 (documents vides alors que des quittances existent), L-03 (quittances bloquées : données du banc ou défaut ?),
+et dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d'un lot affiché « Disponible ».
+
+## Détail — propriétaire (espace rempli, 1440 px)
+
+**P-19 — Bloquant — À faire — ligne « Devis reçu, à décider — INC-2026-0001 »**
+- On voit : à côté de « Traiter », un bouton « Clore ou confier ».
+- Pourquoi : un propriétaire direct est seul dans son espace. Depuis la correction `8b60af31`, la fenêtre n'offre plus
+  « Confier à » quand on est seul : le bouton promet donc une action qui n'existe pas. C'est le même défaut que la photo
+  du dirigeant, sur un autre écran.
+- Correction : chez le propriétaire seul, libellé « Clore » (ou rien), avec la même règle `confierPossible(membres)` ;
+  `app/src/app/agence/[orgId]/alertes/liste-alertes.tsx:262-266`.
+- Preuve : `captures-claude/P-19-clore-ou-confier-1440.png`.
+
+**P-20 — Bloquant — Tableau de bord et À faire — compteurs**
+- On voit : tableau de bord « 24 tâches dans vos logements » et « Voir les 21 autres tâches » ; page À faire
+  « 20 À TRAITER », « 2 actions prioritaires », « Toutes les alertes 5 », « Locations 13 ».
+- Pourquoi : le propriétaire ne sait plus combien de choses il doit faire ; il ne peut pas vérifier qu'il a fini.
+- Correction : un seul nombre, calculé au même endroit, affiché partout ; les sous-compteurs le décomposent (ex.
+  « 20 à traiter : 2 loyers, 13 diagnostics, 5 rappels »).
+- Preuve : `captures-claude/P-20-quatre-compteurs-1440.png`, `captures-claude/P-01-P-02-tableau-de-bord-1440.png`.
+
+**P-30 — Bloquant (calibrage, toujours présent) — À faire — dates**
+- On voit : « Dépassée de 39 j » (rappel d'assurance) et « 31/12/2026 » (relevé futur) dans la même couleur brune ; le
+  retard de 39 jours vient sous un retard de 3 jours, sans le mot « en retard ».
+- Pourquoi : c'est exactement la photo « retard de 39 jours pareil qu'une tâche future ».
+- Cause : chez le propriétaire, la ligne ne garde que le texte de l'échéance et jette sa couleur
+  (`liste-alertes.tsx:175`, `afficherEcheance(...)?.texte`), puis applique `.consequence-alerte` à tout.
+- Correction : garder la couleur rouge des échéances dépassées, trier par retard décroissant, écrire « En retard de 39
+  jours ».
+- Preuve : `captures-claude/P-30-retard-et-futur-meme-couleur-1440.png`.
+
+**P-13 — Bloquant — Finances › Loyers**
+- On voit : « Attendu 6 677,74 € · Reçu 1 880,00 € · À encaisser 4 797,74 € » pour décembre, dont presque tout n'est pas
+  encore dû (le 5). Les impayés réels — Sarah Roux octobre et novembre (1 680 €), Marc Lefebvre (parti) octobre
+  (560 €) — n'apparaissent qu'en petit (« 1 680,00 € de dette antérieure ») sur une ligne cachée dans un volet ;
+  Marc Lefebvre n'apparaît pas du tout.
+- Pourquoi : la première question d'un bailleur est « qui me doit quoi, depuis quand » ; l'écran répond « combien en
+  décembre ».
+- Correction : en tête de Finances, un bloc « Impayés » (personne, logement, montant, depuis), y compris les baux
+  terminés ; « À encaisser » séparé en « en retard » et « pas encore dû ».
+- Aussi sur cet écran : la phrase « Ce bouton enregistre un virement. Pour la CAF ou la MSA… » répétée 7 fois ; statut
+  « À échoir » (jargon) ; « Comment ça marche » parle de « promu en quittance au solde » et de « l'écriture de recette
+  [qui] s'inscrit au livre » ; deux listes côte à côte de styles différents (Patrimoine / Bien) ; « Rénovation et aides »
+  rangé sous « Pour mon comptable ».
+
+**P-08 — Bloquant — Biens & locations**
+- On voit : « 8 lots » au-dessus d'une liste de 5 biens ; chaque ligne donne le nom, l'adresse, « 1 lot » ou
+  « 4 lots ». Rien sur la SCI, l'occupation, l'impayé, le préavis. « Maison des Lilas · 1 lot » sans « Colocation »
+  alors que Voltaire l'affiche. Les cartes « Biens » et « Lots » sont de grands cadres pour un seul chiffre.
+- Pourquoi : un propriétaire avec une SCI doit voir d'un coup d'œil quel bien est à qui et lequel pose problème.
+- Correction : sur chaque ligne, « Détenu par SCI Les Tilleuls », « 3/4 loués », pastille « Impayé » / « Préavis ».
+- Preuve : `captures-claude/P-08-biens-1440.png`.
+
+**P-09 — Bloquant — Fiche « Immeuble des Tilleuls »**
+- On voit : le détenteur (SCI) n'est pas dans l'en-tête (seulement dans le volet « Bâtiment et dossier ») ; le T3 de
+  Sarah Roux est « Loué » sans aucun signe de ses deux mois impayés ; le studio vide ne dit rien de la dette de
+  l'ancien locataire. Bandeau « La clé de répartition n'est pas validée : aucun lot ne peut passer en disponible »
+  juste au-dessus d'un lot « Disponible » (à confirmer : l'état vient peut-être des données du banc).
+- Correction : « Détenu par SCI Les Tilleuls » sous le titre ; pastille « Impayé 1 680 € » sur le lot ; reformuler le
+  bandeau pour les lots déjà disponibles.
+- Preuve : `captures-claude/P-09-immeuble-sci-1440.png`.
+
+**P-01 — Important — Tableau de bord** : les cartes « Patrimoine » (5 biens) et « Locations en cours » (8) prennent la
+hauteur de « Loyers du mois » et restent vides aux deux tiers. Correction : cartes courtes en ligne, ou y mettre
+l'utile (« 1 lot vide, 1 préavis »).
+
+**P-02 — Important — Tableau de bord** : « 24 tâches dans vos logements », lien « Toutes les demandes », page
+« À faire ». Correction : un seul mot (« À faire ») partout.
+
+**P-10 — Important — T4 loué par chambres** : pastille « Loué » alors que la chambre 3 est vide ; le résumé ne cite
+pas les chambres ; « Modifier le lot » à côté de « Logement » ; deux boutons empilés de largeurs différentes.
+Correction : « 2 chambres sur 3 louées », liste des chambres dans le résumé.
+
+**P-11 — Important — Fiche du bail nu** : « Prochaine action » affiche « DPE absent ou expiré (Obligatoire en
+habitation (au lot)) » et « ERP … (État des risques, validité 6 mois (à l'immeuble)) » pour un appartement. Bloc
+« Garants » : titre deux fois et même explication « carte Cautionnement » deux fois. Correction : « Déposez le DPE du
+logement », « Déposez l'état des risques (valable 6 mois) ».
+
+**P-12 — Important — Bail de colocation** : l'en-tête ne nomme que Nora Haddad ; la liste « Colocataires — quote-part
+cumulée 0 % » ne contient que Paul et Inès (pas la référente) ; le bloc « Cautionnement » affiche des pavés juridiques
+pour une SCI non familiale et l'article 22-1 à un particulier dont ce bien n'est pas en SCI ; bouton « Signature
+électronique (en préparation) » visible mais inactif ; l'onglet « Contrat » fait 3 300 px. Correction : n'afficher les
+règles SCI que si le bailleur du bail est une SCI ; masquer les boutons inactifs ; liste complète des colocataires.
+
+**P-14 — Important — Listes « Garant » et « Personne » (ajout de colocataire)** : proposent Benali Karim (le
+propriétaire), la SCI Les Tilleuls et les locataires des autres biens. Correction : ne proposer que les personnes
+« garant » ou sans rôle, avec « Créer une fiche ».
+
+**P-16 — Important — Meublé au réel (LMNP)** : la liste des logements propose « T3 au 2e étage » (loué vide) ; la liste
+« Propriétaire » propose la SCI, qui ne détient aucun meublé. Correction : ne lister que les logements meublés et
+leurs détenteurs.
+
+**P-17 — Important — Reprendre mes comptes** : colonne « Détenteur du dépôt (agence = votre gestionnaire /
+proprietaire = vous) » montrée à un propriétaire direct (`app/src/lib/reprise-soldes.ts:30`). Correction : chez le
+propriétaire, pas de choix (c'est lui).
+
+**P-21 — Important — À faire › Locations** : 8 lignes « DPE absent ou expiré » et 5 « ERP absent ou expiré », chacune
+avec « Résoudre », surtitre « SUR UN BAIL » même pour « Immeuble des Tilleuls ». Les pastilles « Critiques / Normales /
+Informatives » sont sous cette liste alors qu'elles ne filtrent que la liste du dessous. Correction : une ligne
+« Diagnostics à déposer : 8 DPE, 5 états des risques » qui s'ouvre.
+
+**P-22 — Important — Incident** : pastille « À organiser », carte de liste « Devis à décider », bloc « Devis reçu »
+pour le même état ; « Corriger l'urgence » et « Clôturer l'incident » en panneaux pleine largeur au même poids que
+« Examiner les devis reçus ». Correction : un seul libellé d'état (« Devis à choisir ») ; actions secondaires en lien.
+
+**P-23 — Important — Personnes** : une carte de 110 px par personne (14 fiches ≈ 2 000 px), sans le logement ni la
+situation (Sarah Roux doit 1 680 €, Marc Lefebvre 560 € : rien). Correction : liste compacte « Nom — logement — à jour
+/ doit X € ».
+
+**P-24 — Important — Mon abonnement** : « Abonnement Gerimmo · 8 biens en gestion » (5 biens, 8 logements) sur l'écran
+qui fixe le prix ; « Inclus : la signature électronique » alors que la fiche du bail dit « (en préparation) ».
+
+**P-32 — Important (calibrage, toujours présent)** : volets avec le triangle ▶ brut du navigateur : « Réception des
+loyers et demandes prioritaires » (tableau de bord), « D'où vient ce total ? », « Voir les 8 loyers de décembre »
+(Finances), « Corriger l'urgence », « Clôturer l'incident » (incident).
+
+**Confort**
+- P-03 Tableau de bord : seul « Confirmer les loyers reçus » est souligné parmi les trois tâches.
+- P-04 « Loyers du mois » : « Reçu 1 880,00 € » puis « 1880,00 € reçus en décembre, toutes échéances confondues ».
+- P-06 « Nos articles et conseils » et carte « Journal — Actualités et conseils pour votre location » : deux entrées
+  pour la même chose ; « votre location » s'adresse à un locataire.
+- P-07 Menu : Incidents et Carnet d'artisans ont la même icône.
+- P-15 Le même propriétaire s'écrit « Karim Benali », « Benali Karim » et « Benali » ; les locataires « Nom Prénom »
+  (« Petit Julien » se lit mal) sauf sur À faire et Messages (« Sarah Roux », « Hugo Durand »).
+- P-18 Sécurité du compte / Mes données : « Demandez-la à votre gestionnaire », « votre propriétaire ou gestionnaire
+  reste le responsable de traitement » (écrit pour un locataire) ; Aide : « Mon compte / hors organisation ».
+- P-25 Revenus 2026 : l'année se choisit deux fois (pastille et liste).
+- P-26 Statistiques : trois cartes « Pas encore mesurable » ; « Qui paie — répartition des imputations ».
+- P-27 Carnet d'artisans : « Historique des interventions » vide alors qu'un devis attend ; formulaire d'invitation
+  affiché en entier sous un bouton « + Inviter un artisan ».
+- P-31 (calibrage) Tableau de bord : même icône presse-papiers pour la mise en demeure, l'impayé et les loyers.
+
+## Détail — locataire (390 px d'abord, puis 1440)
+
+**L-01 — Bloquant — Colocation à bail commun (Nora Haddad, référente)**
+- On voit : « Il reste 600,00 € à régler », « Loyer 1 650 € + 150 € », « Mon logement » : la maison entière. Nulle part
+  « vous êtes 3 colocataires (Paul Moreau, Inès Garcia) », ni la part de chacun, ni que le reste dû est commun.
+- Pourquoi : la colocataire croit devoir 600 € seule, ou ne comprend pas pourquoi on lui réclame le loyer des autres.
+- Correction : bloc « Votre colocation » (colocataires, part de chacun, reste dû commun et solidaire).
+- Preuve : `captures-claude/L-01-L-02-colocation-paiements-390.png`.
+
+**L-06 — Bloquant — Locataire parti (Marc Lefebvre, bail terminé il y a 34 jours, octobre impayé)**
+- On voit : accueil « Votre bail n'est pas encore actif. Aucun bail actif n'est encore visible dans votre espace. Votre
+  bailleur doit vérifier votre dossier et activer le bail quand il est prêt. » ; « Mes paiements » affiche pourtant
+  « Loyer restant à régler 560,00 € ».
+- Pourquoi : c'est le message d'un nouveau locataire. L'ancien locataire ne sait ni qu'il doit 560 €, ni où en est son
+  dépôt de garantie. Le changement d'état « départ » fait partie des règles d'audit (AGENTS.md).
+- Correction : accueil « Votre location est terminée depuis le 31/10 » + reste dû + état du dépôt de garantie +
+  documents de fin de bail.
+- Preuve : `captures-claude/L-06-locataire-parti-accueil-390.png`, `captures-claude/L-06-locataire-parti-paiements-390.png`.
+
+**L-03 — Bloquant à confirmer — Mes paiements** : six mois « Payé », chacun avec « Document en préparation », et
+« Votre bailleur doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu ». La locataire n'a
+aucune quittance depuis juin ; côté propriétaire, je n'ai pas trouvé de tâche claire « complétez X pour que vos
+quittances partent ». À confirmer : la cause est peut-être une fiche bailleur incomplète dans les données du banc ;
+si c'est le cas, le défaut est l'absence de cette tâche chez le propriétaire.
+
+**L-02 — Important — Mes paiements à 390 px** : « 1 200,00 € reçus sur » est coupé (le total disparaît) ; la pastille
+« Paiement partiel · à venir » passe sur deux lignes et chevauche le montant ; « partiel » et « à venir » se
+contredisent. Preuve : `captures-claude/L-01-L-02-colocation-paiements-390.png`.
+
+**L-04 — Important — Mon logement** : « Dépôt de garantie 1 650,00 € — aucun versement enregistré à ce jour » pour un
+dépôt versé en 2024, avant Gerimmo. Inquiétant et faux pour le locataire. Correction : ne rien dire tant que le
+bailleur n'a pas repris l'historique, ou « versé à l'entrée ».
+
+**L-08 — Important — Locataire d'une chambre (Thomas Nguyen)** : accueil et « Mon logement » décrivent le T4 entier
+(82 m², 4 pièces, « Bail colocation ») ; sa chambre n'est jamais nommée. Preuve :
+`captures-claude/L-08-chambre-logement-390.png`.
+
+**Confort**
+- L-05 Mes demandes : pastille et frise « Artisan recherché » alors que « 1 devis reçu » juste en dessous ;
+  « (Joint vétuste : à la charge du bailleur.) » entre parenthèses doublées.
+- L-07 Locataire parti : « Disponible dès que octobre 2026 sera soldé » (« dès qu'octobre »).
+- L-09 Locataire chambre : « À faire en priorité : 540,00 € à régler » et plus bas « ✓ À jour » pour la même
+  échéance pas encore due.
+- L-10 1440 px : carte « Mon bailleur » seule sur sa rangée ; boutons « Mes documents » / « Écrire à mon bailleur » en
+  double des cartes ; en-tête « Haddad Nora » et accueil « Bonjour Nora ».
+
+## Détail — artisan (1440 px)
+
+**A-01 — Important** : le client propriétaire direct s'appelle « Parc de Karim Benali » (nom interne de l'espace)
+dans Aujourd'hui, Demandes de devis et le détail du devis, avec la pastille « PD » (initiales de « Parc De »).
+Correction : « Karim Benali — propriétaire ». Preuve : `captures-claude/A-01-parc-de-1440.png`.
+
+**Confort**
+- A-02 Détail d'un devis envoyé : sous-titre « Votre demande de devis » alors que c'est la demande du client.
+- A-03 Clients externes : « Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes) ».
+- A-04 Aujourd'hui, Demandes de devis : cartes d'une demi-largeur, moitié droite vide.
+
+## Ce que les contrôles automatiques n'ont pas trouvé
+
+- Contraste (axe, 1440 px) : aucun défaut relevé sur les 50 écrans du propriétaire. Le « gris clair sur fond clair »
+  du calibrage n'est donc pas mesurable par l'outil ici ; à revoir à l'œil sur les états vides (version suivante).
+- Débordement horizontal : aucun à 1440 ni à 390 px pour le propriétaire et les locataires. Les textes coupés existent
+  quand même (L-02) : l'outil ne voit pas une coupe faite par un conteneur.
+- Mots d'agence chez le propriétaire : seulement P-17 et P-18.
+
+## Couverture (version 1)
+
+| Rôle, état | Écrans | 1440 | 768 | 390 | Portée |
+|---|---|---|---|---|---|
+| Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | en cours | en cours | affichage, listes, volets ouverts |
+| Propriétaire en cours, neuf | 7 et 13 routes | en cours | non testé | en cours | |
+| Locataire colocation | 14 | vérifié, défauts | non testé | vérifié, défauts | affichage |
+| Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |
+| Artisan | 17 | vérifié, défauts (fiche mission principale : page non chargée par le robot, à reprendre) | non testé | en cours | affichage |
+| Super admin | 37 | en cours | non testé | en cours | |
+
+Non testé dans cette version : les actions de bout en bout (enregistrer, recharger, vérifier chez le destinataire),
+les fenêtres ouvertes par clic (« Créer un rappel », « Traiter »), le clavier, la réduction des animations.

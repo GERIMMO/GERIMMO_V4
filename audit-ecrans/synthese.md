@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1)
+# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.1)
 
 > Sources : `claude.md` (version 3 et ajouts du soir, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`). Les deux audits ont été faits **chacun sur son propre banc**,
@@ -49,7 +49,7 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | 13 | Propriétaire et locataire, partout où s'affiche le bailleur | Le nom interne « Parc de Karim Benali » / « Parc de Hugo » sert d'identité : chez l'artisan, sur la quittance, sur le reçu du locataire (A-01, LOC-06) | C+X | même cause (vu sur la quittance du banc de Claude) |
 | 14 | Propriétaire, Documents | « Aucun document » alors que 53 quittances existent ; le locataire les voit, lui (P-28) | C | — |
 | 15 | Propriétaire, tableau de bord à 768 px | Loyers écrasés sur 15 lignes, Patrimoine et Locations hauts et vides (P-01, P-40, PRO-02) | C+X | même cause |
-| 16 | Propriétaire, essai terminé | « Lecture seule » affiché, mais « Ajouter un bien » ouvre l'assistant de création (PRO-06) | X | non rejoué (pas d'essai terminé sur le banc de Claude) |
+| 16 | Propriétaire, essai terminé | « Lecture seule » affiché, mais l'accueil propose toujours ses cinq actions rapides (ajouter un bien, créer une location, ajouter une opération, déclarer un incident, ajouter un document) et « Reprendre le bail » ; « Ajouter un bien » ouvre l'assistant complet (PRO-06) | X | reproduit, et plus large (`captures-claude/PRO-06-rejoue-accueil-essai-termine-390.png`) |
 | 17 | Propriétaire, bail commun à 390 px | Le nom du colocataire coupé par « Départ du colocataire » (PRO-08) | X | non reproduit (noms courts chez Claude) : plausible |
 | 18 | Propriétaire, Documents et Personnes à 390 et 768 px | Filtres en ruban coupé au bord : on ne voit pas qu'il y a d'autres biens (PRO-12) | X | reproduit (358 px visibles pour 1 077 px de boutons) |
 | 19 | Propriétaire, bail | Le propriétaire lui-même, sa SCI, d'autres locataires proposés comme garants ; « Couvre le locataire » ressemble à un choix (P-14, PRO-09) | C+X | même cause |
@@ -65,6 +65,9 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | 29 | Super admin | S-01 « le rôle est indiqué » sans le rôle ; SA-01 l'action arrive sous le premier écran ; SA-02 chiffres seuls dans l'en-tête à 390 px ; SA-03 en-tête sur deux rangs à 768 px ; SA-05 « 1 blocage » sans lien vers le dossier ; SA-06 « État confirmé par Stripe » alors que c'est le dernier état connu ; SA-07 et SA-08 la santé des services mélange ce qui est à faire et ce qui est à configurer | C, X | SA-06 vu dans le code (`app/src/app/admin/finances.tsx:38`) ; les autres non rejoués |
 
 ### Confort
+
+LOC-07 (onglet « Historique » coupé dans la fenêtre du logement à 390 px, « Fin : Non renseignée » pour un bail meublé
+en cours) : reproduit chez Claude (`captures-claude/LOC-07-rejoue-fenetre-meuble-390.png`).
 
 Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, L-03,
 L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,

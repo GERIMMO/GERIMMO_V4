@@ -9179,4 +9179,6 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   fermées comme incluses.
 - Migrations `20261203123000`, `20261203124000` et `20261203132000` : simulation lancée sur `main` (run 47234808651),
   en attente de l'approbation du dirigeant. Publication à suivre.
+- CI de `main` n° 47234798977 verte sur `7aa99a2b` (04/12, 01:2x UTC) ; construction Vercel prête
+  `dpl_2ohMuxPJK3Fyr9x38YgW1BaCssKu` (production, sans domaine attribué).
 

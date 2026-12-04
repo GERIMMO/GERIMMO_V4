@@ -1,7 +1,8 @@
 # Audit des écrans — rapport de Claude (04/12/2026)
 
-> Version 2 (soirée du 04/12) : propriétaire (rempli, en cours, neuf), locataire, artisan, super admin.
-> Le propriétaire rempli à 390 et 768 px est en cours de capture.
+> Version 3 (04/12, 19 h 15, Paris) : propriétaire (rempli, en cours, neuf), locataire, artisan, super admin, à 1440,
+> 768 et 390 px, plus une première action vérifiée de bout en bout (confirmer un loyer reçu). L-03 était un défaut
+> du banc : retiré des bloquants (voir plus bas). P-28 est confirmé.
 
 ## En deux phrases
 
@@ -49,14 +50,14 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-09 | Propriétaire | Fiche de l'immeuble | SCI absente de l'en-tête ; lot impayé affiché « Loué » sans signe |
 | L-01 | Locataire colocation | Accueil, paiements, logement | Ne sait pas qu'il a deux colocataires ni que le reste dû est commun |
 | L-06 | Locataire parti | Accueil | « Votre bail n'est pas encore actif » à quelqu'un qui est parti et doit 560 € |
-| L-03 | Locataire | Mes paiements | Six mois payés, aucune quittance (« Document en préparation ») — à confirmer |
 | P-33 | Propriétaire qui démarre | Tableau de bord | « Loyers du mois » dit zéro cinq fois ; « Patrimoine » en grand cadre vide (calibrage) |
 
 ### Important
 
 | N° | Rôle | Écran | En une ligne |
 |---|---|---|---|
-| P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides ; à 768 px « Loyers » écrasé sur 15 lignes |
+| P-01 | Propriétaire | Tableau de bord | Cartes « Patrimoine » et « Locations » quasi vides ; à 768 px « Loyers » écrasé sur 15 lignes (aussi chez celui qui démarre) |
+| P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
 | P-02 | Propriétaire | Tableau de bord | « tâches », « demandes », « À faire » : trois mots pour la même liste |
 | P-10 | Propriétaire | Logement loué par chambres | « Loué » alors qu'une chambre sur trois est vide ; chambres absentes du résumé |
 | P-11 | Propriétaire | Bail | Textes techniques : « (Obligatoire en habitation (au lot)) », « (à l'immeuble) » pour un appartement |
@@ -79,13 +80,12 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, L-05, L-07, L-09, L-10, A-02, A-03, A-04,
-S-02, S-03, S-06 (détail plus bas).
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, L-03, L-05, L-07, L-09, L-10, A-02,
+A-03, A-04, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
 
-P-28 (documents vides alors que des quittances existent), L-03 (quittances bloquées : données du banc ou défaut ?),
-dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d'un lot affiché « Disponible », et A-05 (la
+Dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d'un lot affiché « Disponible », et A-05 (la
 photo d'une mission ne répond jamais : stockage simulé du banc ou défaut ?).
 
 ## Détail — propriétaire (espace rempli, 1440 px)
@@ -279,11 +279,14 @@ Vérifié sans défaut notable : « Votre parc est vide », « Rien à traiter �
   documents de fin de bail.
 - Preuve : `captures-claude/L-06-locataire-parti-accueil-390.png`, `captures-claude/L-06-locataire-parti-paiements-390.png`.
 
-**L-03 — Bloquant à confirmer — Mes paiements** : six mois « Payé », chacun avec « Document en préparation », et
-« Votre bailleur doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu ». La locataire n'a
-aucune quittance depuis juin ; côté propriétaire, je n'ai pas trouvé de tâche claire « complétez X pour que vos
-quittances partent ». À confirmer : la cause est peut-être une fiche bailleur incomplète dans les données du banc ;
-si c'est le cas, le défaut est l'absence de cette tâche chez le propriétaire.
+**L-03 — Confort (n'est plus bloquant) — Mes paiements** : six mois « Payé », chacun avec « Document en préparation ».
+- Cause trouvée : mon jeu de données avait créé l'espace du propriétaire **sans adresse e-mail**. À l'inscription
+  réelle, l'e-mail est toujours enregistré (fonction de création d'espace). Après correction du banc, la locataire
+  voit ses 6 quittances et son reçu, et « 7 documents disponibles » (vérifié à 390 px ;
+  `captures-claude/L-03-quittances-visibles-apres-correction-du-banc-390.png`).
+- Ce qui reste, en confort : si une information obligatoire manque un jour, le propriétaire ne reçoit **aucune tâche**
+  ; il ne l'apprend qu'en ouvrant une quittance, qui dit « à renseigner dans profil de l'organisation » (mot
+  d'agence, sans lien). Correction : une tâche « Complétez votre profil pour que vos quittances partent », avec lien.
 
 **L-02 — Important — Mes paiements à 390 px** : « 1 200,00 € reçus sur » est coupé (le total disparaît) ; la pastille
 « Paiement partiel · à venir » passe sur deux lignes et chevauche le montant ; « partiel » et « à venir » se
@@ -338,6 +341,30 @@ ne le donne pas ; le journal ne permet pas de savoir qui a reçu quel accès. Co
 - S-06 « Comptes rattachés » : un « 7 » seul avant la liste ; Sécurité et conformité : 3 liens qu'on ne distingue pas
   du texte (contrôle automatique).
 
+## Action vérifiée de bout en bout : « J'ai reçu le loyer » (propriétaire, 1440 px)
+
+Le propriétaire confirme le loyer d'octobre de Sarah Roux (T3 1er étage, 840 €) depuis « À faire », puis je
+recharge et je relis chaque compteur.
+
+- Enregistrement : oui. Message « Paiement inscrit dans vos comptes. Quittance créée ». Après rechargement, la ligne
+  d'octobre a disparu et novembre est proposé.
+- Compteurs : « À faire » passe de 20 à 19, « 2 échéances » à « 1 échéance » ; la tâche du tableau de bord dit
+  « 1 échéance à vérifier » ; Finances ajoute les 840 € aux « reçus en décembre », avec l'explication « D'où vient ce
+  total ? ». Cohérent. Le total « 24 tâches » du tableau de bord ne bouge pas (une tâche reste une tâche) : c'est
+  P-20, pas un nouveau défaut.
+- Chez la locataire (colocation, même espace) : les quittances sont visibles une fois le banc corrigé (voir L-03).
+
+**P-41 — Confort — formulaire de confirmation** : le bouton dit « Confirmer et envoyer la quittance » même quand la
+quittance ne pourra pas partir (information manquante) ; on l'apprend après coup par « Informations à compléter
+avant la mise à disposition », sans dire laquelle ni où. Correction : prévenir avant, nommer l'information, mettre
+le lien.
+
+**P-28 — Important (confirmé) — Documents du propriétaire** : « Aucun document pour l'instant. Baux, diagnostics et
+justificatifs déposés ailleurs dans l'application se retrouvent ici tout seuls », alors que l'espace a 53
+quittances. Cause (code) : la page lit seulement les fichiers déposés (`documents_courants`) ; les quittances n'y
+sont jamais. Le locataire, lui, les voit dans « Mes documents ». Correction : lister les quittances et reçus dans
+Documents (filtre « Quittances »), ou dire clairement « Vos quittances sont dans Finances », avec le lien. Preuve : `captures-claude/P-28-documents-vides-1440.png`.
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -348,19 +375,22 @@ ne le donne pas ; le journal ne permet pas de savoir qui a reçu quel accès. Co
   quand même (L-02) : l'outil ne voit pas une coupe faite par un conteneur.
 - Mots d'agence chez le propriétaire : seulement P-17 et P-18.
 
-## Couverture (version 1)
+## Couverture (version 3)
 
 | Rôle, état | Écrans | 1440 | 768 | 390 | Portée |
 |---|---|---|---|---|---|
 | Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | capturé ; 3 écrans regardés, défaut | vérifié (10 écrans principaux), défauts | affichage, listes, volets ouverts |
-| Propriétaire en cours, neuf | 7 et 13 routes | vérifié, défauts | non testé | vérifié, défauts | affichage |
-| Locataire colocation | 14 | vérifié, défauts | non testé | vérifié, défauts | affichage |
+| Propriétaire en cours, neuf | 7 et 13 routes | vérifié, défauts | en cours : vérifié (planche), défaut P-01 ; neuf : non testé | vérifié, défauts | affichage |
+| Locataire colocation | 14 | vérifié, défauts | vérifié (planche), rien de nouveau | vérifié, défauts | affichage |
 | Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |
-| Artisan | 17 | vérifié, défauts (fiche mission : vérifiée à part, voir A-05) | non testé | capturé, non regardé une à une | affichage |
-| Super admin | 37 | vérifié, défauts | non testé | vérifié (4 écrans principaux) | affichage |
+| Artisan | 17 | vérifié, défauts (fiche mission : vérifiée à part, voir A-05) | vérifié (planche), rien de nouveau | capturé, non regardé une à une | affichage |
+| Super admin | 37 | vérifié, défauts | capturé, non regardé | vérifié (4 écrans principaux) | affichage |
 
 Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en demeure) chez le propriétaire, à 1440 et
 390 px — vérifiées. « Créer un rappel » s'ouvre dans la page (pas de fenêtre).
 
-Non testé dans cette version : les actions de bout en bout (enregistrer, recharger, vérifier chez le destinataire),
-les autres fenêtres, le clavier, la réduction des animations, 768 px hors propriétaire rempli.
+Action de bout en bout : « J'ai reçu le loyer » — vérifiée (enregistrement, rechargement, compteurs, locataire).
+
+Non testé dans cette version : les autres actions de bout en bout (incident jusqu'à la clôture, départ du locataire,
+devis de l'artisan accepté), les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
+admin et les locataires de chambre, de meublé et parti.

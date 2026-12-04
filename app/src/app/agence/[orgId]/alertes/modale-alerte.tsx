@@ -48,6 +48,14 @@ export function nomAssignation(
   );
 }
 
+// Confier n'a de sens qu'à plusieurs. Un propriétaire direct est seul dans son espace (seules les agences invitent
+// des collaborateurs) : « Confier à » ne lui offrait que « Toute l’agence », qu'il lisait comme « confier à une
+// agence » (photo du dirigeant, 04/12), et le surtitre lui disait « confiée à » sa propre adresse.
+// Le formulaire de création suit déjà cette règle (`membres.length === 1`).
+export function confierPossible(membres: Membre[]): boolean {
+  return membres.length > 1;
+}
+
 // Modale de traitement (maquette « Traiter l'alerte ») : tête colorée par la
 // criticité, LE GESTE D'ABORD, puis confier à quelqu'un, puis — en dernier —
 // marquer traitée en disant ce qui a été fait. Partagée : page Alertes,
@@ -125,7 +133,7 @@ export function ModaleAlerte({
   return (
     <Modale
       titre={alerte.titre}
-      surtitre={`${CRITICITES[alerte.criticite] ?? alerte.criticite} · confiée à ${nomAssignation(alerte, membres)}`}
+      surtitre={`${CRITICITES[alerte.criticite] ?? alerte.criticite}${confierPossible(membres) ? ` · confiée à ${nomAssignation(alerte, membres)}` : ""}`}
       variante={alerte.criticite === "critique" ? "critique" : "encre"}
       fermer={fermer}
     >
@@ -156,7 +164,7 @@ export function ModaleAlerte({
         </div>
       )}
 
-      {alerte.criticite !== "informative" && (
+      {alerte.criticite !== "informative" && confierPossible(membres) && (
         <form data-saisie-confirmee action={actionConfier} className="space-y-1.5">
           <label htmlFor="confier-vers" className="libelle-champ">
             Confier à

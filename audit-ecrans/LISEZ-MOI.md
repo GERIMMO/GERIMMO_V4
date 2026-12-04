@@ -41,12 +41,19 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 
 ## Missions en cours
 
-- **Claude** : audit complet des quatre rôles (`claude.md`), relève de la branche toutes les 45 minutes.
-- **Codex** : audit complet des quatre rôles (`codex.md`), dans une PR brouillon vers
-  `claude/inspiring-faraday-nz2i4q`, titrée « Audit écrans — Codex (ne pas fusionner) ».
+- **Claude** : relève toutes les 45 minutes ; rejoue les constats de Codex absents de son banc ; tient `synthese.md`.
+- **Codex — mission 2** (demandée le 04/12 à 19 h 25 sur la PR #412) : rejouer sur son banc les constats de Claude
+  qu'il n'a pas couverts (P-19, P-13, P-08, L-01, L-06, P-28, P-42, P-44, P-46, P-47, A-06), puis les deux actions
+  que personne n'a testées (facture de l'artisan jusqu'au règlement ; décompte de sortie finalisé puis lu par le
+  locataire parti). Résultats dans `codex.md`, section « Mission 2 », même PR.
 
 ## État de la boucle
 
 - 04/12 — page créée ; audits lancés.
 - 04/12, 18 h 45 (Paris) — `claude.md` version 1 (propriétaire, locataire, artisan ; 9 bloquants). Pas encore de PR
   de Codex.
+- 04/12, 19 h 10 (Paris) — `claude.md` version 3 : trois actions vérifiées de bout en bout (loyer reçu, incident
+  jusqu'à la clôture, début du départ) ; L-03 écarté (défaut du banc) ; nouveaux P-42, P-44, P-46, P-47, A-06.
+- 04/12, 19 h 11 (Paris) — relève : **PR #412 de Codex reçue** (32 constats, 40 captures). Vérifiés sur le banc de
+  Claude : PRO-05 et PRO-12 reproduits, PRO-07 et AR-D01 confirmés par leurs captures, PRO-08 non reproduit.
+  `synthese.md` version 1 écrite. Mission 2 envoyée à Codex.

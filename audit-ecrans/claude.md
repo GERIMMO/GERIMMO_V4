@@ -93,8 +93,11 @@ A-03, A-04, A-07, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
 
-Dans P-09 le bandeau « aucun lot ne peut passer en disponible » à côté d'un lot affiché « Disponible », et A-05 (la
-photo d'une mission ne répond jamais : stockage simulé du banc ou défaut ?).
+A-05 (la photo d'une mission ne répond jamais : stockage simulé du banc ou défaut ? L'envoi d'une photo de
+compte rendu, lui, a fonctionné le 04/12 au soir).
+
+Confirmé depuis par Codex (PRO-11) : dans P-09, le bandeau « aucun lot ne peut passer en disponible » à côté d'un
+lot affiché « Disponible ».
 
 ## Détail — propriétaire (espace rempli, 1440 px)
 
@@ -468,7 +471,7 @@ Preuve des trois : `captures-claude/P-46-P-47-P-48-decompte-de-sortie-1440.png`.
 | Locataire colocation | 14 | vérifié, défauts | vérifié (planche), rien de nouveau | vérifié, défauts | affichage |
 | Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |
 | Artisan | 17 | vérifié, défauts (fiche mission : vérifiée à part, voir A-05) | vérifié (planche), rien de nouveau | capturé, non regardé une à une | affichage |
-| Super admin | 37 | vérifié, défauts | capturé, non regardé | vérifié (4 écrans principaux) | affichage |
+| Super admin | 37 | vérifié, défauts | vérifié (planche), rien de nouveau | vérifié (4 écrans principaux) | affichage |
 
 Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en demeure) chez le propriétaire, à 1440 et
 390 px — vérifiées. « Créer un rappel » s'ouvre dans la page (pas de fenêtre).

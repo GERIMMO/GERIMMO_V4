@@ -1,0 +1,101 @@
+# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1)
+
+> Sources : `claude.md` (version 3 et ajouts du soir, sur la branche `claude/inspiring-faraday-nz2i4q`) et
+> `codex.md` (PR brouillon #412, tête `20b54d41`). Les deux audits ont été faits **chacun sur son propre banc**,
+> avec des données fictives différentes (Karim Benali chez Claude ; Claire Moreau, Hugo Gauthier, Éloïs chez Codex).
+> Un constat vu par les deux, sur deux jeux de données, est donc solide.
+
+## En deux phrases
+
+Les deux audits arrivent au même diagnostic : les écrans sont soignés mais **mettent en avant la mauvaise action ou
+cachent l'essentiel** — clôturer un incident qui attend une décision de devis, des compteurs qui ne disent pas la
+même chose, un retard qui ne se lit qu'à la couleur, des zéros répétés. Claude a en plus vérifié trois actions de bout
+en bout (loyer reçu, incident jusqu'à la clôture, départ) et trouvé des risques sur l'argent : un devis accepté en
+un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sortie qui part d'un dépôt à 0 €.
+
+## Comment lire
+
+- **Vu par** : C = Claude, X = Codex, C+X = les deux.
+- **Vérifié par l'autre** : « reproduit » (refait sur l'autre banc), « preuve lue » (capture de l'autre regardée),
+  « même cause » (même défaut trouvé indépendamment), « non rejoué » (état absent de l'autre banc), « non
+  reproduit » (cherché, pas trouvé : plausible avec d'autres données).
+- **Priorité** : définition de Claude (bloquant = le rôle prend une mauvaise décision ou ne voit pas l'essentiel).
+  Codex réserve « bloquant » à un parcours impossible : il n'en a donc aucun ; ses « importants » sont repris tels
+  quels sauf mention.
+
+## Liste unique par priorité
+
+### Bloquant
+
+| # | Rôle, écran | En une ligne | Vu par | Vérifié par l'autre |
+|---|---|---|---|---|
+| 1 | Propriétaire, À faire et tableau de bord | Sur un incident qui attend une décision de devis, l'action mise en avant est de **clore** : bouton « Clore ou confier » (P-19, il ne peut confier à personne) et gros bouton « Clôturer l'incident » dans le volet prioritaire (PRO-07). Même famille que la photo du dirigeant | C+X | même cause ; preuve de Codex lue |
+| 2 | Propriétaire, tableau de bord et À faire | Plusieurs compteurs pour la même liste : 24, 20, 2, 5 chez Claude ; 15, 13, 3 chez Codex (P-20, PRO-10) | C+X | même cause |
+| 3 | Propriétaire, tableau de bord et À faire | Un retard de 39 jours se distingue d'une échéance future par la couleur seule ; même icône pour toutes les tâches (P-30, P-31, PRO-03) ; le mot « CRITIQUE » de la fenêtre d'alerte est à 3,99:1, sous le seuil de 4,5:1 (PRO-05) | C+X | PRO-05 reproduit (3,99:1, 12 px) |
+| 4 | Propriétaire, Finances | Les impayés (1 680 € + 560 €) ne sont résumés nulle part (P-13) | C | non rejoué par Codex |
+| 5 | Propriétaire, Biens et fiche de l'immeuble | La liste ne dit ni qui détient le bien (SCI), ni l'occupation, ni l'impayé ; l'immeuble de la SCI ne la nomme pas ; un lot « Disponible » sous « aucun lot ne peut passer en disponible » (P-08, P-09, PRO-11) | C+X | PRO-11 : même cause (c'était « à confirmer » chez Claude, confirmé) |
+| 6 | Locataire en colocation, accueil, paiements, logement | Ne sait pas qu'il a deux colocataires ni que le reste dû est commun (L-01) | C | non rejoué par Codex |
+| 7 | Locataire parti, accueil et paiements | « Votre bail n'est pas encore actif » à quelqu'un qui est parti et doit 560 € (L-06) ; « votre dépôt de 0,00 € doit vous être restitué » et des écarts d'état des lieux jamais saisis (LOC-04) | C+X | même famille |
+| 8 | Propriétaire qui démarre, tableau de bord | « Loyers du mois » dit zéro cinq fois ; « Patrimoine » en grand cadre vide (P-33, PRO-01) | C+X | même cause |
+
+### Important
+
+| # | Rôle, écran | En une ligne | Vu par | Vérifié par l'autre |
+|---|---|---|---|---|
+| 9 | Propriétaire, incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps (P-42) | C | action faite par Claude |
+| 10 | Propriétaire, incident | Travaux déclarés faits 11 jours avant le rendez-vous convenu, sans alerte avant la clôture (P-44) | C | action faite par Claude |
+| 11 | Propriétaire, départ | Décompte de sortie parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement (P-46) ; loyer de décembre pas encore échu appelé « impayé » (P-47) | C | action faite par Claude |
+| 12 | Artisan, facture | « l'agence le lira » alors que le client est un propriétaire direct (A-06) | C | — |
+| 13 | Propriétaire et locataire, partout où s'affiche le bailleur | Le nom interne « Parc de Karim Benali » / « Parc de Hugo » sert d'identité : chez l'artisan, sur la quittance, sur le reçu du locataire (A-01, LOC-06) | C+X | même cause (vu sur la quittance du banc de Claude) |
+| 14 | Propriétaire, Documents | « Aucun document » alors que 53 quittances existent ; le locataire les voit, lui (P-28) | C | — |
+| 15 | Propriétaire, tableau de bord à 768 px | Loyers écrasés sur 15 lignes, Patrimoine et Locations hauts et vides (P-01, P-40, PRO-02) | C+X | même cause |
+| 16 | Propriétaire, essai terminé | « Lecture seule » affiché, mais « Ajouter un bien » ouvre l'assistant de création (PRO-06) | X | non rejoué (pas d'essai terminé sur le banc de Claude) |
+| 17 | Propriétaire, bail commun à 390 px | Le nom du colocataire coupé par « Départ du colocataire » (PRO-08) | X | non reproduit (noms courts chez Claude) : plausible |
+| 18 | Propriétaire, Documents et Personnes à 390 et 768 px | Filtres en ruban coupé au bord : on ne voit pas qu'il y a d'autres biens (PRO-12) | X | reproduit (358 px visibles pour 1 077 px de boutons) |
+| 19 | Propriétaire, bail | Le propriétaire lui-même, sa SCI, d'autres locataires proposés comme garants ; « Couvre le locataire » ressemble à un choix (P-14, PRO-09) | C+X | même cause |
+| 20 | Locataire d'une chambre | La fiche décrit tout le logement ; la chambre n'est jamais nommée (L-08, LOC-02) | C+X | même cause |
+| 21 | Locataire, Mes demandes | Deux incidents en cours, aucune carte ne dit lequel ; l'action à faire après l'information (LOC-01) | X | non rejoué (un seul incident chez Claude) |
+| 22 | Locataire, bail en préparation | « Préférez Signaler un problème » mène à « nécessite un bail actif » (LOC-03) | X | non rejoué |
+| 23 | Locataire, Mes documents | Deux cartes « attestation d'assurance à déposer » sans dire si un dépôt suffit (LOC-05) | X | non rejoué |
+| 24 | Artisan, Aujourd'hui | « Rendez-vous à fixer » sur une mission déjà commencée ; on lui redemande la photo déjà envoyée (AR-D01) | X | preuve lue |
+| 25 | Artisan, fiche en attente et facture à 390 px | Deux encarts jaunes avant le geste utile (AR-D02) ; le solde de la facture relégué en bas (AR-D04) | X | non rejoué |
+| 26 | Propriétaire, Reprendre mes comptes | « agence = votre gestionnaire / proprietaire = vous » (P-17) | C | — |
+| 27 | Propriétaire, divers | P-02 trois mots pour la même liste ; P-10 logement par chambres « Loué » avec une chambre vide ; P-11 textes techniques du bail ; P-12 référente absente des colocataires ; P-16 logement vide proposé en meublé ; P-21 13 lignes DPE identiques, alerte critique à 2 800 px sur téléphone ; P-22 un état écrit de trois façons ; P-23 Personnes sans logement ni dette ; P-24 « 8 biens » pour 5 ; P-32 volets bruts ; P-34 guide de démarrage caché ; P-39 restitution du dépôt cachée | C | — |
+| 28 | Locataire | L-02 montant coupé à 390 px ; L-04 « aucun versement de dépôt enregistré » | C | — |
+| 29 | Super admin | S-01 « le rôle est indiqué » sans le rôle ; SA-01 l'action arrive sous le premier écran ; SA-02 chiffres seuls dans l'en-tête à 390 px ; SA-03 en-tête sur deux rangs à 768 px ; SA-05 « 1 blocage » sans lien vers le dossier ; SA-06 « État confirmé par Stripe » alors que c'est le dernier état connu ; SA-07 et SA-08 la santé des services mélange ce qui est à faire et ce qui est à configurer | C, X | SA-06 vu dans le code (`app/src/app/admin/finances.tsx:38`) ; les autres non rejoués |
+
+### Confort
+
+Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, L-03,
+L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,
+AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
+
+## Écartés (faux défauts, causes trouvées)
+
+- **L-03** (quittances « en préparation » chez la locataire) : l'espace du propriétaire avait été créé sans e-mail
+  dans le banc de Claude ; l'inscription réelle l'enregistre toujours. Après correction, 6 quittances visibles.
+- **Créneau « 10 h – 12 h » au lieu de « 9 h – 11 h »** : navigateur d'essai réglé à l'heure UTC. Refait à l'heure
+  de Paris : identique chez les trois rôles.
+- **S-05** (bulle d'aide du super admin sur le contenu) : artefact de la capture pleine page.
+
+## Ce que chacun a vu que l'autre n'a pas vu
+
+- **Codex n'a pas vu P-19** (« Clore ou confier »), alors qu'il a ouvert la même fenêtre : il a vérifié que « Confier
+  à » avait disparu, pas le libellé du bouton qui l'ouvre. C'est exactement le défaut de la photo du dirigeant, sur un
+  autre écran. Il a en revanche trouvé PRO-07, le même défaut sur le tableau de bord.
+- **Claude n'a pas vu** : l'essai terminé (PRO-06), deux incidents chez un même locataire (LOC-01), le bail en
+  préparation côté locataire (LOC-03, LOC-05), l'artisan non validé (AR-D02, AR-D05), et la plupart des écrans
+  « Santé » et « Assistance » du super admin (SA-01 à SA-08). Ces états n'existaient pas sur son banc.
+- **Seul Claude a fait des actions de bout en bout** (loyer reçu, incident jusqu'à la clôture et la facture, début
+  de la restitution). Codex les a laissées hors de son périmètre (« les clics qui écrivent n'ont pas été confirmés »).
+
+## Ce qui reste non testé par les deux
+
+Dépôt de la facture par l'artisan puis son règlement chez le propriétaire ; finalisation du décompte de sortie et sa
+lecture par le locataire parti ; agent et agence (hors périmètre) ; clavier seul et lecteur d'écran sur les fenêtres
+ouvertes ; réduction des animations ; un vrai téléphone ; réseau lent et panne.
+
+## Prochaine étape proposée au dirigeant
+
+Corriger d'abord les bloquants 1 à 3 (ce sont les défauts de ses photos, trouvés par les deux), puis 9 à 11 (argent),
+puis 12 et 13 (vocabulaire d'agence et nom interne « Parc de … »). Rien n'est corrigé ni publié sans son accord.

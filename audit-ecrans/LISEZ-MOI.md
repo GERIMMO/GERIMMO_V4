@@ -81,3 +81,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   trois fenêtres : « Tout mon logement » et « Finaliser le décompte » exemplaires (focus enfermé, rendu à la
   fermeture) ; « J'ai reçu le loyer » perd le focus à l'ouverture (P-52). « Réduire les animations » respecté.
   `synthese.md` passe en version 1.6.
+- 05/12, 00 h 14 (Paris) — relève : rien de nouveau chez Codex. Sixième redémarrage, banc relancé. Panne provoquée sur
+  le banc local (base, puis service d'accès) : les trois rôles sont renvoyés à la connexion comme déconnectés (T-01) ;
+  la connexion dit bien « le service ne répond pas ». Réseau lent sur « Signaler un problème » : double envoi bloqué,
+  saisie conservée, aucun doublon (L-12, détail). `synthese.md` passe en version 1.7.

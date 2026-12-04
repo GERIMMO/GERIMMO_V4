@@ -64,6 +64,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-44 | Propriétaire | Incident | Travaux déclarés faits 11 jours avant le rendez-vous, sans alerte avant la clôture |
 | A-06 | Artisan | Facture | « l'agence le lira » alors que le client est un propriétaire direct |
 | P-46 | Propriétaire | Départ, restitution | Décompte parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement — revu à la finalisation (irréversible) : **proposé en bloquant** |
+| T-01 | Tous les rôles | Toute page privée, pendant une panne | Renvoyé à la connexion comme si la session avait expiré (« Connectez-vous pour ouvrir la page demandée »), sans un mot sur la panne |
 | P-52 | Propriétaire | Alertes, « J'ai reçu le loyer » | Au clavier, le focus se perd à l'ouverture du formulaire (un lecteur d'écran n'annonce rien) |
 | P-50 | Propriétaire | Départ, restitution | Remise des clés proposée au jour même (04/12) pour un bail terminé le 31/10 : le délai légal en découle |
 | P-47 | Propriétaire | Départ, restitution | Loyer de décembre pas encore échu appelé « impayé » dans le solde de tout compte |
@@ -90,7 +91,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, P-51, L-03, L-05, L-07, L-09, L-10, L-11, A-02,
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, P-51, L-03, L-05, L-07, L-09, L-10, L-11, L-12, A-02,
 A-03, A-04, A-07, A-08, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
@@ -550,6 +551,35 @@ l'ouverture, placer le focus sur le titre du formulaire ou sur le premier champ 
 le rendre au bouton. Preuve : `captures-claude/P-52-loyer-focus-perdu-a-l-ouverture-1440.png`. Non testé : un vrai
 lecteur d'écran (NVDA, VoiceOver).
 
+## Panne et réseau lent (relève de 00 h 14, banc local uniquement)
+
+Trois rôles connectés (propriétaire 1440, locataire 390, artisan 390), puis panne provoquée **sur le banc local** :
+d'abord la base arrêtée (service d'accès en marche), ensuite le service d'accès arrêté. Rien n'a touché la production.
+
+| Situation | Ce qu'on voit | Verdict |
+|---|---|---|
+| Base arrêtée, page privée ouverte (3 rôles) | Renvoi à `/connexion?suite=…` avec « Connectez-vous pour ouvrir la page demandée ; vous y serez ramené », en 2,6 s. Aucune page blanche, aucun « 0 » inventé, mais **rien ne dit qu'il y a une panne** : la personne croit avoir été déconnectée. | **défaut T-01** |
+| Même chose, service d'accès arrêté | Identique. | **défaut T-01** |
+| Tentative de connexion pendant la panne | « Le service de connexion ne répond pas. Réessayez dans un instant. » | **vérifié** |
+| « Signaler un problème » (locataire, 390 px), requête retenue 6 s puis coupée | Pendant l'attente : bouton « Envoi… », désactivé, signalé occupé ; le **2e clic est refusé**, une seule requête part. Après la coupure : saisie conservée, « La réponse n'est pas arrivée. Réessayez : votre signalement ne sera pas créé une deuxième fois. » Aucun signalement créé. | **vérifié**, un détail (L-12) |
+
+**T-01 — Important — Une panne déguisée en déconnexion** : le contrôle de session (`app/src/proxy.ts:227-259`) ne lit
+pas l'erreur de `getUser()` ; sans réponse du service, `user` est vide et la personne est envoyée à la connexion comme
+si sa session avait expiré. Elle retape son mot de passe, puis lit enfin « le service ne répond pas ». Correction :
+quand le service ne répond pas (erreur réseau ou 5xx, pas un refus), afficher une page « Gerimmo est momentanément
+indisponible, vos données ne sont pas perdues, réessayez » au lieu de déconnecter. Preuves :
+`captures-claude/T-01-panne-renvoi-a-la-connexion-1440.png`, `captures-claude/T-01-panne-message-a-la-connexion-390.png`.
+Limite : le banc simule le service ; en production, même chemin de code.
+
+**L-12 — Confort — Deux messages pour la même coupure** : après la coupure, « La réponse de votre dernier envoi reste
+à confirmer… » et « La réponse n'est pas arrivée… » disent la même chose à deux endroits. Correction : n'en garder
+qu'un, près du bouton (`captures-claude/L-12-reseau-coupe-signaler-390.png`,
+`captures-claude/reseau-lent-signaler-envoi-en-cours-390.png`).
+
+Non rejoué : la **panne partielle** (connexion valide mais lecture des données en échec). Le code prévoit des messages
+dédiés (« Connexion instable : cette page peut être incomplète » chez l'artisan, « Lecture impossible » chez le
+locataire) ; ils n'ont pas été vus à l'écran.
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -581,7 +611,8 @@ l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa le
 22 h 31). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
-Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24).
+Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24). Panne totale et
+réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
 Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

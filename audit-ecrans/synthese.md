@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.6)
+# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.7)
 
 > Sources : `claude.md` (version 3 et ajouts du soir, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`). Les deux audits ont été faits **chacun sur son propre banc**,
@@ -66,6 +66,7 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | 29 | Super admin | S-01 « le rôle est indiqué » sans le rôle ; SA-01 l'action arrive sous le premier écran ; SA-02 chiffres seuls dans l'en-tête à 390 px ; SA-03 en-tête sur deux rangs à 768 px ; SA-05 « 1 blocage » sans lien vers le dossier ; SA-06 « État confirmé par Stripe » alors que c'est le dernier état connu ; SA-07 et SA-08 la santé des services mélange ce qui est à faire et ce qui est à configurer | C, X | **reproduits sur le banc de Claude** (5 écrans × 3 largeurs, premier écran seulement) : SA-01 (« À traiter » tout en bas à 1440 × 900, sous le premier écran à 390), SA-02 (« 3 » jaune seul puis cloche « 1 » à 390), SA-03 (en-tête de 131 px sur deux rangs à 768, contre 64 et 73 px), SA-04 (trois liens vers `/admin/devis` ; l'onglet dit aussi « Développement territorial » et le titre « Développement commercial »), SA-06 (« État confirmé par Stripe »), SA-07 (« bloqués » dit à la fois la protection et 2 courriels), SA-08 (20 points ; 39 volets tous titrés « Détails techniques »). SA-05 en partie : 0 blocage sur mon banc ; le chiffre est un lien, mais vers toute la liste (`#demandes`), pas vers le blocage |
 | 30 | Propriétaire, départ | Pour un bail terminé le 31/10, « Remise des clés » proposée au 04/12 (le jour même) : le délai légal en découle (P-50) | C | action faite par Claude (22 h 31) |
 | 31 | Propriétaire, Alertes | Au clavier, le focus se perd à l'ouverture de « J'ai reçu le loyer » ; un lecteur d'écran n'annonce rien (P-52) | C | essai clavier de Claude (23 h 24) ; les fenêtres « Tout mon logement » et « Finaliser le décompte » sont, elles, exemplaires |
+| 32 | Tous les rôles, toute page privée | Pendant une panne, la personne est renvoyée à la connexion comme si sa session avait expiré, sans un mot sur la panne (T-01) ; la page de connexion, elle, dit bien « le service ne répond pas » | C | essai de panne de Claude sur le banc local (00 h 14) ; le double envoi de « Signaler un problème » sous réseau lent est, lui, bien bloqué |
 
 ### Confort
 
@@ -73,7 +74,7 @@ LOC-07 (onglet « Historique » coupé dans la fenêtre du logement à 390 px, �
 en cours) : reproduit chez Claude (`captures-claude/LOC-07-rejoue-fenetre-meuble-390.png`).
 
 Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49 (conseil « contrôlez avant de valider » resté sur une facture réglée), P-51 (le propriétaire ne sait pas que le décompte est déjà visible chez le locataire), L-03,
-L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, A-08 (« 1 facture à valider » chez l'artisan qui attend son client), L-11 (« attestation de bon paiement… du bail en cours » chez une locataire partie), S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,
+L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, A-08 (« 1 facture à valider » chez l'artisan qui attend son client), L-12 (deux messages pour la même coupure réseau), L-11 (« attestation de bon paiement… du bail en cours » chez une locataire partie), S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,
 AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 
 ## Écartés (faux défauts, causes trouvées)
@@ -98,7 +99,7 @@ AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 ## Ce qui reste non testé par les deux
 
 Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les fenêtres autres que les trois
-essayées par Claude (la réduction des animations est vérifiée) ; un vrai téléphone ; réseau lent et panne.
+essayées par Claude (la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
 
 ## Prochaine étape proposée au dirigeant
 

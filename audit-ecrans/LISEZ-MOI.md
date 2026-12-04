@@ -68,3 +68,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   Super admin rejoué (5 écrans, 390/768/1440 px) : SA-01 à SA-04 et SA-06 à SA-08 reproduits, SA-05 en partie.
   AR-D02 et AR-D04 confirmés dans le code. `synthese.md` passe en version 1.3 ; il ne reste aucun constat « non rejoué »
   de Codex hormis PRO-08 (non reproduit).
+- 04/12, 21 h 39 (Paris) — relève : rien de nouveau chez Codex. Troisième redémarrage du conteneur, banc relancé.
+  Parcours vérifié de bout en bout : facture de l'artisan déposée, vue, validée et réglée chez le propriétaire (journal
+  « Travaux −203,50 € »), règlement lu par l'artisan. Il marche ; deux défauts de texte (P-49, A-08) ; P-44 nuancé
+  (l'alerte existe à la validation de la facture). `synthese.md` passe en version 1.4.

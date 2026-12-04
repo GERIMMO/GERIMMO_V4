@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.3)
+# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.4)
 
 > Sources : `claude.md` (version 3 et ajouts du soir, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`). Les deux audits ont été faits **chacun sur son propre banc**,
@@ -44,7 +44,7 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | # | Rôle, écran | En une ligne | Vu par | Vérifié par l'autre |
 |---|---|---|---|---|
 | 9 | Propriétaire, incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps (P-42) | C | action faite par Claude |
-| 10 | Propriétaire, incident | Travaux déclarés faits 11 jours avant le rendez-vous convenu, sans alerte avant la clôture (P-44) | C | action faite par Claude |
+| 10 | Propriétaire, incident | Travaux déclarés faits 11 jours avant le rendez-vous convenu, sans alerte avant la clôture (P-44) | C | action faite par Claude ; l'alerte existe bien au moment de valider la facture (vérifié à 21 h 39) : le risque porte sur la clôture, pas sur l'argent |
 | 11 | Propriétaire, départ | Décompte de sortie parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement (P-46) ; loyer de décembre pas encore échu appelé « impayé » (P-47) | C | action faite par Claude |
 | 12 | Artisan, facture | « l'agence le lira » alors que le client est un propriétaire direct (A-06) | C | — |
 | 13 | Propriétaire et locataire, partout où s'affiche le bailleur | Le nom interne « Parc de Karim Benali » / « Parc de Hugo » sert d'identité : chez l'artisan, sur la quittance, sur le reçu du locataire (A-01, LOC-06) | C+X | même cause (vu sur la quittance du banc de Claude) |
@@ -70,8 +70,8 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 LOC-07 (onglet « Historique » coupé dans la fenêtre du logement à 390 px, « Fin : Non renseignée » pour un bail meublé
 en cours) : reproduit chez Claude (`captures-claude/LOC-07-rejoue-fenetre-meuble-390.png`).
 
-Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, L-03,
-L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,
+Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49 (conseil « contrôlez avant de valider » resté sur une facture réglée), L-03,
+L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, A-08 (« 1 facture à valider » chez l'artisan qui attend son client), S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,
 AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 
 ## Écartés (faux défauts, causes trouvées)
@@ -90,12 +90,12 @@ AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 - **Claude n'a pas vu** : l'essai terminé (PRO-06), deux incidents chez un même locataire (LOC-01), le bail en
   préparation côté locataire (LOC-03, LOC-05), l'artisan non validé (AR-D02, AR-D05), et la plupart des écrans
   « Santé » et « Assistance » du super admin (SA-01 à SA-08). Ces états n'existaient pas sur son banc.
-- **Seul Claude a fait des actions de bout en bout** (loyer reçu, incident jusqu'à la clôture et la facture, début
-  de la restitution). Codex les a laissées hors de son périmètre (« les clics qui écrivent n'ont pas été confirmés »).
+- **Seul Claude a fait des actions de bout en bout** (loyer reçu, incident jusqu'à la clôture, facture de l'artisan
+  jusqu'au règlement déclaré, début de la restitution). Codex les a laissées hors de son périmètre (« les clics qui écrivent n'ont pas été confirmés »).
 
 ## Ce qui reste non testé par les deux
 
-Dépôt de la facture par l'artisan puis son règlement chez le propriétaire ; finalisation du décompte de sortie et sa
+Finalisation du décompte de sortie et sa
 lecture par le locataire parti ; agent et agence (hors périmètre) ; clavier seul et lecteur d'écran sur les fenêtres
 ouvertes ; réduction des animations ; un vrai téléphone ; réseau lent et panne.
 

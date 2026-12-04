@@ -88,8 +88,8 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, L-03, L-05, L-07, L-09, L-10, A-02,
-A-03, A-04, A-07, S-02, S-03, S-06 (détail plus bas).
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, L-03, L-05, L-07, L-09, L-10, A-02,
+A-03, A-04, A-07, A-08, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
 
@@ -413,6 +413,10 @@ facturer le 04/12 pour un rendez-vous fixé au 15/12. On le lui dit (« l'écart
 le propriétaire rien ne le signale : il voit « Intervention réalisée », des dates en petit, et peut clore. Correction :
 une ligne visible « Compte rendu déposé 11 jours avant le rendez-vous convenu : vérifiez avec le locataire avant de
 clore ». Preuve : `captures-claude/P-44-travaux-declares-avant-le-rendez-vous-1440.png`.
+*Nuance (relève de 21 h 39)* : au moment de **valider la facture**, le propriétaire est bien averti (« L'artisan a
+déclaré l'intervention terminée avant le rendez-vous confirmé avec le locataire : contrôlez le travail avant de
+valider ») — `captures-claude/P-44-alerte-a-la-validation-de-la-facture-1440.png`. L'argent est donc protégé ; reste
+que la **clôture** de l'incident, elle, se fait sans cet avertissement. P-44 reste « Important », pour la clôture.
 
 **A-06 — Important — « l'agence » chez l'artisan d'un propriétaire** : sur la facture, « l'écart … sera inscrit au
 dossier, et l'agence le lira avant de la valider », alors que le client est Karim Benali, propriétaire direct.
@@ -452,6 +456,36 @@ affiche le solde (« −667,74 € créance locataire »). Correction : deux cas
 
 Preuve des trois : `captures-claude/P-46-P-47-P-48-decompte-de-sortie-1440.png`.
 
+## Action vérifiée de bout en bout : la facture de l'artisan jusqu'au règlement (artisan 390 px, propriétaire 1440 px)
+
+Relève de 21 h 39, banc local, données fictives, aucun paiement réel. Mission 72adfb99 (incident INC-2026-0001, clos).
+
+1. **L'artisan dépose sa facture** (n° AUD-F-0001, 203,50 € prérempli depuis le devis retenu, PDF fictif) :
+   « Facture n° AUD-F-0001 enregistrée » ; « Ma facturation » affiche 203,50 € « En attente de validation ».
+2. **Le propriétaire la voit** dans « Alertes » (« Facture à valider — INC-2026-0001 ») et sur l'incident, en tête :
+   « Ce qu'il vous reste à faire : Vérifier la facture avant règlement ». Le bouton ouvre la bonne carte, avec
+   l'avertissement de P-44, le lien vers la pièce, un champ « Résultat du contrôle » et « Valider » / « Refuser ».
+   Le texte dit clairement que valider ne déclenche aucun paiement.
+3. **Il valide** : la carte passe à « Validée, à régler » et propose « Déclarer un règlement » (montant prérempli,
+   date du jour, moyen, référence visible de lui seul).
+4. **Il déclare le virement** : « Règlement de 203,50 € enregistré et écrit au journal comptable. Aucun paiement
+   bancaire n'a été effectué par Gerimmo ; l'artisan est prévenu. » La carte passe à « Réglée » ; Finances montre la
+   dépense « Travaux −203,50 € » datée du règlement ; l'alerte disparaît ; il ne reste que « Noter E2E Plomberie
+   Dubois ».
+5. **L'artisan le lit** : « Réglée selon votre client — vérifiez la réception · Réglée le 04/12/2026 par virement
+   (déclaré par votre client) ».
+
+Verdict : **le parcours marche et les textes protègent bien l'argent**. Deux défauts mineurs :
+
+**P-49 — Confort — Un conseil périmé sur une facture réglée** : après validation puis règlement, l'encadré jaune dit
+toujours « contrôlez le travail avant de valider ». Correction : après la décision, le passer au passé (« Vous avez
+validé le 04/12 malgré l'écart de dates ») ou le replier. Preuve :
+`captures-claude/P-49-conseil-perime-sur-facture-reglee-1440.png`.
+
+**A-08 — Confort — « 1 facture à valider » chez l'artisan** : sous « En attente de validation », la ligne « 1 facture
+à valider » laisse croire que c'est à l'artisan d'agir, alors qu'il attend son client. Correction : « 1 facture en
+attente de votre client ». Preuve : `captures-claude/A-08-facture-deposee-1-facture-a-valider-390.png`.
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -478,9 +512,10 @@ Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en d
 
 Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) ;
 l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire) ; le début
-de la restitution du dépôt (propriétaire seulement). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
+de la restitution du dépôt (propriétaire seulement) ; la facture de l'artisan, du dépôt au règlement déclaré, lu par
+l'artisan (relève de 21 h 39). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
-Non testé dans cette version : le dépôt de la facture et son règlement, la finalisation du décompte de sortie et
+Non testé dans cette version : la finalisation du décompte de sortie et
 sa lecture par le locataire, les autres fenêtres, le clavier, la réduction des animations, 768 px chez le super
 admin et les locataires de chambre, de meublé et parti.

@@ -116,3 +116,4 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   `synthese.md` passe en version 2.5 ; « À décider ce matin » est inchangé. Bilan prêt pour le dirigeant.
 - 05/12, 06 h 45 (Paris) — relève : rien de nouveau chez Codex ; bilan (version 2.5) inchangé, en attente du dirigeant.
 - 05/12, 07 h 31 (Paris) — relève : rien de nouveau chez Codex ; bilan (version 2.5) inchangé, en attente du dirigeant.
+- 05/12, 08 h 17 (Paris) — relève : rien de nouveau chez Codex ; bilan (version 2.5) inchangé, en attente du dirigeant.

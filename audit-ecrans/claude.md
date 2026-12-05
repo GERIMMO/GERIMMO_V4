@@ -64,6 +64,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | P-44 | Propriétaire | Incident | Travaux déclarés faits 11 jours avant le rendez-vous, sans alerte avant la clôture |
 | A-06 | Artisan | Facture | « l'agence le lira » alors que le client est un propriétaire direct |
 | P-46 | Propriétaire | Départ, restitution | Décompte parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement — revu à la finalisation (irréversible) : **proposé en bloquant** |
+| L-13 | Locataire parti | Mes documents, Mon logement | On lui demande de « déposer » son assurance habitation (« À faire : vérifiez les pièces attendues ») ; « votre logement apparaîtra après l'activation du bail » |
 | T-01 | Tous les rôles | Toute page privée, pendant une panne | Renvoyé à la connexion comme si la session avait expiré (« Connectez-vous pour ouvrir la page demandée »), sans un mot sur la panne |
 | P-52 | Propriétaire | Alertes, « J'ai reçu le loyer » | Au clavier, le focus se perd à l'ouverture du formulaire (un lecteur d'écran n'annonce rien) |
 | P-50 | Propriétaire | Départ, restitution | Remise des clés proposée au jour même (04/12) pour un bail terminé le 31/10 : le délai légal en découle |
@@ -580,6 +581,22 @@ Non rejoué : la **panne partielle** (connexion valide mais lecture des données
 dédiés (« Connexion instable : cette page peut être incomplète » chez l'artisan, « Lecture impossible » chez le
 locataire) ; ils n'ont pas été vus à l'écran.
 
+## 768 px — locataires de chambre, de meublé et parti (relève de 01 h 04)
+
+16 écrans (chambre : accueil, logement, paiements, documents ; meublé : les mêmes et « Mes demandes » ; parti : les
+mêmes, « Signaler un problème » et « Mon bailleur »). Contrôles automatiques : aucun débordement, aucun texte coupé,
+aucun mot réservé aux agences. À l'œil : la mise en page à 768 px tient (menu latéral étroit, cartes en une ou deux
+colonnes) ; les défauts déjà notés se retrouvent (L-04 « aucun versement de dépôt enregistré », L-06, L-11). Un défaut
+nouveau, chez la locataire partie :
+
+**L-13 — Important — On demande à la locataire partie de déposer son assurance** : « Mes documents » affiche « À
+faire : vérifiez les pièces attendues » et, sous « À transmettre », « Votre assurance habitation · à déposer » avec le
+formulaire ; « Mon logement » dit « Votre logement apparaîtra ici après l'activation du bail ». Même cause que L-06 :
+le dépôt n'est fermé qu'après un **départ individuel** (`app/src/app/locataire/[orgId]/documents/page.tsx:84`), pas
+quand le bail entier est terminé. Correction : traiter « bail terminé » comme un départ (dépôts fermés, « Votre
+occupation est terminée, plus d'attestation à fournir »). Preuves :
+`captures-claude/L-13-locataire-partie-assurance-a-deposer-768.png`, `captures-claude/planche-768-locataire-parti.png`.
+
 ## Ce que les contrôles automatiques n'ont pas trouvé
 
 - Contraste (axe, 1440 px) : aucun défaut sur les 50 écrans du propriétaire, les écrans des locataires, de
@@ -597,7 +614,7 @@ locataire) ; ils n'ont pas été vus à l'écran.
 | Propriétaire rempli | 50 routes (dont 2 d'agence en « page introuvable », sans gravité) | vérifié, défauts | capturé ; 3 écrans regardés, défaut | vérifié (10 écrans principaux), défauts | affichage, listes, volets ouverts |
 | Propriétaire en cours, neuf | 7 et 13 routes | vérifié, défauts | en cours : vérifié (planche), défaut P-01 ; neuf : non testé | vérifié, défauts | affichage |
 | Locataire colocation | 14 | vérifié, défauts | vérifié (planche), rien de nouveau | vérifié, défauts | affichage |
-| Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | non testé | vérifié, défauts | affichage |
+| Locataire chambre, meublé, parti | 4, 5, 7 | vérifié, défauts | vérifié (05/12, 01 h 04), L-13 | vérifié, défauts | affichage |
 | Artisan | 17 | vérifié, défauts (fiche mission : vérifiée à part, voir A-05) | vérifié (planche), rien de nouveau | capturé, non regardé une à une | affichage |
 | Super admin | 37 | vérifié, défauts | vérifié (planche), rien de nouveau | vérifié (4 écrans principaux) | affichage |
 
@@ -615,4 +632,4 @@ Clavier seul et réduction des animations : trois fenêtres et deux accueils (re
 réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
 Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, 768 px chez le super
-admin et les locataires de chambre, de meublé et parti.
+admin.

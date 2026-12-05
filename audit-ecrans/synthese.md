@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.7)
+# Audit des écrans — synthèse Claude + Codex (04/12/2026, version 1.8)
 
 > Sources : `claude.md` (version 3 et ajouts du soir, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`). Les deux audits ont été faits **chacun sur son propre banc**,
@@ -67,6 +67,7 @@ un clic, des travaux déclarés faits avant le rendez-vous, un décompte de sort
 | 30 | Propriétaire, départ | Pour un bail terminé le 31/10, « Remise des clés » proposée au 04/12 (le jour même) : le délai légal en découle (P-50) | C | action faite par Claude (22 h 31) |
 | 31 | Propriétaire, Alertes | Au clavier, le focus se perd à l'ouverture de « J'ai reçu le loyer » ; un lecteur d'écran n'annonce rien (P-52) | C | essai clavier de Claude (23 h 24) ; les fenêtres « Tout mon logement » et « Finaliser le décompte » sont, elles, exemplaires |
 | 32 | Tous les rôles, toute page privée | Pendant une panne, la personne est renvoyée à la connexion comme si sa session avait expiré, sans un mot sur la panne (T-01) ; la page de connexion, elle, dit bien « le service ne répond pas » | C | essai de panne de Claude sur le banc local (00 h 14) ; le double envoi de « Signaler un problème » sous réseau lent est, lui, bien bloqué |
+| 33 | Locataire parti, Mes documents et Mon logement | On lui demande de « déposer » son assurance habitation ; « votre logement apparaîtra après l'activation du bail » (L-13, même cause que L-06 : seul un départ individuel ferme les dépôts) | C | vu à 768 px par Claude (01 h 04) ; cause lue dans le code |
 
 ### Confort
 

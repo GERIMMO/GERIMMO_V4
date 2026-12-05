@@ -85,3 +85,6 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   le banc local (base, puis service d'accès) : les trois rôles sont renvoyés à la connexion comme déconnectés (T-01) ;
   la connexion dit bien « le service ne répond pas ». Réseau lent sur « Signaler un problème » : double envoi bloqué,
   saisie conservée, aucun doublon (L-12, détail). `synthese.md` passe en version 1.7.
+- 05/12, 01 h 04 (Paris) — relève : rien de nouveau chez Codex. Septième redémarrage, banc relancé. 768 px des
+  locataires de chambre, de meublé et parti (16 écrans) : mise en page sans défaut ; un défaut nouveau, L-13 (la
+  locataire partie doit « déposer » son assurance). `synthese.md` passe en version 1.8.

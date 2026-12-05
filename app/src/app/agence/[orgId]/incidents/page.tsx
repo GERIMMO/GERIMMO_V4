@@ -22,6 +22,7 @@ import { PaneIncident, type MembreGerant } from "./pane-incident";
 import { baseEspace } from "@/lib/racine-espace";
 import { etiquetteNouveauxMessages, lireEchangesNonLus, nonLusPar } from "@/lib/echanges-intervention";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
+import { lireDevisADecider } from "@/lib/incidents-verifications";
 
 export const metadata = { title: "Incidents — Gerimmo" };
 
@@ -139,9 +140,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
       ),
       // D19 (PRO2-13) : un devis reçu, encore valable et pas encore retenu, met
       // l'incident dans « À traiter » — l'e-mail seul ne suffisait pas.
-      supabase.from("incident_devis").select("incident_id")
-        .eq("organization_id", orgId).eq("statut", "depose")
-        .gte("valide_jusqu_au", aujourdhuiParis()),
+      lireDevisADecider(supabase, orgId, aujourdhuiParis()),
       // Audit palier 1 (P1-05) : les discussions d'intervention qui portent un message que CE compte n'a pas lu.
       // L'alerte « Nouveau message sur l'intervention » est le signal principal ; l'étiquette de la liste le double.
       // Si cette lecture échoue, l'étiquette manque — l'alerte, elle, reste.

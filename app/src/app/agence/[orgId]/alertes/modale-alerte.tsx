@@ -48,6 +48,10 @@ export function nomAssignation(
   );
 }
 
+export function confierPossible(membres: Membre[], alerte: Pick<AlerteRang, "criticite">): boolean {
+  return membres.length > 1 && alerte.criticite !== "informative";
+}
+
 // Modale de traitement (maquette « Traiter l'alerte ») : tête colorée par la
 // criticité, LE GESTE D'ABORD, puis confier à quelqu'un, puis — en dernier —
 // marquer traitée en disant ce qui a été fait. Partagée : page Alertes,
@@ -115,6 +119,7 @@ export function ModaleAlerte({
     ? alerte.escalades.length
     : 0;
   const geste = gesteAlerte(alerte, orgId, racine);
+  const niveau = CRITICITES[alerte.criticite] ?? alerte.criticite;
   // Quand l'alerte se referme seule, la clore à la main est l'exception : le
   // bloc reste accessible mais replié, pour qu'on ne le prenne pas pour la
   // marche à suivre. Sans geste connu, il est la marche à suivre — donc ouvert.
@@ -125,7 +130,7 @@ export function ModaleAlerte({
   return (
     <Modale
       titre={alerte.titre}
-      surtitre={`${CRITICITES[alerte.criticite] ?? alerte.criticite} · confiée à ${nomAssignation(alerte, membres)}`}
+      surtitre={membres.length > 1 ? `${niveau} · confiée à ${nomAssignation(alerte, membres)}` : niveau}
       variante={alerte.criticite === "critique" ? "critique" : "encre"}
       fermer={fermer}
     >
@@ -156,7 +161,7 @@ export function ModaleAlerte({
         </div>
       )}
 
-      {alerte.criticite !== "informative" && (
+      {confierPossible(membres, alerte) && (
         <form data-saisie-confirmee action={actionConfier} className="space-y-1.5">
           <label htmlFor="confier-vers" className="libelle-champ">
             Confier à

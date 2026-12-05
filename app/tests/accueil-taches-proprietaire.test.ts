@@ -79,6 +79,35 @@ describe("accueil propriétaire : un mois sans échéance", () => {
   });
 });
 
+describe("accueil propriétaire : patrimoine et locations", () => {
+  const chiffresDuPatrimoine = (html: string) => html.match(/<section [^>]*aria-label="Votre patrimoine en bref">([\s\S]*?)<\/section>/)?.[1] ?? "";
+  const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+  it("réunit les biens, les lots et les locations derrière un seul lien vers le parc", async () => {
+    const donnees = pilotage();
+    const autreLot = { ...lot, id: "autre-lot" };
+    m.pilotage.mockResolvedValue({
+      ...donnees,
+      patrimoine: { ...donnees.patrimoine, biens: 2, lots: [lot, autreLot], contrats: 1, lotsOccupes: 1 },
+    });
+
+    const chiffres = chiffresDuPatrimoine(await rendre());
+    const ouverturesParc = [...chiffres.matchAll(/<a [^>]*href="\/espace\/org\/parc"[^>]*>([\s\S]*?)<\/a>/g)];
+    expect(ouverturesParc).toHaveLength(1);
+    expect(texte(ouverturesParc[0][1])).toMatch(/Patrimoine 2 biens.*2 lots.*Locations en cours 1 contrat.*1 lot occupé/);
+    expect(chiffres).toContain('href="/espace/org/loyers"');
+  });
+
+  it("garde les deux états indisponibles et l’alerte quand la lecture du parc échoue", async () => {
+    m.pilotage.mockResolvedValue({ ...pilotage(), patrimoine: null });
+    const html = await rendre();
+    const chiffres = chiffresDuPatrimoine(html);
+    expect(texte(chiffres)).toMatch(/Patrimoine.*Patrimoine indisponible.*Locations en cours.*Locations indisponibles/);
+    expect(texte(chiffres)).not.toMatch(/0 (?:bien|lot|contrat)/);
+    expect(html).toMatch(/role="alert"[^>]*>Certains chiffres n’ont pas pu être vérifiés/);
+  });
+});
+
 describe("accueil propriétaire : priorités et tâches à leur place", () => {
   it("inclut une facture à répartir dans les tâches et signale une lecture consommations incomplète", async () => {
     m.consommations.mockResolvedValue({ taches: [{ cle: "repartition:f", type: "facture_repartition", titre: "Répartir la facture EAU-TEST", detail: null, contexte: "Eau", lieu: null, echeance: null, href: "/espace/org/parc/bien#consommations", geste: "Préparer", nature: "demande" }], indisponible: false });

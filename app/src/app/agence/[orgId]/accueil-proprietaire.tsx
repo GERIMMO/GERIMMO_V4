@@ -46,7 +46,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   ]);
   const { erreurs, lectureLoyers, verifications } = lectureVerifications;
   const { actions, rappels } = verifications;
-  const lectureIncidents = await chargerIncidentsVerifications(supabase, orgId, actions);
+  const lectureIncidents = await chargerIncidentsVerifications(supabase, orgId, actions, aujourdHui);
   const suiviIncomplet = rappels.dus.some(l => l.point?.etape === "inconnu");
   const incertain = suiviIncomplet || lectureConsommations.indisponible || Object.values(erreurs).some(Boolean) || Boolean(lectureLoyers.error);
   const cible = (a: ActionDuJour) => a.source === "alerte" ? a.href ?? `${base}/alertes?traiter=${a.alerte.id}` : a.href;
@@ -76,7 +76,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
         incidentsAvecActions.add(incident.id);
         return <li key={a.cle} className={styles.demandeIncident}>
           <div className={styles.titreIncident}><div><h3>{a.titre}</h3>{contexteAction(a) && <p>{contexteAction(a)}</p>}{a.detail && a.detail.trim() !== incident.description?.trim() && <p>{a.detail}</p>}</div>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}</div>
-          <ActionsRapidesIncident orgId={orgId} href={cible(a)} incident={incident} lectureSeule={lectureSeule} />
+          <ActionsRapidesIncident orgId={orgId} href={`${base}/incidents?sel=${incident.id}`} incident={incident} lectureSeule={lectureSeule} />
         </li>;
       }
       return <li key={a.cle}><Link className={styles.rang} href={cible(a)}><span><b>{a.titre}</b>{contexteAction(a) && <small className={styles.contexte}>{contexteAction(a)}</small>}{a.detail && <small>{a.detail}</small>}{a.echeance && <small>Échéance : {formaterDate(a.echeance)}</small>}</span><span className={styles.geste}>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}{geste(a)}<ArrowRight size={14} aria-hidden="true" /></span></Link></li>;
@@ -156,13 +156,27 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
           </InfoContextuelle>}
         </div>
       </div>
-      <Link href={`${base}/parc`} className={styles.indicateur}>
-        <span><Building2 size={18} aria-hidden="true" />Patrimoine</span>
-        <strong>{patrimoine ? <ValeurVivante valeur={patrimoine.biens}>{`${patrimoine.biens} bien${patrimoine.biens > 1 ? "s" : ""}`}</ValeurVivante> : "—"}</strong>
-        <small>{patrimoine ? `${patrimoine.lots.length} lot${patrimoine.lots.length > 1 ? "s" : ""}` : "Patrimoine indisponible"}</small>
+      <Link href={`${base}/parc`} className={styles.apercuPatrimoine}>
+        <dl>
+          <div className={styles.lignePatrimoine}>
+            <dt><Building2 size={18} aria-hidden="true" />Patrimoine</dt>
+            <dd>{patrimoine ? <>
+              <strong><ValeurVivante valeur={patrimoine.biens}>{`${patrimoine.biens} bien${patrimoine.biens > 1 ? "s" : ""}`}</ValeurVivante></strong>
+              <span aria-hidden="true">·</span>
+              <span>{patrimoine.lots.length} lot{patrimoine.lots.length > 1 ? "s" : ""}</span>
+            </> : "Patrimoine indisponible"}</dd>
+          </div>
+          <div className={styles.lignePatrimoine}>
+            <dt><FileText size={18} aria-hidden="true" />Locations en cours</dt>
+            <dd>{patrimoine ? <>
+              <strong><ValeurVivante valeur={patrimoine.contrats}>{`${patrimoine.contrats} contrat${patrimoine.contrats > 1 ? "s" : ""}`}</ValeurVivante></strong>
+              <span aria-hidden="true">·</span>
+              <span>{patrimoine.lotsOccupes} lot{patrimoine.lotsOccupes > 1 ? "s occupés" : " occupé"}</span>
+            </> : "Locations indisponibles"}</dd>
+          </div>
+        </dl>
         <ArrowRight size={18} className={styles.flecheIndicateur} aria-hidden="true" />
       </Link>
-      <Link href={`${base}/parc`} className={styles.indicateur}><span><FileText size={18} aria-hidden="true" />Locations en cours</span><strong>{patrimoine ? <ValeurVivante valeur={patrimoine.contrats}>{patrimoine.contrats}</ValeurVivante> : "—"}</strong><small>{patrimoine ? `${patrimoine.lotsOccupes} lot${patrimoine.lotsOccupes > 1 ? "s" : ""} occupé${patrimoine.lotsOccupes > 1 ? "s" : ""}` : "Locations indisponibles"}</small><ArrowRight size={18} className={styles.flecheIndicateur} aria-hidden="true" /></Link>
     </section>}
     {(loyersMois === null || patrimoine === null) && <p className="err" role="alert">Certains chiffres n’ont pas pu être vérifiés. Rechargez la page.</p>}
 

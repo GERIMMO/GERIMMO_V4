@@ -46,11 +46,13 @@ export function ActionsRapidesIncident({ orgId, href, incident, lectureSeule = f
   const peutDecider = !lectureSeule && transitionIncidentPossible(incident.etat, "qualifie") && (
     ["declare", "rouvert"].includes(incident.etat) || !incident.imputation || Boolean(incident.imputation_contestation)
   );
-  const peutJoindre = !lectureSeule && Object.hasOwn(ETATS_INCIDENT, incident.etat) && incident.etat !== "clos";
+  const incidentOuvert = Object.hasOwn(ETATS_INCIDENT, incident.etat) && incident.etat !== "clos";
+  const peutJoindre = !lectureSeule && incidentOuvert;
+  const examenDevis = incidentOuvert && incident.devisADecider === true;
   const motifs = MOTIFS_CLOTURE_PAR_ETAT[incident.etat as EtatIncident] ?? [];
-  // Une clôture rapide n'est proposée qu'après qualification ou intervention terminée.
-  // Le classement sans suite d'un signalement reste dans la fiche complète.
-  const peutCloturer = !lectureSeule && ["qualifie", "termine"].includes(incident.etat) && motifs.length > 0;
+  // Un devis à décider ou une lecture incomplète renvoie au dossier avant toute clôture.
+  const peutCloturer = !lectureSeule && incident.devisADecider === false &&
+    ["qualifie", "termine"].includes(incident.etat) && motifs.length > 0;
   const autorise = { decision: peutDecider, photo: peutJoindre, cloture: peutCloturer };
   const activer = (action: Action) => choisir(avant => ({
     active: avant.active === action ? null : action,
@@ -78,13 +80,16 @@ export function ActionsRapidesIncident({ orgId, href, incident, lectureSeule = f
   return <div ref={racine} className={styles.ensemble}>
     {incident.description && <p className={styles.description}>{incident.description}</p>}
     <div className={styles.actions}>
+      {examenDevis && <Link href={`${href}#devis-recus`} className={`${styles.fiche} ${styles.principale}`}>
+        {lectureSeule ? "Voir les devis reçus" : "Examiner le devis reçu"}<ArrowUpRight size={16} aria-hidden="true" />
+      </Link>}
       {actions.filter(action => autorise[action.cle]).map(({ cle, libelle, icone: Icone }) => <button
         key={cle} ref={element => { boutons.current[cle] = element; }} type="button"
-        className={cle === "decision" || cle === "cloture" ? styles.principale : styles.secondaire}
+        className={!examenDevis && cle !== "photo" ? styles.principale : styles.secondaire}
         aria-expanded={selection.active === cle} aria-controls={`${prefixe}-${cle}`} onClick={() => activer(cle)}>
         <Icone size={16} aria-hidden="true" />{libelle}
       </button>)}
-      <Link href={href} className={styles.fiche}>Voir la fiche incident<ArrowUpRight size={16} aria-hidden="true" /></Link>
+      {!examenDevis && <Link href={href} className={styles.fiche}>Voir la fiche incident<ArrowUpRight size={16} aria-hidden="true" /></Link>}
     </div>
     {actions.filter(action => autorise[action.cle] && selection.visitees.includes(action.cle)).map(({ cle, titre }) => <section
       key={cle} id={`${prefixe}-${cle}`} hidden={selection.active !== cle} className={styles.saisie} aria-labelledby={`${prefixe}-${cle}-titre`}>

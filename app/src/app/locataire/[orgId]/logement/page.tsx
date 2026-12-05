@@ -303,9 +303,8 @@ export default async function PageLogementLocataire(
               )}
             </span>
           </div>
-          {/* Le montant DÛ d'abord, l'état du versement en mention (24/09) :
-              « 0,00 € versé sur 650,00 € » suivi de « cet argent reste le
-              vôtre » laissait croire à un dépôt égaré. */}
+          {/* Sans versement enregistré, on connaît le montant au bail mais
+              l’historique peut être antérieur à la reprise du dossier. */}
           {depot && depotDu > 0 && (
             <div className="ligne-info">
               {/* Le libellé ne se coupe pas en trois lignes à 390 px (25/09, D28) */}
@@ -316,7 +315,7 @@ export default async function PageLogementLocataire(
                 {depotRecu <= 0 ? (
                   <>
                     {eur(depotDu)}
-                    <span className="block text-xs font-normal text-muted-foreground">aucun versement enregistré à ce jour</span>
+                    <span className="block whitespace-normal text-xs font-normal text-muted-foreground">Montant prévu au bail</span>
                   </>
                 ) : depotRecu < depotDu ? (
                   `${eur(depotRecu)} reçus sur ${eur(depotDu)}`
@@ -334,8 +333,8 @@ export default async function PageLogementLocataire(
           <p className="mt-3 text-[13px] text-muted-foreground">
             {/* Audit « droit visible » du 01/12/2026 (défaut 3) : le délai court à compter de la remise des clés, pas
                 de l'état des lieux (art. 22) ; formulation commune : lib/rappels-droit-locataire. */}
-            {depotRecu > 0 ? "Cet argent reste le vôtre" : "Une fois versé, cet argent reste le vôtre"}{" "}
-            : il vous est restitué {DELAI_RESTITUTION_DEPOT} (toute retenue doit
+            {depotRecu > 0 ? "Cet argent reste le vôtre : il vous est restitué" : "Le dépôt de garantie est restitué"}{" "}
+            {DELAI_RESTITUTION_DEPOT} (toute retenue doit
             être justifiée, pièces à l&apos;appui). L&apos;usure normale du logement ne peut pas vous être retenue.
           </p>
         )}

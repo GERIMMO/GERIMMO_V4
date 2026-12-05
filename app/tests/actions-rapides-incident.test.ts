@@ -26,6 +26,7 @@ const incident: IncidentVerification = {
   imputation_contestation: null,
   declarant_person_id: "locataire-1",
   bail_id: "bail-1",
+  devisADecider: false,
 };
 const rendre = (modifications: Partial<IncidentVerification> = {}, lectureSeule = false) =>
   renderToStaticMarkup(createElement(ActionsRapidesIncident, {
@@ -44,6 +45,26 @@ describe("Actions rapides d’un incident dans les vérifications", () => {
   it("une qualification déjà décidée propose la clôture et la photo, sans demander une nouvelle décision", () => {
     expect(libellesBoutons(rendre({ etat: "qualifie", imputation: "proprietaire" })))
       .toEqual(["Clôturer l’incident", "Ajouter une photo"]);
+  });
+
+  it("un devis à décider mène directement aux devis, sans proposer de clore le dossier depuis l’accueil", () => {
+    const html = rendre({ etat: "qualifie", imputation: "proprietaire", devisADecider: true });
+    expect(html).toContain(`href="${fiche}#devis-recus"`);
+    expect(html).toContain("Examiner le devis reçu");
+    expect(libellesBoutons(html)).toEqual(["Ajouter une photo"]);
+  });
+
+  it("si les devis sont illisibles, permet la consultation du dossier et laisse la clôture à la fiche", () => {
+    const html = rendre({ etat: "qualifie", imputation: "proprietaire", devisADecider: null });
+    expect(html).toContain("Voir la fiche incident");
+    expect(libellesBoutons(html)).not.toContain("Clôturer l’incident");
+  });
+
+  it("en lecture seule, le devis reçu reste consultable depuis l’accueil", () => {
+    const html = rendre({ etat: "qualifie", devisADecider: true }, true);
+    expect(html).toContain(`href="${fiche}#devis-recus"`);
+    expect(html).toContain("Voir les devis reçus");
+    expect(libellesBoutons(html)).toEqual([]);
   });
 
   it("une qualification incomplète permet encore de décider la prise en charge", () => {

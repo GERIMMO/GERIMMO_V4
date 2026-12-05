@@ -18,6 +18,7 @@ import { PlanApurementLocataire, type MonPlanApurement } from "@/components/plan
 import { LienDecompteDepartLocataire } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { lireIdentiteContact } from "../identite-contact";
+import { colocationDuBail, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "../votre-colocation";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 
 export const metadata = { title: "Mes paiements" };
@@ -42,6 +43,7 @@ export default async function PagePaiementsLocataire(
     { data: demandePlan },
     { data: emetteurBrut, error: eEmetteur },
     { data: depart, error: eDepart },
+    { data: colocationLignes, error: eColocation },
   ] = await Promise.all([
     supabase.rpc("mon_echeancier_locataire", { p_org: orgId }),
     supabase.rpc("mon_bail_locataire", { p_org: orgId }),
@@ -62,6 +64,8 @@ export default async function PagePaiementsLocataire(
     // droit nouveau.
     supabase.rpc("attestation_emetteur_locataire", { p_org: orgId }),
     supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
+    // Audit des écrans du 05/12 (L-01) : en bail unique de colocation, le montant est celui de tout le logement.
+    supabase.rpc("ma_colocation_locataire", { p_org: orgId }),
   ]);
   const ibanBrut = String(beneficiaire?.iban ?? "").replace(/\s+/g, "").toUpperCase();
   const ibanLisible = ibanBrut.replace(/(.{4})/g, "$1 ").trim();
@@ -140,6 +144,7 @@ export default async function PagePaiementsLocataire(
   const bailActif = bailEnCours && !eDepart && depart === false;
   const pannePaiements = aEchoue(eEcheancier, eBaux, eRestitution, eRetenues, eRelances);
   const jour = aujourdhuiParis();
+  const colocation = colocationDuBail(colocationLignes as MembreColocation[] | null, bail?.bail_id, jour);
   const dettePlan = bailActif && !eEcheancier
     ? soldeDesTermesLocataire(lignesLoyer, l => l.bail_id === bail.bail_id && termeLocataireEnRetard(l, jour))
     : 0;
@@ -214,6 +219,7 @@ export default async function PagePaiementsLocataire(
                 <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">
                   {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
                 </p>
+                {colocation && <p className="mt-1 text-sm text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
                 <dl className="loc-detail-paiement mt-3 space-y-2 border-t border-border pt-3 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1">
                     <dt>Loyer et charges</dt>
@@ -308,6 +314,7 @@ export default async function PagePaiementsLocataire(
             )}
           </section>
           <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
+          <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && bail?.type === "colocation"} aujourdHui={jour} qui={qui} />
         </div>
 
         <div className="loc-carte scroll-mt-24" id="historique-loyers" tabIndex={-1}>

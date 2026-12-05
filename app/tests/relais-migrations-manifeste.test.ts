@@ -374,10 +374,11 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261203123000_rattachements_documents_agent.sql",
       "20261203124000_decomptes_depart_locataire.sql",
       "20261203132000_revision_forfait_charges.sql",
-      // Audit des écrans du 05/12 : mois en français dans l'historique du lot (n° 35), puis invitation acceptée après
-      // la fin du bail (L-06, L-13).
+      // Audit des écrans du 05/12 : mois en français dans l'historique du lot (n° 35), invitation acceptée après la fin
+      // du bail (L-06, L-13), puis le bloc « Votre colocation » du locataire (L-01).
       "20261205120000_mois_en_francais_historique_du_lot.sql",
       "20261205160000_invitation_apres_fin_de_bail.sql",
+      "20261205170000_ma_colocation_locataire.sql",
     ]);
   });
 

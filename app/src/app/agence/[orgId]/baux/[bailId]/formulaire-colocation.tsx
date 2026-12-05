@@ -1,4 +1,5 @@
 "use client";
+import { formaterQuotePart, quotePartCumulee } from "@/lib/quote-part";
 import {
   AIDE_DEPART_COLOCATAIRE, AIDE_DEPART_EPOUX_PACS, AIDE_GARANTS_COLOCATION, AIDE_GARANTS_EPOUX_PACS, AVERTISSEMENT_AJOUT_EPOUX_PACS,
   OPTION_SANS_REMPLACANT, OPTION_SANS_REMPLACANT_EPOUX_PACS, SOLIDAIRE_SANS_FIN_EPOUX_PACS,
@@ -23,7 +24,8 @@ export type LigneColoc = {
   person_id: string;
   person_nom: string;
   role: string;
-  quote_part: number | null;
+  // numeric en base : un nombre via PostgREST, du texte via l'API du banc local (lib/quote-part).
+  quote_part: number | string | null;
   surface_privative: number | null;
   garant_de: string | null;
   garant_de_nom: string | null;
@@ -181,8 +183,8 @@ export function FormulaireColocation({
   const actionGarant = ajouterBailPersonne.bind(null, orgId, bailId);
   const [etatG, formGarant] = useActionStateSuivi<EtatBail, FormData>(actionGarant, {});
 
-  const totalQp =
-    colocataires.reduce((s, c) => s + (c.quote_part ?? 0), 0);
+  // Audit des écrans du 05/12/2026 : total et parts en nombres, écrits à la française (lib/quote-part).
+  const totalQp = quotePartCumulee(colocataires.map((c) => c.quote_part));
 
   return (
     <div className="space-y-5">
@@ -202,7 +204,7 @@ export function FormulaireColocation({
           Colocataires{" "}
           {colocataires.length > 0 && (
             <span className="text-xs text-muted-foreground">
-              — quote-part cumulée {totalQp} %
+              — quote-part cumulée {formaterQuotePart(totalQp)}
             </span>
           )}
         </p>
@@ -214,7 +216,7 @@ export function FormulaireColocation({
               <li key={c.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                 <span className="min-w-0 flex-1 truncate">{c.person_nom}</span>
                 {c.quote_part != null && (
-                  <span className="shrink-0 text-xs text-muted-foreground">{c.quote_part} %</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{formaterQuotePart(c.quote_part)}</span>
                 )}
                 {c.surface_privative != null && (
                   <span className="shrink-0 text-xs text-muted-foreground">

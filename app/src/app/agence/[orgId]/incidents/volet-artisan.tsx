@@ -980,6 +980,7 @@ export async function VoletArtisan({
           carnetBien={carnetBien}
           estProprietaire={estProprietaire}
           absentsJusquAu={absentsJusquAu}
+          imputation={imputation}
         />
         </div></RubriqueIncident>
       )}
@@ -1049,10 +1050,13 @@ export function ConsultationOuverte({
   carnetBien = null,
   estProprietaire = false,
   absentsJusquAu = AUCUN_ABSENT,
+  imputation = null,
 }: {
   orgId: string;
   /** « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27). */
   base?: string;
+  /** Qui paie l'intervention : redit dans la fenêtre « Retenir le devis » (audit des écrans du 05/12, P-42). */
+  imputation?: string | null;
   consultation: Consultation;
   sollicitations: Sollicitation[];
   devis: Devis[];
@@ -1248,7 +1252,7 @@ export function ConsultationOuverte({
                     ) : null}
                     {!expire && (
                       <div className="space-y-2">
-                        {estProprietaire && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)}/>}
+                        {estProprietaire && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>}
                         <div className="flex flex-wrap items-start gap-2">
                           {/* D18 (livraison 2) : demander une révision, trois versions au plus. */}
                           {(d.version ?? 1) < VERSIONS_DEVIS_MAX ? (

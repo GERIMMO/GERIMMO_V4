@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { CalendarDays, ClipboardCheck, FileText, Wrench } from "lucide-react";
 import styles from "./portail-artisan.module.css";
@@ -186,11 +187,12 @@ export default async function PageArtisanAccueil() {
 
       {rienAFaire && !lectureIncertaine ? (
         <Carte ton="vert">
-          <TitreSection>Aucune mission à traiter maintenant</TitreSection>
-          <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-            Les nouvelles missions et demandes de devis apparaîtront ici. Vous
-            pouvez vérifier vos prochains rendez-vous et vos attestations.
-          </p>
+          <div className="flex items-center gap-2">
+            <TitreSection>Aucune mission à traiter maintenant</TitreSection>
+            <InfoContextuelle libelle="Où trouver mes nouvelles demandes ?">
+              Les nouvelles missions et demandes de devis apparaissent sur cet accueil.
+            </InfoContextuelle>
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/artisan/agenda" className={`${CLASSE_BOUTON_SECONDAIRE} sm:w-auto`}>
               Voir mon agenda

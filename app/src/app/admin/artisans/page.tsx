@@ -1,4 +1,5 @@
-import { ArrowUpRight, CheckCheck, ClipboardCheck, FileCheck2, History, Info, MapPinned, ShieldCheck, Users, Wrench } from "lucide-react";
+import { InfoContextuelle } from "@/components/info-contextuelle";
+import { ArrowUpRight, CheckCheck, ClipboardCheck, FileCheck2, History, MapPinned, ShieldCheck, Users, Wrench } from "lucide-react";
 import shared from "../repertoires.module.css";
 import styles from "../relation-clients.module.css";
 import { initiales } from "@/lib/clients-supervision";
@@ -63,7 +64,10 @@ export default async function InscriptionsArtisan({ searchParams }: {
   const siretsAVerifier = inscriptions.filter(a => a.siret_etat !== "verifie").length;
   return <RetourDecisionsArtisan><main className={shared.page}>
     <header className={shared.header}>
-      <div><TitreEcran rubrique="incidents">Réseau d’artisans</TitreEcran><p className={shared.subtitle}>Examinez les nouvelles entreprises et retrouvez vos décisions, au même endroit.</p></div>
+      <div className="flex flex-wrap items-center gap-x-1">
+        <TitreEcran rubrique="incidents">Réseau d’artisans</TitreEcran>
+        <InfoContextuelle libelle="Que change la validation d’un artisan ?">Un artisan validé devient proposable dans la zone et pour les métiers déclarés si son profil est public. La validation respecte la visibilité choisie par l’artisan.</InfoContextuelle>
+      </div>
       <Link href="/admin/couverture" className="btn-secondaire"><MapPinned size={16} aria-hidden="true" />Couverture du réseau</Link>
     </header>
     <div className={shared.stats} data-columns="3" aria-label="Suivi des inscriptions artisan">
@@ -121,6 +125,6 @@ export default async function InscriptionsArtisan({ searchParams }: {
         <section className={styles.guide}><p className={styles.eyebrow}>VOTRE EXAMEN</p><h2>Trois points de contrôle</h2><ol><li><div><strong>L’identité de l’entreprise</strong><span>Vérifier le SIRET et les coordonnées.</span></div></li><li><div><strong>Les justificatifs</strong><span>Relire les pièces et leurs dates.</span></div></li><li><div><strong>Une décision tracée</strong><span>Valider ou préciser le motif du refus.</span></div></li></ol><Link href="/admin/clients"><Users size={15} aria-hidden="true" />Consulter l’annuaire<ArrowUpRight size={15} aria-hidden="true" /></Link></section>
       </aside>
     </div>
-    <p className={styles.context}><Info size={15} aria-hidden="true" /><span>La validation d’un artisan le rend proposable dans la zone et pour les métiers qu’il a déclarés, dès que son profil est public ; elle conserve sa visibilité choisie. Les contrôles d’assurance restent appliqués à chaque intervention.</span></p>
+    <p className={styles.context}>Les contrôles d’assurance restent appliqués à chaque intervention.</p>
   </main></RetourDecisionsArtisan>;
 }

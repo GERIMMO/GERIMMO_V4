@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ConsentementsDocuments } from "./consentements";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
 import { OngletsDossier } from "@/components/onglets-dossier";
@@ -223,6 +224,7 @@ export default async function PageDocumentsLocataire(
       <div className="loc-carte">
         <div className="entete-carte">
           <h2 className="titre-carte text-base font-medium">Documents disponibles</h2>
+          <InfoContextuelle libelle="Conserver vos documents">{CONSERVATION_DOCUMENTS_LOCATAIRE}</InfoContextuelle>
         </div>
         {aEchoue(ePieces, eEcheancier) ? (
           <LectureImpossible quoi="les pièces conservées pour vous" />
@@ -290,12 +292,6 @@ export default async function PageDocumentsLocataire(
                 <p>Ancien montant de {Number(r.montant_precedent).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}. Document {r.retire ? "retiré" : "remplacé"} le {new Date(r.rectifie_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.</p>
               </li>)}</ul>
           </section>}
-        {/* Une seule promesse de conservation, la même que « Mes paiements »
-            (27/09) : « rien à archiver » contredisait la matrice RGPD, qui
-            prévoit un archivage puis une anonymisation. */}
-        <p className="mt-3 text-[13px] text-muted-foreground">
-          {CONSERVATION_DOCUMENTS_LOCATAIRE}
-        </p>
       </div></> },
         ].sort((a, b) => Number(b.id === "documents-disponibles") - Number(a.id === "documents-disponibles"))} />
       {personne && ((accord?.error || destinataire?.error) ? <p role="alert" className="err">Vos préférences de réception ne peuvent pas être chargées. Réessayez avant de les modifier.</p> : <ConsentementsDocuments key={adresseReception || "sans-email"} orgId={orgId} interlocuteur={qui} retraitSeulement={!adhesionActive} recommandesProposes={recommandeElectroniqueConfigure()} email={adresseReception} quittances={adresseAccordValide && accord?.data?.quittances_electroniques === true} recommandes={adresseAccordValide && accord?.data?.recommandes_electroniques === true} />)}

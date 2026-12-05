@@ -225,7 +225,8 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
     expect(t).toContain("Règlement déclaré le 01/10/2026 par chèque");
     expect(t).toContain("Validée, règlement à venir");
     expect(t).toContain("facture n° F-1");
-    expect(t).toContain("pas un virement de Gerimmo");
+    expect(t).toContain("Les virements se font hors de Gerimmo");
+    expect(t).toContain("Vérifiez la réception sur votre compte");
   });
 
   // Audit palier 1 (P1-03).

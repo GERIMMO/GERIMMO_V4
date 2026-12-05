@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ConsoleSection } from "@/components/console-section";
 import { TitreEcran } from "@/components/titre-ecran";
 import { createClient } from '@/lib/supabase/server';
@@ -31,7 +32,16 @@ export default async function PageRelais(){
  const maintenant=new Date();
  const reglageIA=(limiteIA.data?.[0] as ReglageLimiteIA|undefined)??null;
  return <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-7">
-  <div className="entete-page"><div className="min-w-0 flex-[1_1_20rem]"><TitreEcran rubrique="personnes">Vacances et relais</TitreEcran><p className="mt-2 max-w-3xl text-sm text-[var(--texte-secondaire)]">Les envois et traitements déjà autorisés continuent. Les évolutions du logiciel attendent votre retour.</p></div><div className="flex flex-wrap gap-2"><a className="btn-secondaire" href="#arrets">Arrêter ou reprendre les automatismes</a><a className="btn-or" href="#preparer-absence">Préparer une absence</a></div></div>
+  <div className="entete-page">
+    <div className="min-w-0 flex-[1_1_20rem]">
+      <div className="flex flex-wrap items-center gap-x-1">
+        <TitreEcran rubrique="personnes">Vacances et relais</TitreEcran>
+        <InfoContextuelle libelle="Que devient le travail pendant votre absence ?">Les évolutions du logiciel attendent votre retour.</InfoContextuelle>
+      </div>
+      <p className="text-sm text-[var(--texte-secondaire)]">Les envois et traitements déjà autorisés continuent.</p>
+    </div>
+    <div className="flex flex-wrap gap-2"><a className="btn-secondaire" href="#arrets">Arrêter ou reprendre les automatismes</a><a className="btn-or" href="#preparer-absence">Préparer une absence</a></div>
+  </div>
   <Vacances/>
   <ConsoleSection id="continuite" titre="Accès de remplacement" description="Désigner un relais et fixer la durée de ses droits." icone="personnes" ton="violet" statut={delegations.error ? "Lecture indisponible" : undefined}><p className="mt-2 text-xs text-muted-foreground">{presence.error?'Dernière présence indisponible.':presence.data?.[0]?`Dernière présence de supervision : ${formaterDateHeureParis(presence.data[0].derniere_presence)}.`:'Aucune présence enregistrée.'} {NOTE_FUSEAU}</p>
   <div className="mt-4 grid gap-5 lg:grid-cols-2"><div><details><summary className="min-h-11 cursor-pointer content-center py-3 font-semibold">Désigner un remplaçant</summary><FormulaireDelegation /></details></div><div><h3 className="mb-3 font-semibold">Relais désignés</h3>{delegations.error?<p role="alert" className="err">Les accès ne peuvent pas être vérifiés actuellement.</p>:delegations.data?.map(d=>{const actif=d.active&&!d.revoquee_le&&new Date(d.termine_le)>maintenant;return <div key={d.id} className="mb-3 rounded-[var(--rayon-bouton)] border border-[var(--filet)] p-3"><b className="break-all text-sm">{emails.get(d.account_id)??'Compte de remplacement'}</b><p className="mt-1 text-xs text-muted-foreground">{actif?'Actif jusqu’au':'Terminé le'} {formaterDateHeureParis(d.termine_le)}</p><p className="my-2 text-sm">{d.motif}</p>{actif&&<RevoquerDelegation id={d.id}/>}</div>})}{!delegations.error&&!delegations.data?.length&&<p className="text-sm text-muted-foreground">Aucun relais désigné. Choisissez une personne de confiance avant une longue absence.</p>}<p className="mt-3 text-xs text-muted-foreground">Le remplaçant retrouve le suivi sur la page « Mes espaces » après connexion et double vérification.</p></div></div>

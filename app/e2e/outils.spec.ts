@@ -413,7 +413,7 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
     ["Frais d'acquisition", "11000"],
     ["Travaux", "9000"],
     ["Loyer mensuel hors charges", "750"],
-    ["Vacance locative", "1"],
+    ["Mois sans locataire par an", "1"],
     ["Charges non récupérables", "400"],
     ["Taxe foncière", "800"],
     ["Assurance propriétaire non occupant", "120"],

@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { noteSignalementFerme, situationLocataire } from "../types";
@@ -55,16 +56,15 @@ export default async function PageSignalerIncident(
           fois, dans la carte d'urgence. */}
       <div className="entete-page">
         <TitreEcran rubrique="incidents">Signaler un problème</TitreEcran>
-        <Link href={`/locataire/${orgId}/demandes`} className="lien-discret py-1.5">
-          Suivre mes demandes{enCours > 0 ? ` (${enCours} en cours)` : ""}{"\u00a0"}→
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <Link href={`/locataire/${orgId}/demandes`} className="lien-discret inline-flex min-h-11 items-center">
+            Suivre mes demandes{enCours > 0 ? ` (${enCours} en cours)` : ""}{"\u00a0"}→
+          </Link>
+          {bailActif && <InfoContextuelle libelle="Qui prend la réparation en charge ?">
+            Vous saurez qui prend la réparation en charge après examen par votre {qui}.
+          </InfoContextuelle>}
+        </div>
       </div>
-      {bailActif && (
-        <p className="text-sm text-muted-foreground">
-          Vous saurez qui prend la réparation en charge après examen par votre{" "}
-          {qui}.
-        </p>
-      )}
 
       <ReflexesUrgence surFormulaire={bailActif} interlocuteur={qui} />
       {bailActif ? (

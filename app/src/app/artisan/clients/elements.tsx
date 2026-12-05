@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { PieceFichier } from "./piece-fichier";
 import type {InputHTMLAttributes,ReactNode} from "react";
@@ -33,7 +34,7 @@ export const PRECISION_EXPORT_ARTISAN="Clients externes, chantiers, devis, factu
 export function NavigationPrivee({enCours}:{enCours?:"/artisan/clients"|"/artisan/devis/nouveau"}){
  const liens:[string,string,boolean][]=[['Clients externes','/artisan/clients',true],['Nouveau chantier et devis','/artisan/devis/nouveau',false]];
  const classe="bouton-gerimmo inline-flex min-h-12 items-center justify-center rounded-[var(--rayon-bouton)] border border-[var(--filet-champ)] bg-[var(--ivoire)] px-4 text-sm font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] aria-[current=page]:border-2 aria-[current=page]:border-[var(--marque)] aria-[current=page]:bg-[var(--filet-leger)]";
- return <nav aria-label="Clients externes et règlements" className="flex flex-wrap gap-2">{liens.map(([label,href,redondant])=><Link key={href} className={redondant?`${classe} min-[1000px]:hidden`:classe} href={href} aria-current={href===enCours?"page":undefined}>{label}</Link>)}<a className={`${classe} py-2 text-center`} href="/api/artisan-prive/export" download title={PRECISION_EXPORT_ARTISAN}>{LIBELLE_EXPORT_ARTISAN}</a></nav>;
+ return <nav aria-label="Clients externes et règlements" className="flex flex-wrap gap-2">{liens.map(([label,href,redondant])=><Link key={href} className={redondant?`${classe} min-[1000px]:hidden`:classe} href={href} aria-current={href===enCours?"page":undefined}>{label}</Link>)}<div className="flex min-w-0 items-center gap-2"><a className={`${classe} py-2 text-center`} href="/api/artisan-prive/export" download>{LIBELLE_EXPORT_ARTISAN}</a><InfoContextuelle libelle="Que contient l’export ?">{PRECISION_EXPORT_ARTISAN}</InfoContextuelle></div></nav>;
 }
 export function libelleEtatPrive(etat:string){const noms:Record<string,string>={brouillon:'Brouillon',valide:'Validé',accepte:'Accepté',refuse:'Refusé',planifie:'Planifié',en_cours:'En cours',termine:'Terminé',annule:'Annulé',remplace:'Remplacé',retenu:'retenu'};return noms[etat]??etat;}
 export function libelleActionPrive(action:string){const noms:Record<string,string>={chantier:'Chantier créé',devis:'Version du devis enregistrée',valider_devis:'PDF du devis validé',decision:'Réponse du client consignée',planning:'Rendez-vous confirmé',demarrer:'Chantier démarré',bilan:'Compte rendu enregistré',facture:'Facture déposée',annuler_facture:'Facture annulée par un avoir',annuler:'Chantier annulé'};return noms[action]??action.replaceAll('_',' ');}

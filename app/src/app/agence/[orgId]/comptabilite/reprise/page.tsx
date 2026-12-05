@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -71,21 +72,19 @@ export default async function PageRepriseComptable(
         </Link>
         <div className="entete-page">
           <TitreEcran rubrique="finances">Reprendre mes comptes</TitreEcran>
-          <span className="mono-discret">
-            Balance d&apos;ouverture ·{" "}
-            {historiqueIllisible
-              ? "historique indisponible"
-              : dateReprise ? `reprise le ${formaterDate(dateReprise)}` : "aucune reprise"}
-          </span>
+          <div className="flex flex-wrap items-center gap-x-1">
+            <span className="mono-discret">
+              Balance d&apos;ouverture ·{" "}
+              {historiqueIllisible
+                ? "historique indisponible"
+                : dateReprise ? `reprise le ${formaterDate(dateReprise)}` : "aucune reprise"}
+            </span>
+            <InfoContextuelle libelle="Qu’est-ce qu’une balance d’ouverture ?">
+              Elle recense, au jour où vos comptes passent dans Gerimmo, les dépôts de garantie, soldes des locataires, provisions de charges et fonds des propriétaires détenus par {organisation.name}.
+            </InfoContextuelle>
+          </div>
         </div>
-        {/* « de Agence Alpha » : le nom s'insérait sans élision. La phrase le
-            place désormais en sujet, et nomme les quatre natures de la liste. */}
-        <p className="mesure-lecture text-sm text-muted-foreground">
-          Votre balance d&apos;ouverture : ce que {organisation.name} détient au
-          jour de la bascule, c&apos;est-à-dire le jour où vos comptes passent dans Gerimmo. Dépôts de garantie, soldes des locataires,
-          provisions pour charges et fonds des propriétaires — une ligne par
-          solde, et le compte doit tomber juste.
-        </p>
+        <p className="text-sm text-muted-foreground">Saisissez une ligne par solde et vérifiez que le total correspond à votre trésorerie.</p>
       </div>
 
       {historiqueIllisible && (

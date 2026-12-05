@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { RubriqueBail, situationDatesBail } from "./presentation-fiche-bail";
 import { HistoriqueRecommandes } from "@/components/historique-recommandes";
 import { PlanApurementBail } from "@/components/plan-apurement-bail";
@@ -959,11 +960,12 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           {(edls ?? []).length === 0 ? (
             // L’état des lieux sert de référence pour comparer l’entrée et la sortie.
             bail.etat === "brouillon" ? (
-              <p className="text-sm text-muted-foreground">
-                Aucun état des lieux. Celui d&apos;entrée se signe à la remise des
-                clés pour décrire ensemble l’état du logement. Une alerte le
-                rappellera dès le dépôt du bail signé.
-              </p>
+              <div className="flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+                <p>Aucun état des lieux préparé.</p>
+                <InfoContextuelle libelle="Quand préparer l’état des lieux d’entrée ?">
+                  Il sert à décrire l’état du logement avec le locataire et se signe à la remise des clés. Une alerte vous le rappelle dès le dépôt du bail signé.
+                </InfoContextuelle>
+              </div>
             ) : (
               <div className="border-l-[3px] border-l-destructive bg-destructive-soft p-3">
                 <p className="text-sm font-medium text-destructive-soft-foreground">

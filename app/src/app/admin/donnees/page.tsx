@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ConsoleSection } from "@/components/console-section";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -38,7 +39,11 @@ export default async function PageDonneesAdmin({ searchParams }: { searchParams:
   const aujourdHui = new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const adresse = (n: number) => `?etat=${terminees?"resolu":"ouvert"}&page=${n}`;
   return <main>
-    <header className="entete-page"><div><TitreEcran rubrique="securite">Demandes sur les données</TitreEcran><p className="mt-2 text-muted-foreground">Une file privée, de la demande à la réponse. Les opérations d’effacement restent contrôlées et tracées.</p></div>
+    <header className="entete-page">
+      <div className="flex flex-wrap items-center gap-x-1">
+        <TitreEcran rubrique="securite">Demandes sur les données</TitreEcran>
+        <InfoContextuelle libelle="Suivre une demande sur les données">Cette file privée réunit la demande et les réponses. Les opérations d’effacement restent contrôlées et inscrites au journal.</InfoContextuelle>
+      </div>
       <div className="flex flex-wrap gap-2"><Link className="btn-secondaire" href="/admin/conservation">Régler les durées</Link><Link className="btn-secondaire" href="/admin/sante#sauvegarde">Dernière sauvegarde</Link></div></header>
     <nav aria-label="État des demandes" className="mb-5 flex flex-wrap gap-2"><Link className={`filtre${!terminees?" actif":""}`} href="?etat=ouvert" aria-current={!terminees?"page":undefined}>À traiter</Link><Link className={`filtre${terminees?" actif":""}`} href="?etat=resolu" aria-current={terminees?"page":undefined}>Terminées</Link></nav>
 

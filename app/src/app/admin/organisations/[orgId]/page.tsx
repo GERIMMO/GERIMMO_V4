@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ResumeAbonnementClient } from "../../presentation-abonnement";
 import { FacturesAbonnement, ProcedureFacturation } from "./factures-abonnement";
 import { REGIME_TVA } from "@/lib/editeur";
@@ -190,6 +191,7 @@ export default async function PageAdminOrganisation(
           <Link href={`${base}`} className="btn-or">
             Entrer dans son espace
           </Link>
+          <InfoContextuelle libelle="Traçabilité des consultations">L’ouverture de cette fiche et chaque entrée dans l’espace du client sont inscrites au journal d’audit pendant trois ans.</InfoContextuelle>
         </div>
       </div>
 
@@ -215,9 +217,7 @@ export default async function PageAdminOrganisation(
       )}
 
       <p className="mesure-lecture mb-6 text-sm text-[var(--texte-secondaire)]">
-        Entrer dans un espace client donne accès à ses données réelles. Chaque
-        traversée est inscrite au journal d&apos;audit, conservée trois ans
-        {/* RM-A1.11 */} — y compris l&apos;ouverture de cette fiche.
+        Entrer dans un espace client donne accès à ses données réelles.
       </p>
 
       <ConsoleSection titre="Identité de l’organisation" description="Coordonnées et informations principales." icone="personnes">

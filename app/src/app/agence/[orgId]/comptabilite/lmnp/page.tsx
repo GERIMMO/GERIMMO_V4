@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { lireAnneeExercice } from "@/lib/annee-exercice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,11 +45,14 @@ export default async function PageLmnp({ params, searchParams }: {
 
   const titre = <>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
-    <TitreEcran rubrique="finances">Meublé au réel (LMNP)</TitreEcran>
+    <div className="flex flex-wrap items-center gap-x-1">
+      <TitreEcran rubrique="finances">Meublé au réel (LMNP)</TitreEcran>
+      <InfoContextuelle libelle="Que couvre cette estimation ?">
+        Gerimmo calcule, d’après vos choix, l’amortissement de vos biens, meubles et travaux et le résultat estimé de l’année.
+      </InfoContextuelle>
+    </div>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-      Une aide au calcul pour la location meublée au régime réel : vos biens, meubles et travaux, leur amortissement et le résultat
-      estimé de l&apos;année. Gerimmo calcule à partir de vos choix ; il ne remplace ni votre comptable ni votre déclaration 2031,
-      que vous déposez vous-même dans votre espace professionnel sur impots.gouv.fr.
+      Estimation à vérifier avec votre comptable. Vous déposez vous-même votre déclaration 2031 sur impots.gouv.fr.
     </p>
   </>;
 

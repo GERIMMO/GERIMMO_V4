@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Alerte, CarteSaisie, Case, Champ, Groupe, Segments } from "@/components/outils/champs";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import {
   Barres,
   ChiffreHero,
@@ -333,16 +334,21 @@ export function GenerateurQuittance() {
         </Alerte>
       )}
       <div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="btn-or w-full justify-center"
-          disabled={!pretAImprimer}
-          aria-describedby={raisonImpression ? "q-impression-manque" : undefined}
-        >
-          <IconeImprimer />
-          Imprimer {r.estQuittance ? "la quittance" : "le reçu"}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn-or min-w-0 flex-1 justify-center"
+            disabled={!pretAImprimer}
+            aria-describedby={raisonImpression ? "q-impression-manque" : undefined}
+          >
+            <IconeImprimer />
+            Imprimer {r.estQuittance ? "la quittance" : "le reçu"}
+          </button>
+          {pretAImprimer && <InfoContextuelle libelle="Imprimer ou enregistrer le document">
+            Le document est au format A4. La fenêtre d’impression permet aussi de l’enregistrer en PDF.
+          </InfoContextuelle>}
+        </div>
         {raisonImpression && (
           <p id="q-impression-manque" data-testid="q-impression-manque" className="mt-2 text-[13px] leading-snug text-[var(--texte-secondaire)]">
             {raisonImpression}
@@ -366,9 +372,7 @@ export function GenerateurQuittance() {
           legende={
             <>
               <p className="eyebrow">Aperçu du document</p>
-              <p className="text-[12.5px] text-[var(--texte-secondaire)]">
-                {pretAImprimer ? "Format A4, prêt à imprimer ou à enregistrer en PDF" : "Format A4, à compléter avant impression"}
-              </p>
+              {!pretAImprimer && <p className="text-[12.5px] text-[var(--texte-secondaire)]">Format A4, à compléter avant impression</p>}
             </>
           }
         >

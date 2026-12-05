@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import "../incidents.css";
 import Link from "next/link";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -103,14 +104,10 @@ export default async function PageNouvelIncident(
         </Link>
         <div className="entete-page">
           <TitreEcran rubrique="incidents">Déclarer un incident</TitreEcran>
+          <InfoContextuelle libelle="Où le locataire peut-il suivre l’incident ?">
+            Le locataire du bail concerné pourra suivre le signalement dans son espace, sous Mes demandes.
+          </InfoContextuelle>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {/* Les mots du propriétaire, pas ceux du gestionnaire d'agence
-              (25/09, D06) : il saisit lui-même, après l'appel de son locataire. */}
-          {estProprietaire
-            ? "Décrivez le problème. Le locataire du bail concerné pourra le suivre depuis son espace."
-            : "Ouvert par le gestionnaire, par exemple après un appel du locataire. Le locataire du bail concerné suivra l'incident depuis son espace."}
-        </p>
       </div>
 
       <div className="incident-creation-grille grid gap-6 lg:grid-cols-[1fr_320px]">

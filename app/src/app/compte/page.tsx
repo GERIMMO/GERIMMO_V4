@@ -7,6 +7,7 @@ import { formaterDateHeure } from "@/lib/ged";
 import { FormulaireMotDePasse } from "./formulaire-mot-de-passe";
 import { SecondFacteur } from "./second-facteur";
 import { ConditionsAcceptees } from "./conditions-acceptees";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { identiteContactLocataire, interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 // Phase 3, lot 61 : l'en-tête et les lectures du compte servent aussi à /compte/donnees (même bandeau, même renvoi vers
 // l'interlocuteur de la location) ; ils vivent dans bandeau-compte.tsx.
@@ -109,11 +110,12 @@ export default async function PageCompte() {
         <div className="loc-carte">
           <div className="entete-carte">
             <h2 className="titre-carte leading-[inherit]">Mot de passe</h2>
+            <InfoContextuelle libelle="Pourquoi saisir le mot de passe actuel ?">
+              Le mot de passe actuel empêche une autre personne de modifier votre accès si vous avez laissé cet appareil déverrouillé.
+            </InfoContextuelle>
           </div>
           <p className="mesure-lecture text-sm text-muted-foreground">
-            Le mot de passe actuel est demandé : sans lui, un poste laissé
-            déverrouillé une minute suffirait à prendre le compte. Vos autres
-            appareils connectés seront déconnectés ; celui-ci restera ouvert.
+            Vos autres appareils seront déconnectés. Vous restez connecté sur celui-ci.
           </p>
           <FormulaireMotDePasse />
         </div>

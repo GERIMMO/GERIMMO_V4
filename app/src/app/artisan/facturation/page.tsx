@@ -1,9 +1,10 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { OngletsDossier } from "@/components/onglets-dossier";
 import { chargerActivitePrivee } from "@/lib/artisan-prive";
 import { VueFactures } from "./vue-factures";
 import { ReglementsDansFacturation } from "../clients/resumes";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, CheckCircle2, ClipboardList, FileCheck2, FileUp, Info, ReceiptText } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, CheckCircle2, ClipboardList, FileCheck2, FileUp, ReceiptText } from "lucide-react";
 import { titreIncident } from "@/lib/incidents";
 import { ligneReglementPourArtisan, phraseEtatPourArtisan, type FactureVueParArtisan } from "@/lib/reglement-facture";
 import { chargerAgenda, chargerFacturesRefusees, chargerReglementsFactures, verifierAccesArtisan, type FactureRefusee, type LigneAgenda } from "../acces";
@@ -70,7 +71,12 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
         <aside className={styles.guide} aria-label="Comment transmettre une facture">
           <p className={styles.surtitre}>Vos repères</p><h2>Facturer en 3 étapes</h2>
           <ol><li><span>1</span><div><h3>Terminez l’intervention</h3><p>Ajoutez le compte rendu et une photo du travail réalisé.</p></div></li><li><span>2</span><div><h3>Déposez votre facture</h3><p>Le montant est prérempli à partir du devis ou de l’avenant accepté. Vous pouvez justifier un écart.</p></div></li><li><span>3</span><div><h3>Votre client est prévenu</h3><p>Il retrouve la facture dans son espace pour la contrôler et la régler.</p></div></li></ol>
-          <div className={styles.note}><Info size={17} aria-hidden/><p>Le dépôt est suivi ici. Quand votre client déclare un règlement, sa date et son moyen s’affichent sur la facture : c’est une déclaration de sa part, pas un virement de Gerimmo. Vérifiez la réception sur votre compte.</p></div>
+          <div className={styles.note}>
+            <p>Les virements se font hors de Gerimmo. Vérifiez la réception sur votre compte.</p>
+            <InfoContextuelle libelle="Où lire le règlement déclaré par mon client ?">
+              La date et le moyen de paiement indiqués par votre client s’affichent sur la facture.
+            </InfoContextuelle>
+          </div>
           <Link href="/artisan/entreprise#documents" className={styles.lienGuide}>Vérifier ma fiche entreprise <ArrowRight size={15} aria-hidden/></Link>
         </aside>
       </div>

@@ -16,7 +16,7 @@ export function InfoContextuelle({ libelle, children }: { libelle: string; child
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={12} className="z-[100]">
-          <Popover.Popup className="w-[min(20rem,calc(100vw-1.5rem))] rounded-xl bg-[var(--prestige-nuit,#14304f)] p-4 text-base leading-relaxed text-white shadow-lg [overflow-wrap:anywhere]">
+          <Popover.Popup className="max-h-[var(--available-height)] w-[min(20rem,calc(100vw-1.5rem))] max-w-[var(--available-width)] overflow-y-auto rounded-xl bg-[var(--prestige-nuit,#14304f)] p-4 text-base leading-relaxed text-white shadow-lg [overflow-wrap:anywhere]">
             <div className="flex items-center justify-between gap-2">
               <Popover.Title className="text-base! font-semibold! text-white!">{libelle}</Popover.Title>
               <Popover.Close

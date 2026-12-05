@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlerteFormulaire } from "@/components/alerte-formulaire";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 
 export function FormulaireInscription({
   codeParrain,
@@ -95,9 +96,13 @@ export function FormulaireInscription({
           <details key={`parrain-${etat.valeurs?.code_parrainage ?? codeParrain ?? ""}`} open={!!(etat.valeurs?.code_parrainage ?? codeParrain)} className="rounded-[var(--rayon-bouton)] border border-[var(--filet)] px-3 text-sm">
             <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground">Vous avez un code de parrainage ?</summary>
             <div className="space-y-2 pb-3">
-              <Label htmlFor="code-parrainage">Code de parrainage (facultatif)</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="code-parrainage">Code de parrainage (facultatif)</Label>
+                <InfoContextuelle libelle="À propos du code de parrainage">
+                  Le code identifie votre parrain. Votre essai reste de {dureeEssai}, sans carte et sans abonnement automatique.
+                </InfoContextuelle>
+              </div>
               <Input id="code-parrainage" name="code_parrainage" autoComplete="off" autoCapitalize="characters" placeholder="Ex. : ABCD1234" maxLength={12} className="min-h-11" defaultValue={etat.valeurs?.code_parrainage ?? codeParrain ?? ""} />
-              <p className="text-xs text-muted-foreground">Le code identifie votre parrain. Votre essai reste de {dureeEssai}, sans carte et sans abonnement automatique.</p>
             </div>
           </details>
           <p className="text-sm text-muted-foreground">

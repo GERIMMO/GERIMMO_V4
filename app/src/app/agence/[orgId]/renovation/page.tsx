@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -86,8 +87,13 @@ export default async function PageRenovation({ params, searchParams }: {
 
     <section id="simulateur" aria-labelledby="titre-simulateur" className="loc-carte space-y-4">
       <div>
-        <h2 id="titre-simulateur" className="text-lg font-semibold">Simuler des travaux</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Reprenez les montants de votre devis. Le calcul applique les plafonds et les taux des fiches officielles ; rien n’est enregistré.</p>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <h2 id="titre-simulateur" className="text-lg font-semibold">Simuler des travaux</h2>
+          <InfoContextuelle libelle="Comment lire cette simulation ?">
+            Le calcul applique les plafonds et taux des fiches officielles. La simulation n’enregistre aucune donnée.
+          </InfoContextuelle>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">Reprenez les montants de votre devis.</p>
         {logement && <p className="mt-1 text-sm">Simulation pour <strong>{logement.nom}</strong>. <Link className="lien-discret" href={`${base}/renovation#simulateur`}>Simuler sans logement précis</Link></p>}
       </div>
       {/* `key` : essai navigateur du 29/11 — arrivé par le lien « Simuler des travaux pour ce logement » (navigation sans

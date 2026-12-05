@@ -127,13 +127,15 @@ export function CalculateurRentabilite() {
           <Champ id="rt-loyer" libelle="Loyer mensuel hors charges" valeur={loyer} onChange={setLoyer} suffixe="€" decimal placeholder={ex(e.loyerMensuel)} />
           <Champ
             id="rt-vacance"
-            libelle="Vacance locative"
+            libelle="Mois sans locataire par an"
             valeur={vacance}
             onChange={setVacance}
-            suffixe="mois"
             decimal
             placeholder={ex(e.vacanceMois)}
-            aide="En mois de loyer perdus par an."
+            aideContextuelle={{
+              libelle: "Comment les mois sans locataire sont-ils comptés ?",
+              texte: "Chaque mois sans locataire retire un mois de loyer des recettes de l’année.",
+            }}
           />
           <Champ
             id="rt-charges"

@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
@@ -77,7 +78,12 @@ export default async function PageLogementLocataire(
     if (edls.length === 0) return null;
     return (
       <div id="etats-des-lieux" className="loc-carte scroll-mt-24">
-        <h2 className="titre-carte text-base font-medium">Mes états des lieux</h2>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <h2 className="titre-carte text-base font-medium">Mes états des lieux</h2>
+          {occupationEnCours && <InfoContextuelle libelle="Comment signer un état des lieux ?">
+            L’état des lieux se signe sur place, le jour du rendez-vous avec votre {qui}. Vous en gardez un exemplaire.
+          </InfoContextuelle>}
+        </div>
         <div className="mt-2">
           {edls.map((e) => {
             const document = pdfParEtatDesLieux.get(e.id);
@@ -114,10 +120,6 @@ export default async function PageLogementLocataire(
           })}
         </div>
         {aEchoue(ePdf) && <LectureImpossible quoi="les PDF de vos états des lieux" />}
-        {occupationEnCours && <p className="mt-3 text-[13px] text-muted-foreground">
-          L&apos;état des lieux se signe sur place, le jour du rendez-vous avec
-          votre {qui} — vous en gardez un exemplaire.
-        </p>}
       </div>
     );
   })();

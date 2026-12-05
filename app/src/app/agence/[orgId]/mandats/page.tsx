@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -139,19 +140,13 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
         <TitreEcran rubrique="finances">Mandats &amp; versements</TitreEcran>
         {/* La requête écarte les mandats résiliés : dire « en cours », sinon
             le compte de tête se lit comme le nombre de mandats de l'agence. */}
-        <span className="mono-discret">
-          {liste.length} mandat{liste.length > 1 ? "s" : ""} en cours
-        </span>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <span className="mono-discret">{liste.length} mandat{liste.length > 1 ? "s" : ""} en cours</span>
+          <InfoContextuelle libelle="Où gérer les rapports et versements ?">
+            Ouvrez la fiche du propriétaire pour générer un rapport, l’envoyer ou enregistrer un versement. Le propriétaire reçoit son rapport par e-mail et n’accède pas à l’application depuis ce parcours.
+          </InfoContextuelle>
+        </div>
       </div>
-      {/* Une seule explication, en tête (24/09) : le pied la répétait, avec
-          une date de décision interne et un « le mandant reçoit » sans objet. */}
-      <p className="mb-6 max-w-3xl text-sm text-muted-foreground">
-        Un rang par propriétaire qui vous confie ses lots : son dernier rapport de
-        gestion et l&apos;état du versement. Pour générer un rapport, l&apos;envoyer
-        ou enregistrer un versement, ouvrez sa fiche. Le propriétaire reçoit son
-        rapport <span className="whitespace-nowrap">par e-mail</span> : il n&apos;a
-        pas d&apos;accès à l&apos;application.
-      </p>
 
       {enAttenteVersement > 0 && (
         <div

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BadgeEuro, CalendarDays, CircleAlert, CreditCard, RefreshCw, Search, ShieldCheck, TrendingUp, X } from "lucide-react";
+import { ArrowUpRight, BadgeEuro, CalendarDays, CircleAlert, CreditCard, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 import { FINANCE_FILTERS, daysUntil, inTrial, isOwner, matchesFinanceFilter, monthlyCents, offerName, paymentIssue, revenueSummary, scheduledCancellation, syncIssue, upcomingEvents, type FinancialAccount, type FinanceFilter } from "@/lib/finances-supervision";
 import { initiales } from "@/lib/clients-supervision";
 import { LIBELLES_STATUT_ORGANISATION } from "@/lib/libelles";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { formaterDateHeureParis, formaterDateParis } from "@/lib/heure-paris";
 import { presentationAbonnement } from "./presentation-abonnement";
 import base from "./repertoires.module.css";
@@ -74,10 +75,12 @@ export function FinanceDashboard({ accounts, today, unavailable, partial, budget
     <details className={styles.method}><summary>Revenus, répartition et prochaines échéances</summary>
     <div className={styles.overview}>
       <section className={styles.revenue} aria-labelledby="revenus-titre">
-        <div className={styles.sectionHead}><div><p className={styles.eyebrow}>VOTRE ACTIVITÉ RÉCURRENTE</p><h2 id="revenus-titre">Revenus des abonnements</h2></div><TrendingUp size={23} aria-hidden="true" /></div>
+        <div className={styles.sectionHead}>
+          <div><h2 id="revenus-titre">Revenus des abonnements</h2><p className={styles.revenueNote}>Équivalent mensuel des abonnements actifs. Encaissements consultables séparément.</p></div>
+          <InfoContextuelle libelle="Comprendre les revenus des abonnements">Les abonnements annuels sont divisés par 12. Le calcul exclut les essais et les paiements en défaut, et sépare les montants HT et TTC.</InfoContextuelle>
+        </div>
         <div className={styles.revenueFigures}>{([{ name: "Propriétaires bailleurs", tax: "TTC", data: revenue.owner }, { name: "Agences", tax: "HT", data: revenue.agency }]).map(g => <div key={g.tax}><span>{g.name}</span><strong>{unavailable || g.data.unknown ? "—" : money(g.data.monthly)}<small>{g.tax} / mois</small></strong><p>{unavailable ? "Revenus indisponibles" : g.data.unknown ? `${g.data.unknown} montant${g.data.unknown > 1 ? "s" : ""} à vérifier · ${money(g.data.monthly)} connus` : `${money(g.data.annual)} ${g.tax} annualisés`}</p><p>{safeCount(g.data.count)} abonnement{g.data.count > 1 ? "s" : ""} actif{g.data.count > 1 ? "s" : ""}{g.data.cancelling > 0 ? ` · ${money(g.data.cancelling)} / mois en résiliation` : ""}</p></div>)}</div>
         <div className={styles.revenueFoot}><span>{safeCount(revenue.monthly)} mensuel{revenue.monthly > 1 ? "s" : ""}</span><span>{safeCount(revenue.annual)} annuel{revenue.annual > 1 ? "s" : ""}</span><span>Montants synchronisés{partial ? " · vue partielle" : ""}</span></div>
-        <p className={styles.revenueNote}>Équivalent mensuel : les abonnements annuels sont divisés par 12. Essais et paiements en défaut exclus. Les montants HT et TTC restent séparés. Il ne s’agit pas des sommes encaissées.</p>
       </section>
       <section className={styles.attention} aria-labelledby="vigilance-titre"><div className={styles.sectionHead}><div><p className={styles.eyebrow}>À SURVEILLER</p><h2 id="vigilance-titre">Votre suivi du jour</h2></div><ShieldCheck size={22} aria-hidden="true" /></div>
         {warnings.map(w => <button type="button" key={w.name} disabled={unavailable} onClick={() => focus(w.filter)}><span>{w.name}</span><b className={base.badge} data-tone={w.count ? w.tone : "vert"}>{safeCount(w.count)}</b><ArrowUpRight size={15} aria-hidden="true" /></button>)}

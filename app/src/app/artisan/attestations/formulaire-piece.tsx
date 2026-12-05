@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import Link from "next/link";
@@ -89,7 +90,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
 
         <div data-dates-piece className="flex flex-wrap gap-3">
           <div className="min-w-[9rem] flex-1 space-y-1.5">
-            <label htmlFor={idEmise} className={CLASSE_LIBELLE}>
+            <label htmlFor={idEmise} className={`${CLASSE_LIBELLE} ${dateExigee ? "inline-flex min-h-11 items-center gap-1" : ""}`}>
               Émise le{" "}
               <span className="font-normal text-[var(--texte-secondaire)]">(facultatif)</span>
             </label>
@@ -103,9 +104,16 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
             />
           </div>
           <div className="min-w-[9rem] flex-1 space-y-1.5">
-            <label htmlFor={idExpire} className={CLASSE_LIBELLE}>
-              Valable jusqu&apos;au{dateExigee ? "" : " (facultatif)"}
-            </label>
+            <div className="flex items-center gap-1">
+              <label htmlFor={idExpire} className={CLASSE_LIBELLE}>
+                Valable jusqu&apos;au{dateExigee ? "" : " (facultatif)"}
+              </label>
+              {dateExigee && (
+                <InfoContextuelle libelle="Comment la date de validité est-elle utilisée ?">
+                  Cette date sert à vérifier votre attestation au moment où une personne cherche un artisan.
+                </InfoContextuelle>
+              )}
+            </div>
             <input
               id={idExpire}
               name="expire_le"
@@ -117,12 +125,6 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
             />
           </div>
         </div>
-        {dateExigee && (
-          <p data-aide-date className={`-mt-2 ${CLASSE_AIDE}`}>
-            C&apos;est cette date qui fait foi : elle est lue à l&apos;instant où une
-            personne cherche un artisan.
-          </p>
-        )}
 
         <div data-fichier-piece className="space-y-1.5">
           <label htmlFor={idFichier} className={CLASSE_LIBELLE}>

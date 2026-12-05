@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { prochaineActionIncident } from "@/lib/prochaine-action-incident";
 import { BandeauProchaineAction } from "@/components/prochaine-action-incident";
 import { LectureImpossibleArtisan } from "../../ui";
@@ -305,10 +306,12 @@ export default async function PageMission(
           >
             Proposer des créneaux
           </Link>
-          <p className={CLASSE_AIDE}>
-            Vous proposez en premier, trois créneaux au minimum. Le locataire
-            choisit, ou vous en propose trois à son tour.
-          </p>
+          <div className="flex items-center gap-2">
+            <p className={CLASSE_AIDE}>Proposez au moins trois créneaux.</p>
+            <InfoContextuelle libelle="Que se passe-t-il après mes propositions ?">
+              Le locataire choisit un créneau ou vous en propose trois à son tour.
+            </InfoContextuelle>
+          </div>
           <BoutonDemarrer interventionId={mission.intervention_id} sansRendezVous />
         </div>
       )}
@@ -415,11 +418,12 @@ export default async function PageMission(
           >
             Rendre compte du travail
           </Link>
-          <p className={CLASSE_AIDE}>
-            Deux écrans : la photo du travail réalisé, puis ce que vous avez
-            fait. Sans le compte rendu, l&apos;intervention ne peut pas être
-            terminée ; vous pourrez ensuite déposer votre facture.
-          </p>
+          <div className="flex items-center gap-2">
+            <p className={CLASSE_AIDE}>Le compte rendu et la photo sont requis avant de terminer l&apos;intervention et de facturer.</p>
+            <InfoContextuelle libelle="Comment se déroule le compte rendu ?">
+              Vous ajoutez d’abord la photo du travail réalisé, puis vous décrivez ce que vous avez fait.
+            </InfoContextuelle>
+          </div>
         </div>
       )}
 

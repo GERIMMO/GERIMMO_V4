@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { notFound } from "next/navigation";
 import { verifierAccesEspace } from "@/lib/espace";
 import { ROLES_RESPONSABLES } from "@/lib/ged";
@@ -59,14 +60,12 @@ export default async function PageImportParc(
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Préparer votre fichier</h2>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Partez de ce fichier, ou reprenez l&apos;export de votre outil actuel :
-          les en-têtes sont reconnus sans tenir compte des accents ni de la
-          casse, et les colonnes inconnues sont ignorées, pas refusées.
-        </p>
-        <a href={`${base}/parc/import/modele`} className="btn-or mt-3">
-          Télécharger le gabarit
-        </a>
+        <div className="mt-2 flex flex-wrap items-center gap-x-2">
+          <a href={`${base}/parc/import/modele`} className="btn-or">Télécharger le gabarit</a>
+          <InfoContextuelle libelle="Puis-je utiliser mon propre fichier ?">
+            Vous pouvez partir du gabarit ou d’un export existant. Les accents et majuscules des en-têtes n’ont pas d’incidence. Les colonnes inconnues sont ignorées.
+          </InfoContextuelle>
+        </div>
         <p className="mt-3 text-sm">
           <span className="font-medium">Obligatoires :</span>{" "}
           {obligatoires.join(", ")}

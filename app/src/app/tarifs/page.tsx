@@ -5,6 +5,7 @@ import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { EncartOutils } from "@/components/outils/encart-outils";
 import { Article } from "@/components/coquille-legale";
 import { CartesOffresPubliques } from "@/components/cartes-offres-publiques";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { REGIME_TVA } from "@/lib/editeur";
 import { badgeEssai, dateParis, dureeEssai, etiquetteTaxes, euros, finEssaiInitial, mentionTaxesPubliques, montantAbonnementUnique } from "@/lib/tarifs";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
@@ -145,7 +146,12 @@ export default function PageTarifs() {
         <Article titre="Ce qui est dans l'abonnement">
           <ul className="list-disc space-y-1 pl-5">
             <li>Le suivi des baux, des loyers, des dépenses et des interventions, avec un espace pour vos locataires. Le tableau de bord signale les échéances. Vous pouvez préparer les relances de loyer en PDF.</li>
-            <li>Gerimmo s&apos;utilise dans le navigateur, sur ordinateur, tablette ou téléphone, sans rien installer. Vous pouvez aussi l&apos;ajouter à l&apos;écran d&apos;accueil de votre téléphone pour l&apos;ouvrir comme une application.</li>
+            <li><div className="flex items-center gap-1">
+              <span>Gerimmo s&apos;utilise dans le navigateur, sur ordinateur, tablette ou téléphone, sans rien installer.</span>
+              <InfoContextuelle libelle="Ouvrir Gerimmo depuis l’écran d’accueil">
+                Vous pouvez ajouter Gerimmo à l&apos;écran d&apos;accueil de votre téléphone pour l&apos;ouvrir comme une application.
+              </InfoContextuelle>
+            </div></li>
             <li>La révision IRL se prépare à votre initiative. Pour la location nue au réel, vous pouvez vérifier les montants du récapitulatif 2044. Le simulateur LMNP propose une estimation distincte pour le meublé.</li>
             {/* Décision du 24/11/2026 (Q11) : même contenu qu'avant, la signature électronique citée en premier, le papier toujours possible. */}
             <li>Si le service est ouvert pour votre dossier, vous pouvez demander la signature électronique du bail et de ses avenants, des accords d&apos;échelonnement et de travaux, de l&apos;acceptation des devis, de l&apos;acte de cautionnement et de l&apos;état des lieux, avec un code envoyé par SMS à chaque signataire. Elle est comprise dans l&apos;abonnement et dans l&apos;essai, sans supplément pour vous ni pour les signataires, dans la limite d&apos;un volume mensuel commun à l&apos;ensemble des clients (conditions générales) ; si elle est momentanément indisponible, l&apos;écran vous le dit. Vous pouvez toujours déposer votre bail signé sur papier.</li>

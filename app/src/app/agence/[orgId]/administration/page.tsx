@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -190,11 +191,12 @@ export default async function PageAdministration(
       <div className="loc-carte">
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Équipe &amp; portefeuilles</h2>
-          {equipeLue && (
-            <span className="mono-discret">
-              {equipe.length} membre{equipe.length > 1 ? "s" : ""}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-x-1">
+            {equipeLue && <span className="mono-discret">{equipe.length} membre{equipe.length > 1 ? "s" : ""}</span>}
+            <InfoContextuelle libelle="Qu’est-ce qu’un portefeuille d’agent ?">
+              Il regroupe les mandats confiés à cet agent.
+            </InfoContextuelle>
+          </div>
         </div>
         {!equipeLue ? (
           <EncadreLectureImpossible>
@@ -287,9 +289,6 @@ export default async function PageAdministration(
             )}
           </div>
         )}
-        <p className="mesure-lecture mt-4 text-sm text-muted-foreground">
-          Le portefeuille d&apos;un agent = les mandats qui lui sont confiés.
-        </p>
         {/* 27/09 (audit agence) : l'admin ajoute lui-même un agent — wiki
             « Modèle de rôles et permissions » : l'admin porte la gestion des
             utilisateurs, l'invitation crée une adhésion. Le 25/09, l'écran
@@ -348,13 +347,12 @@ export default async function PageAdministration(
           lien, trois lignes pour dire qu'on ne peut rien y faire. L'information
           reste, en note de page, tant que le journal de l'organisation n'est
           pas consultable ici. */}
-      <p className="mesure-lecture text-sm text-muted-foreground">
-        Chaque geste sensible (versement, clôture comptable, mandat confié à un
-        autre agent, validation de pièce…) est horodaté et tracé — qui, quoi,
-        sur quel objet. La consultation de ce journal est aujourd&apos;hui
-        réservée à l&apos;équipe Gerimmo ; demandez-la depuis{" "}
-        <Link href="/assistance" className="lien-texte pointer-coarse:py-3.5">Aide et retours</Link>.
-      </p>
+      <div className="flex flex-wrap items-center gap-x-1 text-sm">
+        <Link href="/assistance" className="lien-texte inline-flex min-h-11 items-center">Contacter Gerimmo au sujet du journal</Link>
+        <InfoContextuelle libelle="Que contient le journal de l’agence ?">
+          Les gestes sensibles sont horodatés et tracés : versements, clôtures, changements d’agent et validations de pièces. Sa consultation est réservée à l’équipe Gerimmo.
+        </InfoContextuelle>
+      </div>
     </main>
   );
 }

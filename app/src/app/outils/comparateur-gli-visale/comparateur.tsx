@@ -126,7 +126,11 @@ export function ComparateurGliVisale() {
           suffixe="%"
           decimal
           placeholder={`Ex. ${formaterNombre(TAUX_GLI_EXEMPLE * 100)}`}
-          aide="Du loyer charges comprises annuel ; selon le contrat de l'assureur."
+          aide="Sur le loyer annuel charges comprises."
+          aideContextuelle={{
+            libelle: "Comprendre le taux de la prime",
+            texte: "Le taux dépend du contrat de l’assureur. Comparez les garanties, les franchises et les conditions de revenus.",
+          }}
         />
         <Segments
           nom="cmp-tmi"

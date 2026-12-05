@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.3, bilan du matin)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.4, bilan du matin)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`, inchangée depuis le 04/12 à 19 h 13). Les deux audits ont été faits
@@ -120,7 +120,7 @@ interne « Parc de … » sur la quittance, n° 13).
 | 28 | Locataire | L-02 montant coupé à 390 px ; L-04 « aucun versement de dépôt enregistré » | C | — |
 | 29 | Super admin | S-01 « le rôle est indiqué » sans le rôle ; SA-01 l'action arrive sous le premier écran ; SA-02 chiffres seuls dans l'en-tête à 390 px ; SA-03 en-tête sur deux rangs à 768 px ; SA-05 « 1 blocage » sans lien vers le dossier ; SA-06 « État confirmé par Stripe » alors que c'est le dernier état connu ; SA-07 et SA-08 la santé des services mélange ce qui est à faire et ce qui est à configurer | C, X | **reproduits sur le banc de Claude** (5 écrans × 3 largeurs, premier écran seulement) : SA-01 (« À traiter » tout en bas à 1440 × 900, sous le premier écran à 390), SA-02 (« 3 » jaune seul puis cloche « 1 » à 390), SA-03 (en-tête de 131 px sur deux rangs à 768, contre 64 et 73 px), SA-04 (trois liens vers `/admin/devis` ; l'onglet dit aussi « Développement territorial » et le titre « Développement commercial »), SA-06 (« État confirmé par Stripe »), SA-07 (« bloqués » dit à la fois la protection et 2 courriels), SA-08 (20 points ; 39 volets tous titrés « Détails techniques »). SA-05 en partie : 0 blocage sur mon banc ; le chiffre est un lien, mais vers toute la liste (`#demandes`), pas vers le blocage |
 | 30 | Propriétaire, départ | Pour un bail terminé le 31/10, « Remise des clés » proposée au 04/12 (le jour même) : le délai légal en découle (P-50) | C | action faite par Claude (22 h 31) |
-| 31 | Propriétaire, Alertes ; artisan, devis | Au clavier, le focus se perd à l'ouverture de « J'ai reçu le loyer » ; un lecteur d'écran n'annonce rien (P-52). Même famille chez l'artisan : « Ajouter une prestation » laisse le focus sur le bouton, poussé hors de l'écran, et « Retirer cette ligne » le perd (A-09) | C | essais clavier de Claude (23 h 24, 03 h 32) ; les fenêtres « Tout mon logement » et « Finaliser le décompte », et le formulaire « Signaler un problème » du locataire, sont, eux, exemplaires |
+| 31 | Propriétaire, Alertes ; artisan, devis ; super admin, sécurité | Au clavier, le focus se perd à l'ouverture de « J'ai reçu le loyer » ; un lecteur d'écran n'annonce rien (P-52). Même famille chez l'artisan : « Ajouter une prestation » laisse le focus sur le bouton, poussé hors de l'écran, et « Retirer cette ligne » le perd (A-09). Et sur la double authentification : après « Configurer mon application » et après un mauvais code, le focus tombe sur la page, et le Tab suivant mène à « Annuler la configuration » (S-07) | C | essais clavier de Claude (23 h 24, 03 h 32, 05 h 10) ; les fenêtres « Tout mon logement » et « Finaliser le décompte », et le formulaire « Signaler un problème » du locataire, sont, eux, exemplaires |
 | 32 | Tous les rôles, toute page privée | Pendant une panne, la personne est renvoyée à la connexion comme si sa session avait expiré, sans un mot sur la panne (T-01) ; la page de connexion, elle, dit bien « le service ne répond pas » | C | essai de panne de Claude sur le banc local (00 h 14) ; le double envoi de « Signaler un problème » sous réseau lent est, lui, bien bloqué |
 | 33 | Locataire parti, Mes documents et Mon logement | On lui demande de « déposer » son assurance habitation ; « votre logement apparaîtra après l'activation du bail » (L-13, même cause que L-06 : seul un départ individuel ferme les dépôts) | C | vu à 768 px par Claude (01 h 04) ; cause lue dans le code |
 
@@ -154,8 +154,8 @@ AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 
 ## Ce qui reste non testé par les deux
 
-Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les écrans autres que les six
-essayés par Claude (trois fenêtres, le formulaire « Signaler un problème », les lignes du devis de l'artisan et l'assistant « Ajouter un bien » ; la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
+Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les écrans autres que les huit
+essayés par Claude (trois fenêtres, le formulaire « Signaler un problème », les lignes du devis de l'artisan, l'assistant « Ajouter un bien », la connexion et la double authentification ; la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
 
 ## Prochaine étape proposée au dirigeant
 

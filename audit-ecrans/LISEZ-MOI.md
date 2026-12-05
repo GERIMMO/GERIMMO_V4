@@ -103,3 +103,8 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   l'assistant « Ajouter un bien » (390 px), sans rien enregistrer : passage d'étape exemplaire ; un défaut de confort,
   P-53 (un champ refusé remonte sous l'en-tête fixe). `synthese.md` passe en version 2.3 ; « À décider ce matin » est
   inchangé.
+- 05/12, 05 h 10 (Paris) — relève : rien de nouveau chez Codex. Onzième redémarrage, banc relancé. Clavier seul sur la
+  connexion et la double authentification du super admin (1440 et 390 px, clé de test du banc, masquée sur la
+  capture) : un défaut nouveau, S-07 (le focus tombe sur la page après « Configurer » et après un mauvais code ; le Tab
+  suivant mène à « Annuler la configuration »), rangé au n° 31. `synthese.md` passe en version 2.4 ; « À décider ce
+  matin » est inchangé.

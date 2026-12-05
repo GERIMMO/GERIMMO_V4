@@ -71,6 +71,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | T-01 | Tous les rôles | Toute page privée, pendant une panne | Renvoyé à la connexion comme si la session avait expiré (« Connectez-vous pour ouvrir la page demandée »), sans un mot sur la panne |
 | P-52 | Propriétaire | Alertes, « J'ai reçu le loyer » | Au clavier, le focus se perd à l'ouverture du formulaire (un lecteur d'écran n'annonce rien) |
 | A-09 | Artisan | Devis, lignes | Au clavier, « Ajouter une prestation » laisse le focus sur le bouton, poussé hors de l'écran ; « Retirer cette ligne » le perd (même famille que P-52) |
+| S-07 | Super admin (et tout compte à double authentification) | Sécurité, configuration du code | Au clavier, le focus tombe sur la page après « Configurer mon application » et après un mauvais code ; le Tab suivant mène à « Annuler la configuration » (même famille que P-52) |
 | P-50 | Propriétaire | Départ, restitution | Remise des clés proposée au jour même (04/12) pour un bail terminé le 31/10 : le délai légal en découle |
 | P-47 | Propriétaire | Départ, restitution | Loyer de décembre pas encore échu appelé « impayé » dans le solde de tout compte |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
@@ -595,6 +596,24 @@ comme c'est déjà fait en bas pour la barre d'onglets). Critère : un champ ref
 l'en-tête. Preuve : `captures-claude/P-53-champ-refuse-sous-l-en-tete-390.png` (la bulle est en anglais parce que le
 navigateur d'essai l'est ; un navigateur français l'affiche en français).
 
+**Double authentification du super admin (1440 et 390 px, relève de 05 h 10)** — connexion au clavier (e-mail, mot de
+passe, Entrée : correct), puis configuration du code sur le banc local, avec une clé de test.
+- **Vérifié** : chaque élément atteint avec l'anneau de 3 px ; le volet « Saisir une clé à la place du QR code » s'ouvre
+  à Entrée ; le champ « Code à six chiffres » refuse les lettres (« 12ab » devient « 12 ») et le bouton reste
+  désactivé tant qu'il n'y a pas six chiffres ; le message d'erreur est annoncé (« Ce code est incorrect ou a expiré.
+  Utilisez le code actuel de votre application. », zone d'alerte) ; le bon code, validé par Entrée, ouvre l'espace.
+- Le volet « Saisir une clé… » ne fait que 17 px de haut et « Se déconnecter » 20 px : cibles petites, admis pour des
+  liens dans le texte, à agrandir si l'écran est repris.
+
+**S-07 — Important (clavier et lecteur d'écran) — Le focus se perd pendant la configuration du code** :
+- après Entrée sur « Configurer mon application », le bouton disparaît et le focus tombe sur la page ;
+- après un **mauvais code**, le champ est vidé et le focus tombe aussi sur la page ; le **Tab suivant mène à « Annuler
+  la configuration »** (le bouton « Activer » est désactivé, le champ est déjà passé) : un Entrée de trop annule toute
+  la configuration.
+Correction : après « Configurer », placer le focus sur le titre de l'étape (« Scannez le QR code… ») ; après un mauvais
+code, le remettre dans le champ du code, relié au message d'erreur. Critère : au clavier seul, se tromper de code puis
+retaper le bon sans Maj+Tab. Preuve (clé de test masquée) : `captures-claude/S-07-mauvais-code-focus-perdu-390.png`.
+
 ## Panne et réseau lent (relève de 00 h 14, banc local uniquement)
 
 Trois rôles connectés (propriétaire 1440, locataire 390, artisan 390), puis panne provoquée **sur le banc local** :
@@ -672,7 +691,8 @@ l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa le
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
 Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24), le formulaire
-« Signaler un problème » du locataire (relève de 02 h 43), les lignes du devis chez l'artisan (relève de 03 h 32, A-09), l'assistant « Ajouter un bien » (relève de 04 h 20, P-53). Panne totale et
+« Signaler un problème » du locataire (relève de 02 h 43), les lignes du devis chez l'artisan (relève de 03 h 32, A-09), l'assistant « Ajouter un bien » (relève de 04 h 20, P-53), la connexion et la double authentification du
+super admin (relève de 05 h 10, S-07). Panne totale et
 réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
 Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, un vrai téléphone, la panne

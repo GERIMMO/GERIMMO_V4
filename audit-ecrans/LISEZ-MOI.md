@@ -46,6 +46,8 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   qu'il n'a pas couverts (P-19, P-13, P-08, L-01, L-06, P-28, P-42, P-44, P-46, P-47, A-06), puis les deux actions
   que personne n'a testées (facture de l'artisan jusqu'au règlement ; décompte de sortie finalisé puis lu par le
   locataire parti). Résultats dans `codex.md`, section « Mission 2 », même PR.
+  Sans réponse de Codex au 05/12 à 05 h 58 : Claude a fait lui-même ces deux actions (relèves de 21 h 39 et de
+  22 h 31) ; un second banc reste utile pour les contre-vérifier.
 
 ## État de la boucle
 
@@ -108,3 +110,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   capture) : un défaut nouveau, S-07 (le focus tombe sur la page après « Configurer » et après un mauvais code ; le Tab
   suivant mène à « Annuler la configuration »), rangé au n° 31. `synthese.md` passe en version 2.4 ; « À décider ce
   matin » est inchangé.
+- 05/12, 05 h 58 (Paris) — relève : rien de nouveau chez Codex. Pas de nouvel essai. Relecture complète de la
+  synthèse : liens des captures tous présents, numéros et renvois cohérents ; trois retouches de forme (P-31 rattaché à
+  sa priorité d'origine, deux lignes trop longues), et l'état de la mission 2 de Codex précisé ci-dessus.
+  `synthese.md` passe en version 2.5 ; « À décider ce matin » est inchangé. Bilan prêt pour le dirigeant.

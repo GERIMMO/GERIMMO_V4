@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.4, bilan du matin)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.5, bilan du matin)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`, inchangée depuis le 04/12 à 19 h 13). Les deux audits ont été faits
@@ -34,9 +34,9 @@ Dix points, du plus urgent au moins urgent. Effort : **petit** = un texte, un bo
    devis de … pour 203,50 € ? » avec « Confirmer ». Effort : petit. [Capture](captures-claude/P-42-retenir-le-devis-en-un-clic-1440.png)
 4. **Le locataire parti traité comme un futur locataire** (n° 7 et 33). Son accueil dit « Votre bail n'est pas
    encore actif », son logement « apparaîtra après l'activation du bail », et on lui demande de déposer son assurance,
-   alors que son bail est terminé et qu'il reste 560 € à régler. Une seule cause : seul un départ individuel ferme ces écrans, pas un bail terminé.
-   Risque : il ne comprend ni ce qu'il doit, ni où en est son dépôt. Correction : « Votre location est terminée depuis le 31/10 », le
-   reste dû et l'état du dépôt. Effort : moyen. [Accueil](captures-claude/L-06-locataire-parti-accueil-390.png),
+   alors que son bail est terminé et qu'il reste 560 € à régler. Une seule cause : seul un départ individuel ferme
+   ces écrans, pas un bail terminé. Risque : il ne comprend ni ce qu'il doit, ni où en est son dépôt. Correction :
+   « Votre location est terminée depuis le 31/10 », le reste dû et l'état du dépôt. Effort : moyen. [Accueil](captures-claude/L-06-locataire-parti-accueil-390.png),
    [documents](captures-claude/L-13-locataire-partie-assurance-a-deposer-768.png)
 5. **Tableau de bord : des compteurs qui se contredisent et des zéros répétés** (n° 2 et 8). 24, 20, 2 et 5 pour la
    même liste de tâches ; chez un propriétaire qui démarre, « Loyers du mois » dit zéro cinq fois. Risque : il ne sait
@@ -87,7 +87,7 @@ interne « Parc de … » sur la quittance, n° 13).
 |---|---|---|---|---|
 | 1 | Propriétaire, À faire et tableau de bord | Sur un incident qui attend une décision de devis, l'action mise en avant est de **clore** : bouton « Clore ou confier » (P-19, il ne peut confier à personne) et gros bouton « Clôturer l'incident » dans le volet prioritaire (PRO-07). Même famille que la photo du dirigeant | C+X | même cause ; preuve de Codex lue |
 | 2 | Propriétaire, tableau de bord et À faire | Plusieurs compteurs pour la même liste : 24, 20, 2, 5 chez Claude ; 15, 13, 3 chez Codex (P-20, PRO-10) | C+X | même cause |
-| 3 | Propriétaire, tableau de bord et À faire | Un retard de 39 jours se distingue d'une échéance future par la couleur seule ; même icône pour toutes les tâches (P-30, P-31, PRO-03) ; le mot « CRITIQUE » de la fenêtre d'alerte est à 3,99:1, sous le seuil de 4,5:1 (PRO-05) | C+X | PRO-05 reproduit (3,99:1, 12 px) |
+| 3 | Propriétaire, tableau de bord et À faire | Un retard de 39 jours se distingue d'une échéance future par la couleur seule ; même icône pour toutes les tâches (P-30, PRO-03 ; P-31, classé confort dans `claude.md`) ; le mot « CRITIQUE » de la fenêtre d'alerte est à 3,99:1, sous le seuil de 4,5:1 (PRO-05) | C+X | PRO-05 reproduit (3,99:1, 12 px) |
 | 4 | Propriétaire, Finances | Les impayés (1 680 € + 560 €) ne sont résumés nulle part (P-13) | C | non rejoué par Codex |
 | 5 | Propriétaire, Biens et fiche de l'immeuble | La liste ne dit ni qui détient le bien (SCI), ni l'occupation, ni l'impayé ; l'immeuble de la SCI ne la nomme pas ; un lot « Disponible » sous « aucun lot ne peut passer en disponible » (P-08, P-09, PRO-11) | C+X | PRO-11 : même cause (c'était « à confirmer » chez Claude, confirmé) |
 | 6 | Locataire en colocation, accueil, paiements, logement | Ne sait pas qu'il a deux colocataires ni que le reste dû est commun (L-01) | C | non rejoué par Codex |
@@ -150,7 +150,8 @@ AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
   préparation côté locataire (LOC-03, LOC-05), l'artisan non validé (AR-D02, AR-D05), et la plupart des écrans
   « Santé » et « Assistance » du super admin (SA-01 à SA-08). Ces états n'existaient pas sur son banc.
 - **Seul Claude a fait des actions de bout en bout** (loyer reçu, incident jusqu'à la clôture, facture de l'artisan
-  jusqu'au règlement déclaré, restitution du dépôt jusqu'au décompte finalisé et lu par le locataire parti). Codex les a laissées hors de son périmètre (« les clics qui écrivent n'ont pas été confirmés »).
+  jusqu'au règlement déclaré, restitution du dépôt jusqu'au décompte finalisé et lu par le locataire parti). Codex les a laissées hors de son périmètre (« les clics qui écrivent n'ont pas été
+  confirmés »).
 
 ## Ce qui reste non testé par les deux
 

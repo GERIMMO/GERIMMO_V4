@@ -53,6 +53,11 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   `synthese.md` version 2.6.
 - **Codex — mission 3** (facultative, non envoyée) : refaire T-01, P-50, P-53 et L-12, et trouver la cause du n° 38
   (onglet Argent vide). Elle ne change pas les dix points à décider.
+- **Codex — branche de textes** (`codex/textes-essentiels-20261205`, `b69645ec`) : relue par Claude
+  (`relecture-codex-textes.md`), à reprendre selon cette relecture. Le dirigeant transmet et prévient quand c'est poussé.
+- **Claude — corrections, étape 2** (plan accepté le 05/12 : « Ok pour le plan ») : **terminée**. Points 2, 6, 8 et 10
+  de « À décider », n° 34 et n° 35, sur la branche de Claude, ni fusionnés ni publiés. Détail et captures dans
+  `synthese.md` version 2.7, section « Corrigé le 05/12 après-midi ».
 
 ## État de la boucle
 
@@ -129,3 +134,4 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 05/12, 12 h 08 (Paris) — relève (ligne corrigée : elle disait d'abord « rien de nouveau », à tort) : Codex a poussé sa mission 2 à 10 h 44 (tête `bafb5d49`). Il reproduit sur son banc les onze constats demandés, P-52, A-09, S-07 et L-13, refait les deux parcours de bout en bout, et classe lui aussi P-46 en bloquant. Claude a reproduit sa « quote-part cumulée 050 % » (cause dans le code : les parts sont additionnées comme du texte) et trouvé la cause des mois en anglais (« December 2026 ») : la base écrit le mois dans la langue du serveur, anglaise aussi en production (lecture seule). Synthèse 2.6 pas encore écrite.
 - 05/12, 12 h 13 (Paris) — **pause demandée par le dirigeant** : plus de relève jusqu'à ce qu'il annonce que Codex a terminé. Le banc local reste en place.
 - 05/12, 13 h 23 (Paris) — le dirigeant annonce que Codex a terminé (aucun envoi après `bafb5d49`). Synthèse passée en version 2.6 : les points 1 à 9 de « À décider » sont vus par les deux ; huit nouveaux constats de Codex (n° 34 à 41), dont deux confirmés dans le code par Claude (incident sans logement, état présélectionné de l'Assistance) et deux captures lues. Plus de relève programmée.
+- 05/12, 14 h 35 (Paris) — étape 2 du plan terminée : P-46 (bloquant), P-30 et PRO-05, P-08 et P-09, T-01, n° 34 et n° 35 corrigés sur la branche de Claude, chacun essayé à l'écran à 1440, 768 et 390 px (commits `93b07a7f`, `aebafaf4`, `febe1994`, `67dc0bd8`, `be995e79`, `697a2e32`). n° 34 reclassé : défaut des bancs, pas de la production. Nouveau petit défaut n° 42 (« resolu » brut dans l'historique). Synthèse 2.7. En attente de la branche de textes reprise par Codex.

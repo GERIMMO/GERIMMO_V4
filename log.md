@@ -9241,3 +9241,13 @@ Le dirigeant accepte le plan en quatre étapes (voir `DECISIONS-2026-11-24.md`, 
 « À décider » de `audit-ecrans/synthese.md` seront corrigés ; P-46 passe en bloquant. Relecture de la branche de Codex
 `codex/textes-essentiels-20261205` (`b69645ec`) : trois corrections bonnes, neuf textes à remettre en clair
 (`audit-ecrans/relecture-codex-textes.md`). Claude commence par le n° 2 (décompte sur un dépôt à 0 €).
+
+## [2026-12-05] fix | Audit des écrans, étape 2 : six corrections sur la branche de Claude
+
+Faits sur `claude/inspiring-faraday-nz2i4q`, ni fusionnés ni publiés, chacun essayé à l'écran à 1440, 768 et 390 px
+sur le banc local (comptes fictifs) : décompte de sortie sur un dépôt à 0 € (P-46, bloquant, `93b07a7f`), retard dit
+en mots et trié (P-30, PRO-05, `aebafaf4`), liste des biens avec détenteur, occupation, préavis et impayé (P-08, P-09,
+`febe1994`), page de panne au lieu d'une déconnexion (T-01, `67dc0bd8`), parts de colocation (n° 34, `be995e79`, défaut
+des bancs, pas de la production) et mois en français dans l'historique du logement (n° 35, `697a2e32`, migration à
+appliquer à la publication). Bilan dans `audit-ecrans/synthese.md` version 2.7. Restent, après la branche de textes de
+Codex : points 1, 3, 4, 5, 7, 9, PRO-03 et le nouveau n° 42 (« resolu » brut dans l'historique).

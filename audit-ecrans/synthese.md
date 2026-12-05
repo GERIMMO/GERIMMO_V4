@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.6, après la mission 2 de Codex)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.7, après les premières corrections)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `bafb5d49`, poussée le 05/12 à 10 h 44 : mission 2, contre-vérifications). Les deux audits ont été faits
@@ -15,7 +15,43 @@ un retard qu'on ne lit qu'à la couleur, des impayés résumés nulle part, un l
 un clic, et un décompte de sortie figé sur un dépôt à 0 € alors que le bail en prévoit un. Le 05/12, Codex a refait
 chacun de ces points sur ses propres données : tous se confirment, sauf la panne, qu'il n'a pas essayée.
 
-## À décider ce matin
+## Corrigé le 05/12 après-midi (étape 2 du plan)
+
+Plan accepté par le dirigeant : « Ok pour le plan ». P-46 passe donc en **bloquant**. Pendant que Codex reprend sa
+branche de textes, Claude a corrigé les points qui ne touchent pas les fichiers de Codex. Tout est sur la branche
+`claude/inspiring-faraday-nz2i4q` : **rien n'est fusionné ni publié**. Chaque point a été essayé à l'écran sur le banc
+de Claude (comptes fictifs, heure de Paris) à 1440, 768 et 390 px, avec des tests automatiques qui échouent sans la
+correction.
+
+| Point | Ce qui a changé | Preuve | Commit |
+|---|---|---|---|
+| **2 — Décompte sur un dépôt à 0 €** (P-46, bloquant) | Au-dessus du décompte : « Le bail prévoit 640,00 € de dépôt de garantie ; aucun versement n'est enregistré », avec un lien vers « Dépôt de garantie ». Dans la fenêtre « Finaliser », « Finaliser » reste grisé tant que la case « Je confirme que le locataire n'a versé aucun dépôt de garantie » n'est pas cochée. Le serveur refuse aussi sans cette case. | [rappel](captures-claude/corrige-P-46-rappel-du-depot-prevu-1440.png), [case à cocher](captures-claude/corrige-P-46-case-a-cocher-avant-finaliser-390.png) | `93b07a7f` |
+| **6 — Retard lu à la couleur** (P-30, PRO-05) | Dans « À faire », chez le propriétaire : « En retard de 40 jours », « À faire avant le 31/12/2026 ». Les retards passent en tête, du plus ancien au plus récent. Le texte rouge est foncé : 7,29:1 dans la liste ; le mot « Critique » de la fenêtre passe de 3,99:1 à 6,13:1. | [liste](captures-claude/corrige-P-30-retards-en-mots-et-en-tete-1440.png), [fenêtre](captures-claude/corrige-PRO-05-critique-fonce-390.png) | `aebafaf4` |
+| **8 — Liste des biens** (P-08, P-09) | Chaque bien dit « Détenu par SCI Les Tilleuls », « 4 lots · 3/4 loués », avec les pastilles « Impayé 840,00 € » et « Préavis · 1 lot ». L'immeuble nomme la SCI sous l'adresse, le lot impayé porte sa pastille, et le bandeau dit ce que la base bloque vraiment : « un lot en préparation ne peut pas passer en disponible ». | [liste](captures-claude/corrige-P-08-biens-detenteur-occupation-impaye-1440.png), [téléphone](captures-claude/corrige-P-08-biens-390.png), [immeuble](captures-claude/corrige-P-09-immeuble-sci-1440.png) | `febe1994` |
+| **10 — Panne prise pour une déconnexion** (T-01) | Si le service de connexion ou la base ne répond pas : page « Gerimmo est momentanément indisponible. Votre session n'a pas été fermée et vos données sont conservées. », avec un bouton « Réessayer ». Essayé sur trois rôles (propriétaire, locataire, artisan), service arrêté puis base arrêtée. Au retour, la page revient sans reconnexion. Une session vraiment expirée renvoie toujours à la connexion. | [propriétaire](captures-claude/corrige-T-01-page-de-panne-proprietaire-1440.png), [locataire](captures-claude/corrige-T-01-page-de-panne-locataire-390.png), [artisan](captures-claude/corrige-T-01-page-de-panne-artisan-768.png) | `67dc0bd8` |
+| **n° 34 — « 050 % »** | **Défaut des deux bancs, pas de la production** : le faux service local rend les nombres en texte, et le vrai service les rend en nombres. Correction gardée quand même : les parts s'additionnent en nombres et s'écrivent à la française (« 33,33 % », au lieu de « 33.33 % » en production). | essayé à 768 et 390 px (« quote-part cumulée 100 % ») | `be995e79` |
+| **n° 35 — Mois en anglais** | « Décembre 2026 » chez le propriétaire et chez le locataire. Correction dans la base : elle demande une **migration**, à appliquer à la publication par le chantier GitHub, après la sauvegarde. La définition en production a été lue (lecture seule) : c'est la même que sur le banc. | [propriétaire](captures-claude/corrige-n35-mois-en-francais-proprietaire-1440.png), [locataire](captures-claude/corrige-n35-mois-en-francais-locataire-390.png) | `697a2e32` |
+
+**À savoir sur ces corrections**
+
+- **840 € et non 1 680 €** : la pastille compte ce qui est **échu et non payé**, comme « Loyers & charges ». Le loyer de
+  décembre de Sarah Roux est dû le 5 : il n'est pas encore en retard aujourd'hui.
+- **P-46 sur un bail déjà terminé** : la base refuse d'y enregistrer un dépôt. L'écran le dit (« Gerimmo ne permet plus
+  d'enregistrer ce versement. S'il a été versé, ne finalisez pas et écrivez-nous depuis Aide et retours »). **Décision
+  métier à prendre plus tard** : faut-il permettre d'enregistrer, après coup, un dépôt reçu au début d'un bail
+  maintenant terminé ?
+- **Reste du n° 35** : « Terme appelé » au lieu de « Échéance de loyer » n'est pas changé (vocabulaire, à voir avec
+  les textes de Codex).
+- **Nouveau, vu en vérifiant le n° 35** (n° 42) : dans l'historique du logement, « Incident clos » est suivi du code
+  brut « resolu » au lieu de « Résolu ». La base renvoie le code ; l'écran ne le traduit pas. Petite correction, à
+  faire à l'étape 3.
+- **PRO-03** (« Échéance : 26/10/2026 » sur le tableau de bord) est dans un fichier que la branche de Codex modifie :
+  repoussé à l'étape 3, pour éviter un conflit.
+
+**Encore à faire, dans l'ordre du plan** : quand la branche de Codex sera reprise et relue, Claude corrige 1 (le reste),
+3, 4, 5, 7 et 9, puis Codex contre-vérifie. Ensuite, une seule PR, sur votre ordre.
+
+## À décider ce matin (décidé le 05/12 : « Ok pour le plan »)
 
 Dix points, du plus urgent au moins urgent. Effort : **petit** = un texte, un bouton ou un avertissement à changer ;
 **moyen** = un bloc d'écran à ajouter ou un calcul à regrouper ; **grand** = plusieurs écrans ou la base de données
@@ -92,9 +128,9 @@ l'historique du logement, « December 2026 », visibles aussi en production (n°
 |---|---|---|---|---|
 | 1 | Propriétaire, À faire et tableau de bord | Sur un incident qui attend une décision de devis, l'action mise en avant est de **clore** : bouton « Clore ou confier » (P-19, il ne peut confier à personne) et gros bouton « Clôturer l'incident » dans le volet prioritaire (PRO-07). Même famille que la photo du dirigeant | C+X | même cause ; preuve de Codex lue ; **reproduit par Codex le 05/12** (390, 768, 1440) |
 | 2 | Propriétaire, tableau de bord et À faire | Plusieurs compteurs pour la même liste : 24, 20, 2, 5 chez Claude ; 15, 13, 3 chez Codex (P-20, PRO-10) | C+X | même cause |
-| 3 | Propriétaire, tableau de bord et À faire | Un retard de 39 jours se distingue d'une échéance future par la couleur seule ; même icône pour toutes les tâches (P-30, PRO-03 ; P-31, classé confort dans `claude.md`) ; le mot « CRITIQUE » de la fenêtre d'alerte est à 3,99:1, sous le seuil de 4,5:1 (PRO-05) | C+X | PRO-05 reproduit (3,99:1, 12 px) |
+| 3 | Propriétaire, tableau de bord et À faire | **Corrigé le 05/12 pour À faire et la fenêtre (`aebafaf4`) ; reste PRO-03 sur le tableau de bord.** Un retard de 39 jours se distingue d'une échéance future par la couleur seule ; même icône pour toutes les tâches (P-30, PRO-03 ; P-31, classé confort dans `claude.md`) ; le mot « CRITIQUE » de la fenêtre d'alerte est à 3,99:1, sous le seuil de 4,5:1 (PRO-05) | C+X | PRO-05 reproduit (3,99:1, 12 px) |
 | 4 | Propriétaire, Finances | Les impayés (1 680 € + 560 €) ne sont résumés nulle part (P-13) | C+X | **reproduit par Codex** (05/12) : le loyer de novembre échu n'apparaît qu'en « dette antérieure » dans un volet ; les 740 € d'un bail terminé manquent à la synthèse |
-| 5 | Propriétaire, Biens et fiche de l'immeuble | La liste ne dit ni qui détient le bien (SCI), ni l'occupation, ni l'impayé ; l'immeuble de la SCI ne la nomme pas ; un lot « Disponible » sous « aucun lot ne peut passer en disponible » (P-08, P-09, PRO-11) | C+X | PRO-11 : même cause (c'était « à confirmer » chez Claude, confirmé) ; P-08 **reproduit par Codex** (05/12) |
+| 5 | Propriétaire, Biens et fiche de l'immeuble | **Corrigé le 05/12 (`febe1994`).** La liste ne dit ni qui détient le bien (SCI), ni l'occupation, ni l'impayé ; l'immeuble de la SCI ne la nomme pas ; un lot « Disponible » sous « aucun lot ne peut passer en disponible » (P-08, P-09, PRO-11) | C+X | PRO-11 : même cause (c'était « à confirmer » chez Claude, confirmé) ; P-08 **reproduit par Codex** (05/12) |
 | 6 | Locataire en colocation, accueil, paiements, logement | Ne sait pas qu'il a deux colocataires ni que le reste dû est commun (L-01) | C+X | **reproduit par Codex** (05/12) : « Il reste 600,00 € à régler » sans dire que c'est le reste du bail commun à trois |
 | 7 | Locataire parti, accueil et paiements | « Votre bail n'est pas encore actif » à quelqu'un qui est parti et doit 560 € (L-06) ; « votre dépôt de 0,00 € doit vous être restitué » et des écarts d'état des lieux jamais saisis (LOC-04) | C+X | même famille ; revu à 22 h 31 : l'accueil reste « pas encore actif » même après la finalisation du décompte, que le locataire ne trouve que dans « Paiements » ; **reproduit par Codex** (05/12), y compris après la finalisation |
 | 8 | Propriétaire qui démarre, tableau de bord | « Loyers du mois » dit zéro cinq fois ; « Patrimoine » en grand cadre vide (P-33, PRO-01) | C+X | même cause |
@@ -105,7 +141,7 @@ l'historique du logement, « December 2026 », visibles aussi en production (n°
 |---|---|---|---|---|
 | 9 | Propriétaire, incident | « Retenir ce devis » engage 203,50 € en un clic, sans rappel ni message ; refuser demande deux temps (P-42) | C+X | action faite par Claude ; **reproduit par Codex** (240 € retenus en une activation, mission créée) |
 | 10 | Propriétaire, incident | Travaux déclarés faits 11 jours avant le rendez-vous convenu, sans alerte avant la clôture (P-44) | C+X | action faite par Claude ; **reproduit par Codex** (05/12) ; l'alerte existe bien au moment de valider la facture (vérifié à 21 h 39) : le risque porte sur la clôture, pas sur l'argent |
-| 11 | Propriétaire, départ | Décompte de sortie parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement (P-46) ; loyer de décembre pas encore échu appelé « impayé » (P-47) | C+X | action faite par Claude ; **P-46 revu à 22 h 31 sur un second bail, jusqu'à la finalisation** : la fenêtre « le décompte est figé, pas de rectificatif » ne rappelle pas les 520 € de dépôt prévus au bail. Claude propose de le passer en **bloquant** (argent, irréversible). **Reproduits par Codex** (P-46 et P-47), qui classe aussi P-46 en bloquant : décision au dirigeant |
+| 11 | Propriétaire, départ | **P-46 passé en bloquant et corrigé le 05/12 (`93b07a7f`) ; P-47 reste à faire.** Décompte de sortie parti d'un dépôt à 0 € alors que le bail prévoit 640 €, sans avertissement (P-46) ; loyer de décembre pas encore échu appelé « impayé » (P-47) | C+X | action faite par Claude ; **P-46 revu à 22 h 31 sur un second bail, jusqu'à la finalisation** : la fenêtre « le décompte est figé, pas de rectificatif » ne rappelle pas les 520 € de dépôt prévus au bail. Claude propose de le passer en **bloquant** (argent, irréversible). **Reproduits par Codex** (P-46 et P-47), qui classe aussi P-46 en bloquant : décision au dirigeant |
 | 12 | Artisan, facture | « l'agence le lira » alors que le client est un propriétaire direct (A-06) | C+X | **reproduit par Codex** (05/12) |
 | 13 | Propriétaire et locataire, partout où s'affiche le bailleur | Le nom interne « Parc de Karim Benali » / « Parc de Hugo » sert d'identité : chez l'artisan, sur la quittance, sur le reçu du locataire (A-01, LOC-06) | C+X | même cause (vu sur la quittance du banc de Claude) ; Codex le retrouve aussi dans « Aide et retours », « Mes espaces » après un départ, et en tête du PDF du décompte |
 | 14 | Propriétaire, Documents | « Aucun document » alors que 53 quittances existent ; le locataire les voit, lui (P-28) | C+X | **reproduit par Codex** (quittance de 825 € ouverte depuis Finances, « Aucun document » dans Documents). Même famille côté locataire : l'onglet Documents de la fenêtre du logement dit « Aucun document partagé » alors que la quittance est dans « Mes documents » (Codex) |
@@ -126,16 +162,17 @@ l'historique du logement, « December 2026 », visibles aussi en production (n°
 | 29 | Super admin | S-01 « le rôle est indiqué » sans le rôle ; SA-01 l'action arrive sous le premier écran ; SA-02 chiffres seuls dans l'en-tête à 390 px ; SA-03 en-tête sur deux rangs à 768 px ; SA-05 « 1 blocage » sans lien vers le dossier ; SA-06 « État confirmé par Stripe » alors que c'est le dernier état connu ; SA-07 et SA-08 la santé des services mélange ce qui est à faire et ce qui est à configurer | C, X | **reproduits sur le banc de Claude** (5 écrans × 3 largeurs, premier écran seulement) : SA-01 (« À traiter » tout en bas à 1440 × 900, sous le premier écran à 390), SA-02 (« 3 » jaune seul puis cloche « 1 » à 390), SA-03 (en-tête de 131 px sur deux rangs à 768, contre 64 et 73 px), SA-04 (trois liens vers `/admin/devis` ; l'onglet dit aussi « Développement territorial » et le titre « Développement commercial »), SA-06 (« État confirmé par Stripe »), SA-07 (« bloqués » dit à la fois la protection et 2 courriels), SA-08 (20 points ; 39 volets tous titrés « Détails techniques »). SA-05 en partie : 0 blocage sur mon banc ; le chiffre est un lien, mais vers toute la liste (`#demandes`), pas vers le blocage |
 | 30 | Propriétaire, départ | Pour un bail terminé le 31/10, « Remise des clés » proposée au 04/12 (le jour même) : le délai légal en découle (P-50) | C | action faite par Claude (22 h 31) |
 | 31 | Propriétaire, Alertes ; artisan, devis ; super admin, sécurité | Au clavier, le focus se perd à l'ouverture de « J'ai reçu le loyer » ; un lecteur d'écran n'annonce rien (P-52). Même famille chez l'artisan : « Ajouter une prestation » laisse le focus sur le bouton, poussé hors de l'écran, et « Retirer cette ligne » le perd (A-09). Et sur la double authentification : après « Configurer mon application » et après un mauvais code, le focus tombe sur la page, et le Tab suivant mène à « Annuler la configuration » (S-07) | C+X | essais clavier de Claude (23 h 24, 03 h 32, 05 h 10) ; les fenêtres « Tout mon logement » et « Finaliser le décompte », et le formulaire « Signaler un problème » du locataire, sont, eux, exemplaires ; **les trois reproduits par Codex** aux trois largeurs (05/12) |
-| 32 | Tous les rôles, toute page privée | Pendant une panne, la personne est renvoyée à la connexion comme si sa session avait expiré, sans un mot sur la panne (T-01) ; la page de connexion, elle, dit bien « le service ne répond pas » | C | essai de panne de Claude sur le banc local (00 h 14) ; le double envoi de « Signaler un problème » sous réseau lent est, lui, bien bloqué |
+| 32 | Tous les rôles, toute page privée | **Corrigé le 05/12 (`67dc0bd8`).** Pendant une panne, la personne est renvoyée à la connexion comme si sa session avait expiré, sans un mot sur la panne (T-01) ; la page de connexion, elle, dit bien « le service ne répond pas » | C | essai de panne de Claude sur le banc local (00 h 14) ; le double envoi de « Signaler un problème » sous réseau lent est, lui, bien bloqué |
 | 33 | Locataire parti, Mes documents et Mon logement | On lui demande de « déposer » son assurance habitation ; « votre logement apparaîtra après l'activation du bail » (L-13, même cause que L-06 : seul un départ individuel ferme les dépôts) | C+X | vu à 768 px par Claude (01 h 04) ; cause lue dans le code ; **reproduit par Codex** (05/12) |
-| 34 | Propriétaire, bail en colocation, Contrat | « Quote-part cumulée 050 % » au-dessus d'une ligne à 50 % : le total des parts est faux | X | **reproduit par Claude** (« 0500 % ») ; cause lue dans le code : les parts sont additionnées comme du texte. Correction d'une ligne |
-| 35 | Propriétaire et locataire, historique du logement | Mois en anglais (« December 2026 ») ; « Terme appelé » au lieu de « Échéance de loyer » | X | **cause trouvée par Claude** : la base écrit le mois dans la langue du serveur ; **même résultat en production** (lecture seule). Codex le classe confort ; Claude le remonte, car tous les utilisateurs le voient |
+| 34 | Propriétaire, bail en colocation, Contrat | **Défaut des bancs, pas de la production ; format français corrigé le 05/12 (`be995e79`).** « Quote-part cumulée 050 % » au-dessus d'une ligne à 50 % : le total des parts est faux | X | **reproduit par Claude** (« 0500 % ») ; cause lue dans le code : les parts sont additionnées comme du texte. Correction d'une ligne |
+| 35 | Propriétaire et locataire, historique du logement | **Mois corrigé le 05/12 (`697a2e32`, migration) ; « Terme appelé » reste.** Mois en anglais (« December 2026 ») ; « Terme appelé » au lieu de « Échéance de loyer » | X | **cause trouvée par Claude** : la base écrit le mois dans la langue du serveur ; **même résultat en production** (lecture seule). Codex le classe confort ; Claude le remonte, car tous les utilisateurs le voient |
 | 36 | Propriétaire, Finances à 768 px | Dans « Voir les 2 loyers de décembre », le bouton « Encaisser 870,00 € » est à moitié hors du cadre et la ligne suivante coupée | X | preuve lue (`captures-codex/m2-pro-quittancement-768.png`) |
 | 37 | Propriétaire sans logement, Incidents | « Déclarer un incident » ouvre un formulaire qui exige un logement, alors qu'il n'y en a aucun | X | **confirmé dans le code** : la liste des logements n'a pas de cas vide |
 | 38 | Propriétaire, colocation, onglet Argent | « Aucun loyer prévu » et 0 € en décembre pour un bail actif à 1 260 € par mois | X | cause à trouver (Codex aussi) |
 | 39 | Super admin, Assistance | Une demande « En cours de traitement » s'ouvre avec « En examen » présélectionné : répondre sans regarder la fait revenir en arrière | X | **confirmé dans le code** : l'état proposé est toujours « En examen », quel que soit l'état actuel |
 | 40 | Super admin, organisation dont l'essai a expiré | Pastille « Essai » sous le nom, « Essai terminé » juste en dessous ; ailleurs, un bloc « Offrir des mois d'abonnement » sans action possible | X | preuve lue (`captures-codex/m2-sa-essai-expire-390.png`) |
 | 41 | Locataire parti, PDF du décompte | Le solde arrive en page 2, après un très haut en-tête ; le nom interne du patrimoine en tête et en pied | X | non vérifié par Claude |
+| 42 | Propriétaire et locataire, historique du logement | « Incident clos » suivi du code brut « resolu » | C | vu par Claude le 05/12 en vérifiant le n° 35 : la base renvoie le code du motif, l'écran ne le traduit pas |
 
 ### Confort
 
@@ -180,12 +217,14 @@ ses clients).
 Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les écrans autres que les huit
 essayés par Claude (trois fenêtres, le formulaire « Signaler un problème », les lignes du devis de l'artisan, l'assistant « Ajouter un bien », la connexion et la double authentification ; la réduction des animations est vérifiée), dont trois refaits par Codex (« J'ai reçu le loyer », les lignes du devis, la double authentification) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
 
-## Prochaine étape proposée au dirigeant
+## Prochaine étape
 
-Valider ou retirer chacun des dix points de « À décider ce matin », et dire si P-46 passe en bloquant. Ensuite, Claude
-corrige dans cet ordre, sur sa branche, avec un essai à l'écran pour chaque point : 1 à 3 (le geste mis en avant et
-l'argent), 4 à 9 (ce qui manque à l'écran), 10 (la panne), puis les deux petites corrections n° 34 et 35. Rien n'est
-corrigé, fusionné ni publié sans son accord.
+Décidé le 05/12 (« Ok pour le plan ») : P-46 en bloquant, les dix points corrigés en deux temps. Fait : 2, 6, 8, 10,
+n° 34 et n° 35 (voir « Corrigé le 05/12 après-midi »). Ensuite, quand le dirigeant annonce que Codex a repris sa
+branche de textes : relecture de cette branche, puis Claude corrige 1 (le reste), 3, 4, 5, 7, 9, PRO-03 et le n° 42,
+et Codex contre-vérifie. Puis une seule PR sur « Ouvre une PR », fusion sur « Fusionne », mise en ligne sur
+« Publie » (sauvegarde d'abord, puis la migration du n° 35 par le chantier GitHub). Rien n'est fusionné ni publié sans
+son ordre.
 
 Côté audit, les deux bancs convergent : Codex n'a plus de mission en cours. Une dernière mission courte est possible
 (refaire T-01, P-50, P-53 et L-12, et trouver la cause du n° 38), mais elle ne change pas les dix points à décider.

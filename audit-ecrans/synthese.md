@@ -80,8 +80,14 @@ l'ordre « Ouvre une PR », Claude a réuni la branche de Codex (`88058480`, qua
 | **Locataire parti** : une personne seulement **garante** d'un autre bail obtient un accès locataire complet | La règle comptait aussi les garants | Seuls comptent le locataire principal et les colocataires (dans la migration `20261205160000`, non publiée, corrigée sur place) | `86adca37` |
 | **Test des impayés** : une erreur orpheline fait échouer le lot de tests | Une lecture lancée en parallèle restait sans suite quand la suivante échouait sur-le-champ | Chaque lecture parallèle démarre dans une promesse | `86adca37` |
 
-Chaque défaut a d'abord été reproduit par un test qui échouait, puis corrigé. **Encore à faire** : la CI de la PR,
-puis une dernière contre-vérification par Codex. Pas de fusion avant votre ordre « Fusionne ».
+Chaque défaut a d'abord été reproduit par un test qui échouait, puis corrigé. **P-13 vérifié à l'écran** (1440 et
+390 px) avec une cession simulée sur le banc, puis retirée. Cession au 01/11 : les 840 € de novembre ne s'affichent plus
+que dans la SCI, comme dans le tableau des loyers ; rien en nom propre
+([nom propre](captures-claude/p13-cession-nom-propre-390.png), [SCI](captures-claude/p13-cession-sci-390.png)).
+Cession au 16/11 : l'échéance du 05/11 n'est comptée dans aucun des deux totaux et s'affiche « à rattacher »
+([capture](captures-claude/p13-a-rattacher-390.png)). La colocation du banc garde son bloc et sa mention « commune ».
+Aucune erreur dans la console. **Encore à faire** : la CI de la PR, puis une dernière contre-vérification par Codex.
+Pas de fusion avant votre ordre « Fusionne ».
 
 **Une question pour vous (produit, pas urgente)** : quand un locataire parti paie le solde de son décompte de départ,
 Gerimmo n'a **aucun moyen de l'enregistrer**. Sa dette reste donc affichée dans « Impayés à ce jour », et l'alerte

@@ -9296,3 +9296,19 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   « Impayés à ce jour ». À décider plus tard.
 - Prochaine étape : contre-vérification par Codex, puis une PR sur « Ouvre une PR ». À la publication, trois migrations.
 - Détails : `audit-ecrans/synthese.md` (version 3.0).
+
+## [2026-12-05] fix | PR #413 ouverte, quatre corrections après la contre-vérification de Codex
+- Contre-vérification de Codex sur `955e0c4b` : « Étape 3 à corriger avant intégration », quatre points. Ordre du
+  dirigeant : « Ouvre une PR ».
+- Branche de Codex `codex/textes-essentiels-20261205` (`20ac2aad`) réunie (`88058480`, quatre conflits réglés).
+  [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413) ouverte vers `main`, avec trois migrations.
+- Corrigé dans la PR, chaque défaut reproduit d'abord par un test qui échouait :
+  - P-13 (`e064e637`) : après une cession, chaque échéance impayée revient au détenteur du lot à sa date, comme dans
+    le tableau des loyers ; une échéance du mois de la cession est « à rattacher », hors des deux totaux ;
+  - L-01 (`1316a32c`) : « commun à la colocation » seulement pour les échéances du bail de colocation ;
+  - locataire parti (`86adca37`) : un garant d'un autre bail ne compte plus comme locataire (migration
+    `20261205160000`, non publiée, corrigée sur place) ;
+  - test des impayés (`86adca37`) : plus d'erreur orpheline.
+- P-13 vérifié à l'écran (1440 et 390 px) avec une cession simulée sur le banc, puis retirée.
+- Rien de fusionné ni de publié. Prochaine étape : CI verte, dernière contre-vérification de Codex, puis « Fusionne ».
+- Détails : `audit-ecrans/synthese.md` (version 3.1).

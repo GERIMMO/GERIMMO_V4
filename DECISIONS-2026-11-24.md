@@ -391,5 +391,7 @@ mot pour mot :
   total des parts « 050 % » et les mois en anglais ; (3) une fois la branche de Codex validée, Claude corrige les n° 1
   (fin), 3, 4, 5, 7 et 9, et Codex contre-vérifie ; (4) une seule PR, puis « Fusionne » et « Publie » du dirigeant ;
   la migration des mois passe par le workflow, sauvegarde d'abord ; enfin, suppression de `audit-ecrans/` et du banc.
-  Vaut accord pour corriger les dix points de « À décider » et pour classer P-46 en bloquant. Ni PR, ni fusion, ni
+  Les numéros sont ceux de la liste « À décider » de `synthese.md` (n° 2 = P-46, 6 = P-30, 8 = P-08/P-09,
+  10 = T-01), pas ceux du tableau détaillé. Vaut accord pour corriger les dix points de « À décider » et pour classer
+  P-46 en bloquant. Ni PR, ni fusion, ni
   publication sans nouvel ordre.

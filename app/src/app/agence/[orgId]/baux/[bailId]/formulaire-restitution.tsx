@@ -25,6 +25,8 @@ import { Modale } from "@/components/ui/modale";
 import { ChampFichier } from "@/components/champ-fichier";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { REGLE_ECART_EDL } from "@/lib/regle-ecart-edl";
+import { depotPrevuNonEnregistre, type DepotManquant } from "@/lib/depot-prevu";
+import { LienAssistance } from "@/components/bouton-assistance";
 import { piecePurgee, retenueJustifiee, type JustificatifRetenue } from "@/lib/justificatif-retenue";
 
 export type Restitution = {
@@ -141,6 +143,8 @@ export function FormulaireRestitution({
   montantsReels,
   ecarts,
   comparatifDisponible,
+  depotPrevu = null,
+  encaissementDepotPossible = false,
 }: {
   orgId: string;
   bailId: string;
@@ -153,6 +157,10 @@ export function FormulaireRestitution({
   // signée » ne se disent pas de la même façon devant une case qui engage
   // un délai légal.
   comparatifDisponible: boolean;
+  // Dépôt prévu au bail (null : montant contractuel non indiqué), et possibilité d'enregistrer encore un versement
+  // (la base le refuse sur un bail terminé ou un décompte finalisé).
+  depotPrevu?: number | null;
+  encaissementDepotPossible?: boolean;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
@@ -170,6 +178,9 @@ export function FormulaireRestitution({
   const tropPercu = Number(restitution.trop_percu ?? 0);
   const soldeProjete = Number(restitution.depot) - Number(restitution.impayes) + tropPercu - totalRetenues;
   const finalise = restitution.statut === "finalise";
+  // Audit des écrans du 05/12 (P-46, bloquant) : le décompte part du dépôt réellement enregistré. Quand il est
+  // inférieur au dépôt prévu au bail, on le dit avant de finaliser et on demande une confirmation explicite.
+  const depotManquant = finalise ? null : depotPrevuNonEnregistre(depotPrevu, restitution.depot);
   // Le décompte travaille sur l'instantané, jamais sur la réalité du moment :
   // si le locataire règle son arriéré entre le démarrage et la finalisation, on
   // lui imputerait une dette soldée. On ne corrige pas dans son dos — on montre
@@ -222,6 +233,23 @@ export function FormulaireRestitution({
         Dépôt et impayés arrêtés le {formaterDateHeure(restitution.montants_arretes_le)}
         {finalise ? "." : " — vérifiés à nouveau avant la clôture."}
       </p>
+
+      {depotManquant && (
+        <div data-depot-prevu-manquant className="space-y-1 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
+          <p>
+            Le bail prévoit <span className="font-medium">{eur(depotManquant.prevu)}</span> de dépôt de garantie ;{" "}
+            {depotManquant.enregistre === 0
+              ? "aucun versement n'est enregistré"
+              : <><span className="font-medium">{eur(depotManquant.enregistre)}</span> seulement sont enregistrés</>}.
+            Le décompte part de ce montant.
+          </p>
+          <p>
+            {encaissementDepotPossible
+              ? <>Si le locataire l&apos;a versé, enregistrez-le dans <a href="#depot" className="underline">Dépôt de garantie</a>, puis actualisez les montants avant de finaliser.</>
+              : <>Le bail est terminé : Gerimmo ne permet plus d&apos;enregistrer ce versement. S&apos;il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
+          </p>
+        </div>
+      )}
 
       {ecartMontants && montantsReels && !finalise && (
         <div className="space-y-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
@@ -371,6 +399,7 @@ export function FormulaireRestitution({
             impayes={Number(restitution.impayes)}
             arretesLe={restitution.montants_arretes_le}
             nbRetenues={retenues.length}
+            depotManquant={depotManquant}
             // Reprise du lot D3 (M1) : toutes les retenues sans pièce, quel que soit leur montant — le blocage des
             // décomptes vaut pour toutes (avant, celles de montant nul n'étaient pas listées).
             retenuesSansPiece={retenues.filter(r => !retenueJustifiee(r))}
@@ -807,6 +836,7 @@ function BoutonFinaliser({
   arretesLe,
   nbRetenues,
   retenuesSansPiece,
+  depotManquant,
 }: {
   orgId: string;
   bailId: string;
@@ -816,16 +846,21 @@ function BoutonFinaliser({
   arretesLe: string;
   nbRetenues: number;
   retenuesSansPiece: Retenue[];
+  depotManquant: DepotManquant | null;
 }) {
+  // La case cochée est lue au moment de l'envoi (le bouton caché part après la fermeture de la modale).
+  const depotConfirmeLu = useRef(false);
   const [etat, action] = useActionState<EtatRestit, FormData>(
-    async () => finaliserDecompte(orgId, bailId, restitutionId),
+    async () => finaliserDecompte(orgId, bailId, restitutionId, { depotConfirme: depotConfirmeLu.current }),
     {}
   );
   const [confirme, setConfirme] = useState(false);
+  const [depotConfirme, setDepotConfirme] = useState(false);
+  const confirmerDepot = (oui: boolean) => { depotConfirmeLu.current = oui; setDepotConfirme(oui); };
   const boutonEnvoyer = useRef<HTMLButtonElement>(null);
   return (
     <form data-saisie-confirmee action={action} className="flex flex-wrap items-center gap-2">
-      <Button type="button" size="sm" onClick={() => setConfirme(true)}>
+      <Button type="button" size="sm" onClick={() => { confirmerDepot(false); setConfirme(true); }}>
         Finaliser le décompte
       </Button>
       <button type="submit" ref={boutonEnvoyer} hidden />
@@ -854,6 +889,7 @@ function BoutonFinaliser({
               <Button
                 type="button"
                 size="sm"
+                disabled={Boolean(depotManquant) && !depotConfirme}
                 onClick={() => {
                   setConfirme(false);
                   boutonEnvoyer.current?.click();
@@ -874,6 +910,31 @@ function BoutonFinaliser({
               ? `, et ${nbRetenues} retenue${nbRetenues > 1 ? "s" : ""} pour dégradation.`
               : ", sans aucune retenue pour dégradation."}
           </p>
+          {depotManquant && (
+            <div data-confirmation-depot className="space-y-2 border-l-[3px] border-warning bg-warning-soft px-3 py-2 text-sm">
+              <strong>
+                Dépôt de garantie : {eur(depotManquant.prevu)} prévus au bail, {eur(depotManquant.enregistre)} enregistrés
+              </strong>
+              <p>
+                Ce solde part de {eur(depotManquant.enregistre)} de dépôt. Si le locataire a versé davantage, le décompte
+                figé serait faux : choisissez « Annuler » et vérifiez d&apos;abord.
+              </p>
+              <label className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={depotConfirme}
+                  onChange={(e) => confirmerDepot(e.target.checked)}
+                  className="mt-0.5 size-5 shrink-0"
+                />
+                <span>
+                  Je confirme que le locataire{" "}
+                  {depotManquant.enregistre === 0
+                    ? "n'a versé aucun dépôt de garantie"
+                    : `n'a versé que ${eur(depotManquant.enregistre)} de dépôt de garantie`}.
+                </span>
+              </label>
+            </div>
+          )}
           {retenuesSansPiece.length > 0 && (
             <div className="border-l-[3px] border-warning bg-warning-soft px-3 py-2 text-sm">
               <strong>Retenues sans justificatif au dossier</strong>

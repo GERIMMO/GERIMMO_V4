@@ -1229,6 +1229,8 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               montantsReels={montantsReels}
               ecarts={ecarts.map((c) => ({ piece: c.piece, libelle: c.libelle }))}
               comparatifDisponible={Boolean(comparatif)}
+              depotPrevu={bail.depot_garantie == null ? null : Number(bail.depot_garantie)}
+              encaissementDepotPossible={loyersActif && depotEncaissable}
             />
           </CardContent>
         </Card>

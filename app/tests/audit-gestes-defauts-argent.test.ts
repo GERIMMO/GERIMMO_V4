@@ -93,7 +93,9 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais atte
   it("le message de finalisation écrit le solde au format monétaire français", async () => {
     const pret = await preparer(() => restitutionEnCours("779,50"));
     if (pret === PANNE) throw new Error(PREPARATION_EN_PANNE);
-    const retour = await finaliserDecompte(pret.espace.org, pret.b.bail, pret.restitution);
+    // Depuis l'audit des écrans du 05/12 (P-46) : 779,50 € enregistrés pour 780 € prévus au bail, le bailleur confirme
+    // ce montant avant de figer (sans confirmation, refus testé dans tests/audit-gestes-argent-depot.test.ts).
+    const retour = await finaliserDecompte(pret.espace.org, pret.b.bail, pret.restitution, { depotConfirme: true });
     expect(retour.succes).toMatch(/779,50\s€/);
   });
 

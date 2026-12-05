@@ -5,7 +5,9 @@
  *
  * L'écran doit donc, une fois la tâche passée : garder les devis expirés visibles, en lecture seule (aucun bouton pour
  * les retenir), et ne plus parler d'« attendre » des artisans dont la demande est expirée. Avant le passage de la
- * tâche, le devis encore « déposé » mais périmé reste comparé comme avant, sans bouton.
+ * tâche, le devis encore « déposé » mais périmé était d'abord laissé dans la comparaison, sans bouton ; depuis la branche
+ * de textes de Codex (05/12/2026, audit des écrans), il est rangé tout de suite avec les expirés, en lecture seule :
+ * un devis qu'on ne peut plus retenir n'est plus présenté comme « reçu » à comparer.
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -115,15 +117,16 @@ describe("volet artisan — devis expirés (AUT-01, D42 B)", () => {
     expect(html).toContain("Demander un devis");
   });
 
-  it("avant le passage de la tâche : le devis encore « déposé » mais périmé reste comparé, avec son message et sans bouton", () => {
+  it("avant le passage de la tâche : le devis encore « déposé » mais périmé est rangé avec les expirés, avec son message et sans bouton", () => {
     const html = rendre({
       sollicitations: [sollicitation("s1", "a1", "devis_depose"), sollicitation("s2", "a2", "devis_depose")],
       devis: [devis("d1", "s1", "a1", "depose", "2026-10-13"), devis("d2", "s2", "a2", "depose", "2026-11-10")],
     });
-    expect(html).toContain("2 devis reçus");
+    expect(html).toContain("1 devis reçu");
+    expect(html).toContain("1 devis expiré");
     expect(html).toContain("Expiré le 13/10/2026 — caduc.");
     expect(html.match(/Retenir ce devis/g)).toHaveLength(1);
-    expect(html).not.toContain("devis expiré");
+    expect(html.indexOf("Plomberie Martin", html.indexOf("1 devis expiré"))).toBeGreaterThan(-1);
     // Le plafond de deux compte encore les deux demandes, comme la base : l'écran ne propose pas ce qu'elle refuserait.
     expect(html).toContain("Deux artisans sont déjà en lice");
   });

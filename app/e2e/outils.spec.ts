@@ -434,6 +434,40 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
   await verifierPage(page, erreurs);
 });
 
+for (const largeur of [390, 768, 1440]) {
+  test(`aide contextuelle : pointe alignée et fermeture accessible à ${largeur} px`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 844 });
+    await page.goto("/outils/rentabilite-locative");
+    await premiereSaisie(page, "Prix d'achat", "150000", "rt-manque", "le prix d'achat");
+    const libelle = "Comment les mois sans locataire sont-ils comptés ?";
+    const bouton = page.getByRole("button", { name: libelle, exact: true });
+    const aide = page.getByRole("dialog", { name: libelle });
+    const pointe = page.getByTestId("pointe-aide-contextuelle");
+    await expect(aide).toBeHidden();
+    if (largeur === 390) await bouton.tap();
+    else if (largeur === 768) await bouton.press("Enter");
+    else await bouton.click();
+
+    await expect(aide).toContainText("Chaque mois sans locataire retire un mois de loyer");
+    await expect(pointe).toBeVisible({ timeout: 2_000 });
+    const [repere, cible, cadre] = await Promise.all([pointe.boundingBox(), bouton.boundingBox(), aide.boundingBox()]);
+    if (!repere || !cible || !cadre) throw new Error("L’aide et son bouton doivent être à l’écran.");
+    expect(Math.abs((repere.x + repere.width / 2) - (cible.x + cible.width / 2))).toBeLessThan(8);
+    expect(cadre.x).toBeGreaterThanOrEqual(0);
+    expect(cadre.x + cadre.width).toBeLessThanOrEqual(largeur);
+    expect(cible.height).toBeGreaterThanOrEqual(44);
+
+    const fermer = aide.getByRole("button", { name: "Fermer l’information" });
+    if (largeur === 768) {
+      await expect(fermer).toBeFocused();
+      expect(await fermer.evaluate(e => Number.parseFloat(getComputedStyle(e).outlineOffset))).toBeLessThan(0);
+      await page.keyboard.press("Escape");
+    } else await fermer.click();
+    await expect(aide).toBeHidden();
+    await expect(bouton).toBeFocused();
+  });
+}
+
 test("quittance publique : aucun document sans paiement valide, excédent hors du terme", async ({ page }) => {
   await page.goto("/outils/quittance-de-loyer");
   await quittancePrete(page);

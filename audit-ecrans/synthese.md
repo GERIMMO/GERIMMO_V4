@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.8, après les premières corrections et la deuxième relecture de Codex)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.9, étape 3 en cours, branche de Codex bonne)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `bafb5d49`, poussée le 05/12 à 10 h 44 : mission 2, contre-vérifications). Les deux audits ont été faits
@@ -51,10 +51,29 @@ correction.
 **Fait par Codex** (branche `codex/textes-essentiels-20261205`, commit `bfda5a5b`, relu et essayé à l'écran par Claude
 le 05/12 à 15 h, voir `relecture-codex-textes.md`) : le **point 1** en entier (« Examiner le devis reçu » en premier,
 « Clore » sans « confier » chez un propriétaire seul), la moitié du **point 5** (zéros et cadres vides : P-33, PRO-01) et
-le n° 28 (L-02, L-04). Sa branche cache toujours neuf textes utiles derrière des ⓘ : à remettre en clair avant fusion.
+le n° 28 (L-02, L-04). **Mise à jour vers 15 h 30, commit `20ac2aad`** : les neuf textes cachés sont de nouveau
+visibles (vérifié à l'écran à 1440 et 390 px) et les points « Plus légers » sont corrigés. Sa branche est bonne et peut
+être réunie avec celle de Claude (quatre petits conflits, réglés par Claude à ce moment-là).
 
-**Encore à faire, dans l'ordre du plan** : Claude corrige 3, 4, 5 (les compteurs, P-20), 7, 9, PRO-03 et le n° 42, puis
-Codex contre-vérifie. Ensuite, une seule PR, sur votre ordre.
+## Étape 3 (en cours, 05/12 après-midi)
+
+Lancée sur « Oui, commence pendant que je transmets à Codex ». Tout est sur la branche de Claude, **rien n'est fusionné
+ni publié**.
+
+| Point | Ce qui a changé | État | Commit |
+|---|---|---|---|
+| **3 — Retenir un devis** (P-42) | « Retenir ce devis » ouvre une fenêtre : « Retenir le devis de … ? », le montant TTC, **qui paie** (« Vous (charge propriétaire) », le locataire…), puis « Annuler » ou « Confirmer ». Un message confirme ensuite le choix. | tests verts ; essai à l'écran à faire | `b2c67eea` |
+| **PRO-03** et **n° 42** | Tableau de bord : « En retard de 40 jours », « À faire avant le 31/12/2026 » au lieu de « Échéance : 26/10/2026 ». Historique du logement : « Résolu », « Bail meublé », « Échéance de loyer », « Virement » au lieu des codes. | tests verts ; essai à l'écran à faire | `297f208f` |
+| **4 — Locataire parti** (L-06, L-13) | **Cause trouvée dans la base** : la clôture du bail met l'accès du locataire en lecture seule, mais une invitation acceptée **après** la clôture ouvrait un accès complet sans bail en cours. Tous les écrans le prenaient alors pour un futur locataire. Corrigé dans la base : l'accès s'ouvre alors en lecture seule. Les écrans existants disent déjà « Votre bail est terminé », montrent le décompte et le dépôt, et ne demandent plus l'assurance. **Demande une migration** (à appliquer à la publication, après la sauvegarde). En production, aucun locataire n'est dans ce cas aujourd'hui (lecture seule). Mon banc y était arrivé par un raccourci de données ; le cas réel est l'invitation acceptée après la fin du bail. | 7 tests en base (dont retour arrière et rejeu) ; essai à l'écran à faire | `6f620aaf` |
+
+**Encore à faire, dans l'ordre du plan** : Claude corrige 5 (les compteurs, P-20 : la cause est trouvée, voir plus
+bas), 7 et 9, essaie à l'écran tout ce qui précède, puis Codex contre-vérifie. Ensuite, une seule PR, sur votre ordre.
+
+**P-20, cause** : l'accueil et « À faire » ne comptent pas la même liste. Sur le banc aujourd'hui : 23 tâches à
+l'accueil, 26 « à traiter » dans « À faire ». L'accueil compte les 8 loyers à vérifier comme **une** tâche ; « À faire »
+les compte un par un. Et l'accueil a 4 tâches que « À faire » n'affiche pas (préparer la location du studio, trois
+avis de taxe foncière à saisir). Correction prévue : un seul calcul pour les deux écrans, ces 4 tâches ajoutées à
+« À faire », et le chiffre détaillé (« 30 à traiter : 8 loyers, 12 sur les locations, 6 alertes, 4 autres »).
 
 ## À décider ce matin (décidé le 05/12 : « Ok pour le plan »)
 
@@ -225,11 +244,11 @@ essayés par Claude (trois fenêtres, le formulaire « Signaler un problème »,
 ## Prochaine étape
 
 Décidé le 05/12 (« Ok pour le plan ») : P-46 en bloquant, les dix points corrigés en deux temps. Fait par Claude : 2,
-6, 8, 10, n° 34 et n° 35. Fait par Codex : 1, la moitié de 5, n° 28 (voir « Corrigé le 05/12 après-midi »). Reste à
-Codex : remettre en clair les neuf textes cachés de sa branche. Reste à Claude : 3, 4, 5 (P-20), 7, 9, PRO-03 et
-n° 42, puis contre-vérification par Codex. Puis une seule PR sur « Ouvre une PR », fusion sur « Fusionne », mise en ligne sur
-« Publie » (sauvegarde d'abord, puis la migration du n° 35 par le chantier GitHub). Rien n'est fusionné ni publié sans
-son ordre.
+6, 8, 10, n° 34 et n° 35, puis 3, 4, PRO-03 et n° 42 (étape 3). Fait par Codex : 1, la moitié de 5, n° 28, et les
+neuf textes remis en clair (`20ac2aad`, bon). Reste à Claude : 5 (P-20), 7 et 9, l'essai à l'écran de l'étape 3, puis
+contre-vérification par Codex. Puis une seule PR sur « Ouvre une PR », fusion sur « Fusionne », mise en ligne sur
+« Publie » (sauvegarde d'abord, puis les deux migrations par le chantier GitHub : mois en français, n° 35 ; accès du
+locataire parti, point 4). Rien n'est fusionné ni publié sans son ordre.
 
 Côté audit, les deux bancs convergent : Codex n'a plus de mission en cours. Une dernière mission courte est possible
 (refaire T-01, P-50, P-53 et L-12, et trouver la cause du n° 38), mais elle ne change pas les dix points à décider.

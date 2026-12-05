@@ -9265,3 +9265,18 @@ des ⓘ ne sont pas remis en clair : pas de fusion en l'état. Deux petits confl
 Claude corrige les points 3 (devis retenu en un clic), 4 (locataire parti), 5 (compteurs), 7 (impayés) et 9
 (colocation) de « À décider », plus PRO-03 et le n° 42, pendant que Codex remet en clair les neuf textes de sa branche.
 Mot pour mot dans `DECISIONS-2026-11-24.md`.
+
+## [2026-12-05] review | Troisième relecture de la branche de Codex « textes essentiels » (`20ac2aad`)
+
+- Commit `20ac2aad` de Codex (48 fichiers), relayé par le dirigeant vers 15 h 30. Verdict : **bon**, la branche peut
+  être réunie avec celle de Claude.
+- Les neuf textes de « À remettre en clair » sont visibles sans cliquer (huit vérifiés à l'écran à 1440 et 390 px sur
+  le banc fictif, le n° 6 et le n° 8 par le code et les tests) ; points « Plus légers » corrigés ; les tests vérifient de
+  nouveau la présence des textes. 15 fichiers de tests de Codex : 328 tests verts. Construction réussie.
+- Quatre conflits avec la branche de Claude (`liste-alertes.tsx`, `modale-alerte.tsx`, `volet-artisan.tsx`,
+  `accueil-proprietaire.tsx`), à régler en gardant les deux changements.
+- Côté Claude, étape 3 : point 4 (locataire parti, L-06 et L-13) corrigé à la source dans la base (`6f620aaf`,
+  migration `20261205160000_invitation_apres_fin_de_bail.sql`) : une invitation acceptée après la clôture du bail
+  ouvre l'accès en lecture seule. Aucun cas en production (lecture seule). P-20 : cause trouvée (deux listes
+  différentes), correction en cours.
+- Détails : `audit-ecrans/relecture-codex-textes.md` (« Troisième relecture »), `audit-ecrans/synthese.md` (version 2.9).

@@ -1,5 +1,44 @@
 # Relecture de la branche Codex « textes essentiels » (05/12/2026)
 
+## Troisième relecture — commit `20ac2aad` (05/12, vers 15 h 30)
+
+Codex a ajouté **un commit** (`20ac2aad`, 48 fichiers). Ni PR, ni fusion, ni mise en ligne.
+
+**Verdict : bon. La branche peut être réunie avec celle de Claude.** Les trois corrections d'avant sont gardées, les
+neuf textes de « À remettre en clair » sont de nouveau visibles sans cliquer, les points « Plus légers » sont corrigés,
+et les tests vérifient de nouveau que les textes sont présents (au lieu de vérifier qu'ils sont absents).
+
+Essai à l'écran sur le banc de Claude (comptes fictifs, heure de Paris), à 1440 et 390 px. Chaque texte est cherché et
+doit être visible :
+
+| N° | Écran | Texte vu | Preuve |
+|---|---|---|---|
+| 1 | Locataire, Mes documents et Mes paiements | « … leur fichier est retiré trois ans après la fin du bail (page Confidentialité). Enregistrez-les en PDF… » | [390 px](captures-claude/codex-20ac2aad-1-documents-locataire-390.png) |
+| 2 | Mot de passe oublié, après confirmation de l'adresse | « Par sécurité, un mot de passe choisi avant cette confirmation ne permet plus de vous connecter. » | [390 px](captures-claude/codex-20ac2aad-2-mot-de-passe-390.png) |
+| 3 | Artisan, Ma facturation | « Gerimmo affiche les règlements déclarés par vos clients, sans confirmation bancaire. » La phrase inexacte (« virements hors de Gerimmo ») a disparu. | [1440 px](captures-claude/codex-20ac2aad-3-facturation-artisan-1440.png) |
+| 4 | Accueil du propriétaire | « 2 720,00 € reçus en décembre 2026, toutes échéances confondues. » | [1440 px](captures-claude/codex-20ac2aad-4-accueil-proprietaire-1440.png) |
+| 5 | Déclarer un incident | « Le locataire du bail concerné pourra suivre l'incident et lire cette description dans « Mes demandes ». » | [390 px](captures-claude/codex-20ac2aad-5-declarer-incident-390.png) |
+| 6 | Mandats (agence) | « Le mandant reçoit son rapport par e-mail, sans compte Gerimmo. » | code seulement (pas de compte agence avec mandat sur le banc) |
+| 7 | Locataire, Contact | « Pour un problème dans le logement, utilisez Signaler un problème si votre bail est actif ou en préavis… » | [390 px](captures-claude/codex-20ac2aad-7-contact-locataire-390.png) |
+| 8 | Super admin, Santé et fiche d'une organisation | « Il ne teste pas un paiement, un e-mail ou une signature chez le prestataire » ; « Les traces sont conservées trois ans » | code et tests seulement (connexion super admin à double facteur) |
+| 9 | Accueil public, comparateur GLI | « Le réseau d'artisans grandit avec ses inscrits… » ; « Le taux saisi est un point de départ. Comparez les contrats… » | [390 px](captures-claude/codex-20ac2aad-9-accueil-public-390.png) |
+
+« Plus légers » : « Fin de validité la plus proche » remplace « Première échéance » ; « Délai de réponse dépassé » quand
+la date est passée ; le bandeau et la liste comptent les mêmes devis (les devis périmés vont dans « Devis expirés ») ;
+« Examiner les devis reçus » partout ; « La date « Valable jusqu'au » fait foi » visible sous les dates de l'attestation,
+sans demi-ligne vide ([1440 px](captures-claude/codex-20ac2aad-attestation-artisan-formulaire-1440.png)) ; « Totaux du
+livre » avec son ⓘ à côté ; « le nombre de mois sans locataire par an » ; « L'imputation indique qui paie la réparation »
+revient dans les statistiques.
+
+**Contrôles** : les 15 fichiers de tests modifiés par Codex passent sur son commit (328 tests). Construction de
+l'application : réussie. Les deux parcours Playwright connectés qu'il a modifiés restent à rejouer : ils le seront par
+le contrôle automatique de la PR unique.
+
+**Avec la branche de Claude** : quatre conflits, tous dans des fichiers que Claude a aussi touchés — `liste-alertes.tsx`
+et `modale-alerte.tsx` (déjà connus), `volet-artisan.tsx` (confirmation avant de retenir un devis, P-42, dans le bloc que
+Codex a réorganisé) et `accueil-proprietaire.tsx` (échéances écrites en mots, PRO-03). Claude les règle en réunissant
+les deux branches : garder les deux changements à chaque fois.
+
 ## Deuxième relecture — commit `bfda5a5b` (05/12, 15 h)
 
 Codex a ajouté **un seul commit** (`bfda5a5b`, 14 fichiers) : les trois corrections de l'audit sont terminées. Ni PR,

@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.9, étape 3 en cours, branche de Codex bonne)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 3.0, étape 3 faite par Claude, à contre-vérifier par Codex)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `bafb5d49`, poussée le 05/12 à 10 h 44 : mission 2, contre-vérifications). Les deux audits ont été faits
@@ -55,25 +55,27 @@ le n° 28 (L-02, L-04). **Mise à jour vers 15 h 30, commit `20ac2aad`** : les n
 visibles (vérifié à l'écran à 1440 et 390 px) et les points « Plus légers » sont corrigés. Sa branche est bonne et peut
 être réunie avec celle de Claude (quatre petits conflits, réglés par Claude à ce moment-là).
 
-## Étape 3 (en cours, 05/12 après-midi)
+## Étape 3 (faite par Claude, 05/12 après-midi ; contre-vérification de Codex attendue)
 
 Lancée sur « Oui, commence pendant que je transmets à Codex ». Tout est sur la branche de Claude, **rien n'est fusionné
 ni publié**.
 
 | Point | Ce qui a changé | État | Commit |
 |---|---|---|---|
-| **3 — Retenir un devis** (P-42) | « Retenir ce devis » ouvre une fenêtre : « Retenir le devis de … ? », le montant TTC, **qui paie** (« Vous (charge propriétaire) », le locataire…), puis « Annuler » ou « Confirmer ». Un message confirme ensuite le choix. | tests verts ; essai à l'écran à faire | `b2c67eea` |
-| **PRO-03** et **n° 42** | Tableau de bord : « En retard de 40 jours », « À faire avant le 31/12/2026 » au lieu de « Échéance : 26/10/2026 ». Historique du logement : « Résolu », « Bail meublé », « Échéance de loyer », « Virement » au lieu des codes. | tests verts ; essai à l'écran à faire | `297f208f` |
-| **4 — Locataire parti** (L-06, L-13) | **Cause trouvée dans la base** : la clôture du bail met l'accès du locataire en lecture seule, mais une invitation acceptée **après** la clôture ouvrait un accès complet sans bail en cours. Tous les écrans le prenaient alors pour un futur locataire. Corrigé dans la base : l'accès s'ouvre alors en lecture seule. Les écrans existants disent déjà « Votre bail est terminé », montrent le décompte et le dépôt, et ne demandent plus l'assurance. **Demande une migration** (à appliquer à la publication, après la sauvegarde). En production, aucun locataire n'est dans ce cas aujourd'hui (lecture seule). Mon banc y était arrivé par un raccourci de données ; le cas réel est l'invitation acceptée après la fin du bail. | 7 tests en base (dont retour arrière et rejeu) ; essai à l'écran à faire | `6f620aaf` |
+| **3 — Retenir un devis** (P-42) | « Retenir ce devis » ouvre une fenêtre : « Retenir le devis de … ? », le montant TTC, **qui paie** (« Vous (charge propriétaire) », le locataire…), puis « Annuler » ou « Confirmer ». Un message confirme ensuite le choix. | tests verts ; **vérifié à l'écran** (1440 et 390 px, devis fictif posé puis retiré ; « Annuler » ne change rien) [capture](captures-claude/p42-confirmation-390.png) | `b2c67eea` |
+| **PRO-03** et **n° 42** | Tableau de bord : « En retard de 40 jours », « À faire avant le 31/12/2026 » au lieu de « Échéance : 26/10/2026 ». Historique du logement : « Résolu », « Bail meublé », « Échéance de loyer », « Virement » au lieu des codes. | tests verts ; **vérifié à l'écran** (1440 et 390 px : « En retard de 40 jours », « À faire avant le 31/12/2026 » ; l'historique dit « Résolu », « Échéance de loyer », « Virement », plus aucun code) [capture](captures-claude/pro03-accueil-1440.png) | `297f208f` |
+| **4 — Locataire parti** (L-06, L-13) | **Cause trouvée dans la base** : la clôture du bail met l'accès du locataire en lecture seule, mais une invitation acceptée **après** la clôture ouvrait un accès complet sans bail en cours. Tous les écrans le prenaient alors pour un futur locataire. Corrigé dans la base : l'accès s'ouvre alors en lecture seule. Les écrans existants disent déjà « Votre bail est terminé », montrent le décompte et le dépôt, et ne demandent plus l'assurance. **Demande une migration** (à appliquer à la publication, après la sauvegarde). En production, aucun locataire n'est dans ce cas aujourd'hui (lecture seule). Mon banc y était arrivé par un raccourci de données ; le cas réel est l'invitation acceptée après la fin du bail. | 7 tests en base (dont retour arrière et rejeu) ; **vérifié à l'écran** (390 px) : accueil « Votre bail est terminé » et le décompte (560 € à régler), « Mon logement » et « Mes documents » sans phrase de futur locataire ni demande d'assurance [capture](captures-claude/l06-apres-accueil-390.png) | `6f620aaf` |
+| **5 — Un seul compteur** (P-20) | L'accueil et « À faire » disent le même chiffre : **30** sur le banc (8 échéances de loyer, 12 sur les locations, 4 autres tâches, 6 alertes). « À faire » détaille ce chiffre et liste les 4 tâches qu'il ne montrait pas (préparer la location du studio, trois avis de taxe foncière). Si une lecture échoue, il dit « liste incomplète » au lieu de « rien à traiter ». | 30 tests verts ; **vérifié à l'écran** (1440, 768, 390 px) [accueil](captures-claude/p20-accueil-carte-390.png), [À faire](captures-claude/p20-a-faire-390.png) | `d23d86b3` |
+| **7 — Impayés en tête de Finances** (P-13) | Nouveau bloc « Impayés à ce jour » en haut de Finances : qui doit, quel logement, combien, depuis quand, avec un lien vers le bail. Le locataire parti y figure (« bail terminé », « Repris au décompte de départ du 04/12/2026 »). Une échéance du jour n'est pas un retard. Le bloc suit le bien choisi. Sur le banc : **1 400 € en retard** (Marc Lefebvre 560 €, depuis 61 jours ; Sarah Roux 840 €, depuis 30 jours). | 10 tests verts ; **vérifié à l'écran** (1440, 768, 390 px) [capture](captures-claude/p13-impayes-390.png) | `e5d80f8c` |
+| **9 — Votre colocation** (L-01) | Chez la colocataire : bloc « Votre colocation » (« Vous êtes 3 colocataires sur un seul bail », les noms, la part de chacun quand le propriétaire l'a saisie, un départ éventuel). Le reste dû est dit commun : « Il reste 600,00 € à régler **pour toute la colocation** », « Montant commun à toute la colocation ». La solidarité n'est dite que sous condition (« si votre bail contient une clause de solidarité… ») : Gerimmo n'enregistre pas cette clause. Rien pour un bail d'une seule personne, ni pour deux époux ou pacsés. Garants et coordonnées ne sont jamais montrés. **Demande une migration** (une fonction en lecture seule). | 5 tests en base (dont refus aux visiteurs, retour arrière, rejeu) et 6 tests d'écran ; **vérifié à l'écran** (1440, 768, 390 px) [bloc](captures-claude/l01-bloc-accueil-390.png), [paiements](captures-claude/l01-paiements-390.png) | `cc74c3ee` |
 
-**Encore à faire, dans l'ordre du plan** : Claude corrige 5 (les compteurs, P-20 : la cause est trouvée, voir plus
-bas), 7 et 9, essaie à l'écran tout ce qui précède, puis Codex contre-vérifie. Ensuite, une seule PR, sur votre ordre.
+**Encore à faire** : Codex contre-vérifie l'étape 3 (les sept lignes ci-dessus). Ensuite, une seule PR sur votre
+ordre « Ouvre une PR » (réunion avec la branche de Codex, quatre petits conflits à régler).
 
-**P-20, cause** : l'accueil et « À faire » ne comptent pas la même liste. Sur le banc aujourd'hui : 23 tâches à
-l'accueil, 26 « à traiter » dans « À faire ». L'accueil compte les 8 loyers à vérifier comme **une** tâche ; « À faire »
-les compte un par un. Et l'accueil a 4 tâches que « À faire » n'affiche pas (préparer la location du studio, trois
-avis de taxe foncière à saisir). Correction prévue : un seul calcul pour les deux écrans, ces 4 tâches ajoutées à
-« À faire », et le chiffre détaillé (« 30 à traiter : 8 loyers, 12 sur les locations, 6 alertes, 4 autres »).
+**Une question pour vous (produit, pas urgente)** : quand un locataire parti paie le solde de son décompte de départ,
+Gerimmo n'a **aucun moyen de l'enregistrer**. Sa dette reste donc affichée dans « Impayés à ce jour », et l'alerte
+« Solde de tout compte » se ferme dès l'envoi du décompte, pas à son paiement. Proposition : un bouton « Solde reçu »
+sur le décompte. À décider plus tard ; rien n'est changé sans votre accord.
 
 ## À décider ce matin (décidé le 05/12 : « Ok pour le plan »)
 
@@ -244,11 +246,11 @@ essayés par Claude (trois fenêtres, le formulaire « Signaler un problème »,
 ## Prochaine étape
 
 Décidé le 05/12 (« Ok pour le plan ») : P-46 en bloquant, les dix points corrigés en deux temps. Fait par Claude : 2,
-6, 8, 10, n° 34 et n° 35, puis 3, 4, PRO-03 et n° 42 (étape 3). Fait par Codex : 1, la moitié de 5, n° 28, et les
-neuf textes remis en clair (`20ac2aad`, bon). Reste à Claude : 5 (P-20), 7 et 9, l'essai à l'écran de l'étape 3, puis
-contre-vérification par Codex. Puis une seule PR sur « Ouvre une PR », fusion sur « Fusionne », mise en ligne sur
-« Publie » (sauvegarde d'abord, puis les deux migrations par le chantier GitHub : mois en français, n° 35 ; accès du
-locataire parti, point 4). Rien n'est fusionné ni publié sans son ordre.
+6, 8, 10, n° 34 et n° 35, puis 3, 4, 5 (P-20), 7, 9, PRO-03 et n° 42 (étape 3, tout vérifié à l'écran). Fait par
+Codex : 1, la moitié de 5, n° 28, et les neuf textes remis en clair (`20ac2aad`, bon). Reste : contre-vérification de
+l'étape 3 par Codex. Puis une seule PR sur « Ouvre une PR », fusion sur « Fusionne », mise en ligne sur « Publie »
+(sauvegarde d'abord, puis les **trois** migrations par le chantier GitHub : mois en français, n° 35 ; accès du
+locataire parti, point 4 ; colocation, point 9). Rien n'est fusionné ni publié sans son ordre.
 
 Côté audit, les deux bancs convergent : Codex n'a plus de mission en cours. Une dernière mission courte est possible
 (refaire T-01, P-50, P-53 et L-12, et trouver la cause du n° 38), mais elle ne change pas les dix points à décider.

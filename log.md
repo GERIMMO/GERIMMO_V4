@@ -9280,3 +9280,19 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   ouvre l'accès en lecture seule. Aucun cas en production (lecture seule). P-20 : cause trouvée (deux listes
   différentes), correction en cours.
 - Détails : `audit-ecrans/relecture-codex-textes.md` (« Troisième relecture »), `audit-ecrans/synthese.md` (version 2.9).
+
+## [2026-12-05] fix | Étape 3 de l'audit des écrans terminée côté Claude (P-20, P-13, L-01) et essayée à l'écran
+
+- Sur « Oui, commence pendant que je transmets à Codex ». Branche `claude/inspiring-faraday-nz2i4q`, rien de fusionné
+  ni de publié.
+- P-20 (`d23d86b3`) : un seul compteur pour l'accueil et « À faire » (30 sur le banc), détaillé, avec les 4 tâches que
+  « À faire » ne listait pas ; « liste incomplète » si une lecture échoue.
+- P-13 (`e5d80f8c`) : bloc « Impayés à ce jour » en tête de Finances, locataire parti compris (1 400 € sur le banc).
+- L-01 (`cc74c3ee`) : bloc « Votre colocation » chez la colocataire, reste dû dit commun, solidarité sous condition.
+  Nouvelle migration `20261205170000_ma_colocation_locataire.sql` (fonction en lecture seule, retour arrière, manifeste).
+- Essai à l'écran sur le banc fictif (1440, 768, 390 px) : P-20, P-13, L-01, et P-42, PRO-03, n° 42, L-06/L-13 faits
+  plus tôt. Pour P-42, devis fictif posé puis retiré, incident remis dans son état. Aucune erreur dans la console.
+- Question produit relevée : le paiement du solde d'un décompte de départ ne s'enregistre pas ; la dette reste dans
+  « Impayés à ce jour ». À décider plus tard.
+- Prochaine étape : contre-vérification par Codex, puis une PR sur « Ouvre une PR ». À la publication, trois migrations.
+- Détails : `audit-ecrans/synthese.md` (version 3.0).

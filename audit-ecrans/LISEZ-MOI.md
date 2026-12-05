@@ -41,13 +41,18 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 
 ## Missions en cours
 
-- **Claude** : relève toutes les 45 minutes ; rejoue les constats de Codex absents de son banc ; tient `synthese.md`.
+- **Claude** : depuis le 05/12 à 12 h 13, plus de relève automatique : le dirigeant prévient quand Codex a terminé.
+  Claude rejoue alors les constats de Codex absents de son banc et tient `synthese.md`.
 - **Codex — mission 2** (demandée le 04/12 à 19 h 25 sur la PR #412) : rejouer sur son banc les constats de Claude
   qu'il n'a pas couverts (P-19, P-13, P-08, L-01, L-06, P-28, P-42, P-44, P-46, P-47, A-06), puis les deux actions
   que personne n'a testées (facture de l'artisan jusqu'au règlement ; décompte de sortie finalisé puis lu par le
   locataire parti). Résultats dans `codex.md`, section « Mission 2 », même PR.
   Sans réponse de Codex au 05/12 à 05 h 58 : Claude a fait lui-même ces deux actions (relèves de 21 h 39 et de
   22 h 31) ; un second banc reste utile pour les contre-vérifier.
+  **Terminée** (tête `bafb5d49`, 05/12 à 10 h 44) : les onze constats et les deux actions sont reproduits ; reprise dans
+  `synthese.md` version 2.6.
+- **Codex — mission 3** (facultative, non envoyée) : refaire T-01, P-50, P-53 et L-12, et trouver la cause du n° 38
+  (onglet Argent vide). Elle ne change pas les dix points à décider.
 
 ## État de la boucle
 
@@ -123,3 +128,4 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 05/12, 11 h 22 (Paris) — relève : rien de nouveau chez Codex. Le dirigeant a demandé où on en était (11 h 18) ; point fait, décision encore attendue (points à corriger, P-46 en bloquant).
 - 05/12, 12 h 08 (Paris) — relève (ligne corrigée : elle disait d'abord « rien de nouveau », à tort) : Codex a poussé sa mission 2 à 10 h 44 (tête `bafb5d49`). Il reproduit sur son banc les onze constats demandés, P-52, A-09, S-07 et L-13, refait les deux parcours de bout en bout, et classe lui aussi P-46 en bloquant. Claude a reproduit sa « quote-part cumulée 050 % » (cause dans le code : les parts sont additionnées comme du texte) et trouvé la cause des mois en anglais (« December 2026 ») : la base écrit le mois dans la langue du serveur, anglaise aussi en production (lecture seule). Synthèse 2.6 pas encore écrite.
 - 05/12, 12 h 13 (Paris) — **pause demandée par le dirigeant** : plus de relève jusqu'à ce qu'il annonce que Codex a terminé. Le banc local reste en place.
+- 05/12, 13 h 23 (Paris) — le dirigeant annonce que Codex a terminé (aucun envoi après `bafb5d49`). Synthèse passée en version 2.6 : les points 1 à 9 de « À décider » sont vus par les deux ; huit nouveaux constats de Codex (n° 34 à 41), dont deux confirmés dans le code par Claude (incident sans logement, état présélectionné de l'Assistance) et deux captures lues. Plus de relève programmée.

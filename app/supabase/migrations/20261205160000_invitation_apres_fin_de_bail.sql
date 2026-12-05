@@ -13,6 +13,8 @@
 -- 1. repondre_invitation_locataire crée l'adhésion « inactive » quand la fiche invitée n'a plus que des baux terminés
 --    (aucun bail actif, en préavis ou en préparation). Sans bail du tout, ou avec un bail en préparation, rien ne
 --    change : l'adhésion reste « active » et l'accueil dit que le bail n'est pas encore actif.
+--    Seuls comptent les baux où la fiche est locataire (principal ou colocataire) : être garant d'un autre bail, vivant
+--    ou terminé, n'en fait ni un locataire en place ni un ancien locataire (contre-vérification de Codex du 05/12).
 --    Remplacement à compte exact dans la définition en vigueur (20261013104000) : ligne absente ou répétée, arrêt
 --    sans rien modifier ; rejoué, il ne fait rien. `create or replace` (via la définition relue) garde le
 --    propriétaire et les droits de la fonction.
@@ -28,12 +30,12 @@ as $$
       select 1 from public.baux b
       where b.organization_id = p_org and b.etat = 'termine'
         and (b.locataire_principal = p_person
-             or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = p_person)))
+             or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = p_person and bp.role = 'colocataire')))
      and not exists (
       select 1 from public.baux b
       where b.organization_id = p_org and b.etat in ('actif', 'preavis', 'brouillon')
         and (b.locataire_principal = p_person
-             or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = p_person)))
+             or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = p_person and bp.role = 'colocataire')))
     then 'inactive'::public.membership_status
     else 'active'::public.membership_status
   end;
@@ -70,6 +72,6 @@ update public.memberships m
      where p.organization_id = m.organization_id and p.account_id = m.account_id
        and b.etat in ('actif', 'preavis', 'brouillon')
        and (b.locataire_principal = p.id
-            or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = p.id)));
+            or exists (select 1 from public.bail_personnes bp where bp.bail_id = b.id and bp.person_id = p.id and bp.role = 'colocataire')));
 
 select public.fermer_fonctions_a_anon();

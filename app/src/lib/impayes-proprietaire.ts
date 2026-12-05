@@ -53,11 +53,18 @@ export async function lireImpayesProprietaire(supabase: SupabaseClient, orgId: s
   try { return await lireImpayes(supabase, orgId, aujourdHui); } catch { return { impayes: [], erreur: true }; }
 }
 
+/**
+ * Chaque lecture lancée en parallèle passe par ici : un client qui lève sur-le-champ (au lieu de rendre une erreur)
+ * devient un rejet que Promise.all reçoit. Sans cela, la lecture déjà partie restait un rejet orphelin
+ * (contre-vérification de Codex du 05/12, point 4).
+ */
+const lecture = <T,>(lancer: () => PromiseLike<T> | T): Promise<T> => Promise.resolve().then(lancer);
+
 async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: string): Promise<{ impayes: Impaye[]; erreur: boolean }> {
   const [loyers, restitutions] = await Promise.all([
-    lireRappelsLoyers(supabase, orgId),
-    supabase.from("restitutions").select("bail_id,solde,date_emission")
-      .eq("organization_id", orgId).eq("statut", "finalise").lt("solde", 0).limit(500),
+    lecture(() => lireRappelsLoyers(supabase, orgId)),
+    lecture(() => supabase.from("restitutions").select("bail_id,solde,date_emission")
+      .eq("organization_id", orgId).eq("statut", "finalise").lt("solde", 0).limit(500)),
   ]);
   if (loyers.error || restitutions.error) return { impayes: [], erreur: true };
   const enCours = regrouperImpayes(loyers.lignes, aujourdHui);
@@ -79,9 +86,9 @@ async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: 
   const lotIds = [...new Set(bauxDecompte.map(b => b.lot_id))];
   const personIds = [...new Set(bauxDecompte.flatMap(b => b.locataire_principal ? [b.locataire_principal] : []))];
   const [lots, personnes, termes] = await Promise.all([
-    lotIds.length ? supabase.from("lots").select("id,nom").eq("organization_id", orgId).in("id", lotIds) : { data: [], error: null },
-    personIds.length ? supabase.from("persons").select("id,nom,prenom").eq("organization_id", orgId).in("id", personIds) : { data: [], error: null },
-    Promise.all(decomptes.map(d => supabase.rpc("etat_loyers_bail", { p_bail: d.bail_id }))),
+    lecture(() => lotIds.length ? supabase.from("lots").select("id,nom").eq("organization_id", orgId).in("id", lotIds) : { data: [], error: null }),
+    lecture(() => personIds.length ? supabase.from("persons").select("id,nom,prenom").eq("organization_id", orgId).in("id", personIds) : { data: [], error: null }),
+    Promise.all(decomptes.map(d => lecture(() => supabase.rpc("etat_loyers_bail", { p_bail: d.bail_id })))),
   ]);
   if (lots.error || personnes.error || termes.some(t => t.error)) return { impayes: [], erreur: true };
   const nomsLots = new Map(((lots.data ?? []) as { id: string; nom: string }[]).map(l => [l.id, l.nom]));

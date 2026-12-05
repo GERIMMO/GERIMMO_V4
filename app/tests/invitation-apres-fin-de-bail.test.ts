@@ -98,6 +98,30 @@ describe.skipIf(!url)("Invitation acceptée après la fin du bail : l'espace s'o
     expect(await statut()).toBe("inactive");
   });
 
+  /** Un bail d'un autre locataire, sur un autre lot, dont la fiche est seulement garante. */
+  const garantDUnAutreBail = async (etat: string) => {
+    const autreLot = (await db.query("insert into lots(organization_id,bien_id,nom) select organization_id,bien_id,'TEST Autre lot' from lots where id=$1 returning id", [lot])).rows[0].id;
+    const titulaire = (await db.query("insert into persons(organization_id,nom) values($1,'TEST autre locataire') returning id", [org])).rows[0].id;
+    const b = (await db.query("insert into baux(organization_id,lot_id,locataire_principal,type,etat,date_debut,loyer_hc,charges) values($1,$2,$3,'nu',$4::bail_etat,current_date-100,700,50) returning id", [org, autreLot, titulaire, etat])).rows[0].id;
+    await db.query("insert into bail_personnes(organization_id,bail_id,person_id,role) values($1,$2,$3,'garant')", [org, b, person]);
+  };
+
+  it("être garant d'un autre bail ne compte pas : l'ancien locataire passe en consultation, le simple garant reste comme avant (contre-vérification de Codex, 05/12)", async () => {
+    // Ancien locataire, garant d'un bail vivant : il n'est pas locataire en place.
+    await db.query("savepoint cas");
+    await bail("termine");
+    await garantDUnAutreBail("actif");
+    await inviter();
+    await accepter();
+    expect(await statut()).toBe("inactive");
+    await db.query("rollback to savepoint cas");
+    // Garant d'un bail terminé, sans bail à son nom : il n'est pas un ancien locataire, rien ne change.
+    await garantDUnAutreBail("termine");
+    await inviter();
+    await accepter();
+    expect(await statut()).toBe("active");
+  });
+
   it("personne ne lit l'état des baux d'une fiche par la fonction d'aide", async () => {
     await bail("termine");
     await as(owner);
@@ -109,6 +133,7 @@ describe.skipIf(!url)("Invitation acceptée après la fin du bail : l'espace s'o
 
   it("rattrapage : une adhésion déjà active sans bail vivant passe en consultation, les autres ne bougent pas ; rejouée, la migration ne fait rien", async () => {
     await bail("termine");
+    await garantDUnAutreBail("actif");
     target = await account();
     await db.query("update persons set account_id=$1 where id=$2", [target, person]);
     await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'locataire')", [target, org]);

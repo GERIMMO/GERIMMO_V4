@@ -99,3 +99,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   l'artisan (390 px) sur les lignes d'un devis à chiffrer, sans rien envoyer : un défaut nouveau, A-09 (après « Ajouter
   une prestation », le focus reste sur le bouton, poussé hors de l'écran ; « Retirer cette ligne » le perd), rangé avec
   P-52 au n° 31. `synthese.md` passe en version 2.2 ; « À décider ce matin » est inchangé.
+- 05/12, 04 h 20 (Paris) — relève : rien de nouveau chez Codex. Dixième redémarrage, banc relancé. Clavier seul sur
+  l'assistant « Ajouter un bien » (390 px), sans rien enregistrer : passage d'étape exemplaire ; un défaut de confort,
+  P-53 (un champ refusé remonte sous l'en-tête fixe). `synthese.md` passe en version 2.3 ; « À décider ce matin » est
+  inchangé.

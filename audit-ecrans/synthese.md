@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.2, bilan du matin)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.3, bilan du matin)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`, inchangée depuis le 04/12 à 19 h 13). Les deux audits ont été faits
@@ -129,7 +129,7 @@ interne « Parc de … » sur la quittance, n° 13).
 LOC-07 (onglet « Historique » coupé dans la fenêtre du logement à 390 px, « Fin : Non renseignée » pour un bail meublé
 en cours) : reproduit chez Claude (`captures-claude/LOC-07-rejoue-fenetre-meuble-390.png`).
 
-Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49 (conseil « contrôlez avant de valider » resté sur une facture réglée), P-51 (le propriétaire ne sait pas que le décompte est déjà visible chez le locataire), L-03,
+Claude : P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49 (conseil « contrôlez avant de valider » resté sur une facture réglée), P-51 (le propriétaire ne sait pas que le décompte est déjà visible chez le locataire), P-53 (un champ refusé remonte sous l'en-tête fixe, libellé caché), L-03,
 L-05, L-07, L-09, L-10, A-02, A-03, A-04, A-07, A-08 (« 1 facture à valider » chez l'artisan qui attend son client), L-12 (deux messages pour la même coupure réseau), L-11 (« attestation de bon paiement… du bail en cours » chez un locataire parti), S-02, S-03, S-06. Codex : PRO-04 (même famille que P-32), LOC-07,
 AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 
@@ -154,8 +154,8 @@ AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 
 ## Ce qui reste non testé par les deux
 
-Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les écrans autres que les cinq
-essayés par Claude (trois fenêtres, le formulaire « Signaler un problème » et les lignes du devis de l'artisan ; la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
+Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les écrans autres que les six
+essayés par Claude (trois fenêtres, le formulaire « Signaler un problème », les lignes du devis de l'artisan et l'assistant « Ajouter un bien » ; la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
 
 ## Prochaine étape proposée au dirigeant
 

@@ -96,7 +96,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 
 ### Confort
 
-P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, P-51, L-03, L-05, L-07, L-09, L-10, L-11, L-12, A-02,
+P-03, P-04, P-06, P-07, P-15, P-18, P-25, P-26, P-27, P-31, P-35, P-36, P-37, P-38, P-41, P-43, P-45, P-48, P-49, P-51, P-53, L-03, L-05, L-07, L-09, L-10, L-11, L-12, A-02,
 A-03, A-04, A-07, A-08, S-02, S-03, S-06 (détail plus bas).
 
 ### À confirmer
@@ -576,6 +576,25 @@ la prestation de la ligne précédente (ou sur « Ajouter… ») ; annoncer « L
 Critère : au clavier seul, saisir trois lignes et en retirer une sans Maj+Tab ni perte de focus. Preuve :
 `captures-claude/A-09-ajout-de-ligne-focus-hors-ecran-390.png`.
 
+**Assistant « Ajouter un bien », propriétaire (390 px, relève de 04 h 20)** — rien enregistré, aucune requête
+d'écriture.
+- Propriétaire **neuf** : l'assistant s'ouvre d'abord sur ses coordonnées de bailleur (adresse, code postal, ville,
+  e-mail, puis « Enregistrer et créer mon bien »). Au clavier : ordre juste, libellés, anneau ; non enregistré, donc
+  la suite n'a pas été vue avec ce compte.
+- Propriétaire **en cours** : **vérifié, exemplaire** pour le passage d'étape. Les champs de l'étape 1 (nom, type,
+  adresse, code postal, ville, commune, année, copropriété, zone tendue, parties communes, accès internet) sont nommés
+  et entourés ; « Suivant » vérifie les champs, puis porte le focus sur le titre de l'étape 2 (« Le lot ») ; « Précédent »
+  le ramène sur « Bâtiment » ; « Créer le lot et continuer » atteint, non pressé
+  (`captures-claude/clavier-assistant-bien-etape-2-390.png`).
+
+**P-53 — Confort — Le champ refusé passe sous l'en-tête** : avec un code postal mal saisi, « Suivant » renvoie bien
+sur le champ, avec la bulle « Cinq chiffres, par exemple 75011 », mais la page le remonte tout en haut : le champ est
+à moitié caché sous l'en-tête fixe, son libellé « Code postal » entièrement. Même effet en remontant avec Maj+Tab.
+Correction : réserver la hauteur de l'en-tête lors des défilements automatiques (`scroll-padding-top` sur la page,
+comme c'est déjà fait en bas pour la barre d'onglets). Critère : un champ refusé apparaît avec son libellé, sous
+l'en-tête. Preuve : `captures-claude/P-53-champ-refuse-sous-l-en-tete-390.png` (la bulle est en anglais parce que le
+navigateur d'essai l'est ; un navigateur français l'affiche en français).
+
 ## Panne et réseau lent (relève de 00 h 14, banc local uniquement)
 
 Trois rôles connectés (propriétaire 1440, locataire 390, artisan 390), puis panne provoquée **sur le banc local** :
@@ -653,7 +672,7 @@ l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa le
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
 Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24), le formulaire
-« Signaler un problème » du locataire (relève de 02 h 43), les lignes du devis chez l'artisan (relève de 03 h 32, A-09). Panne totale et
+« Signaler un problème » du locataire (relève de 02 h 43), les lignes du devis chez l'artisan (relève de 03 h 32, A-09), l'assistant « Ajouter un bien » (relève de 04 h 20, P-53). Panne totale et
 réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
 Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, un vrai téléphone, la panne

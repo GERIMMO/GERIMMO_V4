@@ -9234,3 +9234,10 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   continue seul.
 - Page d'échange : `audit-ecrans/LISEZ-MOI.md` (grille commune, fichiers, missions, état). Correction de « Confier à »
   déjà faite sur la branche (`8b60af31`), non publiée.
+
+## [2026-12-05] decision | Plan de correction de l'audit des écrans : « Ok pour le plan »
+
+Le dirigeant accepte le plan en quatre étapes (voir `DECISIONS-2026-11-24.md`, 05/12 après-midi). Les dix points de
+« À décider » de `audit-ecrans/synthese.md` seront corrigés ; P-46 passe en bloquant. Relecture de la branche de Codex
+`codex/textes-essentiels-20261205` (`b69645ec`) : trois corrections bonnes, neuf textes à remettre en clair
+(`audit-ecrans/relecture-codex-textes.md`). Claude commence par le n° 2 (décompte sur un dépôt à 0 €).

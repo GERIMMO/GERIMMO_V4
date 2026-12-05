@@ -384,3 +384,12 @@ mot pour mot :
   besoin exceptionnel, d'accepter quelque chose pendant ma soirée. » Exception à la règle du 03/12 limitée aux rapports
   de cet audit (écrans, données fictives, sans concurrence ni analyse juridique), dans `audit-ecrans/` ; rôles
   propriétaire, locataire, artisan et super admin ; rien n'est fusionné ni publié sans nouvel ordre.
+- **Plan de correction de l'audit des écrans, 05/12 après-midi**, texte reçu mot pour mot : « Ok pour le plan », en
+  réponse au plan de Claude : (1) Codex reprend sa branche `codex/textes-essentiels-20261205` selon
+  `audit-ecrans/relecture-codex-textes.md` ; (2) pendant ce temps, Claude corrige les points qui ne touchent pas les
+  fichiers de Codex : n° 2 (décompte de sortie sur un dépôt à 0 €, traité comme un bloquant), n° 6, n° 8, n° 10, le
+  total des parts « 050 % » et les mois en anglais ; (3) une fois la branche de Codex validée, Claude corrige les n° 1
+  (fin), 3, 4, 5, 7 et 9, et Codex contre-vérifie ; (4) une seule PR, puis « Fusionne » et « Publie » du dirigeant ;
+  la migration des mois passe par le workflow, sauvegarde d'abord ; enfin, suppression de `audit-ecrans/` et du banc.
+  Vaut accord pour corriger les dix points de « À décider » et pour classer P-46 en bloquant. Ni PR, ni fusion, ni
+  publication sans nouvel ordre.

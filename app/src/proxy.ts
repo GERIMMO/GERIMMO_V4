@@ -8,6 +8,7 @@ import { ACTIVITY_COOKIE, lireActivite, secretDActivite, signerActivite, stricte
 import { COOKIES_SESSION } from "@/lib/supabase/cookies";
 import { statutRedirection } from "@/lib/redirection";
 import { ROLES_GERANTS } from "@/lib/ged";
+import { reponseIndisponible, serviceDeConnexionMuet } from "@/lib/reponse-indisponible";
 import {
   ENTETE_ALIAS,
   RACINE_AGENCE,
@@ -226,6 +227,7 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error: erreurUtilisateur,
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
@@ -247,6 +249,10 @@ export async function proxy(request: NextRequest) {
       response.cookies.getAll().forEach((c) => introuvable.cookies.set(c));
       return introuvable;
     }
+    // Audit des écrans du 05/12, T-01 : un service de connexion muet n'est pas une session expirée. Sans ce cas, la
+    // personne était envoyée à la connexion, retapait son mot de passe, puis lisait seulement « le service ne répond
+    // pas ». La session n'est pas effacée (auth-js ne la retire pas sur une erreur de réseau).
+    if (serviceDeConnexionMuet(erreurUtilisateur)) return reponseIndisponible(response, 30);
     // La destination demandée est MÉMORISÉE, pas jetée. Sans cela, un
     // locataire qui ouvre la quittance reçue par email après expiration de sa
     // session se reconnecte… et atterrit sur l'accueil de son espace, sans
@@ -287,11 +293,7 @@ export async function proxy(request: NextRequest) {
   }
   if (erreurSession || erreurDroitsSession) {
     if (isPublic && (["GET", "HEAD"].includes(request.method) || sansSessionRequise)) return response;
-    const indisponible = new NextResponse("La vérification de votre session est momentanément indisponible. Réessayez dans un instant.", {
-      status: 503, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8", "Retry-After": "30" },
-    });
-    response.cookies.getAll().forEach((c) => indisponible.cookies.set(c));
-    return indisponible;
+    return reponseIndisponible(response, 30);
   }
   const session = sessions?.[0];
   const signedInAt = session?.cree_le ? Date.parse(session.cree_le) : NaN;
@@ -422,12 +424,7 @@ export async function proxy(request: NextRequest) {
   if (gestion) {
     const type = await typeDeLOrganisation(supabase, user.id, gestion.orgId, estSuperviseurActif(roles, niveauMfa));
     if (type === undefined) {
-      const indisponible = new NextResponse("L’espace est momentanément indisponible. Réessayez dans quelques instants ; vos données restent conservées.", {
-        status: 503,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "15", "Cache-Control": "private, no-store" },
-      });
-      response.cookies.getAll().forEach((c) => indisponible.cookies.set(c));
-      return indisponible;
+      return reponseIndisponible(response, 15);
     }
     // Next.js rappelle le proxy sur l'adresse réécrite (voir ENTETE_ALIAS) : la seconde passe ne la redirige pas.
     const decision = decisionAlias(gestion, type, request.method, estDejaReecrite(gestion, request.headers.get(ENTETE_ALIAS)));

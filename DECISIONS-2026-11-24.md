@@ -395,3 +395,8 @@ mot pour mot :
   10 = T-01), pas ceux du tableau détaillé. Vaut accord pour corriger les dix points de « À décider » et pour classer
   P-46 en bloquant. Ni PR, ni fusion, ni
   publication sans nouvel ordre.
+- **Étape 3 de l'audit des écrans lancée avant la fin de la branche de Codex, 05/12 vers 15 h**, texte reçu mot pour
+  mot : « Oui, commence pendant que je transmets à Codex », en réponse à la question de Claude : « Je les commence
+  maintenant, pendant que Codex remet ses textes ? » (points 3, 4, 5 pour les compteurs, 7 et 9 de « À décider », plus
+  PRO-03 et le n° 42). Codex reprend en parallèle les neuf textes cachés de sa branche (`bfda5a5b`). Ni PR, ni fusion,
+  ni publication sans nouvel ordre.

@@ -9259,3 +9259,9 @@ le devis reçu » en premier et plus de « confier » chez un propriétaire seul
 carte compacte (n° 8), « Montant prévu au bail » pour un dépôt sans versement (n° 28). Les neuf textes cachés derrière
 des ⓘ ne sont pas remis en clair : pas de fusion en l'état. Deux petits conflits avec la branche de Claude
 (`liste-alertes.tsx`, `modale-alerte.tsx`). Détail : `audit-ecrans/relecture-codex-textes.md` ; synthèse 2.8.
+
+## [2026-12-05] decision | Étape 3 de l'audit des écrans : « Oui, commence pendant que je transmets à Codex »
+
+Claude corrige les points 3 (devis retenu en un clic), 4 (locataire parti), 5 (compteurs), 7 (impayés) et 9
+(colocation) de « À décider », plus PRO-03 et le n° 42, pendant que Codex remet en clair les neuf textes de sa branche.
+Mot pour mot dans `DECISIONS-2026-11-24.md`.

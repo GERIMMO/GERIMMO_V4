@@ -120,3 +120,4 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 05/12, 09 h 04 (Paris) — relève : rien de nouveau chez Codex ; bilan (version 2.5) inchangé, en attente du dirigeant.
 - 05/12, 09 h 50 (Paris) — relève : rien de nouveau chez Codex ; bilan (version 2.5) inchangé, en attente du dirigeant.
 - 05/12, 10 h 36 (Paris) — relève : rien de nouveau chez Codex ; bilan (version 2.5) inchangé, en attente du dirigeant.
+- 05/12, 11 h 22 (Paris) — relève : rien de nouveau chez Codex. Le dirigeant a demandé où on en était (11 h 18) ; point fait, décision encore attendue (points à corriger, P-46 en bloquant).

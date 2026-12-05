@@ -2,21 +2,24 @@ import Link from "next/link";
 import { ArrowRight, CircleAlert } from "lucide-react";
 import { eur, formaterDate } from "@/lib/ged";
 import { dateDeReference, echeanceDeTache } from "@/lib/echeances";
-import type { Impaye } from "@/lib/impayes-proprietaire";
+import { impayesDeLaSelection, type Impaye } from "@/lib/impayes-proprietaire";
 
 /**
  * En tête de Finances, ce que les locataires doivent à ce jour (P-13, audit des écrans du 05/12/2026) : qui, quel
  * logement, combien, depuis quand — baux terminés compris. Le bloc suit le patrimoine et le bien choisis ; il ne dépend
- * pas du mois affiché, un retard ne se range pas dans un mois.
+ * pas du mois affiché, un retard ne se range pas dans un mois. Pour un patrimoine, chaque échéance revient au détenteur
+ * du lot à sa date, comme dans le tableau des loyers (contre-vérification de Codex du 05/12).
  */
-export function ImpayesFinances({ lecture, base, aujourdHui, lots }: {
+export function ImpayesFinances({ lecture, base, aujourdHui, lots, entite = null }: {
   /** lireImpayesProprietaire, lu avec les autres lectures de la page. */
   lecture: { impayes: Impaye[]; erreur: boolean }; base: string; aujourdHui: string;
-  /** Les lots du patrimoine ou du bien choisi ; null : tout le patrimoine. */
+  /** Les lots du bien choisi ; null : tous les biens. */
   lots: Set<string> | null;
+  /** Le patrimoine choisi, avec ses lots de l'année ; null : tout le patrimoine. */
+  entite?: { id: string; nom: string; lots: string[] } | null;
 }) {
-  const { impayes: tous, erreur } = lecture;
-  const impayes = lots ? tous.filter(i => i.lot_id !== null && lots.has(i.lot_id)) : tous;
+  const { erreur } = lecture;
+  const { impayes, aRattacher } = impayesDeLaSelection(lecture.impayes, { lots, entite });
   const total = impayes.reduce((n, i) => n + Math.round(i.reste * 100), 0) / 100;
   const reference = dateDeReference(aujourdHui);
   return <section id="impayes" aria-labelledby="titre-impayes" className="carte-rubrique space-y-2 p-4 sm:p-5">
@@ -25,7 +28,7 @@ export function ImpayesFinances({ lecture, base, aujourdHui, lots }: {
       {!erreur && impayes.length > 0 && <span className="montant text-base font-semibold">{eur(total)} en retard</span>}
     </div>
     {erreur ? <p role="alert" className="err">Impossible de vérifier les impayés. Rechargez la page.</p>
-      : impayes.length === 0 ? <p className="text-sm text-muted-foreground">Aucun loyer en retard{lots ? " pour cette sélection" : ""}. Les échéances du jour ne sont pas encore en retard.</p>
+      : impayes.length === 0 ? <p className="text-sm text-muted-foreground">Aucun loyer en retard{lots || entite ? " pour cette sélection" : ""}. Les échéances du jour ne sont pas encore en retard.</p>
       : <ul className="divide-y divide-border">{impayes.map(i => {
         const retard = echeanceDeTache(i.depuis, reference);
         return <li key={i.bail_id}>
@@ -44,5 +47,10 @@ export function ImpayesFinances({ lecture, base, aujourdHui, lots }: {
           </Link>
         </li>;
       })}</ul>}
+    {!erreur && entite && aRattacher.length > 0 && <div className="rounded-lg border p-3" role="status">
+      <p className="font-medium">Impayés à rattacher</p>
+      <p className="text-sm">Vérifiez la détention de ces lots à la date des échéances, c’est-à-dire qui en était propriétaire à cette date. Ces sommes sont exclues du total de {entite.nom}.</p>
+      <ul>{aRattacher.map(i => <li key={i.bail_id} className="text-sm">{i.locataire ?? "Locataire non renseigné"} · {i.lot_nom} · <span className="montant">{eur(i.reste)}</span></li>)}</ul>
+    </div>}
   </section>;
 }

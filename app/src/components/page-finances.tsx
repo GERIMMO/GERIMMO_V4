@@ -79,7 +79,9 @@ export async function PageFinances({ orgId, recherche }: {
     {entite && <p className="text-sm text-muted-foreground">Loyers attribuables à {entite.nom} à leur échéance. Le bilan présente seulement les opérations attribuables à ce patrimoine à leur date d’enregistrement.</p>}
     {perimetre && !livre.error && livre.lignes.some(e => e.date_imputation.startsWith(annee+"-") && e.categorie==="Taxe foncière" && !e.lot_id && !e.bien_id) && <p role="status" className="text-sm">Une taxe foncière du patrimoine reste à rattacher à un bien. Vérifiez le journal complet avant d’utiliser ce total.</p>}
     {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand », avant les montants du mois. */}
-    {!erreurPerimetre && <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} lots={perimetre} />}
+    {/* Un patrimoine choisi : chaque échéance revient au détenteur du lot à sa date (contre-vérification de Codex). */}
+    {!erreurPerimetre && <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null}
+      lots={bien ? new Set((lots ?? []).filter(l => l.bien_id === bien).map(l => l.id)) : null} />}
     {erreurPerimetre ? <p className="err" role="alert">{entiteId && !entite && !patrimoine.erreur ? "Ce patrimoine n’est pas disponible pour cette année. Choisissez une autre année ou « Tout mon patrimoine »." : "Impossible de lire le bien sélectionné. Rechargez la page ou choisissez un autre bien."}</p> : <>
     <NavigationFinances
       vide={!erreurPerimetre && !livre.error && totaux && !biens?.length && !lots?.length && !livre.lignes.length && !lignes.length ? <section className="carte-rubrique p-6 sm:p-8" aria-labelledby="titre-finances-neuves">

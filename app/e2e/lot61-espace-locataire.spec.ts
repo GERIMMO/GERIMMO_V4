@@ -145,8 +145,23 @@ for (const type of ["agence", "proprietaire_direct"] as const) {
       await ecran.goto(loyers);
       await expect(phrase).toHaveCount(1);
       await expect(phrase).toHaveAttribute("data-phrase-quittance", "disponible");
-      await expect(phrase).toContainText("Votre quittance apparaît dans l’historique après paiement intégral.");
       await expect(phrase).not.toContainText("doit compléter les informations");
+      const historique = ecran.getByRole("link", { name: "Voir l’historique des paiements", exact: true });
+      await expect(historique).toHaveAttribute("href", "#historique-loyers");
+      const info = ecran.getByRole("button", { name: "À propos de la quittance", exact: true });
+      const bulle = ecran.getByRole("dialog", { name: "À propos de la quittance", exact: true });
+      await expect(bulle).toBeHidden();
+      await info.focus();
+      await info.press("Enter");
+      await expect(bulle).toBeVisible();
+      await expect(bulle).toContainText("Votre quittance apparaît dans l’historique après paiement intégral.");
+      await expect(info).toHaveAttribute("aria-expanded", "true");
+      expect(await debordementHorizontal(ecran)).toBeLessThanOrEqual(1);
+      await ecran.keyboard.press("Escape");
+      await expect(bulle).toBeHidden();
+      await expect(info).toBeFocused();
+      await historique.click();
+      await expect(ecran).toHaveURL(/#historique-loyers$/);
       await ecran.context().close();
     } finally {
       await db.end();

@@ -27,6 +27,7 @@ import { ActionsRapidesIncident } from "@/components/actions-rapides-incident";
 import { chargerIncidentsVerifications } from "@/lib/incidents-verifications";
 import { ValeurVivante } from "@/components/valeur-vivante";
 import { LiensTableauDeBord } from "@/components/liens-tableau-de-bord";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import styles from "./accueil-proprietaire.module.css";
 
 export async function AccueilProprietaire({ supabase, orgId, prenom = null, userId, lectureSeule = false }: {
@@ -36,11 +37,12 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
 }) {
   const base = baseEspace(orgId, true);
   const aujourdHui = aujourdhuiParis();
+  const mois = aujourdHui.slice(0, 7);
   const [pilotage, lectureVerifications, lectureConsommations, echeances] = await Promise.all([
     chargerPilotageProprietaire(supabase, orgId, aujourdHui),
     chargerVerificationsProprietaire(supabase, orgId, { userId, portefeuille: null, avecPaliers: true }),
     chargerTachesConsommations(supabase, orgId, base, aujourdHui),
-    lireEcheancesMensuelles(supabase, orgId, aujourdHui.slice(0, 7)),
+    lireEcheancesMensuelles(supabase, orgId, mois),
   ]);
   const { erreurs, lectureLoyers, verifications } = lectureVerifications;
   const { actions, rappels } = verifications;
@@ -54,6 +56,11 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   const { patrimoine, reglages, diagnostics } = pilotage;
   const envoisOuverts = await lireEnvoisProposes(supabase);
   const loyersMois = echeances ? ventilerLoyersMensuels(echeances) : null;
+  const moisSansLoyer = loyersMois?.attendu === 0;
+  const arrieresConnus = rappels.dus.some(ligne => ligne.periode.slice(0, 7) < mois && ligne.date_echeance.slice(0, 10) < aujourdHui);
+  const encaissementsDuMois = pilotage.encaisse;
+  const afficherEncaissements = encaissementsDuMois !== null && (!moisSansLoyer || encaissementsDuMois > 0);
+  const hrefDetailLoyers = `${base}/loyers?detail=1#detail-total-loyers`;
   const pourcentage = loyersMois && loyersMois.attendu > 0 ? Math.min(100, Math.round((1 - loyersMois.resteDu / loyersMois.attendu) * 100)) : null;
   const nomsLots = new Map(patrimoine?.lots.map(lot => [lot.id, lot.nom]) ?? []);
   const contexteAction = (action: ActionDuJour) => action.source === "alerte" && typeof action.alerte.details?.lot_id === "string"
@@ -76,7 +83,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     })}</ul>
   </section>;
   const date = new Date(`${aujourdHui}T12:00:00Z`);
-  const nomMois = date.toLocaleDateString("fr-FR", { month: "long", timeZone: "Europe/Paris" });
+  const nomMois = date.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
   const candidats = patrimoine?.lotsSansBail.slice(0, 3) ?? [];
   const preparation = await Promise.all(candidats.map(async lot => {
     try {
@@ -132,11 +139,22 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     {!compteNeuf && <section className={styles.indicateurs} aria-label="Votre patrimoine en bref">
       <div className={styles.indicateur}>
         <span><Banknote size={22} aria-hidden="true"/>Loyers du mois</span>
-        <small>Échéances {deElide(nomMois)}</small>
-        {loyersMois && <MontantsDuLoyer montants={loyersMois} hrefDecompte={`${base}/loyers?detail=1#detail-total-loyers`} compact />}
-        {pourcentage !== null ? <div className={styles.progressionLoyer}><span role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{width:`${pourcentage}%`}}/></span><small>{pourcentage} %</small></div> : <small>{loyersMois ? "Aucun loyer attendu ce mois-ci" : "Montants indisponibles"}</small>}
-        <small>{pilotage.encaisse === null ? "Encaissements du mois indisponibles" : `${eur(pilotage.encaisse)} reçus en ${nomMois}, toutes échéances confondues`}</small>
-        <Link href={loyersMois?.attendu ? `${base}/loyers?detail=1#detail-total-loyers` : `${base}/loyers`} className="inline-flex min-h-11 items-center gap-2 text-sm underline">{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}<ArrowRight size={16} aria-hidden="true" /></Link>
+        {loyersMois === null ? <small>Montants indisponibles</small> : moisSansLoyer ? <>
+          <small>Aucun loyer attendu en {nomMois}.</small>
+          {arrieresConnus && <small>Des loyers de mois précédents restent à traiter.</small>}
+        </> : <>
+          <small>Échéances {deElide(nomMois)}</small>
+          <MontantsDuLoyer montants={loyersMois} hrefDecompte={hrefDetailLoyers} compact />
+          {pourcentage !== null && <div className={styles.progressionLoyer}><span role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{width:`${pourcentage}%`}}/></span><small>{pourcentage} %</small></div>}
+        </>}
+        {encaissementsDuMois === null ? <small>Encaissements du mois indisponibles</small>
+          : afficherEncaissements && <small>{eur(encaissementsDuMois)} reçus ce mois-ci</small>}
+        <div className="flex flex-wrap items-center gap-x-2">
+          <Link href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`} className="inline-flex min-h-11 items-center gap-2 text-sm underline">{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}<ArrowRight size={16} aria-hidden="true" /></Link>
+          {afficherEncaissements && <InfoContextuelle libelle="Comprendre les encaissements du mois">
+            Ce total comprend les règlements dont la date de paiement est dans le mois, même s’ils concernent une autre échéance.
+          </InfoContextuelle>}
+        </div>
       </div>
       <Link href={`${base}/parc`} className={styles.indicateur}>
         <span><Building2 size={18} aria-hidden="true" />Patrimoine</span>

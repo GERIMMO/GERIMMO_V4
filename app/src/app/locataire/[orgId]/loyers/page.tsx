@@ -2,6 +2,7 @@ import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges"
 import { MENTION_CAF_HISTORIQUE, resumeVersementsCaf, type partsVersements } from "@/lib/documents/modeles/quittance";
 import { disponibilitesQuittances, manquantsEmetteurQuittance } from "@/lib/quittance-conforme";
 import { TitreEcran } from "@/components/titre-ecran";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
 import { premierDuMoisSuivant } from "@/lib/echeances";
@@ -162,6 +163,7 @@ export default async function PagePaiementsLocataire(
   const recu = termeAffiche?.statut === "partiel" ? termeAffiche.quittance_id : null;
   const etatRecu = recu ? disponibilites[recu] : undefined;
   const recuAccessible = etatRecu === "disponible";
+  const aideQuittance = Boolean(termeAffiche && !etatRecu && promesseQuittance === "disponible");
   const contact = `/locataire/${orgId}/contact`;
   const dateLongue = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" })
     .replace(/^1(?:er)? /, "1ᵉʳ ");
@@ -245,7 +247,10 @@ export default async function PagePaiementsLocataire(
                     </div>
                   </div>
                 )}
-                <div className="mt-4 space-y-2 border-t border-border pt-3" data-phrase-quittance={promesseQuittance}>
+                <div
+                  className={aideQuittance && ibanBrut && !recu ? undefined : "mt-4 space-y-2 border-t border-border pt-3"}
+                  data-phrase-quittance={promesseQuittance}
+                >
                   {recu && <p className="text-base leading-5 font-semibold text-[var(--encre)]">Reçu de {eur(termeAffiche.montant_couvert)}</p>}
                   {recuAccessible ? (
                     <Link href={`/quittance/${recu}`} className={`${buttonVariants()} min-h-11`}>Ouvrir mon reçu</Link>
@@ -254,12 +259,10 @@ export default async function PagePaiementsLocataire(
                   ) : etatRecu === "en_preparation" ? (
                     <p className="text-sm text-muted-foreground">Votre {qui} doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu.</p>
                   ) : null}
-                  {!etatRecu && (
+                  {!etatRecu && !aideQuittance && (
                     <p className="text-sm text-muted-foreground">
                       {promesseQuittance === "en-preparation" ? (
                         <>Votre {qui} doit compléter les informations du document pour que la quittance soit disponible après paiement intégral.</>
-                      ) : promesseQuittance === "disponible" ? (
-                        "Votre quittance apparaît dans l’historique après paiement intégral."
                       ) : (
                         "Après paiement intégral, vérifiez si votre quittance apparaît dans l’historique."
                       )}
@@ -280,7 +283,7 @@ export default async function PagePaiementsLocataire(
               </>
             ) : solidariteIncertaine ? null : bailEnCours ? (
               <>
-                <p className="mt-2 text-sm text-success-soft-foreground">Tous vos loyers sont à jour. Rien à régler pour l’instant.</p>
+                <p className="mt-2 text-sm text-success-soft-foreground">Tous vos loyers sont à jour.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Prochaine échéance{" "}
                   {bail.jour_echeance != null
@@ -302,9 +305,16 @@ export default async function PagePaiementsLocataire(
             )}
             {depart === true && <p className="mt-2 text-sm text-muted-foreground">{FIN_ENGAGEMENT_EPOUX_PACS}</p>}
             {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
-              <Link href="#historique-loyers" className="lien-texte mt-2 inline-flex min-h-11 items-center">
-                Voir l’historique des paiements
-              </Link>
+              <div className="mt-2 flex flex-wrap items-center gap-x-1">
+                <Link href="#historique-loyers" className="lien-texte inline-flex min-h-11 items-center">
+                  Voir l’historique des paiements
+                </Link>
+                {aideQuittance && (
+                  <InfoContextuelle libelle="À propos de la quittance">
+                    Votre quittance apparaît dans l’historique après paiement intégral.
+                  </InfoContextuelle>
+                )}
+              </div>
             )}
           </section>
           <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
@@ -316,11 +326,16 @@ export default async function PagePaiementsLocataire(
             {/* La liste montre TOUS les mois de l'échéancier : dire seulement
                 « N émises » laissait croire à un compte tronqué. Et la mention
                 nomme ce qu'elle compte (24/09). */}
-            {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
-              <span className="mono-discret">
-                {nbQuittances} quittance{nbQuittances > 1 ? "s" : ""} sur {lignesLoyer.length} mois
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-x-1">
+              {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
+                <span className="mono-discret">
+                  {nbQuittances} quittance{nbQuittances > 1 ? "s" : ""} sur {lignesLoyer.length} mois
+                </span>
+              )}
+              <InfoContextuelle libelle="Conserver vos justificatifs">
+                {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier de location.
+              </InfoContextuelle>
+            </div>
           </div>
           {aEchoue(eEcheancier) ? (
             <LectureImpossible quoi="vos quittances" />
@@ -339,11 +354,11 @@ export default async function PagePaiementsLocataire(
                 const parts = partsDuTerme(l.quittance_id);
                 const contenu = (
                   <>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate font-medium capitalize">{moisLong(l.periode)}</b>
+                    <span className="min-w-0 grow basis-52">
+                      <b className="block font-medium capitalize">{moisLong(l.periode)}</b>
                       {/* Mois payé en partie : ce qui a été REÇU, pour que le
                           locataire y retrouve son virement (24/09). */}
-                      <span className="montant block text-[13px] text-muted-foreground">
+                      <span className="montant block whitespace-normal! text-[13px] text-muted-foreground">
                         {l.statut === "partiel"
                           ? `${eur(Number(l.montant_couvert))} reçus sur ${eur(Number(l.montant_du))}`
                           : eur(Number(l.montant_du))}
@@ -355,7 +370,7 @@ export default async function PagePaiementsLocataire(
                         </span>
                       )}
                     </span>
-                    <span className={`max-w-[55%] whitespace-normal text-right !text-sm ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}>
+                    <span className={`max-w-full whitespace-normal text-right !text-sm ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}>
                       {l.statut === "partiel" ? (l.date_echeance > jour ? "Paiement partiel · à venir" : "Paiement partiel")
                         : l.statut === "attendu" ? (l.date_echeance === jour ? "À régler aujourd’hui" : "À venir")
                           : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
@@ -365,7 +380,7 @@ export default async function PagePaiementsLocataire(
                 return (
                   <li key={`${l.periode}-${rang}`}>
                     {l.quittance_id && disponibilites[l.quittance_id] === "disponible" ? (
-                      <Link href={`/quittance/${l.quittance_id}`} className="rang -mx-4 gap-2 text-sm">
+                      <Link href={`/quittance/${l.quittance_id}`} className="rang -mx-4 flex-wrap gap-2 text-sm">
                         {contenu}
                         {/* Sur téléphone, un mot reste (25/09, D45) : le chevron
                             seul, 12 px, ne disait pas que la ligne s'ouvre. Le
@@ -403,10 +418,6 @@ export default async function PagePaiementsLocataire(
               votre {qui}.
             </p>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">
-            {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier
-            de location.
-          </p>
           {/* Mêmes motifs bloquants que sur la page d'attestation. */}
           {(() => {
             const dernier = echeancesNonSoldees.at(-1);
@@ -444,12 +455,21 @@ export default async function PagePaiementsLocataire(
 
       {bail && (
         <section className="loc-carte" aria-labelledby="charges-paiements">
-          <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {forfait
-              ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
-              : `Provision de ${eur(bail.charges ?? 0)} par mois. Votre ${qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.`}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-1">
+            <div>
+              <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {forfait
+                  ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
+                  : `Provision de ${eur(bail.charges ?? 0)} par mois.`}
+              </p>
+            </div>
+            {!forfait && (
+              <InfoContextuelle libelle="Comprendre la provision de charges">
+                Votre {qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.
+              </InfoContextuelle>
+            )}
+          </div>
         </section>
       )}
 

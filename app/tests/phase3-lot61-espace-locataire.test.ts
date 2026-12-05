@@ -204,7 +204,8 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
       banc.donnees = { mon_echeancier_locataire: [attendu], mon_bail_locataire: [bail] };
       const html = await rendre(PageLoyers);
       expect(html).toContain('data-phrase-quittance="disponible"');
-      expect(texteDe(html)).toContain("Votre quittance apparaît dans l’historique après paiement intégral.");
+      expect(html).toMatch(/<button[^>]+aria-label="À propos de la quittance"[^>]+aria-expanded="false"|<button[^>]+aria-expanded="false"[^>]+aria-label="À propos de la quittance"/);
+      expect(texteDe(html)).not.toContain("Votre quittance apparaît dans l’historique après paiement intégral.");
     }
   });
   for (const illisible of [null, "erreur"] as const) {
@@ -295,6 +296,7 @@ describe("Mes paiements : historique et dette", () => {
     };
     const html = await rendre(PageLoyers);
     expect(texteDe(carteSituation(html))).toContain("Tous vos loyers sont à jour");
+    expect(texteDe(carteSituation(html))).not.toContain("Rien à régler pour l’instant");
     expect(html).not.toContain(`href="/attestation-loyer/${ORG}"`);
   });
 

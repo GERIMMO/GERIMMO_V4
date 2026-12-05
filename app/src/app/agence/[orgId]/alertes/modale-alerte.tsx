@@ -52,8 +52,9 @@ export function nomAssignation(
 // des collaborateurs) : « Confier à » ne lui offrait que « Toute l’agence », qu'il lisait comme « confier à une
 // agence » (photo du dirigeant, 04/12), et le surtitre lui disait « confiée à » sa propre adresse.
 // Le formulaire de création suit déjà cette règle (`membres.length === 1`).
-export function confierPossible(membres: Membre[]): boolean {
-  return membres.length > 1;
+// Une alerte informative ne se confie pas (branche de Codex, 05/12).
+export function confierPossible(membres: Membre[], alerte: Pick<AlerteRang, "criticite">): boolean {
+  return membres.length > 1 && alerte.criticite !== "informative";
 }
 
 // Modale de traitement (maquette « Traiter l'alerte ») : tête colorée par la
@@ -124,6 +125,7 @@ export function ModaleAlerte({
     ? alerte.escalades.length
     : 0;
   const geste = gesteAlerte(alerte, orgId, racine);
+  const niveau = CRITICITES[alerte.criticite] ?? alerte.criticite;
   // Quand l'alerte se referme seule, la clore à la main est l'exception : le
   // bloc reste accessible mais replié, pour qu'on ne le prenne pas pour la
   // marche à suivre. Sans geste connu, il est la marche à suivre — donc ouvert.
@@ -134,7 +136,7 @@ export function ModaleAlerte({
   return (
     <Modale
       titre={alerte.titre}
-      surtitre={`${CRITICITES[alerte.criticite] ?? alerte.criticite}${confierPossible(membres) ? ` · confiée à ${nomAssignation(alerte, membres)}` : ""}`}
+      surtitre={membres.length > 1 ? `${niveau} · confiée à ${nomAssignation(alerte, membres)}` : niveau}
       variante={alerte.criticite === "critique" ? "critique" : "encre"}
       fermer={fermer}
     >
@@ -165,7 +167,7 @@ export function ModaleAlerte({
         </div>
       )}
 
-      {alerte.criticite !== "informative" && confierPossible(membres) && (
+      {confierPossible(membres, alerte) && (
         <form data-saisie-confirmee action={actionConfier} className="space-y-1.5">
           <label htmlFor="confier-vers" className="libelle-champ">
             Confier à

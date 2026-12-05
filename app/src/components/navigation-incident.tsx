@@ -1,11 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 
 export type Rubrique = "suivi" | "devis" | "echanges" | "historique";
 export type ActionIncident = {
   titre: string; cible: string; responsable: string; priorite: number;
   etat?: string; echeance?: string;
+  attenteReponseArtisan?: boolean; aide?: string;
 };
 const rubriques: { id: Rubrique; titre: string }[] = [
   { id: "suivi", titre: "Suivi" }, { id: "devis", titre: "Devis et facture" },
@@ -83,9 +85,19 @@ export function NavigationIncident() {
         <h3 className="font-heading text-lg">Ce qu’il vous reste à faire</h3>
         <span className="text-sm text-muted-foreground">{etat === "clos" ? "Clôturé" : action.etat ?? ({ declare: "Signalé", rouvert: "À reprendre", qualifie: "À organiser", affecte: "Artisan sollicité", en_cours: "Intervention en cours", termine: "Intervention réalisée" }[etat] ?? "Suivi à vérifier")}</span>
       </div>
-      <a href={`#${action.cible}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">{action.titre} →</a>
+      {action.attenteReponseArtisan ? (
+        <p className="mt-3 text-sm font-medium">En attente de la réponse de l’artisan</p>
+      ) : (
+        <a href={`#${action.cible}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">{action.titre} →</a>
+      )}
       <p className="mt-2 text-sm text-muted-foreground">Responsable : {action.responsable}{action.echeance && <> · {action.echeance}</>}</p>
-      {secondaire && <a href={`#${secondaire.cible}`} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{secondaire.titre} →</a>}
+      {(action.attenteReponseArtisan || secondaire) && <div className="mt-1 flex flex-wrap gap-x-4">
+        {action.attenteReponseArtisan && <div className="flex flex-wrap items-center gap-x-1">
+          <a href={`#${action.cible}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{action.titre} →</a>
+          {action.aide && <InfoContextuelle libelle="Comprendre le suivi de cet incident">{action.aide}</InfoContextuelle>}
+        </div>}
+        {secondaire && <a href={`#${secondaire.cible}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{secondaire.titre} →</a>}
+      </div>}
     </section>
     <nav aria-label="Rubriques de l’incident" className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/40 p-1 sm:grid-cols-4">
       {rubriques.map(r => <a key={r.id} href={`#incident-${r.id}`} aria-current={vue === r.id ? "page" : undefined}

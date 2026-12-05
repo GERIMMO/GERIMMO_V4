@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -71,7 +72,13 @@ export default async function Couverture({ searchParams }: { searchParams: Promi
   const ligneCourante = lignes.find(c => c.commune_code === commune);
   const lienPage = (numero: number) => `/admin/couverture?${new URLSearchParams({ departement, metier, artisan: recherche, page: String(numero), ...(commune ? { commune } : {}) })}#recherche-artisan`;
   return <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-7">
-    <div className="entete-page"><div><TitreEcran rubrique="territoire">Réseau d’artisans</TitreEcran><p className="mesure-lecture mt-2 text-sm text-[var(--texte-secondaire)]">La gestion immobilière est disponible partout en France. Chaque artisan choisit sa zone d’intervention et ses métiers ; il est proposé aux propriétaires dès que Gerimmo a validé son inscription et que son profil est public. Cet écran montre la couverture qui en résulte.</p></div><Link href="/admin/artisans" className="btn-secondaire">Artisans à valider</Link></div>
+    <div className="entete-page">
+      <div className="flex flex-wrap items-center gap-x-1">
+        <TitreEcran rubrique="territoire">Réseau d’artisans</TitreEcran>
+        <InfoContextuelle libelle="Comprendre la couverture du réseau">Chaque artisan choisit sa zone et ses métiers. Sa présence dans le réseau dépend de la validation de son inscription et de la visibilité de son profil. La gestion immobilière est disponible partout en France.</InfoContextuelle>
+      </div>
+      <Link href="/admin/artisans" className="btn-secondaire">Artisans à valider</Link>
+    </div>
     <div className="rounded-[var(--rayon-bouton)] border border-[var(--filet)] bg-[var(--filet-leger)] p-4 text-sm">Aucune ouverture n’est à décider : depuis le 23/10/2026, la zone et les métiers déclarés par l’artisan suffisent. Pour écarter un artisan du réseau, suspendez la validation de son inscription depuis sa fiche.</div>
     <section id="interets-nationaux" className="loc-carte scroll-mt-24 space-y-3"><div className="entete-carte"><h2>Où le réseau est attendu</h2><span className="puce puce-encre">Toute la France</span></div><p className="text-sm text-muted-foreground">Les intérêts exprimés, regroupés par commune et métier, du plus demandé au moins demandé. Ce sont des besoins à étudier pour le recrutement, pas des interventions à envoyer.</p>
       {demandeNationale.error ? <p role="alert" className="err">Les intérêts nationaux sont indisponibles. Rechargez la page.</p> : !interetsNationaux.length ? <p className="text-sm">{pageInterets === 1 ? "Aucun intérêt enregistré pour le moment." : "Aucun autre résultat sur cette page."}</p> : <ul className="space-y-3">{interetsNationaux.map(i => <li key={`${i.commune_code}-${i.metier}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--filet)] py-2 text-sm"><div><b>{i.commune_nom} ({i.departement}) · {METIERS_ARTISAN[i.metier]}</b><p className="text-xs text-muted-foreground">{i.interets} intérêt{Number(i.interets)>1 ? "s" : ""} · {i.biens_interesses} bien{Number(i.biens_interesses)>1 ? "s" : ""} · dernier signalement le {new Date(i.dernier_interet).toLocaleDateString("fr-FR")}</p></div><Link href={`/admin/couverture?departement=${i.departement}&metier=${i.metier}&commune=${i.commune_code}#artisans-commune`} className="btn-secondaire">Étudier cette commune<span className="sr-only"> · {i.commune_nom} · {METIERS_ARTISAN[i.metier]}</span></Link></li>)}</ul>}

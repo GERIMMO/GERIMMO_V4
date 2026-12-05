@@ -53,6 +53,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
   const idType = useId();
   const idEmise = useId();
   const idExpire = useId();
+  const idAideDate = useId();
   const idFichier = useId();
 
   const dateExigee = type !== "certification";
@@ -65,7 +66,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
     <Carte id="deposer" className={styles.depot}>
       <div className={styles.enteteDepot}><span className={styles.icone}><FileUp size={21} aria-hidden/></span><div><h2>Déposer une attestation</h2><p>Choisissez votre document et renseignez sa validité.</p></div><Link href="/artisan/attestations">Annuler</Link></div>
       <form data-saisie-confirmee action={action} className="space-y-4">
-        <div data-type-piece className="space-y-1.5">
+        <div className="space-y-1.5">
           <label htmlFor={idType} className={CLASSE_LIBELLE}>
             Quelle attestation
           </label>
@@ -87,7 +88,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
           </p>
         </div>
 
-        <div data-dates-piece className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3">
           <div className="min-w-[9rem] flex-1 space-y-1.5">
             <label htmlFor={idEmise} className={CLASSE_LIBELLE}>
               Émise le{" "}
@@ -112,17 +113,17 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
               type="date"
               min={aujourdhui}
               required={dateExigee}
+              aria-describedby={dateExigee ? idAideDate : undefined}
               defaultValue={etat.valeurs?.expire_le}
               className={CLASSE_CHAMP}
             />
           </div>
+          {dateExigee && (
+            <p id={idAideDate} className={`w-full ${CLASSE_AIDE}`}>
+              La date « Valable jusqu’au » fait foi quand une personne recherche un artisan.
+            </p>
+          )}
         </div>
-        {dateExigee && (
-          <p data-aide-date className={`-mt-2 ${CLASSE_AIDE}`}>
-            C&apos;est cette date qui fait foi : elle est lue à l&apos;instant où une
-            personne cherche un artisan.
-          </p>
-        )}
 
         <div data-fichier-piece className="space-y-1.5">
           <label htmlFor={idFichier} className={CLASSE_LIBELLE}>

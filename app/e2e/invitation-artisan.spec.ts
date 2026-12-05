@@ -232,6 +232,9 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
     )).rows.map((r) => r.origine_reseau)).toEqual(["carnet"]);
     await expect(prochaineAction).toContainText("Devis attendu");
     await expect(prochaineAction).toContainText("Responsable : Artisan sollicité");
+    await expect(prochaineAction.getByText("En attente de la réponse de l’artisan", { exact: true })).toBeVisible();
+    await expect(prochaineAction.getByRole("link", { name: /En attente de la réponse/ })).toHaveCount(0);
+    await expect(prochaineAction.getByRole("link", { name: /^Suivre les demandes de devis/ })).toBeVisible();
     await p.screenshot({ path: info.outputPath("6-proprietaire-sollicitation.png"), fullPage: true });
   } finally {
     await proprietaire.close();

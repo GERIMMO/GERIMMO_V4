@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { OrienterDemande } from "./orienter-demande";
 import { TitreEcran } from "@/components/titre-ecran";
 import { formaterDateHeure } from "@/lib/ged";
@@ -45,8 +46,10 @@ export default async function PageDevisAdmin() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
       <div className="entete-page">
-        <div><TitreEcran rubrique="messages">Demandes de contact</TitreEcran>
-        <p className="mt-2 text-muted-foreground">Les messages reçus depuis le formulaire de contact du site : questions, demandes de renseignements, exercice de droits sur les données, et les demandes de rappel laissées sur l’accueil, les outils et les articles. Les devis d’intervention des artisans se trouvent dans les dossiers d’incident.</p></div>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <TitreEcran rubrique="messages">Demandes de contact</TitreEcran>
+          <InfoContextuelle libelle="Quelles demandes arrivent ici ?">Les messages du formulaire public peuvent concerner une question, une demande de rappel ou un droit sur les données. Les devis des artisans se trouvent dans les dossiers d’incident.</InfoContextuelle>
+        </div>
         {/* « 0 en attente / 0 » se lisait comme une fraction (24/09). */}
         <span className={`puce ${enAttente.length > 0 ? "puce-prep" : "puce-grise"}`}>
           {demandes.length === 0

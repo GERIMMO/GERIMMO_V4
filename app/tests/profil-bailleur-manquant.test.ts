@@ -27,7 +27,7 @@ vi.mock("@/app/agence/[orgId]/parc/nouveau/formulaire-avec-brouillon", () => ({
 }));
 import PageParc from "@/app/agence/[orgId]/parc/page";
 import PageNouveauBien from "@/app/agence/[orgId]/parc/nouveau/page";
-import { FormulaireInscription } from "@/app/inscription/formulaire-inscription";
+import PageInscription from "@/app/inscription/page";
 
 describe("ce qui manque pour désigner le propriétaire comme bailleur", () => {
   const complet = { address_line1: "12 rue des Lilas", postal_code: "75011", city: "Paris", email_contact: "a@exemple.fr" };
@@ -292,7 +292,7 @@ describe("« Créer un lot » (D29 B) : la porte devant le formulaire", () => {
 
 describe("l'inscription du propriétaire (D29 B)", () => {
   it("diffère les coordonnées à la création du bien sans retirer le contrôle du profil bailleur", async () => {
-    const inscription = renderToStaticMarkup(createElement(FormulaireInscription, { dureeEssai: "deux mois", codeParrain: "ABCD1234" }));
+    const inscription = renderToStaticMarkup(await PageInscription({ searchParams: Promise.resolve({ parrain: "ABCD1234" }), params: Promise.resolve({}) }));
     const champ = (nom: string) => inscription.match(/<input\b[^>]*>/g)?.find(tag => tag.includes(`name="${nom}"`));
     expect(champ("nom")).toContain('required=""');
     expect(champ("email")).toContain('required=""');
@@ -300,7 +300,7 @@ describe("l'inscription du propriétaire (D29 B)", () => {
     expect(inscription).toContain('name="qualite"');
     expect(inscription).toContain('value="ABCD1234"');
     expect(inscription).toContain('href="/conditions"');
-    expect(inscription).toContain("sans carte et sans abonnement automatique");
+    expect(inscription).toContain("sans carte ni abonnement automatique");
     expect(inscription).not.toMatch(/name="(?:adresse|code_postal|ville|telephone)"/);
     acces("proprietaire_direct", { organizations: OK({ ...COMPLET, address_line1: null }) });
     const avantPremierBien = await rendreNouveau();

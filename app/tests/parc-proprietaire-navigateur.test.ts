@@ -69,9 +69,14 @@ describe.skipIf(!chrome)("Parc propriétaire : trouver le bon dossier sans fenê
     expect(await recherche.inputValue()).toBe("");
     expect(await page.getByRole("navigation", { name: "Vos biens" }).getByRole("link").count()).toBe(3);
   });
+  it("nomme le mois et l’année des loyers même quand aucun n’est attendu", async () => {
+    await page.goto("http://localhost/espace/fictif/parc?sans-loyer");
+    await page.getByText("Loyers de novembre 2026", { exact: true }).waitFor();
+    await page.getByText("Aucun loyer attendu en novembre 2026.", { exact: true }).waitFor();
+  });
   it("ne remplace pas un montant indisponible par zéro", async () => {
     await page.goto("http://localhost/espace/fictif/parc?illisible");
     await page.getByText("Montants indisponibles", { exact: true }).waitFor();
-    expect(await page.getByText("Aucun loyer attendu ce mois-ci", { exact: true }).count()).toBe(0);
+    expect(await page.getByText(/^Aucun loyer attendu en /).count()).toBe(0);
   });
 });

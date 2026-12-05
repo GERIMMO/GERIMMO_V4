@@ -104,13 +104,6 @@ export default async function PageNouvelIncident(
         <div className="entete-page">
           <TitreEcran rubrique="incidents">Déclarer un incident</TitreEcran>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {/* Les mots du propriétaire, pas ceux du gestionnaire d'agence
-              (25/09, D06) : il saisit lui-même, après l'appel de son locataire. */}
-          {estProprietaire
-            ? "Décrivez le problème. Le locataire du bail concerné pourra le suivre depuis son espace."
-            : "Ouvert par le gestionnaire, par exemple après un appel du locataire. Le locataire du bail concerné suivra l'incident depuis son espace."}
-        </p>
       </div>
 
       <div className="incident-creation-grille grid gap-6 lg:grid-cols-[1fr_320px]">

@@ -4,18 +4,23 @@
 .page { display:flex; flex-direction:column; gap:14px; width:100%; color:var(--encre); }
 :global(.espace-proprietaire) :global(.coquille-corps) > .page { padding:16px 18px 40px; }
 
-/* --- Chiffres clés : trois cartes-liens ----------------------------------------------------------------------------- */
-.indicateurs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.indicateur { position:relative; display:flex; flex-direction:column; justify-content:flex-start; align-items:flex-start; gap:2px; min-width:0; min-height:98px; padding:16px 40px 14px 62px; border:1px solid var(--filet); border-radius:var(--rayon-carte); background:var(--carte); box-shadow:var(--ombre-1); transition:transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
-.indicateur:hover { transform:translateY(-2px); border-color:color-mix(in srgb, var(--marque) 28%, var(--filet)); box-shadow:var(--ombre-2); }
+/* --- Chiffres clés : loyers et aperçu du parc ---------------------------------------------------------------------- */
+.indicateurs { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); align-items:start; gap:12px; }
+.indicateur,.apercuPatrimoine { position:relative; min-width:0; border:1px solid var(--filet); border-radius:var(--rayon-carte); background:var(--carte); box-shadow:var(--ombre-1); }
+.indicateur { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:16px 24px 14px 62px; }
 .indicateur > span { color:var(--texte-secondaire); font-size:1rem; line-height:1.4; }
-.indicateur > span > svg { position:absolute; top:13px; left:14px; width:34px; height:34px; padding:8px; border-radius:50%; background:var(--or-clair); color:var(--prestige-champagne-texte); }
-.indicateur > strong,.montantLoyer > strong { color:var(--encre); font-family:var(--font-titres), system-ui, sans-serif; font-size:26px; font-weight:600; font-variant-numeric:lining-nums tabular-nums; line-height:1.15; letter-spacing:-.03em; overflow-wrap:anywhere; }
-.indicateur > strong > em { font-size:17px; font-style:normal; letter-spacing:-.025em; }
 .indicateur small { color:var(--texte-secondaire); font-size:1rem; line-height:1.45; }
+.indicateur > span > svg,.lignePatrimoine dt > svg { width:34px; height:34px; padding:8px; border-radius:50%; background:var(--or-clair); color:var(--prestige-champagne-texte); }
+.indicateur > span > svg { position:absolute; top:13px; left:14px; }
+.apercuPatrimoine { display:block; padding:7px 38px 7px 14px; transition:box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
+.apercuPatrimoine:hover { border-color:color-mix(in srgb, var(--marque) 28%, var(--filet)); box-shadow:var(--ombre-2); }
+.lignePatrimoine { position:relative; padding:8px 0 8px 46px; }
+.lignePatrimoine + .lignePatrimoine { border-top:1px solid var(--filet); }
+.lignePatrimoine dt { color:var(--encre); font-weight:600; }
+.lignePatrimoine dt > svg { position:absolute; top:10px; left:0; }
+.lignePatrimoine dd { display:flex; flex-wrap:wrap; gap:0 6px; color:var(--texte-secondaire); font-size:1rem; font-variant-numeric:tabular-nums; line-height:1.45; overflow-wrap:anywhere; }
+.lignePatrimoine strong { color:var(--encre); }
 .flecheIndicateur { position:absolute; top:14px; right:14px; width:16px; height:16px; color:var(--texte-secondaire); }
-.montantLoyer { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 7px; min-width:0; }
-.montantLoyer em { font-size:1rem; font-style:normal; color:var(--texte-secondaire); }
 .progressionLoyer { display:flex; align-items:center; gap:10px; width:100%; }
 .progressionLoyer > span { display:block; flex:1; height:4px; overflow:hidden; border-radius:999px; background:var(--filet-leger); }
 .progressionLoyer i { display:block; height:100%; background:var(--prestige-champagne); border-radius:inherit; }
@@ -107,18 +112,12 @@
 
 @media(max-width:1200px) { .grille { grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr); } }
 @media(max-width:1000px) { .actionsRapides { grid-template-columns:repeat(3,minmax(0,1fr)); } .grille { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:900px) { .indicateurs { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:600px) {
   .page { gap:12px; }
   :global(.espace-proprietaire) :global(.coquille-corps) > .page { padding:14px 12px 32px; }
-  .indicateurs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .indicateur { min-height:90px; padding:10px 12px; }
-  .indicateur:first-child { grid-column:1/-1; min-height:96px; padding:10px 34px 10px 58px; }
-  .indicateur > span { display:flex; align-items:center; gap:6px; padding-right:18px; font-size:1rem; }
-  .indicateur > span > svg { position:static; width:26px; height:26px; padding:5px; }
-  .indicateur:first-child > span > svg { position:absolute; top:14px; left:14px; width:32px; height:32px; padding:7px; }
-  .indicateur > strong { font-size:23px; }
-  .indicateur > strong > em { font-size:16px; }
-  .montantLoyer > strong { font-size:26px; }
+  .indicateurs { gap:8px; }
+  .indicateur { padding:10px 14px 10px 58px; }
   .actionsRapides { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .actionsRapides > :is(a,button) { padding:8px 10px; }
   .actionsRapides > :is(a,button):last-child { grid-column:1/-1; }
@@ -129,13 +128,10 @@
   .rang { gap:10px; }
   .demarrage :global(.loc-carte) { padding:16px; }
 }
-@media (601px <= width <= 1050px), (max-width:330px) {
-  .indicateur > dl { grid-template-columns:minmax(0,1fr); }
-}
 @media (max-width:330px) {
-  .indicateurs,.actionsRapides { grid-template-columns:minmax(0,1fr); }
+  .indicateur > dl { grid-template-columns:minmax(0,1fr); }
+  .actionsRapides { grid-template-columns:minmax(0,1fr); }
 }
 @media (prefers-reduced-motion:reduce) {
-  .indicateur,.actionsRapides > :is(a,button) { transition:none; }
-  .indicateur:hover { transform:none; }
+  .apercuPatrimoine,.actionsRapides > :is(a,button) { transition:none; }
 }

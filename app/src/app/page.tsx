@@ -18,6 +18,7 @@ import { DonneesStructurees } from "@/components/donnees-structurees";
 import { organisation, questionsFrequentes, siteWeb } from "@/lib/donnees-structurees";
 import { adresseCanonique } from "@/lib/site";
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 
 export const revalidate = 3600;
 export function generateMetadata() {
@@ -137,9 +138,18 @@ export default async function PageVitrine() {
               { Icone: KeyRound, titre: "Propriétaires bailleurs", texte: "Pilotez vos locations en direct, seul ou en indivision. Vos documents et vos loyers restent reliés à chaque bien.", lien: "/inscription", action: "Créer mon compte" },
               { Icone: House, titre: "Locataires", texte: "Consultez vos quittances et votre bail signé, déposez votre assurance et suivez vos demandes depuis votre téléphone.", lien: "/connexion", action: "Accéder à mon espace" },
               { Icone: Wrench, titre: "Artisans", texte: "Retrouvez les demandes qui vous sont confiées, préparez vos devis et suivez vos rendez-vous et interventions.", lien: "/artisan/inscription", action: "Rejoindre le réseau" },
-            ].map(({ Icone, titre, texte, lien, action }) => <article key={titre} className="public-espace"><span className="public-icone"><Icone size={24} aria-hidden /></span><h3>{titre}</h3><p>{texte}</p><Link href={lien} className="public-lien">{action}<ArrowUpRight size={16} aria-hidden /></Link></article>)}
+            ].map(({ Icone, titre, texte, lien, action }) => <article key={titre} className="public-espace">
+              <span className="public-icone"><Icone size={24} aria-hidden /></span>
+              <h3>{titre}</h3><p>{texte}</p>
+              <div className="mt-auto flex flex-wrap items-center gap-x-1 pt-2">
+                <Link href={lien} className="public-lien mt-0! pt-0!">{action}<ArrowUpRight size={16} aria-hidden /></Link>
+                {lien === "/artisan/inscription" && <InfoContextuelle libelle="Comment rejoindre le réseau d’artisans">
+                  Chaque artisan choisit sa zone et ses métiers, puis Gerimmo vérifie son inscription.
+                </InfoContextuelle>}
+              </div>
+            </article>)}
           </div>
-          <p className="public-note public-reseau-note">Le réseau d’artisans grandit avec ses inscrits : chaque artisan choisit sa zone et ses métiers, puis Gerimmo vérifie son inscription. La gestion locative reste accessible partout en France, indépendamment de ce réseau.</p>
+          <p className="public-note public-reseau-note">La gestion locative reste accessible partout en France. Le réseau d’artisans grandit avec ses inscrits et dépend de la zone et du métier.</p>
           {/* La liste d'attente des agences (20/10/2026) : les agences sont hors du site public depuis le 13/10 ; celles qui
               arrivent ici trouvent le chemin de /agences. En fin de la section des espaces (même bloc que « trois temps »
               dans la section précédente), pour ne pas rompre l'alternance des fonds. Pas de prix, pas de date. */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { useFormStatus } from "react-dom";
@@ -125,7 +126,13 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
       </div>
       {semaineType && (semaineType.length > 0 ? (
         <div className="space-y-2" data-preremplissage>
-          <button type="button" className={CLASSE_BOUTON_SOBRE} onClick={preremplir}>Préremplir avec ma semaine type</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className={CLASSE_BOUTON_SOBRE} onClick={preremplir}>Préremplir avec ma semaine type</button>
+            <InfoContextuelle libelle="Comment sont préremplis les créneaux ?">
+              Les propositions utilisent vos horaires habituels et tiennent compte de vos absences.
+              Vous pouvez les modifier avant l’envoi.
+            </InfoContextuelle>
+          </div>
           {preremplis !== null && (
             <p role="status" className="text-[0.9375rem] text-[var(--texte-secondaire)]">
               {preremplis >= 3

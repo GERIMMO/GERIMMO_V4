@@ -417,9 +417,6 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         <h1 className="mt-1">
           Bonjour{personne?.prenom ? ` ${personne.prenom}` : ""},
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Vos prochaines actions, puis le suivi de votre logement et de vos paiements.
-        </p>
         {!priorite && !aUnRendezVousConfirme && <div className="mt-3 flex flex-wrap gap-2">{documents}{contact}</div>}
       </div>
       {priorite && (
@@ -679,7 +676,6 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
                 <p className="mt-1.5 font-heading text-xl text-[var(--encre)]">
                   Aucune demande en cours
                 </p>
-                <span className="loc-tag vert mt-2.5">✓ Aucun incident en cours</span>
               </>
             ) : (
               <>

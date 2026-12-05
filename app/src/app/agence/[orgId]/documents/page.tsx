@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { titreDocumentProprietaire, presentationDocumentProprietaire } from "./presentation-proprietaire";
 import { lireParIdentifiants } from "@/lib/lectures-fiscales";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
@@ -428,10 +429,6 @@ export default async function PageDocuments(
             )}
           </div>
         </div>
-        {!estProprietaire && <p className="text-sm text-muted-foreground">
-          Baux, diagnostics, quittances et justificatifs de vos lots, au même
-          endroit.
-        </p>}
       </div>
 
       {estProprietaire && <NavigationBiens biens={biens ?? []} selection={recherche.bien} chemin={`${base}/documents`} />}
@@ -444,16 +441,12 @@ export default async function PageDocuments(
       {parcVide ? (
         <div className="vide-guide" data-ton="bleu">
           <p className="titre">Aucun document pour l&apos;instant</p>
-          <p className="explication">
-            Baux, diagnostics et justificatifs déposés ailleurs dans
-            l&apos;application se retrouvent ici tout seuls. Vous pouvez aussi
-            en déposer un directement.
-          </p>
-          <span className="geste">
-            <Link href={lien("depot")} className="btn-or">
-              + Déposer un document
-            </Link>
-          </span>
+          <div className="geste flex flex-wrap items-center justify-center gap-x-1">
+            <Link href={lien("depot")} className="btn-or">+ Déposer un document</Link>
+            <InfoContextuelle libelle="Quels documents seront affichés ?">
+              Les baux, diagnostics et justificatifs déposés ailleurs dans Gerimmo apparaissent aussi ici.
+            </InfoContextuelle>
+          </div>
         </div>
       ) : (
         <>

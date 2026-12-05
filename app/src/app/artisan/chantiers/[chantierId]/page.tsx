@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ParcoursChantier } from "./parcours-chantier";
 import { etapeChantier } from "./etape-chantier";
 import styles from "./parcours-chantier.module.css";
@@ -35,7 +36,12 @@ export default async function Page({params}:{params:Promise<{chantierId:string}>
  <p className={CORPS}>{d.entreprise?.nom}</p>
  <p className={CORPS}>{d.entreprise?.adresse?.trim() || "Adresse absente de cette version"}</p>
  <Link className={LIEN} href="/artisan/entreprise#entreprise-devis">Compléter mes coordonnées</Link>
- <p className={CLASSE_DETAIL}>Coordonnées modifiées ? Choisissez « Actualiser mes coordonnées sur le devis » dans les autres actions. Les prestations, montants et dates sont conservés.</p>
+ <div className="flex items-center gap-2">
+  <p className={CLASSE_DETAIL}>Coordonnées modifiées ? Choisissez « Actualiser mes coordonnées sur le devis » dans les autres actions.</p>
+  <InfoContextuelle libelle="Que vais-je conserver en actualisant mes coordonnées ?">
+    Les prestations, montants et dates du devis sont conservés.
+  </InfoContextuelle>
+ </div>
 
  </div><p>Relisez cette version avant de générer son PDF.</p><FormulairePrive {...commun} action="valider_devis" libelle="Valider cette version et générer le PDF"><input type="hidden" name="devis_id" value={d.id}/></FormulairePrive></>}</>);
  const accord = (<>{d?.statut==="valide"&&<><FormulairePrive {...commun} action="decision" libelle="Enregistrer l’accord du client"><input type="hidden" name="devis_id" value={d.id}/><input type="hidden" name="decision" value="accepte"/><Champ label="Date de l’accord client" name="date" type="date" required defaultValue={aujourdHui} max={aujourdHui}/><Texte label="Comment le client a donné son accord" name="motif"/><Piece label="Preuve datée de l’accord client (PDF ou photo)"/></FormulairePrive></>}</>);

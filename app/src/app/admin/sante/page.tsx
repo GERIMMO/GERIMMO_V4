@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { lireSuccesTraitements, ReperesTraitement } from "./suivi-traitements";
 import styles from "../console-direction.module.css";
 import TraitementsDurables from "./traitements-durables";
@@ -162,9 +163,6 @@ export default async function PageSante() {
       <div className="entete-page mb-6">
         <div className="min-w-0 flex-[1_1_20rem]">
           <TitreEcran rubrique="sante">Santé et connexions</TitreEcran>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Vérifiez les points à traiter, puis ouvrez le contrôle concerné.
-          </p>
         </div>
       </div>
       <BandeauAlerteQuotidienne suivi={suivreAlerteQuotidienne(passagesRelais)} />
@@ -178,10 +176,17 @@ export default async function PageSante() {
       <TraitementsDurables />
 
       {/* ── Configuration ─────────────────────────────────────────────── */}
-      <ConsoleSection id="connexions" titre="Connexions des services" description="Présence des réglages nécessaires aux services." icone="sante" ton={nbManque + nbAttention ? "ambre" : "vert"} statut={nbManque+nbAttention ? `${nbManque+nbAttention} à vérifier` : "Réglages présents"}>
+      <ConsoleSection
+        id="connexions"
+        titre="Connexions des services"
+        description="Ce contrôle vérifie la présence des réglages. Il ne teste pas un paiement, un e-mail ou une signature chez le prestataire."
+        icone="sante"
+        ton={nbManque + nbAttention ? "ambre" : "vert"}
+        statut={nbManque + nbAttention ? `${nbManque + nbAttention} à vérifier` : "Réglages présents"}
+      >
         <div className="entete-carte mb-3">
-
           <span className="text-sm text-muted-foreground">{configuration.filter((v) => v.estConnexion !== false).length} connexions suivies</span>
+          <InfoContextuelle libelle="Où régler les connexions des services ?">Les clés restent masquées. Les réglages du serveur se modifient chez l’hébergeur avant un redéploiement Vercel.</InfoContextuelle>
         </div>
         {/* La liste commune de la console (nuit du 25/09) : des rangs à filet
             et coins arrondis, comme l'ancienne « Santé du service ». */}
@@ -203,11 +208,6 @@ export default async function PageSante() {
             </li>
           ))}
         </ul>
-        <p className="mesure-lecture mt-3 text-sm text-muted-foreground">
-          Ce contrôle confirme la présence des réglages, sans afficher les clés.
-          Il ne teste pas un paiement, un e-mail ou une signature chez le prestataire.
-          Les réglages du serveur se modifient chez l’hébergeur, puis le service est remis en ligne <code>Vercel, redéploiement</code>.
-        </p>
       </ConsoleSection>
 
       {/* ── Tâches planifiées ─────────────────────────────────────────── */}
@@ -291,11 +291,10 @@ export default async function PageSante() {
             <span className={`puce ${PUCE_CYCLE[cycle?.etat ?? "jamais"].classe}`}>{cycle ? PUCE_CYCLE[cycle.etat].libelle : "à vérifier"}</span>
           </li>
         </ul>
-        <p className="mesure-lecture mt-3 text-sm text-muted-foreground">
-          Une pastille verte confirme un passage récent. Une pastille rouge
-          demande une vérification. L&apos;historique est conservé pendant six mois.
-          {" "}{NOTE_FUSEAU} <Link href="/admin/equipes" className="lien-discret">Mettre en pause ou relancer une tâche →</Link>
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-1">
+          <Link href="/admin/equipes" className="lien-discret">Mettre en pause ou relancer une tâche →</Link>
+          <InfoContextuelle libelle="Lire l’historique des tâches">Une pastille verte indique un passage récent. Une pastille rouge demande une vérification. L’historique est conservé pendant six mois. {NOTE_FUSEAU}</InfoContextuelle>
+        </div>
         {/* IA-03 / D46 : dire vrai — cet écran se consulte, il n'avertit personne. D46-B (15/10) : trois envois d'alerte
             existent, et l'écran les nomme tous : le veto marketing, l'e-mail de 5 h et l'e-mail immédiat des urgences. */}
         <p className="mesure-lecture mt-1.5 text-sm text-muted-foreground">

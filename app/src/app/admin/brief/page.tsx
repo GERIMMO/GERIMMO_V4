@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { SuiviTraitements } from "../sante/suivi-traitements";
 import type { ReactNode } from "react";
 import { ConsoleSection } from "@/components/console-section";
@@ -88,8 +89,12 @@ export default async function PageBrief({ searchParams }: { searchParams: Promis
     <main className={styles.page} data-vue={vue}>
       <header className={styles.hero}>
         <div className={styles.heroIntro}>
-          <TitreEcran rubrique="suivi">{vue === "bureau" && !estAujourdhui ? "Bureau de direction" : titre}</TitreEcran>
-          <p className={styles.subtitle}>{vue === "decisions" ? "Les problèmes d’abord, puis les accords et les contenus." : vue === "equipes" ? "Les résultats de chaque équipe, les difficultés rencontrées et les décisions attendues." : "Le service, les clients et vos prochaines décisions."}</p>
+          <div className="flex flex-wrap items-center gap-x-1">
+            <TitreEcran rubrique="suivi">{vue === "bureau" && !estAujourdhui ? "Bureau de direction" : titre}</TitreEcran>
+            <InfoContextuelle libelle={vue === "decisions" ? "Comprendre l’ordre des décisions" : vue === "equipes" ? "Lire les comptes rendus d’équipe" : "Comprendre la vue d’ensemble"}>
+              {vue === "decisions" ? "Les problèmes passent en premier, avant les accords à donner et les contenus à relire." : vue === "equipes" ? "Chaque compte rendu rassemble les résultats, les difficultés et les décisions attendues de l’équipe." : "Le nombre d’espaces clients compte les organisations. Ouvrez un indicateur pour consulter sa liste. Les dates des contrôles sont disponibles dans « Santé et connexions »."}
+            </InfoContextuelle>
+          </div>
         </div>
         <div className={styles.heroRight}>
           <span className={styles.date}><CalendarDays size={15} aria-hidden="true" />{dateLongue(jour)}</span>
@@ -117,10 +122,12 @@ export default async function PageBrief({ searchParams }: { searchParams: Promis
       {/* ── Ce qui attend une décision, en premier ─────────────────────── */}
       <section className={`${styles.section} ${styles.decisions}`} id="a-decider">
         <div className="entete-carte mb-3">
-          <h2 className="font-heading text-[length:var(--pas-section)] text-[var(--encre)]">Demandes à examiner</h2>
+          <div className="flex flex-wrap items-center gap-x-1">
+            <h2 className="font-heading text-[length:var(--pas-section)] text-[var(--encre)]">Demandes à examiner</h2>
+            <InfoContextuelle libelle="Examiner les demandes">{vue === "bureau" ? "Ouvrez une catégorie pour retrouver ses demandes." : "Ouvrez une demande pour lire son détail avant de décider."}</InfoContextuelle>
+          </div>
           <span className={`puce ${decisions.total > 0 || lecturesEnEchec ? "puce-prep" : "puce-grise"}`}>{lecturesEnEchec ? "À vérifier" : decisions.total > 0 ? `${decisions.total} en attente` : "À jour"}</span>
         </div>
-        <p className={styles.sectionDescription}>{vue === "bureau" ? "Ouvrez une catégorie pour traiter les demandes à votre rythme." : "Ouvrez une demande pour lire le détail et décider."}</p>
         <FileDecisions key={`${vue}:${p.categorie ?? "tout"}`} decisions={decisions.decisions} signaux={decisions.signaux} reserve={decisions.reserve}
           cartes={[...duPoint.values()]} vue={vue} categorie={p.categorie} indisponible={lecturesEnEchec > 0} />
       </section>

@@ -50,9 +50,15 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       if (evenement !== "devis_recu") return;
       await destinataire.reload();
       const action = destinataire.getByRole("region", { name: "Ce qu’il vous reste à faire" });
-      await expect(action.getByRole("link", { name: /^Examiner les devis reçus/ })).toBeVisible();
+      const examiner = action.getByRole("link", { name: "Examiner les devis reçus", exact: true });
+      await expect(examiner).toBeVisible();
+      await expect(action).toContainText(/Devis reçu · 100,00\s*€ TTC/);
       await expect(action).toContainText("Responsable : Vous");
+      await expect(action).toContainText("Valable jusqu’au");
       if (mode === "sci") await capturer(destinataire, info, "prochaine-action-devis-recu");
+      await examiner.click();
+      await expect(destinataire.getByRole("link", { name: "Devis et facture", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(destinataire.locator("#devis-recus").getByRole("button", { name: "Retenir ce devis" })).toBeVisible();
     }, async ({ locataire, incident, mission }) => {
       const demande = locataire.locator("#demande-" + incident);
       await expect(demande).toContainText("à faire par : Locataire");

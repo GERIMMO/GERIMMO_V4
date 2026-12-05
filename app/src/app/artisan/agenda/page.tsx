@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { badgeDemandeRdv } from "@/lib/rendez-vous-locataire";
 import { ChantiersDansAgenda } from "../clients/resumes";
 import Link from "next/link";
@@ -140,10 +141,16 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
 
       {demandesRdv.erreur && <Erreur>Les demandes de report et d’annulation n’ont pas pu être lues. Ouvrez la mission pour vérifier son rendez-vous avant de vous déplacer.</Erreur>}
 
-      <nav aria-label="Filtrer les interventions" className="flex flex-wrap gap-2">
-        <Link className={aOrganiser ? "btn-secondaire" : "btn-or"} href="/artisan/agenda" aria-current={!aOrganiser ? "page" : undefined}>Toutes les interventions</Link>
-        <Link className={aOrganiser ? "btn-or" : "btn-secondaire"} href="/artisan/agenda?vue=a-organiser" aria-current={aOrganiser ? "page" : undefined}>À organiser</Link>
-      </nav>
+      <div className="flex flex-wrap items-center gap-2">
+        <nav aria-label="Filtrer les interventions" className="flex flex-wrap gap-2">
+          <Link className={aOrganiser ? "btn-secondaire" : "btn-or"} href="/artisan/agenda" aria-current={!aOrganiser ? "page" : undefined}>Toutes les interventions</Link>
+          <Link className={aOrganiser ? "btn-or" : "btn-secondaire"} href="/artisan/agenda?vue=a-organiser" aria-current={aOrganiser ? "page" : undefined}>À organiser</Link>
+        </nav>
+        <InfoContextuelle libelle="Que contient mon agenda ?">
+          Cet agenda réunit vos interventions sur Gerimmo et vos chantiers de clients externes.
+          Chaque client voit seulement ses propres interventions.
+        </InfoContextuelle>
+      </div>
       {/* La semaine qui vient, en sept cases. Une case avec des rendez-vous
           mène à sa journée ; les autres ne se cliquent pas (rien dessous). */}
       {!aOrganiser && !agenda.erreur && (
@@ -306,10 +313,6 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
         </section>
       )}
 
-      <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-        Cet agenda réunit vos interventions sur Gerimmo et vos chantiers de
-        clients externes. Chaque client ne voit, de son côté, que les siens.
-      </p>
     </div>
   );
 }

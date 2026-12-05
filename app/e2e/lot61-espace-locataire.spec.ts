@@ -145,8 +145,13 @@ for (const type of ["agence", "proprietaire_direct"] as const) {
       await ecran.goto(loyers);
       await expect(phrase).toHaveCount(1);
       await expect(phrase).toHaveAttribute("data-phrase-quittance", "disponible");
-      await expect(phrase).toContainText("Votre quittance apparaît dans l’historique après paiement intégral.");
       await expect(phrase).not.toContainText("doit compléter les informations");
+      await expect(phrase.getByText("Votre quittance apparaît dans l’historique après paiement intégral.", { exact: true })).toBeVisible();
+      const historique = ecran.getByRole("link", { name: "Voir l’historique des paiements", exact: true });
+      await expect(historique).toHaveAttribute("href", "#historique-loyers");
+      expect(await debordementHorizontal(ecran)).toBeLessThanOrEqual(1);
+      await historique.click();
+      await expect(ecran).toHaveURL(/#historique-loyers$/);
       await ecran.context().close();
     } finally {
       await db.end();

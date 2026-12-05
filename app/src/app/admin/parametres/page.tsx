@@ -72,10 +72,6 @@ export default async function PageParametres() {
       <div className="entete-page">
         <div className="min-w-0 flex-[1_1_20rem]">
           <TitreEcran rubrique="profil">Paramètres généraux</TitreEcran>
-          <p className="mt-2 max-w-3xl text-sm text-[var(--texte-secondaire)]">
-            Coordonnées publiques de Gerimmo, ouverture des abonnements, fonctions assistées par l’IA, envois
-            automatiques d’e-mails et repères fiscaux affichés aux propriétaires.
-          </p>
         </div>
       </div>
 

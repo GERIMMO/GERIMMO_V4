@@ -11,14 +11,16 @@ const membre = (n: number): Membre => ({ account_id: `a${n}`, email: `m${n}@exem
 const modale = readFileSync(resolve(__dirname, "..", "src/app/agence/[orgId]/alertes/modale-alerte.tsx"), "utf8");
 
 describe("alerte d'un gestionnaire seul dans son espace", () => {
-  it("ne propose de confier qu'à plusieurs", () => {
-    expect(confierPossible([])).toBe(false);
-    expect(confierPossible([membre(1)])).toBe(false);
-    expect(confierPossible([membre(1), membre(2)])).toBe(true);
+  const alerte = { criticite: "importante" } as const;
+  it("ne propose de confier qu'à plusieurs, et jamais une alerte informative (branche de Codex, 05/12)", () => {
+    expect(confierPossible([], alerte)).toBe(false);
+    expect(confierPossible([membre(1)], alerte)).toBe(false);
+    expect(confierPossible([membre(1), membre(2)], alerte)).toBe(true);
+    expect(confierPossible([membre(1), membre(2)], { criticite: "informative" })).toBe(false);
   });
   it("la fenêtre cache « Confier à » et « confiée à » quand personne d'autre ne peut la recevoir", () => {
-    expect(modale).toContain('alerte.criticite !== "informative" && confierPossible(membres) && (');
-    expect(modale).toContain("${confierPossible(membres) ? ` · confiée à ${nomAssignation(alerte, membres)}` : \"\"}");
+    expect(modale).toContain("{confierPossible(membres, alerte) && (");
+    expect(modale).toContain("surtitre={membres.length > 1 ? `${niveau} · confiée à ${nomAssignation(alerte, membres)}` : niveau}");
     expect(modale.match(/confiée à \$\{nomAssignation/g)).toHaveLength(1);
   });
 });

@@ -57,10 +57,6 @@ export default function PageComparateurGliVisale() {
               Visale ne se cumule ni avec une assurance loyers impayés, ni avec une caution personne physique : il faut
               choisir.
             </li>
-            <li>
-              Les garanties, franchises et conditions de revenus d&apos;une GLI varient d&apos;un assureur à l&apos;autre :
-              le taux saisi ici n&apos;est qu&apos;un point de départ, comparez les contrats.
-            </li>
             <li>Ce comparateur est une aide à la décision : il ne remplace pas l&apos;étude du dossier par Visale ou par l&apos;assureur.</li>
           </ul>
         </>

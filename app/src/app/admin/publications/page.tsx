@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { lirePage, numeroPage } from "@/lib/pagination-supervision";
 import { formaterDateParis } from "@/lib/heure-paris";
 import { Pagination } from "../pagination";
@@ -128,7 +129,13 @@ export default async function PageJournalAdmin({ searchParams }: { searchParams:
   const tout = (lecture.data ?? []) as Publication[];
   const adresse = (page: number) => `/admin/publications?${new URLSearchParams({ ...(statut ? { statut } : {}), page: String(page) })}`;
   return <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
-    <div className="entete-page"><div><TitreEcran rubrique="journal">Articles du site</TitreEcran><p className="mt-2 text-muted-foreground">Retrouvez tous les articles, y compris ceux programmés ou reportés. Le rythme des préparations et des diffusions se consulte dans <Link href="/admin/marketing" className="underline">Marketing et contenus</Link>.</p></div><Link href="/admin/publications/nouvelle" className="btn-or">Créer un article</Link></div>
+    <div className="entete-page">
+      <div className="flex flex-wrap items-center gap-x-1">
+        <TitreEcran rubrique="journal">Articles du site</TitreEcran>
+        <InfoContextuelle libelle="Retrouver les articles et leur programmation">Le filtre permet de retrouver aussi les articles programmés ou reportés. Les horaires de préparation et de diffusion se consultent dans <Link href="/admin/marketing" className="underline">Marketing et contenus</Link>.</InfoContextuelle>
+      </div>
+      <Link href="/admin/publications/nouvelle" className="btn-or">Créer un article</Link>
+    </div>
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><form method="get" action="/admin/publications" className="flex flex-wrap items-end gap-3"><label className="text-sm">État de l’article<select name="statut" className="champ mt-1 block" defaultValue={statut}><option value="">Tous les états</option>{Object.entries(STATUTS).map(([s,l]) => <option key={s} value={s}>{l}</option>)}</select></label><button className="btn-secondaire">Filtrer</button></form><BoutonChercherSujets /></div>
     {lecture.error ? <LectureIndisponible sujet="Articles" retour={adresse(lecture.page)} /> : <>
       <p role="status" className="mb-4 text-sm text-muted-foreground">{tout.length} affiché{tout.length > 1 ? "s" : ""} sur {lecture.count ?? "—"} article{lecture.count !== 1 ? "s" : ""}{statut ? ` · ${STATUTS[statut]}` : " · Tous les états"}</p>

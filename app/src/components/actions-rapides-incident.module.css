@@ -9,6 +9,7 @@
 .actions .secondaire:hover, .fiche:hover { background: var(--survol); border-color: var(--marque); }
 .actions button[aria-expanded='true'] { outline: 2px solid var(--prestige-champagne-texte); outline-offset: 2px; }
 .fiche { margin-left: auto; color: var(--marque); background: var(--carte); text-decoration: none; }
+.actions .fiche.principale { margin-left: 0; }
 .saisie { margin-top: 16px; padding: 16px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--creme); min-width: 0; }
 .saisie[hidden] { display: none; }
 .entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px -6px 10px 0; }

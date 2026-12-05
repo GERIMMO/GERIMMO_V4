@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -336,15 +337,15 @@ export default async function PageStatistiques(
           <Card>
             <CardHeader>
               {/* h2 : la page ne porte qu'un h1 — les panneaux sautaient au h3 */}
-              <h2 className="font-heading text-base leading-snug font-medium">
-                Qui paie — répartition des imputations
-              </h2>
-              {/* Le mot du métier garde sa place ; une phrase le dit en clair (refonte du 20/11). */}
-              <p className="text-sm text-muted-foreground">
-                L&apos;imputation dit qui paie la réparation. « Pas encore qualifié » : la décision n&apos;est pas prise.
-              </p>
+              <div className="flex flex-wrap items-center gap-x-1">
+                <h2 className="font-heading text-base leading-snug font-medium">Qui paie les réparations ?</h2>
+                <InfoContextuelle libelle="Que signifie « Pas encore qualifié » ?">
+                  La décision sur la prise en charge de la réparation n’a pas encore été enregistrée.
+                </InfoContextuelle>
+              </div>
             </CardHeader>
             <CardContent>
+              <p className="mb-2 text-sm text-muted-foreground">L’imputation indique qui paie la réparation.</p>
               {imputationsTriees.map(([imp, n]) => (
                 <div key={imp} className="ligne-info">
                   <span className="min-w-0 truncate">

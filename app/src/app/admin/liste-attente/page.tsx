@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { TitreEcran } from "@/components/titre-ecran";
 import { formaterDateHeureParis, NOTE_FUSEAU } from "@/lib/heure-paris";
@@ -68,12 +69,13 @@ export default async function PageListeAttenteAgences() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
       <div className="entete-page">
-        <div><TitreEcran rubrique="entreprise">Liste d’attente des agences</TitreEcran>
-        <p className="mt-2 text-muted-foreground">
-          Les agences de gestion locative qui ont laissé leurs coordonnées sur la page « Agences » du site vitrine, en
-          attendant l’ouverture de l’offre qui leur est destinée. Rien ne leur est envoyé automatiquement, ni accusé de
-          réception ni relance : à l’ouverture, vous les recontactez vous-même, puis vous notez ici où vous en êtes.
-        </p></div>
+        <div>
+          <div className="flex flex-wrap items-center gap-x-1">
+            <TitreEcran rubrique="entreprise">Liste d’attente des agences</TitreEcran>
+            <InfoContextuelle libelle="D’où viennent ces inscriptions ?">Ces agences ont laissé leurs coordonnées sur la page publique « Agences » dans l’attente d’une offre adaptée. Quand l’offre ouvre, notez ici où vous en êtes avec chacune.</InfoContextuelle>
+          </div>
+          <p className="text-sm text-muted-foreground">Les accusés de réception et les relances ne sont pas automatiques.</p>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className={`puce ${enAttente > 0 ? "puce-prep" : "puce-grise"}`}>
             {total === 0
@@ -85,15 +87,12 @@ export default async function PageListeAttenteAgences() {
           {total > 0 && (
             <form action="/admin/liste-attente/export" method="get" className="flex flex-wrap items-center gap-3">
               <button type="submit" className="btn-secondaire">Exporter en CSV</button>
+              <InfoContextuelle libelle="Quelles agences figurent dans l’export ?">L’export est réservé à la supervision. Il exclut les agences retirées et les adresses qui se sont opposées aux messages. Le téléchargement est inscrit au journal d’audit.</InfoContextuelle>
             </form>
           )}
         </div>
       </div>
 
-      {total > 0 && <p className="mb-5 text-sm text-muted-foreground">
-        L’export CSV exclut les agences retirées et les adresses qui se sont opposées à nos messages. Il est réservé à la
-        supervision et laisse une ligne au journal d’audit.
-      </p>}
       {!controleDisponible && total > 0 && (
         <p role="alert" className="err mb-5">
           Le contrôle des oppositions est indisponible : n’écrivez à aucune agence avant de l’avoir vérifié. Rechargez dans un instant.

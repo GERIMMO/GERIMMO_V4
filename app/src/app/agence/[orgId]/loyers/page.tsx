@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { estReprisAuDecompte, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { LIBELLE_REPRIS_AU_DECOMPTE } from "@/lib/libelle-decompte-depart";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
@@ -107,45 +108,17 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
             {moisEnFrancais(mois)}
           </span>
         </div>
-        {/* L'introduction parle à chaque rôle, et le texte du lien reprend le
-            titre de la page qu'il ouvre (24/09) : l'agent ne connaît pas « la
-            comptabilité » et n'a pas la clôture ; le propriétaire n'a ni
-            journal ni écritures, il a un livre. Les charges, qui avaient leur
-            carte vide en bas d'écran, tiennent ici en une phrase. */}
-        <p className="text-sm text-muted-foreground">
-          Ce que chaque locataire doit ce mois-ci, ce qui est encaissé, ce qui reste — et les
-          gestes : encaisser, envoyer les quittances, relancer.{" "}
-          {estProprietaire ? (
-            <>
-              L&apos;historique de vos recettes et dépenses est dans{" "}
-              <Link href={`${base}/comptabilite`} className="lien-discret">
-                le livre recettes-dépenses
-              </Link>
-              .
-            </>
-          ) : role === "agent" ? (
-            <>
-              Le journal et les rapports de gestion sont dans{" "}
-              <Link href={`${base}/comptabilite`} className="lien-discret">
-                Écritures &amp; rapports de gestion
-              </Link>
-              .
-            </>
-          ) : (
-            <>
-              Le journal, les écritures et la clôture vivent dans{" "}
-              <Link href={`${base}/comptabilite`} className="lien-discret">
-                la comptabilité
-              </Link>
-              .
-            </>
-          )}{" "}
-          Les appels de charges se saisissent sur le lot, la régularisation annuelle sur le
-          bail.{" "}
-          <Link href={`${base}/parc`} className="lien-discret">
-            {libelleParc} →
+        <div className="flex flex-wrap items-center gap-x-3 text-sm">
+          <Link href={`${base}/comptabilite`} className="lien-discret inline-flex min-h-11 items-center">
+            {estProprietaire ? "Ouvrir le livre recettes-dépenses" : role === "agent" ? "Écritures & rapports de gestion" : "Ouvrir la comptabilité"}
           </Link>
-        </p>
+          <div className="flex flex-wrap items-center gap-x-1">
+            <Link href={`${base}/parc`} className="lien-discret inline-flex min-h-11 items-center">{libelleParc} →</Link>
+            <InfoContextuelle libelle="Où gérer les charges ?">
+              Saisissez les appels de charges sur la fiche du lot et la régularisation annuelle sur la fiche du bail.
+            </InfoContextuelle>
+          </div>
+        </div>
       </div>
 
       {error || !loyers ? (

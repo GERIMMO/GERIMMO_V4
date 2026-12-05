@@ -1,4 +1,5 @@
 "use client";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
@@ -168,7 +169,15 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
             <p id="garantie-annoncee-aide" className={CLASSE_AIDE}>Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : Gerimmo ne garantit rien à votre place.</p>
           </div>
         </div>,
-        <div key="validation" className={styles.validation}><ResumeDevis/><div className={styles.validationAction}><ApercuDevis sollicitationId={sollicitationId} valide={valide} bloque={enregistrement||chargement} onGeneration={actif=>{occupation.current=actif;setEnregistrement(actif);if(actif)conserver();}} onValide={r=>{revisionRecue(Math.abs(r),r>0);setValide(r>0);setSauvegarde(r>0?"PDF validé et enregistré":"Modifications à valider");}}/><p className={CLASSE_AIDE}>Vos coordonnées et votre logo proviennent de <Link href="/artisan/entreprise#entreprise-devis" target="_blank" className="underline">Ma fiche entreprise</Link>.</p></div></div>,
+        <div key="validation" className={styles.validation}>
+          <ResumeDevis/>
+          <div className={styles.validationAction}>
+            <ApercuDevis sollicitationId={sollicitationId} valide={valide} bloque={enregistrement||chargement} onGeneration={actif=>{occupation.current=actif;setEnregistrement(actif);if(actif)conserver();}} onValide={r=>{revisionRecue(Math.abs(r),r>0);setValide(r>0);setSauvegarde(r>0?"PDF validé et enregistré":"Modifications à valider");}}/>
+            <InfoContextuelle libelle="D’où viennent mon logo et mes coordonnées ?">
+              Vos coordonnées et votre logo proviennent de <Link href="/artisan/entreprise#entreprise-devis" target="_blank" className="text-white underline">Ma fiche entreprise</Link>.
+            </InfoContextuelle>
+          </div>
+        </div>,
         <div key="envoi" className={`${styles.envoi} space-y-4`}>
           {valide?<><div className={styles.envoiPret}><h3><CheckCircle2 size={24} aria-hidden/>Votre devis est prêt</h3><p>Le demandeur recevra un lien vers le dossier où il pourra consulter le PDF validé.</p></div><a href={`/api/devis/${sollicitationId}/pdf?preparation=1`} target="_blank" rel="noreferrer" className={`${CLASSE_BOUTON_SOBRE} gap-2`}><FileDown size={18} aria-hidden/>Ouvrir mon devis PDF</a><p className={CLASSE_AIDE}>L’envoi sera effectué uniquement après votre clic ci-dessous.</p></>:<p className={styles.rappel}>Validez le devis à l’étape 3 pour générer le PDF avant de l’envoyer.</p>}
           {etat.erreur&&<Erreur>{etat.erreur}</Erreur>}

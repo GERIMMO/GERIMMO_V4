@@ -20,7 +20,7 @@ describe("l'alerte « devis reçu, à décider »", () => {
   it("nomme le geste, et dit qu'elle se referme d'elle-même quand le devis est retenu", () => {
     expect(gesteAlerte(alerte, ORG)).toEqual({
       href: `/agence/${ORG}/incidents?sel=inc-7`,
-      libelle: "Examiner le devis reçu",
+      libelle: "Examiner les devis reçus",
       seFermeSeule: true,
     });
   });

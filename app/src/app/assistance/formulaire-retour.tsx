@@ -9,6 +9,7 @@ import { ACTIONS_RETOUR, NATURES_RETOUR } from "@/lib/retours";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 
 const champ="w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 const ICONES = { bug: Bug, question: CircleHelp, idee: Lightbulb, reclamation: MessageSquareWarning, contestation: ShieldCheck };
@@ -40,13 +41,12 @@ export function FormulaireRetour({ecran,action,cle,organisations,contestation=fa
   <div className="space-y-2"><Label htmlFor="retour-description">{nature==='idee'?'Dans quelle situation cela vous serait-il utile ?':nature==='contestation'?'Quels faits souhaitez-vous faire réexaminer ?':'Votre message'}</Label>
    <textarea id="retour-description" name="description" minLength={15} maxLength={6000} required rows={5} className={champ} placeholder={nature==='bug'?"Que cherchiez-vous à faire ? Que se passe-t-il à l’écran ?":nature==='idee'?"Expliquez votre besoin et ce que cela vous permettrait de faire.":"Décrivez votre demande pour nous aider à vous répondre."} aria-describedby="retour-description-aide"/><p id="retour-description-aide" className={styles.indication}>Au moins 15 caractères. Évitez les données personnelles dans votre message.</p></div>
   {nature==='bug'&&<div className="space-y-2"><Label htmlFor="retour-attendu">Le résultat attendu</Label><textarea id="retour-attendu" name="attendu" minLength={5} maxLength={3000} required rows={2} className={champ} placeholder="Que devait-il se passer ? (au moins 5 caractères)"/></div>}
-  <div className="rounded-lg bg-[var(--creme)] p-3 text-xs text-[var(--texte-secondaire)] space-y-1">
-   <details><summary className="cursor-pointer font-medium">Informations jointes automatiquement</summary><div className="mt-2 space-y-1">
-   {/* Plus de chemin technique à l'écran (« /agence/[dossier]/… », 24/09) :
-       il ne parlait ni à un locataire ni à un artisan. Il part toujours, seul,
-       dans le champ caché `ecran`. */}
-   <p>La page d’où vous écrivez est jointe automatiquement, sans son contenu.</p><p>Dernière interaction : {ACTIONS_RETOUR[action] ?? ACTIONS_RETOUR.navigation}</p>
-   <p>Aucune capture d’écran, valeur de champ, pièce, nom de dossier ni paramètre d’URL n’est collecté automatiquement. Évitez les données personnelles dans votre description.</p></div></details>
+  <div className="flex items-center gap-1 text-xs text-[var(--texte-secondaire)]">
+   <p>La page d’où vous écrivez et votre dernière interaction sont jointes sans le contenu de la page.</p>
+   <InfoContextuelle libelle="Informations jointes automatiquement">
+    <span className="block">Dernière interaction : {ACTIONS_RETOUR[action] ?? ACTIONS_RETOUR.navigation}</span>
+    <span className="mt-2 block">Aucune capture d’écran, valeur de champ, pièce, nom de dossier ni paramètre d’URL n’est collecté automatiquement.</span>
+   </InfoContextuelle>
   </div>
   {nature==='bug'&&<p className="text-xs text-muted-foreground">Les signalements de problème et leurs réponses sont conservés six mois, puis supprimés.</p>}
   {nature==='idee'?<label className="flex items-start gap-2 text-sm"><input type="checkbox" name="partage" required className="mt-1"/>Je comprends que cette idée sera visible des membres de l’espace choisi et de l’équipe Gerimmo. Sans organisation, elle reste visible de moi et de l’équipe Gerimmo.</label>:

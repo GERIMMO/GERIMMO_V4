@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { aujourdhuiParis, formaterDate } from '@/lib/ged';
 import { LIBELLES_STATUT_ORGANISATION } from '@/lib/libelles';
 import {SuiviProspects} from "./prospects";
@@ -101,7 +102,7 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
   ];
 
   return <main className={base.page}>
-    <header className={base.header}><div><TitreEcran rubrique="territoire">Développement commercial</TitreEcran><p className={base.subtitle}>Les demandes à examiner, vos espaces clients et les territoires à explorer.</p></div><div className={styles.actions}><Link href="/admin/clients" className="btn-secondaire"><Users size={15} aria-hidden="true"/>Utilisateurs</Link><Link href="/admin/devis" className="btn-secondaire"><Inbox size={16} aria-hidden="true"/>Demandes de contact</Link></div></header>
+    <header className={base.header}><TitreEcran rubrique="territoire">Développement commercial</TitreEcran><div className={styles.actions}><Link href="/admin/clients" className="btn-secondaire"><Users size={15} aria-hidden="true"/>Utilisateurs</Link><Link href="/admin/devis" className="btn-secondaire"><Inbox size={16} aria-hidden="true"/>Demandes de contact</Link></div></header>
     <div className="grid gap-4 lg:grid-cols-3">
       <section className={styles.panel}>
         <h2>Demandes à rappeler</h2>
@@ -158,7 +159,10 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
               <span className={styles.link}>Ouvrir la fiche <ArrowUpRight size={14} aria-hidden="true" /></span>
             </Link>)}
           </div>}
-      <p className={styles.note}>L’état de l’espace concerne son accès. Un abonnement payé se vérifie dans <Link href="/admin" className="underline">Abonnements et finances</Link>.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-1">
+        <Link href="/admin" className={styles.link}>Vérifier les abonnements payés <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        <InfoContextuelle libelle="Comprendre l’état d’un espace">L’état affiché indique si le client peut accéder à son espace. La situation de son abonnement se consulte dans « Abonnements et finances ».</InfoContextuelle>
+      </div>
     </details>
     <details className={styles.panel}>
       <summary className="cursor-pointer text-lg font-semibold">Études territoriales</summary>

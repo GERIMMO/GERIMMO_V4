@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ConsoleSection } from "@/components/console-section";
 import {PreuvesSupervision} from "./preuves";
 import { deElide } from "@/lib/elision";
@@ -206,11 +207,9 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
       {/* Un seul en-tête (24/09). Les journaux — le motif de la visite — viennent
           en premier (audit 25/09, C11) ; les règles et le nettoyage, en bas. */}
       <div className="entete-page mb-6">
-        <div className="min-w-0 flex-[1_1_20rem]">
+        <div className="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-1">
           <TitreEcran rubrique="historique">Historique et sauvegardes</TitreEcran>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Retrouvez une action, un incident ou la preuve d’une sauvegarde.
-          </p>
+          <InfoContextuelle libelle="Retrouver une action dans l’historique">Utilisez les filtres par type, organisation et dates pour retrouver une action, un incident ou la preuve d’une sauvegarde.</InfoContextuelle>
         </div>
         <div className="flex flex-wrap gap-3"><Link href="/admin/sante#sauvegarde" className="btn-secondaire">Vérifier la sauvegarde</Link><a href="#conservation" className="btn-secondaire">Règles de conservation ↓</a></div>
       </div>

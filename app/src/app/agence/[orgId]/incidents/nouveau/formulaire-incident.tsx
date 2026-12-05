@@ -192,9 +192,13 @@ export function FormulaireIncident({
 
       <div className="space-y-1.5">
         <Label htmlFor="description">Description</Label>
+        <p id="description-partagee" className="text-sm text-muted-foreground">
+          Le locataire du bail concerné pourra suivre l’incident et lire cette description dans « Mes demandes ».
+        </p>
         <textarea
           id="description"
           name="description"
+          aria-describedby="description-partagee"
           required
           rows={3}
           placeholder="Ce que décrit le locataire : où exactement, depuis quand, est-ce que cela s'aggrave…"

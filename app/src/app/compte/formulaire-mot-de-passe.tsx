@@ -5,6 +5,7 @@ import { changerMonMotDePasse, type EtatMotDePasse } from "@/app/actions/compte"
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { LONGUEUR_MINIMALE } from "@/lib/compte";
 
 // Trois champs, aucun état local : React remet le formulaire à zéro quand
@@ -17,14 +18,19 @@ export function FormulaireMotDePasse() {
     <form data-saisie-libre action={action} className="mt-4 space-y-4">
       <div className="space-y-2">
         <Label htmlFor="mot_de_passe_actuel">Mot de passe actuel</Label>
-        <Input
-          id="mot_de_passe_actuel"
-          name="mot_de_passe_actuel"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="max-w-sm"
-        />
+        <div className="flex items-center gap-1">
+          <Input
+            id="mot_de_passe_actuel"
+            name="mot_de_passe_actuel"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="min-w-0 max-w-sm"
+          />
+          <InfoContextuelle libelle="Pourquoi saisir le mot de passe actuel ?">
+            Le mot de passe actuel empêche une autre personne de modifier votre accès si vous avez laissé cet appareil déverrouillé.
+          </InfoContextuelle>
+        </div>
       </div>
       <div className="space-y-2">
         <Label htmlFor="mot_de_passe">Nouveau mot de passe</Label>

@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -298,6 +299,12 @@ export default async function PageComptabilite(props: {
   const erreurQuittancement = quittancement.error;
 
   const resumeDuLivre = <>
+      <div className="flex flex-wrap items-center gap-x-1">
+        <h2 className="font-heading text-base font-medium">Totaux du livre</h2>
+        <InfoContextuelle libelle="Ce que comptent ces totaux">
+          Tout le livre depuis son ouverture, hors dépôts de garantie et écritures annulées. Le total couvre aussi les opérations en dehors du mois en cours et du journal affiché.
+        </InfoContextuelle>
+      </div>
       <div className="grille-kpi">
         <div className="kpi vert">
           <span className="eyebrow">Recettes</span>
@@ -315,19 +322,6 @@ export default async function PageComptabilite(props: {
           <span className="block text-xs text-muted-foreground">recettes moins dépenses</span>
         </div>
       </div>
-      {/* Repliée (24/09) : « depuis l'origine », sous chaque chiffre, dit
-          déjà l'essentiel ; le détail des exclusions reste à un clic. */}
-      <details className="information-depliable -mt-2 text-xs text-muted-foreground">
-        <summary className="justify-start gap-1.5 text-sm">
-          Ce que comptent ces totaux
-          <span aria-hidden className="information-chevron">⌄</span>
-        </summary>
-        <p className="mt-1">
-          Tout le livre depuis son ouverture — hors dépôt de garantie (qui ne
-          fait que transiter) et hors écritures annulées. Ils ne se limitent pas
-          au mois en cours, ni aux lignes du journal ci-dessous.
-        </p>
-      </details>
 
       {/* Quittancement du mois : les gestes (encaisser, envoyer, relancer) sont
           sur « Loyers & charges » depuis le 20/09 — pour TOUS les rôles

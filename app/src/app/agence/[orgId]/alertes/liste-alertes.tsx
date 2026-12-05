@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { IndicateurLien } from "@/components/ui/indicateur-lien";
 import {
   ModaleAlerte,
+  confierPossible,
   nomAssignation,
   type AlerteRang,
   type Membre,
@@ -175,6 +176,8 @@ export function ListeAlertes({
 
   const rang = (a: AlerteRang, grisee: boolean) => {
     const fiche = ficheDe(a);
+    const peutConfier = confierPossible(membres, a);
+    const libelleCloture = peutConfier ? "Confier ou clore l’alerte" : "Clore l’alerte";
     // P-30 (05/12) : chez le propriétaire, « En retard de 39 jours » ou « À faire avant le 31/12/2026 » ; le retard se
     // lit dans les mots, la couleur ne fait que le redire (`en-retard`, rouge foncé lisible à 13 px).
     const tache = estProprietaire ? echeanceDeTache(a.echeance, reference) : null;
@@ -227,7 +230,9 @@ export function ListeAlertes({
           {grisee && (
             <p className="mt-1 text-xs text-muted-foreground">
               {estResponsable
-                ? "Confiée à un collègue : en tant que responsable, vous pouvez la confier à quelqu’un d’autre ou la traiter à sa place."
+                ? peutConfier
+                  ? "Confiée à un collègue : en tant que responsable, vous pouvez la confier à quelqu’un d’autre ou la traiter à sa place."
+                  : "Confiée à un collègue : en tant que responsable, vous pouvez la traiter à sa place."
                 : "Confiée à un collègue : lui seul la traite. Un responsable peut la confier à quelqu’un d’autre si besoin."}
             </p>
           )}
@@ -266,11 +271,11 @@ export function ListeAlertes({
                 variant="ghost"
                 size="sm"
                 className="relative z-10"
-                aria-label={estProprietaire ? `Clore ou confier : ${a.titre}` : "Confier / clore l’alerte"}
-                title={estProprietaire ? "Clore ou confier" : "Confier ou clore l'alerte"}
+                aria-label={`${libelleCloture} : ${a.titre}`}
+                title={libelleCloture}
                 onClick={() => setOuverte(a)}
               >
-                {estProprietaire ? "Clore ou confier" : "Confier / clore"}
+                {peutConfier ? "Confier / clore" : "Clore"}
               </Button>
             </span>
           ) : (
@@ -281,7 +286,7 @@ export function ListeAlertes({
               className={surcouche}
               onClick={() => setOuverte(a)}
             >
-              {grisee ? "Confier / traiter" : "Traiter"}
+              {grisee && peutConfier ? "Confier / traiter" : "Traiter"}
             </Button>
           ))}
       </div>

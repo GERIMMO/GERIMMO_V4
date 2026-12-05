@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Banknote, Building2, ChevronRight, House, Search, X } from "lucide-react";
 import { deElide } from "@/lib/elision";
+import { moisEnFrancais } from "@/lib/ged";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
 import type { MontantsLoyerMensuels } from "@/lib/loyers-parc-mois";
 import { correspond } from "@/lib/roles-personnes";
@@ -44,7 +45,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
       liste.current?.focus({ preventScroll: true });
     }
   }, [bienSelectionne]);
-  const nomMois = new Date(`${mois}-01T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", timeZone: "Europe/Paris" });
+  const nomMois = moisEnFrancais(mois);
   const [annee, numeroMois] = mois.split("-");
   const tous = biens.flatMap(item => item.lots);
   const groupes = biens.filter(item => !bien || item.id === bien).map(item => ({ ...item, lots: item.lots.filter(lot =>
@@ -59,7 +60,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
       <div><dt><House size={18} aria-hidden="true" />Lots</dt><dd>{tous.length}</dd></div>
       <div className={styles.carteLoyers}><dt><Banknote size={18} aria-hidden="true" />Loyers {deElide(nomMois)}</dt>
         <dd>{loyersMois === null ? <span className={styles.messageLoyers} role="status">Montants indisponibles</span>
-          : loyersMois.attendu === 0 ? <span className={styles.messageLoyers}>Aucun loyer attendu ce mois-ci</span>
+          : loyersMois.attendu === 0 ? <span className={styles.messageLoyers}>Aucun loyer attendu en {nomMois}.</span>
           : <MontantsDuLoyer montants={loyersMois} compact hrefDecompte={`${base}/loyers?annee=${annee}&mois=${numeroMois}&detail=1#detail-total-loyers`} />}
         </dd>
         {loyersMois !== null && loyersMois.attendu > 0 && <p className={styles.precisionLoyers}>Charges comprises</p>}

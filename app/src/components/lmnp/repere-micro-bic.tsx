@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DATE_LECTURE_REGLE_MICRO_BIC, SOURCE_REGLE_MICRO_BIC, situationPlafondMicroBic, type RecettesReferenceMicroBic } from "@/lib/lmnp/parametres";
 import { formaterEuros, lireNombre } from "@/lib/outils/nombres";
 
@@ -8,8 +8,26 @@ export function RepereMicroBic({ annee, seuil, baseImposableCents, recettesConnu
   annee: number; seuil: number | null; baseImposableCents: number | null; recettesConnues?: RecettesReferenceMicroBic;
   profilMicro?: boolean; seuilTourisme?: number | null;
 }) {
-  const [precedente, setPrecedente] = useState(String(recettesConnues.precedente ?? ""));
-  const [avantDerniere, setAvantDerniere] = useState(String(recettesConnues.avantDerniere ?? ""));
+  // Audit des écrans du 05/12/2026 (constaté par la CI sur WebKit mobile, puis reproduit sur un chargement ralenti) : un
+  // montant tapé avant que la page soit prête (téléphone lent) restait affiché un instant, puis React le vidait au
+  // rendu suivant et le calcul l'ignorait. Les champs gardent donc eux-mêmes ce qui est tapé (sans valeur imposée), et
+  // le calcul relit les DEUX champs à chaque saisie et une fois la page prête.
+  const champPrecedente = useRef<HTMLInputElement>(null);
+  const champAvantDerniere = useRef<HTMLInputElement>(null);
+  const [saisies, setSaisies] = useState({
+    precedente: String(recettesConnues.precedente ?? ""),
+    avantDerniere: String(recettesConnues.avantDerniere ?? ""),
+  });
+  const relire = () => {
+    const precedente = champPrecedente.current?.value ?? "";
+    const avantDerniere = champAvantDerniere.current?.value ?? "";
+    setSaisies(avant => avant.precedente === precedente && avant.avantDerniere === avantDerniere ? avant : { precedente, avantDerniere });
+  };
+  useEffect(() => {
+    // Une seule relecture, quand la page devient vivante : le rendu serveur ne connaît pas ce qui a été tapé avant.
+    relire();
+  }, []);
+  const { precedente, avantDerniere } = saisies;
   if (seuil === null) return <p>Le seuil du micro-BIC pour {annee} est à vérifier.</p>;
 
   const situation = situationPlafondMicroBic(seuil, {
@@ -29,10 +47,10 @@ export function RepereMicroBic({ annee, seuil, baseImposableCents, recettesConnu
       </p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Recettes {annee - 1} (€)
-          <input type="text" inputMode="decimal" value={precedente} onChange={event => setPrecedente(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3" />
+          <input ref={champPrecedente} type="text" inputMode="decimal" defaultValue={String(recettesConnues.precedente ?? "")} onChange={relire} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3" />
         </label>
         <label>Recettes {annee - 2} (€)
-          <input type="text" inputMode="decimal" value={avantDerniere} onChange={event => setAvantDerniere(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3" />
+          <input ref={champAvantDerniere} type="text" inputMode="decimal" defaultValue={String(recettesConnues.avantDerniere ?? "")} onChange={relire} className="mt-1 block min-h-11 w-full rounded-lg border border-border bg-background px-3" />
         </label>
       </div>
       <p role="status" className="text-sm">

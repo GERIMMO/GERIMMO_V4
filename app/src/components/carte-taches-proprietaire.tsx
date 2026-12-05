@@ -8,9 +8,13 @@ import styles from "./carte-taches-proprietaire.module.css";
 
 const icones = { incident: Wrench, document: FileText, location: KeyRound, demande: ClipboardList };
 
-export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5 }: {
+export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true }: {
   taches: TacheAccueil[]; base: string; indisponible: boolean; prioritesPresentes: boolean; chambresSansBail?: number;
   titre?: string; introduction?: ReactNode; limite?: number;
+  /** Le chiffre de « À faire » (P-20, audit du 05/12) : le même nombre sur l'accueil et sur cette page. */
+  total?: number;
+  /** Sur « À faire » même, le lien vers « À faire » se tait. */
+  lienToutes?: boolean;
 }) {
   // Grand parc : une ligne par obligation, dépliable sur ses lots ; le compteur reste le nombre de tâches.
   const entrees = regrouperTachesAccueil(taches);
@@ -21,7 +25,10 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
     const e = echeanceDeTache(date.slice(0, 10), reference);
     return e && <small data-en-retard={e.enRetard}><time dateTime={date}>{e.texte}</time></small>;
   };
-  const nombre = (liste: (TacheAccueil | GroupeTaches)[]) => liste.reduce((n, e) => n + ("taches" in e ? e.taches.length : 1), 0);
+  // Une ligne compte ce qu'elle représente : la ligne des loyers ses échéances, celle d'un incident ses demandes (P-20).
+  const poids = (tache: TacheAccueil) => tache.poids ?? 1;
+  const nombre = (liste: (TacheAccueil | GroupeTaches)[]) => liste.reduce((n, e) => n + ("taches" in e ? e.taches.reduce((m, t) => m + poids(t), 0) : poids(e)), 0);
+  const compte = total ?? nombre(taches);
   const lignes = (liste: (TacheAccueil | GroupeTaches)[]) => <ul className={styles.liste}>{liste.map(tache => {
     const Icone = icones[tache.nature];
     if ("taches" in tache) return <li key={tache.cle}><details className={styles.groupe}>
@@ -51,8 +58,8 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   })}</ul>;
   return <section id="taches-proprietaire" className={styles.carte} aria-labelledby="taches-proprietaire-titre" tabIndex={-1}>
     <header className={styles.entete}>
-      <h2 id="taches-proprietaire-titre">{titre}{taches.length > 0 && <span className={styles.compteur}>{taches.length} tâche{taches.length > 1 ? "s" : ""} {indisponible ? taches.length > 1 ? "connues" : "connue" : "dans vos logements"}</span>}</h2>
-      <Link href={`${base}/alertes`}>Toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>
+      <h2 id="taches-proprietaire-titre">{titre}{compte > 0 && <span className={styles.compteur}>{compte} tâche{compte > 1 ? "s" : ""} {indisponible ? compte > 1 ? "connues" : "connue" : "dans vos logements"}</span>}</h2>
+      {lienToutes && <Link href={`${base}/alertes`}>Toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
     </header>
     {introduction}
     {indisponible && <p className={styles.incomplet} role="alert">Certaines tâches n’ont pas pu être vérifiées. La liste peut être incomplète.</p>}

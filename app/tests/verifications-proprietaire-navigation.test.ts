@@ -5,12 +5,16 @@ import type { ActionDuJour, LectureActionsDuJour } from "@/lib/actions-du-jour";
 import type { RappelLoyer } from "@/lib/rappels-loyers";
 
 const m = vi.hoisted(() => ({
-  acces: vi.fn(), charger: vi.fn(), loyers: vi.fn(), rappels: vi.fn(), liste: vi.fn(), enrichir: vi.fn(),
+  acces: vi.fn(), charger: vi.fn(), loyers: vi.fn(), rappels: vi.fn(), liste: vi.fn(), enrichir: vi.fn(), sources: vi.fn(),
 }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 vi.mock("@/lib/actions-du-jour", () => ({ chargerActionsDuJour: m.charger }));
 vi.mock("@/lib/rappels-loyers", async importer => ({
   ...await importer<typeof import("@/lib/rappels-loyers")>(), lireRappelsLoyers: m.loyers, enrichirRappelsLoyers: m.enrichir,
+}));
+// Les lectures du parc et des consommations (P-20) : simulées ici, le calcul qui suit reste le vrai.
+vi.mock("@/lib/compte-taches-proprietaire", async importer => ({
+  ...await importer<typeof import("@/lib/compte-taches-proprietaire")>(), lireSourcesTachesProprietaire: m.sources,
 }));
 vi.mock("@/lib/ged", async importer => ({ ...await importer<typeof import("@/lib/ged")>(), aujourdhuiParis: () => "2026-10-26" }));
 // La classe de la panne reste la vraie : les écrans la reconnaissent (PA-ERREUR-04, portefeuille-indisponible-complements.test.ts).
@@ -53,6 +57,17 @@ function plan(actions: ActionDuJour[] = []): LectureActionsDuJour {
     attendues: [], erreurs: { baux: false, alertes: false, rapports: false },
   };
 }
+const lotLibre = { id: "lot-libre", nom: "Studio libre", etat: "vacant", bien_id: "bien" };
+function sources({ coordonnees = false, lotsSansBail = [] as typeof lotLibre[], consommations = [] as object[], indisponible = false } = {}) {
+  return {
+    pilotage: {
+      patrimoine: { biens: 1, lots: [lotLibre], lotsSansBail, lotsEnPreparation: [], chambresSansBail: 0, contrats: 0, lotsOccupes: 0 },
+      diagnostics: [], coordonneesACompleter: coordonnees, encaisse: 0, reglages: null,
+    },
+    consommations: { taches: consommations, indisponible },
+    preparation: lotsSansBail.map(lot => ({ lot, blocages: ["dpe"] })),
+  };
+}
 function client(ouvertes: object[] = []) {
   const requete = (table: string) => {
     const filtres: Record<string, unknown> = {};
@@ -74,6 +89,7 @@ beforeEach(() => {
   m.charger.mockResolvedValue(plan());
   m.loyers.mockResolvedValue({ lignes: [], error: null });
   m.enrichir.mockImplementation(async (_db, _org, lignes: RappelLoyer[]) => lignes);
+  m.sources.mockResolvedValue(sources());
 });
 async function rendre({ proprietaire = true, lectureSeule = false, ouvertes = [] as object[] } = {}) {
   const db = client(ouvertes);
@@ -145,6 +161,36 @@ describe("page À faire du propriétaire", () => {
       rappelsLus: expect.objectContaining({ dus: [expect.objectContaining({ bail_id: "autre-bail" })] }),
     }));
     expect(m.enrichir).toHaveBeenCalledWith(expect.anything(), org, [expect.objectContaining({ bail_id: "autre-bail" })], "2026-10-26");
+  });
+
+  it("compte et liste aussi les tâches que l’accueil présente seul (P-20, audit des écrans du 05/12)", async () => {
+    // L'accueil disait « 23 tâches », « À faire » « 26 à traiter » : la location à préparer et les avis de taxe foncière
+    // n'étaient comptés que sur l'accueil, la ligne des loyers y valait 1. Même calcul maintenant, et tout est ici.
+    m.charger.mockResolvedValue(plan([{ ...impaye, cle: "edl-bail", titre: "État des lieux TEST", criticite: "normale" }]));
+    m.loyers.mockResolvedValue({ lignes: [rappel({ appel_id: "septembre", periode: "2026-09-01", date_echeance: "2026-09-26" }), rappel()], error: null });
+    m.sources.mockResolvedValue(sources({ coordonnees: true, lotsSansBail: [lotLibre], consommations: [{
+      cle: "taxe-fonciere:bien:2026", type: "taxe_fonciere_a_saisir", titre: "Saisir l’avis de taxe foncière 2026", detail: null,
+      contexte: "Immeuble TEST", lieu: "Immeuble TEST", echeance: "2026-10-15", href: `/espace/${org}/parc/bien#consommations`, geste: "Saisir l’avis", nature: "document",
+    }] }));
+    const html = await rendre();
+    expect(m.sources).toHaveBeenCalledWith(expect.anything(), org, `/espace/${org}`, "2026-10-26");
+    expect(html).toContain("6 à traiter");
+    expect(html).toContain("2 échéances de loyer · 1 sur les locations · 3 autres tâches.");
+    expect(html).toContain("Autres tâches");
+    expect(html).toContain("Compléter les coordonnées pour vos courriers");
+    expect(html).toContain("Préparer la location");
+    expect(html).toContain("Saisir l’avis de taxe foncière 2026");
+    // Sur la page même, la carte ne renvoie pas vers elle-même.
+    expect(html).not.toContain("Toutes les demandes");
+    expect(m.liste).toHaveBeenCalledWith(expect.objectContaining({ actionsAuDessus: 5 }));
+  });
+
+  it("dit qu’une lecture des autres tâches a échoué au lieu de les taire", async () => {
+    m.sources.mockResolvedValue(sources({ indisponible: true }));
+    const html = await rendre();
+    expect(html).toContain("Certaines tâches n’ont pas pu être vérifiées");
+    expect(html).toContain("liste incomplète");
+    expect(html).not.toContain("rien à traiter");
   });
 
   it.each([

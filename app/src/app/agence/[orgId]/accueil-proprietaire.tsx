@@ -23,7 +23,8 @@ import { InformationEnvoisProprietaire } from "@/components/information-envois-p
 import { lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { piloteLimite } from "@/lib/perimetre-pilote";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
-import { construireTachesAccueil, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
+import { poidsDesActions, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
+import { autresTaches, compterTachesProprietaire, lirePreparationLocations, listerTachesAccueil } from "@/lib/compte-taches-proprietaire";
 import { ActionsRapidesIncident } from "@/components/actions-rapides-incident";
 import { chargerIncidentsVerifications } from "@/lib/incidents-verifications";
 import { ValeurVivante } from "@/components/valeur-vivante";
@@ -78,19 +79,11 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   </section>;
   const date = new Date(`${aujourdHui}T12:00:00Z`);
   const nomMois = date.toLocaleDateString("fr-FR", { month: "long", timeZone: "Europe/Paris" });
-  const candidats = patrimoine?.lotsSansBail.slice(0, 3) ?? [];
-  const preparation = await Promise.all(candidats.map(async lot => {
-    try {
-      const { data, error } = await supabase.rpc("lot_blocages_location", { p_lot: lot.id });
-      return { lot, blocages: error || !Array.isArray(data) ? null : data as string[] };
-    } catch { return { lot, blocages: null }; }
-  }));
-  const taches = construireTachesAccueil({ base, actions, lots: patrimoine?.lots ?? [], lotsSansBail: patrimoine?.lotsSansBail ?? [], lotsEnPreparation: patrimoine?.lotsEnPreparation ?? [], preparation, diagnostics: diagnostics ?? [] });
-  if (pilotage.coordonneesACompleter) taches.unshift({
-    cle: "coordonnees-courriers", type: "coordonnees", titre: "Compléter les coordonnées pour vos courriers",
-    detail: null, contexte: null, lieu: null, echeance: null, href: `${base}/profil`, geste: "Compléter le profil", nature: "demande",
-  });
-  taches.push(...lectureConsommations.taches);
+  // P-20 (audit des écrans du 05/12) : la même liste et le même chiffre que « À faire » (lib/compte-taches-proprietaire.ts).
+  const preparation = await lirePreparationLocations(supabase, patrimoine?.lotsSansBail ?? []);
+  const taches = listerTachesAccueil({ base, actions, pilotage, consommations: lectureConsommations.taches, preparation });
+  const compte = compterTachesProprietaire(verifications, autresTaches(taches, actions));
+  const poids = poidsDesActions(actions);
   const points = rappels.dus.map(ligne => ligne.point === undefined ? pointReception(ligne, aujourdHui) : ligne.point);
   const loyersAConfirmer = rappels.dus.reduce((n, ligne, i) => n + (points[i]?.aConfirmer ? ligne.dette_bail.echeances : 0), 0);
   // Phase 3, lot 44 (reste du lot 39) : une nouvelle mensualité due d'un bail sous plan d'apurement reste à confirmer, mais
@@ -104,12 +97,19 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   const tachesPrioritaires: TacheAccueil[] = critiques.map(a => ({
     cle: a.cle, type: "prioritaire", titre: a.titre, detail: a.detail,
     contexte: contexteAction(a) ?? null, lieu: contexteAction(a) ?? null,
-    echeance: a.echeance ?? null, href: cible(a), geste: geste(a), nature: "demande",
+    echeance: a.echeance ?? null, href: cible(a), geste: geste(a), nature: "demande", poids: poids.get(a.cle) ?? 1,
   }));
-  if (loyersAConfirmer > 0) tachesPrioritaires.push({
-    cle: "loyers-a-confirmer", type: "loyers", titre: "Confirmer les loyers reçus",
-    detail: `${loyersAConfirmer} échéance${loyersAConfirmer > 1 ? "s" : ""} à vérifier${confirmationSousPlan ? "" : " avant toute relance"}`,
-    contexte: null, lieu: null, echeance: null, href: `${base}/loyers`, geste: "Vérifier les loyers", nature: "demande",
+  // La ligne des loyers vaut chaque échéance due, comme « À faire » : celles déjà signalées non reçues, en relance ou
+  // sous plan d'apurement y restent comptées, et la ligne le dit au lieu de disparaître (P-20).
+  const echeancesDues = rappels.totalEcheancesDues;
+  const avantRelance = confirmationSousPlan ? "" : " avant toute relance";
+  if (echeancesDues > 0) tachesPrioritaires.push({
+    cle: "loyers-a-confirmer", type: "loyers", titre: loyersAConfirmer > 0 ? "Confirmer les loyers reçus" : "Suivre les loyers impayés",
+    detail: loyersAConfirmer >= echeancesDues ? `${loyersAConfirmer} échéance${loyersAConfirmer > 1 ? "s" : ""} à vérifier${avantRelance}`
+      : loyersAConfirmer > 0 ? `${echeancesDues} échéances dues, dont ${loyersAConfirmer} à vérifier${avantRelance}`
+      : `${echeancesDues} échéance${echeancesDues > 1 ? "s" : ""} due${echeancesDues > 1 ? "s" : ""}, suivi en cours`,
+    contexte: null, lieu: null, echeance: null, href: `${base}/loyers`, geste: loyersAConfirmer > 0 ? "Vérifier les loyers" : "Voir les loyers", nature: "demande",
+    poids: echeancesDues,
   });
   const tachesAccueil = [...tachesPrioritaires, ...taches];
   const automatisations = [
@@ -126,7 +126,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire premierBien={compteNeuf} automatiqueProposeAilleurs />
     </div>}
 
-    {(!compteNeuf || actions.length > 0 || loyersAConfirmer > 0 || lectureConsommations.taches.length > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3}
+    {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} total={compte.total}
       taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null}
       prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
 

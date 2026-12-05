@@ -21,6 +21,12 @@ export type TacheAccueil = {
   href: string;
   geste: string;
   nature: "incident" | "document" | "location" | "demande";
+  /**
+   * Combien de tâches de « À faire » cette ligne représente (1 par défaut). Audit des écrans du 05/12 (P-20) : la
+   * ligne des loyers vaut ses échéances dues, et la ligne d'un incident vaut aussi les demandes du même incident
+   * qu'elle couvre ; la somme des lignes redonne le chiffre de « À faire ».
+   */
+  poids?: number;
 };
 
 type Options = {
@@ -38,6 +44,26 @@ type Options = {
 const incidentId = (action: ActionDuJour) => action.source === "alerte" && typeof action.alerte.details?.incident_id === "string"
   ? action.alerte.details.incident_id : null;
 
+/**
+ * Le poids de chaque action montrée par l'accueil (clé de l'action → nombre de demandes qu'elle porte). L'accueil ne
+ * montre qu'une ligne par incident — la priorité d'abord, sinon la première demande —, quand « À faire » compte chaque
+ * demande : la ligne gardée porte celles qu'elle cache. Les autres actions valent 1, et la somme vaut le nombre d'actions.
+ */
+export function poidsDesActions(actions: ActionDuJour[]): Map<string, number> {
+  const poids = new Map<string, number>();
+  const porteurs = new Map<string, string>();
+  const critiques = actions.filter(a => a.criticite === "critique");
+  for (const action of [...critiques, ...actions.filter(a => a.criticite !== "critique")]) {
+    if (poids.has(action.cle)) continue;
+    const incident = incidentId(action);
+    const porteur = incident ? porteurs.get(incident) : undefined;
+    if (porteur && action.criticite !== "critique") { poids.set(porteur, poids.get(porteur)! + 1); continue; }
+    poids.set(action.cle, 1);
+    if (incident && !porteur) porteurs.set(incident, action.cle);
+  }
+  return poids;
+}
+
 /** Une tâche se traite depuis sa cible ; les priorités restent dans leur carte dédiée. */
 export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lotsEnPreparation = [], preparation, diagnostics }: Options): TacheAccueil[] {
   const nomsLots = new Map(lots.map(lot => [lot.id, lot.nom]));
@@ -45,6 +71,7 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
   const cles = new Set<string>();
   const taches: TacheAccueil[] = [];
   const ciblesExistantes = new Set(actions.flatMap(a => a.href ? [a.href] : []));
+  const poids = poidsDesActions(actions);
 
   for (const action of actions) {
     const incident = incidentId(action);
@@ -65,7 +92,7 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
     const suffixe = action.titre.includes(" — ") ? action.titre.slice(action.titre.indexOf(" — ") + 3) : null;
     const lieu = action.source === "alerte" ? (lot && suffixe?.startsWith(lot) ? suffixe : lot) : action.source === "rapport" ? null : suffixe;
     taches.push({ cle: action.cle, type, titre: action.titre, detail: action.detail, echeance: action.echeance,
-      contexte: lot && !action.titre.includes(lot) ? lot : null, lieu, href, geste, nature });
+      contexte: lot && !action.titre.includes(lot) ? lot : null, lieu, href, geste, nature, poids: poids.get(action.cle) ?? 1 });
   }
 
   // Un diagnostic déjà demandé par une alerte conserve sa place et sa cible.

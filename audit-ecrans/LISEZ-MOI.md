@@ -91,3 +91,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 05/12, 01 h 53 (Paris) — relève : rien de nouveau chez Codex (PR #412 inchangée depuis le 04/12, 19 h 13). Bilan du
   matin rédigé : `synthese.md` passe en version 2.0, avec en tête « À décider ce matin » (dix points, chacun avec ce
   que voit la personne, le risque, la correction, l'effort et la capture) et la proposition de passer P-46 en bloquant.
+- 05/12, 02 h 43 (Paris) — relève : rien de nouveau chez Codex. Huitième redémarrage, banc relancé. Clavier seul sur
+  « Signaler un problème » chez le locataire (390 px) : exemplaire, aucun envoi. `claude.md` harmonisé avec la synthèse
+  (« le locataire parti »). `synthese.md` passe en version 2.1 (seule la partie « non testé » change ; « À décider ce
+  matin » est inchangé).

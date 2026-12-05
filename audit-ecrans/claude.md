@@ -3,6 +3,9 @@
 > Version 3 (04/12, 19 h 15, Paris) : propriétaire (rempli, en cours, neuf), locataire, artisan, super admin, à 1440,
 > 768 et 390 px, plus une première action vérifiée de bout en bout (confirmer un loyer reçu). L-03 était un défaut
 > du banc : retiré des bloquants (voir plus bas). P-28 est confirmé.
+>
+> Ajouts de la nuit du 04 au 05/12 : actions de bout en bout (facture, décompte de sortie), clavier, panne, 768 px
+> des locataires. La liste à décider ce matin est dans `synthese.md` (version 2.0 et suivantes).
 
 ## En deux phrases
 
@@ -493,7 +496,7 @@ validé le 04/12 malgré l'écart de dates ») ou le replier. Preuve :
 à valider » laisse croire que c'est à l'artisan d'agir, alors qu'il attend son client. Correction : « 1 facture en
 attente de votre client ». Preuve : `captures-claude/A-08-facture-deposee-1-facture-a-valider-390.png`.
 
-## Action vérifiée de bout en bout : finaliser le décompte de sortie, puis le lire chez la locataire partie
+## Action vérifiée de bout en bout : finaliser le décompte de sortie, puis le lire chez le locataire parti
 
 Relève de 22 h 31, banc local, données fictives, aucun envoi. La locataire du bail en préavis (5f2e933f) n'a pas de
 compte : le parcours est fait sur le bail terminé de « locataire.parti » (1f6c778d, fin le 31/10/2026, 520 € de dépôt
@@ -512,7 +515,7 @@ prévu au bail, aucun versement enregistré, octobre impayé : 560 €).
    « Envoyé au locataire le … / Décompte envoyé » ; alerte « Solde de tout compte : créance sur le locataire ». La date
    de suppression des pièces passe du 31/10/2030 au 04/12/2029 : c'est la règle (une restitution en cours retient le
    compteur jusqu'à douze mois ; finalisée, les trois ans partent de son émission), pas un défaut.
-4. **La locataire partie** voit, dans « Paiements », une carte nette « Votre dépôt de garantie · Décompte établi » :
+4. **Le locataire parti** voit, dans « Paiements », une carte nette « Votre dépôt de garantie · Décompte établi » :
    Dépôt versé 0,00 € · Loyers et charges restés dus − 560,00 € · Restant dû 560,00 € · vétusté jamais facturable ·
    « Écrivez à votre bailleur » (`captures-claude/L-11-decompte-lu-par-la-locataire-partie-390.png`). Son accueil, lui,
    ne bouge pas (L-06).
@@ -527,9 +530,9 @@ n'est enregistré. Confirmez qu'il n'a jamais été versé, ou enregistrez-le av
 le délai légal (et la date limite de restitution) en découle. Correction : proposer la date de fin du bail ou de
 l'état des lieux de sortie, et l'écrire à côté.
 
-**P-51 — Confort — Le propriétaire ne sait pas que la locataire voit déjà le décompte** : après la finalisation, il lit
+**P-51 — Confort — Le propriétaire ne sait pas que le locataire voit déjà le décompte** : après la finalisation, il lit
 « Envoyé au locataire le … / Décompte envoyé » comme si rien n'était parti, alors que la carte est déjà dans l'espace
-de la locataire. Correction : « Votre locataire le voit déjà dans son espace ; indiquez ici l'envoi du courrier
+du locataire. Correction : « Votre locataire le voit déjà dans son espace ; indiquez ici l'envoi du courrier
 recommandé si vous en faites un » (`captures-claude/P-48-P-51-decompte-finalise-1440.png`).
 
 **L-11 — Confort — « Attestation de bon paiement : disponible après le premier loyer réglé du bail en cours »** chez
@@ -546,11 +549,15 @@ Banc local, Chromium, Tab / Maj+Tab / Entrée / Échap / flèches, sans souris. 
 | Propriétaire, fiche du bail, onglets (1440 px) | **vérifié** : l'onglet actif est atteint au 22e Tab, les flèches passent d'un onglet à l'autre (modèle attendu). |
 | Propriétaire, « Finaliser le décompte » (1440 px) | **vérifié, exemplaire** : à l'ouverture, le focus va sur « Fermer », pas sur « Finaliser » ; Tab tourne entre Annuler, Finaliser et Fermer sans sortir ; Échap ferme et rend le focus au bouton (`captures-claude/clavier-finaliser-le-decompte-focus-sur-fermer-1440.png`). |
 | Réduction des animations, accueil locataire (390) et propriétaire (1440) | **vérifié** : chez le locataire, quatre apparitions de 0,32 à 0,36 s ; avec « réduire les animations », aucune. Chez le propriétaire, aucune animation en cours. Aucune vidéo. |
+| Locataire, formulaire « Signaler un problème » (390 px, relève de 02 h 43) | **vérifié, exemplaire** : le premier Tab montre « Aller au contenu » en haut à gauche, Entrée mène au contenu ; les sept champs puis le bouton d'envoi dans l'ordre de lecture, chacun nommé par son libellé, anneau de 3 px partout ; le choix des photos (champ caché) montre l'anneau sur tout son cadre ; listes déroulantes aux flèches ; Maj+Tab revient en arrière ; aucun champ ne passe sous la barre du bas. Aucun envoi (`captures-claude/clavier-signaler-aller-au-contenu-390.png`, `captures-claude/clavier-signaler-photos-focus-390.png`). Sans ce lien, huit Tab (logo, cinq onglets du bas, Urgence, Mon compte) précèdent le formulaire : admis, puisque le lien existe. Un écart vu au premier passage (« Dans quelle pièce ? » à moitié sous la barre du bas) venait d'une mesure prise pendant l'apparition de l'encart « Qui paiera » : écarté. |
 
 **P-52 — Important (lecteur d'écran) — Le focus se perd à l'ouverture de « J'ai reçu le loyer »** : correction, à
 l'ouverture, placer le focus sur le titre du formulaire ou sur le premier champ (« Montant reçu ») ; à « Annuler »,
 le rendre au bouton. Preuve : `captures-claude/P-52-loyer-focus-perdu-a-l-ouverture-1440.png`. Non testé : un vrai
 lecteur d'écran (NVDA, VoiceOver).
+
+« Retenir ce devis » n'ouvre pas de fenêtre (un clic suffit, c'est P-42) : au clavier, il n'y a rien à essayer au-delà du
+bouton lui-même.
 
 ## Panne et réseau lent (relève de 00 h 14, banc local uniquement)
 
@@ -587,9 +594,9 @@ locataire) ; ils n'ont pas été vus à l'écran.
 mêmes, « Signaler un problème » et « Mon bailleur »). Contrôles automatiques : aucun débordement, aucun texte coupé,
 aucun mot réservé aux agences. À l'œil : la mise en page à 768 px tient (menu latéral étroit, cartes en une ou deux
 colonnes) ; les défauts déjà notés se retrouvent (L-04 « aucun versement de dépôt enregistré », L-06, L-11). Un défaut
-nouveau, chez la locataire partie :
+nouveau, chez le locataire parti :
 
-**L-13 — Important — On demande à la locataire partie de déposer son assurance** : « Mes documents » affiche « À
+**L-13 — Important — On demande au locataire parti de déposer son assurance** : « Mes documents » affiche « À
 faire : vérifiez les pièces attendues » et, sous « À transmettre », « Votre assurance habitation · à déposer » avec le
 formulaire ; « Mon logement » dit « Votre logement apparaîtra ici après l'activation du bail ». Même cause que L-06 :
 le dépôt n'est fermé qu'après un **départ individuel** (`app/src/app/locataire/[orgId]/documents/page.tsx:84`), pas
@@ -624,11 +631,12 @@ Fenêtres ouvertes par clic : « Clore ou confier » et « Traiter » (mise en d
 Actions de bout en bout vérifiées : « J'ai reçu le loyer » (enregistrement, rechargement, compteurs, locataire) ;
 l'incident complet, du devis retenu à la clôture et à la facture (propriétaire, artisan, locataire) ; le début
 de la restitution du dépôt (propriétaire seulement) ; la facture de l'artisan, du dépôt au règlement déclaré, lu par
-l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa lecture par la locataire partie (relève de
+l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa lecture par le locataire parti (relève de
 22 h 31). « Signaler un problème » par la locataire à 390 px : reçu chez le propriétaire
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
-Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24). Panne totale et
+Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24), le formulaire
+« Signaler un problème » du locataire (relève de 02 h 43). Panne totale et
 réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
 Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, un vrai téléphone, la panne

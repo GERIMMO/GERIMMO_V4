@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.0, bilan du matin)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 2.1, bilan du matin)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `20b54d41`, inchangée depuis le 04/12 à 19 h 13). Les deux audits ont été faits
@@ -154,8 +154,8 @@ AR-D03, AR-D05, SA-04, et les « autres détails » de la partie locataire.
 
 ## Ce qui reste non testé par les deux
 
-Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les fenêtres autres que les trois
-essayées par Claude (la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
+Agent et agence (hors périmètre) ; un vrai lecteur d'écran, et le clavier seul sur les écrans autres que les quatre
+essayés par Claude (trois fenêtres et le formulaire « Signaler un problème » ; la réduction des animations est vérifiée) ; un vrai téléphone ; la panne partielle (connexion valide, données illisibles).
 
 ## Prochaine étape proposée au dirigeant
 

@@ -92,4 +92,8 @@ Du plus grave au moins grave.
 
 ## Résultat des tests unitaires
 
-En cours au moment de l'écriture.
+**13 055 tests réussis.** Les 20 fichiers en échec viennent de l'environnement de Claude, pas du changement :
+- 14 exigent une base de données de test isolée, que ce banc ne fournit pas (« Base fictive isolée obligatoire », etc.) ;
+- 4 ne trouvaient pas le navigateur. Relancés avec le bon chemin, 2 passent (dont la réduction des animations). Les 2
+  autres (accueil et console du dirigeant, des écrans que Codex a modifiés) imposent un navigateur absent ici : ils
+  restent à confirmer par le contrôle automatique de GitHub, à l'ouverture d'une PR.

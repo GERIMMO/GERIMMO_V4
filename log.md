@@ -9251,3 +9251,11 @@ en mots et trié (P-30, PRO-05, `aebafaf4`), liste des biens avec détenteur, oc
 des bancs, pas de la production) et mois en français dans l'historique du logement (n° 35, `697a2e32`, migration à
 appliquer à la publication). Bilan dans `audit-ecrans/synthese.md` version 2.7. Restent, après la branche de textes de
 Codex : points 1, 3, 4, 5, 7, 9, PRO-03 et le nouveau n° 42 (« resolu » brut dans l'historique).
+
+## [2026-12-05] review | Deuxième relecture de la branche de Codex « textes essentiels » (`bfda5a5b`)
+
+Les trois corrections de l'audit sont bonnes, vérifiées à l'écran à 1440, 768 et 390 px sur le banc local : « Examiner
+le devis reçu » en premier et plus de « confier » chez un propriétaire seul (point 1), Patrimoine et Locations en une
+carte compacte (n° 8), « Montant prévu au bail » pour un dépôt sans versement (n° 28). Les neuf textes cachés derrière
+des ⓘ ne sont pas remis en clair : pas de fusion en l'état. Deux petits conflits avec la branche de Claude
+(`liste-alertes.tsx`, `modale-alerte.tsx`). Détail : `audit-ecrans/relecture-codex-textes.md` ; synthèse 2.8.

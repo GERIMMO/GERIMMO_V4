@@ -53,8 +53,9 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   `synthese.md` version 2.6.
 - **Codex — mission 3** (facultative, non envoyée) : refaire T-01, P-50, P-53 et L-12, et trouver la cause du n° 38
   (onglet Argent vide). Elle ne change pas les dix points à décider.
-- **Codex — branche de textes** (`codex/textes-essentiels-20261205`, `b69645ec`) : relue par Claude
-  (`relecture-codex-textes.md`), à reprendre selon cette relecture. Le dirigeant transmet et prévient quand c'est poussé.
+- **Codex — branche de textes** (`codex/textes-essentiels-20261205`) : `b69645ec` relu par Claude, puis `bfda5a5b`
+  (05/12, 14 h 50) relu et essayé à l'écran le 05/12 à 15 h (`relecture-codex-textes.md`, « Deuxième relecture »). Les
+  trois corrections sont bonnes ; les neuf textes cachés derrière des ⓘ restent à remettre en clair avant fusion.
 - **Claude — corrections, étape 2** (plan accepté le 05/12 : « Ok pour le plan ») : **terminée**. Points 2, 6, 8 et 10
   de « À décider », n° 34 et n° 35, sur la branche de Claude, ni fusionnés ni publiés. Détail et captures dans
   `synthese.md` version 2.7, section « Corrigé le 05/12 après-midi ».
@@ -135,3 +136,4 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
 - 05/12, 12 h 13 (Paris) — **pause demandée par le dirigeant** : plus de relève jusqu'à ce qu'il annonce que Codex a terminé. Le banc local reste en place.
 - 05/12, 13 h 23 (Paris) — le dirigeant annonce que Codex a terminé (aucun envoi après `bafb5d49`). Synthèse passée en version 2.6 : les points 1 à 9 de « À décider » sont vus par les deux ; huit nouveaux constats de Codex (n° 34 à 41), dont deux confirmés dans le code par Claude (incident sans logement, état présélectionné de l'Assistance) et deux captures lues. Plus de relève programmée.
 - 05/12, 14 h 35 (Paris) — étape 2 du plan terminée : P-46 (bloquant), P-30 et PRO-05, P-08 et P-09, T-01, n° 34 et n° 35 corrigés sur la branche de Claude, chacun essayé à l'écran à 1440, 768 et 390 px (commits `93b07a7f`, `aebafaf4`, `febe1994`, `67dc0bd8`, `be995e79`, `697a2e32`). n° 34 reclassé : défaut des bancs, pas de la production. Nouveau petit défaut n° 42 (« resolu » brut dans l'historique). Synthèse 2.7. En attente de la branche de textes reprise par Codex.
+- 05/12, 15 h 01 (Paris) — Codex a poussé `bfda5a5b` (relayé par le dirigeant). Deuxième relecture : n° 1, 8 et 28 bons à l'écran à 1440, 768 et 390 px (devis fictif posé puis retiré), tests de Codex verts, deux petits conflits avec la branche de Claude, faciles à régler. Mais les neuf textes de « À remettre en clair » ne sont pas faits. Synthèse 2.8.

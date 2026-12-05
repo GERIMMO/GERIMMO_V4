@@ -631,5 +631,5 @@ l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa le
 Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24). Panne totale et
 réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
-Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, 768 px chez le super
-admin.
+Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, un vrai téléphone, la panne
+partielle (connexion valide, données illisibles), les rôles agent et agence.

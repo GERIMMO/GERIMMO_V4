@@ -22,14 +22,35 @@ export type MembreColocation = {
   date_depart: string | null;
 };
 
-export type Colocation = { membres: MembreColocation[]; presents: number };
+export type Colocation = { bailId: string; membres: MembreColocation[]; presents: number };
 
-/** Les membres du bail affiché ; null hors colocation (aucune ligne pour ce bail). */
+/** Les membres d'un bail ; null hors colocation (aucune ligne pour ce bail). */
 export function colocationDuBail(lignes: MembreColocation[] | null | undefined, bailId: string | null | undefined, aujourdHui: string): Colocation | null {
   if (!bailId) return null;
   const membres = (lignes ?? []).filter(m => m.bail_id === bailId);
   if (membres.length < 2) return null;
-  return { membres, presents: membres.filter(m => !m.date_depart || m.date_depart >= aujourdHui).length };
+  return { bailId, membres, presents: membres.filter(m => !m.date_depart || m.date_depart >= aujourdHui).length };
+}
+
+/**
+ * Le bail de colocation parmi les baux en cours du locataire, quel que soit leur ordre : il peut en avoir un autre à
+ * son seul nom (contre-vérification de Codex du 05/12).
+ */
+export function colocationDesBaux(lignes: MembreColocation[] | null | undefined, bailIds: (string | null | undefined)[], aujourdHui: string): Colocation | null {
+  for (const id of bailIds) {
+    const colocation = colocationDuBail(lignes, id, aujourdHui);
+    if (colocation) return colocation;
+  }
+  return null;
+}
+
+/**
+ * Un montant n'est « commun à la colocation » que si toutes les échéances qui le composent sont celles du bail de
+ * colocation. Une dette d'un bail personnel n'est pas celle des colocataires (contre-vérification de Codex du 05/12 :
+ * 730 € d'un bail personnel étaient dits communs, alors que le bail de colocation était soldé).
+ */
+export function montantCommun(colocation: Colocation | null, echeances: { bail_id?: string | null }[]): boolean {
+  return colocation !== null && echeances.length > 0 && echeances.every(e => e.bail_id === colocation.bailId);
 }
 
 /** Sous un montant à régler : il est celui de tout le logement. */

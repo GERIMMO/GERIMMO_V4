@@ -23,7 +23,7 @@ import { noteSignalementFerme, situationLocataire, type BailLocataire } from "./
 import { mentionEtage } from "@/lib/etage";
 import { soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
 import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
-import { colocationDuBail, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "./votre-colocation";
+import { colocationDesBaux, montantCommun, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "./votre-colocation";
 
 // Les cartes indicateurs se cliquent EN ENTIER (24/09), comme les tuiles
 // a.kpi de l'agence : seul le lien de 12 px du bas réagissait, le gros
@@ -101,9 +101,8 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   const bail = ((baux ?? []) as BailLocataire[])[0];
   const restitution = ((restitutions ?? []) as RestitutionLocataire[])[0];
   const jourParis = aujourdhuiParis();
-  const colocation = colocationDuBail(colocationLignes as MembreColocation[] | null, bail?.bail_id, jourParis);
-  // Le reste à régler est celui de tout le logement : la phrase le dit, sans quoi chacun croit le devoir seul (L-01).
-  const pourLaColocation = colocation ? " pour toute la colocation," : "";
+  const mesBaux = (baux ?? []) as BailLocataire[];
+  const colocation = colocationDesBaux(colocationLignes as MembreColocation[] | null, mesBaux.map(b => b.bail_id), jourParis);
   // Recette 03/10 : la porte vers le signalement ne s'ouvre que sur un bail
   // actif ; en brouillon, la page d'en face refusait et le locataire tournait
   // en rond entre l'accueil et « Signaler un problème ».
@@ -113,6 +112,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     adhesionActive, baux: baux as BailLocataire[] | null, erreurBaux: eBaux, depart, erreurDepart: eDepart,
   });
   const lignes = (echeancier ?? []) as {
+    bail_id?: string | null;
     periode: string;
     montant_du: number;
     montant_couvert: number;
@@ -125,6 +125,9 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   // Même règle que « Mes paiements » : tant qu'une période de solidarité reste à vérifier, rien n'est dit « à jour ».
   const solidariteIncertaine = lignes.some(termeSolidariteAVerifier);
   const prochaine = retards[0] ?? lignes.find(l => l.statut === "attendu");
+  // Le reste à régler d'une échéance du bail de colocation est celui de tout le logement : la phrase le dit, sans quoi
+  // chacun croit le devoir seul (L-01). Jamais pour une échéance d'un autre bail.
+  const pourLaColocation = montantCommun(colocation, prochaine ? [prochaine] : []) ? " pour toute la colocation," : "";
   const mesPieces = (pieces ?? []) as {
     type: string;
     depose_le: string;
@@ -572,7 +575,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               <>
                 <p className="v montant"><ValeurVivante valeur={enRetard ? totalRetard : resteADevoir}>{eur(enRetard ? totalRetard : resteADevoir)}</ValeurVivante></p>
                 <p className="text-xs text-muted-foreground">{enRetard && retards.length > 1 ? `${retards.length} échéances à régulariser` : moisLong(prochaine.periode)}</p>
-                {colocation && <p className="text-xs text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
+                {montantCommun(colocation, enRetard ? retards : [prochaine]) && <p className="text-xs text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
                 {(enRetard || !solidariteIncertaine) && (
                   <span className={`loc-tag mt-2.5 ${enRetard ? "rouge" : "vert"}`}>
                     {prochaine.statut === "impaye"
@@ -730,7 +733,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         </div>
 
         <div className="space-y-4">
-          <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && bail?.type === "colocation"} aujourdHui={jourParis} qui={qui} />
+          <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && mesBaux.some(b => b.type === "colocation")} aujourdHui={jourParis} qui={qui} />
           <CarteGestionnaire orgId={orgId} gestionnaire={gestionnaire} identite={identiteContact} />
         </div>
       </div>

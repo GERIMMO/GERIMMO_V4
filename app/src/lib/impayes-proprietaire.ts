@@ -86,8 +86,8 @@ async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: 
   const lotIds = [...new Set(bauxDecompte.map(b => b.lot_id))];
   const personIds = [...new Set(bauxDecompte.flatMap(b => b.locataire_principal ? [b.locataire_principal] : []))];
   const [lots, personnes, termes] = await Promise.all([
-    lecture(() => lotIds.length ? supabase.from("lots").select("id,nom").eq("organization_id", orgId).in("id", lotIds) : { data: [], error: null }),
-    lecture(() => personIds.length ? supabase.from("persons").select("id,nom,prenom").eq("organization_id", orgId).in("id", personIds) : { data: [], error: null }),
+    lotIds.length ? lecture(() => supabase.from("lots").select("id,nom").eq("organization_id", orgId).in("id", lotIds)) : { data: [], error: null },
+    personIds.length ? lecture(() => supabase.from("persons").select("id,nom,prenom").eq("organization_id", orgId).in("id", personIds)) : { data: [], error: null },
     Promise.all(decomptes.map(d => lecture(() => supabase.rpc("etat_loyers_bail", { p_bail: d.bail_id })))),
   ]);
   if (lots.error || personnes.error || termes.some(t => t.error)) return { impayes: [], erreur: true };

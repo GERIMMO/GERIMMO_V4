@@ -22,7 +22,15 @@ vi.mock("@/lib/espace", () => ({
         const q = { order: () => q, range: () => Promise.resolve(resultat), then: (resolve: (r: typeof resultat) => unknown) => Promise.resolve(resultat).then(resolve) };
         return q;
       },
+      // Les lectures de tables (« Mes paiements » : coordonnées de virement, décomptes) : rien d'enregistré.
+      from: () => {
+        const resultat = { data: null, error: null };
+        const q: Record<string, unknown> = { maybeSingle: () => Promise.resolve(resultat), then: (resolve: (r: typeof resultat) => unknown) => Promise.resolve(resultat).then(resolve) };
+        for (const op of ["select", "eq", "in", "is", "order", "limit", "range"]) q[op] = () => q;
+        return q;
+      },
     },
+    organisation: { name: "TEST Gestion" },
     personne: { prenom: "Nora" },
     adhesionActive: true,
   }),
@@ -31,6 +39,7 @@ vi.mock("@/lib/quittance-conforme", () => ({ disponibilitesQuittances: async () 
 vi.mock("@/components/suivi-echeanciers-charges", () => ({ SuiviEcheanciersCharges: () => null }));
 
 import PageAccueilLocataire from "@/app/locataire/[orgId]/page";
+import PagePaiementsLocataire from "@/app/locataire/[orgId]/loyers/page";
 import { colocationDuBail, VotreColocation, type MembreColocation } from "@/app/locataire/[orgId]/votre-colocation";
 
 const ORG = "org-test";
@@ -115,6 +124,35 @@ describe("l'accueil de la colocataire", () => {
     expect(html).not.toContain("Votre colocation");
     expect(html).not.toContain("pour toute la colocation");
     expect(html).not.toContain("Montant commun");
+  });
+
+  // Contre-vérification de Codex (05/12) : la colocataire a aussi un bail à son seul nom, avec 730 € dus ; le bail de
+  // colocation est soldé. La dette du bail personnel n'est pas celle des colocataires.
+  const bailPersonnel = { ...bail, bail_id: "b2", type: "nu", lot_nom: "Studio", loyer_hc: 680, charges: 50 };
+  const soldeEtDettePersonnelle = [
+    { ...echeancier[0], montant_couvert: 1800, statut: "paye" },
+    { bail_id: "b2", periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 730, montant_couvert: 0, statut: "impaye", quittance_id: null },
+  ];
+  const paiements = async () => renderToStaticMarkup(await PagePaiementsLocataire({ params: Promise.resolve({ orgId: ORG }) } as never));
+
+  it("une dette sur un bail personnel n'est jamais dite commune ; le bloc suit le bail de colocation", async () => {
+    for (const baux of [[bail, bailPersonnel], [bailPersonnel, bail]]) {
+      banc.donnees = { mon_bail_locataire: baux, mon_echeancier_locataire: soldeEtDettePersonnelle, ma_colocation_locataire: maison };
+      for (const html of [await accueil(), await paiements()]) {
+        expect(html).toMatch(/730,00\s€/);
+        expect(html).not.toContain("pour toute la colocation");
+        expect(html).not.toContain("Montant commun");
+        expect(html).toContain("Votre colocation");
+        expect(html).toContain("Paul Moreau");
+      }
+    }
+  });
+
+  it("le bail de colocation n'est pas le premier lu : son reste à régler reste dit commun", async () => {
+    banc.donnees = { mon_bail_locataire: [bailPersonnel, bail], mon_echeancier_locataire: echeancier, ma_colocation_locataire: maison };
+    const html = await accueil();
+    expect(html).toContain("à régler pour toute la colocation, par virement");
+    expect(html).toContain("Montant commun à toute la colocation");
   });
 
   it("lecture en échec sur un bail de colocation : le bloc le dit au lieu de disparaître", async () => {

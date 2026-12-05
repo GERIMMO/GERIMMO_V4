@@ -178,6 +178,9 @@ export function ListeAlertes({
     const fiche = ficheDe(a);
     const peutConfier = confierPossible(membres, a);
     const libelleCloture = peutConfier ? "Confier ou clore l’alerte" : "Clore l’alerte";
+    // Le nom lu par un lecteur d'écran commence par le texte visible du bouton (WCAG 2.5.3, axe
+    // « label-content-name-mismatch », CI de la PR #413) : « Confier / clore l’alerte : … ».
+    const texteBoutonCloture = peutConfier ? "Confier / clore" : "Clore";
     // P-30 (05/12) : chez le propriétaire, « En retard de 39 jours » ou « À faire avant le 31/12/2026 » ; le retard se
     // lit dans les mots, la couleur ne fait que le redire (`en-retard`, rouge foncé lisible à 13 px).
     const tache = estProprietaire ? echeanceDeTache(a.echeance, reference) : null;
@@ -271,11 +274,11 @@ export function ListeAlertes({
                 variant="ghost"
                 size="sm"
                 className="relative z-10"
-                aria-label={`${libelleCloture} : ${a.titre}`}
+                aria-label={`${texteBoutonCloture} l’alerte : ${a.titre}`}
                 title={libelleCloture}
                 onClick={() => setOuverte(a)}
               >
-                {peutConfier ? "Confier / clore" : "Clore"}
+                {texteBoutonCloture}
               </Button>
             </span>
           ) : (

@@ -88,15 +88,15 @@ export function NavigationIncident() {
       {action.attenteReponseArtisan ? (
         <p className="mt-3 text-sm font-medium">En attente de la réponse de l’artisan</p>
       ) : (
-        <a href={`#${action.cible}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">{action.titre} →</a>
+        <a href={`#${action.cible}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">{action.titre} <span aria-hidden="true">→</span></a>
       )}
       <p className="mt-2 text-sm text-muted-foreground">Responsable : {action.responsable}{action.echeance && <> · {action.echeance}</>}</p>
       {(action.attenteReponseArtisan || secondaire) && <div className="mt-1 flex flex-wrap gap-x-4">
         {action.attenteReponseArtisan && <div className="flex flex-wrap items-center gap-x-1">
-          <a href={`#${action.cible}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{action.titre} →</a>
+          <a href={`#${action.cible}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{action.titre} <span aria-hidden="true">→</span></a>
           {action.aide && <InfoContextuelle libelle="Comprendre le suivi de cet incident">{action.aide}</InfoContextuelle>}
         </div>}
-        {secondaire && <a href={`#${secondaire.cible}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{secondaire.titre} →</a>}
+        {secondaire && <a href={`#${secondaire.cible}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{secondaire.titre} <span aria-hidden="true">→</span></a>}
       </div>}
     </section>
     <nav aria-label="Rubriques de l’incident" className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/40 p-1 sm:grid-cols-4">

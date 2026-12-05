@@ -84,6 +84,51 @@ export function afficherEcheance(
 }
 
 /**
+ * L'échéance d'une tâche du propriétaire, dite en mots (audit des écrans du 05/12/2026, P-30 et PRO-03 ; accord du
+ * dirigeant le 05/12 : « Ok pour le plan »). « Dépassée de 39 j » et « 31/12/2026 » se distinguaient surtout par la
+ * couleur : un retard doit se lire sans elle, en toutes lettres, et le mot « retard » doit y être.
+ */
+export function echeanceDeTache(
+  echeance: string | null,
+  aujourdhui: Date = new Date()
+): { texte: string; enRetard: boolean; jours: number } | null {
+  const e = afficherEcheance(echeance, aujourdhui);
+  if (!e || !echeance) return null;
+  const { jours } = e;
+  if (jours < 0) {
+    const n = -jours;
+    return { texte: `En retard de ${n} jour${n > 1 ? "s" : ""}`, enRetard: true, jours };
+  }
+  if (jours === 0) return { texte: "À faire aujourd’hui", enRetard: false, jours };
+  if (jours === 1) return { texte: "À faire demain", enRetard: false, jours };
+  if (jours <= 14) return { texte: `À faire dans ${jours} jours`, enRetard: false, jours };
+  return { texte: `À faire avant le ${formaterDate(echeance)}`, enRetard: false, jours };
+}
+
+const RANG_CRITICITE: Record<string, number> = { critique: 0, normale: 1, informative: 2 };
+
+/**
+ * L'ordre des tâches du propriétaire (P-30) : d'abord les retards, du plus ancien au plus récent — un retard de 39 jours
+ * ne vient plus sous un retard de 3 jours —, puis le reste par niveau (critique en tête), puis par date, les tâches sans
+ * date en dernier. À égalité, l'ordre reçu est gardé.
+ */
+export function trierTachesParRetard<T extends { echeance: string | null; criticite: string }>(
+  taches: T[],
+  aujourdhui: Date = new Date()
+): T[] {
+  const cle = (t: T) => {
+    const e = afficherEcheance(t.echeance, aujourdhui);
+    const rang = RANG_CRITICITE[t.criticite] ?? 3;
+    if (e && e.jours < 0) return [0, e.jours, rang];
+    return [1, rang, e ? e.jours : Number.POSITIVE_INFINITY];
+  };
+  return taches
+    .map((t, i) => ({ t, i, k: cle(t) }))
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+    .map(({ t }) => t);
+}
+
+/**
  * Le premier jour du mois qui suit le jour donné (« AAAA-MM-JJ », le jour de Paris), en ISO UTC à minuit.
  * Sert à dire « prochaine échéance en novembre » à un locataire à jour : le mois se lit sur le jour de Paris que
  * le serveur passe, jamais sur `new Date()` (le serveur est en UTC : à cheval sur la fin du mois, il se tromperait).

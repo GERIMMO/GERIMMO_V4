@@ -10,7 +10,7 @@ import {
 } from "@/app/actions/alertes";
 import { ASSIGNATION_TOUS } from "@/lib/alertes";
 import { gesteAlerte } from "@/lib/chemin-alerte";
-import { afficherEcheance, dateDeReference } from "@/lib/echeances";
+import { dateDeReference, echeanceDeTache } from "@/lib/echeances";
 import { CRITICITES } from "@/lib/ged";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Button } from "@/components/ui/button";
@@ -118,7 +118,8 @@ export function ModaleAlerte({
     if (etatConfier.succes || etatTraiter.succes) fermer();
   }, [etatConfier.succes, etatTraiter.succes, fermer]);
 
-  const echeance = afficherEcheance(alerte.echeance, dateDeReference(aujourdhui));
+  // P-30 (05/12) : « En retard de 39 jours » ou « À faire avant le 31/12/2026 », comme dans la liste.
+  const echeance = echeanceDeTache(alerte.echeance, dateDeReference(aujourdhui));
   const nbEscalades = Array.isArray(alerte.escalades)
     ? alerte.escalades.length
     : 0;
@@ -139,8 +140,8 @@ export function ModaleAlerte({
     >
       <div className="text-sm text-muted-foreground">
         {echeance ? (
-          <p>
-            Échéance : <span className={echeance.classe}>{echeance.texte}</span>
+          <p className={echeance.enRetard ? "font-semibold text-[var(--destructive-soft-foreground)]" : undefined}>
+            {echeance.texte}
           </p>
         ) : (
           <p>Sans échéance.</p>

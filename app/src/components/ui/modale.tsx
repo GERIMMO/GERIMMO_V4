@@ -139,7 +139,8 @@ export function Modale({
               {surtitre && (
                 <p
                   className={`mono-discret ${
-                    variante === "critique" ? "text-[var(--destructive)]" : "text-[var(--texte-secondaire)]"
+                    // Rouge foncé (PRO-05, 05/12) : le rouge vif ne donnait que 3,99:1 à 12 px.
+                    variante === "critique" ? "text-[var(--destructive-soft-foreground)]" : "text-[var(--texte-secondaire)]"
                   }`}
                 >
                   {surtitre}

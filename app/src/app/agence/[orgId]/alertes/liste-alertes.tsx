@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cheminFicheAlerte as cheminFiche } from "@/lib/chemin-alerte";
 import { estConfieeAMoi } from "@/lib/alertes";
-import { afficherEcheance, dateDeReference } from "@/lib/echeances";
+import { afficherEcheance, dateDeReference, echeanceDeTache, trierTachesParRetard } from "@/lib/echeances";
 import { CRITICITES, formaterDateHeure } from "@/lib/ged";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { IndicateurLien } from "@/components/ui/indicateur-lien";
@@ -136,8 +136,11 @@ export function ListeAlertes({
   }, [alertes, ouverte]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // Chez le propriétaire, les retards d'abord, du plus ancien au plus récent (audit des écrans du 05/12, P-30). L'agence
+  // garde l'ordre du serveur (niveau, puis échéance).
+  const ordonnees = estProprietaire ? trierTachesParRetard(alertes, reference) : alertes;
   const filtrees =
-    filtre === "toutes" ? alertes : alertes.filter((a) => a.criticite === filtre);
+    filtre === "toutes" ? ordonnees : ordonnees.filter((a) => a.criticite === filtre);
   const miennes = lectureSeule ? filtrees : filtrees.filter((a) => estConfieeAMoi(a, monCompte));
   const autres = lectureSeule ? [] : filtrees.filter((a) => !estConfieeAMoi(a, monCompte));
   const plusieursNiveaux = new Set(alertes.map(a => a.criticite)).size > 1;
@@ -172,7 +175,11 @@ export function ListeAlertes({
 
   const rang = (a: AlerteRang, grisee: boolean) => {
     const fiche = ficheDe(a);
-    const echeance = estProprietaire ? afficherEcheance(a.echeance, reference)?.texte : consequence(a, reference);
+    // P-30 (05/12) : chez le propriétaire, « En retard de 39 jours » ou « À faire avant le 31/12/2026 » ; le retard se
+    // lit dans les mots, la couleur ne fait que le redire (`en-retard`, rouge foncé lisible à 13 px).
+    const tache = estProprietaire ? echeanceDeTache(a.echeance, reference) : null;
+    const echeance = estProprietaire ? tache?.texte : consequence(a, reference);
+    const enRetard = estProprietaire ? Boolean(tache?.enRetard) : Boolean(afficherEcheance(a.echeance, reference)?.depassee);
     const niveauUtile = !estProprietaire || a.criticite !== "normale";
     // Le contexte (`details.libelle`) est souvent déjà dans le titre — « État
     // des lieux d'entrée — Lot · Locataire » puis « Lot · Locataire » : il ne
@@ -208,7 +215,7 @@ export function ListeAlertes({
             </div>
           )}
           {echeance && (
-            <div className="consequence-alerte">{echeance}</div>
+            <div className={`consequence-alerte${enRetard ? " en-retard" : ""}`}>{echeance}</div>
           )}
           {!estProprietaire && <div className="mt-1 text-xs text-muted-foreground">
             créée le {formaterDateHeure(a.created_at)} · confiée à{" "}

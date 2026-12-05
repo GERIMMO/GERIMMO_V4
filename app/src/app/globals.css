@@ -580,8 +580,13 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   color: var(--texte-secondaire);
   margin-top: 3px;
 }
-.rang-alerte.critique .consequence-alerte { color: var(--destructive); }
+/* Audit des écrans du 05/12 (P-30, PRO-05) : le rouge vif (--destructive) sur le fond rosé d'un rang critique ne donnait
+   que 4,1:1 à 13 px. Le texte rouge prend le rouge foncé (--destructive-soft-foreground), au-dessus de 4,5:1 sur ces
+   fonds. Une échéance dépassée est rouge et grasse quel que soit le niveau : un retard ne se confond plus avec une date
+   à venir de la même couleur — et les mots le disent déjà (« En retard de 39 jours »). */
+.rang-alerte.critique .consequence-alerte { color: var(--destructive-soft-foreground); }
 .rang-alerte.normale .consequence-alerte { color: var(--warning-soft-foreground); }
+.rang-alerte .consequence-alerte.en-retard { color: var(--destructive-soft-foreground); font-weight: 600; }
 
 /* Alerte confiée à quelqu'un d'autre : grisée, aucune action possible */
 .rang-alerte.grisee {

@@ -115,6 +115,8 @@ export async function jouerLeSignalementEtLeRendezVous(db: Client, browser: Brow
       await expect(telecharger).toBeVisible();
       await demo.devis(gestion);
       await gestion.getByRole("button",{name:/Retenir ce devis/}).click();
+      // P-42 (05/12/2026) : le bouton ouvre une fenêtre de confirmation ; la sélection part au clic sur « Confirmer ».
+      await gestion.getByRole("dialog",{name:/^Retenir le devis de /}).getByRole("button",{name:"Confirmer",exact:true}).click();
       await expect.poll(async ()=>(await db.query("select count(*)::int n from incident_interventions where organization_id=$1 and incident_id=$2 and devis_id is not null",[organisation,incident.id])).rows[0].n).toBe(1);
     } finally { await responsable.close(); }
     const {rows:[intervention]}=await db.query("select id from incident_interventions where organization_id=$1 and incident_id=$2",[organisation,incident.id]);

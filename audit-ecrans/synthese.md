@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 3.1, PR #413 ouverte, 4 corrections après la contre-vérification de Codex)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 3.2, PR #413 verte, dernière contre-vérification de Codex attendue)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `bafb5d49`, poussée le 05/12 à 10 h 44 : mission 2, contre-vérifications). Les deux audits ont été faits
@@ -86,8 +86,24 @@ que dans la SCI, comme dans le tableau des loyers ; rien en nom propre
 ([nom propre](captures-claude/p13-cession-nom-propre-390.png), [SCI](captures-claude/p13-cession-sci-390.png)).
 Cession au 16/11 : l'échéance du 05/11 n'est comptée dans aucun des deux totaux et s'affiche « à rattacher »
 ([capture](captures-claude/p13-a-rattacher-390.png)). La colocation du banc garde son bloc et sa mention « commune ».
-Aucune erreur dans la console. **Encore à faire** : la CI de la PR, puis une dernière contre-vérification par Codex.
-Pas de fusion avant votre ordre « Fusionne ».
+Aucune erreur dans la console.
+
+**CI de la PR** : verte le 05/12 à 23 h 57 (tête `7375ec5c`) après trois rondes. Les échecs venaient des parcours
+navigateur, pas des tests de logique :
+
+| Échec | Cause | Correction | Commit |
+|---|---|---|---|
+| Test « devis expirés » | Codex a changé la règle (un devis déposé mais échu passe directement en « Devis expirés ») ; le test suivait l'ancienne | Test aligné sur la règle de Codex | `4625f3ee` |
+| Parcours artisan (fin de mission), au téléphone | La flèche « → » des liens de l'incident entrait dans leur nom lu à voix haute | Flèche masquée aux lecteurs d'écran | `6b4aba48` |
+| Contrôle d'accessibilité des alertes | Le bouton « Confier / clore » (texte de Codex) n'avait pas ce texte dans son nom lu à voix haute | Nom lu = texte visible + titre de l'alerte | `6b4aba48` |
+| Parcours « mot de passe » du compte | L'aide « Pourquoi saisir le mot de passe actuel ? » (Codex) portait le même nom que le champ | Le parcours vise le champ par son nom exact | `6b4aba48` |
+| Parcours artisan et démonstration | Depuis P-42, « Retenir ce devis » ouvre une fenêtre ; le parcours ne cliquait pas « Confirmer » | Le parcours confirme dans la fenêtre | `862da9ae` |
+| Dossier d'incident du propriétaire | Le contrôle « pas de lien Prendre une décision » ne passait que par accident (la flèche changeait le nom) | Contrôle précis : pas de bandeau « Prochaine étape » en double, un seul lien, celui de « Ce qu'il vous reste à faire » | `862da9ae` |
+| **Meublé au réel (LMNP), iPhone simulé** | **Défaut réel, antérieur à la PR** : un montant tapé avant la fin du chargement de la page était ignoré puis effacé ; le contrôle du plafond micro-BIC répondait « à vérifier » avec les deux montants remplis. La page de Codex, un peu plus lente à charger, l'a révélé | Les deux champs gardent ce qui est tapé et le calcul les relit à chaque saisie et au chargement. **Reproduit puis vérifié** sur le banc avec un chargement ralenti de 4 s (390 px) : montants gardés, résultat juste | `7375ec5c` |
+
+Résultat de la dernière ronde : 13 287 tests de logique, 18 239 tests en base, 408 parcours navigateur, 75 parcours sur
+iPhone simulé, tous verts. **Encore à faire** : une dernière contre-vérification par Codex, puis votre ordre « Fusionne ».
+Pas de fusion avant.
 
 **Une question pour vous (produit, pas urgente)** : quand un locataire parti paie le solde de son décompte de départ,
 Gerimmo n'a **aucun moyen de l'enregistrer**. Sa dette reste donc affichée dans « Impayés à ce jour », et l'alerte
@@ -266,7 +282,7 @@ Décidé le 05/12 (« Ok pour le plan ») : P-46 en bloquant, les dix points cor
 6, 8, 10, n° 34 et n° 35, puis 3, 4, 5 (P-20), 7, 9, PRO-03 et n° 42 (étape 3, tout vérifié à l'écran). Fait par
 Codex : 1, la moitié de 5, n° 28, et les neuf textes remis en clair (`20ac2aad`, bon). Contre-vérification de
 l'étape 3 par Codex : faite, quatre points, corrigés dans la [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413).
-Reste : CI verte et dernière contre-vérification de Codex, puis fusion sur « Fusionne », mise en ligne sur « Publie »
+CI de la PR verte (`7375ec5c`). Reste : dernière contre-vérification de Codex, puis fusion sur « Fusionne », mise en ligne sur « Publie »
 (sauvegarde d'abord, puis les **trois** migrations par le chantier GitHub : mois en français, n° 35 ; accès du
 locataire parti, point 4 ; colocation, point 9). Rien n'est fusionné ni publié sans son ordre.
 

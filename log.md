@@ -9312,3 +9312,18 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - P-13 vérifié à l'écran (1440 et 390 px) avec une cession simulée sur le banc, puis retirée.
 - Rien de fusionné ni de publié. Prochaine étape : CI verte, dernière contre-vérification de Codex, puis « Fusionne ».
 - Détails : `audit-ecrans/synthese.md` (version 3.1).
+
+## [2026-12-05] fix | PR #413 : CI verte après trois rondes, un défaut réel trouvé sur la page LMNP
+- Tête `7375ec5c`, CI « Lint, types, tests, build » verte le 05/12 à 23 h 57 (Paris) : 13 287 tests de logique,
+  18 239 tests en base, 408 parcours navigateur, 75 parcours sur iPhone simulé.
+- Écarts venus de la branche de Codex : test « devis expirés » aligné sur sa nouvelle règle (`4625f3ee`) ; bouton
+  « Confier / clore » dont le nom lu à voix haute reprend le texte visible ; parcours du mot de passe visant le champ
+  par son nom exact, l'aide contextuelle portant le même nom (`6b4aba48`).
+- Écarts venus des changements de Claude : flèche « → » des liens de l'incident masquée aux lecteurs d'écran
+  (`6b4aba48`) ; parcours qui confirment dans la fenêtre « Retenir le devis » (P-42) ; contrôle du dossier d'incident
+  du propriétaire rendu précis (il ne passait que parce que la flèche changeait le nom du lien) (`862da9ae`).
+- Défaut réel antérieur, vu sur iPhone simulé seulement : sur « Meublé au réel (LMNP) », un montant tapé avant la fin
+  du chargement était ignoré puis effacé ; le plafond micro-BIC restait « à vérifier ». Reproduit sur le banc avec un
+  chargement ralenti, corrigé (`7375ec5c`), revérifié : montants gardés, résultat juste.
+- Rien de fusionné ni de publié. Prochaine étape : dernière contre-vérification de Codex, puis « Fusionne ».
+- Détails : `audit-ecrans/synthese.md` (version 3.2).

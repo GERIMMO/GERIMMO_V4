@@ -610,7 +610,7 @@ passe, Entrée : correct), puis configuration du code sur le banc local, avec un
 - après un **mauvais code**, le champ est vidé et le focus tombe aussi sur la page ; le **Tab suivant mène à « Annuler
   la configuration »** (le bouton « Activer » est désactivé, le champ est déjà passé) : un Entrée de trop annule toute
   la configuration.
-Correction : après « Configurer », placer le focus sur le titre de l'étape (« Scannez le QR code… ») ; après un mauvais
+Correction : après « Configurer », placer le focus sur le titre de l'étape (« Ajoutez Gerimmo à votre application ») ; après un mauvais
 code, le remettre dans le champ du code, relié au message d'erreur. Critère : au clavier seul, se tromper de code puis
 retaper le bon sans Maj+Tab. Preuve (clé de test masquée) : `captures-claude/S-07-mauvais-code-focus-perdu-390.png`.
 

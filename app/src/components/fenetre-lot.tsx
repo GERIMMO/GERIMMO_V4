@@ -48,6 +48,7 @@ import { LienDecompteDepartLocataire } from "@/components/lien-decompte-depart";
 import { TYPES_BAIL, ETATS_BAIL, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
 import { TYPES_DOCUMENT, aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
 import { regrouperDocumentsLot } from "@/lib/documents-lot";
+import { habillerEvenement } from "@/lib/historique-lot";
 import { CATEGORIES_INCIDENT } from "@/lib/incidents";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { mentionEtage } from "@/lib/etage";
@@ -1729,8 +1730,8 @@ function OngletHistorique({ lotId }: { lotId: string }) {
       )}
       {evenements && evenements.length > 0 && (
         <ol className="border-l border-border pl-4">
-          {evenements.map((e, i) => (
-            <li key={`${e.survenu_le}-${e.titre}-${i}`} className="relative py-2.5">
+          {evenements.map((brut, i) => ({ ...brut, ...habillerEvenement(brut), cle: `${brut.survenu_le}-${brut.titre}-${i}` })).map((e) => (
+            <li key={e.cle} className="relative py-2.5">
               <span
                 aria-hidden
                 className={`absolute top-4 -left-[21px] size-2 rounded-full ${COULEURS_NATURE[e.nature] ?? "bg-[var(--or)]"}`}

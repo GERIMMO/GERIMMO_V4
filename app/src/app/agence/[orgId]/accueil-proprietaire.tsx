@@ -4,7 +4,8 @@ import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges"
 import Link from "next/link";
 import { ArrowRight, Banknote, Building2, FileText, Settings2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { eur, formaterDate, aujourdhuiParis } from "@/lib/ged";
+import { eur, aujourdhuiParis } from "@/lib/ged";
+import { dateDeReference, echeanceDeTache } from "@/lib/echeances";
 import { baseEspace } from "@/lib/racine-espace";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
 import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
@@ -72,7 +73,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
           <ActionsRapidesIncident orgId={orgId} href={cible(a)} incident={incident} lectureSeule={lectureSeule} />
         </li>;
       }
-      return <li key={a.cle}><Link className={styles.rang} href={cible(a)}><span><b>{a.titre}</b>{contexteAction(a) && <small className={styles.contexte}>{contexteAction(a)}</small>}{a.detail && <small>{a.detail}</small>}{a.echeance && <small>Échéance : {formaterDate(a.echeance)}</small>}</span><span className={styles.geste}>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}{geste(a)}<ArrowRight size={14} aria-hidden="true" /></span></Link></li>;
+      return <li key={a.cle}><Link className={styles.rang} href={cible(a)}><span><b>{a.titre}</b>{contexteAction(a) && <small className={styles.contexte}>{contexteAction(a)}</small>}{a.detail && <small>{a.detail}</small>}{a.echeance && <small>{echeanceDeTache(a.echeance.slice(0, 10), dateDeReference(aujourdHui))?.texte}</small>}</span><span className={styles.geste}>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}{geste(a)}<ArrowRight size={14} aria-hidden="true" /></span></Link></li>;
     })}</ul>
   </section>;
   const date = new Date(`${aujourdHui}T12:00:00Z`);

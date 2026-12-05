@@ -47,11 +47,15 @@ describe("UX 12A — présentation commerciale sans invention",()=>{
    expect(html).toMatch(/<button[^>]*aria-label="Comprendre les revenus des abonnements"/);
    expect(html).not.toContain("Les abonnements annuels sont divisés par 12");
  });
- it("laisse visibles les conséquences de l’accès et met sa traçabilité à portée du bouton", async () => {
+ it("affiche les conséquences, la journalisation et sa durée près de l’entrée dans l’espace", async () => {
    const html = await fiche();
-   expect(html).toContain("Entrer dans un espace client donne accès à ses données réelles.");
+   const avertissement = html.match(/<p[^>]*id="trace-consultation-organisation"[^>]*>([^<]*)<\/p>/)?.[1] ?? "";
+   expect(avertissement).toContain("Entrer dans un espace client donne accès à ses données réelles.");
+   expect(avertissement).toContain("L’ouverture de cette fiche et chaque entrée dans l’espace du client sont inscrites au journal d’audit.");
+   expect(avertissement).toContain("Les traces sont conservées trois ans.");
+   expect(html).toMatch(/<a[^>]*aria-describedby="trace-consultation-organisation"[^>]*>Entrer dans son espace<\/a>/);
    expect(html).toContain("Elles ne résilient pas l’abonnement Stripe et n’arrêtent pas ses prélèvements.");
-   expect(html).toMatch(/<button[^>]*aria-label="Traçabilité des consultations"/);
+   expect(html).toMatch(/<button[^>]*aria-label="Retrouver les consultations dans l’historique"/);
  });
  it("les données indisponibles ne deviennent pas un essai ou une gratuité",()=>{const h=renderToStaticMarkup(createElement(ResumeAbonnementClient,{situation:compte,erreur:true,taxe:null}));expect(h).toContain("Abonnement indisponible");expect(h).not.toContain("Abonnement actif");expect(h).not.toContain("5,99");});
  it("conserve actions, factures, preuves et journalisation",async()=>{const h=await fiche();for(const libelle of ["Détails de l’abonnement","Historique de facturation","Vérifier et reprendre","Suspendre","Archiver","Entrer dans son espace","Comptes rattachés"])expect(h).toContain(libelle);expect(m.rpc).toHaveBeenCalledWith("log_sa_access",{org:"org",sa_action:"consultation_organisation"});});

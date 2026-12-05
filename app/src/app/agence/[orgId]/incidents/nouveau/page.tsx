@@ -1,4 +1,3 @@
-import { InfoContextuelle } from "@/components/info-contextuelle";
 import "../incidents.css";
 import Link from "next/link";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -104,9 +103,6 @@ export default async function PageNouvelIncident(
         </Link>
         <div className="entete-page">
           <TitreEcran rubrique="incidents">Déclarer un incident</TitreEcran>
-          <InfoContextuelle libelle="Où le locataire peut-il suivre l’incident ?">
-            Le locataire du bail concerné pourra suivre le signalement dans son espace, sous Mes demandes.
-          </InfoContextuelle>
         </div>
       </div>
 

@@ -50,7 +50,7 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       if (evenement !== "devis_recu") return;
       await destinataire.reload();
       const action = destinataire.getByRole("region", { name: "Ce qu’il vous reste à faire" });
-      const examiner = action.getByRole("link", { name: /^Examiner le devis/ });
+      const examiner = action.getByRole("link", { name: "Examiner les devis reçus", exact: true });
       await expect(examiner).toBeVisible();
       await expect(action).toContainText(/Devis reçu · 100,00\s*€ TTC/);
       await expect(action).toContainText("Responsable : Vous");

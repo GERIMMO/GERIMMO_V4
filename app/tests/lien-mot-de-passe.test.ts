@@ -1393,14 +1393,15 @@ describe("/mot-de-passe-oublie après une confirmation faite ailleurs que la ses
     const apres = texte(htmlApres);
     expect(apres).toContain("Choisissez votre mot de passe");
     expect(apres).toContain("Votre adresse est confirmée");
+    const raison = "un mot de passe choisi avant cette confirmation ne permet plus de vous connecter";
+    expect(apres).toContain(raison);
     expect(apres).toContain("Demandez un nouveau lien pour choisir votre mot de passe");
     expect(apres).toContain("Il est valable pour une durée limitée");
-    expect(htmlApres).toContain('aria-label="Pourquoi demander un nouveau lien ?"');
     const htmlOrdinaire = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
     const ordinaire = texte(htmlOrdinaire);
     expect(ordinaire).toContain("Mot de passe oublié");
     expect(ordinaire).not.toContain("est confirmée");
-    expect(htmlOrdinaire).not.toContain('aria-label="Pourquoi demander un nouveau lien ?"');
+    expect(ordinaire).not.toContain(raison);
     expect(texte(renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ raison: "autre" }) })))).not.toContain("est confirmée");
   });
 });

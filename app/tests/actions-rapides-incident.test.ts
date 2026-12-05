@@ -50,7 +50,7 @@ describe("Actions rapides d’un incident dans les vérifications", () => {
   it("un devis à décider mène directement aux devis, sans proposer de clore le dossier depuis l’accueil", () => {
     const html = rendre({ etat: "qualifie", imputation: "proprietaire", devisADecider: true });
     expect(html).toContain(`href="${fiche}#devis-recus"`);
-    expect(html).toContain("Examiner le devis reçu");
+    expect(html).toContain("Examiner les devis reçus");
     expect(libellesBoutons(html)).toEqual(["Ajouter une photo"]);
   });
 

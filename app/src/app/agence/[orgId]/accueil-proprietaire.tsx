@@ -4,7 +4,7 @@ import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges"
 import Link from "next/link";
 import { ArrowRight, Banknote, Building2, FileText, Settings2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { eur, formaterDate, aujourdhuiParis } from "@/lib/ged";
+import { eur, formaterDate, aujourdhuiParis, moisEnFrancais } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
 import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
@@ -82,8 +82,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       return <li key={a.cle}><Link className={styles.rang} href={cible(a)}><span><b>{a.titre}</b>{contexteAction(a) && <small className={styles.contexte}>{contexteAction(a)}</small>}{a.detail && <small>{a.detail}</small>}{a.echeance && <small>Échéance : {formaterDate(a.echeance)}</small>}</span><span className={styles.geste}>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}{geste(a)}<ArrowRight size={14} aria-hidden="true" /></span></Link></li>;
     })}</ul>
   </section>;
-  const date = new Date(`${aujourdHui}T12:00:00Z`);
-  const nomMois = date.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
+  const nomMois = moisEnFrancais(mois);
   const candidats = patrimoine?.lotsSansBail.slice(0, 3) ?? [];
   const preparation = await Promise.all(candidats.map(async lot => {
     try {
@@ -148,13 +147,13 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
           {pourcentage !== null && <div className={styles.progressionLoyer}><span role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{width:`${pourcentage}%`}}/></span><small>{pourcentage} %</small></div>}
         </>}
         {encaissementsDuMois === null ? <small>Encaissements du mois indisponibles</small>
-          : afficherEncaissements && <small>{eur(encaissementsDuMois)} reçus ce mois-ci</small>}
-        <div className="flex flex-wrap items-center gap-x-2">
-          <Link href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`} className="inline-flex min-h-11 items-center gap-2 text-sm underline">{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}<ArrowRight size={16} aria-hidden="true" /></Link>
-          {afficherEncaissements && <InfoContextuelle libelle="Comprendre les encaissements du mois">
-            Ce total comprend les règlements dont la date de paiement est dans le mois, même s’ils concernent une autre échéance.
-          </InfoContextuelle>}
-        </div>
+          : afficherEncaissements && <div className="flex flex-wrap items-center gap-x-1">
+            <small>{eur(encaissementsDuMois)} reçus en {nomMois}, toutes échéances confondues.</small>
+            <InfoContextuelle libelle="Comprendre les encaissements du mois">
+              Ce total comprend les règlements dont la date de paiement est dans le mois, même s’ils concernent une autre échéance.
+            </InfoContextuelle>
+          </div>}
+        <Link href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`} className="inline-flex min-h-11 items-center gap-2 text-sm underline">{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}<ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
       <Link href={`${base}/parc`} className={styles.apercuPatrimoine}>
         <dl>

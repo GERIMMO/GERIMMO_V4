@@ -144,12 +144,12 @@ export default async function PageVitrine() {
               <div className="mt-auto flex flex-wrap items-center gap-x-1 pt-2">
                 <Link href={lien} className="public-lien mt-0! pt-0!">{action}<ArrowUpRight size={16} aria-hidden /></Link>
                 {lien === "/artisan/inscription" && <InfoContextuelle libelle="Comment rejoindre le réseau d’artisans">
-                  Chaque artisan choisit sa zone et ses métiers, puis Gerimmo vérifie son inscription. Le réseau grandit avec ses inscrits.
+                  Chaque artisan choisit sa zone et ses métiers, puis Gerimmo vérifie son inscription.
                 </InfoContextuelle>}
               </div>
             </article>)}
           </div>
-          <p className="public-note public-reseau-note">La gestion locative reste accessible partout en France. Le réseau d’artisans dépend de la zone et du métier.</p>
+          <p className="public-note public-reseau-note">La gestion locative reste accessible partout en France. Le réseau d’artisans grandit avec ses inscrits et dépend de la zone et du métier.</p>
           {/* La liste d'attente des agences (20/10/2026) : les agences sont hors du site public depuis le 13/10 ; celles qui
               arrivent ici trouvent le chemin de /agences. En fin de la section des espaces (même bloc que « trois temps »
               dans la section précédente), pour ne pas rompre l'alternance des fonds. Pas de prix, pas de date. */}

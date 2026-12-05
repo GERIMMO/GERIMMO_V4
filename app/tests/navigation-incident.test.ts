@@ -1,6 +1,7 @@
 import { Children, createElement, Fragment, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { FormulaireIncident } from "@/app/agence/[orgId]/incidents/nouveau/formulaire-incident";
 import { VoletArtisan } from "@/app/agence/[orgId]/incidents/volet-artisan";
 import { CadreIncident, NavigationIncident, PrioriteIncident, RubriqueIncident, type ActionIncident } from "@/components/navigation-incident";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +42,7 @@ const devisFictif = (id: string, montant: number, validite: string) => ({
   note_revision: null, garantie_annoncee: null,
 });
 
-async function lireVolet(devis: ReturnType<typeof devisFictif>[]) {
+async function lireVolet(devis: ReturnType<typeof devisFictif>[], revisionAvant?: string) {
   function donnees(colonnes: string, lignes: Ligne[] = []) {
     return { colonnes: colonnes.split(" "), lignes };
   }
@@ -53,10 +54,14 @@ async function lireVolet(devis: ReturnType<typeof devisFictif>[]) {
   const client = fauxClient({
     incident_consultations: donnees(Object.keys(consultation).join(" "), [consultation]),
     incident_sollicitations: donnees("id organization_id incident_id consultation_id artisan_id statut envoyee_le repondue_le refus_motif revision_avant",
-      devis.map(d => ({
+      [...devis.map(d => ({
         id: d.sollicitation_id, organization_id: "org", incident_id: "incident", consultation_id: consultation.id,
         artisan_id: d.artisan_id, statut: "devis_depose", envoyee_le: "2098-12-01", repondue_le: null, refus_motif: null, revision_avant: null,
-      }))),
+      })), ...(revisionAvant ? [{
+        id: "sollicitation-revision", organization_id: "org", incident_id: "incident",
+        consultation_id: consultation.id, artisan_id: "artisan-revision", statut: "revision_demandee",
+        envoyee_le: "2026-12-01", repondue_le: null, refus_motif: null, revision_avant: revisionAvant,
+      }] : [])]),
     incident_devis: donnees(Object.keys(devisFictif("exemple", 100, "2099-01-01")).join(" "), devis),
     incident_interventions: donnees("id organization_id incident_id artisan_id devis_id nature_travaux statut confiee_le acceptee_le refusee_le refus_motif debut_prevu fin_prevue demarree_le terminee_le annulation_motif"),
     artisans: donnees("id raison_sociale telephone"),
@@ -89,13 +94,13 @@ describe("repère de suivi du propriétaire", () => {
 
   it("conserve un lien principal lorsque le propriétaire doit examiner un devis", () => {
     const action = {
-      ...suivi, responsable: "Vous", priorite: 85, titre: "Examiner le devis", etat: "Devis reçu · 100,00 € TTC",
+      ...suivi, responsable: "Vous", priorite: 85, titre: "Examiner les devis reçus", etat: "Devis reçu · 100,00 € TTC",
       echeance: "Valable jusqu’au 12/12/2026",
     };
     const html = rendre(action);
 
     expect(html).not.toContain("En attente de la réponse de l’artisan");
-    expect(html).toMatch(/<a href="#devis-incident"[^>]*\bbg-primary\b[^>]*>Examiner le devis/);
+    expect(html).toMatch(/<a href="#devis-incident"[^>]*\bbg-primary\b[^>]*>Examiner les devis reçus/);
     expect(html).toContain("Devis reçu · 100,00 € TTC");
     expect(html).toContain("Responsable : Vous");
     expect(html).toContain("Valable jusqu’au 12/12/2026");
@@ -108,10 +113,16 @@ describe("repère de suivi du propriétaire", () => {
     ]);
 
     expect(repereDans(volet, "devis")).toMatchObject({
-      titre: "Examiner le devis", cible: "devis-recus",
+      titre: "Examiner les devis reçus", cible: "devis-recus",
       etat: expect.stringMatching(/^Devis reçu · 145,00\s€ TTC$/),
       echeance: "Valable jusqu’au 17/12/2099",
     });
+    const html = renderToStaticMarkup(volet);
+    expect(html).toContain("1 devis reçu");
+    expect(html).toContain("1 devis expiré");
+    expect(html).not.toContain("2 devis reçus");
+    expect(html).not.toContain("Le moins-disant");
+    expect(html).toMatch(/67,00\s€.*10\/09\/2000/);
   });
 
   it("montre le nombre de devis et l’échéance la plus proche quand deux devis sont valables", async () => {
@@ -121,8 +132,32 @@ describe("repère de suivi du propriétaire", () => {
     ]);
 
     expect(repereDans(volet, "devis")).toMatchObject({
-      titre: "Examiner les devis", cible: "devis-recus",
-      etat: "2 devis reçus", echeance: "Première échéance : 12/12/2099",
+      titre: "Examiner les devis reçus", cible: "devis-recus",
+      etat: "2 devis reçus", echeance: "Fin de validité la plus proche le 12/12/2099",
     });
   });
+
+  it.each([
+    ["2026-12-04", "Délai de réponse dépassé (date limite le 04/12/2026)"],
+    ["2026-12-05", "Réponse attendue aujourd’hui"],
+    ["2026-12-06", "Réponse attendue au plus tard le 06/12/2026"],
+  ])("affiche le même délai de révision dans le bandeau et la sollicitation (%s)", async (date, message) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-05T12:00:00Z"));
+    try {
+      const volet = await lireVolet([], date);
+      expect(repereDans(volet, "attente-devis")?.echeance).toBe(message);
+      expect(renderToStaticMarkup(volet)).toContain(message);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+
+it("prévient avant la déclaration que le locataire du bail pourra lire la description", () => {
+  const html = renderToStaticMarkup(createElement(FormulaireIncident, { orgId: "org", lots: [], estProprietaire: true }));
+
+  expect(html).toMatch(/id="description-partagee"[^>]*>Le locataire du bail concerné pourra suivre l’incident et lire cette description dans « Mes demandes »\./);
+  expect(html).toMatch(/<textarea [^>]*aria-describedby="description-partagee"/);
 });

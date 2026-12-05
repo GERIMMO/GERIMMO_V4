@@ -163,7 +163,6 @@ export default async function PagePaiementsLocataire(
   const recu = termeAffiche?.statut === "partiel" ? termeAffiche.quittance_id : null;
   const etatRecu = recu ? disponibilites[recu] : undefined;
   const recuAccessible = etatRecu === "disponible";
-  const aideQuittance = Boolean(termeAffiche && !etatRecu && promesseQuittance === "disponible");
   const contact = `/locataire/${orgId}/contact`;
   const dateLongue = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" })
     .replace(/^1(?:er)? /, "1ᵉʳ ");
@@ -248,7 +247,7 @@ export default async function PagePaiementsLocataire(
                   </div>
                 )}
                 <div
-                  className={aideQuittance && ibanBrut && !recu ? undefined : "mt-4 space-y-2 border-t border-border pt-3"}
+                  className="mt-4 space-y-2 border-t border-border pt-3"
                   data-phrase-quittance={promesseQuittance}
                 >
                   {recu && <p className="text-base leading-5 font-semibold text-[var(--encre)]">Reçu de {eur(termeAffiche.montant_couvert)}</p>}
@@ -259,10 +258,12 @@ export default async function PagePaiementsLocataire(
                   ) : etatRecu === "en_preparation" ? (
                     <p className="text-sm text-muted-foreground">Votre {qui} doit compléter les informations nécessaires avant que vous puissiez ouvrir le reçu.</p>
                   ) : null}
-                  {!etatRecu && !aideQuittance && (
+                  {!etatRecu && (
                     <p className="text-sm text-muted-foreground">
                       {promesseQuittance === "en-preparation" ? (
                         <>Votre {qui} doit compléter les informations du document pour que la quittance soit disponible après paiement intégral.</>
+                      ) : promesseQuittance === "disponible" ? (
+                        "Votre quittance apparaît dans l’historique après paiement intégral."
                       ) : (
                         "Après paiement intégral, vérifiez si votre quittance apparaît dans l’historique."
                       )}
@@ -305,16 +306,9 @@ export default async function PagePaiementsLocataire(
             )}
             {depart === true && <p className="mt-2 text-sm text-muted-foreground">{FIN_ENGAGEMENT_EPOUX_PACS}</p>}
             {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-1">
-                <Link href="#historique-loyers" className="lien-texte inline-flex min-h-11 items-center">
-                  Voir l’historique des paiements
-                </Link>
-                {aideQuittance && (
-                  <InfoContextuelle libelle="À propos de la quittance">
-                    Votre quittance apparaît dans l’historique après paiement intégral.
-                  </InfoContextuelle>
-                )}
-              </div>
+              <Link href="#historique-loyers" className="lien-texte mt-2 inline-flex min-h-11 items-center">
+                Voir l’historique des paiements
+              </Link>
             )}
           </section>
           <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
@@ -326,17 +320,15 @@ export default async function PagePaiementsLocataire(
             {/* La liste montre TOUS les mois de l'échéancier : dire seulement
                 « N émises » laissait croire à un compte tronqué. Et la mention
                 nomme ce qu'elle compte (24/09). */}
-            <div className="flex flex-wrap items-center gap-x-1">
-              {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
-                <span className="mono-discret">
-                  {nbQuittances} quittance{nbQuittances > 1 ? "s" : ""} sur {lignesLoyer.length} mois
-                </span>
-              )}
-              <InfoContextuelle libelle="Conserver vos justificatifs">
-                {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier de location.
-              </InfoContextuelle>
-            </div>
+            {!aEchoue(eEcheancier) && lignesLoyer.length > 0 && (
+              <span className="mono-discret">
+                {nbQuittances} quittance{nbQuittances > 1 ? "s" : ""} sur {lignesLoyer.length} mois
+              </span>
+            )}
           </div>
+          <p className="mb-3 text-sm text-muted-foreground">
+            {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier de location.
+          </p>
           {aEchoue(eEcheancier) ? (
             <LectureImpossible quoi="vos quittances" />
           ) : lignesLoyer.length === 0 ? (

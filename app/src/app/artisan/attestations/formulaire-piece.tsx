@@ -1,6 +1,5 @@
 "use client";
 
-import { InfoContextuelle } from "@/components/info-contextuelle";
 import { useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import Link from "next/link";
@@ -54,6 +53,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
   const idType = useId();
   const idEmise = useId();
   const idExpire = useId();
+  const idAideDate = useId();
   const idFichier = useId();
 
   const dateExigee = type !== "certification";
@@ -66,7 +66,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
     <Carte id="deposer" className={styles.depot}>
       <div className={styles.enteteDepot}><span className={styles.icone}><FileUp size={21} aria-hidden/></span><div><h2>Déposer une attestation</h2><p>Choisissez votre document et renseignez sa validité.</p></div><Link href="/artisan/attestations">Annuler</Link></div>
       <form data-saisie-confirmee action={action} className="space-y-4">
-        <div data-type-piece className="space-y-1.5">
+        <div className="space-y-1.5">
           <label htmlFor={idType} className={CLASSE_LIBELLE}>
             Quelle attestation
           </label>
@@ -88,9 +88,9 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
           </p>
         </div>
 
-        <div data-dates-piece className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3">
           <div className="min-w-[9rem] flex-1 space-y-1.5">
-            <label htmlFor={idEmise} className={`${CLASSE_LIBELLE} ${dateExigee ? "inline-flex min-h-11 items-center gap-1" : ""}`}>
+            <label htmlFor={idEmise} className={CLASSE_LIBELLE}>
               Émise le{" "}
               <span className="font-normal text-[var(--texte-secondaire)]">(facultatif)</span>
             </label>
@@ -104,26 +104,25 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
             />
           </div>
           <div className="min-w-[9rem] flex-1 space-y-1.5">
-            <div className="flex items-center gap-1">
-              <label htmlFor={idExpire} className={CLASSE_LIBELLE}>
-                Valable jusqu&apos;au{dateExigee ? "" : " (facultatif)"}
-              </label>
-              {dateExigee && (
-                <InfoContextuelle libelle="Comment la date de validité est-elle utilisée ?">
-                  Cette date sert à vérifier votre attestation au moment où une personne cherche un artisan.
-                </InfoContextuelle>
-              )}
-            </div>
+            <label htmlFor={idExpire} className={CLASSE_LIBELLE}>
+              Valable jusqu&apos;au{dateExigee ? "" : " (facultatif)"}
+            </label>
             <input
               id={idExpire}
               name="expire_le"
               type="date"
               min={aujourdhui}
               required={dateExigee}
+              aria-describedby={dateExigee ? idAideDate : undefined}
               defaultValue={etat.valeurs?.expire_le}
               className={CLASSE_CHAMP}
             />
           </div>
+          {dateExigee && (
+            <p id={idAideDate} className={`w-full ${CLASSE_AIDE}`}>
+              La date « Valable jusqu’au » fait foi quand une personne recherche un artisan.
+            </p>
+          )}
         </div>
 
         <div data-fichier-piece className="space-y-1.5">

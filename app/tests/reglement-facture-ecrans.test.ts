@@ -201,7 +201,8 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
     facture_id: `f-${intervention}`, intervention_id: intervention, organization_id: "org", numero, montant_ttc_cents: 23968,
     validee_le: "2026-10-09T10:00:00Z", etat, reglee_le, reglements,
   });
-  const afficher = async () => texte(renderToStaticMarkup((await PageFacturation({ searchParams: Promise.resolve({}) } as never)) as never));
+  const rendre = async () => renderToStaticMarkup((await PageFacturation({ searchParams: Promise.resolve({}) } as never)) as never);
+  const afficher = async () => texte(await rendre());
 
   beforeEach(() => {
     sim.refusees = { erreur: false, lignes: [] };
@@ -225,8 +226,12 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
     expect(t).toContain("Règlement déclaré le 01/10/2026 par chèque");
     expect(t).toContain("Validée, règlement à venir");
     expect(t).toContain("facture n° F-1");
-    expect(t).toContain("Les virements se font hors de Gerimmo");
-    expect(t).toContain("Vérifiez la réception sur votre compte");
+  });
+
+  it("explique dès l’accueil de la facturation que ces règlements sont déclarés, sans confirmation bancaire", async () => {
+    const avantDetails = texte((await rendre()).split("<details")[0]);
+    expect(avantDetails).toContain("Gerimmo affiche les règlements déclarés par vos clients, sans confirmation bancaire.");
+    expect(avantDetails).toContain("Vérifiez la réception sur votre compte.");
   });
 
   // Audit palier 1 (P1-03).

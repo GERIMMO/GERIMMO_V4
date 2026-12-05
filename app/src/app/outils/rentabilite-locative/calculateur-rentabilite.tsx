@@ -79,7 +79,7 @@ export function CalculateurRentabilite() {
       [frais, "les frais d'acquisition"],
       [travaux, "les travaux"],
       [loyer, "le loyer mensuel"],
-      [vacance, "la vacance locative"],
+      [vacance, "le nombre de mois sans locataire par an"],
       [charges, "les charges non récupérables"],
       [taxe, "la taxe foncière"],
       [pno, "l'assurance propriétaire non occupant"],

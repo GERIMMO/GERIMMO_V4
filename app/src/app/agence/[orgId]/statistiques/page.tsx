@@ -345,6 +345,7 @@ export default async function PageStatistiques(
               </div>
             </CardHeader>
             <CardContent>
+              <p className="mb-2 text-sm text-muted-foreground">L’imputation indique qui paie la réparation.</p>
               {imputationsTriees.map(([imp, n]) => (
                 <div key={imp} className="ligne-info">
                   <span className="min-w-0 truncate">

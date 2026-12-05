@@ -124,6 +124,7 @@ import PageVeille from "@/app/veille/page";
 import { IncidentsLocataire, type IncidentLocataire } from "@/app/locataire/[orgId]/incidents-locataire";
 import { nomDemande } from "@/lib/incidents";
 import { manquantsEmetteurQuittance } from "@/lib/quittance-conforme";
+import { CONSERVATION_DOCUMENTS_LOCATAIRE } from "@/lib/locataire-textes";
 
 const texteDe = (html: string) =>
   html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&nbsp;| /g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
@@ -204,8 +205,9 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
       banc.donnees = { mon_echeancier_locataire: [attendu], mon_bail_locataire: [bail] };
       const html = await rendre(PageLoyers);
       expect(html).toContain('data-phrase-quittance="disponible"');
-      expect(html).toMatch(/<button[^>]+aria-label="À propos de la quittance"[^>]+aria-expanded="false"|<button[^>]+aria-expanded="false"[^>]+aria-label="À propos de la quittance"/);
-      expect(texteDe(html)).not.toContain("Votre quittance apparaît dans l’historique après paiement intégral.");
+      const situation = html.match(/<div[^>]*data-phrase-quittance="disponible"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? "";
+      expect(texteDe(situation)).toContain("Votre quittance apparaît dans l’historique après paiement intégral.");
+      expect(html).toMatch(/href="#historique-loyers"[^>]*>Voir l’historique des paiements/);
     }
   });
   for (const illisible of [null, "erreur"] as const) {
@@ -242,6 +244,12 @@ describe("Mes paiements : la promesse de quittance suit l'état réel du documen
 
 // ─── E016, E134, E136 : l'historique et la dette ─────────────────────────────────────────────────────────────────────
 describe("Mes paiements : historique et dette", () => {
+  it("affiche la durée de conservation et conseille de garder un PDF sans ouvrir d’aide", async () => {
+    banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [bail] };
+    const html = await rendre(PageLoyers);
+    expect(texteDe(html)).toContain(CONSERVATION_DOCUMENTS_LOCATAIRE);
+  });
+
   const carteSituation = (html: string) => html.match(/<section[^>]*aria-labelledby="situation-loyers"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
 
   it("sépare le reste, le total de l’échéance et les paiements, puis ouvre le véritable reçu", async () => {

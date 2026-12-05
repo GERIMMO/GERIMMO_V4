@@ -1,4 +1,3 @@
-import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -140,13 +139,11 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
         <TitreEcran rubrique="finances">Mandats &amp; versements</TitreEcran>
         {/* La requête écarte les mandats résiliés : dire « en cours », sinon
             le compte de tête se lit comme le nombre de mandats de l'agence. */}
-        <div className="flex flex-wrap items-center gap-x-1">
-          <span className="mono-discret">{liste.length} mandat{liste.length > 1 ? "s" : ""} en cours</span>
-          <InfoContextuelle libelle="Où gérer les rapports et versements ?">
-            Ouvrez la fiche du propriétaire pour générer un rapport, l’envoyer ou enregistrer un versement. Le propriétaire reçoit son rapport par e-mail et n’accède pas à l’application depuis ce parcours.
-          </InfoContextuelle>
-        </div>
+        <span className="mono-discret">{liste.length} mandat{liste.length > 1 ? "s" : ""} en cours</span>
       </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Ouvrez la fiche du propriétaire pour générer un rapport de gestion, l’envoyer ou enregistrer un versement. Le mandant reçoit son rapport par e-mail, sans compte Gerimmo.
+      </p>
 
       {enAttenteVersement > 0 && (
         <div

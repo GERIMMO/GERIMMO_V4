@@ -12,9 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlerteFormulaire } from "@/components/alerte-formulaire";
-import { InfoContextuelle } from "@/components/info-contextuelle";
 
-export function FormulaireReinitialisation({ apresConfirmation }: { apresConfirmation: boolean }) {
+export function FormulaireReinitialisation() {
   const [etat, action] = useActionState<EtatReinitialisation, FormData>(
     demanderReinitialisation,
     {}
@@ -37,14 +36,7 @@ export function FormulaireReinitialisation({ apresConfirmation }: { apresConfirm
         ) : (
           <form data-saisie-libre action={action} className="space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center gap-1">
-                <Label htmlFor="email">Adresse e-mail</Label>
-                {apresConfirmation && (
-                  <InfoContextuelle libelle="Pourquoi demander un nouveau lien ?">
-                    Par sécurité, un mot de passe choisi avant la confirmation de votre adresse ne permet plus de vous connecter.
-                  </InfoContextuelle>
-                )}
-              </div>
+              <Label htmlFor="email">Adresse e-mail</Label>
               <Input
                 id="email"
                 name="email"

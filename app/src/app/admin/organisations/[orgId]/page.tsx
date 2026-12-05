@@ -188,11 +188,16 @@ export default async function PageAdminOrganisation(
           {/* LE GESTE DEMANDÉ : entrer dans l'espace du client, depuis sa
               fiche. Il existait, mais seulement en repassant par « Mes
               espaces » et en retrouvant la bonne carte dans la liste. */}
-          <Link href={`${base}`} className="btn-or">
+          <Link href={`${base}`} className="btn-or" aria-describedby="trace-consultation-organisation">
             Entrer dans son espace
           </Link>
-          <InfoContextuelle libelle="Traçabilité des consultations">L’ouverture de cette fiche et chaque entrée dans l’espace du client sont inscrites au journal d’audit pendant trois ans.</InfoContextuelle>
+          <InfoContextuelle libelle="Retrouver les consultations dans l’historique">Dans « Historique et sauvegardes », filtrez par organisation et ouvrez « Actions sur les comptes et dossiers ».</InfoContextuelle>
         </div>
+        <p id="trace-consultation-organisation" className="basis-full text-sm text-[var(--texte-secondaire)]">
+          Entrer dans un espace client donne accès à ses données réelles.
+          {" "}L’ouverture de cette fiche et chaque entrée dans l’espace du client sont inscrites au journal d’audit.
+          {" "}Les traces sont conservées trois ans.
+        </p>
       </div>
 
       <ResumeAbonnementClient situation={{ status: organisation.status, essai_fin: organisation.essai_fin ?? null,
@@ -215,10 +220,6 @@ export default async function PageAdminOrganisation(
           </p>
         )
       )}
-
-      <p className="mesure-lecture mb-6 text-sm text-[var(--texte-secondaire)]">
-        Entrer dans un espace client donne accès à ses données réelles.
-      </p>
 
       <ConsoleSection titre="Identité de l’organisation" description="Coordonnées et informations principales." icone="personnes">
         <div className="entete-carte">

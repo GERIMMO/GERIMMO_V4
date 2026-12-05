@@ -21,11 +21,11 @@ export default async function PageMotDePasseOublie({ searchParams }: { searchPar
       titre={apresConfirmation ? "Choisissez votre mot de passe" : "Mot de passe oublié"}
       chapo={
         apresConfirmation
-          ? "Votre adresse est confirmée. Demandez un nouveau lien pour choisir votre mot de passe. Il est valable pour une durée limitée."
+          ? "Votre adresse est confirmée. Par sécurité, un mot de passe choisi avant cette confirmation ne permet plus de vous connecter. Demandez un nouveau lien pour choisir votre mot de passe. Il est valable pour une durée limitée."
           : "Indiquez votre adresse e-mail : si un compte existe, vous recevrez un lien de réinitialisation valable pour une durée limitée."
       }
     >
-      <FormulaireReinitialisation apresConfirmation={apresConfirmation} />
+      <FormulaireReinitialisation />
     </CoquilleAuth>
   );
 }

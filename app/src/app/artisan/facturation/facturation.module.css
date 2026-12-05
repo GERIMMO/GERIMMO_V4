@@ -44,7 +44,6 @@
 .guide li > span { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border: 1px solid var(--or-filet); border-radius: 50%; color: var(--prestige-champagne-texte); background: var(--carte); font-size: 12px; font-weight: 600; }
 .guide h3 { font-family: var(--font-interface), sans-serif; font-size: 14px; font-weight: 600; margin: 3px 0 5px; }
 .guide li p { font-size: 13px; line-height: 1.7; color: var(--texte-secondaire); }
-.note { display: flex; align-items: center; gap: 8px; padding-top: 18px; border-top: 1px solid var(--or-filet); font-size: 13px; line-height: 1.7; color: var(--texte-secondaire); }
 .lienGuide { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); margin-top: 12px; color: var(--encre); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .facture, .aCompleter { display: grid; gap: 16px; padding: 20px 22px; border-bottom: 1px solid var(--filet-leger); }
 .liste > li:last-child { border-bottom: 0; }

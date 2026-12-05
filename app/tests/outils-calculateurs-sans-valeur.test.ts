@@ -338,7 +338,7 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     expect(pastille(i)).toBe("À compléter");
     expect(valeurDe(i, "rt-nette")).toBeUndefined();
     expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe(
-      "Renseignez le prix d'achat, les frais d'acquisition, les travaux, le loyer mensuel, la vacance locative, les charges non récupérables, la taxe foncière, l'assurance propriétaire non occupant, les frais de gestion et le financement."
+      "Renseignez le prix d'achat, les frais d'acquisition, les travaux, le loyer mensuel, le nombre de mois sans locataire par an, les charges non récupérables, la taxe foncière, l'assurance propriétaire non occupant, les frais de gestion et le financement."
     );
   });
 

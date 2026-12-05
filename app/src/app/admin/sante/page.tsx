@@ -176,10 +176,17 @@ export default async function PageSante() {
       <TraitementsDurables />
 
       {/* ── Configuration ─────────────────────────────────────────────── */}
-      <ConsoleSection id="connexions" titre="Connexions des services" description="Présence des réglages nécessaires aux services." icone="sante" ton={nbManque + nbAttention ? "ambre" : "vert"} statut={nbManque+nbAttention ? `${nbManque+nbAttention} à vérifier` : "Réglages présents"}>
+      <ConsoleSection
+        id="connexions"
+        titre="Connexions des services"
+        description="Ce contrôle vérifie la présence des réglages. Il ne teste pas un paiement, un e-mail ou une signature chez le prestataire."
+        icone="sante"
+        ton={nbManque + nbAttention ? "ambre" : "vert"}
+        statut={nbManque + nbAttention ? `${nbManque + nbAttention} à vérifier` : "Réglages présents"}
+      >
         <div className="entete-carte mb-3">
-
           <span className="text-sm text-muted-foreground">{configuration.filter((v) => v.estConnexion !== false).length} connexions suivies</span>
+          <InfoContextuelle libelle="Où régler les connexions des services ?">Les clés restent masquées. Les réglages du serveur se modifient chez l’hébergeur avant un redéploiement Vercel.</InfoContextuelle>
         </div>
         {/* La liste commune de la console (nuit du 25/09) : des rangs à filet
             et coins arrondis, comme l'ancienne « Santé du service ». */}
@@ -201,10 +208,6 @@ export default async function PageSante() {
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex flex-wrap items-center gap-x-1">
-          <p className="text-sm text-muted-foreground">Ce contrôle vérifie la configuration des services.</p>
-          <InfoContextuelle libelle="Que vérifie le contrôle des connexions ?">Les clés restent masquées. Pour vérifier un paiement, un e-mail ou une signature, consultez le prestataire concerné. Les réglages du serveur se modifient chez l’hébergeur avant un redéploiement Vercel.</InfoContextuelle>
-        </div>
       </ConsoleSection>
 
       {/* ── Tâches planifiées ─────────────────────────────────────────── */}

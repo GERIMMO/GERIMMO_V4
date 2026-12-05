@@ -64,7 +64,7 @@ describe("accueil propriétaire : un mois sans échéance", () => {
     m.verifications.mockResolvedValue(lecture([], true));
     const html = await rendre();
     expect(html).toContain("Aucun loyer attendu en décembre 2026.");
-    expect(html).toMatch(/180,50\s€ reçus ce mois-ci/);
+    expect(html).toMatch(/180,50\s€ reçus en décembre 2026, toutes échéances confondues/);
     expect(html).toContain("Des loyers de mois précédents restent à traiter.");
     expect(html).toContain("Confirmer les loyers reçus");
     expect(html).not.toContain('aria-label="Montants des échéances"');

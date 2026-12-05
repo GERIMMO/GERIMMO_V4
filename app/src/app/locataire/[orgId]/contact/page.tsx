@@ -1,4 +1,3 @@
-import { InfoContextuelle } from "@/components/info-contextuelle";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { AssistantPrive } from "@/components/assistant-prive";
@@ -97,14 +96,13 @@ export default async function PageContactLocataire(
                   devait deviner où la trouver. Bail terminé, le formulaire
                   est fermé : la phrase n'a plus lieu d'être. */}
               {!lectureSeule && (
-                <div className="mt-2 flex flex-wrap items-center gap-x-1">
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Pour un problème dans le logement, utilisez{" "}
                   <Link href={`/locataire/${orgId}/incident`} className="lien-discret inline-flex min-h-11 items-center">
                     Signaler un problème
-                  </Link>
-                  <InfoContextuelle libelle="Suivre un problème dans le logement">
-                    Un signalement permet de suivre votre demande étape par étape depuis Mes demandes.
-                  </InfoContextuelle>
-                </div>
+                  </Link>{" "}
+                  si votre bail est actif ou en préavis. Vous pourrez suivre votre demande dans « Mes demandes ».
+                </p>
               )}
             </div>
         )}

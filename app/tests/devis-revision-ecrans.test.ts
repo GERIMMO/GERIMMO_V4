@@ -190,7 +190,7 @@ describe("le volet artisan du gérant", () => {
       devis: [devis("d1", "s1", "a1", "revise", { version: 1, decision: "revision", decision_motif: MOTIF, decide_le: "2026-10-15T09:00:00.000Z" })],
     });
     expect(html).toContain("Révision demandée");
-    expect(html).toContain("réponse attendue avant le 22/10/2026");
+    expect(html).toContain("Réponse attendue au plus tard le 22/10/2026");
     expect(html).toContain("Deux artisans sont déjà en lice");
     expect(html).not.toContain(">revision_demandee<");
   });

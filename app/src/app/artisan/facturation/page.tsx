@@ -30,8 +30,18 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
   const montantsIncomplets = aFacturer.some(l => montantEngage(l) === null);
 
   return <div className={styles.page}>
-    <EnteteSousPage rubrique="finances" titre="Ma facturation" mention="Vos factures, vos clients et vos règlements déclarés."
-      action={<Link href="/artisan/agenda" className={styles.lienAgenda}><CalendarDays size={17} aria-hidden/>Mon agenda</Link>}/>
+    <EnteteSousPage rubrique="finances" titre="Ma facturation"
+      action={<Link href="/artisan/agenda" className={styles.lienAgenda}><CalendarDays size={17} aria-hidden/>Mon agenda</Link>}>
+      <div className="mt-1 flex items-center gap-2">
+        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+          Gerimmo affiche les règlements déclarés par vos clients, sans confirmation bancaire.
+          Vérifiez la réception sur votre compte.
+        </p>
+        <InfoContextuelle libelle="Où lire le règlement déclaré par mon client ?">
+          La date et le moyen de paiement indiqués par votre client s’affichent sur la facture.
+        </InfoContextuelle>
+      </div>
+    </EnteteSousPage>
     {typeof facture === "string" && !reglements.erreur && reglementDe.has(facture) && <Succes>Facture n° {reglementDe.get(facture)!.numero} enregistrée. Son état de règlement est indiqué ci-dessous.</Succes>}
     <OngletsDossier libelle="Rubriques de ma facturation" initiale="mes-factures" rubriques={[
       { id: "mes-factures", titre: "Mes factures", contenu: <>
@@ -71,12 +81,6 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
         <aside className={styles.guide} aria-label="Comment transmettre une facture">
           <p className={styles.surtitre}>Vos repères</p><h2>Facturer en 3 étapes</h2>
           <ol><li><span>1</span><div><h3>Terminez l’intervention</h3><p>Ajoutez le compte rendu et une photo du travail réalisé.</p></div></li><li><span>2</span><div><h3>Déposez votre facture</h3><p>Le montant est prérempli à partir du devis ou de l’avenant accepté. Vous pouvez justifier un écart.</p></div></li><li><span>3</span><div><h3>Votre client est prévenu</h3><p>Il retrouve la facture dans son espace pour la contrôler et la régler.</p></div></li></ol>
-          <div className={styles.note}>
-            <p>Les virements se font hors de Gerimmo. Vérifiez la réception sur votre compte.</p>
-            <InfoContextuelle libelle="Où lire le règlement déclaré par mon client ?">
-              La date et le moyen de paiement indiqués par votre client s’affichent sur la facture.
-            </InfoContextuelle>
-          </div>
           <Link href="/artisan/entreprise#documents" className={styles.lienGuide}>Vérifier ma fiche entreprise <ArrowRight size={15} aria-hidden/></Link>
         </aside>
       </div>

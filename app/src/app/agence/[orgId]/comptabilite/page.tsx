@@ -299,6 +299,12 @@ export default async function PageComptabilite(props: {
   const erreurQuittancement = quittancement.error;
 
   const resumeDuLivre = <>
+      <div className="flex flex-wrap items-center gap-x-1">
+        <h2 className="font-heading text-base font-medium">Totaux du livre</h2>
+        <InfoContextuelle libelle="Ce que comptent ces totaux">
+          Tout le livre depuis son ouverture, hors dépôts de garantie et écritures annulées. Le total couvre aussi les opérations en dehors du mois en cours et du journal affiché.
+        </InfoContextuelle>
+      </div>
       <div className="grille-kpi">
         <div className="kpi vert">
           <span className="eyebrow">Recettes</span>
@@ -315,12 +321,6 @@ export default async function PageComptabilite(props: {
           <span className="chiffre montant mt-1 block">{eur(recettes - depenses)}</span>
           <span className="block text-xs text-muted-foreground">recettes moins dépenses</span>
         </div>
-      </div>
-      <div className="flex items-center gap-x-1 text-sm text-muted-foreground">
-        Ce que comptent ces totaux
-        <InfoContextuelle libelle="Quelles écritures sont comptées ?">
-          Tout le livre depuis son ouverture, hors dépôts de garantie et écritures annulées. Le total couvre aussi les opérations en dehors du mois en cours et du journal affiché.
-        </InfoContextuelle>
       </div>
 
       {/* Quittancement du mois : les gestes (encaisser, envoyer, relancer) sont

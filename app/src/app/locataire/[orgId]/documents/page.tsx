@@ -1,4 +1,3 @@
-import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ConsentementsDocuments } from "./consentements";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
 import { OngletsDossier } from "@/components/onglets-dossier";
@@ -224,8 +223,8 @@ export default async function PageDocumentsLocataire(
       <div className="loc-carte">
         <div className="entete-carte">
           <h2 className="titre-carte text-base font-medium">Documents disponibles</h2>
-          <InfoContextuelle libelle="Conserver vos documents">{CONSERVATION_DOCUMENTS_LOCATAIRE}</InfoContextuelle>
         </div>
+        <p className="mb-3 text-sm text-muted-foreground">{CONSERVATION_DOCUMENTS_LOCATAIRE}</p>
         {aEchoue(ePieces, eEcheancier) ? (
           <LectureImpossible quoi="les pièces conservées pour vous" />
         ) : total === 0 ? (

@@ -7,6 +7,7 @@ import { ArrowUpRight, Camera, CheckCheck, CircleDollarSign, X } from "lucide-re
 import { FormulaireCloture, FormulairePhotoIncident, FormulaireQualification } from "@/app/agence/[orgId]/incidents/[incidentId]/actions-incident";
 import { ETATS_INCIDENT, MOTIFS_CLOTURE_PAR_ETAT, transitionIncidentPossible, type EtatIncident } from "@/lib/incidents";
 import type { IncidentVerification } from "@/lib/incidents-verifications";
+import { LIBELLE_EXAMINER_DEVIS } from "@/lib/prochaine-action-incident";
 import { afficherToast } from "@/components/ui/toast";
 import styles from "./actions-rapides-incident.module.css";
 
@@ -81,7 +82,7 @@ export function ActionsRapidesIncident({ orgId, href, incident, lectureSeule = f
     {incident.description && <p className={styles.description}>{incident.description}</p>}
     <div className={styles.actions}>
       {examenDevis && <Link href={`${href}#devis-recus`} className={`${styles.fiche} ${styles.principale}`}>
-        {lectureSeule ? "Voir les devis reçus" : "Examiner le devis reçu"}<ArrowUpRight size={16} aria-hidden="true" />
+        {lectureSeule ? "Voir les devis reçus" : LIBELLE_EXAMINER_DEVIS}<ArrowUpRight size={16} aria-hidden="true" />
       </Link>}
       {actions.filter(action => autorise[action.cle]).map(({ cle, libelle, icone: Icone }) => <button
         key={cle} ref={element => { boutons.current[cle] = element; }} type="button"

@@ -95,3 +95,7 @@ même icône pour toutes les tâches ; volets repliables bruts ; gris clair sur 
   « Signaler un problème » chez le locataire (390 px) : exemplaire, aucun envoi. `claude.md` harmonisé avec la synthèse
   (« le locataire parti »). `synthese.md` passe en version 2.1 (seule la partie « non testé » change ; « À décider ce
   matin » est inchangé).
+- 05/12, 03 h 32 (Paris) — relève : rien de nouveau chez Codex. Neuvième redémarrage, banc relancé. Clavier seul chez
+  l'artisan (390 px) sur les lignes d'un devis à chiffrer, sans rien envoyer : un défaut nouveau, A-09 (après « Ajouter
+  une prestation », le focus reste sur le bouton, poussé hors de l'écran ; « Retirer cette ligne » le perd), rangé avec
+  P-52 au n° 31. `synthese.md` passe en version 2.2 ; « À décider ce matin » est inchangé.

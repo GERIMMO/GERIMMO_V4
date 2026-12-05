@@ -70,6 +70,7 @@ réelle, confusion), **confort** (finition). « À confirmer » : peut venir des
 | L-13 | Locataire parti | Mes documents, Mon logement | On lui demande de « déposer » son assurance habitation (« À faire : vérifiez les pièces attendues ») ; « votre logement apparaîtra après l'activation du bail » |
 | T-01 | Tous les rôles | Toute page privée, pendant une panne | Renvoyé à la connexion comme si la session avait expiré (« Connectez-vous pour ouvrir la page demandée »), sans un mot sur la panne |
 | P-52 | Propriétaire | Alertes, « J'ai reçu le loyer » | Au clavier, le focus se perd à l'ouverture du formulaire (un lecteur d'écran n'annonce rien) |
+| A-09 | Artisan | Devis, lignes | Au clavier, « Ajouter une prestation » laisse le focus sur le bouton, poussé hors de l'écran ; « Retirer cette ligne » le perd (même famille que P-52) |
 | P-50 | Propriétaire | Départ, restitution | Remise des clés proposée au jour même (04/12) pour un bail terminé le 31/10 : le délai légal en découle |
 | P-47 | Propriétaire | Départ, restitution | Loyer de décembre pas encore échu appelé « impayé » dans le solde de tout compte |
 | P-28 | Propriétaire | Documents | « Aucun document pour l'instant » alors que 53 quittances existent ; le locataire, lui, les voit dans « Mes documents » |
@@ -559,6 +560,22 @@ lecteur d'écran (NVDA, VoiceOver).
 « Retenir ce devis » n'ouvre pas de fenêtre (un clic suffit, c'est P-42) : au clavier, il n'y a rien à essayer au-delà du
 bouton lui-même.
 
+**A-09 — Important (clavier et lecteur d'écran) — Ajouter ou retirer une ligne de devis** (relève de 03 h 32, artisan,
+390 px, demande « à chiffrer » de l'agence Alpha, rien envoyé : aucune requête d'écriture pendant l'essai). Le
+parcours jusqu'à la première ligne est bon (« Aller au contenu », étapes, diagnostic, « Mes lignes gardées », puis
+« Ligne 1 : prestation », chaque champ nommé « Ligne 1 : quantité », « … : prix unitaire HT », « … : TVA », anneau de
+3 px partout). Mais :
+- **Ajouter** : Entrée sur « Ajouter une prestation ou fourniture » crée la ligne 2 et **laisse le focus sur le
+  bouton**, que la nouvelle ligne pousse sous le bas de l'écran (à 1 169 px pour 844 de haut) : à l'écran, on voit
+  encore la ligne 1 et pas d'anneau ; il faut cinq Maj+Tab pour atteindre « Ligne 2 : prestation ». Seul le total
+  (« Total HT : À compléter… ») est annoncé, rien ne dit « ligne 2 ajoutée ».
+- **Retirer** : Entrée sur « Retirer cette ligne » supprime la ligne et **perd le focus** (il tombe sur la page) ; Tab
+  repart bien sur « Ajouter… », mais un lecteur d'écran n'annonce rien.
+Correction : après l'ajout, placer le focus dans « Ligne N : prestation » de la nouvelle ligne ; après un retrait, sur
+la prestation de la ligne précédente (ou sur « Ajouter… ») ; annoncer « Ligne 2 ajoutée » / « Ligne retirée ».
+Critère : au clavier seul, saisir trois lignes et en retirer une sans Maj+Tab ni perte de focus. Preuve :
+`captures-claude/A-09-ajout-de-ligne-focus-hors-ecran-390.png`.
+
 ## Panne et réseau lent (relève de 00 h 14, banc local uniquement)
 
 Trois rôles connectés (propriétaire 1440, locataire 390, artisan 390), puis panne provoquée **sur le banc local** :
@@ -636,7 +653,7 @@ l'artisan (relève de 21 h 39) ; la finalisation du décompte de sortie et sa le
 (« INC-2026-0002 · Nouveau », une tâche de plus au tableau de bord).
 
 Clavier seul et réduction des animations : trois fenêtres et deux accueils (relève de 23 h 24), le formulaire
-« Signaler un problème » du locataire (relève de 02 h 43). Panne totale et
+« Signaler un problème » du locataire (relève de 02 h 43), les lignes du devis chez l'artisan (relève de 03 h 32, A-09). Panne totale et
 réseau lent : trois accueils, la connexion et « Signaler un problème » (relève de 00 h 14).
 
 Non testé dans cette version : les autres fenêtres au clavier, un vrai lecteur d'écran, un vrai téléphone, la panne

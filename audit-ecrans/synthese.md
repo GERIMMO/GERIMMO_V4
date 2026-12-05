@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 3.0, étape 3 faite par Claude, à contre-vérifier par Codex)
+# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 3.1, PR #413 ouverte, 4 corrections après la contre-vérification de Codex)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `bafb5d49`, poussée le 05/12 à 10 h 44 : mission 2, contre-vérifications). Les deux audits ont été faits
@@ -69,8 +69,19 @@ ni publié**.
 | **7 — Impayés en tête de Finances** (P-13) | Nouveau bloc « Impayés à ce jour » en haut de Finances : qui doit, quel logement, combien, depuis quand, avec un lien vers le bail. Le locataire parti y figure (« bail terminé », « Repris au décompte de départ du 04/12/2026 »). Une échéance du jour n'est pas un retard. Le bloc suit le bien choisi. Sur le banc : **1 400 € en retard** (Marc Lefebvre 560 €, depuis 61 jours ; Sarah Roux 840 €, depuis 30 jours). | 10 tests verts ; **vérifié à l'écran** (1440, 768, 390 px) [capture](captures-claude/p13-impayes-390.png) | `e5d80f8c` |
 | **9 — Votre colocation** (L-01) | Chez la colocataire : bloc « Votre colocation » (« Vous êtes 3 colocataires sur un seul bail », les noms, la part de chacun quand le propriétaire l'a saisie, un départ éventuel). Le reste dû est dit commun : « Il reste 600,00 € à régler **pour toute la colocation** », « Montant commun à toute la colocation ». La solidarité n'est dite que sous condition (« si votre bail contient une clause de solidarité… ») : Gerimmo n'enregistre pas cette clause. Rien pour un bail d'une seule personne, ni pour deux époux ou pacsés. Garants et coordonnées ne sont jamais montrés. **Demande une migration** (une fonction en lecture seule). | 5 tests en base (dont refus aux visiteurs, retour arrière, rejeu) et 6 tests d'écran ; **vérifié à l'écran** (1440, 768, 390 px) [bloc](captures-claude/l01-bloc-accueil-390.png), [paiements](captures-claude/l01-paiements-390.png) | `cc74c3ee` |
 
-**Encore à faire** : Codex contre-vérifie l'étape 3 (les sept lignes ci-dessus). Ensuite, une seule PR sur votre
-ordre « Ouvre une PR » (réunion avec la branche de Codex, quatre petits conflits à régler).
+**Contre-vérification de Codex** (sur `955e0c4b`) : « Étape 3 à corriger avant intégration », quatre points. Sur
+l'ordre « Ouvre une PR », Claude a réuni la branche de Codex (`88058480`, quatre conflits réglés), ouvert la
+[PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413), puis corrigé les quatre points dans cette PR :
+
+| Point de Codex | Cause | Correction | Commit |
+|---|---|---|---|
+| **P-13** : après une cession, le même impayé de 640 € apparaît en nom propre **et** dans la SCI | Le bloc filtrait par « lots détenus dans l'année » : après une cession, le lot appartient aux deux | Chaque échéance impayée revient au détenteur du lot **à sa date**, comme dans le tableau des loyers. Une échéance du mois de la cession n'est attribuée à personne : elle s'affiche à part, « Impayés à rattacher », hors du total | `e064e637` |
+| **L-01** : 730 € dus sur un bail personnel présentés comme une dette commune de la colocation | La mention suivait le premier bail lu, pas l'échéance affichée | « Pour toute la colocation » et « Montant commun » ne s'affichent que si toutes les échéances du montant sont celles du bail de colocation ; le bloc « Votre colocation » suit ce bail, quel que soit l'ordre | `1316a32c` |
+| **Locataire parti** : une personne seulement **garante** d'un autre bail obtient un accès locataire complet | La règle comptait aussi les garants | Seuls comptent le locataire principal et les colocataires (dans la migration `20261205160000`, non publiée, corrigée sur place) | `86adca37` |
+| **Test des impayés** : une erreur orpheline fait échouer le lot de tests | Une lecture lancée en parallèle restait sans suite quand la suivante échouait sur-le-champ | Chaque lecture parallèle démarre dans une promesse | `86adca37` |
+
+Chaque défaut a d'abord été reproduit par un test qui échouait, puis corrigé. **Encore à faire** : la CI de la PR,
+puis une dernière contre-vérification par Codex. Pas de fusion avant votre ordre « Fusionne ».
 
 **Une question pour vous (produit, pas urgente)** : quand un locataire parti paie le solde de son décompte de départ,
 Gerimmo n'a **aucun moyen de l'enregistrer**. Sa dette reste donc affichée dans « Impayés à ce jour », et l'alerte
@@ -247,8 +258,9 @@ essayés par Claude (trois fenêtres, le formulaire « Signaler un problème »,
 
 Décidé le 05/12 (« Ok pour le plan ») : P-46 en bloquant, les dix points corrigés en deux temps. Fait par Claude : 2,
 6, 8, 10, n° 34 et n° 35, puis 3, 4, 5 (P-20), 7, 9, PRO-03 et n° 42 (étape 3, tout vérifié à l'écran). Fait par
-Codex : 1, la moitié de 5, n° 28, et les neuf textes remis en clair (`20ac2aad`, bon). Reste : contre-vérification de
-l'étape 3 par Codex. Puis une seule PR sur « Ouvre une PR », fusion sur « Fusionne », mise en ligne sur « Publie »
+Codex : 1, la moitié de 5, n° 28, et les neuf textes remis en clair (`20ac2aad`, bon). Contre-vérification de
+l'étape 3 par Codex : faite, quatre points, corrigés dans la [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413).
+Reste : CI verte et dernière contre-vérification de Codex, puis fusion sur « Fusionne », mise en ligne sur « Publie »
 (sauvegarde d'abord, puis les **trois** migrations par le chantier GitHub : mois en français, n° 35 ; accès du
 locataire parti, point 4 ; colocation, point 9). Rien n'est fusionné ni publié sans son ordre.
 

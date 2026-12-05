@@ -39,6 +39,8 @@ import { VueParcProprietaire } from "./vue-parc-proprietaire";
 import { FicheBien } from "./[bienId]/fiche-bien";
 
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
+import { chargerRetardsARelancer } from "@/lib/retards-a-relancer";
+import { detenteursDesLots, impayesParBien, type DetentionNommee } from "@/lib/resume-bien-proprietaire";
 import type { LigneQuittancement } from "../comptabilite/quittancement-mois";
 
 export const metadata = { title: "Parc — Gerimmo" };
@@ -116,8 +118,9 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
     ),
     // Même suite : propriétaires, diagnostics et pièces des lots (plusieurs lignes par lot) se lisent en entier, pour
     // l'agence comme pour le propriétaire (qui, jusqu'ici, voyait seulement un échec au-delà du plafond).
-    lireToutEnReponse<{ id: string; lot_id: string; quote_part: number | string }>(
-      (debut, fin) => supabase.from("detentions").select("id, lot_id, quote_part", { count: "exact" })
+    // Le nom du détenteur sert à la liste du propriétaire (« Détenu par SCI Les Tilleuls », audit des écrans du 05/12, P-08).
+    lireToutEnReponse<{ id: string; lot_id: string; quote_part: number | string } & DetentionNommee>(
+      (debut, fin) => supabase.from("detentions").select("id, lot_id, quote_part, person:persons!detentions_person_id_fkey(nom, prenom)", { count: "exact" })
         .eq("organization_id", orgId).is("date_fin", null).order("id").range(debut, fin),
       (d) => d.id
     ),
@@ -181,8 +184,16 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   const moisLoyers = aujourdhuiParis().slice(0, 7);
   // Le mois courant uniquement : aucun report silencieux du mois précédent.
   const echeancesMois = estProprietaire ? await supabase.rpc("quittancement_mois", { p_org: orgId, p_mois: `${moisLoyers}-01` }) : null;
-  const loyersMois = echeancesMois && !echeancesMois.error && !erreurBiens
-    ? ventilerLoyersMensuels(((echeancesMois.data ?? []) as LigneQuittancement[]).filter(ligne => lotsConnus.has(ligne.lot_id))) : null;
+  const lignesMois = echeancesMois && !echeancesMois.error && !erreurBiens
+    ? ((echeancesMois.data ?? []) as LigneQuittancement[]).filter(ligne => lotsConnus.has(ligne.lot_id)) : null;
+  const loyersMois = lignesMois ? ventilerLoyersMensuels(lignesMois) : null;
+  // Audit des écrans du 05/12 (P-08) : l'impayé ÉCHU de chaque bien, par la règle de « Loyers & charges » (termes échus et
+  // non couverts, tous mois confondus, baux repris au décompte exclus). Lecture en échec : dite, jamais « aucun impayé ».
+  const retardsParc = lignesMois ? await chargerRetardsARelancer(supabase, orgId, lignesMois, aujourdhuiParis()) : null;
+  const impayesDesBiens = retardsParc && !retardsParc.erreur && lignesMois
+    ? impayesParBien(retardsParc.baux, new Map(lignesMois.map(l => [l.bail_id, l.lot_id])),
+      new Map(biensVisibles.flatMap(b => b.lotsVisibles.map(l => [l.id, b.id] as const))))
+    : null;
 
   const totalBlocages = (blocagesParc ?? []).filter((l: { lot_id: string }) => lotsConnus.has(l.lot_id))
     .reduce((n: number, l: { blocages: string[] | null }) => n + new Set((l.blocages ?? []).map(message => etiqueterNiveau(resumerBlocage(message), message))).size, 0);
@@ -212,6 +223,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   noter("les pièces des lots", erreurPieces);
   noter("les chambres en colocation", erreurChambres);
   noter("les baux en préparation", erreurBrouillons);
+  noter("les impayés des biens", estProprietaire && (!lignesMois || retardsParc?.erreur));
 
   // D29 B (fiche DES-A-11) : l'adresse reste facultative à l'inscription du propriétaire, mais « Créer un lot »
   // lui demande d'abord de compléter son profil. Sur un parc VIDE, le bouton le dit d'avance au lieu de promettre
@@ -363,6 +375,8 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
           bienSelectionne={selectionBien && biensVisibles.some(bien => bien.id === selectionBien.id) ? selectionBien.id : null}
           biens={biensVisibles.map(bien => ({
             id: bien.id, nom: bien.nom, adresse: [bien.address_line1, [bien.postal_code, bien.city].filter(Boolean).join(" ")].filter(Boolean).join(", "), href: `${base}/parc/${bien.id}`,
+            detenteurs: erreurDetentions ? null : detenteursDesLots(bien.lotsVisibles.map(lot => lot.id), detentions ?? []),
+            impaye: impayesDesBiens ? impayesDesBiens.get(bien.id) ?? 0 : null,
             lots: bien.lotsVisibles.map(lot => {
               const locations = (bauxActifs ?? []).filter(bail => bail.lot_id === lot.id);
               const prochain = progressions.get(lot.id)?.prochain;

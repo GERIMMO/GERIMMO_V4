@@ -1,0 +1,103 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { lireRappelsLoyers, type RappelLoyer } from "@/lib/rappels-loyers";
+
+/**
+ * « Qui me doit quoi, depuis quand » (audit des écrans du 05/12/2026, P-13, point 7 du plan). Finances ne répondait que
+ * « combien en décembre » : 1 680 € de retard d'une locataire tenaient dans un « dette antérieure » replié, et les 560 €
+ * d'un locataire parti n'apparaissaient nulle part. Deux sources, sans nouveau calcul :
+ *  - les termes échus (avant aujourd'hui) non couverts des baux en cours, en préavis ou terminés sans décompte finalisé :
+ *    les mêmes lignes que « Avez-vous reçu vos loyers ? » (rappels_loyers_proprietaire) ;
+ *  - le solde négatif d'un décompte de départ finalisé : ce qui reste dû y est repris (statut « au_decompte »), il ne se
+ *    réclame plus comme loyer mais reste une créance sur le locataire parti.
+ * Un terme dû aujourd'hui n'est pas un impayé : le locataire a la journée.
+ */
+export type Impaye = {
+  bail_id: string;
+  lot_id: string | null;
+  locataire: string | null;
+  lot_nom: string;
+  /** Montant dû, en euros. */
+  reste: number;
+  /** L'échéance impayée la plus ancienne (AAAA-MM-JJ). */
+  depuis: string;
+  /** Termes échus non couverts ; 0 pour un décompte dont la créance ne vient pas de loyers. */
+  termes: number;
+  bailTermine: boolean;
+  /** Date d'émission du décompte de départ finalisé qui reprend la créance, sinon null. */
+  decompte: string | null;
+};
+
+const centimes = (v: number | string) => Math.round(Number(v) * 100);
+
+/** Les termes échus non couverts, par bail, du plus ancien retard au plus récent. */
+export function regrouperImpayes(lignes: RappelLoyer[], aujourdHui: string): Omit<Impaye, "lot_id" | "bailTermine">[] {
+  const parBail = new Map<string, Omit<Impaye, "lot_id" | "bailTermine"> & { cents: number }>();
+  for (const l of lignes) {
+    const echeance = l.date_echeance.slice(0, 10);
+    const du = centimes(l.montant_du) - centimes(l.montant_couvert);
+    if (echeance >= aujourdHui || du <= 0) continue;
+    const courant = parBail.get(l.bail_id);
+    if (courant) {
+      courant.cents += du; courant.termes += 1;
+      if (echeance < courant.depuis) courant.depuis = echeance;
+    } else parBail.set(l.bail_id, { bail_id: l.bail_id, locataire: l.locataire, lot_nom: l.lot_nom, reste: 0, cents: du, depuis: echeance, termes: 1, decompte: null });
+  }
+  return [...parBail.values()].map(({ cents, ...i }) => ({ ...i, reste: cents / 100 }));
+}
+
+export const trierImpayes = (impayes: Impaye[]) => [...impayes].sort((a, b) =>
+  a.depuis.localeCompare(b.depuis) || b.reste - a.reste || a.bail_id.localeCompare(b.bail_id));
+
+/** Une lecture qui échoue, ou lève, se dit « impossible de vérifier » : elle ne fait jamais tomber l'écran des finances. */
+export async function lireImpayesProprietaire(supabase: SupabaseClient, orgId: string, aujourdHui: string): Promise<{ impayes: Impaye[]; erreur: boolean }> {
+  try { return await lireImpayes(supabase, orgId, aujourdHui); } catch { return { impayes: [], erreur: true }; }
+}
+
+async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: string): Promise<{ impayes: Impaye[]; erreur: boolean }> {
+  const [loyers, restitutions] = await Promise.all([
+    lireRappelsLoyers(supabase, orgId),
+    supabase.from("restitutions").select("bail_id,solde,date_emission")
+      .eq("organization_id", orgId).eq("statut", "finalise").lt("solde", 0).limit(500),
+  ]);
+  if (loyers.error || restitutions.error) return { impayes: [], erreur: true };
+  const enCours = regrouperImpayes(loyers.lignes, aujourdHui);
+  const decomptes = (restitutions.data ?? []) as { bail_id: string; solde: number | string; date_emission: string | null }[];
+  const ids = [...new Set([...enCours.map(i => i.bail_id), ...decomptes.map(d => d.bail_id)])];
+  if (!ids.length) return { impayes: [], erreur: false };
+
+  const baux = new Map<string, { lot_id: string; etat: string; locataire_principal: string | null }>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await supabase.from("baux").select("id,lot_id,etat,locataire_principal")
+      .eq("organization_id", orgId).in("id", ids.slice(i, i + 100));
+    if (error) return { impayes: [], erreur: true };
+    for (const b of (data ?? []) as { id: string; lot_id: string; etat: string; locataire_principal: string | null }[]) baux.set(b.id, b);
+  }
+
+  // Le locataire parti n'est plus dans les rappels : son nom, son logement et sa première échéance restée due se lisent
+  // à part, pour ses seuls baux (quelques-uns au plus).
+  const bauxDecompte = decomptes.map(d => baux.get(d.bail_id)).filter(b => b !== undefined);
+  const lotIds = [...new Set(bauxDecompte.map(b => b.lot_id))];
+  const personIds = [...new Set(bauxDecompte.flatMap(b => b.locataire_principal ? [b.locataire_principal] : []))];
+  const [lots, personnes, termes] = await Promise.all([
+    lotIds.length ? supabase.from("lots").select("id,nom").eq("organization_id", orgId).in("id", lotIds) : { data: [], error: null },
+    personIds.length ? supabase.from("persons").select("id,nom,prenom").eq("organization_id", orgId).in("id", personIds) : { data: [], error: null },
+    Promise.all(decomptes.map(d => supabase.rpc("etat_loyers_bail", { p_bail: d.bail_id }))),
+  ]);
+  if (lots.error || personnes.error || termes.some(t => t.error)) return { impayes: [], erreur: true };
+  const nomsLots = new Map(((lots.data ?? []) as { id: string; nom: string }[]).map(l => [l.id, l.nom]));
+  const noms = new Map(((personnes.data ?? []) as { id: string; nom: string; prenom: string | null }[])
+    .map(p => [p.id, [p.prenom, p.nom].filter(Boolean).join(" ") || null]));
+
+  const impayes: Impaye[] = enCours.map(i => ({ ...i, lot_id: baux.get(i.bail_id)?.lot_id ?? null, bailTermine: baux.get(i.bail_id)?.etat === "termine" }));
+  decomptes.forEach((d, n) => {
+    const bail = baux.get(d.bail_id);
+    if (!bail) return;
+    const restes = ((termes[n].data ?? []) as { date_echeance: string; montant_du: number | string; montant_couvert: number | string }[])
+      .filter(t => centimes(t.montant_du) > centimes(t.montant_couvert));
+    const premier = restes.map(t => t.date_echeance.slice(0, 10)).sort()[0];
+    impayes.push({ bail_id: d.bail_id, lot_id: bail.lot_id, locataire: bail.locataire_principal ? noms.get(bail.locataire_principal) ?? null : null,
+      lot_nom: nomsLots.get(bail.lot_id) ?? "Logement", reste: -centimes(d.solde) / 100, depuis: premier ?? d.date_emission ?? aujourdHui,
+      termes: restes.length, bailTermine: true, decompte: d.date_emission });
+  });
+  return { impayes: trierImpayes(impayes), erreur: false };
+}

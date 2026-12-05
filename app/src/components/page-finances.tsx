@@ -18,6 +18,8 @@ import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
+import { ImpayesFinances } from "@/components/impayes-finances";
+import { lireImpayesProprietaire } from "@/lib/impayes-proprietaire";
 
 export async function PageFinances({ orgId, recherche }: {
   orgId: string; recherche: Record<string, string | string[] | undefined>;
@@ -26,8 +28,8 @@ export async function PageFinances({ orgId, recherche }: {
   const actuel = aujourdhuiParis();
   const selection = lireSelectionLoyers(recherche, actuel);
   const { annee, anneeCourante, numeroMois, mois, bien, entiteId } = selection;
-  const [{ patrimoine, entite, biens, lots, perimetre, erreurPerimetre, lignes, incertaines, totaux }, livre] = await Promise.all([
-    lireSuiviMensuelLoyers(supabase, orgId, selection), lireLivreFinances(supabase, orgId),
+  const [{ patrimoine, entite, biens, lots, perimetre, erreurPerimetre, lignes, incertaines, totaux }, livre, lectureImpayes] = await Promise.all([
+    lireSuiviMensuelLoyers(supabase, orgId, selection), lireLivreFinances(supabase, orgId), lireImpayesProprietaire(supabase, orgId, actuel),
   ]);
   const base = baseEspace(orgId, true);
   const parametres = (a = annee, m = numeroMois) => new URLSearchParams({ annee: String(a), mois: String(m), ...(bien ? { bien } : {}), ...(entiteId ? { entite: entiteId } : {}) });
@@ -75,6 +77,8 @@ export async function PageFinances({ orgId, recherche }: {
     </FiltresFinances>
     {entite && <p className="text-sm text-muted-foreground">Loyers attribuables à {entite.nom} à leur échéance. Le bilan présente seulement les opérations attribuables à ce patrimoine à leur date d’enregistrement.</p>}
     {perimetre && !livre.error && livre.lignes.some(e => e.date_imputation.startsWith(annee+"-") && e.categorie==="Taxe foncière" && !e.lot_id && !e.bien_id) && <p role="status" className="text-sm">Une taxe foncière du patrimoine reste à rattacher à un bien. Vérifiez le journal complet avant d’utiliser ce total.</p>}
+    {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand », avant les montants du mois. */}
+    {!erreurPerimetre && <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} lots={perimetre} />}
     {erreurPerimetre ? <p className="err" role="alert">{entiteId && !entite && !patrimoine.erreur ? "Ce patrimoine n’est pas disponible pour cette année. Choisissez une autre année ou « Tout mon patrimoine »." : "Impossible de lire le bien sélectionné. Rechargez la page ou choisissez un autre bien."}</p> : <>
     <NavigationFinances
       vide={!erreurPerimetre && !livre.error && totaux && !biens?.length && !lots?.length && !livre.lignes.length && !lignes.length ? <section className="carte-rubrique p-6 sm:p-8" aria-labelledby="titre-finances-neuves">

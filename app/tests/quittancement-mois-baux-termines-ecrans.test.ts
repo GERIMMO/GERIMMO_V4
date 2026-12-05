@@ -44,6 +44,10 @@ vi.mock("@/app/agence/[orgId]/fil-activite", () => ({ FilActivite: () => null })
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => banc.db.client }));
 vi.mock("@/app/actions/quittancement", () => ({ encaisserReste: vi.fn(), emettreQuittanceBail: vi.fn(), envoyerQuittancesMois: vi.fn() }));
 vi.mock("@/app/actions/support-encaissement", () => ({ preparerEncaissementSupport: vi.fn(), executerEncaissementSupport: vi.fn() }));
+// P-13 (audit des écrans du 05/12) : le bloc « Impayés à ce jour » a ses tests (impayes-finances.test.ts) ; rien d'impayé ici.
+vi.mock("@/lib/impayes-proprietaire", async importer => ({
+  ...await importer<typeof import("@/lib/impayes-proprietaire")>(), lireImpayesProprietaire: async () => ({ impayes: [], erreur: false }),
+}));
 vi.mock("@/components/recapitulatif-fiscal", () => ({ RecapitulatifFiscal: () => null }));
 vi.mock("@/lib/entites-patrimoine", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/entites-patrimoine")>(),

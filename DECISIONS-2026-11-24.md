@@ -400,3 +400,13 @@ mot pour mot :
   maintenant, pendant que Codex remet ses textes ? » (points 3, 4, 5 pour les compteurs, 7 et 9 de « À décider », plus
   PRO-03 et le n° 42). Codex reprend en parallèle les neuf textes cachés de sa branche (`bfda5a5b`). Ni PR, ni fusion,
   ni publication sans nouvel ordre.
+- **PR #413 (audit des écrans, étapes 2 et 3), 05/12 vers 20 h 15**, texte reçu mot pour mot : « Ouvre une PR ». La
+  branche de Codex `codex/textes-essentiels-20261205` (`20ac2aad`) est réunie à celle de Claude, puis
+  [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413) ouverte ; ni fusion ni publication sans nouvel ordre.
+- **Fusion et publication de la PR #413, 06/12 vers 13 h 40**, textes reçus mot pour mot : « bon pour fusion » (réponse
+  de Codex relayée par le dirigeant, après sa vérification du point P-13 sur `6f482569`), puis « Fusionne et fais le
+  nécessaire jusqu'à publication ». Fusionnée en squash à la tête `6f482569` (`e607e493`). Le dirigeant a approuvé
+  dans GitHub l'essai, l'application et la mise en ligne. Une première application a été refusée par la garde des
+  90 minutes (sauvegarde trop ancienne au moment de l'approbation, rien d'appliqué), une deuxième, restée sans
+  approbation plus de deux heures, a été annulée par Claude. Sur « Prêt » (vers 18 h 35), nouvelle sauvegarde puis
+  application. Le ménage de `audit-ecrans/` et du banc (étape (4) du plan du 05/12) attend un ordre exprès.

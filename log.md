@@ -9327,3 +9327,16 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   chargement ralenti, corrigé (`7375ec5c`), revérifié : montants gardés, résultat juste.
 - Rien de fusionné ni de publié. Prochaine étape : dernière contre-vérification de Codex, puis « Fusionne ».
 - Détails : `audit-ecrans/synthese.md` (version 3.2).
+
+## [2026-12-06] fix | PR #413 : dernier point de Codex (P-13, loyer payable à terme échu)
+- Contre-vérification de Codex sur `25fde2f2` : tout validé, dont le LMNP (iPhone simulé, JavaScript retardé de 4 s),
+  sauf un point. Loyer d'octobre (640 €) exigible le 5 novembre, cession au 1er novembre : « en retard » dans la SCI
+  pour le bloc Impayés, « à rattacher » pour « Loyers et charges » sur la même page.
+- Cause : le bloc Impayés attribuait l'échéance selon le mois de sa date, le tableau des loyers selon la période du
+  loyer et sa date. Corrigé (`395b2c83`) : même règle des deux côtés, y compris pour la créance d'un décompte de départ.
+- Reproduit d'abord par un test qui échouait ; 152 tests des écrans de loyers et de finances verts. Vérifié à l'écran
+  sur le banc (1440 et 390 px), avec une cession simulée puis retirée.
+- Règle existante, inchangée, à connaître : avec un patrimoine choisi, un loyer payable à terme échu est toujours « à
+  rattacher » (sa période et son échéance ne tombent pas dans le même mois).
+- Rien de fusionné ni de publié. Prochaine étape : CI verte, vérification de ce point par Codex, puis « Fusionne ».
+- Détails : `audit-ecrans/synthese.md` (version 3.3).

@@ -1,4 +1,4 @@
-# Audit des écrans — synthèse Claude + Codex (05/12/2026, version 3.2, PR #413 verte, dernière contre-vérification de Codex attendue)
+# Audit des écrans — synthèse Claude + Codex (06/12/2026, version 3.3, PR #413 : dernier point de Codex corrigé)
 
 > Sources : `claude.md` (version 3 et ajouts de la nuit, sur la branche `claude/inspiring-faraday-nz2i4q`) et
 > `codex.md` (PR brouillon #412, tête `bafb5d49`, poussée le 05/12 à 10 h 44 : mission 2, contre-vérifications). Les deux audits ont été faits
@@ -102,7 +102,24 @@ navigateur, pas des tests de logique :
 | **Meublé au réel (LMNP), iPhone simulé** | **Défaut réel, antérieur à la PR** : un montant tapé avant la fin du chargement de la page était ignoré puis effacé ; le contrôle du plafond micro-BIC répondait « à vérifier » avec les deux montants remplis. La page de Codex, un peu plus lente à charger, l'a révélé | Les deux champs gardent ce qui est tapé et le calcul les relit à chaque saisie et au chargement. **Reproduit puis vérifié** sur le banc avec un chargement ralenti de 4 s (390 px) : montants gardés, résultat juste | `7375ec5c` |
 
 Résultat de la dernière ronde : 13 287 tests de logique, 18 239 tests en base, 408 parcours navigateur, 75 parcours sur
-iPhone simulé, tous verts. **Encore à faire** : une dernière contre-vérification par Codex, puis votre ordre « Fusionne ».
+iPhone simulé, tous verts.
+
+**Dernière contre-vérification de Codex** (06/12, sur `25fde2f2`) : tout est validé, LMNP compris (iPhone simulé,
+JavaScript retardé de 4 s : montants gardés, résultat juste), **sauf un point** :
+
+| Point de Codex | Cause | Correction | Commit |
+|---|---|---|---|
+| **P-13, loyer payable à terme échu** : le loyer d'octobre (640 €), exigible le 5 novembre, après une cession au 1er novembre, s'affiche « en retard » dans la SCI, alors que « Loyers et charges », sur la même page, le classe « à rattacher » | Le bloc Impayés attribuait l'échéance d'après le **mois de sa date** (novembre) ; le tableau des loyers, d'après la **période du loyer** (octobre) et sa date | Le bloc Impayés applique la même règle : période du loyer et date d'échéance, y compris pour la créance d'un décompte de départ | `395b2c83` |
+
+Reproduit d'abord par un test qui échouait. **Vérifié à l'écran** (1440 et 390 px) sur le banc, avec une cession au
+01/12 et le loyer de novembre exigible le 05/12, puis tout remis en place : les 840 € de Sarah Roux sont « à
+rattacher » dans les deux blocs, pour la SCI comme pour l'ancien détenteur, et exclus des deux totaux
+([Impayés](captures-claude/p13-terme-echu-impayes-sci-390.png), [Loyers et charges](captures-claude/p13-terme-echu-loyers-sci-390.png)).
+Aucune erreur dans la console. Conséquence à connaître (règle existante du tableau des loyers, inchangée) : avec un
+patrimoine choisi, un loyer payable à terme échu est toujours « à rattacher », cession ou non, car sa période et son
+échéance ne tombent pas dans le même mois.
+
+**Encore à faire** : la CI de `395b2c83`, une vérification de ce seul point par Codex, puis votre ordre « Fusionne ».
 Pas de fusion avant.
 
 **Une question pour vous (produit, pas urgente)** : quand un locataire parti paie le solde de son décompte de départ,
@@ -282,7 +299,8 @@ Décidé le 05/12 (« Ok pour le plan ») : P-46 en bloquant, les dix points cor
 6, 8, 10, n° 34 et n° 35, puis 3, 4, 5 (P-20), 7, 9, PRO-03 et n° 42 (étape 3, tout vérifié à l'écran). Fait par
 Codex : 1, la moitié de 5, n° 28, et les neuf textes remis en clair (`20ac2aad`, bon). Contre-vérification de
 l'étape 3 par Codex : faite, quatre points, corrigés dans la [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413).
-CI de la PR verte (`7375ec5c`). Reste : dernière contre-vérification de Codex, puis fusion sur « Fusionne », mise en ligne sur « Publie »
+Dernière contre-vérification de Codex : tout validé sauf un point P-13 (loyer à terme échu), corrigé (`395b2c83`).
+Reste : CI verte et vérification de ce point par Codex, puis fusion sur « Fusionne », mise en ligne sur « Publie »
 (sauvegarde d'abord, puis les **trois** migrations par le chantier GitHub : mois en français, n° 35 ; accès du
 locataire parti, point 4 ; colocation, point 9). Rien n'est fusionné ni publié sans son ordre.
 

@@ -16,9 +16,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { MARQUE } from "../src/lib/marque";
 
 const racine = path.join(__dirname, "../src/app");
-const SUFFIXE = " — Thira";
+const SUFFIXE = ` — ${MARQUE.nom}`;
+
+/** Le source, le nom de la marque (lib/marque.ts, 06/12/2026) remis à la place de `${MARQUE.nom}`. */
+function lireAvecMarque(fichier: string): string {
+  return readFileSync(fichier, "utf8").replaceAll("${MARQUE.nom}", MARQUE.nom);
+}
 
 function fichiers(dossier: string, nom: string): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
@@ -55,12 +61,12 @@ const segments = [
 ];
 
 describe.each(segments)("titres de page — $nom", ({ dossier, defaut }) => {
-  const layout = readFileSync(path.join(dossier, "layout.tsx"), "utf8");
+  const layout = lireAvecMarque(path.join(dossier, "layout.tsx"));
   const pages = fichiers(dossier, "page.tsx");
 
   it("le layout déclare le gabarit « %s — Thira » et un titre par défaut qui porte le même suffixe", () => {
-    expect(layout).toContain(`template: "%s${SUFFIXE}"`);
-    expect(layout).toContain(`default: "${defaut}${SUFFIXE}"`);
+    expect(layout).toMatch(new RegExp(`template: ["\`]%s${SUFFIXE}["\`]`));
+    expect(layout).toMatch(new RegExp(`default: ["\`]${defaut}${SUFFIXE}["\`]`));
   });
 
   it("le test voit bien les pages du segment (garde-fou contre un parcours vide)", () => {
@@ -68,12 +74,12 @@ describe.each(segments)("titres de page — $nom", ({ dossier, defaut }) => {
   });
 
   it.each(pages.map((p) => [path.relative(racine, p), p]))("%s : un titre propre, et un seul suffixe une fois résolu", (_nom, page) => {
-    const titre = titreDeclare(readFileSync(page, "utf8"));
+    const titre = titreDeclare(lireAvecMarque(page));
     expect(titre, "la page doit déclarer son titre (metadata ou generateMetadata)").toBeTruthy();
 
     // Next n'applique pas le gabarit d'un layout à la page de son propre segment.
     const memeSegment = path.dirname(page) === dossier;
-    const resolu = memeSegment ? (titre as string) : (layout.match(/template: "([^"]*)"/)?.[1] ?? "%s").replace("%s", titre as string);
+    const resolu = memeSegment ? (titre as string) : (layout.match(/template: ["`]([^"`]*)["`]/)?.[1] ?? "%s").replace("%s", titre as string);
 
     if (!memeSegment) {
       expect(titre, "le suffixe est celui du gabarit : la page ne le répète pas").not.toContain(" — ");

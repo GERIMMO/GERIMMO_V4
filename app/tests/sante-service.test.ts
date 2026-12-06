@@ -146,7 +146,7 @@ describe("les variables de production", () => {
 
 describe("le domaine d'une adresse", () => {
   it("lit les deux formes", () => {
-    expect(domaineDeLAdresse("Thira <no-reply@Thira.app>")).toBe("gerimmo.app");
+    expect(domaineDeLAdresse("Gerimmo <no-reply@Gerimmo.app>")).toBe("gerimmo.app");
     expect(domaineDeLAdresse("x@resend.dev")).toBe("resend.dev");
     expect(domaineDeLAdresse("pas une adresse")).toBeNull();
   });

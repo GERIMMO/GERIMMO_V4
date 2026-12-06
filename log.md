@@ -9340,3 +9340,24 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   rattacher » (sa période et son échéance ne tombent pas dans le même mois).
 - Rien de fusionné ni de publié. Prochaine étape : CI verte, vérification de ce point par Codex, puis « Fusionne ».
 - Détails : `audit-ecrans/synthese.md` (version 3.3).
+
+## [2026-12-06] feature | Thira, phase 1 : Gerimmo devient Thira (ce que voit l'utilisateur seulement)
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-1-marque`.
+- Le nom est écrit à un seul endroit, `app/src/lib/marque.ts` (nom, nom en capitales, devise, domaine affiché
+  thirahome.fr, adresse de contact) ; écrans, e-mails, PDF, pages publiques et métadonnées le lisent.
+- Logo : symbole maison-clé, couleurs et capitales espacées en Cormorant Garamond conservés ; seul le mot GERIMMO
+  devient THIRA (mêmes fichiers d'images, mêmes noms). Les icônes carrées portent désormais le logo entier.
+- Inchangé, par la règle « seul ce que voit l'utilisateur change » : dépôt, projets Vercel et Supabase, tables,
+  variables `GERIMMO_*`, codes techniques (formule « gerimmo », en-tête interne `X-Gerimmo-Transfer`, mot de passe des
+  comptes de démonstration du banc), noms de fichiers.
+- Décisions prudentes prises seul, à relire par le dirigeant :
+  - le texte des conditions générales (clients et artisans) garde l'ancien nom, avec un avis « Gerimmo s'appelle
+    désormais Thira » au-dessus, hors du texte : le changer crée une nouvelle version du contrat (archive, annonce,
+    nouvel accord des artisans), et le lancement gratuit changera de toute façon le contrat (prix de l'article 8) ;
+    une seule version, relue, portera les deux changements, sur décision du dirigeant ;
+  - la page Confidentialité prend le nouveau nom et la date du 7 décembre 2026 (à confirmer le jour de la mise en ligne) ;
+  - l'adresse de contact reste contact@gerimmo.app, et les liens restent sur l'adresse qui fonctionne, jusqu'à la phase 6 ;
+  - les textes écrits par la base (notifications, messages d'erreur) gardent l'ancien nom : les réécrire demanderait
+    une migration qui remplace des fonctions ; les messages d'erreur affichés passent déjà par un filtre qui met Thira.
+- Vérifié : types, style, tests de logique ; les tests qui lisent le code ou dépendent de la base ont été relus un à un.
+- Rien de fusionné ni de publié.

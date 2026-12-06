@@ -12,7 +12,7 @@ export async function locationIntervention(db: Client, artisan: string, sci: boo
     const responsable = await id("select id from auth.users where email=$1",["proprietaire@example.com"]);
     const demonstration = !nouveauDossier && new URL(process.env.SUPALOCAL_DB!).pathname === "/gerimmo_ci_demo_vente_api";
     const email = demonstration ? (sci ? "sam.riviere" : "jeanne.martin") + "@example.invalid" : "sam.riviere+"+randomUUID()+"@example.invalid";
-    const mot=demonstration ? "Thira-Demo-2026" : randomUUID()+"!A";
+    const mot=demonstration ? "Gerimmo-Demo-2026" : randomUUID()+"!A";
     if (demonstration) {
       const precedent = await db.query(`select b.organization_id, b.lot_id, b.id as bail_id from baux b
         join persons p on p.id=b.locataire_principal and p.organization_id=b.organization_id

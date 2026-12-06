@@ -167,7 +167,8 @@ describe("rapprochement", () => {
 
   it("le module tourne dans le navigateur : aucune dépendance serveur", () => {
     const source = readFileSync("src/lib/pointage-loyers.ts", "utf8");
-    expect(source.match(/^import .*$/gm)).toEqual(['import { normaliserTexte, type LigneReleve } from "./releve-bancaire";']);
+    // lib/marque.ts n'importe rien et tourne partout (le nom de la marque, 06/12/2026).
+    expect(source.match(/^import .*$/gm)).toEqual(['import { normaliserTexte, type LigneReleve } from "./releve-bancaire";', 'import { MARQUE } from "./marque";']);
     expect(source).not.toMatch(/node:|use server|\bfetch\(/);
   });
 });
@@ -302,7 +303,7 @@ describe("l'écran", () => {
   it("le fichier est lu sur l'appareil : il n'est dans aucun formulaire envoyé, et l'écran le dit", () => {
     expect(ecran).toContain("lireReleve(decoderReleve(await fichier.arrayBuffer()))");
     expect(ecran).toContain("Il est lu sur votre appareil : il n’est");
-    expect(ecran).toContain("ni envoyé à Thira ni conservé.");
+    expect(ecran).toContain("ni envoyé à {MARQUE.nom} ni conservé.");
     // Le seul appel au serveur est l'action, avec les seules lignes retenues.
     expect(ecran.match(/enregistrerPointage\(/g)).toHaveLength(1);
     expect(ecran).not.toMatch(/\bfetch\(|new FormData|action=\{/);

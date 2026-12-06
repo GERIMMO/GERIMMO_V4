@@ -344,7 +344,7 @@ describe("ce que l'artisan accepte de montrer", () => {
 
   it("le texte ne promet plus les motifs : il dit qu'ils ne sont jamais montrés", () => {
     expect(VISIBLE_APRES_ACCEPTATION).not.toMatch(/et les motifs de ses décisions/);
-    expect(VISIBLE_APRES_ACCEPTATION).toMatch(/jamais les motifs des décisions de Gerimmo/);
+    expect(VISIBLE_APRES_ACCEPTATION).toMatch(/jamais les motifs des décisions de Thira/);
   });
 
   it("la page d'invitation affiche ce texte, et plus l'ancienne promesse", () => {

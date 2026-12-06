@@ -404,7 +404,7 @@ describe("R24-A1 — information de la caution : la date à ne pas dépasser", (
   });
   it("le réglage des relances dit que l'e-mail à la caution suit la seconde relance et peut partir après un mois ; le circuit d'envoi n'est pas modifié", () => {
     const profil = source("src/app/agence/[orgId]/profil/formulaire-profil.tsx");
-    expect(profil).toContain("Caution : Thira ne l’informe par e-mail qu’avec la seconde relance.");
+    expect(profil).toContain("Caution : ${MARQUE.nom} ne l’informe par e-mail qu’avec la seconde relance.");
     expect(profil).toContain("L’article 2303 du code civil demande au créancier professionnel d’informer la caution personne physique");
     expect(profil.match(/data-caution-relance/g)).toHaveLength(2);
     expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain('cautionAuBail={lignesColoc.some((l) => l.role === "garant"');

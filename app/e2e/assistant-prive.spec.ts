@@ -27,7 +27,7 @@ for (const profil of [
   test(`assistant privé ${profil.role} : sans fournisseur, l'aide écrite prend sa place`, async ({ page }, testInfo) => {
     test.skip(process.env.E2E_CI !== "1" || Boolean(process.env.OPENAI_API_KEY || process.env.OPEN_AI_KEY) || !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(process.env.E2E_BASE_URL ?? ""), "Banc local isolé sans clé fournisseur uniquement");
     await sansSyntheseAlertes(page);
-    await connecterVers(page, profil.email, process.env.E2E_MOT_DE_PASSE ?? "Thira-Demo-2026",
+    await connecterVers(page, profil.email, process.env.E2E_MOT_DE_PASSE ?? "Gerimmo-Demo-2026",
       profil.role === "espace" ? "/espace/3c1d1e95-3570-400b-8012-44530be145b1/messages" : "/espaces");
     let base = "/espace/3c1d1e95-3570-400b-8012-44530be145b1";
     if (profil.role === "locataire") {

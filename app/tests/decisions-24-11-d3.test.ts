@@ -192,7 +192,7 @@ describe("Q46 — la notice d'information déposée par le bailleur", () => {
     expect(signature).toContain('if (/notice d’information officielle/i.test(champ)) return "#notice-deposee";');
     const parcours = source("src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx");
     expect(parcours).toContain('<article id="notice-deposee"');
-    expect(parcours).toContain("Thira ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    expect(parcours).toContain("{MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé");
     // Reprise du lot D3 (M4) : la phrase n'a pas changé pour un bien d'habitation ; elle vit maintenant dans
     // carteNoticeDeposee (documents-bail.ts), qui porte aussi le texte des biens hors habitation.
     expect(parcours).toContain("<p data-notice-effet>{carteNotice.effet}</p>");
@@ -260,7 +260,7 @@ describe("Q28 — avertissement quand plusieurs diagnostics de performance éner
 
   it("il est posé là où Thira s'appuie sur la classe : bail, révision du loyer, fiche du logement ; aucun choix de DPE n'est modifié", () => {
     expect(source("src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx")).toContain('<AvertissementDpe ecart={ecartDpe} usage="Sa classe est celle que le contrat imprime." />');
-    expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain("Sa classe décide si Thira enregistre la révision du loyer : elle est refusée en classe F ou G.");
+    expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain("Sa classe décide si ${MARQUE.nom} enregistre la révision du loyer : elle est refusée en classe F ou G.");
     expect(source("src/app/agence/[orgId]/baux/[bailId]/formulaire-loyers.tsx")).toContain("{avertissementDpe}");
     // Reprise du lot D3 (M5) : l'ancienne phrase (« … et à l'alerte sur les classes F et G ») était inexacte : le contrôle
     // de la mise en location regarde tous les DPE en vigueur, et aucune alerte ne porte sur la classe F sur cette fiche.

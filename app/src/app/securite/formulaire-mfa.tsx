@@ -44,9 +44,10 @@ export function FormulaireMfa({ suite }: { suite: string }) {
       // Une configuration interrompue ne doit pas accumuler des facteurs
       // inutilisables. Seuls nos facteurs TOTP non vérifiés sont remplacés,
       // après le clic explicite de l'utilisateur, jamais un facteur actif.
+      // Depuis le 06/12/2026 (Gerimmo devient Thira), ceux créés sous l'ancien nom sont reconnus aussi.
       const liste = await client.auth.mfa.listFactors();
       if (liste.error) { setErreur('Impossible de vérifier les configurations en attente. Rechargez la page.'); return; }
-      for (const f of liste.data.all.filter(f => f.factor_type === 'totp' && f.status === 'unverified' && f.friendly_name?.startsWith(`Application ${MARQUE.nom} `))) {
+      for (const f of liste.data.all.filter(f => f.factor_type === 'totp' && f.status === 'unverified' && (f.friendly_name?.startsWith(`Application ${MARQUE.nom} `) || f.friendly_name?.startsWith("Application Gerimmo ")))) {
         const annulation = await client.auth.mfa.unenroll({ factorId: f.id });
         if (annulation.error) { setErreur('La configuration précédente n’a pas pu être remplacée. Rechargez la page.'); return; }
       }

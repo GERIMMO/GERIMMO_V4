@@ -15,7 +15,7 @@ import { terminerInscriptionLocale } from "./confirmation-locale";
  * Base API fictive locale seulement (SUPALOCAL_DB = …/gerimmo_ci_…_api) : les données du parcours y restent.
  */
 const ORG = "3c1d1e95-3570-400b-8012-44530be145b1"; // « Parc de Claire Moreau », seed de démo
-const MOT_DE_PASSE_DEMO = "Thira-Demo-2026";
+const MOT_DE_PASSE_DEMO = "Gerimmo-Demo-2026";
 const API_LOCALE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 
 async function connecter(page: Page, email: string) {

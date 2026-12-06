@@ -202,7 +202,7 @@ describe("M4 — la notice n'est exigée que pour un bien d'habitation", () => {
     expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain("(!bienDuLot || estBienHabitation(bienDuLot.type)) && <p className=\"text-sm\" data-rappel-notice-papier>");
     const recap = source("src/lib/recapitulatif-pieces-bail.ts");
     expect(recap).toContain("const noticeNonDemandee = !bienIndisponible && !estBienHabitation(bien!.type);");
-    expect(recap).toContain('{ statut: "non_concerne", detail: "Bien déclaré hors habitation : Thira ne la demande pas." }');
+    expect(recap).toContain('{ statut: "non_concerne", detail: `Bien déclaré hors habitation : ${MARQUE.nom} ne la demande pas.` }');
   });
 });
 

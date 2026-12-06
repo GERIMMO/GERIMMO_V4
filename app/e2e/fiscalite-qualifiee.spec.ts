@@ -16,7 +16,7 @@ test('fiscalité : qualifier copro, terrain et 230, puis retrouver le même expo
   await db.query("insert into detentions(organization_id,lot_id,person_id,quote_part,date_debut) values($1,$2,$3,100,'2026-01-01')",[ORG,lot,personne]);
   await db.query("insert into ecritures(id,organization_id,lot_id,categorie,sens,montant,date_piece) values($1,$2,$3,'Copropriété TEST','depense',1200,'2026-10-12'),($4,$2,$3,'Achat terrain TEST','depense',1000,'2026-10-12')",[copro,ORG,lot,terrain]);
   await sansSyntheseAlertes(page);
-  await connecterVers(page,'proprietaire@example.com',process.env.E2E_MOT_DE_PASSE??'Thira-Demo-2026',`/espace/${ORG}/comptabilite/fiscal?annee=2026&bien=${bien}`);
+  await connecterVers(page,'proprietaire@example.com',process.env.E2E_MOT_DE_PASSE??'Gerimmo-Demo-2026',`/espace/${ORG}/comptabilite/fiscal?annee=2026&bien=${bien}`);
   const profil=page.locator('details').filter({has:page.locator('summary').filter({hasText:`TEST Propriétaire ${lot.slice(0,8)}`})});
   // Vérifier l’écran attendu avant l’absence d’un export : l’URL seule
   // pourrait précéder la fin du rendu après la connexion.

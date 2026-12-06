@@ -129,7 +129,7 @@ describe("W33 — le solde est la dernière rangée du tableau, insécable avec 
 describe("W34 — la consigne d'envoi du PDF est visible sous son bouton, hors du réglage replié du délai", () => {
   const source = readFileSync(join(__dirname, "../src/components/rappels-loyers-interactifs.tsx"), "utf8");
   const preparation = source.slice(source.indexOf("function PreparationRecommande("), source.indexOf("\n}\n", source.indexOf("function PreparationRecommande(")));
-  const CONSIGNE = "Ce PDF n’est pas envoyé par Thira : à notifier avec preuve de réception.";
+  const CONSIGNE = "Ce PDF n’est pas envoyé par {MARQUE.nom} : à notifier avec preuve de réception.";
   it("elle parle du seul PDF et suit le bouton « Générer le recommandé en PDF »", () => {
     expect(preparation.indexOf(CONSIGNE)).toBeGreaterThan(preparation.indexOf("Générer le recommandé en PDF"));
   });
@@ -215,7 +215,8 @@ describe("W33 — garde : le HTML des documents signés en ligne ne change pas (
     // encore envoyé se prépare de nouveau (règle de Q40). Empreinte du lot T3 :
     //   edl_sortie 384b844b3a3d2744d1e21e9a26630414b79aad18d1d25c7d18ef5d927c07a0e5
     edl_sortie: "afce69defb9d6ad10adc0de26504f94401c68ac8ca2c6e2bca2fc4dfab8565ec",
-    notice: "41173fa67be66a45b3f10509968d7069f8286c2cffbdbd8aacb56b6124578452",
+    // 06/12/2026 : le résumé dit « établi par Thira » (passage de Gerimmo à Thira) ; seule cette empreinte change.
+    notice: "800334f5b6e1d85faefb52bd3eec170db35ccc039d4bfc37237f8b260ab67a50",
     // Relecture des reprises 52-53 : l'IBAN du contexte d'essai (« FR76 3000 4000 0500 0012 3456 789 ») est fictif et sa clé de
     // contrôle est fausse ; ibanLisible ne le regroupe plus, il s'imprime tel que saisi. Seul un protocole dont l'IBAN enregistré
     // a une clé fausse change donc d'empreinte ; avec un IBAN valide, son HTML est le même qu'avant (cas du banc, contrôlé au

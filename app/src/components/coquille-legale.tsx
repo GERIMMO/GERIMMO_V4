@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { FORMULAIRE_ACCUEIL, type FaitEditeur, type Prestataire } from "@/lib/editeur";
+import { MARQUE } from "@/lib/marque";
 import {
   ATTRIBUT_IDENTITE_EMPREINTE,
   ATTRIBUT_IDENTITE_LUE,
@@ -182,6 +183,7 @@ export function CoquilleLegale({
   incomplet,
   courriel,
   texteContractuel,
+  avant,
   apres,
   children,
 }: {
@@ -214,6 +216,8 @@ export function CoquilleLegale({
      */
     identite: Record<string, FaitEditeur> | null;
   };
+  /** Ce qui précède le texte sans en faire partie : un avis au lecteur, hors de l'empreinte et de l'archive. */
+  avant?: ReactNode;
   /** Ce qui suit le texte sans en faire partie : liens de navigation, hors de l'empreinte. */
   apres?: ReactNode;
   children: ReactNode;
@@ -245,6 +249,7 @@ export function CoquilleLegale({
   );
   return (
     <CadreLegal chemin={chemin}>
+      {avant}
       {texteContractuel ? (
         <div
           {...{
@@ -272,5 +277,23 @@ export function Article({ titre, children }: { titre: string; children: ReactNod
       <h2 className="text-[length:var(--pas-section)]">{titre}</h2>
       {children}
     </section>
+  );
+}
+
+/**
+ * L'AVIS DU CHANGEMENT DE NOM (passage de Gerimmo à Thira, 06/12/2026), affiché AU-DESSUS du texte des conditions et
+ * hors de lui. Le texte contractuel garde l'ancien nom : le changer crée une nouvelle version du contrat (archive,
+ * annonce, nouvel accord des artisans). Le lancement gratuit changera de toute façon le contrat (prix de l'article 8) :
+ * le nouveau nom entrera dans le texte avec cette version, relue, sur décision du dirigeant.
+ */
+export function AvisChangementDeNom() {
+  return (
+    <aside aria-label="Changement de nom" className="loc-carte border-l-4 border-l-[var(--or)]">
+      <p className="text-sm">
+        <b className="font-semibold">Gerimmo s’appelle désormais {MARQUE.nom}.</b> Seul le nom du service change :
+        l’entreprise qui l’édite, vos droits et vos obligations restent les mêmes. Le texte ci-dessous garde
+        l’ancien nom jusqu’à sa prochaine version.
+      </p>
+    </aside>
   );
 }

@@ -18,7 +18,7 @@ test('locataire : documents et déclaration avec photo, puis suivi',async({page,
  await db.query("commit");
  }finally{await db.end();}
  await context.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
- await connecterVers(page,'locataire.pd@example.com','Thira-Demo-2026',`/locataire/${org}`);
+ await connecterVers(page,'locataire.pd@example.com','Gerimmo-Demo-2026',`/locataire/${org}`);
  await page.goto(`/locataire/${org}/documents`);await expect(page.getByRole('heading',{name:/Documents/i}).first()).toBeVisible();
  await page.screenshot({path:info.outputPath('documents-locataire.png'),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);
@@ -36,7 +36,7 @@ test('locataire : documents et déclaration avec photo, puis suivi',async({page,
  const owner=await browser.newContext({...info.project.use});
  try {
   await owner.route('**/*',r=>['localhost','127.0.0.1'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
-  const p=await owner.newPage();await sansSyntheseAlertes(p);await connecterVers(p,'proprietaire@example.com','Thira-Demo-2026',`/espace/${org}/messages?personne=${personne!}`);
+  const p=await owner.newPage();await sansSyntheseAlertes(p);await connecterVers(p,'proprietaire@example.com','Gerimmo-Demo-2026',`/espace/${org}/messages?personne=${personne!}`);
   await expect(p.getByText(message,{exact:true}).last()).toBeVisible();await p.getByLabel('Votre message',{exact:true}).fill(reponse);await p.getByRole('button',{name:'Envoyer',exact:true}).click();await expect(p.getByText(reponse,{exact:true})).toBeVisible();
   await page.reload();await expect(page.getByText(reponse,{exact:false})).toBeVisible();await page.screenshot({path:info.outputPath('echange-locataire-proprietaire.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);

@@ -16,7 +16,7 @@ const COMPTES = [
   { nom: "artisan", email: "artisan.alpha@example.com" },
 ];
 
-const MOT_DE_PASSE = process.env.E2E_MOT_DE_PASSE ?? "Thira-Demo-2026";
+const MOT_DE_PASSE = process.env.E2E_MOT_DE_PASSE ?? "Gerimmo-Demo-2026";
 const DOSSIER = path.join(__dirname, ".auth");
 const API_LOCALE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 

@@ -60,7 +60,8 @@ describe("titres des pages d'authentification", () => {
     "src/app/artisan/inscription/page.tsx",
     "src/app/auth/confirmer/page.tsx",
   ];
-  const titre = (chemin: string) => /(?:title|titre):\s*"([^"]+)"/.exec(lire(chemin))?.[1];
+  // Le nom de la marque est lu dans lib/marque.ts depuis le 06/12/2026 : on le remet à sa place dans le titre.
+  const titre = (chemin: string) => /(?:title|titre):\s*["`]([^"`]+)["`]/.exec(lire(chemin))?.[1]?.replaceAll("${MARQUE.nom}", "Thira");
 
   it("la page « nouveau mot de passe » a son propre titre", () => {
     expect(titre("src/app/nouveau-mot-de-passe/page.tsx")).toBe("Nouveau mot de passe — Thira");

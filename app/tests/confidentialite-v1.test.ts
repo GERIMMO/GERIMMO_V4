@@ -53,8 +53,10 @@ beforeEach(() => {
  * numéro, décision du dirigeant).
  * 01/12/2026 : relevées de nouveau ensemble après « Elles sont stockées à Paris (France). » ajouté au chapeau (audit
  * « concurrent hostile » : l'argument « vos données partent aux États-Unis » était trompeur, la réponse est en tête).
+ * 06/12/2026 : relevées de nouveau ensemble après le changement de nom du service (Gerimmo devient Thira, mission du
+ * dirigeant) ; date provisoire, à confirmer le jour de la mise en ligne.
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "1er décembre 2026", empreinte: "919275c7e8fedec8ec2e9ea5aa5fe33e610a3aaf3a86c2202ae93502f34944ab" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "7 décembre 2026", empreinte: "691a7b46725d13534d433c194e7403bca3fe0e65d621b08a3b93e1dbc0794908" };
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));

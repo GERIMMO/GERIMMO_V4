@@ -169,7 +169,8 @@ describe("lecture d'une saisie du superviseur", () => {
 
   it("le module ne convertit aucune saisie de façon permissive et n'importe rien (il tourne aussi dans le navigateur)", () => {
     const source = readFileSync("src/lib/reperes-fiscaux.ts", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-    expect(source).not.toMatch(/^import /m);
+    // Seule exception : lib/marque.ts (le nom de la marque, 06/12/2026), qui n'importe rien et tourne partout.
+    expect(source.match(/^import .*$/gm) ?? []).toEqual(['import { MARQUE } from "./marque";']);
     expect(source).not.toMatch(/\b(parseFloat|parseInt|Number)\s*\(/);
   });
 });

@@ -178,7 +178,7 @@ describe.skipIf(!mode)("Commande volontaire depuis l’espace Thira", () => {
       });
       await page.goto(site + "/connexion");
       await page.locator("#email").fill(courriel);
-      await page.locator("#mot-de-passe").fill("Thira-Demo-2026");
+      await page.locator("#mot-de-passe").fill("Gerimmo-Demo-2026");
       await page.getByRole("button", { name: "Se connecter", exact: true }).click();
       await page.waitForURL((u) => u.origin === site && u.pathname !== "/connexion");
       const abonnement = site + "/espace/" + org + "/abonnement";

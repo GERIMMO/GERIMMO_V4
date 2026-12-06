@@ -184,7 +184,7 @@ describe("DES-B-06 — un artisan qui vient de s'inscrire ne reçoit qu'un seul 
   });
 
   it("le bandeau du gabarit, lui, reste : c'est lui qui porte le message valable sur toutes les pages", () => {
-    expect(lire("src/app/artisan/layout.tsx")).toContain("Inscription en cours de validation par Thira");
+    expect(lire("src/app/artisan/layout.tsx")).toContain("Inscription en cours de validation par {MARQUE.nom}");
   });
 });
 

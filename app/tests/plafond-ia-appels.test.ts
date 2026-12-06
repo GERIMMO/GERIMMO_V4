@@ -283,7 +283,7 @@ describe("console : l'écran de la limite quotidienne", () => {
     expect(html).toContain("L’étude des actualités de la veille (tâche planifiée)</b> — arrêté par « Tous les traitements contrôlés » et par « Veille réglementaire »");
     expect(html).toContain("La rédaction assistée d’un article (console)</b> — arrêté par « Tous les traitements contrôlés » et par « Publications et publicité »");
     expect(html).toContain("La proposition de devis préparée pour un artisan</b> — arrêté par « Tous les traitements contrôlés ».");
-    expect(html).toContain("Un lancement fait directement depuis GitHub, hors de Gerimmo, n’est ni compté ni arrêté.");
+    expect(html).toContain("Un lancement fait directement depuis GitHub, hors de Thira, n’est ni compté ni arrêté.");
     expect(html).toContain("Aujourd’hui : 0 appel sur 50 permis.");
   });
 

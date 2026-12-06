@@ -130,7 +130,7 @@ describe("V1 des conditions clients : articles clés", () => {
 
   it("8.10 : rétractation ouverte à toutes les formules, remboursement intégral, nouveau délai au passage à l'annuel", async () => {
     const art = article(await conditions(), "8.10 — Rétractation.", "8.11 — Parrainage.");
-    expect(art).toContain("tout Client propriétaire titulaire d'un abonnement Thira, y compris d'une ancienne formule");
+    expect(art).toContain("tout Client propriétaire titulaire d'un abonnement Gerimmo, y compris d'une ancienne formule");
     expect(art).toContain("le jour de la conclusion n'est pas compté");
     expect(art).toContain("à 23 h 59, heure de Paris");
     expect(art).toContain("sans retenue pour la période déjà fournie");
@@ -206,7 +206,7 @@ describe("V1 des conditions clients : articles clés", () => {
   });
 });
 
-describe("V1, article 4.7 : la caution et l'état des lieux signent dans Thira (décision du 23/10)", () => {
+describe("V1, article 4.7 : la caution et l'état des lieux signent dans Gerimmo (décision du 23/10)", () => {
   it("la liste des documents signables comprend l'acte de cautionnement et l'état des lieux", async () => {
     const art = article(await conditions(), "4.7 — Signature électronique.", "4.8 —");
     expect(art).toContain(
@@ -297,7 +297,7 @@ describe("V1, annexe 1 : sous-traitants figés, violation dans les meilleurs dé
     // Version du 24/11/2026 (écart R34-A1) : ce test attendait « les propositions de devis seulement », ce qui taisait
     // deux envois que le code fait à la demande de l'utilisateur. L'annexe décrit les trois, tels que le code les fait.
     expect(annexe).toContain(
-      "Aides par intelligence artificielle, déclenchées à la demande de l'utilisateur : assistant « Demander à Thira » (le sujet choisi et les messages de la conversation, avec tout ce que l'utilisateur y écrit ; aucun dossier n'est joint) ; lecture assistée d'une facture ou d'une photo de compteur (le fichier choisi par l'utilisateur, transmis en entier avec tout ce qu'il contient) ; propositions de devis artisans (catégorie de la demande, symptômes techniques reconnus dans une liste fermée de mots et catalogue tarifaire, à l'exclusion des noms, adresses et descriptions libres des occupants)"
+      "Aides par intelligence artificielle, déclenchées à la demande de l'utilisateur : assistant « Demander à Gerimmo » (le sujet choisi et les messages de la conversation, avec tout ce que l'utilisateur y écrit ; aucun dossier n'est joint) ; lecture assistée d'une facture ou d'une photo de compteur (le fichier choisi par l'utilisateur, transmis en entier avec tout ce qu'il contient) ; propositions de devis artisans (catégorie de la demande, symptômes techniques reconnus dans une liste fermée de mots et catalogue tarifaire, à l'exclusion des noms, adresses et descriptions libres des occupants)"
     );
     expect(annexe).not.toContain("Assistance rédactionnelle de la supervision");
   });

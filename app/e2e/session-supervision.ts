@@ -11,7 +11,7 @@ export async function connecterSupervision(page: Page) {
   await page.context().clearCookies();
   await page.goto("/connexion?suite=%2Fadmin%2Fbrief");
   await page.locator("#email").fill("superadmin@example.com");
-  await page.locator("#mot-de-passe").fill(process.env.E2E_MOT_DE_PASSE ?? "Thira-Demo-2026");
+  await page.locator("#mot-de-passe").fill(process.env.E2E_MOT_DE_PASSE ?? "Gerimmo-Demo-2026");
   await page.getByRole("button", { name: "Se connecter", exact: true }).click();
   await page.waitForURL(/\/securite/);
   const { secret } = JSON.parse(readFileSync(path.join(__dirname, ".auth/superadmin-totp.json"), "utf8"));

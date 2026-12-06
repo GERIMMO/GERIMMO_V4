@@ -13,7 +13,7 @@ async function nettoyerIncident(db:Client,api:string,incident:string){
    // Storage avec le compte propriétaire de l'objet et la RLS ciblée réelle.
    const pieces=(await db.query('select p.id,p.storage_path,p.account_id,p.document_id,a.email from depots_photos_incident p join accounts a on a.id=p.account_id where incident_id=$1',[incident])).rows;
    const storage=createClient(api,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false}});
-   if(pieces.length){const {error}=await storage.auth.signInWithPassword({email:pieces[0].email,password:process.env.E2E_MOT_DE_PASSE??'Thira-Demo-2026'});if(error)throw error;}
+   if(pieces.length){const {error}=await storage.auth.signInWithPassword({email:pieces[0].email,password:process.env.E2E_MOT_DE_PASSE??'Gerimmo-Demo-2026'});if(error)throw error;}
    for(const p of pieces){
     // Avant nettoyage, une photo rattachée est protégée même contre son auteur.
     if(p.document_id){const refus=await storage.storage.from('documents').remove([p.storage_path]);expect(refus.data??[]).toHaveLength(0);}

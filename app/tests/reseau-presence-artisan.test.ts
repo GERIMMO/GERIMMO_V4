@@ -128,6 +128,6 @@ describe("écrans : plus d'état « fermée », plus de décision d'ouverture", 
     expect(lire("src/app/artisan/entreprise/page.tsx")).toContain("<PresenceReseau fiche={fiche} exclu={exclu}/>");
     const pane = lire("src/app/agence/[orgId]/artisans/pane-artisan.tsx");
     expect(pane).toMatch(/profil\.account_id \|\| desactive \|\| enBlacklist \? \(/);
-    expect(pane).toContain("lui appartiennent : il les met à jour depuis son espace Thira");
+    expect(pane).toContain("lui appartiennent : il les met à jour depuis son espace ${MARQUE.nom}");
   });
 });

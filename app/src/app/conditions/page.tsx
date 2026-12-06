@@ -12,6 +12,7 @@ import {
 } from "@/lib/editeur";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { MARQUE } from "@/lib/marque";
+import { AvisChangementDeNom } from "@/components/coquille-legale";
 
 export const metadata = metadonneesPubliques({
   titre: `Conditions générales d'utilisation et de vente — ${MARQUE.nom}`,
@@ -129,6 +130,7 @@ export default async function PageConditions() {
       // Relecture adverse du 24/10 (I1) : l'identité affichée, ou null si sa lecture a échoué (page dégradée), est portée
       // par l'élément marqué, hors du texte : l'archive refuse une page dégradée ou rendue avec une autre identité.
       texteContractuel={{ document: "conditions_clients", version: CONDITIONS_VERSION, identite: indisponible ? null : EDITEUR }}
+      avant={<AvisChangementDeNom />}
       apres={
         <nav aria-label="Versions des conditions">
           <Link href="/conditions/versions" className="public-lien">
@@ -139,8 +141,8 @@ export default async function PageConditions() {
     >
       <Article titre="1. Objet">
         <p>
-          Les présentes conditions régissent l&apos;accès au service {MARQUE.nom} et
-          son utilisation. {MARQUE.nom} est un{" "}
+          Les présentes conditions régissent l&apos;accès au service Gerimmo et
+          son utilisation. Gerimmo est un{" "}
           <b className="font-semibold">logiciel de gestion locative en
           ligne</b> destiné aux propriétaires bailleurs qui gèrent eux-mêmes
           leurs biens : il tient le référentiel de leur parc (biens, lots, baux,
@@ -186,7 +188,7 @@ export default async function PageConditions() {
         </p>
         <p>
           <b className="font-semibold">Service</b> : l&apos;application
-          {MARQUE.nom}, ses espaces, ses documents générés et ses exports.
+          Gerimmo, ses espaces, ses documents générés et ses exports.
         </p>
         <p>
           <b className="font-semibold">Client</b> : la personne qui ouvre un
@@ -343,14 +345,14 @@ export default async function PageConditions() {
           SMS sont acheminés par les prestataires de Zoho. Chaque signataire
           reçoit une invitation par courrier électronique, peut consulter
           l&apos;ensemble du document et de ses annexes, puis signe après avoir
-          saisi un code à usage unique reçu par SMS ; aucun compte {MARQUE.nom} ne
+          saisi un code à usage unique reçu par SMS ; aucun compte Gerimmo ne
           lui est demandé. Les signataires signent dans l&apos;ordre affiché
           avant l&apos;envoi, le ou les bailleurs en dernier. Des rappels peuvent
           être adressés à ceux qui n&apos;ont pas encore signé. La demande
           expire au plus tard trente jours après la préparation du document ou,
           pour un devis, à la fin de sa validité ; la date d&apos;expiration est
           affichée avant l&apos;envoi. Un circuit refusé, expiré ou annulé
-          n&apos;est pas présenté par {MARQUE.nom} comme un document signé par toutes
+          n&apos;est pas présenté par Gerimmo comme un document signé par toutes
           les parties. Son arrêt ne tranche pas la portée juridique des
           engagements éventuellement déjà pris entre elles.
         </p>
@@ -504,7 +506,7 @@ export default async function PageConditions() {
 
       <Article titre="8. Prix, essai et facturation">
         <p>
-          <b className="font-semibold">8.1 — Abonnement {MARQUE.nom}.</b> Les propriétaires et les SCI qui gèrent leurs propres biens disposent des mêmes fonctions de gestion. Une unité locative indépendante active compte pour un bien, même vacante. Les immeubles conteneurs et les annexes incluses dans le bail ne comptent pas en plus.
+          <b className="font-semibold">8.1 — Abonnement Gerimmo.</b> Les propriétaires et les SCI qui gèrent leurs propres biens disposent des mêmes fonctions de gestion. Une unité locative indépendante active compte pour un bien, même vacante. Les immeubles conteneurs et les annexes incluses dans le bail ne comptent pas en plus.
           Le premier bien coûte 5,99 € par mois ; du deuxième au septième, chaque bien ajoute 1,99 €.
           De huit à vingt biens, le total est de 19,90 € par mois. Au-delà, chaque bien ajoute 0,99 €.
           Le paiement annuel correspond à dix mensualités, prélevées en une fois.
@@ -638,7 +640,7 @@ export default async function PageConditions() {
           samedi, un dimanche ou un jour férié ou chômé, il est prolongé
           jusqu&apos;au premier jour ouvrable suivant, à la même heure.
           L&apos;Éditeur accorde ce droit, dans les mêmes conditions, à tout
-          Client propriétaire titulaire d&apos;un abonnement {MARQUE.nom}, y compris d&apos;une ancienne formule. Le passage d&apos;un abonnement mensuel à un abonnement
+          Client propriétaire titulaire d&apos;un abonnement Gerimmo, y compris d&apos;une ancienne formule. Le passage d&apos;un abonnement mensuel à un abonnement
           annuel ouvre un nouveau délai de quatorze jours à compter de la
           demande de passage.
         </p>

@@ -140,11 +140,11 @@ describe("P0-07 — notice d'information", () => {
       expect(s).toContain("data-notice-resume");
       expect(s).not.toMatch(/Thira prépare le document|Générer la notice|Actualiser la notice/);
     }
-    expect(parcours).toContain("Thira en prépare un résumé, pas le texte officiel.");
+    expect(parcours).toContain("{MARQUE.nom} en prépare un résumé, pas le texte officiel.");
     // Décision du 24/11/2026 (Q46) : le bailleur dépose désormais la notice officielle, et Gerimmo joint CE fichier à la
     // signature électronique. La phrase « Gerimmo ne le joint pas à votre place » n'est donc plus vraie ; l'écran dit que
     // Gerimmo ne fournit pas le texte et ne vérifie pas le fichier, et que le résumé ne remplace pas la notice.
-    expect(parcours).toContain("Thira ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    expect(parcours).toContain("{MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé");
     // Seconde reprise du lot D3 (24/11) : la phrase est rendue par carteResumeNotice (lib/documents-bail.ts), pour un
     // bien d'habitation ; hors habitation la notice n'est pas demandée et la phrase ne s'affiche plus.
     expect(parcours).toContain("{carteResume.texte}");
@@ -260,7 +260,7 @@ describe("P0-08 — congé du bailleur pour vente ou pour reprise", () => {
     expect(ecran).toContain("beneficiaire_adresse: beneficiaireAdresse.trim()");
     expect(ecran).toContain("raisons_reprise: raisonsReprise.trim()");
     // L'écran dit ce qui se passe vraiment (la première rédaction annonçait des blancs « à compléter à la main » : faux).
-    expect(ecran).toContain("Thira ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.");
+    expect(ecran).toContain("${MARQUE.nom} ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.");
     expect(ecran).not.toContain("en blanc");
   });
 });
@@ -269,7 +269,7 @@ describe("P0-11 — facture établie depuis Thira par l'artisan", () => {
   it("le formulaire dit que Thira ne numérote pas et ne contrôle pas les mentions — seulement quand la facture est créée ici", () => {
     const ecran = source("src/app/artisan/missions/[interventionId]/facture/formulaire-facture.tsx");
     const aide = /\{creation && \(\s*<p className=\{CLASSE_AIDE\} data-aide-numero-facture>([\s\S]*?)<\/p>/.exec(ecran)?.[1] ?? "";
-    expect(texteDe(aide)).toContain("Thira ne numérote pas à votre place : il vérifie seulement que ce numéro n'est pas déjà utilisé ici.");
+    expect(texteDe(aide)).toContain("{MARQUE.nom} ne numérote pas à votre place : il vérifie seulement que ce numéro n'est pas déjà utilisé ici.");
     expect(texteDe(aide)).toContain("vous en restez responsable");
     expect(texteDe(aide)).not.toMatch(SANS_REFERENCE);
   });

@@ -30,7 +30,7 @@ async function terminerInscriptionLocale(page: Page, email: string, motDePasse: 
  * Base API fictive locale seulement (SUPALOCAL_DB = …/gerimmo_ci_…_api) : les données du parcours y restent.
  */
 
-const MOT_DE_PASSE_DEMO = "Thira-Demo-2026";
+const MOT_DE_PASSE_DEMO = "Gerimmo-Demo-2026";
 const API_LOCALE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 
 async function connecter(page: Page, email: string) {
@@ -65,7 +65,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
   await db.connect();
   // Chaque passage représente un nouveau propriétaire fictif : aucun compteur anti-abus n'est réinitialisé.
   const ORG=randomUUID(),ownerId=randomUUID(),ownerEmail=`proprietaire-${randomUUID()}@example.invalid`;
-  await db.query(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current) values('00000000-0000-0000-0000-000000000000',$1,'authenticated','authenticated',$2,extensions.crypt('Thira-Demo-2026',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','','')`,[ownerId,ownerEmail]);
+  await db.query(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current) values('00000000-0000-0000-0000-000000000000',$1,'authenticated','authenticated',$2,extensions.crypt('Gerimmo-Demo-2026',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','','')`,[ownerId,ownerEmail]);
   await db.query("insert into organizations(id,name,type,status) values($1,'Parc de Claire Moreau','proprietaire_direct','essai')",[ORG]);
   await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'proprietaire_direct')",[ownerId,ORG]);
   const marque = randomUUID().slice(0, 8);

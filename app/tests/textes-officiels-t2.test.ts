@@ -241,7 +241,7 @@ describe("R17-A2, R20-A1 — durée réduite pour un événement précis", () =>
     const dossier = join(__dirname, "../src/app/agence/[orgId]/baux/[bailId]");
     const complements = readFileSync(join(dossier, "formulaire-complements-bail.tsx"), "utf8");
     expect(complements).toMatch(/\{!meuble && <div[^>]*data-complement="conditions"[\s\S]{0,400}name="duree_reduite_evenement"/);
-    expect(complements).toContain("Thira ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.");
+    expect(complements).toContain("{MARQUE.nom} ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.");
     const parcours = readFileSync(join(dossier, "formulaire-parcours-bail.tsx"), "utf8");
     expect(parcours).toMatch(/nom:"duree_reduite_evenement",titre:"Événement justifiant une durée réduite",visible:v=>!\(v\.type==="meuble"/);
   });
@@ -348,7 +348,7 @@ describe("R06-A2 = R11-A1, R06-A3 — résumé de la notice", () => {
   it("l'écran du bail dit quelle version de la notice déposer, et Thira n'imprime pas la notice", () => {
     const ecran = readFileSync(join(__dirname, "../src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx"), "utf8");
     expect(simple(ecran)).toContain("Version à déposer pour un contrat conclu ou renouvelé depuis le 18 octobre 2026 : l'annexe de l'arrêté du 29 mai 2015 dans sa rédaction issue de l'arrêté du 9 octobre 2026.");
-    expect(simple(ecran)).toContain("Thira ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    expect(simple(ecran)).toContain("{MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé");
   });
 });
 

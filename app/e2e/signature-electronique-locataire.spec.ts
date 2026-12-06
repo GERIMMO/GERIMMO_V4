@@ -13,7 +13,7 @@ import { connecterVers, debordementHorizontal, sansSyntheseAlertes } from "./aid
 // Tout le décor est supprimé à la fin.
 
 const ORG = "3c1d1e95-3570-400b-8012-44530be145b1";
-const MOT_DE_PASSE = process.env.E2E_MOT_DE_PASSE ?? "Thira-Demo-2026";
+const MOT_DE_PASSE = process.env.E2E_MOT_DE_PASSE ?? "Gerimmo-Demo-2026";
 test.use({ storageState: { cookies: [], origins: [] }, actionTimeout: 10_000 });
 
 test("signature électronique : le locataire lit « à signer », puis « vous avez signé », puis « signé »", async ({ page }, info) => {

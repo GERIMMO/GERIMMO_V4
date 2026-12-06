@@ -71,7 +71,7 @@ describe("phrases visibles des parcours propriétaire, locataire et artisan", ()
     const source = lire("src/app/assistance/formulaire-retour.tsx");
     expect(source).not.toMatch(/administrateur de l.agence/);
     expect(source).not.toMatch(/jamais par l.agence/);
-    expect(source).toContain("de l’équipe Thira et, le cas échéant, du gestionnaire concerné.");
+    expect(source).toContain("de l’équipe ${MARQUE.nom} et, le cas échéant, du gestionnaire concerné.");
     expect(source).toContain("jamais par le gestionnaire qui a évalué votre travail.");
   });
 

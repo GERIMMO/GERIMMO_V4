@@ -358,7 +358,7 @@ describe.skipIf(!DB_URL)("Date de bascule : les loyers d'un bail repris en cours
     // l'année entière — 500 € réclamés au locataire, qui a versé ses provisions de janvier à octobre hors de Gerimmo.
     for (const annee of [2025, 2026]) {
       expect(await regulariser(bail, annee), String(annee)).toMatch(
-        new RegExp(`Exercice ${annee} : Thira ne suit les loyers de ce bail que depuis novembre 2026\\..*Premier exercice régularisable ici : 2027`));
+        new RegExp(`Exercice ${annee} : Gerimmo ne suit les loyers de ce bail que depuis novembre 2026\\..*Premier exercice régularisable ici : 2027`));
     }
     expect(await regularisations(bail)).toEqual([]);
     expect(premierExerciceRegularisable(CE_MOIS)).toBe(2027);
@@ -374,7 +374,7 @@ describe.skipIf(!DB_URL)("Date de bascule : les loyers d'un bail repris en cours
     const ecrire = (annee: number) => refus(
       `insert into public.regularisations_charges (organization_id, bail_id, annee, provisions, charges_reelles, ecart, tardive)
        values ($1,$2,$3,100,600,-500,false)`, [org, bail, annee]);
-    expect(await ecrire(2026)).toMatch(/Exercice 2026 : Thira ne suit les loyers de ce bail que depuis novembre 2026/);
+    expect(await ecrire(2026)).toMatch(/Exercice 2026 : Gerimmo ne suit les loyers de ce bail que depuis novembre 2026/);
     expect(await ecrire(2027)).toBe("");
   });
 

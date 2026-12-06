@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 test('inscription et récupération avec boîte fictive locale',async({page,context},info)=>{
  await context.setExtraHTTPHeaders({"x-forwarded-for":`2001:db8::${randomUUID().slice(0,4)}:${randomUUID().slice(0,4)}`});
- const email=`pilote-${randomUUID()}@example.invalid`,password='Thira-Test-Long-2026';
+ const email=`pilote-${randomUUID()}@example.invalid`,password='Gerimmo-Test-Long-2026';
  await context.route('**/*',route=>{const host=new URL(route.request().url()).hostname;return ['localhost','127.0.0.1'].includes(host)?route.continue():route.abort();});
  await page.goto('/inscription');
  await page.getByLabel('Votre nom',{exact:true}).fill('Camille Pilote Fictif');

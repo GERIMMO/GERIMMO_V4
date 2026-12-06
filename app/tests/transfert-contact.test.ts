@@ -122,7 +122,7 @@ it("accepte contact en copie cachée", async () => {
   expect(envois).toHaveLength(1);
 });
 it("un message déjà transféré ne repart pas", async () => {
-  const { envois } = fournisseur({}, `X-Thira-Transfer: contact-v1\r\n${MIME}`);
+  const { envois } = fournisseur({}, `X-Gerimmo-Transfer: contact-v1\r\n${MIME}`);
   expect((await traiterTransfertContact(requete(), ENV, NOW)).etat).toBe("boucle_ignoree");
   expect(envois).toHaveLength(0);
 });

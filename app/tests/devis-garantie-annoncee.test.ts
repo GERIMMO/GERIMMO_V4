@@ -117,7 +117,7 @@ describe("les écrans et la route", () => {
     const ecran = lire("src/app/artisan/devis/[sollicitationId]/formulaire-devis.tsx");
     expect(ecran).toContain('<input id="garantie-annoncee" name="garantie" maxLength={GARANTIE_ANNONCEE_MAX}');
     expect(ecran).not.toMatch(/name="garantie"[^>]*\brequired\b/);
-    expect(ecran).toContain("Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : Thira ne garantit rien à votre place.");
+    expect(ecran).toContain("Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : {MARQUE.nom} ne garantit rien à votre place.");
     expect(ecran).toContain('"note_revision", "garantie"].includes(cible.name)');
     expect(ecran).toContain("<strong>Garantie annoncée :</strong> {resume.garantie}");
     expect(lire("src/app/artisan/devis/[sollicitationId]/formulaire-avec-reprise.tsx")).toContain('["Garantie annoncée", b.contenu.garantie ?? ""]');
@@ -130,7 +130,7 @@ describe("les écrans et la route", () => {
     const composant = ecran.slice(ecran.indexOf("function GarantieAnnoncee("), ecran.indexOf("type Devis = {"));
     expect(composant).toContain("if (!garantie) return null;");
     expect(composant).toContain("<span>Garantie annoncée par l’artisan</span>");
-    expect(composant).toContain("Engagement de l’artisan, pas de Thira.");
+    expect(composant).toContain("Engagement de l’artisan, pas de {MARQUE.nom}.");
     expect(composant).toContain("data-garantie-annoncee");
   });
 

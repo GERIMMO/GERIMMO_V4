@@ -34,7 +34,7 @@ test.describe('Études, validation et visibilité par profil',()=>{
    await lecture.reload();await lecture.screenshot({path:'e2e/.results/veille-utilisateur.png',fullPage:true});await expect(lecture.getByRole('heading',{name:titre,exact:true})).toBeVisible();await expect(lecture.locator('body')).not.toContainText('Tester un dossier complet');
    // L'artisan lit la veille dans sa coquille (/artisan/regles, 25/09), sans filtre d'autres publics : la lecture « locataire » se fait par l'adresse publique.
    await lecture.goto('/veille?public=locataire');await expect(lecture.getByRole('heading',{name:titre,exact:true})).toHaveCount(0);
-   await page.goto('/admin/autonomie#ameliorations');const proposition=page.locator('details').filter({has:page.getByRole('heading',{name:'Adapter Thira : '+titre,exact:true})});
+   await page.goto('/admin/autonomie#ameliorations');const proposition=page.locator('details').filter({has:page.getByRole('heading',{name:'Adapter Gerimmo : '+titre,exact:true})});
    await expect(proposition).toContainText('Éviter une nouvelle saisie');
    await proposition.locator(':scope > summary').click();
    await proposition.getByText('Autoriser la préparation d’une correction',{exact:true}).click();

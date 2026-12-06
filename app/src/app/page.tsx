@@ -113,7 +113,7 @@ export default async function PageVitrine() {
           <ul>{outilsPresentes().map(o => <li key={o.chemin}><Link href={o.chemin}><TuileOutil chemin={o.chemin} taille="sm" /><span>{o.court}</span><ArrowUpRight size={14} aria-hidden /></Link></li>)}</ul>
         </section>
 
-        {/* Ce que Gerimmo remplace : les informations dispersées entre plusieurs dossiers. */}
+        {/* Ce que Thira remplace : les informations dispersées entre plusieurs dossiers. */}
         <section id="fonctionnalites" className="public-section public-section-blanche">
           <div className="public-conteneur">
             <div className="public-titre-section"><div><p className="eyebrow">Votre gestion, au même endroit</p><h2>Moins de recherches.<br />Plus de clarté.</h2></div><p>Chaque information reste liée au bon logement. Vous savez où en est votre location et quelle est la prochaine action.</p></div>

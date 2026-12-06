@@ -58,7 +58,7 @@ describe("initialesMarque — la cellule étroite du rail (DES-A-14)", () => {
   it("prend la première lettre des deux premiers mots", () => {
     expect(initialesMarque("Parc de Claire Moreau")).toBe("PD");
     expect(initialesMarque("Agence Alpha")).toBe("AA");
-    expect(initialesMarque("Thira")).toBe("G");
+    expect(initialesMarque("Thira")).toBe("T");
   });
 
   it("garde l'accent et ignore la ponctuation qui précède la lettre", () => {

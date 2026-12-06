@@ -141,7 +141,7 @@ describe("écran : la saisie est fermée à un artisan exclu, avec la raison", (
 
   it("les deux textes disent qui ferme, ce qui est fermé et ce qui reste ouvert", () => {
     for (const texte of Object.values(MESSAGE_ECRITURE_FERMEE)) {
-      expect(texte).toMatch(/Gerimmo/);
+      expect(texte).toMatch(/Thira/);
       expect(texte).toMatch(/clients, de chantiers, de devis ni de factures/);
       expect(texte).toMatch(/Vos dossiers, vos justificatifs et votre export restent consultables/);
       expect(texte).not.toMatch(/undefined|null|statut_plateforme|blacklist|RLS|RPC/i);

@@ -25,7 +25,7 @@ const ADMIN_A = process.env.TEST_ADMIN_A ?? "admin.alpha@example.com";
 const ADMIN_B = process.env.TEST_ADMIN_B ?? "admin.beta@example.com";
 const MULTI = process.env.TEST_MULTI ?? "multi@example.com";
 const SUPERADMIN = process.env.TEST_SUPERADMIN ?? "superadmin@example.com";
-const MOT_DE_PASSE = process.env.TEST_MOT_DE_PASSE ?? "Thira-Demo-2026";
+const MOT_DE_PASSE = process.env.TEST_MOT_DE_PASSE ?? "Gerimmo-Demo-2026";
 
 function client(): SupabaseClient {
   return createClient(URL!, KEY!, {

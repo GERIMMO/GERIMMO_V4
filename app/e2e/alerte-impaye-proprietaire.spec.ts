@@ -24,7 +24,7 @@ for (const largeur of [390, 1440]) test(`impayé de deux mois à ${largeur}px : 
   try {
     await page.setViewportSize({ width: largeur, height: 950 }); await sansSyntheseAlertes(page);
     await page.goto("/connexion"); await page.locator("#email").fill("proprietaire@example.com");
-    await page.locator("#mot-de-passe").fill(process.env.E2E_MOT_DE_PASSE ?? "Thira-Demo-2026");
+    await page.locator("#mot-de-passe").fill(process.env.E2E_MOT_DE_PASSE ?? "Gerimmo-Demo-2026");
     await page.getByRole("button", { name: "Se connecter", exact: true }).click(); await page.waitForURL(/\/espace\//);
     // TRV-06 : la carte telle que le compte la présente, avec l'étiquette wcag21a (label-content-name-mismatch).
     await expect(region(page)).toBeVisible();

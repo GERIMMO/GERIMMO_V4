@@ -4,7 +4,8 @@ import { Resend } from "resend";
 import { MARQUE } from "./marque";
 
 const SOURCE = "contact@gerimmo.app";
-const MARQUEUR = `X-${MARQUE.nom}-Transfer`;
+// Code technique (en-tête interne de détection de boucle), pas un texte visible : il garde l'ancien nom (06/12/2026).
+const MARQUEUR = "X-Gerimmo-Transfer";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FENETRE_MS = 23 * 60 * 60 * 1000;
 

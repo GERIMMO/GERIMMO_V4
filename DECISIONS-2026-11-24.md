@@ -400,3 +400,19 @@ mot pour mot :
   maintenant, pendant que Codex remet ses textes ? » (points 3, 4, 5 pour les compteurs, 7 et 9 de « À décider », plus
   PRO-03 et le n° 42). Codex reprend en parallèle les neuf textes cachés de sa branche (`bfda5a5b`). Ni PR, ni fusion,
   ni publication sans nouvel ordre.
+- **Mission « passage de Gerimmo à Thira et préparation du lancement gratuit », 06/12 vers 19 h** (document remis par
+  le dirigeant), règles reçues mot pour mot : « Travaille sur une branche dédiée, avec une pull request par phase.
+  Chaque PR doit avoir une prévisualisation Vercel que je peux ouvrir sur mon téléphone. » ; « Rien ne part en
+  production sans mon accord explicite. Tu ne fusionnes pas dans main toi-même. » ; « Aucune suppression de données ni
+  de table. Les migrations Supabase sont additives uniquement (nouvelles tables ou nouvelles colonnes). » ; « Ne renomme
+  PAS l'infrastructure : nom du dépôt, projet Vercel, projet Supabase, tables, variables d'environnement. Seul ce que
+  voit l'utilisateur change. » ; « Ne touche à aucune clé secrète et ne l'affiche jamais. » ; « Si une décision n'est
+  pas couverte ici, prends la plus prudente et note-la dans ton compte rendu. » Six phases : état des lieux, Gerimmo
+  devient Thira (nom Thira, domaine affiché thirahome.fr, devise « L'immobilier en confiance » conservée, logo maison-clé
+  conservé), interrupteurs en base, e-mails et stockage, bloc « Activité » du super admin, page d'inscription gratuite,
+  domaines. Points d'arrêt : activation de Web Analytics, passage de thirahome.com en production, bascule du domaine
+  d'envoi des e-mails. Le rapport de l'état des lieux (liste des comptes comprise) reste dans la conversation, hors du
+  dépôt public.
+- **Comptes réels, 06/12 vers 19 h 30**, texte reçu mot pour mot (adresses non reproduites dans ce dépôt public) :
+  « Ces 2 adresses ne sont pas des tests », pour deux comptes propriétaires inscrits les 26/10 et 29/10. Le marquage
+  « compte de test » sera posé par le dirigeant lui-même (phase 4 : « N'en marque aucun toi-même »).

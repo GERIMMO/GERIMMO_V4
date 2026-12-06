@@ -10,6 +10,7 @@ import {
 } from "@/lib/editeur";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { MARQUE } from "@/lib/marque";
+import { AvisChangementDeNom } from "@/components/coquille-legale";
 
 export const metadata = metadonneesPubliques({
   titre: `Conditions de l'espace artisan — ${MARQUE.nom}`,
@@ -54,6 +55,7 @@ export default async function PageConditionsArtisans() {
           ? { document: "conditions_artisans", version: CONDITIONS_ARTISANS_VERSION, identite: indisponible ? null : EDITEUR }
           : undefined
       }
+      avant={<AvisChangementDeNom />}
       apres={
         <nav aria-label="Autres conditions">
           <p>
@@ -72,7 +74,7 @@ export default async function PageConditionsArtisans() {
       <Article titre="A1. Objet">
         <p>
           Les présentes conditions régissent l&apos;utilisation de
-          l&apos;espace artisan de {MARQUE.nom} par les entreprises du bâtiment et de
+          l&apos;espace artisan de Gerimmo par les entreprises du bâtiment et de
           l&apos;entretien (l&apos;<b className="font-semibold">Artisan</b>).
           Elles sont distinctes des conditions générales applicables aux
           propriétaires bailleurs. L&apos;Artisan agit à titre professionnel.
@@ -81,7 +83,7 @@ export default async function PageConditionsArtisans() {
           <Link href="/mentions-legales" className="lien-texte">
             mentions légales
           </Link>
-          , qui édite et exploite {MARQUE.nom}.
+          , qui édite et exploite Gerimmo.
         </p>
       </Article>
 

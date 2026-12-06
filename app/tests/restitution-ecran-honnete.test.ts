@@ -20,9 +20,9 @@ const texte = source.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/g
 describe("écran de restitution du dépôt : ce qui est promis existe", () => {
   it("la confirmation de « Finaliser » ne promet plus de décompte rectificatif : elle dit qu'il n'y en a pas", () => {
     const bouton = texte.slice(texte.indexOf("function BoutonFinaliser"));
-    expect(bouton).toContain("Thira ne produit pas de décompte rectificatif");
+    expect(bouton).toContain("{MARQUE.nom} ne produit pas de décompte rectificatif");
     expect(bouton).toContain("relisez les montants avant de finaliser");
-    expect(bouton).toContain("Une correction ultérieure se ferait par un écrit au locataire, hors de Thira.");
+    expect(bouton).toContain("Une correction ultérieure se ferait par un écrit au locataire, hors de {MARQUE.nom}.");
     expect(texte).not.toContain("passera par un décompte rectificatif");
     expect(texte).not.toMatch(/rectificatif envoyé au locataire/);
     expect(bouton).toContain("data-decompte-fige");

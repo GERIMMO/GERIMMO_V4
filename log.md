@@ -9375,3 +9375,14 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - Constat d'environnement, sans lien avec ce lot : « Tests en base à J+60 » (planifié) échoue depuis le 04/12 à
   l'étape d'installation de PostgreSQL (`apt-get update` en erreur sur la machine de GitHub), avant tout test.
 - Reste à décider : ménage de `audit-ecrans/` et du banc local (étape (4) du plan du 05/12), sur ordre exprès.
+
+## [2026-12-06] maintenance | Ménage de l'audit des écrans : dossier `audit-ecrans/` retiré, banc local démonté
+- Ordre du dirigeant : « Fais le ménage » (étape (4) du plan du 05/12), en réponse à la proposition de retirer
+  `audit-ecrans/` de `main` par une PR et de démonter le banc local.
+- `audit-ecrans/` retiré (99 fichiers : synthèse, rapport de Claude, relecture des textes de Codex, journal de la
+  boucle, 95 captures). L'exception du 04/12 pour publier ces rapports prend fin ; la règle du 03/12 s'applique de
+  nouveau sans exception.
+- Les points de l'audit non corrigés (n° 11 P-47, n° 12 à 27, 29 à 31, 36 à 41, « Confort ») restent lisibles dans
+  l'historique : `git show e607e493:audit-ecrans/synthese.md`, section « Liste unique par priorité ».
+- Banc local de Claude démonté : base `gerimmo_ci_audit_ecrans_api`, scripts d'essai, captures et copies de la base
+  dans le dossier de travail de la session.

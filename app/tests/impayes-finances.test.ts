@@ -130,6 +130,38 @@ describe("les impayés à ce jour", () => {
     expect(impayesDeLaSelection(impayes, { lots: null, entite: { id: "autre", lots: [] } })).toEqual({ impayes: [], aRattacher: [] });
   });
 
+  // Contre-vérification de Codex (06/12, sur 25fde2f2) : loyer payable à terme échu. Le loyer d'octobre (640 €), exigible
+  // le 05/11, après la cession du 01/11 à la SCI : le tableau des loyers le classe « à rattacher » (sa période et son
+  // échéance ne tombent pas dans le même mois), le bloc Impayés le donnait à la SCI. Même règle des deux côtés : la
+  // période du loyer et sa date d'échéance.
+  it("un loyer à terme échu suit la règle du tableau des loyers : sa période et son échéance, pas le mois de l'échéance seul", async () => {
+    const detentions = [
+      { organization_id: org, lot_id: "A", person_id: "claire", quote_part: 100, date_debut: "2018-01-01", date_fin: "2026-10-31" },
+      { organization_id: org, lot_id: "A", person_id: "sci", quote_part: 100, date_debut: "2026-11-01", date_fin: null },
+    ];
+    const enCours = base_simulee({
+      tables: { baux: [{ id: "roux", organization_id: org, lot_id: "A", etat: "actif", locataire_principal: "p-roux" }], detentions },
+      rpc: { rappels_loyers_proprietaire: () => [terme({ lot_nom: "Lot A", periode: "2026-10-01", date_echeance: "2026-11-05", montant_du: 640 })] },
+    });
+    const { impayes } = await lireImpayesProprietaire(enCours, org, jour);
+    expect(impayes.map(i => i.parts)).toEqual([[{ titulaire: null, reste: 640, depuis: "2026-11-05", termes: 1 }]]);
+    const sci = impayesDeLaSelection(impayes, { lots: null, entite: { id: "sci", lots: ["A"] } });
+    expect(sci.impayes).toEqual([]);
+    expect(sci.aRattacher.map(i => i.reste)).toEqual([640]);
+
+    // Même règle pour la créance d'un décompte de départ qui reprend ce loyer.
+    const decompte = base_simulee({
+      tables: {
+        restitutions: [{ organization_id: org, bail_id: "parti", statut: "finalise", solde: -640, date_emission: "2026-12-01" }],
+        baux: [{ id: "parti", organization_id: org, lot_id: "A", etat: "termine", locataire_principal: null, date_fin: "2026-10-31" }],
+        detentions,
+      },
+      rpc: { etat_loyers_bail: () => [{ periode: "2026-10-01", date_echeance: "2026-11-05", montant_du: 640, montant_couvert: 0 }] },
+    });
+    const parti = await lireImpayesProprietaire(decompte, org, jour);
+    expect(parti.impayes.map(i => i.parts)).toEqual([[{ titulaire: null, reste: 640, depuis: "2026-11-05", termes: 1 }]]);
+  });
+
   it("la créance d'un décompte de départ revient au détenteur de ses échéances dues, ou reste à rattacher", async () => {
     const db = base_simulee({
       tables: {
@@ -140,7 +172,7 @@ describe("les impayés à ce jour", () => {
           { organization_id: org, lot_id: "A", person_id: "sci", quote_part: 100, date_debut: "2026-10-16", date_fin: null },
         ],
       },
-      rpc: { etat_loyers_bail: () => [{ date_echeance: "2026-11-05", montant_du: 640, montant_couvert: 140 }] },
+      rpc: { etat_loyers_bail: () => [{ periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 640, montant_couvert: 140 }] },
     });
     const { impayes } = await lireImpayesProprietaire(db, org, jour);
     expect(impayes.map(i => i.parts)).toEqual([[{ titulaire: "sci", reste: 500, depuis: "2026-11-05", termes: 1 }]]);

@@ -12,10 +12,11 @@ import { titulaireDuLoyer, type PeriodeDetention } from "@/lib/entites-patrimoin
  *    réclame plus comme loyer mais reste une créance sur le locataire parti.
  * Un terme dû aujourd'hui n'est pas un impayé : le locataire a la journée.
  *
- * Chaque échéance impayée revient au détenteur du lot à sa date, comme dans le tableau des loyers (titulaireDuLoyer) :
- * après une cession, le même retard ne s'affiche plus en nom propre ET dans la SCI (contre-vérification de Codex du
- * 05/12). Une échéance dont la détention ne permet pas de le dire (cession dans le mois, détention partagée) n'est
- * attribuée à personne : elle est « à rattacher ».
+ * Chaque échéance impayée revient au détenteur du lot avec la règle du tableau des loyers (titulaireDuLoyer), à partir
+ * de la PÉRIODE du loyer et de sa date d'échéance : après une cession, le même retard ne s'affiche plus en nom propre ET
+ * dans la SCI (contre-vérification de Codex du 05/12). Une échéance dont la détention ne permet pas de le dire (cession
+ * dans le mois, détention partagée, loyer payable à terme échu dont l'échéance tombe le mois suivant : contre-vérification
+ * du 06/12) n'est attribuée à personne : elle est « à rattacher », des deux côtés de la page.
  */
 export type PartImpaye = { titulaire: string | null; reste: number; depuis: string; termes: number };
 
@@ -39,12 +40,17 @@ export type Impaye = {
 
 const centimes = (v: number | string) => Math.round(Number(v) * 100);
 
-/** Un terme échu (avant aujourd'hui) et non couvert : sa date et ce qui reste dû, en centimes ; sinon null. */
-function termeImpaye(l: { date_echeance: string; montant_du: number | string; montant_couvert: number | string }, aujourdHui: string) {
+type TermeLu = { periode?: string | null; date_echeance: string; montant_du: number | string; montant_couvert: number | string };
+
+/** Un terme échu (avant aujourd'hui) et non couvert : sa date, le mois de son loyer et ce qui reste dû, en centimes ; sinon null. */
+function termeImpaye(l: TermeLu, aujourdHui: string) {
   const echeance = l.date_echeance.slice(0, 10);
   const du = centimes(l.montant_du) - centimes(l.montant_couvert);
-  return echeance < aujourdHui && du > 0 ? { echeance, du } : null;
+  return echeance < aujourdHui && du > 0 ? { echeance, mois: moisDuLoyer(l), du } : null;
 }
+
+/** Le mois dont le terme est le loyer (sa période), comme le tableau des loyers ; à défaut, celui de l'échéance. */
+const moisDuLoyer = (l: Pick<TermeLu, "periode" | "date_echeance">) => (l.periode || l.date_echeance).slice(0, 7);
 
 /** Les termes échus non couverts, par bail, du plus ancien retard au plus récent. */
 export function regrouperImpayes(lignes: RappelLoyer[], aujourdHui: string): Omit<Impaye, "lot_id" | "bailTermine" | "parts">[] {
@@ -62,11 +68,11 @@ export function regrouperImpayes(lignes: RappelLoyer[], aujourdHui: string): Omi
   return [...parBail.values()].map(({ cents, ...i }) => ({ ...i, reste: cents / 100 }));
 }
 
-/** Les échéances (date, centimes) réparties par détenteur du lot à leur date ; null : à rattacher. */
-function repartir(echeances: { echeance: string; du: number }[], periodesDuLot: PeriodeDetention[]): PartImpaye[] {
+/** Les échéances (date, mois du loyer, centimes) réparties par détenteur du lot ; null : à rattacher. */
+function repartir(echeances: { echeance: string; mois: string; du: number }[], periodesDuLot: PeriodeDetention[]): PartImpaye[] {
   const parts = new Map<string | null, PartImpaye & { cents: number }>();
-  for (const { echeance, du } of echeances) {
-    const titulaire = titulaireDuLoyer(periodesDuLot, echeance.slice(0, 7), echeance);
+  for (const { echeance, mois, du } of echeances) {
+    const titulaire = titulaireDuLoyer(periodesDuLot, mois, echeance);
     const part = parts.get(titulaire);
     if (part) { part.cents += du; part.termes += 1; if (echeance < part.depuis) part.depuis = echeance; }
     else parts.set(titulaire, { titulaire, reste: 0, cents: du, depuis: echeance, termes: 1 });
@@ -167,15 +173,17 @@ async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: 
   decomptes.forEach((d, n) => {
     const bail = baux.get(d.bail_id);
     if (!bail) return;
-    const restes = ((termes[n].data ?? []) as { date_echeance: string; montant_du: number | string; montant_couvert: number | string }[])
+    const restes = ((termes[n].data ?? []) as TermeLu[])
       .filter(t => centimes(t.montant_du) > centimes(t.montant_couvert));
     const premier = restes.map(t => t.date_echeance.slice(0, 10)).sort()[0];
     const reste = -centimes(d.solde) / 100;
     const depuis = premier ?? d.date_emission ?? aujourdHui;
     // La créance du décompte revient au détenteur des échéances restées dues s'il est le même pour toutes ; sans
     // échéance due (réparations), à celui de la fin du bail. Sinon, elle est à rattacher.
-    const dates = restes.length ? restes.map(t => t.date_echeance.slice(0, 10)) : [bail.date_fin ?? d.date_emission ?? aujourdHui];
-    const titulaires = new Set(repartir(dates.map(echeance => ({ echeance, du: 1 })), periodes.get(bail.lot_id) ?? []).map(p => p.titulaire));
+    const fin = bail.date_fin ?? d.date_emission ?? aujourdHui;
+    const echeances = restes.length ? restes.map(t => ({ echeance: t.date_echeance.slice(0, 10), mois: moisDuLoyer(t), du: 1 }))
+      : [{ echeance: fin, mois: fin.slice(0, 7), du: 1 }];
+    const titulaires = new Set(repartir(echeances, periodes.get(bail.lot_id) ?? []).map(p => p.titulaire));
     impayes.push({ bail_id: d.bail_id, lot_id: bail.lot_id, locataire: bail.locataire_principal ? noms.get(bail.locataire_principal) ?? null : null,
       lot_nom: nomsLots.get(bail.lot_id) ?? "Logement", reste, depuis, termes: restes.length, bailTermine: true, decompte: d.date_emission,
       parts: [{ titulaire: titulaires.size === 1 ? [...titulaires][0] : null, reste, depuis, termes: restes.length }] });

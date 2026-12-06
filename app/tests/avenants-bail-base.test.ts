@@ -327,10 +327,10 @@ describe.skipIf(!url)("avenant au bail : enregistrement, application, annulation
     }
   });
 
-  it("bail repris en cours, ou qui n'a pas encore commencé : jamais d'effet avant le premier loyer que Gerimmo appelle", async () => {
+  it("bail repris en cours, ou qui n'a pas encore commencé : jamais d'effet avant le premier loyer que Thira appelle", async () => {
     // Bail entré il y a vingt mois, repris ce mois-ci : Gerimmo n'appelle ses loyers que depuis ce mois.
     const repris = await bail({ debut: mois(-20), suivisDepuis: mois(0) });
-    expect(await refuse(proprietaire, repris.id, { effet: mois(-2) })).toBe(`La date d'effet ne peut pas précéder le premier loyer de ce bail suivi dans Gerimmo : au plus tôt le ${fr(mois(0))}`);
+    expect(await refuse(proprietaire, repris.id, { effet: mois(-2) })).toBe(`La date d'effet ne peut pas précéder le premier loyer de ce bail suivi dans Thira : au plus tôt le ${fr(mois(0))}`);
     await enregistrer(proprietaire, repris.id, { effet: mois(0) });
     // Aucun loyer d'avant la reprise n'est créé au passage.
     expect(await appels(repris.id)).toEqual([mensuel(mois(0), 650, 60)]);
@@ -338,7 +338,7 @@ describe.skipIf(!url)("avenant au bail : enregistrement, application, annulation
 
     // Bail signé qui commence dans deux mois : l'avenant ne peut pas prendre effet avant l'entrée ; il attend.
     const aVenir = await bail({ debut: mois(2) });
-    expect(await refuse(proprietaire, aVenir.id, { effet: mois(1) })).toBe(`La date d'effet ne peut pas précéder le premier loyer de ce bail suivi dans Gerimmo : au plus tôt le ${fr(mois(2))}`);
+    expect(await refuse(proprietaire, aVenir.id, { effet: mois(1) })).toBe(`La date d'effet ne peut pas précéder le premier loyer de ce bail suivi dans Thira : au plus tôt le ${fr(mois(2))}`);
     await enregistrer(proprietaire, aVenir.id, { effet: mois(2) });
     expect((await avenants(aVenir.id))[0]).toMatchObject({ date_effet: mois(2), applique: false });
     expect(await appels(aVenir.id)).toEqual([]);

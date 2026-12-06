@@ -12,6 +12,7 @@
  * sur la classe : préparation du bail, révision du loyer, fiche du logement (blocage et alerte « DPE F ou G »).
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { MARQUE } from "./marque";
 
 export type DpeEnregistre = {
   id: string;
@@ -75,10 +76,10 @@ export function phrasesEcartDpe(e: EcartDpe): { retenu: string; plusRecent: stri
   const egalite = e.aLaMemeDate.length > 1;
   return {
     retenu: egalite
-      ? `${e.aLaMemeDate.length} diagnostics en vigueur pour ce logement portent la même date d’établissement, le ${jourFr(e.retenu.date_realisation)} (${e.aLaMemeDate.map(classe).join(", ")}) : Gerimmo ne peut pas dire lequel est retenu, l’un ou l’autre peut être lu.`
-      : `Gerimmo retient aujourd’hui ${designation(e.retenu)} : c’est ${e.enVigueur > 1 ? "le plus récent des diagnostics en vigueur" : "le dernier enregistré"} pour ce logement.`,
+      ? `${e.aLaMemeDate.length} diagnostics en vigueur pour ce logement portent la même date d’établissement, le ${jourFr(e.retenu.date_realisation)} (${e.aLaMemeDate.map(classe).join(", ")}) : ${MARQUE.nom} ne peut pas dire lequel est retenu, l’un ou l’autre peut être lu.`
+      : `${MARQUE.nom} retient aujourd’hui ${designation(e.retenu)} : c’est ${e.enVigueur > 1 ? "le plus récent des diagnostics en vigueur" : "le dernier enregistré"} pour ce logement.`,
     plusRecent: e.plusRecent.id !== e.retenu.id
-      ? `Le plus récent par sa date d’établissement est ${designation(e.plusRecent)}${e.plusRecent.archived_at ? ", remplacé depuis dans Gerimmo" : ""}.`
+      ? `Le plus récent par sa date d’établissement est ${designation(e.plusRecent)}${e.plusRecent.archived_at ? `, remplacé depuis dans ${MARQUE.nom}` : ""}.`
       : egalite ? "Aucun diagnostic enregistré ne porte une date d’établissement plus récente."
       : `C’est aussi le plus récent par sa date d’établissement, mais ${e.enVigueur} diagnostics sont en vigueur pour ce logement.`,
     suite: "La règle qui dit lequel décide sera fixée après lecture du texte officiel. D’ici là, vérifiez que la classe retenue est la bonne.",

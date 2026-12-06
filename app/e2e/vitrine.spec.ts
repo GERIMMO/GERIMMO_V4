@@ -37,11 +37,11 @@ test("vitrine mobile : navigation, fermeture du menu et questions fréquentes", 
   await menu.locator("summary").click();
   await menu.locator("summary").press("Escape");
   await expect(menu).not.toHaveAttribute("open");
-  const question = page.locator(".public-faq details").filter({ hasText: "Gerimmo lit-il mes comptes bancaires ?" });
+  const question = page.locator(".public-faq details").filter({ hasText: "Thira lit-il mes comptes bancaires ?" });
   await question.locator("summary").click();
   await expect(question.locator("p")).toBeVisible();
   await menu.locator("summary").click();
   await menu.getByRole("link", { name: "Tarifs", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "L’abonnement Gerimmo pour votre espace propriétaire.", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "L’abonnement Thira pour votre espace propriétaire.", exact: true })).toBeVisible();
   expect(await debordementHorizontal(page)).toBe(0);
 });

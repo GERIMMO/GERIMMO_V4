@@ -207,7 +207,7 @@ describe("R17-A2, R20-A1 — durée réduite pour un événement précis", () =>
     ctx.bail.duree_reduite_evenement = "Retour de mutation du bailleur en 2028";
     const r = await assemblerBailNu(base(), "org", "b1");
     expect(r).toEqual({ erreur: REFUS_BAIL_DUREE_REDUITE });
-    expect(REFUS_BAIL_DUREE_REDUITE).toContain("Gerimmo ne sait pas encore préparer un bail à durée réduite");
+    expect(REFUS_BAIL_DUREE_REDUITE).toContain("Thira ne sait pas encore préparer un bail à durée réduite");
     expect(REFUS_BAIL_DUREE_REDUITE).toContain("videz le champ « Événement justifiant une durée réduite »");
   });
   it("bail nu : un champ vide ou fait d'espaces ne bloque rien", async () => {
@@ -241,7 +241,7 @@ describe("R17-A2, R20-A1 — durée réduite pour un événement précis", () =>
     const dossier = join(__dirname, "../src/app/agence/[orgId]/baux/[bailId]");
     const complements = readFileSync(join(dossier, "formulaire-complements-bail.tsx"), "utf8");
     expect(complements).toMatch(/\{!meuble && <div[^>]*data-complement="conditions"[\s\S]{0,400}name="duree_reduite_evenement"/);
-    expect(complements).toContain("Gerimmo ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.");
+    expect(complements).toContain("Thira ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.");
     const parcours = readFileSync(join(dossier, "formulaire-parcours-bail.tsx"), "utf8");
     expect(parcours).toMatch(/nom:"duree_reduite_evenement",titre:"Événement justifiant une durée réduite",visible:v=>!\(v\.type==="meuble"/);
   });
@@ -323,7 +323,7 @@ describe("R03-A1, R17-A3 — acte de cautionnement : un refus plutôt qu'un acte
     const carte = readFileSync(join(__dirname, "../src/app/agence/[orgId]/baux/[bailId]/carte-cautionnement.tsx"), "utf8");
     expect(carte).toContain('etudiant_non_boursier: "oui"');
     expect(carte).toContain("data-rappel-caution-colocation");
-    expect(carte).not.toContain("Gerimmo ne\n        contrôle pas ce point");
+    expect(carte).not.toContain("Thira ne\n        contrôle pas ce point");
   });
 });
 
@@ -345,10 +345,10 @@ describe("R06-A2 = R11-A1, R06-A3 — résumé de la notice", () => {
     expect(texte).toContain("pour un contrat conclu ou renouvelé depuis le 18 octobre 2026, dans sa rédaction issue de l'arrêté du 9 octobre 2026.");
     expect(texte).toContain("Il ne remplace pas la notice d'information officielle");
   });
-  it("l'écran du bail dit quelle version de la notice déposer, et Gerimmo n'imprime pas la notice", () => {
+  it("l'écran du bail dit quelle version de la notice déposer, et Thira n'imprime pas la notice", () => {
     const ecran = readFileSync(join(__dirname, "../src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx"), "utf8");
     expect(simple(ecran)).toContain("Version à déposer pour un contrat conclu ou renouvelé depuis le 18 octobre 2026 : l'annexe de l'arrêté du 29 mai 2015 dans sa rédaction issue de l'arrêté du 9 octobre 2026.");
-    expect(simple(ecran)).toContain("Gerimmo ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    expect(simple(ecran)).toContain("Thira ne fournit pas ce texte et ne vérifie pas le fichier déposé");
   });
 });
 

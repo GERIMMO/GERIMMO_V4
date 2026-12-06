@@ -74,7 +74,7 @@ describe("conversation privée : limites et confidentialité", () => {
   });
   it("présente la portée privée et temporaire, sans bouton d’envoi au bailleur", () => {
     const html = renderToStaticMarkup(createElement(AssistantPrive, { orgId: org, compteId: compte }));
-    expect(html).toContain("Demander à Gerimmo"); expect(html).toContain("Aucun dossier n’est joint automatiquement"); expect(html).toContain("jusqu’à son rechargement"); expect(html).not.toContain('open=""');
+    expect(html).toContain("Demander à Thira"); expect(html).toContain("Aucun dossier n’est joint automatiquement"); expect(html).toContain("jusqu’à son rechargement"); expect(html).not.toContain('open=""');
     expect(renderToStaticMarkup(createElement(AssistantPrive, { orgId: org, compteId: compte, lectureSeule: true }))).not.toContain("<textarea");
   });
 });

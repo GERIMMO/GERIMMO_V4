@@ -1,4 +1,5 @@
 import type { Marche } from '@/lib/score-territoire';
+import { MARQUE } from "./marque";
 
 const INSEE = 'https://api.insee.fr/melodi';
 export const DEFINITION_LOCATIONS = 'Résidences principales du parc privé louées vides. Les meublés sont exclus. Chiffre du recensement arrondi à l’unité.';
@@ -19,7 +20,7 @@ export function lireLocationsInsee(resultat: { observations?: ObservationInsee[]
   return chiffres;
 }
 async function lireJson<T>(url: string): Promise<T> {
-  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000), headers: { 'User-Agent': 'Gerimmo-donnees-territoriales/1.0' } });
+  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000), headers: { 'User-Agent': `${MARQUE.nom}-donnees-territoriales/1.0` } });
   if (!r.ok) throw new Error('Source publique momentanément indisponible');
   return r.json();
 }

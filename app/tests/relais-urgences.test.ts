@@ -117,8 +117,8 @@ describe("le contenu de l'e-mail immédiat", () => {
   });
 
   it("le sujet compte les urgences", () => {
-    expect(sujetUrgencesRelais(1)).toBe("Gerimmo — urgence du relais");
-    expect(sujetUrgencesRelais(3)).toBe("Gerimmo — 3 urgences du relais");
+    expect(sujetUrgencesRelais(1)).toBe("Thira — urgence du relais");
+    expect(sujetUrgencesRelais(3)).toBe("Thira — 3 urgences du relais");
   });
 
   it("le corps : natures et heures de Paris, lien vers /admin ; ni adresse, ni montant", () => {
@@ -266,7 +266,7 @@ describe("l'envoi immédiat des urgences", () => {
     const r = await envoyerUrgencesRelais({ db: b.db, adresses: ADRESSES, site: SITE });
     expect(r).toEqual({ arret: "rien", envois: [{ urgences: 1, destinataires: 2, envoyes: 2, reprise: false, statut: "envoye" }] });
     expect(f.corps().map((c) => c.to).sort()).toEqual([["relais@example.com"], ["second@example.org"]]);
-    expect(f.corps()[0].subject).toBe("Gerimmo — urgence du relais");
+    expect(f.corps()[0].subject).toBe("Thira — urgence du relais");
     const cles = f.faux.cles();
     expect(cles).toHaveLength(2);
     expect(new Set(cles).size).toBe(2);
@@ -314,7 +314,7 @@ describe("l'envoi immédiat des urgences", () => {
     const r = await envoyerUrgencesRelais({ db: b.db, adresses: ADRESSES, site: SITE });
     expect(r.envois).toEqual([{ urgences: 3, destinataires: 2, envoyes: 2, reprise: false, statut: "envoye" }]);
     expect(f.corps()).toHaveLength(2);
-    expect(f.corps()[0].subject).toBe("Gerimmo — 3 urgences du relais");
+    expect(f.corps()[0].subject).toBe("Thira — 3 urgences du relais");
   });
 
   it("l'arrêt d'urgence actif ne le coupe pas : aucun contrôle d'arrêt n'est consulté, l'e-mail part", async () => {
@@ -562,7 +562,7 @@ describe("l'e-mail de 5 h et le rappel des urgences", () => {
     const r = await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: ADRESSES, site: SITE });
     expect(r).toMatchObject({ statut: "envoye", points: 0, envoyes: 2 });
     const [message] = f.corps();
-    expect(message.subject).toBe("Gerimmo — relais de 5 h : rappel, 2 urgences en 24 h");
+    expect(message.subject).toBe("Thira — relais de 5 h : rappel, 2 urgences en 24 h");
     expect(message.html).toContain("Rappel : 2 urgences des dernières 24 h");
     expect(message.html).toContain("14/10/2026 22:00 — Un passage des équipes est à reprendre : e-mail immédiat envoyé");
     expect(message.html).toContain("15/10/2026 04:00 — Un passage des équipes est à reprendre : e-mail immédiat pas encore parti");
@@ -604,13 +604,13 @@ describe("l'e-mail de 5 h et le rappel des urgences", () => {
     const b = base5h({ data: { urgences: [recente("a-3", "envoye", "2026-10-15T03:05:00Z")], total: 1 }, error: null }, [pris(), RIEN]);
     await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: ADRESSES, site: SITE });
     const sujets = f.corps().map((c) => c.subject);
-    expect(sujets.filter((s) => s === "Gerimmo — urgence du relais")).toHaveLength(2);
-    expect(sujets.filter((s) => s.startsWith("Gerimmo — relais de 5 h"))).toHaveLength(2);
+    expect(sujets.filter((s) => s === "Thira — urgence du relais")).toHaveLength(2);
+    expect(sujets.filter((s) => s.startsWith("Thira — relais de 5 h"))).toHaveLength(2);
   });
 
   it("le sujet et le corps quand il y a des points ET des urgences ; plus de 50 urgences : « et N autres »", () => {
-    expect(sujetAlerteRelais(2, 3)).toBe("Gerimmo — relais de 5 h : 2 points à vérifier, 3 urgences en 24 h");
-    expect(sujetAlerteRelais(1)).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(sujetAlerteRelais(2, 3)).toBe("Thira — relais de 5 h : 2 points à vérifier, 3 urgences en 24 h");
+    expect(sujetAlerteRelais(1)).toBe("Thira — relais de 5 h : 1 point à vérifier");
     const constat: ConstatRelais = {
       arrets: [], alertes: { ouvertes: 1, escaladees: 0, non_acheminees: 0 }, taches: [], lecturesImpossibles: [], relaisNonActualise: false,
       urgences: { liste: [recente("a-1", "hors_file")], total: 53 },

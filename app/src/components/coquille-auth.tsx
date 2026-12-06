@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MarqueGerimmo } from "@/components/marque-gerimmo";
 // La feuille de la vitrine porte aussi les portes d'entrée (titre à la taille commune, promesse, messages).
 import "@/app/vitrine.css";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * Gabarit commun des quatre PORTES D'ENTRÉE : connexion, inscription, mot de
@@ -50,7 +51,7 @@ export function CoquilleAuth({
       <div className="panneau-marque hidden flex-col justify-between p-13 text-[var(--sur-marque)] lg:flex">
         {/* La marque ramène à la vitrine (24/09), comme sur la vitrine, le
             journal et les pages légales : c'était ici le seul logo inerte. */}
-        <Link href="/" aria-label="Gerimmo — accueil" className="inline-flex min-h-11 items-center self-start">
+        <Link href="/" aria-label={`${MARQUE.nom} — accueil`} className="inline-flex min-h-11 items-center self-start">
           <MarqueGerimmo surEncre />
         </Link>
         <div>
@@ -73,7 +74,7 @@ export function CoquilleAuth({
           <div className="ambiance-marque-auth mb-6 lg:hidden">
             {/* Sur le fond clair du formulaire, le logo doré se pose dans la tuile bleu nuit (D28 A, DES-A-10) :
                 nu, il se lisait à ≈ 1,5:1 sur le tout premier écran de connexion. */}
-            <Link href="/" aria-label="Gerimmo — accueil" className="inline-flex min-h-11 items-center rounded-xl">
+            <Link href="/" aria-label={`${MARQUE.nom} — accueil`} className="inline-flex min-h-11 items-center rounded-xl">
               <MarqueGerimmo tuile />
             </Link>
             <span className="ambiance-repere" aria-hidden="true" />

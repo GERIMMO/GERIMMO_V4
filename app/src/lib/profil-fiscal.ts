@@ -1,5 +1,6 @@
 import { normaliserQualiteBailleur } from "./qualite-bailleur";
 import { neutraliserFormule } from "./csv-sur";
+import { MARQUE } from "./marque";
 
 export type ImpositionDetenteur = "ir" | "is" | "a_confirmer";
 export type RegimeLocation = "micro" | "reel" | "non_concerne" | "a_confirmer";
@@ -28,7 +29,7 @@ export function orientationFiscale(profil: Pick<ProfilFiscalDetenteur, "qualite"
   if (profil.location_meublee === "reel") formulaires.push("2031 et liasse fiscale, puis 2042-C-PRO");
   if (profil.location_nue === "a_confirmer") aVerifier.push("Le régime des locations nues reste à confirmer.");
   if (profil.location_meublee === "a_confirmer") aVerifier.push("Le régime des locations meublées reste à confirmer.");
-  if (profil.location_nue === "micro" || profil.location_meublee === "micro") aVerifier.push("L’éligibilité au micro s’apprécie avec l’ensemble des revenus concernés, y compris ceux gérés hors Gerimmo.");
+  if (profil.location_nue === "micro" || profil.location_meublee === "micro") aVerifier.push(`L’éligibilité au micro s’apprécie avec l’ensemble des revenus concernés, y compris ceux gérés hors ${MARQUE.nom}.`);
   if (profil.location_meublee === "reel") aVerifier.push("Amortissements et résultat BIC restent à établir avec la comptabilité de l’activité.");
   if (avecMeuble && profil.location_meublee === "non_concerne") aVerifier.push("Une location meublée est enregistrée : vérifiez le choix « non concerné ».");
   return { formulaires, aVerifier, aide2044: profil.location_nue === "reel", libelle: "Impôt sur le revenu" };

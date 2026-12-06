@@ -58,8 +58,8 @@ const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g,
 const balise = (html: string, nom: string) => new RegExp(`<input[^>]*name="${nom}"[^>]*>`).exec(html)?.[0];
 const LIEN_CANAUX = /<a [^>]*href="\/admin\/marketing#canaux"[^>]*>Vos canaux de diffusion<\/a>/;
 const POURQUOI = {
-  a_verifier: "La connexion à la Page Facebook est à vérifier : Gerimmo n’arrive pas à lire la Page, la diffusion sur Facebook n’est donc pas proposée.",
-  a_relier: "La Page Facebook n’est pas encore reliée à Gerimmo : la diffusion sur Facebook n’est pas proposée.",
+  a_verifier: "La connexion à la Page Facebook est à vérifier : Thira n’arrive pas à lire la Page, la diffusion sur Facebook n’est donc pas proposée.",
+  a_relier: "La Page Facebook n’est pas encore reliée à Thira : la diffusion sur Facebook n’est pas proposée.",
 };
 
 describe("éditeur d'article", () => {

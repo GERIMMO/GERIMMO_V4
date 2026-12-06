@@ -67,9 +67,9 @@ describe("courriels", () => {
   const base = { derniereActivite: "2024-12-21T10:00:00Z", suppressionLe: "2026-12-23", lienArchive: "https://site.example.com/compte/donnees#archive" };
 
   it("J-60 d'un espace : le texte du plan, sans numéro d'article, avec le lien de l'archive et l'annonce du rappel", () => {
-    expect(sujetAvertissementInactivite({ etape: "j60", suppressionLe: "2026-12-23" })).toBe("Votre compte Gerimmo sera supprimé le 23 décembre 2026");
+    expect(sujetAvertissementInactivite({ etape: "j60", suppressionLe: "2026-12-23" })).toBe("Votre compte Thira sera supprimé le 23 décembre 2026");
     const html = lisible(corpsAvertissementInactivite({ ...base, etape: "j60", nature: "organisation", organisation: "Espace <Dupont>" }));
-    expect(html).toContain("Personne ne s'est connecté à votre espace Gerimmo Espace &lt;Dupont&gt; depuis le 21 décembre 2024 et aucun abonnement n'y est en cours.");
+    expect(html).toContain("Personne ne s'est connecté à votre espace Thira Espace &lt;Dupont&gt; depuis le 21 décembre 2024 et aucun abonnement n'y est en cours.");
     expect(html).toContain("Conformément aux conditions générales, le compte et ses données de gestion seront supprimés le 23 décembre 2026.");
     expect(html).toContain("Pour les garder, il suffit de vous connecter avant cette date.");
     expect(html).toContain('téléchargez l\'archive complète depuis <a href="https://site.example.com/compte/donnees#archive">');
@@ -78,11 +78,11 @@ describe("courriels", () => {
   });
 
   it("J-15 : sujet « Dernier rappel », même texte sans l'annonce d'un autre rappel ; compte personnel sans espace", () => {
-    expect(sujetAvertissementInactivite({ etape: "j15", suppressionLe: "2026-12-23" })).toBe("Dernier rappel : votre compte Gerimmo sera supprimé le 23 décembre 2026");
+    expect(sujetAvertissementInactivite({ etape: "j15", suppressionLe: "2026-12-23" })).toBe("Dernier rappel : votre compte Thira sera supprimé le 23 décembre 2026");
     const html = corpsAvertissementInactivite({ ...base, etape: "j15", nature: "organisation", organisation: "Espace" });
     expect(html).not.toContain("dernier rappel quinze jours");
     const perso = lisible(corpsAvertissementInactivite({ ...base, etape: "j60", nature: "personnel", organisation: null, lienArchive: null }));
-    expect(perso).toContain("Votre compte Gerimmo n'a pas servi depuis le 21 décembre 2024.");
+    expect(perso).toContain("Votre compte Thira n'a pas servi depuis le 21 décembre 2024.");
     expect(perso).toContain("Conformément aux conditions que vous avez acceptées, ce compte et les données qui y sont attachées seront supprimés le 23 décembre 2026");
     expect(perso).not.toContain("conditions générales");
     expect(perso).not.toMatch(/article\s+\d/i);
@@ -98,8 +98,8 @@ describe("courriels", () => {
     expect(agent).not.toContain("compte/donnees#archive");
   });
 
-  it("« Votre compte Gerimmo est fermé » : date, demande, effacé, conservé avec les dates de l'archive, remboursement", () => {
-    expect(SUJET_COMPTE_FERME).toBe("Votre compte Gerimmo est fermé");
+  it("« Votre compte Thira est fermé » : date, demande, effacé, conservé avec les dates de l'archive, remboursement", () => {
+    expect(SUJET_COMPTE_FERME).toBe("Votre compte Thira est fermé");
     const html = lisible(corpsCompteFerme({
       origine: "super_admin",
       executeeLe: "2026-11-07T02:20:00Z",
@@ -109,7 +109,7 @@ describe("courriels", () => {
       archives: [{ preuve_conservee_jusqu_au: "2036-11-05", factures_conservees_jusqu_au: "2032-10-01" }],
       remboursementCents: 1234,
     }, "https://site.example.com/confidentialite"));
-    expect(html).toContain("Votre compte Gerimmo a été fermé le 7 novembre 2026, à votre demande du 24 octobre 2026.");
+    expect(html).toContain("Votre compte Thira a été fermé le 7 novembre 2026, à votre demande du 24 octobre 2026.");
     expect(html).toContain("Nous avons effacé : votre compte de connexion ; votre espace « Espace Martin », avec ses dossiers, ses documents et ses fichiers ; vos accès aux autres espaces, qui restent à leurs autres gestionnaires ou à leur propriétaire.");
     expect(html.match(/vos accès/g)).toHaveLength(1);
     expect(html).toContain("jusqu'au 5 novembre 2036");
@@ -413,7 +413,7 @@ describe("suites de nuit (doublures de la base, de Stripe et de l'envoi)", () =>
     expect(b.rpc.filter((r) => r.nom === "fermeture_suites_faites").map((r) => r.args)).toEqual([
       { p_fermeture: "f1", p_remboursement_cents: null, p_stripe_remboursement_id: null, p_courriel_envoye: true },
     ]);
-    expect(envoyer).toHaveBeenCalledWith(expect.objectContaining({ to: "titulaire@example.invalid", subject: "Votre compte Gerimmo est fermé", cleIdempotence: "fermeture-f1" }));
+    expect(envoyer).toHaveBeenCalledWith(expect.objectContaining({ to: "titulaire@example.invalid", subject: "Votre compte Thira est fermé", cleIdempotence: "fermeture-f1" }));
     const html = lisible((envoyer.mock.calls[0] as unknown as [{ html: string }])[0].html);
     expect(html).toContain("Nous vous avons remboursé 4,20 €");
     expect(html).toContain("https://site.example.com/confidentialite");
@@ -517,7 +517,7 @@ describe("suites de nuit (doublures de la base, de Stripe et de l'envoi)", () =>
     const active = fausseBase({ aPrevenir: [a, { ...a, account_id: "a3", email: "artisan@example.invalid", nature: "artisan", titulaire: false, organisation: null }] });
     expect(await traiterSuitesComptes(active.db, { envoyer, site: "https://site.example.com", versionMin: "2026-11-15", exports: false })).toMatchObject({ avertissements: 2, echecs: 0 });
     expect(active.rpc.find((r) => r.nom === "comptes_inactifs_a_prevenir")?.args).toEqual({ p_version_min: "2026-11-15", p_limite: 100 });
-    expect(envoyer).toHaveBeenCalledWith(expect.objectContaining({ to: "dormeur@example.invalid", subject: "Votre compte Gerimmo sera supprimé le 23 décembre 2026", cleIdempotence: "inactivite-a2-j60-2024-12-21T10:00:00Z" }));
+    expect(envoyer).toHaveBeenCalledWith(expect.objectContaining({ to: "dormeur@example.invalid", subject: "Votre compte Thira sera supprimé le 23 décembre 2026", cleIdempotence: "inactivite-a2-j60-2024-12-21T10:00:00Z" }));
     const artisan = lisible((envoyer.mock.calls[1] as unknown as [{ html: string }])[0].html);
     expect(artisan).toContain("https://site.example.com/api/artisan-prive/export");
     expect(active.rpc.some((r) => r.nom === "avertissement_inactivite_envoye")).toBe(false);

@@ -174,17 +174,17 @@ describe("DES-B-06 — un artisan qui vient de s'inscrire ne reçoit qu'un seul 
   it("la page des attestations garde le message de bienvenue, sans re-dire l'attente de validation", async () => {
     const page = await html(PageAttestations({ searchParams: Promise.resolve({ inscrit: "1" }) } as never));
     expect(page).toContain("Votre entreprise est inscrite.");
-    expect(page).not.toContain("Votre inscription est examinée par Gerimmo");
+    expect(page).not.toContain("Votre inscription est examinée par Thira");
   });
 
   it("sans le paramètre d'arrivée, la page n'ajoute aucun bandeau d'attente (celui du gabarit suffit)", async () => {
     const page = await html(PageAttestations({ searchParams: Promise.resolve({}) } as never));
-    expect(page).not.toContain("Votre inscription est examinée par Gerimmo");
+    expect(page).not.toContain("Votre inscription est examinée par Thira");
     expect(page).not.toContain('role="alert"');
   });
 
   it("le bandeau du gabarit, lui, reste : c'est lui qui porte le message valable sur toutes les pages", () => {
-    expect(lire("src/app/artisan/layout.tsx")).toContain("Inscription en cours de validation par Gerimmo");
+    expect(lire("src/app/artisan/layout.tsx")).toContain("Inscription en cours de validation par Thira");
   });
 });
 

@@ -9,6 +9,7 @@ import { lireMontant } from "@/lib/saisie-montant";
 import { estRejeuCleEnvoi, lireCleEnvoi, messageDejaEnregistre } from "@/lib/cle-envoi";
 import { lireMoyenReglement, verifierDateReglement } from "@/lib/reglement-facture";
 import { notifierEnCoulisses, notifierReglementFacture } from "@/lib/notifications";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * Le règlement DÉCLARATIF de la facture d'intervention (décision D23 du 14/10/2026, option A ; fiches PRO2-21, CHN-02).
@@ -94,7 +95,7 @@ export async function declarerReglementFacture(
   }
   revaliderEcrans(orgId);
   return {
-    succes: `Règlement de ${eur(lu.montant)} enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Gerimmo ; l’artisan est prévenu de votre déclaration.`,
+    succes: `Règlement de ${eur(lu.montant)} enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par ${MARQUE.nom} ; l’artisan est prévenu de votre déclaration.`,
   };
 }
 

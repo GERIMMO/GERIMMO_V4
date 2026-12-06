@@ -87,7 +87,7 @@ it("transfère contenu, pièce jointe et adresse de réponse vers le seul dirige
   const { envois, fetchMock } = fournisseur();
   expect(await traiterTransfertContact(requete(), ENV, NOW)).toEqual({ statut: 200, etat: "transfere" });
   expect(envois).toHaveLength(1);
-  expect(envois[0].body).toMatchObject({ from: '"Client via Gerimmo" <contact@gerimmo.app>', to: ["dirigeant@example.invalid"], reply_to: "reponse@example.invalid", subject: "[Contact Gerimmo] Demande et photo", attachments: [{ filename: "photo.png", content: "aGVsbG8=", content_type: "image/png", content_id: "photo1" }] });
+  expect(envois[0].body).toMatchObject({ from: '"Client via Thira" <contact@gerimmo.app>', to: ["dirigeant@example.invalid"], reply_to: "reponse@example.invalid", subject: "[Contact Thira] Demande et photo", attachments: [{ filename: "photo.png", content: "aGVsbG8=", content_type: "image/png", content_id: "photo1" }] });
   expect(envois[0].body.text).toContain("Bonjour, voici la photo.");
   expect(envois[0].body).not.toHaveProperty("cc"); expect(envois[0].body).not.toHaveProperty("bcc");
   expect(fetchMock.mock.calls[1][1]).not.toHaveProperty("headers");
@@ -122,7 +122,7 @@ it("accepte contact en copie cachée", async () => {
   expect(envois).toHaveLength(1);
 });
 it("un message déjà transféré ne repart pas", async () => {
-  const { envois } = fournisseur({}, `X-Gerimmo-Transfer: contact-v1\r\n${MIME}`);
+  const { envois } = fournisseur({}, `X-Thira-Transfer: contact-v1\r\n${MIME}`);
   expect((await traiterTransfertContact(requete(), ENV, NOW)).etat).toBe("boucle_ignoree");
   expect(envois).toHaveLength(0);
 });

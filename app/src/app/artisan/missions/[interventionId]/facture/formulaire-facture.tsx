@@ -18,6 +18,7 @@ import {
   CLASSE_ZONE_TEXTE,
   Erreur,
 } from "../../../ui";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * Le dépôt de la facture (module 9.7, version simple — wiki : concepts/Devis).
@@ -96,7 +97,7 @@ export function FormulaireFacture({
         {/* Audit palier 1 (P0-11, 23/11/2026) : Gerimmo ne numérote pas et ne contrôle pas les mentions ; il le dit. */}
         {creation && (
           <p className={CLASSE_AIDE} data-aide-numero-facture>
-            Gerimmo ne numérote pas à votre place : il vérifie seulement que ce numéro n’est pas déjà utilisé ici.
+            {MARQUE.nom} ne numérote pas à votre place : il vérifie seulement que ce numéro n’est pas déjà utilisé ici.
             Reprenez le numéro suivant de votre propre série de factures, et relisez les mentions de la facture avant
             de l’envoyer : vous en restez responsable.
           </p>

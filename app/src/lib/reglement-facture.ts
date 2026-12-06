@@ -7,6 +7,7 @@
 //
 // AUCUN NOMBRE N'EST LU ICI AVEC Number() SUR UNE SAISIE : les montants passent par `lireMontant` (lib/saisie-montant.ts).
 import { eur, formaterDate } from "@/lib/ged";
+import { MARQUE } from "./marque";
 
 /** Les moyens de règlement, mêmes valeurs que le registre privé de l'artisan (`artisan_reglements.moyen`). */
 export const MOYENS_REGLEMENT = {
@@ -156,7 +157,7 @@ export const MESSAGE_IMPUTATION_LOCATAIRE =
   "Cet incident est imputé au locataire. Le règlement enregistré ici est celui que vous faites à l'artisan : la refacturation au locataire n'est pas gérée dans cette version, aucune créance n'est créée sur le bail.";
 
 /** Le rappel posé sous le formulaire et sur la facture : rien ne part de la banque par Gerimmo. */
-export const MESSAGE_AUCUN_PAIEMENT = "Aucun paiement bancaire n'est effectué par Gerimmo : vous déclarez un règlement déjà fait.";
+export const MESSAGE_AUCUN_PAIEMENT = `Aucun paiement bancaire n'est effectué par ${MARQUE.nom} : vous déclarez un règlement déjà fait.`;
 
 /** Les imputations pour lesquelles le bandeau s'affiche. */
 export function imputationAuLocataire(imputation: string | null | undefined): boolean {

@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // LOYER D'UN LOGEMENT CLASSÉ F OU G — ce que Gerimmo dit quand il refuse une révision ou une hausse (30/11/2026).
 //
 // La base refuse la révision annuelle et la hausse du loyer de tout logement dont le dernier DPE est classé F ou G, quelle que
@@ -21,7 +22,7 @@ export const VERIFICATION_BAIL_ANCIEN = "Faites vérifier par un professionnel d
 
 /** Bail plus ancien, jamais renouvelé ni reconduit : le refus vient de Gerimmo. `objet` : « de la révision », « d'une hausse ». */
 export const limiteGerimmoBailAncien = (objet: string) =>
-  `Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, ce refus vient de Gerimmo, pas du gel des loyers prévu par la loi ; les autres conditions ${objet} restent à vérifier. ${VERIFICATION_BAIL_ANCIEN}`;
+  `Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, ce refus vient de ${MARQUE.nom}, pas du gel des loyers prévu par la loi ; les autres conditions ${objet} restent à vérifier. ${VERIFICATION_BAIL_ANCIEN}`;
 
 const REFUS_REVISION = /^Révision interdite : logement classé DPE ([FG])\b/;
 const REFUS_HAUSSE = /^Hausse du loyer refusée : le dernier diagnostic classe ce logement ([FG])\b/;

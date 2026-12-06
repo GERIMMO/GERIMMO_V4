@@ -18,8 +18,9 @@ import { eur } from "@/lib/ged";
 import { adresseDuSite } from "@/lib/site";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { lienRetourBailApresPersonne, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Profil — Gerimmo" };
+export const metadata = { title: `Profil — ${MARQUE.nom}` };
 
 // Profil de l'organisation (sprint « Documents-0 ») : l'identité imprimée en
 // en-tête et en pied de chaque document généré, et la commune du « Fait à ».

@@ -18,8 +18,9 @@ import { nomComplet } from "@/lib/roles-personnes";
 import { EchecLecture, PageEchecLecture } from "../../../../parc/echec-lecture";
 import { exigerUuids } from "@/lib/identifiants";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "État des lieux — Gerimmo" };
+export const metadata = { title: `État des lieux — ${MARQUE.nom}` };
 
 export default async function PageEdl(
   props: PageProps<"/agence/[orgId]/baux/[bailId]/edl/[edlId]">

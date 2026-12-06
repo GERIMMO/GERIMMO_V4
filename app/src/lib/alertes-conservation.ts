@@ -29,6 +29,7 @@ import { ArretSupervision } from "./controle-effets";
 import { envoyerEmail } from "./email";
 import { gabaritNotification, type Message } from "./notifications";
 import { adresseDuSite } from "./site";
+import { MARQUE } from "./marque";
 
 export type TypeAlerteConservation = "conservation_echeance" | "conservation_sans_bail" | "conservation_documents";
 
@@ -90,7 +91,7 @@ export function messageAlerteConservation(a: AlerteConservation, site: string | 
     sujet: forme.sujet(dateFrancaise(a.details?.echeance)),
     html: gabaritNotification({
       titre: forme.titre,
-      emetteur: "L’équipe Gerimmo",
+      emetteur: `L’équipe ${MARQUE.nom}`,
       lignes: [
         ...(a.organisation ? [`Espace : ${a.organisation}.`] : []),
         a.titre,

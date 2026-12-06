@@ -19,11 +19,12 @@ import { organisation, questionsFrequentes, siteWeb } from "@/lib/donnees-struct
 import { adresseCanonique } from "@/lib/site";
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import { InfoContextuelle } from "@/components/info-contextuelle";
+import { MARQUE } from "@/lib/marque";
 
 export const revalidate = 3600;
 export function generateMetadata() {
   return metadonneesPubliques({
-    titre: "Gerimmo — Vos locations, l’esprit tranquille",
+    titre: `${MARQUE.nom} — Vos locations, l’esprit tranquille`,
     description: `Vos biens, baux, loyers, documents et interventions réunis. La gestion locative pour propriétaires bailleurs et SCI, avec un espace locataire. Essai de ${dureeEssai()}, sans carte.`,
     chemin: "/",
   });
@@ -32,12 +33,12 @@ const TTC = etiquetteTaxes("ttc", REGIME_TVA);
 const avec = (e: string | null) => (e ? ` ${e}` : "");
 const faq = (duree: string): [string, string][] => [
   [
-    "Combien coûte Gerimmo pour un particulier ?",
+    `Combien coûte ${MARQUE.nom} pour un particulier ?`,
     `Un abonnement pour les propriétaires et SCI : 5,99 € pour le premier bien, puis 1,99 € par bien jusqu’au septième. De 8 à 20 biens, le total est de 19,90 €${avec(TTC)} par mois. À partir du 21ᵉ, chaque bien ajoute 0,99 €. En annuel, dix mensualités sont prélevées en une fois. Essai gratuit de ${duree}, sans carte. Aucun abonnement ne démarre sans votre accord.`,
   ],
   [
-    "Gerimmo lit-il mes comptes bancaires ?",
-    "Vous enregistrez les sommes effectivement reçues. Gerimmo les reporte dans votre journal et prépare la quittance lorsque le loyer est intégralement réglé.",
+    `${MARQUE.nom} lit-il mes comptes bancaires ?`,
+    `Vous enregistrez les sommes effectivement reçues. ${MARQUE.nom} les reporte dans votre journal et prépare la quittance lorsque le loyer est intégralement réglé.`,
   ],
   [
     "Mes données sont-elles cloisonnées ?",
@@ -58,7 +59,7 @@ const faq = (duree: string): [string, string][] => [
   // La liste d'attente des agences (20/10/2026) : l'offre agences est hors du site public depuis le 13/10 ; la question
   // revient, la réponse renvoie à /agences (section #agences ci-dessous) sans prix ni date.
   [
-    "Gerimmo est-il ouvert aux agences de gestion ?",
+    `${MARQUE.nom} est-il ouvert aux agences de gestion ?`,
     "Pas encore : la V1 s'adresse aux propriétaires bailleurs et aux SCI. L'offre pour les agences est en préparation ; inscrivez votre agence sur la liste d'attente et nous vous préviendrons à son ouverture.",
   ],
 ];
@@ -90,7 +91,7 @@ export default async function PageVitrine() {
               <h1>Vos locations,<br /><em>l’esprit tranquille.</em></h1>
               <div className="public-actions">
                 <Link href="/inscription" className="btn-or">Créer mon compte <ArrowUpRight size={18} aria-hidden /></Link>
-                <a href="#fonctionnalites" className="btn-secondaire">Découvrir Gerimmo <ArrowRight size={17} aria-hidden /></a>
+                <a href="#fonctionnalites" className="btn-secondaire">Découvrir {MARQUE.nom} <ArrowRight size={17} aria-hidden /></a>
               </div>
               <p className="public-chapo">Du premier bail au suivi des loyers, retrouvez vos biens, vos locataires et vos documents dans un espace simple et organisé.</p>
               <Link href="/tarifs" className="public-essai"><span aria-hidden className="public-point" />{badgeEssai()}</Link>
@@ -144,7 +145,7 @@ export default async function PageVitrine() {
               <div className="mt-auto flex flex-wrap items-center gap-x-1 pt-2">
                 <Link href={lien} className="public-lien mt-0! pt-0!">{action}<ArrowUpRight size={16} aria-hidden /></Link>
                 {lien === "/artisan/inscription" && <InfoContextuelle libelle="Comment rejoindre le réseau d’artisans">
-                  Chaque artisan choisit sa zone et ses métiers, puis Gerimmo vérifie son inscription.
+                  Chaque artisan choisit sa zone et ses métiers, puis {MARQUE.nom} vérifie son inscription.
                 </InfoContextuelle>}
               </div>
             </article>)}
@@ -155,7 +156,7 @@ export default async function PageVitrine() {
               dans la section précédente), pour ne pas rompre l'alternance des fonds. Pas de prix, pas de date. */}
           <section id="agences" aria-labelledby="agences-titre" className="public-parcours">
             <div><p className="eyebrow">Agences de gestion</p><h2 id="agences-titre">Vous gérez des biens pour des mandants ?</h2></div>
-            <div><p className="public-description">L’offre Gerimmo pour les agences de gestion locative est en préparation. Inscrivez votre agence sur la liste d’attente : nous vous préviendrons à son ouverture.</p><Link href="/agences" className="btn-secondaire mt-5">Rejoindre la liste d’attente <ArrowRight size={17} aria-hidden /></Link></div>
+            <div><p className="public-description">L’offre {MARQUE.nom} pour les agences de gestion locative est en préparation. Inscrivez votre agence sur la liste d’attente : nous vous préviendrons à son ouverture.</p><Link href="/agences" className="btn-secondaire mt-5">Rejoindre la liste d’attente <ArrowRight size={17} aria-hidden /></Link></div>
           </section>
         </section>
 
@@ -172,13 +173,13 @@ export default async function PageVitrine() {
           <p className="public-note">{mentionTaxesPubliques(REGIME_TVA)} Travaux et interventions sur devis, facturés séparément.</p>
         </section>
 
-        {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal Gerimmo</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
+        {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal {MARQUE.nom}</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
 
         {/* « Être rappelé » (20/11) : avant les questions fréquentes, pour qui préfère en parler de vive voix. */}
         <div className="public-conteneur public-rappel"><DemandeRappel origine="/" titre="Vous préférez qu’on vous appelle ?" /></div>
         <section className="public-section public-conteneur public-faq"><div><p className="eyebrow">On vous répond</p><h2>Avant de<br />vous lancer.</h2><p className="public-description">Les réponses aux questions les plus fréquentes.</p></div><div>{faq(duree).map(([q, r]) => <details key={q}><summary>{q}<ChevronDown size={18} aria-hidden /></summary><p>{r}</p></details>)}</div></section>
         <AncreAuChargement />
-        <section id="contact" className="public-conteneur scroll-mt-28 public-contact"><div className="public-contact-interieur"><div><p className="eyebrow">Une question ?</p><h2>Écrivez-nous,<br />on vous répond.</h2><p>Une question sur Gerimmo, sur vos données ou sur votre compte ? Dites-nous en quelques mots de quoi il s’agit. Notre équipe vous répond par écrit.</p><ul className="public-liste"><li><Check aria-hidden /> Une réponse d’une personne, pas d’un robot.</li><li><Check aria-hidden /> Vos informations ne servent qu’à vous répondre.</li><li><Check aria-hidden /> Pour exercer vos droits sur vos données, indiquez-le dans votre message.</li></ul></div><FormulaireDevisVitrine /></div></section>
+        <section id="contact" className="public-conteneur scroll-mt-28 public-contact"><div className="public-contact-interieur"><div><p className="eyebrow">Une question ?</p><h2>Écrivez-nous,<br />on vous répond.</h2><p>Une question sur {MARQUE.nom}, sur vos données ou sur votre compte ? Dites-nous en quelques mots de quoi il s’agit. Notre équipe vous répond par écrit.</p><ul className="public-liste"><li><Check aria-hidden /> Une réponse d’une personne, pas d’un robot.</li><li><Check aria-hidden /> Vos informations ne servent qu’à vous répondre.</li><li><Check aria-hidden /> Pour exercer vos droits sur vos données, indiquez-le dans votre message.</li></ul></div><FormulaireDevisVitrine /></div></section>
       </main>
       <PiedPublic />
     </div>

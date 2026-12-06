@@ -1,5 +1,6 @@
 import { assemblerPage, cartouches, echapper, eur, Fusion, section, tableau, titre } from "./gabarit";
 import { libelleQuantite, libelleTauxTva, type LigneDevisCalculee } from "../devis-structure";
+import { MARQUE } from "../marque";
 export type DevisArtisanDocument = {
   artisan_adresse?: string; artisan_mentions?: string; artisan_logo?: string | null;
   id: string; description: string; lignes: LigneDevisCalculee[]; montant_ht_cents: number | null; montant_tva_cents: number | null; montant_ttc_cents: number;
@@ -46,8 +47,8 @@ export function assemblerDevisArtisan(d: DevisArtisanDocument) {
     (structure ? section("Diagnostic")+paragraphes(d.diagnostic!) : section("Travaux proposés")+paragraphes(d.description))+
     (prix ? section("Prestations et fournitures")+prix : "")+`<div class="devis-totaux">${sommes}</div>`+
     (structure ? section("Organisation de l’intervention")+organisation : "")+
-    `<p class="mention">${brouillon ? "Aperçu de travail : ce devis n’a pas encore été envoyé. La référence définitive sera attribuée à l’envoi. " : ""}Document généré par Gerimmo à partir des informations ${brouillon ? "saisies" : "transmises"} par l’artisan. Toute augmentation du total nécessite une demande complémentaire et un accord enregistré avant les travaux supplémentaires.</p>`;
-  return assemblerPage({f,titreDocument:"Devis de travaux",nomPied:"Devis artisan · Gerimmo",reference,corps:`<style>
+    `<p class="mention">${brouillon ? "Aperçu de travail : ce devis n’a pas encore été envoyé. La référence définitive sera attribuée à l’envoi. " : ""}Document généré par ${MARQUE.nom} à partir des informations ${brouillon ? "saisies" : "transmises"} par l’artisan. Toute augmentation du total nécessite une demande complémentaire et un accord enregistré avant les travaux supplémentaires.</p>`;
+  return assemblerPage({f,titreDocument:"Devis de travaux",nomPied:`Devis artisan · ${MARQUE.nom}`,reference,corps:`<style>
 .devis-artisan h1{font-size:19pt;letter-spacing:.18em}
 .devis-artisan .bloc-titre{padding:10pt 0;margin-bottom:8pt}
 .devis-artisan .sous-titre{font-size:9pt;letter-spacing:.12em}

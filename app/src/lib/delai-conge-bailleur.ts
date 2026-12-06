@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // Délais du congé délivré par le bailleur (articles 15 et 25-8 de la loi n° 89-462 du 6 juillet 1989). Module sans
 // dépendance : le modèle de la lettre (documents/modeles/conge-bailleur.ts) et l'écran du bail lisent la même règle,
 // miroir de la base (`enregistrer_conge`, `date_limite_conge_bailleur`).
@@ -58,6 +59,6 @@ export function refusLogementAcheteOccupe(motif: "vente" | "reprise", acquisitio
   const annees = motif === "vente" ? 3 : 2;
   if (terme.slice(0, 10) > ajouterMois(acquisition, annees * 12)) return null;
   return motif === "vente"
-    ? `Logement acheté déjà loué le ${jourFr(acquisition)} : le terme visé (${jourFr(terme)}) n’intervient pas plus de trois ans après l’acquisition. Dans ce cas, le congé pour vendre ne peut être donné qu’au terme de la première reconduction tacite ou du premier renouvellement du bail en cours (article 15 de la loi du 6 juillet 1989). Gerimmo ne calcule pas cette échéance et ne prépare pas ce congé : faites-le établir par un professionnel (ADIL, avocat, commissaire de justice).`
-    : `Logement acheté déjà loué le ${jourFr(acquisition)} : le terme visé (${jourFr(terme)}) n’intervient pas plus de deux ans après l’acquisition. Dans ce cas, le congé pour reprise ne prend effet qu’à l’expiration d’une durée de deux ans à compter de la date d’acquisition (article 15 de la loi du 6 juillet 1989). Gerimmo ne sait pas écrire cette date d’effet et ne prépare pas ce congé : faites-le établir par un professionnel (ADIL, avocat, commissaire de justice).`;
+    ? `Logement acheté déjà loué le ${jourFr(acquisition)} : le terme visé (${jourFr(terme)}) n’intervient pas plus de trois ans après l’acquisition. Dans ce cas, le congé pour vendre ne peut être donné qu’au terme de la première reconduction tacite ou du premier renouvellement du bail en cours (article 15 de la loi du 6 juillet 1989). ${MARQUE.nom} ne calcule pas cette échéance et ne prépare pas ce congé : faites-le établir par un professionnel (ADIL, avocat, commissaire de justice).`
+    : `Logement acheté déjà loué le ${jourFr(acquisition)} : le terme visé (${jourFr(terme)}) n’intervient pas plus de deux ans après l’acquisition. Dans ce cas, le congé pour reprise ne prend effet qu’à l’expiration d’une durée de deux ans à compter de la date d’acquisition (article 15 de la loi du 6 juillet 1989). ${MARQUE.nom} ne sait pas écrire cette date d’effet et ne prépare pas ce congé : faites-le établir par un professionnel (ADIL, avocat, commissaire de justice).`;
 }

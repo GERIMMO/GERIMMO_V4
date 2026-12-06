@@ -14,7 +14,7 @@ async function connecter(page: Page) {
   await sansSyntheseAlertes(page);
   await page.goto('/connexion');
   await page.locator('#email').fill('proprietaire@example.com');
-  await page.locator('#mot-de-passe').fill(process.env.E2E_MOT_DE_PASSE ?? 'Gerimmo-Demo-2026');
+  await page.locator('#mot-de-passe').fill(process.env.E2E_MOT_DE_PASSE ?? 'Thira-Demo-2026');
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
   await page.waitForURL(/\/(espaces|espace|agence)\//);
 }

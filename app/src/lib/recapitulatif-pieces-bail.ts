@@ -7,6 +7,7 @@ import { jourAParis, jourValide } from "@/lib/presentation-document";
 import type { QualificationDiagnostic } from "@/lib/qualification-diagnostics";
 import { baseEspace } from "@/lib/racine-espace";
 import { statutAttestationBail } from "@/lib/statut-attestation-bail";
+import { MARQUE } from "./marque";
 
 export type PieceRecapitulativeBail = {
   id: string;
@@ -128,14 +129,14 @@ export async function lireRecapitulatifPiecesBail(
   const noticeNonDemandee = !bienIndisponible && !estBienHabitation(bien!.type);
   ajouter("notice", "Résumé de la notice d’information", "signature", etatNotice.statut === "pret" && resumeNoticeAActualiser(notice)
     ? { statut: "a_completer", detail: "Actualisez le résumé : celui qui est rangé a été établi avec un ancien texte." }
-    : etatNotice.statut === "a_completer" && !notice && noticeNonDemandee ? { statut: "non_concerne", detail: "Bien déclaré hors habitation : Gerimmo ne le demande pas." }
+    : etatNotice.statut === "a_completer" && !notice && noticeNonDemandee ? { statut: "non_concerne", detail: `Bien déclaré hors habitation : ${MARQUE.nom} ne le demande pas.` }
     : etatNotice, `${baseBail}#annexes-attendues`);
   // Décision du 24/11/2026 (Q46) : la notice officielle, déposée par le bailleur. Sans elle, la signature électronique est
   // bloquée ; pour une signature sur papier, le bailleur l'annexe lui-même.
   const noticeDeposee = noticeDeposeeRetenue(liens.lignes.map(l => parId.get(l.document_id)).filter((d): d is Fichier => Boolean(d)));
   const etatNoticeDeposee = liensIncomplets ? INDISPONIBLE : fichier(noticeDeposee?.id ?? null, true);
   ajouter("notice-deposee", "Notice d’information officielle", "signature", etatNoticeDeposee.statut === "a_completer" && !noticeDeposee
-    ? noticeNonDemandee ? { statut: "non_concerne", detail: "Bien déclaré hors habitation : Gerimmo ne la demande pas." }
+    ? noticeNonDemandee ? { statut: "non_concerne", detail: `Bien déclaré hors habitation : ${MARQUE.nom} ne la demande pas.` }
     : { statut: "a_completer", detail: "À déposer : la signature électronique est bloquée sans elle. Sur papier, annexez-la au contrat." }
     : etatNoticeDeposee.statut === "pret" ? { statut: "pret", detail: "Déposée par vous ; jointe à la signature électronique. Sur papier, annexez-la au contrat." } : etatNoticeDeposee, `${baseBail}#notice-deposee`);
   ajouter("reglement", "Règlement de copropriété", "signature", bienIndisponible ? INDISPONIBLE

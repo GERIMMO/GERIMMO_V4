@@ -104,7 +104,7 @@ describe("routes des outils gratuits", () => {
     expect(accueil).toContain("Essayer nos outils gratuits");
     const vitrine = accueil.indexOf('aria-labelledby="outils-gratuits"');
     expect(vitrine).toBeGreaterThan(accueil.indexOf("</header>"));
-    expect(vitrine).toBeLessThan(accueil.indexOf("Ce que Gerimmo remplace"));
+    expect(vitrine).toBeLessThan(accueil.indexOf("Ce que Thira remplace"));
     expect(accueil).toContain("outilsPresentes()");
   });
 

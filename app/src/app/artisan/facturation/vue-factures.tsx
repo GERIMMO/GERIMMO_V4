@@ -8,6 +8,7 @@ import type { LigneAgenda } from "../acces";
 import { euros } from "../libelles";
 import { Erreur } from "../ui";
 import styles from "./facturation.module.css";
+import { MARQUE } from "@/lib/marque";
 
 /** Agrégation de présentation : mêmes soldes que le registre, une seule fois par facture.
  * Les déclarations des clients ne sont jamais ajoutées à celles de l’artisan. */
@@ -50,7 +51,7 @@ export function VueFactures({ data, erreur, clients, erreurClients, agenda, acti
   const vue = preparerVueFactures(data, clients, erreurClients);
   const peutDeclarer = activationModuleArtisan("reglements") && data.activation.reglements;
   return <div className="space-y-4">
-    <section className={styles.resume} aria-label="Suivi des factures Gerimmo">
+    <section className={styles.resume} aria-label={`Suivi des factures ${MARQUE.nom}`}>
       <div><p>À recevoir</p><strong>{erreurClients ? "Indisponible" : euros(vue.reste)}</strong><p>{vue.attendues} facture{vue.attendues > 1 ? "s" : ""} à recevoir</p></div>
       <div><p>En attente de validation</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantEnValidation)}</strong><p>{vue.enValidation} facture{vue.enValidation > 1 ? "s" : ""} à valider</p></div>
       <div><p>Annoncé réglé par vos clients, à vérifier</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantAVerifier)}</strong></div>

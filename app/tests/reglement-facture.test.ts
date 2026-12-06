@@ -138,11 +138,11 @@ describe("la lecture du formulaire", () => {
 describe("l'e-mail à l'artisan (réponse 4 de B.15 : automatique, après le succès)", () => {
   const base = { emetteur: "Cabinet Martin", numero: "F-2026-17", dateReglement: "2026-10-12", moyen: "cheque", lien: "https://exemple.fr/artisan/facturation" };
 
-  it("dit le règlement déclaré, la date et le moyen, et que Gerimmo ne paie rien", () => {
+  it("dit le règlement déclaré, la date et le moyen, et que Thira ne paie rien", () => {
     const m = messageFactureReglee({ ...base, partiel: false });
     expect(m.sujet).toBe("Votre client a déclaré le règlement de la facture n° F-2026-17");
     expect(m.html).toContain("Cabinet Martin a déclaré le règlement de votre facture n° F-2026-17, le 12/10/2026 par chèque.");
-    expect(m.html).toContain("Gerimmo n&#39;effectue aucun paiement");
+    expect(m.html).toContain("Thira n&#39;effectue aucun paiement");
     expect(m.html).toContain("https://exemple.fr/artisan/facturation");
     expect(m.html).not.toMatch(/€/);
     expect(m.html).not.toMatch(/IBAN|référence/i);

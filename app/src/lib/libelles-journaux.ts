@@ -1,6 +1,7 @@
 import { TACHES_SUIVIES } from "./missions";
 import { ACTIONS_SUPERVISION } from "./journal-supervision";
 import { GESTES_TRACE } from "./gestes-trace";
+import { MARQUE } from "./marque";
 
 const ACTIONS: Record<string, string> = {
   conservation_regle_modifiee: "Durée de conservation modifiée",
@@ -18,8 +19,8 @@ const ACTIONS: Record<string, string> = {
   conservation_gel_leve: "Suspension de la suppression des pièces d’un bail levée",
   prospect_opposition_enregistree: "Opposition d’un prospect enregistrée, fiche supprimée",
   purge_fichier: "Suppression définitive d’un fichier arrivé à échéance",
-  connexion: "Connexion à Gerimmo",
-  deconnexion: "Déconnexion de Gerimmo",
+  connexion: `Connexion à ${MARQUE.nom}`,
+  deconnexion: `Déconnexion de ${MARQUE.nom}`,
   // Les codes que l'application écrit sans libellé jusqu'au 24/09 : ils
   // tombaient sur le libellé de repli, qui ne disait pas ce qui s'était passé
   // (migrations `…rouvrir_detention`, `…s6_ecritures_fondation`,
@@ -258,7 +259,7 @@ export function libelleEvenement(evenement: string | null | undefined): string {
   if (!evenement) return "Événement du service";
   if (Object.hasOwn(EVENEMENTS, evenement)) return EVENEMENTS[evenement];
   const tache = evenement.match(/^tache_([^_]+)/)?.[1];
-  if (tache) return Object.hasOwn(TACHES, tache) ? TACHES[tache] : "Travail automatique de Gerimmo";
+  if (tache) return Object.hasOwn(TACHES, tache) ? TACHES[tache] : `Travail automatique de ${MARQUE.nom}`;
   if (/erreur|exception|echec/i.test(evenement)) return "Une action n’a pas pu être terminée";
   if (/connexion|auth|session|mfa/i.test(evenement)) return "Événement de connexion ou de sécurité";
   if (/stripe|paiement|abonnement/i.test(evenement)) return "Événement de paiement ou d’abonnement";

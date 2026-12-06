@@ -15,7 +15,7 @@ describe("Corrections de l’audit de la console de direction", () => {
   it("AUD-020 : l’accueil présente les canaux et le réglage des quittances au même endroit", () => {
     const accueil = source("agence/[orgId]/page.tsx");
     expect(accueil).toContain("<CanauxAccueilAgence");
-    expect(accueil).not.toContain("Gerimmo peut faire seul");
+    expect(accueil).not.toContain("Thira peut faire seul");
     expect(source("agence/[orgId]/layout.tsx")).toContain("<BandeauEnvoisHorsAccueil");
   });
 

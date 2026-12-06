@@ -119,7 +119,7 @@ beforeEach(() => {
     nature: "abonnement",
     cle: "retractation-abonnement-sub_1",
     passage_demande_le: null,
-    texte_declaration: "Je renonce à mon abonnement Gerimmo, formule Solo, souscrit le 1er octobre 2026 pour l'espace Espace fictif. Nom : Camille Exemple.",
+    texte_declaration: "Je renonce à mon abonnement Thira, formule Solo, souscrit le 1er octobre 2026 pour l'espace Espace fictif. Nom : Camille Exemple.",
     declaree_le: new Date(MAINTENANT).toISOString(),
     adresse_accuse: "titulaire@example.com",
     executee_le: null,
@@ -315,7 +315,7 @@ describe("R37 — renoncer au passage à l'annuel", () => {
       nature: "passage_annuel",
       cle: "retractation-passage-sub_1-1",
       passage_demande_le: il(1),
-      texte_declaration: "Je renonce au passage de mon abonnement Gerimmo à la formule annuelle, demandé le 23 octobre 2026, pour l'espace Espace fictif. Nom : Camille Exemple.",
+      texte_declaration: "Je renonce au passage de mon abonnement Thira à la formule annuelle, demandé le 23 octobre 2026, pour l'espace Espace fictif. Nom : Camille Exemple.",
     };
   });
 

@@ -19,6 +19,7 @@ import type { QualificationDiagnostic } from "@/lib/qualification-diagnostics";
 import { statutAttestationBail } from "@/lib/statut-attestation-bail";
 import { lireEcartDpe } from "@/lib/avertissement-dpe";
 import { AvertissementDpe } from "@/components/avertissement-dpe";
+import { MARQUE } from "@/lib/marque";
 
 type DocumentConnu = FichierPieceBail & PieceBail & { created_at: string; versions?: { id: string; purged_at: string | null }[] };
 const remplace = (document: DocumentConnu) => Boolean(document.versions?.length);
@@ -127,7 +128,7 @@ export async function DocumentsParcoursBail({ orgId, bailId, lotId, bienId, anne
         <article id="notice-deposee" className={styles.carte} data-ton={tonNoticeDeposee}>
           <div className={styles.carteEntete}><h4>Notice d’information officielle</h4><span className={styles.etat} data-ton={tonNoticeDeposee}>{docsBail.error ? "Indisponible" : carteNotice.etat}</span></div>
           <p className={styles.obligation}>{carteNotice.obligation}</p>
-          <p data-notice-officielle>Déposez ici le texte complet de la notice d’information, en PDF. Vous le trouverez sur le site officiel de l’administration (service-public.fr). Gerimmo ne fournit pas ce texte et ne vérifie pas le fichier déposé : assurez-vous qu’il s’agit bien de la version applicable à la date de signature.</p>
+          <p data-notice-officielle>Déposez ici le texte complet de la notice d’information, en PDF. Vous le trouverez sur le site officiel de l’administration (service-public.fr). {MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé : assurez-vous qu’il s’agit bien de la version applicable à la date de signature.</p>
           <p data-notice-version>Version à déposer pour un contrat conclu ou renouvelé depuis le 18 octobre 2026 : l’annexe de l’arrêté du 29 mai 2015 dans sa rédaction issue de l’arrêté du 9 octobre 2026. Une notice plus ancienne ne convient pas.</p>
           <p data-notice-effet>{carteNotice.effet}</p>
           {!docsBail.error && <div className={styles.actions}>{noticeDeposee && <ApercuPieceBail fichier={fichier(noticeDeposee.id)} titre="Notice d’information déposée" mime="application/pdf"/>}<FormulaireNoticeBail orgId={orgId} bailId={bailId} dejaDeposee={Boolean(noticeDeposee)}/></div>}
@@ -140,7 +141,7 @@ export async function DocumentsParcoursBail({ orgId, bailId, lotId, bienId, anne
         </article>
         <article className={styles.carte} data-ton={tonNotice}>
           <div className={styles.carteEntete}><h4>Résumé de la notice (document d’information)</h4><span className={styles.etat} data-ton={tonNotice}>{docsBail.error ? "Indisponible" : carteResume.etat}</span></div>
-          <p className={styles.obligation}>Préparé par Gerimmo · Joint pour information</p><p>Les droits et obligations du propriétaire et du locataire, résumés.</p><p data-notice-resume><strong>Gerimmo en prépare un résumé, pas le texte officiel.</strong> {carteResume.texte}</p>
+          <p className={styles.obligation}>Préparé par {MARQUE.nom} · Joint pour information</p><p>Les droits et obligations du propriétaire et du locataire, résumés.</p><p data-notice-resume><strong>{MARQUE.nom} en prépare un résumé, pas le texte officiel.</strong> {carteResume.texte}</p>
           {noticeAActualiser && <p data-notice-a-actualiser>Le résumé rangé a été établi avec un ancien texte, qui se disait à tort annexé au contrat et reçu par le locataire : actualisez-le avant de préparer la signature.</p>}
           {!docsBail.error && <div className={styles.actions}>{notice && <ApercuPieceBail fichier={fichier(notice.id)} titre="Résumé de la notice d’information" mime="application/pdf"/>}<BoutonGenererDocument orgId={orgId} code="notice" cibleId={bailId} cheminRetour={`${base}/baux/${bailId}`} libelle={notice ? "Actualiser le résumé" : "Générer le résumé"}/></div>}
         </article>
@@ -160,7 +161,7 @@ export async function DocumentsParcoursBail({ orgId, bailId, lotId, bienId, anne
     <details className={styles.details}>
       <summary><Building2 size={17} aria-hidden="true"/>Autres pièces selon le logement</summary>
       <div className={styles.conditions}>
-        <div><h4>Autorisation ou déclaration de mise en location</h4><p>Si l’adresse se situe dans un secteur soumis au permis de louer : joindre l’autorisation ou le récépissé demandé par la commune. Cette situation n’est pas encore renseignée dans Gerimmo.</p><FormulaireAnnexeBail orgId={orgId} bailId={bailId} titreInitial="Autorisation ou déclaration de mise en location"/></div>
+        <div><h4>Autorisation ou déclaration de mise en location</h4><p>Si l’adresse se situe dans un secteur soumis au permis de louer : joindre l’autorisation ou le récépissé demandé par la commune. Cette situation n’est pas encore renseignée dans {MARQUE.nom}.</p><FormulaireAnnexeBail orgId={orgId} bailId={bailId} titreInitial="Autorisation ou déclaration de mise en location"/></div>
         <div><h4>Convention Anah</h4><p>À joindre si le logement est conventionné avec l’Anah.</p><FormulaireAnnexeBail orgId={orgId} bailId={bailId} titreInitial="Convention Anah"/></div>
         <p className={styles.aide}>Une grille de vétusté convenue entre les parties peut aussi être jointe. <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2066" target="_blank" rel="noreferrer">Voir les pièces prévues selon votre situation</a>.</p>
       </div>

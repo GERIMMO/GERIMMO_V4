@@ -30,7 +30,7 @@ async function terminerInscriptionLocale(page: Page, email: string, motDePasse: 
  * Base API fictive locale seulement (SUPALOCAL_DB = …/gerimmo_ci_…_api) : les données du parcours y restent.
  */
 
-const MOT_DE_PASSE_DEMO = "Gerimmo-Demo-2026";
+const MOT_DE_PASSE_DEMO = "Thira-Demo-2026";
 const API_LOCALE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 
 async function connecter(page: Page, email: string) {
@@ -57,7 +57,7 @@ async function franchirLeSasMfa(page: Page) {
 
 test.use({ actionTimeout: 30000 });
 
-test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, solliciter par le carnet (resté privé, hors réseau)", async ({ browser }, info) => {
+test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter par le carnet (resté privé, hors réseau)", async ({ browser }, info) => {
   test.setTimeout(300_000);
   const url = process.env.SUPALOCAL_DB;
   test.skip(!url || !/^postgres(?:ql)?:\/\/[^@]*@127\.0\.0\.1:[0-9]{1,5}\/gerimmo_ci_[a-z_]+_api$/.test(url), "Base API fictive locale seulement");
@@ -65,7 +65,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
   await db.connect();
   // Chaque passage représente un nouveau propriétaire fictif : aucun compteur anti-abus n'est réinitialisé.
   const ORG=randomUUID(),ownerId=randomUUID(),ownerEmail=`proprietaire-${randomUUID()}@example.invalid`;
-  await db.query(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current) values('00000000-0000-0000-0000-000000000000',$1,'authenticated','authenticated',$2,extensions.crypt('Gerimmo-Demo-2026',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','','')`,[ownerId,ownerEmail]);
+  await db.query(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current) values('00000000-0000-0000-0000-000000000000',$1,'authenticated','authenticated',$2,extensions.crypt('Thira-Demo-2026',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','','')`,[ownerId,ownerEmail]);
   await db.query("insert into organizations(id,name,type,status) values($1,'Parc de Claire Moreau','proprietaire_direct','essai')",[ORG]);
   await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'proprietaire_direct')",[ownerId,ORG]);
   const marque = randomUUID().slice(0, 8);
@@ -195,7 +195,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
     await p.goto(`/espace/${ORG}/artisans`);
     await p.waitForLoadState("networkidle");
     const ligneArtisan = p.locator("li").filter({ hasText: raisonSociale });
-    await expect(ligneArtisan).toContainText("Inscrit, en attente de validation par Gerimmo");
+    await expect(ligneArtisan).toContainText("Inscrit, en attente de validation par Thira");
     await expect(ligneArtisan).toContainText("0611223344");
     await p.goto(`/espace/${ORG}/incidents?sel=${incident}`);
     await p.getByLabel("Quel artisan ? *").selectOption("plomberie");
@@ -204,7 +204,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
     await expect(p.getByRole("link", { name: "Inviter un artisan" })).toHaveAttribute("href", `/espace/${ORG}/artisans#inviter-un-artisan`);
     await expect(p.getByRole("button", { name: "Chercher un artisan" })).toBeDisabled();
     // Seconde relecture du 15/10 : la fiche dit pourquoi l'artisan du carnet n'est pas proposé pour ce bien.
-    const pourquoi = p.locator("li").filter({ hasText: raisonSociale }).filter({ hasText: "inscription pas validée par Gerimmo" });
+    const pourquoi = p.locator("li").filter({ hasText: raisonSociale }).filter({ hasText: "inscription pas validée par Thira" });
     await expect(p.getByText("Dans votre carnet, ne peuvent pas être sollicités pour ce bien :")).toBeVisible();
     await expect(pourquoi).toBeVisible();
     await p.screenshot({ path: info.outputPath("4-proprietaire-avant-validation.png"), fullPage: true });

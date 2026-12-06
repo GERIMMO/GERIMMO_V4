@@ -203,7 +203,7 @@ describe.skipIf(!url)("factures conservées dix ans (avec base)", () => {
       ancienne_duree_mois: 72, nouvelle_duree_mois: 120, actif: true,
     });
     // Les quatre champs que l'écran /admin/conservation affiche sont là, et le motif dit d'où vient le changement.
-    expect(String(ligne.details.motif)).toMatch(/^Mise à jour de Gerimmo du 24\/11\/2026, sans intervention d'une personne : factures d'abonnement conservées dix ans/);
+    expect(String(ligne.details.motif)).toMatch(/^Mise à jour de Thira du 24\/11\/2026, sans intervention d'une personne : factures d'abonnement conservées dix ans/);
     expect(String(ligne.details.motif)).toContain("article 36 de la loi n° 2026-534");
     // Rejouée, la migration ne récrit rien.
     await db.query(MIGRATION);

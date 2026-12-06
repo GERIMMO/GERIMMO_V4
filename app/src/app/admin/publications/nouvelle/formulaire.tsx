@@ -4,6 +4,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Label } from "@/components/ui/label";
 import { creerArticleIA, creerArticleVierge, type EtatNouvelArticle } from "./actions";
+import { MARQUE } from "@/lib/marque";
 
 /** L'équivalent manuel (interrupteur IA, 22/11/2026) : un brouillon vide, à écrire dans l'éditeur. Aucun appel à l'IA. */
 export function FormulaireArticleVierge() {
@@ -30,7 +31,7 @@ export function FormulaireNouvelArticle() {
       <div className="space-y-1.5">
         <Label htmlFor="sujet" className="libelle-champ">Sujet</Label>
         <textarea id="sujet" name="sujet" rows={3} required defaultValue={etat.valeurs?.sujet}
-          placeholder="Expliquer comment Gerimmo simplifie le suivi d’un incident locatif."
+          placeholder={`Expliquer comment ${MARQUE.nom} simplifie le suivi d’un incident locatif.`}
           className="w-full rounded-[var(--rayon-champ)] border border-[var(--filet-champ)] bg-[var(--carte)] p-3 text-sm" />
       </div>
       <div className="space-y-1.5">
@@ -39,13 +40,13 @@ export function FormulaireNouvelArticle() {
           className="w-full rounded-[var(--rayon-champ)] border border-[var(--filet-champ)] bg-[var(--carte)] p-3 text-sm" />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="faits" className="libelle-champ">Faits que Gerimmo peut affirmer</Label>
+        <Label htmlFor="faits" className="libelle-champ">Faits que {MARQUE.nom} peut affirmer</Label>
         <textarea id="faits" name="faits" rows={8} required defaultValue={etat.valeurs?.faits}
-          placeholder="Listez les fonctionnalités réellement disponibles et les informations vérifiées. Gerimmo n’ajoutera aucun fait de lui-même."
+          placeholder={`Listez les fonctionnalités réellement disponibles et les informations vérifiées. ${MARQUE.nom} n’ajoutera aucun fait de lui-même.`}
           className="w-full rounded-[var(--rayon-champ)] border border-[var(--filet-champ)] bg-[var(--carte)] p-3 text-sm leading-relaxed" />
         <p className="text-[12px] text-[var(--texte-secondaire)]">Ces faits sont la seule matière autorisée. Le brouillon devra ensuite être relu avant sa parution.</p>
       </div>
-      <BoutonEnvoi>Créer le brouillon avec Gerimmo</BoutonEnvoi>
+      <BoutonEnvoi>Créer le brouillon avec {MARQUE.nom}</BoutonEnvoi>
       {etat.erreur && <p role="alert" className="text-sm text-[var(--destructive)]">{etat.erreur}</p>}
     </form>
   );

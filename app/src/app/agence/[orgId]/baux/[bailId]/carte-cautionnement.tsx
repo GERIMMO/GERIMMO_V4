@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { CERTIFICATION_SANS_GARANTIE_CUMULEE, DECLARATION_ETUDIANT_NON_BOURSIER } from "@/lib/textes-signature-actes";
+import { MARQUE } from "@/lib/marque";
 
 // Génération de l'acte de cautionnement : un acte par garant du bail, avec
 // les choix du geste (forme solidaire ou simple, plafond garanti en euros).
@@ -33,11 +34,11 @@ export function CarteCautionnement({
       <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-caution-societe>
         <strong>Bailleur en société (SCI non familiale, autre personne morale) :</strong> la loi ne lui permet de
         demander la caution d’une personne que si le logement est loué à un étudiant qui ne bénéficie pas d’une
-        bourse de l’enseignement supérieur. Hors de ce cas, Gerimmo ne prépare pas l’acte. Une SCI familiale
+        bourse de l’enseignement supérieur. Hors de ce cas, {MARQUE.nom} ne prépare pas l’acte. Une SCI familiale
         (constituée entre parents et alliés jusqu’au quatrième degré) n’est pas concernée.
       </p>
       <p className="text-xs text-muted-foreground" data-rappel-caution-colocation>
-        Bail à plusieurs locataires : l’acte nomme le locataire pour lequel la caution s’engage. Gerimmo ne le
+        Bail à plusieurs locataires : l’acte nomme le locataire pour lequel la caution s’engage. {MARQUE.nom} ne le
         prépare pas tant que le garant n’est pas rattaché à l’un d’eux (personnes du bail).
       </p>
       <div className="divide-y divide-border">

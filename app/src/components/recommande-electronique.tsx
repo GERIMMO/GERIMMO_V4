@@ -6,6 +6,7 @@ import { ETATS_RECOMMANDE, type RecommandePrepare } from "@/lib/recommandes";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
 import { eur } from "@/lib/ged";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+import { MARQUE } from "@/lib/marque";
 
 export function RecommandeElectronique({orgId,bailId,delai,idExistant,libelle="Préparer l’envoi AR24"}:{orgId:string;bailId:string;delai:number;idExistant?:string;libelle?:string}) {
  const [courrier,setCourrier]=useState<RecommandePrepare|null>(null);
@@ -44,7 +45,7 @@ function FicheRecommande({orgId,courrierInitial,onRepreparer}:{orgId:string;cour
    {peutEnvoyer?<>
     <input type="hidden" name="empreinte" value={courrier.empreinte}/><input type="hidden" name="email" value={courrier.destinataire.email}/><input type="hidden" name="tarif" value={courrier.tarif_ttc_centimes}/>
     <label htmlFor={`${uid}-confirmation`} className="flex items-start gap-2 text-sm"><input id={`${uid}-confirmation`} type="checkbox" name="confirme" value="oui" required className="mt-1"/>Je confirme que ce solde reste non reçu. J’ai relu le courrier et son destinataire ; j’accepte le coût de {eur(courrier.tarif_ttc_centimes/100)} TTC.</label>
-    <label htmlFor={`${uid}-otp`} className="block text-sm font-medium">Code d’authentification AR24<input id={`${uid}-otp`} type="password" name="otp" autoComplete="one-time-code" required maxLength={128} className="mt-1 block w-full rounded-lg border border-border p-2" aria-describedby={`${uid}-code-aide`}/></label><p id={`${uid}-code-aide`} className="text-sm text-muted-foreground">Utilisez le code de votre identité d’expéditeur AR24. Il n’est pas conservé par Gerimmo.</p>
+    <label htmlFor={`${uid}-otp`} className="block text-sm font-medium">Code d’authentification AR24<input id={`${uid}-otp`} type="password" name="otp" autoComplete="one-time-code" required maxLength={128} className="mt-1 block w-full rounded-lg border border-border p-2" aria-describedby={`${uid}-code-aide`}/></label><p id={`${uid}-code-aide`} className="text-sm text-muted-foreground">Utilisez le code de votre identité d’expéditeur AR24. Il n’est pas conservé par {MARQUE.nom}.</p>
     <div className="flex flex-wrap gap-2"><BoutonEnvoi enCours={enCours} enCoursTexte="Envoi en cours…">{`Confirmer l’envoi · ${eur(courrier.tarif_ttc_centimes/100)}`}</BoutonEnvoi><button type="button" className="btn-secondaire" disabled={enCours} onClick={()=>onRepreparer()}>Actualiser la préparation</button></div>
    </>:<BoutonEnvoi variant="outline" enCours={enCours} enCoursTexte="Actualisation…">Actualiser le suivi</BoutonEnvoi>}
   </form>

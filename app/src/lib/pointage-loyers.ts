@@ -9,6 +9,7 @@
 //   2. tout le reste est montré, expliqué, et laissé décoché ;
 //   3. une ligne déjà enregistrée ne se propose pas deux fois (clé de la ligne, puis même bail, même jour, même montant).
 import { normaliserTexte, type LigneReleve } from "./releve-bancaire";
+import { MARQUE } from "./marque";
 
 /** Un loyer qui reste à recevoir (une ligne de `rappels_loyers_proprietaire`). */
 export type AppelOuvert = {
@@ -152,7 +153,7 @@ export function rapprocher(entree: {
       "deja",
       bail
         ? `Un règlement du même montant est déjà enregistré à cette date pour ${bail.locataire ?? "ce locataire"} (${bail.lotNom}).`
-        : "Un règlement du même montant est déjà enregistré à cette date dans Gerimmo.",
+        : `Un règlement du même montant est déjà enregistré à cette date dans ${MARQUE.nom}.`,
     );
   }
 

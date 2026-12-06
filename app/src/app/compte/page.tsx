@@ -18,10 +18,11 @@ import {
   lireMarqueLocataire,
   LIEN_CONFIDENTIALITE,
 } from "./bandeau-compte";
+import { MARQUE } from "@/lib/marque";
 
 export async function generateMetadata(): Promise<Metadata> {
   const marque = await lireMarqueLocataire();
-  return { title: marque ? `Sécurité du compte — ${nomMarque(marque)}` : "Sécurité du compte — Gerimmo" };
+  return { title: marque ? `Sécurité du compte — ${nomMarque(marque)}` : `Sécurité du compte — ${MARQUE.nom}` };
 }
 
 /**

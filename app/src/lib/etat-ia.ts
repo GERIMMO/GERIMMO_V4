@@ -14,6 +14,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { paiementsInterdits } from "./verrou-pilote";
+import { MARQUE } from "./marque";
 
 export type EtatIA = "active" | "desactivee" | "non_connectee";
 
@@ -76,7 +77,7 @@ export const iaUtilisable = (etat: EtatIA): boolean => etat === "active";
 
 /** Les dix fonctions qui utilisent l'IA et ce qui les remplace quand elle est coupée (affiché dans les paramètres). */
 export const EQUIVALENTS_MANUELS_IA: { fonction: string; pour: string; manuel: string }[] = [
-  { fonction: "Assistant « Demander à Gerimmo »", pour: "Propriétaire, locataire", manuel: "Les liens d’aide, la foire aux questions et la messagerie prennent sa place." },
+  { fonction: `Assistant « Demander à ${MARQUE.nom} »`, pour: "Propriétaire, locataire", manuel: "Les liens d’aide, la foire aux questions et la messagerie prennent sa place." },
   { fonction: "Lecture assistée d’une facture", pour: "Propriétaire", manuel: "Les montants et la période se saisissent dans le même formulaire." },
   { fonction: "Lecture d’une photo de compteur", pour: "Locataire", manuel: "L’index se saisit à la main." },
   { fonction: "Proposition de devis", pour: "Artisan", manuel: "Un devis vierge, ou les prestations du catalogue de références." },

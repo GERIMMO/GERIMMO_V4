@@ -8,6 +8,7 @@ import { AdresseOuverture } from "@/components/adresse-ouverture";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { dureeEssai } from "@/lib/tarifs";
+import { MARQUE } from "@/lib/marque";
 
 export function FormulaireOuverture({
   prefill,
@@ -85,7 +86,7 @@ export function FormulaireOuverture({
         />
         <p className="text-xs text-muted-foreground">
           Cette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S&apos;il a déjà un
-          compte Gerimmo (autre agence, ou espace locataire), c&apos;est
+          compte {MARQUE.nom} (autre agence, ou espace locataire), c&apos;est
           celui-là qui est rattaché — on n&apos;en crée pas un second.
         </p>
       </div>
@@ -101,7 +102,7 @@ export function FormulaireOuverture({
             onChange={(e) => setActive(e.target.checked)}
             className="size-5 shrink-0 accent-[var(--encre)]"
           />
-          Contrat déjà signé — activer les accès Gerimmo
+          Contrat déjà signé — activer les accès {MARQUE.nom}
         </label>
         {!active && (
           <div className="space-y-2">

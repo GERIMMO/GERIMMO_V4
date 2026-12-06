@@ -185,7 +185,7 @@ describe("S21 — « Fait à …, le » d'un état des lieux : la date du consta
     typeOrganisation: "proprietaire_direct", f: new Fusion(), ...sur,
   });
 
-  it("enregistré et signé dans Gerimmo le 23/11/2026, l'état des lieux du 01/09/2023 reste daté du 01/09/2023", () => {
+  it("enregistré et signé dans Thira le 23/11/2026, l'état des lieux du 01/09/2023 reste daté du 01/09/2023", () => {
     const texte = texteDe(construireEdl(donnees({ signeLe: "2026-11-23T09:30:00+00:00" })).html);
     expect(texte).toContain("Fait à Lyon, le 01/09/2023, en autant d'exemplaires que de parties.");
     expect(texte).not.toContain("23/11/2026");

@@ -28,6 +28,7 @@ import {
   type RegimeTva,
 } from "@/lib/tarifs";
 import { useBaseEspace, useRacineEspace } from "@/components/racine-espace-contexte";
+import { MARQUE } from "@/lib/marque";
 
 export function DetailMontants({ offre, regime, indicatif = false }: { offre: Offre; regime: RegimeTva | null; indicatif?: boolean }) {
   const m = montantsOffre(offre, regime);
@@ -253,11 +254,11 @@ export function FormulaireSouscription({
       <div className={styles.indisponible} role="status">
         <MessageCircle size={20} aria-hidden="true" />
         <p>{motifIndisponible}</p>
-        <Link href={`/assistance?ecran=${encodeURIComponent(`${racine}/[dossier]/abonnement`)}&action=lien&retour=${encodeURIComponent(`${base}/abonnement`)}`}>Contacter Gerimmo</Link>
+        <Link href={`/assistance?ecran=${encodeURIComponent(`${racine}/[dossier]/abonnement`)}&action=lien&retour=${encodeURIComponent(`${base}/abonnement`)}`}>Contacter {MARQUE.nom}</Link>
       </div>
       {unites > 0 ? <div className="loc-carte space-y-3">
         <h3 className="font-semibold">Tarifs à titre d’information</h3>
-        <p className="text-sm">Abonnement Gerimmo · {unites} bien{unites > 1 ? "s" : ""} en gestion dans cet espace, en nom propre ou en SCI.</p>
+        <p className="text-sm">Abonnement {MARQUE.nom} · {unites} bien{unites > 1 ? "s" : ""} en gestion dans cet espace, en nom propre ou en SCI.</p>
         <dl className="grid gap-4 sm:grid-cols-2">
           {(["mensuel", "annuel"] as const).map(periode => <div key={periode}>
             <dt className="text-sm text-muted-foreground">{periode === "mensuel" ? "Mensuel" : "Annuel"}</dt>
@@ -393,7 +394,7 @@ export function FormulaireSouscription({
         <div className={estAgence ? "mesure-lecture text-sm text-muted-foreground" : styles.indisponible}>
           <MessageCircle size={20} aria-hidden="true" />
           <p>{motifIndisponible}</p>
-          {!estAgence && <Link href={`/assistance?ecran=${encodeURIComponent(`${racine}/[dossier]/abonnement`)}&action=lien&retour=${encodeURIComponent(`${base}/abonnement`)}`}>Contacter Gerimmo</Link>}
+          {!estAgence && <Link href={`/assistance?ecran=${encodeURIComponent(`${racine}/[dossier]/abonnement`)}&action=lien&retour=${encodeURIComponent(`${base}/abonnement`)}`}>Contacter {MARQUE.nom}</Link>}
         </div>
       ) : (
         <>

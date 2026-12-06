@@ -42,7 +42,7 @@ for (const largeur of [390, 1440]) {
       await expect(section.getByRole("heading", { name: "Vous gérez des biens pour des mandants ?" })).toBeVisible();
       await section.getByRole("link", { name: BOUTON }).click();
       await expect(page).toHaveURL(/\/agences$/);
-      await expect(page.getByRole("heading", { level: 1, name: "Gerimmo pour les agences arrive." })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Thira pour les agences arrive." })).toBeVisible();
       await expect(page.getByRole("button", { name: BOUTON })).toBeEnabled();
       expect(await debordementHorizontal(page)).toBe(0);
 

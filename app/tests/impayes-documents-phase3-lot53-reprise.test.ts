@@ -129,11 +129,11 @@ describe("W33 — le solde est la dernière rangée du tableau, insécable avec 
 describe("W34 — la consigne d'envoi du PDF est visible sous son bouton, hors du réglage replié du délai", () => {
   const source = readFileSync(join(__dirname, "../src/components/rappels-loyers-interactifs.tsx"), "utf8");
   const preparation = source.slice(source.indexOf("function PreparationRecommande("), source.indexOf("\n}\n", source.indexOf("function PreparationRecommande(")));
-  const CONSIGNE = "Ce PDF n’est pas envoyé par Gerimmo : à notifier avec preuve de réception.";
+  const CONSIGNE = "Ce PDF n’est pas envoyé par Thira : à notifier avec preuve de réception.";
   it("elle parle du seul PDF et suit le bouton « Générer le recommandé en PDF »", () => {
     expect(preparation.indexOf(CONSIGNE)).toBeGreaterThan(preparation.indexOf("Générer le recommandé en PDF"));
   });
-  it("elle n'est plus dans le <details> « Délai de règlement », qui sert aussi au recommandé AR24 envoyé par Gerimmo", () => {
+  it("elle n'est plus dans le <details> « Délai de règlement », qui sert aussi au recommandé AR24 envoyé par Thira", () => {
     const replie = preparation.slice(preparation.indexOf("<details>"), preparation.indexOf("</details>"));
     expect(replie).toContain("Délai de règlement");
     expect(replie).not.toMatch(/notifier|n’envoie pas/);

@@ -5,6 +5,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { reglerIAActive } from "@/app/actions/plafond-ia";
 import { EQUIVALENTS_MANUELS_IA, type EtatIA } from "@/lib/etat-ia";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * Interrupteur IA (mission palier 1, 22/11/2026) : un seul geste pour couper toute l'IA, le reste de Gerimmo
@@ -25,7 +26,7 @@ export function InterrupteurIA({ active, etat, motif = null }: { active: boolean
       ) : active ? (
         <p className="text-sm">
           Les fonctions assistées sont proposées dans les espaces. Vous pouvez les couper d’un geste : tout le reste de
-          Gerimmo continue de fonctionner, et chaque écran propose alors la saisie manuelle.
+          {MARQUE.nom} continue de fonctionner, et chaque écran propose alors la saisie manuelle.
         </p>
       ) : (
         <p className="text-sm">
@@ -61,7 +62,7 @@ export function InterrupteurIA({ active, etat, motif = null }: { active: boolean
       <p className="text-sm text-[var(--texte-secondaire)]">
         La limite quotidienne des appels reste réglable dans{" "}
         <Link className="lien-discret" href="/admin/relais#limite-ia">Relais en mon absence</Link>. Une seule chose échappe
-        à ce réglage : l’atelier de corrections lancé directement depuis GitHub, hors de Gerimmo. Il se coupe dans les
+        à ce réglage : l’atelier de corrections lancé directement depuis GitHub, hors de {MARQUE.nom}. Il se coupe dans les
         réglages du dépôt GitHub (variable <code>GERIMMO_CODEX_ENABLED</code>).
       </p>
     </section>

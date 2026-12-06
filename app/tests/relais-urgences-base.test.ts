@@ -482,7 +482,7 @@ describe.skipIf(!DB_URL)("D46-B — e-mail immédiat des urgences : le serveur s
     const r = await envoyerUrgencesRelais({ db: clientDuTraitement(), adresses: un, site: "https://gerimmo.test" });
     expect(r.envois).toEqual([{ urgences: 2, destinataires: 1, envoyes: 1, reprise: false, statut: "envoye" }]);
     expect(fournisseur.acceptes).toHaveLength(7);
-    expect(fournisseur.acceptes[6].subject).toBe("Gerimmo — 2 urgences du relais");
+    expect(fournisseur.acceptes[6].subject).toBe("Thira — 2 urgences du relais");
   });
 
   it("service muet puis revenu : l'envoi est repris sous les mêmes clés, sans second message", async () => {

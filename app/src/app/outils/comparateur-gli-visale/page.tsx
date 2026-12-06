@@ -2,9 +2,10 @@ import { CoquilleOutil } from "@/components/outils/coquille-outil";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { DATE_VERIFICATION_SITUATIONS_VISALE, DATE_VERIFICATION_VISALE, SOURCE_SERVICE_PUBLIC_VISALE, SOURCE_SITUATIONS_VISALE } from "@/lib/outils/gli-visale";
 import { ComparateurGliVisale } from "./comparateur";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Comparateur GLI / Visale — Outil gratuit Gerimmo",
+  titre: `Comparateur GLI / Visale — Outil gratuit ${MARQUE.nom}`,
   description:
     "Votre locataire est-il éligible à la garantie Visale (plafonds 2026 par zone, conditions d'âge et de situation) ? Combien coûte une assurance loyers impayés, avant et après impôt ? Gratuit, sans compte.",
   chemin: "/outils/comparateur-gli-visale",

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { codeTotpValide, destinationApresMfa } from '@/lib/mfa';
+import { MARQUE } from "../../lib/marque";
 
 type Facteur = { id: string; friendly_name?: string };
 type Inscription = { id: string; qr: string; secret: string };
@@ -45,11 +46,11 @@ export function FormulaireMfa({ suite }: { suite: string }) {
       // après le clic explicite de l'utilisateur, jamais un facteur actif.
       const liste = await client.auth.mfa.listFactors();
       if (liste.error) { setErreur('Impossible de vérifier les configurations en attente. Rechargez la page.'); return; }
-      for (const f of liste.data.all.filter(f => f.factor_type === 'totp' && f.status === 'unverified' && f.friendly_name?.startsWith('Application Gerimmo '))) {
+      for (const f of liste.data.all.filter(f => f.factor_type === 'totp' && f.status === 'unverified' && f.friendly_name?.startsWith(`Application ${MARQUE.nom} `))) {
         const annulation = await client.auth.mfa.unenroll({ factorId: f.id });
         if (annulation.error) { setErreur('La configuration précédente n’a pas pu être remplacée. Rechargez la page.'); return; }
       }
-      const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Application Gerimmo ${new Date().toISOString().slice(0, 19)}` });
+      const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Application ${MARQUE.nom} ${new Date().toISOString().slice(0, 19)}` });
       if (error) { setErreur('Le service de protection est indisponible. Réessayez dans quelques instants.'); return; }
       setInscription({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret }); setFacteurId(data.id); setCode('');
     } catch { setErreur('Connexion interrompue. Rechargez la page avant de recommencer.'); }
@@ -90,7 +91,7 @@ export function FormulaireMfa({ suite }: { suite: string }) {
       <Button onClick={() => window.location.assign(destinationApresMfa(suite))}>Continuer vers mes espaces</Button>
     </> : <>
       {inscription ? <>
-        <h2 className="text-lg font-semibold">Ajoutez Gerimmo à votre application</h2>
+        <h2 className="text-lg font-semibold">Ajoutez {MARQUE.nom} à votre application</h2>
         <p className="text-sm">Scannez ce QR code avec une application d’authentification, puis saisissez son code à six chiffres.</p>
         {/* QR fourni par Supabase Auth : rendu comme image, jamais comme HTML. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

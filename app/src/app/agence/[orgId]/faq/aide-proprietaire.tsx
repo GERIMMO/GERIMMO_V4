@@ -8,6 +8,7 @@ import { EnteteReglages } from "../profil/famille-reglages";
 import { LIBELLES_LIEN_AIDE, QUESTIONS, THEMES_AIDE as THEMES } from "./questions";
 import styles from "./aide.module.css";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
+import { MARQUE } from "@/lib/marque";
 
 export function AideProprietaire({ orgId, assistance }: { orgId: string; assistance: string }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
@@ -18,10 +19,10 @@ export function AideProprietaire({ orgId, assistance }: { orgId: string; assista
   const questions = QUESTIONS.filter((q) => (theme === "Tout" || q.theme === theme) && correspond(recherche, q.question, q.reponse, q.theme));
   const reinitialiser = () => { setRecherche(""); setTheme("Tout"); };
   return <div className={styles.introduction}>
-    <EnteteReglages rubrique="aide" titre="Aide">Les réponses à vos questions et vos échanges avec Gerimmo, au même endroit.</EnteteReglages>
+    <EnteteReglages rubrique="aide" titre="Aide">Les réponses à vos questions et vos échanges avec {MARQUE.nom}, au même endroit.</EnteteReglages>
     <nav className={styles.raccourcis} aria-label="Sections de l’aide">
       <Link href="#questions-titre"><BookOpen size={17} aria-hidden="true" />Questions fréquentes</Link>
-      <Link href={assistance}><MessageCircle size={17} aria-hidden="true" />Contacter Gerimmo</Link>
+      <Link href={assistance}><MessageCircle size={17} aria-hidden="true" />Contacter {MARQUE.nom}</Link>
       <Link href="#mes-demandes"><Inbox size={17} aria-hidden="true" />Mes demandes</Link>
       <Link href="#idees"><Lightbulb size={17} aria-hidden="true" />Les idées</Link>
       {/* Audit palier 1 du 22/11/2026 (P1-19) : la page des règles existe pour le bailleur depuis le 20/11, mais aucun

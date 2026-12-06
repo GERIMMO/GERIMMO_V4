@@ -74,7 +74,7 @@ describe("LMNP : enregistrer le décompte des jours", () => {
     // Messages techniques de la base, dont le droit retiré par le retour arrière joué avant la remise du code (relecture du 30/11).
     for (const technique of ['new row violates row-level security policy for table "lmnp_conventions_jours"', "permission denied for function enregistrer_convention_jours_lmnp", "canceling statement due to statement timeout"]) {
       banc.erreur = technique;
-      expect((await enregistrer("360")).erreur, technique).toBe("Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.");
+      expect((await enregistrer("360")).erreur, technique).toBe("Thira n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.");
     }
     expect(banc.revalidations).toEqual([]);
   });

@@ -19,13 +19,14 @@ import { AcceptationConditionsArtisans } from "./acceptation-conditions-artisans
 import { conditionsArtisansAAccepter } from "@/lib/conditions-acceptation-serveur";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
+import { MARQUE } from "@/lib/marque";
 
 // Un seul suffixe pour tout l'espace (audit du 13/10, DES-B-07) : les pages ne
 // donnent que le nom de l'écran, le gabarit y ajoute « — Gerimmo ». Il ne
 // s'applique pas à la page du même segment (app/artisan/page.tsx), qui porte
 // donc son suffixe en toutes lettres ; le titre par défaut sert aux écrans qui
 // n'en déclarent pas.
-export const metadata = { title: { default: "Espace artisan — Gerimmo", template: "%s — Gerimmo" } };
+export const metadata = { title: { default: `Espace artisan — ${MARQUE.nom}`, template: `%s — ${MARQUE.nom}` } };
 
 /**
  * Coquille du portail artisan.
@@ -59,7 +60,7 @@ export default async function LayoutArtisan({
         <header className="artisan-bandeau bandeau-appli">
           <div className="mx-auto flex w-full max-w-[960px] items-center justify-between gap-3 px-4 py-2.5">
             {/* La tuile bleu nuit est celle de la feuille de style (`tuile`), la même sur tous les fonds clairs (D28 A). */}
-            <Link href="/" aria-label="Accueil de Gerimmo" className="flex min-h-11 min-w-0 items-center rounded-xl">
+            <Link href="/" aria-label={`Accueil de ${MARQUE.nom}`} className="flex min-h-11 min-w-0 items-center rounded-xl">
               <MarqueGerimmo surEncre tuile />
             </Link>
             <Link
@@ -191,7 +192,7 @@ export default async function LayoutArtisan({
           </header>
           {enAttente && (
             <p role="status" className={styles.pending}>
-              Inscription en cours de validation par Gerimmo. Retrouvez vos pièces
+              Inscription en cours de validation par {MARQUE.nom}. Retrouvez vos pièces
               déposées et les justificatifs encore attendus dans « Mes attestations ».
               Vous pourrez recevoir de nouvelles demandes après validation.
             </p>

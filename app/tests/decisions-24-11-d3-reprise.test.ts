@@ -188,8 +188,8 @@ describe("M4 — la notice n'est exigée que pour un bien d'habitation", () => {
       effet: "Sans elle, l’envoi du bail en signature électronique est bloqué. Pour une signature sur papier, annexez-la vous-même au contrat." });
     expect(carteNoticeDeposee(true, true)).toMatchObject({ etat: "Déposée", ton: "ok", obligation: "Obligatoire · Annexée au bail" });
     const hors = carteNoticeDeposee(false, false);
-    expect(hors).toEqual({ etat: "Non demandée", ton: undefined, obligation: "Bien déclaré hors habitation · Non demandée par Gerimmo",
-      effet: "Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Gerimmo ne bloque pas la signature électronique sans la notice. Si vous la déposez, elle sera jointe au dossier." });
+    expect(hors).toEqual({ etat: "Non demandée", ton: undefined, obligation: "Bien déclaré hors habitation · Non demandée par Thira",
+      effet: "Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Thira ne bloque pas la signature électronique sans la notice. Si vous la déposez, elle sera jointe au dossier." });
     expect(Object.values(hors).join(" ")).not.toMatch(/obligatoire|bloqué\b|conforme|article/i);
     expect(carteNoticeDeposee(false, true)).toMatchObject({ etat: "Déposée", ton: "ok" });
     const parcours = source("src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx");
@@ -202,7 +202,7 @@ describe("M4 — la notice n'est exigée que pour un bien d'habitation", () => {
     expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain("(!bienDuLot || estBienHabitation(bienDuLot.type)) && <p className=\"text-sm\" data-rappel-notice-papier>");
     const recap = source("src/lib/recapitulatif-pieces-bail.ts");
     expect(recap).toContain("const noticeNonDemandee = !bienIndisponible && !estBienHabitation(bien!.type);");
-    expect(recap).toContain('{ statut: "non_concerne", detail: "Bien déclaré hors habitation : Gerimmo ne la demande pas." }');
+    expect(recap).toContain('{ statut: "non_concerne", detail: "Bien déclaré hors habitation : Thira ne la demande pas." }');
   });
 });
 
@@ -228,9 +228,9 @@ describe("M5 — l'avertissement « plusieurs DPE » dit ce que fait réellement
     const e = ecartDpe([dpe("a", "E", "2025-03-04", "2025-03-06"), dpe("b", "G", "2025-03-04", "2025-03-08")]);
     expect(e?.aLaMemeDate.map((d) => d.id).sort()).toEqual(["a", "b"]);
     const p = phrasesEcartDpe(e!);
-    expect(p.retenu).toBe("2 diagnostics en vigueur pour ce logement portent la même date d’établissement, le 04/03/2025 (classe G, classe E) : Gerimmo ne peut pas dire lequel est retenu, l’un ou l’autre peut être lu.");
+    expect(p.retenu).toBe("2 diagnostics en vigueur pour ce logement portent la même date d’établissement, le 04/03/2025 (classe G, classe E) : Thira ne peut pas dire lequel est retenu, l’un ou l’autre peut être lu.");
     expect(p.plusRecent).toBe("Aucun diagnostic enregistré ne porte une date d’établissement plus récente.");
-    expect(`${p.retenu} ${p.plusRecent}`).not.toMatch(/Gerimmo retient|C’est aussi le plus récent/);
+    expect(`${p.retenu} ${p.plusRecent}`).not.toMatch(/Thira retient|C’est aussi le plus récent/);
     // Sur les écrans du bail et de la révision, la phrase « Sa classe… » ne s'affiche pas : aucune classe n'est désignée.
     const bail = texteDe(renderToStaticMarkup(createElement(AvertissementDpe, { ecart: e, usage: "Sa classe est celle que le contrat imprime." })));
     expect(bail).toContain("l’un ou l’autre peut être lu.");
@@ -243,14 +243,14 @@ describe("M5 — l'avertissement « plusieurs DPE » dit ce que fait réellement
   it("dates différentes : les phrases d'avant ne changent pas", () => {
     const e = ecartDpe([dpe("a", "E", "2022-01-10", "2022-01-12"), dpe("b", null, "2025-03-04", "2025-03-06")]);
     expect(e?.aLaMemeDate.map((d) => d.id)).toEqual(["b"]);
-    expect(phrasesEcartDpe(e!).retenu).toBe("Gerimmo retient aujourd’hui le diagnostic établi le 04/03/2025 (classe non renseignée) : c’est le plus récent des diagnostics en vigueur pour ce logement.");
+    expect(phrasesEcartDpe(e!).retenu).toBe("Thira retient aujourd’hui le diagnostic établi le 04/03/2025 (classe non renseignée) : c’est le plus récent des diagnostics en vigueur pour ce logement.");
     const html = texteDe(renderToStaticMarkup(createElement(AvertissementDpe, { ecart: e, usage: "Sa classe est celle que le contrat imprime." })));
     expect(html).toContain("pour ce logement. Sa classe est celle que le contrat imprime.");
   });
 });
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-describe("M6 — le résumé de Gerimmo ne porte plus une référence « NOTICE-… »", () => {
+describe("M6 — le résumé de Thira ne porte plus une référence « NOTICE-… »", () => {
   it("la référence imprimée au pied du résumé le nomme pour ce qu'il est ; seuls les nouveaux résumés changent", () => {
     const modele = source("src/lib/documents/modeles/notice.ts");
     expect(modele).toContain('reference: referenceCourte("RESUME-NOTICE", ctx.bail.id),');

@@ -8,6 +8,7 @@ import { messageDisponibilite, type DisponibiliteReseau, type CommuneReseau } fr
 import { cheminCarnetInvitation } from "@/lib/invitations-artisan";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
+import { MARQUE } from "@/lib/marque";
 
 export function RetourReseau({ etat }: { etat: EtatReseau }) {
   return <>{etat.erreur && <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}{etat.succes && <p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>}</>;
@@ -17,7 +18,7 @@ export function InteretReseau({ orgId, bienId, disponibilite: d }: { orgId: stri
   const [etat, action] = useActionState(signalerInteretReseau.bind(null, orgId, bienId, d.metier, d.nature), {});
   if (d.etat !== "sans_artisan") return null;
   return <form data-saisie-confirmee action={action} className="mt-3 space-y-2">
-    {d.interet_enregistre ? <p className="text-sm">Votre intérêt est enregistré pour ce bien et ce métier. Aucune intervention n’a été demandée.</p> : <><BoutonEnvoi variant="outline" enCoursTexte="Enregistrement…">Signaler mon intérêt</BoutonEnvoi><p className="text-xs text-muted-foreground">Ce signalement aide Gerimmo à recruter des artisans ici. Il ne déclenche aucun contact et ne promet aucune date.</p></>}
+    {d.interet_enregistre ? <p className="text-sm">Votre intérêt est enregistré pour ce bien et ce métier. Aucune intervention n’a été demandée.</p> : <><BoutonEnvoi variant="outline" enCoursTexte="Enregistrement…">Signaler mon intérêt</BoutonEnvoi><p className="text-xs text-muted-foreground">Ce signalement aide {MARQUE.nom} à recruter des artisans ici. Il ne déclenche aucun contact et ne promet aucune date.</p></>}
     <RetourReseau etat={etat} />
   </form>;
 }
@@ -49,11 +50,11 @@ export function VoieDeSortieReseau({ orgId, interetEnregistre }: { orgId: string
     <p className="font-medium">Ce que vous pouvez faire dès maintenant</p>
     <ul className="list-disc space-y-1.5 pl-5">
       <li><strong>Clôturer l’incident</strong> s’il est réglé ou s’il relève du syndic : voir <a href="#cloture" className="underline underline-offset-4">la section « Clôturer l’incident »</a>, plus bas sur cette page.</li>
-      <li><strong>Inviter un artisan que vous connaissez</strong> depuis votre carnet : <Link href={cheminCarnetInvitation(orgId)} className="underline underline-offset-4">Inviter un artisan</Link>. Il crée son compte et inscrit son entreprise, puis Gerimmo vérifie son inscription. Vous pourrez ensuite le solliciter ici, même s’il n’est pas proposé par le réseau Gerimmo, pour les biens situés dans sa zone d’intervention.</li>
-      <li><strong>Appeler vous-même l’artisan de votre choix</strong>, en dehors de Gerimmo. Une fois l’intervention faite, clôturez l’incident avec le motif « Résolu ».</li>
+      <li><strong>Inviter un artisan que vous connaissez</strong> depuis votre carnet : <Link href={cheminCarnetInvitation(orgId)} className="underline underline-offset-4">Inviter un artisan</Link>. Il crée son compte et inscrit son entreprise, puis {MARQUE.nom} vérifie son inscription. Vous pourrez ensuite le solliciter ici, même s’il n’est pas proposé par le réseau {MARQUE.nom}, pour les biens situés dans sa zone d’intervention.</li>
+      <li><strong>Appeler vous-même l’artisan de votre choix</strong>, en dehors de {MARQUE.nom}. Une fois l’intervention faite, clôturez l’incident avec le motif « Résolu ».</li>
       {interetEnregistre
         ? <li><strong>Votre intérêt est déjà enregistré</strong> pour ce bien et ce métier. Aucune intervention n’a été demandée.</li>
-        : <li><strong>Signaler votre intérêt</strong> avec le bouton ci-dessous : cela aide Gerimmo à recruter des artisans dans cette zone, sans déclencher aucun contact.</li>}
+        : <li><strong>Signaler votre intérêt</strong> avec le bouton ci-dessous : cela aide {MARQUE.nom} à recruter des artisans dans cette zone, sans déclencher aucun contact.</li>}
     </ul>
   </div>;
 }

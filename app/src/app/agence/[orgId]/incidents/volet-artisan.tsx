@@ -65,6 +65,7 @@ import {
 } from "./formulaires-artisan";
 import { baseEspace } from "@/lib/racine-espace";
 import { REFERENCES_VERIFIEES_LE, reperesDuMetier } from "@/lib/references-prix-travaux";
+import { MARQUE } from "@/lib/marque";
 
 // LE VOLET ARTISAN DE LA FICHE D'INCIDENT — missionner, comparer, suivre.
 //
@@ -120,7 +121,7 @@ function GarantieAnnoncee({ texte }: { texte?: string | null }) {
       <span>Garantie annoncée par l’artisan</span>
       <span>
         {garantie}
-        <small className="block text-muted-foreground">Engagement de l’artisan, pas de Gerimmo.</small>
+        <small className="block text-muted-foreground">Engagement de l’artisan, pas de {MARQUE.nom}.</small>
       </span>
     </div>
   );
@@ -146,7 +147,7 @@ function ReperePrix({ metier }: { metier: string }) {
       </ul>
       <p className="mt-2 text-xs text-muted-foreground">
         Ordre de grandeur relevé le {formaterDate(REFERENCES_VERIFIEES_LE)}, hors déplacement, fournitures et
-        majorations. Ce n’est ni un tarif, ni un prix maximum, ni un engagement de Gerimmo ou de l’artisan : seul le
+        majorations. Ce n’est ni un tarif, ni un prix maximum, ni un engagement de {MARQUE.nom} ou de l’artisan : seul le
         devis de l’artisan fixe le prix.
       </p>
     </aside>

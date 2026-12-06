@@ -3,13 +3,14 @@ import { codeDeLaRecherche } from "@/lib/parrainage";
 import { FormulaireInscription } from "./formulaire-inscription";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { badgeEssai, dureeEssai } from "@/lib/tarifs";
+import { MARQUE } from "@/lib/marque";
 
 export const revalidate = 3600;
 
 export function generateMetadata() {
   return metadonneesPubliques({
-    titre: "Ouvrir mon espace propriétaire — Gerimmo",
-    description: `Créez votre compte Gerimmo et gérez vos locations en direct : baux, quittances, incidents, états des lieux. Essai gratuit de ${dureeEssai()}, sans carte bancaire.`,
+    titre: `Ouvrir mon espace propriétaire — ${MARQUE.nom}`,
+    description: `Créez votre compte ${MARQUE.nom} et gérez vos locations en direct : baux, quittances, incidents, états des lieux. Essai gratuit de ${dureeEssai()}, sans carte bancaire.`,
     chemin: "/inscription",
   });
 }

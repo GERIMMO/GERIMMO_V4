@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { formaterDateHeureParis } from "@/lib/heure-paris";
+import { MARQUE } from "@/lib/marque";
 
 type Inventaire = {
   lus: number; ecarts: number; incomplet: boolean; erreur: boolean;
@@ -14,7 +15,7 @@ export async function InventaireStripe() {
 }
 export function ResultatInventaireStripe({ inventaire: i }: { inventaire: Inventaire | null }) {
   return <div className="mt-5 border-t pt-4" aria-labelledby="inventaire-stripe">
-    <h3 id="inventaire-stripe" className="font-semibold">Souscriptions sans dossier Gerimmo</h3>
+    <h3 id="inventaire-stripe" className="font-semibold">Souscriptions sans dossier {MARQUE.nom}</h3>
     {!i ? <p role="status">L’inventaire global est indisponible.</p> : !i.passage_le ?
       <p>Premier contrôle prévu au prochain passage de la tâche Abonnements.</p> : <>
       <p className="mt-2 text-sm">{i.lus} souscriptions parcourues dans le cycle courant · {i.ecarts} rattachements à vérifier.</p>
@@ -23,7 +24,7 @@ export function ResultatInventaireStripe({ inventaire: i }: { inventaire: Invent
       <p className="mt-1 text-xs text-muted-foreground">Dernier inventaire complet : {i.complet_le ? formaterDateHeureParis(i.complet_le) : "pas encore terminé"}.</p>
       <ul className="colonne-liste mt-2">{i.dossiers.map(d => <li key={d.souscription} className="rang block">
         <strong className="block break-all">{d.souscription}</strong>
-        <span className="block text-sm">{d.motif === "client_absent" ? "Client Stripe absent de Gerimmo" : "Souscription non rattachée à l’abonnement du compte"}</span>
+        <span className="block text-sm">{d.motif === "client_absent" ? `Client Stripe absent de ${MARQUE.nom}` : "Souscription non rattachée à l’abonnement du compte"}</span>
         <span className="block break-all text-xs text-muted-foreground">Client : {d.client}</span>
       </li>)}</ul>
       {i.ecarts > i.dossiers.length && <p className="text-sm">Les {i.dossiers.length} premiers écarts sont affichés sur {i.ecarts}.</p>}

@@ -53,8 +53,9 @@ import { estBailleurSociete } from "@/lib/qualite-bailleur";
 import { lienRetourBailApresSociete, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
 import { etatInvitation, LIBELLES_INVITATION } from "@/lib/invitations-locataire";
 import { jourDuMois } from "@/lib/jour-du-mois";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Fiche personne — Gerimmo" };
+export const metadata = { title: `Fiche personne — ${MARQUE.nom}` };
 
 // Les pièces réclamées affichées sur la fiche sont bornées aux plus récentes.
 // La carte le DIT quand elle atteint le plafond : une demande en attente qui

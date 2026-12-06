@@ -19,6 +19,7 @@ import { afficherToast } from "@/components/ui/toast";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
 import styles from "./rappels-loyers.module.css";
 import { RecommandeElectronique } from "./recommande-electronique";
+import { MARQUE } from "@/lib/marque";
 
 function resteEnCentimes(ligne: RappelLoyer) {
   return Math.round(Number(ligne.montant_du) * 100) - Math.round(Number(ligne.montant_couvert) * 100);
@@ -182,7 +183,7 @@ function ReceptionLoyer({ orgId, ligne, aujourdHui, lectureSeule, envoiRelanceDi
       </div>}
       {choix && <form data-saisie-confirmee onSubmit={soumettre} className={styles.formulaire} aria-label={`Confirmer le loyer de ${ligne.lot_nom}`}>
         <input type="hidden" name="reponse" value={choix} /><input type="hidden" name="cle_envoi" value={cle} /><input type="hidden" name="reste_attendu" value={reste.toFixed(2)} />
-        {choix === "non_recu" ? <p>{ligne.plan_apurement_en_cours ? "Votre réponse enregistre l’impayé, sans relance : un plan d’apurement est en cours sur ce bail. Son suivi figure dans le bail." : point?.etape === "recommande" ? "Votre réponse confirme le solde impayé. Le recommandé ne partira que si vous choisissez de l’envoyer." : !envoiRelanceDisponible && !relanceAutomatiqueOuverte ? "Votre réponse enregistre l’impayé. Vous pourrez préparer la relance en PDF. L’envoi de relances par e-mail est suspendu." : suivi?.active ? "Cette réponse autorise la relance automatique si son délai est atteint. Vous serez à nouveau interrogé au prochain palier." : "Votre réponse est enregistrée sans envoyer de courrier. Gerimmo vous redemandera de vérifier votre compte au prochain palier."}</p> : <>
+        {choix === "non_recu" ? <p>{ligne.plan_apurement_en_cours ? "Votre réponse enregistre l’impayé, sans relance : un plan d’apurement est en cours sur ce bail. Son suivi figure dans le bail." : point?.etape === "recommande" ? "Votre réponse confirme le solde impayé. Le recommandé ne partira que si vous choisissez de l’envoyer." : !envoiRelanceDisponible && !relanceAutomatiqueOuverte ? "Votre réponse enregistre l’impayé. Vous pourrez préparer la relance en PDF. L’envoi de relances par e-mail est suspendu." : suivi?.active ? "Cette réponse autorise la relance automatique si son délai est atteint. Vous serez à nouveau interrogé au prochain palier." : `Votre réponse est enregistrée sans envoyer de courrier. ${MARQUE.nom} vous redemandera de vérifier votre compte au prochain palier.`}</p> : <>
           <p>{choix === "partiel" ? "Indiquez la somme reçue. La confirmation envoie le reçu partiel par e-mail si le locataire a donné son accord." : "En confirmant, vous déclenchez l’envoi de la quittance par e-mail si le locataire a donné son accord."}</p>
           <div className={styles.champs}>
             <label htmlFor={`${uid}-montant`}>Montant reçu (€)<input id={`${uid}-montant`} name="montant" type="text" inputMode="decimal" required readOnly={choix === "recu"} value={choix === "recu" ? reste.toFixed(2).replace(".", ",") : montantSaisi} onChange={event => setMontantSaisi(event.target.value)} /></label>
@@ -264,7 +265,7 @@ function PreparationRecommande({ orgId, ligne, electronique }: { orgId: string; 
     <div className={styles.choix}>{valide ? <BoutonGenererDocument key={delai} orgId={orgId} code="mise_en_demeure" cibleId={ligne.bail_id} cheminRetour={`/espace/${orgId}`} libelle="Générer le recommandé en PDF" options={{ delai }} /> : <p role="alert">Indiquez un nombre entier de 1 à 90 jours.</p>}</div>
     {/* Reprise du lot 53 (W34) : la consigne d'envoi suit le bouton du PDF, visible ; repliée dans « Délai de règlement », elle
         passait inaperçue et semblait valoir aussi pour le recommandé AR24, que Gerimmo envoie. */}
-    <p>Ce PDF n’est pas envoyé par Gerimmo : à notifier avec preuve de réception.</p>
+    <p>Ce PDF n’est pas envoyé par {MARQUE.nom} : à notifier avec preuve de réception.</p>
     <details><summary>Délai de règlement · {delai} jours</summary>
     <label htmlFor={`${uid}-delai`}>Délai de règlement (jours)<input id={`${uid}-delai`} type="number" min="1" max="90" step="1" value={delai} onChange={event => setDelai(event.target.value)} aria-describedby={`${uid}-aide`} /></label>
     <p id={`${uid}-aide`}>De 1 à 90 jours. Le PDF récapitule toutes les échéances impayées du bail.</p></details>

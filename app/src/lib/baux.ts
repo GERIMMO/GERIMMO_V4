@@ -1,4 +1,5 @@
 import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";
+import { MARQUE } from "./marque";
 
 // Référentiels du bail et de ses objets liés — une seule source pour tous les
 // écrans (fiche bail, fiche lot, espace locataire, exports). Les états rendus
@@ -222,7 +223,7 @@ export function exerciceDePlusDeTroisAns(annee: number, aujourdhui: string): boo
 }
 
 export function avertissementExerciceAncien(annee: number): string {
-  return `Exercice ${annee} clos depuis plus de trois ans : un complément de charges à la charge du locataire est peut-être prescrit. Le délai de trois ans court du jour où le bailleur a connu ou aurait dû connaître ces dépenses (article 7-1 de la loi du 6 juillet 1989) : Gerimmo ne connaît pas ce jour et ne se prononce pas. Un trop-perçu peut toujours être rendu au locataire.`;
+  return `Exercice ${annee} clos depuis plus de trois ans : un complément de charges à la charge du locataire est peut-être prescrit. Le délai de trois ans court du jour où le bailleur a connu ou aurait dû connaître ces dépenses (article 7-1 de la loi du 6 juillet 1989) : ${MARQUE.nom} ne connaît pas ce jour et ne se prononce pas. Un trop-perçu peut toujours être rendu au locataire.`;
 }
 
 export const LIBELLE_CONFIRMATION_EXERCICE_ANCIEN =

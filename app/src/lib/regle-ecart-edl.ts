@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // Ce qui compte comme un « écart » entre l'état des lieux d'entrée et celui de
 // sortie, et ce que cela change pour le délai de restitution du dépôt de garantie.
 //
@@ -10,4 +11,4 @@
 // deux (option B) est différé, dans l'attente d'un avis juridique.
 
 export const REGLE_ECART_EDL =
-  "Tout changement d’état entre l’entrée et la sortie est compté comme un écart, y compris une simple usure (de « Bon » à « Usagé », par exemple) : Gerimmo ne distingue pas l’usure normale d’une dégradation. Un écart porte le délai de restitution du dépôt de garantie à deux mois ; sans écart, il est d’un mois.";
+  `Tout changement d’état entre l’entrée et la sortie est compté comme un écart, y compris une simple usure (de « Bon » à « Usagé », par exemple) : ${MARQUE.nom} ne distingue pas l’usure normale d’une dégradation. Un écart porte le délai de restitution du dépôt de garantie à deux mois ; sans écart, il est d’un mois.`;

@@ -7,6 +7,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { CleEnvoi } from "@/components/cle-envoi";
 import { InputDateJour } from "@/components/input-date-jour";
 import { Label } from "@/components/ui/label";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * « Déclarer un règlement » sur une facture validée (décision D23, option A ; fiche B.8).
@@ -48,7 +49,7 @@ export function FormulaireReglement({
   return (
     <div className="space-y-2">
       {soldee ? (
-        <p className="text-sm text-muted-foreground">La facture est réglée en totalité (déclaration, sans paiement bancaire par Gerimmo). L’artisan voit la date et le moyen de chaque règlement.</p>
+        <p className="text-sm text-muted-foreground">La facture est réglée en totalité (déclaration, sans paiement bancaire par {MARQUE.nom}). L’artisan voit la date et le moyen de chaque règlement.</p>
       ) : (
     <form data-saisie-confirmee action={action} className="space-y-3 rounded-lg border border-[var(--filet)] p-3">
       <CleEnvoi etat={etat} />

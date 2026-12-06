@@ -28,6 +28,7 @@ import { REGLE_ECART_EDL } from "@/lib/regle-ecart-edl";
 import { depotPrevuNonEnregistre, type DepotManquant } from "@/lib/depot-prevu";
 import { LienAssistance } from "@/components/bouton-assistance";
 import { piecePurgee, retenueJustifiee, type JustificatifRetenue } from "@/lib/justificatif-retenue";
+import { MARQUE } from "@/lib/marque";
 
 export type Restitution = {
   id: string;
@@ -246,7 +247,7 @@ export function FormulaireRestitution({
           <p>
             {encaissementDepotPossible
               ? <>Si le locataire l&apos;a versé, enregistrez-le dans <a href="#depot" className="underline">Dépôt de garantie</a>, puis actualisez les montants avant de finaliser.</>
-              : <>Le bail est terminé : Gerimmo ne permet plus d&apos;enregistrer ce versement. S&apos;il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
+              : <>Le bail est terminé : {MARQUE.nom} ne permet plus d&apos;enregistrer ce versement. S&apos;il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
           </p>
         </div>
       )}
@@ -948,9 +949,9 @@ function BoutonFinaliser({
               locataire ». Aucun geste de Gerimmo n'en produit (une seule restitution par bail). On dit ce qui est. */}
           <p className="text-sm" data-decompte-fige>
             Une fois finalisé, le décompte est figé : aucune retenue ne peut plus
-            être ajoutée ni retirée. Gerimmo ne produit pas de décompte rectificatif :
+            être ajoutée ni retirée. {MARQUE.nom} ne produit pas de décompte rectificatif :
             relisez les montants avant de finaliser. Une correction ultérieure se
-            ferait par un écrit au locataire, hors de Gerimmo.
+            ferait par un écrit au locataire, hors de {MARQUE.nom}.
           </p>
         </Modale>
       )}

@@ -19,6 +19,7 @@ import {
   resoudreDiffusionFacebook,
   type EtatPublication,
 } from "@/app/actions/publications";
+import { MARQUE } from "@/lib/marque";
 
 type Props = {
   id: string;
@@ -44,10 +45,10 @@ type Props = {
   facebook: EtatPageFacebook;
 };
 
-const MARQUE = /\[\[à compléter\s*:?\s*([^\]]*)\]\]/g;
+const A_COMPLETER = /\[\[à compléter\s*:?\s*([^\]]*)\]\]/g;
 
 function listerTrous(corps: string): string[] {
-  return [...corps.matchAll(MARQUE)].map((m) => m[1].trim());
+  return [...corps.matchAll(A_COMPLETER)].map((m) => m[1].trim());
 }
 
 const ID_FORMULAIRE = "formulaire-article";
@@ -229,12 +230,12 @@ export function EditeurPublication(p: Props) {
               <div>
                 <p className="libelle-champ">Diffusion Facebook</p>
                 {/* E198 : la phrase affirmait toujours une « Page Facebook connectée », même « À relier » dans Marketing. */}
-                <p className="mt-1 text-[12px] text-[var(--texte-secondaire)]">Gerimmo ajoute automatiquement le lien de l’article. La diffusion utilise la Page Facebook reliée à Gerimmo.</p>
+                <p className="mt-1 text-[12px] text-[var(--texte-secondaire)]">{MARQUE.nom} ajoute automatiquement le lien de l’article. La diffusion utilise la Page Facebook reliée à {MARQUE.nom}.</p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="facebook_texte" className="libelle-champ">Texte de la publication</Label>
                 <textarea id="facebook_texte" name="facebook_texte" rows={5} defaultValue={p.facebookTexte ?? ""}
-                  placeholder="Texte préparé au nom de Gerimmo"
+                  placeholder={`Texte préparé au nom de ${MARQUE.nom}`}
                   className="w-full rounded-[10px] border border-[var(--filet)] bg-[var(--ivoire)] p-3 text-base leading-relaxed sm:text-sm" />
               </div>
               <div className="space-y-1.5">
@@ -381,7 +382,7 @@ export function EditeurPublication(p: Props) {
           <div className="rounded-xl border border-[var(--filet)] bg-[var(--ivoire)] p-3.5 shadow-[var(--ombre-portee)]">
             <p className="libelle-champ">Facebook</p>
             {p.facebookPostId ? (
-              <p className="mt-1.5 text-[13px] text-[var(--success)]">Publié par Gerimmo{p.facebookPublieLe ? ` le ${new Date(p.facebookPublieLe).toLocaleDateString("fr-FR")}` : ""}.</p>
+              <p className="mt-1.5 text-[13px] text-[var(--success)]">Publié par {MARQUE.nom}{p.facebookPublieLe ? ` le ${new Date(p.facebookPublieLe).toLocaleDateString("fr-FR")}` : ""}.</p>
             ) : p.facebook !== "relie" && !p.tentativeFacebook ? (
               // E198 : sans Page reliée et lisible, « Publier sur Facebook » consignait un envoi puis échouait.
               // Une tentative incertaine reste, elle, vérifiable ci-dessous quelle que soit la connexion : ce n'est
@@ -390,7 +391,7 @@ export function EditeurPublication(p: Props) {
             ) : (
               <form data-saisie-confirmee action={actionFacebook} className="mt-2 space-y-2">
                 {p.tentativeFacebook && <>
-                  <p>Vérifiez le post sur la Page Gerimmo. Une tentative incertaine suspend la diffusion.</p>
+                  <p>Vérifiez le post sur la Page {MARQUE.nom}. Une tentative incertaine suspend la diffusion.</p>
                   <label><input type="checkbox" name="absence" /> J’ai vérifié la Page et constaté l’absence du post.</label>
                   <label>Éléments vérifiés en cas d’absence<Input name="constat" maxLength={300} /></label>
                 </>}
@@ -417,7 +418,7 @@ export function EditeurPublication(p: Props) {
             <ul className="mt-1.5 space-y-1">
               {p.sources.map((s) => (
                 <li key={s} className="text-[12px] text-[var(--texte-secondaire)]">
-                  {s === "contenu-editorial-gerimmo" ? "Conseils pratiques de Gerimmo" : s.startsWith("audience:") ? `Public concerné : ${s.slice(9)}` : s.replace(/^wiki\//, "").replace(/\.md$/, "")}
+                  {s === "contenu-editorial-gerimmo" ? `Conseils pratiques de ${MARQUE.nom}` : s.startsWith("audience:") ? `Public concerné : ${s.slice(9)}` : s.replace(/^wiki\//, "").replace(/\.md$/, "")}
                 </li>
               ))}
             </ul>

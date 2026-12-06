@@ -38,12 +38,12 @@ describe("les blocs schema.org", () => {
       "@context": "https://schema.org",
       "@type": "Organization",
       "@id": "https://gerimmo.app/#organisation",
-      name: "Gerimmo",
+      name: "Thira",
       url: "https://gerimmo.app/",
       logo: "https://gerimmo.app/logo/gerimmo-officiel.png",
     });
     const site = siteWeb(SITE, "Description");
-    expect(site).toMatchObject({ "@type": "WebSite", name: "Gerimmo", url: "https://gerimmo.app/", inLanguage: "fr-FR" });
+    expect(site).toMatchObject({ "@type": "WebSite", name: "Thira", url: "https://gerimmo.app/", inLanguage: "fr-FR" });
     expect(site.publisher).toEqual({ "@id": "https://gerimmo.app/#organisation" });
     expect(site).not.toHaveProperty("potentialAction");
   });
@@ -68,7 +68,7 @@ describe("les blocs schema.org", () => {
     });
   });
 
-  it("un article : titre, image et adresse absolues, dates, auteur et éditeur Gerimmo", () => {
+  it("un article : titre, image et adresse absolues, dates, auteur et éditeur Thira", () => {
     const a = articleJournal(SITE, {
       chemin: "/journal/revision-du-loyer",
       titre: "La révision du loyer",
@@ -90,7 +90,7 @@ describe("les blocs schema.org", () => {
       inLanguage: "fr-FR",
     });
     expect(a.author).toEqual(a.publisher);
-    expect(a.publisher).toMatchObject({ "@type": "Organization", name: "Gerimmo", logo: { url: "https://gerimmo.app/logo/gerimmo-officiel.png" } });
+    expect(a.publisher).toMatchObject({ "@type": "Organization", name: "Thira", logo: { url: "https://gerimmo.app/logo/gerimmo-officiel.png" } });
   });
 
   it("un article sans date de modification reprend la date de parution ; sans aucune date, il n'en invente pas", () => {

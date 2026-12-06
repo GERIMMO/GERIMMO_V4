@@ -1,8 +1,9 @@
 import { verifierAccesEspace } from "@/lib/espace";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireRegles, parametresRegles, ReglesAConnaitre } from "@/components/regles-a-connaitre";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Les règles à connaître — Gerimmo" };
+export const metadata = { title: `Les règles à connaître — ${MARQUE.nom}` };
 
 /**
  * « Les règles à connaître » dans l'espace de l'agence et du propriétaire (20/11/2026).

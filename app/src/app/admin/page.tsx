@@ -10,8 +10,9 @@ import { Tresorerie } from "./tresorerie";
 import { FinanceDashboard } from "./finances";
 import base from "./repertoires.module.css";
 import styles from "./finances.module.css";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Abonnements et finances — Gerimmo" };
+export const metadata = { title: `Abonnements et finances — ${MARQUE.nom}` };
 
 export default async function PageAdmin({searchParams}: {searchParams:Promise<Record<string,string|undefined>>}) {
   const p=await searchParams;
@@ -29,7 +30,7 @@ export default async function PageAdmin({searchParams}: {searchParams:Promise<Re
     <header className={base.header}><div><TitreEcran rubrique="supervision">Abonnements et finances</TitreEcran></div><div className={styles.headerActions}><a href="/admin" className="btn-secondaire"><RefreshCw size={15} aria-hidden="true" />Actualiser</a><Link href="/admin/organisations/nouvelle" className="btn-or"><Plus size={16} aria-hidden="true" />Ouvrir une organisation</Link></div></header>
     <p className={styles.snapshot}>{unavailable ? "Lecture des abonnements indisponible" : `${snapshot!.total} organisation${snapshot!.total > 1 ? "s" : ""} · Vue chargée le ${formaterDateHeureParis(now)} (Paris)`}</p>
     {(unavailable || partial) && <div className={base.notice} role="alert"><TriangleAlert size={20} aria-hidden="true" /><p><strong>{unavailable ? "Les données d’abonnement n’ont pas pu être chargées." : `Vue partielle : ${accounts.length} organisations chargées sur ${snapshot!.total}.`}</strong><span>{unavailable ? "Les indicateurs restent indisponibles. Rechargez la page pour réessayer." : "Les indicateurs et les listes portent uniquement sur ces organisations."}</span></p></div>}
-    <OngletsDossier key={JSON.stringify(p)} initiale={p.releve || p.pageCouts || p.pageMouvements ? "tresorerie-admin" : "abonnements-admin"} libelle="Finances de Gerimmo" rubriques={[
+    <OngletsDossier key={JSON.stringify(p)} initiale={p.releve || p.pageCouts || p.pageMouvements ? "tresorerie-admin" : "abonnements-admin"} libelle={`Finances de ${MARQUE.nom}`} rubriques={[
       { id: "abonnements-admin", titre: "Clients et abonnements", contenu: <FinanceDashboard accounts={accounts} today={dateParis(now)} unavailable={unavailable} partial={partial} budget={budget.error ? null : budget.data?.budget_mensuel_cents ?? null} /> },
       { id: "tresorerie-admin", titre: "Encaissements et coûts", contenu: <Tresorerie p={p}/> },
     ]} />

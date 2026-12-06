@@ -63,7 +63,7 @@ describe("titres des pages d'authentification", () => {
   const titre = (chemin: string) => /(?:title|titre):\s*"([^"]+)"/.exec(lire(chemin))?.[1];
 
   it("la page « nouveau mot de passe » a son propre titre", () => {
-    expect(titre("src/app/nouveau-mot-de-passe/page.tsx")).toBe("Nouveau mot de passe — Gerimmo");
+    expect(titre("src/app/nouveau-mot-de-passe/page.tsx")).toBe("Nouveau mot de passe — Thira");
   });
 
   it("deux pages d'authentification ne partagent pas le même titre", () => {

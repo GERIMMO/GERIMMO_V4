@@ -281,7 +281,7 @@ test("« Sur place » : sans numéro, la carte dit qui lit la discussion — et 
     await expect(page.getByRole("link", { name: /^Appeler / })).toHaveCount(0);
     await expect(surPlace).not.toContainText("Ce contact vous est ouvert");
     await expect(surPlace).toContainText("Aucun numéro de téléphone n’a été communiqué pour cette personne.");
-    await expect(surPlace).toContainText("écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte Gerimmo.");
+    await expect(surPlace).toContainText("écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte Thira.");
     // La discussion annoncée « plus bas » est bien là, ouverte.
     const discussion = page.getByRole("region", { name: "Discussion de l’intervention" });
     await expect(discussion).toBeVisible();

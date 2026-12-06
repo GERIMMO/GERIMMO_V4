@@ -8,6 +8,7 @@ import { ANCRE_INVITER_ARTISAN, etatLigneCarnet, valableJusquAu, type LigneCarne
 import { COULEURS_INTERVENTION, METIERS_ARTISAN, STATUTS_INTERVENTION } from "./referentiel";
 import { FormulaireInvitationArtisan, GestesDuCarnet, GestesInvitationEnAttente, ReinviterArtisan } from "./invitations-artisan";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
 type Mission = { id: string; artisan_id: string; incident_id: string; statut: string; confiee_le: string; terminee_le: string | null };
 
@@ -59,7 +60,7 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
     <section aria-labelledby="mes-artisans" className="loc-carte space-y-4">
       <div>
         <h2 id="mes-artisans" className="font-heading text-xl">Mes artisans</h2>
-        <details className="mt-1 text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer content-center">Quand puis-je solliciter un artisan ?</summary><p>Une fois l’invitation acceptée et l’inscription validée par Gerimmo, vous pouvez solliciter l’artisan depuis la fiche d’un incident, même s’il n’est pas proposé par le réseau Gerimmo (profil privé). Il n’est proposé que pour les biens situés dans sa zone d’intervention et, quand les travaux l’exigent, s’il a une garantie décennale valide ; la fiche de l’incident dit pourquoi un artisan n’y est pas proposé. Sa zone et ses attestations, il les met à jour depuis son espace.</p></details>
+        <details className="mt-1 text-sm text-muted-foreground"><summary className="min-h-11 cursor-pointer content-center">Quand puis-je solliciter un artisan ?</summary><p>Une fois l’invitation acceptée et l’inscription validée par {MARQUE.nom}, vous pouvez solliciter l’artisan depuis la fiche d’un incident, même s’il n’est pas proposé par le réseau {MARQUE.nom} (profil privé). Il n’est proposé que pour les biens situés dans sa zone d’intervention et, quand les travaux l’exigent, s’il a une garantie décennale valide ; la fiche de l’incident dit pourquoi un artisan n’y est pas proposé. Sa zone et ses attestations, il les met à jour depuis son espace.</p></details>
       </div>
       {/* Les gestes des lignes et leur message : au niveau de la liste, hors des lignes qui changent sous le bouton. */}
       <GestesDuCarnet orgId={orgId}>
@@ -90,7 +91,7 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
     </section>
 
     <section id={ANCRE_INVITER_ARTISAN} aria-labelledby="titre-inviter-artisan" className="loc-carte scroll-mt-20 space-y-3">
-      <div className="flex items-start gap-3"><span className="rounded-xl bg-[var(--marque-clair)] p-3 text-[var(--marque-sombre)]"><UserPlus size={20} aria-hidden="true" /></span><div><h2 id="titre-inviter-artisan" className="font-heading text-xl">Inviter un artisan</h2><p className="mt-1 text-sm text-muted-foreground">Son e-mail suffit. Il complète son profil ; Gerimmo vérifie son inscription avant toute intervention.</p></div></div>
+      <div className="flex items-start gap-3"><span className="rounded-xl bg-[var(--marque-clair)] p-3 text-[var(--marque-sombre)]"><UserPlus size={20} aria-hidden="true" /></span><div><h2 id="titre-inviter-artisan" className="font-heading text-xl">Inviter un artisan</h2><p className="mt-1 text-sm text-muted-foreground">Son e-mail suffit. Il complète son profil ; {MARQUE.nom} vérifie son inscription avant toute intervention.</p></div></div>
       <FormulaireInvitationArtisan orgId={orgId} />
     </section>
 

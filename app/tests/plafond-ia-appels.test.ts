@@ -147,7 +147,7 @@ describe("console : le brief IA et la rédaction d'un article", () => {
     const f = new FormData();
     f.set("sujet", "Expliquer le suivi d’un incident locatif");
     f.set("public", "Agences");
-    f.set("faits", "Gerimmo suit les incidents, les devis et les interventions des artisans.");
+    f.set("faits", "Thira suit les incidents, les devis et les interventions des artisans.");
     return f;
   };
 
@@ -309,7 +309,7 @@ describe("console : l'écran de la limite quotidienne", () => {
 
 // ── L'écran Santé ne confond pas la limite de Gerimmo avec le crédit du fournisseur ──
 
-describe("Santé : un refus de Gerimmo n'est pas un crédit épuisé chez le fournisseur", () => {
+describe("Santé : un refus de Thira n'est pas un crédit épuisé chez le fournisseur", () => {
   it.each([MESSAGE_LIMITE_IA, MESSAGE_ARRET_IA, MESSAGE_CONTROLE_IA_INDISPONIBLE])("« %s »", (message) => {
     const maintenant = new Date().toISOString();
     for (const ligne of [

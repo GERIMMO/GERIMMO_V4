@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // 25/09 : une seule table des équipes, consommée par le point du matin, la page
 // des équipes et les décisions. « Équipe » désigne ici et partout un groupe de
 // missions planifiées (plus les décisions qu'il soumet) — pas un type de dossier.
@@ -45,7 +46,7 @@ export const TACHES_SUIVIES={
 export type TacheSuivie=keyof typeof TACHES_SUIVIES;
 export function estTacheSuivie(cle:string):cle is TacheSuivie{return Object.hasOwn(TACHES_SUIVIES,cle);}
 /** Le nom d'une tâche du journal, ou un repli honnête. */
-export function libelleTache(cle:string):string{return estTacheSuivie(cle)?TACHES_SUIVIES[cle].nom:'Travail automatique de Gerimmo';}
+export function libelleTache(cle:string):string{return estTacheSuivie(cle)?TACHES_SUIVIES[cle].nom:`Travail automatique de ${MARQUE.nom}`;}
 /** « Équipe Finance et fiscalité » pour une tâche connue, sinon null. */
 export function equipeDeLaTache(cle:string):Equipe|null{return estTacheSuivie(cle)?TACHES_SUIVIES[cle].equipe:null;}
 export function missionsDeLEquipe(equipe:Equipe):Mission[]{return (Object.keys(MISSIONS) as Mission[]).filter(m=>MISSIONS[m].equipe===equipe);}

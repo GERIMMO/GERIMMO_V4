@@ -233,7 +233,7 @@ describe("Actions attendues : bail repris en cours (décisions 2B et 3A du 22/11
     expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual(["edl-second"]);
   });
 
-  it("un DPE classé G se signale, sans être critique, et dit ce qu'il empêche dans Gerimmo", async () => {
+  it("un DPE classé G se signale, sans être critique, et dit ce qu'il empêche dans Thira", async () => {
     const tables = base();
     tables.diagnostics[0].classe_dpe = "G";
     const resultat = await lireActionsAttendues(client(tables).db, "org", { racine: "/espace" });

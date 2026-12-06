@@ -13,6 +13,7 @@ import { erreurDuChamp, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { AUCUN_ENVOI_PROPOSE, lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { adresseDiscordante, champsAdresseARecopier, type FicheTitulaire } from "@/lib/fiche-titulaire";
 import { estUuid } from "@/lib/identifiants";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatProfilOrganisation = {
   erreur?: string;
@@ -307,7 +308,7 @@ export async function inviterAgent(
       const envoi = await envoyerEmail({ circuit:"app/actions/organisation",
         organisation: { db: supabase, id: orgId },
         to: ligne.email,
-        subject: "Vous rejoignez l’équipe de l’agence sur Gerimmo",
+        subject: `Vous rejoignez l’équipe de l’agence sur ${MARQUE.nom}`,
         html: `
     <div style="font-family:sans-serif;font-size:14px;color:#111">
       <p>Bonjour,</p>

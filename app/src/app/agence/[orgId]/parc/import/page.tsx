@@ -6,8 +6,9 @@ import { COLONNES } from "@/lib/import-parc";
 import { EnteteFiche } from "@/components/fiche-parc";
 import { FormulaireImport } from "./formulaire-import";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Import des lots — Gerimmo" };
+export const metadata = { title: `Import des lots — ${MARQUE.nom}` };
 
 /**
  * La reprise d'un parc existant (module 16.3 : « dizaines de lots, ligne par

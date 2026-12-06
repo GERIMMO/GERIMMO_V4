@@ -41,6 +41,13 @@
       ],
       "note": "Empreinte relevée de nouveau le 24/11/2026, le jour même, avant toute publication et tout archivage de cette version (seconde reprise du lot, relectures T4R-06 et T4R-07) : article 15.3, « sur le seul constat de l’impayé » remplacé par « à l’échéance prévue ci-dessus » et phrase sur le réexamen par une personne retirée (question laissée au dirigeant) ; article 17, rappel du médiateur borné à la réponse qui clôt une réclamation faite depuis « Aide et retours ». L’empreinte précédente n’a jamais été publiée ni archivée.",
       "accord_au_prochain_acte": true
+    },
+    "2026-12-07": {
+      "date_effet": "2026-12-07",
+      "nature": "technique",
+      "resume_modifications": "Le service change de nom : Gerimmo devient Thira. L’entreprise qui l’édite, vos droits et vos obligations ne changent pas ; seuls le nom du service et son logo changent dans le texte.",
+      "empreinte_reference": "cafc26cf8110f145bfc93411989894b86b58034701f1a561fbeff0a74744364f",
+      "note": "Version technique du passage à la marque Thira (mission du dirigeant du 06/12/2026, phase 1 : « Remplace partout ce que voit l’utilisateur », pages légales comprises, à relire par une personne). Date d’effet provisoire, à confirmer le jour de la publication : la date affichée et cette entrée changent ensemble. Aucun accord exprès demandé : nature technique."
     }
   },
   "conditions_artisans": {
@@ -50,6 +57,13 @@
       "resume_modifications": "Première version des conditions de l’espace artisan, distinctes des conditions des propriétaires : espace gratuit et sans commission, inscription et validation, visibilité, paramètres de classement (note prise en compte à partir de trois évaluations), évaluations et contestation, restriction et exclusion motivées, annexe sur les données des clients externes.",
       "empreinte_reference": "bc389b628b58a81be76f1991899b8a89b686c6711a00230e07b888dd425644cd",
       "note": "Publiée le 24/10/2026, le même jour que la V1 des conditions clients. Empreinte de garde (cinq identités fictives, comme les conditions clients) relevée à l’intégration des textes du 24/10 ; « Faire une réclamation » à l’article A14. Les empreintes relevées sur la branche de rédaction n’ont jamais été publiées ni archivées. Relecture Codex du 24/10 avant première publication : modèle officiel de rétractation reproduit, arrêt technique du circuit distingué de sa portée juridique, accès aux données et préavis artisans explicités ; sources officielles consignées au wiki. Nouvelle empreinte de travail, aucune version publiée ou archivée remplacée."
+    },
+    "2026-12-07": {
+      "date_effet": "2026-12-07",
+      "nature": "technique",
+      "resume_modifications": "Le service change de nom : Gerimmo devient Thira. L’entreprise qui l’édite, vos droits et vos obligations ne changent pas ; seuls le nom du service et son logo changent dans le texte.",
+      "empreinte_reference": "c61aeae8d5cfd9a34da995610c9bfc536bbc42eb8d4cac7496b76411551fd222",
+      "note": "Version technique du passage à la marque Thira (mission du dirigeant du 06/12/2026, phase 1 : « Remplace partout ce que voit l’utilisateur », pages légales comprises, à relire par une personne). Date d’effet provisoire, à confirmer le jour de la publication : la date affichée et cette entrée changent ensemble. Aucun accord exprès demandé : nature technique."
     }
   }
 }

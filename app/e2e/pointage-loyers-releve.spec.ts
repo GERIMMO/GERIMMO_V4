@@ -107,7 +107,7 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
     await expect(page.getByRole("heading", { level: 1, name: "Pointer mes loyers" })).toBeVisible();
     const ecran = page.locator('[data-pointage-releve][data-pret="oui"]:visible');
     await expect(ecran).toBeVisible({ timeout: 30_000 });
-    await expect(ecran).toContainText("Il est lu sur votre appareil : il n’est ni envoyé à Gerimmo ni conservé.");
+    await expect(ecran).toContainText("Il est lu sur votre appareil : il n’est ni envoyé à Thira ni conservé.");
     await expect(ecran.locator("[data-rapprochement]")).toHaveCount(0);
     await page.screenshot({ path: info.outputPath("pointage-avant-releve.png"), fullPage: true });
 

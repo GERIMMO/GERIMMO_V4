@@ -11,8 +11,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EchecLecture } from "../documents/echec-lecture";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Statistiques — Gerimmo" };
+export const metadata = { title: `Statistiques — ${MARQUE.nom}` };
 
 // Statistiques (maquette v6) : des métriques RÉELLES tirées des incidents —
 // résolution, délai moyen de clôture, répartition des imputations, lots les

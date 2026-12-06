@@ -11,6 +11,7 @@ import { signatureEnEssai } from "@/lib/signature-essai";
 import { fermetureModeleSignature } from "@/lib/signature-interrupteurs";
 import { clientDeService } from "@/lib/supabase/service";
 import { bailleurDesSignataires, lienConfidentialite, messageInvitationSignature } from "@/lib/message-invitation-signature";
+import { MARQUE } from "./marque";
 
 // L'ENVOI D'UN CIRCUIT DE SIGNATURE, commun au propriétaire (action `envoyerSignatureBail`) et au garant qui vient de
 // confirmer son mobile (action publique `confirmerMobileCaution` : caution, décision du dirigeant du 23/10 ; garant qui
@@ -186,7 +187,7 @@ export async function envoyerApresControle(p: { db: SupabaseClient; org: string;
     const { config } = controle;
     const expiration = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(circuit.expire_le));
     const cree = await preparerCircuitSignature({ config, pdf: controle.contenu, nomFichier: "document-gerimmo.pdf",
-      titre: signatureEnEssai(org) ? "GERIMMO — ESSAI DE SIGNATURE SANS ENGAGEMENT" : config.environnement === "sandbox" ? "TEST FICTIF — Document Gerimmo" : controle.titre, referenceExterne: id, expiration,
+      titre: signatureEnEssai(org) ? `${MARQUE.nomCapitales} — ESSAI DE SIGNATURE SANS ENGAGEMENT` : config.environnement === "sandbox" ? `TEST FICTIF — Document ${MARQUE.nom}` : controle.titre, referenceExterne: id, expiration,
       signataires, annexes: controle.annexes, message, creationCommencee: () => { appelPrestataire = true; }, demandeCreee: async (externalId) => {
         const attache = await service.from("bail_signature_circuits").update({ external_request_id: externalId }).eq("id", id).eq("etat", "preparation").select("id").single();
         if (attache.error) throw new Error("Le suivi de la demande doit être vérifié avant toute activation.");

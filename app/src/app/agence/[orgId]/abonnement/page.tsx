@@ -1,8 +1,9 @@
 import { verifierAccesEspace } from "@/lib/espace";
 import { PageAbonnement2026 } from "./abonnement-2026";
 import { PageAbonnementHistorique } from "./abonnement-historique";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Mon abonnement — Gerimmo" };
+export const metadata = { title: `Mon abonnement — ${MARQUE.nom}` };
 
 // Seconde relecture adverse du 23/10 (A02) : les actions serveur de cette page (hausse, périodicité, résiliation)
 // héritent de cette durée maximale. Le bail du verrou des gestes de facturation la dépasse

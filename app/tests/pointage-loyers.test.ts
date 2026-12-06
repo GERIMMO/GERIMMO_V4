@@ -302,7 +302,7 @@ describe("l'écran", () => {
   it("le fichier est lu sur l'appareil : il n'est dans aucun formulaire envoyé, et l'écran le dit", () => {
     expect(ecran).toContain("lireReleve(decoderReleve(await fichier.arrayBuffer()))");
     expect(ecran).toContain("Il est lu sur votre appareil : il n’est");
-    expect(ecran).toContain("ni envoyé à Gerimmo ni conservé.");
+    expect(ecran).toContain("ni envoyé à Thira ni conservé.");
     // Le seul appel au serveur est l'action, avec les seules lignes retenues.
     expect(ecran.match(/enregistrerPointage\(/g)).toHaveLength(1);
     expect(ecran).not.toMatch(/\bfetch\(|new FormData|action=\{/);

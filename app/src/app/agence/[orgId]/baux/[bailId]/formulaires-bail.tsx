@@ -23,6 +23,7 @@ import { InputDateJour } from "@/components/input-date-jour";
 import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 import { clotureAnticipee, confirmationAAfficher } from "@/lib/cloture-bail";
 import { formaterDate } from "@/lib/ged";
+import { MARQUE } from "@/lib/marque";
 
 // Une pièce PDF du bail : champ fichier + bouton, même gabarit pour le bail
 // signé et le règlement de copropriété.
@@ -208,7 +209,7 @@ export function FormulaireConge({
           <p className="text-sm text-muted-foreground">
             Le congé du bailleur prend effet au terme du bail ; il est refusé s&apos;il
             est reçu par le locataire moins de {meuble ? "3" : "6"} mois avant ce terme.
-            {!meuble && " Reprise : refusée quand le bailleur est une société qui n’est pas une SCI familiale. Logement acheté alors qu’il était déjà loué : la loi limite le congé pour vendre et repousse l’effet du congé pour reprise ; Gerimmo ne le vérifie pas à l’enregistrement."}
+            {!meuble && ` Reprise : refusée quand le bailleur est une société qui n’est pas une SCI familiale. Logement acheté alors qu’il était déjà loué : la loi limite le congé pour vendre et repousse l’effet du congé pour reprise ; ${MARQUE.nom} ne le vérifie pas à l’enregistrement.`}
           </p>
         </div>
       ) : (

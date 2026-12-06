@@ -38,7 +38,7 @@ test.describe("Côté propriétaire bailleur", () => {
 
   test("ventes fermées : les deux lots affichent le tarif mensuel de 7,98 € sans commande", async ({ page }) => {
     const tarifs = page.locator(".loc-carte").filter({ has: page.getByRole("heading", { name: "Tarifs à titre d’information" }) });
-    await expect(tarifs).toContainText("Abonnement Gerimmo");
+    await expect(tarifs).toContainText("Abonnement Thira");
     await expect(tarifs).toContainText("2 biens en gestion");
     await expect(tarifs.locator("dl > div").filter({ has: page.locator("dt", { hasText: /^Mensuel$/ }) })).toContainText("7,98 € / mois");
     await expect(tarifs).toContainText("TVA non applicable, article 293 B du CGI");
@@ -61,12 +61,12 @@ test.describe("Côté propriétaire bailleur", () => {
     await expect(details).toContainText("Ces tarifs ne constituent pas une commande");
     await expect(details.getByRole("link", { name: /Conditions générales/ })).toHaveAttribute("href", "/conditions");
     await expect(page.getByRole("button", { name: /paiement sécurisé/ })).toHaveCount(0);
-    await page.getByRole("link", { name: "Contacter Gerimmo", exact: true }).click();
+    await page.getByRole("link", { name: "Contacter Thira", exact: true }).click();
     // D27 : le lien pointe /assistance, qui renvoie aussitôt le propriétaire direct vers l'aide intégrée à son espace,
     // au formulaire de contact. On attend cette destination : l'adresse de passage n'est pas toujours observable
     // (22/11/2026 : le parcours n'aboutissait alors qu'au second essai).
     await expect(page).toHaveURL(new RegExp(`/espace/${ORG}/faq\\?ecran=[^#]*&retour=[^#]*#nouvelle$`));
-    await expect(page.getByRole("heading", { name: "Contacter Gerimmo", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Contacter Thira", exact: true })).toBeVisible();
   });
 
   test("sans paiement en ligne ouvert, le refus est une phrase, pas une erreur d'API", async ({

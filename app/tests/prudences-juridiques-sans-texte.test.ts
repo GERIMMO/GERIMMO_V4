@@ -118,7 +118,7 @@ describe("P0-07 — notice d'information", () => {
     // Phase 3 (C01) : le résumé ne se dit plus « annexe au contrat de location » (c'est la notice officielle que le bail
     // déclare annexée) ; son titre et son sous-titre disent ce qu'il est.
     expect(texte).toContain("Résumé de la notice d'information");
-    expect(texte).toContain("Établi par Gerimmo — ne remplace pas la notice officielle");
+    expect(texte).toContain("Établi par Thira — ne remplace pas la notice officielle");
     expect(texte).not.toMatch(/annexe au contrat de location|annexée au contrat|fait partie intégrante|reconnaît avoir reçu/);
     expect(texte).toContain(AVERTISSEMENT_RESUME_NOTICE);
     // L'avertissement précède les rubriques : on ne le découvre pas en bas de page.
@@ -128,23 +128,23 @@ describe("P0-07 — notice d'information", () => {
     expect(doc.titreGed).toBe("Résumé de la notice d'information");
   });
 
-  it("l'avertissement ne promet rien et ne cite aucun texte que Gerimmo n'a pas relu", () => {
-    expect(AVERTISSEMENT_RESUME_NOTICE).toBe("Ce document est un résumé établi par Gerimmo. Il ne remplace pas la notice d'information officielle, dont le texte complet est fixé par arrêté : le bailleur la remet au locataire avec le bail.");
-    expect(AVERTISSEMENT_RESUME_NOTICE).not.toMatch(/conforme|officiel(le)? de Gerimmo|\b\d{4}\b/);
+  it("l'avertissement ne promet rien et ne cite aucun texte que Thira n'a pas relu", () => {
+    expect(AVERTISSEMENT_RESUME_NOTICE).toBe("Ce document est un résumé établi par Thira. Il ne remplace pas la notice d'information officielle, dont le texte complet est fixé par arrêté : le bailleur la remet au locataire avec le bail.");
+    expect(AVERTISSEMENT_RESUME_NOTICE).not.toMatch(/conforme|officiel(le)? de Thira|\b\d{4}\b/);
   });
 
-  it("les deux écrans du bail disent « résumé », demandent de remettre le texte officiel, et ne disent plus que Gerimmo prépare le document", () => {
+  it("les deux écrans du bail disent « résumé », demandent de remettre le texte officiel, et ne disent plus que Thira prépare le document", () => {
     const parcours = source("src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx");
     const page = source("src/app/agence/[orgId]/baux/[bailId]/page.tsx");
     for (const s of [parcours, page]) {
       expect(s).toContain("data-notice-resume");
-      expect(s).not.toMatch(/Gerimmo prépare le document|Générer la notice|Actualiser la notice/);
+      expect(s).not.toMatch(/Thira prépare le document|Générer la notice|Actualiser la notice/);
     }
-    expect(parcours).toContain("Gerimmo en prépare un résumé, pas le texte officiel.");
+    expect(parcours).toContain("Thira en prépare un résumé, pas le texte officiel.");
     // Décision du 24/11/2026 (Q46) : le bailleur dépose désormais la notice officielle, et Gerimmo joint CE fichier à la
     // signature électronique. La phrase « Gerimmo ne le joint pas à votre place » n'est donc plus vraie ; l'écran dit que
     // Gerimmo ne fournit pas le texte et ne vérifie pas le fichier, et que le résumé ne remplace pas la notice.
-    expect(parcours).toContain("Gerimmo ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    expect(parcours).toContain("Thira ne fournit pas ce texte et ne vérifie pas le fichier déposé");
     // Seconde reprise du lot D3 (24/11) : la phrase est rendue par carteResumeNotice (lib/documents-bail.ts), pour un
     // bien d'habitation ; hors habitation la notice n'est pas demandée et la phrase ne s'affiche plus.
     expect(parcours).toContain("{carteResume.texte}");
@@ -250,7 +250,7 @@ describe("P0-08 — congé du bailleur pour vente ou pour reprise", () => {
     const rappel = /<p[^>]*data-conge-a-faire-relire="vente"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
     // Textes officiels, lot T1 : « Gerimmo n'a pas pu comparer ce modèle au texte officiel » n'est plus vrai (le modèle a été
     // rapproché du recueil fourni par le dirigeant). Le rappel « à faire relire » reste, et Gerimmo ne garantit toujours rien.
-    expect(texteDe(rappel)).toContain("À faire relire avant de notifier. Faites relire ce congé pour vente (ADIL, avocat, commissaire de justice). Un congé incomplet ou tardif peut être sans effet ; Gerimmo ne garantit pas que ce modèle soit complet ni à jour.");
+    expect(texteDe(rappel)).toContain("À faire relire avant de notifier. Faites relire ce congé pour vente (ADIL, avocat, commissaire de justice). Un congé incomplet ou tardif peut être sans effet ; Thira ne garantit pas que ce modèle soit complet ni à jour.");
     expect(texteDe(rappel)).not.toContain("conforme");
     expect(texteDe(rappel)).not.toMatch(SANS_REFERENCE);
     const ecran = source("src/app/agence/[orgId]/baux/[bailId]/generer-conge-bailleur.tsx");
@@ -260,16 +260,16 @@ describe("P0-08 — congé du bailleur pour vente ou pour reprise", () => {
     expect(ecran).toContain("beneficiaire_adresse: beneficiaireAdresse.trim()");
     expect(ecran).toContain("raisons_reprise: raisonsReprise.trim()");
     // L'écran dit ce qui se passe vraiment (la première rédaction annonçait des blancs « à compléter à la main » : faux).
-    expect(ecran).toContain("Gerimmo ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.");
+    expect(ecran).toContain("Thira ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.");
     expect(ecran).not.toContain("en blanc");
   });
 });
 
-describe("P0-11 — facture établie depuis Gerimmo par l'artisan", () => {
-  it("le formulaire dit que Gerimmo ne numérote pas et ne contrôle pas les mentions — seulement quand la facture est créée ici", () => {
+describe("P0-11 — facture établie depuis Thira par l'artisan", () => {
+  it("le formulaire dit que Thira ne numérote pas et ne contrôle pas les mentions — seulement quand la facture est créée ici", () => {
     const ecran = source("src/app/artisan/missions/[interventionId]/facture/formulaire-facture.tsx");
     const aide = /\{creation && \(\s*<p className=\{CLASSE_AIDE\} data-aide-numero-facture>([\s\S]*?)<\/p>/.exec(ecran)?.[1] ?? "";
-    expect(texteDe(aide)).toContain("Gerimmo ne numérote pas à votre place : il vérifie seulement que ce numéro n'est pas déjà utilisé ici.");
+    expect(texteDe(aide)).toContain("Thira ne numérote pas à votre place : il vérifie seulement que ce numéro n'est pas déjà utilisé ici.");
     expect(texteDe(aide)).toContain("vous en restez responsable");
     expect(texteDe(aide)).not.toMatch(SANS_REFERENCE);
   });
@@ -284,8 +284,8 @@ describe("P0-09 — cautionnement demandé par un bailleur en société", () => 
     const html = renderToStaticMarkup(createElement(CarteCautionnement, { orgId: "org", bailId: "b1", garants: [{ id: "g1", nom: "Paul Garant" }] }));
     const rappel = /<p[^>]*data-rappel-caution-societe[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
     expect(texteDe(rappel)).toContain("Bailleur en société (SCI non familiale, autre personne morale) : la loi ne lui permet de demander la caution d'une personne que si le logement est loué à un étudiant qui ne bénéficie pas d'une bourse de l'enseignement supérieur.");
-    expect(texteDe(rappel)).toContain("Hors de ce cas, Gerimmo ne prépare pas l'acte.");
-    expect(texteDe(rappel)).not.toContain("Gerimmo ne contrôle pas");
+    expect(texteDe(rappel)).toContain("Hors de ce cas, Thira ne prépare pas l'acte.");
+    expect(texteDe(rappel)).not.toContain("Thira ne contrôle pas");
     // L'acte reste proposé pour chaque garant.
     expect(texteDe(html)).toContain("Paul Garant");
   });

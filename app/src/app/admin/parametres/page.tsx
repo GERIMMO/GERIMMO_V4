@@ -15,6 +15,7 @@ import { ReperesFiscauxReglage } from "./reperes-fiscaux";
 import { chargerReperesFiscaux, libelleVerification } from "@/lib/reperes-fiscaux";
 import { aujourdhuiParis } from "@/lib/ged";
 import { formaterDateHeureParis } from "@/lib/heure-paris";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Paramètres généraux" };
 
@@ -76,7 +77,7 @@ export default async function PageParametres() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="État des paramètres">
-        <a className="loc-carte" href="#identite"><strong className="block">Identité de Gerimmo ↓</strong><span className="text-sm text-muted-foreground">{indisponible ? 'Lecture indisponible' : `${fournis} / ${exiges.length} fournis`}</span></a>
+        <a className="loc-carte" href="#identite"><strong className="block">Identité de {MARQUE.nom} ↓</strong><span className="text-sm text-muted-foreground">{indisponible ? 'Lecture indisponible' : `${fournis} / ${exiges.length} fournis`}</span></a>
         <a className="loc-carte" href="#souscriptions"><strong className="block">Abonnements ↓</strong><span className="text-sm text-muted-foreground">Vérifier la règle d’ouverture</span></a>
         <a className="loc-carte" href="#ia"><strong className="block">Fonctions assistées par l’IA ↓</strong><span className="text-sm text-muted-foreground">{libelleIA}</span></a>
         <a className="loc-carte" href="#envois-automatiques"><strong className="block">Envois automatiques ↓</strong><span className="text-sm text-muted-foreground">{nbEnvoisOuverts === null ? 'État indisponible' : nbEnvoisOuverts === 0 ? 'Tous fermés' : `${nbEnvoisOuverts} ouvert${nbEnvoisOuverts > 1 ? 's' : ''} sur ${FLUX_ENVOIS_AUTOMATIQUES.length}`}</span></a>

@@ -145,7 +145,7 @@ describe.skipIf(!url)("LMNP au réel : registre des immobilisations", () => {
     expect((await db.query("select count(*)::int n from audit_log where action='lmnp_classement_ecriture' and organization_id=$1", [org])).rows[0].n).toBe(2);
   });
 
-  it("reports d'avant Gerimmo : versionnés, déficits contrôlés (dix années précédentes, une fois chacune)", async () => {
+  it("reports d'avant Thira : versionnés, déficits contrôlés (dix années précédentes, une fois chacune)", async () => {
     const REPORTS = "select public.enregistrer_reports_lmnp($1,2026,$2,$3::jsonb,$4) id";
     await as(owner);
     const a = await db.query(REPORTS, [personne, 120000, JSON.stringify([{ annee: 2024, montant_cents: 30000 }]), "Liasse 2031 de 2025"]);

@@ -56,6 +56,7 @@ import { CleEnvoi } from "@/components/cle-envoi";
 import { ConfirmationEncaissement } from "@/components/confirmation-encaissement";
 import { IndicePropose } from "./indice-propose";
 import { RegularisationFournitures } from "@/components/regularisation-fournitures";
+import { MARQUE } from "@/lib/marque";
 
 // Les modes de règlement qu'une agence rencontre vraiment. « autre » évite de
 // bloquer quelqu'un sur un cas rare.
@@ -532,7 +533,7 @@ export function FormulaireLoyers({
           les loyers d'avant — et pour mener au premier geste utile : enregistrer le loyer du mois, déjà payé. */}
       {loyersSuivisDepuis && (
         <p className="text-sm" data-loyers-suivis-depuis>
-          Gerimmo suit les loyers de ce bail depuis {loyersSuivisDepuis}. Ceux d&apos;avant n&apos;y figurent pas : ils ne sont pas réclamés.
+          {MARQUE.nom} suit les loyers de ce bail depuis {loyersSuivisDepuis}. Ceux d&apos;avant n&apos;y figurent pas : ils ne sont pas réclamés.
         </p>
       )}
 
@@ -911,7 +912,7 @@ export function FormulaireLoyers({
             l&apos;enregistrez ici ; un terme déjà appelé n&apos;est pas modifié. La révision d&apos;une année se demande au plus tard un an après sa date
             de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
             consultée le 24/11/2026). Une seule
-            révision par année de bail ; le dépôt et les provisions ne changent pas. Gerimmo refuse la révision si le
+            révision par année de bail ; le dépôt et les provisions ne changent pas. {MARQUE.nom} refuse la révision si le
             dernier DPE classe le logement F ou G : la loi l&apos;interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
           </p>
           {datesDuJour && (
@@ -1027,8 +1028,8 @@ export function FormulaireLoyers({
             commencés avant le premier mois suivi sont refusés par la base ; on le dit avant la saisie. */}
         {!chargesForfait && loyersSuivisDepuis && premierExerciceRegularisable !== null && (
           <p className="text-sm text-muted-foreground" data-regularisation-apres-bascule>
-            Les loyers de ce bail sont suivis ici depuis {loyersSuivisDepuis} : le premier exercice de charges régularisable dans Gerimmo est {premierExerciceRegularisable}.
-            Les exercices commencés avant se régularisent en dehors de Gerimmo, qui ne connaît pas les provisions versées jusque-là.
+            Les loyers de ce bail sont suivis ici depuis {loyersSuivisDepuis} : le premier exercice de charges régularisable dans {MARQUE.nom} est {premierExerciceRegularisable}.
+            Les exercices commencés avant se régularisent en dehors de {MARQUE.nom}, qui ne connaît pas les provisions versées jusque-là.
           </p>
         )}
         {/* Audit palier 1 du 22/11/2026, P1-10 (relevé C14) : l'écran citait « loi 89-462, art. 23-1 », référence
@@ -1153,7 +1154,7 @@ export function FormulaireLoyers({
             justificatif obligatoire, joint au décompte du locataire. Contrat individuel de
             colocation : seule la part de la chambre (sa surface sur celle des chambres) est
             imputée. Un complément se prescrit par trois ans à compter du jour où le bailleur a connu
-            les dépenses (art. 7-1) : pour un exercice de plus de trois ans, Gerimmo avertit et demande
+            les dépenses (art. 7-1) : pour un exercice de plus de trois ans, {MARQUE.nom} avertit et demande
             une confirmation.
             {aideSoldeNonAppele(decompteSortie)}
           </p>

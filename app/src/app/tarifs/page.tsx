@@ -17,6 +17,7 @@ import { lireReglageSouscription } from "@/lib/reglage-souscription-serveur";
 import { lireMotifIdentiteEditeur } from "@/lib/garde-souscription-serveur";
 import { configurationStripe } from "@/lib/stripe";
 import { nouvellesSouscriptionsFermees } from "@/lib/verrou-pilote";
+import { MARQUE } from "@/lib/marque";
 
 export const revalidate = 3600;
 
@@ -43,8 +44,8 @@ async function ExemplePrelevement() {
 
 export function generateMetadata() {
   return metadonneesPubliques({
-    titre: "Tarifs — Gerimmo",
-    description: `Un abonnement Gerimmo pour les particuliers et SCI, dès ${euros(montantAbonnementUnique(1, "mensuel"))}${avec(TTC)}/mois.${REGIME_TVA?.nature === "franchise" ? " TVA non applicable, article 293 B du CGI." : ""} Essai gratuit de ${dureeEssai()}.`,
+    titre: `Tarifs — ${MARQUE.nom}`,
+    description: `Un abonnement ${MARQUE.nom} pour les particuliers et SCI, dès ${euros(montantAbonnementUnique(1, "mensuel"))}${avec(TTC)}/mois.${REGIME_TVA?.nature === "franchise" ? " TVA non applicable, article 293 B du CGI." : ""} Essai gratuit de ${dureeEssai()}.`,
     chemin: "/tarifs",
   });
 }
@@ -72,7 +73,7 @@ export default function PageTarifs() {
       <EnTetePublic />
       <main className="texte-lisible flex-1">
         <header className="public-page-intro"><div className="public-conteneur">
-          <h1>L’abonnement Gerimmo pour votre espace propriétaire.</h1>
+          <h1>L’abonnement {MARQUE.nom} pour votre espace propriétaire.</h1>
           <p>{badgeEssai()}, sans carte bancaire.</p>
           <Link href="/inscription" className="btn-or mt-4">Commencer mon essai gratuit</Link>
           <Suspense fallback={<p className="mt-4">{AIDE_SOUSCRIPTION}</p>}>
@@ -147,9 +148,9 @@ export default function PageTarifs() {
           <ul className="list-disc space-y-1 pl-5">
             <li>Le suivi des baux, des loyers, des dépenses et des interventions, avec un espace pour vos locataires. Le tableau de bord signale les échéances. Vous pouvez préparer les relances de loyer en PDF.</li>
             <li><div className="flex items-center gap-1">
-              <span>Gerimmo s&apos;utilise dans le navigateur, sur ordinateur, tablette ou téléphone, sans rien installer.</span>
-              <InfoContextuelle libelle="Ouvrir Gerimmo depuis l’écran d’accueil">
-                Vous pouvez ajouter Gerimmo à l&apos;écran d&apos;accueil de votre téléphone pour l&apos;ouvrir comme une application.
+              <span>{MARQUE.nom} s&apos;utilise dans le navigateur, sur ordinateur, tablette ou téléphone, sans rien installer.</span>
+              <InfoContextuelle libelle={`Ouvrir ${MARQUE.nom} depuis l’écran d’accueil`}>
+                Vous pouvez ajouter {MARQUE.nom} à l&apos;écran d&apos;accueil de votre téléphone pour l&apos;ouvrir comme une application.
               </InfoContextuelle>
             </div></li>
             <li>La révision IRL se prépare à votre initiative. Pour la location nue au réel, vous pouvez vérifier les montants du récapitulatif 2044. Le simulateur LMNP propose une estimation distincte pour le meublé.</li>

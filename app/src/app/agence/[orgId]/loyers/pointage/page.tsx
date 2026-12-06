@@ -7,8 +7,9 @@ import { baseEspace } from "@/lib/racine-espace";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import type { AppelOuvert, EncaissementConnu } from "@/lib/pointage-loyers";
 import { PointageReleve } from "./pointage-releve";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Pointer mes loyers — Gerimmo" };
+export const metadata = { title: `Pointer mes loyers — ${MARQUE.nom}` };
 
 /** Les règlements des treize derniers mois suffisent à reconnaître ce qui est déjà enregistré d'un relevé récent. */
 const JOURS_RELUS = 400;
@@ -81,7 +82,7 @@ export default async function PagePointage({ params }: { params: Promise<{ orgId
           <span className="mono-discret">Avec un relevé de banque</span>
         </div>
         <p className="mesure-lecture text-sm text-muted-foreground">
-          Donnez le relevé de compte exporté depuis le site de votre banque : Gerimmo rapproche les sommes reçues des
+          Donnez le relevé de compte exporté depuis le site de votre banque : {MARQUE.nom} rapproche les sommes reçues des
           loyers qui restent à recevoir, et n&rsquo;enregistre que ce que vous confirmez.
         </p>
       </div>

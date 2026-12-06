@@ -14,6 +14,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArretSupervision } from "@/lib/controle-effets";
 import { neutraliserFormule } from "@/lib/csv-sur";
 import { creerZip, MAX_ENTREES_ZIP, nomZipSur, type EntreeZip } from "@/lib/zip";
+import { MARQUE } from "./marque";
 
 export const COMPARTIMENT_EXPORTS = "exports-complets";
 /** Au-delà, l'archive n'est pas préparée : la demande échoue avec un message, sans rien déposer. */
@@ -197,13 +198,13 @@ function dossiersLogements(tables: TablesExport, fichiers: Map<string, EntreeZip
   return { entrees: [racine, ...entrees] };
 }
 
-const LISEZ_MOI = `Archive complète de votre espace Gerimmo
+const LISEZ_MOI = `Archive complète de votre espace ${MARQUE.nom}
 
 - donnees/ : un fichier CSV par table de votre espace (séparateur point-virgule, encodage UTF-8).
 - compte.json : votre compte, vos accès et vos acceptations des conditions générales.
 - logements/ : l’index et l’historique par logement, avec des chemins vers les originaux dans fichiers/.
   Les pièces personnelles du locataire restent dans l’archive complète hors de ces dossiers.
-- fichiers/ : tous les fichiers de votre espace, documents signés et certificats compris, rangés comme dans Gerimmo.
+- fichiers/ : tous les fichiers de votre espace, documents signés et certificats compris, rangés comme dans ${MARQUE.nom}.
 
 Cette archive contient des données personnelles (les vôtres, celles de vos locataires et de leurs garants) :
 conservez-la en lieu sûr et supprimez-la quand vous n'en avez plus besoin.

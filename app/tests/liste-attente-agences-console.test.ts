@@ -254,7 +254,7 @@ describe("changerStatutAgence", () => {
       lecture: { data: { id: ID, statut: "en_attente" } },
       miseAJour: { error: { message: 'new row violates row-level security policy for table "liste_attente_agences"' } },
     });
-    expect((await changerStatutAgence(ID, "contactee")).erreur).toMatch(/Gerimmo n’a pas pu terminer cette action/);
+    expect((await changerStatutAgence(ID, "contactee")).erreur).toMatch(/Thira n’a pas pu terminer cette action/);
   });
 });
 

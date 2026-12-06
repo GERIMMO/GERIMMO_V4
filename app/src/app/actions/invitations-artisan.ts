@@ -18,6 +18,7 @@ import { messageInvitationArtisan } from "@/lib/notifications";
 import { adresseDuSite } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { METIERS_ARTISAN } from "@/app/agence/[orgId]/artisans/referentiel";
+import { MARQUE } from "@/lib/marque";
 
 // Les gestes de l'invitation d'un artisan (décision du dirigeant du 15/10/2026).
 //
@@ -102,7 +103,7 @@ export async function inviterArtisan(
     supabase,
     orgId,
     invitation,
-    `Invitation envoyée à ${invitation.email}, valable jusqu’au ${valableJusquAu(invitation.expire_le)} inclus. L’artisan crée son compte et inscrit son entreprise ; Gerimmo vérifie son inscription avant que vous puissiez le solliciter.`,
+    `Invitation envoyée à ${invitation.email}, valable jusqu’au ${valableJusquAu(invitation.expire_le)} inclus. L’artisan crée son compte et inscrit son entreprise ; ${MARQUE.nom} vérifie son inscription avant que vous puissiez le solliciter.`,
     user.id
   );
 }

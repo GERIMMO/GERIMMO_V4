@@ -27,7 +27,7 @@ for (const profil of [
   test(`assistant privé ${profil.role} : sans fournisseur, l'aide écrite prend sa place`, async ({ page }, testInfo) => {
     test.skip(process.env.E2E_CI !== "1" || Boolean(process.env.OPENAI_API_KEY || process.env.OPEN_AI_KEY) || !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(process.env.E2E_BASE_URL ?? ""), "Banc local isolé sans clé fournisseur uniquement");
     await sansSyntheseAlertes(page);
-    await connecterVers(page, profil.email, process.env.E2E_MOT_DE_PASSE ?? "Gerimmo-Demo-2026",
+    await connecterVers(page, profil.email, process.env.E2E_MOT_DE_PASSE ?? "Thira-Demo-2026",
       profil.role === "espace" ? "/espace/3c1d1e95-3570-400b-8012-44530be145b1/messages" : "/espaces");
     let base = "/espace/3c1d1e95-3570-400b-8012-44530be145b1";
     if (profil.role === "locataire") {
@@ -43,9 +43,9 @@ for (const profil of [
     await expect(aide).toBeVisible();
     await expect(aide.getByText("Une question sur vos démarches ?", { exact: true })).toBeVisible();
     // Ni assistant, ni champ de question, ni bouton d'envoi : rien ne part, rien ne reste sans réponse.
-    await expect(page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Demander à Gerimmo" }) })).toHaveCount(0);
+    await expect(page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Demander à Thira" }) })).toHaveCount(0);
     await expect(page.getByLabel("Votre question", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Envoyer à Gerimmo", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Envoyer à Thira", exact: true })).toHaveCount(0);
     await expect(aide.getByRole("link", { name: "Aide et questions fréquentes", exact: true })).toHaveAttribute("href", `${base}/faq`);
     await expect(aide.getByRole("link", { name: "Les règles à connaître", exact: true })).toHaveAttribute("href", `${base}/regles`);
     expect(await debordementHorizontal(page)).toBe(0);

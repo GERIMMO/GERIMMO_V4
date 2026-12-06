@@ -23,8 +23,9 @@ import { baseEspace } from "@/lib/racine-espace";
 import { etiquetteNouveauxMessages, lireEchangesNonLus, nonLusPar } from "@/lib/echanges-intervention";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { lireDevisADecider } from "@/lib/incidents-verifications";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Incidents — Gerimmo" };
+export const metadata = { title: `Incidents — ${MARQUE.nom}` };
 
 // Les dossiers clos sont bornés — ils ne sont là que pour la consultation.
 // Le plafond est NOMMÉ, et l'écran dit combien de dossiers il tait.

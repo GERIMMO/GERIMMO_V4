@@ -3,7 +3,8 @@ import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
 import {TYPES_DOSSIER} from '@/lib/pilotage';
 import {TitreEcran} from '@/components/titre-ecran';
-export const metadata={title:'Relais de supervision — Gerimmo'};
+import { MARQUE } from "../../lib/marque";
+export const metadata={title:`Relais de supervision — ${MARQUE.nom}`};
 export default async function PageRelais(){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect('/connexion?suite=%2Frelais');
  const {data:autorise}=await db.rpc('has_supervision_power',{p_pouvoir:'lecture'});

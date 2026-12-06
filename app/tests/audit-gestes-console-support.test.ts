@@ -26,7 +26,7 @@ import { executerEncaissementSupport, preparerEncaissementSupport, type EtatSupp
 
 const REFUS_GARDE = "Compte de supervision avec double vérification requis.";
 const MOTIF = "Virement reçu le 28, confirmé par le bailleur au téléphone";
-const GENERIQUE = "Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.";
+const GENERIQUE = "Thira n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.";
 
 describe.skipIf(!urlBase)("console : le virement enregistré par le support, joué pour de vrai", () => {
   let superviseur: string, org: string, gerant: string, location: Location, appel: string, profils: Profil[];

@@ -67,7 +67,7 @@ describe("devis externe : le rendu PDF échoue (ARC-01)", () => {
     sim.rendrePdf.mockRejectedValue(new Error("Chrome introuvable pour le rendu PDF : installez Google Chrome ou renseignez GERIMMO_CHROME."));
     const r = await valider();
     expect(r.erreur).toMatch(/PDF du devis n’a pas pu être généré \(réf\. DOC-[A-Z0-9]+\)/);
-    expect(r.erreur).not.toMatch(/Chrome|GERIMMO|installez|variable/i);
+    expect(r.erreur).not.toMatch(/Chrome|THIRA|installez|variable/i);
     expect(ecritures()).toHaveLength(0);
   });
 

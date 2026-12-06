@@ -16,6 +16,7 @@ import { FormulairesConsommations, FicheFactureFourniture, type Props } from "./
 import { BoutonEnvoi } from "./ui/bouton-envoi";
 import styles from "./depenses-simplifiees.module.css";
 import { useIAUtilisable } from "./etat-ia";
+import { MARQUE } from "@/lib/marque";
 
 export function DepensesSimplifiees(p: Props & { masquerVide?: boolean }) {
   const [ouvert,setOuvert] = useState(false);
@@ -76,7 +77,7 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
     <div className={styles.entete}><TitreSaisie>{guide ? "Facture et informations" : "Ajouter une facture"}</TitreSaisie><button type="button" disabled={pending||lecture} onClick={()=>fermer()}>Annuler</button></div>
     <label className={styles.depot}><Upload size={22} aria-hidden="true"/><span>Facture ou justificatif</span><input ref={fichier} name="document" type="file" accept="application/pdf,image/jpeg,image/png" required disabled={pending||lecture} onChange={()=>{setMessage("");setNatureLue("");}}/></label>
     {iaUtilisable && <><button type="button" onClick={lire} disabled={pending||lecture} className={styles.lire}>{lecture ? "Lecture…" : "Préremplir depuis la facture"}</button>
-    <p className={styles.noteLecture}>Si vous utilisez ce bouton, la facture sera transmise à OpenAI, le prestataire d’IA de Gerimmo, établi aux États-Unis, pour y être lue. Sinon, renseignez les informations ci-dessous.</p></>}
+    <p className={styles.noteLecture}>Si vous utilisez ce bouton, la facture sera transmise à OpenAI, le prestataire d’IA de {MARQUE.nom}, établi aux États-Unis, pour y être lue. Sinon, renseignez les informations ci-dessous.</p></>}
     {message && <p role="status" className={styles.message}>{message}</p>}
     <div className={styles.champs}>
       <label>Fournisseur<input list={listeFournisseurs} name="fournisseur" required maxLength={150} value={fournisseur} placeholder="Nom indiqué sur la facture" onChange={e=>{setMessage("");setFournisseur(e.target.value);}} autoComplete="off"/><datalist id={listeFournisseurs}>{contexte.fournisseurs.map(n=><option key={n} value={n}/>)}</datalist></label>

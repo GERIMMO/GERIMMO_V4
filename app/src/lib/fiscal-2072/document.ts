@@ -6,6 +6,7 @@ import { Fusion, assemblerPage, cartouches, echapper, eur, formaterDateFr, secti
 import { LIBELLE_DEPENSES_EXCLUES, LIBELLE_RECETTES_EXCLUES, type RecapitulatifFiscal } from "@/lib/fiscal";
 import type { FicheSci, LigneA1 } from "./fiche";
 import { CASES_R, LIBELLE_A1_23, LIGNES_A2, type Millesime2072 } from "./lignes";
+import { MARQUE } from "../marque";
 
 export type ContexteFicheSci = { millesime: Millesime2072; societe: string; recap: RecapitulatifFiscal; jour: string };
 
@@ -22,7 +23,7 @@ function cellules(l: LigneA1, nbLocaux: number): [string, string] {
     case "forfait": return [echapper(`20 € × ${nbLocaux} ${nbLocaux > 1 ? "locaux" : "local"} (proposé)`), `<b>${euros(l.euros ?? 0)}</b>`];
     case "aucun": return ["aucun intérêt enregistré", "<b>0 €</b>"];
     case "a_completer": return [aCompleter(), "—"];
-    case "non_suivi": return ["non suivi par Gerimmo", "—"];
+    case "non_suivi": return [`non suivi par ${MARQUE.nom}`, "—"];
   }
 }
 
@@ -31,7 +32,7 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
   const { annee } = fiche;
   const corps: string[] = [];
   corps.push(titre(`Fiche d’aide — SCI, revenus ${annee}`, echapper(`Déclaration n° 2072-S · à saisir en ligne en ${annee + 1} · ${contexte.societe}`), []));
-  corps.push(`<div class="encadre"><p><b>Document non officiel établi par Gerimmo à partir du livre de la société. Ne l’envoyez pas à l’administration.</b> La déclaration n° 2072-S se dépose obligatoirement en ligne : espace professionnel de la société, rubrique « Déclarer / Revenus SCI non soumises à l’IS », ou par un partenaire EDI. Gerimmo ne dépose rien.</p><p>Aide préparatoire : les montants viennent du livre de la société, des choix enregistrés pour elle et des parts saisies à la création de cette fiche ; chaque ligne montre le montant du livre et le montant à saisir. Vérifiez-les, et vérifiez qu’ils correspondent à la situation de la société et de chaque associé, avant de déclarer.</p>${Number(contexte.jour.slice(0, 4)) <= annee ? `<p><b>Année ${annee} en cours :</b> les montants changeront jusqu’au 31 décembre.</p>` : ""}${millesime.verifie ? "" : `<p><b>Déclaration ${millesime.millesime} pas encore publiée :</b> les lignes ci-dessous sont celles de ${millesime.millesime - 1}. Recontrôlez-les avant de saisir.</p>`}<p>Date limite : le deuxième jour ouvré suivant le 1er mai (code général des impôts, annexe III, art. 46 C), avec 15 jours de plus pour une déclaration en ligne. Calendrier ${annee + 1} à vérifier sur impots.gouv.fr.</p></div>`);
+  corps.push(`<div class="encadre"><p><b>Document non officiel établi par ${MARQUE.nom} à partir du livre de la société. Ne l’envoyez pas à l’administration.</b> La déclaration n° 2072-S se dépose obligatoirement en ligne : espace professionnel de la société, rubrique « Déclarer / Revenus SCI non soumises à l’IS », ou par un partenaire EDI. ${MARQUE.nom} ne dépose rien.</p><p>Aide préparatoire : les montants viennent du livre de la société, des choix enregistrés pour elle et des parts saisies à la création de cette fiche ; chaque ligne montre le montant du livre et le montant à saisir. Vérifiez-les, et vérifiez qu’ils correspondent à la situation de la société et de chaque associé, avant de déclarer.</p>${Number(contexte.jour.slice(0, 4)) <= annee ? `<p><b>Année ${annee} en cours :</b> les montants changeront jusqu’au 31 décembre.</p>` : ""}${millesime.verifie ? "" : `<p><b>Déclaration ${millesime.millesime} pas encore publiée :</b> les lignes ci-dessous sont celles de ${millesime.millesime - 1}. Recontrôlez-les avant de saisir.</p>`}<p>Date limite : le deuxième jour ouvré suivant le 1er mai (code général des impôts, annexe III, art. 46 C), avec 15 jours de plus pour une déclaration en ligne. Calendrier ${annee + 1} à vérifier sur impots.gouv.fr.</p></div>`);
 
   corps.push(section("Conditions retenues"));
   corps.push(`<p>Vous avez indiqué que tous les associés sont des personnes physiques, qu’ils détiennent leurs parts en pleine propriété et qu’aucun associé n’est entré ni sorti, et qu’aucune part n’a été cédée, en ${annee}. La déclaration n° 2072-S (simplifiée) suppose aussi que la société ne détienne aucun immeuble spécial (monument historique, par exemple) ni aucun immeuble en nue-propriété, et qu’elle n’ait opté pour la déduction au titre de l’amortissement pour aucun immeuble (notice 2072-S, p. 2). Sinon, c’est la déclaration n° 2072-C, ou des retraitements à faire avec votre comptable.</p>`);
@@ -46,10 +47,10 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
 
   const verifier: string[] = [];
   if (fiche.colonnesSans222.length) verifier.push(`Ligne 7 à compléter (immeuble${fiche.colonnesSans222.length > 1 ? "s" : ""} n° ${fiche.colonnesSans222.join(", ")}) : la société ne détient pas ces logements en entier ; les totaux ne comprennent pas le forfait.`);
-  if (fiche.colonnes.some(c => c.lignes.some(l => l.origine === "forfait"))) verifier.push("Ligne 7 : Gerimmo compte un local par logement loué nu dans l’année. Un garage ou une cave loué au même locataire avec le logement ne compte pas à part : corrigez le nombre si besoin.");
+  if (fiche.colonnes.some(c => c.lignes.some(l => l.origine === "forfait"))) verifier.push(`Ligne 7 : ${MARQUE.nom} compte un local par logement loué nu dans l’année. Un garage ou une cave loué au même locataire avec le logement ne compte pas à part : corrigez le nombre si besoin.`);
   if (fiche.colonnesSansInterets.length) verifier.push(`Aucun intérêt d’emprunt n’est enregistré pour l’immeuble${fiche.colonnesSansInterets.length > 1 ? "s" : ""} n° ${fiche.colonnesSansInterets.join(", ")}. S’il est financé par un emprunt de la société, ajoutez les intérêts de l’année au livre et créez à nouveau la fiche.`);
-  verifier.push(`Gerimmo reprend l’année civile ${annee}. Si l’exercice de la société ne se clôt pas le 31 décembre, cette fiche ne convient pas : la déclaration porte sur l’exercice clos dans l’année.`);
-  verifier.push("Montants arrondis par Gerimmo à l’euro le plus proche, 0,50 compté pour 1 ; le montant exact du livre est imprimé à côté. Les quotes-parts arrondies des associés peuvent différer des totaux de quelques euros.");
+  verifier.push(`${MARQUE.nom} reprend l’année civile ${annee}. Si l’exercice de la société ne se clôt pas le 31 décembre, cette fiche ne convient pas : la déclaration porte sur l’exercice clos dans l’année.`);
+  verifier.push(`Montants arrondis par ${MARQUE.nom} à l’euro le plus proche, 0,50 compté pour 1 ; le montant exact du livre est imprimé à côté. Les quotes-parts arrondies des associés peuvent différer des totaux de quelques euros.`);
   for (const a of recap.alertes) verifier.push(a);
   corps.push(section("À vérifier avant de saisir"));
   corps.push(`<ul>${verifier.map(v => `<li>${echapper(v)}</li>`).join("")}</ul>`);
@@ -65,19 +66,19 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
       ["Acquis en " + annee, aCompleter("oui ou non")],
     ]));
     corps.push(tableau(
-      [{ libelle: "Ligne" }, { libelle: "Libellé de l’annexe" }, { libelle: "Livre Gerimmo", droite: true }, { libelle: "À saisir", droite: true }],
+      [{ libelle: "Ligne" }, { libelle: "Libellé de l’annexe" }, { libelle: `Livre ${MARQUE.nom}`, droite: true }, { libelle: "À saisir", droite: true }],
       col.lignes.map(l => { const [livre, saisir] = cellules(l, col.bien.nbLocaux); return [l.total ? `<b>${echapper(l.code)}</b>` : echapper(l.code), l.total ? `<b>${echapper(l.libelle)}</b>` : echapper(l.libelle), livre, saisir]; }),
     ));
   }
   corps.push(tableau([{ libelle: "Ligne" }, { libelle: "Libellé de l’annexe" }, { libelle: "Montant", droite: true }], [["23", `<b>${echapper(LIBELLE_A1_23)}</b>`, `<b>${euros(fiche.l23)}</b>`]]));
 
   corps.push(section("Annexe 2 (2072-S-A2), cadre IX : quote-part de chaque associé"));
-  corps.push(`<p>Parts saisies au moment de créer cette fiche : ${fiche.totalParts.toLocaleString("fr-FR")} au total. Gerimmo ne les enregistre pas. Lignes 1 à 19 de l’annexe (identité, date et lieu de naissance, adresse, dates d’entrée, parts détenues) : à compléter dans la déclaration.</p>`);
+  corps.push(`<p>Parts saisies au moment de créer cette fiche : ${fiche.totalParts.toLocaleString("fr-FR")} au total. ${MARQUE.nom} ne les enregistre pas. Lignes 1 à 19 de l’annexe (identité, date et lieu de naissance, adresse, dates d’entrée, parts détenues) : à compléter dans la déclaration.</p>`);
   for (const q of fiche.quotesParts) {
     // Le nom de l'associé et ses cinq lignes restent sur la même page (la ligne A partait seule en bas de page).
     corps.push(`<div style="break-inside:avoid-page;page-break-inside:avoid">${sousSection(`${q.associe.nom} — ${q.associe.parts.toLocaleString("fr-FR")} part${q.associe.parts > 1 ? "s" : ""} (${pourcentage(q.associe.parts, fiche.totalParts)})`)}`);
     corps.push(tableau([{ libelle: "Ligne" }, { libelle: "Libellé de l’annexe" }, { libelle: "Montant", droite: true }, { libelle: "Sur la 2044 de l’associé" }], LIGNES_A2.map(l => {
-      const montant = l.code === "A" ? euros(q.A) : l.code === "B" ? euros(q.B) : l.code === "D" ? euros(q.D) : l.code === "E" ? `<b>${euros(q.E)}</b>` : "non suivi par Gerimmo";
+      const montant = l.code === "A" ? euros(q.A) : l.code === "B" ? euros(q.B) : l.code === "D" ? euros(q.D) : l.code === "E" ? `<b>${euros(q.E)}</b>` : `non suivi par ${MARQUE.nom}`;
       return [l.code, echapper(l.libelle), montant, `ligne ${l.report}`];
     })) + "</div>");
   }
@@ -102,7 +103,7 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
   if (recap.nonDeductible !== 0) hors.push(`${eur(recap.nonDeductible)} de dépenses que vous avez qualifiées non déductibles.`);
   if (hors.length) { corps.push(section("Hors de cette fiche")); corps.push(`<ul>${hors.map(v => `<li>${echapper(v)}</li>`).join("")}</ul>`); }
 
-  corps.push(`<div class="mentions"><p>Source des lignes et libellés : ${echapper(millesime.source)}. Montants : livre recettes-dépenses de Gerimmo, pièces qualifiées (règles ${echapper(recap.versionRegles)}). Fiche établie le ${echapper(formaterDateFr(contexte.jour))}.</p><p>Cette fiche est une aide au calcul à partir de vos propres choix de qualification et des parts que vous avez saisies ; elle ne vaut ni déclaration, ni conseil fiscal.</p></div>`);
+  corps.push(`<div class="mentions"><p>Source des lignes et libellés : ${echapper(millesime.source)}. Montants : livre recettes-dépenses de ${MARQUE.nom}, pièces qualifiées (règles ${echapper(recap.versionRegles)}). Fiche établie le ${echapper(formaterDateFr(contexte.jour))}.</p><p>Cette fiche est une aide au calcul à partir de vos propres choix de qualification et des parts que vous avez saisies ; elle ne vaut ni déclaration, ni conseil fiscal.</p></div>`);
 
   return assemblerPage({
     f: new Fusion(),

@@ -5,6 +5,7 @@ import type {InputHTMLAttributes,ReactNode} from "react";
 import {CLASSE_CHAMP,CLASSE_LIBELLE,CLASSE_ZONE_TEXTE,EnteteSousPage,Erreur,Retour} from "../ui";
 import type {RubriqueEcran} from "@/components/titre-ecran";
 import {MESSAGE_ECRITURE_FERMEE,type ExclusionArtisan} from "@/lib/artisan-prive-exclusion";
+import { MARQUE } from "@/lib/marque";
 // Présentation commune des écrans « clients externes » (Design System « Maison », 20/11/2026) : mêmes libellés de champ, mêmes
 // liens de liste et mêmes textes d'appoint que le reste de l'espace artisan. Les textes rendus ne changent pas.
 /** Un lien de liste (nom d'un client, titre d'un chantier, numéro d'une facture) : cible de 48 px, encre, souligné. */
@@ -30,7 +31,7 @@ export function LienPiece({id,children}:{id:string|null|undefined;children:React
 // et les lignes de plateforme rattachées à la fiche de l'artisan (`export_artisan_plateforme`) ; il ne contient ni les
 // messages des discussions, ni aucun fichier (photos, PDF, justificatifs). Le libellé le dit, aux deux endroits où il s'affiche.
 export const LIBELLE_EXPORT_ARTISAN="Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)";
-export const PRECISION_EXPORT_ARTISAN="Clients externes, chantiers, devis, factures et règlements déclarés, avec votre fiche et votre activité sur Gerimmo. Les messages des discussions et les fichiers (photos, PDF, justificatifs) n’y figurent pas.";
+export const PRECISION_EXPORT_ARTISAN=`Clients externes, chantiers, devis, factures et règlements déclarés, avec votre fiche et votre activité sur ${MARQUE.nom}. Les messages des discussions et les fichiers (photos, PDF, justificatifs) n’y figurent pas.`;
 export function NavigationPrivee({enCours}:{enCours?:"/artisan/clients"|"/artisan/devis/nouveau"}){
  const liens:[string,string,boolean][]=[['Clients externes','/artisan/clients',true],['Nouveau chantier et devis','/artisan/devis/nouveau',false]];
  const classe="bouton-gerimmo inline-flex min-h-12 items-center justify-center rounded-[var(--rayon-bouton)] border border-[var(--filet-champ)] bg-[var(--ivoire)] px-4 text-sm font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] aria-[current=page]:border-2 aria-[current=page]:border-[var(--marque)] aria-[current=page]:bg-[var(--filet-leger)]";

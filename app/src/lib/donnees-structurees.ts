@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // LES DONNÉES STRUCTURÉES DES PAGES PUBLIQUES (20/11/2026).
 //
 // POURQUOI. Gerimmo cherche ses premiers propriétaires sans budget publicitaire : Google est le premier canal. Le
@@ -14,7 +15,7 @@
 export type DonneeStructuree = Record<string, unknown>;
 
 const CONTEXTE = "https://schema.org";
-const NOM = "Gerimmo";
+const NOM = `${MARQUE.nom}`;
 
 /** Une adresse absolue sur le site (« /outils » → « https://gerimmo.app/outils »). */
 export function adresseAbsolue(site: string, chemin: string): string {

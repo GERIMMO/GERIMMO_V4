@@ -199,7 +199,7 @@ describe.skipIf(!url)("fermeture des comptes, inactivité, export complet (avec 
     await proprietaire();
     const { rows: [{ id }] } = await db.query<{ id: string }>(
       `insert into public.retours_utilisateurs (auteur_id, cle_envoi, nature, titre, description)
-       values ($1, gen_random_uuid(), 'question', $2, 'Je souhaite fermer mon compte Gerimmo.') returning id`, [account, titre]);
+       values ($1, gen_random_uuid(), 'question', $2, 'Je souhaite fermer mon compte Thira.') returning id`, [account, titre]);
     return id;
   }
   /**
@@ -373,7 +373,7 @@ describe.skipIf(!url)("fermeture des comptes, inactivité, export complet (avec 
     await espace(demandeur);
     const { rows: [{ id: demande }] } = await db.query<{ id: string }>(
       `insert into public.retours_utilisateurs (auteur_id, cle_envoi, nature, titre, description)
-       values ($1, gen_random_uuid(), 'question', 'Données personnelles — Fermer mon compte', 'Je souhaite fermer mon compte Gerimmo.') returning id`, [demandeur]);
+       values ($1, gen_random_uuid(), 'question', 'Données personnelles — Fermer mon compte', 'Je souhaite fermer mon compte Thira.') returning id`, [demandeur]);
     await sauvegardeDuJour();
     await serviceRole();
     const { r } = await un<{ r: { id: string } }>("select public.programmer_fermeture_compte($1, 'titulaire', null, $2) as r", [demandeur, demande]);
@@ -836,7 +836,7 @@ describe.skipIf(!url)("fermeture des comptes, inactivité, export complet (avec 
   async function question(auteur: string, org: string, nature = "question", titre = "Exercice de mes droits"): Promise<string> {
     await session(auteur);
     const { id } = await un<{ id: string }>(
-      "select public.soumettre_retour(gen_random_uuid(), $2, $3, 'Je demande la copie des données que Gerimmo détient sur moi', $4, '/', $1, 'navigation') as id",
+      "select public.soumettre_retour(gen_random_uuid(), $2, $3, 'Je demande la copie des données que Thira détient sur moi', $4, '/', $1, 'navigation') as id",
       [org, nature, titre, nature === "bug" ? "Que la page se charge normalement" : null]);
     await proprietaire();
     return id;

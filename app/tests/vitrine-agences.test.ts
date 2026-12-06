@@ -128,13 +128,13 @@ describe("la page /agences", () => {
     expect(existsSync(path.join(RACINE, PAGE))).toBe(true);
     const page = lire(PAGE);
     expect(page).toContain("metadonneesPubliques(");
-    expect(page).toContain('titre: "Agences de gestion — Gerimmo"');
+    expect(page).toContain('titre: "Agences de gestion — Thira"');
     expect(page).toContain('chemin: "/agences"');
     expect(page).toContain("<EnTetePublic />");
     expect(page).toContain('<PiedPublic courant="/agences" />');
     expect(page).toContain('className="public-page-intro"');
     expect(page).toMatch(/<p className="eyebrow">Agences de gestion<\/p>/);
-    expect(page).toMatch(/<h1>Gerimmo pour les agences arrive\.<\/h1>/);
+    expect(page).toMatch(/<h1>Thira pour les agences arrive\.<\/h1>/);
     expect(page).toMatch(apostrophe("propriétaires bailleurs et aux SCI"));
     expect(page).toMatch(apostrophe("Date d'ouverture et tarifs ne sont pas encore fixés : les agences inscrites en sont informées en premier."));
     expect(page).toContain("<FormulaireListeAttenteAgences />");
@@ -184,7 +184,7 @@ describe("le site mène à la page", () => {
     expect(section).toContain('<p className="eyebrow">Agences de gestion</p>');
     expect(section).toMatch(/<h2[^>]*>Vous gérez des biens pour des mandants \?<\/h2>/);
     expect(section).toMatch(/<Link href="\/agences" className="btn-secondaire[^"]*">Rejoindre la liste d(?:’|&apos;|')attente/);
-    expect(accueil).toContain('"Gerimmo est-il ouvert aux agences de gestion ?"');
+    expect(accueil).toContain('"Thira est-il ouvert aux agences de gestion ?"');
     expect(accueil).toMatch(apostrophe("Pas encore : la V1 s'adresse aux propriétaires bailleurs et aux SCI. L'offre pour les agences est en préparation ; inscrivez votre agence sur la liste d'attente et nous vous préviendrons à son ouverture."));
   });
 

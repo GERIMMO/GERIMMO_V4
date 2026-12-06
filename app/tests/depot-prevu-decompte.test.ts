@@ -46,7 +46,7 @@ describe("écran de restitution : le dépôt prévu se voit et se confirme avant
     // Les deux issues sont vraies : enregistrer le versement tant que la base l'accepte, sinon ne pas finaliser.
     expect(texte).toContain("enregistrez-le dans");
     expect(texte).toContain('href="#depot"');
-    expect(texte).toContain("Le bail est terminé : Gerimmo ne permet plus d'enregistrer ce versement.");
+    expect(texte).toContain("Le bail est terminé : Thira ne permet plus d'enregistrer ce versement.");
   });
 
   it("dans la fenêtre « Finaliser », une case à cocher conditionne le bouton et part avec l'envoi", () => {

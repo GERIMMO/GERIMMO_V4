@@ -200,7 +200,7 @@ describe.skipIf(!url)("évaluation contestée (avec base)", () => {
     await base();
     const { details } = (await db.query("select details from public.alerts where organization_id=$1 and type='evaluation_retiree'", [org])).rows[0];
     expect(details.source).toBe("gerant");
-    expect(details.libelle).toContain("Gerimmo a retiré votre évaluation de cette intervention");
+    expect(details.libelle).toContain("Thira a retiré votre évaluation de cette intervention");
     expect(await note()).toEqual({ nb_evaluations: 1, note: 1 });
   });
 

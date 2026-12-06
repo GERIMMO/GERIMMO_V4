@@ -31,7 +31,7 @@ if (baseApi && (!["127.0.0.1", "localhost"].includes(new URL(baseApi).hostname)
 if (reel && !["127.0.0.1", "localhost"].includes(new URL(reel).hostname)) {
   throw new Error("PostgREST local obligatoire.");
 }
-const DEMO = { email: "proprietaire@example.com", motDePasse: "Gerimmo-Demo-2026" };
+const DEMO = { email: "proprietaire@example.com", motDePasse: "Thira-Demo-2026" };
 
 type Ligne = { id: string; versions: { id: string }[] };
 const jwt = (claims: Record<string, unknown>) => {

@@ -24,6 +24,7 @@ import { messageStripePourClient } from "@/lib/stripe";
 import { choixExplicite } from "@/lib/stripe-offres";
 import { formuleParCode, offreFormule, offreParticulier, type Offre } from "@/lib/tarifs";
 import { prendreVerrouFacturation } from "@/lib/verrou-facturation";
+import { MARQUE } from "./marque";
 
 type Service = SupabaseClient;
 
@@ -210,7 +211,7 @@ export async function reprendreRetractations(
       service,
       {
         evenement: "retractations_non_terminees",
-        sujet: "Gerimmo — rétractations à terminer à la main",
+        sujet: `${MARQUE.nom} — rétractations à terminer à la main`,
         lignes: [
           "Des rétractations enregistrées n'ont pas pu être terminées par la reprise de nuit (exécution chez Stripe ou accusé de réception). Le remboursement est dû au plus tard quatorze jours après la déclaration.",
           ...bilan.echecs,

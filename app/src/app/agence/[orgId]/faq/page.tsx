@@ -3,8 +3,9 @@ import { verifierAccesEspace } from "@/lib/espace";
 import { ContenuAssistance, type ParametresAssistance } from "@/app/assistance/contenu-assistance";
 import { AideProprietaire } from "./aide-proprietaire";
 import styles from "./aide.module.css";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Aide — Gerimmo" };
+export const metadata = { title: `Aide — ${MARQUE.nom}` };
 
 export default async function PageFaqProprietaire(props: PageProps<"/agence/[orgId]/faq">) {
   const { orgId } = await props.params;

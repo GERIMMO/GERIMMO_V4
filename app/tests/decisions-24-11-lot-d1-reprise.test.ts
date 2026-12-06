@@ -342,7 +342,7 @@ describe("M5 — le locataire lit le motif du retrait de SA note, là où il voi
 
   it("note retirée : l'annonce et le motif ; note en place : le remerciement d'avant, inchangé", () => {
     const retiree = ecran({ ...suivi, retrait_de_ma_note: { note_globale: 1, retrait_motif: "Note déposée sur le mauvais dossier." } });
-    expect(retiree).toContain("Votre note (1/5) a été retirée par Gerimmo : elle ne compte plus dans la moyenne de l&#x27;artisan. Motif du retrait : « Note déposée sur le mauvais dossier. »");
+    expect(retiree).toContain("Votre note (1/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l&#x27;artisan. Motif du retrait : « Note déposée sur le mauvais dossier. »");
     expect(retiree).not.toContain("Merci, votre avis");
     for (const sansRetrait of [suivi, { ...suivi, retrait_de_ma_note: null }]) {
       expect(ecran(sansRetrait)).toContain("Merci, votre avis sur cette intervention est enregistré.");

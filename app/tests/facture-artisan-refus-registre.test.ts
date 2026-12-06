@@ -82,7 +82,7 @@ describe("« Mon registre »", () => {
   it("le refus se lit à côté du solde, pour la facture refusée seulement", async () => {
     const page = await html(ReglementsDansFacturation({ lecture: { data: sim.activite } as never, refusees: new Set(["refusee"]) }));
     const lignes = page.split("<li").slice(1);
-    expect(texte(lignes.find((l) => l.includes("F-refusee")) ?? "")).toContain("Gerimmo · Aucun règlement déclaré · Refusée par votre client");
+    expect(texte(lignes.find((l) => l.includes("F-refusee")) ?? "")).toContain("Thira · Aucun règlement déclaré · Refusée par votre client");
     expect(texte(lignes.find((l) => l.includes("F-corrigee")) ?? "")).not.toContain("Refusée");
   });
 

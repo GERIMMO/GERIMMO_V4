@@ -12,8 +12,9 @@ import {
 } from "../profil/famille-reglages";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Administration — Gerimmo" };
+export const metadata = { title: `Administration — ${MARQUE.nom}` };
 
 // Administration (maquette v6, admin d'agence) : les membres de l'agence et
 // leurs portefeuilles (mandats confiés), l'invitation d'un agent (27/09),
@@ -348,9 +349,9 @@ export default async function PageAdministration(
           reste, en note de page, tant que le journal de l'organisation n'est
           pas consultable ici. */}
       <div className="flex flex-wrap items-center gap-x-1 text-sm">
-        <Link href="/assistance" className="lien-texte inline-flex min-h-11 items-center">Contacter Gerimmo au sujet du journal</Link>
+        <Link href="/assistance" className="lien-texte inline-flex min-h-11 items-center">Contacter {MARQUE.nom} au sujet du journal</Link>
         <InfoContextuelle libelle="Que contient le journal de l’agence ?">
-          Les gestes sensibles sont horodatés et tracés : versements, clôtures, changements d’agent et validations de pièces. Sa consultation est réservée à l’équipe Gerimmo.
+          Les gestes sensibles sont horodatés et tracés : versements, clôtures, changements d’agent et validations de pièces. Sa consultation est réservée à l’équipe {MARQUE.nom}.
         </InfoContextuelle>
       </div>
     </main>

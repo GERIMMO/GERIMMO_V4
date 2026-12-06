@@ -14,6 +14,7 @@ import { aujourdhuiParis } from "@/lib/ged";
 import type { AbsenceArtisan, PlageJour } from "@/lib/semaine-type-artisan";
 import { exclusionLue } from "@/lib/artisan-prive-exclusion";
 import styles from "./entreprise.module.css";
+import { MARQUE } from "@/lib/marque";
 
 // Phase 3, lot 60 (E121, E127) : la page s'appelait « Ma fiche entreprise » dans le menu latéral et dans les liens qui y
 // mènent (facturation, attestations, évaluations, devis), « Mon entreprise » dans son titre, le menu du compte et le menu
@@ -69,8 +70,8 @@ export default async function PageEntreprise() {
                 Lecture seule : la saisie reste à un seul endroit. Si elle n'a pas pu être lue, la ligne n'affirme rien. */}
             {documents && !documents.error && <div data-adresse-entreprise><dt><MapPin size={14} aria-hidden/>Adresse de l’entreprise (imprimée sur vos devis)</dt><dd className="whitespace-pre-line">{profilDocuments?.adresse?.trim() || "Non renseignée"}</dd><dd><Link href="#entreprise-devis" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{profilDocuments?.adresse?.trim() ? "Modifier dans « Mes devis »" : "Compléter dans « Mes devis »"}</Link></dd></div>}
           </dl>
-          {fiche.statut_motif && <p className={styles.commentaire}><strong>{fiche.statut_plateforme === "valide" ? "Commentaire de Gerimmo" : "Motif communiqué par Gerimmo"}</strong>{fiche.statut_motif}</p>}
-          <p className={styles.aide}>Une correction de raison sociale ou de SIRET ? <Link href="/assistance?ecran=%2Fartisan%2Fentreprise&action=lien&retour=%2Fartisan%2Fentreprise">Contactez Gerimmo</Link>.</p>
+          {fiche.statut_motif && <p className={styles.commentaire}><strong>{fiche.statut_plateforme === "valide" ? `Commentaire de ${MARQUE.nom}` : `Motif communiqué par ${MARQUE.nom}`}</strong>{fiche.statut_motif}</p>}
+          <p className={styles.aide}>Une correction de raison sociale ou de SIRET ? <Link href="/assistance?ecran=%2Fartisan%2Fentreprise&action=lien&retour=%2Fartisan%2Fentreprise">Contactez {MARQUE.nom}</Link>.</p>
         </Carte>
 </> },
       { id: "entreprise-reseau", titre: "Zone et métiers", contenu: <>

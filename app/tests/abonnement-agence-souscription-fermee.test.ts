@@ -77,7 +77,7 @@ describe("Agence, souscription fermée (pilote gratuit) : la fermeture d'abord, 
   it("rien ne laisse croire qu'un paiement est possible", async () => {
     const html = await rendre();
     const texte = texteDe(html);
-    for (const faux of ["À souscrire", "Souscrire à Gerimmo", "Récapitulatif avant paiement", "Total à payer", "Premier prélèvement",
+    for (const faux of ["À souscrire", "Souscrire à Thira", "Récapitulatif avant paiement", "Total à payer", "Premier prélèvement",
       "Paiement par carte bancaire", "Continuer vers le paiement sécurisé", "J'ai vérifié le montant"]) {
       expect(texte, faux).not.toContain(faux);
     }
@@ -106,7 +106,7 @@ describe("Agence, souscription fermée (pilote gratuit) : la fermeture d'abord, 
     expect(texte).toContain("Tarif indicatif");
     expect(texte).toContain("Montant indicatif pour 12 lots sous mandat");
     expect(texte).toContain("Ce tarif ne constitue pas une commande : aucun abonnement ni prélèvement ne démarre.");
-    expect(texte).toContain("Contacter Gerimmo");
+    expect(texte).toContain("Contacter Thira");
   });
 
   it("paiement en ligne pas encore ouvert (Stripe absent) : même présentation, motif dit en premier", async () => {
@@ -134,7 +134,7 @@ describe("Témoin : souscription ouverte (banc Stripe de test isolé)", () => {
     vi.unstubAllEnvs(); // le mode « simulation » des tests, sans VERCEL_ENV : le banc isolé, ventes ouvertes
     const html = await rendre();
     const texte = texteDe(html);
-    expect(texte).toContain("Souscrire à Gerimmo");
+    expect(texte).toContain("Souscrire à Thira");
     expect(texte).toContain("Récapitulatif avant paiement");
     expect(texte).toContain("Continuer vers le paiement sécurisé");
     expect(html).toContain('name="montant_attendu_cents"');

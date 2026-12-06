@@ -97,7 +97,7 @@ test("devis : l'artisan garde une ligne, la reprend dans un devis vierge, la ret
     await page.screenshot({ path: info.outputPath("ligne-reprise.png"), fullPage: true });
     await page.getByRole("textbox", { name: "Votre diagnostic", exact: true }).fill(`Joint à remplacer (essai ${marque})`);
     await page.getByRole("button", { name: /^Enregistrer/ }).first().click();
-    await expect(page.getByRole("status").filter({ hasText: "Brouillon enregistré sur Gerimmo" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("status").filter({ hasText: "Brouillon enregistré sur Thira" })).toBeVisible({ timeout: 30_000 });
     const { rows: [brouillon] } = await db.query("select saisie from artisan_devis_preparations where sollicitation_id=$1", [demande]);
     expect((brouillon.saisie.lignes as { libelle: string; quantite: number; prix_unitaire_ht_cents: number; tva_bps: number }[]).map((l) => [l.libelle, l.quantite, l.prix_unitaire_ht_cents, l.tva_bps]))
       .toEqual([[LIBELLE, 1, 4500, 1000], [LIBELLE, 1, 4500, 1000]]);

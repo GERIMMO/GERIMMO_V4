@@ -20,12 +20,12 @@ test.describe('Études, validation et visibilité par profil',()=>{
   await db.query('commit');
  });
  test.afterAll(async()=>{if(db){await db.query("delete from public.development_proposals where source='veille_reglementaire' and source_id=$1",[id]);await db.query('delete from public.regulatory_watch where id=$1',[id]);await db.end();}});
- test('Gerimmo prépare l’étude ; le superviseur valide puis retire la diffusion',async({page,browser})=>{
+ test('Thira prépare l’étude ; le superviseur valide puis retire la diffusion',async({page,browser})=>{
   const utilisateur=await browser.newContext({storageState:'e2e/.auth/artisan.json'});const lecture=await utilisateur.newPage();await sansSyntheseAlertes(lecture);
   try{
    await lecture.goto('/veille?public=artisan');await expect(lecture.getByRole('heading',{name:titre,exact:true})).toHaveCount(0);
    await page.goto('/admin/veille');const carte=page.locator('article').filter({has:page.getByRole('heading',{name:titre,exact:true})});
-   await expect(carte.getByRole('heading',{name:'L’étude préparée par Gerimmo'})).toBeVisible();
+   await expect(carte.getByRole('heading',{name:'L’étude préparée par Thira'})).toBeVisible();
    await expect(carte).toContainText('Éviter une nouvelle saisie');
    await page.screenshot({path:'e2e/.results/veille-etude.png',fullPage:true});
    await carte.getByText('Relire la présentation aux utilisateurs et décider',{exact:true}).click();
@@ -34,7 +34,7 @@ test.describe('Études, validation et visibilité par profil',()=>{
    await lecture.reload();await lecture.screenshot({path:'e2e/.results/veille-utilisateur.png',fullPage:true});await expect(lecture.getByRole('heading',{name:titre,exact:true})).toBeVisible();await expect(lecture.locator('body')).not.toContainText('Tester un dossier complet');
    // L'artisan lit la veille dans sa coquille (/artisan/regles, 25/09), sans filtre d'autres publics : la lecture « locataire » se fait par l'adresse publique.
    await lecture.goto('/veille?public=locataire');await expect(lecture.getByRole('heading',{name:titre,exact:true})).toHaveCount(0);
-   await page.goto('/admin/autonomie#ameliorations');const proposition=page.locator('details').filter({has:page.getByRole('heading',{name:'Adapter Gerimmo : '+titre,exact:true})});
+   await page.goto('/admin/autonomie#ameliorations');const proposition=page.locator('details').filter({has:page.getByRole('heading',{name:'Adapter Thira : '+titre,exact:true})});
    await expect(proposition).toContainText('Éviter une nouvelle saisie');
    await proposition.locator(':scope > summary').click();
    await proposition.getByText('Autoriser la préparation d’une correction',{exact:true}).click();

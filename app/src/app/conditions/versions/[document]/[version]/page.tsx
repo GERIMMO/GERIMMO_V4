@@ -12,6 +12,7 @@ import {
 } from "@/lib/conditions-versions";
 import { formaterDateHeureParis, NOTE_FUSEAU } from "@/lib/heure-paris";
 import { createClient } from "@/lib/supabase/server";
+import { MARQUE } from "@/lib/marque";
 
 // Une version archivée des conditions (24/10/2026, plan de conformité, R12), affichée TELLE QU'ELLE A ÉTÉ RANGÉE :
 // le HTML de la page publiée ce jour-là (titre, chapeau, articles), dans le cadre des pages légales, précédé de sa
@@ -37,9 +38,9 @@ async function charger(params: Promise<{ document: string; version: string }>) {
 
 export async function generateMetadata({ params }: PageProps<"/conditions/versions/[document]/[version]">) {
   const lu = await charger(params);
-  if (!lu) return { title: "Version introuvable — Gerimmo" };
+  if (!lu) return { title: `Version introuvable — ${MARQUE.nom}` };
   return {
-    title: `${LIBELLE_DOCUMENT[lu.document]}, version du ${dateEnLettres(lu.version)} — Gerimmo`,
+    title: `${LIBELLE_DOCUMENT[lu.document]}, version du ${dateEnLettres(lu.version)} — ${MARQUE.nom}`,
     alternates: { canonical: `/conditions/versions/${lu.document}/${encodeURIComponent(lu.version)}` },
   };
 }

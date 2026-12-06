@@ -18,7 +18,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const racine = path.join(__dirname, "../src/app");
-const SUFFIXE = " — Gerimmo";
+const SUFFIXE = " — Thira";
 
 function fichiers(dossier: string, nom: string): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
@@ -58,7 +58,7 @@ describe.each(segments)("titres de page — $nom", ({ dossier, defaut }) => {
   const layout = readFileSync(path.join(dossier, "layout.tsx"), "utf8");
   const pages = fichiers(dossier, "page.tsx");
 
-  it("le layout déclare le gabarit « %s — Gerimmo » et un titre par défaut qui porte le même suffixe", () => {
+  it("le layout déclare le gabarit « %s — Thira » et un titre par défaut qui porte le même suffixe", () => {
     expect(layout).toContain(`template: "%s${SUFFIXE}"`);
     expect(layout).toContain(`default: "${defaut}${SUFFIXE}"`);
   });

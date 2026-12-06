@@ -35,7 +35,7 @@ test("signalement du locataire avec ses disponibilités : enregistrées, lues pa
 
     // ── 1. Le locataire signale, et dit quand il est disponible.
     await context.route("**/*", (r) => (LOCAUX.includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()));
-    await connecterVers(page, "locataire.pd@example.com", "Gerimmo-Demo-2026", `/locataire/${ORG}`);
+    await connecterVers(page, "locataire.pd@example.com", "Thira-Demo-2026", `/locataire/${ORG}`);
     await page.goto(`/locataire/${ORG}/incident`);
     await expect(page.locator("#photos")).toBeAttached();
     await page.waitForLoadState("networkidle");
@@ -65,7 +65,7 @@ test("signalement du locataire avec ses disponibilités : enregistrées, lues pa
       await proprietaire.route("**/*", (r) => (LOCAUX.includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()));
       const p = await proprietaire.newPage();
       await sansSyntheseAlertes(p);
-      await connecterVers(p, "proprietaire@example.com", "Gerimmo-Demo-2026", `/espace/${ORG}/incidents?sel=${enregistres[0].id}`);
+      await connecterVers(p, "proprietaire@example.com", "Thira-Demo-2026", `/espace/${ORG}/incidents?sel=${enregistres[0].id}`);
       const dossier = p.locator(".incident-dossier");
       await expect(dossier).toBeVisible();
       const lues = dossier.locator("[data-disponibilites-locataire]").first();

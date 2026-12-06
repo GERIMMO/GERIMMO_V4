@@ -213,7 +213,7 @@ describe("point 5 — hors habitation, le résumé de la notice n'est plus exig�
 
   it("le récapitulatif des pièces et la carte de la fiche du bail suivent la même distinction", () => {
     const recap = source("src/lib/recapitulatif-pieces-bail.ts");
-    expect(recap).toContain('etatNotice.statut === "a_completer" && !notice && noticeNonDemandee ? { statut: "non_concerne", detail: "Bien déclaré hors habitation : Gerimmo ne le demande pas." }');
+    expect(recap).toContain('etatNotice.statut === "a_completer" && !notice && noticeNonDemandee ? { statut: "non_concerne", detail: "Bien déclaré hors habitation : Thira ne le demande pas." }');
     const fiche = source("src/app/agence/[orgId]/baux/[bailId]/page.tsx");
     expect(fiche).toContain('<CardDescription data-notice-resume="hors-habitation">');
     expect(fiche).toContain("{!bienDuLot || estBienHabitation(bienDuLot.type) ? (");

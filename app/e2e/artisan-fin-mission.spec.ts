@@ -173,7 +173,7 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   const {rows:[f]}=await db.query('select id,document_id,montant_ttc_cents from intervention_factures where intervention_id=$1',[mission]);
   expect(f.montant_ttc_cents).toBe(String(montantFacture * 100));
   if (mode === "sci") {
-    const totaux = page.getByRole("region", { name: "Suivi des factures Gerimmo" });
+    const totaux = page.getByRole("region", { name: "Suivi des factures Thira" });
     await expect(totaux).toContainText("À recevoir");
     await expect(totaux).toContainText("En attente de validation");
     await expect(totaux).toContainText("Annoncé réglé par vos clients, à vérifier");

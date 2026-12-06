@@ -4,6 +4,7 @@ import { AIDES_EDITEUR, CHAMPS_EDITEUR, CHAMPS_MULTILIGNES, CHOIX_TYPE_VENDEUR }
 import { CHAMPS_PRESTATAIRES } from "@/lib/editeur";
 import { enregistrerIdentite } from "@/app/actions/identite-editeur";
 import { ConsoleSection } from "@/components/console-section";
+import { MARQUE } from "@/lib/marque";
 
 // Reprise du 24/11/2026 (relecture D7R-02) : les conditions générales impriment le nom, l'adresse et l'e-mail de
 // contact (formulaire de rétractation). Les changer après l'archivage des conditions change le contrat : les premières
@@ -12,7 +13,7 @@ import { ConsoleSection } from "@/components/console-section";
 const GROUPES = [
   { titre: "Contact et entreprise", description: "Les coordonnées affichées à vos utilisateurs. Elles doivent être complètes pour ouvrir les souscriptions payantes. Choisissez d’abord le type de vendeur. Entrepreneur individuel : nom et prénom suivis de « EI », capital laissé vide. Attention : le nom, l’adresse et l’e-mail de contact sont imprimés dans les conditions générales. Les modifier après l’archivage des conditions suspend les premières souscriptions des particuliers, jusqu’à la publication d’une nouvelle version des conditions (une intervention technique). Les autres champs se modifient sans cet effet.", champs: ["typeVendeur", "denomination", "email", "telephone", "siege", "forme", "siret", "rcs", "directeurPublication", "capital", "tvaIntracommunautaire"] },
   { titre: "Médiateur de la consommation", description: "Tant que ces champs sont vides, les pages légales et les courriels disent qu’aucun médiateur n’est désigné, et la première souscription d’un particulier reste fermée, sauf décision de votre part (carte « Blocage des abonnements », plus bas). Après signature de la convention, saisissez ensemble le nom, l’adresse postale et le site officiel du médiateur désigné : ils s’affichent aussitôt dans les mentions légales, l’écran d’abonnement et les courriels. Cette saisie ne suspend aucune souscription et ne demande pas de nouvelle version des conditions.", champs: ["mediateurNom", "mediateurAdresse", "mediateurSite"] },
-  { titre: "Prestataires", description: "Coordonnées et localisation des services utilisés par Gerimmo.", champs: Object.keys(CHAMPS_PRESTATAIRES) },
+  { titre: "Prestataires", description: `Coordonnées et localisation des services utilisés par ${MARQUE.nom}.`, champs: Object.keys(CHAMPS_PRESTATAIRES) },
 ];
 
 export function IdentiteEditeur({ valeurs, revision }: { valeurs: Record<string, string | null>; revision: number }) {

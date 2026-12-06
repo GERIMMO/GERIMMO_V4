@@ -473,7 +473,7 @@ describe("D16 — photos du locataire visibles de l'artisan : l'écran", () => {
     return renderToStaticMarkup(createElement(PhotosDeLaDemande, props));
   }
 
-  it("montre chaque photo par une adresse Gerimmo (jamais un chemin de stockage), en lecture seule, avec un texte alternatif", async () => {
+  it("montre chaque photo par une adresse Thira (jamais un chemin de stockage), en lecture seule, avec un texte alternatif", async () => {
     const html = await rendre({ photos, erreur: false, base: `/artisan/devis/${UUID_DEMANDE}/photos` });
     expect(html).toContain("Photos jointes par le locataire");
     expect(html).toContain(`src="/artisan/devis/${UUID_DEMANDE}/photos/${UUID_PHOTO}"`);

@@ -1,6 +1,6 @@
 # Modèles d’e-mails d’authentification
 
-Les parcours d’inscription, de récupération de mot de passe et d’invitation de Gerimmo envoient leurs courriers depuis l’application avec Resend. Supabase fabrique les liens ; l’application les envoie avec son expéditeur habituel. Le changement d’adresse utilise encore le courrier de Supabase Auth.
+Les parcours d’inscription, de récupération de mot de passe et d’invitation de Thira envoient leurs courriers depuis l’application avec Resend. Supabase fabrique les liens ; l’application les envoie avec son expéditeur habituel. Le changement d’adresse utilise encore le courrier de Supabase Auth.
 
 ## Parcours courant
 
@@ -16,22 +16,22 @@ Même si l’application envoie ses propres courriers, conserver les trois modè
 
 | Modèle Supabase | Fichier | Sujet |
 |---|---|---|
-| Confirm signup | `confirmation.html` | `Confirmez votre adresse — Gerimmo` |
-| Reset password | `recovery.html` | `Réinitialisation de votre mot de passe Gerimmo` |
-| Magic link | `magic_link.html` | `Votre lien de connexion — Gerimmo` |
-| Change email address | `email_change.html` | `Confirmez votre nouvelle adresse — Gerimmo` |
+| Confirm signup | `confirmation.html` | `Confirmez votre adresse — Thira` |
+| Reset password | `recovery.html` | `Réinitialisation de votre mot de passe Thira` |
+| Magic link | `magic_link.html` | `Votre lien de connexion — Thira` |
+| Change email address | `email_change.html` | `Confirmez votre nouvelle adresse — Thira` |
 
-Les trois premiers modèles utilisent `{{ .TokenHash }}` et `{{ .Email | urlquery }}` pour rejoindre le bouton de Gerimmo. Leur paramètre d’adresse supplémentaire est ignoré par l’ancienne version de l’application : ils peuvent être installés avant la nouvelle version.
+Les trois premiers modèles utilisent `{{ .TokenHash }}` et `{{ .Email | urlquery }}` pour rejoindre le bouton de Thira. Leur paramètre d’adresse supplémentaire est ignoré par l’ancienne version de l’application : ils peuvent être installés avant la nouvelle version.
 
 Le modèle **Change email address est conservé intégralement** avec `{{ .ConfirmationURL }}` : ne pas le remplacer. Supabase exige les deux confirmations quand le changement sécurisé est activé. Le premier retour affiche une indication pour ouvrir les deux courriers ; après le second, le retour PKCE ouvre « Mon compte » dans le navigateur qui a fait la demande. Le mot de passe et les informations déjà validées sont conservés. Dans un autre navigateur, la personne peut se reconnecter avec sa nouvelle adresse et son mot de passe existant.
 
-Cette compatibilité nécessite la migration `20261016210000_retour_adresse_confirmee.sql` avant le code applicatif. Le modèle ne change pas, les courriers déjà envoyés gardent leur validité jusqu’à leur expiration. Les deux ordres de confirmation et le retour de session ont été vérifiés avec le rendu SMTP de GoTrue v2.197.0. Aucun écran de Gerimmo ne demande actuellement de changement d’adresse.
+Cette compatibilité nécessite la migration `20261016210000_retour_adresse_confirmee.sql` avant le code applicatif. Le modèle ne change pas, les courriers déjà envoyés gardent leur validité jusqu’à leur expiration. Les deux ordres de confirmation et le retour de session ont été vérifiés avec le rendu SMTP de GoTrue v2.197.0. Aucun écran de Thira ne demande actuellement de changement d’adresse.
 
 ## Réglages du projet
 
 Dans le tableau de bord Supabase, rubrique Authentication :
 
-- Désactiver **Allow new users to sign up**. Les créations de comptes de Gerimmo passent par l’API d’administration et restent disponibles.
+- Désactiver **Allow new users to sign up**. Les créations de comptes de Thira passent par l’API d’administration et restent disponibles.
 - Garder **Confirm email** activé, les utilisateurs anonymes désactivés et le changement d’adresse sécurisé activé.
 - Régler **Site URL** sur `https://www.gerimmo.app` et autoriser ses adresses de retour avec `https://www.gerimmo.app/**`. Ajouter seulement les prévisualisations nécessaires aux essais.
 - La configuration du 16/10 prévoit des codes e-mail de huit chiffres et une expiration de 3 600 secondes. Le texte des courriers dit « pour une durée limitée » afin de rester cohérent avec les réglages du projet.
@@ -55,11 +55,11 @@ Le relevé du 20 octobre montre les quatre notifications désactivées. Aucun co
 
 | Notification | Fichier | Sujet |
 |---|---|---|
-| Password changed | `password_changed.html` | Votre mot de passe a été modifié — Gerimmo |
-| Email address changed | `email_address_changed.html` | Votre adresse de connexion a été modifiée — Gerimmo |
-| MFA method added | `mfa_method_added.html` | Une méthode de double authentification a été ajoutée — Gerimmo |
-| MFA method removed | `mfa_method_removed.html` | Une méthode de double authentification a été retirée — Gerimmo |
+| Password changed | `password_changed.html` | Votre mot de passe a été modifié — Thira |
+| Email address changed | `email_address_changed.html` | Votre adresse de connexion a été modifiée — Thira |
+| MFA method added | `mfa_method_added.html` | Une méthode de double authentification a été ajoutée — Thira |
+| MFA method removed | `mfa_method_removed.html` | Une méthode de double authentification a été retirée — Thira |
 
-Les boutons ouvrent l'adresse officielle de Gerimmo, sans jeton ni donnée personnelle dans le lien.
+Les boutons ouvrent l'adresse officielle de Thira, sans jeton ni donnée personnelle dans le lien.
 L'activation doit précéder une vérification de remise sur les seuls comptes d'essai autorisés.
 L'identité juridique complète de l'expéditeur reste à compléter après fourniture des faits de l'éditeur.

@@ -42,8 +42,9 @@ import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { chargerRetardsARelancer } from "@/lib/retards-a-relancer";
 import { detenteursDesLots, impayesParBien, type DetentionNommee } from "@/lib/resume-bien-proprietaire";
 import type { LigneQuittancement } from "../comptabilite/quittancement-mois";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Parc — Gerimmo" };
+export const metadata = { title: `Parc — ${MARQUE.nom}` };
 
 type LotResume = {
   id: string;

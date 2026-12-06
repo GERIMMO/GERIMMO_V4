@@ -11,6 +11,7 @@ import {
 } from "@/lib/lmnp/parametres";
 import { formaterNombre, formaterPourcent } from "@/lib/outils/nombres";
 import { SimulateurLmnp } from "./simulateur";
+import { MARQUE } from "@/lib/marque";
 
 // Audit Codex du 02/12/2026 (SP-01) : la page ne fixe plus ni seuil ni taux. Elle les lit, année par année, dans le
 // référentiel daté du module LMNP privé (lib/lmnp/parametres.ts) ; avant : le seuil des revenus 2025 et le taux social de
@@ -31,7 +32,7 @@ const ABATTEMENT = PARAMETRES[0]?.abattement.valeur;
 const TOURISME_NON_CLASSE = PARAMETRES.map((p) => parametreAnnee(MICRO_BIC_TOURISME_NON_CLASSE, p.annee)?.valeur).find(Boolean);
 
 export const metadata = metadonneesPubliques({
-  titre: "Simulateur LMNP : micro-BIC ou régime réel — Outil gratuit Gerimmo",
+  titre: `Simulateur LMNP : micro-BIC ou régime réel — Outil gratuit ${MARQUE.nom}`,
   description:
     "Location meublée de longue durée : comparez l'impôt au micro-BIC (abattement de 50 %) et au régime réel (charges et amortissements), avec l'amortissement reporté. Gratuit, sans compte.",
   chemin: "/outils/simulateur-lmnp",

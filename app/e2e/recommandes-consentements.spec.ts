@@ -35,7 +35,7 @@ async function connecter(page:Page,email:string,destination:string){
  // Les cookies de recette changent hors de l'interface. Ne pas retirer la
  // session pendant que l'onglet charge encore quelque chose.
  await attendreReseauAuRepos(page);
- await page.context().clearCookies();await page.goto(`/connexion?suite=${encodeURIComponent(destination)}`);await page.locator('#email').fill(email);await page.locator('#mot-de-passe').fill(process.env.E2E_MOT_DE_PASSE??'Gerimmo-Demo-2026');
+ await page.context().clearCookies();await page.goto(`/connexion?suite=${encodeURIComponent(destination)}`);await page.locator('#email').fill(email);await page.locator('#mot-de-passe').fill(process.env.E2E_MOT_DE_PASSE??'Thira-Demo-2026');
  // La connexion remet ce marqueur à zéro à son montage. Le rétablir après
  // la saisie évite un rechargement du tableau de bord encore en préchargement.
  await page.evaluate(()=>sessionStorage.setItem('gerimmo-synthese-alertes-vue','1'));
@@ -58,7 +58,7 @@ for(const largeur of [390,1440]) test.describe(`${largeur}px`,()=>{
  try{
   await db.query('begin');
   compte=(await db.query(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new,email_change_token_current)
-    values('00000000-0000-0000-0000-000000000000',gen_random_uuid(),'authenticated','authenticated',$1,extensions.crypt($2,extensions.gen_salt('bf')),now(),'{}','{}',now(),now(),'','','','','') returning id`,[email,process.env.E2E_MOT_DE_PASSE??'Gerimmo-Demo-2026'])).rows[0].id;
+    values('00000000-0000-0000-0000-000000000000',gen_random_uuid(),'authenticated','authenticated',$1,extensions.crypt($2,extensions.gen_salt('bf')),now(),'{}','{}',now(),now(),'','','','','') returning id`,[email,process.env.E2E_MOT_DE_PASSE??'Thira-Demo-2026'])).rows[0].id;
   await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'locataire')",[compte,ORG]);
   await db.query("insert into biens(id,organization_id,nom,type,address_line1,postal_code,city) values($1,$2,$3,'appartement','1 rue TEST AR24','75001','Paris')",[bien,ORG,nom]);
   await db.query("insert into lots(id,organization_id,bien_id,nom,etat) values($1,$2,$3,$4,'loue')",[lot,ORG,bien,nom]);

@@ -94,7 +94,7 @@ describe("les phrases de l'aide", () => {
   it("avec une date : les valeurs enregistrées, la date, et ce qui fait foi", () => {
     const p = phrasesMicroFoncier(VERIFIES);
     expect(lisible(p.regle)).toBe("Régime micro-foncier : si vos recettes brutes n'excèdent pas 15 300 €, seule la ligne des recettes vous sert (abattement automatique de 31 %).");
-    expect(lisible(p.verification)).toBe("Plafond et abattement vérifiés par Gerimmo le 23/11/2026. Une loi de finances peut les modifier : la notice officielle fait foi.");
+    expect(lisible(p.verification)).toBe("Plafond et abattement vérifiés par Thira le 23/11/2026. Une loi de finances peut les modifier : la notice officielle fait foi.");
   });
 
   it("sans date : les valeurs sont citées, mais jamais présentées comme vérifiées", () => {
@@ -206,7 +206,7 @@ describe("l'écran du propriétaire", () => {
     const texte = texteDe(html);
     expect(html).toContain('data-micro-foncier="verifie"');
     expect(texte).toContain("Régime micro-foncier : si vos recettes brutes n'excèdent pas 15 300 €, seule la ligne des recettes vous sert (abattement automatique de 31 %).");
-    expect(texte).toContain("Plafond et abattement vérifiés par Gerimmo le 23/11/2026.");
+    expect(texte).toContain("Plafond et abattement vérifiés par Thira le 23/11/2026.");
     expect(texte).toContain("Le meublé (BIC) et la SCI relèvent d'autres déclarations, que ce récapitulatif ne couvre pas.");
     // Les montants du récapitulatif, eux, ne dépendent pas du réglage.
     expect(texte).toContain("1 560,00 €");
@@ -220,7 +220,7 @@ describe("l'écran du propriétaire", () => {
     expect(texte).toContain("n'excèdent pas 15 000 €");
     expect(texte).toContain("abattement automatique de 30 %");
     expect(texte).toContain("Aucune date de vérification n'est enregistrée pour ce plafond et cet abattement");
-    expect(texte).not.toContain("vérifiés par Gerimmo");
+    expect(texte).not.toContain("vérifiés par Thira");
   });
 
   it.each([

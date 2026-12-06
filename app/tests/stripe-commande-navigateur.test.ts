@@ -59,7 +59,7 @@ const editeur = {
 
 // Le CI ordinaire n’a ni clé Stripe, ni accès au banc. Le mode « local » vérifie jusqu'au dernier
 // bouton avant Stripe. Le workflow dédié impose « stripe-test » et doit aussi atteindre Checkout.
-describe.skipIf(!mode)("Commande volontaire depuis l’espace Gerimmo", () => {
+describe.skipIf(!mode)("Commande volontaire depuis l’espace Thira", () => {
   it("refuse une archive absente ou périmée, enregistre les deux accords et vérifie le choix mensuel et annuel", async () => {
     if (mode !== "local" && mode !== "stripe-test") throw Error("Mode de recette inconnu.");
     const cle = process.env.GERIMMO_STRIPE_TEST_KEY;
@@ -178,7 +178,7 @@ describe.skipIf(!mode)("Commande volontaire depuis l’espace Gerimmo", () => {
       });
       await page.goto(site + "/connexion");
       await page.locator("#email").fill(courriel);
-      await page.locator("#mot-de-passe").fill("Gerimmo-Demo-2026");
+      await page.locator("#mot-de-passe").fill("Thira-Demo-2026");
       await page.getByRole("button", { name: "Se connecter", exact: true }).click();
       await page.waitForURL((u) => u.origin === site && u.pathname !== "/connexion");
       const abonnement = site + "/espace/" + org + "/abonnement";
@@ -211,7 +211,7 @@ describe.skipIf(!mode)("Commande volontaire depuis l’espace Gerimmo", () => {
       expect((await archivePublique.text()).includes(editeur.mediateurNom)).toBe(true);
       if (stripe) {
         const client = await stripe.customers.create({
-          name: "Recette fictive Gerimmo",
+          name: "Recette fictive Thira",
           metadata: { organization_id: org, banc: randomUUID() },
         });
         customer = client.id;

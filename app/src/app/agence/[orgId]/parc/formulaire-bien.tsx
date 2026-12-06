@@ -20,6 +20,7 @@ import { LabelBail as Label } from "@/components/pastille-bail";
 import { createClient } from "@/lib/supabase/client";
 import { communeEvidente, type CommuneReseau } from "@/lib/reseau";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
+import { MARQUE } from "@/lib/marque";
 
 type SuggestionAdresse = {
   label: string;
@@ -411,7 +412,7 @@ export function FormulaireBien({
           </select>
           <p className="text-sm text-muted-foreground">
             Un code postal peut desservir plusieurs communes : choisissez celle
-            de l&apos;adresse. Elle permet de vérifier les métiers disponibles pour ce bien, selon les zones ouvertes par Gerimmo.
+            de l&apos;adresse. Elle permet de vérifier les métiers disponibles pour ce bien, selon les zones ouvertes par {MARQUE.nom}.
           </p>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { MARQUE } from "../../../../lib/marque";
 export type QuestionAide = { question: string; reponse: string; theme: string; lien: string | null };
 
 /** Rubriques de l'aide, dans l'ordre du filtre ; « Tout » les réunit. */
@@ -21,7 +22,7 @@ export const LIBELLES_LIEN_AIDE: Record<string, string> = {
 // « Mon bailleur » dans son menu (lib/identite-contact-locataire.ts) ; « Mon gestionnaire » est le titre d'un espace d'agence.
 export const QUESTIONS: QuestionAide[] = [
   {
-    "question": "Que fait Gerimmo tout seul, et que me reste-t-il ?",
+    "question": `Que fait ${MARQUE.nom} tout seul, et que me reste-t-il ?`,
     "reponse": "Les quittances s'émettent à l'encaissement, les écritures de loyer s'inscrivent seules au livre, les échéances (assurance du locataire, diagnostics, révision IRL) déclenchent des alertes. Vous ne gardez que les décisions : encaisser, valider, signer.",
     "theme": "Prise en main",
     "lien": "loyers"
@@ -86,7 +87,7 @@ export const QUESTIONS: QuestionAide[] = [
     "lien": "abonnement"
   },
   {
-    "question": "Gerimmo lit-il mes comptes bancaires ?",
+    "question": `${MARQUE.nom} lit-il mes comptes bancaires ?`,
     "reponse": "Non, jamais : la comptabilité est déclarative. Vous enregistrez l'encaissement en un clic, l'écriture s'inscrit — et une écriture validée ne se modifie plus, elle se corrige par une écriture rectificative, visible.",
     "theme": "Finances",
     "lien": "loyers"

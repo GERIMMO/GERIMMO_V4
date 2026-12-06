@@ -8,6 +8,7 @@ import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { adresseLogement, chargerDetenteursLot, expediteur, nomPersonne, referenceCourte, signatureOrganisation } from "./communs";
 import type { Assemblage } from "./index";
 import { MANQUE_LOCATAIRE_ATTESTATION } from "../ou-renseigner";
+import { MARQUE } from "../../marque";
 
 export type DonneesRappelAssurance = {
   reference: string;
@@ -47,7 +48,7 @@ export function construireRappelAssurance(d: DonneesRappelAssurance) {
     }</p>
     <p>Nous vous remercions de nous faire parvenir, <b>dès son renouvellement</b>, votre nouvelle
     attestation couvrant les risques locatifs (incendie, dégât des eaux, explosion), ${
-      d.espaceLocataire ? "directement depuis votre espace locataire Gerimmo ou " : ""
+      d.espaceLocataire ? `directement depuis votre espace locataire ${MARQUE.nom} ou ` : ""
     }à l'adresse suivante : ${f.champ(d.canalReponse, "adresse ou courriel")}.</p>
     ${/* Lot T3 (R16-A2) : l'ancien texte mêlait deux procédures de l'article 7 g (« après mise en demeure […] constitue un
         motif de résiliation, ou permet […] de souscrire une assurance ») : la résiliation suppose une clause et un

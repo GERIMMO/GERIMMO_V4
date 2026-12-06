@@ -193,18 +193,18 @@ describe.skipIf(!url)("Clients externes — numéro de facture unique (D24-B) et
       ).rejects.toThrow(/artisan_factures_externes_numero_normalise_key/);
     });
 
-    it("refuse le numéro d'une facture que Gerimmo a déjà reçue de ce même artisan", async () => {
+    it("refuse le numéro d'une facture que Thira a déjà reçue de ce même artisan", async () => {
       await db.query("reset role");
       // Ligne minimale : les clés étrangères (agence, intervention, document) ne sont pas l'objet du test.
       await db.query("set local session_replication_role = replica");
       await db.query(
-        "insert into public.intervention_factures(organization_id,intervention_id,artisan_id,numero,montant_ttc_cents,document_id) values($1,$2,$3,'F-GERIMMO-2026-001',12000,$4)",
+        "insert into public.intervention_factures(organization_id,intervention_id,artisan_id,numero,montant_ttc_cents,document_id) values($1,$2,$3,'F-THIRA-2026-001',12000,$4)",
         [randomUUID(), randomUUID(), artisan, randomUUID()]
       );
       await db.query("set local session_replication_role = origin");
       await identite(uid);
       await expect(essai(() => facture("f-gerimmo-2026-001"))).rejects.toThrow(MESSAGE_NUMERO_FACTURE_UTILISE);
-      await facture("F-GERIMMO-2026-002");
+      await facture("F-THIRA-2026-002");
     });
 
     it("le numéro d'une autre fiche artisan ne bloque pas", async () => {

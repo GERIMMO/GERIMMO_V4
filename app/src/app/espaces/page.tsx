@@ -12,8 +12,9 @@ import { sansJargon } from "@/lib/erreurs";
 import { baseEspace } from "@/lib/racine-espace";
 import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { ChoixEspace } from "./choix-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Mes espaces — Gerimmo" };
+export const metadata = { title: `Mes espaces — ${MARQUE.nom}` };
 
 const LIBELLES: Record<string, string> = {
   super_admin: "Console d'administration",
@@ -272,7 +273,7 @@ export default async function PageEspaces() {
           )}
           {autresAdhesions.map((a) => {
             const chemin = cheminEspace(a);
-            const initiales = (a.organization?.name ?? "Gerimmo")
+            const initiales = (a.organization?.name ?? `${MARQUE.nom}`)
               .split(/\s+/)
               .map((m: string) => m[0])
               .slice(0, 2)

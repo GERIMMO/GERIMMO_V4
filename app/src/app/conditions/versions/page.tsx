@@ -11,11 +11,12 @@ import {
 import { formaterDateParis } from "@/lib/heure-paris";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { createClient } from "@/lib/supabase/server";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Versions archivées des conditions générales — Gerimmo",
+  titre: `Versions archivées des conditions générales — ${MARQUE.nom}`,
   description:
-    "Les versions archivées des conditions générales de Gerimmo, telles qu'elles étaient publiées, avec leur date d'effet et leur empreinte.",
+    `Les versions archivées des conditions générales de ${MARQUE.nom}, telles qu'elles étaient publiées, avec leur date d'effet et leur empreinte.`,
   chemin: "/conditions/versions",
 });
 

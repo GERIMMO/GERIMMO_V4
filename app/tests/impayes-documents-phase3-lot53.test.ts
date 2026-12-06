@@ -111,7 +111,7 @@ describe("W34 — la mise en demeure ne donne plus de consigne d'envoi au locata
     const ecran = readFileSync(join(__dirname, "../src/components/rappels-loyers-interactifs.tsx"), "utf8");
     // Reprise du lot 53 : la consigne a quitté le réglage replié du délai pour suivre le bouton du PDF, formulée pour le seul
     // PDF (le même bloc sert au recommandé AR24, que Gerimmo envoie) — voir impayes-documents-phase3-lot53-reprise.
-    expect(ecran).toContain("Ce PDF n’est pas envoyé par Gerimmo : à notifier avec preuve de réception.");
+    expect(ecran).toContain("Ce PDF n’est pas envoyé par Thira : à notifier avec preuve de réception.");
   });
 });
 

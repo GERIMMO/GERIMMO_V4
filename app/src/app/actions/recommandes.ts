@@ -10,6 +10,7 @@ import { MODELES } from "@/lib/documents/modeles";
 import { configurationAr24, empreinteCourrierAr24, envoyerRecommandeAr24, lireRecommandeAr24, retrouverRecommandeAr24, type SuiviAr24 } from "@/lib/ar24";
 import { contenuLettreAr24, type RecommandePrepare } from "@/lib/recommandes";
 import { lireMontantSigne } from "@/lib/saisie-montant";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatRecommande = { erreur?: string; succes?: string; courrier?: RecommandePrepare };
 const colonnes = "id,organization_id,bail_id,personne_id,environnement,expediteur_id,tarif_ttc_centimes,destinataire,contenu,empreinte,dette,delai,statut,ar24_id,preuves,cree_le,actualise_le,echec_definitif_confirme_le,remplace_id";
@@ -33,7 +34,7 @@ export async function preparerRecommande(orgId: string,bailId: string,delai: num
   if(reprise&&reprise.statut!=="prepare") return chargerRecommande(orgId,reprise.id);
  }
  const config=configurationAr24();
- if(!config || !clientDeService()) return {erreur:"L’envoi AR24 n’est pas encore activé sur Gerimmo. Vous pouvez préparer le PDF et enregistrer le suivi d’un envoi postal dans le bail."};
+ if(!config || !clientDeService()) return {erreur:`L’envoi AR24 n’est pas encore activé sur ${MARQUE.nom}. Vous pouvez préparer le PDF et enregistrer le suivi d’un envoi postal dans le bail.`};
  const environnement=config.baseUrl.includes("sandbox")?"sandbox":"production";
  const [connexion,bail,dette]=await Promise.all([
   supabase.from("connexions_ar24").select("expediteur_id,tarif_ttc_centimes,actif,environnement").eq("organization_id",orgId).maybeSingle(),

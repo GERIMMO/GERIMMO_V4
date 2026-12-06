@@ -134,7 +134,7 @@ describe.skipIf(!DB_URL)("D46-B — passage fréquent des urgences : deux passag
     expect(file).toEqual([{ nature: "responsable_non_habilite", statut: "envoyee" }]);
     // Envoyée une fois : un message accepté par adresse, jamais deux.
     expect(fournisseur.acceptes.map((m) => m.to[0]).sort()).toEqual(["relais@example.com", "second@example.org"]);
-    expect(fournisseur.acceptes.every((m) => m.subject === "Gerimmo — urgence du relais")).toBe(true);
+    expect(fournisseur.acceptes.every((m) => m.subject === "Thira — urgence du relais")).toBe(true);
     // Les deux passages sont consignés (la sentinelle de 5 h les lit).
     const { rows: [{ recu }] } = await temoin.query("select dernier_passage_le > now() - interval '1 minute' recu from public.declencheur_relais_urgences");
     expect(recu).toBe(true);

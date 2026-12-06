@@ -53,6 +53,7 @@ import {
 import { consignerTache } from "@/lib/tache";
 import { poserNonReconductionsConditions, type BilanNonReconduction } from "@/lib/non-reconduction-conditions";
 import { timingSafeEqual } from "node:crypto";
+import { MARQUE } from "../marque";
 
 
 type Ligne = {
@@ -276,7 +277,7 @@ export async function traiterAbonnements(request: Request) {
       customer: a.stripe_customer_id ?? "",
       montantCents: Number(a.montant_cents),
       avantageId: a.avantage_id,
-      libelle: "Parrainage Gerimmo — un mois offert",
+      libelle: `Parrainage ${MARQUE.nom} — un mois offert`,
     });
     if (!r.ok) {
       // La ligne reste « à appliquer » : elle repassera demain. On n'invente

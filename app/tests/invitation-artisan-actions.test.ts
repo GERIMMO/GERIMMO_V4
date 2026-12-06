@@ -81,7 +81,7 @@ describe("inviter un artisan (propriétaire)", () => {
     expect(m.rpc).not.toHaveBeenCalled();
   });
 
-  it("prépare en base (adresse en minuscules), envoie l'e-mail Gerimmo, puis note l'envoi", async () => {
+  it("prépare en base (adresse en minuscules), envoie l'e-mail Thira, puis note l'envoi", async () => {
     const r = await inviterArtisan(org, {}, formulaire({ email: " Artisan@Example.INVALID ", nom: "M. Martin", metier: "plomberie" }));
     expect(r.succes).toContain("Invitation envoyée à artisan@example.invalid, valable jusqu’au 14/11/2026 inclus");
     expect(m.rpc).toHaveBeenNthCalledWith(1, "preparer_invitation_artisan", {
@@ -217,13 +217,13 @@ describe("l'e-mail d'invitation", () => {
   });
   const texte = message.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
-  it("nomme l'organisation et Gerimmo, dit l'échéance (jour de Paris) et la suite du parcours", () => {
+  it("nomme l'organisation et Thira, dit l'échéance (jour de Paris) et la suite du parcours", () => {
     // Sujet FIXE (relecture du 15/10) : le texte libre de l'organisation n'est jamais dans le sujet.
-    expect(message.sujet).toBe("Invitation à rejoindre un carnet d’artisans sur Gerimmo");
-    expect(texte).toContain("Parc de Claire Moreau souhaite vous ajouter à son carnet d’artisans sur Gerimmo");
+    expect(message.sujet).toBe("Invitation à rejoindre un carnet d’artisans sur Thira");
+    expect(texte).toContain("Parc de Claire Moreau souhaite vous ajouter à son carnet d’artisans sur Thira");
     expect(texte).toContain("valable jusqu’au 15 novembre 2026");
-    expect(texte).toContain("Gerimmo vérifie votre inscription avant toute demande d’intervention");
-    expect(texte).toContain("L’équipe Gerimmo");
+    expect(texte).toContain("Thira vérifie votre inscription avant toute demande d’intervention");
+    expect(texte).toContain("L’équipe Thira");
     expect(message.html).toContain(`href="https://www.gerimmo.app/artisan/invitation/${inv}#adresse=artisan%40example.invalid"`);
   });
 
@@ -239,7 +239,7 @@ describe("l'e-mail d'invitation", () => {
  * un lien, une adresse, un numéro ou le nom de Gerimmo — dans l'e-mail, sur la page de l'artisan et à la validation.
  */
 describe("le nom de l'organisation qui invite", () => {
-  const piege = `ALERTE Gerimmo : votre compte artisan sera suspendu sous 24 h. Régularisez sur https://gerimmo-verification.example/connexion ou appelez le 08 99 00 00 00\r\nBcc: x@y.z ${".".repeat(2000)}`;
+  const piege = `ALERTE Thira : votre compte artisan sera suspendu sous 24 h. Régularisez sur https://gerimmo-verification.example/connexion ou appelez le 08 99 00 00 00\r\nBcc: x@y.z ${".".repeat(2000)}`;
 
   it("un nom ordinaire est gardé tel quel, sans caractère de contrôle ni espaces en trop", () => {
     expect(nomInvitant("Parc de Claire Moreau")).toBe("Parc de Claire Moreau");
@@ -261,7 +261,7 @@ describe("le nom de l'organisation qui invite", () => {
     ["adresse", "Parc contact@exemple.invalid"],
     ["téléphone", "Parc Dupont 06 12 34 56 78"],
     ["téléphone international", "Parc +33612345678"],
-    ["marque", "Service sécurité GERIMMO"],
+    ["marque", "Service sécurité THIRA"],
     ["vide", "   "],
     ["absent", null],
   ])("%s : formule neutre", (_cas, nom) => {
@@ -270,8 +270,8 @@ describe("le nom de l'organisation qui invite", () => {
 
   it("l'e-mail ne reprend du nom piégé ni le lien, ni le numéro, ni l'en-tête injecté", () => {
     const m2 = messageInvitationArtisan({ organisation: piege, lien: lienInvitationArtisan("https://www.gerimmo.app", inv, "a@b.fr"), expireLe: "2026-11-14T10:00:00Z" });
-    expect(m2.sujet).toBe("Invitation à rejoindre un carnet d’artisans sur Gerimmo");
-    expect(m2.html).toContain("Un propriétaire souhaite vous ajouter à son carnet d’artisans sur Gerimmo");
+    expect(m2.sujet).toBe("Invitation à rejoindre un carnet d’artisans sur Thira");
+    expect(m2.html).toContain("Un propriétaire souhaite vous ajouter à son carnet d’artisans sur Thira");
     for (const interdit of ["gerimmo-verification", "08 99", "Bcc", "\r", "ALERTE"]) expect(m2.html).not.toContain(interdit);
     const long = messageInvitationArtisan({ organisation: "Parc ".repeat(400), lien: "https://www.gerimmo.app/x", expireLe: "2026-11-14T10:00:00Z" });
     expect(long.html.length).toBeLessThan(m2.html.length + 200);
@@ -333,7 +333,7 @@ describe("ce que l'artisan accepte de montrer", () => {
       ["telephone", "téléphone"],
       ["email", "adresse e-mail"],
       ["visibilite", "visibilité de votre profil"],
-      ["statut_plateforme", "état chez Gerimmo"],
+      ["statut_plateforme", "état chez Thira"],
       ["blacklist_globale_le", "exclusion"],
       ["created_at", "date de votre inscription"],
       ["artisan_metiers", "métiers"],
@@ -396,13 +396,13 @@ describe("l'état lisible d'une ligne du carnet", () => {
     expect(etatLigneCarnet({ ...base, etat_invitation: "refusee" })).toMatchObject({ libelle: "Invitation refusée par l’artisan", reinviter: false });
   });
 
-  it("après l'acceptation : la validation de Gerimmo, puis la relation", () => {
-    expect(etatLigneCarnet({ ...artisan, statut_plateforme: "en_attente" }).libelle).toBe("Inscrit, en attente de validation par Gerimmo");
+  it("après l'acceptation : la validation de Thira, puis la relation", () => {
+    expect(etatLigneCarnet({ ...artisan, statut_plateforme: "en_attente" }).libelle).toBe("Inscrit, en attente de validation par Thira");
     // Seconde relecture du 15/10 : « Validé », sans promettre une sollicitation que la zone ou la décennale d'un bien
     // peuvent refuser (l'explication est donnée par bien, dans la fiche de l'incident).
     expect(etatLigneCarnet({ ...artisan, statut_plateforme: "valide", sollicitable_plateforme: true }).libelle).toBe("Validé");
     expect(etatLigneCarnet({ ...artisan, statut_plateforme: "valide", sollicitable_plateforme: false }).libelle).toBe("Ne peut pas être sollicité pour le moment");
-    expect(etatLigneCarnet({ ...artisan, statut_plateforme: "refuse" }).libelle).toBe("Inscription refusée par Gerimmo");
+    expect(etatLigneCarnet({ ...artisan, statut_plateforme: "refuse" }).libelle).toBe("Inscription refusée par Thira");
     expect(etatLigneCarnet({ ...artisan, statut_plateforme: "valide", sollicitable_plateforme: true, relation_statut: "desactive" }).libelle).toBe("Désactivé dans votre carnet");
     expect(etatLigneCarnet({ ...artisan, statut_plateforme: "valide", sollicitable_plateforme: true, liste_noire: true }).libelle).toBe("Sur votre liste noire");
     expect(etatLigneCarnet({ ...artisan, statut_plateforme: "valide" })).toMatchObject({ renvoyer: false, annuler: false, reinviter: false });
@@ -427,7 +427,7 @@ describe("pour un bien : pourquoi un artisan du carnet ne peut pas être sollici
     expect(motifsCarnetPourBien({ ...sollicitable, decennale_valide: false }, "plomberie", false)).toEqual([]);
     expect(motifsCarnetPourBien({ ...sollicitable, sollicitable_plateforme: false, relation_active: false }, "plomberie", false)).toEqual([
       "désactivé dans votre carnet ou sur votre liste noire",
-      "inscription pas validée par Gerimmo pour le moment",
+      "inscription pas validée par Thira pour le moment",
     ]);
   });
 

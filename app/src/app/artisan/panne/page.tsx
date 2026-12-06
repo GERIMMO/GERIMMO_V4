@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { chargerFicheArtisan } from "../acces";
 import { CLASSE_BOUTON_PRINCIPAL, EnteteSousPage, Erreur, Succes } from "../ui";
+import { MARQUE } from "../../../lib/marque";
 
 const TITRE_ECHEC = "Lecture impossible";
 const TITRE_FICHE_RELUE = "Votre fiche se lit de nouveau";
@@ -80,7 +81,7 @@ export default async function PagePanneArtisan(props: PageProps<"/artisan/panne"
           href="/assistance?ecran=%2Fartisan%2Fpanne&action=lien&retour=%2Fartisan"
           className="font-medium text-[var(--encre)] underline underline-offset-4"
         >
-          signalez-le à Gerimmo
+          signalez-le à {MARQUE.nom}
         </Link>
         .
       </p>

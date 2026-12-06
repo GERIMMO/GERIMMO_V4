@@ -12,6 +12,7 @@ import { euros, jourCourt } from "../libelles";
 import { EnteteSousPage, Erreur, Etiquette, MarqueAgence, Succes } from "../ui";
 import { classerFacturation, montantEngage } from "./suivi-facturation";
 import styles from "./facturation.module.css";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Ma facturation" };
 
@@ -34,7 +35,7 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
       action={<Link href="/artisan/agenda" className={styles.lienAgenda}><CalendarDays size={17} aria-hidden/>Mon agenda</Link>}>
       <div className="mt-1 flex items-center gap-2">
         <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-          Gerimmo affiche les règlements déclarés par vos clients, sans confirmation bancaire.
+          {MARQUE.nom} affiche les règlements déclarés par vos clients, sans confirmation bancaire.
           Vérifiez la réception sur votre compte.
         </p>
         <InfoContextuelle libelle="Où lire le règlement déclaré par mon client ?">

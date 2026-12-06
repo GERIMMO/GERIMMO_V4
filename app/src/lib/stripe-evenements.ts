@@ -23,6 +23,7 @@ import { clientDeService } from "@/lib/supabase/service";
 import type Stripe from "stripe";
 import { baseDeLOrganisation } from "@/lib/racine-espace-serveur";
 import { ArretSupervision } from "@/lib/controle-effets";
+import { MARQUE } from "./marque";
 
 
 /** Une souscription dans l'un de ces états ne facture plus et ne facturera plus. */
@@ -115,7 +116,7 @@ async function traiterSouscription(supabase: Service, stripe: Stripe, evenement:
   const s = await souscriptionFraiche(stripe, evenement, brute);
 
   const suivi = await lireSuivi(supabase, customer);
-  if (!suivi) return { motif: "Client Stripe inconnu de Gerimmo", reponse: { organisation: null } };
+  if (!suivi) return { motif: `Client Stripe inconnu de ${MARQUE.nom}`, reponse: { organisation: null } };
 
   // UNE SEULE SOUSCRIPTION SUIVIE PAR ORGANISATION. Une seconde souscription
   // vivante à côté de celle qu'on suit n'écrase rien : c'est un double
@@ -247,7 +248,7 @@ async function traiterSouscription(supabase: Service, stripe: Stripe, evenement:
     courriers = await courriersDuContrat(supabase, stripe, { evenement, s, suivi, avant, org: org as string });
   }
   return {
-    motif: org ? undefined : "Client Stripe inconnu de Gerimmo",
+    motif: org ? undefined : `Client Stripe inconnu de ${MARQUE.nom}`,
     reponse: { organisation: org ?? null, alerte, ...(Object.keys(courriers).length ? { courriers } : {}) },
   };
 }
@@ -434,7 +435,7 @@ async function traiterFacturePayee(supabase: Service, stripe: Stripe, evenement:
     }
   }
   return {
-    motif: org ? undefined : "Client Stripe inconnu de Gerimmo",
+    motif: org ? undefined : `Client Stripe inconnu de ${MARQUE.nom}`,
     reponse: { organisation: org ?? null },
   };
 }
@@ -449,7 +450,7 @@ async function traiterFinEssai(supabase: Service, stripe: Stripe, evenement: Str
   const customer = identifiantClient(brute);
   if (!customer) throw new Error("Événement de souscription sans client.");
   const suivi = await lireSuivi(supabase, customer);
-  if (!suivi) return { motif: "Client Stripe inconnu de Gerimmo", reponse: { organisation: null } };
+  if (!suivi) return { motif: `Client Stripe inconnu de ${MARQUE.nom}`, reponse: { organisation: null } };
   const s = await souscriptionFraiche(stripe, evenement, brute);
   if (suivi.stripe_subscription_id !== s.id || s.status !== "trialing" || typeof s.trial_end !== "number" || s.trial_end * 1000 <= Date.now()) {
     return { reponse: { organisation: suivi.organization_id, ignore: "essai_non_suivi" } };

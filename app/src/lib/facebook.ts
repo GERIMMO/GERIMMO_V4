@@ -1,5 +1,6 @@
 import { adresseDuSite } from "@/lib/site";
 import { MENTION_IA_ARTICLE, type OrigineArticle } from "@/components/mention-ia-article";
+import { MARQUE } from "./marque";
 
 export class RefusFacebookCertain extends Error {}
 
@@ -24,7 +25,7 @@ export function texteFacebook(article: ArticleFacebook): string {
   const site = adresseDuSite() ?? "https://www.gerimmo.app";
   const url = `${site}/journal/${article.slug}${article.id ? "#gerimmo-" + encodeURIComponent(article.id) : ""}`;
   const introduction = article.facebookTexte?.trim() ||
-    `${article.titre}\n\n${article.chapo?.trim() || "Un nouvel article du Journal Gerimmo."}`;
+    `${article.titre}\n\n${article.chapo?.trim() || `Un nouvel article du Journal ${MARQUE.nom}.`}`;
   // Reprise du 24/11/2026 (M3) : un post est une publication à part entière, lue sans ouvrir l'article. Celui d'un
   // article rédigé avec l'aide de l'IA se termine donc par la même mention que l'article ; un article écrit à la main, non.
   const mention = article.origine === "ia" ? `\n\n${MENTION_IA_ARTICLE}` : "";
@@ -48,13 +49,13 @@ export function messageMetaLisible(erreur: unknown, defaut = "Meta n’a pas acc
       : typeof erreur === "string" ? erreur : "";
   const message = brut?.trim() ?? "";
   if (/ads_management|ads_read|ad account owner/i.test(message)) {
-    return "Le compte est relié, mais les autorisations Meta Ads restent à accorder à Gerimmo dans Meta Business.";
+    return `Le compte est relié, mais les autorisations Meta Ads restent à accorder à ${MARQUE.nom} dans Meta Business.`;
   }
   if (/access token|oauth|session has expired|invalid token/i.test(message)) {
-    return "L’autorisation Meta a expiré ou n’est plus valide. Renouvelez la connexion de Gerimmo dans Meta Business.";
+    return `L’autorisation Meta a expiré ou n’est plus valide. Renouvelez la connexion de ${MARQUE.nom} dans Meta Business.`;
   }
   if (/permission|permissions error/i.test(message)) {
-    return "Meta refuse encore cette action : vérifiez les autorisations accordées à Gerimmo dans Meta Business.";
+    return `Meta refuse encore cette action : vérifiez les autorisations accordées à ${MARQUE.nom} dans Meta Business.`;
   }
   return message && !/^\(#?\d+\)/.test(message) ? message : defaut;
 }
@@ -89,7 +90,7 @@ export async function envoyerSurFacebook(article: ArticleFacebook, avantEffet?: 
   const pageId = process.env.META_FACEBOOK_PAGE_ID?.trim();
   const jeton = process.env.META_FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
   if (!pageId || !jeton) {
-    throw new RefusFacebookCertain("La connexion Facebook de Gerimmo n’est pas encore configurée.");
+    throw new RefusFacebookCertain(`La connexion Facebook de ${MARQUE.nom} n’est pas encore configurée.`);
   }
 
   if (article.afficheMarketing) {
@@ -97,7 +98,7 @@ export async function envoyerSurFacebook(article: ArticleFacebook, avantEffet?: 
     const origine=process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,"");
     const url=origine && `${origine}/storage/v1/object/public/marketing-visuels/${article.id}/${empreinte}.jpg`;
     if (!origine || !empreinte || !/^[a-f0-9]{64}$/.test(empreinte) || !article.id || article.facebookImageUrl !== url) {
-      throw new RefusFacebookCertain("L’affiche doit être conservée dans Gerimmo et correspondre à la version validée.");
+      throw new RefusFacebookCertain(`L’affiche doit être conservée dans ${MARQUE.nom} et correspondre à la version validée.`);
     }
   }
   const jetonPage = await jetonPourLaPage(pageId, jeton);

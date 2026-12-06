@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // CE QU'ON PEUT FAIRE DE SON PROPRE COMPTE — la logique, sans écran ni réseau.
 //
 // POURQUOI CET ÉCRAN EXISTE (relevé du 19/09). Un utilisateur connecté n'avait
@@ -92,7 +93,7 @@ export function etatSecondFacteur(
 
 // Les facteurs sont nommés « Application Gerimmo <horodatage ISO> » à
 // l'inscription : lisible pour la machine, illisible pour l'utilisateur.
-const PREFIXE_NOM = "Application Gerimmo ";
+const PREFIXE_NOM = `Application ${MARQUE.nom} `;
 
 /** Le nom d'un facteur, dit en français. */
 export function libelleFacteur(

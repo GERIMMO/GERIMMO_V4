@@ -1,4 +1,5 @@
 import { TYPES_DIAGNOSTIC } from "@/lib/parc";
+import { MARQUE } from "./marque";
 
 export function expirationDiagnostic(type: string, realisation: string): string {
   const mois = TYPES_DIAGNOSTIC[type]?.validite_mois;
@@ -170,10 +171,10 @@ export function carteNoticeDeposee(habitation: boolean, deposee: boolean): { eta
   return {
     etat: deposee ? "Déposée" : "Non demandée",
     ton: deposee ? "ok" : undefined,
-    obligation: "Bien déclaré hors habitation · Non demandée par Gerimmo",
+    obligation: `Bien déclaré hors habitation · Non demandée par ${MARQUE.nom}`,
     effet: deposee
       ? "Elle sera jointe au dossier de signature électronique, comme annexe du contrat."
-      : "Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Gerimmo ne bloque pas la signature électronique sans la notice. Si vous la déposez, elle sera jointe au dossier.",
+      : `Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : ${MARQUE.nom} ne bloque pas la signature électronique sans la notice. Si vous la déposez, elle sera jointe au dossier.`,
   };
 }
 
@@ -196,6 +197,6 @@ export function carteResumeNotice(habitation: boolean, range: boolean, aActualis
   return {
     etat: "Non demandé",
     ton: undefined,
-    texte: "Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Gerimmo ne demande pas ce résumé pour la signature électronique. Si vous le générez, il accompagnera le dossier comme document d’information.",
+    texte: `Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : ${MARQUE.nom} ne demande pas ce résumé pour la signature électronique. Si vous le générez, il accompagnera le dossier comme document d’information.`,
   };
 }

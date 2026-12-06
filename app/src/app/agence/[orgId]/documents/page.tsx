@@ -40,13 +40,14 @@ import { titreAffiche } from "./titre-document";
 import { presentationRapport, syntheseRapport, usagesParDocument, type UsageRapport } from "@/lib/rapports-diagnostic";
 import { baseEspace } from "@/lib/racine-espace";
 import styles from "./documents-proprietaire.module.css";
+import { MARQUE } from "@/lib/marque";
 
 // Les diagnostics qui citent la pièce, archivés compris. Littéral local : le contrôle des embeds ambigus
 // (tests/embeds-ambigus.test.ts) ne lit que les constantes du fichier.
 const CHAMPS_USAGE_RAPPORT =
   "document_id, type, date_realisation, date_expiration, archived_at, lot_id, bien_id, lot:lots!diagnostics_lot_id_fkey(nom, bien_id, bien:biens!lots_bien_id_fkey(nom)), bien:biens!diagnostics_bien_id_fkey(nom)";
 
-export const metadata = { title: "Documents — Gerimmo" };
+export const metadata = { title: `Documents — ${MARQUE.nom}` };
 
 // La colonne ne descend pas indéfiniment : au-delà, c'est la recherche qui
 // sert, pas le défilement. Le plafond est NOMMÉ et DIT à l'écran — annoncer
@@ -444,7 +445,7 @@ export default async function PageDocuments(
           <div className="geste flex flex-wrap items-center justify-center gap-x-1">
             <Link href={lien("depot")} className="btn-or">+ Déposer un document</Link>
             <InfoContextuelle libelle="Quels documents seront affichés ?">
-              Les baux, diagnostics et justificatifs déposés ailleurs dans Gerimmo apparaissent aussi ici.
+              Les baux, diagnostics et justificatifs déposés ailleurs dans {MARQUE.nom} apparaissent aussi ici.
             </InfoContextuelle>
           </div>
         </div>

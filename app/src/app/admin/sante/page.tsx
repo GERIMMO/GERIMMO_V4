@@ -32,6 +32,7 @@ import { BandeauAlerteQuotidienne } from "@/components/bandeau-alerte-quotidienn
 import { LancerMission } from "./lancer-mission";
 import { ArchiveConditions, type AcceptationsSansArchive } from "./archive-conditions";
 import { jourDeParis, listerVersionsArchivees } from "@/lib/conditions-versions";
+import { MARQUE } from "@/lib/marque";
 
 // Le nom de l'entrée de menu (audit 25/09, C8).
 export const metadata = { title: "Santé et connexions" };
@@ -299,7 +300,7 @@ export default async function PageSante() {
             existent, et l'écran les nomme tous : le veto marketing, l'e-mail de 5 h et l'e-mail immédiat des urgences. */}
         <p className="mesure-lecture mt-1.5 text-sm text-muted-foreground">
           Cet écran ne prévient personne : une tâche en retard ou en échec s’y voit quand vous l’ouvrez, ou par le
-          compteur « À décider » de la console. Gerimmo envoie trois e-mails d’alerte : le veto d’une publication
+          compteur « À décider » de la console. {MARQUE.nom} envoie trois e-mails d’alerte : le veto d’une publication
           marketing, au superviseur, avant sa parution ;{" "}
           {relais.configure
             ? `l’alerte quotidienne du relais, à 5 h (heure de Paris), qui signale aussi les tâches en échec ou absentes sur les dernières 24 h ; et l’e-mail immédiat des urgences du mode vacances, au plus ${DELAI_URGENCE_MAX_MINUTES} minutes après l’événement. Ces deux derniers partent vers ${relais.valides.length} adresse${relais.valides.length > 1 ? "s" : ""} : ${relais.valides.map(masquerAdresse).join(", ")}.`
@@ -314,7 +315,7 @@ export default async function PageSante() {
           <span className="puce puce-prep">antivirus à connecter</span>
         </div>
         <p className="mesure-lecture text-sm text-[var(--texte-secondaire)]">
-          Gerimmo contrôle le format et la taille des pièces déposées. Leur accès
+          {MARQUE.nom} contrôle le format et la taille des pièces déposées. Leur accès
           reste réservé aux personnes autorisées. L&apos;analyse contre les virus
           n&apos;est pas encore disponible : le service dédié doit être relié et
           testé avant son activation.
@@ -432,7 +433,7 @@ export default async function PageSante() {
         )}
         <p className="mesure-lecture mt-3 text-sm text-muted-foreground">
           Les préférences de chaque organisation sont consultables sur sa fiche.
-          Un envoi suspendu par Gerimmo reste bloqué, même si sa préférence est activée.
+          Un envoi suspendu par {MARQUE.nom} reste bloqué, même si sa préférence est activée.
           {/* La commande de la section (audit C36) : les organisations, pas un chiffre seul. */}
           {" "}<Link href="/admin/clients" className="lien-discret">Voir les organisations →</Link>
         </p>

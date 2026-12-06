@@ -1,12 +1,13 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
+import { MARQUE } from "../lib/marque";
 
 /** Préparer une réponse à l'expéditeur, sans révéler d'adresse ni envoyer de courriel.
  *  `marque` : le nom de la plateforme dans le message type et le lien d'assistance. L'écran qui reçoit l'invité d'un
  *  bailleur ou d'une agence (signature du garant, invitation du locataire) passe `null` : l'invité d'une agence en
  *  marque blanche ne doit jamais lire « Gerimmo », et un lien clos ne dit rien de l'expéditeur. */
-export function AideInvitation({ suivi = false, connecte = false, marque = "Gerimmo" }: { suivi?: boolean; connecte?: boolean; marque?: string | null }) {
+export function AideInvitation({ suivi = false, connecte = false, marque = `${MARQUE.nom}` }: { suivi?: boolean; connecte?: boolean; marque?: string | null }) {
   const id = useId();
   const [retour, setRetour] = useState("");
   const nom = marque ? ` ${marque}` : "";

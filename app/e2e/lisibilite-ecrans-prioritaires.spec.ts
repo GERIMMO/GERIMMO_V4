@@ -45,7 +45,7 @@ test("connexion : texte courant lisible et commandes de 44 pixels, aussi à 200 
 test("tarifs : les explications de prix et d’essai gardent le corps de 16 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tarifs");
-  await expect(page.getByRole("heading", { name: /L’abonnement Gerimmo pour votre espace propriétaire/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /L’abonnement Thira pour votre espace propriétaire/ })).toBeVisible();
   const explications = page.locator("main .public-page-intro p, main .offre-publique p:not(.offre-prix), main .public-note").filter({ visible: true });
   await expect.poll(() => explications.count()).toBeGreaterThan(2);
   for (const texte of await explications.all()) await expect(texte).toHaveCSS("font-size", "16px");

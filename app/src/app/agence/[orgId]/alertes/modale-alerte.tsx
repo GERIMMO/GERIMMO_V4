@@ -10,7 +10,7 @@ import {
 } from "@/app/actions/alertes";
 import { ASSIGNATION_TOUS } from "@/lib/alertes";
 import { gesteAlerte } from "@/lib/chemin-alerte";
-import { afficherEcheance, dateDeReference } from "@/lib/echeances";
+import { dateDeReference, echeanceDeTache } from "@/lib/echeances";
 import { CRITICITES } from "@/lib/ged";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,15 @@ export function nomAssignation(
   return (
     membres.find((m) => m.account_id === alerte.assignee_account_id)?.email ?? "—"
   );
+}
+
+// Confier n'a de sens qu'à plusieurs. Un propriétaire direct est seul dans son espace (seules les agences invitent
+// des collaborateurs) : « Confier à » ne lui offrait que « Toute l’agence », qu'il lisait comme « confier à une
+// agence » (photo du dirigeant, 04/12), et le surtitre lui disait « confiée à » sa propre adresse.
+// Le formulaire de création suit déjà cette règle (`membres.length === 1`).
+// Une alerte informative ne se confie pas (branche de Codex, 05/12).
+export function confierPossible(membres: Membre[], alerte: Pick<AlerteRang, "criticite">): boolean {
+  return membres.length > 1 && alerte.criticite !== "informative";
 }
 
 // Modale de traitement (maquette « Traiter l'alerte ») : tête colorée par la
@@ -110,11 +119,13 @@ export function ModaleAlerte({
     if (etatConfier.succes || etatTraiter.succes) fermer();
   }, [etatConfier.succes, etatTraiter.succes, fermer]);
 
-  const echeance = afficherEcheance(alerte.echeance, dateDeReference(aujourdhui));
+  // P-30 (05/12) : « En retard de 39 jours » ou « À faire avant le 31/12/2026 », comme dans la liste.
+  const echeance = echeanceDeTache(alerte.echeance, dateDeReference(aujourdhui));
   const nbEscalades = Array.isArray(alerte.escalades)
     ? alerte.escalades.length
     : 0;
   const geste = gesteAlerte(alerte, orgId, racine);
+  const niveau = CRITICITES[alerte.criticite] ?? alerte.criticite;
   // Quand l'alerte se referme seule, la clore à la main est l'exception : le
   // bloc reste accessible mais replié, pour qu'on ne le prenne pas pour la
   // marche à suivre. Sans geste connu, il est la marche à suivre — donc ouvert.
@@ -125,14 +136,14 @@ export function ModaleAlerte({
   return (
     <Modale
       titre={alerte.titre}
-      surtitre={`${CRITICITES[alerte.criticite] ?? alerte.criticite} · confiée à ${nomAssignation(alerte, membres)}`}
+      surtitre={membres.length > 1 ? `${niveau} · confiée à ${nomAssignation(alerte, membres)}` : niveau}
       variante={alerte.criticite === "critique" ? "critique" : "encre"}
       fermer={fermer}
     >
       <div className="text-sm text-muted-foreground">
         {echeance ? (
-          <p>
-            Échéance : <span className={echeance.classe}>{echeance.texte}</span>
+          <p className={echeance.enRetard ? "font-semibold text-[var(--destructive-soft-foreground)]" : undefined}>
+            {echeance.texte}
           </p>
         ) : (
           <p>Sans échéance.</p>
@@ -156,7 +167,7 @@ export function ModaleAlerte({
         </div>
       )}
 
-      {alerte.criticite !== "informative" && (
+      {confierPossible(membres, alerte) && (
         <form data-saisie-confirmee action={actionConfier} className="space-y-1.5">
           <label htmlFor="confier-vers" className="libelle-champ">
             Confier à

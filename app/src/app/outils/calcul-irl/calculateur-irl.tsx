@@ -498,7 +498,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
                   libelle="Date de la lettre"
                   valeur={dateLettre}
                   onChange={setDateLettre}
-                  aide="Par exemple, la date du jour."
+                  aideContextuelle={{ libelle: "Quelle date indiquer sur la lettre ?", texte: "Par exemple, la date du jour." }}
                 />
                 <Champ
                   id="irl-date-effet"

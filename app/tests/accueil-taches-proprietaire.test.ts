@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
 import { preparerVerificationsProprietaire } from "@/lib/verifications-proprietaire";
 
@@ -42,6 +42,71 @@ async function rendre() {
   return renderToStaticMarkup(await AccueilProprietaire({ supabase: { rpc: m.rpc } as never, orgId: "org", userId: "gerant",
     organisation: { name: "SCI", status: "active", essai_fin: null } }));
 }
+
+describe("accueil propriétaire : un mois sans échéance", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-30T23:30:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("affiche un seul état vide daté à Paris et garde l’accès aux finances", async () => {
+    const html = await rendre();
+    expect(html).toContain("Aucun loyer attendu en décembre 2026.");
+    expect(html).not.toContain('aria-label="Montants des échéances"');
+    expect(html).not.toContain('role="progressbar"');
+    expect(html).not.toMatch(/0,00\s€ reçus/);
+    expect(html).toMatch(/href="\/espace\/org\/loyers"[^>]*>Voir les finances/);
+  });
+
+  it("distingue l’encaissement du mois et le loyer antérieur qui reste à traiter", async () => {
+    m.pilotage.mockResolvedValue({ ...pilotage(), encaisse: 180.5 });
+    m.verifications.mockResolvedValue(lecture([], true));
+    const html = await rendre();
+    expect(html).toContain("Aucun loyer attendu en décembre 2026.");
+    expect(html).toMatch(/180,50\s€ reçus en décembre 2026, toutes échéances confondues/);
+    expect(html).toContain("Des loyers de mois précédents restent à traiter.");
+    expect(html).toContain("Confirmer les loyers reçus");
+    expect(html).not.toContain('aria-label="Montants des échéances"');
+  });
+
+  it("affiche l’indisponibilité des encaissements sans remplacer leur montant par zéro", async () => {
+    m.pilotage.mockResolvedValue({ ...pilotage(), encaisse: null });
+    const html = await rendre();
+    expect(html).toContain("Aucun loyer attendu en décembre 2026.");
+    expect(html).toContain("Encaissements du mois indisponibles");
+    expect(html).not.toMatch(/0,00\s€ reçus/);
+  });
+});
+
+describe("accueil propriétaire : patrimoine et locations", () => {
+  const chiffresDuPatrimoine = (html: string) => html.match(/<section [^>]*aria-label="Votre patrimoine en bref">([\s\S]*?)<\/section>/)?.[1] ?? "";
+  const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+  it("réunit les biens, les lots et les locations derrière un seul lien vers le parc", async () => {
+    const donnees = pilotage();
+    const autreLot = { ...lot, id: "autre-lot" };
+    m.pilotage.mockResolvedValue({
+      ...donnees,
+      patrimoine: { ...donnees.patrimoine, biens: 2, lots: [lot, autreLot], contrats: 1, lotsOccupes: 1 },
+    });
+
+    const chiffres = chiffresDuPatrimoine(await rendre());
+    const ouverturesParc = [...chiffres.matchAll(/<a [^>]*href="\/espace\/org\/parc"[^>]*>([\s\S]*?)<\/a>/g)];
+    expect(ouverturesParc).toHaveLength(1);
+    expect(texte(ouverturesParc[0][1])).toMatch(/Patrimoine 2 biens.*2 lots.*Locations en cours 1 contrat.*1 lot occupé/);
+    expect(chiffres).toContain('href="/espace/org/loyers"');
+  });
+
+  it("garde les deux états indisponibles et l’alerte quand la lecture du parc échoue", async () => {
+    m.pilotage.mockResolvedValue({ ...pilotage(), patrimoine: null });
+    const html = await rendre();
+    const chiffres = chiffresDuPatrimoine(html);
+    expect(texte(chiffres)).toMatch(/Patrimoine.*Patrimoine indisponible.*Locations en cours.*Locations indisponibles/);
+    expect(texte(chiffres)).not.toMatch(/0 (?:bien|lot|contrat)/);
+    expect(html).toMatch(/role="alert"[^>]*>Certains chiffres n’ont pas pu être vérifiés/);
+  });
+});
 
 describe("accueil propriétaire : priorités et tâches à leur place", () => {
   it("inclut une facture à répartir dans les tâches et signale une lecture consommations incomplète", async () => {
@@ -94,16 +159,11 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     expect(m.demarrage).not.toHaveBeenCalledWith(expect.objectContaining({ premierBien: true }));
   });
 
-  it("n'affiche pas une progression réussie si aucun loyer n'est attendu", async () => {
-    const html = await rendre();
-    expect(html).toContain("Aucun loyer attendu ce mois-ci");
-    expect(html).not.toContain('aria-label="Loyers encaissés');
-  });
-
   it("signale une lecture du mois impossible sans afficher un montant inventé", async () => {
     m.rpc.mockResolvedValue({ data: null, error: { message: "indisponible" } });
     const html = await rendre();
     expect(html).toContain("Montants indisponibles");
+    expect(html).not.toContain("Aucun loyer attendu");
     expect(html).not.toContain('aria-label="Loyers encaissés');
   });
   // Phase 3, lot 44 (reste du lot 39) : la tâche comptait une nouvelle mensualité due d'un bail sous plan d'apurement et
@@ -155,11 +215,14 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     expect(html).toContain('3 tâches dans vos logements');
   });
 
-  it("le montant des échéances du mois mène au suivi des loyers", async () => {
+  it("le montant des échéances du mois mène à leur détail avec une aide sur les encaissements", async () => {
+    m.rpc.mockImplementation(async (nom: string) => ({ error: null, data: nom === "quittancement_mois" ? [
+      { lot_id: "lot", montant_du: 640, montant_couvert: 200 },
+    ] : [] }));
     const html = await rendre();
-    expect(html).toContain('href="/espace/org/loyers"');
+    expect(html).toContain('href="/espace/org/loyers?detail=1#detail-total-loyers"');
     expect(html).toContain("Loyers du mois");
-    expect(html).toContain("toutes échéances confondues");
+    expect(html).toContain("Comprendre les encaissements du mois");
   });
 
   it("garde les tâches fiables sans annoncer un repos quand une source échoue", async () => {

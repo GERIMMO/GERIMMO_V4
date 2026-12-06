@@ -45,7 +45,7 @@
   .compteur { min-width: 0; }
 }
 
-.contenu small[data-en-retard="true"] { color:var(--destructive-soft-foreground); }
+.contenu small[data-en-retard="true"] { color:var(--destructive-soft-foreground); font-weight:600; }
 
 /* Deuxième relecture de la M7 (03/12/2026) : dans un écran « texte-lisible » (accueil du propriétaire), aucun texte de la
    carte sous 16 px ; les titres gardent leur taille. */

@@ -135,10 +135,20 @@ describe("carte des tâches d’un grand parc", () => {
 
   it("montre l'échéance la plus proche sur la ligne d'un groupe d'alertes datées", () => {
     const html = rendre(construireTachesAccueil({ base, lots, lotsSansBail: lots.slice(0, 25), preparation: [], diagnostics: [], actions: [
-      alerte("d1", "devis_recu", "Devis reçu, à décider", { lot_id: "lot-0" }, "2026-11-05"), alerte("d2", "devis_recu", "Devis reçu, à décider", { lot_id: "lot-1" }, "2026-11-02"),
+      alerte("d1", "devis_recu", "Devis reçu, à décider", { lot_id: "lot-0" }, "2099-11-05"), alerte("d2", "devis_recu", "Devis reçu, à décider", { lot_id: "lot-1" }, "2099-11-02"),
     ] }));
-    expect(html).toContain("<b>2 demandes : Devis reçu, à décider</b><small>Prochaine échéance : <time dateTime=\"2026-11-02\">");
-    expect(html.match(/Échéance : <time/g)).toHaveLength(2);
+    expect(html).toContain("<b>2 demandes : Devis reçu, à décider</b><small>Prochaine échéance : <time dateTime=\"2099-11-02\">");
+    // PRO-03 (audit des écrans du 05/12) : chaque lot dit ce qu'il reste à faire, en mots.
+    expect(html.match(/À faire avant le \d\d\/11\/2099/g)).toHaveLength(2);
+  });
+
+  it("un groupe en retard dit le retard en mots, pas seulement en rouge (PRO-03, audit des écrans du 05/12)", () => {
+    const html = rendre(construireTachesAccueil({ base, lots, lotsSansBail: lots.slice(0, 25), preparation: [], diagnostics: [], actions: [
+      alerte("d1", "devis_recu", "Devis reçu, à décider", { lot_id: "lot-0" }, "2020-11-05"), alerte("d2", "devis_recu", "Devis reçu, à décider", { lot_id: "lot-1" }, "2020-11-02"),
+    ] }));
+    expect(html).toMatch(/<b>2 demandes : Devis reçu, à décider<\/b><small data-en-retard="true"><time dateTime="2020-11-02">En retard de \d+ jours</);
+    expect(html.match(/data-en-retard="true"><time dateTime="2020-11-0\d">En retard de \d+ jours/g)).toHaveLength(3);
+    expect(html).not.toContain("Échéance : <time");
   });
 
   it("compte les tâches, pas les lignes, dans « Voir les N autres tâches »", () => {

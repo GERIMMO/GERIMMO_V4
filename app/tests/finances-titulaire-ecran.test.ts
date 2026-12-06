@@ -8,6 +8,10 @@ const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, quittancement: 
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client }),
 }));
+// P-13 (audit des écrans du 05/12) : le bloc « Impayés à ce jour » a ses tests (impayes-finances.test.ts) ; rien d'impayé ici.
+vi.mock("@/lib/impayes-proprietaire", async importer => ({
+  ...await importer<typeof import("@/lib/impayes-proprietaire")>(), lireImpayesProprietaire: async () => ({ impayes: [], erreur: false }),
+}));
 vi.mock("@/components/recapitulatif-fiscal", () => ({ RecapitulatifFiscal: () => null }));
 // Le tableau du mois n'est pas rendu ici ; ce qu'il reçoit est consigné (phase 3, lot 44, reprise : l'état du plan d'apurement).
 vi.mock("@/app/agence/[orgId]/comptabilite/quittancement-mois", () => ({

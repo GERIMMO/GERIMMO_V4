@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { AssistantPrive } from "@/components/assistant-prive";
 import { lireContactsMessages } from "@/lib/contacts-messages";
 import { DiscussionsInterventions } from "@/components/discussions-interventions";
@@ -126,7 +127,12 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
                 ce que contient la liste, et combien. */}
             <div className="tete-liste">
               <span className="mono-discret">Toutes les conversations</span>
-              <span className="mono-discret">{fils.length}</span>
+              <div className="flex flex-wrap items-center gap-x-1">
+                <span className="mono-discret">{fils.length}</span>
+                <InfoContextuelle libelle="Comment suivre une conversation ?">
+                  La conversation s’ouvre sur la fiche du locataire. Les messages y sont marqués comme lus, et votre réponse ferme l’alerte correspondante.
+                </InfoContextuelle>
+              </div>
             </div>
             {fils.map((f) => (
               <Link
@@ -163,13 +169,6 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
               </Link>
             ))}
           </div>
-          {/* Sous la liste seulement : sous l'état vide, la note décrivait une
-              liste qui n'existait pas (24/09). */}
-          <p className="mt-4 text-xs text-muted-foreground">
-            La conversation s&apos;ouvre sur la fiche du locataire — la lecture y
-            marque les messages comme lus, et votre réponse ferme l&apos;alerte
-            correspondante.
-          </p>
         </>
       )}
     </main>

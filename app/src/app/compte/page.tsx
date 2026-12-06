@@ -111,9 +111,7 @@ export default async function PageCompte() {
             <h2 className="titre-carte leading-[inherit]">Mot de passe</h2>
           </div>
           <p className="mesure-lecture text-sm text-muted-foreground">
-            Le mot de passe actuel est demandé : sans lui, un poste laissé
-            déverrouillé une minute suffirait à prendre le compte. Vos autres
-            appareils connectés seront déconnectés ; celui-ci restera ouvert.
+            Vos autres appareils seront déconnectés. Vous restez connecté sur celui-ci.
           </p>
           <FormulaireMotDePasse />
         </div>

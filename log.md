@@ -9159,3 +9159,184 @@ Les pages [[Période de loyer]] et [[Quittancement des loyers]] décrivent le mo
   tests des fichiers modifiés en base, tous verts. Suite complète hors base : 13 041 tests réussis, mêmes échecs
   d'environnement que sur `main`.
 - Rien poussé sur les branches de Codex, rien en production. Fusion et publication attendent l'ordre du dirigeant.
+
+## [2026-12-04] maintenance | PR #411 fusionnée : missions M1 à M12 de Codex (`7aa99a2b`)
+
+- Ordre du dirigeant (03/12) : « Ouvre une pr, fusionne et publie tout ce que t'as à publier ». Les 12 têtes relues
+  (#397 à #406, #408, #409) réunies sur la branche de Claude, commits de Codex conservés, puis les cinq corrections
+  mineures de la deuxième relecture, chacune avec un test qui échouait avant : forfait révisé annoncé dans
+  l'attestation PDF, le dossier CAF et « Mon logement » (#409) ; « Repris au décompte de départ » dit une seule fois
+  chez le propriétaire (#406) ; « Bail mobilité prévu » (#404) ; boutons Mensuel/Annuel et carte des tâches à 16 px,
+  mesurés par les tests navigateur (#408) ; garde-fou des tests datés contre `.env.local` (#399).
+- Trois échecs de CI corrigés avant la fusion :
+  - le nouveau test du garde-fou héritait des bases de test de la CI ;
+  - réunion #397 × #399 : le test PostgREST de la #397 refuse de se désactiver dans la CI, et la vérification à J+60
+    de la #399 lance toute la suite sans service. Il est écarté comme son jumeau, et un test vérifie que chaque fichier
+    de ce genre est écarté ;
+  - `audit-gestes-parc-biens` (antérieur aux PR) comptait « demain » en UTC alors que la clôture date en jour de Paris :
+    échec entre minuit et 1 h à Paris (CI de 23 h 13 UTC), reproduit en local à 23 h 18 UTC, corrigé.
+- Contrôle « Lint, types, tests, build » vert sur `0f851d19`, fusion en squash à cette tête. Les 12 PR de Codex sont
+  fermées comme incluses.
+- Migrations `20261203123000`, `20261203124000` et `20261203132000` : simulation lancée sur `main` (run 47234808651),
+  en attente de l'approbation du dirigeant. Publication à suivre.
+- CI de `main` n° 47234798977 verte sur `7aa99a2b` (04/12, 01:2x UTC) ; construction Vercel prête
+  `dpl_2ohMuxPJK3Fyr9x38YgW1BaCssKu` (production, sans domaine attribué).
+
+
+## [2026-12-04] deploy | Missions M1 à M12 de Codex (PR #411) en production (`main` `7aa99a2`)
+
+- Ordre du dirigeant : « Ouvre une pr, fusionne et publie tout ce que t'as à publier ». PR #411 fusionnée
+  (`7aa99a2b`) ; CI de `main` n° 47234798977 verte ; construction Vercel `dpl_2ohMuxPJK3Fyr9x38YgW1BaCssKu`.
+- Premier essai des migrations (run 47234808651, approuvé par le dirigeant) en échec : `canceling statement due to
+  lock timeout` sur l'`alter table revisions_loyer` de `20261203132000`. Cause : Claude avait lancé la sauvegarde
+  (pg_dump) en même temps que l'essai ; c'est l'erreur de Claude. Rien n'est resté : vérifié en lecture seule, aucune
+  version enregistrée, aucune fonction ni colonne créée. Règle retenue : la sauvegarde d'abord, attendre qu'elle
+  réussisse, puis seulement l'essai et l'application, sans rien d'autre en parallèle.
+- Sauvegarde n° 145 (run 47287514219, préfixe `20261204-0714`), puis simulation n° 194 (run 47288154560, `ROLLBACK`),
+  puis application n° 195 (run 47290477431, `COMMIT`, sauvegarde de 24 minutes) des fichiers
+  `20261203123000_rattachements_documents_agent`, `20261203124000_decomptes_depart_locataire` et
+  `20261203132000_revision_forfait_charges`.
+- Lecture seule ensuite : les trois versions enregistrées (590 au total) ; `rattacher_liens_ged`,
+  `pdf_decomptes_depart_finalises`, `mes_decomptes_depart_locataire`, `reviser_loyer_et_forfait` et
+  `revisions_de_mon_loyer_locataire` ouvertes aux comptes connectés, fermées à `anon` ; colonnes
+  `revisions_loyer.ancien_forfait` et `nouveau_forfait` présentes ; le déclencheur `appliquer_revision_a_l_appel`
+  contient les trois remplacements (forfait dans la chronologie, tri par rang et ordre) ; la lecture locataire rend
+  les deux colonnes du forfait.
+- Publication contrôlée n° 38 (run 47291572160) `publiee_verifiee` ; `/api/sante` : `7aa99a2`, base OK, pas de
+  maintenance ; recette n° 73 (run 47295023812) : 68 sur 68, purge vérifiée ; aucune erreur d'exécution Vercel depuis
+  la mise en ligne.
+- Pas vérifié en ligne : les écrans changés par les douze missions (forfait révisé, décomptes de départ côté
+  locataire, rattachements de documents, vitrine #408, lisibilité) ne sont vus que par la CI et les parcours généraux
+  de la recette. La maquette de la vitrine (#408), que Codex disait « à valider », est en ligne avec cet ordre.
+
+## [2026-12-04] query | Un propriétaire avec un bien en nom propre, un meublé, un vide, une colocation et un immeuble en SCI avec sa conjointe peut-il tout gérer dans Gerimmo ?
+
+- Réponse : oui, dans un seul espace propriétaire, vérifié dans le code de `main` (`7aa99a2`), pas joué de bout en
+  bout sur le site en ligne. Chaque lot a son propriétaire : une personne physique ou une société (SCI, SCI
+  familiale), avec quote-part en cas d'indivision (`formulaire-detention.tsx`, `formulaire-personne.tsx`) ; le bail
+  nomme le propriétaire du lot comme bailleur (`bail-meuble.ts`). Baux nu, meublé et colocation (bail unique, ou
+  un contrat par chambre) ([[Types de baux]], [[Bail]]). Un immeuble = un [[Bien]] à plusieurs [[Lot|lots]].
+  Fiscalité : une situation par propriétaire et par année ; fiche 2044, registre LMNP du meublé, fiche 2072 de la
+  SCI avec les parts des associés saisies à la création ([[Fiches d'aide 2044 et 2072]],
+  [[Location meublée au réel (LMNP)]]). Gerimmo prépare, ne télédéclare pas.
+- Limite constatée : la conjointe n'a pas d'accès à elle dans l'espace. L'invitation d'un collaborateur est
+  réservée aux agences (`administration/page.tsx`, `inviter_agent`) ; les associés de la SCI ne sont pas enregistrés.
+- Pages : [[Propriétaire bailleur]], [[Types de baux]], [[Bail]], [[Fiches d'aide 2044 et 2072]].
+
+## [2026-12-04] audit | Audit des écrans en boucle Claude ↔ Codex (propriétaire, locataire, artisan, super admin)
+
+- Déclencheur : deux photos du dirigeant (fenêtre d'alerte « Confier à » → « Toute l'agence » chez un propriétaire
+  seul ; tableau de bord peu lisible) et sa question « comment faire pour que vous preniez tout en compte ». Cause
+  relevée : les audits précédents portaient sur le code, la loi, la sécurité, les parcours fonctionnels ou la vitrine ;
+  aucun n'ouvrait chaque fenêtre dans chaque rôle avec des données réalistes en jugeant le sens et l'aspect.
+- Décision du dirigeant (mot pour mot dans `DECISIONS-2026-11-24.md`) : branche autorisée, exception pour publier les
+  rapports de cet audit, relève de la branche toutes les 45 minutes, boucle avec Codex s'il répond, sinon Claude
+  continue seul.
+- Page d'échange : `audit-ecrans/LISEZ-MOI.md` (grille commune, fichiers, missions, état). Correction de « Confier à »
+  déjà faite sur la branche (`8b60af31`), non publiée.
+
+## [2026-12-05] decision | Plan de correction de l'audit des écrans : « Ok pour le plan »
+
+Le dirigeant accepte le plan en quatre étapes (voir `DECISIONS-2026-11-24.md`, 05/12 après-midi). Les dix points de
+« À décider » de `audit-ecrans/synthese.md` seront corrigés ; P-46 passe en bloquant. Relecture de la branche de Codex
+`codex/textes-essentiels-20261205` (`b69645ec`) : trois corrections bonnes, neuf textes à remettre en clair
+(`audit-ecrans/relecture-codex-textes.md`). Claude commence par le n° 2 (décompte sur un dépôt à 0 €).
+
+## [2026-12-05] fix | Audit des écrans, étape 2 : six corrections sur la branche de Claude
+
+Faits sur `claude/inspiring-faraday-nz2i4q`, ni fusionnés ni publiés, chacun essayé à l'écran à 1440, 768 et 390 px
+sur le banc local (comptes fictifs) : décompte de sortie sur un dépôt à 0 € (P-46, bloquant, `93b07a7f`), retard dit
+en mots et trié (P-30, PRO-05, `aebafaf4`), liste des biens avec détenteur, occupation, préavis et impayé (P-08, P-09,
+`febe1994`), page de panne au lieu d'une déconnexion (T-01, `67dc0bd8`), parts de colocation (n° 34, `be995e79`, défaut
+des bancs, pas de la production) et mois en français dans l'historique du logement (n° 35, `697a2e32`, migration à
+appliquer à la publication). Bilan dans `audit-ecrans/synthese.md` version 2.7. Restent, après la branche de textes de
+Codex : points 1, 3, 4, 5, 7, 9, PRO-03 et le nouveau n° 42 (« resolu » brut dans l'historique).
+
+## [2026-12-05] review | Deuxième relecture de la branche de Codex « textes essentiels » (`bfda5a5b`)
+
+Les trois corrections de l'audit sont bonnes, vérifiées à l'écran à 1440, 768 et 390 px sur le banc local : « Examiner
+le devis reçu » en premier et plus de « confier » chez un propriétaire seul (point 1), Patrimoine et Locations en une
+carte compacte (n° 8), « Montant prévu au bail » pour un dépôt sans versement (n° 28). Les neuf textes cachés derrière
+des ⓘ ne sont pas remis en clair : pas de fusion en l'état. Deux petits conflits avec la branche de Claude
+(`liste-alertes.tsx`, `modale-alerte.tsx`). Détail : `audit-ecrans/relecture-codex-textes.md` ; synthèse 2.8.
+
+## [2026-12-05] decision | Étape 3 de l'audit des écrans : « Oui, commence pendant que je transmets à Codex »
+
+Claude corrige les points 3 (devis retenu en un clic), 4 (locataire parti), 5 (compteurs), 7 (impayés) et 9
+(colocation) de « À décider », plus PRO-03 et le n° 42, pendant que Codex remet en clair les neuf textes de sa branche.
+Mot pour mot dans `DECISIONS-2026-11-24.md`.
+
+## [2026-12-05] review | Troisième relecture de la branche de Codex « textes essentiels » (`20ac2aad`)
+
+- Commit `20ac2aad` de Codex (48 fichiers), relayé par le dirigeant vers 15 h 30. Verdict : **bon**, la branche peut
+  être réunie avec celle de Claude.
+- Les neuf textes de « À remettre en clair » sont visibles sans cliquer (huit vérifiés à l'écran à 1440 et 390 px sur
+  le banc fictif, le n° 6 et le n° 8 par le code et les tests) ; points « Plus légers » corrigés ; les tests vérifient de
+  nouveau la présence des textes. 15 fichiers de tests de Codex : 328 tests verts. Construction réussie.
+- Quatre conflits avec la branche de Claude (`liste-alertes.tsx`, `modale-alerte.tsx`, `volet-artisan.tsx`,
+  `accueil-proprietaire.tsx`), à régler en gardant les deux changements.
+- Côté Claude, étape 3 : point 4 (locataire parti, L-06 et L-13) corrigé à la source dans la base (`6f620aaf`,
+  migration `20261205160000_invitation_apres_fin_de_bail.sql`) : une invitation acceptée après la clôture du bail
+  ouvre l'accès en lecture seule. Aucun cas en production (lecture seule). P-20 : cause trouvée (deux listes
+  différentes), correction en cours.
+- Détails : `audit-ecrans/relecture-codex-textes.md` (« Troisième relecture »), `audit-ecrans/synthese.md` (version 2.9).
+
+## [2026-12-05] fix | Étape 3 de l'audit des écrans terminée côté Claude (P-20, P-13, L-01) et essayée à l'écran
+
+- Sur « Oui, commence pendant que je transmets à Codex ». Branche `claude/inspiring-faraday-nz2i4q`, rien de fusionné
+  ni de publié.
+- P-20 (`d23d86b3`) : un seul compteur pour l'accueil et « À faire » (30 sur le banc), détaillé, avec les 4 tâches que
+  « À faire » ne listait pas ; « liste incomplète » si une lecture échoue.
+- P-13 (`e5d80f8c`) : bloc « Impayés à ce jour » en tête de Finances, locataire parti compris (1 400 € sur le banc).
+- L-01 (`cc74c3ee`) : bloc « Votre colocation » chez la colocataire, reste dû dit commun, solidarité sous condition.
+  Nouvelle migration `20261205170000_ma_colocation_locataire.sql` (fonction en lecture seule, retour arrière, manifeste).
+- Essai à l'écran sur le banc fictif (1440, 768, 390 px) : P-20, P-13, L-01, et P-42, PRO-03, n° 42, L-06/L-13 faits
+  plus tôt. Pour P-42, devis fictif posé puis retiré, incident remis dans son état. Aucune erreur dans la console.
+- Question produit relevée : le paiement du solde d'un décompte de départ ne s'enregistre pas ; la dette reste dans
+  « Impayés à ce jour ». À décider plus tard.
+- Prochaine étape : contre-vérification par Codex, puis une PR sur « Ouvre une PR ». À la publication, trois migrations.
+- Détails : `audit-ecrans/synthese.md` (version 3.0).
+
+## [2026-12-05] fix | PR #413 ouverte, quatre corrections après la contre-vérification de Codex
+- Contre-vérification de Codex sur `955e0c4b` : « Étape 3 à corriger avant intégration », quatre points. Ordre du
+  dirigeant : « Ouvre une PR ».
+- Branche de Codex `codex/textes-essentiels-20261205` (`20ac2aad`) réunie (`88058480`, quatre conflits réglés).
+  [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413) ouverte vers `main`, avec trois migrations.
+- Corrigé dans la PR, chaque défaut reproduit d'abord par un test qui échouait :
+  - P-13 (`e064e637`) : après une cession, chaque échéance impayée revient au détenteur du lot à sa date, comme dans
+    le tableau des loyers ; une échéance du mois de la cession est « à rattacher », hors des deux totaux ;
+  - L-01 (`1316a32c`) : « commun à la colocation » seulement pour les échéances du bail de colocation ;
+  - locataire parti (`86adca37`) : un garant d'un autre bail ne compte plus comme locataire (migration
+    `20261205160000`, non publiée, corrigée sur place) ;
+  - test des impayés (`86adca37`) : plus d'erreur orpheline.
+- P-13 vérifié à l'écran (1440 et 390 px) avec une cession simulée sur le banc, puis retirée.
+- Rien de fusionné ni de publié. Prochaine étape : CI verte, dernière contre-vérification de Codex, puis « Fusionne ».
+- Détails : `audit-ecrans/synthese.md` (version 3.1).
+
+## [2026-12-05] fix | PR #413 : CI verte après trois rondes, un défaut réel trouvé sur la page LMNP
+- Tête `7375ec5c`, CI « Lint, types, tests, build » verte le 05/12 à 23 h 57 (Paris) : 13 287 tests de logique,
+  18 239 tests en base, 408 parcours navigateur, 75 parcours sur iPhone simulé.
+- Écarts venus de la branche de Codex : test « devis expirés » aligné sur sa nouvelle règle (`4625f3ee`) ; bouton
+  « Confier / clore » dont le nom lu à voix haute reprend le texte visible ; parcours du mot de passe visant le champ
+  par son nom exact, l'aide contextuelle portant le même nom (`6b4aba48`).
+- Écarts venus des changements de Claude : flèche « → » des liens de l'incident masquée aux lecteurs d'écran
+  (`6b4aba48`) ; parcours qui confirment dans la fenêtre « Retenir le devis » (P-42) ; contrôle du dossier d'incident
+  du propriétaire rendu précis (il ne passait que parce que la flèche changeait le nom du lien) (`862da9ae`).
+- Défaut réel antérieur, vu sur iPhone simulé seulement : sur « Meublé au réel (LMNP) », un montant tapé avant la fin
+  du chargement était ignoré puis effacé ; le plafond micro-BIC restait « à vérifier ». Reproduit sur le banc avec un
+  chargement ralenti, corrigé (`7375ec5c`), revérifié : montants gardés, résultat juste.
+- Rien de fusionné ni de publié. Prochaine étape : dernière contre-vérification de Codex, puis « Fusionne ».
+- Détails : `audit-ecrans/synthese.md` (version 3.2).
+
+## [2026-12-06] fix | PR #413 : dernier point de Codex (P-13, loyer payable à terme échu)
+- Contre-vérification de Codex sur `25fde2f2` : tout validé, dont le LMNP (iPhone simulé, JavaScript retardé de 4 s),
+  sauf un point. Loyer d'octobre (640 €) exigible le 5 novembre, cession au 1er novembre : « en retard » dans la SCI
+  pour le bloc Impayés, « à rattacher » pour « Loyers et charges » sur la même page.
+- Cause : le bloc Impayés attribuait l'échéance selon le mois de sa date, le tableau des loyers selon la période du
+  loyer et sa date. Corrigé (`395b2c83`) : même règle des deux côtés, y compris pour la créance d'un décompte de départ.
+- Reproduit d'abord par un test qui échouait ; 152 tests des écrans de loyers et de finances verts. Vérifié à l'écran
+  sur le banc (1440 et 390 px), avec une cession simulée puis retirée.
+- Règle existante, inchangée, à connaître : avec un patrimoine choisi, un loyer payable à terme échu est toujours « à
+  rattacher » (sa période et son échéance ne tombent pas dans le même mois).
+- Rien de fusionné ni de publié. Prochaine étape : CI verte, vérification de ce point par Codex, puis « Fusionne ».
+- Détails : `audit-ecrans/synthese.md` (version 3.3).

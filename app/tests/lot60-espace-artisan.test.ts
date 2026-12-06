@@ -175,6 +175,9 @@ describe("Reprises du lot 60", () => {
     const pastilles = renderToStaticMarkup(createElement(NavigationPrivee));
     expect(pastilles).toContain(`>${LIBELLE_EXPORT_ARTISAN}</a>`);
     expect(pastilles).not.toContain("avec vos données Gerimmo");
+    expect(pastilles).toContain('href="/api/artisan-prive/export" download=""');
+    expect(pastilles).toMatch(/<button[^>]*type="button"[^>]*aria-label="Que contient l’export \?"/);
+    expect(pastilles).not.toContain(PRECISION_EXPORT_ARTISAN);
     // La carte « Mes règlements déclarés » de la facturation : le même libellé, par la même constante, sans texte en dur.
     const resumes = source("src/app/artisan/clients/resumes.tsx");
     expect(resumes.match(/href="\/api\/artisan-prive\/export"[^>]*>\{LIBELLE_EXPORT_ARTISAN\}<\/a>/g)).toHaveLength(1);

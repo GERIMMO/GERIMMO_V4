@@ -61,6 +61,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+it("Santé affiche la limite du contrôle dans le titre déroulant, avant l’aide", async () => {
+  const html = await rendreServeur(await PageSante());
+  const resume = html.match(/<details[^>]*id="connexions"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1];
+  expect(texte(resume ?? "")).toContain("Ce contrôle vérifie la présence des réglages. Il ne teste pas un paiement, un e-mail ou une signature chez le prestataire.");
+  expect(html).toMatch(/<button[^>]*aria-label="Où régler les connexions des services \?"/);
+});
+
 it("le développement commercial distingue le retard et garde les chiffres et les espaces dans un volet", async () => {
   banc.resultats["supervision_prospects:un"] = {
     error: null, data: { id: "prospect-fictif", nom: "Prospect fictif", echeance: "2000-01-01", prochaine_action: "Rappeler" },

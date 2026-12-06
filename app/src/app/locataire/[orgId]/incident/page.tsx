@@ -55,16 +55,10 @@ export default async function PageSignalerIncident(
           fois, dans la carte d'urgence. */}
       <div className="entete-page">
         <TitreEcran rubrique="incidents">Signaler un problème</TitreEcran>
-        <Link href={`/locataire/${orgId}/demandes`} className="lien-discret py-1.5">
+        <Link href={`/locataire/${orgId}/demandes`} className="lien-discret inline-flex min-h-11 items-center">
           Suivre mes demandes{enCours > 0 ? ` (${enCours} en cours)` : ""}{"\u00a0"}→
         </Link>
       </div>
-      {bailActif && (
-        <p className="text-sm text-muted-foreground">
-          Vous saurez qui prend la réparation en charge après examen par votre{" "}
-          {qui}.
-        </p>
-      )}
 
       <ReflexesUrgence surFormulaire={bailActif} interlocuteur={qui} />
       {bailActif ? (

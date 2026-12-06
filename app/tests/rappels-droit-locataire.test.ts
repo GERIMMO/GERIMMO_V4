@@ -65,8 +65,8 @@ const params = { params: Promise.resolve({ orgId: "org" }) } as never;
 const texteDe = (html: string) =>
   html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[  ]/g, " ").replace(/\s+/g, " ").replace(/ ([.,)])/g, "$1");
 const bail = (plus: Record<string, unknown> = {}) => ({ bail_id: "bail", etat: "actif", type: "nu", meuble: false, zone_tendue: false, date_debut: "2026-01-01", loyer_hc: 650, charges: 50, charges_mode: "provision", document_signe: null, lot_nom: "T2", ...plus });
-const logement = async (plus: Record<string, unknown> = {}) => {
-  banc.donnees = { mon_bail_locataire: [bail(plus)], mon_depot_locataire: [{ depot_du: 650, encaisse: 650 }] };
+const logement = async (plus: Record<string, unknown> = {}, encaisse = 650) => {
+  banc.donnees = { mon_bail_locataire: [bail(plus)], mon_depot_locataire: [{ depot_du: 650, encaisse }] };
   return texteDe(renderToStaticMarkup(await Logement(params)));
 };
 /** Le texte de la ligne « Préavis si vous partez » (jusqu'à la liste des motifs, ou à la ligne suivante, « Loyer »). */
@@ -96,6 +96,18 @@ describe("défaut 3 — le délai de restitution court à compter de la remise d
     const t = await logement();
     expect(t).toContain(`Cet argent reste le vôtre : il vous est restitué ${DELAI_RESTITUTION_DEPOT} (toute retenue doit être justifiée, pièces à l'appui). L'usure normale du logement ne peut pas vous être retenue.`);
     expect(t).not.toContain("après un état des lieux de sortie");
+  });
+
+  it("Mon logement : sans historique du dépôt, montre le montant au bail sans conclure sur le versement", async () => {
+    const t = await logement({}, 0);
+    expect(t).toContain("Dépôt de garantie 650,00 € Montant prévu au bail");
+    expect(t).toContain(`Le dépôt de garantie est restitué ${DELAI_RESTITUTION_DEPOT}`);
+    expect(t).not.toMatch(/aucun versement enregistré|une fois versé/i);
+  });
+
+  it("Mon logement : conserve le montant d’un versement partiel connu", async () => {
+    const t = await logement({}, 250);
+    expect(t).toContain("Dépôt de garantie 250,00 € reçus sur 650,00 €");
   });
 
   it("carte du congé enregistré : même phrase", () => {

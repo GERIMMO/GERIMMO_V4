@@ -96,12 +96,12 @@ export default async function PageContactLocataire(
                   devait deviner où la trouver. Bail terminé, le formulaire
                   est fermé : la phrase n'a plus lieu d'être. */}
               {!lectureSeule && (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Pour un problème dans le logement, préférez{" "}
-                  <Link href={`/locataire/${orgId}/incident`} className="lien-discret">
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Pour un problème dans le logement, utilisez{" "}
+                  <Link href={`/locataire/${orgId}/incident`} className="lien-discret inline-flex min-h-11 items-center">
                     Signaler un problème
                   </Link>{" "}
-                  : votre demande est suivie étape par étape.
+                  si votre bail est actif ou en préavis. Vous pourrez suivre votre demande dans « Mes demandes ».
                 </p>
               )}
             </div>

@@ -6,6 +6,7 @@ import { sansJargon } from "@/lib/erreurs";
 import { revalidatePath } from "next/cache";
 import { verifierGerant } from "@/lib/ged-acces";
 import { eur } from "@/lib/ged";
+import { depotPrevuNonEnregistre } from "@/lib/depot-prevu";
 import { preparerFichierGed, type FichierPrepareGed } from "@/lib/ged-depot";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { erreurDuChamp, lireDecimalFacultatif, lireMontant } from "@/lib/saisie-montant";
@@ -260,10 +261,27 @@ export async function marquerDecompteEnvoye(
 export async function finaliserDecompte(
   orgId: string,
   bailId: string,
-  restitutionId: string
+  restitutionId: string,
+  options: { depotConfirme?: boolean } = {}
 ): Promise<EtatRestit> {
   const { supabase, user } = await verifierGerant(orgId, { geste: "finalisation_decompte", cible: bailId });
   if (!user) return { erreur: "Accès refusé." };
+  // Audit des écrans du 05/12 (P-46, bloquant) : un dépôt prévu au bail mais absent du décompte se confirme
+  // explicitement avant de figer le solde. Lecture sous RLS : une restitution illisible (autre espace, identifiant
+  // inconnu) laisse la base répondre, avec ses propres refus.
+  if (!options.depotConfirme) {
+    const { data: lue } = await supabase.from("restitutions").select("depot, bail_id, statut").eq("id", restitutionId).maybeSingle();
+    if (lue && lue.statut !== "finalise") {
+      const { data: bailLu } = await supabase.from("baux").select("depot_garantie").eq("id", lue.bail_id).maybeSingle();
+      const manque = depotPrevuNonEnregistre(bailLu?.depot_garantie, lue.depot);
+      if (manque)
+        return {
+          erreur: `Le bail prévoit ${eur(manque.prevu)} de dépôt de garantie et ${manque.enregistre === 0
+            ? "aucun versement n'est enregistré"
+            : `${eur(manque.enregistre)} seulement sont enregistrés`} : confirmez ce montant avant de finaliser.`,
+        };
+    }
+  }
   const { data, error } = await supabase.rpc("finaliser_decompte", { p_restitution: restitutionId });
   if (error) return { erreur: sansJargon(error.message) };
   const solde = Number(data);

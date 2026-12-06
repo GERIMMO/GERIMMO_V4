@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ArrowUpRight, Bug, CheckCheck, ChevronDown, ClipboardCheck, History, Info, Lightbulb, MessageCircle, MessageSquareWarning, MessagesSquare, Monitor, Scale, TriangleAlert } from "lucide-react";
 import shared from "../repertoires.module.css";
 import styles from "../relation-clients.module.css";
@@ -58,7 +59,10 @@ export default async function PageRetours({ searchParams }: { searchParams: Prom
 
   return <main className={shared.page}>
     <header className={shared.header}>
-      <div><TitreEcran rubrique="messages">Assistance clients</TitreEcran><p className={shared.subtitle}>Comprenez la demande, apportez une réponse et gardez le fil jusqu’à sa résolution.</p></div>
+      <div className="flex flex-wrap items-center gap-x-1">
+        <TitreEcran rubrique="messages">Assistance clients</TitreEcran>
+        <InfoContextuelle libelle="Garder le fil d’une demande">Ouvrez une demande pour retrouver son contexte, ses réponses et les décisions prises.</InfoContextuelle>
+      </div>
       <div className="flex flex-wrap gap-2"><Link href="/admin/donnees" className="btn-secondaire">Demandes sur les données</Link>
       <Link href="/admin/retours?nature=idee" className="btn-secondaire"><Lightbulb size={16} aria-hidden="true" />Revue des idées</Link></div>
     </header>
@@ -69,10 +73,12 @@ export default async function PageRetours({ searchParams }: { searchParams: Prom
     </div>
     {erreur && <p role="alert" className="err mb-5">Une partie du suivi est indisponible. Rechargez avant de prendre une décision.</p>}
     {nature === "idee" && <section className={styles.review} aria-labelledby="revue-titre">
-      <h2 id="revue-titre">Revue {revueLabel}</h2>
+      <div className="flex flex-wrap items-center gap-x-1">
+        <h2 id="revue-titre">Revue {revueLabel}</h2>
+        <InfoContextuelle libelle="Comprendre le classement des idées">Le classement porte sur tout l’historique. Il tient compte des organisations distinctes, des soutiens uniques, puis de l’ancienneté. Les descriptions restent privées entre les organisations si vous rapprochez des idées.</InfoContextuelle>
+      </div>
       {revue.error ? <p role="alert" className="err">Le bilan de la revue est indisponible.</p> : revue.data ? <><p>Revue terminée le {formaterDateParis(revue.data.cree_le)}.</p><p className="whitespace-pre-wrap">{revue.data.bilan}</p></> : <><p>Examinez les idées et leurs dates de réexamen, puis consignez le bilan de ce mois.</p><CloreRevue /></>}
       {!reexamens.error && Number(reexamens.count) > 0 && <strong>{reexamens.count} idée{reexamens.count === 1 ? " a" : "s ont"} atteint {reexamens.count === 1 ? "sa" : "leur"} date de réexamen.</strong>}
-      <p>Classement sur tout l’historique : organisations distinctes, soutiens uniques, puis ancienneté. Regrouper des idées conserve la confidentialité de leurs descriptions.</p>
     </section>}
     <div className={styles.layout}>
       <section id="demandes" className={styles.panel} aria-labelledby="demandes-titre">

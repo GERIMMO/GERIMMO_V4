@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
@@ -95,12 +96,15 @@ export function SemaineTypeArtisan({ semaine }: { semaine: PlageJour[] }) {
   const plage = (jour: number) => semaine.find((p) => p.jour === jour);
   return (
     <Carte className={styles.bloc}>
-      <div className={styles.titreBloc}><span className={styles.icone}><CalendarClock size={19} aria-hidden /></span><div><h2>Ma semaine type</h2></div></div>
-      <p className={CLASSE_AIDE}>
-        Cochez vos jours travaillés et vos horaires habituels. Quand vous proposez des créneaux pour une intervention,
-        un bouton les préremplit à partir de cette semaine, en sautant vos absences. Elle ne réserve rien : vous relisez
-        et vous envoyez vous-même.
-      </p>
+      <div className={styles.titreBloc}>
+        <span className={styles.icone}><CalendarClock size={19} aria-hidden /></span>
+        <div><h2>Ma semaine type</h2></div>
+        <InfoContextuelle libelle="À quoi sert ma semaine type ?">
+          Quand vous proposez des créneaux, vous pouvez les préremplir à partir de votre semaine type
+          en tenant compte de vos absences. Elle ne réserve rien : vous relisez et vous envoyez vous-même.
+        </InfoContextuelle>
+      </div>
+      <p className={CLASSE_AIDE}>Cochez vos jours travaillés et vos horaires habituels.</p>
       <form data-saisie-confirmee action={action} className="mt-4 space-y-4">
         <ul className="divide-y divide-[var(--filet-leger)]">
           {JOURS_SEMAINE.map((nom, i) => {

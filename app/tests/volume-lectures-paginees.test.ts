@@ -107,6 +107,7 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     }, { plafondLignes: PLAFOND }).client;
     const t = texte(renderToStaticMarkup(await PageStatistiques(params())));
     expect(t).toContain("1200 incidents au total");
+    expect(t).toContain("L’imputation indique qui paie la réparation.");
     // Chaque lot porte 300 incidents : la référence est le jeu lui-même, pas la fenêtre lue.
     expect(t.match(/300 incidents/g)?.length).toBe(4);
   });
@@ -145,6 +146,8 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     expect(t.match(/400 lots/g)?.length).toBe(3);
     for (const m of MANDATS) expect(t).toContain(`Bailleur ${m.toUpperCase()}`);
     expect(t).toContain("Rapport de juin 2025");
+    expect(t).toContain("Ouvrez la fiche du propriétaire pour générer un rapport de gestion, l’envoyer ou enregistrer un versement.");
+    expect(t).toContain("Le mandant reçoit son rapport par e-mail, sans compte Gerimmo.");
     expect(t).not.toContain("Aucun rapport de gestion encore généré");
   });
 

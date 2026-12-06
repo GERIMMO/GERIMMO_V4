@@ -51,6 +51,9 @@ import { exigerUuids } from "@/lib/identifiants";
 import { ROLES_RESPONSABLES } from "@/lib/ged";
 import { CarteRetraitBien } from "./carte-retrait-bien";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { chargerRetardsARelancer } from "@/lib/retards-a-relancer";
+import { detenteursDesLots, texteDetenteurs } from "@/lib/resume-bien-proprietaire";
+import type { LigneQuittancement } from "../../comptabilite/quittancement-mois";
 
 export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree = false }: {
   orgId: string; bienId: string; integree?: boolean; decompte?: string; lotFacture?: string;
@@ -171,6 +174,27 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
     : { data: [], error: null };
 
 
+  // Audit des écrans du 05/12 (P-09) : un lot « Loué » ne disait rien de deux mois impayés. L'impayé ÉCHU de chaque lot,
+  // par la règle de « Loyers & charges » (termes échus non couverts, tous mois confondus, baux repris au décompte exclus).
+  const lotsDuBien = new Set(lotsActifs.map(lot => lot.id));
+  const quittancement = lotsActifs.length
+    ? await supabase.rpc("quittancement_mois", { p_org: orgId, p_mois: `${aujourdhuiParis().slice(0, 7)}-01` })
+    : { data: [], error: null };
+  const lignesDuBien = quittancement.error ? null
+    : ((quittancement.data ?? []) as LigneQuittancement[]).filter(ligne => lotsDuBien.has(ligne.lot_id));
+  const retardsDuBien = lignesDuBien ? await chargerRetardsARelancer(supabase, orgId, lignesDuBien, aujourdhuiParis()) : null;
+  const impayeParLot = new Map<string, number>();
+  if (retardsDuBien && !retardsDuBien.erreur && lignesDuBien) {
+    const lotDuBail = new Map(lignesDuBien.map(ligne => [ligne.bail_id, ligne.lot_id]));
+    for (const r of retardsDuBien.baux) {
+      const lot = lotDuBail.get(r.bail_id);
+      if (lot) impayeParLot.set(lot, (impayeParLot.get(lot) ?? 0) + r.reste);
+    }
+  }
+  // Qui détient le bien, sous son nom (P-09) : le détenteur n'était lu que dans le volet « Bâtiment et dossier ».
+  const detenteurs = erreurDetentions ? null
+    : texteDetenteurs(detenteursDesLots(lotsActifs.map(lot => lot.id), (detentionsBien ?? []) as unknown as { lot_id: string; person: { nom: string; prenom: string | null } | null }[]));
+
   const locationsCourantes=await lireLiensConsommations<{id:string;lot_id:string;type:string;loyer_hc:number|null;charges:number|null;locataire:{nom:string;prenom:string|null}|{nom:string;prenom:string|null}[]|null;etats_des_lieux:{id:string;type:string}[]}>(lotsActifs.map(l=>l.id),(ids,debut,fin)=>supabase.from("baux").select("id,lot_id,type,loyer_hc,charges,locataire:persons!baux_locataire_meme_org_fk(nom,prenom),etats_des_lieux(id,type)",{count:"exact"}).eq("organization_id",orgId).in("lot_id",ids).in("etat",["actif","preavis"]).order("id").range(debut,fin));
   // Sur un bien multi-lots, l'ERP et la clé de répartition se règlent au niveau
   // du bien : les répéter sous chaque lot noie les points réellement propres au
@@ -204,6 +228,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
   noter("la clé de répartition", erreurCle);
   noter("les informations pratiques", erreurInfos);
   noter("les propriétaires", erreurDetentions);
+  noter("les impayés des lots", lotsActifs.length > 0 && (!lignesDuBien || retardsDuBien?.erreur));
   noter("les annonces aux locataires", erreurAnnonces);
   noter("ce qui bloque la mise en location", erreurBlocages);
 
@@ -258,7 +283,9 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
     attention.push({
       cle: "cle",
       texte:
-        "La clé de répartition n’est pas validée : aucun lot ne peut passer en disponible.",
+        // Audit des écrans du 05/12 (P-09, PRO-11) : la base ne bloque que le passage « en préparation → disponible »
+        // (verifier_transition_lot) ; « aucun lot » se lisait juste au-dessus d'un lot déjà « Disponible ».
+        "La clé de répartition n’est pas validée : un lot en préparation ne peut pas passer en disponible.",
       ancre: "cle",
     });
   }
@@ -289,6 +316,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
             <div className="mb-2 flex flex-wrap items-center gap-2"><span className="eyebrow">{TYPES_BIEN[bien.type] ?? bien.type}</span><BadgeStatut ton={bien.archived_at ? "neutre" : "ok"}>{bien.archived_at ? "Bien retiré" : "Bien actif"}</BadgeStatut></div>
             <Titre>{bien.nom}</Titre>
             <p className="mt-2 text-sm text-muted-foreground">{bien.address_line1}{bien.address_line2 ? `, ${bien.address_line2}` : ""} · {bien.postal_code} {bien.city}</p>
+            {detenteurs && <p className="mt-1 text-sm font-medium" data-detenteur>{detenteurs}</p>}
           </div>
         </div>
         <nav aria-label="Rubriques du bien" className="mt-4 flex flex-wrap gap-2">
@@ -375,6 +403,9 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                     >
                       {ETATS_LOT[lot.etat] ?? lot.etat}
                     </span>
+                    {(impayeParLot.get(lot.id) ?? 0) > 0 && (
+                      <span className="puce puce-rouge shrink-0" data-impaye>Impayé {eur((impayeParLot.get(lot.id) ?? 0) / 100)}</span>
+                    )}
                     {/* Sur téléphone, le nom — seul identifiant du rang —
                         prend sa propre ligne, en tête, au lieu d'être coupé à
                         quelques lettres (« E2E Lo… », 24/09). */}

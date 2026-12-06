@@ -31,6 +31,9 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Modale } from "@/components/ui/modale";
+import { afficherToast } from "@/components/ui/toast";
+import { eur } from "@/lib/ged";
 
 // Les gestes d'affectation, côté agence. Chaque champ porte un libellé
 // VISIBLE : le placeholder disparaît à la première frappe, ce n'est pas un nom
@@ -244,25 +247,95 @@ export function BoutonSolliciter({
   );
 }
 
+/** Qui paie, dit à celui qui retient le devis : le propriétaire lit « vous », l'agence lit « le propriétaire ». */
+export function payeurDuDevis(imputation: string | null | undefined, estProprietaire: boolean): string | null {
+  if (!imputation) return null;
+  if (imputation === "proprietaire") return estProprietaire ? "Vous (charge propriétaire)" : "Le propriétaire (charge propriétaire)";
+  return IMPUTATIONS_INCIDENT[imputation] ?? null;
+}
+
+/**
+ * Retenir un devis engage la dépense et confie la mission (audit des écrans du 05/12/2026, P-42 ; accord du dirigeant
+ * le 05/12 : « Oui, commence pendant que je transmets à Codex »). Un seul clic engageait 203,50 € sans rien rappeler,
+ * alors que refuser demande deux temps. Le bouton ouvre maintenant une fenêtre qui redit l'artisan, le montant et qui
+ * paie ; la sélection ne part qu'au clic sur « Confirmer ». Le succès s'annonce dans un message qui survit au
+ * rafraîchissement : la carte du devis, elle, disparaît de la liste des devis à décider.
+ */
 export function BoutonRetenirDevis({
   orgId,
   devisId,
   raisonSociale,
+  montantTtcCents = null,
+  imputation = null,
+  estProprietaire = false,
 }: {
   orgId: string;
   devisId: string;
   raisonSociale: string;
+  montantTtcCents?: number | null;
+  imputation?: string | null;
+  estProprietaire?: boolean;
 }) {
-  const actionLiee = retenirDevis.bind(null, orgId, devisId);
-  const [etat, action] = useActionState<EtatIncidentAction, FormData>(actionLiee, {});
+  const [etat, action, enCours] = useActionState<EtatIncidentAction, FormData>(async (avant, formData) => {
+    const retour = await retenirDevis(orgId, devisId, avant, formData);
+    if (retour.succes) afficherToast(retour.avertissement ? `${retour.succes} ${retour.avertissement}` : retour.succes);
+    return retour;
+  }, {});
+  const [confirme, setConfirme] = useState(false);
+  const envoyer = useRef<HTMLButtonElement>(null);
+  const montant = montantTtcCents != null ? eur(montantTtcCents / 100) : null;
+  const payeur = payeurDuDevis(imputation, estProprietaire);
 
   return (
     <form data-saisie-confirmee action={action} className="space-y-1.5">
-      <BoutonEnvoi enCoursTexte="Sélection…">
-        Retenir ce devis
+      <Button type="button" disabled={enCours} onClick={() => setConfirme(true)}>
+        {enCours ? "Sélection…" : "Retenir ce devis"}
         <span className="sr-only"> — celui de {raisonSociale}</span>
-      </BoutonEnvoi>
+      </Button>
+      <button type="submit" ref={envoyer} hidden tabIndex={-1} aria-hidden="true" />
       <Retour etat={etat} />
+      {confirme && (
+        <Modale
+          titre={`Retenir le devis de ${raisonSociale} ?`}
+          surtitre="Engagement de dépense"
+          fermer={() => setConfirme(false)}
+          pied={
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setConfirme(false)}>
+                Annuler
+              </Button>
+              <Button
+                type="button"
+                data-confirmer-devis
+                onClick={() => {
+                  setConfirme(false);
+                  envoyer.current?.click();
+                }}
+              >
+                Confirmer
+              </Button>
+            </div>
+          }
+        >
+          <dl className="space-y-2 text-sm">
+            {montant && (
+              <div className="ligne-info">
+                <dt>Montant</dt>
+                <dd className="font-semibold">{montant} TTC</dd>
+              </div>
+            )}
+            {payeur && (
+              <div className="ligne-info">
+                <dt>Qui paie</dt>
+                <dd>{payeur}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="mt-3 text-sm">
+            La mission est confiée à {raisonSociale}, prévenu par e-mail. Les autres devis de cet incident seront écartés.
+          </p>
+        </Modale>
+      )}
     </form>
   );
 }

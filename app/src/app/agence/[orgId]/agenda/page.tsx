@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -128,12 +129,16 @@ export default async function PageAgenda({ params, searchParams }: {
       {/* L'écart sous le filet est celui de .entete-page (24/09). */}
       <div className="entete-page">
         <TitreEcran rubrique="agenda">Agenda</TitreEcran>
-        <span className="mono-discret">
-          {role === "agent" ? "Mon portefeuille · " : ""}
-          {agenda.vue === "mois" ? moisLong(agenda.mois.premier) : `${agenda.total} intervention${agenda.total > 1 ? "s" : ""}`}
-        </span>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <span className="mono-discret">
+            {role === "agent" ? "Mon portefeuille · " : ""}
+            {agenda.vue === "mois" ? moisLong(agenda.mois.premier) : `${agenda.total} intervention${agenda.total > 1 ? "s" : ""}`}
+          </span>
+          <InfoContextuelle libelle="Quels rendez-vous sont affichés ?">
+            L’agenda rassemble les rendez-vous de vos dossiers. Ouvrez une intervention pour retrouver son adresse et les personnes concernées.
+          </InfoContextuelle>
+        </div>
       </div>
-      <p className="text-sm text-muted-foreground">Qui intervient, où et quand : les rendez-vous de vos dossiers, réunis au même endroit.</p>
     </div>
     <nav className="dossier-nav" aria-label="Vues de l’agenda">
       {VUES.map((v) => {

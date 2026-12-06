@@ -49,7 +49,7 @@ test("on change son mot de passe depuis son compte, et l'ancien ne vaut plus rie
 
   // 1. Le mot de passe actuel est EXIGÉ, et vérifié : sans ce contrôle, un
   //    poste laissé déverrouillé une minute suffirait à voler le compte.
-  await page.getByLabel("Mot de passe actuel").fill("ce-n-est-pas-le-bon");
+  await page.getByLabel("Mot de passe actuel", { exact: true }).fill("ce-n-est-pas-le-bon");
   await page.getByLabel("Nouveau mot de passe").fill(NOUVEAU);
   await page.getByLabel("Confirmation").fill(NOUVEAU);
   await page.getByRole("button", { name: "Changer le mot de passe" }).click();
@@ -59,7 +59,7 @@ test("on change son mot de passe depuis son compte, et l'ancien ne vaut plus rie
 
   // 2. Avec le bon, le changement passe — et la session courante SURVIT :
   //    changer son mot de passe ne doit pas éjecter de l'écran où l'on est.
-  await page.getByLabel("Mot de passe actuel").fill(ANCIEN);
+  await page.getByLabel("Mot de passe actuel", { exact: true }).fill(ANCIEN);
   await page.getByLabel("Nouveau mot de passe").fill(NOUVEAU);
   await page.getByLabel("Confirmation").fill(NOUVEAU);
   await page.getByRole("button", { name: "Changer le mot de passe" }).click();

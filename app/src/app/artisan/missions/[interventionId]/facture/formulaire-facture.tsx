@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { useFormStatus } from "react-dom";
@@ -68,6 +69,7 @@ export function FormulaireFacture({
   const idNumero = useId();
   const idMontant = useId();
   const idJustification = useId();
+  const idAdresseClient = useId();
   const idFichier = useId();
 
   return (
@@ -144,8 +146,15 @@ export function FormulaireFacture({
         <p className={CLASSE_AIDE}>Utilisez le prochain numéro de votre série. Vérifiez les mentions et les conditions convenues avec votre client.</p>
         {mode === "sci" && <>
           <label className="block">SIREN de la SCI cliente<input className={`${CLASSE_CHAMP} mt-1.5`} name="siren_client" required inputMode="numeric" pattern="[0-9]{9}" maxLength={9}/></label>
-          <p className={CLASSE_AIDE}>Le nom et le siège social proviennent du dossier du logement à la date de commande.</p>
-          <label className="block">Adresse de facturation si différente du siège<input className={`${CLASSE_CHAMP} mt-1.5`} name="adresse_client" maxLength={500}/></label>
+          <div>
+            <div className="flex items-center gap-2">
+              <label htmlFor={idAdresseClient}>Adresse de facturation si différente du siège</label>
+              <InfoContextuelle libelle="D’où viennent les coordonnées de la SCI ?">
+                Le nom et le siège social proviennent du dossier du logement à la date de commande.
+              </InfoContextuelle>
+            </div>
+            <input id={idAdresseClient} className={`${CLASSE_CHAMP} mt-1.5`} name="adresse_client" maxLength={500}/>
+          </div>
           <label className="block">Numéro du bon de commande, si établi<input className={`${CLASSE_CHAMP} mt-1.5`} name="commande" maxLength={80}/></label>
           <label className="block">Conditions d’escompte pour paiement anticipé<input className={`${CLASSE_CHAMP} mt-1.5`} name="escompte" required maxLength={500}/></label>
           <label className="block">Pénalités de retard et indemnité de recouvrement applicables<textarea className={`${CLASSE_ZONE_TEXTE} mt-1.5`} name="retard" required maxLength={1000}/></label>

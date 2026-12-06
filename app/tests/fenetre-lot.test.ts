@@ -677,6 +677,32 @@ describe.skipIf(!DB_URL)("La fenêtre du lot", () => {
       expect(Number(rows[0].montant)).toBe(250);
     });
 
+    it("le mois du terme appelé s'écrit en français, même sur un serveur réglé en anglais (05/12)", async () => {
+      // Audit des écrans du 05/12/2026, n° 35 : la production a lc_time = en_US.UTF-8, et `to_char(…, 'TMMonth')`
+      // y rendait « December 2026 » au propriétaire comme au locataire. La locale « C » donne les mêmes noms anglais
+      // et existe sur tout serveur : c'est le pire cas reproductible ici.
+      const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre",
+        "Novembre", "Décembre"];
+      const {
+        rows: [periode],
+      } = await db.query<{ mois: number; annee: number }>(
+        `select extract(month from p)::int as mois, extract(year from p)::int as annee
+           from (select date_trunc('month', current_date - interval '1 month') as p) x`
+      );
+      const attendu = `${MOIS[periode.mois - 1]} ${periode.annee}`;
+      await db.query("set local lc_time = 'C'");
+      const compteLocataire = await brancherLocataire(locataire);
+      for (const compte of [patron, compteLocataire]) {
+        await devenir(compte);
+        const { rows } = await db.query<{ detail: string }>(
+          "select detail from public.historique_du_lot($1, 40) where nature = 'appel'",
+          [lotConfie]
+        );
+        expect(rows.map((r) => r.detail)).toEqual([attendu]);
+        await redevenirService();
+      }
+    });
+
     it("la catégorie d'un incident sort en CODE, pas en français", async () => {
       await db.query(
         `insert into public.incidents (organization_id, numero, lot_id, canal, categorie, description)

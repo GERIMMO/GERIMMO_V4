@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { randomUUID } from "node:crypto";
 import { OffrirMoisAbonnement } from "@/components/offrir-mois-abonnement";
 import { ConsoleSection } from "@/components/console-section";
@@ -243,8 +244,11 @@ export default async function PageCompte({ params }: { params: Promise<{ account
       {/* Défauts d'écran E070 = E180 : audit_log.account_id est l'AUTEUR du geste (auth.uid() à l'écriture). Intitulée
           « Actions sur ce compte », la section faisait lire un geste de ce compte sur un autre (« role : artisan »)
           comme un rôle donné à ce compte. */}
-      <ConsoleSection titre="Actions faites par ce compte" description="Actions sensibles dont ce compte est l’auteur, y compris sur d’autres comptes. Les gestes faits sur ce compte figurent sous « Contrôler l’accès »." icone="historique" statut={auditLu.error ? "Lecture indisponible" : undefined}>
-        <div className="entete-carte"><span className="puce puce-grise">{auditLu.error ? "—" : `${audit.length}${audit.length === 60 ? " derniers" : ""}`}</span></div>
+      <ConsoleSection titre="Actions faites par ce compte" description="Gestes sensibles dont ce compte est l’auteur, y compris sur d’autres comptes." icone="historique" statut={auditLu.error ? "Lecture indisponible" : undefined}>
+        <div className="entete-carte">
+          <span className="puce puce-grise">{auditLu.error ? "—" : `${audit.length}${audit.length === 60 ? " derniers" : ""}`}</span>
+          <InfoContextuelle libelle="Où trouver les gestes faits sur ce compte ?">Retrouvez-les sous « Contrôler l’accès ».</InfoContextuelle>
+        </div>
         {auditLu.error ? (
           <LectureIndisponible sujet="Journal d’audit" retour={retour} />
         ) : audit.length === 0 ? (

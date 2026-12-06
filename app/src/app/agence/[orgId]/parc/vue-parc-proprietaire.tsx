@@ -4,9 +4,12 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Banknote, Building2, ChevronRight, House, Search, X } from "lucide-react";
 import { deElide } from "@/lib/elision";
+import { moisEnFrancais } from "@/lib/ged";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
 import type { MontantsLoyerMensuels } from "@/lib/loyers-parc-mois";
 import { correspond } from "@/lib/roles-personnes";
+import { eur } from "@/lib/ged";
+import { texteDetenteurs, texteOccupation } from "@/lib/resume-bien-proprietaire";
 import type { occupationLot } from "@/lib/occupation-lot";
 import styles from "./liste-lots.module.css";
 
@@ -18,7 +21,13 @@ export type LotDuParc = {
   /** Contrat(s) en préparation : un seul s'ouvre directement, plusieurs renvoient à la fiche (audit #264, CB-03). */
   bailEnPreparation?: { href: string; nombre: number } | null;
 };
-export type BienDuParc = { id: string; nom: string; adresse: string; href: string; lots: LotDuParc[] };
+export type BienDuParc = {
+  id: string; nom: string; adresse: string; href: string; lots: LotDuParc[];
+  /** Détenteurs en cours de ses lots (audit des écrans du 05/12, P-08) ; null : lecture en échec, rien n'est affirmé. */
+  detenteurs?: string[] | null;
+  /** Impayé échu du bien, en centimes ; null : lecture en échec (la page le dit en tête), rien n'est affirmé. */
+  impaye?: number | null;
+};
 export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "", bienSelectionne = null, children }: {
   base?: string; bienSelectionne?: string | null; children?: ReactNode;
   biens: BienDuParc[]; retires: { id: string; nom: string; href: string }[]; mois: string; loyersMois: MontantsLoyerMensuels | null;
@@ -36,7 +45,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
       liste.current?.focus({ preventScroll: true });
     }
   }, [bienSelectionne]);
-  const nomMois = new Date(`${mois}-01T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", timeZone: "Europe/Paris" });
+  const nomMois = moisEnFrancais(mois);
   const [annee, numeroMois] = mois.split("-");
   const tous = biens.flatMap(item => item.lots);
   const groupes = biens.filter(item => !bien || item.id === bien).map(item => ({ ...item, lots: item.lots.filter(lot =>
@@ -51,7 +60,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
       <div><dt><House size={18} aria-hidden="true" />Lots</dt><dd>{tous.length}</dd></div>
       <div className={styles.carteLoyers}><dt><Banknote size={18} aria-hidden="true" />Loyers {deElide(nomMois)}</dt>
         <dd>{loyersMois === null ? <span className={styles.messageLoyers} role="status">Montants indisponibles</span>
-          : loyersMois.attendu === 0 ? <span className={styles.messageLoyers}>Aucun loyer attendu ce mois-ci</span>
+          : loyersMois.attendu === 0 ? <span className={styles.messageLoyers}>Aucun loyer attendu en {nomMois}.</span>
           : <MontantsDuLoyer montants={loyersMois} compact hrefDecompte={`${base}/loyers?annee=${annee}&mois=${numeroMois}&detail=1#detail-total-loyers`} />}
         </dd>
         {loyersMois !== null && loyersMois.attendu > 0 && <p className={styles.precisionLoyers}>Charges comprises</p>}
@@ -71,7 +80,7 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
         {groupes.length > 0 ? <nav aria-label="Vos biens"><ul>{groupes.map(item => <li key={item.id}>
           <Link href={`${base}/parc?sel=bien:${item.id}`} scroll={false} aria-current={bienSelectionne === item.id ? "true" : undefined} className={styles.ligneBien}>
             <span className={styles.iconeBien}><Building2 size={20} aria-hidden="true" /></span>
-            <span className={styles.identiteBien}><strong>{item.nom}</strong>{item.adresse && <small>{item.adresse}</small>}<span>{item.lots.length} lot{item.lots.length > 1 ? "s" : ""}{item.lots.some(lot => (lot.occupation?.chambresPreparees ?? 0) > 0) && <span className={styles.etiquetteColocation}> · Colocation · {item.lots.reduce((n, lot) => n + (lot.occupation?.chambresPreparees ?? 0), 0)} chambres</span>}</span></span>
+            <ResumeBien item={item} source={biens.find(source => source.id === item.id) ?? item} />
             <ChevronRight size={17} aria-hidden="true" />
           </Link>
         </li>)}</ul></nav> : <div className={styles.listeVide}><p>Aucun bien dans cette sélection.</p><button type="button" onClick={reinitialiser}>Afficher tous les biens</button></div>}
@@ -85,4 +94,26 @@ export function VueParcProprietaire({ biens, retires, mois, loyersMois, base = "
     </div>
     {retires.length > 0 && <details className={styles.archivesParc}><summary>Biens archivés · {retires.length}</summary><ul>{retires.map(item => <li key={item.id}><Link href={item.href}>{item.nom}<ArrowRight size={16} aria-hidden="true" /></Link></li>)}</ul></details>}
   </div>;
+}
+
+/**
+ * Une ligne de la liste des biens (audit des écrans du 05/12, P-08) : à qui est le bien, s'il est loué, et ce qui pose
+ * problème — préavis, impayé échu — en mots, pas seulement en couleur. L'occupation se compte sur TOUS les lots du bien,
+ * pas sur ceux que la recherche laisse voir.
+ */
+function ResumeBien({ item, source }: { item: BienDuParc; source: BienDuParc }) {
+  const etats = source.lots.map(lot => lot.etat);
+  const detenteurs = source.detenteurs ? texteDetenteurs(source.detenteurs) : null;
+  const preavis = etats.filter(etat => etat === "preavis").length;
+  const chambres = item.lots.reduce((n, lot) => n + (lot.occupation?.chambresPreparees ?? 0), 0);
+  return <span className={styles.identiteBien}>
+    <strong>{item.nom}</strong>
+    {item.adresse && <small>{item.adresse}</small>}
+    {detenteurs && <small data-detenteur>{detenteurs}</small>}
+    <span>{item.lots.length} lot{item.lots.length > 1 ? "s" : ""}{etats.length > 0 && ` · ${texteOccupation(etats)}`}{chambres > 0 && <span className={styles.etiquetteColocation}> · Colocation · {chambres} chambres</span>}</span>
+    {((source.impaye ?? 0) > 0 || preavis > 0) && <span className={styles.signauxBien}>
+      {(source.impaye ?? 0) > 0 && <span className="puce puce-rouge" data-impaye>Impayé {eur((source.impaye ?? 0) / 100)}</span>}
+      {preavis > 0 && <span className="puce puce-prep" data-preavis>{etats.length > 1 ? `Préavis · ${preavis} lot${preavis > 1 ? "s" : ""}` : "Préavis en cours"}</span>}
+    </span>}
+  </span>;
 }

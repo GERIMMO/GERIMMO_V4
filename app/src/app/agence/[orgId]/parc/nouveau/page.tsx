@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { HousePlus } from "lucide-react";
@@ -81,8 +82,12 @@ export default async function PageNouveauBien(
         <HousePlus size={27} aria-hidden="true"/>
         <div>
         <span className={entete.surtitre}>{estProprietaire ? "Nouveau bien" : "Nouveau lot"}</span>
-        <h1>{estProprietaire ? "Ajouter un bien" : "Créer un lot"}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Renseignez le bien et ses logements. Les informations seront reprises dans les baux.</p>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <h1>{estProprietaire ? "Ajouter un bien" : "Créer un lot"}</h1>
+          <InfoContextuelle libelle="À quoi servent ces informations ?">
+            Les renseignements du bien et des logements seront repris dans les baux.
+          </InfoContextuelle>
+        </div>
         </div>
       </header>
       {depassement && (

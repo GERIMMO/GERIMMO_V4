@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 
 // LES CHAMPS DES OUTILS GRATUITS (29/09, habillés le 30/09). Un libellé
 // visible par champ, relié par htmlFor ; 44 px de haut ; 16 px de texte sous
@@ -28,6 +29,7 @@ export function Champ({
   onChange,
   suffixe,
   aide,
+  aideContextuelle,
   type = "text",
   decimal = false,
   autoComplete = "off",
@@ -39,6 +41,7 @@ export function Champ({
   onChange: (v: string) => void;
   suffixe?: string;
   aide?: ReactNode;
+  aideContextuelle?: { libelle: string; texte: ReactNode };
   type?: "text" | "date" | "month";
   decimal?: boolean;
   autoComplete?: string;
@@ -48,26 +51,27 @@ export function Champ({
   const largeSuffixe = suffixe && suffixe.length > 2;
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className={CLASSE_LIBELLE}>
-        {libelle}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          type={type}
-          inputMode={decimal ? "decimal" : undefined}
-          autoComplete={autoComplete}
-          value={valeur}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
-          aria-describedby={idAide}
-          className={`${CLASSE_CHAMP} ${suffixe ? (largeSuffixe ? "outil-champ-suffixe-large" : "outil-champ-suffixe") : ""} ${decimal ? "montant text-right" : ""}`}
-        />
-        {suffixe && (
-          <span aria-hidden className="outil-suffixe">
-            {suffixe}
-          </span>
-        )}
+      <label htmlFor={id} className={CLASSE_LIBELLE}>{libelle}</label>
+      <div className="flex items-center gap-1">
+        <div className="relative min-w-0 flex-1">
+          <input
+            id={id}
+            type={type}
+            inputMode={decimal ? "decimal" : undefined}
+            autoComplete={autoComplete}
+            value={valeur}
+            placeholder={placeholder}
+            onChange={(e) => onChange(e.target.value)}
+            aria-describedby={idAide}
+            className={`${CLASSE_CHAMP} ${suffixe ? (largeSuffixe ? "outil-champ-suffixe-large" : "outil-champ-suffixe") : ""} ${decimal ? "montant text-right" : ""}`}
+          />
+          {suffixe && (
+            <span aria-hidden className="outil-suffixe">
+              {suffixe}
+            </span>
+          )}
+        </div>
+        {aideContextuelle && <InfoContextuelle libelle={aideContextuelle.libelle}>{aideContextuelle.texte}</InfoContextuelle>}
       </div>
       {aide && <Aide id={idAide}>{aide}</Aide>}
     </div>

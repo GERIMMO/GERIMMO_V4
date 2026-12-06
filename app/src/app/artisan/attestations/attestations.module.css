@@ -50,11 +50,7 @@
 .enteteDepot p { color: var(--texte-secondaire); font-size: 13px; margin-top: 4px; }
 .enteteDepot a { color: var(--texte-secondaire); display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .enteteDepot a:hover { color: var(--encre); }
-.depot form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
-.depot form > * { min-width: 0; }
 .depot :global([data-type-piece]), .depot :global([data-fichier-piece]), .depot :global([data-actions-piece]), .depot form > [role="alert"], .depot form > [role="status"] { grid-column: 1 / -1; }
-.depot :global([data-dates-piece]) { grid-column: 1; }
-.depot :global([data-aide-date]) { grid-column: 2; align-self: center; margin-top: 0; padding: 12px; background: var(--filet-leger); border-radius: var(--rayon-champ); font-size: 13px; line-height: 1.7; }
 .depot :global([data-fichier-piece]) { padding: 17px; background: var(--creme); border: 1px dashed var(--filet-champ); border-radius: var(--rayon-champ); }
 .depot :global([data-actions-piece]) { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--filet-leger); padding-top: 16px; }
 .depot :global([data-actions-piece]) button { min-height: var(--cible-tactile); width: auto; font-size: 14px; border-width: 1px; }
@@ -78,8 +74,6 @@
   .principal { min-height: 48px; }
   .page .depot:global(.artisan-carte) { padding: 17px; }
   .enteteDepot { flex-wrap: wrap; }
-  .depot form { grid-template-columns: minmax(0, 1fr); }
-  .depot :global([data-aide-date]), .depot :global([data-dates-piece]) { grid-column: 1; }
   .depot :global([data-actions-piece]) button { width: 100%; min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .principal, .secondaire { transition: none; } .principal:active, .secondaire:active { transform: none; } }

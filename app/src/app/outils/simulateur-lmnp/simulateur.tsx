@@ -128,7 +128,10 @@ export function SimulateurLmnp() {
             suffixe="€"
             decimal
             placeholder={ex(d.charges)}
-            aide="Taxe foncière, assurance, intérêts d'emprunt, copropriété, comptabilité…"
+            aideContextuelle={{
+              libelle: "Exemples de charges déductibles",
+              texte: "Taxe foncière, assurance, intérêts d’emprunt, copropriété, comptabilité…",
+            }}
           />
         </div>
         <Segments nom="lmnp-tmi" libelle="Tranche marginale d'imposition" valeur={tmi} onChange={setTmi} options={TMI} colonnes="grid-cols-5" />

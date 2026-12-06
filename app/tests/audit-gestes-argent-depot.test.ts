@@ -176,6 +176,40 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — dépôt de garantie", () => {
       expect(await restitution(id)).toMatchObject({ statut: "en_cours", solde: null });
     });
 
+    // Audit des écrans du 05/12/2026, P-46 (bloquant) : 780 € prévus au bail, aucun versement enregistré. Le décompte
+    // ne se fige pas sans une confirmation explicite que le locataire n'a rien versé.
+    it("dépôt prévu au bail mais non enregistré : refus lisible sans confirmation, rien n'est figé", async () => {
+      espace = await banc.creerEspace();
+      b = await banc.creerBail(espace.org);
+      await banc.agir(espace.compte);
+      expect(await demarrerRestitution(espace.org, b.bail, {}, formulaire({ date_remise_cles: "2026-11-20", conforme: "on" }))).toEqual({ succes: "Restitution démarrée." });
+      const [{ id }] = await banc.sql<{ id: string }>("select id from public.restitutions where bail_id=$1", [b.bail]);
+      expect(await restitution(id)).toMatchObject({ statut: "en_cours", depot: 0 });
+
+      expect(await finaliserDecompte(espace.org, b.bail, id)).toEqual({
+        erreur: "Le bail prévoit 780,00 € de dépôt de garantie et aucun versement n'est enregistré : confirmez ce montant avant de finaliser.",
+      });
+      expect(await finaliserDecompte(espace.org, b.bail, id, { depotConfirme: false })).toHaveProperty("erreur");
+      expect(await restitution(id)).toMatchObject({ statut: "en_cours", solde: null, emise: false });
+      expect(await alertes(id)).toEqual([]);
+    });
+
+    it("dépôt prévu au bail mais non enregistré : avec la confirmation, le décompte se fige sur 0 €", async () => {
+      espace = await banc.creerEspace();
+      b = await banc.creerBail(espace.org);
+      await banc.agir(espace.compte);
+      await demarrerRestitution(espace.org, b.bail, {}, formulaire({ date_remise_cles: "2026-11-20", conforme: "on" }));
+      const [{ id }] = await banc.sql<{ id: string }>("select id from public.restitutions where bail_id=$1", [b.bail]);
+
+      expect(await finaliserDecompte(espace.org, b.bail, id, { depotConfirme: true })).toEqual({ succes: "Décompte finalisé — 0,00 € à restituer au locataire." });
+      expect(await restitution(id)).toMatchObject({ statut: "finalise", solde: 0, depot: 0 });
+    });
+
+    it("dépôt enregistré en entier : aucune confirmation demandée (le geste habituel ne change pas)", async () => {
+      const id = await restitutionEnCours();
+      expect(await finaliserDecompte(espace.org, b.bail, id)).toHaveProperty("succes");
+    });
+
     it("identifiant inconnu : refus lisible", async () => {
       await restitutionEnCours();
       expect(await finaliserDecompte(espace.org, b.bail, crypto.randomUUID())).toEqual({ erreur: "Restitution introuvable" });

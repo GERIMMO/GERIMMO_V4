@@ -9,6 +9,8 @@ type Mission = {
   facture?: "depot" | "correction";
 };
 
+export const LIBELLE_EXAMINER_DEVIS = "Examiner les devis reçus";
+
 const ACTIONS: Record<EtatIncident, string> = {
   declare: "Examiner le signalement",
   qualifie: "Organiser la résolution",
@@ -26,7 +28,7 @@ export function prochaineActionIncident(etat: string, mission?: Mission, bailleu
   if (etat === "clos") return action(standard, null);
   if (etat === "declare" || etat === "rouvert") return action(standard);
   if (!mission?.statut || mission.statut === "refusee" || mission.statut === "annulee") {
-    if (mission?.devis === "recu") return action("Examiner les devis reçus", bailleur, null, "recu");
+    if (mission?.devis === "recu") return action(LIBELLE_EXAMINER_DEVIS, bailleur, null, "recu");
     if (mission?.devis === "attendu" || sollicitations.some(statut => statut === "envoyee" || statut === "revision_demandee")) {
       return action("Remettre un devis", "Artisan", null, "attendu");
     }

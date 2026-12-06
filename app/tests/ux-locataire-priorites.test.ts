@@ -1,7 +1,8 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { identiteContactLocataire } from "@/lib/identite-contact-locataire";
+import { CONSERVATION_DOCUMENTS_LOCATAIRE } from "@/lib/locataire-textes";
 
 const banc = vi.hoisted(() => ({ actif: true, donnees: {} as Record<string, unknown>, erreurs: {} as Record<string, unknown> }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/locataire/org/documents", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ replace: vi.fn() }) }));
@@ -11,6 +12,10 @@ vi.mock("@/components/assistant-prive", () => ({ AssistantPrive: () => createEle
 vi.mock("@/app/locataire/[orgId]/formulaire-attestation", () => ({ FormulaireAttestation: () => createElement("div", null, "Formulaire assurance conservé") }));
 vi.mock("@/app/locataire/[orgId]/documents/depot-piece", () => ({ DepotPiece: () => createElement("div", null, "Dépôt demandé conservé"), DemandesPieces: ({ demandes }: { demandes: unknown[] }) => (demandes.length ? createElement("div", null, "Dépôt demandé conservé") : null) }));
 vi.mock("@/lib/quittance-conforme", () => ({ disponibilitesQuittances: async () => ({}) }));
+vi.mock("@/components/reprise-locale", async (original) => ({
+  ...await original<typeof import("@/components/reprise-locale")>(),
+  RepriseLocale: ({ children }: { children: (copie: null) => ReactNode }) => children(null),
+}));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspaceLocataire: async () => ({
   personne: { id: "loc", prenom: "Sam" }, user: { id: "compte" }, adhesionActive: banc.actif,
   supabase: {
@@ -23,6 +28,7 @@ vi.mock("@/lib/espace", () => ({ verifierAccesEspaceLocataire: async () => ({
 import Accueil from "@/app/locataire/[orgId]/page";
 import Documents from "@/app/locataire/[orgId]/documents/page";
 import Contact from "@/app/locataire/[orgId]/contact/page";
+import Incident from "@/app/locataire/[orgId]/incident/page";
 import Logement from "@/app/locataire/[orgId]/logement/page";
 const params = { params: Promise.resolve({ orgId: "org" }) } as never;
 const bail = { bail_id: "bail", etat: "actif", type: "nu", date_debut: "2026-01-01", loyer_hc: 650, charges: 50, document_signe: null };
@@ -122,6 +128,7 @@ describe("documents et contact prioritaires", () => {
     expect(html).toMatch(/role="tab"[^>]*aria-controls="documents-a-transmettre"[^>]*aria-selected="false"/);
     expect(html).toContain('href="#documents-a-transmettre"');
     expect(html).toContain("Bail signé");
+    expect(html).toContain(CONSERVATION_DOCUMENTS_LOCATAIRE);
     expect(html).toContain("Dépôt demandé conservé");
     expect(html).toContain("Formulaire assurance conservé");
   });
@@ -131,6 +138,7 @@ describe("documents et contact prioritaires", () => {
     banc.donnees.mes_pieces_locataire = [{ document_id: "bail", type: "bail", titre: "Bail signé", mime_type: "application/pdf", depose_le: "2026-11-01" }];
     const html = renderToStaticMarkup(await Documents(params));
     expect(html).toContain("Bail signé");
+    expect(html).toContain(CONSERVATION_DOCUMENTS_LOCATAIRE);
     expect(html).not.toContain("À transmettre");
     expect(html).not.toContain("Dépôt demandé conservé");
   });
@@ -143,5 +151,22 @@ describe("documents et contact prioritaires", () => {
     expect(html.indexOf("Votre bailleur")).toBeLessThan(html.indexOf("Votre message"));
     expect(html.indexOf("Envoyer le message")).toBeLessThan(html.indexOf("Idées de message"));
     expect(html.indexOf("Votre message")).toBeLessThan(html.indexOf("Assistant facultatif"));
+  });
+  it("explique quand utiliser le signalement et où suivre une demande", async () => {
+    banc.donnees.attestation_emetteur_locataire = { type: "proprietaire_direct", bailleurs: [{ nom: "Morel" }] };
+    const html = renderToStaticMarkup(await Contact(params));
+    expect(html).toMatch(/Pour un problème dans le logement, utilisez <a [^>]*href="\/locataire\/org\/incident"[^>]*>Signaler un problème<\/a>/);
+    expect(html).toContain("si votre bail est actif ou en préavis");
+    expect(html).toContain("Vous pourrez suivre votre demande dans « Mes demandes ».");
+    banc.donnees.mon_depart_individuel_locataire = true;
+    expect(renderToStaticMarkup(await Contact(params))).not.toContain('href="/locataire/org/incident"');
+  });
+  it("place l’aide à la prise en charge à côté de la catégorie du signalement", async () => {
+    banc.donnees.mon_bail_locataire = [bail];
+    const html = renderToStaticMarkup(await Incident(params));
+    expect(html).toMatch(/href="\/locataire\/org\/demandes"[^>]*>Suivre mes demandes/);
+    expect(html).toMatch(/<form\b[\s\S]*?<select\b[^>]*id="categorie"[^>]*>[\s\S]*?<\/select><button [^>]*aria-label="Qui prend la réparation en charge \?"/);
+    banc.donnees.mon_bail_locataire = [{ ...bail, etat: "brouillon" }];
+    expect(renderToStaticMarkup(await Incident(params))).not.toContain('aria-label="Qui prend la réparation en charge ?"');
   });
 });

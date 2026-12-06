@@ -165,7 +165,11 @@ for (const largeur of [390, 1440]) test(`incident : décider puis consulter l’
   await expect(page).toHaveURL(new URL(destinationIncident!, page.url()).href);
   const dossier = page.locator('.incident-dossier');
   await expect(dossier.locator('#qualification')).toBeVisible();
-  await expect(dossier.getByRole('link', { name: 'Prendre une décision', exact: true })).toHaveCount(0);
+  // Le propriétaire voit la décision à prendre sans bandeau « Prochaine étape » redondant ; le seul lien vers elle est
+  // l’action principale de « Ce qu’il vous reste à faire » (la flèche décorative est masquée aux lecteurs d’écran).
+  await expect(dossier.locator('.incident-prochaine-action')).toHaveCount(0);
+  await expect(dossier.getByRole('link', { name: 'Prendre une décision', exact: true })).toHaveCount(1);
+  await expect(dossier.getByRole('region', { name: 'Ce qu’il vous reste à faire' }).getByRole('link', { name: 'Prendre une décision', exact: true })).toHaveAttribute('href', '#qualification');
   const ordre = await dossier.evaluate(el => {
     const qualification = el.querySelector('#qualification')!;
     const historique = el.querySelector('.incident-historique')!;

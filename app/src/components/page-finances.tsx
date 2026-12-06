@@ -1,3 +1,4 @@
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ventilerParTitulaire } from "@/lib/entites-patrimoine";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
@@ -18,6 +19,8 @@ import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
+import { ImpayesFinances } from "@/components/impayes-finances";
+import { lireImpayesProprietaire } from "@/lib/impayes-proprietaire";
 
 export async function PageFinances({ orgId, recherche }: {
   orgId: string; recherche: Record<string, string | string[] | undefined>;
@@ -26,8 +29,8 @@ export async function PageFinances({ orgId, recherche }: {
   const actuel = aujourdhuiParis();
   const selection = lireSelectionLoyers(recherche, actuel);
   const { annee, anneeCourante, numeroMois, mois, bien, entiteId } = selection;
-  const [{ patrimoine, entite, biens, lots, perimetre, erreurPerimetre, lignes, incertaines, totaux }, livre] = await Promise.all([
-    lireSuiviMensuelLoyers(supabase, orgId, selection), lireLivreFinances(supabase, orgId),
+  const [{ patrimoine, entite, biens, lots, perimetre, erreurPerimetre, lignes, incertaines, totaux }, livre, lectureImpayes] = await Promise.all([
+    lireSuiviMensuelLoyers(supabase, orgId, selection), lireLivreFinances(supabase, orgId), lireImpayesProprietaire(supabase, orgId, actuel),
   ]);
   const base = baseEspace(orgId, true);
   const parametres = (a = annee, m = numeroMois) => new URLSearchParams({ annee: String(a), mois: String(m), ...(bien ? { bien } : {}), ...(entiteId ? { entite: entiteId } : {}) });
@@ -55,7 +58,7 @@ export async function PageFinances({ orgId, recherche }: {
   const ventilation = !entiteId && !bien ? groupes : null;
   const bouton = buttonVariants({ variant: "outline", size: "sm" });
   return <main className="texte-lisible mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
-    <div className="entete-page gap-3"><div><TitreEcran rubrique="finances">Finances</TitreEcran><p className="mt-2 text-sm text-muted-foreground">Ce qui est attendu, ce qui est reçu et ce que vous dépensez.</p></div><Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link></div>
+    <div className="entete-page gap-3"><TitreEcran rubrique="finances">Finances</TitreEcran><Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link></div>
     <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
       <label className="col-span-2 min-w-0 text-sm sm:flex-1">
         Patrimoine
@@ -75,6 +78,10 @@ export async function PageFinances({ orgId, recherche }: {
     </FiltresFinances>
     {entite && <p className="text-sm text-muted-foreground">Loyers attribuables à {entite.nom} à leur échéance. Le bilan présente seulement les opérations attribuables à ce patrimoine à leur date d’enregistrement.</p>}
     {perimetre && !livre.error && livre.lignes.some(e => e.date_imputation.startsWith(annee+"-") && e.categorie==="Taxe foncière" && !e.lot_id && !e.bien_id) && <p role="status" className="text-sm">Une taxe foncière du patrimoine reste à rattacher à un bien. Vérifiez le journal complet avant d’utiliser ce total.</p>}
+    {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand », avant les montants du mois. */}
+    {/* Un patrimoine choisi : chaque échéance revient au détenteur du lot à sa date (contre-vérification de Codex). */}
+    {!erreurPerimetre && <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null}
+      lots={bien ? new Set((lots ?? []).filter(l => l.bien_id === bien).map(l => l.id)) : null} />}
     {erreurPerimetre ? <p className="err" role="alert">{entiteId && !entite && !patrimoine.erreur ? "Ce patrimoine n’est pas disponible pour cette année. Choisissez une autre année ou « Tout mon patrimoine »." : "Impossible de lire le bien sélectionné. Rechargez la page ou choisissez un autre bien."}</p> : <>
     <NavigationFinances
       vide={!erreurPerimetre && !livre.error && totaux && !biens?.length && !lots?.length && !livre.lignes.length && !lignes.length ? <section className="carte-rubrique p-6 sm:p-8" aria-labelledby="titre-finances-neuves">
@@ -87,7 +94,12 @@ export async function PageFinances({ orgId, recherche }: {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
       {!totaux ? <p role="alert" className="err">Impossible de lire les loyers de cette période.</p> : <>
         <MontantsDuLoyer montants={totaux} hrefDecompte={`${base}/loyers?${parametres()}&detail=1#detail-total-loyers`} />
-        <p className="text-xs text-muted-foreground">Le reçu correspond aux versements imputés à ces échéances, hors avances. Les crédits non imputés et les dépenses restent à part.</p>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <p className="text-sm text-muted-foreground">Reçu sur ces échéances, hors avances.</p>
+          <InfoContextuelle libelle="Comprendre les montants des loyers">
+            Seuls les versements rattachés à ces échéances sont comptés ici. Les crédits non imputés et les dépenses restent à part.
+          </InfoContextuelle>
+        </div>
         {lignes.length > 0 && <details id="detail-total-loyers" open={recherche.detail === "1" || undefined} className="scroll-mt-28 rounded-lg border border-border p-3">
           <summary className="min-h-11 cursor-pointer content-center font-medium">D’où vient ce total ?</summary>
           <ul className="mt-2 divide-y divide-border">
@@ -125,7 +137,7 @@ export async function PageFinances({ orgId, recherche }: {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-depenses" className="titre-rubrique text-lg font-semibold"><ArrowLeftRight size={22} aria-hidden="true" />Dépenses</h2><span className="text-sm text-muted-foreground">Année {annee}</span></div>
       {livre.error ? <p role="alert" className="err">Impossible de lire les dépenses. Aucun total ne peut être affiché.</p> : <>
         <dl><dt className="text-sm text-muted-foreground">Dépenses enregistrées</dt><dd className="montant mt-1 text-3xl font-semibold">{eur(resume.depenses)}</dd></dl>
-        <p className="text-sm text-muted-foreground">Pour le patrimoine sélectionné. L’enregistrement d’une dépense ne prouve pas son règlement.</p>
+        <p className="text-sm text-muted-foreground">Une dépense enregistrée n’est pas nécessairement réglée.</p>
         {aRattacher && <p role="status" className="rounded-lg border p-3 text-sm">{eur(aRattacher.depenses / 100)} de dépenses restent à rattacher et sont exclues de ce total. <a href="#operations" className="underline">Vérifier dans le bilan de l’année</a>.</p>}
         {resume.lignes.some(e => e.sens === "depense") ? <ListeOperations lignes={resume.lignes.filter(e => e.sens === "depense")} /> : <div className="vide-guide"><p className="titre">Aucune dépense pour cette sélection</p><p className="explication">Ajoutez une dépense avec son justificatif, ou choisissez une autre année ou un autre bien.</p></div>}
       </>}
@@ -136,7 +148,12 @@ export async function PageFinances({ orgId, recherche }: {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-operations" className="titre-rubrique text-lg font-semibold"><ArrowLeftRight size={22} aria-hidden="true" />Bilan de l’année</h2><span className="text-sm text-muted-foreground">Année {annee}</span></div>
       {livre.error ? <p className="err" role="alert">Impossible de lire le livre. Les totaux ne sont pas affichés.</p> : <>
         <Chiffres valeurs={[["Recettes",resume.recettes],["Dépenses",resume.depenses],["Recettes − dépenses",resume.recettes-resume.depenses]]} />
-        <p className="text-xs text-muted-foreground">Opérations enregistrées sur l’année sélectionnée, hors dépôts de garantie et annulations. Ce bilan ne constitue pas un calcul d’impôt.</p>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <p className="text-sm text-muted-foreground">Ce bilan ne calcule pas votre impôt.</p>
+          <InfoContextuelle libelle="Quelles opérations figurent dans le bilan ?">
+            Le bilan présente les opérations de l’année sélectionnée, hors dépôts de garantie et annulations.
+          </InfoContextuelle>
+        </div>
         {aRattacher && <section aria-labelledby="titre-a-rattacher" className="space-y-2 rounded-lg border border-border p-3">
           <h3 id="titre-a-rattacher" className="font-semibold">{aRattacher.ecritures.length} opération{aRattacher.ecritures.length > 1 ? "s" : ""} à rattacher</h3>
           <p className="text-sm text-muted-foreground">Le titulaire de ces opérations reste à vérifier à leur date comptable. Leurs montants sont exclus des totaux de {entite?.nom}.</p>

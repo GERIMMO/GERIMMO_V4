@@ -40,7 +40,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => m.client }));
 // La fenêtre de la charte vit dans un portail, absent du rendu serveur : un témoin rend son pied et son contenu.
 vi.mock("@/components/ui/modale", () => ({
-  Modale: (p: { pied?: ReactNode; children: ReactNode }) => createElement("dialog", null, p.pied, p.children),
+  Modale: (p: { surtitre?: string; pied?: ReactNode; children: ReactNode }) => createElement("dialog", null, p.surtitre, p.pied, p.children),
 }));
 // Composants client sans adresse de gestion : témoins vides (ils tirent des actions serveur sans intérêt ici).
 vi.mock("@/components/geste-controle", () => ({ GesteControle: () => null }));
@@ -59,6 +59,7 @@ vi.mock("@/lib/quittance-conforme", () => ({
 }));
 
 import { ListeAlertes } from "@/app/agence/[orgId]/alertes/liste-alertes";
+import { ModaleAlerte, type AlerteRang } from "@/app/agence/[orgId]/alertes/modale-alerte";
 import { SyntheseAlertes, type AlerteSynthese } from "@/components/synthese-alertes";
 import PageAdminOrganisation from "@/app/admin/organisations/[orgId]/page";
 import PageCompte from "@/app/admin/comptes/[accountId]/page";
@@ -152,6 +153,29 @@ describe("ListeAlertes (écran Alertes) : « Traiter » et les liens de la liste
       orgId: ORG, membres: [], monCompte: "compte", estResponsable: true, estProprietaire: true, alertes: [],
     }));
     expect(adressesDeGestion(html)).toEqual([`/espace/${ORG}/parc`]);
+  });
+
+  it.each([
+    { profil: "propriétaire seul", collaborateur: false, criticite: "normale", confier: false },
+    { profil: "agence avec un collègue", collaborateur: true, criticite: "normale", confier: true },
+    { profil: "agence, alerte informative", collaborateur: true, criticite: "informative", confier: false },
+  ])("$profil : le bouton annonce la même possibilité de confier que la fenêtre", ({ collaborateur, criticite, confier }) => {
+    const al = { ...alerte("al-1", "loyer_impaye", { bail_id: "bail-1" }), criticite } as AlerteRang;
+    const responsable = { account_id: "compte", email: "responsable@example.test", role: collaborateur ? "admin_agence" : "proprietaire_direct" };
+    const membres = collaborateur ? [responsable, { account_id: "agent", email: "agent@example.test", role: "agent" }] : [responsable];
+    const liste = renderToStaticMarkup(createElement(ListeAlertes, {
+      orgId: ORG, membres, monCompte: "compte", estResponsable: true, estProprietaire: !collaborateur, alertes: [al],
+    }));
+    const fenetre = renderToStaticMarkup(createElement(ModaleAlerte, {
+      orgId: ORG, alerte: al, membres, estResponsable: true, fermer: vi.fn(),
+    }));
+    expect(liste).toContain(confier ? ">Confier / clore<" : ">Clore<");
+    expect(fenetre.includes('id="confier-vers"')).toBe(confier);
+    expect(fenetre).toMatch(/Clore à la main|Marquer traitée/);
+    if (!collaborateur) {
+      expect(liste).toContain('aria-label="Clore l’alerte : Alerte TEST al-1"');
+      expect(fenetre).not.toContain("confiée à");
+    }
   });
 });
 

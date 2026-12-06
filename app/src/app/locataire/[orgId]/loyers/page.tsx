@@ -2,6 +2,7 @@ import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges"
 import { MENTION_CAF_HISTORIQUE, resumeVersementsCaf, type partsVersements } from "@/lib/documents/modeles/quittance";
 import { disponibilitesQuittances, manquantsEmetteurQuittance } from "@/lib/quittance-conforme";
 import { TitreEcran } from "@/components/titre-ecran";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
 import { premierDuMoisSuivant } from "@/lib/echeances";
@@ -18,6 +19,7 @@ import { PlanApurementLocataire, type MonPlanApurement } from "@/components/plan
 import { LienDecompteDepartLocataire } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { lireIdentiteContact } from "../identite-contact";
+import { colocationDesBaux, montantCommun, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "../votre-colocation";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 
 export const metadata = { title: "Mes paiements" };
@@ -42,6 +44,7 @@ export default async function PagePaiementsLocataire(
     { data: demandePlan },
     { data: emetteurBrut, error: eEmetteur },
     { data: depart, error: eDepart },
+    { data: colocationLignes, error: eColocation },
   ] = await Promise.all([
     supabase.rpc("mon_echeancier_locataire", { p_org: orgId }),
     supabase.rpc("mon_bail_locataire", { p_org: orgId }),
@@ -62,6 +65,8 @@ export default async function PagePaiementsLocataire(
     // droit nouveau.
     supabase.rpc("attestation_emetteur_locataire", { p_org: orgId }),
     supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
+    // Audit des écrans du 05/12 (L-01) : en bail unique de colocation, le montant est celui de tout le logement.
+    supabase.rpc("ma_colocation_locataire", { p_org: orgId }),
   ]);
   const ibanBrut = String(beneficiaire?.iban ?? "").replace(/\s+/g, "").toUpperCase();
   const ibanLisible = ibanBrut.replace(/(.{4})/g, "$1 ").trim();
@@ -140,6 +145,7 @@ export default async function PagePaiementsLocataire(
   const bailActif = bailEnCours && !eDepart && depart === false;
   const pannePaiements = aEchoue(eEcheancier, eBaux, eRestitution, eRetenues, eRelances);
   const jour = aujourdhuiParis();
+  const colocation = colocationDesBaux(colocationLignes as MembreColocation[] | null, ((bauxRows ?? []) as BailLocataire[]).map(b => b.bail_id), jour);
   const dettePlan = bailActif && !eEcheancier
     ? soldeDesTermesLocataire(lignesLoyer, l => l.bail_id === bail.bail_id && termeLocataireEnRetard(l, jour))
     : 0;
@@ -214,6 +220,7 @@ export default async function PagePaiementsLocataire(
                 <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">
                   {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
                 </p>
+                {montantCommun(colocation, [termeAffiche]) && <p className="mt-1 text-sm text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
                 <dl className="loc-detail-paiement mt-3 space-y-2 border-t border-border pt-3 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1">
                     <dt>Loyer et charges</dt>
@@ -245,7 +252,10 @@ export default async function PagePaiementsLocataire(
                     </div>
                   </div>
                 )}
-                <div className="mt-4 space-y-2 border-t border-border pt-3" data-phrase-quittance={promesseQuittance}>
+                <div
+                  className="mt-4 space-y-2 border-t border-border pt-3"
+                  data-phrase-quittance={promesseQuittance}
+                >
                   {recu && <p className="text-base leading-5 font-semibold text-[var(--encre)]">Reçu de {eur(termeAffiche.montant_couvert)}</p>}
                   {recuAccessible ? (
                     <Link href={`/quittance/${recu}`} className={`${buttonVariants()} min-h-11`}>Ouvrir mon reçu</Link>
@@ -280,7 +290,7 @@ export default async function PagePaiementsLocataire(
               </>
             ) : solidariteIncertaine ? null : bailEnCours ? (
               <>
-                <p className="mt-2 text-sm text-success-soft-foreground">Tous vos loyers sont à jour. Rien à régler pour l’instant.</p>
+                <p className="mt-2 text-sm text-success-soft-foreground">Tous vos loyers sont à jour.</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Prochaine échéance{" "}
                   {bail.jour_echeance != null
@@ -308,6 +318,7 @@ export default async function PagePaiementsLocataire(
             )}
           </section>
           <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
+          <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && ((bauxRows ?? []) as BailLocataire[]).some(b => b.type === "colocation")} aujourdHui={jour} qui={qui} />
         </div>
 
         <div className="loc-carte scroll-mt-24" id="historique-loyers" tabIndex={-1}>
@@ -322,6 +333,9 @@ export default async function PagePaiementsLocataire(
               </span>
             )}
           </div>
+          <p className="mb-3 text-sm text-muted-foreground">
+            {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier de location.
+          </p>
           {aEchoue(eEcheancier) ? (
             <LectureImpossible quoi="vos quittances" />
           ) : lignesLoyer.length === 0 ? (
@@ -339,11 +353,11 @@ export default async function PagePaiementsLocataire(
                 const parts = partsDuTerme(l.quittance_id);
                 const contenu = (
                   <>
-                    <span className="min-w-0 flex-1">
-                      <b className="block truncate font-medium capitalize">{moisLong(l.periode)}</b>
+                    <span className="min-w-0 grow basis-52">
+                      <b className="block font-medium capitalize">{moisLong(l.periode)}</b>
                       {/* Mois payé en partie : ce qui a été REÇU, pour que le
                           locataire y retrouve son virement (24/09). */}
-                      <span className="montant block text-[13px] text-muted-foreground">
+                      <span className="montant block whitespace-normal! text-[13px] text-muted-foreground">
                         {l.statut === "partiel"
                           ? `${eur(Number(l.montant_couvert))} reçus sur ${eur(Number(l.montant_du))}`
                           : eur(Number(l.montant_du))}
@@ -355,7 +369,7 @@ export default async function PagePaiementsLocataire(
                         </span>
                       )}
                     </span>
-                    <span className={`max-w-[55%] whitespace-normal text-right !text-sm ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}>
+                    <span className={`max-w-full whitespace-normal text-right !text-sm ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}>
                       {l.statut === "partiel" ? (l.date_echeance > jour ? "Paiement partiel · à venir" : "Paiement partiel")
                         : l.statut === "attendu" ? (l.date_echeance === jour ? "À régler aujourd’hui" : "À venir")
                           : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
@@ -365,7 +379,7 @@ export default async function PagePaiementsLocataire(
                 return (
                   <li key={`${l.periode}-${rang}`}>
                     {l.quittance_id && disponibilites[l.quittance_id] === "disponible" ? (
-                      <Link href={`/quittance/${l.quittance_id}`} className="rang -mx-4 gap-2 text-sm">
+                      <Link href={`/quittance/${l.quittance_id}`} className="rang -mx-4 flex-wrap gap-2 text-sm">
                         {contenu}
                         {/* Sur téléphone, un mot reste (25/09, D45) : le chevron
                             seul, 12 px, ne disait pas que la ligne s'ouvre. Le
@@ -403,10 +417,6 @@ export default async function PagePaiementsLocataire(
               votre {qui}.
             </p>
           )}
-          <p className="mt-3 text-xs text-muted-foreground">
-            {CONSERVATION_DOCUMENTS_LOCATAIRE} Utiles pour la CAF ou un futur dossier
-            de location.
-          </p>
           {/* Mêmes motifs bloquants que sur la page d'attestation. */}
           {(() => {
             const dernier = echeancesNonSoldees.at(-1);
@@ -444,12 +454,21 @@ export default async function PagePaiementsLocataire(
 
       {bail && (
         <section className="loc-carte" aria-labelledby="charges-paiements">
-          <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {forfait
-              ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
-              : `Provision de ${eur(bail.charges ?? 0)} par mois. Votre ${qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.`}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-1">
+            <div>
+              <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {forfait
+                  ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
+                  : `Provision de ${eur(bail.charges ?? 0)} par mois.`}
+              </p>
+            </div>
+            {!forfait && (
+              <InfoContextuelle libelle="Comprendre la provision de charges">
+                Votre {qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.
+              </InfoContextuelle>
+            )}
+          </div>
         </section>
       )}
 

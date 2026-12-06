@@ -1,4 +1,5 @@
 import { RACINE_AGENCE } from "@/lib/racine-espace";
+import { LIBELLE_EXAMINER_DEVIS } from "@/lib/prochaine-action-incident";
 
 // Où va-t-on pour TRAITER une alerte — et l'alerte se ferme-t-elle d'elle-même
 // une fois le geste fait.
@@ -131,7 +132,7 @@ const LIBELLES = new Map<string, string>([
   ["incident_imputation_a_reviser", "Réviser l’imputation"],
   // Audit du 13/10 (PRO2-13, D19) : un devis reçu attend la décision du gérant
   // ou du propriétaire ; la retenir ferme l'alerte (déclencheur de base).
-  ["devis_a_decider", "Examiner le devis reçu"],
+  ["devis_a_decider", LIBELLE_EXAMINER_DEVIS],
   ["plan_apurement_demande", "Étudier la demande de plan d’apurement"],
   ["plan_apurement_defaut", "Reprendre le plan d’apurement"],
   ["plan_apurement_caduc", "Reprendre les relances après le plan caduc"],

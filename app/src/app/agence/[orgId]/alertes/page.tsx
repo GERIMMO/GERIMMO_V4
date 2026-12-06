@@ -19,7 +19,9 @@ import {
 import { FormulaireAlerte } from "./formulaire-alerte";
 import { GroupeActions, LienGeste, type RangDuJour } from "./groupe-actions";
 import { ListeAlertes, type AlerteRang } from "./liste-alertes";
-import { racineEspace } from "@/lib/racine-espace";
+import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
+import { autresTachesProprietaire, compterTachesProprietaire, detaillerCompteTaches, lireSourcesTachesProprietaire } from "@/lib/compte-taches-proprietaire";
 import styles from "./alertes-proprietaire.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/agence/[orgId]/alertes">) {
@@ -60,7 +62,9 @@ export default async function PageAlertes(
     return <EcranPortefeuilleIndisponible rubrique="alertes" titre="Alertes" reessayer={`${racineEspace(estProprietaire)}/${orgId}/alertes`} />;
   }
 
-  // Quatre lectures indépendantes : en parallèle plutôt qu'en cascade
+  // Lectures indépendantes : en parallèle plutôt qu'en cascade
+  const base = baseEspace(orgId, estProprietaire);
+  const avecAutresTaches = estProprietaire && !traverseeLectureSeule;
   const [
     { data: ouvertes, error: erreurOuvertes },
     { data: fermees, error: erreurFermees },
@@ -73,6 +77,9 @@ export default async function PageAlertes(
     // qu'il compte se trouve sur cette page. Mémorisé par requête : le layout
     // l'a déjà demandé pour la pastille.
     { plan, attendues, erreurs, verifications, lectureLoyers },
+    // P-20 (audit des écrans du 05/12) : ce que l'accueil du propriétaire compte en plus (location à préparer,
+    // diagnostics, consommations, coordonnées), lu avec les mêmes fonctions que l'accueil.
+    sourcesAutres,
   ] = await Promise.all([
       supabase
         .from("alerts")
@@ -95,6 +102,7 @@ export default async function PageAlertes(
         ? chargerVerificationsProprietaire(supabase, orgId, { userId: user.id, portefeuille, avecPaliers: true })
         : chargerActionsDuJour(supabase, orgId, { userId: user.id, portefeuille, racine: racineEspace(estProprietaire) })
           .then(lecture => ({ ...lecture, verifications: null, lectureLoyers: null })),
+      avecAutresTaches ? lireSourcesTachesProprietaire(supabase, orgId, base, aujourdhuiParis()) : null,
     ]);
   const membres = (donneesMembres ?? []) as {
     account_id: string;
@@ -115,7 +123,11 @@ export default async function PageAlertes(
   const nbAutres = traverseeLectureSeule ? 0 : rangs.filter((a) => !estConfieeAMoi(a, user.id)).length;
   const listeIncomplete = erreurs.alertes || erreurs.rapports || erreurs.baux || Boolean(lectureLoyers?.error);
   const compteIllisible = Boolean(erreurOuvertes) || listeIncomplete;
-  const totalDemandes = verifications?.total ?? plan.total;
+  const lectureAutres = sourcesAutres && verifications ? autresTachesProprietaire(sourcesAutres, base, verifications.actions) : null;
+  const autres = lectureAutres?.autres ?? [];
+  // Le chiffre de l'accueil du propriétaire, et ce qu'il compte se trouve sur cette page.
+  const compte = verifications && lectureAutres ? compterTachesProprietaire(verifications, autres) : null;
+  const totalDemandes = compte?.total ?? verifications?.total ?? plan.total;
   const totalCritiques = verifications?.critiques ?? plan.critiques;
 
   // Les rangs que seul l'accueil montrait, rendus par le même composant : les
@@ -193,6 +205,8 @@ export default async function PageAlertes(
             <span className="mono-discret">
               {compteIllisible
                 ? "liste indisponible"
+                : lectureAutres?.indisponible
+                  ? totalDemandes === 0 ? "liste incomplète" : `${totalDemandes} à traiter · liste incomplète`
                 : totalDemandes === 0
                   ? "rien à traiter"
                   : !estProprietaire && actionsAuDessus > 0 && alertesATraiter > 0
@@ -212,6 +226,9 @@ export default async function PageAlertes(
         </div>
         {/* Sans rien à traiter, la phrase se tait (24/09) : « rien à
             traiter » est déjà la mention, et la carte vide dit le reste. */}
+        {compte && !compteIllisible && compte.total > 0 && (
+          <p className="text-sm text-muted-foreground">{detaillerCompteTaches(compte)}.</p>
+        )}
         {(compteIllisible || (estProprietaire ? totalCritiques > 0 : totalDemandes > 0) || nbAutres > 0) && (
           <p className="text-sm text-muted-foreground">
             {estProprietaire && !compteIllisible ? totalCritiques > 0 ? `${totalCritiques} action${totalCritiques > 1 ? "s" : ""} prioritaire${totalCritiques > 1 ? "s" : ""}.` : "" : parQuoi}
@@ -275,6 +292,10 @@ export default async function PageAlertes(
             </p>
           )}
 
+          {lectureAutres && (autres.length > 0 || lectureAutres.indisponible) && <CarteTachesProprietaire
+            titre="Autres tâches" taches={autres} base={base} indisponible={lectureAutres.indisponible}
+            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} />}
+
           {/* Une lecture en échec ne se déguise pas en « aucune alerte » :
               l'écran vide et l'écran illisible ne disent pas la même chose. */}
           {erreurOuvertes ? (
@@ -292,7 +313,7 @@ export default async function PageAlertes(
               estResponsable={estResponsable}
               lectureSeule={traverseeLectureSeule}
               ouvrirAlerteId={traiterId}
-              actionsAuDessus={actionsAuDessus + bauxAvecLoyer.size}
+              actionsAuDessus={actionsAuDessus + bauxAvecLoyer.size + autres.length}
               listeIncomplete={listeIncomplete}
             />
           )}

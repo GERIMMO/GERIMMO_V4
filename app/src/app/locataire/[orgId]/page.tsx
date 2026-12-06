@@ -10,7 +10,7 @@ import { deElide } from "@/lib/elision";
 import { Banknote, Files, Wrench } from "lucide-react";
 import { libelleDocumentLoyer } from "@/lib/documents-loyer";
 import Link from "next/link";
-import { estARenouveler, eur, formaterDate } from "@/lib/ged";
+import { aujourdhuiParis, estARenouveler, eur, formaterDate } from "@/lib/ged";
 import { verifierAccesEspaceLocataire } from "@/lib/espace";
 import { buttonVariants } from "@/components/ui/button";
 import { ValeurVivante } from "@/components/valeur-vivante";
@@ -23,6 +23,7 @@ import { noteSignalementFerme, situationLocataire, type BailLocataire } from "./
 import { mentionEtage } from "@/lib/etage";
 import { soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
 import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
+import { colocationDesBaux, montantCommun, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "./votre-colocation";
 
 // Les cartes indicateurs se cliquent EN ENTIER (24/09), comme les tuiles
 // a.kpi de l'agence : seul le lien de 12 px du bas réagissait, le gros
@@ -70,6 +71,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     rendezVous,
     { data: creneaux, error: eCreneaux },
     { data: restitutions, error: eRestitution },
+    { data: colocationLignes, error: eColocation },
   ] = await Promise.all([
     supabase.rpc("mon_bail_locataire", { p_org: orgId }),
     supabase.rpc("mon_depart_individuel_locataire", { p_org: orgId }),
@@ -93,9 +95,14 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     // Décision D36 : le dépôt de garantie en cours de restitution, ou son décompte
     // établi, se lit dès l'accueil — la page « Mes paiements » le portait seule.
     supabase.rpc("ma_restitution_locataire", { p_org: orgId }),
+    // Audit des écrans du 05/12 (L-01) : en bail unique de colocation, avec qui le bail est partagé, et la part de chacun.
+    supabase.rpc("ma_colocation_locataire", { p_org: orgId }),
   ]);
   const bail = ((baux ?? []) as BailLocataire[])[0];
   const restitution = ((restitutions ?? []) as RestitutionLocataire[])[0];
+  const jourParis = aujourdhuiParis();
+  const mesBaux = (baux ?? []) as BailLocataire[];
+  const colocation = colocationDesBaux(colocationLignes as MembreColocation[] | null, mesBaux.map(b => b.bail_id), jourParis);
   // Recette 03/10 : la porte vers le signalement ne s'ouvre que sur un bail
   // actif ; en brouillon, la page d'en face refusait et le locataire tournait
   // en rond entre l'accueil et « Signaler un problème ».
@@ -105,6 +112,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     adhesionActive, baux: baux as BailLocataire[] | null, erreurBaux: eBaux, depart, erreurDepart: eDepart,
   });
   const lignes = (echeancier ?? []) as {
+    bail_id?: string | null;
     periode: string;
     montant_du: number;
     montant_couvert: number;
@@ -117,6 +125,9 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   // Même règle que « Mes paiements » : tant qu'une période de solidarité reste à vérifier, rien n'est dit « à jour ».
   const solidariteIncertaine = lignes.some(termeSolidariteAVerifier);
   const prochaine = retards[0] ?? lignes.find(l => l.statut === "attendu");
+  // Le reste à régler d'une échéance du bail de colocation est celui de tout le logement : la phrase le dit, sans quoi
+  // chacun croit le devoir seul (L-01). Jamais pour une échéance d'un autre bail.
+  const pourLaColocation = montantCommun(colocation, prochaine ? [prochaine] : []) ? " pour toute la colocation," : "";
   const mesPieces = (pieces ?? []) as {
     type: string;
     depose_le: string;
@@ -274,8 +285,8 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
       titre: `Loyer ${deElide(moisLong(prochaine.periode))} à régler`,
       detail:
         prochaine.statut === "partiel"
-          ? `Il reste ${eur(resteADevoir)} à régler par virement à votre ${qui}.`
-          : `${eur(resteADevoir)} à régler par virement à votre ${qui}.`,
+          ? `Il reste ${eur(resteADevoir)} à régler${pourLaColocation} par virement à votre ${qui}.`
+          : `${eur(resteADevoir)} à régler${pourLaColocation} par virement à votre ${qui}.`,
       href: `/locataire/${orgId}/loyers`,
       action: "Mes paiements",
     });
@@ -340,7 +351,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
       (!aUnRendezVousConfirme && prochaine && resteADevoir > 0 ? {
         cle: "echeance",
         titre: `Prochain loyer ${deElide(moisLong(prochaine.periode))}`,
-        detail: `${eur(resteADevoir)} à régler par virement à votre ${qui}.`,
+        detail: `${eur(resteADevoir)} à régler${pourLaColocation} par virement à votre ${qui}.`,
         href: `/locataire/${orgId}/loyers`,
         action: "Mes paiements",
       } : null)
@@ -409,9 +420,6 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         <h1 className="mt-1">
           Bonjour{personne?.prenom ? ` ${personne.prenom}` : ""},
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Vos prochaines actions, puis le suivi de votre logement et de vos paiements.
-        </p>
         {!priorite && !aUnRendezVousConfirme && <div className="mt-3 flex flex-wrap gap-2">{documents}{contact}</div>}
       </div>
       {priorite && (
@@ -567,6 +575,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               <>
                 <p className="v montant"><ValeurVivante valeur={enRetard ? totalRetard : resteADevoir}>{eur(enRetard ? totalRetard : resteADevoir)}</ValeurVivante></p>
                 <p className="text-xs text-muted-foreground">{enRetard && retards.length > 1 ? `${retards.length} échéances à régulariser` : moisLong(prochaine.periode)}</p>
+                {montantCommun(colocation, enRetard ? retards : [prochaine]) && <p className="text-xs text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
                 {(enRetard || !solidariteIncertaine) && (
                   <span className={`loc-tag mt-2.5 ${enRetard ? "rouge" : "vert"}`}>
                     {prochaine.statut === "impaye"
@@ -670,7 +679,6 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
                 <p className="mt-1.5 font-heading text-xl text-[var(--encre)]">
                   Aucune demande en cours
                 </p>
-                <span className="loc-tag vert mt-2.5">✓ Aucun incident en cours</span>
               </>
             ) : (
               <>
@@ -725,6 +733,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         </div>
 
         <div className="space-y-4">
+          <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && mesBaux.some(b => b.type === "colocation")} aujourdHui={jourParis} qui={qui} />
           <CarteGestionnaire orgId={orgId} gestionnaire={gestionnaire} identite={identiteContact} />
         </div>
       </div>

@@ -21,6 +21,7 @@ import { ChampFichier } from "@/components/champ-fichier";
 import { Input } from "@/components/ui/input";
 import { LegendeChamps } from "@/components/titre-ecran";
 import { Label } from "@/components/ui/label";
+import { InfoContextuelle } from "@/components/info-contextuelle";
 import { BORD_ETAT } from "../pastille-locataire";
 
 const classeSelect =
@@ -291,23 +292,28 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
               bureau, ne laisse pas de marge fantôme sous le sélecteur. */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="categorie">De quoi s&apos;agit-il ?</Label>
-            <select
-              id="categorie"
-              name="categorie"
-              required
-              value={categorie}
-              onChange={(e) => setCategorie(e.target.value)}
-              className={classeSelect}
-            >
-              <option value="" disabled>
-                Choisissez la catégorie la plus proche…
-              </option>
-              {CATEGORIES_INCIDENT.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.libelle}
+            <div className="flex items-center gap-1">
+              <select
+                id="categorie"
+                name="categorie"
+                required
+                value={categorie}
+                onChange={(e) => setCategorie(e.target.value)}
+                className={`${classeSelect} min-w-0`}
+              >
+                <option value="" disabled>
+                  Choisissez la catégorie la plus proche…
                 </option>
-              ))}
-            </select>
+                {CATEGORIES_INCIDENT.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.libelle}
+                  </option>
+                ))}
+              </select>
+              <InfoContextuelle libelle="Qui prend la réparation en charge ?">
+                Vous saurez qui prend la réparation en charge après examen par votre {interlocuteur}.
+              </InfoContextuelle>
+            </div>
             {!categorieIncident(categorie) && (
               <p className="text-xs text-muted-foreground min-[861px]:hidden">
                 La catégorie donne une première indication ; votre interlocuteur confirme la prise en charge après examen.

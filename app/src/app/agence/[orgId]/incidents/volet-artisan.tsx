@@ -281,9 +281,20 @@ function heureParis(iso: string): string {
 // RM-9.2.3 : un devis expiré est caduc. On le dit avant que la base ne le
 // refuse — l'agent n'a pas à essayer pour l'apprendre. Cela couvre le devis encore
 // « déposé » dont la date est passée (la tâche quotidienne de 04 h 30 UTC ne l'a pas
-// encore traité) ; une fois traité, il est « expiré » et passe dans « Devis expirés ».
+// encore traité). Dans les deux cas, le devis reste consultable dans « Devis expirés ».
 function devisExpire(d: Devis, aujourdhui: string): boolean {
-  return d.statut === "depose" && d.valide_jusqu_au < aujourdhui;
+  return d.statut === "expire" || (d.statut === "depose" && d.valide_jusqu_au < aujourdhui);
+}
+
+function devisComparables(devis: Devis[], sollicitations: Sollicitation[], aujourdhui: string): Devis[] {
+  const idsSollicitations = new Set(sollicitations.map(s => s.id));
+  return devis.filter(d => idsSollicitations.has(d.sollicitation_id) && d.statut === "depose" && !devisExpire(d, aujourdhui));
+}
+
+function libelleDelaiRevision(date: string, aujourdhui: string): string {
+  if (date < aujourdhui) return `Délai de réponse dépassé (date limite le ${formaterDate(date)})`;
+  if (date === aujourdhui) return "Réponse attendue aujourd’hui";
+  return `Réponse attendue au plus tard le ${formaterDate(date)}`;
 }
 
 export async function VoletArtisan({
@@ -575,12 +586,20 @@ export async function VoletArtisan({
       : null;
 
   const demandesOuvertes = consultationOuverte ? sollicitations.filter(s => s.consultation_id === consultationOuverte.id) : [];
-  const devisAttendu = devis.find(d => d.statut === "depose" && d.valide_jusqu_au >= aujourdhui &&
-    demandesOuvertes.some(s => s.id === d.sollicitation_id && s.statut === "devis_depose"));
-  const actionDevis = prochaineActionIncident(etat, { statut: mission?.statut, devis: devisAttendu ? "recu" : undefined },
+  const devisAExaminer = devisComparables(devis, demandesOuvertes, aujourdhui);
+  const devisUnique = devisAExaminer.length === 1 ? devisAExaminer[0] : null;
+  const prochaineValidite = devisAExaminer.map(d => d.valide_jusqu_au).sort()[0];
+  const prochaineRevision = demandesOuvertes
+    .flatMap(s => s.statut === "revision_demandee" && s.revision_avant ? [s.revision_avant] : [])
+    .sort()[0];
+  const actionDevis = prochaineActionIncident(etat, { statut: mission?.statut, devis: devisAExaminer.length ? "recu" : undefined },
     "Vous", demandesOuvertes.map(s => s.statut));
   const prochainsCreneaux = creneauxEnAttente.filter(c => new Date(c.debut).getTime() > maintenant);
   const consigne = mission ? consigneMission(mission, prochainsCreneaux, !lotId, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
+  const missionProposee = mission?.statut === "proposee" || mission?.statut === "confiee";
+  const attendReponseArtisan = Boolean(consigne?.attente && mission && (
+    missionProposee || (lotId && !mission.debut_prevu && mission.statut !== "en_cours" && prochainsCreneaux[0]?.propose_par === "locataire")
+  ));
 
   return (
     <div className="space-y-4">
@@ -588,10 +607,30 @@ export async function VoletArtisan({
       {estProprietaire && <>
         {lecturesManquees.length > 0 && <PrioriteIncident id="lecture" action={{ titre: "Vérifier les informations indisponibles", cible: "intervention", responsable: "Vous", priorite: 120, etat: "Suivi à vérifier" }}/>}
         {revisionAttendue && <PrioriteIncident id="revision" action={{ titre: "Décider de la prise en charge après diagnostic", cible: "revision-imputation", responsable: "Vous", priorite: 110 }}/>}
-        {devisAttendu && actionDevis.devis === "recu" && <PrioriteIncident id="devis" action={{ titre: actionDevis.titre, cible: "devis-incident", responsable: "Vous", priorite: 85, etat: "Devis reçu", echeance: `Valable jusqu’au ${formaterDate(devisAttendu.valide_jusqu_au)}` }}/>}
-        {actionDevis.devis === "attendu" && <PrioriteIncident id="attente-devis" action={{ titre: "Suivre les demandes de devis", cible: "devis-incident", responsable: "Artisan sollicité", priorite: 20, etat: "Devis attendu" }}/>}
+        {prochaineValidite && actionDevis.devis === "recu" && <PrioriteIncident id="devis" action={{
+          titre: actionDevis.titre,
+          cible: "devis-recus",
+          responsable: "Vous",
+          priorite: 85,
+          etat: devisUnique ? `Devis reçu · ${montant(devisUnique.montant_ttc_cents)} TTC` : `${devisAExaminer.length} devis reçus`,
+          echeance: devisUnique ? `Valable jusqu’au ${formaterDate(prochaineValidite)}` : `Fin de validité la plus proche le ${formaterDate(prochaineValidite)}`,
+        }}/>}
+        {actionDevis.devis === "attendu" && <PrioriteIncident id="attente-devis" action={{
+          titre: "Suivre les demandes de devis", cible: "devis-incident", responsable: "Artisan sollicité",
+          priorite: 20, etat: "Devis attendu", attenteReponseArtisan: true,
+          echeance: prochaineRevision ? libelleDelaiRevision(prochaineRevision, aujourdhui) : undefined,
+        }}/>}
         {consultationOuverte && !demandesOuvertes.length && !mission && etat !== "clos" && <PrioriteIncident id="solliciter" action={{ titre: "Suivre les demandes de devis", cible: "devis-incident", responsable: "Vous", priorite: 20, etat: "Artisan à solliciter" }}/>}
-        {mission && consigne && !["terminee", "annulee", "refusee"].includes(mission.statut) && <PrioriteIncident id="mission" action={{ titre: consigne.liens?.[0]?.titre ?? consigne.titre, cible: consigne.liens?.[0]?.cible ?? `mission-${mission.id}`, responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" && lotId ? "Locataire" : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants", priorite: 30, etat: mission.statut === "en_cours" ? "Intervention en cours" : ["proposee", "confiee"].includes(mission.statut) ? "Artisan sollicité" : mission.debut_prevu ? "Rendez-vous prévu" : "Rendez-vous à organiser", echeance: mission.debut_prevu ? `Prévu le ${formaterDateHeure(mission.debut_prevu)}` : undefined }}/>}
+        {mission && consigne && !["terminee", "annulee", "refusee"].includes(mission.statut) && <PrioriteIncident id="mission" action={{
+          titre: consigne.liens?.[0]?.titre ?? (attendReponseArtisan ? "Voir le suivi" : consigne.titre),
+          cible: consigne.liens?.[0]?.cible ?? `mission-${mission.id}`,
+          responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" && lotId ? "Locataire" : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants",
+          priorite: 30,
+          etat: mission.statut === "en_cours" ? "Intervention en cours" : missionProposee ? "Artisan sollicité" : mission.debut_prevu ? "Rendez-vous prévu" : "Rendez-vous à organiser",
+          echeance: mission.debut_prevu ? `Prévu le ${formaterDateHeure(mission.debut_prevu)}` : undefined,
+          attenteReponseArtisan: attendReponseArtisan,
+          aide: attendReponseArtisan ? consigne.texte : undefined,
+        }}/>}
         {mission?.statut === "terminee" && !noteDuGerant && !erreurEvaluations && <PrioriteIncident id="evaluation" action={{ titre: `Noter ${nom(mission.artisan_id)}`, cible: `notation-${mission.id}`, responsable: "Vous", priorite: 15, etat: "Intervention réalisée" }}/>}
       </>}
 
@@ -968,9 +1007,7 @@ export async function VoletArtisan({
           orgId={orgId}
           base={base}
           consultation={consultationOuverte}
-          sollicitations={sollicitations.filter(
-            (s) => s.consultation_id === consultationOuverte.id
-          )}
+          sollicitations={demandesOuvertes}
           devis={devis}
           affectables={affectables}
           noteDe={noteDe}
@@ -980,6 +1017,7 @@ export async function VoletArtisan({
           carnetBien={carnetBien}
           estProprietaire={estProprietaire}
           absentsJusquAu={absentsJusquAu}
+          imputation={imputation}
         />
         </div></RubriqueIncident>
       )}
@@ -1049,10 +1087,13 @@ export function ConsultationOuverte({
   carnetBien = null,
   estProprietaire = false,
   absentsJusquAu = AUCUN_ABSENT,
+  imputation = null,
 }: {
   orgId: string;
   /** « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27). */
   base?: string;
+  /** Qui paie l'intervention : redit dans la fenêtre « Retenir le devis » (audit des écrans du 05/12, P-42). */
+  imputation?: string | null;
   consultation: Consultation;
   sollicitations: Sollicitation[];
   devis: Devis[];
@@ -1080,10 +1121,10 @@ export function ConsultationOuverte({
   const devisDeLaConsultation = devis.filter((d) =>
     sollicitations.some((s) => s.id === d.sollicitation_id)
   );
-  const comparables = devisDeLaConsultation.filter((d) => d.statut === "depose");
+  const comparables = devisComparables(devis, sollicitations, aujourdhui);
   // Un devis dont la validité est dépassée est passé « expiré » (tâche quotidienne) : il quitte la comparaison,
   // mais l'agent doit pouvoir le relire — ce qu'il a coûté, qui l'avait remis, sa pièce jointe.
-  const expires = devisDeLaConsultation.filter((d) => d.statut === "expire");
+  const expires = devisDeLaConsultation.filter((d) => devisExpire(d, aujourdhui));
   // D18 (livraison 1) : un devis refusé reste au dossier, en lecture seule, avec le motif transmis à l'artisan.
   const refuses = devisDeLaConsultation.filter((d) => d.statut === "refuse");
   // D18 (livraison 2) : les versions renvoyées en révision forment l'historique, repliable, par artisan.
@@ -1143,7 +1184,7 @@ export function ConsultationOuverte({
                     {/* D18 (livraison 2) : jusqu'à quand l'artisan peut répondre à la révision. */}
                     {s.statut === "revision_demandee" && s.revision_avant && (
                       <span className="text-muted-foreground">
-                        réponse attendue avant le {formaterDate(s.revision_avant)}
+                        {libelleDelaiRevision(s.revision_avant, aujourdhui)}
                       </span>
                     )}
                   </span>
@@ -1162,7 +1203,7 @@ export function ConsultationOuverte({
             prix (module 9). Triés du moins-disant au plus cher : c'est la
             lecture qu'on fait spontanément, et la base a déjà trié. */}
         {comparables.length > 0 && (
-          <div className="border-t border-border pt-3">
+          <div id={estProprietaire ? "devis-recus" : undefined} className="scroll-mt-24 border-t border-border pt-3">
             <div className="entete-carte">
               <p className="libelle-champ">
                 {comparables.length} devis reçu{comparables.length > 1 ? "s" : ""}
@@ -1181,7 +1222,6 @@ export function ConsultationOuverte({
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,30rem),1fr))] gap-3">
               {comparables.map((d) => {
                 const fiche = noteDe.get(d.artisan_id);
-                const expire = devisExpire(d, aujourdhui);
                 const moinsDisant =
                   comparables.length > 1 &&
                   d.montant_ttc_cents === Math.min(...comparables.map((x) => x.montant_ttc_cents));
@@ -1234,45 +1274,38 @@ export function ConsultationOuverte({
                       )}
                     </div>
                     <CorpsDevis base={base} d={d} />
-                    {expire ? (
-                      <p className="text-sm text-destructive">
-                        Expiré le {formaterDate(d.valide_jusqu_au)} — caduc. Demandez
-                        une proposition à jour.
-                      </p>
-                    ) : !fiche ? (
+                    {!fiche && (
                       <p className="text-xs text-muted-foreground">
                         Cet artisan ne ressort plus de la recherche du jour
                         (décennale, zone, métier ou liste noire) : la sélection
                         sera refusée si son profil n&apos;est plus affectable.
                       </p>
-                    ) : null}
-                    {!expire && (
-                      <div className="space-y-2">
-                        {estProprietaire && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)}/>}
-                        <div className="flex flex-wrap items-start gap-2">
-                          {/* D18 (livraison 2) : demander une révision, trois versions au plus. */}
-                          {(d.version ?? 1) < VERSIONS_DEVIS_MAX ? (
-                            <BoutonDemanderRevision
-                              orgId={orgId}
-                              devisId={d.id}
-                              raisonSociale={nom(d.artisan_id)}
-                              version={d.version ?? 1}
-                              echeance={echeanceRevision}
-                            />
-                          ) : (
-                            <p className="text-xs text-muted-foreground">
-                              Dernière version possible : retenez ce devis ou refusez-le.
-                            </p>
-                          )}
-                          {/* D18 (livraison 1) : refuser, à côté de retenir. Le motif part à l'artisan. */}
-                          <BoutonRefuserDevis
+                    )}
+                    <div className="space-y-2">
+                      {estProprietaire && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>}
+                      <div className="flex flex-wrap items-start gap-2">
+                        {/* D18 (livraison 2) : demander une révision, trois versions au plus. */}
+                        {(d.version ?? 1) < VERSIONS_DEVIS_MAX ? (
+                          <BoutonDemanderRevision
                             orgId={orgId}
                             devisId={d.id}
                             raisonSociale={nom(d.artisan_id)}
+                            version={d.version ?? 1}
+                            echeance={echeanceRevision}
                           />
-                        </div>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">
+                            Dernière version possible : retenez ce devis ou refusez-le.
+                          </p>
+                        )}
+                        {/* D18 (livraison 1) : refuser, à côté de retenir. Le motif part à l'artisan. */}
+                        <BoutonRefuserDevis
+                          orgId={orgId}
+                          devisId={d.id}
+                          raisonSociale={nom(d.artisan_id)}
+                        />
                       </div>
-                    )}
+                    </div>
                   </div>
                 );
               })}
@@ -1385,8 +1418,8 @@ export function ConsultationOuverte({
                 <div key={d.id} className="space-y-2 rounded-md border border-border p-3">
                   <div className="entete-carte !mb-0">
                     <b className="min-w-0 truncate text-sm">{nom(d.artisan_id)}</b>
-                    <span className={COULEURS_DEVIS[d.statut] ?? "puce puce-grise"}>
-                      {STATUTS_DEVIS[d.statut] ?? "État à vérifier"}
+                    <span className={COULEURS_DEVIS.expire}>
+                      {STATUTS_DEVIS.expire}
                     </span>
                   </div>
                   <p className="chiffre montant font-heading text-2xl text-[var(--encre)]">

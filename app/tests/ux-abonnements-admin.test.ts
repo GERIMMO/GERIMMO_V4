@@ -41,6 +41,22 @@ describe("UX 12A — présentation commerciale sans invention",()=>{
  it("montant absent, zéro réel et annuel restent distincts",()=>{compte.montant_periode_cents=null;expect(presentationAbonnement(compte,"2026-11-18").montant).toBeNull();compte.montant_periode_cents=0;expect(presentationAbonnement(compte,"2026-11-18").montant).toMatch(/^0,00/);compte.montant_periode_cents=5990;compte.periodicite="annuel";expect(presentationAbonnement(compte,"2026-11-18")).toMatchObject({montant:expect.stringContaining("59,90"),periode:"/ an"});});
  it("résiliation programmée et effective n'annoncent pas un prochain renouvellement",()=>{compte.annulation_demandee=true;expect(presentationAbonnement(compte,"2026-11-18").dateLibelle).toBe("Fin prévue");compte.stripe_statut="canceled";expect(presentationAbonnement(compte,"2026-11-18")).toMatchObject({dateLibelle:"Dernière période",finProgrammee:false});});
  it("un seul filtre commercial, tous les choix et détails conservés",()=>{const l=liste();expect(l.match(/<select/g)??[]).toHaveLength(2);expect(l).toContain("Situation commerciale");expect(l).toContain("Synchronisation à vérifier");expect(l).toContain("Détails du client");expect(l).toContain("Accès à l’espace");expect(l).toContain("Revenus, répartition et prochaines échéances");});
+ it("affiche la distinction avec les encaissements et garde la méthode sous le bouton d’information", () => {
+   const html = liste();
+   expect(html).toContain("Équivalent mensuel des abonnements actifs. Encaissements consultables séparément.");
+   expect(html).toMatch(/<button[^>]*aria-label="Comprendre les revenus des abonnements"/);
+   expect(html).not.toContain("Les abonnements annuels sont divisés par 12");
+ });
+ it("affiche les conséquences, la journalisation et sa durée près de l’entrée dans l’espace", async () => {
+   const html = await fiche();
+   const avertissement = html.match(/<p[^>]*id="trace-consultation-organisation"[^>]*>([^<]*)<\/p>/)?.[1] ?? "";
+   expect(avertissement).toContain("Entrer dans un espace client donne accès à ses données réelles.");
+   expect(avertissement).toContain("L’ouverture de cette fiche et chaque entrée dans l’espace du client sont inscrites au journal d’audit.");
+   expect(avertissement).toContain("Les traces sont conservées trois ans.");
+   expect(html).toMatch(/<a[^>]*aria-describedby="trace-consultation-organisation"[^>]*>Entrer dans son espace<\/a>/);
+   expect(html).toContain("Elles ne résilient pas l’abonnement Stripe et n’arrêtent pas ses prélèvements.");
+   expect(html).toMatch(/<button[^>]*aria-label="Retrouver les consultations dans l’historique"/);
+ });
  it("les données indisponibles ne deviennent pas un essai ou une gratuité",()=>{const h=renderToStaticMarkup(createElement(ResumeAbonnementClient,{situation:compte,erreur:true,taxe:null}));expect(h).toContain("Abonnement indisponible");expect(h).not.toContain("Abonnement actif");expect(h).not.toContain("5,99");});
  it("conserve actions, factures, preuves et journalisation",async()=>{const h=await fiche();for(const libelle of ["Détails de l’abonnement","Historique de facturation","Vérifier et reprendre","Suspendre","Archiver","Entrer dans son espace","Comptes rattachés"])expect(h).toContain(libelle);expect(m.rpc).toHaveBeenCalledWith("log_sa_access",{org:"org",sa_action:"consultation_organisation"});});
  it("refuse l'accès sans super-administration avant toute lecture",async()=>{m.sa=false;await expect(fiche()).rejects.toThrow("Accès refusé");expect(m.from).not.toHaveBeenCalled();});

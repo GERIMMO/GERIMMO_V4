@@ -373,3 +373,30 @@ mot pour mot :
   corrections mineures de la deuxième relecture dans une seule PR, puis fermer les 12 PR de Codex comme incluses.
   « Publie » couvre les trois migrations `20261203123000`, `20261203124000` et `20261203132000`. La #408 change la
   vitrine (tarifs, lisibilité) : la maquette que Codex disait « à valider » part avec cet ordre.
+  Fusionnée (`7aa99a2b`, PR #411) le 04/12 après le contrôle vert de la tête `0f851d19` ; les 12 PR de Codex sont
+  fermées comme incluses. Publiée le 04/12 : trois migrations appliquées (run 47290477431), mise en ligne de
+  `7aa99a2` vérifiée (publication contrôlée n° 38), recette en production 68 sur 68 (n° 73).
+- **Audit des écrans par Claude et Codex en boucle, 04/12 au soir**, texte reçu mot pour mot : « Je te donne
+  l'autorisation de faire la branche. Tu as l'exception pour publier les rapports de ces audits-là. Tu vas faire un
+  essai. En gros, tu vas déjà dans un premier temps, toi tu vas travailler, Codex va travailler et tu feras une analyse
+  de la branche toutes les 45 minutes comme tu me proposes. Et si au bout de 45 minutes, tu as une réponse de Codex, tu
+  continues dans ce cercle. Si tu n'as pas de réponse, continue seul dans cette mission et tu peux me demander, si
+  besoin exceptionnel, d'accepter quelque chose pendant ma soirée. » Exception à la règle du 03/12 limitée aux rapports
+  de cet audit (écrans, données fictives, sans concurrence ni analyse juridique), dans `audit-ecrans/` ; rôles
+  propriétaire, locataire, artisan et super admin ; rien n'est fusionné ni publié sans nouvel ordre.
+- **Plan de correction de l'audit des écrans, 05/12 après-midi**, texte reçu mot pour mot : « Ok pour le plan », en
+  réponse au plan de Claude : (1) Codex reprend sa branche `codex/textes-essentiels-20261205` selon
+  `audit-ecrans/relecture-codex-textes.md` ; (2) pendant ce temps, Claude corrige les points qui ne touchent pas les
+  fichiers de Codex : n° 2 (décompte de sortie sur un dépôt à 0 €, traité comme un bloquant), n° 6, n° 8, n° 10, le
+  total des parts « 050 % » et les mois en anglais ; (3) une fois la branche de Codex validée, Claude corrige les n° 1
+  (fin), 3, 4, 5, 7 et 9, et Codex contre-vérifie ; (4) une seule PR, puis « Fusionne » et « Publie » du dirigeant ;
+  la migration des mois passe par le workflow, sauvegarde d'abord ; enfin, suppression de `audit-ecrans/` et du banc.
+  Les numéros sont ceux de la liste « À décider » de `synthese.md` (n° 2 = P-46, 6 = P-30, 8 = P-08/P-09,
+  10 = T-01), pas ceux du tableau détaillé. Vaut accord pour corriger les dix points de « À décider » et pour classer
+  P-46 en bloquant. Ni PR, ni fusion, ni
+  publication sans nouvel ordre.
+- **Étape 3 de l'audit des écrans lancée avant la fin de la branche de Codex, 05/12 vers 15 h**, texte reçu mot pour
+  mot : « Oui, commence pendant que je transmets à Codex », en réponse à la question de Claude : « Je les commence
+  maintenant, pendant que Codex remet ses textes ? » (points 3, 4, 5 pour les compteurs, 7 et 9 de « À décider », plus
+  PRO-03 et le n° 42). Codex reprend en parallèle les neuf textes cachés de sa branche (`bfda5a5b`). Ni PR, ni fusion,
+  ni publication sans nouvel ordre.

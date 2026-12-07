@@ -335,7 +335,7 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     sousTraitantClient: true,
     nom: "Resend",
     role: "Envoi des courriels du service (quittances, avis, relances, rappels)",
-    // Domaine d'envoi gerimmo.app créé en région eu-west-1 (constaté dans le
+    // Domaine d'envoi historique créé en région eu-west-1 (constaté dans le
     // tableau de bord Resend par le porteur, 27/09).
     localisation: "Région eu-west-1 (Irlande)",
     documentation: "https://resend.com/legal/privacy-policy",

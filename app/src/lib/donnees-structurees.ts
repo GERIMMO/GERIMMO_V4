@@ -17,7 +17,7 @@ export type DonneeStructuree = Record<string, unknown>;
 const CONTEXTE = "https://schema.org";
 const NOM = `${MARQUE.nom}`;
 
-/** Une adresse absolue sur le site (« /outils » → « https://gerimmo.app/outils »). */
+/** Une adresse absolue sur le site, par exemple pour « /outils ». */
 export function adresseAbsolue(site: string, chemin: string): string {
   return new URL(chemin, `${site.replace(/\/+$/, "")}/`).href;
 }

@@ -26,7 +26,7 @@ describe('Suivi commercial',()=>{
  it('conserve une action en retard pour le suivi',()=>expect(lireProspect(form({...base,echeance:'2020-01-01'})).champs?.echeance).toBe('2020-01-01'));
 });
 describe('Paramètres publics',()=>{
- it('ne sauvegarde aucun champ inconnu',()=>expect(validerIdentite(form({secret:'interdit',denomination:'Gerimmo'})).valeurs).not.toHaveProperty('secret'));
+ it('ne sauvegarde aucun champ inconnu',()=>expect(validerIdentite(form({secret:'interdit',denomination:'Thira'})).valeurs).not.toHaveProperty('secret'));
  it('ne fabrique pas une valeur pour un champ vide',()=>expect(validerIdentite(form({})).valeurs?.denomination).toBeNull());
  it('refuse les liens exécutables',()=>expect(validerIdentite(form({mediateurSite:'javascript:alert(1)'})).erreur).toBeTruthy());
  it('refuse de publier des coordonnées partielles de médiation',()=>expect(validerIdentite(form({mediateurNom:'Médiateur fictif',mediateurSite:'https://example.test'})).erreur).toMatch(/ensemble/));

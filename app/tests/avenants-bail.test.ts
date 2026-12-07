@@ -264,7 +264,7 @@ describe("rubrique « Avenant au bail » de la fiche du bail", () => {
     expect(t).toContain("Provision pour charges après l’avenant");
     expect(t).toContain("un loyer déjà appelé n’est jamais modifié");
     expect(t).toContain("Le dépôt de garantie ne change pas.");
-    expect(t).toContain("Gerimmo ne contrôle pas ici l’encadrement des loyers");
+    expect(t).toContain("Thira ne contrôle pas ici l’encadrement des loyers");
     expect(t).toContain("la hausse du loyer est refusée, par prudence");
     expect(html).not.toContain("data-annuler-avenant");
     expect(html).not.toContain("data-avenants-enregistres");

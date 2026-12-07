@@ -26,7 +26,7 @@ describe('Diagnostic IA sans réponse brute',()=>{
   expect((await expliquerRefusIA(new Response('{}',{status:403}))).message).toContain('autorisation');
   expect((await expliquerRefusIA(new Response('bad gateway',{status:502}))).message).toContain('indisponible');
  });
- it('ne conserve que les messages construits par Gerimmo',()=>{
+ it('ne conserve que les messages construits par Thira',()=>{
   expect(messageEtudeIA(new Error('secret-test-invisible'))).not.toContain('secret-test');
   expect(messageEtudeIA(new ErreurIA('Connexion à vérifier.'))).toBe('Connexion à vérifier.');
  });

@@ -5,6 +5,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { DiffusionFacebookMasquee } from "@/components/diffusion-facebook-masquee";
 import type { EtatPageFacebook } from "@/lib/diffusion-facebook";
 import { enregistrerReglagesMarketing, type EtatCampagne } from "./actions";
+import { MARQUE } from "@/lib/marque";
 
 type Reglages = { phase_editoriale?: Phase; actif: boolean; publication_automatique: boolean; publicite_active: boolean; jours_semaine: number[]; heure_paris: number; budget_mensuel_cents: number; validation_obligatoire: boolean; veille_mots_inclus: string[]; veille_mots_exclus: string[] };
 const JOURS = [[1,"Lundi"],[2,"Mardi"],[3,"Mercredi"],[4,"Jeudi"],[5,"Vendredi"],[6,"Samedi"],[7,"Dimanche"]] as const;
@@ -32,7 +33,7 @@ export function ReglagesAutomatiques({ reglages, comptePublicitaire, pageFaceboo
         : <div className={caseACocher}><div><b>Publication automatique</b><DiffusionFacebookMasquee etat={pageFacebook} className="mt-1 text-[12px] leading-snug text-[var(--texte-secondaire)]" /></div></div>}
       {/* La publicité n'est pas un geste de cet écran (25/09) : l'état dit ce
           qui est vrai en base et pourquoi rien ne part. */}
-      <div className={caseACocher}><span><b>Publicité payante : non ouverte</b><small className="mt-1 block text-[var(--texte-secondaire)]">{comptePublicitaire ? "Compte Meta Ads relié en lecture seule : Gerimmo suit les résultats et les dépenses, sans lancer de campagne." : "Compte Meta Ads à relier. Aucune campagne payante ne part de Gerimmo."}{reglages.publicite_active ? " Le réglage enregistré (publicité autorisée) est conservé pour le jour où elle ouvrira." : ""}</small></span></div>
+      <div className={caseACocher}><span><b>Publicité payante : non ouverte</b><small className="mt-1 block text-[var(--texte-secondaire)]">{comptePublicitaire ? `Compte Meta Ads relié en lecture seule : ${MARQUE.nom} suit les résultats et les dépenses, sans lancer de campagne.` : `Compte Meta Ads à relier. Aucune campagne payante ne part de ${MARQUE.nom}.`}{reglages.publicite_active ? " Le réglage enregistré (publicité autorisée) est conservé pour le jour où elle ouvrira." : ""}</small></span></div>
     </div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="grid gap-1"><span className="libelle-champ">Premier jour</span><select className={champ} name="jour_1" defaultValue={reglages.jours_semaine[0] ?? 2}>{JOURS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>

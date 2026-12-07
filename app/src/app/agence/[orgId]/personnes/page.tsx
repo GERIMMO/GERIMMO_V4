@@ -8,12 +8,13 @@ import { FormulairePersonne } from "./formulaire-personne";
 import { ListePersonnes, type PersonneListe } from "./liste-personnes";
 import { lireRetourBailPersonne, suiteCreationPersonne } from "@/lib/retour-bail-personne";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
+import { MARQUE } from "@/lib/marque";
 
 // La rubrique comprend aussi les propriétaires : son titre couvre tous les rôles.
 export async function generateMetadata(props: PageProps<"/agence/[orgId]/personnes">) {
   const { orgId } = await props.params;
   await verifierAccesEspace(orgId);
-  return { title: "Personnes — Gerimmo" };
+  return { title: `Personnes — ${MARQUE.nom}` };
 }
 
 // Les personnes de l'agence. La fiche n'a pas de rôle en propre (module 0b) :

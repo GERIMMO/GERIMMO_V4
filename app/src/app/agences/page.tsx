@@ -2,12 +2,13 @@ import { Check } from "lucide-react";
 import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { FormulaireListeAttenteAgences } from "./formulaire-liste-attente-agences";
+import { MARQUE } from "@/lib/marque";
 
 export function generateMetadata() {
   return metadonneesPubliques({
-    titre: "Agences de gestion — Gerimmo",
+    titre: `Agences de gestion — ${MARQUE.nom}`,
     description:
-      "L’offre Gerimmo pour les agences de gestion locative est en préparation. Laissez les coordonnées de votre agence : nous vous préviendrons à son ouverture.",
+      `L’offre ${MARQUE.nom} pour les agences de gestion locative est en préparation. Laissez les coordonnées de votre agence : nous vous préviendrons à son ouverture.`,
     chemin: "/agences",
   });
 }
@@ -26,8 +27,8 @@ export default function PageAgences() {
       <main className="flex-1">
         <header className="public-page-intro"><div className="public-conteneur">
           <p className="eyebrow">Agences de gestion</p>
-          <h1>Gerimmo pour les agences arrive.</h1>
-          <p>La V1 de Gerimmo s’adresse aux propriétaires bailleurs et aux SCI. L’offre pour les agences de gestion locative est en préparation : laissez vos coordonnées, nous vous préviendrons à son ouverture.</p>
+          <h1>{MARQUE.nom} pour les agences arrive.</h1>
+          <p>La V1 de {MARQUE.nom} s’adresse aux propriétaires bailleurs et aux SCI. L’offre pour les agences de gestion locative est en préparation : laissez vos coordonnées, nous vous préviendrons à son ouverture.</p>
         </div></header>
         <section aria-labelledby="agences-titre" className="public-conteneur public-section public-contact">
           <div className="public-contact-interieur">

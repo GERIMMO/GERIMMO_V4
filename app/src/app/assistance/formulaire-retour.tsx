@@ -10,6 +10,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { InfoContextuelle } from "@/components/info-contextuelle";
+import { MARQUE } from "@/lib/marque";
 
 const champ="w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 const ICONES = { bug: Bug, question: CircleHelp, idee: Lightbulb, reclamation: MessageSquareWarning, contestation: ShieldCheck };
@@ -20,7 +21,7 @@ export function FormulaireRetour({ecran,action,cle,organisations,contestation=fa
  const [nature,setNature]=useState(contestation?'contestation':idee?'idee':'bug');
  const {etat,soumettre,enCours}=useActionRetour(envoyerRetour);
  if(etat.id)return <div role="status" className="rounded-xl border border-[var(--filet)] bg-[var(--success-soft)] p-5 space-y-3">
-  <p className="font-medium">Votre demande est enregistrée.</p><p>L’équipe Gerimmo peut maintenant l’examiner. Son suivi conserve toutes les réponses.</p>
+  <p className="font-medium">Votre demande est enregistrée.</p><p>L’équipe {MARQUE.nom} peut maintenant l’examiner. Son suivi conserve toutes les réponses.</p>
   <p className="flex flex-wrap gap-x-4 gap-y-2"><Link className="underline" href={`${cheminAssistance}?sel=${etat.id}${contexte?`&${contexte}`:''}#mes-demandes`}>Consulter ma demande</Link>
   <a className="underline" href={`${cheminAssistance}${contexte?`?${contexte}`:''}#nouvelle`}>Nouvelle demande</a>
   {retour&&<Link className="underline" href={retour}>← Retour à la page précédente</Link>}</p>
@@ -49,8 +50,8 @@ export function FormulaireRetour({ecran,action,cle,organisations,contestation=fa
    </InfoContextuelle>
   </div>
   {nature==='bug'&&<p className="text-xs text-muted-foreground">Les signalements de problème et leurs réponses sont conservés six mois, puis supprimés.</p>}
-  {nature==='idee'?<label className="flex items-start gap-2 text-sm"><input type="checkbox" name="partage" required className="mt-1"/>Je comprends que cette idée sera visible des membres de l’espace choisi et de l’équipe Gerimmo. Sans organisation, elle reste visible de moi et de l’équipe Gerimmo.</label>:
-   <p className="text-xs text-muted-foreground">{nature==='contestation'?'Cette demande est examinée uniquement par l’équipe Gerimmo, jamais par le gestionnaire qui a évalué votre travail.':'Votre demande est visible de vous, de l’équipe Gerimmo et, le cas échéant, du gestionnaire concerné.'}</p>}
+  {nature==='idee'?<label className="flex items-start gap-2 text-sm"><input type="checkbox" name="partage" required className="mt-1"/>Je comprends que cette idée sera visible des membres de l’espace choisi et de l’équipe {MARQUE.nom}. Sans organisation, elle reste visible de moi et de l’équipe {MARQUE.nom}.</label>:
+   <p className="text-xs text-muted-foreground">{nature==='contestation'?`Cette demande est examinée uniquement par l’équipe ${MARQUE.nom}, jamais par le gestionnaire qui a évalué votre travail.`:`Votre demande est visible de vous, de l’équipe ${MARQUE.nom} et, le cas échéant, du gestionnaire concerné.`}</p>}
   {etat.erreur&&<p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}
   <div className={styles.envoi}><span>Les champs affichés sont obligatoires, sauf le choix d’un espace.</span><BoutonEnvoi enCours={enCours} enCoursTexte="Envoi…"><Send size={15} aria-hidden="true"/> Envoyer ma demande</BoutonEnvoi></div>
  </form>;

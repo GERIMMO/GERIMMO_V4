@@ -152,7 +152,7 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
   for (const largeur of [390, 1440]) {
     // Design System du 20/11/2026 : sans charte, l'action principale est bleu nuit dans tous les espaces (elle était or
     // dans le seul espace locataire) ; l'or reste l'accent. La charte d'une agence la colore toujours.
-    it(`ED-03 : à ${largeur} px, le bouton principal prend la couleur de la charte, le bleu nuit de Gerimmo sans charte`, async () => {
+    it(`ED-03 : à ${largeur} px, le bouton principal prend la couleur de la charte, le bleu nuit de Thira sans charte`, async () => {
       const page = await ouvrir(largeur, 900, true);
       expect(await style(page, "#locataire-charte .btn-or")).toMatchObject({ fond: "rgb(10, 110, 70)", couleur: "rgb(255, 255, 255)" });
       expect(await style(page, "#locataire .btn-or")).toMatchObject({ fond: "rgb(20, 48, 79)", couleur: "rgb(255, 255, 255)" });

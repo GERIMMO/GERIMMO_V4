@@ -26,6 +26,7 @@ vi.mock("@/lib/documents/rendu", () => ({ rendrePdf: sim.rendrePdf }));
 
 import { enregistrerActivitePrivee } from "@/app/artisan/clients/actions";
 import { messageErreurPrive } from "@/lib/artisan-prive-erreurs";
+import { MESSAGE_ECRITURE_FERMEE } from "@/lib/artisan-prive-exclusion";
 
 const CHANTIER = "00000000-0000-0000-0000-0000000000a1";
 const entreprise = { nom: "Atelier TEST", siret: "12345678901234", telephone: null, email: null, adresse: "2 rue de l’Atelier", mentions: "" };
@@ -67,7 +68,7 @@ describe("devis externe : le rendu PDF échoue (ARC-01)", () => {
     sim.rendrePdf.mockRejectedValue(new Error("Chrome introuvable pour le rendu PDF : installez Google Chrome ou renseignez GERIMMO_CHROME."));
     const r = await valider();
     expect(r.erreur).toMatch(/PDF du devis n’a pas pu être généré \(réf\. DOC-[A-Z0-9]+\)/);
-    expect(r.erreur).not.toMatch(/Chrome|GERIMMO|installez|variable/i);
+    expect(r.erreur).not.toMatch(/Chrome|THIRA|installez|variable/i);
     expect(ecritures()).toHaveLength(0);
   });
 
@@ -153,5 +154,12 @@ describe("messageErreurPrive : par contrainte et par action", () => {
     expect(messageErreurPrive("chantier", doublon)).toBe("Cet enregistrement existe déjà. Rechargez la page avant de recommencer.");
     expect(messageErreurPrive("reglement", 'duplicate key value violates unique constraint "artisan_evenements_prives_artisan_id_cle_key"'))
       .toBe("Cet enregistrement existe déjà. Rechargez la page avant de recommencer.");
+  });
+
+  it("une phrase de la base écrite avant le passage à Thira : l'artisan lit le nom actuel de la marque", () => {
+    const enBase = "Votre inscription a été refusée par Gerimmo : vous ne pouvez plus ajouter ni modifier de clients, de chantiers, de devis ni de factures dans cet outil. Vos dossiers, vos justificatifs et votre export restent consultables.";
+    expect(messageErreurPrive("client", enBase)).toBe(MESSAGE_ECRITURE_FERMEE.refuse);
+    expect(messageErreurPrive("client", enBase)).not.toMatch(/Gerimmo/);
+    expect(messageErreurPrive("client", "Le chantier « Gerimmolis » a changé.")).toBe("Le chantier « Gerimmolis » a changé.");
   });
 });

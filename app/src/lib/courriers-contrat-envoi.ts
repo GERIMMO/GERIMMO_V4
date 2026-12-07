@@ -36,6 +36,7 @@ import { adressesRelaisDuServeur } from "@/lib/relais-alerte-reglage";
 import { echapperMarque } from "@/lib/marque-organisation";
 import { formuleParCode, type Periodicite } from "@/lib/tarifs";
 import { dateParis } from "@/lib/heure-paris-calcul";
+import { MARQUE } from "./marque";
 
 type Service = SupabaseClient;
 
@@ -100,11 +101,11 @@ export async function alerterRelaisContrat(
   await tracer(service, a.evenement, a.details);
   const adresses = options.adresses ?? adressesRelaisDuServeur().valides;
   if (adresses.length === 0) return 0;
-  const html = `<p>Un dossier d’abonnement nécessite une vérification. Consultez le journal de supervision dans votre <a href="${echapperMarque(adresseDuSite() || "")}/admin">espace administrateur Gerimmo</a>.</p>`;
+  const html = `<p>Un dossier d’abonnement nécessite une vérification. Consultez le journal de supervision dans votre <a href="${echapperMarque(adresseDuSite() || "")}/admin">espace administrateur ${MARQUE.nom}</a>.</p>`;
   let envoyees = 0;
   for (const to of adresses) {
     await options.avantEffet?.();
-    const r = await envoyerEmail({ circuit:"lib/courriers-contrat-envoi", avantEnvoi: options.avantEffet, to, subject: "Gerimmo — vérification d’un dossier d’abonnement", html, contexteMetier:{type:"alerte_direction",categorie:"contrat",id:empreinteCourriel(a.cle)}, cleIdempotence: `${a.cle}-${to}` }).catch(
+    const r = await envoyerEmail({ circuit:"lib/courriers-contrat-envoi", avantEnvoi: options.avantEffet, to, subject: `${MARQUE.nom} — vérification d’un dossier d’abonnement`, html, contexteMetier:{type:"alerte_direction",categorie:"contrat",id:empreinteCourriel(a.cle)}, cleIdempotence: `${a.cle}-${to}` }).catch(
       (e: unknown) => {
         if (e instanceof ArretSupervision) throw e;
         return { erreur: "envoi interrompu" };

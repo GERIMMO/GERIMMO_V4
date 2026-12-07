@@ -155,8 +155,8 @@ test("M4 et M7 : parking sans notice exigée ; les anciennes versions de la noti
     await page.goto(`/espace/${ORG}/baux/${dossier.parking.bail}#notice-deposee`);
     await expect(carte).toBeVisible({ timeout: 60_000 });
     await expect(carte).toContainText("Non demandée");
-    await expect(carte).toContainText("Bien déclaré hors habitation · Non demandée par Gerimmo");
-    await expect(carte.locator("[data-notice-effet]")).toHaveText("Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Gerimmo ne bloque pas la signature électronique sans la notice. Si vous la déposez, elle sera jointe au dossier.");
+    await expect(carte).toContainText("Bien déclaré hors habitation · Non demandée par Thira");
+    await expect(carte.locator("[data-notice-effet]")).toHaveText("Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Thira ne bloque pas la signature électronique sans la notice. Si vous la déposez, elle sera jointe au dossier.");
     await expect(carte).not.toContainText("Obligatoire");
     await expect(carte.getByRole("button", { name: "Déposer la notice" })).toBeVisible(); // le dépôt reste possible
     await page.goto(`/espace/${ORG}/baux/${dossier.parking.bail}#signature`);

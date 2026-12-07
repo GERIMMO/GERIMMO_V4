@@ -204,7 +204,7 @@ describe("l'artisan", () => {
     expect(html).toMatch(/role="note"[^>]*data-facture-refusee/);
     expect(t).toMatch(/Votre facture n° F-2026-12 \(1[\s  ]200,00[\s  ]€ TTC\) a été refusée par votre client le 22\/11\/2026\./);
     expect(t).toContain(`Ce qu’il vous demande de corriger : « ${MOTIF} »`);
-    expect(t).toContain("Déposez une facture corrigée. La facture refusée reste au dossier avec son numéro : si vous établissez la nouvelle depuis Gerimmo, donnez-lui un autre numéro.");
+    expect(t).toContain("Déposez une facture corrigée. La facture refusée reste au dossier avec son numéro : si vous établissez la nouvelle depuis Thira, donnez-lui un autre numéro.");
     expect(html).not.toMatch(/<(button|form|input|a)\b/);
   });
 

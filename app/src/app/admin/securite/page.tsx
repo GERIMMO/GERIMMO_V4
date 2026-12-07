@@ -3,6 +3,7 @@ import { ControlesSecurite } from "./controles";
 import Link from "next/link";
 import { TitreEcran } from "@/components/titre-ecran";
 import { ShieldCheck, UsersRound, BookOpenCheck, History, ArrowRight, DatabaseBackup } from "lucide-react";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Sécurité et conformité" };
 
@@ -13,7 +14,7 @@ const acces = [
   { titre: "Veille réglementaire", detail: "Examiner les informations collectées et les conséquences proposées avant diffusion.", href: "/admin/veille", action: "Consulter la veille", icone: BookOpenCheck },
   { titre: "Traçabilité des accès", detail: "Retrouver les actions sensibles et les consultations de documents journalisées.", href: "/admin/journaux", action: "Consulter les journaux", icone: History },
   { titre: "Conservation des données", detail: "Consulter les durées de conservation et les règles de nettoyage existantes.", href: "/admin/conservation", action: "Voir les règles de conservation", icone: DatabaseBackup },
-  { titre: "Informations légales", detail: "Vérifier les informations de l’éditeur reprises dans les pages légales de Gerimmo.", href: "/admin/parametres", action: "Vérifier l’identité de Gerimmo", icone: BookOpenCheck },
+  { titre: "Informations légales", detail: `Vérifier les informations de l’éditeur reprises dans les pages légales de ${MARQUE.nom}.`, href: "/admin/parametres", action: `Vérifier l’identité de ${MARQUE.nom}`, icone: BookOpenCheck },
 ];
 
 export default async function SecuriteSupervision({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}) {

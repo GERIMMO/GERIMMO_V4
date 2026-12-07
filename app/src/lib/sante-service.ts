@@ -23,6 +23,7 @@ import type { RegimeTva } from "@/lib/tarifs";
 // pas le même nombre de « points bloquants ».
 
 import { MISSIONS, TACHES_SUIVIES, estMission, type Equipe } from "./missions";
+import { MARQUE } from "./marque";
 
 export type Etat = "ok" | "attention" | "manque";
 
@@ -825,7 +826,7 @@ export function sansAlerteIA(configuration: Verification[], iaDesactivee: boolea
   if (!iaDesactivee) return configuration;
   return configuration.map((v) =>
     v.cle === "OPENAI_API_KEY"
-      ? { ...v, etat: "ok" as const, information: "Désactivé" as const, commande: undefined, detail: "L’IA est désactivée dans les paramètres généraux : cette ligne n’est pas à traiter. Gerimmo fonctionne en saisie manuelle." }
+      ? { ...v, etat: "ok" as const, information: "Désactivé" as const, commande: undefined, detail: `L’IA est désactivée dans les paramètres généraux : cette ligne n’est pas à traiter. ${MARQUE.nom} fonctionne en saisie manuelle.` }
       : v
   );
 }

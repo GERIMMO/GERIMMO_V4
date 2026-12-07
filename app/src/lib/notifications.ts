@@ -61,6 +61,7 @@ import { lireEnvoisProposes } from "./envois-suspendus";
 import { adresseDuSite } from "./site";
 import { clientDeService } from "./supabase/service";
 import { baseDeLOrganisation } from "@/lib/racine-espace-serveur";
+import { MARQUE } from "./marque";
 
 // ============================================================
 // Partie pure — gabarits
@@ -128,13 +129,13 @@ export function messageInvitationArtisan(p: { organisation: string; lien: string
   const jusquAu = valableJusquAu(p.expireLe, "long");
   const invitant = nomInvitant(p.organisation) ?? "Un propriétaire";
   return {
-    sujet: "Invitation à rejoindre un carnet d’artisans sur Gerimmo",
+    sujet: `Invitation à rejoindre un carnet d’artisans sur ${MARQUE.nom}`,
     html: gabaritNotification({
       titre: "Une invitation à rejoindre un carnet d’artisans",
-      emetteur: "L’équipe Gerimmo",
+      emetteur: `L’équipe ${MARQUE.nom}`,
       lignes: [
-        `${invitant} souhaite vous ajouter à son carnet d’artisans sur Gerimmo, pour pouvoir vous demander des devis et vous confier des interventions.`,
-        "Pour accepter : créez votre compte artisan (ou connectez-vous si vous en avez déjà un), inscrivez votre entreprise (SIRET, métiers, zone d’intervention) et déposez vos attestations de responsabilité civile professionnelle et de garantie décennale. Gerimmo vérifie votre inscription avant toute demande d’intervention.",
+        `${invitant} souhaite vous ajouter à son carnet d’artisans sur ${MARQUE.nom}, pour pouvoir vous demander des devis et vous confier des interventions.`,
+        `Pour accepter : créez votre compte artisan (ou connectez-vous si vous en avez déjà un), inscrivez votre entreprise (SIRET, métiers, zone d’intervention) et déposez vos attestations de responsabilité civile professionnelle et de garantie décennale. ${MARQUE.nom} vérifie votre inscription avant toute demande d’intervention.`,
         `Cette invitation est valable jusqu’au ${jusquAu}. Rien ne se fait sans votre accord : vous pouvez aussi la refuser.`,
         "Vous ne connaissez pas cette personne ? Ignorez ce message : aucun compte n’est créé sans vous.",
       ],
@@ -330,7 +331,7 @@ export function messageFactureReglee(p: {
       emetteur: p.emetteur,
       lignes: [
         declaration,
-        "Cette déclaration vient de votre client ; Gerimmo n'effectue aucun paiement. Vérifiez la réception sur votre compte et, en cas d'écart, rapprochez-vous de lui.",
+        `Cette déclaration vient de votre client ; ${MARQUE.nom} n'effectue aucun paiement. Vérifiez la réception sur votre compte et, en cas d'écart, rapprochez-vous de lui.`,
       ],
       action: { libelle: "Voir ma facturation", lien: p.lien },
     }),
@@ -1396,7 +1397,7 @@ export async function notifierMissionAcceptee(db:SupabaseClient,orgId:string,int
  const iv=await lireIntervention(db,orgId,interventionId); if(!iv)return NON;
  const inc=await lireIncident(db,orgId,iv.incident_id); if(!inc)return NON;
  return expedier(db,{orgId,to:await destinataireAgence(db,orgId,inc.responsable_account_id),role:"agence",evenement:"mission_acceptee",objet:iv.id,cleIdempotence:`mission_acceptee:${iv.id}`,
- message:{sujet:"Intervention acceptée",html:"<p>L’artisan a accepté l’intervention. Connectez-vous à votre espace Gerimmo pour consulter la suite.</p>"}});
+ message:{sujet:"Intervention acceptée",html:`<p>L’artisan a accepté l’intervention. Connectez-vous à votre espace ${MARQUE.nom} pour consulter la suite.</p>`}});
 }
 
 /** Mission refusée par l'artisan (`refuser_mission`) → l'agence. Même client que ci-dessus. */

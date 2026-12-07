@@ -20,10 +20,10 @@ const reponse = (json: unknown) => ({ ok: true, json: async () => json });
 
 describe('connexions Facebook et publicité séparées', () => {
   it('la Page utilise son accès propre et les campagnes leur accès publicitaire', async () => {
-    requete.mockResolvedValueOnce(reponse({ name: 'Gerimmo', followers_count: 2 }))
+    requete.mockResolvedValueOnce(reponse({ name: 'Thira', followers_count: 2 }))
       .mockResolvedValueOnce(reponse({ data: [] }))
       .mockResolvedValueOnce(reponse({ data: [{ spend: '1.20', account_currency: 'EUR' }] }));
-    expect(await santeFacebook()).toMatchObject({ configure: true, nom: 'Gerimmo' });
+    expect(await santeFacebook()).toMatchObject({ configure: true, nom: 'Thira' });
     expect(await campagnesFacebook()).toEqual({ configure: true, campagnes: [] });
     expect(await depenseFacebookDuMois()).toMatchObject({ cents: 120 });
     expect(requete.mock.calls.map(([, options]) => options.headers.Authorization))

@@ -5,7 +5,7 @@ import { IdentiteEditeur } from "../../../src/app/admin/parametres/identite";
 import { TitreEcran } from "../../../src/components/titre-ecran";
 
 const identite = new URLSearchParams(location.search).get("vue") === "identite";
-const valeurs = { denomination: "Gerimmo — démonstration", email: "contact@example.invalid", telephone: "0100000000", siege: "Adresse fictive", forme: "Entreprise individuelle", siret: "00000000000000", rcs: "Exemple", directeurPublication: "Responsable fictif", mediateurNom: "Médiateur fictif", coordonneesSupabase: "Prestataire fictif conservé" };
+const valeurs = { denomination: "Thira — démonstration", email: "contact@example.invalid", telephone: "0100000000", siege: "Adresse fictive", forme: "Entreprise individuelle", siret: "00000000000000", rcs: "Exemple", directeurPublication: "Responsable fictif", mediateurNom: "Médiateur fictif", coordonneesSupabase: "Prestataire fictif conservé" };
 function Banc() {
   const [page, setPage] = useState(1);
   return <main className="mx-auto max-w-4xl p-4 sm:p-7">

@@ -110,7 +110,7 @@ describe("E001, E122 — la page de panne vérifie la lecture avant de l'annonce
     const page = renderToStaticMarkup(await PagePanneArtisan(sansEssai));
     expect(etat.redirections).toEqual([]);
     expect(page).toContain("Lecture momentanément impossible");
-    expect(page).toContain("signalez-le à Gerimmo");
+    expect(page).toContain("signalez-le à Thira");
     expect(page).toContain(">Réessayer</a>");
   });
 });
@@ -174,7 +174,7 @@ describe("Reprises du lot 60", () => {
     // Les pastilles des clients externes.
     const pastilles = renderToStaticMarkup(createElement(NavigationPrivee));
     expect(pastilles).toContain(`>${LIBELLE_EXPORT_ARTISAN}</a>`);
-    expect(pastilles).not.toContain("avec vos données Gerimmo");
+    expect(pastilles).not.toContain("avec vos données Thira");
     expect(pastilles).toContain('href="/api/artisan-prive/export" download=""');
     expect(pastilles).toMatch(/<button[^>]*type="button"[^>]*aria-label="Que contient l’export \?"/);
     expect(pastilles).not.toContain(PRECISION_EXPORT_ARTISAN);
@@ -191,9 +191,9 @@ describe("Reprises du lot 60", () => {
   });
 
   describe("R2 — « Sur place » sans numéro : qui lit la discussion, et seulement si elle est ouverte", () => {
-    it("discussion ouverte : la phrase dit que le client la lit, et le locataire aussi s'il a un compte Gerimmo", () => {
+    it("discussion ouverte : la phrase dit que le client la lit, et le locataire aussi s'il a un compte Thira", () => {
       const phrase = phraseContactOccupant({ telephone: null, discussion: "ouverte" });
-      expect(phrase).toBe("Aucun numéro de téléphone n’a été communiqué pour cette personne. Son nom vous est donné le temps de la mission ; pour un message, écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte Gerimmo.");
+      expect(phrase).toBe("Aucun numéro de téléphone n’a été communiqué pour cette personne. Son nom vous est donné le temps de la mission ; pour un message, écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte Thira.");
       expect(phrase).not.toContain("voyez la discussion");
     });
     it.each(["fermee", "illisible"] as const)("discussion %s : aucun renvoi à la discussion", (discussion) => {

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { EXTENSIONS, type MimeAccepte } from "./file-type";
 import { pageErreurFichier } from "./page-erreur-fichier";
+import { MARQUE } from "./marque";
 
 const DUREE_LIEN = 60;
 /** Marge sous la limite de réponse de l’hébergement pour les anciennes routes PDF. */
@@ -59,7 +60,7 @@ export async function servirFichierSigne(db: SupabaseClient, options: {
   if (!options.sha256 && (telechargement || (options.apercuImage && (mime === "image/png" || mime === "image/jpeg")))) return new Response(null,{status:303,headers:{...entetes,Location:url.toString()}});
   const nonce = randomBytes(18).toString("base64");
   const parametres = JSON.stringify({url:url.toString(),mime:mime ?? "application/octet-stream",nom,sha256:options.sha256}).replaceAll("<","\\u003c");
-  const contenu = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>${echapper(libelle)} — Gerimmo</title>
+  const contenu = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>${echapper(libelle)} — ${MARQUE.nom}</title>
 <style nonce="${nonce}">*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:#f5f6fa;color:#17324f;font:16px/1.5 system-ui}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 18px;background:white;border-bottom:1px solid #dce3eb}header strong{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}header a,header button{flex:0 1 auto;min-height:44px;max-width:100%}@media(min-width:768px){header strong{flex:1 1 20rem}}button,a{font:inherit;border:1px solid #c9d5e4;border-radius:8px;padding:9px 13px;color:#17324f;background:white;text-decoration:none;cursor:pointer}#apercu{height:100%}main{min-height:0}#etat{padding:24px;text-align:center}iframe{border:0;width:100%;height:100%}img{display:block;max-width:100%;height:auto;margin:auto}[hidden]{display:none!important}#aide-pdf{padding:16px;text-align:center}html.incorpore #aide-pdf{display:none!important}@media(max-width:767px){html:not(.incorpore) iframe{display:none}}</style></head>
 <body><header><strong>${echapper(libelle)}</strong><button id="reprendre" type="button">Actualiser</button><a id="ouvrir" target="_blank" rel="noopener noreferrer" hidden>Ouvrir le PDF en plein écran</a><a id="telecharger" hidden>Télécharger</a></header><main><p id="etat" role="status">Ouverture de votre document…</p><p id="aide-pdf" hidden>Sur téléphone, utilisez « Ouvrir le PDF en plein écran » pour parcourir toutes les pages.</p><div id="apercu"></div></main><noscript>Activez JavaScript pour consulter ce document, ou utilisez le téléchargement depuis votre dossier.</noscript>
 <script nonce="${nonce}">const documentSigne=${parametres};

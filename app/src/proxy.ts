@@ -183,6 +183,10 @@ export async function proxy(request: NextRequest) {
     "/api/resend/contact",
     "/api/resend/suivi",
     "/api/sante",
+    // Le compteur des pages vues du site public (Thira, phase 4, 07/12/2026) : appelé par le navigateur d'un visiteur,
+    // sans session à vérifier ni à rafraîchir. La route n'accepte que le nom d'une page publique connue et n'écrit
+    // qu'un compteur (src/app/api/visite/route.ts).
+    "/api/visite",
   ].includes(request.nextUrl.pathname)) {
     return NextResponse.next({ request });
   }

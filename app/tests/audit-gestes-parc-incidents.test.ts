@@ -161,7 +161,7 @@ describe.skipIf(!urlBase)("gestes des incidents et des alertes joués pour de vr
       seConnecter(null);
       const visiteur = await agirEchangeIntervention(dossier.intervention, {}, envoi("Intrus"));
       expect(visiteur.succes).toBeUndefined();
-      expect(visiteur.erreur).toMatch(/^Gerimmo n’a pas pu terminer cette action/);
+      expect(visiteur.erreur).toMatch(/^Thira n’a pas pu terminer cette action/);
       seConnecter(voisin.gerant);
       expect((await agirEchangeIntervention(dossier.intervention, {}, formulaire({ action: "fermer" }))).erreur).toBe("Seul le gestionnaire peut fermer ou rouvrir cette discussion.");
       expect(await messages()).toEqual([]);

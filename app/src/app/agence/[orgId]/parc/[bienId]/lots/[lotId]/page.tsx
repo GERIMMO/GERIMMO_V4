@@ -60,8 +60,9 @@ import { BlocagesLocation } from "../../../blocages-location";
 import { AttentionFiche } from "@/components/fiche-parc";
 import { exigerUuids } from "@/lib/identifiants";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Fiche lot — Gerimmo" };
+export const metadata = { title: `Fiche lot — ${MARQUE.nom}` };
 
 export default async function PageLot(
   props: PageProps<"/agence/[orgId]/parc/[bienId]/lots/[lotId]">

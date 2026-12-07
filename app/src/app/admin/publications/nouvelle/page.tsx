@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FormulaireArticleVierge, FormulaireNouvelArticle } from "./formulaire";
 import { createClient } from "@/lib/supabase/server";
 import { etatIA } from "@/lib/etat-ia";
+import { MARQUE } from "@/lib/marque";
 
 // Le même nom que le titre de l'écran et que le bouton qui y mène.
 export const metadata = { title: "Créer un article" };
@@ -21,7 +22,7 @@ export default async function PageNouvelArticle() {
           <TitreEcran rubrique="journal">Créer un article</TitreEcran>
           <p className="mesure-lecture mt-2 leading-relaxed text-[var(--texte-secondaire)]">
             {assistee
-              ? "Gerimmo rédige à partir des faits que vous validez, prépare le texte Facebook et laisse le tout en brouillon. Vous pouvez aussi partir d’un brouillon vierge. Rien n’est publié avant votre relecture."
+              ? `${MARQUE.nom} rédige à partir des faits que vous validez, prépare le texte Facebook et laisse le tout en brouillon. Vous pouvez aussi partir d’un brouillon vierge. Rien n’est publié avant votre relecture.`
               : etatDeLIA === "desactivee"
                 ? "L’IA est désactivée dans les paramètres : vous partez d’un brouillon vierge, à écrire dans l’éditeur. Rien n’est publié avant votre validation."
                 : "La rédaction assistée n’est pas reliée sur ce serveur : vous partez d’un brouillon vierge, à écrire dans l’éditeur. Rien n’est publié avant votre validation."}

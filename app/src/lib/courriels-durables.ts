@@ -1,7 +1,8 @@
 import { ArretSupervision } from "./controle-effets";
 import { createHash, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-export type ResultatCourriel = { interventionRequise?: boolean; finalisationEnAttente?: boolean; erreur?: string; id?: string; incertain?: true; recuperable?: boolean };
+/** `plafond` : retenu au-delà du plafond d'e-mails du jour de son espace (Thira, phase 3, lib/plafond-courriels.ts). */
+export type ResultatCourriel = { interventionRequise?: boolean; finalisationEnAttente?: boolean; erreur?: string; id?: string; incertain?: true; recuperable?: boolean; plafond?: true };
 export const empreinteCourriel = (s:string) => createHash("sha256").update(s).digest("hex");
 /** Ni adresse, ni corps, ni pièce jointe dans le journal durable. */
 export async function envoyerCourrielDurable(db:SupabaseClient, p:{cle:string;destinataire:string;organisation:string|null;contenu:string}, envoyer:(reference:string)=>Promise<ResultatCourriel>):Promise<ResultatCourriel> {

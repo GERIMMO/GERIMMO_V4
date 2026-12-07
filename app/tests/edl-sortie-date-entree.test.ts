@@ -57,7 +57,7 @@ describe("modèle de l'état des lieux de sortie : la date de l'entrée", () => 
   it.each([null, undefined, ""])("sans date (%j) : la mention reste, à compléter à la main, sans rien ajouter aux informations manquantes", (dateEdlEntree) => {
     const doc = construireEdl(donnees({ dateEdlEntree }));
     expect(doc.html).toContain('data-edl-entree="a-completer"');
-    expect(texte(doc.html)).toContain("État des lieux d'entrée établi le date à porter à la main — aucun état des lieux d'entrée signé n'est enregistré dans Gerimmo pour ce bail.");
+    expect(texte(doc.html)).toContain("État des lieux d'entrée établi le date à porter à la main — aucun état des lieux d'entrée signé n'est enregistré dans Thira pour ce bail.");
     // Le blanc est imprimé comme les autres blancs du document, mais aucun écran ne permet de le remplir : il ne bloque rien.
     expect(doc.html).toContain('<span class="fusion">date à porter à la main</span>');
     expect(doc.manquants).toEqual([]);
@@ -134,7 +134,7 @@ describe("assemblage de l'état des lieux de sortie : l'entrée signée du même
     expect(texte((await assembler()).html)).toContain("État des lieux d'entrée établi le 12/03/2024 .");
   });
 
-  it("aucune entrée signée dans Gerimmo : la mention reste à compléter à la main, le document n'a pas d'information manquante de plus", async () => {
+  it("aucune entrée signée dans Thira : la mention reste à compléter à la main, le document n'a pas d'information manquante de plus", async () => {
     banc.entree = null;
     const document = await assembler();
     expect(document.html).toContain('data-edl-entree="a-completer"');

@@ -25,7 +25,7 @@ beforeEach(()=>{
   m.single.mockResolvedValue({data:{revision:2},error:null});m.upload.mockResolvedValue({error:null});m.pdf.mockResolvedValue(octets);
   m.user.mockResolvedValue({data:{user:{id:"client-a"}}});m.rpc.mockResolvedValue({data:{id:"sent-quote"},error:null});
 });
-describe("Validation et archivage du devis Gerimmo",()=>{
+describe("Validation et archivage du devis Thira",()=>{
   it("recalcule les montants, fige l’identité autorisée et le PDF sans envoyer",async()=>{
     const f=saisie();f.set("artisan_nom","Usurpation");f.set("montant_ttc_cents","1");
     const r=await POST(requete(f),contexte);expect(r.status).toBe(200);expect(r.headers.get("X-Devis-Revision")).toBe("2");

@@ -182,7 +182,7 @@ describe("enchaînement des exercices", () => {
     expect(anneeDeDepart(2026, [], 2026)).toBe(2026);
   });
 
-  it("la chaîne ne remonte qu'aux années au réel connues de Gerimmo (pas de stock fantôme)", () => {
+  it("la chaîne ne remonte qu'aux années au réel connues de Thira (pas de stock fantôme)", () => {
     const reel = new Set([2023, 2024, 2025, 2026]);
     const loyers = new Set([2025, 2026]);
     expect(premiereAnneeChainee(2026, a => reel.has(a) ? "reel" : "micro", a => loyers.has(a))).toBe(2025);

@@ -15,8 +15,9 @@ import {
 import { EchecLecture } from "../../documents/echec-lecture";
 import { FormulaireIncident } from "./formulaire-incident";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Déclarer un incident — Gerimmo" };
+export const metadata = { title: `Déclarer un incident — ${MARQUE.nom}` };
 
 export default async function PageNouvelIncident(
   props: PageProps<"/agence/[orgId]/incidents/nouveau">

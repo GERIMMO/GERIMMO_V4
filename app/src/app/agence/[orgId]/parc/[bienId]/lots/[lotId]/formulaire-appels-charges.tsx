@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChampFichier } from "@/components/champ-fichier";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
+import { MARQUE } from "@/lib/marque";
 
 export type PosteCharge = {
   id: string;
@@ -230,7 +231,7 @@ function FormCreerAppel({
         </BoutonEnvoi>
       </div>
       <p className="text-sm text-muted-foreground">
-        Puis saisissez chaque poste. Chacun naît « à qualifier » : Gerimmo suggère une nature d’après son intitulé, vous
+        Puis saisissez chaque poste. Chacun naît « à qualifier » : {MARQUE.nom} suggère une nature d’après son intitulé, vous
         choisissez et confirmez poste par poste. Rien n’est mis à la charge du locataire sans votre choix.
       </p>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}

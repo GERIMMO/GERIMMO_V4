@@ -7,7 +7,8 @@ import { CoquilleAuth } from "@/components/coquille-auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { LIBELLES_INVITATION } from "@/lib/invitations-locataire";
 import { ReponseInvitation } from "./reponse";
-export const metadata = { title: "Invitation locataire — Gerimmo" };
+import { MARQUE } from "@/lib/marque";
+export const metadata = { title: `Invitation locataire — ${MARQUE.nom}` };
 // Présentation seule (Design System « Maison », 20/11) : l'état de l'invitation se lit dans une pastille de statut.
 const PASTILLE_INVITATION: Record<string, string> = { en_attente: "puce puce-prep", acceptee: "puce puce-loue" };
 export default async function PageInvitation({ params }: { params: Promise<{ invitationId: string }> }) {

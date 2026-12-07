@@ -57,7 +57,7 @@ const texte = (html: string) =>
 /** Le contenu de chaque région role="status" (vides comprises). */
 const statuts = (html: string) => [...html.matchAll(/<p[^>]*role="status"[^>]*>([^<]*)<\/p>/g)].map((m) => texte(m[1]));
 
-const SUCCES_REGLEMENT = "Règlement de 239,68 € enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Gerimmo ; l’artisan est prévenu de votre déclaration.";
+const SUCCES_REGLEMENT = "Règlement de 239,68 € enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Thira ; l’artisan est prévenu de votre déclaration.";
 const SUCCES_RETRAIT = "Règlement retiré : la contre-écriture est passée au journal et l’état de la facture est recalculé. Le règlement reste visible, marqué « retiré ».";
 
 beforeEach(() => { sim.etat = {}; });
@@ -230,7 +230,7 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
 
   it("explique dès l’accueil de la facturation que ces règlements sont déclarés, sans confirmation bancaire", async () => {
     const avantDetails = texte((await rendre()).split("<details")[0]);
-    expect(avantDetails).toContain("Gerimmo affiche les règlements déclarés par vos clients, sans confirmation bancaire.");
+    expect(avantDetails).toContain("Thira affiche les règlements déclarés par vos clients, sans confirmation bancaire.");
     expect(avantDetails).toContain("Vérifiez la réception sur votre compte.");
   });
 

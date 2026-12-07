@@ -15,6 +15,7 @@ import { clientDeService } from "@/lib/supabase/service";
 import { particuleDe } from "@/lib/elision";
 import { echapperHtml } from "@/lib/quittance-email";
 import { adresseDuSite } from "@/lib/site";
+import { MARQUE } from "./marque";
 
 export type DecisionNotifiee = "refus" | "suspension";
 export const DECISIONS_NOTIFIEES: readonly DecisionNotifiee[] = ["refus", "suspension"];
@@ -30,7 +31,7 @@ export type MotifsDecisionArtisan = {
 };
 
 export function sujetDecisionArtisan(decision: DecisionNotifiee): string {
-  return decision === "refus" ? "Votre inscription sur Gerimmo n’a pas été retenue" : "Votre inscription sur Gerimmo est suspendue";
+  return decision === "refus" ? `Votre inscription sur ${MARQUE.nom} n’a pas été retenue` : `Votre inscription sur ${MARQUE.nom} est suspendue`;
 }
 
 const jour = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
@@ -41,8 +42,8 @@ export function corpsDecisionArtisan(m: MotifsDecisionArtisan): string {
   // « de l'inscription de Durand Plomberie », « d'Atelier Martin » : l'élision suit le nom tel qu'il est écrit.
   const de = particuleDe(nom || "votre entreprise");
   const annonce = m.decision === "refus"
-    ? `Votre demande d’inscription au réseau d’artisans de Gerimmo pour <strong>${entreprise}</strong> a été examinée le ${jour(m.decideLe)}. Elle n’a pas été retenue.`
-    : `La validation de l’inscription ${de}<strong>${entreprise}</strong> au réseau d’artisans de Gerimmo est suspendue depuis le ${jour(m.decideLe)}. Tant que cette suspension dure, vous n’êtes plus proposé pour de nouvelles demandes.`;
+    ? `Votre demande d’inscription au réseau d’artisans de ${MARQUE.nom} pour <strong>${entreprise}</strong> a été examinée le ${jour(m.decideLe)}. Elle n’a pas été retenue.`
+    : `La validation de l’inscription ${de}<strong>${entreprise}</strong> au réseau d’artisans de ${MARQUE.nom} est suspendue depuis le ${jour(m.decideLe)}. Tant que cette suspension dure, vous n’êtes plus proposé pour de nouvelles demandes.`;
   // Le motif est celui du superviseur, mot pour mot ; ses retours à la ligne sont gardés.
   const motif = echapperHtml(m.motif.trim()).replace(/\r?\n/g, "<br>");
   // Phase 3, lot 60 (E121) : la rubrique porte à l'écran un seul nom, « Ma fiche entreprise » ; le courriel le reprend.
@@ -52,11 +53,11 @@ export function corpsDecisionArtisan(m: MotifsDecisionArtisan): string {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1c2333">
 <p>Bonjour,</p>
 <p>${annonce}</p>
-<p style="margin-bottom:4px"><strong>Motif communiqué par Gerimmo :</strong></p>
+<p style="margin-bottom:4px"><strong>Motif communiqué par ${MARQUE.nom} :</strong></p>
 <blockquote style="margin:0 0 16px 0;padding:8px 12px;border-left:3px solid #c8ccd6;color:#1c2333">${motif}</blockquote>
-<p>Vous pouvez répondre à cette décision et demander un réexamen : depuis votre espace artisan, rubrique « Ma fiche entreprise », lien « Contactez Gerimmo ».</p>
+<p>Vous pouvez répondre à cette décision et demander un réexamen : depuis votre espace artisan, rubrique « Ma fiche entreprise », lien « Contactez ${MARQUE.nom} ».</p>
 ${espace}
-<p style="color:#5b6478">L’équipe Gerimmo</p>
+<p style="color:#5b6478">L’équipe ${MARQUE.nom}</p>
 </div>`;
 }
 

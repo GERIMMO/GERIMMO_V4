@@ -34,7 +34,7 @@ async function tientDansLEcran(p: Page, cible: Locator) {
   expect(await debordementHorizontal(p)).toBeLessThanOrEqual(1);
 }
 
-test("pièces demandées, notice, cautionnement et congé : Gerimmo avertit et dit ce qu'il ne vérifie pas", async ({ page }, info) => {
+test("pièces demandées, notice, cautionnement et congé : Thira avertit et dit ce qu'il ne vérifie pas", async ({ page }, info) => {
   test.setTimeout(240_000);
   const url = process.env.SUPALOCAL_DB;
   test.skip(!url || !/^postgres(?:ql)?:\/\/[^@]*@(?:localhost|127\.0\.0\.1):\d+\/gerimmo_ci_[a-z_]+_api$/.test(url), "Base API locale fictive requise");
@@ -105,7 +105,7 @@ test("pièces demandées, notice, cautionnement et congé : Gerimmo avertit et d
     await page.goto(`/espace/${ORG}/baux/${bail}#notice-information`);
     const notice = page.locator("#notice-information:visible");
     await expect(notice).toBeVisible({ timeout: 30_000 });
-    await expect(notice.locator("[data-notice-resume]")).toContainText("Gerimmo en prépare un résumé");
+    await expect(notice.locator("[data-notice-resume]")).toContainText("Thira en prépare un résumé");
     await expect(notice.locator("[data-notice-resume]")).toContainText("il ne remplace pas la notice officielle, dont le texte complet est à remettre au locataire avec le bail");
     await expect(notice.getByRole("button", { name: "Générer le résumé de la notice (PDF)" })).toBeVisible();
     await tientDansLEcran(page, notice);
@@ -116,7 +116,7 @@ test("pièces demandées, notice, cautionnement et congé : Gerimmo avertit et d
     await page.goto(`/espace/${ORG}/baux/${bail}#inventaire`);
     const rappelCaution = page.locator("[data-rappel-caution-societe]:visible");
     await expect(rappelCaution).toContainText("Bailleur en société (SCI non familiale, autre personne morale) : la loi ne lui permet de demander la caution d’une personne que si le logement est loué à un étudiant qui ne bénéficie pas d’une bourse de l’enseignement supérieur.");
-    await expect(rappelCaution).toContainText("Hors de ce cas, Gerimmo ne prépare pas l’acte.");
+    await expect(rappelCaution).toContainText("Hors de ce cas, Thira ne prépare pas l’acte.");
     await tientDansLEcran(page, rappelCaution);
     const rappelColocation = page.locator("[data-rappel-caution-colocation]:visible");
     await expect(rappelColocation).toContainText("Bail à plusieurs locataires : l’acte nomme le locataire pour lequel la caution s’engage.");
@@ -136,7 +136,7 @@ test("pièces demandées, notice, cautionnement et congé : Gerimmo avertit et d
     // Textes officiels, lot T1 : le rappel ne dit plus « Gerimmo n’a pas pu comparer ce modèle au texte officiel » (le modèle a
     // été rapproché du recueil fourni par le dirigeant) ; il reste « à faire relire » et sans garantie.
     await expect(aRelire).toContainText("À faire relire avant de notifier. Faites relire ce congé pour vente (ADIL, avocat, commissaire de justice).");
-    await expect(aRelire).toContainText("Gerimmo ne garantit pas que ce modèle soit complet ni à jour.");
+    await expect(aRelire).toContainText("Thira ne garantit pas que ce modèle soit complet ni à jour.");
     await tientDansLEcran(page, aRelire);
     // Lot T1 : la date limite de réception du terme en cours, la notice à joindre soi-même, « réception » et non « présentation ».
     const dateLimite = page.locator("[data-conge-date-limite]:visible");
@@ -144,7 +144,7 @@ test("pièces demandées, notice, cautionnement et congé : Gerimmo avertit et d
     await expect(dateLimite).toContainText("une lettre présentée mais non retirée ne fait pas courir le délai");
     await tientDansLEcran(page, dateLimite);
     const noticeConge = page.locator("[data-conge-notice-a-joindre]:visible");
-    await expect(noticeConge).toContainText("Gerimmo ne l’imprime pas : joignez-la vous-même.");
+    await expect(noticeConge).toContainText("Thira ne l’imprime pas : joignez-la vous-même.");
     await tientDansLEcran(page, noticeConge);
     await expect(page.locator("label[for='conge-b-presentation']:visible")).toContainText("Réception prévue par le locataire");
     await expect(page.locator("body")).not.toContainText("première présentation, dont la date");
@@ -152,7 +152,7 @@ test("pièces demandées, notice, cautionnement et congé : Gerimmo avertit et d
     await motif.selectOption("reprise");
     await expect(aRelire).toHaveAttribute("data-conge-a-faire-relire", "reprise");
     await expect(aRelire).toContainText("Faites relire ce congé pour reprise");
-    await expect(aRelire).toContainText("Gerimmo ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.");
+    await expect(aRelire).toContainText("Thira ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.");
     const adresse = page.locator("#conge-b-adresse:visible");
     const raisons = page.locator("#conge-b-raisons:visible");
     // Par exécution : nom et lien saisis, adresse et raisons vides → la lettre est refusée. L'écran nomme ce qui manque,

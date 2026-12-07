@@ -44,7 +44,7 @@ describe('Retour Zoho Sign sécurisé',()=>{
   await m.tasks[0](); expect(m.sync).toHaveBeenCalledWith(m.service(),m.config(),'circuit');
   expect(m.eq).toHaveBeenCalledWith('prestataire','zoho');expect(m.eq).toHaveBeenCalledWith('environnement','sandbox');expect(m.update).not.toHaveBeenCalled();
  });
- it('ignore une demande qui ne concerne pas Gerimmo',async()=>{m.read.mockResolvedValue({data:null,error:null});expect((await POST(req())).status).toBe(200);expect(m.sync).not.toHaveBeenCalled();});
+ it('ignore une demande qui ne concerne pas Thira',async()=>{m.read.mockResolvedValue({data:null,error:null});expect((await POST(req())).status).toBe(200);expect(m.sync).not.toHaveBeenCalled();});
  it('une réception dupliquée après archivage ne crée pas de nouvelle copie',async()=>{m.read.mockResolvedValue({data:{id:'circuit',etat:'termine'},error:null});expect((await POST(req())).status).toBe(200);expect(m.sync).not.toHaveBeenCalled();});
  it('accuse réception avant un téléchargement bloqué',async()=>{m.sync.mockImplementation(()=>new Promise(()=>{}));expect((await POST(req())).status).toBe(200);expect(m.sync).not.toHaveBeenCalled();expect(m.tasks).toHaveLength(1);});
  it('une interruption après réception reste reprenable sans divulguer de données',async()=>{m.sync.mockRejectedValue(new Error('secret-a-ne-pas-afficher'));const r=await POST(req());expect(r.status).toBe(200);await m.tasks[0]();expect(JSON.stringify(await r.json())).not.toContain('secret-a');expect(m.update).toHaveBeenCalledWith({erreur:'Le suivi Zoho Sign doit être repris.'});});
@@ -79,7 +79,7 @@ describe('Retour Zoho Sign : une livraison rejouée ne relance rien',()=>{
   expect(m.tasks).toHaveLength(4);
   expect(new Set(m.rpc.mock.calls.map(([,p])=>p.p_cle)).size).toBe(4);
  });
- it('une même livraison pour une autre demande Gerimmo est une autre clé',async()=>{
+ it('une même livraison pour une autre demande Thira est une autre clé',async()=>{
   expect(cleLivraisonWebhookZoho('11000000000001','RequestCompleted','{}')).not.toBe(cleLivraisonWebhookZoho('11000000000002','RequestCompleted','{}'));
   expect(cleLivraisonWebhookZoho('11000000000001','RequestCompleted','{}')).not.toBe(cleLivraisonWebhookZoho('11000000000001','RequestCompleted','{ }'));
  });

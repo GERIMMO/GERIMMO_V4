@@ -47,7 +47,7 @@ const RPC_COURRIERS: Record<string, string[]> = {
 const secret = `whsec_${randomBytes(24).toString("hex")}`;
 const suivi: { stripe?: Stripe; db?: Client; client?: string; produit?: string; prix?: string; abonnement?: string; session?: string; org?: string } = {};
 
-describe.skipIf(!cle)("Paiements simulés chez Stripe et application dans Gerimmo", () => {
+describe.skipIf(!cle)("Paiements simulés chez Stripe et application dans Thira", () => {
   beforeAll(async () => {
     if (!cle?.startsWith("sk_test_") && !cle?.startsWith("rk_test_")) throw new Error("Une clé Stripe de TEST est obligatoire.");
     const url = new URL(process.env.SUPABASE_DB_URL ?? "");
@@ -57,11 +57,11 @@ describe.skipIf(!cle)("Paiements simulés chez Stripe et application dans Gerimm
     suivi.stripe = new Stripe(cle, { maxNetworkRetries: 1, timeout: 20000 });
     suivi.db = new Client({ connectionString: url.toString() }); await suivi.db.connect(); await suivi.db.query("begin");
     suivi.org = (await suivi.db.query("insert into public.organizations(name,type,status,essai_fin) values ('Recette Stripe fictive','proprietaire_direct','essai',current_date-1) returning id")).rows[0].id;
-    const client = await assurerClientStripe(suivi.stripe, { orgId: suivi.org!, nom: "Gerimmo — recette fictive", email: null, existant: null });
+    const client = await assurerClientStripe(suivi.stripe, { orgId: suivi.org!, nom: "Thira — recette fictive", email: null, existant: null });
     if (!client.ok) throw new Error("Création du client Stripe de test refusée.");
     suivi.client = client.customer;
     await suivi.db.query("insert into public.abonnements(organization_id,stripe_customer_id) values($1,$2)", [suivi.org, suivi.client]);
-    const produit = await suivi.stripe.products.create({ name: "Gerimmo — recette sans argent réel", metadata: { usage: "recette_automatique" } });
+    const produit = await suivi.stripe.products.create({ name: "Thira — recette sans argent réel", metadata: { usage: "recette_automatique" } });
     expect(produit.livemode).toBe(false); suivi.produit = produit.id;
     const prix = await suivi.stripe.prices.create({ product: produit.id, currency: "eur", unit_amount: 100, recurring: { interval: "month" } });
     suivi.prix = prix.id;
@@ -119,7 +119,7 @@ describe.skipIf(!cle)("Paiements simulés chez Stripe et application dans Gerimm
     if (echecs.length) throw new Error(`Nettoyage des objets de test à reprendre : ${echecs.join(", ")}.`);
   }, 120000);
 
-  it("prépare la page de paiement avec les retours Gerimmo et le bon nombre de biens", async () => {
+  it("prépare la page de paiement avec les retours Thira et le bon nombre de biens", async () => {
     const r = await creerSessionPaiement(suivi.stripe!, { prix: suivi.prix!, customer: suivi.client!, quantite: 2,
       orgId: suivi.org!, retourOk: "http://localhost:3100/espaces?paiement=ok", retourAnnule: "http://localhost:3100/espaces?paiement=annule" });
     expect(r.ok).toBe(true);
@@ -184,7 +184,7 @@ describe.skipIf(!cle)("Paiements simulés chez Stripe et application dans Gerimm
     expect((await stripe.creditNotes.list({invoice})).data.map(n => n.id)).toEqual([avoir.id]);
   }, 60000);
 
-  it("ajuste la quantité puis résilie, et Gerimmo retrouve l'état final", async () => {
+  it("ajuste la quantité puis résilie, et Thira retrouve l'état final", async () => {
     expect(await synchroniserQuantite(suivi.stripe!, { subscription: suivi.abonnement!, quantite: 3 })).toMatchObject({ ok: true, quantite: 3 });
     expect(await synchroniserQuantite(suivi.stripe!, { subscription: suivi.abonnement!, quantite: 0 })).toMatchObject({ ok: true, resiliee: true });
     const s = await suivi.stripe!.subscriptions.cancel(suivi.abonnement!);
@@ -222,7 +222,7 @@ describe.skipIf(!cle)("Grille en vigueur du 29/10/2026 chez Stripe (mode test)",
     nouvelle.org = (await nouvelle.db.query(
       "insert into public.organizations(name,type,status,essai_fin) values ('Recette grille 2026','proprietaire_direct','essai',current_date+10) returning id"
     )).rows[0].id;
-    const c = await assurerClientStripe(nouvelle.stripe, { orgId: nouvelle.org!, nom: "Gerimmo — recette grille 2026", email: null, existant: null });
+    const c = await assurerClientStripe(nouvelle.stripe, { orgId: nouvelle.org!, nom: "Thira — recette grille 2026", email: null, existant: null });
     if (!c.ok) throw new Error("Client Stripe de test refusé.");
     nouvelle.client = c.customer;
     await nouvelle.db.query("insert into public.abonnements(organization_id,stripe_customer_id) values($1,$2)", [nouvelle.org, nouvelle.client]);
@@ -485,7 +485,7 @@ describe.skipIf(!cle)("Grille en vigueur du 29/10/2026 chez Stripe (mode test)",
 
   it("renouvelle une échéance réelle de TEST et reçoit son webhook signé via le relais local", async () => {
     const stripe = nouvelle.stripe!;
-    const clock = await stripe.testHelpers.testClocks.create({ frozen_time: Math.floor(Date.now()/1000), name: "Gerimmo — renouvellement fictif" });
+    const clock = await stripe.testHelpers.testClocks.create({ frozen_time: Math.floor(Date.now()/1000), name: "Thira — renouvellement fictif" });
     let client = "", signature = "", sortie = "";
     let liaisonInterrompue=false;
     type Livraison = {id:string; type:string; objet:string; corps:string; entete:string; statut:number};
@@ -581,7 +581,7 @@ describe.skipIf(!cle)("Grille en vigueur du 29/10/2026 chez Stripe (mode test)",
       await attendre(async()=>Boolean(signature),"Le relais Stripe TEST n’est pas prêt");
       vi.stubEnv("STRIPE_WEBHOOK_SECRET",signature);
       const org=(await nouvelle.db!.query("insert into public.organizations(name,type,status,essai_fin) values('Horloge Stripe fictive','proprietaire_direct','essai',current_date-1) returning id")).rows[0].id;
-      const c=await stripe.customers.create({name:"Gerimmo — horloge fictive",test_clock:clock.id,metadata:{gerimmo_org:org}});client=c.id;expect(c.livemode).toBe(false);
+      const c=await stripe.customers.create({name:"Thira — horloge fictive",test_clock:clock.id,metadata:{gerimmo_org:org}});client=c.id;expect(c.livemode).toBe(false);
       await chaine;
       await nouvelle.db!.query("insert into public.abonnements(organization_id,stripe_customer_id) values($1,$2)",[org,client]);
       const pm=await stripe.paymentMethods.attach("pm_card_visa",{customer:client});
@@ -641,7 +641,7 @@ describe.skipIf(!cle)("Grille en vigueur du 29/10/2026 chez Stripe (mode test)",
       await attendre(async()=>{
         await reprendreLivraisons();
         return Boolean((await nouvelle.db!.query("select paiement_en_defaut_depuis from public.abonnements where organization_id=$1",[org])).rows[0].paiement_en_defaut_depuis);
-      },"Gerimmo n’a pas enregistré le défaut du renouvellement");
+      },"Thira n’a pas enregistré le défaut du renouvellement");
       liaisonInterrompue=true;
       await chaine;
       const payee=await stripe.invoices.pay(impayee,{payment_method:pm.id},{idempotencyKey:`recette-regularisation-${impayee}`});
@@ -719,7 +719,7 @@ describe.skipIf(!cle)("Grille en vigueur du 29/10/2026 chez Stripe (mode test)",
     expect((await stripe.subscriptionSchedules.retrieve(mensuel.echeancier)).phases[1].metadata).toMatchObject({gerimmo_unites:"3",gerimmo_periodicite:"mensuel",gerimmo_montant_cents:"997"});
   }, 240000);
 
-  it("portail client : aucune résiliation (plan du 23/10, R04), aucun changement de formule, toujours la configuration Gerimmo", async () => {
+  it("portail client : aucune résiliation (plan du 23/10, R04), aucun changement de formule, toujours la configuration Thira", async () => {
     const r = await ouvrirPortailFacturation(nouvelle.stripe!, { customer: nouvelle.client!, retour: "https://www.gerimmo.app/agence/x/abonnement" });
     if (!r.ok) throw new Error(r.erreur);
     expect(r.url).toMatch(/^https:\/\/billing\.stripe\.com\//);

@@ -81,7 +81,6 @@ async function assembler(): Promise<string> {
   }
 }
 
-const DUREE_ESSAI = "2 mois";
 const CODE_MAL_FORME = "Le code de parrainage n'a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.";
 const TROP_DE_DEMANDES = "Trop de demandes de lien pour cette adresse ou depuis ce réseau. Réessayez dans une heure.";
 const LIMITE: ResultatInscription = { erreur: TROP_DE_DEMANDES, limite: true };
@@ -90,7 +89,7 @@ const ADRESSE = ["camille-martin", "example.invalid"].join("@");
 /** Le HTML que le serveur rend pour la page, avec l'état d'action qu'il a sous la main. */
 function htmlDuServeur(etat: EtatInscription): string {
   mocks.etat = etat;
-  const formulaire = renderToString(createElement(StrictMode, null, createElement(FormulaireInscription, { dureeEssai: DUREE_ESSAI })));
+  const formulaire = renderToString(createElement(StrictMode, null, createElement(FormulaireInscription, {})));
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body><div id="racine">${formulaire}</div><script src="/banc.js"></script></body></html>`;
 }
 
@@ -121,7 +120,7 @@ describe.skipIf(!CHROMIUM)("/inscription : « Vous louez en tant que » garde le
       return route.fulfill({ contentType: "text/html; charset=utf-8", body: html });
     });
     if (avecScript) {
-      const banc: BancInscription = { dureeEssai: DUREE_ESSAI, envois: [], inscriptions: [], refus, erreurs: [], pret: false };
+      const banc: BancInscription = { envois: [], inscriptions: [], refus, erreurs: [], pret: false };
       await page.addInitScript((b) => { window.__bancInscription = b; }, banc);
     }
     await page.goto("http://localhost/inscription");

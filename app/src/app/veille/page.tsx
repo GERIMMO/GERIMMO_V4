@@ -4,7 +4,8 @@ import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
 import {ONGLETS_VEILLE,PUBLICS_VEILLE,sourceVeille} from '@/lib/veille-reglementaire';
 import {TitreEcran} from '@/components/titre-ecran';
-export const metadata={title:'Les règles à connaître — Gerimmo'};
+import { MARQUE } from "../../lib/marque";
+export const metadata={title:`Les règles à connaître — ${MARQUE.nom}`};
 // 25/09 (A18) : l'artisan lit ses règles dans sa coquille (`/artisan/regles`) ;
 // l'ancienne adresse y renvoie. Ici, plus de hero photo : un seul bandeau par
 // écran, et cette page n'est l'accueil de personne — un en-tête standard

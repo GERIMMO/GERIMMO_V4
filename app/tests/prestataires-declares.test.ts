@@ -40,7 +40,7 @@ describe("PRESTATAIRES", () => {
     expect(ademe.sousTraitantClient).toBeUndefined();
     expect(ademe.role).toContain("à partir de son numéro");
     expect(ademe.role).toContain("il reçoit ce seul numéro");
-    expect(lire("components/renovation/verification-dpe.tsx")).toContain("Gerimmo transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic.");
+    expect(lire("components/renovation/verification-dpe.tsx")).toContain("{MARQUE.nom} transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic.");
     // Aucun autre fichier du code n'appelle l'ADEME.
     const appelants = (fs.readdirSync(SRC, { recursive: true }) as string[]).filter((f) => /\.(ts|tsx)$/.test(f) && fs.readFileSync(path.join(SRC, f), "utf8").includes("data.ademe.fr/data-fair")).map((f) => f.replaceAll("\\", "/"));
     expect(appelants).toEqual(["lib/renovation/ademe.ts"]);
@@ -60,12 +60,12 @@ describe("PRESTATAIRES", () => {
       expect(lire(fichier)).toContain("https://api.openai.com/");
     }
     const openai = PRESTATAIRES.find((p) => p.nom === "OpenAI")!;
-    expect(openai.role).toContain("assistant « Demander à Gerimmo »");
+    expect(openai.role).toContain("assistant « Demander à Thira »");
     expect(openai.role).toContain("lecture assistée d’une facture ou d’une photo de compteur");
     expect(openai.role).toContain("le fichier choisi par l’utilisateur");
     expect(openai.role).toContain("propositions de devis artisans");
     const page = lire("app/confidentialite/page.tsx").replace(/\s+/g, " ");
-    expect(page).toContain("L’assistant « Demander à Gerimmo » transmet le sujet choisi et les messages que vous écrivez");
+    expect(page).toContain("L’assistant « Demander à {MARQUE.nom} » transmet le sujet choisi et les messages que vous écrivez");
     expect(page).toContain("transmet le fichier que vous avez choisi, avec ce qu’il contient");
     expect(page).toContain("L’écran le rappelle avant l’envoi.");
     // La page ne promet que ce que le code fait : l'option « sans conservation » est bien envoyée, par les deux chemins.
@@ -73,7 +73,7 @@ describe("PRESTATAIRES", () => {
     for (const fichier of ["lib/conversation-privee-ia.ts", "lib/lecture-document-ia.ts"]) expect(lire(fichier)).toMatch(/store:\s*false/);
     // Et l'écran le rappelle effectivement avant l'envoi, sur chacun des trois points d'entrée.
     for (const composant of ["components/assistant-prive.tsx", "components/lecture-document-assistee.tsx", "components/depenses-simplifiees.tsx"]) {
-      expect(lire(composant)).toMatch(/OpenAI, le prestataire d’IA de Gerimmo, établi aux États-Unis/);
+      expect(lire(composant)).toMatch(/OpenAI, le prestataire d’IA de \{MARQUE\.nom\}, établi aux États-Unis/);
     }
   });
 

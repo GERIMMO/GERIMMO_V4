@@ -131,7 +131,9 @@ for(const largeur of [390,1440]) test.describe(`${largeur}px`,()=>{
   await db.query("select attester_echec_definitif_ar24($1,$2,'Attestation fictive de recette locale')",[ORG,courrier]);
   await rechargerApresFixture(page);await historique.locator('summary').click();await historique.getByRole('button',{name:'Voir le courrier et son suivi'}).click();
   await fiche.getByRole('button',{name:'Préparer une nouvelle lettre'}).click();await historique.getByRole('button',{name:'Préparer la nouvelle lettre'}).click();
-  await expect(historique.getByRole('alert')).toContainText('L’envoi AR24 n’est pas encore activé');
+  // Mission Thira, phase 2 (07/12/2026) : la lettre recommandée électronique est un service payant fermé à la livraison.
+  // Fermé, l'écran l'annonce « disponible prochainement » avant même de regarder la connexion AR24 ; rien n'est créé.
+  await expect(historique.getByRole('alert')).toContainText('La lettre recommandée électronique sera disponible prochainement. Rien n’a été envoyé');
   expect((await db.query('select id from recommandes_ar24 where bail_id=$1',[bail])).rowCount).toBe(1);expect(erreurs).toEqual([]);
  } finally {
   try { await contexteProprietaire?.close(); } finally {

@@ -4,14 +4,15 @@ import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { ImageJournal } from "@/components/image-journal";
 import { titreSansDoublon } from "@/lib/sujet-veille-marketing";
+import { MARQUE } from "@/lib/marque";
 
 // 29/09 : la description ne promet plus des sujets précis (révision,
 // régularisation, impayés) que le journal ne traite pas forcément : elle dit
 // ce qu'il est.
 export const metadata = metadonneesPubliques({
-  titre: "Journal — Gerimmo",
+  titre: `Journal — ${MARQUE.nom}`,
   description:
-    "Le journal de Gerimmo : actualités et repères sur la gestion locative, pour les propriétaires bailleurs et leurs locataires.",
+    `Le journal de ${MARQUE.nom} : actualités et repères sur la gestion locative, pour les propriétaires bailleurs et leurs locataires.`,
   chemin: "/journal",
 });
 

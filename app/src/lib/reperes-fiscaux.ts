@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 /**
  * Audit palier 1, P2-09 — les deux valeurs du régime micro-foncier citées par l'aide du récapitulatif fiscal.
  *
@@ -107,7 +108,7 @@ export function phrasesMicroFoncier(reperes: ReperesFiscaux | null): { regle: st
   return {
     regle,
     verification: reperes.verifieLe
-      ? `Plafond et abattement vérifiés par Gerimmo le ${jourEnFrancais(reperes.verifieLe)}${reperes.source ? ` (source\u00A0: ${reperes.source})` : ""}. Une loi de finances peut les modifier\u00A0: la notice officielle fait foi.`
+      ? `Plafond et abattement vérifiés par ${MARQUE.nom} le ${jourEnFrancais(reperes.verifieLe)}${reperes.source ? ` (source\u00A0: ${reperes.source})` : ""}. Une loi de finances peut les modifier\u00A0: la notice officielle fait foi.`
       : "Aucune date de vérification n’est enregistrée pour ce plafond et cet abattement\u00A0: contrôlez-les dans la notice officielle avant de vous en servir.",
   };
 }

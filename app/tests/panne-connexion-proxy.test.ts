@@ -49,7 +49,7 @@ describe("service de connexion muet : la page dit la panne et garde la session",
       expect(r.headers.get("retry-after")).toBe("30");
       expect(r.headers.get("content-type")).toContain("text/html");
       const page = await r.text();
-      expect(page).toContain("Gerimmo est momentanément indisponible");
+      expect(page).toContain("Thira est momentanément indisponible");
       expect(page).toContain("Votre session n’a pas été fermée et vos données sont conservées.");
       expect(page).toContain('<a href="">Réessayer</a>');
       expect(page).not.toContain("Connectez-vous");

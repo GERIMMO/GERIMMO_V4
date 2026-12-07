@@ -64,7 +64,7 @@ it('reçoit une seule alerte quotidienne, refuse le non-habilité puis la repris
  await q("insert into memberships(account_id,role) values($1,'super_admin')",[chef.id]);
  vi.stubEnv('GERIMMO_RELAIS_EMAILS',[chef.email,autre.email].join(','));
  const jour=(await q("insert into relais_alertes_envois(jour) values(aujourdhui_paris()) on conflict(jour) do update set statut='en_cours' returning jour::text"))[0].jour;
- const p={to:chef.email,subject:'Suivi Gerimmo',html:'Consultez le relais.',contexteMetier:{type:'alerte_direction' as const,categorie:'quotidienne' as const,id:jour},cleIdempotence:'relais-'+jour};
+ const p={to:chef.email,subject:'Suivi Thira',html:'Consultez le relais.',contexteMetier:{type:'alerte_direction' as const,categorie:'quotidienne' as const,id:jour},cleIdempotence:'relais-'+jour};
  expect(await envoyerEmail(p)).toMatchObject({id:expect.any(String),finalisationEnAttente:false});
  expect(await envoyerEmail(p)).toMatchObject({id:expect.any(String),finalisationEnAttente:false});
  expect(await envoyerEmail({...p,to:autre.email})).toHaveProperty('erreur');

@@ -84,7 +84,7 @@ describe("retirer un article le fait disparaître tout de suite", () => {
 
 describe("diffusion manuelle et réservation",()=>{
   // Page « Relié » (reliée et lue) : le cas que décrit ce bloc ; les autres états ont le bloc suivant (décision du 25/11).
-  beforeEach(()=>{mocks.facebook.mockReset();mocks.page.mockReset();mocks.page.mockResolvedValue({configure:true,nom:"Page Gerimmo"});});
+  beforeEach(()=>{mocks.facebook.mockReset();mocks.page.mockReset();mocks.page.mockResolvedValue({configure:true,nom:"Page Thira"});});
   it.each([["jeton expiré",true],["réponse perdue",false]] as const)("conserve la bonne issue après %s",async(message,refus)=>{
     const {ecritures}=client("article");
     mocks.facebook.mockImplementationOnce(async (_article,avantEffet)=>{await avantEffet();throw refus?new RefusFacebookCertain(message):new Error(message);});

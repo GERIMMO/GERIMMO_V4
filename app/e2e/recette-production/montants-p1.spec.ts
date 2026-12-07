@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { Client, type ClientConfig } from "pg";
+import { estOrigineProductionAdmise } from "@/lib/site";
 import { lireComptes, verifierCible } from "./cible";
 import { cliquer, espaceDe, expect, test } from "./outils";
 import { pdfFictif } from "../pdf-fictif";
@@ -43,8 +44,8 @@ const MONTANTS = { tag: "@montants" };
 
 /** La connexion à la base de la recette : la production (mêmes garde-fous que inscription-recuperation.spec.ts), ou une base jetable locale. */
 function configurationBase(suffixe: string): ClientConfig {
-  const cible = new URL(verifierCible(process.env.RECETTE_URL));
-  if (cible.hostname === "www.gerimmo.app") {
+  const cible = verifierCible(process.env.RECETTE_URL);
+  if (estOrigineProductionAdmise(cible)) {
     if (process.env.PGHOST !== "aws-0-eu-west-3.pooler.supabase.com" || process.env.PGUSER !== "postgres.rddlxunppddzpsaatdaz"
       || process.env.PGDATABASE !== "postgres" || !process.env.PGPASSWORD || !/^r[0-9]{6,20}-[0-9]{1,5}$/.test(suffixe)) {
       throw new Error("Cible de recette refusée.");

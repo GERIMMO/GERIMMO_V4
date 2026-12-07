@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DATE_LECTURE_REGLE_MICRO_BIC, SOURCE_REGLE_MICRO_BIC, situationPlafondMicroBic, type RecettesReferenceMicroBic } from "@/lib/lmnp/parametres";
 import { formaterEuros, lireNombre } from "@/lib/outils/nombres";
+import { MARQUE } from "@/lib/marque";
 
 export function RepereMicroBic({ annee, seuil, baseImposableCents, recettesConnues = {}, profilMicro = false, seuilTourisme = null }: {
   annee: number; seuil: number | null; baseImposableCents: number | null; recettesConnues?: RecettesReferenceMicroBic;
@@ -43,7 +44,7 @@ export function RepereMicroBic({ annee, seuil, baseImposableCents, recettesConnu
         En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.
       </p>
       {(recettesConnues.precedente != null || recettesConnues.avantDerniere != null) && <p className="text-sm">
-        Les montants proposés reprennent les loyers acquis suivis dans Gerimmo. Vérifiez-les et complétez-les selon votre méthode comptable et les recettes de vos autres locations.
+        Les montants proposés reprennent les loyers acquis suivis dans {MARQUE.nom}. Vérifiez-les et complétez-les selon votre méthode comptable et les recettes de vos autres locations.
       </p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label>Recettes {annee - 1} (€)
@@ -59,7 +60,7 @@ export function RepereMicroBic({ annee, seuil, baseImposableCents, recettesConnu
           : situation === "a-verifier"
             ? "Le plafond reste à vérifier. Renseignez vos recettes des années précédentes."
             : "Le plafond est respecté sur au moins une des deux années. Le micro-BIC reste possible si les montants couvrent toute votre activité et que vous n’avez pas opté pour le réel."}
-        {situation === "sous-le-seuil" && baseImposableCents !== null && ` Sur les loyers connus de Gerimmo, la base indicative serait de ${formaterEuros(baseImposableCents / 100)}.`}
+        {situation === "sous-le-seuil" && baseImposableCents !== null && ` Sur les loyers connus de ${MARQUE.nom}, la base indicative serait de ${formaterEuros(baseImposableCents / 100)}.`}
       </p>
       {profilMicro && situation === "deux-depassements" && <p role="status" className="rounded-lg border p-3 text-sm">
         Votre profil fiscal indique le micro-BIC alors que les deux montants dépassent le seuil. Vérifiez ce régime avec votre comptable.

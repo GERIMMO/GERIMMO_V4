@@ -92,8 +92,9 @@ import { EchecLecture, PageEchecLecture } from "../../parc/echec-lecture";
 import { exigerUuids } from "@/lib/identifiants";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { jourDuMois } from "@/lib/jour-du-mois";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Bail — Gerimmo" };
+export const metadata = { title: `Bail — ${MARQUE.nom}` };
 
 export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[bailId]">) {
   const { orgId, bailId } = await props.params;
@@ -616,7 +617,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               Ce bail a déjà commencé : le contrat signé suffit à l’activer. Un DPE ou un état des risques manquant, ou un DPE classé G, ne bloquent pas ; ils restent signalés dans vos actions à mener.
             </p>}
             {moisBasculeAnnonce && !bail.document_signe && <p className="text-sm" data-loyers-suivis-a-partir>
-              Gerimmo suivra les loyers à partir {deElide(moisBasculeAnnonce)} : ceux d’avant ne seront pas réclamés.
+              {MARQUE.nom} suivra les loyers à partir {deElide(moisBasculeAnnonce)} : ceux d’avant ne seront pas réclamés.
             </p>}
             {/* Décision du 24/11/2026 (Q46) : la signature sur papier n'est pas bloquée par la notice ; l'écran rappelle
                 seulement qu'elle est à annexer au contrat (Gerimmo ne la joint qu'à la signature électronique). */}
@@ -673,7 +674,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               ne dit donc plus « annexe obligatoire » et ne renvoie plus à une notice à remettre. */}
           {!bienDuLot || estBienHabitation(bienDuLot.type) ? (
             <CardDescription data-notice-resume>
-              Annexe obligatoire au contrat. Gerimmo en prépare un résumé, rangé dans
+              Annexe obligatoire au contrat. {MARQUE.nom} en prépare un résumé, rangé dans
               Documents : il ne remplace pas la notice officielle, dont le texte complet
               est à remettre au locataire avec le bail (site officiel de
               l&apos;administration, service-public.fr).
@@ -681,7 +682,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           ) : (
             <CardDescription data-notice-resume="hors-habitation">
               Ce bien n&apos;est pas déclaré comme un logement (appartement, maison, immeuble) :
-              Gerimmo ne demande ni la notice d&apos;information ni son résumé. Vous pouvez
+              {MARQUE.nom} ne demande ni la notice d&apos;information ni son résumé. Vous pouvez
               tout de même générer le résumé ; il sera rangé dans Documents.
             </CardDescription>
           )}
@@ -1022,7 +1023,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               quittances={(quittances ?? []) as Quittance[]}
               revisionIrl={Boolean(bail.revision_irl)}
               cautionAuBail={lignesColoc.some((l) => l.role === "garant" && (!l.date_depart || l.date_depart >= aujourdhuiParis()))}
-              avertissementDpe={bail.revision_irl ? <AvertissementDpe ecart={await lireEcartDpe(supabase, orgId, bail.lot_id)} usage="Sa classe décide si Gerimmo enregistre la révision du loyer : elle est refusée en classe F ou G." /> : null}
+              avertissementDpe={bail.revision_irl ? <AvertissementDpe ecart={await lireEcartDpe(supabase, orgId, bail.lot_id)} usage={`Sa classe décide si ${MARQUE.nom} enregistre la révision du loyer : elle est refusée en classe F ou G.`} /> : null}
               irlReference={bail.irl_valeur === null ? null : Number(bail.irl_valeur)}
               irlTrimestre={bail.irl_trimestre}
               revisions={(revisions ?? []) as Revision[]}
@@ -1387,7 +1388,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               {inventaire?.map(l => <p key={l.id}>{l.piece && `${l.piece} · `}{l.quantite} × {l.designation} · {l.etat ? ETATS_ELEMENT[l.etat] ?? l.etat : "État non renseigné"}{l.observation && ` · ${l.observation}`}</p>)}
             </HistoriqueBailLecture>
             <HistoriqueBailLecture titre="Dépôt de garantie et départ" erreur={Boolean(erreurDepot || erreurConges || erreurIntentions || erreurRestitution)}>
-              {!depotEncaissements?.length && <p>Aucun encaissement de dépôt enregistré dans Gerimmo.</p>}
+              {!depotEncaissements?.length && <p>Aucun encaissement de dépôt enregistré dans {MARQUE.nom}.</p>}
               {depotEncaissements?.map(d => <p key={d.id}>Dépôt encaissé le {formaterDate(d.date_encaissement)} · {eur(d.montant)}{d.versant_libelle && ` · ${d.versant_libelle}`}</p>)}
               {intentions?.map((i,n) => <p key={`intention-${n}`}>Intention de départ le {formaterDate(i.created_at)} · {i.motif || "Motif non renseigné"}</p>)}
               {!conges?.length && <p>Aucun congé enregistré.</p>}

@@ -8,6 +8,7 @@ import { formaterDateHeureParis } from "@/lib/heure-paris";
 import { OuvrirAlertes } from "./ouvrir-alertes";
 import { ValeurVivante } from "@/components/valeur-vivante";
 import styles from "./aujourdhui.module.css";
+import { MARQUE } from "@/lib/marque";
 
 export type DonneesAccueil = {
   finance: FinancialSnapshot | null; assistance: number | null; decisions: DecisionsAttendues;
@@ -48,7 +49,7 @@ export function AccueilDirigeant(props: DonneesAccueil) {
   }) : [];
   const relevéIncomplet = erreurFaits || !faits || faits.indisponibles.length > 0;
   return <div className={styles.accueil}>
-    <section className={styles.sante} aria-label="État de Gerimmo" data-attention={inconnus || difficulte || faitsImportants.length > 0}>
+    <section className={styles.sante} aria-label={`État de ${MARQUE.nom}`} data-attention={inconnus || difficulte || faitsImportants.length > 0}>
       <HeartPulse size={25} aria-hidden="true" />
       <div><h2>{inconnus ? "L’état du service reste à vérifier" : difficulte || faitsImportants.length ? "Des points demandent votre attention" : "Aucun blocage signalé par les contrôles disponibles"}</h2>
         <p>Services et demandes relus à l’ouverture. <Link href="/admin/sante">Voir les contrôles et leurs dates →</Link></p>

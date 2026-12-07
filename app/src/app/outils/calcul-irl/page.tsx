@@ -4,9 +4,10 @@ import { URL_SERIE_INSEE_IRL } from "@/lib/outils/irl";
 import { chargerSerieIrl } from "@/lib/outils/irl-insee";
 import { RAPPEL_GEL_DPE } from "@/lib/outils/irl-logement";
 import { CalculateurIrl } from "./calculateur-irl";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Calcul de la révision de loyer (IRL) — Outil gratuit Gerimmo",
+  titre: `Calcul de la révision de loyer (IRL) — Outil gratuit ${MARQUE.nom}`,
   description:
     "Calculez le nouveau loyer selon l'indice de référence des loyers : loyer × nouvel IRL ÷ IRL de référence, alertes de trimestre et de délai, lettre de révision à imprimer. Gratuit, sans compte.",
   chemin: "/outils/calcul-irl",

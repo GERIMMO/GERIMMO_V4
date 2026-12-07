@@ -14,6 +14,7 @@ import {
   CLASSE_LIBELLE,
   Erreur,
 } from "../ui";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * L'auto-inscription de l'artisan (pivot du 2026-09-04 : le réseau artisan
@@ -169,7 +170,7 @@ export function FormulaireInscription({ invitationId }: { invitationId?: string 
         </label>
         <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
           Des codes postaux (91300) ou des départements entiers (91, 94, 77),
-          séparés par des virgules. C&apos;est là que le réseau Gerimmo vous
+          séparés par des virgules. C&apos;est là que le réseau {MARQUE.nom} vous
           proposera, une fois votre inscription validée et votre profil rendu
           public. Vous pourrez la modifier ensuite dans « Ma fiche entreprise ».
         </p>

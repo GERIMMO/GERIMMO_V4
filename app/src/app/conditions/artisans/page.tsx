@@ -9,11 +9,13 @@ import {
   sousTraitantsArtisan,
 } from "@/lib/editeur";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
+import { MARQUE } from "@/lib/marque";
+import { AvisChangementDeNom } from "@/components/coquille-legale";
 
 export const metadata = metadonneesPubliques({
-  titre: "Conditions de l'espace artisan — Gerimmo",
+  titre: `Conditions de l'espace artisan — ${MARQUE.nom}`,
   description:
-    "Les conditions d'utilisation de l'espace artisan de Gerimmo : inscription et validation, gratuité, classement, évaluations, devis, données et responsabilités.",
+    `Les conditions d'utilisation de l'espace artisan de ${MARQUE.nom} : inscription et validation, gratuité, classement, évaluations, devis, données et responsabilités.`,
   chemin: "/conditions/artisans",
 });
 
@@ -53,6 +55,7 @@ export default async function PageConditionsArtisans() {
           ? { document: "conditions_artisans", version: CONDITIONS_ARTISANS_VERSION, identite: indisponible ? null : EDITEUR }
           : undefined
       }
+      avant={<AvisChangementDeNom />}
       apres={
         <nav aria-label="Autres conditions">
           <p>

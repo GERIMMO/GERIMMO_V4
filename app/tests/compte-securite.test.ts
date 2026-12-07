@@ -136,8 +136,8 @@ describe("Sécurité du compte : changer son mot de passe sans passer par un ema
 });
 
 describe("Sécurité du compte : l’état du second facteur", () => {
-  const verifie = { id: "f1", status: "verified", friendly_name: "Application Gerimmo 2026-09-19T08:30:00" };
-  const enAttente = { id: "f2", status: "unverified", friendly_name: "Application Gerimmo 2026-09-19T09:00:00" };
+  const verifie = { id: "f1", status: "verified", friendly_name: "Application Thira 2026-09-19T08:30:00" };
+  const enAttente = { id: "f2", status: "unverified", friendly_name: "Application Thira 2026-09-19T09:00:00" };
 
   it("ne compte pas une configuration interrompue comme une protection", () => {
     expect(etatSecondFacteur([], "aal1")).toBe("aucun");
@@ -155,11 +155,11 @@ describe("Sécurité du compte : l’état du second facteur", () => {
     const formater = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     expect(libelleFacteur(verifie, formater)).toBe("Application ajoutée le 19/09/2026");
     expect(libelleFacteur({ id: "f3" }, formater)).toBe("Application d'authentification");
-    expect(libelleFacteur({ id: "f4", friendly_name: "Application Gerimmo pas-une-date" }, formater)).toBe(
-      "Application Gerimmo pas-une-date"
+    expect(libelleFacteur({ id: "f4", friendly_name: "Application Thira pas-une-date" }, formater)).toBe(
+      "Application Thira pas-une-date"
     );
     const nom = nomPourNouveauFacteur(new Date("2026-09-19T08:30:00Z"));
-    expect(nom).toBe("Application Gerimmo 2026-09-19T08:30:00");
+    expect(nom).toBe("Application Thira 2026-09-19T08:30:00");
     expect(libelleFacteur({ id: "f5", friendly_name: nom }, formater)).toBe("Application ajoutée le 19/09/2026");
   });
 });

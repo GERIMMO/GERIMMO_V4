@@ -10,6 +10,9 @@ import { MODELES } from "@/lib/documents/modeles";
 import { configurationAr24, empreinteCourrierAr24, envoyerRecommandeAr24, lireRecommandeAr24, retrouverRecommandeAr24, type SuiviAr24 } from "@/lib/ar24";
 import { contenuLettreAr24, type RecommandePrepare } from "@/lib/recommandes";
 import { lireMontantSigne } from "@/lib/saisie-montant";
+import { MARQUE } from "@/lib/marque";
+import { servicePayantOuvert } from "@/lib/services-payants-serveur";
+import { REFUS_SERVICE_PAYANT } from "@/lib/services-payants";
 
 export type EtatRecommande = { erreur?: string; succes?: string; courrier?: RecommandePrepare };
 const colonnes = "id,organization_id,bail_id,personne_id,environnement,expediteur_id,tarif_ttc_centimes,destinataire,contenu,empreinte,dette,delai,statut,ar24_id,preuves,cree_le,actualise_le,echec_definitif_confirme_le,remplace_id";
@@ -32,8 +35,11 @@ export async function preparerRecommande(orgId: string,bailId: string,delai: num
   const reprise=existants.data?.find(r=>r.remplace_id===remplaceId);
   if(reprise&&reprise.statut!=="prepare") return chargerRecommande(orgId,reprise.id);
  }
+ // Mission Thira, phase 2 : la lettre recommandée électronique est un service payant à l'acte, fermé tant que le
+ // superviseur ne l'ouvre pas. Un courrier déjà préparé ou envoyé se recharge (ci-dessus) ; aucun nouveau n'est préparé.
+ if(!(await servicePayantOuvert(supabase,"recommande_electronique"))) return {erreur:REFUS_SERVICE_PAYANT.recommande_electronique};
  const config=configurationAr24();
- if(!config || !clientDeService()) return {erreur:"L’envoi AR24 n’est pas encore activé sur Gerimmo. Vous pouvez préparer le PDF et enregistrer le suivi d’un envoi postal dans le bail."};
+ if(!config || !clientDeService()) return {erreur:`L’envoi AR24 n’est pas encore activé sur ${MARQUE.nom}. Vous pouvez préparer le PDF et enregistrer le suivi d’un envoi postal dans le bail.`};
  const environnement=config.baseUrl.includes("sandbox")?"sandbox":"production";
  const [connexion,bail,dette]=await Promise.all([
   supabase.from("connexions_ar24").select("expediteur_id,tarif_ttc_centimes,actif,environnement").eq("organization_id",orgId).maybeSingle(),
@@ -68,6 +74,8 @@ export async function preparerRecommande(orgId: string,bailId: string,delai: num
 export async function confirmerEnvoiRecommande(orgId:string,id:string,donnees:FormData):Promise<EtatRecommande> {
  const {supabase,user}=await verifierGerant(orgId,{geste:"ajout_relance",cible:id});
  if(!user) return {erreur:"Accès refusé."};
+ // Mission Thira, phase 2 : refus avant tout appel à AR24 tant que le superviseur n'a pas ouvert le service.
+ if(!(await servicePayantOuvert(supabase,"recommande_electronique"))) return {erreur:REFUS_SERVICE_PAYANT.recommande_electronique};
  const config=configurationAr24(),service=clientDeService();
  if(!config||!service) return {erreur:"L’envoi AR24 n’est pas activé. Aucun courrier n’a été envoyé."};
  const otp=String(donnees.get("otp")??"").trim();

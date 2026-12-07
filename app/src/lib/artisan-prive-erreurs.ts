@@ -5,6 +5,7 @@
 // pas, et l'échec du rendu PDF montrait le nom d'une variable d'environnement. Le message dépend ici de l'action et de
 // la contrainte que la base a invoquée ; ce qui est technique est journalisé sous une référence, jamais affiché.
 import { MESSAGE_MOTIF_ANNULATION } from "@/lib/artisan-prive-avoir";
+import { MARQUE } from "@/lib/marque";
 
 /** Les actions dont le formulaire demande un justificatif (le devis valide génère le sien). */
 const ACTIONS_AVEC_JUSTIFICATIF = new Set(["decision", "bilan", "facture", "reglement", "annuler_reglement"]);
@@ -59,6 +60,8 @@ const COLONNES: Record<string, string> = {
  * Le message à montrer pour l'erreur d'une action de l'espace privé.
  * Les phrases métier déjà rédigées par la base (« La fiche a changé : rechargez… ») passent telles quelles ; seules les
  * erreurs de contrainte, qui sont du texte technique, sont traduites.
+ * Les fonctions SQL antérieures au passage à Thira (06/12/2026) écrivent encore l'ancien nom de la marque (« refusée par
+ * Gerimmo ») ; les migrations additives ne les réécrivent pas : l'artisan lit le nom actuel, comme partout (sansJargon).
  */
 export function messageErreurPrive(action: string, message: string): string {
   if (/Ce dossier ou cette facture existe déjà|duplicate key|unique constraint/i.test(message)) {
@@ -73,7 +76,7 @@ export function messageErreurPrive(action: string, message: string): string {
       ? "Complétez tous les champs et joignez votre justificatif."
       : "Complétez tous les champs obligatoires.";
   }
-  return message;
+  return message.replace(/\bGerimmo\b/g, MARQUE.nom);
 }
 
 /**

@@ -19,6 +19,7 @@ import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
 import { ProfilsFiscaux } from "@/components/profil-fiscal-detenteur";
 import { TitreEcran } from "@/components/titre-ecran";
 import { chargerReperesFiscaux, phrasesMicroFoncier } from "@/lib/reperes-fiscaux";
+import { MARQUE } from "@/lib/marque";
 
 
 
@@ -248,7 +249,7 @@ export async function RecapitulatifFiscal(props: {
         </div>
         <p className="text-sm text-muted-foreground">
           Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044.
-          Gerimmo vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces.
+          {MARQUE.nom} vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces.
           Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale.
         </p>
         {/* Les mots du fisc gardent leur place dans l'écran ; cette ligne les dit en clair (refonte du 20/11). */}
@@ -266,7 +267,7 @@ export async function RecapitulatifFiscal(props: {
       <h2 className="text-lg">2. Vérifier les montants</h2>
       <div className="loc-carte space-y-2 text-sm">
         <p><strong>Calculé :</strong> les recettes et charges confirmées dans les opérations de l’année.</p>
-        <p><strong>À vérifier :</strong> les pièces non classées, votre situation fiscale et les informations absentes de Gerimmo. Elles ne sont pas ajoutées automatiquement aux totaux.</p>
+        <p><strong>À vérifier :</strong> les pièces non classées, votre situation fiscale et les informations absentes de {MARQUE.nom}. Elles ne sont pas ajoutées automatiquement aux totaux.</p>
         <p className="text-muted-foreground">Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration.</p>
       </div>
       {recap.incomplet&&<div role="status" className="loc-carte space-y-2"><p className="font-medium">À compléter — les totaux portent uniquement sur les montants confirmés.</p><ul className="list-disc pl-5 text-sm">{recap.alertes.map(a=><li key={a}>{a}</li>)}</ul>{phrasePieces&&<p className="text-sm font-medium">{phrasePieces}</p>}<p className="text-sm">Cumul des pièces ou parts à qualifier ({LIBELLE_CUMUL_A_QUALIFIER}) : {eur(recap.aQualifier)}. Ces montants ne sont pas inclus dans les totaux confirmés.</p></div>}
@@ -472,7 +473,7 @@ export async function RecapitulatifFiscal(props: {
             </form>
             : ficheIndisponible
             ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
-            : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : Gerimmo ne dépose rien.</p>
+            : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : {MARQUE.nom} ne dépose rien.</p>
               <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}
         </div>}
       </section>}

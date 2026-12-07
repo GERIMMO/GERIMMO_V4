@@ -31,7 +31,7 @@ const COMPLET = {
   STRIPE_PRIX_BIEN: "price_1",
   STRIPE_PRIX_LOT_AGENCE: "price_2",
   RESEND_API_KEY: "re_xxx",
-  RESEND_EXPEDITEUR: "Gerimmo <no-reply@gerimmo.app>",
+  RESEND_EXPEDITEUR: "Thira <no-reply@gerimmo.app>",
   ZOHO_SIGN_CLIENT_ID: "test",
   ZOHO_SIGN_CLIENT_SECRET: "test",
   ZOHO_SIGN_REFRESH_TOKEN: "test",
@@ -118,7 +118,7 @@ describe("les variables de production", () => {
   });
 
   it("refuse l'expéditeur de test de Resend, qui ne livre qu'au titulaire", () => {
-    const v = etatConfiguration({ ...COMPLET, RESEND_EXPEDITEUR: "Gerimmo <onboarding@resend.dev>" }, REGIME);
+    const v = etatConfiguration({ ...COMPLET, RESEND_EXPEDITEUR: "Thira <onboarding@resend.dev>" }, REGIME);
     expect(v.find((x) => x.cle === "RESEND_EXPEDITEUR")!.etat).toBe("manque");
   });
 

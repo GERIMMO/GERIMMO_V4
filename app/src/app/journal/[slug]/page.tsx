@@ -8,12 +8,13 @@ import { TexteMarkdown } from "@/components/texte-markdown";
 import { OPEN_GRAPH_PAR_DEFAUT, descriptionArticle } from "@/lib/metadonnees-publiques";
 import { ImageJournal, imageArticle } from "@/components/image-journal";
 import { titreSansDoublon } from "@/lib/sujet-veille-marketing";
-import { dureeEssai } from "@/lib/tarifs";
+import { appelInscription } from "@/lib/lancement";
 import { DonneesStructurees } from "@/components/donnees-structurees";
 import { articleJournal, filAriane } from "@/lib/donnees-structurees";
 import { adresseCanonique } from "@/lib/site";
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import { MentionIaArticle } from "@/components/mention-ia-article";
+import { MARQUE } from "@/lib/marque";
 
 export const revalidate = 3600;
 
@@ -37,7 +38,7 @@ async function charger(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/journal/[slug]">) {
   const { slug } = await params;
   const a = await charger(slug);
-  if (!a) return { title: "Article introuvable — Gerimmo" };
+  if (!a) return { title: `Article introuvable — ${MARQUE.nom}` };
   const description = descriptionArticle(a);
   const chemin = `/journal/${slug}`;
   // 06/10 : l'aperçu de partage montre l'illustration de l'article (1536×1024,
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/journal/[slug]">)
   const image = imageArticle(a.facebook_image_url);
   const images = image.repli ? OPEN_GRAPH_PAR_DEFAUT.images : [{ url: image.src, width: 1536, height: 1024, alt: titreSansDoublon(a.titre) }];
   return {
-    title: `${titreSansDoublon(a.titre)} — Journal Gerimmo`,
+    title: `${titreSansDoublon(a.titre)} — Journal ${MARQUE.nom}`,
     description,
     alternates: { canonical: chemin },
     openGraph: {
@@ -129,7 +130,7 @@ export default async function PageArticle({ params }: PageProps<"/journal/[slug]
             révision, régularisation, restitution…). Sous un relais de veille
             ou un article sur le produit, la phrase ne voulait rien dire. */}
         <aside className="loc-carte mt-12" data-appel-inscription>
-          <p className="eyebrow">Dans Gerimmo</p>
+          <p className="eyebrow">Dans {MARQUE.nom}</p>
           <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--texte-secondaire)]">
             {a.veine ? (
               <>
@@ -144,7 +145,7 @@ export default async function PageArticle({ params }: PageProps<"/journal/[slug]
             )}
           </p>
           <Link href="/inscription" className="btn-or mt-4">
-            Créer mon compte — {dureeEssai()} d&apos;essai
+            {appelInscription()}
           </Link>
         </aside>
         <div className="mt-6">

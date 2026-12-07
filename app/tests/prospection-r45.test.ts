@@ -30,7 +30,7 @@ describe("origine et qualité du prospect", () => {
 describe("mention du premier message (texte du plan)", () => {
   it("cite la dénomination, l'origine, la durée, le « Stop » et le lien de la page confidentialité", () => {
     expect(mentionPremierMessageProspect({ denomination: "Prénom Nom EI", origine: "formulaire", lienConfidentialite: "https://gerimmo.example/confidentialite" })).toBe(
-      "Vous recevez ce message de Prénom Nom EI, éditeur de Gerimmo, parce que vous nous avez communiqué votre adresse (formulaire de contact du site). Nous conservons vos coordonnées trois ans au plus après votre dernier contact. Pour ne plus recevoir de message, répondez simplement « Stop » : nous supprimons alors vos coordonnées dans le mois. Détails : https://gerimmo.example/confidentialite."
+      "Vous recevez ce message de Prénom Nom EI, éditeur de Thira, parce que vous nous avez communiqué votre adresse (formulaire de contact du site). Nous conservons vos coordonnées trois ans au plus après votre dernier contact. Pour ne plus recevoir de message, répondez simplement « Stop » : nous supprimons alors vos coordonnées dans le mois. Détails : https://gerimmo.example/confidentialite."
     );
     expect(mentionPremierMessageProspect({ denomination: "Prénom Nom EI", origine: "échange direct", lienConfidentialite: "https://x.example/confidentialite" })).toContain("(échange direct)");
   });

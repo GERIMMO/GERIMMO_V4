@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { classerDepenseLmnp, enregistrerChargeActiviteLmnp, enregistrerConventionJoursLmnp, enregistrerImmobilisationLmnp, enregistrerReportsLmnp, retirerChargeActiviteLmnp, retirerImmobilisationLmnp, type EtatRegistreLmnp } from "@/app/actions/lmnp";
+import { MARQUE } from "@/lib/marque";
 
 export type ChoixLot = { id: string; nom: string };
 export type ReperesDuree = Record<"structure" | "composant" | "mobilier" | "travaux", string>;
@@ -106,7 +107,7 @@ export function FormulaireReports({ orgId, personne, annee, differesCents, defic
 }) {
   const [etat, action, enCours] = useActionStateProtegee(enregistrerReportsLmnp.bind(null, orgId, personne, annee), {});
   const annees = Array.from({ length: 10 }, (_, i) => annee - 10 + i);
-  return <form data-saisie-confirmee action={action} className="space-y-3" aria-label="Reports d’avant Gerimmo">
+  return <form data-saisie-confirmee action={action} className="space-y-3" aria-label={`Reports d’avant ${MARQUE.nom}`}>
     <fieldset disabled={desactive || enCours} className="space-y-3">
       <label className="block text-sm">Amortissements différés non encore déduits au 1er janvier {annee} (€)
         <input name="differes" inputMode="decimal" defaultValue={euros(differesCents)} className={champ} placeholder="0,00" />

@@ -1,5 +1,6 @@
 import { EdlConsultation } from "./edl-consultation";
 import { voieElectronique } from "@/lib/signature-ouverture";
+import { servicePayantOuvert } from "@/lib/services-payants-serveur";
 import { EtapesSaisie } from "@/components/etapes-saisie";
 import Link from "next/link";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
@@ -18,8 +19,9 @@ import { nomComplet } from "@/lib/roles-personnes";
 import { EchecLecture, PageEchecLecture } from "../../../../parc/echec-lecture";
 import { exigerUuids } from "@/lib/identifiants";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "État des lieux — Gerimmo" };
+export const metadata = { title: `État des lieux — ${MARQUE.nom}` };
 
 export default async function PageEdl(
   props: PageProps<"/agence/[orgId]/baux/[bailId]/edl/[edlId]">
@@ -28,7 +30,8 @@ export default async function PageEdl(
   exigerUuids(bailId, edlId);
   const { supabase, estProprietaire, user, role, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   // Relecture du 24/11/2026 (B1, B2) : l'étape « Validation » ne cite la signature électronique qu'à qui peut s'en servir.
-  const signatureElectroniqueOuverte = voieElectronique("edl", orgId, role === "proprietaire_direct" && !traverseeLectureSeule) === "ouverte";
+  // Mission Thira, phase 2 : la signature électronique est aussi un service payant que le superviseur ouvre.
+  const signatureElectroniqueOuverte = voieElectronique("edl", orgId, role === "proprietaire_direct" && !traverseeLectureSeule, process.env, await servicePayantOuvert(supabase, "signature_electronique")) === "ouverte";
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
 

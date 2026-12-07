@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 export const ETAPES_PROSPECT:Record<string,string>={nouveau:'Nouveau contact',qualifie:'Besoin qualifié',demonstration:'Démonstration / essai',offre:'Offre présentée',gagne:'Espace client ouvert',perdu:'Non converti'};
 // Plan de conformité du 23/10 (R45) : origine en liste fermée (contrainte supervision_prospects_origine_liste) et
 // qualité du prospect. Particulier : sa fiche suit sa demande de contact ; professionnel : 36 mois après son dernier contact.
@@ -14,7 +15,7 @@ export function lireProspect(f:FormData){const t=(k:string)=>String(f.get(k)??''
  for(const v of [champs.responsable,champs.organisation_id])if(v&&!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v))return {erreur:'Sélectionnez un responsable ou un espace valide.'};
  return {champs};}
 /** La consigne affichée au-dessus de la mention : la possibilité d'opposition figure dans chaque message (décision 8). */
-export const CONSIGNE_MENTION_PROSPECT='Gerimmo n’envoie aucun message aux prospects. Placez cette mention dans chacun de vos messages :';
+export const CONSIGNE_MENTION_PROSPECT=`${MARQUE.nom} n’envoie aucun message aux prospects. Placez cette mention dans chacun de vos messages :`;
 /**
  * Le cadre de la décision 8 du plan du 23/10 (démarchage) : jamais de message commercial à un particulier sans sa
  * demande ; un professionnel seulement si son adresse vient de lui. Rend la raison du refus, ou null si la mention
@@ -36,5 +37,5 @@ const ORIGINE_DANS_LA_MENTION:Record<string,string>={formulaire:'formulaire de c
 export function mentionPremierMessageProspect(p:{denomination:string|null|undefined;origine:string;lienConfidentialite:string}):string|null{
  const denomination=p.denomination?.trim();const origine=ORIGINE_DANS_LA_MENTION[p.origine];
  if(!denomination||!origine||!p.lienConfidentialite)return null;
- return `Vous recevez ce message de ${denomination}, éditeur de Gerimmo, parce que vous nous avez communiqué votre adresse (${origine}). Nous conservons vos coordonnées trois ans au plus après votre dernier contact. Pour ne plus recevoir de message, répondez simplement « Stop » : nous supprimons alors vos coordonnées dans le mois. Détails : ${p.lienConfidentialite}.`;
+ return `Vous recevez ce message de ${denomination}, éditeur de ${MARQUE.nom}, parce que vous nous avez communiqué votre adresse (${origine}). Nous conservons vos coordonnées trois ans au plus après votre dernier contact. Pour ne plus recevoir de message, répondez simplement « Stop » : nous supprimons alors vos coordonnées dans le mois. Détails : ${p.lienConfidentialite}.`;
 }

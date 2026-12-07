@@ -179,7 +179,7 @@ describe("C56, C58 — demande d'attestation d'assurance", () => {
   });
   it("C58 : un locataire dont l'accès est actif est renvoyé à son espace", async () => {
     const r = succes(await assemblerRappelAssurance(base(tables("proprietaire_direct", "compte-1"), { statut_acces_locataire: { role: "locataire", status: "active" } }), "org", "doc1"));
-    expect(texteDe(r.document.html)).toContain("directement depuis votre espace locataire Gerimmo ou à l'adresse suivante : parc@exemple.fr.");
+    expect(texteDe(r.document.html)).toContain("directement depuis votre espace locataire Thira ou à l'adresse suivante : parc@exemple.fr.");
   });
 });
 

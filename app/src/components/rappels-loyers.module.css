@@ -140,7 +140,9 @@
   .carte[data-condense] .suite { padding-top: 5px; }
 }
 
-.disponible { display: flex; gap: 7px; align-items: center; padding: 7px 9px; background: var(--filet-leger); color: var(--encre); border-radius: var(--rayon-bouton); font-size: 13px; }
+/* Mission Thira, phase 2 : le badge « Disponible prochainement » passe à la ligne sur un téléphone (390 px), au lieu de
+   déborder de l'écran à côté de « Lettre recommandée électronique ». */
+.disponible { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; padding: 7px 9px; background: var(--filet-leger); color: var(--encre); border-radius: var(--rayon-bouton); font-size: 13px; }
 .suite .recommande { display: grid; gap: 6px; }
 .recommande .choix { margin: 0; }
 /* L'envoi du recommandé est l'action principale de ce palier : le bleu nuit, ou la couleur de la charte de l'agence. */

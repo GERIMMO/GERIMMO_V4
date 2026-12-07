@@ -11,8 +11,9 @@ import { CoordonneesBailleur } from "./coordonnees-bailleur";
 import { euros, offreAbonnementUnique, offreParticulier, parPeriode, type Periodicite } from "@/lib/tarifs";
 import { baseEspace } from "@/lib/racine-espace";
 import { ficheARenseigner, type FicheTitulaire } from "@/lib/fiche-titulaire";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Ajouter un bien — Gerimmo" };
+export const metadata = { title: `Ajouter un bien — ${MARQUE.nom}` };
 
 export default async function PageNouveauBien(
   props: PageProps<"/agence/[orgId]/parc/nouveau">

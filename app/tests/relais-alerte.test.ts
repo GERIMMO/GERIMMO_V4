@@ -378,7 +378,7 @@ describe("le passage du relais", () => {
     });
     for (const v of Object.values(terminaison(b.appels)?.p_compteurs as Record<string, unknown>)) expect(typeof v).toBe("number");
     const html = JSON.parse(corps[0]).html as string;
-    expect(JSON.parse(corps[0]).subject).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(JSON.parse(corps[0]).subject).toBe("Thira — relais de 5 h : 1 point à vérifier");
     expect(html).toContain("Nouvelles inscriptions");
     expect(html).toContain("Espaces de propriétaires ouverts en 24 h : 2");
     expect(html).toContain("Sur 7 jours : 3 — au total : 9");
@@ -476,7 +476,7 @@ describe("le passage du relais", () => {
     const b = base({ contacts: { data: { en_attente: 2, depuis_plus_de_48h: 1 }, error: null } });
     const r = await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: lireAdressesRelais("relais@example.com"), site: "https://gerimmo.test" });
     expect(r).toMatchObject({ statut: "envoye", points: 1, envoyes: 1 });
-    expect(fournisseur.acceptes[0].subject).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(fournisseur.acceptes[0].subject).toBe("Thira — relais de 5 h : 1 point à vérifier");
     expect(terminaison(b.appels)).toMatchObject({
       p_points: 1,
       p_compteurs: expect.objectContaining({ demandes_contact_en_attente: 2, demandes_contact_48h: 1, lectures_impossibles: 0 }),
@@ -526,7 +526,7 @@ describe("le passage du relais", () => {
     const r = await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: ADRESSES, site: "https://gerimmo.test" });
     expect(r).toMatchObject({ statut: "envoye", points: 1, envoyes: 2, destinataires: 2 });
     expect(fournisseur.acceptes.map((m) => m.to)).toEqual([["relais@example.com"], ["second@example.org"]]);
-    expect(fournisseur.acceptes[0].subject).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(fournisseur.acceptes[0].subject).toBe("Thira — relais de 5 h : 1 point à vérifier");
     const cles = fournisseur.cles();
     expect(cles).toHaveLength(2);
     expect(new Set(cles).size).toBe(2);
@@ -595,7 +595,7 @@ describe("le passage du relais", () => {
       .toEqual([{ libelle: "Vérification des urgences du relais (toutes les 10 minutes)", etat: "sans_passage" }]);
     const html = htmlAlerteRelais({ ...RIEN, taches: [{ libelle: "Vérification des urgences du relais (toutes les 10 minutes)", etat: "sans_passage" }] }, MATIN, "https://gerimmo.test/admin");
     expect(html).toContain("Vérification des urgences du relais (toutes les 10 minutes) : lancée à l’heure, mais le serveur n’a reçu aucun passage depuis plus de 30 minutes (extension pg_net, adresse du site ou jeton à vérifier)");
-    expect(sujets).toEqual(Array(4).fill("Gerimmo — relais de 5 h : 1 point à vérifier"));
+    expect(sujets).toEqual(Array(4).fill("Thira — relais de 5 h : 1 point à vérifier"));
   });
 
   it("appelé deux fois le même jour : le second passage n'envoie rien", async () => {

@@ -7,8 +7,9 @@ import { ROLES_RESPONSABLES, eur, formaterDate } from "@/lib/ged";
 import { COLONNES, TYPES_SOLDE } from "@/lib/reprise-soldes";
 import { FormulaireReprise } from "./formulaire-reprise";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Reprendre mes comptes — Gerimmo" };
+export const metadata = { title: `Reprendre mes comptes — ${MARQUE.nom}` };
 
 /**
  * La reprise de portefeuille COMPTABLE (module 16 : balance d'ouverture à
@@ -80,7 +81,7 @@ export default async function PageRepriseComptable(
                 : dateReprise ? `reprise le ${formaterDate(dateReprise)}` : "aucune reprise"}
             </span>
             <InfoContextuelle libelle="Qu’est-ce qu’une balance d’ouverture ?">
-              Elle recense, au jour où vos comptes passent dans Gerimmo, les dépôts de garantie, soldes des locataires, provisions de charges et fonds des propriétaires détenus par {organisation.name}.
+              Elle recense, au jour où vos comptes passent dans {MARQUE.nom}, les dépôts de garantie, soldes des locataires, provisions de charges et fonds des propriétaires détenus par {organisation.name}.
             </InfoContextuelle>
           </div>
         </div>

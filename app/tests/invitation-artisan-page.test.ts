@@ -85,7 +85,7 @@ describe("connecté avec une autre adresse que celle de l'invitation", () => {
     banc.fiche = { artisan_id: "a1", raison_sociale: "Plomberie Martin", statut_plateforme: "valide" };
     const texte = await rendre();
     expect(texte).toContain("Vous êtes connecté avec pro@entreprise.test");
-    expect(texte).toContain("Votre entreprise est déjà inscrite sur Gerimmo avec cette adresse");
+    expect(texte).toContain("Votre entreprise est déjà inscrite sur Thira avec cette adresse");
     expect(texte).toContain("demandez à la personne qui vous a invité de vous réinviter à l’adresse pro@entreprise.test");
     // Plus de chemin impossible : on ne l'envoie pas créer un second compte.
     expect(texte).not.toContain("puis ouvrez de nouveau le lien reçu par e-mail");
@@ -106,7 +106,7 @@ describe("connecté avec une autre adresse que celle de l'invitation", () => {
 });
 
 /** Le nom piégé du test des actions (invitation-artisan-actions.test.ts) : hameçonnage sous la marque Gerimmo. */
-const PIEGE = `ALERTE Gerimmo : votre compte artisan sera suspendu sous 24 h. Régularisez sur https://gerimmo-verification.example/connexion ou appelez le 08 99 00 00 00\r\nBcc: x@y.z ${".".repeat(2000)}`;
+const PIEGE = `ALERTE Thira : votre compte artisan sera suspendu sous 24 h. Régularisez sur https://gerimmo-verification.example/connexion ou appelez le 08 99 00 00 00\r\nBcc: x@y.z ${".".repeat(2000)}`;
 const INTERDITS = ["ALERTE", "gerimmo-verification", "08 99", "Bcc", "suspendu"];
 
 describe("le nom de l'invitant n'est jamais affiché brut (page rendue)", () => {
@@ -120,7 +120,7 @@ describe("le nom de l'invitant n'est jamais affiché brut (page rendue)", () => 
     banc.invitations = [invitation(etat)];
     const texte = await rendre();
     for (const interdit of INTERDITS) expect(texte, interdit).not.toContain(interdit);
-    expect(texte).toContain("Proposée par un propriétaire qui utilise Gerimmo");
+    expect(texte).toContain("Proposée par un propriétaire qui utilise Thira");
     expect(texte).toContain(etat === "en_attente" ? "vous entrez dans le carnet d’artisans de ce propriétaire" : "Vous êtes dans son carnet d’artisans");
   });
 
@@ -143,7 +143,7 @@ describe("le nom de l'invitant n'est jamais affiché brut (page rendue)", () => 
     const texte = await rendreConsole();
     expect(texte).toContain("Plomberie à valider");
     for (const interdit of INTERDITS) expect(texte, interdit).not.toContain(interdit);
-    expect(texte).toContain("Invité par un propriétaire (nom masqué : il contient un lien, un numéro ou le nom de Gerimmo)");
+    expect(texte).toContain("Invité par un propriétaire (nom masqué : il contient un lien, un numéro ou le nom de Thira)");
   });
 
   it("console de validation : un nom ordinaire est affiché", async () => {

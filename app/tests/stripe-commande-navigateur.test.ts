@@ -12,6 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, it, expect } from "vitest";
 import { archiverConditionsPubliees } from "@/lib/conditions-versions-serveur";
 import { CONDITIONS_VERSION } from "@/lib/editeur";
+import { LANCEMENT_GRATUIT } from "../src/lib/lancement";
 
 const mode = process.env.GERIMMO_RECETTE_COMMANDE;
 const site = "http://127.0.0.1:3483";
@@ -59,9 +60,13 @@ const editeur = {
 
 // Le CI ordinaire n’a ni clé Stripe, ni accès au banc. Le mode « local » vérifie jusqu'au dernier
 // bouton avant Stripe. Le workflow dédié impose « stripe-test » et doit aussi atteindre Checkout.
-describe.skipIf(!mode)("Commande volontaire depuis l’espace Gerimmo", () => {
+describe.skipIf(!mode)("Commande volontaire depuis l’espace Thira", () => {
   it("refuse une archive absente ou périmée, enregistre les deux accords et vérifie le choix mensuel et annuel", async () => {
     if (mode !== "local" && mode !== "stripe-test") throw Error("Mode de recette inconnu.");
+    // Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, l'espace ne propose aucune commande et
+    // refuse tout geste qui ferait payer, même en TEST. La recette le dit au lieu d'attendre un écran qui ne vient pas ;
+    // elle reprend telle quelle à la fin du lancement (lib/lancement.ts).
+    if (LANCEMENT_GRATUIT) throw Error("Période de lancement gratuite en cours (lib/lancement.ts) : aucune commande ne peut être passée, même en TEST.");
     const cle = process.env.GERIMMO_STRIPE_TEST_KEY;
     if (mode === "stripe-test" && !/^(sk|rk)_test_/.test(cle ?? ""))
       throw Error("La clé Stripe TEST est obligatoire.");
@@ -211,7 +216,7 @@ describe.skipIf(!mode)("Commande volontaire depuis l’espace Gerimmo", () => {
       expect((await archivePublique.text()).includes(editeur.mediateurNom)).toBe(true);
       if (stripe) {
         const client = await stripe.customers.create({
-          name: "Recette fictive Gerimmo",
+          name: "Recette fictive Thira",
           metadata: { organization_id: org, banc: randomUUID() },
         });
         customer = client.id;

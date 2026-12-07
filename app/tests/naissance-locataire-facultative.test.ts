@@ -188,7 +188,7 @@ describe("les écrans", () => {
     expect(identite).toContain("required={Boolean(prenom) && Boolean(communeNaissance)}");
   });
 
-  it("le contrat rédigé par Gerimmo réclame toujours la naissance du locataire", () => {
+  it("le contrat rédigé par Thira réclame toujours la naissance du locataire", () => {
     for (const modele of ["bail-nu", "bail-meuble"]) {
       const source = lire(`src/lib/documents/modeles/${modele}.ts`);
       expect(source, modele).toContain('f.date(p.date_naissance, "Date de naissance du locataire")');

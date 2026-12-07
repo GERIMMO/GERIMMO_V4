@@ -4,11 +4,12 @@ import { Card } from "@/components/ui/card";
 import { FormulaireConnexion } from "./formulaire-connexion";
 import { PurgerCopiesALaDeconnexion } from "@/components/purger-copies-a-la-deconnexion";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Connexion — Gerimmo",
+  titre: `Connexion — ${MARQUE.nom}`,
   description:
-    "Connectez-vous à Gerimmo pour retrouver vos espaces de gestion locative : propriétaire bailleur, locataire ou artisan.",
+    `Connectez-vous à ${MARQUE.nom} pour retrouver vos espaces de gestion locative : propriétaire bailleur, locataire ou artisan.`,
   chemin: "/connexion",
 });
 

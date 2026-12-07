@@ -10,6 +10,7 @@
 // fréquent qui les constate : migration 20261014812000.
 
 import { formaterDateHeureParis } from "./heure-paris";
+import { MARQUE } from "./marque";
 
 /** Au plus 6 e-mails immédiats CRÉÉS par heure glissante ; au-delà, les urgences attendent le passage suivant ou l'e-mail de 5 h. */
 export const PLAFOND_URGENCES_PAR_HEURE = 6;
@@ -65,7 +66,7 @@ export function libelleUrgence(nature: string): string {
 export type UrgenceEnvoi = { nature: string; posee_le: string };
 
 export function sujetUrgencesRelais(n: number): string {
-  return n > 1 ? `Gerimmo — ${n} urgences du relais` : "Gerimmo — urgence du relais";
+  return n > 1 ? `${MARQUE.nom} — ${n} urgences du relais` : `${MARQUE.nom} — urgence du relais`;
 }
 
 function echapper(t: string): string {

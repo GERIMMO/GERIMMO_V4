@@ -13,9 +13,11 @@ import { ProtectionSaisie } from "@/components/protection-saisie";
 import { RepliHorsLigne } from "@/components/repli-hors-ligne";
 import { BoutonAssistance } from "@/components/bouton-assistance";
 import { ContinuiteEspace } from "@/components/continuite-espace";
+import { MesureAudience } from "@/components/mesure-audience";
 import { OPEN_GRAPH_PAR_DEFAUT } from "@/lib/metadonnees-publiques";
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import { adresseCanonique } from "@/lib/site";
+import { MARQUE } from "@/lib/marque";
 
 // Polices locales : Figtree pour l’interface, Manrope pour les chiffres et
 // libellés, Fraunces pour les titres (Design System « Maison », 20/11/2026).
@@ -67,9 +69,9 @@ const DESCRIPTION = "Gestion locative pour propriétaires bailleurs";
 // Une seule identité pour les onglets, favoris et aperçus de partage.
 export const metadata: Metadata = {
   metadataBase: new URL(adresseCanonique()),
-  title: "Gerimmo",
+  title: `${MARQUE.nom}`,
   description: DESCRIPTION,
-  openGraph: { ...OPEN_GRAPH_PAR_DEFAUT, title: "Gerimmo", description: DESCRIPTION },
+  openGraph: { ...OPEN_GRAPH_PAR_DEFAUT, title: `${MARQUE.nom}`, description: DESCRIPTION },
   icons: {
     icon: { url: CHARTE_GERIMMO.icone, type: "image/png", sizes: CHARTE_GERIMMO.iconeTaille },
     shortcut: CHARTE_GERIMMO.icone,
@@ -87,7 +89,7 @@ export default function RootLayout({
       lang="fr"
       className={`${titres.variable} ${interface_.variable} ${affiche.variable} ${afficheEtendue.variable} h-full antialiased`}
     >
-      <body className="gerimmo-prestige min-h-full flex flex-col"><ContinuiteEspace />{children}<AmbianceSite /><ProtectionSaisie /><RepliHorsLigne /><BoutonAssistance /></body>
+      <body className="gerimmo-prestige min-h-full flex flex-col"><ContinuiteEspace />{children}<AmbianceSite /><ProtectionSaisie /><RepliHorsLigne /><BoutonAssistance /><MesureAudience vercel={process.env.VERCEL === "1"} /></body>
     </html>
   );
 }

@@ -28,7 +28,9 @@ function base({ existante = null as null | { id: string; chemin: string }, objet
   });
   const list = vi.fn(async () => ({ data: objets, error: null }));
   const signe = vi.fn(async (chemin: string) => ({ data: { path: chemin, token: "jeton" }, error: null }));
-  const db = { auth: { getUser: async () => ({ data: { user: { id: compte } }, error: null }) }, from, storage: { from: () => ({ list, createSignedUploadUrl: signe }) } };
+  // Mission Thira, phase 3 : la taille maximale réglée par le superviseur est lue avant toute réservation (10 Mo par défaut).
+  const rpc = vi.fn(async (nom: string) => (nom === "taille_max_fichier_octets" ? { data: 10485760, error: null } : { data: null, error: { message: `inattendu : ${nom}` } }));
+  const db = { auth: { getUser: async () => ({ data: { user: { id: compte } }, error: null }) }, from, rpc, storage: { from: () => ({ list, createSignedUploadUrl: signe }) } };
   return { db: db as unknown as SupabaseClient, insert, list, signe, filtres, lectures };
 }
 

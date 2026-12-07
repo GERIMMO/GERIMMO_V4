@@ -23,11 +23,12 @@ import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
 import { autresTachesProprietaire, compterTachesProprietaire, detaillerCompteTaches, lireSourcesTachesProprietaire } from "@/lib/compte-taches-proprietaire";
 import styles from "./alertes-proprietaire.module.css";
+import { MARQUE } from "@/lib/marque";
 
 export async function generateMetadata({ params }: PageProps<"/agence/[orgId]/alertes">) {
   const { orgId } = await params;
   const { estProprietaire } = await verifierAccesEspace(orgId);
-  return { title: estProprietaire ? "À faire — Gerimmo" : "Alertes — Gerimmo" };
+  return { title: estProprietaire ? `À faire — ${MARQUE.nom}` : `Alertes — ${MARQUE.nom}` };
 }
 
 // L'historique n'est pas paginé : on en montre les plus récentes, et la carte
@@ -175,7 +176,7 @@ export default async function PageAlertes(
   const creation = !traverseeLectureSeule && <Card id="creer-alerte" data-ton="or" className="carte-rubrique h-fit min-w-0 scroll-mt-20">
     {!estProprietaire && <CardHeader>
       <CardTitle className="text-base">Créer une alerte</CardTitle>
-      <CardDescription>Ajoutez un rappel personnel. Gerimmo crée déjà les alertes liées à vos dossiers.</CardDescription>
+      <CardDescription>Ajoutez un rappel personnel. {MARQUE.nom} crée déjà les alertes liées à vos dossiers.</CardDescription>
     </CardHeader>}
     <CardContent>
       {erreurMembres && <p className="err" role="alert">Impossible de lire les membres de votre espace. La création est momentanément indisponible.</p>}

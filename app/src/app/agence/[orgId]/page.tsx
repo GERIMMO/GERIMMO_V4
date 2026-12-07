@@ -29,8 +29,9 @@ import { IconeTrait } from "@/components/icone-trait";
 import { PhotoDecor } from "@/components/photo-decor";
 import { PHOTOS_ACCUEIL } from "@/lib/photos-decor";
 import { ValeurVivante } from "@/components/valeur-vivante";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Tableau de bord — Gerimmo" };
+export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
 
 // Une lecture qui échoue ne doit JAMAIS ressembler à du vide : un parc sans
 // biens rassure, une connexion perdue non. Chaque bloc dit lequel des deux
@@ -544,7 +545,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
                 Aucun bail bloqué, aucune alerte confiée, aucun rapport à valider dans cette liste.
                 {/* La phrase ne renvoie « ci-dessous » que s'il y a des lots à y trouver. */}
                 {enPreparation.length > 0 && " Les lots en préparation restent à compléter ci-dessous."}{" "}
-                Gerimmo pose les alertes tout seul — diagnostic périmé, état des
+                {MARQUE.nom} pose les alertes tout seul — diagnostic périmé, état des
                 lieux à faire, loyer impayé : elles arriveront ici.
               </p>
               <span className="geste">

@@ -28,7 +28,7 @@ jobs:
       run:
         working-directory: app
     env:
-      RECETTE_URL: https://www.gerimmo.app
+      RECETTE_URL: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.gerimmo.app' }}
       RECETTE_SUFFIXE: r${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7

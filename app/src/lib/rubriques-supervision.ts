@@ -4,6 +4,8 @@ export type Rubrique = { cle: string; libelle: string; href: string; onglets: On
 
 export const RUBRIQUES: Rubrique[] = [
   { cle: "bureau", libelle: "Vue d’ensemble", href: "/admin/brief", onglets: [{ href: "/admin/brief", libelle: "Vue d’ensemble", exact: true }] },
+  // Mission Thira, phase 4 (07/12/2026) : inscriptions, espaces actifs, retour, pages vues, e-mails, comptes de test.
+  { cle: "activite", libelle: "Activité", href: "/admin/activite", onglets: [{ href: "/admin/activite", libelle: "Activité" }] },
   { cle: "decisions", libelle: "Décisions à prendre", href: "/admin/brief?vue=decisions", badge: "decisions", onglets: [{ href: "/admin/brief?vue=decisions", libelle: "Décisions à prendre", badge: "decisions" }] },
   { cle: "comptes-rendus", libelle: "Équipes et comptes rendus", href: "/admin/brief?vue=equipes", onglets: [{ href: "/admin/brief?vue=equipes", libelle: "Comptes rendus" }], aussi: ["/admin/brief"] },
   { cle: "utilisateurs", libelle: "Utilisateurs", href: "/admin/clients", onglets: [{ href: "/admin/clients", libelle: "Utilisateurs" }, { href: "/admin/marque-blanche", libelle: "Personnalisation des agences" }], aussi: ["/admin/organisations", "/admin/comptes"] },
@@ -24,7 +26,7 @@ export const RUBRIQUES: Rubrique[] = [
 ];
 
 export const GROUPES_SUPERVISION = [
-  { libelle: "Aujourd’hui", cles: ["bureau", "decisions", "comptes-rendus"] },
+  { libelle: "Aujourd’hui", cles: ["bureau", "activite", "decisions", "comptes-rendus"] },
   { libelle: "Clients et abonnements", cles: ["utilisateurs", "finances", "artisans", "dossiers"] },
   { libelle: "Assistance", cles: ["assistance"] },
   { libelle: "Croissance", cles: ["marketing", "commercial"] },

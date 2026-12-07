@@ -3,6 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import type { DemandeSignatureLue, SignataireSignature } from "./signature-types";
 import { expressionSaisieMentionCaution, noteMentionCaution } from "./mention-caution";
+import { MARQUE } from "./marque";
 
 /** Compte européen uniquement. Le mode test Zoho utilise la même API, avec testing=true. */
 export type ConfigurationZohoSign = {
@@ -62,7 +63,7 @@ async function appel(config: ConfigurationZohoSign, chemin: string, init: Reques
 }
 function verifierCompteConfirme(code: unknown) {
   // Message connu uniquement : ne jamais restituer le corps fournisseur ou une adresse privée.
-  if (code === 8044) throw new Error("L’administrateur Gerimmo doit confirmer l’adresse e-mail du compte Zoho Sign avant de pouvoir créer une demande de signature.");
+  if (code === 8044) throw new Error(`L’administrateur ${MARQUE.nom} doit confirmer l’adresse e-mail du compte Zoho Sign avant de pouvoir créer une demande de signature.`);
 }
 type ChampZoho = { field_id?: string; field_name?: string; field_type_name: string; field_value?: unknown; default_value?: unknown; is_mandatory?: boolean; validation?: {validation_type?: string; validation_regex?: string} };
 type Action = { private_notes?: string; action_id: string; action_type: string; recipient_email: string; recipient_name: string; signing_order: number; action_status: string; verify_recipient: boolean; verification_type: string; recipient_countrycode_iso: string; recipient_phonenumber: string; fields?: ChampZoho[] };

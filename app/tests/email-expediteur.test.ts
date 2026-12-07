@@ -33,12 +33,12 @@ describe("l'expéditeur", () => {
     });
     const { envoyerEmailTransport: envoyerEmail } = await chargerEmail();
     await envoyerEmail({ to: "a@b.fr", subject: "S", html: "<p>x</p>" });
-    expect(envoye!.from).toBe("Gerimmo <no-reply@gerimmo.app>");
+    expect(envoye!.from).toBe("Thira <no-reply@gerimmo.app>");
   });
 
   it("se règle par l'environnement, pour démarrer avant la vérification du domaine", async () => {
     vi.stubEnv("RESEND_API_KEY", "cle-de-test");
-    vi.stubEnv("RESEND_EXPEDITEUR", "Gerimmo <onboarding@resend.dev>");
+    vi.stubEnv("RESEND_EXPEDITEUR", "Thira <onboarding@resend.dev>");
     let envoye: Record<string, unknown> | null = null;
     vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
       envoye = JSON.parse(String(init.body));
@@ -46,7 +46,7 @@ describe("l'expéditeur", () => {
     });
     const { envoyerEmailTransport: envoyerEmail } = await chargerEmail();
     await envoyerEmail({ to: "a@b.fr", subject: "S", html: "<p>x</p>" });
-    expect(envoye!.from).toBe("Gerimmo <onboarding@resend.dev>");
+    expect(envoye!.from).toBe("Thira <onboarding@resend.dev>");
   });
 
   it("traduit le refus de domaine non vérifié, au lieu de rendre le jargon", async () => {
@@ -70,7 +70,7 @@ describe("l'expéditeur", () => {
   it.each([
     ["limite de débit", { name: "rate_limit_exceeded", message: "Too many requests. Please slow down." }, "Envoi limité temporairement par le prestataire d’e-mail : réessayez dans une minute."],
     ["corps illisible", null, "Envoi limité temporairement par le prestataire d’e-mail : réessayez dans une minute."],
-    ["quota atteint", { name: "daily_quota_exceeded", message: "You have reached your daily email sending quota." }, "Le quota d’envois du prestataire d’e-mail est atteint : l’e-mail n’est pas parti. Réessayez plus tard ; si le refus persiste, prévenez le responsable Gerimmo."],
+    ["quota atteint", { name: "daily_quota_exceeded", message: "You have reached your daily email sending quota." }, "Le quota d’envois du prestataire d’e-mail est atteint : l’e-mail n’est pas parti. Réessayez plus tard ; si le refus persiste, prévenez le responsable Thira."],
   ])("traduit un refus 429 (%s) sans accuser l’adresse du destinataire", async (_cas, corps, attendu) => {
     vi.stubEnv("RESEND_API_KEY", "cle-de-test");
     const fetch = vi.fn(async () => new Response(corps ? JSON.stringify({ statusCode: 429, ...corps }) : "", { status: 429 }));
@@ -114,7 +114,7 @@ it("transmet une pièce jointe et la clé anti-doublon, et conserve la référen
 
 async function emailAvecMarque(marque: Record<string, unknown>) {
   vi.stubEnv("RESEND_API_KEY", "cle-de-test");
-  vi.stubEnv("RESEND_EXPEDITEUR", "Gerimmo <no-reply@gerimmo.app>");
+  vi.stubEnv("RESEND_EXPEDITEUR", "Thira <no-reply@gerimmo.app>");
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "mail" }), { status: 200 }));
   vi.stubGlobal("fetch", fetch);
   const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: marque, error: null }) };

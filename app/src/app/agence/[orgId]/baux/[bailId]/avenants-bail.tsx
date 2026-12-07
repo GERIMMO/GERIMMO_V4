@@ -13,6 +13,7 @@ import {
 import { deElide } from "@/lib/elision";
 import { GenererAvenant } from "./generer-avenant";
 import { GestesAvenantSigne } from "./gestes-avenant-signe";
+import { MARQUE } from "@/lib/marque";
 
 const COLONNES =
   "id, objet, signe_le, date_effet, ancien_loyer_hc, nouveau_loyer_hc, anciennes_charges, nouvelles_charges, document_id, enregistre_le, applique_le, annule_le, annulation_motif";
@@ -162,7 +163,7 @@ export function RubriqueAvenantsBail({
               <ul className="list-disc space-y-1 pl-5" data-avenant-a-savoir>
                 <li>Le dépôt de garantie ne change pas.</li>
                 <li>
-                  Gerimmo ne contrôle pas ici l’encadrement des loyers ni les règles propres à votre commune : avant une
+                  {MARQUE.nom} ne contrôle pas ici l’encadrement des loyers ni les règles propres à votre commune : avant une
                   hausse, vérifiez qu’elle est permise.
                 </li>
                 <li>

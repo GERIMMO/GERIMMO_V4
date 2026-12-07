@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIONS_RETOUR, ETATS_RETOUR, GRAVITES_RETOUR, moisRevue, nomEcran, pageRetour, type RetourUtilisateur } from "@/lib/retours";
 import { CloreRevue, DecisionRetour, RegrouperIdees } from "./decisions-retour";
+import { MARQUE } from "@/lib/marque";
 
 // Même nom que l'entrée de la barre (24/09) : les contestations artisan restent une puce de la file.
 export const metadata = { title: "Assistance clients" };
@@ -117,7 +118,7 @@ export default async function PageRetours({ searchParams }: { searchParams: Prom
         {total > 0 && pages > 1 && <nav aria-label="Pages des demandes" className={shared.pagination}>{page > 1 ? <Link href={adresse(page-1)}>Précédente</Link> : <span />}<span>Page {page} sur {pages}</span>{page*50 < total ? <Link href={adresse(page+1)}>Suivante</Link> : <span />}</nav>}
       </section>
       <aside className={styles.sidebar} aria-label="Suivi de la relation clients">
-        <section className={styles.networkCard}><Lightbulb size={29} aria-hidden="true" /><p className={styles.eyebrow}>LES IDÉES FONT AVANCER GERIMMO</p><h2>Écouter.<br />Puis améliorer.</h2><p>Retrouvez les propositions, leurs soutiens et les décisions de la revue mensuelle.</p><Link href="/admin/retours?nature=idee">Ouvrir la revue des idées<ArrowUpRight size={16} aria-hidden="true" /></Link></section>
+        <section className={styles.networkCard}><Lightbulb size={29} aria-hidden="true" /><p className={styles.eyebrow}>LES IDÉES FONT AVANCER {MARQUE.nomCapitales}</p><h2>Écouter.<br />Puis améliorer.</h2><p>Retrouvez les propositions, leurs soutiens et les décisions de la revue mensuelle.</p><Link href="/admin/retours?nature=idee">Ouvrir la revue des idées<ArrowUpRight size={16} aria-hidden="true" /></Link></section>
         <section className={styles.guide}><p className={styles.eyebrow}>À REPRENDRE</p><h2>Les idées à réexaminer</h2><div className={styles.reviewNumber}><strong>{reexamens.error ? "—" : reexamens.count ?? 0}</strong><span>{reexamens.error ? "Lecture indisponible" : "dont la date de réexamen est atteinte"}</span></div><p>La revue {revueLabel} {revue.error ? "est indisponible." : revue.data ? "est terminée." : "reste à compléter."}</p><Link href="/admin/autonomie?vue=ameliorations"><ClipboardCheck size={15} aria-hidden="true" />Améliorations du produit<ArrowUpRight size={15} aria-hidden="true" /></Link><Link href="/admin/brief/qualite">Compte rendu de l’équipe qualité<ArrowUpRight size={15} aria-hidden="true" /></Link></section>
       </aside>
     </div>

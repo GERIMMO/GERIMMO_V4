@@ -107,8 +107,8 @@ function client(options: { estSuperAdmin?: unknown; lecture?: Reponse; miseAJour
 beforeEach(() => vi.resetAllMocks());
 
 describe("l'onglet de la console", () => {
-  it("la rubrique « Développement commercial » porte l'onglet, après « Demandes de contact », et RUBRIQUES reste à 17", () => {
-    expect(RUBRIQUES).toHaveLength(17);
+  it("la rubrique « Développement commercial » porte l'onglet, après « Demandes de contact », et RUBRIQUES compte 18 rubriques depuis « Activité » (Thira, phase 4)", () => {
+    expect(RUBRIQUES).toHaveLength(18);
     const commercial = RUBRIQUES.find((r) => r.cle === "commercial");
     expect(commercial).toBeDefined();
     const libelles = commercial!.onglets.map((o) => o.libelle);
@@ -254,7 +254,7 @@ describe("changerStatutAgence", () => {
       lecture: { data: { id: ID, statut: "en_attente" } },
       miseAJour: { error: { message: 'new row violates row-level security policy for table "liste_attente_agences"' } },
     });
-    expect((await changerStatutAgence(ID, "contactee")).erreur).toMatch(/Gerimmo n’a pas pu terminer cette action/);
+    expect((await changerStatutAgence(ID, "contactee")).erreur).toMatch(/Thira n’a pas pu terminer cette action/);
   });
 });
 

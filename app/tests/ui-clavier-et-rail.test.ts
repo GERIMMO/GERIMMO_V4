@@ -58,7 +58,7 @@ describe("initialesMarque — la cellule étroite du rail (DES-A-14)", () => {
   it("prend la première lettre des deux premiers mots", () => {
     expect(initialesMarque("Parc de Claire Moreau")).toBe("PD");
     expect(initialesMarque("Agence Alpha")).toBe("AA");
-    expect(initialesMarque("Gerimmo")).toBe("G");
+    expect(initialesMarque("Thira")).toBe("T");
   });
 
   it("garde l'accent et ignore la ponctuation qui précède la lettre", () => {
@@ -79,7 +79,7 @@ describe("initialesMarque — la cellule étroite du rail (DES-A-14)", () => {
     expect(html).toContain(">Parc de Claire Moreau<");
   });
 
-  it("pas d'initiales quand c'est le logo Gerimmo qui s'affiche", () => {
+  it("pas d'initiales quand c'est le logo Thira qui s'affiche", () => {
     const html = renderToStaticMarkup(createElement(MarqueOrganisation, { marque: null }));
     expect(html).not.toContain("data-initiales");
   });

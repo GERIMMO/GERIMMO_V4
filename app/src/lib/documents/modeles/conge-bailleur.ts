@@ -54,6 +54,7 @@ import {
 } from "./communs";
 import { alineasArticle15IIIntacts } from "./article-15-ii";
 import type { Assemblage } from "./index";
+import { MARQUE } from "../../marque";
 
 const LIBELLES_MOTIF = {
   vente: "vente",
@@ -151,7 +152,7 @@ export async function assemblerCongeBailleur(
   if (motif === "vente" && !meuble && !alineas15II) {
     return {
       erreur:
-        "Le congé pour vendre un logement loué nu doit reproduire les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989. Le texte enregistré dans Gerimmo n’est pas intact : la lettre n’est pas produite. Signalez-le depuis Aide et retours.",
+        `Le congé pour vendre un logement loué nu doit reproduire les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989. Le texte enregistré dans ${MARQUE.nom} n’est pas intact : la lettre n’est pas produite. Signalez-le depuis Aide et retours.`,
     };
   }
 
@@ -181,7 +182,7 @@ export async function assemblerCongeBailleur(
   }
   // Lot T1 (R13-A7) : acheté déjà loué — le terme visé est comparé à la date d'acquisition ; dans le doute, refus.
   if (questionAcquisition && acheteOccupe === "oui" && dateAcquisition) {
-    if (!terme) return { erreur: "Logement acheté déjà loué : le terme du bail ne se calcule pas, Gerimmo ne peut pas vérifier le délai depuis l’acquisition. Faites établir ce congé par un professionnel." };
+    if (!terme) return { erreur: `Logement acheté déjà loué : le terme du bail ne se calcule pas, ${MARQUE.nom} ne peut pas vérifier le délai depuis l’acquisition. Faites établir ce congé par un professionnel.` };
     const refus = refusLogementAcheteOccupe(motif as "vente" | "reprise", dateAcquisition, terme);
     if (refus) return { erreur: refus };
   }

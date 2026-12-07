@@ -327,7 +327,7 @@ describe.skipIf(!url)("avenant au bail : enregistrement, application, annulation
     }
   });
 
-  it("bail repris en cours, ou qui n'a pas encore commencé : jamais d'effet avant le premier loyer que Gerimmo appelle", async () => {
+  it("bail repris en cours, ou qui n'a pas encore commencé : jamais d'effet avant le premier loyer que Thira appelle", async () => {
     // Bail entré il y a vingt mois, repris ce mois-ci : Gerimmo n'appelle ses loyers que depuis ce mois.
     const repris = await bail({ debut: mois(-20), suivisDepuis: mois(0) });
     expect(await refuse(proprietaire, repris.id, { effet: mois(-2) })).toBe(`La date d'effet ne peut pas précéder le premier loyer de ce bail suivi dans Gerimmo : au plus tôt le ${fr(mois(0))}`);

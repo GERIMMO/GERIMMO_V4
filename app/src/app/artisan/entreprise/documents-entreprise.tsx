@@ -8,6 +8,7 @@ import { enregistrerProfilDocuments } from "../devis/actions-preparation";
 import type { ProfilDocumentArtisan } from "@/lib/parcours-devis-artisan";
 import { Carte, CLASSE_BOUTON_SOBRE, CLASSE_ZONE_TEXTE, CLASSE_LIBELLE, Erreur, Succes } from "../ui";
 import styles from "./entreprise.module.css";
+import { MARQUE } from "@/lib/marque";
 
 function Enregistrer() {
   const { pending } = useFormStatus();
@@ -19,7 +20,7 @@ export function DocumentsEntreprise({ profil }: { profil: ProfilDocumentArtisan 
   return <div id="documents" className={styles.documents}><Carte className={styles.bloc}>
     <div className={styles.titreBloc}>
       <span className={styles.icone}><FilePenLine size={19} aria-hidden/></span>
-      <div><h2>Mon identité sur les devis</h2><p>Ces informations apparaîtront sur les PDF générés par Gerimmo.</p></div>
+      <div><h2>Mon identité sur les devis</h2><p>Ces informations apparaîtront sur les PDF générés par {MARQUE.nom}.</p></div>
       <InfoContextuelle libelle="Quelles informations sont reprises automatiquement ?">
         La raison sociale, le SIRET et vos coordonnées sont repris automatiquement depuis votre fiche entreprise.
       </InfoContextuelle>

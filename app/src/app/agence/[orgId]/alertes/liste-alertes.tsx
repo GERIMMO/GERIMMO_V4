@@ -18,6 +18,7 @@ import {
   type Membre,
 } from "./modale-alerte";
 import { racineEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
 export type { AlerteRang } from "./modale-alerte";
 
@@ -337,7 +338,7 @@ export function ListeAlertes({
             {filtre !== "toutes"
               ? "Consultez tous les niveaux pour retrouver les autres alertes."
               : actionsAuDessus > 0
-                ? estProprietaire ? "Vos actions en cours sont listées au-dessus." : "Ce qui vous attend est listé au-dessus ; Gerimmo posera ici les alertes dès qu’il y aura autre chose à faire."
+                ? estProprietaire ? "Vos actions en cours sont listées au-dessus." : `Ce qui vous attend est listé au-dessus ; ${MARQUE.nom} posera ici les alertes dès qu’il y aura autre chose à faire.`
               : /* Les exemples (« diagnostic périmé, état des lieux… ») et
                    « ce qui ne rentre pas dans ces cases » sont dits par la
                    carte « Créer une alerte », juste à côté (24/09). */

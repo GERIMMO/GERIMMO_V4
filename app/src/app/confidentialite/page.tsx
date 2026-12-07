@@ -6,11 +6,12 @@ import Link from "next/link";
 import { AFournir, Article, CoquilleLegale, Fait, TableauPrestataires } from "@/components/coquille-legale";
 import { CONFIDENTIALITE_DATE, courrielDeContact, confidentialiteIncomplete, prestatairesAvecFaits, prestatairesIncomplets } from "@/lib/editeur";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Confidentialité — Gerimmo",
+  titre: `Confidentialité — ${MARQUE.nom}`,
   description:
-    "Quelles données Gerimmo traite, sur quelle base légale, où elles sont hébergées, combien de temps elles sont conservées et comment exercer vos droits.",
+    `Quelles données ${MARQUE.nom} traite, sur quelle base légale, où elles sont hébergées, combien de temps elles sont conservées et comment exercer vos droits.`,
   chemin: "/confidentialite",
 });
 
@@ -75,7 +76,7 @@ export default async function PageConfidentialite() {
       <p className="text-xs text-muted-foreground">Dernière mise à jour : {CONFIDENTIALITE_DATE}.</p>
       <Article titre="Votre interlocuteur">
         <p>
-          Gerimmo est un service édité par <Fait valeur={EDITEUR.denomination} quoi="nom de l’éditeur" />,
+          {MARQUE.nom} est un service édité par <Fait valeur={EDITEUR.denomination} quoi="nom de l’éditeur" />,
           {" "}<Fait valeur={EDITEUR.forme} quoi="forme juridique" />,
           établi au <Fait valeur={EDITEUR.siege} quoi="adresse de l’éditeur" /> (« l&apos;Éditeur »).
         </p>
@@ -96,7 +97,7 @@ export default async function PageConfidentialite() {
       </Article>
       <Article titre="Qui est responsable de quoi">
         <p>
-          Gerimmo est un logiciel de gestion locative destiné aux propriétaires
+          {MARQUE.nom} est un logiciel de gestion locative destiné aux propriétaires
           bailleurs qui gèrent eux-mêmes leurs biens. Deux situations se
           présentent, et elles n&apos;engagent pas les mêmes personnes.
         </p>
@@ -104,15 +105,15 @@ export default async function PageConfidentialite() {
           <b className="font-semibold">Les données de votre dossier de gestion
           locative</b> — bail, pièces, loyers, quittances, incidents, messages —
           sont traitées <b className="font-semibold">pour le compte du
-          propriétaire bailleur</b> qui gère le bien, client de Gerimmo et
-          responsable de ce traitement. Gerimmo n&apos;en est que le
+          propriétaire bailleur</b> qui gère le bien, client de {MARQUE.nom} et
+          responsable de ce traitement. {MARQUE.nom} n&apos;en est que le
           sous-traitant (annexe 1 des{" "}
           <Link href="/conditions" className="lien-texte">conditions générales</Link>) :
           il les héberge et les met en forme, il n&apos;en décide pas l&apos;usage.
           Si vous êtes locataire, caution ou signataire d&apos;un document, adressez-vous
           à votre propriétaire pour exercer vos droits sur ces données. De même,
           l’artisan détermine les usages des dossiers de ses clients externes, de
-          ses chantiers, devis, factures et règlements ; Gerimmo les traite pour
+          ses chantiers, devis, factures et règlements ; {MARQUE.nom} les traite pour
           son compte (annexe des conditions de l&apos;espace artisan).
         </p>
         <p>
@@ -123,7 +124,7 @@ export default async function PageConfidentialite() {
           leurs évaluations et leurs exclusions ; les demandes de contact et le
           suivi commercial ; la liste d&apos;attente des agences ; les retours et
           les demandes envoyés depuis le site — sont traitées{" "}
-          <b className="font-semibold">par Gerimmo, en tant que responsable de
+          <b className="font-semibold">par {MARQUE.nom}, en tant que responsable de
           traitement</b>. Pour celles-là, écrivez-nous directement.
         </p>
         <p>
@@ -138,7 +139,7 @@ export default async function PageConfidentialite() {
 
       <Article titre="Pourquoi, et sur quelle base légale">
         <p>
-          Chaque traitement dont Gerimmo est responsable repose sur une base
+          Chaque traitement dont {MARQUE.nom} est responsable repose sur une base
           prévue par le règlement général sur la protection des données
           (article 6) :
         </p>
@@ -156,7 +157,7 @@ export default async function PageConfidentialite() {
                 <td data-libelle="Base légale">Exécution du contrat (conditions générales, ou conditions de l&apos;espace artisan)</td>
               </tr>
               <tr>
-                <td>Compte de connexion des locataires, cautions et autres personnes invitées par un propriétaire, qui ne contractent pas avec Gerimmo</td>
+                <td>Compte de connexion des locataires, cautions et autres personnes invitées par un propriétaire, qui ne contractent pas avec {MARQUE.nom}</td>
                 <td data-libelle="Base légale">Intérêt légitime : leur ouvrir l&apos;accès que le propriétaire leur donne, et le sécuriser</td>
               </tr>
               <tr>
@@ -207,7 +208,7 @@ export default async function PageConfidentialite() {
                 <td data-libelle="Base légale">Exécution des conditions de l&apos;espace artisan</td>
               </tr>
               <tr>
-                <td>Journal public et sa diffusion sur la page Facebook de Gerimmo</td>
+                <td>Journal public et sa diffusion sur la page Facebook de {MARQUE.nom}</td>
                 <td data-libelle="Base légale">Intérêt légitime : informer le public ; des données techniques de consultation sont traitées pour la sécurité et la diffusion</td>
               </tr>
             </tbody>
@@ -263,7 +264,7 @@ export default async function PageConfidentialite() {
         </p>
         <p>
           <b className="font-semibold">La facturation.</b> Les abonnements sont
-          encaissés par Stripe : Gerimmo ne voit ni ne conserve votre numéro de
+          encaissés par Stripe : {MARQUE.nom} ne voit ni ne conserve votre numéro de
           carte. Il traite les identifiants de paiement, montants, factures,
           remboursements, frais et états nécessaires au suivi de votre abonnement.
         </p>
@@ -313,11 +314,27 @@ export default async function PageConfidentialite() {
           elles sont supprimées {dureeCourante("contact:attente", "trois ans")} après votre inscription.
         </p>
         <p>
-          <b className="font-semibold">Ce que Gerimmo ne fait pas.</b> Il ne lit
+          <b className="font-semibold">Ce que {MARQUE.nom} ne fait pas.</b> Il ne lit
           aucun compte bancaire, ne revend aucune donnée, n&apos;affiche aucune
-          publicité et n&apos;installe aucun traceur de mesure d&apos;audience.
+          publicité et ne dépose aucun témoin de mesure d&apos;audience.
           La consultation du site génère des données techniques, notamment
           l’adresse IP et des journaux d’erreurs.
+        </p>
+        {/* Mission Thira, phase 4 (07/12/2026) : la phrase « n'installe aucun traceur de mesure d'audience » n'était plus
+            exacte. Deux mesures, décrites telles que le code les fait : components/mesure-audience.tsx, app/api/visite,
+            migration 20261207200000 (table visites_pages : jour, page, nombre de vues). À faire relire par le juriste. */}
+        <p>
+          <b className="font-semibold">La mesure de fréquentation du site.</b>{" "}
+          Pour savoir quelles pages du site public sont lues, {MARQUE.nom} compte
+          les pages vues de deux façons, sans témoin ni identifiant de visiteur.
+          Un compteur interne ajoute une vue au total du jour de la page publique
+          consultée (accueil, tarifs, inscription, journal…) : il ne garde ni
+          adresse IP, ni compte, ni aucune autre donnée. L&apos;outil de mesure
+          d&apos;audience de l&apos;hébergeur Vercel reçoit l&apos;adresse de chaque
+          page consultée, y compris les écrans de votre espace, débarrassée de ses
+          paramètres et de ses identifiants (un numéro de dossier devient « :id »),
+          et en tire des statistiques globales (pays, type d&apos;appareil,
+          navigateur, site de provenance).
         </p>
       </Article>
 
@@ -352,12 +369,12 @@ export default async function PageConfidentialite() {
         <p>
           Deux aides facultatives font appel à l’intelligence artificielle
           d’OpenAI, et seulement quand vous les utilisez. L’assistant
-          « Demander à Gerimmo » transmet le sujet choisi et les messages que
+          « Demander à {MARQUE.nom} » transmet le sujet choisi et les messages que
           vous écrivez ; aucun dossier, document ni compte n’y est joint. Le
           préremplissage d’une facture, ou la lecture de l’index sur une photo
           de compteur, transmet le fichier que vous avez choisi, avec ce qu’il
           contient (par exemple un nom, une adresse ou un numéro de contrat).
-          L’écran le rappelle avant l’envoi. Gerimmo envoie ces demandes avec
+          L’écran le rappelle avant l’envoi. {MARQUE.nom} envoie ces demandes avec
           l’option qui demande à OpenAI de ne pas conserver l’échange ; les
           durées propres à OpenAI figurent dans ses informations officielles,
           liées dans le tableau ci-dessous. La réponse est une aide à
@@ -365,7 +382,7 @@ export default async function PageConfidentialite() {
           peuvent être désactivées sans que le reste du service change.
         </p>
         <p>
-          Les interactions sur la page Facebook de Gerimmo relèvent aussi de
+          Les interactions sur la page Facebook de {MARQUE.nom} relèvent aussi de
           la politique de Meta, notamment pour les statistiques de page.
           Stripe traite certaines données pour ses propres obligations de
           paiement et de lutte contre la fraude. Leurs informations officielles
@@ -430,7 +447,7 @@ export default async function PageConfidentialite() {
         </p>
         <p>
           <b className="font-semibold">Base Adresse Nationale.</b> Ce service
-          public n&apos;est pas un prestataire de Gerimmo : votre navigateur
+          public n&apos;est pas un prestataire de {MARQUE.nom} : votre navigateur
           l&apos;appelle directement pour compléter l&apos;adresse d&apos;un bien,
           et il reçoit le texte tapé et l&apos;adresse IP de votre connexion. Il
           figure dans le tableau pour que vous le sachiez.
@@ -438,7 +455,7 @@ export default async function PageConfidentialite() {
         {/* La même liste que les mentions légales (lib/editeur.ts). */}
         <TableauPrestataires prestataires={prestataires} />
         <p>
-          Au sein de Gerimmo, seule la supervision technique peut accéder aux
+          Au sein de {MARQUE.nom}, seule la supervision technique peut accéder aux
           données en dehors de votre organisation ; cet accès exige un second
           facteur d&apos;authentification et chaque traversée est journalisée
           trois ans. Chaque organisation est cloisonnée des autres au niveau de
@@ -677,7 +694,7 @@ export default async function PageConfidentialite() {
             <td>Date de la rétractation</td>
           </tr>
           <tr>
-            <td>Factures d’abonnement émises par Gerimmo</td>
+            <td>Factures d’abonnement émises par {MARQUE.nom}</td>
             <td>Au moins 10 ans (obligation fiscale : livre des procédures fiscales, art. L. 102 B), chez notre prestataire de paiement, selon sa propre politique de conservation ; la copie jointe à la preuve du contrat d’un compte fermé est supprimée dix ans après la fin de l’exercice de la facture, puis suppression</td>
             <td>Émission ; pour la copie jointe à la preuve du contrat, fin de l’exercice de la facture (à défaut, fin du dernier abonnement payé)</td>
           </tr>
@@ -698,7 +715,7 @@ export default async function PageConfidentialite() {
             délai de conservation expire après le 1er janvier 2027 » — c'est le cas de toutes les factures de Gerimmo.
             La base applique la même durée (migration 20261125103000). */}
         <p>
-          Les factures d&apos;abonnement émises par Gerimmo sont conservées au
+          Les factures d&apos;abonnement émises par {MARQUE.nom} sont conservées au
           moins dix ans, durée prévue pour les pièces justificatives par le livre
           des procédures fiscales (art. L. 102 B). Les autres durées dépendent de la
           finalité et du dossier. Un besoin de preuve ou un contentieux peut
@@ -812,10 +829,10 @@ export default async function PageConfidentialite() {
         {/* Décision du 23/10 (point 9) : aucune personne joignable en l'absence du dirigeant n'est désignée, donc aucun
             engagement de 48 heures ; « dans les meilleurs délais » seul. */}
         <p>
-          En cas de violation de données susceptible de vous concerner, Gerimmo
+          En cas de violation de données susceptible de vous concerner, {MARQUE.nom}
           en informe le propriétaire responsable du dossier dans les meilleurs
           délais, avec les informations utiles à la notification qu&apos;il doit,
-          le cas échéant, adresser à la CNIL. Lorsque Gerimmo est responsable du
+          le cas échéant, adresser à la CNIL. Lorsque {MARQUE.nom} est responsable du
           traitement, il notifie la CNIL dans les 72 heures après en avoir pris
           connaissance si la violation présente un risque ; il informe les
           personnes en cas de risque élevé, dans les conditions prévues par le
@@ -851,7 +868,7 @@ export default async function PageConfidentialite() {
           gestion locative, à votre propriétaire bailleur, depuis la messagerie
           de votre espace. Pour votre compte, la facturation, l&apos;annuaire des
           artisans, le suivi commercial ou une demande envoyée depuis le site, à
-          Gerimmo : si vous avez un compte, depuis la page{" "}
+          {MARQUE.nom} : si vous avez un compte, depuis la page{" "}
           <Link href="/compte/donnees" className="lien-texte">
             « Mes données personnelles »
           </Link>{" "}

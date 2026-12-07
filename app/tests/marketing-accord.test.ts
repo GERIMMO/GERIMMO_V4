@@ -24,7 +24,7 @@ vi.mock('@/lib/visuel-marketing',()=>({creerVisuelMarketing:mocks.image}));
 vi.mock('@/lib/analyse-veille',()=>({lireSourceEtude:mocks.source}));
 vi.mock('@/lib/redaction-veille',()=>({redigerArticleVeille:mocks.redaction}));
 vi.mock('@/lib/email',()=>({envoyerEmail:mocks.email}));
-beforeEach(()=>{vi.resetAllMocks();mocks.page.mockResolvedValue({configure:true,nom:'Page Gerimmo'});vi.stubEnv('CRON_SECRET','test-secret');vi.useFakeTimers();vi.setSystemTime(new Date('2026-10-08T16:05:00Z'));mocks.facebook.mockImplementation(async(_article:unknown,avantEffet:()=>Promise<void>)=>{await avantEffet();return {post_id:'page_post'}});mocks.image.mockResolvedValue({octets:Buffer.from('image de recette'),empreinte:'a'.repeat(64)});mocks.source.mockResolvedValue('Texte officiel de recette');mocks.email.mockResolvedValue({id:'mail'});
+beforeEach(()=>{vi.resetAllMocks();mocks.page.mockResolvedValue({configure:true,nom:'Page Thira'});vi.stubEnv('CRON_SECRET','test-secret');vi.useFakeTimers();vi.setSystemTime(new Date('2026-10-08T16:05:00Z'));mocks.facebook.mockImplementation(async(_article:unknown,avantEffet:()=>Promise<void>)=>{await avantEffet();return {post_id:'page_post'}});mocks.image.mockResolvedValue({octets:Buffer.from('image de recette'),empreinte:'a'.repeat(64)});mocks.source.mockResolvedValue('Texte officiel de recette');mocks.email.mockResolvedValue({id:'mail'});
  mocks.redaction.mockResolvedValue({cle:'veille-source',audience:'particuliers',titre:'Trêve hivernale : ce qui change',chapo:'Chapo rédigé.',corps:'## Ce qui change\n\nTexte.',facebook:'Texte Facebook rédigé.'});});
 afterEach(()=>{vi.useRealTimers();vi.unstubAllEnvs();});
 

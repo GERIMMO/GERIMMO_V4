@@ -23,6 +23,7 @@ import { dernierJourRetractation, jourEnLettres } from "@/lib/delai-retractation
 import { dateParis } from "@/lib/heure-paris-calcul";
 import { echapperMarque } from "@/lib/marque-organisation";
 import { euros, formuleParCode, type Periodicite, type RegimeTva } from "@/lib/tarifs";
+import { MARQUE } from "./marque";
 
 export type Courrier = { sujet: string; html: string };
 type Faits = Record<string, string | null | undefined>;
@@ -110,7 +111,7 @@ function enveloppe(titre: string, salutation: string, corps: string, organisatio
       <h2 style="font-size:17px">${echapperMarque(titre)}</h2>
       <p>${echapperMarque(salutation)}</p>
       ${corps}
-      <p style="color:#555">— Gerimmo, pour ${echapperMarque(organisation)}</p>
+      <p style="color:#555">— ${MARQUE.nom}, pour ${echapperMarque(organisation)}</p>
     </div>`;
 }
 
@@ -144,7 +145,7 @@ function mentionTaxes(regime: RegimeTva | null, estAgence: boolean): string {
 }
 
 export function courrierConfirmationSouscription(c: Confirmation): Courrier {
-  const sujet = "Confirmation de votre abonnement Gerimmo";
+  const sujet = `Confirmation de votre abonnement ${MARQUE.nom}`;
   // Relecture adverse du 24/10 (M1) : le pluriel porte sur « lot », pas sur « mandat ».
   const unite = (n: number) => (c.estAgence ? `lot${n > 1 ? "s" : ""} sous mandat` : `bien${n > 1 ? "s" : ""}`);
   const jusqua = c.biens ? `, jusqu'à ${c.biens} ${unite(c.biens)}` : "";
@@ -159,7 +160,7 @@ export function courrierConfirmationSouscription(c: Confirmation): Courrier {
       : `Vos conditions générales (version du ${jourEnLettres(c.conditions.version)}), acceptées le ${jourLong(c.conditions.accepteeLe)}, sont consultables en ligne${c.lienConditions ? ` : ${c.lienConditions}` : "."}`
     : `Les conditions générales d'utilisation et de vente sont consultables en ligne${c.lienConditions ? ` : ${c.lienConditions}` : "."}`;
   const corps = [
-    p(`Nous confirmons votre abonnement Gerimmo, souscrit le ${jourLong(c.souscritLe)} pour l'espace ${c.organisation}.`),
+    p(`Nous confirmons votre abonnement ${MARQUE.nom}, souscrit le ${jourLong(c.souscritLe)} pour l'espace ${c.organisation}.`),
     p(`Formule : ${libelleFormule(c.formule, c.estAgence).replace(/^formule /, "")}${jusqua}.`),
     p(`Prix : ${euros(c.montantCents)} ${c.periodicite === "annuel" ? "par an" : "par mois"}${mentionTaxes(c.regime, c.estAgence)}.`),
     p("Paiement : carte bancaire."),
@@ -190,11 +191,11 @@ export function courrierAccuseResiliation(r: {
   /** Le nom saisi sur la page « Résilier votre contrat » (relecture adverse du 24/10, M6) ; absent par le webhook. */
   nom?: string | null;
 }): Courrier {
-  const sujet = "Votre résiliation Gerimmo est enregistrée";
+  const sujet = `Votre résiliation ${MARQUE.nom} est enregistrée`;
   const fin = jourLong(r.periodeFin);
   const corps = [
     p(
-      `Nous avons bien reçu, le ${jourLong(r.notifieeLe)} à ${heureParis(r.notifieeLe)} (heure de Paris), la résiliation de votre abonnement Gerimmo (${libelleFormule(r.formule, r.estAgence)}, espace ${r.organisation}).`
+      `Nous avons bien reçu, le ${jourLong(r.notifieeLe)} à ${heureParis(r.notifieeLe)} (heure de Paris), la résiliation de votre abonnement ${MARQUE.nom} (${libelleFormule(r.formule, r.estAgence)}, espace ${r.organisation}).`
     ),
     p(`Votre contrat prend fin le ${fin}. D'ici là, votre accès payé reste entier et aucun nouveau prélèvement n'aura lieu.`),
     p("Ensuite, votre compte passe en lecture seule ; rien n'est supprimé du seul fait de la résiliation."),
@@ -218,8 +219,8 @@ export function declarationRetractation(d: {
   nom: string;
 }): string {
   return d.nature === "abonnement"
-    ? `Je renonce à mon abonnement Gerimmo, ${libelleFormule(d.formule, d.estAgence)}, souscrit le ${jourLong(d.reference)} pour l'espace ${d.organisation}. Nom : ${d.nom}.`
-    : `Je renonce au passage de mon abonnement Gerimmo à la formule annuelle, demandé le ${jourLong(d.reference)}, pour l'espace ${d.organisation}. Nom : ${d.nom}.`;
+    ? `Je renonce à mon abonnement ${MARQUE.nom}, ${libelleFormule(d.formule, d.estAgence)}, souscrit le ${jourLong(d.reference)} pour l'espace ${d.organisation}. Nom : ${d.nom}.`
+    : `Je renonce au passage de mon abonnement ${MARQUE.nom} à la formule annuelle, demandé le ${jourLong(d.reference)}, pour l'espace ${d.organisation}. Nom : ${d.nom}.`;
 }
 
 export type AccuseRetractation = {

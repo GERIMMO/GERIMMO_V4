@@ -400,3 +400,41 @@ mot pour mot :
   maintenant, pendant que Codex remet ses textes ? » (points 3, 4, 5 pour les compteurs, 7 et 9 de « À décider », plus
   PRO-03 et le n° 42). Codex reprend en parallèle les neuf textes cachés de sa branche (`bfda5a5b`). Ni PR, ni fusion,
   ni publication sans nouvel ordre.
+- **Mission « passage de Gerimmo à Thira et préparation du lancement gratuit », 06/12 vers 19 h** (document remis par
+  le dirigeant), règles reçues mot pour mot : « Travaille sur une branche dédiée, avec une pull request par phase.
+  Chaque PR doit avoir une prévisualisation Vercel que je peux ouvrir sur mon téléphone. » ; « Rien ne part en
+  production sans mon accord explicite. Tu ne fusionnes pas dans main toi-même. » ; « Aucune suppression de données ni
+  de table. Les migrations Supabase sont additives uniquement (nouvelles tables ou nouvelles colonnes). » ; « Ne renomme
+  PAS l'infrastructure : nom du dépôt, projet Vercel, projet Supabase, tables, variables d'environnement. Seul ce que
+  voit l'utilisateur change. » ; « Ne touche à aucune clé secrète et ne l'affiche jamais. » ; « Si une décision n'est
+  pas couverte ici, prends la plus prudente et note-la dans ton compte rendu. » Six phases : état des lieux, Gerimmo
+  devient Thira (nom Thira, domaine affiché thirahome.fr, devise « L'immobilier en confiance » conservée, logo maison-clé
+  conservé), interrupteurs en base, e-mails et stockage, bloc « Activité » du super admin, page d'inscription gratuite,
+  domaines. Points d'arrêt : activation de Web Analytics, passage de thirahome.com en production, bascule du domaine
+  d'envoi des e-mails. Le rapport de l'état des lieux (liste des comptes comprise) reste dans la conversation, hors du
+  dépôt public.
+- **Comptes réels, 06/12 vers 19 h 30**, texte reçu mot pour mot (adresses non reproduites dans ce dépôt public) :
+  « Ces 2 adresses ne sont pas des tests », pour deux comptes propriétaires inscrits les 26/10 et 29/10. Le marquage
+  « compte de test » sera posé par le dirigeant lui-même (phase 4 : « N'en marque aucun toi-même »).
+- **Site public aligné sur le lancement gratuit, 07/12**, texte reçu mot pour mot : « Oui, aligne le site », en réponse à
+  la proposition de Claude : (1) accueil et /tarifs sans prix ni essai, les prix gardés dans le code derrière
+  l'interrupteur du lancement ; (2) questions fréquentes, et données lues par Google, sans prix ni essai ; (3) offre
+  « 1 mois offert » du parrainage masquée ; (4) textes proposés pour Facebook mis à jour ; (5) liste des articles du
+  journal concernés, sans modifier la base. Les conditions générales (clause « période de lancement », promesse
+  « avantage à vie ») restent au juriste. Livré en petite PR à part, après la #421 ; ni fusion ni publication sans
+  « Fusionne » et « Publie ».
+- **Journal sous le nom Thira, sans prix ni essai, 07/12**, texte reçu mot pour mot : « fais la modif de l'aricle sur le
+  journal, enlève ces conditions et tout ce qui parle de tarif pour l'instant, il faut travailler pour changer tout les
+  mot gerimmo par thirahome ». À la question de Claude « par quoi remplacer « Gerimmo » ? », réponse choisie :
+  « Thira (Recommandé) » — le nom « Thira » comme sur le site et le logo, les liens en www.thirahome.fr. Décisions
+  prudentes de Claude, non couvertes par le message : les adresses des articles (`slug`) ne changent pas, pour ne pas
+  casser les liens déjà partagés ; les articles refusés ou archivés et les messages déjà parus sur Facebook ne sont pas
+  touchés ; les textes d'origine sont gardés en base pour le retour arrière. Livré par la migration `20261207400000`
+  dans la PR #422 : elle ne s'applique qu'avec la publication de Thira (« Fusionne », puis « Publie »).
+- **Fusion et publication de Thira (phases 1 à 5, adresse définitive, site aligné, journal), 07/12 vers 16 h 50**,
+  texte reçu mot pour mot : « Fusionne et publie ». Portée retenue par Claude, la plus prudente : fusion des PR #421,
+  #422, #420, #419, #418, #417 puis #415 dans `main`, contrôle automatique vert à chaque étape exigée, sauvegarde, les
+  cinq migrations (`20261206200000`, `20261207100000`, `20261207200000`, `20261207300000`, `20261207400000`), mise en
+  ligne contrôlée et recette. Restent hors de cet ordre, avec leurs points d'arrêt de la mission : l'activation de
+  Vercel Web Analytics (tableau de bord Vercel), le passage d'un domaine Thira en domaine de production
+  (`www.gerimmo.app` reste l'adresse principale) et la bascule du domaine d'envoi des e-mails.

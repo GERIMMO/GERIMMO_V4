@@ -208,7 +208,7 @@ describe("défaut 4 — le préavis du locataire : délai par défaut et motifs 
  * L'annonce faite dans Gerimmo reste une information du gestionnaire ou du bailleur, jamais le congé. Côté gestion, la
  * case du préavis réduit finissait sa liste par « … » : elle affiche les six cas, à la troisième personne.
  */
-describe("LA-01 — le congé : trois modes de notification, l'annonce dans Gerimmo n'en est pas un", () => {
+describe("LA-01 — le congé : trois modes de notification, l'annonce dans Thira n'en est pas un", () => {
   const sansCommentaires = (code: string) => code.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s+/g, " ");
 
   it("une seule formulation des trois modes, chacun avec le point de départ du préavis", () => {

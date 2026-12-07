@@ -15,7 +15,7 @@ describe('Suivi vérifiable des corrections',()=>{
   const p=preuves(),stable=`gerimmo/proposition-${id}`,parent='a'.repeat(40);
   p.branches[0].ref='refs/heads/'+stable;p.prs[0].head.ref=stable;
   p.ci.workflow_runs[0].head_branch=stable;p.vercel.deployments[0].meta.githubCommitRef=stable;
-  const gh=async(path:string)=>path.startsWith('git/commits/')?{message:`Proposition Gerimmo ${id}\n\nAtelier-GitHub: 123`,parents:[{sha:parent}]}:
+  const gh=async(path:string)=>path.startsWith('git/commits/')?{message:`Proposition Thira ${id}\n\nAtelier-GitHub: 123`,parents:[{sha:parent}]}:
     path.startsWith('git/matching-refs/')?p.branches:path==='actions/runs/123'?{...p.run,head_sha:parent}:path.startsWith('pulls?')?p.prs:p.ci;
   expect(await recueillirCorrection(id,gh,async()=>p.vercel,'prj_test')).toMatchObject({branche:stable,statut:'autorisation',rapport:{preparation:123}});
  });

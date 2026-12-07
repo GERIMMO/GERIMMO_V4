@@ -6,6 +6,7 @@ import { FormulaireInscription } from "./formulaire-inscription";
 import { FormulaireCompteArtisan } from "./formulaire-compte";
 import { estUuid } from "@/lib/identifiants";
 import { cheminInvitationArtisan } from "@/lib/invitations-artisan";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Inscrire mon entreprise" };
 
@@ -57,14 +58,14 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
             décennale et responsabilité civile professionnelle d&apos;abord.
           </li>
           <li>
-            <b className="font-medium">2.</b> Gerimmo vérifie votre SIRET et
+            <b className="font-medium">2.</b> {MARQUE.nom} vérifie votre SIRET et
             valide votre inscription. Personne ne peut vous solliciter
             avant.
           </li>
           <li>
             <b className="font-medium">3.</b> Vous décidez seul de votre
             visibilité : privée par défaut, publique si vous le voulez. Public,
-            vous êtes proposé par le réseau Gerimmo aux propriétaires dont le
+            vous êtes proposé par le réseau {MARQUE.nom} aux propriétaires dont le
             bien est dans votre zone, pour vos métiers.
           </li>
         </ol>
@@ -98,7 +99,7 @@ function PremiereMarche({ invitationId }: { invitationId?: string }) {
 
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
         Ensuite : votre SIRET, vos métiers et votre mobile, puis vos
-        attestations. Gerimmo valide votre inscription avant que l&apos;on
+        attestations. {MARQUE.nom} valide votre inscription avant que l&apos;on
         puisse vous solliciter.
       </p>
     </div>

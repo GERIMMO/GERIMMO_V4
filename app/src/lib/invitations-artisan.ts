@@ -11,6 +11,7 @@
 
 import { formaterDate } from "@/lib/ged";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "./marque";
 
 /** Même forme que la contrainte de la table `invitations_artisans`. */
 export const ADRESSE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,7 +47,7 @@ export function lienInvitationArtisan(origine: string, invitationId: string, ema
  * invitation-artisan-actions.test.ts, artisans-colonnes-internes.test.ts et invitation-artisan-proprietaire.test.ts.
  */
 export const VISIBLE_APRES_ACCEPTATION =
-  "le nom de votre entreprise, son SIRET et l’état de sa vérification, votre téléphone, votre adresse e-mail professionnelle, vos métiers, votre zone d’intervention, la visibilité de votre profil, la date de votre inscription et son état chez Gerimmo (en attente, validée ou refusée, exclusion éventuelle de la plateforme), mais jamais les motifs des décisions de Gerimmo";
+  `le nom de votre entreprise, son SIRET et l’état de sa vérification, votre téléphone, votre adresse e-mail professionnelle, vos métiers, votre zone d’intervention, la visibilité de votre profil, la date de votre inscription et son état chez ${MARQUE.nom} (en attente, validée ou refusée, exclusion éventuelle de la plateforme), mais jamais les motifs des décisions de ${MARQUE.nom}`;
 
 /**
  * Le dernier jour de validité d'une invitation, au jour de Paris, ce jour-là inclus (seconde relecture du 15/10). Depuis
@@ -67,10 +68,10 @@ export const LONGUEUR_MAX_NOM_INVITANT = 80;
 // Caractères de contrôle, retours à la ligne, caractères invisibles et de sens d'écriture : remplacés par une espace.
 const CARACTERES_INVISIBLES = /[\u0000-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/g;
 // Ce qui ferait d'un nom un relais d'hameçonnage : un lien (même sans « http »), une adresse e-mail, un numéro de
-// téléphone (six chiffres ou plus, espacés ou non), ou le nom de Gerimmo lui-même.
+// téléphone (six chiffres ou plus, espacés ou non), ou le nom de la marque lui-même (l’ancien comme le nouveau).
 const LIEN_OU_ADRESSE = /https?:|www\.|@|[a-z0-9-]\.[a-z]{2,}\b/i;
 const NUMERO = /(?:\d[\s.\-/()]*){6,}/;
-const MARQUE = /gerimmo/i;
+const NOM_DE_LA_MARQUE = /gerimmo|thira/i;
 
 /**
  * Le nom de l'organisation qui invite tel qu'on peut le montrer à l'artisan (et au valideur) : sans caractère de
@@ -80,7 +81,7 @@ const MARQUE = /gerimmo/i;
  */
 export function nomInvitant(nom: string | null | undefined): string | null {
   const propre = (nom ?? "").replace(CARACTERES_INVISIBLES, " ").replace(/\s+/g, " ").trim();
-  if (!propre || LIEN_OU_ADRESSE.test(propre) || NUMERO.test(propre) || MARQUE.test(propre)) return null;
+  if (!propre || LIEN_OU_ADRESSE.test(propre) || NUMERO.test(propre) || NOM_DE_LA_MARQUE.test(propre)) return null;
   const lettres = Array.from(propre);
   return lettres.length > LONGUEUR_MAX_NOM_INVITANT
     ? `${lettres.slice(0, LONGUEUR_MAX_NOM_INVITANT - 1).join("").trimEnd()}…`
@@ -144,13 +145,13 @@ export function etatLigneCarnet(ligne: LigneCarnetArtisan): EtatLigneCarnet {
   if (ligne.artisan_id) {
     if (ligne.liste_noire) return { ...sans, libelle: "Sur votre liste noire", ton: "alerte" };
     if (ligne.relation_statut === "desactive") return { ...sans, libelle: "Désactivé dans votre carnet", ton: "neutre" };
-    if (ligne.statut_plateforme === "refuse") return { ...sans, libelle: "Inscription refusée par Gerimmo", ton: "alerte" };
+    if (ligne.statut_plateforme === "refuse") return { ...sans, libelle: `Inscription refusée par ${MARQUE.nom}`, ton: "alerte" };
     if (ligne.statut_plateforme === "valide") {
       return ligne.sollicitable_plateforme
         ? { ...sans, libelle: "Validé", ton: "succes" }
         : { ...sans, libelle: "Ne peut pas être sollicité pour le moment", ton: "neutre" };
     }
-    return { ...sans, libelle: "Inscrit, en attente de validation par Gerimmo", ton: "attente" };
+    return { ...sans, libelle: `Inscrit, en attente de validation par ${MARQUE.nom}`, ton: "attente" };
   }
   switch (ligne.etat_invitation) {
     case "en_attente": {
@@ -206,7 +207,7 @@ export function motifsCarnetPourBien(artisan: ArtisanCarnetBien, metier: string,
   if (!(artisan.metiers ?? []).includes(metier)) return null;
   const motifs: string[] = [];
   if (!artisan.relation_active) motifs.push("désactivé dans votre carnet ou sur votre liste noire");
-  if (!artisan.sollicitable_plateforme) motifs.push("inscription pas validée par Gerimmo pour le moment");
+  if (!artisan.sollicitable_plateforme) motifs.push(`inscription pas validée par ${MARQUE.nom} pour le moment`);
   if (!artisan.zone_couvre) motifs.push(`sa zone d’intervention ne couvre pas le ${artisan.code_postal ?? "code postal du bien"}`);
   if (decennaleExigee && !artisan.decennale_valide) motifs.push("pas de garantie décennale valide, exigée pour ces travaux");
   return motifs;

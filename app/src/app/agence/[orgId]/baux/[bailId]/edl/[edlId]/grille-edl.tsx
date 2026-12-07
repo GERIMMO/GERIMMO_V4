@@ -23,6 +23,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Modale } from "@/components/ui/modale";
 import {MAX_DEPOT_DIRECT,MARQUEUR_DEPOT} from "@/lib/depot-direct-commun";
+import {messageFichierTropGros} from "@/lib/taille-fichiers";
 import {preparerDepotsDirects,ErreurDepotDirect} from "@/lib/depot-direct-client";
 
 import { ETATS_ELEMENT, COULEURS_ETAT_ELEMENT } from "@/lib/etats-elements-edl";
@@ -423,7 +424,7 @@ export function GrilleEdl({
           if (donnees.get("signer") === "1") {
             donnees.set("mode_signature", modePreuve);
             if (preuve) {
-              const erreur = preuve.size>MAX_DEPOT_DIRECT?"La preuve dépasse 10 Mo.":null;
+              const erreur = preuve.size>MAX_DEPOT_DIRECT?messageFichierTropGros(preuve.name,preuve.size,MAX_DEPOT_DIRECT):null;
               if (erreur) { setEtatMaj({ erreur }); return; }
               donnees.set("preuve_signature", preuve);
               donnees.set(MARQUEUR_DEPOT,JSON.stringify({id:"preuve-edl",nom:"preuve_signature"}));

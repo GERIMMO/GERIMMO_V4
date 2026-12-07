@@ -122,7 +122,7 @@ describe("un refus est { erreur, valeurs } : la saisie soumise revient telle que
   it("une erreur technique de la base : passée par sansJargon (aucun nom de table à l'écran), la saisie reposée", async () => {
     baseQuiRepond({ code: "42P01", message: 'relation "public.liste_attente_agences" does not exist' });
     const r = await inscrireAgence({}, formulaire());
-    expect(r.erreur).toMatch(/^Gerimmo n’a pas pu terminer cette action\./);
+    expect(r.erreur).toMatch(/^Thira n’a pas pu terminer cette action\./);
     expect(r.erreur).not.toMatch(/relation|liste_attente_agences/);
     expect(r.valeurs).toEqual(SAISIE);
     expect(r.succes).toBeUndefined();

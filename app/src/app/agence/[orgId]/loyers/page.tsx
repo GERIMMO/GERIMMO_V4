@@ -18,12 +18,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { QuittancementMois } from "../comptabilite/quittancement-mois";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
 // L'onglet dit l'écran, comme ses voisins (24/09 : il n'affichait que
 // « Gerimmo »).
 export async function generateMetadata({ params }: { params: Promise<{ orgId: string }> }) {
   const { estProprietaire } = await verifierAccesEspace((await params).orgId);
-  return { title: `${estProprietaire ? "Finances" : "Loyers & charges"} — Gerimmo` };
+  return { title: `${estProprietaire ? "Finances" : "Loyers & charges"} — ${MARQUE.nom}` };
 }
 
 /**

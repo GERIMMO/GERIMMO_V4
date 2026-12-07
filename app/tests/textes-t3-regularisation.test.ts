@@ -76,7 +76,7 @@ describe("R16-A1 — le seuil est celui de l'ancien refus de la base : le 31/12 
     const texte = avertissementExerciceAncien(2021);
     expect(texte).toContain("Exercice 2021 clos depuis plus de trois ans : un complément de charges à la charge du locataire est peut-être prescrit.");
     expect(texte).toContain("court du jour où le bailleur a connu ou aurait dû connaître ces dépenses (article 7-1 de la loi du 6 juillet 1989)");
-    expect(texte).toContain("Gerimmo ne connaît pas ce jour et ne se prononce pas.");
+    expect(texte).toContain("Thira ne connaît pas ce jour et ne se prononce pas.");
     expect(texte).not.toMatch(/ne se réclame plus|est prescrit\b|conforme/);
     expect(LIBELLE_CONFIRMATION_EXERCICE_ANCIEN).toContain("peut-être prescrit");
   });

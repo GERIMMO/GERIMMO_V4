@@ -14,6 +14,7 @@ import { aEchoue } from "./panne-lecture";
 import { BOUTON_URGENCE } from "./pastille-locataire";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
+import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
 import { lireEchangesNonLus } from "@/lib/echanges-intervention";
 
 // L'apparence de l'organisation, lue une fois par requête : la marque de la
@@ -53,7 +54,8 @@ export default async function LayoutLocataire({
   const { orgId } = await params;
   const { supabase, user, personne, adhesionActive } = await verifierAccesEspaceLocataire(orgId);
   // Interrupteur IA (22/11/2026) : lu une fois ici, offert aux composants de l'espace.
-  const etatDeLIA = await etatIA(supabase);
+  // Mission Thira, phase 2 : les aides par IA des espaces sont un service payant, fermé tant que le superviseur ne l'ouvre pas.
+  const etatDeLIA = await etatIA(supabase, process.env, { iaUtilisateurs: await iaUtilisateursPermise(supabase) });
   const apparence = await lireApparence(orgId);
   const identite = await lireIdentiteContact(orgId);
 

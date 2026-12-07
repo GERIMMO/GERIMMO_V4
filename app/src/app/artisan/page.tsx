@@ -21,8 +21,9 @@ import { ValeurVivante } from "@/components/valeur-vivante";
 import { presenceReseau, rappelPresenceReseau } from "@/lib/reseau";
 import { exclusionLue } from "@/lib/artisan-prive-exclusion";
 import { nonLusPar } from "@/lib/echanges-intervention";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Aujourd'hui — Gerimmo" };
+export const metadata = { title: `Aujourd'hui — ${MARQUE.nom}` };
 
 /**
  * L'écran d'arrivée : CE QUI M'ATTEND, dans l'ordre où il faut s'en occuper.

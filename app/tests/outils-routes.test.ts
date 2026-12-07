@@ -12,6 +12,7 @@ import { AppelEssai } from "../src/components/outils/coquille-outil";
 import { NextRequest } from "next/server";
 import { OUTILS } from "../src/lib/outils/catalogue";
 import { dureeEssai } from "../src/lib/tarifs";
+import { MENTION_LANCEMENT, appelInscription } from "../src/lib/lancement";
 
 const mocks = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.client }));
@@ -64,9 +65,13 @@ describe("routes des outils gratuits", () => {
   it("l'invitation mène à l'inscription, avec la durée d'essai du jour", () => {
     const coquille = lire("components/outils/coquille-outil.tsx");
     expect(coquille).toContain('href="/inscription"');
-    expect(coquille).toContain("Créer mon compte — {duree} d&apos;essai");
+    // Décision du dirigeant du 07/12/2026 : pendant le lancement, le bouton dit « gratuit pendant le lancement » ; la
+    // durée d'essai du jour revient quand le lancement se termine.
+    expect(coquille).toContain("{appelInscription()}");
+    expect(coquille).toContain("{badgeOffre()}");
     expect(coquille).toContain("const duree = dureeEssai();");
-    expect(coquille).toContain("{badgeEssai()}");
+    expect(appelInscription(true)).toBe(`Créer mon compte — ${MENTION_LANCEMENT.toLowerCase()}`);
+    expect(appelInscription(false)).toBe("Créer mon compte — 2 mois d'essai");
     expect(dureeEssai()).toBe("2 mois");
   });
 
@@ -104,7 +109,7 @@ describe("routes des outils gratuits", () => {
     expect(accueil).toContain("Essayer nos outils gratuits");
     const vitrine = accueil.indexOf('aria-labelledby="outils-gratuits"');
     expect(vitrine).toBeGreaterThan(accueil.indexOf("</header>"));
-    expect(vitrine).toBeLessThan(accueil.indexOf("Ce que Gerimmo remplace"));
+    expect(vitrine).toBeLessThan(accueil.indexOf("Ce que Thira remplace"));
     expect(accueil).toContain("outilsPresentes()");
   });
 

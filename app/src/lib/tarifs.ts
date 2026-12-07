@@ -18,6 +18,7 @@
 // paiement (2 mois calendaires).
 
 import { ajouterMois } from "./delai-conge-bailleur";
+import { MARQUE } from "./marque";
 
 /** Toute somme de ce module est un nombre ENTIER de centimes. */
 export type Centimes = number;
@@ -170,9 +171,9 @@ export function offreAbonnementUnique(biens: number, periodicite: Periodicite): 
   const montantCents = montantAbonnementUnique(biens, periodicite);
   return {
     public: "particulier", periodicite, capacite: biens, biensSupplementaires: 0, montantCents,
-    formule: { code: "gerimmo", nom: "Gerimmo", biens, mensuelCents: montantAbonnementUnique(biens, "mensuel"),
+    formule: { code: "gerimmo", nom: `${MARQUE.nom}`, biens, mensuelCents: montantAbonnementUnique(biens, "mensuel"),
       annuelCents: montantAbonnementUnique(biens, "annuel") },
-    lignes: [{ produit: "gerimmo_abonnement_proprietaire_v1", libelle: "Abonnement Gerimmo",
+    lignes: [{ produit: "gerimmo_abonnement_proprietaire_v1", libelle: `Abonnement ${MARQUE.nom}`,
       quantite: 1, prixUnitaireCents: montantCents, totalCents: montantCents }],
   };
 }

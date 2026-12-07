@@ -22,6 +22,7 @@ import { EcranPortefeuilleIndisponible } from "../portefeuille-indisponible";
 import { baseEspace } from "@/lib/racine-espace";
 import { libelleCategorieEcriture } from "@/lib/categories-ecriture";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
+import { MARQUE } from "@/lib/marque";
 
 // Un seul libellé pour l'onglet, le h1 et le h1 de la branche d'erreur.
 // 25/09 : le MÊME titre pour l'agent et l'admin d'agence — la même url
@@ -39,7 +40,7 @@ function titreComptabilite(role: string, estProprietaire: boolean): string {
 export async function generateMetadata(props: { params: Promise<{ orgId: string }> }) {
   const { orgId } = await props.params;
   const { role, estProprietaire } = await verifierAccesEspace(orgId);
-  return { title: `${titreComptabilite(role, estProprietaire)} — Gerimmo` };
+  return { title: `${titreComptabilite(role, estProprietaire)} — ${MARQUE.nom}` };
 }
 
 // Le journal affiché est paginé ; les totaux, eux, se calculent en base sur

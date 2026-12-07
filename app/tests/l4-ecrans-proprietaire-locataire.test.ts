@@ -94,7 +94,7 @@ describe("profil, relances d'impayé : envoi fermé, l'écran ne décrit plus de
   } as unknown as Parameters<typeof FormulaireProfilOrganisation>[0]["organisation"];
   const rendre = (props: Partial<Parameters<typeof FormulaireProfilOrganisation>[0]> = {}) =>
     texteDe(renderToStaticMarkup(createElement(FormulaireProfilOrganisation, { orgId: "org", organisation, lectureSeule: false, estProprietaire: true, ...props })));
-  const CAUTION = "Caution : Gerimmo ne l’informe par e-mail qu’avec la seconde relance.";
+  const CAUTION = "Caution : Thira ne l’informe par e-mail qu’avec la seconde relance.";
 
   it.each([["propriétaire", true], ["agence", false]])("fermé (%s) : « suspendus », puis le fonctionnement au futur ; la phrase sur la caution reste", (_qui, estProprietaire) => {
     const texte = rendre({ estProprietaire });

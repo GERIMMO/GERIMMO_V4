@@ -14,12 +14,14 @@ import {
   PROMESSE_PARRAIN,
   type AvantageParrainage,
 } from "@/lib/parrainage";
+import { LANCEMENT_GRATUIT, PARRAINAGE_LANCEMENT, PROMESSE_PARRAIN_LANCEMENT } from "@/lib/lancement";
 import { eur } from "@/lib/ged";
 import { adresseDuSite } from "@/lib/site";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { lienRetourBailApresPersonne, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Profil — Gerimmo" };
+export const metadata = { title: `Profil — ${MARQUE.nom}` };
 
 // Profil de l'organisation (sprint « Documents-0 ») : l'identité imprimée en
 // en-tête et en pied de chaque document généré, et la commune du « Fait à ».
@@ -185,9 +187,10 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         {/* Décision du porteur (30/09) : le parrainage est réactivé — un mois
             offert au parrain à la conversion de chaque filleul ; rien de plus
             pour le filleul. Même phrase pour toutes les organisations. */}
-        <p className="mb-1 text-sm font-semibold">{PROMESSE_PARRAIN}</p>
+        {/* Décision du dirigeant du 07/12/2026 : pendant le lancement, aucune promesse de mois offert (lib/lancement.ts). */}
+        <p className="mb-1 text-sm font-semibold">{LANCEMENT_GRATUIT ? PROMESSE_PARRAIN_LANCEMENT : PROMESSE_PARRAIN}</p>
         <p className="mesure-lecture mb-3 text-sm text-muted-foreground">
-          {PARRAINAGE_PROGRAMME}
+          {LANCEMENT_GRATUIT ? PARRAINAGE_LANCEMENT : PARRAINAGE_PROGRAMME}
         </p>
         {suiviIllisible && (
           <p role="alert" className="mb-3 text-sm text-destructive">

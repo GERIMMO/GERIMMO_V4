@@ -3,6 +3,7 @@ import {maintenanceLivraison,MESSAGE_TRANSITION} from "./transition-livraison";
 import { circuitAdmisPilote, piloteLimite, suspendreCourrielPilote, MESSAGE_PILOTE } from "./perimetre-pilote";
 import { exigerContexteCourriel, RefusContexteCourriel, type ContexteCourriel } from './finalisation-courriels';
 import { conserverCourriel } from "./reprise-courriels";
+import { appliquerPlafondCourriels } from "./plafond-courriels";
 import { clientDeService } from "./supabase/service";
 import { envoyerCourrielDurable, empreinteCourriel, type ResultatCourriel } from "./courriels-durables";
 import { ArretSupervision } from "./controle-effets";
@@ -10,6 +11,7 @@ import { adresseDuSite } from "./site";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { chargerMarque } from "./marque-organisation-serveur";
 import { emailValide, enteteMarqueHtml, liensMarque, nomMarque } from "./marque-organisation";
+import { MARQUE } from "./marque";
 
 // Envoi d'emails transactionnels via l'API Resend (quittances, décomptes…).
 // Les liens de mot de passe (invitations, mot de passe oublié) passent aussi
@@ -28,7 +30,18 @@ import { emailValide, enteteMarqueHtml, liensMarque, nomMarque } from "./marque-
  * Elle se règle donc par l'environnement. Sans réglage, on garde l'adresse de
  * la marque — c'est la cible, pas un repli.
  */
-const EXPEDITEUR = process.env.RESEND_EXPEDITEUR?.trim() || "Gerimmo <no-reply@gerimmo.app>";
+const EXPEDITEUR = expediteurDeLaMarque(process.env.RESEND_EXPEDITEUR);
+
+/**
+ * Le nom affiché de l'expéditeur est toujours celui de la marque (lib/marque.ts) ; l'ADRESSE vient du réglage, car
+ * c'est son domaine qui est vérifié chez Resend (passage à Thira, 06/12/2026 : le réglage de production porte encore
+ * l'ancien nom, et le domaine d'envoi ne change qu'après vérification du nouveau, sur accord du dirigeant).
+ */
+export function expediteurDeLaMarque(reglage: string | undefined): string {
+  const valeur = reglage?.trim() || "no-reply@gerimmo.app";
+  const adresse = (/<([^<>]+)>\s*$/.exec(valeur)?.[1] ?? valeur).trim();
+  return `${MARQUE.nom} <${adresse}>`;
+}
 
 /** Adresse de réponse de la plateforme, distincte de l'expéditeur technique.
  * Pas de repli vers une boîte non configurée. L'adresse de l'organisation
@@ -80,7 +93,7 @@ const ERREUR_DELAI =
  */
 export const ERREUR_LIMITE_DEBIT = "Envoi limité temporairement par le prestataire d’e-mail : réessayez dans une minute.";
 export const ERREUR_QUOTA_ATTEINT =
-  "Le quota d’envois du prestataire d’e-mail est atteint : l’e-mail n’est pas parti. Réessayez plus tard ; si le refus persiste, prévenez le responsable Gerimmo.";
+  `Le quota d’envois du prestataire d’e-mail est atteint : l’e-mail n’est pas parti. Réessayez plus tard ; si le refus persiste, prévenez le responsable ${MARQUE.nom}.`;
 
 function delaiDepasse(e: unknown): boolean {
   return e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
@@ -160,7 +173,7 @@ export async function envoyerEmailTransport(params: {
       // « domain », jamais de ce qu'il faut faire. On le traduit.
       if (/domain/i.test(txt) && reponse.status === 403) {
         return {
-          erreur: "L’adresse d’envoi doit encore être vérifiée auprès du service d’e-mail. Contactez le responsable Gerimmo pour terminer sa connexion.",
+          erreur: `L’adresse d’envoi doit encore être vérifiée auprès du service d’e-mail. Contactez le responsable ${MARQUE.nom} pour terminer sa connexion.`,
         };
       }
       if (reponse.status >= 500 || reponse.status === 409) return {erreur:"Résultat fournisseur incertain.",incertain:true};
@@ -197,6 +210,12 @@ export async function envoyerEmail(params:Parameters<typeof envoyerEmailTranspor
  if(piloteLimite()&&!circuitAdmisPilote(charge))return suspendreCourrielPilote(db,charge,params.circuit);
  if(maintenanceLivraison())return {erreur:MESSAGE_TRANSITION};
  if(!process.env.RESEND_API_KEY)return {erreur:"Envoi des e-mails non configuré. Contactez l’administrateur."};
+ // Mission Thira, phase 3 : le plafond d'e-mails par espace et par jour, compté AVANT la conservation et le journal des
+ // e-mails, pour qu'un message retenu n'y entre pas (sa reprise ordinaire l'enverrait sans le recompter). Au-delà, le
+ // message est gardé chiffré et repart seul (lib/plafond-courriels.ts) ; le superviseur est alerté une fois par jour.
+ const plafond=await appliquerPlafondCourriels(db,charge,{garderContenu:!!params.contexteMetier&&params.repriseAutonome!==false,
+  alerter:async organisationId=>{const {alerterPlafondCourriels}=await import("./alerte-plafond-courriels");await alerterPlafondCourriels(db,organisationId);}});
+ if(plafond)return plafond;
  // Les contrôles métier fournis par l'appelant ne sont jamais sérialisés ou contournés.
  // Leur mission d'origine conserve la responsabilité de la reprise.
  if(params.contexteMetier && params.repriseAutonome!==false) {

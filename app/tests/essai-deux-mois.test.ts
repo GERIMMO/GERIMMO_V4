@@ -1,11 +1,12 @@
 import { verifierBaseDeTest } from "./garde-base";
-import { QUESTIONS } from "@/app/agence/[orgId]/faq/questions";
+import { QUESTIONS, REPONSE_COUT_ABONNEMENT } from "@/app/agence/[orgId]/faq/questions";
 import { config } from "dotenv";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { badgeEssai, dureeEssai } from "../src/lib/tarifs";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT, TEXTE_LANCEMENT, appelInscription, badgeOffre } from "../src/lib/lancement";
 import { PARRAINAGE_PROGRAMME } from "../src/lib/parrainage";
 import { CONDITIONS_DATE, CONDITIONS_VERSION } from "../src/lib/editeur";
 import { versionDeclaree } from "../src/lib/conditions-versions";
@@ -45,17 +46,34 @@ describe("deux mois gratuits pour toute nouvelle inscription", () => {
     expect(texte).not.toMatch(/JOURS_ESSAI(_ORDINAIRE)?\b/);
   });
 
-  it("l'accueil, l'inscription et les tarifs lisent la durée au rendu, badge compris", () => {
-    for (const f of ["app/page.tsx", "app/inscription/page.tsx", "app/tarifs/page.tsx"]) {
+  it("l'accueil et les tarifs lisent la durée au rendu, badge compris", () => {
+    for (const f of ["app/page.tsx", "app/tarifs/page.tsx"]) {
       const texte = lire(f);
       expect(texte, f).toContain("dureeEssai()");
-      expect(texte, f).toContain("{badgeEssai()}");
       expect(texte, f).toContain("export function generateMetadata()");
       expect(texte, f).not.toMatch(/export const metadata\b/);
     }
+    // Décision du dirigeant du 07/12/2026 (« Oui, aligne le site ») : pendant le lancement, la pastille de l'accueil et
+    // des outils dit « Gratuit pendant le lancement » ; hors lancement, elle redevient la pastille de l'essai, lue au rendu.
+    expect(lire("app/page.tsx")).toContain("{badgeOffre()}");
+    expect(lire("components/outils/coquille-outil.tsx")).toContain("{badgeOffre()}");
+    expect(badgeOffre(true)).toBe(MENTION_LANCEMENT);
+    expect(badgeOffre(false)).toBe(badgeEssai());
+    expect(appelInscription(false)).toBe(`Créer mon compte — ${dureeEssai()} d'essai`);
+    // La page des prix et l'essai restent dans le code, prêts pour la fin du lancement.
+    expect(lire("app/tarifs/page.tsx")).toContain("{badgeEssai()}");
     expect(lire("app/page.tsx")).toContain("Commencez par {duree} d’essai gratuit, sans carte bancaire.");
-    expect(lire("app/inscription/page.tsx")).toContain("mention={`${duree} d'essai, sans carte bancaire`}");
-    expect(lire("components/outils/coquille-outil.tsx")).toContain("{badgeEssai()}");
+  });
+
+  // Mission Thira, phase 5 (07/12/2026) : « N'affiche aucun prix et aucune date de fin » sur la page d'inscription. Elle
+  // porte le texte du lancement gratuit (tests/lancement-gratuit.test.ts) et plus aucune durée d'essai.
+  it("la page d'inscription ne dit plus de durée d'essai : le lancement est gratuit", () => {
+    for (const f of ["app/inscription/page.tsx", "app/inscription/formulaire-inscription.tsx"]) {
+      const texte = lire(f);
+      expect(texte, f).not.toMatch(/dureeEssai|badgeEssai|mois d.essai|sans carte bancaire/);
+    }
+    expect(lire("app/inscription/page.tsx")).toContain("<EncadreLancement />");
+    expect(lire("app/inscription/page.tsx")).toContain("export function generateMetadata()");
   });
 
   const revalidees = [
@@ -80,9 +98,11 @@ describe("deux mois gratuits pour toute nouvelle inscription", () => {
     expect(cgu).toContain("Aucun abonnement ne démarre sans souscription explicite.");
   });
 
-  it("la FAQ du propriétaire annonce deux mois", () => {
-    expect(QUESTIONS.find((question) => question.question === "Combien ça coûte ?")?.reponse).toContain(
-      "L'essai gratuit est sans carte — 2 mois pour toute inscription"
+  it("la FAQ du propriétaire annonce le lancement gratuit, et deux mois d'essai une fois le lancement fini", () => {
+    // Décision du dirigeant du 07/12/2026 : pendant le lancement, la réponse est son texte, sans prix ni essai.
+    expect(REPONSE_COUT_ABONNEMENT).toContain("L'essai gratuit est sans carte — 2 mois pour toute inscription");
+    expect(QUESTIONS.find((question) => question.question === "Combien ça coûte ?")?.reponse).toBe(
+      LANCEMENT_GRATUIT ? TEXTE_LANCEMENT : REPONSE_COUT_ABONNEMENT
     );
   });
 

@@ -32,6 +32,7 @@
 import { echapperHtml } from "@/lib/quittance-email";
 import { euros, type Periodicite } from "@/lib/tarifs";
 import { jourEnLettres } from "@/lib/delai-retractation";
+import { MARQUE } from "./marque";
 
 export type Palier = 0 | 1 | 2 | 3;
 
@@ -68,17 +69,17 @@ export function parPeriodeEnLettres(p: Periodicite): string {
 }
 
 export function sujetRelance(r: Pick<RelancePaiement, "palier" | "joursRestants" | "premierPrelevement" | "datesAbsolues">): string {
-  if (r.premierPrelevement && r.palier === 0) return "Votre premier prélèvement Gerimmo n'est pas passé";
-  if (r.datesAbsolues && (r.palier === 1 || r.palier === 2)) return "Gerimmo — rappel concernant votre prélèvement impayé";
+  if (r.premierPrelevement && r.palier === 0) return `Votre premier prélèvement ${MARQUE.nom} n'est pas passé`;
+  if (r.datesAbsolues && (r.palier === 1 || r.palier === 2)) return `${MARQUE.nom} — rappel concernant votre prélèvement impayé`;
   switch (r.palier) {
     case 0:
-      return "Votre prélèvement Gerimmo n'est pas passé";
+      return `Votre prélèvement ${MARQUE.nom} n'est pas passé`;
     case 1:
-      return `Prélèvement Gerimmo : il vous reste ${r.joursRestants} jour${r.joursRestants > 1 ? "s" : ""}`;
+      return `Prélèvement ${MARQUE.nom} : il vous reste ${r.joursRestants} jour${r.joursRestants > 1 ? "s" : ""}`;
     case 2:
-      return r.joursRestants === 1 ? "Prélèvement Gerimmo : votre saisie s'arrête demain" : "Gerimmo — vérifiez l’accès en écriture de votre compte";
+      return r.joursRestants === 1 ? `Prélèvement ${MARQUE.nom} : votre saisie s'arrête demain` : `${MARQUE.nom} — vérifiez l’accès en écriture de votre compte`;
     default:
-      return "Votre compte Gerimmo est en lecture seule";
+      return `Votre compte ${MARQUE.nom} est en lecture seule`;
   }
 }
 
@@ -153,7 +154,7 @@ export function corpsRelance(r: RelancePaiement): string {
         </a>
       </p>`
           : `<p style="margin:22px 0"><strong>${geste}</strong> depuis « Mon abonnement »,
-             dans votre espace Gerimmo.</p>`
+             dans votre espace ${MARQUE.nom}.</p>`
       }
       <p style="color:#555">
         Quoi qu'il arrive, <strong>vos données restent entières</strong> : baux,
@@ -163,7 +164,7 @@ export function corpsRelance(r: RelancePaiement): string {
         sont interrompus jusqu'au règlement ; ceux de la période d'interruption ne sont
         pas tous rattrapés.
       </p>
-      <p style="color:#555">— Gerimmo, pour ${echapperHtml(r.organisation)}</p>
+      <p style="color:#555">— ${MARQUE.nom}, pour ${echapperHtml(r.organisation)}</p>
     </div>`;
 }
 
@@ -185,7 +186,7 @@ export function courrierResiliationImpaye(p: {
   lien: string | null;
   apresMiseEnDemeure: boolean;
 }): { sujet: string; html: string } {
-  const sujet = "Votre abonnement Gerimmo est résilié faute de règlement";
+  const sujet = `Votre abonnement ${MARQUE.nom} est résilié faute de règlement`;
   const facture =
     p.factures === "annulees"
       ? " La facture restée impayée est annulée."
@@ -201,8 +202,8 @@ export function courrierResiliationImpaye(p: {
       <p>Bonjour,</p>
       <p>${
         p.apresMiseEnDemeure
-          ? `Faute de règlement, votre abonnement Gerimmo est résilié depuis le ${jour(p.resilieLe)}, en application de l'article 15.4 des conditions générales.`
-          : `Faute de règlement, votre abonnement Gerimmo a été résilié le ${jour(p.resilieLe)}.`
+          ? `Faute de règlement, votre abonnement ${MARQUE.nom} est résilié depuis le ${jour(p.resilieLe)}, en application de l'article 15.4 des conditions générales.`
+          : `Faute de règlement, votre abonnement ${MARQUE.nom} a été résilié le ${jour(p.resilieLe)}.`
       }${facture}</p>
       <p>Vos données restent consultables et exportables en lecture seule ; rien n'est supprimé du fait de cette
       résiliation. Pour reprendre la saisie, souscrivez de nouveau depuis « Mon abonnement ».</p>
@@ -216,7 +217,7 @@ export function courrierResiliationImpaye(p: {
       </p>`
           : ""
       }
-      <p style="color:#555">— Gerimmo, pour ${echapperHtml(p.organisation)}</p>
+      <p style="color:#555">— ${MARQUE.nom}, pour ${echapperHtml(p.organisation)}</p>
     </div>`,
   };
 }

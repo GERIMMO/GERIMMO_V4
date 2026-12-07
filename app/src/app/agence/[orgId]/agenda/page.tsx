@@ -13,8 +13,9 @@ import { jourLong, creneauTexte, STATUTS_MISSION } from "@/app/artisan/libelles"
 import { EchecLecture } from "../documents/echec-lecture";
 import { AgendaProprietaire } from "./agenda-proprietaire";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Agenda — Gerimmo" };
+export const metadata = { title: `Agenda — ${MARQUE.nom}` };
 
 // Le calendrier d'abord (retour du porteur, 24/09 : « un calendrier mensuel où
 // je clique sur le jour pour avoir le détail »). Les deux autres vues listent

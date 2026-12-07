@@ -230,4 +230,15 @@ describe.skipIf(!url)("journal Thira (avec base)", () => {
     await db.query(migration);
     for (const s of Object.keys(origine)) expect(textes(await article(s))).toBe(textes(apres[s]));
   });
+
+  it("le retour, joué sur une base où la migration n'a jamais tourné (sans tables de copie), ne fait rien et ne bloque pas", async () => {
+    const avant = await articles([LANCEMENT.slug, PROGRAMME.slug]);
+    // Le banc de la CI rejoue toute la chaîne des retours sur une base qui peut ne pas avoir cette migration.
+    for (const table of ["publications_textes_avant_thira", "publication_veines_avant_thira"]) {
+      if ((await q<{ t: string | null }>("select to_regclass($1)::text as t", [`public.${table}`]))[0].t)
+        await db.query(`alter table public.${table} rename to ${table}_cache_essai`);
+    }
+    await db.query(retour);
+    expect(await articles([LANCEMENT.slug, PROGRAMME.slug])).toEqual(avant);
+  });
 });

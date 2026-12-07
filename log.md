@@ -9389,3 +9389,8 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - Phase 1, PR #415 : la vérification automatique échouait sur deux fichiers de test. Cause : des refus écrits par la
   base (artisan exclu) gardent l'ancien nom. Corrigé (`fa3b192e`) : l'artisan lit « Thira » ; le test le vérifie sur
   l'erreur réelle de la base. Un test dont le renommage n'avait été fait qu'à moitié est rétabli comme sur main.
+- Vérifié sur la base locale fictive : 484 fichiers de tests liés à la phase 2 (8 147 tests verts). L'audit de sécurité
+  a demandé de justifier les deux lectures sans garde (trois oui/non globaux, sans donnée d'un compte, comme
+  l'interrupteur IA) : justification ajoutée dans sa liste. Quatre tests navigateur échouaient sur le banc faute de la
+  bonne version du navigateur (défaut d'environnement) ; relancés avec le navigateur installé : verts. Types et style verts.
+- PR #417 (base : la phase 1). Rien de fusionné ni de publié ; migration non appliquée en production.

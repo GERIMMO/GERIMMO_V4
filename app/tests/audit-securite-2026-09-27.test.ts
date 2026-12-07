@@ -173,6 +173,14 @@ describe.skipIf(!DB_URL)("Audit sécurité du 27/09", () => {
       // Definer pour la même raison ; anon ne l'exécute pas ; elle ne rend aucune autre colonne
       // (tests/reperes-fiscaux-source-base.test.ts).
       "reperes_fiscaux_avec_source()",
+      // Mission Thira, phase 2 (06/12/2026) : services payants à l'acte. Trois booléens globaux (« le superviseur a-t-il
+      // ouvert la signature électronique, les aides par IA des espaces, le recommandé électronique ? »), sans donnée
+      // d'un compte ni d'une organisation, que le serveur lit avant d'appeler un prestataire et que les écrans lisent
+      // pour afficher « Disponible prochainement ». Definer parce que la table du réglage reste fermée à tous les
+      // comptes ; anon ne l'exécute pas ; elles ne rendent aucune autre colonne (tests/services-payants-base.test.ts).
+      // Le réglage lui-même (regler_service_payant) et sa lecture datée (lire_services_payants) exigent le superviseur.
+      "service_payant_ouvert(text)",
+      "services_payants_ouverts()",
     ]);
     const sansGarde = rows.map((r) => r.f).filter((f) => !motivees.has(f) && !f.startsWith("montant_abonnement_cents("));
     expect(sansGarde, `Fonctions definer sans garde apparente :\n${sansGarde.join("\n")}`).toEqual([]);

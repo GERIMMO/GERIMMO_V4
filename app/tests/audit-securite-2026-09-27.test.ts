@@ -181,6 +181,11 @@ describe.skipIf(!DB_URL)("Audit sécurité du 27/09", () => {
       // Le réglage lui-même (regler_service_payant) et sa lecture datée (lire_services_payants) exigent le superviseur.
       "service_payant_ouvert(text)",
       "services_payants_ouverts()",
+      // Mission Thira, phase 5 (07/12/2026) : période de lancement gratuite. Un seul booléen global (« le lancement
+      // est-il en cours ? »), sans donnée d'un compte ni d'une organisation, que org_ecriture_ouverte lit pour ne pas
+      // fermer un essai échu. Definer parce que la table lancement_gratuit reste fermée à tous les comptes ; anon ne
+      // l'exécute pas ; elle ne rend aucune autre colonne (tests/lancement-gratuit-base.test.ts).
+      "lancement_gratuit_actif()",
     ]);
     const sansGarde = rows.map((r) => r.f).filter((f) => !motivees.has(f) && !f.startsWith("montant_abonnement_cents("));
     expect(sansGarde, `Fonctions definer sans garde apparente :\n${sansGarde.join("\n")}`).toEqual([]);

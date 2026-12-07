@@ -654,6 +654,7 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
+`20261207300000` (période de lancement gratuite, mission Thira, phase 5 : seulement sur décision écrite du dirigeant ; le retour rend à `org_ecriture_ouverte` sa règle d’avant, et un essai échu repasse en lecture seule), puis
 `20261203132000` (révision facultative du forfait de charges : remettre le code précédent ; jouer le retour seulement si aucun forfait n’a été révisé. Sinon conserver cette migration et préparer un correctif en avant. Joue avant le retour de la seconde reprise du lot D2 qui réécrit le déclencheur des appels), puis
 `20261203124000` (lien locataire vers le PDF partagé du décompte de départ : retire la lecture des identifiants ; à jouer avant de restaurer les anciennes colonnes de `mon_echeancier_locataire`), puis
 `20261203123000` (rattachements documentaires d’agence : retirer le code qui appelle `rattacher_liens_ged` avant de retirer la fonction ; les pièces et liens restent), puis

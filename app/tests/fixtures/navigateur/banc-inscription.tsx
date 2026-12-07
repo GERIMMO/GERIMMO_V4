@@ -21,8 +21,6 @@ import type { ResultatInscription } from "@/lib/lien-mot-de-passe";
 export type EnvoiInscription = Record<string, string>;
 
 export type BancInscription = {
-  /** La durée d'essai que la page passe au formulaire : la même que dans le HTML du serveur, sans quoi l'hydratation diverge. */
-  dureeEssai: string;
   envois: EnvoiInscription[];
   /** Ce que l'action a remis à la fabrique de liens (adresse, métadonnées du compte, destination). */
   inscriptions: { email: string; metadonnees: Record<string, unknown>; next: string }[];
@@ -61,7 +59,7 @@ function Pret() {
 hydrateRoot(
   document.getElementById("racine")!,
   <StrictMode>
-    <FormulaireInscription dureeEssai={banc.dureeEssai} />
+    <FormulaireInscription />
     <Pret />
   </StrictMode>,
   { onRecoverableError: (erreur) => banc.erreurs.push(erreur instanceof Error ? erreur.message : String(erreur)) },

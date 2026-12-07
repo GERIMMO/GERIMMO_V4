@@ -45,8 +45,8 @@ describe("deux mois gratuits pour toute nouvelle inscription", () => {
     expect(texte).not.toMatch(/JOURS_ESSAI(_ORDINAIRE)?\b/);
   });
 
-  it("l'accueil, l'inscription et les tarifs lisent la durée au rendu, badge compris", () => {
-    for (const f of ["app/page.tsx", "app/inscription/page.tsx", "app/tarifs/page.tsx"]) {
+  it("l'accueil et les tarifs lisent la durée au rendu, badge compris", () => {
+    for (const f of ["app/page.tsx", "app/tarifs/page.tsx"]) {
       const texte = lire(f);
       expect(texte, f).toContain("dureeEssai()");
       expect(texte, f).toContain("{badgeEssai()}");
@@ -54,8 +54,18 @@ describe("deux mois gratuits pour toute nouvelle inscription", () => {
       expect(texte, f).not.toMatch(/export const metadata\b/);
     }
     expect(lire("app/page.tsx")).toContain("Commencez par {duree} d’essai gratuit, sans carte bancaire.");
-    expect(lire("app/inscription/page.tsx")).toContain("mention={`${duree} d'essai, sans carte bancaire`}");
     expect(lire("components/outils/coquille-outil.tsx")).toContain("{badgeEssai()}");
+  });
+
+  // Mission Thira, phase 5 (07/12/2026) : « N'affiche aucun prix et aucune date de fin » sur la page d'inscription. Elle
+  // porte le texte du lancement gratuit (tests/lancement-gratuit.test.ts) et plus aucune durée d'essai.
+  it("la page d'inscription ne dit plus de durée d'essai : le lancement est gratuit", () => {
+    for (const f of ["app/inscription/page.tsx", "app/inscription/formulaire-inscription.tsx"]) {
+      const texte = lire(f);
+      expect(texte, f).not.toMatch(/dureeEssai|badgeEssai|mois d.essai|sans carte bancaire/);
+    }
+    expect(lire("app/inscription/page.tsx")).toContain("<EncadreLancement />");
+    expect(lire("app/inscription/page.tsx")).toContain("export function generateMetadata()");
   });
 
   const revalidees = [

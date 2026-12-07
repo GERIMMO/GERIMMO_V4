@@ -9,11 +9,12 @@ import { adresseSansIdentifiant, cheminSansIdentifiant, pageVisitee } from "@/li
  * Mission Thira, phase 4 (06/12/2026) : la mesure d'audience.
  *  1. Le compteur maison : sur une page publique connue, une vue est signalée à /api/visite (le nom de la page, rien
  *     d'autre). Aucun cookie, aucun identifiant ; les pages des espaces ne sont jamais comptées.
- *  2. Vercel Web Analytics, seulement sur Vercel (`vercel`) : sans cookie. Le module envoie, à chaque page, le chemin
+ *  2. Vercel Web Analytics, seulement sur Vercel et une fois activé dans le projet (`vercel`, posé par
+ *     `mesureVercelActive` : sans activation, le script manque et chaque page relève une erreur) : sans cookie. Le module envoie, à chaque page, le chemin
  *     (`path`), le modèle de route (`route`) et l'adresse (`url`, relue par `beforeSend`). Les trois partent nettoyés :
  *     ni paramètres ni identifiants (`cheminSansIdentifiant`, `adresseSansIdentifiant`). La version Next du module
  *     calculerait elle-même `path` depuis l'adresse brute ; la version React, utilisée ici, prend `route` et `path`
- *     fournis et passe en suivi manuel : une vue par changement de chemin. Il ne compte qu'une fois activé dans Vercel.
+ *     fournis et passe en suivi manuel : une vue par changement de chemin.
  */
 export function MesureAudience({ vercel }: { vercel: boolean }) {
   const chemin = usePathname();

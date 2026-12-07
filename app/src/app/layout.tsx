@@ -14,6 +14,7 @@ import { RepliHorsLigne } from "@/components/repli-hors-ligne";
 import { BoutonAssistance } from "@/components/bouton-assistance";
 import { ContinuiteEspace } from "@/components/continuite-espace";
 import { MesureAudience } from "@/components/mesure-audience";
+import { mesureVercelActive } from "@/lib/activite";
 import { OPEN_GRAPH_PAR_DEFAUT } from "@/lib/metadonnees-publiques";
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import { adresseCanonique } from "@/lib/site";
@@ -89,7 +90,7 @@ export default function RootLayout({
       lang="fr"
       className={`${titres.variable} ${interface_.variable} ${affiche.variable} ${afficheEtendue.variable} h-full antialiased`}
     >
-      <body className="gerimmo-prestige min-h-full flex flex-col"><ContinuiteEspace />{children}<AmbianceSite /><ProtectionSaisie /><RepliHorsLigne /><BoutonAssistance /><MesureAudience vercel={process.env.VERCEL === "1"} /></body>
+      <body className="gerimmo-prestige min-h-full flex flex-col"><ContinuiteEspace />{children}<AmbianceSite /><ProtectionSaisie /><RepliHorsLigne /><BoutonAssistance /><MesureAudience vercel={mesureVercelActive(process.env)} /></body>
     </html>
   );
 }

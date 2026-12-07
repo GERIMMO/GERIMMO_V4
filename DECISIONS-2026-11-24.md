@@ -438,3 +438,13 @@ mot pour mot :
   ligne contrôlée et recette. Restent hors de cet ordre, avec leurs points d'arrêt de la mission : l'activation de
   Vercel Web Analytics (tableau de bord Vercel), le passage d'un domaine Thira en domaine de production
   (`www.gerimmo.app` reste l'adresse principale) et la bascule du domaine d'envoi des e-mails.
+- **Relance de la publication par Codex, 07/12 au soir**, textes reçus mot pour mot : « Je ne peux pas accepter » (le
+  bouton d'approbation n'apparaissait pas : les lancements des migrations finissaient en « startup_failure » chez
+  GitHub), « retente l'envoi a git », puis « T'en es ou ? Sinon fais un prompt pour codex ». Claude a remis un texte de
+  mission à Codex ; Codex a terminé la sauvegarde, les cinq migrations et la mise en ligne contrôlée, approuvées depuis
+  le compte GERIMMO.
+- **Mesure Vercel retirée tant qu'elle n'est pas activée, 07/12**, décision prudente de Claude, non couverte par la
+  mission : la recette de production échoue parce que le site charge le script de Vercel Web Analytics, non activé.
+  Plutôt qu'activer Web Analytics (point d'arrêt du dirigeant), Claude ne charge plus le script tant que
+  `GERIMMO_MESURE_VERCEL=1` n'est pas posé dans Vercel. Correction en PR à part ; ni fusion ni mise en ligne sans
+  « Fusionne » et « Publie ».

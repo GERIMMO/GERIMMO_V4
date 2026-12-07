@@ -2,7 +2,8 @@ import { CoquilleAuth } from "@/components/coquille-auth";
 import { codeDeLaRecherche } from "@/lib/parrainage";
 import { FormulaireInscription } from "./formulaire-inscription";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
-import { badgeEssai, dureeEssai } from "@/lib/tarifs";
+import { MENTION_LANCEMENT } from "@/lib/lancement";
+import { EncadreLancement } from "@/components/encadre-lancement";
 import { MARQUE } from "@/lib/marque";
 
 export const revalidate = 3600;
@@ -10,7 +11,7 @@ export const revalidate = 3600;
 export function generateMetadata() {
   return metadonneesPubliques({
     titre: `Ouvrir mon espace propriétaire — ${MARQUE.nom}`,
-    description: `Créez votre compte ${MARQUE.nom} et gérez vos locations en direct : baux, quittances, incidents, états des lieux. Essai gratuit de ${dureeEssai()}, sans carte bancaire.`,
+    description: `Créez votre compte ${MARQUE.nom} et gérez vos locations en direct : baux, quittances, incidents, états des lieux. ${MENTION_LANCEMENT}.`,
     chemin: "/inscription",
   });
 }
@@ -21,19 +22,22 @@ export function generateMetadata() {
 //
 // Depuis le 19/09, la porte accepte un code de parrainage : tapé, ou porté par
 // le lien `/inscription?parrain=…` que le parrain a partagé (wiki : Parrainage).
+//
+// Mission Thira, phase 5 (07/12/2026) : le texte du dirigeant sur la période de lancement gratuite, mot pour mot, sous
+// le titre et avant le formulaire — visible sans défiler, sur téléphone comme sur ordinateur. Ni prix, ni durée
+// d'essai, ni date de fin sur cette page (lib/lancement.ts).
 export default async function PageInscription(props: PageProps<"/inscription">) {
   const codeParrain = codeDeLaRecherche((await props.searchParams) as Record<string, string | string[] | undefined>);
-  const duree = dureeEssai();
   return (
     <CoquilleAuth
       promesse="Vos locations, simplement."
       sousPromesse="L’essentiel de votre gestion locative, au même endroit."
-      mention={`${duree} d'essai, sans carte bancaire`}
+      mention={MENTION_LANCEMENT}
       titre="Ouvrir mon espace propriétaire"
-      chapo={<>{badgeEssai()}, sans carte ni abonnement automatique.</>}
       largeur="420px"
     >
-      <FormulaireInscription codeParrain={codeParrain} dureeEssai={duree} />
+      <EncadreLancement />
+      <FormulaireInscription codeParrain={codeParrain} />
     </CoquilleAuth>
   );
 }

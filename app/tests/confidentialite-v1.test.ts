@@ -267,13 +267,27 @@ describe("pages publiques (lot 4)", () => {
     }
   });
 
-  it("/tarifs : l'impayé (article 15) et la signature comprise, cautionnement et état des lieux gardés", () => {
-    const html = texte(renderToStaticMarkup(createElement(PageTarifs)));
-    expect(html).toContain("Si un prélèvement échoue, vous êtes prévenu le jour même.");
-    expect(html).toContain("la saisie reste ouverte quinze jours, puis le compte passe en lecture seule jusqu'au paiement");
-    expect(html).toContain("Rien n'est supprimé du fait de l'impayé (article 15 des conditions générales).");
-    for (const doc of ["du bail et de ses avenants", "acceptation des devis", "acte de cautionnement", "état des lieux"]) expect(html).toContain(doc);
-    expect(html).toContain("comprise dans l'abonnement et dans l'essai, sans supplément pour vous ni pour les signataires");
+  it("/tarifs : l'impayé (article 15) et la signature comprise, cautionnement et état des lieux gardés", async () => {
+    // Pendant le lancement gratuit (décision du dirigeant du 07/12/2026), /tarifs ne montre pas l'abonnement : on lit la
+    // page des prix telle qu'elle revient à la fin du lancement. La page du lancement : tests/site-lancement-gratuit.test.ts.
+    vi.resetModules();
+    vi.doMock("@/lib/lancement", async (original) => ({ ...(await original<typeof import("../src/lib/lancement")>()), LANCEMENT_GRATUIT: false }));
+    try {
+      const { default: PageTarifsApresLancement } = await import("../src/app/tarifs/page");
+      const html = texte(renderToStaticMarkup(createElement(PageTarifsApresLancement)));
+      expect(html).toContain("Si un prélèvement échoue, vous êtes prévenu le jour même.");
+      expect(html).toContain("la saisie reste ouverte quinze jours, puis le compte passe en lecture seule jusqu'au paiement");
+      expect(html).toContain("Rien n'est supprimé du fait de l'impayé (article 15 des conditions générales).");
+      for (const doc of ["du bail et de ses avenants", "acceptation des devis", "acte de cautionnement", "état des lieux"]) expect(html).toContain(doc);
+      expect(html).toContain("comprise dans l'abonnement et dans l'essai, sans supplément pour vous ni pour les signataires");
+    } finally {
+      vi.doUnmock("@/lib/lancement");
+      vi.resetModules();
+    }
+    // Pendant le lancement : la même règle de conservation que l'accueil, sans prix ni prélèvement.
+    const pendant = texte(renderToStaticMarkup(createElement(PageTarifs)));
+    expect(pendant).toContain("Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement");
+    expect(pendant).not.toContain("prélèvement");
   });
 
   it("« Mon abonnement » : lecture seule après la résiliation, signature dans ce qui est compris (abonnement-2026.tsx)", () => {

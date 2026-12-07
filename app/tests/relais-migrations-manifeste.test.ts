@@ -382,6 +382,8 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261206200000_services_payants_reglage.sql",
       "20261207100000_garde_fous_courriels_fichiers.sql",
       "20261207200000_activite_console.sql",
+      "20261207300000_lancement_gratuit.sql",
+      "20261207400000_journal_thira.sql",
     ]);
   });
 

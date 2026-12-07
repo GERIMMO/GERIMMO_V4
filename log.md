@@ -9442,3 +9442,74 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   navigateur. Tests navigateur verts avec le navigateur installé. Restent hors banc : 7 fichiers qui exigent des bases
   dédiées absentes ici, et l'exercice de restauration, gêné par deux lignes orphelines anciennes de la base locale.
 - Rien de fusionné ni de publié.
+
+## [2026-12-07] fix | Thira, phase 4 : taux de retour selon la mission, boutons accessibles, menu à dix-huit liens
+- Le taux de retour suit désormais la définition de la mission : la part des espaces actifs le mois précédent qui le
+  sont encore ce mois-ci (même règle d'activité que « Actifs ce mois-ci »). Migration `20261207200000` revue (toujours
+  non appliquée en production), tuile et définitions de l'écran mises à jour, tests de base refaits sur quatre cas.
+- Contrôle automatique de la PR #419 : les boutons « Marquer comme test » / « Compter de nouveau » portent maintenant
+  un nom accessible qui commence par le texte visible (règle d'accessibilité) ; le parcours « navigation du matin »
+  compte dix-huit liens (le lien « Activité » s'ajoute).
+- Aucun compte marqué comme test (consigne du dirigeant : ses deux adresses sont réelles).
+
+## [2026-12-07] feature | Thira, phase 5 : période de lancement gratuite
+- Page d'inscription : le texte du dirigeant, mot pour mot, sous le titre et avant le formulaire ; ni prix, ni
+  « 2 mois d'essai », ni date de fin. Barre de l'espace : « Gratuit pendant le lancement ».
+- Aucun paiement possible pendant le lancement : souscrire, augmenter sa formule, changer de périodicité et ouvrir le
+  portail de paiement sont refusés par le serveur avant tout appel à Stripe. « Mon abonnement » d'un espace non abonné
+  montre le texte du lancement, sans prix ni bouton. La recette « commande Stripe » échoue clairement pendant le
+  lancement.
+- Pas de limite de logements ni de fermeture : un essai échu reste ouvert pendant le lancement (migration additive
+  `20261207300000`, table d'une ligne `lancement_gratuit` + une condition dans `org_ecriture_ouverte`, avec son retour
+  arrière, en tête de l'ordre complet des retours). Non appliquée en production.
+- Date d'inscription : `accounts.created_at` (posée par la base, non modifiable par l'application) ; décrite comme
+  telle. L'avantage fondateur n'est pas codé (non décidé).
+- Batterie complète sur la base locale fictive (1 237 fichiers) : deux contrôles à compléter, faits (fonction de lecture
+  du lancement ajoutée à la liste motivée de l'audit de sécurité ; migration nommée dans l'ordre complet des retours).
+  Recette de production et parcours de souscription adaptés au lancement. Restent hors banc, comme en phase 4 : sept
+  fichiers qui exigent des bases dédiées et l'exercice de restauration (lignes orphelines anciennes de la base locale).
+- Rien de fusionné ni de publié.
+
+## [2026-12-07] infra | Thira, phase 6 : domaines thirahome.com et thirahome.fr rattachés au projet, sans bascule
+- `thirahome.com`, `www.thirahome.com`, `thirahome.fr` et `www.thirahome.fr` ajoutés au projet Vercel `gerimmo-v4`,
+  chacun en renvoi TEMPORAIRE (307) vers `www.gerimmo.app`, qui reste l'adresse principale. Vérifié :
+  `thirahome.com/inscription` renvoie vers `www.gerimmo.app/inscription` ; l'adresse technique Vercel du projet
+  (`gerimmo-v4-gerimmo.vercel.app`) répond toujours.
+- Décision prudente prise seul : renvoi temporaire plutôt que permanent (un navigateur ne le garde pas en mémoire, la
+  bascule future vers Thira ne sera donc pas contrariée) et une seule adresse servie (pas de sessions coupées en deux).
+- `thirahome.fr` n'est pas encore acheté : les enregistrements DNS à saisir chez le registraire sont transmis au
+  dirigeant. E-mails : domaine d'envoi inchangé (`gerimmo.app`) ; STOP avant la bascule.
+
+## [2026-12-07] infra | thirahome.fr acheté chez OVHcloud, DNS saisis et validés par Vercel, sans bascule
+- Achat et saisie faits par Codex avec le dirigeant (prompt « Achat thirahome.fr », arrêt avant paiement). Zone DNS chez
+  OVHcloud : A racine `216.150.1.1` et `216.150.16.1`, CNAME `www` vers la valeur demandée par Vercel.
+- Vérifié par Claude : Vercel affiche `thirahome.fr` et `www.thirahome.fr` correctement configurés (aucun conflit) ;
+  `https://thirahome.fr/` et `https://www.thirahome.fr/tarifs?…` renvoient en 307 vers `www.gerimmo.app`, chemin et
+  paramètres conservés ; `www.gerimmo.app` répond. L'adresse principale reste `https://www.gerimmo.app`.
+- E-mail : redirection `contact@thirahome.fr` vers la boîte du dirigeant, réglée chez OVHcloud. Réception d'un message
+  de test à vérifier par le dirigeant. Adresse d'envoi des e-mails de l'application inchangée (`gerimmo.app`) ; le site
+  affiche toujours `contact@gerimmo.app`.
+
+## [2026-12-07] feature | Thira, phase 5 bis : le site public suit le lancement gratuit
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Oui, aligne le site ». Un seul interrupteur,
+`LANCEMENT_GRATUIT` (`app/src/lib/lancement.ts`), gouverne désormais aussi l'accueil, /tarifs, l'appel des outils et du
+journal, la question « Combien ça coûte ? » de l'espace, la carte de parrainage du profil et les textes proposés pour
+Facebook. Pendant le lancement : le texte du dirigeant à la place des prix, ni essai, ni date, ni « mois offert ». Les
+prix, le simulateur et l'essai de deux mois restent dans le code et reviennent tels quels quand l'interrupteur repasse
+à `false`. Aucune migration, aucune donnée modifiée. Un article publié du journal parle encore d'« essai gratuit sans
+carte bancaire » (« Gerimmo est lancé : gérez votre premier logement », 14/11/2026) : signalé au dirigeant, non modifié.
+Les conditions générales restent au juriste.
+
+## [2026-12-07] feature | Thira : le journal parle de Thira, sans prix ni essai (migration préparée)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : retirer du journal l'essai et tout ce qui parle de tarif,
+et remplacer « Gerimmo » par « Thira » (liens en www.thirahome.fr). Migration additive `20261207400000_journal_thira`
+(PR #422) : copie des textes d'origine dans deux tables fermées, réécriture de l'article du lancement (14/11) et de
+l'article programmé « Vous suivez encore vos loyers dans un tableur ? » sans essai ni carte bancaire, puis
+« Gerimmo » → « Thira » et gerimmo.app → thirahome.fr dans les articles visibles ou à paraître et dans les plans des
+sujets. Adresses des articles inchangées ; refusés, archivés et messages Facebook déjà parus inchangés. Un texte
+modifié perd sa validation, rien n'est rediffusé. Retour arrière prêt. Vérifié sur base fictive
+(`app/tests/journal-thira-base.test.ts`). Non appliquée en production : elle part avec la publication de Thira, le site
+en ligne s'appelant encore Gerimmo. Le message Facebook du 14/11 (« essai gratuit ») est à corriger par le dirigeant
+sur Facebook.

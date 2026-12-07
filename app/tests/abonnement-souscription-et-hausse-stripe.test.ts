@@ -26,6 +26,7 @@
  * Aucune adresse réelle : domaine example.invalid.
  */
 import { Client } from "pg";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { verifierBaseDeTest } from "./garde-base";
 import { creerPremierBienFictif, preparerEssaiExpireSansBien } from "./fixtures/reprise-premier-bien";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,6 +63,13 @@ const m = vi.hoisted(() => ({
     throw Object.assign(new Error("NEXT_REDIRECT"), { url });
   }),
   stripe: null as unknown,
+}));
+// Thira, phase 5 (07/12/2026) : ce fichier décrit le paiement APRÈS la période de lancement gratuite ; pendant le
+// lancement, chaque geste qui ferait payer est refusé avant tout (tests/lancement-gratuit.test.ts le prouve).
+vi.mock("@/lib/lancement", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/lancement")>()),
+  LANCEMENT_GRATUIT: false,
+  refusPaiementLancement: () => null,
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "www.gerimmo.test", "x-forwarded-proto": "https" }),
@@ -524,6 +532,7 @@ it.skipIf(!urlBaseReprise)("rouvre l’essai réel en base, refuse zéro bien, p
   await db.connect();
   try {
     await db.query("begin");
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     const { org, commeTitulaire } = await preparerEssaiExpireSansBien(db);
     await commeTitulaire();
     const { rows: [{ fin }] } = await db.query("select public.rouvrir_essai_premier_bien($1)::text as fin", [org]);

@@ -17,6 +17,7 @@
  * Nécessite SUPABASE_DB_URL. Transaction annulée à la fin.
  */
 import { verifierBaseDeTest } from "./garde-base";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { config } from "dotenv";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -113,6 +114,8 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await db.query("begin");
+  // Thira, phase 5 : ces tests prouvent la règle de fin d'essai, qui vaut après la période de lancement gratuite.
+  await db.query(SQL_LANCEMENT_TERMINE);
 });
 afterEach(async () => {
   await db.query("rollback");

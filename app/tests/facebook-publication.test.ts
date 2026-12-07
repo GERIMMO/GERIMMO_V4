@@ -18,6 +18,13 @@ describe("publication Facebook Thira", () => {
     expect(texte).not.toMatch(/OpenAI|assistant|je publie/i);
   });
 
+  it("utilise Thira comme adresse de repli quand le déploiement n’en fournit aucune", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", undefined);
+    expect(texteFacebook({ titre: "Titre", chapo: null, slug: "un-article", facebookTexte: null, facebookImageUrl: null, origine: "manuel" }))
+      .toContain("https://www.thirahome.fr/journal/un-article");
+  });
+
   // Reprise du lot D1 (24/11/2026, M3 et M4) : le post d'un article rédigé avec l'aide de l'IA se termine par la mention ;
   // celui d'un article écrit à la main n'en porte pas (une mention fausse est pire que pas de mention).
   it("le post d'un article d'origine « ia » se termine par la mention ; celui d'un article écrit à la main, non", () => {
@@ -66,6 +73,17 @@ describe("reprise avec une Page et un transport fictifs",()=>{
     vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({data:[]})).mockResolvedValueOnce(Response.json({data:[{id:"123_7",message:sansMention}]})));
     expect(await retrouverPostFacebook(article,new Date().toISOString())).toBe("123_7");
   });
+  it("retrouve sur la même Page un post portant l’ancienne adresse après la bascule", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.gerimmo.app");
+    const texteHistorique = texteFacebook(article);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.thirahome.fr");
+    const requetes = vi.fn().mockResolvedValueOnce(Response.json({ data: [] }))
+      .mockResolvedValueOnce(Response.json({ data: [{ id: "123_7", message: texteHistorique }] }));
+    vi.stubGlobal("fetch", requetes);
+    expect(await retrouverPostFacebook(article, "2026-12-07T10:00:00Z")).toBe("123_7");
+    expect(requetes.mock.calls.every(([, options]) => options?.method !== "POST")).toBe(true);
+  });
+
   it("une réponse perdue est rapprochée en lecture seule sur la Page exacte",async()=>{
     const fetchTest=vi.fn().mockResolvedValueOnce(Response.json({data:[]})).mockRejectedValueOnce(new Error("connexion interrompue"))
       .mockResolvedValueOnce(Response.json({data:[]})).mockResolvedValueOnce(Response.json({data:[{id:"123_9",message:texteFacebook(article)}]}));

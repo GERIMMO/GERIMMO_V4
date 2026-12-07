@@ -8,7 +8,7 @@ import { TexteMarkdown } from "@/components/texte-markdown";
 import { OPEN_GRAPH_PAR_DEFAUT, descriptionArticle } from "@/lib/metadonnees-publiques";
 import { ImageJournal, imageArticle } from "@/components/image-journal";
 import { titreSansDoublon } from "@/lib/sujet-veille-marketing";
-import { dureeEssai } from "@/lib/tarifs";
+import { appelInscription } from "@/lib/lancement";
 import { DonneesStructurees } from "@/components/donnees-structurees";
 import { articleJournal, filAriane } from "@/lib/donnees-structurees";
 import { adresseCanonique } from "@/lib/site";
@@ -145,7 +145,7 @@ export default async function PageArticle({ params }: PageProps<"/journal/[slug]
             )}
           </p>
           <Link href="/inscription" className="btn-or mt-4">
-            Créer mon compte — {dureeEssai()} d&apos;essai
+            {appelInscription()}
           </Link>
         </aside>
         <div className="mt-6">

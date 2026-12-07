@@ -356,8 +356,9 @@ describe("la base et l'écran annoncent le même chiffre", () => {
 
   it("le profil affiche la même phrase à toutes les organisations, historiques comprises", () => {
     const page = readFileSync(path.resolve(__dirname, "../src/app/agence/[orgId]/profil/page.tsx"), "utf8");
-    expect(page).toContain("{PARRAINAGE_PROGRAMME}");
-    expect(page).toContain("{PROMESSE_PARRAIN}");
+    // Décision du dirigeant du 07/12/2026 : pendant le lancement, la carte ne promet aucun mois offert (lib/lancement.ts).
+    expect(page).toContain("{LANCEMENT_GRATUIT ? PARRAINAGE_LANCEMENT : PARRAINAGE_PROGRAMME}");
+    expect(page).toContain("{LANCEMENT_GRATUIT ? PROMESSE_PARRAIN_LANCEMENT : PROMESSE_PARRAIN}");
     expect(page).not.toContain("PROMESSE_PARRAINAGE");
     expect(page).not.toContain("grilleHistorique");
   });

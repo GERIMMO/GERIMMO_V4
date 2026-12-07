@@ -20,6 +20,7 @@ import {
   type EtatPublication,
 } from "@/app/actions/publications";
 import { MARQUE } from "@/lib/marque";
+import { adresseDuSite, ORIGINE_DEFINITIVE_SITE } from "@/lib/site";
 
 type Props = {
   id: string;
@@ -79,6 +80,7 @@ function Soumettre({
 }
 
 export function EditeurPublication(p: Props) {
+  const exempleVisuel = `${adresseDuSite() ?? ORIGINE_DEFINITIVE_SITE}/marketing/visuel.png`;
   const [corps, setCorps] = useState(p.corps ?? "");
   const [chapo, setChapo] = useState(p.chapo ?? "");
   const [modificationsNonEnregistrees, setModificationsNonEnregistrees] = useState(false);
@@ -241,7 +243,7 @@ export function EditeurPublication(p: Props) {
               <div className="space-y-1.5">
                 <Label htmlFor="facebook_image_url" className="libelle-champ">Adresse de l’image à publier</Label>
                 <Input id="facebook_image_url" name="facebook_image_url" type="url" defaultValue={p.facebookImageUrl ?? ""}
-                  placeholder="https://www.gerimmo.app/marketing/visuel.png" />
+                  placeholder={exempleVisuel} />
               </div>
             </section>
           ) : (
@@ -252,7 +254,7 @@ export function EditeurPublication(p: Props) {
               <div className="space-y-1.5">
                 <Label htmlFor="facebook_image_url" className="libelle-champ">Adresse de l’illustration de l’article</Label>
                 <Input id="facebook_image_url" name="facebook_image_url" type="url" defaultValue={p.facebookImageUrl ?? ""}
-                  placeholder="https://www.gerimmo.app/marketing/visuel.png" />
+                  placeholder={exempleVisuel} />
               </div>
               <input type="hidden" name="facebook_texte" value={p.facebookTexte ?? ""} />
               <DiffusionFacebookMasquee etat={p.facebook} className="text-[12px] leading-snug text-[var(--texte-secondaire)]" />

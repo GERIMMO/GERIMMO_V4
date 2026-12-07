@@ -24,12 +24,12 @@ import {
 } from "../src/lib/donnees-structurees";
 import { DonneesStructurees } from "../src/components/donnees-structurees";
 
-const SITE = "https://gerimmo.app";
+const SITE = "https://www.thirahome.fr";
 
 describe("les blocs schema.org", () => {
   it("une adresse est toujours absolue, que le site finisse ou non par une barre oblique", () => {
-    expect(adresseAbsolue(SITE, "/outils")).toBe("https://gerimmo.app/outils");
-    expect(adresseAbsolue(`${SITE}/`, "/")).toBe("https://gerimmo.app/");
+    expect(adresseAbsolue(SITE, "/outils")).toBe("https://www.thirahome.fr/outils");
+    expect(adresseAbsolue(`${SITE}/`, "/")).toBe("https://www.thirahome.fr/");
     expect(adresseAbsolue(SITE, "https://cdn.exemple.test/image.png")).toBe("https://cdn.exemple.test/image.png");
   });
 
@@ -37,14 +37,14 @@ describe("les blocs schema.org", () => {
     expect(organisation(SITE, "/logo/gerimmo-officiel.png")).toEqual({
       "@context": "https://schema.org",
       "@type": "Organization",
-      "@id": "https://gerimmo.app/#organisation",
+      "@id": "https://www.thirahome.fr/#organisation",
       name: "Thira",
-      url: "https://gerimmo.app/",
-      logo: "https://gerimmo.app/logo/gerimmo-officiel.png",
+      url: "https://www.thirahome.fr/",
+      logo: "https://www.thirahome.fr/logo/gerimmo-officiel.png",
     });
     const site = siteWeb(SITE, "Description");
-    expect(site).toMatchObject({ "@type": "WebSite", name: "Thira", url: "https://gerimmo.app/", inLanguage: "fr-FR" });
-    expect(site.publisher).toEqual({ "@id": "https://gerimmo.app/#organisation" });
+    expect(site).toMatchObject({ "@type": "WebSite", name: "Thira", url: "https://www.thirahome.fr/", inLanguage: "fr-FR" });
+    expect(site.publisher).toEqual({ "@id": "https://www.thirahome.fr/#organisation" });
     expect(site).not.toHaveProperty("potentialAction");
   });
 
@@ -53,9 +53,9 @@ describe("les blocs schema.org", () => {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Accueil", item: "https://gerimmo.app/" },
-        { "@type": "ListItem", position: 2, name: "Outils gratuits", item: "https://gerimmo.app/outils" },
-        { "@type": "ListItem", position: 3, name: "Calcul IRL", item: "https://gerimmo.app/outils/calcul-irl" },
+        { "@type": "ListItem", position: 1, name: "Accueil", item: "https://www.thirahome.fr/" },
+        { "@type": "ListItem", position: 2, name: "Outils gratuits", item: "https://www.thirahome.fr/outils" },
+        { "@type": "ListItem", position: 3, name: "Calcul IRL", item: "https://www.thirahome.fr/outils/calcul-irl" },
       ],
     });
   });
@@ -82,15 +82,15 @@ describe("les blocs schema.org", () => {
       "@type": "BlogPosting",
       headline: "La révision du loyer",
       description: "Ce qu'il faut savoir.",
-      url: "https://gerimmo.app/journal/revision-du-loyer",
-      mainEntityOfPage: { "@type": "WebPage", "@id": "https://gerimmo.app/journal/revision-du-loyer" },
+      url: "https://www.thirahome.fr/journal/revision-du-loyer",
+      mainEntityOfPage: { "@type": "WebPage", "@id": "https://www.thirahome.fr/journal/revision-du-loyer" },
       image: ["https://stockage.exemple.test/illustration.png"],
       datePublished: "2026-11-02T08:00:00+00:00",
       dateModified: "2026-11-03T08:00:00+00:00",
       inLanguage: "fr-FR",
     });
     expect(a.author).toEqual(a.publisher);
-    expect(a.publisher).toMatchObject({ "@type": "Organization", name: "Thira", logo: { url: "https://gerimmo.app/logo/gerimmo-officiel.png" } });
+    expect(a.publisher).toMatchObject({ "@type": "Organization", name: "Thira", logo: { url: "https://www.thirahome.fr/logo/gerimmo-officiel.png" } });
   });
 
   it("un article sans date de modification reprend la date de parution ; sans aucune date, il n'en invente pas", () => {

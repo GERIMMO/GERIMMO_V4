@@ -431,3 +431,10 @@ mot pour mot :
   casser les liens déjà partagés ; les articles refusés ou archivés et les messages déjà parus sur Facebook ne sont pas
   touchés ; les textes d'origine sont gardés en base pour le retour arrière. Livré par la migration `20261207400000`
   dans la PR #422 : elle ne s'applique qu'avec la publication de Thira (« Fusionne », puis « Publie »).
+- **Fusion et publication de Thira (phases 1 à 5, adresse définitive, site aligné, journal), 07/12 vers 16 h 50**,
+  texte reçu mot pour mot : « Fusionne et publie ». Portée retenue par Claude, la plus prudente : fusion des PR #421,
+  #422, #420, #419, #418, #417 puis #415 dans `main`, contrôle automatique vert à chaque étape exigée, sauvegarde, les
+  cinq migrations (`20261206200000`, `20261207100000`, `20261207200000`, `20261207300000`, `20261207400000`), mise en
+  ligne contrôlée et recette. Restent hors de cet ordre, avec leurs points d'arrêt de la mission : l'activation de
+  Vercel Web Analytics (tableau de bord Vercel), le passage d'un domaine Thira en domaine de production
+  (`www.gerimmo.app` reste l'adresse principale) et la bascule du domaine d'envoi des e-mails.

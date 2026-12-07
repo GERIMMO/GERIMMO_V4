@@ -380,6 +380,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261205160000_invitation_apres_fin_de_bail.sql",
       "20261205170000_ma_colocation_locataire.sql",
       "20261206200000_services_payants_reglage.sql",
+      "20261207100000_garde_fous_courriels_fichiers.sql",
     ]);
   });
 

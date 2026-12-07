@@ -11,6 +11,7 @@ import { InterrupteurIA } from "./interrupteur-ia";
 import { etatIA, motifIANonConnectee } from "@/lib/etat-ia";
 import { EnvoisAutomatiques } from "./envois-automatiques";
 import { ServicesPayants } from "./services-payants";
+import { GardeFous, type EtatGardeFous } from "./garde-fous";
 import { lireEtatServicesPayants, SERVICES_PAYANTS, type EtatServicesPayants } from "@/lib/services-payants";
 import { envoisOuverts, FLUX_ENVOIS_AUTOMATIQUES, type AccordsEspaces, type EtatEnvoisAutomatiques } from "@/lib/envois-suspendus";
 import { ReperesFiscauxReglage } from "./reperes-fiscaux";
@@ -60,6 +61,9 @@ export default async function PageParametres() {
   const nbServicesOuverts = etatServices === null ? null : SERVICES_PAYANTS.filter((s) => etatServices[s]).length;
   const servicesModifiesLe = typeof luServices?.modifie_le === "string" ? formaterDateHeureParis(luServices.modifie_le) : null;
   const compte = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
+  // Mission Thira, phase 3 : plafond d'e-mails par espace et par jour, e-mails retenus, taille maximale d'un fichier.
+  const reglageGardeFous = await db.rpc("lire_garde_fous");
+  const etatGardeFous = lireGardeFous(reglageGardeFous.error ? null : reglageGardeFous.data, compte);
   const accordsEspaces: AccordsEspaces = { avis_echeance: compte(lu?.espaces_avis_echeance), relance_loyer: compte(lu?.espaces_relance_loyer) };
   // Repères fiscaux (audit palier 1, P2-09) : plafond et abattement du micro-foncier cités par l'aide du récapitulatif
   // fiscal. Illisible = aucun formulaire, et l'aide des propriétaires ne cite alors aucune valeur.
@@ -89,6 +93,7 @@ export default async function PageParametres() {
         <a className="loc-carte" href="#souscriptions"><strong className="block">Abonnements ↓</strong><span className="text-sm text-muted-foreground">Vérifier la règle d’ouverture</span></a>
         <a className="loc-carte" href="#ia"><strong className="block">Fonctions assistées par l’IA ↓</strong><span className="text-sm text-muted-foreground">{libelleIA}</span></a>
         <a className="loc-carte" href="#services-payants"><strong className="block">Services payants ↓</strong><span className="text-sm text-muted-foreground">{nbServicesOuverts === null ? 'État indisponible' : nbServicesOuverts === 0 ? 'Tous fermés' : `${nbServicesOuverts} ouvert${nbServicesOuverts > 1 ? 's' : ''} sur ${SERVICES_PAYANTS.length}`}</span></a>
+        <a className="loc-carte" href="#garde-fous"><strong className="block">Garde-fous ↓</strong><span className="text-sm text-muted-foreground">{etatGardeFous === null ? 'État indisponible' : etatGardeFous.enAttente + etatGardeFous.aRenvoyer > 0 ? `${etatGardeFous.enAttente + etatGardeFous.aRenvoyer} e-mail${etatGardeFous.enAttente + etatGardeFous.aRenvoyer > 1 ? 's' : ''} en attente` : `${etatGardeFous.plafond} e-mails par jour, ${etatGardeFous.tailleMo} Mo par fichier`}</span></a>
         <a className="loc-carte" href="#envois-automatiques"><strong className="block">Envois automatiques ↓</strong><span className="text-sm text-muted-foreground">{nbEnvoisOuverts === null ? 'État indisponible' : nbEnvoisOuverts === 0 ? 'Tous fermés' : `${nbEnvoisOuverts} ouvert${nbEnvoisOuverts > 1 ? 's' : ''} sur ${FLUX_ENVOIS_AUTOMATIQUES.length}`}</span></a>
         <a className="loc-carte" href="#reperes-fiscaux"><strong className="block">Repères fiscaux ↓</strong><span className="text-sm text-muted-foreground">{libelleVerification(reperesFiscaux, jourDeParis)}</span></a>
         <Link className="loc-carte" href="/admin/conservation"><strong className="block">Conservation</strong><span className="text-sm text-muted-foreground">Régler les durées par catégorie →</span></Link>
@@ -110,6 +115,10 @@ export default async function PageParametres() {
 
       <section id="services-payants" className="scroll-mt-24">
         <ServicesPayants etat={etatServices} modifieLe={servicesModifiesLe} />
+      </section>
+
+      <section id="garde-fous" className="scroll-mt-24">
+        <GardeFous etat={etatGardeFous} />
       </section>
 
       <section id="envois-automatiques" className="scroll-mt-24">
@@ -138,4 +147,21 @@ export default async function PageParametres() {
       </div>
     </main>
   );
+}
+
+/** Lecture prudente de `lire_garde_fous` : une valeur manquante ou d'un autre type rend la carte « indisponible ». */
+function lireGardeFous(brut: unknown, compte: (v: unknown) => number | null): EtatGardeFous | null {
+  if (!brut || typeof brut !== "object") return null;
+  const l = brut as Record<string, unknown>;
+  const plafond = compte(l.plafond_courriels_jour), tailleMo = compte(l.taille_max_fichier_mo);
+  const envoyesAujourdhui = compte(l.envoyes_aujourdhui), enAttente = compte(l.en_attente), aRenvoyer = compte(l.a_renvoyer), expires = compte(l.expires);
+  if (plafond === null || tailleMo === null || envoyesAujourdhui === null || enAttente === null || aRenvoyer === null || expires === null || !Array.isArray(l.espaces)) return null;
+  const espaces = l.espaces.flatMap((e: unknown) => {
+    if (!e || typeof e !== "object") return [];
+    const x = e as Record<string, unknown>;
+    const retenus = compte(x.retenus), envoyes = compte(x.envoyes_aujourdhui);
+    if (typeof x.id !== "string" || typeof x.nom !== "string" || retenus === null || envoyes === null) return [];
+    return [{ id: x.id, nom: x.nom, retenus, envoyesAujourdhui: envoyes, plusAncien: typeof x.plus_ancien === "string" ? formaterDateHeureParis(x.plus_ancien) : null }];
+  });
+  return { plafond, tailleMo, modifieLe: typeof l.modifie_le === "string" ? formaterDateHeureParis(l.modifie_le) : null, envoyesAujourdhui, enAttente, aRenvoyer, expires, espaces };
 }

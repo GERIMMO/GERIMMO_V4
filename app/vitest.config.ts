@@ -53,6 +53,9 @@ export const FICHIERS_EN_SERIE = [
   "tests/audit-gestes-console-relais.test.ts",
   // Services payants à l'acte (Thira, phase 2, 06/12) : retour et rejeu de 20261206200000 dans la transaction du fichier.
   "tests/services-payants-base.test.ts",
+  // Garde-fous des e-mails et des fichiers (Thira, phase 3, 07/12) : retour et rejeu de 20261207100000 dans la
+  // transaction du fichier.
+  "tests/garde-fous-courriels-fichiers-base.test.ts",
   "tests/identite-prestataire-ademe-base.test.ts",
   // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
   "tests/diagnostic-numero-dpe-base.test.ts",

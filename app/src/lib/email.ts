@@ -3,6 +3,7 @@ import {maintenanceLivraison,MESSAGE_TRANSITION} from "./transition-livraison";
 import { circuitAdmisPilote, piloteLimite, suspendreCourrielPilote, MESSAGE_PILOTE } from "./perimetre-pilote";
 import { exigerContexteCourriel, RefusContexteCourriel, type ContexteCourriel } from './finalisation-courriels';
 import { conserverCourriel } from "./reprise-courriels";
+import { appliquerPlafondCourriels } from "./plafond-courriels";
 import { clientDeService } from "./supabase/service";
 import { envoyerCourrielDurable, empreinteCourriel, type ResultatCourriel } from "./courriels-durables";
 import { ArretSupervision } from "./controle-effets";
@@ -209,6 +210,12 @@ export async function envoyerEmail(params:Parameters<typeof envoyerEmailTranspor
  if(piloteLimite()&&!circuitAdmisPilote(charge))return suspendreCourrielPilote(db,charge,params.circuit);
  if(maintenanceLivraison())return {erreur:MESSAGE_TRANSITION};
  if(!process.env.RESEND_API_KEY)return {erreur:"Envoi des e-mails non configuré. Contactez l’administrateur."};
+ // Mission Thira, phase 3 : le plafond d'e-mails par espace et par jour, compté AVANT la conservation et le journal des
+ // e-mails, pour qu'un message retenu n'y entre pas (sa reprise ordinaire l'enverrait sans le recompter). Au-delà, le
+ // message est gardé chiffré et repart seul (lib/plafond-courriels.ts) ; le superviseur est alerté une fois par jour.
+ const plafond=await appliquerPlafondCourriels(db,charge,{garderContenu:!!params.contexteMetier&&params.repriseAutonome!==false,
+  alerter:async organisationId=>{const {alerterPlafondCourriels}=await import("./alerte-plafond-courriels");await alerterPlafondCourriels(db,organisationId);}});
+ if(plafond)return plafond;
  // Les contrôles métier fournis par l'appelant ne sont jamais sérialisés ou contournés.
  // Leur mission d'origine conserve la responsabilité de la reprise.
  if(params.contexteMetier && params.repriseAutonome!==false) {

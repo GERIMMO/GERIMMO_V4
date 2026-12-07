@@ -9442,3 +9442,40 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   navigateur. Tests navigateur verts avec le navigateur installé. Restent hors banc : 7 fichiers qui exigent des bases
   dédiées absentes ici, et l'exercice de restauration, gêné par deux lignes orphelines anciennes de la base locale.
 - Rien de fusionné ni de publié.
+
+## [2026-12-07] fix | Thira, phase 4 : taux de retour selon la mission, boutons accessibles, menu à dix-huit liens
+- Le taux de retour suit désormais la définition de la mission : la part des espaces actifs le mois précédent qui le
+  sont encore ce mois-ci (même règle d'activité que « Actifs ce mois-ci »). Migration `20261207200000` revue (toujours
+  non appliquée en production), tuile et définitions de l'écran mises à jour, tests de base refaits sur quatre cas.
+- Contrôle automatique de la PR #419 : les boutons « Marquer comme test » / « Compter de nouveau » portent maintenant
+  un nom accessible qui commence par le texte visible (règle d'accessibilité) ; le parcours « navigation du matin »
+  compte dix-huit liens (le lien « Activité » s'ajoute).
+- Aucun compte marqué comme test (consigne du dirigeant : ses deux adresses sont réelles).
+
+## [2026-12-07] feature | Thira, phase 5 : période de lancement gratuite
+- Page d'inscription : le texte du dirigeant, mot pour mot, sous le titre et avant le formulaire ; ni prix, ni
+  « 2 mois d'essai », ni date de fin. Barre de l'espace : « Gratuit pendant le lancement ».
+- Aucun paiement possible pendant le lancement : souscrire, augmenter sa formule, changer de périodicité et ouvrir le
+  portail de paiement sont refusés par le serveur avant tout appel à Stripe. « Mon abonnement » d'un espace non abonné
+  montre le texte du lancement, sans prix ni bouton. La recette « commande Stripe » échoue clairement pendant le
+  lancement.
+- Pas de limite de logements ni de fermeture : un essai échu reste ouvert pendant le lancement (migration additive
+  `20261207300000`, table d'une ligne `lancement_gratuit` + une condition dans `org_ecriture_ouverte`, avec son retour
+  arrière, en tête de l'ordre complet des retours). Non appliquée en production.
+- Date d'inscription : `accounts.created_at` (posée par la base, non modifiable par l'application) ; décrite comme
+  telle. L'avantage fondateur n'est pas codé (non décidé).
+- Batterie complète sur la base locale fictive (1 237 fichiers) : deux contrôles à compléter, faits (fonction de lecture
+  du lancement ajoutée à la liste motivée de l'audit de sécurité ; migration nommée dans l'ordre complet des retours).
+  Recette de production et parcours de souscription adaptés au lancement. Restent hors banc, comme en phase 4 : sept
+  fichiers qui exigent des bases dédiées et l'exercice de restauration (lignes orphelines anciennes de la base locale).
+- Rien de fusionné ni de publié.
+
+## [2026-12-07] infra | Thira, phase 6 : domaines thirahome.com et thirahome.fr rattachés au projet, sans bascule
+- `thirahome.com`, `www.thirahome.com`, `thirahome.fr` et `www.thirahome.fr` ajoutés au projet Vercel `gerimmo-v4`,
+  chacun en renvoi TEMPORAIRE (307) vers `www.gerimmo.app`, qui reste l'adresse principale. Vérifié :
+  `thirahome.com/inscription` renvoie vers `www.gerimmo.app/inscription` ; l'adresse technique Vercel du projet
+  (`gerimmo-v4-gerimmo.vercel.app`) répond toujours.
+- Décision prudente prise seul : renvoi temporaire plutôt que permanent (un navigateur ne le garde pas en mémoire, la
+  bascule future vers Thira ne sera donc pas contrariée) et une seule adresse servie (pas de sessions coupées en deux).
+- `thirahome.fr` n'est pas encore acheté : les enregistrements DNS à saisir chez le registraire sont transmis au
+  dirigeant. E-mails : domaine d'envoi inchangé (`gerimmo.app`) ; STOP avant la bascule.

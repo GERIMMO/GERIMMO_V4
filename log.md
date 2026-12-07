@@ -9418,3 +9418,27 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   corrigé. La file rendait les e-mails retenus dans un ordre quelconque, au lieu du plus ancien au plus récent.
   Deux tests de retour arrière échouaient seulement parce qu'ils avaient tourné sur la mauvaise base locale ; sur la
   base « historique » prévue pour eux, comme sur GitHub : verts (48 tests). Types et style verts.
+
+## [2026-12-07] feature | Thira, phase 4 : bloc « Activité » de la console et mesure d'audience
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-4-activite`, posée
+  sur la phase 3.
+- Nouvelle entrée « Activité » dans la console (groupe « Aujourd'hui ») : inscriptions (total, 30 jours, propriétaires,
+  agences), espaces actifs du mois (un loyer enregistré ou une quittance émise depuis le 1er), taux de retour, pages
+  publiques vues, e-mails du mois et du jour face à la limite gratuite du service d'envoi (3 000 par mois, 100 par jour,
+  relevées le 07/12), dernière action des 50 comptes les plus récents.
+- Compte de test : marqué ou démarqué par le superviseur permanent, geste journalisé, aucune ligne supprimée. Un espace
+  sort des chiffres quand tous ses titulaires sont marqués. Aucun compte marqué par cette phase.
+- Mesure d'audience : compteur interne des pages publiques (ni IP, ni cookie, ni identifiant) et Vercel Web Analytics,
+  branché dans le code, qui ne compte qu'une fois activé par le dirigeant dans Vercel. Les adresses lui partent sans
+  paramètres ni identifiants ; le jeton de signature d'une caution, qui aurait pu passer, est remplacé par « :id ».
+- Migration additive `20261207200000` (deux tables, trois fonctions), avec son retour arrière. Non appliquée en production.
+- Page Confidentialité : elle disait qu'aucun traceur de mesure d'audience n'était installé ; elle décrit maintenant les
+  deux mesures. À faire relire par le juriste. La ligne Vercel du tableau des prestataires reste inchangée : elle figure
+  aussi dans les conditions, versionnées (la batterie l'a signalé).
+- Décision prudente prise seul : aucune clé Vercel côté serveur (aucun secret touché) ; les chiffres détaillés de Vercel
+  se lisent dans son tableau de bord.
+- Vérifié sur la base locale fictive : batterie complète (1 235 fichiers). Trois défauts trouvés et corrigés : texte des
+  conditions modifié par la ligne Vercel, marqueur de formulaire manquant, écran absent de l'inventaire de l'audit
+  navigateur. Tests navigateur verts avec le navigateur installé. Restent hors banc : 7 fichiers qui exigent des bases
+  dédiées absentes ici, et l'exercice de restauration, gêné par deux lignes orphelines anciennes de la base locale.
+- Rien de fusionné ni de publié.

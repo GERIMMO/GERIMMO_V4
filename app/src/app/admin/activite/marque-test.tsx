@@ -14,7 +14,7 @@ export function MarqueTest({ compte, email, test, modifiable }: { compte: string
   if (!modifiable) return null;
   return (
     <div className="space-y-1">
-      <form action={action}>
+      <form action={action} data-saisie-confirmee>
         <input type="hidden" name="compte" value={compte} />
         <input type="hidden" name="test" value={test ? "non" : "oui"} />
         <BoutonEnvoi variant="outline" size="sm" enCours={pending} enCoursTexte="Enregistrement…"

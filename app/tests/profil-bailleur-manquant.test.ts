@@ -300,7 +300,10 @@ describe("l'inscription du propriétaire (D29 B)", () => {
     expect(inscription).toContain('name="qualite"');
     expect(inscription).toContain('value="ABCD1234"');
     expect(inscription).toContain('href="/conditions"');
-    expect(inscription).toContain("sans carte ni abonnement automatique");
+    // Thira, phase 5 (07/12/2026) : « sans carte ni abonnement automatique » laisse la place au texte du dirigeant sur
+    // la période de lancement gratuite (lib/lancement.ts), qui porte la même promesse.
+    expect(inscription).toContain("rien ne sera jamais prélevé sans votre accord");
+    expect(inscription).toContain("data-lancement-gratuit");
     expect(inscription).not.toMatch(/name="(?:adresse|code_postal|ville|telephone)"/);
     acces("proprietaire_direct", { organizations: OK({ ...COMPLET, address_line1: null }) });
     const avantPremierBien = await rendreNouveau();

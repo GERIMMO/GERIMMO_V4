@@ -3,6 +3,7 @@ import { useCallback, useRef, useState, type ChangeEvent, type FormEvent } from 
 import { compresserImage } from "./compresser-image";
 import { erreurVolumeDepot } from "./limite-depot";
 import { MAX_DEPOT_DIRECT } from "./depot-direct-commun";
+import { messageFichierTropGros } from "./taille-fichiers";
 
 /** La photo affichée à l'IA et celle jointe au formulaire sont le même fichier comprimé. */
 export function usePhotoConsommation(depotDirect = false) {
@@ -30,7 +31,7 @@ export function usePhotoConsommation(depotDirect = false) {
         const transfert = new DataTransfer(); transfert.items.add(compresse); element.files = transfert.files;
       }
       const joint = element.files?.[0] ?? original;
-      const message = depotDirect ? (joint.size > MAX_DEPOT_DIRECT ? "Ce fichier dépasse 10 Mo. Choisissez une version moins volumineuse." : null) : erreurVolumeDepot([joint]);
+      const message = depotDirect ? (joint.size > MAX_DEPOT_DIRECT ? messageFichierTropGros(joint.name, joint.size, MAX_DEPOT_DIRECT) : null) : erreurVolumeDepot([joint]);
       const hash = !message && depotDirect ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await joint.arrayBuffer()))).map(b => b.toString(16).padStart(2, "0")).join("") : null;
       if (tour !== version.current) return;
       setEmpreinte(hash);

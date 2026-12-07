@@ -13,10 +13,8 @@ import { InfoContextuelle } from "@/components/info-contextuelle";
 
 export function FormulaireInscription({
   codeParrain,
-  dureeEssai,
 }: {
   codeParrain?: string | null;
-  dureeEssai: string;
 }) {
   const [etat, action] = useActionState<EtatInscription, FormData>(
     inscrireProprietaire,
@@ -99,7 +97,7 @@ export function FormulaireInscription({
               <div className="flex items-center gap-1">
                 <Label htmlFor="code-parrainage">Code de parrainage (facultatif)</Label>
                 <InfoContextuelle libelle="À propos du code de parrainage">
-                  Le code identifie votre parrain. Votre essai reste de {dureeEssai}, sans carte et sans abonnement automatique.
+                  Le code identifie votre parrain. Il ne change rien à la gratuité du lancement : aucune carte n&apos;est demandée.
                 </InfoContextuelle>
               </div>
               <Input id="code-parrainage" name="code_parrainage" autoComplete="off" autoCapitalize="characters" placeholder="Ex. : ABCD1234" maxLength={12} className="min-h-11" defaultValue={etat.valeurs?.code_parrainage ?? codeParrain ?? ""} />

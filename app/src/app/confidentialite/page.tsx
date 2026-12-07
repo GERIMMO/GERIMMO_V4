@@ -316,9 +316,25 @@ export default async function PageConfidentialite() {
         <p>
           <b className="font-semibold">Ce que {MARQUE.nom} ne fait pas.</b> Il ne lit
           aucun compte bancaire, ne revend aucune donnée, n&apos;affiche aucune
-          publicité et n&apos;installe aucun traceur de mesure d&apos;audience.
+          publicité et ne dépose aucun témoin de mesure d&apos;audience.
           La consultation du site génère des données techniques, notamment
           l’adresse IP et des journaux d’erreurs.
+        </p>
+        {/* Mission Thira, phase 4 (07/12/2026) : la phrase « n'installe aucun traceur de mesure d'audience » n'était plus
+            exacte. Deux mesures, décrites telles que le code les fait : components/mesure-audience.tsx, app/api/visite,
+            migration 20261207200000 (table visites_pages : jour, page, nombre de vues). À faire relire par le juriste. */}
+        <p>
+          <b className="font-semibold">La mesure de fréquentation du site.</b>{" "}
+          Pour savoir quelles pages du site public sont lues, {MARQUE.nom} compte
+          les pages vues de deux façons, sans témoin ni identifiant de visiteur.
+          Un compteur interne ajoute une vue au total du jour de la page publique
+          consultée (accueil, tarifs, inscription, journal…) : il ne garde ni
+          adresse IP, ni compte, ni aucune autre donnée. L&apos;outil de mesure
+          d&apos;audience de l&apos;hébergeur Vercel reçoit l&apos;adresse de chaque
+          page consultée, y compris les écrans de votre espace, débarrassée de ses
+          paramètres et de ses identifiants (un numéro de dossier devient « :id »),
+          et en tire des statistiques globales (pays, type d&apos;appareil,
+          navigateur, site de provenance).
         </p>
       </Article>
 

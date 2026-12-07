@@ -24,6 +24,7 @@
  * Rejoue la migration et son retour, et suspend des déclencheurs pendant l'effacement (DDL) : classé en série.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { transactionsInterdites } from "../scripts/verifier-transactions-migration.mjs";
@@ -743,6 +744,7 @@ describe.skipIf(!url)("fermeture des comptes, inactivité, export complet (avec 
   });
 
   it("export : le titulaire peut retrouver les lots après la fin de l’essai", async () => {
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     const titulaire = await compte("fc-export-essai-fini");
     const org = await espace(titulaire);
     await garnir(org, titulaire);

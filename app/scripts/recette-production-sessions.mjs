@@ -3,9 +3,10 @@
 import { chromium } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
+import { estOrigineProductionAdmise, origineLocaleDeRecette } from './origines-production.mjs';
 const env=process.env;
-const url=new URL(env.RECETTE_URL ?? '');
-if(!(url.href==='https://www.gerimmo.app/' || (url.protocol==='http:' && ['localhost','127.0.0.1'].includes(url.hostname))) || !env.GITHUB_ENV || env.RECETTE_AUTONOME!=='1' || !/^r[0-9]{6,20}-[0-9]{1,5}$/.test(env.RECETTE_SUFFIXE ?? '')) throw new Error('Session de recette refusée.');
+const origine=estOrigineProductionAdmise(env.RECETTE_URL) ? env.RECETTE_URL : origineLocaleDeRecette(env.RECETTE_URL);
+if(!origine || !env.GITHUB_ENV || env.RECETTE_AUTONOME!=='1' || !/^r[0-9]{6,20}-[0-9]{1,5}$/.test(env.RECETTE_SUFFIXE ?? '')) throw new Error('Session de recette refusée.');
 function totp(secret) {
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits='';
   for(const c of secret.toUpperCase().replace(/\s|=/g,'')){const n=alphabet.indexOf(c);if(n<0)throw new Error('Secret incorrect.');bits+=n.toString(2).padStart(5,'0');}
@@ -23,7 +24,7 @@ try {
   for(const persona of ['ARTISAN','SUPERADMIN']) {
     const email=env[`RECETTE_EMAIL_${persona}`];
     if(email!==`delivered+recette-${persona.toLowerCase()}-${env.RECETTE_SUFFIXE}@resend.dev`) throw new Error('Adresse de recette refusée.');
-    const context=await browser.newContext({baseURL:url.origin});
+    const context=await browser.newContext({baseURL:origine});
     context.setDefaultTimeout(45000);context.setDefaultNavigationTimeout(45000);
     const page=await context.newPage();
     pageActive=page;statutConnexion=null;

@@ -42,7 +42,7 @@ import { estTacheSuivie, TACHES_SUIVIES } from "./missions";
 import { chargerEtatTaches, type ClientQuiLitLeJournal } from "./sante-service";
 import { arretSansEffet, TACHES_SQL, TACHES_SQL_HORS_ARRET } from "./nom-arret-supervision";
 import { composantesParis } from "./heure-paris-calcul";
-import { adresseDuSite } from "./site";
+import { adresseDuSite, ORIGINE_DEFINITIVE_SITE } from "./site";
 import { adressesRelaisDuServeur } from "./relais-alerte-reglage";
 import { envoyerUrgencesRelais } from "./relais-urgences-envoi";
 import type { UrgenceRecente } from "./relais-urgences";
@@ -291,7 +291,7 @@ export async function passerAlerteRelais(options: {
     if (!adresses.configure) return await terminer("non_configure", 0, constat);
     if (points === 0 && urgences === 0) return await terminer("rien_a_signaler", 0, constat);
 
-    const site = (options.site !== undefined ? options.site : adresseDuSite()) ?? "https://www.gerimmo.app";
+    const site = (options.site !== undefined ? options.site : adresseDuSite()) ?? ORIGINE_DEFINITIVE_SITE;
     const html = htmlAlerteRelais(constat, maintenant, `${site}/admin`);
     const sujet = sujetAlerteRelais(points, urgences);
     // Les adresses en parallèle, chaque appel borné au temps restant avant la fin des envois : le délai d'un service lent

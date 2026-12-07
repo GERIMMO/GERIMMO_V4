@@ -28,6 +28,7 @@ import { joursJusquaParis } from "@/lib/heure-paris-calcul";
 import { NouvelleVersionConditions } from "@/components/nouvelle-version-conditions";
 import { LienContenu } from "@/components/lien-contenu";
 import { FournisseurEtatIA } from "@/components/etat-ia";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT } from "@/lib/lancement";
 import { etatIA } from "@/lib/etat-ia";
 import { iaUtilisateursPermise, servicePayantOuvert } from "@/lib/services-payants-serveur";
 import { FournisseurVoiesSignature } from "@/components/voies-signature";
@@ -230,6 +231,8 @@ export default async function LayoutAgence({
           href: `${base}/abonnement`,
           ecritureFermee,
           rienARegler,
+          // Mission Thira, phase 5 (07/12/2026) : pendant le lancement gratuit, la barre ne compte plus de jours.
+          lancement: LANCEMENT_GRATUIT ? MENTION_LANCEMENT : null,
         }
       : null;
 

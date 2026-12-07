@@ -3,12 +3,26 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import {detecterMimeReel,pdfComplet,TAILLE_MAX_DEPOT_OCTETS} from './file-type';
 import {BUCKET_TRANSIT,PREFIXE_DEPOT,MAX_DEPOT_DIRECT,MAX_FORMULAIRE_DIRECT,descriptionDepotValide,type DescriptionDepot} from './depot-direct-commun';
 import {formaterHeureParis} from './heure-paris';
+import {limiteFichierOctets,messageFichierTropGros} from './taille-fichiers';
 const verifies=new WeakSet<File>();
 // Une réservation reprise doit laisser le temps de soumettre le formulaire.
 const MARGE_REPRISE=30*60_000;
 /** Seul un fichier réellement relu et contrôlé côté serveur bénéficie du transport direct. */
 export function limiteFichierDepose(f:File){return verifies.has(f)?MAX_DEPOT_DIRECT:TAILLE_MAX_DEPOT_OCTETS;}
+/**
+ * Mission Thira, phase 3 : la taille maximale d'un fichier, réglée par le superviseur (4 à 10 Mo, 10 par défaut).
+ * Réglage illisible : la valeur par défaut, jamais au-delà de la limite technique de 10 Mo.
+ */
+export async function limiteFichierReglee(db:SupabaseClient):Promise<number> {
+ const r=await db.rpc('taille_max_fichier_octets');
+ return limiteFichierOctets(r.error?null:r.data);
+}
 export async function reserverDepotDirect(db:SupabaseClient,description:DescriptionDepot) {
+ // Avant tout transfert : un fichier trop lourd est refusé avec son poids, la limite et quoi faire.
+ if(description&&Number.isSafeInteger(description.taille)&&description.taille>0){
+  const limite=await limiteFichierReglee(db);
+  if(description.taille>limite)return {erreur:messageFichierTropGros(typeof description.nom==='string'?description.nom.slice(0,200):null,description.taille,limite)};
+ }
  if(!descriptionDepotValide(description))return {erreur:'Choisissez un PDF, JPEG ou PNG de 10 Mo maximum.'};
  const {data:{user},error:auth}=await db.auth.getUser();
  if(auth||!user)return {erreur:'Reconnectez-vous avant de déposer le document.'};
@@ -52,13 +66,14 @@ export async function resoudreDepotsFormulaire(db:SupabaseClient,form:FormData):
  if(refs.length>10)return 'Déposez au maximum dix fichiers à la fois.';
  const {data:{user},error:auth}=await db.auth.getUser();
  if(auth||!user)return 'Reconnectez-vous avant de déposer le document.';
- const fichiers=new Map<string,File>();let total=0;
+ const fichiers=new Map<string,File>();let total=0;const limite=await limiteFichierReglee(db);
  for(const [,ref] of refs){
   const id=ref.slice(PREFIXE_DEPOT.length);
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return 'Référence du fichier invalide. Sélectionnez-le à nouveau.';
   const r=await db.from('depots_temporaires').select('id,compte_id,nom,mime,taille,empreinte,chemin,expire_le').eq('id',id).eq('compte_id',user.id).single();
   const d=r.data;
   if(r.error||!d||d.compte_id!==user.id||d.chemin!==`${user.id}/${id}`||!descriptionDepotValide(d)||!Number.isFinite(Date.parse(d.expire_le))||Date.parse(d.expire_le)<=Date.now())return 'Ce transfert a expiré ou n’est pas accessible. Sélectionnez le fichier à nouveau.';
+  if(d.taille>limite)return messageFichierTropGros(d.nom,d.taille,limite);
   total+=d.taille;if(total>MAX_FORMULAIRE_DIRECT)return 'Déposez au maximum 50 Mo à la fois.';
   if(fichiers.has(ref))continue;
   const lu=await db.storage.from(BUCKET_TRANSIT).download(d.chemin);

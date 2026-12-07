@@ -68,6 +68,13 @@ const client = () => ({
   },
 });
 // usePathname : l'encart des conditions porte la page d'origine dans son lien (SP-03, 02/12/2026).
+// Thira, phase 5 (07/12/2026) : ce fichier décrit le paiement APRÈS la période de lancement gratuite ; pendant le
+// lancement, chaque geste qui ferait payer est refusé avant tout (tests/lancement-gratuit.test.ts le prouve).
+vi.mock("@/lib/lancement", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/lancement")>()),
+  LANCEMENT_GRATUIT: false,
+  refusPaiementLancement: () => null,
+}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => null }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "www.gerimmo.test" }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

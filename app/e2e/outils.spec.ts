@@ -1,8 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { debordementHorizontal } from "./aides";
-import { dureeEssai } from "../src/lib/tarifs";
+import { appelInscription } from "../src/lib/lancement";
 
-const CTA_ESSAI = `Créer mon compte — ${dureeEssai()} d'essai`;
+// Pendant le lancement : « Créer mon compte — gratuit pendant le lancement » ; ensuite, la durée d'essai du jour.
+const CTA_ESSAI = appelInscription();
 
 // OUTILS GRATUITS (29/09) — pages publiques, sans session. Chaque outil
 // affiche son résultat clé, tient dans 390 px sans défilement horizontal,

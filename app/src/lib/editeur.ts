@@ -321,6 +321,8 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     cle: "vercel",
     sousTraitantClient: true,
     nom: "Vercel",
+    // Ce rôle figure dans le texte des conditions, versionné (tests/conditions-empreinte.test.ts) : la mesure d'audience
+    // de Vercel (mission Thira, phase 4) est décrite dans /confidentialite, pas ici, pour ne pas changer les conditions.
     role: "Hébergement et diffusion de l'application",
     // La région des fonctions est fixée dans vercel.json (`regions: ["cdg1"]`) :
     // sans ce réglage, Vercel exécute le serveur à Washington, et les données
@@ -333,7 +335,7 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     sousTraitantClient: true,
     nom: "Resend",
     role: "Envoi des courriels du service (quittances, avis, relances, rappels)",
-    // Domaine d'envoi gerimmo.app créé en région eu-west-1 (constaté dans le
+    // Domaine d'envoi historique créé en région eu-west-1 (constaté dans le
     // tableau de bord Resend par le porteur, 27/09).
     localisation: "Région eu-west-1 (Irlande)",
     documentation: "https://resend.com/legal/privacy-policy",

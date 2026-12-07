@@ -1,4 +1,4 @@
-import { adresseDuSite } from "@/lib/site";
+import { adresseDuSite, estOrigineProductionAdmise, ORIGINE_DEFINITIVE_SITE, ORIGINES_PRODUCTION_ADMISES } from "@/lib/site";
 import { MENTION_IA_ARTICLE, type OrigineArticle } from "@/components/mention-ia-article";
 import { MARQUE } from "./marque";
 
@@ -22,7 +22,10 @@ export type ArticleFacebook = {
 };
 
 export function texteFacebook(article: ArticleFacebook): string {
-  const site = adresseDuSite() ?? "https://www.gerimmo.app";
+  return texteFacebookPourLeSite(article, adresseDuSite() ?? ORIGINE_DEFINITIVE_SITE);
+}
+
+function texteFacebookPourLeSite(article: ArticleFacebook, site: string): string {
   const url = `${site}/journal/${article.slug}${article.id ? "#gerimmo-" + encodeURIComponent(article.id) : ""}`;
   const introduction = article.facebookTexte?.trim() ||
     `${article.titre}\n\n${article.chapo?.trim() || `Un nouvel article du Journal ${MARQUE.nom}.`}`;
@@ -112,7 +115,7 @@ export async function envoyerSurFacebook(article: ArticleFacebook, avantEffet?: 
     donnees.set("caption", message);
   } else {
     donnees.set("message", message);
-    const site = adresseDuSite() ?? "https://www.gerimmo.app";
+    const site = adresseDuSite() ?? ORIGINE_DEFINITIVE_SITE;
     donnees.set("link", `${site}/journal/${article.slug}`);
   }
 
@@ -150,7 +153,12 @@ export async function retrouverPostFacebook(article: ArticleFacebook, depuis: st
   const feed = await response.json() as {data?:{id:string;message?:string}[];paging?:{next?:string}};
   // Un envoi parti juste avant la reprise du 24/11 (M3) ne porte pas la mention : on le reconnaît aussi, pour ne
   // jamais publier deux fois le même article.
-  const messages = [texteFacebook(article), texteFacebook({...article, origine: "manuel"})];
+  // Une publication en attente de rapprochement peut aussi dater d’avant le changement d’adresse.
+  const site = adresseDuSite() ?? ORIGINE_DEFINITIVE_SITE;
+  const origines = estOrigineProductionAdmise(site) ? ORIGINES_PRODUCTION_ADMISES : [site];
+  const messages = origines.flatMap(origine => [
+    texteFacebookPourLeSite(article, origine), texteFacebookPourLeSite({ ...article, origine: "manuel" }, origine),
+  ]);
   const correspondances = feed.data?.filter(post=>post.message!==undefined && messages.includes(post.message) && post.id.startsWith(page+"_"));
   return article.id && !feed.paging?.next && correspondances?.length===1 ? correspondances[0].id : null;
 }

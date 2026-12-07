@@ -6,9 +6,9 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { premierPlan } from "@/lib/use-fenetre-modale";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GROUPES_SUPERVISION, RUBRIQUES, ongletActif, rubriqueActive } from "@/lib/rubriques-supervision";
-import { LayoutDashboard, Users, ShieldCheck, Megaphone, PanelsTopLeft, History, Settings2, Menu, X, Search, ClipboardCheck, Files, Wrench, MessagesSquare, Wallet, TrendingUp, Workflow, CalendarClock, Activity, BookOpen } from "lucide-react";
+import { LayoutDashboard, Users, ShieldCheck, Megaphone, PanelsTopLeft, History, Settings2, Menu, X, Search, ClipboardCheck, Files, Wrench, MessagesSquare, Wallet, TrendingUp, Workflow, CalendarClock, Activity, BookOpen, ChartColumn } from "lucide-react";
 
-const ICONES = { bureau: LayoutDashboard, decisions: ClipboardCheck, "comptes-rendus": BookOpen, utilisateurs: Users, dossiers: Files, artisans: Wrench, assistance: MessagesSquare, finances: Wallet, marketing: Megaphone, commercial: TrendingUp, automatismes: Workflow, relais: CalendarClock, produit: PanelsTopLeft, sante: Activity, securite: ShieldCheck, historique: History, parametres: Settings2 };
+const ICONES = { bureau: LayoutDashboard, activite: ChartColumn, decisions: ClipboardCheck, "comptes-rendus": BookOpen, utilisateurs: Users, dossiers: Files, artisans: Wrench, assistance: MessagesSquare, finances: Wallet, marketing: Megaphone, commercial: TrendingUp, automatismes: Workflow, relais: CalendarClock, produit: PanelsTopLeft, sante: Activity, securite: ShieldCheck, historique: History, parametres: Settings2 };
 
 // Le plan de la console vit dans lib/rubriques-supervision.ts (26/09).
 

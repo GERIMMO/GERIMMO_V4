@@ -448,3 +448,11 @@ mot pour mot :
   Plutôt qu'activer Web Analytics (point d'arrêt du dirigeant), Claude ne charge plus le script tant que
   `GERIMMO_MESURE_VERCEL=1` n'est pas posé dans Vercel. Correction en PR à part ; ni fusion ni mise en ligne sans
   « Fusionne » et « Publie ».
+- **Vercel Web Analytics activé, 07/12 vers 23 h 50**, textes reçus mot pour mot : « Tu peux l'activer toi même ?? »,
+  puis, après la réponse de Claude (son accès à Vercel ne permet pas ce réglage), « C'est activé ». Le dirigeant a
+  activé Web Analytics dans le tableau de bord Vercel. Claude a vérifié que Vercel répond aux comptes de visites du
+  projet, puis a ajouté dans Vercel le réglage `GERIMMO_MESURE_VERCEL=1`, pour la production seulement, avant la
+  construction de la version suivante.
+- **Fusion et publication de la correction de la mesure (PR #424), 07/12 vers 23 h 55**, textes reçus mot pour mot :
+  « Fusionne et publie », puis « Fais » quand Claude a demandé de valider la mise en ligne sur GitHub. Au moment de
+  « Fais », l'approbation était déjà donnée depuis le compte GERIMMO : Claude n'a rien approuvé.

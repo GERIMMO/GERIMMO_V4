@@ -19,8 +19,9 @@
 --      qu'une fois par jour et par espace.
 --
 -- QUI EST COMPTÉ. Chaque e-mail envoyé au nom d'un espace (propriétaire ou agence), qu'il soit déclenché par un clic ou
--- par une tâche automatique. Les e-mails de la plateforme elle-même (création de compte, mot de passe, alertes au
--- superviseur, décisions sur un artisan) n'appartiennent à aucun espace : ils ne sont jamais retenus.
+-- par une tâche automatique. Les e-mails de la plateforme elle-même (connexion, mot de passe, alertes au superviseur,
+-- décisions sur un artisan, courriers de l'abonnement) ne sont jamais comptés ni retenus : l'application ne les présente
+-- pas au compteur (lib/plafond-courriels.ts, `compteAuPlafond`).
 --
 -- QUI PEUT ÉCRIRE À QUI. Inchangé et déjà garanti avant cette migration : un e-mail ne part que s'il porte un contexte
 -- métier admis, et la base revérifie juste avant l'envoi que l'adresse est celle d'une personne enregistrée dans l'espace

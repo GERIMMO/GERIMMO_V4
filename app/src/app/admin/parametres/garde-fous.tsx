@@ -40,8 +40,8 @@ export function GardeFous({ etat }: { etat: EtatGardeFous | null }) {
       <p className="text-sm">
         Chaque espace (propriétaire ou agence) peut envoyer un nombre limité d’e-mails par jour. Au-delà, l’e-mail n’est pas
         perdu : il est gardé et repart seul dès que possible, en général le lendemain, ou tout de suite si vous relevez le
-        plafond. Vous recevez une alerte au premier dépassement du jour de chaque espace. Les e-mails de connexion et de mot
-        de passe ne sont jamais retenus. Un e-mail ne part qu’à une personne enregistrée dans l’espace : ce contrôle ne se
+        plafond. Vous recevez une alerte au premier dépassement du jour de chaque espace. Les e-mails de la plateforme
+        (connexion, mot de passe, courriers de l’abonnement) ne sont jamais retenus. Un e-mail ne part qu’à une personne enregistrée dans l’espace : ce contrôle ne se
         règle pas.
       </p>
       {etat === null ? (

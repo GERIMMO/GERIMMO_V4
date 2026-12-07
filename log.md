@@ -9394,3 +9394,23 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   l'interrupteur IA) : justification ajoutée dans sa liste. Quatre tests navigateur échouaient sur le banc faute de la
   bonne version du navigateur (défaut d'environnement) ; relancés avec le navigateur installé : verts. Types et style verts.
 - PR #417 (base : la phase 1). Rien de fusionné ni de publié ; migration non appliquée en production.
+
+## [2026-12-07] feature | Thira, phase 3 : garde-fous sur les e-mails et la taille des fichiers
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-3-emails-fichiers`,
+  posée sur la phase 2. Les e-mails restent actifs.
+- Destinataires : un e-mail ne part qu'à une personne enregistrée dans l'espace. C'était déjà garanti (motif métier
+  obligatoire, preuve du destinataire refaite par la base juste avant l'envoi) ; c'est désormais verrouillé par un test.
+  Une adresse saisie librement est suspendue ; aucun envoi en masse vers des adresses libres n'existe.
+- Plafond par espace et par jour (migration additive `20261207100000`, avec son retour arrière) : 50 par défaut, réglable
+  de 1 à 1 000 dans Console › Paramètres › « Garde-fous ». Au-delà, l'e-mail est gardé chiffré et repart seul (tâche de
+  chaque minute) dès que le plafond le permet ; il n'est jamais perdu. Le superviseur reçoit une alerte au premier
+  dépassement du jour de chaque espace. Les e-mails de la plateforme (connexion, mot de passe, alertes, courriers de
+  l'abonnement) ne sont ni comptés ni retenus. Un e-mail retenu plus de sept jours est marqué « expiré », sans être effacé.
+- Taille maximale d'un fichier : 10 Mo par défaut (la limite actuelle du stockage), réglable de 4 à 10 Mo. Refus avant
+  tout transfert, avec un message qui donne le poids, la limite et quoi faire.
+- Décisions prudentes prises seul : 10 Mo au lieu des 20 Mo cités en exemple (relever les limites existantes ne serait
+  pas un simple ajout) ; canal d'alerte existant du superviseur ; les trois tables internes du plafond restent hors du
+  verrou d'abonnement, comme le journal des e-mails (sinon un espace suspendu perdrait ses e-mails).
+- Cinq tests existants simulaient la base sans le compteur ou sans le réglage de taille : leurs faux clients répondent
+  maintenant comme la vraie base. Aucun contrôle retiré.
+- Rien de fusionné ni de publié ; migration non appliquée en production. Elle doit passer avant la mise en ligne.

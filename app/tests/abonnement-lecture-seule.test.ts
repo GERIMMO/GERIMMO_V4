@@ -407,12 +407,16 @@ describe("la garde se repose, elle ne s'oublie pas", () => {
         -- verrous_facturation (A02, 23/10/2026) : le verrou des gestes de facturation
         -- (hausse, périodicité, résiliation), qu'un compte gelé doit encore pouvoir prendre.
         -- retractations_abonnement (plan du 23/10, R01) : la rétractation reste ouverte à un compte gelé.
+        -- courriels_plafond_* (mission Thira, phase 3, 07/12/2026) : le compteur, la file et les jours d'alerte du plafond
+        -- d'e-mails, écrits par le seul serveur, comme courriels_durables. Les garder refuserait les e-mails d'un espace
+        -- suspendu, ce que le journal des e-mails n'a jamais fait : le plafond n'ajoute pas de blocage d'abonnement.
         and c.relname not in ('acces_pieces_log', 'audit_log',
                               'abonnements', 'abonnement_evenements', 'intentions_souscription', 'preuves_commandes_abonnement', 'verrous_facturation', 'mois_offerts',
                               'retractations_abonnement', 'avantages_fondateurs',
                               'retours_utilisateurs', 'retours_soutiens',
                               'automation_events', 'orchestration_cases', 'orchestration_history',
-                              'courriels_durables', 'factures_automatiques_evenements', 'notification_intentions')
+                              'courriels_durables', 'factures_automatiques_evenements', 'notification_intentions',
+                              'courriels_plafond_envois', 'courriels_plafond_attente', 'courriels_plafond_alertes')
         and not exists (select 1 from pg_trigger t
                         where t.tgrelid = c.oid and t.tgname like 'abonnement\\_%')
       order by c.relname`);
@@ -422,7 +426,8 @@ describe("la garde se repose, elle ne s'oublie pas", () => {
   it("les journaux de reprise restent internes et inscriptibles seulement par le service", async () => {
     // Conserver une preuve ou finaliser un envoi accepté doit rester possible
     // même après suspension. Cette exception n'autorise aucune saisie utilisateur.
-    for (const table of ["courriels_durables", "factures_automatiques_evenements", "notification_intentions", "avantages_fondateurs"]) {
+    for (const table of ["courriels_durables", "factures_automatiques_evenements", "notification_intentions", "avantages_fondateurs",
+      "courriels_plafond_envois", "courriels_plafond_attente", "courriels_plafond_alertes"]) {
       for (const role of ["anon", "authenticated"]) {
         const { rows: [droits] } = await db.query(
           `select has_table_privilege($1,$2,'INSERT') as insertion,

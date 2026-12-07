@@ -17,7 +17,7 @@ vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => ({ rpc: banc.r
 vi.mock("@/lib/alerte-plafond-courriels", () => ({ alerterPlafondCourriels: banc.alerter }));
 
 import { envoyerEmail } from "@/lib/email";
-import { MESSAGE_PLAFOND, MESSAGE_PLAFOND_NON_GARDE } from "@/lib/plafond-courriels";
+import { MESSAGE_PLAFOND, MESSAGE_PLAFOND_NON_GARDE, compteAuPlafond } from "@/lib/plafond-courriels";
 import { dechiffrerCourriel, identiteCourriel } from "@/lib/reprise-courriels";
 
 const ORG = "6b9f4c1e-3d2a-4f5b-8c7d-0e1f2a3b4c5d";
@@ -128,6 +128,28 @@ describe("garde-fou 3 : les e-mails de la plateforme ne sont jamais retenus", ()
       attacher_contexte_courriel: { data: true, error: null }, prendre_courriel: { data: { etat: "en_cours" }, error: null } });
     await envoyerEmail({ ...message(), organisation: undefined, contexteMetier: { type: "acces", usage: "recovery", jeton_empreinte: "a".repeat(64) } as never });
     expect(appels()).not.toContain("reserver_envoi_courriel");
+  });
+});
+
+describe("garde-fou 3 bis : les courriers de la plateforme à un espace ne sont jamais comptés", () => {
+  it("connexion, alertes et courriers de l'abonnement passent hors plafond, même avec l'espace du client", () => {
+    for (const type of ["acces", "alerte_direction", "decision_artisan", "fin_essai_choisi", "avertissement_inactivite", "reconduction",
+      "confirmation_abonnement", "accuse_resiliation", "relance_abonnement", "resiliation_impaye", "retractation_abonnement"]) {
+      expect(compteAuPlafond({ organisationId: ORG, contexteMetier: { type } as never }), type).toBe(false);
+    }
+    for (const type of ["quittance", "bail_signe", "notification", "avis_echeance", "relance_loyer", "relance_loyer_manuelle", "rappel_rendez_vous",
+      "relance_invitation", "relance_report_rdv", "invitation_artisan", "confirmation_mobile_garant"]) {
+      expect(compteAuPlafond({ organisationId: ORG, contexteMetier: { type } as never }), type).toBe(true);
+    }
+    expect(compteAuPlafond({ organisationId: undefined, contexteMetier: { type: "quittance" } as never })).toBe(false);
+  });
+
+  it("un lien de connexion avec l'espace du client part sans passer par le compteur", async () => {
+    repondre({ conserver_courriel: { data: true, error: null }, attacher_contexte_courriel: { data: true, error: null },
+      prendre_courriel: { data: { etat: "en_cours" }, error: null } });
+    await envoyerEmail({ ...message(), contexteMetier: { type: "acces", id: "x", usage: "recovery", jeton_empreinte: "a".repeat(64) } as never });
+    expect(appels()).not.toContain("reserver_envoi_courriel");
+    expect(appels()).toContain("conserver_courriel");
   });
 });
 

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { incidentContractuel } from "./contrat-incidents-contexte";
 import { empreinteCourriel, type ResultatCourriel } from "./courriels-durables";
 import { chiffrerCourriel, dechiffrerCourriel, identiteCourriel, type ChargeCourriel } from "./reprise-courriels";
 
@@ -11,14 +12,28 @@ import { chiffrerCourriel, dechiffrerCourriel, identiteCourriel, type ChargeCour
  * (le lendemain, ou tout de suite si le superviseur le relève). Le superviseur est alerté au premier dépassement du jour
  * de chaque espace. Rien n'est perdu.
  *
- * Les e-mails de la plateforme elle-même (création de compte, mot de passe, alertes au superviseur) n'appartiennent à
- * aucun espace : ils ne sont jamais retenus, pour ne jamais bloquer l'accès à un compte.
+ * Les e-mails de la plateforme elle-même (connexion, mot de passe, alertes au superviseur, courriers de l'abonnement) ne
+ * sont jamais comptés ni retenus (`compteAuPlafond`), pour ne jamais bloquer l'accès à un compte ni retarder un courrier
+ * de l'abonnement.
  */
 
 export const MESSAGE_PLAFOND =
   "Le nombre d’e-mails prévu par jour pour cet espace est atteint : cet e-mail n’est pas encore parti. Il est gardé et partira automatiquement dès que possible, en général le lendemain. Rien n’est perdu, inutile de le renvoyer.";
 export const MESSAGE_PLAFOND_NON_GARDE =
   "Le nombre d’e-mails prévu par jour pour cet espace est atteint : cet e-mail n’est pas parti. Renvoyez-le demain.";
+/**
+ * Les e-mails que la plateforme elle-même adresse, même quand ils portent l'espace d'un client : liens de connexion et de
+ * mot de passe (`acces`, valables quelques minutes), alertes du superviseur, décisions sur un artisan, et tous les
+ * courriers de l'abonnement (fin d'essai, inactivité, reconduction, confirmation, accusé de résiliation, impayé,
+ * rétractation), dont certains ont un délai légal. Ils ne sont jamais comptés ni retenus : le plafond vise ce qu'un espace
+ * envoie, pas ce que la plateforme lui écrit.
+ */
+const ENVOIS_DE_LA_PLATEFORME = new Set(["acces", "alerte_direction", "decision_artisan", "fin_essai_choisi", "avertissement_inactivite",
+  "reconduction", "confirmation_abonnement", "accuse_resiliation"]);
+export function compteAuPlafond(charge: Pick<ChargeCourriel, "organisationId" | "contexteMetier">): boolean {
+  const type = charge.contexteMetier?.type;
+  return !!charge.organisationId && !!type && !ENVOIS_DE_LA_PLATEFORME.has(type) && !incidentContractuel(type);
+}
 const MESSAGE_PLAFOND_ILLISIBLE =
   "Le nombre d’e-mails envoyés aujourd’hui ne peut pas être vérifié pour le moment. Aucun envoi effectué ; réessayez dans un instant.";
 
@@ -33,7 +48,7 @@ export async function appliquerPlafondCourriels(
   options: { garderContenu: boolean; alerter: (organisationId: string) => Promise<void> }
 ): Promise<ResultatCourriel | null> {
   const organisationId = charge.organisationId;
-  if (!organisationId) return null;
+  if (!organisationId || !compteAuPlafond(charge)) return null;
   const { id, contenu } = identiteCourriel(charge);
   const reservation = await db.rpc("reserver_envoi_courriel", { p_id: id, p_org: organisationId });
   if (reservation.error || (reservation.data !== "ok" && reservation.data !== "plafond")) {

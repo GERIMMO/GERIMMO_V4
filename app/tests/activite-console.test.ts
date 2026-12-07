@@ -143,6 +143,9 @@ describe("la page « Activité » de la console", () => {
     const html = await rendre();
     expect(html).toContain("Inscriptions");
     expect(html).toContain("75 %");
+    // Définition de la mission : parmi les espaces actifs le mois précédent, ceux encore actifs ce mois-ci.
+    expect(html).toContain("6 sur 8 espaces actifs le mois dernier, encore actifs ce mois-ci");
+    expect(html).toContain("la part des espaces actifs le mois précédent qui le sont encore ce mois-ci");
     expect(html).toMatch(/2\s?500 \/ 3\s?000/);
     expect(html).toContain("20 / 100");
     // 2 500 sur 3 000 : au-delà de 80 % de la limite du mois, la tuile passe à l'ambre et l'alerte s'affiche.
@@ -152,6 +155,10 @@ describe("la page « Activité » de la console", () => {
     expect(html).toContain(">Test<");
     expect(html).toContain("Marquer comme test");
     expect(html).toContain("Compter de nouveau");
+    // WCAG 2.5.3 (règle axe « label-content-name-mismatch », parcours a11y du 07/12) : le nom accessible du bouton
+    // commence par son texte visible, puis désigne le compte.
+    expect(html.match(/aria-label="(?:Marquer comme test|Compter de nouveau) : [^"]+@example\.invalid"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).not.toMatch(/aria-label="Marquer (?!comme test : )/);
     expect(html).toContain("Accueil");
   });
 

@@ -5,7 +5,8 @@
  *  1. la migration est additive, au manifeste une seule fois, avec son retour ; les deux tables sont fermées à tous ;
  *     chaque fonction n'est ouverte qu'au rôle qui en a besoin ; aucun compte n'est marqué « test » à la livraison ;
  *  2. les chiffres : inscriptions (total, 30 jours, propriétaires, agences), espaces actifs du mois (loyer enregistré ou
- *     quittance émise ce mois-ci), retour (reconnexion un autre jour), e-mails du mois et du jour, dernière action par
+ *     quittance émise ce mois-ci), retour (définition de la mission : part des espaces actifs le mois précédent qui le
+ *     sont encore ce mois-ci), e-mails du mois et du jour, dernière action par
  *     compte ; les comptes de supervision ne sont jamais comptés ; la réponse est lisible par la console (`lireActivite`) ;
  *  3. un espace dont tous les titulaires sont marqués « test » sort des chiffres ; un seul titulaire marqué ne suffit pas ;
  *  4. seul le superviseur permanent en double vérification pose ou retire la marque ; jamais sur un compte de supervision
@@ -102,7 +103,13 @@ describe.skipIf(!url)("le bloc « Activité » (avec base)", () => {
       [titulaire, org, type === "agence" ? "admin_agence" : "proprietaire_direct"]);
     return org;
   }
-  async function loyer(org: string, ilYa = "0 days") {
+  /** Le moment d'un loyer enregistré : ce mois-ci, le mois précédent (sa dernière heure) ou avant (heure de Paris). */
+  const MOMENTS = {
+    ce_mois: "now()",
+    mois_precedent: "(date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris') - interval '1 hour'",
+    avant: "((date_trunc('month', now() at time zone 'Europe/Paris') - interval '1 month') at time zone 'Europe/Paris') - interval '1 hour'",
+  } as const;
+  async function loyer(org: string, quand: keyof typeof MOMENTS = "ce_mois") {
     await db.query("reset role");
     const bien = (await q<{ id: string }>("insert into public.biens(organization_id,nom,type,address_line1,postal_code,city) values($1,'Bien fictif','appartement','1 rue de l’Essai','75001','Paris') returning id", [org]))[0].id;
     const lot = (await q<{ id: string }>("insert into public.lots(organization_id,bien_id,nom,etat) values($1,$2,'Lot fictif','loue') returning id", [org, bien]))[0].id;
@@ -110,7 +117,7 @@ describe.skipIf(!url)("le bloc « Activité » (avec base)", () => {
       [org, `locataire-${randomUUID().slice(0, 8)}@example.invalid`]))[0].id;
     const bail = (await q<{ id: string }>("insert into public.baux(organization_id,lot_id,type,etat,loyer_hc,charges,depot_garantie,date_debut,jour_echeance,locataire_principal) values($1,$2,'nu','actif',780,60,780,'2026-01-01',5,$3) returning id",
       [org, lot, locataire]))[0].id;
-    await db.query("insert into public.encaissements(organization_id,bail_id,montant,date_paiement,created_at) values($1,$2,840,current_date,now() - $3::interval)", [org, bail, ilYa]);
+    await db.query(`insert into public.encaissements(organization_id,bail_id,montant,date_paiement,created_at) values($1,$2,840,current_date,${MOMENTS[quand]})`, [org, bail]);
   }
   const lire = async (superviseur: string): Promise<Brut> => {
     await en(superviseur);
@@ -162,15 +169,19 @@ describe.skipIf(!url)("le bloc « Activité » (avec base)", () => {
     const avant = await lire(superviseur);
     const a1 = await compte(), b1 = await compte(), c1 = await compte(), d1 = await compte();
     const A = await espace("Espace fictif A", "proprietaire_direct", a1);
-    await espace("Agence fictive B", "agence", b1, 10);
+    const B = await espace("Agence fictive B", "agence", b1, 10);
     const C = await espace("Espace fictif C", "proprietaire_direct", c1, 10);
     const D = await espace("Espace fictif D", "proprietaire_direct", d1, 45);
-    // B revient la veille (un autre jour que sa création) ; C ne s'est connecté que le jour de sa création ; D n'est jamais revenu.
-    await db.query("update auth.users set last_sign_in_at = now() - interval '1 day' where id = $1", [b1]);
-    await db.query("update auth.users set last_sign_in_at = (select created_at from public.organizations where id = $2) where id = $1", [c1, C]);
-    // A enregistre un loyer ce mois-ci ; D seulement il y a 40 jours (le mois dernier).
+    // A : un loyer ce mois-ci seulement (actif, pas encore mesurable pour le retour).
+    // B : actif le mois précédent ET ce mois-ci (revenu). C : actif le mois précédent seulement (pas revenu).
+    // D : un loyer avant le mois précédent seulement (ni actif, ni compté dans le retour).
+    // Une simple reconnexion ne compte plus : le retour suit l'activité, pas la connexion.
     await loyer(A);
-    await loyer(D, "40 days");
+    await loyer(B, "mois_precedent");
+    await loyer(B);
+    await loyer(C, "mois_precedent");
+    await loyer(D, "avant");
+    await db.query("update auth.users set last_sign_in_at = now() where id = any($1)", [[b1, c1, d1]]);
     await db.query("insert into public.audit_log (account_id, organization_id, action, details) values ($1, $2, 'quittance_emise', '{}')", [a1, A]);
     // Deux e-mails remis au service d'envoi aujourd'hui, un échec, et un remis avant le début du mois (temps universel).
     const courriel = (etat: string, quand = "now()") =>
@@ -186,8 +197,8 @@ describe.skipIf(!url)("le bloc « Activité » (avec base)", () => {
     expect(delta((l) => l.inscriptions.trente_jours)).toBe(3);
     expect(delta((l) => l.inscriptions.proprietaires)).toBe(3);
     expect(delta((l) => l.inscriptions.agences)).toBe(1);
-    expect(delta((l) => l.actifs_mois)).toBe(1);
-    expect(delta((l) => l.retour.eligibles)).toBe(3);
+    expect(delta((l) => l.actifs_mois)).toBe(2);
+    expect(delta((l) => l.retour.eligibles)).toBe(2);
     expect(delta((l) => l.retour.revenus)).toBe(1);
     expect(delta((l) => l.courriels.mois)).toBe(2);
     expect(delta((l) => l.courriels.aujourdhui)).toBe(2);
@@ -207,8 +218,9 @@ describe.skipIf(!url)("le bloc « Activité » (avec base)", () => {
     const A = await espace("Espace fictif à deux titulaires", "proprietaire_direct", a1, 5);
     await db.query("insert into public.memberships (account_id, organization_id, role, status) values ($1, $2, 'proprietaire_direct', 'active')", [a2, A]);
     await db.query("insert into public.memberships (account_id, organization_id, role, status) values ($1, $2, 'locataire', 'active')", [locataire, A]);
-    await espace("Espace fictif de test", "proprietaire_direct", c1, 5);
-    await db.query("update auth.users set last_sign_in_at = now() where id = any($1)", [[a1, a2, c1]]);
+    const C = await espace("Espace fictif de test", "proprietaire_direct", c1, 5);
+    // A et C actifs le mois précédent et ce mois-ci : tous deux comptés dans le retour.
+    for (const org of [A, C]) { await loyer(org, "mois_precedent"); await loyer(org); }
     const avant = await lire(superviseur);
 
     await en(superviseur);

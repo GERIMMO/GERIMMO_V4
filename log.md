@@ -9513,3 +9513,30 @@ modifié perd sa validation, rien n'est rediffusé. Retour arrière prêt. Véri
 (`app/tests/journal-thira-base.test.ts`). Non appliquée en production : elle part avec la publication de Thira, le site
 en ligne s'appelant encore Gerimmo. Le message Facebook du 14/11 (« essai gratuit ») est à corriger par le dirigeant
 sur Facebook.
+
+## [2026-12-07] release | Thira en ligne : fusion, cinq migrations, mise en ligne ; recette en échec (mesure Vercel)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Fusionne et publie ». Fusion dans `main`, de haut en
+bas : #421, #422, #420, #419, #418, #417 puis #415 (`main` = `e43d7cc5`), contrôle automatique de `main` vert (run
+47880183917). Les deux premiers lancements des migrations par le dirigeant (runs 47899892994 et 47900163838) ont fini
+en « startup_failure » chez GitHub, sans rien appliquer ; une sauvegarde (run 47900477926) reste bloquée « en attente »
+et GitHub refuse de l'annuler. Codex a terminé la publication à la demande du dirigeant : sauvegarde (run 47918851063),
+migrations `20261206200000`, `20261207100000`, `20261207200000`, `20261207300000` et `20261207400000` (run 47920176276),
+mise en ligne contrôlée (run 47921159049). Vérifié en production : les cinq migrations enregistrées, aucun article
+actif du journal ne parle de Gerimmo, d'essai gratuit ni de carte bancaire, `lancement_gratuit_actif()` vrai ; l'accueil,
+/tarifs, /inscription, /connexion, /journal et l'article du lancement répondent sous le nom Thira, sans prix ni essai.
+
+Recette de production (run 47921555701) : 40 contrôles réussis, 29 en échec, tous pour une seule cause. Le composant
+de mesure d'audience (phase 4) chargeait Vercel Web Analytics sur Vercel, alors que Web Analytics n'est pas activé
+dans le projet (point d'arrêt du dirigeant) : `/_vercel/insights/script.js` répond 404, ou la page de connexion, et
+chaque écran relève une erreur de console. Rien de visible pour les visiteurs ; la recette a raison de la compter.
+Correction préparée (PR à part) : le script ne se charge plus qu'avec `GERIMMO_MESURE_VERCEL=1`, à poser le jour de
+l'activation. Le compteur interne des pages vues n'est pas touché. La recette n'est pas modifiée.
+
+## [2026-12-07] fix | Mesure Vercel chargée seulement une fois activée (recette du 07/12)
+
+Décision prudente de Claude, non couverte par la mission : plutôt qu'activer Web Analytics (décision du dirigeant),
+ne plus charger son script tant qu'il n'est pas activé. Règle `mesureVercelActive` (`app/src/lib/activite.ts`) : sur
+Vercel et avec `GERIMMO_MESURE_VERCEL=1` seulement ; variable documentée dans `app/.env.example`, absente de Vercel
+aujourd'hui. Test : `app/tests/activite-console.test.ts`. La page de confidentialité décrit toujours l'outil de
+Vercel : texte au juriste, non modifié. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».

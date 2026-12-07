@@ -69,6 +69,18 @@ export function adresseSansIdentifiant(adresse: string): string {
   }
 }
 
+/**
+ * Vercel Web Analytics ne se charge que sur Vercel ET une fois activé dans le tableau de bord du projet : cette
+ * activation est un point d'arrêt de la mission, décidé par le directeur. Sans elle, /_vercel/insights/script.js
+ * n'existe pas ; le navigateur reçoit une page 404 ou la page de connexion à la place du script, et chaque écran
+ * relève une erreur de console (recette de production du 07/12/2026 : 29 échecs, tous pour cette seule raison).
+ * `GERIMMO_MESURE_VERCEL=1` se pose dans Vercel le jour de l'activation, pas avant ; il prend effet au déploiement
+ * suivant. Le compteur interne (/api/visite) n'en dépend pas.
+ */
+export function mesureVercelActive(env: Readonly<Record<string, string | undefined>>): boolean {
+  return env.VERCEL === "1" && env.GERIMMO_MESURE_VERCEL === "1";
+}
+
 /** Le chemin seul, mêmes règles : sans paramètres et identifiants remplacés par « :id ». */
 export function cheminSansIdentifiant(chemin: string): string {
   return chemin.split(/[?#]/)[0].split("/").map((s) =>

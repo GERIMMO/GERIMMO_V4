@@ -9,9 +9,11 @@
  * Aucune base : clients simulés, valeurs fictives.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { rendreServeur } from "./fixtures/rendu-serveur";
 import {
-  adresseSansIdentifiant, cheminSansIdentifiant, libelleRoleActivite, lireActivite, pageVisitee, tauxDeRetour,
+  adresseSansIdentifiant, cheminSansIdentifiant, libelleRoleActivite, lireActivite, mesureVercelActive, pageVisitee, tauxDeRetour,
 } from "../src/lib/activite";
 
 const banc = vi.hoisted(() => ({
@@ -108,6 +110,25 @@ describe("pages comptées et adresses nettoyées", () => {
     expect(tauxDeRetour({ eligibles: 0, revenus: 0 })).toBeNull();
     expect(libelleRoleActivite(null)).toBe("Sans espace");
     expect(libelleRoleActivite("role_inconnu")).toBe("Autre");
+  });
+});
+
+describe("Vercel Web Analytics, seulement une fois activé", () => {
+  // Recette de production du 07/12/2026 : le script chargé sans activation manquait (404 ou page de connexion),
+  // et chaque écran relevait une erreur de console.
+  it("ne se charge que sur Vercel avec GERIMMO_MESURE_VERCEL=1", () => {
+    expect(mesureVercelActive({ VERCEL: "1", GERIMMO_MESURE_VERCEL: "1" })).toBe(true);
+    expect(mesureVercelActive({ VERCEL: "1" })).toBe(false);
+    expect(mesureVercelActive({ VERCEL: "1", GERIMMO_MESURE_VERCEL: "" })).toBe(false);
+    expect(mesureVercelActive({ VERCEL: "1", GERIMMO_MESURE_VERCEL: "true" })).toBe(false);
+    expect(mesureVercelActive({ GERIMMO_MESURE_VERCEL: "1" })).toBe(false);
+    expect(mesureVercelActive({})).toBe(false);
+  });
+
+  it("la mise en page passe par cette règle, jamais par VERCEL seul", () => {
+    const mise = fs.readFileSync(path.join(__dirname, "../src/app/layout.tsx"), "utf8");
+    expect(mise).toContain("<MesureAudience vercel={mesureVercelActive(process.env)} />");
+    expect(mise).not.toMatch(/vercel=\{process\.env\.VERCEL/);
   });
 });
 

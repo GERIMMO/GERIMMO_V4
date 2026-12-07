@@ -9489,3 +9489,14 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - E-mail : redirection `contact@thirahome.fr` vers la boîte du dirigeant, réglée chez OVHcloud. Réception d'un message
   de test à vérifier par le dirigeant. Adresse d'envoi des e-mails de l'application inchangée (`gerimmo.app`) ; le site
   affiche toujours `contact@gerimmo.app`.
+
+## [2026-12-07] feature | Thira, phase 5 bis : le site public suit le lancement gratuit
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Oui, aligne le site ». Un seul interrupteur,
+`LANCEMENT_GRATUIT` (`app/src/lib/lancement.ts`), gouverne désormais aussi l'accueil, /tarifs, l'appel des outils et du
+journal, la question « Combien ça coûte ? » de l'espace, la carte de parrainage du profil et les textes proposés pour
+Facebook. Pendant le lancement : le texte du dirigeant à la place des prix, ni essai, ni date, ni « mois offert ». Les
+prix, le simulateur et l'essai de deux mois restent dans le code et reviennent tels quels quand l'interrupteur repasse
+à `false`. Aucune migration, aucune donnée modifiée. Un article publié du journal parle encore d'« essai gratuit sans
+carte bancaire » (« Gerimmo est lancé : gérez votre premier logement », 14/11/2026) : signalé au dirigeant, non modifié.
+Les conditions générales restent au juriste.

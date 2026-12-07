@@ -416,3 +416,10 @@ mot pour mot :
 - **Comptes réels, 06/12 vers 19 h 30**, texte reçu mot pour mot (adresses non reproduites dans ce dépôt public) :
   « Ces 2 adresses ne sont pas des tests », pour deux comptes propriétaires inscrits les 26/10 et 29/10. Le marquage
   « compte de test » sera posé par le dirigeant lui-même (phase 4 : « N'en marque aucun toi-même »).
+- **Site public aligné sur le lancement gratuit, 07/12**, texte reçu mot pour mot : « Oui, aligne le site », en réponse à
+  la proposition de Claude : (1) accueil et /tarifs sans prix ni essai, les prix gardés dans le code derrière
+  l'interrupteur du lancement ; (2) questions fréquentes, et données lues par Google, sans prix ni essai ; (3) offre
+  « 1 mois offert » du parrainage masquée ; (4) textes proposés pour Facebook mis à jour ; (5) liste des articles du
+  journal concernés, sans modifier la base. Les conditions générales (clause « période de lancement », promesse
+  « avantage à vie ») restent au juriste. Livré en petite PR à part, après la #421 ; ni fusion ni publication sans
+  « Fusionne » et « Publie ».

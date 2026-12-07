@@ -9479,3 +9479,13 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   bascule future vers Thira ne sera donc pas contrariée) et une seule adresse servie (pas de sessions coupées en deux).
 - `thirahome.fr` n'est pas encore acheté : les enregistrements DNS à saisir chez le registraire sont transmis au
   dirigeant. E-mails : domaine d'envoi inchangé (`gerimmo.app`) ; STOP avant la bascule.
+
+## [2026-12-07] infra | thirahome.fr acheté chez OVHcloud, DNS saisis et validés par Vercel, sans bascule
+- Achat et saisie faits par Codex avec le dirigeant (prompt « Achat thirahome.fr », arrêt avant paiement). Zone DNS chez
+  OVHcloud : A racine `216.150.1.1` et `216.150.16.1`, CNAME `www` vers la valeur demandée par Vercel.
+- Vérifié par Claude : Vercel affiche `thirahome.fr` et `www.thirahome.fr` correctement configurés (aucun conflit) ;
+  `https://thirahome.fr/` et `https://www.thirahome.fr/tarifs?…` renvoient en 307 vers `www.gerimmo.app`, chemin et
+  paramètres conservés ; `www.gerimmo.app` répond. L'adresse principale reste `https://www.gerimmo.app`.
+- E-mail : redirection `contact@thirahome.fr` vers la boîte du dirigeant, réglée chez OVHcloud. Réception d'un message
+  de test à vérifier par le dirigeant. Adresse d'envoi des e-mails de l'application inchangée (`gerimmo.app`) ; le site
+  affiche toujours `contact@gerimmo.app`.

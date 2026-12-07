@@ -55,8 +55,10 @@ beforeEach(() => {
  * « concurrent hostile » : l'argument « vos données partent aux États-Unis » était trompeur, la réponse est en tête).
  * 06/12/2026 : relevées de nouveau ensemble après le changement de nom du service (Gerimmo devient Thira, mission du
  * dirigeant) ; date provisoire, à confirmer le jour de la mise en ligne.
+ * 07/12/2026 : relevées de nouveau ensemble après « La mesure de fréquentation du site » (compteur interne et Vercel Web
+ * Analytics, mission Thira, phase 4) et la ligne Vercel du tableau des prestataires ; même date provisoire.
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "7 décembre 2026", empreinte: "691a7b46725d13534d433c194e7403bca3fe0e65d621b08a3b93e1dbc0794908" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "7 décembre 2026", empreinte: "272542b56d86887a0a9ed71636cc1c867a53c859feb9cd9de4247952a9f6d7ae" };
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));

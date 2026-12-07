@@ -321,7 +321,9 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     cle: "vercel",
     sousTraitantClient: true,
     nom: "Vercel",
-    role: "Hébergement et diffusion de l'application",
+    // Mission Thira, phase 4 (07/12/2026) : Vercel Web Analytics, sur le site seulement, adresses sans paramètres ni
+    // identifiants (components/mesure-audience.tsx). Les données citées sont les dimensions de son interface de lecture.
+    role: "Hébergement et diffusion de l'application ; mesure d'audience du site, sans témoin (page consultée sans paramètres ni identifiants, pays, type d'appareil, navigateur, site de provenance)",
     // La région des fonctions est fixée dans vercel.json (`regions: ["cdg1"]`) :
     // sans ce réglage, Vercel exécute le serveur à Washington, et les données
     // transitent hors UE à chaque page.

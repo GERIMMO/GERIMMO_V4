@@ -11,8 +11,10 @@ export function estOrigineProductionAdmise(origine?: string | null): boolean {
   return ORIGINES_PRODUCTION_ADMISES.some(admise => admise === origine);
 }
 
-/** Les liens suivent la configuration du déploiement, puis son adresse Vercel. */
-/** L'adresse complète, sans barre oblique finale. `null` si rien n'est posé. */
+/**
+ * L'adresse complète, sans barre oblique finale, suit la configuration du déploiement
+ * puis son adresse Vercel. Renvoie `null` si aucune adresse n'est configurée.
+ */
 export function adresseDuSite(): string | null {
   const explicite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicite) return explicite.replace(/\/+$/, "");

@@ -29,9 +29,13 @@ const PRIX_OU_DATE = /€|\b\d+[,.]\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d+\s
 // et enverrait la session de l'agence sur l'espace du propriétaire — qui la
 // renvoie à /espaces, faute d'adhésion. Le test échouerait avant d'avoir
 // commencé, sur un défaut qui n'existe pas.
-for (const [public_, etat, adresse] of [
-  ["propriétaire bailleur", "proprietaire.json", `/espace/${ORG}/abonnement`],
-  ["agence", "admin.json", "/agence/c14c3187-1258-4e58-8822-368c6007e3fa/abonnement"],
+// LE CONTACT N'ARRIVE PAS AU MÊME ENDROIT (D27) : le propriétaire direct est renvoyé vers l'aide intégrée à son espace
+// (« Contacter Thira ») ; l'agence n'a pas d'aide intégrée et reste sur /assistance (« Nouvelle demande »).
+for (const [public_, etat, adresse, contact, titreContact] of [
+  ["propriétaire bailleur", "proprietaire.json", `/espace/${ORG}/abonnement`,
+    new RegExp(`/espace/${ORG}/faq\\?ecran=[^#]*&retour=[^#]*#nouvelle$`), "Contacter Thira"],
+  ["agence", "admin.json", "/agence/c14c3187-1258-4e58-8822-368c6007e3fa/abonnement",
+    /\/assistance\?ecran=[^#]*&retour=[^#]*$/, "Nouvelle demande"],
 ] as const) {
   test.describe(`Côté ${public_}, pendant le lancement gratuit`, () => {
     test.use({ storageState: path.join(__dirname, ".auth", etat) });
@@ -67,9 +71,9 @@ for (const [public_, etat, adresse] of [
       const main = page.locator("main");
       await expect(main.getByRole("link", { name: "Conditions générales", exact: true })).toHaveAttribute("href", "/conditions");
       await main.getByRole("link", { name: "Contacter Thira", exact: true }).click();
-      // D27 : le lien pointe /assistance, qui renvoie vers l'aide intégrée à l'espace, au formulaire de contact.
-      await expect(page).toHaveURL(/\/faq\?ecran=[^#]*&retour=[^#]*#nouvelle$/);
-      await expect(page.getByRole("heading", { name: "Contacter Thira", exact: true })).toBeVisible();
+      // D27 : le lien pointe /assistance, qui ouvre le formulaire de contact adapté au public (voir plus haut).
+      await expect(page).toHaveURL(contact);
+      await expect(page.getByRole("heading", { name: titreContact, exact: true })).toBeVisible();
     });
 
     test("la barre de l'espace ne compte plus de jours d'essai", async ({ page }) => {

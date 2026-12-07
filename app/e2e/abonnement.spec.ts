@@ -2,165 +2,102 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 
-// « Mon abonnement », côté propriétaire bailleur.
+// « Mon abonnement », côté propriétaire bailleur et côté agence.
 //
-// CE QUE CES TESTS TIENNENT. Un écran de facturation ment de deux façons : en
-// annonçant un montant faux, et en proposant un geste qui n'aboutira pas. Les
-// deux se voient ici — grille du 28/09/2026 : la formule la moins chère qui
-// couvre le parc est proposée avec son montant, l'annuel dit ce qu'il prélève,
-// et rien ne part sans une confirmation explicite.
+// MISSION THIRA, PHASE 5 (07/12/2026) : PÉRIODE DE LANCEMENT GRATUITE. Le dirigeant a demandé, mot pour mot :
+// « N'affiche aucun prix et aucune date de fin. » et « Pendant le lancement, aucun paiement ne doit pouvoir être
+// déclenché (Stripe ou autre). » Un espace sans abonnement en cours lit donc, sur cet écran, le texte du lancement — ni
+// tarif, ni montant, ni bouton de paiement — et garde les conditions générales et le contact. Ces tests tenaient
+// jusqu'ici l'écran des tarifs « à titre d'information » (7,98 €, 79,80 €, barème des agences) : cet écran revient
+// tel quel à la fin du lancement, et reste couvert par les tests unitaires (tests/abonnement-proprietaire.test.ts,
+// tests/abonnement-agence-souscription-fermee.test.ts, tests/tarification-2026.test.ts). Le refus de chaque geste qui
+// ferait payer : tests/lancement-gratuit.test.ts.
 //
-// LE BANC N'A PAS DE CLÉS STRIPE, et c'est délibéré : on vérifie que le refus
-// est une phrase que son destinataire comprend, pas une erreur d'API. C'est
-// exactement l'état dans lequel se trouve la production tant que le compte
-// Stripe n'est pas ouvert.
+// LE BANC N'A PAS DE CLÉS STRIPE, et c'est délibéré : rien ici ne peut atteindre un prestataire de paiement.
 
 const ORG = "3c1d1e95-3570-400b-8012-44530be145b1";
+const TEXTE_DU_DIRIGEANT = [
+  "Thira est gratuit pendant toute sa période de lancement, sans limite de logements.",
+  "Les premiers inscrits garderont un avantage à vie quand l'offre évoluera.",
+  "Vous serez toujours prévenu à l'avance, et rien ne sera jamais prélevé sans votre accord.",
+];
+/** Ni prix ni date de fin : pas de « € », pas de montant, pas de date, pas de durée chiffrée. */
+const PRIX_OU_DATE = /€|\b\d+[,.]\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d+\s*(jours?|mois|ans?)\b|jusqu.au/i;
 
 // CHAQUE PUBLIC DANS SON BLOC, et ce n'est pas de la cosmétique : un
 // `beforeEach` au niveau du fichier s'exécute AUSSI pour les blocs imbriqués,
 // et enverrait la session de l'agence sur l'espace du propriétaire — qui la
 // renvoie à /espaces, faute d'adhésion. Le test échouerait avant d'avoir
 // commencé, sur un défaut qui n'existe pas.
-test.describe("Côté propriétaire bailleur", () => {
-  test.use({
-    storageState: path.join(__dirname, ".auth", "proprietaire.json"),
-  });
+// LE CONTACT N'ARRIVE PAS AU MÊME ENDROIT (D27) : le propriétaire direct est renvoyé vers l'aide intégrée à son espace
+// (« Contacter Thira ») ; l'agence n'a pas d'aide intégrée et reste sur /assistance (« Nouvelle demande »).
+for (const [public_, etat, adresse, contact, titreContact] of [
+  ["propriétaire bailleur", "proprietaire.json", `/espace/${ORG}/abonnement`,
+    new RegExp(`/espace/${ORG}/faq\\?ecran=[^#]*&retour=[^#]*#nouvelle$`), "Contacter Thira"],
+  ["agence", "admin.json", "/agence/c14c3187-1258-4e58-8822-368c6007e3fa/abonnement",
+    /\/assistance\?ecran=[^#]*&retour=[^#]*$/, "Nouvelle demande"],
+] as const) {
+  test.describe(`Côté ${public_}, pendant le lancement gratuit`, () => {
+    test.use({ storageState: path.join(__dirname, ".auth", etat) });
 
-  test.beforeEach(async ({ page }) => {
-    await sansSyntheseAlertes(page);
-    // Décision D27 : l'écran du propriétaire direct vit sous /espace/<id>.
-    await page.goto(`/espace/${ORG}/abonnement`);
-    await expect(
-      page.getByRole("heading", { name: "Mon abonnement" }),
-    ).toBeVisible();
-  });
+    test.beforeEach(async ({ page }) => {
+      await sansSyntheseAlertes(page);
+      await page.goto(adresse);
+      await expect(page.getByRole("heading", { name: "Mon abonnement" })).toBeVisible();
+    });
 
-  test("ventes fermées : les deux lots affichent le tarif mensuel de 7,98 € sans commande", async ({ page }) => {
-    const tarifs = page.locator(".loc-carte").filter({ has: page.getByRole("heading", { name: "Tarifs à titre d’information" }) });
-    await expect(tarifs).toContainText("Abonnement Thira");
-    await expect(tarifs).toContainText("2 biens en gestion");
-    await expect(tarifs.locator("dl > div").filter({ has: page.locator("dt", { hasText: /^Mensuel$/ }) })).toContainText("7,98 € / mois");
-    await expect(tarifs).toContainText("TVA non applicable, article 293 B du CGI");
-    await expect(page.locator("main")).not.toContainText("offert, à vie");
-    await expect(page.getByRole("region", { name: "Récapitulatif avant paiement", exact: true })).toHaveCount(0);
-  });
+    test("le texte du lancement, mot pour mot, sans prix ni date de fin", async ({ page }) => {
+      const main = page.locator("main");
+      const encadre = main.locator("[data-lancement-gratuit]");
+      await expect(encadre).toBeVisible();
+      for (const phrase of TEXTE_DU_DIRIGEANT) await expect(encadre).toContainText(phrase);
+      await expect(main).toContainText("Aucun abonnement pendant le lancement");
+      expect(await main.innerText()).not.toMatch(PRIX_OU_DATE);
+      await expect(main).not.toContainText("Tarifs à titre d’information");
+      await expect(main).not.toContainText("Tarif indicatif");
+    });
 
-  test("ventes fermées : le tarif annuel de 79,80 € reste informatif, sans prélèvement automatique", async ({ page }) => {
-    const tarifs = page.locator(".loc-carte").filter({ has: page.getByRole("heading", { name: "Tarifs à titre d’information" }) });
-    await expect(tarifs.locator("dl > div").filter({ has: page.locator("dt", { hasText: /^Annuel$/ }) })).toContainText("79,80 € / an");
-    await expect(tarifs).toContainText("Aucun abonnement ni prélèvement ne démarre automatiquement");
-    await expect(page.getByRole("radio", { name: /Annuel|Mensuel/ })).toHaveCount(0);
-  });
+    test("aucun geste de paiement : ni bouton, ni formulaire, ni choix de formule", async ({ page }) => {
+      const main = page.locator("main");
+      await expect(main.getByRole("button")).toHaveCount(0);
+      await expect(main.locator("form")).toHaveCount(0);
+      await expect(page.getByRole("radio", { name: /Annuel|Mensuel/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /paiement sécurisé|S'abonner|Souscrire/ })).toHaveCount(0);
+      await expect(main).not.toContainText("STRIPE");
+      await expect(main).not.toContainText("Error");
+    });
 
-  // Le vrai clic mensuel/annuel et sa garde de sortie sont exercés séparément,
-  // sans skip, dans souscription-formulaire-navigateur.test.ts (prestataire fictif).
-  test("ventes fermées : les conditions et le contact restent accessibles sans faux paiement", async ({ page }) => {
-    await page.getByText("Conditions et détails du contrat", { exact: true }).click();
-    const details = page.locator("details").filter({ has: page.getByText("Conditions et détails du contrat", { exact: true }) });
-    await expect(details).toContainText("Ces tarifs ne constituent pas une commande");
-    await expect(details.getByRole("link", { name: /Conditions générales/ })).toHaveAttribute("href", "/conditions");
-    await expect(page.getByRole("button", { name: /paiement sécurisé/ })).toHaveCount(0);
-    await page.getByRole("link", { name: "Contacter Thira", exact: true }).click();
-    // D27 : le lien pointe /assistance, qui renvoie aussitôt le propriétaire direct vers l'aide intégrée à son espace,
-    // au formulaire de contact. On attend cette destination : l'adresse de passage n'est pas toujours observable
-    // (22/11/2026 : le parcours n'aboutissait alors qu'au second essai).
-    await expect(page).toHaveURL(new RegExp(`/espace/${ORG}/faq\\?ecran=[^#]*&retour=[^#]*#nouvelle$`));
-    await expect(page.getByRole("heading", { name: "Contacter Thira", exact: true })).toBeVisible();
-  });
+    test("les conditions générales et le contact restent accessibles", async ({ page }) => {
+      const main = page.locator("main");
+      await expect(main.getByRole("link", { name: "Conditions générales", exact: true })).toHaveAttribute("href", "/conditions");
+      await main.getByRole("link", { name: "Contacter Thira", exact: true }).click();
+      // D27 : le lien pointe /assistance, qui ouvre le formulaire de contact adapté au public (voir plus haut).
+      await expect(page).toHaveURL(contact);
+      await expect(page.getByRole("heading", { name: titreContact, exact: true })).toBeVisible();
+    });
 
-  test("sans paiement en ligne ouvert, le refus est une phrase, pas une erreur d'API", async ({
-    page,
-  }) => {
-    // Le banc n'a pas de clés Stripe : la souscription reste
-    // fermée, et l'écran le dit au lieu d'offrir un bouton qui échouerait.
-    const main = page.locator("main");
-    await expect(main).toContainText("n'est pas encore ouvert");
-    await expect(main).not.toContainText("STRIPE");
-    await expect(main).not.toContainText("Error");
-    await expect(page.getByRole("button", { name: /paiement sécurisé/ })).toHaveCount(0);
-  });
+    test("la barre de l'espace ne compte plus de jours d'essai", async ({ page }) => {
+      const pied = page.locator(".coquille-essai");
+      if (await pied.count()) {
+        await expect(pied).toContainText("Gratuit pendant le lancement");
+        await expect(pied).not.toContainText(/restant|Essai gratuit|Essai terminé/);
+      }
+      await expect(page.locator("body")).not.toContainText(/\d+ jours? restants?/);
+    });
 
-  test("aucun identifiant Stripe ne descend jusqu'au navigateur", async ({
-    page,
-  }) => {
-    // `mon_abonnement` ne rend ni l'identifiant client ni celui de la
-    // souscription : ils ne servent à rien dans un navigateur et tout à qui les
-    // collecte. Le test lit la page ENTIÈRE, code compris.
-    const html = await page.content();
-    expect(html).not.toMatch(/\bcus_[A-Za-z0-9]/);
-    expect(html).not.toMatch(/\bsub_[A-Za-z0-9]/);
-    expect(html).not.toMatch(/\bsk_(test|live)_/);
-  });
+    test("aucun identifiant Stripe ne descend jusqu'au navigateur", async ({ page }) => {
+      // Le test lit la page ENTIÈRE, code compris.
+      const html = await page.content();
+      expect(html).not.toMatch(/\bcus_[A-Za-z0-9]/);
+      expect(html).not.toMatch(/\bsub_[A-Za-z0-9]/);
+      expect(html).not.toMatch(/\bsk_(test|live)_/);
+    });
 
-  test("l'écran tient dans 390 px", async ({ page }) => {
-    expect(await debordementHorizontal(page)).toBe(0);
+    test("l'écran tient dans 390 px", async ({ page }) => {
+      expect(await debordementHorizontal(page)).toBe(0);
+    });
   });
-});
-
-// ── Côté agence : même écran, autre unité et autre barème ──────────────────
-//
-// L'écran n'existait pas pour les agences avant la grille du 12/09 : elles
-// n'avaient aucun moyen de savoir ce qu'elles payaient, ni de payer. Ce qu'on
-// vérifie ici est ce qu'une agence doit y lire — des LOTS, pas des biens, et
-// le barème qui produit son montant.
-test.describe("Côté agence", () => {
-  test.use({ storageState: path.join(__dirname, ".auth", "admin.json") });
-  const AGENCE = "c14c3187-1258-4e58-8822-368c6007e3fa";
-
-  test.beforeEach(async ({ page }) => {
-    await sansSyntheseAlertes(page);
-    await page.goto(`/agence/${AGENCE}/abonnement`);
-    await expect(
-      page.getByRole("heading", { name: "Mon abonnement" }),
-    ).toBeVisible();
-  });
-
-  test("l'écran compte des LOTS SOUS MANDAT, pas des biens", async ({
-    page,
-  }) => {
-    // Le défaut que la grille corrige : en comptant les biens, un immeuble de
-    // trente lots aurait compté pour un.
-    await expect(page.getByText("Lots sous mandat actif")).toBeVisible();
-    await expect(page.locator("main")).not.toContainText(
-      "1ᵉʳ bien — offert, à vie",
-    );
-  });
-
-  test("le barème est montré tranche par tranche, en tarif indicatif tant que le paiement est fermé, sans HT ni TTC en franchise", async ({
-    page,
-  }) => {
-    // Une facture qu'on ne peut pas recalculer soi-même est une facture qu'on
-    // appelle pour contester. Tranches cumulatives : chaque lot au prix de SA
-    // tranche. L'éditeur est en franchise de TVA (REGIME_TVA) : plan du 23/10
-    // (R55), aucune TVA facturée, donc ni « HT », ni TVA à zéro, ni « TTC ».
-    // Audit « concurrent hostile » du 01/12/2026 : ce banc n'a pas de clés Stripe, le paiement en ligne est fermé. La
-    // fermeture est dite en premier, et le barème n'est plus un « Récapitulatif avant paiement » avec un « Total à
-    // payer » (ce test le figeait) mais un tarif indicatif, sans geste de paiement.
-    await expect(page.getByRole("region", { name: "Récapitulatif avant paiement", exact: true })).toHaveCount(0);
-    await expect(page.locator("main")).toContainText("Souscription en ligne fermée.");
-    const tarif = page.getByRole("region", { name: "Tarif indicatif", exact: true });
-    await expect(tarif).toContainText("Socle — jusqu'à 10 lots inclus");
-    await expect(tarif).toContainText("Lots du 11ᵉ au 50ᵉ");
-    await expect(tarif).toContainText("Total indicatif");
-    await expect(tarif).not.toContainText("Total à payer");
-    await expect(tarif).not.toContainText("Total HT");
-    await expect(tarif).not.toContainText("TTC");
-    await expect(tarif).toContainText("TVA non applicable, article 293 B du CGI");
-  });
-
-  test("aucun identifiant Stripe ne descend jusqu'au navigateur", async ({
-    page,
-  }) => {
-    const html = await page.content();
-    expect(html).not.toMatch(/\bcus_[A-Za-z0-9]/);
-    expect(html).not.toMatch(/\bsub_[A-Za-z0-9]/);
-  });
-
-  test("l'écran tient dans 390 px", async ({ page }) => {
-    expect(await debordementHorizontal(page)).toBe(0);
-  });
-});
+}
 
 // Un agent n'est pas le responsable : la facture de l'agence ne le regarde pas,
 // et la base refuse déjà de la lui rendre. L'écran doit refuser AUSSI — sans

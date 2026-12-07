@@ -23,6 +23,7 @@ import { aEchoue, LectureImpossible, PanneLecture } from "../panne-lecture";
 import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { recommandeElectroniqueConfigure } from "@/lib/recommande-disponible";
+import { servicePayantOuvert } from "@/lib/services-payants-serveur";
 
 export const metadata = { title: "Mes documents" };
 
@@ -140,6 +141,8 @@ export default async function PageDocumentsLocataire(
   // attestation qu'il avait déposée — la requête seule avait échoué.
   const lecturePiecesKO = aEchoue(ePieces);
 
+  // Mission Thira, phase 2 : l'accord au recommandé électronique n'est demandé que si le superviseur a ouvert ce service.
+  const recommandesProposes = recommandeElectroniqueConfigure() && await servicePayantOuvert(supabase, "recommande_electronique");
   return (
     <div className="texte-lisible space-y-4">
       <div className="entete-page">
@@ -293,7 +296,7 @@ export default async function PageDocumentsLocataire(
           </section>}
       </div></> },
         ].sort((a, b) => Number(b.id === "documents-disponibles") - Number(a.id === "documents-disponibles"))} />
-      {personne && ((accord?.error || destinataire?.error) ? <p role="alert" className="err">Vos préférences de réception ne peuvent pas être chargées. Réessayez avant de les modifier.</p> : <ConsentementsDocuments key={adresseReception || "sans-email"} orgId={orgId} interlocuteur={qui} retraitSeulement={!adhesionActive} recommandesProposes={recommandeElectroniqueConfigure()} email={adresseReception} quittances={adresseAccordValide && accord?.data?.quittances_electroniques === true} recommandes={adresseAccordValide && accord?.data?.recommandes_electroniques === true} />)}
+      {personne && ((accord?.error || destinataire?.error) ? <p role="alert" className="err">Vos préférences de réception ne peuvent pas être chargées. Réessayez avant de les modifier.</p> : <ConsentementsDocuments key={adresseReception || "sans-email"} orgId={orgId} interlocuteur={qui} retraitSeulement={!adhesionActive} recommandesProposes={recommandesProposes} email={adresseReception} quittances={adresseAccordValide && accord?.data?.quittances_electroniques === true} recommandes={adresseAccordValide && accord?.data?.recommandes_electroniques === true} />)}
 
     </div>
   );

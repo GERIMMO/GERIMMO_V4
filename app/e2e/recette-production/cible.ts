@@ -1,8 +1,11 @@
 // LES GARDE-FOUS DE LA RECETTE DE PRODUCTION : où elle a le droit d'aller,
 // avec quels comptes, et ce qu'elle n'a jamais le droit de faire.
 //
-// Ce fichier ne dépend de rien (ni Playwright, ni le banc) : la configuration
+// Ce fichier ne dépend ni de Playwright ni du banc : la configuration
 // l'importe pour refuser une cible avant même de lancer un navigateur.
+
+import { estOrigineProductionAdmise, ORIGINES_PRODUCTION_ADMISES } from "@/lib/site";
+import { origineLocaleDeRecette } from "../../scripts/origines-production.mjs";
 
 /**
  * Les seules cibles admises : le site de production, ou un poste local (le
@@ -12,23 +15,14 @@
  */
 export function verifierCible(brute: string | undefined): string {
   if (!brute || !brute.trim()) {
-    throw new Error("RECETTE_URL est obligatoire (https://www.gerimmo.app, ou http://localhost:3000 pour le banc).");
+    throw new Error("RECETTE_URL est obligatoire.");
   }
-  let url: URL;
-  try {
-    url = new URL(brute.trim());
-  } catch {
-    throw new Error(`RECETTE_URL illisible : ${brute}`);
-  }
-  const production = url.protocol === "https:" && url.hostname === "www.gerimmo.app" && url.port === "";
-  const locale = url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
-  const sansChemin = (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash && !url.username;
-  if (!(production || locale) || !sansChemin) {
-    throw new Error(
-      `RECETTE_URL refusée (${brute}) : seules https://www.gerimmo.app, http://localhost[:port] et http://127.0.0.1[:port] sont admises.`,
-    );
-  }
-  return url.origin;
+  if (estOrigineProductionAdmise(brute)) return brute;
+  const locale = origineLocaleDeRecette(brute);
+  if (locale) return locale;
+  throw new Error(
+    `RECETTE_URL refusée. Origines admises : ${ORIGINES_PRODUCTION_ADMISES.join(", ")} pour la production, ou http://localhost[:port] et http://127.0.0.1[:port] pour le banc.`,
+  );
 }
 
 /** Libellés de boutons sur lesquels la recette ne clique JAMAIS. */

@@ -33,7 +33,7 @@ import {
 
 function rendre(etat: Record<string, unknown> = {}): string {
   mocks.etat = etat;
-  return renderToStaticMarkup(createElement(FormulaireInscription, { dureeEssai: "2 mois" }));
+  return renderToStaticMarkup(createElement(FormulaireInscription, {}));
 }
 const balise = (html: string, nom: string) => html.match(/<input\b[^>]*>/g)?.find((tag) => tag.includes(`name="${nom}"`));
 

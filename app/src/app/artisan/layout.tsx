@@ -19,6 +19,7 @@ import { AcceptationConditionsArtisans } from "./acceptation-conditions-artisans
 import { conditionsArtisansAAccepter } from "@/lib/conditions-acceptation-serveur";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
+import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
 import { MARQUE } from "@/lib/marque";
 
 // Un seul suffixe pour tout l'espace (audit du 13/10, DES-B-07) : les pages ne
@@ -79,7 +80,8 @@ export default async function LayoutArtisan({
   }
 
   // Interrupteur IA (22/11/2026) : lu une fois ici, offert aux composants de l'espace.
-  const etatDeLIA = await etatIA(supabase);
+  // Mission Thira, phase 2 : les aides par IA des espaces sont un service payant, fermé tant que le superviseur ne l'ouvre pas.
+  const etatDeLIA = await etatIA(supabase, process.env, { iaUtilisateurs: await iaUtilisateursPermise(supabase) });
 
   // Plan de conformité du 23/10 (R10) : dès que les conditions de l'espace artisan sont publiées
   // (CONDITIONS_ARTISANS_VERSION), le compte qui ne les a pas acceptées voit leur case à la place de la page demandée.

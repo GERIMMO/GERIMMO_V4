@@ -51,6 +51,20 @@ export const FICHIERS_EN_SERIE = [
   // Audit des gestes de la console (30/11) : son essai `actualiserDossiers` prend le verrou global de l'orchestration,
   // qui peut croiser tests/jour-de-paris-loyers.test.ts lancé en parallèle.
   "tests/audit-gestes-console-relais.test.ts",
+  // Services payants à l'acte (Thira, phase 2, 06/12) : retour et rejeu de 20261206200000 dans la transaction du fichier.
+  "tests/services-payants-base.test.ts",
+  // Garde-fous des e-mails et des fichiers (Thira, phase 3, 07/12) : retour et rejeu de 20261207100000 dans la
+  // transaction du fichier.
+  "tests/garde-fous-courriels-fichiers-base.test.ts",
+  // Bloc « Activité » de la console (Thira, phase 4, 07/12) : retour et rejeu de 20261207200000 dans la transaction du
+  // fichier.
+  "tests/activite-console-base.test.ts",
+  // Période de lancement gratuite (Thira, phase 5, 07/12) : retour et rejeu de 20261207300000 dans la transaction du
+  // fichier.
+  "tests/lancement-gratuit-base.test.ts",
+  // Journal sous le nom Thira, sans prix ni essai (07/12) : migration et retour de 20261207400000 rejoués dans la
+  // transaction du fichier.
+  "tests/journal-thira-base.test.ts",
   "tests/identite-prestataire-ademe-base.test.ts",
   // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
   "tests/diagnostic-numero-dpe-base.test.ts",

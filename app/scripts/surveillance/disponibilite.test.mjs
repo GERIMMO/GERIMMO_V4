@@ -21,6 +21,33 @@ test("contrôle uniquement quatre adresses publiques, sans secret ni écriture",
   assert.ok(appels.every(a => !("Authorization" in a.options.headers)));
 });
 
+test("la surveillance cible la nouvelle adresse et ne suit pas les renvois", async () => {
+  const appels = [];
+  const bilan = await verifierDisponibilite({
+    origine: "https://www.thirahome.fr",
+    attendre,
+    requete: async (url, options) => {
+      appels.push(url);
+      assert.equal(options.redirect, "error");
+      return url.endsWith("/api/sante") ? sante() : new Response("Page publique");
+    },
+  });
+  assert.equal(bilan.ok, true);
+  assert.deepEqual(appels, ["/", "/connexion", "/mentions-legales", "/api/sante"].map(chemin => `https://www.thirahome.fr${chemin}`));
+});
+
+test("une origine non admise arrête la surveillance sans ouvrir de connexion", async () => {
+  let appels = 0;
+  for (const origine of ["https://www.thirahome.fr.evil.test", "http://www.thirahome.fr", "https://www.thirahome.fr/", "https://www.thirahome.com"]) {
+    await assert.rejects(() => verifierDisponibilite({
+      origine,
+      attendre,
+      requete: async () => { appels++; return sante(); },
+    }));
+  }
+  assert.equal(appels, 0);
+});
+
 test("une panne transitoire est retentée sans masquer un échec durable", async () => {
   const appels = new Map();
   const bilan = await verifierDisponibilite({

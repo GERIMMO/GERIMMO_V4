@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { writeFile } from "node:fs/promises";
+import { estOrigineProductionAdmise, ORIGINE_PRODUCTION_HISTORIQUE } from "../origines-production.mjs";
 
-const ORIGINE = "https://www.gerimmo.app";
 const CHEMINS = ["/", "/connexion", "/mentions-legales", "/api/sante"];
 
 // Un seul petit objet public est lu. Aucun secret, session ni donnée métier.
@@ -26,7 +26,8 @@ async function lireSante(reponse) {
   }
 }
 
-export async function verifierDisponibilite({ requete = fetch, attendre = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+export async function verifierDisponibilite({ origine = ORIGINE_PRODUCTION_HISTORIQUE, requete = fetch, attendre = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  if (!estOrigineProductionAdmise(origine)) throw new Error("L’adresse de production est invalide.");
   const controles = [];
   for (const chemin of CHEMINS) {
     let resultat;
@@ -34,7 +35,7 @@ export async function verifierDisponibilite({ requete = fetch, attendre = ms => 
       const debut = Date.now();
       let reponse;
       try {
-        reponse = await requete(`${ORIGINE}${chemin}`, {
+        reponse = await requete(`${origine}${chemin}`, {
           method: "GET",
           redirect: "error",
           signal: AbortSignal.timeout(15_000),
@@ -62,7 +63,7 @@ export async function verifierDisponibilite({ requete = fetch, attendre = ms => 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const bilan = await verifierDisponibilite();
+  const bilan = await verifierDisponibilite({ origine: process.env.GERIMMO_PRODUCTION_ORIGIN || ORIGINE_PRODUCTION_HISTORIQUE });
   if (process.env.GERIMMO_BILAN_DISPONIBILITE) {
     await writeFile(process.env.GERIMMO_BILAN_DISPONIBILITE, JSON.stringify(bilan, null, 2) + "\n");
   }

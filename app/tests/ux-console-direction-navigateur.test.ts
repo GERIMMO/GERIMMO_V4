@@ -21,7 +21,7 @@ describe("Console dirigeant : navigation et suivi compréhensible",()=>{
     const nav=p.getByRole("navigation",{name:"Navigation de la supervision"});
     expect(await nav.locator("details").count()).toBe(5);
     for(const groupe of GROUPES_SUPERVISION){const d=nav.locator("details").filter({has:p.locator("summary").filter({hasText:groupe.libelle})});if(!await d.evaluate(e=>(e as HTMLDetailsElement).open))await d.locator("summary").click();for(const cle of groupe.cles){const r=RUBRIQUES.find(r=>r.cle===cle)!;expect(await d.locator(`a[href="${r.href}"]`).isVisible()).toBe(true);}}
-    expect(await nav.locator('a[href^="/admin"]').count()).toBe(17);
+    expect(await nav.locator('a[href^="/admin"]').count()).toBe(18);
     if(etat==="normal"){expect(await p.getByText("Aucun courriel bloqué dans les résultats consultés.",{exact:true}).isVisible()).toBe(true);}
     if(etat==="degrade"){
      expect(await p.getByText("2 courriels bloqués ou à vérifier dans les résultats consultés.",{exact:true}).isVisible()).toBe(true);

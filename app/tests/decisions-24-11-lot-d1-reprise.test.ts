@@ -113,7 +113,8 @@ describe("B1, B2 — l'état de la voie électronique, calculé côté serveur p
     expect(action).toContain('const mode = fermeture ? "indisponible" : modeSelonReglages(selection.code, org, fournisseur);');
     // La mise en page de l'espace calcule l'état avec le rôle réel et le donne aux écrans.
     const miseEnPage = lire("src/app/agence/[orgId]/layout.tsx");
-    expect(miseEnPage).toContain("voiesSignature({ org: orgId, role, lectureSeule: traverseeLectureSeule })");
+    // Mission Thira, phase 2 : l'interrupteur du superviseur entre dans le même calcul (fermé : « Disponible prochainement »).
+    expect(miseEnPage).toContain('voiesSignature({ org: orgId, role, lectureSeule: traverseeLectureSeule }, process.env, { signatureOuverte: await servicePayantOuvert(supabase, "signature_electronique") })');
     expect(miseEnPage).toContain("<FournisseurVoiesSignature voies={voiesDeSignature}>{children}</FournisseurVoiesSignature>");
   });
 
@@ -221,7 +222,7 @@ describe("B1, B2, M1 — chaque écran qui propose la signature, dans les quatre
     // La page passe bien cette consigne, et ne cite la signature électronique dans l'étape que si elle est ouverte.
     const page = lire("src/app/agence/[orgId]/baux/[bailId]/edl/[edlId]/page.tsx");
     expect(page).toContain('voiePapier="enregistrez la grille, puis déposez l’état des lieux signé par les parties."');
-    expect(page).toContain('voieElectronique("edl", orgId, role === "proprietaire_direct" && !traverseeLectureSeule) === "ouverte"');
+    expect(page).toContain('voieElectronique("edl", orgId, role === "proprietaire_direct" && !traverseeLectureSeule, process.env, await servicePayantOuvert(supabase, "signature_electronique")) === "ouverte"');
     expect(page).toMatch(/signatureElectroniqueOuverte\s*\? "Vérifiez le dossier, puis faites-le signer : signature électronique, ou sur papier avec dépôt de la preuve de signature\."\s*: "Vérifiez le dossier, préparez le PDF puis déposez la preuve de signature\."/);
   });
 
@@ -296,7 +297,8 @@ describe("B1, B2, M1 — chaque écran qui propose la signature, dans les quatre
     expect(lire(`${BAIL}/formulaires-bail.tsx`)).toContain('bouton="Déposer le bail signé"');
     expect(lire(`${BAIL}/edl/[edlId]/grille-edl.tsx`)).toContain("État des lieux signé par le bailleur (ou son mandataire) et le locataire");
     // Le modèle suivi (devis d'artisan) : la signature électronique n'est offerte qu'au propriétaire, service ouvert.
-    expect(lire("src/app/agence/[orgId]/incidents/volet-artisan.tsx")).toContain('{estProprietaire && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient');
+    // Mission Thira, phase 2 : et seulement si le superviseur a ouvert le service ; sinon, le bouton « Retenir » d'avant.
+    expect(lire("src/app/agence/[orgId]/incidents/volet-artisan.tsx")).toContain('{estProprietaire && signatureOuverte && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient');
   });
 });
 

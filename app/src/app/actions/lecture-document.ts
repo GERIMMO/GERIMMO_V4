@@ -4,6 +4,8 @@ import { estUuid } from "@/lib/identifiants";
 import { lireDocumentIA, type LectureDocument } from "@/lib/lecture-document-ia";
 import { IADesactivee, reserverAppelIAPrive } from "@/lib/plafond-ia";
 import { ErreurIA } from "@/lib/erreur-ia";
+import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
+import { REFUS_SERVICE_PAYANT } from "@/lib/services-payants";
 
 export async function proposerLectureDocument(orgId: string, demandeId: string | null, f: FormData): Promise<{ lecture?: LectureDocument; erreur?: string }> {
   if (!estUuid(orgId) || (demandeId !== null && !estUuid(demandeId))) return { erreur: "Accès refusé." };
@@ -13,6 +15,8 @@ export async function proposerLectureDocument(orgId: string, demandeId: string |
     const { data, error } = await supabase.rpc("mes_releves_consommation", { p_org: orgId });
     if (error || !(data ?? []).some((d: { demande_id: string; peut_repondre: boolean }) => d.demande_id === demandeId && d.peut_repondre)) return { erreur: "Cette demande de relevé n’est plus ouverte." };
   }
+  // Mission Thira, phase 2 : service payant pas encore ouvert par le superviseur. Refus avant toute lecture du fichier.
+  if (!(await iaUtilisateursPermise(supabase))) return { erreur: REFUS_SERVICE_PAYANT.ia_utilisateurs };
   const fichier = f.get("fichier");
   if (!(fichier instanceof File)) return { erreur: "Choisissez d’abord le fichier à lire." };
   try {

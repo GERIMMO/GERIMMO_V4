@@ -114,6 +114,12 @@
     "dynamic": "retourId"
   },
   {
+    "path": "/admin/activite",
+    "persona": "superadmin",
+    "label": "Activité",
+    "dynamic": ""
+  },
+  {
     "path": "/admin/sante",
     "persona": "superadmin",
     "label": "Santé et connexions",

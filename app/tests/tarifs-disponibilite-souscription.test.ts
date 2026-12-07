@@ -20,6 +20,10 @@ vi.mock("@/lib/reglage-souscription-serveur", () => ({ lireReglageSouscription: 
 vi.mock("@/lib/garde-souscription-serveur", () => ({ lireMotifIdentiteEditeur: banc.identite }));
 vi.mock("@/lib/stripe", () => ({ configurationStripe: () => ({ pret: true }) }));
 vi.mock("@/app/agence/[orgId]/abonnement/reprise-premier-bien", () => ({ reprendreEssaiPremierBien: vi.fn() }));
+// Pendant le lancement gratuit (décision du dirigeant du 07/12/2026 : « Oui, aligne le site »), /tarifs ne montre ni
+// grille ni abonnement. Ce fichier vérifie la page des prix telle qu'elle revient à la fin du lancement ; la page du
+// lancement est vérifiée par tests/site-lancement-gratuit.test.ts.
+vi.mock("@/lib/lancement", async (original) => ({ ...(await original<typeof import("@/lib/lancement")>()), LANCEMENT_GRATUIT: false }));
 
 beforeEach(() => {
   vi.stubEnv("GERIMMO_MODE", "commercial");

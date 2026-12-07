@@ -55,8 +55,11 @@ beforeEach(() => {
  * « concurrent hostile » : l'argument « vos données partent aux États-Unis » était trompeur, la réponse est en tête).
  * 06/12/2026 : relevées de nouveau ensemble après le changement de nom du service (Gerimmo devient Thira, mission du
  * dirigeant) ; date provisoire, à confirmer le jour de la mise en ligne.
+ * 07/12/2026 : relevées de nouveau ensemble après « La mesure de fréquentation du site » (compteur interne et Vercel Web
+ * Analytics, mission Thira, phase 4) ; même date provisoire. La ligne Vercel du tableau des prestataires est inchangée :
+ * elle figure aussi dans les conditions, versionnées.
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "7 décembre 2026", empreinte: "691a7b46725d13534d433c194e7403bca3fe0e65d621b08a3b93e1dbc0794908" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "7 décembre 2026", empreinte: "3c36f7c4452e430726231066118d13079bcb0eb855172da41583df62c71d6c8f" };
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));
@@ -264,13 +267,27 @@ describe("pages publiques (lot 4)", () => {
     }
   });
 
-  it("/tarifs : l'impayé (article 15) et la signature comprise, cautionnement et état des lieux gardés", () => {
-    const html = texte(renderToStaticMarkup(createElement(PageTarifs)));
-    expect(html).toContain("Si un prélèvement échoue, vous êtes prévenu le jour même.");
-    expect(html).toContain("la saisie reste ouverte quinze jours, puis le compte passe en lecture seule jusqu'au paiement");
-    expect(html).toContain("Rien n'est supprimé du fait de l'impayé (article 15 des conditions générales).");
-    for (const doc of ["du bail et de ses avenants", "acceptation des devis", "acte de cautionnement", "état des lieux"]) expect(html).toContain(doc);
-    expect(html).toContain("comprise dans l'abonnement et dans l'essai, sans supplément pour vous ni pour les signataires");
+  it("/tarifs : l'impayé (article 15) et la signature comprise, cautionnement et état des lieux gardés", async () => {
+    // Pendant le lancement gratuit (décision du dirigeant du 07/12/2026), /tarifs ne montre pas l'abonnement : on lit la
+    // page des prix telle qu'elle revient à la fin du lancement. La page du lancement : tests/site-lancement-gratuit.test.ts.
+    vi.resetModules();
+    vi.doMock("@/lib/lancement", async (original) => ({ ...(await original<typeof import("../src/lib/lancement")>()), LANCEMENT_GRATUIT: false }));
+    try {
+      const { default: PageTarifsApresLancement } = await import("../src/app/tarifs/page");
+      const html = texte(renderToStaticMarkup(createElement(PageTarifsApresLancement)));
+      expect(html).toContain("Si un prélèvement échoue, vous êtes prévenu le jour même.");
+      expect(html).toContain("la saisie reste ouverte quinze jours, puis le compte passe en lecture seule jusqu'au paiement");
+      expect(html).toContain("Rien n'est supprimé du fait de l'impayé (article 15 des conditions générales).");
+      for (const doc of ["du bail et de ses avenants", "acceptation des devis", "acte de cautionnement", "état des lieux"]) expect(html).toContain(doc);
+      expect(html).toContain("comprise dans l'abonnement et dans l'essai, sans supplément pour vous ni pour les signataires");
+    } finally {
+      vi.doUnmock("@/lib/lancement");
+      vi.resetModules();
+    }
+    // Pendant le lancement : la même règle de conservation que l'accueil, sans prix ni prélèvement.
+    const pendant = texte(renderToStaticMarkup(createElement(PageTarifs)));
+    expect(pendant).toContain("Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement");
+    expect(pendant).not.toContain("prélèvement");
   });
 
   it("« Mon abonnement » : lecture seule après la résiliation, signature dans ce qui est compris (abonnement-2026.tsx)", () => {

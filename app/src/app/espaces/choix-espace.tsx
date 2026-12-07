@@ -7,7 +7,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { AdresseOuverture } from "@/components/adresse-ouverture";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { dureeEssai } from "@/lib/tarifs";
+import { MENTION_LANCEMENT } from "@/lib/lancement";
 import { CASE_CONDITIONS_CLIENTS } from "@/lib/conditions-acceptation";
 import { estBailleurSociete } from "@/lib/qualite-bailleur";
 
@@ -62,7 +62,7 @@ export function ChoixEspace({
           <span className="min-w-0 flex-1">
             <span className="block font-medium">Je gère mes propres biens</span>
             <span className="block text-xs text-muted-foreground">
-              Pour les biens que vous gérez vous-même — espace et abonnement distincts de ceux de votre agence ; essai gratuit de {dureeEssai()}
+              Pour les biens que vous gérez vous-même — espace et abonnement distincts de ceux de votre agence ; {MENTION_LANCEMENT.toLowerCase()}
             </span>
           </span>
           {!ouvert && <span className="text-sm font-medium text-[var(--marque-sombre)]">Ouvrir →</span>}

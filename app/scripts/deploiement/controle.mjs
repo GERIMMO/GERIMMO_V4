@@ -1,5 +1,7 @@
 // This controller never builds, imports, or runs the candidate revision.
 // It receives immutable Vercel deployment IDs and verifies provider evidence.
+import { estOrigineProductionAdmise } from "../origines-production.mjs";
+
 export const SHA = /^[0-9a-f]{40}$/;
 const ID = /^dpl_[A-Za-z0-9]{8,80}$/;
 function exiger(condition, message) { if (!condition) throw new Error(message); }
@@ -9,8 +11,7 @@ export function optionsValides(o) {
   exiger(/^\d{1,20}$/.test(o.ciRunId), "La référence des tests est invalide.");
   exiger(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(o.repository), "Le dépôt n’est pas identifié.");
   exiger(/^prj_[A-Za-z0-9]{8,80}$/.test(o.projectId), "Le projet Vercel n’est pas configuré.");
-  const u = new URL(o.productionOrigin);
-  exiger(u.protocol === "https:" && !u.username && !u.password && !u.port && u.pathname === "/" && !u.search && !u.hash && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname), "L’adresse de production est invalide.");
+  exiger(estOrigineProductionAdmise(o.productionOrigin), "L’adresse de production est invalide.");
   exiger(typeof o.publish === "boolean" && typeof o.databaseCompatible === "boolean", "Le mode de publication est invalide.");
   exiger(o.forwardOnly === undefined || typeof o.forwardOnly === "boolean", "Stratégie de correction invalide.");
   if(o.forwardOnly){

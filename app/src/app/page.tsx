@@ -4,13 +4,15 @@ import { ArrowRight, ArrowUpRight, House, FileText, Wallet, Bell, KeyRound, Wren
 import { createClient } from "@/lib/supabase/server";
 import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { CartesOffresPubliques } from "@/components/cartes-offres-publiques";
+import { EncadreLancement } from "@/components/encadre-lancement";
 import { ImageJournal } from "@/components/image-journal";
 import { FormulaireDevisVitrine } from "./formulaire-devis-vitrine";
 import { DemandeRappel } from "@/components/demande-rappel";
 import { AncreAuChargement } from "@/components/ancre-au-chargement";
 import { ApercuTableauDeBord, ApercuQuittance } from "./apercus-produit";
 import { REGIME_TVA } from "@/lib/editeur";
-import { badgeEssai, dureeEssai, etiquetteTaxes, mentionTaxesPubliques } from "@/lib/tarifs";
+import { dureeEssai, etiquetteTaxes, mentionTaxesPubliques } from "@/lib/tarifs";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT, TEXTE_LANCEMENT, badgeOffre } from "@/lib/lancement";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { titreSansDoublon } from "@/lib/sujet-veille-marketing";
 import { TuileOutil, outilsPresentes } from "@/components/outils/icones-outils";
@@ -25,7 +27,7 @@ export const revalidate = 3600;
 export function generateMetadata() {
   return metadonneesPubliques({
     titre: `${MARQUE.nom} — Vos locations, l’esprit tranquille`,
-    description: `Vos biens, baux, loyers, documents et interventions réunis. La gestion locative pour propriétaires bailleurs et SCI, avec un espace locataire. Essai de ${dureeEssai()}, sans carte.`,
+    description: `Vos biens, baux, loyers, documents et interventions réunis. La gestion locative pour propriétaires bailleurs et SCI, avec un espace locataire. ${LANCEMENT_GRATUIT ? MENTION_LANCEMENT : `Essai de ${dureeEssai()}`}, sans carte.`,
     chemin: "/",
   });
 }
@@ -34,7 +36,10 @@ const avec = (e: string | null) => (e ? ` ${e}` : "");
 const faq = (duree: string): [string, string][] => [
   [
     `Combien coûte ${MARQUE.nom} pour un particulier ?`,
-    `Un abonnement pour les propriétaires et SCI : 5,99 € pour le premier bien, puis 1,99 € par bien jusqu’au septième. De 8 à 20 biens, le total est de 19,90 €${avec(TTC)} par mois. À partir du 21ᵉ, chaque bien ajoute 0,99 €. En annuel, dix mensualités sont prélevées en une fois. Essai gratuit de ${duree}, sans carte. Aucun abonnement ne démarre sans votre accord.`,
+    // Décision du dirigeant du 07/12/2026 (« Oui, aligne le site ») : pendant le lancement, son texte mot pour mot.
+    LANCEMENT_GRATUIT
+      ? TEXTE_LANCEMENT
+      : `Un abonnement pour les propriétaires et SCI : 5,99 € pour le premier bien, puis 1,99 € par bien jusqu’au septième. De 8 à 20 biens, le total est de 19,90 €${avec(TTC)} par mois. À partir du 21ᵉ, chaque bien ajoute 0,99 €. En annuel, dix mensualités sont prélevées en une fois. Essai gratuit de ${duree}, sans carte. Aucun abonnement ne démarre sans votre accord.`,
   ],
   [
     `${MARQUE.nom} lit-il mes comptes bancaires ?`,
@@ -46,7 +51,8 @@ const faq = (duree: string): [string, string][] => [
   ],
   [
     "Que se passe-t-il si j'arrête ?",
-    "La résiliation prend effet à la prochaine échéance : l'accès payé reste ouvert jusque-là. Ensuite, vos données restent consultables et exportables, en lecture seule. Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement, après deux avertissements par courriel ; certaines pièces suivent leur propre durée (page Confidentialité). Vous pouvez aussi demander la suppression après export. Aucun frais de sortie.",
+    // Pendant le lancement, il n'y a pas d'abonnement à résilier : la suite de la réponse est celle d'avant, inchangée.
+    `${LANCEMENT_GRATUIT ? "Pendant le lancement, il n'y a aucun abonnement à résilier : vous arrêtez quand vous voulez. Vos données restent consultables et exportables." : "La résiliation prend effet à la prochaine échéance : l'accès payé reste ouvert jusque-là. Ensuite, vos données restent consultables et exportables, en lecture seule."} Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement, après deux avertissements par courriel ; certaines pièces suivent leur propre durée (page Confidentialité). Vous pouvez aussi demander la suppression après export. Aucun frais de sortie.`,
   ],
   // Relecture du 23/10 (plan de conformité, lot 4) : la V1 réserve l'offre aux propriétaires qui gèrent eux-mêmes leurs
   // biens (conditions générales, articles 1 et 2) ; « le bien d'un proche » en sortait.
@@ -94,7 +100,7 @@ export default async function PageVitrine() {
                 <a href="#fonctionnalites" className="btn-secondaire">Découvrir {MARQUE.nom} <ArrowRight size={17} aria-hidden /></a>
               </div>
               <p className="public-chapo">Du premier bail au suivi des loyers, retrouvez vos biens, vos locataires et vos documents dans un espace simple et organisé.</p>
-              <Link href="/tarifs" className="public-essai"><span aria-hidden className="public-point" />{badgeEssai()}</Link>
+              <Link href="/tarifs" className="public-essai"><span aria-hidden className="public-point" />{badgeOffre()}</Link>
               <p className="public-note">Sans carte bancaire · Gestion locative partout en France</p>
             </div>
             <div className="public-hero-visuel">
@@ -167,11 +173,21 @@ export default async function PageVitrine() {
           </div>
         </section>
 
-        <section id="tarifs" className="public-section public-conteneur">
-          <div className="public-titre-section"><div><p className="eyebrow">Particuliers & SCI</p><h2>Un tarif à la taille<br />de votre patrimoine.</h2></div><p>Un abonnement, les mêmes fonctions de gestion pour tous. Le prix suit votre nombre de biens. Commencez par {duree} d’essai gratuit, sans carte bancaire.</p></div>
-          <CartesOffresPubliques />
-          <p className="public-note">{mentionTaxesPubliques(REGIME_TVA)} Travaux et interventions sur devis, facturés séparément.</p>
-        </section>
+        {/* Décision du dirigeant du 07/12/2026 (« Oui, aligne le site ») : pendant le lancement, ni prix ni essai ici, son
+            texte mot pour mot (lib/lancement.ts). La grille et le simulateur reviennent tels quels à la fin du lancement. */}
+        {LANCEMENT_GRATUIT ? (
+          <section id="tarifs" className="public-section public-conteneur">
+            <div className="public-titre-section"><div><p className="eyebrow">Particuliers & SCI</p><h2>Gratuit pendant<br />le lancement.</h2></div><EncadreLancement variante="public" /></div>
+            <div className="public-actions"><Link href="/inscription" className="btn-or">Créer mon compte <ArrowUpRight size={18} aria-hidden /></Link></div>
+            <p className="public-note">Travaux et interventions sur devis, facturés séparément.</p>
+          </section>
+        ) : (
+          <section id="tarifs" className="public-section public-conteneur">
+            <div className="public-titre-section"><div><p className="eyebrow">Particuliers & SCI</p><h2>Un tarif à la taille<br />de votre patrimoine.</h2></div><p>Un abonnement, les mêmes fonctions de gestion pour tous. Le prix suit votre nombre de biens. Commencez par {duree} d’essai gratuit, sans carte bancaire.</p></div>
+            <CartesOffresPubliques />
+            <p className="public-note">{mentionTaxesPubliques(REGIME_TVA)} Travaux et interventions sur devis, facturés séparément.</p>
+          </section>
+        )}
 
         {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal {MARQUE.nom}</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
 

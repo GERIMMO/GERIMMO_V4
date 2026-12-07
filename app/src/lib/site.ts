@@ -1,23 +1,20 @@
-// L'ADRESSE PUBLIQUE DU PRODUIT — une seule source, partout.
-//
-// POURQUOI CE FICHIER EXISTE (12/09). `gerimmo.app` était écrit EN DUR à trois
-// endroits : l'expéditeur des e-mails, le pied de page de tous les PDF générés,
-// et le lien de secours de la relance de paiement. Tant que le domaine n'était
-// pas branché, le produit IMPRIMAIT donc une adresse morte sur des baux, des
-// quittances et des rapports de gestion — des documents contractuels qui
-// partent chez des locataires et des propriétaires.
-//
-// Le domaine est acquis depuis le 12/09 ; la constante reste néanmoins une
-// mauvaise idée. Une adresse de déploiement change (sous-domaine, préproduction,
-// changement de marque), et trois constantes changent alors à trois rythmes
-// différents. Elles lisent désormais toutes la même variable.
-//
-// L'ORDRE DE PRÉFÉRENCE. `NEXT_PUBLIC_SITE_URL` d'abord : c'est la seule valeur
-// que quelqu'un a choisie. À défaut, l'adresse que Vercel se donne à lui-même,
-// qui est juste mais laide. À défaut encore, `null` — et l'appelant décide s'il
-// vaut mieux un lien mort ou pas de lien du tout. (Il vaut mieux pas de lien.)
+import { MARQUE } from "./marque";
 
-/** L'adresse complète, sans barre oblique finale. `null` si rien n'est posé. */
+// Adresse choisie pour la bascule et ancienne adresse, admise pendant la transition.
+// La copie pour les scripts Node est contrôlée par tests/adresse-du-site.test.ts.
+export const ORIGINE_PRODUCTION_HISTORIQUE = "https://www.gerimmo.app";
+export const ORIGINE_DEFINITIVE_SITE = `https://www.${MARQUE.domaine}`;
+export const ORIGINES_PRODUCTION_ADMISES = [ORIGINE_PRODUCTION_HISTORIQUE, ORIGINE_DEFINITIVE_SITE] as const;
+
+/** Garde de production : une origine complète, telle que configurée, sans normalisation. */
+export function estOrigineProductionAdmise(origine?: string | null): boolean {
+  return ORIGINES_PRODUCTION_ADMISES.some(admise => admise === origine);
+}
+
+/**
+ * L'adresse complète, sans barre oblique finale, suit la configuration du déploiement
+ * puis son adresse Vercel. Renvoie `null` si aucune adresse n'est configurée.
+ */
 export function adresseDuSite(): string | null {
   const explicite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicite) return explicite.replace(/\/+$/, "");
@@ -29,13 +26,13 @@ export function adresseDuSite(): string | null {
  * Le domaine seul, tel qu'on l'IMPRIME — sans protocole ni chemin.
  *
  * Le pied de page d'un bail n'est pas cliquable : « https:// » y est du bruit,
- * et « gerimmo.app » se recopie dans un navigateur. À défaut de configuration,
- * on rend la marque plutôt que rien : un document sans adresse du tout ne dit
+ * et le domaine se recopie dans un navigateur. À défaut de configuration,
+ * on rend le domaine définitif plutôt que rien : un document sans adresse du tout ne dit
  * plus d'où il vient.
  */
 export function domaineDuSite(): string {
   const adresse = adresseDuSite();
-  if (!adresse) return "gerimmo.app";
+  if (!adresse) return new URL(ORIGINE_DEFINITIVE_SITE).host;
   try {
     return new URL(adresse).host;
   } catch {

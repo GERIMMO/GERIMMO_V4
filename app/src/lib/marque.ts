@@ -8,9 +8,8 @@
 // techniques (formule « gerimmo », classes CSS, clés de stockage du navigateur) et le nom des fichiers d'images, que
 // des e-mails déjà envoyés référencent.
 //
-// L'ADRESSE DU SITE n'est pas ici : les liens et le pied de page des documents lisent `NEXT_PUBLIC_SITE_URL`
-// (lib/site.ts), l'adresse qui fonctionne réellement. `domaine` est le domaine que la marque AFFICHE ; il ne devient
-// l'adresse des liens qu'une fois branché et la variable du site changée (phase 6, sur accord du dirigeant).
+// L'adresse en service vient de `NEXT_PUBLIC_SITE_URL` (lib/site.ts), pour les liens et les PDF.
+// `domaine` définit l'adresse définitive de la marque. La configuration du site ne changera qu'à la bascule.
 export const MARQUE = {
   /** Le nom, tel qu'on l'écrit dans une phrase. */
   nom: "Thira",

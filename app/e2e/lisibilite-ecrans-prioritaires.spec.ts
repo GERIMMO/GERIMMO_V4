@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { join } from "node:path";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT } from "../src/lib/lancement";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -45,24 +46,28 @@ test("connexion : texte courant lisible et commandes de 44 pixels, aussi à 200 
 test("tarifs : les explications de prix et d’essai gardent le corps de 16 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tarifs");
-  await expect(page.getByRole("heading", { name: /L’abonnement Thira pour votre espace propriétaire/ })).toBeVisible();
+  // Pendant le lancement (décision du dirigeant du 07/12/2026), la page dit « Gratuit pendant le lancement. » et son
+  // texte, sans grille : on y contrôle ce qui reste (le texte, les boutons, les outils), avec les mêmes exigences.
+  await expect(page.getByRole("heading", { name: LANCEMENT_GRATUIT ? `${MENTION_LANCEMENT}.` : /L’abonnement Thira pour votre espace propriétaire/ })).toBeVisible();
   const explications = page.locator("main .public-page-intro p, main .offre-publique p:not(.offre-prix), main .public-note").filter({ visible: true });
-  await expect.poll(() => explications.count()).toBeGreaterThan(2);
+  await expect.poll(() => explications.count()).toBeGreaterThan(LANCEMENT_GRATUIT ? 0 : 2);
   for (const texte of await explications.all()) await expect(texte).toHaveCSS("font-size", "16px");
   const mentions = page.locator("main :is(.btn-or, .btn-secondaire, .offre-publique th, .outil-lien-carte span span, .offres-choix button)").filter({ visible: true });
-  expect(await mentions.count()).toBeGreaterThan(5);
+  expect(await mentions.count()).toBeGreaterThan(LANCEMENT_GRATUIT ? 2 : 5);
   for (const mention of await mentions.all()) await expect(mention).toHaveCSS("font-size", "16px");
   for (const largeur of [390, 768, 1440, 195]) {
     await page.setViewportSize({ width: largeur, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur + 1);
     // Deuxième relecture de la M7 : « Mensuel » et « Annuel » tiennent chacun sur une ligne, même à 195 px.
-    const lignesParBouton = await page.locator("main .offres-choix button").evaluateAll(boutons => boutons.map(bouton => {
-      const texte = new Range();
-      texte.selectNodeContents(bouton);
-      return new Set([...texte.getClientRects()].map(r => Math.round(r.top))).size;
-    }));
-    expect(lignesParBouton.length, `boutons de rythme à ${largeur} px`).toBeGreaterThan(0);
-    expect(lignesParBouton, `boutons de rythme à ${largeur} px`).toEqual(lignesParBouton.map(() => 1));
+    if (!LANCEMENT_GRATUIT) {
+      const lignesParBouton = await page.locator("main .offres-choix button").evaluateAll(boutons => boutons.map(bouton => {
+        const texte = new Range();
+        texte.selectNodeContents(bouton);
+        return new Set([...texte.getClientRects()].map(r => Math.round(r.top))).size;
+      }));
+      expect(lignesParBouton.length, `boutons de rythme à ${largeur} px`).toBeGreaterThan(0);
+      expect(lignesParBouton, `boutons de rythme à ${largeur} px`).toEqual(lignesParBouton.map(() => 1));
+    }
     if (largeur <= 390) {
       const boite = await page.locator(".public-menu-mobile summary").boundingBox();
       expect(boite?.width).toBeGreaterThanOrEqual(44);

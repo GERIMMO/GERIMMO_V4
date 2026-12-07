@@ -9414,3 +9414,7 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - Cinq tests existants simulaient la base sans le compteur ou sans le réglage de taille : leurs faux clients répondent
   maintenant comme la vraie base. Aucun contrôle retiré.
 - Rien de fusionné ni de publié ; migration non appliquée en production. Elle doit passer avant la mise en ligne.
+- Batterie complète sur la base locale fictive (1 233 fichiers, 18 020 tests verts) : elle a trouvé un vrai défaut,
+  corrigé. La file rendait les e-mails retenus dans un ordre quelconque, au lieu du plus ancien au plus récent.
+  Deux tests de retour arrière échouaient seulement parce qu'ils avaient tourné sur la mauvaise base locale ; sur la
+  base « historique » prévue pour eux, comme sur GitHub : verts (48 tests). Types et style verts.

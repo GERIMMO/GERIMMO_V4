@@ -201,12 +201,16 @@ begin
      order by a.cree_le, a.courrier_id
      limit 10
      for update skip locked
+  ),
+  reserves as (
+    update public.courriels_plafond_attente a
+       set reprendre_apres = now() + interval '2 minutes'
+      from candidats c
+     where a.courrier_id = c.courrier_id
+    returning a.courrier_id, a.organization_id, a.charge_chiffree, a.expire_le, a.cree_le
   )
-  update public.courriels_plafond_attente a
-     set reprendre_apres = now() + interval '2 minutes'
-    from candidats c
-   where a.courrier_id = c.courrier_id
-  returning a.courrier_id, a.organization_id, a.charge_chiffree, a.expire_le;
+  -- Un UPDATE … RETURNING ne garde pas l'ordre des candidats : l'ordre « du plus ancien » est rétabli ici.
+  select r.courrier_id, r.organization_id, r.charge_chiffree, r.expire_le from reserves r order by r.cree_le, r.courrier_id;
 end;
 $$;
 comment on function public.courriels_plafond_a_reprendre() is

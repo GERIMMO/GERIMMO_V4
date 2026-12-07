@@ -59,7 +59,9 @@ function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: 
     { titre: "Actifs ce mois-ci", valeur: a.actifsMois.toLocaleString("fr-FR"), accent: "",
       detail: "espaces avec un loyer enregistré ou une quittance émise depuis le 1er du mois" },
     { titre: "Taux de retour", valeur: taux === null ? "—" : `${taux} %`, accent: "",
-      detail: taux === null ? "pas encore mesurable : aucun espace créé il y a plus de deux jours" : `${a.retour.revenus} espace${a.retour.revenus > 1 ? "s" : ""} revenu${a.retour.revenus > 1 ? "s" : ""} sur ${a.retour.eligibles}` },
+      detail: taux === null
+        ? "pas encore mesurable : aucun espace actif le mois dernier"
+        : `${a.retour.revenus} sur ${a.retour.eligibles} espace${a.retour.eligibles > 1 ? "s" : ""} actif${a.retour.eligibles > 1 ? "s" : ""} le mois dernier, encore actif${a.retour.revenus > 1 ? "s" : ""} ce mois-ci` },
     { titre: "Pages vues", valeur: a.pages.trenteJours.toLocaleString("fr-FR"), accent: "",
       detail: `sur 30 jours · ${a.pages.septJours.toLocaleString("fr-FR")} sur 7 jours · ${a.pages.aujourdhui.toLocaleString("fr-FR")} aujourd’hui` },
     { titre: "E-mails ce mois-ci", valeur: `${a.courriels.mois.toLocaleString("fr-FR")} / ${LIMITE_GRATUITE_COURRIELS.mois.toLocaleString("fr-FR")}`,
@@ -164,7 +166,7 @@ function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: 
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li><b>Inscriptions</b> : les espaces créés (un propriétaire ou une agence). Les locataires, garants et artisans invités ne sont pas des inscriptions.</li>
           <li><b>Actifs ce mois-ci</b> : les espaces qui ont enregistré au moins un loyer ou émis au moins une quittance depuis le 1er du mois (heure de Paris).</li>
-          <li><b>Taux de retour</b> : parmi les espaces créés il y a plus de deux jours, la part dont un membre s’est reconnecté un autre jour que celui de l’inscription. Une session dure au plus 12 heures : revenir un autre jour demande une nouvelle connexion.</li>
+          <li><b>Taux de retour</b> : la part des espaces actifs le mois précédent qui le sont encore ce mois-ci (même règle que « Actifs ce mois-ci »). Le mois en cours n’étant pas fini, le taux peut encore monter jusqu’à son dernier jour.</li>
           <li><b>Pages vues</b> : les pages du site public (accueil, tarifs, inscription, journal…), comptées par jour. Les écrans des espaces ne sont jamais comptés.</li>
           <li><b>E-mails</b> : les e-mails acceptés par le service d’envoi depuis le 1er du mois et depuis minuit, en temps universel comme le service. Les e-mails de connexion envoyés par le service d’authentification n’y figurent pas. Limites de l’offre gratuite relevées le {LIMITE_GRATUITE_COURRIELS.relevee_le} : {LIMITE_GRATUITE_COURRIELS.mois.toLocaleString("fr-FR")} par mois, {LIMITE_GRATUITE_COURRIELS.jour} par jour.</li>
           <li><b>Comptes de test</b> : un espace dont tous les titulaires sont marqués « test » est retiré des chiffres. Les e-mails, eux, comptent toujours : ils sont réellement partis.</li>

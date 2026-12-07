@@ -24,7 +24,8 @@ test.describe('Tour du matin de la supervision',()=>{
  });
  test('le menu complet est accessible sur ordinateur sans ouvrir le bouton mobile',async({page})=>{
   await page.setViewportSize({width:1440,height:960});await page.goto('/admin/brief');
-  // Les cinq catégories conservent les dix-sept destinations, accessibles en dépliant chaque groupe.
+  // Les cinq catégories conservent les dix-huit destinations (dont « Activité », mission Thira, phase 4, 07/12),
+  // accessibles en dépliant chaque groupe.
   const menu=page.getByRole('navigation',{name:'Navigation de la supervision'});
   await expect(menu.locator('summary')).toHaveCount(5);
   for (const groupe of await menu.locator('details').all()) {
@@ -33,7 +34,8 @@ test.describe('Tour du matin de la supervision',()=>{
   for(const r of ['Vue d’ensemble','Décisions à prendre','Équipes et comptes rendus','Utilisateurs','Activité et dossiers','Réseau d’artisans','Assistance clients','Abonnements et finances','Marketing et contenus','Développement commercial','Automatismes et consignes','Vacances et relais','Améliorations du produit','Santé et connexions','Sécurité et conformité','Historique et sauvegardes','Paramètres généraux'])
    await expect(menu.getByRole('link',{name:new RegExp('^'+r)})).toBeVisible();
   await expect(menu.getByRole('link',{name:'Vue d’ensemble',exact:true})).toHaveAttribute('aria-current','page');
-  await expect(menu.getByRole('link')).toHaveCount(17);
+  await expect(menu.getByRole('link',{name:'Activité',exact:true})).toHaveAttribute('href','/admin/activite');
+  await expect(menu.getByRole('link')).toHaveCount(18);
  });
  test('la santé conduit directement au résultat des traitements',async({page})=>{
   await page.goto('/admin/sante#taches');

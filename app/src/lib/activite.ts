@@ -144,7 +144,10 @@ export function lireActivite(brut: unknown): Activite | null {
   };
 }
 
-/** Le taux de retour en pourcentage entier, ou null s'il n'y a encore aucun espace assez ancien pour le mesurer. */
+/**
+ * Le taux de retour en pourcentage entier : parmi les espaces actifs le mois précédent, la part encore active ce mois-ci
+ * (définition de la mission Thira). `null` quand aucun espace n'était actif le mois précédent.
+ */
 export function tauxDeRetour(r: Activite["retour"]): number | null {
   return r.eligibles > 0 ? Math.round((100 * r.revenus) / r.eligibles) : null;
 }

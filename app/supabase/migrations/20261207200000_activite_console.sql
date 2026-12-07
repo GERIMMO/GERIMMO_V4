@@ -18,9 +18,10 @@
 -- DÉFINITIONS (affichées aussi dans la console).
 --   - Inscription : un espace propriétaire ou agence créé (date de création de l'espace).
 --   - Espace actif du mois : au moins un loyer enregistré ou une quittance émise depuis le 1er du mois (heure de Paris).
---   - Retour : parmi les espaces créés il y a au moins deux jours, la part dont un membre s'est reconnecté un autre jour
---     que celui de la création. Une session dure au plus douze heures (lib/session-policy.ts) : revenir un autre jour
---     passe forcément par une nouvelle connexion, dont la date est gardée par le service de connexion.
+--   - Retour (définition de la mission, mot pour mot) : « part des bailleurs actifs le mois précédent qui le sont encore
+--     ce mois-ci ». Actif = la même règle que « espace actif du mois », appliquée au mois précédent puis au mois en
+--     cours (heure de Paris) ; les espaces des propriétaires et des agences, comme pour « actifs ». Le mois en cours
+--     n'étant pas fini, le taux monte jusqu'à son dernier jour.
 --   - Espace de test : un espace dont TOUS les titulaires (propriétaire, responsable d'agence) sont marqués « test ».
 --     Les comptes de supervision ne sont jamais comptés.
 --   - E-mails : ceux que l'application a remis au service d'envoi (journal des e-mails, état accepté ou livré), depuis
@@ -109,6 +110,7 @@ returns jsonb language plpgsql stable security definer set search_path = '' as $
 declare
   v_aujourdhui date := (now() at time zone 'Europe/Paris')::date;
   v_mois_paris timestamptz := date_trunc('month', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris';
+  v_mois_precedent_paris timestamptz := (date_trunc('month', now() at time zone 'Europe/Paris') - interval '1 month') at time zone 'Europe/Paris';
   v_mois_utc timestamptz := date_trunc('month', now() at time zone 'UTC') at time zone 'UTC';
   v_jour_utc timestamptz := date_trunc('day', now() at time zone 'UTC') at time zone 'UTC';
   v jsonb;
@@ -135,16 +137,17 @@ begin
                 and not exists (select 1 from titulaires t where t.organization_id = o.id
                                  and t.account_id not in (select account_id from marques)))
   ),
-  retours as (
+  -- Actif sur un mois : au moins un loyer enregistré ou une quittance émise dans ce mois (heure de Paris).
+  activite as (
     select e.id,
-           exists (select 1 from public.memberships m join auth.users u on u.id = m.account_id
-                    where m.organization_id = e.id and m.status = 'active'
-                      and m.role in ('admin_agence', 'agent', 'proprietaire_direct')
-                      and m.account_id not in (select account_id from marques)
-                      and u.last_sign_in_at is not null
-                      and (u.last_sign_in_at at time zone 'Europe/Paris')::date > e.cree_jour) as revenu
+           exists (select 1 from public.encaissements x where x.organization_id = e.id and x.created_at >= v_mois_paris)
+             or exists (select 1 from public.quittances q where q.organization_id = e.id and q.est_quittance
+                         and q.created_at >= v_mois_paris) as actif_mois,
+           exists (select 1 from public.encaissements x where x.organization_id = e.id
+                     and x.created_at >= v_mois_precedent_paris and x.created_at < v_mois_paris)
+             or exists (select 1 from public.quittances q where q.organization_id = e.id and q.est_quittance
+                         and q.created_at >= v_mois_precedent_paris and q.created_at < v_mois_paris) as actif_mois_precedent
       from espaces e
-     where e.cree_jour <= v_aujourdhui - 2
   ),
   comptes as (
     select a.id, a.email, a.created_at, u.last_sign_in_at,
@@ -170,10 +173,11 @@ begin
         'trente_jours', count(*) filter (where e.created_at >= now() - interval '30 days'),
         'proprietaires', count(*) filter (where e.type = 'proprietaire_direct'),
         'agences', count(*) filter (where e.type = 'agence')) from espaces e),
-    'actifs_mois', (select count(*) from espaces e
-        where exists (select 1 from public.encaissements x where x.organization_id = e.id and x.created_at >= v_mois_paris)
-           or exists (select 1 from public.quittances q where q.organization_id = e.id and q.est_quittance and q.created_at >= v_mois_paris)),
-    'retour', (select jsonb_build_object('eligibles', count(*), 'revenus', count(*) filter (where r.revenu)) from retours r),
+    'actifs_mois', (select count(*) from activite a where a.actif_mois),
+    -- Retour : parmi les espaces actifs le mois précédent (« eligibles »), ceux qui le sont encore ce mois-ci (« revenus »).
+    'retour', (select jsonb_build_object('eligibles', count(*) filter (where a.actif_mois_precedent),
+                                         'revenus', count(*) filter (where a.actif_mois_precedent and a.actif_mois))
+                 from activite a),
     'pages', jsonb_build_object(
         'aujourdhui', coalesce((select sum(p.vues) from public.visites_pages p where p.jour = v_aujourdhui), 0),
         'sept_jours', coalesce((select sum(p.vues) from public.visites_pages p where p.jour > v_aujourdhui - 7), 0),

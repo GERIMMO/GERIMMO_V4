@@ -16,10 +16,16 @@ import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { verifierBaseDeTest } from "./garde-base";
 import { MESSAGE_ECRITURE_FERMEE } from "@/lib/artisan-prive-exclusion";
+import { MARQUE } from "@/lib/marque";
+import { messageErreurPrive } from "@/lib/artisan-prive-erreurs";
 import { MESSAGE_NUMERO_FACTURE_UTILISE } from "@/lib/artisan-prive-facture";
 
 const url = process.env.SUPABASE_DB_URL;
 verifierBaseDeTest(url);
+
+// La base écrit encore l'ancien nom de la marque (fonction SQL antérieure au passage à Thira, 06/12/2026) ; l'écran le
+// remplace par le nom actuel (messageErreurPrive). Le texte attendu de la base est donc celui de l'écran, à ce nom près.
+const enBase = (texte: string) => texte.replaceAll(MARQUE.nom, "Gerimmo");
 
 const jour = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 const validite = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
@@ -193,18 +199,18 @@ describe.skipIf(!url)("Clients externes — numéro de facture unique (D24-B) et
       ).rejects.toThrow(/artisan_factures_externes_numero_normalise_key/);
     });
 
-    it("refuse le numéro d'une facture que Thira a déjà reçue de ce même artisan", async () => {
+    it("refuse le numéro d'une facture que Gerimmo a déjà reçue de ce même artisan", async () => {
       await db.query("reset role");
       // Ligne minimale : les clés étrangères (agence, intervention, document) ne sont pas l'objet du test.
       await db.query("set local session_replication_role = replica");
       await db.query(
-        "insert into public.intervention_factures(organization_id,intervention_id,artisan_id,numero,montant_ttc_cents,document_id) values($1,$2,$3,'F-THIRA-2026-001',12000,$4)",
+        "insert into public.intervention_factures(organization_id,intervention_id,artisan_id,numero,montant_ttc_cents,document_id) values($1,$2,$3,'F-GERIMMO-2026-001',12000,$4)",
         [randomUUID(), randomUUID(), artisan, randomUUID()]
       );
       await db.query("set local session_replication_role = origin");
       await identite(uid);
       await expect(essai(() => facture("f-gerimmo-2026-001"))).rejects.toThrow(MESSAGE_NUMERO_FACTURE_UTILISE);
-      await facture("F-THIRA-2026-002");
+      await facture("F-GERIMMO-2026-002");
     });
 
     it("le numéro d'une autre fiche artisan ne bloque pas", async () => {
@@ -248,14 +254,14 @@ describe.skipIf(!url)("Clients externes — numéro de facture unique (D24-B) et
       await statut(artisan, cas === "refuse" ? "refuse" : "valide", cas === "liste_noire");
       const avant = await compter();
       for (const [nom, agir] of ACTIONS_COUPEES) {
-        await expect(essai(agir), nom).rejects.toThrow(MESSAGE_ECRITURE_FERMEE[cas]);
+        await expect(essai(agir), nom).rejects.toThrow(enBase(MESSAGE_ECRITURE_FERMEE[cas]));
       }
       expect(await compter()).toEqual(avant);
     });
 
     it("refusé ET sur liste noire : le message de la liste noire (la plus lourde) s'applique", async () => {
       await statut(artisan, "refuse", true);
-      await expect(essai(() => ecrire("client", { nom: "X", type: "particulier", adresse: "A" }, undefined, 0))).rejects.toThrow(MESSAGE_ECRITURE_FERMEE.liste_noire);
+      await expect(essai(() => ecrire("client", { nom: "X", type: "particulier", adresse: "A" }, undefined, 0))).rejects.toThrow(enBase(MESSAGE_ECRITURE_FERMEE.liste_noire));
     });
 
     it("la lecture et l'export restent ouverts, et disent pourquoi la saisie est fermée", async () => {
@@ -292,7 +298,7 @@ describe.skipIf(!url)("Clients externes — numéro de facture unique (D24-B) et
       const donnees = { nom: "Client rejoué", type: "particulier", adresse: "6 rue fictive" };
       await ecrire("client", donnees, undefined, 0, cle);
       await statut(artisan, "refuse");
-      await expect(essai(() => ecrire("client", donnees, undefined, 0, cle))).rejects.toThrow(MESSAGE_ECRITURE_FERMEE.refuse);
+      await expect(essai(() => ecrire("client", donnees, undefined, 0, cle))).rejects.toThrow(enBase(MESSAGE_ECRITURE_FERMEE.refuse));
     });
 
     it("l'exclusion d'un artisan ne touche pas un autre artisan", async () => {
@@ -323,6 +329,16 @@ describe.skipIf(!url)("Clients externes — numéro de facture unique (D24-B) et
       expect(MESSAGE_ECRITURE_FERMEE.refuse).toMatch(/inscription a été refusée/);
       expect(MESSAGE_ECRITURE_FERMEE.liste_noire).toMatch(/retiré du réseau/);
       for (const m of Object.values(MESSAGE_ECRITURE_FERMEE)) expect(m).toMatch(/consultables/);
+    });
+
+    it.each(["refuse", "liste_noire"] as const)("%s : l'erreur réelle de la base, traduite pour l'écran, donne exactement le texte affiché, au nom de la marque actuelle", async (cas) => {
+      await statut(artisan, cas === "refuse" ? "refuse" : "valide", cas === "liste_noire");
+      const erreur = await essai(() => ecrire("client", { nom: "X", type: "particulier", adresse: "A" }, undefined, 0)).then(() => null, (e: Error) => e);
+      expect(erreur).toBeInstanceOf(Error);
+      const affiche = messageErreurPrive("client", erreur!.message);
+      expect(affiche).toBe(MESSAGE_ECRITURE_FERMEE[cas]);
+      expect(affiche).toContain(MARQUE.nom);
+      expect(affiche).not.toMatch(/Gerimmo/);
     });
   });
 });

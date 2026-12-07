@@ -5,6 +5,9 @@ import { MARQUE } from "./marque";
 //
 // La base (migration 20261014311000) refuse l'écriture et rend ces mêmes textes ; l'écran et l'action serveur les
 // reprennent d'ici. Une seule rédaction : tests/artisan-externe-numero-et-exclusion.test.ts compare les deux.
+// Passage à Thira (06/12/2026) : la base écrit encore l'ancien nom (« par Gerimmo »), les migrations additives ne
+// réécrivant pas ses fonctions ; messageErreurPrive (lib/artisan-prive-erreurs.ts) le remplace par le nom actuel, si bien
+// que l'artisan lit exactement le texte ci-dessous. Le test le vérifie sur l'erreur réelle de la base.
 
 /** Pourquoi la saisie est fermée : `null` quand l'artisan peut écrire. La liste noire l'emporte sur le refus. */
 export type ExclusionArtisan = "refuse" | "liste_noire";

@@ -5,11 +5,23 @@
  */
 import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.client }));
-import { proxy } from "../src/proxy";
+import { config, proxy } from "../src/proxy";
+
+describe("Routage des ressources Web Analytics", () => {
+  it.each(["script.js", "view", "event"])("laisse /_vercel/insights/%s à Vercel", (ressource) => {
+    expect(unstable_doesMiddlewareMatch({ config, url: `/_vercel/insights/${ressource}` })).toBe(false);
+  });
+
+  it.each(["/admin", "/agence/123", "/_vercel/insights-autre/script.js", "/_vercel/flags/script.js"])(
+    "conserve le passage de %s par le proxy",
+    (url) => expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true),
+  );
+});
 
 const dossiers = (rel: string) =>
   readdirSync(new URL(rel, import.meta.url), { withFileTypes: true })

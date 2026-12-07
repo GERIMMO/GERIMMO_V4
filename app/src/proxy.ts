@@ -467,7 +467,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tout sauf les ressources statiques
-    "/((?!_next/static|_next/image|pdfjs/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Les ressources statiques et les routes Web Analytics sont servies sans passer par le proxy de session.
+    "/((?!_next/static|_next/image|pdfjs/|favicon.ico|_vercel/insights/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

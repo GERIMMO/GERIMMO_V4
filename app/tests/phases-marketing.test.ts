@@ -1,7 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PHASES, phaseValide, prochainAngle, rendezVousEditorial } from "@/lib/phases-marketing";
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("programmation marketing", () => {
+  it.each(["www.gerimmo.app", "www.thirahome.fr"])("les nouvelles propositions suivent le domaine configuré %s", domaine => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", `https://${domaine}`);
+    expect(prochainAngle("preparation", new Set())?.action).toContain(domaine);
+    expect(prochainAngle("commercial", new Set())?.action).toContain(`${domaine}/inscription`);
+    expect(rendezVousEditorial("lancement", "2026-12-15", new Set())?.action).toContain(`${domaine}/inscription`);
+  });
+
   it("propose un nouveau sujet de lancement puis poursuit avec des points pratiques renouvelés chaque mois", () => {
     const titres = new Set<string>();
     for (let i = 0; i < 5; i++) {

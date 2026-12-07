@@ -10,20 +10,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from 'pg';
 import { createClient } from '@supabase/supabase-js';
+import { estOrigineProductionAdmise, origineLocaleDeRecette } from './origines-production.mjs';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const action = process.argv[2];
 const suffixe = process.env.RECETTE_SUFFIXE;
 const fixes = process.env.RECETTE_COMPTES_FIXES === '1';
 const SUFFIXE_FIXE = 'r20261017000000-1';
-const cibleUrl = new URL(process.env.RECETTE_URL ?? 'http://cible-absente.invalid');
+const cible = process.env.RECETTE_URL;
 const local = ['127.0.0.1','localhost'].includes(process.env.PGHOST ?? '')
   && /^gerimmo_ci_[a-z_]+$/.test(process.env.PGDATABASE ?? '')
-  && cibleUrl.protocol === 'http:' && ['127.0.0.1','localhost'].includes(cibleUrl.hostname)
-  && cibleUrl.pathname === '/' && !cibleUrl.search && !cibleUrl.hash && !cibleUrl.username && !cibleUrl.password;
+  && origineLocaleDeRecette(cible) !== null;
 const production = process.env.PGHOST === 'aws-0-eu-west-3.pooler.supabase.com'
   && process.env.PGUSER === 'postgres.rddlxunppddzpsaatdaz' && process.env.PGDATABASE === 'postgres'
-  && process.env.PGPASSWORD && process.env.RECETTE_URL === 'https://www.gerimmo.app'
+  && process.env.PGPASSWORD && estOrigineProductionAdmise(cible)
   && process.env.GITHUB_WORKFLOW === 'Recette de production avec nettoyage' && process.env.GITHUB_REF === 'refs/heads/main';
 if (!['preparer', 'purger'].includes(action) || !/^r[0-9]{6,20}-[0-9]{1,5}$/.test(suffixe ?? '') || !(local || production)
   || (fixes !== (suffixe === SUFFIXE_FIXE)) || (process.env.RECETTE_COMPTES_FIXES && !fixes)) {

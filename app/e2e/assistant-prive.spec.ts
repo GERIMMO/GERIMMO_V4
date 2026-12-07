@@ -41,7 +41,11 @@ for (const profil of [
     const aide = page.locator("[data-assistant-remplace]");
     await expect(aide).toHaveCount(1);
     await expect(aide).toBeVisible();
-    await expect(aide.getByText("Une question sur vos démarches ?", { exact: true })).toBeVisible();
+    // Mission Thira, phase 2 (07/12/2026) : l'assistant est un service payant fermé à la livraison. Fermé, il est annoncé
+    // « Demander à Thira · Disponible prochainement », sans champ ni bouton ; l'aide écrite reste offerte.
+    await expect(aide).toHaveAttribute("data-assistant-bientot");
+    await expect(aide.getByText("Demander à Thira", { exact: true })).toBeVisible();
+    await expect(aide.locator("[data-bientot]")).toBeVisible();
     // Ni assistant, ni champ de question, ni bouton d'envoi : rien ne part, rien ne reste sans réponse.
     await expect(page.locator("details").filter({ has: page.locator("summary").filter({ hasText: "Demander à Thira" }) })).toHaveCount(0);
     await expect(page.getByLabel("Votre question", { exact: true })).toHaveCount(0);

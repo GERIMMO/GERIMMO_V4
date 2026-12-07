@@ -423,3 +423,11 @@ mot pour mot :
   journal concernés, sans modifier la base. Les conditions générales (clause « période de lancement », promesse
   « avantage à vie ») restent au juriste. Livré en petite PR à part, après la #421 ; ni fusion ni publication sans
   « Fusionne » et « Publie ».
+- **Journal sous le nom Thira, sans prix ni essai, 07/12**, texte reçu mot pour mot : « fais la modif de l'aricle sur le
+  journal, enlève ces conditions et tout ce qui parle de tarif pour l'instant, il faut travailler pour changer tout les
+  mot gerimmo par thirahome ». À la question de Claude « par quoi remplacer « Gerimmo » ? », réponse choisie :
+  « Thira (Recommandé) » — le nom « Thira » comme sur le site et le logo, les liens en www.thirahome.fr. Décisions
+  prudentes de Claude, non couvertes par le message : les adresses des articles (`slug`) ne changent pas, pour ne pas
+  casser les liens déjà partagés ; les articles refusés ou archivés et les messages déjà parus sur Facebook ne sont pas
+  touchés ; les textes d'origine sont gardés en base pour le retour arrière. Livré par la migration `20261207400000`
+  dans la PR #422 : elle ne s'applique qu'avec la publication de Thira (« Fusionne », puis « Publie »).

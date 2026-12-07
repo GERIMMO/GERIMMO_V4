@@ -62,6 +62,9 @@ export const FICHIERS_EN_SERIE = [
   // Période de lancement gratuite (Thira, phase 5, 07/12) : retour et rejeu de 20261207300000 dans la transaction du
   // fichier.
   "tests/lancement-gratuit-base.test.ts",
+  // Journal sous le nom Thira, sans prix ni essai (07/12) : migration et retour de 20261207400000 rejoués dans la
+  // transaction du fichier.
+  "tests/journal-thira-base.test.ts",
   "tests/identite-prestataire-ademe-base.test.ts",
   // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
   "tests/diagnostic-numero-dpe-base.test.ts",

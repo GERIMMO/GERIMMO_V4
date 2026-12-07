@@ -9500,3 +9500,16 @@ prix, le simulateur et l'essai de deux mois restent dans le code et reviennent t
 à `false`. Aucune migration, aucune donnée modifiée. Un article publié du journal parle encore d'« essai gratuit sans
 carte bancaire » (« Gerimmo est lancé : gérez votre premier logement », 14/11/2026) : signalé au dirigeant, non modifié.
 Les conditions générales restent au juriste.
+
+## [2026-12-07] feature | Thira : le journal parle de Thira, sans prix ni essai (migration préparée)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : retirer du journal l'essai et tout ce qui parle de tarif,
+et remplacer « Gerimmo » par « Thira » (liens en www.thirahome.fr). Migration additive `20261207400000_journal_thira`
+(PR #422) : copie des textes d'origine dans deux tables fermées, réécriture de l'article du lancement (14/11) et de
+l'article programmé « Vous suivez encore vos loyers dans un tableur ? » sans essai ni carte bancaire, puis
+« Gerimmo » → « Thira » et gerimmo.app → thirahome.fr dans les articles visibles ou à paraître et dans les plans des
+sujets. Adresses des articles inchangées ; refusés, archivés et messages Facebook déjà parus inchangés. Un texte
+modifié perd sa validation, rien n'est rediffusé. Retour arrière prêt. Vérifié sur base fictive
+(`app/tests/journal-thira-base.test.ts`). Non appliquée en production : elle part avec la publication de Thira, le site
+en ligne s'appelant encore Gerimmo. Le message Facebook du 14/11 (« essai gratuit ») est à corriger par le dirigeant
+sur Facebook.

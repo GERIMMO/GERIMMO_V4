@@ -189,7 +189,11 @@ describe("le site mène à la page", () => {
   });
 
   it("/tarifs : un article « Agences de gestion » après « Ce qui n'est pas dans l'abonnement », deux puces, le lien", () => {
-    const tarifs = lire("src/app/tarifs/page.tsx");
+    // Depuis le lancement gratuit (décision du dirigeant du 07/12/2026), le fichier porte deux pages : celle des prix
+    // (lue ici, telle qu'elle revient à la fin du lancement) et celle du lancement, qui garde le même article.
+    const fichier = lire("src/app/tarifs/page.tsx");
+    const tarifs = fichier.slice(fichier.indexOf("function PageTarifsAbonnement"));
+    const lancement = fichier.slice(fichier.indexOf("function PageTarifsLancement"), fichier.indexOf("function PageTarifsAbonnement"));
     const horsAbonnement = tarifs.indexOf("titre=\"Ce qui n'est pas dans l'abonnement\"");
     const agences = tarifs.indexOf('titre="Agences de gestion"');
     expect(horsAbonnement).toBeGreaterThan(0);
@@ -200,6 +204,7 @@ describe("le site mène à la page", () => {
     // L'antécédent est dans la phrase (« l'ouverture de l'offre aux agences »), pas dans la puce précédente.
     expect(article).toMatch(apostrophe("Pour être prévenu de l'ouverture de l'offre aux agences, "));
     expect(sansCommentaires(article)).not.toMatch(/€|\b20[2-9][0-9]\b/);
+    expect(/<Article titre="Agences de gestion">([\s\S]*?)<\/Article>/.exec(lancement)?.[1].replace(/\s+/g, " ")).toBe(article.replace(/\s+/g, " "));
   });
 
   it("le pied de page porte « Agences » ; ni la barre d'en-tête ni le menu mobile", () => {

@@ -18,6 +18,8 @@ import { lireMotifIdentiteEditeur } from "@/lib/garde-souscription-serveur";
 import { configurationStripe } from "@/lib/stripe";
 import { nouvellesSouscriptionsFermees } from "@/lib/verrou-pilote";
 import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT, TEXTE_LANCEMENT } from "@/lib/lancement";
+import { EncadreLancement } from "@/components/encadre-lancement";
 
 export const revalidate = 3600;
 
@@ -43,6 +45,7 @@ async function ExemplePrelevement() {
 }
 
 export function generateMetadata() {
+  if (LANCEMENT_GRATUIT) return metadonneesPubliques({ titre: `Tarifs — ${MARQUE.nom}`, description: TEXTE_LANCEMENT, chemin: "/tarifs" });
   return metadonneesPubliques({
     titre: `Tarifs — ${MARQUE.nom}`,
     description: `Un abonnement ${MARQUE.nom} pour les particuliers et SCI, dès ${euros(montantAbonnementUnique(1, "mensuel"))}${avec(TTC)}/mois.${REGIME_TVA?.nature === "franchise" ? " TVA non applicable, article 293 B du CGI." : ""} Essai gratuit de ${dureeEssai()}.`,
@@ -67,6 +70,72 @@ async function EtatSouscriptions() {
 }
 
 export default function PageTarifs() {
+  return LANCEMENT_GRATUIT ? <PageTarifsLancement /> : <PageTarifsAbonnement />;
+}
+
+/**
+ * /tarifs PENDANT LE LANCEMENT (décision du dirigeant du 07/12/2026 : « Oui, aligne le site »). Ni prix, ni essai, ni
+ * date : son texte mot pour mot (lib/lancement.ts), puis seulement ce que la page disait déjà et qui reste vrai sans
+ * abonnement (données, travaux sur devis, agences, outils). La page reste en ligne : Google et d'anciens liens y mènent.
+ * La page des prix, plus bas, revient telle quelle à la fin du lancement.
+ */
+function PageTarifsLancement() {
+  return (
+    <div className="site-public flex min-h-full flex-1 flex-col">
+      <EnTetePublic />
+      <main className="texte-lisible flex-1">
+        <header className="public-page-intro"><div className="public-conteneur">
+          <h1>{MENTION_LANCEMENT}.</h1>
+          <EncadreLancement variante="public" />
+          <Link href="/inscription" className="btn-or mt-4">Créer mon compte</Link>
+        </div></header>
+        <div className="public-conteneur public-section">
+          <div className="public-tarifs-details">
+        <Article titre="Vos données restent les vôtres">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Vos données sont stockées à Paris (France). Le détail des prestataires est sur la page <Link href="/confidentialite" className="lien-texte">Confidentialité</Link>.</li>
+            <li>Vos documents sont produits en PDF et vos données s&apos;exportent au format CSV, lisible par les tableurs courants.</li>
+            <li>Si vous arrêtez, vos données restent consultables et exportables. Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement, après deux avertissements par courriel ; certaines pièces suivent leur propre durée (page <Link href="/confidentialite" className="lien-texte">Confidentialité</Link>). Vous pouvez aussi demander la suppression après export. Aucun frais de sortie.</li>
+          </ul>
+        </Article>
+
+        <Article titre="Ce qui n'est pas compris">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Les travaux et interventions d&apos;artisans : toujours sur devis, facturés séparément. Le réseau d&apos;artisans dépend de la commune du bien et du métier, après validation. La gestion, elle, est ouverte partout en France.</li>
+          </ul>
+        </Article>
+
+        <Article titre="Agences de gestion">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>L&apos;offre pour les agences de gestion locative et sa grille ne sont pas publiées : elles sont en préparation. Cette page ne concerne que les particuliers et les SCI.</li>
+            <li>Pour être prévenu de l&apos;ouverture de l&apos;offre aux agences, <Link href="/agences" className="lien-texte">inscrivez votre agence sur la liste d&apos;attente</Link>. Date d&apos;ouverture et tarifs ne sont pas encore fixés.</li>
+          </ul>
+        </Article>
+
+        <EncartOutils
+          titre="Avant de vous lancer : nos outils gratuits"
+          chapo="Chiffrez votre projet sans créer de compte : rentabilité d'un achat, fiscalité d'une location meublée, garantie des loyers."
+          chemins={["/outils/rentabilite-locative", "/outils/simulateur-lmnp", "/outils/comparateur-gli-visale"]}
+        />
+
+        <div className="flex flex-wrap gap-3">
+          <Link href="/inscription" className="btn-or">
+            Créer mon compte
+          </Link>
+          <Link href="/conditions" className="btn-secondaire">
+            Conditions générales d&apos;utilisation et de vente
+          </Link>
+        </div>
+          </div>
+        </div>
+      </main>
+      <PiedPublic courant="/tarifs" />
+    </div>
+  );
+}
+
+/** /tarifs une fois le lancement fini : la grille, le simulateur et l'essai, inchangés. */
+function PageTarifsAbonnement() {
   const mentionTaxes = mentionTaxesPubliques(REGIME_TVA);
   return (
     <div className="site-public flex min-h-full flex-1 flex-col">

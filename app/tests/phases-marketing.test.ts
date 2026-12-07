@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PHASES, phaseValide, prochainAngle, rendezVousEditorial } from "@/lib/phases-marketing";
+import { LANCEMENT_GRATUIT, PHRASES_LANCEMENT } from "@/lib/lancement";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -23,7 +24,9 @@ describe("programmation marketing", () => {
       for(let i=0;i<10;i++){
         const sujet=rendezVousEditorial("lancement",mois+"-15",titres,"trafic")!;
         expect(titres.has(sujet.titre)).toBe(false);
-        expect(sujet.action).toContain("sans carte bancaire");
+        // Décision du dirigeant du 07/12/2026 : pendant le lancement, les textes Facebook disent « gratuit », pas « essai ».
+        expect(sujet.action).toContain(LANCEMENT_GRATUIT ? "gratuit pendant son lancement" : "sans carte bancaire");
+        if (LANCEMENT_GRATUIT) expect(sujet.action).not.toMatch(/essai|carte bancaire|€/);
         if(!i)expect(sujet.objectif).toBe("trafic");
         titres.add(sujet.titre);
       }
@@ -35,7 +38,10 @@ describe("programmation marketing", () => {
       if (!phaseValide(phase)) throw Error("Phase invalide");
       expect(prochainAngle(phase,new Set())?.action).toBeTruthy();
     }
-    expect(prochainAngle("commercial",new Set())?.action).toContain("essai gratuit");
+    expect(prochainAngle("commercial",new Set())?.action).toContain(LANCEMENT_GRATUIT ? PHRASES_LANCEMENT[0] : "essai gratuit");
+    if (LANCEMENT_GRATUIT) {
+      for (const phase of Object.keys(PHASES)) if (phaseValide(phase)) expect(prochainAngle(phase,new Set())?.action).not.toMatch(/essai gratuit|€/);
+    }
     expect(phaseValide("__proto__")).toBe(false);
   });
 });

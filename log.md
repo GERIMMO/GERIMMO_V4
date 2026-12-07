@@ -9489,3 +9489,27 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - E-mail : redirection `contact@thirahome.fr` vers la boîte du dirigeant, réglée chez OVHcloud. Réception d'un message
   de test à vérifier par le dirigeant. Adresse d'envoi des e-mails de l'application inchangée (`gerimmo.app`) ; le site
   affiche toujours `contact@gerimmo.app`.
+
+## [2026-12-07] feature | Thira, phase 5 bis : le site public suit le lancement gratuit
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Oui, aligne le site ». Un seul interrupteur,
+`LANCEMENT_GRATUIT` (`app/src/lib/lancement.ts`), gouverne désormais aussi l'accueil, /tarifs, l'appel des outils et du
+journal, la question « Combien ça coûte ? » de l'espace, la carte de parrainage du profil et les textes proposés pour
+Facebook. Pendant le lancement : le texte du dirigeant à la place des prix, ni essai, ni date, ni « mois offert ». Les
+prix, le simulateur et l'essai de deux mois restent dans le code et reviennent tels quels quand l'interrupteur repasse
+à `false`. Aucune migration, aucune donnée modifiée. Un article publié du journal parle encore d'« essai gratuit sans
+carte bancaire » (« Gerimmo est lancé : gérez votre premier logement », 14/11/2026) : signalé au dirigeant, non modifié.
+Les conditions générales restent au juriste.
+
+## [2026-12-07] feature | Thira : le journal parle de Thira, sans prix ni essai (migration préparée)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : retirer du journal l'essai et tout ce qui parle de tarif,
+et remplacer « Gerimmo » par « Thira » (liens en www.thirahome.fr). Migration additive `20261207400000_journal_thira`
+(PR #422) : copie des textes d'origine dans deux tables fermées, réécriture de l'article du lancement (14/11) et de
+l'article programmé « Vous suivez encore vos loyers dans un tableur ? » sans essai ni carte bancaire, puis
+« Gerimmo » → « Thira » et gerimmo.app → thirahome.fr dans les articles visibles ou à paraître et dans les plans des
+sujets. Adresses des articles inchangées ; refusés, archivés et messages Facebook déjà parus inchangés. Un texte
+modifié perd sa validation, rien n'est rediffusé. Retour arrière prêt. Vérifié sur base fictive
+(`app/tests/journal-thira-base.test.ts`). Non appliquée en production : elle part avec la publication de Thira, le site
+en ligne s'appelant encore Gerimmo. Le message Facebook du 14/11 (« essai gratuit ») est à corriger par le dirigeant
+sur Facebook.

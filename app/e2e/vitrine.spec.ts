@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { debordementHorizontal } from "./aides";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT, PHRASES_LANCEMENT } from "../src/lib/lancement";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
 for (const chemin of ["/", "/tarifs"]) {
   test(`vitrine ${chemin} : les tarifs changent sans ambiguïté entre mois et année`, async ({ page }) => {
+    test.skip(LANCEMENT_GRATUIT, "Lancement gratuit : aucun prix ni simulateur à l’écran (décision du dirigeant du 07/12/2026). Ce parcours revient avec la grille.");
     await page.goto(chemin);
     const simulateur = page.getByRole("region", { name: "Simuler mon abonnement" });
     const prix = simulateur.locator(".offre-prix");
@@ -22,6 +24,20 @@ for (const chemin of ["/", "/tarifs"]) {
     await simulateur.getByRole("button", { name: "Mensuel" }).click();
     await expect(prix).toHaveText(/99,10\s*€ par mois/);
     await expect(simulateur.getByRole("link", { name: "Commencer mon essai gratuit" })).toHaveAttribute("href", "/inscription");
+    expect(await debordementHorizontal(page)).toBe(0);
+  });
+
+  // Décision du dirigeant du 07/12/2026 (« Oui, aligne le site ») : pendant le lancement, son texte à la place des prix.
+  test(`vitrine ${chemin} : pendant le lancement, le texte du dirigeant, ni prix ni essai`, async ({ page }) => {
+    test.skip(!LANCEMENT_GRATUIT, "Hors lancement : la grille et le simulateur sont vérifiés par le test précédent.");
+    await page.goto(chemin);
+    const encadre = page.locator("main [data-lancement-gratuit]");
+    await expect(encadre).toBeVisible();
+    for (const phrase of PHRASES_LANCEMENT) await expect(encadre).toContainText(phrase);
+    await expect(page.getByRole("region", { name: "Simuler mon abonnement" })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(/mois d[’']essai|essai gratuit|par mois|par an\b|mois offert|premier prélèvement/i);
+    await expect(page.locator("main").getByText(MENTION_LANCEMENT).first()).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: "Créer mon compte", exact: true }).first()).toHaveAttribute("href", "/inscription");
     expect(await debordementHorizontal(page)).toBe(0);
   });
 }
@@ -42,6 +58,7 @@ test("vitrine mobile : navigation, fermeture du menu et questions fréquentes", 
   await expect(question.locator("p")).toBeVisible();
   await menu.locator("summary").click();
   await menu.getByRole("link", { name: "Tarifs", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "L’abonnement Thira pour votre espace propriétaire.", exact: true })).toBeVisible();
+  const titreTarifs = LANCEMENT_GRATUIT ? `${MENTION_LANCEMENT}.` : "L’abonnement Thira pour votre espace propriétaire.";
+  await expect(page.getByRole("heading", { name: titreTarifs, exact: true })).toBeVisible();
   expect(await debordementHorizontal(page)).toBe(0);
 });

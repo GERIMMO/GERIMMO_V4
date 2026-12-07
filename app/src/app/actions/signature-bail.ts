@@ -21,6 +21,8 @@ import { selectionSignatureValide, type SelectionSignature } from "@/lib/politiq
 import { signatureEnEssai } from "@/lib/signature-essai";
 import { fermetureModeleSignature } from "@/lib/signature-interrupteurs";
 import { modeSelonReglages } from "@/lib/signature-ouverture";
+import { servicePayantOuvert } from "@/lib/services-payants-serveur";
+import { ANNONCE_SIGNATURE_BIENTOT } from "@/lib/services-payants";
 import { ERREUR_MENTION_CAUTION } from "@/lib/mention-caution";
 import { REFUS_BAIL_DUREE_REDUITE } from "@/lib/documents/modeles/mentions-location";
 import { REFUS_CONFIRMATION_EDL, controlerEnvoi, envoyerApresControle, estCircuitDeBail, garantsSansMobileConfirme, telephoneGarantConfirme } from "@/lib/signature-envoi";
@@ -111,7 +113,10 @@ export async function lireSignatureBail(org: string, bail: string, choix?: Selec
     // Fermeture ciblée d'un modèle (ZOHO_SIGN_CAUTIONNEMENT_FERME=1 ou true) : l'envoi est indisponible, la préparation du PDF reste possible.
     // Elle ne vaut que pour un NOUVEL envoi : un circuit déjà envoyé (préparation, en cours, à vérifier) garde le mode d'avant et
     // ne porte pas le message, dont le « signer hors ligne » serait trompeur alors que les invitations sont parties (relecture du 19/10).
-    const fermeture = circuit && ["preparation", "en_cours", "a_verifier"].includes(circuit.etat) ? undefined : fermetureModeleSignature(selection.code) ?? undefined;
+    // Mission Thira, phase 2 : même règle pour la signature électronique tant que le superviseur ne l'a pas ouverte.
+    const fermeture = circuit && ["preparation", "en_cours", "a_verifier"].includes(circuit.etat) ? undefined
+      : !(await servicePayantOuvert(supabase, "signature_electronique")) ? ANNONCE_SIGNATURE_BIENTOT
+      : fermetureModeleSignature(selection.code) ?? undefined;
     const mode = fermeture ? "indisponible" : modeSelonReglages(selection.code, org, fournisseur);
     // Un dossier déjà envoyé reste consultable même si ses données courantes ont changé.
     if (circuit && circuit.etat !== "pret") return { bailId:circuit.bail_id, selection:selectionDuCircuit(circuit), circuit, signataires:circuit.signataires, annexes:circuit.annexes, mode, essai:signatureEnEssai(org) || circuit.essai, fermeture };

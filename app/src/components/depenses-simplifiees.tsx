@@ -15,7 +15,8 @@ import { contexteDepenseSimple, naturePourFacture, valeursLectureFacture } from 
 import { FormulairesConsommations, FicheFactureFourniture, type Props } from "./consommations-formulaires";
 import { BoutonEnvoi } from "./ui/bouton-envoi";
 import styles from "./depenses-simplifiees.module.css";
-import { useIAUtilisable } from "./etat-ia";
+import { useIABientot, useIAUtilisable } from "./etat-ia";
+import { BadgeBientot } from "./badge-bientot";
 import { MARQUE } from "@/lib/marque";
 
 export function DepensesSimplifiees(p: Props & { masquerVide?: boolean }) {
@@ -42,6 +43,8 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
   const [lecture,setLecture]=useState(false);
   // Interrupteur IA (22/11/2026) : IA coupée ou non connectée, le préremplissage n'est pas proposé ; la saisie reste entière.
   const iaUtilisable=useIAUtilisable();
+  // Mission Thira, phase 2 : service pas encore ouvert par le superviseur, bouton inactif et « Disponible prochainement ».
+  const iaBientot=useIABientot();
   const [message,setMessage]=useState("");
   const listeFournisseurs=useId();
   const lots=p.lots.filter(l=>l.etat!=="archive");
@@ -78,6 +81,7 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
     <label className={styles.depot}><Upload size={22} aria-hidden="true"/><span>Facture ou justificatif</span><input ref={fichier} name="document" type="file" accept="application/pdf,image/jpeg,image/png" required disabled={pending||lecture} onChange={()=>{setMessage("");setNatureLue("");}}/></label>
     {iaUtilisable && <><button type="button" onClick={lire} disabled={pending||lecture} className={styles.lire}>{lecture ? "Lecture…" : "Préremplir depuis la facture"}</button>
     <p className={styles.noteLecture}>Si vous utilisez ce bouton, la facture sera transmise à OpenAI, le prestataire d’IA de {MARQUE.nom}, établi aux États-Unis, pour y être lue. Sinon, renseignez les informations ci-dessous.</p></>}
+    {!iaUtilisable && iaBientot && <div className="flex flex-wrap items-center gap-2" data-lecture-bientot><button type="button" disabled className={styles.lire}>Préremplir depuis la facture</button><BadgeBientot/></div>}
     {message && <p role="status" className={styles.message}>{message}</p>}
     <div className={styles.champs}>
       <label>Fournisseur<input list={listeFournisseurs} name="fournisseur" required maxLength={150} value={fournisseur} placeholder="Nom indiqué sur la facture" onChange={e=>{setMessage("");setFournisseur(e.target.value);}} autoComplete="off"/><datalist id={listeFournisseurs}>{contexte.fournisseurs.map(n=><option key={n} value={n}/>)}</datalist></label>

@@ -1,11 +1,15 @@
 // L'ÉTAT DE L'IA, LU À UN SEUL ENDROIT (interrupteur IA, mission palier 1, 22/11/2026).
 //
-// Trois états, et pas un de plus :
+// Quatre états, et pas un de plus :
 //  · « active »        : le superviseur laisse l'IA activée et la connexion au fournisseur est en place ;
 //  · « desactivee »    : le superviseur a coupé l'IA (réglage `ia_plafond_reglage.ia_active`, lu par `ia_disponible()`) ;
 //  · « non_connectee » : l'IA est activée, mais aucun appel ne peut partir de ce serveur : la clé du fournisseur
 //    manque, ou le serveur est en mode pilote (lib/verrou-pilote.ts : hors production commerciale, les opérations
-//    payantes externes sont suspendues, et six appels à l'IA sur huit consultent ce verrou juste avant de partir).
+//    payantes externes sont suspendues, et six appels à l'IA sur huit consultent ce verrou juste avant de partir) ;
+//  · « bientot »       : (mission Thira, phase 2, 06/12/2026) dans les espaces, les aides par IA sont un service payant
+//    que le superviseur n'a pas encore ouvert (`services_payants_reglage.ia_utilisateurs`) : l'écran montre la saisie
+//    manuelle et le badge « Disponible prochainement ». Le superviseur, lui, peut toujours les essayer. La console
+//    n'est jamais dans cet état.
 //
 // Les écrans du propriétaire, du locataire et de l'artisan ne proposent une fonction assistée que dans l'état
 // « active » : dans les deux autres, ils montrent l'équivalent manuel. La console, elle, distingue les trois états.
@@ -16,7 +20,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { paiementsInterdits } from "./verrou-pilote";
 import { MARQUE } from "./marque";
 
-export type EtatIA = "active" | "desactivee" | "non_connectee";
+export type EtatIA = "active" | "desactivee" | "non_connectee" | "bientot";
 
 /** La clé du fournisseur est-elle posée ? (Nom courant, puis l'ancien nom encore accepté.) */
 export function cleIAPosee(env: Record<string, string | undefined> = process.env): boolean {
@@ -38,11 +42,15 @@ export function motifIANonConnectee(env: Record<string, string | undefined> = pr
  *
  * `verrouPilote: false` pour les deux seules fonctions que le mode pilote ne retient pas (analyse du brief et rédaction
  * assistée d'un article, dans la console) : elles ne dépendent que de l'interrupteur et de la clé.
+ *
+ * `iaUtilisateurs` (mise en page des espaces propriétaire, locataire et artisan seulement) : la personne peut-elle
+ * utiliser les aides par IA des espaces (lib/services-payants-serveur.ts, `iaUtilisateursPermise`) ? `false` donne
+ * « bientot ». Absent (console) : sans effet.
  */
 export async function etatIA(
   db: Pick<SupabaseClient, "rpc">,
   env: Record<string, string | undefined> = process.env,
-  { verrouPilote = true }: { verrouPilote?: boolean } = {}
+  { verrouPilote = true, iaUtilisateurs }: { verrouPilote?: boolean; iaUtilisateurs?: boolean } = {}
 ): Promise<EtatIA> {
   let lu;
   try {
@@ -51,6 +59,7 @@ export async function etatIA(
     return "desactivee";
   }
   if (lu.error || lu.data !== true) return "desactivee";
+  if (iaUtilisateurs === false) return "bientot";
   const motif = motifIANonConnectee(env);
   return motif === null || (motif === "pilote" && !verrouPilote) ? "active" : "non_connectee";
 }

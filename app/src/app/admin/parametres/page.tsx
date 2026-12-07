@@ -10,6 +10,8 @@ import { BlocageSouscription, OuvertureVentes } from "./blocage-souscription";
 import { InterrupteurIA } from "./interrupteur-ia";
 import { etatIA, motifIANonConnectee } from "@/lib/etat-ia";
 import { EnvoisAutomatiques } from "./envois-automatiques";
+import { ServicesPayants } from "./services-payants";
+import { lireEtatServicesPayants, SERVICES_PAYANTS, type EtatServicesPayants } from "@/lib/services-payants";
 import { envoisOuverts, FLUX_ENVOIS_AUTOMATIQUES, type AccordsEspaces, type EtatEnvoisAutomatiques } from "@/lib/envois-suspendus";
 import { ReperesFiscauxReglage } from "./reperes-fiscaux";
 import { chargerReperesFiscaux, libelleVerification } from "@/lib/reperes-fiscaux";
@@ -51,6 +53,12 @@ export default async function PageParametres() {
     ? Object.fromEntries(FLUX_ENVOIS_AUTOMATIQUES.map((f) => [f, lu[f] === true])) as EtatEnvoisAutomatiques
     : null;
   const nbEnvoisOuverts = envoisOuverts(etatEnvois);
+  // Mission Thira, phase 2 : les services payants à l'acte, fermés à la livraison. Illisible = aucun bouton.
+  const reglageServices = await db.rpc("lire_services_payants");
+  const luServices = reglageServices.error || !reglageServices.data || typeof reglageServices.data !== "object" ? null : reglageServices.data as Record<string, unknown>;
+  const etatServices: EtatServicesPayants | null = luServices && SERVICES_PAYANTS.every((s) => typeof luServices[s] === "boolean") ? lireEtatServicesPayants(luServices) : null;
+  const nbServicesOuverts = etatServices === null ? null : SERVICES_PAYANTS.filter((s) => etatServices[s]).length;
+  const servicesModifiesLe = typeof luServices?.modifie_le === "string" ? formaterDateHeureParis(luServices.modifie_le) : null;
   const compte = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
   const accordsEspaces: AccordsEspaces = { avis_echeance: compte(lu?.espaces_avis_echeance), relance_loyer: compte(lu?.espaces_relance_loyer) };
   // Repères fiscaux (audit palier 1, P2-09) : plafond et abattement du micro-foncier cités par l'aide du récapitulatif
@@ -80,6 +88,7 @@ export default async function PageParametres() {
         <a className="loc-carte" href="#identite"><strong className="block">Identité de {MARQUE.nom} ↓</strong><span className="text-sm text-muted-foreground">{indisponible ? 'Lecture indisponible' : `${fournis} / ${exiges.length} fournis`}</span></a>
         <a className="loc-carte" href="#souscriptions"><strong className="block">Abonnements ↓</strong><span className="text-sm text-muted-foreground">Vérifier la règle d’ouverture</span></a>
         <a className="loc-carte" href="#ia"><strong className="block">Fonctions assistées par l’IA ↓</strong><span className="text-sm text-muted-foreground">{libelleIA}</span></a>
+        <a className="loc-carte" href="#services-payants"><strong className="block">Services payants ↓</strong><span className="text-sm text-muted-foreground">{nbServicesOuverts === null ? 'État indisponible' : nbServicesOuverts === 0 ? 'Tous fermés' : `${nbServicesOuverts} ouvert${nbServicesOuverts > 1 ? 's' : ''} sur ${SERVICES_PAYANTS.length}`}</span></a>
         <a className="loc-carte" href="#envois-automatiques"><strong className="block">Envois automatiques ↓</strong><span className="text-sm text-muted-foreground">{nbEnvoisOuverts === null ? 'État indisponible' : nbEnvoisOuverts === 0 ? 'Tous fermés' : `${nbEnvoisOuverts} ouvert${nbEnvoisOuverts > 1 ? 's' : ''} sur ${FLUX_ENVOIS_AUTOMATIQUES.length}`}</span></a>
         <a className="loc-carte" href="#reperes-fiscaux"><strong className="block">Repères fiscaux ↓</strong><span className="text-sm text-muted-foreground">{libelleVerification(reperesFiscaux, jourDeParis)}</span></a>
         <Link className="loc-carte" href="/admin/conservation"><strong className="block">Conservation</strong><span className="text-sm text-muted-foreground">Régler les durées par catégorie →</span></Link>
@@ -97,6 +106,10 @@ export default async function PageParametres() {
 
       <section id="ia" className="scroll-mt-24">
         <InterrupteurIA active={iaActive} etat={etatDeLIA} motif={motifIA} />
+      </section>
+
+      <section id="services-payants" className="scroll-mt-24">
+        <ServicesPayants etat={etatServices} modifieLe={servicesModifiesLe} />
       </section>
 
       <section id="envois-automatiques" className="scroll-mt-24">

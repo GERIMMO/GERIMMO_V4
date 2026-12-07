@@ -9,6 +9,7 @@ import { sansJargon } from "@/lib/erreurs";
 import { assemblerSignatureDocument, selectionDuCircuit } from "@/lib/signature-document";
 import { signatureEnEssai } from "@/lib/signature-essai";
 import { fermetureModeleSignature } from "@/lib/signature-interrupteurs";
+import { exigerServicePayant } from "@/lib/services-payants-serveur";
 import { clientDeService } from "@/lib/supabase/service";
 import { bailleurDesSignataires, lienConfidentialite, messageInvitationSignature } from "@/lib/message-invitation-signature";
 import { MARQUE } from "./marque";
@@ -82,6 +83,9 @@ export type ControleEnvoi = {
  */
 export async function controlerEnvoi(p: { db: SupabaseClient; org: string; bail: string; circuit: CircuitBail; miseEnLocationDejaControlee?: boolean }): Promise<ControleEnvoi> {
   const { db, org, bail, circuit } = p;
+  // Mission Thira, phase 2 : la signature électronique est un service payant à l'acte, fermé tant que le superviseur ne
+  // l'ouvre pas (réglage illisible : fermé). Refus en premier, avant tout lien envoyé à un garant et tout appel au prestataire.
+  await exigerServicePayant(db, "signature_electronique");
   // Fermeture ciblée d'un modèle : refus avant toute lecture du dossier, toute réservation et tout appel au prestataire.
   const fermeture = fermetureModeleSignature(circuit.modele);
   if (fermeture) throw new Error(fermeture);

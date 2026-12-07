@@ -6,7 +6,8 @@ import { ChevronDown, LockKeyhole, Send, Sparkles, Trash2 } from "lucide-react";
 import { demanderAssistantPrive } from "@/app/actions/conversation-privee";
 import { SUJETS_ASSISTANT, type MessageAssistant, type SujetAssistant } from "@/lib/conversation-privee";
 import { BoutonEnvoi } from "./ui/bouton-envoi";
-import { useIAUtilisable } from "./etat-ia";
+import { useIABientot, useIAUtilisable } from "./etat-ia";
+import { BadgeBientot } from "./badge-bientot";
 import { MARQUE } from "@/lib/marque";
 
 /** Un lien d'aide proposé à la place de l'assistant quand l'IA est coupée ou non connectée. */
@@ -15,6 +16,7 @@ export type LienAide = { href: string; libelle: string };
 export function AssistantPrive({ orgId, compteId, lectureSeule = false, aides = [] }: { orgId: string; compteId: string; lectureSeule?: boolean; aides?: LienAide[] }) {
   const id = useId();
   const iaUtilisable = useIAUtilisable();
+  const bientot = useIABientot();
   const verrou = useRef(false);
   const [messages, setMessages] = useState<MessageAssistant[]>([]);
   const [question, setQuestion] = useState("");
@@ -41,6 +43,17 @@ export function AssistantPrive({ orgId, compteId, lectureSeule = false, aides = 
   }
   // Interrupteur IA (22/11/2026) : IA coupée ou non connectée, aucune question ne part. L'aide écrite et la
   // messagerie de la page prennent la place de l'assistant, sans bouton qui ne répondrait pas.
+  // Mission Thira, phase 2 : service pas encore ouvert par le superviseur, l'assistant est annoncé « Disponible
+  // prochainement », sans champ ni bouton ; l'aide écrite reste offerte.
+  if (!iaUtilisable && bientot) return <section className="mb-5 rounded-2xl border bg-card p-4 sm:p-5" aria-label={`Demander à ${MARQUE.nom}`} data-assistant-remplace data-assistant-bientot>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2"><Sparkles size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" /><strong className="text-sm">Demander à {MARQUE.nom}</strong><BadgeBientot /></div>
+    {aides.length > 0 && <>
+      <p className="mt-2 text-xs text-muted-foreground">En attendant, ces pages répondent aux questions les plus fréquentes.</p>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {aides.map(a => <li key={a.href}><a className="lien-discret inline-flex min-h-11 items-center" href={a.href}>{a.libelle}</a></li>)}
+      </ul>
+    </>}
+  </section>;
   if (!iaUtilisable) return aides.length === 0 ? null : <section className="mb-5 rounded-2xl border bg-card p-4 sm:p-5" aria-label="Aide sur vos démarches" data-assistant-remplace>
     <strong className="block text-sm">Une question sur vos démarches ?</strong>
     <p className="mt-1 text-xs text-muted-foreground">Ces pages répondent aux questions les plus fréquentes.</p>

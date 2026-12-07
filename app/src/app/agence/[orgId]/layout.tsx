@@ -29,6 +29,7 @@ import { NouvelleVersionConditions } from "@/components/nouvelle-version-conditi
 import { LienContenu } from "@/components/lien-contenu";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
+import { iaUtilisateursPermise, servicePayantOuvert } from "@/lib/services-payants-serveur";
 import { FournisseurVoiesSignature } from "@/components/voies-signature";
 import { voiesSignature } from "@/lib/signature-ouverture";
 
@@ -67,10 +68,11 @@ export default async function LayoutAgence({
   const { supabase, user, organisation, role, estProprietaire, traverseeLectureSeule } =
     await verifierAccesEspace(orgId);
   // Interrupteur IA (22/11/2026) : lu une fois ici, offert aux composants de l'espace.
-  const etatDeLIA = await etatIA(supabase);
+  // Mission Thira, phase 2 : les aides par IA des espaces sont un service payant, fermé tant que le superviseur ne l'ouvre pas.
+  const etatDeLIA = await etatIA(supabase, process.env, { iaUtilisateurs: await iaUtilisateursPermise(supabase) });
   // Décision Q11 du 24/11/2026, relecture B1 et B2 : la signature électronique n'est mise en avant que pour qui peut
   // s'en servir, et seulement si le service est ouvert. Calculé une fois ici (réglages du serveur), offert aux écrans.
-  const voiesDeSignature = voiesSignature({ org: orgId, role, lectureSeule: traverseeLectureSeule });
+  const voiesDeSignature = voiesSignature({ org: orgId, role, lectureSeule: traverseeLectureSeule }, process.env, { signatureOuverte: await servicePayantOuvert(supabase, "signature_electronique") });
   // Audit palier 1 (P1-08) : le bandeau de l'agence ne dit « suspendu » que pour ce qui l'est encore. Les deux envois
   // ouverts par le superviseur : plus de bandeau. (Lu pour l'agence seulement : le propriétaire a sa propre information.)
   const envoisOuverts = estProprietaire ? null : await lireEnvoisProposes(supabase);

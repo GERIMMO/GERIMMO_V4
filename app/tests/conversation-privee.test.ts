@@ -1,13 +1,19 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-const m = vi.hoisted(() => ({ client: vi.fn() }));
+const m = vi.hoisted(() => ({ client: vi.fn(), iaOuverte: true }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: m.client }));
+// Mission Thira, phase 2 : l'interrupteur « aides par IA des espaces » (lu en base, éprouvé dans
+// services-payants-base.test.ts). Ouvert pour le parcours ordinaire ; fermé dans le bloc qui lui est consacré.
+vi.mock("@/lib/services-payants-serveur", () => ({ iaUtilisateursPermise: vi.fn(async () => m.iaOuverte) }));
 import { lireDemandeAssistant } from "@/lib/conversation-privee";
 import { repondreConversationPrivee } from "@/lib/conversation-privee-ia";
 import { demanderAssistantPrive } from "@/app/actions/conversation-privee";
 import { reserverAppelIAPrive } from "@/lib/plafond-ia";
 import { AssistantPrive } from "@/components/assistant-prive";
+import { FournisseurEtatIA } from "@/components/etat-ia";
+import { REFUS_SERVICE_PAYANT, BADGE_BIENTOT } from "@/lib/services-payants";
+import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const org = "11111111-1111-4111-8111-111111111111", compte = "22222222-2222-4222-8222-222222222222";
@@ -21,7 +27,7 @@ function base(role = "locataire", statut = "accorde", userId = compte) {
 }
 beforeEach(() => {
   vi.stubEnv("OPENAI_API_KEY", "cle-fictive-jamais-envoyee"); vi.stubEnv("OPEN_AI_KEY", "");
-  vi.stubGlobal("fetch", fetchSimule); fetchSimule.mockReset(); m.client.mockReset();
+  vi.stubGlobal("fetch", fetchSimule); fetchSimule.mockReset(); m.client.mockReset(); m.iaOuverte = true;
   fetchSimule.mockResolvedValue(new Response(JSON.stringify({ status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: "Consultez votre décompte de charges." }] }] })));
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -76,5 +82,31 @@ describe("conversation privée : limites et confidentialité", () => {
     const html = renderToStaticMarkup(createElement(AssistantPrive, { orgId: org, compteId: compte }));
     expect(html).toContain("Demander à Thira"); expect(html).toContain("Aucun dossier n’est joint automatiquement"); expect(html).toContain("jusqu’à son rechargement"); expect(html).not.toContain('open=""');
     expect(renderToStaticMarkup(createElement(AssistantPrive, { orgId: org, compteId: compte, lectureSeule: true }))).not.toContain("<textarea");
+  });
+});
+
+describe("aides par IA pas encore ouvertes par le superviseur (mission Thira, phase 2)", () => {
+  beforeEach(() => { m.iaOuverte = false; vi.mocked(iaUtilisateursPermise).mockClear(); });
+  it("refuse avant toute réservation et tout appel au fournisseur, en disant qu'aucune donnée n'est partie", async () => {
+    const db = base(); m.client.mockResolvedValue(db);
+    const r = await demanderAssistantPrive(org, compte, demande);
+    expect(r).toEqual({ erreur: REFUS_SERVICE_PAYANT.ia_utilisateurs }); expect(r.erreur).toMatch(/Aucune donnée n’a été transmise/);
+    expect(vi.mocked(iaUtilisateursPermise)).toHaveBeenCalledWith(db);
+    expect(db.rpc).not.toHaveBeenCalled(); expect(fetchSimule).not.toHaveBeenCalled();
+  });
+  it("l'identité et l'espace restent contrôlés d'abord : un rôle refusé ne lit pas l'interrupteur", async () => {
+    m.client.mockResolvedValue(base("artisan"));
+    expect((await demanderAssistantPrive(org, compte, demande)).erreur).toContain("pas accès");
+    expect(vi.mocked(iaUtilisateursPermise)).not.toHaveBeenCalled();
+  });
+  it("l'écran annonce « Disponible prochainement », sans champ ni bouton d'envoi, et garde l'aide écrite", () => {
+    const aides = [{ href: "/aide/charges", libelle: "Comprendre les charges" }];
+    const html = renderToStaticMarkup(createElement(FournisseurEtatIA, { etat: "bientot" }, createElement(AssistantPrive, { orgId: org, compteId: compte, aides })));
+    expect(html).toContain(BADGE_BIENTOT); expect(html).toContain("Demander à Thira"); expect(html).toContain("Comprendre les charges");
+    expect(html).not.toContain("<textarea"); expect(html).not.toContain('type="submit"');
+  });
+  it("IA coupée ou non connectée (hors interrupteur) : pas de badge, l'écran d'avant", () => {
+    const html = renderToStaticMarkup(createElement(FournisseurEtatIA, { etat: "desactivee" }, createElement(AssistantPrive, { orgId: org, compteId: compte, aides: [{ href: "/aide", libelle: "Aide" }] })));
+    expect(html).not.toContain(BADGE_BIENTOT); expect(html).toContain("Une question sur vos démarches");
   });
 });

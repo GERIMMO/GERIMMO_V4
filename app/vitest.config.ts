@@ -51,6 +51,8 @@ export const FICHIERS_EN_SERIE = [
   // Audit des gestes de la console (30/11) : son essai `actualiserDossiers` prend le verrou global de l'orchestration,
   // qui peut croiser tests/jour-de-paris-loyers.test.ts lancé en parallèle.
   "tests/audit-gestes-console-relais.test.ts",
+  // Services payants à l'acte (Thira, phase 2, 06/12) : retour et rejeu de 20261206200000 dans la transaction du fichier.
+  "tests/services-payants-base.test.ts",
   "tests/identite-prestataire-ademe-base.test.ts",
   // Numéro du DPE (29/11) : retour et rejeu de 20261129140000 (retrait puis pose d'une colonne de `diagnostics`).
   "tests/diagnostic-numero-dpe-base.test.ts",

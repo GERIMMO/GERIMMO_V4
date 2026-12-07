@@ -19,6 +19,7 @@ import { afficherToast } from "@/components/ui/toast";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
 import styles from "./rappels-loyers.module.css";
 import { RecommandeElectronique } from "./recommande-electronique";
+import { BadgeBientot } from "./badge-bientot";
 import { MARQUE } from "@/lib/marque";
 
 function resteEnCentimes(ligne: RappelLoyer) {
@@ -29,9 +30,11 @@ const dateLongue = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris",
 });
 
-export function RappelsLoyersInteractifs({ orgId, aujourdHui, dus, totalEcheancesDues, lectureSeule, envoiRelanceDisponible = false, relanceAutomatiqueOuverte = false, recommandeElectroniqueDisponible = false, dansFenetre = false }: {
+export function RappelsLoyersInteractifs({ orgId, aujourdHui, dus, totalEcheancesDues, lectureSeule, envoiRelanceDisponible = false, relanceAutomatiqueOuverte = false, recommandeElectroniqueDisponible = false, recommandeElectroniqueBientot = false, dansFenetre = false }: {
   orgId: string; aujourdHui: string; dus: RappelLoyer[]; prochaine: RappelLoyer | null; totalEcheancesDues: number; lectureSeule: boolean;
   envoiRelanceDisponible?: boolean; recommandeElectroniqueDisponible?: boolean; dansFenetre?: boolean;
+  /** Mission Thira, phase 2 : le superviseur n'a pas encore ouvert le recommandé électronique (badge « Disponible prochainement »). */
+  recommandeElectroniqueBientot?: boolean;
   /** Audit palier 1 (P1-08) : le superviseur a ouvert la relance automatique. Décision du 24/11/2026 (Q24) : le même interrupteur ouvre l'envoi immédiat à la main (`envoiRelanceDisponible`) ; les deux valeurs sont donc égales à l'écran. */
   relanceAutomatiqueOuverte?: boolean;
 }) {
@@ -80,7 +83,7 @@ export function RappelsLoyersInteractifs({ orgId, aujourdHui, dus, totalEcheance
         <ul className={styles.liste}>{lignes.map(ligne => (
           <ReceptionLoyer key={`${ligne.appel_id}:${ligne.montant_couvert}`} orgId={orgId} ligne={ligne}
             aujourdHui={aujourdHui} lectureSeule={lectureSeule} envoiRelanceDisponible={envoiRelanceDisponible} relanceAutomatiqueOuverte={relanceAutomatiqueOuverte}
-            recommandeElectroniqueDisponible={recommandeElectroniqueDisponible}
+            recommandeElectroniqueDisponible={recommandeElectroniqueDisponible} recommandeElectroniqueBientot={recommandeElectroniqueBientot}
             bilan={retours[ligne.appel_id]?.session === session ? retours[ligne.appel_id].bilan : undefined}
             solde={!attentes.has(ligne.appel_id)} onSucces={memoriser} />
         ))}</ul>
@@ -110,9 +113,9 @@ function JustificatifReception({ bilan, hrefBail }: { bilan: BilanReception; hre
   </div>;
 }
 
-function ReceptionLoyer({ orgId, ligne, aujourdHui, lectureSeule, envoiRelanceDisponible, relanceAutomatiqueOuverte, recommandeElectroniqueDisponible, bilan, solde, onSucces }: {
+function ReceptionLoyer({ orgId, ligne, aujourdHui, lectureSeule, envoiRelanceDisponible, relanceAutomatiqueOuverte, recommandeElectroniqueDisponible, recommandeElectroniqueBientot = false, bilan, solde, onSucces }: {
   orgId: string; ligne: RappelLoyer; aujourdHui: string; lectureSeule: boolean;
-  envoiRelanceDisponible: boolean; relanceAutomatiqueOuverte: boolean; recommandeElectroniqueDisponible: boolean; bilan?: BilanReception; solde: boolean; onSucces: (ligne: RappelLoyer, resultat: EtatReceptionLoyer) => void;
+  envoiRelanceDisponible: boolean; relanceAutomatiqueOuverte: boolean; recommandeElectroniqueDisponible: boolean; recommandeElectroniqueBientot?: boolean; bilan?: BilanReception; solde: boolean; onSucces: (ligne: RappelLoyer, resultat: EtatReceptionLoyer) => void;
 }) {
   const [choix, setChoix] = useState<"recu" | "partiel" | "non_recu" | null>(null);
   const [cle, setCle] = useState("");
@@ -223,7 +226,7 @@ function ReceptionLoyer({ orgId, ligne, aujourdHui, lectureSeule, envoiRelanceDi
         <div className={styles.choix}><BoutonGenererDocument key={courrier} orgId={orgId} code={courrier === "relance_1" ? "relance_simple" : "seconde_relance"} cibleId={ligne.bail_id}
           cheminRetour={`/espace/${orgId}`} libelle={courrier === "relance_1" ? "Préparer la première relance en PDF" : "Préparer la deuxième relance en PDF"} /></div></details>
       </>}
-      {courrier === "recommande" && <PreparationRecommande orgId={orgId} ligne={ligne} electronique={recommandeElectroniqueDisponible} />}
+      {courrier === "recommande" && <PreparationRecommande orgId={orgId} ligne={ligne} electronique={recommandeElectroniqueDisponible} bientot={recommandeElectroniqueBientot} />}
       </>}<Link className={styles.lienSuivi} href={`/espace/${orgId}/baux/${ligne.bail_id}#relances`}>Suivre les relances dans le bail</Link></div>
     </div>}
     {etat.erreur && <p className="err mt-3" role="alert">{etat.erreur}</p>}
@@ -253,11 +256,13 @@ function EnvoiRelance({ orgId, ligne, niveau }: { orgId: string; ligne: RappelLo
 
 // Audit palier 1 (P1-18) : l'envoi électronique (AR24) n'apparaît que s'il est relié pour cet espace (`electronique`).
 // Sinon, seul le courrier en PDF est proposé : un bouton qui répondait « pas encore activé » n'aidait personne.
-function PreparationRecommande({ orgId, ligne, electronique }: { orgId: string; ligne: RappelLoyer; electronique: boolean }) {
+// Mission Thira, phase 2 : `bientot`, le superviseur n'a pas encore ouvert ce service payant ; il est annoncé, sans bouton.
+function PreparationRecommande({ orgId, ligne, electronique, bientot = false }: { orgId: string; ligne: RappelLoyer; electronique: boolean; bientot?: boolean }) {
   const [delai, setDelai] = useState("15");
   const uid = useId();
   const valide = /^\d+$/.test(delai) && Number(delai) >= 1 && Number(delai) <= 90;
   return <div className={styles.recommande}>
+    {bientot && <div className={styles.disponible} data-recommande-bientot><Info size={17} aria-hidden="true" /><strong>Lettre recommandée électronique</strong><BadgeBientot /></div>}
     {electronique && <>
       <div className={styles.disponible}><Info size={17} aria-hidden="true" /><strong>Recommandé AR24 disponible</strong></div>
       <RecommandeElectronique orgId={orgId} bailId={ligne.bail_id} delai={Number(delai)} libelle="Préparer l’envoi du recommandé AR24" />

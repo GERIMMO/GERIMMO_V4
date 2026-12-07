@@ -9361,3 +9361,31 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
     une migration qui remplace des fonctions ; les messages d'erreur affichés passent déjà par un filtre qui met Thira.
 - Vérifié : types, style, tests de logique ; les tests qui lisent le code ou dépendent de la base ont été relus un à un.
 - Rien de fusionné ni de publié.
+
+## [2026-12-07] feature | Thira, phase 2 : services payants fermés par défaut, ouverts par le superviseur
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-2-interrupteurs`,
+  posée sur la phase 1.
+- Une table de réglage, `services_payants_reglage` (migration additive `20261206200000`, avec son retour arrière) :
+  trois interrupteurs, fermés à la livraison — signature électronique, aides par IA des espaces (propriétaire,
+  locataire, artisan), lettre recommandée électronique. Les e-mails ne sont pas concernés.
+- Console › Paramètres › « Services payants à l'acte » : le superviseur permanent, en double vérification, ouvre ou
+  ferme chaque service, sans nouvelle mise en ligne. Ouvrir demande de cocher « chaque usage de ce service par un
+  compte sera facturé par le prestataire ». Chaque geste est inscrit au journal de la supervision.
+- Service fermé : badge « Disponible prochainement » à l'écran, et le serveur refuse avant tout appel au prestataire,
+  avec un message qui dit que rien n'est parti et quoi faire (signer sur papier, envoyer le PDF par La Poste, saisir
+  soi-même). Un réglage illisible vaut « fermé ».
+- WhatsApp : vérifié inactif (aucun code d'envoi ; seule une colonne de réglage existe, sans effet).
+- Décisions prudentes prises seul, à relire par le dirigeant :
+  - le bouton « Signature électronique » reste cliquable, avec le badge : un envoi parti avant une fermeture se suit
+    toujours ; le panneau dit qu'aucun nouvel envoi ne part ;
+  - l'agence garde son écran d'avant (aucune signature électronique proposée) ; le refus du serveur vaut aussi pour elle ;
+  - aides par IA fermées : le superviseur peut encore les essayer, seulement en double vérification ; les fonctions IA
+    de la console (brief, articles, veille, visuels) ne dépendent pas de cet interrupteur ;
+  - proposition de devis de l'artisan, IA fermée : elle vient du catalogue de références (comme quand la limite du
+    jour est atteinte), au lieu d'un refus ;
+  - recommandé fermé : le badge s'affiche même si le service n'est pas encore relié ; le locataire n'est plus invité à
+    accepter ce mode d'envoi ; une lettre déjà envoyée reste suivie ;
+  - un circuit de signature déjà envoyé reste suivi (en production : un seul circuit, terminé ; aucun en cours).
+- Phase 1, PR #415 : la vérification automatique échouait sur deux fichiers de test. Cause : des refus écrits par la
+  base (artisan exclu) gardent l'ancien nom. Corrigé (`fa3b192e`) : l'artisan lit « Thira » ; le test le vérifie sur
+  l'erreur réelle de la base. Un test dont le renommage n'avait été fait qu'à moitié est rétabli comme sur main.

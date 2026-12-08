@@ -9560,3 +9560,22 @@ du site configurée n'est pas exactement `https://www.thirahome.fr`. Jamais renv
 formulaires. Tests : `app/tests/proxy-bascule-thirahome.test.ts`. Restent à faire dans les tableaux de bord (dirigeant
 ou Codex) : domaine www.thirahome.fr servi sans renvoi dans Vercel, domaine thirahome.fr chez Resend, adresses de
 retour chez Supabase. L'adresse d'envoi des e-mails ne change qu'après « Verified » chez Resend.
+
+## [2026-12-08] release | Passage à www.thirahome.fr publié, e-mails depuis no-reply@thirahome.fr
+
+Décisions du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Fusionne et publie », puis « C'est approuvé ».
+Préalables faits par Codex : www.thirahome.fr relié à la production sans renvoi, les trois autres adresses Thira en
+renvoi vers lui, variable `GERIMMO_PRODUCTION_ORIGIN` = `https://www.thirahome.fr`, domaine thirahome.fr « Verified »
+chez Resend. Réglages Vercel (production) posés par Claude avant la construction : `NEXT_PUBLIC_SITE_URL` =
+`https://www.thirahome.fr`, `RESEND_EXPEDITEUR` = `no-reply@thirahome.fr`. PR #426 fusionnée (`main` = `2b9d6c55`),
+contrôle de `main` vert (run 48145336975), version `dpl_6pZWnxMAWxmaFEZdHcGE5UxnGqS3` (son `robots.txt` annonce
+www.thirahome.fr). Mise en ligne contrôlée réussie (run 48157464746, approuvée depuis le compte GERIMMO).
+
+Vérifié après la mise en ligne : www.thirahome.fr répond 200 ; www.gerimmo.app/connexion?suite=… répond 307 vers la
+même page sur www.thirahome.fr (sans mise en cache) ; gerimmo.app passe par www.gerimmo.app puis www.thirahome.fr ;
+`/api/sante` répond 200 sur les deux adresses avec la révision `2b9d6c55` ; un envoi de formulaire vers le webhook
+Stripe de l'ancienne adresse n'est pas renvoyé. Constat sans lien avec la bascule : `/api/resend/suivi` répond 503 sur
+les deux adresses, car `RESEND_WEBHOOK_SUIVI_SECRET` n'est pas réglé dans Vercel. Surveillance de disponibilité sur la
+nouvelle adresse réussie (run 48159193804). Documentation mise à jour : `app/.env.example`,
+`app/supabase/templates/LISEZ-MOI.md`. Reste à faire dans Supabase (Codex) : adresse du site, adresses de retour,
+expéditeur SMTP no-reply@thirahome.fr, modèles.

@@ -470,3 +470,18 @@ mot pour mot :
   envoi d'essai vers un compte fictif ; (5) l'adresse de contact affichée (`contact@…`) ne change pas tant que la
   réception sur contact@thirahome.fr n'est pas confirmée ; (6) les anciennes adresses de retour restent admises chez
   Supabase pendant un mois. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».
+- **Réception sur contact@thirahome.fr confirmée, 08/12**, texte reçu mot pour mot : « Le message est bien arrivé, donne
+  moi le prompt pour codex ». Constat de Claude : l'adresse de contact affichée sur le site n'est pas écrite dans le
+  code ; c'est l'adresse de l'éditeur saisie dans la console d'administration, imprimée dans les conditions générales.
+  La changer modifie le texte des conditions générales : Claude n'y touche pas, le dirigeant la change lui-même s'il le
+  souhaite. L'adresse de réponse des e-mails (`RESEND_REPONDRE_A`) reste inchangée.
+- **Réglages de tableau de bord faits par Codex, 08/12**, compte rendu transmis par le dirigeant : www.thirahome.fr
+  relié à la production sans renvoi, thirahome.fr, thirahome.com et www.thirahome.com en renvoi 307 vers
+  www.thirahome.fr ; variable GitHub Actions `GERIMMO_PRODUCTION_ORIGIN` = `https://www.thirahome.fr` ; domaine
+  thirahome.fr ajouté chez Resend (Irlande) et affiché « Verified » (DKIM, deux CNAME d'envoi, DMARC `p=none`), MX de la
+  racine inchangés chez OVH, réception Resend désactivée.
+- **Fusion et publication du passage à www.thirahome.fr, 08/12 vers 20 h 40 (heure de Paris)**, textes reçus mot pour
+  mot : « Fusionne et publie », puis « C'est approuvé » (approbation de la mise en ligne depuis le compte GERIMMO).
+  Claude a vérifié avant la fusion que www.thirahome.fr servait le site sans renvoi, puis réglé dans Vercel, pour la
+  production seulement, `NEXT_PUBLIC_SITE_URL` = `https://www.thirahome.fr` et `RESEND_EXPEDITEUR` =
+  `no-reply@thirahome.fr`, avant la construction de la version.

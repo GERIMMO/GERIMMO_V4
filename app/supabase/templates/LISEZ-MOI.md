@@ -40,7 +40,7 @@ Dans le tableau de bord Supabase, rubrique Authentication :
 
 1. Attendre la publication du code de transition et vérifier que `https://www.thirahome.fr` sert le site.
 2. Dans **Authentication → URL Configuration**, régler **Site URL** sur `https://www.thirahome.fr`, sans barre finale, et ajouter `https://www.thirahome.fr/**` aux **Redirect URLs**. Garder `https://www.gerimmo.app/**` pendant un mois pour les retours déjà émis. [Guide Supabase des adresses de retour](https://supabase.com/docs/guides/auth/redirect-urls)
-3. Dans **Authentication → Emails**, recopier les modèles listés dans ce fichier. Préserver le réglage d’activation de chaque notification et les réglages SMTP. Les courriers émis par l’application utilisent toujours les adresses `no-reply@gerimmo.app` et `contact@gerimmo.app`.
+3. Dans **Authentication → Emails**, recopier les modèles listés dans ce fichier. Préserver le réglage d’activation de chaque notification. Dans les réglages SMTP, remplacer seulement l’adresse d’expédition par `no-reply@thirahome.fr` (nom affiché : Thira) ; le domaine `thirahome.fr` est vérifié chez Resend depuis le 08/12/2026. L’application envoie ses propres courriers depuis `no-reply@thirahome.fr` depuis la publication du 08/12/2026 ; l’adresse de réponse reste celle de `RESEND_REPONDRE_A`.
 4. Avec des comptes de recette, vérifier l’inscription, l’invitation, la récupération du mot de passe et les liens des notifications déjà actives. Le nouveau lien doit ouvrir le bon écran sur `www.thirahome.fr`. Tester aussi un ancien lien encore valable, en préservant son chemin et ses paramètres dans le renvoi.
 5. Après un mois sans incident, retirer `https://www.gerimmo.app/**` des adresses de retour de Supabase en conservant les renvois publics.
 

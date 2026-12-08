@@ -457,3 +457,16 @@ mot pour mot :
   « Fusionne et publie », puis « Fais » (08/12 vers 0 h 27) quand Claude a demandé de valider la mise en ligne sur
   GitHub. Au moment de
   « Fais », l'approbation était déjà donnée depuis le compte GERIMMO : Claude n'a rien approuvé.
+- **Passage à l'adresse www.thirahome.fr et à l'envoi depuis no-reply@thirahome.fr, 08/12**, texte reçu mot pour mot :
+  « Bascule les deux », en réponse à la phrase de Claude « décider du passage au domaine thirahome et du changement de
+  l'adresse d'envoi des e-mails : je ne les ferai qu'avec votre accord ». Décisions prudentes de Claude, non couvertes
+  par le message : (1) l'ancienne adresse reste servie par Vercel ; seules les pages demandées en lecture y sont
+  renvoyées vers www.thirahome.fr, par un renvoi temporaire (307) d'abord, rendu définitif (308) après une semaine
+  sans incident ; (2) les adresses techniques (`/api/…` : paiements, signature, e-mails reçus, suivi des envois, état
+  de santé) et les envois de formulaires restent servis sur l'ancienne adresse, pour ne rien changer chez Stripe, Zoho
+  Sign ni Resend ; (3) le renvoi ne s'active que lorsque l'adresse du site configurée dans Vercel est exactement
+  `https://www.thirahome.fr`, posée seulement après « Fusionne » et la mise en place du domaine dans Vercel ;
+  (4) l'adresse d'envoi des e-mails ne change qu'une fois le domaine vérifié chez Resend (SPF, DKIM, DMARC), et après un
+  envoi d'essai vers un compte fictif ; (5) l'adresse de contact affichée (`contact@…`) ne change pas tant que la
+  réception sur contact@thirahome.fr n'est pas confirmée ; (6) les anciennes adresses de retour restent admises chez
+  Supabase pendant un mois. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».

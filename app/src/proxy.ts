@@ -7,6 +7,7 @@ import { ENTETE_CHEMIN, ENTETE_METHODE } from "@/lib/entetes-traversee";
 import { ACTIVITY_COOKIE, lireActivite, secretDActivite, signerActivite, strictestLimits } from "@/lib/session-policy";
 import { COOKIES_SESSION } from "@/lib/supabase/cookies";
 import { statutRedirection } from "@/lib/redirection";
+import { renvoiVersAdresseDefinitive } from "@/lib/site";
 import { ROLES_GERANTS } from "@/lib/ged";
 import { reponseIndisponible, serviceDeConnexionMuet } from "@/lib/reponse-indisponible";
 import {
@@ -157,6 +158,19 @@ function adresseInconnue(pathname: string): boolean {
 
 export async function proxy(request: NextRequest) {
   if(bloquerPendantTransition(request.nextUrl.pathname,request.method,request.nextUrl.searchParams.get("mission")))return NextResponse.json({erreur:MESSAGE_TRANSITION},{status:503,headers:{"Retry-After":"120"}});
+  // Bascule vers www.thirahome.fr (08/12/2026) : une page demandée sur l'ancienne adresse y est renvoyée, chemin et
+  // paramètres conservés ; /api et les envois restent servis (renvoiVersAdresseDefinitive, lib/site.ts).
+  const definitive = renvoiVersAdresseDefinitive({
+    hote: request.headers.get("host") ?? request.nextUrl.host,
+    methode: request.method,
+    chemin: request.nextUrl.pathname,
+    recherche: request.nextUrl.search,
+  });
+  if (definitive) {
+    const renvoi = NextResponse.redirect(definitive, 307);
+    renvoi.headers.set("Cache-Control", "no-store");
+    return renvoi;
+  }
   // L'adresse (sans paramètres) et la méthode de la requête décrivent la ligne d'audit quand un
   // super-administrateur entre dans un espace client (D08, audit du 13/10, SA-01). Posés ici, avant
   // tout retour : toujours écrasés, jamais repris d'une valeur envoyée par le navigateur. Ils ne

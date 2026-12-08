@@ -9540,3 +9540,12 @@ ne plus charger son script tant qu'il n'est pas activé. Règle `mesureVercelAct
 Vercel et avec `GERIMMO_MESURE_VERCEL=1` seulement ; variable documentée dans `app/.env.example`, absente de Vercel
 aujourd'hui. Test : `app/tests/activite-console.test.ts`. La page de confidentialité décrit toujours l'outil de
 Vercel : texte au juriste, non modifié. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».
+
+## [2026-12-07] release | Mesure Vercel activée et recette de production verte (69 sur 69)
+
+Décisions du dirigeant (registre `DECISIONS-2026-11-24.md`) : Web Analytics activé dans Vercel (« C'est activé »),
+puis « Fusionne et publie » pour la PR #424. Réglage `GERIMMO_MESURE_VERCEL=1` ajouté dans Vercel (production
+seulement) avant la construction de la version. PR #424 fusionnée (`main` = `1c4c839c`), contrôle automatique de
+`main` vert (run 47936117481). Sur le déploiement `dpl_2kb2KonLPSmx1bMi8Xk2CCUk8pXC`, `/_vercel/insights/script.js`
+répond 200 en JavaScript. Mise en ligne contrôlée réussie (run 47944375369, approuvée depuis le compte GERIMMO).
+Recette de production (run 47944742923) : 69 contrôles réussis sur 69, plus aucune erreur liée à la mesure.

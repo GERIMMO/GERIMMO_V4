@@ -9579,3 +9579,8 @@ les deux adresses, car `RESEND_WEBHOOK_SUIVI_SECRET` n'est pas réglé dans Verc
 nouvelle adresse réussie (run 48159193804). Documentation mise à jour : `app/.env.example`,
 `app/supabase/templates/LISEZ-MOI.md`. Reste à faire dans Supabase (Codex) : adresse du site, adresses de retour,
 expéditeur SMTP no-reply@thirahome.fr, modèles.
+
+Recette de production sur la nouvelle adresse (run 48159189214, `RECETTE_URL` = `https://www.thirahome.fr`) : 69
+contrôles réussis sur 69. Pendant la recette, deux courriers de l'application, envoyés après la mise en ligne donc
+depuis no-reply@thirahome.fr vers les boîtes de test Resend, sont enregistrés « livré » dans `courriels_durables`
+(21 h 02, heure UTC), sans motif d'échec.

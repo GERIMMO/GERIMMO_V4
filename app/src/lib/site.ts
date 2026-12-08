@@ -11,6 +11,38 @@ export function estOrigineProductionAdmise(origine?: string | null): boolean {
   return ORIGINES_PRODUCTION_ADMISES.some(admise => admise === origine);
 }
 
+/** Les hôtes de l'ancienne adresse : avec et sans « www ». */
+const HOTES_HISTORIQUES: ReadonlySet<string> = new Set([
+  new URL(ORIGINE_PRODUCTION_HISTORIQUE).hostname,
+  new URL(ORIGINE_PRODUCTION_HISTORIQUE).hostname.replace(/^www\./, ""),
+]);
+
+/**
+ * La bascule vers l'adresse définitive (décision du dirigeant, 08/12/2026 : « Bascule les deux »).
+ *
+ * Une PAGE demandée sur l'ancienne adresse (avec ou sans « www ») est renvoyée vers l'adresse définitive,
+ * chemin et paramètres conservés : les liens déjà envoyés par e-mail ou mis en favori continuent de mener au bon
+ * écran. Seulement quand le déploiement est configuré sur l'adresse définitive : avant la bascule, ou après un retour
+ * arrière de la configuration, rien n'est renvoyé.
+ *
+ * Restent servis sur l'ancienne adresse, sans renvoi :
+ *  - les appels de serveurs (/api) : webhooks de Stripe, Zoho Sign et Resend, contrôle de santé de la publication.
+ *    Un prestataire ne suit pas un renvoi ; un webhook renvoyé serait perdu ;
+ *  - les envois (POST et autres) : une action lancée depuis une page déjà ouverte ne doit pas être perdue.
+ * Renvoi temporaire (307), le temps de vérifier la bascule ; il ne reste pas dans la mémoire des navigateurs.
+ */
+export function renvoiVersAdresseDefinitive(
+  requete: { hote: string | null; methode: string; chemin: string; recherche: string },
+  configuree: string | null = adresseDuSite(),
+): string | null {
+  if (configuree !== ORIGINE_DEFINITIVE_SITE) return null;
+  const hote = requete.hote?.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  if (!hote || !HOTES_HISTORIQUES.has(hote)) return null;
+  if (requete.methode !== "GET" && requete.methode !== "HEAD") return null;
+  if (requete.chemin === "/api" || requete.chemin.startsWith("/api/")) return null;
+  return `${ORIGINE_DEFINITIVE_SITE}${requete.chemin}${requete.recherche}`;
+}
+
 /**
  * L'adresse complète, sans barre oblique finale, suit la configuration du déploiement
  * puis son adresse Vercel. Renvoie `null` si aucune adresse n'est configurée.

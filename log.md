@@ -9549,3 +9549,14 @@ seulement) avant la construction de la version. PR #424 fusionnée (`main` = `1c
 `main` vert (run 47936117481). Sur le déploiement `dpl_2kb2KonLPSmx1bMi8Xk2CCUk8pXC`, `/_vercel/insights/script.js`
 répond 200 en JavaScript. Mise en ligne contrôlée réussie (run 47944375369, approuvée depuis le compte GERIMMO).
 Recette de production (run 47944742923) : 69 contrôles réussis sur 69, plus aucune erreur liée à la mesure.
+
+## [2026-12-08] feature | Passage à www.thirahome.fr (préparation)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Bascule les deux ». Préparé sur la branche
+`claude/thira-bascule-thirahome` : règle `renvoiVersAdresseDefinitive` (`app/src/lib/site.ts`), appelée en tête de
+`app/src/proxy.ts`. Une page demandée en lecture sur l'ancienne adresse (avec ou sans « www ») est renvoyée (307,
+sans mise en cache) vers la même page sur www.thirahome.fr, recherche comprise ; rien n'est renvoyé tant que l'adresse
+du site configurée n'est pas exactement `https://www.thirahome.fr`. Jamais renvoyés : `/api/…` et les envois de
+formulaires. Tests : `app/tests/proxy-bascule-thirahome.test.ts`. Restent à faire dans les tableaux de bord (dirigeant
+ou Codex) : domaine www.thirahome.fr servi sans renvoi dans Vercel, domaine thirahome.fr chez Resend, adresses de
+retour chez Supabase. L'adresse d'envoi des e-mails ne change qu'après « Verified » chez Resend.

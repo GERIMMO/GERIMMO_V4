@@ -9584,3 +9584,11 @@ Recette de production sur la nouvelle adresse (run 48159189214, `RECETTE_URL` = 
 contrôles réussis sur 69. Pendant la recette, deux courriers de l'application, envoyés après la mise en ligne donc
 depuis no-reply@thirahome.fr vers les boîtes de test Resend, sont enregistrés « livré » dans `courriels_durables`
 (21 h 02, heure UTC), sans motif d'échec.
+
+## [2026-12-09] ops | Supabase réglé sur www.thirahome.fr et no-reply@thirahome.fr
+
+Compte rendu du dirigeant (registre `DECISIONS-2026-11-24.md`) : réglages Supabase faits, nouvelle clé enregistrée pour
+l'envoi SMTP ; un e-mail de test de récupération, envoyé par Supabase depuis no-reply@thirahome.fr, est livré par Resend
+et son lien ouvre la page de récupération sur www.thirahome.fr. Non vérifié par Claude (aucun accès à Resend ni aux
+réglages d'Authentication). Restent : renvoi de l'ancienne adresse rendu définitif (308) après une semaine sans
+incident ; retrait de `https://www.gerimmo.app/**` des adresses de retour de Supabase après un mois.

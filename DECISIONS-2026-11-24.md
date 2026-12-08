@@ -485,3 +485,8 @@ mot pour mot :
   Claude a vérifié avant la fusion que www.thirahome.fr servait le site sans renvoi, puis réglé dans Vercel, pour la
   production seulement, `NEXT_PUBLIC_SITE_URL` = `https://www.thirahome.fr` et `RESEND_EXPEDITEUR` =
   `no-reply@thirahome.fr`, avant la construction de la version.
+- **Réglages Supabase faits, 09/12 vers 0 h 15 (heure de Paris)**, texte reçu mot pour mot : « C'est validé. Après
+  l'enregistrement de la nouvelle clé, Resend a livré l'e-mail de test envoyé par `no-reply@thirahome.fr`. Le lien
+  ouvre bien la page de récupération sur `www.thirahome.fr`. » Lu par Claude comme le compte rendu de la mission
+  Supabase (adresse du site, adresses de retour, expéditeur SMTP, modèles), pas comme un ordre de fusion : la PR des
+  registres attend toujours « Fusionne ». Claude n'a vu ni la nouvelle clé ni l'écran Supabase.

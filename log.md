@@ -9592,3 +9592,17 @@ l'envoi SMTP ; un e-mail de test de récupération, envoyé par Supabase depuis 
 et son lien ouvre la page de récupération sur www.thirahome.fr. Non vérifié par Claude (aucun accès à Resend ni aux
 réglages d'Authentication). Restent : renvoi de l'ancienne adresse rendu définitif (308) après une semaine sans
 incident ; retrait de `https://www.gerimmo.app/**` des adresses de retour de Supabase après un mois.
+
+## [2026-12-09] dev | Loyers du mois : un seul calcul de l'état des loyers par bail, quel que soit le plan
+
+Demande du dirigeant : « Corrige le test instable des loyers du mois ». Le 08/12, la CI de la PR #427 (première
+tentative) a compté 14 calculs de `etat_loyers_bail` au lieu d'un dans
+`tests/quittancement-mois-baux-termines-base.test.ts` ; c'est le deuxième échec de ce genre (30/11 : 13 calculs). Cause :
+dans `quittancement_mois`, le calcul de l'état des loyers était joint aux logements, aux personnes et aux quittances
+dans la même requête ; selon l'ordre de jointure choisi par PostgreSQL (et un plan gardé pour toute la session), il
+pouvait être refait pour chaque ligne d'une autre table. Ordre exact non reproduit sur PostgreSQL 18.7 (640 états de
+statistiques, 1 024 combinaisons de réglages, dix bases neuves). Correction : migration `20261209100000`, une seconde
+étape à part (`termes_du_mois`, matérialisée) qui ne lit que les baux retenus, puis la jointure avec le reste ; les
+lignes rendues sont identiques (comparées colonne par colonne sur vingt-quatre mois). Retour arrière
+`20261209100000_quittancement_mois_calcul_unique.retour.sql`, test `tests/quittancement-mois-calcul-unique-base.test.ts`.
+Aucune donnée touchée ; non appliquée en production.

@@ -42,6 +42,9 @@ export const FICHIERS_EN_SERIE = [
   "tests/lmnp-convention-jours-base.test.ts",
   // Loyers du mois et baux clôturés (30/11) : retour et rejeu de 20261130130000 (fonction réécrite, droits refermés).
   "tests/quittancement-mois-baux-termines-base.test.ts",
+  // Loyers du mois, un calcul par bail quel que soit le plan (09/12) : retour et rejeu de 20261209100000 (fonction
+  // réécrite, droits refermés) et réglages du planificateur changés dans la transaction du fichier.
+  "tests/quittancement-mois-calcul-unique-base.test.ts",
   // Garde-fous de l'audit des gestes (30/11) : retour et rejeu de 20261130140000 dans la transaction du fichier (clé
   // étrangère posée sur `bien_infos_pratiques` vers `biens` : verrou sur les deux tables ; quatre fonctions réécrites).
   "tests/garde-fous-audit-gestes-base.test.ts",

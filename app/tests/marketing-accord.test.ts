@@ -13,6 +13,8 @@ import {ArretSupervision} from '@/lib/controle-effets';
 import {MESSAGE_LIMITE_IA} from '@/lib/plafond-ia';
 import {sujetMarketing} from '@/lib/contenu-marketing';
 import {RAISON_DIFFUSION_MASQUEE} from '@/lib/diffusion-facebook';
+import {prochainSujetHebdomadaire,titresHebdomadairesCandidats} from '@/lib/ligne-hebdomadaire';
+import type {Phase} from '@/lib/phases-marketing';
 const mocks=vi.hoisted(()=>({client:vi.fn(),facebook:vi.fn(),image:vi.fn(),source:vi.fn(),redaction:vi.fn(),email:vi.fn(),page:vi.fn()}));
 vi.mock('@/lib/supabase/service',()=>({clientDeService:mocks.client}));
 vi.mock('@/lib/facebook',()=>({envoyerSurFacebook:mocks.facebook,retrouverPostFacebook:async()=>null,RefusFacebookCertain:class extends Error{}}));
@@ -28,9 +30,9 @@ beforeEach(()=>{vi.resetAllMocks();mocks.page.mockResolvedValue({configure:true,
  mocks.redaction.mockResolvedValue({cle:'veille-source',audience:'particuliers',titre:'Trêve hivernale : ce qui change',chapo:'Chapo rédigé.',corps:'## Ce qui change\n\nTexte.',facebook:'Texte Facebook rédigé.'});});
 afterEach(()=>{vi.useRealTimers();vi.unstubAllEnvs();});
 
-type Options={actif?:boolean;auto?:boolean;validation?:boolean;echus?:Record<string,unknown>[];cible?:{jour:string;rang:number;parution:string;rattrapage:boolean}|null;existant?:Record<string,unknown>|null;historique?:Record<string,unknown>[];erreurHistorique?:boolean;source?:boolean;titreSource?:string;publicsSource?:string[];jetonDb?:string;erreurCampagne?:boolean;parutionRefusee?:boolean;reservationRefusee?:boolean;statutIA?:string};
+type Options={actif?:boolean;auto?:boolean;validation?:boolean;echus?:Record<string,unknown>[];cible?:{jour:string;rang:number;parution:string;rattrapage:boolean}|null;existant?:Record<string,unknown>|null;historique?:Record<string,unknown>[];erreurHistorique?:boolean;source?:boolean;titreSource?:string;publicsSource?:string[];jetonDb?:string;erreurCampagne?:boolean;parutionRefusee?:boolean;reservationRefusee?:boolean;statutIA?:string;phase?:Phase;titresUtilises?:string[]};
 function contexte(o:Options={}){
- const regle={actif:o.actif??true,publication_automatique:o.auto??true,diffusion_version:1,publicite_active:true,jours_semaine:[2,5],heure_paris:9,heure_preparation_paris:18,validation_obligatoire:o.validation??false,budget_mensuel_cents:1000,veille_mots_inclus:['logement','trêve hivernale','loyer'],veille_mots_exclus:['décarbonation']};
+ const regle={actif:o.actif??true,phase_editoriale:o.phase,publication_automatique:o.auto??true,diffusion_version:1,publicite_active:true,jours_semaine:[2,5],heure_paris:9,heure_preparation_paris:18,validation_obligatoire:o.validation??false,budget_mensuel_cents:1000,veille_mots_inclus:['logement','trêve hivernale','loyer'],veille_mots_exclus:['décarbonation']};
  const articles=new Map<string,Record<string,unknown>>();
  for(const e of o.echus??[])articles.set(e.id as string,{facebook_texte:'fb',facebook_image_url:'https://stockage.test/a.jpg',slug:'slug',chapo:null,statut:'programmee',facebook_post_id:null,facebook_envoi_demarre_le:null,...e});
  if(o.existant)articles.set(o.existant.id as string,o.existant);
@@ -42,6 +44,7 @@ function contexte(o:Options={}){
    case 'jeton_declencheur_marketing':return {data:o.jetonDb??'b'.repeat(64),error:null};
    case 'publications_marketing_echues':return {data:(o.echus??[]).map(e=>e.id),error:null};
    case 'cible_preparation_marketing':return {data:o.cible===undefined?[]:o.cible?[o.cible]:[],error:null};
+   case 'titres_editoriaux_utilises':return {data:o.titresUtilises??[],error:null};
    case 'publier_article_automatique':{const a=articles.get(args?.p_id as string);if(o.parutionRefusee||!a)return {data:false,error:null};a.statut='publiee';return {data:true,error:null};}
    case 'reserver_diffusion_facebook':{const a=articles.get(args?.p_id as string);if(o.reservationRefusee||!a||a.facebook_envoi_demarre_le)return {data:false,error:null};a.facebook_envoi_demarre_le='now';return {data:true,error:null};}
    case 'reserver_visuel_marketing':{const a=articles.get(args?.p_id as string);if(!a||(a.image_essais as number)>=2)return {data:false,error:null};a.image_essais=(a.image_essais as number)+1;a.image_en_cours_le=new Date().toISOString();return {data:true,error:null};}
@@ -113,6 +116,29 @@ describe('mission marketing : diffusion de l’échu',()=>{
 });
 
 describe('mission marketing : préparation de la veille',()=>{
+ it.each([
+  {jour:'2026-10-06',rang:0,parution:'2026-10-06T07:00:00.000Z',rattrapage:false},
+  CIBLE,
+ ])('programme le sujet du créneau de lancement $rang en ignorant les titres déjà utilisés',async(cible)=>{
+  const titres=titresHebdomadairesCandidats(cible.rang,cible.jour);
+  const premier=prochainSujetHebdomadaire(cible.rang,new Set(),cible.jour);
+  if (!premier) throw new Error('Un premier sujet est attendu.');
+  const titresUtilises=[premier.titre];
+  const sujet=prochainSujetHebdomadaire(cible.rang,new Set(titresUtilises),cible.jour);
+  if (!sujet) throw new Error('Un autre sujet est attendu.');
+  const contexteDuJour=contexte({phase:'lancement',cible,titresUtilises});
+
+  const reponse=await GET(requete());
+
+  expect(reponse.status).toBe(200);
+  expect(sujet.titre).not.toBe(premier.titre);
+  expect(contexteDuJour.rpc).toHaveBeenCalledWith('titres_editoriaux_utilises',{p_titres:titres});
+  expect(contexteDuJour.insertions).toEqual([
+   expect.objectContaining({titre:sujet.titre,facebook_texte:sujet.facebook,marketing_jour:cible.jour}),
+  ]);
+  expect(contexteDuJour.rpc).toHaveBeenCalledWith('programmer_publication_marketing',{p_id:'nouveau',p_pour:cible.parution});
+  expect(mocks.facebook).not.toHaveBeenCalled();
+ });
  it.each(['publiee','programmee','refusee'])('ne recrée pas un contenu identique déjà %s, sans image ni courriel supplémentaires',async(statut)=>{
   const sujet=sujetMarketing(new Date(`${CIBLE.jour}T12:00:00Z`),CIBLE.rang);
   const c=contexte({cible:CIBLE,historique:[{id:'original',titre:sujet.titre,corps:sujet.corps,statut}]});

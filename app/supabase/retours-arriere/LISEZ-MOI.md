@@ -654,7 +654,7 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
-`20261209100000` (loyers du mois, un seul calcul de l’état des loyers par bail : rend à `quittancement_mois` sa définition de `20261130130000`, à jouer avant le retour de celle-ci ; aucune donnée touchée ; indépendant des autres), puis
+`20261209100000` (loyers du mois, un seul calcul de l’état des loyers par bail : rend à `quittancement_mois` sa définition du 30/11, celle de la migration 20261130130000, dont le retour vient plus loin dans cette chaîne ; aucune donnée touchée ; indépendant des autres), puis
 `20261207400000` (journal sous le nom Thira, sans prix ni essai : seulement sur décision écrite du dirigeant ; le retour remet les textes d’origine des articles et des plans de sujets, gardés dans deux tables de copie ; indépendant des autres), puis
 `20261207300000` (période de lancement gratuite, mission Thira, phase 5 : seulement sur décision écrite du dirigeant ; le retour rend à `org_ecriture_ouverte` sa règle d’avant, et un essai échu repasse en lecture seule), puis
 `20261203132000` (révision facultative du forfait de charges : remettre le code précédent ; jouer le retour seulement si aucun forfait n’a été révisé. Sinon conserver cette migration et préparer un correctif en avant. Joue avant le retour de la seconde reprise du lot D2 qui réécrit le déclencheur des appels), puis

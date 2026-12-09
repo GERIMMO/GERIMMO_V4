@@ -4,6 +4,7 @@ import { verifierAvantEffet, ArretSupervision } from "@/lib/controle-effets";
 import {clientDeService} from '@/lib/supabase/service';
 import {consignerTache,porteurDuSecret} from '@/lib/tache';
 import {sujetMarketing,type SujetMarketing} from '@/lib/contenu-marketing';
+import {prochainSujetHebdomadaire,titresHebdomadairesCandidats} from '@/lib/ligne-hebdomadaire';
 import {evaluerPertinence} from '@/lib/pertinence-veille';
 import {redigerArticleVeille} from '@/lib/redaction-veille';
 import {couperAuMot} from '@/lib/utils';
@@ -139,6 +140,15 @@ export async function diffuserPostsEchus(db:Db,r:Reglages,options:{manuel?:boole
 type Cible={jour:string;rang:number;parution:string;rattrapage:boolean};
 
 async function choisirSujet(db:Db,r:Reglages,cible:Cible):Promise<{sujet:SujetMarketing;source:string|null;motifs:string[]}|{erreur:string}>{
+ if (r.phase_editoriale === 'lancement') {
+  const candidats = titresHebdomadairesCandidats(cible.rang, cible.jour);
+  if (!candidats.length) return {erreur:'Le créneau pratique ou alerte est introuvable.'};
+  const historique = await db.rpc('titres_editoriaux_utilises', {p_titres:candidats});
+  if (historique.error) return {erreur:'Impossible de vérifier les sujets déjà proposés.'};
+  const sujet = prochainSujetHebdomadaire(cible.rang, new Set<string>(historique.data ?? []), cible.jour);
+  if (!sujet) return {erreur:'Tous les sujets de ce créneau ont déjà été proposés.'};
+  return {sujet,source:null,motifs:[]};
+ }
  if (r.phase_editoriale !== undefined && !(cible.rang === 0 && ['communaute','fidelisation'].includes(r.phase_editoriale))) {
   if (!phaseValide(r.phase_editoriale)) return {erreur:"Phase éditoriale inconnue : vérifiez les réglages."};
   const historique = await db.rpc("titres_editoriaux_utilises", {p_titres:titresEditoriauxCandidats(r.phase_editoriale,cible.jour)});

@@ -490,3 +490,6 @@ mot pour mot :
   ouvre bien la page de récupération sur `www.thirahome.fr`. » Lu par Claude comme le compte rendu de la mission
   Supabase (adresse du site, adresses de retour, expéditeur SMTP, modèles), pas comme un ordre de fusion : la PR des
   registres attend toujours « Fusionne ». Claude n'a vu ni la nouvelle clé ni l'écran Supabase.
+- **Correction du test instable des loyers du mois, 09/12 (matin, heure de Paris)**, texte reçu mot pour mot :
+  « Corrige le test instable des loyers du mois ». Lu par Claude comme un ordre de corriger la cause, sur une branche
+  dédiée avec sa PR, sans fusion ni mise en ligne : la migration `20261209100000` attend « Fusionne », puis « Publie ».

@@ -36,7 +36,8 @@ describe("journal Thira — manifeste, retour et migration additive (sans base)"
   it("la migration est au manifeste une seule fois, avec son retour listé, et le fichier tourne en série", () => {
     const manifeste = readFileSync("e2e/local/ordre-migrations.txt", "utf8").trim().split(/\r?\n/);
     expect(manifeste.filter((l) => l === `${NOM}.sql`)).toHaveLength(1);
-    expect(manifeste.at(-1)).toBe(`${NOM}.sql`);
+    // Juste après la phase 5 de Thira ; 20261209100000 (loyers du mois, 09/12) vient ensuite.
+    expect(manifeste.indexOf(`${NOM}.sql`)).toBe(manifeste.indexOf("20261207300000_lancement_gratuit.sql") + 1);
     expect(existsSync(`supabase/retours-arriere/${NOM}.retour.sql`)).toBe(true);
     expect(readFileSync("supabase/retours-arriere/LISEZ-MOI.md", "utf8")).toContain(`| \`${NOM}.retour.sql\` | \`${NOM}.sql\``);
     expect(readFileSync("tests/relais-migrations-manifeste.test.ts", "utf8")).toContain(`"${NOM}.sql",`);

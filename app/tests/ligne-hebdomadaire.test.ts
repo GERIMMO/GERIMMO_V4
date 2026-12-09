@@ -34,6 +34,15 @@ describe("ligne éditoriale hebdomadaire", () => {
     expect(prochainSujetHebdomadaire(-1, new Set(), "2027-01-08")).toBeUndefined();
   });
 
+  it.each([
+    ["2027-04-02", "d’avril 2027"],
+    ["2027-09-02", "de septembre 2027"],
+  ])("affiche le mois dans le titre de section pour %s", (jour, mois) => {
+    const historique = new Set(titresHebdomadairesCandidats(0));
+    const sujet = prochainSujetHebdomadaire(0, historique, jour);
+    expect(sujet?.corps).toContain(`## Votre point ${mois}\n`);
+  });
+
   it.each([0, 1])("renouvelle le créneau %s après le stock initial sur l’année suivante", rang => {
     const historique = new Set(titresHebdomadairesCandidats(rang));
     const corpsPrecedents = new Set<string>();
@@ -49,7 +58,7 @@ describe("ligne éditoriale hebdomadaire", () => {
         expect(titres).toContain(sujet.titre);
         expect(sujetDansPerimetre(sujet.titre)).toBe(true);
         expect(sujet.cle).toContain(`-suivi-${cleMois}`);
-        expect(sujet.corps).toContain("## Votre point de ");
+        expect(sujet.corps).toMatch(/^## Votre point (?:de |d’)/);
         expect(sujet.corps.length).toBeGreaterThanOrEqual(200);
         expect(sujet.facebook).not.toMatch(/https?:\/\//);
         expect(corpsPrecedents.has(sujet.corps)).toBe(false);

@@ -1,4 +1,5 @@
 import type { SujetMarketing } from "./contenu-marketing";
+import { deElide } from "./elision";
 
 type Fiche = Pick<SujetMarketing, "cle" | "titre" | "chapo" | "facebook"> & {
   exemple: string;
@@ -267,7 +268,7 @@ function candidats(rang: number, jour?: string): SujetMarketing[] {
     audience: "particuliers",
     titre: `${fiche.suivi.nom} en ${mois}`,
     chapo: fiche.suivi.situation,
-    corps: contenuArticle(fiche, `Votre point de ${mois}`, fiche.suivi.situation, fiche.suivi.verifications),
+    corps: contenuArticle(fiche, `Votre point ${deElide(mois)}`, fiche.suivi.situation, fiche.suivi.verifications),
     facebook: `${fiche.suivi.nom} en ${mois}. ${fiche.suivi.situation}`,
   })));
 }

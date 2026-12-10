@@ -280,7 +280,7 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
     expect(texte).toContain("Reçu sur la période 400,00 € 1 sur 3 réglé en entier");
     // Audit du 01/12/2026 : la tuile du mois dit ce qui reste à échoir, sans relance ; le reste dû se ventile (échu de ce
     // mois, repris au décompte) et le compte des relances est dans le bloc des retards.
-    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 500,00 € de ce mois déjà échus : voir les retards À encaisser 500,00 € Repris au décompte de départ · 640,00 €");
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 500,00 € de ce mois déjà échus : voir les retards À encaisser sur novembre 2026 500,00 € Ce mois seulement · retards de tous les mois plus bas Repris au décompte de départ · 640,00 €");
     expect(texteDe(carte)).toContain("500,00 € échus et non réglés · 1 locataire à relancer");
     expect(rangsImpayes).toEqual([{ href: `/agence/${ORG}/baux/${AUTRE}#loyers`, texte: "Martin Paul Les Ormes · 500,00 € échus : novembre 2026 (échéance du 5 novembre 2026) Relancer sur le bail →" }]);
     expect(texteDe(carte)).not.toContain("640,00 €");
@@ -293,7 +293,7 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
   it("seul impayé du mois : rien à relancer, et l'écran ne dit plus « tout est encaissé »", async () => {
     const { texte, rangsImpayes, html } = await page([repris(), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
     // Audit du 01/12/2026 : tuile « À échoir » (sans relance), et le bloc daté des retards à la place de la carte du bas.
-    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance À encaisser 0,00 € Repris au décompte de départ · 640,00 €");
+    expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance À encaisser sur novembre 2026 0,00 € Repris au décompte de départ · 640,00 €");
     expect(texte).toContain("1 sur 2 réglé en entier");
     expect(rangsImpayes).toEqual([]);
     expect(texte).toContain("Aucun loyer échu ne reste à régler au 30 novembre 2026.");

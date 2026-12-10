@@ -231,7 +231,8 @@ export function regrouperActionsDuJour({
       titre: `Rapport ${deElide(new Date(r.mois).toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" }))}`,
       detail: `${p ? nomComplet(p) : "Mandant"} · à valider avant envoi`,
       echeance,
-      href: `${base}/comptabilite`,
+      // Audit du 10/12 (ESP-05) : « Valider » ouvrait l'onglet Journal ; les rapports sont sous « Rapports ».
+      href: `${base}/comptabilite?vue=rapports`,
     });
   }
 

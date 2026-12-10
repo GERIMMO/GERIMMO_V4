@@ -8,9 +8,11 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 const champ="w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 export function DecisionRetour({retour,donneesPersonnelles=false}:{retour:RetourUtilisateur;donneesPersonnelles?:boolean}){
  const pret=useHydrate();
- const [decision,setDecision]=useState('en_examen');
- const {etat,soumettre,enCours}=useActionRetour(deciderRetour.bind(null,retour.id,retour.version));
  const etats=retour.nature==='idee'?['en_examen','retenue','non_retenue','deja_couverte']:['en_examen','en_cours','resolu'];
+ // Audit du 10/12 (CON-14) : la liste partait toujours sur « En examen » ; répondre à une demande « en cours » sans
+ // retoucher la liste la faisait revenir en arrière. Elle part désormais de l'état de la demande, s'il est proposé.
+ const [decision,setDecision]=useState(etats.includes(retour.etat)?retour.etat:'en_examen');
+ const {etat,soumettre,enCours}=useActionRetour(deciderRetour.bind(null,retour.id,retour.version));
  return <form data-saisie-confirmee onSubmit={soumettre} className="mt-5 space-y-3 border-t border-[var(--filet)] pt-4">
   <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm"><span>Décision</span><select name="etat" className={champ} disabled={!pret} title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE} value={decision} onChange={e=>setDecision(e.target.value)}>{etats.map(e=><option key={e} value={e}>{ETATS_RETOUR[e]}</option>)}</select></label>
    {donneesPersonnelles?<input type="hidden" name="gravite" value={retour.gravite}/>:<label className="space-y-1 text-sm"><span>Gravité</span><select name="gravite" className={champ} defaultValue={retour.gravite}>{Object.entries(GRAVITES_RETOUR).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>}</div>

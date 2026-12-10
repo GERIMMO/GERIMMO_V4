@@ -208,6 +208,21 @@ describe("la section « Clôturer l'incident » est la cible des liens #cloture 
   });
 });
 
+// Audit du 10/12 (ECR-07) : l'en-tête « Prochaine étape » ne redemande pas de solliciter un artisan déjà sollicité.
+describe("la prochaine étape d'un dossier qualifié suit la sollicitation des artisans", () => {
+  it("sans sollicitation : « Organiser la résolution »", async () => {
+    const t = texte(await afficher("qualifie"));
+    expect(t).toContain("Prochaine étape Organiser la résolution");
+    expect(t).not.toContain("Suivre les demandes de devis");
+  });
+
+  it("un artisan déjà sollicité : « Suivre les demandes de devis », sans redemander d'en solliciter un", async () => {
+    const t = texte(await afficher("qualifie", [evenement(1, "sollicitation", { artisan_id: "a-1" })]));
+    expect(t).toContain("Prochaine étape Suivre les demandes de devis");
+    expect(t).not.toContain("Sollicitez un artisan si nécessaire");
+  });
+});
+
 beforeEach(() => {
   etat.supabase = null;
   etat.proprietaire = false;

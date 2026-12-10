@@ -180,7 +180,9 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     </section>}
     {(loyersMois === null || patrimoine === null) && <p className="err" role="alert">Certains chiffres n’ont pas pu être vérifiés. Rechargez la page.</p>}
 
-    {!compteNeuf && patrimoine?.contrats === 0 && <details className={styles.suiviPrioritaire}>
+    {/* Audit du 10/12 (ESP-04, P-34) : ouvert d'office. Entre le premier bien et le premier bail, c'est le moment où
+        le bailleur a le plus besoin du guide ; le volet n'existe que tant qu'aucun bail n'est en cours. */}
+    {!compteNeuf && patrimoine?.contrats === 0 && <details className={styles.suiviPrioritaire} open>
       <summary>Les étapes de ma première location</summary>
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire automatiqueProposeAilleurs />
     </details>}
@@ -194,7 +196,9 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
         {lectureIncidents.indisponible && <p className={styles.note}>Certaines actions rapides sont indisponibles. Vous pouvez ouvrir la fiche de l’incident.</p>}
         {listeDemandes(critiques, "Prioritaires", "priorites-titre")}
         <RappelsLoyers supabase={supabase} orgId={orgId} lectureSeule={lectureSeule} rappelsLus={rappels} />
-        {(critiques.length > 0 || (actions.length > 0 && !loyersAConfirmer)) && <Link className={styles.toutesDemandes} href={`${base}/alertes`}>Voir toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
+        {/* Audit du 10/12 (ESP-09) : le lien suit toute demande, même quand des loyers attendent une confirmation.
+            Le propriétaire n'a pas d'entrée « Alertes » au menu : c'est son seul accès à la liste complète. */}
+        {actions.length > 0 && <Link className={styles.toutesDemandes} href={`${base}/alertes`}>Voir toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
       </div>
     </details>}
 

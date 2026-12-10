@@ -91,7 +91,9 @@ export async function FacturesIncident({orgId,incidentId,imputation,base=baseEsp
       {mission?.debut_prevu && termineLe && " · "}
       {termineLe && <>Intervention terminée le {formaterDateHeure(termineLe)}</>}
     </p>}
-    {termineAvant && <p role="note" className="rounded-lg border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-sm text-[var(--warning-soft-foreground)]">
+    {/* Audit du 10/12 (INC-16, P-49) : le conseil ne vaut qu'avant la décision ; il disparaît d'une facture validée,
+        réglée ou refusée. */}
+    {termineAvant && etat === "deposee" && <p role="note" className="rounded-lg border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-sm text-[var(--warning-soft-foreground)]">
       L’artisan a déclaré l’intervention terminée avant le rendez-vous confirmé avec le locataire : contrôlez le travail avant de valider.
     </p>}
     {/* P2-04 : l'artisan a relancé pour cette facture (la relance vit tant que la facture n'est ni réglée ni refusée). */}

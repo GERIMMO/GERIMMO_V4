@@ -187,7 +187,7 @@ describe("regrouperActionsDuJour — les rapports de gestion", () => {
       source: "rapport",
       nature: "Rapport de gestion",
       echeance: "2026-10-08",
-      href: `/agence/${ORG}/comptabilite`,
+      href: `/agence/${ORG}/comptabilite?vue=rapports`,
     });
     expect(plan.aVenir[0].detail).toContain("Durand Paul");
   });

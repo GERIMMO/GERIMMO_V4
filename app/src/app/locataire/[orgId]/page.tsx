@@ -279,7 +279,18 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
       action: "Choisir",
     });
   }
-  if (bail && enRetard && prochaine) {
+  // Audit du 10/12 (ECR-06) : avec plusieurs échéances à régler, la tâche donne le total, comme la tuile voisine.
+  // Elle ne citait que le reste du plus ancien mois, plus petit que le montant réellement dû.
+  if (bail && enRetard && prochaine && retards.length > 1) {
+    const pourToute = montantCommun(colocation, retards) ? " pour toute la colocation," : "";
+    aFaire.push({
+      cle: "loyer",
+      titre: `${retards.length} échéances de loyer à régler`,
+      detail: `${eur(totalRetard)} à régler au total${pourToute} par virement à votre ${qui}, en commençant par ${moisLong(prochaine.periode)}.`,
+      href: `/locataire/${orgId}/loyers`,
+      action: "Mes paiements",
+    });
+  } else if (bail && enRetard && prochaine) {
     aFaire.push({
       cle: "loyer",
       titre: `Loyer ${deElide(moisLong(prochaine.periode))} à régler`,

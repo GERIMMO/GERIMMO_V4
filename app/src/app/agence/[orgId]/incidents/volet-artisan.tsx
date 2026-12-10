@@ -306,6 +306,7 @@ export async function VoletArtisan({
   categorie,
   imputation,
   lotId,
+  sansLocataire = false,
   estProprietaire = false,
 }: {
   orgId: string;
@@ -314,6 +315,8 @@ export async function VoletArtisan({
   categorie: string;
   imputation: string | null;
   lotId: string | null;
+  /** Audit du 10/12 (INC-03) : aucun bail rattaché à l'incident, donc aucun locataire pour retenir un créneau. */
+  sansLocataire?: boolean;
   estProprietaire?: boolean;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
@@ -599,7 +602,9 @@ export async function VoletArtisan({
   const actionDevis = prochaineActionIncident(etat, { statut: mission?.statut, devis: devisAExaminer.length ? "recu" : undefined },
     "Vous", demandesOuvertes.map(s => s.statut));
   const prochainsCreneaux = creneauxEnAttente.filter(c => new Date(c.debut).getTime() > maintenant);
-  const consigne = mission ? consigneMission(mission, prochainsCreneaux, !lotId, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
+  // Seul le locataire d'un bail rattaché à l'incident peut retenir un créneau (choisir_creneau).
+  const choixLocataire = Boolean(lotId) && !sansLocataire;
+  const consigne = mission ? consigneMission(mission, prochainsCreneaux, !choixLocataire, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
   const missionProposee = mission?.statut === "proposee" || mission?.statut === "confiee";
   const attendReponseArtisan = Boolean(consigne?.attente && mission && (
     missionProposee || (lotId && !mission.debut_prevu && mission.statut !== "en_cours" && prochainsCreneaux[0]?.propose_par === "locataire")
@@ -628,7 +633,7 @@ export async function VoletArtisan({
         {mission && consigne && !["terminee", "annulee", "refusee"].includes(mission.statut) && <PrioriteIncident id="mission" action={{
           titre: consigne.liens?.[0]?.titre ?? (attendReponseArtisan ? "Voir le suivi" : consigne.titre),
           cible: consigne.liens?.[0]?.cible ?? `mission-${mission.id}`,
-          responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" && lotId ? "Locataire" : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants",
+          responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" ? (choixLocataire ? "Locataire" : "Vous") : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants",
           priorite: 30,
           etat: mission.statut === "en_cours" ? "Intervention en cours" : missionProposee ? "Artisan sollicité" : mission.debut_prevu ? "Rendez-vous prévu" : "Rendez-vous à organiser",
           echeance: mission.debut_prevu ? `Prévu le ${formaterDateHeure(mission.debut_prevu)}` : undefined,
@@ -1145,7 +1150,8 @@ export function ConsultationOuverte({
     <Card className={estProprietaire ? "incident-carte-intervention" : undefined}>
       <CardHeader>
         <div className="entete-carte !mb-0">
-          <CardTitle className="text-base">{estProprietaire ? "Artisans et devis" : "Mise en concurrence"}</CardTitle>
+          {/* Audit du 10/12 (ECR-07) : « Mise en concurrence » contredisait l'encadré « Devis unique assumé ». */}
+          <CardTitle className="text-base">{estProprietaire ? "Artisans et devis" : consultation.devis_unique_assume ? "Consultation des artisans" : "Mise en concurrence"}</CardTitle>
           {/* 24/09 : « 1 artisan sur 2 » se lisait comme une fraction ; le
               « 2 » est le plafond de sollicitations en parallèle (RM-9.1.1). */}
           <span className="mono-discret">

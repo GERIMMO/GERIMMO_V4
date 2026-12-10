@@ -275,8 +275,9 @@ describe("Mes paiements : historique et dette", () => {
 
   it.each([
     [1, "novembre 2026 sera soldé"],
-    [2, "novembre 2026 et 1 autre mois seront soldés"],
-    [3, "novembre 2026 et 2 autres mois seront soldés"],
+    // Audit du 10/12 (ECR-06) : la phrase nomme les mois restant dus, et non « 1 autre mois ».
+    [2, "septembre et novembre 2026 seront soldés"],
+    [3, "les 3 mois restant dus, de septembre à novembre 2026, seront soldés"],
   ])("accorde le message d’attestation quand %i mois restent à régler", async (nombre, finDePhrase) => {
     const autresMois = ["2026-09-01", "2026-10-01"].slice(0, nombre - 1).map(periode => ({ ...novembre, periode }));
     banc.donnees = { mon_echeancier_locataire: [...autresMois, novembre], mon_bail_locataire: [bail] };
@@ -394,7 +395,8 @@ describe("Paiements après un départ individuel", () => {
       ],
     };
     const texte = texteDe(await rendre(PageLoyers));
-    expect(texte).toMatch(/Total à régler à ce jour \(2 échéances\)1\s*140,00 €/);
+    // Audit du 10/12 (ECR-06) : le total dû à ce jour est le titre et le montant en gros, puis chaque échéance.
+    expect(texte).toMatch(/Total à régler à ce jour \(2 échéances\)1\s*140,00 €septembre 2026 · échu le 5 septembre 2025640,00 €novembre 2026 · échu le 5 novembre 2025500,00 €Détail de septembre 2026, le mois le plus ancien/);
     expect(texte).toMatch(/Il reste 500,00 € à régler/);
     expect(texte).not.toMatch(/Il reste 1\s*480,00 € à régler/);
     banc.donnees.mon_echeancier_locataire = [{ ...septembre, statut: "impaye" }, moisPaye];
@@ -469,6 +471,16 @@ describe("Accueil : un terme à vérifier n'est pas dit « à jour »", () => {
     expect(texte).toContain("500,00 €");
     expect(texte).toContain("640,00 € à vérifier pour les périodes à cheval sur la fin de solidarité.");
     expect(texte).not.toContain("À jour");
+  });
+
+  // Audit du 10/12 (ECR-06) : deux mois en retard → la tâche de l'accueil donne le total, comme la tuile voisine.
+  it("deux échéances en retard : la tâche cite le total dû, pas seulement le reste du plus ancien mois", async () => {
+    const octobre = { ...novembre, periode: "2026-10-01", date_echeance: "2026-10-05", montant_du: 700, montant_couvert: 0, statut: "impaye", quittance_id: null };
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [octobre, novembre] };
+    const texte = texteDe(await rendre(PageAccueil));
+    expect(texte).toContain("2 échéances de loyer à régler");
+    expect(texte).toMatch(/1\s100,00 € à régler au total par virement à votre gestionnaire, en commençant par octobre 2026\./);
+    expect(texte).not.toContain("Loyer d’octobre 2026 à régler");
   });
 
   it("témoin : sans terme à vérifier, le prochain loyer est dit « À jour »", async () => {

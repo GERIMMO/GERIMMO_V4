@@ -118,6 +118,22 @@ export default async function PageNouvelIncident(
                 chambre en colocation : il ne s'ouvre pas sur une lecture partielle. */}
             {erreurLots || erreurBaux || erreurChambres || erreurPieces ? (
               <EchecLecture quoi={[erreurLots ? "les lots du parc" : "les baux, chambres et pièces des lots"]} />
+            ) : lots.length === 0 ? (
+              // Audit du 10/12 (INC-18, n° 37) : sans logement, le formulaire s'ouvrait sur une liste vide, sans dire
+              // pourquoi. Un incident se rattache toujours à un logement : on dit quoi faire d'abord.
+              <div className="vide-guide">
+                <p className="titre">{estProprietaire ? "Ajoutez d’abord un logement" : "Aucun lot dans le parc"}</p>
+                <p className="explication">
+                  {estProprietaire
+                    ? "Un incident se déclare sur un logement. Ajoutez le vôtre, puis revenez déclarer l’incident."
+                    : "Un incident se déclare sur un lot. Le parc ne compte encore aucun lot ouvert."}
+                </p>
+                <div className="geste">
+                  <Link href={estProprietaire ? `${base}/parc/nouveau` : `${base}/parc`} className="btn-secondaire">
+                    {estProprietaire ? "Ajouter un logement" : "Voir le parc"}
+                  </Link>
+                </div>
+              </div>
             ) : (
               <FormulaireIncident orgId={orgId} lots={lots} lotInitial={lots.find(l => l.id === lotDemande)?.id} estProprietaire={estProprietaire} />
             )}

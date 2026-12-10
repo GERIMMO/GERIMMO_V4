@@ -174,6 +174,8 @@ describe("les tâches planifiées", () => {
       "marketing",
       "territoire",
       "sauvegarde",
+      // Audit du 10/12 (CON-08) : la tâche de chaque minute (/api/cron/factures).
+      "factures",
     ]);
   });
 
@@ -201,6 +203,35 @@ describe("les tâches planifiées", () => {
       marketing: "jamais",
       veille: "jamais",
       sauvegarde: "ok", // quotidienne depuis le 27/09 (RPO 24 h) : vingt heures, c'est à l'heure
+      factures: "jamais",
+    });
+  });
+
+  // Audit du 10/12 (CON-08) : la tâche de chaque minute écrivait `tache_factures` (depuis la ronde des rappels) sans
+  // que personne la lise, et ne consignait ni ses échecs ni son passage. Elle est suivie, en continu.
+  describe("la tâche des factures, chaque minute (audit du 10/12, CON-08)", () => {
+    const factures = (lignes: ReturnType<typeof passe>[]) => etatTaches(dernieresTaches(lignes), maintenant).find((t) => t.nom === "factures")!;
+
+    it("est suivie sous son nom, en continu, sans « Lancer maintenant »", () => {
+      const t = TACHES.find((x) => x.nom === "factures")!;
+      expect(t).toMatchObject({ libelle: "Factures de fourniture et reprise des e-mails", periodicite: "continue", horaire: "Chaque minute", commandable: false, equipe: "finance" });
+      // Les autres gardent leur rythme quotidien.
+      expect(TACHES.filter((x) => x.nom !== "factures").every((x) => x.periodicite === "quotidienne")).toBe(true);
+    });
+
+    it("un battement de l'heure la garde à l'heure ; trois heures sans battement, elle est en retard", () => {
+      const battement = { traitees: 4, a_verifier: 0, echecs: 0, notifications_en_echec: 0 };
+      expect(factures([passe("factures", 1, battement)])).toMatchObject({ etat: "ok", bilan: "actions réalisées : 4, actions à reprendre : 0" });
+      expect(factures([passe("factures", 2.5, battement)]).etat).toBe("ok");
+      expect(factures([passe("factures", 3.5, battement)]).etat).toBe("retard");
+      expect(pointsBloquants([], [factures([passe("factures", 3.5, battement)])], 0)).toBe(1);
+    });
+
+    it("un échec partiel ou une passe interrompue la met en échec", () => {
+      expect(factures([passe("factures", 0.1, { traitees: 0, a_verifier: 0, echecs: 1, notifications_en_echec: 0, etapes_indisponibles: ["suivi_courriels"] })]).etat).toBe("echec");
+      expect(factures([passe("factures", 0.1, { erreur: "Traitement des factures et des e-mails interrompu", echecs: 1 })]).etat).toBe("echec");
+      // La dernière ligne fait foi : une réussite après l'échec la remet à l'heure.
+      expect(factures([passe("factures", 0.05, { traitees: 0, echecs: 0 }), passe("factures", 0.1, { echecs: 1 })]).etat).toBe("ok");
     });
   });
 
@@ -230,6 +261,15 @@ describe("les tâches planifiées", () => {
     const lignes = [passe("veille", 3, { preparees: 5, etudiees: 2, echecs: [] })];
     const veille = etatTaches(dernieresTaches(lignes), maintenant).find((t) => t.nom === "veille");
     expect(veille).toMatchObject({ etat: "ok", bilan: "nouvelles actualités collectées : 5, actualités étudiées : 2, actions à reprendre : 0" });
+  });
+
+  // Audit du 10/12 (CON-02 et CON-05) : un envoi retenu, interrupteur fermé, et les étapes payantes suspendues pendant le
+  // lancement gratuit se lisent dans le bilan, sans mettre la tâche en échec.
+  it("des envois retenus ou des étapes payantes suspendues ne sont pas des échecs", () => {
+    const rappels = etatTaches(dernieresTaches([passe("rappels", 3, { rappeles: 0, echecs: 0, suspendus: 3 })]), maintenant).find((t) => t.nom === "rappels");
+    expect(rappels).toMatchObject({ etat: "ok", bilan: "rappels envoyés : 0, actions à reprendre : 0, envois retenus (envoi automatique fermé) : 3" });
+    const abonnements = etatTaches(dernieresTaches([passe("abonnements", 3, { echecs: 0, suspendue_lancement: true })]), maintenant).find((t) => t.nom === "abonnements");
+    expect(abonnements).toMatchObject({ etat: "ok", bilan: "actions à reprendre : 0, étapes payantes suspendues (lancement gratuit) : oui" });
   });
 
   it("conserve l'alerte pour une liste d'échecs non vide", () => {

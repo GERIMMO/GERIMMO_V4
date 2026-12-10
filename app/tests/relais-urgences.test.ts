@@ -543,6 +543,8 @@ describe("l'e-mail de 5 h et le rappel des urgences", () => {
       tech_log: [
         { evenement: "tache_orchestrateur", details: { dossiers: 0 }, created_at: le },
         { evenement: "tache_sauvegarde", details: { echecs: 0, octets: 1, fichiers: 1, taches: 9 }, created_at: le },
+        // Audit du 10/12 (CON-08) : la tâche des factures de chaque minute, suivie par Santé, avec son battement de l'heure.
+        { evenement: "tache_factures", details: { traitees: 0, a_verifier: 0, echecs: 0 }, created_at: le },
       ],
       agent_missions: [],
     };

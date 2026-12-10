@@ -188,7 +188,7 @@ export async function RecapitulatifFiscal(props: {
         {lots.map(l => <ExerciceLot key={`${l.id}-${exercices.get(l.id)?.version ?? 0}`}
           orgId={orgId} lot={l} annee={annee} exercice={exercices.get(l.id)} recettesSeules={recettesSeules} />)}
       </section>
-      <section className="space-y-3">
+      <section id="qualification-fiscale" className="scroll-mt-24 space-y-3">
         <h2 className="font-medium">{recettesSeules ? "Qualifier les recettes" : "Qualifier les pièces"}</h2>
         <p className="text-sm text-muted-foreground">Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine.</p>
         {pieces.filter(e => e.id && !e.contre_ecriture_de && e.categorie !== "depot_garantie"

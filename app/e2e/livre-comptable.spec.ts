@@ -179,20 +179,24 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await db.query("set local role authenticated");
     await db.query("select public.enregistrer_convention_jours_lmnp($1,'jours_exacts')", [loueur]);
     await db.query("select public.enregistrer_immobilisation_lmnp($1,$2,$3,'structure','Structure fictive',1200000,'2025-01-01','2025-01-01',20,null)", [randomUUID(), loueur, lot]);
+    await db.query("select public.enregistrer_immobilisation_lmnp($1,$2,$3,'mobilier','Table conservée pendant tout l’exercice',20000,'2025-01-01','2025-01-01',5,null)", [randomUUID(), loueur, lot]);
     const bic = (await db.query("select public.ouvrir_exercice_comptable($1,$2,$3,'bic_reel','2025-01-01','2025-12-31',true) id", [patrimoine, loueur, "987654324"])).rows[0].id;
     await db.query("select public.valider_ecriture_comptable($1,$2,$3,'AN','2025-01-01','2025-01-01','OUVERTURE-LMNP',null,'Solde fictif de reprise',$4)",
       [patrimoine, bic, randomUUID(), JSON.stringify([{ compte: "213", intitule: "Constructions", debit: 1200000, credit: 0 }, { compte: "101", intitule: "Capital", debit: 0, credit: 1200000 }])]);
+    await db.query("select public.valider_ecriture_comptable($1,$2,$3,'AC','2025-01-01','2025-01-01','TABLE-TEST',null,'Table fictive conservée',$4)",
+      [patrimoine, bic, randomUUID(), JSON.stringify([{ compte: "2184", intitule: "Mobilier", debit: 20000, credit: 0 }, { compte: "404", intitule: "Fournisseurs d’immobilisations", debit: 0, credit: 20000 }])]);
     await db.query("select public.valider_ecriture_comptable($1,$2,$3,'AC','2025-02-01','2025-02-01','ACQUISITION-TEST',null,'Mobilier de test',$4)",
       [patrimoine, bic, randomUUID(), JSON.stringify([{ compte: "2184", intitule: "Mobilier", debit: 40000, credit: 0 }, { compte: "404", intitule: "Fournisseurs d’immobilisations", debit: 0, credit: 40000 }])]);
     await db.query("commit");
     await page.goto(`/espace/${patrimoine}/comptabilite/generale/${bic}`);
     await page.getByRole("link", { name: "Préparer l’écriture d’amortissement" }).click();
-    await expect(page.getByText(/Dotation calculée.*600,00/)).toBeVisible();
+    await expect(page.getByText(/Dotation calculée.*640,00/)).toBeVisible();
     await expect(page.getByLabel("Compte, intitulé, débit, crédit")).toHaveValue(/2813;Amortissement des constructions;;600,00/);
+    await expect(page.getByLabel("Compte, intitulé, débit, crédit")).toHaveValue(/28184;Amortissement du mobilier;;40,00/);
     await expect(page.getByLabel("Référence de la pièce")).toHaveValue("AMORT-LMNP-2025");
     await page.getByLabel(/J’ai vérifié la pièce et le détail/).check();
     await page.getByRole("button", { name: "Valider l’écriture", exact: true }).click();
-    await expect(page.getByText(/3 · .*Dotation du registre LMNP/)).toBeVisible();
+    await expect(page.getByText(/4 · .*Dotation du registre LMNP/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Préparer l’écriture d’amortissement" })).toHaveCount(0);
     await page.getByText("Enregistrer une sortie d’immobilisation", { exact: true }).click();
     await page.getByLabel("Référence d’inventaire").fill("MOB-TEST");
@@ -206,10 +210,21 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await page.getByLabel(/J’ai vérifié le justificatif/).check();
     await page.getByRole("button", { name: "Valider la sortie au grand livre" }).click();
     await expect(page.getByText("Sortie comptabilisée.")).toBeVisible();
-    await expect(page.getByText(/4 · .*Mobilier vendu pour la recette/)).toBeVisible();
+    await expect(page.getByText(/5 · .*Mobilier vendu pour la recette/)).toBeVisible();
     await page.getByText("Clôturer l’exercice", { exact: true }).click();
     await page.getByLabel(/J’ai vérifié l’inventaire et le journal complet/).check();
     await page.getByRole("button", { name: "Confirmer la clôture définitive" }).click();
+    const lienFecLmnp = await page.getByRole("link", { name: "Télécharger le fichier des écritures (FEC)" }).getAttribute("href");
+    const fecLmnp = await page.request.get(lienFecLmnp!);
+    expect(fecLmnp.ok()).toBe(true);
+    const nomFecLmnp = "987654324FEC20251231.txt";
+    expect(fecLmnp.headers()["content-disposition"]).toContain(nomFecLmnp);
+    const fichierFecLmnp = await fecLmnp.body();
+    const lignesFecLmnp = fichierFecLmnp.toString("utf8").trimEnd().split("\r\n").map(ligne => ligne.split("|"));
+    expect(lignesFecLmnp.every(champs => champs.length === 18)).toBe(true);
+    expect(lignesFecLmnp.some(champs => champs[4] === "2184" && champs[8] === "TABLE-TEST" && champs[11] === "200,00")).toBe(true);
+    expect(lignesFecLmnp.some(champs => champs[4] === "28184" && champs[8] === "AMORT-LMNP-2025" && champs[12] === "40,00")).toBe(true);
+    await writeFile(info.outputPath(nomFecLmnp), fichierFecLmnp);
     await page.getByText("Consigner les retraitements fiscaux", { exact: true }).click();
     await expect(page.getByLabel("Déficits antérieurs imputés (€)", { exact: true })).toHaveCount(0);
     await expect(page.getByText(/Les déficits antérieurs se traitent dans la déclaration personnelle/)).toBeVisible();

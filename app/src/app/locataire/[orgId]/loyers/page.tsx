@@ -5,6 +5,7 @@ import { TitreEcran } from "@/components/titre-ecran";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
+import { deElide } from "@/lib/elision";
 import { premierDuMoisSuivant } from "@/lib/echeances";
 import { CONSERVATION_DOCUMENTS_LOCATAIRE, FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
 import { COULEURS_STATUT_APPEL_LOYER, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
@@ -165,7 +166,7 @@ export default async function PagePaiementsLocataire(
     if (nombre <= 1) return `${moisLong(dernier)} sera soldé`;
     if (nombre === 2) return `${debutPeriode(premier, dernier)} et ${moisLong(dernier)} seront soldés`;
     const debut = debutPeriode(premier, dernier);
-    return `les ${nombre} mois restant dus, ${/^[aeiou]/.test(debut) ? "d’" : "de "}${debut} à ${moisLong(dernier)}, seront soldés`;
+    return `les ${nombre} mois restant dus, ${deElide(debut)} à ${moisLong(dernier)}, seront soldés`;
   };
   const echeancesArrivees = echeancesNonSoldees.filter(l => l.date_echeance && l.date_echeance <= jour);
   const prochaine = echeancesArrivees[0] ?? lignesLoyer.find(l => l.statut === "attendu" || termeLocataireARegler(l));
@@ -237,7 +238,7 @@ export default async function PagePaiementsLocataire(
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-sm font-medium">Détail de {moisLong(termeAffiche.periode)}, le mois le plus ancien</p>
+                <p className="mt-3 text-sm font-medium">Détail {deElide(moisLong(termeAffiche.periode))}, le mois le plus ancien</p>
                 </> : <>
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
                   <span className="capitalize">{moisLong(termeAffiche.periode)}</span>

@@ -286,6 +286,16 @@ describe("Mes paiements : historique et dette", () => {
     expect(texteDe(html)).toContain(`Disponible dès que ${finDePhrase}.`);
   });
 
+  it("élide « de » devant un mois à voyelle : « d’août », jamais « de août » (attestation et détail du plus ancien mois)", async () => {
+    const aout = { ...novembre, periode: "2026-08-01", date_echeance: "2025-08-05" };
+    const septembre = { ...novembre, periode: "2026-09-01", date_echeance: "2025-09-05" };
+    banc.donnees = { mon_echeancier_locataire: [aout, septembre, { ...novembre, date_echeance: "2025-11-05" }], mon_bail_locataire: [bail] };
+    const texte = texteDe(await rendre(PageLoyers));
+    expect(texte).toContain("Disponible dès que les 3 mois restant dus, d’août à novembre 2026, seront soldés.");
+    expect(texte).toContain("Détail d’août 2026, le mois le plus ancien");
+    expect(texte).not.toMatch(/de août/);
+  });
+
   it("une lecture du départ en échec laisse visible le loyer du bail en cours sans ouvrir la demande de plan", async () => {
     banc.erreurDepart = true;
     banc.donnees = { mon_echeancier_locataire: [{ ...novembre, date_echeance: "2025-11-05" }], mon_bail_locataire: [bail] };

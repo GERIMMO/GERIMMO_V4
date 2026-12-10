@@ -138,8 +138,12 @@ describe("échéances dans l’agenda de l’agence et de l’agent (audit du 10
     expect(mocks.echeances).toHaveBeenCalledWith(expect.anything(), "org", expect.objectContaining({ premier: "2026-11-01", suivant: "2026-12-01" }), "/agence/org", expect.any(String), portefeuille);
     expect(html).toContain("Mon portefeuille · ");
     expect(html).toMatch(/<p class="text-xs text-muted-foreground" data-compte-mois="true">0 rendez-vous ce mois-ci · 3 échéances · Heure de Paris<\/p>/);
-    expect(html).toContain('aria-label="dimanche 22 novembre 2026, 2 échéances"');
-    expect(html).toContain('aria-label="lundi 30 novembre 2026, 1 échéance"');
+    // Le nom du jour est un texte réservé aux lecteurs d'écran, pas une étiquette : le compte « 2 éch. » affiché n'y
+    // figure pas tel quel (WCAG 2.5.3, règle axe label-content-name-mismatch, relevée par le contrôle automatique).
+    expect(html).toContain('<span class="sr-only">dimanche 22 novembre 2026, 2 échéances</span><span class="agenda-jour-numero" aria-hidden="true">22</span>');
+    expect(html).toContain('<span class="sr-only">lundi 30 novembre 2026, 1 échéance</span>');
+    expect(html).not.toMatch(/<a [^>]*class="agenda-jour[^"]*"[^>]*aria-label=/);
+    expect(html).not.toMatch(/<a [^>]*aria-label="[^"]*"[^>]*class="agenda-jour/);
     expect(html.match(/data-echeances-jour="/g)).toHaveLength(2);
     const panneau = html.slice(html.indexOf("data-echeances-du-jour"));
     expect(panneau).toContain("<h3>Échéances du jour</h3>");

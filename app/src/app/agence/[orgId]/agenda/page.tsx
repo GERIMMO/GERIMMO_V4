@@ -181,15 +181,19 @@ export default async function PageAgenda({ params, searchParams }: {
           const nb = parJour.get(j)?.length ?? 0;
           const nbEcheances = echeancesDuMois.get(j)?.length ?? 0;
           const actif = j === agenda.jour;
+          // Le nom complet du jour est un texte réservé aux lecteurs d'écran, et non une étiquette (aria-label) : les
+          // repères visibles (compte des rendez-vous, « 2 éch. ») ne figurent pas tels quels dans ce nom, et une
+          // étiquette qui ne reprend pas le texte affiché est refusée (WCAG 2.5.3, règle axe label-content-name-mismatch).
+          // Le nom lu ne change pas ; le numéro et les repères sont masqués aux lecteurs d'écran.
           return (
             <Link
               key={j}
               href={lienMois(agenda.mois.mois, j)}
               aria-current={actif ? "date" : undefined}
-              aria-label={`${jourLong(`${j}T12:00:00Z`)}${nb ? `, ${nb} rendez-vous` : ""}${nbEcheances ? `, ${compteEcheances(nbEcheances)}` : ""}`}
               className={`agenda-jour${actif ? " actif" : ""}${j === aujourdhui ? " aujourdhui" : ""}${nb ? " occupe" : ""}`}
             >
-              <span className="agenda-jour-numero">{Number(j.slice(8))}</span>
+              <span className="sr-only">{`${jourLong(`${j}T12:00:00Z`)}${nb ? `, ${nb} rendez-vous` : ""}${nbEcheances ? `, ${compteEcheances(nbEcheances)}` : ""}`}</span>
+              <span className="agenda-jour-numero" aria-hidden="true">{Number(j.slice(8))}</span>
               <RepereEcheances nombre={nbEcheances} />
               {nb > 0 && <span className="agenda-jour-compte" aria-hidden="true">{nb}</span>}
             </Link>

@@ -27,7 +27,7 @@ export function associesPourRevenusCourants(dossier: DroitsSci): Associe[] {
   return dossier.associes.map(a => ({ nom: a.nom, parts: a.pleine + (droits.get(a.code)?.usufruit ?? 0) }));
 }
 
-const entier = (s: string) => /^\d{1,9}$/.test(s) ? Number(s) : -1;
+const entier = (s: string, chiffres = 9) => s.length <= chiffres && /^\d+$/.test(s) ? Number(s) : -1;
 const formeNombre = (s: string) => s.trim().replace(/\s/g, "");
 const lignes = (formulaire: FormData, champs: string[]) => {
   const valeurs = champs.map(champ => formulaire.getAll(champ).map(v => typeof v === "string" ? v.trim() : ""));
@@ -41,13 +41,13 @@ function jourValide(jour: string, annee: number) {
 }
 
 export function lireDroitsSci(f: FormData, annee: number): { dossier: DroitsSci } | { erreur: string } {
-  const total = formeNombre(String(f.get("total_parts") ?? ""));
+  const total = entier(formeNombre(String(f.get("total_parts") ?? "")), 10);
   const justification = String(f.get("justification") ?? "").trim();
-  if (!/^\d{1,10}$/.test(total) || Number(total) === 0 || justification.length < 6 || justification.length > 1800) {
+  if (total <= 0 || justification.length < 6 || justification.length > 1800) {
     return { erreur: "Indiquez le capital en nombre de parts et les références des actes ou statuts." };
   }
   if (f.get("confirme_droits") !== "oui") return { erreur: "Confirmez les droits et les conditions du dossier 2072-S." };
-  const dossier: DroitsSci = { associes: [], demembrements: [], cessions: [], total_parts: Number(total), justification };
+  const dossier: DroitsSci = { associes: [], demembrements: [], cessions: [], total_parts: total, justification };
   const participants = lignes(f, ["nom_droits", "pleine"]);
   const paires = lignes(f, ["nu", "usufruitier", "parts_demembrees"]);
   const transferts = lignes(f, ["jour_cession", "cedant", "acheteur", "droit", "parts_cedees", "acte"]);

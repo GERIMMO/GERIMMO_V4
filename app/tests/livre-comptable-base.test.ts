@@ -141,6 +141,9 @@ describe.skipIf(!url)("Livre comptable sur base fictive", () => {
       capital: [{ nature: "morale", nom: "Associé fictif", parts: 100 }], filiales: [], justification: "Pièces fictives" };
     const cadre = [org, suivant, 0, JSON.stringify(valeurs), true];
     await refus(annexe, [org, exercice, 0, JSON.stringify(valeurs), true], "Confirmez le dossier fiscal simplifié");
+    expect((await db.query(dossier, [org, exercice, 0, 0, 0, 0, "Exercice historique fictif", true])).rows[0].id).toBeTruthy();
+    const donneesHistoriques = { ...valeurs, cvae: { mode: "calcul", cases: { "105": 1000, "116": 2000 }, debut: "", fin: "", cessation: "" } };
+    expect((await db.query(annexe, [org, exercice, 0, JSON.stringify(donneesHistoriques), true])).rows[0].id).toBeTruthy();
     await refus(annexe, [org, suivant, 0, JSON.stringify({ ...valeurs, capital: [] }), true], "Vérifiez le détail du capital");
     expect((await db.query(annexe, cadre)).rows[0].id).toBe((await db.query(annexe, cadre)).rows[0].id);
     await refus(annexe, [org, suivant, 0, JSON.stringify({ ...valeurs, justification: "Autres pièces fictives" }), true], "Une autre version");

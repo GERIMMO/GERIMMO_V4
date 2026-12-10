@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import { consignerRetraitements } from "@/app/actions/comptabilite-generale";
 import { chiffreComptable } from "@/lib/comptabilite-generale";
 import type { Retraitements } from "@/lib/etats-comptables";
@@ -31,7 +33,7 @@ export function RetraitementsFiscaux({ orgId, exercice, donnees, estIS }: {
           required minLength={6} maxLength={2000} defaultValue={donnees?.justification} /></label>
         <label className="flex items-start gap-2 text-sm"><input required type="checkbox" className="mt-1" name="confirme" value="oui" />
           <span>J’ai vérifié que l’exercice relève de la liasse simplifiée 2033 et que les montants saisis sont justifiés.</span></label>
-        <button type="submit" className="btn-secondaire min-h-11" disabled={attente}>Enregistrer les retraitements</button>
+        <BoutonEnvoi className="btn-secondaire min-h-11" enCours={attente}>Enregistrer les retraitements</BoutonEnvoi>
         {etat.erreur && <p className="err" role="alert">{etat.erreur}</p>}
         {etat.succes && <p role="status">{etat.succes}</p>}
       </form>

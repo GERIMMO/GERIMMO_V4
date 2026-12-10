@@ -394,6 +394,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261210172529_sci_droits_et_cessions.sql",
       "20261210173359_compta_fonds_mandants.sql",
       "20261210174634_compta_annexes_cvae_capital.sql",
+      "20261210181246_compta_millesimes_historiques.sql",
     ]);
   });
 

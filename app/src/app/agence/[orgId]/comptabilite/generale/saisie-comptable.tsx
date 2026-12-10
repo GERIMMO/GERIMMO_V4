@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { enregistrerEcritureGenerale, enregistrerSortieComptable, extournerEcritureGenerale, type EtatLivre } from "@/app/actions/comptabilite-generale";
@@ -73,7 +75,7 @@ export function SaisieSortie({ orgId, exercice, aujourdHui, comptes, documents }
         <ChampsSortie comptes={comptes} />
         <label className="flex items-start gap-2 text-sm"><input required type="checkbox" className="mt-1" name="confirme" value="oui" />
           <span>J’ai vérifié le justificatif, les comptes et les montants à la date de sortie.</span></label>
-        <button type="submit" className="btn-secondaire min-h-11">Valider la sortie au grand livre</button>
+        <BoutonEnvoi className="btn-secondaire min-h-11">Valider la sortie au grand livre</BoutonEnvoi>
       </fieldset>
       <Retour etat={etat} />
     </form>
@@ -178,7 +180,7 @@ export function SaisieComptable({ orgId, exercice, aujourdHui, ouverture, compte
           </>}
           <label className="flex items-start gap-2 text-sm"><input required type="checkbox" className="mt-1" name="confirme" value="oui" />
             <span>J’ai vérifié la pièce et le détail des comptes. Une correction se passe par contre-écriture après validation.</span></label>
-          <button type="submit" className="btn-or min-h-11">{attente ? "Validation…" : "Valider l’écriture"}</button>
+          <BoutonEnvoi className="btn-or min-h-11" enCours={attente} enCoursTexte="Validation…">Valider l’écriture</BoutonEnvoi>
         </fieldset>
         <Retour etat={etat} />
       </form>
@@ -197,7 +199,7 @@ export function ContreEcriture({ orgId, exercice, ecriture, dateMin, dateMax }: 
         <fieldset className="min-w-0 space-y-2" disabled={attente || Boolean(etat.succes)}>
           <label className="grid gap-1 text-sm">Date de correction<input className={CHAMP} type="date" required name="jour" min={dateMin} max={dateMax} /></label>
           <label className="grid gap-1 text-sm">Motif de correction<input className={CHAMP} required name="motif" minLength={3} maxLength={160} /></label>
-          <button type="submit" className="btn-secondaire min-h-11">Valider la contre-écriture</button>
+          <BoutonEnvoi className="btn-secondaire min-h-11">Valider la contre-écriture</BoutonEnvoi>
         </fieldset>
         <Retour etat={etat} />
       </form>

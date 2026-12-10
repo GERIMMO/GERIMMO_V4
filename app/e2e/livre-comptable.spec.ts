@@ -125,6 +125,18 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await expect(dossier.getByText(/680,00\s*€/).first()).toBeVisible();
     await expect(dossier.getByText("112 · Total actif net")).toBeVisible();
     await expect(dossier.getByText(/2065-SD C1 · Bénéfice/)).toBeVisible();
+    await dossier.getByText("Calculer l’impôt sur les sociétés", { exact: true }).click();
+    await dossier.getByLabel("Chiffre d’affaires HT de l’exercice (€)").fill("800");
+    await dossier.getByLabel("Acomptes d’IS versés (en euros entiers)").fill("25");
+    await dossier.getByRole("combobox", { name: /Le capital est entièrement libéré/ }).selectOption("oui");
+    await dossier.getByLabel(/J’ai vérifié que la société est indépendante/).check();
+    await dossier.getByRole("button", { name: "Calculer le montant de l’IS" }).click();
+    await expect(dossier.getByText("Solde estimé à payer").locator("..")).toContainText(/77\s*€/);
+    const [exportIs] = await Promise.all([
+      page.waitForEvent("download"),
+      dossier.getByRole("link", { name: "Télécharger le calcul de l’IS (CSV)" }).click(),
+    ]);
+    expect(exportIs.suggestedFilename()).toBe("2065-calcul-is-2025.csv");
     const exportDossier = await dossier.getByRole("link", { name: /Exporter le dossier/ }).getAttribute("href");
     const csv = await page.request.get(exportDossier!);
     expect(await csv.text()).toContain('"Après imputation";680,00');
@@ -213,7 +225,18 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await expect(page.getByRole("region", { name: "Mouvements des provisions" }).getByText("Case 686", { exact: true })).toBeVisible();
     await page.getByText("Immobilisations et amortissements · 2033-C", { exact: true }).click();
     await expect(page.getByText("Case 474", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Mobilier vendu pour la recette · MOB-TEST/)).toBeVisible();
+    await expect(page.locator("#immobilisations").getByText(/Mobilier vendu pour la recette · MOB-TEST/)).toBeVisible();
+    const fiscal = page.getByRole("region", { name: "Ventilation fiscale des cessions professionnelles" });
+    await fiscal.getByText(/Mobilier vendu pour la recette · MOB-TEST/).click();
+    await fiscal.getByLabel("Valeur d’actif fiscale avant amortissements (€)").fill("400");
+    await fiscal.getByRole("combobox", { name: "Bien amortissable" }).selectOption("oui");
+    await fiscal.getByRole("combobox", { name: "Durée de détention à la sortie" }).selectOption("courte");
+    await fiscal.getByLabel("Références des justificatifs fiscaux").fill("Inventaire fictif et facture");
+    await fiscal.getByLabel(/J’ai vérifié le régime professionnel/).check();
+    await fiscal.getByRole("button", { name: "Calculer la ventilation" }).click();
+    await expect(fiscal.getByText(/-100,00/)).toBeVisible();
+    const lienFiscal = await fiscal.getByRole("link", { name: "Télécharger la ventilation 2033-C (CSV)" }).getAttribute("href");
+    expect(decodeURIComponent(lienFiscal!)).toContain('"MOB-TEST";"Inventaire fictif et facture"');
     for (const largeur of [390, 1440]) {
       await page.setViewportSize({ width: largeur, height: 900 });
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);

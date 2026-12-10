@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculerAnnexesComptables, COLONNES_CAPITAL, lignesCsvAnnexes, lireAnnexesComptables, lireSaisieAnnexes,
 } from "@/lib/annexes-comptables";
+import { millesimeLiasse } from "@/lib/millesimes-liasse";
 
 function dossier() {
   const f = new FormData();
@@ -32,6 +33,17 @@ function dossier() {
 }
 
 describe("Annexes 2033-E, F et G du millésime 2026", () => {
+  it("reprend les transferts de charges uniquement dans les deux millésimes antérieurs", () => {
+    expect(["2023", "2024", "2025", "2026"].map(a => millesimeLiasse(a + "-12-31"))).toEqual([2024, 2025, 2026, null]);
+    const f = dossier();
+    f.set("105", "100");
+    f.set("116", "200");
+    const historique = lireSaisieAnnexes(f, 2025)!;
+    expect(calculerAnnexesComptables(historique, 2025).valeurAjoutee).toBe(17034000);
+    expect(lignesCsvAnnexes(historique, 2025).find(l => l[0] === "105")).toBeTruthy();
+    expect(lignesCsvAnnexes(historique, 2024)).not.toContainEqual(["906", "100"]);
+    expect(lireAnnexesComptables(historique, 2026)).toBeNull();
+  });
   it("totalise les cases, vérifie les dates et ne détaille les associés qu’à partir de 10 %", () => {
     const valeur = lireSaisieAnnexes(dossier());
     expect(valeur).toBeTruthy();

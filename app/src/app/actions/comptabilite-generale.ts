@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { lireCleEnvoi } from "@/lib/cle-envoi";
 import { lireSaisieAnnexes } from "@/lib/annexes-comptables";
+import { millesimeLiasse } from "@/lib/millesimes-liasse";
 import { JOURNAUX_COMPTABLES, lireCollageComptable, lireLignesComptables, montantComptable, REGIMES_COMPTABLES } from "@/lib/comptabilite-generale";
 import { sansJargon } from "@/lib/erreurs";
 import { verifierGerant } from "@/lib/ged-acces";
@@ -39,7 +40,11 @@ export async function enregistrerAnnexesSimplifiees(orgId: string, exercice: str
   if (!Number.isInteger(version) || version < 0 || version >= 2147483647 || f.get("confirme_annexes") !== "oui") {
     return { erreur: "Confirmez les données retenues et les références du dossier." };
   }
-  const annexes = lireSaisieAnnexes(f);
+  const { data: dates, error: erreurLecture } = await contexte.supabase.from("compta_exercices").select("fin")
+    .eq("organization_id", orgId).eq("id", exercice).maybeSingle();
+  const millesime = dates && millesimeLiasse(dates.fin);
+  if (erreurLecture || !millesime) return { erreur: "Impossible de déterminer le millésime de cet exercice." };
+  const annexes = lireSaisieAnnexes(f, millesime);
   if (!annexes || Buffer.byteLength(JSON.stringify(annexes), "utf8") > 140000) {
     return { erreur: "Vérifiez les cases obligatoires, le détail du capital, les taux et les références du dossier." };
   }

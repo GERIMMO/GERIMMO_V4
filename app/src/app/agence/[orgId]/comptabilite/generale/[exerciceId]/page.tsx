@@ -19,6 +19,7 @@ import { FermerUnExercice } from "../fermer-un-exercice";
 import { ContreEcriture, SaisieComptable, SaisieSortie } from "../saisie-comptable";
 import { EtatsExercice } from "../etats-exercice";
 import { EtatImmobilisations, EtatProvisions } from "../etat-immobilisations";
+import { QualificationCessions } from "../qualification-cessions";
 
 type Document = { id: string; titre: string | null };
 const argent = (v: bigint | number) => `${chiffreComptable(v)} €`;
@@ -170,10 +171,13 @@ export default async function PageExercice({ params, searchParams }: {
         </nav>}
       </section>
       {ecritures.length > 0 && <EtatsExercice orgId={orgId} exercice={exerciceId} regime={exercice.regime} etats={preparerEtats(total)} dossier={dossier}
+        debut={exercice.debut} fin={exercice.fin}
         liasse={dossier.valeur ? { bilan: preparerBilanSimplifie(total), resultat: preparerCompteResultatSimplifie(total) } : null}
         lien={`${base}/export?exercice=${exerciceId}&format=dossier`} lienAnnexes={`${href}/annexes`} />}
       {sorties?.echec && <p className="err" role="alert">La lecture de l’inventaire comptable a échoué. Rechargez la page.</p>}
       {inventaire && <EtatImmobilisations etat={inventaire} afficherCases={!!dossier.valeur} />}
+      {dossier.valeur && inventaire && inventaire.sorties.length > 0 && (exercice.regime === "is" || exercice.regime === "bic_reel")
+        && <QualificationCessions sorties={inventaire.sorties} regime={exercice.regime} />}
       {dossier.valeur && <EtatProvisions etat={preparerProvisionsSimplifiees(ecritures, dossier.valeur, resultat.resultat, exercice.regime === "is")} />}
       {!exercice.clos_le && exercice.fin < aujourdhui && ecritures.length > 0 && <FermerUnExercice orgId={orgId} exercice={exerciceId} />}
     </main>

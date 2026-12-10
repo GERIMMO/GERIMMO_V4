@@ -9,6 +9,7 @@ import { calculerSortie, etatImmobilisations, lignesCsvImmobilisations, type Sor
 import { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
 import { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
 import { preparerProvisionsSimplifiees } from "@/lib/provisions-comptables";
+import { csvCessionsProfessionnelles, qualifierCessionProfessionnelle } from "@/lib/cession-fiscale-professionnelle";
 
 const exercice: ExerciceComptable = {
   id: "exercice", person_id: null, siren: "123456782", denomination: "Recette",
@@ -118,6 +119,21 @@ describe("Comptabilité générale", () => {
     const dossier = csvDossierExercice([], null, "is", lignesCsvImmobilisations(etat));
     expect(dossier).toContain('"Cases";"470";"472";"474";"476"');
     expect(dossier).toContain('"MOB-1";"L-1";1000,00;400,00;50,00;550,00;800,00;160,00;250,00');
+    const f = new FormData();
+    f.set("base", "900");
+    f.set("amortissement", "300");
+    f.set("amortissable", "oui");
+    f.set("confirme", "oui");
+    f.set("duree", "longue");
+    f.set("reference-fiscale", "Inventaire fictif");
+    const qualification = qualifierCessionProfessionnelle(etat.sorties[0], "is", f);
+    if ("erreur" in qualification) throw Error(qualification.erreur);
+    expect(qualification).toMatchObject({ courtTerme: 20000, longTerme: 0, differenceBrute: -5000 });
+    expect(csvCessionsProfessionnelles([{ sortie: etat.sorties[0], fiscal: qualification }], 1)).toContain('"MOB-1";"Inventaire fictif"');
+    const sortiePlusValue = { ...etat.sorties[0], prix_ht: 120000 };
+    expect(qualifierCessionProfessionnelle(sortiePlusValue, "bic_reel", f)).toMatchObject({ courtTerme: 30000, longTerme: 30000 });
+    const sortieMoinsValue = { ...etat.sorties[0], prix_ht: 50000 };
+    expect(qualifierCessionProfessionnelle(sortieMoinsValue, "bic_reel", f)).toMatchObject({ courtTerme: -10000, longTerme: 0 });
     const compteAmbigu = construire("attente", "AC", [{ compte: "231", intitule: "Travaux en cours", debit: 1000, credit: 0 }]);
     expect(etatImmobilisations([ouverture, compteAmbigu], [])).toMatchObject({ controle: false, nonClasses: ["231"] });
   });

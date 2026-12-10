@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { confirmerRapprochement } from "@/app/actions/rapprochement-bancaire";
@@ -181,9 +183,9 @@ export function ControleDuReleve({ orgId, mois, version, ecritures, compteFonds 
             <input type="checkbox" disabled={!enregistrable} checked={confirme} onChange={e => modifierConfirmation(e.target.checked)} />
             <span>{compteFonds ? "J’ai vérifié le relevé complet et le rapprochement de chaque mouvement de fonds mandants." : "J’ai vérifié le relevé complet, les rapprochements proposés et les opérations écartées."}</span>
           </label>
-          <button type="submit" className="btn-or min-h-11" disabled={!enregistrable || !confirme || attente}>
-            {attente ? "Enregistrement…" : "Enregistrer le contrôle"}
-          </button>
+          <BoutonEnvoi className="btn-or min-h-11" disabled={!enregistrable || !confirme} enCours={attente} enCoursTexte="Enregistrement…">
+            Enregistrer le contrôle
+          </BoutonEnvoi>
         </div>}
       </fieldset>
       {erreur && <p className="err" role="alert">{erreur}</p>}

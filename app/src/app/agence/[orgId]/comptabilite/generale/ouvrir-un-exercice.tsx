@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import Link from "next/link";
 import { useState } from "react";
 import { ouvrirExercice } from "@/app/actions/comptabilite-generale";
@@ -51,7 +53,7 @@ export function OuvrirUnExercice({ orgId, estProprietaire, personnes, aujourdhui
         </div>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" name="reprise" value="oui" />
           <span>L’activité existait déjà. Je reprends les soldes de la comptabilité précédente.</span></label>
-        <button type="submit" className="btn-or min-h-11" disabled={attente}>{attente ? "Ouverture…" : "Ouvrir l’exercice"}</button>
+        <BoutonEnvoi className="btn-or min-h-11" enCours={attente} enCoursTexte="Ouverture…">Ouvrir l’exercice</BoutonEnvoi>
         {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
       </form>
     </details>

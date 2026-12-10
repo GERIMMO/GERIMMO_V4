@@ -40,12 +40,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ orgId: s
   const sorties = dossier?.valeur ? await lireSortiesComptables(supabase, orgId, exercice.id) : null;
   if (sorties?.echec) return refus("Les sorties d’immobilisations n’ont pas pu être lues.", 503);
   const inventaire = sorties?.lignes ? lignesCsvImmobilisations(etatImmobilisations(ecritures, sorties.lignes)) : [];
-  if (dossier?.valeur) {
+  if (dossier?.valeur && dossier.millesime) {
     const provisions = preparerProvisionsSimplifiees(ecritures, dossier.valeur, calculerResultatComptable(balance).resultat, exercice.regime === "is");
     inventaire.push(...lignesCsvProvisionsSimplifiees(provisions));
-    const annexes = await lireAnnexesSimplifiees(supabase, orgId, exercice.id);
+    inventaire.unshift([`Millésime fiscal ${dossier.millesime}`]);
+    const annexes = await lireAnnexesSimplifiees(supabase, orgId, exercice.id, dossier.millesime);
     if (annexes.erreur) return refus("Les annexes 2033-E, F et G n’ont pas pu être lues.", 503);
-    if (annexes.annexes) inventaire.push(...lignesCsvAnnexes(annexes.annexes));
+    if (annexes.annexes) inventaire.push(...lignesCsvAnnexes(annexes.annexes, dossier.millesime));
   }
   return new Response(dossier ? csvDossierExercice(balance, dossier.valeur, exercice.regime, inventaire) : csvBalanceComptable(balance), {
     headers: { ...entetes, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${format}-${exercice.fin}.csv"` },

@@ -5,6 +5,7 @@ import { calculerAnnexesComptables } from "@/lib/annexes-comptables";
 import { verifierAccesEspace } from "@/lib/espace";
 import { exigerUuids } from "@/lib/identifiants";
 import { lireAnnexesSimplifiees, lireRetraitements } from "@/lib/lecture-comptabilite-generale";
+import { noticeLiasse } from "@/lib/millesimes-liasse";
 import { baseEspace } from "@/lib/racine-espace";
 import { FormulaireAnnexes } from "./formulaire";
 
@@ -22,20 +23,21 @@ export default async function PageAnnexes({ params }: { params: Promise<{ orgId:
     .eq("organization_id", orgId).eq("id", exerciceId).maybeSingle();
   if (!error && !exercice) notFound();
   const dossier = exercice ? await lireRetraitements(supabase, orgId, exercice) : null;
-  const lecture = dossier?.valeur ? await lireAnnexesSimplifiees(supabase, orgId, exerciceId) : null;
+  const millesime = dossier?.millesime;
+  const lecture = dossier?.valeur && millesime ? await lireAnnexesSimplifiees(supabase, orgId, exerciceId, millesime) : null;
   const annexes = lecture?.annexes;
-  const calcule = annexes ? calculerAnnexesComptables(annexes) : null;
+  const calcule = annexes && millesime ? calculerAnnexesComptables(annexes, millesime) : null;
   const associes = calcule ? calcule.physiques.length + calcule.morales.length : 0;
   return (
     <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
       <header>
         <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/${exerciceId}#etats`}>← Exercice et dossier fiscal</Link>
         <div className="entete-page"><TitreEcran rubrique="finances">Annexes de la liasse simplifiée</TitreEcran></div>
-        <p className="text-sm text-muted-foreground">{exercice?.denomination} · Exercice clos en {exercice?.fin.slice(0, 4)} · Millésime fiscal 2026</p>
-        <a className="lien-discret inline-flex min-h-11 items-center" href="https://www.impots.gouv.fr/sites/default/files/formulaires/2033-sd/2026/2033-sd_5395.pdf#page=18">Consulter la notice DGFiP</a>
+        {exercice && <p className="text-sm text-muted-foreground">{exercice.denomination} · Exercice clos en {exercice.fin.slice(0, 4)}{millesime ? ` · Millésime fiscal ${millesime}` : ""}</p>}
+        {millesime && <a className="lien-discret inline-flex min-h-11 items-center" href={noticeLiasse(millesime)}>Consulter la notice DGFiP</a>}
       </header>
       {error || dossier?.erreur || lecture?.inaccessible ? <p className="err" role="alert">Impossible de lire le dossier fiscal. Rechargez la page.</p>
-        : !lecture ? <p className="loc-carte text-sm">Enregistrez d’abord le dossier fiscal simplifié d’un exercice clos en 2025.</p>
+        : !lecture || !millesime ? <p className="loc-carte text-sm">Enregistrez d’abord le dossier fiscal simplifié d’un exercice clos entre 2023 et 2025.</p>
         : <>
           {lecture.erreur && <p className="err" role="alert">La dernière version est illisible. Reprenez les données des justificatifs et enregistrez une nouvelle version.</p>}
           {annexes && calcule && <section className="loc-carte space-y-3">
@@ -52,7 +54,7 @@ export default async function PageAnnexes({ params }: { params: Promise<{ orgId:
             </dl>}
             <a className="lien-discret inline-flex min-h-11 items-center" href={`${base}/export?exercice=${exerciceId}&format=dossier`}>Télécharger le dossier avec les annexes (CSV)</a>
           </section>}
-          <FormulaireAnnexes key={lecture.version} orgId={orgId} exercice={exerciceId} version={lecture.version} annexes={lecture.annexes} estIS={exercice?.regime === "is"} />
+          <FormulaireAnnexes key={lecture.version} orgId={orgId} exercice={exerciceId} version={lecture.version} annexes={lecture.annexes} estIS={exercice?.regime === "is"} millesime={millesime} />
         </>}
     </main>
   );

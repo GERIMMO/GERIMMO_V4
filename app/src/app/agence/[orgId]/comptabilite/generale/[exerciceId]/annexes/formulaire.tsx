@@ -1,10 +1,13 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import { useState } from "react";
 import { enregistrerAnnexesSimplifiees, type EtatLivre } from "@/app/actions/comptabilite-generale";
 import {
-  AUTRES_2033_E, COLONNES_CAPITAL, COLONNES_FILIALES, EFFECTIFS_2033_E, GROUPES_2033_E, type AnnexesComptables,
+  AUTRES_2033_E, COLONNES_CAPITAL, COLONNES_FILIALES, EFFECTIFS_2033_E, groupes2033E, type AnnexesComptables,
 } from "@/lib/annexes-comptables";
+import type { MillesimeLiasse } from "@/lib/millesimes-liasse";
 import { chiffreComptable } from "@/lib/comptabilite-generale";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
 
@@ -16,8 +19,8 @@ const libellesCvae = {
   multi: "Déclaration 1330-CVAE-SD séparée",
 } as const;
 
-export function FormulaireAnnexes({ orgId, exercice, version, annexes, estIS }: {
-  orgId: string; exercice: string; version: number; annexes: AnnexesComptables | null; estIS: boolean;
+export function FormulaireAnnexes({ orgId, exercice, version, annexes, estIS, millesime }: {
+  orgId: string; exercice: string; version: number; annexes: AnnexesComptables | null; estIS: boolean; millesime: MillesimeLiasse;
 }) {
   const [mode, changerMode] = useState<keyof typeof libellesCvae>(annexes?.cvae.mode ?? "calcul");
   const [societe, changerSociete] = useState(annexes?.societe ?? estIS);
@@ -43,7 +46,7 @@ export function FormulaireAnnexes({ orgId, exercice, version, annexes, estIS }: 
         <div hidden={mode === "neant"}>
           <fieldset className="min-w-0 space-y-3" disabled={mode === "neant"}>
             <legend className="text-sm text-muted-foreground">Reprenez les montants qualifiés selon la notice, en euros. Laissez vide une case sans montant.</legend>
-            {GROUPES_2033_E.map(g => <details className="rounded border border-border p-3" key={g.total}>
+            {groupes2033E(millesime).map(g => <details className="rounded border border-border p-3" key={g.total}>
               <summary className="min-h-9 cursor-pointer content-center font-medium">{g.titre}</summary>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">{champs(g.postes)}</div>
             </details>)}
@@ -94,7 +97,7 @@ export function FormulaireAnnexes({ orgId, exercice, version, annexes, estIS }: 
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirme_annexes" value="oui" required className="mt-1" />
           J’ai vérifié les montants retenus, la situation CVAE et, pour une société, le détail du capital et des participations.
         </label>
-        <button className="btn-or min-h-11" disabled={enCours}>Enregistrer les annexes</button>
+        <BoutonEnvoi className="btn-or min-h-11" enCours={enCours}>Enregistrer les annexes</BoutonEnvoi>
         {etat.erreur && <p className="err" role="alert">{etat.erreur}</p>}
       </section>
     </form>

@@ -132,6 +132,24 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
     const pdf = await page.request.get(urlPdf!);
     expect(pdf.ok()).toBe(true);
     expect(pdf.headers()["content-type"]).toContain("application/pdf");
+    const reports = page.getByRole("region", { name: "Calculer mes déficits fonciers à reporter" });
+    await reports.getByText("Calculer mes déficits fonciers à reporter").click();
+    await reports.getByLabel("Déficit de 2015 (€)").fill("400");
+    await reports.getByLabel("Déficit de 2024 (€)").fill("700");
+    await reports.getByLabel(/J’ai vérifié ces montants pour mon foyer/).check();
+    await reports.getByRole("button", { name: "Calculer le tableau 450" }).click();
+    await expect(reports.getByText(/case 4BD à reporter\s+1\s?100\s*€/)).toBeVisible();
+    await expect(reports.getByRole("row", { name: /2024/ })).toContainText(/490\s*€/);
+    const [reportsCsv] = await Promise.all([
+      page.waitForEvent("download"),
+      reports.getByRole("link", { name: "Télécharger le tableau 450 (CSV)" }).click(),
+    ]);
+    expect(reportsCsv.suggestedFilename()).toBe("2044-deficits-2025.csv");
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await reports.screenshot({ path: info.outputPath(`reports-2044-${largeur}.png`) });
+    }
 
     await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
       values($1,$2,2025,2,'Personne physique','ir','micro','non_concerne','Données fictives micro-foncier',$3)`, [org, bailleur, owner]);
@@ -207,6 +225,59 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
       await page.setViewportSize({ width: largeur, height: 900 });
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
       await droits.screenshot({ path: info.outputPath(`droits-sci-${largeur}.png`) });
+    }
+
+    await page.getByRole("link", { name: "Préparer la déclaration SCI 2072-C" }).click();
+    await expect(page.getByRole("heading", { name: "Déclaration SCI 2072-C" })).toBeVisible();
+    expect(await page.getByLabel("Nom de l’immeuble 1").inputValue()).toBeTruthy();
+    await page.getByLabel("Nombre total de parts du capital").fill("100");
+    await page.getByLabel("Nom ou dénomination 1").fill("Associée fictive");
+    await page.getByLabel("Parts en pleine propriété 1").fill("60");
+    await page.getByRole("button", { name: "Ajouter un associé ou usufruitier" }).click();
+    await page.getByLabel("Nom ou dénomination 2").fill("Entreprise fictive");
+    await page.getByRole("combobox", { name: "Régime 2", exact: true }).selectOption("is");
+    await page.getByLabel("SIREN 2").fill("123456782");
+    await page.getByLabel("Parts en pleine propriété 2").fill("40");
+    await page.getByText("Résultat professionnel · BIC et IS").click();
+    await page.getByLabel(/RE01 · Revenus des immeubles/).first().fill("1000");
+    await page.getByLabel("Références des statuts, actes et justificatifs").fill("Statuts fictifs et arrêté de comptes");
+    await page.getByLabel(/J’ai vérifié le régime de la SCI/).check();
+    await page.getByRole("button", { name: "Calculer la 2072-C" }).click();
+    await expect(page.getByText(/Entreprise fictive · IS · 400,00/)).toBeVisible();
+    const [ficheComplete] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Télécharger le dossier 2072-C (PDF)" }).click(),
+    ]);
+    expect(ficheComplete.suggestedFilename()).toBe("fiche-sci-2072c-revenus-2025.pdf");
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.getByRole("region", { name: "Résultats fiscaux et répartition" }).screenshot({ path: info.outputPath(`sci-complete-${largeur}.png`) });
+    }
+
+    await page.getByRole("link", { name: /Récapitulatif fiscal/ }).click();
+    await page.getByRole("link", { name: "Calculer une plus-value immobilière" }).click();
+    await page.getByLabel("Date d’acquisition").fill("2020-06-02");
+    await page.getByLabel("Date de cession").fill("2026-06-02");
+    await page.getByLabel("Prix d’acquisition (€)", { exact: true }).fill("200000");
+    await page.getByLabel("Prix de cession (€)", { exact: true }).fill("250000");
+    await page.getByRole("combobox", { name: "Situation du bien vendu" }).selectOption("lmnp");
+    await page.getByLabel("Amortissements de l’acquisition admis en déduction à réintégrer (€)").fill("10000");
+    await page.getByLabel("Référence du bien et des justificatifs").fill("ACTE FICTIF CESSION");
+    await page.getByLabel(/Je vends seul un logement/).check();
+    await page.getByRole("button", { name: "Calculer la plus-value" }).click();
+    const chiffrage = page.getByRole("region", { name: "Chiffrage de la cession" });
+    await expect(chiffrage.getByText("Plus ou moins-value brute")).toBeVisible();
+    await expect(chiffrage.getByText(/60\s?000,00/)).toBeVisible();
+    const [ficheCession] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Télécharger la fiche PDF" }).click(),
+    ]);
+    expect(ficheCession.suggestedFilename()).toBe("fiche-plus-value-2026.pdf");
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await chiffrage.screenshot({ path: info.outputPath(`plus-value-${largeur}.png`) });
     }
   } finally {
     await db.query("rollback");

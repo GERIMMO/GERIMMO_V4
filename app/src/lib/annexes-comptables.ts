@@ -1,4 +1,5 @@
 import { montantComptable } from "@/lib/comptabilite-generale";
+import type { MillesimeLiasse } from "@/lib/millesimes-liasse";
 
 function estDateIso(v: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < "1800-01-01" || v > "2100-12-31") return false;
@@ -33,10 +34,21 @@ export const EFFECTIFS_2033_E = [
   ["376", "Effectif moyen"], ["657", "Dont apprentis"], ["651", "Dont salariés handicapés"], ["861", "Affectés à l’activité artisanale"],
   ["023", "Effectifs au sens de la CVAE"],
 ] as const;
-export const MONTANTS_2033_E: ReadonlyArray<readonly [string, string]> = [
-  ...GROUPES_2033_E.flatMap<readonly [string, string]>(g => g.postes),
-  ...AUTRES_2033_E,
-];
+type Poste = readonly [string, string];
+export function groupes2033E(millesime: MillesimeLiasse = 2026) {
+  return GROUPES_2033_E.map((g): { titre: string; total: string; postes: Poste[] } => {
+    const postes: Poste[] = [...g.postes];
+    if (millesime < 2026 && g.total === "106") postes.push(["105", "Refacturations de frais par transfert de charges"]);
+    if (millesime < 2026 && g.total === "144") postes.push(["116", "Transferts de charges déductibles"]);
+    return { ...g, postes: millesime === 2026 ? postes : postes.map(([k, libelle]): Poste => {
+      if (k === "115") return [k, "Autres produits de gestion courante"];
+      if (k === "113") return [k, "Subventions d’exploitation"];
+      if (k === "150") return [k, "Moins-values sur cessions rattachées à l’activité normale et courante"];
+      return [k, libelle];
+    }) };
+  });
+}
+const montants2033E = (millesime: MillesimeLiasse) => [...groupes2033E(millesime).flatMap(g => g.postes), ...AUTRES_2033_E];
 
 export type Capital = { nature: "physique" | "morale"; nom: string; prenoms: string; usage: string; titre: string;
   forme: string; siren: string; adresse: string; codePostal: string; commune: string; pays: string; naissance: string;
@@ -70,7 +82,7 @@ function champsLigne(v: Record<string, unknown>, colonnes: ReadonlyArray<readonl
   return Object.values(champs).includes(null) ? null : champs as Record<string, string>;
 }
 
-export function lireAnnexesComptables(v: unknown): AnnexesComptables | null {
+export function lireAnnexesComptables(v: unknown, millesime: MillesimeLiasse = 2026): AnnexesComptables | null {
   if (!dictionnaire(v) || !dictionnaire(v.cvae) || !dictionnaire(v.cvae.cases)
       || typeof v.societe !== "boolean" || !Array.isArray(v.capital) || !Array.isArray(v.filiales)) return null;
   const { mode, debut, fin, cessation } = v.cvae;
@@ -82,7 +94,7 @@ export function lireAnnexesComptables(v: unknown): AnnexesComptables | null {
   const justification = texte(v.justification, 1200);
   if (!justification || justification.length < 6 || v.capital.length > MAX_LIGNES_CAPITAL || v.filiales.length > MAX_LIGNES_CAPITAL
       || (v.societe ? v.capital.length === 0 : v.capital.length !== 0 || v.filiales.length !== 0)) return null;
-  const codes = [...MONTANTS_2033_E, ...EFFECTIFS_2033_E].map(([k]) => k);
+  const codes = [...montants2033E(millesime), ...EFFECTIFS_2033_E].map(([k]) => k);
   const cases: Record<string, number> = {};
   for (const [k, x] of Object.entries(v.cvae.cases)) {
     if (!codes.some(code => code === k) || (!entier(x) && !(k === "117" && typeof x === "number" && entier(-x)))) return null;
@@ -116,9 +128,9 @@ export function lireAnnexesComptables(v: unknown): AnnexesComptables | null {
   return { cvae: { mode, cases, debut, fin, cessation }, societe: v.societe, capital, filiales, justification };
 }
 
-export function calculerAnnexesComptables(a: AnnexesComptables) {
+export function calculerAnnexesComptables(a: AnnexesComptables, millesime: MillesimeLiasse = 2026) {
   const cases = a.cvae.cases;
-  const totaux = GROUPES_2033_E.map(g => ({ code: g.total, titre: g.titre, montant: g.postes.reduce((s, [k]) => s + (cases[k] ?? 0), 0) }));
+  const totaux = groupes2033E(millesime).map(g => ({ code: g.total, titre: g.titre, montant: g.postes.reduce((s, [k]) => s + (cases[k] ?? 0), 0) }));
   const valeurAjoutee = totaux[0].montant + totaux[1].montant - totaux[2].montant;
   const physiques = a.capital.filter(c => c.nature === "physique");
   const morales = a.capital.filter(c => c.nature === "morale");
@@ -131,12 +143,12 @@ export function calculerAnnexesComptables(a: AnnexesComptables) {
       ["905", a.capital.length], ["906", total]] as const };
 }
 
-export function lignesCsvAnnexes(a: AnnexesComptables): (string | bigint)[][] {
-  const c = calculerAnnexesComptables(a);
+export function lignesCsvAnnexes(a: AnnexesComptables, millesime: MillesimeLiasse = 2026): (string | bigint)[][] {
+  const c = calculerAnnexesComptables(a, millesime);
   const l: (string | bigint)[][] = [["2033-E · Effectifs et valeur ajoutée"], ["Justificatifs", a.justification]];
   if (a.cvae.mode === "neant") l.push(["Néant confirmé"]);
   else {
-    for (const g of GROUPES_2033_E) for (const [k, titre] of g.postes) l.push([k, titre, BigInt(a.cvae.cases[k] ?? 0)]);
+    for (const g of groupes2033E(millesime)) for (const [k, titre] of g.postes) l.push([k, titre, BigInt(a.cvae.cases[k] ?? 0)]);
     for (const t of c.totaux) l.push([t.code, t.titre, BigInt(t.montant)]);
     l.push(["137", "Valeur ajoutée produite", BigInt(c.valeurAjoutee)]);
     for (const [k, titre] of AUTRES_2033_E) if (Object.hasOwn(a.cvae.cases, k)) l.push([k, titre, BigInt(a.cvae.cases[k])]);
@@ -146,7 +158,7 @@ export function lignesCsvAnnexes(a: AnnexesComptables): (string | bigint)[][] {
   }
   if (a.societe) {
     l.push(["2033-F · Composition du capital"]);
-    for (const [k, n] of c.effectifsCapital) l.push([k, String(n)]);
+    for (const [k, n] of c.effectifsCapital) if (millesime !== 2024 || (k !== "905" && k !== "906")) l.push([k, String(n)]);
     l.push([...COLONNES_CAPITAL.map(([, libelle]) => libelle), "% de détention"]);
     for (const x of [...c.morales, ...c.physiques]) l.push([...COLONNES_CAPITAL.map(([k]) => String(x[k])), `${(x.taux / 100).toFixed(2)} %`]);
     l.push(["2033-G · Filiales et participations"], ["905", String(a.filiales.length)]);
@@ -156,10 +168,10 @@ export function lignesCsvAnnexes(a: AnnexesComptables): (string | bigint)[][] {
   return l;
 }
 
-export function lireSaisieAnnexes(f: FormData) {
+export function lireSaisieAnnexes(f: FormData, millesime: MillesimeLiasse = 2026) {
   const chaine = (k: string) => String(f.get(k) ?? "").trim();
   const cases: Record<string, number | null> = {};
-  for (const [k] of MONTANTS_2033_E) {
+  for (const [k] of montants2033E(millesime)) {
     const valeur = chaine(k);
     if (!valeur) continue;
     const negatif = k === "117" && valeur.startsWith("-");
@@ -181,5 +193,5 @@ export function lireSaisieAnnexes(f: FormData) {
     cvae: { mode: chaine("mode"), cases, debut: chaine("debut"), fin: chaine("fin"), cessation: chaine("cessation") },
     societe: chaine("societe") === "oui", capital: lignes("capital", COLONNES_CAPITAL, "parts"), filiales: lignes("filiales", COLONNES_FILIALES, "taux"),
     justification: chaine("justification"),
-  });
+  }, millesime);
 }

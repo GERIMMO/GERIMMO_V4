@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ajouterEcheanceEmprunt } from "@/app/actions/echeance-emprunt";
@@ -68,7 +70,7 @@ export function FormulaireEmprunt({ orgId, lots, pieces, aujourdhui, retour }: {
           <span>J’ai vérifié que cette assurance de prêt satisfait aux conditions de déduction de la notice 2044.</span></label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" required name="confirme" value="oui" />
           <span>J’ai vérifié l’affectation du prêt au logement loué nu et les montants payés indiqués sur le justificatif.</span></label>
-        <button type="submit" className="btn-or min-h-11">{attente ? "Enregistrement…" : "Enregistrer l’échéance"}</button>
+        <BoutonEnvoi className="btn-or min-h-11" enCours={attente} enCoursTexte="Enregistrement…">Enregistrer l’échéance</BoutonEnvoi>
       </fieldset>
       {erreur && <p className="err" role="alert">{erreur}</p>}
       {succes && <div role="status" className="space-y-2">

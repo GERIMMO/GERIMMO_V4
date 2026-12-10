@@ -4,6 +4,7 @@ import { lireToutesLesPages, type LectureComplete } from "@/lib/lecture-complete
 import type { Retraitements } from "@/lib/etats-comptables";
 import type { SortieComptable } from "@/lib/immobilisations-comptables";
 import { lireAnnexesComptables } from "@/lib/annexes-comptables";
+import { millesimeLiasse, type MillesimeLiasse } from "@/lib/millesimes-liasse";
 
 export async function lireExerciceComptable(db: SupabaseClient, orgId: string, exerciceId: string) {
   const exercice = await db.from("compta_exercices")
@@ -22,11 +23,12 @@ export async function lireExerciceComptable(db: SupabaseClient, orgId: string, e
 }
 
 export async function lireRetraitements(db: SupabaseClient, orgId: string, exercice: ExerciceComptable) {
-  if (!exercice.clos_le || exercice.fin.slice(0, 4) !== "2025" || exercice.regime === "agence") return { disponible: false, erreur: false, valeur: null };
+  const millesime = millesimeLiasse(exercice.fin);
+  if (!exercice.clos_le || !millesime || exercice.regime === "agence") return { disponible: false, erreur: false, valeur: null, millesime };
   const { data, error } = await db.from("compta_dossiers_fiscaux")
     .select("version,reintegrations,deductions,deficits_imputes,justification")
     .eq("organization_id", orgId).eq("exercice_id", exercice.id).order("version", { ascending: false }).limit(1).maybeSingle();
-  return { disponible: true, erreur: Boolean(error), valeur: data as Retraitements | null };
+  return { disponible: true, erreur: Boolean(error), valeur: data as Retraitements | null, millesime };
 }
 
 export async function lireSortiesComptables(db: SupabaseClient, orgId: string, exerciceId: string): Promise<LectureComplete<SortieComptable>> {
@@ -44,9 +46,9 @@ export async function lireSortiesComptables(db: SupabaseClient, orgId: string, e
   return { lignes, echec: null };
 }
 
-export async function lireAnnexesSimplifiees(db: SupabaseClient, orgId: string, exerciceId: string) {
+export async function lireAnnexesSimplifiees(db: SupabaseClient, orgId: string, exerciceId: string, millesime: MillesimeLiasse) {
   const { data, error } = await db.from("compta_annexes_simplifiees").select("version,donnees")
     .eq("organization_id", orgId).eq("exercice_id", exerciceId).order("version", { ascending: false }).limit(1).maybeSingle();
-  const annexes = data ? lireAnnexesComptables(data.donnees) : null;
+  const annexes = data ? lireAnnexesComptables(data.donnees, millesime) : null;
   return { version: data?.version ?? 0, annexes, erreur: Boolean(error || (data && !annexes)), inaccessible: Boolean(error) };
 }

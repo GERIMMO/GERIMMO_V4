@@ -12,6 +12,7 @@ import { baseEspace } from "@/lib/racine-espace";
 import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { couvertureBancaire, type EtatRapprochement } from "@/lib/rapprochement-bancaire";
 import { eurosEntiers } from "@/lib/reperes-fiscaux";
+import { Reports2044 } from "./reports";
 
 export const metadata = { title: `Dossier de déclaration des revenus fonciers — ${MARQUE.nom}` };
 
@@ -106,7 +107,7 @@ export default async function PageDossier2044({ params, searchParams }: {
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" required name="situation" value="oui" />
                 <span>{micro
                   ? "La notice confirme mon éligibilité au micro-foncier, y compris au regard des options au réel, des dispositifs particuliers et des revenus du foyer. Le dossier contient toutes mes recettes foncières et je n’ai ni parts de sociétés à déclarer ni déficit antérieur à reporter."
-                  : "Le dossier couvre tous mes revenus fonciers. Je n’ai ni parts de sociétés à déclarer, ni déficit antérieur à reporter, ni opération relevant d’un régime spécial ou de la 2044 spéciale."}</span></label>
+                  : "Le dossier couvre tous mes revenus fonciers de l’année. Je n’ai ni parts de sociétés à déclarer ni opération relevant d’un régime spécial ou de la 2044 spéciale."}</span></label>
               <button type="submit" className="btn-or min-h-11">Afficher les montants à reporter</button>
             </form>}
           </section>
@@ -128,6 +129,7 @@ export default async function PageDossier2044({ params, searchParams }: {
         {fiche.deficit && <p className="text-sm">Avant de reporter le déficit, vérifiez dans la notice les conditions de maintien en location et d’imputation.</p>}
         <a className="lien-discret inline-flex min-h-11 items-center" href="https://www.impots.gouv.fr/formulaire/2044/declaration-des-revenus-fonciers">Consulter le formulaire et la notice</a>
       </section>}
+      {fiche && <Reports2044 annee={annee} resultat={fiche.l420} deficit={fiche.cases2042["4BB"] ?? 0} />}
       {revenuMicro !== null && <section className="loc-carte space-y-3" aria-labelledby="titre-report">
         <h2 id="titre-report" className="text-lg font-semibold">Reporter sur impots.gouv.fr</h2>
         <p className="text-sm text-muted-foreground">Saisissez les revenus bruts dans la déclaration 2042. L’administration applique l’abattement.</p>

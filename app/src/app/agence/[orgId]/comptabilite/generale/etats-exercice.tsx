@@ -1,9 +1,12 @@
 import { chiffreComptable, type ExerciceComptable } from "@/lib/comptabilite-generale";
-import { preparerEtats, reperesLiasseSimplifiee, type Retraitements } from "@/lib/etats-comptables";
+import { calculerPassageFiscal, preparerEtats, reperesLiasseSimplifiee, type Retraitements } from "@/lib/etats-comptables";
 import type { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
 import type { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
 import { RetraitementsFiscaux } from "./retraitements-fiscaux";
 import { BilanSimplifie, CompteResultatSimplifie } from "./bilan-simplifie";
+import { noticeLiasse, type MillesimeLiasse } from "@/lib/millesimes-liasse";
+import { dureeFiscaleIS } from "@/lib/impot-societes";
+import { ImpotSocietes } from "./impot-societes";
 
 const argent = (v: bigint) => `${chiffreComptable(v)} €`;
 
@@ -13,23 +16,25 @@ function LignesEtat({ lignes }: { lignes: { libelle: string; montant: bigint }[]
   </div>)}</dl>;
 }
 
-export function EtatsExercice({ orgId, exercice, regime, etats, dossier, liasse, lien, lienAnnexes }: {
+export function EtatsExercice({ orgId, exercice, regime, debut, fin, etats, dossier, liasse, lien, lienAnnexes }: {
   orgId: string;
   exercice: string;
   regime: ExerciceComptable["regime"];
+  debut: string;
+  fin: string;
   etats: ReturnType<typeof preparerEtats>;
-  dossier: { disponible: boolean; erreur: boolean; valeur: Retraitements | null };
+  dossier: { disponible: boolean; erreur: boolean; valeur: Retraitements | null; millesime: MillesimeLiasse | null };
   liasse: { bilan: ReturnType<typeof preparerBilanSimplifie>; resultat: ReturnType<typeof preparerCompteResultatSimplifie> } | null;
   lien: string;
   lienAnnexes: string;
 }) {
   const reperes = dossier.valeur ? reperesLiasseSimplifiee(etats, dossier.valeur, regime) : null;
   const estIS = regime === "is";
-  const formulaire = estIS ? {
-    code: "2065-SD", lien: "https://www.impots.gouv.fr/sites/default/files/formulaires/2065-sd/2026/2065-sd_5381.pdf",
-  } : {
-    code: "2031-SD", lien: "https://www.impots.gouv.fr/sites/default/files/formulaires/2031-sd/2026/2031-sd_5396.pdf",
-  };
+  const dureeIS = estIS ? dureeFiscaleIS(debut, fin) : null;
+  const baseIS = estIS && dossier.valeur ? calculerPassageFiscal(etats.resultatTotal, dossier.valeur).apresDeficits : null;
+  const codeFormulaire = estIS ? "2065-SD" : "2031-SD";
+  const numerotation = estIS ? { 2024: 4551, 2025: 4994, 2026: 5381 } : { 2024: 4571, 2025: 5028, 2026: 5396 };
+  const formulaire = codeFormulaire.toLowerCase();
   const zero = BigInt(0);
   return (
     <section id="etats" className="loc-carte space-y-4" aria-labelledby="titre-etats">
@@ -49,10 +54,10 @@ export function EtatsExercice({ orgId, exercice, regime, etats, dossier, liasse,
       </details>
       <a className="btn-secondaire inline-flex min-h-11 items-center" href={lien}>Exporter le dossier de préparation (CSV)</a>
       {dossier.erreur && <p className="err" role="alert">Impossible de lire la dernière version des retraitements.</p>}
-      {dossier.disponible && !dossier.erreur && <>
+      {dossier.disponible && !dossier.erreur && dossier.millesime && <>
         <div className="space-y-2 border-t border-border pt-3">
           <h3 className="font-medium">Passage du résultat comptable au résultat fiscal</h3>
-          <p className="text-sm text-muted-foreground">Repères de la liasse simplifiée du millésime 2026 pour les exercices clos en 2025. Vérifiez les cases, les arrondis et les annexes dans la notice.</p>
+          <p className="text-sm text-muted-foreground">Liasse simplifiée du millésime {dossier.millesime}. Vérifiez les cases, les arrondis et les annexes dans la notice.</p>
           {reperes && dossier.valeur && <>
             <p className="text-sm" role="status">Retraitements enregistrés · version {dossier.valeur.version}.</p>
             <h4 className="text-sm font-semibold">2033-B · Résultats</h4>
@@ -61,14 +66,16 @@ export function EtatsExercice({ orgId, exercice, regime, etats, dossier, liasse,
               <h4 className="text-sm font-semibold">2033-A · Totaux du bilan</h4>
               <LignesEtat lignes={reperes.bilan} />
               <LignesEtat lignes={[reperes.report]} />
+              {dureeIS && baseIS !== null && baseIS >= zero && <ImpotSocietes key={dossier.valeur.version}
+                resultat={baseIS.toString()} duree={dureeIS} annee={fin.slice(0, 4)} />}
             </>}
           </>}
           {liasse && <><BilanSimplifie bilan={liasse.bilan} /><CompteResultatSimplifie etat={liasse.resultat} /></>}
           {etats.controle && <RetraitementsFiscaux key={dossier.valeur?.version ?? 0} orgId={orgId} exercice={exercice} donnees={dossier.valeur} estIS={estIS} />}
           <div className="flex flex-wrap gap-x-4">
             {dossier.valeur && <a className="lien-discret inline-flex min-h-11 items-center" href={lienAnnexes}>Préparer les annexes 2033-E, F et G</a>}
-            <a className="lien-discret inline-flex min-h-11 items-center" href="https://www.impots.gouv.fr/formulaire/2033-sd/liasse-bicsi-regime-rsi-tableaux-ndeg-2033-sd-2033-g-sd">Consulter la liasse simplifiée et sa notice</a>
-            <a className="lien-discret inline-flex min-h-11 items-center" href={formulaire.lien}>Consulter le formulaire {formulaire.code}</a>
+            <a className="lien-discret inline-flex min-h-11 items-center" href={noticeLiasse(dossier.millesime)}>Consulter la notice de la liasse simplifiée</a>
+            <a className="lien-discret inline-flex min-h-11 items-center" href={`https://www.impots.gouv.fr/sites/default/files/formulaires/${formulaire}/${dossier.millesime}/${formulaire}_${numerotation[dossier.millesime]}.pdf`}>Consulter le formulaire {codeFormulaire}</a>
           </div>
         </div>
       </>}

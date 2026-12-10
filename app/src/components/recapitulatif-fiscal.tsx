@@ -6,6 +6,7 @@ import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
 import { FicheSci, type RepartitionSci } from "@/components/fiche-sci";
 import type { VersionDroitsSci } from "@/lib/fiscal-2072/droits";
+import { ANNEE_2072_C } from "@/lib/fiscal-2072/complete";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
@@ -35,10 +36,12 @@ export async function RecapitulatifFiscal(props: {
 }) {
   const { orgId } = await props.params;
   const { annee: anneeDemandee, bien, entite } = await props.searchParams;
-  const { supabase, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
+  const { supabase, estProprietaire, role, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire) notFound();
   // Décision D27 : l'aide à la déclaration n'existe que chez le propriétaire direct (/espace/<id>).
   const base = baseEspace(orgId, estProprietaire);
+  const lienCession = !traverseeLectureSeule && role === "proprietaire_direct"
+    ? <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/cession`}>Calculer une plus-value immobilière</Link> : null;
 
   const { data: biensDisponibles, error: erreurListeBiens } = props.compact
     ? { data: [], error: null }
@@ -100,6 +103,7 @@ export async function RecapitulatifFiscal(props: {
           {a}
         </Link>
       ))}
+      {lienCession}
     </nav>
   );
   // Même motif que les sous-pages et les fiches de l'espace : le retour
@@ -294,6 +298,13 @@ export async function RecapitulatifFiscal(props: {
           En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c&apos;est dire dans
           quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce.
         </p>
+        <div className="flex flex-wrap gap-x-4">
+          {lienCession}
+          {sciIr && annee === ANNEE_2072_C && !traverseeLectureSeule && role === "proprietaire_direct" &&
+            <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/fiche-sci-complete?entite=${sciIr.id}`}>
+              Préparer la déclaration SCI 2072-C
+            </Link>}
+        </div>
       </div>
       <section className="loc-carte space-y-3">
         <h2 className="text-lg">1. Choisir l’année et les biens</h2>

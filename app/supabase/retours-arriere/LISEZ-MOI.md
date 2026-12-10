@@ -1261,7 +1261,7 @@ ne bougent pas.
 
 ## Comptabilité et fiscalité du bailleur
 
-Sur une base vide de toute donnée de ces parcours, jouez les retours des annexes `20261210174634`, des fonds mandants `20261210173359`, des droits et cessions de SCI `20261210172529`, des sorties d’immobilisations
+Sur une base vide de toute donnée de ces parcours, jouez les retours des millésimes historiques `20261210181246`, des annexes `20261210174634`, des fonds mandants `20261210173359`, des droits et cessions de SCI `20261210172529`, des sorties d’immobilisations
 `20261210170945`, du dossier fiscal `20261210162510`, du livre comptable `20261210161144`, des répartitions de SCI
 `20261210154105`, des échéances d’emprunt `20261210152945` et du rapprochement bancaire
 `20261210151703` dans cet ordre. Chaque script vérifie que sa table est vide.

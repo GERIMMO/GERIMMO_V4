@@ -1,5 +1,7 @@
 "use client";
 
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+
 import { useRef, useState } from "react";
 import { noterMouvementFonds, ouvrirCompteFonds, type EtatFonds } from "@/app/actions/fonds-mandants";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
@@ -24,7 +26,7 @@ export function FormulaireCompte({ orgId, mois }: { orgId: string; mois: string 
           <label className="grid gap-1 text-sm">Nom du compte<input className={champ} name="compte" minLength={2} maxLength={80} required /></label>
           <label className="grid gap-1 text-sm">Premier jour du suivi<input className={champ} name="debut" type="date" defaultValue={mois} required /></label>
         </div>
-        <button className="btn-secondaire min-h-11" disabled={enCours}>Ajouter le compte</button>
+        <BoutonEnvoi className="btn-secondaire min-h-11" enCours={enCours}>Ajouter le compte</BoutonEnvoi>
         <RetourFonds etat={etat} />
       </form>
     </details>
@@ -81,7 +83,7 @@ export function FormulaireMouvement({ orgId, compte, mandats, debut, jour, annul
         <label className="grid gap-1 text-sm">{annule ? "Motif de la correction" : "Référence de la pièce"}
           <input className={champ} name="piece" maxLength={180} required />
         </label>
-        <button className="btn-secondaire min-h-11" disabled={enCours}>{annule ? "Enregistrer la contre-écriture" : "Ajouter le mouvement"}</button>
+        <BoutonEnvoi className="btn-secondaire min-h-11" enCours={enCours}>{annule ? "Enregistrer la contre-écriture" : "Ajouter le mouvement"}</BoutonEnvoi>
         <RetourFonds etat={etat} />
       </form>
     </details>

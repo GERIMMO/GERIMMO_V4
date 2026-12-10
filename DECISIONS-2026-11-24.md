@@ -520,3 +520,22 @@ mot pour mot :
   « Fusionne ». Lu par Claude comme visant la PR #430, seule verte à ce moment et annoncée comme attendant « Fusionne » ;
   fusionnée par squash sur sa tête vérifiée (`0834ca93`). La PR #431 (lot 2), encore en contrôle automatique, n'est pas
   fusionnée : elle attend son propre « Fusionne ». Rien n'est mis en ligne sans « Publie ».
+- **Mise en ligne du lot 1 de l'audit, 10/12 vers 16 h 06 (heure de Paris)**, texte reçu mot pour mot : « Publié ». Le
+  site montrait encore l'ancienne version : Claude a posé la question « Vous avez écrit « Publié », mais le site
+  www.thirahome.fr montre encore l'ancienne version : le paquet 1 (corrections de textes) n'est pas en ligne. Que
+  voulez-vous que je fasse ? », réponse reçue mot pour mot : « Publie le paquet 1 (Recommandé) ». Publication contrôlée
+  n° 44 (exécution 48584902908, révision `7d435f33`), approuvée par le dirigeant depuis le compte GERIMMO : résultat
+  `publiee_verifiee`.
+- **Fusion de la PR #431 (lot 2 de l'audit), 10/12 vers 16 h 51 (heure de Paris)**, texte reçu mot pour mot :
+  « Fusionne ». PR #431 fusionnée par squash sur sa tête vérifiée (`66d6320f`) : `main` `fa92ff6d`.
+- **Mise en ligne du lot 2 de l'audit, 10/12 vers 16 h 52 puis 17 h 53 (heure de Paris)**, textes reçus mot pour mot :
+  « Publié » (16 h 52). Le lancement a été bloqué par le contrôle de sécurité de la session de Claude, qui ne l'a pas
+  lu comme un accord assez clair ; Claude n'a rien contourné et a demandé : « Voulez-vous que je lance la mise en ligne
+  du paquet 2 (écrans, menu de l'agent, parrainage caché) sur www.thirahome.fr ? ». Réponse reçue mot pour mot :
+  « Publié » (17 h 53), puis « Approuvé » (17 h 54), après l'approbation depuis le compte GERIMMO. Publication contrôlée
+  n° 45 (exécution 48598425583, révision `fa92ff6d`) : résultat `publiee_verifiee`.
+- **Recette de production n° 78 après les lots 1 et 2, 10/12 (soir, heure de Paris)** : 68 parcours sur 69, purge des
+  comptes fictifs vérifiée. Le seul échec vient du test, pas du site : le volet « Les étapes de ma première location »
+  du propriétaire est ouvert d'office depuis le lot 2 (ESP-04), et le test cliquait dessus pour l'ouvrir, ce qui le
+  refermait. Test corrigé sur une branche à part (n'ouvre le volet que s'il est fermé) ; la recette sera relancée
+  après « Fusionne ». Décision prudente de Claude : pas de nouvelle mise en ligne, le site n'est pas modifié.

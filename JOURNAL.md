@@ -825,3 +825,16 @@ La première passe de recette a relu de nouveau tous les documents produits. Ell
 - **Reste** : missions M1 à M14 de Codex ; deux choix à confirmer (2026 par défaut dans le simulateur LMNP, « Revenir
   à mes espaces ») ; séance des secrets avec la PR #366 ; démarches du dirigeant (médiateur, nom, adresse de contact,
   avis, réseaux sociaux, ADEME) ; mise à jour des outils de développement signalés par GitHub.
+
+## 10/12/2026 — Audit complet de Thira : lots 1 et 2 publiés (`main` `fa92ff6`)
+
+- **Fait** : audit complet remis en document privé (règle du 03/12) ; PR #430 (lot 1 : textes) et #431 (lot 2 : écrans
+  et navigation, « Documents » dans le menu de l'agent, parrainage caché à l'agent) fusionnées puis publiées, sans
+  migration ni nouvelle fonctionnalité.
+- **Vérifié** : publications contrôlées n° 44 et 45 `publiee_verifiee` ; `/api/sante` sert `fa92ff6` ; recette n° 78 :
+  68 parcours sur 69, purge vérifiée. Le parcours en échec venait du test (il refermait un volet désormais ouvert
+  d'office), pas du site : test corrigé dans une PR à part.
+- **Accords** : « Fusionne », « Publié », « Publie le paquet 1 (Recommandé) », « Fusionne », « Publié », « Publié »,
+  « Approuvé », plus les approbations dans GitHub. `DECISIONS-2026-11-24.md`.
+- **Reste** : relancer la recette après la fusion du test corrigé ; lots suivants de l'audit (textes écrits par la base,
+  règles et gardes, points à soumettre à l'expert-comptable).

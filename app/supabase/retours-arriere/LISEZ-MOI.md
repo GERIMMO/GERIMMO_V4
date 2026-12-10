@@ -654,6 +654,7 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
+`20261210191027` (règlements d’incident : remettre le code précédent, puis exécuter `20261210191027_compta_payeurs_incidents.retour.sql` seulement en l’absence de part confirmée ou de règlement du locataire. Sinon, conserver la migration et les données, puis corriger en avant), puis
 `20261209100000` (loyers du mois, un seul calcul de l’état des loyers par bail : rend à `quittancement_mois` sa définition du 30/11, celle de la migration 20261130130000, dont le retour vient plus loin dans cette chaîne ; aucune donnée touchée ; indépendant des autres), puis
 `20261207400000` (journal sous le nom Thira, sans prix ni essai : seulement sur décision écrite du dirigeant ; le retour remet les textes d’origine des articles et des plans de sujets, gardés dans deux tables de copie ; indépendant des autres), puis
 `20261207300000` (période de lancement gratuite, mission Thira, phase 5 : seulement sur décision écrite du dirigeant ; le retour rend à `org_ecriture_ouverte` sa règle d’avant, et un essai échu repasse en lecture seule), puis

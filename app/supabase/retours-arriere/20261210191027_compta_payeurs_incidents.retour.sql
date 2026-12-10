@@ -1,12 +1,4 @@
 -- Le retour SQL est limité aux bases sans part confirmée ni règlement du locataire.
-do $$
-begin
-  if exists (select 1 from public.intervention_facture_parts_locataires)
-    or exists (select 1 from public.intervention_facture_reglements where nature <> 'bailleur') then
-    raise exception 'Le suivi du locataire contient des données : conservez la migration et l’historique.';
-  end if;
-end $$;
-
 create or replace function pg_temp.restaurer_facture(p_code regprocedure, variadic p_changements text[])
 returns void language plpgsql set search_path = '' as $$
 declare definition text := pg_get_functiondef(p_code); i integer;
@@ -18,7 +10,19 @@ begin
   execute definition;
 end $$;
 
-select pg_temp.restaurer_facture('public.retirer_reglement_facture(uuid,uuid,text)',
+do $retour$
+begin
+  if to_regclass('public.intervention_facture_parts_locataires') is null then
+    return;
+  end if;
+  perform set_config('lock_timeout', '5s', true);
+  lock table public.intervention_facture_reglements, public.intervention_facture_parts_locataires in access exclusive mode;
+  if exists (select 1 from public.intervention_facture_parts_locataires)
+    or exists (select 1 from public.intervention_facture_reglements where nature <> 'bailleur') then
+    raise exception 'Le suivi du locataire contient des données : conservez la migration et l’historique.';
+  end if;
+
+  perform pg_temp.restaurer_facture('public.retirer_reglement_facture(uuid,uuid,text)',
   'return coalesce(v_contre, r.id);',
   'return v_contre;',
   $$  if r.nature <> 'remboursement' then
@@ -60,28 +64,33 @@ select pg_temp.restaurer_facture('public.retirer_reglement_facture(uuid,uuid,tex
   '  select * into e from public.ecritures where id = r.ecriture_id;',
   'where g.facture_id = f.id and g.retire_le is null and g.nature <> ''remboursement''',
   'where g.facture_id = f.id and g.retire_le is null');
-select pg_temp.restaurer_facture('public.enregistrer_reglement_facture(uuid,uuid,bigint,date,text,text,uuid)',
+  perform pg_temp.restaurer_facture('public.enregistrer_reglement_facture(uuid,uuid,bigint,date,text,text,uuid)',
   'where r.facture_id = f.id and r.retire_le is null and r.nature <> ''remboursement''',
   'where r.facture_id = f.id and r.retire_le is null');
-select pg_temp.restaurer_facture('public.mes_reglements_factures_artisan()',
+  perform pg_temp.restaurer_facture('public.mes_reglements_factures_artisan()',
   'where r.facture_id = f.id and r.retire_le is null and r.nature <> ''remboursement''',
   'where r.facture_id = f.id and r.retire_le is null');
-select pg_temp.restaurer_facture('public.relance_etat_facture(uuid)',
+  perform pg_temp.restaurer_facture('public.relance_etat_facture(uuid)',
   'where g.retire_le is null and g.nature <> ''remboursement''',
   'where g.retire_le is null');
-select pg_temp.restaurer_facture('public.etat_facture_intervention(uuid)',
+  perform pg_temp.restaurer_facture('public.etat_facture_intervention(uuid)',
   'where g.retire_le is null and g.nature <> ''remboursement''',
   'where g.retire_le is null');
 
+  drop function public.suivre_part_locataire_facture(uuid,uuid,text,bigint,text,date,text,uuid,integer);
+  drop table public.intervention_facture_parts_locataires;
+  alter table public.intervention_facture_reglements
+    drop constraint intervention_facture_reglements_retrait,
+    drop constraint intervention_facture_reglements_nature,
+    drop column nature,
+    alter column ecriture_id set not null;
+  alter table public.intervention_facture_reglements add constraint intervention_facture_reglements_retrait check (
+    (retire_le is null and retire_par is null and retrait_motif is null and contre_ecriture_id is null)
+    or (retire_le is not null and retire_par is not null and length(btrim(retrait_motif)) between 1 and 4000 and contre_ecriture_id is not null)
+  );
+  if to_regclass('supabase_migrations.schema_migrations') is not null then
+    delete from supabase_migrations.schema_migrations where version = '20261210191027';
+  end if;
+end $retour$;
+
 drop function pg_temp.restaurer_facture(regprocedure,text[]);
-drop function public.suivre_part_locataire_facture(uuid,uuid,text,bigint,text,date,text,uuid,integer);
-drop table public.intervention_facture_parts_locataires;
-alter table public.intervention_facture_reglements
-  drop constraint intervention_facture_reglements_retrait,
-  drop constraint intervention_facture_reglements_nature,
-  drop column nature,
-  alter column ecriture_id set not null;
-alter table public.intervention_facture_reglements add constraint intervention_facture_reglements_retrait check (
-  (retire_le is null and retire_par is null and retrait_motif is null and contre_ecriture_id is null)
-  or (retire_le is not null and retire_par is not null and length(btrim(retrait_motif)) between 1 and 4000 and contre_ecriture_id is not null)
-);

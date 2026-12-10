@@ -29,6 +29,7 @@ import { depotPrevuNonEnregistre, type DepotManquant } from "@/lib/depot-prevu";
 import { LienAssistance } from "@/components/bouton-assistance";
 import { piecePurgee, retenueJustifiee, type JustificatifRetenue } from "@/lib/justificatif-retenue";
 import { MARQUE } from "@/lib/marque";
+import type { CreanceDecompte } from "@/lib/creance-decompte";
 
 export type Restitution = {
   id: string;
@@ -146,6 +147,7 @@ export function FormulaireRestitution({
   comparatifDisponible,
   depotPrevu = null,
   encaissementDepotPossible = false,
+  creanceDecompte = null,
 }: {
   orgId: string;
   bailId: string;
@@ -162,6 +164,8 @@ export function FormulaireRestitution({
   // (la base le refuse sur un bail terminé ou un décompte finalisé).
   depotPrevu?: number | null;
   encaissementDepotPossible?: boolean;
+  /** Audit du 10/12 (FIN-03) : ce qui reste dû sur la créance d'un décompte finalisé (la page le calcule). */
+  creanceDecompte?: CreanceDecompte | null;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
@@ -342,6 +346,17 @@ export function FormulaireRestitution({
             Solde de tout compte :{" "}
             <span className="font-semibold">{eur(restitution.solde ?? 0)}</span>.
           </p>
+          {/* Audit du 10/12 (FIN-03) : le solde du décompte reste celui du document ; ce que le locataire doit encore se
+              dit à côté, après ses règlements enregistrés dans « Loyers & paiements ». */}
+          {creanceDecompte && creanceDecompte.creance > 0 && (
+            <p className="text-sm" data-reste-creance>
+              {creanceDecompte.reste > 0
+                ? <>Reste dû par le locataire à ce jour : <span className="font-semibold">{eur(creanceDecompte.reste)}</span>
+                  {creanceDecompte.recuDepuis > 0 ? ` (${eur(creanceDecompte.recuDepuis)} reçus depuis le décompte)` : ""}.
+                  Son règlement s&apos;enregistre dans « Loyers &amp; paiements ».</>
+                : <>Créance réglée : le locataire a versé les {eur(creanceDecompte.creance)} dus.</>}
+            </p>
+          )}
           {/* Reprise du lot D3 (M1) : un décompte finalisé avant que le justificatif soit exigé (il s'imprimait avec
               « Non fourni ») ne se génère plus tant qu'une pièce manque. On le dit là où se trouve le bouton. */}
           {retenues.some(r => !retenueJustifiee(r)) && (

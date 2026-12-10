@@ -125,3 +125,29 @@ describe('Activation d’un bail préparé avant la confirmation du mobile par l
   expect(m.rpc.mock.calls.some(c=>c[0]==='activer_bail_signature_electronique')).toBe(false);
  });
 });
+// Audit du 10/12 (FIN-09) : l'activation par signature électronique appelle aussitôt les loyers dus du bail (même
+// fonction que « Générer l'échéancier ») ; un échec n'annule pas l'activation, il est dit ; un refus n'appelle rien.
+describe('Activation après signature : le loyer du mois est appelé',()=>{
+ const BAIL='11111111-1111-4111-8111-111111111111';
+ beforeEach(()=>{Object.assign(m.circuit,{modele:'bail',etat:'termine',empreinte:'actuelle',signataires:[]});});
+ it('appelle generer_appels_loyer pour le bail du circuit, juste après l’activation',async()=>{
+  expect((await activerBailApresSignature('org',BAIL,'circuit')).succes).toBe('Le bail est activé. Le contrat signé et toutes ses preuves sont conservés dans Documents.');
+  const noms=m.rpc.mock.calls.map(c=>c[0]);
+  expect(noms.indexOf('generer_appels_loyer')).toBe(noms.indexOf('activer_bail_signature_electronique')+1);
+  expect(m.rpc).toHaveBeenCalledWith('generer_appels_loyer',{p_bail:BAIL});
+ });
+ it('un échec de l’appel des loyers laisse le bail activé et se dit dans le message',async()=>{
+  const journal=vi.spyOn(console,'error').mockImplementation(()=>{});
+  m.rpc.mockImplementation(async(nom:string)=>nom==='generer_appels_loyer'?{data:null,error:{message:'panne'}}:{data:true,error:null});
+  const vue=await activerBailApresSignature('org',BAIL,'circuit');
+  expect(vue.erreur).toBeUndefined();
+  expect(vue.succes).toContain('Le bail est activé.');
+  expect(vue.succes).toContain('n’a pas pu être appelé tout de suite');
+  expect(journal).toHaveBeenCalled();journal.mockRestore();
+ });
+ it('une activation refusée n’appelle aucun loyer',async()=>{
+  m.rpc.mockImplementation(async(nom:string)=>nom==='activer_bail_signature_electronique'?{data:null,error:{message:'Circuit non signé'}}:{data:true,error:null});
+  expect((await activerBailApresSignature('org',BAIL,'circuit')).erreur).toBeTruthy();
+  expect(m.rpc.mock.calls.some(c=>c[0]==='generer_appels_loyer')).toBe(false);
+ });
+});

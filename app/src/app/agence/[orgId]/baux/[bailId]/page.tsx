@@ -42,6 +42,7 @@ import {
   bailDejaEnCours, moisEnClair, premierExerciceRegularisable, premierMoisSuivi,
 } from "@/lib/baux";
 import { deElide } from "@/lib/elision";
+import { creanceDecompte } from "@/lib/creance-decompte";
 import { nomComplet } from "@/lib/roles-personnes";
 import { premier } from "@/lib/postgrest";
 import { estBienHabitation } from "@/lib/parc";
@@ -320,7 +321,8 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         supabase.rpc("etat_loyers_bail", { p_bail: bailId }),
         supabase
           .from("encaissements")
-          .select("id, montant, date_paiement, mode, mois_caf, note")
+          // created_at : ce qui reste dû après un décompte de sortie finalisé se compte depuis l'arrêté (FIN-03).
+          .select("id, montant, date_paiement, mode, mois_caf, note, created_at")
           .eq("organization_id", orgId)
           .eq("bail_id", bailId)
           .order("date_paiement", { ascending: false }),
@@ -380,6 +382,12 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   const decompteDocumentId = !erreurRestitution && restitution?.statut === "finalise"
     ? (await lireDocumentsDecompteDepart(supabase, orgId, [bailId])).get(bailId)
     : undefined;
+  // Audit du 10/12 (FIN-03) : ce que le locataire doit encore sur la créance d'un décompte de sortie finalisé — créance
+  // figée moins les encaissements enregistrés depuis l'arrêté des montants (lib/creance-decompte.ts). Sans lecture
+  // complète des deux, rien n'est affirmé : la saisie reste fermée, comme avant.
+  const creanceSortie = !erreurRestitution && !erreurEncaissements && (encaissements?.length ?? 0) < 1000
+    ? creanceDecompte(restitution, (encaissements ?? []) as { montant: number; created_at: string }[])
+    : null;
   const retenues: Retenue[] = [...(restitution?.retenues ?? [])].sort((a, b) =>
     a.created_at.localeCompare(b.created_at)
   );
@@ -1040,6 +1048,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               aujourdhui={aujourdhuiParis()}
               decompteSortie={etatDecompteSortie(restitution, erreurRestitution)}
               decompteDocumentId={decompteDocumentId}
+              creanceDecompte={creanceSortie}
               planApurement={planApurement.enCours ? { depuis: planApurement.depuis } : null}
             />
             <HistoriqueRecommandes orgId={orgId} bailId={bailId} />
@@ -1234,6 +1243,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               comparatifDisponible={Boolean(comparatif)}
               depotPrevu={bail.depot_garantie == null ? null : Number(bail.depot_garantie)}
               encaissementDepotPossible={loyersActif && depotEncaissable}
+              creanceDecompte={creanceSortie}
             />
           </CardContent>
         </Card>

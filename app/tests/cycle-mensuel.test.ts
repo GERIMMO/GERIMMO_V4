@@ -56,7 +56,7 @@ async function simuler(accountId: string | null, role = "authenticated") {
 }
 
 /** Un bail actif, son lot et son locataire, dans une organisation donnée. */
-async function bailActif(org: string, gerant: string, moisEnArriere: number): Promise<string> {
+async function bailActif(org: string, gerant: string, moisEnArriere: number, jourDuMois = 1): Promise<string> {
   await simuler(gerant);
   const {
     rows: [{ id: bien }],
@@ -80,9 +80,9 @@ async function bailActif(org: string, gerant: string, moisEnArriere: number): Pr
     `insert into public.baux (organization_id, lot_id, locataire_principal, loyer_hc, charges,
                               etat, date_debut, jour_echeance)
      values ($1,$2,$3,700,50,'actif',
-             (date_trunc('month', current_date) - make_interval(months => $4::int))::date, 1)
+             (date_trunc('month', current_date) - make_interval(months => $4::int) + make_interval(days => $5::int - 1))::date, 1)
      returning id`,
-    [org, lot, loc, moisEnArriere]
+    [org, lot, loc, moisEnArriere, jourDuMois]
   );
   await couvrirParMandat(db, id);
   return id;
@@ -172,6 +172,39 @@ describe.skipIf(!DB_URL)("le cycle mensuel", () => {
     // Idempotence : le cron peut repasser, il ne double rien.
     await db.query(`select public.cycle_mensuel_interne()`);
     expect((await appels(bail)).total).toBe(4);
+  });
+
+  // Audit du 10/12 (FIN-09) : l'activation d'un bail appelle maintenant `generer_appels_loyer` (lib/appels-a-l-activation.ts)
+  // sans attendre le 1er. Le cycle, qui passe ensuite par le même générateur, ne double pas le mois déjà appelé, et le
+  // premier terme d'un bail entré le 15 reste au prorata, exigible à l'entrée.
+  it("un bail entré en cours de mois, appelé à son activation, n'est pas appelé une seconde fois par le cycle", async () => {
+    const [org, gerant] = await organisation();
+    const bail = await bailActif(org, gerant, 0, 15);
+
+    await simuler(gerant);
+    const {
+      rows: [{ n }],
+    } = await db.query<{ n: number }>(`select public.generer_appels_loyer($1) as n`, [bail]);
+    expect(Number(n)).toBe(1);
+    await db.query("reset role");
+    const {
+      rows: [terme],
+    } = await db.query<{ prorata: boolean; a_l_entree: boolean }>(
+      `select a.prorata, a.date_echeance = b.date_debut as a_l_entree
+         from public.appels_loyer a join public.baux b on b.id = a.bail_id where a.bail_id = $1`,
+      [bail]
+    );
+    expect(terme).toEqual({ prorata: true, a_l_entree: true });
+
+    await simuler(null, "postgres");
+    await db.query(`select public.cycle_mensuel_interne()`);
+    expect((await appels(bail)).total).toBe(1);
+    // Le bouton « Générer l'échéancier » rejoué après l'activation ne crée rien non plus.
+    await simuler(gerant);
+    const {
+      rows: [{ n: encore }],
+    } = await db.query<{ n: number }>(`select public.generer_appels_loyer($1) as n`, [bail]);
+    expect(Number(encore)).toBe(0);
   });
 
   it("laisse la trace de son passage, même quand il n'a rien à faire", async () => {

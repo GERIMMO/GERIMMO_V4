@@ -25,6 +25,7 @@ import { moisDepotGarantie } from "@/lib/depot-garantie";
 import { adresseDeRetour, MESSAGE_SITE_NON_CONFIGURE } from "@/lib/site";
 import { erreurDuChamp, lireDecimalFacultatif, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { appelerLoyersApresActivation } from "@/lib/appels-a-l-activation";
 
 export type BlocageActionable = { message: string; href: string; libelle: string };
 export type EtatBail = {
@@ -514,6 +515,8 @@ async function deposerPieceBail(
       p_org: orgId, p_bail: bailId, p_document: res.documentId,
     });
     if (error) return { erreur: sansJargon(error.message) };
+    // Audit du 10/12 (FIN-09) : le loyer du mois est appelé dès l'activation, sans attendre le cycle du 1er.
+    const appelsDifferes = await appelerLoyersApresActivation(supabase, bailId);
     const { count } = await supabase
       .from("etats_des_lieux")
       .select("id", { count: "exact", head: true })
@@ -522,7 +525,8 @@ async function deposerPieceBail(
       .eq("etat", "signe");
     succes =
       "Bail signé déposé — le contrat est actif, l’occupation du logement est actualisée." +
-      (count ? "" : " L'état des lieux d'entrée reste à signer : une alerte le rappelle.");
+      (count ? "" : " L'état des lieux d'entrée reste à signer : une alerte le rappelle.") +
+      (appelsDifferes ? ` ${appelsDifferes}` : "");
   } else {
     const { data: rattaches, error } = await supabase.from("baux").update({ [piece.colonne]: res.documentId })
       .eq("id", bailId).eq("organization_id", orgId).select("id");
@@ -546,9 +550,11 @@ export async function activerBailPapierExistant(orgId: string, bailId: string): 
     p_org: orgId, p_bail: bailId, p_document: data.document_signe,
   });
   if (error) return { erreur: sansJargon(error.message) };
+  // Audit du 10/12 (FIN-09) : le loyer du mois est appelé dès l'activation, sans attendre le cycle du 1er.
+  const appelsDifferes = await appelerLoyersApresActivation(supabase, bailId);
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   revalidatePath(`/espace/${orgId}/baux/${bailId}`);
-  return { succes: "Le bail est actif." };
+  return { succes: appelsDifferes ? `Le bail est actif. ${appelsDifferes}` : "Le bail est actif." };
 }
 
 export async function deposerBailSigne(

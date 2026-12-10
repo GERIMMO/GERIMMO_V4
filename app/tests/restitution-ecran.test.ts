@@ -227,3 +227,21 @@ it("un paiement reçu depuis le dernier arrêté propose de revoir le solde avan
   expect(html).not.toContain("Finaliser le décompte");
   expect(ecran(rs, [], [], { depot:650, impayes:150 })).toContain("Finaliser le décompte");
 });
+
+// Audit du 10/12 (FIN-03) : le solde du décompte reste celui du document ; ce que le locataire doit encore se dit à côté.
+it("un décompte négatif finalisé dit ce que le locataire doit encore, et où enregistrer son règlement", () => {
+  const rs = restitution({ statut: "finalise", solde: -560, date_emission: "2026-10-10" });
+  const rendre = (creanceDecompte: { creance: number; recuDepuis: number; reste: number } | null) => renderToStaticMarkup(
+    createElement(FormulaireRestitution, { orgId: "org-test", bailId: "bail-test", restitution: rs, retenues: [], montantsReels: null,
+      ecarts: [], comparatifDisponible: true, creanceDecompte }));
+  const reste = (html: string) => html.match(/<p[^>]*data-reste-creance[^>]*>[\s\S]*?<\/p>/)?.[0] ?? "";
+  const enCours = reste(rendre({ creance: 560, recuDepuis: 200, reste: 360 }));
+  expect(enCours).toContain("Reste dû par le locataire à ce jour");
+  expect(enCours).toContain("360,00 €");
+  expect(enCours).toContain("200,00 € reçus depuis le décompte");
+  expect(enCours).toContain("Loyers &amp; paiements");
+  expect(reste(rendre({ creance: 560, recuDepuis: 560, reste: 0 }))).toContain("Créance réglée : le locataire a versé les 560,00 € dus.");
+  // Le solde de tout compte, lui, reste le chiffre du document remis au locataire.
+  expect(rendre({ creance: 560, recuDepuis: 560, reste: 0 })).toContain("-560,00 €");
+  expect(rendre(null)).not.toContain("data-reste-creance");
+});

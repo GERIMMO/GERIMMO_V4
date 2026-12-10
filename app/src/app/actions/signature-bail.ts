@@ -27,6 +27,7 @@ import { ERREUR_MENTION_CAUTION } from "@/lib/mention-caution";
 import { REFUS_BAIL_DUREE_REDUITE } from "@/lib/documents/modeles/mentions-location";
 import { REFUS_CONFIRMATION_EDL, controlerEnvoi, envoyerApresControle, estCircuitDeBail, garantsSansMobileConfirme, telephoneGarantConfirme } from "@/lib/signature-envoi";
 import { demanderConfirmationMobileCaution, echeanceLisible } from "@/lib/confirmation-mobile-caution";
+import { appelerLoyersApresActivation } from "@/lib/appels-a-l-activation";
 
 export type VueSignatureBail = {
   bailId?: string | null; selection?: SelectionSignature; erreur?: string; succes?: string; manquants?: string[]; signataires?: SignataireBail[];
@@ -345,7 +346,10 @@ export async function activerBailApresSignature(org:string,bail:string,id:string
     if (empreinte !== circuit.empreinte) throw new Error("Les informations du dossier ont changé après la préparation du contrat. Vérifiez le PDF signé avant toute activation auprès de l’assistance.");
     const result = await supabase.rpc("activer_bail_signature_electronique",{p_circuit:id});
     if (result.error) throw new Error(sansJargon(result.error.message));
+    // Audit du 10/12 (FIN-09) : le loyer du mois est appelé dès l'activation, sans attendre le cycle du 1er. Un échec
+    // ne défait pas l'activation : il est dit dans le message.
+    const appelsDifferes = await appelerLoyersApresActivation(supabase, idBail);
     rafraichir(org,bail);
-    return {succes:"Le bail est activé. Le contrat signé et toutes ses preuves sont conservés dans Documents."};
+    return {succes:"Le bail est activé. Le contrat signé et toutes ses preuves sont conservés dans Documents."+(appelsDifferes?` ${appelsDifferes}`:"")};
   } catch(e) { return erreur(e); }
 }

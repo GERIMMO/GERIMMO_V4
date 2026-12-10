@@ -12,6 +12,7 @@ import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { nomComplet } from "@/lib/roles-personnes";
 import { formaterTelephone } from "@/app/artisan/libelles";
 import { mentionEcartChronologie } from "@/lib/rendez-vous-anticipe";
+import { avertissementsCloture, lireFacturesEnAttente } from "@/lib/avertissements-cloture-incident";
 import { MOYENS_REGLEMENT, type MoyenReglement } from "@/lib/reglement-facture";
 import { libelleMotifRdv } from "@/lib/rendez-vous-locataire";
 import {
@@ -212,6 +213,16 @@ export async function PaneIncident({
     ["declare", "rouvert"].includes(etatIncident) || !incident.imputation || Boolean(incident.imputation_contestation);
   const motifsCloture = transitionIncidentPossible(etatIncident, "clos")
     ? (MOTIFS_CLOTURE_PAR_ETAT[etatIncident] ?? [])
+    : [];
+  // Audit du 10/12 (INC-08) : avant de clore, le dossier dit si une facture de l'artisan attend encore une décision
+  // (ni validée ni refusée) et si l'artisan a déclaré des travaux avant le rendez-vous confirmé (chronologie déjà lue
+  // ci-dessus). Les factures ne sont lues que si la clôture est proposée ; la clôture n'est jamais bloquée.
+  const avertissementsDeCloture = incident.etat !== "clos" && motifsCloture.length > 0
+    ? avertissementsCloture({
+        facturesEnAttente: await lireFacturesEnAttente(supabase, orgId, incidentId),
+        evenements: erreurEvenements ? null : ((evenements ?? []) as Evenement[]),
+        formaterDateHeure,
+      })
     : [];
 
   // Barre d'étapes du flux (maquette) : déclaré → qualifié → clos ; un
@@ -669,7 +680,7 @@ export async function PaneIncident({
       <RubriqueIncident rubrique="suivi">{estProprietaire && !decisionRequise && decisionCommuns}</RubriqueIncident>
       <RubriqueIncident rubrique="devis"><div id="factures" className="space-y-4"><FacturesIncident orgId={orgId} incidentId={incidentId} imputation={incident.imputation} base={base}/></div></RubriqueIncident>
       <Link href={`${base}/parc?sel=bien:${incident.bien_id}#consommations`} className={estProprietaire ? "incident-lien-depenses" : "btn-or"}>Dépenses et charges du bien →</Link>
-      <RubriqueIncident rubrique="suivi">{incident.etat==="clos"?<p id="cloture" className="text-sm">Incident clos{incident.clos_le?` le ${formaterDate(incident.clos_le)}`:""}.</p>:motifsCloture.length>0&&<details id="cloture"><summary className="cursor-pointer py-3 font-medium">Clôturer l’incident</summary><FormulaireCloture orgId={orgId} incidentId={incidentId} motifs={motifsCloture}/></details>}</RubriqueIncident>
+      <RubriqueIncident rubrique="suivi">{incident.etat==="clos"?<p id="cloture" className="text-sm">Incident clos{incident.clos_le?` le ${formaterDate(incident.clos_le)}`:""}.</p>:motifsCloture.length>0&&<details id="cloture"><summary className="cursor-pointer py-3 font-medium">Clôturer l’incident</summary><FormulaireCloture orgId={orgId} incidentId={incidentId} motifs={motifsCloture} avertissements={avertissementsDeCloture}/></details>}</RubriqueIncident>
       {chronologie}
     </div></CadreIncident>;
   }
@@ -827,6 +838,7 @@ export async function PaneIncident({
                   orgId={orgId}
                   incidentId={incidentId}
                   motifs={motifsCloture}
+                  avertissements={avertissementsDeCloture}
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">

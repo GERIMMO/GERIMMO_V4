@@ -163,8 +163,10 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await depot.getByRole("button",{name:"Déposer le bail signé"}).click();
   await expect(page.getByText("Actif",{exact:true}).first()).toBeVisible();
   await page.goto(bail+"#loyers");
-  await page.getByRole("button",{name:"Générer l'échéancier",exact:true}).click();
+  // Audit du 10/12 (FIN-09) : le dépôt du contrat signé appelle déjà le loyer du mois d'entrée ; « Générer
+  // l'échéancier » n'est plus à cliquer (il ne s'affiche que sur un échéancier vide).
   await expect(page.locator("#loyers")).toContainText("1 terme appelé");
+  await expect(page.getByRole("button",{name:"Générer l'échéancier",exact:true})).toHaveCount(0);
   await page.goto(espace+"/loyers");
   await page.locator("summary").filter({hasText:/^Voir le loyer /}).click();
   await page.getByRole("button",{name:/^Encaisser 640/}).click();

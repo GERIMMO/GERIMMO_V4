@@ -180,13 +180,16 @@ test.describe("Côté agence", () => {
     await expect(fenetre(page)).toBeHidden();
   });
 
-  test("la comptabilité reste hors du menu de l'agent, les loyers y entrent", async ({ page }) => {
+  test("la comptabilité reste hors du menu de l'agent, les loyers et les documents y entrent", async ({ page }) => {
     await page.goto(`/agence/${ORG}/parc`);
     // Coquille v4 : au gabarit téléphone, le menu complet vit dans le tiroir
     // qu'ouvre « Menu », pas dans une colonne.
     const menu = await ouvrirMenuComplet(page);
     await expect(menu.getByRole("link", { name: /Mon portefeuille/ })).toBeVisible();
-    await expect(menu.getByRole("link", { name: /Documents/ })).toHaveCount(0);
+    // Décision du dirigeant (10/12) : « Ajoute documents à l'agent » — l'entrée est dans son groupe « Plus ».
+    const documents = menu.getByRole("link", { name: /Documents/ });
+    await expect(documents).toHaveCount(1);
+    await expect(documents).toHaveAttribute("href", `/agence/${ORG}/documents`);
     await expect(menu.getByRole("link", { name: /Comptabilité/ })).toHaveCount(0);
     // « Loyers & charges » est revenu au menu de l'agent (décision du porteur, 24/09).
     await expect(menu.getByRole("link", { name: /Loyers & charges/ })).toBeVisible();

@@ -562,3 +562,14 @@ mot pour mot :
   ADM-01, 03 à 07, 12, 16, 18, 21 ; INC-01, 04, 08, 13 ; FIN-03, 06, 09 ; CON-02, 03, 05, 08, 10 ; ESP-18. Sans
   nouvelle fonctionnalité ; une PR, sans fusion sans « Fusionne » ni mise en ligne sans « Publie ». Toute retouche de
   la base passe par une migration additive et le circuit habituel (sauvegarde, simulation, application).
+- **Lot 3 : découpage et décisions prudentes de Claude, 10/12 au soir (heure de Paris)**, sans nouveau message du
+  dirigeant. Le lot est coupé en deux PR. La première (3a) ne touche que le code de l'application : CON-02, 05, 08,
+  10 ; ADM-03, 04, 05, 16, 18 (sa partie écran et geste), 21 ; ESP-18 ; INC-08 ; FIN-03. La seconde (3b), plus tard, porte
+  les constats qui demandent une migration (ADM-01, 06, 07, 12, la garde SQL d'ADM-18 ; INC-01, 04, 13 ; CON-03 ; FIN-06).
+  **FIN-09 (appeler le loyer dès l'activation) est écarté de 3a** : la base refuse de remettre en brouillon un bail dont
+  un loyer est appelé (`devalider_bail`), l'appel immédiat supprimerait donc le bouton « Corriger » d'un bail tout juste
+  activé. Le dirigeant choisira entre l'appel immédiat et la correction possible jusqu'au premier appel.
+  **CON-05** : pendant le lancement gratuit, la passe de nuit des abonnements saute les relances d'impayé,
+  l'alignement des quantités chez Stripe, la préparation des échéances et l'avis de reconduction ; elle garde ce qui
+  rend de l'argent ou constate ce que Stripe a déjà fait (fins pour impayé, rétractations, avoirs, reprise des
+  événements, contrôles).

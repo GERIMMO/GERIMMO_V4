@@ -9644,3 +9644,14 @@ voulait poser son socket local dans `/var/run/postgresql`, réservé à l'utilis
 file … Permission denied »). Cause reproduite ici, puis corrigée : socket dans le dossier temporaire du runner (`-k`),
 journal du serveur affiché si le démarrage échoue. Passage d'essai sur la branche (exécution 48635437348) : réussi,
 18 416 tests passés à J+60. Avant cela, PR #432 fusionnée (« Fusionne ») et recette n° 79 : 69 parcours sur 69.
+
+## [2026-12-10] fix | Audit de Thira : lot 3a, règles et garde-fous (code seul)
+
+Branche `claude/thira-audit-regles`. Corrections sans nouvelle fonctionnalité ni migration : alerte « attestation
+d'assurance absente » dans « À faire » ; congé daté dans le futur refusé ; agenda avec le terme du bail et la date limite
+du congé du bailleur, échéances visibles par l'agence et l'agent ; avertissements à la clôture d'un incident ; règlement
+possible après un décompte de sortie négatif, plafonné à ce qui reste dû ; tâches planifiées (rappels retenus non
+comptés en échec, aucun geste payant pendant le lancement, tâche des factures suivie dans Santé) ; adresse par défaut
+www.thirahome.fr dans les scripts ; nouvel essai navigateur congé puis clôture. Appel du loyer dès l'activation écarté
+(il empêcherait de corriger un bail tout juste activé), soumis au dirigeant. Les constats qui demandent une migration
+viendront dans un lot 3b.

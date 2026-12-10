@@ -385,6 +385,17 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261207300000_lancement_gratuit.sql",
       "20261207400000_journal_thira.sql",
       "20261209100000_quittancement_mois_calcul_unique.sql",
+      "20261210151703_rapprochements_bancaires.sql",
+      "20261210152945_echeances_emprunt.sql",
+      "20261210154105_associes_sci_par_exercice.sql",
+      "20261210161144_livre_comptable.sql",
+      "20261210162510_dossier_comptable_fiscal.sql",
+      "20261210170945_compta_sorties_immobilisations.sql",
+      "20261210172529_sci_droits_et_cessions.sql",
+      "20261210173359_compta_fonds_mandants.sql",
+      "20261210174634_compta_annexes_cvae_capital.sql",
+      "20261210181246_compta_millesimes_historiques.sql",
+      "20261210191027_compta_payeurs_incidents.sql",
     ]);
   });
 

@@ -34,7 +34,9 @@ vi.mock("@/lib/artisan-prive", async () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => sim.supabase }));
 vi.mock("@/lib/use-action-state-protegee", () => ({ useActionStateProtegee: () => [sim.etat, () => {}] }));
-vi.mock("@/app/actions/reglement-facture", () => ({ declarerReglementFacture: () => ({}), retirerReglementFacture: () => ({}) }));
+vi.mock("@/app/actions/reglement-facture", () => ({
+  declarerReglementFacture: () => ({}), retirerReglementFacture: () => ({}), suivrePartLocataireFacture: () => ({}),
+}));
 // Audit P1-03 : le formulaire de refus est, comme celui de validation, un composant client que le test remplace.
 vi.mock("../src/app/agence/[orgId]/incidents/validation-facture", () => ({ ValidationFacture: () => null, RefusFacture: () => null }));
 vi.mock("../src/app/artisan/acces", () => ({
@@ -130,13 +132,14 @@ describe("la fiche de l'incident : factures, règlements actifs et retirés, fac
     id, organization_id: ORG, facture_id: factureId, montant_cents: montant, date_reglement: "2026-10-10", moyen: "virement",
     reference: null, created_at: "2026-10-10T08:00:00Z", retire_le: null, retrait_motif: null, ...surcharge,
   });
-  async function afficher(factures: Ligne[], reglements: Ligne[], imputation: string | null = null) {
+  async function afficher(factures: Ligne[], reglements: Ligne[], imputation: string | null = null, parts: Ligne[] = []) {
     sim.supabase = fauxClient({
       incident_interventions: table("incident_interventions", [{ id: "m1", organization_id: ORG, incident_id: INCIDENT, debut_prevu: null, terminee_le: null }]),
       intervention_factures: table("intervention_factures", factures),
       intervention_facture_reglements: table("intervention_facture_reglements", reglements),
+      intervention_facture_parts_locataires: table("intervention_facture_parts_locataires", parts),
     });
-    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation })) as never);
+    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation, suiviLocataire: parts.length > 0, base: `/agence/${ORG}` })) as never);
   }
   /** Le HTML de la section d'une facture (les sections se suivent, une par facture). */
   const section = (html: string, numero: string) => html.split("<section").find((s) => s.includes(`Facture ${numero}`)) ?? "";
@@ -186,6 +189,19 @@ describe("la fiche de l'incident : factures, règlements actifs et retirés, fac
     expect(texte(section(html, "F-A"))).toContain("La facture est réglée en totalité");
     expect(section(html, "F-B")).toContain('value="50,00"');
     expect(texte(section(html, "F-B"))).not.toContain("Retirer ce règlement");
+  });
+
+  it("affiche le remboursement séparément et le laisse hors du solde de l’artisan", async () => {
+    const html = await afficher([facture("f1", "F-PARTAGE")], [
+      reglement("r1", "f1", 10000, { nature: "bailleur" }),
+      reglement("r2", "f1", 4000, { nature: "locataire" }),
+      reglement("r3", "f1", 1000, { nature: "remboursement" }),
+    ], "locataire", [{ facture_id: "f1", organization_id: ORG, montant_cents: 8000, justification: "Accord fictif", version: 1 }]);
+    expect(texte(html)).toContain("Locataire vers artisan");
+    expect(texte(html)).toContain("Locataire vers bailleur");
+    expect(html).toContain('value="99,68"');
+    expect(texte(html)).toContain("Avance restant à rembourser au bailleur");
+    expect(html).toContain('value="30,00"');
   });
 });
 

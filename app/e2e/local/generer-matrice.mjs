@@ -66,6 +66,16 @@ const lotProprietaire = await un("select id, bien_id from lots where organizatio
 ids.LOT_PD = lotProprietaire?.id;
 ids.BIEN_PD = lotProprietaire?.bien_id;
 ids.BAIL_PD = (await un("select id from baux where organization_id=$1 order by created_at desc limit 1", [ids.ORG_PD]))?.id;
+ids.EXERCICE_PD = (await un(`select id from compta_exercices where organization_id=$1
+  order by (clos_le is not null) desc, fin desc, id limit 1`, [ids.ORG_PD]))?.id;
+ids.SCI_PD = (await un(`with profils as (
+    select distinct on (person_id) person_id, qualite, imposition from fiscal_profils_detenteurs
+    where organization_id=$1 and annee=2025 order by person_id, version desc
+  )
+  select person_id as id from profils where qualite='SCI' and imposition='ir'
+    and exists (select 1 from detentions where organization_id=$1 and person_id=profils.person_id
+      and date_debut <= '2025-12-31' and (date_fin is null or date_fin >= '2025-01-01'))
+  order by person_id limit 1`, [ids.ORG_PD]))?.id;
 
 // Les dossiers privés de la matrice appartiennent au même compte artisan du seed E2E.
 // Les missions et sollicitations ci-dessus sont également bornées à ce compte.
@@ -93,7 +103,7 @@ for (const route of inventaire) {
   // /agence/<id> redirige à vie vers /espace/<id> pour lui, un modèle encore écrit « /agence/ORG » est donc ramené à /espace).
   if (route.persona === "proprietaire") chemin = chemin.replace(/^\/(?:agence|espace)\/ORG(?![A-Z_])/, `/espace/${ids.ORG_PD}`);
   let manquant = null;
-  chemin = chemin.replace(/\b(CONTESTATION|LOT_PD|BIEN_PD|BAIL_PD|PROSPECT|INVITATION_ARTISAN|INVITATION|ORG_PD|ORG|BIEN|LOT|BAIL|EDL|INCIDENT|PERSONNE|QUITTANCE|ARTISAN|PUBLICATION|ARTICLE|DIAGNOSTIC|SOLLICITATION|INTERVENTION|EQUIPE|ACCOUNT|CLIENT_EXTERNE|CHANTIER_EXTERNE|FACTURE_EXTERNE|DOCUMENT|VERSION|JETON_CAUTION)\b/g, (m) => {
+  chemin = chemin.replace(/\b(CONTESTATION|LOT_PD|BIEN_PD|BAIL_PD|EXERCICE_PD|SCI_PD|PROSPECT|INVITATION_ARTISAN|INVITATION|ORG_PD|ORG|BIEN|LOT|BAIL|EDL|INCIDENT|PERSONNE|QUITTANCE|ARTISAN|PUBLICATION|ARTICLE|DIAGNOSTIC|SOLLICITATION|INTERVENTION|EQUIPE|ACCOUNT|CLIENT_EXTERNE|CHANTIER_EXTERNE|FACTURE_EXTERNE|DOCUMENT|VERSION|JETON_CAUTION)\b/g, (m) => {
     if (!ids[m]) manquant = m;
     return ids[m] ?? m;
   });

@@ -4,7 +4,9 @@ import { MESSAGE_PLUSIEURS_PROPRIETAIRES, raisonFicheIndisponible } from "@/lib/
 import { millesime2044 } from "@/lib/fiscal-2044/lignes";
 import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
-import { FicheSci } from "@/components/fiche-sci";
+import { FicheSci, type RepartitionSci } from "@/components/fiche-sci";
+import type { VersionDroitsSci } from "@/lib/fiscal-2072/droits";
+import { ANNEE_2072_C } from "@/lib/fiscal-2072/complete";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
@@ -16,6 +18,7 @@ import { messageEcranLectureTronquee, phraseLimiteAtteinte } from "@/lib/lecture
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
+import { dernierProfilFiscal } from "@/lib/profil-fiscal";
 import { ProfilsFiscaux } from "@/components/profil-fiscal-detenteur";
 import { TitreEcran } from "@/components/titre-ecran";
 import { chargerReperesFiscaux, phrasesMicroFoncier } from "@/lib/reperes-fiscaux";
@@ -33,10 +36,12 @@ export async function RecapitulatifFiscal(props: {
 }) {
   const { orgId } = await props.params;
   const { annee: anneeDemandee, bien, entite } = await props.searchParams;
-  const { supabase, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
+  const { supabase, estProprietaire, role, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire) notFound();
   // Décision D27 : l'aide à la déclaration n'existe que chez le propriétaire direct (/espace/<id>).
   const base = baseEspace(orgId, estProprietaire);
+  const lienCession = !traverseeLectureSeule && role === "proprietaire_direct"
+    ? <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/cession`}>Calculer une plus-value immobilière</Link> : null;
 
   const { data: biensDisponibles, error: erreurListeBiens } = props.compact
     ? { data: [], error: null }
@@ -98,6 +103,7 @@ export async function RecapitulatifFiscal(props: {
           {a}
         </Link>
       ))}
+      {lienCession}
     </nav>
   );
   // Même motif que les sous-pages et les fiches de l'espace : le retour
@@ -173,12 +179,37 @@ export async function RecapitulatifFiscal(props: {
   const preparation = <section className="loc-carte space-y-2"><h2 className="text-lg">Dossier pour votre déclaration ou votre comptable</h2><p className="text-sm text-muted-foreground">Les situations fiscales et le journal du 1er janvier au 31 décembre du périmètre sélectionné, sans calcul d’impôt ni liasse fiscale. Les montants restent à affecter au bon propriétaire et au bon régime.</p><a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/preparation?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Exporter le dossier de préparation</a></section>;
   // 29/11/2026 : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran (qualifier ses pièces) ; sa fiche est la 2072.
   const sciIr = cadreFiscal.blocage2044 ? cadreFiscal.sciIr : null;
+  const {qualifications,composantes,lots,pieces,taxeFonciereARattacher,recap,exercices}=assemblerLivreFiscal(lecture,annee,perimetre,bien,entite);
+  const formulairesFiscaux = (recettesSeules = false) => (
+    <fieldset disabled={traverseeLectureSeule} className="min-w-0 space-y-3">
+      {traverseeLectureSeule && <p className="text-sm text-muted-foreground">Consultation uniquement : les périodes et qualifications ci-dessous ne peuvent pas être modifiées.</p>}
+      <section className="space-y-3">
+        <h2 className="font-medium">{recettesSeules ? "Périodes fiscales" : "Périodes fiscales et régularisation 230"}</h2>
+        {lots.map(l => <ExerciceLot key={`${l.id}-${exercices.get(l.id)?.version ?? 0}`}
+          orgId={orgId} lot={l} annee={annee} exercice={exercices.get(l.id)} recettesSeules={recettesSeules} />)}
+      </section>
+      <section id="qualification-fiscale" className="scroll-mt-24 space-y-3">
+        <h2 className="font-medium">{recettesSeules ? "Qualifier les recettes" : "Qualifier les pièces"}</h2>
+        <p className="text-sm text-muted-foreground">Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine.</p>
+        {pieces.filter(e => e.id && !e.contre_ecriture_de && e.categorie !== "depot_garantie"
+          && (!recettesSeules || e.sens === "recette") && (!composantes.has(e.id) || Number(composantes.get(e.id)?.non_ventile) > 0))
+          .map(e => <QualificationPiece key={`${e.id}-${qualifications.get(e.id!)?.version ?? 0}`}
+            orgId={orgId} ecriture={e} qualification={qualifications.get(e.id!)} lots={lots} capture={composantes.get(e.id!)} />)}
+      </section>
+    </fieldset>
+  );
   if (cadreFiscal.blocage2044 && !sciIr) {
+    const micro = !bien && !entite && !traverseeLectureSeule && cadreFiscal.detenteurs.length === 1
+      && dernierProfilFiscal(cadreFiscal.profils, cadreFiscal.detenteurs[0].id, annee)?.location_nue === "micro";
     if (props.compact) return <div className="space-y-2"><p className="text-sm">{cadreFiscal.blocage2044}</p><Link href={`${base}/comptabilite/fiscal?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`} className="lien-discret inline-flex min-h-11 items-center">Préparer ma déclaration en {annee + 1} (revenus {annee}) →</Link></div>;
-    return <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7"><div>{retour}<div className="entete-page"><TitreEcran rubrique="finances">{titreExercice}</TitreEcran></div>{navigation}</div>{choixPerimetre}<p role="status" className="loc-carte text-sm">{cadreFiscal.blocage2044}</p>{profilsFiscaux}{!cadreFiscal.erreur && preparation}</main>;
+    return <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7"><div>{retour}<div className="entete-page"><TitreEcran rubrique="finances">{titreExercice}</TitreEcran></div>{navigation}</div>{choixPerimetre}<p role="status" className="loc-carte text-sm">{cadreFiscal.blocage2044}</p>
+      {micro && <>
+        <Link className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/dossier-2044?annee=${annee}`}>Préparer ma déclaration micro-foncier</Link>
+        {formulairesFiscaux(true)}
+      </>}
+      {profilsFiscaux}{!cadreFiscal.erreur && preparation}</main>;
   }
 
-  const {qualifications,composantes,lots,pieces,taxeFonciereARattacher,recap,exercices}=assemblerLivreFiscal(lecture,annee,perimetre,bien,entite);
   if (taxeFonciereARattacher) {
     return <p role="alert" className="err">Un avis de taxe foncière du patrimoine reste à rattacher. Vérifiez son justificatif avant de retenir un résultat fiscal par bien.</p>;
   }
@@ -193,6 +224,16 @@ export async function RecapitulatifFiscal(props: {
     return q.rubrique ? `${nature} ${q.rubrique}` : nature;
   };
   const ficheSciIndisponible = sciIr ? raisonFicheSciIndisponible({ annee, anneeCouverte: Boolean(millesime2072(annee)), bien, recap }) : null;
+  const anneeSciTerminee = annee < anneeCourante;
+  const [repartitionSci, droitsSci] = sciIr && entite === sciIr.id && !ficheSciIndisponible && !props.compact && !traverseeLectureSeule
+    ? await Promise.all([
+      supabase.from("sci_associes_exercices").select("annee,version,total_parts,associes")
+      .eq("organization_id", orgId).eq("person_id", sciIr.id).lte("annee", annee)
+      .order("annee", { ascending: false }).order("version", { ascending: false }).limit(1).maybeSingle(),
+      anneeSciTerminee ? supabase.from("sci_droits_exercices").select("annee,version,total_parts,associes,demembrements,cessions,justification")
+        .eq("organization_id", orgId).eq("person_id", sciIr.id).eq("annee", annee)
+        .order("version", { ascending: false }).limit(1).maybeSingle() : null,
+    ]) : [null, null];
   const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
   // Relecture du 29/11 : un couple marié ou pacsé fait une seule 2044 ; la fiche du foyer réunit ses détenteurs, sur confirmation.
   const proposerFoyer = ficheIndisponible === MESSAGE_PLUSIEURS_PROPRIETAIRES && raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, foyer: true, nbDetenteurs: cadreFiscal.detenteurs.length, recap }) === null;
@@ -257,6 +298,13 @@ export async function RecapitulatifFiscal(props: {
           En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c&apos;est dire dans
           quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce.
         </p>
+        <div className="flex flex-wrap gap-x-4">
+          {lienCession}
+          {sciIr && annee === ANNEE_2072_C && !traverseeLectureSeule && role === "proprietaire_direct" &&
+            <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/fiche-sci-complete?entite=${sciIr.id}`}>
+              Préparer la déclaration SCI 2072-C
+            </Link>}
+        </div>
       </div>
       <section className="loc-carte space-y-3">
         <h2 className="text-lg">1. Choisir l’année et les biens</h2>
@@ -271,8 +319,7 @@ export async function RecapitulatifFiscal(props: {
         <p className="text-muted-foreground">Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration.</p>
       </div>
       {recap.incomplet&&<div role="status" className="loc-carte space-y-2"><p className="font-medium">À compléter — les totaux portent uniquement sur les montants confirmés.</p><ul className="list-disc pl-5 text-sm">{recap.alertes.map(a=><li key={a}>{a}</li>)}</ul>{phrasePieces&&<p className="text-sm font-medium">{phrasePieces}</p>}<p className="text-sm">Cumul des pièces ou parts à qualifier ({LIBELLE_CUMUL_A_QUALIFIER}) : {eur(recap.aQualifier)}. Ces montants ne sont pas inclus dans les totaux confirmés.</p></div>}
-      <fieldset disabled={traverseeLectureSeule} className="min-w-0 space-y-3">{traverseeLectureSeule && <p className="text-sm text-muted-foreground">Consultation uniquement : les périodes et qualifications ci-dessous ne peuvent pas être modifiées.</p>}<section className="space-y-3"><h2 className="font-medium">Périodes fiscales et régularisation 230</h2>{lots.map(l=><ExerciceLot key={`${l.id}-${exercices.get(l.id)?.version??0}`} orgId={orgId} lot={l} annee={annee} exercice={exercices.get(l.id)}/>)}</section>
-      <section className="space-y-3"><h2 className="font-medium">Qualifier les pièces</h2><p className="text-sm text-muted-foreground">Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine.</p>{pieces.filter(e=>e.id&&!e.contre_ecriture_de&&e.categorie!=='depot_garantie'&&(!composantes.has(e.id)||Number(composantes.get(e.id)?.non_ventile)>0)).map(e=><QualificationPiece key={`${e.id}-${qualifications.get(e.id!)?.version??0}`} orgId={orgId} ecriture={e} qualification={qualifications.get(e.id!)} lots={lots} capture={composantes.get(e.id!)}/>)}</section></fieldset>
+      {formulairesFiscaux()}
 
 
       {anneeVide && (
@@ -461,7 +508,11 @@ export async function RecapitulatifFiscal(props: {
             montants, avec une ligne qui dit à quoi servent ses rubriques ; sa fiche reste la fiche SCI (2072-S). */}
         <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee, sciIr ? { societe: [sciIr.prenom, sciIr.nom].filter(Boolean).join(" ") } : {}))}`}>Exporter les montants (CSV)</a>
         {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
-        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
+        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr}
+          indisponible={ficheSciIndisponible} repartition={repartitionSci?.data as RepartitionSci | null}
+          anneeTerminee={anneeSciTerminee} droits={droitsSci?.data as VersionDroitsSci | null}
+          lectureEchouee={Boolean(repartitionSci?.error || droitsSci?.error)}
+          lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
           <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
           {ficheIndisponible && proposerFoyer
             ? <form data-saisie-libre method="get" action={`${base}/comptabilite/fiscal/fiche-2044`} className="space-y-2">
@@ -475,6 +526,7 @@ export async function RecapitulatifFiscal(props: {
             ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
             : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : {MARQUE.nom} ne dépose rien.</p>
               <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}
+          {!bien && !entite && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/dossier-2044?annee=${annee}`}>Vérifier mon dossier de déclaration</Link>}
         </div>}
       </section>}
       {preparation}

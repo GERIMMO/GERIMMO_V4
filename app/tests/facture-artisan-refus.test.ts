@@ -137,7 +137,7 @@ describe("la fiche de l'incident", () => {
       intervention_factures: table("intervention_factures", factures),
       intervention_facture_reglements: table("intervention_facture_reglements", []),
     });
-    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation: null })) as never);
+    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation: null, base: `/agence/${ORG}` })) as never);
   }
   const sections = (html: string) => html.split("<section").slice(1);
 

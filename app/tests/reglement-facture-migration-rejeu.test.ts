@@ -20,6 +20,7 @@ verifierBaseDeTest(DB_URL);
 
 const MIGRATION = readFileSync("supabase/migrations/20261014610000_reglement_facture_intervention.sql", "utf8");
 const RETOUR = readFileSync("supabase/retours-arriere/20261014610000_reglement_facture_intervention.retour.sql", "utf8");
+const RETOUR_PAYEURS = readFileSync("supabase/retours-arriere/20261210191027_compta_payeurs_incidents.retour.sql", "utf8");
 const rejouable = (sql: string) => sql.replace(/^select public\.fermer_fonctions_a_anon\(\);$/m, "");
 
 const VALIDER = "public.valider_facture_artisan(uuid,uuid,text)";
@@ -109,6 +110,9 @@ describe.skipIf(!DB_URL)("Migration 20261014610000 — rejeu sur la base", () =>
     db = new Client({ connectionString: DB_URL });
     await db.connect();
     await db.query("begin");
+    if ((await db.query("select to_regclass('public.intervention_facture_parts_locataires') as table")).rows[0].table) {
+      await db.query(RETOUR_PAYEURS);
+    }
   });
   afterAll(async () => { await db?.query("rollback"); await db?.end(); });
   beforeEach(async () => { await db.query("savepoint cas"); });
@@ -127,16 +131,20 @@ describe.skipIf(!DB_URL)("Migration 20261014610000 — rejeu sur la base", () =>
 
   it("rejouée sur une base déjà migrée, elle ne change rien (deux fois de suite) et ne pose aucun verrou de table", async () => {
     const avant = await empreinte();
+    const verrous = async () => (await db.query(
+      `select c.relname from pg_locks l join pg_class c on c.oid = l.relation
+        where l.pid = pg_backend_pid() and l.mode = 'AccessExclusiveLock'
+          and c.relname in ('intervention_factures', 'incident_evenements', 'intervention_facture_reglements')
+        order by c.relname`
+    )).rows;
+    // Le retour du lot postérieur tient déjà ses verrous dans la transaction de recette.
+    const verrousAvant = await verrous();
     await db.query(rejouable(MIGRATION));
     expect(await empreinte()).toEqual(avant);
     await db.query(rejouable(MIGRATION));
     expect(await empreinte()).toEqual(avant);
     // Aucun verrou exclusif tenu sur les tables touchées par les DDL conditionnels (elles existaient déjà).
-    const { rows } = await db.query(
-      `select c.relname from pg_locks l join pg_class c on c.oid = l.relation
-        where l.pid = pg_backend_pid() and l.mode = 'AccessExclusiveLock' and c.relname in ('intervention_factures', 'incident_evenements', 'intervention_facture_reglements')`
-    );
-    expect(rows).toEqual([]);
+    expect(await verrous()).toEqual(verrousAvant);
   });
 
   it("une définition inattendue l'arrête : l'ancre absente de valider_facture_artisan (marque retirée)", async () => {

@@ -109,6 +109,53 @@ describe.skipIf(!DB_URL)("D23 — règlement déclaratif de la facture d'interve
   beforeEach(async () => { await db.query("savepoint cas"); });
   afterEach(async () => { await db.query("rollback to savepoint cas"); await db.query("release savepoint cas"); });
 
+  it("suit la part du locataire, ses paiements directs et les avances du bailleur séparément", async () => {
+    const suivi = (operation: "part" | "locataire" | "remboursement", montant: number, version = 0, cle = randomUUID()) =>
+      essai(() => db.query<{ id: string }>("select public.suivre_part_locataire_facture($1,$2,$3,$4,'Référence fictive',$5,'virement',$6,$7) id",
+        [org, facture, operation, montant, jourParis(), cle, version])).then(r => r.rows[0].id);
+    await postgres();
+    await db.query("update public.incidents set imputation='locataire' where id=$1", [incident]);
+    await valider();
+    await devenir(locataireCompte);
+    await expect(suivi("part", 8000)).rejects.toThrow("Accès refusé");
+    await devenir(agentB);
+    await expect(suivi("part", 8000)).rejects.toThrow("Accès refusé");
+    await devenir(admin);
+    await suivi("part", 8000);
+    await expect(suivi("part", 9000)).rejects.toThrow(/a changé/);
+    const avance = await regler(10000);
+    await expect(suivi("remboursement", 8001)).rejects.toThrow(/reste à charge/);
+    const cle = randomUUID();
+    const direct = await suivi("locataire", 4000, 0, cle);
+    await expect(suivi("locataire", 4000, 0, cle)).rejects.toThrow(/déjà enregistré/);
+    const rembourse = await suivi("remboursement", 3000);
+    await expect(retirer(avance)).rejects.toThrow(/Retirez d'abord les remboursements/);
+    expect((await etatSql()).reste_cents).toBe("9968");
+    await devenir(admin);
+    await expect(regler(9969)).rejects.toThrow(/reste à régler/);
+    await regler(9968);
+    expect((await etatSql()).etat).toBe("reglee");
+    await devenir(artisanCompte);
+    expect((await db.query("select * from public.intervention_facture_parts_locataires")).rows).toHaveLength(0);
+    const pourArtisan = (await db.query("select etat, reglements from public.mes_reglements_factures_artisan() where facture_id=$1", [facture])).rows[0];
+    expect(pourArtisan.etat).toBe("reglee");
+    expect(pourArtisan.reglements).toHaveLength(3);
+    expect(JSON.stringify(pourArtisan)).not.toContain("Référence fictive");
+    await postgres();
+    const mouvements = (await db.query(`select r.nature, e.sens::text, e.categorie, e.bail_id from public.intervention_facture_reglements r
+      left join public.ecritures e on e.id=r.ecriture_id where r.id in ($1,$2) order by r.nature`, [direct, rembourse])).rows;
+    expect(mouvements).toEqual([
+      { nature: "locataire", sens: null, categorie: null, bail_id: null },
+      { nature: "remboursement", sens: "recette", categorie: "remboursement_incident", bail_id: null },
+    ]);
+    await devenir(admin);
+    await expect(retirer(direct)).resolves.toBe(direct);
+    expect((await etatSql()).reste_cents).toBe("4000");
+    await devenir(admin);
+    await expect(retirer(rembourse)).resolves.not.toBe(rembourse);
+    expect((await etatSql()).reste_cents).toBe("4000");
+  });
+
   it("réserve l’identité de facturation de la SCI à son artisan et à la détention intégrale prouvée", async () => {
     await postgres();
     await db.query(`update public.persons set nom='SCI des Acacias', qualite='SCI', siren='123456789',

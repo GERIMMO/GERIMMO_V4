@@ -59,11 +59,12 @@ export type EtatReglementFacture = "deposee" | "validee" | "partiellement_reglee
 export const MOTIF_REFUS_FACTURE = { min: 5, max: 2000 } as const;
 
 export type FacturePourEtat = { montant_ttc_cents: number | string; validee_le: string | Date | null; refusee_le?: string | Date | null };
-export type ReglementPourEtat = { montant_cents: number | string; retire_le: string | Date | null };
+export type NatureReglementFacture = "bailleur" | "locataire" | "remboursement";
+export type ReglementPourEtat = { montant_cents: number | string; retire_le: string | Date | null; nature?: NatureReglementFacture };
 
 /**
  * La même règle que `public.etat_facture_intervention` (la base), appliquée aux lignes que l'écran du gérant lit par la
- * politique de l'organisation : les règlements retirés ne comptent pas ; le total ne dépasse jamais la facture (la base
+ * politique de l'organisation : seuls les règlements actifs vers l'artisan comptent. Le total ne dépasse jamais la facture (la base
  * le garantit), mais l'écran ne présume rien et plafonne le reste à zéro.
  */
 export function etatReglementFacture(
@@ -71,7 +72,8 @@ export function etatReglementFacture(
   reglements: readonly ReglementPourEtat[]
 ): { etat: EtatReglementFacture; totalRegleCents: number; resteCents: number } {
   const montant = Number(facture.montant_ttc_cents);
-  const totalRegleCents = reglements.filter((r) => !r.retire_le).reduce((somme, r) => somme + Number(r.montant_cents), 0);
+  const totalRegleCents = reglements.filter(r => !r.retire_le && r.nature !== "remboursement")
+    .reduce((somme, r) => somme + Number(r.montant_cents), 0);
   // Une facture refusée n'est pas due : rien ne reste à régler sur elle.
   if (facture.refusee_le) return { etat: "refusee", totalRegleCents, resteCents: 0 };
   const resteCents = Math.max(0, montant - totalRegleCents);
@@ -150,11 +152,10 @@ export function ligneReglementPourArtisan(r: ReglementVuParArtisan): string {
 }
 
 /**
- * Le bandeau quand l'incident est imputé au locataire (réponse 2 de la fiche B.15, décision D23) : le propriétaire règle
- * l'artisan ; la refacturation au locataire n'est pas gérée dans cette version, aucune créance n'est créée sur le bail.
+ * Le rappel quand les conditions du suivi de la part locataire restent à réunir.
  */
 export const MESSAGE_IMPUTATION_LOCATAIRE =
-  "Cet incident est imputé au locataire. Le règlement enregistré ici est celui que vous faites à l'artisan : la refacturation au locataire n'est pas gérée dans cette version, aucune créance n'est créée sur le bail.";
+  "Vérifiez le bail et l’imputation avant de suivre la part du locataire. Le règlement enregistré ici correspond à votre paiement à l’artisan.";
 
 /** Le rappel posé sous le formulaire et sur la facture : rien ne part de la banque par Gerimmo. */
 export const MESSAGE_AUCUN_PAIEMENT = `Aucun paiement bancaire n'est effectué par ${MARQUE.nom} : vous déclarez un règlement déjà fait.`;

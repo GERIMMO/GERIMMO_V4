@@ -16,15 +16,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
 const envois = vi.hoisted(() => [] as Record<string, unknown>[]);
+/**
+ * Audit du 10/12 (CON-02) : la réponse que rend le faux `envoyerEmail`. Par défaut, un envoi accepté. `reelSansContexte`
+ * confie au vrai `envoyerEmail` les e-mails sans contexte métier : la liste du pilote les suspend alors pour de bon
+ * (`suspendreCourrielPilote`, avec la réponse que le banc donne à `suspendre_courriel_pilote`). `reponse` impose une
+ * réponse donnée (une vraie erreur, par exemple).
+ */
+const reglage = vi.hoisted(() => ({ reelSansContexte: false, reponse: null as null | Record<string, unknown> }));
 vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => ({
     rpc: (...a: unknown[]) => rpc(...a),
     // Lot 47 : la passe des relances lit le type de chaque espace (ici, un propriétaire qui gère lui-même).
     from: () => ({ select: () => ({ in: async (_colonne: string, ids: string[]) => ({ data: ids.map((id) => ({ id, type: "proprietaire_direct" })), error: null }) }) }),
   }) }));
-vi.mock("@/lib/email", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/email")>()),
-  envoyerEmail: async (p: Record<string, unknown>) => { envois.push(p); return { id: `fictif-${envois.length}` }; },
-}));
+vi.mock("@/lib/email", async (importOriginal) => {
+  const vrai = await importOriginal<typeof import("@/lib/email")>();
+  return {
+    ...vrai,
+    envoyerEmail: async (p: Record<string, unknown>) => {
+      envois.push(p);
+      if (reglage.reponse) return reglage.reponse;
+      if (reglage.reelSansContexte && !("contexteMetier" in p)) return vrai.envoyerEmail(p as Parameters<typeof vrai.envoyerEmail>[0]);
+      return { id: `fictif-${envois.length}` };
+    },
+  };
+});
 vi.mock("@/lib/marque-organisation-serveur", () => ({ chargerMarque: async () => null }));
 vi.mock("@/lib/notifications", () => ({
   envoyerRappelsGestes: async () => ({
@@ -59,6 +74,8 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.gerimmo.app");
   rpc.mockReset();
   envois.length = 0;
+  reglage.reelSansContexte = false;
+  reglage.reponse = null;
 });
 afterEach(() => { vi.unstubAllEnvs(); });
 
@@ -187,5 +204,60 @@ describe("rappels de rendez-vous", () => {
       ["artisan@exemple.fr", { type: "rappel_rendez_vous", id: INTERVENTION, echeance: "j7", role: "artisan" }],
     ]);
     expect(lecturesInterrupteur().filter((f) => f === "rappel_rendez_vous")).toEqual(["rappel_rendez_vous"]);
+  });
+
+  // Audit du 10/12 (CON-02) : interrupteur fermé, la liste du pilote retient chaque rappel, à dessein. La mission
+  // comptait ces rappels parmi ses échecs : elle passait « en échec » chaque matin pour un choix du superviseur.
+  describe("ce que la passe compte quand un rappel ne part pas (audit du 10/12, CON-02)", () => {
+    const bilanDeLaPasse = async () => {
+      const r = await passe();
+      const corps = await r.json();
+      const { bilanMission } = await import("../src/lib/missions");
+      return { corps, passage: bilanMission(corps, r.status) };
+    };
+
+    it("interrupteur fermé : les rappels suspendus par la liste du pilote sont comptés à part, la mission n'est pas en échec", async () => {
+      banc(FERME, { ...lectures, suspendre_courriel_pilote: { data: { etat: "suspendu" }, error: null } });
+      reglage.reelSansContexte = true;
+      const { corps, passage } = await bilanDeLaPasse();
+      expect(rappels()).toHaveLength(2);
+      expect(corps).toMatchObject({ rappeles: 0, echecs: 0, suspendus: 2 });
+      expect(passage.ok).toBe(true);
+      expect(passage.bilan).toMatchObject({ echecs: 0, suspendus: 2 });
+      // La suspension a bien eu lieu (journal du pilote), et aucun rappel n'est noté « envoyé ».
+      expect(rpc.mock.calls.filter(([fn]) => fn === "suspendre_courriel_pilote")).toHaveLength(2);
+      expect(rpc.mock.calls.some(([fn]) => fn === "marquer_rappel_envoye")).toBe(false);
+      // Santé le dit sans en faire une action à reprendre.
+      const { resumerBilan } = await import("../src/lib/sante-service");
+      expect(resumerBilan(passage.bilan, "rappels")).toContain("envois retenus (envoi automatique fermé) : 2");
+    });
+
+    it.each([
+      ["journal de la suspension indisponible", { data: null, error: { message: "indisponible" } }],
+      ["état de la suspension inconnu", { data: { etat: "inconnu" }, error: null }],
+    ])("interrupteur fermé, %s : le rappel reste un échec", async (_libelle, reponse) => {
+      banc(FERME, { ...lectures, suspendre_courriel_pilote: reponse });
+      reglage.reelSansContexte = true;
+      const { corps, passage } = await bilanDeLaPasse();
+      expect(corps).toMatchObject({ rappeles: 0, echecs: 2, suspendus: 0 });
+      expect(passage.ok).toBe(false);
+    });
+
+    it("interrupteur fermé, une vraie erreur du service d'e-mail : toujours un échec", async () => {
+      banc(FERME, lectures);
+      reglage.reponse = { erreur: "Le service d’e-mail a refusé l’envoi. Vérifiez l’adresse du destinataire puis réessayez." };
+      const { corps, passage } = await bilanDeLaPasse();
+      expect(corps).toMatchObject({ rappeles: 0, echecs: 2, suspendus: 0 });
+      expect(passage.ok).toBe(false);
+    });
+
+    it("interrupteur OUVERT mais rappel suspendu quand même : c'est une anomalie, comptée en échec", async () => {
+      banc(ouvertPour("rappel_rendez_vous"), lectures);
+      const { MESSAGE_PILOTE } = await import("../src/lib/perimetre-pilote");
+      reglage.reponse = { erreur: MESSAGE_PILOTE, interventionRequise: true };
+      const { corps, passage } = await bilanDeLaPasse();
+      expect(corps).toMatchObject({ rappeles: 0, echecs: 2, suspendus: 0 });
+      expect(passage.ok).toBe(false);
+    });
   });
 });

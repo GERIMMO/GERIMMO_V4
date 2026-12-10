@@ -90,6 +90,10 @@ const LIBELLES_BILAN: Record<string, string> = {
   echecs: "actions à reprendre",
   echecs_envoi: "envois à reprendre",
   rappeles: "rappels envoyés",
+  // Audit du 10/12 (CON-02) : un envoi retenu parce que son envoi automatique est fermé n'est pas une action à reprendre.
+  suspendus: "envois retenus (envoi automatique fermé)",
+  // Audit du 10/12 (CON-05) : la passe des abonnements n'a rien fait payer pendant le lancement gratuit.
+  suspendue_lancement: "étapes payantes suspendues (lancement gratuit)",
   examines: "dossiers examinés",
   alignees: "mises à jour",
   stripe_repris: "réceptions Stripe reprises",
@@ -127,7 +131,7 @@ const LIBELLES_BILAN: Record<string, string> = {
 };
 
 function valeurBilan(cle: string, valeur: unknown): string | null {
-  if (cle === "facebook" || cle === "publiciteActive") {
+  if (cle === "facebook" || cle === "publiciteActive" || cle === "suspendue_lancement") {
     return typeof valeur === "boolean" ? (valeur ? "oui" : "non") : null;
   }
   // Un bilan peut contenir une réponse de prestataire ou des identifiants.
@@ -375,6 +379,9 @@ const ROLES: Record<keyof typeof TACHES_SUIVIES, [role: string, horaire: string]
   territoire: ["Actualise le marché et prépare la prochaine priorité territoriale", "Chaque matin"],
   purge: ["Supprime du stockage les fichiers dont la durée de conservation est échue", "Chaque nuit"],
   sauvegarde: ["Copie chiffrée de la base et des fichiers chez Scaleway, relue après dépôt (chantier GitHub)", "Chaque nuit"],
+  // Audit du 10/12 (CON-08) : la tâche de chaque minute, jusqu'ici absente de Santé (sa ligne `tache_factures` n'était lue
+  // par personne).
+  factures: ["Traite les factures de fourniture reçues et reprend les e-mails restés en attente", "Chaque minute"],
 };
 
 /**
@@ -383,7 +390,7 @@ const ROLES: Record<keyof typeof TACHES_SUIVIES, [role: string, horaire: string]
  * disait « Relances de loyers ».
  */
 export const TACHES: Tache[] = (
-  ["orchestrateur", "signatures", "purge", "abonnements", "rappels", "quittances", "appels", "relances", "veille", "marketing", "territoire", "sauvegarde"] as const
+  ["orchestrateur", "signatures", "purge", "abonnements", "rappels", "quittances", "appels", "relances", "veille", "marketing", "territoire", "sauvegarde", "factures"] as const
 ).map((nom) => ({
   nom,
   libelle: TACHES_SUIVIES[nom].nom,
@@ -392,8 +399,10 @@ export const TACHES: Tache[] = (
   horaire: ROLES[nom][1],
   // La sauvegarde ne tourne pas sur Vercel : relançable depuis GitHub seulement.
   // Quotidienne depuis le 27/09 (RPO 24 h, Plan de reprise d'activité).
-  periodicite: "quotidienne" as const,
-  commandable: nom !== "orchestrateur" && nom !== "sauvegarde",
+  // Audit du 10/12 (CON-08) : la tâche des factures tourne chaque minute (« continue ») ; elle n'a pas de « Lancer
+  // maintenant » (ce n'est pas une mission de /api/cron/equipes).
+  periodicite: nom === "factures" ? ("continue" as const) : ("quotidienne" as const),
+  commandable: nom !== "orchestrateur" && nom !== "sauvegarde" && nom !== "factures",
 }));
 
 // « non_configuree » (25/09) : la passe a eu lieu mais le service qu'elle
@@ -414,7 +423,9 @@ export type PasseDeTache = Tache & {
 
 const HEURE = 3_600_000;
 /** Une quotidienne a 26 h de marge, une mensuelle 32 jours : le retard d'un déploiement ne doit pas alarmer. */
-const MARGES: Record<Periodicite, number> = { continue: HEURE, quotidienne: 26 * HEURE, hebdomadaire: 8 * 24 * HEURE, mensuelle: 32 * 24 * HEURE };
+// Audit du 10/12 (CON-08) : une tâche « continue » (celle des factures, chaque minute) ne consigne qu'un battement par
+// heure (app/api/cron/factures/route.ts) : trois heures de marge, soit deux battements manqués, avant d'être en retard.
+const MARGES: Record<Periodicite, number> = { continue: 3 * HEURE, quotidienne: 26 * HEURE, hebdomadaire: 8 * 24 * HEURE, mensuelle: 32 * 24 * HEURE };
 
 /** « 3 envoyées, 0 échec » à partir du bilan brut d'une passe. */
 export function resumerBilan(bilan: unknown, tache?: string): string {

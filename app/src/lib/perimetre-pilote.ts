@@ -17,6 +17,13 @@ const NOTIFICATIONS_ADMISES_PILOTE:readonly string[]=['incident_urgent','mission
  */
 export function notificationRetenuePilote(evenement:string):boolean {return piloteLimite() && !NOTIFICATIONS_ADMISES_PILOTE.includes(evenement);}
 export const MESSAGE_PILOTE='Envoi suspendu dans le périmètre validé : intervention humaine requise. Aucun nouvel e-mail envoyé. La tâche reste à traiter.';
+/**
+ * Audit du 10/12 (CON-02) : ce résultat d'envoi est-il la suspension volontaire par la liste du pilote, et rien d'autre ?
+ * C'est la réponse de `suspendreCourrielPilote` (et du transport direct) quand un envoi ne porte aucun contexte admis.
+ * Un journal de suspension indisponible (autre texte) ou un état inconnu (`incertain`) restent des échecs. Ne sert
+ * qu'aux tâches dont l'interrupteur est FERMÉ : leur envoi retenu est un choix du superviseur, pas une panne.
+ */
+export function suspensionPilote(r:{erreur?:string;interventionRequise?:boolean;incertain?:boolean}):boolean {return r.erreur===MESSAGE_PILOTE&&r.interventionRequise===true&&!r.incertain;}
 export function circuitAdmisPilote(p:ChargeCourriel):boolean {
  const c=p.contexteMetier;
  if(c?.type==="fin_essai_choisi") return !paiementsInterdits() && !!p.organisationId && !!c.id && !!c.client && Number.isSafeInteger(c.montant) && c.montant>0 && !p.piecesJointes?.length;

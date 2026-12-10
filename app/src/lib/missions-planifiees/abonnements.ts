@@ -51,6 +51,7 @@ import {
   type Periodicite,
 } from "@/lib/tarifs";
 import { consignerTache } from "@/lib/tache";
+import { LANCEMENT_GRATUIT } from "@/lib/lancement";
 import { poserNonReconductionsConditions, type BilanNonReconduction } from "@/lib/non-reconduction-conditions";
 import { timingSafeEqual } from "node:crypto";
 import { MARQUE } from "../marque";
@@ -156,15 +157,39 @@ export async function traiterAbonnements(request: Request) {
     return Response.json({ ignores: 0, non_configuree: true, motif: reglages.motif });
   }
 
+  // ── Audit du 10/12 (CON-05) : LA PÉRIODE DE LANCEMENT GRATUITE (lib/lancement.ts). Règle du dirigeant : « Pendant le
+  // lancement, aucun paiement ne doit pouvoir être déclenché (Stripe ou autre). » La seule garde d'ici,
+  // `paiementsInterdits()`, est fausse en production commerciale : la passe de nuit relançait les impayés, poussait les
+  // quantités chez Stripe et préparait les échéances comme hors lancement. Pendant le lancement, chaque étape est
+  // classée ci-dessous, à son endroit :
+  //  - SUSPENDUES, parce qu'elles font payer ou demandent de l'argent : les relances d'impayé (courrier, mise en
+  //    demeure, restriction d'écriture), l'alignement des quantités chez Stripe (il peut augmenter la quantité facturée
+  //    avec prorata, ou relancer une souscription programmée pour finir), la préparation des échéances (elle réécrit
+  //    l'offre facturée au renouvellement et invite à confirmer une hausse) et l'avis de reconduction (il annonce le
+  //    montant d'une nouvelle période à payer ; sans lui, l'article L215-1 ne fait qu'étendre les droits du client).
+  //  - MAINTENUES, parce qu'elles ne font que rendre de l'argent, arrêter un prélèvement ou constater ce que Stripe a
+  //    déjà fait : les fins pour impayé déjà prononcées par Stripe (facture ouverte annulée, accusé), la
+  //    non-reconduction faute d'accord (fin à l'échéance), la confirmation d'une souscription déjà conclue (aucun
+  //    appel qui facture), les rétractations (remboursement), les avoirs de parrainage (un crédit ne peut que réduire
+  //    une facture), la reprise des événements Stripe (sans modification de facture ni relance d'impayé) et les
+  //    contrôles de rapprochement et d'inventaire (lecture seule).
+  // La passe le dit à son bilan (`suspendue_lancement`), sans que ce soit un échec. Les étapes suspendues reprennent
+  // quand `LANCEMENT_GRATUIT` repasse à `false` (rien n'est effacé en base) : ce qui serait alors dû (relance d'un impayé
+  // ancien, quantité à aligner) est à revoir dans le même lot que la fin du lancement.
+  const lancement = LANCEMENT_GRATUIT;
+
   // ── D'ABORD LES RELANCES, ET C'EST VOLONTAIRE. Elles ont une échéance :
   // un courrier de la veille du quinzième jour envoyé le seizième ne sert à
   // rien. L'alignement des quantités, lui, peut attendre une journée de plus.
   // Si Stripe tombe entre les deux, les courriers sont partis.
   const stripe = protegerClientAutomatique(clientStripe(reglages.config), () => verifierAvantEffet(supabase, "abonnements"));
-  const relances = await envoyerRelancesDues(supabase, { stripe, avantEffet: () => verifierAvantEffet(supabase, "abonnements") });
+  const relances: Awaited<ReturnType<typeof envoyerRelancesDues>> = lancement
+    ? { envoyees: 0, sans_adresse: [], echecs: [] }
+    : await envoyerRelancesDues(supabase, { stripe, avantEffet: () => verifierAvantEffet(supabase, "abonnements") });
 
   const finsImpayees = await reprendreFinsImpayees(supabase, stripe, () => verifierAvantEffet(supabase,"abonnements"));
-  const { data, error } = await supabase.rpc("abonnements_a_synchroniser", { p_limite: 200 });
+  // Pendant le lancement, rien n'est lu ni poussé chez Stripe : le drapeau reste levé, la ligne repassera après.
+  const { data, error } = lancement ? { data: [], error: null } : await supabase.rpc("abonnements_a_synchroniser", { p_limite: 200 });
   if (error) {
     await consignerTache(supabase, "abonnements", { erreur: "lecture impossible", relances });
     return Response.json({ erreur: error.message }, { status: 500 });
@@ -207,7 +232,8 @@ export async function traiterAbonnements(request: Request) {
   // ne s'applique qu'à la prochaine échéance, sans prorata : la période payée
   // reste acquise. Jamais de hausse ici — une hausse attend la confirmation
   // du client, sur « Mon abonnement ».
-  const echeances = await preparerEcheances(supabase, stripe);
+  let echeances: Awaited<ReturnType<typeof preparerEcheances>> = { examinees: 0, baisses: 0, periodicites: 0, avis_capacite: 0, echecs: [] };
+  if (!lancement) echeances = await preparerEcheances(supabase, stripe);
 
   // ── PLAN DE CONFORMITÉ DU 23/10 (R19) : sans accord exprès à la date d'effet d'une version substantielle des
   // conditions, l'abonnement n'est pas reconduit (lib/non-reconduction-conditions.ts). Après les échéances : un
@@ -225,12 +251,14 @@ export async function traiterAbonnements(request: Request) {
   // audit 29/09). Un particulier abonné à l'année est prévenu entre trois mois
   // et un mois avant le terme : date, montant, droit de ne pas reconduire.
   // Un envoi raté reste dû : il repartira demain, la fenêtre court deux mois.
-  let reconduction: Awaited<ReturnType<typeof envoyerAvisReconduction>>;
-  try {
-    reconduction = await envoyerAvisReconduction(supabase, () => verifierAvantEffet(supabase, "abonnements"));
-  } catch (e) {
-    if (e instanceof ArretSupervision) throw e;
-    reconduction = { envoyes: 0, sans_adresse: [], echecs: [e instanceof Error ? e.message : "avis impossibles"] };
+  let reconduction: Awaited<ReturnType<typeof envoyerAvisReconduction>> = { envoyes: 0, sans_adresse: [], echecs: [] };
+  if (!lancement) {
+    try {
+      reconduction = await envoyerAvisReconduction(supabase, () => verifierAvantEffet(supabase, "abonnements"));
+    } catch (e) {
+      if (e instanceof ArretSupervision) throw e;
+      reconduction = { envoyes: 0, sans_adresse: [], echecs: [e instanceof Error ? e.message : "avis impossibles"] };
+    }
   }
 
   // ── LA CONFIRMATION DES SOUSCRIPTIONS (plan du 23/10, R03). Le webhook l'envoie à la naissance de la souscription ;
@@ -340,6 +368,7 @@ export async function traiterAbonnements(request: Request) {
     resiliations_impaye_a_verifier: finsImpayees.aVerifier,
     retractations_terminees: retractations.terminees,
     retractations_en_echec: retractations.echecs.length,
+    ...(lancement ? { suspendue_lancement: true } : {}),
   });
   return Response.json({
     relances,
@@ -358,6 +387,7 @@ export async function traiterAbonnements(request: Request) {
     stripe_repris: reprises.repris, stripe_controles: rapprochement.controles, stripe_ecarts: rapprochement.ecarts + inventaire.ecarts,
     stripe_inventories: inventaire.controles, stripe_non_suivis: inventaire.ecarts,
     stripe_incomplet: rapprochement.incomplet || inventaire.incomplet, stripe_echecs: reprises.echecs + rapprochement.echecs + inventaire.echecs,
+    ...(lancement ? { suspendue_lancement: true } : {}),
   });
 }
 

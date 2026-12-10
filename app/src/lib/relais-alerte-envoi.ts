@@ -150,7 +150,10 @@ export function constaterRelais(
     for (const t of missions) {
       if (!estTacheSuivie(t.nom)) continue;
       const libelle = TACHES_SUIVIES[t.nom].nom;
-      const retenueParUnArret = !arretSansEffet(t.nom) && (arretees.has("global") || arretees.has(t.nom));
+      // Audit du 10/12 (CON-08) : la tâche des factures, chaque minute, s'arrête avec la clé « rappels »
+      // (app/api/cron/factures/route.ts) ; sous cet arrêt, son absence n'est pas comptée deux fois.
+      const cleArret = t.nom === "factures" ? "rappels" : t.nom;
+      const retenueParUnArret = !arretSansEffet(cleArret) && (arretees.has("global") || arretees.has(cleArret));
       if (t.etat === "echec") taches.push({ libelle, etat: "echec" });
       else if ((t.etat === "retard" || t.etat === "jamais") && !retenueParUnArret) taches.push({ libelle, etat: "absente" });
     }

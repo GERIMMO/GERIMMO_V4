@@ -224,4 +224,17 @@ describe("fiche SCI — route PDF et écran", () => {
     expect(bloque).not.toContain("Télécharger la fiche SCI");
     expect(bloque).toContain("ne relève pas de l’aide 2044");
   });
+
+  it("propose une répartition précédente et refuse un enregistrement venant d’un autre site", async () => {
+    const donnees = dossier();
+    donnees.sci_associes_exercices = [{ ...o, person_id: SCI, annee: 2024, version: 2,
+      associes: [{ nom: "Alice Exemple", parts: 100 }], total_parts: 100 }];
+    poser(donnees);
+    const html = renderToStaticMarkup(await PageRecap({ params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2025", entite: SCI }) }));
+    expect(html).toContain("Répartition de 2024 proposée en reprise");
+    expect(html).toContain('value="Alice Exemple"');
+    const r = await envoyer(formulaire({ enregistrer_repartition: "oui", version_repartition: "0" }));
+    expect(r.status).toBe(403);
+    expect(banc.documents).toHaveLength(0);
+  });
 });

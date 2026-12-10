@@ -1,0 +1,170 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { Client } from "pg";
+import { connecterVers, debordementHorizontal } from "./aides";
+
+test.use({ storageState: { cookies: [], origins: [] } });
+
+test("un relevé du propriétaire est rapproché et le dossier annuel exige les autres mois", async ({ page }, info) => {
+  const url = process.env.SUPALOCAL_DB;
+  test.skip(!url || !/^postgres(?:ql)?:\/\/[^@]*@(?:localhost|127\.0\.0\.1):\d+\/gerimmo_ci_[a-z_]+_api$/.test(url), "Base API locale fictive requise");
+  expect(["localhost", "127.0.0.1"]).toContain(new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").hostname);
+  const db = new Client({ connectionString: url });
+  const [org, owner, bailleur, bien, lot, document] = Array.from({ length: 6 }, () => randomUUID());
+  const secretFictif = randomUUID();
+  const email = `comptabilite-${owner}@example.invalid`;
+  const mois = "2025-11";
+  await db.connect();
+  try {
+    await db.query("begin");
+    await db.query("insert into organizations(id,name,type,status,essai_fin) values($1,'TEST rapprochement','proprietaire_direct','essai',current_date+14)", [org]);
+    await db.query("insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values($1,'authenticated','authenticated',$2,extensions.crypt($3,extensions.gen_salt('bf')),now(),'{}','{}')", [owner, email, secretFictif]);
+    await db.query("insert into memberships(organization_id,account_id,role) values($1,$2,'proprietaire_direct')", [org, owner]);
+    await db.query("insert into persons(id,organization_id,nom,prenom,qualite,address_line1,postal_code,city) values($1,$2,'Exemple','Jo','Personne physique','2 rue de recette','75001','Paris')", [bailleur, org]);
+    await db.query("insert into biens(id,organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'TEST immeuble','appartement','2 rue de recette','75001','Paris')", [bien, org]);
+    await db.query("insert into lots(id,organization_id,bien_id,nom) values($1,$2,$3,'Studio fictif')", [lot, org, bien]);
+    await db.query("insert into detentions(lot_id,organization_id,person_id,quote_part,date_debut) values($1,$2,$3,100,'2025-01-01')", [lot, org, bailleur]);
+    await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
+      values($1,$2,2025,1,'Personne physique','ir','reel','non_concerne','Données fictives',$3)`, [org, bailleur, owner]);
+    await db.query(`insert into fiscal_exercices_lots(organization_id,lot_id,annee,version,periodes,justification,regularisation230,quote_part230,justification230,auteur)
+      values($1,$2,2025,1,'[{"debut":"2025-01-01","fin":"2025-12-31","regime":"nu","quote_part":100}]','Données fictives',0,100,'Sans copropriété en recette',$3)`, [org, lot, owner]);
+    await db.query(`insert into documents(id,organization_id,type,titre,storage_path,mime_type,taille_octets,empreinte)
+      values($1,$2,'autre','Justificatif bancaire fictif',$3,'application/pdf',10,$4)`, [document, org, `${org}/document-de-test.pdf`, document]);
+    await db.query("insert into document_liens(document_id,organization_id,entite,entite_id) values($1,$2,'lot',$3)", [document, org, lot]);
+    await db.query(`insert into ecritures(organization_id,date_piece,date_imputation,categorie,sens,montant) values
+      ($1,'2025-11-05','2025-11-05','Recette fictive','recette',800),($1,'2025-11-06','2025-11-06','Dépense fictive','depense',150)`, [org]);
+    await db.query(`insert into fiscal_qualifications_ecritures(organization_id,ecriture_id,lot_id,version,nature,rubrique,justification,auteur)
+      select organization_id,id,$2,1,case when sens='recette' then 'recette' else 'deductible' end,
+        case when sens='recette' then '213' else '224' end,'Données fictives',$3 from ecritures where organization_id=$1`, [org, lot, owner]);
+    await db.query("commit");
+
+    await connecterVers(page, email, secretFictif, `/espace/${org}/comptabilite`);
+    await page.getByRole("link", { name: "Rapprocher un relevé bancaire" }).click();
+    await page.getByLabel("Mois à rapprocher").fill(mois);
+    await page.getByRole("button", { name: "Afficher le mois" }).click();
+    await expect(page.getByRole("heading", { name: "novembre 2025", exact: true })).toBeVisible();
+    const corps: string[] = [];
+    page.on("request", r => { if (r.method() === "POST") corps.push(r.postData() ?? ""); });
+    await page.getByLabel("Relevé bancaire du mois").setInputFiles({
+      name: "releve-fictif.csv", mimeType: "text/csv",
+      buffer: Buffer.from("Date;Libellé;Montant\n05/11/2025;VIREMENT FICTIF;800\n06/11/2025;LIBELLE PRIVE FICTIF;-150"),
+    });
+    await page.getByLabel("Solde de début sur le relevé").fill("1000");
+    await page.getByLabel("Solde de fin sur le relevé").fill("1600");
+    await expect(page.getByText("Écart à résoudre", { exact: false })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Enregistrer le contrôle" })).toBeDisabled();
+    await page.getByLabel("Solde de fin sur le relevé").fill("1650");
+    await expect(page.getByText("Les soldes concordent.")).toBeVisible();
+    for (const largeur of [390, 768, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      const ordonnance = await page.getByLabel("Relevé bancaire du mois").evaluate(input => ({
+        droite: input.getBoundingClientRect().right,
+        carte: input.closest("form")!.getBoundingClientRect().right,
+      }));
+      expect(ordonnance.droite).toBeLessThan(ordonnance.carte);
+      await page.screenshot({ path: info.outputPath(`releve-${largeur}.png`), fullPage: true });
+    }
+    await page.getByLabel("J’ai vérifié le relevé complet", { exact: false }).check();
+    await page.getByRole("button", { name: "Enregistrer le contrôle" }).click();
+    await expect(page.getByText("Contrôle enregistré · version 1")).toBeVisible();
+    expect(corps.join("\n")).not.toContain("LIBELLE PRIVE FICTIF");
+    await page.reload();
+    await expect(page.getByText("Contrôle enregistré · version 1")).toBeVisible();
+    await page.goto(`/espace/${org}/comptabilite/fiscal/dossier-2044?annee=2025&operations=oui&situation=oui`);
+    await expect(page.getByRole("link", { name: /novembre 2025 · contrôlé/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /décembre 2025 · à contrôler/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Reporter sur impots.gouv.fr" })).toHaveCount(0);
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(`dossier-${largeur}.png`), fullPage: true });
+    }
+    await page.goto(`/espace/${org}/comptabilite/emprunt?mois=${mois}`);
+    await page.getByRole("combobox", { name: /^Logement loué nu/ }).selectOption(lot);
+    await page.getByLabel("Justificatif bancaire rattaché au logement").selectOption(document);
+    await page.getByLabel("Référence du prêt ou de l’échéance").fill("Échéance fictive du 7 novembre");
+    await page.getByLabel("Date du prélèvement").fill("2025-11-07");
+    await page.getByLabel("Montant prélevé (€)").fill("100");
+    await page.getByLabel("Capital remboursé (€)").fill("70");
+    await page.getByLabel("Intérêts payés (€)").fill("20");
+    await page.getByLabel("Assurance de prêt (€)").fill("10");
+    await page.getByLabel(/J’ai vérifié l’affectation du prêt/).check();
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(`emprunt-${largeur}.png`), fullPage: true });
+    }
+    await page.getByRole("button", { name: "Enregistrer l’échéance" }).click();
+    await expect(page.getByText("L’échéance et ses qualifications fiscales sont enregistrées.")).toBeVisible();
+    expect((await db.query(`select e.montant::int montant,q.nature,q.rubrique
+      from ecritures e join fiscal_qualifications_ecritures q on q.ecriture_id=e.id
+      where e.organization_id=$1 and e.echeance_emprunt_id is not null order by e.montant`, [org])).rows)
+      .toEqual([{ montant: 10, nature: "non_deductible", rubrique: null }, { montant: 20, nature: "deductible", rubrique: "250" }, { montant: 70, nature: "non_deductible", rubrique: null }]);
+    await page.goto(`/espace/${org}/comptabilite/fiscal/dossier-2044?annee=2025`);
+    await expect(page.getByRole("link", { name: /novembre 2025 · journal modifié/i })).toBeVisible();
+    // Prépare les autres mois fictifs et la nouvelle version du pointage de novembre, via les mêmes validations SQL.
+    const journal = (await db.query("select id,date_piece::text,sens,montant::float8 from ecritures where organization_id=$1", [org])).rows;
+    await db.query("begin");
+    await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: owner, role: "authenticated", aal: "aal1" })]);
+    await db.query("set local role authenticated");
+    for (let i = 1; i <= 12; i++) {
+      const m = `2025-${String(i).padStart(2, "0")}-01`;
+      const mouvements = i === 11 ? ["2025-11-05", "2025-11-06", "2025-11-07"].map(jour => {
+        const ecritures = journal.filter(e => e.date_piece === jour);
+        const centimes = ecritures.reduce((s, e) => s + Math.round(e.montant * 100) * (e.sens === "recette" ? 1 : -1), 0);
+        return { jour, centimes, ecritures: ecritures.map(e => e.id), motif: null };
+      }) : [];
+      await db.query("select public.enregistrer_rapprochement_bancaire($1,$2,$3,$4,$5,$6,$7)",
+        [org, m, i === 11 ? 1 : 0, i < 12 ? 100000 : 155000, i < 11 ? 100000 : 155000, JSON.stringify(mouvements), []]);
+    }
+    await db.query("commit");
+    await page.reload();
+    await expect(page.getByText("Les douze mois ont été contrôlés et les soldes se suivent.")).toBeVisible();
+    await page.getByLabel(/J’ai vérifié tous les loyers encaissés/).check();
+    await page.getByLabel(/Le dossier couvre tous mes revenus fonciers/).check();
+    await page.getByRole("button", { name: "Afficher les montants à reporter" }).click();
+    const report = page.getByRole("region", { name: "Reporter sur impots.gouv.fr" });
+    await expect(report.getByText(/4BA/)).toBeVisible();
+    // 800 € de recettes, 150 € de travaux, 20 € d’intérêts et le forfait de 20 € pour le local.
+    await expect(report.getByText(/610\s*€/)).toBeVisible();
+    const urlPdf = await report.getByRole("link", { name: /Télécharger le détail/ }).getAttribute("href");
+    const pdf = await page.request.get(urlPdf!);
+    expect(pdf.ok()).toBe(true);
+    expect(pdf.headers()["content-type"]).toContain("application/pdf");
+
+    // Réutilise ensuite les montants de la recette pour un dossier fictif de SCI à l'IR.
+    await db.query("update persons set qualite='SCI',nom='SCI de recette',prenom=null where id=$1", [bailleur]);
+    await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
+      values($1,$2,2025,2,'SCI','ir','reel','non_concerne','Données fictives SCI',$3)`, [org, bailleur, owner]);
+    await page.goto(`/espace/${org}/comptabilite/fiscal?annee=2025&entite=${bailleur}`);
+    const societe = page.locator("#fiche-sci");
+    await expect(societe.getByRole("heading", { name: /Fiche SCI préremplie/ })).toBeVisible();
+    await societe.getByLabel("Associé 1", { exact: false }).fill("Jo Exemple");
+    await societe.getByLabel("Nombre de parts", { exact: true }).first().fill("100");
+    await societe.getByLabel("Nombre total de parts de la société").fill("100");
+    await societe.getByLabel(/Tous les associés sont des personnes physiques/).check();
+    await societe.getByLabel(/Aucun associé n’est entré ni sorti/).check();
+    await societe.getByRole("button", { name: "Enregistrer la répartition" }).click();
+    await expect(societe.getByText("Répartition enregistrée pour 2025 · version 1.")).toBeVisible();
+    await page.reload();
+    await expect(societe.getByLabel("Associé 1", { exact: false })).toHaveValue("Jo Exemple");
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      await societe.screenshot({ path: info.outputPath(`associes-${largeur}.png`) });
+    }
+  } finally {
+    await db.query("rollback");
+    await db.query("begin");
+    try {
+      for (const table of ["fiscal_qualifications_ecritures", "fiscal_exercices_lots", "fiscal_profils_detenteurs", "ecritures",
+        "rapprochements_bancaires", "echeances_emprunt", "sci_associes_exercices", "document_liens", "documents", "detentions", "lots", "biens", "persons",
+        "memberships", "audit_log", "alerts"]) {
+        await db.query(`delete from ${table} where organization_id=$1`, [org]);
+      }
+      await db.query("delete from organizations where id=$1", [org]);
+      await db.query("delete from auth.users where id=$1", [owner]);
+      await db.query("commit");
+    } finally { await db.end(); }
+  }
+});

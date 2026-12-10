@@ -4,7 +4,7 @@ import { MESSAGE_PLUSIEURS_PROPRIETAIRES, raisonFicheIndisponible } from "@/lib/
 import { millesime2044 } from "@/lib/fiscal-2044/lignes";
 import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
-import { FicheSci } from "@/components/fiche-sci";
+import { FicheSci, type RepartitionSci } from "@/components/fiche-sci";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
@@ -193,6 +193,11 @@ export async function RecapitulatifFiscal(props: {
     return q.rubrique ? `${nature} ${q.rubrique}` : nature;
   };
   const ficheSciIndisponible = sciIr ? raisonFicheSciIndisponible({ annee, anneeCouverte: Boolean(millesime2072(annee)), bien, recap }) : null;
+  const repartitionSci = sciIr && entite === sciIr.id && !ficheSciIndisponible && !props.compact && !traverseeLectureSeule
+    ? await supabase.from("sci_associes_exercices").select("annee,version,total_parts,associes")
+      .eq("organization_id", orgId).eq("person_id", sciIr.id).lte("annee", annee)
+      .order("annee", { ascending: false }).order("version", { ascending: false }).limit(1).maybeSingle()
+    : null;
   const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
   // Relecture du 29/11 : un couple marié ou pacsé fait une seule 2044 ; la fiche du foyer réunit ses détenteurs, sur confirmation.
   const proposerFoyer = ficheIndisponible === MESSAGE_PLUSIEURS_PROPRIETAIRES && raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, foyer: true, nbDetenteurs: cadreFiscal.detenteurs.length, recap }) === null;
@@ -461,7 +466,10 @@ export async function RecapitulatifFiscal(props: {
             montants, avec une ligne qui dit à quoi servent ses rubriques ; sa fiche reste la fiche SCI (2072-S). */}
         <a className="btn-or inline-flex" download={`recapitulatif-fiscal-${annee}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRecapitulatifFiscal(recap, annee, sciIr ? { societe: [sciIr.prenom, sciIr.nom].filter(Boolean).join(" ") } : {}))}`}>Exporter les montants (CSV)</a>
         {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
-        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr} indisponible={ficheSciIndisponible} lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
+        {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr}
+          indisponible={ficheSciIndisponible} repartition={repartitionSci?.data as RepartitionSci | null}
+          lectureEchouee={Boolean(repartitionSci?.error)}
+          lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
           <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
           {ficheIndisponible && proposerFoyer
             ? <form data-saisie-libre method="get" action={`${base}/comptabilite/fiscal/fiche-2044`} className="space-y-2">
@@ -475,6 +483,7 @@ export async function RecapitulatifFiscal(props: {
             ? <p className="text-sm text-muted-foreground">{ficheIndisponible}</p>
             : <><p className="text-sm text-muted-foreground">Les lignes 211 à 263 de chaque immeuble, les totaux et les cases de la déclaration n° 2042, à recopier dans votre déclaration en ligne. Document non officiel : {MARQUE.nom} ne dépose rien.</p>
               <a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/fiche-2044?annee=${annee}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Télécharger la fiche 2044</a></>}
+          {!bien && !entite && <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/dossier-2044?annee=${annee}`}>Vérifier mon dossier de déclaration</Link>}
         </div>}
       </section>}
       {preparation}

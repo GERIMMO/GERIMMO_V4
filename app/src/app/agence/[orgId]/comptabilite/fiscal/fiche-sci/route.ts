@@ -1,5 +1,5 @@
 // FICHE SCI (2072-S) PRÉREMPLIE (PDF) — 29/11/2026. Envoyée par un formulaire POST : les noms des associés ne passent pas par
-// l'adresse (journaux du serveur) et ne sont enregistrés nulle part. Mêmes lectures et même calcul que l'écran
+// l'adresse (journaux du serveur). Seule la demande d'enregistrement conserve une version. Mêmes lectures et même calcul que l'écran
 // « Préparer ma déclaration », ouvert à une SCI confirmée à l'impôt sur le revenu (profil-fiscal, `sciAuRevenuFoncier`).
 import { rendrePdf } from "@/lib/documents/rendu";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -12,6 +12,8 @@ import { assemblerLivreFiscal, lireColonnesImmeubles, lireLivreFiscal, lirePerim
 import { MESSAGE_SCI_INDIVISION, calculerFicheSci, lireAssocies } from "@/lib/fiscal-2072/fiche";
 import { documentFicheSci } from "@/lib/fiscal-2072/document";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
+import { baseEspace } from "@/lib/racine-espace";
+import { sansJargon } from "@/lib/erreurs";
 
 const entetes = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const refus = (message: string, status: number) => new Response(message, { status, headers: { ...entetes, "Content-Type": "text/plain; charset=utf-8" } });
@@ -32,6 +34,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
   if (champ(f, "pleine_propriete") !== "oui" || champ(f, "sans_changement") !== "oui") return refus(`Confirmez les deux conditions : sinon la déclaration relève de la 2072-C ou de retraitements à faire avec votre comptable.`, 409);
   const associes = lireAssocies(f.getAll("associe_nom").map(String), f.getAll("associe_parts").map(String), champ(f, "total_parts"));
   if ("erreur" in associes) return refus(associes.erreur, 400);
+  const enregistrer = champ(f, "enregistrer_repartition") === "oui";
+  const version = champ(f, "version_repartition");
+  if (enregistrer && (req.headers.get("origin") !== new URL(req.url).origin || !/^\d{1,9}$/.test(version))) {
+    return refus("Rechargez la page avant d’enregistrer la répartition.", 403);
+  }
 
   const perimetre = await lirePerimetreFiscal(supabase, orgId, annee, undefined, entite);
   if (perimetre.entiteIntrouvable) return refus("La société n’a pas pu être vérifiée.", 404);
@@ -54,6 +61,17 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
   const lues = await lireColonnesImmeubles(supabase, orgId, annee, assemblage, lecture.lotsRows);
   if ("erreur" in lues) return refus(lues.erreur, lues.status);
   if (recap.ventile || lues.colonnes.some(c => c.indivision)) return refus(MESSAGE_SCI_INDIVISION, 409);
+
+  if (enregistrer) {
+    const { error } = await supabase.rpc("enregistrer_associes_sci", {
+      p_org: orgId, p_personne: entite, p_annee: annee, p_version: Number(version),
+      p_parts: associes.associes.reduce((total, a) => total + a.parts, 0), p_associes: associes.associes,
+      p_pleine_propriete: true, p_sans_changement: true,
+    });
+    if (error) return refus(sansJargon(error.message), 409);
+    const location = `${baseEspace(orgId, true)}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(entite)}#fiche-sci`;
+    return new Response(null, { status: 303, headers: { ...entetes, Location: location } });
+  }
   const fiche = calculerFicheSci(annee, lues.colonnes, recap.ventile, associes.associes);
   const societe = perimetre.entite?.nom ?? [cadre.sciIr.prenom, cadre.sciIr.nom].filter(Boolean).join(" ");
   try {

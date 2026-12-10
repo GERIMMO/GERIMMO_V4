@@ -539,3 +539,14 @@ mot pour mot :
   du propriétaire est ouvert d'office depuis le lot 2 (ESP-04), et le test cliquait dessus pour l'ouvrir, ce qui le
   refermait. Test corrigé sur une branche à part (n'ouvre le volet que s'il est fermé) ; la recette sera relancée
   après « Fusionne ». Décision prudente de Claude : pas de nouvelle mise en ligne, le site n'est pas modifié.
+- **Surveillance de la PR #432 (test de recette et registres), 10/12 vers 18 h 24 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui, c'est quoi le 432 », en réponse à « Voulez-vous que je surveille la demande de fusion n° 432 et que je
+  corrige seul les erreurs du contrôle automatique, s'il y en a ? ». Ni fusion ni mise en ligne sans « Fusionne ».
+- **Fusion de la PR #432, 10/12 vers 20 h 02 (heure de Paris)**, texte reçu mot pour mot : « Fusionne ». PR #432
+  fusionnée par squash sur sa tête vérifiée (`e47d2e92`) : `main` `bce10585`. Pas de mise en ligne : seuls un test et
+  des registres changeaient. Recette de production n° 79 relancée ensuite sur `main` : 69 parcours sur 69, purge des
+  comptes fictifs vérifiée ; CI de `main` `bce10585` verte.
+- **Réparation du contrôle quotidien « Tests en base à J+60 », 10/12 vers 21 h 02 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui », en réponse à « Voulez-vous que je commence par réparer le contrôle quotidien ? ». Correction sur une
+  branche à part, avec sa PR ; pas de fusion sans « Fusionne ». Le contrôle ne touche ni le site en ligne ni la base de
+  production : il travaille sur une base jetable, dans GitHub.

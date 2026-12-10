@@ -9635,3 +9635,12 @@ paquet 1 (Recommandé) », « Fusionne » (PR #431), « Publié », « Publié �
 `/api/sante` sert `fa92ff6`. Recette n° 78 : 68 parcours sur 69, purge vérifiée. L'échec vient du test du propriétaire,
 qui cliquait sur le volet « Les étapes de ma première location » pour l'ouvrir alors que le lot 2 l'ouvre d'office
 (ESP-04) : le clic le refermait. Test corrigé sur une branche à part ; recette à relancer après la fusion.
+
+## [2026-12-10] ci | Tests en base à J+60 : le contrôle quotidien tourne enfin
+
+Demande du dirigeant : « Oui » (réparer le contrôle quotidien). Le contrôle « Tests en base à J+60 », créé le 04/12
+(PR #411), échouait à chaque passage avant le moindre test : le PostgreSQL fictif, lancé sous l'utilisateur du runner,
+voulait poser son socket local dans `/var/run/postgresql`, réservé à l'utilisateur postgres (« could not create lock
+file … Permission denied »). Cause reproduite ici, puis corrigée : socket dans le dossier temporaire du runner (`-k`),
+journal du serveur affiché si le démarrage échoue. Passage d'essai sur la branche (exécution 48635437348) : réussi,
+18 416 tests passés à J+60. Avant cela, PR #432 fusionnée (« Fusionne ») et recette n° 79 : 69 parcours sur 69.

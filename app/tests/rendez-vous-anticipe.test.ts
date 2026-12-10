@@ -343,7 +343,7 @@ describe("l'écran de validation de la facture : rendez-vous prévu / interventi
    * autre incident de la même agence, une facture d'une autre agence qui vise la même mission, et une facture de
    * cette agence qui viserait la mission d'une autre agence.
    */
-  function afficher(mission1: Ligne) {
+  function afficher(mission1: Ligne, facture1: Ligne = {}) {
     const banc: BancFaux = {
       incident_interventions: table("incident_interventions", [
         mission1,
@@ -351,7 +351,7 @@ describe("l'écran de validation de la facture : rendez-vous prévu / interventi
         mission("m-autre-agence", "2026-10-19T07:00:00.000Z", null, INCIDENT, AUTRE_ORG),
       ]),
       intervention_factures: table("intervention_factures", [
-        facture("f1", "m1", "F-1"),
+        { ...facture("f1", "m1", "F-1"), ...facture1 },
         facture("f2", "m-autre-incident", "F-AUTRE-INCIDENT"),
         facture("f3", "m1", "F-AUTRE-AGENCE", AUTRE_ORG),
         facture("f4", "m-autre-agence", "F-INCOHERENTE"),
@@ -379,6 +379,15 @@ describe("l'écran de validation de la facture : rendez-vous prévu / interventi
     expect(t).toContain("avant le rendez-vous confirmé avec le locataire");
     expect(html).toContain('role="note"');
     expect(t).toContain("Consulter la facture avant de décider");
+  });
+
+  // Audit du 10/12 (INC-16, P-49) : le conseil vise la décision ; il ne reste pas sur une facture déjà validée.
+  it("ne prévient plus une fois la facture validée, même terminée bien avant le rendez-vous", async () => {
+    const html = await afficher(mission("m1", "2026-10-19T07:00:00.000Z", "2026-10-14T10:00:00.000Z"),
+      { validee_le: "2026-10-20T08:00:00.000Z", decision_motif: "Travail contrôlé." });
+    const t = texte(html);
+    expect(t).toContain("Validée le");
+    expect(t).not.toContain("avant le rendez-vous confirmé");
   });
 
   it("ne prévient pas quand l'intervention est terminée à moins de deux heures du rendez-vous", async () => {

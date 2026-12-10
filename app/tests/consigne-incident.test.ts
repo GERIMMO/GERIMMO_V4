@@ -18,6 +18,15 @@ describe("prochaine action du propriétaire dans un incident", () => {
     expect(c.attente).toBe(true);
     expect(c.titre).not.toContain("locataire");
   });
+  // Audit du 10/12 (INC-03) : sans locataire pour retenir les créneaux, le gestionnaire fixe le rendez-vous lui-même.
+  it("sans locataire rattaché, renvoie le gestionnaire vers « Fixer le rendez-vous »", () => {
+    const c = consigneMission(mission, [{ propose_par: "artisan" }], true, false);
+    expect(c.texte).toContain("aucun locataire ne peut les retenir");
+    expect(c.liens?.map(l => l.cible)).toEqual(["rdv-mission", "messages-mission"]);
+    // Le formulaire de rendez-vous n'existe que pour une mission acceptée ou planifiée.
+    expect(consigneMission({ ...mission, statut: "en_attente" }, [{ propose_par: "artisan" }], true, false).liens?.map(l => l.cible))
+      .toEqual(["messages-mission"]);
+  });
   it("distingue un rendez-vous à organiser d'une proposition attendant le locataire", () => {
     expect(consigneMission(mission, [], false, false).liens?.[0].cible).toBe("rdv-mission");
     const c = consigneMission(mission, [{ propose_par: "artisan" }], false, false);

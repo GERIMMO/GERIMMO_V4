@@ -91,6 +91,9 @@ test.describe("Agence", () => {
 
   test("les quittances et les relances sont présentées à côté de leurs gestes", async ({ page }, info) => {
     await entrerDansEspace(page, "agence");
+    // Audit du 10/12 (ECR-10) : les canaux d'envoi sont rangés sous « À savoir sur vos envois », replié, après
+    // « À traiter aujourd'hui » ; on l'ouvre pour les lire.
+    await page.locator("summary", { hasText: "À savoir sur vos envois" }).click();
     const canaux = page.getByRole("region", { name: "Canaux d’envoi des loyers" });
     await expect(canaux.getByRole("heading", { name: "Quittances" })).toBeVisible();
     await expect(canaux.getByRole("heading", { name: "Relances d’impayé" })).toBeVisible();
@@ -107,6 +110,8 @@ test.describe("Agent", () => {
 
   test("l’agent lit les canaux sans lien de réglage ni envoi groupé", async ({ page }, info) => {
     await entrerDansEspace(page, "agence");
+    // Audit du 10/12 (ECR-10) : encadré replié « À savoir sur vos envois », ouvert ici pour lire les canaux.
+    await page.locator("summary", { hasText: "À savoir sur vos envois" }).click();
     const canaux = page.getByRole("region", { name: "Canaux d’envoi des loyers" });
     await expect(canaux.getByRole("heading", { name: "Quittances" })).toBeVisible();
     await expect(canaux.getByRole("link", { name: /Régler l’envoi/ })).toHaveCount(0);

@@ -507,3 +507,16 @@ mot pour mot :
   s'il y en a ? ». Ni fusion ni mise en ligne sans « Fusionne ».
 - **Application de la migration `20261209100000` en production, 10/12 vers 14 h 25 (heure de Paris)**, texte reçu mot pour
   mot : « C'est validé », après l'approbation de l'application (exécution 48551642701) depuis le compte GERIMMO.
+- **Menu de l'agent, parrainage et espace des milliers (lot 2 de l'audit), 10/12 vers 14 h 51 (heure de Paris)**, texte
+  reçu mot pour mot : « Ajoute documents à l'agent, cache le "parrainage". Ne fais pas la modification de l'espace des
+  milliers (trop futile) ». Appliqué dans la PR #431 : « Documents » entre dans le groupe « Plus » du menu de l'agent (la
+  page lui était déjà ouverte, limitée à son portefeuille ; elle revient sur la décision du 12/09 qui l'en tenait
+  écarté) ; le volet « Parrainage » du profil de l'agence est caché à l'agent (l'administrateur le garde) ; le constat
+  sur l'espace séparant les milliers des montants n'est pas traité.
+- **Surveillance de la PR #431 (lot 2 de l'audit), 10/12 vers 14 h 51 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Voulez-vous que je surveille aussi le paquet 2 et que je corrige seul les erreurs du contrôle
+  automatique ? Oui ou non. ». Ni fusion ni mise en ligne sans « Fusionne ».
+- **Fusion de la PR #430 (lot 1 de l'audit), 10/12 vers 15 h 55 (heure de Paris)**, texte reçu mot pour mot :
+  « Fusionne ». Lu par Claude comme visant la PR #430, seule verte à ce moment et annoncée comme attendant « Fusionne » ;
+  fusionnée par squash sur sa tête vérifiée (`0834ca93`). La PR #431 (lot 2), encore en contrôle automatique, n'est pas
+  fusionnée : elle attend son propre « Fusionne ». Rien n'est mis en ligne sans « Publie ».

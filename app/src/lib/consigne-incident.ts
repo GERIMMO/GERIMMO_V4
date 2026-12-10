@@ -14,6 +14,7 @@ export function consigneIncident(etat: string, decisionRequise: boolean, contest
 }
 
 type Mission = { id: string; statut: string; debut_prevu: string | null };
+/** `communs` : aucun locataire ne peut choisir de créneau (parties communes, ou dossier sans bail rattaché). */
 export function consigneMission(mission: Mission, propositions: { propose_par: string }[], communs: boolean, indisponible: boolean): ConsigneIncident {
   if (indisponible) return { titre: "Suivi à vérifier", texte: "Certaines informations de rendez-vous ou de compte rendu sont indisponibles. Rechargez la page avant de décider." };
   if (["proposee", "confiee"].includes(mission.statut)) return { titre: "L’artisan doit répondre", texte: "La mission a été confiée. Sa réponse apparaîtra dans ce dossier.", attente: true };
@@ -21,6 +22,12 @@ export function consigneMission(mission: Mission, propositions: { propose_par: s
   if (mission.statut === "terminee") return { titre: "Vérifier le compte rendu", texte: "L’artisan a terminé. Consultez le travail déclaré et les photos avant la suite." };
   if (mission.statut === "en_cours") return { titre: "L’intervention est en cours", texte: "Le compte rendu de l’artisan apparaîtra ici. Vous pouvez le contacter depuis les messages.", attente: true, liens: [{ titre: "Échanger avec les participants", cible: `messages-${mission.id}` }] };
   if (mission.debut_prevu) return { titre: "Le rendez-vous est fixé", texte: "Retrouvez la date et les horaires ci-dessous. Les messages restent disponibles pour préparer l’accès.", attente: true };
+  // Audit du 10/12 (INC-03) : sans locataire rattaché au dossier (parties communes, logement vacant, colocation
+  // « espaces partagés »), personne ne peut retenir les créneaux de l'artisan. Le gestionnaire fixe le rendez-vous.
+  if (communs && propositions[0]?.propose_par === "artisan") return { titre: "Un créneau reste à confirmer", texte: "L’artisan a proposé des créneaux, mais aucun locataire ne peut les retenir sur ce dossier. Convenez du rendez-vous avec l’artisan, puis fixez-le vous-même.", attente: true, liens: [
+    ...(["acceptee", "planifiee"].includes(mission.statut) ? [{ titre: "Fixer le rendez-vous", cible: `rdv-${mission.id}` }] : []),
+    { titre: "Échanger", cible: `messages-${mission.id}` },
+  ] };
   if (propositions.length) return { titre: communs ? "Un créneau reste à confirmer" : propositions[0].propose_par === "artisan" ? "Le locataire doit choisir un créneau" : propositions[0].propose_par === "locataire" ? "L’artisan doit répondre au créneau" : "Un créneau reste à confirmer", texte: "Des propositions sont en cours. Vous pouvez suivre les réponses ou échanger avec les participants.", attente: true, liens: [{ titre: "Voir les messages", cible: `messages-${mission.id}` }] };
   if (["acceptee", "planifiee"].includes(mission.statut)) return { titre: "Organiser le rendez-vous", texte: "Aucun créneau n’est confirmé. Échangez avec les participants ou enregistrez le rendez-vous convenu.", liens: [{ titre: "Fixer le rendez-vous", cible: `rdv-${mission.id}` }, { titre: "Échanger", cible: `messages-${mission.id}` }] };
   return { titre: "Consulter le suivi de la mission", texte: "Vérifiez les informations de l’intervention ci-dessous avant de poursuivre." };

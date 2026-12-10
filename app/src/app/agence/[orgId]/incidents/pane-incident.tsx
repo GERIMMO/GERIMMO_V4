@@ -402,8 +402,13 @@ export async function PaneIncident({
   const correctionUrgence = peutModifierSuivi && <FormulaireUrgence orgId={orgId} incidentId={incidentId} urgente={incident.urgence === "urgente"} />;
   const responsableAffiche = incident.responsable_account_id === monCompte ? "vous" : incident.responsable_account_id ? emails.get(incident.responsable_account_id) ?? "un gestionnaire" : "non attribué";
 
+  // Audit du 10/12 (ECR-07) : un artisan déjà sollicité (l'événement « sollicitation » est dans la chronologie lue
+  // ci-dessus), l'en-tête ne redemande plus de le faire ; il renvoie au suivi des demandes, comme le volet Artisan.
+  const artisanDejaSollicite = (evenements ?? []).some((e) => e.type === "sollicitation");
   const prochaineAction = aQualifier && decisionRequise
     ? { titre: "Indiquer qui prend en charge", texte: "Choisissez qui paie et expliquez votre décision avant de solliciter un artisan.", cible: "qualification", bouton: "Prendre une décision", ton: "attention" }
+    : etatIncident === "qualifie" && artisanDejaSollicite
+      ? { titre: "Suivre les demandes de devis", texte: "Un artisan au moins a été sollicité : ses réponses et ses devis arrivent dans la partie Artisan de ce dossier. Vous pouvez aussi clôturer si le problème est réglé.", cible: "intervention", bouton: "Voir les demandes", ton: "info" }
     : etatIncident === "qualifie"
       ? { titre: "Organiser la résolution", texte: "Sollicitez un artisan si nécessaire, ou clôturez le dossier si le problème est réglé.", cible: "intervention", bouton: "Voir les possibilités", ton: "info" }
       : etatIncident === "termine"
@@ -780,6 +785,7 @@ export async function PaneIncident({
             categorie={incident.categorie}
             imputation={incident.imputation}
             lotId={incident.lot_id}
+            sansLocataire={!incident.bail_id}
             estProprietaire={estProprietaire}
           />
 

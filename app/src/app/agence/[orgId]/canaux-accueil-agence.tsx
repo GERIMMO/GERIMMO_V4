@@ -15,7 +15,10 @@ export function CanauxAccueilAgence({ base, reglages, envois, peutRegler }: {
     actif == null ? "Réglage de l’envoi automatique à vérifier." :
       actif ? "Envoi automatique par courriel activé." : "Envoi automatique par courriel désactivé.";
 
-  return <section aria-label="Canaux d’envoi des loyers" className="grid gap-3 border-b p-4 text-sm lg:grid-cols-3">
+  // Audit du 10/12 (ECR-10) : un encadré repliable sous « À traiter aujourd'hui », et non plus le haut de cette carte.
+  return <details className="loc-carte mt-4 text-sm">
+    <summary className="min-h-11 cursor-pointer content-center font-semibold">À savoir sur vos envois</summary>
+    <section aria-label="Canaux d’envoi des loyers" className="grid gap-3 pt-3 lg:grid-cols-3">
     <div>
       <h3 className="font-semibold">Quittances</h3>
       <p>{automatique(quittances)} Après règlement intégral du loyer, la quittance est disponible en PDF.</p>
@@ -36,5 +39,6 @@ export function CanauxAccueilAgence({ base, reglages, envois, peutRegler }: {
         {peutRegler && envois.relance_loyer && relances === false && <Link href={`${base}/profil#quittances`} className="lien-discret">Régler l’envoi des relances d’impayé</Link>}
       </div>
     </div>
-  </section>;
+    </section>
+  </details>;
 }

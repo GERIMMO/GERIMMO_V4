@@ -173,7 +173,11 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         />
       </div>
 
-      <details className="loc-carte" open={!estProprietaire || undefined}>
+      {/* Audit du 10/12 (ESP-16) : volet fermé pour tous. Ouvert d'office chez l'agence, il plaçait un message
+          commercial au premier plan d'une page de réglages. Décision du dirigeant (10/12) : « cache le
+          "parrainage" » à l'agent — le parrainage engage l'agence, c'est l'affaire de son administrateur. */}
+      {role !== "agent" && (
+      <details className="loc-carte">
         <summary className="min-h-11 cursor-pointer content-center font-semibold">Parrainage{erreurParrainages ? "" : ` — ${filleuls} filleul${filleuls > 1 ? "s" : ""}`}</summary>
         <div className="mt-4">
         <div className="entete-carte">
@@ -267,6 +271,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         )}
       </div>
       </details>
+      )}
 
       <details className="loc-carte" open={!estProprietaire || undefined}>
         <summary className="min-h-11 cursor-pointer content-center font-semibold">Signature préenregistrée — facultatif</summary>

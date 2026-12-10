@@ -12,6 +12,7 @@ import { nomComplet } from "@/lib/roles-personnes";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
 import { aEchoue } from "./panne-lecture";
 import { BOUTON_URGENCE } from "./pastille-locataire";
+import { signalementOuvert } from "./types";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
 import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
@@ -141,7 +142,10 @@ export default async function LayoutLocataire({
       <div className="min-w-0">
         <header className="loc-haut">
           <span className="ambiance-repere" aria-hidden="true" />
-          {adhesionActive && depart !== true && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
+          {/* Audit du 10/12 (ESP-17) : même règle que « Signaler un problème » (situationLocataire) — pas de bouton
+              rouge avant l'entrée dans les lieux. Une lecture du bail en échec le laisse affiché : une urgence ne doit
+              pas dépendre d'une lecture ratée. */}
+          {adhesionActive && depart !== true && (Boolean(eBaux) || signalementOuvert(baux as { etat: string }[] | null)) && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
           <MenuCompte
             initiales={
               personne

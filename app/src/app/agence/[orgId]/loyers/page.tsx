@@ -181,9 +181,14 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
                       .join(" · ")}
               </span>
             </div>
+            {/* Audit du 10/12 (ECR-08) : la tuile ne compte que les termes du mois. Sans période, elle côtoyait le total
+                des retards (tous mois confondus) sans dire pourquoi les deux montants diffèrent. */}
             {loyers && !moisVide && <div className="kpi">
-              <span className="eyebrow">À encaisser</span>
+              <span className="eyebrow">À encaisser sur {moisEnFrancais(mois)}</span>
               <span className="chiffre montant mt-1 block">{eur(loyers.aEncaisser)}</span>
+              {!retards.erreur && retards.total > 0 && <a className="inline-flex min-h-11 items-center gap-1 text-xs underline" href="#titre-retards">
+                Ce mois seulement · retards de tous les mois plus bas
+              </a>}
               {resteRepris > 0 && <a className="inline-flex min-h-11 items-center gap-1 text-xs underline" href="#decomptes-du-mois">
                 {LIBELLE_REPRIS_AU_DECOMPTE} · {eur(resteRepris)}
               </a>}

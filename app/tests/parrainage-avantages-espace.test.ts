@@ -96,9 +96,11 @@ describe.skipIf(!urlBase)("PA-PROFIL-03 : un compte membre de deux espaces, la R
     expect(page).toContain("Récompenses : 0 obtenue · 0 en cours · 1 filleul pas encore converti");
   });
 
-  it("le profil de A (rôle agent) montre bien son avoir", async () => {
+  it("le profil de A montre bien son avoir (lu sous la RLS réelle du compte, affiché à l'administrateur)", async () => {
+    // Décision du dirigeant (10/12) : le volet Parrainage est caché à l'agent. La lecture reste celle du compte (agent
+    // de A, RLS réelle) ; c'est l'affichage qui est rendu comme chez l'administrateur de l'agence.
     seConnecter(compte);
-    Object.assign(etat, { role: "agent", estProprietaire: false });
+    Object.assign(etat, { role: "admin_agence", estProprietaire: false });
     etat.parrainages = [];
     expect(await rendre(agenceA)).toContain("Un mois offert — 49,00 € déduits de votre prochaine facture");
   });
@@ -131,5 +133,27 @@ describe("PA-PROFIL-03 : une lecture des avantages en échec n'est pas « aucun 
   it("témoin : lecture réussie et vide, les compteurs s'affichent", async () => {
     etat.avantages = { data: [], error: null };
     expect(await rendre("espace-b")).toContain("Récompenses : 0 obtenue · 0 en cours · 1 filleul pas encore converti");
+  });
+});
+
+describe("Décision du dirigeant (10/12) : « cache le \"parrainage\" » à l'agent", () => {
+  beforeEach(() => {
+    etat.avantages = { data: [], error: null };
+    etat.parrainages = [{ parrain_organization_id: "agence-a", filleul_organization_id: "filleul-a", parrain: null }];
+  });
+
+  it("l'agent ne voit plus le volet Parrainage du profil de l'agence", async () => {
+    Object.assign(etat, { role: "agent", estProprietaire: false, traversee: false });
+    const page = await rendre("agence-a");
+    expect(page).not.toContain("Parrainage");
+    expect(page).not.toContain("Récompenses");
+    expect(page).not.toContain("CODEB");
+  });
+
+  it("témoin : l'administrateur de l'agence le garde", async () => {
+    Object.assign(etat, { role: "admin_agence", estProprietaire: false, traversee: false });
+    const page = await rendre("agence-a");
+    expect(page).toContain("Parrainage — 1 filleul");
+    expect(page).toContain("CODEB");
   });
 });

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { lireCleEnvoi } from "@/lib/cle-envoi";
 import { verifierGerant } from "@/lib/ged-acces";
 import { estUuid } from "@/lib/identifiants";
-import { baseEspace } from "@/lib/racine-espace";
+import { baseEspace, versRouteAgence } from "@/lib/racine-espace";
 import { erreurDuChamp, lireMontant, lireMontantFacultatif, verifierDateDejaPassee } from "@/lib/saisie-montant";
 import { sansJargon } from "@/lib/erreurs";
 
@@ -38,7 +38,8 @@ export async function ajouterEcheanceEmprunt(orgId: string, f: FormData): Promis
     p_reference: reference,
   });
   if (error) return { erreur: sansJargon(error.message) };
-  for (const base of [baseEspace(orgId, true), `/agence/${orgId}`]) {
+  const espace = baseEspace(orgId, true);
+  for (const base of [espace, versRouteAgence(espace)]) {
     revalidatePath(`${base}/comptabilite`, "layout");
     revalidatePath(`${base}/loyers`);
   }

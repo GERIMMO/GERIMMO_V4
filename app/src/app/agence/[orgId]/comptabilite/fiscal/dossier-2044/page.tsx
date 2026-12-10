@@ -22,7 +22,7 @@ export default async function PageDossier2044({ params, searchParams }: {
   const { orgId } = await params;
   const { supabase, estProprietaire, role, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire || role !== "proprietaire_direct" || traverseeLectureSeule) notFound();
-  const base = baseEspace(orgId, true);
+  const base = baseEspace(orgId, estProprietaire);
   const recherche = await searchParams;
   const courante = Number(aujourdhuiParis().slice(0, 4));
   const annee = lireAnneeExercice(recherche.annee) ?? courante - 1;

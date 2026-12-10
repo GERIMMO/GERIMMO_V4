@@ -22,7 +22,7 @@ export default async function PageRapprochement({ params, searchParams }: {
   const { orgId } = await params;
   const { supabase, estProprietaire, role, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire || role !== "proprietaire_direct" || traverseeLectureSeule) notFound();
-  const base = baseEspace(orgId, true);
+  const base = baseEspace(orgId, estProprietaire);
   const dernier = moisPrecedent(aujourdhuiParis());
   const saisi = (await searchParams).mois;
   const mois = saisi && typeof saisi === "string" ? `${saisi}-01` : dernier;

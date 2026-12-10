@@ -22,7 +22,7 @@ export default async function PageEmprunt({ params, searchParams }: {
   const { orgId } = await params;
   const { supabase, estProprietaire, role, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   if (!estProprietaire || role !== "proprietaire_direct" || traverseeLectureSeule) notFound();
-  const base = baseEspace(orgId, true);
+  const base = baseEspace(orgId, estProprietaire);
   const mois = (await searchParams).mois;
   const retour = typeof mois === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(mois)
     ? `${base}/comptabilite/rapprochement?mois=${mois}` : `${base}/comptabilite?vue=journal`;

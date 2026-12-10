@@ -35,7 +35,7 @@ create trigger traversee_lecture_seule before insert on public.echeances_emprunt
 alter table public.ecritures add column echeance_emprunt_id uuid;
 alter table public.ecritures add constraint ecritures_echeance_meme_espace
   foreign key (echeance_emprunt_id, organization_id) references public.echeances_emprunt(id, organization_id);
-create index ecritures_echeance_emprunt_idx on public.ecritures(echeance_emprunt_id) where echeance_emprunt_id is not null;
+create index ecritures_echeance_emprunt_idx on public.ecritures(echeance_emprunt_id,organization_id);
 
 -- Les seules valeurs signifiant « déductible » viennent de la confirmation et de la pièce du propriétaire.
 create function public.enregistrer_echeance_emprunt(

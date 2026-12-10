@@ -4,7 +4,7 @@ import {verifierGerant} from '@/lib/ged-acces';
 import {sansJargon} from '@/lib/erreurs';
 import {erreurDuChamp,lireDecimal,lireDecimalFacultatif,lireMontantFacultatif} from '@/lib/saisie-montant';
 import {estFondsTravauxAlur} from '@/lib/fiscal';
-import {baseEspace} from '@/lib/racine-espace';
+import {baseEspace,versRouteAgence} from '@/lib/racine-espace';
 export type EtatFiscal={erreur?:string;succes?:string};
 const texte=(f:FormData,k:string)=>String(f.get(k)??'').trim();
 // Un pourcentage se lit sur le texte tel que tapé (« 33,5 » vaut 33,5, jamais 335) : champ en type="text" (VER-TS-02).
@@ -14,7 +14,8 @@ const decimalOptionnel=(f:FormData,k:string,nom:string)=>{const lu=lireDecimalFa
 const montantOptionnel=(f:FormData,k:string,nom:string)=>{const lu=lireMontantFacultatif(f.get(k));return 'erreur' in lu?{erreur:`${nom} : ${lu.erreur.charAt(0).toLowerCase()}${lu.erreur.slice(1)}`}:lu;};
 async function acces(orgId:string){const a=await verifierGerant(orgId);return {...a,autorise:!!a.user&&a.role==='proprietaire_direct'};}
 function actualiser(orgId: string) {
-  for (const base of [`/agence/${orgId}`, baseEspace(orgId, true)]) {
+  const espace = baseEspace(orgId, true);
+  for (const base of [espace, versRouteAgence(espace)]) {
     revalidatePath(`${base}/comptabilite/fiscal`);
     revalidatePath(`${base}/comptabilite/fiscal/dossier-2044`);
     revalidatePath(`${base}/loyers`);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ajouterEcheanceEmprunt } from "@/app/actions/echeance-emprunt";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
+import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 
 const CHAMP = "min-h-11 w-full rounded-lg border border-input bg-background px-3";
 const PARTS = [["total", "Montant prélevé"], ["capital", "Capital remboursé"], ["interets", "Intérêts payés"], ["assurance", "Assurance de prêt"]];
@@ -21,9 +22,10 @@ export function FormulaireEmprunt({ orgId, lots, pieces, aujourdhui, retour }: {
   const [succes, afficherSucces] = useState(false);
   const [attente, demarrer] = useTransition();
   return (
-    <form className="loc-carte space-y-3" onSubmit={event => {
+    <form data-saisie-confirmee className="loc-carte space-y-3" onSubmit={event => {
       event.preventDefault();
       const formulaire = new FormData(event.currentTarget);
+      preparerSoumission(event.currentTarget, formulaire);
       cle.current ??= nouvelleCleEnvoi();
       formulaire.set("cle_envoi", cle.current);
       afficherErreur("");
@@ -31,7 +33,10 @@ export function FormulaireEmprunt({ orgId, lots, pieces, aujourdhui, retour }: {
         try {
           const resultat = await ajouterEcheanceEmprunt(orgId, formulaire);
           if ("erreur" in resultat) afficherErreur(resultat.erreur);
-          else afficherSucces(true);
+          else {
+            confirmerSoumission(formulaire);
+            afficherSucces(true);
+          }
         } catch { afficherErreur("La confirmation n’a pas abouti. Réessayez avec les mêmes informations."); }
       });
     }}>

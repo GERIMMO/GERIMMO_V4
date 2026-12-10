@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { verifierGerant } from "@/lib/ged-acces";
 import { estUuid } from "@/lib/identifiants";
-import { baseEspace } from "@/lib/racine-espace";
+import { baseEspace, versRouteAgence } from "@/lib/racine-espace";
 import { lireDateReleve, OPERATIONS_MAX_RELEVE } from "@/lib/releve-bancaire";
 import { MOIS_BANCAIRE, MOTIFS_HORS_JOURNAL, moisSuivant, type MouvementRapproche } from "@/lib/rapprochement-bancaire";
 
@@ -61,7 +61,8 @@ export async function confirmerRapprochement(orgId: string, demande: Demande): P
   if (error) {
     return { erreur: ERREURS_CONNUES.has(error.message) ? `${error.message}.` : "Le pointage n’a pas pu être enregistré. Réessayez." };
   }
-  for (const base of [baseEspace(orgId, true), `/agence/${orgId}`]) {
+  const espace = baseEspace(orgId, true);
+  for (const base of [espace, versRouteAgence(espace)]) {
     revalidatePath(`${base}/comptabilite/rapprochement`);
     revalidatePath(`${base}/comptabilite/fiscal`);
   }

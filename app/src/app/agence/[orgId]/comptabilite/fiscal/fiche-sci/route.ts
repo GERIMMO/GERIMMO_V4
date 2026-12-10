@@ -69,7 +69,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ orgId: string 
       p_pleine_propriete: true, p_sans_changement: true,
     });
     if (error) return refus(sansJargon(error.message), 409);
-    const location = `${baseEspace(orgId, true)}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(entite)}#fiche-sci`;
+    const location = `${baseEspace(orgId, estProprietaire)}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(entite)}#fiche-sci`;
     return new Response(null, { status: 303, headers: { ...entetes, Location: location } });
   }
   const fiche = calculerFicheSci(annee, lues.colonnes, recap.ventile, associes.associes);

@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { confirmerRapprochement } from "@/app/actions/rapprochement-bancaire";
 import { eur } from "@/lib/ged";
+import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { decoderReleve, lireMontantReleve, lireReleveComplet, TAILLE_MAX_RELEVE, type LigneReleve } from "@/lib/releve-bancaire";
 import {
   MOTIFS_HORS_JOURNAL, proposerRapprochements, verifierRapprochement,
@@ -78,8 +79,10 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
     modifierDecisions(previous => ({ ...previous, [id]: decision }));
   }
 
-  function enregistrer() {
+  function enregistrer(formulaire: HTMLFormElement) {
     if (!enregistrable || !confirme || soldeDebut === null || soldeFin === null) return;
+    const saisie = new FormData(formulaire);
+    preparerSoumission(formulaire, saisie);
     afficherErreur("");
     demarrer(async () => {
       try {
@@ -87,6 +90,7 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
           mois, version, ouverture: soldeDebut, cloture: soldeFin, mouvements: bilan.mouvements, horsReleve,
         });
         if ("erreur" in resultat) { afficherErreur(resultat.erreur); return; }
+        confirmerSoumission(saisie);
         afficherSucces(true);
         modifierConfirmation(false);
         router.refresh();
@@ -97,11 +101,11 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
   }
 
   return (
-    <form className="loc-carte space-y-4" onSubmit={event => { event.preventDefault(); enregistrer(); }}>
+    <form data-saisie-confirmee className="loc-carte space-y-4" onSubmit={event => { event.preventDefault(); enregistrer(event.currentTarget); }}>
       <h2 className="text-lg font-semibold">Contrôler le relevé</h2>
       <fieldset disabled={attente} className="min-w-0 space-y-4">
         <label className="grid gap-2 text-sm">Relevé bancaire du mois (CSV ou OFX)
-          <input type="file" className="min-w-0 max-w-full" accept=".csv,.ofx,text/csv,application/x-ofx"
+          <input type="file" name="releve_local" className="min-w-0 max-w-full" accept=".csv,.ofx,text/csv,application/x-ofx"
             aria-describedby="aide-releve" onChange={e => void lireFichier(e.target.files?.[0])} />
         </label>
         <p id="aide-releve" className="text-sm text-muted-foreground">
@@ -110,11 +114,11 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm">Solde de début sur le relevé (€)
-            <input inputMode="decimal" value={ouverture} placeholder="0,00" className={CHAMP}
+            <input name="ouverture" inputMode="decimal" value={ouverture} placeholder="0,00" className={CHAMP}
               onChange={e => { modifierOuverture(e.target.value); modifierConfirmation(false); }} />
           </label>
           <label className="grid gap-1 text-sm">Solde de fin sur le relevé (€)
-            <input inputMode="decimal" value={cloture} placeholder="0,00" className={CHAMP}
+            <input name="cloture" inputMode="decimal" value={cloture} placeholder="0,00" className={CHAMP}
               onChange={e => { modifierCloture(e.target.value); modifierConfirmation(false); }} />
           </label>
         </div>

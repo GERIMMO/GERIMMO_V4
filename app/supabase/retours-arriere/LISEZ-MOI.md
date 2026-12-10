@@ -1259,6 +1259,17 @@ ne bougent pas.
   d'eux-mêmes les plus récents avant de défaire le leur (`tests/lien-garant-admis-base.test.ts`,
   `tests/envois-suspendus-base.test.ts`).
 
+## Comptabilité et fiscalité du bailleur
+
+Sur une base vide de toute donnée de ces parcours, jouez les retours du dossier fiscal
+`20261210162510`, du livre comptable `20261210161144`, des répartitions de SCI
+`20261210154105`, des échéances d’emprunt `20261210152945` et du rapprochement bancaire
+`20261210151703` dans cet ordre. Chaque script vérifie que sa table est vide.
+Si elle contient des données, revenez à la version précédente de l’application et conservez
+le schéma. Suivez la procédure de réparation du registre de migrations dans le cas d’un retour SQL
+sur une base où ces versions sont enregistrées.
+[Guide de comptabilité](../../docs/autonomie-comptable.md)
+
 ## Publication du mois couvert par une aide au logement
 
 Pour la publication du mois CAF ou MSA, annoncer une courte indisponibilité de la saisie des aides.

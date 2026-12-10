@@ -70,6 +70,7 @@ export const MODES_PAIEMENT: Record<string, string> = {
 };
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
+import type { CreanceDecompte } from "@/lib/creance-decompte";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { totalEncaissements, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 
@@ -310,6 +311,7 @@ export function FormulaireLoyers({
   aujourdhui = aujourdhuiParis(),
   decompteSortie = "non_finalise",
   decompteDocumentId,
+  creanceDecompte = null,
   planApurement = null,
   avertissementDpe = null,
   cautionAuBail = false,
@@ -349,6 +351,11 @@ export function FormulaireLoyers({
   decompteSortie?: EtatDecompteSortie;
   decompteDocumentId?: string;
   /**
+   * Audit du 10/12 (FIN-03) : la créance d'un décompte de sortie finalisé et ce qu'il en reste (lib/creance-decompte.ts),
+   * calculés par la page ; null quand le décompte n'est pas finalisé ou n'a pas pu être lu en entier.
+   */
+  creanceDecompte?: CreanceDecompte | null;
+  /**
    * Phase 3, lot 44 (reprise, C65) : le plan d'apurement en cours du bail (actif ou en défaut), `depuis` étant le jour de son
    * activation ; null s'il n'y en a pas (ou s'il n'a pas pu être lu : l'action le relit et refuse alors d'enregistrer).
    */
@@ -376,6 +383,9 @@ export function FormulaireLoyers({
   );
   const idNumeroRecommande = useId();
   const recouvrementOuvert = decompteSortie === "non_finalise";
+  // Audit du 10/12 (FIN-03) : un décompte de sortie finalisé qui laisse une créance sur le locataire garde la saisie
+  // d'un encaissement, pour son règlement, tant qu'il en reste. Le serveur plafonne au reste (ajouterEncaissement).
+  const creanceOuverte = decompteSortie === "finalise" && creanceDecompte !== null && creanceDecompte.reste > 0;
   // Un terme payé en partie dont l'échéance est passée est en retard lui aussi (audit de cohérence du 30/11/2026).
   const impaye = recouvrementOuvert && echeancier.some((l) => termeEnRetard(l, aujourdhui));
   const rappelCaution = rappelInformationCaution(echeancier, cautionAuBail, aujourdhui);
@@ -548,10 +558,21 @@ export function FormulaireLoyers({
         </div>
       )}
 
+      {/* Audit du 10/12 (FIN-03) : la créance du décompte se dit à son montant restant, pas au montant figé. */}
+      {decompteSortie === "finalise" && creanceDecompte !== null && creanceDecompte.creance > 0 && (
+        <p className="text-sm" data-creance-decompte>
+          {creanceOuverte
+            ? <>Décompte de sortie finalisé : le locataire doit encore <strong>{eur(creanceDecompte.reste)}</strong> (créance
+              de {eur(creanceDecompte.creance)} au décompte{creanceDecompte.recuDepuis > 0 ? `, ${eur(creanceDecompte.recuDepuis)} reçus depuis` : ""}).
+              Enregistrez ici son règlement, dans la limite de ce reste.</>
+            : <>Décompte de sortie finalisé : la créance de {eur(creanceDecompte.creance)} est réglée.</>}
+        </p>
+      )}
+
       {/* Saisir un encaissement.
           En erreur, la saisie est reposée via etatEnc.valeurs (recette 22/08) */}
-      {recouvrementOuvert && <div className="space-y-2">
-        <p className="text-sm font-medium">Saisir un encaissement</p>
+      {(recouvrementOuvert || creanceOuverte) && <div className="space-y-2">
+        <p className="text-sm font-medium">{creanceOuverte ? "Saisir un règlement de la créance" : "Saisir un encaissement"}</p>
         <form data-saisie-confirmee action={formEnc} className="flex flex-wrap items-end gap-2">
           {/* D05 : la clé de CET envoi, rejouée telle quelle tant que le serveur n'a pas confirmé l'enregistrement. */}
           <CleEnvoi etat={etatEnc} />

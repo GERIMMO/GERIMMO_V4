@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireRappelsLoyers, type RappelLoyer } from "@/lib/rappels-loyers";
 import { titulaireDuLoyer, type PeriodeDetention } from "@/lib/entites-patrimoine";
+import { creanceDecompte } from "@/lib/creance-decompte";
 
 /**
  * « Qui me doit quoi, depuis quand » (audit des écrans du 05/12/2026, P-13, point 7 du plan). Finances ne répondait que
@@ -115,12 +116,29 @@ const lecture = <T,>(lancer: () => PromiseLike<T> | T): Promise<T> => Promise.re
 async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: string): Promise<{ impayes: Impaye[]; erreur: boolean }> {
   const [loyers, restitutions] = await Promise.all([
     lecture(() => lireRappelsLoyers(supabase, orgId)),
-    lecture(() => supabase.from("restitutions").select("bail_id,solde,date_emission")
+    lecture(() => supabase.from("restitutions").select("bail_id,solde,date_emission,montants_arretes_le")
       .eq("organization_id", orgId).eq("statut", "finalise").lt("solde", 0).limit(500)),
   ]);
   if (loyers.error || restitutions.error) return { impayes: [], erreur: true };
   const enCours = regrouperImpayes(loyers.lignes, aujourdHui);
-  const decomptes = (restitutions.data ?? []) as { bail_id: string; solde: number | string; date_emission: string | null }[];
+  type Decompte = { bail_id: string; solde: number | string; date_emission: string | null; montants_arretes_le?: string | null; reste: number };
+  // Audit du 10/12 (FIN-03) : la créance d'un décompte se dit à ce qu'il en reste — créance figée moins les
+  // encaissements enregistrés depuis l'arrêté des montants (lib/creance-decompte.ts). Réglée, elle ne figure plus.
+  const finalises = ((restitutions.data ?? []) as Omit<Decompte, "reste">[]);
+  const arretes = finalises.flatMap(d => d.montants_arretes_le ? [d.montants_arretes_le] : []).sort();
+  const recus: { bail_id: string; montant: number | string; created_at: string }[] = [];
+  if (arretes.length) {
+    const bauxDecomptes = [...new Set(finalises.map(d => d.bail_id))];
+    for (let i = 0; i < bauxDecomptes.length; i += 100) {
+      const { data, error } = await supabase.from("encaissements").select("bail_id,montant,created_at")
+        .eq("organization_id", orgId).in("bail_id", bauxDecomptes.slice(i, i + 100)).gte("created_at", arretes[0]).limit(1000);
+      if (error || (data?.length ?? 0) >= 1000) return { impayes: [], erreur: true };
+      recus.push(...((data ?? []) as typeof recus));
+    }
+  }
+  const decomptes: Decompte[] = finalises
+    .map(d => ({ ...d, reste: creanceDecompte({ ...d, statut: "finalise" }, recus.filter(e => e.bail_id === d.bail_id))?.reste ?? 0 }))
+    .filter(d => d.reste > 0);
   const ids = [...new Set([...enCours.map(i => i.bail_id), ...decomptes.map(d => d.bail_id)])];
   if (!ids.length) return { impayes: [], erreur: false };
 
@@ -176,7 +194,7 @@ async function lireImpayes(supabase: SupabaseClient, orgId: string, aujourdHui: 
     const restes = ((termes[n].data ?? []) as TermeLu[])
       .filter(t => centimes(t.montant_du) > centimes(t.montant_couvert));
     const premier = restes.map(t => t.date_echeance.slice(0, 10)).sort()[0];
-    const reste = -centimes(d.solde) / 100;
+    const reste = d.reste;
     const depuis = premier ?? d.date_emission ?? aujourdHui;
     // La créance du décompte revient au détenteur des échéances restées dues s'il est le même pour toutes ; sans
     // échéance due (réparations), à celui de la fin du bail. Sinon, elle est à rattacher.

@@ -100,6 +100,9 @@ export function ActionsRapidesIncident({ orgId, href, incident, lectureSeule = f
       {cle === "decision" && <FormulaireQualification orgId={orgId} incidentId={incident.id} categorie={incident.categorie}
         imputation={incident.imputation} justification={incident.imputation_justification} estProprietaire
         informeLocataire={Boolean(incident.declarant_person_id || incident.bail_id)} apresSucces={apresDecision} />}
+      {/* Audit du 10/12 (INC-08) : pas d'avertissements de clôture ici. L'accueil ne lit ni les factures de l'artisan ni la
+          chronologie de l'incident ; les lire pour chaque ligne ajouterait deux requêtes par incident. La fiche, qui les
+          lit déjà, les montre (« Voir la fiche incident »). */}
       {cle === "cloture" && <FormulaireCloture orgId={orgId} incidentId={incident.id} motifs={motifs} apresSucces={apresCloture} />}
       {cle === "photo" && <FormulairePhotoIncident orgId={orgId} incidentId={incident.id} />}
     </section>)}

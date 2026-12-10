@@ -28,6 +28,7 @@ import { emettreRecusQuittances, libelleEmission } from "@/lib/quittances";
 import { compteRenduEncaissement, type EtatAppel } from "@/lib/imputation";
 import { estRejeuCleEnvoi, lireCleEnvoi, messageDejaEnregistre } from "@/lib/cle-envoi";
 import { lirePlanApurementDuBail } from "@/lib/rappels-loyers";
+import { lireCreanceDecompte, refusApresDecompte } from "@/lib/creance-decompte";
 import { relanceRefuseeSousPlan } from "@/lib/paliers-reception-loyer";
 import {
   CHAMP_CONFIRMATION_MONTANT,
@@ -406,6 +407,16 @@ export async function ajouterEncaissement(
   const connu = await encaissementDeLEnvoi(supabase, orgId, cle);
   if ("erreur" in connu) return { erreur: connu.erreur, valeurs };
   if (connu.ligne) return dejaEnregistre(connu.ligne);
+
+  // Audit du 10/12 (FIN-03) : après un décompte de sortie finalisé, seul le règlement de sa créance s'enregistre ici,
+  // dans la limite de ce qui en reste (lib/creance-decompte.ts). Lu APRÈS la clé d'envoi : le rejeu d'un versement qui
+  // vient de solder la créance dit encore « déjà enregistré », et non « plus rien à régler ».
+  const decompte = await lireCreanceDecompte(supabase, orgId, bailId);
+  if ("erreur" in decompte) return { erreur: decompte.erreur, valeurs };
+  if (decompte.creance) {
+    const refus = refusApresDecompte(montant, decompte.creance, eur);
+    if (refus) return { erreur: refus, valeurs };
+  }
 
   // La base recalcule la couverture de chaque terme. Pour un virement sans
   // mois explicite, l’écart avant/après indique la destination de la somme.

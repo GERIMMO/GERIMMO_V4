@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { minuitParis, semaineAgenda, pageAgenda, vueAgenda } from "@/lib/agenda-gestion";
 import { chargerAgendaGestion } from "@/app/actions/agenda-gestion";
 import { PortefeuilleIndisponible } from "@/lib/portefeuille";
-const mocks = vi.hoisted(() => ({ acces: vi.fn(), portefeuille: vi.fn() }));
+import { construireEcheances } from "@/lib/echeances-agenda";
+const mocks = vi.hoisted(() => ({ acces: vi.fn(), portefeuille: vi.fn(), echeances: vi.fn() }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: mocks.acces }));
 vi.mock("@/lib/portefeuille", () => ({ lotsDuPortefeuille: mocks.portefeuille, PortefeuilleIndisponible: class extends Set {} }));
+// Audit du 10/12 (ADM-04) : la lecture des échéances est éprouvée dans tests/echeances-agenda.test.ts ; ici, l'écran.
+vi.mock("@/lib/echeances-agenda-lecture", () => ({ chargerEcheancesAgenda: mocks.echeances }));
 function contexte(data: unknown[] = [], erreur = false) {
   const appels: [string, ...unknown[]][] = [];
   const q: Record<string, unknown> = {};
@@ -105,5 +108,73 @@ describe("calendrier mensuel de l’agenda (24/09)", () => {
     expect(c.appels).toContainEqual(["lt", "debut_prevu", "2026-09-30T22:00:00.000Z"]);
     expect(c.appels.find(([m]) => m === "or")?.[1]).toContain("fin_prevue.gt.2026-08-31T22:00:00.000Z");
     expect(c.appels.at(-1)).toEqual(["range", 0, 499]);
+  });
+});
+
+// Audit du 10/12 (ADM-04) : l'agenda de l'agence et de l'agent n'affichait que les rendez-vous d'artisans ; seul le
+// propriétaire direct voyait les échéances (loyers, états des lieux, congés, fins et termes des baux, dates limites).
+describe("échéances dans l’agenda de l’agence et de l’agent (audit du 10/12, ADM-04)", () => {
+  const JOUR = "2026-11-22";
+  const liste = construireEcheances("/agence/org", JOUR, {
+    loyers: [{ appelId: "a1", bailId: "bail", jour: JOUR, duCentimes: 80000, couvertCentimes: 0, lotNom: "Appartement T2", locataire: "Camille Fictif" }],
+    edls: [], finsDeBail: [], conges: [],
+    termes: [{ bailId: "bail", jour: "2026-11-30", lotNom: "Appartement T2", locataire: "Camille Fictif" }],
+    limitesConge: [{ bailId: "bail", jour: JOUR, terme: "2027-05-22", lotNom: "Appartement T2", locataire: "Camille Fictif" }],
+  });
+  async function rendre(role: string, portefeuille: Set<string> | null, echeances: unknown, recherche: Record<string, string> = { mois: "2026-11", jour: JOUR }) {
+    const c = contexte();
+    mocks.acces.mockResolvedValue({ supabase: { from: c.from }, user: { id: "compte" }, role });
+    mocks.portefeuille.mockResolvedValue(portefeuille);
+    mocks.echeances.mockResolvedValue(echeances);
+    const { default: PageAgenda } = await import("@/app/agence/[orgId]/agenda/page");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    return renderToStaticMarkup(await PageAgenda({ params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ vue: "mois", ...recherche }) }));
+  }
+
+  it("l’agent voit les échéances de son portefeuille : compte du mois, repère du jour, détail du jour ; ses rendez-vous restent", async () => {
+    const portefeuille = new Set(["lot-a"]);
+    const html = await rendre("agent", portefeuille, { liste, erreur: false });
+    expect(mocks.echeances).toHaveBeenCalledTimes(1);
+    expect(mocks.echeances).toHaveBeenCalledWith(expect.anything(), "org", expect.objectContaining({ premier: "2026-11-01", suivant: "2026-12-01" }), "/agence/org", expect.any(String), portefeuille);
+    expect(html).toContain("Mon portefeuille · ");
+    expect(html).toMatch(/<p class="text-xs text-muted-foreground" data-compte-mois="true">0 rendez-vous ce mois-ci · 3 échéances · Heure de Paris<\/p>/);
+    expect(html).toContain('aria-label="dimanche 22 novembre 2026, 2 échéances"');
+    expect(html).toContain('aria-label="lundi 30 novembre 2026, 1 échéance"');
+    expect(html.match(/data-echeances-jour="/g)).toHaveLength(2);
+    const panneau = html.slice(html.indexOf("data-echeances-du-jour"));
+    expect(panneau).toContain("<h3>Échéances du jour</h3>");
+    expect(panneau).toMatch(/<a [^>]*data-echeance="loyer" data-a-faire="true" href="\/agence\/org\/baux\/bail#loyers">/);
+    expect(panneau).toMatch(/<a [^>]*data-echeance="limite_conge_bailleur" data-a-faire="false" href="\/agence\/org\/baux\/bail#sortie-bail">/);
+    expect(panneau).toContain("Dernier jour pour donner congé au locataire");
+    // La liste des rendez-vous d'intervention est inchangée.
+    expect(html).toContain("Aucun rendez-vous ce jour-là");
+    expect(html).not.toContain("data-echeances-illisibles");
+  });
+
+  it("l’administrateur d’agence voit tout l’espace (`null`) ; le jour du terme le détaille", async () => {
+    const html = await rendre("admin_agence", null, { liste, erreur: false }, { mois: "2026-11", jour: "2026-11-30" });
+    expect(mocks.echeances.mock.calls[0][5]).toBeNull();
+    expect(html).not.toContain("Mon portefeuille · ");
+    expect(html).toMatch(/<a [^>]*data-echeance="terme_bail" data-a-faire="false" href="\/agence\/org\/baux\/bail">/);
+    expect(html).toContain("Terme du bail");
+  });
+
+  it("des échéances illisibles sont dites, sans compte ni repère ; hors du calendrier, elles ne sont pas lues", async () => {
+    const panne = await rendre("agent", new Set(["lot-a"]), { liste: [], erreur: true });
+    expect(panne).toContain("data-echeances-illisibles");
+    expect(panne).toMatch(/data-compte-mois="true">0 rendez-vous ce mois-ci · Heure de Paris</);
+    expect(panne).not.toContain("data-echeances-jour=");
+    expect(panne).not.toContain("data-echeances-du-jour");
+    mocks.echeances.mockClear();
+    const autreVue = await rendre("agent", new Set(["lot-a"]), { liste, erreur: false }, { vue: "a-planifier" });
+    expect(mocks.echeances).not.toHaveBeenCalled();
+    expect(autreVue).not.toContain("data-echeances-du-jour");
+  });
+
+  it("portefeuille illisible : l’agenda dit l’échec et ne lit aucune échéance — jamais le parc entier", async () => {
+    const html = await rendre("agent", new PortefeuilleIndisponible(), { liste, erreur: false });
+    expect(mocks.echeances).not.toHaveBeenCalled();
+    expect(html).not.toContain("data-echeances-du-jour");
+    expect(html).not.toContain("Dernier jour pour donner congé");
   });
 });

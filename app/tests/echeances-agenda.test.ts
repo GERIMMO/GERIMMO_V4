@@ -7,12 +7,18 @@
  *  3. la lecture est bornée au mois et à l'espace ; un échec ou une lecture coupée n'est pas « aucune échéance » ;
  *  4. le calendrier du propriétaire porte les échéances (case du jour, panneau du jour), l'agence garde son écran ;
  *  5. décision Q34 du 24/11/2026 : le calendrier porte aussi la date limite pour demander la révision du loyer (un an
- *     après la date de révision, décision Q23), tant que cette révision n'est pas enregistrée.
+ *     après la date de révision, décision Q23), tant que cette révision n'est pas enregistrée ;
+ *  6. audit du 10/12 (ADM-03) : il porte aussi le terme d'un bail en cours (calculé par la base, `terme_bail`) et le
+ *     dernier jour pour donner congé au locataire (`dateLimiteCongeBailleur` : six mois en nu, trois en meublé) ;
+ *  7. audit du 10/12 (ADM-04) : l'agenda de l'agence et de l'agent porte les mêmes échéances ; celles de l'agent sont
+ *     bornées à son portefeuille, et un portefeuille illisible n'en montre AUCUNE.
  */
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compteEcheances, construireEcheances, echeancesParJour } from "@/lib/echeances-agenda";
-import { chargerEcheancesAgenda } from "@/lib/echeances-agenda-lecture";
+import { chargerEcheancesAgenda, dansLePortefeuille, echeancesDuTerme } from "@/lib/echeances-agenda-lecture";
+import { dateLimiteCongeBailleur } from "@/lib/delai-conge-bailleur";
+import { PortefeuilleIndisponible } from "@/lib/portefeuille";
 
 const BASE = "/espace/org";
 const JOUR = "2026-11-22";
@@ -60,6 +66,30 @@ describe("échéances : ce que dit chaque ligne", () => {
     expect(JSON.stringify(liste)).not.toMatch(/préavis|reconduction|renouvel|article|loi /i);
   });
 
+  // Audit du 10/12 (ADM-03) : ni le terme du bail ni la date limite du congé du bailleur n'apparaissaient dans l'agenda.
+  it("ADM-03 : le terme du bail et le dernier jour pour donner congé disent leur date, ne sont jamais « à faire » et mènent au bail", () => {
+    const liste = construireEcheances(BASE, JOUR, {
+      loyers: [], edls: [], finsDeBail: [], conges: [],
+      termes: [{ bailId: "b1", jour: "2026-11-30", ...qui }],
+      limitesConge: [
+        // Location nue, six mois : terme le 31/05/2027 → le 30/11/2026 ; terme le 20/05/2027 → le 20/11/2026.
+        { bailId: "b2", jour: "2026-11-30", terme: "2027-05-31", ...qui },
+        { bailId: "b3", jour: "2026-11-20", terme: "2027-05-20", lotNom: "Studio", locataire: "Zoé Lambert" },
+        // Meublé, trois mois : terme le 22/02/2027 → le 22/11/2026, aujourd'hui.
+        { bailId: "b4", jour: JOUR, terme: "2027-02-22", ...qui },
+      ],
+    });
+    expect(liste.map((e) => [e.jour.slice(8), e.nature, e.titre, e.etat, e.aFaire, e.href])).toEqual([
+      ["20", "limite_conge_bailleur", "Dernier jour pour donner congé au locataire", "Pour le terme du 20/05/2027 : délai passé", false, "/espace/org/baux/b3#sortie-bail"],
+      ["22", "limite_conge_bailleur", "Dernier jour pour donner congé au locataire", "Pour le terme du 22/02/2027 : le locataire doit avoir reçu le congé ce jour au plus tard", false, "/espace/org/baux/b4#sortie-bail"],
+      ["30", "terme_bail", "Terme du bail", null, false, "/espace/org/baux/b1"],
+      ["30", "limite_conge_bailleur", "Dernier jour pour donner congé au locataire", "Pour le terme du 31/05/2027 : le locataire doit avoir reçu le congé ce jour au plus tard", false, "/espace/org/baux/b2#sortie-bail"],
+    ]);
+    expect(liste.map((e) => e.detail)).toEqual(["Zoé Lambert · Studio", "Camille Fictif · Appartement T2", "Camille Fictif · Appartement T2", "Camille Fictif · Appartement T2"]);
+    expect(new Set(liste.map((e) => e.cle)).size).toBe(4);
+    expect(JSON.stringify(liste)).not.toMatch(/article|loi /i);
+  });
+
   it("regroupe par jour et compte au singulier comme au pluriel", () => {
     const liste = construireEcheances(BASE, JOUR, {
       loyers: [{ appelId: "a", bailId: "b", jour: "2026-11-05", duCentimes: 100, couvertCentimes: 0, ...qui }],
@@ -86,7 +116,8 @@ describe("échéances : la lecture", () => {
   type Appel = { table: string; filtres: [string, string, unknown][] };
   type Reponse = { data?: unknown[]; error?: { message: string } | null };
   // Décision Q34 : « baux » est lue deux fois (fins de bail du mois, baux révisables) : une réponse peut dépendre des filtres.
-  function faux(reponses: Record<string, Reponse | ((appel: Appel) => Reponse)>, rpc: (nom: string, args: Record<string, string>) => { data?: unknown[]; error?: { message: string } | null } = () => ({ data: [], error: null })) {
+  // Audit du 10/12 (ADM-03) : une fonction de la base peut rendre une date (`terme_bail`), pas seulement des lignes.
+  function faux(reponses: Record<string, Reponse | ((appel: Appel) => Reponse)>, rpc: (nom: string, args: Record<string, string>) => { data?: unknown; error?: { message: string } | null } = () => ({ data: [], error: null })) {
     const appels: Appel[] = [];
     const rpcs: Record<string, string>[] = [];
     const client = {
@@ -125,13 +156,20 @@ describe("échéances : la lecture", () => {
     expect(r.liste[0].detail).toBe("Camille Fictif · Appartement T2");
     // Décision Q34 du 24/11/2026 : une cinquième lecture, celle des baux en cours qui prévoient la révision. Elle n'est pas
     // bornée au mois (la date limite se calcule à partir de l'entrée du bail) ; elle l'est à l'espace et plafonnée.
-    expect(f.appels.map((a) => a.table).sort()).toEqual(["appels_loyer", "baux", "baux", "conges", "etats_des_lieux"]);
+    // Audit du 10/12 (ADM-03) : une sixième, celle des baux en cours sans date de fin, dont la base calcule le terme. Elle
+    // n'est pas bornée au mois non plus (le terme se calcule à partir de l'entrée) ; elle l'est à l'espace et plafonnée.
+    expect(f.appels.map((a) => a.table).sort()).toEqual(["appels_loyer", "baux", "baux", "baux", "conges", "etats_des_lieux"]);
     const revisables = f.appels.find((a) => a.table === "baux" && a.filtres.some(([m, c]) => m === "eq" && c === "revision_irl"))!;
     expect(revisables.filtres).toContainEqual(["eq", "organization_id", "org"]);
     expect(revisables.filtres).toContainEqual(["eq", "etat", "actif"]);
     expect(revisables.filtres).toContainEqual(["eq", "revision_irl", true]);
     expect(revisables.filtres.some(([m]) => m === "limit")).toBe(true);
-    for (const a of f.appels.filter((x) => x !== revisables)) {
+    const enCours = f.appels.find((a) => a.table === "baux" && a.filtres.some(([m, c]) => m === "is" && c === "date_fin"))!;
+    expect(enCours.filtres).toContainEqual(["eq", "organization_id", "org"]);
+    expect(enCours.filtres).toContainEqual(["eq", "etat", "actif"]);
+    expect(enCours.filtres).toContainEqual(["is", "date_fin", null]);
+    expect(enCours.filtres.some(([m]) => m === "limit")).toBe(true);
+    for (const a of f.appels.filter((x) => x !== revisables && x !== enCours)) {
       expect(a.filtres, a.table).toContainEqual(["eq", "organization_id", "org"]);
       const colonne = { appels_loyer: "date_echeance", etats_des_lieux: "date_edl", baux: "date_fin", conges: "date_effet" }[a.table]!;
       expect(a.filtres, a.table).toContainEqual(["gte", colonne, "2026-11-01"]);
@@ -266,6 +304,184 @@ describe("échéances : la lecture", () => {
       expect(await chargerEcheancesAgenda(panneBaux.client, "org", MOIS, BASE, JOUR)).toEqual({ liste: [], erreur: true });
     });
   });
+
+  // Audit du 10/12 (ADM-03) : l'agenda ne lisait que `baux.date_fin`, vide tant que le bail court. Le terme se demande
+  // à la base (`terme_bail`, la fonction du congé du bailleur sur la fiche du bail) ; la date limite suit la règle de la
+  // fiche du bail (`dateLimiteCongeBailleur`).
+  describe("terme du bail et dernier jour pour donner congé (audit du 10/12, ADM-03)", () => {
+    const estEnCours = (a: Appel) => a.filtres.some(([m, c]) => m === "is" && c === "date_fin");
+    const enCours = (id: string, champs: Record<string, unknown> = {}) => ({ ...bail(), id, type: "nu", meuble_etudiant: false, date_debut: "2024-06-01", ...champs });
+    type Terme = string | null | Error | { error: { message: string } };
+    const lire = async (baux: unknown[], termes: Record<string, Terme>, portefeuille: Set<string> | null = null) => {
+      const f = faux({ baux: (a) => (estEnCours(a) ? { data: baux } : { data: [] }) }, (nom, args) => {
+        if (nom !== "terme_bail") return { data: [], error: null };
+        const t = termes[args.p_bail];
+        if (t instanceof Error) throw t;
+        return t !== null && typeof t === "object" ? { data: null, error: t.error } : { data: t ?? null, error: null };
+      });
+      const r = await chargerEcheancesAgenda(f.client, "org", MOIS, BASE, JOUR, portefeuille);
+      return { r, f, termesDemandes: f.rpcs.filter((a) => "p_bail" in a) };
+    };
+
+    it("demande le terme au premier jour du mois et affiche le terme et la date limite qui tombent dans le mois (six mois en nu, trois en meublé)", async () => {
+      const { r, termesDemandes } = await lire([
+        enCours("nu"),
+        enCours("meuble", { type: "meuble" }),
+        enCours("terme-ce-mois"),
+        enCours("coloc-meublee", { type: "colocation", lot: { id: "lot", nom: "Appartement T2", meuble: true } }),
+        enCours("coloc-nue", { type: "colocation", lot: { id: "lot", nom: "Appartement T2", meuble: false } }),
+        enCours("sans-debut", { date_debut: null }),
+      ], {
+        nu: "2027-05-31", meuble: "2027-02-28", "terme-ce-mois": "2026-11-14", "coloc-meublee": "2027-02-22", "coloc-nue": "2027-05-20",
+      });
+      expect(r.erreur).toBe(false);
+      expect(r.liste.map((e) => [e.jour, e.nature, e.href])).toEqual([
+        ["2026-11-14", "terme_bail", "/espace/org/baux/terme-ce-mois"],
+        ["2026-11-20", "limite_conge_bailleur", "/espace/org/baux/coloc-nue#sortie-bail"],
+        ["2026-11-22", "limite_conge_bailleur", "/espace/org/baux/coloc-meublee#sortie-bail"],
+        ["2026-11-30", "limite_conge_bailleur", "/espace/org/baux/meuble#sortie-bail"],
+        ["2026-11-30", "limite_conge_bailleur", "/espace/org/baux/nu#sortie-bail"],
+      ]);
+      expect(r.liste.find((e) => e.href.includes("/nu#"))!.etat).toBe("Pour le terme du 31/05/2027 : le locataire doit avoir reçu le congé ce jour au plus tard");
+      // Un appel par bail daté, au premier jour du mois ; pas d'appel pour un bail sans date de début.
+      expect(termesDemandes.map((a) => a.p_bail).sort()).toEqual(["coloc-meublee", "coloc-nue", "meuble", "nu", "terme-ce-mois"]);
+      expect(new Set(termesDemandes.map((a) => a.p_date))).toEqual(new Set(["2026-11-01"]));
+    });
+
+    it("un terme illisible ou incalculable laisse ce bail de côté, sans casser l'agenda ni le présenter comme une panne", async () => {
+      const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      try {
+        const { r, termesDemandes } = await lire(
+          [enCours("refuse"), enCours("rejete"), enCours("incalculable"), enCours("lisible")],
+          { refuse: { error: { message: "Accès refusé" } }, rejete: new Error("réseau"), incalculable: null, lisible: "2026-11-14" },
+        );
+        expect(r).toMatchObject({ erreur: false });
+        expect(r.liste.map((e) => [e.nature, e.href])).toEqual([["terme_bail", "/espace/org/baux/lisible"]]);
+        expect(termesDemandes).toHaveLength(4);
+        // La panne est écrite dans le journal du serveur, pas montrée à l'écran.
+        expect(journal).toHaveBeenCalledTimes(2);
+      } finally {
+        journal.mockRestore();
+      }
+    });
+
+    it("bail étudiant (meublé, neuf mois, jamais reconduit) : le terme s'affiche, pas de date limite ; la case cochée sur un bail nu ne compte pas", async () => {
+      const { r } = await lire([
+        enCours("etudiant-limite", { type: "meuble", meuble_etudiant: true }),
+        enCours("etudiant-terme", { type: "meuble", meuble_etudiant: true }),
+        enCours("nu-coche", { type: "nu", meuble_etudiant: true }),
+      ], { "etudiant-limite": "2027-02-28", "etudiant-terme": "2026-11-30", "nu-coche": "2027-05-31" });
+      expect(r.liste.map((e) => [e.jour, e.nature, e.href])).toEqual([
+        ["2026-11-30", "terme_bail", "/espace/org/baux/etudiant-terme"],
+        ["2026-11-30", "limite_conge_bailleur", "/espace/org/baux/nu-coche#sortie-bail"],
+      ]);
+    });
+
+    it("la lecture des baux en cours en échec ou coupée : l'écran dit que les échéances n'ont pas pu être lues", async () => {
+      const panne = faux({ baux: (a) => (estEnCours(a) ? { error: { message: "panne" } } : { data: [] }) });
+      expect(await chargerEcheancesAgenda(panne.client, "org", MOIS, BASE, JOUR)).toEqual({ liste: [], erreur: true });
+      const plein = Array.from({ length: 500 }, (_, i) => enCours(`b${i}`));
+      const coupe = faux({ baux: (a) => (estEnCours(a) ? { data: plein } : { data: [] }) });
+      expect(await chargerEcheancesAgenda(coupe.client, "org", MOIS, BASE, JOUR)).toEqual({ liste: [], erreur: true });
+      expect(coupe.rpcs).toEqual([]);
+    });
+  });
+
+  // Audit du 10/12 (ADM-04) : l'agenda de l'agence et de l'agent porte maintenant les échéances. La base cloisonne déjà
+  // ce que lit un agent ; l'agenda suit en plus le même périmètre que ses rendez-vous (`lotsDuPortefeuille`).
+  describe("portefeuille de l'agent (audit du 10/12, ADM-04)", () => {
+    const autreBail = (etat = "actif") => ({ id: "bail-b", etat, locataire: { nom: "Autre", prenom: "Alix" }, lot: { id: "lot-b", nom: "Studio" } });
+    const lignes = () => faux({
+      appels_loyer: { data: [
+        { id: "a-in", bail_id: "bail", periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 800, bail: bail() },
+        { id: "a-out", bail_id: "bail-b", periode: "2026-10-01", date_echeance: "2026-11-05", montant_du: 600, bail: autreBail() },
+      ] },
+      etats_des_lieux: { data: [
+        { id: "e-in", bail_id: "bail", type: "entree", etat: "signe", date_edl: "2026-11-10", bail: bail() },
+        { id: "e-out", bail_id: "bail-b", type: "entree", etat: "signe", date_edl: "2026-11-10", bail: autreBail() },
+      ] },
+      conges: { data: [
+        { id: "c-in", bail_id: "bail", par: "locataire", date_effet: "2026-11-28", bail: bail("preavis") },
+        { id: "c-out", bail_id: "bail-b", par: "locataire", date_effet: "2026-11-28", bail: autreBail("preavis") },
+      ] },
+      baux: (a) => {
+        if (a.filtres.some(([m, c]) => m === "eq" && c === "revision_irl"))
+          return { data: [{ ...bail(), lot_id: "lot", date_debut: "2024-11-15" }, { ...autreBail(), lot_id: "lot-b", date_debut: "2024-11-15" }] };
+        if (a.filtres.some(([m, c]) => m === "is" && c === "date_fin"))
+          return { data: [{ ...bail(), type: "nu", meuble_etudiant: false, date_debut: "2023-11-15" }, { ...autreBail(), type: "nu", meuble_etudiant: false, date_debut: "2023-11-15" }] };
+        return { data: [{ ...bail(), date_fin: "2026-11-30" }, { ...autreBail(), date_fin: "2026-11-30" }] };
+      },
+    }, (nom) => (nom === "terme_bail" ? { data: "2026-11-14", error: null } : { data: [], error: null }));
+
+    it("dansLePortefeuille : `null` laisse tout passer ; un portefeuille, ses seuls logements ; illisible, RIEN", () => {
+      expect(dansLePortefeuille(null, "lot")).toBe(true);
+      expect(dansLePortefeuille(null, null)).toBe(true);
+      expect(dansLePortefeuille(new Set(["lot"]), "lot")).toBe(true);
+      expect(dansLePortefeuille(new Set(["lot"]), "lot-b")).toBe(false);
+      expect(dansLePortefeuille(new Set(["lot"]), null)).toBe(false);
+      expect(dansLePortefeuille(new Set(["lot"]), undefined)).toBe(false);
+      expect(dansLePortefeuille(new PortefeuilleIndisponible(), "lot")).toBe(false);
+    });
+
+    it("chaque nature est bornée au logement de son bail, avant les lectures qui en dépendent", async () => {
+      const f = lignes();
+      const r = await chargerEcheancesAgenda(f.client, "org", MOIS, BASE, JOUR, new Set(["lot"]));
+      expect(r.erreur).toBe(false);
+      expect(r.liste.map((e) => e.nature).sort()).toEqual(["conge", "edl", "fin_bail", "limite_revision", "loyer", "terme_bail"]);
+      expect(r.liste.every((e) => e.detail === "Camille Fictif · Appartement T2" && /\/baux\/bail(\/|#|$)/.test(e.href))).toBe(true);
+      // Hors portefeuille : ni état des règlements de son mois, ni révisions, ni terme demandés.
+      expect(f.rpcs.filter((a) => "p_mois" in a).map((a) => a.p_mois)).toEqual(["2026-11-01"]);
+      expect(f.rpcs.filter((a) => "p_bail" in a).map((a) => a.p_bail)).toEqual(["bail"]);
+      expect(f.appels.find((a) => a.table === "revisions_loyer")!.filtres).toContainEqual(["in", "bail_id", ["bail"]]);
+    });
+
+    it("administrateur d'agence ou propriétaire direct (`null`) : tout l'espace", async () => {
+      const r = await chargerEcheancesAgenda(lignes().client, "org", MOIS, BASE, JOUR, null);
+      expect(r.liste.filter((e) => e.detail === "Alix Autre · Studio").map((e) => e.nature).sort()).toEqual(["conge", "edl", "fin_bail", "limite_revision", "loyer", "terme_bail"]);
+      expect(r.liste).toHaveLength(12);
+    });
+
+    it("portefeuille illisible : rien n'est lu ni affiché, et l'écran dit l'échec — jamais le parc entier", async () => {
+      const f = lignes();
+      expect(await chargerEcheancesAgenda(f.client, "org", MOIS, BASE, JOUR, new PortefeuilleIndisponible())).toEqual({ liste: [], erreur: true });
+      expect(f.appels).toEqual([]);
+      expect(f.rpcs).toEqual([]);
+    });
+
+    it("portefeuille vide : aucune échéance, sans panne et sans lecture", async () => {
+      const f = lignes();
+      expect(await chargerEcheancesAgenda(f.client, "org", MOIS, BASE, JOUR, new Set())).toEqual({ liste: [], erreur: false });
+      expect(f.appels).toEqual([]);
+    });
+  });
+});
+
+describe("terme du bail et date limite du congé dans le mois (audit du 10/12, ADM-03)", () => {
+  const NOVEMBRE = { premier: "2026-11-01", suivant: "2026-12-01" };
+  const nu = { meuble: false, etudiant: false }, meuble = { meuble: true, etudiant: false };
+
+  it("la date limite suit la règle de la fiche du bail : six mois en location nue, trois en meublé", () => {
+    // Notice de l'arrêté du 13/12/2017 : terme le 31 mai → congé reçu au plus tard le 30 novembre.
+    expect(echeancesDuTerme("2027-05-31", nu, NOVEMBRE)).toEqual({ terme: null, limiteConge: "2026-11-30" });
+    // Meublé : terme le 28 février → le 30 novembre (le quantième n'existe pas en février).
+    expect(echeancesDuTerme("2027-02-28", meuble, NOVEMBRE)).toEqual({ terme: null, limiteConge: "2026-11-30" });
+    // Le même terme en location nue : la date limite tombe en août, hors du mois.
+    expect(echeancesDuTerme("2027-02-28", nu, NOVEMBRE)).toEqual({ terme: null, limiteConge: null });
+    for (const [terme, bail] of [["2027-05-31", nu], ["2027-02-28", meuble], ["2027-05-20", nu]] as const)
+      expect(echeancesDuTerme(terme, bail, NOVEMBRE).limiteConge).toBe(dateLimiteCongeBailleur(terme, bail.meuble ? 3 : 6));
+  });
+
+  it("le terme s'affiche dans son mois : le premier et le dernier jour comptent, pas le mois voisin", () => {
+    expect(echeancesDuTerme("2026-11-01", nu, NOVEMBRE)).toEqual({ terme: "2026-11-01", limiteConge: null });
+    expect(echeancesDuTerme("2026-11-30", meuble, NOVEMBRE)).toEqual({ terme: "2026-11-30", limiteConge: null });
+    expect(echeancesDuTerme("2026-12-01", nu, NOVEMBRE)).toEqual({ terme: null, limiteConge: null });
+    expect(echeancesDuTerme("2027-06-01", nu, NOVEMBRE)).toEqual({ terme: null, limiteConge: null });
+  });
+
+  it("bail étudiant : pas de date limite (il prend fin à son terme, sans reconduction), le terme reste affiché", () => {
+    expect(echeancesDuTerme("2027-02-28", { meuble: true, etudiant: true }, NOVEMBRE)).toEqual({ terme: null, limiteConge: null });
+    expect(echeancesDuTerme("2026-11-30", { meuble: true, etudiant: true }, NOVEMBRE)).toEqual({ terme: "2026-11-30", limiteConge: null });
+  });
 });
 
 describe("échéances : le calendrier du propriétaire", () => {
@@ -288,7 +504,8 @@ describe("échéances : le calendrier du propriétaire", () => {
   it("compte les échéances du mois, marque les jours concernés et détaille celles du jour ouvert", async () => {
     const html = await rendre({ liste, erreur: false });
     // Décision Q34 du 24/11/2026 : l'en-tête nomme aussi les dates limites de révision du loyer.
-    expect(html).toContain("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du loyer.");
+    // Audit du 10/12 (ADM-03) : et les termes des baux, avec la date limite du congé.
+    expect(html).toContain("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.");
     expect(html).toMatch(/<p data-compte-mois="true">0 rendez-vous ce mois-ci · 3 échéances<\/p>/);
     expect(html).toContain('aria-label="dimanche 22 novembre 2026, aujourd’hui, 0 rendez-vous, 2 échéances"');
     expect(html).toContain('aria-label="lundi 30 novembre 2026, 0 rendez-vous, 1 échéance"');
@@ -340,12 +557,19 @@ describe("échéances : le calendrier du propriétaire", () => {
     expect(JSON.stringify(avecLimite)).not.toMatch(/article|loi /i);
   });
 
-  it("seul le propriétaire bailleur reçoit les échéances, et seulement dans la vue du mois", () => {
+  // Audit du 10/12 (ADM-04) : la règle a changé volontairement. Seul le propriétaire direct recevait les échéances ;
+  // l'agence et l'agent ne voyaient que les rendez-vous d'artisans. Le rendu de l'écran de l'agence est vérifié dans
+  // tests/agenda-gestion.test.ts.
+  it("chaque rôle gérant reçoit les échéances, seulement dans la vue du mois ; celles de l'agent sont bornées à son portefeuille", () => {
     const page = readFileSync("src/app/agence/[orgId]/agenda/page.tsx", "utf8");
-    const bloc = page.slice(page.indexOf('if (role === "proprietaire_direct") {'), page.indexOf("return <main"));
+    const bloc = page.slice(page.indexOf("const echeances ="), page.indexOf('if (role === "proprietaire_direct") {'));
     expect(bloc).toContain('agenda.vue === "mois" && !agenda.erreur');
-    expect(bloc).toContain("await chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui)");
+    expect(bloc).toContain("await chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, await lotsDuPortefeuille(supabase, orgId, role, user.id))");
     expect(page.match(/chargerEcheancesAgenda\(/g)).toHaveLength(1);
+    // Le même affichage que le propriétaire : les morceaux du calendrier du propriétaire, réutilisés.
+    expect(page).toContain("<EcheancesDuJour echeances={echeancesDuMois.get(agenda.jour) ?? []} base={base} />");
+    expect(page).toContain("<RepereEcheances nombre={nbEcheances} />");
+    expect(page).toContain("{echeances?.erreur && <EcheancesIllisibles />}");
     // La lecture ne fait qu'interroger : aucune écriture, aucune action serveur.
     const lecture = readFileSync("src/lib/echeances-agenda-lecture.ts", "utf8");
     expect(lecture).not.toMatch(/\.(insert|update|delete|upsert)\(|use server/);

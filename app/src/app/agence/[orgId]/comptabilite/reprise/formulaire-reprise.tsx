@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
 import { ChampFichier } from "@/components/champ-fichier";
+import { libelleTypeSolde } from "@/lib/reprise-soldes";
 
 // Le jour de Paris, pas le jour UTC : entre minuit et 2 h à Paris (heure d'été), `toISOString()` donne la
 // veille et la date de bascule proposée par défaut serait celle d'hier (VFL-05).
@@ -201,7 +202,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
                 {resultats.map((r) => (
                   <tr key={r.ligne} className="border-t border-[var(--filet)] align-top">
                     <td className="py-2 pr-3 tabular-nums">{r.ligne}</td>
-                    <td className="py-2 pr-3 text-[13px]">{r.type}</td>
+                    <td className="py-2 pr-3 text-[13px]">{libelleTypeSolde(r.type)}</td>
                     <td className="montant py-2 pr-3 text-right tabular-nums">{eur(r.montant)}</td>
                     <td className="py-2 pr-3">
                       <span

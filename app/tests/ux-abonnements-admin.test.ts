@@ -22,7 +22,8 @@ describe("UX 12A — présentation commerciale sans invention",()=>{
  it.each([
   // La fiche lit la date du jour réelle (la liste, le 18/11/2026) : une fin d'essai écrite en dur (01/12/2026) rendait la
   // fiche « Essai terminé » dès le 02/12/2026. La fin d'essai suit le jour du test, toujours après les deux dates.
-  ["essai",{status:"essai",stripe_statut:null,montant_periode_cents:null,formule:null,essai_fin:new Date(Date.now()+60*86400000).toISOString().slice(0,10),periode_fin:null},"Essai gratuit"],
+  // Pendant le lancement gratuit (audit du 10/12, ECR-02), la liste et la fiche disent « Lancement gratuit ».
+  ["essai",{status:"essai",stripe_statut:null,montant_periode_cents:null,formule:null,essai_fin:new Date(Date.now()+60*86400000).toISOString().slice(0,10),periode_fin:null},"Lancement gratuit"],
   ["actif",{},"Abonnement actif"],
   ["attente",{stripe_statut:"incomplete"},"Paiement en attente"],
   ["impayé",{stripe_statut:"unpaid",paiement_en_defaut_depuis:"2026-11-01"},"Impayé"],
@@ -37,7 +38,10 @@ describe("UX 12A — présentation commerciale sans invention",()=>{
    else {expect(f).toContain("Sans carte bancaire ni conversion automatique");expect(f).not.toContain("Factures et historique");}
  });
  it("ne confond pas accès actif et contrat payé",()=>{compte.stripe_statut=null;compte.montant_periode_cents=null;expect(presentationAbonnement(compte,"2026-11-18").statut).toBe("Sans souscription payante");});
- it("l'essai expiré reste expiré, sans prolongation inventée",()=>{Object.assign(compte,{status:"essai",stripe_statut:null,essai_fin:"2026-11-01"});expect(presentationAbonnement(compte,"2026-11-18").statut).toBe("Essai terminé");});
+ it("l'essai expiré reste expiré, sans prolongation inventée (hors lancement)",()=>{Object.assign(compte,{status:"essai",stripe_statut:null,essai_fin:"2026-11-01"});expect(presentationAbonnement(compte,"2026-11-18",false).statut).toBe("Essai terminé");expect(presentationAbonnement(compte,"2026-11-18",false).dateLibelle).toBe("Fin de l’essai");});
+ // Audit du 10/12 (ECR-02, CON-15) : pendant le lancement, la fin d'essai ne ferme rien ; ni « Essai terminé » ni date.
+ it("pendant le lancement, un essai échu se lit « Lancement gratuit », sans fin d'essai annoncée",()=>{Object.assign(compte,{status:"essai",stripe_statut:null,essai_fin:"2026-11-01"});const p=presentationAbonnement(compte,"2026-11-18",true);expect(p.statut).toBe("Lancement gratuit");expect(p.date).toBeNull();const l=liste();expect(l).toContain("Clients du lancement gratuit");expect(l).not.toMatch(/Essais? terminés?|Fins? d’essai|Fin de l’essai|Essai gratuit/);});
+ it("pendant le lancement, une souscription Stripe garde son état",()=>{Object.assign(compte,{status:"essai",stripe_statut:"trialing",essai_fin:"2026-12-24"});expect(presentationAbonnement(compte,"2026-11-18",true).statut).toBe("Essai avec souscription");});
  it("montant absent, zéro réel et annuel restent distincts",()=>{compte.montant_periode_cents=null;expect(presentationAbonnement(compte,"2026-11-18").montant).toBeNull();compte.montant_periode_cents=0;expect(presentationAbonnement(compte,"2026-11-18").montant).toMatch(/^0,00/);compte.montant_periode_cents=5990;compte.periodicite="annuel";expect(presentationAbonnement(compte,"2026-11-18")).toMatchObject({montant:expect.stringContaining("59,90"),periode:"/ an"});});
  it("résiliation programmée et effective n'annoncent pas un prochain renouvellement",()=>{compte.annulation_demandee=true;expect(presentationAbonnement(compte,"2026-11-18").dateLibelle).toBe("Fin prévue");compte.stripe_statut="canceled";expect(presentationAbonnement(compte,"2026-11-18")).toMatchObject({dateLibelle:"Dernière période",finProgrammee:false});});
  it("un seul filtre commercial, tous les choix et détails conservés",()=>{const l=liste();expect(l.match(/<select/g)??[]).toHaveLength(2);expect(l).toContain("Situation commerciale");expect(l).toContain("Synchronisation à vérifier");expect(l).toContain("Détails du client");expect(l).toContain("Accès à l’espace");expect(l).toContain("Revenus, répartition et prochaines échéances");});

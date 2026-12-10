@@ -53,7 +53,7 @@ export function VueFactures({ data, erreur, clients, erreurClients, agenda, acti
   return <div className="space-y-4">
     <section className={styles.resume} aria-label={`Suivi des factures ${MARQUE.nom}`}>
       <div><p>À recevoir</p><strong>{erreurClients ? "Indisponible" : euros(vue.reste)}</strong><p>{vue.attendues} facture{vue.attendues > 1 ? "s" : ""} à recevoir</p></div>
-      <div><p>En attente de validation</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantEnValidation)}</strong><p>{vue.enValidation} facture{vue.enValidation > 1 ? "s" : ""} à valider</p></div>
+      <div><p>En attente de validation</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantEnValidation)}</strong><p>{vue.enValidation} facture{vue.enValidation > 1 ? "s" : ""} en attente de validation par votre client</p></div>
       <div><p>Annoncé réglé par vos clients, à vérifier</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantAVerifier)}</strong></div>
       <p className={styles.precision}>Selon vos règlements déclarés, sans confirmation bancaire. Vérifiez la réception sur votre compte avant de déclarer un règlement.</p>
     </section>

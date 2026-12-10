@@ -159,7 +159,10 @@ export function SelectTitulaireMandat({
         // trois hauteurs de contrôle se côtoyaient (24/09).
         className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
       >
-        <option value="">Toute l&apos;agence</option>
+        {/* Sans titulaire, le mandat sort du portefeuille de chaque agent : seul
+            l'administrateur le suit (lots_de_mon_portefeuille). « Toute
+            l'agence » laissait croire l'inverse (audit du 10/12, ESP-01). */}
+        <option value="">Aucun agent (administrateur seul)</option>
         {gerants.map((g) => (
           <option key={g.account_id} value={g.account_id}>
             {g.email}

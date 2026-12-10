@@ -16,6 +16,7 @@ import { GesteControle } from "@/components/geste-controle";
 import { controlerOrganisation, reprendreConfirmationClient, renvoyerInvitation } from "@/app/actions/controle-supervision";
 import { baseEspace } from "@/lib/racine-espace";
 import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 export const metadata = { title: "Client" };
 
@@ -246,7 +247,11 @@ export default async function PageAdminOrganisation(
         <dl className="grid gap-4 sm:grid-cols-2">
           {organisation.status === "essai" && organisation.essai_fin && (
             <Info libelle="Abonnement">
-              Essai jusqu&apos;au {formaterDate(organisation.essai_fin)}
+              {/* Lancement gratuit (audit du 10/12, CON-15) : la date reste utile pour l'après-lancement, mais elle ne
+                  ferme rien aujourd'hui (table lancement_gratuit). */}
+              {LANCEMENT_GRATUIT
+                ? `${STATUT_LANCEMENT} : la fin d’essai du ${formaterDate(organisation.essai_fin)} ne ferme rien pendant le lancement`
+                : `Essai jusqu’au ${formaterDate(organisation.essai_fin)}`}
             </Info>
           )}
           {abo && (

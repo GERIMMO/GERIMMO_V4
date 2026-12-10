@@ -1,6 +1,7 @@
 // Libellés français des référentiels transverses (rôles, statuts).
 // Une seule source : les écrans ne doivent jamais afficher une valeur
 // technique brute (« admin_agence (active) ») — RM langue de l'UI.
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "./lancement";
 
 export const LIBELLES_ROLES: Record<string, string> = {
   super_admin: "Super admin",
@@ -19,7 +20,8 @@ export const LIBELLES_STATUT_ADHESION: Record<string, string> = {
 };
 
 export const LIBELLES_STATUT_ORGANISATION: Record<string, string> = {
-  essai: "Essai",
+  // Pendant le lancement gratuit, un espace « en essai » n'a plus de fin d'essai effective (audit du 10/12, CON-15).
+  essai: LANCEMENT_GRATUIT ? STATUT_LANCEMENT : "Essai",
   active: "Active",
   suspendue: "Suspendue",
   archivee: "Archivée",

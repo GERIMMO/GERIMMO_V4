@@ -9,6 +9,7 @@ import { OuvrirAlertes } from "./ouvrir-alertes";
 import { ValeurVivante } from "@/components/valeur-vivante";
 import styles from "./aujourdhui.module.css";
 import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 export type DonneesAccueil = {
   finance: FinancialSnapshot | null; assistance: number | null; decisions: DecisionsAttendues;
@@ -24,7 +25,8 @@ export function resumerAccueil({ finance, assistance, decisions, aujourd }: Donn
   const proches = comptes.filter(a => matchesFinanceFilter(a, "essais_proches", aujourd)).length;
   return { partiel, entrees: trierDecisions(decisions.decisions, decisions.signaux), indicateurs: [
     { id: "clients", titre: "Espaces clients", valeur: finance?.total ?? "À vérifier", detail: "Organisations, pas personnes uniques", href: "/admin/clients?vue=espaces" },
-    { id: "essais", titre: "En essai", valeur: nombre(comptes.filter(inTrial).length), detail: disponible ? `${partiel ? "Au moins " : ""}${proches} fin${proches > 1 ? "s" : ""} sous 7 jours` : "Lecture indisponible", href: "/admin" },
+    // Lancement gratuit (audit du 10/12, ECR-02) : aucune fin d'essai ne ferme un espace, la tuile ne la compte plus.
+    { id: "essais", titre: LANCEMENT_GRATUIT ? STATUT_LANCEMENT : "En essai", valeur: nombre(comptes.filter(inTrial).length), detail: !disponible ? "Lecture indisponible" : LANCEMENT_GRATUIT ? "Sans date de fin pendant le lancement" : `${partiel ? "Au moins " : ""}${proches} fin${proches > 1 ? "s" : ""} sous 7 jours`, href: "/admin" },
     { id: "abonnements", titre: "Abonnements actifs", valeur: nombre(comptes.filter(a => a.stripe_statut === "active").length), detail: "Selon l’état d’abonnement enregistré", href: "/admin" },
     { id: "paiements", titre: "Paiements à suivre", valeur: nombre(comptes.filter(paymentIssue).length), detail: "Retards ou paiements à finaliser", href: "/admin" },
     { id: "assistance", titre: "Assistance ouverte", valeur: assistance ?? "À vérifier", detail: "Demandes non résolues, hors idées", href: "/admin/retours" },

@@ -493,3 +493,12 @@ mot pour mot :
 - **Correction du test instable des loyers du mois, 09/12 (matin, heure de Paris)**, texte reçu mot pour mot :
   « Corrige le test instable des loyers du mois ». Lu par Claude comme un ordre de corriger la cause, sur une branche
   dédiée avec sa PR, sans fusion ni mise en ligne : la migration `20261209100000` attend « Fusionne », puis « Publie ».
+- **Menu de l'agent, parrainage et espace des milliers (lot 2 de l'audit), 10/12 vers 14 h 51 (heure de Paris)**, texte
+  reçu mot pour mot : « Ajoute documents à l'agent, cache le "parrainage". Ne fais pas la modification de l'espace des
+  milliers (trop futile) ». Appliqué dans la PR #431 : « Documents » entre dans le groupe « Plus » du menu de l'agent (la
+  page lui était déjà ouverte, limitée à son portefeuille ; elle revient sur la décision du 12/09 qui l'en tenait
+  écarté) ; le volet « Parrainage » du profil de l'agence est caché à l'agent (l'administrateur le garde) ; le constat
+  sur l'espace séparant les milliers des montants n'est pas traité.
+- **Surveillance de la PR #431 (lot 2 de l'audit), 10/12 vers 14 h 51 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Voulez-vous que je surveille aussi le paquet 2 et que je corrige seul les erreurs du contrôle
+  automatique ? Oui ou non. ». Ni fusion ni mise en ligne sans « Fusionne ».

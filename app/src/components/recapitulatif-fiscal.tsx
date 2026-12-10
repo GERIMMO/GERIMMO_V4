@@ -16,6 +16,7 @@ import { messageEcranLectureTronquee, phraseLimiteAtteinte } from "@/lib/lecture
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
+import { dernierProfilFiscal } from "@/lib/profil-fiscal";
 import { ProfilsFiscaux } from "@/components/profil-fiscal-detenteur";
 import { TitreEcran } from "@/components/titre-ecran";
 import { chargerReperesFiscaux, phrasesMicroFoncier } from "@/lib/reperes-fiscaux";
@@ -173,12 +174,37 @@ export async function RecapitulatifFiscal(props: {
   const preparation = <section className="loc-carte space-y-2"><h2 className="text-lg">Dossier pour votre déclaration ou votre comptable</h2><p className="text-sm text-muted-foreground">Les situations fiscales et le journal du 1er janvier au 31 décembre du périmètre sélectionné, sans calcul d’impôt ni liasse fiscale. Les montants restent à affecter au bon propriétaire et au bon régime.</p><a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/preparation?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Exporter le dossier de préparation</a></section>;
   // 29/11/2026 : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran (qualifier ses pièces) ; sa fiche est la 2072.
   const sciIr = cadreFiscal.blocage2044 ? cadreFiscal.sciIr : null;
+  const {qualifications,composantes,lots,pieces,taxeFonciereARattacher,recap,exercices}=assemblerLivreFiscal(lecture,annee,perimetre,bien,entite);
+  const formulairesFiscaux = (recettesSeules = false) => (
+    <fieldset disabled={traverseeLectureSeule} className="min-w-0 space-y-3">
+      {traverseeLectureSeule && <p className="text-sm text-muted-foreground">Consultation uniquement : les périodes et qualifications ci-dessous ne peuvent pas être modifiées.</p>}
+      <section className="space-y-3">
+        <h2 className="font-medium">{recettesSeules ? "Périodes fiscales" : "Périodes fiscales et régularisation 230"}</h2>
+        {lots.map(l => <ExerciceLot key={`${l.id}-${exercices.get(l.id)?.version ?? 0}`}
+          orgId={orgId} lot={l} annee={annee} exercice={exercices.get(l.id)} recettesSeules={recettesSeules} />)}
+      </section>
+      <section className="space-y-3">
+        <h2 className="font-medium">{recettesSeules ? "Qualifier les recettes" : "Qualifier les pièces"}</h2>
+        <p className="text-sm text-muted-foreground">Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine.</p>
+        {pieces.filter(e => e.id && !e.contre_ecriture_de && e.categorie !== "depot_garantie"
+          && (!recettesSeules || e.sens === "recette") && (!composantes.has(e.id) || Number(composantes.get(e.id)?.non_ventile) > 0))
+          .map(e => <QualificationPiece key={`${e.id}-${qualifications.get(e.id!)?.version ?? 0}`}
+            orgId={orgId} ecriture={e} qualification={qualifications.get(e.id!)} lots={lots} capture={composantes.get(e.id!)} />)}
+      </section>
+    </fieldset>
+  );
   if (cadreFiscal.blocage2044 && !sciIr) {
+    const micro = !bien && !entite && !traverseeLectureSeule && cadreFiscal.detenteurs.length === 1
+      && dernierProfilFiscal(cadreFiscal.profils, cadreFiscal.detenteurs[0].id, annee)?.location_nue === "micro";
     if (props.compact) return <div className="space-y-2"><p className="text-sm">{cadreFiscal.blocage2044}</p><Link href={`${base}/comptabilite/fiscal?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`} className="lien-discret inline-flex min-h-11 items-center">Préparer ma déclaration en {annee + 1} (revenus {annee}) →</Link></div>;
-    return <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7"><div>{retour}<div className="entete-page"><TitreEcran rubrique="finances">{titreExercice}</TitreEcran></div>{navigation}</div>{choixPerimetre}<p role="status" className="loc-carte text-sm">{cadreFiscal.blocage2044}</p>{profilsFiscaux}{!cadreFiscal.erreur && preparation}</main>;
+    return <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7"><div>{retour}<div className="entete-page"><TitreEcran rubrique="finances">{titreExercice}</TitreEcran></div>{navigation}</div>{choixPerimetre}<p role="status" className="loc-carte text-sm">{cadreFiscal.blocage2044}</p>
+      {micro && <>
+        <Link className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/fiscal/dossier-2044?annee=${annee}`}>Préparer ma déclaration micro-foncier</Link>
+        {formulairesFiscaux(true)}
+      </>}
+      {profilsFiscaux}{!cadreFiscal.erreur && preparation}</main>;
   }
 
-  const {qualifications,composantes,lots,pieces,taxeFonciereARattacher,recap,exercices}=assemblerLivreFiscal(lecture,annee,perimetre,bien,entite);
   if (taxeFonciereARattacher) {
     return <p role="alert" className="err">Un avis de taxe foncière du patrimoine reste à rattacher. Vérifiez son justificatif avant de retenir un résultat fiscal par bien.</p>;
   }
@@ -276,8 +302,7 @@ export async function RecapitulatifFiscal(props: {
         <p className="text-muted-foreground">Ce récapitulatif ne calcule ni n’estime votre impôt. Il ne remplace pas votre déclaration.</p>
       </div>
       {recap.incomplet&&<div role="status" className="loc-carte space-y-2"><p className="font-medium">À compléter — les totaux portent uniquement sur les montants confirmés.</p><ul className="list-disc pl-5 text-sm">{recap.alertes.map(a=><li key={a}>{a}</li>)}</ul>{phrasePieces&&<p className="text-sm font-medium">{phrasePieces}</p>}<p className="text-sm">Cumul des pièces ou parts à qualifier ({LIBELLE_CUMUL_A_QUALIFIER}) : {eur(recap.aQualifier)}. Ces montants ne sont pas inclus dans les totaux confirmés.</p></div>}
-      <fieldset disabled={traverseeLectureSeule} className="min-w-0 space-y-3">{traverseeLectureSeule && <p className="text-sm text-muted-foreground">Consultation uniquement : les périodes et qualifications ci-dessous ne peuvent pas être modifiées.</p>}<section className="space-y-3"><h2 className="font-medium">Périodes fiscales et régularisation 230</h2>{lots.map(l=><ExerciceLot key={`${l.id}-${exercices.get(l.id)?.version??0}`} orgId={orgId} lot={l} annee={annee} exercice={exercices.get(l.id)}/>)}</section>
-      <section className="space-y-3"><h2 className="font-medium">Qualifier les pièces</h2><p className="text-sm text-muted-foreground">Le choix est enregistré avec son auteur, sa date et sa justification. Les versions précédentes restent conservées. Les annulations reprennent la qualification de la pièce d’origine.</p>{pieces.filter(e=>e.id&&!e.contre_ecriture_de&&e.categorie!=='depot_garantie'&&(!composantes.has(e.id)||Number(composantes.get(e.id)?.non_ventile)>0)).map(e=><QualificationPiece key={`${e.id}-${qualifications.get(e.id!)?.version??0}`} orgId={orgId} ecriture={e} qualification={qualifications.get(e.id!)} lots={lots} capture={composantes.get(e.id!)}/>)}</section></fieldset>
+      {formulairesFiscaux()}
 
 
       {anneeVide && (

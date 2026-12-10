@@ -133,10 +133,27 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
     expect(pdf.ok()).toBe(true);
     expect(pdf.headers()["content-type"]).toContain("application/pdf");
 
+    await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
+      values($1,$2,2025,2,'Personne physique','ir','micro','non_concerne','Données fictives micro-foncier',$3)`, [org, bailleur, owner]);
+    await page.goto(`/espace/${org}/comptabilite/fiscal?annee=2025`);
+    await expect(page.getByRole("heading", { name: "Qualifier les recettes" })).toBeVisible();
+    await page.getByRole("link", { name: "Préparer ma déclaration micro-foncier" }).click();
+    await expect(page.getByRole("heading", { name: "Dossier micro-foncier" })).toBeVisible();
+    await page.getByLabel(/J’ai vérifié tous les revenus fonciers bruts/).check();
+    await page.getByLabel(/La notice confirme mon éligibilité au micro-foncier/).check();
+    await page.getByRole("button", { name: "Afficher les montants à reporter" }).click();
+    await expect(report.getByText("4BE — Recettes brutes")).toBeVisible();
+    await expect(report.getByText(/800\s*€/)).toBeVisible();
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(`micro-foncier-${largeur}.png`), fullPage: true });
+    }
+
     // Réutilise ensuite les montants de la recette pour un dossier fictif de SCI à l'IR.
     await db.query("update persons set qualite='SCI',nom='SCI de recette',prenom=null where id=$1", [bailleur]);
     await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
-      values($1,$2,2025,2,'SCI','ir','reel','non_concerne','Données fictives SCI',$3)`, [org, bailleur, owner]);
+      values($1,$2,2025,3,'SCI','ir','reel','non_concerne','Données fictives SCI',$3)`, [org, bailleur, owner]);
     await page.goto(`/espace/${org}/comptabilite/fiscal?annee=2025&entite=${bailleur}`);
     const societe = page.locator("#fiche-sci");
     await expect(societe.getByRole("heading", { name: /Fiche SCI préremplie/ })).toBeVisible();

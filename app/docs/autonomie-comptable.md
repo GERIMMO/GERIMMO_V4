@@ -8,6 +8,8 @@
 
 Le dossier guidé couvre un bailleur en nom propre, en pleine propriété, pour une année terminée sur un formulaire vérifié. Les revenus fonciers hors Thira, les déficits antérieurs et les régimes spéciaux demandent une vérification distincte. La formation du résultat réutilise la fiche 2044 de Thira et ses règles existantes. [Formulaire et notices de la DGFiP](https://www.impots.gouv.fr/formulaire/2044/declaration-des-revenus-fonciers)
 
+En **micro-foncier**, le récapitulatif présente les périodes et les qualifications des recettes. Le dossier guidé calcule le montant brut à reporter en 4BE, sans déduire les dépenses ni appliquer l’abattement. Pour le moment, le millésime contrôlé correspond aux revenus 2025. Vérifiez le seuil du foyer et les exclusions du régime avant de reporter ce montant. [DGFiP — location nue et micro-foncier](https://www.impots.gouv.fr/particulier/questions/je-mets-en-location-un-logement-vide-comment-declarer-les-loyers-percus)
+
 ## SCI simple à l’impôt sur le revenu
 
 Depuis le récapitulatif de la SCI, enregistrez la répartition des parts pour l’année. Le capital déclaré doit correspondre au total de toutes les parts. L’édition précédente peut être reprise pour l’exercice suivant après confirmation. Toute correction de la répartition crée une version. La fiche 2072-S reste disponible en PDF pour les situations de pleine propriété sans changement d’associé ou cession en cours d’exercice.
@@ -22,7 +24,7 @@ Une version antérieure de l’application peut être rétablie avec les migrati
 
 | Périmètre | Travail de validation et de développement |
 |---|---|
-| Location nue | Faire contrôler deux années fictives par un cabinet, en incluant charges de copropriété, travaux, intérêts et cas de correction. Étendre ensuite le dossier au micro-foncier, aux reports antérieurs et aux cas de détention complexes. |
+| Location nue | Faire contrôler deux années fictives par un cabinet, en incluant charges de copropriété, travaux, intérêts et cas de correction. Étendre le dossier aux millésimes suivants dès leur vérification, aux reports antérieurs et aux cas de détention complexes. |
 | SCI à l’IR | Étendre l’historique aux entrées, sorties et démembrements. Étendre les contrôles du dossier et produire les annexes adaptées, avec des exemples vérifiés. |
 | LMNP au réel, SCI à l’IS | Tenir les comptes en partie double, traiter les écritures d’inventaire et la clôture, produire les états et les liasses, puis vérifier le FEC sur des dossiers de référence. |
 | Agence | Traiter à part les rapprochements des fonds de mandants, les mandats et les exigences de garantie financière. |

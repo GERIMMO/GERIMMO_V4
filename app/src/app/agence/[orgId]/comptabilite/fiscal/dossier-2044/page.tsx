@@ -4,6 +4,7 @@ import { TitreEcran } from "@/components/titre-ecran";
 import { lireAnneeExercice } from "@/lib/annee-exercice";
 import { verifierAccesEspace } from "@/lib/espace";
 import { preparerFiche2044 } from "@/lib/fiscal-2044/preparer";
+import { preparerMicroFoncier } from "@/lib/fiscal-2044/preparer-micro";
 import { CASES_2042, millesime2044 } from "@/lib/fiscal-2044/lignes";
 import { aujourdhuiParis, moisEnFrancais } from "@/lib/ged";
 import { MARQUE } from "@/lib/marque";
@@ -12,7 +13,7 @@ import { normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { couvertureBancaire, type EtatRapprochement } from "@/lib/rapprochement-bancaire";
 import { eurosEntiers } from "@/lib/reperes-fiscaux";
 
-export const metadata = { title: `Dossier de déclaration 2044 — ${MARQUE.nom}` };
+export const metadata = { title: `Dossier de déclaration des revenus fonciers — ${MARQUE.nom}` };
 
 export default async function PageDossier2044({ params, searchParams }: {
   params: Promise<{ orgId: string }>;
@@ -31,15 +32,16 @@ export default async function PageDossier2044({ params, searchParams }: {
   const choix = [...new Set([courante, courante - 1, courante - 2, courante - 3, annee])].sort((a, b) => b - a);
   const confirme = recherche.operations === "oui" && recherche.situation === "oui";
   const fiscal = `${base}/comptabilite/fiscal`;
-  const [verification, preparation] = disponible ? await Promise.all([
+  const [verification, micro] = disponible ? await Promise.all([
     supabase.rpc("etats_rapprochements_bancaires", { p_org: orgId, p_annee: annee }),
-    preparerFiche2044(supabase, orgId, annee),
+    preparerMicroFoncier(supabase, orgId, annee),
   ]) : [null, null];
+  const preparation = disponible && !micro ? await preparerFiche2044(supabase, orgId, annee) : null;
   const couverture = verification?.data ? couvertureBancaire(annee, verification.data as EtatRapprochement[]) : null;
   const raisonBancaire = !couverture ? "Le contrôle des relevés n’a pas pu être lu."
     : couverture.aFaire.length > 0 || couverture.aRevoir.length > 0 || couverture.ruptures.length > 0
       ? "Il reste des mois à contrôler ou des soldes à vérifier." : null;
-  let raisonFiscale: string | null = null;
+  let raisonFiscale: string | null = micro && "erreur" in micro ? micro.erreur : null;
   if (preparation) {
     if ("erreur" in preparation) raisonFiscale = preparation.erreur;
     else if (preparation.detenteurs.length !== 1 || normaliserQualiteBailleur(preparation.detenteurs[0].qualite) !== "Personne physique"
@@ -52,13 +54,14 @@ export default async function PageDossier2044({ params, searchParams }: {
   }
   const fiche = preparation && !("erreur" in preparation) && !raisonFiscale && !raisonBancaire && confirme
     ? preparation.fiche : null;
+  const revenuMicro = micro && !("erreur" in micro) && !raisonBancaire && confirme ? micro.montant : null;
 
   return (
     <main className="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-7">
       <header>
         <Link className="lien-discret inline-flex min-h-11 items-center" href={`${fiscal}?annee=${annee}`}>← Récapitulatif fiscal</Link>
-        <div className="entete-page"><TitreEcran rubrique="finances">Dossier de déclaration 2044</TitreEcran></div>
-        <p className="text-sm text-muted-foreground">Location nue au réel en nom propre. Vérifiez le livre et les relevés avant de reporter les montants sur impots.gouv.fr.</p>
+        <div className="entete-page"><TitreEcran rubrique="finances">{micro ? "Dossier micro-foncier" : "Dossier de déclaration 2044"}</TitreEcran></div>
+        <p className="text-sm text-muted-foreground">Location nue en nom propre. Vérifiez le livre et les relevés avant de reporter les montants sur impots.gouv.fr.</p>
       </header>
       <form className="loc-carte flex flex-wrap items-end gap-3" method="get">
         <label className="grid gap-1 text-sm">Année des revenus
@@ -94,12 +97,16 @@ export default async function PageDossier2044({ params, searchParams }: {
             <h2 id="titre-pieces-annuel" className="text-lg font-semibold">Vérifier les pièces et la situation fiscale</h2>
             {raisonFiscale && <p className="text-sm" role="status">{raisonFiscale}</p>}
             <Link className="lien-discret inline-flex min-h-11 items-center" href={`${fiscal}?annee=${annee}`}>Ouvrir les rubriques et leurs justificatifs</Link>
-            {!raisonBancaire && !raisonFiscale && !fiche && <form method="get" className="space-y-3">
+            {!raisonBancaire && !raisonFiscale && !fiche && revenuMicro === null && <form method="get" className="space-y-3">
               <input type="hidden" name="annee" value={annee} />
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" required name="operations" value="oui" />
-                <span>J’ai vérifié tous les loyers encaissés et les dépenses payées de l’année, y compris les opérations hors du relevé principal. J’ai vérifié les intérêts, les pièces et les rubriques à compléter.</span></label>
+                <span>{micro
+                  ? "J’ai vérifié tous les revenus fonciers bruts de l’année, y compris les encaissements hors du relevé principal et ceux de l’ensemble de mon foyer fiscal."
+                  : "J’ai vérifié tous les loyers encaissés et les dépenses payées de l’année, y compris les opérations hors du relevé principal. J’ai vérifié les intérêts, les pièces et les rubriques à compléter."}</span></label>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" required name="situation" value="oui" />
-                <span>Le dossier couvre tous mes revenus fonciers. Je n’ai ni parts de sociétés à déclarer, ni déficit antérieur à reporter, ni opération relevant d’un régime spécial ou de la 2044 spéciale.</span></label>
+                <span>{micro
+                  ? "La notice confirme mon éligibilité au micro-foncier, y compris au regard des options au réel, des dispositifs particuliers et des revenus du foyer. Le dossier contient toutes mes recettes foncières et je n’ai ni parts de sociétés à déclarer ni déficit antérieur à reporter."
+                  : "Le dossier couvre tous mes revenus fonciers. Je n’ai ni parts de sociétés à déclarer, ni déficit antérieur à reporter, ni opération relevant d’un régime spécial ou de la 2044 spéciale."}</span></label>
               <button type="submit" className="btn-or min-h-11">Afficher les montants à reporter</button>
             </form>}
           </section>
@@ -120,6 +127,13 @@ export default async function PageDossier2044({ params, searchParams }: {
         {fiche.l420 === 0 && <p className="text-sm">Le résultat foncier calculé est de 0 €. Vérifiez que l’annexe est intégralement renseignée.</p>}
         {fiche.deficit && <p className="text-sm">Avant de reporter le déficit, vérifiez dans la notice les conditions de maintien en location et d’imputation.</p>}
         <a className="lien-discret inline-flex min-h-11 items-center" href="https://www.impots.gouv.fr/formulaire/2044/declaration-des-revenus-fonciers">Consulter le formulaire et la notice</a>
+      </section>}
+      {revenuMicro !== null && <section className="loc-carte space-y-3" aria-labelledby="titre-report">
+        <h2 id="titre-report" className="text-lg font-semibold">Reporter sur impots.gouv.fr</h2>
+        <p className="text-sm text-muted-foreground">Saisissez les revenus bruts dans la déclaration 2042. L’administration applique l’abattement.</p>
+        <dl className="flex flex-wrap justify-between gap-2 text-sm"><dt>4BE — Recettes brutes</dt><dd className="font-semibold">{eurosEntiers(revenuMicro)}</dd></dl>
+        <a className="lien-discret inline-flex min-h-11 items-center"
+          href="https://www.impots.gouv.fr/particulier/questions/je-mets-en-location-un-logement-vide-comment-declarer-les-loyers-percus">Consulter les conditions du micro-foncier</a>
       </section>}
     </main>
   );

@@ -54,7 +54,9 @@ describe("declarerReglementFacture", () => {
     expect(retour.dejaEnregistre).toBeUndefined();
     expect(retour.succes).toContain("enregistré et écrit au journal comptable");
     expect(retour.succes).toContain("139,68");
-    expect(retour.succes).toContain("l’artisan est prévenu");
+    // Audit du 10/12 (INC-07) : pendant le lancement, `facture_reglee` est retenu par la liste du pilote.
+    expect(retour.succes).toContain("l’artisan verra votre déclaration dans son espace, rubrique « Ma facturation »");
+    expect(retour.succes).not.toContain("l’artisan est prévenu");
     expect(m.notifierEnCoulisses).toHaveBeenCalledOnce();
     expect(m.notifierEnCoulisses.mock.calls[0][1]).toEqual({ evenement: "facture_reglee", objet: "reglement-1", org: "org" });
     // L'envoi lui-même passe par notifierReglementFacture, avec le règlement créé.

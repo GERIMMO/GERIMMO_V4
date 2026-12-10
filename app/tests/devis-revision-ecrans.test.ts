@@ -94,6 +94,13 @@ describe("l'action « demander une révision »", () => {
     expect(rejeu.succes).toMatch(/déjà demandée/);
     expect(banc.notifier).toHaveBeenCalledTimes(1);
   });
+  // Audit du 10/12 (INC-02) : pendant le lancement, `devis_revision_demandee` est retenu par la liste du pilote.
+  it("pendant le lancement, l'e-mail retenu est dit comme une règle : l'artisan lit le texte dans son espace", async () => {
+    banc.notifier.mockResolvedValue({ envoyee: false, motif: "echec_envoi" });
+    const r = await demanderRevisionDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
+    expect(r.succes).toMatch(/Révision demandée — l'artisan lira votre texte dans son espace \(pendant le lancement, ce message ne part pas par e-mail\)/);
+    expect(r.avertissement).toBeUndefined();
+  });
   it("rend le message de la base tel quel (dernière version possible)", async () => {
     banc.rpc.mockResolvedValue({ data: null, error: { message: "Dernière version possible : ce devis ne peut plus être révisé (trois versions au plus). Retenez-le ou refusez-le." } });
     const r = await demanderRevisionDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));

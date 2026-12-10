@@ -63,7 +63,8 @@ export function InterrupteurIA({ active, etat, motif = null }: { active: boolean
         La limite quotidienne des appels reste réglable dans{" "}
         <Link className="lien-discret" href="/admin/relais#limite-ia">Relais en mon absence</Link>. Une seule chose échappe
         à ce réglage : l’atelier de corrections lancé directement depuis GitHub, hors de {MARQUE.nom}. Il se coupe dans les
-        réglages du dépôt GitHub (variable <code>GERIMMO_CODEX_ENABLED</code>).
+        réglages du dépôt GitHub : la variable <code>GERIMMO_CODEX_ENABLED</code> (nom technique hérité de l’ancien nom
+        du service, à garder tel quel pour la retrouver).
       </p>
     </section>
   );

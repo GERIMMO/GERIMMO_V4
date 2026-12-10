@@ -28,7 +28,7 @@ export default function PageAgences() {
         <header className="public-page-intro"><div className="public-conteneur">
           <p className="eyebrow">Agences de gestion</p>
           <h1>{MARQUE.nom} pour les agences arrive.</h1>
-          <p>La V1 de {MARQUE.nom} s’adresse aux propriétaires bailleurs et aux SCI. L’offre pour les agences de gestion locative est en préparation : laissez vos coordonnées, nous vous préviendrons à son ouverture.</p>
+          <p>{MARQUE.nom} s’adresse aujourd’hui aux propriétaires bailleurs et aux SCI. L’offre pour les agences de gestion locative est en préparation : laissez vos coordonnées, nous vous préviendrons à son ouverture.</p>
         </div></header>
         <section aria-labelledby="agences-titre" className="public-conteneur public-section public-contact">
           <div className="public-contact-interieur">

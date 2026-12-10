@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIONS_RETOUR, ETATS_RETOUR, GRAVITES_RETOUR, moisRevue, nomEcran, pageRetour, type RetourUtilisateur } from "@/lib/retours";
 import { CloreRevue, DecisionRetour, RegrouperIdees } from "./decisions-retour";
-import { MARQUE } from "@/lib/marque";
+import { MARQUE, nomActuel } from "@/lib/marque";
 
 // Même nom que l'entrée de la barre (24/09) : les contestations artisan restent une puce de la file.
 export const metadata = { title: "Assistance clients" };
@@ -109,7 +109,7 @@ export default async function PageRetours({ searchParams }: { searchParams: Prom
                 {r.publication_id && <Link href={`/admin/publications/${r.publication_id}`} className={styles.articleLink}>Préparer l’article lié à cette idée<ArrowUpRight size={14} aria-hidden="true" /></Link>}
                 {/* Audit palier 1 (P1-07) : le détail des évaluations ne se lit que depuis une contestation (RM-11.4.5), accès tracé. */}
                 {r.nature === "contestation" && <Link href={`/admin/retours/${r.id}/evaluations`} className={styles.articleLink}>Examiner les évaluations de cet artisan (consultation enregistrée)<ArrowUpRight size={14} aria-hidden="true" /></Link>}
-                <details className={styles.responses}><summary><History size={14} aria-hidden="true" />Historique des réponses{!historique.error && ` · ${echanges.length}`}<ChevronDown size={14} aria-hidden="true" /></summary>{historique.error ? <p role="alert" className="err">Les réponses précédentes sont indisponibles.</p> : echanges.length ? <ol>{echanges.map(h => <li key={h.id}><time dateTime={h.cree_le}>{formaterDateHeureParis(h.cree_le)}</time><p>{h.message}</p></li>)}</ol> : <p className={styles.subtle}>Aucune réponse enregistrée pour le moment.</p>}</details>
+                <details className={styles.responses}><summary><History size={14} aria-hidden="true" />Historique des réponses{!historique.error && ` · ${echanges.length}`}<ChevronDown size={14} aria-hidden="true" /></summary>{historique.error ? <p role="alert" className="err">Les réponses précédentes sont indisponibles.</p> : echanges.length ? <ol>{echanges.map(h => <li key={h.id}><time dateTime={h.cree_le}>{formaterDateHeureParis(h.cree_le)}</time><p>{nomActuel(h.message)}</p></li>)}</ol> : <p className={styles.subtle}>Aucune réponse enregistrée pour le moment.</p>}</details>
               </div>
               <details className={styles.response} open={lignes.length === 1}><summary><MessageCircle size={16} aria-hidden="true" />Répondre et décider<ChevronDown size={16} aria-hidden="true" /></summary><div><DecisionRetour retour={r} />{r.nature === "idee" && <RegrouperIdees retour={r} idees={idees} />}</div></details>
             </article>;

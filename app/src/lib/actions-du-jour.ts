@@ -211,7 +211,8 @@ export function regrouperActionsDuJour({
   for (const r of rapports) {
     const m = premier(r.mandat);
     // Portefeuille : les rapports des mandats confiés à un autre agent sortent
-    // du plan ; un mandat sans titulaire reste l'affaire de tous.
+    // du plan. Un mandat sans titulaire n'arrive pas jusqu'ici pour un agent :
+    // la base le réserve à l'administrateur (lots_de_mon_portefeuille).
     if (portefeuille && m?.agent_account_id && m.agent_account_id !== userId) continue;
     const p = premier(m?.person);
     // Un rapport n'est pas dû le premier jour du mois qu'il couvre, mais le jour

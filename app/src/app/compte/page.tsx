@@ -96,14 +96,19 @@ export default async function PageCompte() {
               <dd className="font-medium [overflow-wrap:anywhere]">{user.email}</dd>
             </div>
             <div className="ligne-info">
-              <dt className="text-muted-foreground">Dernière connexion</dt>
+              {/* Audit du 10/12 (ESP-14) : `last_sign_in_at` est l'ouverture de session la plus récente, souvent celle en
+                  cours ; « Dernière connexion » se lisait comme la précédente. */}
+              <dt className="text-muted-foreground">Connexion la plus récente (cet appareil compris)</dt>
               <dd className="font-medium">{formaterDateHeure(user.last_sign_in_at)}</dd>
             </div>
           </dl>
           <p className="mesure-lecture mt-3 text-sm text-muted-foreground">
             {estArtisan
               ? "L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte auprès de tous vos clients. Pour la modifier, écrivez-nous depuis Aide et retours."
-              : `L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans toutes vos organisations. Demandez-la à ${quiLocataire ?? "votre gestionnaire"}, ou à l’assistance pour un compte propriétaire.`}
+              : quiLocataire
+                ? `L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans toutes vos organisations. Demandez-la à ${quiLocataire}, ou à l’assistance pour un compte propriétaire.`
+                : // Audit du 10/12 (ESP-14) : un gérant ou un propriétaire n'a pas de « gestionnaire » à qui la demander.
+                  "L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans toutes vos organisations. Pour la modifier, écrivez à l’assistance depuis Aide et retours."}
           </p>
         </div>
 

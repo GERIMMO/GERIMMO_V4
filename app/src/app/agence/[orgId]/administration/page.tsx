@@ -13,6 +13,7 @@ import {
 import { baseEspace } from "@/lib/racine-espace";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT } from "@/lib/lancement";
 
 export const metadata = { title: `Administration — ${MARQUE.nom}` };
 
@@ -128,8 +129,12 @@ export default async function PageAdministration(
   )[0];
   const nbLotsFactures = etatAbonnement?.unites_total;
   const paiement = (
-    (paiementBrut ?? []) as { paye: boolean; paiement_en_retard: boolean }[]
+    (paiementBrut ?? []) as { paye: boolean; paiement_en_retard: boolean; souscrit?: boolean }[]
   )[0];
+  // Audit du 10/12 (ECR-03) : pendant le lancement gratuit, une agence sans abonnement en cours lisait « À souscrire »
+  // et « Voir la formule et le tarif », alors que l'écran visé dit « aucun abonnement pendant le lancement ». Même règle
+  // que la page « Mon abonnement » : `souscrit === false` (lecture aboutie) et LANCEMENT_GRATUIT.
+  const lancementSansAbonnement = LANCEMENT_GRATUIT && paiement?.souscrit === false;
   const equipe = ((membres ?? []) as { account_id: string; email: string; role: string }[])
     .filter((m) => m.role === "agent" || m.role === "admin_agence")
     .sort((a, b) => a.role.localeCompare(b.role) || a.email.localeCompare(b.email));
@@ -169,7 +174,9 @@ export default async function PageAdministration(
   const statut =
     erreurAbonnement || erreurPaiement || !etatAbonnement
       ? null
-      : statutAbonnement({
+      : lancementSansAbonnement && etatAbonnement.ecriture_ouverte
+        ? { libelle: MENTION_LANCEMENT, puce: "puce-loue" }
+        : statutAbonnement({
           paye: paiement?.paye ?? false,
           essai: etatAbonnement.statut === "essai",
           ferme: !etatAbonnement.ecriture_ouverte,
@@ -328,7 +335,8 @@ export default async function PageAdministration(
             >
               <span>Abonnement</span>
               <span className="lien-discret">
-                Voir la formule et le tarif <span aria-hidden>→</span>
+                {lancementSansAbonnement ? "Voir le détail du lancement" : "Voir la formule et le tarif"}{" "}
+                <span aria-hidden>→</span>
               </span>
             </Link>
           </>
@@ -339,8 +347,9 @@ export default async function PageAdministration(
           </EncadreLectureImpossible>
         )}
         <p className="mt-4 text-sm text-muted-foreground">
-          Les mandats en préavis restent comptés tant qu’ils courent. Vos
-          collaborateurs et vos locataires n’ajoutent rien à la facture.
+          {lancementSansAbonnement
+            ? "Pendant le lancement, rien n’est facturé, quel que soit le nombre de lots, de collaborateurs ou de locataires."
+            : "Les mandats en préavis restent comptés tant qu’ils courent. Vos collaborateurs et vos locataires n’ajoutent rien à la facture."}
         </p>
       </div>
 

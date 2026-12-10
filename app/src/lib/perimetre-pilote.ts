@@ -7,6 +7,15 @@ import { empreinteCourriel, type ResultatCourriel } from './courriels-durables';
 import { identiteCourriel, type ChargeCourriel } from './reprise-courriels';
 /** Liste V1 fermée, indépendante des paiements. Une variable ne peut rouvrir un circuit non validé. */
 export function piloteLimite():boolean {return true;}
+/** Les notifications de gestion admises par leur seul événement (les cas particuliers sont plus haut). */
+const NOTIFICATIONS_ADMISES_PILOTE:readonly string[]=['incident_urgent','mission_confiee','mission_refusee','mission_acceptee','devis_demande','reponse_gestionnaire','piece_demandee','signature_demandee','rendez_vous_fixe','creneaux_proposes'];
+/**
+ * Audit du 10/12 (INC-02, INC-07) : cette notification de gestion est-elle retenue par la liste du pilote ? Ne sert qu'à
+ * choisir le texte montré au gestionnaire — « l'artisan le verra dans son espace » plutôt que « l'e-mail n'a pas pu
+ * partir », qui ressemblait à une panne. La barrière reste circuitAdmisPilote ; admettre un événement (décision du
+ * dirigeant) suffit à rétablir les textes d'origine.
+ */
+export function notificationRetenuePilote(evenement:string):boolean {return piloteLimite() && !NOTIFICATIONS_ADMISES_PILOTE.includes(evenement);}
 export const MESSAGE_PILOTE='Envoi suspendu dans le périmètre validé : intervention humaine requise. Aucun nouvel e-mail envoyé. La tâche reste à traiter.';
 export function circuitAdmisPilote(p:ChargeCourriel):boolean {
  const c=p.contexteMetier;
@@ -72,7 +81,7 @@ export function circuitAdmisPilote(p:ChargeCourriel):boolean {
  // la base qui décide, juste avant l'envoi : décision la plus récente de cet artisan, motivée, pas encore notifiée,
  // adresse de sa fiche (migration 20261122210000).
  if(c?.type==='decision_artisan') return !p.organisationId && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(c.id) && !p.piecesJointes?.length;
- if(c?.type==='notification')return ['incident_urgent','mission_confiee','mission_refusee','mission_acceptee','devis_demande','reponse_gestionnaire','piece_demandee','signature_demandee','rendez_vous_fixe','creneaux_proposes'].includes(c.evenement);
+ if(c?.type==='notification')return NOTIFICATIONS_ADMISES_PILOTE.includes(c.evenement);
  return !!c&&['quittance','bail_signe'].includes(c.type)&&((c.type==='quittance'&&c.automatique===true)||!!c.acteur);
 }
 export async function suspendreCourrielPilote(db:SupabaseClient,p:ChargeCourriel,circuit='non-classe'):Promise<ResultatCourriel> {

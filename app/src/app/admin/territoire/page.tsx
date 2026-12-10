@@ -1,6 +1,7 @@
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { aujourdhuiParis, formaterDate } from '@/lib/ged';
 import { LIBELLES_STATUT_ORGANISATION } from '@/lib/libelles';
+import { LANCEMENT_GRATUIT } from '@/lib/lancement';
 import {SuiviProspects} from "./prospects";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from 'next/link';
@@ -98,7 +99,7 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
   const indicateurs = [
     { titre: 'Demandes à qualifier', valeur: demandes.error ? '—' : demandes.count ?? 0, detail: 'Contacts du site en attente', icone: Inbox, couleur: 'ambre' },
     { titre: 'Propriétaires bailleurs', valeur: orgs.error ? '—' : organisations.filter(o => o.type === 'proprietaire_direct').length, detail: 'Espaces enregistrés, tous statuts', icone: UserRound, couleur: 'vert' },
-    { titre: 'Espaces en essai', valeur: orgs.error ? '—' : organisations.filter(o => o.status === 'essai').length, detail: 'Propriétaires et agences', icone: Clock3, couleur: 'bleu' },
+    { titre: LANCEMENT_GRATUIT ? 'Espaces du lancement gratuit' : 'Espaces en essai', valeur: orgs.error ? '—' : organisations.filter(o => o.status === 'essai').length, detail: 'Propriétaires et agences', icone: Clock3, couleur: 'bleu' },
     { titre: 'Départements présents', valeur: echec ? '—' : empreinte.lignes.length, detail: 'Présence du parc immobilier', icone: MapPin, couleur: 'bleu' },
   ];
 

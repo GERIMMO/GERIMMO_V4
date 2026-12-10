@@ -25,3 +25,13 @@ export const MARQUE = {
    */
   emailContact: "contact@gerimmo.app",
 } as const;
+
+/**
+ * Un texte écrit par la base avant le passage à Thira, montré avec le nom actuel (audit du 10/12, ECR-04, ESP-07,
+ * ECR-14). Les fonctions SQL antérieures au 06/12/2026 ont écrit « Gerimmo » dans des lignes déjà enregistrées (suivi
+ * des demandes d'assistance, alertes, journaux) : on ne réécrit pas ces lignes, on corrige l'affichage. Seul le mot
+ * « Gerimmo » avec sa majuscule est remplacé : une adresse (contact@gerimmo.app) ou un code technique reste intact.
+ */
+export function nomActuel(texte: string | null | undefined): string {
+  return (texte ?? "").replace(/\bGerimmo\b/g, MARQUE.nom);
+}

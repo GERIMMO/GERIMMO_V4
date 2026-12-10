@@ -57,7 +57,7 @@ const texte = (html: string) =>
 /** Le contenu de chaque région role="status" (vides comprises). */
 const statuts = (html: string) => [...html.matchAll(/<p[^>]*role="status"[^>]*>([^<]*)<\/p>/g)].map((m) => texte(m[1]));
 
-const SUCCES_REGLEMENT = "Règlement de 239,68 € enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Thira ; l’artisan est prévenu de votre déclaration.";
+const SUCCES_REGLEMENT = "Règlement de 239,68 € enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Thira ; l’artisan verra votre déclaration dans son espace, rubrique « Ma facturation ».";
 const SUCCES_RETRAIT = "Règlement retiré : la contre-écriture est passée au journal et l’état de la facture est recalculé. Le règlement reste visible, marqué « retiré ».";
 
 beforeEach(() => { sim.etat = {}; });

@@ -229,7 +229,7 @@ export async function rafraichirMontantsRestitution(
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   return {
-    succes: `Montants réarrêtés à aujourd'hui — impayés imputés : ${Number(data)} €.`,
+    succes: `Montants réarrêtés à aujourd'hui — loyers et charges restant dus : ${Number(data)} €.`,
   };
 }
 

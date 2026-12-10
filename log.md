@@ -9606,3 +9606,23 @@ statistiques, 1 024 combinaisons de réglages, dix bases neuves). Correction : m
 lignes rendues sont identiques (comparées colonne par colonne sur vingt-quatre mois). Retour arrière
 `20261209100000_quittancement_mois_calcul_unique.retour.sql`, test `tests/quittancement-mois-calcul-unique-base.test.ts`.
 Aucune donnée touchée ; non appliquée en production.
+
+## [2026-12-10] deploy | Loyers du mois : migration 20261209100000 appliquée en production
+
+Demande du dirigeant : « Fusionne et publie » (09/12), puis « C'est approuvé » (simulation) et « C'est validé »
+(application). PR #428 fusionnée le 09/12. Sauvegardes : 48229155579 (09/12) et 48522389874 (10/12, 11 h 18) réussies
+mais dépassées (plus de 90 minutes) avant l'application ; 48550545837 (10/12, 14 h 00) retenue. Simulation 48229999508 :
+réussie (transaction annulée). Application 48551642701 sur la révision 7d9ba5fd, CI verte : réussie à 14 h 26 (heure de
+Paris). Vérification en lecture seule : version `20261209100000` enregistrée ; `quittancement_mois` passe par
+`termes_du_mois` ; droit d'exécution retiré aux visiteurs non connectés, gardé pour les comptes connectés et le service ;
+`/api/sante` répond `ok`. Pas de nouvelle version de l'application : la PR #428 ne changeait que la base.
+
+## [2026-12-10] audit | Audit complet de Thira et lot 1 des corrections (textes)
+
+Demande du dirigeant : « C'est approuvé. Fais un audit complet de Thira, toute les pages, toutes les sessions, toutes
+les fonctionnalités ! … Et aide moi à améliorer sans créer de nouvelle fonctionnalité pour l'instant ». Le rapport est
+remis en document privé, hors du dépôt (règle du 03/12) ; seuls les numéros de constats sont cités ici. Lot 1 (textes
+seulement, sans migration) : PR #430. Laissés de côté par prudence : conditions générales et conditions artisans, page
+confidentialité, logo de l'en-tête public, textes écrits par les fonctions de la base (une migration plus tard ;
+l'affichage est déjà corrigé pour le suivi d'assistance et les alertes), journaux de la console (trace d'audit).
+Lot 2 (écrans et navigation) en préparation sur une branche à part.

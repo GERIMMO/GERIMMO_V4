@@ -493,3 +493,17 @@ mot pour mot :
 - **Correction du test instable des loyers du mois, 09/12 (matin, heure de Paris)**, texte reçu mot pour mot :
   « Corrige le test instable des loyers du mois ». Lu par Claude comme un ordre de corriger la cause, sur une branche
   dédiée avec sa PR, sans fusion ni mise en ligne : la migration `20261209100000` attend « Fusionne », puis « Publie ».
+- **Fusion et publication de la migration des loyers du mois, 09/12 vers 5 h 30 (heure de Paris)**, texte reçu mot pour
+  mot : « Fusionne et publie ». PR #428 fusionnée ; publication de la migration `20261209100000` par le circuit habituel
+  (sauvegarde, simulation, application), chaque étape approuvée par le dirigeant depuis le compte GERIMMO.
+- **Approbation de la simulation et demande d'audit complet, 10/12 (matin, heure de Paris)**, texte reçu mot pour mot :
+  « C'est approuvé. Fais un audit complet de Thira, toute les pages, toutes les sessions, toutes les fonctionnalités !
+  Dis moi si une gestion complète peux être faites sur l'administratif, le financier, les incidents… il faut un audit
+  exhaustif, complet ! Et aide moi à améliorer sans créer de nouvelle fonctionnalité pour l'instant ». Le rapport
+  d'audit est remis en document privé, hors du dépôt (règle du 03/12). Les améliorations suivent par lots, une PR par
+  lot, sans nouvelle fonctionnalité ni fusion sans « Fusionne ».
+- **Surveillance de la PR #430 (lot 1 de l'audit), 10/12 vers 14 h 25 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Voulez-vous que je surveille la PR #430 et corrige seul les erreurs du contrôle automatique,
+  s'il y en a ? ». Ni fusion ni mise en ligne sans « Fusionne ».
+- **Application de la migration `20261209100000` en production, 10/12 vers 14 h 25 (heure de Paris)**, texte reçu mot pour
+  mot : « C'est validé », après l'approbation de l'application (exécution 48551642701) depuis le compte GERIMMO.

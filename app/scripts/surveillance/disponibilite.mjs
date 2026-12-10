@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { writeFile } from "node:fs/promises";
-import { estOrigineProductionAdmise, ORIGINE_PRODUCTION_HISTORIQUE } from "../origines-production.mjs";
+import { estOrigineProductionAdmise, ORIGINE_DEFINITIVE_SITE } from "../origines-production.mjs";
 
 const CHEMINS = ["/", "/connexion", "/mentions-legales", "/api/sante"];
 
@@ -26,7 +26,7 @@ async function lireSante(reponse) {
   }
 }
 
-export async function verifierDisponibilite({ origine = ORIGINE_PRODUCTION_HISTORIQUE, requete = fetch, attendre = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+export async function verifierDisponibilite({ origine = ORIGINE_DEFINITIVE_SITE, requete = fetch, attendre = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   if (!estOrigineProductionAdmise(origine)) throw new Error("L’adresse de production est invalide.");
   const controles = [];
   for (const chemin of CHEMINS) {
@@ -39,7 +39,7 @@ export async function verifierDisponibilite({ origine = ORIGINE_PRODUCTION_HISTO
           method: "GET",
           redirect: "error",
           signal: AbortSignal.timeout(15_000),
-          headers: { "User-Agent": "Gerimmo-Disponibilite/1.0", "Cache-Control": "no-cache" },
+          headers: { "User-Agent": "Thira-Disponibilite/1.0", "Cache-Control": "no-cache" },
         });
         const ok = reponse.status === 200 && (chemin !== "/api/sante" || await lireSante(reponse));
         resultat = { chemin, ok, http: reponse.status, tentatives: tentative, duree_ms: Date.now() - debut };
@@ -63,7 +63,7 @@ export async function verifierDisponibilite({ origine = ORIGINE_PRODUCTION_HISTO
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const bilan = await verifierDisponibilite({ origine: process.env.GERIMMO_PRODUCTION_ORIGIN || ORIGINE_PRODUCTION_HISTORIQUE });
+  const bilan = await verifierDisponibilite({ origine: process.env.GERIMMO_PRODUCTION_ORIGIN || ORIGINE_DEFINITIVE_SITE });
   if (process.env.GERIMMO_BILAN_DISPONIBILITE) {
     await writeFile(process.env.GERIMMO_BILAN_DISPONIBILITE, JSON.stringify(bilan, null, 2) + "\n");
   }

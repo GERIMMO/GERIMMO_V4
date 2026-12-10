@@ -550,3 +550,15 @@ mot pour mot :
   mot : « Oui », en réponse à « Voulez-vous que je commence par réparer le contrôle quotidien ? ». Correction sur une
   branche à part, avec sa PR ; pas de fusion sans « Fusionne ». Le contrôle ne touche ni le site en ligne ni la base de
   production : il travaille sur une base jetable, dans GitHub.
+- **Surveillance de la PR #433 (contrôle quotidien à J+60), 10/12 vers 21 h 26 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui », en réponse à « Voulez-vous que je surveille la demande de fusion n° 433 et que je corrige seul les
+  erreurs du contrôle automatique, s'il y en a ? ».
+- **Fusion de la PR #433, 10/12 vers 21 h 59 (heure de Paris)**, texte reçu mot pour mot : « Fusionne lorsqu'il sera
+  vert ». Lu par Claude comme un accord de fusion donné d'avance, valable pour la seule PR #433 et seulement une fois sa
+  CI verte sur la tête vérifiée. CI verte à 22 h 02 ; PR #433 fusionnée par squash sur `d1683a40` : `main` `1e1395d5`.
+  Pas de mise en ligne : seuls un contrôle de GitHub et des registres changeaient.
+- **Lot 3 de l'audit (règles et garde-fous), 10/12 vers 22 h 25 (heure de Paris)**, texte reçu mot pour mot : « Oui »,
+  en réponse à « Voulez-vous que je commence le paquet des règles et garde-fous maintenant ? ». Constats du lot :
+  ADM-01, 03 à 07, 12, 16, 18, 21 ; INC-01, 04, 08, 13 ; FIN-03, 06, 09 ; CON-02, 03, 05, 08, 10 ; ESP-18. Sans
+  nouvelle fonctionnalité ; une PR, sans fusion sans « Fusionne » ni mise en ligne sans « Publie ». Toute retouche de
+  la base passe par une migration additive et le circuit habituel (sauvegarde, simulation, application).

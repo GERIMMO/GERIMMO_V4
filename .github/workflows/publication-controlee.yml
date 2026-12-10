@@ -51,7 +51,7 @@ jobs:
     timeout-minutes: 12
     environment:
       name: gerimmo-production
-      url: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.gerimmo.app' }}/admin/autonomie
+      url: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.thirahome.fr' }}/admin/autonomie
     steps:
       - name: Lire uniquement le contrôleur approuvé
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, vérifié sur le dépôt officiel le 21/10/2026
@@ -71,7 +71,7 @@ jobs:
           RELEASE_FORWARD_ONLY: ${{ inputs.correction_en_avant }}
           RELEASE_TRANSITION_SHA: ${{ inputs.revision_transition }}
           GERIMMO_RELEASE_ENABLED: ${{ vars.GERIMMO_RELEASE_ENABLED }}
-          GERIMMO_PRODUCTION_ORIGIN: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.gerimmo.app' }}
+          GERIMMO_PRODUCTION_ORIGIN: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.thirahome.fr' }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

@@ -16,7 +16,7 @@ test("contrôle uniquement quatre adresses publiques, sans secret ni écriture",
   });
   assert.equal(bilan.ok, true);
   assert.equal(appels.length, 4);
-  assert.ok(appels.every(a => a.url.startsWith("https://www.gerimmo.app/")));
+  assert.ok(appels.every(a => a.url.startsWith("https://www.thirahome.fr/")));
   assert.ok(appels.every(a => a.options.method === "GET" && a.options.redirect === "error" && !a.options.body));
   assert.ok(appels.every(a => !("Authorization" in a.options.headers)));
 });

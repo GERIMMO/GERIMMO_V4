@@ -25,9 +25,10 @@ test.describe("propriétaire direct", () => {
     await page.goto("/espaces");
     await page.waitForURL(new RegExp(`${espaceDe("proprietaire")}(/|\\?|$)`), { timeout: 30_000 });
     await expect(page.getByRole("heading", { level: 1, name: /Bonjour/ })).toBeVisible();
-    // Dès le premier bien créé, les étapes restent accessibles dans le volet dédié.
-    const etapes = page.locator('summary').filter({ hasText: 'Les étapes de ma première location' });
-    if (await etapes.count()) await etapes.click();
+    // Dès le premier bien créé, les étapes restent accessibles dans le volet dédié. Depuis l'audit du 10/12 (ESP-04), ce
+    // volet est ouvert d'office : un clic le refermerait (recette n°78). On ne l'ouvre que s'il est fermé.
+    const etapes = page.locator("summary", { hasText: "Les étapes de ma première location" });
+    if (await etapes.count() && await etapes.locator("xpath=..").getAttribute("open") === null) await etapes.click();
     await expect(page.getByRole("region", { name: /Commençons votre première location|Terminer votre première location|Mettre votre premier (lot|bien) en location/ })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(0);
     await retenirSession("proprietaire", context);

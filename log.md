@@ -9626,3 +9626,12 @@ seulement, sans migration) : PR #430. Laissés de côté par prudence : conditio
 confidentialité, logo de l'en-tête public, textes écrits par les fonctions de la base (une migration plus tard ;
 l'affichage est déjà corrigé pour le suivi d'assistance et les alertes), journaux de la console (trace d'audit).
 Lot 2 (écrans et navigation) en préparation sur une branche à part.
+
+## [2026-12-10] deploy | Audit de Thira : lots 1 et 2 publiés, recette n° 78
+
+Accords du dirigeant, mot pour mot dans `DECISIONS-2026-11-24.md` : « Fusionne » (PR #430), « Publié » puis « Publie le
+paquet 1 (Recommandé) », « Fusionne » (PR #431), « Publié », « Publié » et « Approuvé ». Publications contrôlées n° 44
+(`7d435f33`, lot 1 : textes) et n° 45 (`fa92ff6d`, lot 2 : écrans et navigation), toutes deux `publiee_verifiee` ;
+`/api/sante` sert `fa92ff6`. Recette n° 78 : 68 parcours sur 69, purge vérifiée. L'échec vient du test du propriétaire,
+qui cliquait sur le volet « Les étapes de ma première location » pour l'ouvrir alors que le lot 2 l'ouvre d'office
+(ESP-04) : le clic le refermait. Test corrigé sur une branche à part ; recette à relancer après la fusion.

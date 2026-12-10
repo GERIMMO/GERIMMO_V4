@@ -665,6 +665,9 @@ export async function enregistrerConge(
   const preavis = Number(formData.get("preavis_mois") ?? 3);
   const motif = String(formData.get("motif") ?? "").trim();
   if (!date) return { erreur: "Indiquez la date de réception du congé.", valeurs };
+  // Audit Thira du 10/12 (ADM-18) : une faute de frappe dans l'année faussait la date d'effet et la date de sortie.
+  if (date > aujourdhuiParis())
+    return { erreur: "La date de réception du congé ne peut pas être dans le futur : relevez-la sur l’avis de réception.", valeurs };
 
   const conge: Record<string, unknown> = {
     p_bail: bailId,

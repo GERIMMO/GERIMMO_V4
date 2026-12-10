@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import {
   deposerBailSigne,
@@ -22,7 +22,7 @@ import { ChampFichier } from "@/components/champ-fichier";
 import { InputDateJour } from "@/components/input-date-jour";
 import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 import { clotureAnticipee, confirmationAAfficher } from "@/lib/cloture-bail";
-import { formaterDate } from "@/lib/ged";
+import { aujourdhuiParis, formaterDate } from "@/lib/ged";
 import { MARQUE } from "@/lib/marque";
 
 // Une pièce PDF du bail : champ fichier + bouton, même gabarit pour le bail
@@ -132,6 +132,14 @@ export function FormulaireConge({
   const [reduit, setReduit] = useState(false);
   const idJustificatifPreavis = useId();
   const meuble = type === "meuble" || (type === "colocation" && meubleLot);
+  // Audit Thira du 10/12 (ADM-18) : un congé déjà reçu ne se date pas de demain. Le sélecteur s'arrête à aujourd'hui,
+  // posé après l'hydratation (minuit peut tomber entre le rendu serveur et le client) ; le champ reste vide, la date se
+  // relève sur l'avis de réception. L'action serveur refuse aussi une date future.
+  const [plafondDate, setPlafondDate] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    const minuterie = setTimeout(() => setPlafondDate(aujourdhuiParis()), 0);
+    return () => clearTimeout(minuterie);
+  }, []);
 
   // Préavis légal dérivé — MÊME règle que enregistrer_conge (la base fait
   // autorité) : meublé 1 mois ; nu 3 mois, ramené à 1 mois quand la lettre du
@@ -166,7 +174,7 @@ export function FormulaireConge({
           </Label>
           {/* Le préavis dépend de cette date : elle doit être relevée sur
               l’avis de réception, jamais déduite du jour de la saisie. */}
-          <Input id="conge-date" type="date" required name="date_presentation" defaultValue={etat.valeurs?.date_presentation} />
+          <Input id="conge-date" type="date" required name="date_presentation" max={plafondDate} defaultValue={etat.valeurs?.date_presentation} />
         </div>
       </div>
 

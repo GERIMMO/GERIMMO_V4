@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -85,5 +86,30 @@ describe("Congé : la date qui déclenche le préavis doit être saisie explicit
       p_motif: null,
       p_justificatif: null,
     });
+  });
+
+  // Audit Thira du 10/12 (ADM-18) : une date de réception postérieure à aujourd'hui est une faute de frappe.
+  it("refuse une date de réception future avant tout effet, et accepte celle du jour", async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+    try {
+      const saisie = new FormData();
+      saisie.set("par", "bailleur");
+      saisie.set("date_presentation", "2027-12-09");
+      const refus = await enregistrerConge("org-test", "bail-test", {}, saisie);
+      expect(refus.erreur).toBe("La date de réception du congé ne peut pas être dans le futur : relevez-la sur l’avis de réception.");
+      expect(refus.valeurs?.date_presentation).toBe("2027-12-09");
+      expect(banc.depot).not.toHaveBeenCalled();
+      expect(banc.rpc).not.toHaveBeenCalled();
+      saisie.set("par", "locataire");
+      saisie.set("date_presentation", "2026-12-10");
+      expect((await enregistrerConge("org-test", "bail-test", {}, saisie)).erreur).toBeUndefined();
+      expect(banc.rpc).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("le sélecteur de date s'arrête à aujourd'hui une fois la page chargée, sans pré-remplir le champ", () => {
+    const source = readFileSync("src/app/agence/[orgId]/baux/[bailId]/formulaires-bail.tsx", "utf8");
+    expect(source).toContain('name="date_presentation" max={plafondDate} defaultValue={etat.valeurs?.date_presentation}');
+    expect(source).toContain("setTimeout(() => setPlafondDate(aujourdhuiParis()), 0)");
   });
 });

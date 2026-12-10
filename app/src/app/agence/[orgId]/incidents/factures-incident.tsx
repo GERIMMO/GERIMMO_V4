@@ -10,11 +10,13 @@ import {
   MOYENS_REGLEMENT,
   phraseEtatReglement,
   type MoyenReglement,
+  type NatureReglementFacture,
 } from "@/lib/reglement-facture";
 import { RefusFacture, ValidationFacture } from "./validation-facture";
 import { FormulaireReglement, RetraitReglement } from "./reglement-facture";
 import { EchecLecture } from "../documents/echec-lecture";
 import { baseEspace } from "@/lib/racine-espace";
+import { PartLocataireFacture } from "./part-locataire-facture";
 
 type MissionFacturee = {
   id: string;
@@ -32,6 +34,7 @@ type Reglement = {
   created_at: string;
   retire_le: string | null;
   retrait_motif: string | null;
+  nature: NatureReglementFacture;
 };
 
 function FacturesIndisponibles({ quoi }: { quoi: string }) {
@@ -48,7 +51,9 @@ const COULEUR_ETAT: Record<string, string> = {
 
 // `base` : « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27) ; la fiche
 // d'incident le transmet, avec l'imputation qui oriente le règlement (D23).
-export async function FacturesIncident({orgId,incidentId,imputation,base=baseEspace(orgId,false)}:{orgId:string;incidentId:string;imputation?:string|null;base?:string}) {
+export async function FacturesIncident({orgId,incidentId,imputation,suiviLocataire=false,base=baseEspace(orgId,false)}:{
+  orgId:string; incidentId:string; imputation?:string|null; suiviLocataire?:boolean; base?:string;
+}) {
   const supabase = await createClient();
   // D20 (ART-21) : le rendez-vous prévu et la date de fin se lisent à côté de la facture, pour que le gérant voie
   // si le travail a été déclaré fait avant le rendez-vous confirmé avec le locataire.
@@ -60,8 +65,15 @@ export async function FacturesIncident({orgId,incidentId,imputation,base=baseEsp
   if(error) return <FacturesIndisponibles quoi="les factures de cette intervention"/>;
   if(!factures?.length) return null;
   // D23 : les règlements déclarés (lus par la politique de l'organisation ; l'écriture ne passe que par fonction).
-  const {data: reglements,error:er} = await supabase.from("intervention_facture_reglements").select("id,facture_id,montant_cents,date_reglement,moyen,reference,created_at,retire_le,retrait_motif").eq("organization_id",orgId).in("facture_id",factures.map(f=>f.id)).order("date_reglement",{ascending:true}).order("created_at",{ascending:true});
+  const ids = factures.map(f => f.id);
+  const [{ data: reglements, error: er }, { data: parts, error: ep }] = await Promise.all([
+    supabase.from("intervention_facture_reglements").select("id,facture_id,montant_cents,date_reglement,moyen,reference,created_at,retire_le,retrait_motif,nature")
+      .eq("organization_id",orgId).in("facture_id",ids).order("date_reglement",{ascending:true}).order("created_at",{ascending:true}),
+    supabase.from("intervention_facture_parts_locataires").select("facture_id,montant_cents,justification,version")
+      .eq("organization_id",orgId).in("facture_id",ids),
+  ]);
   if(er) return <FacturesIndisponibles quoi="les factures de cette intervention et leurs règlements"/>;
+  const partsDe = new Map((parts ?? []).map(p => [p.facture_id, p]));
   const reglementsDe = (factureId:string) => ((reglements ?? []) as Reglement[]).filter(r=>r.facture_id===factureId);
   // Audit palier 1 (P1-03) : la facture en vigueur d'abord ; une facture refusée reste lisible en dessous, sans geste.
   const ordonnees = [...factures.filter(f=>!f.refusee_le), ...factures.filter(f=>f.refusee_le)];
@@ -80,6 +92,9 @@ export async function FacturesIncident({orgId,incidentId,imputation,base=baseEsp
     const termineAvant = termineLe !== null && avantRendezVous(mission?.debut_prevu, new Date(termineLe));
     const lignes = reglementsDe(f.id);
     const { etat, resteCents } = etatReglementFacture(f, lignes);
+    const total = (nature: Reglement["nature"]) => lignes.filter(r => (r.nature ?? "bailleur") === nature && !r.retire_le)
+      .reduce((somme, r) => somme + Number(r.montant_cents), 0);
+    const partage = partsDe.get(f.id);
     return <section id={`facture-${f.id}`} key={f.id} className={`incident-facture${f.refusee_le ? " incident-facture-refusee" : ""} rounded-xl border border-[var(--filet)] bg-[var(--carte)] p-4 space-y-3`}>
     {etat !== "reglee" && etat !== "refusee" && <PrioriteIncident id={`facture-${f.id}`} action={{ titre: etat === "deposee" ? "Vérifier la facture avant règlement" : "Déclarer un règlement déjà effectué", cible: `facture-${f.id}`, responsable: "Vous", priorite: etat === "deposee" ? 80 : 70, etat: "Facture à traiter" }}/>}
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -113,14 +128,21 @@ export async function FacturesIncident({orgId,incidentId,imputation,base=baseEsp
           {lignes.map(r => {
             const moyen = MOYENS_REGLEMENT[r.moyen as MoyenReglement] ?? r.moyen;
             return <li key={r.id} className={`rounded-lg border border-[var(--filet)] px-3 py-2 ${r.retire_le ? "text-muted-foreground" : ""}`}>
-              <span className={r.retire_le ? "line-through" : ""}>{formaterDate(r.date_reglement)} · {moyen} · {eur(Number(r.montant_cents) / 100)}{r.reference ? ` · réf. ${r.reference}` : ""}</span>
+              <span className={r.retire_le ? "line-through" : ""}>{formaterDate(r.date_reglement)} · {moyen} · {eur(Number(r.montant_cents) / 100)}{r.reference ? ` · réf. ${r.reference}` : ""}
+                {r.nature === "locataire" ? " · Locataire vers artisan" : r.nature === "remboursement" ? " · Locataire vers bailleur" : ""}</span>
               {/* Toujours monté, retiré ou non : son message de succès et le focus survivent à la revalidation. */}
-              <RetraitReglement orgId={orgId} reglementId={r.id} retrait={r.retire_le ? `Retiré le ${formaterDate(r.retire_le)} : « ${r.retrait_motif ?? ""} » (contre-écriture passée au journal).` : null}/>
+              <RetraitReglement orgId={orgId} reglementId={r.id} auJournal={r.nature !== "locataire"}
+                retrait={r.retire_le ? `Retiré le ${formaterDate(r.retire_le)} : « ${r.retrait_motif ?? ""} »${r.nature === "locataire" ? "." : " (contre-écriture passée au journal)."}` : null}/>
             </li>;
           })}
         </ul>}
         {/* Toujours monté, soldée ou non : sur un règlement total, le message de succès ne disparaît pas avec le formulaire. */}
-        <FormulaireReglement orgId={orgId} factureId={f.id} resteCents={resteCents} imputationLocataire={imputationAuLocataire(imputation ?? f.imputation_validee)}/>
+        <FormulaireReglement orgId={orgId} factureId={f.id} resteCents={resteCents}
+          imputationLocataire={!suiviLocataire && imputationAuLocataire(imputation ?? f.imputation_validee)}/>
+        {ep && suiviLocataire && <p className="err" role="alert">La part du locataire est indisponible. Rechargez la facture.</p>}
+        {!ep && (suiviLocataire || partage) && <PartLocataireFacture orgId={orgId} factureId={f.id} part={partage ? Number(partage.montant_cents) : null}
+          version={partage?.version ?? 0} justification={partage?.justification ?? ""} avance={total("bailleur")}
+          direct={total("locataire")} rembourse={total("remboursement")} resteArtisan={resteCents} actif={suiviLocataire} />}
       </div>
     </> : <><ValidationFacture orgId={orgId} factureId={f.id}/><RefusFacture orgId={orgId} factureId={f.id}/></>}
   </section>;})}</>;

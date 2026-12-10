@@ -246,8 +246,12 @@ export const SCHEMA_CONNU = {
   intervention_facture_reglements: {
     colonnes: [
       "id", "organization_id", "facture_id", "montant_cents", "date_reglement", "moyen", "reference", "created_at",
-      "retire_le", "retrait_motif",
+      "retire_le", "retrait_motif", "nature",
     ],
+    integrees: [],
+  },
+  intervention_facture_parts_locataires: {
+    colonnes: ["facture_id", "organization_id", "bail_id", "montant_cents", "justification", "version"],
     integrees: [],
   },
   // Audit palier 1, P1-14 : la rubrique « Avenant au bail » lit les avenants du bail et son dernier loyer appelé.

@@ -390,6 +390,10 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261210154105_associes_sci_par_exercice.sql",
       "20261210161144_livre_comptable.sql",
       "20261210162510_dossier_comptable_fiscal.sql",
+      "20261210170945_compta_sorties_immobilisations.sql",
+      "20261210172529_sci_droits_et_cessions.sql",
+      "20261210173359_compta_fonds_mandants.sql",
+      "20261210174634_compta_annexes_cvae_capital.sql",
     ]);
   });
 

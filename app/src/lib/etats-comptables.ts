@@ -1,5 +1,7 @@
 import { neutraliserFormule } from "@/lib/csv-sur";
 import { calculerResultatComptable, chiffreComptable, type Balance, type ExerciceComptable } from "@/lib/comptabilite-generale";
+import { lignesCsvBilanSimplifie, preparerBilanSimplifie } from "@/lib/bilan-simplifie";
+import { lignesCsvCompteResultatSimplifie, preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
 
 const ZERO = BigInt(0);
 const ACTIF = ["Immobilisations nettes", "Stocks nets", "Clients et autres créances", "Charges payées d’avance", "Placements et disponibilités"] as const;
@@ -95,7 +97,7 @@ export function reperesLiasseSimplifiee(etats: ReturnType<typeof preparerEtats>,
   return { bilan, resultat, report };
 }
 
-export function csvDossierExercice(balance: Balance[], r: Retraitements | null, regime: ExerciceComptable["regime"]) {
+export function csvDossierExercice(balance: Balance[], r: Retraitements | null, regime: ExerciceComptable["regime"], inventaire: (string | bigint)[][] = []) {
   const etats = preparerEtats(balance);
   const texte = (s: string) => `"${neutraliserFormule(s).replaceAll('"', '""')}"`;
   const donnees: (string | bigint)[][] = [
@@ -114,6 +116,8 @@ export function csvDossierExercice(balance: Balance[], r: Retraitements | null, 
     donnees.push(["2033-B · PASSAGE AU RÉSULTAT FISCAL"], ...reperes.resultat.map(l => [l.libelle, l.montant]), ["Avant imputation", fiscal.avantDeficits],
       ["Après imputation", fiscal.apresDeficits], ["Pièces", r.justification]);
     if (etats.controle) donnees.push([reperes.report.libelle, reperes.report.montant]);
+    donnees.push(...lignesCsvBilanSimplifie(preparerBilanSimplifie(balance)));
+    donnees.push(...lignesCsvCompteResultatSimplifie(preparerCompteResultatSimplifie(balance)));
   }
-  return "\uFEFF" + donnees.map(l => l.map(c => typeof c === "bigint" ? chiffreComptable(c) : texte(c)).join(";")).join("\r\n") + "\r\n";
+  return "\uFEFF" + [...donnees, ...inventaire].map(l => l.map(c => typeof c === "bigint" ? chiffreComptable(c) : texte(c)).join(";")).join("\r\n") + "\r\n";
 }

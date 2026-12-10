@@ -1,6 +1,9 @@
 import { chiffreComptable, type ExerciceComptable } from "@/lib/comptabilite-generale";
 import { preparerEtats, reperesLiasseSimplifiee, type Retraitements } from "@/lib/etats-comptables";
+import type { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
+import type { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
 import { RetraitementsFiscaux } from "./retraitements-fiscaux";
+import { BilanSimplifie, CompteResultatSimplifie } from "./bilan-simplifie";
 
 const argent = (v: bigint) => `${chiffreComptable(v)} €`;
 
@@ -10,13 +13,15 @@ function LignesEtat({ lignes }: { lignes: { libelle: string; montant: bigint }[]
   </div>)}</dl>;
 }
 
-export function EtatsExercice({ orgId, exercice, regime, etats, dossier, lien }: {
+export function EtatsExercice({ orgId, exercice, regime, etats, dossier, liasse, lien, lienAnnexes }: {
   orgId: string;
   exercice: string;
   regime: ExerciceComptable["regime"];
   etats: ReturnType<typeof preparerEtats>;
   dossier: { disponible: boolean; erreur: boolean; valeur: Retraitements | null };
+  liasse: { bilan: ReturnType<typeof preparerBilanSimplifie>; resultat: ReturnType<typeof preparerCompteResultatSimplifie> } | null;
   lien: string;
+  lienAnnexes: string;
 }) {
   const reperes = dossier.valeur ? reperesLiasseSimplifiee(etats, dossier.valeur, regime) : null;
   const estIS = regime === "is";
@@ -58,8 +63,10 @@ export function EtatsExercice({ orgId, exercice, regime, etats, dossier, lien }:
               <LignesEtat lignes={[reperes.report]} />
             </>}
           </>}
+          {liasse && <><BilanSimplifie bilan={liasse.bilan} /><CompteResultatSimplifie etat={liasse.resultat} /></>}
           {etats.controle && <RetraitementsFiscaux key={dossier.valeur?.version ?? 0} orgId={orgId} exercice={exercice} donnees={dossier.valeur} estIS={estIS} />}
           <div className="flex flex-wrap gap-x-4">
+            {dossier.valeur && <a className="lien-discret inline-flex min-h-11 items-center" href={lienAnnexes}>Préparer les annexes 2033-E, F et G</a>}
             <a className="lien-discret inline-flex min-h-11 items-center" href="https://www.impots.gouv.fr/formulaire/2033-sd/liasse-bicsi-regime-rsi-tableaux-ndeg-2033-sd-2033-g-sd">Consulter la liasse simplifiée et sa notice</a>
             <a className="lien-discret inline-flex min-h-11 items-center" href={formulaire.lien}>Consulter le formulaire {formulaire.code}</a>
           </div>

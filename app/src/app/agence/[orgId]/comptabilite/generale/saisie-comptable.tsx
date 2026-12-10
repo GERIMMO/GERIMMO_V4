@@ -2,9 +2,10 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { enregistrerEcritureGenerale, extournerEcritureGenerale, type EtatLivre } from "@/app/actions/comptabilite-generale";
+import { enregistrerEcritureGenerale, enregistrerSortieComptable, extournerEcritureGenerale, type EtatLivre } from "@/app/actions/comptabilite-generale";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
-import { JOURNAUX_COMPTABLES, type ExerciceComptable } from "@/lib/comptabilite-generale";
+import { JOURNAUX_COMPTABLES, montantComptable, type ExerciceComptable } from "@/lib/comptabilite-generale";
+import { calculerSortie, euroComptable } from "@/lib/immobilisations-comptables";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 
 const CHAMP = "min-h-11 w-full rounded-lg border border-input bg-background px-3";
@@ -42,6 +43,78 @@ function useValidation(action: (f: FormData) => Promise<EtatLivre>) {
 
 function Retour({ etat }: { etat: EtatLivre }) {
   return <>{etat.erreur && <p className="err" role="alert">{etat.erreur}</p>}{etat.succes && <p role="status">{etat.succes}</p>}</>;
+}
+
+export function SaisieSortie({ orgId, exercice, aujourdHui, comptes, documents }: {
+  orgId: string;
+  exercice: ExerciceComptable;
+  aujourdHui: string;
+  comptes: { compte: string; intitule: string }[];
+  documents: { id: string; titre: string | null }[];
+}) {
+  const { envoyer, etat, attente, version } = useValidation(enregistrerSortieComptable.bind(null, orgId, exercice.id));
+  const max = exercice.fin < aujourdHui ? exercice.fin : aujourdHui;
+  return <details className="loc-carte" id="sortie-immobilisation">
+    <summary className="min-h-11 cursor-pointer content-center font-semibold">Enregistrer une sortie d’immobilisation</summary>
+    <form key={version} data-saisie-confirmee className="space-y-3" onSubmit={envoyer}>
+      <fieldset className="min-w-0 space-y-3" disabled={attente}>
+        <p className="text-sm">Reprenez la référence d’inventaire et les soldes de l’immobilisation à sa sortie. Enregistrez d’abord sa dernière dotation aux amortissements si elle est due.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">Référence d’inventaire<input className={CHAMP} name="actif" placeholder="IMMO-12" required maxLength={60} /></label>
+          <label className="grid gap-1 text-sm">Description du bien sorti<input className={CHAMP} name="libelle" required maxLength={150} minLength={2} /></label>
+          <label className="grid gap-1 text-sm">Date de sortie<input className={CHAMP} type="date" name="jour" min={exercice.debut} max={max} required /></label>
+          <label className="grid gap-1 text-sm">Date du justificatif<input className={CHAMP} type="date" name="jour_piece" max={aujourdHui} required /></label>
+          <label className="grid gap-1 text-sm">Référence du justificatif<input className={CHAMP} name="piece" maxLength={120} required /></label>
+          {documents.length > 0 && <label className="grid min-w-0 gap-1 text-sm">Fichier justificatif
+            <select className={CHAMP} name="document"><option value="">Conserver la référence seule</option>
+              {documents.map(d => <option value={d.id} key={d.id}>{d.titre || "Pièce sans titre"}</option>)}
+            </select></label>}
+        </div>
+        <ChampsSortie comptes={comptes} />
+        <label className="flex items-start gap-2 text-sm"><input required type="checkbox" className="mt-1" name="confirme" value="oui" />
+          <span>J’ai vérifié le justificatif, les comptes et les montants à la date de sortie.</span></label>
+        <button type="submit" className="btn-secondaire min-h-11">Valider la sortie au grand livre</button>
+      </fieldset>
+      <Retour etat={etat} />
+    </form>
+  </details>;
+}
+
+function ChampsSortie({ comptes }: { comptes: { compte: string; intitule: string }[] }) {
+  const [nature, choisir] = useState("cession");
+  const [valeurs, saisir] = useState<Record<string, string>>({});
+  const champs = [
+    { nom: "valeur_brute", libelle: "Valeur brute" },
+    { nom: "amortissements", libelle: "Amortissements comptabilisés" },
+    { nom: "depreciation", libelle: "Dépréciation restant au bilan" },
+  ];
+  if (nature === "cession") champs.push({ nom: "prix_ht", libelle: "Prix de cession hors TVA" }, { nom: "tva", libelle: "TVA sur la cession" });
+  const montants = Object.fromEntries(champs.map(c => [c.nom, montantComptable(valeurs[c.nom] ?? "") ?? -1]));
+  const calcul = calculerSortie({
+    valeur_brute: montants.valeur_brute, amortissements: montants.amortissements, depreciation: montants.depreciation,
+    prix_ht: montants.prix_ht ?? 0, tva: montants.tva ?? 0,
+  });
+  return <>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="grid gap-1 text-sm">Type de sortie<select className={CHAMP} name="nature" value={nature} onChange={event => choisir(event.target.value)}>
+        <option value="cession">Vente</option><option value="rebut">Mise au rebut</option>
+      </select></label>
+      <label className="grid gap-1 text-sm">Compte de l’immobilisation<input className={CHAMP} name="compte" list="comptes-sortie" required maxLength={15} /></label>
+      <label className="grid gap-1 text-sm">Compte des amortissements<input className={CHAMP} name="compte_amort" list="comptes-sortie" required={montants.amortissements > 0} maxLength={15} /></label>
+      <label className="grid gap-1 text-sm">Compte de la dépréciation<input className={CHAMP} name="compte_depreciation" list="comptes-sortie" required={montants.depreciation > 0} maxLength={15} /></label>
+      <datalist id="comptes-sortie">{comptes.filter(c => /^2/.test(c.compte)).map(c => <option key={c.compte} value={c.compte}>{c.intitule}</option>)}</datalist>
+      {champs.map(c => <label className="grid gap-1 text-sm" key={c.nom}>{c.libelle} (€)
+        <input className={CHAMP} type="text" inputMode="decimal" name={c.nom} value={valeurs[c.nom] ?? ""} placeholder="0,00"
+          required={c.nom === "valeur_brute" || c.nom === "prix_ht"}
+          onChange={event => saisir({ ...valeurs, [c.nom]: event.target.value })} />
+      </label>)}
+    </div>
+    {calcul && <dl className="grid gap-2 rounded-lg border border-border p-3 text-sm sm:grid-cols-3">
+      <div><dt>Valeur nette comptable</dt><dd className="font-semibold">{euroComptable(calcul.nette)}</dd></div>
+      <div><dt>Écart comptable</dt><dd className="font-semibold">{euroComptable(calcul.ecart)}</dd></div>
+      {nature === "cession" && <div><dt>Créance à enregistrer</dt><dd className="font-semibold">{euroComptable(calcul.creance)}</dd></div>}
+    </dl>}
+  </>;
 }
 
 export function SaisieComptable({ orgId, exercice, aujourdHui, ouverture, comptes, documents, dotation }: {

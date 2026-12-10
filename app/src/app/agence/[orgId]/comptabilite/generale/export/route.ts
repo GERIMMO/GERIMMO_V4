@@ -1,8 +1,11 @@
-import { calculerBalance, csvBalanceComptable, decrireFec, fabriquerFec } from "@/lib/comptabilite-generale";
+import { calculerBalance, calculerResultatComptable, csvBalanceComptable, decrireFec, fabriquerFec } from "@/lib/comptabilite-generale";
 import { verifierAccesEspace } from "@/lib/espace";
 import { estUuid } from "@/lib/identifiants";
 import { csvDossierExercice } from "@/lib/etats-comptables";
-import { lireExerciceComptable, lireRetraitements } from "@/lib/lecture-comptabilite-generale";
+import { etatImmobilisations, lignesCsvImmobilisations } from "@/lib/immobilisations-comptables";
+import { lireAnnexesSimplifiees, lireExerciceComptable, lireRetraitements, lireSortiesComptables } from "@/lib/lecture-comptabilite-generale";
+import { lignesCsvProvisionsSimplifiees, preparerProvisionsSimplifiees } from "@/lib/provisions-comptables";
+import { lignesCsvAnnexes } from "@/lib/annexes-comptables";
 
 const entetes = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const refus = (message: string, status: number) => new Response(message, {
@@ -34,7 +37,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ orgId: s
   const balance = calculerBalance(ecritures);
   const dossier = format === "dossier" ? await lireRetraitements(supabase, orgId, exercice) : null;
   if (dossier?.erreur) return refus("Les retraitements fiscaux n’ont pas pu être lus.", 503);
-  return new Response(dossier ? csvDossierExercice(balance, dossier.valeur, exercice.regime) : csvBalanceComptable(balance), {
+  const sorties = dossier?.valeur ? await lireSortiesComptables(supabase, orgId, exercice.id) : null;
+  if (sorties?.echec) return refus("Les sorties d’immobilisations n’ont pas pu être lues.", 503);
+  const inventaire = sorties?.lignes ? lignesCsvImmobilisations(etatImmobilisations(ecritures, sorties.lignes)) : [];
+  if (dossier?.valeur) {
+    const provisions = preparerProvisionsSimplifiees(ecritures, dossier.valeur, calculerResultatComptable(balance).resultat, exercice.regime === "is");
+    inventaire.push(...lignesCsvProvisionsSimplifiees(provisions));
+    const annexes = await lireAnnexesSimplifiees(supabase, orgId, exercice.id);
+    if (annexes.erreur) return refus("Les annexes 2033-E, F et G n’ont pas pu être lues.", 503);
+    if (annexes.annexes) inventaire.push(...lignesCsvAnnexes(annexes.annexes));
+  }
+  return new Response(dossier ? csvDossierExercice(balance, dossier.valeur, exercice.regime, inventaire) : csvBalanceComptable(balance), {
     headers: { ...entetes, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${format}-${exercice.fin}.csv"` },
   });
 }

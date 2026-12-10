@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { confirmerRapprochement } from "@/app/actions/rapprochement-bancaire";
+import { confirmerRapprochementFonds } from "@/app/actions/fonds-mandants";
 import { eur } from "@/lib/ged";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { decoderReleve, lireMontantReleve, lireReleveComplet, TAILLE_MAX_RELEVE, type LigneReleve } from "@/lib/releve-bancaire";
@@ -15,11 +16,12 @@ const CHAMP = "min-h-11 w-full rounded-lg border border-input bg-background px-3
 const argent = (centimes: number) => eur(centimes / 100);
 const jour = (date: string) => date.split("-").reverse().join("/");
 
-export function ControleDuReleve({ orgId, mois, version, ecritures }: {
+export function ControleDuReleve({ orgId, mois, version, ecritures, compteFonds }: {
   orgId: string;
   mois: string;
   version: number;
   ecritures: EcritureArapprocher[];
+  compteFonds?: string;
 }) {
   const router = useRouter();
   const numeroLecture = useRef(0);
@@ -86,9 +88,10 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
     afficherErreur("");
     demarrer(async () => {
       try {
-        const resultat = await confirmerRapprochement(orgId, {
+        const demande = {
           mois, version, ouverture: soldeDebut, cloture: soldeFin, mouvements: bilan.mouvements, horsReleve,
-        });
+        };
+        const resultat = await (compteFonds ? confirmerRapprochementFonds(orgId, compteFonds, demande) : confirmerRapprochement(orgId, demande));
         if ("erreur" in resultat) { afficherErreur(resultat.erreur); return; }
         confirmerSoumission(saisie);
         afficherSucces(true);
@@ -139,13 +142,13 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
                   <span className="lien-discret">{decision?.motif ? MOTIFS_HORS_JOURNAL[decision.motif] : decision?.ecritures.length ? `${decision.ecritures.length} écriture(s)` : "Associer"}</span>
                 </button>
                 {active === ligne.position && <div className="space-y-2 rounded-lg border border-border p-3">
-                  <label className="grid gap-1 text-sm">Traitement de l’opération
+                  {!compteFonds && <label className="grid gap-1 text-sm">Traitement de l’opération
                     <select className={CHAMP} value={decision?.motif ?? ""}
                       onChange={e => modifier(ligne.position, { ecritures: [], motif: (e.target.value || null) as MotifHorsJournal | null })}>
                       <option value="">Associer au livre de gestion</option>
                       {Object.entries(MOTIFS_HORS_JOURNAL).map(([id, libelle]) => <option value={id} key={id}>{libelle}</option>)}
                     </select>
-                  </label>
+                  </label>}
                   {!decision?.motif && <fieldset className="min-w-0 space-y-1">
                     <legend className="text-sm">Écritures du mois à associer à ce mouvement</legend>
                     <p className="text-xs text-muted-foreground">Cochez plusieurs écritures si le débit ou le crédit a été ventilé.</p>
@@ -163,7 +166,7 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
               </li>;
             })}
           </ul>}
-          {bilan && (bilan.nonTraitees.length > 0 || horsReleve.length > 0) && <fieldset className="min-w-0 space-y-1">
+          {!compteFonds && bilan && (bilan.nonTraitees.length > 0 || horsReleve.length > 0) && <fieldset className="min-w-0 space-y-1">
             <legend className="text-sm font-semibold">Écritures sans opération sur ce relevé</legend>
             <p className="text-sm text-muted-foreground">Cochez si vous avez vérifié que l’écriture figure sur un autre compte, un autre relevé ou correspond à une correction sans mouvement d’argent.</p>
             {ecritures.filter(e => !bilan.liees.has(e.id)).map(e => <label key={e.id} className="flex min-h-11 items-center gap-2 text-sm">
@@ -176,7 +179,7 @@ export function ControleDuReleve({ orgId, mois, version, ecritures }: {
           </fieldset>}
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" disabled={!enregistrable} checked={confirme} onChange={e => modifierConfirmation(e.target.checked)} />
-            <span>J’ai vérifié le relevé complet, les rapprochements proposés et les opérations écartées.</span>
+            <span>{compteFonds ? "J’ai vérifié le relevé complet et le rapprochement de chaque mouvement de fonds mandants." : "J’ai vérifié le relevé complet, les rapprochements proposés et les opérations écartées."}</span>
           </label>
           <button type="submit" className="btn-or min-h-11" disabled={!enregistrable || !confirme || attente}>
             {attente ? "Enregistrement…" : "Enregistrer le contrôle"}

@@ -393,6 +393,8 @@ export default async function PageComptabilite(props: {
           <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/rapprochement`}>Rapprocher un relevé bancaire</Link>}
         {!traverseeLectureSeule && (role === "admin_agence" || role === "proprietaire_direct") &&
           <Link className="lien-discret inline-flex min-h-11 items-center ml-4" href={`${base}/comptabilite/generale`}>Comptabilité générale</Link>}
+        {!estProprietaire && !traverseeLectureSeule && role === "admin_agence" &&
+          <Link className="lien-discret inline-flex min-h-11 items-center ml-4" href={`${base}/comptabilite/fonds-mandants`}>Fonds mandants</Link>}
         {/* La reprise des comptes ne concerne qu'une agence qui arrive avec un
             portefeuille : on la propose au responsable, et on ne l'affiche plus
             une fois la balance d'ouverture passée — la mention la remplace. */}

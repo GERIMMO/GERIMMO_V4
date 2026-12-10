@@ -5,6 +5,7 @@ import { millesime2044 } from "@/lib/fiscal-2044/lignes";
 import { raisonFicheSciIndisponible } from "@/lib/fiscal-2072/fiche";
 import { millesime2072 } from "@/lib/fiscal-2072/lignes";
 import { FicheSci, type RepartitionSci } from "@/components/fiche-sci";
+import type { VersionDroitsSci } from "@/lib/fiscal-2072/droits";
 import Link from "next/link";
 import { csvRecapitulatifFiscal } from "@/lib/fiscal-export";
 import { notFound } from "next/navigation";
@@ -219,11 +220,16 @@ export async function RecapitulatifFiscal(props: {
     return q.rubrique ? `${nature} ${q.rubrique}` : nature;
   };
   const ficheSciIndisponible = sciIr ? raisonFicheSciIndisponible({ annee, anneeCouverte: Boolean(millesime2072(annee)), bien, recap }) : null;
-  const repartitionSci = sciIr && entite === sciIr.id && !ficheSciIndisponible && !props.compact && !traverseeLectureSeule
-    ? await supabase.from("sci_associes_exercices").select("annee,version,total_parts,associes")
+  const anneeSciTerminee = annee < anneeCourante;
+  const [repartitionSci, droitsSci] = sciIr && entite === sciIr.id && !ficheSciIndisponible && !props.compact && !traverseeLectureSeule
+    ? await Promise.all([
+      supabase.from("sci_associes_exercices").select("annee,version,total_parts,associes")
       .eq("organization_id", orgId).eq("person_id", sciIr.id).lte("annee", annee)
-      .order("annee", { ascending: false }).order("version", { ascending: false }).limit(1).maybeSingle()
-    : null;
+      .order("annee", { ascending: false }).order("version", { ascending: false }).limit(1).maybeSingle(),
+      anneeSciTerminee ? supabase.from("sci_droits_exercices").select("annee,version,total_parts,associes,demembrements,cessions,justification")
+        .eq("organization_id", orgId).eq("person_id", sciIr.id).eq("annee", annee)
+        .order("version", { ascending: false }).limit(1).maybeSingle() : null,
+    ]) : [null, null];
   const ficheIndisponible = raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, nbDetenteurs: cadreFiscal.detenteurs.length, recap });
   // Relecture du 29/11 : un couple marié ou pacsé fait une seule 2044 ; la fiche du foyer réunit ses détenteurs, sur confirmation.
   const proposerFoyer = ficheIndisponible === MESSAGE_PLUSIEURS_PROPRIETAIRES && raisonFicheIndisponible({ annee, anneeCouverte: Boolean(millesime2044(annee)), bien, entite, foyer: true, nbDetenteurs: cadreFiscal.detenteurs.length, recap }) === null;
@@ -493,7 +499,8 @@ export async function RecapitulatifFiscal(props: {
         {/* 29/11/2026 : la fiche 2044 préremplie reprend ces montants, immeuble par immeuble, avec les libellés du formulaire. */}
         {sciIr ? <FicheSci action={`${base}/comptabilite/fiscal/fiche-sci`} annee={annee} societe={sciIr}
           indisponible={ficheSciIndisponible} repartition={repartitionSci?.data as RepartitionSci | null}
-          lectureEchouee={Boolean(repartitionSci?.error)}
+          anneeTerminee={anneeSciTerminee} droits={droitsSci?.data as VersionDroitsSci | null}
+          lectureEchouee={Boolean(repartitionSci?.error || droitsSci?.error)}
           lienSociete={entite === sciIr.id ? null : `${base}/comptabilite/fiscal?annee=${annee}&entite=${encodeURIComponent(sciIr.id)}`} /> : <div className="space-y-1 border-t border-border pt-3">
           <h3 className="font-medium">Fiche 2044 préremplie (PDF)</h3>
           {ficheIndisponible && proposerFoyer

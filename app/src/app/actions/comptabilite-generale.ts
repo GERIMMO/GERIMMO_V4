@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { lireCleEnvoi } from "@/lib/cle-envoi";
+import { lireSaisieAnnexes } from "@/lib/annexes-comptables";
 import { JOURNAUX_COMPTABLES, lireCollageComptable, lireLignesComptables, montantComptable, REGIMES_COMPTABLES } from "@/lib/comptabilite-generale";
 import { sansJargon } from "@/lib/erreurs";
 import { verifierGerant } from "@/lib/ged-acces";
@@ -30,6 +31,27 @@ function actualiser(base: string, exercice?: string) {
     revalidatePath(chemin);
     if (exercice) revalidatePath(`${chemin}/${exercice}`);
   }
+}
+
+export async function enregistrerAnnexesSimplifiees(orgId: string, exercice: string, version: number, _etat: EtatLivre, f: FormData): Promise<EtatLivre> {
+  const contexte = await acces(orgId);
+  if (!contexte || !estUuid(exercice)) return { erreur: "Accès refusé." };
+  if (!Number.isInteger(version) || version < 0 || version >= 2147483647 || f.get("confirme_annexes") !== "oui") {
+    return { erreur: "Confirmez les données retenues et les références du dossier." };
+  }
+  const annexes = lireSaisieAnnexes(f);
+  if (!annexes || Buffer.byteLength(JSON.stringify(annexes), "utf8") > 140000) {
+    return { erreur: "Vérifiez les cases obligatoires, le détail du capital, les taux et les références du dossier." };
+  }
+  const { error } = await contexte.supabase.rpc("preparer_annexes_simplifiees", {
+    p_org: orgId, p_exercice: exercice, p_version: version, p_donnees: annexes, p_confirme: true,
+  });
+  if (error) return { erreur: erreurDuLivre(error) };
+  actualiser(contexte.base, exercice);
+  for (const base of new Set([contexte.base, versRouteAgence(contexte.base)])) {
+    revalidatePath(`${base}/${exercice}/annexes`);
+  }
+  return { succes: "Annexes enregistrées." };
 }
 
 export async function ouvrirExercice(orgId: string, _etat: EtatLivre, f: FormData): Promise<EtatLivre> {
@@ -96,6 +118,37 @@ export async function extournerEcritureGenerale(orgId: string, exercice: string,
   if (error) return { erreur: erreurDuLivre(error) };
   actualiser(contexte.base, exercice);
   return { succes: "Contre-écriture validée." };
+}
+
+export async function enregistrerSortieComptable(orgId: string, exercice: string, f: FormData): Promise<EtatLivre> {
+  const contexte = await acces(orgId);
+  if (!contexte || !estUuid(exercice)) return { erreur: "Accès refusé." };
+  const cle = lireCleEnvoi(f.get("cle_envoi"));
+  if ("erreur" in cle) return cle;
+  const jour = texte(f, "jour");
+  const jourPiece = texte(f, "jour_piece");
+  const document = texte(f, "document") || null;
+  const nature = texte(f, "nature");
+  if (!jour || !jourPiece || verifierDateDejaPassee(jour) || verifierDateDejaPassee(jourPiece) ||
+      (document !== null && !estUuid(document)) || (nature !== "cession" && nature !== "rebut")) {
+    return { erreur: "Vérifiez les dates, le type de sortie et le justificatif." };
+  }
+  if (texte(f, "confirme") !== "oui") return { erreur: "Confirmez les soldes de l’immobilisation à la date de sortie." };
+  const [brut, amortissements, depreciation, prixHt, tva] =
+    ["valeur_brute", "amortissements", "depreciation", "prix_ht", "tva"].map(champ => montantComptable(texte(f, champ)));
+  if (brut === null || amortissements === null || depreciation === null || prixHt === null || tva === null) {
+    return { erreur: "Indiquez les montants au centime près." };
+  }
+  const { error } = await contexte.supabase.rpc("comptabiliser_sortie_immobilisation", {
+    p_org: orgId, p_exercice: exercice, p_id: cle.cle, p_jour: jour, p_jour_piece: jourPiece,
+    p_piece: texte(f, "piece"), p_document: document, p_actif: texte(f, "actif"), p_libelle: texte(f, "libelle"),
+    p_nature: nature, p_compte: texte(f, "compte").toUpperCase(), p_compte_amort: texte(f, "compte_amort").toUpperCase() || null,
+    p_compte_depreciation: texte(f, "compte_depreciation").toUpperCase() || null, p_valeur_brute: brut,
+    p_amortissements: amortissements, p_depreciation: depreciation, p_prix_ht: prixHt, p_tva: tva, p_confirme: true,
+  });
+  if (error) return { erreur: erreurDuLivre(error) };
+  actualiser(contexte.base, exercice);
+  return { succes: "Sortie comptabilisée." };
 }
 
 export async function fermerExercice(orgId: string, exercice: string, _etat: EtatLivre, f: FormData): Promise<EtatLivre> {

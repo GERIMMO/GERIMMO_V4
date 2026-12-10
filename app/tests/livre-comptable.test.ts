@@ -5,6 +5,10 @@ import {
 } from "@/lib/comptabilite-generale";
 import { calculerPassageFiscal, csvDossierExercice, preparerEtats, reperesLiasseSimplifiee } from "@/lib/etats-comptables";
 import { preparerDotationComptable } from "@/lib/lmnp/dotation-comptable";
+import { calculerSortie, etatImmobilisations, lignesCsvImmobilisations, type SortieComptable } from "@/lib/immobilisations-comptables";
+import { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
+import { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
+import { preparerProvisionsSimplifiees } from "@/lib/provisions-comptables";
 
 const exercice: ExerciceComptable = {
   id: "exercice", person_id: null, siren: "123456782", denomination: "Recette",
@@ -77,5 +81,85 @@ describe("Comptabilité générale", () => {
     expect(lecture).toMatchObject({ total: BigInt(600000), aAffecter: [{ id: "travaux", montant: 100000 }] });
     expect("lignes" in lecture && lecture.lignes).toContain("2813;Amortissement des constructions;;5000,00");
     expect("lignes" in lecture && lireLignesComptables(lireCollageComptable(lecture.lignes)!)).toHaveProperty("erreur");
+  });
+
+  it("laisse les biens sortis à leur dotation de sortie, séparée de la dotation annuelle", () => {
+    const base = { nature: "structure" as const, miseEnService: "2025-01-01", dureeAnnees: 10, valeurCents: 5000000 };
+    const lecture = preparerDotationComptable([
+      { ...base, id: "sortie", libelle: "Construction cédée", sortieLe: "2025-06-30" },
+      { ...base, id: "conserve", libelle: "Construction conservée" },
+    ], 2025, "jours_exacts");
+    expect(lecture).toMatchObject({ total: BigInt(500000), sorties: ["Construction cédée"] });
+  });
+
+  it("établit les mouvements de la 2033-C et ignore les paires corrigées sans les effacer du journal", () => {
+    const construire = (id: string, journal: EcritureComptable["journal"], lignes: EcritureComptable["lignes"]): EcritureComptable =>
+      ({ ...ecriture, id, numero: 1, journal, lignes });
+    const ouverture = construire("an", "AN", [
+      { compte: "2184", intitule: "Mobilier", debit: 100000, credit: 0 },
+      { compte: "28184", intitule: "Amortissement", debit: 0, credit: 40000 },
+    ]);
+    const sortie = construire("sortie", "OD", [
+      { compte: "2184", intitule: "Mobilier", credit: 100000, debit: 0 },
+      { compte: "28184", intitule: "Amortissement", credit: 0, debit: 40000 },
+    ]);
+    const fiche: SortieComptable = {
+      ecriture_id: sortie.id, reference_actif: "MOB-1", nature: "cession", compte: "2184",
+      valeur_brute: 100000, amortissements: 40000, depreciation: 5000, prix_ht: 80000, tva: 16000,
+    };
+    const etat = etatImmobilisations([ouverture, sortie], [fiche]);
+    expect(etat.controle).toBe(true);
+    expect(etat.brut[0]).toMatchObject({ cases: [470, 472, 474, 476], debut: BigInt(100000), baisses: BigInt(100000), fin: BigInt(0) });
+    expect(etat.amorti[0]).toMatchObject({ cases: [560, 562, 564, 566], debut: BigInt(40000), baisses: BigInt(40000), fin: BigInt(0) });
+    expect(etat.sorties[0]).toMatchObject({ nette: 55000, ecart: 25000, creance: 96000 });
+    const inverse = { ...sortie, id: "inverse", contre_ecriture_de: sortie.id };
+    expect(etatImmobilisations([ouverture, sortie, inverse], [fiche]).sorties).toHaveLength(0);
+    expect(calculerSortie({ ...fiche, depreciation: 60001 })).toBe(null);
+    const dossier = csvDossierExercice([], null, "is", lignesCsvImmobilisations(etat));
+    expect(dossier).toContain('"Cases";"470";"472";"474";"476"');
+    expect(dossier).toContain('"MOB-1";"L-1";1000,00;400,00;50,00;550,00;800,00;160,00;250,00');
+    const compteAmbigu = construire("attente", "AC", [{ compte: "231", intitule: "Travaux en cours", debit: 1000, credit: 0 }]);
+    expect(etatImmobilisations([ouverture, compteAmbigu], [])).toMatchObject({ controle: false, nonClasses: ["231"] });
+  });
+
+  it("répartit l’actif en brut et net et les résultats dans les lignes usuelles des 2033-A et B", () => {
+    const b = calculerBalance([{ ...ecriture, lignes: [
+      { compte: "213", intitule: "Constructions", debit: 1000000, credit: 0 },
+      { compte: "2813", intitule: "Amortissements", debit: 0, credit: 250000 },
+      { compte: "491", intitule: "Dépréciation créance", debit: 0, credit: 2000 },
+      { compte: "411", intitule: "Créance locative", debit: 50000, credit: 0 },
+      { compte: "101", intitule: "Capital", debit: 0, credit: 700000 },
+      { compte: "401", intitule: "Fournisseurs", debit: 0, credit: 58000 },
+      { compte: "706", intitule: "Locations", debit: 0, credit: 100000 },
+      { compte: "615", intitule: "Entretien", debit: 60000, credit: 0 },
+    ] }]);
+    const bilan = preparerBilanSimplifie(b);
+    expect(bilan.controle).toBe(true);
+    expect(bilan.actif).toContainEqual(expect.objectContaining({ caseBrut: "028", caseNet: "030", brut: BigInt(1000000), correction: BigInt(250000), net: BigInt(750000) }));
+    expect(bilan.actif).toContainEqual(expect.objectContaining({ caseNet: "070", net: BigInt(48000) }));
+    expect(bilan.passif).toContainEqual(expect.objectContaining({ code: "166", montant: BigInt(58000) }));
+    expect(bilan.passif).toContainEqual(expect.objectContaining({ code: "180", montant: BigInt(798000) }));
+    const resultat = preparerCompteResultatSimplifie(b);
+    expect(resultat.controle).toBe(true);
+    expect(resultat.lignes).toContainEqual(expect.objectContaining({ code: "218", montant: BigInt(100000) }));
+    expect(resultat.lignes).toContainEqual(expect.objectContaining({ code: "242", montant: BigInt(60000) }));
+    expect(resultat.lignes).toContainEqual(expect.objectContaining({ code: "310", montant: BigInt(40000) }));
+    const inconnu = { compte: "471", intitule: "Attente", debit: BigInt(100), credit: BigInt(0) };
+    expect(preparerBilanSimplifie([...b, inconnu])).toMatchObject({ controle: false, nonClasses: [inconnu] });
+  });
+
+  it("prépare la reprise des provisions sur la 2033-D et distingue les déficits à l’IS", () => {
+    const ouverture = { ...ecriture, id: "ouverture", journal: "AN" as const, lignes: [
+      { compte: "151", intitule: "Provision", debit: 0, credit: 15000 },
+    ] };
+    const reprise = { ...ecriture, lignes: [{ compte: "151", intitule: "Provision", debit: 5000, credit: 0 }] };
+    const saisie = { version: 1, reintegrations: 1000, deductions: 500, deficits_imputes: 0, justification: "Pièce fictive" };
+    const etat = preparerProvisionsSimplifiees([ouverture, reprise], saisie, BigInt(-10000), true);
+    expect(etat.controle).toBe(true);
+    expect(etat.mouvements).toContainEqual(expect.objectContaining({
+      cases: [620, 622, 624, 626], debut: BigInt(15000), baisses: BigInt(5000), fin: BigInt(10000),
+    }));
+    expect(etat.deficits).toContainEqual(expect.objectContaining({ code: "860", montant: BigInt(9500) }));
+    expect(preparerProvisionsSimplifiees([ouverture, reprise], saisie, BigInt(-10000), false).deficits).toEqual([]);
   });
 });

@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EcritureComptable, ExerciceComptable } from "@/lib/comptabilite-generale";
-import { lireToutesLesPages } from "@/lib/lecture-complete";
+import { lireToutesLesPages, type LectureComplete } from "@/lib/lecture-complete";
 import type { Retraitements } from "@/lib/etats-comptables";
+import type { SortieComptable } from "@/lib/immobilisations-comptables";
+import { lireAnnexesComptables } from "@/lib/annexes-comptables";
 
 export async function lireExerciceComptable(db: SupabaseClient, orgId: string, exerciceId: string) {
   const exercice = await db.from("compta_exercices")
@@ -25,4 +27,26 @@ export async function lireRetraitements(db: SupabaseClient, orgId: string, exerc
     .select("version,reintegrations,deductions,deficits_imputes,justification")
     .eq("organization_id", orgId).eq("exercice_id", exercice.id).order("version", { ascending: false }).limit(1).maybeSingle();
   return { disponible: true, erreur: Boolean(error), valeur: data as Retraitements | null };
+}
+
+export async function lireSortiesComptables(db: SupabaseClient, orgId: string, exerciceId: string): Promise<LectureComplete<SortieComptable>> {
+  const resultat = await lireToutesLesPages<SortieComptable>((debut, fin) => db.from("compta_sorties_immobilisations")
+    .select("ecriture_id,reference_actif,nature,compte,valeur_brute,amortissements,depreciation,prix_ht,tva", { count: "exact" })
+    .eq("organization_id", orgId).eq("exercice_id", exerciceId).order("ecriture_id").range(debut, fin), s => s.ecriture_id);
+  if (!resultat.lignes) return resultat;
+  const lignes = resultat.lignes.map(s => ({
+    ...s, valeur_brute: Number(s.valeur_brute), amortissements: Number(s.amortissements),
+    depreciation: Number(s.depreciation), prix_ht: Number(s.prix_ht), tva: Number(s.tva),
+  }));
+  if (lignes.some(s => [s.valeur_brute, s.amortissements, s.depreciation, s.prix_ht, s.tva].some(n => !Number.isSafeInteger(n)))) {
+    return { lignes: null, echec: { motif: "erreur", message: "Montant de sortie illisible." } };
+  }
+  return { lignes, echec: null };
+}
+
+export async function lireAnnexesSimplifiees(db: SupabaseClient, orgId: string, exerciceId: string) {
+  const { data, error } = await db.from("compta_annexes_simplifiees").select("version,donnees")
+    .eq("organization_id", orgId).eq("exercice_id", exerciceId).order("version", { ascending: false }).limit(1).maybeSingle();
+  const annexes = data ? lireAnnexesComptables(data.donnees) : null;
+  return { version: data?.version ?? 0, annexes, erreur: Boolean(error || (data && !annexes)), inaccessible: Boolean(error) };
 }

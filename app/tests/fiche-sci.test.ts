@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { recapitulatifFiscal, type RecapitulatifFiscal } from "../src/lib/fiscal";
 import type { BienFiche } from "../src/lib/fiscal-2044/fiche";
 import { calculerFicheSci, lireAssocies } from "../src/lib/fiscal-2072/fiche";
+import { associesPourRevenusCourants, droitsCloture, lireDroitsSci } from "../src/lib/fiscal-2072/droits";
 import { LIGNES_A1, millesime2072 } from "../src/lib/fiscal-2072/lignes";
 import { sciAuRevenuFoncier, type ProfilFiscalDetenteur } from "../src/lib/profil-fiscal";
 import { baseSimulee, type BaseSimulee, type Ligne } from "./fixtures/base-simulee";
@@ -138,6 +139,26 @@ beforeEach(() => {
 });
 
 describe("fiche SCI — route PDF et écran", () => {
+  const avecDroits = {
+    mode_droits: "oui", total_parts: "100", confirme_droits: "oui", justification: "Acte et statuts fictifs",
+    nom_droits: ["Jo Exemple", "Kim Exemple", "Lee Exemple", "Pat Exemple"], pleine: ["60", "20", "", ""],
+    nu: "1", usufruitier: "3", parts_demembrees: "20", jour_cession: "2025-08-03", cedant: "4", acheteur: "2",
+    droit: "pleine", parts_cedees: "10", acte: "ACTE-TEST-1",
+  };
+  it("retrouve les droits de l’année, calcule le revenu des titulaires et fait figurer les cessions au PDF", async () => {
+    const f = formulaire(avecDroits);
+    const lu = lireDroitsSci(f, 2025);
+    expect("dossier" in lu && associesPourRevenusCourants(lu.dossier)).toEqual([
+      { nom: "Jo Exemple", parts: 60 }, { nom: "Kim Exemple", parts: 20 },
+      { nom: "Lee Exemple", parts: 20 }, { nom: "Pat Exemple", parts: 0 },
+    ]);
+    expect("dossier" in lu && droitsCloture(lu.dossier).get(1)).toEqual({ pleine: 60, nue: 20, usufruit: 0 });
+    expect((await envoyer(f)).status).toBe(200);
+    expect(texteDe(banc.documents[0].html)).toContain("ACTE-TEST-1");
+    expect(texteDe(banc.documents[0].html)).toContain("Lee Exemple — 20 parts ouvrant droit au revenu courant (20 %)");
+    expect(lireDroitsSci(formulaire({ ...avecDroits, parts_cedees: "21" }), 2025)).toHaveProperty("erreur");
+    expect(lireDroitsSci(formulaire({ ...avecDroits, parts_demembrees: "40" }), 2025)).toHaveProperty("erreur");
+  });
   it("produit le PDF : annexe 1 par immeuble, R1 à R5, quote-part de chaque associé et report sur sa 2044", async () => {
     const r = await envoyer();
     expect(r.status).toBe(200);

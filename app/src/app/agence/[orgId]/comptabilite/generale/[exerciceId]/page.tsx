@@ -5,15 +5,20 @@ import { calculerBalance, calculerResultatComptable, chiffreComptable, JOURNAUX_
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, formaterDate } from "@/lib/ged";
 import { estUuid } from "@/lib/identifiants";
-import { lireExerciceComptable, lireRetraitements } from "@/lib/lecture-comptabilite-generale";
+import { lireExerciceComptable, lireRetraitements, lireSortiesComptables } from "@/lib/lecture-comptabilite-generale";
+import { etatImmobilisations } from "@/lib/immobilisations-comptables";
+import { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
+import { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
+import { preparerProvisionsSimplifiees } from "@/lib/provisions-comptables";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { preparerEtats } from "@/lib/etats-comptables";
 import { preparerDotationComptable, type DotationComptable } from "@/lib/lmnp/dotation-comptable";
 import { lireConventionJours, lireDonneesLmnp } from "@/lib/lmnp/lecture";
 import { baseEspace } from "@/lib/racine-espace";
 import { FermerUnExercice } from "../fermer-un-exercice";
-import { ContreEcriture, SaisieComptable } from "../saisie-comptable";
+import { ContreEcriture, SaisieComptable, SaisieSortie } from "../saisie-comptable";
 import { EtatsExercice } from "../etats-exercice";
+import { EtatImmobilisations, EtatProvisions } from "../etat-immobilisations";
 
 type Document = { id: string; titre: string | null };
 const argent = (v: bigint | number) => `${chiffreComptable(v)} €`;
@@ -43,7 +48,12 @@ export default async function PageExercice({ params, searchParams }: {
     .is("purged_at", null).not("storage_path", "is", null).order("titre").order("id").range(debut, fin), d => d.id) : null;
   const total = calculerBalance(ecritures);
   const resultat = calculerResultatComptable(total);
-  const dossier = await lireRetraitements(supabase, orgId, exercice);
+  const [dossier, sorties] = await Promise.all([
+    lireRetraitements(supabase, orgId, exercice),
+    ecritures.some(e => e.lignes.some(l => l.compte.startsWith("2"))) ? lireSortiesComptables(supabase, orgId, exerciceId) : null,
+  ]);
+  const inventaire = sorties?.lignes ? etatImmobilisations(ecritures, sorties.lignes) : null;
+  const comptes = total.map(({ compte, intitule }) => ({ compte, intitule }));
   const demandes = await searchParams;
   const filtre = total.some(b => b.compte === demandes.compte) ? demandes.compte : null;
   const journal = [...ecritures].reverse().filter(e => !filtre || e.lignes.some(l => l.compte === filtre));
@@ -103,13 +113,15 @@ export default async function PageExercice({ params, searchParams }: {
           {dotation && <>
             <p className="text-sm">Dotation calculée : {argent(dotation.total)}. Vérifiez les sous-comptes du brouillon avant de le valider. Les amortissements différés se règlent dans le dossier fiscal.</p>
             {!!dotation.aAffecter.length && <ul className="text-sm">{dotation.aAffecter.map(l => <li key={l.id}>{l.libelle} · {argent(l.montant)} · compte d’amortissement à préciser</li>)}</ul>}
-            {!!dotation.sorties.length && <p className="text-sm">Vérifiez aussi les écritures de sortie pour {dotation.sorties.join(", ")}.</p>}
+            {!!dotation.sorties.length && <p className="text-sm">Comptabilisez séparément la dernière dotation de {dotation.sorties.join(", ")} à la date de sortie.</p>}
           </>}
         </section>}
         {document?.echec && <p className="err" role="alert">La liste des justificatifs est indisponible. Vous pouvez conserver la référence de la pièce et recharger pour joindre le fichier.</p>}
         <SaisieComptable key={dotation ? "dotation" : ouverture ? "initial" : "ecritures"} orgId={orgId}
-          exercice={exercice} aujourdHui={aujourdhui} ouverture={ouverture} comptes={total.map(({ compte, intitule }) => ({ compte, intitule }))}
+          exercice={exercice} aujourdHui={aujourdhui} ouverture={ouverture} comptes={comptes}
           documents={document?.lignes ?? []} dotation={dotation} />
+        {!ouverture && exercice.debut >= "2025-01-01" && comptes.some(c => /^2[01]/.test(c.compte)) && <SaisieSortie
+          orgId={orgId} exercice={exercice} aujourdHui={aujourdhui} comptes={comptes} documents={document?.lignes ?? []} />}
       </>}
       <section className="loc-carte space-y-3" aria-labelledby="titre-balance">
         <h2 className="text-lg font-semibold" id="titre-balance">Balance générale</h2>
@@ -158,7 +170,11 @@ export default async function PageExercice({ params, searchParams }: {
         </nav>}
       </section>
       {ecritures.length > 0 && <EtatsExercice orgId={orgId} exercice={exerciceId} regime={exercice.regime} etats={preparerEtats(total)} dossier={dossier}
-        lien={`${base}/export?exercice=${exerciceId}&format=dossier`} />}
+        liasse={dossier.valeur ? { bilan: preparerBilanSimplifie(total), resultat: preparerCompteResultatSimplifie(total) } : null}
+        lien={`${base}/export?exercice=${exerciceId}&format=dossier`} lienAnnexes={`${href}/annexes`} />}
+      {sorties?.echec && <p className="err" role="alert">La lecture de l’inventaire comptable a échoué. Rechargez la page.</p>}
+      {inventaire && <EtatImmobilisations etat={inventaire} afficherCases={!!dossier.valeur} />}
+      {dossier.valeur && <EtatProvisions etat={preparerProvisionsSimplifiees(ecritures, dossier.valeur, resultat.resultat, exercice.regime === "is")} />}
       {!exercice.clos_le && exercice.fin < aujourdhui && ecritures.length > 0 && <FermerUnExercice orgId={orgId} exercice={exerciceId} />}
     </main>
   );

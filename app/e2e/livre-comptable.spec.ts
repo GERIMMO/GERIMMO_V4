@@ -11,7 +11,7 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
   test.skip(!url || !/^postgres(?:ql)?:\/\/[^@]*@(?:localhost|127\.0\.0\.1):\d+\/gerimmo_ci_[a-z_]+_api$/.test(url), "Base API locale fictive requise");
   expect(["localhost", "127.0.0.1"]).toContain(new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").hostname);
   const db = new Client({ connectionString: url });
-  const [org, owner, patrimoine, sci, loueur, bien, lot] = Array.from({ length: 7 }, () => randomUUID());
+  const [org, owner, patrimoine, sci, loueur, bien, lot, mandant, mandat] = Array.from({ length: 9 }, () => randomUUID());
   const secretFictif = randomUUID();
   const email = `livre-${owner}@example.invalid`;
   const base = `/agence/${org}/comptabilite/generale`;
@@ -22,6 +22,8 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await db.query("insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values($1,'authenticated','authenticated',$2,extensions.crypt($3,extensions.gen_salt('bf')),now(),'{}','{}')", [owner, email, secretFictif]);
     await db.query("insert into memberships(organization_id,account_id,role) values($1,$2,'admin_agence'),($3,$2,'proprietaire_direct')", [org, owner, patrimoine]);
     await db.query("insert into persons(id,organization_id,nom,qualite) values($1,$2,'SCI fictive de recette','SCI'),($3,$2,'Loueur fictif','Personne physique')", [sci, patrimoine, loueur]);
+    await db.query("insert into persons(id,organization_id,nom,qualite) values($1,$2,'Mandant fictif','Personne physique')", [mandant, org]);
+    await db.query("insert into mandats(id,organization_id,person_id,etat,date_debut) values($1,$2,$3,'actif','2025-01-01')", [mandat, org, mandant]);
     await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
       values($1,$2,2025,1,'SCI','is','reel','non_concerne','Données fictives',$3),
       ($1,$4,2025,1,'Personne physique','ir','non_concerne','reel','Données fictives',$3)`, [patrimoine, sci, owner, loueur]);
@@ -133,6 +135,32 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
       await dossier.screenshot({ path: info.outputPath(`etats-${largeur}.png`) });
     }
+    await dossier.getByRole("link", { name: "Préparer les annexes 2033-E, F et G" }).click();
+    await page.getByText("Chiffre d’affaires CVAE", { exact: true }).click();
+    await page.getByLabel(/108 · Ventes/).fill("800");
+    await page.getByText("Charges retenues", { exact: true }).click();
+    await page.getByLabel(/125 · Services extérieurs/).fill("80");
+    await page.getByLabel(/Associés et actionnaires/).fill([
+      "physique", "Associé fictif", "100", "Route fictive", "75001", "Paris", "France",
+      "", "", "M", "Charles", "", "1980-01-01", "Paris", "75", "France",
+    ].join("\t"));
+    await page.getByLabel(/Filiales et participations · 2033-G/).fill("SCI fictive liée\tSCI\t10\tRoute fictive\t75002\tParis\tFrance\t987654324");
+    await page.getByLabel("Références des justificatifs").fill("Registre fictif de recette");
+    await page.getByLabel(/J’ai vérifié les montants retenus/).check();
+    await page.getByRole("button", { name: "Enregistrer les annexes" }).click();
+    await expect(page.getByText("Annexes enregistrées · version 1")).toBeVisible();
+    await expect(page.getByText("137 · Valeur ajoutée produite")).toBeVisible();
+    const urlAnnexes = await page.getByRole("link", { name: "Télécharger le dossier avec les annexes (CSV)" }).getAttribute("href");
+    const exportAnnexes = await page.request.get(urlAnnexes!);
+    expect(exportAnnexes.ok()).toBe(true);
+    expect(await exportAnnexes.text()).toContain('"137";"Valeur ajoutée produite";720,00');
+    await page.reload();
+    await expect(page.getByText("Annexes enregistrées · version 1")).toBeVisible();
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(`annexes-${largeur}.png`), fullPage: true });
+    }
 
     await db.query("begin");
     await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: owner, role: "authenticated", aal: "aal2" })]);
@@ -142,6 +170,8 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     const bic = (await db.query("select public.ouvrir_exercice_comptable($1,$2,$3,'bic_reel','2025-01-01','2025-12-31',true) id", [patrimoine, loueur, "987654324"])).rows[0].id;
     await db.query("select public.valider_ecriture_comptable($1,$2,$3,'AN','2025-01-01','2025-01-01','OUVERTURE-LMNP',null,'Solde fictif de reprise',$4)",
       [patrimoine, bic, randomUUID(), JSON.stringify([{ compte: "213", intitule: "Constructions", debit: 1200000, credit: 0 }, { compte: "101", intitule: "Capital", debit: 0, credit: 1200000 }])]);
+    await db.query("select public.valider_ecriture_comptable($1,$2,$3,'AC','2025-02-01','2025-02-01','ACQUISITION-TEST',null,'Mobilier de test',$4)",
+      [patrimoine, bic, randomUUID(), JSON.stringify([{ compte: "2184", intitule: "Mobilier", debit: 40000, credit: 0 }, { compte: "404", intitule: "Fournisseurs d’immobilisations", debit: 0, credit: 40000 }])]);
     await db.query("commit");
     await page.goto(`/espace/${patrimoine}/comptabilite/generale/${bic}`);
     await page.getByRole("link", { name: "Préparer l’écriture d’amortissement" }).click();
@@ -150,8 +180,21 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await expect(page.getByLabel("Référence de la pièce")).toHaveValue("AMORT-LMNP-2025");
     await page.getByLabel(/J’ai vérifié la pièce et le détail/).check();
     await page.getByRole("button", { name: "Valider l’écriture", exact: true }).click();
-    await expect(page.getByText(/2 · .*Dotation du registre LMNP/)).toBeVisible();
+    await expect(page.getByText(/3 · .*Dotation du registre LMNP/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Préparer l’écriture d’amortissement" })).toHaveCount(0);
+    await page.getByText("Enregistrer une sortie d’immobilisation", { exact: true }).click();
+    await page.getByLabel("Référence d’inventaire").fill("MOB-TEST");
+    await page.getByLabel("Description du bien sorti").fill("Mobilier vendu pour la recette");
+    await page.getByLabel("Date de sortie", { exact: true }).fill("2025-11-15");
+    await page.getByLabel("Date du justificatif", { exact: true }).fill("2025-11-15");
+    await page.getByLabel("Référence du justificatif", { exact: true }).fill("VENTE-MOB-TEST");
+    await page.getByLabel("Compte de l’immobilisation").fill("2184");
+    await page.getByLabel("Valeur brute (€)").fill("400,00");
+    await page.getByLabel("Prix de cession hors TVA (€)").fill("300");
+    await page.getByLabel(/J’ai vérifié le justificatif/).check();
+    await page.getByRole("button", { name: "Valider la sortie au grand livre" }).click();
+    await expect(page.getByText("Sortie comptabilisée.")).toBeVisible();
+    await expect(page.getByText(/4 · .*Mobilier vendu pour la recette/)).toBeVisible();
     await page.getByText("Clôturer l’exercice", { exact: true }).click();
     await page.getByLabel(/J’ai vérifié l’inventaire et le journal complet/).check();
     await page.getByRole("button", { name: "Confirmer la clôture définitive" }).click();
@@ -162,11 +205,67 @@ test("grand livre, clôture, FEC, report et dossier fiscal sur données fictives
     await page.getByLabel(/J’ai vérifié que l’exercice relève de la liasse simplifiée/).check();
     await page.getByRole("button", { name: "Enregistrer les retraitements" }).click();
     await expect(page.getByText("2031-SD C1 · Déficit, colonne 2")).toBeVisible();
+    await page.getByText("Détail du bilan simplifié 2033-A", { exact: true }).click();
+    await expect(page.getByRole("region", { name: "Actif de la 2033-A" }).getByText("Case 030", { exact: true })).toBeVisible();
+    await page.getByText("Détail du compte de résultat 2033-B", { exact: true }).click();
+    await expect(page.getByText("254 · Dotations aux amortissements", { exact: true })).toBeVisible();
+    await page.getByText("Provisions et déficits · 2033-D", { exact: true }).click();
+    await expect(page.getByRole("region", { name: "Mouvements des provisions" }).getByText("Case 686", { exact: true })).toBeVisible();
+    await page.getByText("Immobilisations et amortissements · 2033-C", { exact: true }).click();
+    await expect(page.getByText("Case 474", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Mobilier vendu pour la recette · MOB-TEST/)).toBeVisible();
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.locator("#immobilisations").screenshot({ path: info.outputPath(`immobilisations-${largeur}.png`) });
+    }
+
+    await page.goto(`/agence/${org}/comptabilite`);
+    await page.getByRole("link", { name: "Fonds mandants", exact: true }).click();
+    await page.getByText("Ajouter un compte bancaire de fonds mandants", { exact: true }).click();
+    await page.getByLabel("Nom du compte", { exact: true }).fill("Compte dédié fictif");
+    await page.getByLabel("Premier jour du suivi").fill("2025-07-01");
+    await page.getByRole("button", { name: "Ajouter le compte", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /Compte dédié fictif/ })).toBeVisible();
+    await page.getByText("Enregistrer un mouvement", { exact: true }).click();
+    const typeMouvement = page.getByRole("combobox", { name: "Type de mouvement", exact: true });
+    const choisirMandat = page.getByRole("combobox", { name: "Mandat", exact: true });
+    await typeMouvement.selectOption("solde_ouverture");
+    await choisirMandat.selectOption(mandat);
+    await page.getByLabel("Montant en euros", { exact: true }).fill("1000");
+    await page.getByLabel("Référence de la pièce", { exact: true }).fill("OUVERTURE-FONDS");
+    await page.getByRole("button", { name: "Ajouter le mouvement", exact: true }).click();
+    await expect(page.getByText(/OUVERTURE-FONDS/)).toBeVisible();
+    await typeMouvement.selectOption("encaissement_loyer");
+    await choisirMandat.selectOption(mandat);
+    await page.getByLabel("Date du mouvement", { exact: true }).fill("2025-07-03");
+    await page.getByLabel("Montant en euros", { exact: true }).fill("800");
+    await page.getByLabel("Référence de la pièce", { exact: true }).fill("LOYER-FONDS");
+    await page.getByRole("button", { name: "Ajouter le mouvement", exact: true }).click();
+    await expect(page.getByText(/LOYER-FONDS/)).toBeVisible();
+    const fichier = await page.getByRole("link", { name: "Télécharger le journal CSV" }).getAttribute("href");
+    const csvFonds = await page.request.get(fichier!);
+    expect(csvFonds.ok()).toBe(true);
+    expect(await csvFonds.text()).toContain('"LOYER-FONDS";800,00');
+    await page.getByLabel("Relevé bancaire du mois (CSV ou OFX)").setInputFiles({
+      name: "releve-fonds.csv", mimeType: "text/csv", buffer: Buffer.from("Date;Libellé;Montant\n03/07/2025;LOYER-FONDS;800,00\n"),
+    });
+    await page.getByLabel("Solde de début sur le relevé (€)").fill("1000");
+    await page.getByLabel("Solde de fin sur le relevé (€)").fill("1800");
+    await page.getByLabel(/J’ai vérifié le relevé complet et le rapprochement/).check();
+    await page.getByRole("button", { name: "Enregistrer le contrôle" }).click();
+    await expect(page.getByText("Contrôle enregistré · version 1")).toBeVisible();
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(`fonds-mandants-${largeur}.png`), fullPage: true });
+    }
   } finally {
     await db.query("rollback");
     await db.query("begin");
     try {
-      for (const table of ["compta_dossiers_fiscaux", "compta_ecritures_validees", "compta_exercices",
+      for (const table of ["rapprochements_fonds_mandants", "mouvements_mandants", "comptes_fonds_mandants", "mandats",
+        "compta_annexes_simplifiees", "compta_dossiers_fiscaux", "compta_ecritures_validees", "compta_exercices",
         "lmnp_immobilisations", "lmnp_conventions_jours", "fiscal_profils_detenteurs", "detentions", "lots", "biens", "persons", "memberships", "audit_log", "alerts"]) {
         await db.query(`delete from ${table} where organization_id in ($1,$2)`, [org, patrimoine]);
       }

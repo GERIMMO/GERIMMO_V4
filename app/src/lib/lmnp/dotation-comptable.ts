@@ -7,13 +7,18 @@ export type DotationComptable = {
 
 export function preparerDotationComptable(immobilisations: Immobilisation[], annee: number, convention: ConventionJours):
   DotationComptable | { erreur: string } {
+  const sorties = immobilisations.filter(immo => immo.sortieLe?.startsWith(`${annee}-`));
   const dotations: { immo: Immobilisation; montant: number }[] = [];
   for (const immo of immobilisations) {
     const montant = dotationExercice(immo, annee, convention);
     if (montant === null || montant < 0) return { erreur: "Une immobilisation a un plan incomplet ou incohérent." } as const;
-    if (montant > 0) dotations.push({ immo, montant });
+    if (montant > 0 && !immo.sortieLe?.startsWith(`${annee}-`)) dotations.push({ immo, montant });
   }
-  if (!dotations.length) return { erreur: "Le registre ne comporte aucune dotation pour cet exercice." } as const;
+  if (!dotations.length) return {
+    erreur: sorties.length
+      ? "Comptabilisez séparément la dernière dotation de chaque bien sorti, à sa date de sortie."
+      : "Le registre ne comporte aucune dotation pour cet exercice.",
+  } as const;
   const total = dotations.reduce((somme, d) => somme + BigInt(d.montant), BigInt(0));
   const regroupement = new Map<string, { intitule: string; montant: bigint }>();
   const aAffecter: { id: string; libelle: string; montant: number }[] = [];
@@ -34,7 +39,7 @@ export function preparerDotationComptable(immobilisations: Immobilisation[], ann
     total,
     aAffecter,
     reference: `AMORT-LMNP-${annee}`,
-    sorties: dotations.filter(d => d.immo.sortieLe?.startsWith(String(annee))).map(d => d.immo.libelle),
+    sorties: sorties.map(immo => immo.libelle),
     lignes: [
       `68112;Dotation aux amortissements corporels;${chiffreComptable(total)};`,
       ...[...regroupement].map(([compte, ligne]) => `${compte};${ligne.intitule};;${chiffreComptable(ligne.montant)}`),

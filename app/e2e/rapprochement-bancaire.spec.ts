@@ -159,7 +159,7 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
     await expect(societe.getByRole("heading", { name: /Fiche SCI préremplie/ })).toBeVisible();
     await societe.getByLabel("Associé 1", { exact: false }).fill("Jo Exemple");
     await societe.getByLabel("Nombre de parts", { exact: true }).first().fill("100");
-    await societe.getByLabel("Nombre total de parts de la société").fill("100");
+    await societe.locator("form").first().getByLabel("Nombre total de parts de la société").fill("100");
     await societe.getByLabel(/Tous les associés sont des personnes physiques/).check();
     await societe.getByLabel(/Aucun associé n’est entré ni sorti/).check();
     await societe.getByRole("button", { name: "Enregistrer la répartition" }).click();
@@ -170,12 +170,50 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
       await page.setViewportSize({ width: largeur, height: 900 });
       await societe.screenshot({ path: info.outputPath(`associes-${largeur}.png`) });
     }
+    await societe.getByText("Cessions de parts et démembrement", { exact: true }).click();
+    const droits = societe.locator('form:has(input[name="mode_droits"])');
+    await droits.getByRole("button", { name: "Ajouter une personne" }).click();
+    await droits.getByLabel("Personne n° 2").fill("Kim Exemple");
+    await droits.getByLabel("Personne n° 3").fill("Lee Exemple");
+    const parts = droits.getByLabel("Parts en pleine propriété", { exact: true });
+    await parts.nth(0).fill("60");
+    await parts.nth(1).fill("20");
+    await droits.getByRole("button", { name: "Ajouter un démembrement" }).click();
+    await droits.getByLabel("Nu-propriétaire").selectOption("1");
+    await droits.getByRole("combobox", { name: "Usufruitier", exact: true }).selectOption("3");
+    await droits.getByLabel("Parts démembrées", { exact: true }).fill("20");
+    await droits.getByRole("button", { name: "Ajouter une cession" }).click();
+    await droits.getByLabel("Date de cession").fill("2025-06-10");
+    await droits.getByRole("combobox", { name: "Cédant", exact: true }).selectOption("1");
+    await droits.getByRole("combobox", { name: "Acquéreur", exact: true }).selectOption("2");
+    await droits.getByLabel("Parts cédées").fill("10");
+    await droits.getByLabel("Référence de l’acte", { exact: true }).fill("ACTE-FICTIF-1");
+    await droits.getByLabel("Références des statuts et des actes").fill("Statuts et répartition de recette");
+    await droits.getByLabel(/J’ai vérifié que la SCI relève de la 2072-S/).check();
+    await droits.getByRole("button", { name: "Enregistrer les cessions et droits" }).click();
+    await expect(societe.getByText("Droits enregistrés pour 2025 · version 1.")).toBeVisible();
+    await page.reload();
+    await expect(droits.getByLabel("Personne n° 3")).toHaveValue("Lee Exemple");
+    await expect(droits.getByLabel("Parts démembrées", { exact: true })).toHaveValue("20");
+    expect((await db.query("select total_parts::int,cession.jour from sci_droits_exercices, jsonb_to_recordset(cessions) cession(jour text) where organization_id=$1", [org])).rows)
+      .toEqual([{ total_parts: 100, jour: "2025-06-10" }]);
+    await droits.getByLabel(/J’ai vérifié que la SCI relève de la 2072-S/).check();
+    const [ficheDroits] = await Promise.all([
+      page.waitForEvent("download"),
+      droits.getByRole("button", { name: "Télécharger la fiche avec les cessions et droits" }).click(),
+    ]);
+    expect(ficheDroits.suggestedFilename()).toBe("fiche-sci-2072-revenus-2025.pdf");
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await droits.screenshot({ path: info.outputPath(`droits-sci-${largeur}.png`) });
+    }
   } finally {
     await db.query("rollback");
     await db.query("begin");
     try {
       for (const table of ["fiscal_qualifications_ecritures", "fiscal_exercices_lots", "fiscal_profils_detenteurs", "ecritures",
-        "rapprochements_bancaires", "echeances_emprunt", "sci_associes_exercices", "document_liens", "documents", "detentions", "lots", "biens", "persons",
+        "rapprochements_bancaires", "echeances_emprunt", "sci_associes_exercices", "sci_droits_exercices", "document_liens", "documents", "detentions", "lots", "biens", "persons",
         "memberships", "audit_log", "alerts"]) {
         await db.query(`delete from ${table} where organization_id=$1`, [org]);
       }

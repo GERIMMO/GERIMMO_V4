@@ -15,7 +15,6 @@ import {
 import { RefusFacture, ValidationFacture } from "./validation-facture";
 import { FormulaireReglement, RetraitReglement } from "./reglement-facture";
 import { EchecLecture } from "../documents/echec-lecture";
-import { baseEspace } from "@/lib/racine-espace";
 import { PartLocataireFacture } from "./part-locataire-facture";
 
 type MissionFacturee = {
@@ -51,8 +50,8 @@ const COULEUR_ETAT: Record<string, string> = {
 
 // `base` : « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27) ; la fiche
 // d'incident le transmet, avec l'imputation qui oriente le règlement (D23).
-export async function FacturesIncident({orgId,incidentId,imputation,suiviLocataire=false,base=baseEspace(orgId,false)}:{
-  orgId:string; incidentId:string; imputation?:string|null; suiviLocataire?:boolean; base?:string;
+export async function FacturesIncident({orgId,incidentId,imputation,suiviLocataire=false,base}:{
+  orgId:string; incidentId:string; imputation?:string|null; suiviLocataire?:boolean; base:string;
 }) {
   const supabase = await createClient();
   // D20 (ART-21) : le rendez-vous prévu et la date de fin se lisent à côté de la facture, pour que le gérant voie

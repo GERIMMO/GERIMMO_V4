@@ -139,7 +139,7 @@ describe("la fiche de l'incident : factures, règlements actifs et retirés, fac
       intervention_facture_reglements: table("intervention_facture_reglements", reglements),
       intervention_facture_parts_locataires: table("intervention_facture_parts_locataires", parts),
     });
-    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation, suiviLocataire: parts.length > 0 })) as never);
+    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation, suiviLocataire: parts.length > 0, base: `/agence/${ORG}` })) as never);
   }
   /** Le HTML de la section d'une facture (les sections se suivent, une par facture). */
   const section = (html: string, numero: string) => html.split("<section").find((s) => s.includes(`Facture ${numero}`)) ?? "";

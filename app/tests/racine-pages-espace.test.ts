@@ -148,11 +148,6 @@ const ECARTS_DU_CHOIX: Exception[] = [
     preuve: ["src/app/agence/[orgId]/incidents/volet-artisan.tsx", "<ConsultationOuverte\n          orgId={orgId}\n          base={base}"],
   },
   {
-    fichier: "src/app/agence/[orgId]/incidents/factures-incident.tsx", fonction: "FacturesIncident", forme: "paramètre base=baseEspace(orgId,false)", nombre: 1,
-    raison: "défaut de la propriété `base` (agence), que l'appelant fournit",
-    preuve: ["src/app/agence/[orgId]/incidents/pane-incident.tsx", "<FacturesIncident orgId={orgId} incidentId={incidentId} imputation={incident.imputation} base={base} />"],
-  },
-  {
     fichier: "src/app/agence/[orgId]/artisans/pane-artisan.tsx", fonction: "PaneArtisan", forme: "const base = baseEspace(orgId, bailleurDirect)", nombre: 1,
     raison: "propriété transmise par l'écran Artisans, dérivée du rôle lu par la garde (point 5)",
     preuve: ["src/app/agence/[orgId]/artisans/page.tsx", 'const bailleurDirect = role === "proprietaire_direct";'],
@@ -471,10 +466,19 @@ describe("chaque parent transmet le drapeau ou la racine, tels que la garde les 
 
   it("le balayage voit les composants concernés (garde-fou du test lui-même)", () => {
     const vus = [...composantsDuProfil.values()].flatMap((m) => [...m.keys()]);
-    for (const nom of ["VoletArtisan", "ListeAlertes", "FenetreLotProvider", "FormulaireLoyers", "FormulaireCatalogue", "ConsultationOuverte", "FacturesIncident", "BarreBasse"]) {
+    for (const nom of ["VoletArtisan", "ListeAlertes", "FenetreLotProvider", "FormulaireLoyers", "FormulaireCatalogue", "ConsultationOuverte", "BarreBasse"]) {
       expect(vus, nom).toContain(nom);
     }
     expect(rendus.filter((r) => r.attendues.length).length).toBeGreaterThan(20);
+  });
+
+  it("les deux fiches d’incident transmettent leur base authentifiée aux factures", () => {
+    const factures = rendus.filter(r => r.balise === "FacturesIncident");
+    expect(factures).toHaveLength(2);
+    for (const { el } of factures) {
+      const base = attribut(el, "base");
+      expect(base && transmissionAdmise("base", valeur(base))).toBe(true);
+    }
   });
 
   it("chaque rendu d'un composant à défaut « agence » lui transmet `estProprietaire` / `racine` / `bailleurDirect` / `base`", () => {

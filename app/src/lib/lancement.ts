@@ -44,6 +44,13 @@ export const MOTIF_LANCEMENT_GRATUIT =
 /** La courte mention des pages publiques et des espaces, à la place de « 2 mois d'essai ». */
 export const MENTION_LANCEMENT = "Gratuit pendant le lancement";
 
+/**
+ * La pastille de la console de supervision pour un espace « en essai » pendant le lancement (audit du 10/12, ECR-02,
+ * CON-15). La fin d'essai ne ferme rien pendant le lancement (table `lancement_gratuit`) : « Essai gratuit », « Essai
+ * terminé » et « fin d'essai sous 7 jours » décrivaient un état qui n'existe plus. Le statut en base reste `essai`.
+ */
+export const STATUT_LANCEMENT = "Lancement gratuit";
+
 /** La pastille des pages publiques (accueil, outils) : le lancement, ou l'essai une fois le lancement fini. */
 export function badgeOffre(lancement: boolean = LANCEMENT_GRATUIT): string {
   return lancement ? MENTION_LANCEMENT : badgeEssai();

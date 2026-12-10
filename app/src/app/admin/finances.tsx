@@ -12,6 +12,7 @@ import { presentationAbonnement } from "./presentation-abonnement";
 import base from "./repertoires.module.css";
 import styles from "./finances.module.css";
 import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT } from "@/lib/lancement";
 
 const money = (cents: number | null) => cents === null ? "—" : new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
 const normalise = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
@@ -38,14 +39,17 @@ export function FinanceDashboard({ accounts, today, unavailable, partial, budget
   const trialSoon = trials.filter(a => { const n = daysUntil(a.essai_fin ?? a.periode_fin, today); return n !== null && n >= 0 && n <= 7; }).length;
   const states = [
     { title: "Abonnements actifs", count: revenue.active, detail: "État confirmé par Stripe", filter: "actifs" as const, tone: "vert", icon: CreditCard },
-    { title: "Clients en essai", count: trials.length, detail: `${trialSoon} fin${trialSoon > 1 ? "s" : ""} d’essai sous 7 jours`, filter: "essais" as const, tone: "bleu", icon: CalendarDays },
+    // Lancement gratuit (audit du 10/12, ECR-02) : la fin d'essai ne ferme rien, la tuile ne l'annonce plus.
+    { title: LANCEMENT_GRATUIT ? "Clients du lancement gratuit" : "Clients en essai", count: trials.length, detail: LANCEMENT_GRATUIT ? "Sans date de fin pendant le lancement" : `${trialSoon} fin${trialSoon > 1 ? "s" : ""} d’essai sous 7 jours`, filter: "essais" as const, tone: "bleu", icon: CalendarDays },
     { title: "Paiements à suivre", count: accounts.filter(paymentIssue).length, detail: "En retard, impayés ou à finaliser", filter: "defaut" as const, tone: "rouge", icon: CircleAlert },
     { title: "Résiliations prévues", count: accounts.filter(scheduledCancellation).length, detail: "Accès conservé jusqu’à l’échéance", filter: "resiliations" as const, tone: "ambre", icon: BadgeEuro },
   ];
   const warnings = [
     { name: "Paiements à suivre", count: accounts.filter(paymentIssue).length, filter: "defaut" as const, tone: "rouge" },
-    { name: "Essais terminés", count: expiredTrials, filter: "essais_expires" as const, tone: "ambre" },
-    { name: "Fins d’essai sous 7 jours", count: trialSoon, filter: "essais_proches" as const, tone: "ambre" },
+    ...(LANCEMENT_GRATUIT ? [] : [
+      { name: "Essais terminés", count: expiredTrials, filter: "essais_expires" as const, tone: "ambre" },
+      { name: "Fins d’essai sous 7 jours", count: trialSoon, filter: "essais_proches" as const, tone: "ambre" },
+    ]),
     { name: "Synchronisations à vérifier", count: accounts.filter(syncIssue).length, filter: "synchro" as const, tone: "ambre" },
   ];
   const offers = [...new Set(accounts.filter(a => a.stripe_statut === "active").map(offerName))].map(name => ({ name, count: accounts.filter(a => a.stripe_statut === "active" && offerName(a) === name).length }));

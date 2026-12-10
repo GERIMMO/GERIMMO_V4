@@ -201,7 +201,9 @@ export function FormulaireRestitution({
           <dd className="font-medium">{eur(restitution.depot)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Impayés imputés</dt>
+          {/* Audit du 10/12 (FIN-08) : la somme couvre tous les termes jusqu'à la fin du bail, échus ou non à la date
+              du décompte ; « impayés » les présentait tous comme des retards. */}
+          <dt className="text-xs text-muted-foreground">Loyers et charges restant dus</dt>
           <dd className="font-medium">{eur(restitution.impayes)}</dd>
         </div>
         {tropPercu > 0 && (
@@ -256,7 +258,7 @@ export function FormulaireRestitution({
         <div className="space-y-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           <p>
             Les comptes ont bougé depuis cet arrêté : aujourd&apos;hui{" "}
-            <span className="font-medium">{eur(montantsReels.impayes)}</span> d&apos;impayés
+            <span className="font-medium">{eur(montantsReels.impayes)}</span> de loyers et charges restant dus
             {Number(montantsReels.trop_percu ?? 0) > 0 && (
               <> et <span className="font-medium">{eur(Number(montantsReels.trop_percu))}</span> de trop-perçu</>
             )}
@@ -905,7 +907,7 @@ function BoutonFinaliser({
             Solde arrêté :{" "}
             <span className="font-semibold">{eur(solde)}</span>{" "}
             {solde < 0 ? "de créance sur le locataire" : "à restituer au locataire"}, après
-            imputation de {eur(impayes)} d&apos;impayés arrêtés le{" "}
+            imputation de {eur(impayes)} de loyers et charges restant dus, arrêtés le{" "}
             {formaterDateHeure(arretesLe)}
             {nbRetenues > 0
               ? `, et ${nbRetenues} retenue${nbRetenues > 1 ? "s" : ""} pour dégradation.`

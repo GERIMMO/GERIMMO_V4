@@ -70,7 +70,8 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
             {/* « Supervision », le nom de la barre (24/09). Au téléphone, le
                 logo prend sa place et le bouton du menu le suit. */}
             <Link href="/admin/brief" className="admin-contexte max-[900px]:hidden">
-              <ShieldCheck size={18} aria-hidden="true" /> Espace superadmin
+              {/* Audit du 10/12 (ECR-14) : « superadmin » était un mot technique, lu par le dirigeant. */}
+              <ShieldCheck size={18} aria-hidden="true" /> Espace de supervision
             </Link>
             <div className="admin-bandeau-actions w-full max-[640px]:flex-nowrap!">
               <Link href="/admin/brief" className="hidden shrink-0 max-[900px]:flex" aria-label="Accueil de la supervision">

@@ -1219,7 +1219,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <CardHeader>
             <CardTitle className="text-base">Restitution du dépôt de garantie</CardTitle>
             <CardDescription>
-              Après la remise des clés : impayés imputés d&apos;abord, retenues avec
+              Après la remise des clés : loyers et charges restant dus d&apos;abord, retenues avec
               décote de vétusté justifiées, solde de tout compte dans le délai légal.
             </CardDescription>
           </CardHeader>

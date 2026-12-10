@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formaterDateHeureParis } from "@/lib/heure-paris";
+import { sansJargon } from "@/lib/erreurs";
 import { ETATS_EXPORT, MESSAGE_IDENTITE_EXPORT } from "@/lib/export-complet";
 import { lienArchiveEspace } from "@/lib/export-complet-serveur";
 import { baseEspace } from "@/lib/racine-espace";
@@ -70,7 +71,7 @@ export async function ArchiveComplete({ etat }: { etat?: string }) {
         const lien = x.statut === "pret" && x.expire_le
           ? lienArchiveEspace(route(x.organisation_id_export), { orgId: x.organisation_id_export, accountId: user.id, exportId: x.id, finConservation: x.expire_le }) : null;
         return <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-        <span>{noms.get(x.organisation_id_export) ?? "Espace"} · demandée le {formaterDateHeureParis(x.demande_le)} · {ETATS_EXPORT[x.statut] ?? x.statut}{x.statut === "pret" && x.expire_le ? ` jusqu’au ${formaterDateHeureParis(x.expire_le)}` : ""}{x.statut === "echec" && x.erreur ? ` : ${x.erreur}` : ""}{enPlan(x) ? " — toujours pas prête après un quart d’heure : cliquez de nouveau sur « Préparer l’archive complète », la préparation reprend." : ""}</span>
+        <span>{noms.get(x.organisation_id_export) ?? "Espace"} · demandée le {formaterDateHeureParis(x.demande_le)} · {ETATS_EXPORT[x.statut] ?? x.statut}{x.statut === "pret" && x.expire_le ? ` jusqu’au ${formaterDateHeureParis(x.expire_le)}` : ""}{x.statut === "echec" && x.erreur ? ` : ${sansJargon(x.erreur)}` : ""}{enPlan(x) ? " — toujours pas prête après un quart d’heure : cliquez de nouveau sur « Préparer l’archive complète », la préparation reprend." : ""}</span>
         {lien && <a className="lien-texte" href={lien}>Télécharger</a>}
       </li>; })}</ul>}
   </section>;

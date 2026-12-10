@@ -203,8 +203,8 @@ export async function assemblerDecompteRestitution(
         ["Dépôt de garantie reçu", eur(depot)],
         [
           soldesRegul.length > 0
-            ? "Impayés imputés (loyers, charges et solde de régularisation)"
-            : "Impayés imputés (loyers et charges)",
+            ? "Loyers, charges et solde de régularisation restant dus"
+            : "Loyers et charges restant dus",
           impayes > 0 ? `− ${eur(impayes)}` : eur(0),
         ],
         ...(tropPercu > 0

@@ -218,10 +218,12 @@ describe("page Compte : à qui s'adresse le locataire", () => {
     expect(html).not.toMatch(/(?<!ou )(?<!ou à )(votre|son) gestionnaire\b/);
   });
 
-  it("un compte qui n'est pas que locataire garde la phrase de l'adresse de connexion d'avant", async () => {
+  // Audit du 10/12 (ESP-14) : un propriétaire n'a pas de « gestionnaire » à qui demander son adresse de connexion.
+  it("un compte qui n'est pas que locataire est renvoyé vers l'assistance pour l'adresse de connexion", async () => {
     m.client = clientCompte([{ role: "proprietaire_direct", organization_id: ORG }], null);
     const html = await page();
-    expect(html).toContain("Demandez-la à votre gestionnaire, ou à l’assistance pour un compte propriétaire.");
+    expect(html).toContain("Pour la modifier, écrivez à l’assistance depuis Aide et retours.");
+    expect(html).not.toContain("Demandez-la à votre gestionnaire");
     expect(html).toContain("adressez-vous à son bailleur ou à son gestionnaire ;");
   });
 });

@@ -10,7 +10,7 @@ import { actionSansDonnees, ecranSansDonnees, ETATS_RETOUR, pageRetour, type Ret
 import { baseEspace, versRouteAgence } from "@/lib/racine-espace";
 import { FormulaireRetour, SoutenirIdee } from "./formulaire-retour";
 import { MarqueGerimmo } from "@/components/marque-gerimmo";
-import { MARQUE } from "@/lib/marque";
+import { MARQUE, nomActuel } from "@/lib/marque";
 // Couleur de la puce selon l'état (24/09) : toujours orange jusqu'ici, même
 // « Résolu ». Comme ailleurs : vert = terminé, gris = écarté, orange = en attente.
 const PUCE_ETAT:Record<string,string>={resolu:'puce-loue',retenue:'puce-loue',deja_couverte:'puce-loue',non_retenue:'puce-grise'};
@@ -58,8 +58,8 @@ export async function ContenuAssistance({searchParams, orgIdIntegre}:{searchPara
        <div className={styles.demandeEntete}><h3>{r.titre}</h3><span className={`puce ${PUCE_ETAT[r.etat]??'puce-prep'}`}>{ETATS_RETOUR[r.etat]}</span></div>
        <p className={styles.reference}><time dateTime={r.cree_le}>{formaterDateParis(r.cree_le)}</time> · Réf. {r.id.slice(0,8).toUpperCase()}</p><p className={styles.description}>{r.description}</p>
        {r.reexaminer_le&&<p className="mt-3 text-sm">Réexamen prévu le {new Date(r.reexaminer_le+'T12:00:00').toLocaleDateString('fr-FR')}.</p>}
-       {derniere&&<div className={styles.reponse}><p>{derniere.evenement==='creation'?'Suivi':`Réponse de ${MARQUE.nom}`} · <time dateTime={derniere.cree_le}>{formaterDateHeureParis(derniere.cree_le)}</time></p><p>{derniere.message}</p></div>}
-       {anterieures.length>0&&<details open={params.sel===r.id} className={styles.historique}><summary>Étapes précédentes ({anterieures.length})</summary><ol>{anterieures.map(t=><li key={t.id}><time>{formaterDateHeureParis(t.cree_le)}</time><p>{t.message}</p></li>)}</ol></details>}
+       {derniere&&<div className={styles.reponse}><p>{derniere.evenement==='creation'?'Suivi':`Réponse de ${MARQUE.nom}`} · <time dateTime={derniere.cree_le}>{formaterDateHeureParis(derniere.cree_le)}</time></p><p>{nomActuel(derniere.message)}</p></div>}
+       {anterieures.length>0&&<details open={params.sel===r.id} className={styles.historique}><summary>Étapes précédentes ({anterieures.length})</summary><ol>{anterieures.map(t=><li key={t.id}><time>{formaterDateHeureParis(t.cree_le)}</time><p>{nomActuel(t.message)}</p></li>)}</ol></details>}
        {r.nature==='idee'&&<SoutenirIdee id={r.id}/>}
       </article>;
      });

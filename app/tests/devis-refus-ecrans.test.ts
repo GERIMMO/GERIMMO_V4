@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const banc = vi.hoisted(() => ({ rpc: vi.fn(), notifier: vi.fn() }));
+const banc = vi.hoisted(() => ({ rpc: vi.fn(), notifier: vi.fn(), admis: false }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), useRouter: () => ({ push() {}, refresh() {} }), notFound: () => { throw new Error("notFound"); } }));
 vi.mock("@/lib/ged-acces", () => ({
@@ -21,6 +21,11 @@ vi.mock("@/lib/notifications", async (importOriginal) => {
   return { ...reel, notifierDevisRefuse: banc.notifier };
 });
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+// `banc.admis` simule une décision du dirigeant qui admettrait l'événement sur la liste du pilote.
+vi.mock("@/lib/perimetre-pilote", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("@/lib/perimetre-pilote")>();
+  return { ...reel, notificationRetenuePilote: (evenement: string) => !banc.admis && reel.notificationRetenuePilote(evenement) };
+});
 
 import { refuserDevis } from "@/app/actions/incidents";
 import { ConsultationOuverte } from "@/app/agence/[orgId]/incidents/volet-artisan";
@@ -51,6 +56,7 @@ describe("libellés des nouveaux états (aucun état en clair technique)", () =>
 describe("l'action « refuser le devis »", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    banc.admis = false;
     banc.rpc.mockResolvedValue({ data: true, error: null });
     banc.notifier.mockResolvedValue({ envoyee: true });
   });
@@ -76,7 +82,17 @@ describe("l'action « refuser le devis »", () => {
     expect(r.avertissement).toBeUndefined();
   });
 
-  it("un e-mail qui ne part pas ne défait pas le refus : le succès reste, avec un avertissement", async () => {
+  // Audit du 10/12 (INC-02) : pendant le lancement, `devis_refuse` n'est pas sur la liste du pilote ; l'e-mail est retenu.
+  // Le message dit la règle (l'artisan lit le motif dans son espace), sans avertissement de panne.
+  it("pendant le lancement, l'e-mail retenu par la liste du pilote est dit comme une règle, pas comme une panne", async () => {
+    banc.notifier.mockResolvedValue({ envoyee: false, motif: "echec_envoi" });
+    const r = await refuserDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
+    expect(r.succes).toMatch(/Devis refusé — l'artisan lira votre motif dans son espace \(pendant le lancement, ce message ne part pas par e-mail\)/);
+    expect(r.avertissement).toBeUndefined();
+  });
+
+  it("une fois l'e-mail admis, un e-mail qui ne part pas ne défait pas le refus : le succès reste, avec un avertissement", async () => {
+    banc.admis = true;
     banc.notifier.mockResolvedValue({ envoyee: false, motif: "echec_envoi" });
     const r = await refuserDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
     expect(r.succes).toMatch(/Devis refusé/);

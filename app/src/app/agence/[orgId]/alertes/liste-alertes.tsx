@@ -18,7 +18,7 @@ import {
   type Membre,
 } from "./modale-alerte";
 import { racineEspace } from "@/lib/racine-espace";
-import { MARQUE } from "@/lib/marque";
+import { MARQUE, nomActuel } from "@/lib/marque";
 
 export type { AlerteRang } from "./modale-alerte";
 
@@ -193,7 +193,7 @@ export function ListeAlertes({
     // s'affiche que s'il apprend quelque chose (24/09).
     const libelle =
       typeof a.details?.libelle === "string" && !a.titre.includes(a.details.libelle)
-        ? a.details.libelle
+        ? nomActuel(a.details.libelle) // texte écrit par la base, parfois avant Thira (audit du 10/12, ESP-07)
         : null;
     return (
       <div

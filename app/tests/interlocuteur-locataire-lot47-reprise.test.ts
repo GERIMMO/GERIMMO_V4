@@ -170,9 +170,13 @@ describe("page Compte : le compte qui est aussi locataire, et le locataire d'age
     expect(html).not.toMatch(/(?<!ou )(?<!ou à )(votre|son) gestionnaire\b/);
   });
 
-  it("un compte sans adhésion de locataire garde la phrase d'avant", async () => {
+  // Audit du 10/12 (ESP-14) : un gérant ou un propriétaire n'a pas de « gestionnaire » à qui demander son adresse.
+  it("un compte sans adhésion de locataire est renvoyé vers l'assistance, sans « gestionnaire »", async () => {
     m.client = client({ tables: { memberships: [sonEspace] } });
-    expect(await page()).toContain("Demandez-la à votre gestionnaire, ou à l’assistance pour un compte propriétaire.");
+    const html = await page();
+    expect(html).toContain("Pour la modifier, écrivez à l’assistance depuis Aide et retours.");
+    expect(html).not.toContain("Demandez-la à votre gestionnaire");
+    expect(html).toContain("Connexion la plus récente (cet appareil compris)");
   });
 
   it("locataire d'une agence au bail encore en brouillon : « votre gestionnaire », depuis « Mon gestionnaire »", async () => {

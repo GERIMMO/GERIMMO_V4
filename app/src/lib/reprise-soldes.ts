@@ -20,6 +20,15 @@ export const TYPES_SOLDE = [
   ["fonds_mandant", "Fonds détenus pour un propriétaire"],
 ] as const;
 
+/**
+ * Le nom court d'un type de solde, pour le tableau du résultat de l'import (audit du 10/12, ESP-12 : la colonne « Nature »
+ * montrait le code brut, « depot_garantie »). Repli sur le code s'il est inconnu, pour ne rien cacher.
+ */
+export function libelleTypeSolde(code: string): string {
+  const libelle = TYPES_SOLDE.find(([c]) => c === code)?.[1];
+  return libelle ? libelle.split(" : ")[0] : code;
+}
+
 export const COLONNES = [
   ["type", "Type (depot_garantie / solde_locataire / provision_charges / fonds_mandant)", true],
   ["montant", "Montant (€)", true],

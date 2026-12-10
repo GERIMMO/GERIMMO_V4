@@ -33,6 +33,7 @@ import { LancerMission } from "./lancer-mission";
 import { ArchiveConditions, type AcceptationsSansArchive } from "./archive-conditions";
 import { jourDeParis, listerVersionsArchivees } from "@/lib/conditions-versions";
 import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT } from "@/lib/lancement";
 
 // Le nom de l'entrée de menu (audit 25/09, C8).
 export const metadata = { title: "Santé et connexions" };
@@ -408,7 +409,7 @@ export default async function PageSante() {
         <div className="entete-carte mb-3">
 
           <span className="mono-discret">
-            {adoption ? `${adoption.vivantes} organisation${adoption.vivantes > 1 ? "s" : ""} active${adoption.vivantes > 1 ? "s" : ""} ou en essai` : "—"}
+            {adoption ? `${adoption.vivantes} organisation${adoption.vivantes > 1 ? "s" : ""} active${adoption.vivantes > 1 ? "s" : ""} ${LANCEMENT_GRATUIT ? "ou du lancement gratuit" : "ou en essai"}` : "—"}
           </span>
         </div>
         {adoption === null ? (

@@ -223,7 +223,7 @@ export async function changerEtatMandat(
 }
 
 // Confier le mandat à un agent titulaire (RM-18.1.3/18.1.4) — vide : suivi
-// par toute l'agence. La réaffectation est libre pour un gérant ; la
+// par l'administrateur seul (aucun agent ne le voit en base). La réaffectation est libre pour un gérant ; la
 // suppléance temporaire (RM-18.1.6/7) viendra avec sa propre mécanique.
 export async function changerTitulaireMandat(
   orgId: string,
@@ -246,7 +246,7 @@ export async function changerTitulaireMandat(
   revalidatePath(`/agence/${orgId}/personnes/${personId}`);
   revalidatePath(`/agence/${orgId}`);
   revalidatePath(`/agence/${orgId}/parc`);
-  return { succes: brut ? "Mandat confié." : "Mandat suivi par toute l'agence." };
+  return { succes: brut ? "Mandat confié." : "Mandat suivi par l'administrateur : aucun agent ne le voit." };
 }
 
 function dateMandatValide(value:string):boolean {

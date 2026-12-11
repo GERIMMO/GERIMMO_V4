@@ -246,6 +246,9 @@ export default async function PageSante() {
                         cronPose ? <LancerMission mission={t.nom} /> : <span className="text-sm text-[var(--encre)]">Le lancement manuel sera disponible une fois le service relié. Consultez les connexions ci-dessus.</span>
                       ) : t.nom === "sauvegarde" ? (
                         <><a href="https://github.com/GERIMMO/GERIMMO_V4/actions/workflows/sauvegarde.yml" target="_blank" rel="noreferrer" className="lien-discret">Relancer la sauvegarde →<span className="sr-only"> (nouvel onglet)</span></a>{" "}<span className="text-xs text-muted-foreground">Chez GitHub, bouton <code>Run workflow</code>.</span></>
+                      ) : t.nom === "factures" ? (
+                        // Audit du 10/12 (CON-08) : elle repasse seule chaque minute ; son journal dit quelle étape a échoué.
+                        <Link href="/admin/journaux?type=tache_factures" className="lien-discret">Lire ses derniers passages dans les journaux →</Link>
                       ) : (
                         <Link href="/admin/autonomie?vue=dossiers" className="lien-discret">Actualiser les prochaines étapes dans « Activité et dossiers » →</Link>
                       )}

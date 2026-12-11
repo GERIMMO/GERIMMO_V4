@@ -1,8 +1,11 @@
 // Copie pour les scripts Node. Le test d'adresse du site la compare à src/lib/site.ts.
 export const ORIGINE_PRODUCTION_HISTORIQUE = "https://www.gerimmo.app";
+// Adresse définitive (ORIGINE_DEFINITIVE_SITE dans src/lib/site.ts) : valeur par défaut des scripts de surveillance
+// et de publication (audit du 10/12, CON-10). L’ancienne adresse reste admise pendant la transition.
+export const ORIGINE_DEFINITIVE_SITE = "https://www.thirahome.fr";
 export const ORIGINES_PRODUCTION_ADMISES = Object.freeze([
   ORIGINE_PRODUCTION_HISTORIQUE,
-  "https://www.thirahome.fr",
+  ORIGINE_DEFINITIVE_SITE,
 ]);
 
 /** @param {string | null | undefined} origine */

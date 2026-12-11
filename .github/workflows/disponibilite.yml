@@ -26,7 +26,7 @@ jobs:
       - name: Vérifier le site et sa connexion à la base, sans session
         env:
           GERIMMO_BILAN_DISPONIBILITE: ${{ runner.temp }}/disponibilite.json
-          GERIMMO_PRODUCTION_ORIGIN: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.gerimmo.app' }}
+          GERIMMO_PRODUCTION_ORIGIN: ${{ vars.GERIMMO_PRODUCTION_ORIGIN || 'https://www.thirahome.fr' }}
         run: node app/scripts/surveillance/disponibilite.mjs
       - name: Conserver le bilan sans données personnelles
         if: always()

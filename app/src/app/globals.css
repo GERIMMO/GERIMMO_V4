@@ -1789,6 +1789,8 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
   font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; background:var(--marque); color:var(--sur-marque);
 }
 .agenda-jour.actif .agenda-jour-compte { background:var(--sur-marque); color:var(--marque); }
+/* Audit du 10/12 (ADM-04) : le repère des échéances (agenda-proprietaire.module.css) dans la case pleine du jour ouvert. */
+.agenda-jour.actif [data-echeances-jour] { color:var(--sur-marque); }
 @media (max-width:640px) {
   .agenda-calendrier { gap:4px; }
   .agenda-jour { min-height:48px; padding:5px 6px; border-radius:9px; }

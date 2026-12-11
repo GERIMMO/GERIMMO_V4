@@ -274,8 +274,9 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
               masqué parce que la base refusait la création : un bien tout neuf
               n'est sous aucun mandat, donc hors du portefeuille de tout le
               monde, et la relecture qui suit l'insertion échouait. C'était la
-              règle qui était fausse, pas le geste — ce que personne ne gère
-              appartient à l'agence. */}
+              règle qui était fausse, pas le geste : un lot sans mandat reste
+              dans le portefeuille de l'agent qui l'a créé (pas de ses collègues),
+              jusqu'à ce qu'un mandat le confie (audit du 10/12, ESP-18). */}
           {biensVisibles.length > 0 && (
             <>
               {/* « Reprendre un parc » N'EST PAS OFFERT À UN AGENT : la page

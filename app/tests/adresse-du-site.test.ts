@@ -116,6 +116,7 @@ describe("les deux origines publiques admises pendant la transition", () => {
     expect(ORIGINES_PRODUCTION_ADMISES).toEqual(["https://www.gerimmo.app", "https://www.thirahome.fr"]);
     expect(scripts.ORIGINES_PRODUCTION_ADMISES).toEqual(ORIGINES_PRODUCTION_ADMISES);
     expect(scripts.ORIGINE_PRODUCTION_HISTORIQUE).toBe(ORIGINE_PRODUCTION_HISTORIQUE);
+    expect(scripts.ORIGINE_DEFINITIVE_SITE).toBe(ORIGINE_DEFINITIVE_SITE);
   });
 
   it.each(["https://www.gerimmo.app", "https://www.thirahome.fr"])("préserve les liens configurés et les paiements sur %s", origine => {

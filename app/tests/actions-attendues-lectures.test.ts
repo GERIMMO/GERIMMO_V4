@@ -53,7 +53,7 @@ describe("Actions attendues : ne rien déduire d'une lecture défaillante", () =
   it("garde le retour tableau historique et une lecture détaillée sans erreur quand tout est vérifié", async () => {
     const { db } = client(base());
     expect(await actionsAttendues(db, "org")).toEqual([]);
-    expect(await lireActionsAttendues(db, "org")).toEqual({ actions: [], erreurs: { baux: false, edls: false, appels: false, encaissements: false, diagnostics: false, pieces: false, revisions: false } });
+    expect(await lireActionsAttendues(db, "org")).toEqual({ actions: [], erreurs: { baux: false, edls: false, appels: false, encaissements: false, diagnostics: false, pieces: false, revisions: false, assurances: false } });
   });
 
   it.each([
@@ -267,7 +267,7 @@ describe("Actions attendues : bail repris en cours (décisions 2B et 3A du 22/11
 
   it("la lecture des baux demande la date de bascule, celle des diagnostics la classe du DPE", () => {
     const source = readFileSync("src/lib/actions-attendues.ts", "utf8");
-    expect(source).toContain('"id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, lot:lots(');
+    expect(source).toContain('"id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, locataire_principal, lot:lots(');
     expect(source).toContain('.select("id,type,lot_id,bien_id,date_realisation,date_expiration,classe_dpe", { count: "exact" })');
   });
 });
@@ -515,5 +515,73 @@ describe("Actions attendues : rappel de la révision annuelle du loyer (P1-13)",
     expect(formulaire).toContain('<div id="revision-loyer" className="scroll-mt-24');
     const { JOURS_RAPPEL_REVISION } = await import("@/lib/actions-attendues");
     expect(JOURS_RAPPEL_REVISION).toBe(60);
+  });
+});
+
+describe("Actions attendues : attestation d'assurance du locataire absente (audit Thira du 10/12, ADM-05)", () => {
+  const avecLocataire = () => {
+    const tables = base();
+    tables.baux[0].locataire_principal = "locataire";
+    tables.bail_personnes = []; tables.document_liens = [];
+    return tables;
+  };
+  const attestation = (id: string, personne: string, champs: Record<string, unknown> = {}) =>
+    ligne({ id, entite: "personne", entite_id: personne, document: { type: "attestation_assurance", purged_at: null, ...champs } });
+
+  it("un bail en cours sans attestation : un rappel non critique, qui mène à la fiche du locataire", async () => {
+    const resultat = await lireActionsAttendues(client(avecLocataire()).db, "org", { racine: "/espace" });
+    expect(cles(resultat)).toEqual(["assurance-bail"]);
+    expect(resultat.actions[0]).toMatchObject({
+      titre: "Attestation d’assurance du locataire absente — Logement",
+      detail: "Aucune attestation n’est classée pour le locataire : à lui demander, puis à classer sur sa fiche",
+      href: "/espace/org/personnes/locataire#pieces",
+      critique: false,
+    });
+    expect(resultat.erreurs.assurances).toBe(false);
+  });
+
+  it("l'attestation du locataire principal efface le rappel ; une pièce purgée ou d'un autre type ne compte pas", async () => {
+    const tables = avecLocataire();
+    tables.document_liens = [attestation("lien", "locataire")];
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual([]);
+    tables.document_liens = [attestation("purgee", "locataire", { purged_at: "2026-10-01T00:00:00Z" }), attestation("autre", "locataire", { type: "piece_identite" })];
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual(["assurance-bail"]);
+  });
+
+  it("colocation : l'attestation d'un colocataire présent suffit, celle d'un colocataire parti ou d'un garant non", async () => {
+    const tables = avecLocataire();
+    tables.document_liens = [attestation("lien-parti", "parti"), attestation("lien-garant", "garant")];
+    tables.bail_personnes = [
+      ligne({ id: "bp-parti", bail_id: "bail", person_id: "parti", role: "colocataire", date_depart: "2026-09-30" }),
+      ligne({ id: "bp-garant", bail_id: "bail", person_id: "garant", role: "garant", date_depart: null }),
+    ];
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual(["assurance-bail"]);
+    tables.bail_personnes.push(ligne({ id: "bp-present", bail_id: "bail", person_id: "present", role: "colocataire", date_depart: null }));
+    tables.document_liens.push(attestation("lien-present", "present"));
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual([]);
+  });
+
+  it("en préavis aussi ; pas sur un bail clôturé, ni sans locataire principal connu", async () => {
+    const tables = avecLocataire();
+    tables.baux[0].etat = "preavis";
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual(["assurance-bail"]);
+    tables.baux[0].etat = "termine";
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual([]);
+    tables.baux[0].etat = "actif"; tables.baux[0].locataire_principal = null;
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual([]);
+  });
+
+  it.each(["bail_personnes", "document_liens"] as const)("une lecture en échec (%s) ne fabrique pas d'absence", async table => {
+    const resultat = await lireActionsAttendues(client(avecLocataire(), { [table]: "erreur" }).db, "org");
+    expect(resultat.erreurs.assurances).toBe(true);
+    expect(cles(resultat)).toEqual([]);
+  });
+
+  it("rangé après la conformité, avant la révision et les pièces ; sur la fiche du bail, sans répéter le logement", async () => {
+    const tables = avecLocataire(); tables.diagnostics[0].classe_dpe = "G";
+    tables.documents_a_renouveler = [ligne({ id: "piece", titre: "Attestation", expire_le: "2026-10-01" })];
+    expect(cles(await lireActionsAttendues(client(tables).db, "org"))).toEqual(["dpe-g-lot", "assurance-bail", "piece-piece"]);
+    const fiche = await lireActionsAttendues(client(tables).db, "org", { bailId: "bail" });
+    expect(fiche.actions.map(a => a.titre)).toEqual(["DPE classé G", "Attestation d’assurance du locataire absente"]);
   });
 });

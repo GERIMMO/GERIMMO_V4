@@ -29,6 +29,9 @@ const m = vi.hoisted(() => ({
   verrouEnPanne: false,
 }));
 vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => ({ rpc: m.rpc }) }));
+// Audit du 10/12 (CON-05) : pendant le lancement gratuit, la passe ne prépare aucune échéance ni aucun avis de
+// reconduction (tests/cron-abonnements-route.test.ts). Ces cas décrivent la passe HORS lancement.
+vi.mock("@/lib/lancement", async (importer) => ({ ...(await importer<typeof import("@/lib/lancement")>()), LANCEMENT_GRATUIT: false }));
 vi.mock("@/lib/relances-paiement", () => ({ envoyerRelancesDues: async () => ({ envoyees: 0, sans_adresse: [], echecs: [] }) }));
 vi.mock("@/lib/tache", () => ({ consignerTache: vi.fn() }));
 vi.mock("@/lib/avis-abonnement", () => ({

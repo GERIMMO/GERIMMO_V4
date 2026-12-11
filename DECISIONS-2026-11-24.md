@@ -550,3 +550,39 @@ mot pour mot :
   mot : « Oui », en réponse à « Voulez-vous que je commence par réparer le contrôle quotidien ? ». Correction sur une
   branche à part, avec sa PR ; pas de fusion sans « Fusionne ». Le contrôle ne touche ni le site en ligne ni la base de
   production : il travaille sur une base jetable, dans GitHub.
+- **Surveillance de la PR #433 (contrôle quotidien à J+60), 10/12 vers 21 h 26 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui », en réponse à « Voulez-vous que je surveille la demande de fusion n° 433 et que je corrige seul les
+  erreurs du contrôle automatique, s'il y en a ? ».
+- **Fusion de la PR #433, 10/12 vers 21 h 59 (heure de Paris)**, texte reçu mot pour mot : « Fusionne lorsqu'il sera
+  vert ». Lu par Claude comme un accord de fusion donné d'avance, valable pour la seule PR #433 et seulement une fois sa
+  CI verte sur la tête vérifiée. CI verte à 22 h 02 ; PR #433 fusionnée par squash sur `d1683a40` : `main` `1e1395d5`.
+  Pas de mise en ligne : seuls un contrôle de GitHub et des registres changeaient.
+- **Lot 3 de l'audit (règles et garde-fous), 10/12 vers 22 h 25 (heure de Paris)**, texte reçu mot pour mot : « Oui »,
+  en réponse à « Voulez-vous que je commence le paquet des règles et garde-fous maintenant ? ». Constats du lot :
+  ADM-01, 03 à 07, 12, 16, 18, 21 ; INC-01, 04, 08, 13 ; FIN-03, 06, 09 ; CON-02, 03, 05, 08, 10 ; ESP-18. Sans
+  nouvelle fonctionnalité ; une PR, sans fusion sans « Fusionne » ni mise en ligne sans « Publie ». Toute retouche de
+  la base passe par une migration additive et le circuit habituel (sauvegarde, simulation, application).
+- **Lot 3 : découpage et décisions prudentes de Claude, 10/12 au soir (heure de Paris)**, sans nouveau message du
+  dirigeant. Le lot est coupé en deux PR. La première (3a) ne touche que le code de l'application : CON-02, 05, 08,
+  10 ; ADM-03, 04, 05, 16, 18 (sa partie écran et geste), 21 ; ESP-18 ; INC-08 ; FIN-03. La seconde (3b), plus tard, porte
+  les constats qui demandent une migration (ADM-01, 06, 07, 12, la garde SQL d'ADM-18 ; INC-01, 04, 13 ; CON-03 ; FIN-06).
+  **FIN-09 (appeler le loyer dès l'activation) est écarté de 3a** : la base refuse de remettre en brouillon un bail dont
+  un loyer est appelé (`devalider_bail`), l'appel immédiat supprimerait donc le bouton « Corriger » d'un bail tout juste
+  activé. Le dirigeant choisira entre l'appel immédiat et la correction possible jusqu'au premier appel.
+  **CON-05** : pendant le lancement gratuit, la passe de nuit des abonnements saute les relances d'impayé,
+  l'alignement des quantités chez Stripe, la préparation des échéances et l'avis de reconduction ; elle garde ce qui
+  rend de l'argent ou constate ce que Stripe a déjà fait (fins pour impayé, rétractations, avoirs, reprise des
+  événements, contrôles).
+- **Surveillance de la PR #435 (lot 3a), 10/12 vers 23 h 12 (heure de Paris)**, texte reçu mot pour mot : « Oui », en
+  réponse à « Voulez-vous que je surveille la PR n° 435 et que je corrige seul les erreurs du contrôle automatique,
+  s'il y en a ? ».
+- **Fusion et publication du lot 3a, 10/12 vers 23 h 23 (heure de Paris)**, texte reçu mot pour mot : « Par la suite,
+  fusionne et publie ». Lu par Claude comme un accord donné d'avance, valable pour la seule PR #435 : fusion par squash
+  une fois sa CI verte sur la tête vérifiée, puis publication contrôlée de `main` (aucune migration dans ce lot).
+  L'approbation du déploiement en production reste au dirigeant, depuis son compte GitHub ; Claude ne l'approuve
+  jamais lui-même.
+- **CI de la PR #435, 10/12 vers 23 h 55 (heure de Paris)** : un seul échec, réel, l'essai d'accessibilité (axe,
+  règle `label-content-name-mismatch`) sur l'agenda de l'agence. Les cases du calendrier portaient une étiquette
+  (aria-label) qui ne reprenait pas le texte affiché depuis l'ajout du repère « 2 éch. ». Corrigé : le nom du jour
+  devient un texte réservé aux lecteurs d'écran, le nom lu ne change pas. Le calendrier du propriétaire a le même
+  défaut, plus ancien, que l'essai d'accessibilité n'examine pas : noté pour plus tard, hors de cette PR.

@@ -5,6 +5,7 @@ vi.mock('@/lib/email',()=>({envoyerEmail:m.envoi}));
 vi.mock('@/lib/controle-effets',async(importOriginal)=>({...await importOriginal<typeof import('@/lib/controle-effets')>(),verifierAvantEffet:m.controle}));
 import { envoyerRelancesReportsRdv } from '@/lib/relances-reports-rdv';
 import { ArretSupervision } from '@/lib/controle-effets';
+import { MESSAGE_PILOTE } from '@/lib/perimetre-pilote';
 const ligne={demande_id:'d1',reservation_id:'reservation-1',intervention_id:'i1',organization_id:'o1',adresse:'artisan@example.invalid',expire_le:'2099-10-18T10:00:00Z',rdv_debut:'2099-10-20T08:00:00Z',rdv_fin:null};
 function client(){let reserve=false; const rpc=vi.fn(async(nom:string)=>{if(nom==='reports_rdv_a_relancer')return{data:[ligne],error:null};if(nom==='reserver_relance_report_rdv'){if(reserve)return{data:null,error:null};reserve=true;return{data:ligne,error:null};}if(nom==='liberer_relance_report_rdv'){reserve=false;return{data:true,error:null};}return{data:null,error:null};});return{db:{rpc} as unknown as SupabaseClient,rpc};}
 beforeEach(()=>{vi.resetAllMocks();m.envoi.mockResolvedValue({id:'envoi'});m.controle.mockResolvedValue(undefined);});
@@ -85,6 +86,24 @@ describe('Q37 — la relance du report suit son interrupteur',()=>{
   expect(m.envoi.mock.calls[0][0]).toMatchObject({contexteMetier:{type:'relance_report_rdv',id:'d1'},to:'artisan@example.invalid',cleIdempotence:'rdv-report:relance:d1',organisation:{id:'o1'}});
   // Rien d'autre que le type et la demande : la réservation change d'une passe à l'autre, elle n'entre pas dans la preuve.
   expect(Object.keys(m.envoi.mock.calls[0][0].contexteMetier).sort()).toEqual(['id','type']);
+ });
+ // Audit du 10/12 (CON-02) : interrupteur fermé, la liste du pilote retient la relance à dessein ; elle était comptée en
+ // échec. Elle est maintenant « suspendue », réservation rendue comme avant. Toute autre réponse reste un échec.
+ it('interrupteur fermé et relance suspendue par la liste du pilote : comptée « suspendue », pas en échec, réservation rendue',async()=>{
+  const {db,rpc}=avecInterrupteur({data:false,error:null});
+  m.envoi.mockResolvedValue({erreur:MESSAGE_PILOTE,interventionRequise:true});
+  expect(await envoyerRelancesReportsRdv(db)).toMatchObject({envoyees:0,echecs:0,suspendus:1});
+  expect(rpc).toHaveBeenCalledWith('liberer_relance_report_rdv',{p_demande:'d1',p_reservation:'reservation-1'});
+  expect(rpc).not.toHaveBeenCalledWith('noter_relance_report_rdv',expect.anything());
+ });
+ it.each([
+  ['interrupteur fermé, journal de la suspension indisponible',{data:false,error:null},{erreur:'Envoi suspendu ; journal indisponible. Intervention humaine nécessaire.',interventionRequise:true}],
+  ['interrupteur fermé, vraie erreur du service d’e-mail',{data:false,error:null},{erreur:'Le service d’e-mail a refusé l’envoi.'}],
+  ['interrupteur OUVERT mais relance suspendue quand même',{data:true,error:null},{erreur:MESSAGE_PILOTE,interventionRequise:true}],
+ ])('%s : toujours un échec',async(_libelle,interrupteur,reponse)=>{
+  const {db}=avecInterrupteur(interrupteur);
+  m.envoi.mockResolvedValue(reponse);
+  expect(await envoyerRelancesReportsRdv(db)).toMatchObject({envoyees:0,echecs:1,suspendus:0});
  });
  it('aucune demande à relancer : l’interrupteur n’est même pas lu',async()=>{
   const rpc=vi.fn(async()=>({data:[],error:null}));

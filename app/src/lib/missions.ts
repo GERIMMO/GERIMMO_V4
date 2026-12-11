@@ -42,7 +42,10 @@ export const TACHES_SUIVIES={
  // La sauvegarde (chantier GitHub, 25/09 ; quotidienne depuis le 27/09, RPO 24 h)
  // consigne son passage comme les autres.
  sauvegarde:{nom:'Sauvegarde quotidienne',equipe:'conformite'},
-} as Record<Mission|'orchestrateur'|'sauvegarde',{nom:string;equipe:Equipe}>;
+ // Audit du 10/12 (CON-08) : la tâche de chaque minute (/api/cron/factures, vercel.json « * * * * * ») consigne
+ // `tache_factures` (échecs, et un battement par heure). Ce n'est pas une mission : ni passage, ni « Lancer maintenant ».
+ factures:{nom:'Factures de fourniture et reprise des e-mails',equipe:'finance'},
+} as Record<Mission|'orchestrateur'|'sauvegarde'|'factures',{nom:string;equipe:Equipe}>;
 export type TacheSuivie=keyof typeof TACHES_SUIVIES;
 export function estTacheSuivie(cle:string):cle is TacheSuivie{return Object.hasOwn(TACHES_SUIVIES,cle);}
 /** Le nom d'une tâche du journal, ou un repli honnête. */
@@ -52,7 +55,9 @@ export function equipeDeLaTache(cle:string):Equipe|null{return estTacheSuivie(cl
 export function missionsDeLEquipe(equipe:Equipe):Mission[]{return (Object.keys(MISSIONS) as Mission[]).filter(m=>MISSIONS[m].equipe===equipe);}
 // Ce que le passage garde de sa réponse : des comptes et des drapeaux, jamais un
 // texte (un message d'erreur peut porter une adresse ou un secret).
-const COMPTES=['envoyees','envoyes','rappeles','traites','preparees','publiees','rapports_prepares','etudiees','rejetees','dossiers','stripe_repris','stripe_controles','stripe_inventories','stripe_non_suivis','stripe_echecs','stripe_ecarts','ignores','echecs','echecs_envoi','avoirs_en_echec'] as const;
+// Audit du 10/12 (CON-02) : `suspendus` (envois retenus à dessein, interrupteur fermé) est gardé pour être lu, mais
+// n'entre PAS dans la condition d'échec ci-dessous : un choix du superviseur n'est pas une panne.
+const COMPTES=['envoyees','envoyes','rappeles','traites','preparees','publiees','rapports_prepares','etudiees','rejetees','dossiers','stripe_repris','stripe_controles','stripe_inventories','stripe_non_suivis','stripe_echecs','stripe_ecarts','ignores','echecs','echecs_envoi','avoirs_en_echec','suspendus'] as const;
 const DRAPEAUX=['erreur','erreurFacebook','orchestration_erreur','preparation_erreur','stripe_incomplet'] as const;
 /** Le journal n’accepte aucun contenu d’e-mail, secret ou détail de dossier. */
 export function bilanMission(b:unknown,status:number){
@@ -61,6 +66,9 @@ export function bilanMission(b:unknown,status:number){
  for(const k of COMPTES){const v=x[k];if(typeof v==='number'&&Number.isSafeInteger(v)&&v>=0)bilan[k]=v;else if(Array.isArray(v))bilan[k]=v.length;}
  for(const k of DRAPEAUX){if(x[k])bilan[k]=true;}
  if(x.non_configuree===true)bilan.non_configuree=true;
+ // Audit du 10/12 (CON-05) : les étapes payantes d'« Abonnements » suspendues pendant le lancement gratuit. Gardé pour
+ // être lu (Santé, Équipes), jamais compté comme un échec.
+ if(x.suspendue_lancement===true)bilan.suspendue_lancement=true;
  const mauvais=DRAPEAUX.some(k=>bilan[k]===true)||['echecs','echecs_envoi','avoirs_en_echec','stripe_echecs','stripe_ecarts'].some(k=>typeof bilan[k]==='number'&&bilan[k]>0);
  const compte=['envoyees','envoyes','rappeles','traites','preparees','publiees','rapports_prepares'].reduce((n,k)=>n+(typeof bilan[k]==='number'&&bilan[k]>0?bilan[k]:0),0);
  return {ok:status>=200&&status<300&&!mauvais,compte:Math.min(compte,2147483647),bilan};

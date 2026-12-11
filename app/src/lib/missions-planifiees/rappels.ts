@@ -39,6 +39,7 @@ import { ArretSupervision, verifierAvantEffet } from "@/lib/controle-effets";
 
 import { cleRappelRendezVous } from "@/lib/cles-idempotence-courriels";
 import { envoyerEmail } from "@/lib/email";
+import { suspensionPilote } from "@/lib/perimetre-pilote";
 import { envoyerRappelsGestes, type BilanRappelsGestes } from "@/lib/notifications";
 import { corpsRappel, sujetRappel } from "@/lib/rappel-email";
 import { envoyerRelancesReportsRdv } from "@/lib/relances-reports-rdv";
@@ -177,7 +178,7 @@ export async function traiterRappels(request: Request) {
   const demandesExpirees = await expirerDemandesRdv(supabase);
   const reports = await envoyerRelancesReportsRdv(supabase, { echeanceMs }).catch(e => {
     if (e instanceof ArretSupervision) throw e;
-    return { envoyees:0, echecs:1, incertaines:0, ignorees:0, non_notees:0 };
+    return { envoyees:0, echecs:1, incertaines:0, ignorees:0, non_notees:0, suspendus:0 };
   });
 
   const { data, error } = await supabase.rpc("rendez_vous_a_rappeler", { p_limite: 200 });
@@ -199,7 +200,7 @@ export async function traiterRappels(request: Request) {
     // cœur que la ronde du matin attend à cette heure-là.
     const invitations = await relancerInvitations(supabase, echeanceMs);
     const alertes_conservation = await alerterConservation(supabase, echeanceMs);
-    const bilan = { releves_compteurs, rappels_charges_echec: Boolean(!rappelsCharges || rappelsCharges.error), rappeles: 0, echecs: 0, gestes, demandes_rdv_expirees: demandesExpirees, reports_rdv_relances: reports, invitations, alertes_conservation };
+    const bilan = { releves_compteurs, rappels_charges_echec: Boolean(!rappelsCharges || rappelsCharges.error), rappeles: 0, echecs: 0, suspendus: 0, gestes, demandes_rdv_expirees: demandesExpirees, reports_rdv_relances: reports, invitations, alertes_conservation };
     await consignerTache(supabase, "rappels", bilan);
     return Response.json(bilan);
   }
@@ -210,6 +211,11 @@ export async function traiterRappels(request: Request) {
   const rappelsOuverts = await envoiAutomatiqueOuvert(supabase, "rappel_rendez_vous");
   let rappeles = 0;
   const echecs: string[] = [];
+  // Audit du 10/12 (CON-02) : interrupteur fermé, chaque rappel est retenu par la liste du pilote, à dessein. Compté
+  // à part (`suspendus`), il ne fait plus passer la mission « en échec » chaque matin. Seule la réponse exacte de la
+  // suspension compte ainsi, et seulement interrupteur fermé : journal indisponible, état incertain ou vraie erreur
+  // restent des échecs (lib/perimetre-pilote.ts, `suspensionPilote`).
+  let suspendus = 0;
   for (const l of lignes) {
     if (Date.now() >= echeanceMs) break;
     const rappel = {
@@ -250,6 +256,10 @@ export async function traiterRappels(request: Request) {
       html: corpsRappel(rappel),
     });
     if (delaiDepasse) break;
+    if (!rappelsOuverts && suspensionPilote(envoi)) {
+      suspendus += 1;
+      continue;
+    }
     if (envoi.erreur) {
       echecs.push(envoi.erreur);
       continue;
@@ -279,7 +289,7 @@ export async function traiterRappels(request: Request) {
   }
   const invitations = await relancerInvitations(supabase, echeanceMs);
   const alertes_conservation = await alerterConservation(supabase, echeanceMs);
-  const bilan = { releves_compteurs, rappels_charges_echec: Boolean(!rappelsCharges || rappelsCharges.error), rappeles, echecs: echecs.length, gestes, demandes_rdv_expirees: demandesExpirees, reports_rdv_relances: reports, invitations, alertes_conservation };
+  const bilan = { releves_compteurs, rappels_charges_echec: Boolean(!rappelsCharges || rappelsCharges.error), rappeles, echecs: echecs.length, suspendus, gestes, demandes_rdv_expirees: demandesExpirees, reports_rdv_relances: reports, invitations, alertes_conservation };
   await consignerTache(supabase, "rappels", bilan);
   return Response.json(bilan);
 }

@@ -838,3 +838,17 @@ La première passe de recette a relu de nouveau tous les documents produits. Ell
   « Approuvé », plus les approbations dans GitHub. `DECISIONS-2026-11-24.md`.
 - **Reste** : relancer la recette après la fusion du test corrigé ; lots suivants de l'audit (textes écrits par la base,
   règles et gardes, points à soumettre à l'expert-comptable).
+
+## 11/12/2026 — Lot 3a de l'audit et Comptabilité publiés (`main` `4584f42`)
+
+- **Fait** : PR #435 (lot 3a : règles et garde-fous, code seul) fusionnée après résolution d'un conflit avec la PR #434
+  (Comptabilité et dossier annuel du bailleur). Onze migrations de la Comptabilité appliquées par le circuit habituel,
+  puis publication des deux ensemble. Contrôle de nuit à J+60 : un essai de date corrigé (PR #436).
+- **Vérifié** : simulation n° 207 puis application n° 208 (`COMMIT`, onze versions en base) ; site encore en ligne sain
+  entre les deux ; publication contrôlée n° 46 `publiee_verifiee` ; `/api/sante` sert `4584f42` ; recette n° 80 :
+  69 parcours sur 69 ; contrôle J+60 sur la branche de la PR #436 : réussi.
+- **Accords** : « Par la suite, fusionne et publie », « Oui », « Prêt », « C'est approuvé » (deux fois), « Fusionne la
+  436 », plus les approbations dans GitHub. `DECISIONS-2026-11-24.md`.
+- **Leçon** : une sauvegarde n'est valable que 90 minutes pour une application ; la lancer au signal du dirigeant.
+- **Reste** : lot 3b (constats qui demandent une migration) ; choix du dirigeant sur l'appel du loyer à l'activation
+  (FIN-09) ; calendrier du propriétaire (même défaut d'accessibilité que celui corrigé pour l'agence).

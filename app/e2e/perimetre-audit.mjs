@@ -60,7 +60,7 @@ export function routesDuCode(racineApp) {
       const complet = path.join(dir, item.name);
       return item.isDirectory() ? pages(complet) : item.name === "page.tsx" ? [complet] : [];
     });
-  return pages(racineApp).map((fichier) => fichier.slice(racineApp.length).replace(/\/page\.tsx$/, "") || "/");
+  return pages(racineApp).map((fichier) => fichier.slice(racineApp.length).split(path.sep).join("/").replace(/\/page\.tsx$/, "") || "/");
 }
 
 /**

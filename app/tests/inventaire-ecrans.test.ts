@@ -11,7 +11,8 @@ const normaliser = (route: string) => route.split("?")[0].replace(/^\/espace\//,
 describe("Couverture des écrans", () => {
   it("chaque modèle de page figure dans l'audit navigateur", () => {
     const couverts = new Set(inventaire.map(r => normaliser(r.path)));
-    const pages = readdirSync(racine, { recursive: true }).filter((p) => typeof p === "string" && /(^|\/)page\.tsx$/.test(p)) as string[];
+    const pages = readdirSync(racine, { recursive: true, encoding: "utf8" })
+      .map(p => p.split(path.sep).join("/")).filter(p => /(^|\/)page\.tsx$/.test(p));
     const manquantes = pages.map(p => normaliser("/" + p.replace(/(^|\/)page\.tsx$/, "")))
       .filter(p => !couverts.has(p));
     expect(manquantes).toEqual([]);

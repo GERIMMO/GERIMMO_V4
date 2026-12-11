@@ -5,7 +5,7 @@ import { verifierGerant } from "@/lib/ged-acces";
 import { sansJargon } from "@/lib/erreurs";
 import { aujourdhuiParis, eur } from "@/lib/ged";
 import { valeursDuFormulaire } from "@/lib/formulaires";
-import { lireMontant } from "@/lib/saisie-montant";
+import { lireMontant, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { estRejeuCleEnvoi, lireCleEnvoi, messageDejaEnregistre } from "@/lib/cle-envoi";
 import { lireMoyenReglement, verifierDateReglement } from "@/lib/reglement-facture";
 import { notifierEnCoulisses, notifierReglementFacture } from "@/lib/notifications";
@@ -112,8 +112,46 @@ export async function retirerReglementFacture(
   const valeurs = valeursDuFormulaire(formData);
   const motif = String(formData.get("motif") ?? "").trim();
   if (!motif) return { erreur: "Indiquez le motif du retrait : il est écrit sur la contre-écriture.", valeurs };
-  const { error } = await supabase.rpc("retirer_reglement_facture", { p_org: orgId, p_reglement: reglementId, p_motif: motif });
+  const { data, error } = await supabase.rpc("retirer_reglement_facture", { p_org: orgId, p_reglement: reglementId, p_motif: motif });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revaliderEcrans(orgId);
-  return { succes: "Règlement retiré : la contre-écriture est passée au journal et l’état de la facture est recalculé. Le règlement reste visible, marqué « retiré »." };
+  return { succes: data === reglementId
+    ? "Paiement direct retiré. Le règlement reste dans l’historique et le solde de la facture a été recalculé."
+    : "Règlement retiré : la contre-écriture est passée au journal et l’état de la facture est recalculé. Le règlement reste visible, marqué « retiré »." };
+}
+
+export async function suivrePartLocataireFacture(
+  orgId: string, factureId: string, operation: "part" | "locataire" | "remboursement", version: number,
+  _etat: EtatReglementAction, formData: FormData
+): Promise<EtatReglementAction> {
+  const { supabase, user } = await verifierGerant(orgId, { geste: "reglement_facture", cible: factureId });
+  if (!user) return { erreur: "Accès refusé." };
+  const valeurs = valeursDuFormulaire(formData);
+  const lu = operation === "part" ? lireMontantFacultatif(formData.get("montant")) : lireMontant(formData.get("montant"));
+  if ("erreur" in lu) return { erreur: lu.erreur, valeurs };
+  if (lu.montant === null) return { erreur: "Indiquez le montant de la part du locataire.", valeurs };
+  const justification = String(formData.get("reference") ?? "").trim();
+  if (justification.length < 6 || justification.length > 200 || formData.get("confirme") !== "oui") {
+    return { erreur: "Indiquez le justificatif et confirmez la saisie.", valeurs };
+  }
+  const date = operation === "part" ? null : String(formData.get("date_reglement") ?? "").trim();
+  const moyen = date === null ? null : lireMoyenReglement(formData.get("moyen"));
+  const cle = date === null ? null : lireCleEnvoi(formData.get("cle_envoi"));
+  if (date !== null) {
+    const erreurDate = verifierDateReglement(date, aujourdhuiParis());
+    if (erreurDate) return { erreur: erreurDate, valeurs };
+  }
+  if (moyen && "erreur" in moyen) return { erreur: moyen.erreur, valeurs };
+  if (cle && "erreur" in cle) return { erreur: cle.erreur, valeurs };
+  const { error } = await supabase.rpc("suivre_part_locataire_facture", {
+    p_org: orgId, p_facture: factureId, p_operation: operation,
+    p_montant_cents: Math.round(lu.montant * 100), p_justification: justification,
+    p_date: date, p_moyen: moyen?.moyen ?? null, p_cle_envoi: cle?.cle ?? null, p_version: version,
+  });
+  if (error && !estRejeuCleEnvoi(error)) return { erreur: sansJargon(error.message), valeurs };
+  revaliderEcrans(orgId);
+  if (error) return { succes: "Ce règlement est déjà enregistré.", dejaEnregistre: true };
+  return { succes: operation === "part" ? "Part du locataire enregistrée."
+    : operation === "locataire" ? "Paiement direct à l’artisan enregistré."
+      : "Remboursement du bailleur enregistré au journal." };
 }

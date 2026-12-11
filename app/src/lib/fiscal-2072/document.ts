@@ -5,10 +5,11 @@
 import { Fusion, assemblerPage, cartouches, echapper, eur, formaterDateFr, section, sousSection, tableau, titre } from "@/lib/documents/gabarit";
 import { LIBELLE_DEPENSES_EXCLUES, LIBELLE_RECETTES_EXCLUES, type RecapitulatifFiscal } from "@/lib/fiscal";
 import type { FicheSci, LigneA1 } from "./fiche";
+import { droitsCloture, type DroitsSci } from "./droits";
 import { CASES_R, LIBELLE_A1_23, LIGNES_A2, type Millesime2072 } from "./lignes";
 import { MARQUE } from "../marque";
 
-export type ContexteFicheSci = { millesime: Millesime2072; societe: string; recap: RecapitulatifFiscal; jour: string };
+export type ContexteFicheSci = { millesime: Millesime2072; societe: string; recap: RecapitulatifFiscal; jour: string; droits?: DroitsSci };
 
 const moins = (texte: string) => texte.replace(/^-/, "−");
 const euros = (n: number) => moins(`${n.toLocaleString("fr-FR")} €`);
@@ -28,14 +29,16 @@ function cellules(l: LigneA1, nbLocaux: number): [string, string] {
 }
 
 export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
-  const { millesime, recap } = contexte;
+  const { millesime, recap, droits } = contexte;
   const { annee } = fiche;
   const corps: string[] = [];
   corps.push(titre(`Fiche d’aide — SCI, revenus ${annee}`, echapper(`Déclaration n° 2072-S · à saisir en ligne en ${annee + 1} · ${contexte.societe}`), []));
   corps.push(`<div class="encadre"><p><b>Document non officiel établi par ${MARQUE.nom} à partir du livre de la société. Ne l’envoyez pas à l’administration.</b> La déclaration n° 2072-S se dépose obligatoirement en ligne : espace professionnel de la société, rubrique « Déclarer / Revenus SCI non soumises à l’IS », ou par un partenaire EDI. ${MARQUE.nom} ne dépose rien.</p><p>Aide préparatoire : les montants viennent du livre de la société, des choix enregistrés pour elle et des parts saisies à la création de cette fiche ; chaque ligne montre le montant du livre et le montant à saisir. Vérifiez-les, et vérifiez qu’ils correspondent à la situation de la société et de chaque associé, avant de déclarer.</p>${Number(contexte.jour.slice(0, 4)) <= annee ? `<p><b>Année ${annee} en cours :</b> les montants changeront jusqu’au 31 décembre.</p>` : ""}${millesime.verifie ? "" : `<p><b>Déclaration ${millesime.millesime} pas encore publiée :</b> les lignes ci-dessous sont celles de ${millesime.millesime - 1}. Recontrôlez-les avant de saisir.</p>`}<p>Date limite : le deuxième jour ouvré suivant le 1er mai (code général des impôts, annexe III, art. 46 C), avec 15 jours de plus pour une déclaration en ligne. Calendrier ${annee + 1} à vérifier sur impots.gouv.fr.</p></div>`);
 
   corps.push(section("Conditions retenues"));
-  corps.push(`<p>Vous avez indiqué que tous les associés sont des personnes physiques, qu’ils détiennent leurs parts en pleine propriété et qu’aucun associé n’est entré ni sorti, et qu’aucune part n’a été cédée, en ${annee}. La déclaration n° 2072-S (simplifiée) suppose aussi que la société ne détienne aucun immeuble spécial (monument historique, par exemple) ni aucun immeuble en nue-propriété, et qu’elle n’ait opté pour la déduction au titre de l’amortissement pour aucun immeuble (notice 2072-S, p. 2). Sinon, c’est la déclaration n° 2072-C, ou des retraitements à faire avec votre comptable.</p>`);
+  corps.push(droits
+    ? `<p>La SCI relève de la 2072-S selon votre confirmation. La fiche applique les droits en pleine propriété et en usufruit au 31 décembre aux revenus fonciers courants. Relisez les statuts et les actes pour les résultats exceptionnels et les conventions particulières. Références fournies : ${echapper(droits.justification)}.</p>`
+    : `<p>Vous avez indiqué que tous les associés sont des personnes physiques, qu’ils détiennent leurs parts en pleine propriété et qu’aucun associé n’est entré ni sorti, et qu’aucune part n’a été cédée, en ${annee}. La déclaration n° 2072-S (simplifiée) suppose aussi que la société ne détienne aucun immeuble spécial (monument historique, par exemple) ni aucun immeuble en nue-propriété, et qu’elle n’ait opté pour la déduction au titre de l’amortissement pour aucun immeuble (notice 2072-S, p. 2). Sinon, c’est la déclaration n° 2072-C, ou des retraitements à faire avec votre comptable.</p>`);
 
   const R = fiche.R;
   corps.push(section("En bref : cadre I, résultat à répartir"));
@@ -72,11 +75,30 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
   }
   corps.push(tableau([{ libelle: "Ligne" }, { libelle: "Libellé de l’annexe" }, { libelle: "Montant", droite: true }], [["23", `<b>${echapper(LIBELLE_A1_23)}</b>`, `<b>${euros(fiche.l23)}</b>`]]));
 
+  if (droits) {
+    const noms = new Map(droits.associes.map(a => [a.code, `A${a.code} · ${a.nom}`]));
+    const personnes = droitsCloture(droits);
+    if (droits.cessions.length) {
+      corps.push(section("Cessions de parts de la SCI pendant l’année"));
+      corps.push(tableau([{ libelle: "Date" }, { libelle: "Cédant" }, { libelle: "Acquéreur" }, { libelle: "Droits cédés" },
+        { libelle: "Parts", droite: true }, { libelle: "Référence de l’acte" }],
+      droits.cessions.map(c => [echapper(formaterDateFr(c.jour)), echapper(noms.get(c.cedant) ?? ""), echapper(noms.get(c.acheteur) ?? ""),
+        ({ pleine: "Pleine propriété", nue: "Nue-propriété", usufruit: "Usufruit" })[c.droit], String(c.parts), echapper(c.acte)])));
+    }
+    corps.push(section("Droits au 31 décembre et personnes présentes pendant l’année"));
+    corps.push(tableau([{ libelle: "Identité" }, { libelle: "Pleine propriété", droite: true }, { libelle: "Nue-propriété", droite: true },
+      { libelle: "Usufruit", droite: true }], droits.associes.map(a => {
+      const positions = personnes.get(a.code)!;
+      return [echapper(noms.get(a.code) ?? ""), String(positions.pleine), String(positions.nue), String(positions.usufruit)];
+    })));
+    if (droits.demembrements.length) corps.push(tableau([{ libelle: "Nu-propriétaire" }, { libelle: "Usufruitier" }, { libelle: "Parts", droite: true }],
+      droits.demembrements.map(d => [echapper(noms.get(d.nu) ?? ""), echapper(noms.get(d.usufruitier) ?? ""), String(d.parts)])));
+  }
   corps.push(section("Annexe 2 (2072-S-A2), cadre IX : quote-part de chaque associé"));
-  corps.push(`<p>Parts saisies au moment de créer cette fiche : ${fiche.totalParts.toLocaleString("fr-FR")} au total. ${MARQUE.nom} ne les enregistre pas. Lignes 1 à 19 de l’annexe (identité, date et lieu de naissance, adresse, dates d’entrée, parts détenues) : à compléter dans la déclaration.</p>`);
+  corps.push(`<p>Capital de la société : ${fiche.totalParts.toLocaleString("fr-FR")} parts. Complétez les renseignements d’identité, naissance, adresse et dates d’entrée dans l’annexe.</p>`);
   for (const q of fiche.quotesParts) {
     // Le nom de l'associé et ses cinq lignes restent sur la même page (la ligne A partait seule en bas de page).
-    corps.push(`<div style="break-inside:avoid-page;page-break-inside:avoid">${sousSection(`${q.associe.nom} — ${q.associe.parts.toLocaleString("fr-FR")} part${q.associe.parts > 1 ? "s" : ""} (${pourcentage(q.associe.parts, fiche.totalParts)})`)}`);
+    corps.push(`<div style="break-inside:avoid-page;page-break-inside:avoid">${sousSection(`${q.associe.nom} — ${q.associe.parts.toLocaleString("fr-FR")} part${q.associe.parts > 1 ? "s" : ""}${droits ? " ouvrant droit au revenu courant" : ""} (${pourcentage(q.associe.parts, fiche.totalParts)})`)}`);
     corps.push(tableau([{ libelle: "Ligne" }, { libelle: "Libellé de l’annexe" }, { libelle: "Montant", droite: true }, { libelle: "Sur la 2044 de l’associé" }], LIGNES_A2.map(l => {
       const montant = l.code === "A" ? euros(q.A) : l.code === "B" ? euros(q.B) : l.code === "D" ? euros(q.D) : l.code === "E" ? `<b>${euros(q.E)}</b>` : `non suivi par ${MARQUE.nom}`;
       return [l.code, echapper(l.libelle), montant, `ligne ${l.report}`];
@@ -92,7 +114,7 @@ export function documentFicheSci(fiche: FicheSci, contexte: ContexteFicheSci) {
     "Cadre II : dénomination, adresse et siège de la société, date de clôture, gérant, nombre d’associés, nombre et montant nominal des parts.",
     "Cadre III : produits financiers (R6), plus-values (R7) et moins-values (R8) de cession réalisées par la société.",
     "Cadre IV : nature de chaque immeuble (codes A et B), déduction spécifique éventuelle, acquisition dans l’année.",
-    "Cadres V, VI et VIII : occupants à titre gratuit, cessions de parts, cessions réalisées par la société.",
+    droits ? "Cadres V et VIII : occupants à titre gratuit et cessions réalisées par la société." : "Cadres V, VI et VIII : occupants à titre gratuit, cessions de parts, cessions réalisées par la société.",
     "Annexe 1, lignes 4, 9 bis, 11, 15, 19, 20 et 22, si elles concernent la société ; annexe 2, lignes 20 à 24.",
   ].map(v => `<li>${echapper(v)}</li>`).join("")}</ul>`);
 

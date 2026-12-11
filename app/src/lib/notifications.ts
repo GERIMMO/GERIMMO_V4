@@ -1434,7 +1434,7 @@ export async function notifierReglementFacture(db: SupabaseClient, orgId: string
     if (!reglement) return { envoyee: false, motif: "introuvable" };
     const [{ data: facture }, { data: regles }] = await Promise.all([
       db.from("intervention_factures").select("id, numero, artisan_id, montant_ttc_cents").eq("id", reglement.facture_id).eq("organization_id", orgId).maybeSingle(),
-      db.from("intervention_facture_reglements").select("montant_cents").eq("facture_id", reglement.facture_id).eq("organization_id", orgId).is("retire_le", null),
+      db.from("intervention_facture_reglements").select("montant_cents").eq("facture_id", reglement.facture_id).eq("organization_id", orgId).neq("nature", "remboursement").is("retire_le", null),
     ]);
     if (!facture) return { envoyee: false, motif: "introuvable" };
     const [artisan, nom] = await Promise.all([lireArtisan(db, facture.artisan_id), emetteur(db, orgId)]);

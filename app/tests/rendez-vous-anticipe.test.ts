@@ -360,7 +360,7 @@ describe("l'écran de validation de la facture : rendez-vous prévu / interventi
       intervention_facture_reglements: table("intervention_facture_reglements", []),
     };
     etat.supabase = fauxClient(banc);
-    return FacturesIncident({ orgId: ORG, incidentId: INCIDENT }).then((e) => renderToStaticMarkup(e as never));
+    return FacturesIncident({ orgId: ORG, incidentId: INCIDENT, base: `/agence/${ORG}` }).then((e) => renderToStaticMarkup(e as never));
   }
 
   it("écrit le rendez-vous prévu et la fin de l'intervention, chacun à sa place", async () => {

@@ -204,6 +204,60 @@
     "dynamic": "orgId"
   },
   {
+    "path": "/espace/ORG/comptabilite/fiscal/dossier-2044?annee=2025",
+    "persona": "proprietaire",
+    "label": "Mon dossier annuel",
+    "dynamic": "orgId"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/fiscal/cession",
+    "persona": "proprietaire",
+    "label": "Calcul d’une plus-value immobilière",
+    "dynamic": "orgId"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/fiscal/fiche-sci-complete?entite=SCI_PD",
+    "persona": "proprietaire",
+    "label": "Déclaration SCI 2072-C",
+    "dynamic": "orgId, entite"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/rapprochement",
+    "persona": "proprietaire",
+    "label": "Rapprocher un relevé bancaire",
+    "dynamic": "orgId"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/emprunt",
+    "persona": "proprietaire",
+    "label": "Ventiler une échéance d’emprunt",
+    "dynamic": "orgId"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/generale",
+    "persona": "proprietaire",
+    "label": "Comptabilité générale",
+    "dynamic": "orgId"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/generale/EXERCICE_PD",
+    "persona": "proprietaire",
+    "label": "Exercice et dossier fiscal",
+    "dynamic": "orgId, exerciceId"
+  },
+  {
+    "path": "/espace/ORG/comptabilite/generale/EXERCICE_PD/annexes",
+    "persona": "proprietaire",
+    "label": "Annexes de la liasse simplifiée",
+    "dynamic": "orgId, exerciceId"
+  },
+  {
+    "path": "/agence/ORG/comptabilite/fonds-mandants",
+    "persona": "admin-agence",
+    "label": "Fonds mandants",
+    "dynamic": "orgId"
+  },
+  {
     "path": "/espace/ORG/comptabilite/lmnp",
     "persona": "proprietaire",
     "label": "Meublé au réel (LMNP)",

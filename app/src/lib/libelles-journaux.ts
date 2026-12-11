@@ -67,6 +67,8 @@ const ACTIONS: Record<string, string> = {
   avenant_bail_annule: "Avenant annulé avant son application",
   reglement_facture_enregistre: "Règlement d’une facture d’artisan déclaré (écriture de dépense liée)",
   reglement_facture_retire: "Règlement d’une facture d’artisan retiré (contre-écriture passée)",
+  facture_part_locataire_confirmee: "Part du locataire confirmée sur une facture d’artisan",
+  facture_reglement_locataire_enregistre: "Paiement direct ou remboursement du locataire enregistré",
   reprise_essai_premier_bien: "Réouverture de 7 jours pour ajouter un premier bien",
   mois_abonnement_offerts: "Mois d’abonnement offerts",
   mois_offerts_credit_applique: "Crédit de mois offerts appliqué",

@@ -116,8 +116,8 @@ describe("la lecture du formulaire", () => {
     expect(imputationAuLocataire("degradation_fautive")).toBe(true);
     expect(imputationAuLocataire("proprietaire")).toBe(false);
     expect(imputationAuLocataire(null)).toBe(false);
-    expect(MESSAGE_IMPUTATION_LOCATAIRE).toContain("refacturation au locataire n'est pas gérée");
-    expect(MESSAGE_IMPUTATION_LOCATAIRE).toContain("aucune créance n'est créée sur le bail");
+    expect(MESSAGE_IMPUTATION_LOCATAIRE).toContain("Vérifiez le bail et l’imputation");
+    expect(MESSAGE_IMPUTATION_LOCATAIRE).toContain("votre paiement à l’artisan");
   });
 
   it("l'action lit le montant avec lireMontant, jamais Number() sur la saisie, et appelle la fonction de la base avec des centimes", () => {

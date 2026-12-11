@@ -654,6 +654,7 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
+`20261210191027` (règlements d’incident : remettre le code précédent, puis exécuter `20261210191027_compta_payeurs_incidents.retour.sql` seulement en l’absence de part confirmée ou de règlement du locataire. Sinon, conserver la migration et les données, puis corriger en avant), puis
 `20261209100000` (loyers du mois, un seul calcul de l’état des loyers par bail : rend à `quittancement_mois` sa définition du 30/11, celle de la migration 20261130130000, dont le retour vient plus loin dans cette chaîne ; aucune donnée touchée ; indépendant des autres), puis
 `20261207400000` (journal sous le nom Thira, sans prix ni essai : seulement sur décision écrite du dirigeant ; le retour remet les textes d’origine des articles et des plans de sujets, gardés dans deux tables de copie ; indépendant des autres), puis
 `20261207300000` (période de lancement gratuite, mission Thira, phase 5 : seulement sur décision écrite du dirigeant ; le retour rend à `org_ecriture_ouverte` sa règle d’avant, et un essai échu repasse en lecture seule), puis
@@ -1258,6 +1259,19 @@ ne bougent pas.
 - **Un maillon de plus** s'ajoute à `tests/fixtures/chaine-courriels.ts` : les tests de chaque maillon défont alors
   d'eux-mêmes les plus récents avant de défaire le leur (`tests/lien-garant-admis-base.test.ts`,
   `tests/envois-suspendus-base.test.ts`).
+
+## Comptabilité et fiscalité du bailleur
+
+Le retour du suivi des paiements d’incident `20261210191027` s’applique avant les autres. Le script refuse le retour si une part du locataire ou un de ses règlements a été enregistré. Dans ce cas, conservez le schéma et une version de l’application qui distingue les remboursements des règlements à l’artisan.
+
+Sur une base vide de toute donnée de ces parcours, jouez les retours des millésimes historiques `20261210181246`, des annexes `20261210174634`, des fonds mandants `20261210173359`, des droits et cessions de SCI `20261210172529`, des sorties d’immobilisations
+`20261210170945`, du dossier fiscal `20261210162510`, du livre comptable `20261210161144`, des répartitions de SCI
+`20261210154105`, des échéances d’emprunt `20261210152945` et du rapprochement bancaire
+`20261210151703` dans cet ordre. Chaque script vérifie que sa table est vide.
+Si elle contient des données, revenez à la version précédente de l’application et conservez
+le schéma. Suivez la procédure de réparation du registre de migrations dans le cas d’un retour SQL
+sur une base où ces versions sont enregistrées.
+[Guide de comptabilité](../../docs/autonomie-comptable.md)
 
 ## Publication du mois couvert par une aide au logement
 

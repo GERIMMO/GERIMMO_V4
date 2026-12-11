@@ -73,7 +73,7 @@ export default async function PageComptabilite(props: {
   searchParams?: Promise<{ vue?: string | string[]; page?: string | string[] }>;
 }) {
   const { orgId } = await props.params;
-  const { supabase, user, role, estProprietaire } = await verifierAccesEspace(orgId);
+  const { supabase, user, role, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const recherche = await props.searchParams ?? {};
@@ -389,6 +389,12 @@ export default async function PageComptabilite(props: {
             {moisEnFrancais(moisCourant)} ouvert
           </span>
         </div>
+        {estProprietaire && !traverseeLectureSeule &&
+          <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/rapprochement`}>Rapprocher un relevé bancaire</Link>}
+        {!traverseeLectureSeule && (role === "admin_agence" || role === "proprietaire_direct") &&
+          <Link className="lien-discret inline-flex min-h-11 items-center ml-4" href={`${base}/comptabilite/generale`}>Comptabilité générale</Link>}
+        {!estProprietaire && !traverseeLectureSeule && role === "admin_agence" &&
+          <Link className="lien-discret inline-flex min-h-11 items-center ml-4" href={`${base}/comptabilite/fonds-mandants`}>Fonds mandants</Link>}
         {/* La reprise des comptes ne concerne qu'une agence qui arrive avec un
             portefeuille : on la propose au responsable, et on ne l'affiche plus
             une fois la balance d'ouverture passée — la mention la remplace. */}

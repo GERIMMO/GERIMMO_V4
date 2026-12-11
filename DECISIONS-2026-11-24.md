@@ -586,3 +586,38 @@ mot pour mot :
   (aria-label) qui ne reprenait pas le texte affiché depuis l'ajout du repère « 2 éch. ». Corrigé : le nom du jour
   devient un texte réservé aux lecteurs d'écran, le nom lu ne change pas. Le calendrier du propriétaire a le même
   défaut, plus ancien, que l'essai d'accessibilité n'examine pas : noté pour plus tard, hors de cette PR.
+- **Fusion de la PR #435 (lot 3a), 11/12 vers 1 h 50 (heure de Paris)**, sans nouveau message du dirigeant, au titre de
+  « Par la suite, fusionne et publie ». Avant cela, la PR #434 (« Comptabilité et dossier annuel du bailleur », onze
+  migrations) avait été fusionnée dans `main` et créait un conflit d'imports avec la PR #435 : `main` fusionnée dans la
+  branche, conflit résolu en gardant les deux imports. CI verte sur `d8026422` ; PR #435 fusionnée par squash :
+  `main` `4584f422`. **Publication suspendue par prudence** : publier `main` aurait aussi mis en ligne la Comptabilité,
+  que l'accord ne couvrait pas et qui exigeait ses onze migrations d'abord ; question posée au dirigeant.
+- **Publication de la Comptabilité avec le lot 3a, 11/12 vers 7 h 28 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Une fois que vous aurez approuvé la mise à jour de la base sur GitHub, voulez-vous que je
+  publie le site avec la Comptabilité et mon lot ensemble ? ». Le passage « Migrations Supabase » n° 207, approuvé par
+  le dirigeant à ce moment-là, était une **simulation** des onze migrations : réussie, tout joué puis annulé.
+  Application réelle lancée par Claude (n° 208, simulation décochée, sur `4584f422`). Deux sauvegardes faites à
+  l'avance (7 h 35 et 9 h 10) ont expiré avant l'approbation : la garde refuse toute application plus de 90 minutes
+  après la dernière sauvegarde réussie. Claude a proposé d'attendre un signal plutôt que de multiplier les sauvegardes.
+- **Signal pour la mise à jour de la base, 11/12 vers 21 h 50 (heure de Paris)**, texte reçu mot pour mot : « Prêt »,
+  en réponse à « Quand vous aurez 10 minutes, écrivez-moi « prêt ». Je ferai alors une sauvegarde fraîche ».
+  Sauvegarde n° 166 réussie à 21 h 57.
+- **Approbation de la mise à jour de la base, 11/12 vers 21 h 58 (heure de Paris)**, texte reçu mot pour mot : « C'est
+  approuvé ». Passage n° 208 : dernière sauvegarde réussie il y a 1 min, `SIMULATION: false`, `COMMIT`. Les onze
+  versions (20261210151703 à 20261210191027) sont enregistrées en base (vérifié par lecture). Le site encore en ligne
+  (`fa92ff6`) restait sain : migrations additives ; les fonctions de règlement des factures modifiées gardent leurs
+  signatures et leur comportement pour les seuls règlements « bailleur » que l'ancienne version sait créer. D'où
+  `base_compatible` coché pour la publication.
+- **Approbation de la publication, 11/12 vers 22 h 02 (heure de Paris)**, texte reçu mot pour mot : « C'est
+  approuvé », après « Le lien » (lien renvoyé). Publication contrôlée n° 46 (`4584f422`,
+  `dpl_6sFEvZ6tEXUrTftrCZsXn6zmhcgA`, CI 48685103066) : `publiee_verifiee` ; `/api/sante` sert `4584f42`. Recette
+  n° 80 : 69 parcours sur 69, nettoyage compris.
+- **Contrôle planifié « Tests en base à J+60 », 11/12 vers 19 h 35 (heure de Paris)**, sans message du dirigeant
+  (vérification programmée par Claude). Premier passage planifié depuis la PR #433 (n° 9) : la base de test démarre,
+  18 548 essais réussis, **un échec d'essai, pas de l'application** : l'alerte J-30 de conservation attendait
+  « aujourd'hui + 20 jours » alors que l'échéance est « fin du bail + 36 mois » ; à J+60 (09/02/2027), la fin du bail
+  tombe le 29/02/2024 et l'échéance le 28/02/2027. Essai corrigé (même ordre de calcul que la mise en place) : PR #436,
+  passage J+60 n° 10 sur la branche réussi.
+- **Fusion de la PR #436, 11/12 vers 22 h 03 (heure de Paris)**, texte reçu mot pour mot : « Fusionne la 436 ». Lu par
+  Claude comme valable pour la seule PR #436, une fois sa CI verte sur la tête vérifiée. CI verte à 22 h 37 ; PR #436
+  fusionnée par squash sur `ee6eb0b8` : `main` `fbb32c67`. Pas de mise en ligne : seul un essai changeait.

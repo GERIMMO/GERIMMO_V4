@@ -9655,3 +9655,20 @@ comptés en échec, aucun geste payant pendant le lancement, tâche des factures
 www.thirahome.fr dans les scripts ; nouvel essai navigateur congé puis clôture. Appel du loyer dès l'activation écarté
 (il empêcherait de corriger un bail tout juste activé), soumis au dirigeant. Les constats qui demandent une migration
 viendront dans un lot 3b.
+
+## [2026-12-11] deploy | Lot 3a de l'audit et Comptabilité publiés, recette n° 80
+
+Accords du dirigeant, mot pour mot dans `DECISIONS-2026-11-24.md` : « Par la suite, fusionne et publie » (PR #435),
+« Oui » (publier la Comptabilité avec le lot 3a), « Prêt », « C'est approuvé » (base), « C'est approuvé » (publication).
+La PR #434 (Comptabilité, onze migrations), fusionnée dans `main` par une autre session, était en conflit avec la
+PR #435 : conflit résolu, PR #435 fusionnée (`main` `4584f422`). Circuit des migrations : simulation n° 207 réussie,
+sauvegarde n° 166, application n° 208 (`COMMIT`, onze versions vérifiées en base). Publication contrôlée n° 46
+`publiee_verifiee` ; `/api/sante` sert `4584f42`. Recette n° 80 : 69 parcours sur 69, nettoyage compris.
+
+## [2026-12-11] ci | Tests en base à J+60 : premier passage planifié, un essai de date corrigé
+
+Le passage planifié n° 9 (lancé par GitHub avec 16 h de retard) a tourné jusqu'au bout : 18 548 essais réussis, un
+seul échec, dans l'essai lui-même. L'alerte J-30 de conservation attendait « aujourd'hui + 20 jours » ; l'échéance
+réelle, « fin du bail + 36 mois », diffère autour d'un 29 février (09/02/2027 → fin le 29/02/2024 → échéance le
+28/02/2027). Essai corrigé dans le même ordre de calcul que sa mise en place (PR #436, « Fusionne la 436 ») ; passage
+n° 10 sur la branche réussi. `main` `fbb32c67`.

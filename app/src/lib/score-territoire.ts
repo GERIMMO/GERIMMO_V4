@@ -1,5 +1,6 @@
 import { DEPARTEMENTS, type EmpreinteDepartement } from '@/lib/territoire';
 import type { ObservationTerritoriale } from '@/lib/mesures-territoire';
+import { MARQUE } from "./marque";
 
 export type MarcheDepartement = {
   logements_loues_prive: number | null; agences: number | null; communes_zone_tendue: number | null;
@@ -56,7 +57,7 @@ export type Decision = { regionCourante: string | null; prochain: Candidat | nul
 export function decider(empreinte: EmpreinteDepartement[], candidats: Candidat[], seuil = SEUIL_PERTINENCE): Decision {
   const regionCourante = empreinte[0]?.region ?? null;
   const renseignes = candidats.filter(c => !c.manquants.includes('logements_loues_prive') || !c.manquants.includes('agences'));
-  if (!renseignes.length) return { regionCourante, prochain: null, changementDeRegion: false, raison: candidats.length ? 'Les données de marché sont insuffisantes pour choisir un département. La prochaine étape est de compléter les sources.' : 'Gerimmo est déjà présent dans tous les départements.' };
+  if (!renseignes.length) return { regionCourante, prochain: null, changementDeRegion: false, raison: candidats.length ? 'Les données de marché sont insuffisantes pour choisir un département. La prochaine étape est de compléter les sources.' : `${MARQUE.nom} est déjà présent dans tous les départements.` };
   const p = renseignes.find(c => c.region === regionCourante && c.score >= seuil) ?? renseignes[0];
   const changementDeRegion = regionCourante !== null && p.region !== regionCourante;
   return { regionCourante, prochain: p, changementDeRegion, raison: `${p.nom} (${p.code}) est le département à étudier en priorité${changementDeRegion ? ', dans une nouvelle région' : ''}. Son indice est de ${p.score}/100, avec ${p.couverture} % des indicateurs renseignés. Ce classement ne mesure pas une probabilité de réussite.` };
@@ -73,6 +74,6 @@ export function prioriteTerritoriale(m: MarcheDepartement): PrioriteTerritoriale
   // on cesse de l'envoyer, on ne réécrit rien de ce qu'elle contient.
   const agencesNombreuses = m.agences >= 20 && m.logements_loues_prive > 0 && m.agences / m.logements_loues_prive >= .001;
   return { public: 'proprietaires', titre: 'Préparer un essai avec des propriétaires bailleurs',
-    raison: agencesNombreuses ? 'Le réseau artisanal permet de préparer un petit essai local. Les entreprises immobilières sont nombreuses dans ce département, mais la version publique de Gerimmo s’adresse aux propriétaires bailleurs : l’essai vise donc ce public.' : 'Le réseau artisanal permet de préparer un petit essai local. La densité d’entreprises immobilières mesurée invite à commencer par les propriétaires bailleurs.',
+    raison: agencesNombreuses ? `Le réseau artisanal permet de préparer un petit essai local. Les entreprises immobilières sont nombreuses dans ce département, mais la version publique de ${MARQUE.nom} s’adresse aux propriétaires bailleurs : l’essai vise donc ce public.` : 'Le réseau artisanal permet de préparer un petit essai local. La densité d’entreprises immobilières mesurée invite à commencer par les propriétaires bailleurs.',
     etapes: ['Vérifier la qualité du service et la disponibilité des artisans.', 'Préparer une page locale et un contenu adapté au public choisi.', 'Faire valider le public, le montant et la durée avant toute publicité payante.', 'Mesurer les demandes, les clients réellement gagnés et leur coût avant d’élargir.'], pilotePreparable: true };
 }

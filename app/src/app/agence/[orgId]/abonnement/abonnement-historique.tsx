@@ -11,6 +11,7 @@ import {
   statutAbonnement,
 } from "../profil/famille-reglages";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
 type EtatAbonnement = {
   statut: string;
@@ -248,7 +249,7 @@ export async function PageAbonnementHistorique(props: PageProps<"/agence/[orgId]
 
       <div className="loc-carte">
         <div className="entete-carte">
-          <h2 className="titre-carte leading-[inherit]">Formule Gerimmo</h2>
+          <h2 className="titre-carte leading-[inherit]">Formule {MARQUE.nom}</h2>
           {statut && (
             <span className={`puce ${statut.puce}`}>{statut.libelle}</span>
           )}

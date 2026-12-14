@@ -64,7 +64,7 @@ it("calcule le résultat de l'année depuis les appels, le livre et le registre,
   expect(t).toMatch(/Prélèvements sociaux estimés \(18,6 %\) 598,92 €/);
   // 30/11 (expert-comptable, point 2 b, relu au BOFiP) : plafond global, et part de loyer du terrain non retirée, dite telle quelle.
   expect(t).toContain("appliqué à l'ensemble de vos logements meublés retenus, et non logement par logement (BOFiP, BOI-BIC-AMT-20-40-10-20, § 100)");
-  expect(t).toContain("Gerimmo compte tous les loyers, sans retirer de part pour le terrain, qui ne s'amortit pas — point à vérifier avec votre comptable.");
+  expect(t).toContain("Thira compte tous les loyers, sans retirer de part pour le terrain, qui ne s'amortit pas — point à vérifier avec votre comptable.");
   expect(t).not.toContain("logement par logement, il peut différer");
   expect(t).not.toContain("Lot étranger");
   expect(t).not.toContain("999,00");
@@ -141,7 +141,7 @@ it("décompte enregistré : la dernière version décide, à l'écran comme dans
   expect(t).toContain("Changer le décompte");
   expect(t).toContain("Si vous reprenez un plan d'amortissement existant, gardez le sien : en changer modifie la dotation de la première et de la dernière année de chaque élément, y compris pour des années déjà déclarées");
   expect(t).toContain("Le texte fiscal compte le temps en jours sans imposer l'un ou l'autre décompte (BOFiP, BOI-BIC-AMT-20-10)");
-  expect(t).toContain("Gerimmo garde la date et l'auteur de chaque changement.");
+  expect(t).toContain("Thira garde la date et l'auteur de chaque changement.");
   expect(t).not.toMatch(/recalcule toutes les annuités|conservé dans l'historique|Les deux décomptes sont admis/);
   const csv = await (await exporter("annee=2026&personne=p1&jours=360")).text();
   expect(csv).toContain('"Décompte des jours";"Jours exacts"');
@@ -242,7 +242,7 @@ it("pas de stock d'amortissement fantôme : sans années au réel connues, le ca
   expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
 });
 
-it("frais de l'activité et reports d'avant Gerimmo entrent dans le calcul de l'année", async () => {
+it("frais de l'activité et reports d'avant Thira entrent dans le calcul de l'année", async () => {
   banc.db!.tables.lmnp_charges_activite = [{ ...org, id: "c1", person_id: "p1", annee: 2026, libelle: "Honoraires du comptable", montant_cents: 48_000, retiree_le: null }];
   banc.db!.tables.lmnp_reports_initiaux = [{ ...org, person_id: "p1", annee: 2026, version: 1, amortissements_differes_cents: 100_000, deficits: [{ annee: 2020, montant_cents: 30_000 }], justification: "Liasse 2031 de 2025" }];
   const t = await rendre();

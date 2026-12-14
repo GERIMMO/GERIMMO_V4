@@ -8,6 +8,7 @@ import {
 } from "@/app/actions/artisan";
 import { compresserChampFichiers } from "@/lib/compresser-image";
 import {MAX_DEPOT_DIRECT,MARQUEUR_DEPOT} from "@/lib/depot-direct-commun";
+import {messageFichierTropGros} from "@/lib/taille-fichiers";
 import { Avertissement, Erreur, Succes } from "../../../ui";
 
 /**
@@ -127,7 +128,8 @@ export function PhotoChantier({
           // Compression d'abord, envoi ensuite : `requestSubmit` doit partir
           // avec les octets allégés, sinon la compression ne sert à rien.
           void compresserChampFichiers(champ).then(() => {
-            const erreur = Array.from(champ.files ?? []).some(f=>f.size>MAX_DEPOT_DIRECT)?"La photo dépasse 10 Mo.":null;
+            const tropGros = Array.from(champ.files ?? []).find(f=>f.size>MAX_DEPOT_DIRECT);
+            const erreur = tropGros?messageFichierTropGros(tropGros.name,tropGros.size,MAX_DEPOT_DIRECT):null;
             setErreurPhoto(erreur);
             if (!erreur) formulaire.current?.requestSubmit();
           }).catch(() => setErreurPhoto("La photo n’a pas pu être préparée. Choisissez une autre image ou réduisez sa taille."));

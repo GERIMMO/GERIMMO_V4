@@ -113,7 +113,7 @@ describe("marque blanche et discrétion", () => {
     messageRappelGeste({ type: "piece_demandee", emetteur: AGENCE, prenom: "Marc", libelle: "RIB", lien: LIEN }),
   ];
 
-  it("aucun message au locataire ne dit « Gerimmo » : c'est l'organisation qui parle", () => {
+  it("aucun message au locataire ne dit « Thira » : c'est l'organisation qui parle", () => {
     for (const m of versLeLocataire) {
       expect(m.sujet + m.html).not.toMatch(/gerimmo/i);
       expect(m.html).toContain(AGENCE);
@@ -190,7 +190,7 @@ describe("les rappels de gestes", () => {
     expect(ROLE_RAPPEL).toEqual({ creneau_non_choisi: "locataire", mission_non_acceptee: "artisan", piece_demandee: "locataire", devis_non_chiffre: "artisan", releve_attendu: "locataire" });
   });
 
-  it("chaque type a son propre texte, et ne dit pas « Gerimmo »", () => {
+  it("chaque type a son propre texte, et ne dit pas « Thira »", () => {
     const types: TypeRappel[] = ["creneau_non_choisi", "mission_non_acceptee", "piece_demandee", "devis_non_chiffre"];
     const messages = types.map((type) => messageRappelGeste({ type, emetteur: AGENCE, prenom: "Marc", categorie: "plomberie_canalisation", libelle: "RIB", lien: LIEN }));
     expect(new Set(messages.map((m) => m.sujet)).size).toBe(4);

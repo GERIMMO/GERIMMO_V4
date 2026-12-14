@@ -272,7 +272,7 @@ describe("l'avoir n'est pas une pièce à remettre au client : aucun texte ne le
       ...actions.flatMap((action: { contenu?: unknown }) => elements(action.contenu, garder))];
   }
 
-  it("avant de confirmer, l'artisan lit que Gerimmo ne produit pas de document d'avoir et n'envoie rien à son client", () => {
+  it("avant de confirmer, l'artisan lit que Thira ne produit pas de document d'avoir et n'envoie rien à son client", () => {
     expect(MESSAGE_AVOIR_SANS_PIECE).toMatch(/ne produit pas de document d’avoir/);
     expect(MESSAGE_AVOIR_SANS_PIECE).toMatch(/ne lui envoie rien/);
     expect(MESSAGE_ANNULATION_CONSEQUENCES).toContain(MESSAGE_AVOIR_SANS_PIECE);

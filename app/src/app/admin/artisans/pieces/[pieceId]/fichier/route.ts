@@ -2,11 +2,12 @@ import { servirFichierSigne } from "@/lib/fichier-signe";
 import { createClient } from "@/lib/supabase/server";
 import { pageErreurFichier } from "@/lib/page-erreur-fichier";
 import { EXTENSIONS, type MimeAccepte } from "@/lib/file-type";
+import { MARQUE } from "@/lib/marque";
 
 export async function GET(_request: Request, ctx: { params: Promise<{ pieceId: string }> }) {
   const supabase = await createClient();
   const { data: autorise, error: erreurAcces } = await supabase.rpc("is_super_admin");
-  if (erreurAcces || autorise !== true) return pageErreurFichier(403, "Accès refusé", "Cette consultation est réservée à la supervision Gerimmo.", "depuis les inscriptions artisan");
+  if (erreurAcces || autorise !== true) return pageErreurFichier(403, "Accès refusé", `Cette consultation est réservée à la supervision ${MARQUE.nom}.`, "depuis les inscriptions artisan");
   const { pieceId } = await ctx.params;
   const { data: piece, error } = await supabase.from("artisan_pieces")
     .select("id, artisan_id, type, storage_path").eq("id", pieceId).is("retiree_le", null).maybeSingle();

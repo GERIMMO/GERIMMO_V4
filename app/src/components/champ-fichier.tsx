@@ -1,6 +1,7 @@
 "use client";
 
 import { MARQUEUR_DEPOT, EVENEMENT_DEPOT, MAX_DEPOT_DIRECT, MAX_FORMULAIRE_DIRECT } from "@/lib/depot-direct-commun";
+import { messageFichierTropGros } from "@/lib/taille-fichiers";
 import { erreurVolumeDepot } from "@/lib/limite-depot";
 
 import { useEffect, useImperativeHandle, useRef, useState, type ChangeEvent, type Ref } from "react";
@@ -75,7 +76,8 @@ export function ChampFichier({
         .filter(c => c.name && !c.matches(":disabled"));
       const directs = champs.filter(c => c.dataset.depotDirect === "oui").flatMap(c => Array.from(c.files ?? []));
       const classiques = champs.filter(c => c.dataset.depotDirect !== "oui" && c.name && !c.disabled).flatMap(c => Array.from(c.files ?? []));
-      const message = fichierVide(champ.current?.files) ?? (directs.some(f => f.size > MAX_DEPOT_DIRECT) ? "Ce fichier dépasse 10 Mo. Réduisez sa taille avant de l’envoyer."
+      const tropGros = directs.find(f => f.size > MAX_DEPOT_DIRECT);
+      const message = fichierVide(champ.current?.files) ?? (tropGros ? messageFichierTropGros(tropGros.name, tropGros.size, MAX_DEPOT_DIRECT)
         : directs.length > 10 || directs.reduce((n,f) => n + f.size, 0) > MAX_FORMULAIRE_DIRECT ? "Déposez au maximum dix fichiers et 50 Mo par envoi." : erreurVolumeDepot(classiques));
       setErreur(message);
       if (message) { event.preventDefault(); event.stopImmediatePropagation(); champ.current?.focus(); }

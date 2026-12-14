@@ -7,6 +7,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { CleEnvoi } from "@/components/cle-envoi";
 import { InputDateJour } from "@/components/input-date-jour";
 import { Label } from "@/components/ui/label";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * « Déclarer un règlement » sur une facture validée (décision D23, option A ; fiche B.8).
@@ -48,7 +49,7 @@ export function FormulaireReglement({
   return (
     <div className="space-y-2">
       {soldee ? (
-        <p className="text-sm text-muted-foreground">La facture est réglée en totalité (déclaration, sans paiement bancaire par Gerimmo). L’artisan voit la date et le moyen de chaque règlement.</p>
+        <p className="text-sm text-muted-foreground">La facture est réglée en totalité (déclaration, sans paiement bancaire par {MARQUE.nom}). L’artisan voit la date et le moyen de chaque règlement.</p>
       ) : (
     <form data-saisie-confirmee action={action} className="space-y-3 rounded-lg border border-[var(--filet)] p-3">
       <CleEnvoi etat={etat} />
@@ -122,7 +123,9 @@ function useMessageDeStatut(etat: EtatReglementAction, succes: string | undefine
  * Une fois le règlement retiré (`retrait`, la phrase « Retiré le … »), le composant reste monté et remplace le formulaire
  * par cette phrase : le message de succès et le focus survivent à la revalidation de la page.
  */
-export function RetraitReglement({ orgId, reglementId, retrait }: { orgId: string; reglementId: string; retrait: string | null }) {
+export function RetraitReglement({ orgId, reglementId, retrait, auJournal = true }: {
+  orgId: string; reglementId: string; retrait: string | null; auJournal?: boolean;
+}) {
   const id = useId();
   const [etat, action] = useActionState<EtatReglementAction, FormData>(retirerReglementFacture.bind(null, orgId, reglementId), {});
   const statut = useMessageDeStatut(etat, etat.succes);
@@ -142,7 +145,9 @@ export function RetraitReglement({ orgId, reglementId, retrait }: { orgId: strin
           className="w-full rounded-md border p-2 text-sm"
           placeholder="Virement rejeté, saisie en double…"
         />
-        <p className="text-xs text-muted-foreground">Une contre-écriture datée d’aujourd’hui annule la dépense ; le règlement reste visible, marqué « retiré ».</p>
+        <p className="text-xs text-muted-foreground">{auJournal
+          ? "Une contre-écriture datée d’aujourd’hui annule le mouvement au journal. Le règlement reste visible, marqué « retiré »."
+          : "Le solde de la facture sera recalculé. Le paiement direct reste visible, marqué « retiré »."}</p>
         <BoutonEnvoi size="sm" variant="outline" enCoursTexte="Retrait…">Confirmer le retrait</BoutonEnvoi>
         {etat.erreur && <p role="alert" className="text-destructive">{etat.erreur}</p>}
       </form>

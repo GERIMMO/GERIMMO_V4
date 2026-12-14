@@ -23,6 +23,7 @@ import Stripe from "stripe";
 import { REGIME_TVA } from "@/lib/editeur";
 import { adresseDuSite } from "@/lib/site";
 import type { RegimeTva } from "@/lib/tarifs";
+import { MARQUE } from "./marque";
 
 export type Echec = { ok: false; erreur: string };
 export type Reussite<T> = { ok: true } & T;
@@ -222,7 +223,7 @@ function traduireErreurStripe(e: Error): string | null {
     return "Le tarif configuré n'existe pas chez Stripe. Vérifiez STRIPE_PRIX_BIEN ou STRIPE_PRIX_LOT_AGENCE — un tarif de test n'existe pas dans le mode réel.";
   }
   if (/no such customer/i.test(brut)) {
-    return "Le client Stripe enregistré pour cette organisation n'existe plus chez Stripe. Contactez Gerimmo : la souscription doit être recréée.";
+    return `Le client Stripe enregistré pour cette organisation n'existe plus chez Stripe. Contactez ${MARQUE.nom} : la souscription doit être recréée.`;
   }
   if (/similar object exists in (test|live) mode/i.test(brut)) {
     return "Les clés Stripe et les données ne sont pas dans le même mode (test / réel). Vérifiez que les clés et les tarifs viennent du même environnement Stripe.";

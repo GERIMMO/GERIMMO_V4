@@ -4,6 +4,7 @@ import {createClient} from '@/lib/supabase/server';
 import {clientDeService} from '@/lib/supabase/service';
 import {verifierSiteMarque,verifierExpediteurMarque} from '@/lib/verification-marque';
 import {journaliserSupervision} from '@/lib/journal-supervision';
+import { MARQUE } from "../../lib/marque";
 export type RetourMarque={erreur?:string;succes?:string};
 export async function verifierConnexionMarque(_etat:RetourMarque,form:FormData):Promise<RetourMarque>{
  const db=await createClient();const {data:autorise,error}=await db.rpc('is_permanent_super_admin');
@@ -23,6 +24,6 @@ export async function verifierConnexionMarque(_etat:RetourMarque,form:FormData):
   const {data:modifie,error:e}=await service.from('organizations').update({[verification]:ok?new Date().toISOString():null}).eq('id',id).eq(champ,org[champ]).select('id').maybeSingle();
   if(e||!modifie)return {erreur:'La connexion a changé ou le résultat n’a pas pu être enregistré. Relancez la vérification.'};
   revalidatePath('/admin/marque-blanche');revalidatePath(`/agence/${id}/profil`);
-  return ok?{succes:'La connexion est confirmée par le fournisseur et activée pour cette agence.'}:{erreur:'Le fournisseur ne confirme pas encore cette connexion. Les coordonnées Gerimmo restent utilisées.'};
+  return ok?{succes:'La connexion est confirmée par le fournisseur et activée pour cette agence.'}:{erreur:`Le fournisseur ne confirme pas encore cette connexion. Les coordonnées ${MARQUE.nom} restent utilisées.`};
  }catch(e){return {erreur:e instanceof Error&&e.message.startsWith('La ')?e.message:'La connexion n’a pas pu être vérifiée. Consultez les réglages du fournisseur.'};}
 }

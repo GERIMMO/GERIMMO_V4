@@ -1,3 +1,4 @@
+import { LANCEMENT_GRATUIT, PHRASES_LANCEMENT } from "../../src/lib/lancement";
 import { lireComptes } from "./cible";
 import {
   creerBien,
@@ -24,9 +25,10 @@ test.describe("propriétaire direct", () => {
     await page.goto("/espaces");
     await page.waitForURL(new RegExp(`${espaceDe("proprietaire")}(/|\\?|$)`), { timeout: 30_000 });
     await expect(page.getByRole("heading", { level: 1, name: /Bonjour/ })).toBeVisible();
-    // Dès le premier bien créé, les étapes restent accessibles dans le volet dédié.
-    const etapes = page.locator('summary').filter({ hasText: 'Les étapes de ma première location' });
-    if (await etapes.count()) await etapes.click();
+    // Dès le premier bien créé, les étapes restent accessibles dans le volet dédié. Depuis l'audit du 10/12 (ESP-04), ce
+    // volet est ouvert d'office : un clic le refermerait (recette n°78). On ne l'ouvre que s'il est fermé.
+    const etapes = page.locator("summary", { hasText: "Les étapes de ma première location" });
+    if (await etapes.count() && await etapes.locator("xpath=..").getAttribute("open") === null) await etapes.click();
     await expect(page.getByRole("region", { name: /Commençons votre première location|Terminer votre première location|Mettre votre premier (lot|bien) en location/ })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(0);
     await retenirSession("proprietaire", context);
@@ -79,7 +81,17 @@ test.describe("propriétaire direct", () => {
       // Selon la configuration, la fermeture est expliquée par le pilote,
       // l'absence du paiement en ligne ou les prérequis contractuels.
       const indisponible = page.getByText(/^Le paiement en ligne n'est pas encore ouvert/);
-      if (process.env.RECETTE_SOUSCRIPTIONS_FERMEES === "1") {
+      if (LANCEMENT_GRATUIT) {
+        // Mission Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, un espace sans abonnement (le
+        // compte de recette vient d'être créé) lit le texte du lancement — ni tarif, ni montant, ni bouton de paiement.
+        const encadre = page.locator("main [data-lancement-gratuit]");
+        await expect(encadre).toBeVisible();
+        for (const phrase of PHRASES_LANCEMENT) await expect(encadre).toContainText(phrase);
+        await expect(tarifs).toHaveCount(0);
+        await expect(recap).toHaveCount(0);
+        await expect(bouton).toHaveCount(0);
+        await expect(page.locator("main")).not.toContainText("€");
+      } else if (process.env.RECETTE_SOUSCRIPTIONS_FERMEES === "1") {
         await expect(pilote.or(indisponible)).toBeVisible();
         await expect(tarifs).toBeVisible();
         await expect(tarifs).toContainText(/Mensuel/);

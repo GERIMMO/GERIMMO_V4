@@ -29,8 +29,9 @@ import { IconeTrait } from "@/components/icone-trait";
 import { PhotoDecor } from "@/components/photo-decor";
 import { PHOTOS_ACCUEIL } from "@/lib/photos-decor";
 import { ValeurVivante } from "@/components/valeur-vivante";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Tableau de bord — Gerimmo" };
+export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
 
 // Une lecture qui échoue ne doit JAMAIS ressembler à du vide : un parc sans
 // biens rassure, une connexion perdue non. Chaque bloc dit lequel des deux
@@ -529,9 +530,6 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           </Link>
         </div>
 
-        <CanauxAccueilAgence base={base} reglages={reglagesEnvoi.error ? null : reglagesEnvoi.data}
-          envois={envoisProposes} peutRegler={peutReglerLesEnvois} />
-
         {planIllisible ? (
           <div className="p-4">
             <LectureImpossible quoi="ce que vous avez à traiter" />
@@ -544,7 +542,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
                 Aucun bail bloqué, aucune alerte confiée, aucun rapport à valider dans cette liste.
                 {/* La phrase ne renvoie « ci-dessous » que s'il y a des lots à y trouver. */}
                 {enPreparation.length > 0 && " Les lots en préparation restent à compléter ci-dessous."}{" "}
-                Gerimmo pose les alertes tout seul — diagnostic périmé, état des
+                {MARQUE.nom} pose les alertes tout seul — diagnostic périmé, état des
                 lieux à faire, loyer impayé : elles arriveront ici.
               </p>
               <span className="geste">
@@ -622,6 +620,12 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           </div>
         )}
       </section>
+
+      {/* Audit du 10/12 (ECR-10) : l'état des envois par courriel est une information, pas une tâche. Placé en tête de
+          « À traiter aujourd'hui · N », il précédait les N éléments comptés. Il vit sous la carte, comme chez le
+          propriétaire (« À savoir sur vos envois »). */}
+      <CanauxAccueilAgence base={base} reglages={reglagesEnvoi.error ? null : reglagesEnvoi.data}
+        envois={envoisProposes} peutRegler={peutReglerLesEnvois} />
 
       {finDeMiseEnPlace && (
         <div className="colonne-liste mt-6">
@@ -732,10 +736,19 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
               {erreurLots ? (
                 <LectureImpossible quoi="les lots du parc" />
               ) : lotsActifs.length === 0 ? (
-                <p className="vide">
-                  Aucun lot suivi pour l&apos;instant — le parc se remplit depuis
-                  l&apos;onglet Parc.
-                </p>
+                // Audit du 10/12 (ESP-08) : l'agent n'a pas d'onglet « Parc » et ne remplit pas son portefeuille
+                // lui-même. Une lecture du portefeuille en échec garde le texte général : l'encart d'échec dit pourquoi.
+                portefeuille && !(portefeuille instanceof PortefeuilleIndisponible) ? (
+                  <p className="vide">
+                    Aucun lot ne vous est encore confié. L&apos;administrateur de l&apos;agence vous confie un mandat
+                    depuis la fiche du propriétaire (champ « Confié à »).
+                  </p>
+                ) : (
+                  <p className="vide">
+                    Aucun lot suivi pour l&apos;instant — le parc se remplit depuis
+                    l&apos;onglet Parc.
+                  </p>
+                )
               ) : (
                 <div className="bloc-graph">
                   <Donut segments={segmentsParc} centre={`${tauxOccupation} %`} sous="LOUÉS" />

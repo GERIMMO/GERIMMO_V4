@@ -6,6 +6,7 @@
  * Nécessite SUPABASE_DB_URL. Chaque test tourne dans une transaction annulée.
  */
 import { readFileSync } from "node:fs";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { verifierBaseDeTest } from "./garde-base";
 import { config } from "dotenv";
 import { Client } from "pg";
@@ -320,6 +321,7 @@ describe.skipIf(!DB_URL)("grille tarifaire du 28/09/2026 — base", () => {
     });
 
     it("un ancien compte « premier bien offert » dont l'essai est échu est gelé en lecture seule après bascule", async () => {
+      await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
       const o = await org("proprietaire_direct", "essai", "historique");
       await db.query("select public.tache_systeme()");
       await db.query("update public.organizations set essai_fin = current_date - 1 where id = $1", [o]);
@@ -473,6 +475,7 @@ describe.skipIf(!DB_URL)("grille tarifaire du 28/09/2026 — base", () => {
     });
 
     it("point 12 : lot_equipements et cle_repartition_lignes sont gelés avec leur organisation", async () => {
+      await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
       const o = await org("proprietaire_direct", "essai");
       const b = await bien(o, 1);
       const eq = (await un<{ id: string }>(

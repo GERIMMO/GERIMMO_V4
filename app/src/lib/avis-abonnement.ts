@@ -27,6 +27,7 @@ import { REGIME_TVA } from "@/lib/editeur";
 import { dateParis } from "@/lib/heure-paris-calcul";
 import { jourEnLettres } from "@/lib/delai-retractation";
 import { etiquetteTaxes, formuleParCode, offreFormule, type Periodicite } from "@/lib/tarifs";
+import { MARQUE } from "./marque";
 
 export type Courrier = { sujet: string; html: string };
 
@@ -50,9 +51,9 @@ function enveloppe(titre: string, corps: string, lien: string | null, geste: str
         </a>
       </p>`
           : `<p style="margin:22px 0"><strong>${echapperMarque(geste)}</strong> depuis « Mon abonnement »,
-             dans votre espace Gerimmo.</p>`
+             dans votre espace ${MARQUE.nom}.</p>`
       }
-      <p style="color:#555">— Gerimmo, pour ${echapperMarque(organisation)}</p>
+      <p style="color:#555">— ${MARQUE.nom}, pour ${echapperMarque(organisation)}</p>
     </div>`;
 }
 
@@ -62,7 +63,7 @@ export function courrierFinEssai(p: {
   montantCents: number | null;
   lien: string | null;
 }): Courrier {
-  const titre = `Votre essai Gerimmo se termine : premier prélèvement le ${jour(p.premierPrelevementLe)}`;
+  const titre = `Votre essai ${MARQUE.nom} se termine : premier prélèvement le ${jour(p.premierPrelevementLe)}`;
   const montant = p.montantCents !== null ? ` de <strong>${eur(p.montantCents / 100)}</strong>` : "";
   return {
     sujet: titre,
@@ -159,7 +160,7 @@ export function courrierReconduction(p: {
   formule: string | null;
   lien: string | null;
 }): Courrier {
-  const titre = `Votre abonnement annuel Gerimmo sera reconduit le ${jour(p.echeance)}`;
+  const titre = `Votre abonnement annuel ${MARQUE.nom} sera reconduit le ${jour(p.echeance)}`;
   const mensuel = p.periodiciteSuivante === "mensuel";
   // Plan du 23/10 (R55) : « TTC » seulement si l'éditeur facture la TVA ; en franchise, le montant seul.
   const taxes = etiquetteTaxes("ttc", REGIME_TVA);

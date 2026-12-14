@@ -57,7 +57,7 @@ async function franchirLeSasMfa(page: Page) {
 
 test.use({ actionTimeout: 30000 });
 
-test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, solliciter par le carnet (resté privé, hors réseau)", async ({ browser }, info) => {
+test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter par le carnet (resté privé, hors réseau)", async ({ browser }, info) => {
   test.setTimeout(300_000);
   const url = process.env.SUPALOCAL_DB;
   test.skip(!url || !/^postgres(?:ql)?:\/\/[^@]*@127\.0\.0\.1:[0-9]{1,5}\/gerimmo_ci_[a-z_]+_api$/.test(url), "Base API fictive locale seulement");
@@ -195,7 +195,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
     await p.goto(`/espace/${ORG}/artisans`);
     await p.waitForLoadState("networkidle");
     const ligneArtisan = p.locator("li").filter({ hasText: raisonSociale });
-    await expect(ligneArtisan).toContainText("Inscrit, en attente de validation par Gerimmo");
+    await expect(ligneArtisan).toContainText("Inscrit, en attente de validation par Thira");
     await expect(ligneArtisan).toContainText("0611223344");
     await p.goto(`/espace/${ORG}/incidents?sel=${incident}`);
     await p.getByLabel("Quel artisan ? *").selectOption("plomberie");
@@ -204,7 +204,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Gerimmo, sollicite
     await expect(p.getByRole("link", { name: "Inviter un artisan" })).toHaveAttribute("href", `/espace/${ORG}/artisans#inviter-un-artisan`);
     await expect(p.getByRole("button", { name: "Chercher un artisan" })).toBeDisabled();
     // Seconde relecture du 15/10 : la fiche dit pourquoi l'artisan du carnet n'est pas proposé pour ce bien.
-    const pourquoi = p.locator("li").filter({ hasText: raisonSociale }).filter({ hasText: "inscription pas validée par Gerimmo" });
+    const pourquoi = p.locator("li").filter({ hasText: raisonSociale }).filter({ hasText: "inscription pas validée par Thira" });
     await expect(p.getByText("Dans votre carnet, ne peuvent pas être sollicités pour ce bien :")).toBeVisible();
     await expect(pourquoi).toBeVisible();
     await p.screenshot({ path: info.outputPath("4-proprietaire-avant-validation.png"), fullPage: true });

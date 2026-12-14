@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { formaterDate } from "@/lib/ged";
 import { GROUPES_DECRET, PIECES_DECRET, REFERENCE_PIECES_DECRET, RUBRIQUES_DECRET, type AnnexeDecret } from "@/lib/pieces-decret-2015";
+import { MARQUE } from "@/lib/marque";
 
 export type PieceDemandee = {
   id: string;
@@ -170,7 +171,7 @@ export function CartePiecesDemandees({
             <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-pieces-avant-bail>
               Avant la signature du bail, et pour une caution, seules les pièces de la liste ci-dessous peuvent être
               exigées ({REFERENCE_PIECES_DECRET}, {annexes.map((a) => `annexe ${a}`).join(" et ")}, en vigueur depuis le
-              1er janvier 2023). Gerimmo ne laisse pas en demander d’autre ici ; il ne contrôle pas ce que vous
+              1er janvier 2023). {MARQUE.nom} ne laisse pas en demander d’autre ici ; il ne contrôle pas ce que vous
               demandez par un autre moyen.
             </p>
             <div className="space-y-2">

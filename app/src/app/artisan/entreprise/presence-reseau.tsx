@@ -2,6 +2,7 @@ import { CheckCircle2, CircleDashed, Network } from "lucide-react";
 import { presenceReseau, type FichePresenceReseau } from "@/lib/reseau";
 import { Carte } from "../ui";
 import styles from "./entreprise.module.css";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * « Suis-je proposé dans le réseau Gerimmo ? » (décision du dirigeant du 23/10/2026, migration 20261023180000).
@@ -15,7 +16,7 @@ export function PresenceReseau({ fiche, exclu }: { fiche: FichePresenceReseau; e
   return (
     <Carte className={styles.bloc}>
       <div className={styles.titreBloc}><span className={styles.icone}><Network size={19} aria-hidden/></span><div><h2>Suis-je proposé dans le réseau ?</h2><p>{propose ? "Oui : les propriétaires de votre zone vous trouvent pour vos métiers." : "Pas encore : voici ce qui manque."}</p></div></div>
-      <ul className="space-y-2" aria-label="Conditions pour être proposé dans le réseau Gerimmo">
+      <ul className="space-y-2" aria-label={`Conditions pour être proposé dans le réseau ${MARQUE.nom}`}>
         {conditions.map((c) => (
           <li key={c.cle} className="flex items-start gap-2 text-[0.9375rem]">
             {c.remplie ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[var(--success)]" aria-hidden/> : <CircleDashed size={18} className="mt-0.5 shrink-0 text-[var(--texte-secondaire)]" aria-hidden/>}
@@ -23,7 +24,7 @@ export function PresenceReseau({ fiche, exclu }: { fiche: FichePresenceReseau; e
           </li>
         ))}
       </ul>
-      <p className={styles.aide}>Vous êtes proposé pour chaque bien situé dans votre zone (le code postal du bien, ou son département si vous avez choisi tout le département), pour chacun de vos métiers. Pour les travaux qui l’exigent, il faut aussi une garantie décennale valide. Un client ou Gerimmo peut vous écarter par une liste noire.</p>
+      <p className={styles.aide}>Vous êtes proposé pour chaque bien situé dans votre zone (le code postal du bien, ou son département si vous avez choisi tout le département), pour chacun de vos métiers. Pour les travaux qui l’exigent, il faut aussi une garantie décennale valide. Un client ou {MARQUE.nom} peut vous écarter par une liste noire.</p>
     </Carte>
   );
 }

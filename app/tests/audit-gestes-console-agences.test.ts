@@ -84,13 +84,13 @@ describe.skipIf(!urlBase)("agences : titulaire d'un mandat, lot retiré, accès 
       expect(await titulaire()).toBeNull();
     });
 
-    it("le responsable confie le mandat à un agent, puis le rend à toute l'agence ; un second envoi ne change rien", async () => {
+    it("le responsable confie le mandat à un agent, puis le rend à l'administrateur seul ; un second envoi ne change rien", async () => {
       expect(await confier(agent)).toEqual({ succes: "Mandat confié." });
       expect(await titulaire()).toBe(agent);
       expect(banc.revalidations).toEqual([`/agence/${org}/personnes/${mandant}`, `/agence/${org}`, `/agence/${org}/parc`]);
       expect(await confier(agent)).toEqual({ succes: "Mandat confié." });
       expect(await titulaire()).toBe(agent);
-      expect(await confier(null)).toEqual({ succes: "Mandat suivi par toute l'agence." });
+      expect(await confier(null)).toEqual({ succes: "Mandat suivi par l'administrateur : aucun agent ne le voit." });
       expect(await titulaire()).toBeNull();
     });
 

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Modale } from "@/components/ui/modale";
 import { afficherToast } from "@/components/ui/toast";
 import { useRacineEspace } from "@/components/racine-espace-contexte";
+import { MARQUE } from "@/lib/marque";
 
 export type AlerteRang = {
   id: string;
@@ -229,7 +230,7 @@ export function ModaleAlerte({
             onClick={() => setClotureOuverte(true)}
             className="lien-discret text-[13px]"
           >
-            Déjà réglé en dehors de Gerimmo ? Clore à la main
+            Déjà réglé en dehors de {MARQUE.nom} ? Clore à la main
           </button>
           <Button type="button" variant="ghost" size="sm" onClick={fermer}>
             Fermer
@@ -243,7 +244,7 @@ export function ModaleAlerte({
           {geste?.seFermeSeule && (
             <p className="mt-0 mb-1 text-[13px] text-muted-foreground">
               À n’employer que si le geste a eu lieu ailleurs : déposé dans
-              Gerimmo, il aurait fermé l’alerte tout seul.
+              {MARQUE.nom}, il aurait fermé l’alerte tout seul.
             </p>
           )}
           <textarea

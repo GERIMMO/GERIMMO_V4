@@ -18,6 +18,7 @@ import { chainesDocumentees, fluideCompatible } from "@/lib/compteurs-facture";
 import { CATEGORIES_FOURNITURE, type DemandeReleve, type CompteurConsommation, type ReleveConsommation, type FactureFourniture } from "@/lib/consommations";
 import { CircleCheck, ClipboardList, House, Droplets, Coins } from "lucide-react";
 import styles from "./consommations.module.css";
+import { MARQUE } from "@/lib/marque";
 
 export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgId, base, factureId, existante, lots, lectureSeule, categorie, reglagesPrecedents, baux = [], compteurs = [], releves = [], demandes = [], facture, aujourdhui }: { pleinePage?: boolean; decomptes?: import("@/lib/regularisation-fournitures").EtatLigneDecompte[] | null; cles?: CleFacture[]; bienId: string; orgId: string; base: string; factureId: string; existante?: RepartitionFourniture; lots: { id: string; nom: string }[]; lectureSeule: boolean; categorie: string; reglagesPrecedents?: { mode_interface?: string; colocation?: string | null }; baux?: ({ id: string; nom: string; chambre_id?:string|null } & BailPourConseil)[]; compteurs?: CompteurConsommation[]; releves?: ReleveConsommation[]; demandes?: DemandeReleve[]; facture?: FactureFourniture; ouvertInitialement?: boolean; aujourdhui: string }) {
   const router=useRouter();
@@ -71,8 +72,8 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
     {erreurCorrection && <p role="alert" className={styles.error}>{erreurCorrection}</p>}
     {vue === 2 && facture && <section id="facture-etape-1" className={styles.factureDeposee}><h2>1 · Facture déposée</h2><div className={styles.line}><strong>{facture.reference}</strong><strong>{eur(Number(facture.total_cents)/100)}</strong></div><p>{formaterDate(facture.periode_debut)} – {formaterDate(facture.periode_fin)}</p>{facture.consommation!=null && <p>Consommation facturée · {Number(facture.consommation).toLocaleString("fr-FR")} {facture.unite_consommation==="m3"?"m³":facture.unite_consommation}</p>}</section>}
       {!lectureSeule && r?.statut !== "validee" && vue === 2 && <form data-saisie-confirmee action={form => { modifier(false); submit(form); }} onChange={() => modifier(true)} onReset={e => e.preventDefault()} id="facture-etape-2" className={styles.form}>
-        <h2>Répartition conseillée par Gerimmo</h2>
-        <p className={styles.muted}>{lots.length===1 ? "Cette facture concerne un seul logement : sa part est calculée selon les périodes d’occupation, sans exiger de compteur divisionnaire." : mode==="consommations" ? "Les compteurs individuels permettent une répartition selon la consommation. Les index déjà connus sont repris ; complétez seulement les dates manquantes." : "Gerimmo reprend la clé du bâtiment ou votre méthode précédente. Vous pouvez changer de méthode si les relevés et le bail le permettent."}</p>
+        <h2>Répartition conseillée par {MARQUE.nom}</h2>
+        <p className={styles.muted}>{lots.length===1 ? "Cette facture concerne un seul logement : sa part est calculée selon les périodes d’occupation, sans exiger de compteur divisionnaire." : mode==="consommations" ? "Les compteurs individuels permettent une répartition selon la consommation. Les index déjà connus sont repris ; complétez seulement les dates manquantes." : `${MARQUE.nom} reprend la clé du bâtiment ou votre méthode précédente. Vous pouvez changer de méthode si les relevés et le bail le permettent.`}</p>
         {facture?.periode_debut===facture?.periode_fin && <p className={styles.muted}>La période saisie couvre une seule journée. Vérifiez les dates indiquées sur votre facture.</p>}
         <fieldset className={styles.choixMethodes}><legend className="sr-only">Méthode de répartition</legend>
           {[
@@ -110,8 +111,8 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
         </section>}
         {colocationConcernee && <details open={!reglages?.colocation}><summary>Colocation à plusieurs baux</summary><label>Répartition entre chambres<select name="colocation" defaultValue={reglages?.colocation ?? ""}><option value="">À préciser si concerné</option><option value="egales">Parts égales par chambre</option><option value="surfaces">Surface des chambres</option></select></label></details>}
         {reglagesPrecedents && !r && <p className={styles.caption}>La méthode de la facture précédente est reprise. Vérifiez qu’elle convient à cette période.</p>}
-        <aside className={styles.muted} aria-label="Conseil Gerimmo">
-          <strong>Conseil Gerimmo · {CATEGORIES_FOURNITURE[categorie as keyof typeof CATEGORIES_FOURNITURE] ?? "Nature à préciser"}</strong>
+        <aside className={styles.muted} aria-label={`Conseil ${MARQUE.nom}`}>
+          <strong>Conseil {MARQUE.nom} · {CATEGORIES_FOURNITURE[categorie as keyof typeof CATEGORIES_FOURNITURE] ?? "Nature à préciser"}</strong>
           <p>{conseilFacture(categorie)}</p>
           {recuperable && <p>Le calcul tient compte de l’occupation et du mode de charges du bail. Aucun complément pour les charges couvertes par un forfait ; les provisions seront déduites lors de la régularisation.</p>}
           <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F947" target="_blank" rel="noreferrer">Règles des charges récupérables · baux d’habitation</a>

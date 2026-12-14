@@ -281,12 +281,16 @@ function passagesSains(maintenant = MATIN) {
     mission, debut: le, fin: le, expiration: null, etat: "termine", compte: 0, bilan: { envoyees: 0 },
   }));
 }
-/** Les deux tâches suivies hors missions (journal technique) : le suivi des dossiers et la sauvegarde, passés à l'heure. */
+/**
+ * Les tâches suivies hors missions (journal technique) : le suivi des dossiers et la sauvegarde, passés à l'heure ; depuis
+ * l'audit du 10/12 (CON-08), aussi la tâche des factures de chaque minute, avec son battement de l'heure.
+ */
 function journalSain(maintenant = MATIN) {
   const le = new Date(maintenant.getTime() - 2 * 3_600_000).toISOString();
   return [
     { evenement: "tache_orchestrateur", details: { dossiers: 3, rapports_prepares: 0 }, created_at: le },
     { evenement: "tache_sauvegarde", details: { echecs: 0, octets: 1024, fichiers: 3, taches: 9 }, created_at: le },
+    { evenement: "tache_factures", details: { traitees: 0, a_verifier: 0, echecs: 0, notifications_en_echec: 0 }, created_at: le },
   ];
 }
 function base(o: Options = {}) {
@@ -378,7 +382,7 @@ describe("le passage du relais", () => {
     });
     for (const v of Object.values(terminaison(b.appels)?.p_compteurs as Record<string, unknown>)) expect(typeof v).toBe("number");
     const html = JSON.parse(corps[0]).html as string;
-    expect(JSON.parse(corps[0]).subject).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(JSON.parse(corps[0]).subject).toBe("Thira — relais de 5 h : 1 point à vérifier");
     expect(html).toContain("Nouvelles inscriptions");
     expect(html).toContain("Espaces de propriétaires ouverts en 24 h : 2");
     expect(html).toContain("Sur 7 jours : 3 — au total : 9");
@@ -476,7 +480,7 @@ describe("le passage du relais", () => {
     const b = base({ contacts: { data: { en_attente: 2, depuis_plus_de_48h: 1 }, error: null } });
     const r = await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: lireAdressesRelais("relais@example.com"), site: "https://gerimmo.test" });
     expect(r).toMatchObject({ statut: "envoye", points: 1, envoyes: 1 });
-    expect(fournisseur.acceptes[0].subject).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(fournisseur.acceptes[0].subject).toBe("Thira — relais de 5 h : 1 point à vérifier");
     expect(terminaison(b.appels)).toMatchObject({
       p_points: 1,
       p_compteurs: expect.objectContaining({ demandes_contact_en_attente: 2, demandes_contact_48h: 1, lectures_impossibles: 0 }),
@@ -526,7 +530,7 @@ describe("le passage du relais", () => {
     const r = await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: ADRESSES, site: "https://gerimmo.test" });
     expect(r).toMatchObject({ statut: "envoye", points: 1, envoyes: 2, destinataires: 2 });
     expect(fournisseur.acceptes.map((m) => m.to)).toEqual([["relais@example.com"], ["second@example.org"]]);
-    expect(fournisseur.acceptes[0].subject).toBe("Gerimmo — relais de 5 h : 1 point à vérifier");
+    expect(fournisseur.acceptes[0].subject).toBe("Thira — relais de 5 h : 1 point à vérifier");
     const cles = fournisseur.cles();
     expect(cles).toHaveLength(2);
     expect(new Set(cles).size).toBe(2);
@@ -595,7 +599,7 @@ describe("le passage du relais", () => {
       .toEqual([{ libelle: "Vérification des urgences du relais (toutes les 10 minutes)", etat: "sans_passage" }]);
     const html = htmlAlerteRelais({ ...RIEN, taches: [{ libelle: "Vérification des urgences du relais (toutes les 10 minutes)", etat: "sans_passage" }] }, MATIN, "https://gerimmo.test/admin");
     expect(html).toContain("Vérification des urgences du relais (toutes les 10 minutes) : lancée à l’heure, mais le serveur n’a reçu aucun passage depuis plus de 30 minutes (extension pg_net, adresse du site ou jeton à vérifier)");
-    expect(sujets).toEqual(Array(4).fill("Gerimmo — relais de 5 h : 1 point à vérifier"));
+    expect(sujets).toEqual(Array(4).fill("Thira — relais de 5 h : 1 point à vérifier"));
   });
 
   it("appelé deux fois le même jour : le second passage n'envoie rien", async () => {
@@ -720,7 +724,8 @@ describe("les tâches suivies par l'écran Santé", () => {
     const fournisseur = fauxFournisseurEmail();
     vi.stubGlobal("fetch", fournisseur.fetch);
     const vieux = new Date(MATIN.getTime() - 30 * 3_600_000).toISOString();
-    const journal = journalSain().map((l) => ({ ...l, created_at: vieux }));
+    // Seuls le suivi des dossiers et la sauvegarde sont vieillis ici ; la tâche des factures a son cas plus bas.
+    const journal = journalSain().map((l) => (l.evenement === "tache_factures" ? l : { ...l, created_at: vieux }));
     const b = base({ journal });
     const r = await passerAlerteRelais({ db: b.db, maintenant: MATIN, adresses: ADRESSES, site: "https://gerimmo.test" });
     expect(r).toMatchObject({ statut: "envoye", points: 2 });
@@ -738,6 +743,25 @@ describe("les tâches suivies par l'écran Santé", () => {
     const r3 = await passerAlerteRelais({ db: cleSansEffet.db, maintenant: MATIN, adresses: ADRESSES, site: "https://gerimmo.test" });
     expect(terminaison(cleSansEffet.appels)?.p_compteurs).toMatchObject({ arrets_actifs: 1, taches_absentes: 2 });
     expect(r3).toMatchObject({ points: 3 });
+  });
+
+  // Audit du 10/12 (CON-08) : la tâche des factures de chaque minute est suivie par Santé ; muette, elle est signalée.
+  // Elle s'arrête avec la clé « rappels » (app/api/cron/factures/route.ts) : sous cet arrêt, son absence n'est pas
+  // comptée en plus ; sous l'arrêt d'une autre mission, elle l'est.
+  it("la tâche des factures absente est signalée, sauf sous l'arrêt « rappels » qui la retient", async () => {
+    vi.stubEnv("RESEND_API_KEY", "cle-de-test");
+    const fournisseur = fauxFournisseurEmail();
+    vi.stubGlobal("fetch", fournisseur.fetch);
+    const vieux = new Date(MATIN.getTime() - 4 * 3_600_000).toISOString();
+    const journal = journalSain().map((l) => (l.evenement === "tache_factures" ? { ...l, created_at: vieux } : l));
+    const seule = base({ journal });
+    expect(await passerAlerteRelais({ db: seule.db, maintenant: MATIN, adresses: ADRESSES, site: "https://gerimmo.test" })).toMatchObject({ statut: "envoye", points: 1 });
+    expect(terminaison(seule.appels)?.p_compteurs).toMatchObject({ taches_absentes: 1, taches_en_echec: 0 });
+    for (const [cle, absentes] of [["rappels", 0], ["relances", 1]] as const) {
+      const sousArret = base({ journal, sentinelle: { data: { ...SAINE, arrets: [{ cle, depuis: "2026-10-13T20:10:00Z" }] }, error: null } });
+      await passerAlerteRelais({ db: sousArret.db, maintenant: MATIN, adresses: ADRESSES, site: "https://gerimmo.test" });
+      expect(terminaison(sousArret.appels)?.p_compteurs, cle).toMatchObject({ arrets_actifs: 1, taches_absentes: absentes });
+    }
   });
 });
 

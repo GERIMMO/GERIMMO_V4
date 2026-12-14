@@ -79,7 +79,7 @@ describe("la fiche du bail", () => {
   it("annonce, avant le dépôt du contrat, le mois à partir duquel les loyers seront suivis — seulement si la base connaît la règle", () => {
     expect(page).toContain('const moisBasculeAnnonce = bail.etat === "brouillon" && !basculeIndisponible ? moisEnClair(premierMoisSuivi(bail.date_debut, aujourdhuiParis())) : null;');
     expect(page).toContain("{moisBasculeAnnonce && !bail.document_signe && <p className=\"text-sm\" data-loyers-suivis-a-partir>");
-    expect(page).toContain("Gerimmo suivra les loyers à partir {deElide(moisBasculeAnnonce)} : ceux d’avant ne seront pas réclamés.");
+    expect(page).toContain("{MARQUE.nom} suivra les loyers à partir {deElide(moisBasculeAnnonce)} : ceux d’avant ne seront pas réclamés.");
   });
 
   it("transmet à la rubrique des loyers la date posée par la base, en clair, et le premier exercice régularisable", () => {
@@ -94,7 +94,7 @@ describe("la rubrique « Loyers & paiements »", () => {
   it("dit depuis quand les loyers sont suivis, et que ceux d'avant ne sont pas réclamés", () => {
     expect(loyers).toContain("{loyersSuivisDepuis && (");
     expect(loyers).toContain("data-loyers-suivis-depuis");
-    expect(loyers).toContain("Gerimmo suit les loyers de ce bail depuis {loyersSuivisDepuis}.");
+    expect(loyers).toContain("{MARQUE.nom} suit les loyers de ce bail depuis {loyersSuivisDepuis}.");
     expect(loyers).toContain("ils ne sont pas réclamés.");
   });
 
@@ -106,7 +106,7 @@ describe("la rubrique « Loyers & paiements »", () => {
   it("régularisation des charges : dit quel est le premier exercice régularisable, et ne propose pas un exercice que la base refusera", () => {
     expect(loyers).toContain("{!chargesForfait && loyersSuivisDepuis && premierExerciceRegularisable !== null && (");
     expect(loyers).toContain("data-regularisation-apres-bascule");
-    expect(loyers).toContain("le premier exercice de charges régularisable dans Gerimmo est {premierExerciceRegularisable}.");
+    expect(loyers).toContain("le premier exercice de charges régularisable dans {MARQUE.nom} est {premierExerciceRegularisable}.");
     expect(loyers).toContain("qui ne connaît pas les provisions versées jusque-là.");
     expect(loyers).toContain("? Math.max(exerciceParDefaut, premierExerciceRegularisable)");
     expect(loyers).toContain("premierExerciceRegularisable !== null && premierExerciceRegularisable <= Number(aujourdhui.slice(0, 4))");

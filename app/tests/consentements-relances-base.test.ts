@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { verifierBaseDeTest } from "./garde-base";
@@ -146,6 +147,7 @@ describe.skipIf(!url)("consentements et confirmations aux paliers de relance", (
   it("le retrait reste permis après expiration de l’essai sans laisser le contexte système ouvert",async()=>{
     await agir(locataire);await accord();await accord("recommandes");
     await db.query("reset role");await db.query("select tache_systeme()");
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     await db.query("update organizations set status='essai',essai_fin=aujourdhui_paris()-1 where id=$1",[org]);
     await db.query("select set_config('gerimmo.systeme','',true)");
     await agir(locataire);

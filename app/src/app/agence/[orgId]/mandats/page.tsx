@@ -10,8 +10,9 @@ import { IndicateurLien } from "@/components/ui/indicateur-lien";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { TAILLE_PAQUET_IDENTIFIANTS } from "@/lib/lectures-fiscales";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Mandats & versements — Gerimmo" };
+export const metadata = { title: `Mandats & versements — ${MARQUE.nom}` };
 
 // Mandats & versements (maquette v6, admin d'agence) : chaque mandat actif avec
 // son mandant, ses lots, son dernier rapport de gestion et l'état du
@@ -142,7 +143,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
         <span className="mono-discret">{liste.length} mandat{liste.length > 1 ? "s" : ""} en cours</span>
       </div>
       <p className="mb-4 text-sm text-muted-foreground">
-        Ouvrez la fiche du propriétaire pour générer un rapport de gestion, l’envoyer ou enregistrer un versement. Le mandant reçoit son rapport par e-mail, sans compte Gerimmo.
+        Ouvrez la fiche du propriétaire pour générer un rapport de gestion, l’envoyer ou enregistrer un versement. Le mandant reçoit son rapport par e-mail, sans compte {MARQUE.nom}.
       </p>
 
       {enAttenteVersement > 0 && (

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { formaterDate } from "@/lib/ged";
 import { dateLimiteCongeBailleur } from "@/lib/delai-conge-bailleur";
 import { CONGE_SANS_GARANTIE, CONGE_ACHETE_OCCUPE, CONGE_NOTICE_A_JOINDRE, CONGE_RECEPTION } from "@/lib/documents/catalogue-options";
+import { MARQUE } from "@/lib/marque";
 
 // Génération du congé délivré par le bailleur : le motif (vente, reprise ou
 // motif légitime et sérieux) et ses précisions sont les choix du geste — ils
@@ -59,7 +60,7 @@ export function GenererCongeBailleur({
         au moins <b className="font-semibold">{meuble ? "3 mois" : "6 mois"}</b> avant
         l&apos;échéance. À notifier par lettre recommandée avec demande d&apos;avis de réception, acte de
         commissaire de justice ou remise en main propre contre récépissé ou émargement — à chaque locataire
-        individuellement. Gerimmo ne notifie pas ce congé : la date de réception est à
+        individuellement. {MARQUE.nom} ne notifie pas ce congé : la date de réception est à
         enregistrer ensuite sur la fiche du bail.
         {terme
           ? ` Terme de la période en cours : ${formaterDate(terme)} — si le préavis n'y tient plus à la date de réception, le congé vise l'échéance suivante.`
@@ -234,7 +235,7 @@ export function GenererCongeBailleur({
         <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-conge-a-faire-relire={motif}>
           <strong>À faire relire avant de notifier.</strong> Faites relire ce congé pour {motif === "vente" ? "vente" : "reprise"}{" "}
           (ADIL, avocat, commissaire de justice). {CONGE_SANS_GARANTIE}
-          {motif === "reprise" && " Gerimmo ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés."}
+          {motif === "reprise" && ` ${MARQUE.nom} ne génère pas la lettre tant que le nom du bénéficiaire, son lien avec vous, son adresse et les raisons de la reprise ne sont pas renseignés.`}
         </p>
       )}
       {motif === "vente" && !meuble && (

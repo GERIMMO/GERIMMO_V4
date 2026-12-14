@@ -39,7 +39,7 @@ async function preparer<T>(travail: () => Promise<T>): Promise<T | typeof PANNE>
 }
 /** Essai CORRIGÉ (`it`) : une préparation en panne fait échouer l'essai, au lieu de le laisser passer au vert sans rien vérifier. */
 const PREPARATION_EN_PANNE = "préparation en panne : l'essai ne prouve rien (voir l'erreur affichée au-dessus)";
-const GENERIQUE = /Gerimmo n’a pas pu terminer cette action/;
+const GENERIQUE = /Thira n’a pas pu terminer cette action/;
 
 describe.skipIf(!URL_BASE)("Gestes d'argent — défauts constatés (essais attendus en échec)", () => {
   const banc = ouvrirBanc(etat);

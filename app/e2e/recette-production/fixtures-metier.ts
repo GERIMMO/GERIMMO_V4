@@ -4,20 +4,22 @@ import { Client } from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { lireComptes, type Comptes } from './cible';
+import { estOrigineProductionAdmise } from '@/lib/site';
+import { lireComptes, verifierCible, type Comptes } from './cible';
 
 export type BaseRecette = {
   db: Client; comptes: Comptes; artisanId: string; artisanCompteId: string;
   locataireId: string; locataireCompteId: string; gerantId: string;
 };
 export async function avecBaseRecette<T>(faire: (base: BaseRecette) => Promise<T>): Promise<T> {
-  const comptes = lireComptes(), env = process.env, url = new URL(env.RECETTE_URL ?? '');
+  const comptes = lireComptes(), env = process.env;
+  const siteProduction = estOrigineProductionAdmise(verifierCible(env.RECETTE_URL));
   const local = ['127.0.0.1', 'localhost'].includes(env.PGHOST ?? '')
     && /^gerimmo_ci_[a-z_]+$/.test(env.PGDATABASE ?? '')
-    && url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname);
+    && !siteProduction;
   const production = env.PGHOST === 'aws-0-eu-west-3.pooler.supabase.com'
     && env.PGUSER === 'postgres.rddlxunppddzpsaatdaz' && env.PGDATABASE === 'postgres'
-    && url.href === 'https://www.gerimmo.app/' && env.GITHUB_REF === 'refs/heads/main'
+    && siteProduction && env.GITHUB_REF === 'refs/heads/main'
     && env.GITHUB_WORKFLOW === 'Recette de production avec nettoyage';
   if (env.RECETTE_AUTONOME !== '1' || !/^r[0-9]{6,20}-[0-9]{1,5}$/.test(comptes.suffixe) || !(local || production)) throw new Error('Fixtures réservées au chantier autonome isolé.');
   const db = new Client(production ? { ssl: { ca: fs.readFileSync(path.join(__dirname, 'supabase-ca.crt'), 'utf8'), rejectUnauthorized: true } } : {});

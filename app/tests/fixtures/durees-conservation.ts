@@ -491,7 +491,7 @@ export const DUREES_CONSERVATION: readonly DureeConservation[] = [
   // l'archive d'un compte fermé est retirée dix ans après la fin de l'exercice de la facture
   // (archives_comptes.factures_conservees_jusqu_au, purger_archives_comptes).
   ligne({
-    donnees: "Factures d’abonnement émises par Gerimmo",
+    donnees: "Factures d’abonnement émises par Thira",
     data_type: null,
     duree_mois: 120,
     declencheur: "Émission",
@@ -504,7 +504,7 @@ export const DUREES_CONSERVATION: readonly DureeConservation[] = [
   // l'émission et de la fin de l'exercice, à défaut de la fin du dernier abonnement payé) — six ans alors, dix ans
   // depuis 20261125103000 (lot T4).
   ligne({
-    donnees: "Factures d’abonnement émises par Gerimmo",
+    donnees: "Factures d’abonnement émises par Thira",
     data_type: "archive:facture",
     duree_mois: 120,
     declencheur: "Fin de l'exercice de la facture, à défaut fin du dernier abonnement payé",

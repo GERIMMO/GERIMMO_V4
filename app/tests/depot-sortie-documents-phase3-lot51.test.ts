@@ -268,7 +268,7 @@ describe("W17, W21, W22 — congé délivré par le bailleur", () => {
     const html = await conge(options);
     const texte = texteDe(html);
     expect(html).not.toContain('<p class="etiquette">Notification</p>');
-    expect(texte).not.toMatch(/Gerimmo génère|ne le notifie jamais|fiche du bail|À notifier par/);
+    expect(texte).not.toMatch(/Thira génère|ne le notifie jamais|fiche du bail|À notifier par/);
     // La lettre elle-même est inchangée : elle notifie le congé et en donne la date d'effet.
     expect(texte).toContain("Nous vous notifions par la présente congé du logement désigné ci-dessus");
   });

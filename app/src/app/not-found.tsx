@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarqueGerimmo } from "@/components/marque-gerimmo";
 import { LienRetourIntrouvable } from "@/components/ecran-introuvable";
+import { MARQUE } from "@/lib/marque";
 
 // La page « introuvable » de toute l'application (audit du 27/09). Il n'y en
 // avait aucune : une URL inconnue, ou l'ancien lien d'une quittance reçue par
@@ -13,7 +14,7 @@ import { LienRetourIntrouvable } from "@/components/ecran-introuvable";
 // page en portait deux. Le visiteur sans compte a aussi ses sorties : la
 // vitrine et le journal (« mon espace » le menait à la connexion).
 export const metadata: Metadata = {
-  title: "Page introuvable — Gerimmo",
+  title: `Page introuvable — ${MARQUE.nom}`,
 };
 
 export default function PageIntrouvable() {
@@ -36,7 +37,7 @@ export default function PageIntrouvable() {
         <p className="mt-4 text-sm text-[var(--texte-secondaire)]">
           Pas encore de compte&nbsp;?{" "}
           <Link href="/" className="lien-texte">
-            Découvrir Gerimmo
+            Découvrir {MARQUE.nom}
           </Link>{" "}
           ou{" "}
           <Link href="/journal" className="lien-texte">

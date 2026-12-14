@@ -8,8 +8,9 @@ import { lireLignes, texte } from "@/lib/documents/modeles/catalogue-bail";
 import { FormulaireCatalogue } from "./formulaire-catalogue";
 import { buttonVariants } from "@/components/ui/button";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 // Même nom que le H1 et que le lien qui y mène depuis Documents (24/09).
-export const metadata={title:"Préparer un document — Gerimmo"};
+export const metadata={title:`Préparer un document — ${MARQUE.nom}`};
 export default async function PageCatalogue({params,searchParams}:{params:Promise<{orgId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const {orgId}=await params, brut=await searchParams;
   const {supabase,organisation,role,estProprietaire}=await verifierAccesEspace(orgId);
@@ -69,7 +70,7 @@ export default async function PageCatalogue({params,searchParams}:{params:Promis
     <div><Link href={`${baseOrg}/documents`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Documents</Link>
     <header className="entete-page"><div><TitreEcran rubrique="documents">Préparer un document</TitreEcran><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Choisissez une situation ou recherchez un document.</p></div></header></div>
     {choisi?<><Link href={`${base}?${new URLSearchParams({... (situation?{situation}:{}),...(bail?{bail}:{})})}`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Choisir un autre document</Link><section className="rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-card p-5 shadow-[var(--ombre-1)] sm:p-7"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{choisi.famille}</p><h2 className="mt-2">{choisi.nom}</h2><p className="mb-6 mt-2 text-sm text-muted-foreground">{choisi.description}</p>
-      {!Object.hasOwn(MODELES,choisi.code)?<p role="status" className="rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-[var(--filet-leger)] p-4 text-sm">Ce modèle est en préparation : Gerimmo ne présentera pas un document provisoire à la place de la pièce attendue.</p>:
+      {!Object.hasOwn(MODELES,choisi.code)?<p role="status" className="rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-[var(--filet-leger)] p-4 text-sm">Ce modèle est en préparation : {MARQUE.nom} ne présentera pas un document provisoire à la place de la pièce attendue.</p>:
       erreur?<p role="alert" className="err">{erreur}</p>:cibles.choix.length?<FormulaireCatalogue key={`${choisi.id}-${page}-${bail}`} orgId={orgId} modeleId={choisi.id} choix={cibles.choix} garants={garants} titulaires={titulaires} racine={racineEspace(estProprietaire)}/>:<p className="rounded-[var(--rayon-carte)] bg-[var(--filet-leger)] p-4 text-sm">Aucun dossier compatible sur cette page. Vérifiez les informations et l’avancement du dossier concerné.{bail&&<> <Link href={lien(choisi.id).replace(`&bail=${bail}`,"")} className="underline">Afficher tous les dossiers</Link></>}</p>}
       {(page>0||cibles.suite)&&<nav aria-label="Pages des dossiers" className="mt-5 flex items-center gap-4 text-sm">{page>0&&<Link href={lien(choisi.id,page-1,departs.slice(0,page-1))} className="underline">Dossiers précédents</Link>}<span>Page {page+1} · 50 dossiers au maximum</span>{cibles.suite&&<Link href={lien(choisi.id,page+1,[...departs,cibles.suivant??(page+1)*DOSSIERS_PAR_PAGE])} className="underline">Dossiers suivants</Link>}</nav>}
     </section></>:<>

@@ -7,6 +7,7 @@ import type { PreparationDevis } from "@/lib/parcours-devis-artisan";
 import { FormulaireDevis } from "./formulaire-devis";
 import type { LigneGardee } from "@/lib/lignes-devis-gardees";
 import { CLASSE_BOUTON_PRINCIPAL, CLASSE_BOUTON_SOBRE } from "../../ui";
+import { MARQUE } from "@/lib/marque";
 
 export function FormulaireAvecReprise({ compteId, ...props }: {
   compteId: string; sollicitationId: string; echeanceParDefaut: string; initiale?: PreparationDevis | null; erreurPreparation?: string;
@@ -31,8 +32,8 @@ export function FormulaireAvecReprise({ compteId, ...props }: {
       <FilePenLine className="text-[var(--encre)]" aria-hidden />
       <h2 id="reprise-devis" className="text-2xl">Reprendre votre devis</h2>
       <p>Une saisie est conservée sur cet appareil depuis le {new Date(b.enregistreLe).toLocaleString("fr-FR")}.</p>
-      <p className="text-sm text-muted-foreground">Elle n’a pas été confirmée sur Gerimmo. La reprise ne valide pas le devis et ne l’envoie pas.</p>
-      {conflit ? <p role="status" className="rounded-[var(--rayon-champ)] bg-[var(--warning-soft)] p-4 text-sm text-[var(--warning-soft-foreground)]">La version Gerimmo a changé ou n’a pas pu être vérifiée. Consultez votre copie ci-dessous avant de reprendre la version enregistrée ; elle ne sera pas remplacée automatiquement.</p> : <p className="whitespace-pre-wrap break-words">{b.contenu.diagnostic || "Devis en cours de rédaction"}</p>}
+      <p className="text-sm text-muted-foreground">Elle n’a pas été confirmée sur {MARQUE.nom}. La reprise ne valide pas le devis et ne l’envoie pas.</p>
+      {conflit ? <p role="status" className="rounded-[var(--rayon-champ)] bg-[var(--warning-soft)] p-4 text-sm text-[var(--warning-soft-foreground)]">La version {MARQUE.nom} a changé ou n’a pas pu être vérifiée. Consultez votre copie ci-dessous avant de reprendre la version enregistrée ; elle ne sera pas remplacée automatiquement.</p> : <p className="whitespace-pre-wrap break-words">{b.contenu.diagnostic || "Devis en cours de rédaction"}</p>}
       <details className="rounded-[var(--rayon-champ)] border border-[var(--filet)] px-4 py-1 open:pb-4">
         <summary className="flex min-h-11 cursor-pointer items-center font-medium">Consulter ma saisie conservée</summary>
         <dl className="mt-3 space-y-3 text-sm">
@@ -42,7 +43,7 @@ export function FormulaireAvecReprise({ compteId, ...props }: {
       </details>
       <div className="flex flex-wrap gap-3">
         {!conflit && <button className={`${CLASSE_BOUTON_PRINCIPAL} sm:w-auto`} onClick={() => setChoix({ copie: b })}>Reprendre ma saisie</button>}
-        <button className={`${CLASSE_BOUTON_SOBRE} sm:w-auto`} onClick={() => { effacerDevisLocal(cle, b); setChoix({}); }}>{conflit ? "Effacer ma copie et garder la version Gerimmo" : "Effacer cette copie"}</button>
+        <button className={`${CLASSE_BOUTON_SOBRE} sm:w-auto`} onClick={() => { effacerDevisLocal(cle, b); setChoix({}); }}>{conflit ? `Effacer ma copie et garder la version ${MARQUE.nom}` : "Effacer cette copie"}</button>
       </div>
     </section>;
   }

@@ -11,6 +11,7 @@ import { METIERS, PIECES_ARTISAN } from "@/app/artisan/libelles";
 import { libelleZone } from "@/lib/zone-artisan";
 import { DecisionArtisan } from "./decision-artisan";
 import { RetourDecisionsArtisan } from "./retour-decisions";
+import { MARQUE } from "@/lib/marque";
 
 // Le nom de l'entrée de menu (audit 25/09, C8).
 export const metadata = { title: "Réseau d’artisans" };
@@ -84,7 +85,7 @@ export default async function InscriptionsArtisan({ searchParams }: {
             <div className={styles.queue}>{inscriptions.map(artisan => <article key={artisan.artisan_id} className={styles.application}>
               <header className={styles.applicationHeader}>
                 <span className={shared.avatar} data-family="artisan" aria-hidden="true">{initiales(artisan.raison_sociale)}</span>
-                <div className={styles.applicationIdentity}><h3>{artisan.raison_sociale}</h3><p>{(artisan.metiers ?? []).map(m => METIERS[m] ?? m).join(" · ") || "Métier non renseigné"}</p>{(invitePar.get(artisan.artisan_id) ?? []).map((i,n) => <p key={n}>Invité par {nomInvitant(i.organisation) ?? "un propriétaire (nom masqué : il contient un lien, un numéro ou le nom de Gerimmo)"}{i.acceptee ? "" : " (invitation pas encore acceptée)"}</p>)}</div>
+                <div className={styles.applicationIdentity}><h3>{artisan.raison_sociale}</h3><p>{(artisan.metiers ?? []).map(m => METIERS[m] ?? m).join(" · ") || "Métier non renseigné"}</p>{(invitePar.get(artisan.artisan_id) ?? []).map((i,n) => <p key={n}>Invité par {nomInvitant(i.organisation) ?? `un propriétaire (nom masqué : il contient un lien, un numéro ou le nom de ${MARQUE.nom})`}{i.acceptee ? "" : " (invitation pas encore acceptée)"}</p>)}</div>
                 <time dateTime={artisan.inscrit_le}>Inscrit le {date(artisan.inscrit_le)}</time>
               </header>
               <div className={styles.applicationBody}>

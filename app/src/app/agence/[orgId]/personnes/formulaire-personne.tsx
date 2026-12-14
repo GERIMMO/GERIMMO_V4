@@ -30,6 +30,7 @@ import { useRouter } from "next/navigation";
 import { ETAPES_BAIL } from "@/lib/champs-etape-bail";
 import { ETAPE_PERSONNES_BAIL, lienRetourBailApresPersonne, type RolePersonneBail, type SuiteBailPersonne } from "@/lib/retour-bail-personne";
 import { FormulaireBailLot } from "../parc/[bienId]/lots/[lotId]/formulaire-bail-lot";
+import { MARQUE } from "@/lib/marque";
 
 export type LotRattachable = { id: string; libelle: string };
 const ROLES = [
@@ -212,7 +213,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
           <div className={styles.grille}>
             {personneMorale && champ("siren", "SIREN", { facultatif:true, max:16, aide:"Les neuf chiffres qui identifient la société." })}
             {champ("nom",personneMorale ? "Raison sociale" : "Nom",{autoComplete:personneMorale ? "organization" : "family-name",large:personneMorale})}
-            <fieldset hidden={personneMorale} disabled={personneMorale} className="contents">{champ("prenom","Prénom",{autoComplete:"given-name"})}{champ("date_naissance","Date de naissance",{type:"date",autoComplete:"bday",facultatif:naissanceFacultative})}{champ("commune_naissance","Commune de naissance",{facultatif:naissanceFacultative,aide:naissanceFacultative ? "Facultatif pour un locataire déjà en place. Si vous rédigez son contrat avec Gerimmo, sa date et sa commune de naissance vous seront demandées." : undefined})}</fieldset>
+            <fieldset hidden={personneMorale} disabled={personneMorale} className="contents">{champ("prenom","Prénom",{autoComplete:"given-name"})}{champ("date_naissance","Date de naissance",{type:"date",autoComplete:"bday",facultatif:naissanceFacultative})}{champ("commune_naissance","Commune de naissance",{facultatif:naissanceFacultative,aide:naissanceFacultative ? `Facultatif pour un locataire déjà en place. Si vous rédigez son contrat avec ${MARQUE.nom}, sa date et sa commune de naissance vous seront demandées.` : undefined})}</fieldset>
           </div>
         </fieldset>
         <fieldset data-etape-personne="2" hidden={etape!==2} disabled={enCours || Boolean(etat.personneCreee)} className="min-w-0 space-y-5">
@@ -247,7 +248,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
           <section className={styles.resumeDocuments}>
             <header><h3>Justificatifs</h3><button type="button" disabled={enCours} onClick={()=>changer(3)}><Pencil size={13} aria-hidden="true" />Modifier</button></header>
             {pieces.length ? <ul>{pieces.map(p => <li key={p.id}><span><strong>{p.titre}</strong>{p.mode==="depot" && <small>{p.fichier?.name}</small>}</span><span className={styles.documentBadge} data-etat={etat.pieces?.[p.id]?.succes ? "recu" : p.mode}>{etat.pieces?.[p.id]?.succes ? "Enregistré" : p.mode==="depot" ? "À déposer" : "Demande à préparer"}</span></li>)}</ul> : <p>Aucun document pour le moment. Le dossier pourra être complété depuis la fiche.</p>}
-            {pieces.some(p=>p.mode==="demande") && <p>Après création, invitez la personne à Gerimmo pour qu’elle retrouve les demandes dans son espace.</p>}
+            {pieces.some(p=>p.mode==="demande") && <p>Après création, invitez la personne à {MARQUE.nom} pour qu’elle retrouve les demandes dans son espace.</p>}
           </section>
           {!estProprio && <p className={parcours.creationNote}>{retourBail ? "Une fois la fiche créée, vous revenez au bail : elle y est proposée, à confirmer d’un clic." : role==="locataire" ? "Vous pourrez choisir cette personne comme locataire lors de la création du bail." : "Vous pourrez choisir ce garant dans le bail du locataire qu’il cautionne."}</p>}
         </div>

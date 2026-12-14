@@ -296,7 +296,7 @@ describe.skipIf(!urlBase)("console : réglages et décisions du dirigeant, joué
       expect((await verifier("email")).succes).toBeTruthy();
       expect(await marque()).toMatchObject({ envoi_verifie: true });
       dehors.expediteur.mockResolvedValue(false);
-      expect(await verifier("email")).toEqual({ erreur: "Le fournisseur ne confirme pas encore cette connexion. Les coordonnées Gerimmo restent utilisées." });
+      expect(await verifier("email")).toEqual({ erreur: "Le fournisseur ne confirme pas encore cette connexion. Les coordonnées Thira restent utilisées." });
       expect(await marque()).toMatchObject({ envoi_verifie: false, site_verifie: false });
       expect((await journalAudit("marque_verifiee")).map((l) => l.details)).toEqual([{ connexion: "email", confirmee: true }, { connexion: "email", confirmee: false }]);
     });

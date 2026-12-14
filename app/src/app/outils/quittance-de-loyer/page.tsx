@@ -1,9 +1,10 @@
 import { CoquilleOutil } from "@/components/outils/coquille-outil";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { GenerateurQuittance } from "./generateur-quittance";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Quittance de loyer gratuite à imprimer — Outil Gerimmo",
+  titre: `Quittance de loyer gratuite à imprimer — Outil ${MARQUE.nom}`,
   description:
     "Établissez une quittance de loyer conforme à l'article 21 de la loi du 6 juillet 1989, ou un reçu de paiement partiel si le terme n'est pas soldé. Gratuit, sans compte, à imprimer ou enregistrer en PDF.",
   chemin: "/outils/quittance-de-loyer",

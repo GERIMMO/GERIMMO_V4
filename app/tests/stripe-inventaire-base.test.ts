@@ -12,7 +12,7 @@ describe.skipIf(!url)("Inventaire global Stripe en base",()=>{
  afterAll(async()=>{await db.end();});
  beforeEach(async()=>{await db.query("begin; delete from public.stripe_souscriptions_non_suivies; update public.stripe_inventaire set cycle=null,curseur=null,verrou_jeton=null,verrou_jusqua=null,complet_le=null,passage_le=null,lus=0");});
  afterEach(async()=>{await db.query("rollback");});
- it("détecte un client absent, même avec zéro abonnement Gerimmo",async()=>{
+ it("détecte un client absent, même avec zéro abonnement Thira",async()=>{
    await prendre();expect(await page([ligne()])).toMatchObject({lus:1,ecarts:1,incomplet:false});
    expect((await db.query("select motif from public.stripe_souscriptions_non_suivies where souscription='sub_fictif'")).rows[0].motif).toBe("client_absent");
  });

@@ -31,7 +31,7 @@ describe("page publique d'un article : erreur de lecture ou article absent", () 
 
   it("aucune ligne, sans erreur : la page « introuvable », comme avant", async () => {
     expect(estIntrouvable(await erreurDe(() => PageArticle(props)))).toBe(true);
-    expect(await generateMetadata(props)).toEqual({ title: "Article introuvable — Gerimmo" });
+    expect(await generateMetadata(props)).toEqual({ title: "Article introuvable — Thira" });
   });
 
   it("lecture en erreur (droit de colonne retiré, base indisponible) : écran d'erreur, jamais « introuvable »", async () => {

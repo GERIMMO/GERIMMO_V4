@@ -18,7 +18,7 @@ describe("Chantier externe : une prochaine action issue de l’état existant", 
   it("ne prétend pas qu’un PDF validé a été envoyé ou accepté", () => {
     const etape = etapeChantier({ ...base, devis: "valide" });
     expect(etape.titre).toBe("Enregistrer l’accord du client");
-    expect(etape.detail).toContain("Gerimmo ne confirme pas son envoi");
+    expect(etape.detail).toContain("Thira ne confirme pas son envoi");
   });
   it("ne confond pas facture déposée et paiement", () => {
     const etape = etapeChantier({ ...base, statut: "termine", facture: true });

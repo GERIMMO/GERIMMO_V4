@@ -16,6 +16,7 @@
 //   logement par logement ou global : à valider avec un expert-comptable (mémo, § 7.6), et dit à l'écran.
 
 import { dotationExercice, resultatExercice, type ConventionJours, type DeficitReporte, type Immobilisation, type ResultatExercice } from "./amortissements";
+import { MARQUE } from "../marque";
 
 export type PeriodeMeublee = { debut: string; fin: string; quotePart?: number };
 export type DetentionLmnp = { du: string; au: string | null; quotePart: number };
@@ -125,7 +126,7 @@ export function periodesRetenues(lot: LotLmnp, annee: number): { periodes: Perio
     }
   } else if (lot.meubleSelonFiche) {
     meublees = [{ debut: debutAnnee, fin: finAnnee }];
-    if (detenues.length) alertes.push(`${lot.nom} : le régime meublé de ${annee} n'est pas confirmé dans l'aide fiscale ; Gerimmo retient la fiche du logement.`);
+    if (detenues.length) alertes.push(`${lot.nom} : le régime meublé de ${annee} n'est pas confirmé dans l'aide fiscale ; ${MARQUE.nom} retient la fiche du logement.`);
   } else {
     meublees = [];
   }
@@ -138,7 +139,7 @@ export function periodesRetenues(lot: LotLmnp, annee: number): { periodes: Perio
   if (periodes.length) {
     const premier = periodes[0].debut;
     for (const depuis of lot.loyersSuivisDepuis) {
-      if (depuis > premier && depuis <= finAnnee) alertes.push(`${lot.nom} : Gerimmo ne suit les loyers que depuis le ${depuis.split("-").reverse().join("/")} ; ceux d'avant manquent au total de ${annee}.`);
+      if (depuis > premier && depuis <= finAnnee) alertes.push(`${lot.nom} : ${MARQUE.nom} ne suit les loyers que depuis le ${depuis.split("-").reverse().join("/")} ; ceux d'avant manquent au total de ${annee}.`);
     }
   }
   return { periodes, alertes };

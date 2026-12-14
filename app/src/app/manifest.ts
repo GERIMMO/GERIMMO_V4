@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { MARQUE } from "../lib/marque";
 
 // L'APPLICATION S'INSTALLE SUR LE TÉLÉPHONE (audit « concurrent hostile » du 01/12/2026, « pas d'application »).
 //
@@ -8,8 +9,8 @@ import type { MetadataRoute } from "next";
 // `start_url` mène à « Mes espaces », qui renvoie à la connexion si personne n'est connecté.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Gerimmo — gestion locative",
-    short_name: "Gerimmo",
+    name: `${MARQUE.nom} — gestion locative`,
+    short_name: `${MARQUE.nom}`,
     description: "Vos biens, baux, loyers, documents et interventions réunis.",
     lang: "fr",
     start_url: "/espaces",

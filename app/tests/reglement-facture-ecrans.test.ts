@@ -34,7 +34,9 @@ vi.mock("@/lib/artisan-prive", async () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => sim.supabase }));
 vi.mock("@/lib/use-action-state-protegee", () => ({ useActionStateProtegee: () => [sim.etat, () => {}] }));
-vi.mock("@/app/actions/reglement-facture", () => ({ declarerReglementFacture: () => ({}), retirerReglementFacture: () => ({}) }));
+vi.mock("@/app/actions/reglement-facture", () => ({
+  declarerReglementFacture: () => ({}), retirerReglementFacture: () => ({}), suivrePartLocataireFacture: () => ({}),
+}));
 // Audit P1-03 : le formulaire de refus est, comme celui de validation, un composant client que le test remplace.
 vi.mock("../src/app/agence/[orgId]/incidents/validation-facture", () => ({ ValidationFacture: () => null, RefusFacture: () => null }));
 vi.mock("../src/app/artisan/acces", () => ({
@@ -57,7 +59,7 @@ const texte = (html: string) =>
 /** Le contenu de chaque région role="status" (vides comprises). */
 const statuts = (html: string) => [...html.matchAll(/<p[^>]*role="status"[^>]*>([^<]*)<\/p>/g)].map((m) => texte(m[1]));
 
-const SUCCES_REGLEMENT = "Règlement de 239,68 € enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Gerimmo ; l’artisan est prévenu de votre déclaration.";
+const SUCCES_REGLEMENT = "Règlement de 239,68 € enregistré et écrit au journal comptable. Aucun paiement bancaire n’a été effectué par Thira ; l’artisan verra votre déclaration dans son espace, rubrique « Ma facturation ».";
 const SUCCES_RETRAIT = "Règlement retiré : la contre-écriture est passée au journal et l’état de la facture est recalculé. Le règlement reste visible, marqué « retiré ».";
 
 beforeEach(() => { sim.etat = {}; });
@@ -130,13 +132,14 @@ describe("la fiche de l'incident : factures, règlements actifs et retirés, fac
     id, organization_id: ORG, facture_id: factureId, montant_cents: montant, date_reglement: "2026-10-10", moyen: "virement",
     reference: null, created_at: "2026-10-10T08:00:00Z", retire_le: null, retrait_motif: null, ...surcharge,
   });
-  async function afficher(factures: Ligne[], reglements: Ligne[], imputation: string | null = null) {
+  async function afficher(factures: Ligne[], reglements: Ligne[], imputation: string | null = null, parts: Ligne[] = []) {
     sim.supabase = fauxClient({
       incident_interventions: table("incident_interventions", [{ id: "m1", organization_id: ORG, incident_id: INCIDENT, debut_prevu: null, terminee_le: null }]),
       intervention_factures: table("intervention_factures", factures),
       intervention_facture_reglements: table("intervention_facture_reglements", reglements),
+      intervention_facture_parts_locataires: table("intervention_facture_parts_locataires", parts),
     });
-    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation })) as never);
+    return renderToStaticMarkup((await FacturesIncident({ orgId: ORG, incidentId: INCIDENT, imputation, suiviLocataire: parts.length > 0, base: `/agence/${ORG}` })) as never);
   }
   /** Le HTML de la section d'une facture (les sections se suivent, une par facture). */
   const section = (html: string, numero: string) => html.split("<section").find((s) => s.includes(`Facture ${numero}`)) ?? "";
@@ -187,6 +190,19 @@ describe("la fiche de l'incident : factures, règlements actifs et retirés, fac
     expect(section(html, "F-B")).toContain('value="50,00"');
     expect(texte(section(html, "F-B"))).not.toContain("Retirer ce règlement");
   });
+
+  it("affiche le remboursement séparément et le laisse hors du solde de l’artisan", async () => {
+    const html = await afficher([facture("f1", "F-PARTAGE")], [
+      reglement("r1", "f1", 10000, { nature: "bailleur" }),
+      reglement("r2", "f1", 4000, { nature: "locataire" }),
+      reglement("r3", "f1", 1000, { nature: "remboursement" }),
+    ], "locataire", [{ facture_id: "f1", organization_id: ORG, montant_cents: 8000, justification: "Accord fictif", version: 1 }]);
+    expect(texte(html)).toContain("Locataire vers artisan");
+    expect(texte(html)).toContain("Locataire vers bailleur");
+    expect(html).toContain('value="99,68"');
+    expect(texte(html)).toContain("Avance restant à rembourser au bailleur");
+    expect(html).toContain('value="30,00"');
+  });
 });
 
 describe("la facturation de l'artisan : le règlement que son client déclare", () => {
@@ -230,7 +246,7 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
 
   it("explique dès l’accueil de la facturation que ces règlements sont déclarés, sans confirmation bancaire", async () => {
     const avantDetails = texte((await rendre()).split("<details")[0]);
-    expect(avantDetails).toContain("Gerimmo affiche les règlements déclarés par vos clients, sans confirmation bancaire.");
+    expect(avantDetails).toContain("Thira affiche les règlements déclarés par vos clients, sans confirmation bancaire.");
     expect(avantDetails).toContain("Vérifiez la réception sur votre compte.");
   });
 

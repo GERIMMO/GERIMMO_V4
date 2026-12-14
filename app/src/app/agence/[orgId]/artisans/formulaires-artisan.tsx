@@ -14,6 +14,7 @@ import { METIERS_ARTISAN } from "./referentiel";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MARQUE } from "@/lib/marque";
 
 // Formulaires du carnet d'artisans. Chaque champ porte un libellé VISIBLE —
 // le placeholder disparaît à la première frappe, ce n'est pas un nom
@@ -147,7 +148,7 @@ export function FormulaireNouvelArtisan({ orgId }: { orgId: string }) {
       {/* Une place par idée (24/09) : attestations et visibilité sont dites
           sous le titre de la carte, pas ici. */}
       <p className="text-sm text-muted-foreground">
-        Si le SIRET existe déjà chez Gerimmo, sa fiche vous est rattachée au lieu
+        Si le SIRET existe déjà chez {MARQUE.nom}, sa fiche vous est rattachée au lieu
         d&apos;être dupliquée.
       </p>
     </form>

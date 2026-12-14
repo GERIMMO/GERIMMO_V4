@@ -55,7 +55,7 @@ test("Q46 et Q28 : notice à déposer, signature électronique bloquée sans ell
     await expect(carte).toBeVisible({ timeout: 60_000 });
     await expect(carte.getByRole("heading", { name: "Notice d’information officielle" })).toBeVisible();
     await expect(carte).toContainText("À déposer");
-    await expect(carte.locator("[data-notice-officielle]")).toContainText("Gerimmo ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    await expect(carte.locator("[data-notice-officielle]")).toContainText("Thira ne fournit pas ce texte et ne vérifie pas le fichier déposé");
     // Textes officiels, lot T2 (R06-A1) : l'écran dit quelle version déposer (recueil : annexe en vigueur depuis le 18/10/2026).
     await expect(carte.locator("[data-notice-version]")).toContainText("Version à déposer pour un contrat conclu ou renouvelé depuis le 18 octobre 2026 : l’annexe de l’arrêté du 29 mai 2015 dans sa rédaction issue de l’arrêté du 9 octobre 2026.");
     await expect(carte.locator("[data-notice-effet]")).toHaveText("Sans elle, l’envoi du bail en signature électronique est bloqué. Pour une signature sur papier, annexez-la vous-même au contrat.");
@@ -65,8 +65,8 @@ test("Q46 et Q28 : notice à déposer, signature électronique bloquée sans ell
     // ── 2. Q28 : deux DPE pour ce logement, le plus ancien saisi en dernier → avertissement, sans rien changer.
     const dpe = page.locator("#completer-dpe [data-avertissement-dpe]");
     await expect(dpe).toBeVisible();
-    await expect(dpe).toContainText("Gerimmo retient aujourd’hui le diagnostic établi le 15/06/2023 (classe E) : c’est le dernier enregistré pour ce logement. Sa classe est celle que le contrat imprime.");
-    await expect(dpe).toContainText("Le plus récent par sa date d’établissement est le diagnostic établi le 01/10/2026 (classe D), remplacé depuis dans Gerimmo.");
+    await expect(dpe).toContainText("Thira retient aujourd’hui le diagnostic établi le 15/06/2023 (classe E) : c’est le dernier enregistré pour ce logement. Sa classe est celle que le contrat imprime.");
+    await expect(dpe).toContainText("Le plus récent par sa date d’établissement est le diagnostic établi le 01/10/2026 (classe D), remplacé depuis dans Thira.");
     await expect(dpe).toContainText("La règle qui dit lequel décide sera fixée après lecture du texte officiel.");
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
 

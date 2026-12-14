@@ -1,4 +1,5 @@
 import { dateParis, formuleParCode } from "@/lib/tarifs";
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 export type FinancialAccount = {
   id: string; name: string; type: string; status: string; essai_fin: string | null;
@@ -12,12 +13,20 @@ export type FinancialAccount = {
 };
 export type FinancialSnapshot = { total: number; organisations: FinancialAccount[] };
 export type FinanceFilter = "tous" | "actifs" | "essais" | "essais_expires" | "essais_proches" | "defaut" | "resiliations" | "sans" | "synchro";
-export const FINANCE_FILTERS: { value: FinanceFilter; label: string }[] = [
-  { value: "tous", label: "Tous les clients" }, { value: "actifs", label: "Abonnements actifs" },
-  { value: "essais", label: "En essai" }, { value: "essais_expires", label: "Essais terminés" }, { value: "essais_proches", label: "Fins d’essai sous 7 j" }, { value: "defaut", label: "Paiements à suivre" },
-  { value: "resiliations", label: "Résiliations prévues" }, { value: "sans", label: "Sans souscription en cours" },
-  { value: "synchro", label: "Synchronisation à vérifier" },
-];
+// Pendant le lancement gratuit (audit du 10/12, ECR-02) : la fin d'essai ne ferme rien, les filtres « Essais terminés » et
+// « Fins d'essai sous 7 j » sortent de la liste et « En essai » devient « Lancement gratuit ». Ils reviennent à la fin du
+// lancement (LANCEMENT_GRATUIT à false).
+export function filtresFinance(lancement: boolean = LANCEMENT_GRATUIT): { value: FinanceFilter; label: string }[] {
+  return [
+    { value: "tous", label: "Tous les clients" }, { value: "actifs", label: "Abonnements actifs" },
+    { value: "essais", label: lancement ? STATUT_LANCEMENT : "En essai" },
+    ...(lancement ? [] : [{ value: "essais_expires" as const, label: "Essais terminés" }, { value: "essais_proches" as const, label: "Fins d’essai sous 7 j" }]),
+    { value: "defaut", label: "Paiements à suivre" },
+    { value: "resiliations", label: "Résiliations prévues" }, { value: "sans", label: "Sans souscription en cours" },
+    { value: "synchro", label: "Synchronisation à vérifier" },
+  ];
+}
+export const FINANCE_FILTERS = filtresFinance();
 const RUNNING = ["active", "trialing", "past_due", "unpaid", "paused", "incomplete"];
 export const inTrial = (a: FinancialAccount) => a.stripe_statut === "trialing" || (!RUNNING.includes(a.stripe_statut ?? "") && a.status === "essai");
 export const paymentIssue = (a: FinancialAccount) => ["past_due", "unpaid", "incomplete"].includes(a.stripe_statut ?? "") || Boolean(a.paiement_en_defaut_depuis);
@@ -72,9 +81,12 @@ export function revenueSummary(accounts: FinancialAccount[]) {
     monthly: active.filter(a => a.periodicite === "mensuel").length,
     annual: active.filter(a => a.periodicite === "annuel").length };
 }
-export function upcomingEvents(accounts: FinancialAccount[], today: string) {
+// Pendant le lancement gratuit (audit du 10/12, ECR-02), la fin d'un essai sans souscription n'est pas une échéance :
+// elle ne ferme rien. Une souscription Stripe en essai garde la sienne.
+export function upcomingEvents(accounts: FinancialAccount[], today: string, lancement: boolean = LANCEMENT_GRATUIT) {
   return accounts.flatMap(a => {
     const trial = inTrial(a);
+    if (lancement && trial && a.stripe_statut !== "trialing") return [];
     const end = trial ? a.essai_fin ?? a.periode_fin : a.periode_fin;
     if (!trial && !RUNNING.includes(a.stripe_statut ?? "")) return [];
     const days = daysUntil(end, today);

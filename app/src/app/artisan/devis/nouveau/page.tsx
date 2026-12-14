@@ -4,13 +4,14 @@ import {exclusionLue} from "@/lib/artisan-prive-exclusion";
 import {Carte,EnteteSousPage,Retour,TitreSection,Vide,CLASSE_BOUTON_SECONDAIRE_EN_LIGNE,CLASSE_CHAMP,CLASSE_LIBELLE} from "../../ui";
 import {FormulairePrive} from "../../clients/formulaire";
 import {Champ,Texte,NavigationPrivee,LectureSeule,LectureImpossiblePrivee} from "../../clients/elements";
+import { MARQUE } from "@/lib/marque";
 export const metadata={title:"Nouveau chantier et devis"};
 const RETOUR={href:"/artisan/clients",libelle:"Mes clients externes"};
 export default async function Page({searchParams}:{searchParams:Promise<{client?:string}>}){
  await verifierAccesArtisan();const {data,erreur}=await chargerActivitePrivee();if(!data)return <LectureImpossiblePrivee titre="Nouveau chantier et devis" retour={RETOUR}>{erreur}</LectureImpossiblePrivee>;const {client}=await searchParams;const clients=data.clients.filter(c=>!c.archive_le);const c=clients.find(x=>x.id===client)??clients[0];const exclusion=exclusionLue(data.activation.exclusion);const active=activationModuleArtisan("clients")&&data.activation.clients&&!exclusion;
  return <div className="space-y-6">
   <Retour href={RETOUR.href}>{RETOUR.libelle}</Retour>
-  <EnteteSousPage rubrique="personnes" titre="Nouveau chantier et devis" mention="Pour l’un de vos clients externes, sans demande reçue par Gerimmo."/>
+  <EnteteSousPage rubrique="personnes" titre="Nouveau chantier et devis" mention={`Pour l’un de vos clients externes, sans demande reçue par ${MARQUE.nom}.`}/>
   <NavigationPrivee enCours="/artisan/devis/nouveau"/>
   <LectureSeule active={active} exclusion={exclusion}/>
   {c?<>

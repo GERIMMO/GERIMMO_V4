@@ -42,20 +42,21 @@ import {
   type Periodicite,
   type RegimeTva,
 } from "@/lib/tarifs";
+import { MARQUE } from "./marque";
 
 export const GRILLE = "2026-09-28";
 
 const NOMS_PRODUITS: Record<string, string> = {
-  gerimmo_abonnement_proprietaire_v1: "Gerimmo — abonnement propriétaire",
-  gerimmo_formule_solo: "Gerimmo — formule Solo",
-  gerimmo_formule_bailleur: "Gerimmo — formule Bailleur",
-  gerimmo_formule_investisseur: "Gerimmo — formule Investisseur",
-  gerimmo_formule_patrimoine: "Gerimmo — formule Patrimoine",
-  gerimmo_bien_supplementaire: "Gerimmo — bien supplémentaire (au-delà de 20)",
-  gerimmo_agence_tranche_1: "Gerimmo agence — socle (jusqu'à 10 lots)",
-  gerimmo_agence_tranche_2: "Gerimmo agence — lots du 11ᵉ au 50ᵉ",
-  gerimmo_agence_tranche_3: "Gerimmo agence — lots du 51ᵉ au 200ᵉ",
-  gerimmo_agence_tranche_4: "Gerimmo agence — lots à partir du 201ᵉ",
+  gerimmo_abonnement_proprietaire_v1: `${MARQUE.nom} — abonnement propriétaire`,
+  gerimmo_formule_solo: `${MARQUE.nom} — formule Solo`,
+  gerimmo_formule_bailleur: `${MARQUE.nom} — formule Bailleur`,
+  gerimmo_formule_investisseur: `${MARQUE.nom} — formule Investisseur`,
+  gerimmo_formule_patrimoine: `${MARQUE.nom} — formule Patrimoine`,
+  gerimmo_bien_supplementaire: `${MARQUE.nom} — bien supplémentaire (au-delà de 20)`,
+  gerimmo_agence_tranche_1: `${MARQUE.nom} agence — socle (jusqu'à 10 lots)`,
+  gerimmo_agence_tranche_2: `${MARQUE.nom} agence — lots du 11ᵉ au 50ᵉ`,
+  gerimmo_agence_tranche_3: `${MARQUE.nom} agence — lots du 51ᵉ au 200ᵉ`,
+  gerimmo_agence_tranche_4: `${MARQUE.nom} agence — lots à partir du 201ᵉ`,
 };
 
 /** Le produit Stripe de cette ligne, créé s'il n'existe pas encore. */
@@ -92,7 +93,7 @@ export async function assurerTauxTva(
     inclusive,
     country: "FR",
     jurisdiction: "FR",
-    description: `TVA ${taux} % ${inclusive ? "incluse" : "en sus"} (Gerimmo)`,
+    description: `TVA ${taux} % ${inclusive ? "incluse" : "en sus"} (${MARQUE.nom})`,
     metadata: { gerimmo: marque },
   });
   return cree.id;
@@ -225,7 +226,7 @@ export function messageBoutonPaiement(offre: Offre, finEssaiSecondes: number | n
   // Relecture adverse du 24/10 (M11, agences hors V1) : le montant d'une offre agence est hors taxes ; quand la TVA
   // s'ajoute, il le dit. En franchise, le montant seul (aucune TVA facturée).
   const taxes = offre.public === "agence" && regime?.nature === "assujetti" ? " HT, TVA en sus," : "";
-  return `En cliquant, vous commandez l'abonnement Gerimmo ${formule} avec obligation de paiement : ${euros(offre.montantCents)}${taxes} ${periode}${premier}.`;
+  return `En cliquant, vous commandez l'abonnement ${MARQUE.nom} ${formule} avec obligation de paiement : ${euros(offre.montantCents)}${taxes} ${periode}${premier}.`;
 }
 
 /** La page de paiement hébergée par Stripe, pour une offre de la nouvelle grille. */

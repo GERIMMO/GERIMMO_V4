@@ -183,10 +183,10 @@ describe("L'adresse publique du produit, écrite une fois (12/09)", () => {
     expect(pied).not.toContain("app.gerimmo.app/");
   });
 
-  it("sans configuration, la marque plutôt que rien : un bail dit d'où il vient", () => {
+  it("sans configuration, le pied du bail indique le domaine définitif", () => {
     delete process.env.NEXT_PUBLIC_SITE_URL;
     delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
-    expect(piedDe()).toContain("gerimmo.app");
+    expect(piedDe()).toContain("www.thirahome.fr");
   });
 
   it("une valeur mal formée ne fait pas tomber la génération d'un bail", () => {

@@ -34,6 +34,7 @@ import {
   notifierReponseReportRdv,
 } from "@/lib/notifications";
 import type { DemandeRdvArtisan } from "@/lib/rendez-vous-locataire";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * Actions du portail artisan.
@@ -250,7 +251,7 @@ export async function mettreAJourMetiersZones(
   revalidatePath("/artisan/entreprise");
   return {
     succes:
-      "Métiers et zone d'intervention enregistrés. Le réseau Gerimmo vous propose dans cette zone dès que votre inscription est validée et que votre profil est public.",
+      `Métiers et zone d'intervention enregistrés. Le réseau ${MARQUE.nom} vous propose dans cette zone dès que votre inscription est validée et que votre profil est public.`,
   };
 }
 
@@ -279,8 +280,8 @@ export async function definirMaVisibilite(
   return {
     succes:
       visibilite === "publique"
-        ? "Votre profil est public : une fois votre inscription validée, le réseau Gerimmo vous propose aux propriétaires de votre zone, pour vos métiers. Ils voient le nom de votre entreprise, vos métiers et votre note ; vos coordonnées leur sont transmises avec une demande de devis."
-        : "Votre profil est privé : le réseau Gerimmo ne vous propose plus ; seuls les clients qui vous ont ajouté à leur carnet peuvent vous solliciter.",
+        ? `Votre profil est public : une fois votre inscription validée, le réseau ${MARQUE.nom} vous propose aux propriétaires de votre zone, pour vos métiers. Ils voient le nom de votre entreprise, vos métiers et votre note ; vos coordonnées leur sont transmises avec une demande de devis.`
+        : `Votre profil est privé : le réseau ${MARQUE.nom} ne vous propose plus ; seuls les clients qui vous ont ajouté à leur carnet peuvent vous solliciter.`,
   };
 }
 

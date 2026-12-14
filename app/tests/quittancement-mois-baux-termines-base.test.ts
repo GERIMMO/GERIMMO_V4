@@ -30,6 +30,12 @@ const MIGRATION = readFileSync(`supabase/migrations/${NOM}.sql`, "utf8");
 const RETOUR = readFileSync(`supabase/retours-arriere/${NOM}.retour.sql`, "utf8");
 /** La dernière migration qui définissait la fonction avant ce lot : la référence du retour. */
 const PRECEDENTE = "20260927186000_quittancement_mois_portefeuille_et_nom.sql";
+/**
+ * La migration qui réécrit la fonction après ce lot (09/12/2026 : l'état des loyers calculé une fois par bail, quel que
+ * soit le plan ; résultat inchangé). Son retour rend la définition de ce lot ; ses essais sont dans
+ * `quittancement-mois-calcul-unique-base.test.ts`. Ici, les rejeux de ce lot se comparent à SA définition, rejouée.
+ */
+const SUIVANTE = "20261209100000_quittancement_mois_calcul_unique.sql";
 const SIGNATURE = "public.quittancement_mois(uuid,date)";
 const RETOUR_TYPE = "TABLE(bail_id uuid, appel_id uuid, lot_id uuid, lot_nom text, locataire text, montant_du numeric, montant_couvert numeric, statut text, quittance_id uuid, est_quittance boolean, email_envoye_at timestamp with time zone, dette_anterieure_periode date, dette_anterieure_reste numeric)";
 
@@ -37,13 +43,14 @@ describe("20261130130000 — forme des fichiers (sans base)", () => {
   const manifeste = readFileSync("e2e/local/ordre-migrations.txt", "utf8").trim().split(/\r?\n/);
   const sansCommentaires = (sql: string) => sql.replace(/--.*$/gm, "");
 
-  it("la migration figure une fois au manifeste ; aucune autre, depuis 20260927186000, ne définit la fonction", () => {
+  it("la migration figure une fois au manifeste ; depuis 20260927186000, seule 20261209100000 redéfinit ensuite la fonction", () => {
     expect(manifeste.filter((f) => f === `${NOM}.sql`)).toHaveLength(1);
     // Le retour recopie la définition de 20260927186000 : si une migration postérieure réécrit la fonction, le retour et
-    // ce fichier sont à reprendre (LISEZ-MOI des retours, « Procédure », étape 1).
+    // ce fichier sont à reprendre (LISEZ-MOI des retours, « Procédure », étape 1). 20261209100000 l'a fait le 09/12 : son
+    // propre retour rend la définition de ce lot, et il se joue avant celui-ci.
     const definit = (fichier: string) => /create\s+(?:or\s+replace\s+)?function\s+public\.quittancement_mois\s*\(/i
       .test(sansCommentaires(readFileSync(`supabase/migrations/${fichier}`, "utf8")));
-    expect(manifeste.filter(definit).slice(-2)).toEqual([PRECEDENTE, `${NOM}.sql`]);
+    expect(manifeste.filter(definit).slice(-3)).toEqual([PRECEDENTE, `${NOM}.sql`, SUIVANTE]);
   });
 
   it("conventions : create or replace, search_path vide, fermeture à anon en dernière instruction, aucune donnée écrite", () => {
@@ -305,6 +312,8 @@ describe.skipIf(!url)("Loyers du mois : baux clôturés et termes repris au déc
     await cloturer();
     await finaliserDecompte();
     await admin();
+    // La base porte la définition de 20261209100000 (même résultat) : la référence est celle de ce lot, rejouée une fois.
+    await db.query(MIGRATION);
     const avant = { definition: await definition(), droits: await droits() };
     expect(avant.droits).toEqual({ retour: RETOUR_TYPE, definer: true, volatilite: "s", config: '{"search_path=\\"\\""}', anon: false, authentifie: true, service: true });
     expect(avant.definition).toContain("b.etat in ('actif', 'preavis', 'termine')");
@@ -327,6 +336,8 @@ describe.skipIf(!url)("Loyers du mois : baux clôturés et termes repris au déc
     await cloturer();
     await finaliserDecompte();
     await admin();
+    // Comme ci-dessus : la définition de ce lot, rejouée sur la base qui porte celle de 20261209100000.
+    await db.query(MIGRATION);
     const nouvelle = { definition: await definition(), droits: await droits() };
     // La référence : la dernière migration qui définissait la fonction avant ce lot, rejouée telle quelle.
     await db.query(readFileSync(`supabase/migrations/${PRECEDENTE}`, "utf8"));

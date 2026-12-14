@@ -61,7 +61,7 @@ describe("robots.txt", () => {
     expect(permis).toContain("/agences");
     // Et aucune page du plan du site n'est fermée par un préfixe sans permission plus longue (les liens reçus par
     // e-mail, /auth/confirm…, sont publics dans le proxy mais volontairement hors du plan et fermés aux robots).
-    process.env.NEXT_PUBLIC_SITE_URL = "https://www.gerimmo.app";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.thirahome.fr";
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     for (const chemin of (await sitemap()).map((e) => new URL(e.url).pathname)) {
       const fermant = interdits.find((i) => chemin.startsWith(i));
@@ -70,8 +70,8 @@ describe("robots.txt", () => {
   });
 
   it("désigne le plan du site par une adresse absolue", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://www.gerimmo.app/";
-    expect(robots().sitemap).toBe("https://www.gerimmo.app/sitemap.xml");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.thirahome.fr/";
+    expect(robots().sitemap).toBe("https://www.thirahome.fr/sitemap.xml");
   });
 
   it("est public dans le proxy, comme le plan du site", () => {
@@ -81,24 +81,24 @@ describe("robots.txt", () => {
 
 describe("sitemap.xml", () => {
   it("liste les pages publiques en adresses absolues, même sans base configurée", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://www.gerimmo.app";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.thirahome.fr";
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     const urls = (await sitemap()).map((e) => e.url);
     expect(urls).toEqual([
-      "https://www.gerimmo.app",
-      "https://www.gerimmo.app/tarifs",
-      "https://www.gerimmo.app/journal",
-      "https://www.gerimmo.app/outils",
-      "https://www.gerimmo.app/outils/calcul-irl",
-      "https://www.gerimmo.app/outils/quittance-de-loyer",
-      "https://www.gerimmo.app/outils/comparateur-gli-visale",
-      "https://www.gerimmo.app/outils/simulateur-lmnp",
-      "https://www.gerimmo.app/outils/rentabilite-locative",
-      "https://www.gerimmo.app/agences",
-      "https://www.gerimmo.app/conditions",
-      "https://www.gerimmo.app/conditions/artisans",
-      "https://www.gerimmo.app/mentions-legales",
-      "https://www.gerimmo.app/confidentialite",
+      "https://www.thirahome.fr",
+      "https://www.thirahome.fr/tarifs",
+      "https://www.thirahome.fr/journal",
+      "https://www.thirahome.fr/outils",
+      "https://www.thirahome.fr/outils/calcul-irl",
+      "https://www.thirahome.fr/outils/quittance-de-loyer",
+      "https://www.thirahome.fr/outils/comparateur-gli-visale",
+      "https://www.thirahome.fr/outils/simulateur-lmnp",
+      "https://www.thirahome.fr/outils/rentabilite-locative",
+      "https://www.thirahome.fr/agences",
+      "https://www.thirahome.fr/conditions",
+      "https://www.thirahome.fr/conditions/artisans",
+      "https://www.thirahome.fr/mentions-legales",
+      "https://www.thirahome.fr/confidentialite",
     ]);
   });
 });

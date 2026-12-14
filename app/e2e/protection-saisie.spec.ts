@@ -141,7 +141,7 @@ test('pièce trop volumineuse : refus avant envoi, saisie et fichier conservés'
   await f.locator('[type="file"]').setInputFiles({name:'piece-volumineuse.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(10*1024*1024+1)});
   const requetes:string[]=[];page.on('request',r=>{if(r.method()==='POST')requetes.push(r.url());});
   await f.getByRole('button',{name:"Déposer l'attestation",exact:true}).click();
-  await expect(f.getByRole('alert')).toContainText('dépasse 10 Mo');expect(requetes).toEqual([]);
+  await expect(f.getByRole('alert')).toContainText('pèse 10,1 Mo : la taille maximale est de 10 Mo par fichier');expect(requetes).toEqual([]);
   await expect(f.locator('[name="expire_le"]')).toHaveValue('2030-01-01');
   expect(await f.locator('[type="file"]').evaluate((e:HTMLInputElement)=>e.files?.[0]?.size)).toBe(10*1024*1024+1);
   await f.locator('[type="file"]').setInputFiles({name:'petite-piece.pdf',mimeType:'application/pdf',buffer:Buffer.from('pas un pdf')});

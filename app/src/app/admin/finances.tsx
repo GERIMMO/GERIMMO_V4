@@ -11,6 +11,8 @@ import { formaterDateHeureParis, formaterDateParis } from "@/lib/heure-paris";
 import { presentationAbonnement } from "./presentation-abonnement";
 import base from "./repertoires.module.css";
 import styles from "./finances.module.css";
+import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT } from "@/lib/lancement";
 
 const money = (cents: number | null) => cents === null ? "—" : new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
 const normalise = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
@@ -37,14 +39,17 @@ export function FinanceDashboard({ accounts, today, unavailable, partial, budget
   const trialSoon = trials.filter(a => { const n = daysUntil(a.essai_fin ?? a.periode_fin, today); return n !== null && n >= 0 && n <= 7; }).length;
   const states = [
     { title: "Abonnements actifs", count: revenue.active, detail: "État confirmé par Stripe", filter: "actifs" as const, tone: "vert", icon: CreditCard },
-    { title: "Clients en essai", count: trials.length, detail: `${trialSoon} fin${trialSoon > 1 ? "s" : ""} d’essai sous 7 jours`, filter: "essais" as const, tone: "bleu", icon: CalendarDays },
+    // Lancement gratuit (audit du 10/12, ECR-02) : la fin d'essai ne ferme rien, la tuile ne l'annonce plus.
+    { title: LANCEMENT_GRATUIT ? "Clients du lancement gratuit" : "Clients en essai", count: trials.length, detail: LANCEMENT_GRATUIT ? "Sans date de fin pendant le lancement" : `${trialSoon} fin${trialSoon > 1 ? "s" : ""} d’essai sous 7 jours`, filter: "essais" as const, tone: "bleu", icon: CalendarDays },
     { title: "Paiements à suivre", count: accounts.filter(paymentIssue).length, detail: "En retard, impayés ou à finaliser", filter: "defaut" as const, tone: "rouge", icon: CircleAlert },
     { title: "Résiliations prévues", count: accounts.filter(scheduledCancellation).length, detail: "Accès conservé jusqu’à l’échéance", filter: "resiliations" as const, tone: "ambre", icon: BadgeEuro },
   ];
   const warnings = [
     { name: "Paiements à suivre", count: accounts.filter(paymentIssue).length, filter: "defaut" as const, tone: "rouge" },
-    { name: "Essais terminés", count: expiredTrials, filter: "essais_expires" as const, tone: "ambre" },
-    { name: "Fins d’essai sous 7 jours", count: trialSoon, filter: "essais_proches" as const, tone: "ambre" },
+    ...(LANCEMENT_GRATUIT ? [] : [
+      { name: "Essais terminés", count: expiredTrials, filter: "essais_expires" as const, tone: "ambre" },
+      { name: "Fins d’essai sous 7 jours", count: trialSoon, filter: "essais_proches" as const, tone: "ambre" },
+    ]),
     { name: "Synchronisations à vérifier", count: accounts.filter(syncIssue).length, filter: "synchro" as const, tone: "ambre" },
   ];
   const offers = [...new Set(accounts.filter(a => a.stripe_statut === "active").map(offerName))].map(name => ({ name, count: accounts.filter(a => a.stripe_statut === "active" && offerName(a) === name).length }));
@@ -106,6 +111,6 @@ export function FinanceDashboard({ accounts, today, unavailable, partial, budget
       <article><span>SEUIL D’ALERTE MARKETING</span><h3>{money(budget)} <small>/ mois</small></h3><p>{budget === null ? "Seuil non disponible." : "Alerte sur les dépenses Meta constatées. Ce seuil ne bloque ni ne déclenche de dépense."}</p><Link href="/admin/marketing">Dépenses et réglages <ArrowUpRight size={15} aria-hidden="true" /></Link></article>
       <article><span>COÛTS & RENTABILITÉ</span><h3>Registre des coûts</h3><p>Enregistrez les factures payées dans l’onglet « Encaissements et coûts ». Le solde suivi reste provisoire tant que les dépenses ne sont pas toutes déclarées.</p><Link href="/admin/sante">Services et consommation <ArrowUpRight size={15} aria-hidden="true" /></Link></article>
     </div></section>
-    <details className={styles.method}><summary>Comprendre les chiffres et leur périmètre</summary><p>La source est le dernier état d’abonnement enregistré dans Gerimmo. Un espace ouvert manuellement peut être actif sans souscription payante. Les revenus récurrents affichés ne prouvent pas un paiement et conservent les abonnements en résiliation jusqu’à leur fin. Un montant absent reste inconnu ; le tarif catalogue ne le remplace jamais.</p><p>Les montants suivent la convention de la grille Gerimmo : propriétaires TTC, agences HT. Ils ne sont pas additionnés. Aucun montant de dette, taux de résiliation ou taux de conversion historique n’est déduit d’un simple état instantané. Les horaires sont ceux de Paris.{partial ? " La limite de lecture est atteinte : tous les indicateurs portent uniquement sur les clients chargés." : ""}</p><Link href="/admin/sante"><RefreshCw size={13} aria-hidden="true" /> Contrôler la synchronisation</Link></details>
+    <details className={styles.method}><summary>Comprendre les chiffres et leur périmètre</summary><p>La source est le dernier état d’abonnement enregistré dans {MARQUE.nom}. Un espace ouvert manuellement peut être actif sans souscription payante. Les revenus récurrents affichés ne prouvent pas un paiement et conservent les abonnements en résiliation jusqu’à leur fin. Un montant absent reste inconnu ; le tarif catalogue ne le remplace jamais.</p><p>Les montants suivent la convention de la grille {MARQUE.nom} : propriétaires TTC, agences HT. Ils ne sont pas additionnés. Aucun montant de dette, taux de résiliation ou taux de conversion historique n’est déduit d’un simple état instantané. Les horaires sont ceux de Paris.{partial ? " La limite de lecture est atteinte : tous les indicateurs portent uniquement sur les clients chargés." : ""}</p><Link href="/admin/sante"><RefreshCw size={13} aria-hidden="true" /> Contrôler la synchronisation</Link></details>
   </>;
 }

@@ -83,12 +83,15 @@ export function BarreLaterale({
    * L'essai en cours, s'il y en a un : jours restants (négatif = terminé) et
    * où l'on paie. Terminé, il ne rougit que si l'écriture est fermée (25/09) ;
    * `rienARegler` porte la phrase neutre quand il n'y a rien à payer.
+   * `lancement` (mission Thira, phase 5, 07/12/2026) : pendant la période de lancement gratuite, ni jours restants ni
+   * date de fin — la seule mention du lancement, tant que l'écriture reste ouverte.
    */
   essai?: {
     jours: number;
     href: string;
     ecritureFermee?: boolean;
     rienARegler?: string | null;
+    lancement?: string | null;
   } | null;
   marque?: { nom?: string | null; logoUrl?: string | null };
 }) {
@@ -154,8 +157,11 @@ export function BarreLaterale({
           <Link
             href={essai.href}
             className={`coquille-essai${essai.jours < 0 && essai.ecritureFermee ? " termine" : ""}`}
+            data-lancement={essai.lancement && !essai.ecritureFermee ? "" : undefined}
           >
-            {essai.jours < 0 ? (
+            {essai.lancement && !essai.ecritureFermee ? (
+              <span>{essai.lancement}</span>
+            ) : essai.jours < 0 ? (
               <span>
                 Essai terminé
                 <br />

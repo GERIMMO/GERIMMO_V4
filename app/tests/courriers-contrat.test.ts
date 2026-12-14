@@ -67,10 +67,10 @@ const confirmation = (surcharge: Partial<Confirmation> = {}): Confirmation => ({
 describe("R03 — la confirmation de la souscription", () => {
   it("reprend le texte du plan : souscription, formule, prix, paiement, premier prélèvement, durée, rétractation", () => {
     const c = courrierConfirmationSouscription(confirmation());
-    expect(c.sujet).toBe("Confirmation de votre abonnement Gerimmo");
+    expect(c.sujet).toBe("Confirmation de votre abonnement Thira");
     const t = texte(c.html);
     expect(t).toContain("Bonjour Camille Exemple,");
-    expect(t).toContain("Nous confirmons votre abonnement Gerimmo, souscrit le 26 octobre 2026 pour l'espace Espace de Camille.");
+    expect(t).toContain("Nous confirmons votre abonnement Thira, souscrit le 26 octobre 2026 pour l'espace Espace de Camille.");
     expect(t).toContain("Formule : Solo, jusqu'à 1 bien.");
     expect(t).toContain("Prix : 5,99 € par mois, TVA non applicable, article 293 B du CGI.");
     expect(t).toContain("Paiement : carte bancaire.");
@@ -136,9 +136,9 @@ describe("R04 — l'accusé de la résiliation", () => {
       notifieeLe: new Date("2026-11-03T13:05:00Z"),
       periodeFin: "2026-11-26T09:00:00Z",
     });
-    expect(c.sujet).toBe("Votre résiliation Gerimmo est enregistrée");
+    expect(c.sujet).toBe("Votre résiliation Thira est enregistrée");
     const t = texte(c.html);
-    expect(t).toContain("Nous avons bien reçu, le 3 novembre 2026 à 14 h 05 (heure de Paris), la résiliation de votre abonnement Gerimmo (formule Bailleur, espace Espace de Camille).");
+    expect(t).toContain("Nous avons bien reçu, le 3 novembre 2026 à 14 h 05 (heure de Paris), la résiliation de votre abonnement Thira (formule Bailleur, espace Espace de Camille).");
     expect(t).toContain("Votre contrat prend fin le 26 novembre 2026. D'ici là, votre accès payé reste entier et aucun nouveau prélèvement n'aura lieu.");
     expect(t).toContain("Ensuite, votre compte passe en lecture seule ; rien n'est supprimé du seul fait de la résiliation.");
     expect(t).toContain("Vous pouvez annuler cette résiliation depuis « Mon abonnement » jusqu'au 26 novembre 2026.");
@@ -157,7 +157,7 @@ describe("R01, R37 — l'accusé de la rétractation", () => {
   });
 
   it("la déclaration reprend formule, date de souscription, espace et nom", () => {
-    expect(declaration).toBe("Je renonce à mon abonnement Gerimmo, formule Solo, souscrit le 26 octobre 2026 pour l'espace Espace de Camille. Nom : Camille Exemple.");
+    expect(declaration).toBe("Je renonce à mon abonnement Thira, formule Solo, souscrit le 26 octobre 2026 pour l'espace Espace de Camille. Nom : Camille Exemple.");
   });
 
   const variantes: [string, number, string | null, string[], string[]][] = [
@@ -186,7 +186,7 @@ describe("R01, R37 — l'accusé de la rétractation", () => {
 
   it("passage à l'annuel déjà effectué : retour au mensuel et remboursement intégral de l'échéance annuelle", () => {
     const decl = declarationRetractation({ nature: "passage_annuel", formule: "solo", estAgence: false, organisation: "Espace de Camille", reference: new Date("2026-10-20T10:00:00Z"), nom: "Camille Exemple" });
-    expect(decl).toBe("Je renonce au passage de mon abonnement Gerimmo à la formule annuelle, demandé le 20 octobre 2026, pour l'espace Espace de Camille. Nom : Camille Exemple.");
+    expect(decl).toBe("Je renonce au passage de mon abonnement Thira à la formule annuelle, demandé le 20 octobre 2026, pour l'espace Espace de Camille. Nom : Camille Exemple.");
     const t = texte(courrierAccuseRetractation({ nature: "passage_annuel", organisation: "Espace de Camille", declaration: decl, declareeLe, montantRembourseCents: 5990, essaiFin: null, passageEffectue: true, mensualiteCents: 599 }).html);
     expect(t).toContain("Votre abonnement redevient mensuel à compter de ce jour.");
     // Relecture adverse du 24/10 (M7) : le retour au mensuel ouvre un cycle ce jour-là, la première mensualité est
@@ -229,8 +229,8 @@ describe("relecture adverse du 24/10 (M1) : le pluriel de la capacité", () => {
 
 describe("relecture adverse du 24/10 (I4) : l'accusé de réception de la déclaration, sans délai", () => {
   it("date et heure de Paris, déclaration, remboursement à venir sous quatorze jours, second courriel annoncé", () => {
-    const t = texte(courrierReceptionRetractation({ nature: "abonnement", organisation: "E", declaration: "Je renonce à mon abonnement Gerimmo.", declareeLe: new Date("2026-10-30T15:42:00Z") }).html);
-    expect(t).toContain("Nous avons bien reçu, le 30 octobre 2026 à 16 h 42 (heure de Paris), votre déclaration : « Je renonce à mon abonnement Gerimmo. »");
+    const t = texte(courrierReceptionRetractation({ nature: "abonnement", organisation: "E", declaration: "Je renonce à mon abonnement Thira.", declareeLe: new Date("2026-10-30T15:42:00Z") }).html);
+    expect(t).toContain("Nous avons bien reçu, le 30 octobre 2026 à 16 h 42 (heure de Paris), votre déclaration : « Je renonce à mon abonnement Thira. »");
     expect(t).toContain("ce que vous avez payé vous sera remboursé intégralement au plus tard le 13 novembre 2026, sur la carte utilisée, sans frais.");
     expect(t).toContain("Un second courriel vous confirmera l'exécution et le montant remboursé.");
     expect(t).not.toContain("a pris fin");

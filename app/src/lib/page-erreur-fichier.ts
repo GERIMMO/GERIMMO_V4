@@ -1,4 +1,5 @@
 import { CHARTE_GERIMMO as CHARTE } from "@/lib/charte-gerimmo";
+import { MARQUE } from "./marque";
 
 /** Les réponses fichier n’utilisent pas le layout React : identité partagée
  * et styles autonomes, sans toucher au statut ni à l’échappement des données. */
@@ -25,7 +26,7 @@ export function pageErreurFichier(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${echapper(titre)} — Gerimmo</title>
+<title>${echapper(titre)} — ${MARQUE.nom}</title>
 <style>
   :root { color-scheme: light; }
   body {
@@ -51,7 +52,7 @@ export function pageErreurFichier(
 </head>
 <body>
   <main>
-    <img class="marque" src="${CHARTE.logo}" alt="Gerimmo — L’immobilier en confiance" width="120" height="95">
+    <img class="marque" src="${CHARTE.logo}" alt="${MARQUE.nom} — L’immobilier en confiance" width="120" height="95">
     <h1>${echapper(titre)}</h1>
     <p>${echapper(message)}</p>
     <p>Vous pouvez fermer cet onglet et réessayer ${echapper(retour)}.</p>

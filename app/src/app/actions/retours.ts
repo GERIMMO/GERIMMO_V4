@@ -6,6 +6,7 @@ import { actionSansDonnees, ecranSansDonnees, NATURES_RETOUR } from "@/lib/retou
 import { journaliserSupervision } from "@/lib/journal-supervision";
 import { lireEditeur } from "@/lib/editeur-serveur";
 import { phraseMediateurReclamation } from "@/lib/courriers-contrat";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatRetour = { erreur?:string;succes?:string;id?:string };
 export async function envoyerRetour(_etat:EtatRetour,fd:FormData):Promise<EtatRetour>{
@@ -33,7 +34,7 @@ export async function soutenirRetour(id:string,_etat:EtatRetour):Promise<EtatRet
 const REPONSE_MAX=6000;
 export async function deciderRetour(id:string,version:number,_etat:EtatRetour,fd:FormData):Promise<EtatRetour>{
  const c=await createClient();const{data:sa,error:acces}=await c.rpc('is_super_admin');
- if(acces||sa!==true)return{erreur:"Accès réservé à la supervision Gerimmo."};
+ if(acces||sa!==true)return{erreur:`Accès réservé à la supervision ${MARQUE.nom}.`};
  const decision=String(fd.get('etat')??'');
  let reponse=String(fd.get('reponse')??'');
  // Plan du 23/10 (R05) : la réponse qui clôt une réclamation renvoie au médiateur de la consommation (ou dit
@@ -56,7 +57,7 @@ export async function deciderRetour(id:string,version:number,_etat:EtatRetour,fd
 }
 export async function regrouperRetours(id:string,_etat:EtatRetour,fd:FormData):Promise<EtatRetour>{
  const c=await createClient();const{data:sa,error:acces}=await c.rpc('is_super_admin');
- if(acces||sa!==true)return{erreur:"Accès réservé à la supervision Gerimmo."};
+ if(acces||sa!==true)return{erreur:`Accès réservé à la supervision ${MARQUE.nom}.`};
  const{error}=await c.rpc('regrouper_idees',{p_source:id,p_cible:String(fd.get('cible')??'')});
  if(error)return{erreur:sansJargon(error.message)};
  await journaliserSupervision(c,'idees_regroupees',{source:id,cible:String(fd.get('cible')??'').slice(0,36)});
@@ -72,7 +73,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export async function retirerEvaluationContestee(retourId:string,evaluationId:string,_etat:EtatRetour,fd:FormData):Promise<EtatRetour>{
  const c=await createClient();const{data:sa,error:acces}=await c.rpc('is_super_admin');
- if(acces||sa!==true)return{erreur:"Accès réservé à la supervision Gerimmo."};
+ if(acces||sa!==true)return{erreur:`Accès réservé à la supervision ${MARQUE.nom}.`};
  if(!UUID.test(retourId)||!UUID.test(evaluationId))return{erreur:"Cette évaluation n’a pas pu être retrouvée. Rechargez la page."};
  const motif=String(fd.get('motif')??'').trim();
  if(motif.length<MOTIF_RETRAIT.min||motif.length>MOTIF_RETRAIT.max)return{erreur:`Précisez le motif du retrait (${MOTIF_RETRAIT.min} à ${MOTIF_RETRAIT.max.toLocaleString('fr-FR')} caractères).`};
@@ -85,7 +86,7 @@ export async function retirerEvaluationContestee(retourId:string,evaluationId:st
 
 export async function cloreRevue(_etat:EtatRetour,fd:FormData):Promise<EtatRetour>{
  const c=await createClient();const{data:sa,error:acces}=await c.rpc('is_super_admin');
- if(acces||sa!==true)return{erreur:"Accès réservé à la supervision Gerimmo."};
+ if(acces||sa!==true)return{erreur:`Accès réservé à la supervision ${MARQUE.nom}.`};
  const{error}=await c.rpc('clore_revue_idees',{p_bilan:String(fd.get('bilan')??'')});
  if(error)return{erreur:sansJargon(error.message)};
  await journaliserSupervision(c,'revue_idees_close');

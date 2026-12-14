@@ -10,6 +10,7 @@ import { echapper } from "@/lib/documents/gabarit";
 import { sansJargon } from "@/lib/erreurs";
 import { pdfComplet, TAILLE_MAX_OCTETS } from "@/lib/file-type";
 import { refusDocumentIncomplet } from "@/lib/documents/completude";
+import { MARQUE } from "./marque";
 
 type Rapport = { id: string; mandat_id: string; mois: string; statut: string };
 export type RemiseRapport = { erreur?: string; succes?: string; documentId?: string };
@@ -100,7 +101,7 @@ export async function remettreRapportMensuel(
       organisation: { db, id: orgId },
       to: email,
       subject: `Votre compte rendu de gestion — ${mois}`,
-      html: `<div style="font-family:sans-serif;line-height:1.6"><h2>Votre compte rendu mensuel</h2><p>Bonjour,</p><p>Vous trouverez en pièce jointe votre compte rendu de gestion pour ${echapper(mois)}, avec le détail des opérations enregistrées et le net du rapport.</p><p>Vous pouvez consulter et conserver ce PDF sans compte Gerimmo. Pour toute question, contactez votre agence.</p><p>— Votre agence</p></div>`,
+      html: `<div style="font-family:sans-serif;line-height:1.6"><h2>Votre compte rendu mensuel</h2><p>Bonjour,</p><p>Vous trouverez en pièce jointe votre compte rendu de gestion pour ${echapper(mois)}, avec le détail des opérations enregistrées et le net du rapport.</p><p>Vous pouvez consulter et conserver ce PDF sans compte ${MARQUE.nom}. Pour toute question, contactez votre agence.</p><p>— Votre agence</p></div>`,
       piecesJointes: [{ nom: `compte-rendu-${mois}-${rapportId.slice(0,8)}.pdf`, contenuBase64: Buffer.from(pdf).toString("base64") }],
       // Protection Resend 24 h contre double clic/réponse réseau perdue.
       // Un renvoi volontaire après ce délai reste possible depuis l'agence.

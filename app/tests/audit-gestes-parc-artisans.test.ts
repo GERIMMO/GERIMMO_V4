@@ -68,7 +68,7 @@ describe.skipIf(!urlBase)("gestes du carnet d'artisans joués pour de vrai (acti
 
     it("la fiche d'un artisan qui a son compte lui appartient ; hors carnet, autre espace, locataire, visiteur : refusés", async () => {
       const saisie = () => formulaire({ metiers: ["plomberie"], codes_postaux: "75011" });
-      expect(await definirMetiersEtZones(agence.org, avecCompte.artisan, {}, saisie())).toMatchObject({ erreur: "Les métiers et la zone de cet artisan lui appartiennent : il les met à jour depuis son espace Gerimmo." });
+      expect(await definirMetiersEtZones(agence.org, avecCompte.artisan, {}, saisie())).toMatchObject({ erreur: "Les métiers et la zone de cet artisan lui appartiennent : il les met à jour depuis son espace Thira." });
       const horsCarnet = await creer("insert into public.artisans(raison_sociale,siret,telephone,statut_plateforme,siret_etat) values('Hors carnet',$1,'0633333333','valide','verifie') returning id", [SIRET_FICTIF()]);
       expect(await definirMetiersEtZones(agence.org, horsCarnet, {}, saisie())).toMatchObject({ erreur: "Accès refusé" });
       const autre = await creerEspace("admin_agence", "Agence fictive voisine");

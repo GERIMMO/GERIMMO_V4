@@ -58,7 +58,7 @@ describe("R21 — le dernier bouton de la page de paiement", () => {
     expect(params).toMatchObject({
       mode: "subscription",
       locale: "fr",
-      custom_text: { submit: { message: `En cliquant, vous commandez l'abonnement Gerimmo Solo avec obligation de paiement : ${euros(599)} par mois.` } },
+      custom_text: { submit: { message: `En cliquant, vous commandez l'abonnement Thira Solo avec obligation de paiement : ${euros(599)} par mois.` } },
     });
   });
 
@@ -72,7 +72,7 @@ describe("R21 — le dernier bouton de la page de paiement", () => {
     const [params] = stripe.checkout.sessions.create.mock.calls[0] as unknown as [{ custom_text: { submit: { message: string } }; subscription_data: { trial_end: number } }];
     expect(params.subscription_data.trial_end).toBeGreaterThan(0);
     expect(params.custom_text.submit.message).toBe(
-      `En cliquant, vous commandez l'abonnement Gerimmo Bailleur avec obligation de paiement : ${messageBoutonPaiement(offre, null).match(/: (.*)\.$/)?.[1]}, premier prélèvement le 25 décembre 2026.`
+      `En cliquant, vous commandez l'abonnement Thira Bailleur avec obligation de paiement : ${messageBoutonPaiement(offre, null).match(/: (.*)\.$/)?.[1]}, premier prélèvement le 25 décembre 2026.`
     );
     expect(params.custom_text.submit.message.length).toBeLessThanOrEqual(1200);
   });
@@ -101,7 +101,7 @@ describe("R04 — le portail client ne résilie plus", () => {
     expect(params.metadata).toEqual({ gerimmo: "portail-2026-10-24" });
   });
 
-  it("relecture adverse du 24/10 (point 9) : les anciennes configurations Gerimmo (résiliation ouverte) sont désactivées", async () => {
+  it("relecture adverse du 24/10 (point 9) : les anciennes configurations Thira (résiliation ouverte) sont désactivées", async () => {
     const profil = { privacy_policy_url: "https://www.gerimmo.test/confidentialite", terms_of_service_url: "https://www.gerimmo.test/conditions" };
     const stripe = fauxStripe([
       { id: "bpc_ancienne", active: true, is_default: false, metadata: { gerimmo: "portail-2026-09-28" }, business_profile: profil },
@@ -114,7 +114,7 @@ describe("R04 — le portail client ne résilie plus", () => {
     expect(stripe.billingPortal.configurations.create).not.toHaveBeenCalled();
   });
 
-  it("point 9 : une ancienne configuration Gerimmo devenue celle par défaut n'est pas désactivable (Stripe le refuse) : elle reste, le reste suit", async () => {
+  it("point 9 : une ancienne configuration Thira devenue celle par défaut n'est pas désactivable (Stripe le refuse) : elle reste, le reste suit", async () => {
     const stripe = fauxStripe([{ id: "bpc_ancienne_defaut", active: true, is_default: true, metadata: { gerimmo: "portail-2026-09-28" } }]);
     expect(await assurerConfigurationPortail(stripe, "https://www.gerimmo.test")).toBe("bpc_neuf");
     expect(stripe.billingPortal.configurations.update).not.toHaveBeenCalled();

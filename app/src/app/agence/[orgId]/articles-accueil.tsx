@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { titreSansDoublon } from "@/lib/sujet-veille-marketing";
 import styles from "./accueil-proprietaire.module.css";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
 /** Les mêmes articles que le Journal, publiés depuis la console super admin. */
 export async function ArticlesAccueil({ supabase, orgId }: { supabase: SupabaseClient; orgId: string }) {
@@ -26,7 +27,7 @@ export async function ArticlesAccueil({ supabase, orgId }: { supabase: SupabaseC
         <span className={styles.iconeJournal}><Newspaper size={22} aria-hidden="true" /></span>
         <div>
           <p className={styles.surtitreJournal}>À la une</p>
-          <h2 id="journal-accueil-titre">Le journal Gerimmo</h2>
+          <h2 id="journal-accueil-titre">Le journal {MARQUE.nom}</h2>
         </div>
       </div>
       <p className={styles.descriptionJournal}>Actualités et conseils pour votre location.</p>
@@ -39,7 +40,7 @@ export async function ArticlesAccueil({ supabase, orgId }: { supabase: SupabaseC
           <BookOpen size={25} aria-hidden="true" />
           <div>
             <p>Les premiers articles arrivent bientôt</p>
-            <span>Retrouvez ici les prochaines publications de Gerimmo.</span>
+            <span>Retrouvez ici les prochaines publications de {MARQUE.nom}.</span>
           </div>
         </div>
       ) : (

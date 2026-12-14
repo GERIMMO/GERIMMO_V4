@@ -201,7 +201,7 @@ describe("1. la garde : particulier sans médiateur fermé par défaut, ouvert s
     // Relecture T4R-08 : « les coordonnées du médiateur de la consommation de Gerimmo doivent être publiées »
     // présupposait un médiateur existant. La phrase dit qu'il reste à désigner.
     expect(MOTIF_MEDIATEUR).toBe("Le paiement en ligne n'est pas encore ouvert aux particuliers. Un médiateur de la consommation doit d'abord être désigné, et ses coordonnées publiées, avant la première souscription.");
-    expect(MOTIF_MEDIATEUR).not.toMatch(/médiateur de la consommation de Gerimmo|du médiateur|le médiateur/i);
+    expect(MOTIF_MEDIATEUR).not.toMatch(/médiateur de la consommation de Thira|du médiateur|le médiateur/i);
   });
 });
 

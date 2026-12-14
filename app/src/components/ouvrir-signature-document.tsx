@@ -6,6 +6,7 @@ import { SignatureElectroniqueBail } from "@/components/signature-electronique-b
 import { DOCUMENTS_ZOHO, type SelectionSignature } from "@/lib/politique-signature";
 import { libelleBoutonSignature } from "@/lib/voie-signature";
 import { useVoieSignature } from "@/components/voies-signature";
+import { BadgeBientot } from "@/components/badge-bientot";
 
 // Décision du 24/11/2026 (Q11) : la signature électronique est proposée en premier. Relecture du même jour (B1, B2) :
 // seulement à qui peut s'en servir. Voie ouverte : bouton plein « Signature électronique ». Service fermé : bouton en
@@ -18,7 +19,10 @@ export function OuvrirSignatureDocument({orgId,selection,place,enveloppe}:{orgId
   const [ouvert,setOuvert]=useState(false);
   const voie=useVoieSignature(selection.code);
   if (place && (place==="avant")!==(voie==="ouverte")) return null;
-  const bouton=<Button type="button" variant={voie==="ouverte"?"default":"outline"} size="sm" data-signature-electronique={voie} onClick={()=>setOuvert(true)}>{libelleBoutonSignature(voie)}</Button>;
+  const cliquable=<Button type="button" variant={voie==="ouverte"?"default":"outline"} size="sm" data-signature-electronique={voie} onClick={()=>setOuvert(true)}>{libelleBoutonSignature(voie)}</Button>;
+  // Mission Thira, phase 2 : service pas encore ouvert, le badge « Disponible prochainement » accompagne le bouton, qui
+  // reste cliquable (un envoi parti avant la fermeture se suit toujours ; le panneau dit qu'aucun nouvel envoi ne part).
+  const bouton=voie==="bientot"?<span className="inline-flex flex-wrap items-center gap-2">{cliquable}<BadgeBientot/></span>:cliquable;
   return <>
     {enveloppe===undefined?bouton:<div className={enveloppe}>{bouton}</div>}
     {ouvert&&<Modale titre={DOCUMENTS_ZOHO[selection.code]} surtitre="Signature et preuves" large fermer={()=>setOuvert(false)}>

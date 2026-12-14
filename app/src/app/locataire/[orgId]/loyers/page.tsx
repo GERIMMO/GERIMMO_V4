@@ -5,6 +5,7 @@ import { TitreEcran } from "@/components/titre-ecran";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import Link from "next/link";
 import { aujourdhuiParis, eur, formaterDate } from "@/lib/ged";
+import { deElide } from "@/lib/elision";
 import { premierDuMoisSuivant } from "@/lib/echeances";
 import { CONSERVATION_DOCUMENTS_LOCATAIRE, FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
 import { COULEURS_STATUT_APPEL_LOYER, soldeDesTermesLocataire, STATUTS_APPEL_LOYER, termeLocataireARegler, termeLocataireEnRetard, termeSolidariteAVerifier } from "@/lib/baux";
@@ -158,11 +159,25 @@ export default async function PagePaiementsLocataire(
 
   const moisLong = (d: string) =>
     new Date(d).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+  // « octobre et novembre 2026 » ; « décembre 2025 et janvier 2026 » ; au-delà de deux mois, la période.
+  const debutPeriode = (debut: string, fin: string) => debut.slice(0, 4) === fin.slice(0, 4)
+    ? new Date(debut).toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" }) : moisLong(debut);
+  const moisRestantDus = (premier: string, dernier: string, nombre: number) => {
+    if (nombre <= 1) return `${moisLong(dernier)} sera soldé`;
+    if (nombre === 2) return `${debutPeriode(premier, dernier)} et ${moisLong(dernier)} seront soldés`;
+    const debut = debutPeriode(premier, dernier);
+    return `les ${nombre} mois restant dus, ${deElide(debut)} à ${moisLong(dernier)}, seront soldés`;
+  };
   const echeancesArrivees = echeancesNonSoldees.filter(l => l.date_echeance && l.date_echeance <= jour);
   const prochaine = echeancesArrivees[0] ?? lignesLoyer.find(l => l.statut === "attendu" || termeLocataireARegler(l));
   const termeAffiche = bailEnCours && !eEcheancier ? prochaine : undefined;
   const termeAVenir = termeAffiche && (termeAffiche.date_echeance ? termeAffiche.date_echeance > jour : termeAffiche.statut === "attendu");
-  const titreSituation = termeAffiche ? (termeAVenir ? "Prochain loyer" : "Reste à payer")
+  // Audit du 10/12 (ECR-06) : plusieurs échéances échues → le total dû à ce jour passe en titre, avec le détail par
+  // échéance. Le reste du plus ancien mois s'affichait en gros, et le total (plus élevé) dans un encadré plus petit : le
+  // locataire pouvait ne régler que ce premier montant et rester en retard.
+  const plusieursEcheances = Boolean(termeAffiche) && !termeAVenir && echeancesArrivees.length > 1;
+  const titreSituation = plusieursEcheances ? `Total à régler à ce jour (${echeancesArrivees.length} échéances)`
+    : termeAffiche ? (termeAVenir ? "Prochain loyer" : "Reste à payer")
     : !bailEnCours && soldeHistorique > 0 ? "Loyer restant à régler"
       : bailEnCours && !solidariteIncertaine ? "Prochain loyer" : "Situation de vos loyers";
   const recu = termeAffiche?.statut === "partiel" ? termeAffiche.quittance_id : null;
@@ -207,6 +222,24 @@ export default async function PagePaiementsLocataire(
               <LectureImpossible quoi="votre échéancier" />
             ) : termeAffiche ? (
               <>
+                {plusieursEcheances ? <>
+                <p className="montant mt-2 font-heading text-3xl font-semibold text-[var(--encre)]">
+                  {eur(soldeDesTermesLocataire(echeancesArrivees))}
+                </p>
+                {montantCommun(colocation, echeancesArrivees) && <p className="mt-1 text-sm text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
+                <ul className="mt-3 space-y-1.5 text-sm" aria-label="Détail par échéance">
+                  {echeancesArrivees.map(l => (
+                    <li key={`${l.bail_id}-${l.periode}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+                      <span>
+                        <span className="capitalize">{moisLong(l.periode)}</span>
+                        {l.date_echeance && <span className="text-muted-foreground"> · échu le {dateLongue(l.date_echeance)}</span>}
+                      </span>
+                      <span className="montant shrink-0 font-semibold">{eur(soldeDesTermesLocataire([l], () => true))}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm font-medium">Détail {deElide(moisLong(termeAffiche.periode))}, le mois le plus ancien</p>
+                </> : <>
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
                   <span className="capitalize">{moisLong(termeAffiche.periode)}</span>
                   {termeAffiche.date_echeance && (
@@ -221,6 +254,7 @@ export default async function PagePaiementsLocataire(
                   {eur(soldeDesTermesLocataire([termeAffiche], () => true))}
                 </p>
                 {montantCommun(colocation, [termeAffiche]) && <p className="mt-1 text-sm text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
+                </>}
                 <dl className="loc-detail-paiement mt-3 space-y-2 border-t border-border pt-3 text-sm">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1">
                     <dt>Loyer et charges</dt>
@@ -237,12 +271,6 @@ export default async function PagePaiementsLocataire(
                     <dd className="montant shrink-0 font-semibold">{eur(termeAffiche.montant_couvert)}</dd>
                   </div>
                 </dl>
-                {echeancesArrivees.length > 1 && (
-                  <div className="mt-4 flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-[var(--rayon-champ)] bg-[var(--filet-leger)] p-3 text-sm">
-                    <p>Total à régler à ce jour ({echeancesArrivees.length} échéances)</p>
-                    <p className="montant font-semibold">{eur(soldeDesTermesLocataire(echeancesArrivees))}</p>
-                  </div>
-                )}
                 {ibanBrut && (
                   <div className="mt-4 rounded-[var(--rayon-champ)] border border-border px-3 py-2.5">
                     <p className="text-sm font-medium">Virement à {nomBeneficiaire}</p>
@@ -441,9 +469,9 @@ export default async function PagePaiementsLocataire(
                   Attestation de bon paiement
                 </span>
                 <span className="mt-1.5 block">
+                  {/* Audit du 10/12 (ECR-06) : la phrase nommait le dernier mois et « 1 autre mois » sans dire lequel. */}
                   {solidariteIncertaine ? "Une période de solidarité doit d’abord être vérifiée." : dernier ? (
-                    <>Disponible dès que {moisLong(dernier.periode)}
-                      {autresMois > 0 ? ` et ${autresMois} ${autresMois === 1 ? "autre" : "autres"} mois seront soldés` : " sera soldé"}.</>
+                    <>Disponible dès que {moisRestantDus(echeancesNonSoldees[0].periode, dernier.periode, autresMois + 1)}.</>
                   ) : "Disponible après le premier loyer réglé du bail en cours."}
                 </span>
               </p>

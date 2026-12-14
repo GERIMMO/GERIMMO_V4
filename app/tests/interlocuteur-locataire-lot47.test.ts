@@ -221,8 +221,8 @@ describe("invitation du locataire : un texte vrai dans les deux espaces", () => 
   it("l'invitation et sa relance ne disent plus « votre gestionnaire » seul", () => {
     const invitation = texteDe(corpsCourrier("invitation_locataire", "https://exemple.invalid/l", "https://exemple.invalid"));
     const rappel = texteDe(corpsRappelInvitationLocataire("https://exemple.invalid/l", "https://exemple.invalid", "2026-12-14T10:00:00Z"));
-    expect(invitation).toContain("Votre bailleur, ou son gestionnaire, vous propose un espace locataire sur Gerimmo.");
-    expect(rappel).toContain("Votre bailleur, ou son gestionnaire, vous a proposé un espace locataire sur Gerimmo");
+    expect(invitation).toContain("Votre bailleur, ou son gestionnaire, vous propose un espace locataire sur Thira.");
+    expect(rappel).toContain("Votre bailleur, ou son gestionnaire, vous a proposé un espace locataire sur Thira");
     for (const t of [invitation, rappel]) expect(t).not.toMatch(/Votre gestionnaire vous/);
   });
 });

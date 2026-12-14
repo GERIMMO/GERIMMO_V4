@@ -6,6 +6,7 @@ import { Fusion, assemblerPage, cartouches, echapper, eur, section, sousSection,
 import { LIBELLE_DEPENSES_EXCLUES, LIBELLE_RECETTES_EXCLUES, type RecapitulatifFiscal } from "@/lib/fiscal";
 import type { Fiche2044, LigneFiche } from "./fiche";
 import { CASES_2042, LIBELLES_RESULTAT, type Millesime2044 } from "./lignes";
+import { MARQUE } from "../marque";
 
 export type ContexteFiche2044 = {
   millesime: Millesime2044;
@@ -30,7 +31,7 @@ function cellules(l: LigneFiche, nbLocaux: number): [string, string] {
     case "forfait": return [echapper(`20 € × ${nbLocaux} ${nbLocaux > 1 ? "locaux" : "local"} (proposé)`), `<b>${euros(l.euros ?? 0)}</b>`];
     case "aucun": return ["aucun intérêt enregistré", "<b>0 €</b>"];
     case "a_completer": return [aCompleter(), "—"];
-    case "non_suivi": return ["non suivi par Gerimmo", "—"];
+    case "non_suivi": return [`non suivi par ${MARQUE.nom}`, "—"];
   }
 }
 
@@ -39,7 +40,7 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
   const { annee } = fiche;
   const corps: string[] = [];
   corps.push(titre(`Fiche d’aide — revenus fonciers ${annee}`, echapper(`Déclaration n° 2044 · à recopier en ${annee + 1} · ${contexte.proprietaires}`), []));
-  corps.push(`<div class="encadre"><p><b>Document non officiel établi par Gerimmo à partir de votre livre. Ne l’envoyez pas à l’administration :</b> recopiez ces montants dans votre déclaration en ligne (ou sur le formulaire n° 2044). Gerimmo ne dépose rien et ne calcule pas votre impôt.</p><p>Aide préparatoire : les montants viennent de votre livre et de vos choix ; chaque ligne montre le montant du livre et le montant à inscrire. Vérifiez-les, et vérifiez qu’ils correspondent à votre situation, avant de déclarer.</p>${Number(contexte.jour.slice(0, 4)) <= annee ? `<p><b>Année ${annee} en cours :</b> les montants changeront jusqu’au 31 décembre. Créez à nouveau la fiche après la clôture de l’année.</p>` : ""}${millesime.verifie ? "" : `<p><b>Formulaire ${millesime.millesime} pas encore publié :</b> les lignes ci-dessous sont celles du formulaire ${millesime.millesime - 1}. Recontrôlez-les sur le formulaire ${millesime.millesime} avant de recopier.</p>`}</div>`);
+  corps.push(`<div class="encadre"><p><b>Document non officiel établi par ${MARQUE.nom} à partir de votre livre. Ne l’envoyez pas à l’administration :</b> recopiez ces montants dans votre déclaration en ligne (ou sur le formulaire n° 2044). ${MARQUE.nom} ne dépose rien et ne calcule pas votre impôt.</p><p>Aide préparatoire : les montants viennent de votre livre et de vos choix ; chaque ligne montre le montant du livre et le montant à inscrire. Vérifiez-les, et vérifiez qu’ils correspondent à votre situation, avant de déclarer.</p>${Number(contexte.jour.slice(0, 4)) <= annee ? `<p><b>Année ${annee} en cours :</b> les montants changeront jusqu’au 31 décembre. Créez à nouveau la fiche après la clôture de l’année.</p>` : ""}${millesime.verifie ? "" : `<p><b>Formulaire ${millesime.millesime} pas encore publié :</b> les lignes ci-dessous sont celles du formulaire ${millesime.millesime - 1}. Recontrôlez-les sur le formulaire ${millesime.millesime} avant de recopier.</p>`}</div>`);
 
   // En bref : les cases de la 2042.
   const c = fiche.cases2042;
@@ -52,26 +53,26 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
   if (c["4BC"] !== null) bref.push(["4BC", echapper(CASES_2042["4BC"]), montantCase(c["4BC"])]);
   bref.push(["4BD", echapper(CASES_2042["4BD"]), aCompleter("colonne C de votre 2044 de l’an dernier")]);
   corps.push(section("En bref : votre déclaration n° 2042"));
-  corps.push(`<p>Si tous vos biens loués nus sont gérés dans Gerimmo et que vous ne détenez pas de parts de société immobilière, voici les cases à reporter. Sinon, ajoutez vos autres biens : une seule déclaration n° 2044 est faite pour tout le foyer fiscal.</p>`);
+  corps.push(`<p>Si tous vos biens loués nus sont gérés dans ${MARQUE.nom} et que vous ne détenez pas de parts de société immobilière, voici les cases à reporter. Sinon, ajoutez vos autres biens : une seule déclaration n° 2044 est faite pour tout le foyer fiscal.</p>`);
   corps.push(tableau([{ libelle: "Case" }, { libelle: "Libellé" }, { libelle: "Montant", droite: true }], bref));
 
   // À vérifier.
   const verifier: string[] = [];
-  if (sans222) verifier.push(`Ligne 222 à compléter (immeuble${fiche.colonnesSans222.length > 1 ? "s" : ""} n° ${fiche.colonnesSans222.join(", ")}) : en indivision, Gerimmo ne calcule pas votre part du forfait de 20 € par local. Inscrivez-la ligne 222, ajoutez-la au total de la ligne 240, puis refaites les lignes 261, 263 et 420 à 442 : les totaux et le résultat imprimés ci-dessous ne la comprennent pas.`);
+  if (sans222) verifier.push(`Ligne 222 à compléter (immeuble${fiche.colonnesSans222.length > 1 ? "s" : ""} n° ${fiche.colonnesSans222.join(", ")}) : en indivision, ${MARQUE.nom} ne calcule pas votre part du forfait de 20 € par local. Inscrivez-la ligne 222, ajoutez-la au total de la ligne 240, puis refaites les lignes 261, 263 et 420 à 442 : les totaux et le résultat imprimés ci-dessous ne la comprennent pas.`);
   if (fiche.colonnes.length > 8) verifier.push(`${fiche.colonnes.length} immeubles : le formulaire n’a que 8 colonnes et sa notice ne dit pas comment déclarer les suivants (regroupement ou état annexe) ; à vérifier.`);
   verifier.push("Si l’un de vos immeubles relève d’un régime particulier prévu par la notice (par exemple un monument historique), c’est la déclaration n° 2044 spéciale (case 4BZ) qui s’applique : cette fiche ne convient pas.");
   verifier.push("Une seule déclaration n° 2044 par foyer fiscal : un couple marié ou pacsé la remplit ensemble, avec les biens de chacun.");
-  if (fiche.colonnes.some(col => col.lignes.some(l => l.origine === "forfait"))) verifier.push("Ligne 222 : Gerimmo compte un local par logement loué nu dans l’année. Un garage ou une cave loué au même locataire avec le logement ne compte pas à part (notice 2044, § 222) : corrigez le nombre si besoin.");
+  if (fiche.colonnes.some(col => col.lignes.some(l => l.origine === "forfait"))) verifier.push(`Ligne 222 : ${MARQUE.nom} compte un local par logement loué nu dans l’année. Un garage ou une cave loué au même locataire avec le logement ne compte pas à part (notice 2044, § 222) : corrigez le nombre si besoin.`);
   if (fiche.colonnesSansInterets.length) verifier.push(`Aucun intérêt d’emprunt n’est enregistré pour l’immeuble${fiche.colonnesSansInterets.length > 1 ? "s" : ""} n° ${fiche.colonnesSansInterets.join(", ")}. S’il est financé par un emprunt, ajoutez les intérêts de l’année à votre livre (ligne 250) et créez à nouveau la fiche.`);
   if (recap.ventile) verifier.push("Indivision : les montants sont ceux de la part détenue, telle qu’enregistrée ; chaque foyer déclare la sienne.");
-  verifier.push("Montants arrondis par Gerimmo à l’euro le plus proche, 0,50 compté pour 1 (le formulaire demande des montants sans centimes ; la règle d’arrondi n’y est pas précisée). Le montant exact du livre est imprimé à côté.");
+  verifier.push(`Montants arrondis par ${MARQUE.nom} à l’euro le plus proche, 0,50 compté pour 1 (le formulaire demande des montants sans centimes ; la règle d’arrondi n’y est pas précisée). Le montant exact du livre est imprimé à côté.`);
   for (const a of recap.alertes) verifier.push(a);
   corps.push(section("À vérifier avant de recopier"));
   corps.push(`<ul>${verifier.map(v => `<li>${echapper(v)}</li>`).join("")}</ul>`);
 
   // Rubrique 200 et lignes 211 à 263, immeuble par immeuble.
   corps.push(section("Vos immeubles : lignes 211 à 263"));
-  corps.push(`<p>Une colonne du formulaire par immeuble, dans l’ordre ci-dessous. Les lignes « non suivi par Gerimmo » restent à remplir par vous si elles vous concernent ; les totaux devront alors être refaits.</p>`);
+  corps.push(`<p>Une colonne du formulaire par immeuble, dans l’ordre ci-dessous. Les lignes « non suivi par ${MARQUE.nom} » restent à remplir par vous si elles vous concernent ; les totaux devront alors être refaits.</p>`);
   for (const col of fiche.colonnes) {
     corps.push(sousSection(`Immeuble ${col.numero} — ${col.bien.nom}`));
     corps.push(cartouches([
@@ -81,7 +82,7 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
       ["Nom et prénom du locataire", aCompleter()],
     ]));
     corps.push(tableau(
-      [{ libelle: "Ligne" }, { libelle: "Libellé du formulaire" }, { libelle: "Livre Gerimmo", droite: true }, { libelle: "À inscrire", droite: true }],
+      [{ libelle: "Ligne" }, { libelle: "Libellé du formulaire" }, { libelle: `Livre ${MARQUE.nom}`, droite: true }, { libelle: "À inscrire", droite: true }],
       col.lignes.map(l => { const [livre, inscrire] = cellules(l, col.bien.nbLocaux); return [l.total ? `<b>${l.code}</b>` : l.code, l.total ? `<b>${echapper(l.libelle)}</b>` : echapper(l.libelle), livre, inscrire]; }),
     ));
   }
@@ -103,7 +104,7 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
   }
   corps.push(tableau([{ libelle: "Ligne" }, { libelle: "Libellé du formulaire" }, { libelle: "Montant", droite: true }], resultat));
   corps.push(`<p class="mentions">${d
-    ? `Déficit : les lignes 431 à 442 suivent le calcul imprimé sur le formulaire, avec la limite de 10 700 € (code général des impôts, art. 156, I, 3°). Les limites de 15 300 € (dispositif « Cosse », ligne 228) et jusqu’à 21 400 € (travaux de rénovation énergétique, ligne 224bis, sur option) ne sont pas appliquées : ces lignes ne sont pas suivies par Gerimmo.`
+    ? `Déficit : les lignes 431 à 442 suivent le calcul imprimé sur le formulaire, avec la limite de 10 700 € (code général des impôts, art. 156, I, 3°). Les limites de 15 300 € (dispositif « Cosse », ligne 228) et jusqu’à 21 400 € (travaux de rénovation énergétique, ligne 224bis, sur option) ne sont pas appliquées : ces lignes ne sont pas suivies par ${MARQUE.nom}.`
     : "Bénéfice : la ligne 420 se reporte case 4BA de la déclaration n° 2042 (case D, parts de sociétés, non comprise)."}</p>`);
 
   // À compléter par le propriétaire.
@@ -127,7 +128,7 @@ export function documentFiche2044(fiche: Fiche2044, contexte: ContexteFiche2044)
   if (recap.nonDeductible !== 0) hors.push(`${eur(recap.nonDeductible)} de dépenses que vous avez qualifiées non déductibles.`);
   if (hors.length) { corps.push(section("Hors de cette fiche")); corps.push(`<ul>${hors.map(v => `<li>${echapper(v)}</li>`).join("")}</ul>`); }
 
-  corps.push(`<div class="mentions"><p>Source des lignes et libellés : ${echapper(millesime.source)}. Montants : livre recettes-dépenses de Gerimmo, pièces qualifiées pour la déclaration (règles ${echapper(recap.versionRegles)}). Fiche établie le ${echapper(formaterDateFr(contexte.jour))}.</p><p>Cette fiche est une aide au calcul à partir de vos propres choix de qualification ; elle ne vaut ni déclaration, ni conseil fiscal.</p></div>`);
+  corps.push(`<div class="mentions"><p>Source des lignes et libellés : ${echapper(millesime.source)}. Montants : livre recettes-dépenses de ${MARQUE.nom}, pièces qualifiées pour la déclaration (règles ${echapper(recap.versionRegles)}). Fiche établie le ${echapper(formaterDateFr(contexte.jour))}.</p><p>Cette fiche est une aide au calcul à partir de vos propres choix de qualification ; elle ne vaut ni déclaration, ni conseil fiscal.</p></div>`);
 
   return assemblerPage({
     f: new Fusion(),

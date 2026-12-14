@@ -8,6 +8,7 @@ import { indexDate } from "./controle-compteur-general";
 import { lireCollectionConsommations, lireLiensConsommations } from "./lecture-consommations";
 import type { CompteurConsommation, ReleveConsommation } from "./consommations";
 import { aujourdhuiParis } from "./ged";
+import { MARQUE } from "./marque";
 
 /** Aucun appel d’encaissement ou de régularisation annuelle dans ce traitement. */
 export async function traiterFactureAutomatique(service:SupabaseClient,org:string,id:string,avantEffet:()=>Promise<void>=async()=>{}, jeton?:string) {
@@ -82,7 +83,7 @@ export async function traiterFactureAutomatique(service:SupabaseClient,org:strin
       const detail = [
         demandeEnregistree && "Demande de relevé enregistrée.",
         prochaineDate && `Prochain relevé attendu le ${prochaineDate.split("-").reverse().join("/")}.`,
-        "Gerimmo reprendra le calcul après réception des index.",
+        `${MARQUE.nom} reprendra le calcul après réception des index.`,
       ].filter(Boolean).join(" ");
       return suivi("releves_attendus", detail);
     }

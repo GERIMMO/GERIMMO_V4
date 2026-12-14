@@ -18,6 +18,7 @@ import {
   LIBELLES_STATUT_ARTISAN,
   LIBELLES_VISIBILITE,
 } from "@/lib/clients-supervision";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Artisan" };
 
@@ -285,7 +286,7 @@ export default async function PageFicheArtisan(
           {/* « Décider » seulement quand une décision est possible (24/09) :
               pour un artisan validé, la carte ne propose aucun geste. */}
           <p className="mesure-lecture mb-4 text-sm text-[var(--texte-secondaire)]">
-            La validation appartient à Gerimmo. Elle ne modifie ni la visibilité
+            La validation appartient à {MARQUE.nom}. Elle ne modifie ni la visibilité
             choisie par l&apos;artisan, ni les contrôles d&apos;assurance
             appliqués à chaque intervention.
           </p>

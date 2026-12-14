@@ -27,7 +27,7 @@ const rendre = () => renderToStaticMarkup(createElement(PointageReleve, {
   orgId: ORG, base: `/espace/${ORG}`, encaissements: [], aujourdHui: "2026-12-01",
   appels: [{ appelId: "00000000-0000-4000-a000-000000000001", bailId: "b", lotNom: "T2", locataire: "Marc Durand", periode: "2026-11-01", echeance: "2026-11-05", resteCentimes: 80000 }],
 }));
-const EXPLICATION = "Pourquoi un fichier ? Gerimmo ne se connecte pas à votre banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.";
+const EXPLICATION = "Pourquoi un fichier ? Thira ne se connecte pas à votre banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.";
 
 describe("L'import du relevé dit pourquoi c'est un fichier", () => {
   it("l'explication est à l'écran, sans jargon", () => {

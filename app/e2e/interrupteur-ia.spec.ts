@@ -91,7 +91,7 @@ test("interrupteur IA : coupée par le superviseur, chaque espace garde son équ
 
     await admin.goto("/admin/publications/nouvelle");
     await expect(admin.getByText("L’IA est désactivée dans les paramètres", { exact: false })).toBeVisible();
-    await expect(admin.getByRole("button", { name: "Créer le brouillon avec Gerimmo", exact: true })).toHaveCount(0);
+    await expect(admin.getByRole("button", { name: "Créer le brouillon avec Thira", exact: true })).toHaveCount(0);
     const titre = `TEST brouillon vierge ${demande.slice(0, 8)}`;
     await admin.getByLabel("Titre de l’article", { exact: true }).fill(titre);
     await admin.getByRole("button", { name: "Créer un brouillon vierge", exact: true }).click();
@@ -104,7 +104,7 @@ test("interrupteur IA : coupée par le superviseur, chaque espace garde son équ
     await proprietaire.goto(`/espace/${ORG_PROPRIETAIRE}/messages`);
     const aideProprietaire = proprietaire.locator("[data-assistant-remplace]");
     await expect(aideProprietaire).toBeVisible();
-    await expect(proprietaire.getByText("Demander à Gerimmo", { exact: true })).toHaveCount(0);
+    await expect(proprietaire.getByText("Demander à Thira", { exact: true })).toHaveCount(0);
     await expect(aideProprietaire.getByRole("link", { name: "Aide et questions fréquentes", exact: true })).toHaveAttribute("href", `/espace/${ORG_PROPRIETAIRE}/faq`);
     expect(await debordementHorizontal(proprietaire)).toBe(0);
     await aideProprietaire.getByRole("link", { name: "Les règles à connaître", exact: true }).click();
@@ -120,7 +120,7 @@ test("interrupteur IA : coupée par le superviseur, chaque espace garde son équ
     await locataire.goto(`/locataire/${orgLocataire}/contact`);
     const aideLocataire = locataire.locator("[data-assistant-remplace]");
     await expect(aideLocataire).toBeVisible();
-    await expect(locataire.getByText("Demander à Gerimmo", { exact: true })).toHaveCount(0);
+    await expect(locataire.getByText("Demander à Thira", { exact: true })).toHaveCount(0);
     await expect(aideLocataire.getByRole("link", { name: "Aide et questions fréquentes", exact: true })).toHaveAttribute("href", `/locataire/${orgLocataire}/faq`);
     expect(await debordementHorizontal(locataire)).toBe(0);
     await locataire.context().close();
@@ -133,7 +133,7 @@ test("interrupteur IA : coupée par le superviseur, chaque espace garde son équ
     await db.query("insert into incident_sollicitations(id,organization_id,consultation_id,incident_id,artisan_id,statut) values($1,$2,$3,$4,$5,'envoyee')", [demande, lot.organization_id, consultation, incident, a.id]);
     const artisan = await ouvrir(browser, "artisan");
     await artisan.goto(`/artisan/devis/${demande}`);
-    await expect(artisan.getByRole("heading", { name: "Proposition Gerimmo", exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(artisan.getByRole("heading", { name: "Proposition Thira", exact: true })).toBeVisible({ timeout: 30_000 });
     const diagnostic = artisan.getByRole("textbox", { name: "Votre diagnostic", exact: true });
     await expect(diagnostic).not.toHaveValue("");
     await expect(artisan.getByLabel("Ligne 1 : prestation", { exact: true })).not.toHaveValue("");
@@ -150,7 +150,7 @@ test("interrupteur IA : coupée par le superviseur, chaque espace garde son équ
     await artisan.getByLabel("Ligne 1 : prestation", { exact: true }).fill("Remplacement du joint");
     await artisan.getByLabel("Ligne 1 : prix unitaire HT", { exact: true }).fill("45");
     await artisan.getByRole("button", { name: /^Enregistrer/ }).first().click();
-    await expect(artisan.getByRole("status").filter({ hasText: "Brouillon enregistré sur Gerimmo" })).toBeVisible();
+    await expect(artisan.getByRole("status").filter({ hasText: "Brouillon enregistré sur Thira" })).toBeVisible();
     expect(await debordementHorizontal(artisan)).toBe(0);
     await artisan.screenshot({ path: info.outputPath("devis-vierge.png"), fullPage: true });
     await artisan.context().close();

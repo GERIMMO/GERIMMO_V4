@@ -17,6 +17,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArretSupervision } from "./controle-effets";
 import { ErreurIA } from "./erreur-ia";
 import { lireDecimal } from "./saisie-montant";
+import { MARQUE } from "./marque";
 
 /** La limite posée par la migration : 50 appels par jour de Paris. Prudente : l'usage normal en fait une dizaine. */
 export const PLAFOND_IA_PAR_DEFAUT = 50;
@@ -34,7 +35,7 @@ export const USAGES_IA = {
   article: { libelle: "la rédaction assistée d’un article (console)", arret: "marketing" },
   brief: { libelle: "l’analyse des signaux du brief (console)", arret: null },
   devis: { libelle: "la proposition de devis préparée pour un artisan", arret: null },
-  conversation_privee: { libelle: "la conversation privée avec Gerimmo", arret: null },
+  conversation_privee: { libelle: `la conversation privée avec ${MARQUE.nom}`, arret: null },
   lecture_document: { libelle: "la lecture assistée d’une facture ou d’un compteur", arret: null },
   atelier: { libelle: "le lancement de l’atelier de corrections (console)", arret: null },
 } as const satisfies Record<string, { libelle: string; arret: string | null }>;

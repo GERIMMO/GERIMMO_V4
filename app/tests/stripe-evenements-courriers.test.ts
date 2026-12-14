@@ -155,7 +155,7 @@ describe("R03 — la confirmation de la souscription", () => {
     const r = await traiterEvenementStripe(supabase as never, stripeFictif(s).stripe, evenement("customer.subscription.created", s));
     expect(appels.find((a) => a.nom === "abonnement_souscription_datee")?.args).toEqual({ p_customer: "cus_1", p_subscription: "sub_1", p_souscrit_le: "2026-10-26T09:00:00.000Z" });
     expect(m.envois).toHaveLength(1);
-    expect(m.envois[0]).toMatchObject({ to: "titulaire@example.invalid", subject: "Confirmation de votre abonnement Gerimmo", cleIdempotence: "souscription-sub_1" });
+    expect(m.envois[0]).toMatchObject({ to: "titulaire@example.invalid", subject: "Confirmation de votre abonnement Thira", cleIdempotence: "souscription-sub_1" });
     // Lot D7 (décision du 24/11/2026, Q7) : la phrase ne dit plus « adhésion en cours », que rien n'établit.
     expect(m.envois[0].html).not.toContain("adhésion en cours");
     expect(m.envois[0].html.replace(/&#39;|&#x27;|&apos;/g, "'")).toContain("aucun n'est désigné à ce jour");
@@ -219,7 +219,7 @@ describe("R03 — la confirmation de la souscription", () => {
       const { supabase, appels } = banc(RIEN);
       await traiterEvenementStripe(supabase as never, stripeFictif(active).stripe, evenement("customer.subscription.updated", active));
       expect(m.envois).toHaveLength(1);
-      expect(m.envois[0]).toMatchObject({ subject: "Confirmation de votre abonnement Gerimmo", cleIdempotence: "souscription-sub_1" });
+      expect(m.envois[0]).toMatchObject({ subject: "Confirmation de votre abonnement Thira", cleIdempotence: "souscription-sub_1" });
       expect(appels.some((a) => a.nom === "abonnement_confirmation_envoyee")).toBe(false); // La finalisation appartient au transport durable.
       // Déjà confirmée : une mise à jour ne renvoie rien.
       await traiterEvenementStripe(banc({ ...RIEN, confirmation_envoyee_le: "2026-10-26T09:05:00Z" }).supabase as never, stripeFictif(active).stripe, evenement("customer.subscription.updated", active));
@@ -256,7 +256,7 @@ describe("R04 — l'accusé d'une résiliation notifiée hors de la page", () =>
     const { supabase, appels } = banc(CONFIRMEE);
     await traiterEvenementStripe(supabase as never, stripeFictif(s).stripe, evenement("customer.subscription.updated", s));
     expect(m.envois).toHaveLength(1);
-    expect(m.envois[0]).toMatchObject({ subject: "Votre résiliation Gerimmo est enregistrée", cleIdempotence: "resiliation-sub_1-2026-11-26" });
+    expect(m.envois[0]).toMatchObject({ subject: "Votre résiliation Thira est enregistrée", cleIdempotence: "resiliation-sub_1-2026-11-26" });
     expect(m.envois[0].html).toContain("3 novembre 2026 à 14 h 05");
     expect(m.envois[0]).toMatchObject({contexteMetier:{type:"accuse_resiliation",chemin:"webhook",fin:"2026-11-26T09:00:00.000Z"}});
     expect(appels.some(a=>a.nom==="abonnement_resiliation_accusee")).toBe(false);
@@ -298,7 +298,7 @@ describe("R07 — la résiliation pour impayé", () => {
     const bilan = await traiterEvenementStripe(supabase as never, stripe, evenement("customer.subscription.deleted", s));
     expect(annulees,JSON.stringify(bilan)).toEqual(["in_1"]);
     expect(m.envois).toHaveLength(1);
-    expect(m.envois[0]).toMatchObject({ subject: "Votre abonnement Gerimmo est résilié faute de règlement", cleIdempotence: "resiliation-impaye-sub_1" });
+    expect(m.envois[0]).toMatchObject({ subject: "Votre abonnement Thira est résilié faute de règlement", cleIdempotence: "resiliation-impaye-sub_1" });
     expect(m.envois[0].html).toContain("La facture restée impayée est annulée.");
     expect(m.envois[0]).toMatchObject({contexteMetier:{type:"resiliation_impaye",annulees:["in_1"]}});
     expect(appels.some(a=>a.nom==="preuve_fin_impaye")).toBe(true);
@@ -369,7 +369,7 @@ describe("finitions du 24/10 : fermeture de compte et non-reconduction vues du w
     // Marque retirée (fermeture annulée) : une résiliation ensuite notifiée hors de la page est accusée comme avant.
     const ensuite = souscription({ cancel_at_period_end: true, metadata: { gerimmo_grille: "2026-09-28", gerimmo_formule: "solo", gerimmo_unites: "1", gerimmo_fermeture: "" } } as Partial<Stripe.Subscription>);
     await traiterEvenementStripe(banc(CONFIRMEE).supabase as never, stripeFictif(ensuite).stripe, evenement("customer.subscription.updated", ensuite));
-    expect(m.envois.map((e) => e.subject)).toEqual(["Votre résiliation Gerimmo est enregistrée"]);
+    expect(m.envois.map((e) => e.subject)).toEqual(["Votre résiliation Thira est enregistrée"]);
   });
 
   it("M1 (relecture 3) : la non-reconduction faute d'accord n'envoie pas d'accusé d'une résiliation que le client n'a pas notifiée", async () => {

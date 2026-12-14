@@ -7,6 +7,8 @@ export type ComposantesFiscales={ecriture_id:string;loyer_hc:number|string;charg
 export type PeriodeFiscale={debut:string;fin:string;quote_part:number;regime:'nu'|'meuble'|'hors_perimetre'};
 export type ExerciceFiscalLot={lot_id:string;annee:number;periodes:PeriodeFiscale[];justification:string;regularisation230:number|string|null;quote_part230:number|string;justification230:string|null;version?:number};
 export type OptionsFiscales={qualifications?:Map<string,QualificationFiscale>;composantes?:Map<string,ComposantesFiscales>;exercices?:Map<string,ExerciceFiscalLot>;exigerPerimetre?:boolean;
+ /** Le micro-foncier reprend les recettes qualifiées sans déduire de dépenses ni régulariser les provisions. */
+ recettesSeules?:boolean;
  /** Compatibilité des lecteurs internes ; jamais alimenté par l'état courant dans l'interface fiscale. */
  quoteParts?:Map<string,number>;lotsMeubles?:Set<string>;ventilationLoyers?:Map<string,{loyerHc:number;charges:number}>;chargesCoproRecuperables?:Map<string,number>};
 export type ContributionFiscale = {
@@ -79,8 +81,9 @@ export function recapitulatifFiscal(ecritures:EcritureFiscale[],annee:number,opt
  const inconnue=(e:EcritureFiscale,montant:number,motif:string)=>{aQualifier+=montant;if(e.id)aQualifierIds.add(e.contre_ecriture_de??e.id);alertes.add(motif);};
  for(const e of ecritures){
   if(!e.date_piece?.startsWith(String(annee))||!['recette','depense'].includes(e.sens)||e.categorie==='depot_garantie')continue;
-  nbEcritures++;
   const signe=e.contre_ecriture_de?-1:1,sens=e.contre_ecriture_de?(e.sens==='recette'?'depense':'recette'):e.sens;
+  if(options.recettesSeules&&sens!=='recette')continue;
+  nbEcritures++;
   const brut=Number(e.montant);if(!Number.isFinite(brut)||brut<=0){alertes.add('Une pièce porte un montant invalide.');continue;}
   const montant=brut*signe;
   const id=e.contre_ecriture_de??e.id;
@@ -128,7 +131,7 @@ export function recapitulatifFiscal(ecritures:EcritureFiscale[],annee:number,opt
  // 230 est une réintégration : elle diminue les charges déductibles et augmente
  // le revenu net. Un zéro confirmé diffère d'une donnée absente.
  let manque230=false;
- for(const lot of new Set([...lots,...(options.exercices?.keys()??[])])){
+ for(const lot of options.recettesSeules?[]:new Set([...lots,...(options.exercices?.keys()??[])])){
   const x=options.exercices?.get(lot);
   // Décision X10 du 14/10 (FIN-04) : la 230 ne concerne que les lots qui ont au moins une période en location NUE sur
   // l'année. Un lot confirmé meublé (ou hors de vos droits) toute l'année n'est pas dans la 2044 : sa 230 n'est ni exigée

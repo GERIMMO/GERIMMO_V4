@@ -13,7 +13,7 @@ import { sansJargon } from "../src/lib/erreurs";
 const source = (chemin: string) => readFileSync(path.resolve(__dirname, "..", chemin), "utf8");
 const MIGRATIONS = path.resolve(__dirname, "../supabase/migrations");
 
-describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limite de Gerimmo", () => {
+describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limite de Thira", () => {
   const REVISION = (classe: string) => `Révision interdite : logement classé DPE ${classe} (passoire thermique, depuis 2022)`;
   const HAUSSE = (classe: string) => `Hausse du loyer refusée : le dernier diagnostic classe ce logement ${classe} (même règle que pour la révision annuelle). Si votre situation relève d'une exception, faites-la confirmer par un juriste`;
 
@@ -22,10 +22,10 @@ describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limit
     expect(CONDITION_GEL_DPE).toContain("depuis le 1er juillet 2024 en Guadeloupe, en Guyane, en Martinique, à La Réunion et à Mayotte");
   });
 
-  it("bail jamais renouvelé ni reconduit : le refus vient de Gerimmo, les autres conditions restent à vérifier, et on dit par qui", () => {
+  it("bail jamais renouvelé ni reconduit : le refus vient de Thira, les autres conditions restent à vérifier, et on dit par qui", () => {
     const m = limiteGerimmoBailAncien("de la révision");
     expect(m).toContain("Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis");
-    expect(m).toContain("ce refus vient de Gerimmo, pas du gel des loyers prévu par la loi");
+    expect(m).toContain("ce refus vient de Thira, pas du gel des loyers prévu par la loi");
     expect(m).toContain("les autres conditions de la révision restent à vérifier");
     expect(m).toContain("Faites vérifier par un professionnel du droit la date de son dernier renouvellement ou de sa dernière reconduction.");
     // Relecture du 30/11 : « non une interdiction de la loi » pouvait se lire « la loi l'autorise ».

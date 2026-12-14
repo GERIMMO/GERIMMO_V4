@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ORIGINES_PRODUCTION_ADMISES } from "@/lib/site";
 
 // L'IMAGE D'UN ARTICLE DU JOURNAL (06/10/2026).
 //
@@ -12,14 +13,17 @@ import Image from "next/image";
 export const IMAGE_REPLI_JOURNAL = "/illustrations/journal-repli.svg";
 
 /** Les adresses du site lui-même : leurs images sont servies depuis `public/`, par un chemin relatif. */
-const HOTES_DU_SITE = new Set(["gerimmo.app", "www.gerimmo.app"]);
+const HOTES_DU_SITE = new Set(ORIGINES_PRODUCTION_ADMISES.flatMap(origine => {
+  const hote = new URL(origine).hostname;
+  return [hote, hote.replace(/^www\./, "")];
+}));
 
 /**
  * L'image d'un article, ou celle de repli ; `repli` dit laquelle.
  *
  * next/image ne sert une adresse absolue que si son hôte est déclaré (`images.remotePatterns`) : seul le Storage
  * Supabase l'est. Deux anciens articles portent l'adresse absolue d'une image du site
- * (`https://www.gerimmo.app/marketing/…`) : servie telle quelle, elle répondait 400 et laissait une image cassée sur le
+ * (chemin `/marketing/…`) : servie telle quelle, elle répondait 400 et laissait une image cassée sur le
  * journal (audit « concurrent hostile » du 01/12/2026). Une adresse du site devient donc un chemin relatif, et une
  * adresse d'un autre hôte reçoit le repli, plutôt qu'une image cassée.
  */

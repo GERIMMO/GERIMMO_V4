@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/recherche-supervision";
 import { normaliserRecherche } from "@/lib/recherche-espace";
 import { premierPlan, useFermetureParLeVoile } from "@/lib/use-fenetre-modale";
+import { MARQUE } from "@/lib/marque";
 
 // X18 (SA-09, 14/10) : un bien, un lot ou un incident retrouvé par sa référence mène à la fiche de son organisation.
 const ICONES: Record<ResultatRechercheSupervision["type"], typeof Building2> = {
@@ -100,7 +101,7 @@ function FenetreRecherche({ fermer }: { fermer: () => void }) {
   return <dialog ref={dialog} className="recherche-dialog" aria-labelledby="recherche-supervision-titre" onCancel={(e) => { e.preventDefault(); fermer(); }} {...voile}>
     <div className="recherche-corps">
       <header className="recherche-entete">
-        <div><p className="eyebrow">Supervision Gerimmo</p><h2 id="recherche-supervision-titre">Retrouvez un client ou un dossier</h2></div>
+        <div><p className="eyebrow">Supervision {MARQUE.nom}</p><h2 id="recherche-supervision-titre">Retrouvez un client ou un dossier</h2></div>
         <button type="button" onClick={fermer} className="recherche-fermer" aria-label="Fermer la recherche"><X className="size-5" /></button>
       </header>
       <div className="recherche-champ">

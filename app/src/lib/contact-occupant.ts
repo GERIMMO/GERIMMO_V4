@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { MARQUE } from "./marque";
 
 /**
  * Carte « Sur place » de la mission de l'artisan (phase 3, lot 60, E005 ; reprise R2).
@@ -12,7 +13,7 @@ export type EtatDiscussion = "ouverte" | "fermee" | "illisible";
 
 export const PHRASE_CONTACT_OUVERT = "Ce contact vous est ouvert le temps de la mission, et refermé à la fin.";
 export const PHRASE_SANS_NUMERO = "Aucun numéro de téléphone n’a été communiqué pour cette personne. Son nom vous est donné le temps de la mission";
-export const PHRASE_RENVOI_DISCUSSION = "pour un message, écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte Gerimmo.";
+export const PHRASE_RENVOI_DISCUSSION = `pour un message, écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte ${MARQUE.nom}.`;
 
 export function phraseContactOccupant({ telephone, discussion }: { telephone: string | null | undefined; discussion: EtatDiscussion }): string {
   if (telephone) return PHRASE_CONTACT_OUVERT;

@@ -13,6 +13,7 @@ import {
 import { envoyerEmail } from "./email";
 import { CHAMPS_EDITEUR, identiteDepuisValeurs } from "./identite-editeur";
 import { adressesRelaisDuServeur } from "./relais-alerte-reglage";
+import { MARQUE } from "./marque";
 
 // L'ARCHIVAGE DE LA VERSION EN VIGUEUR DES CONDITIONS (24/10/2026, plan de conformité, R12).
 //
@@ -106,7 +107,7 @@ async function alerterRelais(
     adresses.map((to) =>
       envoyer({
         to,
-        subject: "Gerimmo — conditions publiées différentes de leur archive",
+        subject: `${MARQUE.nom} — conditions publiées différentes de leur archive`,
         html,
         cleIdempotence: `conditions-divergentes-${r.document}-${r.version}-${r.publiee}-${to}`,
       }).catch(() => ({ erreur: "envoi interrompu" }))
@@ -144,7 +145,7 @@ export function messageAbonnesAPrevenir(libelle: string, abonnes: number | null)
   return (
     `${libelle} : refusé, rien n'est archivé. ${qui}. L'article 16 des conditions prévoit que toute nouvelle version leur ` +
     "soit d'abord notifiée par courrier électronique et dans leur espace, avec un résumé des changements, avant sa prise d'effet. " +
-    "Gerimmo n'envoie pas encore cette annonce : l'archivage reste refusé tant qu'il existe un abonné actif. " +
+    `${MARQUE.nom} n'envoie pas encore cette annonce : l'archivage reste refusé tant qu'il existe un abonné actif. ` +
     "Il faut d'abord annoncer la version aux abonnés (évolution à prévoir), puis l'archiver."
   );
 }

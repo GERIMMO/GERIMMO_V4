@@ -1,11 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
-import { jourEnLettres } from "../src/lib/delai-retractation";
 import { sansSyntheseAlertes } from "./aides";
 import { baseApiFictive } from "./local/base-api-fictive";
 
-test("sur téléphone, un nouvel inscrit peut rouvrir son essai expiré et ajouter son premier bien", async ({ page, context, baseURL }, info) => {
+// Mission Thira, phase 5 (07/12/2026) : PÉRIODE DE LANCEMENT GRATUITE. Ce parcours prouvait la réouverture d'un essai
+// expiré (« Rouvrir mon espace 7 jours pour ajouter mon premier bien »). Pendant le lancement, l'essai ne se ferme plus
+// (migration 20261207300000) : le nouvel inscrit dont l'essai est échu garde son espace ouvert, ajoute son logement sans
+// rien rouvrir, et « Mon abonnement » ne montre ni prix ni date de fin. La réouverture reste prouvée, pour l'après-
+// lancement, en base (tests/reprise-premier-bien-base.test.ts) et à l'écran (tests/reprise-abonnement-accord.test.ts).
+test("sur téléphone, un nouvel inscrit dont l'essai est échu garde son espace ouvert pendant le lancement et ajoute son premier bien", async ({ page, context, baseURL }, info) => {
   baseApiFictive(process.env.SUPALOCAL_DB);
   const origine = new URL(baseURL!).origin;
   expect(origine).toMatch(/^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/);
@@ -56,56 +60,52 @@ test("sur téléphone, un nouvel inscrit peut rouvrir son essai expiré et ajout
       }
     };
     await simulerFinEssai(veille);
-    await page.goto(espace + "/abonnement");
-    const reprise = page.getByRole("button", { name: "Rouvrir mon espace 7 jours pour ajouter mon premier bien" });
-    await expect(reprise).toBeVisible();
-    await expect(page.getByText(`jusqu’au ${jourEnLettres(fin)} inclus`, { exact: false })).toBeVisible();
-    await expect(page.getByRole("button", { name: /paiement sécurisé/ })).toHaveCount(0);
-    if (!process.env.CI) {
-      for (const width of [390, 768, 1440]) {
-        await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-        await page.screenshot({ path: info.outputPath(`reprise-${width}.png`), fullPage: true, animations: "disabled", style: "nextjs-portal {display:none!important}" });
-      }
-      await page.setViewportSize({ width: 390, height: 844 });
-    }
-    await reprise.click();
-    await expect(page).toHaveURL(espace + "/parc/nouveau");
-    // Avance l’horloge du dossier fictif jusqu’à la fin de la réouverture unique.
-    await simulerFinEssai(veille);
+    const encadre = page.locator("main [data-lancement-gratuit]");
+    const sansPrixNiDate = async () => {
+      const texte = await page.locator("main").innerText();
+      expect(texte).not.toMatch(/€|\b\d+[,.]\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d+\s*(jours?|mois|ans?)\b|jusqu.au/i);
+    };
     try {
       await page.goto(espace + "/abonnement");
-      await expect(reprise).toHaveCount(0);
-      const aide = page.getByRole("link", { name: "Obtenir de l’aide pour ajouter mon premier bien", exact: true });
-      await expect(aide).toBeVisible();
+      await expect(encadre).toContainText("Thira est gratuit pendant toute sa période de lancement, sans limite de logements.");
+      await expect(page.getByRole("button", { name: /Rouvrir mon espace/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /paiement sécurisé|S'abonner|Souscrire/ })).toHaveCount(0);
+      await expect(page.locator("body")).not.toContainText(/Essai terminé|saisie suspendue|lecture seule|jours? restants?/);
+      await sansPrixNiDate();
       if (!process.env.CI) {
         for (const width of [390, 768, 1440]) {
-          await page.setViewportSize({ width, height: 900 });
-          await page.screenshot({ path: info.outputPath(`reprise-aide-${width}.png`), fullPage: true, animations: "disabled" });
+          await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+          await page.screenshot({ path: info.outputPath(`lancement-abonnement-${width}.png`), fullPage: true, animations: "disabled", style: "nextjs-portal {display:none!important}" });
         }
         await page.setViewportSize({ width: 390, height: 844 });
       }
-      await aide.click();
-      await expect(page).toHaveURL(/\/(?:assistance|faq)(?:\?|#|$)/);
+      // L'essai échu n'arrête rien : le premier logement s'ajoute directement, sans réouverture.
+      await page.goto(espace + "/parc/nouveau");
+      for (const [nom, valeur] of [["Nom du bien", "Premier logement fictif"], ["Adresse", "9 rue du Test"], ["Code postal", "69003"], ["Ville", "Lyon"], ["Année de construction", "1998"], ["Parties communes", "Hall"], ["Accès internet", "Fibre"]]) {
+        await page.getByLabel(nom, { exact: ["Nom du bien", "Adresse"].includes(nom) }).fill(valeur);
+      }
+      await page.getByRole("button", { name: "Suivant", exact: true }).click();
+      await page.getByLabel(/Surface.*m²/).fill("42");
+      await page.getByLabel("Nombre de pièces").fill("2");
+      await page.getByRole("button", { name: "Créer le lot et continuer" }).click();
+      await expect(page).toHaveURL(/\/lots\/[a-f0-9-]{36}/);
+
+      await page.goto(espace + "/abonnement");
+      await expect(encadre).toBeVisible();
+      await sansPrixNiDate();
+      // Rien n'a été repoussé ni rouvert : l'essai reste échu, seul le lancement garde l'espace ouvert.
+      const { rows: [etat] } = await db.query<{ ouverte: boolean; echu: boolean; reprises: number }>(
+        `select public.org_ecriture_ouverte($1) ouverte, o.essai_fin < public.aujourdhui_paris() echu,
+           (select count(*)::int from public.audit_log where organization_id = $1 and action = 'reprise_essai_premier_bien') reprises
+         from public.organizations o where o.id = $1`, [org]);
+      expect(etat).toEqual({ ouverte: true, echu: true, reprises: 0 });
+      // La date d'inscription du compte est enregistrée (« premiers inscrits »).
+      const { rows: [compte] } = await db.query<{ recent: boolean }>(
+        "select a.created_at > now() - interval '1 hour' recent from public.accounts a join auth.users u on u.id = a.id where u.email = $1", [email]);
+      expect(compte).toEqual({ recent: true });
     } finally {
       await simulerFinEssai(fin);
     }
-    await page.goto(espace + "/parc/nouveau");
-    for (const [nom, valeur] of [["Nom du bien", "Premier logement fictif"], ["Adresse", "9 rue du Test"], ["Code postal", "69003"], ["Ville", "Lyon"], ["Année de construction", "1998"], ["Parties communes", "Hall"], ["Accès internet", "Fibre"]]) {
-      await page.getByLabel(nom, { exact: ["Nom du bien", "Adresse"].includes(nom) }).fill(valeur);
-    }
-    await page.getByRole("button", { name: "Suivant", exact: true }).click();
-    await page.getByLabel(/Surface.*m²/).fill("42");
-    await page.getByLabel("Nombre de pièces").fill("2");
-    await page.getByRole("button", { name: "Créer le lot et continuer" }).click();
-    await expect(page).toHaveURL(/\/lots\/[a-f0-9-]{36}/);
-
-    await page.goto(espace + "/abonnement");
-    await expect(reprise).toHaveCount(0);
-    const tarifs = page.locator("main");
-    await expect(tarifs).toContainText("1 bien en gestion");
-    await expect(tarifs).toContainText(/5,99\s*€/);
-    const trace = await db.query("select details from public.audit_log where organization_id=$1 and action='reprise_essai_premier_bien'", [org]);
-    expect(trace.rows).toEqual([{ details: { jours: 7, essai_fin: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) } }]);
   } finally {
     await db.end();
   }

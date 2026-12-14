@@ -12,8 +12,9 @@ import { dotationExercice, planAmortissement, tableauImmobilisations } from "@/l
 import { calculerLmnp } from "@/lib/lmnp/calcul";
 import { lireConventionJours, lireDetenteurs } from "@/lib/lmnp/lecture";
 import { MICRO_BIC_TOURISME_NON_CLASSE, parametreAnnee, REPERES_DUREES } from "@/lib/lmnp/parametres";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Meublé au réel (LMNP) — Gerimmo" };
+export const metadata = { title: `Meublé au réel (LMNP) — ${MARQUE.nom}` };
 
 /**
  * MEUBLÉ AU RÉEL (LMNP) — chantier du 29/11/2026, en local.
@@ -48,7 +49,7 @@ export default async function PageLmnp({ params, searchParams }: {
     <div className="flex flex-wrap items-center gap-x-1">
       <TitreEcran rubrique="finances">Meublé au réel (LMNP)</TitreEcran>
       <InfoContextuelle libelle="Que couvre cette estimation ?">
-        Gerimmo calcule, d’après vos choix, l’amortissement de vos biens, meubles et travaux et le résultat estimé de l’année.
+        {MARQUE.nom} calcule, d’après vos choix, l’amortissement de vos biens, meubles et travaux et le résultat estimé de l’année.
       </InfoContextuelle>
     </div>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -106,12 +107,12 @@ export default async function PageLmnp({ params, searchParams }: {
         </dl>
         {!traverseeLectureSeule && <p><a className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/lmnp/export?${parametres(annee)}`}>Exporter pour mon comptable (CSV)</a></p>}
         <p className="text-xs text-muted-foreground">
-          Calcul depuis {debut} avec les données de Gerimmo (années au réel selon votre profil fiscal)
+          Calcul depuis {debut} avec les données de {MARQUE.nom} (années au réel selon votre profil fiscal)
           {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
           d&apos;amortissement est appliqué à l&apos;ensemble de vos logements meublés retenus, et non logement par logement (BOFiP,
           BOI-BIC-AMT-20-40-10-20, § 100). Il ne doit retenir que la part des loyers qui correspond aux biens amortissables (même
-          texte, § 50) : Gerimmo compte tous les loyers, sans retirer de part pour le terrain, qui ne s&apos;amortit pas — point à
-          vérifier avec votre comptable. Les reports d&apos;avant votre arrivée sur Gerimmo (amortissements différés,
+          texte, § 50) : {MARQUE.nom} compte tous les loyers, sans retirer de part pour le terrain, qui ne s&apos;amortit pas — point à
+          vérifier avec votre comptable. Les reports d&apos;avant votre arrivée sur {MARQUE.nom} (amortissements différés,
           déficits) se saisissent plus bas, une fois. Les frais liés à l&apos;activité (comptabilité, CFE…) ne figurent pas dans le livre
           d&apos;un logement : ajoutez-les plus bas.
           {autresReports.length > 0 && !reports && ` Vos reports sont saisis pour ${autresReports.join(", ")} : ils ne servent que si le calcul part de cette année.`}
@@ -177,7 +178,7 @@ export default async function PageLmnp({ params, searchParams }: {
           sans imposer l&apos;un ou l&apos;autre décompte (BOFiP, BOI-BIC-AMT-20-10) : en cas de doute, voyez votre comptable. Si
           vous reprenez un plan d&apos;amortissement existant, gardez le sien : en changer modifie la dotation de la première et
           de la dernière année de chaque élément, y compris pour des années déjà déclarées, à l&apos;écran comme dans
-          l&apos;export. Gerimmo garde la date et l&apos;auteur de chaque changement.
+          l&apos;export. {MARQUE.nom} garde la date et l&apos;auteur de chaque changement.
         </p>
         <FormulaireConventionJours key={personne.id} version={`${convention}:${conventionLue.enregistreeLe ?? ""}`} orgId={orgId} personne={personne.id} convention={convention} enregistree={Boolean(conventionLue.enregistreeLe)} desactive={traverseeLectureSeule} />
       </div>
@@ -198,7 +199,7 @@ export default async function PageLmnp({ params, searchParams }: {
         <FormulaireChargeActivite orgId={orgId} personne={personne.id} annee={annee} desactive={traverseeLectureSeule} />
       </div>
       <details className="rounded-lg border p-3" open={!reports && debut === annee}>
-        <summary className="min-h-11 cursor-pointer content-center font-medium">Reports d&apos;avant Gerimmo, au 1er janvier {debut}</summary>
+        <summary className="min-h-11 cursor-pointer content-center font-medium">Reports d&apos;avant {MARQUE.nom}, au 1er janvier {debut}</summary>
         <p className="mt-2 text-sm text-muted-foreground">Reprenez-les de votre dernière déclaration 2031 ou du tableau de suivi de votre comptable. Sans eux, le calcul suppose qu&apos;il n&apos;y en a pas.</p>
         <div className="mt-3"><FormulaireReports orgId={orgId} personne={personne.id} annee={debut} desactive={traverseeLectureSeule}
           differesCents={reports?.amortissementsDifferesCents ?? 0} deficits={reports?.deficits ?? []} justification={reports?.justification ?? ""} /></div>

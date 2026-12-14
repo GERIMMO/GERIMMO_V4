@@ -407,7 +407,8 @@ describe("la non-reconduction faute d'accord (R19)", () => {
 
   it("la tâche quotidienne des abonnements porte l'étape, après les échéances et avant l'avis de reconduction", () => {
     const tache = readFileSync("src/lib/missions-planifiees/abonnements.ts", "utf8");
-    const echeances = tache.indexOf("const echeances = await preparerEcheances(supabase, stripe);");
+    // Audit du 10/12 (CON-05) : l'étape des échéances est sautée pendant le lancement gratuit ; son appel reste à sa place.
+    const echeances = tache.indexOf("echeances = await preparerEcheances(supabase, stripe);");
     const etape = tache.indexOf("await poserNonReconductionsConditions(supabase, stripe)");
     const avis = tache.indexOf("reconduction = await envoyerAvisReconduction(");
     expect(echeances).toBeGreaterThan(0);

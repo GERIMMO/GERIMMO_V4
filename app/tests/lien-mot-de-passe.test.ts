@@ -138,7 +138,7 @@ describe("envoyerLienMotDePasse — invitations", () => {
     expect(rpc.mock.calls.filter(([nom])=>nom!=="contexte_acces_courriel")).toHaveLength(0);
     const courrier = mocks.envoyerEmail.mock.calls[0][0];
     expect(courrier.to).toBe("resp@agence.fr");
-    expect(courrier.subject).toBe("Votre espace Gerimmo est prêt — créez votre mot de passe");
+    expect(courrier.subject).toBe("Votre espace Thira est prêt — créez votre mot de passe");
     expect(courrier.html).toContain(`https://www.gerimmo.app/auth/confirm?token_hash=${EMPREINTE}&amp;type=recovery&amp;next=%2Fnouveau-mot-de-passe`);
     expect(courrier.html).toContain("Créer mon mot de passe");
     expect(courrier.html).toContain("valable pour une durée limitée");
@@ -282,7 +282,7 @@ describe("inscrireEtEnvoyerConfirmation — l'inscription (audit 30/09, H1/H2 ; 
     expect(jarre.set).toHaveBeenCalledWith(COOKIE_INSCRIPTION, "", expect.objectContaining({ maxAge: 0 }));
     const courrier = mocks.envoyerEmail.mock.calls[0][0];
     expect(courrier.to).toBe("camille@exemple.fr");
-    expect(courrier.subject).toBe("Confirmez votre adresse — Gerimmo");
+    expect(courrier.subject).toBe("Confirmez votre adresse — Thira");
     expect(courrier.html).toContain(`https://www.gerimmo.app/auth/confirm?token_hash=${EMPREINTE}&amp;type=signup&amp;next=%2Fespaces`);
     expect(courrier.html).toContain("Confirmer mon adresse");
     expect(courrier.html).toContain("aucun compte ne sera ouvert");
@@ -299,7 +299,7 @@ describe("inscrireEtEnvoyerConfirmation — l'inscription (audit 30/09, H1/H2 ; 
     expect(generateLink).toHaveBeenCalledWith({ type: "recovery", email: "camille@exemple.fr" });
     expect(updateUserById).not.toHaveBeenCalled();
     const courrier = mocks.envoyerEmail.mock.calls[0][0];
-    expect(courrier.subject).toBe("Vous avez déjà un compte Gerimmo");
+    expect(courrier.subject).toBe("Vous avez déjà un compte Thira");
     expect(courrier.html).toContain(`token_hash=${JETON_RECUPERATION}&amp;type=recovery`);
     expect(courrier.html).toContain("next=%2Fnouveau-mot-de-passe");
     expect(jarre.set).not.toHaveBeenCalled();
@@ -318,7 +318,7 @@ describe("inscrireEtEnvoyerConfirmation — l'inscription (audit 30/09, H1/H2 ; 
         .mockResolvedValueOnce({ data: { properties: { hashed_token: JETON_RECUPERATION, action_link: "x" }, user: { id: "u1" } }, error: null });
       expect(await inscrire()).toEqual({ etat: "compte_existant" });
       expect(generateLink).toHaveBeenLastCalledWith({ type: "recovery", email: "camille@exemple.fr" });
-      expect(mocks.envoyerEmail.mock.calls[0][0].subject).toBe("Vous avez déjà un compte Gerimmo");
+      expect(mocks.envoyerEmail.mock.calls[0][0].subject).toBe("Vous avez déjà un compte Thira");
     }
   });
 
@@ -1266,7 +1266,7 @@ describe("compte pré-inscrit : aucun mot de passe choisi par un autre que celui
 
   // Quatrième relecture (16/10/2026) : le compte est créé par le /signup PUBLIC d'Auth, sans passer par Gerimmo (aucune
   // empreinte, aucun témoin). Mêmes scénarios que T10, T10b et T12 de la contre-relecture, rejoués sur GoTrue réel.
-  it("T10 : compte du /signup public (A), « mot de passe oublié » de Gerimmo, le titulaire clique chez lui et ferme l'onglet : A n'ouvre pas le compte", async () => {
+  it("T10 : compte du /signup public (A), « mot de passe oublié » de Thira, le titulaire clique chez lui et ferme l'onglet : A n'ouvre pas le compte", async () => {
     const chezTitulaire: Navigateur = new Map();
     signupPublic(ADRESSE, "mot-de-passe-du-tiers-A");
     expect(ouvre("mot-de-passe-du-tiers-A")).toBe(false);
@@ -1295,7 +1295,7 @@ describe("compte pré-inscrit : aucun mot de passe choisi par un autre que celui
     expect(sessionVivante(chezLocataire)).toBe(true);
   });
 
-  it("T12 : compte du /signup public (A), puis /recover public dont le courrier (modèle du dépôt) mène au bouton de Gerimmo : A n'ouvre pas le compte", async () => {
+  it("T12 : compte du /signup public (A), puis /recover public dont le courrier (modèle du dépôt) mène au bouton de Thira : A n'ouvre pas le compte", async () => {
     signupPublic(ADRESSE, "mot-de-passe-du-tiers-A");
     const destination = await cliquer(new Map(), recuperationPublique(ADRESSE));
     expect(destination.searchParams.get("motif")).toBe("confirmation");

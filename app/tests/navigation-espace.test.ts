@@ -54,11 +54,16 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
     }
   });
 
-  it("allège l'agent comme le 12/09 l'a décidé : ni documents, ni abonnement, ni administration ; la comptabilité seulement sous « Plus »", () => {
+  it("allège l'agent comme le 12/09 l'a décidé : ni abonnement, ni administration ; la comptabilité et les documents seulement sous « Plus »", () => {
     const c = chemins("agent");
-    for (const p of ["/comptabilite/fiscal", "/documents", "/abonnement", "/administration", "/mandats"]) {
+    for (const p of ["/comptabilite/fiscal", "/abonnement", "/administration", "/mandats"]) {
       expect(c, p).not.toContain(p);
     }
+    // Décision du dirigeant (10/12) : « Ajoute documents à l'agent ». Documents
+    // entre dans son groupe « Plus », pas dans son menu principal.
+    const plus = nav("agent");
+    expect(plus.principales.map((e) => e.href)).not.toContain(`/agence/${ORG}/documents`);
+    expect(plus.secondaires.find((e) => e.href === `/agence/${ORG}/documents`)?.libelle).toBe("Documents");
     // Décision du porteur (24/09) : la comptabilité reste hors du menu PRINCIPAL
     // de l'agent, mais « Écritures & rapports » entre dans son groupe « Plus » —
     // son tableau de bord et son fil d'activité l'envoient sur /comptabilite

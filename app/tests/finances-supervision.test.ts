@@ -51,8 +51,12 @@ describe("pilotage financier de la supervision", () => {
  });
  it("limite les échéances à trente jours et exclut les contrats résiliés", () => {
   const trial = account({ id:"essai", stripe_statut:null, status:"essai", essai_fin:"2026-10-20", periode_fin:null });
-  const r = upcomingEvents([trial, account(), account({ id:"ancien", stripe_statut:"canceled" }), account({ id:"futur", periode_fin:"2027-01-01" })], "2026-10-17");
+  const comptes = [trial, account(), account({ id:"ancien", stripe_statut:"canceled" }), account({ id:"futur", periode_fin:"2027-01-01" })];
+  // Hors lancement : la fin d'essai est une échéance.
+  const r = upcomingEvents(comptes, "2026-10-17", false);
   expect(r.map(e => e.account.id)).toEqual(["essai", "demo"]);
   expect(r[0].label).toBe("Fin d’essai");
+  // Pendant le lancement gratuit (audit du 10/12, ECR-02) : la fin d'un essai sans souscription ne ferme rien.
+  expect(upcomingEvents(comptes, "2026-10-17", true).map(e => e.account.id)).toEqual(["demo"]);
  });
 });

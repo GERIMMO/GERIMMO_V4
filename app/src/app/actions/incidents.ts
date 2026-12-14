@@ -28,6 +28,7 @@ import { lireCleEnvoi } from "@/lib/cle-envoi";
 import { baseEspace } from "@/lib/racine-espace";
 import { estUuid } from "@/lib/identifiants";
 import { MOTIF_REFUS_FACTURE } from "@/lib/reglement-facture";
+import { notificationRetenuePilote } from "@/lib/perimetre-pilote";
 
 export type EtatIncidentAction = {
   erreur?: string;
@@ -871,6 +872,13 @@ export async function refuserDevis(
     return { succes: "Ce devis est déjà refusé : rien n'a été refait, l'artisan avait été prévenu." };
   }
   const envoi = await notifierDevisRefuse(supabase, orgId, devisId);
+  // Audit du 10/12 (INC-02) : pendant le lancement, cet e-mail est retenu par la liste du pilote. Le dire comme une
+  // règle, pas comme une panne.
+  if (!envoi.envoyee && notificationRetenuePilote("devis_refuse")) {
+    return {
+      succes: "Devis refusé — l'artisan lira votre motif dans son espace (pendant le lancement, ce message ne part pas par e-mail). La place est libre pour solliciter un autre artisan.",
+    };
+  }
   return {
     succes: "Devis refusé — l'artisan est prévenu, avec votre motif. La place est libre pour solliciter un autre artisan.",
     avertissement: envoi.envoyee
@@ -920,6 +928,12 @@ export async function demanderRevisionDevis(
     return { succes: "La révision de ce devis est déjà demandée : rien n'a été refait, l'artisan avait été prévenu." };
   }
   const envoi = await notifierRevisionDemandee(supabase, orgId, devisId);
+  // Audit du 10/12 (INC-02) : même règle du lancement que pour le refus.
+  if (!envoi.envoyee && notificationRetenuePilote("devis_revision_demandee")) {
+    return {
+      succes: "Révision demandée — l'artisan lira votre texte dans son espace (pendant le lancement, ce message ne part pas par e-mail). Il a sept jours pour envoyer une nouvelle version ou renoncer ; vous serez alerté à sa réponse.",
+    };
+  }
   return {
     succes: "Révision demandée — l'artisan est prévenu, avec votre texte. Il a sept jours pour envoyer une nouvelle version ou renoncer ; vous serez alerté à sa réponse.",
     avertissement: envoi.envoyee
@@ -1090,9 +1104,13 @@ export async function annulerMission(
   revaliderIncident(orgId);
   return {
     succes: "Mission annulée — l'incident revient en attente d'affectation.",
+    // Audit du 10/12 (INC-02) : pendant le lancement, l'e-mail d'annulation est retenu par la liste du pilote ; le
+    // message disait une panne. L'appel direct reste conseillé : sinon l'artisan risque de se déplacer.
     avertissement: envoi.envoyee
       ? undefined
-      : "L'e-mail d'annulation à l'artisan n'a pas pu partir : prévenez-le directement.",
+      : notificationRetenuePilote("mission_annulee")
+        ? "Pendant le lancement, l'artisan n'est pas prévenu par e-mail de cette annulation : il la voit dans son espace. S'il risque de se déplacer, prévenez-le directement."
+        : "L'e-mail d'annulation à l'artisan n'a pas pu partir : prévenez-le directement.",
   };
 }
 

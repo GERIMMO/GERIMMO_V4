@@ -9,8 +9,9 @@ import { ligneRetractationDuResponsable } from "@/lib/retractation-serveur";
 import { formuleParCode } from "@/lib/tarifs";
 import { EncadreLectureImpossible, EnteteReglages } from "../../profil/famille-reglages";
 import { FormulaireResiliation } from "../formulaires-contrat";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Résilier votre contrat — Gerimmo" };
+export const metadata = { title: `Résilier votre contrat — ${MARQUE.nom}` };
 // Comme « Mon abonnement » : l'action de cette page écrit chez Stripe sous le verrou des gestes de facturation.
 export const maxDuration = 300;
 
@@ -72,7 +73,7 @@ export default async function PageResiliation(props: PageProps<"/agence/[orgId]/
             <div className="ligne-info">
               <dt>Contrat</dt>
               <dd>
-                Abonnement Gerimmo{formule && organisation.type !== "agence" ? `, formule ${formule}` : ""}
+                Abonnement {MARQUE.nom}{formule && organisation.type !== "agence" ? `, formule ${formule}` : ""}
                 {paiement.periodicite === "annuel" ? " (annuel)" : " (mensuel)"}
               </dd>
             </div>

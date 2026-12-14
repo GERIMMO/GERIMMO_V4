@@ -13,6 +13,7 @@ import { journaliserSupervision, JOURNAL_A_VERIFIER } from "@/lib/journal-superv
 import { sourceAttendEncore } from "@/lib/decisions-attendues";
 import { aujourdhuiParis } from "@/lib/ged";
 import { MESSAGE_CONTROLE_IA_INDISPONIBLE, messageGardeIA, reserverAppelIA } from "@/lib/plafond-ia";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatBriefIA = { erreur?: string; analyse?: AnalyseBrief; genereLe?: string };
 
@@ -67,7 +68,7 @@ export async function analyserBriefIA(): Promise<EtatBriefIA> {
         model: process.env.OPENAI_BRIEF_MODEL?.trim() || "gpt-5.6-luna",
         store: false,
         max_output_tokens: 650,
-        instructions: "Tu aides le fondateur de Gerimmo à choisir UNE prochaine action. Les données sont des compteurs agrégés ; ne prétends connaître ni la cause d'un bug, ni le revenu, ni les concurrents, ni l'état de production. Donne priorité aux alertes critiques et aux bugs critiques avant la croissance. Une alerte critique n'est pas un bug logiciel : distingue ces deux files. Énonce clairement les données manquantes et propose une vérification humaine. Tu ne peux déclencher aucune action, modifier aucun dossier ou décider d'une dépense. Réponds en français, de manière concise.",
+        instructions: `Tu aides le fondateur de ${MARQUE.nom} à choisir UNE prochaine action. Les données sont des compteurs agrégés ; ne prétends connaître ni la cause d'un bug, ni le revenu, ni les concurrents, ni l'état de production. Donne priorité aux alertes critiques et aux bugs critiques avant la croissance. Une alerte critique n'est pas un bug logiciel : distingue ces deux files. Énonce clairement les données manquantes et propose une vérification humaine. Tu ne peux déclencher aucune action, modifier aucun dossier ou décider d'une dépense. Réponds en français, de manière concise.`,
         input: JSON.stringify(donnees),
         text: { format: FORMAT_BRIEF_IA },
       }),
@@ -177,7 +178,7 @@ async function appliquerDecisionDuMatin(id: string, validee: boolean, motif: str
       if (!r) return { erreur: "Ce retour est introuvable." };
       const idee = r.nature === "idee";
       if (!validee && !idee) return { erreur: "Un bug ne se refuse pas depuis le point : traitez-le sur l’écran des retours." };
-      const reponse = motif.length >= 5 ? motif : validee ? (idee ? "Votre idée est retenue par l’équipe Gerimmo. Nous vous tiendrons informé de sa mise en place." : "Votre signalement est pris en charge par l’équipe Gerimmo.") : motif;
+      const reponse = motif.length >= 5 ? motif : validee ? (idee ? `Votre idée est retenue par l’équipe ${MARQUE.nom}. Nous vous tiendrons informé de sa mise en place.` : `Votre signalement est pris en charge par l’équipe ${MARQUE.nom}.`) : motif;
       const reexamen = new Date(); reexamen.setMonth(reexamen.getMonth() + 6);
       const { error: e } = await supabase.rpc("traiter_retour", { p_retour: decision.source_id, p_version: r.version, p_etat: validee ? (idee ? "retenue" : "en_cours") : "non_retenue", p_gravite: r.gravite, p_reponse: reponse, p_reexamen: validee ? null : reexamen.toISOString().slice(0, 10) });
       effet = e ? { erreur: sansJargon(e.message) } : { succes: validee ? "Le retour est pris en charge et l’auteur en est informé." : "L’idée n’est pas retenue ; elle sera réexaminée dans six mois." };

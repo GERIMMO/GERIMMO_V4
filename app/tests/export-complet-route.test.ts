@@ -86,7 +86,7 @@ describe("route /agence/[orgId]/export-complet", () => {
     r.lien = { erreur: "non" };
     expect(lieu(await GET(new Request(url), contexte))).toContain("archive=introuvable");
   });
-  it("revalide la session à chaque clic sur le lien Gerimmo, y compris pour une ancienne URL", async () => {
+  it("revalide la session à chaque clic sur le lien Thira, y compris pour une ancienne URL", async () => {
     const { GET } = await import("../src/app/agence/[orgId]/export-complet/route");
     const { lienArchiveEspace } = await import("../src/lib/export-complet-serveur");
     const route = `https://site.example.com/agence/${ORG}/export-complet`;

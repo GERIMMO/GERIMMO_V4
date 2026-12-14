@@ -19,13 +19,14 @@ import styles from "./supervision.module.css";
 import { Suspense } from "react";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
+import { MARQUE } from "@/lib/marque";
 
 // Un seul suffixe d'onglet pour toute la supervision (audit du 13/10, DES-B-07) :
 // les pages ne donnent que le nom de l'écran, le gabarit y ajoute « — Gerimmo »
 // (il en existait quatre : Gerimmo, Supervision, Supervision Gerimmo, Console
 // Gerimmo). Il ne s'applique pas à la page du même segment (app/admin/page.tsx),
 // qui garde son suffixe écrit.
-export const metadata = { title: { default: "Supervision — Gerimmo", template: "%s — Gerimmo" } };
+export const metadata = { title: { default: `Supervision — ${MARQUE.nom}`, template: `%s — ${MARQUE.nom}` } };
 
 // La supervision reprend le repère latéral des espaces métier. Les actions de
 // sécurité restent dans l'en-tête, visibles sur chaque écran.
@@ -69,7 +70,8 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
             {/* « Supervision », le nom de la barre (24/09). Au téléphone, le
                 logo prend sa place et le bouton du menu le suit. */}
             <Link href="/admin/brief" className="admin-contexte max-[900px]:hidden">
-              <ShieldCheck size={18} aria-hidden="true" /> Espace superadmin
+              {/* Audit du 10/12 (ECR-14) : « superadmin » était un mot technique, lu par le dirigeant. */}
+              <ShieldCheck size={18} aria-hidden="true" /> Espace de supervision
             </Link>
             <div className="admin-bandeau-actions w-full max-[640px]:flex-nowrap!">
               <Link href="/admin/brief" className="hidden shrink-0 max-[900px]:flex" aria-label="Accueil de la supervision">
@@ -96,7 +98,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
         <ColonneSupervision>
           <Link href="/admin/brief" className="admin-marque max-[900px]:hidden!">
             <MarqueGerimmo surEncre />
-            <span className={styles.signature}>Pilotage de Gerimmo</span>
+            <span className={styles.signature}>Pilotage de {MARQUE.nom}</span>
             <span className="sr-only"> — accueil de la supervision</span>
           </Link>
           <nav className="admin-nav" aria-label="Navigation de la supervision">

@@ -95,7 +95,7 @@ describe.skipIf(!urlBase)("console : relais du dirigeant et pilotage des dossier
     });
 
     it("compte inconnu, ou soi-même : refus de la base en clair, aucun relais", async () => {
-      expect(await ouvrir({ email: `inconnu-${randomUUID()}@exemple.invalid` })).toEqual({ erreur: "Ce compte doit d’abord être créé et vérifié dans Gerimmo" });
+      expect(await ouvrir({ email: `inconnu-${randomUUID()}@exemple.invalid` })).toEqual({ erreur: "Ce compte doit d’abord être créé et vérifié dans Thira" });
       expect(await ouvrir({ email: await adresseDe(superviseur) })).toEqual({ erreur: "Choisissez un autre compte pour assurer le relais" });
       expect(await relais()).toEqual([]);
       expect(await relais(superviseur)).toEqual([]);

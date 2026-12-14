@@ -1,4 +1,5 @@
 import { lireZones } from "@/lib/zone-artisan";
+import { MARQUE } from "@/lib/marque";
 // Référentiel du module artisan côté AGENCE — les libellés français des
 // énumérations posées par la migration 20260911180000 (module 8/9/10/11).
 //
@@ -163,11 +164,11 @@ export const MOMENTS_PHOTO: Record<string, string> = {
 
 // ── Profil global de l'artisan ────────────────────────────────────────────
 export const STATUTS_PLATEFORME: Record<string, string> = {
-  en_attente: "En attente de validation Gerimmo",
+  en_attente: `En attente de validation ${MARQUE.nom}`,
   // Court : la pastille tient dans le rang étroit de la liste, et la fiche
   // dit la même chose (24/09).
-  valide: "Validé Gerimmo",
-  refuse: "Refusé par Gerimmo",
+  valide: `Validé ${MARQUE.nom}`,
+  refuse: `Refusé par ${MARQUE.nom}`,
 };
 
 export const COULEURS_PLATEFORME: Record<string, string> = {
@@ -223,7 +224,7 @@ export function scopeArtisan(rattache: boolean): ArtisanScope {
 
 export const LIBELLES_SCOPE: Record<ArtisanScope, string> = {
   prive: "Votre carnet",
-  gerimmo_valide: "Annuaire Gerimmo",
+  gerimmo_valide: `Annuaire ${MARQUE.nom}`,
 };
 
 export const COULEURS_SCOPE: Record<ArtisanScope, string> = {

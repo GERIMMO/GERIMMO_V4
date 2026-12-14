@@ -19,7 +19,7 @@ import { describe, expect, it, vi } from "vitest";
 import { anciennesApplications, applicationEnPlace, retirerAnciennesApplications, type FacteurTotp } from "@/lib/compte";
 
 const ANCIEN = "facteur-ancien", NOUVEAU = "facteur-nouveau";
-const facteur = (id: string, created_at: string): FacteurTotp => ({ id, status: "verified", friendly_name: `Application Gerimmo ${created_at.slice(0, 19)}`, created_at });
+const facteur = (id: string, created_at: string): FacteurTotp => ({ id, status: "verified", friendly_name: `Application Thira ${created_at.slice(0, 19)}`, created_at });
 const ancien = facteur(ANCIEN, "2026-01-05T10:00:00Z"), nouveau = facteur(NOUVEAU, "2026-12-02T21:00:00Z");
 
 /** Le SDK de Supabase, côté navigateur : `unenroll` rend une erreur dans sa réponse, `listFactors` relit le serveur. */

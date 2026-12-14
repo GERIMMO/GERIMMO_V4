@@ -6,8 +6,9 @@ import { PurgerCopiesAutresComptes } from "@/components/purger-copies-autres-com
 import { MarqueGerimmo } from '@/components/marque-gerimmo';
 import { FormulaireMfa } from './formulaire-mfa';
 import { destinationApresMfa } from '@/lib/mfa';
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: 'Sécurité du compte — Gerimmo' };
+export const metadata = { title: `Sécurité du compte — ${MARQUE.nom}` };
 
 export default async function PageSecurite({ searchParams }: PageProps<'/securite'>) {
   const supabase = await createClient();

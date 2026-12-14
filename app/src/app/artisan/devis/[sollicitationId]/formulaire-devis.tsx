@@ -17,6 +17,7 @@ import { euros } from "../../libelles";
 import { ApercuDevis } from "./apercu-devis";
 import styles from "./devis.module.css";
 import { CLASSE_AIDE, CLASSE_BOUTON_PRINCIPAL, CLASSE_BOUTON_SOBRE, CLASSE_CHAMP, CLASSE_LIBELLE, CLASSE_ZONE_TEXTE, Erreur } from "../../ui";
+import { MARQUE } from "@/lib/marque";
 // D18 (livraison 2) : en révision, le bouton nomme la version qui part (« Envoyer la version 2 »).
 function Envoyer({valide, versionSuivante}: {valide:boolean; versionSuivante?: number}) {const {pending}=useFormStatus();return <button type="submit" disabled={!valide||pending} className={`${CLASSE_BOUTON_PRINCIPAL} ${styles.boutonEnvoi}`}><Send size={17} aria-hidden/>{pending?"Envoi…":versionSuivante?`Envoyer la version ${versionSuivante}`:"Transmettre le devis et prévenir le demandeur"}</button>;}
 
@@ -51,7 +52,7 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
   const frame = useRef(0);
   const copieId = useRef(copieInitiale?.copieId ?? "");
   const stockageRefuse = useRef(false);
-  const [copieLocale, setCopieLocale] = useState(copieInitiale ? "Saisie reprise sur cet appareil. Pensez à enregistrer sur Gerimmo." : "");
+  const [copieLocale, setCopieLocale] = useState(copieInitiale ? `Saisie reprise sur cet appareil. Pensez à enregistrer sur ${MARQUE.nom}.` : "");
   function conserver(afficher = true) {
     if (!modifie.current || !form.current) return;
     try {
@@ -60,7 +61,7 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
       const ok = sauverDevisLocal(cleLocale, copie);
       stockageRefuse.current = !ok;
       if (ok) derniereCopie.current = copie;
-      if (afficher) setCopieLocale(ok ? "Saisie conservée sur cet appareil pendant 7 jours. À enregistrer sur Gerimmo." : "La copie sur cet appareil est indisponible. Enregistrez le brouillon avant de quitter.");
+      if (afficher) setCopieLocale(ok ? `Saisie conservée sur cet appareil pendant 7 jours. À enregistrer sur ${MARQUE.nom}.` : "La copie sur cet appareil est indisponible. Enregistrez le brouillon avant de quitter.");
     } catch {
       stockageRefuse.current = true;
       if (afficher) setCopieLocale("La copie sur cet appareil est indisponible. Enregistrez le brouillon avant de quitter.");
@@ -112,9 +113,9 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
       else if(r.revision) {
         const confirme=version===versionSaisie.current;
         revisionRecue(r.revision,confirme);
-        setSauvegarde(confirme ? "Brouillon enregistré sur Gerimmo" : "Modifications non enregistrées");
+        setSauvegarde(confirme ? `Brouillon enregistré sur ${MARQUE.nom}` : "Modifications non enregistrées");
       }
-    } catch { setErreur("La réponse n’est pas arrivée. Votre saisie reste conservée sur cet appareil si la copie locale est disponible. Rouvrez le devis pour vérifier la version Gerimmo."); }
+    } catch { setErreur(`La réponse n’est pas arrivée. Votre saisie reste conservée sur cet appareil si la copie locale est disponible. Rouvrez le devis pour vérifier la version ${MARQUE.nom}.`); }
     finally {occupation.current=false;setEnregistrement(false);}
   }
   function repartirVierge() {
@@ -132,7 +133,7 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
     <form data-protection-saisie="locale" ref={form} action={action} onReset={e=>e.preventDefault()} onChange={e=>{if(estSaisieDevis(e.target))modification();}} onClick={e=>{const button=(e.target as HTMLElement).closest("button");if(button&&/Ajouter une prestation|Retirer cette ligne|Ajouter au devis/.test(button.textContent??""))modification();}}>
       <input type="hidden" name="revision" value={revision}/>
       <EtapesSaisie titre={versionSuivante?`Préparer la version ${versionSuivante}`:"Préparer mon devis"} etapes={[
-        {titre:"Proposition",statut:valide?"complet":undefined,statutLibelle:valide?"Validée":"À relire",detail:versionSuivante?"Votre version précédente est reprise ici. Ajustez-la et dites ce qui change.":"Gerimmo prépare une base de devis. Ajustez les prestations, les quantités et les prix."},
+        {titre:"Proposition",statut:valide?"complet":undefined,statutLibelle:valide?"Validée":"À relire",detail:versionSuivante?"Votre version précédente est reprise ici. Ajustez-la et dites ce qui change.":`${MARQUE.nom} prépare une base de devis. Ajustez les prestations, les quantités et les prix.`},
         {titre:"Conditions",statut:valide?"complet":undefined,statutLibelle:valide?"Validées":"À préciser",detail:"Précisez votre organisation et la durée de validité."},
         {titre:"Validation",statut:valide?"complet":undefined,statutLibelle:valide?"PDF enregistré":"Votre accord",detail:"Relisez puis validez le devis pour générer votre PDF."},
         {titre:"Envoi",statutLibelle:valide?"Prêt à envoyer":"Après validation",detail:"Transmettez le PDF à la personne qui vous a sollicité."},
@@ -141,11 +142,11 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
           {/* D18 (livraison 2) : « ce qui change » est obligatoire pour une version suivante ; la base le lit dans la préparation envoyée. */}
           {versionSuivante&&<label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Ce qui change dans la version {versionSuivante}</span><textarea name="note_revision" required maxLength={4000} rows={3} defaultValue={copieInitiale ? copieInitiale.contenu.note_revision : preparation?.saisie?.noteRevision} placeholder="Ex. : main-d’œuvre détaillée par heure, prix du joint ramené au tarif fournisseur." className={CLASSE_ZONE_TEXTE}/><span className={CLASSE_AIDE}>Transmis au client avec la nouvelle version : il lit ce qui a été revu.</span></label>}
           <div className={styles.aideProposition}>
-            <h3><Sparkles size={19} aria-hidden/>{chargement?"Gerimmo prépare votre proposition…":vierge?"Devis vierge":proposition?.moteur==="ia"?"Proposition préparée avec l’IA":"Proposition Gerimmo"}</h3>
+            <h3><Sparkles size={19} aria-hidden/>{chargement?`${MARQUE.nom} prépare votre proposition…`:vierge?"Devis vierge":proposition?.moteur==="ia"?"Proposition préparée avec l’IA":`Proposition ${MARQUE.nom}`}</h3>
             <p>{vierge?"Vous partez d’un devis vide : décrivez votre diagnostic, puis ajoutez vos prestations et vos prix.":"Ajustez cette base selon votre diagnostic. Vous décidez des prestations et de vos prix."}</p>
             {/* Phase 3, lot 60 (E004) : sans soulignement (il ne venait qu'au survol, absent au doigt), ce bouton se lisait comme une phrase ; souligné comme « Je ne peux pas chiffrer cette demande ». */}
             {!chargement&&!vierge&&!versionSuivante&&<button type="button" className="lien-discret inline-flex min-h-11 items-center text-sm underline underline-offset-4" onClick={repartirVierge}>Repartir d’un devis vierge</button>}
-            {proposition&&!vierge&&<details className="mt-1 text-sm"><summary className="cursor-pointer font-semibold">Origine des prix et points à vérifier</summary><ul className="mt-2 list-disc space-y-1 pl-5">{proposition.a_verifier.map((p,i)=><li key={i}>{p}</li>)}</ul>{proposition.sources.map((s,i)=><p key={i} className="mt-3"><strong>{s.origine==="gerimmo"?"Moyenne Gerimmo":"Référence de marché"} · {s.libelle}</strong><br/>{s.detail} {s.url&&<a href={s.url} target="_blank" rel="noreferrer" className="underline">Source consultée le 12/10/2026</a>}</p>)}</details>}
+            {proposition&&!vierge&&<details className="mt-1 text-sm"><summary className="cursor-pointer font-semibold">Origine des prix et points à vérifier</summary><ul className="mt-2 list-disc space-y-1 pl-5">{proposition.a_verifier.map((p,i)=><li key={i}>{p}</li>)}</ul>{proposition.sources.map((s,i)=><p key={i} className="mt-3"><strong>{s.origine==="gerimmo"?`Moyenne ${MARQUE.nom}`:"Référence de marché"} · {s.libelle}</strong><br/>{s.detail} {s.url&&<a href={s.url} target="_blank" rel="noreferrer" className="underline">Source consultée le 12/10/2026</a>}</p>)}</details>}
           </div>
           <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Votre diagnostic</span><textarea name="diagnostic" required maxLength={4000} rows={2} defaultValue={saisie?.diagnostic} placeholder="Décrivez le problème constaté et les travaux que vous proposez." className={CLASSE_ZONE_TEXTE}/></label>
           <LignesDevis afficherHtIncomplet initiales={saisie?.lignes} saisieInitiale={vierge?undefined:copieInitiale?.contenu.lignes} mesLignes={gardees===undefined?undefined:{lignes:gardees,definir:setGardees,garder:garderMaLigneDevis,retirer:retirerMaLigneDevis}}/>
@@ -166,7 +167,7 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
           <div className="space-y-1.5">
             <label htmlFor="garantie-annoncee" className={CLASSE_LIBELLE}>Garantie que vous annoncez <span className={styles.facultatif}>Facultatif</span></label>
             <input id="garantie-annoncee" name="garantie" maxLength={GARANTIE_ANNONCEE_MAX} defaultValue={saisie?.garantie ?? ""} aria-describedby="garantie-annoncee-aide" placeholder="Ex. : un an, pièces et main-d’œuvre" className={CLASSE_CHAMP}/>
-            <p id="garantie-annoncee-aide" className={CLASSE_AIDE}>Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : Gerimmo ne garantit rien à votre place.</p>
+            <p id="garantie-annoncee-aide" className={CLASSE_AIDE}>Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : {MARQUE.nom} ne garantit rien à votre place.</p>
           </div>
         </div>,
         <div key="validation" className={styles.validation}>

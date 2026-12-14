@@ -15,6 +15,7 @@
 // fait pas. Lecture prudente retenue pour la date : un mois après l'échéance du plus ancien terme impayé (même quantième,
 // ramené en fin de mois). NON TRANCHÉ : le bailleur particulier est-il un « créancier professionnel » ? un e-mail suffit-il ?
 import { ajouterMois } from "@/lib/delai-conge-bailleur";
+import { MARQUE } from "./marque";
 
 export type TermeSuiviCaution = { date_echeance: string; montant_du: number; montant_couvert: number };
 
@@ -43,4 +44,4 @@ export const TEXTE_ARTICLE_2303 =
   "Article 2303 du code civil : le créancier professionnel doit informer la caution personne physique dès le premier incident de paiement non régularisé dans le mois de son exigibilité ; à défaut, il perd, à l’égard de la caution, les intérêts et pénalités échus entre l’incident et le jour où elle est informée.";
 
 export const LIMITES_INFORMATION_CAUTION =
-  "Gerimmo ne sait pas si cette règle vous concerne (elle vise le créancier professionnel) et ne vérifie pas que la caution a été informée. Son e-mail automatique à la caution, quand il est ouvert, ne part qu’avec la seconde relance : informez-la vous-même, par écrit, et gardez-en la preuve.";
+  `${MARQUE.nom} ne sait pas si cette règle vous concerne (elle vise le créancier professionnel) et ne vérifie pas que la caution a été informée. Son e-mail automatique à la caution, quand il est ouvert, ne part qu’avec la seconde relance : informez-la vous-même, par écrit, et gardez-en la preuve.`;

@@ -4,6 +4,7 @@
 import { neutraliserFormule } from "@/lib/csv-sur";
 import { dotationExercice, planAmortissement, tableauImmobilisations, type ConventionJours } from "./amortissements";
 import type { CalculLmnp } from "./calcul";
+import { MARQUE } from "../marque";
 
 const LIBELLES_NATURE: Record<string, string> = {
   terrain: "Terrain", structure: "Bâti (gros œuvre)", composant: "Composant", mobilier: "Mobilier et équipement",
@@ -18,7 +19,7 @@ export function csvLmnp(calcul: Extract<CalculLmnp, { etat: "ok" }>, contexte: {
   const { annee, convention } = contexte;
   const lignes: string[][] = [];
   const vide = () => lignes.push([]);
-  lignes.push([texte("Meublé au réel (LMNP) — aide au calcul Gerimmo, ce n'est pas une déclaration")]);
+  lignes.push([texte(`Meublé au réel (LMNP) — aide au calcul ${MARQUE.nom}, ce n'est pas une déclaration`)]);
   lignes.push([texte("Propriétaire"), texte(contexte.personne)]);
   lignes.push([texte("Année"), String(annee)]);
   // 30/11/2026 : le fichier dit si le décompte a été enregistré par le loueur ou s'il est seulement appliqué par défaut.

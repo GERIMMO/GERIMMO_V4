@@ -32,8 +32,8 @@ describe("politique de sécurité du contenu", () => {
   it("n'admet aucun script tiers hors de l'outillage Vercel", () => {
     const tiers = csp["script-src"].filter((v) => v.startsWith("http"));
     expect(tiers).toEqual(["https://vercel.live"]);
-    // Aucun module de mesure d'audience n'est installé (29/09) : le domaine
-    // de Vercel Analytics n'a rien à faire dans la politique.
+    // Vercel Web Analytics (mission Thira, phase 4, 07/12/2026) se charge sur Vercel depuis le site lui-même
+    // (/_vercel/insights/script.js, couvert par 'self') : le domaine externe de ses scripts n'a rien à faire ici.
     expect(Object.values(csp).flat().join(" ")).not.toContain("va.vercel-scripts.com");
     // Aucune adresse Stripe ni Google dans les scripts : le produit n'en charge pas.
     expect(csp["script-src"].join(" ")).not.toMatch(/stripe|google/);

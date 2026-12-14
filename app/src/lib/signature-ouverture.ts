@@ -28,10 +28,15 @@ export function modeSelonReglages(code: ModeleSignature, org: string, fournisseu
   return configurationSignatureBail(env, fournisseur, org)?.environnement ?? "indisponible";
 }
 
-/** L'état de la voie électronique d'un modèle, pour une personne qui peut (ou non) demander la signature. */
-export function voieElectronique(code: ModeleSignature, org: string, peutDemander: boolean, env: Env = process.env): VoieElectronique {
+/**
+ * L'état de la voie électronique d'un modèle, pour une personne qui peut (ou non) demander la signature.
+ * `signatureOuverte` (mission Thira, phase 2) : le superviseur a-t-il ouvert la signature électronique, service payant à
+ * l'acte (lib/services-payants-serveur.ts) ? Fermée : « bientot », quels que soient les réglages de la publication.
+ */
+export function voieElectronique(code: ModeleSignature, org: string, peutDemander: boolean, env: Env = process.env, signatureOuverte = true): VoieElectronique {
   // Seul le propriétaire direct peut demander une signature (contrôle `acces` de actions/signature-bail.ts).
   if (!peutDemander) return "non_proposee";
+  if (!signatureOuverte) return "bientot";
   if (fermetureModeleSignature(code, env)) return "suspendue";
   const fournisseur = code === "bail" ? prestataireSignature(env) : "zoho";
   return modeSelonReglages(code, org, fournisseur, env) === "indisponible" ? "en_preparation" : "ouverte";
@@ -43,9 +48,9 @@ export function voieElectronique(code: ModeleSignature, org: string, peutDemande
  * Limite connue : un espace de la liste d'essai (SIGNATURE_BAIL_ORGS_ESSAI, espaces fictifs) n'est ouvert qu'au compte
  * de recette ; un autre compte de cet espace lirait « ouverte » puis le refus du panneau.
  */
-export function voiesSignature(acces: { org: string; role: string; lectureSeule: boolean }, env: Env = process.env): VoiesSignature {
+export function voiesSignature(acces: { org: string; role: string; lectureSeule: boolean }, env: Env = process.env, { signatureOuverte = true }: { signatureOuverte?: boolean } = {}): VoiesSignature {
   const peutDemander = acces.role === "proprietaire_direct" && !acces.lectureSeule;
   const voies = {} as VoiesSignature;
-  for (const code of Object.keys(DOCUMENTS_ZOHO) as ModeleSignature[]) voies[code] = voieElectronique(code, acces.org, peutDemander, env);
+  for (const code of Object.keys(DOCUMENTS_ZOHO) as ModeleSignature[]) voies[code] = voieElectronique(code, acces.org, peutDemander, env, signatureOuverte);
   return voies;
 }

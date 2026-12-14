@@ -53,7 +53,7 @@ test("inscription, confirmation et récupération d'un compte fictif", SANS_TRAC
       await expect(async () => {
         const r = await db.query(`select ${colonne} as token from auth.users where email=$1 and coalesce(raw_user_meta_data->'profil_a_confirmer'->>'nom', raw_user_meta_data->>'nom')=$2`, [email, nom]);
         empreinte = r.rows[0]?.token ?? "";
-        expect(/^[a-f0-9]{56}$/.test(empreinte), `un lien ${type} fabriqué par Gerimmo est créé pour le compte fictif`).toBe(true);
+        expect(/^[a-f0-9]{56}$/.test(empreinte), `un lien ${type} fabriqué par Thira est créé pour le compte fictif`).toBe(true);
       }).toPass({ timeout: 20_000, intervals: [1000, 2000] });
       await page.goto(`/auth/confirm?${new URLSearchParams({ token_hash: empreinte, type, email, next })}`);
       empreinte = "";
@@ -62,7 +62,7 @@ test("inscription, confirmation et récupération d'un compte fictif", SANS_TRAC
     };
     await lien("confirmation_token", "signup", "/espaces", /Confirmer mon adresse|Choisir mon mot de passe/);
     await expect(page).toHaveURL(/\/nouveau-mot-de-passe/);
-    await expect(page.getByLabel("Vous utilisez Gerimmo pour")).toHaveValue("proprietaire_direct");
+    await expect(page.getByLabel("Vous utilisez Thira pour")).toHaveValue("proprietaire_direct");
     await expect(page.getByLabel("Nom", { exact: true })).toHaveValue(nom);
     await expect(page.getByLabel("Prénom", { exact: true })).toHaveValue("");
     await page.getByLabel("Nouveau mot de passe", { exact: true }).fill(c.motDePasse);

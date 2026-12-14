@@ -140,7 +140,7 @@ describe("E198 : diffusion Facebook d'un article paru", () => {
     const t = texte(html);
     expect(t).not.toContain("Page Facebook connectée");
     expect(t).not.toContain("Publier sur Facebook");
-    expect(t).toContain("La Page Facebook n’est pas encore reliée à Gerimmo");
+    expect(t).toContain("La Page Facebook n’est pas encore reliée à Thira");
     expect(html).toContain('href="/admin/marketing#canaux"');
   });
 
@@ -152,7 +152,7 @@ describe("E198 : diffusion Facebook d'un article paru", () => {
 
   it("Page reliée : la diffusion reste proposée", () => {
     const t = texte(editeur("relie"));
-    expect(t).toContain("La diffusion utilise la Page Facebook reliée à Gerimmo.");
+    expect(t).toContain("La diffusion utilise la Page Facebook reliée à Thira.");
     expect(t).toContain("Publier sur Facebook");
   });
 
@@ -163,7 +163,7 @@ describe("E198 : diffusion Facebook d'un article paru", () => {
   });
 
   it.each([
-    [{ configure: false }, "La Page Facebook n’est pas encore reliée à Gerimmo"],
+    [{ configure: false }, "La Page Facebook n’est pas encore reliée à Thira"],
     [{ configure: true, erreur: "Meta ne répond pas." }, "La connexion à la Page Facebook est à vérifier"],
     [{ configure: true, nom: "Page fictive" }, "Publier sur Facebook"],
   ])("la page lit la connexion comme « Marketing et contenus » (%o)", async (facebook, attendu) => {

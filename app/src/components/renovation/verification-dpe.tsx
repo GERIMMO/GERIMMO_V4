@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { enregistrerNumeroDpe, verifierDpeAdeme, type EtatNumeroDpe, type EtatVerificationDpe } from "@/app/actions/renovation";
 import { SOURCE_ADEME } from "@/lib/renovation/ademe";
+import { MARQUE } from "@/lib/marque";
 
 export type LogementAVerifier = { id: string; nom: string; bienId: string };
 
@@ -31,7 +32,7 @@ export function VerificationDpe({ orgId, base, logements, initial }: { orgId: st
         {/* `key` : une liste déroulante ne reprend sa valeur par défaut qu'à sa création (essai navigateur : elle revenait à « Aucun »). */}
         <select key={saisie.logement} name="logement" defaultValue={saisie.logement} className={champ}><option value="">Aucun</option>{logements.map(l => <option key={l.id} value={l.id}>{l.nom}</option>)}</select>
       </label>
-      <p className="text-xs text-muted-foreground sm:col-span-2">Gerimmo transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n’est pas enregistré dans Gerimmo ; seul son numéro peut être gardé, à votre demande.</p>
+      <p className="text-xs text-muted-foreground sm:col-span-2">{MARQUE.nom} transmet ce seul numéro à l’ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n’est pas enregistré dans {MARQUE.nom} ; seul son numéro peut être gardé, à votre demande.</p>
       <div className="sm:col-span-2"><button type="submit" disabled={enCours} className="btn-secondaire inline-flex min-h-11 items-center">{enCours ? "Recherche…" : "Vérifier auprès de l’ADEME"}</button></div>
     </form>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
@@ -49,10 +50,10 @@ export function VerificationDpe({ orgId, base, logements, initial }: { orgId: st
       </ul>
       {c && logement && <div className="rounded-lg border border-border p-3">
         <p className="font-medium">Comparaison avec {logement.nom}</p>
-        {!c.enregistre ? <p>Aucun DPE n’est enregistré pour ce logement dans Gerimmo.</p>
-          : !c.enregistre.classe ? <p>Le DPE enregistré dans Gerimmo pour ce logement n’indique pas de classe{r.dpe.classe ? ` ; l’ADEME publie la classe ${r.dpe.classe}` : ""}. Vérifiez que c’est bien le DPE de ce logement, puis complétez sa fiche.</p>
-          : c.memeClasse === false ? <p><strong>Les classes diffèrent</strong> : Gerimmo a enregistré la classe {c.enregistre.classe}, l’ADEME publie la classe {r.dpe.classe}. Vérifiez que c’est bien le DPE de ce logement, puis corrigez sa fiche.</p>
-          : c.memeClasse ? <p>La classe enregistrée dans Gerimmo ({c.enregistre.classe}) est celle que publie l’ADEME.{c.memeDate === false ? ` La date d’établissement diffère : ${date(c.enregistre.etabliLe.slice(0, 10))} dans Gerimmo.` : ""}</p>
+        {!c.enregistre ? <p>Aucun DPE n’est enregistré pour ce logement dans {MARQUE.nom}.</p>
+          : !c.enregistre.classe ? <p>Le DPE enregistré dans {MARQUE.nom} pour ce logement n’indique pas de classe{r.dpe.classe ? ` ; l’ADEME publie la classe ${r.dpe.classe}` : ""}. Vérifiez que c’est bien le DPE de ce logement, puis complétez sa fiche.</p>
+          : c.memeClasse === false ? <p><strong>Les classes diffèrent</strong> : {MARQUE.nom} a enregistré la classe {c.enregistre.classe}, l’ADEME publie la classe {r.dpe.classe}. Vérifiez que c’est bien le DPE de ce logement, puis corrigez sa fiche.</p>
+          : c.memeClasse ? <p>La classe enregistrée dans {MARQUE.nom} ({c.enregistre.classe}) est celle que publie l’ADEME.{c.memeDate === false ? ` La date d’établissement diffère : ${date(c.enregistre.etabliLe.slice(0, 10))} dans ${MARQUE.nom}.` : ""}</p>
           : <p>La classe n’a pas pu être comparée.</p>}
         <NumeroEnregistre key={`${c.enregistre?.id ?? "aucun"}-${r.dpe.numero}-${c.enregistre?.numero ?? ""}`} orgId={orgId} r={r} />
         <p className="mt-1"><Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/parc/${logement.bienId}/lots/${logement.id}`}>Ouvrir le logement et son DPE →</Link></p>
@@ -82,14 +83,14 @@ export function NumeroEnregistre({ orgId, r }: { orgId: string; r: NonNullable<E
   const bouton = "btn-secondaire inline-flex min-h-11 items-center";
   if (e.numero) return <form data-saisie-libre action={action} className="mt-1 space-y-2">
     {cibles}<input type="hidden" name="ancien" value={e.numero} />
-    <p>Le DPE enregistré dans Gerimmo porte un autre numéro ({e.numero}){r.ancienNumero === e.numero ? ", celui du DPE remplacé" : ""}.{concorde ? " La classe et la date sont pourtant les mêmes : vérifiez l’adresse ci-dessus avant de le remplacer." : ancienDpe || " Vérifiez lequel est celui de ce logement."}</p>
+    <p>Le DPE enregistré dans {MARQUE.nom} porte un autre numéro ({e.numero}){r.ancienNumero === e.numero ? ", celui du DPE remplacé" : ""}.{concorde ? " La classe et la date sont pourtant les mêmes : vérifiez l’adresse ci-dessus avant de le remplacer." : ancienDpe || " Vérifiez lequel est celui de ce logement."}</p>
     <div className="flex flex-wrap gap-2">
       {concorde && <button type="submit" name="geste" value="remplacer" disabled={enCours} className={bouton}>Remplacer par le numéro {r.dpe.numero}</button>}
       <button type="submit" name="geste" value="retirer" disabled={enCours} className={bouton}>Retirer le numéro enregistré</button>
     </div>
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}
   </form>;
-  if (!concorde) return ancienDpe ? <p className="mt-1">Le DPE enregistré dans Gerimmo n’a pas la classe et la date du nouveau DPE.{ancienDpe}</p> : null;
+  if (!concorde) return ancienDpe ? <p className="mt-1">Le DPE enregistré dans {MARQUE.nom} n’a pas la classe et la date du nouveau DPE.{ancienDpe}</p> : null;
   return <form data-saisie-libre action={action} className="mt-1 space-y-1">
     {cibles}
     <p>Même classe et même date que le DPE enregistré pour ce logement. Vérifiez l’adresse ci-dessus avant de garder ce numéro.</p>

@@ -8,14 +8,14 @@
 // compté comme « illisible », jamais arrondi ni interprété (« 1.234 » : mille deux cent trente-quatre, ou un euro
 // vingt-trois ?).
 
-/** Un crédit du relevé. */
+/** Un mouvement du relevé. Le pointage des loyers utilise les seuls crédits. */
 export type LigneReleve = {
   /** Position parmi les crédits lus, dans l'ordre du fichier (sert de clé d'affichage). */
   position: number;
   /** Jour de l'opération, AAAA-MM-JJ. */
   date: string;
   libelle: string;
-  /** Montant crédité, en centimes (toujours > 0). */
+  /** Montant en centimes : positif au crédit, négatif au débit en lecture complète. */
   centimes: number;
   /** Rang parmi les crédits de MÊME jour, même montant et même libellé (0 pour le premier) : deux virements jumeaux restent deux lignes. */
   rang: number;
@@ -24,7 +24,7 @@ export type LigneReleve = {
 export type ReleveLu = {
   format: "csv" | "ofx";
   lignes: LigneReleve[];
-  /** Opérations au débit (sorties d'argent) : ignorées. */
+  /** Nombre d'opérations au débit, ignorées par le pointage des loyers. */
   debits: number;
   /** Lignes dont la date ou le montant ne se lit pas : ignorées, et dites. */
   illisibles: number;
@@ -156,7 +156,7 @@ export function decouperDelimite(texte: string, separateur: string): string[][] 
   return lignes;
 }
 
-type Colonnes = { date: number; libelles: number[]; montant: number; debit: number; credit: number; sens: number };
+type Colonnes = { date: number; libelles: number[]; montant: number; debit: number; credit: number; sens: number; devise: number };
 
 const EST_DATE = /^DATE( (DE )?(L )?(OPERATION|OPE|COMPTABLE|COMPTABILISATION|ECRITURE|TRANSACTION))?$/;
 const EST_DATE_SECOURS = /^DATE/;
@@ -169,7 +169,7 @@ const EST_SENS = /^(SENS|DEBIT CREDIT|D C|TYPE DE MOUVEMENT)$/;
 const HORS_LIBELLE = /^(DATE|SOLDE|DEVISE|MONNAIE|NUMERO|N |COMPTE|IBAN|CATEGORIE|SOUS CATEGORIE|POINTAGE)/;
 
 /** Reconnaît la ligne d'en-tête : une colonne de date, et soit « Montant », soit « Crédit ». */
-function lireEntete(cellules: string[]): Colonnes | null {
+function lireEntete(cellules: string[], complet: boolean): Colonnes | null {
   const noms = cellules.map(normaliserTexte);
   let date = noms.findIndex((n) => EST_DATE.test(n));
   if (date < 0) date = noms.findIndex((n) => EST_DATE_SECOURS.test(n) && !/VALEUR/.test(n));
@@ -178,14 +178,15 @@ function lireEntete(cellules: string[]): Colonnes | null {
   const debit = noms.findIndex((n) => EST_DEBIT.test(n));
   const credit = noms.findIndex((n) => EST_CREDIT.test(n));
   const sens = noms.findIndex((n) => EST_SENS.test(n));
-  if (date < 0 || (montant < 0 && credit < 0)) return null;
+  const devise = noms.findIndex((n) => /^(DEVISE|MONNAIE|CURRENCY)$/.test(n));
+  if (date < 0 || (montant < 0 && credit < 0 && (!complet || debit < 0))) return null;
   let libelles = noms.map((n, i) => (EST_LIBELLE.test(n) ? i : -1)).filter((i) => i >= 0);
   // Aucun intitulé connu : le libellé est fait des autres colonnes de texte.
   if (!libelles.length)
     libelles = noms
       .map((n, i) => (i !== date && i !== montant && i !== debit && i !== credit && i !== sens && n !== "" && !HORS_LIBELLE.test(n) ? i : -1))
       .filter((i) => i >= 0);
-  return { date, libelles, montant, debit, credit, sens };
+  return { date, libelles, montant, debit, credit, sens, devise };
 }
 
 function compter(texte: string, caractere: string): number {
@@ -204,15 +205,15 @@ function numeroter(credits: Omit<LigneReleve, "position" | "rang">[]): LigneRele
   });
 }
 
-function lireCsv(texte: string): LectureReleve {
+function lireCsv(texte: string, complet: boolean): LectureReleve {
   const premieres = texte.split(/\r\n|\n|\r/, 40);
   // Le séparateur est celui de la ligne d'en-tête : on essaie chacun sur les premières lignes.
   for (const separateur of [";", "\t", ","]) {
     if (!premieres.some((l) => compter(l, separateur) >= 1)) continue;
     const lignes = decouperDelimite(texte, separateur);
-    const rangEntete = lignes.slice(0, 40).findIndex((l) => lireEntete(l) !== null);
+    const rangEntete = lignes.slice(0, 40).findIndex((l) => lireEntete(l, complet) !== null);
     if (rangEntete < 0) continue;
-    const colonnes = lireEntete(lignes[rangEntete])!;
+    const colonnes = lireEntete(lignes[rangEntete], complet)!;
     const credits: Omit<LigneReleve, "position" | "rang">[] = [];
     let debits = 0, illisibles = 0, lues = 0, tronque = false;
     for (const cellules of lignes.slice(rangEntete + 1)) {
@@ -220,16 +221,23 @@ function lireCsv(texte: string): LectureReleve {
       if (lues >= OPERATIONS_MAX_RELEVE) { tronque = true; break; }
       lues++;
       const date = lireDateReleve(cellules[colonnes.date] ?? "");
+      const devise = normaliserTexte(cellules[colonnes.devise] ?? "");
+      if (complet && devise && !/^(EUR|EUROS?)$/.test(devise)) { illisibles++; continue; }
       let centimes: number | null = null;
       if (colonnes.montant >= 0 && (cellules[colonnes.montant] ?? "").trim() !== "") {
         centimes = lireMontantReleve(cellules[colonnes.montant]);
         // Une colonne « Sens » (D ou C) à côté d'un montant sans signe : « D » en fait une sortie.
         if (centimes !== null && colonnes.sens >= 0 && /^D/.test(normaliserTexte(cellules[colonnes.sens] ?? "")))
           centimes = -Math.abs(centimes);
-      } else if (colonnes.credit >= 0) {
+      } else if (colonnes.credit >= 0 || (complet && colonnes.debit >= 0)) {
         const credit = (cellules[colonnes.credit] ?? "").trim();
         const debit = colonnes.debit >= 0 ? (cellules[colonnes.debit] ?? "").trim() : "";
-        if (credit !== "") {
+        if (complet && credit !== "" && debit !== "") {
+          const c = lireMontantReleve(credit);
+          const d = lireMontantReleve(debit);
+          if (c === null || d === null || (c !== 0 && d !== 0)) { illisibles++; continue; }
+          centimes = Math.abs(c) - Math.abs(d);
+        } else if (credit !== "") {
           const lu = lireMontantReleve(credit);
           centimes = lu === null ? null : Math.abs(lu);
         } else if (debit !== "") {
@@ -238,7 +246,10 @@ function lireCsv(texte: string): LectureReleve {
         }
       }
       if (date === null || centimes === null) { illisibles++; continue; }
-      if (centimes <= 0) { debits++; continue; }
+      if (centimes <= 0) {
+        debits++;
+        if (!complet || centimes === 0) continue;
+      }
       const libelle = nettoyerLibelle(colonnes.libelles.map((i) => cellules[i] ?? "").filter((c) => c.trim()).join(" "));
       credits.push({ date, libelle, centimes });
     }
@@ -250,12 +261,16 @@ function lireCsv(texte: string): LectureReleve {
   };
 }
 
-function lireOfx(texte: string): LectureReleve {
+function lireOfx(texte: string, complet: boolean): LectureReleve {
   const blocs = texte.split(/<STMTTRN>/i).slice(1);
   const champ = (bloc: string, nom: string) => {
     const m = new RegExp(`<${nom}>([^<\\r\\n]*)`, "i").exec(bloc);
     return m ? m[1].trim() : "";
   };
+  if (complet && (/<CURDEF>\s*(?!EUR(?:\s|<|$))[A-Z]{3}/i.test(texte)
+    || (texte.match(/<(?:STMTRS|CCSTMTRS)>/gi)?.length ?? 0) > 1)) {
+    return { erreur: "Exportez un seul compte en euros par relevé." };
+  }
   const credits: Omit<LigneReleve, "position" | "rang">[] = [];
   let debits = 0, illisibles = 0, lues = 0, tronque = false;
   for (const brut of blocs) {
@@ -267,7 +282,10 @@ function lireOfx(texte: string): LectureReleve {
     const montant = champ(bloc, "TRNAMT");
     const centimes = /^[+-]?\d+([.,]\d{1,2})?$/.test(montant) ? lireMontantReleve(montant) : null;
     if (date === null || centimes === null) { illisibles++; continue; }
-    if (centimes <= 0) { debits++; continue; }
+    if (centimes <= 0) {
+      debits++;
+      if (!complet || centimes === 0) continue;
+    }
     const nom = champ(bloc, "NAME"), memo = champ(bloc, "MEMO");
     credits.push({ date, libelle: nettoyerLibelle(memo && memo !== nom ? `${nom} ${memo}` : nom), centimes });
   }
@@ -277,10 +295,22 @@ function lireOfx(texte: string): LectureReleve {
 
 /** Lit le texte d'un relevé exporté : OFX s'il en a la forme, CSV sinon. */
 export function lireReleve(texte: string): LectureReleve {
+  return lireExport(texte, false);
+}
+
+/**
+ * Pour vérifier les soldes : entrées et sorties signées, les dates et les montants
+ * illisibles restant à traiter avant tout rapprochement. Le fichier reste sur l’appareil.
+ */
+export function lireReleveComplet(texte: string): LectureReleve {
+  return lireExport(texte, true);
+}
+
+function lireExport(texte: string, complet: boolean): LectureReleve {
   const contenu = texte.replace(/^﻿/, "");
   if (!contenu.trim()) return { erreur: "Ce fichier est vide." };
-  if (/<OFX>|<STMTTRN>/i.test(contenu)) return lireOfx(contenu);
-  return lireCsv(contenu);
+  if (/<OFX>|<STMTTRN>/i.test(contenu)) return lireOfx(contenu, complet);
+  return lireCsv(contenu, complet);
 }
 
 /**

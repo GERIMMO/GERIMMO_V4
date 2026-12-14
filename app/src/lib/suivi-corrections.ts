@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // Only fixed provider endpoints are queried. Model output and stored URLs are
 // never used as request destinations or as evidence of successful checks.
 const REPO='GERIMMO/GERIMMO_V4';
@@ -26,7 +27,7 @@ export async function recueillirCorrection(id:string,gh:Lire,vercel:Lire,projet:
  let runId=branche.slice(prefixe.length+1), parent:unknown;
  if(branche===prefixe && sha(revision)){
   const commit=objet(await gh(`git/commits/${revision}`));
-  runId=new RegExp(`^Proposition Gerimmo ${id}\\n\\nAtelier-GitHub: ([0-9]+)$`).exec(String(commit.message))?.[1]??'';
+  runId=new RegExp(`^Proposition ${MARQUE.nom} ${id}\\n\\nAtelier-GitHub: ([0-9]+)$`).exec(String(commit.message))?.[1]??'';
   const parents=liste(commit.parents);
   if(parents.length!==1||!sha(parents[0].sha)) throw new Error('Origine du commit inconnue.');
   parent=parents[0].sha;
@@ -34,7 +35,7 @@ export async function recueillirCorrection(id:string,gh:Lire,vercel:Lire,projet:
  if(!/^\d+$/.test(runId)||!sha(revision))throw new Error('La version préparée n’a pas pu être vérifiée.');
  const run=objet(await gh(`actions/runs/${runId}`));
  if((parent && run.head_sha!==parent)||run.event!=='workflow_dispatch'||run.head_branch!=='main'||run.path!=='.github/workflows/atelier-code.yml'||run.display_title!==`Amélioration ${id}`||objet(run.repository).full_name!==REPO||run.status!=='completed'||run.conclusion!=='success')throw new Error('La préparation n’est pas terminée ou son origine ne peut pas être confirmée.');
- const prs=liste(await gh(`pulls?state=all&base=main&head=GERIMMO:${encodeURIComponent(branche)}&per_page=100`));
+ const prs=liste(await gh(`pulls?state=all&base=main&head=${MARQUE.nomCapitales}:${encodeURIComponent(branche)}&per_page=100`));
  if(prs.length!==1)throw new Error('La proposition à examiner ne peut pas être identifiée.');
  const pr=prs[0],head=objet(pr.head),base=objet(pr.base);
  if(head.ref!==branche||head.sha!==revision||objet(head.repo).full_name!==REPO||base.ref!=='main'||objet(base.repo).full_name!==REPO||!Number.isSafeInteger(pr.number))throw new Error('La proposition ne correspond plus à la version préparée.');

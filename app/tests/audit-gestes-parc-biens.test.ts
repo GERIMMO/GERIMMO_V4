@@ -86,7 +86,7 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       const refus = await modifierBien(org, loue.bien, {}, saisie());
       expect(refus.succes).toBeUndefined();
       expect(refus.erreur).toMatch(/adresse/i);
-      expect(refus.erreur).not.toMatch(/Gerimmo n’a pas pu terminer/);
+      expect(refus.erreur).not.toMatch(/Thira n’a pas pu terminer/);
       expect(await fiche(loue.bien)).toEqual(avant);
       const meme = { address_line1: String(avant[0].address_line1), address_line2: "", postal_code: String(avant[0].postal_code), city: String(avant[0].city) };
       expect(await modifierBien(org, loue.bien, {}, saisie({ ...meme, nom: "Nouvelle référence" }))).toMatchObject({ succes: "Bien mis à jour." });

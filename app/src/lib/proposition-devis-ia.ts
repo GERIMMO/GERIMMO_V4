@@ -3,6 +3,7 @@ import "server-only";
 import { prixPropose, REFERENCES_TRAVAUX, type RepereHistorique } from "./references-prix-travaux";
 import { ArretSupervision } from "./controle-effets";
 import { IADesactivee, PlafondIAAtteint, type AvantAppelIA } from "./plafond-ia";
+import { ServicePayantFerme } from "./services-payants-serveur";
 
 export type LigneProposee = { code?: string; libelle: string; quantite: number; prix_unitaire_ht_cents: number | null; tva_bps: number | null };
 export type PropositionDevis = {
@@ -22,6 +23,8 @@ export function contexteTechnique(categorie: string, description: string | null)
 function motifSansIA(e: unknown): string {
   // Interrupteur IA (22/11/2026) : IA coupée par le superviseur — ni panne ni limite, une base sans IA.
   if (e instanceof IADesactivee) return "Proposition issue du catalogue de références, sans IA : vérifiez chaque ligne.";
+  // Mission Thira, phase 2 : l'aide par IA des espaces n'est pas encore ouverte par le superviseur.
+  if (e instanceof ServicePayantFerme) return "Proposition issue du catalogue de références : la proposition assistée par l’IA sera disponible prochainement. Vérifiez chaque ligne.";
   if (e instanceof PlafondIAAtteint) return "La proposition assistée par l’IA a atteint sa limite du jour. Proposition issue du catalogue de références : vérifiez chaque ligne.";
   if (e instanceof ArretSupervision && e.raison === "arret") return "La proposition assistée par l’IA est suspendue pour le moment. Proposition issue du catalogue de références : vérifiez chaque ligne.";
   return "L’IA est momentanément indisponible. Les repères sourcés restent utilisables.";

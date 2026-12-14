@@ -16,9 +16,10 @@ import {
   STATUTS_PLATEFORME,
 } from "./referentiel";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
 // Même nom que l'entrée de menu et le raccourci des incidents (24/09).
-export const metadata = { title: "Carnet d'artisans — Gerimmo" };
+export const metadata = { title: `Carnet d'artisans — ${MARQUE.nom}` };
 
 // LE CARNET D'ARTISANS DE L'AGENCE.
 //
@@ -187,7 +188,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
         </p>
       </div>
 
-      <p className="mb-4 text-sm"><Link href={`${base}/reseau`} className="btn-secondaire inline-flex">Vérifier le réseau pour mes biens</Link><span className="mt-2 block text-muted-foreground">Le réseau Gerimmo propose les artisans validés dont la zone couvre le bien, pour le métier recherché. Votre carnet personnel reste disponible.</span></p>
+      <p className="mb-4 text-sm"><Link href={`${base}/reseau`} className="btn-secondaire inline-flex">Vérifier le réseau pour mes biens</Link><span className="mt-2 block text-muted-foreground">Le réseau {MARQUE.nom} propose les artisans validés dont la zone couvre le bien, pour le métier recherché. Votre carnet personnel reste disponible.</span></p>
       <EchecLecture quoi={lecturesManquees} />
 
       <div className={`split${sel ? " detail-actif" : ""}`}>
@@ -330,11 +331,11 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
             <Card size="sm">
               <CardContent className="space-y-2 text-sm text-muted-foreground">
                 <p>
-                  <b className="text-foreground">Validation Gerimmo.</b> Un artisan
+                  <b className="text-foreground">Validation {MARQUE.nom}.</b> Un artisan
                   n&apos;est proposé à l&apos;affectation qu&apos;une fois validé
                   par la plateforme et son SIRET vérifié. Cette décision ne
                   vous appartient pas — elle porte sur le droit d&apos;exister
-                  chez Gerimmo, pas sur un chantier.
+                  chez {MARQUE.nom}, pas sur un chantier.
                 </p>
                 <p>
                   <b className="text-foreground">Décennale.</b> Vous n&apos;avez pas

@@ -66,7 +66,7 @@ for (const largeur of [390, 1440]) test(`devis : reprise, sauvegarde lente et co
     await page.reload(); await page.getByRole('button',{name:'Reprendre ma saisie',exact:true}).click();
     await expect(page.getByRole('textbox',{name:'Votre diagnostic',exact:true})).toHaveValue('Modification TEST pendant la sauvegarde');
     await page.getByRole('button',{name:'Enregistrer le brouillon',exact:true}).click();
-    await expect(page.getByRole('status').filter({hasText:'Brouillon enregistré sur Gerimmo'})).toBeVisible();
+    await expect(page.getByRole('status').filter({hasText:'Brouillon enregistré sur Thira'})).toBeVisible();
     expect(await page.evaluate(k=>localStorage.getItem(k),cle)).toBeNull();
     await page.reload();await expect(page.getByRole('textbox',{name:'Votre diagnostic',exact:true})).toHaveValue('Modification TEST pendant la sauvegarde');
     await expect(page.getByRole('heading',{name:'Reprendre votre devis',exact:true})).toHaveCount(0);
@@ -74,12 +74,12 @@ for (const largeur of [390, 1440]) test(`devis : reprise, sauvegarde lente et co
     await page.getByRole('textbox',{name:'Votre diagnostic',exact:true}).fill('Copie TEST locale à comparer');
     await expect(page.getByRole('status').filter({hasText:'Saisie conservée sur cet appareil'})).toBeVisible();
     await db.query("update artisan_devis_preparations set revision=revision+1,saisie=jsonb_set(saisie,'{diagnostic}','\"Version TEST autre fenêtre\"') where sollicitation_id=$1",[demande]);
-    await page.reload();await expect(page.getByRole('status')).toContainText('La version Gerimmo a changé');
+    await page.reload();await expect(page.getByRole('status')).toContainText('La version Thira a changé');
     await expect(page.getByRole('button',{name:'Reprendre ma saisie',exact:true})).toHaveCount(0);
     await page.getByText('Consulter ma saisie conservée',{exact:true}).click();await expect(page.getByText('Copie TEST locale à comparer',{exact:true})).toBeVisible();
     await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     await page.screenshot({path:info.outputPath('devis-conflit.png'),fullPage:true});
-    await page.getByRole('button',{name:'Effacer ma copie et garder la version Gerimmo',exact:true}).click();
+    await page.getByRole('button',{name:'Effacer ma copie et garder la version Thira',exact:true}).click();
     await expect(page.getByRole('textbox',{name:'Votre diagnostic',exact:true})).toHaveValue('Version TEST autre fenêtre');
     expect(await debordementHorizontal(page)).toBe(0);
     await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
@@ -89,7 +89,7 @@ for (const largeur of [390, 1440]) test(`devis : reprise, sauvegarde lente et co
     await page.getByRole('textbox',{name:'Votre diagnostic',exact:true}).fill('TEST stockage local refusé');
     await expect(page.getByRole('status').filter({hasText:'La copie sur cet appareil est indisponible'})).toBeVisible();
     await page.getByRole('button',{name:'Enregistrer le brouillon',exact:true}).click();
-    await expect(page.getByRole('status').filter({hasText:'Brouillon enregistré sur Gerimmo'})).toBeVisible();
+    await expect(page.getByRole('status').filter({hasText:'Brouillon enregistré sur Thira'})).toBeVisible();
     expect((await db.query('select saisie from artisan_devis_preparations where sollicitation_id=$1',[demande])).rows[0].saisie.diagnostic).toBe('TEST stockage local refusé');
     preuve.stockageRefuseExplique=true;
     expect((await db.query('select statut from incident_sollicitations where id=$1',[demande])).rows[0].statut).toBe('envoyee');

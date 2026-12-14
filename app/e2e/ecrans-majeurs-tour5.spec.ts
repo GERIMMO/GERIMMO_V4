@@ -120,7 +120,7 @@ test.describe("console du super admin", () => {
     await page.goto(`/admin/publications/${id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Modifier l’article" })).toBeVisible();
     if (relie) {
-      await expect(page.getByText("La diffusion utilise la Page Facebook reliée à Gerimmo.", { exact: false })).toBeVisible();
+      await expect(page.getByText("La diffusion utilise la Page Facebook reliée à Thira.", { exact: false })).toBeVisible();
       await expect(page.getByLabel("Texte de la publication")).toBeVisible();
     } else {
       await expect(page.getByText("Page Facebook connectée", { exact: false })).toHaveCount(0);

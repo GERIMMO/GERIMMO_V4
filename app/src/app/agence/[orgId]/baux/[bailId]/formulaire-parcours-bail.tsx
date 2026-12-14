@@ -21,6 +21,7 @@ import { CHAMPS_ETAPE_BAIL, ETAPES_BAIL, champsDifferents, memeValeurEtapeBail, 
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label } from "@/components/pastille-bail";
 import { lireMontantFacultatif } from "@/lib/saisie-montant";
+import { MARQUE } from "@/lib/marque";
 
 type Champ = { nom:string; titre:string; type?:"number"|"montant"|"date"|"textarea"; options?:[string,string][]; requis?:boolean; aide?:string; visible?:(v:Record<string,string>)=>boolean; min?:number; max?:number; entier?:boolean };
 type Groupe = { etapes:string[]; titre:string; aide?:string; agence?:boolean; repliable?:boolean; resume?:string; ancre?:string; champs:Champ[] };
@@ -87,7 +88,7 @@ const groupes:Groupe[]=[
   {nom:"clause_resolutoire_servitude",titre:"Non-respect de la servitude",options:choix,visible:v=>v.servitude_residence_principale==="true"},
   // Textes officiels, lot T2 (R20-A1, R17-A2) : la durée réduite n'existe pas en location meublée (champ masqué) ; en location
   // nue, Gerimmo ne sait pas encore préparer ce contrat et le dit avant que l'utilisateur ne remplisse le champ.
-  {nom:"duree_reduite_evenement",titre:"Événement justifiant une durée réduite",visible:v=>!(v.type==="meuble"||((v.type==="colocation"||v.type==="colocation_individuelle")&&v.logement_meuble==="true")),aide:"Laissez vide pour un bail de la durée normale. Gerimmo ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit."},
+  {nom:"duree_reduite_evenement",titre:"Événement justifiant une durée réduite",visible:v=>!(v.type==="meuble"||((v.type==="colocation"||v.type==="colocation_individuelle")&&v.logement_meuble==="true")),aide:`Laissez vide pour un bail de la durée normale. ${MARQUE.nom} ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.`},
  ]},
  {etapes:["clauses"],titre:"Travaux et accords particuliers",repliable:true,ancre:"complements-travaux",resume:"À compléter seulement si vous avez prévu des dispositions particulières",champs:[
   {nom:"travaux_recents",titre:"Travaux récents du bailleur",type:"textarea"},

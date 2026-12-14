@@ -1,4 +1,5 @@
 import { fluideCompatible } from './compteurs-facture';
+import { MARQUE } from "./marque";
 export function methodeConseillee(categorie:string,lots:{id:string}[],compteurs:{lot_id:string|null;type:string;date_index_initial:string}[],debut:string,precedente?:string) {
  const mesure=['eau','electricite_commune','gaz','chauffage'].includes(categorie);
  if(precedente==='consommations' && mesure) return 'consommations';
@@ -11,14 +12,14 @@ export function methodeConseillee(categorie:string,lots:{id:string}[],compteurs:
 export const CONSEILS_FACTURE = {
  eau: "L’eau consommée et certains frais d’exploitation sont récupérables selon le bail. Les réparations importantes et les dépenses étrangères à l’usage des occupants restent à distinguer.",
  electricite_commune: "L’électricité utilisée dans les parties communes peut être récupérable. Répartissez-la entre les logements concernés avec la clé applicable, sans inclure l’électricité privative.",
- electricite_privative: "L’électricité consommée dans le logement relève normalement du contrat souscrit par le locataire. Gerimmo ne la refacture pas automatiquement : distinguez-la de l’électricité des parties communes.",
+ electricite_privative: `L’électricité consommée dans le logement relève normalement du contrat souscrit par le locataire. ${MARQUE.nom} ne la refacture pas automatiquement : distinguez-la de l’électricité des parties communes.`,
  gaz: "Pour une installation collective, le gaz destiné au chauffage ou à l’eau chaude peut entrer dans les charges récupérables. Un contrat individuel payé directement par le locataire ne doit pas être facturé une seconde fois.",
  chauffage: "L’énergie et l’entretien courant du chauffage collectif peuvent être récupérables. Respectez les règles d’individualisation applicables ; le remplacement d’une installation et les gros travaux ne sont pas de simples charges locatives.",
- internet: "Un abonnement Internet ou Wi-Fi commun ne devient pas une charge récupérable du seul fait qu’il profite aux occupants. Gerimmo conserve cette dépense au propriétaire sans créer de remboursement automatique.",
- assurance: "L’assurance du propriétaire ou de l’immeuble n’est pas une charge locative ordinaire à répartir. Gerimmo exclut sa refacturation automatique. Une assurance souscrite pour le compte du locataire relève d’une procédure distincte.",
+ internet: `Un abonnement Internet ou Wi-Fi commun ne devient pas une charge récupérable du seul fait qu’il profite aux occupants. ${MARQUE.nom} conserve cette dépense au propriétaire sans créer de remboursement automatique.`,
+ assurance: `L’assurance du propriétaire ou de l’immeuble n’est pas une charge locative ordinaire à répartir. ${MARQUE.nom} exclut sa refacturation automatique. Une assurance souscrite pour le compte du locataire relève d’une procédure distincte.`,
  entretien: "Seuls les postes d’entretien courant et les menues réparations prévus dans les charges récupérables sont concernés. Vérifiez le détail de la prestation : rénovation, remplacement et gros travaux restent à distinguer.",
  teom: "La taxe d’enlèvement des ordures ménagères peut être récupérée selon l’occupation. Isolez-la de la taxe foncière et excluez les frais de gestion de la fiscalité locale.",
- autre: "La catégorie seule ne permet pas de décider qui doit payer. Précisez la nature de la dépense et vérifiez le bail et les charges récupérables. Gerimmo ne crée aucun remboursement automatique pour une dépense non identifiée.",
+ autre: `La catégorie seule ne permet pas de décider qui doit payer. Précisez la nature de la dépense et vérifiez le bail et les charges récupérables. ${MARQUE.nom} ne crée aucun remboursement automatique pour une dépense non identifiée.`,
 } satisfies Record<keyof typeof import('./consommations').CATEGORIES_FOURNITURE,string>;
 
 export function conseilFacture(categorie:string) {

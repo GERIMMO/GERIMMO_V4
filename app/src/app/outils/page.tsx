@@ -3,9 +3,10 @@ import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { AppelEssai } from "@/components/outils/coquille-outil";
 import { PucesGratuit, TuileOutil, outilsPresentes } from "@/components/outils/icones-outils";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Outils gratuits pour propriétaires bailleurs — Gerimmo",
+  titre: `Outils gratuits pour propriétaires bailleurs — ${MARQUE.nom}`,
   description:
     "Calcul de la révision de loyer (IRL), quittance de loyer à imprimer, comparateur GLI / Visale, simulateur LMNP, rentabilité locative : des outils gratuits, sans compte.",
   chemin: "/outils",

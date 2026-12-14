@@ -45,6 +45,7 @@ import { AvertissementRendezVousAnticipe } from "./avertissement-rendez-vous";
 import { BoutonDemarrer } from "./bouton-demarrer";
 import { DatesLocataire } from "./dates-locataire";
 import { factureDeposable, raisonRetourFacture } from "./facture/depot-possible";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Ma mission" };
 
@@ -542,7 +543,7 @@ export default async function PageMission(
           )}
           {factureReglement && factureReglement.reglements.length > 0 && (
             <p className={`mt-1 ${CLASSE_AIDE}`}>
-              Déclaration de votre client, sans virement de Gerimmo : vérifiez la réception sur votre compte.
+              Déclaration de votre client, sans virement de {MARQUE.nom} : vérifiez la réception sur votre compte.
             </p>
           )}
           {/* P2-04 : la relance d'une facture déposée et pas réglée en totalité. */}

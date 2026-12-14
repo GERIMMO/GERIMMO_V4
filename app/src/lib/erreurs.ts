@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // Les règles métier sont défendues en base : leurs messages d'exception
 // remontent tels quels à l'écran. Ils portent une référence interne au
 // référentiel — utile dans les journaux, illisible pour un agent qui débute.
@@ -21,7 +22,9 @@ export function sansJargon(message: string | null | undefined): string {
   if (!message) return "Une erreur est survenue.";
   // On ne recolle que le point et la virgule : en français, le deux-points et
   // le point-virgule gardent leur espace insécable devant.
-  const propre = message.replace(CODE_INTERNE, "").replace(/\s+([.,])/g, "$1").trim();
+  // Les messages écrits par la base portent encore l'ancien nom de la marque (fonctions SQL antérieures au 06/12/2026,
+  // que les migrations additives ne réécrivent pas) : l'utilisateur lit le nom actuel.
+  const propre = message.replace(CODE_INTERNE, "").replace(/\s+([.,])/g, "$1").replace(/\bGerimmo\b/g, MARQUE.nom).trim();
   // Les messages renvoyés par la base, le stockage ou un service extérieur
   // peuvent contenir des noms de tables, du SQL, des adresses réseau ou des
   // références réservées au support. Ces détails restent dans les journaux ;
@@ -38,10 +41,10 @@ export function sansJargon(message: string | null | undefined): string {
       propre
     )
   ) {
-    return "Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.";
+    return `${MARQUE.nom} n’a pas pu terminer cette action. Réessayez dans un instant ; si le problème continue, signalez-le depuis Aide et retours.`;
   }
   if (/^[a-z0-9_./:-]+$/i.test(propre) || /[a-f0-9]{8}-[a-f0-9-]{27,}/i.test(propre)) {
-    return "Gerimmo n’a pas pu terminer cette action. Réessayez dans un instant.";
+    return `${MARQUE.nom} n’a pas pu terminer cette action. Réessayez dans un instant.`;
   }
   // Le message ne doit pas se terminer par une ponctuation orpheline
   return propre.replace(/\s*[—–-]\s*$/, "").trim() || "Une erreur est survenue.";

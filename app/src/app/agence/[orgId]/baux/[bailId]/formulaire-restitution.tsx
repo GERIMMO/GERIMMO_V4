@@ -28,6 +28,8 @@ import { REGLE_ECART_EDL } from "@/lib/regle-ecart-edl";
 import { depotPrevuNonEnregistre, type DepotManquant } from "@/lib/depot-prevu";
 import { LienAssistance } from "@/components/bouton-assistance";
 import { piecePurgee, retenueJustifiee, type JustificatifRetenue } from "@/lib/justificatif-retenue";
+import { MARQUE } from "@/lib/marque";
+import type { CreanceDecompte } from "@/lib/creance-decompte";
 
 export type Restitution = {
   id: string;
@@ -145,6 +147,7 @@ export function FormulaireRestitution({
   comparatifDisponible,
   depotPrevu = null,
   encaissementDepotPossible = false,
+  creanceDecompte = null,
 }: {
   orgId: string;
   bailId: string;
@@ -161,6 +164,8 @@ export function FormulaireRestitution({
   // (la base le refuse sur un bail terminé ou un décompte finalisé).
   depotPrevu?: number | null;
   encaissementDepotPossible?: boolean;
+  /** Audit du 10/12 (FIN-03) : ce qui reste dû sur la créance d'un décompte finalisé (la page le calcule). */
+  creanceDecompte?: CreanceDecompte | null;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
@@ -200,7 +205,9 @@ export function FormulaireRestitution({
           <dd className="font-medium">{eur(restitution.depot)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Impayés imputés</dt>
+          {/* Audit du 10/12 (FIN-08) : la somme couvre tous les termes jusqu'à la fin du bail, échus ou non à la date
+              du décompte ; « impayés » les présentait tous comme des retards. */}
+          <dt className="text-xs text-muted-foreground">Loyers et charges restant dus</dt>
           <dd className="font-medium">{eur(restitution.impayes)}</dd>
         </div>
         {tropPercu > 0 && (
@@ -246,7 +253,7 @@ export function FormulaireRestitution({
           <p>
             {encaissementDepotPossible
               ? <>Si le locataire l&apos;a versé, enregistrez-le dans <a href="#depot" className="underline">Dépôt de garantie</a>, puis actualisez les montants avant de finaliser.</>
-              : <>Le bail est terminé : Gerimmo ne permet plus d&apos;enregistrer ce versement. S&apos;il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
+              : <>Le bail est terminé : {MARQUE.nom} ne permet plus d&apos;enregistrer ce versement. S&apos;il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
           </p>
         </div>
       )}
@@ -255,7 +262,7 @@ export function FormulaireRestitution({
         <div className="space-y-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           <p>
             Les comptes ont bougé depuis cet arrêté : aujourd&apos;hui{" "}
-            <span className="font-medium">{eur(montantsReels.impayes)}</span> d&apos;impayés
+            <span className="font-medium">{eur(montantsReels.impayes)}</span> de loyers et charges restant dus
             {Number(montantsReels.trop_percu ?? 0) > 0 && (
               <> et <span className="font-medium">{eur(Number(montantsReels.trop_percu))}</span> de trop-perçu</>
             )}
@@ -339,6 +346,17 @@ export function FormulaireRestitution({
             Solde de tout compte :{" "}
             <span className="font-semibold">{eur(restitution.solde ?? 0)}</span>.
           </p>
+          {/* Audit du 10/12 (FIN-03) : le solde du décompte reste celui du document ; ce que le locataire doit encore se
+              dit à côté, après ses règlements enregistrés dans « Loyers & paiements ». */}
+          {creanceDecompte && creanceDecompte.creance > 0 && (
+            <p className="text-sm" data-reste-creance>
+              {creanceDecompte.reste > 0
+                ? <>Reste dû par le locataire à ce jour : <span className="font-semibold">{eur(creanceDecompte.reste)}</span>
+                  {creanceDecompte.recuDepuis > 0 ? ` (${eur(creanceDecompte.recuDepuis)} reçus depuis le décompte)` : ""}.
+                  Son règlement s&apos;enregistre dans « Loyers &amp; paiements ».</>
+                : <>Créance réglée : le locataire a versé les {eur(creanceDecompte.creance)} dus.</>}
+            </p>
+          )}
           {/* Reprise du lot D3 (M1) : un décompte finalisé avant que le justificatif soit exigé (il s'imprimait avec
               « Non fourni ») ne se génère plus tant qu'une pièce manque. On le dit là où se trouve le bouton. */}
           {retenues.some(r => !retenueJustifiee(r)) && (
@@ -904,7 +922,7 @@ function BoutonFinaliser({
             Solde arrêté :{" "}
             <span className="font-semibold">{eur(solde)}</span>{" "}
             {solde < 0 ? "de créance sur le locataire" : "à restituer au locataire"}, après
-            imputation de {eur(impayes)} d&apos;impayés arrêtés le{" "}
+            imputation de {eur(impayes)} de loyers et charges restant dus, arrêtés le{" "}
             {formaterDateHeure(arretesLe)}
             {nbRetenues > 0
               ? `, et ${nbRetenues} retenue${nbRetenues > 1 ? "s" : ""} pour dégradation.`
@@ -948,9 +966,9 @@ function BoutonFinaliser({
               locataire ». Aucun geste de Gerimmo n'en produit (une seule restitution par bail). On dit ce qui est. */}
           <p className="text-sm" data-decompte-fige>
             Une fois finalisé, le décompte est figé : aucune retenue ne peut plus
-            être ajoutée ni retirée. Gerimmo ne produit pas de décompte rectificatif :
+            être ajoutée ni retirée. {MARQUE.nom} ne produit pas de décompte rectificatif :
             relisez les montants avant de finaliser. Une correction ultérieure se
-            ferait par un écrit au locataire, hors de Gerimmo.
+            ferait par un écrit au locataire, hors de {MARQUE.nom}.
           </p>
         </Modale>
       )}

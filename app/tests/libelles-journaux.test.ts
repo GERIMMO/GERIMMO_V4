@@ -13,7 +13,7 @@ describe("libellés des journaux", () => {
     expect(libelleEvenement("internal_worker_x17")).toBe("Événement du service enregistré");
     expect(libelleActionAudit("rpc_private_x17")).toBe("Action enregistrée (libellé manquant)");
     expect(libelleActionAudit("constructor")).toBe("Action enregistrée (libellé manquant)");
-    expect(libelleEvenement("tache_constructor")).toBe("Travail automatique de Gerimmo");
+    expect(libelleEvenement("tache_constructor")).toBe("Travail automatique de Thira");
   });
 
   it("nomme les actions sensibles écrites par l'application", () => {

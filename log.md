@@ -9341,6 +9341,338 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
 - Rien de fusionné ni de publié. Prochaine étape : CI verte, vérification de ce point par Codex, puis « Fusionne ».
 - Détails : `audit-ecrans/synthese.md` (version 3.3).
 
+## [2026-12-06] feature | Thira, phase 1 : Gerimmo devient Thira (ce que voit l'utilisateur seulement)
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-1-marque`.
+- Le nom est écrit à un seul endroit, `app/src/lib/marque.ts` (nom, nom en capitales, devise, domaine affiché
+  thirahome.fr, adresse de contact) ; écrans, e-mails, PDF, pages publiques et métadonnées le lisent.
+- Logo : symbole maison-clé, couleurs et capitales espacées en Cormorant Garamond conservés ; seul le mot GERIMMO
+  devient THIRA (mêmes fichiers d'images, mêmes noms). Les icônes carrées portent désormais le logo entier.
+- Inchangé, par la règle « seul ce que voit l'utilisateur change » : dépôt, projets Vercel et Supabase, tables,
+  variables `GERIMMO_*`, codes techniques (formule « gerimmo », en-tête interne `X-Gerimmo-Transfer`, mot de passe des
+  comptes de démonstration du banc), noms de fichiers.
+- Décisions prudentes prises seul, à relire par le dirigeant :
+  - le texte des conditions générales (clients et artisans) garde l'ancien nom, avec un avis « Gerimmo s'appelle
+    désormais Thira » au-dessus, hors du texte : le changer crée une nouvelle version du contrat (archive, annonce,
+    nouvel accord des artisans), et le lancement gratuit changera de toute façon le contrat (prix de l'article 8) ;
+    une seule version, relue, portera les deux changements, sur décision du dirigeant ;
+  - la page Confidentialité prend le nouveau nom et la date du 7 décembre 2026 (à confirmer le jour de la mise en ligne) ;
+  - l'adresse de contact reste contact@gerimmo.app, et les liens restent sur l'adresse qui fonctionne, jusqu'à la phase 6 ;
+  - les textes écrits par la base (notifications, messages d'erreur) gardent l'ancien nom : les réécrire demanderait
+    une migration qui remplace des fonctions ; les messages d'erreur affichés passent déjà par un filtre qui met Thira.
+- Vérifié : types, style, tests de logique ; les tests qui lisent le code ou dépendent de la base ont été relus un à un.
+- Rien de fusionné ni de publié.
+
+## [2026-12-07] feature | Thira, phase 2 : services payants fermés par défaut, ouverts par le superviseur
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-2-interrupteurs`,
+  posée sur la phase 1.
+- Une table de réglage, `services_payants_reglage` (migration additive `20261206200000`, avec son retour arrière) :
+  trois interrupteurs, fermés à la livraison — signature électronique, aides par IA des espaces (propriétaire,
+  locataire, artisan), lettre recommandée électronique. Les e-mails ne sont pas concernés.
+- Console › Paramètres › « Services payants à l'acte » : le superviseur permanent, en double vérification, ouvre ou
+  ferme chaque service, sans nouvelle mise en ligne. Ouvrir demande de cocher « chaque usage de ce service par un
+  compte sera facturé par le prestataire ». Chaque geste est inscrit au journal de la supervision.
+- Service fermé : badge « Disponible prochainement » à l'écran, et le serveur refuse avant tout appel au prestataire,
+  avec un message qui dit que rien n'est parti et quoi faire (signer sur papier, envoyer le PDF par La Poste, saisir
+  soi-même). Un réglage illisible vaut « fermé ».
+- WhatsApp : vérifié inactif (aucun code d'envoi ; seule une colonne de réglage existe, sans effet).
+- Décisions prudentes prises seul, à relire par le dirigeant :
+  - le bouton « Signature électronique » reste cliquable, avec le badge : un envoi parti avant une fermeture se suit
+    toujours ; le panneau dit qu'aucun nouvel envoi ne part ;
+  - l'agence garde son écran d'avant (aucune signature électronique proposée) ; le refus du serveur vaut aussi pour elle ;
+  - aides par IA fermées : le superviseur peut encore les essayer, seulement en double vérification ; les fonctions IA
+    de la console (brief, articles, veille, visuels) ne dépendent pas de cet interrupteur ;
+  - proposition de devis de l'artisan, IA fermée : elle vient du catalogue de références (comme quand la limite du
+    jour est atteinte), au lieu d'un refus ;
+  - recommandé fermé : le badge s'affiche même si le service n'est pas encore relié ; le locataire n'est plus invité à
+    accepter ce mode d'envoi ; une lettre déjà envoyée reste suivie ;
+  - un circuit de signature déjà envoyé reste suivi (en production : un seul circuit, terminé ; aucun en cours).
+- Phase 1, PR #415 : la vérification automatique échouait sur deux fichiers de test. Cause : des refus écrits par la
+  base (artisan exclu) gardent l'ancien nom. Corrigé (`fa3b192e`) : l'artisan lit « Thira » ; le test le vérifie sur
+  l'erreur réelle de la base. Un test dont le renommage n'avait été fait qu'à moitié est rétabli comme sur main.
+- Vérifié sur la base locale fictive : 484 fichiers de tests liés à la phase 2 (8 147 tests verts). L'audit de sécurité
+  a demandé de justifier les deux lectures sans garde (trois oui/non globaux, sans donnée d'un compte, comme
+  l'interrupteur IA) : justification ajoutée dans sa liste. Quatre tests navigateur échouaient sur le banc faute de la
+  bonne version du navigateur (défaut d'environnement) ; relancés avec le navigateur installé : verts. Types et style verts.
+- PR #417 (base : la phase 1). Rien de fusionné ni de publié ; migration non appliquée en production.
+
+## [2026-12-07] feature | Thira, phase 3 : garde-fous sur les e-mails et la taille des fichiers
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-3-emails-fichiers`,
+  posée sur la phase 2. Les e-mails restent actifs.
+- Destinataires : un e-mail ne part qu'à une personne enregistrée dans l'espace. C'était déjà garanti (motif métier
+  obligatoire, preuve du destinataire refaite par la base juste avant l'envoi) ; c'est désormais verrouillé par un test.
+  Une adresse saisie librement est suspendue ; aucun envoi en masse vers des adresses libres n'existe.
+- Plafond par espace et par jour (migration additive `20261207100000`, avec son retour arrière) : 50 par défaut, réglable
+  de 1 à 1 000 dans Console › Paramètres › « Garde-fous ». Au-delà, l'e-mail est gardé chiffré et repart seul (tâche de
+  chaque minute) dès que le plafond le permet ; il n'est jamais perdu. Le superviseur reçoit une alerte au premier
+  dépassement du jour de chaque espace. Les e-mails de la plateforme (connexion, mot de passe, alertes, courriers de
+  l'abonnement) ne sont ni comptés ni retenus. Un e-mail retenu plus de sept jours est marqué « expiré », sans être effacé.
+- Taille maximale d'un fichier : 10 Mo par défaut (la limite actuelle du stockage), réglable de 4 à 10 Mo. Refus avant
+  tout transfert, avec un message qui donne le poids, la limite et quoi faire.
+- Décisions prudentes prises seul : 10 Mo au lieu des 20 Mo cités en exemple (relever les limites existantes ne serait
+  pas un simple ajout) ; canal d'alerte existant du superviseur ; les trois tables internes du plafond restent hors du
+  verrou d'abonnement, comme le journal des e-mails (sinon un espace suspendu perdrait ses e-mails).
+- Cinq tests existants simulaient la base sans le compteur ou sans le réglage de taille : leurs faux clients répondent
+  maintenant comme la vraie base. Aucun contrôle retiré.
+- Rien de fusionné ni de publié ; migration non appliquée en production. Elle doit passer avant la mise en ligne.
+- Batterie complète sur la base locale fictive (1 233 fichiers, 18 020 tests verts) : elle a trouvé un vrai défaut,
+  corrigé. La file rendait les e-mails retenus dans un ordre quelconque, au lieu du plus ancien au plus récent.
+  Deux tests de retour arrière échouaient seulement parce qu'ils avaient tourné sur la mauvaise base locale ; sur la
+  base « historique » prévue pour eux, comme sur GitHub : verts (48 tests). Types et style verts.
+
+## [2026-12-07] feature | Thira, phase 4 : bloc « Activité » de la console et mesure d'audience
+- Mission du dirigeant du 06/12 (registre `DECISIONS-2026-11-24.md`). Branche `claude/thira-phase-4-activite`, posée
+  sur la phase 3.
+- Nouvelle entrée « Activité » dans la console (groupe « Aujourd'hui ») : inscriptions (total, 30 jours, propriétaires,
+  agences), espaces actifs du mois (un loyer enregistré ou une quittance émise depuis le 1er), taux de retour, pages
+  publiques vues, e-mails du mois et du jour face à la limite gratuite du service d'envoi (3 000 par mois, 100 par jour,
+  relevées le 07/12), dernière action des 50 comptes les plus récents.
+- Compte de test : marqué ou démarqué par le superviseur permanent, geste journalisé, aucune ligne supprimée. Un espace
+  sort des chiffres quand tous ses titulaires sont marqués. Aucun compte marqué par cette phase.
+- Mesure d'audience : compteur interne des pages publiques (ni IP, ni cookie, ni identifiant) et Vercel Web Analytics,
+  branché dans le code, qui ne compte qu'une fois activé par le dirigeant dans Vercel. Les adresses lui partent sans
+  paramètres ni identifiants ; le jeton de signature d'une caution, qui aurait pu passer, est remplacé par « :id ».
+- Migration additive `20261207200000` (deux tables, trois fonctions), avec son retour arrière. Non appliquée en production.
+- Page Confidentialité : elle disait qu'aucun traceur de mesure d'audience n'était installé ; elle décrit maintenant les
+  deux mesures. À faire relire par le juriste. La ligne Vercel du tableau des prestataires reste inchangée : elle figure
+  aussi dans les conditions, versionnées (la batterie l'a signalé).
+- Décision prudente prise seul : aucune clé Vercel côté serveur (aucun secret touché) ; les chiffres détaillés de Vercel
+  se lisent dans son tableau de bord.
+- Vérifié sur la base locale fictive : batterie complète (1 235 fichiers). Trois défauts trouvés et corrigés : texte des
+  conditions modifié par la ligne Vercel, marqueur de formulaire manquant, écran absent de l'inventaire de l'audit
+  navigateur. Tests navigateur verts avec le navigateur installé. Restent hors banc : 7 fichiers qui exigent des bases
+  dédiées absentes ici, et l'exercice de restauration, gêné par deux lignes orphelines anciennes de la base locale.
+- Rien de fusionné ni de publié.
+
+## [2026-12-07] fix | Thira, phase 4 : taux de retour selon la mission, boutons accessibles, menu à dix-huit liens
+- Le taux de retour suit désormais la définition de la mission : la part des espaces actifs le mois précédent qui le
+  sont encore ce mois-ci (même règle d'activité que « Actifs ce mois-ci »). Migration `20261207200000` revue (toujours
+  non appliquée en production), tuile et définitions de l'écran mises à jour, tests de base refaits sur quatre cas.
+- Contrôle automatique de la PR #419 : les boutons « Marquer comme test » / « Compter de nouveau » portent maintenant
+  un nom accessible qui commence par le texte visible (règle d'accessibilité) ; le parcours « navigation du matin »
+  compte dix-huit liens (le lien « Activité » s'ajoute).
+- Aucun compte marqué comme test (consigne du dirigeant : ses deux adresses sont réelles).
+
+## [2026-12-07] feature | Thira, phase 5 : période de lancement gratuite
+- Page d'inscription : le texte du dirigeant, mot pour mot, sous le titre et avant le formulaire ; ni prix, ni
+  « 2 mois d'essai », ni date de fin. Barre de l'espace : « Gratuit pendant le lancement ».
+- Aucun paiement possible pendant le lancement : souscrire, augmenter sa formule, changer de périodicité et ouvrir le
+  portail de paiement sont refusés par le serveur avant tout appel à Stripe. « Mon abonnement » d'un espace non abonné
+  montre le texte du lancement, sans prix ni bouton. La recette « commande Stripe » échoue clairement pendant le
+  lancement.
+- Pas de limite de logements ni de fermeture : un essai échu reste ouvert pendant le lancement (migration additive
+  `20261207300000`, table d'une ligne `lancement_gratuit` + une condition dans `org_ecriture_ouverte`, avec son retour
+  arrière, en tête de l'ordre complet des retours). Non appliquée en production.
+- Date d'inscription : `accounts.created_at` (posée par la base, non modifiable par l'application) ; décrite comme
+  telle. L'avantage fondateur n'est pas codé (non décidé).
+- Batterie complète sur la base locale fictive (1 237 fichiers) : deux contrôles à compléter, faits (fonction de lecture
+  du lancement ajoutée à la liste motivée de l'audit de sécurité ; migration nommée dans l'ordre complet des retours).
+  Recette de production et parcours de souscription adaptés au lancement. Restent hors banc, comme en phase 4 : sept
+  fichiers qui exigent des bases dédiées et l'exercice de restauration (lignes orphelines anciennes de la base locale).
+- Rien de fusionné ni de publié.
+
+## [2026-12-07] infra | Thira, phase 6 : domaines thirahome.com et thirahome.fr rattachés au projet, sans bascule
+- `thirahome.com`, `www.thirahome.com`, `thirahome.fr` et `www.thirahome.fr` ajoutés au projet Vercel `gerimmo-v4`,
+  chacun en renvoi TEMPORAIRE (307) vers `www.gerimmo.app`, qui reste l'adresse principale. Vérifié :
+  `thirahome.com/inscription` renvoie vers `www.gerimmo.app/inscription` ; l'adresse technique Vercel du projet
+  (`gerimmo-v4-gerimmo.vercel.app`) répond toujours.
+- Décision prudente prise seul : renvoi temporaire plutôt que permanent (un navigateur ne le garde pas en mémoire, la
+  bascule future vers Thira ne sera donc pas contrariée) et une seule adresse servie (pas de sessions coupées en deux).
+- `thirahome.fr` n'est pas encore acheté : les enregistrements DNS à saisir chez le registraire sont transmis au
+  dirigeant. E-mails : domaine d'envoi inchangé (`gerimmo.app`) ; STOP avant la bascule.
+
+## [2026-12-07] infra | thirahome.fr acheté chez OVHcloud, DNS saisis et validés par Vercel, sans bascule
+- Achat et saisie faits par Codex avec le dirigeant (prompt « Achat thirahome.fr », arrêt avant paiement). Zone DNS chez
+  OVHcloud : A racine `216.150.1.1` et `216.150.16.1`, CNAME `www` vers la valeur demandée par Vercel.
+- Vérifié par Claude : Vercel affiche `thirahome.fr` et `www.thirahome.fr` correctement configurés (aucun conflit) ;
+  `https://thirahome.fr/` et `https://www.thirahome.fr/tarifs?…` renvoient en 307 vers `www.gerimmo.app`, chemin et
+  paramètres conservés ; `www.gerimmo.app` répond. L'adresse principale reste `https://www.gerimmo.app`.
+- E-mail : redirection `contact@thirahome.fr` vers la boîte du dirigeant, réglée chez OVHcloud. Réception d'un message
+  de test à vérifier par le dirigeant. Adresse d'envoi des e-mails de l'application inchangée (`gerimmo.app`) ; le site
+  affiche toujours `contact@gerimmo.app`.
+
+## [2026-12-07] feature | Thira, phase 5 bis : le site public suit le lancement gratuit
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Oui, aligne le site ». Un seul interrupteur,
+`LANCEMENT_GRATUIT` (`app/src/lib/lancement.ts`), gouverne désormais aussi l'accueil, /tarifs, l'appel des outils et du
+journal, la question « Combien ça coûte ? » de l'espace, la carte de parrainage du profil et les textes proposés pour
+Facebook. Pendant le lancement : le texte du dirigeant à la place des prix, ni essai, ni date, ni « mois offert ». Les
+prix, le simulateur et l'essai de deux mois restent dans le code et reviennent tels quels quand l'interrupteur repasse
+à `false`. Aucune migration, aucune donnée modifiée. Un article publié du journal parle encore d'« essai gratuit sans
+carte bancaire » (« Gerimmo est lancé : gérez votre premier logement », 14/11/2026) : signalé au dirigeant, non modifié.
+Les conditions générales restent au juriste.
+
+## [2026-12-07] feature | Thira : le journal parle de Thira, sans prix ni essai (migration préparée)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : retirer du journal l'essai et tout ce qui parle de tarif,
+et remplacer « Gerimmo » par « Thira » (liens en www.thirahome.fr). Migration additive `20261207400000_journal_thira`
+(PR #422) : copie des textes d'origine dans deux tables fermées, réécriture de l'article du lancement (14/11) et de
+l'article programmé « Vous suivez encore vos loyers dans un tableur ? » sans essai ni carte bancaire, puis
+« Gerimmo » → « Thira » et gerimmo.app → thirahome.fr dans les articles visibles ou à paraître et dans les plans des
+sujets. Adresses des articles inchangées ; refusés, archivés et messages Facebook déjà parus inchangés. Un texte
+modifié perd sa validation, rien n'est rediffusé. Retour arrière prêt. Vérifié sur base fictive
+(`app/tests/journal-thira-base.test.ts`). Non appliquée en production : elle part avec la publication de Thira, le site
+en ligne s'appelant encore Gerimmo. Le message Facebook du 14/11 (« essai gratuit ») est à corriger par le dirigeant
+sur Facebook.
+
+## [2026-12-07] release | Thira en ligne : fusion, cinq migrations, mise en ligne ; recette en échec (mesure Vercel)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Fusionne et publie ». Fusion dans `main`, de haut en
+bas : #421, #422, #420, #419, #418, #417 puis #415 (`main` = `e43d7cc5`), contrôle automatique de `main` vert (run
+47880183917). Les deux premiers lancements des migrations par le dirigeant (runs 47899892994 et 47900163838) ont fini
+en « startup_failure » chez GitHub, sans rien appliquer ; une sauvegarde (run 47900477926) reste bloquée « en attente »
+et GitHub refuse de l'annuler. Codex a terminé la publication à la demande du dirigeant : sauvegarde (run 47918851063),
+migrations `20261206200000`, `20261207100000`, `20261207200000`, `20261207300000` et `20261207400000` (run 47920176276),
+mise en ligne contrôlée (run 47921159049). Vérifié en production : les cinq migrations enregistrées, aucun article
+actif du journal ne parle de Gerimmo, d'essai gratuit ni de carte bancaire, `lancement_gratuit_actif()` vrai ; l'accueil,
+/tarifs, /inscription, /connexion, /journal et l'article du lancement répondent sous le nom Thira, sans prix ni essai.
+
+Recette de production (run 47921555701) : 40 contrôles réussis, 29 en échec, tous pour une seule cause. Le composant
+de mesure d'audience (phase 4) chargeait Vercel Web Analytics sur Vercel, alors que Web Analytics n'est pas activé
+dans le projet (point d'arrêt du dirigeant) : `/_vercel/insights/script.js` répond 404, ou la page de connexion, et
+chaque écran relève une erreur de console. Rien de visible pour les visiteurs ; la recette a raison de la compter.
+Correction préparée (PR à part) : le script ne se charge plus qu'avec `GERIMMO_MESURE_VERCEL=1`, à poser le jour de
+l'activation. Le compteur interne des pages vues n'est pas touché. La recette n'est pas modifiée.
+
+## [2026-12-07] fix | Mesure Vercel chargée seulement une fois activée (recette du 07/12)
+
+Décision prudente de Claude, non couverte par la mission : plutôt qu'activer Web Analytics (décision du dirigeant),
+ne plus charger son script tant qu'il n'est pas activé. Règle `mesureVercelActive` (`app/src/lib/activite.ts`) : sur
+Vercel et avec `GERIMMO_MESURE_VERCEL=1` seulement ; variable documentée dans `app/.env.example`, absente de Vercel
+aujourd'hui. Test : `app/tests/activite-console.test.ts`. La page de confidentialité décrit toujours l'outil de
+Vercel : texte au juriste, non modifié. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».
+
+## [2026-12-07] release | Mesure Vercel activée et recette de production verte (69 sur 69)
+
+Décisions du dirigeant (registre `DECISIONS-2026-11-24.md`) : Web Analytics activé dans Vercel (« C'est activé »),
+puis « Fusionne et publie » pour la PR #424. Réglage `GERIMMO_MESURE_VERCEL=1` ajouté dans Vercel (production
+seulement) avant la construction de la version. PR #424 fusionnée (`main` = `1c4c839c`), contrôle automatique de
+`main` vert (run 47936117481). Sur le déploiement `dpl_2kb2KonLPSmx1bMi8Xk2CCUk8pXC`, `/_vercel/insights/script.js`
+répond 200 en JavaScript. Mise en ligne contrôlée réussie (run 47944375369, approuvée depuis le compte GERIMMO).
+Recette de production (run 47944742923) : 69 contrôles réussis sur 69, plus aucune erreur liée à la mesure.
+
+## [2026-12-08] feature | Passage à www.thirahome.fr (préparation)
+
+Décision du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Bascule les deux ». Préparé sur la branche
+`claude/thira-bascule-thirahome` : règle `renvoiVersAdresseDefinitive` (`app/src/lib/site.ts`), appelée en tête de
+`app/src/proxy.ts`. Une page demandée en lecture sur l'ancienne adresse (avec ou sans « www ») est renvoyée (307,
+sans mise en cache) vers la même page sur www.thirahome.fr, recherche comprise ; rien n'est renvoyé tant que l'adresse
+du site configurée n'est pas exactement `https://www.thirahome.fr`. Jamais renvoyés : `/api/…` et les envois de
+formulaires. Tests : `app/tests/proxy-bascule-thirahome.test.ts`. Restent à faire dans les tableaux de bord (dirigeant
+ou Codex) : domaine www.thirahome.fr servi sans renvoi dans Vercel, domaine thirahome.fr chez Resend, adresses de
+retour chez Supabase. L'adresse d'envoi des e-mails ne change qu'après « Verified » chez Resend.
+
+## [2026-12-08] release | Passage à www.thirahome.fr publié, e-mails depuis no-reply@thirahome.fr
+
+Décisions du dirigeant (registre `DECISIONS-2026-11-24.md`) : « Fusionne et publie », puis « C'est approuvé ».
+Préalables faits par Codex : www.thirahome.fr relié à la production sans renvoi, les trois autres adresses Thira en
+renvoi vers lui, variable `GERIMMO_PRODUCTION_ORIGIN` = `https://www.thirahome.fr`, domaine thirahome.fr « Verified »
+chez Resend. Réglages Vercel (production) posés par Claude avant la construction : `NEXT_PUBLIC_SITE_URL` =
+`https://www.thirahome.fr`, `RESEND_EXPEDITEUR` = `no-reply@thirahome.fr`. PR #426 fusionnée (`main` = `2b9d6c55`),
+contrôle de `main` vert (run 48145336975), version `dpl_6pZWnxMAWxmaFEZdHcGE5UxnGqS3` (son `robots.txt` annonce
+www.thirahome.fr). Mise en ligne contrôlée réussie (run 48157464746, approuvée depuis le compte GERIMMO).
+
+Vérifié après la mise en ligne : www.thirahome.fr répond 200 ; www.gerimmo.app/connexion?suite=… répond 307 vers la
+même page sur www.thirahome.fr (sans mise en cache) ; gerimmo.app passe par www.gerimmo.app puis www.thirahome.fr ;
+`/api/sante` répond 200 sur les deux adresses avec la révision `2b9d6c55` ; un envoi de formulaire vers le webhook
+Stripe de l'ancienne adresse n'est pas renvoyé. Constat sans lien avec la bascule : `/api/resend/suivi` répond 503 sur
+les deux adresses, car `RESEND_WEBHOOK_SUIVI_SECRET` n'est pas réglé dans Vercel. Surveillance de disponibilité sur la
+nouvelle adresse réussie (run 48159193804). Documentation mise à jour : `app/.env.example`,
+`app/supabase/templates/LISEZ-MOI.md`. Reste à faire dans Supabase (Codex) : adresse du site, adresses de retour,
+expéditeur SMTP no-reply@thirahome.fr, modèles.
+
+Recette de production sur la nouvelle adresse (run 48159189214, `RECETTE_URL` = `https://www.thirahome.fr`) : 69
+contrôles réussis sur 69. Pendant la recette, deux courriers de l'application, envoyés après la mise en ligne donc
+depuis no-reply@thirahome.fr vers les boîtes de test Resend, sont enregistrés « livré » dans `courriels_durables`
+(21 h 02, heure UTC), sans motif d'échec.
+
+## [2026-12-09] ops | Supabase réglé sur www.thirahome.fr et no-reply@thirahome.fr
+
+Compte rendu du dirigeant (registre `DECISIONS-2026-11-24.md`) : réglages Supabase faits, nouvelle clé enregistrée pour
+l'envoi SMTP ; un e-mail de test de récupération, envoyé par Supabase depuis no-reply@thirahome.fr, est livré par Resend
+et son lien ouvre la page de récupération sur www.thirahome.fr. Non vérifié par Claude (aucun accès à Resend ni aux
+réglages d'Authentication). Restent : renvoi de l'ancienne adresse rendu définitif (308) après une semaine sans
+incident ; retrait de `https://www.gerimmo.app/**` des adresses de retour de Supabase après un mois.
+
+## [2026-12-09] dev | Loyers du mois : un seul calcul de l'état des loyers par bail, quel que soit le plan
+
+Demande du dirigeant : « Corrige le test instable des loyers du mois ». Le 08/12, la CI de la PR #427 (première
+tentative) a compté 14 calculs de `etat_loyers_bail` au lieu d'un dans
+`tests/quittancement-mois-baux-termines-base.test.ts` ; c'est le deuxième échec de ce genre (30/11 : 13 calculs). Cause :
+dans `quittancement_mois`, le calcul de l'état des loyers était joint aux logements, aux personnes et aux quittances
+dans la même requête ; selon l'ordre de jointure choisi par PostgreSQL (et un plan gardé pour toute la session), il
+pouvait être refait pour chaque ligne d'une autre table. Ordre exact non reproduit sur PostgreSQL 18.7 (640 états de
+statistiques, 1 024 combinaisons de réglages, dix bases neuves). Correction : migration `20261209100000`, une seconde
+étape à part (`termes_du_mois`, matérialisée) qui ne lit que les baux retenus, puis la jointure avec le reste ; les
+lignes rendues sont identiques (comparées colonne par colonne sur vingt-quatre mois). Retour arrière
+`20261209100000_quittancement_mois_calcul_unique.retour.sql`, test `tests/quittancement-mois-calcul-unique-base.test.ts`.
+Aucune donnée touchée ; non appliquée en production.
+
+## [2026-12-10] deploy | Loyers du mois : migration 20261209100000 appliquée en production
+
+Demande du dirigeant : « Fusionne et publie » (09/12), puis « C'est approuvé » (simulation) et « C'est validé »
+(application). PR #428 fusionnée le 09/12. Sauvegardes : 48229155579 (09/12) et 48522389874 (10/12, 11 h 18) réussies
+mais dépassées (plus de 90 minutes) avant l'application ; 48550545837 (10/12, 14 h 00) retenue. Simulation 48229999508 :
+réussie (transaction annulée). Application 48551642701 sur la révision 7d9ba5fd, CI verte : réussie à 14 h 26 (heure de
+Paris). Vérification en lecture seule : version `20261209100000` enregistrée ; `quittancement_mois` passe par
+`termes_du_mois` ; droit d'exécution retiré aux visiteurs non connectés, gardé pour les comptes connectés et le service ;
+`/api/sante` répond `ok`. Pas de nouvelle version de l'application : la PR #428 ne changeait que la base.
+
+## [2026-12-10] audit | Audit complet de Thira et lot 1 des corrections (textes)
+
+Demande du dirigeant : « C'est approuvé. Fais un audit complet de Thira, toute les pages, toutes les sessions, toutes
+les fonctionnalités ! … Et aide moi à améliorer sans créer de nouvelle fonctionnalité pour l'instant ». Le rapport est
+remis en document privé, hors du dépôt (règle du 03/12) ; seuls les numéros de constats sont cités ici. Lot 1 (textes
+seulement, sans migration) : PR #430. Laissés de côté par prudence : conditions générales et conditions artisans, page
+confidentialité, logo de l'en-tête public, textes écrits par les fonctions de la base (une migration plus tard ;
+l'affichage est déjà corrigé pour le suivi d'assistance et les alertes), journaux de la console (trace d'audit).
+Lot 2 (écrans et navigation) en préparation sur une branche à part.
+
+## [2026-12-10] deploy | Audit de Thira : lots 1 et 2 publiés, recette n° 78
+
+Accords du dirigeant, mot pour mot dans `DECISIONS-2026-11-24.md` : « Fusionne » (PR #430), « Publié » puis « Publie le
+paquet 1 (Recommandé) », « Fusionne » (PR #431), « Publié », « Publié » et « Approuvé ». Publications contrôlées n° 44
+(`7d435f33`, lot 1 : textes) et n° 45 (`fa92ff6d`, lot 2 : écrans et navigation), toutes deux `publiee_verifiee` ;
+`/api/sante` sert `fa92ff6`. Recette n° 78 : 68 parcours sur 69, purge vérifiée. L'échec vient du test du propriétaire,
+qui cliquait sur le volet « Les étapes de ma première location » pour l'ouvrir alors que le lot 2 l'ouvre d'office
+(ESP-04) : le clic le refermait. Test corrigé sur une branche à part ; recette à relancer après la fusion.
+
+## [2026-12-10] ci | Tests en base à J+60 : le contrôle quotidien tourne enfin
+
+Demande du dirigeant : « Oui » (réparer le contrôle quotidien). Le contrôle « Tests en base à J+60 », créé le 04/12
+(PR #411), échouait à chaque passage avant le moindre test : le PostgreSQL fictif, lancé sous l'utilisateur du runner,
+voulait poser son socket local dans `/var/run/postgresql`, réservé à l'utilisateur postgres (« could not create lock
+file … Permission denied »). Cause reproduite ici, puis corrigée : socket dans le dossier temporaire du runner (`-k`),
+journal du serveur affiché si le démarrage échoue. Passage d'essai sur la branche (exécution 48635437348) : réussi,
+18 416 tests passés à J+60. Avant cela, PR #432 fusionnée (« Fusionne ») et recette n° 79 : 69 parcours sur 69.
+
+## [2026-12-10] fix | Audit de Thira : lot 3a, règles et garde-fous (code seul)
+
+Branche `claude/thira-audit-regles`. Corrections sans nouvelle fonctionnalité ni migration : alerte « attestation
+d'assurance absente » dans « À faire » ; congé daté dans le futur refusé ; agenda avec le terme du bail et la date limite
+du congé du bailleur, échéances visibles par l'agence et l'agent ; avertissements à la clôture d'un incident ; règlement
+possible après un décompte de sortie négatif, plafonné à ce qui reste dû ; tâches planifiées (rappels retenus non
+comptés en échec, aucun geste payant pendant le lancement, tâche des factures suivie dans Santé) ; adresse par défaut
+www.thirahome.fr dans les scripts ; nouvel essai navigateur congé puis clôture. Appel du loyer dès l'activation écarté
+(il empêcherait de corriger un bail tout juste activé), soumis au dirigeant. Les constats qui demandent une migration
+viendront dans un lot 3b.
+
+## [2026-12-11] deploy | Lot 3a de l'audit et Comptabilité publiés, recette n° 80
+
+Accords du dirigeant, mot pour mot dans `DECISIONS-2026-11-24.md` : « Par la suite, fusionne et publie » (PR #435),
+« Oui » (publier la Comptabilité avec le lot 3a), « Prêt », « C'est approuvé » (base), « C'est approuvé » (publication).
+La PR #434 (Comptabilité, onze migrations), fusionnée dans `main` par une autre session, était en conflit avec la
+PR #435 : conflit résolu, PR #435 fusionnée (`main` `4584f422`). Circuit des migrations : simulation n° 207 réussie,
+sauvegarde n° 166, application n° 208 (`COMMIT`, onze versions vérifiées en base). Publication contrôlée n° 46
+`publiee_verifiee` ; `/api/sante` sert `4584f42`. Recette n° 80 : 69 parcours sur 69, nettoyage compris.
+
+## [2026-12-11] ci | Tests en base à J+60 : premier passage planifié, un essai de date corrigé
+
+Le passage planifié n° 9 (lancé par GitHub avec 16 h de retard) a tourné jusqu'au bout : 18 548 essais réussis, un
+seul échec, dans l'essai lui-même. L'alerte J-30 de conservation attendait « aujourd'hui + 20 jours » ; l'échéance
+réelle, « fin du bail + 36 mois », diffère autour d'un 29 février (09/02/2027 → fin le 29/02/2024 → échéance le
+28/02/2027). Essai corrigé dans le même ordre de calcul que sa mise en place (PR #436, « Fusionne la 436 ») ; passage
+n° 10 sur la branche réussi. `main` `fbb32c67`.
+
 ## [2026-12-06] maintenance | PR #413 fusionnée : audit des écrans, étapes 2 et 3 (`e607e493`)
 - Ordre du dirigeant : « Fusionne et fais le nécessaire jusqu'à publication », après le « bon pour fusion » de Codex
   sur la tête `6f482569` (point P-13 du loyer à terme échu vérifié par lui).
@@ -9386,3 +9718,22 @@ Mot pour mot dans `DECISIONS-2026-11-24.md`.
   l'historique : `git show e607e493:audit-ecrans/synthese.md`, section « Liste unique par priorité ».
 - Banc local de Claude démonté : base `gerimmo_ci_audit_ecrans_api`, scripts d'essai, captures et copies de la base
   dans le dossier de travail de la session.
+
+## [2026-12-14] maintenance | Tri des 54 propositions ouvertes : 39 fermées, 15 gardées
+
+- Ordres du dirigeant : « Garde cette liste et tri les 54 propositions », puis « Fais » (registre
+  `DECISIONS-2026-11-24.md`).
+- Méthode : chaque tête récupérée ; fichiers ajoutés comparés à `main` ; lignes ajoutées recherchées dans la version
+  de `main` du même fichier, depuis l'ancêtre commun pour les PR empilées ; descriptions et diffs lus pour les cas
+  moins nets.
+- Fermées sans fusion (39) : la série de mi-novembre (36), déjà intégrée, parfois réécrite depuis ; #245 (Node 24,
+  d'octobre) ; #423 (remplacée par #424) ; #412 (audit des écrans de Codex). Branche de #412 non supprimée : accès
+  refusé à Claude, à faire par le dirigeant.
+- Gardées (4) : #414 (ce ménage), #339 (console, « Vérifier et renvoyer l'invitation »), #366 (isolement des clés de
+  la base, séance à faire avec le dirigeant), #340 (surveillance par un prestataire extérieur, décision du dirigeant).
+- Mises à jour d'outils (11) gardées : six corrigent une faille signalée (postal-mime, fast-uri, @hono/node-server,
+  hono, cross-spawn, minimatch et voisins) ; à regrouper en une PR testée, Stripe 23 à part.
+- Reste public : `AUDIT.md` et `audit-palier-1/` (audit du 22/11, écarts juridiques), cités par plusieurs pages ;
+  retrait à décider.
+- PR #414 remise à jour sur `main` `da4b8421` : conflits des deux registres seuls, entrées du 06/12 ajoutées en fin de
+  journal sans rien retirer.

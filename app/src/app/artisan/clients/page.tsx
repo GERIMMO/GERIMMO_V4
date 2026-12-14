@@ -5,13 +5,14 @@ import {exclusionLue} from "@/lib/artisan-prive-exclusion";
 import {Carte,EnteteSousPage,CLASSE_BOUTON_SECONDAIRE_EN_LIGNE,CLASSE_CHAMP,CLASSE_LIBELLE,TitreSection,Vide} from "../ui";
 import {FormulairePrive} from "./formulaire";
 import {Champ,Texte,NavigationPrivee,LectureSeule,LectureImpossiblePrivee,CLASSE_DETAIL,CLASSE_LIEN_LISTE,CLASSE_RANG} from "./elements";
+import { MARQUE } from "@/lib/marque";
 export const metadata={title:"Clients externes"};
 export default async function Page({searchParams}:{searchParams:Promise<{q?:string}>}){
  await verifierAccesArtisan();const {data,erreur}=await chargerActivitePrivee();if(!data)return <LectureImpossiblePrivee titre="Mes clients externes">{erreur}</LectureImpossiblePrivee>;
  const {q=""}=await searchParams;const exclusion=exclusionLue(data.activation.exclusion);const active=activationModuleArtisan("clients")&&data.activation.clients&&!exclusion;
  const trouves=data.clients.filter(c=>`${c.nom} ${c.email} ${c.adresse}`.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
  return <div className="space-y-6">
-  <EnteteSousPage rubrique="personnes" titre="Mes clients externes" mention="Vos clients propres, sans compte Gerimmo. Ce carnet et ses documents restent privés."/>
+  <EnteteSousPage rubrique="personnes" titre="Mes clients externes" mention={`Vos clients propres, sans compte ${MARQUE.nom}. Ce carnet et ses documents restent privés.`}/>
   <NavigationPrivee enCours="/artisan/clients"/>
   <LectureSeule active={active} exclusion={exclusion}/>
   <Carte>

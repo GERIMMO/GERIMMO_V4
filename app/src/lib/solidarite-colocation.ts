@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 /**
  * Petites reprises du lot T2 (T2R-1) — ce que les écrans disent de la solidarité après le départ d'un locataire.
  *
@@ -18,7 +19,7 @@ export const OPTION_SANS_REMPLACANT = "Personne — solidarité 6 mois au plus (
 
 /** Sous le formulaire d'enregistrement d'un départ. */
 export const AIDE_DEPART_COLOCATAIRE =
-  `En colocation, le colocataire reste tenu solidairement, et son garant engagé, jusqu’à six mois au plus après la date d’effet de son congé — sauf si un nouveau colocataire, figurant au bail, le remplace (art. 8-1 de la loi du 6 juillet 1989). ${RESERVE_EPOUX_PACS} Gerimmo ne connaît pas la situation de famille des locataires : la date de fin de solidarité qu’il enregistre est celle de la colocation.`;
+  `En colocation, le colocataire reste tenu solidairement, et son garant engagé, jusqu’à six mois au plus après la date d’effet de son congé — sauf si un nouveau colocataire, figurant au bail, le remplace (art. 8-1 de la loi du 6 juillet 1989). ${RESERVE_EPOUX_PACS} ${MARQUE.nom} ne connaît pas la situation de famille des locataires : la date de fin de solidarité qu’il enregistre est celle de la colocation.`;
 
 /** Refus de retirer une personne d'un bail signé. */
 export const REFUS_RETRAIT_BAIL_SIGNE =
@@ -38,7 +39,7 @@ export const LIBELLE_CASE_EPOUX_PACS =
   "Les deux locataires sont mariés l’un à l’autre, ou liés l’un à l’autre par un PACS, à la signature du bail (location consentie à eux seuls)";
 
 export const AIDE_CASE_EPOUX_PACS =
-  "Article 8-1 de la loi du 6 juillet 1989 : une location consentie exclusivement à des époux ou à des partenaires liés par un PACS au moment de la conclusion initiale du contrat n’est pas une colocation. Case cochée : le bail le dit, et la règle de la colocation sur la fin de la solidarité (au plus tard six mois après le congé de l’un d’eux) n’est ni imprimée ni appliquée par Gerimmo, qui n’enregistre aucune date de fin de solidarité au départ de l’un d’eux. Case non cochée : règle de la colocation.";
+  `Article 8-1 de la loi du 6 juillet 1989 : une location consentie exclusivement à des époux ou à des partenaires liés par un PACS au moment de la conclusion initiale du contrat n’est pas une colocation. Case cochée : le bail le dit, et la règle de la colocation sur la fin de la solidarité (au plus tard six mois après le congé de l’un d’eux) n’est ni imprimée ni appliquée par ${MARQUE.nom}, qui n’enregistre aucune date de fin de solidarité au départ de l’un d’eux. Case non cochée : règle de la colocation.`;
 
 /** Refus : la case ne vaut que pour un bail consenti à deux personnes. */
 export const refusCaseEpouxPacsNombre = (nombre: number) =>
@@ -49,11 +50,11 @@ export const OPTION_SANS_REMPLACANT_EPOUX_PACS = "Personne — aucune fin de sol
 
 /** Sous le formulaire d'enregistrement d'un départ, case cochée. */
 export const AIDE_DEPART_EPOUX_PACS =
-  "Bail consenti à des époux ou à des partenaires liés par un PACS : ce n’est pas une colocation au sens de l’art. 8-1 de la loi du 6 juillet 1989, et sa règle de fin de la solidarité (au remplacement, ou au plus tard six mois après le congé) ne s’applique pas. Gerimmo n’enregistre donc aucune date de fin de solidarité : le locataire qui part et son garant restent destinataires des appels de loyer et des relances tant que le bail court.";
+  `Bail consenti à des époux ou à des partenaires liés par un PACS : ce n’est pas une colocation au sens de l’art. 8-1 de la loi du 6 juillet 1989, et sa règle de fin de la solidarité (au remplacement, ou au plus tard six mois après le congé) ne s’applique pas. ${MARQUE.nom} n’enregistre donc aucune date de fin de solidarité : le locataire qui part et son garant restent destinataires des appels de loyer et des relances tant que le bail court.`;
 
 /** Refus de retirer une personne d'un bail signé, case cochée. */
 export const REFUS_RETRAIT_BAIL_SIGNE_EPOUX_PACS =
-  "Le bail est signé : la personne ne se retire plus. Enregistrez le départ du locataire. Bail consenti à des époux ou à des partenaires liés par un PACS : la règle de fin de la solidarité de la colocation (art. 8-1 de la loi du 6 juillet 1989) ne s’applique pas ; Gerimmo n’enregistre pas de date de fin.";
+  `Le bail est signé : la personne ne se retire plus. Enregistrez le départ du locataire. Bail consenti à des époux ou à des partenaires liés par un PACS : la règle de fin de la solidarité de la colocation (art. 8-1 de la loi du 6 juillet 1989) ne s’applique pas ; ${MARQUE.nom} n’enregistre pas de date de fin.`;
 
 /** Départ enregistré, case cochée (la base ne rend pas de date). */
 export const SUCCES_DEPART_EPOUX_PACS =
@@ -66,7 +67,7 @@ export const SUCCES_DEPART_EPOUX_PACS =
  * n'est pas préparé (question laissée au juriste : quelle forme pour le remplacement de l'un des époux ou partenaires ?).
  */
 export const REFUS_AVENANT_REMPLACEMENT_EPOUX_PACS =
-  "Ce bail a été consenti à deux époux ou partenaires de PACS (case cochée à sa préparation) : la règle de la colocation sur la fin de la solidarité du sortant (art. 8-1 de la loi du 6 juillet 1989), que cet avenant reprend, ne s’applique pas à ce bail. Gerimmo ne prépare donc pas cet avenant : le remplacement de l’un des locataires est à voir avec un professionnel du droit.";
+  `Ce bail a été consenti à deux époux ou partenaires de PACS (case cochée à sa préparation) : la règle de la colocation sur la fin de la solidarité du sortant (art. 8-1 de la loi du 6 juillet 1989), que cet avenant reprend, ne s’applique pas à ce bail. ${MARQUE.nom} ne prépare donc pas cet avenant : le remplacement de l’un des locataires est à voir avec un professionnel du droit.`;
 
 /** Ligne d'un colocataire parti, case cochée, sans date de fin. */
 export const SOLIDAIRE_SANS_FIN_EPOUX_PACS = "aucune fin de solidarité enregistrée (époux ou pacsés)";
@@ -75,7 +76,7 @@ export const SOLIDAIRE_SANS_FIN_EPOUX_PACS = "aucune fin de solidarité enregist
 export const AIDE_GARANTS_COLOCATION =
   "Garant nominatif (couvre un colocataire) ; avec clause de solidarité, il peut être appelé au-delà de sa part. Engagement plafonné à 6 mois après le départ du colocataire couvert (loi ALUR).";
 export const AIDE_GARANTS_EPOUX_PACS =
-  "Garant nominatif (couvre l’un des locataires) ; avec clause de solidarité, il peut être appelé au-delà de sa part. Bail consenti à des époux ou à des partenaires liés par un PACS : pour le garant de l’un d’eux, la limite de six mois de la colocation ne s’applique pas à son engagement, et Gerimmo n’enregistre pas de date de fin. Pour le garant d’une personne ajoutée au bail après sa signature, Gerimmo applique la règle de la colocation.";
+  `Garant nominatif (couvre l’un des locataires) ; avec clause de solidarité, il peut être appelé au-delà de sa part. Bail consenti à des époux ou à des partenaires liés par un PACS : pour le garant de l’un d’eux, la limite de six mois de la colocation ne s’applique pas à son engagement, et ${MARQUE.nom} n’enregistre pas de date de fin. Pour le garant d’une personne ajoutée au bail après sa signature, ${MARQUE.nom} applique la règle de la colocation.`;
 
 /*
  * Relecture de la fusion du 25/11/2026 (A-01, migration 20261125153000) : la case ne vaut que pour les deux personnes
@@ -86,7 +87,7 @@ export const AIDE_GARANTS_EPOUX_PACS =
 
 /** Au-dessus de l'ajout d'un colocataire, bail signé coché. */
 export const AVERTISSEMENT_AJOUT_EPOUX_PACS =
-  "Bail consenti à deux époux ou partenaires liés par un PACS : une personne ajoutée maintenant n’était pas au bail à sa signature. À son départ, Gerimmo lui applique, ainsi qu’à son garant, la règle de la colocation (art. 8-1 de la loi du 6 juillet 1989) : fin de la solidarité au remplacement, ou au plus tard six mois après son congé.";
+  `Bail consenti à deux époux ou partenaires liés par un PACS : une personne ajoutée maintenant n’était pas au bail à sa signature. À son départ, ${MARQUE.nom} lui applique, ainsi qu’à son garant, la règle de la colocation (art. 8-1 de la loi du 6 juillet 1989) : fin de la solidarité au remplacement, ou au plus tard six mois après son congé.`;
 
 /** Colocataire ajouté à un bail signé coché. */
 export const SUCCES_AJOUT_EPOUX_PACS =

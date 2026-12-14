@@ -22,7 +22,8 @@ import { dateLimiteRevision, derniereDateAnniversaire } from "@/lib/baux";
 //     ERP au bien — même critère que lot_blocages_location côté SQL) ;
 //   - pièces de la GED expirées (documents_a_renouveler) ;
 //   - révision annuelle du loyer possible, à la date anniversaire d'un bail qui la prévoit (audit palier 1, P1-13),
-//     puis, si elle n'est toujours pas demandée, dans les trente jours qui précèdent sa date limite (décision Q23).
+//     puis, si elle n'est toujours pas demandée, dans les trente jours qui précèdent sa date limite (décision Q23) ;
+//   - attestation d'assurance habitation absente sur un bail en cours ou en préavis (audit Thira du 10/12, ADM-05).
 // Calcul à la volée, sans nouvelle table ni tâche asynchrone.
 
 /**
@@ -64,6 +65,8 @@ type BailSuivi = {
   loyers_suivis_depuis?: string | null;
   /** Audit palier 1, P1-13 : l'entrée et la clause de révision, pour rappeler la révision annuelle à sa date. */
   date_debut?: string | null;
+  /** Audit Thira du 10/12 (ADM-05) : le locataire principal, dont l'attestation d'assurance est cherchée. */
+  locataire_principal?: string | null;
   date_fin?: string | null;
   revision_irl?: boolean | null;
   lot: UnOuPlusieurs<{
@@ -91,7 +94,7 @@ function centimesFiables(brut: unknown, zeroPermis: boolean): number | null {
 
 export type LectureActionsAttendues = {
   actions: ActionAttendue[];
-  erreurs: { baux: boolean; edls: boolean; appels: boolean; encaissements: boolean; diagnostics: boolean; pieces: boolean; revisions: boolean };
+  erreurs: { baux: boolean; edls: boolean; appels: boolean; encaissements: boolean; diagnostics: boolean; pieces: boolean; revisions: boolean; assurances: boolean };
 };
 type OptionsActionsAttendues = {
   bailId?: string;
@@ -133,7 +136,7 @@ export async function lireActionsAttendues(
 
   const { data: bauxBruts, error: erreurBaux } = await lectureCompleteSecurisee<BailSuivi>((debut, fin) => {
     let requeteBaux = supabase.from("baux").select(
-      "id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, lot:lots(id, nom, bien_id, bien:biens!lots_bien_id_fkey(id, nom, type, annee_construction))", { count: "exact" },
+      "id, etat, lot_id, chambre_id, loyers_suivis_depuis, date_debut, date_fin, revision_irl, locataire_principal, lot:lots(id, nom, bien_id, bien:biens!lots_bien_id_fkey(id, nom, type, annee_construction))", { count: "exact" },
     ).eq("organization_id", orgId).in("etat", ["actif", "preavis", "termine"]);
     if (bailId) requeteBaux = requeteBaux.eq("id", bailId);
     return requeteBaux.order("id").range(debut, fin);
@@ -159,6 +162,12 @@ export async function lireActionsAttendues(
     if (premierRappel || secondRappel) echeanceRevision.set(b.id, { echeance, limite, premierRappel, secondRappel });
   }
   const chambreIds = [...new Set(baux.flatMap((b) => b.chambre_id ? [b.chambre_id] : []))];
+  // Assurance habitation du locataire (audit Thira du 10/12, ADM-05) : l'alerte planifiée ne suivait que l'échéance d'une
+  // attestation déposée ; un bail en cours SANS attestation ne se signalait nulle part. L'attestation compte quand elle
+  // est rattachée au locataire principal ou à un colocataire encore présent — là où l'activation du bail la range
+  // (20261027100300), où le locataire la dépose et où l'alerte d'échéance la lit. Un bail sans locataire principal
+  // connu n'est pas jugé.
+  const bauxAssurance = baux.filter((b) => (b.etat === "actif" || b.etat === "preavis") && Boolean(b.locataire_principal));
 
   const vide = { data: [] as never[], error: false };
   // Le décompte finalisé porte déjà le solde de départ. Ne relire ni ses échéances ni ses règlements historiques.
@@ -178,6 +187,25 @@ export async function lireActionsAttendues(
     ]);
     return { appels, encaissements, erreurDecompte, bauxAuDecompte };
   });
+  const lectureAssurances = lirePourLesBaux<{ id: string; bail_id: string; person_id: string }>(bauxAssurance.map((b) => b.id), (ids, debut, fin) => supabase
+    .from("bail_personnes").select("id,bail_id,person_id", { count: "exact" })
+    .eq("organization_id", orgId).eq("role", "colocataire").is("date_depart", null)
+    .in("bail_id", ids).order("id").range(debut, fin)).then(async ({ data: colocataires, error: erreurColocataires }) => {
+    if (erreurColocataires || !colocataires) return { assures: null as Set<string> | null };
+    const personnesParBail = new Map(bauxAssurance.map((b) => [b.id, new Set([b.locataire_principal!])]));
+    for (const c of colocataires) personnesParBail.get(c.bail_id)?.add(c.person_id);
+    const personnes = [...new Set([...personnesParBail.values()].flatMap((ensemble) => [...ensemble]))];
+    const { data: liens, error: erreurLiens } = await lirePourLesBaux<{ id: string; entite_id: string; document: UnOuPlusieurs<{ type: string; purged_at: string | null }> | null }>(personnes, (ids, debut, fin) => supabase
+      .from("document_liens").select("id,entite_id,document:documents(type,purged_at)", { count: "exact" })
+      .eq("organization_id", orgId).eq("entite", "personne")
+      .in("entite_id", ids).order("id").range(debut, fin));
+    if (erreurLiens || !liens) return { assures: null };
+    const personnesAssurees = new Set(liens.flatMap((l) => {
+      const document = premier(l.document);
+      return document && document.type === "attestation_assurance" && !document.purged_at ? [l.entite_id] : [];
+    }));
+    return { assures: new Set([...personnesParBail].flatMap(([id, ensemble]) => [...ensemble].some((p) => personnesAssurees.has(p)) ? [id] : [])) };
+  });
   const [
     { data: edlsSignes, error: erreurEdls },
     { appels: { data: appels, error: erreurAppels }, encaissements: { data: encaissements, error: erreurEncaissements }, erreurDecompte, bauxAuDecompte },
@@ -185,6 +213,7 @@ export async function lireActionsAttendues(
     { data: piecesARenouveler, error: erreurPieces },
     { data: chambres },
     { data: revisionsLues, error: erreurRevisions },
+    { assures: bauxAssures },
   ] = await Promise.all([
     lirePourLesBaux<{ id: string; bail_id: string }>(bauxEnCoursIds, (ids, debut, fin) => supabase
           .from("etats_des_lieux")
@@ -221,6 +250,7 @@ export async function lireActionsAttendues(
       .from("revisions_loyer").select("id,bail_id,date_effet", { count: "exact" })
       .eq("organization_id", orgId)
       .in("bail_id", ids).order("id").range(debut, fin)),
+    lectureAssurances,
   ]);
 
   const erreurs: LectureActionsAttendues["erreurs"] = {
@@ -231,6 +261,7 @@ export async function lireActionsAttendues(
     diagnostics: Boolean(erreurDiagnostics) || !Array.isArray(diagnostics),
     pieces: Boolean(erreurPieces) || !Array.isArray(piecesARenouveler),
     revisions: Boolean(erreurRevisions) || !Array.isArray(revisionsLues),
+    assurances: !bauxAssures,
   };
 
   // Un montant illisible écarte le bail concerné et laisse les autres dettes vérifiables.
@@ -287,6 +318,7 @@ export async function lireActionsAttendues(
   const edls: ActionAttendue[] = [];
   const diags: ActionAttendue[] = [];
   const revisionsPossibles: ActionAttendue[] = [];
+  const assurances: ActionAttendue[] = [];
   // Un bail déjà révisé depuis sa dernière date anniversaire n'a plus rien à rappeler cette année.
   const derniereRevisionParBail = new Map<string, string>();
   for (const r of (revisionsLues ?? []) as { bail_id: string; date_effet: string }[]) {
@@ -376,6 +408,18 @@ export async function lireActionsAttendues(
       }
     }
 
+    // Assurance habitation (ADM-05) : obligatoire pour le locataire pendant tout le bail (loi du 6 juillet 1989, art. 7 g).
+    // Une lecture en échec ne fabrique pas d'absence.
+    if (bauxAssures && bail.locataire_principal && (bail.etat === "actif" || bail.etat === "preavis") && !bauxAssures.has(bail.id)) {
+      assurances.push({
+        cle: `assurance-${bail.id}`,
+        titre: `Attestation d’assurance du locataire absente${surLeBail}`,
+        detail: "Aucune attestation n’est classée pour le locataire : à lui demander, puis à classer sur sa fiche",
+        href: `${base}/personnes/${bail.locataire_principal}#pieces`,
+        critique: false,
+      });
+    }
+
     // État des lieux d'entrée : référence pour la comparaison à la sortie.
     // Décision 3A du 22/11/2026 : pas pour un bail repris en cours (date de bascule renseignée) — l'entrée a eu lieu
     // avant Gerimmo, et la base ne pose plus l'alerte correspondante à l'activation (20261122090000).
@@ -462,8 +506,8 @@ export async function lireActionsAttendues(
     !action.bailClotureId || (!plansIllisibles && !plans?.enCours.has(action.bailClotureId)));
 
   // Les impayés d'abord (argent en jeu), puis ce qui fragilise le bail, puis
-  // la conformité, la révision annuelle à ne pas laisser passer, et l'intendance documentaire.
-  return { actions: [...impayesATraiter, ...edls, ...diags, ...revisionsPossibles, ...pieces], erreurs };
+  // la conformité (dont l'assurance du locataire), la révision annuelle à ne pas laisser passer, et l'intendance documentaire.
+  return { actions: [...impayesATraiter, ...edls, ...diags, ...assurances, ...revisionsPossibles, ...pieces], erreurs };
 }
 
 // Une alerte ouverte peut porter la même nouvelle qu'un item calculé : on ne

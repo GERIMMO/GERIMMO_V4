@@ -134,7 +134,7 @@ describe("R02-A1, R13-A3 — les cinq premiers alinéas de l'article 15 II", () 
     expect(ALINEAS_ARTICLE_15_II[3]).toContain("le notaire doit, lorsque le bailleur n'y a pas préalablement procédé, notifier au locataire ces conditions et prix à peine de nullité de la vente.");
     expect(ALINEAS_ARTICLE_15_II[4]).toMatch(/l'acceptation de l'offre de vente est nulle de plein droit\.$/);
     // Rien de la mise en page du recueil (pied de page, retour à la ligne) ni de l'alinéa suivant n'est resté dans le texte.
-    for (const alinea of ALINEAS_ARTICLE_15_II) expect(alinea).not.toMatch(/GERIMMO|RECUEIL|\n|  |Les termes des cinq alinéas/);
+    for (const alinea of ALINEAS_ARTICLE_15_II) expect(alinea).not.toMatch(/THIRA|RECUEIL|\n|  |Les termes des cinq alinéas/);
   });
 
   it("un texte retouché, coupé ou incomplet n'est plus « intact »", () => {
@@ -193,7 +193,7 @@ describe("la lettre de congé du bailleur", () => {
     try {
       const { resultat } = await brut(VENTE);
       expect(resultat).toEqual({
-        erreur: "Le congé pour vendre un logement loué nu doit reproduire les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989. Le texte enregistré dans Gerimmo n’est pas intact : la lettre n’est pas produite. Signalez-le depuis Aide et retours.",
+        erreur: "Le congé pour vendre un logement loué nu doit reproduire les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989. Le texte enregistré dans Thira n’est pas intact : la lettre n’est pas produite. Signalez-le depuis Aide et retours.",
       });
       // Les autres congés ne reproduisent pas ce texte : ils restent possibles.
       expect("document" in (await brut(REPRISE)).resultat).toBe(true);
@@ -294,7 +294,7 @@ describe("la lettre de congé du bailleur", () => {
     expect("document" in (await brut({ motif: "vente" }, bail((c) => { c.bail.type = "meuble"; }))).resultat).toBe(true);
   });
 
-  it("R13-A7 — les exemples de la notice : Gerimmo compare le terme visé à la date d'acquisition et refuse dans le doute", async () => {
+  it("R13-A7 — les exemples de la notice : Thira compare le terme visé à la date d'acquisition et refuse dans le doute", async () => {
     // Point 2-2-2 : acquis le 1er mars 2015, bail à échéance le 31 mai 2017 → pas de congé pour vendre à ce terme ;
     // au terme de la première reconduction (31 mai 2020), oui.
     expect(refusLogementAcheteOccupe("vente", "2015-03-01", "2017-05-31")).toMatch(/ne peut être donné qu’au terme de la première reconduction tacite ou du premier renouvellement/);
@@ -378,7 +378,7 @@ describe("R02-A4 — l'écran dit de joindre la notice soi-même, et où la trou
     const rendre = (meuble: boolean) => renderToStaticMarkup(createElement(GenererCongeBailleur, { orgId: "org", bailId: "b1", cheminRetour: "/x", meuble, terme: "2029-08-31" }));
     const rappel = /<p[^>]*data-conge-notice-a-joindre[^>]*>([\s\S]*?)<\/p>/.exec(rendre(false))?.[1] ?? "";
     expect(texteDe(rappel)).toContain("Notice à joindre vous-même.");
-    expect(texteDe(rappel)).toContain("Gerimmo ne l'imprime pas : joignez-la vous-même.");
+    expect(texteDe(rappel)).toContain("Thira ne l'imprime pas : joignez-la vous-même.");
     expect(rendre(true)).not.toContain("data-conge-notice-a-joindre");
   });
 

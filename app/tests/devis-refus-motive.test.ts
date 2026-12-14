@@ -6,6 +6,7 @@
  * Appels réels sous RLS, scénarios indépendants (point de reprise par cas), transaction finale annulée.
  */
 import { verifierBaseDeTest } from "./garde-base";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { config } from "dotenv";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -354,6 +355,7 @@ describe.skipIf(!DB_URL)("Refus motivé d'un devis (D18, livraison 1)", () => {
     const { s1 } = await consulter();
     const devis = await deposer(cptArtisan, s1);
     await enTantQuePostgres();
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     // L'essai se termine hier (le statut d'une organisation n'est modifiable que par le super-administrateur ou une tâche système).
     await db.query(`select public.tache_systeme()`);
     await db.query(`update public.organizations set essai_fin = current_date - 1 where id = $1`, [org]);

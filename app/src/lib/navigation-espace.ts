@@ -12,7 +12,9 @@
 //    et la fenêtre du lot y répond. La comptabilité reste hors de son menu
 //    principal : ses écritures et ses rapports de gestion sont sous « Plus »
 //    (24/09) — son tableau de bord et son fil d'activité l'y envoient pour
-//    « Valider » un rapport de gestion, et la validation n'existe que là ;
+//    « Valider » un rapport de gestion, et la validation n'existe que là.
+//    Documents entre dans son « Plus » (décision du dirigeant, 10/12) : la page
+//    s'ouvrait déjà à l'agent, limitée à son portefeuille, mais seulement par URL ;
 //  · « Mon abonnement » et « Administration » n'apparaissent qu'au responsable ;
 //  · le propriétaire direct garde son vocabulaire (« Mes lots », « Locataires &
 //    garants ») et sa FAQ.
@@ -161,6 +163,10 @@ export function navigationEspace({
         // gestion), et la validation des rapports n'existe que sur cet écran :
         // le lien devait exister quelque part dans le menu.
         { href: `${base}/comptabilite`, libelle: "Écritures & rapports", icone: "livre" },
+        // Décision du dirigeant (10/12) : « Ajoute documents à l'agent ». La
+        // page lui était déjà ouverte, restreinte à son portefeuille (RLS et
+        // lotsDuPortefeuille) ; elle n'était atteignable que par URL.
+        documents,
         { href: `${base}/profil`, libelle: "Profil de l'agence", icone: "cles" },
       ],
       barreBasse: [tableauDeBord, portefeuille, incidents, alertes],

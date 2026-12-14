@@ -31,7 +31,7 @@ import { attendreRelais, DelaiRelaisDepasse } from "./delai-relais";
 import { createHash } from "node:crypto";
 import { DELAI_MAX_FOURNISSEUR_MS, envoyerEmail } from "./email";
 import { porteurDuSecret } from "./tache";
-import { adresseDuSite } from "./site";
+import { adresseDuSite, ORIGINE_DEFINITIVE_SITE } from "./site";
 import { adressesRelaisDuServeur } from "./relais-alerte-reglage";
 import type { AdressesRelais } from "./relais-alerte";
 import { htmlUrgencesRelais, PLAFOND_URGENCES_PAR_HEURE, sujetUrgencesRelais, type UrgenceEnvoi } from "./relais-urgences";
@@ -91,7 +91,7 @@ export async function envoyerUrgencesRelais(options: {
     const { db } = options;
     if (!db) return { arret: "indisponible", envois };
     const envoyer = options.envoyer ?? envoyerEmail;
-    const site = (options.site !== undefined ? options.site : adresseDuSite()) ?? "https://www.gerimmo.app";
+    const site = (options.site !== undefined ? options.site : adresseDuSite()) ?? ORIGINE_DEFINITIVE_SITE;
 
     const horloge = options.horloge ?? Date.now;
     for (let tour = 0; tour < TOURS_MAX; tour++) {

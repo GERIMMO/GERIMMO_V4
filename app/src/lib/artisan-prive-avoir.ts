@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // Décision D24-C du dirigeant (14/10/2026, fiches ARC-07 et ARC-04), à livrer avant toute activation du module
 // « clients externes » (il reste désactivé en production) : une facture externe déposée avec une erreur s'annule par
 // une action MOTIVÉE qui émet un AVOIR NUMÉROTÉ du même montant ; une nouvelle facture peut ensuite être déposée sur le
@@ -36,14 +37,14 @@ export const MESSAGE_REGLEMENT_FACTURE_ANNULEE =
  * de l'expert-comptable que la décision D24 demande avant d'activer le module : non tranché, rien n'est promis ici.
  */
 export const MESSAGE_AVOIR_SANS_PIECE =
-  "Cet avoir n’existe que dans votre registre Gerimmo et dans son export : Gerimmo ne produit pas de document d’avoir à remettre à votre client et ne lui envoie rien.";
+  `Cet avoir n’existe que dans votre registre ${MARQUE.nom} et dans son export : ${MARQUE.nom} ne produit pas de document d’avoir à remettre à votre client et ne lui envoie rien.`;
 
 /** Le bouton du second temps : l'avoir est enregistré dans le registre, il n'est pas « émis » vers le client. */
 export const LIBELLE_CONFIRMER_ANNULATION = "Confirmer l’annulation et enregistrer l’avoir";
 
 /** Ce que l'artisan lit avant de confirmer : ce qui sera enregistré, ce qui reste, ce qui ne se défait pas. */
 export const MESSAGE_ANNULATION_CONSEQUENCES =
-  "Gerimmo enregistre un avoir du même montant, lié à cette facture, avec le numéro suivant de vos avoirs (attribué à la confirmation). La facture reste visible dans votre registre et dans l’export, avec son avoir. Son numéro reste réservé : la facture qui la remplace devra porter un autre numéro. Cette annulation est définitive. " +
+  `${MARQUE.nom} enregistre un avoir du même montant, lié à cette facture, avec le numéro suivant de vos avoirs (attribué à la confirmation). La facture reste visible dans votre registre et dans l’export, avec son avoir. Son numéro reste réservé : la facture qui la remplace devra porter un autre numéro. Cette annulation est définitive. ` +
   MESSAGE_AVOIR_SANS_PIECE;
 
 export type EntreesAnnulationFacture = {

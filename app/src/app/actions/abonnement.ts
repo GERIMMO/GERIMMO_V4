@@ -1,6 +1,7 @@
 "use server";
 
 import { lireReglageSouscription } from "@/lib/reglage-souscription-serveur";
+import { refusPaiementLancement } from "@/lib/lancement";
 import { nouvellesSouscriptionsFermees, MESSAGE_SOUSCRIPTIONS_FERMEES } from "@/lib/verrou-pilote";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -246,6 +247,10 @@ export async function demarrerAbonnement(
   _etat: EtatAbonnementAction,
   formData: FormData
 ): Promise<EtatAbonnementAction> {
+  // Mission Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, aucun paiement ne peut être déclenché.
+  // Refus AVANT toute lecture et tout appel au prestataire de paiement (lib/lancement.ts).
+  const lancement = refusPaiementLancement();
+  if (lancement) return { erreur: lancement };
   const { supabase, org, etat, paiement, erreur } = await lireEtat(orgId);
   if (erreur) return { erreur: sansJargon(erreur) };
   if (!org || !etat) return { erreur: "Votre organisation n'a pas pu être lue. Rechargez la page." };
@@ -408,6 +413,10 @@ export async function confirmerHausse(
   _etat: EtatAbonnementAction,
   formData: FormData
 ): Promise<EtatAbonnementAction> {
+  // Mission Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, aucun paiement ne peut être déclenché.
+  // Refus AVANT toute lecture et tout appel au prestataire de paiement (lib/lancement.ts).
+  const lancement = refusPaiementLancement();
+  if (lancement) return { erreur: lancement };
   const { supabase, etat, paiement, erreur } = await lireEtat(orgId);
   if (erreur) return { erreur: sansJargon(erreur) };
   if (!etat || !paiement) return { erreur: "Votre abonnement n'a pas pu être lu. Rechargez la page." };
@@ -545,6 +554,10 @@ export async function demanderPeriodicite(
   _etat: EtatAbonnementAction,
   formData: FormData
 ): Promise<EtatAbonnementAction> {
+  // Mission Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, aucun paiement ne peut être déclenché.
+  // Refus AVANT toute lecture et tout appel au prestataire de paiement (lib/lancement.ts).
+  const lancement = refusPaiementLancement();
+  if (lancement) return { erreur: lancement };
   const periodicite = lirePeriodicite(formData.get("periodicite"));
   if (!periodicite) return { erreur: "Choisissez mensuel ou annuel." };
   const supabase = await createClient();
@@ -791,6 +804,10 @@ export async function ouvrirPortailAbonnement(
   _etat: EtatAbonnementAction,
   _formData: FormData
 ): Promise<EtatAbonnementAction> {
+  // Mission Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, aucun paiement ne peut être déclenché.
+  // Refus AVANT toute lecture et tout appel au prestataire de paiement (lib/lancement.ts).
+  const lancement = refusPaiementLancement();
+  if (lancement) return { erreur: lancement };
   const reglages = configurationStripe();
   if (!reglages.pret) {
     return { erreur: "Le paiement en ligne n'est pas encore ouvert." };

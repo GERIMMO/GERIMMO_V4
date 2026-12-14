@@ -44,7 +44,7 @@ const CHAMPS_EN_TEXTE: [string, string, string][] = [
   ["src/app/agence/[orgId]/baux/[bailId]/carte-cautionnement.tsx", "id={`caut-plafond-${garant.id}`}", "cautionnement (replace de la virgule)"],
   ["src/components/formulaires-fiscaux.tsx", 'name="loyer_hc"', "qualifierPieceFiscale (lireMontantFacultatif)"],
   ["src/components/formulaires-fiscaux.tsx", 'name="charges"', "qualifierPieceFiscale (lireMontantFacultatif)"],
-  ["src/components/formulaires-fiscaux.tsx", 'name="regularisation230"', "enregistrerExerciceFiscal (lireMontantFacultatif)"],
+  ["src/components/formulaires-fiscaux.tsx", "id={`regularisation230-${lot.id}-${annee}`}", "enregistrerExerciceFiscal (lireMontantFacultatif)"],
   ["src/app/artisan/chantiers/[chantierId]/page.tsx", 'label="Montant TTC (€)"', "action « facture » (montantEnCentimes)"],
   ["src/app/artisan/facturation/[factureId]/page.tsx", 'label="Montant reçu (€)"', "action « reglement » (montantEnCentimes)"],
   ["src/app/artisan/clients/formulaire.tsx", "value={x.prix}", "devis : montantEnCentimes avant l'envoi"],
@@ -87,7 +87,7 @@ const CHAMPS_EN_TEXTE: [string, string, string][] = [
   ["src/app/agence/[orgId]/baux/[bailId]/edl/[edlId]/edl-annexes.tsx", 'name="releve"', "ajouterCompteur (lireDecimalFacultatif)"],
   ["src/app/agence/[orgId]/baux/[bailId]/formulaire-restitution.tsx", 'id="ret-duree"', "ajouterRetenue (lireDecimalFacultatif)"],
   ["src/app/agence/[orgId]/baux/[bailId]/formulaire-restitution.tsx", 'id="ret-age"', "ajouterRetenue (lireDecimalFacultatif)"],
-  ["src/components/formulaires-fiscaux.tsx", 'name="quote_part230"', "enregistrerExerciceFiscal (lireDecimalFacultatif)"],
+  ["src/components/formulaires-fiscaux.tsx", "id={`quote-part230-${lot.id}-${annee}`}", "enregistrerExerciceFiscal (lireDecimalFacultatif)"],
   ["src/components/formulaires-fiscaux.tsx", "aria-label={`Quote-part période ${i+1}`}", "enregistrerExerciceFiscal (lireDecimal par période)"],
 ];
 

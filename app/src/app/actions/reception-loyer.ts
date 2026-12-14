@@ -19,6 +19,7 @@ import { cleRelanceLoyer } from "@/lib/cles-idempotence-courriels";
 import { corpsRelanceLoyer, sujetRelanceLoyer, type RelanceLoyer } from "@/lib/relance-loyer-email";
 import { interlocuteurLocataire } from "@/lib/interlocuteur-locataire";
 import { verifierCourrierDuBail, detteDuBail, idRelanceReception, NOTE_RELANCE_TABLEAU, type RappelLoyer } from "@/lib/rappels-loyers";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatReceptionLoyer = { erreur?: string; succes?: string; termine?: boolean; bilan?: BilanReception };
 
@@ -186,7 +187,7 @@ export async function envoyerRelanceReception(orgId: string, appelId: string, _e
       : `Relance non confirmée${erreurTrace ? "" : " : elle est enregistrée dans le suivi du bail comme envoi non confirmé"}.`];
     if (aVerifier) morceaux.push(`${aVerifier > 1 ? `${aVerifier} envois ne sont pas confirmés` : "1 envoi n’est pas confirmé"} (${nonConfirmes.join(", ")}) : ${aVerifier > 1 ? "ils ont" : "il a"} peut-être eu lieu.`);
     if (aTerminer) morceaux.push(`${aTerminer > 1 ? `${aTerminer} envois n’ont pas abouti` : "1 envoi n’a pas abouti"} (${nonServis.join(", ")}) : ${refusMomentane && aTerminer === 1 ? "le service d’e-mail ne l’a pas pris en charge pour le moment, " : ""}${aTerminer > 1 ? "ils ne sont pas partis" : "il n’est pas parti"}.`);
-    morceaux.push(`Ce palier de relance ne repart plus depuis Gerimmo, pour ne pas l’envoyer deux fois : ${aVerifier && aTerminer
+    morceaux.push(`Ce palier de relance ne repart plus depuis ${MARQUE.nom}, pour ne pas l’envoyer deux fois : ${aVerifier && aTerminer
       ? "vérifiez auprès des personnes concernées et prévenez autrement celles qui ne l’ont pas reçue."
       : aVerifier ? `vérifiez auprès de ${aVerifier > 1 ? "ces personnes" : "cette personne"} qu’elle${aVerifier > 1 ? "s l’ont" : " l’a"} bien reçue.`
       : `prévenez autrement ${aTerminer > 1 ? "les personnes non servies" : "la personne non servie"}.`}`);

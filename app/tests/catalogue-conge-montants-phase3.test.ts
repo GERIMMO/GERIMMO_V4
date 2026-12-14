@@ -74,8 +74,8 @@ describe("S18 — congé du bailleur depuis le catalogue : les informations du m
     expect(m.texte()).toContain("Vente ou reprise : à faire relire avant de notifier");
     // Textes officiels, lot T1 : « Gerimmo n'a pas pu comparer ce modèle au texte officiel » n'est plus vrai ; l'avertissement
     // dit que Gerimmo ne garantit pas le modèle, et que la notice est à joindre par le bailleur.
-    expect(m.texte()).toContain("Gerimmo ne garantit pas que ce modèle soit complet ni à jour");
-    expect(m.texte()).toContain("Gerimmo ne l'imprime pas : joignez-la vous-même");
+    expect(m.texte()).toContain("Thira ne garantit pas que ce modèle soit complet ni à jour");
+    expect(m.texte()).toContain("Thira ne l'imprime pas : joignez-la vous-même");
   });
 
   it("seules les informations du motif choisi partent à la génération", () => {

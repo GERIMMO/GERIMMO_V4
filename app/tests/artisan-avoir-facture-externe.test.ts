@@ -16,6 +16,7 @@ import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { verifierBaseDeTest } from "./garde-base";
 import { MESSAGE_ECRITURE_FERMEE } from "@/lib/artisan-prive-exclusion";
+import { MARQUE } from "@/lib/marque";
 import { MESSAGE_NUMERO_FACTURE_UTILISE } from "@/lib/artisan-prive-facture";
 import {
   MESSAGE_FACTURE_A_RELIRE,
@@ -27,6 +28,10 @@ import {
 
 const url = process.env.SUPABASE_DB_URL;
 verifierBaseDeTest(url);
+
+// La base écrit encore l'ancien nom de la marque (fonction SQL antérieure au passage à Thira, 06/12/2026) ; l'écran le
+// remplace par le nom actuel (messageErreurPrive). Le texte attendu de la base est donc celui de l'écran, à ce nom près.
+const enBase = (texte: string) => texte.replaceAll(MARQUE.nom, "Gerimmo");
 
 const jour = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 const validite = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
@@ -313,7 +318,7 @@ describe.skipIf(!url)("Clients externes — annuler une facture par un avoir num
     it.each(["refuse", "liste_noire"] as const)("%s : l'annulation est refusée avec le message du cas, rien n'est écrit", async (cas) => {
       await statut(artisan, cas === "refuse" ? "refuse" : "valide", cas === "liste_noire");
       const avant = await compter();
-      await expect(essai(() => annuler())).rejects.toThrow(MESSAGE_ECRITURE_FERMEE[cas]);
+      await expect(essai(() => annuler())).rejects.toThrow(enBase(MESSAGE_ECRITURE_FERMEE[cas]));
       expect(await compter()).toEqual(avant);
     });
 
@@ -323,7 +328,7 @@ describe.skipIf(!url)("Clients externes — annuler une facture par un avoir num
       const rev = await revision();
       await annuler(MOTIF, chantier, f.id, cle, rev);
       await statut(artisan, "refuse");
-      await expect(essai(() => annuler(MOTIF, chantier, f.id, cle, rev))).rejects.toThrow(MESSAGE_ECRITURE_FERMEE.refuse);
+      await expect(essai(() => annuler(MOTIF, chantier, f.id, cle, rev))).rejects.toThrow(enBase(MESSAGE_ECRITURE_FERMEE.refuse));
     });
 
     it("« en attente » garde l'outil : l'annulation est acceptée", async () => {

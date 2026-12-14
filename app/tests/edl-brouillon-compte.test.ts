@@ -207,12 +207,12 @@ describe("D15 — l'avertissement de déconnexion", () => {
   it("dit aussi, sans jargon, qu'une copie saisie avant la mise à jour n'est liée à aucun compte", () => {
     const un = messageBrouillonsConserves(1, 1);
     expect(un).toContain("Un état des lieux contient des relevés qui n’ont pas été envoyés");
-    expect(un).toContain("saisis avant la mise à jour de Gerimmo");
+    expect(un).toContain("saisis avant la mise à jour de Thira");
     expect(un).toContain("pas liés à un compte");
     expect(un).toContain("rouvre cet état des lieux");
     expect(un).toContain("Ces relevés ont été saisis");
     expect(messageBrouillonsConserves(3, 2)).toContain("3 états des lieux contiennent des relevés");
-    expect(messageBrouillonsConserves(3, 2)).toContain("Certains relevés ont été saisis avant la mise à jour de Gerimmo");
+    expect(messageBrouillonsConserves(3, 2)).toContain("Certains relevés ont été saisis avant la mise à jour de Thira");
     expect(un).not.toMatch(/localStorage|brouillon|enAttente|undefined|clé/);
   });
 

@@ -312,7 +312,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
     const enregistrer = () =>
       db.query(
         "select * from public.retractation_enregistrer($1, $2, 'abonnement', $3, $4, 'vente@example.invalid', $5, 'en_ligne')",
-        [o.id, o.subscription, `retractation-abonnement-${o.subscription}`, "Je renonce à mon abonnement Gerimmo, formule Solo.", titulaire]
+        [o.id, o.subscription, `retractation-abonnement-${o.subscription}`, "Je renonce à mon abonnement Thira, formule Solo.", titulaire]
       );
     const a = (await enregistrer()).rows[0];
     const b = (await enregistrer()).rows[0];
@@ -330,7 +330,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
     expect((await db.query("select public.retractation_accuse_envoye($1, 'msg_retractation') as r", [a.id])).rows[0].r).toBe(false);
     // Une souscription qui n'est pas celle de l'organisation est refusée.
     expect(await echec(
-      "select * from public.retractation_enregistrer($1, 'sub_autre123', 'abonnement', 'retractation-abonnement-sub_autre123', 'Je renonce à mon abonnement Gerimmo.', 'vente@example.invalid', null, 'en_ligne')",
+      "select * from public.retractation_enregistrer($1, 'sub_autre123', 'abonnement', 'retractation-abonnement-sub_autre123', 'Je renonce à mon abonnement Thira.', 'vente@example.invalid', null, 'en_ligne')",
       [o.id]
     )).toMatch(/pas celle de l'organisation/);
     // L'écran du responsable la voit ; un autre compte ne voit rien.
@@ -349,7 +349,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
     // Insérée directement (sans la ligne du journal d'audit, qui retiendrait l'espace : la fermeture la détache d'abord).
     const d = (await db.query(
       `insert into public.retractations_abonnement (organization_id, subscription_id, nature, cle, texte_declaration, adresse_accuse)
-       values ($1, $2, 'abonnement', $3, 'Je renonce à mon abonnement Gerimmo, formule Solo.', 'vente@example.invalid') returning id`,
+       values ($1, $2, 'abonnement', $3, 'Je renonce à mon abonnement Thira, formule Solo.', 'vente@example.invalid') returning id`,
       [o.id, o.subscription, `retractation-abonnement-${o.subscription}`])).rows[0];
     expect(await echec("update public.retractations_abonnement set organization_id = null where id = $1", [d.id])).toMatch(/ne se réécrit pas/);
     await db.query("select public.tache_systeme()");
@@ -364,7 +364,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
   it("relecture adverse du 24/10 (point 5) : une exécution consignée ne s'écrase pas ; le second appel rend la première", async () => {
     const o = await organisation({ paye: true });
     const { rows: [d] } = await db.query(
-      "select * from public.retractation_enregistrer($1, $2, 'passage_annuel', $3, 'Je renonce au passage de mon abonnement Gerimmo à la formule annuelle.', 'vente@example.invalid', null, 'en_ligne', null, now() - interval '1 day')",
+      "select * from public.retractation_enregistrer($1, $2, 'passage_annuel', $3, 'Je renonce au passage de mon abonnement Thira à la formule annuelle.', 'vente@example.invalid', null, 'en_ligne', null, now() - interval '1 day')",
       [o.id, o.subscription, `retractation-passage-${o.subscription}-1`]
     );
     expect(d).toMatchObject({ nature: "passage_annuel", adresse_accuse: "vente@example.invalid", passage_effectue: null, executee_le: null });
@@ -393,7 +393,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
     );
     // L'action envoie la demande telle que le navigateur la lit : à la milliseconde.
     await db.query(
-      "select * from public.retractation_enregistrer($1, $2, 'passage_annuel', $3, 'Je renonce au passage de mon abonnement Gerimmo à la formule annuelle.', 'vente@example.invalid', $4, 'en_ligne', null, '2026-10-20T10:00:00.909Z')",
+      "select * from public.retractation_enregistrer($1, $2, 'passage_annuel', $3, 'Je renonce au passage de mon abonnement Thira à la formule annuelle.', 'vente@example.invalid', $4, 'en_ligne', null, '2026-10-20T10:00:00.909Z')",
       [o.id, o.subscription, `retractation-passage-${o.subscription}-1792490400`, titulaire]
     );
     await session(titulaire);
@@ -407,7 +407,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
     const o = await organisation({ paye: true });
     const enregistrer = (cle: string, il: string) =>
       db.query(
-        "select * from public.retractation_enregistrer($1, $2, 'abonnement', $3, 'Je renonce à mon abonnement Gerimmo, formule Solo.', 'vente@example.invalid', null, 'courriel', now() - $4::interval)",
+        "select * from public.retractation_enregistrer($1, $2, 'abonnement', $3, 'Je renonce à mon abonnement Thira, formule Solo.', 'vente@example.invalid', null, 'courriel', now() - $4::interval)",
         [o.id, o.subscription, cle, il]
       );
     const a = (await enregistrer(`retractation-abonnement-${o.subscription}`, "1 hour")).rows[0];
@@ -517,7 +517,7 @@ describe.skipIf(!url)("vente au consommateur et impayé (avec base)", () => {
   it("retour : une déclaration de rétractation enregistrée fait conserver la table", async () => {
     const o = await organisation({ paye: true });
     await db.query(
-      "select * from public.retractation_enregistrer($1, $2, 'abonnement', $3, 'Je renonce à mon abonnement Gerimmo, formule Solo.', 'vente@example.invalid', null, 'en_ligne')",
+      "select * from public.retractation_enregistrer($1, $2, 'abonnement', $3, 'Je renonce à mon abonnement Thira, formule Solo.', 'vente@example.invalid', null, 'en_ligne')",
       [o.id, o.subscription, `retractation-abonnement-${o.subscription}`]
     );
     await db.query(RETOUR);

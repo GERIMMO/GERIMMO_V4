@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // Brouillon local de la grille d'état des lieux (module 19 — mobile).
 //
 // RM-19.1.1 : sauvegarde locale automatique, sans action de l'agent.
@@ -247,7 +248,7 @@ export function messageBrouillonsConserves(nombre: number, anciens = 0): string 
   const base = `Vous êtes déconnecté. ${sujet} qui n’ont pas été envoyés : ils restent sur cet appareil et ne sont repris que depuis votre compte. Reconnectez-vous pour les envoyer ; sur un appareil partagé, faites-le avant de le quitter.`;
   if (anciens <= 0) return base;
   const lesquels = anciens >= nombre ? "Ces relevés ont été saisis" : "Certains relevés ont été saisis";
-  return `${base} ${lesquels} avant la mise à jour de Gerimmo et ne sont pas liés à un compte : la personne qui rouvre cet état des lieux les retrouve.`;
+  return `${base} ${lesquels} avant la mise à jour de ${MARQUE.nom} et ne sont pas liés à un compte : la personne qui rouvre cet état des lieux les retrouve.`;
 }
 
 // Vrai si l'ancien brouillon (état des lieux → saisie) contient au moins un état ou un commentaire non vide.

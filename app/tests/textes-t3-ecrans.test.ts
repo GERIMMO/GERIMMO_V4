@@ -48,7 +48,7 @@ describe("R16-A1 — formulaire « Régulariser »", () => {
     expect(html).not.toContain("data-exercice-ancien");
     expect(html).not.toContain("confirmer_exercice_ancien");
     expect(texteDe(html)).not.toContain("Un complément ne se réclame plus au-delà de trois ans");
-    expect(texteDe(html)).toContain("Un complément se prescrit par trois ans à compter du jour où le bailleur a connu les dépenses (art. 7-1) : pour un exercice de plus de trois ans, Gerimmo avertit et demande une confirmation.");
+    expect(texteDe(html)).toContain("Un complément se prescrit par trois ans à compter du jour où le bailleur a connu les dépenses (art. 7-1) : pour un exercice de plus de trois ans, Thira avertit et demande une confirmation.");
   });
   it("après un refus pour une autre raison, la case cochée est reposée", () => {
     etatSimule.valeur = { erreur: "Le justificatif est obligatoire.", valeurs: { annee: "2021", confirmer_exercice_ancien: "oui" } };
@@ -58,11 +58,11 @@ describe("R16-A1 — formulaire « Régulariser »", () => {
 
 describe("R24-A1 — rappel d'information de la caution sur les loyers du bail", () => {
   const impaye = { appel_id: "a1", periode: "2026-11-01", date_echeance: "2026-11-05", montant_du: 650, montant_couvert: 0, statut: "impaye" };
-  it("bail avec caution et loyer impayé : la date à ne pas dépasser, le texte, et ce que Gerimmo ne fait pas", () => {
+  it("bail avec caution et loyer impayé : la date à ne pas dépasser, le texte, et ce que Thira ne fait pas", () => {
     const texte = texteDe(bloc(rendre({ echeancier: [impaye], cautionAuBail: true }), "data-information-caution"));
     expect(texte).toContain("Ce bail a une caution : par prudence, informez-la du loyer impayé exigible le 05/11/2026 au plus tard le 05/12/2026 (un mois après l'échéance).");
     expect(texte).toContain("Article 2303 du code civil : le créancier professionnel doit informer la caution personne physique dès le premier incident de paiement non régularisé dans le mois de son exigibilité");
-    expect(texte).toContain("Gerimmo ne sait pas si cette règle vous concerne (elle vise le créancier professionnel) et ne vérifie pas que la caution a été informée.");
+    expect(texte).toContain("Thira ne sait pas si cette règle vous concerne (elle vise le créancier professionnel) et ne vérifie pas que la caution a été informée.");
     expect(texte).not.toMatch(/conforme/i);
   });
   it("délai dépassé : le rappel le dit sans calculer d'intérêts ni de pénalités", () => {

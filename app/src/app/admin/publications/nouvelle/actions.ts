@@ -6,6 +6,7 @@ import { journaliserSupervision } from "@/lib/journal-supervision";
 import { couperAuMot } from "@/lib/utils";
 import { aujourdhuiParis } from "@/lib/ged";
 import { MESSAGE_CONTROLE_IA_INDISPONIBLE, messageGardeIA, reserverAppelIA } from "@/lib/plafond-ia";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatNouvelArticle = { erreur?: string; valeurs?: Record<string, string> };
 
@@ -58,7 +59,7 @@ export async function creerArticleIA(
   const faits = String(formData.get("faits") ?? "").trim();
   const valeurs = { sujet, public: publicVise, faits };
   if (sujet.length < 10) return { erreur: "Décrivez le sujet en une phrase complète.", valeurs };
-  if (faits.length < 30) return { erreur: "Ajoutez les faits que Gerimmo peut affirmer sans les inventer.", valeurs };
+  if (faits.length < 30) return { erreur: `Ajoutez les faits que ${MARQUE.nom} peut affirmer sans les inventer.`, valeurs };
 
   const cle = process.env.OPENAI_API_KEY?.trim() || process.env.OPEN_AI_KEY?.trim();
   if (!cle) return { erreur: "La rédaction assistée attend la clé OpenAI configurée dans Vercel.", valeurs };
@@ -80,7 +81,7 @@ export async function creerArticleIA(
         model: process.env.OPENAI_PUBLICATION_MODEL?.trim() || "gpt-5.6-luna",
         store: false,
         max_output_tokens: 1800,
-        instructions: "Tu rédiges au nom de Gerimmo, logiciel français de gestion locative. Produis un article clair, utile et sobre en français. N'invente aucun chiffre, témoignage, client, résultat, règle juridique, intégration ou fonctionnalité. Utilise uniquement les faits fournis. Le corps est en Markdown avec des titres ##. Le texte Facebook est autonome, professionnel, sans parler d'IA, sans promesse absolue et sans URL. Réponds uniquement en JSON valide.",
+        instructions: `Tu rédiges au nom de ${MARQUE.nom}, logiciel français de gestion locative. Produis un article clair, utile et sobre en français. N'invente aucun chiffre, témoignage, client, résultat, règle juridique, intégration ou fonctionnalité. Utilise uniquement les faits fournis. Le corps est en Markdown avec des titres ##. Le texte Facebook est autonome, professionnel, sans parler d'IA, sans promesse absolue et sans URL. Réponds uniquement en JSON valide.`,
         input: JSON.stringify({ sujet, public_vise: publicVise || "professionnels de la gestion locative", faits_valides: faits }),
         text: {
           format: {
@@ -101,7 +102,7 @@ export async function creerArticleIA(
       }),
       signal: AbortSignal.timeout(45_000),
     });
-    if (!reponse.ok) return { erreur: reponse.status === 401 ? "La clé OpenAI a été refusée." : "La rédaction Gerimmo est momentanément indisponible.", valeurs };
+    if (!reponse.ok) return { erreur: reponse.status === 401 ? "La clé OpenAI a été refusée." : `La rédaction ${MARQUE.nom} est momentanément indisponible.`, valeurs };
     const brut = contenuReponse(await reponse.json());
     if (!brut) return { erreur: "La rédaction n’a renvoyé aucun article exploitable.", valeurs };
     document = JSON.parse(brut);

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { MARQUE } from "./marque";
 
 /**
  * Décision du dirigeant du 24/11/2026 (Q20), précisée le même jour (reprise, M5) : quand Gerimmo retire une évaluation
@@ -22,7 +23,7 @@ export async function lireRetraitsDeMesNotes(db: SupabaseClient, orgId: string):
 }
 
 export function phraseNoteRetiree(note: { note_globale: number; retrait_motif: string | null }): string {
-  const annonce = `Votre note (${note.note_globale}/5) a été retirée par Gerimmo : elle ne compte plus dans la moyenne de l'artisan.`;
+  const annonce = `Votre note (${note.note_globale}/5) a été retirée par ${MARQUE.nom} : elle ne compte plus dans la moyenne de l'artisan.`;
   const motif = note.retrait_motif?.trim();
   return motif ? `${annonce} Motif du retrait : « ${motif} »` : annonce;
 }

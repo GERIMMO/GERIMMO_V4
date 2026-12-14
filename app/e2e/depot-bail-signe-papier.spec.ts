@@ -102,12 +102,15 @@ test("G-01/G-02 : bail signé sur papier — refusé tant que la base bloque, pu
     // fait à la publication). L'écran ne dit donc plus « proposée en premier » au-dessus d'un panneau « en préparation » :
     // il présente le papier comme la voie qui fonctionne, et la carte du dépôt papier vient AVANT le panneau électronique.
     // (Service ouvert, l'ordre s'inverse : tests/decisions-24-11-lot-d1-reprise.test.ts joue les deux états.)
+    // Mission Thira, phase 2 (07/12/2026) : la signature électronique est un service payant fermé à la livraison, ouvert
+    // par le superviseur. Fermé, il est annoncé « disponible prochainement » (et non plus « en préparation ») ; le
+    // papier reste la voie qui fonctionne et passe toujours en premier.
     await expect(depot).toContainText("Signature sur papier, toujours possible.");
     const electronique = page.getByRole("heading", { name: "Signature électronique · Bail de location" });
     await expect(electronique).toBeVisible();
-    await expect(page.locator("#signature")).toContainText("Signature en ligne en préparation.");
+    await expect(page.locator("#signature")).toContainText("La signature électronique sera disponible prochainement. En attendant, faites signer le document sur papier, puis déposez-le signé.");
     expect(await electronique.evaluate(e => Boolean(e.compareDocumentPosition(document.getElementById("bail-signe")!) & Node.DOCUMENT_POSITION_PRECEDING))).toBe(true);
-    await expect(page.locator("#signature")).toContainText("La signature électronique est en préparation. Aujourd’hui, la signature se fait sur papier : déposez le contrat signé dans la carte « Bail signé », plus bas.");
+    await expect(page.locator("#signature")).toContainText("La signature électronique sera disponible prochainement. En attendant, la signature se fait sur papier : déposez le contrat signé dans la carte « Bail signé », plus bas.");
     await expect(page.locator("#signature")).not.toContainText("proposée en premier");
     await expect(depot.getByRole("link", {name: "Ouvrir la mise en location du logement"})).toHaveAttribute("href", `/espace/${ORG}/parc/${bien}/lots/${lot}#statut-lot`);
     await expect(depot.locator("#depot-bail-signe")).toHaveCount(0);

@@ -2,6 +2,7 @@ import { champsManquantsBail } from "@/lib/reperes-bail";
 import { cibleChampBail } from "@/lib/documents/champs-bail-parcours";
 import { CHAMPS_ETAPE_BAIL } from "@/lib/champs-etape-bail";
 import type { PieceRecapitulativeBail, RecapitulatifPiecesBail } from "@/lib/recapitulatif-pieces-bail";
+import { MARQUE } from "./marque";
 
 // CE QUE DEMANDE LE BAIL, ANNONCÉ DÈS SA PREMIÈRE ÉTAPE (audit « concurrent hostile » du 01/12/2026).
 //
@@ -108,7 +109,7 @@ function lignesPieces(recap: RecapitulatifPiecesBail): LigneAnnonceBail[] {
   const signature = recap.pieces.filter(p => p.moment === "signature" && p.statut !== "non_concerne" && p.id !== "inventaire");
   const groupes: { id: string; libelle: string; detail: string; pieces: PieceRecapitulativeBail[] }[] = [
     { id: "diagnostics", libelle: "Diagnostics du logement", detail: "Rapports annexés au contrat", pieces: signature.filter(p => p.id.startsWith("diagnostic")) },
-    { id: "notice", libelle: "Notice d’information", detail: "La notice officielle à déposer (signature électronique) et son résumé préparé par Gerimmo", pieces: signature.filter(p => p.id === "notice" || p.id === "notice-deposee") },
+    { id: "notice", libelle: "Notice d’information", detail: `La notice officielle à déposer (signature électronique) et son résumé préparé par ${MARQUE.nom}`, pieces: signature.filter(p => p.id === "notice" || p.id === "notice-deposee") },
     { id: "reglement", libelle: "Règlement de copropriété", detail: "Extraits relatifs au lot et aux parties communes", pieces: signature.filter(p => p.id === "reglement") },
     { id: "cautionnement", libelle: "Actes de cautionnement", detail: "Un acte par garant", pieces: signature.filter(p => p.id.startsWith("cautionnement")) },
   ];

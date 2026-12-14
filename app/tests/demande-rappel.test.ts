@@ -172,7 +172,7 @@ describe("la carte « Être rappelé »", () => {
     expect(accord).toContain('value="oui"');
     expect(accord).toContain("required");
     expect(accord).not.toContain("checked");
-    expect(html).toContain("J&#x27;accepte que Gerimmo m&#x27;appelle à ce numéro au sujet de ma demande.");
+    expect(html).toContain("J&#x27;accepte que Thira m&#x27;appelle à ce numéro au sujet de ma demande.");
   });
 
   it("étiquette chaque champ, transmet la page d'origine et cache le pot de miel", () => {

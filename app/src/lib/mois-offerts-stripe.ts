@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { verifierClientDeLOrganisation } from "@/lib/stripe";
+import { MARQUE } from "./marque";
 
 export type CreditOffert = {
  id: string; organization_id: string; mois: number; montant_cents: number;
@@ -44,7 +45,7 @@ export async function appliquerCreditOffert(stripe: Stripe, cadeau: CreditOffert
  }
  const transaction = await stripe.customers.createBalanceTransaction(cadeau.client_stripe, {
   amount: -Number(cadeau.montant_cents), currency: "eur",
-  description: `Gerimmo — ${cadeau.mois} mois offerts`, metadata: { gerimmo_cadeau: cadeau.id },
+  description: `${MARQUE.nom} — ${cadeau.mois} mois offerts`, metadata: { gerimmo_cadeau: cadeau.id },
  }, { idempotencyKey: `gerimmo-mois-offerts-${cadeau.id}` });
  return transaction.id;
 }

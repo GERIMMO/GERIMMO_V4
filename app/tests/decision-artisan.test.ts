@@ -61,7 +61,7 @@ describe("après la décision", () => {
     expect(m.envoyer).toHaveBeenCalledTimes(1);
     const envoi = m.envoyer.mock.calls[0][0] as Record<string, unknown>;
     expect(envoi).toMatchObject({
-      to: "atelier@example.invalid", subject: "Votre inscription sur Gerimmo n’a pas été retenue",
+      to: "atelier@example.invalid", subject: "Votre inscription sur Thira n’a pas été retenue",
       cleIdempotence: `decision-artisan/${DECISION}`, contexteMetier: { type: "decision_artisan", id: DECISION },
     });
     expect("organisation" in envoi).toBe(false);
@@ -74,7 +74,7 @@ describe("après la décision", () => {
     const r = await traiterInscriptionArtisan("artisan", {}, donnees("suspension", { motif: "Deux interventions non honorées", confirmation: "oui" }));
     expect(r.succes).toContain("Validation suspendue");
     expect(r.succes).toContain("Les motifs ont été envoyés à l’artisan par e-mail.");
-    expect((m.envoyer.mock.calls[0][0] as { subject: string }).subject).toBe("Votre inscription sur Gerimmo est suspendue");
+    expect((m.envoyer.mock.calls[0][0] as { subject: string }).subject).toBe("Votre inscription sur Thira est suspendue");
   });
 
   it.each([
@@ -116,7 +116,7 @@ describe("après la décision", () => {
 describe("le renvoi depuis la fiche de l'artisan", () => {
   it("est réservé à la supervision : un autre compte ne lit rien et n'envoie rien", async () => {
     const b = banc({ sa: false });
-    expect(await renvoyerMotifsDecisionArtisan("artisan", {}, new FormData())).toEqual({ erreur: "Accès réservé à la supervision Gerimmo." });
+    expect(await renvoyerMotifsDecisionArtisan("artisan", {}, new FormData())).toEqual({ erreur: "Accès réservé à la supervision Thira." });
     expect(b.from).not.toHaveBeenCalled();
     expect(m.envoyer).not.toHaveBeenCalled();
   });

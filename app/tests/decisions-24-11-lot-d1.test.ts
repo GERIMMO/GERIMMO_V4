@@ -126,10 +126,10 @@ describe("Q18 — menu court, liens vers Statistiques et Journal sur le tableau 
 describe("Q20 — le client qui a noté lit le motif du retrait, l'artisan non", () => {
   it("la phrase du client porte le motif", () => {
     expect(phraseNoteRetiree({ note_globale: 2, retrait_motif: "  Note déposée sur le mauvais dossier.  " })).toBe(
-      "Votre note (2/5) a été retirée par Gerimmo : elle ne compte plus dans la moyenne de l'artisan. Motif du retrait : « Note déposée sur le mauvais dossier. »");
+      "Votre note (2/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l'artisan. Motif du retrait : « Note déposée sur le mauvais dossier. »");
     // Sans motif lisible, l'annonce reste entière et n'affiche pas de guillemets vides.
     expect(phraseNoteRetiree({ note_globale: 2, retrait_motif: null })).toBe(
-      "Votre note (2/5) a été retirée par Gerimmo : elle ne compte plus dans la moyenne de l'artisan.");
+      "Votre note (2/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l'artisan.");
   });
 
   // Reprise (M5) : seul l'AUTEUR de la note lit le motif. L'écran ne lit plus la colonne : il demande à la base les

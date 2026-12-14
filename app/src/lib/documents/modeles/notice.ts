@@ -32,10 +32,11 @@ import {
 } from "./communs";
 import type { Assemblage } from "./index";
 import { TITRE_GED_RESUME_NOTICE } from "@/lib/documents-bail";
+import { MARQUE } from "../../marque";
 
 /** Dit en tête du document, et repris par l'écran du bail : ce PDF ne remplace pas le texte officiel. */
 export const AVERTISSEMENT_RESUME_NOTICE =
-  "Ce document est un résumé établi par Gerimmo. Il ne remplace pas la notice d'information officielle, dont le texte complet est fixé par arrêté : le bailleur la remet au locataire avec le bail.";
+  `Ce document est un résumé établi par ${MARQUE.nom}. Il ne remplace pas la notice d'information officielle, dont le texte complet est fixé par arrêté : le bailleur la remet au locataire avec le bail.`;
 
 /** Lot T2 : la version de la notice officielle à remettre, telle que le recueil la donne (l'écran du bail le dit aussi). */
 export const VERSION_NOTICE_OFFICIELLE =
@@ -115,7 +116,7 @@ export async function assemblerNotice(
   const referenceBail = referenceCourte("BAIL", ctx.bail.id);
   const corps = `
     ${enTete(f, exp, { libelle: "Contrat", reference: referenceBail, etabliLe: new Date().toISOString() })}
-    ${titre("Résumé de la notice d'information", "Établi par Gerimmo — ne remplace pas la notice officielle", [
+    ${titre("Résumé de la notice d'information", `Établi par ${MARQUE.nom} — ne remplace pas la notice officielle`, [
       "Notice relative aux droits et obligations des locataires et des bailleurs",
       "Arrêté du 29 mai 2015 pris en application de l'article 3 de la loi n° 89-462 du 6 juillet 1989",
     ])}

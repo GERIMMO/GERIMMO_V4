@@ -410,3 +410,251 @@ mot pour mot :
   90 minutes (sauvegarde trop ancienne au moment de l'approbation, rien d'appliqué), une deuxième, restée sans
   approbation plus de deux heures, a été annulée par Claude. Sur « Prêt » (vers 18 h 35), nouvelle sauvegarde puis
   application. Le ménage de `audit-ecrans/` et du banc (étape (4) du plan du 05/12) attend un ordre exprès.
+- **Mission « passage de Gerimmo à Thira et préparation du lancement gratuit », 06/12 vers 19 h** (document remis par
+  le dirigeant), règles reçues mot pour mot : « Travaille sur une branche dédiée, avec une pull request par phase.
+  Chaque PR doit avoir une prévisualisation Vercel que je peux ouvrir sur mon téléphone. » ; « Rien ne part en
+  production sans mon accord explicite. Tu ne fusionnes pas dans main toi-même. » ; « Aucune suppression de données ni
+  de table. Les migrations Supabase sont additives uniquement (nouvelles tables ou nouvelles colonnes). » ; « Ne renomme
+  PAS l'infrastructure : nom du dépôt, projet Vercel, projet Supabase, tables, variables d'environnement. Seul ce que
+  voit l'utilisateur change. » ; « Ne touche à aucune clé secrète et ne l'affiche jamais. » ; « Si une décision n'est
+  pas couverte ici, prends la plus prudente et note-la dans ton compte rendu. » Six phases : état des lieux, Gerimmo
+  devient Thira (nom Thira, domaine affiché thirahome.fr, devise « L'immobilier en confiance » conservée, logo maison-clé
+  conservé), interrupteurs en base, e-mails et stockage, bloc « Activité » du super admin, page d'inscription gratuite,
+  domaines. Points d'arrêt : activation de Web Analytics, passage de thirahome.com en production, bascule du domaine
+  d'envoi des e-mails. Le rapport de l'état des lieux (liste des comptes comprise) reste dans la conversation, hors du
+  dépôt public.
+- **Comptes réels, 06/12 vers 19 h 30**, texte reçu mot pour mot (adresses non reproduites dans ce dépôt public) :
+  « Ces 2 adresses ne sont pas des tests », pour deux comptes propriétaires inscrits les 26/10 et 29/10. Le marquage
+  « compte de test » sera posé par le dirigeant lui-même (phase 4 : « N'en marque aucun toi-même »).
+- **Site public aligné sur le lancement gratuit, 07/12**, texte reçu mot pour mot : « Oui, aligne le site », en réponse à
+  la proposition de Claude : (1) accueil et /tarifs sans prix ni essai, les prix gardés dans le code derrière
+  l'interrupteur du lancement ; (2) questions fréquentes, et données lues par Google, sans prix ni essai ; (3) offre
+  « 1 mois offert » du parrainage masquée ; (4) textes proposés pour Facebook mis à jour ; (5) liste des articles du
+  journal concernés, sans modifier la base. Les conditions générales (clause « période de lancement », promesse
+  « avantage à vie ») restent au juriste. Livré en petite PR à part, après la #421 ; ni fusion ni publication sans
+  « Fusionne » et « Publie ».
+- **Journal sous le nom Thira, sans prix ni essai, 07/12**, texte reçu mot pour mot : « fais la modif de l'aricle sur le
+  journal, enlève ces conditions et tout ce qui parle de tarif pour l'instant, il faut travailler pour changer tout les
+  mot gerimmo par thirahome ». À la question de Claude « par quoi remplacer « Gerimmo » ? », réponse choisie :
+  « Thira (Recommandé) » — le nom « Thira » comme sur le site et le logo, les liens en www.thirahome.fr. Décisions
+  prudentes de Claude, non couvertes par le message : les adresses des articles (`slug`) ne changent pas, pour ne pas
+  casser les liens déjà partagés ; les articles refusés ou archivés et les messages déjà parus sur Facebook ne sont pas
+  touchés ; les textes d'origine sont gardés en base pour le retour arrière. Livré par la migration `20261207400000`
+  dans la PR #422 : elle ne s'applique qu'avec la publication de Thira (« Fusionne », puis « Publie »).
+- **Fusion et publication de Thira (phases 1 à 5, adresse définitive, site aligné, journal), 07/12 vers 16 h 50**,
+  texte reçu mot pour mot : « Fusionne et publie ». Portée retenue par Claude, la plus prudente : fusion des PR #421,
+  #422, #420, #419, #418, #417 puis #415 dans `main`, contrôle automatique vert à chaque étape exigée, sauvegarde, les
+  cinq migrations (`20261206200000`, `20261207100000`, `20261207200000`, `20261207300000`, `20261207400000`), mise en
+  ligne contrôlée et recette. Restent hors de cet ordre, avec leurs points d'arrêt de la mission : l'activation de
+  Vercel Web Analytics (tableau de bord Vercel), le passage d'un domaine Thira en domaine de production
+  (`www.gerimmo.app` reste l'adresse principale) et la bascule du domaine d'envoi des e-mails.
+- **Relance de la publication par Codex, 07/12 au soir**, textes reçus mot pour mot : « Je ne peux pas accepter » (le
+  bouton d'approbation n'apparaissait pas : les lancements des migrations finissaient en « startup_failure » chez
+  GitHub), « retente l'envoi a git », puis « T'en es ou ? Sinon fais un prompt pour codex ». Claude a remis un texte de
+  mission à Codex ; Codex a terminé la sauvegarde, les cinq migrations et la mise en ligne contrôlée, approuvées depuis
+  le compte GERIMMO.
+- **Mesure Vercel retirée tant qu'elle n'est pas activée, 07/12**, décision prudente de Claude, non couverte par la
+  mission : la recette de production échoue parce que le site charge le script de Vercel Web Analytics, non activé.
+  Plutôt qu'activer Web Analytics (point d'arrêt du dirigeant), Claude ne charge plus le script tant que
+  `GERIMMO_MESURE_VERCEL=1` n'est pas posé dans Vercel. Correction en PR à part ; ni fusion ni mise en ligne sans
+  « Fusionne » et « Publie ».
+- **Vercel Web Analytics activé, 07/12 vers 23 h 35 (heure de Paris)**, textes reçus mot pour mot : « Tu peux l'activer toi même ?? »,
+  puis, après la réponse de Claude (son accès à Vercel ne permet pas ce réglage), « C'est activé ». Le dirigeant a
+  activé Web Analytics dans le tableau de bord Vercel. Claude a vérifié que Vercel répond aux comptes de visites du
+  projet, puis a ajouté dans Vercel le réglage `GERIMMO_MESURE_VERCEL=1`, pour la production seulement, avant la
+  construction de la version suivante.
+- **Fusion et publication de la correction de la mesure (PR #424), 07/12 vers 23 h 37 (heure de Paris)**, textes reçus mot pour mot :
+  « Fusionne et publie », puis « Fais » (08/12 vers 0 h 27) quand Claude a demandé de valider la mise en ligne sur
+  GitHub. Au moment de
+  « Fais », l'approbation était déjà donnée depuis le compte GERIMMO : Claude n'a rien approuvé.
+- **Passage à l'adresse www.thirahome.fr et à l'envoi depuis no-reply@thirahome.fr, 08/12**, texte reçu mot pour mot :
+  « Bascule les deux », en réponse à la phrase de Claude « décider du passage au domaine thirahome et du changement de
+  l'adresse d'envoi des e-mails : je ne les ferai qu'avec votre accord ». Décisions prudentes de Claude, non couvertes
+  par le message : (1) l'ancienne adresse reste servie par Vercel ; seules les pages demandées en lecture y sont
+  renvoyées vers www.thirahome.fr, par un renvoi temporaire (307) d'abord, rendu définitif (308) après une semaine
+  sans incident ; (2) les adresses techniques (`/api/…` : paiements, signature, e-mails reçus, suivi des envois, état
+  de santé) et les envois de formulaires restent servis sur l'ancienne adresse, pour ne rien changer chez Stripe, Zoho
+  Sign ni Resend ; (3) le renvoi ne s'active que lorsque l'adresse du site configurée dans Vercel est exactement
+  `https://www.thirahome.fr`, posée seulement après « Fusionne » et la mise en place du domaine dans Vercel ;
+  (4) l'adresse d'envoi des e-mails ne change qu'une fois le domaine vérifié chez Resend (SPF, DKIM, DMARC), et après un
+  envoi d'essai vers un compte fictif ; (5) l'adresse de contact affichée (`contact@…`) ne change pas tant que la
+  réception sur contact@thirahome.fr n'est pas confirmée ; (6) les anciennes adresses de retour restent admises chez
+  Supabase pendant un mois. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».
+- **Réception sur contact@thirahome.fr confirmée, 08/12**, texte reçu mot pour mot : « Le message est bien arrivé, donne
+  moi le prompt pour codex ». Constat de Claude : l'adresse de contact affichée sur le site n'est pas écrite dans le
+  code ; c'est l'adresse de l'éditeur saisie dans la console d'administration, imprimée dans les conditions générales.
+  La changer modifie le texte des conditions générales : Claude n'y touche pas, le dirigeant la change lui-même s'il le
+  souhaite. L'adresse de réponse des e-mails (`RESEND_REPONDRE_A`) reste inchangée.
+- **Réglages de tableau de bord faits par Codex, 08/12**, compte rendu transmis par le dirigeant : www.thirahome.fr
+  relié à la production sans renvoi, thirahome.fr, thirahome.com et www.thirahome.com en renvoi 307 vers
+  www.thirahome.fr ; variable GitHub Actions `GERIMMO_PRODUCTION_ORIGIN` = `https://www.thirahome.fr` ; domaine
+  thirahome.fr ajouté chez Resend (Irlande) et affiché « Verified » (DKIM, deux CNAME d'envoi, DMARC `p=none`), MX de la
+  racine inchangés chez OVH, réception Resend désactivée.
+- **Fusion et publication du passage à www.thirahome.fr, 08/12 vers 20 h 40 (heure de Paris)**, textes reçus mot pour
+  mot : « Fusionne et publie », puis « C'est approuvé » (approbation de la mise en ligne depuis le compte GERIMMO).
+  Claude a vérifié avant la fusion que www.thirahome.fr servait le site sans renvoi, puis réglé dans Vercel, pour la
+  production seulement, `NEXT_PUBLIC_SITE_URL` = `https://www.thirahome.fr` et `RESEND_EXPEDITEUR` =
+  `no-reply@thirahome.fr`, avant la construction de la version.
+- **Réglages Supabase faits, 09/12 vers 0 h 15 (heure de Paris)**, texte reçu mot pour mot : « C'est validé. Après
+  l'enregistrement de la nouvelle clé, Resend a livré l'e-mail de test envoyé par `no-reply@thirahome.fr`. Le lien
+  ouvre bien la page de récupération sur `www.thirahome.fr`. » Lu par Claude comme le compte rendu de la mission
+  Supabase (adresse du site, adresses de retour, expéditeur SMTP, modèles), pas comme un ordre de fusion : la PR des
+  registres attend toujours « Fusionne ». Claude n'a vu ni la nouvelle clé ni l'écran Supabase.
+- **Correction du test instable des loyers du mois, 09/12 (matin, heure de Paris)**, texte reçu mot pour mot :
+  « Corrige le test instable des loyers du mois ». Lu par Claude comme un ordre de corriger la cause, sur une branche
+  dédiée avec sa PR, sans fusion ni mise en ligne : la migration `20261209100000` attend « Fusionne », puis « Publie ».
+- **Fusion et publication de la migration des loyers du mois, 09/12 vers 5 h 30 (heure de Paris)**, texte reçu mot pour
+  mot : « Fusionne et publie ». PR #428 fusionnée ; publication de la migration `20261209100000` par le circuit habituel
+  (sauvegarde, simulation, application), chaque étape approuvée par le dirigeant depuis le compte GERIMMO.
+- **Approbation de la simulation et demande d'audit complet, 10/12 (matin, heure de Paris)**, texte reçu mot pour mot :
+  « C'est approuvé. Fais un audit complet de Thira, toute les pages, toutes les sessions, toutes les fonctionnalités !
+  Dis moi si une gestion complète peux être faites sur l'administratif, le financier, les incidents… il faut un audit
+  exhaustif, complet ! Et aide moi à améliorer sans créer de nouvelle fonctionnalité pour l'instant ». Le rapport
+  d'audit est remis en document privé, hors du dépôt (règle du 03/12). Les améliorations suivent par lots, une PR par
+  lot, sans nouvelle fonctionnalité ni fusion sans « Fusionne ».
+- **Surveillance de la PR #430 (lot 1 de l'audit), 10/12 vers 14 h 25 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Voulez-vous que je surveille la PR #430 et corrige seul les erreurs du contrôle automatique,
+  s'il y en a ? ». Ni fusion ni mise en ligne sans « Fusionne ».
+- **Application de la migration `20261209100000` en production, 10/12 vers 14 h 25 (heure de Paris)**, texte reçu mot pour
+  mot : « C'est validé », après l'approbation de l'application (exécution 48551642701) depuis le compte GERIMMO.
+- **Menu de l'agent, parrainage et espace des milliers (lot 2 de l'audit), 10/12 vers 14 h 51 (heure de Paris)**, texte
+  reçu mot pour mot : « Ajoute documents à l'agent, cache le "parrainage". Ne fais pas la modification de l'espace des
+  milliers (trop futile) ». Appliqué dans la PR #431 : « Documents » entre dans le groupe « Plus » du menu de l'agent (la
+  page lui était déjà ouverte, limitée à son portefeuille ; elle revient sur la décision du 12/09 qui l'en tenait
+  écarté) ; le volet « Parrainage » du profil de l'agence est caché à l'agent (l'administrateur le garde) ; le constat
+  sur l'espace séparant les milliers des montants n'est pas traité.
+- **Surveillance de la PR #431 (lot 2 de l'audit), 10/12 vers 14 h 51 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Voulez-vous que je surveille aussi le paquet 2 et que je corrige seul les erreurs du contrôle
+  automatique ? Oui ou non. ». Ni fusion ni mise en ligne sans « Fusionne ».
+- **Fusion de la PR #430 (lot 1 de l'audit), 10/12 vers 15 h 55 (heure de Paris)**, texte reçu mot pour mot :
+  « Fusionne ». Lu par Claude comme visant la PR #430, seule verte à ce moment et annoncée comme attendant « Fusionne » ;
+  fusionnée par squash sur sa tête vérifiée (`0834ca93`). La PR #431 (lot 2), encore en contrôle automatique, n'est pas
+  fusionnée : elle attend son propre « Fusionne ». Rien n'est mis en ligne sans « Publie ».
+- **Mise en ligne du lot 1 de l'audit, 10/12 vers 16 h 06 (heure de Paris)**, texte reçu mot pour mot : « Publié ». Le
+  site montrait encore l'ancienne version : Claude a posé la question « Vous avez écrit « Publié », mais le site
+  www.thirahome.fr montre encore l'ancienne version : le paquet 1 (corrections de textes) n'est pas en ligne. Que
+  voulez-vous que je fasse ? », réponse reçue mot pour mot : « Publie le paquet 1 (Recommandé) ». Publication contrôlée
+  n° 44 (exécution 48584902908, révision `7d435f33`), approuvée par le dirigeant depuis le compte GERIMMO : résultat
+  `publiee_verifiee`.
+- **Fusion de la PR #431 (lot 2 de l'audit), 10/12 vers 16 h 51 (heure de Paris)**, texte reçu mot pour mot :
+  « Fusionne ». PR #431 fusionnée par squash sur sa tête vérifiée (`66d6320f`) : `main` `fa92ff6d`.
+- **Mise en ligne du lot 2 de l'audit, 10/12 vers 16 h 52 puis 17 h 53 (heure de Paris)**, textes reçus mot pour mot :
+  « Publié » (16 h 52). Le lancement a été bloqué par le contrôle de sécurité de la session de Claude, qui ne l'a pas
+  lu comme un accord assez clair ; Claude n'a rien contourné et a demandé : « Voulez-vous que je lance la mise en ligne
+  du paquet 2 (écrans, menu de l'agent, parrainage caché) sur www.thirahome.fr ? ». Réponse reçue mot pour mot :
+  « Publié » (17 h 53), puis « Approuvé » (17 h 54), après l'approbation depuis le compte GERIMMO. Publication contrôlée
+  n° 45 (exécution 48598425583, révision `fa92ff6d`) : résultat `publiee_verifiee`.
+- **Recette de production n° 78 après les lots 1 et 2, 10/12 (soir, heure de Paris)** : 68 parcours sur 69, purge des
+  comptes fictifs vérifiée. Le seul échec vient du test, pas du site : le volet « Les étapes de ma première location »
+  du propriétaire est ouvert d'office depuis le lot 2 (ESP-04), et le test cliquait dessus pour l'ouvrir, ce qui le
+  refermait. Test corrigé sur une branche à part (n'ouvre le volet que s'il est fermé) ; la recette sera relancée
+  après « Fusionne ». Décision prudente de Claude : pas de nouvelle mise en ligne, le site n'est pas modifié.
+- **Surveillance de la PR #432 (test de recette et registres), 10/12 vers 18 h 24 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui, c'est quoi le 432 », en réponse à « Voulez-vous que je surveille la demande de fusion n° 432 et que je
+  corrige seul les erreurs du contrôle automatique, s'il y en a ? ». Ni fusion ni mise en ligne sans « Fusionne ».
+- **Fusion de la PR #432, 10/12 vers 20 h 02 (heure de Paris)**, texte reçu mot pour mot : « Fusionne ». PR #432
+  fusionnée par squash sur sa tête vérifiée (`e47d2e92`) : `main` `bce10585`. Pas de mise en ligne : seuls un test et
+  des registres changeaient. Recette de production n° 79 relancée ensuite sur `main` : 69 parcours sur 69, purge des
+  comptes fictifs vérifiée ; CI de `main` `bce10585` verte.
+- **Réparation du contrôle quotidien « Tests en base à J+60 », 10/12 vers 21 h 02 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui », en réponse à « Voulez-vous que je commence par réparer le contrôle quotidien ? ». Correction sur une
+  branche à part, avec sa PR ; pas de fusion sans « Fusionne ». Le contrôle ne touche ni le site en ligne ni la base de
+  production : il travaille sur une base jetable, dans GitHub.
+- **Surveillance de la PR #433 (contrôle quotidien à J+60), 10/12 vers 21 h 26 (heure de Paris)**, texte reçu mot pour
+  mot : « Oui », en réponse à « Voulez-vous que je surveille la demande de fusion n° 433 et que je corrige seul les
+  erreurs du contrôle automatique, s'il y en a ? ».
+- **Fusion de la PR #433, 10/12 vers 21 h 59 (heure de Paris)**, texte reçu mot pour mot : « Fusionne lorsqu'il sera
+  vert ». Lu par Claude comme un accord de fusion donné d'avance, valable pour la seule PR #433 et seulement une fois sa
+  CI verte sur la tête vérifiée. CI verte à 22 h 02 ; PR #433 fusionnée par squash sur `d1683a40` : `main` `1e1395d5`.
+  Pas de mise en ligne : seuls un contrôle de GitHub et des registres changeaient.
+- **Lot 3 de l'audit (règles et garde-fous), 10/12 vers 22 h 25 (heure de Paris)**, texte reçu mot pour mot : « Oui »,
+  en réponse à « Voulez-vous que je commence le paquet des règles et garde-fous maintenant ? ». Constats du lot :
+  ADM-01, 03 à 07, 12, 16, 18, 21 ; INC-01, 04, 08, 13 ; FIN-03, 06, 09 ; CON-02, 03, 05, 08, 10 ; ESP-18. Sans
+  nouvelle fonctionnalité ; une PR, sans fusion sans « Fusionne » ni mise en ligne sans « Publie ». Toute retouche de
+  la base passe par une migration additive et le circuit habituel (sauvegarde, simulation, application).
+- **Lot 3 : découpage et décisions prudentes de Claude, 10/12 au soir (heure de Paris)**, sans nouveau message du
+  dirigeant. Le lot est coupé en deux PR. La première (3a) ne touche que le code de l'application : CON-02, 05, 08,
+  10 ; ADM-03, 04, 05, 16, 18 (sa partie écran et geste), 21 ; ESP-18 ; INC-08 ; FIN-03. La seconde (3b), plus tard, porte
+  les constats qui demandent une migration (ADM-01, 06, 07, 12, la garde SQL d'ADM-18 ; INC-01, 04, 13 ; CON-03 ; FIN-06).
+  **FIN-09 (appeler le loyer dès l'activation) est écarté de 3a** : la base refuse de remettre en brouillon un bail dont
+  un loyer est appelé (`devalider_bail`), l'appel immédiat supprimerait donc le bouton « Corriger » d'un bail tout juste
+  activé. Le dirigeant choisira entre l'appel immédiat et la correction possible jusqu'au premier appel.
+  **CON-05** : pendant le lancement gratuit, la passe de nuit des abonnements saute les relances d'impayé,
+  l'alignement des quantités chez Stripe, la préparation des échéances et l'avis de reconduction ; elle garde ce qui
+  rend de l'argent ou constate ce que Stripe a déjà fait (fins pour impayé, rétractations, avoirs, reprise des
+  événements, contrôles).
+- **Surveillance de la PR #435 (lot 3a), 10/12 vers 23 h 12 (heure de Paris)**, texte reçu mot pour mot : « Oui », en
+  réponse à « Voulez-vous que je surveille la PR n° 435 et que je corrige seul les erreurs du contrôle automatique,
+  s'il y en a ? ».
+- **Fusion et publication du lot 3a, 10/12 vers 23 h 23 (heure de Paris)**, texte reçu mot pour mot : « Par la suite,
+  fusionne et publie ». Lu par Claude comme un accord donné d'avance, valable pour la seule PR #435 : fusion par squash
+  une fois sa CI verte sur la tête vérifiée, puis publication contrôlée de `main` (aucune migration dans ce lot).
+  L'approbation du déploiement en production reste au dirigeant, depuis son compte GitHub ; Claude ne l'approuve
+  jamais lui-même.
+- **CI de la PR #435, 10/12 vers 23 h 55 (heure de Paris)** : un seul échec, réel, l'essai d'accessibilité (axe,
+  règle `label-content-name-mismatch`) sur l'agenda de l'agence. Les cases du calendrier portaient une étiquette
+  (aria-label) qui ne reprenait pas le texte affiché depuis l'ajout du repère « 2 éch. ». Corrigé : le nom du jour
+  devient un texte réservé aux lecteurs d'écran, le nom lu ne change pas. Le calendrier du propriétaire a le même
+  défaut, plus ancien, que l'essai d'accessibilité n'examine pas : noté pour plus tard, hors de cette PR.
+- **Fusion de la PR #435 (lot 3a), 11/12 vers 1 h 50 (heure de Paris)**, sans nouveau message du dirigeant, au titre de
+  « Par la suite, fusionne et publie ». Avant cela, la PR #434 (« Comptabilité et dossier annuel du bailleur », onze
+  migrations) avait été fusionnée dans `main` et créait un conflit d'imports avec la PR #435 : `main` fusionnée dans la
+  branche, conflit résolu en gardant les deux imports. CI verte sur `d8026422` ; PR #435 fusionnée par squash :
+  `main` `4584f422`. **Publication suspendue par prudence** : publier `main` aurait aussi mis en ligne la Comptabilité,
+  que l'accord ne couvrait pas et qui exigeait ses onze migrations d'abord ; question posée au dirigeant.
+- **Publication de la Comptabilité avec le lot 3a, 11/12 vers 7 h 28 (heure de Paris)**, texte reçu mot pour mot :
+  « Oui », en réponse à « Une fois que vous aurez approuvé la mise à jour de la base sur GitHub, voulez-vous que je
+  publie le site avec la Comptabilité et mon lot ensemble ? ». Le passage « Migrations Supabase » n° 207, approuvé par
+  le dirigeant à ce moment-là, était une **simulation** des onze migrations : réussie, tout joué puis annulé.
+  Application réelle lancée par Claude (n° 208, simulation décochée, sur `4584f422`). Deux sauvegardes faites à
+  l'avance (7 h 35 et 9 h 10) ont expiré avant l'approbation : la garde refuse toute application plus de 90 minutes
+  après la dernière sauvegarde réussie. Claude a proposé d'attendre un signal plutôt que de multiplier les sauvegardes.
+- **Signal pour la mise à jour de la base, 11/12 vers 21 h 50 (heure de Paris)**, texte reçu mot pour mot : « Prêt »,
+  en réponse à « Quand vous aurez 10 minutes, écrivez-moi « prêt ». Je ferai alors une sauvegarde fraîche ».
+  Sauvegarde n° 166 réussie à 21 h 57.
+- **Approbation de la mise à jour de la base, 11/12 vers 21 h 58 (heure de Paris)**, texte reçu mot pour mot : « C'est
+  approuvé ». Passage n° 208 : dernière sauvegarde réussie il y a 1 min, `SIMULATION: false`, `COMMIT`. Les onze
+  versions (20261210151703 à 20261210191027) sont enregistrées en base (vérifié par lecture). Le site encore en ligne
+  (`fa92ff6`) restait sain : migrations additives ; les fonctions de règlement des factures modifiées gardent leurs
+  signatures et leur comportement pour les seuls règlements « bailleur » que l'ancienne version sait créer. D'où
+  `base_compatible` coché pour la publication.
+- **Approbation de la publication, 11/12 vers 22 h 02 (heure de Paris)**, texte reçu mot pour mot : « C'est
+  approuvé », après « Le lien » (lien renvoyé). Publication contrôlée n° 46 (`4584f422`,
+  `dpl_6sFEvZ6tEXUrTftrCZsXn6zmhcgA`, CI 48685103066) : `publiee_verifiee` ; `/api/sante` sert `4584f42`. Recette
+  n° 80 : 69 parcours sur 69, nettoyage compris.
+- **Contrôle planifié « Tests en base à J+60 », 11/12 vers 19 h 35 (heure de Paris)**, sans message du dirigeant
+  (vérification programmée par Claude). Premier passage planifié depuis la PR #433 (n° 9) : la base de test démarre,
+  18 548 essais réussis, **un échec d'essai, pas de l'application** : l'alerte J-30 de conservation attendait
+  « aujourd'hui + 20 jours » alors que l'échéance est « fin du bail + 36 mois » ; à J+60 (09/02/2027), la fin du bail
+  tombe le 29/02/2024 et l'échéance le 28/02/2027. Essai corrigé (même ordre de calcul que la mise en place) : PR #436,
+  passage J+60 n° 10 sur la branche réussi.
+- **Fusion de la PR #436, 11/12 vers 22 h 03 (heure de Paris)**, texte reçu mot pour mot : « Fusionne la 436 ». Lu par
+  Claude comme valable pour la seule PR #436, une fois sa CI verte sur la tête vérifiée. CI verte à 22 h 37 ; PR #436
+  fusionnée par squash sur `ee6eb0b8` : `main` `fbb32c67`. Pas de mise en ligne : seul un essai changeait.
+- **Ménage de l'audit des écrans, 06/12** (rappel, consigné alors dans la seule PR #414), texte reçu mot pour mot :
+  « Fais le ménage » (étape (4) du plan du 05/12) : retrait de `audit-ecrans/` par la PR #414, banc local démonté.
+  PR remise à jour le 14/12 (conflits des registres seuls) ; fusion sur « Fusionne » uniquement.
+- **Fusion de la PR #437, 11/12 vers 22 h 40 (heure de Paris)**, texte reçu mot pour mot : « Fusionne », en réponse à
+  « Voulez-vous que je fusionne la PR n° 437 dès que son contrôle sera vert ? ». Lu comme valable pour la seule
+  PR #437 (registres du 11/12), CI verte sur la tête `ffd21508` : `main` `da4b8421`. Pas de mise en ligne.
+- **Ancienne adresse dans les adresses autorisées de connexion, 14/12**, texte reçu mot pour mot : « Retire
+  Gerimmo.app des adresses autorisées. Pour le reste tu me conseil quoi ? ». Claude n'a pas accès à ce réglage de
+  Supabase (aucune clé de gestion, et règle de ne toucher à aucune clé) : marche à suivre donnée au dirigeant
+  (Authentication → URL Configuration → Redirect URLs, retirer les seules lignes gerimmo.app). Avancé de trois
+  semaines sur le calendrier prévu (vers le 08/01) : les liens envoyés avant le 09/12 ont expiré (24 h au plus) ; les
+  renvois publics de gerimmo.app vers thirahome.fr restent en place. Recette de production à relancer sur « fait ».
+- **Liste gardée et tri des propositions ouvertes, 14/12**, texte reçu mot pour mot : « Garde cette liste et tri les
+  54 propositions ». Ordre conseillé gardé : (1) partie base de données de l'audit (lot 3b) et calendrier du
+  propriétaire ; (2) renvoi définitif (308) de l'ancienne adresse, publié avec le (1) ; (3) loyer à l'activation : ne
+  rien changer (conseil, à confirmer) ; (4) tri des 54 PR ouvertes ; (5) clé de suivi des e-mails (Resend), posée par
+  le dirigeant pas à pas ; (6) six décisions de l'audit, trois points expert-comptable et juriste, contrôle de l'export
+  comptable avec l'outil des impôts. Tri proposé : 39 à fermer, 4 à garder (#414, #339, #366, #340), 11 mises à jour
+  d'outils à regrouper (Stripe à part).
+- **Fermeture de 39 PR, 14/12 vers 23 h 50 (heure de Paris)**, texte reçu mot pour mot : « Fais », en réponse à
+  « Voulez-vous que je ferme les 39 propositions du groupe 1 et que j'efface la branche de l'audit de Codex ? ».
+  Fermées sans fusion : la série de mi-novembre (#277, #287 à #292, #294 à #299, #302 à #311, #313 à #315, #321 à
+  #330), déjà intégrée à `main` (tous leurs fichiers nouveaux y sont, 90 à 100 % de leurs lignes) ; #245 (Node 24,
+  d'octobre, impossible à fusionner ; idée à refaire en petit) ; #423 (remplacée par #424) ; #412 (audit des écrans de
+  Codex, à ne pas laisser public). Têtes vérifiées identiques à celles du tri avant fermeture. La suppression de la
+  branche `codex/audit-ecrans-20261204` est **refusée à Claude** par l'accès GitHub de la session : à faire par le
+  dirigeant (bouton « Delete branch » de la PR #412). Les autres branches restent en place.

@@ -43,7 +43,7 @@ it("la page du lien n'est jamais gardée en cache", async () => {
   expect(entetes.find((e) => e.source === "/signature/caution/:path*")?.headers).toEqual([{ key: "Cache-Control", value: "no-store" }]);
 });
 
-describe("relecture du 24/10 : une session Gerimmo expirée ne détourne pas la confirmation de la caution", () => {
+describe("relecture du 24/10 : une session Thira expirée ne détourne pas la confirmation de la caution", () => {
   const HIER = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
   function sessionExpiree(erreurSession = false) {
     const q = { select: vi.fn(() => q), eq: vi.fn(() => q), then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: [{ role: "proprietaire_direct" }], error: null }).then(ok) };

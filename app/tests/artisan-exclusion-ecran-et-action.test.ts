@@ -107,7 +107,7 @@ describe("écran : la saisie est fermée à un artisan exclu, avec la raison", (
   it.each(pages)("%s — artisan en attente ou validé : aucun message, formulaires ouverts", async (_nom, rendre) => {
     sim.activite = activite(null);
     const page = await rendre();
-    expect(page).not.toContain("Gerimmo : vous ne pouvez plus");
+    expect(page).not.toContain("Thira : vous ne pouvez plus");
     expect(page).not.toContain("Saisie désactivée");
     expect(fieldsetsActifs(page)).toBeGreaterThan(0);
   });
@@ -141,7 +141,7 @@ describe("écran : la saisie est fermée à un artisan exclu, avec la raison", (
 
   it("les deux textes disent qui ferme, ce qui est fermé et ce qui reste ouvert", () => {
     for (const texte of Object.values(MESSAGE_ECRITURE_FERMEE)) {
-      expect(texte).toMatch(/Gerimmo/);
+      expect(texte).toMatch(/Thira/);
       expect(texte).toMatch(/clients, de chantiers, de devis ni de factures/);
       expect(texte).toMatch(/Vos dossiers, vos justificatifs et votre export restent consultables/);
       expect(texte).not.toMatch(/undefined|null|statut_plateforme|blacklist|RLS|RPC/i);
@@ -169,7 +169,7 @@ describe("action serveur : le refus tombe avant le PDF et avant toute pièce", (
   });
   const valider = () => enregistrerActivitePrivee(formulaire({ action: "valider_devis", id: "h1", revision: "3", devis_id: "d1" }));
 
-  it.each(["refuse", "liste_noire"] as const)("%s : valider un devis déjà en brouillon ne produit aucun PDF au gabarit Gerimmo", async (cas) => {
+  it.each(["refuse", "liste_noire"] as const)("%s : valider un devis déjà en brouillon ne produit aucun PDF au gabarit Thira", async (cas) => {
     sim.exclusion = cas;
     const r = await valider();
     expect(r).toEqual({ erreur: MESSAGE_ECRITURE_FERMEE[cas] });
@@ -207,9 +207,9 @@ describe("action serveur : le refus tombe avant le PDF et avant toute pièce", (
   });
 
   it("si la garde ne répond pas, l'action continue : la base refusera elle-même (la garde de la base fait foi)", async () => {
-    sim.rpc.mockImplementation(async (nom: string) => (nom === "artisan_exclusion_plateforme" ? { data: null, error: { message: "indisponible" } } : { data: null, error: { message: "Votre inscription a été refusée par Gerimmo : …" } }));
+    sim.rpc.mockImplementation(async (nom: string) => (nom === "artisan_exclusion_plateforme" ? { data: null, error: { message: "indisponible" } } : { data: null, error: { message: "Votre inscription a été refusée par Thira : …" } }));
     const r = await enregistrerActivitePrivee(formulaire({ action: "client", nom: "Mme Test", type: "particulier", adresse: "1 rue des Tests" }));
-    expect(r.erreur).toContain("refusée par Gerimmo");
+    expect(r.erreur).toContain("refusée par Thira");
     expect(ecritures()).toHaveLength(1);
   });
 });

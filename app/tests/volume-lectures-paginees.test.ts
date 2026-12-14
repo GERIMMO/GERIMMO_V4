@@ -147,7 +147,7 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     for (const m of MANDATS) expect(t).toContain(`Bailleur ${m.toUpperCase()}`);
     expect(t).toContain("Rapport de juin 2025");
     expect(t).toContain("Ouvrez la fiche du propriétaire pour générer un rapport de gestion, l’envoyer ou enregistrer un versement.");
-    expect(t).toContain("Le mandant reçoit son rapport par e-mail, sans compte Gerimmo.");
+    expect(t).toContain("Le mandant reçoit son rapport par e-mail, sans compte Thira.");
     expect(t).not.toContain("Aucun rapport de gestion encore généré");
   });
 

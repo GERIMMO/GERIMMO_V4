@@ -88,7 +88,7 @@ test("devis : l'artisan annonce sa garantie ; elle est sur le PDF et le proprié
     await expect(champ).toHaveAttribute("maxlength", "300");
     await expect(champ).not.toHaveAttribute("required", /.*/);
     await expect(page.getByLabel("Garantie que vous annoncez", { exact: false })).toHaveValue("");
-    await expect(page.locator("#garantie-annoncee-aide")).toHaveText("Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : Gerimmo ne garantit rien à votre place.");
+    await expect(page.locator("#garantie-annoncee-aide")).toHaveText("Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : Thira ne garantit rien à votre place.");
     await champ.fill(GARANTIE);
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await champ.scrollIntoViewIfNeeded();
@@ -126,7 +126,7 @@ test("devis : l'artisan annonce sa garantie ; elle est sur le PDF et le proprié
       await expect(lue).toBeVisible();
       await expect(lue).toContainText("Garantie annoncée par l’artisan");
       await expect(lue).toContainText(GARANTIE);
-      await expect(lue).toContainText("Engagement de l’artisan, pas de Gerimmo.");
+      await expect(lue).toContainText("Engagement de l’artisan, pas de Thira.");
       expect(await debordementHorizontal(p)).toBeLessThanOrEqual(1);
       await lue.scrollIntoViewIfNeeded();
       await p.screenshot({ path: info.outputPath("dossier-garantie-annoncee.png"), fullPage: true });
@@ -141,7 +141,7 @@ test("devis : l'artisan annonce sa garantie ; elle est sur le PDF et le proprié
       // Le titre est imprimé en capitales espacées : on le compare sans les espaces.
       expect(texte.replace(/\s+/g, "").toUpperCase()).toContain("DEVISDETRAVAUX");
       expect(texte).toContain(`Garantie annoncée par l’entreprise : ${GARANTIE}`);
-      expect(texte).not.toMatch(/Gerimmo garantit|garantie? par Gerimmo/i);
+      expect(texte).not.toMatch(/Thira garantit|garantie? par Gerimmo/i);
     } finally { await proprietaire.close(); }
   } finally {
     try {

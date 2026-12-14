@@ -34,7 +34,7 @@ export function phraseAvantLeGeste(geste: GesteAnticipe): string {
     case "terminer":
       return "Vous pouvez rendre compte dès maintenant, rien ne vous en empêche : l’écart avec le rendez-vous sera inscrit au dossier de l’incident.";
     case "facturer":
-      return "Vous pouvez déposer votre facture dès maintenant, rien ne vous en empêche : l’écart avec le rendez-vous sera inscrit au dossier de l’incident, et l’agence le lira avant de la valider.";
+      return "Vous pouvez déposer votre facture dès maintenant, rien ne vous en empêche : l’écart avec le rendez-vous sera inscrit au dossier de l’incident, et votre client le lira avant de la valider.";
   }
 }
 

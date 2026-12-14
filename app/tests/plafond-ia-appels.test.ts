@@ -147,7 +147,7 @@ describe("console : le brief IA et la rédaction d'un article", () => {
     const f = new FormData();
     f.set("sujet", "Expliquer le suivi d’un incident locatif");
     f.set("public", "Agences");
-    f.set("faits", "Gerimmo suit les incidents, les devis et les interventions des artisans.");
+    f.set("faits", "Thira suit les incidents, les devis et les interventions des artisans.");
     return f;
   };
 
@@ -218,7 +218,11 @@ describe("artisan : la proposition de devis", () => {
     expect(accord).not.toHaveBeenCalled();
   });
 
+  /** La session de l'artisan, qui lit l'interrupteur « aides par IA des espaces » (mission Thira, phase 2). */
+  const sessionArtisan = (iaOuverte: boolean) => ({ rpc: vi.fn(async (nom: string) => ({ data: nom === "service_payant_ouvert" ? iaOuverte : false, error: null })) });
+
   it("l'action de l'artisan réserve par le client de service (usage « devis ») avant l'appel", async () => {
+    m.createClient.mockResolvedValue(sessionArtisan(true));
     const upsert = vi.fn(async () => ({ error: null }));
     const service = { rpc: vi.fn(async (nom: string) => ({ data: nom === "reserver_appel_ia" ? "plafond" : [], error: null })), from: () => ({ upsert }) };
     m.charger
@@ -230,6 +234,24 @@ describe("artisan : la proposition de devis", () => {
     const enregistree = (upsert.mock.calls[0] as unknown as [{ proposition: { moteur: string; a_verifier: string[] } }])[0].proposition;
     expect(enregistree.moteur).toBe("references");
     expect(enregistree.a_verifier[0]).toMatch(/limite du jour/);
+  });
+
+  it("aides par IA pas encore ouvertes : ni réservation ni appel, la proposition vient des références et le dit", async () => {
+    const session = sessionArtisan(false);
+    m.createClient.mockResolvedValue(session);
+    const upsert = vi.fn(async () => ({ error: null }));
+    const service = { rpc: vi.fn(async () => ({ data: [], error: null })), from: () => ({ upsert }) };
+    m.charger
+      .mockResolvedValueOnce({ service, fiche: { artisan_id: "a1" }, demande: { statut: "envoyee", categorie: "plomberie_canalisation", description: "Fuite" }, preparation: null })
+      .mockResolvedValueOnce({ preparation: { statut: "brouillon", revision: 0 } });
+    await preparerPropositionDevis("s1");
+    expect(session.rpc).toHaveBeenCalledWith("service_payant_ouvert", { p_service: "ia_utilisateurs" });
+    expect(service.rpc).not.toHaveBeenCalledWith("reserver_appel_ia", expect.anything());
+    expect(appelsOpenAI()).toHaveLength(0);
+    const enregistree = (upsert.mock.calls[0] as unknown as [{ proposition: { moteur: string; a_verifier: string[] } }])[0].proposition;
+    expect(enregistree.moteur).toBe("references");
+    expect(enregistree.a_verifier[0]).toMatch(/disponible prochainement/);
+    expect(enregistree.a_verifier[0]).toContain("catalogue de références");
   });
 });
 
@@ -283,7 +305,7 @@ describe("console : l'écran de la limite quotidienne", () => {
     expect(html).toContain("L’étude des actualités de la veille (tâche planifiée)</b> — arrêté par « Tous les traitements contrôlés » et par « Veille réglementaire »");
     expect(html).toContain("La rédaction assistée d’un article (console)</b> — arrêté par « Tous les traitements contrôlés » et par « Publications et publicité »");
     expect(html).toContain("La proposition de devis préparée pour un artisan</b> — arrêté par « Tous les traitements contrôlés ».");
-    expect(html).toContain("Un lancement fait directement depuis GitHub, hors de Gerimmo, n’est ni compté ni arrêté.");
+    expect(html).toContain("Un lancement fait directement depuis GitHub, hors de Thira, n’est ni compté ni arrêté.");
     expect(html).toContain("Aujourd’hui : 0 appel sur 50 permis.");
   });
 
@@ -309,7 +331,7 @@ describe("console : l'écran de la limite quotidienne", () => {
 
 // ── L'écran Santé ne confond pas la limite de Gerimmo avec le crédit du fournisseur ──
 
-describe("Santé : un refus de Gerimmo n'est pas un crédit épuisé chez le fournisseur", () => {
+describe("Santé : un refus de Thira n'est pas un crédit épuisé chez le fournisseur", () => {
   it.each([MESSAGE_LIMITE_IA, MESSAGE_ARRET_IA, MESSAGE_CONTROLE_IA_INDISPONIBLE])("« %s »", (message) => {
     const maintenant = new Date().toISOString();
     for (const ligne of [
@@ -357,7 +379,8 @@ describe("inventaire : chaque appel payant de l'application passe par la garde",
     expect(lire("lib/missions-planifiees/veille.ts")).toMatch(/etudierVeille\(sources,\s*\(\)\s*=>\s*reserverAppelIA\(db,\s*'veille'\)\)/);
     expect(lire("lib/missions-planifiees/marketing.ts")).toMatch(/redigerArticleVeille\([^;]*\(\)\s*=>\s*reserverAppelIA\(db,\s*'redaction_veille'\)\)/);
     expect(lire("lib/missions-planifiees/marketing.ts")).toMatch(/creerVisuelMarketing\([^;]*async\s*\(\)\s*=>\s*\{\s*await reserverAppelIA\(db,\s*'visuel_marketing'\);\s*appelIAEngage\s*=\s*true;/);
-    expect(lire("app/artisan/devis/actions-preparation.ts")).toMatch(/proposerDevis\([^;]*\(\)\s*=>\s*reserverAppelIA\(service,\s*"devis"\)\)/);
+    // Mission Thira, phase 2 : l'interrupteur du superviseur est lu juste avant la réservation, dans la même garde.
+    expect(lire("app/artisan/devis/actions-preparation.ts")).toMatch(/proposerDevis\([^;]*async\s*\(\)\s*=>\s*\{(?:\s*\/\/[^\n]*)*\s*await exigerIAUtilisateurs\(await createClient\(\)\);\s*await reserverAppelIA\(service,\s*"devis"\);\s*\}\)/);
   });
 
   it("l'atelier de corrections réserve avant de lancer le travail du modèle chez GitHub", () => {

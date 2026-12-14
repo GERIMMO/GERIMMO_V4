@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 /**
  * Décision du dirigeant du 23/10/2026 (migration 20261023180000) : le réseau d'artisans suit la zone (codes postaux ou
  * départements) et les métiers que chaque artisan choisit lui-même. Plus d'ouverture commune × métier par la supervision,
@@ -105,11 +106,11 @@ export type ConditionPresence = {
 export function presenceReseau(fiche: FichePresenceReseau, exclu = false): { propose: boolean; conditions: ConditionPresence[] } {
   const conditions: ConditionPresence[] = [
     {
-      cle: "validation", libelle: "Inscription validée par Gerimmo", remplie: fiche.statut_plateforme === "valide",
-      aide: fiche.statut_plateforme === "refuse" ? "Votre inscription a été refusée : le motif figure sur cette page." : "Gerimmo relit votre inscription et vos attestations.",
-      manque: "la validation de votre inscription par Gerimmo",
+      cle: "validation", libelle: `Inscription validée par ${MARQUE.nom}`, remplie: fiche.statut_plateforme === "valide",
+      aide: fiche.statut_plateforme === "refuse" ? "Votre inscription a été refusée : le motif figure sur cette page." : `${MARQUE.nom} relit votre inscription et vos attestations.`,
+      manque: `la validation de votre inscription par ${MARQUE.nom}`,
     },
-    { cle: "siret", libelle: "SIRET vérifié", remplie: fiche.siret_etat === "verifie", aide: "La vérification est faite par Gerimmo.", manque: "la vérification de votre SIRET par Gerimmo" },
+    { cle: "siret", libelle: "SIRET vérifié", remplie: fiche.siret_etat === "verifie", aide: `La vérification est faite par ${MARQUE.nom}.`, manque: `la vérification de votre SIRET par ${MARQUE.nom}` },
     {
       cle: "public", libelle: "Profil public", remplie: fiche.visibilite === "publique",
       aide: "La validation ne rend pas votre profil public : vous seul le décidez, dans « Qui peut me solliciter ».",
@@ -124,9 +125,9 @@ export function presenceReseau(fiche: FichePresenceReseau, exclu = false): { pro
   ];
   if (exclu) {
     conditions.push({
-      cle: "exclusion", libelle: "Pas d’exclusion du réseau par Gerimmo", remplie: false,
-      aide: "Gerimmo vous a exclu du réseau : vous n’êtes plus proposé. Pour en parler, écrivez-nous depuis la page Assistance.",
-      manque: "la levée de votre exclusion du réseau par Gerimmo",
+      cle: "exclusion", libelle: `Pas d’exclusion du réseau par ${MARQUE.nom}`, remplie: false,
+      aide: `${MARQUE.nom} vous a exclu du réseau : vous n’êtes plus proposé. Pour en parler, écrivez-nous depuis la page Assistance.`,
+      manque: `la levée de votre exclusion du réseau par ${MARQUE.nom}`,
     });
   }
   return { propose: conditions.every((c) => c.remplie), conditions };
@@ -142,5 +143,5 @@ export function rappelPresenceReseau(p: { propose: boolean; conditions: Conditio
   if (manquantes.length === 1 && manquantes[0].cle === "public") {
     return { ton: "information", texte: "Votre profil est privé : seuls les clients qui vous ont ajouté à leur carnet peuvent vous solliciter. Pour être proposé aux propriétaires de votre zone, rendez-le public." };
   }
-  return { ton: "avertissement", texte: `Vous n’êtes pas encore proposé dans le réseau Gerimmo. Il vous manque : ${manquantes.map((c) => c.manque).join(" ; ")}.` };
+  return { ton: "avertissement", texte: `Vous n’êtes pas encore proposé dans le réseau ${MARQUE.nom}. Il vous manque : ${manquantes.map((c) => c.manque).join(" ; ")}.` };
 }

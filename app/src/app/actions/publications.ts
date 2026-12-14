@@ -8,6 +8,7 @@ import { santeFacebook } from "@/lib/marketing-meta";
 import { etatPageFacebook, RAISON_DIFFUSION_MASQUEE } from "@/lib/diffusion-facebook";
 import { journaliserSupervision, JOURNAL_A_VERIFIER } from "@/lib/journal-supervision";
 import { TACHES_SQL } from "@/lib/nom-arret-supervision";
+import { MARQUE } from "@/lib/marque";
 
 // Audit console 27/09 : chaque geste sur un article (proposer, modifier, faire
 // paraître, retirer, refuser, diffuser sur Facebook) laisse sa ligne au
@@ -158,7 +159,7 @@ export async function publierPublicationFacebook(id: string): Promise<EtatPublic
     .eq("id", id)
     .maybeSingle();
   if (erreurLecture || !article) return { erreur: "Article introuvable." };
-  if (article.statut !== "publiee" || !article.slug) return { erreur: "Faites d’abord paraître l’article dans le Journal Gerimmo." };
+  if (article.statut !== "publiee" || !article.slug) return { erreur: `Faites d’abord paraître l’article dans le Journal ${MARQUE.nom}.` };
   if (article.facebook_post_id) return { succes: "Cet article est déjà publié sur Facebook." };
   // Décision du dirigeant du 25/11/2026 : « la diffusion Facebook est masquée tant que la Page n'est pas vérifiée ».
   // L'éditeur masque « Publier sur Facebook » hors Page « Relié » ; l'action refuse aussi, avec la même lecture que
@@ -191,7 +192,7 @@ export async function publierPublicationFacebook(id: string): Promise<EtatPublic
       facebook_publie_le: new Date().toISOString(),
       facebook_erreur: null,
     }).eq("id", id);
-    if (error) return { erreur: "Facebook a publié, mais Gerimmo n’a pas pu enregistrer son identifiant. N’appuyez pas une seconde fois." };
+    if (error) return { erreur: `Facebook a publié, mais ${MARQUE.nom} n’a pas pu enregistrer son identifiant. N’appuyez pas une seconde fois.` };
   } catch (erreur) {
     const message = erreur instanceof Error ? erreur.message.slice(0, 500) : "La publication Facebook a échoué.";
     if (reserve) {
@@ -205,7 +206,7 @@ export async function publierPublicationFacebook(id: string): Promise<EtatPublic
   }
 
   revalidatePath(`/admin/publications/${id}`);
-  return { succes: "Gerimmo a publié l’article sur sa Page Facebook." + trace(journal) };
+  return { succes: `${MARQUE.nom} a publié l’article sur sa Page Facebook.` + trace(journal) };
 }
 
 export async function resoudreDiffusionFacebook(id: string, tentative: string, formulaire: FormData): Promise<EtatPublication> {
@@ -218,7 +219,7 @@ export async function resoudreDiffusionFacebook(id: string, tentative: string, f
     preuve = await retrouverPostFacebook({id,titre:a.titre,chapo:a.chapo,slug:a.slug,facebookTexte:a.facebook_texte,facebookImageUrl:a.facebook_image_url,origine:a.origine},tentative);
   } catch { return {erreur:"La Page Facebook est inaccessible. La tentative reste en vérification."}; }
   const absence = formulaire.get("absence") === "on";
-  if (!preuve && !absence) return {erreur:"Aucune preuve certaine trouvée. Vérifiez la publication sur la Page Gerimmo."};
+  if (!preuve && !absence) return {erreur:`Aucune preuve certaine trouvée. Vérifiez la publication sur la Page ${MARQUE.nom}.`};
   const r = await supabase.rpc("resoudre_tentative_facebook",{p_id:id,p_tentative:tentative,p_post:preuve,p_constat:String(formulaire.get("constat") ?? "").trim()});
   if (r.error || r.data !== true) return {erreur:"Résolution impossible. Vérifiez le constat, le délai de dix minutes et votre authentification."};
   revalidatePath(`/admin/publications/${id}`);

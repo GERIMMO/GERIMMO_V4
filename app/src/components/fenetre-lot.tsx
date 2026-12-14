@@ -55,6 +55,7 @@ import { mentionEtage } from "@/lib/etage";
 import { RELANCES_SUSPENDUES_SOUS_PLAN } from "@/lib/paliers-reception-loyer";
 import { jourDuMois } from "@/lib/jour-du-mois";
 import { interlocuteurLocataire, type InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
+import { MARQUE } from "@/lib/marque";
 
 // LA FENÊTRE DU LOT — sur le gabarit remis par l'humain le 12/09.
 //
@@ -1594,7 +1595,7 @@ function BlocRapport({ lotId, rapport, illisible = false, relire }: {
           </div>
         </>
       )}
-      <p className="text-xs text-muted-foreground">Le compte rendu complet est joint en PDF. Le propriétaire n’a pas besoin de compte Gerimmo.</p>
+      <p className="text-xs text-muted-foreground">Le compte rendu complet est joint en PDF. Le propriétaire n’a pas besoin de compte {MARQUE.nom}.</p>
       <BoutonEnvoi size="sm" enCours={enCours} enCoursTexte="Envoi…">
         {rapport.envoye_le ? "Renvoyer le compte rendu" : "Envoyer le compte rendu en PDF"}
       </BoutonEnvoi>

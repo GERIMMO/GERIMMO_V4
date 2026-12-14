@@ -59,7 +59,8 @@ describe("recherche transversale de la supervision", () => {
       "/admin/clients/artisans/artisan",
     ]);
     // Le même classement que Clients, et des statuts en français.
-    expect(r.resultats[1].detail).toBe("Agence · En essai");
+    // Pendant le lancement gratuit, un espace « essai » se lit « Lancement gratuit » (audit du 10/12, ECR-02).
+    expect(r.resultats[1].detail).toBe("Agence · Lancement gratuit");
     expect(r.resultats[2].detail).toBe("Propriétaire bailleur · Active");
     expect(r.resultats[3].detail).toContain("Validé");
     expect(r.resultats[3].detail).not.toContain("valide ");

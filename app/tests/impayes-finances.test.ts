@@ -31,12 +31,13 @@ function base_simulee({ tables = {}, rpc = {}, pannes = [] as string[] }: {
     const q: Record<string, unknown> = {
       then: (ok: (r: unknown) => unknown, ko?: (e: unknown) => unknown) => Promise.resolve().then(() => resoudre(filtres)).then(ok, ko),
     };
-    for (const op of ["eq", "in", "lt"]) q[op] = (col: string, val: unknown) => { filtres.push({ op, col, val }); return q; };
+    for (const op of ["eq", "in", "lt", "gte"]) q[op] = (col: string, val: unknown) => { filtres.push({ op, col, val }); return q; };
     for (const op of ["select", "order", "range", "limit"]) q[op] = () => q;
     return q;
   };
   const garde = (f: Filtre, l: Record<string, unknown>) => f.op === "eq" ? l[f.col] === f.val
-    : f.op === "in" ? (f.val as unknown[]).includes(l[f.col]) : Number(l[f.col]) < Number(f.val);
+    : f.op === "in" ? (f.val as unknown[]).includes(l[f.col])
+    : f.op === "gte" ? Date.parse(String(l[f.col])) >= Date.parse(String(f.val)) : Number(l[f.col]) < Number(f.val);
   return {
     from: (table: string) => chaine(filtres => pannes.includes(table) ? { data: null, error: { message: "panne" } }
       : { data: (tables[table] ?? []).filter(l => filtres.every(f => garde(f, l))), error: null }),
@@ -184,6 +185,31 @@ describe("les impayés à ce jour", () => {
         baux: [{ id: "lefebvre", organization_id: org, lot_id: "lot", etat: "termine", locataire_principal: null }] },
       rpc: { rappels_loyers_proprietaire: () => [terme({})] } });
     expect(await lireImpayesProprietaire(db, org, jour)).toEqual({ impayes: [], erreur: true });
+  });
+
+  // Audit du 10/12 (FIN-03) : la créance d'un décompte se dit à ce qu'il en reste, pas à son montant figé.
+  it("la créance d'un décompte se lit à ce qu'il en reste après les règlements enregistrés depuis l'arrêté ; réglée, elle disparaît", async () => {
+    const arrete = "2026-12-01T09:00:00+00:00";
+    const tables = {
+      restitutions: [
+        { organization_id: org, bail_id: "lefebvre", statut: "finalise", solde: -560, date_emission: "2026-12-01", montants_arretes_le: arrete },
+        { organization_id: org, bail_id: "solde", statut: "finalise", solde: -300, date_emission: "2026-12-01", montants_arretes_le: arrete },
+      ],
+      encaissements: [
+        // Déjà retranché des impayés arrêtés : il ne compte pas deux fois.
+        { organization_id: org, bail_id: "lefebvre", montant: 840, created_at: "2026-11-30T16:00:00+00:00" },
+        { organization_id: org, bail_id: "lefebvre", montant: 200.5, created_at: "2026-12-03T10:00:00+00:00" },
+        { organization_id: org, bail_id: "solde", montant: 300, created_at: "2026-12-02T10:00:00+00:00" },
+      ],
+      baux: [
+        { id: "lefebvre", organization_id: org, lot_id: "lot", etat: "termine", locataire_principal: null, date_fin: "2026-11-30" },
+        { id: "solde", organization_id: org, lot_id: "lot", etat: "termine", locataire_principal: null, date_fin: "2026-11-30" },
+      ],
+    };
+    const { impayes, erreur } = await lireImpayesProprietaire(base_simulee({ tables }), org, jour);
+    expect(erreur).toBe(false);
+    expect(impayes.map(i => [i.bail_id, i.reste])).toEqual([["lefebvre", 359.5]]);
+    expect(await lireImpayesProprietaire(base_simulee({ tables, pannes: ["encaissements"] }), org, jour)).toEqual({ impayes: [], erreur: true });
   });
 
   it("une base qui lève ne fait pas tomber Finances", async () => {

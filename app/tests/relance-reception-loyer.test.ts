@@ -204,7 +204,7 @@ it("Y-01 — locataire seul, envoi incertain : jamais « n’est pas partie » ;
   expect(r1.succes).not.toMatch(/n’est pas partie|pas parti/);
   expect(r1.succes).toContain("Relance non confirmée : elle est enregistrée dans le suivi du bail comme envoi non confirmé.");
   expect(r1.succes).toContain("1 envoi n’est pas confirmé (locataire@example.invalid) : il a peut-être eu lieu.");
-  expect(r1.succes).toContain("Ce palier de relance ne repart plus depuis Gerimmo, pour ne pas l’envoyer deux fois");
+  expect(r1.succes).toContain("Ce palier de relance ne repart plus depuis Thira, pour ne pas l’envoyer deux fois");
   expect(m.trace).toHaveBeenCalledTimes(1);
   expect(m.trace).toHaveBeenCalledWith(expect.objectContaining({niveau:"relance_1",note:expect.stringMatching(/ · aucun envoi confirmé · 1 envoi non confirmé \(peut-être parti\)$/)}),{onConflict:"id",ignoreDuplicates:true});
   // Paiement partiel (reste 500) : autre montant, donc autre clé d'envoi. Le palier est consigné : rien ne repart.
@@ -228,7 +228,7 @@ it("Y-01 — colocation, colocataire refusé un instant (429) : plus de « rées
   m.envoyer.mockImplementation(async (p:{to:string})=>p.to.startsWith("coloc")?ENVOI_LIMITE:{});
   const r=await envoyerRelanceReception("org","appel",{},f());
   expect(r.succes).toContain("1 envoi n’a pas abouti (coloc@example.invalid) : le service d’e-mail ne l’a pas pris en charge pour le moment, il n’est pas parti.");
-  expect(r.succes).toContain("Ce palier de relance ne repart plus depuis Gerimmo, pour ne pas l’envoyer deux fois : prévenez autrement la personne non servie.");
+  expect(r.succes).toContain("Ce palier de relance ne repart plus depuis Thira, pour ne pas l’envoyer deux fois : prévenez autrement la personne non servie.");
   expect(r.succes).not.toMatch(/réessayez/i);
   expect(String(m.trace.mock.calls[0][0].note)).toMatch(/ · 1 destinataire · 1 envoi à terminer \(non parti\)$/);
 });

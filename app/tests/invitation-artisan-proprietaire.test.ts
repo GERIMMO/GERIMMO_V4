@@ -710,7 +710,7 @@ describe.skipIf(!DB)("Invitation d'un artisan par un propriétaire direct", () =
       expect((await journal("invitation_artisan_bloquee"))[0].details.motif).toBe("liste_noire_locale");
     });
 
-    it("liste noire GLOBALE de Gerimmo : jamais rattaché", async () => {
+    it("liste noire GLOBALE de Thira : jamais rattaché", async () => {
       const r = await inviter();
       const artisan = await inscrire();
       await postgres();
@@ -744,7 +744,7 @@ describe.skipIf(!DB)("Invitation d'un artisan par un propriétaire direct", () =
     });
 
     // Relecture du 15/10 (mutants M21, M22) : « Validé » (sollicitable_plateforme) suit la barrière `artisan_affectable`.
-    it("« peut être sollicité » exige aussi le SIRET vérifié et l'absence de liste noire de Gerimmo", async () => {
+    it("« peut être sollicité » exige aussi le SIRET vérifié et l'absence de liste noire de Thira", async () => {
       const r = await inviter();
       const artisan = await inscrire();
       expect(await repondre(r.id)).toEqual({ etat: "acceptee" });
@@ -799,7 +799,7 @@ describe.skipIf(!DB)("Invitation d'un artisan par un propriétaire direct", () =
     });
   });
 
-  it("parcours complet : invité, inscrit, attestations déposées, PAS sollicitable avant validation, validé par Gerimmo, sollicité par le carnet (resté privé, il n'est pas au réseau)", async () => {
+  it("parcours complet : invité, inscrit, attestations déposées, PAS sollicitable avant validation, validé par Thira, sollicité par le carnet (resté privé, il n'est pas au réseau)", async () => {
     const r = await inviter();
     const artisan = await inscrire();
     for (const type of ["rc_pro", "decennale"]) {

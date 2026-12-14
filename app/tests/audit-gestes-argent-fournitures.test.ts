@@ -321,7 +321,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — dépenses et factures de fournit
   });
 
   // ───────────────────────── Suivi automatique d'une facture ─────────────────────────
-  describe("reglerFactureAutomatique — confier le suivi d'une facture à Gerimmo, ou le mettre en pause", () => {
+  describe("reglerFactureAutomatique — confier le suivi d'une facture à Thira, ou le mettre en pause", () => {
     const suivi = () => banc.sql<{ actif: boolean; par: string; etat: string }>("select actif, autorise_par::text as par, etat from public.factures_automatiques where id=$1", [facture]);
 
     it("activer puis mettre en pause : le réglage est enregistré au nom de la personne connectée", async () => {

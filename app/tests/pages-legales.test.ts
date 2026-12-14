@@ -49,7 +49,7 @@ describe("identité de l'éditeur", () => {
 
   it("un éditeur complet ne manque de rien, et fait disparaître l'encadré", () => {
     const complet = {
-      denomination: "Gerimmo SAS",
+      denomination: "Thira SAS",
       forme: "société par actions simplifiée",
       capital: "10 000 €",
       siege: "1 rue de la Paix, 75002 Paris",
@@ -69,7 +69,7 @@ describe("identité de l'éditeur", () => {
 
   it("un seul fait retiré suffit à rouvrir l'encadré", () => {
     const presque = {
-      denomination: "Gerimmo SAS",
+      denomination: "Thira SAS",
       forme: "SAS",
       capital: null,
       siege: "1 rue de la Paix, 75002 Paris",
@@ -92,7 +92,7 @@ describe("identité de l'éditeur", () => {
   // sans encadré ni blocage ; la console le rappelle (faitsACompleter).
   it("le médiateur manquant ne rouvre pas l'encadré mais reste à compléter", () => {
     const sansMediateur = {
-      denomination: "Gerimmo SAS", forme: "SAS", capital: null, siege: "1 rue de la Paix, 75002 Paris",
+      denomination: "Thira SAS", forme: "SAS", capital: null, siege: "1 rue de la Paix, 75002 Paris",
       rcs: "Paris 000 000 000", siret: "00000000000000", tvaIntracommunautaire: null,
       directeurPublication: "Une personne", email: "contact@exemple.fr", telephone: "01 00 00 00 00",
       mediateurNom: null, mediateurAdresse: null, mediateurSite: null,

@@ -11,6 +11,7 @@ import { Modale } from "@/components/ui/modale";
 import { ecrireSession, lireSession } from "@/lib/stockage-session";
 import { ModaleAlerte } from "@/app/agence/[orgId]/alertes/modale-alerte";
 import { racineEspace } from "@/lib/racine-espace";
+import { nomActuel } from "@/lib/marque";
 
 // Pop-up de synthèse des alertes à la connexion (S2, revue recette 08/08) :
 // uniquement les alertes qui me sont confiées (nominativement ou « tout le
@@ -242,7 +243,8 @@ export function SyntheseAlertes({
                                 // et coûte deux lignes sur un téléphone.
                                 !a.titre.includes(a.details.libelle) && (
                                   <span className="line-clamp-2 block text-[13px] text-muted-foreground">
-                                    {a.details.libelle}
+                                    {/* Texte écrit par la base, parfois avant Thira (audit du 10/12, ESP-07). */}
+                                    {nomActuel(a.details.libelle)}
                                   </span>
                                 )}
                             </span>

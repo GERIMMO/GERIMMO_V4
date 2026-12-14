@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { EnTetePublic, PiedPublic } from "@/components/chrome-public";
 import { OUTILS } from "@/lib/outils/catalogue";
-import { badgeEssai, dureeEssai } from "@/lib/tarifs";
+import { dureeEssai } from "@/lib/tarifs";
+import { LANCEMENT_GRATUIT, PHRASES_LANCEMENT, appelInscription, badgeOffre } from "@/lib/lancement";
 import { IconeTrait, PucesGratuit, TuileOutil, outilsPresentes } from "./icones-outils";
 import { DemandeRappel } from "@/components/demande-rappel";
 import { DonneesStructurees } from "@/components/donnees-structurees";
@@ -176,19 +177,19 @@ export function AppelEssai({ chemin }: { chemin?: string }) {
           <p
             className="mt-3 inline-flex rounded-full px-3 py-1 text-[12.5px] font-semibold bg-[var(--ivoire)] text-[var(--encre)]"
           >
-            {badgeEssai()}
+            {badgeOffre()}
           </p>
           <h2 id="appel-essai" className="mt-3 max-w-[26ch]">
             Retrouvez vos locations et vos justificatifs
           </h2>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--sur-marque)]/85">
-            {outil?.suite ?? "Réunissez vos baux, vos loyers et les pièces de votre patrimoine dans votre espace propriétaire."} Essai gratuit de {duree}, sans carte bancaire.
+            {outil?.suite ?? "Réunissez vos baux, vos loyers et les pièces de votre patrimoine dans votre espace propriétaire."} {LANCEMENT_GRATUIT ? PHRASES_LANCEMENT[0] : `Essai gratuit de ${duree}, sans carte bancaire.`}
           </p>
           <Link
             href="/inscription"
             className="public-appel-bouton mt-6"
           >
-            Créer mon compte — {duree} d&apos;essai
+            {appelInscription()}
             <span aria-hidden>→</span>
           </Link>
         </div>

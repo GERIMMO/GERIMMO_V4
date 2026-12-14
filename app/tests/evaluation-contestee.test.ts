@@ -44,7 +44,7 @@ describe("action retirerEvaluationContestee", () => {
     ["un contrôle d'accès illisible", { data: null, error: { message: "panne" } }],
   ])("%s : accès refusé, aucun retrait demandé", async (_libelle, reponse) => {
     banc.rpc.mockImplementation(async (fonction: string) => fonction === "is_super_admin" ? reponse : { data: null, error: null });
-    expect(await retirer({ motif: MOTIF, confirmation: "on" })).toEqual({ erreur: "Accès réservé à la supervision Gerimmo." });
+    expect(await retirer({ motif: MOTIF, confirmation: "on" })).toEqual({ erreur: "Accès réservé à la supervision Thira." });
     expect(appelsRetrait()).toHaveLength(0);
     expect(banc.revalidatePath).not.toHaveBeenCalled();
   });

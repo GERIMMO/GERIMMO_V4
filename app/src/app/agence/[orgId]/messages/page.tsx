@@ -14,8 +14,9 @@ import { MessagerieProprietaire, type FilConversation } from "./messagerie-propr
 import { ConversationProprietaire } from "./conversation-proprietaire";
 import type { MessagePersonne } from "../personnes/[personId]/carte-messages";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Messages — Gerimmo" };
+export const metadata = { title: `Messages — ${MARQUE.nom}` };
 
 // Messages (maquette v6) : toutes les conversations en un endroit — une
 // personne, son dernier message, ses non-lus. La conversation se lit et se

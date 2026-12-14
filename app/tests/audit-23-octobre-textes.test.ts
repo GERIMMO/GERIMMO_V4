@@ -9,6 +9,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/chrome-public", () => ({ EnTetePublic: () => null, PiedPublic: () => null }));
+// Pendant le lancement gratuit (décision du dirigeant du 07/12/2026 : « Oui, aligne le site »), /tarifs ne montre ni
+// grille ni abonnement. Ce fichier vérifie la page des prix telle qu'elle revient à la fin du lancement ; la page du
+// lancement est vérifiée par tests/site-lancement-gratuit.test.ts.
+vi.mock("@/lib/lancement", async (original) => ({ ...(await original<typeof import("@/lib/lancement")>()), LANCEMENT_GRATUIT: false }));
 import PageTarifs from "../src/app/tarifs/page";
 
 const page = fs.readFileSync(path.join(__dirname, "../src/app/tarifs/page.tsx"), "utf8");

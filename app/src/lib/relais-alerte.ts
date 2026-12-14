@@ -13,6 +13,7 @@ import { formaterDateHeureParis } from "./heure-paris";
 import { emailValide } from "./marque-organisation";
 import { arretSansEffet, nomArret } from "./nom-arret-supervision";
 import { DELAI_URGENCE_MAX_MINUTES, INTERVALLE_PASSAGE_URGENCES_MINUTES, libelleSortEmail, libelleUrgence, type UrgenceRecente } from "./relais-urgences";
+import { MARQUE } from "./marque";
 
 /** L'heure de l'alerte, à Paris (05 h 00, été comme hiver). */
 export const HEURE_RELAIS_PARIS = 5;
@@ -206,8 +207,8 @@ export function compteursDuRelais(c: ConstatRelais, adressesIgnorees = 0): Recor
 const enUrgences = (n: number) => `${n} urgence${n > 1 ? "s" : ""} en 24 h`;
 
 export function sujetAlerteRelais(points: number, urgences = 0): string {
-  if (points === 0 && urgences > 0) return `Gerimmo — relais de 5 h : rappel, ${enUrgences(urgences)}`;
-  return `Gerimmo — relais de 5 h : ${points} point${points > 1 ? "s" : ""} à vérifier${urgences > 0 ? `, ${enUrgences(urgences)}` : ""}`;
+  if (points === 0 && urgences > 0) return `${MARQUE.nom} — relais de 5 h : rappel, ${enUrgences(urgences)}`;
+  return `${MARQUE.nom} — relais de 5 h : ${points} point${points > 1 ? "s" : ""} à vérifier${urgences > 0 ? `, ${enUrgences(urgences)}` : ""}`;
 }
 
 function echapper(t: string): string {

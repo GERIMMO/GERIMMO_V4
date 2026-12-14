@@ -9,8 +9,9 @@
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import type { Metadata } from "next";
 import { couperAuMot } from "@/lib/utils";
+import { MARQUE } from "./marque";
 
-export const NOM_DU_SITE = "Gerimmo";
+export const NOM_DU_SITE = `${MARQUE.nom}`;
 
 /**
  * Le logo officiel sert aussi aux aperçus de partage.
@@ -19,7 +20,7 @@ const IMAGE_PARTAGE = {
   url: CHARTE_GERIMMO.logo,
   width: CHARTE_GERIMMO.logoLargeur,
   height: CHARTE_GERIMMO.logoHauteur,
-  alt: "Gerimmo — L’immobilier en confiance",
+  alt: `${MARQUE.nom} — L’immobilier en confiance`,
 };
 
 export const OPEN_GRAPH_PAR_DEFAUT = {

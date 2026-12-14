@@ -25,7 +25,7 @@ const bilan = { baux: 12, appels_crees: 12, quittances: 9, recus: 1, echecs: 0, 
 const REGIME = { nature: "franchise" } as const;
 const COMPLET = {
   STRIPE_SECRET_KEY: "sk_live_xxx", STRIPE_WEBHOOK_SECRET: "whsec_xxx", STRIPE_PRIX_BIEN: "price_1", STRIPE_PRIX_LOT_AGENCE: "price_2",
-  RESEND_API_KEY: "re_xxx", RESEND_EXPEDITEUR: "Gerimmo <no-reply@gerimmo.app>", YOUTRUST_API_KEY: "yt_xxx", YOUTRUST_ENV: "production",
+  RESEND_API_KEY: "re_xxx", RESEND_EXPEDITEUR: "Thira <no-reply@gerimmo.app>", YOUTRUST_API_KEY: "yt_xxx", YOUTRUST_ENV: "production",
   YOUTRUST_WEBHOOK_SECRET: "ytwh_xxx", CRON_SECRET: "un-secret", SUPABASE_SERVICE_ROLE_KEY: "service", OPENAI_API_KEY: "sk-xxx",
   NEXT_PUBLIC_SITE_URL: "https://gerimmo.app",
 };

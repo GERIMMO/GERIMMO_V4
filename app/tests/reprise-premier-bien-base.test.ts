@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { Client } from "pg";
 import { expect, it } from "vitest";
 import { verifierBaseDeTest } from "./garde-base";
@@ -12,6 +13,7 @@ it.skipIf(!url)("rouvre une seule fois l’essai expiré du titulaire sans bien,
   await db.connect();
   try {
     await db.query("begin");
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     const { compte, org, autre, commeTitulaire } = await preparerEssaiExpireSansBien(db);
     const fin = (await db.query("select (public.aujourdhui_paris()+6)::text as fin")).rows[0].fin;
     await commeTitulaire();
@@ -64,6 +66,7 @@ it.skipIf(!url)("applique, retire puis remet la migration en conservant la réou
   await db.connect();
   try {
     await db.query("begin");
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     await db.query(migration);
     const { org, commeTitulaire } = await preparerEssaiExpireSansBien(db);
     await commeTitulaire();

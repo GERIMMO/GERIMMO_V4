@@ -60,7 +60,7 @@ async function genererEtLire(page: Page, chemin: string): Promise<string> {
   return texteDuPdf(octets);
 }
 
-test("état des lieux de sortie : le PDF généré porte la date de l'entrée, ou un blanc à compléter si l'entrée n'est pas dans Gerimmo", async ({ page }, info) => {
+test("état des lieux de sortie : le PDF généré porte la date de l'entrée, ou un blanc à compléter si l'entrée n'est pas dans Thira", async ({ page }, info) => {
   test.setTimeout(240_000);
   const cible = process.env.SUPALOCAL_DB;
   test.skip(!cible || !/^postgres(?:ql)?:\/\/[^@]*@(?:127\.0\.0\.1|localhost):\d{1,5}\/gerimmo_ci_[a-z_]+_api$/.test(cible), "Base API fictive locale requise");
@@ -111,7 +111,7 @@ test("état des lieux de sortie : le PDF généré porte la date de l'entrée, o
     // ── 2. Pas d'entrée dans Gerimmo : la mention reste, à compléter à la main, et le PDF se génère.
     const texteSans = await genererEtLire(page, `/espace/${org}/baux/${sans.bail}/edl/${sans.sortie}`);
     expect(texteSans).toMatch(/État des lieux d['’]entrée établi le date à porter à la main/);
-    expect(texteSans).toMatch(/aucun état des lieux d['’]entrée signé n['’]est enregistré dans Gerimmo pour ce bail/);
+    expect(texteSans).toMatch(/aucun état des lieux d['’]entrée signé n['’]est enregistré dans Thira pour ce bail/);
     expect(texteSans).not.toContain(d.debut_fr);
   } finally {
     await db.query("rollback").catch(() => {});

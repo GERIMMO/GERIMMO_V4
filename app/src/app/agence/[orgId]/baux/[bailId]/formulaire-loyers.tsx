@@ -56,6 +56,7 @@ import { CleEnvoi } from "@/components/cle-envoi";
 import { ConfirmationEncaissement } from "@/components/confirmation-encaissement";
 import { IndicePropose } from "./indice-propose";
 import { RegularisationFournitures } from "@/components/regularisation-fournitures";
+import { MARQUE } from "@/lib/marque";
 
 // Les modes de règlement qu'une agence rencontre vraiment. « autre » évite de
 // bloquer quelqu'un sur un cas rare.
@@ -69,6 +70,7 @@ export const MODES_PAIEMENT: Record<string, string> = {
 };
 
 import { MontantsDuLoyer } from "@/components/montants-loyer";
+import type { CreanceDecompte } from "@/lib/creance-decompte";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { totalEncaissements, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 
@@ -309,6 +311,7 @@ export function FormulaireLoyers({
   aujourdhui = aujourdhuiParis(),
   decompteSortie = "non_finalise",
   decompteDocumentId,
+  creanceDecompte = null,
   planApurement = null,
   avertissementDpe = null,
   cautionAuBail = false,
@@ -348,6 +351,11 @@ export function FormulaireLoyers({
   decompteSortie?: EtatDecompteSortie;
   decompteDocumentId?: string;
   /**
+   * Audit du 10/12 (FIN-03) : la créance d'un décompte de sortie finalisé et ce qu'il en reste (lib/creance-decompte.ts),
+   * calculés par la page ; null quand le décompte n'est pas finalisé ou n'a pas pu être lu en entier.
+   */
+  creanceDecompte?: CreanceDecompte | null;
+  /**
    * Phase 3, lot 44 (reprise, C65) : le plan d'apurement en cours du bail (actif ou en défaut), `depuis` étant le jour de son
    * activation ; null s'il n'y en a pas (ou s'il n'a pas pu être lu : l'action le relit et refuse alors d'enregistrer).
    */
@@ -375,6 +383,9 @@ export function FormulaireLoyers({
   );
   const idNumeroRecommande = useId();
   const recouvrementOuvert = decompteSortie === "non_finalise";
+  // Audit du 10/12 (FIN-03) : un décompte de sortie finalisé qui laisse une créance sur le locataire garde la saisie
+  // d'un encaissement, pour son règlement, tant qu'il en reste. Le serveur plafonne au reste (ajouterEncaissement).
+  const creanceOuverte = decompteSortie === "finalise" && creanceDecompte !== null && creanceDecompte.reste > 0;
   // Un terme payé en partie dont l'échéance est passée est en retard lui aussi (audit de cohérence du 30/11/2026).
   const impaye = recouvrementOuvert && echeancier.some((l) => termeEnRetard(l, aujourdhui));
   const rappelCaution = rappelInformationCaution(echeancier, cautionAuBail, aujourdhui);
@@ -532,7 +543,7 @@ export function FormulaireLoyers({
           les loyers d'avant — et pour mener au premier geste utile : enregistrer le loyer du mois, déjà payé. */}
       {loyersSuivisDepuis && (
         <p className="text-sm" data-loyers-suivis-depuis>
-          Gerimmo suit les loyers de ce bail depuis {loyersSuivisDepuis}. Ceux d&apos;avant n&apos;y figurent pas : ils ne sont pas réclamés.
+          {MARQUE.nom} suit les loyers de ce bail depuis {loyersSuivisDepuis}. Ceux d&apos;avant n&apos;y figurent pas : ils ne sont pas réclamés.
         </p>
       )}
 
@@ -547,10 +558,21 @@ export function FormulaireLoyers({
         </div>
       )}
 
+      {/* Audit du 10/12 (FIN-03) : la créance du décompte se dit à son montant restant, pas au montant figé. */}
+      {decompteSortie === "finalise" && creanceDecompte !== null && creanceDecompte.creance > 0 && (
+        <p className="text-sm" data-creance-decompte>
+          {creanceOuverte
+            ? <>Décompte de sortie finalisé : le locataire doit encore <strong>{eur(creanceDecompte.reste)}</strong> (créance
+              de {eur(creanceDecompte.creance)} au décompte{creanceDecompte.recuDepuis > 0 ? `, ${eur(creanceDecompte.recuDepuis)} reçus depuis` : ""}).
+              Enregistrez ici son règlement, dans la limite de ce reste.</>
+            : <>Décompte de sortie finalisé : la créance de {eur(creanceDecompte.creance)} est réglée.</>}
+        </p>
+      )}
+
       {/* Saisir un encaissement.
           En erreur, la saisie est reposée via etatEnc.valeurs (recette 22/08) */}
-      {recouvrementOuvert && <div className="space-y-2">
-        <p className="text-sm font-medium">Saisir un encaissement</p>
+      {(recouvrementOuvert || creanceOuverte) && <div className="space-y-2">
+        <p className="text-sm font-medium">{creanceOuverte ? "Saisir un règlement de la créance" : "Saisir un encaissement"}</p>
         <form data-saisie-confirmee action={formEnc} className="flex flex-wrap items-end gap-2">
           {/* D05 : la clé de CET envoi, rejouée telle quelle tant que le serveur n'a pas confirmé l'enregistrement. */}
           <CleEnvoi etat={etatEnc} />
@@ -911,7 +933,7 @@ export function FormulaireLoyers({
             l&apos;enregistrez ici ; un terme déjà appelé n&apos;est pas modifié. La révision d&apos;une année se demande au plus tard un an après sa date
             de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
             consultée le 24/11/2026). Une seule
-            révision par année de bail ; le dépôt et les provisions ne changent pas. Gerimmo refuse la révision si le
+            révision par année de bail ; le dépôt et les provisions ne changent pas. {MARQUE.nom} refuse la révision si le
             dernier DPE classe le logement F ou G : la loi l&apos;interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
           </p>
           {datesDuJour && (
@@ -1027,8 +1049,8 @@ export function FormulaireLoyers({
             commencés avant le premier mois suivi sont refusés par la base ; on le dit avant la saisie. */}
         {!chargesForfait && loyersSuivisDepuis && premierExerciceRegularisable !== null && (
           <p className="text-sm text-muted-foreground" data-regularisation-apres-bascule>
-            Les loyers de ce bail sont suivis ici depuis {loyersSuivisDepuis} : le premier exercice de charges régularisable dans Gerimmo est {premierExerciceRegularisable}.
-            Les exercices commencés avant se régularisent en dehors de Gerimmo, qui ne connaît pas les provisions versées jusque-là.
+            Les loyers de ce bail sont suivis ici depuis {loyersSuivisDepuis} : le premier exercice de charges régularisable dans {MARQUE.nom} est {premierExerciceRegularisable}.
+            Les exercices commencés avant se régularisent en dehors de {MARQUE.nom}, qui ne connaît pas les provisions versées jusque-là.
           </p>
         )}
         {/* Audit palier 1 du 22/11/2026, P1-10 (relevé C14) : l'écran citait « loi 89-462, art. 23-1 », référence
@@ -1153,7 +1175,7 @@ export function FormulaireLoyers({
             justificatif obligatoire, joint au décompte du locataire. Contrat individuel de
             colocation : seule la part de la chambre (sa surface sur celle des chambres) est
             imputée. Un complément se prescrit par trois ans à compter du jour où le bailleur a connu
-            les dépenses (art. 7-1) : pour un exercice de plus de trois ans, Gerimmo avertit et demande
+            les dépenses (art. 7-1) : pour un exercice de plus de trois ans, {MARQUE.nom} avertit et demande
             une confirmation.
             {aideSoldeNonAppele(decompteSortie)}
           </p>

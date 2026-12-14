@@ -1,3 +1,4 @@
+import { MARQUE } from "./marque";
 // LA DIFFUSION FACEBOOK SELON L'ÉTAT DE LA PAGE (décision du dirigeant du 25/11/2026, suite des défauts E198 et E101).
 //
 // La Page Facebook de Gerimmo se lit d'une seule façon, celle de « Vos canaux de diffusion » (admin/marketing) :
@@ -15,8 +16,8 @@ export function etatPageFacebook(sante: { configure: boolean; erreur?: string })
 
 /** Pourquoi la diffusion n'est pas proposée ; le renvoi à « Vos canaux de diffusion » le suit (où vérifier la Page). */
 export const RAISON_DIFFUSION_MASQUEE: Record<Exclude<EtatPageFacebook, "relie">, string> = {
-  a_verifier: "La connexion à la Page Facebook est à vérifier : Gerimmo n’arrive pas à lire la Page, la diffusion sur Facebook n’est donc pas proposée.",
-  a_relier: "La Page Facebook n’est pas encore reliée à Gerimmo : la diffusion sur Facebook n’est pas proposée.",
+  a_verifier: `La connexion à la Page Facebook est à vérifier : ${MARQUE.nom} n’arrive pas à lire la Page, la diffusion sur Facebook n’est donc pas proposée.`,
+  a_relier: `La Page Facebook n’est pas encore reliée à ${MARQUE.nom} : la diffusion sur Facebook n’est pas proposée.`,
 };
 
 /** L'endroit où la Page se vérifie : son état et sa connexion, sur « Marketing et contenus ». */

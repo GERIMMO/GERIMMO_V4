@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { MarqueGerimmo } from "@/components/marque-gerimmo";
 import { LienNavigationPublique, MenuPublicMobile } from "@/components/menu-public-mobile";
 import "@/app/vitrine.css";
+import { MARQUE } from "@/lib/marque";
 
 const NAVIGATION = [
   ["/#fonctionnalites", "La solution"],
@@ -24,7 +25,7 @@ function BandeauPublic() {
   return (
     <header className="bandeau-public public-navigation print:hidden">
       <div className="public-navigation-interieur">
-        <Link href="/" aria-label="Gerimmo — accueil" className="public-logo"><MarqueGerimmo /><span className="ambiance-repere" aria-hidden="true" /></Link>
+        <Link href="/" aria-label={`${MARQUE.nom} — accueil`} className="public-logo"><MarqueGerimmo /><span className="ambiance-repere" aria-hidden="true" /></Link>
         <nav aria-label="Navigation principale" className="public-nav-bureau">
           {NAVIGATION.map(([href, titre]) => <LienNavigationPublique key={href} href={href}>{titre}</LienNavigationPublique>)}
         </nav>
@@ -51,14 +52,14 @@ export function PiedPublic({ courant }: { courant?: string }) {
     <footer className="public-pied print:hidden">
       <div className="public-conteneur public-pied-grille">
         <div className="public-pied-marque">
-          <Link href="/" aria-label="Gerimmo — accueil"><MarqueGerimmo surEncre /></Link>
+          <Link href="/" aria-label={`${MARQUE.nom} — accueil`}><MarqueGerimmo surEncre /></Link>
           <p>Vos biens, vos locataires et vos documents.<br />Tout simplement, au même endroit.</p>
         </div>
         {GROUPES_PIED.map(({ titre, liens }) => (
           <nav key={titre} aria-label={titre}><p>{titre}</p>{liens.map(([href, libelle]) => <Link key={href} href={href} aria-current={href === courant ? "page" : undefined}>{libelle}</Link>)}</nav>
         ))}
       </div>
-      <div className="public-conteneur public-pied-bas"><span>© Gerimmo {new Date().getFullYear()}</span><span>L’immobilier en confiance.</span></div>
+      <div className="public-conteneur public-pied-bas"><span>© {MARQUE.nom} {new Date().getFullYear()}</span><span>L’immobilier en confiance.</span></div>
     </footer>
   );
 }

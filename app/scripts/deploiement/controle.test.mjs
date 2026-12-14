@@ -33,6 +33,27 @@ test("trois contrôles de production confirment la publication", async () => {
   const s = scenario(); const r = await controlerPublication(o, s.p);
   assert.equal(r.etat, "publiee_verifiee"); assert.deepEqual(s.appels, [["promote", o.deploymentId]]);
 });
+test("la nouvelle adresse publique est contrôlée pendant la publication", async () => {
+  const s = scenario();
+  const health = s.p.health;
+  const adressesPubliques = [];
+  s.p.health = async (url, publicSite) => {
+    if (publicSite) adressesPubliques.push(url);
+    return health(url);
+  };
+  const productionOrigin = "https://www.thirahome.fr";
+  assert.equal((await controlerPublication({ ...o, productionOrigin }, s.p)).etat, "publiee_verifiee");
+  assert.deepEqual(adressesPubliques, [productionOrigin, productionOrigin, productionOrigin]);
+});
+test("une origine non admise bloque la publication avant toute lecture externe", async () => {
+  for (const productionOrigin of ["https://www.thirahome.fr.evil.test", "http://www.thirahome.fr", "https://www.thirahome.fr/", "https://www.thirahome.com"]) {
+    let lectures = 0;
+    const s = scenario({ ci: async () => { lectures++; return null; } });
+    await assert.rejects(() => controlerPublication({ ...o, productionOrigin }, s.p), /L’adresse de production est invalide/);
+    assert.equal(lectures, 0);
+    assert.deepEqual(s.appels, []);
+  }
+});
 for (const patch of [{ event: "pull_request" }, { head_branch: "feature" }, { head_repository: { full_name: "fork/app" } }, { head_sha: ancienSha }, { workflow_id: 99 }, { conclusion: "failure" }]) {
   test(`CI non fiable refusée : ${JSON.stringify(patch)}`, async () => {
     const s = scenario(); const ci = await s.p.ci(); s.p.ci = async () => ({ ...ci, ...patch });

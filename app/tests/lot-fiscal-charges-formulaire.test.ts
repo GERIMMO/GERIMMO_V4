@@ -35,7 +35,7 @@ describe("D37 : champ des intérêts d'emprunt", () => {
     expect(interets).toContain('required=""');
   });
 
-  it("l'aide dit que le montant vient du livre, que l'écart sera signalé, et ne dit plus que Gerimmo ne peut pas le lire", () => {
+  it("l'aide dit que le montant vient du livre, que l'écart sera signalé, et ne dit plus que Thira ne peut pas le lire", () => {
     expect(html).toContain("Prérempli avec le montant déjà qualifié en ligne 250 dans votre livre (modifiable)");
     expect(html).toContain("le PDF signale l’écart avec le livre");
     expect(html).not.toContain("ne peut pas déduire");

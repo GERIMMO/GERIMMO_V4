@@ -357,6 +357,14 @@ export default async function PageLogementLocataire(
             {/* Le nom de la page où il mène (24/09) */}
             Mes paiements
           </Link>
+          {/* Audit du 10/12 (ESP-10) : la page des relevés n'était atteignable que lorsqu'un relevé était attendu. Le
+              locataire y relit les index qu'il a transmis (historique), par exemple pour vérifier une régularisation. */}
+          <Link
+            href={`/locataire/${orgId}/releves`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Mes relevés de compteurs
+          </Link>
         </div>
       </div>
 

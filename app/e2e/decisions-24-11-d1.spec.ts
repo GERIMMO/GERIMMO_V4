@@ -38,7 +38,7 @@ test.describe("propriétaire", () => {
     await page.goto(`/espace/${ORG}`);
     await page.getByRole("navigation", { name: "Statistiques et journal" }).getByRole("link", { name: /^Journal/ }).click();
     await expect(page).toHaveURL(`/espace/${ORG}/journal`);
-    await expect(page.getByRole("heading", { level: 1, name: "Le journal Gerimmo" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Le journal Thira" })).toBeVisible();
 
     await page.goto(`/espace/${ORG}/journal/${ARTICLE}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -127,11 +127,17 @@ export function FormulaireCloture({
   incidentId,
   motifs,
   apresSucces,
+  avertissements,
 }: {
   orgId: string;
   incidentId: string;
   motifs: string[];
   apresSucces?: () => void;
+  /**
+   * Audit du 10/12 (INC-08) : ce que le gérant doit savoir avant de clore (facture de l'artisan en attente de décision,
+   * travaux déclarés avant le rendez-vous). Calculé là où les données sont déjà lues (le dossier) ; absent ailleurs.
+   */
+  avertissements?: string[];
 }) {
   const actionLiee = cloturerIncident.bind(null, orgId, incidentId);
   const idMotif = useId();
@@ -173,6 +179,22 @@ export function FormulaireCloture({
           className={classeTextarea}
         />
       </div>
+      {/* Audit du 10/12 (INC-08) : un avertissement, jamais un blocage — la clôture reste possible. */}
+      {avertissements && avertissements.length > 0 && (
+        <div
+          role="note"
+          data-avertissements-cloture
+          className="space-y-1 rounded-lg border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-sm text-[var(--warning-soft-foreground)]"
+        >
+          <p className="font-medium">Avant de clôturer :</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {avertissements.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+          <p>Vous pouvez tout de même clôturer l&apos;incident.</p>
+        </div>
+      )}
       <Retour etat={etat} />
       <BoutonEnvoi variant="outline" enCoursTexte="Clôture…">
         Clôturer l&apos;incident

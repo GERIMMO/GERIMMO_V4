@@ -22,6 +22,14 @@ export function echeanceTraitement(nom: string, maintenant: Date): string | null
   const plan = vercel.crons.find(c => c.path.endsWith(`?mission=${nom}`) || c.path === `/api/cron/${nom}`);
   // Sauvegarde GitHub (sauvegarde.yml) et cycle pg_cron (D07), tous deux en UTC.
   const horaire = cycle ? "0 5 1 * *" : nom === "sauvegarde" ? "20 1 * * *" : plan?.schedule;
+  // Audit du 10/12 (CON-08) : la tâche des factures tourne chaque minute (« * * * * * ») : son créneau suivant est la
+  // minute qui vient, pas « horaire à vérifier ».
+  if (horaire === "* * * * *") {
+    const minute = new Date(maintenant);
+    minute.setUTCSeconds(0, 0);
+    minute.setUTCMinutes(minute.getUTCMinutes() + 1);
+    return minute.toISOString();
+  }
   const [minute, heure] = horaire?.split(" ") ?? [];
   if (!minute || !heure || !/^\d+$/.test(minute) || !/^\d+$/.test(heure)) return null;
   const date = new Date(maintenant);

@@ -15,6 +15,7 @@
 // dont on devine les parties n'engage personne.
 
 import type { RegimeTva } from "@/lib/tarifs";
+import { MARQUE } from "./marque";
 
 export type FaitEditeur = string | null;
 
@@ -320,6 +321,8 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     cle: "vercel",
     sousTraitantClient: true,
     nom: "Vercel",
+    // Ce rôle figure dans le texte des conditions, versionné (tests/conditions-empreinte.test.ts) : la mesure d'audience
+    // de Vercel (mission Thira, phase 4) est décrite dans /confidentialite, pas ici, pour ne pas changer les conditions.
     role: "Hébergement et diffusion de l'application",
     // La région des fonctions est fixée dans vercel.json (`regions: ["cdg1"]`) :
     // sans ce réglage, Vercel exécute le serveur à Washington, et les données
@@ -332,7 +335,7 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     sousTraitantClient: true,
     nom: "Resend",
     role: "Envoi des courriels du service (quittances, avis, relances, rappels)",
-    // Domaine d'envoi gerimmo.app créé en région eu-west-1 (constaté dans le
+    // Domaine d'envoi historique créé en région eu-west-1 (constaté dans le
     // tableau de bord Resend par le porteur, 27/09).
     localisation: "Région eu-west-1 (Irlande)",
     documentation: "https://resend.com/legal/privacy-policy",
@@ -371,7 +374,7 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     // Audit palier 1 du 22/11/2026 (P0-10) : le rôle public taisait deux envois faits à la demande de l'utilisateur —
     // l'assistant « Demander à Gerimmo » (lib/conversation-privee-ia.ts) et la lecture assistée d'une facture ou d'une
     // photo de compteur (lib/lecture-document-ia.ts), qui transmet le fichier entier. Il les nomme désormais.
-    role: "Aides par intelligence artificielle, déclenchées à la demande : assistant « Demander à Gerimmo » (le sujet choisi et les messages écrits par l’utilisateur, sans dossier joint) ; lecture assistée d’une facture ou d’une photo de compteur (le fichier choisi par l’utilisateur, avec ce qu’il contient) ; propositions de devis artisans (catalogue tarifaire et symptômes techniques sélectionnés, sans nom, adresse ni description libre des occupants). Assistance rédactionnelle de la supervision (veille, brouillons et illustrations du Journal) : textes éditoriaux publics",
+    role: `Aides par intelligence artificielle, déclenchées à la demande : assistant « Demander à ${MARQUE.nom} » (le sujet choisi et les messages écrits par l’utilisateur, sans dossier joint) ; lecture assistée d’une facture ou d’une photo de compteur (le fichier choisi par l’utilisateur, avec ce qu’il contient) ; propositions de devis artisans (catalogue tarifaire et symptômes techniques sélectionnés, sans nom, adresse ni description libre des occupants). Assistance rédactionnelle de la supervision (veille, brouillons et illustrations du Journal) : textes éditoriaux publics`,
     // Pour le Client, la supervision éditoriale n'est pas un traitement pour son compte : `roleClient` alimente
     // l'annexe 1 des conditions, dont le texte est figé par version (tests/conditions-empreinte.test.ts).
     // Version du 24/11/2026 (écart R34-A1, décision Q15) : l'annexe ne citait que les propositions de devis. Elle
@@ -380,6 +383,8 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     //  · lib/lecture-document-ia.ts — le fichier entier (PDF ou image), encodé dans la requête ;
     //  · lib/proposition-devis-ia.ts — la catégorie, les symptômes reconnus dans une liste fermée de mots, le catalogue.
     // La changer exige une nouvelle version des conditions.
+    // 06/12/2026 : ce texte appartient à la version en vigueur des conditions ; il garde l'ancien nom de l'assistant
+    // jusqu'à la prochaine version (voir CONDITIONS_VERSION).
     roleClient: "Aides par intelligence artificielle, déclenchées à la demande de l'utilisateur : assistant « Demander à Gerimmo » (le sujet choisi et les messages de la conversation, avec tout ce que l'utilisateur y écrit ; aucun dossier n'est joint) ; lecture assistée d'une facture ou d'une photo de compteur (le fichier choisi par l'utilisateur, transmis en entier avec tout ce qu'il contient) ; propositions de devis artisans (catégorie de la demande, symptômes techniques reconnus dans une liste fermée de mots et catalogue tarifaire, à l'exclusion des noms, adresses et descriptions libres des occupants)",
     // L'espace artisan n'a ni l'assistant ni la lecture assistée (réservés aux espaces propriétaire et locataire) :
     // pour l'Artisan, OpenAI ne reçoit que les propositions de devis. Ce texte est celui de l'annexe des conditions de
@@ -439,7 +444,7 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     cle: "ademe",
     nom: "ADEME (data.ademe.fr)",
     // Un service public interrogé à la demande, pas un sous-traitant de Gerimmo (comme la Base Adresse Nationale).
-    role: "Service public interrogé par Gerimmo, à votre demande, pour retrouver un diagnostic de performance énergétique à partir de son numéro ; il reçoit ce seul numéro, jamais votre identité ni l'adresse de votre connexion",
+    role: `Service public interrogé par ${MARQUE.nom}, à votre demande, pour retrouver un diagnostic de performance énergétique à partir de son numéro ; il reçoit ce seul numéro, jamais votre identité ni l'adresse de votre connexion`,
     // Non établie par le code : à saisir dans /admin/parametres (clé `localisationAdeme`), jamais devinée ici.
     localisation: null,
     documentation: "https://data.ademe.fr/datasets/dpe03existant",
@@ -571,6 +576,10 @@ export function reservesLegales(editeur: Record<string, FaitEditeur> = EDITEUR):
 // personne est retirée, l'article 17 ne promet le rappel du médiateur que dans la réponse qui clôt une réclamation
 // faite depuis « Aide et retours »). Déclarée « nouvelles souscriptions uniquement » dans conditions-versions.json : le recueil de l'accord
 // exprès des clients déjà abonnés est un autre lot (décision Q15, lot D4).
+// 06/12/2026 (passage de Gerimmo à Thira) : PAS de nouvelle version. Le texte des conditions garde l'ancien nom ; un avis
+// au-dessus du texte, hors de lui, dit le changement de nom (components/coquille-legale.tsx, AvisChangementDeNom). Le
+// lancement gratuit change de toute façon le contrat (prix de l'article 8) : une seule nouvelle version, relue, portera
+// les deux changements, sur décision du dirigeant, plutôt que deux versions à quelques jours d'écart.
 export const CONDITIONS_VERSION = "2026-11-24";
 
 /** Date d'entrée en vigueur affichée en tête des conditions. */
@@ -587,7 +596,8 @@ export const CONDITIONS_DATE = "24 novembre 2026";
 // 26/11/2026 : défauts d'écran E057 = E170, l'espace manquant dans « 24 mois après » (formulaire de contact) ; règle Q99 :
 // la date suit toute modification du texte, et l'empreinte est relevée avec elle.
 // 29/11/2026 : l'ADEME entre dans la liste des services (lecture d'un DPE par son numéro, décision du dirigeant).
-export const CONFIDENTIALITE_DATE = "1er décembre 2026";
+// 07/12/2026 : le service change de nom (Gerimmo devient Thira).
+export const CONFIDENTIALITE_DATE = "7 décembre 2026";
 
 // ── Version des conditions de l'espace artisan ─────────────────────────────
 //
@@ -601,6 +611,8 @@ export const CONFIDENTIALITE_DATE = "1er décembre 2026";
 // src/app/artisan/layout.tsx (lib/conditions-acceptation.ts). Même règle qu'au-dessus : à changer à chaque
 // modification de fond, avec la date affichée.
 // 24/10/2026 : première version, publiée le même jour que la V1 des conditions clients.
+// 06/12/2026 : pas de nouvelle version pour le changement de nom (même règle que les conditions clients, avis au-dessus
+// du texte) ; une nouvelle version ferait réaccepter chaque artisan.
 export const CONDITIONS_ARTISANS_VERSION: string | null = "2026-10-24";
 
 /** Date d'entrée en vigueur affichée en tête des conditions de l'espace artisan ; `null` tant qu'elles ne sont pas publiées. */

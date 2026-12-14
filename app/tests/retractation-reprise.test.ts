@@ -59,7 +59,7 @@ function declaration(d: Record<string, unknown> = {}) {
     nature: "abonnement",
     cle: "retractation-abonnement-sub_1",
     passage_demande_le: null,
-    texte_declaration: "Je renonce à mon abonnement Gerimmo, formule Solo, souscrit le 1er octobre 2026 pour l'espace Espace fictif. Nom : Camille Exemple.",
+    texte_declaration: "Je renonce à mon abonnement Thira, formule Solo, souscrit le 1er octobre 2026 pour l'espace Espace fictif. Nom : Camille Exemple.",
     declaree_le: "2026-10-23T09:00:00Z",
     adresse_accuse: "titulaire@example.com",
     executee_le: null,

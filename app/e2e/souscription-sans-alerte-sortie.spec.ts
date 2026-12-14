@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 import { sansSyntheseAlertes } from "./aides";
+import { LANCEMENT_GRATUIT } from "../src/lib/lancement";
 
 /**
  * G-25 (recette du 11/11/2026) : choisir « Annuel » puis « Continuer vers le paiement sécurisé » ouvrait
@@ -9,12 +10,17 @@ import { sansSyntheseAlertes } from "./aides";
  * sauté. Banc de preuve : GERIMMO_MODE=simulation, NODE_ENV=test, clé factice sk_test_… et SDK Stripe détourné vers
  * un simulateur local (aucun appel à Stripe). La protection des autres formulaires reste couverte par
  * protection-saisie.spec.ts.
+ *
+ * Mission Thira, phase 5 (07/12/2026) : pendant la période de lancement gratuite, aucun paiement ne peut être déclenché
+ * (lib/lancement.ts) ; ce parcours décrit l'après-lancement et se saute en le disant. Le refus de chaque geste qui ferait
+ * payer : tests/lancement-gratuit.test.ts et e2e/abonnement.spec.ts.
  */
 const ORG = "3c1d1e95-3570-400b-8012-44530be145b1";
 test.use({ storageState: path.join(__dirname, ".auth", "proprietaire.json") });
 
 for (const periode of ["Mensuel", "Annuel"]) {
   test(`G-25 : souscription ${periode.toLowerCase()} — aucun « Quitter le site ? » en partant vers le paiement`, async ({ page }) => {
+    test.skip(LANCEMENT_GRATUIT, "Période de lancement gratuite : aucune souscription ne peut être proposée.");
     const dialogues: string[] = [];
     page.on("dialog", async d => { dialogues.push(d.type()); await d.dismiss(); });
     await sansSyntheseAlertes(page);

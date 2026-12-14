@@ -32,4 +32,16 @@ describe("Décision de support du superadministrateur", () => {
     expect(/\bdisabled\b/.test(choix!)).toBe(!prete);
     expect(html).toContain('value="resolu"');
   });
+  // Audit du 10/12 (CON-14) : une demande « en cours » ne revient pas « en examen » si la liste n'est pas retouchée.
+  it.each([
+    ["en_cours", "probleme", "en_cours"],
+    ["resolu", "probleme", "resolu"],
+    ["retenue", "idee", "retenue"],
+    ["en_cours", "idee", "en_examen"],
+  ] as const)("la décision part de l'état de la demande (%s, %s)", (etat, nature, attendu) => {
+    page.prete = true;
+    const html = renderToStaticMarkup(createElement(DecisionRetour, { retour: { ...retour, etat, nature } }));
+    const choisie = html.match(/<option[^>]*value="([a-z_]+)"[^>]*selected=""/)?.[1];
+    expect(choisie).toBe(attendu);
+  });
 });

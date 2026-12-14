@@ -8,6 +8,7 @@ import { lireMots } from "@/lib/pertinence-veille";
 import { adresseDuSite } from "@/lib/site";
 import { sansJargon } from "@/lib/erreurs";
 import { erreurDuChamp, lireMontantFacultatif } from "@/lib/saisie-montant";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatCampagne = { erreur?: string; succes?: string };
 
@@ -83,7 +84,7 @@ export async function programmerCampagne(_etat: EtatCampagne, donnees: FormData)
   if (nom.length < 3) return { erreur: "Donnez un nom précis à l’intention." };
   if (!date || Number.isNaN(Date.parse(date))) return { erreur: "Choisissez la date visée." };
   if (!['notoriete', 'trafic', 'prospects', 'conversion'].includes(objectif)) return { erreur: "Objectif invalide." };
-  if (nature !== "organique") return { erreur: "Les campagnes payantes ne sont pas lancées depuis Gerimmo. Seule une publication gratuite peut être notée." };
+  if (nature !== "organique") return { erreur: `Les campagnes payantes ne sont pas lancées depuis ${MARQUE.nom}. Seule une publication gratuite peut être notée.` };
 
   const { data: utilisateur } = await supabase.auth.getUser();
   const { error } = await supabase.from("marketing_campagnes").insert({

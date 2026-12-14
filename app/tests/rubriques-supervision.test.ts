@@ -7,12 +7,12 @@ describe('Destinations de supervision', () => {
   it('range toutes les destinations une seule fois dans cinq groupes compréhensibles', () => {
     expect(GROUPES_SUPERVISION.map(g => g.libelle)).toEqual(['Aujourd’hui','Clients et abonnements','Assistance','Croissance','Exploitation et sécurité']);
     const cles=GROUPES_SUPERVISION.flatMap(g=>g.cles);
-    expect(new Set(cles).size).toBe(17);
+    expect(new Set(cles).size).toBe(18);
     expect(cles.toSorted()).toEqual(RUBRIQUES.map(r=>r.cle).toSorted());
-    expect(new Set(RUBRIQUES.map(r=>r.href)).size).toBe(17);
+    expect(new Set(RUBRIQUES.map(r=>r.href)).size).toBe(18);
   });
   it('chaque entrée ouvre sa propre rubrique, même lorsque le chemin est partagé', () => {
-    expect(RUBRIQUES).toHaveLength(17);
+    expect(RUBRIQUES).toHaveLength(18);
     for (const rubrique of RUBRIQUES) {
       const url = new URL(rubrique.href, 'https://gerimmo.test');
       expect(rubriqueActive(url.pathname, url.search)?.cle, rubrique.href).toBe(rubrique.cle);

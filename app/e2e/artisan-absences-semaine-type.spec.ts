@@ -156,7 +156,7 @@ test("artisan : semaine type et absence ; ses créneaux se préremplissent ; le 
       const repere = p.locator("[data-repere-prix]");
       await expect(repere).toHaveCount(1);
       await expect(repere).toContainText("Main-d’œuvre de plomberie : 40 à 90 € HT par heure");
-      await expect(repere).toContainText("Ce n’est ni un tarif, ni un prix maximum, ni un engagement de Gerimmo ou de l’artisan : seul le devis de l’artisan fixe le prix.");
+      await expect(repere).toContainText("Ce n’est ni un tarif, ni un prix maximum, ni un engagement de Thira ou de l’artisan : seul le devis de l’artisan fixe le prix.");
       await expect(repere.getByRole("link", { name: "source", exact: true })).toHaveAttribute("href", /^https:\/\/www\.travaux\.com\//);
       await repere.scrollIntoViewIfNeeded();
       const boiteRepere = (await repere.boundingBox())!;

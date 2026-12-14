@@ -54,8 +54,16 @@ jobs:
           set -euo pipefail
           lib=$(dpkg -L libfaketime | grep '/libfaketime\.so\.1$')
           initdb -D "$RUNNER_TEMP/pg-horizon" -U postgres --auth=trust
-          LD_PRELOAD="$lib" FAKETIME='+60d' FAKETIME_DONT_FAKE_MONOTONIC=1 \
-            pg_ctl -D "$RUNNER_TEMP/pg-horizon" -l "$RUNNER_TEMP/pg-horizon.log" -o '-h 127.0.0.1 -p 54460' -w start
+          # Le serveur tourne sous l'utilisateur du runner, qui ne peut pas écrire dans /var/run/postgresql (dossier du
+          # paquet, propriété de postgres) : sans -k, il s'arrête aussitôt (« could not create lock file … Permission
+          # denied »), ce qui a fait échouer chaque passage depuis le 04/12. Son socket local va dans le dossier temporaire.
+          mkdir -p "$RUNNER_TEMP/pg-horizon-socket"
+          if ! LD_PRELOAD="$lib" FAKETIME='+60d' FAKETIME_DONT_FAKE_MONOTONIC=1 \
+            pg_ctl -D "$RUNNER_TEMP/pg-horizon" -l "$RUNNER_TEMP/pg-horizon.log" \
+              -o "-h 127.0.0.1 -p 54460 -k $RUNNER_TEMP/pg-horizon-socket" -w start; then
+            cat "$RUNNER_TEMP/pg-horizon.log"
+            exit 1
+          fi
           createdb gerimmo_ci_sql
           node e2e/local/preparer-ci.mjs
           node scripts/deploiement/preparer-pilote-local.mjs

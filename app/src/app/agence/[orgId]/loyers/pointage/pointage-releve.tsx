@@ -13,6 +13,7 @@ import {
   type AppelOuvert, type Candidat, type EncaissementConnu, type LigneAPointer, type LigneAvecCle, type Proposition,
 } from "@/lib/pointage-loyers";
 import { enregistrerPointage, type ResultatLignePointee } from "@/app/actions/pointage-loyers";
+import { MARQUE } from "@/lib/marque";
 
 // L'écran du pointage (audit palier 1, P2-05). Tout ce qui touche au fichier se passe ICI, sur l'appareil : lecture,
 // rapprochement, proposition. Seules les lignes cochées partent vers le serveur, au moment où le propriétaire appuie
@@ -206,7 +207,7 @@ export function PointageReleve({
         <p className="mt-1 text-sm text-muted-foreground">
           Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis
           choisissez le fichier ici. <b className="font-semibold text-foreground">Il est lu sur votre appareil : il n’est
-          ni envoyé à Gerimmo ni conservé.</b> Seules les lignes que vous confirmez sont enregistrées (leur date, leur
+          ni envoyé à {MARQUE.nom} ni conservé.</b> Seules les lignes que vous confirmez sont enregistrées (leur date, leur
           montant et leur libellé).
         </p>
         <div className="mt-3">
@@ -223,7 +224,7 @@ export function PointageReleve({
               du bouton. Vérifié dans le code : aucune connexion bancaire n'existe dans l'application ; le fichier est lu
               ici, dans le navigateur (lireReleve, sans appel réseau) ; seules les lignes confirmées partent au serveur. */}
           <p className="mt-2 text-sm text-muted-foreground" data-pourquoi-fichier>
-            <b className="font-semibold text-foreground">Pourquoi un fichier ?</b> Gerimmo ne se connecte pas à votre
+            <b className="font-semibold text-foreground">Pourquoi un fichier ?</b> {MARQUE.nom} ne se connecte pas à votre
             banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même
             téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.
           </p>
@@ -303,7 +304,7 @@ export function PointageReleve({
             <section className="loc-carte">
               <details data-deja-enregistres open={resultats.length > 0}>
                 <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">
-                  Déjà enregistré dans Gerimmo · {deja.length}
+                  Déjà enregistré dans {MARQUE.nom} · {deja.length}
                 </summary>
                 <ul className="mt-1 divide-y divide-border">{deja.map(ligne)}</ul>
               </details>

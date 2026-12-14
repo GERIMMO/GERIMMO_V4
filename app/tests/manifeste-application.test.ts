@@ -17,7 +17,7 @@ describe("manifeste de l'application", () => {
   const m = manifest();
   it("déclare ce qu'il faut pour proposer l'installation", () => {
     expect(m.name).toBeTruthy();
-    expect(m.short_name).toBe("Gerimmo");
+    expect(m.short_name).toBe("Thira");
     expect(m.start_url).toBe("/espaces");
     expect(m.display).toBe("standalone");
     expect(m.lang).toBe("fr");

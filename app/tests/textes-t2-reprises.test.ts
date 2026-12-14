@@ -89,10 +89,10 @@ describe("T2R-1 — la règle des six mois est dite sous condition, aux deux end
   });
 });
 
-describe("T2R-4 — caution d'un bail à plusieurs locataires : le refus dit aussi la limite de Gerimmo", () => {
+describe("T2R-4 — caution d'un bail à plusieurs locataires : le refus dit aussi la limite de Thira", () => {
   it("un garant ne se rattache qu'à un seul locataire ; pas de caution commune", () => {
-    expect(REFUS_CAUTION_SANS_COLOCATAIRE).toContain("Gerimmo ne prépare pas cet acte : le bail a plusieurs locataires et ce garant n'est rattaché à aucun d'eux.");
-    expect(REFUS_CAUTION_SANS_COLOCATAIRE).toContain("Un garant ne se rattache qu'à un seul locataire du bail : Gerimmo ne prépare pas l'acte d'une caution commune à plusieurs locataires (deux époux, par exemple).");
+    expect(REFUS_CAUTION_SANS_COLOCATAIRE).toContain("Thira ne prépare pas cet acte : le bail a plusieurs locataires et ce garant n'est rattaché à aucun d'eux.");
+    expect(REFUS_CAUTION_SANS_COLOCATAIRE).toContain("Un garant ne se rattache qu'à un seul locataire du bail : Thira ne prépare pas l'acte d'une caution commune à plusieurs locataires (deux époux, par exemple).");
     expect(REFUS_CAUTION_SANS_COLOCATAIRE.match(/article [\d-]+/g)).toEqual(["article 8-1"]);
   });
 });

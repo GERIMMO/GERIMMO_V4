@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAuthRetryableFetchError, AuthUnknownError } from "@supabase/supabase-js";
+import { MARQUE } from "./marque";
 
 // Audit des écrans du 05/12/2026, T-01 (n° 10 des points à décider, accord du dirigeant le 05/12 : « Ok pour le plan »).
 // Pendant une panne, chaque rôle était renvoyé à la connexion comme si sa session avait expiré : la personne retapait
@@ -20,7 +21,7 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Gerimmo est momentanément indisponible</title>
+<title>${MARQUE.nom} est momentanément indisponible</title>
 <style>
 :root{color-scheme:light dark;--fond:#f7f6f3;--carte:#fff;--texte:#1c1b19;--doux:#55524c;--bord:#e2dfd8;--action:#1f4d3a;--sur-action:#fff}
 @media (prefers-color-scheme:dark){:root{--fond:#161614;--carte:#1f1f1c;--texte:#f2f0ea;--doux:#c3bfb6;--bord:#3a3934;--action:#8fc7a9;--sur-action:#0f1f17}}
@@ -36,8 +37,8 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 </head>
 <body>
 <main>
-<p class="marque">Gerimmo</p>
-<h1>Gerimmo est momentanément indisponible</h1>
+<p class="marque">${MARQUE.nom}</p>
+<h1>${MARQUE.nom} est momentanément indisponible</h1>
 <p>Le service ne répond pas pour l’instant. Votre session n’a pas été fermée et vos données sont conservées.</p>
 <p>Réessayez dans un instant.</p>
 <a href="">Réessayer</a>

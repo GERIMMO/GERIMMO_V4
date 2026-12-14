@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { montantAbonnementUnique, offreAbonnementUnique, respectePlancherOffre, offreParticulier } from "../src/lib/tarifs";
 
-describe("Barème public de Gerimmo", () => {
+describe("Barème public de Thira", () => {
   it.each([[0,0],[1,599],[2,798],[3,997],[4,1196],[5,1395],[6,1594],[7,1793],[8,1990],[10,1990],[15,1990],[20,1990],[21,2089],[30,2980],[50,4960],[100,9910]])(
     "%i unités donnent %i centimes par mois", (biens, prix) => {
       expect(montantAbonnementUnique(biens, "mensuel")).toBe(prix);

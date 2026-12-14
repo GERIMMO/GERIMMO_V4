@@ -210,7 +210,7 @@ describe.skipIf(!DB_URL)("ce qui bloque, et pourquoi", () => {
     expect(ligne.message).toMatch(/détenteur/i);
   });
 
-  it("refuse de compter deux fois un dépôt déjà encaissé dans Gerimmo", async () => {
+  it("refuse de compter deux fois un dépôt déjà encaissé dans Thira", async () => {
     await db.query("reset role");
     await db.query(
       `insert into public.depot_encaissements(organization_id,bail_id,montant,date_encaissement)

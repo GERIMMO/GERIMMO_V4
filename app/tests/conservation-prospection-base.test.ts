@@ -964,7 +964,11 @@ describe.skipIf(!url)("conservation et prospection (avec base)", () => {
     expect(await nombre("select public.generer_alertes_conservation()")).toBe(0);
     const alerte = await un<{ id: string; titre: string; echeance: string; details: Record<string, unknown> }>(
       "select id, titre, echeance::text, details from public.alerts where type = 'conservation_echeance' and details ->> 'bail_id' = $1", [b]);
-    const date = await dateIlYa(0, 0, 20);
+    // Échéance = fin du bail + 36 mois, calculée dans le MÊME ordre que la mise en place (− 36 mois, + 20 jours, puis
+    // + 36 mois). « Aujourd'hui + 20 jours » diffère autour d'un 29 février : à J+60 du 11/12/2026 (09/02/2027), la fin
+    // tombe le 29/02/2024 et l'échéance le 28/02/2027, pas le 01/03/2027 (contrôle planifié du 11/12/2026).
+    const date = (await un<{ d: string }>(
+      "select (((current_date - interval '36 months' + interval '20 days')::date) + interval '36 months')::date::text as d")).d;
     expect(alerte.echeance).toBe(date);
     expect(alerte.titre).toBe(`Les pièces suivantes du bail Lot fictif · Personne Fictive seront supprimées le ${date.split("-").reverse().join("/")}, au terme de leur durée de conservation (page confidentialité) : Bail signé fictif. Téléchargez celles que vous devez conserver. Si un litige est en cours, signalez-le depuis la fiche du bail pour suspendre la suppression.`);
     // File des courriels (clé de service) : destinataires = gérants de l'espace.

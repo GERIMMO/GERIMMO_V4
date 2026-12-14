@@ -1,21 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { envoyerSurFacebook, retrouverPostFacebook, RefusFacebookCertain, messageMetaLisible, texteFacebook } from "@/lib/facebook";
 
-describe("publication Facebook Gerimmo", () => {
+describe("publication Facebook Thira", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.gerimmo.app"));
 
-  it("publie avec la voix de Gerimmo et le lien canonique", () => {
+  it("publie avec la voix de Thira et le lien canonique", () => {
     const texte = texteFacebook({
       titre: "La gestion locative, tenue au carré",
       chapo: "Baux, loyers, documents et incidents réunis.",
       slug: "bienvenue-gerimmo",
-      facebookTexte: "Gerimmo simplifie le quotidien des professionnels de la gestion locative.",
+      facebookTexte: "Thira simplifie le quotidien des professionnels de la gestion locative.",
       facebookImageUrl: null,
       origine: "ia",
     });
-    expect(texte).toContain("Gerimmo simplifie");
+    expect(texte).toContain("Thira simplifie");
     expect(texte).toContain("https://www.gerimmo.app/journal/bienvenue-gerimmo");
     expect(texte).not.toMatch(/OpenAI|assistant|je publie/i);
+  });
+
+  it("utilise Thira comme adresse de repli quand le déploiement n’en fournit aucune", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", undefined);
+    expect(texteFacebook({ titre: "Titre", chapo: null, slug: "un-article", facebookTexte: null, facebookImageUrl: null, origine: "manuel" }))
+      .toContain("https://www.thirahome.fr/journal/un-article");
   });
 
   // Reprise du lot D1 (24/11/2026, M3 et M4) : le post d'un article rédigé avec l'aide de l'IA se termine par la mention ;
@@ -34,7 +41,7 @@ describe("publication Facebook Gerimmo", () => {
 
   it("traduit les erreurs techniques Meta en action compréhensible", () => {
     expect(messageMetaLisible(new Error("(#200) Ad account owner has NOT grant ads_management or ads_read permission")))
-      .toBe("Le compte est relié, mais les autorisations Meta Ads restent à accorder à Gerimmo dans Meta Business.");
+      .toBe("Le compte est relié, mais les autorisations Meta Ads restent à accorder à Thira dans Meta Business.");
     expect(messageMetaLisible(new Error("Invalid OAuth access token")))
       .toContain("Renouvelez la connexion");
   });
@@ -66,6 +73,17 @@ describe("reprise avec une Page et un transport fictifs",()=>{
     vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({data:[]})).mockResolvedValueOnce(Response.json({data:[{id:"123_7",message:sansMention}]})));
     expect(await retrouverPostFacebook(article,new Date().toISOString())).toBe("123_7");
   });
+  it("retrouve sur la même Page un post portant l’ancienne adresse après la bascule", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.gerimmo.app");
+    const texteHistorique = texteFacebook(article);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.thirahome.fr");
+    const requetes = vi.fn().mockResolvedValueOnce(Response.json({ data: [] }))
+      .mockResolvedValueOnce(Response.json({ data: [{ id: "123_7", message: texteHistorique }] }));
+    vi.stubGlobal("fetch", requetes);
+    expect(await retrouverPostFacebook(article, "2026-12-07T10:00:00Z")).toBe("123_7");
+    expect(requetes.mock.calls.every(([, options]) => options?.method !== "POST")).toBe(true);
+  });
+
   it("une réponse perdue est rapprochée en lecture seule sur la Page exacte",async()=>{
     const fetchTest=vi.fn().mockResolvedValueOnce(Response.json({data:[]})).mockRejectedValueOnce(new Error("connexion interrompue"))
       .mockResolvedValueOnce(Response.json({data:[]})).mockResolvedValueOnce(Response.json({data:[{id:"123_9",message:texteFacebook(article)}]}));

@@ -107,7 +107,7 @@ test("repères fiscaux : livrés sans date, réglés et datés par le superviseu
     await expect(aide).toContainText(/Régime micro-foncier\s: si vos recettes brutes n’excèdent pas 15\s000\s€/);
     await expect(aide).toContainText(/abattement automatique de 30\s%/);
     await expect(aide).toContainText("Aucune date de vérification n’est enregistrée pour ce plafond et cet abattement");
-    await expect(aide).not.toContainText("vérifiés par Gerimmo");
+    await expect(aide).not.toContainText("vérifiés par Thira");
 
     // ── 3 (Q38). Sans source : le navigateur retient le geste sur ce champ, rien n'est enregistré.
     await confirmation.check();
@@ -141,7 +141,7 @@ test("repères fiscaux : livrés sans date, réglés et datés par le superviseu
     await expect(panneau).toHaveAttribute("data-reperes-fiscaux", "verifie");
     await expect(panneau.locator("[data-etat-verification]")).toHaveText(`Vérifiés le ${jourFr}`);
     // Q38 : la phrase des propriétaires cite la source à côté de la date ; la console la montre ; le journal la garde.
-    await expect(panneau.locator("[data-phrase-affichee]")).toContainText(new RegExp(`Plafond et abattement vérifiés par Gerimmo le ${jourFr} \\(source\\s: ${SOURCE}\\)\\.`));
+    await expect(panneau.locator("[data-phrase-affichee]")).toContainText(new RegExp(`Plafond et abattement vérifiés par Thira le ${jourFr} \\(source\\s: ${SOURCE}\\)\\.`));
     await expect(panneau.locator("[data-source-enregistree]")).toHaveText(`Source enregistrée avec ce contrôle : ${SOURCE}`);
     expect(await reglage()).toEqual({ plafond: 15300, abattement: 31, verifie: jour, source: SOURCE });
     expect(await journal()).toEqual([
@@ -178,7 +178,7 @@ test("repères fiscaux : livrés sans date, réglés et datés par le superviseu
     await expect(aide).toHaveAttribute("data-micro-foncier", "verifie");
     await expect(aide).toContainText(/n’excèdent pas 15\s300\s€/);
     await expect(aide).toContainText(/abattement automatique de 31\s%/);
-    await expect(aide).toContainText(new RegExp(`Plafond et abattement vérifiés par Gerimmo le ${jourFr} \\(source\\s: ${SOURCE}\\)\\. Une loi de finances peut les modifier\\s: la notice officielle fait foi\\.`));
+    await expect(aide).toContainText(new RegExp(`Plafond et abattement vérifiés par Thira le ${jourFr} \\(source\\s: ${SOURCE}\\)\\. Une loi de finances peut les modifier\\s: la notice officielle fait foi\\.`));
     await expect(aide).not.toContainText(/15\s000/);
     expect(await debordementHorizontal(proprietaire)).toBeLessThanOrEqual(1);
     await aide.scrollIntoViewIfNeeded();

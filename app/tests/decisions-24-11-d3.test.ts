@@ -192,7 +192,7 @@ describe("Q46 — la notice d'information déposée par le bailleur", () => {
     expect(signature).toContain('if (/notice d’information officielle/i.test(champ)) return "#notice-deposee";');
     const parcours = source("src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx");
     expect(parcours).toContain('<article id="notice-deposee"');
-    expect(parcours).toContain("Gerimmo ne fournit pas ce texte et ne vérifie pas le fichier déposé");
+    expect(parcours).toContain("{MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé");
     // Reprise du lot D3 (M4) : la phrase n'a pas changé pour un bien d'habitation ; elle vit maintenant dans
     // carteNoticeDeposee (documents-bail.ts), qui porte aussi le texte des biens hors habitation.
     expect(parcours).toContain("<p data-notice-effet>{carteNotice.effet}</p>");
@@ -231,12 +231,12 @@ describe("Q28 — avertissement quand plusieurs diagnostics de performance éner
     expect(ecartDpe([dpe("ancien", "G", "2019-03-01", "2019-03-05", true)])).toBeNull();
   });
 
-  it("un diagnostic plus ancien saisi après coup : Gerimmo retient le dernier enregistré, et le dit ; la règle n'est pas changée", () => {
+  it("un diagnostic plus ancien saisi après coup : Thira retient le dernier enregistré, et le dit ; la règle n'est pas changée", () => {
     const e = ecartDpe([dpe("recent", "D", "2026-10-01", "2026-10-03", true), dpe("ancien-saisi-apres", "G", "2023-06-15", "2026-11-20")]);
     expect(e).toMatchObject({ retenu: { id: "ancien-saisi-apres" }, plusRecent: { id: "recent" }, enVigueur: 1 });
     const p = phrasesEcartDpe(e!);
-    expect(p.retenu).toBe("Gerimmo retient aujourd’hui le diagnostic établi le 15/06/2023 (classe G) : c’est le dernier enregistré pour ce logement.");
-    expect(p.plusRecent).toBe("Le plus récent par sa date d’établissement est le diagnostic établi le 01/10/2026 (classe D), remplacé depuis dans Gerimmo.");
+    expect(p.retenu).toBe("Thira retient aujourd’hui le diagnostic établi le 15/06/2023 (classe G) : c’est le dernier enregistré pour ce logement.");
+    expect(p.plusRecent).toBe("Le plus récent par sa date d’établissement est le diagnostic établi le 01/10/2026 (classe D), remplacé depuis dans Thira.");
     expect(p.suite).toBe("La règle qui dit lequel décide sera fixée après lecture du texte officiel. D’ici là, vérifiez que la classe retenue est la bonne.");
     expect(Object.values(p).join(" ")).not.toMatch(/conforme|article|décret|loi /i);
   });
@@ -245,7 +245,7 @@ describe("Q28 — avertissement quand plusieurs diagnostics de performance éner
     const e = ecartDpe([dpe("a", "E", "2022-01-10", "2022-01-12"), dpe("b", null, "2025-03-04", "2025-03-06")]);
     expect(e).toMatchObject({ retenu: { id: "b" }, plusRecent: { id: "b" }, enVigueur: 2 });
     const p = phrasesEcartDpe(e!);
-    expect(p.retenu).toBe("Gerimmo retient aujourd’hui le diagnostic établi le 04/03/2025 (classe non renseignée) : c’est le plus récent des diagnostics en vigueur pour ce logement.");
+    expect(p.retenu).toBe("Thira retient aujourd’hui le diagnostic établi le 04/03/2025 (classe non renseignée) : c’est le plus récent des diagnostics en vigueur pour ce logement.");
     expect(p.plusRecent).toBe("C’est aussi le plus récent par sa date d’établissement, mais 2 diagnostics sont en vigueur pour ce logement.");
   });
 
@@ -258,9 +258,9 @@ describe("Q28 — avertissement quand plusieurs diagnostics de performance éner
     expect(texteDe(html)).toContain("c’est le dernier enregistré pour ce logement. Sa classe est celle que le contrat imprime.");
   });
 
-  it("il est posé là où Gerimmo s'appuie sur la classe : bail, révision du loyer, fiche du logement ; aucun choix de DPE n'est modifié", () => {
+  it("il est posé là où Thira s'appuie sur la classe : bail, révision du loyer, fiche du logement ; aucun choix de DPE n'est modifié", () => {
     expect(source("src/app/agence/[orgId]/baux/[bailId]/documents-parcours-bail.tsx")).toContain('<AvertissementDpe ecart={ecartDpe} usage="Sa classe est celle que le contrat imprime." />');
-    expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain("Sa classe décide si Gerimmo enregistre la révision du loyer : elle est refusée en classe F ou G.");
+    expect(source("src/app/agence/[orgId]/baux/[bailId]/page.tsx")).toContain("Sa classe décide si ${MARQUE.nom} enregistre la révision du loyer : elle est refusée en classe F ou G.");
     expect(source("src/app/agence/[orgId]/baux/[bailId]/formulaire-loyers.tsx")).toContain("{avertissementDpe}");
     // Reprise du lot D3 (M5) : l'ancienne phrase (« … et à l'alerte sur les classes F et G ») était inexacte : le contrôle
     // de la mise en location regarde tous les DPE en vigueur, et aucune alerte ne porte sur la classe F sur cette fiche.
@@ -375,9 +375,9 @@ describe("Q38 — la source du contrôle des repères fiscaux", () => {
   it("le propriétaire lit la date ET la source ; sans source, la phrase d'avant ; sans date, aucune source n'est citée", () => {
     const base = { plafondEuros: 15300, abattementPourcent: 31 };
     expect(phrasesMicroFoncier({ ...base, verifieLe: "2026-11-24", source: SOURCE }).verification)
-      .toBe(`Plafond et abattement vérifiés par Gerimmo le 24/11/2026 (source : ${SOURCE}). Une loi de finances peut les modifier : la notice officielle fait foi.`);
+      .toBe(`Plafond et abattement vérifiés par Thira le 24/11/2026 (source : ${SOURCE}). Une loi de finances peut les modifier : la notice officielle fait foi.`);
     expect(phrasesMicroFoncier({ ...base, verifieLe: "2026-11-24", source: null }).verification)
-      .toBe("Plafond et abattement vérifiés par Gerimmo le 24/11/2026. Une loi de finances peut les modifier : la notice officielle fait foi.");
+      .toBe("Plafond et abattement vérifiés par Thira le 24/11/2026. Une loi de finances peut les modifier : la notice officielle fait foi.");
     expect(phrasesMicroFoncier({ ...base, verifieLe: null, source: SOURCE }).verification).not.toContain(SOURCE);
   });
 

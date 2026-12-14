@@ -1,5 +1,6 @@
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import type { CSSProperties } from "react";
+import { MARQUE } from "./marque";
 
 export type MarqueOrganisation = {
   name?: string | null;
@@ -57,7 +58,7 @@ export function initialesMarque(nom: string): string {
     .join("")
     .toLocaleUpperCase("fr");
 }
-export function nomMarque(m: MarqueOrganisation) { return (m.nom_portail?.trim() || m.name?.trim() || "Gerimmo").slice(0, 100); }
+export function nomMarque(m: MarqueOrganisation) { return (m.nom_portail?.trim() || m.name?.trim() || `${MARQUE.nom}`).slice(0, 100); }
 export function emailValide(v: string) { return v.length <= 254 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i.test(v); }
 export function domaineValide(v: string) { return v.length <= 253 && !/^(?:\d+\.)+\d+$/.test(v) && !/(?:^|\.)(localhost|local|internal|test)$/i.test(v) && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(v); }
 export function logoInlineValide(v: string | null | undefined): boolean { return typeof v === "string" && v.length <= 280000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v); }

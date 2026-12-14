@@ -11,11 +11,13 @@ import {
   type FaitEditeur,
 } from "@/lib/editeur";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
+import { MARQUE } from "@/lib/marque";
+import { AvisChangementDeNom } from "@/components/coquille-legale";
 
 export const metadata = metadonneesPubliques({
-  titre: "Conditions générales d'utilisation et de vente — Gerimmo",
+  titre: `Conditions générales d'utilisation et de vente — ${MARQUE.nom}`,
   description:
-    "Les conditions générales d'utilisation et de vente du logiciel de gestion locative Gerimmo : service, prix, essai, facturation, rétractation, résiliation, données et responsabilités.",
+    `Les conditions générales d'utilisation et de vente du logiciel de gestion locative ${MARQUE.nom} : service, prix, essai, facturation, rétractation, résiliation, données et responsabilités.`,
   chemin: "/conditions",
 });
 
@@ -128,6 +130,7 @@ export default async function PageConditions() {
       // Relecture adverse du 24/10 (I1) : l'identité affichée, ou null si sa lecture a échoué (page dégradée), est portée
       // par l'élément marqué, hors du texte : l'archive refuse une page dégradée ou rendue avec une autre identité.
       texteContractuel={{ document: "conditions_clients", version: CONDITIONS_VERSION, identite: indisponible ? null : EDITEUR }}
+      avant={<AvisChangementDeNom />}
       apres={
         <nav aria-label="Versions des conditions">
           <Link href="/conditions/versions" className="public-lien">

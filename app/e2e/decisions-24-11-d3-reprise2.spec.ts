@@ -189,7 +189,7 @@ test.describe("propriétaire", () => {
       await page.goto(`/espace/${ORG}/baux/${dossier.parking.bail}#notice-deposee`);
       await expect(resume).toBeVisible({ timeout: 60_000 });
       await expect(resume).toContainText("Non demandé");
-      await expect(resume.locator("[data-notice-resume]")).toHaveText("Gerimmo en prépare un résumé, pas le texte officiel. Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Gerimmo ne demande pas ce résumé pour la signature électronique. Si vous le générez, il accompagnera le dossier comme document d’information.");
+      await expect(resume.locator("[data-notice-resume]")).toHaveText("Thira en prépare un résumé, pas le texte officiel. Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) : Thira ne demande pas ce résumé pour la signature électronique. Si vous le générez, il accompagnera le dossier comme document d’information.");
       await expect(resume).not.toContainText("ne remplace pas la notice");
       await expect(resume.getByRole("button", { name: "Générer le résumé" })).toBeVisible(); // il peut toujours être généré
       await capturer(page, info, "point5-parking-resume-non-demande", resume);

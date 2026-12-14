@@ -357,7 +357,7 @@ describe("C21 à C25 — avenant de remplacement en colocation", () => {
     ctx.locataires = ctx.locataires.slice(0, 2);
     ctx.bail.locataires_epoux_pacses = true;
     const refus = await assemblerComplementBail("avenant_remplacement", base(), "org", "b1", options);
-    expect(refus).toEqual({ erreur: "Ce bail a été consenti à deux époux ou partenaires de PACS (case cochée à sa préparation) : la règle de la colocation sur la fin de la solidarité du sortant (art. 8-1 de la loi du 6 juillet 1989), que cet avenant reprend, ne s’applique pas à ce bail. Gerimmo ne prépare donc pas cet avenant : le remplacement de l’un des locataires est à voir avec un professionnel du droit." });
+    expect(refus).toEqual({ erreur: "Ce bail a été consenti à deux époux ou partenaires de PACS (case cochée à sa préparation) : la règle de la colocation sur la fin de la solidarité du sortant (art. 8-1 de la loi du 6 juillet 1989), que cet avenant reprend, ne s’applique pas à ce bail. Thira ne prépare donc pas cet avenant : le remplacement de l’un des locataires est à voir avec un professionnel du droit." });
     ctx.bail.locataires_epoux_pacses = false;
     expect(texteDe(succes(await assemblerComplementBail("avenant_remplacement", base(), "org", "b1", options)).document.html))
       .toContain("La solidarité du sortant et de sa caution cesse à la date prévue par l’article 8-1 VI");
@@ -527,7 +527,7 @@ describe("reprise du lot 40 — C01 : le résumé n'est ni la notice annexée au
     const annexes = html.slice(html.indexOf("Annexes remises avec le contrat"), html.indexOf("Document d’information joint"));
     expect(annexes).toContain("ERP — état des risques");
     expect(annexes).not.toContain(TITRE_GED_RESUME_NOTICE);
-    expect(texteDe(html)).toContain(`Document d’information jointCe résumé, établi par Gerimmo, accompagne le document dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.${TITRE_GED_RESUME_NOTICE}SHA-256 : bbb`);
+    expect(texteDe(html)).toContain(`Document d’information jointCe résumé, établi par Thira, accompagne le document dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.${TITRE_GED_RESUME_NOTICE}SHA-256 : bbb`);
     // Un dossier préparé avant (ancien titre) garde sa page octet pour octet : son empreinte se recalcule à l'identique.
     const ancien: AnnexeSignature = { ...resume, titre: "Notice d'information (annexe au bail)" };
     expect(ajouterPagesSignature(doc, [], [erp, ancien]).html).toBe(doc.html.replace("</body>", `<section style="break-before:page"><h1>Annexes remises avec le contrat</h1><p>Ces pièces accompagnent le document dans le même dossier de signature. Leur empreinte identifie exactement la version remise.</p><div style="break-inside:avoid;margin:14pt 0"><strong>ERP — état des risques</strong><p style="font:8px monospace;overflow-wrap:anywhere">SHA-256 : aaa</p></div><div style="break-inside:avoid;margin:14pt 0"><strong>Notice d'information (annexe au bail)</strong><p style="font:8px monospace;overflow-wrap:anywhere">SHA-256 : bbb</p></div></section></body>`));

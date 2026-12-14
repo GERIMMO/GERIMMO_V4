@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024" role="img" aria-label="Journal Gerimmo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024" role="img" aria-label="Journal Thira">
   <!-- Couleurs de la charte (20/11/2026) : papier, bleu nuit, trait de champagne. -->
   <rect width="1536" height="1024" fill="#f7f5f0"/>
   <!-- Toits de la ville, en encre, sur un trait de marque -->
@@ -22,6 +22,6 @@
     <path d="M160 150 L190 120"/>
     <path d="M185 175 L215 145"/>
   </g>
-  <text x="120" y="860" font-family="Manrope, Figtree, Segoe UI, sans-serif" font-size="56" font-weight="700" fill="#14304f">Journal Gerimmo</text>
+  <text x="120" y="860" font-family="Manrope, Figtree, Segoe UI, sans-serif" font-size="56" font-weight="700" fill="#14304f">Journal Thira</text>
   <text x="120" y="920" font-family="Figtree, Segoe UI, sans-serif" font-size="30" fill="#53617a">La gestion locative, expliquée quand elle sert.</text>
 </svg>

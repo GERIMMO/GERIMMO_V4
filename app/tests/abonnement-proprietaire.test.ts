@@ -101,13 +101,13 @@ function abonner(changements = {}) {
 describe("présentation de l’abonnement propriétaire", () => {
   it("présente l’essai et le tarif proposé sans annoncer un abonnement payé", async () => {
     const html = await rendre();
-    expect(html).toContain("Votre essai Gerimmo");
+    expect(html).toContain("Votre essai Thira");
     expect(html).toContain("13 jours restants");
     expect(html).toContain("24/10/2099");
     expect(html).not.toContain("Premier prélèvement");
     expect(html).toContain("Zoho Sign");
     expect(html).not.toContain("signature électronique n’est pas encore proposée");
-    expect(html).toContain("Votre offre Gerimmo");
+    expect(html).toContain("Votre offre Thira");
     expect(html).toContain("Sans souscription, aucun prélèvement");
     expect(html).not.toContain("Abonnement actif");
   });
@@ -117,7 +117,7 @@ describe("présentation de l’abonnement propriétaire", () => {
     expect(html).toContain("7,49");
     expect(html).toContain("votre avantage ou ancienne condition est conservé");
     expect(html).toContain("Abonnement actif");
-    expect(html).not.toContain("Souscrire à Gerimmo");
+    expect(html).not.toContain("Souscrire à Thira");
   });
   it("distingue le prélèvement annuel des mensualités", async () => {
     abonner({ periodicite: "annuel", montant_periode_cents: 9990 });
@@ -159,7 +159,7 @@ describe("présentation de l’abonnement propriétaire", () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "indisponible" } });
     const html = await rendre();
     expect(html).toContain("Lecture impossible");
-    expect(html).not.toContain("Souscrire à Gerimmo");
+    expect(html).not.toContain("Souscrire à Thira");
     expect(html).not.toContain("Aucun prélèvement");
   });
 });
@@ -194,7 +194,7 @@ describe("garde de souscription à l’écran « Mon abonnement »", () => {
     mocks.editeur = { editeur: EDITEUR_VIDE, indisponible: false };
     etat = { ...etat, ecriture_ouverte: false, essai_fin: "2099-10-01", jours_essai_restants: 0 };
     const html = await rendre();
-    expect(html).toContain("Votre offre Gerimmo");
+    expect(html).toContain("Votre offre Thira");
     expect(html).toContain("Votre essai gratuit est arrivé à son terme.");
     expect(html).toContain(MOTIF_IDENTITE_HORS_ESSAI_HTML);
     expect(html).not.toContain("Votre essai continue");
@@ -275,7 +275,7 @@ describe("garde de souscription à l’écran « Mon abonnement »", () => {
     const html = (await rendre()).replace(/&#x27;/g, "'");
     // Seconde reprise (T4R-08) : la phrase ne présuppose plus qu'un médiateur existe.
     expect(html).toContain("Le paiement en ligne n'est pas encore ouvert aux particuliers. Un médiateur de la consommation doit d'abord être désigné, et ses coordonnées publiées, avant la première souscription. Votre essai continue.");
-    expect(html).not.toContain("médiateur de la consommation de Gerimmo");
+    expect(html).not.toContain("médiateur de la consommation de Thira");
     expect(html).not.toContain(MOTIF_IDENTITE_HORS_ESSAI);
     expect(html).not.toContain("Continuer vers le paiement sécurisé");
   });
@@ -396,7 +396,7 @@ describe("relecture adverse du 24/10 (I2) : après une résiliation pour impayé
     expect(html).not.toContain("La facture restée impayée est annulée");
     expect(html).not.toContain("Souscrivez de nouveau ci-dessous");
     expect(html).not.toContain("prolongation de votre essai");
-    expect(html).toContain("Contactez Gerimmo");
+    expect(html).toContain("Contactez Thira");
   });
   it("propose la reprise au client résilié uniquement si le formulaire de commande est disponible", async () => {
     etat = { ...etat, statut: "suspendue", ecriture_ouverte: false, unites_a_couvrir: 1 };
@@ -440,7 +440,7 @@ describe("UX 11B — situation réelle et souscription fermée", () => {
     etat.ecriture_ouverte = ouvert;
     etat.essai_fin = ouvert ? "2099-10-24" : "2099-10-01";
     const html = await rendre();
-    expect(html).toContain("Votre offre Gerimmo");
+    expect(html).toContain("Votre offre Thira");
     expect(html).toContain("Tarifs à titre d’information");
     expect(html).not.toContain("Récapitulatif avant paiement");
     expect(html).not.toContain('name="periodicite"');
@@ -472,9 +472,9 @@ describe("UX 11B — situation réelle et souscription fermée", () => {
 it("ne présente pas comme essai un abonnement dont la formule est absente", async () => {
   abonner({ formule: null, montant_periode_cents: null });
   const html = await rendre();
-  expect(html).toContain("Votre abonnement Gerimmo");
+  expect(html).toContain("Votre abonnement Thira");
   expect(html).toContain("Abonnement actif");
-  expect(html).not.toContain("Votre essai Gerimmo");
+  expect(html).not.toContain("Votre essai Thira");
   expect(html).toContain("À confirmer");
 });
 

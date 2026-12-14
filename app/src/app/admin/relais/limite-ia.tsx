@@ -2,6 +2,7 @@ import { PLAFOND_IA_MAXIMUM, PLAFOND_IA_PAR_DEFAUT, USAGES_IA } from '@/lib/plaf
 import { nomArret } from '@/lib/nom-arret-supervision';
 import { formaterDateHeureParis } from '@/lib/heure-paris';
 import { FormulaireLimiteIA } from './limite-ia-formulaire';
+import { MARQUE } from "../../../lib/marque";
 
 export type ReglageLimiteIA = { plafond_jour: number; modifie_le: string; modifie_par: string | null; ia_active?: boolean };
 
@@ -30,7 +31,7 @@ export function LimiteAppelsIA({ reglage, jour, lisible, auteur }: {
     <section id="limite-ia" className="loc-carte scroll-mt-6 space-y-4">
       <h2 className="text-xl font-semibold">Appels payants à l’intelligence artificielle</h2>
       <p>
-        Avant chaque appel payant à l’IA, y compris ceux lancés à la main, Gerimmo consulte l’arrêt d’urgence, puis la
+        Avant chaque appel payant à l’IA, y compris ceux lancés à la main, {MARQUE.nom} consulte l’arrêt d’urgence, puis la
         limite quotidienne ci-dessous, comptée sur le jour de Paris. Sous arrêt, ou une fois la limite atteinte, l’appel
         n’a pas lieu et l’écran ou la tâche concernée le dit. Un appel parti compte, même s’il échoue ; un appel arrêté
         ou refusé ne compte pas.
@@ -70,7 +71,7 @@ export function LimiteAppelsIA({ reglage, jour, lisible, auteur }: {
         </ul>
         <p className="mt-3 text-sm text-muted-foreground">
           Un lancement de l’atelier compte pour un appel, quelle que soit la durée de son travail. Un lancement fait
-          directement depuis GitHub, hors de Gerimmo, n’est ni compté ni arrêté.
+          directement depuis GitHub, hors de {MARQUE.nom}, n’est ni compté ni arrêté.
         </p>
       </details>
       <FormulaireLimiteIA plafond={plafond} />

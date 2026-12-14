@@ -12,8 +12,10 @@ import { nomComplet } from "@/lib/roles-personnes";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
 import { aEchoue } from "./panne-lecture";
 import { BOUTON_URGENCE } from "./pastille-locataire";
+import { signalementOuvert } from "./types";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
+import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
 import { lireEchangesNonLus } from "@/lib/echanges-intervention";
 
 // L'apparence de l'organisation, lue une fois par requête : la marque de la
@@ -53,7 +55,8 @@ export default async function LayoutLocataire({
   const { orgId } = await params;
   const { supabase, user, personne, adhesionActive } = await verifierAccesEspaceLocataire(orgId);
   // Interrupteur IA (22/11/2026) : lu une fois ici, offert aux composants de l'espace.
-  const etatDeLIA = await etatIA(supabase);
+  // Mission Thira, phase 2 : les aides par IA des espaces sont un service payant, fermé tant que le superviseur ne l'ouvre pas.
+  const etatDeLIA = await etatIA(supabase, process.env, { iaUtilisateurs: await iaUtilisateursPermise(supabase) });
   const apparence = await lireApparence(orgId);
   const identite = await lireIdentiteContact(orgId);
 
@@ -139,7 +142,10 @@ export default async function LayoutLocataire({
       <div className="min-w-0">
         <header className="loc-haut">
           <span className="ambiance-repere" aria-hidden="true" />
-          {adhesionActive && depart !== true && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
+          {/* Audit du 10/12 (ESP-17) : même règle que « Signaler un problème » (situationLocataire) — pas de bouton
+              rouge avant l'entrée dans les lieux. Une lecture du bail en échec le laisse affiché : une urgence ne doit
+              pas dépendre d'une lecture ratée. */}
+          {adhesionActive && depart !== true && (Boolean(eBaux) || signalementOuvert(baux as { etat: string }[] | null)) && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
           <MenuCompte
             initiales={
               personne

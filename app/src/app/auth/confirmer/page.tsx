@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { destinationSure } from "@/lib/destination-sure";
 import { COOKIE_CONFIRMATION } from "@/lib/jeton-confirmation";
+import { MARQUE } from "@/lib/marque";
 
 // LA PAGE D'UN LIEN REÇU PAR E-MAIL (30/09/2026).
 //
@@ -24,7 +25,7 @@ import { COOKIE_CONFIRMATION } from "@/lib/jeton-confirmation";
 // L'adresse de la page porte le jeton : ni indexation, ni référent transmis,
 // ni cache (next.config.ts pose `Cache-Control: no-store` sur /auth/*).
 export const metadata: Metadata = {
-  title: "Accéder à votre compte — Gerimmo",
+  title: `Accéder à votre compte — ${MARQUE.nom}`,
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

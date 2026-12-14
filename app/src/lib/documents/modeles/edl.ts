@@ -38,6 +38,7 @@ import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from "./catalogue-bail";
 import { RAPPEL_COMPLEMENT_EDL_ENTREE_DOCUMENT } from "@/lib/textes-signature-actes";
 import { DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
 import { ETATS_ELEMENT } from "@/lib/etats-elements-edl";
+import { MARQUE } from "../../marque";
 
 // Phase 3, reprise du lot 36 : l'état d'un élément s'imprime avec la table de l'écran de saisie de la grille (« Usagé »,
 // « Absent »). La table locale disait « Usage » (le code avec une capitale) et n'avait pas « absent », valeur admise par
@@ -123,7 +124,7 @@ function groupesDeLignes(lignes: LigneEdl[]): Map<string, LigneEdl[]> {
 const ATTRIBUT_DATE_EDL_ENTREE = "data-edl-entree";
 function mentionEdlEntree(f: Fusion, date: string | null | undefined): string {
   if (date) return `<p ${ATTRIBUT_DATE_EDL_ENTREE}="connue">État des lieux d'entrée établi le ${f.date(date)}.</p>`;
-  return `<p ${ATTRIBUT_DATE_EDL_ENTREE}="a-completer">État des lieux d'entrée établi le <span class="fusion">date à porter à la main</span> — aucun état des lieux d'entrée signé n'est enregistré dans Gerimmo pour ce bail.</p>`;
+  return `<p ${ATTRIBUT_DATE_EDL_ENTREE}="a-completer">État des lieux d'entrée établi le <span class="fusion">date à porter à la main</span> — aucun état des lieux d'entrée signé n'est enregistré dans ${MARQUE.nom} pour ce bail.</p>`;
 }
 
 // Audit palier 1 du 22/11/2026, P2-01 : les photos des éléments. Chaque photo reçoit un numéro, dans l'ordre de la

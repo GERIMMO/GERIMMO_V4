@@ -59,7 +59,7 @@ describe("Compte rendu mensuel sans compte propriétaire", () => {
       ],
     });
     expect(m.email).toHaveBeenCalledWith(expect.objectContaining({ to: "mandant@recette.test", piecesJointes: [{ nom: "compte-rendu-2026-08-rapport.pdf", contenuBase64: Buffer.from(pdf).toString("base64") }] }));
-    expect(m.email.mock.calls[0][0].html).toContain("sans compte Gerimmo");
+    expect(m.email.mock.calls[0][0].html).toContain("sans compte Thira");
     expect(b.rpc).toHaveBeenCalledWith("log_tech", expect.objectContaining({ details: expect.objectContaining({ resultat: "accepte_prestataire", email_id: "resend-test" }) }));
   });
   it("refuse un rapport d’une autre agence avant toute écriture ou envoi", async () => {

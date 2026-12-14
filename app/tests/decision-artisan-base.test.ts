@@ -83,16 +83,16 @@ describe("décision d'artisan notifiée — manifeste, retour, liste fermée et 
   it("l'e-mail dit la décision, sa date et le motif mot pour mot ; rien du motif n'est interprété comme du HTML", () => {
     const base = { raisonSociale: "Atelier <Essai> & Fils", motif: `Pièce illisible.\n<script>alert("x")</script> & "guillemets"`, decideLe: "2026-11-22T09:30:00+01:00", site: "https://www.gerimmo.app" };
     const refus = corpsDecisionArtisan({ ...base, decision: "refus" });
-    expect(sujetDecisionArtisan("refus")).toBe("Votre inscription sur Gerimmo n’a pas été retenue");
+    expect(sujetDecisionArtisan("refus")).toBe("Votre inscription sur Thira n’a pas été retenue");
     expect(refus).toContain("a été examinée le 22 novembre 2026. Elle n’a pas été retenue.");
     expect(refus).toContain("Atelier &lt;Essai&gt; &amp; Fils");
     expect(refus).toContain("Pièce illisible.<br>&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;guillemets&quot;");
     expect(refus).not.toContain("<script>");
-    expect(refus).toContain("Motif communiqué par Gerimmo :");
+    expect(refus).toContain("Motif communiqué par Thira :");
     expect(refus).toContain("demander un réexamen");
     expect(refus).toContain('href="https://www.gerimmo.app/artisan/entreprise"');
     const suspension = corpsDecisionArtisan({ ...base, decision: "suspension", site: null });
-    expect(sujetDecisionArtisan("suspension")).toBe("Votre inscription sur Gerimmo est suspendue");
+    expect(sujetDecisionArtisan("suspension")).toBe("Votre inscription sur Thira est suspendue");
     expect(suspension).toContain("est suspendue depuis le 22 novembre 2026");
     // L'élision suit le nom de l'entreprise : « d’Atelier… », « de Plomberie… ».
     expect(suspension).toContain("l’inscription d’<strong>Atelier &lt;Essai&gt; &amp; Fils</strong>");
@@ -325,7 +325,7 @@ describe.skipIf(!url)("décision d'artisan notifiée (avec base)", () => {
     expect(String(adresse)).toContain("api.resend.com");
     const corps = JSON.parse(requete.body) as { to: string[]; subject: string; html: string };
     expect(corps.to).toEqual([ARTISAN]);
-    expect(corps.subject).toBe("Votre inscription sur Gerimmo n’a pas été retenue");
+    expect(corps.subject).toBe("Votre inscription sur Thira n’a pas été retenue");
     expect(corps.html).toContain("Attestation décennale expirée depuis mars.<br>Merci d&#39;en déposer une en cours de validité.");
     expect(corps.html).toContain("Atelier fictif");
     expect(await notifiee(d)).toBe(true);
@@ -347,7 +347,7 @@ describe.skipIf(!url)("décision d'artisan notifiée (avec base)", () => {
     const d = await decider(a, "suspension", "Deux interventions non honorées, signalées par deux clients.");
     expect(await envoyer(a)).toEqual({ envoye: true });
     const corps = JSON.parse((transport.mock.calls[0] as [string, { body: string }])[1].body) as { subject: string; html: string };
-    expect(corps.subject).toBe("Votre inscription sur Gerimmo est suspendue");
+    expect(corps.subject).toBe("Votre inscription sur Thira est suspendue");
     expect(corps.html).toContain("Deux interventions non honorées, signalées par deux clients.");
     expect(await notifiee(d)).toBe(true);
   });

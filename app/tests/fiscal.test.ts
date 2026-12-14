@@ -24,6 +24,17 @@ describe('FISC02 composantes historiques',()=>{
  it('date effective du journal détermine l’exercice, pas la période appelée',()=>{const r=recapitulatifFiscal([{...e,date_piece:'2025-12-31'},e],2026,options({composantes:capture}));expect(r.totalRecettes).toBe(780);expect(r.nbEcritures).toBe(1);});
  it('un arrondi inverse annule exactement le montant de départ',()=>{expect(ventilerLoyer(100,780,60)).toEqual({part211:92.86,part212:7.14});expect(ventilerLoyer(-100,780,60)).toEqual({part211:-92.86,part212:-7.14});});
  it('parts incohérentes ne donnent aucun montant confirmé',()=>{const r=recapitulatifFiscal([e],2026,options({composantes:new Map([['loyer',{ecriture_id:'loyer',loyer_hc:900,charges:60,non_ventile:0}]])}));expect(r.totalRecettes).toBe(0);expect(r.aQualifier).toBe(840);});
+ it("au micro-foncier, conserve le loyer brut hors charges et ses corrections sans déduire de dépenses", () => {
+  const indemnite = piece("indemnite", "Indemnité", 120, "recette");
+  const annulation = { ...indemnite, id: "annulation", sens: "depense", contre_ecriture_de: "indemnite" };
+  const r = recapitulatifFiscal([e, indemnite, annulation, piece("travaux", "Travaux", 300)], 2026, options({
+   recettesSeules: true,
+   composantes: capture,
+   qualifications: new Map([q("indemnite", "recette", "213")]),
+   exercices: new Map([["lot", exercice({ regularisation230: null, justification230: null })]]),
+  }));
+  expect(r).toMatchObject({ totalRecettes: 780, totalCharges: 0, chargesRecuperees: 60, incomplet: false });
+ });
 });
 describe('FISC03 choix explicites',()=>{
  it.each(['Achat terrain','Travaux construction nouvel étage'])('ne déduit pas automatiquement %s',categorie=>{const r=recapitulatifFiscal([piece('x',categorie,10000)],2026,options());expect(rubriqueDe(categorie,'depense')).toBe('non_deductible');expect(r.totalCharges).toBe(0);expect(r.aQualifier).toBe(10000);});

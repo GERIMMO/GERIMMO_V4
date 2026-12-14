@@ -13,6 +13,7 @@ import { marquerDocumentEssai, signatureEnEssai } from "@/lib/signature-essai";
 import { estBienHabitation } from "@/lib/parc";
 import type { ModeleSignature } from "./politique-signature";
 import { MENTION_PAGE_SIGNATURE_GARANT, mentionCadreCautionBail } from "./textes-signature-actes";
+import { MARQUE } from "./marque";
 
 type Pouvoir = {societe_id:string; personne_id:string; nom:string; prenom:string; email:string|null; telephone:string|null; justificatif_id:string; empreinte:string; confirme_le:string};
 export type SignataireBail = {
@@ -185,7 +186,7 @@ export function ajouterPagesSignature(doc: DocumentAssemble, parties: Signataire
   const pieces = annexes.filter(a => !estResumeNoticeJoint(a));
   const inventaire = !annexes.length ? "" : !resumes.length
     ? `<section style="break-before:page"><h1>Annexes remises avec le contrat</h1><p>Ces pièces accompagnent le document dans le même dossier de signature. Leur empreinte identifie exactement la version remise.</p>${annexes.map(piece).join("")}</section>`
-    : `<section style="break-before:page">${pieces.length ? `<h1>Annexes remises avec le contrat</h1><p>Ces pièces accompagnent le document dans le même dossier de signature. Leur empreinte identifie exactement la version remise.</p>${pieces.map(piece).join("")}` : ""}<h1>Document d’information joint</h1><p>Ce résumé, établi par Gerimmo, accompagne le document dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.</p>${resumes.map(piece).join("")}</section>`;
+    : `<section style="break-before:page">${pieces.length ? `<h1>Annexes remises avec le contrat</h1><p>Ces pièces accompagnent le document dans le même dossier de signature. Leur empreinte identifie exactement la version remise.</p>${pieces.map(piece).join("")}` : ""}<h1>Document d’information joint</h1><p>Ce résumé, établi par ${MARQUE.nom}, accompagne le document dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.</p>${resumes.map(piece).join("")}</section>`;
   return { ...doc, html: doc.html.replace("</body>", `${inventaire}${pages}</body>`) };
 }
 

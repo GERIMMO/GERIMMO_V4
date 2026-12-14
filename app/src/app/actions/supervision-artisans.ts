@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { sansJargon } from "@/lib/erreurs";
 import { envoyerMotifsDecisionArtisan, phraseEnvoiMotifs } from "@/lib/decision-artisan-email";
+import { MARQUE } from "@/lib/marque";
 
 export type EtatDecisionArtisan = { erreur?: string; succes?: string };
 
@@ -14,7 +15,7 @@ export async function traiterInscriptionArtisan(
 ): Promise<EtatDecisionArtisan> {
   const supabase = await createClient();
   const { data: autorise, error: erreurAcces } = await supabase.rpc("is_super_admin");
-  if (erreurAcces || autorise !== true) return { erreur: "Accès réservé à la supervision Gerimmo." };
+  if (erreurAcces || autorise !== true) return { erreur: `Accès réservé à la supervision ${MARQUE.nom}.` };
 
   const operation = String(formData.get("operation") ?? "");
   if (!["verifier_siret", "validation", "refus", "remise_en_attente", "suspension"].includes(operation)) {
@@ -80,7 +81,7 @@ export async function traiterInscriptionArtisan(
 export async function renvoyerMotifsDecisionArtisan(artisanId: string, _etat: EtatDecisionArtisan, _formData: FormData): Promise<EtatDecisionArtisan> {
   const supabase = await createClient();
   const { data: autorise, error: erreurAcces } = await supabase.rpc("is_super_admin");
-  if (erreurAcces || autorise !== true) return { erreur: "Accès réservé à la supervision Gerimmo." };
+  if (erreurAcces || autorise !== true) return { erreur: `Accès réservé à la supervision ${MARQUE.nom}.` };
   const envoi = await envoyerMotifsDecisionArtisan(supabase, artisanId);
   revalidatePath(`/admin/clients/artisans/${artisanId}`);
   const phrase = phraseEnvoiMotifs(envoi);

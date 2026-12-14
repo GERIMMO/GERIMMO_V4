@@ -64,6 +64,7 @@ import { destinationSure } from "@/lib/destination-sure";
 import { sansJargon } from "@/lib/erreurs";
 import { suiteInvitationLocataire } from "@/lib/invitations-locataire";
 import { CLE_PROFIL_A_CONFIRMER, informationsAConfirmer } from "@/lib/revalidation-inscription";
+import { MARQUE } from "./marque";
 
 export type MotifLien =
   /** La supervision vient d'ouvrir l'organisation : son responsable crée son mot de passe. */
@@ -111,55 +112,55 @@ type Courrier = {
 
 const COURRIERS: Record<MotifLien, Courrier> = {
   invitation_responsable: {
-    sujet: "Votre espace Gerimmo est prêt — créez votre mot de passe",
-    titre: "Votre espace Gerimmo est prêt",
+    sujet: `Votre espace ${MARQUE.nom} est prêt — créez votre mot de passe`,
+    titre: `Votre espace ${MARQUE.nom} est prêt`,
     texte:
-      "L’espace de votre organisation vient d’être ouvert sur Gerimmo, et vous en êtes le responsable. Pour y entrer, il ne vous reste qu’à créer votre mot de passe.",
+      `L’espace de votre organisation vient d’être ouvert sur ${MARQUE.nom}, et vous en êtes le responsable. Pour y entrer, il ne vous reste qu’à créer votre mot de passe.`,
     bouton: "Créer mon mot de passe",
   },
   renvoi_supervision: {
-    sujet: "Votre accès à Gerimmo — créez votre mot de passe",
-    titre: "Votre accès à Gerimmo",
+    sujet: `Votre accès à ${MARQUE.nom} — créez votre mot de passe`,
+    titre: `Votre accès à ${MARQUE.nom}`,
     texte:
-      "Voici un nouveau lien pour créer votre mot de passe et accéder à l’espace de votre organisation sur Gerimmo. Les liens envoyés précédemment ne sont plus à utiliser.",
+      `Voici un nouveau lien pour créer votre mot de passe et accéder à l’espace de votre organisation sur ${MARQUE.nom}. Les liens envoyés précédemment ne sont plus à utiliser.`,
     bouton: "Créer mon mot de passe",
   },
   invitation_agent: {
-    sujet: "Vous rejoignez l’équipe d’une agence sur Gerimmo — créez votre mot de passe",
+    sujet: `Vous rejoignez l’équipe d’une agence sur ${MARQUE.nom} — créez votre mot de passe`,
     titre: "Bienvenue dans l’équipe",
     texte:
-      "Vous avez été ajouté comme agent à l’équipe d’une agence sur Gerimmo. Pour accéder à votre espace, créez votre mot de passe.",
+      `Vous avez été ajouté comme agent à l’équipe d’une agence sur ${MARQUE.nom}. Pour accéder à votre espace, créez votre mot de passe.`,
     bouton: "Créer mon mot de passe",
   },
   // Lot 47 : « votre gestionnaire » était faux pour le locataire d'un propriétaire qui gère lui-même. Ce courrier part
   // du circuit des liens de connexion, qui ne lit pas le type de l'espace : il reprend la tournure de l'écran de choix
   // des espaces (« votre bailleur, ou son gestionnaire »), vraie dans les deux cas.
   invitation_locataire: {
-    sujet: "Votre invitation locataire Gerimmo",
-    titre: "Vous êtes invité sur Gerimmo",
+    sujet: `Votre invitation locataire ${MARQUE.nom}`,
+    titre: `Vous êtes invité sur ${MARQUE.nom}`,
     texte:
-      "Votre bailleur, ou son gestionnaire, vous propose un espace locataire sur Gerimmo. Après avoir sécurisé votre compte, vous pourrez accepter ou refuser cette invitation, valable 30 jours. Aucun accès à ce nouvel espace ne sera accordé avant votre acceptation.",
+      `Votre bailleur, ou son gestionnaire, vous propose un espace locataire sur ${MARQUE.nom}. Après avoir sécurisé votre compte, vous pourrez accepter ou refuser cette invitation, valable 30 jours. Aucun accès à ce nouvel espace ne sera accordé avant votre acceptation.`,
     bouton: "Créer mon mot de passe",
   },
   mot_de_passe_oublie: {
-    sujet: "Réinitialisation de votre mot de passe Gerimmo",
+    sujet: `Réinitialisation de votre mot de passe ${MARQUE.nom}`,
     titre: "Choisissez un nouveau mot de passe",
     texte:
-      "Une réinitialisation du mot de passe de votre compte Gerimmo a été demandée. Pour choisir un nouveau mot de passe, suivez le lien ci-dessous.",
+      `Une réinitialisation du mot de passe de votre compte ${MARQUE.nom} a été demandée. Pour choisir un nouveau mot de passe, suivez le lien ci-dessous.`,
     bouton: "Choisir un nouveau mot de passe",
   },
   compte_existant: {
-    sujet: "Vous avez déjà un compte Gerimmo",
+    sujet: `Vous avez déjà un compte ${MARQUE.nom}`,
     titre: "Vous avez déjà un compte",
     texte:
-      "Quelqu’un — sans doute vous — a voulu créer un compte Gerimmo avec cette adresse, qui en a déjà un. Connectez-vous avec votre mot de passe habituel ; si vous l’avez oublié, choisissez-en un nouveau :",
+      `Quelqu’un — sans doute vous — a voulu créer un compte ${MARQUE.nom} avec cette adresse, qui en a déjà un. Connectez-vous avec votre mot de passe habituel ; si vous l’avez oublié, choisissez-en un nouveau :`,
     bouton: "Choisir un nouveau mot de passe",
   },
   confirmation_inscription: {
-    sujet: "Confirmez votre adresse — Gerimmo",
+    sujet: `Confirmez votre adresse — ${MARQUE.nom}`,
     titre: "Confirmez votre adresse",
     texte:
-      "Vous venez de créer un compte Gerimmo. Pour l’ouvrir, confirmez que cette adresse est bien la vôtre :",
+      `Vous venez de créer un compte ${MARQUE.nom}. Pour l’ouvrir, confirmez que cette adresse est bien la vôtre :`,
     bouton: "Confirmer mon adresse",
     renouvellement:
       "S’il a expiré, recommencez l’inscription avec la même adresse : un nouveau lien vous sera envoyé.",
@@ -217,7 +218,7 @@ function corpsDuCourrier(c: Courrier, lien: string, origine: string): string {
       <p style="color:#4a5163">Ce lien est personnel, valable pour une durée limitée et ne sert qu’une fois. ${renouvellement}</p>
       <p style="color:#4a5163">Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :<br><span style="word-break:break-all">${href}</span></p>
       <p style="color:#4a5163">${siIgnore}</p>
-      <p>— L’équipe Gerimmo</p>
+      <p>— L’équipe ${MARQUE.nom}</p>
     </div>`;
 }
 
@@ -246,7 +247,7 @@ export function corpsRappelInvitationLocataire(lien: string, origine: string, ex
       ...invitation,
       sujet: SUJET_RAPPEL_INVITATION_LOCATAIRE,
       texte:
-        `Votre bailleur, ou son gestionnaire, vous a proposé un espace locataire sur Gerimmo et attend votre réponse. Après avoir sécurisé votre compte, vous pourrez accepter ou refuser cette invitation, valable jusqu’au ${jourEnLettres(expireLe)}. Si vous la refusez, vous ne recevrez plus de rappel. Aucun accès à ce nouvel espace ne sera accordé avant votre acceptation.`,
+        `Votre bailleur, ou son gestionnaire, vous a proposé un espace locataire sur ${MARQUE.nom} et attend votre réponse. Après avoir sécurisé votre compte, vous pourrez accepter ou refuser cette invitation, valable jusqu’au ${jourEnLettres(expireLe)}. Si vous la refusez, vous ne recevrez plus de rappel. Aucun accès à ce nouvel espace ne sera accordé avant votre acceptation.`,
     },
     lien,
     origine

@@ -13,6 +13,7 @@ import { FiltreMissions, type MissionCard } from "./filtre-missions";
 import console from "../console-direction.module.css";
 import base from "../repertoires.module.css";
 import styles from "../pilotage.module.css";
+import { MARQUE } from "@/lib/marque";
 export const metadata={title:"Automatismes et consignes"};
 const names:Record<string,string>={reussi:"Exécution terminée",a_reprendre:"À vérifier",interrompu:"Exécution interrompue",en_cours:"En cours"};
 const labels:Record<EtatTache,[string,string]>={ok:["À l’heure","vert"],echec:["Échec à vérifier","rouge"],retard:["En retard","rouge"],jamais:["Première exécution attendue","ambre"],non_configuree:["Service non relié","ambre"],pause:["En pause","gris"]};
@@ -54,7 +55,7 @@ export default async function Page(){
  const attention=cards.filter(c=>c.state==="attention").length;const paused=cards.filter(c=>c.state==="pause").length;const healthy=cards.filter(c=>c.state==="ok").length;
  return <main className={base.page}>
   <header className={base.header}><TitreEcran rubrique="personnes">Automatismes et consignes</TitreEcran><div className={styles.actions}><a href="/admin/equipes" className="btn-secondaire"><RefreshCw size={15} aria-hidden="true"/>Actualiser</a><Link href="/admin/consignes" className="btn-secondaire"><BookOpenCheck size={16} aria-hidden="true"/>Consignes du dirigeant</Link></div></header>
-  <div className={base.stats}>{[{n:cards.length,title:"Tâches suivies",detail:"Les missions de Gerimmo",icon:Settings2,tone:"bleu"},{n:healthy,title:"À l’heure",detail:"Dernière exécution confirmée",icon:Activity,tone:"vert"},{n:attention,title:"À vérifier",detail:"Retard, connexion ou première exécution",icon:CircleAlert,tone:"ambre"},{n:paused,title:"En pause",detail:"Pause volontaire",icon:Pause,tone:"bleu"}].map((s,i)=><div key={s.title} className={base.stat} data-tone={s.tone}><span className={base.statIcon}><s.icon size={19} aria-hidden="true"/></span><strong>{i===0||available?s.n:"—"}</strong><span>{s.title}</span><small>{s.detail}</small></div>)}</div>
+  <div className={base.stats}>{[{n:cards.length,title:"Tâches suivies",detail:`Les missions de ${MARQUE.nom}`,icon:Settings2,tone:"bleu"},{n:healthy,title:"À l’heure",detail:"Dernière exécution confirmée",icon:Activity,tone:"vert"},{n:attention,title:"À vérifier",detail:"Retard, connexion ou première exécution",icon:CircleAlert,tone:"ambre"},{n:paused,title:"En pause",detail:"Pause volontaire",icon:Pause,tone:"bleu"}].map((s,i)=><div key={s.title} className={base.stat} data-tone={s.tone}><span className={base.statIcon}><s.icon size={19} aria-hidden="true"/></span><strong>{i===0||available?s.n:"—"}</strong><span>{s.title}</span><small>{s.detail}</small></div>)}</div>
   {!available&&<p role="alert" className={styles.notice}>Le suivi est indisponible. Actualisez avant de vous fier aux états des tâches.</p>}
   <p className={console.consignes}>Mettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. <Link className="underline" href="/admin/relais">Vacances et relais : limites et arrêt d’urgence</Link>.</p>
 

@@ -13,7 +13,7 @@ describe("inventaire Stripe dans Santé",()=>{
     expect(html).toContain("Le contrôle a été interrompu");
     expect(html).toContain("Inventaire en cours");
     expect(html).toContain("pas encore terminé");
-    expect(html).toContain("Client Stripe absent de Gerimmo");
+    expect(html).toContain("Client Stripe absent de Thira");
     expect(html).toContain("sub_fictive");
     expect(html).toContain("sur 51");
   });

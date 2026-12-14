@@ -97,7 +97,7 @@ const LIBRE_DANS_FICHIER_A_HOOK: Exception[] = [
   {
     fichier: "app/agence/[orgId]/abonnement/formulaire-souscription.tsx",
     balise: "<form action={action} className={estAgence",
-    raison: "G-25 (recette du 11/11/2026) : l'envoi quitte Gerimmo pour la page de paiement (redirection serveur) avant "
+    raison: "G-25 (recette du 11/11/2026) : l'envoi quitte Thira pour la page de paiement (redirection serveur) avant "
       + "toute confirmation ; « Quitter le site ? » s'ouvrait et « Rester » bloquait la souscription. Deux choix, rien à perdre.",
   },
 ];

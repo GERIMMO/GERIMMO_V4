@@ -12,12 +12,18 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * même règle finissent toujours par diverger, et elles avaient divergé : un
  * bien qu'un agent venait de créer était accepté par la base et masqué par
  * l'écran. `lots_de_mon_portefeuille` est désormais la seule source, ici comme
- * dans les vingt-cinq politiques qui s'y adossent.
+ * dans les politiques d'accès de la base (`lot_hors_portefeuille`,
+ * `bien_hors_portefeuille`).
  *
- * La règle qu'elle applique : un lot sort du portefeuille d'un agent seulement
- * s'il est CONFIÉ À QUELQU'UN D'AUTRE. Ce que personne ne gère appartient à
- * l'agence — sinon un agent ne pourrait jamais enregistrer un bien, puisqu'un
- * bien tout neuf n'est sous aucun mandat.
+ * La règle qu'elle applique (migration 20261116083200, audit du 10/12, ESP-18) :
+ * le portefeuille d'un agent réunit les lots des mandats dont il est titulaire
+ * et les lots qu'il a lui-même créés tant qu'aucun mandat actif ne les couvre —
+ * sinon un agent ne pourrait jamais enregistrer un bien, puisqu'un bien tout
+ * neuf n'est sous aucun mandat. Un lot sans mandat créé par un collègue n'en
+ * fait PAS partie : il reste à son créateur et à l'administrateur.
+ *
+ * `_accountId` n'est plus lu : la base identifie l'appelant par sa session. Le
+ * paramètre reste pour ne pas toucher aux appelants.
  */
 export class PortefeuilleIndisponible extends Set<string> {}
 

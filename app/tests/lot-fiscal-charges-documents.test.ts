@@ -172,7 +172,7 @@ describe("D37 (CHF-01, option B) : la ligne 250 reprend le montant qualifié du 
     expect(message).toContain("Préparer ma déclaration");
   });
 
-  it("le texte d'aide du champ ne dit plus que Gerimmo ne peut pas lire le livre", () => {
+  it("le texte d'aide du champ ne dit plus que Thira ne peut pas lire le livre", () => {
     const champ = OPTIONS_CATALOGUE.recap_fiscal_nu.find((c) => c.cle === "interets_emprunt")!;
     expect(champ.aide).not.toMatch(/ne peut pas déduire/);
     expect(champ.aide).toMatch(/prérempli/i);

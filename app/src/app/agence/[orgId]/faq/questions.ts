@@ -1,4 +1,10 @@
+import { MARQUE } from "../../../../lib/marque";
+import { LANCEMENT_GRATUIT, TEXTE_LANCEMENT } from "../../../../lib/lancement";
 export type QuestionAide = { question: string; reponse: string; theme: string; lien: string | null };
+
+/** « Combien ça coûte ? » une fois le lancement fini (l'abonnement et l'essai de deux mois). */
+export const REPONSE_COUT_ABONNEMENT =
+  "Le tarif dépend du nombre de biens en gestion et de votre choix entre paiement mensuel et annuel. Les fonctionnalités restent les mêmes dans toutes les formules. L'essai gratuit est sans carte — 2 mois pour toute inscription. Votre page Abonnement présente les prix, les jours d’essai restants et le montant exact avant paiement. Un bien retiré n’est plus comptabilisé ; une formule inférieure s’applique à la prochaine échéance lorsque votre nombre de biens le permet.";
 
 /** Rubriques de l'aide, dans l'ordre du filtre ; « Tout » les réunit. */
 export const THEMES_AIDE = ["Tout", "Prise en main", "Locataires", "Biens", "Incidents", "Finances", "Abonnement"] as const;
@@ -21,7 +27,7 @@ export const LIBELLES_LIEN_AIDE: Record<string, string> = {
 // « Mon bailleur » dans son menu (lib/identite-contact-locataire.ts) ; « Mon gestionnaire » est le titre d'un espace d'agence.
 export const QUESTIONS: QuestionAide[] = [
   {
-    "question": "Que fait Gerimmo tout seul, et que me reste-t-il ?",
+    "question": `Que fait ${MARQUE.nom} tout seul, et que me reste-t-il ?`,
     "reponse": "Les quittances s'émettent à l'encaissement, les écritures de loyer s'inscrivent seules au livre, les échéances (assurance du locataire, diagnostics, révision IRL) déclenchent des alertes. Vous ne gardez que les décisions : encaisser, valider, signer.",
     "theme": "Prise en main",
     "lien": "loyers"
@@ -81,12 +87,13 @@ export const QUESTIONS: QuestionAide[] = [
   },
   {
     "question": "Combien ça coûte ?",
-    "reponse": "Le tarif dépend du nombre de biens en gestion et de votre choix entre paiement mensuel et annuel. Les fonctionnalités restent les mêmes dans toutes les formules. L'essai gratuit est sans carte — 2 mois pour toute inscription. Votre page Abonnement présente les prix, les jours d’essai restants et le montant exact avant paiement. Un bien retiré n’est plus comptabilisé ; une formule inférieure s’applique à la prochaine échéance lorsque votre nombre de biens le permet.",
+    // Décision du dirigeant du 07/12/2026 : pendant le lancement, son texte mot pour mot (lib/lancement.ts).
+    "reponse": LANCEMENT_GRATUIT ? TEXTE_LANCEMENT : REPONSE_COUT_ABONNEMENT,
     "theme": "Abonnement",
     "lien": "abonnement"
   },
   {
-    "question": "Gerimmo lit-il mes comptes bancaires ?",
+    "question": `${MARQUE.nom} lit-il mes comptes bancaires ?`,
     "reponse": "Non, jamais : la comptabilité est déclarative. Vous enregistrez l'encaissement en un clic, l'écriture s'inscrit — et une écriture validée ne se modifie plus, elle se corrige par une écriture rectificative, visible.",
     "theme": "Finances",
     "lien": "loyers"

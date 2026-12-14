@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { LANCEMENT_GRATUIT } from "../src/lib/lancement";
 
 test("le simulateur attend le chargement avant d’accepter un changement de prix", async ({ page, context }) => {
+  test.skip(LANCEMENT_GRATUIT, "Lancement gratuit : aucun prix ni simulateur à l’écran (décision du dirigeant du 07/12/2026). Ce parcours revient avec la grille.");
   let liberer!: () => void;
   const attente = new Promise<void>(resolve => { liberer = resolve; });
   await context.route("**/*", async route => {

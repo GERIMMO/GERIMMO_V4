@@ -11,6 +11,7 @@ import { plafondsHonoraires } from '@/lib/mentions-contrat';
 import { dureeBailNuAnnees } from '@/lib/qualite-bailleur';
 import type { ContexteBail } from './communs';
 import { ARTICLE_5_I_ALINEAS_1_A_3, CLAUSE_RESOLUTOIRE_CONTRAT_TYPE, RAPPEL_DECENCE_METHODE_DPE } from './contrat-type-textes';
+import { MARQUE } from "../../marque";
 
 export function periodeConstruction(annee: number | null): string | null {
   if (!annee) return null;
@@ -258,4 +259,4 @@ export function refusEpouxPacs(ctx: ContexteBail, archive = false): { erreur: st
  * durée réduite n'est pas une vraie donnée, le contrat n'est pas produit quand le champ est rempli.
  */
 export const REFUS_BAIL_DUREE_REDUITE =
-  'Gerimmo ne sait pas encore préparer un bail à durée réduite : le contrat doit en dire la durée, les raisons et l’événement, que Gerimmo n’enregistre pas. Pour un bail de la durée normale, videz le champ « Événement justifiant une durée réduite » (étape Clauses du bail). Pour un bail à durée réduite, faites rédiger le contrat hors de Gerimmo.';
+  `${MARQUE.nom} ne sait pas encore préparer un bail à durée réduite : le contrat doit en dire la durée, les raisons et l’événement, que ${MARQUE.nom} n’enregistre pas. Pour un bail de la durée normale, videz le champ « Événement justifiant une durée réduite » (étape Clauses du bail). Pour un bail à durée réduite, faites rédiger le contrat hors de ${MARQUE.nom}.`;

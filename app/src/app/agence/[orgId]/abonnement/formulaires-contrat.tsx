@@ -9,6 +9,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { retracterAbonnement, type EtatRetractationAction } from "@/app/actions/retractation";
 import { resilierAbonnement, type EtatAbonnementAction } from "@/app/actions/abonnement";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+import { MARQUE } from "@/lib/marque";
 
 function Champ({ libelle, nom, valeur, type = "text", aide, autoComplete }: { libelle: string; nom: string; valeur: string; type?: string; aide?: string; autoComplete?: string }) {
   const id = useId();
@@ -60,7 +61,7 @@ export function FormulaireRetractation({
           nom="recue_le"
           type="datetime-local"
           valeur=""
-          aide="Saisie par la supervision Gerimmo d'une rétractation reçue hors du bouton « Renoncer au contrat ici » (article 8.10 des conditions générales : courriel ou page « Aide et retours »)."
+          aide={`Saisie par la supervision ${MARQUE.nom} d'une rétractation reçue hors du bouton « Renoncer au contrat ici » (article 8.10 des conditions générales : courriel ou page « Aide et retours »).`}
         />
       )}
       <BoutonEnvoi enCoursTexte="Enregistrement de votre rétractation…">Confirmer la rétractation</BoutonEnvoi>

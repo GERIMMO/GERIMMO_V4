@@ -91,7 +91,7 @@ describe("lettre de révision — le loyer révisé s'applique au premier terme 
 
   // Reprise du lot D2 : le renvoi à la fiche Service-Public est retiré du courrier adressé au locataire (constat 5 du
   // relecteur) ; il reste dans le message de refus et dans l'aide du formulaire, lus par le gérant. Ce test attendait le renvoi.
-  it("mentions : ce que fait Gerimmo et le délai d'un an, sans renvoi à une fiche ni formule d'un article non lu", () => {
+  it("mentions : ce que fait Thira et le délai d'un an, sans renvoi à une fiche ni formule d'un article non lu", () => {
     le("2026-10-15");
     const texte = lettre();
     expect(texte).toContain("Le loyer révisé ne s'applique jamais à des jours antérieurs à la demande du bailleur : il s'applique au premier terme dont la période commence après la date de cette demande, et un terme déjà appelé n'est pas modifié.");

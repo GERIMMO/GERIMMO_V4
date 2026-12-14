@@ -159,7 +159,7 @@ describe("fiche 2044 — route PDF", () => {
     expect(r.headers.get("Content-Disposition")).toContain("fiche-2044-revenus-2025.pdf");
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     const t = texteDe(banc.documents[0].html);
-    expect(t).toContain("Document non officiel établi par Gerimmo");
+    expect(t).toContain("Document non officiel établi par Thira");
     // 30/11 : la mention ne suffit pas seule (juriste, point 7).
     expect(t).toContain("Aide préparatoire : les montants viennent de votre livre et de vos choix ; chaque ligne montre le montant du livre et le montant à inscrire. Vérifiez-les, et vérifiez qu’ils correspondent à votre situation, avant de déclarer.");
     expect(t).toContain("Immeuble 1 — Lilas");
@@ -294,7 +294,7 @@ describe("fiche 2044 — propriétaires et foyer (relecture du 29/11)", () => {
     expect(await r.text()).toMatch(/Logement « Rhône » : les droits de la période fiscale \(50 %\) ne correspondent pas aux détentions enregistrées \(100 %\)/);
   });
 
-  it("indivision avec un tiers hors Gerimmo : forfait 222 à compléter, cases 2042 « à recalculer »", async () => {
+  it("indivision avec un tiers hors Thira : forfait 222 à compléter, cases 2042 « à recalculer »", async () => {
     const t = avecDetenteursAuReel(dossier());
     t.detentions = t.detentions.map(d => d.lot_id === "lot-b" ? { ...d, quote_part: 50 } : d);
     t.fiscal_exercices_lots = t.fiscal_exercices_lots.map(x => x.lot_id === "lot-b" ? { ...x, periodes: [{ debut: "2025-01-01", fin: "2025-12-31", quote_part: 50, regime: "nu" }] } : x);

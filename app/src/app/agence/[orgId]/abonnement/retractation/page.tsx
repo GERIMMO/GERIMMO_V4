@@ -11,8 +11,9 @@ import { conclusionRelueChezStripe, ligneRetractationDuResponsable, ligneRetract
 import { formuleParCode } from "@/lib/tarifs";
 import { EncadreLectureImpossible, EnteteReglages } from "../../profil/famille-reglages";
 import { FormulaireRetractation } from "../formulaires-contrat";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Renoncer au contrat — Gerimmo" };
+export const metadata = { title: `Renoncer au contrat — ${MARQUE.nom}` };
 // Comme « Mon abonnement » : l'action de cette page écrit chez Stripe sous le verrou des gestes de facturation.
 export const maxDuration = 300;
 
@@ -95,7 +96,7 @@ export default async function PageRetractation(props: PageProps<"/agence/[orgId]
             <div className="ligne-info">
               <dt>Contrat</dt>
               <dd>
-                Abonnement Gerimmo{formule && !estAgence ? `, formule ${formule}` : ""}, espace {organisation.name}
+                Abonnement {MARQUE.nom}{formule && !estAgence ? `, formule ${formule}` : ""}, espace {organisation.name}
               </dd>
             </div>
             <div className="ligne-info">

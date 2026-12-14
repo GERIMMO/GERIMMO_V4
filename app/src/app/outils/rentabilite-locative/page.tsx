@@ -1,9 +1,10 @@
 import { CoquilleOutil } from "@/components/outils/coquille-outil";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { CalculateurRentabilite } from "./calculateur-rentabilite";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Calcul de rentabilité locative — Outil gratuit Gerimmo",
+  titre: `Calcul de rentabilité locative — Outil gratuit ${MARQUE.nom}`,
   description:
     "Rentabilité brute et nette de charges d'un investissement locatif (taxe foncière, assurance, gestion, vacance), et cash-flow mensuel avec votre crédit. Gratuit, sans compte.",
   chemin: "/outils/rentabilite-locative",

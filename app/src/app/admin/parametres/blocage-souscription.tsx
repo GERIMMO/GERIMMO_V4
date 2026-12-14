@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { reglerBlocageSouscription, reglerOuvertureVentes, reglerVenteSansMediateur } from "@/app/actions/reglage-souscription";
+import { LANCEMENT_GRATUIT } from "@/lib/lancement";
 
 /**
  * La carte de la règle de blocage (lib/garde-souscription.ts).
@@ -96,6 +97,9 @@ export function OuvertureVentes({ ouvertes, revision }: { ouvertes: boolean; rev
   const [etat, action, pending] = useActionState(reglerOuvertureVentes, {});
   return <section className="loc-carte space-y-3">
     <h3>Nouvelles souscriptions payantes · {revision === null ? "État indisponible" : ouvertes ? "Ouvertes" : "Fermées"}</h3>
+    {/* Audit du 10/12 (CON-06) : LANCEMENT_GRATUIT, une constante du code, refuse tout geste payant avant ce réglage.
+        Sans cette phrase, le superviseur croyait pouvoir ouvrir les ventes. */}
+    {LANCEMENT_GRATUIT && <p role="note" className="font-medium">Lancement gratuit en cours : aucune souscription payante n’est possible, quel que soit ce réglage.</p>}
     <p>Les propriétaires du pilote gardent leur accès gratuit. Les abonnements en cours continuent normalement.</p>
     <p>L’ouverture demande une identité du vendeur complète (rubrique « Contact et entreprise ») : type de vendeur choisi, et mention « EI » pour un entrepreneur individuel.</p>
     <p>Sans médiateur de la consommation saisi, l’ouverture reste possible, mais la première souscription d’un particulier demeure fermée, sauf décision de votre part (voir « Vente aux particuliers sans médiateur de la consommation » ci-dessous).</p>

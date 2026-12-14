@@ -14,12 +14,14 @@ import {
   PROMESSE_PARRAIN,
   type AvantageParrainage,
 } from "@/lib/parrainage";
+import { LANCEMENT_GRATUIT, PARRAINAGE_LANCEMENT, PROMESSE_PARRAIN_LANCEMENT } from "@/lib/lancement";
 import { eur } from "@/lib/ged";
 import { adresseDuSite } from "@/lib/site";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { lienRetourBailApresPersonne, lireBailBrouillonDeRetour } from "@/lib/retour-bail-personne";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Profil — Gerimmo" };
+export const metadata = { title: `Profil — ${MARQUE.nom}` };
 
 // Profil de l'organisation (sprint « Documents-0 ») : l'identité imprimée en
 // en-tête et en pied de chaque document généré, et la commune du « Fait à ».
@@ -171,7 +173,11 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         />
       </div>
 
-      <details className="loc-carte" open={!estProprietaire || undefined}>
+      {/* Audit du 10/12 (ESP-16) : volet fermé pour tous. Ouvert d'office chez l'agence, il plaçait un message
+          commercial au premier plan d'une page de réglages. Décision du dirigeant (10/12) : « cache le
+          "parrainage" » à l'agent — le parrainage engage l'agence, c'est l'affaire de son administrateur. */}
+      {role !== "agent" && (
+      <details className="loc-carte">
         <summary className="min-h-11 cursor-pointer content-center font-semibold">Parrainage{erreurParrainages ? "" : ` — ${filleuls} filleul${filleuls > 1 ? "s" : ""}`}</summary>
         <div className="mt-4">
         <div className="entete-carte">
@@ -185,9 +191,10 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         {/* Décision du porteur (30/09) : le parrainage est réactivé — un mois
             offert au parrain à la conversion de chaque filleul ; rien de plus
             pour le filleul. Même phrase pour toutes les organisations. */}
-        <p className="mb-1 text-sm font-semibold">{PROMESSE_PARRAIN}</p>
+        {/* Décision du dirigeant du 07/12/2026 : pendant le lancement, aucune promesse de mois offert (lib/lancement.ts). */}
+        <p className="mb-1 text-sm font-semibold">{LANCEMENT_GRATUIT ? PROMESSE_PARRAIN_LANCEMENT : PROMESSE_PARRAIN}</p>
         <p className="mesure-lecture mb-3 text-sm text-muted-foreground">
-          {PARRAINAGE_PROGRAMME}
+          {LANCEMENT_GRATUIT ? PARRAINAGE_LANCEMENT : PARRAINAGE_PROGRAMME}
         </p>
         {suiviIllisible && (
           <p role="alert" className="mb-3 text-sm text-destructive">
@@ -264,6 +271,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         )}
       </div>
       </details>
+      )}
 
       <details className="loc-carte" open={!estProprietaire || undefined}>
         <summary className="min-h-11 cursor-pointer content-center font-semibold">Signature préenregistrée — facultatif</summary>

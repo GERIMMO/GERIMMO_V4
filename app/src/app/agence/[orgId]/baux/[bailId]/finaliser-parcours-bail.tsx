@@ -88,7 +88,7 @@ export function FinaliserParcoursBail({ orgId, bailId, code, edlId, edlSigne = f
   // Relecture du 24/11/2026 (B2) : service fermé, le dépôt du bail signé sur papier passe AVANT le panneau de la
   // signature électronique, et la phrase d'en-tête le dit. Voie ouverte : l'électronique d'abord (décision Q11).
   const voieBail = useVoieSignature("bail");
-  const papierDabord = voieBail === "en_preparation" || voieBail === "suspendue";
+  const papierDabord = voieBail === "en_preparation" || voieBail === "suspendue" || voieBail === "bientot";
   const phraseVoies = phraseVoiesSignature(voieBail, "déposez le contrat signé dans la carte « Bail signé », plus bas.");
   const controle = useContext(CompletudeBail);
   const revision = useContext(EtapeComplementsBail)?.revision ?? 0;

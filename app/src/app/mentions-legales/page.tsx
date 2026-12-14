@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Article, CoordonneesMediateur, CoquilleLegale, Fait } from "@/components/coquille-legale";
 import { courrielDeContact, documentsIncomplets, REGIME_TVA, prestatairesAvecFaits, prestatairesIncomplets, sirenEtSiret, typeVendeur } from "@/lib/editeur";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = metadonneesPubliques({
-  titre: "Mentions légales — Gerimmo",
-  description: "Identité et coordonnées de l’éditeur de Gerimmo, responsable de publication, hébergement et médiation.",
+  titre: `Mentions légales — ${MARQUE.nom}`,
+  description: `Identité et coordonnées de l’éditeur de ${MARQUE.nom}, responsable de publication, hébergement et médiation.`,
   chemin: "/mentions-legales",
 });
 
@@ -27,7 +28,7 @@ export default async function PageMentionsLegales() {
   return (
     <CoquilleLegale
       titre="Mentions légales"
-      chapo="Les informations essentielles sur l’éditeur de Gerimmo. Vos données sont stockées à Paris (France) : voir la page Confidentialité."
+      chapo={`Les informations essentielles sur l’éditeur de ${MARQUE.nom}. Vos données sont stockées à Paris (France) : voir la page Confidentialité.`}
       chemin="/mentions-legales"
       incomplet={indisponible || documentsIncomplets(EDITEUR) || type === null || prestatairesIncomplets(hebergeurs, true)}
       courriel={courrielDeContact(EDITEUR)}

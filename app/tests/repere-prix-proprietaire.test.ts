@@ -74,7 +74,7 @@ describe("l'écran du propriétaire, avant de solliciter", () => {
     expect(bloc).toContain('href="https://www.travaux.com/plomberie/guide-des-prix/prix-de-linstallation-dun-robinet"');
     expect(bloc).toMatch(/target="_blank" rel="noopener noreferrer"/);
     expect(texte(bloc)).toContain("Ordre de grandeur relevé le 12/10/2026, hors déplacement, fournitures et majorations.");
-    expect(texte(bloc)).toContain("Ce n’est ni un tarif, ni un prix maximum, ni un engagement de Gerimmo ou de l’artisan : seul le devis de l’artisan fixe le prix.");
+    expect(texte(bloc)).toContain("Ce n’est ni un tarif, ni un prix maximum, ni un engagement de Thira ou de l’artisan : seul le devis de l’artisan fixe le prix.");
     expect(html.match(/data-repere-prix/g)).toHaveLength(1);
   });
 

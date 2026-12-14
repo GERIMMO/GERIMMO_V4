@@ -27,6 +27,7 @@ import { PreparerPoint } from "./preparer-point";
 import { dateLongue, lirePoints, type PointLu } from "./lecture";
 import { ArrowRight, CalendarDays, ClipboardCheck, FileText, Users, PenLine, Compass, Building2, Wallet, Wrench, ShieldCheck, Megaphone, Map as Carte, HeartPulse, History, ChevronDown, Settings2, ArrowUpRight } from "lucide-react";
 import styles from "./accueil.module.css";
+import { MARQUE } from "@/lib/marque";
 
 // Trois vues partageant les mêmes sources et actions de supervision.
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ vue?: string; pageDecisions?:string; etatDecision?:string; categorie?:string }> }) {
@@ -135,7 +136,7 @@ export default async function PageBrief({ searchParams }: { searchParams: Promis
       {vue === "bureau" && <aside className={styles.directorTools} aria-label="Commandes du dirigeant">
         <div className={styles.commandPanel}>
           <h2>Poste de commande</h2>
-          <p>Les bons accès pour orienter Gerimmo.</p>
+          <p>Les bons accès pour orienter {MARQUE.nom}.</p>
           <nav aria-label="Actions du dirigeant">
             <Link href="/admin/consignes"><PenLine size={19} aria-hidden="true" /><span><strong>Donner une consigne</strong><small>Fixer le cap et les limites</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link>
             <Link href="/admin/equipes"><Settings2 size={19} aria-hidden="true" /><span><strong>Régler les automatismes</strong><small>Superviser les tâches</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link>

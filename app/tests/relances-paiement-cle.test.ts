@@ -26,6 +26,8 @@ vi.mock("../src/lib/courriers-contrat-envoi",()=>({
 }));
 const messages=vi.hoisted(()=>new Map<string,{etat:string;id?:string}>());
 vi.mock('@/lib/supabase/service',()=>({clientDeService:()=>({rpc:async(n:string,p:Record<string,string>)=>{
+ // Thira, phase 3 : l'espace reste sous son plafond d'e-mails du jour (le plafond est prouvé à part).
+ if(n==='reserver_envoi_courriel')return {data:'ok',error:null};
  if(n==='prendre_courriel'){const m=messages.get(p.p_id);if(m)return {data:m,error:null};messages.set(p.p_id,{etat:'en_cours'});return {data:{etat:'pris'},error:null};}
  if(n==='finir_courriel'){messages.set(p.p_id,{etat:p.p_etat,id:p.p_fournisseur});return {data:true,error:null};}
  if(n==="finaliser_courriel_metier"){if(bancFinalisation.erreur)return {data:false,error:null};bancFinalisation.preuves.push(p.p_id);return {data:true,error:null};}

@@ -13,6 +13,7 @@ import { DOCUMENTS_ZOHO, type SelectionSignature } from "@/lib/politique-signatu
 import { formaterDate } from "@/lib/ged";
 import { confirmationEdlSurPlace, dateVisiteFr, LIBELLE_SIGNATURE_ELECTRONIQUE } from "@/lib/textes-signature-actes";
 import { estResumeNoticeJoint } from "@/lib/documents-bail";
+import { MARQUE } from "@/lib/marque";
 
 /** Le jour de Paris, « AAAA-MM-JJ » : borne de la date de la visite (jamais dans le futur). */
 const aujourdhuiIso = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -131,7 +132,7 @@ export function SignatureElectroniqueBail({orgId,bailId,selection,apresSignature
     </ol>}
     {!!vue?.manquants?.length&&!actif&&c?.etat!=="termine"&&<ManquantsSignature manquants={vue.manquants} manquantsDejaAffiches={estBail ? manquantsDejaAffiches : undefined} corriger={estBail ? corriger : undefined}/>}
     {!!annexes.length&&<div className="text-sm"><p className="font-medium">Annexes jointes au contrat · {annexes.length}</p><ul className="mt-1 grid gap-x-4 sm:grid-cols-2">{annexes.map(lienPiece)}</ul></div>}
-    {!!resumesJoints.length&&<div className="text-sm" data-document-information-joint><p className="font-medium">Document d’information joint</p><p className="text-xs text-muted-foreground">Ce résumé, établi par Gerimmo, accompagne le contrat dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.</p><ul className="mt-1 grid gap-x-4 sm:grid-cols-2">{resumesJoints.map(lienPiece)}</ul></div>}
+    {!!resumesJoints.length&&<div className="text-sm" data-document-information-joint><p className="font-medium">Document d’information joint</p><p className="text-xs text-muted-foreground">Ce résumé, établi par {MARQUE.nom}, accompagne le contrat dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.</p><ul className="mt-1 grid gap-x-4 sm:grid-cols-2">{resumesJoints.map(lienPiece)}</ul></div>}
     {code==="edl"&&c&&c.etat!=="pret"&&c.confirmation_sur_place?.texte&&<div className="rounded-xl border border-border p-3 text-sm"><p className="font-medium">Confirmation du bailleur avant l’envoi</p><p>{c.confirmation_sur_place.texte}</p><p className="text-xs text-muted-foreground">Donnée le {instant(c.confirmation_sur_place.confirme_le)}, depuis l’espace propriétaire. Elle est conservée avec ce circuit de signature.</p></div>}
     {actif&&<div className="space-y-2"><div className="flex justify-between text-sm"><span>Progression</span><span>{signes} / {parties.length} signatures</span></div><progress className="h-2 w-full accent-primary" max={Math.max(1,parties.length)} value={signes} aria-label="Signatures reçues"/><p className="text-xs text-muted-foreground">Le PDF envoyé reste inchangé. Chaque personne reçoit son invitation lorsque vient son tour.</p></div>}
     {c?.etat==="pret"&&<div className="rounded-xl bg-muted/40 p-3 space-y-3">
@@ -171,6 +172,6 @@ export function SignatureElectroniqueBail({orgId,bailId,selection,apresSignature
       {c&&(actif||c.etat==="pret")&&<Button variant="ghost" disabled={occupe} onClick={()=>setConfirmerAnnulation(true)}>Annuler le circuit</Button>}
     </div>
     {confirmerAnnulation&&c&&<div role="group" aria-label="Confirmation d’annulation" className="rounded-xl border border-destructive/30 p-3 text-sm space-y-2"><p>Arrêter ce circuit et ses invitations ? Le contrat déjà signé par toutes les parties ne peut plus être annulé ici.</p><div className="flex flex-wrap gap-2"><Button variant="destructive" disabled={occupe} onClick={()=>agir(()=>annulerSignatureBail(orgId,contratId,c.id))}>Confirmer l’annulation</Button><Button variant="outline" disabled={occupe} onClick={()=>setConfirmerAnnulation(false)}>Conserver le circuit</Button></div></div>}
-    <p className="text-xs text-muted-foreground">Le lien de signature et le code SMS ne nécessitent pas de compte Gerimmo. {code !== "devis_artisan" && "L’acte de cautionnement reste un document distinct. L’état des lieux se signe lors de la visite contradictoire."}</p>
+    <p className="text-xs text-muted-foreground">Le lien de signature et le code SMS ne nécessitent pas de compte {MARQUE.nom}. {code !== "devis_artisan" && "L’acte de cautionnement reste un document distinct. L’état des lieux se signe lors de la visite contradictoire."}</p>
   </section>;
 }

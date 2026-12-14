@@ -30,6 +30,8 @@ import { fauxFournisseurEmail } from "./fixtures/faux-fournisseur-email";
 const rpc = vi.fn();
 const journal=vi.hoisted(()=>new Map<string,{etat:string;id?:string}>());
 const durable=vi.hoisted(()=>({rpc:async(n:string,p:Record<string,string>)=>{
+ // Thira, phase 3 : chaque espace reste sous son plafond d'e-mails du jour (le plafond est prouvé à part).
+ if(n==='reserver_envoi_courriel')return {data:'ok',error:null};
  if(['conserver_courriel','attacher_contexte_courriel','verifier_contexte_courriel','finaliser_courriel_metier'].includes(n))return {data:true,error:null};
  if(n==='prendre_courriel'){const m=journal.get(p.p_id);if(m)return {data:m,error:null};journal.set(p.p_id,{etat:'en_cours'});return {data:{etat:'pris'},error:null};}
  if(n==='finir_courriel'){journal.set(p.p_id,{etat:p.p_etat,id:p.p_fournisseur});return {data:true,error:null};}

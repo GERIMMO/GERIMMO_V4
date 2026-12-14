@@ -8,6 +8,7 @@
  * Appels réels sous RLS, scénarios indépendants (point de reprise par cas), transaction finale annulée.
  */
 import { randomUUID } from "node:crypto";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { verifierBaseDeTest } from "./garde-base";
 import { config } from "dotenv";
 import { Client } from "pg";
@@ -552,6 +553,7 @@ describe.skipIf(!DB_URL)("Révision de devis et versions (D18, livraison 2)", ()
     const { s1 } = await consulter();
     const v1 = await deposer(cptArtisan, s1);
     await enTantQuePostgres();
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     await db.query(`select public.tache_systeme()`);
     await db.query(`update public.organizations set essai_fin = current_date - 1 where id = $1`, [org]);
     await db.query(`select set_config('gerimmo.systeme', '', true)`);

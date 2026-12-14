@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import { Menu } from "lucide-react";
+import { MARQUE } from "../lib/marque";
 
 /**
  * La page en cours, pour un lien de la navigation publique : « page » sur la page elle-même, « true » sur une page
@@ -39,7 +40,7 @@ export function MenuPublicMobile({ liens }: { liens: readonly (readonly [string,
         if ((event.target as HTMLElement).closest("a") && menu.current) menu.current.open = false;
       }}>
         {liens.map(([href, titre]) => <LienNavigationPublique key={href} href={href}>{titre}</LienNavigationPublique>)}
-        <Link href="/#espaces">Les espaces Gerimmo</Link>
+        <Link href="/#espaces">Les espaces {MARQUE.nom}</Link>
         <Link href="/connexion">Se connecter</Link>
         <Link href="/inscription">Créer mon compte</Link>
       </nav>

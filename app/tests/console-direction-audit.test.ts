@@ -15,7 +15,7 @@ describe("Corrections de l’audit de la console de direction", () => {
   it("AUD-020 : l’accueil présente les canaux et le réglage des quittances au même endroit", () => {
     const accueil = source("agence/[orgId]/page.tsx");
     expect(accueil).toContain("<CanauxAccueilAgence");
-    expect(accueil).not.toContain("Gerimmo peut faire seul");
+    expect(accueil).not.toContain("Thira peut faire seul");
     expect(source("agence/[orgId]/layout.tsx")).toContain("<BandeauEnvoisHorsAccueil");
   });
 
@@ -139,5 +139,11 @@ describe("Créneaux suivants des traitements", () => {
     expect(echeanceTraitement("cycle-mensuel", maintenant)).toBe("2027-01-01T05:00:00.000Z");
     expect(echeanceTraitement("sauvegarde", maintenant)).toBe("2027-01-01T01:20:00.000Z");
     expect(echeanceTraitement("inconnu", maintenant)).toBeNull();
+  });
+
+  // Audit du 10/12 (CON-08) : la tâche des factures, suivie par Santé, tourne chaque minute.
+  it("donne la minute qui vient pour la tâche des factures de chaque minute", () => {
+    expect(echeanceTraitement("factures", new Date("2026-12-31T23:59:59Z"))).toBe("2027-01-01T00:00:00.000Z");
+    expect(echeanceTraitement("factures", new Date("2026-12-10T10:07:00Z"))).toBe("2026-12-10T10:08:00.000Z");
   });
 });

@@ -11,6 +11,7 @@ import { chargerActivitePrivee } from "@/lib/artisan-prive";
 import { chantiersExternesDansAgenda, rendezVousExternesParJour } from "./chantiers-externes";
 import { creneauTexte, jourCivil, jourLong } from "../libelles";
 import { Carte, EnteteSousPage, Erreur, TitreSection, Vide } from "../ui";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Mon agenda" };
 
@@ -147,7 +148,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
           <Link className={aOrganiser ? "btn-or" : "btn-secondaire"} href="/artisan/agenda?vue=a-organiser" aria-current={aOrganiser ? "page" : undefined}>À organiser</Link>
         </nav>
         <InfoContextuelle libelle="Que contient mon agenda ?">
-          Cet agenda réunit vos interventions sur Gerimmo et vos chantiers de clients externes.
+          Cet agenda réunit vos interventions sur {MARQUE.nom} et vos chantiers de clients externes.
           Chaque client voit seulement ses propres interventions.
         </InfoContextuelle>
       </div>

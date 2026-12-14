@@ -118,7 +118,7 @@ test("lot T3 : pièces du décret, information de la caution, complément de cha
     const rappelCaution = page.locator("[data-information-caution]:visible");
     await expect(rappelCaution).toContainText(`Ce bail a une caution : par prudence, informez-la du loyer impayé exigible le ${fr(echeance.e)} au plus tard le ${fr(echeance.limite)} (un mois après l’échéance).`, { timeout: 30_000 });
     await expect(rappelCaution).toContainText("Article 2303 du code civil");
-    await expect(rappelCaution).toContainText("Gerimmo ne sait pas si cette règle vous concerne");
+    await expect(rappelCaution).toContainText("Thira ne sait pas si cette règle vous concerne");
     await tientDansLEcran(page, rappelCaution);
     await rappelCaution.screenshot({ path: info.outputPath("t3-caution-390.png") });
 
@@ -130,7 +130,7 @@ test("lot T3 : pièces du décret, information de la caution, complément de cha
     const regul = page.locator("form").filter({ has: annee });
     const avertissement = regul.locator("[data-exercice-ancien]");
     await expect(avertissement).toContainText("Exercice 2021 clos depuis plus de trois ans : un complément de charges à la charge du locataire est peut-être prescrit.");
-    await expect(avertissement).toContainText("Gerimmo ne connaît pas ce jour et ne se prononce pas.");
+    await expect(avertissement).toContainText("Thira ne connaît pas ce jour et ne se prononce pas.");
     await tientDansLEcran(page, avertissement);
     await avertissement.screenshot({ path: info.outputPath("t3-exercice-ancien-390.png") });
     const confirmation = regul.locator('input[name="confirmer_exercice_ancien"]');

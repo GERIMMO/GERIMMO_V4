@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { afficherToast } from "@/components/ui/toast";
+import { MARQUE } from "@/lib/marque";
 
 // Les gestes du lien de parrainage (24/09). Le lien n'était qu'un texte brut :
 // il fallait le sélectionner à la main, et sur téléphone il se coupait au
@@ -35,7 +36,7 @@ export function BoutonsLienParrainage({ lien }: { lien: string }) {
 
   const partager = async () => {
     try {
-      await navigator.share({ title: "Gerimmo", url: lien });
+      await navigator.share({ title: `${MARQUE.nom}`, url: lien });
     } catch {
       // Feuille de partage fermée sans choisir : ce n'est pas une erreur.
     }

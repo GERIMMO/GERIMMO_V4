@@ -14,6 +14,7 @@ import { FilePlus2, Eye, Send, FileCheck2 } from "lucide-react";
 import { Modale } from "./ui/modale";
 import { LecteurDocument } from "./lecteur-document";
 import type { EtatLigneDecompte } from "@/lib/regularisation-fournitures";
+import { MARQUE } from "@/lib/marque";
 
 type EtatEmission = EtatRegularisationFournitures & { brouillonId?: string; empreinte?: string };
 
@@ -45,7 +46,7 @@ function Emission({ envoiDirect = false, orgId, d, aujourdhui, base, etat, submi
   const [etaler, setEtaler] = useState(false);
   const [avis, envoyer, envoi] = useActionStateProtegee(async () => notifierDecompte(orgId,d.id), {} as EtatRegularisationFournitures);
   const dateAvis = avis.avisLe ?? etat.avisLe;
-  if (etat.succes) return <div className="space-y-2"><p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>{dateAvis ? <p>Avis envoyé dans Gerimmo le {formaterDate(dateAvis.slice(0,10))}{etat.consulteLe && ` · Accès au PDF le ${formaterDate(etat.consulteLe.slice(0,10))}`}</p> : <form data-saisie-confirmee action={envoyer}><BoutonEnvoi enCours={envoi} enCoursTexte="Transmission…">Notifier le locataire dans Gerimmo</BoutonEnvoi>{avis.erreur && <p role="alert">{avis.erreur}</p>}</form>}{etat.documentId && <ApercuDocumentEspace fichier={`${base}/documents/${etat.documentId}/fichier`} titre={`Décompte de charges ${d.annee}`} />}{etat.regularisationId && Number(d.source.ecart)<0 && <ProposerPlanCharges org={orgId} regularisation={etat.regularisationId} annee={d.annee} montant={-Number(d.source.ecart)} aujourdhui={aujourdhui} tardive={aujourdhui > `${d.annee+1}-12-31`} />}</div>;
+  if (etat.succes) return <div className="space-y-2"><p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>{dateAvis ? <p>Avis envoyé dans {MARQUE.nom} le {formaterDate(dateAvis.slice(0,10))}{etat.consulteLe && ` · Accès au PDF le ${formaterDate(etat.consulteLe.slice(0,10))}`}</p> : <form data-saisie-confirmee action={envoyer}><BoutonEnvoi enCours={envoi} enCoursTexte="Transmission…">Notifier le locataire dans {MARQUE.nom}</BoutonEnvoi>{avis.erreur && <p role="alert">{avis.erreur}</p>}</form>}{etat.documentId && <ApercuDocumentEspace fichier={`${base}/documents/${etat.documentId}/fichier`} titre={`Décompte de charges ${d.annee}`} />}{etat.regularisationId && Number(d.source.ecart)<0 && <ProposerPlanCharges org={orgId} regularisation={etat.regularisationId} annee={d.annee} montant={-Number(d.source.ecart)} aujourdhui={aujourdhui} tardive={aujourdhui > `${d.annee+1}-12-31`} />}</div>;
   const enCours = `${d.annee}-12-31` >= aujourdhui;
   const tardive = aujourdhui > `${d.annee + 1}-12-31`;
   const ancien = Number(d.source.ecart) < 0 && exerciceDePlusDeTroisAns(d.annee, aujourdhui);

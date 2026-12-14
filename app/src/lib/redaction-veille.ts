@@ -21,6 +21,7 @@ import { ErreurIA, expliquerRefusIA } from "./erreur-ia";
 import type { AvantAppelIA } from "./plafond-ia";
 import { citationPresente } from "./analyse-veille";
 import { nomDeSource, sourceVeille } from "./veille-reglementaire";
+import { MARQUE } from "./marque";
 
 export type InfoVeille = { id: string; titre: string; source_url: string; source_nom: string; publie_source_le: string | null };
 
@@ -60,7 +61,7 @@ export const FORMAT_ARTICLE_VEILLE = {
 } as const;
 
 export const CONSIGNE_REDACTION_VEILLE = [
-  "Tu rédiges un article court du journal de Gerimmo, une application française de gestion locative, à partir du TEXTE OFFICIEL fourni et de lui seul.",
+  `Tu rédiges un article court du journal de ${MARQUE.nom}, une application française de gestion locative, à partir du TEXTE OFFICIEL fourni et de lui seul.`,
   "Interdit : tout fait, chiffre, date, nom ou condition qui ne figure pas dans le texte fourni. Si le texte ne dit pas quelque chose, écris que le texte ne le précise pas, ou n'en parle pas.",
   "Ton : un gestionnaire locatif qui explique à un propriétaire bailleur. Phrases courtes, voix active, mots simples. Pas de jargon administratif, pas de « il convient de », pas de formules de précaution en chaîne.",
   "Structure : « titre » (une phrase, sans deux-points décoratif, 90 caractères maximum) ; « chapo » (deux phrases, 220 caractères maximum) ; « ce_qui_change » (3 à 5 phrases) ; « concernes » (qui est concerné, 1 à 3 phrases) ; « a_partir_de » (quand cela s'applique, selon le texte ; sinon « Le texte ne donne pas de date. ») ; « points » (3 à 5 points concrets, une phrase chacun) ; « reserve » (UNE phrase de réserve, par exemple sur les cas particuliers ou la vérification du texte complet) ; « facebook » (deux phrases pour Facebook, 280 caractères maximum, sans lien).",

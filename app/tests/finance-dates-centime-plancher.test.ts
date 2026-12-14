@@ -184,7 +184,7 @@ describe.skipIf(!url)("X09 et X14 : centime et plancher d'un encaissement", () =
       await sousMandat(7);
       const e = await refus("insert into public.encaissements(organization_id,bail_id,montant) values($1,$2,0.01)", [org, bail]);
       expect(sansJargon(e.message)).toBe(e.message);
-      expect(e.message).not.toMatch(/Gerimmo n’a pas pu terminer/);
+      expect(e.message).not.toMatch(/Thira n’a pas pu terminer/);
     });
 
     it("0,07 € est refusé et 0,08 € accepté à 7 % : les honoraires valent alors 0,01 €", async () => {

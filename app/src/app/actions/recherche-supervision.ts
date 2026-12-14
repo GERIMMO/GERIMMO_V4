@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { filtreRecherche, normaliserRecherche } from "@/lib/recherche-espace";
 import { familleOrganisation, LIBELLES_STATUT_ARTISAN } from "@/lib/clients-supervision";
 import { libelleRole } from "@/lib/libelles";
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 export type ResultatRechercheSupervision = {
   id: string;
@@ -49,7 +50,7 @@ function detailReference(type: keyof typeof TYPES_REFERENCE, nombre: number): st
 // « en_attente » s'affichaient bruts.
 const STATUTS_ORGANISATION: Record<string, string> = {
   active: "Active",
-  essai: "En essai",
+  essai: LANCEMENT_GRATUIT ? STATUT_LANCEMENT : "En essai",
   suspendue: "Suspendue",
   inactive: "Inactive",
   archivee: "Archivée",

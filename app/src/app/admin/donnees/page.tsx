@@ -12,6 +12,7 @@ import { ControleArchivesSignatures } from "./archives";
 import { BilanConservationContacts } from "./bilan-conservation";
 import { FermeturesComptes, comptesAvecFermetureProgrammee, supervisionPermanente } from "./fermetures";
 import { ProgrammerFermeture } from "./programmer-fermeture";
+import { MARQUE } from "@/lib/marque";
 // Le nom de l'onglet de rubrique : le titre de l'écran et celui de l'onglet du navigateur le reprennent.
 export const metadata = { title: "Demandes sur les données" };
 const ETAPES = [
@@ -19,8 +20,8 @@ const ETAPES = [
   ["Séparer effacement et conservation", "Recenser le compte, les dossiers, les documents, les pièces comptables et les signatures. Pour chaque conservation : motif, accès restreint et date de fin. Un litige ou une facture ne justifie pas de garder tout le compte."],
   ["Programmer la fermeture", "Sur la demande, afficher le bilan sans rien effacer, puis convenir avec le titulaire du sort d’un abonnement payé en cours : fin de la période payée, ou quatorze jours avec remboursement de la part non utilisée. « Programmer la fermeture » arrête la souscription chez Stripe à cette date ; sans abonnement payé, l’effacement a lieu quatorze jours après. Jusque-là, la fermeture reste annulable, et un litige ou une créance la gèle (motif écrit)."],
   ["Traiter les copies prestataires", "Chez Zoho, pour chaque demande relevée dans le bilan d’exécution, vérifier le PDF signé et le certificat archivés, leur lisibilité et leurs empreintes avant de déplacer une copie en corbeille. La mise en corbeille n’est pas un effacement définitif. Vérifier séparément la purge finale, les autres prestataires et les sauvegardes."],
-  ["Vérifier l’exécution", "La nuit de la date d’effet, après la sauvegarde du jour, Gerimmo archive la preuve d’un contrat payé, efface l’espace et ses fichiers (ou la seule adhésion s’il reste d’autres gérants), retire le lien des dossiers d’autres propriétaires et les prévient, puis supprime le compte, ou le neutralise si un journal ou une demande y fait encore référence. Contrôler le bilan d’exécution ; l’effacement est réappliqué après toute restauration."],
-  ["Répondre et clôturer", "Le courriel « Votre compte Gerimmo est fermé » part la nuit même : ce qui est effacé, ce qui reste et jusqu’à quand. Répondre aussi dans le suivi, puis ne marquer Résolu qu’après vérification de ces résultats ; utiliser En cours pendant les interventions."],
+  ["Vérifier l’exécution", `La nuit de la date d’effet, après la sauvegarde du jour, ${MARQUE.nom} archive la preuve d’un contrat payé, efface l’espace et ses fichiers (ou la seule adhésion s’il reste d’autres gérants), retire le lien des dossiers d’autres propriétaires et les prévient, puis supprime le compte, ou le neutralise si un journal ou une demande y fait encore référence. Contrôler le bilan d’exécution ; l’effacement est réappliqué après toute restauration.`],
+  ["Répondre et clôturer", `Le courriel « Votre compte ${MARQUE.nom} est fermé » part la nuit même : ce qui est effacé, ce qui reste et jusqu’à quand. Répondre aussi dans le suivi, puis ne marquer Résolu qu’après vérification de ces résultats ; utiliser En cours pendant les interventions.`],
 ];
 export default async function PageDonneesAdmin({ searchParams }: { searchParams: Promise<{ page?: string; etat?: string }> }) {
   const db = await createClient(); const sa = await db.rpc("is_super_admin");

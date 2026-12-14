@@ -9,8 +9,10 @@ import { sansJargon } from "@/lib/erreurs";
 import { assemblerSignatureDocument, selectionDuCircuit } from "@/lib/signature-document";
 import { signatureEnEssai } from "@/lib/signature-essai";
 import { fermetureModeleSignature } from "@/lib/signature-interrupteurs";
+import { exigerServicePayant } from "@/lib/services-payants-serveur";
 import { clientDeService } from "@/lib/supabase/service";
 import { bailleurDesSignataires, lienConfidentialite, messageInvitationSignature } from "@/lib/message-invitation-signature";
+import { MARQUE } from "./marque";
 
 // L'ENVOI D'UN CIRCUIT DE SIGNATURE, commun au propriétaire (action `envoyerSignatureBail`) et au garant qui vient de
 // confirmer son mobile (action publique `confirmerMobileCaution` : caution, décision du dirigeant du 23/10 ; garant qui
@@ -81,6 +83,9 @@ export type ControleEnvoi = {
  */
 export async function controlerEnvoi(p: { db: SupabaseClient; org: string; bail: string; circuit: CircuitBail; miseEnLocationDejaControlee?: boolean }): Promise<ControleEnvoi> {
   const { db, org, bail, circuit } = p;
+  // Mission Thira, phase 2 : la signature électronique est un service payant à l'acte, fermé tant que le superviseur ne
+  // l'ouvre pas (réglage illisible : fermé). Refus en premier, avant tout lien envoyé à un garant et tout appel au prestataire.
+  await exigerServicePayant(db, "signature_electronique");
   // Fermeture ciblée d'un modèle : refus avant toute lecture du dossier, toute réservation et tout appel au prestataire.
   const fermeture = fermetureModeleSignature(circuit.modele);
   if (fermeture) throw new Error(fermeture);
@@ -186,7 +191,7 @@ export async function envoyerApresControle(p: { db: SupabaseClient; org: string;
     const { config } = controle;
     const expiration = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(circuit.expire_le));
     const cree = await preparerCircuitSignature({ config, pdf: controle.contenu, nomFichier: "document-gerimmo.pdf",
-      titre: signatureEnEssai(org) ? "GERIMMO — ESSAI DE SIGNATURE SANS ENGAGEMENT" : config.environnement === "sandbox" ? "TEST FICTIF — Document Gerimmo" : controle.titre, referenceExterne: id, expiration,
+      titre: signatureEnEssai(org) ? `${MARQUE.nomCapitales} — ESSAI DE SIGNATURE SANS ENGAGEMENT` : config.environnement === "sandbox" ? `TEST FICTIF — Document ${MARQUE.nom}` : controle.titre, referenceExterne: id, expiration,
       signataires, annexes: controle.annexes, message, creationCommencee: () => { appelPrestataire = true; }, demandeCreee: async (externalId) => {
         const attache = await service.from("bail_signature_circuits").update({ external_request_id: externalId }).eq("id", id).eq("etat", "preparation").select("id").single();
         if (attache.error) throw new Error("Le suivi de la demande doit être vérifié avant toute activation.");

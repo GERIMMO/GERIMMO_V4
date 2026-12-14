@@ -1,8 +1,10 @@
 import { envoyerContactDurable } from "./courriel-contact-durable";
 import PostalMime, { type Email } from "postal-mime";
 import { Resend } from "resend";
+import { MARQUE } from "./marque";
 
 const SOURCE = "contact@gerimmo.app";
+// Code technique (en-tête interne de détection de boucle), pas un texte visible : il garde l'ancien nom (06/12/2026).
 const MARQUEUR = "X-Gerimmo-Transfer";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FENETRE_MS = 23 * 60 * 60 * 1000;
@@ -48,10 +50,10 @@ export function preparerTransfert(email: Email, destination: string) {
   const nom = (email.from?.name || expediteur).replace(/[<>\r\n"]/g, "").slice(0, 180);
   // Seul le destinataire administré est utilisé. Aucun To/Cc/Bcc d'origine n'est recopié.
   return {
-    from: `"${nom} via Gerimmo" <${SOURCE}>`,
+    from: `"${nom} via ${MARQUE.nom}" <${SOURCE}>`,
     to: [destination],
     ...(repondreA && repondreA !== SOURCE ? { reply_to: repondreA } : {}),
-    subject: `[Contact Gerimmo] ${(email.subject || "Sans objet").replace(/[\r\n]/g, " ")}`.slice(0, 998),
+    subject: `[Contact ${MARQUE.nom}] ${(email.subject || "Sans objet").replace(/[\r\n]/g, " ")}`.slice(0, 998),
     text: `Message reçu sur ${SOURCE}.\nDe : ${expediteur}\n\n${email.text || "Le message original est au format HTML."}`,
     ...(email.html ? { html: email.html } : {}),
     headers: { [MARQUEUR]: "contact-v1", "Auto-Submitted": "auto-forwarded", "X-Auto-Response-Suppress": "All" },

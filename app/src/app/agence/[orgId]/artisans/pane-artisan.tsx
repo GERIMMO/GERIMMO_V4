@@ -22,6 +22,7 @@ import {
 } from "./referentiel";
 import { baseEspace } from "@/lib/racine-espace";
 import { libelleZone } from "@/lib/zone-artisan";
+import { MARQUE } from "@/lib/marque";
 
 // La fiche d'un artisan VUE PAR SON AGENCE. Deux moitiés, et la frontière
 // entre elles est la chose importante à ne pas brouiller :
@@ -98,7 +99,7 @@ export async function PaneArtisan({
         <p className="titre">Fiche non consultable</p>
         <p className="explication">
           Vous ne pouvez plus consulter ce profil : l&apos;artisan s&apos;est
-          remis en privé, ou son profil a été retiré par Gerimmo. Votre
+          remis en privé, ou son profil a été retiré par {MARQUE.nom}. Votre
           historique d&apos;interventions, lui, reste dans vos incidents.
         </p>
       </div>
@@ -179,10 +180,10 @@ export async function PaneArtisan({
       {profil.blacklist_globale_le && (
         <div className="err" role="alert">
           <p className="font-medium">
-            Artisan retiré par Gerimmo le {formaterDate(profil.blacklist_globale_le)}.
+            Artisan retiré par {MARQUE.nom} le {formaterDate(profil.blacklist_globale_le)}.
           </p>
           <p className="mt-1">
-            Cette mesure vaut pour toutes les agences et ne se lève que par Gerimmo.
+            Cette mesure vaut pour toutes les agences et ne se lève que par {MARQUE.nom}.
             Il ne vous sera plus proposé.
           </p>
         </div>
@@ -218,7 +219,7 @@ export async function PaneArtisan({
                     {lectureSeule
                       ? "Le carnet de ce client est consultable en supervision ; son gestionnaire et l’artisan mettent les informations à jour."
                       : profil.account_id
-                      ? "Les métiers et la zone de cet artisan lui appartiennent : il les met à jour depuis son espace Gerimmo."
+                      ? `Les métiers et la zone de cet artisan lui appartiennent : il les met à jour depuis son espace ${MARQUE.nom}.`
                       : enBlacklist
                         ? "Cet artisan est sur votre liste noire : levez-la d’abord pour modifier ses métiers et sa zone."
                         : "Réactivez d’abord cet artisan dans votre carnet pour modifier ses métiers et sa zone."}
@@ -366,8 +367,8 @@ export async function PaneArtisan({
               <CardContent className="text-sm text-muted-foreground">
                 <p>
                   {profil.statut_plateforme === "en_attente"
-                    ? "Gerimmo n'a pas encore validé ce profil : il ne vous sera pas proposé à l'affectation tant que la validation n'est pas faite."
-                    : "Profil refusé par Gerimmo. Il ne vous sera pas proposé."}
+                    ? `${MARQUE.nom} n'a pas encore validé ce profil : il ne vous sera pas proposé à l'affectation tant que la validation n'est pas faite.`
+                    : `Profil refusé par ${MARQUE.nom}. Il ne vous sera pas proposé.`}
                 </p>
                 <p className="mt-1">
                   Cette décision est celle de la plateforme, pas la vôtre — à ne

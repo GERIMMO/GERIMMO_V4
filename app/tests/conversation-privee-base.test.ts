@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import { config } from "dotenv";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -58,6 +59,7 @@ describe.skipIf(!url)("réservation IA privée : contrôle SQL réel", () => {
     await admin(); await db.query("set local role anon"); expect(await refus("select reserver_appel_ia_prive($1,'lecture_document')", [org])).toMatch(/permission denied/);
   });
   it("un essai expiré ne réserve aucun appel privé ni place globale", async () => {
+    await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
     await db.query("select tache_systeme()");
     await db.query("update organizations set status='essai',essai_fin=aujourdhui_paris()-1 where id=$1",[org]);
     await db.query("select set_config('gerimmo.systeme','',true)");

@@ -127,7 +127,7 @@ describe("garde : fermée sans vendeur ; sans médiateur, fermée au particulier
     expect(MOTIF_MEDIATEUR).toBe(
       "Le paiement en ligne n'est pas encore ouvert aux particuliers. Un médiateur de la consommation doit d'abord être désigné, et ses coordonnées publiées, avant la première souscription."
     );
-    expect(MOTIF_MEDIATEUR).not.toMatch(/médiateur de la consommation de Gerimmo|du médiateur|le médiateur/i);
+    expect(MOTIF_MEDIATEUR).not.toMatch(/médiateur de la consommation de Thira|du médiateur|le médiateur/i);
   });
 });
 
@@ -253,7 +253,7 @@ describe("conditions de vente : le vendeur et le médiateur", () => {
 describe("confidentialité : le responsable est un entrepreneur individuel", () => {
   it("nomme le vendeur avec « EI », sa forme et son adresse, sans mot de société", async () => {
     const page = texte(renderToStaticMarkup(await Confidentialite()));
-    const phrase = page.slice(page.indexOf("Gerimmo est un service édité par"), page.indexOf("(« l'Éditeur »)"));
+    const phrase = page.slice(page.indexOf("Thira est un service édité par"), page.indexOf("(« l'Éditeur »)"));
     expect(phrase).toContain("édité par MARTIN Camille EI, Entrepreneur individuel (nom commercial EXEMPLEXPERT), établi au 1 rue de l'Exemple, 75000 Paris");
     expect(phrase).not.toMatch(MOTS_DE_SOCIETE);
   });
@@ -276,7 +276,7 @@ describe("confidentialité : le responsable est un entrepreneur individuel", () 
   });
 });
 
-describe("facture d'abonnement : ce que Gerimmo écrit (le reste de la facture vient du compte Stripe)", () => {
+describe("facture d'abonnement : ce que Thira écrit (le reste de la facture vient du compte Stripe)", () => {
   const confirmation = (editeur: Record<string, string | null>): Confirmation => ({
     nom: "Dominique Exemple",
     organisation: "Espace de Dominique",

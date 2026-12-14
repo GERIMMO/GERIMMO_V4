@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import { SQL_LANCEMENT_TERMINE } from "./aide/lancement-termine";
 import {Client} from 'pg';
 import {beforeAll,afterAll,afterEach,beforeEach,describe,it,expect} from 'vitest';
 import {verifierBaseDeTest} from './garde-base';
@@ -23,6 +24,7 @@ describe.skipIf(!url)('compléments du jour de Paris — Q3',()=>{
   for(const [t,c] of colonnes)expect((await db.query('select column_default from information_schema.columns where table_schema=\'public\' and table_name=$1 and column_name=$2',[t,c])).rows[0].column_default,`${t}.${c}`).toMatch(/aujourdhui_paris\(\)/);
  });
  it('la fin d’essai bascule au jour de Paris, même si la session est encore la veille',async()=>{
+   await db.query(SQL_LANCEMENT_TERMINE); // Thira, phase 5 : la règle de fin d'essai vaut après le lancement gratuit.
   await db.query("create or replace function public.aujourdhui_paris() returns date language sql stable set search_path='' as $$ select current_date+1 $$");
   const {rows:[org]}=await db.query("insert into public.organizations(name,type,status,essai_fin,grille_tarifaire) values('Recette Q3','proprietaire_direct','essai',current_date,'2026-09-28') returning id");
   expect((await db.query('select public.org_ecriture_ouverte($1) as ouverte',[org.id])).rows[0].ouverte).toBe(false);

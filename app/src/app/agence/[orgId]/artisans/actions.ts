@@ -5,6 +5,7 @@ import { sansJargon } from "@/lib/erreurs";
 import { verifierGerant } from "@/lib/ged-acces";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { codesPostauxValides, METIERS_ARTISAN, siretNormalise } from "./referentiel";
+import { MARQUE } from "@/lib/marque";
 
 // Les gestes du CARNET D'ARTISANS de l'agence.
 //
@@ -93,7 +94,7 @@ export async function creerOuRattacherArtisan(
   revalidatePath(`/agence/${orgId}/artisans`);
   return {
     succes:
-      "Artisan enregistré. Si ce SIRET existait déjà chez Gerimmo, sa fiche vous a été rattachée plutôt que dupliquée.",
+      `Artisan enregistré. Si ce SIRET existait déjà chez ${MARQUE.nom}, sa fiche vous a été rattachée plutôt que dupliquée.`,
   };
 }
 

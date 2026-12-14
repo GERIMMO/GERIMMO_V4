@@ -35,6 +35,7 @@ import {
 } from "@/lib/territoire";
 
 import { artisansVerifiesParDepartement, fusionnerMarche, lireTerritoire, moisPrecedent, publiciteParDepartement, type ArtisanTerritorial, type LigneMarche, type MesurePublicitaire } from "@/lib/mesures-territoire";
+import { MARQUE } from "../marque";
 
 
 /** Comparaison à temps constant, sans fuir la longueur du secret. */
@@ -146,7 +147,7 @@ export async function traiterTerritoire(request: Request) {
     }
     if (reseau) {
       ligne.artisans_disponibles = reseau.get(code) ?? 0;
-      ligne.observations.artisans_disponibles = { source: "Artisans Gerimmo vérifiés et publics", observe_le: maintenant.slice(0,10), recupere_le: maintenant, definition: "Artisans validés, SIRET vérifié, sans exclusion globale, avec une zone déclarée dans ce département. La disponibilité et les assurances restent à vérifier pour chaque mission." };
+      ligne.observations.artisans_disponibles = { source: `Artisans ${MARQUE.nom} vérifiés et publics`, observe_le: maintenant.slice(0,10), recupere_le: maintenant, definition: "Artisans validés, SIRET vérifié, sans exclusion globale, avec une zone déclarée dans ce département. La disponibilité et les assurances restent à vérifier pour chaque mission." };
     }
     if (publicite) {
       const pub = publicite.departements.get(code);

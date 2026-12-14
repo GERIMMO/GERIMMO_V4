@@ -40,7 +40,7 @@ function RendezVous({ rendezVous: r, base }: { rendezVous: RendezVousGestion; ba
   </Link>;
 }
 
-const ICONES_ECHEANCE: Record<NatureEcheance, typeof Banknote> = { loyer: Banknote, edl: ClipboardCheck, conge: LogOut, fin_bail: CalendarClock, limite_revision: CalendarClock };
+const ICONES_ECHEANCE: Record<NatureEcheance, typeof Banknote> = { loyer: Banknote, edl: ClipboardCheck, conge: LogOut, fin_bail: CalendarClock, limite_revision: CalendarClock, terme_bail: CalendarClock, limite_conge_bailleur: CalendarClock };
 
 /** Une échéance du jour (audit palier 1, P2-06) : ce qu'elle est, pour qui, où en est-on ; toute la ligne mène à l'écran concerné. */
 function Echeance({ echeance: e, base }: { echeance: EcheanceAgenda; base: string }) {
@@ -56,9 +56,32 @@ function Echeance({ echeance: e, base }: { echeance: EcheanceAgenda; base: strin
   </Link><LienDecompteDepart base={base} documentId={e.decompteDocumentId} /></li>;
 }
 
+// Audit du 10/12 (ADM-04) : ces trois morceaux servent aussi à l'agenda de l'agence et de l'agent (page.tsx), pour
+// afficher les mêmes échéances de la même façon.
+
+/** Les échéances du jour ouvert ; rien quand il n'y en a pas. */
+export function EcheancesDuJour({ echeances, base }: { echeances: EcheanceAgenda[]; base: string }) {
+  if (echeances.length === 0) return null;
+  return <div className={styles.echeancesDuJour} data-echeances-du-jour>
+    <h3>Échéances du jour</h3>
+    <ul>{echeances.map((e) => <Echeance key={e.cle} echeance={e} base={base} />)}</ul>
+  </div>;
+}
+
+/** Le repère d'une case du calendrier : combien d'échéances ce jour-là (le nombre est aussi dans le nom de la case). */
+export function RepereEcheances({ nombre }: { nombre: number }) {
+  if (nombre === 0) return null;
+  return <span className={styles.repereEcheances} aria-hidden="true" data-echeances-jour={nombre}><span className={styles.pointEcheance} /><span className={styles.nombreEcheances}>{nombre}<span className={styles.motEcheance}> éch.</span></span></span>;
+}
+
+/** Les échéances du mois n'ont pas pu être lues : l'écran le dit, sans compte ni fausse absence. */
+export function EcheancesIllisibles() {
+  return <p className={styles.echeancesIllisibles} role="status" data-echeances-illisibles>Les échéances de ce mois (loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer) n’ont pas pu être lues. Les rendez-vous restent affichés ; rechargez la page pour réessayer.</p>;
+}
+
 export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, echeances = null }: {
   agenda: Agenda; comptesVues: Record<string, number> | null; base: string; aujourdhui: string;
-  /** Loyers, états des lieux, fins de bail et congés du mois affiché ; `null` hors du calendrier. */
+  /** Loyers, états des lieux, fins et termes des baux, congés et dates limites du mois affiché ; `null` hors du calendrier. */
   echeances?: { liste: EcheanceAgenda[]; erreur: boolean } | null;
 }) {
   const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra })}`;
@@ -82,7 +105,7 @@ export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, eche
   return <main className={`mx-auto w-full p-4 sm:p-7 ${styles.page}`}>
     <header className={`entete-page ${styles.entete}`}>
       <div><TitreEcran rubrique="agenda">Agenda</TitreEcran>
-        <p>{echeances ? "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins de bail, dates limites de révision du loyer." : "Vos interventions, leurs dates et les rendez-vous à venir."}</p>
+        <p>{echeances ? "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer." : "Vos interventions, leurs dates et les rendez-vous à venir."}</p>
       </div>
       <Link href={`${base}/incidents`} className="btn-secondaire"><Wrench size={16} aria-hidden="true" />Voir mes incidents</Link>
     </header>
@@ -122,13 +145,13 @@ export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, eche
               className={styles.jour} data-aujourdhui={jourActuel} data-weekend={(i + agenda.mois.decalage) % 7 >= 5}>
               <span className={styles.numero}>{Number(jour.slice(8))}</span>
               {nb > 0 && <span className={styles.evenement} aria-hidden="true"><span className={styles.pointEvenement} /><span className={styles.heureEvenement}>{heure(rendezVous[0].debut_prevu)}</span><span className={styles.nombreEvenements}>{nb > 1 ? `+${nb - 1}` : "1 RDV"}</span></span>}
-              {nbEcheances > 0 && <span className={styles.repereEcheances} aria-hidden="true" data-echeances-jour={nbEcheances}><span className={styles.pointEcheance} /><span className={styles.nombreEcheances}>{nbEcheances}<span className={styles.motEcheance}> éch.</span></span></span>}
+              <RepereEcheances nombre={nbEcheances} />
             </Link>;
           })}
           {Array.from({ length: joursFin }, (_, i) => <span key={`apres-${i}`} className={styles.horsMois} aria-hidden="true">{i + 1}</span>)}
         </div>
         <footer className={styles.legende}><span><i className={styles.repereAujourdhui} />Aujourd’hui</span><span><i className={styles.repereSelection} />Jour sélectionné</span><span><i className={styles.repereRendezVous} />Rendez-vous</span>{echeances && <span><i className={styles.repereEcheance} />Échéance</span>}<span className={styles.fuseau}>Heure de Paris</span></footer>
-        {echeances?.erreur && <p className={styles.echeancesIllisibles} role="status" data-echeances-illisibles>Les échéances de ce mois (loyers, états des lieux, fins de bail, dates limites de révision du loyer) n’ont pas pu être lues. Vos rendez-vous restent affichés ; rechargez la page pour réessayer.</p>}
+        {echeances?.erreur && <EcheancesIllisibles />}
       </section>
 
       <section id="rendez-vous-du-jour" className={styles.journee} aria-live="polite" aria-label={`Rendez-vous du ${jourLong(`${agenda.jour}T12:00:00Z`)}`}>
@@ -136,16 +159,13 @@ export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, eche
           <span className={styles.dateBadge} aria-hidden="true"><strong>{dateSelectionnee.getUTCDate()}</strong><span>{dateSelectionnee.toLocaleDateString("fr-FR", { month: "short", timeZone: "Europe/Paris" })}</span></span>
           <div><span className={styles.surtitre}>{agenda.jour === aujourdhui ? "Aujourd’hui" : "Jour sélectionné"}</span><h2>{dateSelectionnee.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" })}</h2><p>{duJour.length} rendez-vous{echeancesDuJour.length > 0 ? ` · ${compteEcheances(echeancesDuJour.length)}` : ""}</p></div>
         </header>
-        {echeancesDuJour.length > 0 && <div className={styles.echeancesDuJour} data-echeances-du-jour>
-          <h3>Échéances du jour</h3>
-          <ul>{echeancesDuJour.map((e) => <Echeance key={e.cle} echeance={e} base={base} />)}</ul>
-        </div>}
+        <EcheancesDuJour echeances={echeancesDuJour} base={base} />
         {duJour.length ? <div className={styles.rendezVousDuJour}>{duJour.map((r) => <RendezVous key={r.id} rendezVous={r} base={base} />)}</div> : echeancesDuJour.length > 0 ? <p className={styles.sansRendezVous}>Aucun rendez-vous d’intervention ce jour.</p> : <div className={styles.journeeVide}>
           <span className={styles.iconeVide}><CalendarCheck2 size={28} strokeWidth={1.5} aria-hidden="true" /></span>
           <h3>Aucun rendez-vous ce jour</h3>
           {aConfirmer > 0 && <Link className={styles.lienAction} href={lien("a-planifier")}>Confirmer une date<ArrowRight size={15} aria-hidden="true" /></Link>}
         </div>}
-        <div className={styles.conseil}><Info size={16} aria-hidden="true" /><p>Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident.{echeances && " Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés."}</p></div>
+        <div className={styles.conseil}><Info size={16} aria-hidden="true" /><p>Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident.{echeances && " Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés ; le terme du bail et les dates limites sont calculés comme sur la fiche du bail."}</p></div>
       </section>
     </div> : <section className={styles.suivi}>
       <header className={styles.enteteSuivi}><div><h2>{vueCourante?.nom ?? "Interventions"}</h2><p>{agenda.vue === "a-planifier" ? "Ouvrez un dossier pour suivre les propositions de créneaux et convenir d’une date." : "Le créneau est passé. Consultez le dossier pour vérifier si l’intervention est terminée."}</p></div><span className={styles.totalSuivi}>{agenda.total} intervention{agenda.total > 1 ? "s" : ""}</span></header>

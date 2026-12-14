@@ -49,7 +49,7 @@ describe.skipIf(!url||process.env.PLANNING_CONFLITS_CONCURRENCE!=="1")("ART004 �
  afterAll(async()=>{await a?.end();await b?.end();await db?.end();});
  it("deux locataires ne confirment pas simultanément deux missions incompatibles",()=>deuxConfirmations());
  it("deux confirmations du même créneau ne produisent qu'un rendez-vous (la seconde est un succès silencieux, D22)",()=>deuxConfirmations(false,false,true));
- it("un chantier privé confirmé pendant l'attente bloque la mission Gerimmo",()=>deuxConfirmations(true));
- it("une mission Gerimmo confirmée pendant l'attente bloque le chantier privé",()=>deuxConfirmations(false,true));
+ it("un chantier privé confirmé pendant l'attente bloque la mission Thira",()=>deuxConfirmations(true));
+ it("une mission Thira confirmée pendant l'attente bloque le chantier privé",()=>deuxConfirmations(false,true));
  it("les confirmations de deux artisans distincts restent indépendantes",async()=>{await db.query("update public.incident_interventions set artisan_id=$1 where id=$2",[artisanB,missions[1]]);await role(a,loc);await role(b,loc);await choisir(a,creneaux[0]);await b.query("set local lock_timeout='1000ms'");await choisir(b,creneaux[1]);await a.query("commit");await b.query("commit");expect((await db.query("select count(*)::int n from public.incident_interventions where id=any($1::uuid[]) and statut='planifiee'",[missions])).rows[0].n).toBe(2);});
 });

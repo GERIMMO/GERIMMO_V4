@@ -10,6 +10,7 @@
 
 import { echapperHtml } from "@/lib/quittance-email";
 import { euros } from "@/lib/tarifs";
+import { MARQUE } from "./marque";
 
 /**
  * La version des conditions générales à partir de laquelle un compte peut être supprimé pour inactivité : seuls les
@@ -130,7 +131,7 @@ export function resumeEspaceEfface(o: {
 function cadre(paragraphes: string[]): string {
   return `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#1f2937;max-width:560px">${paragraphes
     .map((p) => `<p>${p}</p>`)
-    .join("")}<p style="color:#6b7280;font-size:13px">Gerimmo</p></div>`;
+    .join("")}<p style="color:#6b7280;font-size:13px">${MARQUE.nom}</p></div>`;
 }
 
 // ── Avertissements d'inactivité (J-60, J-15) ─────────────────────────────────────────────────────────────────────────
@@ -152,8 +153,8 @@ export type AvertissementInactivite = {
 export function sujetAvertissementInactivite(a: Pick<AvertissementInactivite, "etape" | "suppressionLe">): string {
   const date = jourEnLettres(a.suppressionLe);
   return a.etape === "j15"
-    ? `Dernier rappel : votre compte Gerimmo sera supprimé le ${date}`
-    : `Votre compte Gerimmo sera supprimé le ${date}`;
+    ? `Dernier rappel : votre compte ${MARQUE.nom} sera supprimé le ${date}`
+    : `Votre compte ${MARQUE.nom} sera supprimé le ${date}`;
 }
 
 /**
@@ -168,7 +169,7 @@ export function corpsAvertissementInactivite(a: AvertissementInactivite): string
   let paragraphes: string[];
   if (a.nature === "organisation") {
     paragraphes = [
-      `Personne ne s'est connecté à votre espace Gerimmo ${echapperHtml(a.organisation ?? "")} depuis le ${depuis} et aucun abonnement n'y est en cours. Conformément aux conditions générales, le compte et ses données de gestion seront supprimés le ${le}.`,
+      `Personne ne s'est connecté à votre espace ${MARQUE.nom} ${echapperHtml(a.organisation ?? "")} depuis le ${depuis} et aucun abonnement n'y est en cours. Conformément aux conditions générales, le compte et ses données de gestion seront supprimés le ${le}.`,
       "Pour les garder, il suffit de vous connecter avant cette date.",
       a.titulaire === false
         ? "Pour récupérer les données de l'espace avant la suppression, demandez à son titulaire de télécharger l'archive complète depuis son compte."
@@ -176,14 +177,14 @@ export function corpsAvertissementInactivite(a: AvertissementInactivite): string
     ];
   } else if (a.nature === "artisan") {
     paragraphes = [
-      `Votre compte Gerimmo n'a pas servi depuis le ${depuis}. Conformément aux conditions que vous avez acceptées, ce compte, votre fiche d'artisan et vos registres privés seront supprimés le ${le}.`,
+      `Votre compte ${MARQUE.nom} n'a pas servi depuis le ${depuis}. Conformément aux conditions que vous avez acceptées, ce compte, votre fiche d'artisan et vos registres privés seront supprimés le ${le}.`,
       "Pour les garder, il suffit de vous connecter avant cette date.",
       `Pour récupérer vos registres avant la suppression, connectez-vous et téléchargez l'export de votre activité depuis ${lienVers(a.lienExportArtisan, "la page « Mes clients » de votre espace artisan")}.`,
       "Les devis, interventions et factures déposés dans le dossier d'un propriétaire restent chez lui, responsable de son dossier.",
     ];
   } else {
     paragraphes = [
-      `Votre compte Gerimmo n'a pas servi depuis le ${depuis}. Conformément aux conditions que vous avez acceptées, ce compte et les données qui y sont attachées seront supprimés le ${le}.`,
+      `Votre compte ${MARQUE.nom} n'a pas servi depuis le ${depuis}. Conformément aux conditions que vous avez acceptées, ce compte et les données qui y sont attachées seront supprimés le ${le}.`,
       "Pour le garder, il suffit de vous connecter avant cette date.",
       "Les documents d'une location ou d'une intervention restent chez le propriétaire ou le gestionnaire concerné, responsable de son dossier.",
     ];
@@ -221,7 +222,7 @@ export type FermetureExecutee = {
   remboursementMotif?: MotifRemboursementFermeture | null;
 };
 
-export const SUJET_COMPTE_FERME = "Votre compte Gerimmo est fermé";
+export const SUJET_COMPTE_FERME = `Votre compte ${MARQUE.nom} est fermé`;
 
 /** Ce qui a été effacé, en phrases courtes (une par élément), d'après le bilan de l'exécution. */
 export function elementsEffaces(b: BilanFermeture): string[] {
@@ -282,7 +283,7 @@ export function corpsCompteFerme(f: FermetureExecutee, lienConfidentialite: stri
       ? `faute de connexion depuis le ${jourEnLettres(f.derniereActivite ?? f.executeeLe)}, après les deux avertissements envoyés à cette adresse`
       : `à votre demande du ${jourEnLettres(f.demandeeLe)}`;
   const paragraphes = [
-    `Votre compte Gerimmo a été fermé le ${le}, ${cause}.`,
+    `Votre compte ${MARQUE.nom} a été fermé le ${le}, ${cause}.`,
     `Nous avons effacé : ${elementsEffaces(f.bilan).map(echapperHtml).join(" ; ")}.`,
   ];
   if ((f.bilan.dossiers_tiers_detaches ?? 0) > 0) {

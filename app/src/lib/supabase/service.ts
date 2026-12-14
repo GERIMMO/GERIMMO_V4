@@ -33,6 +33,10 @@
 // l'adresse, plafond horaire) ; `anon` et `authenticated` n'ont aucun droit d'insertion sur cette table. La clé ne lit
 // rien dans ce geste.
 //
+// Et le compteur des pages vues du site public (src/app/api/visite/route.ts, Thira, phase 4, 07/12/2026) : sans session,
+// donc rien à prouver ; la route ne garde que le nom d'une page publique d'une liste fermée (lib/activite.ts) et appelle
+// la seule fonction `noter_visite`, qui ajoute une vue au compteur du jour. La clé ne lit rien dans ce geste.
+//
 // Et le contrôle manuel des archives (actions/conservation-signatures.ts) :
 // APRÈS is_super_admin() sur la session courante, MFA comprise. Lecture de
 // cinq circuits terminés au maximum et de leurs PDF/certificats, puis journal

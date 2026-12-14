@@ -1,6 +1,7 @@
 import { formaterDate } from "@/lib/ged";
 import type { FactureRefusee } from "../acces";
 import { euros } from "../libelles";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * Audit palier 1 (P1-03). Le client a refusé la facture : l'artisan lit ce qui a été refusé, quand, et ce qu'il doit
@@ -17,7 +18,7 @@ export function AvisFactureRefusee({ facture }: { facture: FactureRefusee }) {
       <p className="mt-1">Ce qu’il vous demande de corriger : « {facture.refus_motif} »</p>
       <p className="mt-1">
         Déposez une facture corrigée. La facture refusée reste au dossier avec son numéro : si vous établissez la nouvelle
-        depuis Gerimmo, donnez-lui un autre numéro.
+        depuis {MARQUE.nom}, donnez-lui un autre numéro.
       </p>
     </div>
   );

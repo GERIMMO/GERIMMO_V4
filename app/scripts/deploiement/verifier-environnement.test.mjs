@@ -3,8 +3,26 @@ import assert from "node:assert/strict";
 import { verifierEnvironnement } from "./verifier-environnement.mjs";
 
 test("la production Vercel et les bancs locaux restent constructibles", () => {
-  for (const env of [{}, { NODE_ENV: "production" }, { CI: "true" }, { VERCEL: "1", VERCEL_ENV: "production", GERIMMO_MODE:"commercial", NEXT_PUBLIC_SITE_URL:"https://www.gerimmo.app", COURRIELS_CHIFFREMENT_CLE:"a".repeat(64) }]) {
+  for (const env of [{}, { NODE_ENV: "production" }, { CI: "true" }]) {
     assert.doesNotThrow(() => verifierEnvironnement(env));
+  }
+  for (const origine of ["https://www.gerimmo.app", "https://www.thirahome.fr"]) {
+    assert.doesNotThrow(() => verifierEnvironnement({ ...production, NEXT_PUBLIC_SITE_URL: origine }));
+    assert.throws(() => verifierEnvironnement({ ...production, NEXT_PUBLIC_SITE_URL: origine, GERIMMO_PAIEMENTS_DESACTIVES: "1" }), /Construction suspendue/);
+  }
+});
+
+const production = {
+  VERCEL: "1", VERCEL_ENV: "production", GERIMMO_MODE: "commercial", COURRIELS_CHIFFREMENT_CLE: "a".repeat(64),
+};
+
+test("la production refuse les autres adresses et les variantes des origines admises", () => {
+  for (const origine of [
+    "https://www.thirahome.fr.evil.test", "http://www.thirahome.fr", "https://www.thirahome.fr/",
+    "https://thirahome.fr", "https://www.thirahome.com", "https://gerimmo-v4-gerimmo.vercel.app",
+    "https://www.thirahome.fr:443", "https://www.thirahome.fr?x=1", " https://www.thirahome.fr", "",
+  ]) {
+    assert.throws(() => verifierEnvironnement({ ...production, NEXT_PUBLIC_SITE_URL: origine }), /Construction suspendue/);
   }
 });
 

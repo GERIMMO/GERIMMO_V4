@@ -45,6 +45,7 @@ import {
 import { EncadreLectureImpossible, EnteteReglages, statutAbonnement } from "../profil/famille-reglages";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { FormulaireReprisePremierBien } from "./formulaire-reprise-premier-bien";
+import { MARQUE } from "@/lib/marque";
 
 type Etat = {
   statut: string;
@@ -174,7 +175,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
   const motifIdentite = motifIdentiteEditeur(garde.editeur, { enEssai: enEssai && !ferme, blocageIdentiteActif: garde.blocageIdentiteActif, venteSansMediateurDecidee: garde.venteSansMediateurDecidee, premiereSouscription: !souscrit, nouvelleSouscriptionParticulier: !souscrit && publicTarif === "proprietaire_direct" });
   const contactPaiement = enEssai
     ? "Écrivez-nous pour demander une prolongation de votre essai."
-    : "Contactez Gerimmo si vous avez besoin d’aide pour votre contrat.";
+    : `Contactez ${MARQUE.nom} si vous avez besoin d’aide pour votre contrat.`;
   const motifIndisponible = !reglages.pret
     ? `Le paiement en ligne n'est pas encore ouvert. ${contactPaiement}`
     : !REGIME_TVA
@@ -278,7 +279,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
             href={`/assistance?ecran=${encodeURIComponent(`${racineEspace(estProprietaire)}/[dossier]/abonnement`)}&action=lien&retour=${encodeURIComponent(`${base}/abonnement`)}`}
             className="lien-discret mt-1 inline-flex min-h-11 items-center text-sm"
           >
-            Contacter Gerimmo
+            Contacter {MARQUE.nom}
           </Link>
         </div>
       )}
@@ -451,7 +452,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
                 <span className={styles.iconeSynthese}><ShieldCheck size={22} aria-hidden="true" /></span>
                 <div>
                   <p className={styles.surtitre}>Votre situation actuelle</p>
-                  <h2>{souscrit ? actuelle ? libelleOffre(actuelle) : "Votre abonnement Gerimmo" : accesOffert ? "Vos mois offerts" : enEssai && !ferme ? "Votre essai Gerimmo" : "Votre espace propriétaire"}</h2>
+                  <h2>{souscrit ? actuelle ? libelleOffre(actuelle) : `Votre abonnement ${MARQUE.nom}` : accesOffert ? "Vos mois offerts" : enEssai && !ferme ? `Votre essai ${MARQUE.nom}` : "Votre espace propriétaire"}</h2>
                 </div>
               </div>
               <span className={`puce ${statut.puce}`}>{statut.libelle}</span>
@@ -590,7 +591,7 @@ export async function PageAbonnement2026(props: PageProps<"/agence/[orgId]/abonn
       {!souscrit && !accesOffert && (
         <section className={estAgence ? "loc-carte" : styles.choix} aria-labelledby="choisir-abonnement">
           <div className={estAgence ? "entete-carte" : styles.titreSection}>
-            <h2 id="choisir-abonnement">{souscriptionFermeeAgence ? "Tarif indicatif" : !estAgence && motifSouscription ? "Votre offre Gerimmo" : ferme ? "Reprendre avec un abonnement" : "Souscrire à Gerimmo"}</h2>
+            <h2 id="choisir-abonnement">{souscriptionFermeeAgence ? "Tarif indicatif" : !estAgence && motifSouscription ? `Votre offre ${MARQUE.nom}` : ferme ? "Reprendre avec un abonnement" : `Souscrire à ${MARQUE.nom}`}</h2>
             {!estAgence && <p>Le montant dépend du nombre de biens que vous gérez dans cet espace et de la périodicité choisie.</p>}
           </div>
           {/* Sans médiateur saisi, le paiement d'un particulier est fermé par défaut (lib/garde-souscription.ts) ; si le

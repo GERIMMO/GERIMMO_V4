@@ -5,6 +5,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { DiffusionFacebookMasquee } from "@/components/diffusion-facebook-masquee";
 import type { EtatPageFacebook } from "@/lib/diffusion-facebook";
 import { enregistrerReglagesMarketing, type EtatCampagne } from "./actions";
+import { MARQUE } from "@/lib/marque";
 
 type Reglages = { phase_editoriale?: Phase; actif: boolean; publication_automatique: boolean; publicite_active: boolean; jours_semaine: number[]; heure_paris: number; budget_mensuel_cents: number; validation_obligatoire: boolean; veille_mots_inclus: string[]; veille_mots_exclus: string[] };
 const JOURS = [[1,"Lundi"],[2,"Mardi"],[3,"Mercredi"],[4,"Jeudi"],[5,"Vendredi"],[6,"Samedi"],[7,"Dimanche"]] as const;
@@ -32,7 +33,7 @@ export function ReglagesAutomatiques({ reglages, comptePublicitaire, pageFaceboo
         : <div className={caseACocher}><div><b>Publication automatique</b><DiffusionFacebookMasquee etat={pageFacebook} className="mt-1 text-[12px] leading-snug text-[var(--texte-secondaire)]" /></div></div>}
       {/* La publicité n'est pas un geste de cet écran (25/09) : l'état dit ce
           qui est vrai en base et pourquoi rien ne part. */}
-      <div className={caseACocher}><span><b>Publicité payante : non ouverte</b><small className="mt-1 block text-[var(--texte-secondaire)]">{comptePublicitaire ? "Compte Meta Ads relié en lecture seule : Gerimmo suit les résultats et les dépenses, sans lancer de campagne." : "Compte Meta Ads à relier. Aucune campagne payante ne part de Gerimmo."}{reglages.publicite_active ? " Le réglage enregistré (publicité autorisée) est conservé pour le jour où elle ouvrira." : ""}</small></span></div>
+      <div className={caseACocher}><span><b>Publicité payante : non ouverte</b><small className="mt-1 block text-[var(--texte-secondaire)]">{comptePublicitaire ? `Compte Meta Ads relié en lecture seule : ${MARQUE.nom} suit les résultats et les dépenses, sans lancer de campagne.` : `Compte Meta Ads à relier. Aucune campagne payante ne part de ${MARQUE.nom}.`}{reglages.publicite_active ? " Le réglage enregistré (publicité autorisée) est conservé pour le jour où elle ouvrira." : ""}</small></span></div>
     </div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="grid gap-1"><span className="libelle-champ">Premier jour</span><select className={champ} name="jour_1" defaultValue={reglages.jours_semaine[0] ?? 2}>{JOURS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
@@ -44,6 +45,7 @@ export function ReglagesAutomatiques({ reglages, comptePublicitaire, pageFaceboo
       <label className="grid gap-1"><span className="libelle-champ">Heure de parution (Paris)</span><select className={champ} name="heure_paris" defaultValue={reglages.heure_paris}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{h} h</option>)}</select></label>
       <label className="grid gap-1"><span className="libelle-champ">Seuil d’alerte mensuel</span><span className={champAvecUnite}><input name="budget" type="text" inputMode="decimal" defaultValue={(reglages.budget_mensuel_cents/100).toFixed(2)} className="min-w-0 flex-1 bg-transparent py-2 outline-none" /><span aria-hidden className="text-[var(--texte-secondaire)]">€</span></span></label>
     </div>
+    <p className="text-xs text-[var(--texte-secondaire)]">En phase Lancement et premières inscriptions, le premier jour de la semaine choisi est consacré à un article pratique et le second à une alerte sur un risque locatif, avec des gestes concrets.</p>
     <label className={caseACocher}><input type="checkbox" name="validation_obligatoire" defaultChecked={reglages.validation_obligatoire} className="mt-1" /><span><b>Validation obligatoire</b><small className="mt-1 block text-[var(--texte-secondaire)]">Décoché : le post préparé la veille part à l’heure dite sauf si vous le reportez ou le refusez. Coché : rien ne part sans « Valider » ou « Publier maintenant ».</small></span></label>
     <div className="grid gap-3 md:grid-cols-2">
       <label className="grid gap-1"><span className="libelle-champ">Veille : mots qui rendent un sujet éligible</span><textarea name="veille_mots_inclus" rows={4} defaultValue={reglages.veille_mots_inclus.join(", ")} className={champ} /><small className="text-xs text-[var(--texte-secondaire)]">Séparés par des virgules. Lus dans le titre et le résumé de l’étude ; pluriels admis.</small></label>

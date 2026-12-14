@@ -122,7 +122,7 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
       "select validee_le is not null as validee, reglee_le is not null as reglee from intervention_factures where intervention_id=$1", [mission],
     )).rows[0];
     expect(await etat()).toEqual({ validee: true, reglee: false });
-    await bailleur.getByLabel("Référence (facultative)").fill("DÉMO — règlement simulé hors Gerimmo");
+    await bailleur.getByLabel("Référence (facultative)").fill("DÉMO — règlement simulé hors Thira");
     await bailleur.getByRole("button", { name: "Enregistrer le règlement" }).click();
     await expect.poll(etat).toEqual({ validee: true, reglee: true });
     const { rows: [bien] } = await db.query(

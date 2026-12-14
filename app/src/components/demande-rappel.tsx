@@ -6,6 +6,7 @@ import { demanderRappel } from "@/app/actions/devis";
 import type { EtatDevis } from "@/app/actions/devis";
 import { Spinner } from "@/components/ui/spinner";
 import { CRENEAUX_RAPPEL } from "@/lib/demande-rappel";
+import { MARQUE } from "@/lib/marque";
 
 /**
  * « Être rappelé » (20/11/2026) : la carte où un visiteur laisse son numéro pour qu'on l'appelle. Posée sur l'accueil,
@@ -31,7 +32,7 @@ export function DemandeRappel({ origine, titre = "Vous préférez en parler ?" }
         <div>
           <h2 id={champ("titre")}>{titre}</h2>
           <p>
-            Laissez votre numéro : le fondateur de Gerimmo vous rappelle sous un jour ouvré pour répondre à vos questions
+            Laissez votre numéro : le fondateur de {MARQUE.nom} vous rappelle sous un jour ouvré pour répondre à vos questions
             et, si vous le souhaitez, ouvrir votre espace avec vous. Gratuit, sans engagement.
           </p>
         </div>
@@ -68,7 +69,7 @@ export function DemandeRappel({ origine, titre = "Vous préférez en parler ?" }
           </div>
           <label className="demande-rappel-accord" htmlFor={champ("accord")}>
             <input id={champ("accord")} name="accord" type="checkbox" value="oui" required />
-            <span>J&apos;accepte que Gerimmo m&apos;appelle à ce numéro au sujet de ma demande.</span>
+            <span>J&apos;accepte que {MARQUE.nom} m&apos;appelle à ce numéro au sujet de ma demande.</span>
           </label>
           {etat.erreur && (
             <p role="alert" className="demande-rappel-erreur">

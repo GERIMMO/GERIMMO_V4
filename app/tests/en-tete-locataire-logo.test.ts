@@ -22,11 +22,11 @@ const rendu = (p: { agence: boolean; logoUrl?: string | null; nomAgence?: string
   renderToStaticMarkup(createElement(MarqueEnTeteLocataire, p));
 
 describe("logo de l'en-tête locataire", () => {
-  it("propriétaire particulier ou SCI : logo Gerimmo, même si un logo est enregistré ; jamais un nom en texte", () => {
+  it("propriétaire particulier ou SCI : logo Thira, même si un logo est enregistré ; jamais un nom en texte", () => {
     for (const logoUrl of [null, LOGO]) {
       const html = rendu({ agence: false, logoUrl, nomAgence: "SCI des Tilleuls" });
       expect(html).toContain("marque-gerimmo");
-      expect(html).toContain("Gerimmo — L’immobilier en confiance");
+      expect(html).toContain("Thira — L’immobilier en confiance");
       expect(html).not.toContain("SCI des Tilleuls");
       expect(html).not.toContain("Mon espace locataire");
     }
@@ -40,7 +40,7 @@ describe("logo de l'en-tête locataire", () => {
     expect(html).not.toContain("marque-gerimmo");
   });
 
-  it("agence sans logo, ou au logo invalide : logo Gerimmo, jamais le nom de l'agence ni « Mon espace locataire »", () => {
+  it("agence sans logo, ou au logo invalide : logo Thira, jamais le nom de l'agence ni « Mon espace locataire »", () => {
     for (const logoUrl of [null, undefined, "", "http://logos.exemple.fr/non-chiffre.png", "javascript:alert(1)"]) {
       const html = rendu({ agence: true, logoUrl, nomAgence: "Agence Fictive" });
       expect(html, String(logoUrl)).toContain("marque-gerimmo");
@@ -48,7 +48,7 @@ describe("logo de l'en-tête locataire", () => {
     }
   });
 
-  it("logo qui échoue au chargement : le composant retombe sur le logo Gerimmo (repli posé sur l'erreur de l'image)", () => {
+  it("logo qui échoue au chargement : le composant retombe sur le logo Thira (repli posé sur l'erreur de l'image)", () => {
     const source = readFileSync("src/app/locataire/[orgId]/marque-en-tete.tsx", "utf8");
     expect(source).toContain("onError={() => setEchec(logo)}");
     expect(source).toMatch(/if \(logo && echec !== logo\)/);

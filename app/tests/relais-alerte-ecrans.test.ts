@@ -140,8 +140,8 @@ describe("l'écran Santé et l'alerte e-mail du relais", () => {
     mocks.createClient.mockResolvedValue(client());
     const html = await rendreServeur(await PageSante());
     expect(html).toContain("Cet écran ne prévient personne");
-    expect(html).toContain("Gerimmo envoie trois e-mails d’alerte : le veto d’une publication marketing, au superviseur, avant sa parution ; l’alerte quotidienne du relais, à 5 h (heure de Paris), et l’e-mail immédiat des urgences du mode vacances, qui ne partent pas : le relais n’est pas configuré, aucune tâche en échec n’est signalée par e-mail.");
-    expect(html).not.toContain("Le seul e-mail d’alerte de Gerimmo");
+    expect(html).toContain("Thira envoie trois e-mails d’alerte : le veto d’une publication marketing, au superviseur, avant sa parution ; l’alerte quotidienne du relais, à 5 h (heure de Paris), et l’e-mail immédiat des urgences du mode vacances, qui ne partent pas : le relais n’est pas configuré, aucune tâche en échec n’est signalée par e-mail.");
+    expect(html).not.toContain("Le seul e-mail d’alerte de Thira");
     expect(html).not.toContain("L’autre e-mail d’alerte");
   });
 
@@ -149,7 +149,7 @@ describe("l'écran Santé et l'alerte e-mail du relais", () => {
     vi.stubEnv("GERIMMO_RELAIS_EMAILS", "relais@example.com,second@example.org");
     mocks.createClient.mockResolvedValue(client());
     const html = await rendreServeur(await PageSante());
-    expect(html).toContain("Gerimmo envoie trois e-mails d’alerte : le veto d’une publication marketing, au superviseur, avant sa parution ; l’alerte quotidienne du relais, à 5 h (heure de Paris), qui signale aussi les tâches en échec ou absentes sur les dernières 24 h ; et l’e-mail immédiat des urgences du mode vacances, au plus 11 minutes après l’événement. Ces deux derniers partent vers 2 adresses : re•••is@example.com, se•••nd@example.org.");
+    expect(html).toContain("Thira envoie trois e-mails d’alerte : le veto d’une publication marketing, au superviseur, avant sa parution ; l’alerte quotidienne du relais, à 5 h (heure de Paris), qui signale aussi les tâches en échec ou absentes sur les dernières 24 h ; et l’e-mail immédiat des urgences du mode vacances, au plus 11 minutes après l’événement. Ces deux derniers partent vers 2 adresses : re•••is@example.com, se•••nd@example.org.");
     expect(html).not.toContain("L’autre e-mail d’alerte");
     expect(html).not.toContain("relais@example.com");
     expect(html).toContain("/admin/relais#alerte-email");

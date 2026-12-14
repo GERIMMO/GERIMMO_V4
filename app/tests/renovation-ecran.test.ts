@@ -76,7 +76,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(c).toContain("Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l'effet avant son renouvellement est à vérifier avec un professionnel du droit.");
     expect(c).not.toContain("Des travaux sont à prévoir");
     // Relecture du 29/11 : « Gel du loyer » (la condition tient à la date du bail), et ce que Gerimmo fait lui-même.
-    expect(c).toContain("Gel du loyer : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022. Par prudence, Gerimmo refuse aujourd'hui la révision et la hausse du loyer de tout logement classé F ou G. Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, ce refus vient de Gerimmo, pas du gel des loyers prévu par la loi ; les autres conditions de la révision restent à vérifier. Faites vérifier par un professionnel du droit la date de son dernier renouvellement ou de sa dernière reconduction.");
+    expect(c).toContain("Gel du loyer : ni révision annuelle, ni hausse à la relocation ou au renouvellement, pour un bail signé, renouvelé ou reconduit depuis le 24/08/2022. Par prudence, Thira refuse aujourd'hui la révision et la hausse du loyer de tout logement classé F ou G. Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, ce refus vient de Thira, pas du gel des loyers prévu par la loi ; les autres conditions de la révision restent à vérifier. Faites vérifier par un professionnel du droit la date de son dernier renouvellement ou de sa dernière reconduction.");
     expect(c).toContain("Aides à étudier : MaPrimeRénov' rénovation d'ampleur (sous conditions) ; éco-prêt à taux zéro ; déficit foncier relevé à 21 400 € (location nue au réel).");
   });
 
@@ -109,7 +109,7 @@ describe("écran « Rénovation et aides » — logements", () => {
 
     it("classe G, bail commencé à compter de l'échéance : affirmé si sa signature est enregistrée, conditionnel sinon ; aucun appel à la base", async () => {
       let appels = avecBaux([bail("bail-g", "lg", "2025-02-10")]);
-      expect(await studio()).toContain("Bail en cours commencé le 10/02/2025. S'il a été signé à compter du 01/01/2025, ce logement est déjà concerné par cette règle ; sa date de signature n'est pas enregistrée dans Gerimmo.");
+      expect(await studio()).toContain("Bail en cours commencé le 10/02/2025. S'il a été signé à compter du 01/01/2025, ce logement est déjà concerné par cette règle ; sa date de signature n'est pas enregistrée dans Thira.");
       appels = avecBaux([bail("bail-g", "lg", "2025-02-10", { date_conclusion_prevue: "2025-01-20" })]);
       expect(await studio()).toContain("Bail en cours commencé le 10/02/2025, signé le 20/01/2025 : daté d'après le 01/01/2025, ce logement est déjà concerné par cette règle.");
       // Le jour même de l'échéance compte (« à compter du »).
@@ -159,7 +159,7 @@ describe("écran « Rénovation et aides » — logements", () => {
       expect(c).toContain("il aurait été reconduit le 15/03/2025. Cette date est une estimation");
       avecBaux([bail("reduit", "lg", "2024-06-01")], { reduit: null });
       c = await studio();
-      expect(c).toContain("Bail en cours commencé le 01/06/2024 : Gerimmo ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.");
+      expect(c).toContain("Bail en cours commencé le 01/06/2024 : Thira ne calcule pas son terme (durée réduite ou date de début absente). Reportez-vous au contrat.");
       expect(c).toContain(GENERALE);
       avecBaux([bail("panne", "lg", "2024-06-01")], { panne: new Error("indisponible") });
       c = await studio();
@@ -315,7 +315,7 @@ describe("écran « Rénovation et aides » — logements", () => {
     const html = await afficher();
     const t = texteDe(html);
     expect(t).toContain("Vérifier un DPE auprès de l'ADEME");
-    expect(t).toContain("Gerimmo transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n'est pas enregistré dans Gerimmo ; seul son numéro peut être gardé, à votre demande.");
+    expect(t).toContain("Thira transmet ce seul numéro à l'ADEME, service public, pour retrouver le diagnostic. Le diagnostic retrouvé n'est pas enregistré dans Thira ; seul son numéro peut être gardé, à votre demande.");
     expect(t).toContain("L'ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.");
     expect(html).toContain('name="numero"');
     expect(html).toMatch(/<option value="lg">Studio Gambetta<\/option>/);
@@ -400,7 +400,7 @@ describe("écran « Rénovation et aides » — logements", () => {
 
     it("un autre numéro est gardé : jamais une impasse — le remplacer si la vérification concorde, le retirer dans tous les cas", () => {
       const concorde = rendu(AUTRE), t = texteDe(concorde);
-      expect(t).toContain("Le DPE enregistré dans Gerimmo porte un autre numéro (2575E2183562F). La classe et la date sont pourtant les mêmes : vérifiez l'adresse ci-dessus avant de le remplacer.");
+      expect(t).toContain("Le DPE enregistré dans Thira porte un autre numéro (2575E2183562F). La classe et la date sont pourtant les mêmes : vérifiez l'adresse ci-dessus avant de le remplacer.");
       expect(concorde).toMatch(new RegExp(`<button[^>]*value="remplacer"[^>]*>Remplacer par le numéro ${NUMERO}</button>`));
       expect(concorde).toMatch(/<button[^>]*value="retirer"[^>]*>Retirer le numéro enregistré<\/button>/);
       expect(concorde).toContain('name="ancien" value="2575E2183562F"');
@@ -417,7 +417,7 @@ describe("écran « Rénovation et aides » — logements", () => {
       expect(nouveau).not.toContain("ancien DPE");
       // Le DPE enregistré ne concorde pas avec le nouveau : c'est sans doute l'ancien.
       const e = { id: "d-g", classe: "F", etabliLe: "2022-09-01", numero: null };
-      expect(bloc(e, { ancienNumero: "2575E2183562F", ...different(e, false, false) }).trim()).toBe("Le DPE enregistré dans Gerimmo n'a pas la classe et la date du nouveau DPE. S'il s'agit de l'ancien DPE, enregistrez le nouveau sur la fiche du logement.");
+      expect(bloc(e, { ancienNumero: "2575E2183562F", ...different(e, false, false) }).trim()).toBe("Le DPE enregistré dans Thira n'a pas la classe et la date du nouveau DPE. S'il s'agit de l'ancien DPE, enregistrez le nouveau sur la fiche du logement.");
       // Il porte le numéro remplacé : dit, avec le retrait possible.
       const ancien = { ...e, numero: "2575E2183562F" };
       const t = bloc(ancien, { ancienNumero: "2575E2183562F", ...different(ancien, false, false) });

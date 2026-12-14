@@ -72,7 +72,7 @@ describe("défaut 5 — la majoration de retard et son exception", () => {
     );
   });
 
-  it("même formulation que le résumé de la notice fourni par Gerimmo", () => {
+  it("même formulation que le résumé de la notice fourni par Thira", () => {
     expect(readFileSync("src/lib/documents/modeles/notice.ts", "utf8")).toContain(`${EXCEPTION}.`);
   });
 });

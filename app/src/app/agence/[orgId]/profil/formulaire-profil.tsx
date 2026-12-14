@@ -18,6 +18,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChampFichier } from "@/components/champ-fichier";
+import { MARQUE } from "@/lib/marque";
 
 type Organisation = {
   name: string;
@@ -64,7 +65,7 @@ const CASE = "size-5 shrink-0 accent-[var(--marque)]";
 // Lot T3 (R24-A1) : l'e-mail à la caution suit la seconde relance, que ce réglage peut placer après le mois de l'article
 // 2303 du code civil, et que d'autres attentes retardent (confirmation, plan d'apurement, seuil). L'écran le dit.
 const CAUTION_ET_RELANCES =
-  "Caution : Gerimmo ne l’informe par e-mail qu’avec la seconde relance. Réglée au-delà de 30 jours, ou retardée (confirmation attendue, plan d’apurement, dette sous le seuil, e-mail inconnu), cette information part plus d’un mois après l’échéance. L’article 2303 du code civil demande au créancier professionnel d’informer la caution personne physique du premier loyer resté impayé un mois : informez-la vous-même dans ce délai ; les loyers du bail affichent la date.";
+  `Caution : ${MARQUE.nom} ne l’informe par e-mail qu’avec la seconde relance. Réglée au-delà de 30 jours, ou retardée (confirmation attendue, plan d’apurement, dette sous le seuil, e-mail inconnu), cette information part plus d’un mois après l’échéance. L’article 2303 du code civil demande au créancier professionnel d’informer la caution personne physique du premier loyer resté impayé un mois : informez-la vous-même dans ce délai ; les loyers du bail affichent la date.`;
 
 // Relevé du 26/11 (plan de corrections, L4) : envoi fermé, la sous-section disait « Les courriers de relance automatiques
 // sont suspendus », puis décrivait au présent les relances parties chaque matin. Fermé, la description passe au futur :
@@ -331,7 +332,7 @@ function Formulaire({
       {/* La marque suit l'identité légale (24/09) : sans cadre, placée entre
           SIRET et carte professionnelle, elle semblait englober ces champs. */}
       {!estProprietaire && (
-        <SousSection titre="Votre marque sur Gerimmo">
+        <SousSection titre={`Votre marque sur ${MARQUE.nom}`}>
           <p className="text-sm text-muted-foreground">Ces réglages habillent l’espace agence et le portail locataire avec votre identité.</p>
           <div className="space-y-2">
             <Label htmlFor="pr-nom-portail">Nom affiché</Label>
@@ -355,8 +356,8 @@ function Formulaire({
             <div className="space-y-2"><Label htmlFor="pr-couleur-2">Couleur foncée</Label><Input id="pr-couleur-2" name="couleur_secondaire" type="color" defaultValue={valeur("couleur_secondaire") || COULEUR_FONCEE} className="h-12" /></div>
           </div>
           <p className="text-sm text-muted-foreground">Les couleurs trop claires sont légèrement foncées à l’affichage pour conserver des textes lisibles.</p>
-          <div className="space-y-2"><Label htmlFor="pr-domaine">Adresse personnalisée</Label><Input id="pr-domaine" name="domaine_personnalise" defaultValue={valeur("domaine_personnalise")} placeholder="ex. espace.votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.domaine_personnalise_verifie_le ? "Adresse vérifiée. Toute modification demandera une nouvelle vérification." : organisation.domaine_personnalise ? "Enregistrée, à connecter : votre espace reste accessible sur gerimmo.app." : "Facultatif. Votre adresse sera vérifiée avant sa mise en service."}</p></div>
-          <div className="space-y-2"><Label htmlFor="pr-expediteur">Adresse d’envoi des emails</Label><Input id="pr-expediteur" name="email_expediteur" type="email" defaultValue={valeur("email_expediteur")} placeholder="ex. gestion@votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.email_expediteur_verifie_le ? "Expéditeur vérifié et utilisable. Toute modification demandera une nouvelle vérification." : organisation.email_expediteur ? "Enregistrée, à vérifier : les messages partent encore de Gerimmo avec votre identité et votre adresse de réponse." : "Facultatif. Les messages portent déjà votre nom ; l’adresse d’envoi personnalisée nécessite une vérification."}</p></div>
+          <div className="space-y-2"><Label htmlFor="pr-domaine">Adresse personnalisée</Label><Input id="pr-domaine" name="domaine_personnalise" defaultValue={valeur("domaine_personnalise")} placeholder="ex. espace.votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.domaine_personnalise_verifie_le ? "Adresse vérifiée. Toute modification demandera une nouvelle vérification." : organisation.domaine_personnalise ? `Enregistrée, à connecter : votre espace reste accessible à l’adresse habituelle de ${MARQUE.nom}.` : "Facultatif. Votre adresse sera vérifiée avant sa mise en service."}</p></div>
+          <div className="space-y-2"><Label htmlFor="pr-expediteur">Adresse d’envoi des emails</Label><Input id="pr-expediteur" name="email_expediteur" type="email" defaultValue={valeur("email_expediteur")} placeholder="ex. gestion@votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.email_expediteur_verifie_le ? "Expéditeur vérifié et utilisable. Toute modification demandera une nouvelle vérification." : organisation.email_expediteur ? `Enregistrée, à vérifier : les messages partent encore de ${MARQUE.nom} avec votre identité et votre adresse de réponse.` : "Facultatif. Les messages portent déjà votre nom ; l’adresse d’envoi personnalisée nécessite une vérification."}</p></div>
         </SousSection>
       )}
       </div>,
@@ -541,7 +542,7 @@ function FicheProfil({
 
       {!estProprietaire && (
         <div>
-          <h3 className="eyebrow sm:!text-[length:var(--pas-mention)]">Votre marque sur Gerimmo</h3>
+          <h3 className="eyebrow sm:!text-[length:var(--pas-mention)]">Votre marque sur {MARQUE.nom}</h3>
           <dl>
             <Ligne libelle="Nom affiché">{texte(o.nom_portail)}</Ligne>
             <Ligne libelle="Logo">

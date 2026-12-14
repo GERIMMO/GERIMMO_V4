@@ -1,3 +1,6 @@
+import { MARQUE } from "./marque";
+import { domaineDuSite } from "./site";
+import { LANCEMENT_GRATUIT, PHRASES_LANCEMENT } from "./lancement";
 export const PHASES = {
   preparation: "Préparation du lancement",
   lancement: "Lancement et premières inscriptions",
@@ -14,16 +17,17 @@ type Objectif = "notoriete" | "conversion" | "trafic";
 type Angle = { cle: string; titre: string; texte: string; action: string; objectif: Objectif };
 const decouvrir: Angle = {
   cle: "decouvrir-gerimmo", titre: "Un seul dossier pour retrouver votre location",
-  texte: "Un bail dans un dossier, des quittances dans les e-mails et une fuite signalée par téléphone : retrouver une information prend vite du temps. Dans Gerimmo, ouvrez le logement pour retrouver son bail, ses documents et ses incidents.",
-  action: "Découvrez Gerimmo sur www.gerimmo.app.", objectif: "notoriete",
+  texte: `Un bail dans un dossier, des quittances dans les e-mails et une fuite signalée par téléphone : retrouver une information prend vite du temps. Dans ${MARQUE.nom}, ouvrez le logement pour retrouver son bail, ses documents et ses incidents.`,
+  get action() { return `Découvrez ${MARQUE.nom} sur ${domaineDuSite()}.`; }, objectif: "notoriete",
 };
 const essayer: Angle = {
   cle: "essayer-gerimmo", titre: "Vous suivez encore vos loyers dans un tableur ?",
-  texte: "Pour essayer Gerimmo, commencez avec un seul logement. Vous pourrez y rassembler les documents du bail et suivre les loyers attendus et reçus.",
-  action: "Consultez les conditions de l’essai gratuit sans carte bancaire sur www.gerimmo.app/inscription.", objectif: "conversion",
+  texte: `Pour essayer ${MARQUE.nom}, commencez avec un seul logement. Vous pourrez y rassembler les documents du bail et suivre les loyers attendus et reçus.`,
+  // Décision du dirigeant du 07/12/2026 : pendant le lancement, plus d'« essai gratuit » dans les textes proposés.
+  get action() { return LANCEMENT_GRATUIT ? `${PHRASES_LANCEMENT[0]} Inscription sur ${domaineDuSite()}/inscription.` : `Consultez les conditions de l’essai gratuit sans carte bancaire sur ${domaineDuSite()}/inscription.`; }, objectif: "conversion",
 };
 const configurer: Angle = {
-  cle: "premier-logement", titre: "Votre premier logement dans Gerimmo",
+  cle: "premier-logement", titre: `Votre premier logement dans ${MARQUE.nom}`,
   texte: "Dans Biens et locations, ajoutez le bien et son logement. Vérifiez son adresse et son propriétaire avant de commencer le bail. Vous retrouverez ensuite les pièces du dossier depuis cette même fiche.",
   action: "Ouvrez Biens et locations dans votre espace propriétaire.", objectif: "trafic",
 };
@@ -78,7 +82,7 @@ export function rendezVousEditorial(phase:Phase, jour:string, deja:ReadonlySet<s
   for(const [cle,nom,consigne,but] of sujets){
     const {titre,mois} = titreDuMois(nom,jour);
     if(deja.has(titre)) continue;
-    const action = phase === "lancement" ? "Pour faire ce premier point avec votre logement, essayez Gerimmo sans carte bancaire : www.gerimmo.app/inscription." : ANGLES[phase][0].action;
+    const action = phase === "lancement" ? `Pour faire ce premier point avec votre logement, essayez ${MARQUE.nom}${LANCEMENT_GRATUIT ? ", gratuit pendant son lancement" : " sans carte bancaire"} : ${domaineDuSite()}/inscription.` : ANGLES[phase][0].action;
     return {cle:cle+"-"+jour.slice(0,7),titre,texte:"Pour votre suivi de "+mois+", "+consigne,action,objectif:but};
   }
 }

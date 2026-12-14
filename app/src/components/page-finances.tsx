@@ -57,8 +57,15 @@ export async function PageFinances({ orgId, recherche }: {
   const resume = entiteId ? { lignes: titulaire?.ecritures ?? [], recettes: (titulaire?.recettes ?? 0)/100, depenses: (titulaire?.depenses ?? 0)/100 } : livreDuPerimetre;
   const ventilation = !entiteId && !bien ? groupes : null;
   const bouton = buttonVariants({ variant: "outline", size: "sm" });
+  const dossierAnnuel = `${base}/comptabilite/fiscal/dossier-2044${recherche.annee === undefined ? "" : `?annee=${annee}`}`;
   return <main className="texte-lisible mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
-    <div className="entete-page gap-3"><TitreEcran rubrique="finances">Finances</TitreEcran><Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link></div>
+    <div className="entete-page gap-3">
+      <TitreEcran rubrique="finances">Finances</TitreEcran>
+      <div className="flex flex-wrap gap-2">
+        {!traverseeLectureSeule && <Link className={`${bouton} min-h-11`} href={dossierAnnuel}>Mon dossier annuel</Link>}
+        <Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link>
+      </div>
+    </div>
     <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
       <label className="col-span-2 min-w-0 text-sm sm:flex-1">
         Patrimoine

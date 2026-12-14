@@ -20,9 +20,9 @@ export async function lireJustificatifs2044(
     )));
   }
   const appelIds = [...new Set([...appelsParEcriture.values()].flatMap(ids => [...ids]))];
-  const [avis, fournitures, interventions, quittances] = await Promise.all([
-    lireParIdentifiants<{ id: string; avis_fiscal_id: string }>(ids, paquet =>
-      db.from("ecritures").select("id,avis_fiscal_id").eq("organization_id", orgId).in("id", paquet).not("avis_fiscal_id", "is", null)),
+  const [sources, fournitures, interventions, quittances] = await Promise.all([
+    lireParIdentifiants<{ id: string; avis_fiscal_id: string | null; echeance_emprunt_id: string | null }>(ids, paquet =>
+      db.from("ecritures").select("id,avis_fiscal_id,echeance_emprunt_id").eq("organization_id", orgId).in("id", paquet)),
     lireParIdentifiants<{ ecriture_id: string; paiement_id: string }>(ids, paquet =>
       db.from("ecritures_factures_fourniture").select("ecriture_id,paiement_id").in("ecriture_id", paquet)),
     lireParIdentifiants<{ ecriture_id: string; facture_id: string }>(ids, paquet =>
@@ -34,16 +34,23 @@ export async function lireJustificatifs2044(
   // La table de liaison des fournitures n’a pas de colonne organisation.
   // Elle est lue sur les seuls identifiants du journal autorisé, sous RLS.
   type PieceLiee = { id: string; document_id: string };
-  const [paiements, factures] = await Promise.all([
+  const [paiements, factures, emprunts] = await Promise.all([
     lireParIdentifiants<PieceLiee>([...new Set(fournitures.data?.map(f => f.paiement_id))], paquet =>
       db.from("paiements_factures_fourniture").select("id,document_id").eq("organization_id", orgId).in("id", paquet)),
     lireParIdentifiants<PieceLiee>([...new Set(interventions.data?.map(f => f.facture_id))], paquet =>
       db.from("intervention_factures").select("id,document_id").eq("organization_id", orgId).in("id", paquet)),
+    lireParIdentifiants<PieceLiee>(
+      (sources.data ?? []).flatMap(s => s.echeance_emprunt_id ? [s.echeance_emprunt_id] : []),
+      paquet => db.from("echeances_emprunt").select("id,document_id").eq("organization_id", orgId).in("id", paquet),
+    ),
   ]);
   const paiementDocument = new Map(paiements.data?.map(p => [p.id, p.document_id]));
   const factureDocument = new Map(factures.data?.map(f => [f.id, f.document_id]));
+  const empruntDocument = new Map(emprunts.data?.map(f => [f.id, f.document_id]));
   const references = [
-    ...(avis.data ?? []).map(a => [a.id, a.avis_fiscal_id] as const),
+    ...(sources.data ?? []).flatMap(s => [
+      [s.id, s.avis_fiscal_id] as const, [s.id, s.echeance_emprunt_id ? empruntDocument.get(s.echeance_emprunt_id) : null] as const,
+    ]),
     ...(fournitures.data ?? []).map(f => [f.ecriture_id, paiementDocument.get(f.paiement_id)] as const),
     ...(interventions.data ?? []).map(f => [f.ecriture_id, factureDocument.get(f.facture_id)] as const),
   ];
@@ -74,7 +81,7 @@ export async function lireJustificatifs2044(
     }
     parEcriture.set(ecriture.id, liens);
   }
-  const lectures = [avis, fournitures, interventions, quittances, paiements, factures, documents];
+  const lectures = [sources, fournitures, interventions, quittances, paiements, factures, emprunts, documents];
   return {
     parEcriture,
     erreur: lectures.some(l => l.error),

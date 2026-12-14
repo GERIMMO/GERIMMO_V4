@@ -8,6 +8,7 @@ import { FormulaireCompteArtisan } from "../../inscription/formulaire-compte";
 import { CLASSE_BOUTON_PRINCIPAL, CLASSE_BOUTON_SECONDAIRE, Carte, EnteteSousPage, Erreur, TitreSection } from "../../ui";
 import styles from "../../portail-artisan.module.css";
 import { ReponseInvitationArtisan } from "./reponse";
+import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: "Invitation d’un propriétaire" };
 
@@ -40,7 +41,7 @@ export default async function PageInvitationArtisan(props: PageProps<"/artisan/i
         <EnteteSousPage
           rubrique="personnes"
           titre="Invitation à rejoindre un carnet d’artisans"
-          mention={invitation ? <>Proposée par {invitant ?? "un propriétaire qui utilise Gerimmo"}</> : undefined}
+          mention={invitation ? <>Proposée par {invitant ?? `un propriétaire qui utilise ${MARQUE.nom}`}</> : undefined}
         />
       </div>
 
@@ -55,7 +56,7 @@ export default async function PageInvitationArtisan(props: PageProps<"/artisan/i
           <p className="break-words text-base text-[var(--corps)]">Vous êtes connecté avec {adresseDuCompte}.</p>
           {fiche ? (
             <p className="break-words text-base text-[var(--corps)]">
-              Votre entreprise est déjà inscrite sur Gerimmo avec cette adresse. Pour la rattacher à ce carnet,
+              Votre entreprise est déjà inscrite sur {MARQUE.nom} avec cette adresse. Pour la rattacher à ce carnet,
               demandez à la personne qui vous a invité de vous réinviter à l’adresse {adresseDuCompte}. Le nouveau lien
               s’ouvrira avec ce compte.
             </p>
@@ -83,13 +84,13 @@ export default async function PageInvitationArtisan(props: PageProps<"/artisan/i
           <TitreSection>{invitant ? `Vous êtes dans le carnet d’artisans de ${invitant}` : "Vous êtes dans son carnet d’artisans"}</TitreSection>
           {fiche?.statut_plateforme === "valide" ? (
             <p className="text-base text-[var(--corps)]">
-              Votre inscription est validée par Gerimmo : vous pouvez recevoir ses demandes pour les biens situés dans
+              Votre inscription est validée par {MARQUE.nom} : vous pouvez recevoir ses demandes pour les biens situés dans
               votre zone d’intervention. Vérifiez que vos codes postaux sont à jour.
             </p>
           ) : (
             <p className="text-base text-[var(--corps)]">
               Prochaine étape : déposez vos attestations de responsabilité civile professionnelle et de garantie
-              décennale. Gerimmo vérifie ensuite votre inscription ; personne ne peut vous solliciter avant.
+              décennale. {MARQUE.nom} vérifie ensuite votre inscription ; personne ne peut vous solliciter avant.
             </p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -156,7 +157,7 @@ function EnAttente({ invitation, invitant }: { invitation: InvitationRecue; invi
       <p className="text-base text-[var(--corps)]">
         En acceptant, vous entrez dans le carnet d’artisans de {invitant ?? "ce propriétaire"}. Il verra
         {" "}{VISIBLE_APRES_ACCEPTATION}. Il pourra vous demander des devis pour ses biens situés dans votre zone
-        d’intervention, une fois votre inscription validée par Gerimmo. Refuser ne partage rien.
+        d’intervention, une fois votre inscription validée par {MARQUE.nom}. Refuser ne partage rien.
       </p>
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">Valable jusqu’au {valableJusquAu(invitation.expire_le)} inclus.</p>
       <ReponseInvitationArtisan invitationId={invitation.id} accepter />
@@ -187,7 +188,7 @@ function SansSession({ invitationId }: { invitationId: string }) {
       </Carte>
 
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-        Ensuite : votre entreprise (SIRET, métiers, zone d’intervention), puis votre réponse à l’invitation. Gerimmo
+        Ensuite : votre entreprise (SIRET, métiers, zone d’intervention), puis votre réponse à l’invitation. {MARQUE.nom}
         valide votre inscription avant toute intervention.
       </p>
     </div>

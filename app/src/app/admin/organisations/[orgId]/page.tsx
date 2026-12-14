@@ -15,6 +15,8 @@ import { familleOrganisation, initiales } from "@/lib/clients-supervision";
 import { GesteControle } from "@/components/geste-controle";
 import { controlerOrganisation, reprendreConfirmationClient, renvoyerInvitation } from "@/app/actions/controle-supervision";
 import { baseEspace } from "@/lib/racine-espace";
+import { MARQUE } from "@/lib/marque";
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 export const metadata = { title: "Client" };
 
@@ -245,7 +247,11 @@ export default async function PageAdminOrganisation(
         <dl className="grid gap-4 sm:grid-cols-2">
           {organisation.status === "essai" && organisation.essai_fin && (
             <Info libelle="Abonnement">
-              Essai jusqu&apos;au {formaterDate(organisation.essai_fin)}
+              {/* Lancement gratuit (audit du 10/12, CON-15) : la date reste utile pour l'après-lancement, mais elle ne
+                  ferme rien aujourd'hui (table lancement_gratuit). */}
+              {LANCEMENT_GRATUIT
+                ? `${STATUT_LANCEMENT} : la fin d’essai du ${formaterDate(organisation.essai_fin)} ne ferme rien pendant le lancement`
+                : `Essai jusqu’au ${formaterDate(organisation.essai_fin)}`}
             </Info>
           )}
           {abo && (
@@ -395,7 +401,7 @@ export default async function PageAdminOrganisation(
       <ConsoleSection titre="Accès à l’espace client" description="Suspendre, réactiver ou archiver l’accès, avec confirmation." icone="securite" ton="ambre">
         <p className="mesure-lecture mb-3 text-sm text-[var(--texte-secondaire)]">
           Chaque geste est fait à votre nom et inscrit au journal d’audit de cette organisation. Une
-          organisation suspendue ou archivée garde ses données ; elle se réactive d’ici. Ces actions modifient les accès Gerimmo. Elles ne résilient pas l’abonnement Stripe et n’arrêtent pas ses prélèvements.
+          organisation suspendue ou archivée garde ses données ; elle se réactive d’ici. Ces actions modifient les accès {MARQUE.nom}. Elles ne résilient pas l’abonnement Stripe et n’arrêtent pas ses prélèvements.
         </p>
         <div className="grid gap-2">
           {organisation.status === "essai" && organisation.type === "proprietaire_direct" && (

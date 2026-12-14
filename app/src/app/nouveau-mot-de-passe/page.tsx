@@ -7,8 +7,9 @@ import { MOTIF_CONFIRMATION, MOTIF_INSCRIPTION } from "@/lib/temoin-inscription"
 import { CLE_PROFIL_A_CONFIRMER, informationsAConfirmer } from "@/lib/revalidation-inscription";
 import { autorisationNouveauMotDePasse } from "@/lib/autorisation-nouveau-mot-de-passe";
 import { estPageInvitationLocataire } from "@/lib/invitations-locataire";
+import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: "Nouveau mot de passe — Gerimmo" };
+export const metadata = { title: `Nouveau mot de passe — ${MARQUE.nom}` };
 
 export default async function PageNouveauMotDePasse({ searchParams }: { searchParams: Promise<{ suite?: string; motif?: string }> }) {
   const parametres = await searchParams;

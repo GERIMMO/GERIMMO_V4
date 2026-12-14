@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { dateParis, euros, finEssaiInitial, montantAbonnementUnique } from "../src/lib/tarifs";
 import { datePremierPrelevement } from "../src/lib/stripe-offres";
 import { jourEnLettres } from "../src/lib/delai-retractation";
+import { LANCEMENT_GRATUIT } from "../src/lib/lancement";
 
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 } });
 
@@ -21,6 +22,7 @@ test("le bouton d’inscription est entièrement visible sans défilement", asyn
 });
 
 test("les exemples de premier prélèvement affichent le tarif du code", async ({ page }) => {
+  test.skip(LANCEMENT_GRATUIT, "Lancement gratuit : aucun prix ni simulateur à l’écran (décision du dirigeant du 07/12/2026). Ce parcours revient avec la grille.");
   await page.goto("/tarifs");
   // L'exemple part du jour même depuis l'audit du 01/12/2026 (il était daté en dur du 27/11/2026).
   const maintenant = new Date();
@@ -35,6 +37,7 @@ test("les exemples de premier prélèvement affichent le tarif du code", async (
 });
 
 test("la saisie exacte affiche six quantités aux deux tarifs du code", async ({ page }) => {
+  test.skip(LANCEMENT_GRATUIT, "Lancement gratuit : aucun prix ni simulateur à l’écran (décision du dirigeant du 07/12/2026). Ce parcours revient avec la grille.");
   await page.goto("/tarifs");
   const simulateur = page.getByRole("region", { name: "Simuler mon abonnement" });
   const nombre = simulateur.getByRole("spinbutton", { name: "Nombre exact de biens" });
@@ -51,6 +54,7 @@ test("la saisie exacte affiche six quantités aux deux tarifs du code", async ({
 });
 
 test("la saisie invalide ne laisse pas le prix d’un autre nombre de biens à l’écran", async ({ page }, info) => {
+  test.skip(LANCEMENT_GRATUIT, "Lancement gratuit : aucun prix ni simulateur à l’écran (décision du dirigeant du 07/12/2026). Ce parcours revient avec la grille.");
   await page.goto("/tarifs");
   const simulateur = page.getByRole("region", { name: "Simuler mon abonnement" });
   const nombre = simulateur.getByRole("spinbutton", { name: "Nombre exact de biens" });

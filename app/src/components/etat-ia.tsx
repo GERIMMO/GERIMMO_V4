@@ -17,6 +17,11 @@ export function useEtatIA(): EtatIA {
   return useContext(ContexteEtatIA);
 }
 
+/** Les aides par IA des espaces sont un service pas encore ouvert : l'écran ajoute le badge « Disponible prochainement ». */
+export function useIABientot(): boolean {
+  return useContext(ContexteEtatIA) === "bientot";
+}
+
 /** Vrai seulement quand une fonction assistée peut réellement répondre : sinon, l'écran montre la saisie manuelle. */
 export function useIAUtilisable(): boolean {
   return useContext(ContexteEtatIA) === "active";

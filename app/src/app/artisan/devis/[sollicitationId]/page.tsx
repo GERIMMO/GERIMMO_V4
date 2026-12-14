@@ -42,6 +42,7 @@ import {
 } from "../../ui";
 import { FormulaireAvecReprise } from "./formulaire-avec-reprise";
 import styles from "./devis.module.css";
+import { MARQUE } from "@/lib/marque";
 
 /** Le titre suit l'écran : un formulaire de réponse, ou le récapitulatif d'une demande close. */
 export async function generateMetadata(
@@ -186,8 +187,8 @@ export default async function PageRepondreDevis(
         <Carte>
           <TitreSection>Ma réponse</TitreSection>
           {preparation?.statut === "envoye" && <div className={styles.constat}>
-            <p className="font-semibold">Devis enregistré dans les deux espaces Gerimmo</p>
-            {preparation.email_statut === "envoye" ? <p className={`mt-1 text-sm ${styles.etatOk}`}>L’avis de disponibilité a été pris en charge. Le demandeur peut consulter le PDF dans son dossier.</p> : <><p className={`mt-1 text-sm ${styles.etatAttention}`}>Le devis est disponible sur Gerimmo, mais l’envoi de l’avis reste à confirmer.</p><RenvoyerEmail id={sollicitationId} revision={preparation.revision}/></>}
+            <p className="font-semibold">Devis enregistré dans les deux espaces {MARQUE.nom}</p>
+            {preparation.email_statut === "envoye" ? <p className={`mt-1 text-sm ${styles.etatOk}`}>L’avis de disponibilité a été pris en charge. Le demandeur peut consulter le PDF dans son dossier.</p> : <><p className={`mt-1 text-sm ${styles.etatAttention}`}>Le devis est disponible sur {MARQUE.nom}, mais l’envoi de l’avis reste à confirmer.</p><RenvoyerEmail id={sollicitationId} revision={preparation.revision}/></>}
           </div>}
           {/* D18 (livraison 1) : le client a refusé ce devis ; son motif est transmis tel quel, il n'y a rien d'autre à faire. */}
           {demande.statut === "refusee" && (
@@ -215,7 +216,7 @@ export default async function PageRepondreDevis(
               rel="noreferrer"
               className="mt-3 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
             >
-              Ouvrir mon devis PDF Gerimmo
+              Ouvrir mon devis PDF {MARQUE.nom}
             </a>
           ) : (
             <p className={`mt-3 ${CLASSE_AIDE}`}>

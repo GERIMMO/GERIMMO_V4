@@ -193,6 +193,8 @@ describe("Envoi groupé : document et destinataire confirmés avant toute émiss
     vi.stubGlobal("fetch", fetchFictif);
     const journal = new Map<string, { etat: string; id?: string }>();
     const rpc = vi.fn(async (nom: string, p: Record<string, string>) => {
+      // Thira, phase 3 : l'espace reste sous son plafond d'e-mails du jour (le plafond est prouvé à part).
+      if (nom === "reserver_envoi_courriel") return { data: "ok", error: null };
       if (nom === "prendre_courriel") {
         const precedent = journal.get(p.p_id);
         if (precedent && precedent.etat !== "en_attente") return { data: precedent, error: null };

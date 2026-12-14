@@ -11,7 +11,7 @@ import { ArretSupervision } from "./controle-effets";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { envoyerEmail } from "./email";
-import { adresseDuSite } from "./site";
+import { adresseDuSite, ORIGINE_DEFINITIVE_SITE } from "./site";
 import { formaterDateHeureLongueParis } from "./heure-paris";
 import { messageFacebookDiffuse, textePrepareFacebook } from "./apercu-post-facebook";
 
@@ -64,7 +64,7 @@ export async function alerterSuperviseurDuPost(db: SupabaseClient, post: ApercuP
   try {
     const { data: email, error } = await db.rpc("email_superviseur_permanent");
     if (error || typeof email !== "string" || !email) return { envoye: false, motif: "Adresse du superviseur introuvable." };
-    const site = adresseDuSite() ?? "https://www.gerimmo.app";
+    const site = adresseDuSite() ?? ORIGINE_DEFINITIVE_SITE;
     const lien = `${site}/admin/marketing#veto`;
     await avantEffet?.();
     const res = await envoyerEmail({ circuit:"lib/alerte-veto-marketing",

@@ -118,20 +118,20 @@ describe("les deux gardes de l'application", () => {
   });
 });
 
-describe("assistant « Demander à Gerimmo »", () => {
+describe("assistant « Demander à Thira »", () => {
   const aides = [{ href: "/espace/o/faq", libelle: "Aide et questions fréquentes" }, { href: "/espace/o/regles", libelle: "Les règles à connaître" }];
   const assistant = (etat: EtatIA, avecAides = true) => sous(etat, createElement(AssistantPrive, { orgId: "o", compteId: "c", aides: avecAides ? aides : undefined }));
 
   it("IA activée : l'assistant est proposé et nomme le destinataire des messages", () => {
     const html = assistant("active");
-    expect(html).toContain("Demander à Gerimmo");
-    expect(html).toContain("transmis à OpenAI, le prestataire d’IA de Gerimmo, établi aux États-Unis");
+    expect(html).toContain("Demander à Thira");
+    expect(html).toContain("transmis à OpenAI, le prestataire d’IA de Thira, établi aux États-Unis");
     expect(html).not.toContain("data-assistant-remplace");
   });
 
   it.each(["desactivee", "non_connectee"] as const)("IA %s : l'aide écrite prend sa place, sans formulaire ni bouton d'envoi", (etat) => {
     const html = assistant(etat);
-    expect(html).not.toContain("Demander à Gerimmo");
+    expect(html).not.toContain("Demander à Thira");
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("OpenAI");
     expect(html).toContain("data-assistant-remplace");
@@ -149,7 +149,7 @@ describe("lecture assistée d'un document", () => {
   it("IA activée : le bouton est proposé et dit où part le fichier avant le clic", () => {
     const facture = lecture("active");
     expect(facture).toContain("Préremplir depuis la facture");
-    expect(facture).toContain("transmis à OpenAI, le prestataire d’IA de Gerimmo, établi aux États-Unis");
+    expect(facture).toContain("transmis à OpenAI, le prestataire d’IA de Thira, établi aux États-Unis");
     expect(lecture("active", "11111111-1111-4111-8111-111111111111")).toContain("Lire l’index sur ma photo");
   });
 
@@ -230,7 +230,7 @@ describe("console : atelier, limite quotidienne, brouillon vierge", () => {
     const coupe = atelier("desactivee");
     expect(coupe).toContain("data-atelier-ia-desactivee");
     expect(coupe).not.toContain("<textarea");
-    expect(coupe).toContain("Suivre les corrections dans Gerimmo");
+    expect(coupe).toContain("Suivre les corrections dans Thira");
   });
 
   it("limite quotidienne : rappelle que l'IA désactivée prime, seulement quand c'est le cas", () => {

@@ -56,8 +56,8 @@ test("restitution du dépôt : durées de vie dites indicatives, pas de décompt
     await expect(modale).toBeVisible();
     const fige = modale.locator("[data-decompte-fige]");
     await expect(fige).toContainText("Une fois finalisé, le décompte est figé");
-    await expect(fige).toContainText("Gerimmo ne produit pas de décompte rectificatif");
-    await expect(fige).toContainText("Une correction ultérieure se ferait par un écrit au locataire, hors de Gerimmo.");
+    await expect(fige).toContainText("Thira ne produit pas de décompte rectificatif");
+    await expect(fige).toContainText("Une correction ultérieure se ferait par un écrit au locataire, hors de Thira.");
     await expect(modale).not.toContainText("passera par un décompte rectificatif");
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await modale.screenshot({ path: info.outputPath("restitution-confirmation.png") });

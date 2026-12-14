@@ -292,7 +292,7 @@ describe.skipIf(!url)("Garde-fous de l'audit des gestes (20261130140000)", () =>
     // Programmation sous la session du superviseur (sur la demande déposée par le compte) : la fonction enregistre le
     // premier bilan, tracé « fermeture_programmee ».
     const demande = await un(
-      "insert into public.retours_utilisateurs(auteur_id,cle_envoi,nature,titre,description) values($1,gen_random_uuid(),'question','Données personnelles — Fermer mon compte','Je souhaite fermer mon compte Gerimmo.') returning id", [titulaire]);
+      "insert into public.retours_utilisateurs(auteur_id,cle_envoi,nature,titre,description) values($1,gen_random_uuid(),'question','Données personnelles — Fermer mon compte','Je souhaite fermer mon compte Thira.') returning id", [titulaire]);
     await as(superviseur);
     const fermeture = String((await lignes<{ id: string }>("select (public.programmer_fermeture_compte($1,'super_admin',null,$2))->>'id' as id", [titulaire, demande]))[0].id);
     await admin();

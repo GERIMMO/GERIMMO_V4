@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { eur, formaterDate } from "@/lib/ged";
 import { RENVOI_SANS_TRAVAUX_PREMIERE_LOCATION, RENVOI_TRAVAUX_PREMIERE_LOCATION, travauxBailEtabli } from "@/lib/travaux-dernier-contrat";
+import { MARQUE } from "@/lib/marque";
 
 // Valeurs actuelles du bail — la page les lit dans son select `baux` et les
 // passe telles quelles.
@@ -241,7 +242,7 @@ export function FormulaireComplementsBail({
             defaultValue={d("duree_reduite_evenement", defauts.duree_reduite_evenement)}
           />
           <p id="comp-duree-reduite-aide" className="text-xs text-muted-foreground">
-            Gerimmo ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.
+            {MARQUE.nom} ne sait pas encore préparer un bail à durée réduite : si ce champ est rempli, le contrat n’est pas produit.
           </p>
         </div>}
         <div hidden={etape !== "tous" && etape !== "travaux"} data-complement="travaux" className="space-y-1.5 sm:col-span-2">

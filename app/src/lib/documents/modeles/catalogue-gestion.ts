@@ -16,6 +16,7 @@ import { aujourdhuiParis } from "@/lib/ged";
 import { erreurDuChamp, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { identifiantsDesEcritures, lectureTronquee, lireParIdentifiants, messageDocumentLectureTronquee } from "@/lib/lectures-fiscales";
 import { lireCadreFiscal } from "@/lib/lecture-profils-fiscaux";
+import { MARQUE } from "../../marque";
 
 export const CODES_COMPLEMENTS_GESTION = ["regularisation_charges", "decompte_charges", "consultation_charges", "restitution_cles", "ordre_intervention", "comparatif_devis", "compte_rendu_intervention", "recap_incident", "cloture_mensuelle", "ecriture_rectificative", "recap_fiscal_nu", "recap_fiscal_meuble", "avenant_mandat", "avenant_perimetre", "rapport_gestion", "bordereau_versement", "resiliation_mandat", "recap_fiscal_agence"] as const;
 
@@ -621,7 +622,7 @@ export async function assemblerComplementGestion(code: typeof CODES_COMPLEMENTS_
           <p>Relevé annuel du mandat, à rapprocher des pièces et à transmettre au comptable. Les transferts de fonds et dépôts ne constituent pas automatiquement des recettes fiscales. Ce relevé ne calcule pas un revenu imposable.</p>`;
       } else if (code === "resiliation_mandat") {
         contenu += `${section("Résiliation proposée")}<p>Date d’effet : ${f.date(options.date_effet||null,"date d’effet de la résiliation")} ; motif : ${champ("motif","motif et fondement de la résiliation")}${pointFinal(options.motif)}</p><p>Remise des fonds, pièces et dossiers : ${champ("remise","modalités de remise du dossier et du solde")}${pointFinal(options.remise)}</p>
-          <p>Le préavis prévu au mandat est de ${f.champ(texte(mandat.preavis_mois),"durée du préavis")} mois. La génération ne résilie pas le mandat dans Gerimmo ; la date convenue doit être enregistrée après notification.</p>`; signatures = true; dateALaSignature = true;
+          <p>Le préavis prévu au mandat est de ${f.champ(texte(mandat.preavis_mois),"durée du préavis")} mois. La génération ne résilie pas le mandat dans ${MARQUE.nom} ; la date convenue doit être enregistrée après notification.</p>`; signatures = true; dateALaSignature = true;
       } else {
         contenu += `${section(code === "avenant_perimetre" ? "Périmètre convenu" : "Conditions convenues")}<p>Date d’effet : ${f.date(options.date_effet||null,"date d’effet de l’avenant")}.</p><p>${champ("modifications",code === "avenant_perimetre" ? "lots ajoutés ou retirés et conditions applicables" : "clauses modifiées et nouvelles conditions convenues")}${pointFinal(options.modifications)}</p><p>Les autres stipulations du mandat restent inchangées. Les modifications doivent être enregistrées dans le dossier après signature ; ce document ne les applique pas automatiquement.</p>`; signatures = true; dateALaSignature = true;
       }

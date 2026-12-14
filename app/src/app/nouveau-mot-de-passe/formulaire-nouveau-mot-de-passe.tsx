@@ -15,6 +15,7 @@ import Link from "next/link";
 import { LONGUEUR_MAX } from "@/lib/limites-saisie";
 import { estBailleurSociete, QUALITES_BAILLEUR } from "@/lib/qualite-bailleur";
 import { CHAMP_DOCUMENT_AFFICHE, caseConditions, documentAffiche } from "@/lib/conditions-acceptation";
+import { MARQUE } from "@/lib/marque";
 
 const CHAMPS_TEXTE_PROFIL = [
   ["prenom", "Prénom"],
@@ -105,7 +106,7 @@ export function FormulaireNouveauMotDePasse({ suite = "/espaces", profilAConfirm
               <legend className="px-1 font-medium">Vérifiez vos informations</legend>
               <p className="text-sm text-muted-foreground">{espaceAffiche === "proprietaire_direct" ? "Vérifiez votre nom et l’usage de votre compte, puis choisissez votre mot de passe." : "Ces informations ont été saisies avant la confirmation de votre adresse. Corrigez-les et confirmez votre choix pour terminer l’inscription."}</p>
               <label className="block space-y-1 text-sm">
-                <span>Vous utilisez Gerimmo pour</span>
+                <span>Vous utilisez {MARQUE.nom} pour</span>
                 <select key={`espace-${espace}`} name="espace" required defaultValue={espace} onChange={(e) => setChoix({ pour: etat, espace: e.target.value })} {...marque("espace")} className="w-full rounded-md border bg-background px-3 py-2">
                   <option value="proprietaire_direct">Gérer mes propres biens</option>
                   <option value="artisan">Mon activité d’artisan</option>

@@ -1,23 +1,52 @@
-// L'ADRESSE PUBLIQUE DU PRODUIT — une seule source, partout.
-//
-// POURQUOI CE FICHIER EXISTE (12/09). `gerimmo.app` était écrit EN DUR à trois
-// endroits : l'expéditeur des e-mails, le pied de page de tous les PDF générés,
-// et le lien de secours de la relance de paiement. Tant que le domaine n'était
-// pas branché, le produit IMPRIMAIT donc une adresse morte sur des baux, des
-// quittances et des rapports de gestion — des documents contractuels qui
-// partent chez des locataires et des propriétaires.
-//
-// Le domaine est acquis depuis le 12/09 ; la constante reste néanmoins une
-// mauvaise idée. Une adresse de déploiement change (sous-domaine, préproduction,
-// changement de marque), et trois constantes changent alors à trois rythmes
-// différents. Elles lisent désormais toutes la même variable.
-//
-// L'ORDRE DE PRÉFÉRENCE. `NEXT_PUBLIC_SITE_URL` d'abord : c'est la seule valeur
-// que quelqu'un a choisie. À défaut, l'adresse que Vercel se donne à lui-même,
-// qui est juste mais laide. À défaut encore, `null` — et l'appelant décide s'il
-// vaut mieux un lien mort ou pas de lien du tout. (Il vaut mieux pas de lien.)
+import { MARQUE } from "./marque";
 
-/** L'adresse complète, sans barre oblique finale. `null` si rien n'est posé. */
+// Adresse choisie pour la bascule et ancienne adresse, admise pendant la transition.
+// La copie pour les scripts Node est contrôlée par tests/adresse-du-site.test.ts.
+export const ORIGINE_PRODUCTION_HISTORIQUE = "https://www.gerimmo.app";
+export const ORIGINE_DEFINITIVE_SITE = `https://www.${MARQUE.domaine}`;
+export const ORIGINES_PRODUCTION_ADMISES = [ORIGINE_PRODUCTION_HISTORIQUE, ORIGINE_DEFINITIVE_SITE] as const;
+
+/** Garde de production : une origine complète, telle que configurée, sans normalisation. */
+export function estOrigineProductionAdmise(origine?: string | null): boolean {
+  return ORIGINES_PRODUCTION_ADMISES.some(admise => admise === origine);
+}
+
+/** Les hôtes de l'ancienne adresse : avec et sans « www ». */
+const HOTES_HISTORIQUES: ReadonlySet<string> = new Set([
+  new URL(ORIGINE_PRODUCTION_HISTORIQUE).hostname,
+  new URL(ORIGINE_PRODUCTION_HISTORIQUE).hostname.replace(/^www\./, ""),
+]);
+
+/**
+ * La bascule vers l'adresse définitive (décision du dirigeant, 08/12/2026 : « Bascule les deux »).
+ *
+ * Une PAGE demandée sur l'ancienne adresse (avec ou sans « www ») est renvoyée vers l'adresse définitive,
+ * chemin et paramètres conservés : les liens déjà envoyés par e-mail ou mis en favori continuent de mener au bon
+ * écran. Seulement quand le déploiement est configuré sur l'adresse définitive : avant la bascule, ou après un retour
+ * arrière de la configuration, rien n'est renvoyé.
+ *
+ * Restent servis sur l'ancienne adresse, sans renvoi :
+ *  - les appels de serveurs (/api) : webhooks de Stripe, Zoho Sign et Resend, contrôle de santé de la publication.
+ *    Un prestataire ne suit pas un renvoi ; un webhook renvoyé serait perdu ;
+ *  - les envois (POST et autres) : une action lancée depuis une page déjà ouverte ne doit pas être perdue.
+ * Renvoi temporaire (307), le temps de vérifier la bascule ; il ne reste pas dans la mémoire des navigateurs.
+ */
+export function renvoiVersAdresseDefinitive(
+  requete: { hote: string | null; methode: string; chemin: string; recherche: string },
+  configuree: string | null = adresseDuSite(),
+): string | null {
+  if (configuree !== ORIGINE_DEFINITIVE_SITE) return null;
+  const hote = requete.hote?.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  if (!hote || !HOTES_HISTORIQUES.has(hote)) return null;
+  if (requete.methode !== "GET" && requete.methode !== "HEAD") return null;
+  if (requete.chemin === "/api" || requete.chemin.startsWith("/api/")) return null;
+  return `${ORIGINE_DEFINITIVE_SITE}${requete.chemin}${requete.recherche}`;
+}
+
+/**
+ * L'adresse complète, sans barre oblique finale, suit la configuration du déploiement
+ * puis son adresse Vercel. Renvoie `null` si aucune adresse n'est configurée.
+ */
 export function adresseDuSite(): string | null {
   const explicite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicite) return explicite.replace(/\/+$/, "");
@@ -29,13 +58,13 @@ export function adresseDuSite(): string | null {
  * Le domaine seul, tel qu'on l'IMPRIME — sans protocole ni chemin.
  *
  * Le pied de page d'un bail n'est pas cliquable : « https:// » y est du bruit,
- * et « gerimmo.app » se recopie dans un navigateur. À défaut de configuration,
- * on rend la marque plutôt que rien : un document sans adresse du tout ne dit
+ * et le domaine se recopie dans un navigateur. À défaut de configuration,
+ * on rend le domaine définitif plutôt que rien : un document sans adresse du tout ne dit
  * plus d'où il vient.
  */
 export function domaineDuSite(): string {
   const adresse = adresseDuSite();
-  if (!adresse) return "gerimmo.app";
+  if (!adresse) return new URL(ORIGINE_DEFINITIVE_SITE).host;
   try {
     return new URL(adresse).host;
   } catch {

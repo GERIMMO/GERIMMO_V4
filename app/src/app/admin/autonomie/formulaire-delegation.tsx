@@ -3,6 +3,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { actualiserDossiers, actualiserCorrection, creerDelegation, revoquerDelegation, deciderAmelioration, type EtatAutonomie } from "@/app/actions/autonomie";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
+import { MARQUE } from "@/lib/marque";
 function Retour({etat}:{etat:EtatAutonomie}) { return <>{etat.erreur && <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}{etat.succes && <p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>}</>; }
 export function FormulaireDelegation() {
   const [etat, action] = useActionState<EtatAutonomie, FormData>(creerDelegation, {});
@@ -10,7 +11,7 @@ export function FormulaireDelegation() {
     <label className="block text-sm">Adresse du remplaçant<Input name="email" type="email" required autoComplete="email" className="mt-1" /></label>
     <label className="block text-sm">Durée en jours<Input name="jours" type="number" min={1} max={90} defaultValue={7} required className="mt-1" /></label>
     <label className="block text-sm">Motif<Input name="motif" required minLength={5} maxLength={500} className="mt-1" /></label>
-    <p className="text-xs text-muted-foreground">Le relais peut consulter les priorités de Gerimmo. Les accès aux données des clients et les décisions financières restent soumis à leurs droits habituels.</p>
+    <p className="text-xs text-muted-foreground">Le relais peut consulter les priorités de {MARQUE.nom}. Les accès aux données des clients et les décisions financières restent soumis à leurs droits habituels.</p>
     <Retour etat={etat} /><BoutonEnvoi enCoursTexte="Enregistrement…">Ouvrir le relais de suivi</BoutonEnvoi>
   </form>;
 }

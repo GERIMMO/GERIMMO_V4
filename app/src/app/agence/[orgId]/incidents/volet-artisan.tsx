@@ -12,6 +12,7 @@ import { descriptionDevisLisible, libelleQuantite, libelleTauxTva, type LigneDev
 import Link from "next/link";
 import { signatureEnEssai } from "@/lib/signature-essai";
 import { SignatureDevisClient } from "@/components/signature-devis-client";
+import { servicePayantOuvert } from "@/lib/services-payants-serveur";
 import { createClient } from "@/lib/supabase/server";
 import { aujourdhuiParis, eur, formaterDate, formaterDateHeure } from "@/lib/ged";
 import { formaterTelephone } from "@/app/artisan/libelles";
@@ -65,6 +66,7 @@ import {
 } from "./formulaires-artisan";
 import { baseEspace } from "@/lib/racine-espace";
 import { REFERENCES_VERIFIEES_LE, reperesDuMetier } from "@/lib/references-prix-travaux";
+import { MARQUE } from "@/lib/marque";
 
 // LE VOLET ARTISAN DE LA FICHE D'INCIDENT — missionner, comparer, suivre.
 //
@@ -120,7 +122,7 @@ function GarantieAnnoncee({ texte }: { texte?: string | null }) {
       <span>Garantie annoncée par l’artisan</span>
       <span>
         {garantie}
-        <small className="block text-muted-foreground">Engagement de l’artisan, pas de Gerimmo.</small>
+        <small className="block text-muted-foreground">Engagement de l’artisan, pas de {MARQUE.nom}.</small>
       </span>
     </div>
   );
@@ -146,7 +148,7 @@ function ReperePrix({ metier }: { metier: string }) {
       </ul>
       <p className="mt-2 text-xs text-muted-foreground">
         Ordre de grandeur relevé le {formaterDate(REFERENCES_VERIFIEES_LE)}, hors déplacement, fournitures et
-        majorations. Ce n’est ni un tarif, ni un prix maximum, ni un engagement de Gerimmo ou de l’artisan : seul le
+        majorations. Ce n’est ni un tarif, ni un prix maximum, ni un engagement de {MARQUE.nom} ou de l’artisan : seul le
         devis de l’artisan fixe le prix.
       </p>
     </aside>
@@ -304,6 +306,7 @@ export async function VoletArtisan({
   categorie,
   imputation,
   lotId,
+  sansLocataire = false,
   estProprietaire = false,
 }: {
   orgId: string;
@@ -312,6 +315,8 @@ export async function VoletArtisan({
   categorie: string;
   imputation: string | null;
   lotId: string | null;
+  /** Audit du 10/12 (INC-03) : aucun bail rattaché à l'incident, donc aucun locataire pour retenir un créneau. */
+  sansLocataire?: boolean;
   estProprietaire?: boolean;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
@@ -335,6 +340,8 @@ export async function VoletArtisan({
   }
 
   const supabase = await createClient();
+  // Mission Thira, phase 2 : la signature électronique d'un devis est un service payant que le superviseur ouvre.
+  const signatureOuverte = await servicePayantOuvert(supabase, "signature_electronique");
   const aujourdhui = aujourdhuiParis();
   // P2-04 : l'instant du rendu, pour ne proposer « rendez-vous manqué » qu'une fois l'heure du rendez-vous passée.
   const maintenant = new Date().getTime();
@@ -595,7 +602,9 @@ export async function VoletArtisan({
   const actionDevis = prochaineActionIncident(etat, { statut: mission?.statut, devis: devisAExaminer.length ? "recu" : undefined },
     "Vous", demandesOuvertes.map(s => s.statut));
   const prochainsCreneaux = creneauxEnAttente.filter(c => new Date(c.debut).getTime() > maintenant);
-  const consigne = mission ? consigneMission(mission, prochainsCreneaux, !lotId, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
+  // Seul le locataire d'un bail rattaché à l'incident peut retenir un créneau (choisir_creneau).
+  const choixLocataire = Boolean(lotId) && !sansLocataire;
+  const consigne = mission ? consigneMission(mission, prochainsCreneaux, !choixLocataire, Boolean(erreurCreneaux || erreurComptesRendus)) : null;
   const missionProposee = mission?.statut === "proposee" || mission?.statut === "confiee";
   const attendReponseArtisan = Boolean(consigne?.attente && mission && (
     missionProposee || (lotId && !mission.debut_prevu && mission.statut !== "en_cours" && prochainsCreneaux[0]?.propose_par === "locataire")
@@ -624,7 +633,7 @@ export async function VoletArtisan({
         {mission && consigne && !["terminee", "annulee", "refusee"].includes(mission.statut) && <PrioriteIncident id="mission" action={{
           titre: consigne.liens?.[0]?.titre ?? (attendReponseArtisan ? "Voir le suivi" : consigne.titre),
           cible: consigne.liens?.[0]?.cible ?? `mission-${mission.id}`,
-          responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" && lotId ? "Locataire" : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants",
+          responsable: mission.debut_prevu ? nom(mission.artisan_id) : prochainsCreneaux[0]?.propose_par === "artisan" ? (choixLocataire ? "Locataire" : "Vous") : prochainsCreneaux[0]?.propose_par === "locataire" ? nom(mission.artisan_id) : consigne.attente ? nom(mission.artisan_id) : "Vous et les participants",
           priorite: 30,
           etat: mission.statut === "en_cours" ? "Intervention en cours" : missionProposee ? "Artisan sollicité" : mission.debut_prevu ? "Rendez-vous prévu" : "Rendez-vous à organiser",
           echeance: mission.debut_prevu ? `Prévu le ${formaterDateHeure(mission.debut_prevu)}` : undefined,
@@ -1018,6 +1027,7 @@ export async function VoletArtisan({
           estProprietaire={estProprietaire}
           absentsJusquAu={absentsJusquAu}
           imputation={imputation}
+          signatureOuverte={signatureOuverte}
         />
         </div></RubriqueIncident>
       )}
@@ -1088,12 +1098,15 @@ export function ConsultationOuverte({
   estProprietaire = false,
   absentsJusquAu = AUCUN_ABSENT,
   imputation = null,
+  signatureOuverte = false,
 }: {
   orgId: string;
   /** « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27). */
   base?: string;
   /** Qui paie l'intervention : redit dans la fenêtre « Retenir le devis » (audit des écrans du 05/12, P-42). */
   imputation?: string | null;
+  /** Mission Thira, phase 2 : le superviseur a ouvert la signature électronique (sinon : « Retenir ce devis », sans signature). */
+  signatureOuverte?: boolean;
   consultation: Consultation;
   sollicitations: Sollicitation[];
   devis: Devis[];
@@ -1137,7 +1150,8 @@ export function ConsultationOuverte({
     <Card className={estProprietaire ? "incident-carte-intervention" : undefined}>
       <CardHeader>
         <div className="entete-carte !mb-0">
-          <CardTitle className="text-base">{estProprietaire ? "Artisans et devis" : "Mise en concurrence"}</CardTitle>
+          {/* Audit du 10/12 (ECR-07) : « Mise en concurrence » contredisait l'encadré « Devis unique assumé ». */}
+          <CardTitle className="text-base">{estProprietaire ? "Artisans et devis" : consultation.devis_unique_assume ? "Consultation des artisans" : "Mise en concurrence"}</CardTitle>
           {/* 24/09 : « 1 artisan sur 2 » se lisait comme une fraction ; le
               « 2 » est le plafond de sollicitations en parallèle (RM-9.1.1). */}
           <span className="mono-discret">
@@ -1282,7 +1296,7 @@ export function ConsultationOuverte({
                       </p>
                     )}
                     <div className="space-y-2">
-                      {estProprietaire && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>}
+                      {estProprietaire && signatureOuverte && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>}
                       <div className="flex flex-wrap items-start gap-2">
                         {/* D18 (livraison 2) : demander une révision, trois versions au plus. */}
                         {(d.version ?? 1) < VERSIONS_DEVIS_MAX ? (

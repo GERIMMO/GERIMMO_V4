@@ -1,5 +1,6 @@
 import { dateParis, euros, formuleParCode, parPeriode } from "@/lib/tarifs";
 import { formaterDateParis } from "@/lib/heure-paris";
+import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 /** Présentation de données déjà lues. Aucun état contractuel ni montant n'est modifié. */
 export type SituationAbonnement = {
@@ -7,16 +8,18 @@ export type SituationAbonnement = {
   formule: string | null; periodicite: string | null; montant_periode_cents: number | null;
   periode_fin: string | null; annulation_demandee: boolean; paiement_en_defaut_depuis: string | null;
 };
-export function presentationAbonnement(a: SituationAbonnement, aujourdHui: string) {
+// Pendant le lancement gratuit (audit du 10/12, ECR-02) : un espace en essai sans souscription lit « Lancement gratuit »,
+// sans « Fin de l'essai » — elle ne ferme rien tant que le lancement dure. Une souscription Stripe garde son état.
+export function presentationAbonnement(a: SituationAbonnement, aujourdHui: string, lancement: boolean = LANCEMENT_GRATUIT) {
   const etats: Record<string, string> = { active: "Abonnement actif", trialing: "Essai avec souscription", past_due: "Paiement en retard", unpaid: "Impayé", incomplete: "Paiement en attente", incomplete_expired: "Souscription expirée", canceled: "Abonnement résilié", paused: "Abonnement en pause" };
   const essaiGratuit = !a.stripe_statut && a.status === "essai";
   const essaiTermine = essaiGratuit && !!a.essai_fin && a.essai_fin.slice(0, 10) < aujourdHui;
   const termine = ["canceled", "incomplete_expired"].includes(a.stripe_statut ?? "");
   const finProgrammee = a.annulation_demandee && ["active", "trialing", "past_due", "unpaid", "paused", "incomplete"].includes(a.stripe_statut ?? "");
-  const date = essaiGratuit || a.stripe_statut === "trialing" ? a.essai_fin ?? a.periode_fin : a.periode_fin;
+  const date = essaiGratuit && lancement ? null : essaiGratuit || a.stripe_statut === "trialing" ? a.essai_fin ?? a.periode_fin : a.periode_fin;
   const montant = a.montant_periode_cents !== null && Number.isSafeInteger(a.montant_periode_cents) && a.montant_periode_cents >= 0 ? euros(a.montant_periode_cents) : null;
   return {
-    statut: a.stripe_statut ? etats[a.stripe_statut] ?? "État à vérifier" : essaiGratuit ? essaiTermine ? "Essai terminé" : "Essai gratuit" : "Sans souscription payante",
+    statut: a.stripe_statut ? etats[a.stripe_statut] ?? "État à vérifier" : essaiGratuit ? lancement ? STATUT_LANCEMENT : essaiTermine ? "Essai terminé" : "Essai gratuit" : "Sans souscription payante",
     formule: a.formule ? formuleParCode(a.formule)?.nom ?? "Formule à vérifier" : null,
     montant, periode: a.periodicite === "mensuel" || a.periodicite === "annuel" ? parPeriode(a.periodicite) : null,
     date: date ? formaterDateParis(date) : null,

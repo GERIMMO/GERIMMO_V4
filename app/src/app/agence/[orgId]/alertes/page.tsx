@@ -149,6 +149,11 @@ export default async function PageAlertes(
     .filter((a): a is Extract<ActionDuJour, { source: "rapport" }> => a.source === "rapport")
     .map((a) => ({ ...a, action: <LienGeste href={a.href}>{traverseeLectureSeule ? "Consulter" : "Valider"}</LienGeste> }));
   const actionsAuDessus = surLesBaux.length + rapports.length;
+  // Audit visuel du 15/12 : chez l'agence, ces rangs passent sous les filtres
+  // de la liste, qui les comptent avec les alertes — le chiffre de l'en-tête,
+  // de la pastille du menu et des filtres est le même. Sans liste lisible, ils
+  // restent ici.
+  const groupesDansLaListe = !estProprietaire && !erreurOuvertes;
   // Audit 27/09 : « 1 critique — à faire en premier » au-dessus d'une
   // pastille « Critiques 0 » — le critique était un blocage de bail, que les
   // pastilles ne comptent pas. La phrase dit où il se trouve.
@@ -163,6 +168,10 @@ export default async function PageAlertes(
         ? " : sur les baux, en haut de la liste"
         : "";
   const alertesATraiter = Math.max(0, totalDemandes - actionsAuDessus - bauxAvecLoyer.size);
+  // Le détail du compte du propriétaire, quand il partage le chiffre de l'en-tête (vide sinon).
+  const detailCompte = compte && !compteIllisible && compte.total > 0 ? detaillerCompteTaches(compte) : "";
+  // « Autres tâches » suppose une liste avant elle : les loyers à confirmer ou les locations.
+  const listeAvantAutres = (verifications?.rappels.dus.length ?? 0) > 0 || actionsAuDessus > 0;
 
   // PAR QUOI COMMENCER — la phrase du bandeau (gabarit du 12/09). L'écran
   // ouvrait sur le mot « Alertes » et un compteur en mono de 11 px : il disait
@@ -227,9 +236,7 @@ export default async function PageAlertes(
         </div>
         {/* Sans rien à traiter, la phrase se tait (24/09) : « rien à
             traiter » est déjà la mention, et la carte vide dit le reste. */}
-        {compte && !compteIllisible && compte.total > 0 && (
-          <p className="text-sm text-muted-foreground">{detaillerCompteTaches(compte)}.</p>
-        )}
+        {detailCompte && <p className="text-sm text-muted-foreground">{detailCompte}.</p>}
         {(compteIllisible || (estProprietaire ? totalCritiques > 0 : totalDemandes > 0) || nbAutres > 0) && (
           <p className="text-sm text-muted-foreground">
             {estProprietaire && !compteIllisible ? totalCritiques > 0 ? `${totalCritiques} action${totalCritiques > 1 ? "s" : ""} prioritaire${totalCritiques > 1 ? "s" : ""}.` : "" : parQuoi}
@@ -265,7 +272,7 @@ export default async function PageAlertes(
               additionnait les baux bloqués et les rapports à valider, que
               seul l'accueil montrait. Les mêmes rangs, le même composant,
               au-dessus de la table — ouverts : on vient ici pour tout voir. */}
-          {actionsAuDessus > 0 && (
+          {actionsAuDessus > 0 && !groupesDansLaListe && (
             <div className="colonne-liste">
               <GroupeActions
                 titre={estProprietaire ? "Locations" : "À débloquer sur les baux"}
@@ -294,8 +301,8 @@ export default async function PageAlertes(
           )}
 
           {lectureAutres && (autres.length > 0 || lectureAutres.indisponible) && <CarteTachesProprietaire
-            titre="Autres tâches" taches={autres} base={base} indisponible={lectureAutres.indisponible}
-            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} />}
+            titre={listeAvantAutres ? "Autres tâches" : "Tâches à traiter"} taches={autres} base={base} indisponible={lectureAutres.indisponible}
+            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} compteur={false} />}
 
           {/* Une lecture en échec ne se déguise pas en « aucune alerte » :
               l'écran vide et l'écran illisible ne disent pas la même chose. */}
@@ -316,6 +323,10 @@ export default async function PageAlertes(
               ouvrirAlerteId={traiterId}
               actionsAuDessus={actionsAuDessus + bauxAvecLoyer.size + autres.length}
               listeIncomplete={listeIncomplete}
+              groupes={groupesDansLaListe ? [
+                { titre: "À débloquer sur les baux", actions: surLesBaux },
+                { titre: "Rapports de gestion à valider", actions: rapports },
+              ] : undefined}
             />
           )}
 

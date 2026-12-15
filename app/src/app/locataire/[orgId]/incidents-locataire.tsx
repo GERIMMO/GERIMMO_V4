@@ -199,7 +199,7 @@ function CarteIncident({
         <h2 className="titre-carte text-base font-medium">{titreIncident(incident.categorie)}</h2>
         <span className={pastille}>{textePastille}</span>
       </div>
-      <BandeauProchaineAction action={action} />
+      <BandeauProchaineAction action={action} lecteur="Locataire" />
       {incident.description && (
         incident.description.length > 180 ? (
           <details className="rounded-xl bg-muted/40 p-3 text-sm">

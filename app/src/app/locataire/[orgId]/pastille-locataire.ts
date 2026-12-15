@@ -48,3 +48,7 @@ export const BOUTON_URGENCE =
 export function tagLocataire(classePuce: string | undefined): string {
   return EQUIVALENCES[classePuce ?? ""] ?? "loc-tag bleu";
 }
+
+// Audit visuel du 15/12/2026 (L2) : l'accueil disait « Partiellement réglé » en rouge, « Mes paiements » « Paiement
+// partiel » en ambre, pour le même mois. Un seul mot, et la couleur de la table partagée (COULEURS_STATUT_APPEL_LOYER).
+export const LIBELLE_PAIEMENT_PARTIEL = "Paiement partiel";

@@ -84,11 +84,14 @@ const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? pl
 
 /** « 8 échéances de loyer · 12 sur les locations · 6 alertes · 4 autres tâches », dans l'ordre de la page ; les zéros se taisent. */
 export function detaillerCompteTaches(compte: CompteTachesProprietaire) {
-  return [
+  const parties = [
     compte.loyers && pluriel(compte.loyers, "échéance de loyer", "échéances de loyer"),
     compte.locations && `${compte.locations} sur les locations`,
     compte.rapports && pluriel(compte.rapports, "rapport à valider", "rapports à valider"),
     compte.autres && pluriel(compte.autres, "autre tâche", "autres tâches"),
     compte.alertes && pluriel(compte.alertes, "alerte", "alertes"),
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean);
+  // Audit visuel du 15/12 : une seule partie redit le total de l'en-tête (« 2 à traiter », puis « 2 autres tâches. ») —
+  // le détail ne s'écrit que s'il partage le chiffre en plusieurs.
+  return parties.length > 1 ? parties.join(" · ") : "";
 }

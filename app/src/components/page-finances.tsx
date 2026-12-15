@@ -20,7 +20,7 @@ import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { ImpayesFinances } from "@/components/impayes-finances";
-import { lireImpayesProprietaire } from "@/lib/impayes-proprietaire";
+import { impayesDeLaSelection, lireImpayesProprietaire } from "@/lib/impayes-proprietaire";
 
 export async function PageFinances({ orgId, recherche }: {
   orgId: string; recherche: Record<string, string | string[] | undefined>;
@@ -58,12 +58,22 @@ export async function PageFinances({ orgId, recherche }: {
   const ventilation = !entiteId && !bien ? groupes : null;
   const bouton = buttonVariants({ variant: "outline", size: "sm" });
   const dossierAnnuel = `${base}/comptabilite/fiscal/dossier-2044${recherche.annee === undefined ? "" : `?annee=${annee}`}`;
+  const lotsDuBien = bien ? new Set((lots ?? []).filter(l => l.bien_id === bien).map(l => l.id)) : null;
+  // Audit visuel de Codex du 15/12/2026 : avec des loyers en retard, « Ajouter une dépense » restait le bouton principal ;
+  // la tâche du jour se repérait moins vite que la dépense. Tant qu'un loyer de la sélection est en retard, l'en-tête
+  // mène d'abord à son encaissement (la rubrique « Loyers & paiements » du bail, ou la liste des impayés s'ils sont
+  // plusieurs) ; la dépense et le dossier annuel restent à côté, en second.
+  const enRetard = lectureImpayes.erreur || erreurPerimetre ? []
+    : impayesDeLaSelection(lectureImpayes.impayes, { lots: lotsDuBien, entite: entite ?? null }).impayes;
   return <main className="texte-lisible mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
     <div className="entete-page gap-3">
       <TitreEcran rubrique="finances">Finances</TitreEcran>
       <div className="flex flex-wrap gap-2">
+        {enRetard.length > 0 && <Link className={`${buttonVariants()} min-h-11`} href={enRetard.length === 1 ? `${base}/baux/${enRetard[0].bail_id}#loyers` : "#impayes"}>
+          {enRetard.length === 1 ? "Encaisser le loyer en retard" : `Voir les ${enRetard.length} loyers en retard`}
+        </Link>}
         {!traverseeLectureSeule && <Link className={`${bouton} min-h-11`} href={dossierAnnuel}>Mon dossier annuel</Link>}
-        <Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link>
+        <Link className={`${enRetard.length > 0 ? bouton : buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link>
       </div>
     </div>
     <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
@@ -88,7 +98,7 @@ export async function PageFinances({ orgId, recherche }: {
     {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand », avant les montants du mois. */}
     {/* Un patrimoine choisi : chaque échéance revient au détenteur du lot à sa date (contre-vérification de Codex). */}
     {!erreurPerimetre && <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null}
-      lots={bien ? new Set((lots ?? []).filter(l => l.bien_id === bien).map(l => l.id)) : null} />}
+      lots={lotsDuBien} />}
     {erreurPerimetre ? <p className="err" role="alert">{entiteId && !entite && !patrimoine.erreur ? "Ce patrimoine n’est pas disponible pour cette année. Choisissez une autre année ou « Tout mon patrimoine »." : "Impossible de lire le bien sélectionné. Rechargez la page ou choisissez un autre bien."}</p> : <>
     <NavigationFinances
       vide={!erreurPerimetre && !livre.error && totaux && !biens?.length && !lots?.length && !livre.lignes.length && !lignes.length ? <section className="carte-rubrique p-6 sm:p-8" aria-labelledby="titre-finances-neuves">

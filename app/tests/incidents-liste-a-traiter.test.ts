@@ -26,6 +26,7 @@ vi.mock("@/lib/espace", () => ({
 vi.mock("../src/app/agence/[orgId]/incidents/pane-incident", () => ({ PaneIncident: () => null }));
 
 import PageIncidents from "../src/app/agence/[orgId]/incidents/page";
+import { titreIncident } from "../src/lib/incidents";
 
 const ORG = "org-a";
 const AUTRE_ORG = "org-b";
@@ -243,5 +244,42 @@ describe("entrée du propriétaire sur les incidents", () => {
     const html = await afficher("");
     expect(html).toMatch(/aria-current="page"[^>]*data-vue="en-cours"/);
     expect(rangs(html)).toHaveLength(9);
+  });
+});
+
+describe("lot A de l’audit visuel (15/12/2026) : l’intitulé du dossier, dans la liste et en titre de l’écran", () => {
+  beforeEach(() => {
+    donnees.incidents = table("incidents", [
+      { ...incident(1, "qualifie"), titre: "Fuite sous l’évier", description: "Ça goutte sous l’évier" },
+      { ...incident(2, "en_cours"), titre: null, description: "Robinet de la douche qui fuit\nDepuis lundi" },
+    ]);
+  });
+
+  it("deux fuites du même lot se distinguent par leur intitulé ; la catégorie passe en sous-titre", async () => {
+    const lignes = Object.fromEntries(rangs(await afficher("tous")));
+    const categorie = titreIncident("plomberie_canalisation");
+    expect(lignes["INC-0001"]).toContain("Fuite sous l’évier");
+    expect(lignes["INC-0002"]).toContain("Robinet de la douche qui fuit");
+    expect(lignes["INC-0002"]).not.toContain("Depuis lundi");
+    for (const t of Object.values(lignes)) expect(t).toContain(`${categorie} · Lot 1`);
+  });
+
+  it("un dossier ouvert : le retour vient avant le titre, et le titre (vue téléphone) nomme le dossier", async () => {
+    const html = renderToStaticMarkup((await PageIncidents({
+      params: Promise.resolve({ orgId: ORG }),
+      searchParams: Promise.resolve({ vue: "tous", sel: "i2" }),
+    } as never)) as never);
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1];
+    expect(texte(h1)).toContain("INC-0002 · Robinet de la douche qui fuit");
+    // Sur bureau, la liste reste à gauche : le titre « Incidents » demeure.
+    expect(texte(h1)).toContain("Incidents");
+    expect(html.indexOf("← Tous les incidents")).toBeGreaterThan(-1);
+    expect(html.indexOf("← Tous les incidents")).toBeLessThan(html.indexOf("<h1"));
+  });
+
+  it("sans dossier ouvert, le titre reste « Incidents » et le retour n’existe pas", async () => {
+    const html = await afficher("tous");
+    expect(texte(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1])).toBe("Incidents");
+    expect(html).not.toContain("← Tous les incidents");
   });
 });

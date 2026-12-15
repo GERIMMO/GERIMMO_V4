@@ -19,6 +19,7 @@ import {
 } from "./modale-alerte";
 import { racineEspace } from "@/lib/racine-espace";
 import { MARQUE, nomActuel } from "@/lib/marque";
+import { GroupeActions, type RangDuJour } from "./groupe-actions";
 
 export type { AlerteRang } from "./modale-alerte";
 
@@ -71,6 +72,7 @@ export function ListeAlertes({
   aujourdhui,
   actionsAuDessus = 0,
   listeIncomplete = false,
+  groupes,
 }: {
   orgId: string;
   alertes: AlerteRang[];
@@ -89,6 +91,13 @@ export function ListeAlertes({
   // dégagée » sous une liste de choses à faire.
   actionsAuDessus?: number;
   listeIncomplete?: boolean;
+  // Audit visuel du 15/12 : « 1 critique — à faire en premier » et la pastille
+  // « Alertes 4 » au-dessus de « Critiques 0 » et « Toutes les alertes 1 ». La
+  // pastille et l'en-tête comptent le plan du jour (baux à débloquer, rapports
+  // à valider, mes alertes) ; les filtres ne comptaient que la table. Chez
+  // l'agence, ces rangs passent SOUS les filtres : le même décompte partout,
+  // et un filtre de niveau trie aussi les baux et les rapports.
+  groupes?: { titre: string; actions: RangDuJour[] }[];
 }) {
   const reference = dateDeReference(aujourdhui);
   const router = useRouter();
@@ -146,12 +155,20 @@ export function ListeAlertes({
   const miennes = lectureSeule ? filtrees : filtrees.filter((a) => estConfieeAMoi(a, monCompte));
   const autres = lectureSeule ? [] : filtrees.filter((a) => !estConfieeAMoi(a, monCompte));
   const plusieursNiveaux = new Set(alertes.map(a => a.criticite)).size > 1;
+  const auNiveau = <T extends { criticite: string }>(liste: T[], cle: string) =>
+    cle === "toutes" ? liste : liste.filter((a) => a.criticite === cle);
+  const rangsGroupes = (groupes ?? []).flatMap((g) => g.actions);
+  const groupesFiltres = (groupes ?? []).map((g) => ({ ...g, actions: auNiveau(g.actions, filtre) }));
+  const groupesVisibles = groupesFiltres.reduce((n, g) => n + g.actions.length, 0);
+  // Avec les rangs du plan du jour, les pastilles comptent ce qui m'attend,
+  // comme l'en-tête et la pastille du menu : les alertes confiées à d'autres
+  // ont leur propre compte, en bas de la liste.
+  const comptees = groupes && !lectureSeule ? alertes.filter((a) => estConfieeAMoi(a, monCompte)) : alertes;
 
   // Le compte vit sur la pastille : on n'ouvre pas un filtre pour découvrir
   // qu'il ne contient rien.
   const pastille = (cle: string, libelle: string) => {
-    const nb =
-      cle === "toutes" ? alertes.length : alertes.filter((a) => a.criticite === cle).length;
+    const nb = auNiveau(rangsGroupes, cle).length + auNiveau(comptees, cle).length;
     return (
       <button
         type="button"
@@ -297,7 +314,10 @@ export function ListeAlertes({
     );
   };
 
-  if (alertes.length === 0 && (listeIncomplete || (estProprietaire && actionsAuDessus > 0))) return null;
+  if (alertes.length === 0 && rangsGroupes.length === 0 && (listeIncomplete || (estProprietaire && actionsAuDessus > 0))) return null;
+  // L'état vide parle de la table des alertes : il se tait quand une lecture a
+  // échoué, ou quand le filtre de niveau montre déjà des baux ou des rapports.
+  const videAffiche = !(alertes.length === 0 && listeIncomplete) && !(filtre !== "toutes" && groupesVisibles > 0);
 
   return (
     <div>
@@ -306,26 +326,29 @@ export function ListeAlertes({
           Deux par rangée sous 640 px : en flux, « Informatives » restait
           seule sur sa ligne — même motif que les filtres d'Incidents. */}
       {/* Audit 27/09 : l'en-tête compte AUSSI les blocages de bail et les
-          rapports listés au-dessus (« 4 à traiter », « 1 critique »), les
-          pastilles ne comptent que cette table (« Toutes 2 », « Critiques
-          0 ») — deux chiffres différents sous un même mot. La légende dit ce
-          que les pastilles filtrent. */}
-      {!estProprietaire && alertes.length > 0 && actionsAuDessus > 0 && (
-        <p className="mb-2 text-xs text-muted-foreground">
-          Filtres des alertes ci-dessous — les baux et rapports listés au-dessus n’y sont pas comptés.
-        </p>
-      )}
-      {alertes.length > 0 && (!estProprietaire || plusieursNiveaux) && (
+          rapports (« 4 à traiter », « 1 critique »). Une légende disait que
+          les pastilles ne les comptaient pas ; l'audit du 15/12 lisait
+          toujours deux chiffres sous un même mot. Les rangs du plan du jour
+          sont désormais sous les filtres, et comptés par eux. */}
+      {(alertes.length > 0 || rangsGroupes.length > 0) && (!estProprietaire || plusieursNiveaux) && (
         <div className="mb-4 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
-          {pastille("toutes", "Toutes les alertes")}
+          {pastille("toutes", rangsGroupes.length > 0 ? "Tous les niveaux" : "Toutes les alertes")}
           {pastille("critique", "Critiques")}
           {pastille("normale", "Normales")}
           {pastille("informative", "Informatives")}
         </div>
       )}
 
+      {groupesVisibles > 0 && (
+        <div className="colonne-liste mb-4">
+          {groupesFiltres.map((g) => (
+            <GroupeActions key={g.titre} titre={g.titre} actions={g.actions} total={g.actions.length} reference={reference} ouvert />
+          ))}
+        </div>
+      )}
+
       {miennes.length === 0 && autres.length === 0 ? (
-        <div className="vide-guide" data-ton={filtre === "toutes" && actionsAuDessus === 0 ? "vert" : "bleu"}>
+        videAffiche && <div className="vide-guide" data-ton={filtre === "toutes" && actionsAuDessus === 0 ? "vert" : "bleu"}>
           <BellCheck className="vide-icone" size={27} aria-hidden="true" />
           <p className="titre">
             {filtre !== "toutes"

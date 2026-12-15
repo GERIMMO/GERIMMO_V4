@@ -227,7 +227,7 @@ describe("/facture : le renvoi à la fiche de mission dit pourquoi", () => {
     expect(deposable).not.toContain(TROP_TOT);
     expect(deposable).not.toContain(DEJA);
     expect(deposable).toContain("Déposer ma facture");
-    expect(deposable).toContain("Prochaine action : Déposer ma facture — à faire par : Artisan");
+    expect(deposable).toContain("À vous : déposer ma facture");
   });
 });
 

@@ -19,6 +19,7 @@ import {
   LIBELLES_VISIBILITE,
 } from "@/lib/clients-supervision";
 import { MARQUE } from "@/lib/marque";
+import { rubriqueParCle } from "@/lib/rubriques-supervision";
 
 export const metadata = { title: "Artisan" };
 
@@ -133,7 +134,8 @@ export default async function PageFicheArtisan(
   return (
     <RetourDecisionsArtisan>
       <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
-        <Link href="/admin/clients" className="lien-retour">← Utilisateurs</Link>
+        {/* La fiche est rangée sous « Réseau d’artisans » (menu et onglets) : le retour y mène, sous le même nom. */}
+        <Link href={rubriqueParCle("artisans").href} className="lien-retour">← {rubriqueParCle("artisans").libelle}</Link>
 
         <div className="entete-page">
           <div className="flex min-w-0 items-center gap-3">
@@ -199,13 +201,9 @@ export default async function PageFicheArtisan(
               l'historique porte déjà le motif et la date. */}
         </ConsoleSection>
 
+        {/* Lot A du visuel (15/12/2026) : un « 0 » nu précédait « Aucune pièce déposée » (et « indisponibles », l'alerte
+            de lecture) : le décompte se lit déjà dans la liste ou dans la phrase dessous. */}
         <ConsoleSection titre="Justificatifs" description="Consulter les pièces avant de décider." icone="documents" ton="vert" ouverte>
-          <div className="entete-carte">
-
-            <span className="mono-discret">
-              {pieces.error ? "indisponibles" : `${listePieces.length}`}
-            </span>
-          </div>
           {pieces.error ? (
             <p role="alert" className="text-sm text-[var(--destructive)]">
               Les justificatifs sont indisponibles. Ne décidez pas sans les avoir relus.

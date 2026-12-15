@@ -757,9 +757,12 @@ export async function ouvrirConsultation(
   if (error) return { erreur: sansJargon(error.message), valeurs };
 
   revaliderIncident(orgId);
+  // Lot A de l'audit visuel (15/12/2026) : en devis unique, le dossier ne met pas les artisans en concurrence — la
+  // confirmation ne doit pas dire le contraire (même mot que la carte « Consultation des artisans »).
   return {
-    succes:
-      "Mise en concurrence ouverte — sollicitez maintenant un ou deux artisans dans la liste.",
+    succes: devisUnique
+      ? "Consultation ouverte en devis unique — sollicitez maintenant un artisan dans la liste."
+      : "Mise en concurrence ouverte — sollicitez maintenant un ou deux artisans dans la liste.",
   };
 }
 

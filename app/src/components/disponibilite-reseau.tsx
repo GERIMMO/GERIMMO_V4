@@ -23,11 +23,15 @@ export function InteretReseau({ orgId, bienId, disponibilite: d }: { orgId: stri
   </form>;
 }
 
-export function MessageReseau({ orgId, bienId, disponibilite: d }: { orgId: string; bienId: string; disponibilite: DisponibiliteReseau }) {
+export function MessageReseau({ orgId, bienId, disponibilite: d, communeSeuleManquante = false }: {
+  orgId: string; bienId: string; disponibilite: DisponibiliteReseau;
+  /** L'adresse du bien est complète, seule sa commune reste à confirmer (`seuleLaCommuneManque`). */
+  communeSeuleManquante?: boolean;
+}) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
   return <div className={`rounded-xl border p-4 ${d.etat === "ouverte" ? "border-success/30 bg-success-soft" : "border-warning/30 bg-warning-soft"}`}>
-    <p className="text-sm font-medium">{messageDisponibilite(d)}</p>
+    <p className="text-sm font-medium">{messageDisponibilite(d, communeSeuleManquante)}</p>
     {d.etat === "adresse_incomplete" && <Link href={`${base}/reseau?bien=${bienId}`} className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Compléter la localisation du bien</Link>}
     <p className="mt-2 text-xs text-muted-foreground">Le suivi de vos incidents et travaux et votre carnet de contacts restent disponibles.</p>
   </div>;

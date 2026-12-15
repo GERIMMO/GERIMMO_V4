@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { messageDisponibilite, presenceReseau, rappelPresenceReseau, statutCandidat, voieDeSortieAffichee, type FichePresenceReseau } from "@/lib/reseau";
+import { messageDisponibilite, presenceReseau, rappelPresenceReseau, seuleLaCommuneManque, statutCandidat, voieDeSortieAffichee, type FichePresenceReseau } from "@/lib/reseau";
 import { zoneCouvre, zonesCouvrant } from "@/lib/zone-artisan";
 
 const fiche = (partiel: Partial<FichePresenceReseau> = {}): FichePresenceReseau => ({
@@ -129,5 +129,23 @@ describe("écrans : plus d'état « fermée », plus de décision d'ouverture", 
     const pane = lire("src/app/agence/[orgId]/artisans/pane-artisan.tsx");
     expect(pane).toMatch(/profil\.account_id \|\| desactive \|\| enBlacklist \? \(/);
     expect(pane).toContain("lui appartiennent : il les met à jour depuis son espace ${MARQUE.nom}");
+  });
+});
+
+describe("lot A de l’audit visuel (15/12/2026) : une adresse complète dont seule la commune reste à confirmer", () => {
+  const d = { metier: "plomberie", nature: "entretien_courant", etat: "adresse_incomplete" as const, commune_code: null, commune_nom: null, nb_artisans: 0, nb_contacts: 0, interet_enregistre: false };
+  const adresse = { address_line1: "12 rue des Lilas", postal_code: "75011", city: "Paris", commune_insee: null as string | null };
+
+  it("ne demande pas de compléter une adresse déjà complète", () => {
+    expect(seuleLaCommuneManque(adresse)).toBe(true);
+    expect(messageDisponibilite(d, true)).toBe("Confirmez la commune du bien pour vérifier la disponibilité du réseau.");
+  });
+
+  it("garde le message complet quand l’adresse elle-même manque, ou que la commune est déjà confirmée", () => {
+    expect(seuleLaCommuneManque({ ...adresse, city: " " })).toBe(false);
+    expect(seuleLaCommuneManque({ ...adresse, postal_code: null })).toBe(false);
+    expect(seuleLaCommuneManque({ ...adresse, commune_insee: "75056" })).toBe(false);
+    expect(seuleLaCommuneManque(null)).toBe(false);
+    expect(messageDisponibilite(d)).toMatch(/^Complétez l’adresse du bien/);
   });
 });

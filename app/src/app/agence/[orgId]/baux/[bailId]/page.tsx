@@ -689,7 +689,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
             </CardDescription>
           ) : (
             <CardDescription data-notice-resume="hors-habitation">
-              Ce bien n&apos;est pas déclaré comme un logement (appartement, maison, immeuble) :
+              Ce bien n&apos;est pas déclaré comme un logement (appartement, maison, immeuble) :{" "}
               {MARQUE.nom} ne demande ni la notice d&apos;information ni son résumé. Vous pouvez
               tout de même générer le résumé ; il sera rangé dans Documents.
             </CardDescription>
@@ -721,7 +721,11 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         </Card>
       )}
 
-      <Card id="reglement-copro" className="scroll-mt-20">
+      {/* Audit visuel du 15/12/2026 : la carte proposait le dépôt du règlement sur un bâtiment déclaré hors copropriété.
+          Comme les charges de copropriété de la fiche lot et la pièce du parcours du bail (« Non concerné »), elle ne
+          s'affiche plus hors copropriété, sauf si un règlement est déjà rattaché au bail. Copropriété non renseignée :
+          la carte reste. */}
+      {(bail.reglement_copropriete || bienDuLot?.copropriete !== false) && <Card id="reglement-copro" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="text-base">Règlement de copropriété</CardTitle>
           <CardDescription>
@@ -745,7 +749,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
             <FormulaireReglementCopropriete orgId={orgId} bailId={bailId} />
           )}
         </CardContent>
-      </Card>
+      </Card>}
 
 </div>);
   const rubriqueContrat = (<RubriqueBail proprietaire={estProprietaire} id="contrat" ouverte titre={bail.etat === "brouillon" ? "Dates et montants" : "Informations du contrat"} resume={bail.etat === "brouillon" ? "Type de contrat, dates, loyer et charges" : "Vérifier le locataire, les montants, les conditions et les garants"}>

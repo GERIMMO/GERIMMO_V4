@@ -87,6 +87,30 @@ export const STATUTS_SOLLICITATION: Record<string, string> = {
 };
 
 /**
+ * La couleur de chaque statut de demande, pour la liste (/artisan, /artisan/devis) comme pour la fiche de la demande :
+ * une seule table (lot A du visuel, 15/12/2026 : « À chiffrer » était rouge dans les listes, ambre sur la fiche).
+ * « À chiffrer » est une attente (ambre) : le rouge reste à « Urgent » et à la révision demandée, qui a une échéance
+ * (D18, livraison 2).
+ */
+export type TonStatut = "neutre" | "encre" | "attente" | "alerte" | "ok";
+
+export const TONS_STATUT_SOLLICITATION: Record<string, TonStatut> = {
+  envoyee: "attente",
+  revision_demandee: "alerte",
+  retenue: "ok",
+  devis_depose: "encre",
+  declinee: "neutre",
+  non_retenue: "neutre",
+  expiree: "neutre",
+  annulee: "neutre",
+  refusee: "neutre",
+};
+
+export function tonStatutSollicitation(statut: string | null | undefined): TonStatut {
+  return (statut && TONS_STATUT_SOLLICITATION[statut]) || "neutre";
+}
+
+/**
  * La demande attend-elle un devis de l'artisan ? Oui quand elle vient d'arriver, et de nouveau quand le client a
  * demandé une révision (décision D18, livraison 2) : dans les deux cas le formulaire de devis est ouvert.
  */

@@ -36,7 +36,10 @@ export const COLONNES = [
   ["bien", "Nom du bien", false],
   ["lot", "Nom du lot", false],
   ["proprietaire_email", "Email du propriétaire", false],
-  ["detenteur", "Détenteur du dépôt (agence = votre gestionnaire / proprietaire = vous)", false],
+  // Audit visuel du 15/12/2026 : l'ancien libellé (« Détenteur du dépôt (agence = votre gestionnaire / proprietaire =
+  // vous) ») parlait en codes. Les gabarits déjà téléchargés portent encore « Détenteur du dépôt (…) » : cet en-tête
+  // reste reconnu.
+  ["detenteur", "Qui détient le dépôt de garantie : l’agence ou le propriétaire", false, ["Détenteur du dépôt"]],
   ["reference", "Référence (facultatif)", false],
 ] as const satisfies readonly Colonne[];
 
@@ -55,7 +58,20 @@ export function gabaritCsv(): string {
 }
 
 export function lireCsv(contenu: string): LectureCsv {
-  return lire(COLONNES, contenu);
+  const lecture = lire(COLONNES, contenu);
+  if ("erreur" in lecture) return lecture;
+  // L'en-tête dit « l’agence ou le propriétaire » : « Propriétaire », avec sa majuscule et son accent, vaut la valeur
+  // « proprietaire » que la base attend. Toute autre saisie est transmise telle quelle, et le contrôle la signale.
+  return { ...lecture, lignes: lecture.lignes.map((ligne) => {
+    const detenteur = valeurDetenteur(ligne.detenteur);
+    return detenteur === undefined ? ligne : { ...ligne, detenteur };
+  }) };
+}
+
+function valeurDetenteur(saisie: string | undefined): string | undefined {
+  if (saisie === undefined) return undefined;
+  const valeur = saisie.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  return valeur === "agence" || valeur === "proprietaire" ? valeur : saisie;
 }
 
 /**

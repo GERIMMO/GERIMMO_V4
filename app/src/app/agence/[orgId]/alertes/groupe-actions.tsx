@@ -48,6 +48,7 @@ export function GroupeActions({
   total,
   reste,
   ouvert = false,
+  reference,
 }: {
   titre: string;
   actions: RangDuJour[];
@@ -56,6 +57,9 @@ export function GroupeActions({
   reste?: ReactNode;
   // Ouvert à l'arrivée quand le plan tient à l'écran (voir SEUIL_PLAN_OUVERT)
   ouvert?: boolean;
+  // Rendu dans la liste des alertes (composant client) : la date de Paris du
+  // serveur, pour que le serveur et le navigateur écrivent la même échéance.
+  reference?: Date;
 }) {
   if (actions.length === 0) return null;
   // UNE ÉTIQUETTE IDENTIQUE SUR TOUTE UNE LISTE N'INFORME PAS, ELLE ALLONGE.
@@ -93,7 +97,7 @@ export function GroupeActions({
         </span>
       </summary>
       {actions.map((a) => {
-        const ech = afficherEcheance(a.echeance);
+        const ech = afficherEcheance(a.echeance, reference);
         return (
           <div key={a.cle} className={`rang-alerte flex-wrap gap-y-2 ${a.criticite}`}>
             <div className="min-w-0 flex-1">

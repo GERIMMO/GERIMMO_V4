@@ -87,6 +87,7 @@ export function FormulaireConsultation({
   categorieLibelle,
   bienId,
   disponibilites,
+  communeSeuleManquante = false,
   estProprietaire = false,
   carnetBien = null,
 }: {
@@ -95,6 +96,8 @@ export function FormulaireConsultation({
   categorieLibelle: string;
   bienId: string | null;
   disponibilites: DisponibiliteReseau[] | null;
+  /** L'adresse du bien est complète, seule sa commune reste à confirmer (voir `seuleLaCommuneManque`). */
+  communeSeuleManquante?: boolean;
   /** Un propriétaire sans réseau ne peut pas ajouter d'artisan : l'écran lui montre la voie de sortie (D17). */
   estProprietaire?: boolean;
   /** Propriétaire seulement : son carnet vu pour ce bien (`carnet_artisans_bien`), pour dire qui ne peut pas être sollicité. */
@@ -204,7 +207,7 @@ export function FormulaireConsultation({
       {estProprietaire && <p className="text-xs text-muted-foreground">Les assurances des artisans sont vérifiées selon la nature des travaux choisie.</p>}
       </ConteneurOptions>
       {disponibilites === null && <p role="alert" className="text-sm text-destructive">La disponibilité des artisans ne peut pas être vérifiée. Rechargez la page avant d’ouvrir une demande.</p>}
-      {d && bienId && <MessageReseau orgId={orgId} bienId={bienId} disponibilite={d} />}
+      {d && bienId && <MessageReseau orgId={orgId} bienId={bienId} disponibilite={d} communeSeuleManquante={communeSeuleManquante} />}
       {d && voieDeSortieAffichee(d, estProprietaire) && <VoieDeSortieReseau orgId={orgId} interetEnregistre={d.interet_enregistre} />}
       {d && d.etat !== "ouverte" && d.nb_contacts > 0 && <p className="text-sm">Vous pouvez continuer avec {d.nb_contacts} artisan{d.nb_contacts > 1 ? "s" : ""} de votre carnet personnel correspondant à ces travaux.</p>}
       {/* Seconde relecture du 15/10 : pour ce bien et ces travaux, qui, dans le carnet du propriétaire, ne peut pas être

@@ -1,6 +1,6 @@
 import { dateParis, euros, formuleParCode, parPeriode } from "@/lib/tarifs";
 import { formaterDateParis } from "@/lib/heure-paris";
-import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "@/lib/lancement";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT, STATUT_LANCEMENT } from "@/lib/lancement";
 
 /** Présentation de données déjà lues. Aucun état contractuel ni montant n'est modifié. */
 export type SituationAbonnement = {
@@ -26,6 +26,10 @@ export function presentationAbonnement(a: SituationAbonnement, aujourdHui: strin
     dateLibelle: finProgrammee ? "Fin prévue" : essaiGratuit || a.stripe_statut === "trialing" ? "Fin de l’essai" : termine ? "Dernière période" : "Prochaine échéance",
     finProgrammee,
     aSuivre: ["past_due", "unpaid", "incomplete"].includes(a.stripe_statut ?? "") || !!a.paiement_en_defaut_depuis,
+    // Lot A du visuel (15/12/2026) : pendant le lancement, un client sans souscription n'a ni montant (aucun paiement
+    // possible) ni fin d'essai (elle ne ferme rien) ; la colonne « Montant et échéance » de la console restait vide sur
+    // toutes ses lignes. Elle dit pourquoi.
+    mentionSansMontant: lancement && !a.stripe_statut && !date ? MENTION_LANCEMENT : null,
   };
 }
 

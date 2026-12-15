@@ -91,7 +91,7 @@ export function ReglageVisibilite({
 
       {!publique && !siretVerifie ? (
         <p className="mt-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
-          La publication s&apos;ouvrira quand votre SIRET aura été vérifié par
+          La publication s&apos;ouvrira quand votre SIRET aura été vérifié par{" "}
           {MARQUE.nom}. C&apos;est une vérification, effectuée par {MARQUE.nom}.
         </p>
       ) : (

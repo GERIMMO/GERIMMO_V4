@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarreBasse } from "@/components/barre-laterale";
 import { LienAssistance } from "@/components/bouton-assistance";
-import type { NavigationEspace } from "@/lib/navigation-espace";
+import { sensDuBadge, type NavigationEspace } from "@/lib/navigation-espace";
 import { cn } from "@/lib/utils";
 
 // Barre latérale de l'espace locataire (maquette v10 du 05/09) : le locataire
@@ -60,7 +60,9 @@ export function SidebarLocataire({
   const entrees = [
     { href: base, libelle: "Accueil", icone: "maison", exact: true },
     { href: `${base}/logement`, libelle: "Mon logement", icone: "cle" },
-    { href: `${base}/documents`, libelle: "Mes documents", icone: "doc", badge: badgeDocuments },
+    // Audit visuel du 15/12/2026 (L3) : ce « 1 » ne compte pas les documents disponibles (la carte de l'accueil et la
+    // page les comptent), mais l'assurance et les pièces à transmettre : son nom accessible le dit.
+    { href: `${base}/documents`, libelle: "Mes documents", icone: "doc", badge: badgeDocuments, badgeSens: ["pièce à transmettre", "pièces à transmettre"] as const },
     { href: `${base}/loyers`, libelle: "Mes paiements", icone: "carte" },
     {
       href: `${base}/demandes`,
@@ -86,6 +88,7 @@ export function SidebarLocataire({
     exact: e.exact,
     court: courts[i],
     badge: e.badge,
+    badgeSens: e.badgeSens,
   }));
   const navigation: NavigationEspace = {
     principales,
@@ -113,7 +116,7 @@ export function SidebarLocataire({
             <Icone nom={e.icone} />
             <span className="lib">{e.libelle}</span>
             {/* Accessibilité (audit 09/09, repris le 20/11) : le lien s'annonce
-                en entier — « Mes documents : 1 élément à traiter » — sans
+                en entier — « Mes documents : 1 pièce à transmettre » — sans
                 `aria-label`. Un nom imposé qui ne reprenait pas le texte
                 affiché (libellé puis pastille) empêchait la commande vocale
                 de viser l'entrée (WCAG 2.5.3). Le nom se lit désormais du
@@ -122,7 +125,7 @@ export function SidebarLocataire({
             {nb > 0 && (
               <>
                 <span className="sr-only">
-                  : {nb} élément{nb > 1 ? "s" : ""} à traiter
+                  : {sensDuBadge(e)}
                 </span>
                 <span className="loc-badge" aria-hidden="true">
                   {nb > 99 ? "99+" : nb}

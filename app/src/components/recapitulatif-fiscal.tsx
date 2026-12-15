@@ -289,7 +289,7 @@ export async function RecapitulatifFiscal(props: {
           </span>
         </div>
         <p className="text-sm text-muted-foreground">
-          Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044.
+          Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044.{" "}
           {MARQUE.nom} vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces.
           Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale.
         </p>

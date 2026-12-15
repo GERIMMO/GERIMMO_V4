@@ -75,11 +75,11 @@ it("lit le créneau proposé dans sa journée et permet de filtrer les missions 
   vi.setSystemTime(new Date("2026-11-16T12:00:00Z"));
   const lignes: Record<string, string | number>[] = [
     { statut: "planifiee", debut_prevu: "2026-11-21T08:00:00Z", intervention_id: "mission-fixee" },
-    { statut: "acceptee", debut_prevu: "", creneaux_en_attente: 1, intervention_id: "mission-proposee" },
+    { statut: "acceptee", debut_prevu: "", creneaux_en_attente: 1, intervention_id: "mission-proposee", incident_numero: "INC-2026-0042" },
   ];
   agenda.mockResolvedValueOnce({ erreur: false, lignes });
   const calendrier = renderToStaticMarkup(await PageAgendaArtisan({ params: Promise.resolve({}), searchParams: Promise.resolve({}) }));
-  expect(calendrier.match(/<section[^>]+id="jour-2026-11-21"[^>]*>[\s\S]*?<\/section>/)?.[0]).toContain("proposé · à garder libre");
+  expect(calendrier.match(/<section[^>]+id="jour-2026-11-21"[^>]*>[\s\S]*?<\/section>/)?.[0]).toContain("10:00 – 12:00 · Dossier INC-2026-0042 — date proposée au locataire, à garder libre");
   agenda.mockResolvedValueOnce({ erreur: false, lignes });
   const organisation = renderToStaticMarkup(await PageAgendaArtisan({ params: Promise.resolve({}), searchParams: Promise.resolve({ vue: "a-organiser" }) }));
   expect(organisation).toContain("mission-proposee");

@@ -26,7 +26,9 @@ export function PresentationPersonne({ personne, roles, sansRole, retour, editio
       <header className={styles.entete}>
         <span className={styles.avatar} aria-hidden="true">{initiales(personne.nom, personne.prenom)}</span>
         <div className={styles.identite}><p className={styles.qualite}>{qualite || "Fiche personne"}</p><h1 id="nom-personne">{nom}</h1>
-          <div className={styles.roles}>{roles.length ? roles.map(r => <span key={r.libelle} className={styles.role}>{r.libelle}</span>) : <span className={styles.role}>{relationsIndisponibles ? "Rattachements à vérifier" : sansRole}</span>}</div>
+          {/* Audit visuel du 15/12/2026 : la pastille « Locataire » était verte dans la liste et beige ici. La couleur d'un
+              rôle vient d'un seul endroit, `rolesDePersonne` (lib/roles-personnes.ts), comme dans les listes. */}
+          <div className={styles.roles}>{roles.length ? roles.map(r => <span key={r.libelle} className={`puce ${r.puce}`}>{r.libelle}</span>) : <span className="puce puce-grise">{relationsIndisponibles ? "Rattachements à vérifier" : sansRole}</span>}</div>
         </div>
       </header>
       <dl className={styles.coordonnees}>

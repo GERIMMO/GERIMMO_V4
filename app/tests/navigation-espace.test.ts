@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 import {
   entreeActive,
   entreesBarreBasse,
   navigationEspace,
+  sensDuBadge,
   type RoleEspace,
 } from "@/lib/navigation-espace";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/locataire/0000-org",
+  useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }),
+}));
+import { SidebarLocataire } from "@/components/nav-locataire";
 
 // La refonte v4 change l'ordre et les noms, JAMAIS les accès. Ces tests
 // tiennent les décisions d'avant : ce qu'un rôle pouvait atteindre, il le
@@ -151,6 +160,16 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
       for (const e of entreesBarreBasse(n)) expect(toutes).toContain(e);
     }
   });
+
+  // Décision du dirigeant du 15/12 (« je préfère "tableau de bord" ») : la barre du téléphone disait « Accueil » et le
+  // menu « Tableau de bord » pour la même page. Un seul nom, celui du menu.
+  it("nomme le tableau de bord de la même façon dans le menu et dans la barre du téléphone", () => {
+    for (const role of ["admin_agence", "agent", "proprietaire_direct"] as RoleEspace[]) {
+      const accueil = entreesBarreBasse(nav(role))[0];
+      expect(accueil.libelle, role).toBe("Tableau de bord");
+      expect(accueil.court ?? accueil.libelle, role).toBe("Tableau de bord");
+    }
+  });
 });
 
 // 20/11/2026 : « Les règles à connaître » se lit DANS l'espace (`<base>/regles`). Le menu ouvrait `/veille`, une page
@@ -226,5 +245,24 @@ describe("Décision D27 : le propriétaire direct navigue sous /espace, les agen
     for (const racine of ["/espace", "/agence"]) {
       expect(entreeActive([...agence.principales, ...agence.secondaires], `${racine}/${ORG}/parc`)?.libelle, racine).toBe("Parc de l'agence");
     }
+  });
+});
+
+// Audit visuel du 15/12/2026 (L3) : la pastille « 1 » de Mes documents (locataire) comptait les pièces à transmettre,
+// à côté d'un « 1 document disponible » : son nom accessible dit désormais ce qu'elle compte.
+describe("Le nom accessible d'une pastille dit ce qu'elle compte", () => {
+  it("par défaut « élément(s) à traiter », sinon le sens donné par l'entrée", () => {
+    expect(sensDuBadge({ badge: 1 })).toBe("1 élément à traiter");
+    expect(sensDuBadge({ badge: 3 })).toBe("3 éléments à traiter");
+    expect(sensDuBadge({ badge: 2, badgeSens: ["pièce à transmettre", "pièces à transmettre"] })).toBe("2 pièces à transmettre");
+  });
+
+  it("espace locataire : Mes documents annonce ses pièces à transmettre, au menu comme dans la barre du téléphone", () => {
+    const html = renderToStaticMarkup(createElement(SidebarLocataire, { orgId: "0000-org", badgeDocuments: 1, badgeDemandes: 2 }));
+    expect(html).toMatch(/Mes documents<\/span><span class="sr-only">: 1 pièce à transmettre<\/span>/);
+    expect(html).toContain(" — Mes documents — 1 pièce à transmettre");
+    expect(html).not.toMatch(/Mes documents[^<]*<\/span><span class="sr-only">[^<]*élément/);
+    // Les autres entrées gardent leur mot.
+    expect(html).toContain(": 2 éléments à traiter");
   });
 });

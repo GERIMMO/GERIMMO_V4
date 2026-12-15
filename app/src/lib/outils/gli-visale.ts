@@ -131,8 +131,13 @@ export const COUVERTURE_VISALE = [
   "Jusqu'à 36 mois d'impayés de loyer et de charges, survenus pendant les 3 premières années du bail.",
   "Les dégradations locatives, jusqu'à 2 mois de loyer charges comprises.",
   "Gratuite pour le bailleur comme pour le locataire.",
-  "Pas de cumul avec une assurance loyers impayés (GLI) ni avec une caution personne physique.",
 ];
+
+/**
+ * La limite de Visale, à lire sous ce qu'elle couvre (audit visuel du 15/12/2026, P9) : dans la liste à coches, le
+ * non-cumul se lisait comme un avantage.
+ */
+export const LIMITE_VISALE = "Pas de cumul avec une assurance loyers impayés (GLI) ni avec une caution personne physique.";
 
 /**
  * L'exemple de taux de prime, montré en texte indicatif dans le champ vide : il n'est plus posé d'office (décision du

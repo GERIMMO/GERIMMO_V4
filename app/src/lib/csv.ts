@@ -13,8 +13,11 @@
 // correctifs, ici, viennent tous du même endroit : le fichier que le client
 // dépose, et qui n'est jamais tout à fait celui qu'on attendait.
 
-/** Une colonne du gabarit : clé interne, libellé affiché, obligatoire ou non. */
-export type Colonne = readonly [cle: string, libelle: string, requise: boolean];
+/**
+ * Une colonne du gabarit : clé interne, libellé affiché, obligatoire ou non, et les libellés qu'elle a portés avant.
+ * Un gabarit déjà téléchargé garde son ancien en-tête : quand un libellé change, l'ancien reste reconnu.
+ */
+export type Colonne = readonly [cle: string, libelle: string, requise: boolean, anciensLibelles?: readonly string[]];
 
 export type LigneCsv = Record<string, string>;
 
@@ -74,9 +77,10 @@ export function gabarit(colonnes: readonly Colonne[], exemple: readonly string[]
 /** Lit un CSV selon un jeu de colonnes, et dit ce qu'il n'a pas compris. */
 export function lire(colonnes: readonly Colonne[], contenu: string): LectureCsv {
   const parEntete = new Map<string, string>(
-    colonnes.flatMap(([cle, libelle]) => [
+    colonnes.flatMap(([cle, libelle, , anciensLibelles = []]) => [
       [normaliser(cle), cle],
       [normaliser(sansParenthese(libelle)), cle],
+      ...anciensLibelles.map((ancien) => [normaliser(sansParenthese(ancien)), cle] as [string, string]),
     ])
   );
   const cleDeLEntete = (entete: string): string | null =>

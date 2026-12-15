@@ -152,7 +152,10 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
               </span>
             </div>
             <div className={`kpi ${moisVide ? "" : "vert"}`}>
-              <span className="eyebrow">Reçu sur la période</span>
+              {/* Audit visuel du 15/12/2026 : « la période » ne disait pas laquelle. La tuile compte ce qui couvre les termes
+                  du mois, comme sa voisine « À encaisser sur … » ; un règlement imputé à un mois plus ancien compte sur
+                  ce mois-là (le fil d'activité et le livre, eux, datent l'encaissement). */}
+              <span className="eyebrow">Reçu sur {moisEnFrancais(mois)}</span>
               <span className="chiffre montant mt-1 block">{eur(recu)}</span>
               <span className="block text-xs text-muted-foreground">
                 {moisVide

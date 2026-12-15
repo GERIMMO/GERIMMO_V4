@@ -106,14 +106,16 @@ export function FormulaireOuverture({
         </label>
         {!active && (
           <div className="space-y-2">
-            <Label htmlFor={`${base}-jours`}>Durée de l&apos;essai, en jours (vide : {dureeEssai()})</Label>
+            {/* Lot A du visuel (15/12/2026) : « en jours (vide : 2 mois) », avec « 2 mois » écrit dans le champ, mêlait
+                deux unités. Vide, la base applique l'essai standard en mois calendaires (essai_ordinaire_fin), qui ne
+                vaut pas un nombre fixe de jours : le libellé le dit, et le champ n'affiche plus de valeur en mois. */}
+            <Label htmlFor={`${base}-jours`}>Durée de l&apos;essai, en jours (vide : essai standard de {dureeEssai()} calendaires)</Label>
             <Input
               id={`${base}-jours`}
               name="essai_jours"
               type="number"
               min={0}
               max={365}
-              placeholder={dureeEssai()}
               defaultValue={valeur("essai_jours", "")}
               className="max-w-32"
             />

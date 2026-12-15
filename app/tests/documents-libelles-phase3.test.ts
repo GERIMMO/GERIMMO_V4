@@ -310,7 +310,9 @@ describe("S34, S46 — liste de choix des dossiers", () => {
   it("un incident : l'état en clair", async () => {
     const db = base({ ...incidents(), incidents: [{ id: "incident", numero: "INC-2026-0002", lot_id: "lot", etat: "en_cours" }] });
     const [choix] = (await chargerCiblesCatalogue(db, "org", modele("recap_incident"))).choix;
-    expect(choix.libelle).toBe("Studio meublé n° 7 · Incident INC-2026-0002 · En cours · réf. incident");
+    // Lot A de l'audit visuel (15/12/2026) : la puce de l'écran dit « Intervention en cours » (« En cours » est le filtre
+    // des dossiers non clos) ; la liste de choix reprend le libellé de l'écran.
+    expect(choix.libelle).toBe("Studio meublé n° 7 · Incident INC-2026-0002 · Intervention en cours · réf. incident");
   });
 });
 

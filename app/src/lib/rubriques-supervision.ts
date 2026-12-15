@@ -2,6 +2,10 @@
 export type Onglet = { href: string; libelle: string; badge?: "artisans" | "decisions"; exact?: boolean };
 export type Rubrique = { cle: string; libelle: string; href: string; onglets: Onglet[]; aussi?: string[]; badge?: "artisans" | "decisions" };
 
+// Lot A du visuel (15/12/2026) : l'onglet de /admin/territoire s'appelait « Développement territorial », le menu et le
+// titre « Développement commercial ». Un seul nom, celui du menu.
+const DEVELOPPEMENT_COMMERCIAL = "Développement commercial";
+
 export const RUBRIQUES: Rubrique[] = [
   { cle: "bureau", libelle: "Vue d’ensemble", href: "/admin/brief", onglets: [{ href: "/admin/brief", libelle: "Vue d’ensemble", exact: true }] },
   // Mission Thira, phase 4 (07/12/2026) : inscriptions, espaces actifs, retour, pages vues, e-mails, comptes de test.
@@ -14,7 +18,7 @@ export const RUBRIQUES: Rubrique[] = [
   { cle: "assistance", libelle: "Assistance clients", href: "/admin/retours", onglets: [{ href: "/admin/retours", libelle: "Demandes et suivi" }] },
   { cle: "finances", libelle: "Abonnements et finances", href: "/admin", onglets: [{ href: "/admin", libelle: "Abonnements et finances" }] },
   { cle: "marketing", libelle: "Marketing et contenus", href: "/admin/marketing", onglets: [{ href: "/admin/marketing", libelle: "Communication et résultats" }, { href: "/admin/publications", libelle: "Articles du site" }] },
-  { cle: "commercial", libelle: "Développement commercial", href: "/admin/territoire", onglets: [{ href: "/admin/territoire", libelle: "Développement territorial" }, { href: "/admin/devis", libelle: "Demandes de contact" }, { href: "/admin/liste-attente", libelle: "Liste d’attente des agences" }] },
+  { cle: "commercial", libelle: DEVELOPPEMENT_COMMERCIAL, href: "/admin/territoire", onglets: [{ href: "/admin/territoire", libelle: DEVELOPPEMENT_COMMERCIAL }, { href: "/admin/devis", libelle: "Demandes de contact" }, { href: "/admin/liste-attente", libelle: "Liste d’attente des agences" }] },
   { cle: "automatismes", libelle: "Automatismes et consignes", href: "/admin/equipes", onglets: [{ href: "/admin/equipes", libelle: "Tâches automatiques" }, { href: "/admin/consignes", libelle: "Consignes du dirigeant" }] },
   { cle: "relais", libelle: "Vacances et relais", href: "/admin/relais", onglets: [{ href: "/admin/relais", libelle: "Vacances et relais" }] },
   { cle: "produit", libelle: "Améliorations du produit", href: "/admin/autonomie?vue=ameliorations", onglets: [{ href: "/admin/autonomie?vue=ameliorations", libelle: "Améliorations du produit" }] },
@@ -32,6 +36,16 @@ export const GROUPES_SUPERVISION = [
   { libelle: "Croissance", cles: ["marketing", "commercial"] },
   { libelle: "Exploitation et sécurité", cles: ["sante", "automatismes", "relais", "produit", "securite", "historique", "parametres"] },
 ];
+
+/**
+ * Une rubrique par sa clé : le nom et l'adresse que lisent les titres et les liens de retour, ceux du menu (lot A du
+ * visuel, 15/12/2026 : la fiche d'un artisan, rangée sous « Réseau d’artisans », revenait à « ← Utilisateurs »).
+ */
+export function rubriqueParCle(cle: string): Rubrique {
+  const rubrique = RUBRIQUES.find((r) => r.cle === cle);
+  if (!rubrique) throw new Error(`Rubrique de supervision inconnue : ${cle}`);
+  return rubrique;
+}
 
 // Les vues ont priorité sur la page générique ; les filtres ne changent pas
 // de rubrique. Le préfixe le plus précis gagne pour les fiches imbriquées.

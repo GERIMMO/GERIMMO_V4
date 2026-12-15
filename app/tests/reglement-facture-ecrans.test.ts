@@ -246,7 +246,7 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
 
   it("explique dès l’accueil de la facturation que ces règlements sont déclarés, sans confirmation bancaire", async () => {
     const avantDetails = texte((await rendre()).split("<details")[0]);
-    expect(avantDetails).toContain("Thira affiche les règlements déclarés par vos clients, sans confirmation bancaire.");
+    expect(avantDetails).toContain("Thira affiche l’état de règlement déclaré par vos clients et les règlements que vous déclarez dans votre registre, sans confirmation bancaire.");
     expect(avantDetails).toContain("Vérifiez la réception sur votre compte.");
   });
 

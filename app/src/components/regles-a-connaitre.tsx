@@ -117,7 +117,8 @@ export function ReglesAConnaitre({
       ) : lignes.length === 0 ? (
         <div className="vide-guide">
           <p className="titre">
-            {publicChoisi ? `Aucune nouvelle règle pour ${PUBLICS_VEILLE[publicChoisi].toLowerCase()} pour l’instant.` : "Aucune nouvelle règle publiée pour l’instant."}
+            {/* Audit visuel du 15/12/2026 (agent 34) : « pour agences et agents immobiliers pour l’instant » répétait « pour ». */}
+            {publicChoisi ? `Aucune nouvelle règle pour les ${PUBLICS_VEILLE[publicChoisi].toLowerCase()} en ce moment.` : "Aucune nouvelle règle publiée pour l’instant."}
           </p>
           <p className="explication">Ce qui vous concerne apparaîtra ici, relu avant publication.</p>
           <div className="geste">

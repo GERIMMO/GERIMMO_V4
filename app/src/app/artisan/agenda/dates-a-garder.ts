@@ -1,5 +1,5 @@
 import type { CreneauMission } from "../acces";
-import { jourCivil } from "../libelles";
+import { heure, jourCivil } from "../libelles";
 
 /**
  * Phase 3, lot 60 (E006, E116) — les dates que l'artisan doit garder libres.
@@ -25,6 +25,21 @@ export function joursAGarder(parMission: Iterable<CreneauMission[]>): Map<string
     }
   }
   return jours;
+}
+
+/**
+ * La ligne d'une date à garder libre, sous le titre de sa journée.
+ *
+ * Lot A du visuel (15/12/2026) : une mission dont trois dates sont proposées au locataire paraissait sous trois jours,
+ * puis dans « Sans rendez-vous », sans que rien ne dise que c'était la même mission ni que ces dates étaient des choix
+ * possibles (et le jour, déjà écrit dans le titre, était répété dans la ligne). La ligne donne donc l'heure, le dossier
+ * et le rang de la date parmi celles proposées ; la carte de la mission reste seule, dans « Sans rendez-vous ».
+ */
+export function ligneDateAGarder(creneau: CreneauMission, rang: number, total: number, dossier: string | null | undefined): string {
+  const heures = `${heure(creneau.debut)} – ${heure(creneau.fin)}`;
+  const mission = dossier ? ` · Dossier ${dossier}` : "";
+  const quelle = total > 1 ? `date ${rang + 1} sur ${total} proposée au locataire` : "date proposée au locataire";
+  return `${heures}${mission} — ${quelle}, à garder libre`;
 }
 
 /**

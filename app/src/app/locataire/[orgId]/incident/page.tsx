@@ -55,9 +55,16 @@ export default async function PageSignalerIncident(
           fois, dans la carte d'urgence. */}
       <div className="entete-page">
         <TitreEcran rubrique="incidents">Signaler un problème</TitreEcran>
-        <Link href={`/locataire/${orgId}/demandes`} className="lien-discret inline-flex min-h-11 items-center">
-          Suivre mes demandes{enCours > 0 ? ` (${enCours} en cours)` : ""}{"\u00a0"}→
-        </Link>
+        <div className="flex flex-wrap gap-x-4">
+          {/* Audit visuel de Codex du 15/12/2026 : à 320 px, les consignes d'urgence remplissaient le premier écran ; le
+              locataire qui les connaît va droit au formulaire, au doigt comme au clavier (sans passer par les numéros). */}
+          {bailActif && <a href="#votre-signalement" className="lien-discret inline-flex min-h-11 items-center">
+            Commencer le signalement{"\u00a0"}↓
+          </a>}
+          <Link href={`/locataire/${orgId}/demandes`} className="lien-discret inline-flex min-h-11 items-center">
+            Suivre mes demandes{enCours > 0 ? ` (${enCours} en cours)` : ""}{"\u00a0"}→
+          </Link>
+        </div>
       </div>
 
       <ReflexesUrgence surFormulaire={bailActif} interlocuteur={qui} />

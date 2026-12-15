@@ -16,7 +16,6 @@ import {
   chargerSollicitations,
   chargerVersionsDevis,
   verifierAccesArtisan,
-  type LigneSollicitation,
 } from "../../acces";
 import { PhotosDeLaDemande } from "../../photos-demande";
 import {
@@ -27,6 +26,7 @@ import {
   libelle,
   NATURES_TRAVAUX,
   STATUTS_SOLLICITATION,
+  tonStatutSollicitation,
 } from "../../libelles";
 import { VersionsPrecedentes } from "./versions-precedentes";
 import {
@@ -58,18 +58,6 @@ export async function generateMetadata(
     title: demande && !demandeAChiffrer(demande.statut) ? "Demande de devis" : "Répondre à une demande",
   };
 }
-
-const TON_STATUT: Record<LigneSollicitation["statut"], "alerte" | "ok" | "encre" | "neutre"> = {
-  envoyee: "alerte",
-  retenue: "ok",
-  devis_depose: "encre",
-  declinee: "neutre",
-  non_retenue: "neutre",
-  expiree: "neutre",
-  annulee: "neutre",
-  refusee: "neutre",
-  revision_demandee: "alerte",
-};
 
 /**
  * Répondre à une demande de devis.
@@ -139,8 +127,9 @@ export default async function PageRepondreDevis(
         <MarqueAgence nom={demande.agence_nom} taille="grande" />
         <span className="flex flex-wrap items-center gap-2">
           {demande.urgence === "urgente" && <Etiquette ton="alerte">Urgent</Etiquette>}
-          <Etiquette ton={close ? TON_STATUT[demande.statut] : enRevision ? "alerte" : "attente"}>
-            {close ? libelle(STATUTS_SOLLICITATION, demande.statut) : enRevision ? "Révision demandée" : "À chiffrer"}
+          {/* Couleur et libellé du statut : les mêmes tables que la liste des demandes (libelles.ts). */}
+          <Etiquette ton={tonStatutSollicitation(demande.statut)}>
+            {libelle(STATUTS_SOLLICITATION, demande.statut)}
           </Etiquette>
         </span>
       </div>

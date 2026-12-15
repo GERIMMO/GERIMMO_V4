@@ -12,6 +12,7 @@ import {
   COULEURS_ETAT_INCIDENT,
   ETATS_INCIDENT,
   incidentsATraiter,
+  intituleIncident,
   titreIncident,
   titreIncidentProprietaire,
 } from "@/lib/incidents";
@@ -228,11 +229,32 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   // téléphone.
   const ouvert = sel ?? visibles[0]?.id ?? null;
 
+  // L'intitulé d'un rang : celui que la liste affiche, et que reprend le titre de l'écran quand le dossier est ouvert.
+  const intitule = (i: Rang) => (estProprietaire ? titreIncidentProprietaire(i) : intituleIncident(i));
+  // Lot A de l'audit visuel (15/12/2026) : sous 1100 px, le dossier sélectionné REMPLACE la liste, mais l'écran
+  // restait titré « Incidents », le retour placé sous ce titre. Il est titré par le dossier (référence et intitulé),
+  // le retour au-dessus ; sur bureau, la liste reste à gauche et le titre « Incidents » demeure.
+  const dossierSelectionne = sel ? incidentsParId.get(sel) : undefined;
+  const titreDossier = dossierSelectionne ? `${dossierSelectionne.numero} · ${intitule(dossierSelectionne)}` : null;
+
   return (
     <main className="incidents-page mx-auto w-full max-w-7xl flex-1 p-4 sm:p-7" data-parcours-intervention={estProprietaire || undefined} data-proprietaire={estProprietaire || undefined} data-selection={sel ? "active" : undefined}>
       <header className="entete-page incidents-entete">
         <div>
-          <TitreEcran rubrique="incidents">Incidents</TitreEcran>
+          {/* Visible sous 1100px seulement (.retour-liste) : la liste est masquée */}
+          {sel && (
+            <Link href={lien(vue, null)} className="retour-liste mb-2">
+              ← Tous les incidents
+            </Link>
+          )}
+          <TitreEcran rubrique="incidents">
+            {titreDossier ? (
+              <>
+                <span className="max-[1100px]:hidden">Incidents</span>
+                <span className="hidden max-[1100px]:inline">{titreDossier}</span>
+              </>
+            ) : "Incidents"}
+          </TitreEcran>
           {!estProprietaire && <p>Du signalement à la résolution, gardez le fil de chaque intervention.</p>}
         </div>
         <div className={`incidents-entete-actions${sel ? " max-[1100px]:hidden" : ""}`}>
@@ -363,8 +385,9 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
                     <span>{i.numero}</span>
                     <time dateTime={i.created_at}>{formaterDate(i.created_at)}</time>
                   </span>
-                  <b className="incident-rang-titre">{estProprietaire ? titreIncidentProprietaire(i) : titreIncident(i.categorie)}</b>
-                  <span className="incident-rang-lot">{estProprietaire ? (i.lot_id?lot?.nom??titreIncident(i.categorie):"Parties communes") : lot?.nom ?? "Parties communes"}</span>
+                  <b className="incident-rang-titre">{intitule(i)}</b>
+                  {/* Lot A (15/12/2026) : la catégorie passe en sous-titre, devant le lot, quand l'intitulé n'est pas elle. */}
+                  <span className="incident-rang-lot">{estProprietaire ? (i.lot_id?lot?.nom??titreIncident(i.categorie):"Parties communes") : [intitule(i) !== titreIncident(i.categorie) && titreIncident(i.categorie), lot?.nom ?? "Parties communes"].filter(Boolean).join(" · ")}</span>
                   <span className="incident-rang-etats">
                     {i.urgence === "urgente" && <span className="puce puce-rouge">Urgent</span>}
                     {i.etat !== "clos" && idsAvecDevisADecider.has(i.id) && (
@@ -403,12 +426,6 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
             n'avait rien à faire sélectionner. */}
         {ouvert && (
           <div className={`min-w-0${sel ? "" : " max-[1100px]:hidden"}`}>
-            {/* Visible sous 1100px seulement (.retour-liste) : la liste est masquée */}
-            {sel && (
-              <Link href={lien(vue, null)} className="retour-liste mb-2">
-                ← Tous les incidents
-              </Link>
-            )}
             <PaneIncident
               key={ouvert}
               orgId={orgId}

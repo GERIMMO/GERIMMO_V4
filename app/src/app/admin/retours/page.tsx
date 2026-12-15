@@ -67,7 +67,7 @@ export default async function PageRetours({ searchParams }: { searchParams: Prom
       <div className="flex flex-wrap gap-2"><Link href="/admin/donnees" className="btn-secondaire">Demandes sur les données</Link>
       <Link href="/admin/retours?nature=idee" className="btn-secondaire"><Lightbulb size={16} aria-hidden="true" />Revue des idées</Link></div>
     </header>
-    <div className={shared.stats} data-columns="3" aria-label="Résumé des demandes">
+    <div className={shared.stats} data-columns="3" data-compact="mobile" aria-label="Résumé des demandes">
       <a href="#demandes" className={shared.stat}><span className={shared.statIcon}><MessagesSquare size={20} aria-hidden="true" /></span><strong>{totalConnu ? total : "—"}</strong><span>Demandes{filtreActif ? " sélectionnées" : " reçues"}</span><small>{file.error ? "Lecture indisponible" : !totalConnu ? "Total indisponible sur cette page" : filtreActif ? "Selon les filtres en cours" : "Tous les états et catégories"}</small></a>
       <a href="#demandes" className={shared.stat} data-tone="ambre"><span className={shared.statIcon}><MessageCircle size={20} aria-hidden="true" /></span><strong>{file.error ? "—" : nouveaux}</strong><span>Nouvelles demandes</span><small>Parmi les demandes affichées</small></a>
       <a href="#demandes" className={shared.stat} data-tone="rouge"><span className={shared.statIcon}><TriangleAlert size={20} aria-hidden="true" /></span><strong>{file.error ? "—" : bloquants}</strong><span>Blocages à traiter</span><small>Parmi les demandes affichées</small></a>
@@ -82,7 +82,7 @@ export default async function PageRetours({ searchParams }: { searchParams: Prom
       {!reexamens.error && Number(reexamens.count) > 0 && <strong>{reexamens.count} idée{reexamens.count === 1 ? " a" : "s ont"} atteint {reexamens.count === 1 ? "sa" : "leur"} date de réexamen.</strong>}
     </section>}
     <div className={styles.layout}>
-      <section id="demandes" className={styles.panel} aria-labelledby="demandes-titre">
+      <section id="demandes" className={`${styles.panel} ${styles.compactMobile}`} aria-labelledby="demandes-titre">
         <div className={styles.panelHeading}><div><h2 id="demandes-titre">Les demandes clients</h2><p>{filtreActif ? "La liste tient compte de la catégorie, de l’état et de l’organisation choisis." : "Problèmes, questions, idées et contestations : un suivi pour chaque demande."}</p></div><MessagesSquare size={20} aria-hidden="true" /></div>
         {(total > 0 || filtreActif || file.error) && <>
           <nav aria-label="Files de retours" className={shared.filters}>{Object.entries(NATURES).map(([k,v]) => <Link key={k} href={adresse(1,k)} aria-current={nature === k ? "true" : undefined}>{v}</Link>)}</nav>

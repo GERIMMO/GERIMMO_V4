@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Activity, ArrowUpRight, BookOpenCheck, ChevronDown, CircleAlert, Clock3, Pause, RefreshCw, Settings2, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { EQUIPES, MISSIONS, type Mission } from "@/lib/missions";
-import { bilanLisible, chargerEtatTaches, type EtatTache, type PassageDeMission } from "@/lib/sante-service";
+import { bilanLisible, chargerEtatTaches, TACHES, type EtatTache, type PassageDeMission } from "@/lib/sante-service";
 import { formaterDateHeureParis, NOTE_FUSEAU } from "@/lib/heure-paris";
 import { AtelierQualite } from "./qualite";
 import { Commandes } from "./commandes";
@@ -53,9 +53,13 @@ export default async function Page(){
   </section>};
  });
  const attention=cards.filter(c=>c.state==="attention").length;const paused=cards.filter(c=>c.state==="pause").length;const healthy=cards.filter(c=>c.state==="ok").length;
+ // Lot A du visuel (15/12/2026) : Santé compte toutes les tâches automatiques (TACHES : les missions, plus le suivi des
+ // dossiers, la sauvegarde et les factures) ; cet écran ne montre que les missions, celles qu'on met en pause ou lance
+ // ici. Même lecture (chargerEtatTaches), pas le même périmètre : les libellés le disent.
+ const autres=TACHES.filter(t=>!Object.hasOwn(MISSIONS,t.nom)).length;
  return <main className={base.page}>
   <header className={base.header}><TitreEcran rubrique="personnes">Automatismes et consignes</TitreEcran><div className={styles.actions}><a href="/admin/equipes" className="btn-secondaire"><RefreshCw size={15} aria-hidden="true"/>Actualiser</a><Link href="/admin/consignes" className="btn-secondaire"><BookOpenCheck size={16} aria-hidden="true"/>Consignes du dirigeant</Link></div></header>
-  <div className={base.stats}>{[{n:cards.length,title:"Tâches suivies",detail:`Les missions de ${MARQUE.nom}`,icon:Settings2,tone:"bleu"},{n:healthy,title:"À l’heure",detail:"Dernière exécution confirmée",icon:Activity,tone:"vert"},{n:attention,title:"À vérifier",detail:"Retard, connexion ou première exécution",icon:CircleAlert,tone:"ambre"},{n:paused,title:"En pause",detail:"Pause volontaire",icon:Pause,tone:"bleu"}].map((s,i)=><div key={s.title} className={base.stat} data-tone={s.tone}><span className={base.statIcon}><s.icon size={19} aria-hidden="true"/></span><strong>{i===0||available?s.n:"—"}</strong><span>{s.title}</span><small>{s.detail}</small></div>)}</div>
+  <div className={base.stats}>{[{n:cards.length,title:"Tâches réglables ici",detail:autres?`Santé et connexions suit aussi ${autres} tâche${autres>1?"s":""} technique${autres>1?"s":""}`:`Les missions de ${MARQUE.nom}`,icon:Settings2,tone:"bleu"},{n:healthy,title:"À l’heure",detail:"Dernière exécution confirmée",icon:Activity,tone:"vert"},{n:attention,title:"À vérifier",detail:"Parmi ces tâches : retard, connexion ou première exécution",icon:CircleAlert,tone:"ambre"},{n:paused,title:"En pause",detail:"Pause volontaire",icon:Pause,tone:"bleu"}].map((s,i)=><div key={s.title} className={base.stat} data-tone={s.tone}><span className={base.statIcon}><s.icon size={19} aria-hidden="true"/></span><strong>{i===0||available?s.n:"—"}</strong><span>{s.title}</span><small>{s.detail}</small></div>)}</div>
   {!available&&<p role="alert" className={styles.notice}>Le suivi est indisponible. Actualisez avant de vous fier aux états des tâches.</p>}
   <p className={console.consignes}>Mettre en pause arrête les prochaines exécutions ; une tâche déjà commencée peut se terminer. <Link className="underline" href="/admin/relais">Vacances et relais : limites et arrêt d’urgence</Link>.</p>
 

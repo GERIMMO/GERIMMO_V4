@@ -158,3 +158,24 @@ describe("un seul chiffre pour l’accueil et « À faire »", () => {
     expect(tableau).toContain("2 échéances dues, dont 1 à vérifier avant toute relance");
   });
 });
+
+describe("lot A de l’audit visuel (15/12/2026) : « À faire » dit le chiffre une fois", () => {
+  it("une seule partie redirait le total : le détail se tait", () => {
+    expect(detaillerCompteTaches({ total: 2, loyers: 0, locations: 0, rapports: 0, alertes: 0, autres: 2 })).toBe("");
+    expect(detaillerCompteTaches({ total: 3, loyers: 3, locations: 0, rapports: 0, alertes: 0, autres: 0 })).toBe("");
+  });
+
+  it("sans loyer ni location avant elle, la carte s’appelle « Tâches à traiter » et ne recompte pas", async () => {
+    // Cas du banc : la location du studio à préparer et l’avis de taxe foncière, rien d’autre.
+    m.verifications.mockResolvedValue(lecture([], []));
+    const page = await aFaire();
+    expect(page).toContain("2 à traiter");
+    expect(page).toContain("Tâches à traiter");
+    expect(page).not.toContain("Autres tâches");
+    expect(page).not.toContain("2 autres tâches.");
+    expect(page).not.toContain("tâches dans vos logements");
+    expect(page).toContain("Saisir l’avis de taxe foncière 2026");
+    // L’accueil garde son compteur : c’est le seul chiffre de sa carte.
+    expect(await accueil()).toContain("2 tâches dans vos logements");
+  });
+});

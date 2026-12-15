@@ -247,12 +247,14 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
     // max-[860px] ci-dessous restent justes.
     <div className="loc-grille">
       <div className="loc-carte">
-        <StatutCopieLocale statut={statut} />
-        <h2 className="titre-carte text-base font-medium" tabIndex={-1} data-titre-reprise>Votre signalement</h2>
+        {/* Audit visuel de Codex du 15/12/2026 : le titre vient d'abord (cible du lien « Commencer le signalement »),
+            la mention de la copie sur l'appareil ensuite, avant le premier champ. */}
+        <h2 id="votre-signalement" className="titre-carte scroll-mt-24 text-base font-medium" tabIndex={-1} data-titre-reprise>Votre signalement</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Une ou deux photos prises sur le vif évitent souvent un déplacement
           pour rien.
         </p>
+        <StatutCopieLocale statut={statut} />
         <form data-protection-saisie="locale"
           action={action}
           // React remet le formulaire à zéro même après un refus. Le reset

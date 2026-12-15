@@ -57,3 +57,33 @@ describe("Statistiques : « Coût constaté » seulement quand un artisan a donn
     expect(t).not.toContain("Coût estimé");
   });
 });
+
+// Audit visuel de Codex du 15/12/2026 : sur le banc, l'émulateur rend les centimes (bigint) en texte ; `+` les mettait
+// bout à bout et le montant géant sortait des tuiles. Le calcul convertit chaque montant avant de le cumuler.
+describe("Statistiques : des centimes reçus en texte s'additionnent", () => {
+  it("deux devis en texte sur un incident donnent leur somme, pas leur juxtaposition", async () => {
+    banc.supabase = baseSimulee({
+      incidents: [{ id: "inc-1", organization_id: ORG, lot_id: "lot-1", etat: "en_cours", imputation: "proprietaire", created_at: "2026-12-01T00:00:00Z", clos_le: null }],
+      lots: [{ id: "lot-1", organization_id: ORG, nom: "Lot 1", bien_id: "bien-1" }],
+      incident_devis: [
+        { id: "devis-1", organization_id: ORG, incident_id: "inc-1", statut: "retenu", montant_ttc_cents: "34000" },
+        { id: "devis-2", organization_id: ORG, incident_id: "inc-1", statut: "retenu", montant_ttc_cents: "5000" },
+      ],
+      incident_interventions: [{ id: "mission-1", organization_id: ORG, incident_id: "inc-1" }],
+      intervention_comptes_rendus: [],
+    }).client;
+    const t = texte(renderToStaticMarkup(await PageStatistiques(params())));
+    expect(t).toContain("390,00 €");
+    expect(t).not.toMatch(/340 ?050|3 ?400 ?050/);
+  });
+
+  it("un montant final en texte s'ajoute de même", async () => {
+    banc.supabase = base([
+      { id: "cr-1", organization_id: ORG, intervention_id: "mission-1", montant_final_cents: "12000" },
+      { id: "cr-2", organization_id: ORG, intervention_id: "mission-1", montant_final_cents: "8000" },
+    ]);
+    const t = texte(renderToStaticMarkup(await PageStatistiques(params())));
+    expect(t).toContain("Coût constaté");
+    expect(t).toContain("200,00 €");
+  });
+});

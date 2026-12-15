@@ -691,3 +691,18 @@ mot pour mot :
   Le libellé « Brouillon enregistré » du devis artisan reste tel quel (les lignes en préparation sont bien
   enregistrées en base). Les données d'essai du banc (point 9 de la partie agence) relèvent d'une décision métier :
   non traitées.
+- **Second audit du visuel (Codex), 15/12 vers 12 h 15 et 12 h 30 (heure de Paris)**. Message reçu : le compte rendu
+  d'un audit visuel de Codex (trois priorités : statistiques des interventions côté propriétaire, Assistance clients
+  sur téléphone, bouton principal de Finances), avec des liens vers l'ordinateur du dirigeant, inaccessibles depuis la
+  session. Puis, texte reçu mot pour mot : « Si tu n'as pas accès, fais un prompt pour demander à codex de mettre ce
+  dont ta besoin sur git ». Le dépôt GERIMMO_V4 étant public (règle du 03/12), le message pour Codex demande un dépôt
+  privé distinct, sans secret ni session ; Codex y a déposé son rapport (rien sur GERIMMO_V4).
+  Lecture prudente (la question « Voulez-vous que je corrige ces trois points… » est restée sans réponse explicite,
+  l'accès au rapport ayant été ouvert pour que Claude s'en serve) : corrections ajoutées à la PR #439 déjà ouverte
+  (même audit du visuel, mêmes fichiers), sans fusion ni mise en ligne. Laissés au dirigeant : le choix entre
+  « Accueil » et « Tableau de bord » dans les menus (choix de mots, lot E). Non traités dans cette PR : la conversion
+  des grands nombres par l'émulateur local des tests (le banc rend les montants en texte, la production en nombres ;
+  l'écran est rendu robuste aux deux, la correction du banc commun sera proposée à part) et la photo de l'artisan
+  (image en http refusée par la règle de sécurité du banc, sans effet en production). Sous 390 px de large, la
+  console garde le nombre seul de « À traiter » (le libellé reste lu par les lecteurs d'écran) : l'afficher ferait
+  déborder l'en-tête.

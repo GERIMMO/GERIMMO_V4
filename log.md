@@ -9751,3 +9751,13 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
 - Contrôles automatiques : aucun débordement, aucune erreur de page, aucune page vide, aucun bouton sans nom.
 - Aucun défaut bloquant confirmé ; les constats (incohérences de dessin, de mots, chiffres qui se contredisent,
   fautes) sont dans un document privé, pas dans ce dépôt public. Cinq lots de correction proposés au dirigeant.
+
+## [2026-12-15] audit | Second audit du visuel (Codex) : corrections ajoutées à la PR #439
+
+- Rapport de Codex lu dans un dépôt privé (rien dans ce dépôt public) ; chaque constat revérifié sur le banc local.
+- Corrigés dans la PR #439 : montants des statistiques additionnés même reçus en texte, tuiles qui ne débordent plus,
+  lien « Finances » chez le propriétaire, Assistance clients resserrée sur téléphone, encaissement du loyer en retard
+  en bouton principal de Finances, survol du menu limité aux souris, libellé « À traiter » visible dès 390 px, doublon
+  « Articles du site » retiré, lien « Commencer le signalement » chez le locataire.
+- Laissés au dirigeant ou proposés à part : « Accueil » ou « Tableau de bord » (choix de mots), conversion des nombres
+  par l'émulateur des tests, photo de l'artisan (effet du banc seulement).

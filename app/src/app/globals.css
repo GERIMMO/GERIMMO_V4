@@ -363,7 +363,11 @@ a:hover > [data-slot="card"] {
 .kpi.vert .chiffre, .kpi.vert .eyebrow { color: var(--success-soft-foreground); }
 .kpi.ambre { border-left-color: var(--warning); }
 .kpi.ambre .chiffre, .kpi.ambre .eyebrow { color: var(--warning-soft-foreground); }
+/* Audit visuel de Codex du 15/12/2026 : un montant long (espaces insécables entre les milliers) ne trouvait aucune
+   coupure, sortait de sa tuile et élargissait l'écran jusqu'à pousser « Menu » hors de la barre du bas. Il revient à
+   la ligne dans sa tuile plutôt que de déborder. */
 .kpi .chiffre {
+  overflow-wrap: anywhere;
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums;
   font-size: clamp(21px, 15cqi, 29px);
   font-weight: 700;
@@ -2026,8 +2030,13 @@ a:focus-visible > .carte-espace {
   transition: background var(--duree-rapide) ease, color var(--duree-rapide) ease;
 }
 .coquille-menu a { position: relative; }
-.coquille-menu summary:hover { background: var(--survol); color: var(--texte); }
-.coquille-menu a:not(.actif):hover { background: var(--marque-clair); color: var(--marque-sombre); }
+/* Audit visuel de Codex du 15/12/2026 : sur téléphone, le doigt qui touche « Menu » reste posé là où s'ouvre ensuite le
+   bas du tiroir ; le navigateur y laissait le survol, et « Aide » prenait un fond plein, comme la page en cours. Le
+   survol ne colore une entrée que sur un appareil qui survole vraiment (souris, pavé tactile). */
+@media (hover: hover) {
+  .coquille-menu summary:hover { background: var(--survol); color: var(--texte); }
+  .coquille-menu a:not(.actif):hover { background: var(--marque-clair); color: var(--marque-sombre); }
+}
 .coquille-menu a.actif {
   background: var(--marque);
   color: var(--sur-marque);
@@ -2048,7 +2057,7 @@ a:focus-visible > .carte-espace {
   opacity: 0.85;
   transition: transform var(--duree-rapide) ease;
 }
-.coquille-menu a:hover svg { transform: translateY(-1px); }
+@media (hover: hover) { .coquille-menu a:hover svg { transform: translateY(-1px); } }
 .coquille-menu a.actif svg { opacity: 1; }
 .coquille-menu .lib { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

@@ -166,20 +166,23 @@ export default async function PageStatistiques(
       m.incident_id,
     ])
   );
+  // Audit visuel de Codex du 15/12/2026 : sur le banc, l'émulateur rend les centimes (bigint) en texte, et `+` les
+  // mettait bout à bout (« 0 » + « 34000 » + « 5000 ») ; le montant géant sortait des tuiles. La production les rend en
+  // nombres, mais le calcul ne doit pas dépendre de la forme reçue : chaque montant est converti avant d'être cumulé.
   const engagePar = new Map<string, number>();
-  for (const d of (devisBruts ?? []) as { incident_id: string; montant_ttc_cents: number }[]) {
+  for (const d of (devisBruts ?? []) as { incident_id: string; montant_ttc_cents: number | string }[]) {
     if (!incidentsDuPerimetre.has(d.incident_id)) continue;
-    engagePar.set(d.incident_id, (engagePar.get(d.incident_id) ?? 0) + d.montant_ttc_cents);
+    engagePar.set(d.incident_id, (engagePar.get(d.incident_id) ?? 0) + Number(d.montant_ttc_cents));
   }
   const finalPar = new Map<string, number>();
   for (const cr of (comptesRendusBruts ?? []) as {
     intervention_id: string;
-    montant_final_cents: number | null;
+    montant_final_cents: number | string | null;
   }[]) {
     if (cr.montant_final_cents === null) continue;
     const incidentId = incidentDeMission.get(cr.intervention_id);
     if (!incidentId || !incidentsDuPerimetre.has(incidentId)) continue;
-    finalPar.set(incidentId, (finalPar.get(incidentId) ?? 0) + cr.montant_final_cents);
+    finalPar.set(incidentId, (finalPar.get(incidentId) ?? 0) + Number(cr.montant_final_cents));
   }
 
   const idsChiffres = [...new Set([...engagePar.keys(), ...finalPar.keys()])];
@@ -246,8 +249,10 @@ export default async function PageStatistiques(
       {estProprietaire && (
         <p className="text-sm text-muted-foreground">
           Incidents et délais. Voir aussi :{" "}
+          {/* Audit visuel de Codex du 15/12/2026 : chez le propriétaire, cette page s'appelle « Finances » (titre et
+              menu) ; le lien porte le nom de la page où il mène. */}
           <Link href={`${base}/loyers`} className="lien-discret">
-            Loyers &amp; charges
+            Finances
           </Link>
           {" · "}
           <Link href={`${base}/comptabilite/fiscal`} className="lien-discret">

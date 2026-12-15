@@ -270,14 +270,14 @@ describe("« Loyers & charges » (agence) : le terme repris au décompte reste c
   it("la tuile de l’agence annonce uniquement ce qui est reçu, sans ajouter un crédit", async () => {
     const avecCredit = { ...ligne(SUIVANT, "appel-paye", "Petit Anne", 600, 400, "partiel"), montant_compense: 100 };
     const { texte } = await page([avecCredit]);
-    expect(texte).toContain("Reçu sur la période 400,00 €");
+    expect(texte).toContain("Reçu sur novembre 2026 400,00 €");
     expect(texte).not.toContain("Couvert sur la période 500,00 €");
   });
 
   it("il pèse dans l'appelé et le reste dû, mais seul l'autre impayé est compté et listé « à relancer »", async () => {
     const { texte, carte, rangsImpayes, html } = await page([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 0, "impaye"), ligne(SUIVANT, "appel-paye", "Petit Anne", 400, 400, "paye")]);
     expect(texte).toContain("Appelé ce mois 1 540,00 €");
-    expect(texte).toContain("Reçu sur la période 400,00 € 1 sur 3 réglé en entier");
+    expect(texte).toContain("Reçu sur novembre 2026 400,00 € 1 sur 3 réglé en entier");
     // Audit du 01/12/2026 : la tuile du mois dit ce qui reste à échoir, sans relance ; le reste dû se ventile (échu de ce
     // mois, repris au décompte) et le compte des relances est dans le bloc des retards.
     expect(texte).toContain("À échoir 0,00 € aucun terme de ce mois en attente de son échéance · 500,00 € de ce mois déjà échus : voir les retards À encaisser sur novembre 2026 500,00 € Ce mois seulement · retards de tous les mois plus bas Repris au décompte de départ · 640,00 €");

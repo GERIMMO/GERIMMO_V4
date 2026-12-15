@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_STATUT_ORGANISATION } from "@/lib/libelles";
 import { formaterDate } from "@/lib/ged";
 import {
+  detailOrganisation,
   familleOrganisation,
   LIBELLES_STATUT_ARTISAN,
   LIBELLES_SIRET,
@@ -94,7 +95,7 @@ export default async function PageClients({ searchParams }: { searchParams: Prom
   const artisans = trierArtisans((artisansBruts.data ?? []) as Artisan[]);
   const clients: ClientResume[] = [
     ...organisations.map(o => ({ id: o.id, famille: familleOrganisation(o.type), nom: o.name,
-      detail: [o.city, o.email_contact, o.status === "essai" && o.essai_fin ? `Essai jusqu’au ${formaterDate(o.essai_fin)}` : null].filter(Boolean).join(" · ") || `Inscrit le ${formaterDate(o.created_at)}`,
+      detail: detailOrganisation(o),
       recherche: [o.city,o.email_contact].filter(Boolean).join(" "), statut: LIBELLES_STATUT_ORGANISATION[o.status] ?? o.status,
       ton: (o.status === "active" ? "vert" : o.status === "essai" ? "ambre" : o.status === "suspendue" ? "rouge" : "gris") as ClientResume["ton"], enAttente: false, href: `/admin/organisations/${o.id}` })),
     ...artisans.map(a => ({ id: a.id, famille: "artisan" as const, nom: a.raison_sociale,

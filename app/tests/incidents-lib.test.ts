@@ -6,6 +6,9 @@ import { describe, expect, it } from "vitest";
 import {
   CATEGORIES_INCIDENT,
   COULEURS_ETAT_INCIDENT,
+  ETAPES_INCIDENT,
+  ETATS_A_QUALIFIER,
+  ETATS_A_TRAITER,
   ETATS_INCIDENT,
   IMPUTATIONS_INCIDENT,
   MOTIFS_CLOTURE,
@@ -14,7 +17,9 @@ import {
   TRANSITIONS_INCIDENT,
   type EtatIncident,
   categorieIncident,
+  intituleIncident,
   libelleEtatLocataire,
+  libelleEvenementIncident,
   piecesIncidentDuLot,
   titreIncident,
   transitionIncidentPossible,
@@ -145,5 +150,40 @@ describe("pièces proposées pour un incident sur un lot (FL-01)", () => {
     expect(piecesIncidentDuLot(["Chambre 1"], ["Cuisine", "Salle d'eau", "Chambre 1"])).toEqual([
       "Chambre 1", "Cuisine", "Salle d'eau", "Parties communes",
     ]);
+  });
+});
+
+describe("lot A de l’audit visuel (15/12/2026) : intitulés et statuts d’un même dossier", () => {
+  it("l’intitulé d’un rang : le titre saisi, sinon la première ligne de la description, sinon la catégorie", () => {
+    expect(intituleIncident({ titre: "  Fuite sous l’évier  ", categorie: "plomberie_canalisation" })).toBe("Fuite sous l’évier");
+    expect(intituleIncident({ titre: " ", categorie: "plomberie_canalisation", description: "Le robinet goutte\nDepuis lundi" }))
+      .toBe("Le robinet goutte");
+    const long = "a".repeat(120);
+    expect(intituleIncident({ categorie: "plomberie_canalisation", description: long })).toBe(`${"a".repeat(87)}…`);
+    expect(intituleIncident({ categorie: "plomberie_canalisation", description: null })).toBe(titreIncident("plomberie_canalisation"));
+  });
+
+  it("l’état « en cours » ne reprend pas le mot du filtre « En cours », qui compte tous les dossiers non clos", () => {
+    expect(ETATS_INCIDENT.en_cours).not.toBe("En cours");
+    expect(ETAPES_INCIDENT.en_cours).not.toBe("Artisan");
+  });
+
+  it("la frise et la puce disent les mêmes mots, la frise sans la consigne de travail", () => {
+    for (const e of Object.keys(ETATS_INCIDENT) as EtatIncident[]) {
+      expect(ETATS_INCIDENT[e].startsWith(ETAPES_INCIDENT[e])).toBe(true);
+    }
+  });
+
+  it("« à qualifier » : les dossiers dont la puce demande une qualification, et eux seuls", () => {
+    expect([...ETATS_A_QUALIFIER].sort()).toEqual(["declare", "rouvert"]);
+    for (const e of ETATS_A_QUALIFIER) expect(ETATS_A_TRAITER).toContain(e);
+    expect(ETATS_A_QUALIFIER).not.toContain("qualifie");
+  });
+
+  it("une consultation en devis unique se lit « Demande de devis envoyée » ; la mise en concurrence garde son libellé", () => {
+    expect(libelleEvenementIncident({ type: "consultation", details: { devis_unique_assume: true } })).toBe("Demande de devis envoyée");
+    expect(libelleEvenementIncident({ type: "consultation", details: { devis_unique_assume: false } })).toBe("Mise en concurrence ouverte");
+    expect(libelleEvenementIncident({ type: "consultation", details: null })).toBe("Mise en concurrence ouverte");
+    expect(libelleEvenementIncident({ type: "type_inconnu" })).toBe("type_inconnu");
   });
 });

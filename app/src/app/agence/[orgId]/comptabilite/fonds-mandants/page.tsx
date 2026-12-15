@@ -57,7 +57,9 @@ export default async function PageFondsMandants({ params, searchParams }: {
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
       <header>
-        <Link className="lien-discret inline-flex min-h-11 items-center" href={base}>← Finances</Link>
+        {/* Audit visuel du 15/12/2026 : le retour disait « Finances », une entrée qui n'existe qu'au menu du propriétaire
+            (cette page est réservée au responsable d'agence). Il reprend le titre de la page qu'il rouvre. */}
+        <Link className="lien-discret inline-flex min-h-11 items-center" href={base}>← Écritures &amp; rapports de gestion</Link>
         <div className="entete-page"><TitreEcran rubrique="finances">Fonds mandants</TitreEcran></div>
         <p className="text-sm text-muted-foreground">Suivez les sommes détenues pour vos mandats et rapprochez chaque compte de son relevé.</p>
       </header>

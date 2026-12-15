@@ -35,8 +35,10 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
       action={<Link href="/artisan/agenda" className={styles.lienAgenda}><CalendarDays size={17} aria-hidden/>Mon agenda</Link>}>
       <div className="mt-1 flex items-center gap-2">
         <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-          {MARQUE.nom} affiche les règlements déclarés par vos clients, sans confirmation bancaire.
-          Vérifiez la réception sur votre compte.
+          {/* Lot A du visuel (15/12/2026) : l'écran montre deux déclarations distinctes, celle du client (l'état de sa
+              facture, D23) et celle de l'artisan (son registre). La mise en garde n'est dite qu'ici. */}
+          {MARQUE.nom} affiche l’état de règlement déclaré par vos clients et les règlements que vous déclarez dans votre
+          registre, sans confirmation bancaire. Vérifiez la réception sur votre compte.
         </p>
         <InfoContextuelle libelle="Où lire le règlement déclaré par mon client ?">
           La date et le moyen de paiement indiqués par votre client s’affichent sur la facture.

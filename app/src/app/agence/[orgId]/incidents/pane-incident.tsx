@@ -19,14 +19,15 @@ import {
   CANAUX_INCIDENT,
   COULEURS_ETAT_INCIDENT,
   COULEURS_IMPUTATION,
+  ETAPES_INCIDENT,
   ETATS_INCIDENT,
   IMPUTATIONS_INCIDENT,
   MOTIFS_CLOTURE,
   MOTIFS_CLOTURE_PAR_ETAT,
-  TYPES_EVENEMENT_INCIDENT,
   URGENCES_INCIDENT,
   type EtatIncident,
   categorieIncident,
+  libelleEvenementIncident,
   titreIncident,
   titreIncidentProprietaire,
   transitionIncidentPossible,
@@ -65,20 +66,10 @@ type Evenement = {
 
 export type MembreGerant = { account_id: string; email: string; role: string };
 
-// Libellés COURTS de la barre d'étapes. À cinq segments, « TERMINÉ — À
-// CLÔTURER » (le libellé complet de ETATS_INCIDENT) ne tient plus dans une
-// colonne de la vue scindée sur téléphone. La puce d'état, en haut du dossier,
-// continue de porter le libellé entier : c'est elle qui informe, la barre ne
-// fait que situer.
-const ETAPES_FLUX: Record<EtatIncident, string> = {
-  declare: "À qualifier",
-  rouvert: "Rouvert",
-  qualifie: "Qualifié",
-  affecte: "Artisan",
-  en_cours: "Artisan",
-  termine: "Terminé",
-  clos: "Clos",
-};
+// Les libellés COURTS de la barre d'étapes vivent dans le référentiel, à côté de
+// ceux des puces (ETAPES_INCIDENT, lib/incidents.ts) : la puce d'état, en haut
+// du dossier, porte le libellé entier ; la barre ne fait que situer, avec les
+// mêmes mots.
 
 // Le dossier d'un incident, affiché dans la vue scindée de la liste (maquette
 // pageIncident). Composant serveur : il fait ses propres requêtes — la page
@@ -236,8 +227,12 @@ export async function PaneIncident({
   // Afficher d'office « Affecté » sur un dossier réglé au téléphone laisserait
   // croire à une étape sautée.
   const avecArtisan = ["affecte", "en_cours", "termine"].includes(etatIncident);
+  // L'étape de l'artisan porte le mot de la puce : « Affecté » tant que l'artisan
+  // n'a pas commencé, « Intervention » ensuite (lot A, 15/12/2026 : la barre
+  // disait « Artisan » sous une puce « En cours »).
+  const etapeArtisan: EtatIncident = etatIncident === "affecte" ? "affecte" : "en_cours";
   const etapesFlux: EtatIncident[] = avecArtisan
-    ? [etatIncident === "rouvert" ? "rouvert" : "declare", "qualifie", "affecte", "termine", "clos"]
+    ? [etatIncident === "rouvert" ? "rouvert" : "declare", "qualifie", etapeArtisan, "termine", "clos"]
     : [etatIncident === "rouvert" ? "rouvert" : "declare", "qualifie", "clos"];
   const positionFlux = avecArtisan
     ? etatIncident === "termine"
@@ -458,7 +453,7 @@ export async function PaneIncident({
                     <div key={e.id}>
                       <p className="libelle-champ">{formaterDateHeure(e.created_at)}{estProprietaire && ` · ${nomActeur(e.acteur_account_id)}`}</p>
                       <p className="text-sm font-medium">
-                        {TYPES_EVENEMENT_INCIDENT[e.type] ?? e.type}
+                        {libelleEvenementIncident(e)}
                       </p>
                       {detail && (
                         <p className="text-[0.8125rem] text-muted-foreground">{detail}</p>
@@ -724,7 +719,7 @@ export async function PaneIncident({
         ) : <p className="incident-suivi-lecture">Suivi du dossier : <b>{responsableAffiche}</b></p>)}
         {!estProprietaire && <ol className="incident-etapes" aria-label="Avancement du dossier">
           {etapesFlux.map((f, n) => <li key={f} data-etat={n < positionFlux ? "fait" : n === positionFlux ? "courant" : "a-venir"} aria-current={n === positionFlux ? "step" : undefined}>
-            <span>{n < positionFlux ? <Check size={12} aria-hidden="true" /> : n + 1}</span>{ETAPES_FLUX[f] ?? f}
+            <span>{n < positionFlux ? <Check size={12} aria-hidden="true" /> : n + 1}</span>{ETAPES_INCIDENT[f] ?? f}
           </li>)}
         </ol>}
       </section>

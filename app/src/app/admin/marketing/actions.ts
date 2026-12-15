@@ -129,10 +129,10 @@ export async function deciderPostProgramme(_etat: EtatCampagne, donnees: FormDat
   revalidatePath("/admin/publications");
   revalidatePath("/journal");
   const messages: Record<string, string> = {
-    valider: "Validé : le post partira à l’heure prévue.",
+    valider: "Validé : la publication partira à l’heure prévue.",
     publier_maintenant: `Demande de diffusion enregistrée.${suite}`,
-    reporter: "Reporté : le post ne partira pas. Reprogrammez-le depuis l’éditeur si besoin.",
-    refuser: "Refusé : le post ne partira jamais.",
+    reporter: "Reporté : la publication ne partira pas. Reprogrammez-la depuis l’éditeur si besoin.",
+    refuser: "Refusé : la publication ne partira jamais.",
   };
   return { succes: messages[action] };
 }
@@ -148,7 +148,7 @@ async function lancerDiffusionMaintenant(publicationId: string): Promise<string>
     if (!reponse.ok) return aVerifier;
     const bilan = (await reponse.json()) as { diffusees?: unknown } | null;
     if (Array.isArray(bilan?.diffusees) && bilan.diffusees.includes(publicationId)) {
-      return " Le post est paru sur le journal et sur Facebook.";
+      return " La publication est parue sur le journal et sur Facebook.";
     }
     return aVerifier;
   } catch {

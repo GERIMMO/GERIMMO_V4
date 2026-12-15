@@ -26,8 +26,13 @@ describe("alerte confiée à tous : « toute l’équipe », pas « toute l’ag
 describe("reprise comptable : la colonne « détenteur » ne parle plus d'« agence ou proprietaire » (DES-A-07)", () => {
   const colonne = COLONNES.find(([cle]) => cle === "detenteur")!;
   it("le libellé dit ce qu'il faut taper, en mots du propriétaire", () => {
-    expect(colonne[1]).toBe("Détenteur du dépôt (agence = votre gestionnaire / proprietaire = vous)");
+    expect(colonne[1]).toBe("Qui détient le dépôt de garantie : l’agence ou le propriétaire");
     expect(colonne[1]).not.toMatch(/agence ou proprietaire/);
+  });
+  it("« Propriétaire », tapé avec sa majuscule et son accent, vaut « proprietaire » ; une autre saisie reste telle quelle", () => {
+    const lecture = lireCsv("type;montant;detenteur\ndepot_garantie;700;Propriétaire\ndepot_garantie;800; Agence \ndepot_garantie;900;bailleur\n");
+    if ("erreur" in lecture) throw new Error(lecture.erreur);
+    expect(lecture.lignes.map((l) => l.detenteur)).toEqual(["proprietaire", "agence", "bailleur"]);
   });
   it("les valeurs acceptées par la base ne changent pas : « agence » et « proprietaire »", () => {
     const lecture = lireCsv("type;montant;detenteur\ndepot_garantie;700;proprietaire\ndepot_garantie;800;agence\n");
@@ -40,6 +45,13 @@ describe("reprise comptable : la colonne « détenteur » ne parle plus d'« age
     if ("erreur" in lecture) throw new Error(lecture.erreur);
     expect(lecture.inconnues).toEqual([]);
     expect(lecture.lignes[0].detenteur).toBe("agence");
+  });
+  it("un gabarit téléchargé avec l'en-tête précédent (« agence = votre gestionnaire / proprietaire = vous ») se relit toujours", () => {
+    const precedent = "Type (depot_garantie / solde_locataire / provision_charges / fonds_mandant);Montant (€);Détenteur du dépôt (agence = votre gestionnaire / proprietaire = vous)\ndepot_garantie;700;proprietaire\n";
+    const lecture = lireCsv(precedent);
+    if ("erreur" in lecture) throw new Error(lecture.erreur);
+    expect(lecture.inconnues).toEqual([]);
+    expect(lecture.lignes[0].detenteur).toBe("proprietaire");
   });
   it("le nouveau gabarit se relit lui-même", () => {
     const lecture = lireCsv(gabaritCsv());

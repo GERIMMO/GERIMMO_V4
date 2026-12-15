@@ -8,8 +8,16 @@
  * « Locataire de 30 ans et moins » et « Locataire de 31 ans et plus ». Les entrées de ce fichier disent désormais la
  * tranche (`tranche`) au lieu de `moinsDe30Ans`.
  */
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/font/local", () => ({ default: () => ({ className: "police-document" }) }));
+
+import { ComparateurGliVisale } from "../src/app/outils/comparateur-gli-visale/comparateur";
 import {
+  COUVERTURE_VISALE,
+  LIMITE_VISALE,
   DATE_VERIFICATION_VISALE,
   PLAFONDS_VISALE_2026,
   SITUATIONS_TRENTE_PLUS,
@@ -145,5 +153,18 @@ describe("éligibilité Visale", () => {
       reste: { general: 1365, etudiantSansRevenus: 680 },
     });
     expect(DATE_VERIFICATION_VISALE).toBe("29/09/2026");
+  });
+});
+
+// Audit visuel du 15/12/2026 (P9) : « Pas de cumul… » portait la coche des garanties, comme un avantage.
+describe("ce que couvre Visale, et sa limite", () => {
+  it("le non-cumul sort de la liste à coches et se lit comme une information, sous la liste", () => {
+    expect(COUVERTURE_VISALE.some((c) => /cumul/i.test(c))).toBe(false);
+    expect(LIMITE_VISALE).toBe("Pas de cumul avec une assurance loyers impayés (GLI) ni avec une caution personne physique.");
+    const html = renderToStaticMarkup(createElement(ComparateurGliVisale)).replace(/&#x27;/g, "'");
+    const liste = /<ul class="mt-4 grid[^"]*">[\s\S]*?<\/ul>/.exec(html)?.[0] ?? "";
+    expect(liste).toContain("Gratuite pour le bailleur comme pour le locataire.");
+    expect(liste).not.toContain("Pas de cumul");
+    expect(html).toMatch(/outil-alerte outil-alerte-info[\s\S]*?Pas de cumul avec une assurance loyers impayés \(GLI\)/);
   });
 });

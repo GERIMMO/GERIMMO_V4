@@ -192,6 +192,10 @@ export default async function PageStatistiques(
   // L'écart devis → réalisé ne se mesure que là où les DEUX montants existent :
   // comparer un devis à lui-même donnerait un écart de zéro et diluerait le vrai.
   const idsCompares = idsChiffres.filter((id) => engagePar.has(id) && finalPar.has(id));
+  // Audit visuel du 15/12/2026 : la tuile disait « Coût constaté » quand aucun artisan n'avait encore donné de montant
+  // final, à côté de « aucune intervention n'a encore de montant final ». Sans montant final, le total n'est fait que de
+  // devis retenus : c'est un coût estimé.
+  const coutConstate = idsChiffres.some((id) => finalPar.has(id));
   const ecartCents = idsCompares.reduce(
     (s, id) => s + (finalPar.get(id)! - engagePar.get(id)!),
     0
@@ -402,12 +406,14 @@ export default async function PageStatistiques(
               <>
                 <div className="grille-kpi">
                   <div className="kpi">
-                    <span className="eyebrow">Coût constaté</span>
+                    <span className="eyebrow">{coutConstate ? "Coût constaté" : "Coût estimé"}</span>
                     <span className="chiffre montant mt-1 block">
                       {eur(centsEnEuros(totalConstateCents))}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      montant final de l&apos;artisan, à défaut le devis retenu
+                      {coutConstate
+                        ? "montant final de l'artisan, à défaut le devis retenu"
+                        : "d’après le devis retenu, en attendant le montant final de l’artisan"}
                     </span>
                   </div>
                   <div className="kpi">

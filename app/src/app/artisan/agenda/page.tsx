@@ -3,7 +3,7 @@ import { badgeDemandeRdv } from "@/lib/rendez-vous-locataire";
 import { ChantiersDansAgenda } from "../clients/resumes";
 import Link from "next/link";
 import { chargerAgenda, chargerCreneauxMission, chargerDemandesRdv, chargerEchangesNonLus, verifierAccesArtisan, type CreneauMission, type LigneAgenda } from "../acces";
-import { consigneDatesProposees, datesAGarder, joursAGarder } from "./dates-a-garder";
+import { consigneDatesProposees, datesAGarder, joursAGarder, ligneDateAGarder } from "./dates-a-garder";
 import { nonLusPar } from "@/lib/echanges-intervention";
 import { CarteMission } from "../carte-mission";
 import { CarteChantierExterne } from "../carte-chantier-externe";
@@ -122,6 +122,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
     enAttenteDuLocataire.map((l, i) => [l.intervention_id, lectures[i].erreur ? null : datesAGarder(lectures[i].lignes)])
   );
   const aGarder = joursAGarder([...proposees.values()].filter((c) => c !== null));
+  const dossiers = new Map(enAttenteDuLocataire.map((l) => [l.intervention_id, l.incident_numero]));
 
   const joursAVenir = [...new Set([...jours.keys(), ...aGarder.keys(), ...externesParJour.keys()])].filter(cle => cle >= aujourdhui).sort();
   const joursPasses = [...historique];
@@ -233,11 +234,13 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
               {cle === aujourdhui ? "Aujourd'hui — " : ""}
               {jourLong(`${cle}T12:00:00Z`)}
             </TitreSection>
+            {/* Une ligne par date proposée, pas une carte : la mission n'a qu'une carte, dans « Sans rendez-vous ». */}
             {aGarder.has(cle) && <ul className="mb-3 space-y-1 text-sm">
               {[...proposees].flatMap(([id, creneaux]) => (creneaux ?? [])
-                .filter(c => jourCivil(c.debut) === cle)
-                .map(c => <li key={c.creneau_id}><Link className="underline" href={`/artisan/missions/${id}`}>
-                  {creneauTexte(c.debut, c.fin)} — proposé · à garder libre
+                .map((c, rang, toutes) => ({ c, rang, total: toutes.length }))
+                .filter(({ c }) => jourCivil(c.debut) === cle)
+                .map(({ c, rang, total }) => <li key={c.creneau_id}><Link className="underline" href={`/artisan/missions/${id}`}>
+                  {ligneDateAGarder(c, rang, total, dossiers.get(id))}
                 </Link></li>))}
             </ul>}
             <div className="artisan-liste">

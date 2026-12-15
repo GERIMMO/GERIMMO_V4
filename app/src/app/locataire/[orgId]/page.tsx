@@ -21,7 +21,8 @@ import { aEchoue, LectureImpossible, PanneLecture } from "./panne-lecture";
 import type { IncidentLocataire } from "./incidents-locataire";
 import { noteSignalementFerme, situationLocataire, type BailLocataire } from "./types";
 import { mentionEtage } from "@/lib/etage";
-import { soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
+import { COULEURS_STATUT_APPEL_LOYER, soldeDesTermesLocataire, termeLocataireARegler, termeSolidariteAVerifier } from "@/lib/baux";
+import { LIBELLE_PAIEMENT_PARTIEL, tagLocataire } from "./pastille-locataire";
 import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
 import { colocationDesBaux, montantCommun, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "./votre-colocation";
 
@@ -191,12 +192,17 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
   // Le compteur ne disait pas ce qu'il comptait (relevé 11/09) : /documents
   // porte déjà la quittance, le bail et les attestations, et l'accueil les
   // cachait derrière un nombre. On ne nomme que ce qui est réellement là.
+  // Audit visuel du 15/12/2026 (L3) : la phrase devient « 1 document disponible : votre bail » ; chaque mot suit son
+  // nombre (« votre quittance », « vos quittances »), et « dont » remplace les deux-points quand une pièce d'un autre
+  // type est comptée sans être nommée.
+  const nommer = (n: number, un: string, plusieurs: string) => (n === 0 ? null : n > 1 ? plusieurs : un);
   const contenuDocuments = [
-    quittances.some((l) => l.statut === "paye") ? "vos quittances" : null,
-    quittances.some((l) => l.statut !== "paye") ? "vos reçus de paiement" : null,
+    nommer(quittances.filter((l) => l.statut === "paye").length, "votre quittance", "vos quittances"),
+    nommer(quittances.filter((l) => l.statut !== "paye").length, "votre reçu de paiement", "vos reçus de paiement"),
     mesPieces.some((p) => p.type === "bail") ? "votre bail" : null,
-    mesPieces.some((p) => p.type === "attestation_assurance") ? "vos attestations" : null,
+    nommer(mesPieces.filter((p) => p.type === "attestation_assurance").length, "votre attestation", "vos attestations"),
   ].filter((m): m is string => Boolean(m));
+  const documentsTousNommes = mesPieces.every((p) => p.type === "bail" || p.type === "attestation_assurance");
   const enumererFr = (mots: string[]) =>
     mots.length > 1 ? `${mots.slice(0, -1).join(", ")} et ${mots[mots.length - 1]}` : mots[0];
   const incidentsEnCours = ((incidentsBruts ?? []) as IncidentLocataire[]).filter(
@@ -585,14 +591,16 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
             ) : bail && prochaine ? (
               <>
                 <p className="v montant"><ValeurVivante valeur={enRetard ? totalRetard : resteADevoir}>{eur(enRetard ? totalRetard : resteADevoir)}</ValeurVivante></p>
-                <p className="text-xs text-muted-foreground">{enRetard && retards.length > 1 ? `${retards.length} échéances à régulariser` : moisLong(prochaine.periode)}</p>
+                {/* Audit visuel du 15/12/2026 (L2) : le verbe de « Mes paiements » (« Total à régler »), et pour un mois payé
+                    en partie le libellé et la couleur de sa pastille là-bas (ambre ; le rouge reste à l'impayé). */}
+                <p className="text-xs text-muted-foreground">{enRetard && retards.length > 1 ? `${retards.length} échéances à régler` : moisLong(prochaine.periode)}</p>
                 {montantCommun(colocation, enRetard ? retards : [prochaine]) && <p className="text-xs text-muted-foreground">{MONTANT_COMMUN_COLOCATION}</p>}
                 {(enRetard || !solidariteIncertaine) && (
-                  <span className={`loc-tag mt-2.5 ${enRetard ? "rouge" : "vert"}`}>
+                  <span className={`${enRetard ? tagLocataire(COULEURS_STATUT_APPEL_LOYER[prochaine.statut]) : "loc-tag vert"} mt-2.5`}>
                     {prochaine.statut === "impaye"
                       ? "En retard — régularisez vite"
                       : prochaine.statut === "partiel"
-                        ? "Partiellement réglé"
+                        ? LIBELLE_PAIEMENT_PARTIEL
                         : "✓ À jour"}
                   </span>
                 )}
@@ -622,12 +630,13 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
             ) : (
               <>
                 <p className="v"><ValeurVivante valeur={nbDocuments}>{nbDocuments}</ValeurVivante></p>
+                {/* Audit visuel du 15/12/2026 (L3) : « 1 » puis « votre bail » ne disait pas ce qui était compté. Le
+                    nombre se lit avec le mot de la page Documents : « 1 document disponible : votre bail ». */}
                 <p className="text-xs text-muted-foreground">
                   {nbDocuments === 0
-                    ? "Aucune pièce pour l'instant"
-                    : contenuDocuments.length > 0
-                      ? enumererFr(contenuDocuments)
-                      : `pièce${nbDocuments > 1 ? "s" : ""} à votre disposition`}
+                    ? "Aucun document pour l’instant"
+                    : `document${nbDocuments > 1 ? "s" : ""} disponible${nbDocuments > 1 ? "s" : ""}${
+                        contenuDocuments.length === 0 ? "" : `${documentsTousNommes ? " :" : ", dont"} ${enumererFr(contenuDocuments)}`}`}
                 </p>
                 <span
                   className={`loc-tag mt-2.5 ${

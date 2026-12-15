@@ -29,6 +29,7 @@ import { IconeTrait } from "@/components/icone-trait";
 import { PhotoDecor } from "@/components/photo-decor";
 import { PHOTOS_ACCUEIL } from "@/lib/photos-decor";
 import { ValeurVivante } from "@/components/valeur-vivante";
+import { ETATS_A_QUALIFIER } from "@/lib/incidents";
 import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
@@ -123,10 +124,10 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
       .gte("date_imputation", moisSixMoisAvant),
     // Ce qui bloque chaque lot en préparation — un seul aller-retour (perf 30/08)
     supabase.rpc("lots_blocages_location", { p_org: orgId }),
-    // Tuile Incidents : les dossiers en cours et leur imputation
+    // Tuile Incidents : les dossiers en cours et leur état
     supabase
       .from("incidents")
-      .select("imputation, lot_id")
+      .select("etat, lot_id")
       .eq("organization_id", orgId)
       .neq("etat", "clos"),
     // La pop-up « Traiter » s'ouvre sur place (recette 24/08) : il lui faut
@@ -191,12 +192,15 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   }
   const historiqueVide = historique.every((m) => m.a === 0 && m.b === 0);
 
-  // Tuile Incidents : l'imputation décide de qui paie (module 7) —
-  // « pas encore tranché » est la file d'attente de qualification.
+  // Tuile Incidents : la file d'attente de qualification, comptée sur l'ÉTAT que
+  // les puces de la liste affichent (« À qualifier », « Rouvert — à
+  // requalifier »). Lot A de l'audit visuel (15/12/2026) : elle se comptait sur
+  // l'imputation et disait « Tous qualifiés » au-dessus d'un dossier dont la
+  // puce disait « En cours ».
   const dossiersIncidents = (
-    (incidentsEnCours ?? []) as { imputation: string | null; lot_id: string }[]
+    (incidentsEnCours ?? []) as { etat: string; lot_id: string }[]
   ).filter((i) => dansPortefeuille(i.lot_id));
-  const aQualifier = dossiersIncidents.filter((i) => !i.imputation).length;
+  const aQualifier = dossiersIncidents.filter((i) => ETATS_A_QUALIFIER.includes(i.etat)).length;
   // (La jauge par payeur a quitté la tuile Incidents avec la v4 : le détail
   //  de l'imputation se lit sur l'écran Incidents, pas sur l'accueil.)
 
@@ -482,7 +486,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
               : aQualifier > 0
                 ? `${aQualifier} à qualifier — votre décision lance la suite`
                 : dossiersIncidents.length > 0
-                  ? "Tous qualifiés"
+                  ? "Aucun à qualifier"
                   : "Aucun dossier ouvert"}
           </span>
         </Link>

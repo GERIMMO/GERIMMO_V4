@@ -142,8 +142,8 @@ export default async function PageAttestationLoyer(
       <div className="vide-guide">
         <p className="titre max-sm:pr-14">Attestation indisponible pour l&apos;instant</p>
         <p className="explication">
-          {enSouffrance.length} loyer{enSouffrance.length > 1 ? "s" : ""} reste
-          {enSouffrance.length > 1 ? "nt" : ""} dû{enSouffrance.length > 1 ? "s" : ""} sur
+          {/* Audit visuel du 15/12/2026 (L11) : « 2 loyers restent dûs » ; « dû » ne prend l'accent qu'au masculin singulier. */}
+          {enSouffrance.length} loyer{enSouffrance.length > 1 ? "s restent dus" : " reste dû"} sur
           votre échéancier. L&apos;attestation sera disponible dès que
           votre compte sera soldé.
         </p>

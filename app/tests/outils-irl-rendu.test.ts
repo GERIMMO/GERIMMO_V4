@@ -49,6 +49,12 @@ describe("parcours automatique (série chargée)", () => {
     }
   });
 
+  // Audit visuel du 15/12/2026 (P8) : le rappel se lisait sous le choix de la classe, puis dans le résultat.
+  it("la mise en garde F ou G ne se lit qu'une fois, dans le résultat", () => {
+    expect(t.split("Logement classé F ou G").length - 1).toBe(1);
+    expect(t.indexOf("Logement classé F ou G")).toBeGreaterThan(t.indexOf("Résultat"));
+  });
+
   it("tout reste modifiable, et la saisie manuelle n'est pas affichée", () => {
     expect(t).toContain("Saisir les indices moi-même");
     expect(html).not.toContain('id="irl-indice-ref"');

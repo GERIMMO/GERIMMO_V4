@@ -658,3 +658,36 @@ mot pour mot :
   Codex, à ne pas laisser public). Têtes vérifiées identiques à celles du tri avant fermeture. La suppression de la
   branche `codex/audit-ecrans-20261204` est **refusée à Claude** par l'accès GitHub de la session : à faire par le
   dirigeant (bouton « Delete branch » de la PR #412). Les autres branches restent en place.
+- **Fusion des PR #414 et #438, 15/12 vers 6 h 12 (heure de Paris)**, texte reçu mot pour mot : « Oui », en réponse à
+  « Voulez-vous que je fusionne la n° 414 et la n° 438, puis que je ferme la n° 339 ? ». #414 fusionnée par squash sur
+  `823f5401` (`main` `152a711e`) ; #438 fusionnée par squash sur `34fa17bd` (`main` `3efc4970`) ; #339 fermée sans
+  fusion (reprise par #438). CI de `main` vertes sur les deux têtes.
+- **Mise en ligne du bouton de renvoi de l'invitation (PR #438), 15/12 vers 8 h 36 (heure de Paris)**, texte reçu mot
+  pour mot : « Oui », en réponse à « Voulez-vous que je publie le bouton dès que cette vérification sera terminée ? »,
+  puis « Fait » après la demande d'approbation de la publication contrôlée n° 47 (révision `3efc4970`, aucune
+  migration). Approbation `gerimmo-production` donnée par le dirigeant depuis son compte ; Claude n'a rien approuvé.
+  Résultat `publiee_verifiee` ; recette de production n° 81 réussie (69 parcours sur 69).
+- **Ancienne adresse dans les adresses autorisées de connexion, 15/12 vers 8 h 50 (heure de Paris)**, texte reçu mot
+  pour mot : « Pas encore », en réponse à « Avez-vous aussi retiré gerimmo.app des adresses autorisées dans
+  Supabase ? ». Retrait toujours à faire par le dirigeant ; recette de production à relancer sur son « fait ».
+- **Audit du visuel, 15/12 vers 8 h 57 (heure de Paris)**, texte reçu mot pour mot : « J'aimerai que tu fasse un audit
+  du visuel, il y a encore trop d'erreur et d'incohérence ». Lecture prudente : tous les écrans, tous les rôles, sur
+  téléphone et sur ordinateur ; rapport dans un document privé uniquement (règle du 03/12 : aucun rapport d'audit
+  dans le dépôt public) ; aucune correction sans accord. Fait sur un banc local à comptes fictifs (229 écrans à deux
+  largeurs, 7 rôles). Laissés au dirigeant : conditions générales (prix et ancien nom, déjà chez le juriste), noms
+  des cookies, page de rétractation, mentions légales à compléter depuis la console, motif « Gerimmo » enregistré en
+  base. Cinq lots de correction proposés.
+- **Lot A du visuel, 15/12 (heure de Paris)**, textes reçus mot pour mot : « Oui », en réponse à « Voulez-vous que je
+  prépare le lot A dans une proposition, avec une prévisualisation à ouvrir sur votre téléphone, sans rien fusionner
+  ni publier ? », puis « Sans previsualisation sur téléphone ». Lecture prudente : une PR pour les fautes ponctuelles
+  et les chiffres ou états qui se contredisent, sans nouvelle fonctionnalité ni changement de base ; le dirigeant ne
+  vérifie pas sur son téléphone, Claude contrôle lui-même les écrans changés sur le banc local, à 390 et 1 440 px ; la
+  prévisualisation Vercel se crée d'elle-même avec la PR. Hors lot A : choix de mots (lot E) et points juridiques.
+  Ni fusion ni mise en ligne sans « Fusionne » et « Publie ».
+  Décisions prudentes prises en préparant le lot A (non couvertes par la consigne, à confirmer par le dirigeant) :
+  la page Confidentialité perdait deux espaces autour du nom du service (« Thiraen informe », « àThira ») ; ils sont
+  rétablis sans rien changer au sens, et sa date passe au 15 décembre 2026 comme le veut la règle Q99 (toute
+  modification de son texte change sa date). Les conditions générales et celles des artisans ne sont pas touchées.
+  Le libellé « Brouillon enregistré » du devis artisan reste tel quel (les lignes en préparation sont bien
+  enregistrées en base). Les données d'essai du banc (point 9 de la partie agence) relèvent d'une décision métier :
+  non traitées.

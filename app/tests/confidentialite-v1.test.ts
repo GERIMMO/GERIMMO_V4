@@ -59,7 +59,7 @@ beforeEach(() => {
  * Analytics, mission Thira, phase 4) ; même date provisoire. La ligne Vercel du tableau des prestataires est inchangée :
  * elle figure aussi dans les conditions, versionnées.
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "7 décembre 2026", empreinte: "3c36f7c4452e430726231066118d13079bcb0eb855172da41583df62c71d6c8f" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "15 décembre 2026", empreinte: "f69146e3af1148ffaa5eab5c8e5eac689d5093e91f0d0143fb79b5e52ad94e7b" };
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));

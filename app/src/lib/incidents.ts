@@ -35,14 +35,32 @@ export function transitionIncidentPossible(de: string, vers: string): boolean {
   return (TRANSITIONS_INCIDENT[de as EtatIncident] ?? []).includes(vers as EtatIncident);
 }
 
+// Lot A de l'audit visuel (15/12/2026) : l'état `en_cours` s'affichait « En cours », le mot du filtre « En cours » de la
+// liste, de la tuile « Incidents en cours » et de la pastille du menu, qui comptent TOUS les dossiers non clos. Un
+// dossier « Qualifié » tombait ainsi dans « En cours 2 » à côté d'un dossier dont la puce disait « En cours ». L'état
+// dit maintenant ce qu'il est : l'artisan a démarré l'intervention.
 export const ETATS_INCIDENT: Record<string, string> = {
   declare: "À qualifier",
   qualifie: "Qualifié",
   affecte: "Affecté",
-  en_cours: "En cours",
+  en_cours: "Intervention en cours",
   termine: "Terminé — à clôturer",
   clos: "Clos",
   rouvert: "Rouvert — à requalifier",
+};
+
+// Libellés COURTS de la frise d'avancement de la fiche (lot A, 15/12/2026 : ils vivaient dans la fiche, à part des
+// puces — « Artisan » dans la frise, « En cours » sur la puce, pour le même dossier). Mêmes mots que ETATS_INCIDENT,
+// sans la consigne de travail (« — à clôturer », « — à requalifier ») : à cinq étapes, la frise doit tenir dans une
+// colonne de la vue scindée sur téléphone. La puce, en haut du dossier, garde le libellé entier.
+export const ETAPES_INCIDENT: Record<EtatIncident, string> = {
+  declare: "À qualifier",
+  rouvert: "Rouvert",
+  qualifie: "Qualifié",
+  affecte: "Affecté",
+  en_cours: "Intervention",
+  termine: "Terminé",
+  clos: "Clos",
 };
 
 // Phase 3, reprise du lot 36 : l'état d'un incident tel qu'un DOCUMENT l'imprime (ordre d'intervention adressé à l'entreprise,
@@ -103,8 +121,13 @@ export function libelleEtatLocataire(
   }
 }
 
+// Les états dont la puce dit « À qualifier » ou « Rouvert — à requalifier » : la décision de prise en charge attend
+// l'agence. La tuile du tableau de bord les compte (lot A, 15/12/2026 : elle comptait les dossiers sans imputation et
+// disait « Tous qualifiés » au-dessus d'une liste dont les puces disaient autre chose).
+export const ETATS_A_QUALIFIER: readonly string[] = ["declare", "rouvert"];
+
 // Les états qui attendent une action de l'agence — la file de travail « À traiter ».
-export const ETATS_A_TRAITER: readonly string[] = ["declare", "rouvert", "termine"];
+export const ETATS_A_TRAITER: readonly string[] = [...ETATS_A_QUALIFIER, "termine"];
 
 /**
  * La file « À traiter » (audit du 13/10, PRO2-13, décision D19) : un incident y est compté dès que son état
@@ -227,6 +250,17 @@ export const TYPES_EVENEMENT_INCIDENT: Record<string, string> = {
   rdv_manque: "Rendez-vous manqué",
   facture_relancee: "Facture relancée par l'artisan",
 };
+
+/**
+ * Le libellé d'un événement de la chronologie. Lot A de l'audit visuel (15/12/2026) : une consultation ouverte en
+ * devis unique se lisait « Mise en concurrence ouverte … devis unique assumé », au-dessus de l'encadré « ce dossier ne
+ * met pas les artisans en concurrence ». La base garde le même type d'événement (`consultation`) ; seul l'affichage suit
+ * le mode choisi, que l'événement porte dans ses détails.
+ */
+export function libelleEvenementIncident(evenement: { type: string; details?: Record<string, unknown> | null }): string {
+  if (evenement.type === "consultation" && evenement.details?.devis_unique_assume === true) return "Demande de devis envoyée";
+  return TYPES_EVENEMENT_INCIDENT[evenement.type] ?? evenement.type;
+}
 
 export const PIECES_INCIDENT = [
   "Cuisine",
@@ -359,6 +393,18 @@ export function nomDemande(incident: { categorie: string; description?: string |
   const mots = incident.description?.trim().split(/\r?\n/)[0]?.trim() ?? "";
   const extrait = mots.length > 80 ? `${mots.slice(0, 77).trimEnd()}…` : mots;
   return extrait ? `${titreIncident(incident.categorie)} — ${extrait}` : titreIncident(incident.categorie);
+}
+
+/**
+ * L'intitulé d'un incident dans la liste de l'agence (lot A de l'audit visuel, 15/12/2026) : le titre saisi, sinon la
+ * première ligne de ce que le déclarant a écrit (coupée à 90 caractères), sinon le libellé court de la catégorie. Deux
+ * fuites du même lot s'appelaient toutes deux « Fuite / robinetterie » : seule la référence les distinguait.
+ */
+export function intituleIncident(incident: { titre?: string | null; categorie: string; description?: string | null }): string {
+  if (incident.titre?.trim()) return incident.titre.trim();
+  const description = incident.description?.trim().split(/\r?\n/)[0]?.trim();
+  if (description) return description.length > 90 ? `${description.slice(0, 87).trimEnd()}…` : description;
+  return titreIncident(incident.categorie);
 }
 
 /** Un propriétaire identifie le problème par son intitulé, plutôt que par « Autre ». */

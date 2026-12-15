@@ -243,7 +243,7 @@ export function ModaleAlerte({
           </label>
           {geste?.seFermeSeule && (
             <p className="mt-0 mb-1 text-[13px] text-muted-foreground">
-              À n’employer que si le geste a eu lieu ailleurs : déposé dans
+              À n’employer que si le geste a eu lieu ailleurs : déposé dans{" "}
               {MARQUE.nom}, il aurait fermé l’alerte tout seul.
             </p>
           )}

@@ -9737,3 +9737,17 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
   retrait à décider.
 - PR #414 remise à jour sur `main` `da4b8421` : conflits des deux registres seuls, entrées du 06/12 ajoutées en fin de
   journal sans rien retirer.
+
+## [2026-12-15] deploy | Bouton de renvoi de l'invitation (PR #438) en production (`main` `3efc497`)
+
+- PR #414 (ménage, registres du 06/12 au 14/12) et #438 (console : lien « Vérifier et renvoyer l’invitation » vers le
+  bloc d'invitation, reprise de #339) fusionnées par squash ; #339 fermée.
+- Publication contrôlée n° 47 sur `3efc4970`, sans migration, approuvée par le dirigeant : `publiee_verifiee`.
+  Recette de production n° 81 : 69 parcours sur 69.
+
+## [2026-12-15] audit | Audit du visuel : 229 écrans, 7 rôles, rapport privé
+
+- Banc local à comptes fictifs, captures à 390 et 1 440 px, inventaire des styles et six relectures écran par écran.
+- Contrôles automatiques : aucun débordement, aucune erreur de page, aucune page vide, aucun bouton sans nom.
+- Aucun défaut bloquant confirmé ; les constats (incohérences de dessin, de mots, chiffres qui se contredisent,
+  fautes) sont dans un document privé, pas dans ce dépôt public. Cinq lots de correction proposés au dirigeant.

@@ -829,7 +829,7 @@ export default async function PageConfidentialite() {
         {/* Décision du 23/10 (point 9) : aucune personne joignable en l'absence du dirigeant n'est désignée, donc aucun
             engagement de 48 heures ; « dans les meilleurs délais » seul. */}
         <p>
-          En cas de violation de données susceptible de vous concerner, {MARQUE.nom}
+          En cas de violation de données susceptible de vous concerner, {MARQUE.nom}{" "}
           en informe le propriétaire responsable du dossier dans les meilleurs
           délais, avec les informations utiles à la notification qu&apos;il doit,
           le cas échéant, adresser à la CNIL. Lorsque {MARQUE.nom} est responsable du
@@ -867,7 +867,7 @@ export default async function PageConfidentialite() {
           <b className="font-semibold">À qui écrire.</b> Pour votre dossier de
           gestion locative, à votre propriétaire bailleur, depuis la messagerie
           de votre espace. Pour votre compte, la facturation, l&apos;annuaire des
-          artisans, le suivi commercial ou une demande envoyée depuis le site, à
+          artisans, le suivi commercial ou une demande envoyée depuis le site, à{" "}
           {MARQUE.nom} : si vous avez un compte, depuis la page{" "}
           <Link href="/compte/donnees" className="lien-texte">
             « Mes données personnelles »

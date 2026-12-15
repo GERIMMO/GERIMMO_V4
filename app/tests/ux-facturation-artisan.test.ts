@@ -28,7 +28,7 @@ describe("facturation lisible sans modifier les comptes", () => {
     expect(v.lignes.map(l => l.statut)).toEqual(["À régler", "Partiellement réglée · déclaré", "Réglée · déclaré"]);
     for (const l of v.lignes) expect(l.bilan).toEqual(bilanReglements(l.f, d.reglements, d.avoirs));
     const html = renderToStaticMarkup(createElement(VueFactures, { data: d, clients: [], erreurClients: false, agenda: [] }));
-    for (const nom of ["Élise Morel", "SCI des Amandiers", "Client extérieur", "sans confirmation bancaire"]) expect(html).toContain(nom);
+    for (const nom of ["Élise Morel", "SCI des Amandiers", "Client extérieur", "Les soldes tiennent compte des règlements que vous avez déclarés dans votre registre."]) expect(html).toContain(nom);
   });
   it("inclut les 300 € encore dus par un client extérieur", () => {
     const d = activite([facture("a"), facture("c", "Client extérieur", 30000, "externe")]);

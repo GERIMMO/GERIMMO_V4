@@ -7,7 +7,7 @@ import { EchangesIntervention } from "@/components/echanges-intervention";
 import { MessageReseau, InteretReseau } from "@/components/disponibilite-reseau";
 import { CarnetNonSollicitable } from "@/components/carnet-non-sollicitable";
 import { cheminCarnetInvitation, type ArtisanCarnetBien } from "@/lib/invitations-artisan";
-import type { DisponibiliteReseau } from "@/lib/reseau";
+import { seuleLaCommuneManque, type DisponibiliteReseau } from "@/lib/reseau";
 import { descriptionDevisLisible, libelleQuantite, libelleTauxTva, type LigneDevisCalculee } from "@/lib/devis-structure";
 import Link from "next/link";
 import { signatureEnEssai } from "@/lib/signature-essai";
@@ -502,6 +502,15 @@ export async function VoletArtisan({
     : { data: null, error: erreurLot ?? { message: "Bien introuvable" } };
   const disponibilites = etatsReseau.error ? null : (etatsReseau.data ?? []) as DisponibiliteReseau[];
   const disponibiliteOuverte = disponibilites?.find(d => d.metier === consultationOuverte?.metier && d.nature === consultationOuverte?.nature_travaux);
+  // Lot A de l'audit visuel (15/12/2026) : « adresse incomplète » veut dire, en base, adresse incomplète OU commune
+  // pas encore confirmée. L'écran disait « Complétez l'adresse » sous une adresse complète ; il lit donc le bien, et
+  // seulement dans ce cas, pour dire ce qui manque vraiment.
+  let communeSeuleManquante = false;
+  if (bienId && disponibilites?.some(d => d.etat === "adresse_incomplete")) {
+    const { data: adresse } = await supabase.from("biens").select("address_line1, postal_code, city, commune_insee")
+      .eq("id", bienId).eq("organization_id", orgId).maybeSingle();
+    communeSeuleManquante = seuleLaCommuneManque(adresse);
+  }
   let affectables: Affectable[] = [];
   let erreurAffectables: string | null = null;
   if (consultationOuverte && bienId) {
@@ -1011,7 +1020,7 @@ export async function VoletArtisan({
       {estProprietaire && devisRetenu && <RubriqueIncident rubrique="devis"><section className="rounded-xl border border-border bg-card p-4 space-y-2"><h3 className="font-semibold">Devis retenu — {montant(devisRetenu.montant_ttc_cents)}</h3><p className="text-sm">{nom(devisRetenu.artisan_id)}</p><GarantieAnnoncee texte={devisRetenu.garantie_annoncee} />{devisRetenu.document_id && <Link className="inline-flex min-h-11 items-center text-sm underline" href={`${base}/documents/${devisRetenu.document_id}/fichier`}>Consulter le devis retenu</Link>}</section></RubriqueIncident>}
       {consultationOuverte && (
         <RubriqueIncident rubrique="devis"><div id="devis-incident" className="space-y-3">
-        {bienId && disponibiliteOuverte && <><MessageReseau orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} /><InteretReseau key={`${bienId}-${disponibiliteOuverte.metier}-${disponibiliteOuverte.nature}`} orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} /></>}
+        {bienId && disponibiliteOuverte && <><MessageReseau orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} communeSeuleManquante={communeSeuleManquante} /><InteretReseau key={`${bienId}-${disponibiliteOuverte.metier}-${disponibiliteOuverte.nature}`} orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} /></>}
         <ConsultationOuverte
           orgId={orgId}
           base={base}
@@ -1051,6 +1060,7 @@ export async function VoletArtisan({
               incidentId={incidentId}
               bienId={bienId}
               disponibilites={disponibilites}
+              communeSeuleManquante={communeSeuleManquante}
               estProprietaire={estProprietaire}
               carnetBien={carnetBien}
               categorieLibelle={
@@ -1153,9 +1163,11 @@ export function ConsultationOuverte({
           {/* Audit du 10/12 (ECR-07) : « Mise en concurrence » contredisait l'encadré « Devis unique assumé ». */}
           <CardTitle className="text-base">{estProprietaire ? "Artisans et devis" : consultation.devis_unique_assume ? "Consultation des artisans" : "Mise en concurrence"}</CardTitle>
           {/* 24/09 : « 1 artisan sur 2 » se lisait comme une fraction ; le
-              « 2 » est le plafond de sollicitations en parallèle (RM-9.1.1). */}
+              « 2 » est le plafond de sollicitations en parallèle (RM-9.1.1).
+              Lot A (15/12/2026) : en devis unique, le plafond d'une mise en
+              concurrence n'a rien à dire — il contredisait l'encadré dessous. */}
           <span className="mono-discret">
-            {vivantes.length} sollicité{vivantes.length > 1 ? "s" : ""} · 2 au plus en parallèle
+            {vivantes.length} sollicité{vivantes.length > 1 ? "s" : ""}{consultation.devis_unique_assume ? "" : " · 2 au plus en parallèle"}
           </span>
         </div>
         <CardDescription>

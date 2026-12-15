@@ -7,10 +7,16 @@ export function signatureDuBail(circuits: SignatureLisible[], bailId: string) {
 export function archiveSignee(circuit: SignatureLisible | undefined) {
   return circuit?.etat === "termine" ? circuit.document_signe : null;
 }
-export function etatSignatureDocument(circuits: SignatureLisible[], documentId: string) {
+/**
+ * `signesDeposes` : les documents déposés comme PDF signé d'un bail (`baux.document_signe`, lus par
+ * `lirePresentationSignatures`). Un bail signé hors signature électronique n'a pas de circuit ; sans cette liste, son
+ * PDF restait « À vérifier » dans les documents pendant que la fiche du bail le disait signé (audit visuel du 15/12/2026).
+ */
+export function etatSignatureDocument(circuits: SignatureLisible[], documentId: string, signesDeposes: readonly string[] = []) {
   // Une archive ancienne reste signée, même si un autre contrat est préparé ensuite.
   if (circuits.some(c => c.etat === "termine" && c.document_signe === documentId)) return "signe" as const;
   if (circuits.some(c => c.etat === "termine" && c.document_signe && c.document_id === documentId)) return "original" as const;
+  if (signesDeposes.includes(documentId)) return "signe" as const;
   if (circuits.some(c => ["preparation", "en_cours", "a_verifier"].includes(c.etat) && c.document_id === documentId)) return "en_cours" as const;
   return null;
 }

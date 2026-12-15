@@ -597,7 +597,9 @@ export const CONDITIONS_DATE = "24 novembre 2026";
 // la date suit toute modification du texte, et l'empreinte est relevée avec elle.
 // 29/11/2026 : l'ADEME entre dans la liste des services (lecture d'un DPE par son numéro, décision du dirigeant).
 // 07/12/2026 : le service change de nom (Gerimmo devient Thira).
-export const CONFIDENTIALITE_DATE = "7 décembre 2026";
+// 15/12/2026 : audit du visuel, deux espaces manquants autour du nom du service (« Thiraen informe », « àThira ») ;
+// le sens du texte ne change pas, la date suit la règle Q99.
+export const CONFIDENTIALITE_DATE = "15 décembre 2026";
 
 // ── Version des conditions de l'espace artisan ─────────────────────────────
 //

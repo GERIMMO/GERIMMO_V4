@@ -760,3 +760,55 @@ describe("/veille?public=locataire renvoie dans l'espace du locataire", () => {
     expect(await veille({ public: "bailleur" })).toBeNull();
   });
 });
+
+// ─── Audit visuel du 15/12/2026 (L2, L3, L8, L11) ───────────────────────────────────────────────────────────────────
+describe("Audit visuel du 15/12/2026 : un même état, un même mot, d'un écran à l'autre", () => {
+  const octobrePartiel = { ...novembre, periode: "2025-10-01", date_echeance: "2025-10-05", quittance_id: null };
+  const novembreImpaye = { ...novembre, periode: "2025-11-01", date_echeance: "2025-11-05", montant_couvert: 0, statut: "impaye", quittance_id: null };
+  /** La couleur de la pastille qui porte ce texte, quel que soit l'ordre des classes. */
+  const couleurDe = (html: string, texte: string) => new RegExp(`class="[^"]*loc-tag (\\w+)[^"]*">${texte}<`).exec(html)?.[1];
+
+  it("L2 : un mois payé en partie se dit « Paiement partiel », en ambre, à l'accueil comme dans « Mes paiements »", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [octobrePartiel, novembreImpaye] };
+    const accueil = await rendre(PageAccueil);
+    const paiements = await rendre(PageLoyers);
+    expect(couleurDe(accueil, "Paiement partiel")).toBe("ambre");
+    expect(couleurDe(paiements, "Paiement partiel")).toBe("ambre");
+    expect(texteDe(accueil)).not.toContain("Partiellement réglé");
+    // Un seul verbe, celui de « Mes paiements » (« Total à régler à ce jour ») : plus « à régulariser ».
+    expect(texteDe(accueil)).toContain("2 échéances à régler");
+    expect(texteDe(accueil)).not.toContain("à régulariser");
+    expect(texteDe(paiements)).toContain("Total à régler à ce jour (2 échéances)");
+    // Témoin : l'impayé garde le rouge.
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [novembreImpaye] };
+    expect(couleurDe(await rendre(PageAccueil), "En retard — régularisez vite")).toBe("rouge");
+  });
+
+  it("L3 : la carte « Mes documents » dit ce qu'elle compte, avec le mot de la page Documents", async () => {
+    const piece = (type: string, id: string) => ({ document_id: id, type, titre: null, depose_le: "2026-10-01", expire_le: null, verifie_le: null });
+    banc.donnees = { mon_bail_locataire: [bail], mes_pieces_locataire: [piece("bail", "d1")] };
+    expect(texteDe(await rendre(PageAccueil))).toMatch(/Mes documents\s*1\s*document disponible : votre bail/);
+    // Une pièce comptée sans être nommée : « dont », jamais une liste qui se donnerait pour complète.
+    banc.donnees = { mon_bail_locataire: [bail], mes_pieces_locataire: [piece("bail", "d1"), piece("edl", "d2")] };
+    expect(texteDe(await rendre(PageAccueil))).toMatch(/Mes documents\s*2\s*documents disponibles, dont votre bail/);
+  });
+
+  it("L11 : « dû » au singulier, « dus » au pluriel", async () => {
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [{ ...novembreImpaye, periode: "2025-10-01", date_echeance: "2025-10-05" }, novembreImpaye] };
+    const pluriel = texteDe(await rendre(PageAttestation));
+    expect(pluriel).toContain("2 loyers restent dus sur votre échéancier.");
+    expect(pluriel).not.toContain("dûs");
+    banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [novembreImpaye] };
+    expect(texteDe(await rendre(PageAttestation))).toContain("1 loyer reste dû sur votre échéancier.");
+  });
+
+  it("L8 : la description n'est plus marquée obligatoire ; « ni photo ni texte » reste refusé avant l'envoi", () => {
+    const source = sansCommentaires(readFileSync("src/app/locataire/[orgId]/incident/formulaire-incident-locataire.tsx", "utf8"));
+    const champ = /<textarea\s+id="description"[\s\S]*?\/>/.exec(source)?.[0] ?? "";
+    expect(champ).toContain("ref={champDescription}");
+    // La pastille rouge suit `:required:invalid` (harmonie.css) : le champ n'est plus `required`.
+    expect(champ).not.toMatch(/\brequired\b/);
+    expect(source).toContain('photos.length === 0 && !saisie.description.trim() ? "Ajoutez au moins une photo, ou décrivez le problème en une phrase." : ""');
+    expect(readFileSync("src/app/actions/incidents.ts", "utf8")).toContain("Ajoutez au moins une photo, ou décrivez le problème en une phrase.");
+  });
+});

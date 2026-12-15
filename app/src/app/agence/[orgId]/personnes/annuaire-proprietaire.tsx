@@ -96,9 +96,11 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
                 <span className={styles.nomEtRoles}>
                   <strong>{nom}</strong>
                   <span className={styles.roles}>
-                    {personne.roles.length ? personne.roles.map((role) => <span key={role.libelle} className={styles.badge} data-ton={tonRole(role.libelle)}>
+                    {/* Audit visuel du 15/12/2026 : une couleur par rôle, celle de `rolesDePersonne`, comme sur la fiche
+                        de la personne et dans la liste de l'agence. */}
+                    {personne.roles.length ? personne.roles.map((role) => <span key={role.libelle} className={`puce ${role.puce}`}>
                       {role.libelle === "Garant" ? <ShieldCheck size={12} aria-hidden="true" /> : <UserRound size={12} aria-hidden="true" />}{role.libelle}
-                    </span>) : <span className={styles.badge} data-ton="neutre">Sans bail en cours</span>}
+                    </span>) : <span className="puce puce-grise">Sans bail en cours</span>}
                   </span>
                 </span>
               </span>

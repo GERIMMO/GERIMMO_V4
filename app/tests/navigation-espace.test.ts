@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 import {
   entreeActive,
   entreesBarreBasse,
   navigationEspace,
+  sensDuBadge,
   type RoleEspace,
 } from "@/lib/navigation-espace";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/locataire/0000-org",
+  useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }),
+}));
+import { SidebarLocataire } from "@/components/nav-locataire";
 
 // La refonte v4 change l'ordre et les noms, JAMAIS les accès. Ces tests
 // tiennent les décisions d'avant : ce qu'un rôle pouvait atteindre, il le
@@ -226,5 +235,24 @@ describe("Décision D27 : le propriétaire direct navigue sous /espace, les agen
     for (const racine of ["/espace", "/agence"]) {
       expect(entreeActive([...agence.principales, ...agence.secondaires], `${racine}/${ORG}/parc`)?.libelle, racine).toBe("Parc de l'agence");
     }
+  });
+});
+
+// Audit visuel du 15/12/2026 (L3) : la pastille « 1 » de Mes documents (locataire) comptait les pièces à transmettre,
+// à côté d'un « 1 document disponible » : son nom accessible dit désormais ce qu'elle compte.
+describe("Le nom accessible d'une pastille dit ce qu'elle compte", () => {
+  it("par défaut « élément(s) à traiter », sinon le sens donné par l'entrée", () => {
+    expect(sensDuBadge({ badge: 1 })).toBe("1 élément à traiter");
+    expect(sensDuBadge({ badge: 3 })).toBe("3 éléments à traiter");
+    expect(sensDuBadge({ badge: 2, badgeSens: ["pièce à transmettre", "pièces à transmettre"] })).toBe("2 pièces à transmettre");
+  });
+
+  it("espace locataire : Mes documents annonce ses pièces à transmettre, au menu comme dans la barre du téléphone", () => {
+    const html = renderToStaticMarkup(createElement(SidebarLocataire, { orgId: "0000-org", badgeDocuments: 1, badgeDemandes: 2 }));
+    expect(html).toMatch(/Mes documents<\/span><span class="sr-only">: 1 pièce à transmettre<\/span>/);
+    expect(html).toContain(" — Mes documents — 1 pièce à transmettre");
+    expect(html).not.toMatch(/Mes documents[^<]*<\/span><span class="sr-only">[^<]*élément/);
+    // Les autres entrées gardent leur mot.
+    expect(html).toContain(": 2 éléments à traiter");
   });
 });

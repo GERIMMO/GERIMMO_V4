@@ -79,7 +79,8 @@ describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limit
     expect(MESSAGE_GEL_DPE).toContain("Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, cet outil ne fait pas le calcul.");
     expect(RAPPEL_GEL_DPE).toBe(`Logement classé F ou G : la loi interdit de réviser le loyer ${CONDITION_GEL_DPE}.`);
     const ecran = source("src/app/outils/calcul-irl/calculateur-irl.tsx"), page = source("src/app/outils/calcul-irl/page.tsx");
-    expect(ecran).toContain("aide={RAPPEL_GEL_DPE}");
+    // Audit visuel du 15/12/2026 (P8) : plus sous le choix de la classe, seulement dans le résultat.
+    expect(ecran).not.toContain("aide={RAPPEL_GEL_DPE}");
     expect(ecran).toContain("Vérifiez la classe du diagnostic de performance énergétique. {RAPPEL_GEL_DPE}");
     expect(ecran).toContain("Révision non calculée\n");
     expect(ecran).not.toMatch(/Révision interdite|Inchangé|ne peut (?:plus|pas) voir son/);

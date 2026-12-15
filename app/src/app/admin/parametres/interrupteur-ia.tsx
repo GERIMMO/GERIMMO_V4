@@ -25,7 +25,7 @@ export function InterrupteurIA({ active, etat, motif = null }: { active: boolean
         <p role="alert" className="err">Le réglage de l’IA ne peut pas être lu. Il est visible par un superviseur permanent, avec sa double vérification. Rechargez la page avant de le modifier.</p>
       ) : active ? (
         <p className="text-sm">
-          Les fonctions assistées sont proposées dans les espaces. Vous pouvez les couper d’un geste : tout le reste de
+          Les fonctions assistées sont proposées dans les espaces. Vous pouvez les couper d’un geste : tout le reste de{" "}
           {MARQUE.nom} continue de fonctionner, et chaque écran propose alors la saisie manuelle.
         </p>
       ) : (

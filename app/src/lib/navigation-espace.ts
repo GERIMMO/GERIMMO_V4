@@ -37,6 +37,8 @@ export type EntreeNav = {
   court?: string;
   /** Nombre d'éléments qui attendent un geste ; 0 = pas de pastille. */
   badge?: number;
+  /** Ce que la pastille compte, au singulier puis au pluriel, pour le nom accessible (« élément à traiter » sinon). */
+  badgeSens?: readonly [string, string];
   /** La pastille passe au rouge : au moins un élément est critique. */
   critique?: boolean;
 };
@@ -209,6 +211,16 @@ export function navigationEspace({
     ],
     barreBasse: [tableauDeBord, parc, loyers, alertes],
   };
+}
+
+/**
+ * Le complément accessible d'une pastille : « 1 élément à traiter », ou ce que l'entrée dit compter (audit visuel du
+ * 15/12/2026, L3 : le « 1 » de Mes documents du locataire compte les pièces à transmettre, pas ses documents).
+ */
+export function sensDuBadge(e: Pick<EntreeNav, "badge" | "badgeSens">): string {
+  const nb = e.badge ?? 0;
+  const [un, plusieurs] = e.badgeSens ?? ["élément à traiter", "éléments à traiter"];
+  return `${nb} ${nb > 1 ? plusieurs : un}`;
 }
 
 /**

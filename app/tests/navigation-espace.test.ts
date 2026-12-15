@@ -160,6 +160,16 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
       for (const e of entreesBarreBasse(n)) expect(toutes).toContain(e);
     }
   });
+
+  // Décision du dirigeant du 15/12 (« je préfère "tableau de bord" ») : la barre du téléphone disait « Accueil » et le
+  // menu « Tableau de bord » pour la même page. Un seul nom, celui du menu.
+  it("nomme le tableau de bord de la même façon dans le menu et dans la barre du téléphone", () => {
+    for (const role of ["admin_agence", "agent", "proprietaire_direct"] as RoleEspace[]) {
+      const accueil = entreesBarreBasse(nav(role))[0];
+      expect(accueil.libelle, role).toBe("Tableau de bord");
+      expect(accueil.court ?? accueil.libelle, role).toBe("Tableau de bord");
+    }
+  });
 });
 
 // 20/11/2026 : « Les règles à connaître » se lit DANS l'espace (`<base>/regles`). Le menu ouvrait `/veille`, une page

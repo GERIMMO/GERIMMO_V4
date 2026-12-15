@@ -706,3 +706,10 @@ mot pour mot :
   (image en http refusée par la règle de sécurité du banc, sans effet en production). Sous 390 px de large, la
   console garde le nombre seul de « À traiter » (le libellé reste lu par les lecteurs d'écran) : l'afficher ferait
   déborder l'en-tête.
+- **« Tableau de bord » et fusion de la PR #439, 15/12 vers 14 h 45 (heure de Paris)**, texte reçu mot pour mot :
+  « Corrige et fusionne, je préfère "tableau de bord" », en réponse à « Voulez-vous que je fusionne la proposition
+  n° 439, sans la mettre en ligne ? ». Lecture : la page d'arrivée des espaces agence et propriétaire porte un seul
+  nom, « Tableau de bord », dans le menu comme dans la barre du bas du téléphone (qui disait « Accueil ») ; le lien du
+  logo est nommé de même pour les lecteurs d'écran. L'espace locataire garde « Accueil » partout (il était déjà
+  cohérent, et ce n'est pas un tableau de bord). Puis fusion de la PR #439 par squash une fois son contrôle vert. Pas
+  de mise en ligne sans « Publie ».

@@ -9761,3 +9761,5 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
   « Articles du site » retiré, lien « Commencer le signalement » chez le locataire.
 - Laissés au dirigeant ou proposés à part : « Accueil » ou « Tableau de bord » (choix de mots), conversion des nombres
   par l'émulateur des tests, photo de l'artisan (effet du banc seulement).
+- Choix du dirigeant (15/12) : « Tableau de bord » partout dans les espaces agence et propriétaire, barre du bas du
+  téléphone comprise ; PR #439 fusionnée sur son accord, sans mise en ligne.

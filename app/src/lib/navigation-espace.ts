@@ -78,7 +78,9 @@ export function navigationEspace({
     messages: badges.messages ?? 0,
   };
 
-  const tableauDeBord: EntreeNav = { href: base, libelle: "Tableau de bord", icone: "maison", exact: true, court: "Accueil" };
+  // Décision du dirigeant du 15/12 (« je préfère "tableau de bord" ») : la barre basse du téléphone disait « Accueil »
+  // et le menu « Tableau de bord » pour la même page (audit visuel de Codex du 15/12) ; un seul nom désormais.
+  const tableauDeBord: EntreeNav = { href: base, libelle: "Tableau de bord", icone: "maison", exact: true };
   const incidents: EntreeNav = { href: `${base}/incidents`, libelle: "Incidents", icone: "outil", badge: b.incidents };
   // « Alertes » mène à ce qui attend un geste — c'est ce que compte la
   // pastille. L'agenda a sa propre entrée, dans « Plus » : l'annoncer ici

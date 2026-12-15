@@ -105,7 +105,7 @@ export function BarreLaterale({
     <>
       <div className="coquille-marque">
         <Link href={`${racine}/${orgId}`} className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden">
-          <MarqueOrganisation marque={{ nom_portail: marque?.nom, logo_url: marque?.logoUrl }} /><span className="sr-only"> — Accueil</span>
+          <MarqueOrganisation marque={{ nom_portail: marque?.nom, logo_url: marque?.logoUrl }} /><span className="sr-only"> — Tableau de bord</span>
         </Link>
       </div>
 

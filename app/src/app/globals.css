@@ -2281,6 +2281,9 @@ a:focus-visible > .carte-espace {
     min-height: 56px;
     font-size: 10.5px;
     font-weight: 500;
+    /* « Tableau de bord » (15/12) passe sur deux lignes sous son icône : centrées et serrées. */
+    line-height: 1.15;
+    text-align: center;
     color: var(--texte-2);
     position: relative;
   }

@@ -15,6 +15,7 @@ import {traiterRappels as rappels} from '@/lib/missions-planifiees/rappels';
 import {traiterAbonnements as abonnements} from '@/lib/missions-planifiees/abonnements';
 import {traiterSignatures as signatures} from '@/lib/missions-planifiees/signatures';
 import {traiterMarketing as marketing} from '@/lib/missions-planifiees/marketing';
+import {traiterPromotions} from '@/lib/promotions/service';
 import {traiterTerritoire as territoire} from '@/lib/missions-planifiees/territoire';
 import {traiterPurge as purge} from '@/lib/missions-planifiees/purge';
 import {appelAutorise as appelMarketingAutorise} from '@/lib/missions-planifiees/marketing';
@@ -32,8 +33,9 @@ export async function GET(request:Request){
  const db=clientDeService();
  // 06/10 : la mission marketing est aussi déclenchée à la minute par pg_cron,
  // avec un jeton généré en base (jamais saisi) ; les autres gardent CRON_SECRET.
- const autorise=porteurDuSecret(request,process.env.CRON_SECRET)||(cle==='marketing'&&db!==null&&await appelMarketingAutorise(request,db));
+ const autorise=porteurDuSecret(request,process.env.CRON_SECRET)||((cle==='marketing'||cle==='promotions')&&db!==null&&await appelMarketingAutorise(request,db));
  if(!autorise)return Response.json({erreur:'Non autorisé.'},{status:401});
+ if(cle==='promotions')return db?traiterPromotions(db):Response.json({erreur:'Connexion du traitement indisponible.'},{status:503});
  if(!estMission(cle))return Response.json({erreur:'Mission inconnue.'},{status:400});
  if(!db)return Response.json({erreur:'Connexion du traitement indisponible.'},{status:503});
  const {error:continuite}=await db.rpc('surveiller_continuite');

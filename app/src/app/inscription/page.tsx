@@ -5,6 +5,7 @@ import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
 import { MENTION_LANCEMENT } from "@/lib/lancement";
 import { EncadreLancement } from "@/components/encadre-lancement";
 import { MARQUE } from "@/lib/marque";
+import { CAMPAGNE_PROMOTION, lireAttributionPromotion } from "@/lib/promotions/contenu";
 
 export const revalidate = 3600;
 
@@ -27,7 +28,10 @@ export function generateMetadata() {
 // le titre et avant le formulaire — visible sans défiler, sur téléphone comme sur ordinateur. Ni prix, ni durée
 // d'essai, ni date de fin sur cette page (lib/lancement.ts).
 export default async function PageInscription(props: PageProps<"/inscription">) {
-  const codeParrain = codeDeLaRecherche((await props.searchParams) as Record<string, string | string[] | undefined>);
+  const recherche = await props.searchParams;
+  const codeParrain = codeDeLaRecherche(recherche);
+  const attribution = recherche.utm_source === "facebook" && recherche.utm_medium === "organic_social" &&
+    recherche.utm_campaign === CAMPAGNE_PROMOTION ? lireAttributionPromotion(recherche.utm_content) : null;
   return (
     <CoquilleAuth
       promesse="Vos locations, simplement."
@@ -37,7 +41,7 @@ export default async function PageInscription(props: PageProps<"/inscription">) 
       largeur="420px"
     >
       <EncadreLancement />
-      <FormulaireInscription codeParrain={codeParrain} />
+      <FormulaireInscription codeParrain={codeParrain} promotion={attribution ? `${attribution.audience}_${attribution.id}` : undefined} />
     </CoquilleAuth>
   );
 }

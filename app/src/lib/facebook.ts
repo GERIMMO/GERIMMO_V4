@@ -84,6 +84,69 @@ async function jetonPourLaPage(pageId: string, jeton: string): Promise<string> {
   }
 }
 
+export class RefusPhotoFacebook extends Error {
+  constructor(public readonly transitoire: boolean) { super("Meta a explicitement refusé la photo."); }
+}
+
+/** Une préproduction et un poste local ne peuvent jamais faire ce POST. */
+export function promotionsFacebookEnLigne(env: NodeJS.ProcessEnv = process.env) {
+  return env.VERCEL === "1" && env.VERCEL_ENV === "production" && env.GERIMMO_MODE === "commercial" &&
+    env.NEXT_PUBLIC_SITE_URL === ORIGINE_DEFINITIVE_SITE && env.GERIMMO_PREPRODUCTION_VALIDEE !== "1" &&
+    env.GERIMMO_PILOTE_LIMITE !== "true";
+}
+
+export async function publierPhotoFacebook(message: string, image: Uint8Array, avantEffet: () => Promise<void>): Promise<string> {
+  if (!promotionsFacebookEnLigne()) throw new RefusPhotoFacebook(false);
+  const page = process.env.META_FACEBOOK_PAGE_ID?.trim();
+  const secret = process.env.META_FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+  if (!page || !secret || !/^\d+$/.test(page) || image.length > 9_000_000) throw new RefusPhotoFacebook(false);
+  const jeton = await jetonPourLaPage(page, secret);
+  const body = new FormData();
+  body.set("source", new Blob([new Uint8Array(image)], { type: "image/jpeg" }), "thira.jpg");
+  body.set("caption", message);
+  body.set("published", "true");
+  await avantEffet();
+  const reponse = await fetch(`${baseGraph()}/${page}/photos`, {
+    method: "POST", headers: { Authorization: `Bearer ${jeton}` }, body, redirect: "error", signal: AbortSignal.timeout(30_000),
+  });
+  const resultat = await reponse.json().catch(() => null) as { post_id?: string; error?: { code?: number } } | null;
+  const code = resultat?.error?.code ?? 0;
+  const retentable = [4, 17, 32, 613].includes(code);
+  if (!reponse.ok && reponse.status < 500 && (retentable || [100, 190, 200, 324, 368].includes(code))) {
+    throw new RefusPhotoFacebook(retentable);
+  }
+  if (!reponse.ok || !resultat?.post_id?.startsWith(page + "_")) throw new Error("La confirmation de la publication reste à rapprocher.");
+  return resultat.post_id;
+}
+
+export async function rapprocherPhotoFacebook(message: string, depuis: string) {
+  const page = process.env.META_FACEBOOK_PAGE_ID?.trim();
+  const secret = process.env.META_FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+  if (!promotionsFacebookEnLigne() || !page || !secret || !/^\d+$/.test(page) || !Number.isFinite(Date.parse(depuis))) return null;
+  const url = new URL(`${baseGraph()}/${page}/published_posts`);
+  url.searchParams.set("fields", "id,message");
+  url.searchParams.set("since", String(Math.floor(Date.parse(depuis) / 1000) - 1));
+  url.searchParams.set("limit", "100");
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${await jetonPourLaPage(page, secret)}` }, cache: "no-store", signal: AbortSignal.timeout(12_000), redirect: "error" });
+  if (!r.ok) return null;
+  const liste = await r.json() as { data?: { id: string; message?: string }[]; paging?: { next?: string } };
+  const preuve = liste.data?.filter(p => p.message === message && p.id.startsWith(page + "_"));
+  return !liste.paging?.next && preuve?.length === 1 ? preuve[0].id : null;
+}
+
+export async function mesurerPhotoFacebook(id: string) {
+  const page = process.env.META_FACEBOOK_PAGE_ID?.trim();
+  const secret = process.env.META_FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+  if (!promotionsFacebookEnLigne() || !page || !secret || !/^\d+_\d+$/.test(id) || !id.startsWith(page + "_")) return null;
+  const url = new URL(`${baseGraph()}/${id}`);
+  url.searchParams.set("fields", "reactions.limit(0).summary(true),comments.limit(0).summary(true)");
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${await jetonPourLaPage(page, secret)}` }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000) });
+  if (!r.ok) return null;
+  const d = await r.json();
+  const reactions = d.reactions?.summary?.total_count, commentaires = d.comments?.summary?.total_count;
+  return Number.isSafeInteger(reactions) && Number.isSafeInteger(commentaires) && reactions >= 0 && commentaires >= 0 ? Math.min(reactions + commentaires, 2147483647) : null;
+}
+
 export async function envoyerSurFacebook(article: ArticleFacebook, avantEffet?: () => Promise<void>): Promise<PublicationFacebook> {
   // Même si un secret de production est ajouté par erreur à une démonstration,
   // celle-ci ne doit jamais pouvoir publier sur la Page réelle.

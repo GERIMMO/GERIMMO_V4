@@ -35,6 +35,7 @@ export const TACHES_SQL: Record<string, { libelle: string; cles: readonly string
   "alertes-restitutions-quotidiennes": { libelle: "Alertes de restitution du dépôt de garantie", cles: ["rappels"] },
   "propositions-publication-hebdo": { libelle: "Propositions hebdomadaires de publication", cles: ["marketing"] },
   "marketing-declencheur": { libelle: "Déclenchement des publications programmées", cles: ["marketing"] },
+  "thira-promotions-declencheur": { libelle: "Déclenchement des promotions Facebook", cles: ["marketing"] },
   "maintenance-artisans": { libelle: "Expiration des devis d’artisans dont la durée de validité est dépassée", cles: ["rappels"] },
   // 24/10/2026, plan de conformité (lot 1E, R14/R15) : migration 20261024130000.
   "fermetures-comptes": { libelle: "Fermeture des comptes arrivés à leur date d’effacement (demandes et comptes inactifs prévenus)", cles: ["purge"] },

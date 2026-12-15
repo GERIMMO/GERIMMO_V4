@@ -190,6 +190,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./node_modules/@sparticuz/chromium/bin/**/*"],
     "/": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/admin/marketing/promotions/**": ["./public/logo/gerimmo-officiel.png", "./public/illustrations/tableau-thira-demo.jpg", "./src/app/polices/{manrope,figtree}-latin-wght-normal.woff2"],
+    "/admin/marketing/promotions": ["./public/logo/gerimmo-officiel.png", "./public/illustrations/tableau-thira-demo.jpg", "./src/app/polices/{manrope,figtree}-latin-wght-normal.woff2"],
+    "/api/cron/equipes": ["./public/logo/gerimmo-officiel.png", "./public/illustrations/tableau-thira-demo.jpg", "./src/app/polices/{manrope,figtree}-latin-wght-normal.woff2"],
   },
   // Garder les écrans de la recette locale évite de les recompiler à chaque retour.
   ...(developpement ? { onDemandEntries: { maxInactiveAge: 2 * 60 * 1000, pagesBufferLength: 6 } } : {}),

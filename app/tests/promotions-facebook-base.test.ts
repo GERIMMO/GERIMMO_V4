@@ -57,12 +57,12 @@ describe.skipIf(!connexion)("promotions et garde de réservation en base fictive
     const id = randomUUID();
     await db.query("begin");
     try {
-      await db.query("update public.marketing_promotions_reglages set actif=true,direct=false,validation=true,jour_1=3,jour_2=7,heure_1='06:00' where singleton");
+      const { rows: [{ version }] } = await db.query("update public.marketing_promotions_reglages set actif=true,direct=false,validation=true,jour_1=3,jour_2=7,heure_1='06:00' where singleton returning version");
       await db.query("update public.marketing_reglages set jours_semaine='{2,5}' where singleton");
       await db.query(`insert into public.marketing_promotions(id,jour,programmee_le,theme,titre,texte,texte_groupe,gabarit,variante_visuelle,gratuit)
         values($1,'2026-01-07','2026-01-07T05:00:00Z','thira','Exemple de promotion','Texte fictif à publier','Variante fictive', 'fonction',10,true)`, [id]);
       await db.query(`select set_config('request.jwt.claims', '{"role":"service_role"}', true)`);
-      const reserver = async () => (await db.query("select public.reserver_promotion_facebook($1,1,1,'Message fictif unique',false) as ok",[id])).rows[0]?.ok;
+      const reserver = async (versionReglages = version) => (await db.query("select public.reserver_promotion_facebook($1,1,$2,'Message fictif unique',false) as ok", [id, versionReglages])).rows[0]?.ok;
       expect(await reserver()).toBe(false);
       await db.query("update public.marketing_promotions_reglages set direct=true where singleton");
       expect(await reserver()).toBe(false);
@@ -70,6 +70,7 @@ describe.skipIf(!connexion)("promotions et garde de réservation en base fictive
       await db.query("update public.marketing_reglages set jours_semaine='{3,5}' where singleton");
       expect(await reserver()).toBe(false);
       await db.query("update public.marketing_reglages set jours_semaine='{2,5}' where singleton");
+      expect(await reserver(version - 1)).toBe(false);
       expect(await reserver()).toBe(true);
       expect(await reserver()).toBe(false);
       const r = await db.query("select statut,tentatives,message_envoye from public.marketing_promotions where id=$1",[id]);

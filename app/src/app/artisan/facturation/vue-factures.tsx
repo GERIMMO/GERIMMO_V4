@@ -55,7 +55,7 @@ export function VueFactures({ data, erreur, clients, erreurClients, agenda, acti
       <div><p>À recevoir</p><strong>{erreurClients ? "Indisponible" : euros(vue.reste)}</strong><p>{vue.attendues} facture{vue.attendues > 1 ? "s" : ""} à recevoir</p></div>
       <div><p>En attente de validation</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantEnValidation)}</strong><p>{vue.enValidation} facture{vue.enValidation > 1 ? "s" : ""} en attente de validation par votre client</p></div>
       <div><p>Annoncé réglé par vos clients, à vérifier</p><strong>{erreurClients ? "Indisponible" : euros(vue.montantAVerifier)}</strong></div>
-      <p className={styles.precision}>Selon vos règlements déclarés, sans confirmation bancaire. Vérifiez la réception sur votre compte avant de déclarer un règlement.</p>
+      <p className={styles.precision}>Les soldes tiennent compte des règlements que vous avez déclarés dans votre registre.</p>
     </section>
     {erreurClients && <Erreur>Les déclarations de vos clients sont indisponibles. Votre registre reste visible ; aucune absence de règlement client n’est déduite de cette erreur.</Erreur>}
     {actions}

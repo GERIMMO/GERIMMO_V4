@@ -12,6 +12,7 @@ import {
 } from "@/components/outils/resultats";
 import {
   COUVERTURE_VISALE,
+  LIMITE_VISALE,
   SITUATIONS_TRENTE_PLUS,
   TAUX_GLI_EXEMPLE,
   TRANCHES_AGE_VISALE,
@@ -265,6 +266,9 @@ export function ComparateurGliVisale() {
             </li>
           ))}
         </ul>
+        <div className="mt-3">
+          <Alerte gravite="info">{LIMITE_VISALE}</Alerte>
+        </div>
       </section>
     </div>
   );

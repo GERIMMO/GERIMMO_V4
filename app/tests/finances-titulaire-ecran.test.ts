@@ -4,13 +4,13 @@ import { baseSimulee, type BaseSimulee } from "./fixtures/base-simulee";
 import type { EcritureFinances } from "@/lib/finances";
 import { PageFinances } from "@/components/page-finances";
 
-const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, quittancement: [] as { lignes: Record<string, unknown>[] }[] }));
+const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, quittancement: [] as { lignes: Record<string, unknown>[] }[], impayes: [] as import("@/lib/impayes-proprietaire").Impaye[] }));
 vi.mock("@/lib/espace", () => ({
   verifierAccesEspace: async () => ({ supabase: banc.db!.client }),
 }));
 // P-13 (audit des écrans du 05/12) : le bloc « Impayés à ce jour » a ses tests (impayes-finances.test.ts) ; rien d'impayé ici.
 vi.mock("@/lib/impayes-proprietaire", async importer => ({
-  ...await importer<typeof import("@/lib/impayes-proprietaire")>(), lireImpayesProprietaire: async () => ({ impayes: [], erreur: false }),
+  ...await importer<typeof import("@/lib/impayes-proprietaire")>(), lireImpayesProprietaire: async () => ({ impayes: banc.impayes, erreur: false }),
 }));
 vi.mock("@/components/recapitulatif-fiscal", () => ({ RecapitulatifFiscal: () => null }));
 // Le tableau du mois n'est pas rendu ici ; ce qu'il reçoit est consigné (phase 3, lot 44, reprise : l'état du plan d'apurement).
@@ -41,6 +41,7 @@ function depense(id: string, lot: string | null, bien: string, date: string, mon
 
 beforeEach(() => {
   banc.quittancement = [];
+  banc.impayes = [];
   const org = { organization_id: "parc" };
   banc.db = baseSimulee({
     biens: [{ ...org, id: "immeuble", nom: "Immeuble" }, { ...org, id: "maison", nom: "Maison" }],
@@ -194,4 +195,37 @@ it("garde dans le total d’ensemble le loyer du bail actif d’un lot archivé"
   const html = renderToStaticMarkup(await PageFinances({ orgId: "parc", recherche: {} }));
   const texteLoyers = html.split('id="loyers"')[1].split('id="depenses"')[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   expect(texteLoyers).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 640,00 €");
+});
+
+// Audit visuel de Codex du 15/12/2026 : avec un loyer en retard, l'en-tête mène d'abord à l'encaissement ; « Ajouter une
+// dépense » reste accessible, en second (contour), comme le dossier annuel.
+it("met l'encaissement du loyer en retard en tête, la dépense en second", async () => {
+  const entete = async () => {
+    const html = renderToStaticMarkup(await PageFinances({ orgId: "parc", recherche: { annee: "2026" } }));
+    return html.split("<form")[0];
+  };
+  const principal = (html: string, texte: string) => {
+    const lien = html.split("<a ").find(a => a.includes(texte));
+    expect(lien, texte).toBeDefined();
+    return lien!.split(">")[0].includes("bg-primary");
+  };
+  const sansRetard = await entete();
+  expect(sansRetard).not.toContain("loyer en retard");
+  expect(principal(sansRetard, "Ajouter une dépense")).toBe(true);
+
+  const impaye = (bail: string, lot: string) => ({ bail_id: bail, lot_id: lot, locataire: "Locataire " + bail, lot_nom: "Lot " + lot,
+    reste: 640, depuis: "2026-11-05", termes: 1, bailTermine: false, decompte: null,
+    parts: [{ titulaire: "perso", reste: 640, depuis: "2026-11-05", termes: 1 }] });
+  banc.impayes = [impaye("b1", "C")];
+  const unRetard = await entete();
+  expect(unRetard).toContain('href="/espace/parc/baux/b1#loyers"');
+  expect(unRetard).toContain("Encaisser le loyer en retard");
+  expect(principal(unRetard, "Encaisser le loyer en retard")).toBe(true);
+  expect(principal(unRetard, "Ajouter une dépense")).toBe(false);
+  expect(unRetard.indexOf("Encaisser le loyer en retard")).toBeLessThan(unRetard.indexOf("Ajouter une dépense"));
+
+  banc.impayes = [impaye("b1", "C"), impaye("b2", "B")];
+  const deuxRetards = await entete();
+  expect(deuxRetards).toContain('href="#impayes"');
+  expect(deuxRetards).toContain("Voir les 2 loyers en retard");
 });

@@ -82,8 +82,11 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
               <RechercheSupervision masquerSousMobile />
               <span className="ambiance-repere" aria-hidden="true" />
               <Link href="/admin/brief?vue=decisions" className="lien-bandeau ml-auto">
-                <span className="max-[640px]:sr-only">À traiter</span>{" "}
-                <span className={`puce ml-1.5 max-[640px]:ml-0 ${totalAffiche === null || totalAffiche > 0 ? "puce-prep" : "puce-grise"}`}>{totalAffiche ?? "À vérifier"}</span>
+                {/* Audit visuel de Codex du 15/12/2026 : sous 640 px, la pastille ne montrait qu'un nombre, sans dire ce
+                    qu'il comptait. « À traiter » reste écrit dès 390 px (mesuré : l'en-tête y tient) ; seul un téléphone
+                    plus étroit le garde pour les lecteurs d'écran. */}
+                <span className="max-[389px]:sr-only">À traiter</span>{" "}
+                <span className={`puce ml-1.5 max-[389px]:ml-0 ${totalAffiche === null || totalAffiche > 0 ? "puce-prep" : "puce-grise"}`}>{totalAffiche ?? "À vérifier"}</span>
               </Link>
               <SyntheseAlertes alertes={alertes} modeAdmin rappel aujourdhui={aujourdhuiParis()} />
               <MenuCompte

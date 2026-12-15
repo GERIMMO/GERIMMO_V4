@@ -72,8 +72,16 @@ export async function chargerPatrimoineDuParc(db: SupabaseClient, orgId: string)
   ]);
   if (biens.echec || lots.echec) return { data: null, error: biens.echec ?? lots.echec };
   const parBien = new Map<string, LotDuPatrimoine[]>();
-  for (const lot of lots.lignes!) { const groupe = parBien.get(lot.bien_id) ?? []; groupe.push(lot); parBien.set(lot.bien_id, groupe); }
-  return { data: biens.lignes!.map(bien => ({ ...bien, lots: parBien.get(bien.id) ?? [] })), error: null };
+  for (const lot of [...lots.lignes!].sort(parNomNaturel)) { const groupe = parBien.get(lot.bien_id) ?? []; groupe.push(lot); parBien.set(lot.bien_id, groupe); }
+  return { data: [...biens.lignes!].sort(parNomNaturel).map(bien => ({ ...bien, lots: parBien.get(bien.id) ?? [] })), error: null };
+}
+
+// Audit visuel du 15/12/2026 : les lots se lisent par page dans l'ordre de leur identifiant (pour une pagination
+// stable) et s'affichaient ainsi : « Lot 6 », « Lot 10 », « Lot 3 »… Le parc les range par bien puis par nom, dans
+// l'ordre naturel des numéros (Lot 2 avant Lot 10) ; l'identifiant départage deux noms identiques.
+const collationNaturelle = new Intl.Collator("fr", { numeric: true, sensitivity: "base" });
+function parNomNaturel(a: { nom: string; id: string }, b: { nom: string; id: string }) {
+  return collationNaturelle.compare(a.nom, b.nom) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 /** Une lecture de complétude tronquée doit afficher « inconnu », jamais des éléments manquants inventés. */

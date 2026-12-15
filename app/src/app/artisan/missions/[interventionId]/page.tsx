@@ -211,7 +211,7 @@ export default async function PageMission(
           facture: factureDeposable(mission) ? factureRefusee ? "correction" : "depot" : undefined,
         },
         mission.agence_nom,
-      )} />
+      )} lecteur="Artisan" />
 
       {/* 25/09 (A12) : renvoyé du bilan sans avoir démarré, l'artisan lisait
           la même fiche sans un mot. La raison du retour s'écrit — sous

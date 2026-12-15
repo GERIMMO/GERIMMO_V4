@@ -10,6 +10,7 @@ import { LienAssistance } from "@/components/bouton-assistance";
 import {
   entreeActive,
   entreesBarreBasse,
+  sensDuBadge,
   type EntreeNav,
   type NavigationEspace,
 } from "@/lib/navigation-espace";
@@ -55,7 +56,7 @@ function Entree({ e, active, onClick }: { e: EntreeNav; active: boolean; onClick
       <Icone nom={e.icone} />
       <span className="lib">{e.libelle}</span>
       <Badge e={e} />
-      {nb > 0 && <span className="sr-only"> — {nb} élément{nb > 1 ? "s" : ""} à traiter</span>}
+      {nb > 0 && <span className="sr-only"> — {sensDuBadge(e)}</span>}
     </Link>
   );
 }
@@ -104,7 +105,7 @@ export function BarreLaterale({
     <>
       <div className="coquille-marque">
         <Link href={`${racine}/${orgId}`} className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden">
-          <MarqueOrganisation marque={{ nom_portail: marque?.nom, logo_url: marque?.logoUrl }} /><span className="sr-only"> — Accueil</span>
+          <MarqueOrganisation marque={{ nom_portail: marque?.nom, logo_url: marque?.logoUrl }} /><span className="sr-only"> — Tableau de bord</span>
         </Link>
       </div>
 
@@ -228,7 +229,7 @@ export function BarreBasse({
             <Icone nom={e.icone} />
             <span>{e.court ?? e.libelle}</span>
             <Badge e={e} />
-            <span className="sr-only">{e.court && e.court !== e.libelle ? ` — ${e.libelle}` : ""}{(e.badge ?? 0) > 0 ? ` — ${e.badge} élément${e.badge! > 1 ? "s" : ""} à traiter` : ""}</span>
+            <span className="sr-only">{e.court && e.court !== e.libelle ? ` — ${e.libelle}` : ""}{(e.badge ?? 0) > 0 ? ` — ${sensDuBadge(e)}` : ""}</span>
           </Link>
         ))}
         {/* `data-assistance` : sur téléphone, « Menu » est le chemin vers l'aide ;

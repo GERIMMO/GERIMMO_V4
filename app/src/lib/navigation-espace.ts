@@ -37,6 +37,8 @@ export type EntreeNav = {
   court?: string;
   /** Nombre d'éléments qui attendent un geste ; 0 = pas de pastille. */
   badge?: number;
+  /** Ce que la pastille compte, au singulier puis au pluriel, pour le nom accessible (« élément à traiter » sinon). */
+  badgeSens?: readonly [string, string];
   /** La pastille passe au rouge : au moins un élément est critique. */
   critique?: boolean;
 };
@@ -76,7 +78,9 @@ export function navigationEspace({
     messages: badges.messages ?? 0,
   };
 
-  const tableauDeBord: EntreeNav = { href: base, libelle: "Tableau de bord", icone: "maison", exact: true, court: "Accueil" };
+  // Décision du dirigeant du 15/12 (« je préfère "tableau de bord" ») : la barre basse du téléphone disait « Accueil »
+  // et le menu « Tableau de bord » pour la même page (audit visuel de Codex du 15/12) ; un seul nom désormais.
+  const tableauDeBord: EntreeNav = { href: base, libelle: "Tableau de bord", icone: "maison", exact: true };
   const incidents: EntreeNav = { href: `${base}/incidents`, libelle: "Incidents", icone: "outil", badge: b.incidents };
   // « Alertes » mène à ce qui attend un geste — c'est ce que compte la
   // pastille. L'agenda a sa propre entrée, dans « Plus » : l'annoncer ici
@@ -209,6 +213,16 @@ export function navigationEspace({
     ],
     barreBasse: [tableauDeBord, parc, loyers, alertes],
   };
+}
+
+/**
+ * Le complément accessible d'une pastille : « 1 élément à traiter », ou ce que l'entrée dit compter (audit visuel du
+ * 15/12/2026, L3 : le « 1 » de Mes documents du locataire compte les pièces à transmettre, pas ses documents).
+ */
+export function sensDuBadge(e: Pick<EntreeNav, "badge" | "badgeSens">): string {
+  const nb = e.badge ?? 0;
+  const [un, plusieurs] = e.badgeSens ?? ["élément à traiter", "éléments à traiter"];
+  return `${nb} ${nb > 1 ? plusieurs : un}`;
 }
 
 /**

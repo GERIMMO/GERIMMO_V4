@@ -142,8 +142,11 @@ describe("la page /agences", () => {
     const puces = page.match(/<li><Check aria-hidden \/>.*?<\/li>/g) ?? [];
     expect(puces.length).toBeGreaterThanOrEqual(3);
     expect(puces.length).toBeLessThanOrEqual(5);
-    // Chacune est FORMULÉE « en préparation » : aucune promesse ferme d'inclusion (relecture du 20/10, quatrième puce).
-    for (const puce of puces) expect(puce).toContain("(en préparation)");
+    // Aucune promesse ferme d'inclusion (relecture du 20/10, quatrième puce) : la liste est dite « en préparation ».
+    // Audit visuel du 15/12/2026 (P20) : une seule fois, dans le titre du bloc, et plus au bout de chaque puce.
+    expect(page).toContain('<p className="eyebrow">En préparation</p>');
+    expect(page.indexOf('<p className="eyebrow">En préparation</p>')).toBeLessThan(page.indexOf('<ul className="public-liste">'));
+    for (const puce of puces) expect(puce).not.toContain("en préparation");
   });
 
   it("ni la page ni le formulaire ne promettent un prix ou une date d'ouverture", () => {

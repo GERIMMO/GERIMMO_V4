@@ -43,6 +43,6 @@ export const OUTILS: Outil[] = [
     titre: "Rentabilité locative",
     suite: "L’estimation dépend de vos hypothèses. Une fois le bien loué, suivez dans votre espace les sommes réellement reçues et les dépenses que vous enregistrez.",
     resume:
-      "Rentabilité brute et nette de charges d'un investissement, et cash-flow mensuel si vous empruntez.",
+      "Rentabilité brute et nette de charges d'un investissement, et trésorerie mensuelle si vous empruntez.",
   },
 ];

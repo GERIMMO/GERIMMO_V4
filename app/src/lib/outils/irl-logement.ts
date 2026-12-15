@@ -97,5 +97,5 @@ export function revisionInterditeDpe(classe: ClasseDpe): boolean {
 export const MESSAGE_GEL_DPE =
   `Révision non calculée : le logement est classé F ou G. La loi Climat et résilience interdit de réviser ou d'augmenter son loyer ${CONDITION_GEL_DPE} : aucune lettre de révision n'est alors à envoyer. Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, cet outil ne fait pas le calcul. ${VERIFICATION_BAIL_ANCIEN}`;
 
-/** Le rappel court, sous le choix de la classe et sous le résultat. */
+/** Le rappel court, dans le résultat quand la classe n'est pas connue (une seule fois : audit visuel du 15/12/2026, P8). */
 export const RAPPEL_GEL_DPE = `Logement classé F ou G : la loi interdit de réviser le loyer ${CONDITION_GEL_DPE}.`;

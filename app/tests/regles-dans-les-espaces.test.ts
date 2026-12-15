@@ -198,7 +198,7 @@ describe("l'écran : les mêmes onglets et les mêmes textes que /veille, sans s
 
   it("l'état vide nomme le public et ramène à l'accueil de l'espace", () => {
     const html = rendre({ lignes: [], total: 0, publicChoisi: "locataire", adresse: `/locataire/${ORG}/regles`, accueil: `/locataire/${ORG}`, libelleAccueil: "Revenir à l’accueil" });
-    expect(html).toContain("Aucune nouvelle règle pour locataires pour l’instant.");
+    expect(html).toContain("Aucune nouvelle règle pour les locataires en ce moment.");
     expect(html).toContain(`href="/locataire/${ORG}"`);
     expect(html).toContain("Revenir à l’accueil");
   });

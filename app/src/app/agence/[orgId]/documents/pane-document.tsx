@@ -351,8 +351,8 @@ export async function PaneDocument({
     facture: lectureFacture.data,
   }) : titreAffiche(doc.titre) ?? "Sans titre";
   const presentation = presentationRapport(doc, rapport, d => estProprietaire
-    ? presentationDocumentProprietaire(d, etatSignatureDocument(suiviSignature.circuits, doc.id), Boolean(remplaceePar), lectureFacture.data)
-    : presentationDocument(d, etatSignatureDocument(suiviSignature.circuits, doc.id), Boolean(remplaceePar)));
+    ? presentationDocumentProprietaire(d, etatSignatureDocument(suiviSignature.circuits, doc.id, suiviSignature.signesDeposes), Boolean(remplaceePar), lectureFacture.data)
+    : presentationDocument(d, etatSignatureDocument(suiviSignature.circuits, doc.id, suiviSignature.signesDeposes), Boolean(remplaceePar)));
   const echeance = rapport?.expireLe ?? doc.expire_le;
 
   return (

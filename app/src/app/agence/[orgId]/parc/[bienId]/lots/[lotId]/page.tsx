@@ -596,7 +596,12 @@ export default async function PageLot(
                   </p>
                 </div>
               ) : (
-                (baux ?? []).some(b => b.etat === "brouillon") ? <details className="rounded-xl border border-border p-3">
+                // Audit visuel du 15/12/2026 : sur un lot loué, « Commencer le bail » restait le geste principal sous le
+                // bail actif. Un bail en cours s'ouvre ; préparer un autre contrat reste possible, en geste replié, comme
+                // lorsqu'un brouillon existe (et comme sur la fiche du propriétaire).
+                bauxEnCours.length > 0 || (baux ?? []).some(b => b.etat === "brouillon") ? <>
+                {bauxEnCours.length === 1 && <Link className="btn-or" href={`${base}/baux/${bauxEnCours[0].id}`}>Ouvrir le bail<ArrowRight size={15} aria-hidden="true" /></Link>}
+                <details className="rounded-xl border border-border p-3">
                   <summary className="cursor-pointer text-sm font-medium">Préparer un autre contrat — facultatif</summary><div className="mt-3">
                 <FormulaireBailLot
                   parcours={parcours === "1"}
@@ -611,7 +616,7 @@ export default async function PageLot(
                   )}
                   chambres={chambres ?? []}
                 />
-                </div></details> : <>
+                </div></details></> : <>
                 <FormulaireBailLot
                   parcours={parcours === "1"}
                   orgId={orgId}
@@ -717,7 +722,9 @@ export default async function PageLot(
         <div data-ton={bilan.aJour > 0 ? "vert" : undefined}><dt>Valides</dt><dd>{bilan.aJour}</dd></div>
         <div data-ton={bilan.aAjouter > 0 ? "ambre" : undefined}><dt>Manquants</dt><dd>{bilan.aAjouter}</dd></div>
         <div data-ton={bilan.aRenouveler > 0 ? "ambre" : undefined}><dt>Expirés</dt><dd>{bilan.aRenouveler}</dd></div>
-        <div><dt>À vérifier</dt><dd>{bilan.aVerifier}</dd></div>
+        {/* Audit visuel du 15/12/2026 : le même compte s'appelait « À vérifier » ici et « À préciser » sur les cartes de
+            l'onglet Documents. Il compte les cartes « À préciser » (et celles dont la validité reste à vérifier) : un seul mot. */}
+        <div><dt>À préciser</dt><dd>{bilan.aVerifier}</dd></div>
       </dl>}
       <a href="#documents-lot" className="inline-flex min-h-11 items-center gap-2 text-sm underline">Voir chaque document <ArrowRight size={14} aria-hidden="true" /></a>
     </section></div>

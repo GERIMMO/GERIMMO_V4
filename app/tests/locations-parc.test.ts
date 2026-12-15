@@ -66,6 +66,21 @@ describe("Patrimoine propriétaire : biens et lots indépendamment complets", ()
     expect(resultat.data!.slice(1).every(b => b.lots.length === 0)).toBe(true);
     for (const table of ["biens", "lots"]) expect(lectures.filter(l => l.table === table).map(l => l.debut)).toEqual([0, 333, 666, 999]);
   });
+  // Audit visuel du 15/12/2026 : lus dans l'ordre des identifiants, les lots défilaient « Lot 6, Lot 10, Lot 3… ».
+  it("range les biens puis leurs lots par nom, dans l'ordre naturel des numéros", async () => {
+    const bien = (id: string, nom: string) => ({ id, nom, organization_id: "org" });
+    const lot = (id: string, bien_id: string, nom: string) => ({ id, bien_id, nom, organization_id: "org" });
+    const { db } = client({
+      biens: [bien("b1", "Résidence 10"), bien("b2", "résidence 2"), bien("b3", "E2E Résidence des Tests")],
+      lots: [lot("l1", "b2", "Lot 10"), lot("l2", "b2", "Lot 3"), lot("l3", "b3", "E2E Lot 1"), lot("l4", "b2", "Lot 1"), lot("l5", "b2", "lot 2"), lot("l6", "b1", "Lot unique")],
+    });
+    const resultat = await chargerPatrimoineDuParc(db, "org");
+    expect(resultat.data!.map(b => [b.nom, b.lots.map(l => l.nom)])).toEqual([
+      ["E2E Résidence des Tests", ["E2E Lot 1"]],
+      ["résidence 2", ["Lot 1", "lot 2", "Lot 3", "Lot 10"]],
+      ["Résidence 10", ["Lot unique"]],
+    ]);
+  });
   it("ne transforme pas une lecture refusée des lots en biens vides", async () => {
     const { db } = client({ biens: lignes(), lots: lignes() }, "lots");
     const resultat = await chargerPatrimoineDuParc(db, "org");

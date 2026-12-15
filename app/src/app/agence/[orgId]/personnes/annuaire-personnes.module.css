@@ -28,7 +28,6 @@
 .nomEtRoles { display: grid; gap: 8px; min-width: 0; }
 .nomEtRoles > strong { color: var(--encre); font-size: 15px; line-height: 1.4; font-weight: 650; overflow-wrap: anywhere; }
 .roles { display: flex; flex-wrap: wrap; gap: 5px; }
-.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 6px; color: var(--ton-texte); background: var(--ton-fond); font-size: 12px; font-weight: 600; line-height: 1.3; }
 .coordonnees { display: grid; gap: 9px; min-width: 0; font-size: 13px; color: var(--texte-secondaire); }
 .coordonnees > span { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .coordonnees svg { flex-shrink: 0; }
@@ -41,7 +40,8 @@
 .note { display: flex; align-items: flex-start; gap: 9px; margin: 18px 2px 0; font-size: 13px; line-height: 1.7; color: var(--texte-secondaire); }
 .note > svg { flex-shrink: 0; margin-top: 3px; }
 .annuaire [data-ton="neutre"] { --ton-texte: var(--texte-secondaire); --ton-fond: var(--filet-leger); --ton-bord: var(--filet); }
-/* Un rôle n'est pas un état : ni vert ni ambre. Le locataire et le garant sont à l'encre, le propriétaire porte l'accent de la marque. */
+/* Tons des filtres et de l'avatar. Les pastilles de rôle, elles, prennent la couleur commune de `rolesDePersonne`
+   (lib/roles-personnes.ts), la même que sur la fiche et dans la liste de l'agence (audit visuel du 15/12/2026). */
 .annuaire [data-ton="locataire"] { --ton-texte: var(--encre); --ton-fond: var(--filet-leger); --ton-bord: var(--filet); }
 .annuaire [data-ton="garant"] { --ton-texte: var(--encre); --ton-fond: var(--filet-leger); --ton-bord: var(--filet); }
 .annuaire [data-ton="proprietaire"] { --ton-texte: var(--prestige-champagne-texte); --ton-fond: var(--or-clair); --ton-bord: var(--or-filet); }

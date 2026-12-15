@@ -149,3 +149,24 @@ describe("volet artisan — devis expirés (AUT-01, D42 B)", () => {
     expect(html).not.toContain("caduc");
   });
 });
+
+describe("lot A de l’audit visuel (15/12/2026) : le devis unique ne parle pas de mise en concurrence", () => {
+  const rendreMode = (devisUnique: boolean) => renderToStaticMarkup(createElement(ConsultationOuverte, {
+    orgId: "o1", consultation: { ...consultation, devis_unique_assume: devisUnique },
+    sollicitations: [sollicitation("s1", "a1", "envoyee")], devis: [],
+    affectables: [], noteDe: new Map(), nom: (id: string) => NOMS[id] ?? "Artisan", aujourdhui: AUJOURDHUI, commune: "Paris",
+  }));
+
+  it("en devis unique : le plafond de deux sollicitations en parallèle ne s’affiche pas", () => {
+    const html = rendreMode(true);
+    expect(html).toContain("1 sollicité");
+    expect(html).not.toContain("2 au plus en parallèle");
+    expect(html).toContain("Devis unique assumé");
+  });
+
+  it("en mise en concurrence : le plafond reste dit", () => {
+    const html = rendreMode(false);
+    expect(html).toContain("1 sollicité · 2 au plus en parallèle");
+    expect(html).not.toContain("Devis unique assumé");
+  });
+});

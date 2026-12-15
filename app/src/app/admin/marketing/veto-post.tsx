@@ -75,7 +75,7 @@ export function VetoPost({ post, validationObligatoire, quand, diffusionActive =
           )}
         </div>
         <div className="min-w-0">
-          <p className="libelle-champ">{post.veille_source_id ? "Post de veille" : "Post éditorial"} · parution {quand}</p>
+          <p className="libelle-champ">{post.veille_source_id ? "Publication de veille" : "Publication éditoriale"} · parution {quand}</p>
           <h3 className="mt-1 font-heading text-lg text-[var(--encre)]">{post.titre}</h3>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--corps)]">{texte}</p>
           {diffusionMasquee ? (
@@ -83,7 +83,7 @@ export function VetoPost({ post, validationObligatoire, quand, diffusionActive =
           ) : (
             <p className="mt-3 text-xs text-[var(--texte-secondaire)]">
               {!diffusionActive
-                ? "Diffusion automatique en pause. Le post reste disponible pour votre relecture."
+                ? "Diffusion automatique en pause. La publication reste disponible pour votre relecture."
                 : post.valide_le
                 ? "Validé : diffusion prévue à l’heure indiquée, sous réserve des contrôles du service."
                 : validationObligatoire

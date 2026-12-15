@@ -188,7 +188,7 @@ function SansSession({ invitationId }: { invitationId: string }) {
       </Carte>
 
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-        Ensuite : votre entreprise (SIRET, métiers, zone d’intervention), puis votre réponse à l’invitation. {MARQUE.nom}
+        Ensuite : votre entreprise (SIRET, métiers, zone d’intervention), puis votre réponse à l’invitation. {MARQUE.nom}{" "}
         valide votre inscription avant toute intervention.
       </p>
     </div>

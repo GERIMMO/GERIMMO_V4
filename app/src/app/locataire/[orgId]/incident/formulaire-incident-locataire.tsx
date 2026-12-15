@@ -174,6 +174,16 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
   const champPhotos = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
+  // Audit visuel du 15/12/2026 (L8) : la légende dit « Pastille rouge : champ obligatoire », et la description, facultative
+  // avec une photo, portait la pastille (`required` tant qu'aucune photo n'était jointe). La règle « ni photo ni texte »
+  // reste vérifiée avant l'envoi par la validité du champ, sans `required` ; le serveur la vérifie aussi.
+  const champDescription = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    champDescription.current?.setCustomValidity(
+      photos.length === 0 && !saisie.description.trim() ? "Ajoutez au moins une photo, ou décrivez le problème en une phrase." : ""
+    );
+  }, [photos.length, saisie.description]);
+
   // Les photos survivent au refus (RM-19.2.2 : elles sont souvent la seule
   // saisie du locataire). Le mécanisme — et pourquoi il passe par l'événement
   // « reset » du formulaire — est dans lib/photos-declaration.ts, où il est
@@ -237,12 +247,14 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
     // max-[860px] ci-dessous restent justes.
     <div className="loc-grille">
       <div className="loc-carte">
-        <StatutCopieLocale statut={statut} />
-        <h2 className="titre-carte text-base font-medium" tabIndex={-1} data-titre-reprise>Votre signalement</h2>
+        {/* Audit visuel de Codex du 15/12/2026 : le titre vient d'abord (cible du lien « Commencer le signalement »),
+            la mention de la copie sur l'appareil ensuite, avant le premier champ. */}
+        <h2 id="votre-signalement" className="titre-carte scroll-mt-24 text-base font-medium" tabIndex={-1} data-titre-reprise>Votre signalement</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Une ou deux photos prises sur le vif évitent souvent un déplacement
           pour rien.
         </p>
+        <StatutCopieLocale statut={statut} />
         <form data-protection-saisie="locale"
           action={action}
           // React remet le formulaire à zéro même après un refus. Le reset
@@ -358,7 +370,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
             <textarea
               id="description"
               name="description"
-              required={photos.length === 0}
+              ref={champDescription}
               rows={3}
               placeholder="Où exactement, est-ce que cela s'aggrave, qu'avez-vous déjà essayé…"
               value={saisie.description} onChange={e => setSaisie(s => ({ ...s, description: e.target.value }))}

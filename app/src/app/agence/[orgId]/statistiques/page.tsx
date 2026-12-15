@@ -166,20 +166,23 @@ export default async function PageStatistiques(
       m.incident_id,
     ])
   );
+  // Audit visuel de Codex du 15/12/2026 : sur le banc, l'émulateur rend les centimes (bigint) en texte, et `+` les
+  // mettait bout à bout (« 0 » + « 34000 » + « 5000 ») ; le montant géant sortait des tuiles. La production les rend en
+  // nombres, mais le calcul ne doit pas dépendre de la forme reçue : chaque montant est converti avant d'être cumulé.
   const engagePar = new Map<string, number>();
-  for (const d of (devisBruts ?? []) as { incident_id: string; montant_ttc_cents: number }[]) {
+  for (const d of (devisBruts ?? []) as { incident_id: string; montant_ttc_cents: number | string }[]) {
     if (!incidentsDuPerimetre.has(d.incident_id)) continue;
-    engagePar.set(d.incident_id, (engagePar.get(d.incident_id) ?? 0) + d.montant_ttc_cents);
+    engagePar.set(d.incident_id, (engagePar.get(d.incident_id) ?? 0) + Number(d.montant_ttc_cents));
   }
   const finalPar = new Map<string, number>();
   for (const cr of (comptesRendusBruts ?? []) as {
     intervention_id: string;
-    montant_final_cents: number | null;
+    montant_final_cents: number | string | null;
   }[]) {
     if (cr.montant_final_cents === null) continue;
     const incidentId = incidentDeMission.get(cr.intervention_id);
     if (!incidentId || !incidentsDuPerimetre.has(incidentId)) continue;
-    finalPar.set(incidentId, (finalPar.get(incidentId) ?? 0) + cr.montant_final_cents);
+    finalPar.set(incidentId, (finalPar.get(incidentId) ?? 0) + Number(cr.montant_final_cents));
   }
 
   const idsChiffres = [...new Set([...engagePar.keys(), ...finalPar.keys()])];
@@ -192,6 +195,10 @@ export default async function PageStatistiques(
   // L'écart devis → réalisé ne se mesure que là où les DEUX montants existent :
   // comparer un devis à lui-même donnerait un écart de zéro et diluerait le vrai.
   const idsCompares = idsChiffres.filter((id) => engagePar.has(id) && finalPar.has(id));
+  // Audit visuel du 15/12/2026 : la tuile disait « Coût constaté » quand aucun artisan n'avait encore donné de montant
+  // final, à côté de « aucune intervention n'a encore de montant final ». Sans montant final, le total n'est fait que de
+  // devis retenus : c'est un coût estimé.
+  const coutConstate = idsChiffres.some((id) => finalPar.has(id));
   const ecartCents = idsCompares.reduce(
     (s, id) => s + (finalPar.get(id)! - engagePar.get(id)!),
     0
@@ -242,8 +249,10 @@ export default async function PageStatistiques(
       {estProprietaire && (
         <p className="text-sm text-muted-foreground">
           Incidents et délais. Voir aussi :{" "}
+          {/* Audit visuel de Codex du 15/12/2026 : chez le propriétaire, cette page s'appelle « Finances » (titre et
+              menu) ; le lien porte le nom de la page où il mène. */}
           <Link href={`${base}/loyers`} className="lien-discret">
-            Loyers &amp; charges
+            Finances
           </Link>
           {" · "}
           <Link href={`${base}/comptabilite/fiscal`} className="lien-discret">
@@ -402,12 +411,14 @@ export default async function PageStatistiques(
               <>
                 <div className="grille-kpi">
                   <div className="kpi">
-                    <span className="eyebrow">Coût constaté</span>
+                    <span className="eyebrow">{coutConstate ? "Coût constaté" : "Coût estimé"}</span>
                     <span className="chiffre montant mt-1 block">
                       {eur(centsEnEuros(totalConstateCents))}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      montant final de l&apos;artisan, à défaut le devis retenu
+                      {coutConstate
+                        ? "montant final de l'artisan, à défaut le devis retenu"
+                        : "d’après le devis retenu, en attendant le montant final de l’artisan"}
                     </span>
                   </div>
                   <div className="kpi">

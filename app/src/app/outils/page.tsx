@@ -49,7 +49,8 @@ export default function PageOutils() {
                 <Link href={o.chemin} className="vitrine-carte group flex h-full flex-col">
                   <TuileOutil chemin={o.chemin} />
                   <h2 className="mt-5">{o.titre}</h2>
-                  <p className="mt-2 text-[14px] font-medium leading-snug text-[var(--corps)]">{o.accroche}</p>
+                  {/* Audit visuel du 15/12/2026 (P10) : l'accroche courte puis le résumé disaient deux fois la même chose.
+                      Une phrase par carte : le résumé, le plus complet. L'accroche reste celle des encarts « autres outils ». */}
                   <p className="mt-2 flex-1 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">{o.resume}</p>
                   <span className="public-lien mt-3">
                     Ouvrir l&apos;outil

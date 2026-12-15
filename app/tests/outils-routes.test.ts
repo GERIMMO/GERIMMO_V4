@@ -62,6 +62,15 @@ describe("routes des outils gratuits", () => {
     expect(page).toMatch(/CoquilleOutil|AppelEssai/);
   });
 
+  // Audit visuel du 15/12/2026 (P10) : chaque carte de /outils disait deux fois la même chose (accroche, puis résumé).
+  it("/outils : une phrase par carte, sans « cash-flow »", () => {
+    const page = lire("app/outils/page.tsx");
+    expect(page).toContain("{o.resume}");
+    expect(page).not.toContain("{o.accroche}");
+    for (const o of OUTILS) expect(o.resume, o.chemin).not.toMatch(/cash-flow/i);
+    expect(OUTILS.find((o) => o.chemin === "/outils/rentabilite-locative")?.resume).toContain("trésorerie mensuelle");
+  });
+
   it("l'invitation mène à l'inscription, avec la durée d'essai du jour", () => {
     const coquille = lire("components/outils/coquille-outil.tsx");
     expect(coquille).toContain('href="/inscription"');

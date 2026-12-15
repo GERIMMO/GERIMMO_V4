@@ -125,7 +125,7 @@ describe("Le scénario du banc : 700 € à échoir, 400 € de novembre échus"
     expect(texte).not.toContain("Reste dû 700,00 €");
     expect(tuiles).toEqual([
       "Appelé ce mois 1 200,00 € 2 termes de loyer — les loyers demandés pour ce mois",
-      "Reçu sur la période 500,00 € 1 sur 2 réglé en entier",
+      "Reçu sur décembre 2026 500,00 € 1 sur 2 réglé en entier",
       "À échoir 700,00 € 1 terme dont l’échéance n’est pas encore passée",
       // Audit du 10/12 (ECR-08) : la tuile nomme son mois et renvoie aux retards de tous les mois.
       "À encaisser sur décembre 2026 700,00 € Ce mois seulement · retards de tous les mois plus bas",

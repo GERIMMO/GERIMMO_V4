@@ -33,14 +33,16 @@ export default function PageAgences() {
         <section aria-labelledby="agences-titre" className="public-conteneur public-section public-contact">
           <div className="public-contact-interieur">
             <div>
-              <p className="eyebrow">Ce que l’offre prépare</p>
+              {/* Audit visuel du 15/12/2026 (P20) : « (en préparation) » se répétait au bout des quatre puces ; le titre du bloc
+                  le dit une fois, pour toute la liste. */}
+              <p className="eyebrow">En préparation</p>
               <h2 id="agences-titre">Votre gestion de mandats,<br />au même endroit.</h2>
               <p>Ce que les propriétaires bailleurs utilisent déjà, étendu au travail d’une agence pour ses mandants :</p>
               <ul className="public-liste">
-                <li><Check aria-hidden /> Un portefeuille de mandants et de lots, avec les mandats et les versements aux mandants (en préparation).</li>
-                <li><Check aria-hidden /> Les rapports de gestion et les écritures qui les accompagnent (en préparation).</li>
-                <li><Check aria-hidden /> Une équipe à plusieurs comptes, avec des rôles distincts pour l’administrateur et les agents (en préparation).</li>
-                <li><Check aria-hidden /> L’espace locataire, le carnet d’artisans et les alertes, repris de l’espace des propriétaires (en préparation).</li>
+                <li><Check aria-hidden /> Un portefeuille de mandants et de lots, avec les mandats et les versements aux mandants.</li>
+                <li><Check aria-hidden /> Les rapports de gestion et les écritures qui les accompagnent.</li>
+                <li><Check aria-hidden /> Une équipe à plusieurs comptes, avec des rôles distincts pour l’administrateur et les agents.</li>
+                <li><Check aria-hidden /> L’espace locataire, le carnet d’artisans et les alertes, repris de l’espace des propriétaires.</li>
               </ul>
               <p>Date d’ouverture et tarifs ne sont pas encore fixés : les agences inscrites en sont informées en premier.</p>
             </div>

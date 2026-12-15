@@ -9,6 +9,7 @@ import {
   libelle,
   NATURES_TRAVAUX,
   STATUTS_SOLLICITATION,
+  tonStatutSollicitation,
 } from "./libelles";
 import { Etiquette, MarqueAgence } from "./ui";
 
@@ -26,14 +27,8 @@ export function CarteSollicitation({ ligne }: { ligne: LigneSollicitation }) {
   // D18 (livraison 2) : une révision demandée attend de nouveau l'artisan, avec une échéance (ton alerte).
   const enRevision = ligne.statut === "revision_demandee";
   const aChiffrer = demandeAChiffrer(ligne.statut);
-  const ton =
-    aChiffrer
-      ? "alerte"
-      : ligne.statut === "retenue"
-        ? "ok"
-        : ligne.statut === "devis_depose"
-          ? "encre"
-          : "neutre";
+  // La couleur du statut vient de la même table que la fiche de la demande (libelles.ts).
+  const ton = tonStatutSollicitation(ligne.statut);
 
   const contenu = (
     <>

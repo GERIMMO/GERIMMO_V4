@@ -8,7 +8,6 @@
 .qualite { margin: 0 0 5px; color: var(--texte-secondaire); font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; }
 .identite h1 { margin: 0; font-size: var(--titre-1); line-height: 1.2; overflow-wrap: anywhere; }
 .roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.role { display: inline-flex; padding: 4px 9px; border-radius: 999px; background: var(--filet-leger); color: var(--encre); font-size: .75rem; font-weight: 600; }
 .coordonnees { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 22px 0 0; padding-top: 20px; border-top: 1px solid var(--border); }
 .coordonnees > div { min-width: 0; }
 .coordonnees dt { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: .75rem; color: var(--texte-secondaire); }

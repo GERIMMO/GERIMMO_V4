@@ -294,8 +294,9 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
           onChange={setDpe}
           options={CLASSES_DPE}
           colonnes="grid-cols-4 sm:grid-cols-[repeat(7,minmax(0,1fr))_minmax(0,2.4fr)]"
-          aide={RAPPEL_GEL_DPE}
         />
+        {/* Audit visuel du 15/12/2026 (P8) : la mise en garde F ou G se lisait ici, puis de nouveau dans le résultat. Elle
+            ne s'y lit plus qu'une fois : le rappel quand la classe n'est pas connue, l'alerte quand elle est F ou G. */}
       </Groupe>
 
       <Groupe legende="Le loyer">

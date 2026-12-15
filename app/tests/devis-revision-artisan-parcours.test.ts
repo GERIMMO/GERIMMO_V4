@@ -236,3 +236,20 @@ describe("« ce qui change » dans le formulaire et dans la copie locale", () =>
     expect(rendu(undefined)).not.toContain('name="note_revision"');
   });
 });
+
+/**
+ * Lot A du visuel (15/12/2026). « À chiffrer » était rouge dans les listes, ambre sur la fiche de la demande : la fiche
+ * lit désormais la même table que la carte (libelles.ts).
+ */
+describe("lot A du visuel : couleur du statut", () => {
+  it("la fiche d'une demande « À chiffrer » a la couleur de la liste (attente), le rouge reste à la révision", async () => {
+    m.sollicitations.mockResolvedValue({ lignes: [demandeArtisan("envoyee")] });
+    m.acces.mockResolvedValue({ preparation: null });
+    const page = renderToStaticMarkup((await PageRepondreDevis({ params: Promise.resolve({ sollicitationId: "s1" }) } as never)) as never);
+    expect(page).toMatch(/bg-\[var\(--warning-soft\)\][^"]*">À chiffrer</);
+    expect(page).not.toMatch(/bg-\[var\(--destructive-soft\)\][^"]*">À chiffrer</);
+    m.sollicitations.mockResolvedValue({ lignes: [demandeArtisan("revision_demandee", { version: 1, revision_motif: "Revoir le prix", revision_avant: "2026-10-22" })] });
+    const revision = renderToStaticMarkup((await PageRepondreDevis({ params: Promise.resolve({ sollicitationId: "s1" }) } as never)) as never);
+    expect(revision).toMatch(/bg-\[var\(--destructive-soft\)\][^"]*">Révision demandée</);
+  });
+});

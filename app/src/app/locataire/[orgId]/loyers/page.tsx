@@ -13,7 +13,7 @@ import { verifierAccesEspaceLocataire } from "@/lib/espace";
 import { buttonVariants } from "@/components/ui/button";
 import { aEchoue, LectureImpossible, PanneLecture } from "../panne-lecture";
 import { ANCRE_DEPOT_GARANTIE } from "../carte-depot-garantie";
-import { BORD_ETAT, tagLocataire } from "../pastille-locataire";
+import { BORD_ETAT, LIBELLE_PAIEMENT_PARTIEL, tagLocataire } from "../pastille-locataire";
 import type { BailLocataire } from "../types";
 import { BoutonCopierIban } from "./bouton-copier-iban";
 import { PlanApurementLocataire, type MonPlanApurement } from "@/components/plan-apurement-locataire";
@@ -398,7 +398,7 @@ export default async function PagePaiementsLocataire(
                       )}
                     </span>
                     <span className={`max-w-full whitespace-normal text-right !text-sm ${tagLocataire(COULEURS_STATUT_APPEL_LOYER[l.statut])}`}>
-                      {l.statut === "partiel" ? (l.date_echeance > jour ? "Paiement partiel · à venir" : "Paiement partiel")
+                      {l.statut === "partiel" ? (l.date_echeance > jour ? `${LIBELLE_PAIEMENT_PARTIEL} · à venir` : LIBELLE_PAIEMENT_PARTIEL)
                         : l.statut === "attendu" ? (l.date_echeance === jour ? "À régler aujourd’hui" : "À venir")
                           : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
                     </span>

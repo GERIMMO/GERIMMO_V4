@@ -637,7 +637,7 @@ export default async function PageDocuments(
                     .map((l) => nomsPersonnes.get(l.entite_id) ?? "Personne")
                     .join(", ");
                   const rapport = syntheseRapport(usages.get(d.id) ?? []);
-                  const presentation = presentationRapport(d, rapport, doc => estProprietaire ? presentationDocumentProprietaire(doc, etatSignatureDocument(suiviSignatures.circuits, d.id), false, factureDuDocument(d.id)) : presentationDocument(doc, etatSignatureDocument(suiviSignatures.circuits, d.id)));
+                  const presentation = presentationRapport(d, rapport, doc => estProprietaire ? presentationDocumentProprietaire(doc, etatSignatureDocument(suiviSignatures.circuits, d.id, suiviSignatures.signesDeposes), false, factureDuDocument(d.id)) : presentationDocument(doc, etatSignatureDocument(suiviSignatures.circuits, d.id, suiviSignatures.signesDeposes)));
                   const lieA = rapport?.rattachements.map(r => r.libelle).join(", ");
                   if (estProprietaire) {
                     const Icone = d.mime_type?.startsWith("image/") ? FileImage : FileText;

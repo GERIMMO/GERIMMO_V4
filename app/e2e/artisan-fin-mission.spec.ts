@@ -61,11 +61,11 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       await expect(destinataire.locator("#devis-recus").getByRole("button", { name: "Retenir ce devis" })).toBeVisible();
     }, async ({ locataire, incident, mission }) => {
       const demande = locataire.locator("#demande-" + incident);
-      await expect(demande).toContainText("à faire par : Locataire");
+      await expect(demande).toContainText("À vous : répondre aux propositions de rendez-vous");
       await expect(demande.getByRole("button", { name: "Confirmer ce rendez-vous" })).toHaveCount(1);
       await capturer(locataire, info, "choix-rendez-vous-locataire");
       await page.goto("/artisan/agenda");
-      await expect(page.locator(`section[id^="jour-"] a[href="/artisan/missions/${mission}"]`).filter({ hasText: "proposé · à garder libre" })).toHaveCount(3);
+      await expect(page.locator(`section[id^="jour-"] a[href="/artisan/missions/${mission}"]`).filter({ hasText: "proposée au locataire, à garder libre" })).toHaveCount(3);
       await capturer(page, info, "agenda-artisan");
       await page.getByRole("link", { name: "À organiser", exact: true }).click();
       await expect(page.getByRole("link", { name: "À organiser", exact: true })).toHaveAttribute("aria-current", "page");
@@ -81,7 +81,7 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   await sansSyntheseAlertes(page);
   await page.goto(`/artisan/missions/${mission}/compte-rendu/bilan`);
   await expect(page).toHaveURL(url => url.pathname === `/artisan/missions/${mission}` && url.searchParams.get('raison') === 'demarrer');
-  await expect(page.getByText("Prochaine action :", { exact: true })).toBeVisible();
+  await expect(page.getByText("À vous :", { exact: true })).toBeVisible();
   if (mode === "sci") await capturer(page, info, "mission-artisan");
   await page.getByRole('button',{name:"Je démarre l'intervention",exact:true}).click();
   await expect.poll(async()=>(await db.query('select statut from incident_interventions where id=$1',[mission])).rows[0].statut).toBe('en_cours');

@@ -63,8 +63,24 @@ export function voieDeSortieAffichee(d: DisponibiliteReseau, estProprietaire: bo
   return estProprietaire && d.etat === "sans_artisan" && d.nb_contacts === 0;
 }
 
-export function messageDisponibilite(d: DisponibiliteReseau): string {
-  if (d.etat === "adresse_incomplete") return "Complétez l’adresse du bien et confirmez sa commune pour vérifier la disponibilité du réseau.";
+/**
+ * Lot A de l'audit visuel (15/12/2026) : la base répond « adresse_incomplete » quand l'adresse du bien est incomplète
+ * OU quand sa commune n'est pas encore confirmée (`reseau_disponibilite`). Le second cas est courant : le formulaire du
+ * bien permet « À confirmer plus tard ». L'écran disait alors « Complétez l'adresse du bien » sous une adresse complète.
+ * Vrai quand l'adresse est renseignée (rue, code postal, ville) et que seule la commune manque.
+ */
+export function seuleLaCommuneManque(
+  bien: { address_line1: string | null; postal_code: string | null; city: string | null; commune_insee: string | null } | null | undefined
+): boolean {
+  if (!bien) return false;
+  const rempli = (v: string | null) => Boolean(v?.trim());
+  return rempli(bien.address_line1) && rempli(bien.postal_code) && rempli(bien.city) && !bien.commune_insee;
+}
+
+export function messageDisponibilite(d: DisponibiliteReseau, communeSeuleManquante = false): string {
+  if (d.etat === "adresse_incomplete") return communeSeuleManquante
+    ? "Confirmez la commune du bien pour vérifier la disponibilité du réseau."
+    : "Complétez l’adresse du bien et confirmez sa commune pour vérifier la disponibilité du réseau.";
   if (d.etat === "sans_artisan") return RESEAU_SANS_ARTISAN;
   return `${d.nb_artisans} artisan${d.nb_artisans > 1 ? "s" : ""} du réseau disponible${d.nb_artisans > 1 ? "s" : ""} pour ce métier et ces travaux à ${d.commune_nom}.`;
 }

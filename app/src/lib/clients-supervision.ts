@@ -1,4 +1,6 @@
 import { baseEspace } from "@/lib/racine-espace";
+import { formaterDate } from "@/lib/ged";
+import { LANCEMENT_GRATUIT } from "@/lib/lancement";
 // LES CLIENTS, VUS DE LA SUPERVISION — le classement, sans écran ni réseau.
 //
 // POURQUOI (demande du porteur du projet, 19/09). La console n'avait pas de
@@ -27,6 +29,22 @@ export function familleOrganisation(
   type: string | null | undefined
 ): "agence" | "proprietaire" {
   return type === "proprietaire_direct" ? "proprietaire" : "agence";
+}
+
+/**
+ * La ligne de détail d'une organisation dans l'annuaire de la console (/admin/clients?vue=espaces).
+ *
+ * Lot A du visuel (15/12/2026) : pendant le lancement gratuit, la ligne écrivait « Essai jusqu’au 29/12/2026 » à côté
+ * de la pastille « Lancement gratuit », quand l'accueil de la console dit « Sans date de fin pendant le lancement ».
+ * La fin d'essai ne ferme rien pendant le lancement (lib/lancement.ts) : elle n'est plus écrite. Affichage seulement,
+ * la date reste en base et sur la fiche de l'organisation.
+ */
+export function detailOrganisation(
+  o: { city?: string | null; email_contact?: string | null; status: string; essai_fin?: string | null; created_at: string },
+  lancement: boolean = LANCEMENT_GRATUIT
+): string {
+  const finEssai = o.status === "essai" && o.essai_fin && !lancement ? `Essai jusqu’au ${formaterDate(o.essai_fin)}` : null;
+  return [o.city, o.email_contact, finEssai].filter(Boolean).join(" · ") || `Inscrit le ${formaterDate(o.created_at)}`;
 }
 
 export const LIBELLES_STATUT_ARTISAN: Record<string, string> = {

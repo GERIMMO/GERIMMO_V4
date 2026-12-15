@@ -9672,3 +9672,68 @@ seul échec, dans l'essai lui-même. L'alerte J-30 de conservation attendait « 
 réelle, « fin du bail + 36 mois », diffère autour d'un 29 février (09/02/2027 → fin le 29/02/2024 → échéance le
 28/02/2027). Essai corrigé dans le même ordre de calcul que sa mise en place (PR #436, « Fusionne la 436 ») ; passage
 n° 10 sur la branche réussi. `main` `fbb32c67`.
+
+## [2026-12-06] maintenance | PR #413 fusionnée : audit des écrans, étapes 2 et 3 (`e607e493`)
+- Ordre du dirigeant : « Fusionne et fais le nécessaire jusqu'à publication », après le « bon pour fusion » de Codex
+  sur la tête `6f482569` (point P-13 du loyer à terme échu vérifié par lui).
+- Fusion en squash à la tête `6f482569` (CI de la PR verte, sans conflit). CI de `main` n° 47650781358 verte sur
+  `e607e493` ; construction Vercel prête `dpl_8q4zQwLR3fcpFJQPiqEqbVMLAwb6` (production, sans domaine attribué).
+- La branche de travail de Claude, supprimée à la fusion, est recréée à partir de `main`.
+
+## [2026-12-06] deploy | Audit des écrans (PR #413) en production (`main` `e607e49`)
+- Relevé de production en lecture seule avant l'essai : ancres de `historique_du_lot` et de
+  `repondre_invitation_locataire` présentes une fois chacune ; `ma_colocation_locataire` et
+  `statut_adhesion_invitation_locataire` absentes ; versions du lot absentes (590 au total) ; rattrapage des
+  locataires partis : 0 adhésion concernée.
+- Simulation n° 196 (run 47650973077, `ROLLBACK`, `UPDATE 0`) des fichiers
+  `20261205120000_mois_en_francais_historique_du_lot`, `20261205160000_invitation_apres_fin_de_bail` et
+  `20261205170000_ma_colocation_locataire`.
+- Sauvegarde n° 148 (run 47655169560), puis application n° 197 (run 47655609037) **refusée par la garde** : approuvée
+  94 minutes après la sauvegarde (seuil 90), étape « Appliquer » sautée, rien d'appliqué (vérifié en lecture seule).
+  Sauvegarde n° 149 (run 47665312050), puis application n° 198 (run 47666075315) restée plus de deux heures sans
+  approbation, **annulée** par Claude pour qu'une approbation tardive ne trompe pas.
+- Sur « Prêt » : sauvegarde n° 150 (run 47680056838, préfixe `20261206-1736`), puis application n° 199
+  (run 47680675241, `COMMIT`, sauvegarde de 8 minutes).
+- Lecture seule ensuite : les trois versions enregistrées (593 au total) ; `historique_du_lot` écrit les mois en
+  français, sans `TMMonth` ; `repondre_invitation_locataire` appelle `statut_adhesion_invitation_locataire` ;
+  `ma_colocation_locataire` ouverte aux comptes connectés, fermée à `anon` ; `statut_adhesion_invitation_locataire`
+  fermée à `anon` et aux comptes connectés ; 0 fonction ouverte à `anon` ; 12 tâches pg_cron actives.
+- Publication contrôlée n° 39 (run 47681977081, base compatible avec la version précédente) `publiee_verifiee` ;
+  `/api/sante` : `e607e49`, base OK, pas de maintenance ; accueil, tarifs, connexion, inscription et mentions légales
+  en 200 ; recette n° 74 (run 47683264995) : 68 sur 68, purge vérifiée ; aucune erreur d'exécution Vercel depuis la
+  mise en ligne.
+- Pas vérifié en ligne : les écrans changés par l'audit (P-46, P-13, L-01, P-42, P-20, locataire parti, mois en
+  français…) ne sont vus que par la CI, le banc et les parcours généraux de la recette.
+- Constat d'environnement, sans lien avec ce lot : « Tests en base à J+60 » (planifié) échoue depuis le 04/12 à
+  l'étape d'installation de PostgreSQL (`apt-get update` en erreur sur la machine de GitHub), avant tout test.
+- Reste à décider : ménage de `audit-ecrans/` et du banc local (étape (4) du plan du 05/12), sur ordre exprès.
+
+## [2026-12-06] maintenance | Ménage de l'audit des écrans : dossier `audit-ecrans/` retiré, banc local démonté
+- Ordre du dirigeant : « Fais le ménage » (étape (4) du plan du 05/12), en réponse à la proposition de retirer
+  `audit-ecrans/` de `main` par une PR et de démonter le banc local.
+- `audit-ecrans/` retiré (99 fichiers : synthèse, rapport de Claude, relecture des textes de Codex, journal de la
+  boucle, 95 captures). L'exception du 04/12 pour publier ces rapports prend fin ; la règle du 03/12 s'applique de
+  nouveau sans exception.
+- Les points de l'audit non corrigés (n° 11 P-47, n° 12 à 27, 29 à 31, 36 à 41, « Confort ») restent lisibles dans
+  l'historique : `git show e607e493:audit-ecrans/synthese.md`, section « Liste unique par priorité ».
+- Banc local de Claude démonté : base `gerimmo_ci_audit_ecrans_api`, scripts d'essai, captures et copies de la base
+  dans le dossier de travail de la session.
+
+## [2026-12-14] maintenance | Tri des 54 propositions ouvertes : 39 fermées, 15 gardées
+
+- Ordres du dirigeant : « Garde cette liste et tri les 54 propositions », puis « Fais » (registre
+  `DECISIONS-2026-11-24.md`).
+- Méthode : chaque tête récupérée ; fichiers ajoutés comparés à `main` ; lignes ajoutées recherchées dans la version
+  de `main` du même fichier, depuis l'ancêtre commun pour les PR empilées ; descriptions et diffs lus pour les cas
+  moins nets.
+- Fermées sans fusion (39) : la série de mi-novembre (36), déjà intégrée, parfois réécrite depuis ; #245 (Node 24,
+  d'octobre) ; #423 (remplacée par #424) ; #412 (audit des écrans de Codex). Branche de #412 non supprimée : accès
+  refusé à Claude, à faire par le dirigeant.
+- Gardées (4) : #414 (ce ménage), #339 (console, « Vérifier et renvoyer l'invitation »), #366 (isolement des clés de
+  la base, séance à faire avec le dirigeant), #340 (surveillance par un prestataire extérieur, décision du dirigeant).
+- Mises à jour d'outils (11) gardées : six corrigent une faille signalée (postal-mime, fast-uri, @hono/node-server,
+  hono, cross-spawn, minimatch et voisins) ; à regrouper en une PR testée, Stripe 23 à part.
+- Reste public : `AUDIT.md` et `audit-palier-1/` (audit du 22/11, écarts juridiques), cités par plusieurs pages ;
+  retrait à décider.
+- PR #414 remise à jour sur `main` `da4b8421` : conflits des deux registres seuls, entrées du 06/12 ajoutées en fin de
+  journal sans rien retirer.

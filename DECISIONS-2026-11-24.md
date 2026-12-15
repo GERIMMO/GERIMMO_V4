@@ -400,6 +400,16 @@ mot pour mot :
   maintenant, pendant que Codex remet ses textes ? » (points 3, 4, 5 pour les compteurs, 7 et 9 de « À décider », plus
   PRO-03 et le n° 42). Codex reprend en parallèle les neuf textes cachés de sa branche (`bfda5a5b`). Ni PR, ni fusion,
   ni publication sans nouvel ordre.
+- **PR #413 (audit des écrans, étapes 2 et 3), 05/12 vers 20 h 15**, texte reçu mot pour mot : « Ouvre une PR ». La
+  branche de Codex `codex/textes-essentiels-20261205` (`20ac2aad`) est réunie à celle de Claude, puis
+  [PR #413](https://github.com/GERIMMO/GERIMMO_V4/pull/413) ouverte ; ni fusion ni publication sans nouvel ordre.
+- **Fusion et publication de la PR #413, 06/12 vers 13 h 40**, textes reçus mot pour mot : « bon pour fusion » (réponse
+  de Codex relayée par le dirigeant, après sa vérification du point P-13 sur `6f482569`), puis « Fusionne et fais le
+  nécessaire jusqu'à publication ». Fusionnée en squash à la tête `6f482569` (`e607e493`). Le dirigeant a approuvé
+  dans GitHub l'essai, l'application et la mise en ligne. Une première application a été refusée par la garde des
+  90 minutes (sauvegarde trop ancienne au moment de l'approbation, rien d'appliqué), une deuxième, restée sans
+  approbation plus de deux heures, a été annulée par Claude. Sur « Prêt » (vers 18 h 35), nouvelle sauvegarde puis
+  application. Le ménage de `audit-ecrans/` et du banc (étape (4) du plan du 05/12) attend un ordre exprès.
 - **Mission « passage de Gerimmo à Thira et préparation du lancement gratuit », 06/12 vers 19 h** (document remis par
   le dirigeant), règles reçues mot pour mot : « Travaille sur une branche dédiée, avec une pull request par phase.
   Chaque PR doit avoir une prévisualisation Vercel que je peux ouvrir sur mon téléphone. » ; « Rien ne part en
@@ -621,3 +631,30 @@ mot pour mot :
 - **Fusion de la PR #436, 11/12 vers 22 h 03 (heure de Paris)**, texte reçu mot pour mot : « Fusionne la 436 ». Lu par
   Claude comme valable pour la seule PR #436, une fois sa CI verte sur la tête vérifiée. CI verte à 22 h 37 ; PR #436
   fusionnée par squash sur `ee6eb0b8` : `main` `fbb32c67`. Pas de mise en ligne : seul un essai changeait.
+- **Ménage de l'audit des écrans, 06/12** (rappel, consigné alors dans la seule PR #414), texte reçu mot pour mot :
+  « Fais le ménage » (étape (4) du plan du 05/12) : retrait de `audit-ecrans/` par la PR #414, banc local démonté.
+  PR remise à jour le 14/12 (conflits des registres seuls) ; fusion sur « Fusionne » uniquement.
+- **Fusion de la PR #437, 11/12 vers 22 h 40 (heure de Paris)**, texte reçu mot pour mot : « Fusionne », en réponse à
+  « Voulez-vous que je fusionne la PR n° 437 dès que son contrôle sera vert ? ». Lu comme valable pour la seule
+  PR #437 (registres du 11/12), CI verte sur la tête `ffd21508` : `main` `da4b8421`. Pas de mise en ligne.
+- **Ancienne adresse dans les adresses autorisées de connexion, 14/12**, texte reçu mot pour mot : « Retire
+  Gerimmo.app des adresses autorisées. Pour le reste tu me conseil quoi ? ». Claude n'a pas accès à ce réglage de
+  Supabase (aucune clé de gestion, et règle de ne toucher à aucune clé) : marche à suivre donnée au dirigeant
+  (Authentication → URL Configuration → Redirect URLs, retirer les seules lignes gerimmo.app). Avancé de trois
+  semaines sur le calendrier prévu (vers le 08/01) : les liens envoyés avant le 09/12 ont expiré (24 h au plus) ; les
+  renvois publics de gerimmo.app vers thirahome.fr restent en place. Recette de production à relancer sur « fait ».
+- **Liste gardée et tri des propositions ouvertes, 14/12**, texte reçu mot pour mot : « Garde cette liste et tri les
+  54 propositions ». Ordre conseillé gardé : (1) partie base de données de l'audit (lot 3b) et calendrier du
+  propriétaire ; (2) renvoi définitif (308) de l'ancienne adresse, publié avec le (1) ; (3) loyer à l'activation : ne
+  rien changer (conseil, à confirmer) ; (4) tri des 54 PR ouvertes ; (5) clé de suivi des e-mails (Resend), posée par
+  le dirigeant pas à pas ; (6) six décisions de l'audit, trois points expert-comptable et juriste, contrôle de l'export
+  comptable avec l'outil des impôts. Tri proposé : 39 à fermer, 4 à garder (#414, #339, #366, #340), 11 mises à jour
+  d'outils à regrouper (Stripe à part).
+- **Fermeture de 39 PR, 14/12 vers 23 h 50 (heure de Paris)**, texte reçu mot pour mot : « Fais », en réponse à
+  « Voulez-vous que je ferme les 39 propositions du groupe 1 et que j'efface la branche de l'audit de Codex ? ».
+  Fermées sans fusion : la série de mi-novembre (#277, #287 à #292, #294 à #299, #302 à #311, #313 à #315, #321 à
+  #330), déjà intégrée à `main` (tous leurs fichiers nouveaux y sont, 90 à 100 % de leurs lignes) ; #245 (Node 24,
+  d'octobre, impossible à fusionner ; idée à refaire en petit) ; #423 (remplacée par #424) ; #412 (audit des écrans de
+  Codex, à ne pas laisser public). Têtes vérifiées identiques à celles du tri avant fermeture. La suppression de la
+  branche `codex/audit-ecrans-20261204` est **refusée à Claude** par l'accès GitHub de la session : à faire par le
+  dirigeant (bouton « Delete branch » de la PR #412). Les autres branches restent en place.

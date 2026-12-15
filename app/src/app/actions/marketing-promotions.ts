@@ -13,10 +13,12 @@ import { jpegPromotion } from "@/lib/promotions/visuel";
 type Etat = { erreur?: string; succes?: string };
 const PAGE = "/admin/marketing/promotions";
 const EDITABLES = ["brouillon", "prete", "a_reprendre", "echec"];
+const JOURS = [1, 2, 3, 4, 5, 6, 7];
 
 async function serviceAutorise() {
   const supabase = await createClient();
   const { data } = await supabase.rpc("is_permanent_super_admin");
+  // Seules ces actions vérifiées peuvent écrire dans la file et réserver un envoi.
   return data === true ? clientDeService() : null;
 }
 
@@ -30,9 +32,10 @@ export async function reglerPromotions(_: Etat, donnees: FormData): Promise<Etat
   if (!db) return { erreur: "Supervision permanente et double vérification requises." };
   try {
     const { promotions, articles } = await lireReglagesPromotions(db);
-    const jour_1 = Number(donnees.get("jour_1")), jour_2 = Number(donnees.get("jour_2"));
+    const jour_1 = JOURS.find(j => String(j) === donnees.get("jour_1"));
+    const jour_2 = JOURS.find(j => String(j) === donnees.get("jour_2"));
     const heure_1 = String(donnees.get("heure_1") ?? ""), heure_2 = String(donnees.get("heure_2") ?? "");
-    if (![jour_1, jour_2].every(j => Number.isInteger(j) && j >= 1 && j <= 7 && !articles.jours_semaine.includes(j)) || jour_1 === jour_2) {
+    if (!jour_1 || !jour_2 || jour_1 === jour_2 || articles.jours_semaine.includes(jour_1) || articles.jours_semaine.includes(jour_2)) {
       return { erreur: "Choisissez deux jours différents parmi les jours libres du Journal." };
     }
     if (!heurePromotionValide(heure_1) || !heurePromotionValide(heure_2)) return { erreur: "Choisissez des horaires de 6 h à 22 h 55, par pas de cinq minutes." };
@@ -40,8 +43,8 @@ export async function reglerPromotions(_: Etat, donnees: FormData): Promise<Etat
     if (direct && (!promotionsFacebookEnLigne() || (!promotions.direct && donnees.get("confirmer") !== "on"))) {
       return { erreur: "L’envoi réel doit être confirmé depuis la version en production." };
     }
-    const version = Number(donnees.get("version"));
-    if (version !== promotions.version) return { erreur: "Les réglages ont changé. Actualisez la page." };
+    const version = promotions.version;
+    if (donnees.get("version") !== String(version)) return { erreur: "Les réglages ont changé. Actualisez la page." };
     const { data, error } = await db.from("marketing_promotions_reglages").update({
       actif: donnees.get("actif") === "on", direct, validation: donnees.get("validation") === "on",
       jour_1, jour_2, heure_1, heure_2, version: version + 1, dernier_appel_le: null, modifie_le: new Date().toISOString(),
@@ -70,7 +73,7 @@ export async function gererPromotion(_: Etat, donnees: FormData): Promise<Etat> 
     const { data, error } = await db.from("marketing_promotions").select("*").eq("id", id).maybeSingle();
     if (error || !data) return { erreur: "Promotion introuvable." };
     const p = data as Promotion;
-    if (p.revision !== Number(donnees.get("revision"))) return { erreur: "La promotion a changé. Actualisez la page." };
+    if (donnees.get("revision") !== String(p.revision)) return { erreur: "La promotion a changé. Actualisez la page." };
     if (operation === "partage") {
       if (!await modifierPromotion(db, p, { groupe_partage_le: new Date().toISOString(), revision: p.revision + 1 }, ["publiee", "simulee", "brouillon", "prete"])) return { erreur: "La promotion a changé." };
       await db.from("marketing_promotions_alertes").update({ lue_le: new Date().toISOString() }).eq("promotion_id", id).eq("type", "groupe");

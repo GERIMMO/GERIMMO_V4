@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Copy, Download, RefreshCw } from "lucide-react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { AlerteFormulaire } from "@/components/alerte-formulaire";
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { GABARITS, NOMS_GABARITS, joursPromotions, texteAvecLien } from "@/lib/promotions/contenu";
 import type { Promotion, ReglagesPromotions } from "@/lib/promotions/service";
-import { gererPromotion, preparerCalendrierPromotions, reglerPromotions } from "./actions";
+import { gererPromotion, preparerCalendrierPromotions, reglerPromotions } from "@/app/actions/marketing-promotions";
 import styles from "./promotions.module.css";
 
 type Retour = { erreur?: string; succes?: string };
@@ -19,7 +20,7 @@ function RetourAction({ etat }: { etat: Retour }) {
 export function PreparerCalendrier() {
   const [etat, action, occupe] = useActionState(preparerCalendrierPromotions, vide);
   return <form action={action} data-saisie-confirmee>
-    <button className="btn-secondaire" disabled={occupe}><RefreshCw size={16} aria-hidden />{occupe ? "Préparation…" : "Préparer quatre semaines"}</button>
+    <BoutonEnvoi variant="outline" enCours={occupe} enCoursTexte="Préparation…"><RefreshCw size={16} aria-hidden /> Préparer quatre semaines</BoutonEnvoi>
     <RetourAction etat={etat} />
   </form>;
 }
@@ -43,7 +44,7 @@ export function Reglages({ r, reserve, production }: { r: ReglagesPromotions; re
       <label className={styles.case}><input type="checkbox" name="direct" defaultChecked={r.direct} />Autoriser les envois réels sur la Page Facebook</label>
       {!r.direct && <label className={styles.case}><input type="checkbox" name="confirmer" />Je confirme l’activation des envois réels</label>}
     </> : <p className={styles.muet}>Le mode simulation est actif sur cette version.</p>}
-    <button className="btn-primaire" disabled={occupe}>{occupe ? "Enregistrement…" : "Enregistrer les réglages"}</button>
+    <BoutonEnvoi enCours={occupe} enCoursTexte="Enregistrement…">Enregistrer les réglages</BoutonEnvoi>
     <RetourAction etat={etat} />
   </form>;
 }
@@ -57,7 +58,7 @@ export function ActionPromotion({ p, operation, label, confirme = false }: { p: 
   return <form action={action} data-saisie-confirmee className={styles.action}>
     <ChampsAction p={p} operation={operation}/>
     {confirme && <label className={styles.case}><input type="checkbox" name="confirmation" required />Je confirme la publication réelle immédiate.</label>}
-    <button className={confirme ? "btn-primaire" : "btn-secondaire"} disabled={occupe}>{occupe ? "Traitement…" : label}</button>
+    <BoutonEnvoi variant={confirme ? "default" : "outline"} enCours={occupe}>{label}</BoutonEnvoi>
     <RetourAction etat={etat} />
   </form>;
 }
@@ -71,13 +72,13 @@ export function TexteEtVisuel({ p, gratuit }: { p: Promotion; gratuit: boolean }
       <label>Texte pour la Page <textarea key={`${p.revision}-page`} name="texte" defaultValue={p.texte} rows={7} maxLength={1300} required /></label>
       <label>Variante pour les groupes <textarea key={`${p.revision}-groupe`} name="texte_groupe" defaultValue={p.texte_groupe} rows={7} maxLength={1300} required /></label>
       <p className={styles.muet}>50 à 100 mots. Le lien officiel est ajouté à l’envoi. Une modification attend une nouvelle validation.</p>
-      <button className="btn-primaire" disabled={occupe}>Enregistrer les textes</button>
+      <BoutonEnvoi enCours={occupe} enCoursTexte="Enregistrement…">Enregistrer les textes</BoutonEnvoi>
       <RetourAction etat={etat} />
     </form>
     <form action={visuel} data-saisie-confirmee className={styles.formulaire}>
       <ChampsAction p={p} operation="visuel" />
       <label>Modèle graphique <select name="gabarit" defaultValue={p.gabarit}>{GABARITS.filter(g => g !== "gratuit" || gratuit).map(g => <option key={g} value={g}>{NOMS_GABARITS[g]}</option>)}</select></label>
-      <button className="btn-secondaire" disabled={occupeVisuel}>Régénérer le visuel</button>
+      <BoutonEnvoi variant="outline" enCours={occupeVisuel} enCoursTexte="Régénération…">Régénérer le visuel</BoutonEnvoi>
       <RetourAction etat={etatVisuel} />
     </form>
     <ActionPromotion p={p} operation="regenerer" label="Régénérer le texte avec un autre sujet" />

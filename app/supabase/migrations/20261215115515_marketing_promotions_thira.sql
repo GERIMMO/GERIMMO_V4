@@ -67,17 +67,24 @@ alter table public.marketing_promotions enable row level security;
 alter table public.marketing_promotions_alertes enable row level security;
 alter table public.marketing_promotions_inscriptions enable row level security;
 revoke all on public.marketing_promotions_reglages, public.marketing_promotions, public.marketing_promotions_alertes, public.marketing_promotions_inscriptions from public, anon, authenticated;
+grant select on public.marketing_promotions_reglages, public.marketing_promotions, public.marketing_promotions_alertes to authenticated;
 grant select,insert,update on public.marketing_promotions_reglages, public.marketing_promotions, public.marketing_promotions_alertes to service_role;
 grant select,insert on public.marketing_promotions_inscriptions to service_role;
 
+create policy promotions_reglages_supervision on public.marketing_promotions_reglages for select to authenticated using ((select public.is_permanent_super_admin()));
+create policy promotions_supervision on public.marketing_promotions for select to authenticated using ((select public.is_permanent_super_admin()));
+create policy promotions_alertes_supervision on public.marketing_promotions_alertes for select to authenticated using ((select public.is_permanent_super_admin()));
+
 create function public.compter_inscriptions_promotions()
 returns table(promotion_id uuid, page bigint, groupe bigint)
-language sql stable set search_path = '' as $$
+language sql stable security definer set search_path = '' as $$
   select i.promotion_id, count(*) filter (where i.audience = 'page'), count(*) filter (where i.audience = 'groupe')
-  from public.marketing_promotions_inscriptions i group by i.promotion_id;
+  from public.marketing_promotions_inscriptions i
+  where (select auth.role()) = 'service_role' or (select public.is_permanent_super_admin())
+  group by i.promotion_id;
 $$;
 revoke all on function public.compter_inscriptions_promotions() from public, anon, authenticated;
-grant execute on function public.compter_inscriptions_promotions() to service_role;
+grant execute on function public.compter_inscriptions_promotions() to authenticated, service_role;
 
 create function public.noter_inscription_promotion(p_compte uuid, p_id uuid, p_audience text)
 returns void language sql set search_path = '' as $$

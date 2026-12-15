@@ -17,7 +17,6 @@ import { FormulaireCampagne } from "./formulaire-campagne";
 import { ReglagesAutomatiques } from "./reglages-automatiques";
 import { VetoPost, type PostProgramme } from "./veto-post";
 import { MARQUE } from "@/lib/marque";
-import { clientDeService } from "@/lib/supabase/service";
 import { alertesPromotionsOuvertes } from "@/lib/promotions/service";
 
 export const metadata = { title: "Marketing et contenus" };
@@ -62,8 +61,7 @@ import styles from "../pilotage.module.css";
 export default async function PageAgentMarketing() {
   const supabase = await createClient();
   const { data: supervisionPermanente } = await supabase.rpc("is_permanent_super_admin");
-  const servicePromotions = supervisionPermanente === true ? clientDeService() : null;
-  const alertesPromotions = servicePromotions ? await alertesPromotionsOuvertes(servicePromotions).catch(() => 0) : 0;
+  const alertesPromotions = supervisionPermanente === true ? await alertesPromotionsOuvertes(supabase).catch(() => 0) : 0;
   const [campagnesResultat, publicationsResultat, reglagesResultat, depenses, facebook, meta, programmesResultat, fileResultat] = await Promise.all([
     supabase.from("marketing_campagnes").select("id,nom,description,canal,nature,objectif,statut,publication_prevue_le,budget_cents,cree_le").order("publication_prevue_le", { ascending: true, nullsFirst: false }),
     supabase.from("publications").select("id,titre,statut,slug,propose_le,publie_le,facebook_post_id,facebook_publie_le,facebook_erreur,facebook_image_url").order("propose_le", { ascending: false }).limit(100),

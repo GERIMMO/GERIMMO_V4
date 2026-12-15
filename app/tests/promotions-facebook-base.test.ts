@@ -26,6 +26,33 @@ describe.skipIf(!connexion)("promotions et garde de réservation en base fictive
     expect(garde.rows).toEqual([{ cle: "marketing" }]);
   });
 
+  it("réserve la lecture et les compteurs à la supervision permanente avec second facteur", async () => {
+    await db.query("begin");
+    try {
+      const superviseur = randomUUID(), proprietaire = randomUUID(), promotion = randomUUID();
+      await db.query(`insert into auth.users (id,aud,role,email,raw_app_meta_data,raw_user_meta_data)
+        select id,'authenticated','authenticated',id::text || '@test.local','{}','{}' from unnest($1::uuid[]) as comptes(id)`, [[superviseur, proprietaire]]);
+      await db.query("insert into public.memberships(account_id,organization_id,role,status) values($1,null,'super_admin','active')", [superviseur]);
+      await db.query(`insert into public.marketing_promotions(id,jour,programmee_le,theme,titre,texte,texte_groupe,gabarit,variante_visuelle,gratuit)
+        values($1,'2026-01-07','2026-01-07T05:00:00Z','thira','Exemple de promotion','Texte fictif à publier','Variante fictive','fonction',10,true)`, [promotion]);
+      await db.query("insert into public.marketing_promotions_alertes(promotion_id,type) values($1,'groupe')", [promotion]);
+      await db.query("insert into public.marketing_promotions_inscriptions(compte_id,promotion_id,audience) values($1,$2,'groupe')", [proprietaire, promotion]);
+
+      for (const [sub, aal, autorise] of [[proprietaire, "aal2", false], [superviseur, "aal1", false], [superviseur, "aal2", true]] as const) {
+        await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub, aal, role: "authenticated" })]);
+        await db.query("set local role authenticated");
+        const { rows } = await db.query(`select
+          exists(select from public.marketing_promotions_reglages) as reglages,
+          exists(select from public.marketing_promotions where id=$1) as publication,
+          exists(select from public.marketing_promotions_alertes where promotion_id=$1) as alerte,
+          exists(select from public.compter_inscriptions_promotions() where promotion_id=$1 and groupe=1) as compteur,
+          has_table_privilege('public.marketing_promotions','update') as modifier`, [promotion]);
+        expect(rows).toEqual([{ reglages: autorise, publication: autorise, alerte: autorise, compteur: autorise, modifier: false }]);
+        await db.query("reset role");
+      }
+    } finally { await db.query("rollback"); }
+  });
+
   it("refuse le mode simulation, exige l’approbation, puis réserve une seule fois", async () => {
     const id = randomUUID();
     await db.query("begin");

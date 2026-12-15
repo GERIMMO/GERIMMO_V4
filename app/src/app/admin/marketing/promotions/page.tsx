@@ -6,14 +6,13 @@ import { TitreEcran } from "@/components/titre-ecran";
 import { promotionsFacebookEnLigne } from "@/lib/facebook";
 import { formaterDateHeureLongueParis } from "@/lib/heure-paris";
 import { createClient } from "@/lib/supabase/server";
-import { clientDeService } from "@/lib/supabase/service";
 import { joursPromotions, NOMS_GABARITS, texteAvecLien } from "@/lib/promotions/contenu";
 import { capacitesPromotions, lireInscriptionsPromotions, lireReglagesPromotions, type Promotion } from "@/lib/promotions/service";
 import base from "../../repertoires.module.css";
 import styles from "./promotions.module.css";
 import { ActionPromotion, PartageGroupe, PreparerCalendrier, Reglages, TexteEtVisuel } from "./formulaires";
 
-export const metadata = { title: "Promotions Facebook — Marketing et communication" };
+export const metadata = { title: "Promotions Facebook" };
 export const dynamic = "force-dynamic";
 const PAGE = "/admin/marketing/promotions";
 const STATUTS: Record<Promotion["statut"], string> = {
@@ -24,13 +23,12 @@ const libelleAlerte: Record<string, string> = { groupe: "Variante prête à part
 const date = (d: string | null) => formaterDateHeureLongueParis(d);
 
 export default async function PagePromotions({ searchParams }: PageProps<"/admin/marketing/promotions">) {
-  const compte = await createClient();
-  const { data: autorise } = await compte.rpc("is_permanent_super_admin");
+  const db = await createClient();
+  const { data: autorise } = await db.rpc("is_permanent_super_admin");
   if (autorise !== true) notFound();
-  const db = clientDeService();
   const q = await searchParams;
-  const reglages = db ? await lireReglagesPromotions(db).catch(() => null) : null;
-  if (!db || !reglages) return <main className={base.page}><TitreEcran rubrique="journal">Promotions Facebook</TitreEcran><p role="alert" className={base.notice}>Le calendrier promotionnel est momentanément indisponible.</p></main>;
+  const reglages = await lireReglagesPromotions(db).catch(() => null);
+  if (!reglages) return <main className={base.page}><TitreEcran rubrique="journal">Promotions Facebook</TitreEcran><p role="alert" className={base.notice}>Le calendrier promotionnel est momentanément indisponible.</p></main>;
   const [resultat, alertes, inscriptions, journal] = await Promise.all([
     db.from("marketing_promotions").select("*").order("programmee_le", { ascending: false }).limit(80),
     db.from("marketing_promotions_alertes").select("promotion_id,type").is("lue_le", null).order("cree_le", { ascending: false }).limit(30),

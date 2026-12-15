@@ -93,6 +93,19 @@ export async function rendrePdf(doc: DocumentAssemble): Promise<Uint8Array> {
   }
 }
 
+export async function rendreImageMarketing(html: string): Promise<Uint8Array> {
+  const navigateur = await obtenirNavigateur();
+  const page = await navigateur.newPage();
+  try {
+    await page.setViewport({ width: 1080, height: 1350, deviceScaleFactor: 1 });
+    await page.setContent(html, { waitUntil: "load", timeout: 15_000 });
+    await page.evaluate(() => document.fonts.ready);
+    return await page.screenshot({ type: "jpeg", quality: 87 });
+  } finally {
+    await page.close().catch(() => undefined);
+  }
+}
+
 // En développement : copie de travail sur disque pour vérifier le rendu à
 // l'œil sans passer par le Storage (GERIMMO_DEBUG_PDF_DIR=chemin).
 export function copieDeTravail(nom: string, octets: Uint8Array): void {

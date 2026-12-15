@@ -10,11 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlerteFormulaire } from "@/components/alerte-formulaire";
 import { InfoContextuelle } from "@/components/info-contextuelle";
+import { CHAMP_ATTRIBUTION_PROMOTION } from "@/lib/promotions/contenu";
 
 export function FormulaireInscription({
   codeParrain,
+  promotion,
 }: {
   codeParrain?: string | null;
+  promotion?: string;
 }) {
   const [etat, action] = useActionState<EtatInscription, FormData>(
     inscrireProprietaire,
@@ -52,6 +55,7 @@ export function FormulaireInscription({
     <Card>
       <CardContent className="pt-4 sm:pt-6">
         <form data-saisie-libre action={action} className="space-y-3 sm:space-y-4">
+          {promotion && <input type="hidden" name={CHAMP_ATTRIBUTION_PROMOTION} value={promotion} />}
           <div className="space-y-2">
             <Label htmlFor="nom">Votre nom</Label>
             <Input id="nom" name="nom" maxLength={100} autoComplete="family-name" required defaultValue={etat.valeurs?.nom} className="min-h-11" />

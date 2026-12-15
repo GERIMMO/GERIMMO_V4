@@ -33,6 +33,8 @@ import { baseEspace } from "@/lib/racine-espace";
 import { CHAMPS_PROFIL_INSCRIPTION, CLE_PROFIL_A_CONFIRMER, saisieProfilARetenir } from "@/lib/revalidation-inscription";
 import { autorisationNouveauMotDePasse } from "@/lib/autorisation-nouveau-mot-de-passe";
 import { traceFermetureAutresSessions } from "@/lib/compte";
+import { clientDeService } from "@/lib/supabase/service";
+import { CHAMP_ATTRIBUTION_PROMOTION, lireAttributionPromotion } from "@/lib/promotions/contenu";
 
 // La qualité voyage dans les métadonnées jusqu'à la fiche personne, dont la
 // liste est fermée (audit 29/09) : une valeur hors liste est laissée vide
@@ -200,6 +202,14 @@ export async function definirNouveauMotDePasse(
     return refus(`Changement impossible : ${sansJargon(error.message)}`);
   }
 
+  const attribution = lireAttributionPromotion(user.user_metadata?.[CLE_PROFIL_A_CONFIRMER]?.[CHAMP_ATTRIBUTION_PROMOTION]);
+  if (attribution && profil?.espace === "proprietaire_direct") {
+    try {
+      const mesure = await clientDeService()?.rpc("noter_inscription_promotion", { p_compte: user.id, p_id: attribution.id, p_audience: attribution.audience });
+      if (mesure?.error) console.error("[inscription] Attribution promotionnelle indisponible.");
+    } catch { console.error("[inscription] Attribution promotionnelle indisponible."); }
+  }
+
   // PREMIER CHOIX APRÈS LA CONFIRMATION DE L'ADRESSE : UNE SESSION « MOT DE PASSE » REMPLACE CELLE DU LIEN (relecture
   // adverse du 23/10, PRO-5). Changer le mot de passe ne touche ni la session courante ni sa preuve d'e-mail (`amr`,
   // valable quinze minutes) : gardée telle quelle, la session née du lien rouvrait /nouveau-mot-de-passe, où quiconque
@@ -298,6 +308,8 @@ export async function inscrireProprietaire(
   const valeurs = valeursDuFormulaire(formData);
   delete valeurs.mot_de_passe;
   delete valeurs.confirmation;
+  delete valeurs[CHAMP_ATTRIBUTION_PROMOTION];
+  const attribution = lireAttributionPromotion(formData.get(CHAMP_ATTRIBUTION_PROMOTION));
   const prenom = String(formData.get("prenom") ?? "").trim();
   const nom = String(formData.get("nom") ?? "").trim();
   const raisonSociale = String(formData.get("raison_sociale") ?? "").trim();
@@ -347,6 +359,7 @@ export async function inscrireProprietaire(
       code_postal: codePostal,
       ville,
       qualite: qualiteDeLaListe(formData.get("qualite")),
+      ...(attribution ? { [CHAMP_ATTRIBUTION_PROMOTION]: `${attribution.audience}_${attribution.id}` } : {}),
       // Consommé à la naissance de l'organisation, sur /espaces.
       ...(codeParrainage ? { code_parrainage: codeParrainage } : {}),
     },

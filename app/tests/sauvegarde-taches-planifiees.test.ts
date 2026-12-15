@@ -179,7 +179,7 @@ describe("la liste des tâches", () => {
 const psqlDisponible = spawnSync("psql", ["--version"]).status === 0;
 
 describe.skipIf(!DB_URL || !psqlDisponible)("avec une vraie base locale (psql réel)", () => {
-  it("lit les douze tâches du planificateur de la base, noms et commandes compris", async () => {
+  it("lit les treize tâches du planificateur de la base, noms et commandes compris", async () => {
     const { pg_cron, taches } = await exporterTachesPlanifiees(argumentsConnexion(DB_URL!));
     expect(pg_cron).toBe(true);
     // « relais-urgences » (toutes les 10 minutes) vient du passage fréquent des urgences du relais (20261014812000) ;
@@ -187,19 +187,19 @@ describe.skipIf(!DB_URL || !psqlDisponible)("avec une vraie base locale (psql r�
     expect(taches.map((t: { jobname: string }) => t.jobname)).toEqual([
       "alertes-assurance-quotidiennes", "alertes-diagnostics-quotidiennes", "alertes-impayes-quotidiennes", "alertes-restitutions-quotidiennes",
       "cycle-mensuel", "fermetures-comptes", "maintenance-artisans", "marketing-declencheur", "plans-apurement-quotidiens", "propositions-publication-hebdo",
-      "relais-urgences", "retention-quotidienne",
+      "relais-urgences", "retention-quotidienne", "thira-promotions-declencheur",
     ]);
     expect(taches.find((t: { jobname: string }) => t.jobname === "relais-urgences")).toMatchObject({ schedule: "*/10 * * * *", command: "select public.declencher_relais_urgences()", active: true });
     expect(taches.find((t: { jobname: string }) => t.jobname === "cycle-mensuel")).toMatchObject({ schedule: "0 5 1 * *", command: "select public.cycle_mensuel_interne()", active: true });
   });
 
-  it("un export complet de la base locale porte les douze tâches et se vérifie", async () => {
+  it("un export complet de la base locale porte les treize tâches et se vérifie", async () => {
     const pgDump = spawnSync("pg_dump", ["--version"]).status === 0;
     if (!pgDump) return;
     const archive = path.join(racine, "archive-reelle");
     const bilan = await exporter(archive, cle, DB_URL!, { schemas: ["public"] });
-    expect(bilan.taches_planifiees).toBe(12);
-    expect((await verifier(archive, cle)).taches_planifiees.nombre).toBe(12);
+    expect(bilan.taches_planifiees).toBe(13);
+    expect((await verifier(archive, cle)).taches_planifiees.nombre).toBe(13);
   }, 120_000);
 
   it("le rejeu recrée la liste à l'identique sur un planificateur de façade, sans doublon, et ne laisse rien derrière lui", async () => {

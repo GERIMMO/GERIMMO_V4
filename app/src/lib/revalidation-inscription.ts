@@ -1,5 +1,6 @@
 import { LONGUEUR_MAX, valeursBornees } from "@/lib/limites-saisie";
 import { CHAMP_DOCUMENT_AFFICHE, documentAffiche } from "@/lib/conditions-acceptation";
+import { CHAMP_ATTRIBUTION_PROMOTION, lireAttributionPromotion } from "@/lib/promotions/contenu";
 
 export const CLE_PROFIL_A_CONFIRMER = "profil_a_confirmer";
 export const CHAMPS_PROFIL_INSCRIPTION = ["nom", "raison_sociale", "prenom", "telephone", "adresse", "code_postal", "ville", "qualite", "code_parrainage", "espace"] as const;
@@ -9,6 +10,8 @@ export function informationsAConfirmer(metadonnees: Record<string, unknown> | nu
   for (const champ of CHAMPS_PROFIL_INSCRIPTION) {
     if (typeof metadonnees?.[champ] === "string") profil[champ] = [...metadonnees[champ]].slice(0, ({ ...LONGUEUR_MAX, qualite: 100, code_parrainage: 8, espace: 32 })[champ]).join("");
   }
+  const attribution = lireAttributionPromotion(metadonnees?.[CHAMP_ATTRIBUTION_PROMOTION]);
+  if (attribution && profil.espace === "proprietaire_direct") profil[CHAMP_ATTRIBUTION_PROMOTION] = `${attribution.audience}_${attribution.id}`;
   return profil;
 }
 

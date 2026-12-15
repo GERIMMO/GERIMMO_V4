@@ -786,6 +786,12 @@
     "dynamic": ""
   },
   {
+    "path": "/admin/marketing/promotions",
+    "persona": "superadmin",
+    "label": "Promotions Facebook",
+    "dynamic": ""
+  },
+  {
     "path": "/admin/marque-blanche",
     "persona": "superadmin",
     "label": "Personnalisation des agences",

@@ -57,7 +57,7 @@ export default async function PageAutonomie({searchParams}:{searchParams:Promise
  }));
  const icones:Record<string,typeof FolderOpen>={bail:Building2,loyer:Wallet,incident:AlertTriangle,intervention:Wrench,document:FileText,rapport:FileText};
  return <main className={styles.page}>
-  <header className={styles.header}><TitreEcran rubrique="suivi">{vue==='ameliorations'?'Améliorations du produit':'Activité et dossiers'}</TitreEcran>{vue!=='ameliorations'&&<ActualiserDossiers />}</header>
+  <header className={styles.header}><TitreEcran rubrique={vue==='ameliorations'?'produit':'dossiers'}>{vue==='ameliorations'?'Améliorations du produit':'Activité et dossiers'}</TitreEcran>{vue!=='ameliorations'&&<ActualiserDossiers />}</header>
   {vue!=='ameliorations'&&<>
   <div className={styles.stats} data-columns="3" aria-label="Résumé des dossiers">
     <div className={styles.stat}><span className={styles.statIcon}><FolderOpen size={20} aria-hidden="true" /></span><strong>{dossiers.error?'—':total}</strong><span>Dossiers en cours</span><small>{filtreActif?filtres[equipe]:'Toutes les catégories'}</small></div>

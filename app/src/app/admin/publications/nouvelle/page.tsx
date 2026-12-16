@@ -19,7 +19,7 @@ export default async function PageNouvelArticle() {
       <Link href="/admin/publications" className="lien-retour">← Articles du site</Link>
       <div className="entete-page">
         <div>
-          <TitreEcran rubrique="journal">Créer un article</TitreEcran>
+          <TitreEcran rubrique="marketing">Créer un article</TitreEcran>
           <p className="mesure-lecture mt-2 leading-relaxed text-[var(--texte-secondaire)]">
             {assistee
               ? `${MARQUE.nom} rédige à partir des faits que vous validez, prépare le texte Facebook et laisse le tout en brouillon. Vous pouvez aussi partir d’un brouillon vierge. Rien n’est publié avant votre relecture.`

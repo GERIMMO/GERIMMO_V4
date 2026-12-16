@@ -39,7 +39,10 @@ export function ContinuiteEspace() {
     }
     // Une page rangée hors des espaces peut tout de même s'afficher dans une coquille (la page « panne » de l'artisan
     // connecté) : le menu est là, le bandeau ferait doublon.
-    if (retenu && document.querySelector("[data-espace-menu], .coquille-late, .loc-late, .admin-late")) retenu = null;
+    // Audit visuel du 15/12/2026 (lot B) : sur le compte, l'aide, les règles ou le relais, le bandeau s'empilait au-dessus
+    // du retour propre à la page (« ← Mes espaces », « ← Revenir à mon espace ») : deux ou trois retours de suite. Une
+    // page qui porte déjà son retour vers l'espace le marque `data-retour-espace` ; le bandeau s'efface devant lui.
+    if (retenu && document.querySelector("[data-espace-menu], .coquille-late, .loc-late, .admin-late, [data-retour-espace]")) retenu = null;
     if (retenu) racine.setAttribute("data-depuis-espace", "1");
     else racine.removeAttribute("data-depuis-espace");
     // Lecture d'un stockage du navigateur après l'hydratation : le rendu serveur ne peut pas la connaître.

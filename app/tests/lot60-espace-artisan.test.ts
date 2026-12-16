@@ -303,3 +303,28 @@ describe("Reprises du lot 60", () => {
     expect(page.match(/data-mise-en-garde-sans-rendez-vous/g)).toHaveLength(1);
   });
 });
+
+// Audit visuel du 15/12/2026 (lot B) : « Menu » était toujours écrit comme un onglet allumé, et les pages rangées dans le
+// menu n'allumaient aucun onglet. « Aujourd'hui » était dessiné de trois traits, presque comme « Menu ».
+describe("Barre du téléphone de l'artisan : « Menu » s'allume sur une page du menu, et seulement alors", () => {
+  const menuAllume = (html: string) => /<button[^>]*data-actif=""[^>]*>(?:(?!<\/button>).)*Menu/.test(html);
+  it("éteint sur un des quatre onglets, allumé sur la fiche entreprise, les attestations ou les règles", () => {
+    for (const chemin of ["/artisan", "/artisan/agenda", "/artisan/missions/m1", "/artisan/devis", "/artisan/facturation"]) {
+      etat.chemin = chemin;
+      expect(menuAllume(renderToStaticMarkup(createElement(NavArtisan, {}))), chemin).toBe(false);
+    }
+    for (const chemin of ["/artisan/entreprise", "/artisan/attestations", "/artisan/note", "/artisan/regles", "/artisan/devis/nouveau"]) {
+      etat.chemin = chemin;
+      const html = renderToStaticMarkup(createElement(NavArtisan, { clientsExternes: true }));
+      expect(menuAllume(html), chemin).toBe(true);
+      expect(html, chemin).toContain("page actuelle :");
+    }
+  });
+
+  it("« Aujourd'hui » et « Menu » n'ont plus le même dessin", () => {
+    etat.chemin = "/artisan";
+    const html = renderToStaticMarkup(createElement(NavArtisan, {}));
+    const dessins = [...html.matchAll(/<svg[^>]*>(.*?)<\/svg>/g)].map((m) => m[1]);
+    expect(new Set(dessins).size).toBe(dessins.length);
+  });
+});

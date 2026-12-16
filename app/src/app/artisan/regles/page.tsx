@@ -49,7 +49,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
       <Retour href="/artisan/entreprise">Ma fiche entreprise</Retour>
 
       <EnteteSousPage
-        rubrique="journal"
+        rubrique="regles"
         titre="Les règles à connaître"
         mention={`Ce qui change pour les ${PUBLICS_VEILLE.artisan.toLowerCase()}, et les démarches à prévoir`}
       />
@@ -57,7 +57,8 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
       {error ? (
         <Erreur>Les informations sont momentanément indisponibles. Rechargez dans un instant.</Erreur>
       ) : lignes.length === 0 ? (
-        <Vide action={{ href: "/artisan/entreprise", libelle: "Revenir à ma fiche entreprise" }}>
+        // Audit visuel du 15/12/2026 (lot B) : le bouton de la liste vide doublait le retour « Ma fiche entreprise » du haut.
+        <Vide>
           Aucune nouvelle règle pour les artisans pour l&apos;instant. Ce qui vous
           concerne apparaîtra ici, relu avant publication.
         </Vide>

@@ -29,7 +29,7 @@ export default async function PageAttestations(props: PageProps<"/artisan/attest
   const prochaine = renouvellements[0]?.type ?? manquantes[0];
 
   return <div className={styles.page}>
-    <EnteteSousPage rubrique="documents" titre="Mes attestations" mention="Votre dossier professionnel, partagé pour toutes vos interventions."
+    <EnteteSousPage rubrique="attestations" titre="Mes attestations" mention="Votre dossier professionnel, partagé pour toutes vos interventions."
       action={!pieces.erreur && <Link href={`/artisan/attestations?type=${prochaine ?? "decennale"}#deposer`} className={styles.principal}><Plus size={17} aria-hidden/>Déposer un document</Link>}/>
     {inscrit && <Succes>Votre entreprise est inscrite. Déposez maintenant votre décennale et votre RC pro : {MARQUE.nom} valide l’inscription au vu de ces pièces, et vous pourrez recevoir de nouvelles demandes après validation.</Succes>}
     {pieces.erreur ? <Erreur>Vos attestations n’ont pas pu être lues. <a className="underline" href="/artisan/attestations">Recharger la page</a> avant de déposer un document.</Erreur> : <>

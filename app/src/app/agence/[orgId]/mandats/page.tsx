@@ -83,7 +83,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
     return (
       <main className="mx-auto w-full max-w-5xl p-4 sm:p-7">
         <div className="entete-page">
-          <TitreEcran rubrique="finances">Mandats &amp; versements</TitreEcran>
+          <TitreEcran rubrique="mandats">Mandats &amp; versements</TitreEcran>
         </div>
         <div className="err" role="alert">
           <p className="font-medium">
@@ -137,7 +137,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
   return (
     <main className="mx-auto w-full max-w-5xl p-4 sm:p-7">
       <div className="entete-page">
-        <TitreEcran rubrique="finances">Mandats &amp; versements</TitreEcran>
+        <TitreEcran rubrique="mandats">Mandats &amp; versements</TitreEcran>
         {/* La requête écarte les mandats résiliés : dire « en cours », sinon
             le compte de tête se lit comme le nombre de mandats de l'agence. */}
         <span className="mono-discret">{liste.length} mandat{liste.length > 1 ? "s" : ""} en cours</span>

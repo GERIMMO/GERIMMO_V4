@@ -21,6 +21,7 @@ import { depuisHeures, dernieresTaches, type PasseConsignee } from '@/lib/tache'
 import { empreinteParDepartement, empreinteParRegion, type LigneBail, type LigneBien, type LigneLot, type LigneOrganisation } from '@/lib/territoire';
 import { MARQUE } from "@/lib/marque";
 import { rubriqueParCle } from "@/lib/rubriques-supervision";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 // Le nom de l'entrée de barre, partout (24/09).
 export const metadata = { title: rubriqueParCle('commercial').libelle };
@@ -105,7 +106,9 @@ export default async function PageTerritoire({searchParams}:{searchParams:Promis
   ];
 
   return <main className={base.page}>
-    <header className={base.header}><TitreEcran rubrique="territoire">{rubriqueParCle("commercial").libelle}</TitreEcran><div className={styles.actions}><Link href="/admin/clients" className="btn-secondaire"><Users size={15} aria-hidden="true"/>Utilisateurs</Link><Link href="/admin/devis" className="btn-secondaire"><Inbox size={16} aria-hidden="true"/>Demandes de contact</Link></div></header>
+    <header className={base.header}><TitreEcran rubrique="commercial">{rubriqueParCle("commercial").libelle}</TitreEcran><div className={styles.actions}><Link href="/admin/clients" className="btn-secondaire"><Users size={15} aria-hidden="true"/>Utilisateurs</Link></div></header>
+    {/* Lot B du visuel (15/12/2026) : le bouton « Demandes de contact » de l’en-tête répétait l’onglet posé juste dessous. */}
+    <OngletsRubrique />
     <div className="grid gap-4 lg:grid-cols-3">
       <section className={styles.panel}>
         <h2>Demandes à rappeler</h2>

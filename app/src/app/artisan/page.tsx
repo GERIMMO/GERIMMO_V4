@@ -127,7 +127,7 @@ export default async function PageArtisanAccueil() {
   return (
     <div className="space-y-6">
       {/* Même en-tête que les autres écrans de l'espace : repère de rubrique, titre, date du jour dessous. */}
-      <EnteteSousPage rubrique="accueil" titre="Aujourd'hui" mention={jourLong(new Date().toISOString())} />
+      <EnteteSousPage rubrique="aujourdhui" titre="Aujourd'hui" mention={jourLong(new Date().toISOString())} />
 
       {rappelReseau?.ton === "avertissement" && (
         <Avertissement>

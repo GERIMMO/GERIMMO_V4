@@ -22,7 +22,7 @@ export default async function PageNote() {
   const format = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return <div className={styles.page}>
-    <EnteteSousPage rubrique="suivi" titre="Mes évaluations" mention="Votre note et les repères de qualité de vos interventions." action={<Link href="/artisan/entreprise" className={styles.retour}>Ma fiche entreprise <ArrowRight size={16} aria-hidden/></Link>}/>
+    <EnteteSousPage rubrique="evaluations" titre="Mes évaluations" mention="Votre note et les repères de qualité de vos interventions." action={<Link href="/artisan/entreprise" className={styles.retour}>Ma fiche entreprise <ArrowRight size={16} aria-hidden/></Link>}/>
     {(erreur || !note) ? <Erreur>Vos évaluations n’ont pas pu être lues à l’instant. <a href="/artisan/note" className="underline">Recharger la page</a>.</Erreur> : <>
       <section className={styles.resume} aria-label={`Votre note sur ${MARQUE.nom}`}>
         <div className={styles.note}><span className={styles.etoile}><Star size={26} aria-hidden/></span><span className={styles.surtitre}>Votre note {MARQUE.nom}</span>{publiee ? <><div className={styles.moyenne}>{format(moyenne!)}<span>/ 5</span></div><Etiquette ton="ok">Note publiée</Etiquette></> : <><h2>{restant > 0 ? "Votre réputation se construit" : "Publication en attente"}</h2><Etiquette ton="neutre">Pas encore publiée</Etiquette></>}<p>{evaluations} évaluation{evaluations > 1 ? "s" : ""} reçue{evaluations > 1 ? "s" : ""}</p></div>

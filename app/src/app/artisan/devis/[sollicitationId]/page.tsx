@@ -134,7 +134,7 @@ export default async function PageRepondreDevis(
         </span>
       </div>
       <EnteteSousPage
-        rubrique="finances"
+        rubrique="devis"
         titre={titreIncident(demande.categorie)}
         mention={close ? "Votre demande de devis" : enRevision ? `Préparer la version ${versionSuivante}` : "Préparer votre devis"}
       />

@@ -190,7 +190,8 @@ export default async function PageAdministration(
     <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-7">
       {/* Sans mention (24/09) : écran propre à l'agence, dont la barre
           latérale et la barre haute portent déjà le nom. */}
-      <EnteteReglages titre="Administration">
+      {/* La clé de l'entrée « Administration » du menu ; les curseurs restent au profil de l'agence (audit visuel du 15/12, lot B). */}
+      <EnteteReglages titre="Administration" rubrique="administration">
         Réservé à l&apos;admin d&apos;agence : qui travaille dans
         l&apos;agence et sur quels lots, ce que compte l&apos;abonnement, et
         ce qui est tracé.

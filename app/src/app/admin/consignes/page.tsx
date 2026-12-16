@@ -7,6 +7,7 @@ import { TitreEcran } from '@/components/titre-ecran';
 import { formaterDateHeureParis, NOTE_FUSEAU } from '@/lib/heure-paris';
 import { FormulaireConsigne, CommandeConsigne, type VersionConsigne } from './formulaires';
 import { decisionConsigne, type DecisionConsigne } from '@/lib/consignes-regles';
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 // Le nom de l'onglet de rubrique et du titre de l'écran.
 export const metadata={title:'Consignes du dirigeant'};
 const noms: Record<string,string>={lecture_missions:'Lire l’état de la mission',lecture_passages:'Compter les passages',reussie:'Exécutée',annulee:'Annulée'};
@@ -21,12 +22,12 @@ export default async function Consignes(){
  const db=await createClient();
  const [consignes,versions,accords,taches,comptes,roles,journal,moi]=await Promise.all([
  db.from('supervision_consignes').select('*').order('cree_le',{ascending:false}),db.from('supervision_consignes_versions').select('*').order('numero',{ascending:false}),db.from('supervision_consignes_accords').select('*'),db.from('supervision_consignes_taches').select('*'),db.from('accounts').select('id,email'),db.from('memberships').select('account_id').eq('role','super_admin').eq('status','active').is('organization_id',null),db.from('supervision_operations').select('id,action,cree_le,objet').order('cree_le',{ascending:false}).limit(30),db.auth.getUser()]);
- if([consignes,versions,accords,taches,comptes,roles,journal,moi].some(r=>r.error))return <main><div className="entete-page"><TitreEcran rubrique="personnes">Consignes du dirigeant</TitreEcran></div><p role="alert" className="err">Les consignes ne peuvent pas être vérifiées. Aucun état vide n’est déduit de cette indisponibilité.</p></main>;
+ if([consignes,versions,accords,taches,comptes,roles,journal,moi].some(r=>r.error))return <main><div className="entete-page"><TitreEcran rubrique="automatismes">Consignes du dirigeant</TitreEcran></div><OngletsRubrique /><p role="alert" className="err">Les consignes ne peuvent pas être vérifiées. Aucun état vide n’est déduit de cette indisponibilité.</p></main>;
  const habilites=new Set((roles.data??[]).map(x=>x.account_id));const responsables=(comptes.data??[]).filter(x=>habilites.has(x.id));
  return <main className="space-y-6">
   <header className="entete-page">
     <div>
-      <TitreEcran rubrique="personnes">Consignes du dirigeant</TitreEcran>
+      <TitreEcran rubrique="automatismes">Consignes du dirigeant</TitreEcran>
       <div className="flex flex-wrap items-center gap-x-1">
         <p className="text-sm text-muted-foreground">Relisez les tâches puis activez cette version précise.</p>
         <InfoContextuelle libelle="Suivre les versions d’une consigne">Le suivi conserve les activations, les résultats et les anciennes versions.</InfoContextuelle>
@@ -34,6 +35,7 @@ export default async function Consignes(){
     </div>
     <div className="flex flex-wrap gap-2"><Link className="btn-secondaire" href="/admin/relais">Vacances et relais</Link><a className="btn-or" href="#creer-consigne">Nouvelle consigne</a></div>
   </header>
+  <OngletsRubrique />
   <p className="text-sm text-muted-foreground">Une consigne ne peut aujourd’hui que lire deux compteurs (l’état d’une mission, le nombre de passages) : l’activer n’est pas une seconde vérification, et la personne qui l’a rédigée peut le faire. Dès qu’une consigne pourra envoyer quelque chose ou toucher un droit, une autre personne que son rédacteur devra l’approuver.</p>
   <ConsoleSection id="creer-consigne" titre="Créer une consigne" description="Préparer une version à relire avant son activation." icone="documents" ton="vert"><FormulaireConsigne comptes={responsables}/></ConsoleSection>
  {consignes.data?.length===0&&<div className="vide-guide"><p className="titre">Aucune consigne structurée enregistrée.</p><p className="explication">Une consigne précise une mission à observer, une période, un responsable et les lectures permises. Elle n’agit qu’après son activation.</p><div className="geste"><a className="btn-secondaire" href="#creer-consigne">Créer une consigne</a></div></div>}

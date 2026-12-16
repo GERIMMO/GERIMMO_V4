@@ -65,8 +65,8 @@ export async function ContenuAssistance({searchParams, orgIdIntegre}:{searchPara
      });
  return <div className={orgIdIntegre?styles.integre:styles.fond}>
   {!orgIdIntegre&&<header className={`bandeau-appli ${styles.bandeau}`}><div><MarqueGerimmo tuile/><nav aria-label={`Revenir dans ${MARQUE.nom}`}>
-   {retour&&<Link href={retour} className="lien-bandeau"><ArrowLeft size={15} aria-hidden="true"/> Retour à ma page</Link>}
-   <Link href="/espaces" className="lien-bandeau">Mes espaces</Link></nav></div></header>}
+   {retour&&<Link href={retour} className="lien-bandeau" data-retour-espace><ArrowLeft size={15} aria-hidden="true"/> Retour à ma page</Link>}
+   <Link href="/espaces" className="lien-bandeau" data-retour-espace>Mes espaces</Link></nav></div></header>}
   <Conteneur className={orgIdIntegre?styles.pageIntegree:styles.page}>
    {!orgIdIntegre&&<div className={styles.entete}><div><p className={styles.surtitre}><LifeBuoy size={16} aria-hidden="true"/> À votre écoute</p><h1>Aide et retours</h1><p>Une question, un problème, une idée : échangez avec l’équipe {MARQUE.nom} et suivez ses réponses.</p></div>{aide&&<Link href={aide}><BookOpen size={17} aria-hidden="true"/> Centre d’aide <ArrowRight size={15} aria-hidden="true"/></Link>}</div>}
    {!orgIdIntegre&&<nav aria-label="Suivi des demandes" className={styles.navigation}>

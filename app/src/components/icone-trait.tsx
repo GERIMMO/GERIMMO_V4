@@ -27,6 +27,11 @@ export const TRAITS: Record<string, string> = {
   coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   eclair: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   chevron: '<path d="M6 9l6 6 6-6"/>',
+  // Audit visuel du 15/12/2026 (lot B) : la même clé à molette servait aux incidents et au carnet d'artisans, le même
+  // livre à la comptabilité et aux règles, la même roue au compte et au profil. Une icône par rubrique, celle de son titre.
+  casque: '<path d="M3 18h18M4.5 18v-2a7.5 7.5 0 0 1 15 0v2"/><path d="M10 8.7V5.5h4v3.2M8 10.5V15M16 10.5V15"/>',
+  balance: '<path d="M12 4v16M7 20h10M5 7h14M8 4.8 12 4l4 .8"/><path d="M5 7l-2.5 6a2.8 2.8 0 0 0 5 0zM19 7l-2.5 6a2.8 2.8 0 0 0 5 0z"/>',
+  compte: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.7 18.4a6 6 0 0 1 10.6 0"/>',
 };
 
 export function IconeTrait({ nom, className }: { nom: string; className?: string }) {

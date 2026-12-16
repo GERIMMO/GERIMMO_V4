@@ -18,8 +18,8 @@
 :global(.gerimmo-prestige) .shell :global(.admin-marque) { flex-shrink: 0; }
 
 /* --- Onglets de rubrique -------------------------------------------------------------------------------------------- */
-:global(.gerimmo-prestige) .shell :global(.admin-onglets) { background: var(--carte); }
-:global(.gerimmo-prestige) .shell :global(.admin-onglets-interieur) { gap: 8px; padding: 10px 32px; }
+/* Sous le titre de la page depuis le lot B du visuel (15/12/2026) : plus de fond de barre ni de retrait latéral. */
+:global(.gerimmo-prestige) .shell :global(.admin-onglets-interieur) { gap: 8px; padding: 0 0 10px; }
 :global(.gerimmo-prestige) .shell :global(.admin-onglet) { min-height: 40px; padding: 8px 14px; border-radius: var(--rayon-bouton); border: 0; font-size: 14px; color: var(--texte-secondaire); transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
 :global(.gerimmo-prestige) .shell :global(.admin-onglet:hover) { background: var(--survol); color: var(--encre); }
 :global(.gerimmo-prestige) .shell :global(.admin-onglet[aria-current="page"]) { background: var(--filet-leger); color: var(--encre); font-weight: 600; box-shadow: inset 0 -2px var(--prestige-champagne); }
@@ -91,7 +91,7 @@
 @media (max-width: 900px) {
   :global(.gerimmo-prestige) .shell :global(.admin-contexte) { display: none; }
   :global(.gerimmo-prestige) .shell :global(.admin-menu-mobile) { display: inline-flex; }
-  :global(.gerimmo-prestige) .shell :global(.admin-onglets-interieur) { padding: 8px 16px; }
+  :global(.gerimmo-prestige) .shell :global(.admin-onglets-interieur) { padding: 0 0 8px; }
   :global(.gerimmo-prestige) .shell :global(.admin-onglet) { min-height: var(--cible-tactile); }
   :global(.gerimmo-prestige) .shell :global(.admin-bandeau-interieur) { padding-inline: 12px; }
   :global(.gerimmo-prestige) .shell :global(.portail-ecrans) > main { padding: 22px 18px 36px; }
@@ -101,4 +101,7 @@
 }
 @media (max-width: 640px) {
   :global(.gerimmo-prestige) .shell :global(.portail-ecrans) > main { padding-inline: 16px; }
+  /* Deux onglets par ligne au téléphone (globals.css, lot B du visuel du 15/12/2026) : retrait et taille resserrés. */
+  :global(.gerimmo-prestige) .shell :global(.admin-onglets-interieur) { gap: 6px; }
+  :global(.gerimmo-prestige) .shell :global(.admin-onglet) { padding: 6px 8px; font-size: 13.5px; }
 }

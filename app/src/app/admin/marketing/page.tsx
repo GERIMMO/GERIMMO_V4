@@ -58,6 +58,7 @@ const ETATS_PUBLICITE: Record<string, string> = {
 import { LIMITE_ARTICLES } from "@/lib/cadre-editorial";
 import base from "../repertoires.module.css";
 import styles from "../pilotage.module.css";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 export default async function PageAgentMarketing() {
   const supabase = await createClient();
   const { data: supervisionPermanente } = await supabase.rpc("is_permanent_super_admin");
@@ -116,12 +117,13 @@ export default async function PageAgentMarketing() {
 
   return <main className={base.page}>
     <header className={base.header}>
-      <TitreEcran rubrique="journal">Marketing et contenus</TitreEcran>
+      <TitreEcran rubrique="marketing">Marketing et contenus</TitreEcran>
       <div className={styles.actions}>
         {supervisionPermanente === true && <Link href="/admin/marketing/promotions" className="btn-secondaire"><Megaphone size={16} aria-hidden="true" /> Promotions Facebook{alertesPromotions > 0 ? ` · ${alertesPromotions} à traiter` : ""}</Link>}
         <Link href="/admin/publications/nouvelle" className="btn-or"><PenLine size={16} aria-hidden="true" /> Créer un article</Link>
       </div>
     </header>
+    <OngletsRubrique />
     {(campagnesResultat.error||publicationsResultat.error||reglagesResultat.error||programmesResultat.error)&&<p role="alert" className={styles.notice}>Une partie des informations est indisponible. <a href="/admin/marketing" className="underline">Actualiser la page</a></p>}
     {filePleine && <p className={styles.notice}>{fileResultat.count} articles en attente. La préparation reprend sous le seuil de {LIMITE_ARTICLES}. <Link className="underline" href="/admin/publications">Examiner les articles</Link></p>}
     <div className={base.stats}>

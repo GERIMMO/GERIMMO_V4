@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import styles from "./console-direction.module.css";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Suspense, createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { premierPlan } from "@/lib/use-fenetre-modale";
 import { usePathname, useSearchParams } from "next/navigation";
-import { GROUPES_SUPERVISION, RUBRIQUES, ongletActif, rubriqueActive } from "@/lib/rubriques-supervision";
-import { LayoutDashboard, Users, ShieldCheck, Megaphone, PanelsTopLeft, History, Settings2, Menu, X, Search, ClipboardCheck, Files, Wrench, MessagesSquare, Wallet, TrendingUp, Workflow, CalendarClock, Activity, BookOpen, ChartColumn } from "lucide-react";
+import { GROUPES_SUPERVISION, RUBRIQUES, ongletActif, ongletsDeLaPage, rubriqueActive } from "@/lib/rubriques-supervision";
+import { Menu, X, Search } from "lucide-react";
+import { iconeRubrique } from "@/components/titre-ecran";
 
-const ICONES = { bureau: LayoutDashboard, activite: ChartColumn, decisions: ClipboardCheck, "comptes-rendus": BookOpen, utilisateurs: Users, dossiers: Files, artisans: Wrench, assistance: MessagesSquare, finances: Wallet, marketing: Megaphone, commercial: TrendingUp, automatismes: Workflow, relais: CalendarClock, produit: PanelsTopLeft, sante: Activity, securite: ShieldCheck, historique: History, parametres: Settings2 };
+// L'icône d'une entrée est celle du titre des pages où elle mène (audit visuel du 15/12/2026, lot B) : une seule table,
+// celle de TitreEcran, au lieu de deux qui divergeaient (portefeuille contre graphique pour « Abonnements et finances »,
+// mégaphone contre journal pour « Marketing et contenus »).
 
 // Le plan de la console vit dans lib/rubriques-supervision.ts (26/09).
 
@@ -82,7 +85,7 @@ function Groupes({ artisansEnAttente, decisions, auClic }: { artisansEnAttente: 
         <summary>{groupe.libelle}{(inconnu || nombre > 0) && <span className="coquille-badge">{inconnu ? "À vérifier" : nombre}</span>}</summary>
         {rubriques.map((r) => {
       const n = r.badge ? compte[r.badge] : 0;
-      const Icone = ICONES[r.cle as keyof typeof ICONES] ?? LayoutDashboard;
+      const Icone = iconeRubrique(r.ecran);
       return <Link key={r.cle} href={r.href} prefetch={false} className="admin-nav-lien" aria-current={active?.cle === r.cle ? "page" : undefined}>
         <Icone size={18} strokeWidth={1.7} aria-hidden="true" /><span>{r.libelle}</span>
         {n === null && <span className="coquille-badge ml-auto">À vérifier</span>}
@@ -104,13 +107,24 @@ export function NavAdmin({ artisansEnAttente = 0, decisions = 0 }: { artisansEnA
   </div>;
 }
 
+// Les compteurs des onglets (artisans à valider, décisions) sont lus par la mise en page de la console ; les onglets,
+// posés par chaque page sous son titre (lot B du visuel, 15/12/2026), les retrouvent ici.
+const CompteursSupervision = createContext<{ artisansEnAttente: number | null; decisions: number | null }>({ artisansEnAttente: 0, decisions: 0 });
+
+export function CompteursSupervisionProvider({ artisansEnAttente, decisions, children }: { artisansEnAttente: number | null; decisions: number | null; children: ReactNode }) {
+  return <CompteursSupervision.Provider value={{ artisansEnAttente, decisions }}>{children}</CompteursSupervision.Provider>;
+}
+
 /**
- * LES ONGLETS DE LA RUBRIQUE (26/09). Une barre sous le bandeau, qui liste
- * les pages de la rubrique courante ; rien pour une rubrique d'une seule page.
- * Sur une fiche (organisation, compte), la rubrique reste lisible sans
- * qu'aucun onglet ne soit allumé : on sait où l'on est, et comment remonter.
+ * LES ONGLETS DE LA RUBRIQUE (26/09). La rangée liste les pages de la rubrique courante ; rien pour une rubrique d'une
+ * seule page. Audit visuel du 15/12/2026, lot B : la rangée était au-dessus du titre, sur deux ou trois lignes au
+ * téléphone (160 à 220 px avant le titre). Chaque page la pose désormais sous son en-tête (OngletsRubrique), et une
+ * fiche (organisation, compte, article) n'en affiche plus : son lien de retour mène à la liste (ongletsDeLaPage).
  */
-export function OngletsSupervision({ artisansEnAttente = 0, decisions = 0 }: { artisansEnAttente?: number | null; decisions?: number | null }) {
+export function OngletsSupervision(props: { artisansEnAttente?: number | null; decisions?: number | null }) {
+  const compteurs = useContext(CompteursSupervision);
+  const artisansEnAttente = props.artisansEnAttente === undefined ? compteurs.artisansEnAttente : props.artisansEnAttente;
+  const decisions = props.decisions === undefined ? compteurs.decisions : props.decisions;
   const chemin = usePathname();
   const recherche = useSearchParams().toString();
   const rangee = useRef<HTMLDivElement>(null);
@@ -125,8 +139,8 @@ export function OngletsSupervision({ artisansEnAttente = 0, decisions = 0 }: { a
     const gauche = courant.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft;
     r.scrollLeft = gauche - (r.clientWidth - courant.offsetWidth) / 2;
   }, [chemin, recherche]);
-  const rubrique = rubriqueActive(chemin, recherche);
-  if (!rubrique || rubrique.onglets.length < 2) return null;
+  const rubrique = ongletsDeLaPage(chemin, recherche);
+  if (!rubrique) return null;
   const actif = ongletActif(chemin, recherche);
   const compte = { artisans: artisansEnAttente, decisions };
   return <nav className="admin-onglets" aria-label={`Pages de la rubrique ${rubrique.libelle}`}>
@@ -141,4 +155,9 @@ export function OngletsSupervision({ artisansEnAttente = 0, decisions = 0 }: { a
       })}
     </div>
   </nav>;
+}
+
+/** La rangée d'onglets, posée par une page de la console juste sous son en-tête. */
+export function OngletsRubrique() {
+  return <Suspense fallback={null}><OngletsSupervision /></Suspense>;
 }

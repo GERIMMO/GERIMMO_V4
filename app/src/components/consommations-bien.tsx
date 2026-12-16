@@ -6,7 +6,7 @@ import { SuiviEcheanciersCharges } from "./suivi-echeanciers-charges";
 import { NouvelleFacture, DepensesSimplifiees } from "./depenses-simplifiees";
 import type { RepartitionFourniture } from "@/lib/proposition-repartition";
 import { createClient } from "@/lib/supabase/server";
-import { Receipt } from "lucide-react";
+import { ReceiptEuro } from "lucide-react";
 import { FicheFactureFourniture, FormulairesConsommations, type BailConso, type SuggestionCompteur, type Props } from "./consommations-formulaires";
 import { TYPES_COMPTEUR, CATEGORIES_FOURNITURE } from "@/lib/consommations";
 import type { CompteurConsommation, ContratFourniture, DemandeReleve, FactureFourniture, ReleveConsommation } from "@/lib/consommations";
@@ -94,7 +94,7 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
   const communs = contrats.filter(c => !c.lot_id && c.actif);
   const compteursCommuns = compteurs.filter(c => !c.lot_id && c.actif);
   return <><section id="consommations" className={styles.panel} data-titre={lotId ? undefined : "section"} aria-labelledby={`conso-${lotId ?? bienId}`}>
-    <header className={styles.header}><Receipt size={20} aria-hidden="true" /><h2 id={`conso-${lotId ?? bienId}`}>{lotId ? "Suivi des loyers et dépenses" : "Dépenses et charges"}</h2></header>
+    <header className={styles.header}><ReceiptEuro size={20} aria-hidden="true" /><h2 id={`conso-${lotId ?? bienId}`}>{lotId ? "Suivi des loyers et dépenses" : "Dépenses et charges"}</h2></header>
     {lotId && <div className={styles.body}>
       <h3>{moisEnFrancais(mois)}</h3>
       <dl className={styles.chiffresLot}>

@@ -254,7 +254,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
     <FenetreLotProvider orgId={orgId} lotInitial={lotInitial} estProprietaire={estProprietaire}>
       <main className="mx-auto w-full max-w-5xl p-4 sm:p-7">
       <div className="entete-page">
-        <TitreEcran rubrique="lots">
+        <TitreEcran rubrique={estProprietaire ? "lots" : "parc"}>
           {estProprietaire
             ? "Biens & locations"
             : role === "agent"

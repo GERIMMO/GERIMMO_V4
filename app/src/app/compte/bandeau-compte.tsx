@@ -121,17 +121,17 @@ export function BandeauCompte({
           </div>
           <div className="flex shrink-0 items-center gap-3">
             {estArtisan ? (
-              <Link href="/artisan" className="lien-bandeau whitespace-nowrap">
+              <Link href="/artisan" className="lien-bandeau whitespace-nowrap" data-retour-espace>
                 ← Espace artisan
               </Link>
             ) : espaceLocataire ? (
-              <Link href={`/locataire/${espaceLocataire}`} className="lien-bandeau whitespace-nowrap">
+              <Link href={`/locataire/${espaceLocataire}`} className="lien-bandeau whitespace-nowrap" data-retour-espace>
                 ← Mon espace
               </Link>
             ) : (
               // Audit du 10/12 (ESP-11) : la flèche dit « retour », comme « ← Mon espace » chez le locataire. Pour un
               // gérant à espace unique, /espaces ramène directement dans cet espace. Libellé court : 390 px de large.
-              <Link href="/espaces" className="lien-bandeau whitespace-nowrap">
+              <Link href="/espaces" className="lien-bandeau whitespace-nowrap" data-retour-espace>
                 ← Mes espaces
               </Link>
             )}

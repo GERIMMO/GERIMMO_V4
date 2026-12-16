@@ -94,7 +94,7 @@ export function ReglesAConnaitre({
     <div className="space-y-5">
       <header className="entete-page">
         <div>
-          <TitreEcran rubrique="journal">Les règles à connaître</TitreEcran>
+          <TitreEcran rubrique="regles">Les règles à connaître</TitreEcran>
           <p className="mt-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
             Ce qui change pour votre activité ou votre location, et les démarches à prévoir.
           </p>

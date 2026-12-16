@@ -210,8 +210,11 @@ export function BarreBasse({
   const active = entreeActive(toutes, pathname);
   const rapides = entreesBarreBasse(navigation);
   // La page vit sous « Menu » (Agenda, Statistiques…) : c'est « Menu » qui
-  // s'allume, sinon aucun onglet ne dit où l'on est (24/09).
-  const dansMenu = active != null && !rapides.includes(active);
+  // s'allume, sinon aucun onglet ne dit où l'on est (24/09). Audit visuel du
+  // 15/12 (lot B) : une page sans entrée à son nom (l'abonnement, ouvert par le
+  // menu du compte) laissait la barre sans aucun onglet allumé ; hors des
+  // quatre onglets, c'est toujours « Menu ».
+  const dansMenu = active == null || !rapides.includes(active);
   const resteACompter = toutes
     .filter((e) => !rapides.includes(e))
     .reduce((s, e) => s + (e.badge ?? 0), 0);
@@ -249,7 +252,7 @@ export function BarreBasse({
               {resteACompter > 99 ? "99+" : resteACompter}
             </span>
           )}
-          {dansMenu && <span className="sr-only"> — page actuelle : {active.libelle}</span>}
+          {dansMenu && active && <span className="sr-only"> — page actuelle : {active.libelle}</span>}
           {resteACompter > 0 && <span className="sr-only"> — {resteACompter} éléments à traiter</span>}
         </button>
       </nav>

@@ -5,6 +5,7 @@ import { formaterDateHeureParis, NOTE_FUSEAU } from "@/lib/heure-paris";
 import { identifiantsOpposes, libelleTranche, STATUTS_LISTE_ATTENTE, type StatutListeAttente } from "@/lib/liste-attente-agences";
 import { createClient } from "@/lib/supabase/server";
 import { BoutonsStatutAgence } from "./boutons-statut";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 export const metadata = { title: "Liste d’attente des agences" };
 
@@ -49,7 +50,8 @@ export default async function PageListeAttenteAgences() {
   if (error) {
     return (
       <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
-        <div className="entete-page"><TitreEcran rubrique="entreprise">Liste d’attente des agences</TitreEcran></div>
+        <div className="entete-page"><TitreEcran rubrique="commercial">Liste d’attente des agences</TitreEcran></div>
+        <OngletsRubrique />
         <p role="alert" className="err">
           Impossible de charger la page pour l&apos;instant — rechargez dans un instant.
         </p>
@@ -71,7 +73,7 @@ export default async function PageListeAttenteAgences() {
       <div className="entete-page">
         <div>
           <div className="flex flex-wrap items-center gap-x-1">
-            <TitreEcran rubrique="entreprise">Liste d’attente des agences</TitreEcran>
+            <TitreEcran rubrique="commercial">Liste d’attente des agences</TitreEcran>
             <InfoContextuelle libelle="D’où viennent ces inscriptions ?">Ces agences ont laissé leurs coordonnées sur la page publique « Agences » dans l’attente d’une offre adaptée. Quand l’offre ouvre, notez ici où vous en êtes avec chacune.</InfoContextuelle>
           </div>
           <p className="text-sm text-muted-foreground">Les accusés de réception et les relances ne sont pas automatiques.</p>
@@ -92,6 +94,7 @@ export default async function PageListeAttenteAgences() {
           )}
         </div>
       </div>
+      <OngletsRubrique />
 
       {!controleDisponible && total > 0 && (
         <p role="alert" className="err mb-5">

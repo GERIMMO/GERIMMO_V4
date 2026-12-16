@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Tiroir } from "@/components/ui/tiroir";
 import { LienAssistance } from "@/components/bouton-assistance";
 import { usePathname } from "next/navigation";
-import { Banknote, BookOpen, Building2, CalendarDays, FileCheck2, FileText, LayoutDashboard, Star, Users, type LucideIcon } from "lucide-react";
+import { Banknote, Building2, CalendarDays, FileCheck2, FileText, Scale, Star, Sun, Users, type LucideIcon } from "lucide-react";
 import styles from "@/app/artisan/portail-artisan.module.css";
 
 /** Sur téléphone : quatre accès directs, puis le menu des autres rubriques. */
@@ -25,11 +25,15 @@ export function entreeActive(pathname: string, e: { href: string; exact?: boolea
 }
 
 const IC: Record<string, string> = {
-  jour: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  // Audit visuel du 15/12/2026 (lot B) : « Aujourd'hui » était dessiné de trois traits, presque comme « Menu » juste à
+  // côté. Un soleil, le même que dans le menu de l'ordinateur et en tête de la page.
+  jour: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   agenda:
     '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
   devis: '<path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v5h4.5M9 13h6M9 17h4"/>',
-  factures: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  // Un billet, comme « Ma facturation » dans le menu de l'ordinateur et en tête de la page (lot B) : la feuille rayée
+  // ressemblait au document des devis.
+  factures: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   entreprise:
     '<path d="M4 20V9.5L12 4l8 5.5V20"/><path d="M9.5 20v-6h5v6"/>',
@@ -109,10 +113,14 @@ export function NavArtisan({
     { href: "/artisan/facturation", libelle: "Facturation", icone: "factures", badge: 0, point: false },
   ] as { href: string; libelle: string; icone: string; exact?: boolean; badge: number; aussi?: string[]; sauf?: string[]; point?: boolean }[];
 
+  // La page n'est sous aucun des quatre onglets : c'est « Menu » qui dit où l'on est.
+  const dansMenu = !entrees.some((e) => entreeActive(pathname, e));
+  const pageDuMenu = dansMenu ? entreesMenuArtisan({ clientsExternes, piecesAAJour }).find((e) => !e.aide && entreeActive(pathname, e)) : undefined;
+
   if (presentation === "bureau") {
     const groupes: { titre: string; liens: { href: string; libelle: string; icone: LucideIcon; exact?: boolean; badge?: number; aussi?: string[]; sauf?: string[]; point?: boolean }[] }[] = [
       { titre: "Mon activité", liens: [
-        { href: "/artisan", libelle: "Aujourd’hui", icone: LayoutDashboard, exact: true, badge: aFaireMaintenant },
+        { href: "/artisan", libelle: "Aujourd’hui", icone: Sun, exact: true, badge: aFaireMaintenant },
         { href: "/artisan/agenda", libelle: "Mon agenda", icone: CalendarDays, aussi: ["/artisan/missions"] },
         { href: "/artisan/devis", libelle: "Demandes de devis", icone: FileText, badge: devisAChiffrer, sauf: SAUF_DEVIS },
         { href: "/artisan/facturation", libelle: "Ma facturation", icone: Banknote },
@@ -122,7 +130,7 @@ export function NavArtisan({
         { href: "/artisan/entreprise", libelle: "Ma fiche entreprise", icone: Building2 },
         { href: "/artisan/attestations", libelle: "Mes attestations", icone: FileCheck2, point: !piecesAAJour },
         { href: "/artisan/note", libelle: "Mes évaluations", icone: Star },
-        { href: "/artisan/regles", libelle: "Les règles à connaître", icone: BookOpen },
+        { href: "/artisan/regles", libelle: "Les règles à connaître", icone: Scale },
       ] },
     ];
     return (
@@ -202,7 +210,10 @@ export function NavArtisan({
             </li>
           );
         })}
-        <li className="min-w-0 flex-1">{/* `data-assistance` (reprise du lot 60, R7) : ouvrir le menu pour atteindre l'aide ne remplace pas la dernière action rapportée avec la demande (bouton-assistance.tsx). */}<button type="button" data-assistance aria-haspopup="dialog" aria-expanded={menuOuvert} onClick={() => setMenuOuvert(true)} className="relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2 text-[var(--encre)]"><Icone nom="menu" /><span className="text-[0.6875rem] font-medium">Menu</span>{!piecesAAJour && <span className="absolute right-3 top-2 size-2 rounded-full bg-[var(--warning)]"><span className="sr-only">Attestations à déposer ou à renouveler</span></span>}</button></li>
+        {/* Audit visuel du 15/12/2026 (lot B) : « Menu » était toujours écrit en encre, comme un onglet allumé, et les
+            pages rangées dans le menu (fiche entreprise, attestations, évaluations…) n'allumaient aucun onglet. Il
+            s'allume désormais quand la page n'est sous aucun des quatre onglets, et seulement alors. */}
+        <li className="min-w-0 flex-1">{/* `data-assistance` (reprise du lot 60, R7) : ouvrir le menu pour atteindre l'aide ne remplace pas la dernière action rapportée avec la demande (bouton-assistance.tsx). */}<button type="button" data-assistance aria-haspopup="dialog" aria-expanded={menuOuvert} onClick={() => setMenuOuvert(true)} data-actif={dansMenu ? "" : undefined} className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2 transition-colors ${dansMenu ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)] hover:text-[var(--encre)]"}`}>{dansMenu && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b bg-[var(--prestige-champagne)]" />}<Icone nom="menu" /><span className="text-[0.6875rem] font-medium">Menu</span>{dansMenu && pageDuMenu && <span className="sr-only"> — page actuelle : {pageDuMenu.libelle}</span>}{!piecesAAJour && <span className="absolute right-3 top-2 size-2 rounded-full bg-[var(--warning)]"><span className="sr-only">Attestations à déposer ou à renouveler</span></span>}</button></li>
       </ul>
     </nav>
     {/* Phase 3, lot 60.

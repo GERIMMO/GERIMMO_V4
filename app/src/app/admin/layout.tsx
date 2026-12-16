@@ -3,7 +3,7 @@ import {lireEditeur} from '@/lib/editeur-serveur';
 import { PresenceSupervision } from "@/components/presence-supervision";
 import Link from "next/link";
 import { aujourdhuiParis } from "@/lib/ged";
-import { BoutonMenuSupervision, ColonneSupervision, MenuSupervisionProvider, NavAdmin, OngletsSupervision } from "./nav-admin";
+import { BoutonMenuSupervision, ColonneSupervision, CompteursSupervisionProvider, MenuSupervisionProvider, NavAdmin } from "./nav-admin";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MenuCompte } from "@/components/menu-compte";
@@ -109,13 +109,14 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
           </nav>
         </ColonneSupervision>
         <div className="admin-corps min-[901px]:col-start-2 min-[901px]:row-start-2 max-[900px]:row-start-3">
-          <Suspense fallback={null}><OngletsSupervision artisansEnAttente={artisansEnAttente} decisions={totalAffiche} /></Suspense>
+          {/* Les onglets de la rubrique ne sont plus posés ici, au-dessus du titre : chaque page les pose sous son en-tête
+              (audit visuel du 15/12/2026, lot B). La mise en page leur fournit les compteurs. */}
           {/* Le bas de page passe au-dessus du bouton flottant « Aide et
               retours » (24/09) : sans cette réserve, la dernière ligne restait
               dessous. */}
           <div id="contenu-espace" tabIndex={-1} className="portail-ecrans min-w-0 flex-1 pb-[calc(72px+env(safe-area-inset-bottom,0px))]">
             <BandeauArretSupervision arrets={arrets.error ? [] : (arrets.data ?? [])} relais={relais.error ? [] : (relais.data ?? [])} />
-            <FournisseurEtatIA etat={etatDeLIA}>{children}</FournisseurEtatIA>
+            <CompteursSupervisionProvider artisansEnAttente={artisansEnAttente} decisions={totalAffiche}><FournisseurEtatIA etat={etatDeLIA}>{children}</FournisseurEtatIA></CompteursSupervisionProvider>
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { formaterDateHeure } from "@/lib/ged";
 import { createClient } from "@/lib/supabase/server";
 import { BoutonDevisTraite } from "./bouton-traite";
 import { estDemandeRappel, lienAppel } from "@/lib/demande-rappel";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 export const metadata = { title: "Demandes de contact" };
 
@@ -22,7 +23,8 @@ export default async function PageDevisAdmin() {
   if (error) {
     return (
       <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
-        <div className="entete-page"><TitreEcran rubrique="messages">Demandes de contact</TitreEcran></div>
+        <div className="entete-page"><TitreEcran rubrique="commercial">Demandes de contact</TitreEcran></div>
+        <OngletsRubrique />
         <p role="alert" className="err">
           Impossible de charger la page pour l&apos;instant — rechargez dans un
           instant.
@@ -47,7 +49,7 @@ export default async function PageDevisAdmin() {
     <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
       <div className="entete-page">
         <div className="flex flex-wrap items-center gap-x-1">
-          <TitreEcran rubrique="messages">Demandes de contact</TitreEcran>
+          <TitreEcran rubrique="commercial">Demandes de contact</TitreEcran>
           <InfoContextuelle libelle="Quelles demandes arrivent ici ?">Les messages du formulaire public peuvent concerner une question, une demande de rappel ou un droit sur les données. Les devis des artisans se trouvent dans les dossiers d’incident.</InfoContextuelle>
         </div>
         {/* « 0 en attente / 0 » se lisait comme une fraction (24/09). */}
@@ -57,6 +59,7 @@ export default async function PageDevisAdmin() {
             : `${enAttente.length} en attente · ${demandes.length} reçue${demandes.length > 1 ? "s" : ""}`}
         </span>
       </div>
+      <OngletsRubrique />
 
       {/* Un état vide qui guide, comme les autres de la console (24/09), et
           des rangs communs : sans `.rang`, aucun filet ne séparait deux

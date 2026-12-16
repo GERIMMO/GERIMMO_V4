@@ -148,7 +148,7 @@ export default async function PageFicheArtisan(
             {/* Le nom passe à la ligne au lieu d'être coupé (24/09) : c'est le
                 sujet de la page. */}
             <div className="min-w-0">
-              <TitreEcran rubrique="personnes">{artisan.raison_sociale}</TitreEcran>
+              <TitreEcran rubrique="artisans">{artisan.raison_sociale}</TitreEcran>
               <p className="mono-discret sans-majuscules">
                 Artisan · inscrit le {formaterDate(artisan.created_at)}
               </p>

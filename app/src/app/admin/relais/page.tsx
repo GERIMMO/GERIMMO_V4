@@ -35,7 +35,7 @@ export default async function PageRelais(){
   <div className="entete-page">
     <div className="min-w-0 flex-[1_1_20rem]">
       <div className="flex flex-wrap items-center gap-x-1">
-        <TitreEcran rubrique="personnes">Vacances et relais</TitreEcran>
+        <TitreEcran rubrique="relais">Vacances et relais</TitreEcran>
         <InfoContextuelle libelle="Que devient le travail pendant votre absence ?">Les évolutions du logiciel attendent votre retour.</InfoContextuelle>
       </div>
       <p className="text-sm text-[var(--texte-secondaire)]">Les envois et traitements déjà autorisés continuent.</p>

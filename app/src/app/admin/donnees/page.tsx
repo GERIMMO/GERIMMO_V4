@@ -13,6 +13,7 @@ import { BilanConservationContacts } from "./bilan-conservation";
 import { FermeturesComptes, comptesAvecFermetureProgrammee, supervisionPermanente } from "./fermetures";
 import { ProgrammerFermeture } from "./programmer-fermeture";
 import { MARQUE } from "@/lib/marque";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 // Le nom de l'onglet de rubrique : le titre de l'écran et celui de l'onglet du navigateur le reprennent.
 export const metadata = { title: "Demandes sur les données" };
 const ETAPES = [
@@ -46,6 +47,7 @@ export default async function PageDonneesAdmin({ searchParams }: { searchParams:
         <InfoContextuelle libelle="Suivre une demande sur les données">Cette file privée réunit la demande et les réponses. Les opérations d’effacement restent contrôlées et inscrites au journal.</InfoContextuelle>
       </div>
       <div className="flex flex-wrap gap-2"><Link className="btn-secondaire" href="/admin/conservation">Régler les durées</Link><Link className="btn-secondaire" href="/admin/sante#sauvegarde">Dernière sauvegarde</Link></div></header>
+    <OngletsRubrique />
     <nav aria-label="État des demandes" className="mb-5 flex flex-wrap gap-2"><Link className={`filtre${!terminees?" actif":""}`} href="?etat=ouvert" aria-current={!terminees?"page":undefined}>À traiter</Link><Link className={`filtre${terminees?" actif":""}`} href="?etat=resolu" aria-current={terminees?"page":undefined}>Terminées</Link></nav>
 
     <section aria-label="Demandes privées" className="space-y-4">

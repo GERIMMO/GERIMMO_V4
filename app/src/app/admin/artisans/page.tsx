@@ -12,6 +12,7 @@ import { libelleZone } from "@/lib/zone-artisan";
 import { DecisionArtisan } from "./decision-artisan";
 import { RetourDecisionsArtisan } from "./retour-decisions";
 import { MARQUE } from "@/lib/marque";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 // Le nom de l'entrée de menu (audit 25/09, C8).
 export const metadata = { title: "Réseau d’artisans" };
@@ -29,7 +30,7 @@ export default async function InscriptionsArtisan({ searchParams }: {
 }) {
   const supabase = await createClient();
   const { data: autorise, error: erreurAcces } = await supabase.rpc("is_super_admin");
-  if (erreurAcces || autorise !== true) return <main><div className="entete-page"><TitreEcran rubrique="incidents">Accès réservé à la supervision</TitreEcran></div></main>;
+  if (erreurAcces || autorise !== true) return <main><div className="entete-page"><TitreEcran rubrique="artisans">Accès réservé à la supervision</TitreEcran></div></main>;
   const recherche = await searchParams;
   const pageDemandee = typeof recherche.page === "string" && /^[1-9]\d*$/.test(recherche.page)
     && Number.isSafeInteger(Number(recherche.page)) ? Number(recherche.page) : 1;
@@ -66,11 +67,12 @@ export default async function InscriptionsArtisan({ searchParams }: {
   return <RetourDecisionsArtisan><main className={shared.page}>
     <header className={shared.header}>
       <div className="flex flex-wrap items-center gap-x-1">
-        <TitreEcran rubrique="incidents">Réseau d’artisans</TitreEcran>
+        <TitreEcran rubrique="artisans">Réseau d’artisans</TitreEcran>
         <InfoContextuelle libelle="Que change la validation d’un artisan ?">Un artisan validé devient proposable dans la zone et pour les métiers déclarés si son profil est public. La validation respecte la visibilité choisie par l’artisan.</InfoContextuelle>
       </div>
-      <Link href="/admin/couverture" className="btn-secondaire"><MapPinned size={16} aria-hidden="true" />Couverture du réseau</Link>
     </header>
+    {/* Lot B du visuel (15/12/2026) : le bouton « Couverture du réseau » de l’en-tête répétait l’onglet posé juste dessous. */}
+    <OngletsRubrique />
     <div className={shared.stats} data-columns="3" aria-label="Suivi des inscriptions artisan">
       <a href="#inscriptions" className={shared.stat} data-tone="ambre"><span className={shared.statIcon}><ClipboardCheck size={20} aria-hidden="true" /></span><strong>{file.error ? "—" : inscriptions.length}</strong><span>Inscriptions à examiner</span><small>{file.error ? "Lecture indisponible" : "Dans la file de validation"}</small></a>
       <a href="#inscriptions" className={shared.stat}><span className={shared.statIcon}><ShieldCheck size={20} aria-hidden="true" /></span><strong>{file.error ? "—" : siretsAVerifier}</strong><span>SIRET à vérifier</span><small>Parmi les inscriptions en attente</small></a>

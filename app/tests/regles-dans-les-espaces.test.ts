@@ -72,7 +72,8 @@ describe("les menus ouvrent la rubrique dans l'espace", () => {
 
   it("le menu du locataire pointe vers /locataire/<id>/regles", () => {
     const source = sansCommentaires(lire("src/components/nav-locataire.tsx"));
-    expect(source).toContain('{ href: `${base}/regles`, libelle: "Les règles à connaître", icone: "doc" }');
+    // Audit visuel du 15/12/2026 (lot B) : la balance des règles, et non la feuille de « Mes documents ».
+    expect(source).toContain('{ href: `${base}/regles`, libelle: "Les règles à connaître", icone: "balance" }');
   });
 
   it("plus aucun menu d'espace ne sort vers /veille", () => {

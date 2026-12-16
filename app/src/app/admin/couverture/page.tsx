@@ -7,6 +7,7 @@ import { METIERS_ARTISAN } from "@/app/agence/[orgId]/artisans/referentiel";
 import { statutCandidat, type CandidatReseau, type LignePilotageReseau } from "@/lib/reseau";
 import { libelleZone, zoneCouvre, zonesCouvrant } from "@/lib/zone-artisan";
 import { TableauCouverture } from "./tableau-couverture";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 export const metadata = { title: "Réseau d’artisans" };
 const champ = "min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
@@ -23,7 +24,7 @@ const LIMITE_ZONES = 1000;
 export default async function Couverture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const supabase = await createClient();
   const { data: autorise, error: refus } = await supabase.rpc("is_super_admin");
-  if (refus || autorise !== true) return <main><div className="entete-page"><TitreEcran rubrique="territoire">Accès réservé à la supervision</TitreEcran></div></main>;
+  if (refus || autorise !== true) return <main><div className="entete-page"><TitreEcran rubrique="artisans">Accès réservé à la supervision</TitreEcran></div></main>;
   const params = await searchParams;
   const texte = (cle: string) => typeof params[cle] === "string" ? params[cle] as string : "";
   const departement = DEPARTEMENTS.some(d => d.code === texte("departement")) ? texte("departement") : "91";
@@ -74,11 +75,12 @@ export default async function Couverture({ searchParams }: { searchParams: Promi
   return <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-7">
     <div className="entete-page">
       <div className="flex flex-wrap items-center gap-x-1">
-        <TitreEcran rubrique="territoire">Réseau d’artisans</TitreEcran>
+        <TitreEcran rubrique="artisans">Réseau d’artisans</TitreEcran>
         <InfoContextuelle libelle="Comprendre la couverture du réseau">Chaque artisan choisit sa zone et ses métiers. Sa présence dans le réseau dépend de la validation de son inscription et de la visibilité de son profil. La gestion immobilière est disponible partout en France.</InfoContextuelle>
       </div>
-      <Link href="/admin/artisans" className="btn-secondaire">Artisans à valider</Link>
     </div>
+    {/* Lot B du visuel (15/12/2026) : le bouton « Artisans à valider » de l’en-tête répétait l’onglet posé juste dessous. */}
+    <OngletsRubrique />
     <div className="rounded-[var(--rayon-bouton)] border border-[var(--filet)] bg-[var(--filet-leger)] p-4 text-sm">Aucune ouverture n’est à décider : depuis le 23/10/2026, la zone et les métiers déclarés par l’artisan suffisent. Pour écarter un artisan du réseau, suspendez la validation de son inscription depuis sa fiche.</div>
     <section id="interets-nationaux" className="loc-carte scroll-mt-24 space-y-3"><div className="entete-carte"><h2>Où le réseau est attendu</h2><span className="puce puce-encre">Toute la France</span></div><p className="text-sm text-muted-foreground">Les intérêts exprimés, regroupés par commune et métier, du plus demandé au moins demandé. Ce sont des besoins à étudier pour le recrutement, pas des interventions à envoyer.</p>
       {demandeNationale.error ? <p role="alert" className="err">Les intérêts nationaux sont indisponibles. Rechargez la page.</p> : !interetsNationaux.length ? <p className="text-sm">{pageInterets === 1 ? "Aucun intérêt enregistré pour le moment." : "Aucun autre résultat sur cette page."}</p> : <ul className="space-y-3">{interetsNationaux.map(i => <li key={`${i.commune_code}-${i.metier}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--filet)] py-2 text-sm"><div><b>{i.commune_nom} ({i.departement}) · {METIERS_ARTISAN[i.metier]}</b><p className="text-xs text-muted-foreground">{i.interets} intérêt{Number(i.interets)>1 ? "s" : ""} · {i.biens_interesses} bien{Number(i.biens_interesses)>1 ? "s" : ""} · dernier signalement le {new Date(i.dernier_interet).toLocaleDateString("fr-FR")}</p></div><Link href={`/admin/couverture?departement=${i.departement}&metier=${i.metier}&commune=${i.commune_code}#artisans-commune`} className="btn-secondaire">Étudier cette commune<span className="sr-only"> · {i.commune_nom} · {METIERS_ARTISAN[i.metier]}</span></Link></li>)}</ul>}

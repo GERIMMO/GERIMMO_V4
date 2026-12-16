@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Camera, CheckCheck, CircleDollarSign, X } from "lucide-react";
+import { ArrowUpRight, Camera, CheckCheck, CircleEuro, X } from "lucide-react";
 import { FormulaireCloture, FormulairePhotoIncident, FormulaireQualification } from "@/app/agence/[orgId]/incidents/[incidentId]/actions-incident";
 import { ETATS_INCIDENT, MOTIFS_CLOTURE_PAR_ETAT, transitionIncidentPossible, type EtatIncident } from "@/lib/incidents";
 import type { IncidentVerification } from "@/lib/incidents-verifications";
@@ -74,7 +74,7 @@ export function ActionsRapidesIncident({ orgId, href, incident, lectureSeule = f
     router.refresh();
   }, [router]);
   const actions: { cle: Action; libelle: string; titre: string; icone: typeof Camera }[] = [
-    { cle: "decision", libelle: "Décider qui paie", titre: "Prise en charge", icone: CircleDollarSign },
+    { cle: "decision", libelle: "Décider qui paie", titre: "Prise en charge", icone: CircleEuro },
     { cle: "cloture", libelle: "Clôturer l’incident", titre: "Clôture de l’incident", icone: CheckCheck },
     { cle: "photo", libelle: "Ajouter une photo", titre: "Photos du dossier", icone: Camera },
   ];

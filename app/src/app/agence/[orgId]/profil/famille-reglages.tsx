@@ -26,7 +26,7 @@ export function EnteteReglages({
   children,
 }: {
   titre: string;
-  rubrique?: "profil" | "abonnement" | "aide";
+  rubrique?: "profil" | "abonnement" | "aide" | "administration";
   mention?: string;
   // Sous-page : le retour « ← Libellé de la page d'arrivée », au-dessus du titre (Design System « Maison »).
   retour?: { href: string; libelle: string };

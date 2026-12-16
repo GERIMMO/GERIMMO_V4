@@ -713,3 +713,23 @@ mot pour mot :
   logo est nommé de même pour les lecteurs d'écran. L'espace locataire garde « Accueil » partout (il était déjà
   cohérent, et ce n'est pas un tableau de bord). Puis fusion de la PR #439 par squash une fois son contrôle vert. Pas
   de mise en ligne sans « Publie ».
+- **Mise en ligne de la PR #439, 15/12 vers 21 h 54 (heure de Paris)**, texte reçu mot pour mot : « Oui », en réponse à
+  « Voulez-vous que je mette ces corrections en ligne dès que ce contrôle sera vert ? ». Lecture : publication contrôlée
+  de `main` `c855b9b0` (aucune migration) une fois la CI de `main` verte ; l'approbation de `gerimmo-production` reste
+  au dirigeant. Puis, vers 22 h 56 (heure de Paris), texte reçu mot pour mot : « C'est approuvé ». Approbation par le
+  dirigeant de la mise en ligne n° 48 (passage 49645323064) ; `/api/sante` affiche `c855b9b`. Recette de production
+  49657356776 : 69 parcours réussis, comptes éphémères supprimés.
+- **Lot B du visuel, 16/12 vers 07 h 36 (heure de Paris)**, texte reçu mot pour mot : « Oui », en réponse à « Voulez-vous
+  que je prépare le lot suivant de corrections visuelles, sans le fusionner ni le mettre en ligne ? ». Lecture prudente :
+  préparer le lot B (navigation et en-têtes : rubrique allumée dans la barre du bas et dans le menu, une icône par
+  rubrique, un seul retour hors de l'espace, onglets de la console sous le titre) dans une PR, sans nouvelle
+  fonctionnalité, sans migration ni changement de base, sans toucher aux conditions générales, à celles des artisans ni
+  aux pages légales. Ni fusion ni mise en ligne sans « Fusionne » et « Publie ». Décisions prudentes prises en le
+  préparant (à confirmer par le dirigeant) : les pages du propriétaire sans entrée de menu (abonnement, profil)
+  allument « Menu » au téléphone et rien dans la colonne ; la fiche d'une organisation, d'un compte, d'un article ou
+  d'un prospect n'affiche plus la rangée d'onglets de sa rubrique (son lien de retour mène à la liste) ; au téléphone,
+  les onglets de la console restent tous visibles d'emblée (complément de Codex du 02/12), deux par ligne sous le
+  titre ; quatre boutons d'en-tête qui menaient au même endroit que l'onglet posé juste dessous sont retirés (Couverture
+  du réseau, Artisans à valider, Demandes de contact, Consignes du dirigeant), les autres doublons étant laissés au lot
+  suivant ; le lien « Revenir à la mission » du compte rendu de l'artisan est gardé (décision du lot 60) ; les noms qui
+  diffèrent entre menu, onglet et titre sont laissés au choix de mots (lot E).

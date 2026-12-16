@@ -9763,3 +9763,20 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
   par l'émulateur des tests, photo de l'artisan (effet du banc seulement).
 - Choix du dirigeant (15/12) : « Tableau de bord » partout dans les espaces agence et propriétaire, barre du bas du
   téléphone comprise ; PR #439 fusionnée sur son accord, sans mise en ligne.
+
+## [2026-12-15] deploy | Corrections du visuel (PR #439) en production (`main` `c855b9b`)
+
+- Accord du dirigeant (« Oui »), mise en ligne contrôlée n° 48 approuvée par lui (« C'est approuvé »), sans migration.
+- `/api/sante` affiche `c855b9b` ; recette de production : 69 parcours réussis.
+
+## [2026-12-16] maintenance | Lot B du visuel : navigation et en-têtes (PR, sans fusion ni mise en ligne)
+
+- La rubrique de la page ouverte s'allume dans le menu et dans la barre du bas, fiches et sous-pages comprises (bail,
+  état des lieux, diagnostics, carnet d'artisans, journal) ; « Menu » ne s'allume plus que pour les pages du menu.
+- Une icône par rubrique, la même dans le menu et dans le titre de la page (espaces agence, propriétaire, locataire,
+  artisan et console) ; symbole euro au lieu du dollar sur trois écrans.
+- Un seul retour hors de l'espace : le bandeau « Revenir à… » se retire quand la page a déjà son lien de retour, et
+  deux retours en double dans des états vides sont supprimés.
+- Console : les onglets d'une rubrique passent sous le titre de la page, deux par ligne au téléphone ; les fiches
+  n'affichent plus la rangée ; quatre boutons d'en-tête qui répétaient l'onglet posé dessous sont retirés.
+- Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md`.

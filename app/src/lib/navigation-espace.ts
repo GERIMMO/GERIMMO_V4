@@ -80,7 +80,11 @@ export function navigationEspace({
 
   // Décision du dirigeant du 15/12 (« je préfère "tableau de bord" ») : la barre basse du téléphone disait « Accueil »
   // et le menu « Tableau de bord » pour la même page (audit visuel de Codex du 15/12) ; un seul nom désormais.
-  const tableauDeBord: EntreeNav = { href: base, libelle: "Tableau de bord", icone: "maison", exact: true };
+  // Audit visuel du 15/12 (lot B) : le journal s'ouvre depuis le tableau de bord (« Tout le journal ») ; il l'allume.
+  const tableauDeBord: EntreeNav = { href: base, libelle: "Tableau de bord", icone: "maison", exact: true, alias: [`${base}/journal`] };
+  // Les fiches ouvertes depuis un lot (bail, état des lieux, diagnostic, ancienne adresse d'un lot) n'allumaient aucune
+  // entrée du menu (audit visuel du 15/12, lot B) : elles appartiennent au parc, comme la fiche du lot.
+  const sousLeParc = [`${base}/baux`, `${base}/lots`, `${base}/diagnostics`];
   const incidents: EntreeNav = { href: `${base}/incidents`, libelle: "Incidents", icone: "outil", badge: b.incidents };
   // « Alertes » mène à ce qui attend un geste — c'est ce que compte la
   // pastille. L'agenda a sa propre entrée, dans « Plus » : l'annoncer ici
@@ -102,19 +106,24 @@ export function navigationEspace({
   // lit, seul le responsable désactive) — elle n'était atteignable que par URL.
   // Le propriétaire direct l'a aussi dans « Plus » (24/09) : il n'y arrivait
   // que par le petit lien de l'en-tête d'Incidents.
-  const artisans: EntreeNav = { href: `${base}/artisans`, libelle: "Carnet d'artisans", icone: "outil" };
+  // « Trouver un artisan » (la recherche dans le réseau) s'ouvre depuis le carnet et la fiche du lot : elle allume le carnet.
+  const artisans: EntreeNav = { href: `${base}/artisans`, libelle: "Carnet d'artisans", icone: "casque", alias: [`${base}/reseau`] };
   const loyers: EntreeNav = { href: `${base}/loyers`, libelle: "Loyers & charges", icone: "euro", court: "Loyers" };
 
   if (role === "proprietaire_direct") {
-    const lots: EntreeNav = { href: `${base}/parc`, libelle: "Biens & locations", icone: "cle", court: "Biens" };
-    const finances: EntreeNav = { ...loyers, libelle: "Finances", court: "Finances", alias: [`${base}/comptabilite`] };
+    const lots: EntreeNav = { href: `${base}/parc`, libelle: "Biens & locations", icone: "cle", court: "Biens", alias: sousLeParc };
+    // « Rénovation et aides » s'ouvre depuis Finances (page réservée au propriétaire direct) : elle allume Finances.
+    const finances: EntreeNav = { ...loyers, libelle: "Finances", court: "Finances", alias: [`${base}/comptabilite`, `${base}/renovation`] };
+    // Ses alertes (« Voir toutes les demandes ») et ses statistiques s'ouvrent depuis le tableau de bord, ses règles
+    // depuis l'aide : sans entrée à leur nom dans son menu, elles allument celle d'où l'on vient (audit visuel du 15/12).
+    const accueilProprietaire: EntreeNav = { ...tableauDeBord, alias: [...(tableauDeBord.alias ?? []), `${base}/alertes`, `${base}/statistiques`] };
     return {
       separateurEnTete: true,
       // Tour du 24/09 : le livre (l'écran d'argent du bailleur, vers lequel
       // Loyers et Fiscalité renvoient) et les statistiques sortent de « Plus » ;
       // Paramètres, déjà atteignable par le menu du compte, y entre.
       principales: [
-        tableauDeBord,
+        accueilProprietaire,
         lots,
         { href: `${base}/personnes`, libelle: "Personnes", icone: "gens", court: "Personnes" },
         finances,
@@ -125,14 +134,14 @@ export function navigationEspace({
         incidents,
         agenda,
         artisans,
-        { href: `${base}/faq`, libelle: "Aide", icone: "quest" },
+        { href: `${base}/faq`, libelle: "Aide", icone: "quest", alias: [`${base}/regles`] },
       ],
-      barreBasse: [tableauDeBord, lots, finances, incidents],
+      barreBasse: [accueilProprietaire, lots, finances, incidents],
     };
   }
 
   if (role === "agent") {
-    const portefeuille: EntreeNav = { href: `${base}/parc`, libelle: "Mon portefeuille", icone: "parc", court: "Portefeuille" };
+    const portefeuille: EntreeNav = { href: `${base}/parc`, libelle: "Mon portefeuille", icone: "parc", court: "Portefeuille", alias: sousLeParc };
     return {
       principales: [
         tableauDeBord,
@@ -155,11 +164,11 @@ export function navigationEspace({
         // « Mon compte » et non « Paramètres » (audit 27/09) : pour l'admin,
         // « Paramètres » ouvre le profil de l'agence — le même mot pour deux
         // écrans différents selon le rôle.
-        { href: "/compte", libelle: "Mon compte", icone: "roue" },
+        { href: "/compte", libelle: "Mon compte", icone: "compte" },
       ],
       secondaires: [
         // Dans l'espace (20/11) : le menu ouvrait /veille, hors de la coquille. La page s'ouvre sur le public du profil.
-        { href: `${base}/regles`, libelle: "Les règles à connaître", icone: "livre" },
+        { href: `${base}/regles`, libelle: "Les règles à connaître", icone: "balance" },
         artisans,
         // La comptabilité reste hors de son menu principal : ses écritures et
         // ses rapports de gestion sont sous « Plus » (24/09). Son tableau de
@@ -171,13 +180,14 @@ export function navigationEspace({
         // page lui était déjà ouverte, restreinte à son portefeuille (RLS et
         // lotsDuPortefeuille) ; elle n'était atteignable que par URL.
         documents,
-        { href: `${base}/profil`, libelle: "Profil de l'agence", icone: "cles" },
+        // La roue, comme le profil de l'agence chez le responsable ; « Mon compte » a la sienne (audit visuel du 15/12).
+        { href: `${base}/profil`, libelle: "Profil de l'agence", icone: "roue" },
       ],
       barreBasse: [tableauDeBord, portefeuille, incidents, alertes],
     };
   }
 
-  const parc: EntreeNav = { href: `${base}/parc`, libelle: "Parc de l'agence", icone: "parc", court: "Parc" };
+  const parc: EntreeNav = { href: `${base}/parc`, libelle: "Parc de l'agence", icone: "parc", court: "Parc", alias: sousLeParc };
 
   return {
     principales: [
@@ -201,7 +211,7 @@ export function navigationEspace({
     ],
     secondaires: [
       // Dans l'espace (20/11) : le menu ouvrait /veille, hors de la coquille. La page s'ouvre sur le public du profil.
-      { href: `${base}/regles`, libelle: "Les règles à connaître", icone: "livre" },
+      { href: `${base}/regles`, libelle: "Les règles à connaître", icone: "balance" },
       // « Mandats & versements » (audit 27/09) : deux entrées finissaient par
       // « rapports » (celle-ci et « Écritures & rapports ») ; l'écran suit
       // chaque mandat, son dernier rapport et l'état du versement.

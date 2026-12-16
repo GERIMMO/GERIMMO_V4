@@ -183,7 +183,7 @@ export default async function PageComptabilite(props: {
         {/* Le retour « ← Page d'arrivée » se lit au-dessus du titre, comme sur les autres sous-pages. */}
         {estProprietaire && <Link href={`${base}/loyers#operations`} className="lien-discret inline-flex min-h-11 items-center">← Finances</Link>}
         <div className="entete-page">
-          <TitreEcran rubrique="finances">{titreComptabilite(role, estProprietaire)}</TitreEcran>
+          <TitreEcran rubrique={estProprietaire ? "finances" : "compta"}>{titreComptabilite(role, estProprietaire)}</TitreEcran>
         </div>
         <div className="err" role="alert">
           <p className="font-medium">
@@ -382,7 +382,7 @@ export default async function PageComptabilite(props: {
             l'espace : plus de mb-4 / mb-6 posés page par page (24/09). */}
         {estProprietaire && <Link href={`${base}/loyers#operations`} className="lien-discret inline-flex min-h-11 items-center">← Finances</Link>}
         <div className="entete-page">
-          <TitreEcran rubrique="finances">{titreComptabilite(role, estProprietaire)}</TitreEcran>
+          <TitreEcran rubrique={estProprietaire ? "finances" : "compta"}>{titreComptabilite(role, estProprietaire)}</TitreEcran>
           <span className="mono-discret">
             {portefeuille ? "Mon portefeuille · " : ""}
             {dernierCloture ? `${moisEnFrancais(dernierCloture)} clôturé · ` : ""}

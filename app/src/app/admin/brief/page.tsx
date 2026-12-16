@@ -91,7 +91,7 @@ export default async function PageBrief({ searchParams }: { searchParams: Promis
       <header className={styles.hero}>
         <div className={styles.heroIntro}>
           <div className="flex flex-wrap items-center gap-x-1">
-            <TitreEcran rubrique="suivi">{vue === "bureau" && !estAujourdhui ? "Bureau de direction" : titre}</TitreEcran>
+            <TitreEcran rubrique={vue === "decisions" ? "decisions" : vue === "equipes" ? "comptes-rendus" : "bureau"}>{vue === "bureau" && !estAujourdhui ? "Bureau de direction" : titre}</TitreEcran>
             <InfoContextuelle libelle={vue === "decisions" ? "Comprendre l’ordre des décisions" : vue === "equipes" ? "Lire les comptes rendus d’équipe" : "Comprendre la vue d’ensemble"}>
               {vue === "decisions" ? "Les problèmes passent en premier, avant les accords à donner et les contenus à relire." : vue === "equipes" ? "Chaque compte rendu rassemble les résultats, les difficultés et les décisions attendues de l’équipe." : "Le nombre d’espaces clients compte les organisations. Ouvrez un indicateur pour consulter sa liste. Les dates des contrôles sont disponibles dans « Santé et connexions »."}
             </InfoContextuelle>

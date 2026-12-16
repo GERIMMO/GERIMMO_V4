@@ -28,7 +28,7 @@ export default async function PagePromotions({ searchParams }: PageProps<"/admin
   if (autorise !== true) notFound();
   const q = await searchParams;
   const reglages = await lireReglagesPromotions(db).catch(() => null);
-  if (!reglages) return <main className={base.page}><TitreEcran rubrique="journal">Promotions Facebook</TitreEcran><p role="alert" className={base.notice}>Le calendrier promotionnel est momentanément indisponible.</p></main>;
+  if (!reglages) return <main className={base.page}><TitreEcran rubrique="marketing">Promotions Facebook</TitreEcran><p role="alert" className={base.notice}>Le calendrier promotionnel est momentanément indisponible.</p></main>;
   const [resultat, alertes, inscriptions, journal] = await Promise.all([
     db.from("marketing_promotions").select("*").order("programmee_le", { ascending: false }).limit(80),
     db.from("marketing_promotions_alertes").select("promotion_id,type").is("lue_le", null).order("cree_le", { ascending: false }).limit(30),
@@ -53,7 +53,7 @@ export default async function PagePromotions({ searchParams }: PageProps<"/admin
   }
   return <main className={`${base.page} ${styles.page}`}>
     <header className={base.header}>
-      <div><p className={base.eyebrow}>Marketing et communication</p><TitreEcran rubrique="journal">Promotions Facebook</TitreEcran><p className={base.subtitle}>Deux publications pour faire découvrir Thira. Le calendrier du Journal est affiché à côté.</p></div>
+      <div><p className={base.eyebrow}>Marketing et communication</p><TitreEcran rubrique="marketing">Promotions Facebook</TitreEcran><p className={base.subtitle}>Deux publications pour faire découvrir Thira. Le calendrier du Journal est affiché à côté.</p></div>
       <Link href="/admin/marketing" className="btn-secondaire">Communication et résultats</Link>
     </header>
     {(resultat.error || alertes.error || journal.error) && <p className={base.notice} role="alert">Une partie des résultats est indisponible. Actualisez la page.</p>}

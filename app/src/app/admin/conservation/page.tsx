@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formaterDateParis } from "@/lib/heure-paris";
 import { dureeConservation, type RegleConservation } from "@/lib/conservation-reglages";
 import { ReglagesConservation } from "./reglages";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 export const metadata = { title: "Durées de conservation" };
 
@@ -25,6 +26,7 @@ export default async function ConservationAdmin() {
         <InfoContextuelle libelle="Modifier une durée de conservation">Recherchez une catégorie, ouvrez « Modifier », puis indiquez la nouvelle durée et la raison du changement.</InfoContextuelle>
       </div>
       <div className="flex flex-wrap gap-2"><Link className="btn-secondaire" href="/admin/donnees#conservation-contacts">Simuler le nettoyage sans supprimer</Link><Link className="btn-secondaire" href="/confidentialite#durees-actuelles">Voir les durées publiques</Link></div></header>
+    <OngletsRubrique />
     {regles.error ? <p role="alert" className="err">Les réglages sont indisponibles. Aucune durée n’a été modifiée.</p> : <ReglagesConservation regles={(regles.data ?? []).map(r => ({ ...r, revision: Number(r.revision) })) as RegleConservation[]} />}
     <ConsoleSection titre="Historique des durées" description="Les 30 dernières modifications enregistrées." icone="historique" statut={historique.error ? "Lecture indisponible" : undefined}>
 

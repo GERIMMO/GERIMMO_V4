@@ -4,7 +4,7 @@ import { consigneIncident, libelleEtatIncidentProprietaire } from "@/lib/consign
 import { FacturesIncident } from "./factures-incident";
 import { BilanContactIncident } from "@/components/bilan-contact-incident";
 import Link from "next/link";
-import { ArrowRight, Building2, Camera, Check, CircleDollarSign, History, MessageSquareText, UserRound } from "lucide-react";
+import { ArrowRight, Building2, Camera, Check, CircleEuro, History, MessageSquareText, UserRound } from "lucide-react";
 import { verifierAccesEspace } from "@/lib/espace";
 import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { eur, formaterDate, formaterDateHeure } from "@/lib/ged";
@@ -507,7 +507,7 @@ export async function PaneIncident({
             <Card className="incident-qualification">
               <CardHeader>
                 {estProprietaire && <span className="incident-consigne-repere">À faire maintenant</span>}
-                <CardTitle className="text-base"><CircleDollarSign size={19} aria-hidden="true" />{estProprietaire ? consigneDecision?.titre ?? "Décider de la prise en charge" : "Qui prend en charge ?"}</CardTitle>
+                <CardTitle className="text-base"><CircleEuro size={19} aria-hidden="true" />{estProprietaire ? consigneDecision?.titre ?? "Décider de la prise en charge" : "Qui prend en charge ?"}</CardTitle>
                 {estProprietaire && consigneDecision && <CardDescription>{consigneDecision.texte}</CardDescription>}
                 {!estProprietaire && <CardDescription>
                   {etatIncident === "qualifie"
@@ -570,7 +570,7 @@ export async function PaneIncident({
             // reste à portée, repliée et préremplie (24/09).
             <Card>
               <CardHeader>
-                <CardTitle className="text-base"><CircleDollarSign size={18} aria-hidden="true" />Prise en charge</CardTitle>
+                <CardTitle className="text-base"><CircleEuro size={18} aria-hidden="true" />Prise en charge</CardTitle>
                 {!estProprietaire && <CardDescription>La décision enregistrée dans ce dossier.</CardDescription>}
               </CardHeader>
               <CardContent className="space-y-4">
@@ -616,7 +616,7 @@ export async function PaneIncident({
           ) : (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base"><CircleDollarSign size={18} aria-hidden="true" />Prise en charge</CardTitle>
+                <CardTitle className="text-base"><CircleEuro size={18} aria-hidden="true" />Prise en charge</CardTitle>
                 {!estProprietaire && <CardDescription>La décision enregistrée dans ce dossier.</CardDescription>}
               </CardHeader>
               <CardContent>

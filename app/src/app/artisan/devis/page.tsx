@@ -38,7 +38,7 @@ export default async function PageDevisArtisan(props: PageProps<"/artisan/devis"
 
   return (
     <div className="space-y-6">
-      <EnteteSousPage rubrique="finances" titre="Demandes de devis" mention="Tous vos clients" />
+      <EnteteSousPage rubrique="devis" titre="Demandes de devis" mention="Tous vos clients" />
 
       {envoye && <Succes>Devis envoyé. Votre interlocuteur l’examine et vous répond.</Succes>}
 

@@ -2915,20 +2915,22 @@ select[id^="m-titulaire-"] { scroll-margin-top: 96px; }
   .admin-nav-lien-bas::before { display: none; }
 }
 
-/* Les onglets d'une rubrique : une barre claire sous le bandeau, soulignement
-   bleu sur l'onglet ouvert. Au téléphone, la barre défile d'un doigt. */
-.admin-onglets { background: var(--carte); border-bottom: 1px solid var(--filet); }
-.admin-onglets-interieur { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-inline: 24px; }
+/* Les onglets d'une rubrique : soulignement bleu sur l'onglet ouvert. Audit visuel du 15/12/2026, lot B : la rangée
+   est posée par la page sous son en-tête (elle était une barre au-dessus du titre) ; elle prend donc la largeur et les
+   marges de la page, sans fond ni retrait propres. */
+.admin-onglets { border-bottom: 1px solid var(--filet); margin-block: 0 20px; }
+.admin-onglets-interieur { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .admin-onglets-interieur::-webkit-scrollbar { display: none; }
 .admin-onglet { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--texte-secondaire); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .admin-onglet:hover { color: var(--encre); }
 .admin-onglet[aria-current="page"] { color: var(--marque); border-bottom-color: var(--marque); }
 .admin-onglet:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-@media (min-width: 901px) { .admin-onglets-interieur { padding-inline: 32px; } }
 /* Audit « concurrent hostile » du 02/12/2026 (complément de Codex) : au téléphone, la rangée défilait sans barre visible
    et cachait la moitié des onglets à droite (« Liste d'attente des agences », « Veille réglementaire » hors cadre). Les
-   onglets passent à la ligne : tous visibles d'emblée, sans deviner qu'il faut glisser. */
-@media (max-width: 640px) { .admin-onglets-interieur { padding-inline: 8px; flex-wrap: wrap; overflow-x: visible; } .admin-onglet { padding: 0 10px; font-size: 13.5px; } }
+   onglets restent tous visibles d'emblée, sans deviner qu'il faut glisser. Audit visuel du 15/12/2026, lot B : passés à
+   la ligne, ils s'empilaient un par ligne (trois lignes pour « Développement commercial », deux pour deux onglets) ;
+   ils vont désormais deux par ligne, le libellé revenant à la ligne dans sa case au besoin. */
+@media (max-width: 640px) { .admin-onglets-interieur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-x: visible; } .admin-onglet { justify-content: center; padding: 6px 8px; font-size: 13.5px; line-height: 1.25; text-align: center; white-space: normal; } }
 
 .admin-menu-conteneur { width: 100%; min-width: 0; }
 .admin-menu-mobile { display: none; }

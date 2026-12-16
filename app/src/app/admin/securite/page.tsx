@@ -4,6 +4,7 @@ import Link from "next/link";
 import { TitreEcran } from "@/components/titre-ecran";
 import { ShieldCheck, UsersRound, BookOpenCheck, History, ArrowRight, DatabaseBackup } from "lucide-react";
 import { MARQUE } from "@/lib/marque";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 export const metadata = { title: "Sécurité et conformité" };
 
@@ -21,6 +22,7 @@ export default async function SecuriteSupervision({searchParams}:{searchParams:P
   const p=await searchParams;
   return <main className="mx-auto w-full max-w-6xl p-4 sm:p-7">
     <div className="entete-page"><TitreEcran rubrique="securite">Sécurité et conformité</TitreEcran></div>
+    <OngletsRubrique />
     <ControlesSecurite p={p}/>
     <ConsoleSection titre="Données et obligations" description="Demandes des utilisateurs, conservation et informations légales." icone="documents" ton="vert" ouverte><div className="grid gap-4 md:grid-cols-2">
       {acces.map(({ titre, detail, href, action, icone: Icone }) => <Link key={titre} href={href} className="admin-acces-carte">

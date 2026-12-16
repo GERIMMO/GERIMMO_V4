@@ -17,6 +17,7 @@ import {
   LIBELLES_SIRET,
   trierArtisans,
 } from "@/lib/clients-supervision";
+import { OngletsRubrique } from "@/app/admin/nav-admin";
 
 // Le nom de l'entrée de menu (audit 25/09, C8).
 export const metadata = { title: "Utilisateurs" };
@@ -105,6 +106,7 @@ export default async function PageClients({ searchParams }: { searchParams: Prom
   ];
   return <main className={`${styles.page} ${ui.page}`}>
     <header className={`${styles.header} ${ui.entete}`}><TitreEcran rubrique="personnes">Utilisateurs</TitreEcran><Link href="/admin/organisations/nouvelle" className="btn-or"><Plus size={16} aria-hidden="true" />Ouvrir une organisation</Link></header>
+    <OngletsRubrique />
     <NavigationUtilisateurs vue="espaces"/>
     <Annuaire clients={clients} famille={famille} recherche={recherche} statut={statut}
       totaux={{ proprietaire: nbProprietaires.error ? null : nbProprietaires.count, agence: nbAgences.error ? null : nbAgences.count, artisan: nbArtisans.error ? null : nbArtisans.count, attente: nbAttente.error ? null : nbAttente.count }}

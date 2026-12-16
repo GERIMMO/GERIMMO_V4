@@ -51,7 +51,7 @@ export default async function PagePublication({ params }: PageProps<"/admin/publ
       <Link href="/admin/publications" className="lien-retour">← Articles du site</Link>
       <div className="entete-page">
         <div className="min-w-0">
-          <TitreEcran rubrique="journal">Modifier l’article</TitreEcran>
+          <TitreEcran rubrique="marketing">Modifier l’article</TitreEcran>
           <p className="mt-2 break-words text-muted-foreground">{p.titre}</p>
         </div>
         <span className="puce puce-grise">

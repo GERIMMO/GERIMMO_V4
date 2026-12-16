@@ -33,7 +33,7 @@ export default async function PageDetailPoint({ params, searchParams }: { params
     <main className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-7">
       <Link href={`/admin/brief?vue=equipes${jour === jourDuPoint() ? "" : `&jour=${jour}`}`} className="lien-retour">← Équipes et comptes rendus</Link>
       <div className="entete-page">
-        <div className="min-w-0"><TitreEcran rubrique="suivi">Équipe {EQUIPES[equipe].nom}</TitreEcran><p className="mt-2 text-muted-foreground">Compte rendu du {dateLongue(jour)}.</p></div>
+        <div className="min-w-0"><TitreEcran rubrique="comptes-rendus">Équipe {EQUIPES[equipe].nom}</TitreEcran><p className="mt-2 text-muted-foreground">Compte rendu du {dateLongue(jour)}.</p></div>
         <div className="flex flex-wrap gap-2"><Link href={EQUIPES[equipe].page} className="btn-secondaire">Ouvrir l’écran de l’équipe</Link><Link href="/admin/equipes" className="btn-secondaire">Tâches automatiques</Link></div>
       </div>
       {erreur && <p role="alert" className="err mb-5">Le point est indisponible. Aucun état ne peut être confirmé.</p>}

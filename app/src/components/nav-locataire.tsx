@@ -6,6 +6,7 @@ import { BarreBasse } from "@/components/barre-laterale";
 import { LienAssistance } from "@/components/bouton-assistance";
 import { sensDuBadge, type NavigationEspace } from "@/lib/navigation-espace";
 import { cn } from "@/lib/utils";
+import { TRAITS } from "@/components/icone-trait";
 
 // Barre latérale de l'espace locataire (maquette v10 du 05/09) : le locataire
 // est chez lui — menu vertical, entrée active en bleu, badges sur ce qui
@@ -14,14 +15,10 @@ import { cn } from "@/lib/utils";
 // (24/09 : la barre horizontale qui défilait coupait les entrées et empilait
 // deux bandeaux au-dessus du contenu).
 
+// La famille d'icônes de la coquille (icone-trait.tsx), plus la bulle d'aide propre au locataire. Audit visuel du
+// 15/12/2026 (lot B) : une copie locale de la table laissait vide toute icône ajoutée à la famille commune.
 const IC: Record<string, string> = {
-  maison: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/>',
-  cle: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20.5 12v2"/>',
-  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6M9 16h6"/>',
-  carte: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
-  outil: '<path d="M14.5 6.5a4 4 0 0 0-5.6 4.9L4 16.3V20h3.7l4.9-4.9a4 4 0 0 0 4.9-5.6L15 12l-3-3z"/>',
-  bulle: '<path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>',
-  quest: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7M12 17h.01"/>',
+  ...TRAITS,
   aide: '<path d="M21 11.5a8 8 0 0 1-8 8H5l-2 2v-10a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M12 8v4M12 15h.01"/>',
 };
 
@@ -59,7 +56,8 @@ export function SidebarLocataire({
   // signalement. Le badge décrit les dossiers en cours, pas le formulaire.
   const entrees = [
     { href: base, libelle: "Accueil", icone: "maison", exact: true },
-    { href: `${base}/logement`, libelle: "Mon logement", icone: "cle" },
+    // Les relevés de compteurs s'ouvrent depuis « Mon logement » : ils l'allument (audit visuel du 15/12, lot B).
+    { href: `${base}/logement`, libelle: "Mon logement", icone: "cle", aussi: `${base}/releves` },
     // Audit visuel du 15/12/2026 (L3) : ce « 1 » ne compte pas les documents disponibles (la carte de l'accueil et la
     // page les comptent), mais l'assurance et les pièces à transmettre : son nom accessible le dit.
     { href: `${base}/documents`, libelle: "Mes documents", icone: "doc", badge: badgeDocuments, badgeSens: ["pièce à transmettre", "pièces à transmettre"] as const },
@@ -73,7 +71,8 @@ export function SidebarLocataire({
     },
     { href: `${base}/contact`, libelle: libelleContact, icone: "bulle", badge: badgeMessages },
     // Dans l'espace (20/11) : le menu ouvrait /veille, hors de la coquille.
-    { href: `${base}/regles`, libelle: "Les règles à connaître", icone: "doc" },
+    // La balance des règles, et non la feuille de « Mes documents » (audit visuel du 15/12, lot B).
+    { href: `${base}/regles`, libelle: "Les règles à connaître", icone: "balance" },
     { href: `${base}/faq`, libelle: "Questions fréquentes", icone: "quest" },
   ];
 
@@ -87,6 +86,9 @@ export function SidebarLocataire({
     icone: e.icone,
     exact: e.exact,
     court: courts[i],
+    // Audit visuel du 15/12 (lot B) : `aussi` n'était pas transmis à la barre ; le formulaire de signalement
+    // (/incident) n'allumait pas « Mes demandes ».
+    alias: e.aussi ? [e.aussi] : undefined,
     badge: e.badge,
     badgeSens: e.badgeSens,
   }));

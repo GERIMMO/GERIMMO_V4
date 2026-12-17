@@ -11,7 +11,7 @@ describe("Suivi : absence d’invention et conservation des preuves",()=>{
  });
  it("conserve l’incertitude, les motifs et toutes les références sous un détail",()=>{
   const donnees=structuredClone(courrier),html=renderToStaticMarkup(createElement(VueTraitementsDurables,{...props,courriels:[donnees]}));
-  expect(html).toContain("1 e-mail bloqué ou à vérifier");expect(html).toContain("Ne pas renvoyer sans preuve");expect(html).toContain("Confirmation d’abonnement");expect(html).toContain("Preuve à vérifier");expect(html).toContain("organisation-fictive");expect(html).toContain("L’enregistrement du résultat de 1 courriel reste à vérifier");expect(donnees).toEqual(courrier);
+  expect(html).toContain("1 e-mail bloqué ou à vérifier");expect(html).toContain("Ne pas renvoyer sans preuve");expect(html).toContain("Confirmation d’abonnement");expect(html).toContain("Preuve à vérifier");expect(html).toContain("organisation-fictive");expect(html).toContain("L’enregistrement du résultat de 1 e-mail reste à vérifier");expect(donnees).toEqual(courrier);
  });
  it("précise la limite de lecture et ne présente pas les 50 lignes comme un total exact",()=>{
   const html=renderToStaticMarkup(createElement(VueTraitementsDurables,{...props,courriels:Array.from({length:50},(_,i)=>({...courrier,id:String(i)}))}));

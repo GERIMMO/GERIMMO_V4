@@ -21,14 +21,14 @@ export function VueTraitementsDurables({pilote,chiffrement,indisponible,factures
   {!chiffrement&&<p role="alert">Les nouveaux envois ponctuels sont bloqués : leur protection doit être configurée.</p>}
   {indisponible?<p role="alert">Le suivi est indisponible. Impossible de confirmer l’absence de blocage ; actualisez la page.</p>:<>
    <p>{bloques>0?`${bloques} e-mail${bloques>1?"s":""} bloqué${bloques>1?"s":""} ou à vérifier dans les résultats consultés.`:"Aucun e-mail bloqué dans les résultats consultés."}</p>
-   <p>{nombre(courriels.length,"courriel")} à suivre · {nombre(factures.length,"facture")} en attente · {nombre(intentions.length,"notification")} à préparer ou vérifier.</p>
+   <p>{nombre(courriels.length,"e-mail")} à suivre · {nombre(factures.length,"facture")} en attente · {nombre(intentions.length,"notification")} à préparer ou vérifier.</p>
    {facturesEnErreur>0&&<p role="alert">{nombre(facturesEnErreur,"facture")} nécessite{facturesEnErreur>1?"nt":""} une vérification.</p>}
    {notificationsAVerifier>0&&<p role="alert">{nombre(notificationsAVerifier,"notification")} nécessite{notificationsAVerifier>1?"nt":""} une vérification.</p>}
-   {finalisationsAVerifier>0&&<p role="alert">L’enregistrement du résultat de {nombre(finalisationsAVerifier,"courriel")} reste à vérifier.</p>}
+   {finalisationsAVerifier>0&&<p role="alert">L’enregistrement du résultat de {nombre(finalisationsAVerifier,"e-mail")} reste à vérifier.</p>}
    <p>Vue limitée aux 50 premiers éléments de chaque file. Un envoi accepté ne prouve pas sa réception.</p>
    <div className={styles.liens}><Link href="/admin/journaux">Consulter le journal des envois</Link><Link href="/admin/equipes">Vérifier les traitements</Link></div>
    {[
-    {titre:"Courriels",lignes:courriels.map(m=>({source:m,nom:CIRCUITS[m.circuit??""]??"Courriel",texte:etatLisible(m.etat),suite:m.etat==="inconnu"?"Ne pas renvoyer sans preuve du prestataire.":m.finalisation_etat!=="terminee"?"Enregistrement du résultat à suivre.":m.reprise_autonome?"Reprise automatique prévue.":"Reprise à vérifier selon le dossier."}))},
+    {titre:"E-mails",lignes:courriels.map(m=>({source:m,nom:CIRCUITS[m.circuit??""]??"E-mail",texte:etatLisible(m.etat),suite:m.etat==="inconnu"?"Ne pas renvoyer sans preuve du prestataire.":m.finalisation_etat!=="terminee"?"Enregistrement du résultat à suivre.":m.reprise_autonome?"Reprise automatique prévue.":"Reprise à vérifier selon le dossier."}))},
     {titre:"Factures",lignes:factures.map(f=>({source:f,nom:"Facture",texte:etatLisible(f.etat),suite:"Consultez le résultat du traitement avant d’intervenir."}))},
     {titre:"Notifications",lignes:intentions.map(n=>({source:n,nom:"Notification",texte:etatLisible(n.etat),suite:n.etat==="a_verifier"?"Une vérification est nécessaire avant reprise.":"Préparation en attente ou en cours."}))},
    ].filter(g=>g.lignes.length>0).map(g=><details className={styles.detail} key={g.titre}><summary>{g.titre} — {compte(g.lignes.length)} à suivre</summary>{g.lignes.map((l,i)=><div className={styles.file} key={l.source.id}><strong>{l.nom} · {i+1} — {l.texte}</strong><p>{l.suite}</p><details className={styles.detail}><summary>Détails techniques</summary><dl>{Object.entries(l.source).map(([cle,valeur])=><div key={cle}><dt className="font-medium">{cle}</dt><dd className="break-all">{valeur===null?"Non renseigné":String(valeur)}</dd></div>)}</dl></details></div>)}</details>)}

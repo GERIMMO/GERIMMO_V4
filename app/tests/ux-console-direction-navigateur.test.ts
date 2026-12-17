@@ -22,16 +22,16 @@ describe("Console dirigeant : navigation et suivi compréhensible",()=>{
     expect(await nav.locator("details").count()).toBe(5);
     for(const groupe of GROUPES_SUPERVISION){const d=nav.locator("details").filter({has:p.locator("summary").filter({hasText:groupe.libelle})});if(!await d.evaluate(e=>(e as HTMLDetailsElement).open))await d.locator("summary").click();for(const cle of groupe.cles){const r=RUBRIQUES.find(r=>r.cle===cle)!;expect(await d.locator(`a[href="${r.href}"]`).isVisible()).toBe(true);}}
     expect(await nav.locator('a[href^="/admin"]').count()).toBe(18);
-    if(etat==="normal"){expect(await p.getByText("Aucun courriel bloqué dans les résultats consultés.",{exact:true}).isVisible()).toBe(true);}
+    if(etat==="normal"){expect(await p.getByText("Aucun e-mail bloqué dans les résultats consultés.",{exact:true}).isVisible()).toBe(true);}
     if(etat==="degrade"){
-     expect(await p.getByText("2 courriels bloqués ou à vérifier dans les résultats consultés.",{exact:true}).isVisible()).toBe(true);
-     await p.getByText("Courriels — 2 à suivre",{exact:true}).click();
+     expect(await p.getByText("2 e-mails bloqués ou à vérifier dans les résultats consultés.",{exact:true}).isVisible()).toBe(true);
+     await p.getByText("E-mails — 2 à suivre",{exact:true}).click();
      expect(await p.getByText("Ne pas renvoyer sans preuve du prestataire.",{exact:true}).isVisible()).toBe(true);
      expect(await p.getByText("courriel-fictif-1",{exact:true}).isVisible()).toBe(false);
      const detail=p.locator('#traitements-durables details').filter({has:p.getByText("courriel-fictif-1",{exact:true})}).last();await detail.locator('summary').focus();await p.keyboard.press('Enter');
      expect(await p.getByText("courriel-fictif-1",{exact:true}).isVisible()).toBe(true);expect(await p.getByText("Réponse du prestataire perdue",{exact:true}).isVisible()).toBe(true);
     }
-    if(etat==="erreur"){expect(await p.getByRole("alert").count()).toBe(2);expect(await p.getByText("Aucun courriel bloqué dans les résultats consultés.",{exact:true}).count()).toBe(0);expect(await nav.getByText("À vérifier",{exact:true}).count()).toBeGreaterThan(0);}
+    if(etat==="erreur"){expect(await p.getByRole("alert").count()).toBe(2);expect(await p.getByText("Aucun courriel bloqué dans les résultats consultés.",{exact:true}).count()).toBe(0);expect(await p.getByText("Aucun e-mail bloqué dans les résultats consultés.",{exact:true}).count()).toBe(0);expect(await nav.getByText("À vérifier",{exact:true}).count()).toBeGreaterThan(0);}
     await p.getByRole("button",{name:/À vérifier/}).click();expect(await p.getByRole("heading",{name:"Abonnements",exact:true}).isVisible()).toBe(true);expect(await p.getByRole("heading",{name:"Quittances",exact:true}).count()).toBe(0);
     await p.getByRole("button",{name:/Indisponibles/}).click();expect(await p.getByRole("heading",{name:"Sauvegarde",exact:true}).isVisible()).toBe(true);
     await p.getByRole("searchbox").fill("introuvable");await p.getByRole("button",{name:"Effacer les filtres"}).click();expect(await p.getByRole("heading",{name:"Quittances",exact:true}).isVisible()).toBe(true);

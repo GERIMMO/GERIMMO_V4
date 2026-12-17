@@ -75,7 +75,7 @@ test("« Nouveau chantier et devis » : rubrique « Clients externes », au tél
   await expect(pastilles.getByRole("link", { name: "Agenda", exact: true })).toHaveCount(0);
   await expect(pastilles.getByRole("link", { name: "Facturation", exact: true })).toHaveCount(0);
   // Reprise du lot 60 (R1) : le libellé ne promet plus « toutes mes données » ; il dit ce que le fichier ne contient pas.
-  await expect(pastilles.getByRole("link", { name: "Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)", exact: true })).toBeVisible();
+  await expect(pastilles.getByRole("link", { name: "Exporter mon activité (sans les discussions ni les pièces jointes)", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Exporter toutes mes données/ })).toHaveCount(0);
   await expect(page.locator("h1")).toHaveCount(1);
   expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);

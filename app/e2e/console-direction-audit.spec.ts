@@ -32,7 +32,7 @@ test.describe("Direction", () => {
     await capturer(page, "aujourdhui", info.outputPath("."));
     await ligne.click();
     await expect(page).toHaveURL(/\/admin\/sante#tache-quittances$/);
-    await expect(page.locator("#tache-quittances").getByRole("link", { name: "Vérifier le suivi des courriels" })).toBeVisible();
+    await expect(page.locator("#tache-quittances").getByRole("link", { name: "Vérifier le suivi des e-mails" })).toBeVisible();
     await capturer(page, "sante", info.outputPath("."));
   });
 

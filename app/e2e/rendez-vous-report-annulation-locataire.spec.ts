@@ -143,7 +143,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     await page.goto(`/artisan/missions/${mission}`);
     await expect(page.getByText("Le locataire demande un report", { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("body")).toContainText("Motif : Une contrainte de travail");
-    await expect(page.locator("body")).toContainText("Le rendez-vous actuel reste valable tant que vous n'avez pas répondu");
+    await expect(page.locator("body")).toContainText("Le rendez-vous actuel reste valable tant que vous n’avez pas répondu");
     const dates = page.locator("li").filter({ has: page.getByRole("button", { name: "Je retiens cette date", exact: true }) });
     await expect(dates).toHaveCount(3);
     await tientDansLEcran(page, dates.nth(2));

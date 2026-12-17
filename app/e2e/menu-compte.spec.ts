@@ -25,8 +25,8 @@ const PERSONAS = [
   // « Sécurité du compte » (19/09) : le seul chemin vers son mot de passe et
   // son second facteur. Il manquait à tous les espaces — le locataire et
   // l'artisan n'en avaient AUCUN.
-  { nom: "agent", etat: "agent.json", espace: "agence" as const, attendus: ["Profil de l'agence", "Sécurité du compte", "Mes espaces"] },
-  { nom: "admin", etat: "admin.json", espace: "agence" as const, attendus: ["Profil de l'agence", "Sécurité du compte", "Mes espaces"] },
+  { nom: "agent", etat: "agent.json", espace: "agence" as const, attendus: ["Profil de l’agence", "Sécurité du compte", "Mes espaces"] },
+  { nom: "admin", etat: "admin.json", espace: "agence" as const, attendus: ["Profil de l’agence", "Sécurité du compte", "Mes espaces"] },
   { nom: "propriétaire", etat: "proprietaire.json", espace: "espace" as const, attendus: ["Paramètres", "Abonnement et factures", "Sécurité du compte", "Mes espaces"] },
   { nom: "locataire", etat: "locataire.json", espace: "locataire" as const, attendus: ["Sécurité du compte", "Mes données personnelles", "Mes espaces"] },
 ];

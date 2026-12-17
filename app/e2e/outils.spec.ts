@@ -163,7 +163,7 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   await page.getByLabel("Date d'effet de la révision").fill("2026-08-01");
   await expect(imprimer).toBeEnabled();
   await expect(page.getByTestId("irl-lettre-manque")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /série de l'IRL publiée par l'Insee/ }).first()).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /série de l’IRL publiée par l’Insee/ }).first()).toHaveAttribute(
     "href",
     "https://www.insee.fr/fr/statistiques/serie/001515333"
   );

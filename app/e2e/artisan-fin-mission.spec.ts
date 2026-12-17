@@ -204,7 +204,7 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       const suivi = await avisLocataire.newPage();
       await sansSyntheseAlertes(suivi);
       await suivi.goto(`/locataire/${lot.organization_id}/demandes`);
-      const avis = suivi.locator("#demande-"+incident).getByRole("group",{name:"Votre avis sur l'intervention"});
+      const avis = suivi.locator("#demande-"+incident).getByRole("group",{name:"Votre avis sur l’intervention"});
       await avis.locator("label").filter({hasText:/^5$/}).click();
       await avis.getByLabel(/Un mot sur l.intervention/).fill("L’évier ne fuit plus depuis le remplacement du joint.");
       await suivi.locator("#demande-"+incident).getByRole("button",{name:"Envoyer mon avis"}).click();

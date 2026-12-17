@@ -42,12 +42,12 @@ export function FormulaireAttestation({
       <LegendeChamps />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="att-fichier">Fichier (PDF/JPG/PNG)</Label>
+          <Label htmlFor="att-fichier">Fichier (PDF, JPEG ou PNG) *</Label>
           {/* Champ fichier en français (25/09, D10) */}
           <ChampFichier depotDirect id="att-fichier" name="fichier" accept=".pdf,.jpg,.jpeg,.png" required />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="att-expire">Date d&apos;expiration</Label>
+          <Label htmlFor="att-expire">Date d&apos;expiration *</Label>
           {/* En erreur, la saisie est reposée via etat.valeurs (recette 22/08 —
               le fichier, lui, est à re-choisir). */}
           <Input

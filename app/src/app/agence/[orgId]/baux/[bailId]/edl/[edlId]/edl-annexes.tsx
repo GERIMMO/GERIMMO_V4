@@ -207,7 +207,7 @@ export function EdlAnnexes({
               className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto"
             >
               <option value="" disabled>
-                Type…
+                Choisir le type
               </option>
               {TYPES_COMPTEUR.map((t) => (
                 <option key={t} value={t}>
@@ -290,7 +290,7 @@ export function EdlAnnexes({
               className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto"
             >
               <option value="" disabled>
-                Type de clé…
+                Choisir le type de clé
               </option>
               {TYPES_CLE.map((t) => (
                 <option key={t} value={t}>

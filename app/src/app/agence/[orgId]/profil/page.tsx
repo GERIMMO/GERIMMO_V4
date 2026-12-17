@@ -274,7 +274,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
       )}
 
       <details className="loc-carte" open={!estProprietaire || undefined}>
-        <summary className="min-h-11 cursor-pointer content-center font-semibold">Signature préenregistrée — facultatif</summary>
+        <summary className="min-h-11 cursor-pointer content-center font-semibold">Signature préenregistrée (facultatif)</summary>
         <div className="mt-4">
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Signature préenregistrée</h2>

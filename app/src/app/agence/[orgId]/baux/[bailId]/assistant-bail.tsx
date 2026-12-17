@@ -143,7 +143,7 @@ export function AssistantBail({ orgId, bailId, contenus, formulaire, controleIni
     <div><div className={`assistant-carte ${styles.cadre}`}>
       <header className={styles.entete}>
         <span className={styles.icone}><IconeEtape size={23} aria-hidden="true" /></span>
-        <div><span className={styles.surtitre}>Étape {String(etape+1).padStart(2,"0")} / {etapes.length}</span>
+        <div>{/* Le numéro d’étape ne se lit qu’une fois : « Étape 1 sur N », dans la navigation (lot D du visuel, 17/12). */}
           <h2 id="assistant-bail-titre" tabIndex={-1}>{etapes[etape].titre}</h2>
           <p>{etapes[etape].detail}.</p>
         </div>

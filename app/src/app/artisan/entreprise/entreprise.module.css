@@ -73,9 +73,7 @@
 .apercuLogo { display: grid; place-items: center; flex: 0 0 70px; min-height: 70px; padding: 8px; border: 1px solid var(--filet); border-radius: var(--rayon-champ); background: var(--carte); color: var(--texte-secondaire); }
 .apercuLogo img { width: 100%; max-height: 70px; object-fit: contain; }
 .choixLogo { flex: 1; min-width: 0; }
-.choixLogo > span { display: block; font-size: 14px; font-weight: 600; color: var(--encre); }
-.choixLogo input { width: 100%; max-width: 100%; font-size: 13px; margin: 8px 0; padding: 5px; }
-.choixLogo input::file-selector-button { min-height: 36px; background: var(--filet-leger); padding: 6px 10px; border: 1px solid var(--filet); border-radius: 6px; color: var(--encre); margin-right: 8px; cursor: pointer; }
+.libelleLogo { display: block; font-size: 14px; font-weight: 600; color: var(--encre); }
 .choixLogo small { display: block; color: var(--texte-secondaire); font-size: 12px; line-height: 1.6; }
 .facultatif { color: var(--texte-secondaire); font-size: 12px; font-weight: 400; margin-left: 5px; }
 @media(max-width:1100px) { .identite { flex-wrap: wrap; } .boutonDevis { margin-left: 96px; } .raccourci { flex-wrap: wrap; } .raccourci > svg { display: none; } }
@@ -94,7 +92,6 @@
   .metiers { grid-template-columns: minmax(0, 1fr); }
   .logoDevis { align-items: flex-start; padding: 12px; flex-direction: column; }
   .choixLogo { width: 100%; }
-  .choixLogo input::file-selector-button { min-height: var(--cible-tactile); }
   .actions { align-items: stretch; }
   .page .actions button { min-height: 48px; flex: 1; font-size: 14px; }
   .page .visibiliteBouton { min-height: 48px; font-size: 14px; }

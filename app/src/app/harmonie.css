@@ -55,10 +55,9 @@
 .chiffres-finances dt { color: var(--rubrique-encre); }
 .chiffres-finances dd { overflow-wrap: anywhere; }
 .gerimmo-prestige .recherche-personnes { padding: 12px 14px; border: 1px solid var(--ton-violet-filet); background: var(--ton-violet-fin); border-radius: 12px; }
-.gerimmo-prestige .formulaire-reperes label:has(~ :is(input,select,textarea):required:invalid)::after,
-.gerimmo-prestige .formulaire-reperes label:has(+ span input[type="file"]:required:invalid)::after { content: ""; display: inline-block; flex-shrink: 0; width: 8px; height: 8px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: var(--destructive); }
+/* Lot D du visuel (17/12) : la pastille rouge des champs obligatoires est retirée ; la seule marque est l’astérisque
+   du libellé, expliqué par LegendeChamps. La pastille rouge reste celle du bail (information manquante au contrat). */
 .legende-champs { font-size: 12px; color: var(--texte-secondaire); line-height: 1.55; }
-.legende-champs > span { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--destructive); }
 .gerimmo-prestige .message-formulaire { padding: 12px 14px; border-radius: 8px; font-size: 13px; line-height: 1.55; }
 .gerimmo-prestige .message-formulaire[role="alert"] { border: 1px solid color-mix(in srgb, var(--destructive) 30%, white); background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
 .gerimmo-prestige .message-formulaire[data-succes] { border: 1px solid var(--ton-vert-filet); background: var(--ton-vert-fin); color: var(--ton-vert-encre); }

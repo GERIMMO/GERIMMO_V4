@@ -133,7 +133,7 @@ export function ChampsBail({
           className={classeSelect}
         >
           <option value="" disabled>
-            — Choisir —
+            Choisir
           </option>
           {personnes.map((p) => (
             <option key={p.id} value={p.id}>
@@ -334,14 +334,14 @@ export function ChampsBail({
         </p>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`${prefixe}-irl`}>Trimestre IRL — Obligatoire si révision annuelle</Label>
+        <Label htmlFor={`${prefixe}-irl`}>Trimestre IRL (obligatoire si révision annuelle)</Label>
         <select
           id={`${prefixe}-irl`}
           name="irl_trimestre"
           defaultValue={valeurs?.irl_trimestre ?? defauts.irl_trimestre ?? ""}
           className={classeSelect}
         >
-          <option value="">—</option>
+          <option value="">Choisir</option>
           {["T1", "T2", "T3", "T4"].map((t) => (
             <option key={t} value={t}>
               {t}
@@ -360,7 +360,7 @@ export function ChampsBail({
           defaultChecked={valeurs ? valeurs.revision_irl === "on" : defauts.revision_irl ?? true}
           className="size-4"
         />
-        <Label htmlFor={`${prefixe}-revision`}>Révision annuelle du loyer (IRL) — Facultatif</Label>
+        <Label htmlFor={`${prefixe}-revision`}>Révision annuelle du loyer (IRL) (facultatif)</Label>
       </div>
       <p className="text-xs text-muted-foreground sm:col-span-2">
         * Mentions indispensables au contrat et à ses calculs. Saisissez 0

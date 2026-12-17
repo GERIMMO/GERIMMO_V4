@@ -151,8 +151,8 @@ for (const largeur of [390, 1440]) test(`incident : décider puis consulter l’
     if (!["localhost", "127.0.0.1"].includes(new URL(page.url()).hostname)) throw new Error("Site fictif local requis.");
     await page.goto(`${base}/incidents/nouveau`);
     await page.getByLabel("Logement concerné").selectOption({index: 1});
-    await page.getByLabel("Catégorie", {exact:true}).selectOption("plomberie_canalisation");
-    await page.getByLabel("Description", {exact:true}).fill("Essai fictif — une fuite est visible sous l’évier.");
+    await page.getByLabel("Catégorie *", {exact:true}).selectOption("plomberie_canalisation");
+    await page.getByLabel("Description *", {exact:true}).fill("Essai fictif — une fuite est visible sous l’évier.");
     await page.getByRole("button", {name:"Déclarer l'incident"}).click();
     await expect(page).not.toHaveURL(/incidents\/nouveau/);
     await page.goto(`${base}/incidents`);

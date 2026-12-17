@@ -81,8 +81,8 @@ test("sur téléphone, un nouvel inscrit dont l'essai est échu garde son espace
       }
       // L'essai échu n'arrête rien : le premier logement s'ajoute directement, sans réouverture.
       await page.goto(espace + "/parc/nouveau");
-      for (const [nom, valeur] of [["Nom du bien", "Premier logement fictif"], ["Adresse", "9 rue du Test"], ["Code postal", "69003"], ["Ville", "Lyon"], ["Année de construction", "1998"], ["Parties communes", "Hall"], ["Accès internet", "Fibre"]]) {
-        await page.getByLabel(nom, { exact: ["Nom du bien", "Adresse"].includes(nom) }).fill(valeur);
+      for (const [nom, valeur] of [["Nom du bien *", "Premier logement fictif"], ["Adresse *", "9 rue du Test"], ["Code postal", "69003"], ["Ville", "Lyon"], ["Année de construction", "1998"], ["Parties communes", "Hall"], ["Accès internet", "Fibre"]]) {
+        await page.getByLabel(nom, { exact: ["Nom du bien *", "Adresse *"].includes(nom) }).fill(valeur);
       }
       await page.getByRole("button", { name: "Suivant", exact: true }).click();
       await page.getByLabel(/Surface.*m²/).fill("42");

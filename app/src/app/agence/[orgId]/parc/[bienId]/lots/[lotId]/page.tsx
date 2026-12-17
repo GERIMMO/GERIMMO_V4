@@ -602,7 +602,7 @@ export default async function PageLot(
                 bauxEnCours.length > 0 || (baux ?? []).some(b => b.etat === "brouillon") ? <>
                 {bauxEnCours.length === 1 && <Link className="btn-or" href={`${base}/baux/${bauxEnCours[0].id}`}>Ouvrir le bail<ArrowRight size={15} aria-hidden="true" /></Link>}
                 <details className="rounded-xl border border-border p-3">
-                  <summary className="cursor-pointer text-sm font-medium">Préparer un autre contrat — facultatif</summary><div className="mt-3">
+                  <summary className="cursor-pointer text-sm font-medium">Préparer un autre contrat (facultatif)</summary><div className="mt-3">
                 <FormulaireBailLot
                   parcours={parcours === "1"}
                   orgId={orgId}
@@ -781,7 +781,7 @@ export default async function PageLot(
         <ul className={styles.chambresDisponibles}>{chambresSansBail.map(chambre => <li key={chambre.id}><strong>{chambre.nom}</strong><span>{chambre.surface_m2 == null ? "Surface à préciser" : formaterSurface(chambre.surface_m2)}</span></li>)}</ul>
       </section>}
       {!bauxEnCours.length && !bauxBrouillons.length && <div className={styles.videCarte}><p>Aucun bail en cours.</p></div>}
-      {creationSecondaire && <details className={`${styles.panneau} ${styles.nouvelleLocation}`}><summary>Préparer un autre contrat — facultatif<ChevronDown size={16} aria-hidden="true" /></summary><div id="nouveau-contrat"><FormulaireBailLot orgId={orgId} bienId={bienId} lotId={lotId} personnes={personnesLocataires} chambres={chambres ?? []} /></div></details>}
+      {creationSecondaire && <details className={`${styles.panneau} ${styles.nouvelleLocation}`}><summary>Préparer un autre contrat (facultatif)<ChevronDown size={16} aria-hidden="true" /></summary><div id="nouveau-contrat"><FormulaireBailLot orgId={orgId} bienId={bienId} lotId={lotId} personnes={personnesLocataires} chambres={chambres ?? []} /></div></details>}
       {anciensBaux.length > 0 && <details className={`${styles.panneau} ${styles.anciensContrats}`}><summary>Anciens contrats · {anciensBaux.length}<ChevronDown size={16} aria-hidden="true" /></summary><ul className={styles.contratsTravail}>{anciensBaux.map(ligneBail)}</ul></details>}
     </>}
 
@@ -816,7 +816,7 @@ export default async function PageLot(
           <details open={detentionsActives.length === 0} className="rounded-xl border border-border bg-card p-4"><summary className="cursor-pointer py-1 text-sm font-semibold">+ {detentionsActives.length ? "Ajouter un propriétaire (indivision)" : "Ajouter le propriétaire"}</summary><div className="mt-3"><FormulaireDetention orgId={orgId} bienId={bienId} lotId={lotId} personnes={personnes ?? []} proprietairesIds={[...new Set((proprietaires ?? []).map(d => d.person_id))]} premierProprietaire={detentionsActives.length === 0} estProprietaire={estProprietaire} /></div></details>
         </>}
       </section> : rubriqueDetention}</div>,
-      <div key="equipements" className="space-y-5">{rubriquePieces}{rubriqueEquipements}<FormulaireEquipementCatalogue orgId={orgId} /><SectionLot id="chambres" titre="Chambres en colocation individuelle — Facultatif" resume="À préparer uniquement si chaque chambre aura son propre bail">
+      <div key="equipements" className="space-y-5">{rubriquePieces}{rubriqueEquipements}<FormulaireEquipementCatalogue orgId={orgId} /><SectionLot id="chambres" titre="Chambres en colocation individuelle (facultatif)" resume="À préparer uniquement si chaque chambre aura son propre bail">
         {erreurChambres ? <p role="alert">Les chambres n’ont pas pu être chargées.</p> : <ChambresLogement orgId={orgId} bienId={bienId} lotId={lotId} chambres={chambres ?? []} plafond={lot.colocation_loyer_reference} mode="chambres" />}
       </SectionLot></div>,
       <div key="diagnostics" className="space-y-5">{rubriqueDiagnostics}{rubriqueDiagnosticsImmeuble}</div>,

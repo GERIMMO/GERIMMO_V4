@@ -92,7 +92,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await p.waitForLoadState("networkidle");
     await expect(p.getByRole("heading", { name: "Mes artisans" })).toBeVisible();
     await p.getByLabel(/Adresse e-mail de l’artisan/).fill(email);
-    await p.locator("summary").filter({hasText:"Nom et métier — facultatif"}).click();
+    await p.locator("summary").filter({hasText:"Nom et métier (facultatif)"}).click();
     await p.getByLabel("Nom dans votre carnet").fill("M. Invité");
     await p.getByLabel("Métier", {exact:true}).selectOption("plomberie");
     await p.getByRole("button", { name: "Envoyer l’invitation", exact: true }).click();

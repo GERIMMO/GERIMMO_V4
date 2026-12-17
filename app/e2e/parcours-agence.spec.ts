@@ -25,22 +25,22 @@ test("créer un bien depuis le téléphone : formulaire → fiche du parc", asyn
   const nom = `Bien E2E mobile ${Date.now() % 1e6}`;
 
   await page.goto(`/agence/${orgId}/parc/nouveau`);
-  await page.getByLabel("Nom du bien", { exact: true }).fill(nom);
-  await page.getByLabel("Adresse", { exact: true }).fill("12 rue du Téléphone");
+  await page.getByLabel("Nom du bien *", { exact: true }).fill(nom);
+  await page.getByLabel("Adresse *", { exact: true }).fill("12 rue du Téléphone");
   await page.getByLabel("Code postal").fill("69001");
   await page.getByLabel("Ville").fill("Lyon");
   await page.getByLabel(/Année de construction/).fill("2005");
   await page.getByLabel(/Parties communes/).fill("Hall et cour intérieure");
   await page.getByLabel(/Accès internet, téléphone, TV/).fill("Fibre optique et TNT");
   await page.getByRole("button", { name: "Suivant", exact: true }).click();
-  await expect(page.getByLabel("Nom du lot", { exact: true })).toHaveValue(nom);
+  await expect(page.getByLabel("Nom du lot *", { exact: true })).toHaveValue(nom);
   const etapeLot = page.getByRole("button", { name: "Étape 02 Le lot 2 à compléter", exact: true });
   await expect(etapeLot).toBeVisible();
   await expect(etapeLot).toHaveAttribute("aria-current", "step");
-  await page.getByLabel("Nom du lot", { exact: true }).fill(`${nom} — appartement`);
+  await page.getByLabel("Nom du lot *", { exact: true }).fill(`${nom} — appartement`);
   await page.getByRole("button", { name: "Précédent", exact: true }).click();
   await page.getByRole("button", { name: "Suivant", exact: true }).click();
-  await expect(page.getByLabel("Nom du lot", { exact: true })).toHaveValue(`${nom} — appartement`);
+  await expect(page.getByLabel("Nom du lot *", { exact: true })).toHaveValue(`${nom} — appartement`);
   await page.getByLabel(/Surface.*m²/).fill("51");
   await page.getByLabel("Nombre de pièces").fill("3");
   await page.getByRole("button", { name: "Créer le lot et continuer", exact: true }).click();
@@ -53,8 +53,8 @@ test("créer, ouvrir, fermer puis traiter une alerte au doigt", async ({ page })
   const orgId = await entrerDansEspace(page, "agence");
   await page.goto(`/agence/${orgId}/alertes`);
   const titre = `E2E alerte à vérifier ${Date.now()}`;
-  await page.getByRole("textbox", { name: "Titre", exact: true }).fill(titre);
-  await page.getByRole("combobox", { name: "Confier à", exact: true }).selectOption({ label: "Toute l’agence" });
+  await page.getByRole("textbox", { name: "Titre *", exact: true }).fill(titre);
+  await page.getByRole("combobox", { name: "Confier à *", exact: true }).selectOption({ label: "Toute l’agence" });
   await page.getByRole("button", { name: "Créer l'alerte", exact: true }).click();
   const rang = page.locator('.rang-alerte').filter({ hasText: titre });
   const traiter = rang.getByRole("button", { name: "Traiter", exact: true });

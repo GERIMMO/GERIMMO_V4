@@ -300,9 +300,9 @@ export async function seDeconnecterParLeMenu(page: Page) {
 /** Créer un bien et son lot unique par le formulaire du parc. `espace` : l'adresse de l'espace (espaceDe). Rend son nom. */
 export async function creerBien(page: Page, espace: string, nom: string) {
   await page.goto(`${espace}/parc/nouveau`);
-  await expect(page.getByLabel("Nom du bien", { exact: true })).toBeVisible();
-  await saisir(page.getByLabel("Nom du bien", { exact: true }), nom);
-  await saisir(page.getByLabel("Adresse", { exact: true }), "12 rue de la Recette");
+  await expect(page.getByLabel(/^Nom du bien( \*)?$/)).toBeVisible();
+  await saisir(page.getByLabel(/^Nom du bien( \*)?$/), nom);
+  await saisir(page.getByLabel(/^Adresse( \*)?$/), "12 rue de la Recette");
   await saisir(page.getByLabel("Code postal"), "69001");
   await saisir(page.getByLabel("Ville"), "Lyon");
   await saisir(page.getByLabel(/Année de construction/), "2005");

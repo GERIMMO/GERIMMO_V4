@@ -129,7 +129,7 @@ export function FormulaireConsultation({
             className={classeSelect}
           >
             <option value="" disabled>
-              Choisissez…
+              Choisir
             </option>
             {Object.entries(METIERS_ARTISAN).map(([valeur, libelle]) => (
               <option key={valeur} value={valeur}>
@@ -153,7 +153,7 @@ export function FormulaireConsultation({
             className={classeSelect}
           >
             <option value="" disabled>
-              Choisissez…
+              Choisir
             </option>
             {Object.entries(NATURES_TRAVAUX).map(([valeur, libelle]) => (
               <option key={valeur} value={valeur}>

@@ -151,12 +151,12 @@ export function FormulaireIdentite({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`ident-tel-${personId}`}>Téléphone — Facultatif</Label>
+          <Label htmlFor={`ident-tel-${personId}`}>Téléphone (facultatif)</Label>
           <Input id={`ident-tel-${personId}`} name="telephone" type="tel" autoComplete="tel" maxLength={40} defaultValue={etat.valeurs?.telephone ?? telephone ?? ""} />
         </div>
         <div className="space-y-1.5">
           {/* Décision du 20/11/2026 : facultative tant qu'elle n'a jamais été renseignée ; une fois enregistrée, elle ne s'efface pas. */}
-          <Label htmlFor={`ident-naissance-${personId}`}>Date de naissance{prenom ? (dateNaissance ? " *" : " — Facultatif") : ""}</Label>
+          <Label htmlFor={`ident-naissance-${personId}`}>Date de naissance{prenom ? (dateNaissance ? " *" : " (facultatif)") : ""}</Label>
           <Input
             id={`ident-naissance-${personId}`}
             name="date_naissance"
@@ -166,7 +166,7 @@ export function FormulaireIdentite({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`ident-commune-naissance-${personId}`}>Commune de naissance{prenom ? (communeNaissance ? " *" : " — Facultatif") : ""}</Label>
+          <Label htmlFor={`ident-commune-naissance-${personId}`}>Commune de naissance{prenom ? (communeNaissance ? " *" : " (facultatif)") : ""}</Label>
           <Input
             id={`ident-commune-naissance-${personId}`}
             name="commune_naissance"

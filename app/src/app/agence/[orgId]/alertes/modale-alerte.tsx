@@ -181,7 +181,7 @@ export function ModaleAlerte({
             className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
           >
             <option value="" disabled>
-              — Choisir —
+              Choisir
             </option>
             {/* Seul le responsable peut assigner à tout le monde */}
             {estResponsable && !alerte.assigned_all && (

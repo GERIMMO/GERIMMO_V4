@@ -23,7 +23,7 @@ export function IdentiteEditeur({ valeurs, revision }: { valeurs: Record<string,
     {GROUPES.map((g, i) => <ConsoleSection key={g.titre} titre={g.titre} description={g.description} ouverte={i === 0} ton={i === 1 ? "ambre" : i === 2 ? "violet" : "bleu"} icone={i === 2 ? "sante" : "documents"}>
       <div className="grid gap-4 sm:grid-cols-2">{g.champs.map(k => <label key={k} className="min-w-0 text-sm">{CHAMPS_EDITEUR[k]}{k === "typeVendeur"
         // Seconde reprise du 24/11/2026 (T4R-03) : un choix dans une liste, pas une devinette sur un champ libre.
-        ? <select className="champ mt-1 w-full" name={k} defaultValue={valeurs[k] ?? ""}><option value="">— À choisir —</option>{CHOIX_TYPE_VENDEUR.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        ? <select className="champ mt-1 w-full" name={k} defaultValue={valeurs[k] ?? ""}><option value="">Choisir</option>{CHOIX_TYPE_VENDEUR.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         : CHAMPS_MULTILIGNES.has(k)
         ? <textarea className="champ mt-1 w-full" name={k} defaultValue={valeurs[k] ?? ""} maxLength={1000} rows={3}/>
         : <input className="champ mt-1 w-full" name={k} defaultValue={valeurs[k] ?? ""} maxLength={1000} type={k === "email" ? "email" : k === "mediateurSite" ? "url" : "text"}/>}

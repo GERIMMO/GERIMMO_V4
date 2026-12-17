@@ -23,10 +23,10 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     await page.setViewportSize({ width: largeur, height: 1000 });
     await page.goto('/connexion'); await page.locator('#email').fill(email); await page.locator('#mot-de-passe').fill(motDePasse); await page.getByRole('button', { name: 'Se connecter', exact: true }).click(); await page.waitForURL(/\/(espaces|espace|agence)(\/|$)/);
     await page.goto(`/espace/${org}/parc/nouveau`);
-    await expect(page.getByLabel('Nom du bien', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Nom du bien *', { exact: true })).toBeVisible();
     cle = await page.locator('[name="creation_id"]').inputValue(); expect(cle).toMatch(/^[0-9a-f-]{36}$/);
-    await page.getByLabel('Nom du bien', { exact: true }).fill(nom);
-    await page.getByLabel('Adresse', { exact: true }).fill('9 rue TEST Reprise');
+    await page.getByLabel('Nom du bien *', { exact: true }).fill(nom);
+    await page.getByLabel('Adresse *', { exact: true }).fill('9 rue TEST Reprise');
     await page.getByLabel('Code postal').fill('75001'); await page.getByLabel('Ville').fill('Paris');
     await page.getByLabel(/Année de construction/).fill('1998');
     await page.getByLabel(/Parties communes/).fill('Hall TEST conservé');
@@ -66,7 +66,7 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     // Une modification après une réponse perdue ne remplace pas silencieusement
     // le dossier déjà enregistré, et reste visible dans le formulaire.
     await page.getByRole('button', { name: 'Précédent', exact: true }).click();
-    await page.getByLabel('Nom du bien', { exact: true }).fill(nom + ' modifié');
+    await page.getByLabel('Nom du bien *', { exact: true }).fill(nom + ' modifié');
     await page.getByRole('button', { name: 'Suivant', exact: true }).click();
     await envoyer.click(); await expect(page.locator('form.saisie-bien').getByRole('alert')).toContainText('Vos nouvelles saisies restent');
     await expect(page).toHaveURL(new RegExp(`/espace/${org}/parc/nouveau$`));
@@ -75,12 +75,12 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     expect((await db.query('select id,nom from biens where organization_id=$1 and creation_cle=$2', [org, cle])).rows).toEqual(avant);
     await page.screenshot({ path: info.outputPath('saisie-modifiee-explication.png'), fullPage: true });
     // Reprise exacte : une seule fiche, puis navigation nominale vers son lot.
-    await page.getByRole('button', { name: 'Précédent', exact: true }).click(); await page.getByLabel('Nom du bien', { exact: true }).fill(nom); await page.getByRole('button', { name: 'Suivant', exact: true }).click(); await envoyer.click();
+    await page.getByRole('button', { name: 'Précédent', exact: true }).click(); await page.getByLabel('Nom du bien *', { exact: true }).fill(nom); await page.getByRole('button', { name: 'Suivant', exact: true }).click(); await envoyer.click();
     await expect(page).toHaveURL(new RegExp(`/parc/${bien}/lots/`));
     const obtenu = (await db.query('select b.nom,b.parties_communes,b.acces_tic,l.surface_m2,l.pieces,(select count(*)::int from detentions where lot_id=l.id) detentions from biens b join lots l on l.bien_id=b.id where b.id=$1', [bien])).rows;
     expect(obtenu).toEqual([{ nom, parties_communes: 'Hall TEST conservé', acces_tic: 'Fibre TEST conservée', surface_m2: '42.25', pieces: 2, detentions: 1 }]);
     await page.goto(`/espace/${org}/parc/nouveau`);
-    await expect(page.getByLabel('Nom du bien',{exact:true})).toHaveValue('');
+    await expect(page.getByLabel('Nom du bien *',{exact:true})).toHaveValue('');
     await expect(page.getByRole('heading',{name:'Reprendre votre lot'})).toHaveCount(0);
     preuve.rechargementAvantEtApresEnvoi = true;
     preuve.brouillonEffaceApresConfirmation = true;

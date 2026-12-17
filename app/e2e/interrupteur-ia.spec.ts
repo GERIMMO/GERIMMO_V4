@@ -93,7 +93,7 @@ test("interrupteur IA : coupée par le superviseur, chaque espace garde son équ
     await expect(admin.getByText("L’IA est désactivée dans les paramètres", { exact: false })).toBeVisible();
     await expect(admin.getByRole("button", { name: "Créer le brouillon avec Thira", exact: true })).toHaveCount(0);
     const titre = `TEST brouillon vierge ${demande.slice(0, 8)}`;
-    await admin.getByLabel("Titre de l’article", { exact: true }).fill(titre);
+    await admin.getByLabel("Titre de l’article *", { exact: true }).fill(titre);
     await admin.getByRole("button", { name: "Créer un brouillon vierge", exact: true }).click();
     await admin.waitForURL(/\/admin\/publications\/[0-9a-f-]{36}$/);
     await expect(admin.locator("#titre")).toHaveValue(titre);

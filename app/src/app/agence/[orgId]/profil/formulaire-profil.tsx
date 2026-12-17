@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChampFichier } from "@/components/champ-fichier";
 import { MARQUE } from "@/lib/marque";
+import { LegendeChamps } from "@/components/titre-ecran";
 
 type Organisation = {
   name: string;
@@ -177,13 +178,13 @@ function Formulaire({
     // Seule une saisie dans un champ du profil le marque modifié ; changer d'étape (sélecteur sans nom) ne compte pas.
     <form data-saisie-confirmee onSubmit={soumettre} onInput={(e) => { if (estChampDeDonnees(e.target)) setModifie(true); }} className="space-y-4" aria-busy={enCours}>
       <fieldset disabled={enCours} className="min-w-0">
-      <EtapesSaisie activer={estProprietaire} afficherNumeroEtape={!estProprietaire} titre="Mon profil" etapes={[
+      <EtapesSaisie activer={estProprietaire} titre="Mon profil" etapes={[
         {titre:"Identité", detail:"Ces informations sont nécessaires pour préparer vos documents."},
         {titre:"Paiement", detail:"Vos coordonnées pour recevoir les loyers."},
         {titre:"Préférences", detail:"Choisissez les e-mails à envoyer automatiquement."},
       ]} conclusion={<div className="flex min-w-0 flex-wrap items-center justify-end gap-3">{retourEnregistrement}<BoutonEnvoi enCours={enCours} disabled={enregistre} enCoursTexte="Enregistrement…">{enregistre ? "Profil enregistré" : "Enregistrer mon profil"}</BoutonEnvoi></div>} contenus={[
       <div key="identite" className="space-y-4">
-      <p className="text-sm text-muted-foreground">* champ obligatoire</p>
+      <LegendeChamps />
       <div className="space-y-2">
         <Label htmlFor="pr-nom">{estProprietaire ? "Nom de votre espace *" : "Nom de l'agence *"}</Label>
         <Input id="pr-nom" name="name" required defaultValue={valeur("name")} />
@@ -335,9 +336,9 @@ function Formulaire({
         <SousSection titre={`Votre marque sur ${MARQUE.nom}`}>
           <p className="text-sm text-muted-foreground">Ces réglages habillent l’espace agence et le portail locataire avec votre identité.</p>
           <div className="space-y-2">
-            <Label htmlFor="pr-nom-portail">Nom affiché</Label>
+            <Label htmlFor="pr-nom-portail">Nom affiché (facultatif)</Label>
             <Input id="pr-nom-portail" name="nom_portail" defaultValue={valeur("nom_portail")} maxLength={100} />
-            <p className="text-sm text-muted-foreground">Facultatif. Laissé vide, « {organisation.name} » est affiché.</p>
+            <p className="text-sm text-muted-foreground">Laissé vide, « {organisation.name} » est affiché.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="pr-logo">Votre logo</Label>
@@ -356,8 +357,8 @@ function Formulaire({
             <div className="space-y-2"><Label htmlFor="pr-couleur-2">Couleur foncée</Label><Input id="pr-couleur-2" name="couleur_secondaire" type="color" defaultValue={valeur("couleur_secondaire") || COULEUR_FONCEE} className="h-12" /></div>
           </div>
           <p className="text-sm text-muted-foreground">Les couleurs trop claires sont légèrement foncées à l’affichage pour conserver des textes lisibles.</p>
-          <div className="space-y-2"><Label htmlFor="pr-domaine">Adresse personnalisée</Label><Input id="pr-domaine" name="domaine_personnalise" defaultValue={valeur("domaine_personnalise")} placeholder="ex. espace.votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.domaine_personnalise_verifie_le ? "Adresse vérifiée. Toute modification demandera une nouvelle vérification." : organisation.domaine_personnalise ? `Enregistrée, à connecter : votre espace reste accessible à l’adresse habituelle de ${MARQUE.nom}.` : "Facultatif. Votre adresse sera vérifiée avant sa mise en service."}</p></div>
-          <div className="space-y-2"><Label htmlFor="pr-expediteur">Adresse d’envoi des emails</Label><Input id="pr-expediteur" name="email_expediteur" type="email" defaultValue={valeur("email_expediteur")} placeholder="ex. gestion@votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.email_expediteur_verifie_le ? "Expéditeur vérifié et utilisable. Toute modification demandera une nouvelle vérification." : organisation.email_expediteur ? `Enregistrée, à vérifier : les messages partent encore de ${MARQUE.nom} avec votre identité et votre adresse de réponse.` : "Facultatif. Les messages portent déjà votre nom ; l’adresse d’envoi personnalisée nécessite une vérification."}</p></div>
+          <div className="space-y-2"><Label htmlFor="pr-domaine">Adresse personnalisée (facultatif)</Label><Input id="pr-domaine" name="domaine_personnalise" defaultValue={valeur("domaine_personnalise")} placeholder="ex. espace.votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.domaine_personnalise_verifie_le ? "Adresse vérifiée. Toute modification demandera une nouvelle vérification." : organisation.domaine_personnalise ? `Enregistrée, à connecter : votre espace reste accessible à l’adresse habituelle de ${MARQUE.nom}.` : "Votre adresse sera vérifiée avant sa mise en service."}</p></div>
+          <div className="space-y-2"><Label htmlFor="pr-expediteur">Adresse d’envoi des emails (facultatif)</Label><Input id="pr-expediteur" name="email_expediteur" type="email" defaultValue={valeur("email_expediteur")} placeholder="ex. gestion@votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.email_expediteur_verifie_le ? "Expéditeur vérifié et utilisable. Toute modification demandera une nouvelle vérification." : organisation.email_expediteur ? `Enregistrée, à vérifier : les messages partent encore de ${MARQUE.nom} avec votre identité et votre adresse de réponse.` : "Les messages portent déjà votre nom ; l’adresse d’envoi personnalisée nécessite une vérification."}</p></div>
         </SousSection>
       )}
       </div>,

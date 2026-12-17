@@ -32,12 +32,14 @@ export function ChampFichier({
   multiple = false,
   depotDirect = false,
   required = false,
+  disabled = false,
   libelle,
   vide = "Aucun fichier choisi",
   className = "",
   onChange,
   ref,
   "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
 }: {
   /** Requis : c'est lui qui relie le bouton (label) au champ natif. */
   id: string;
@@ -47,6 +49,8 @@ export function ChampFichier({
   /** Seulement pour les actions qui résolvent le transit privé. */
   depotDirect?: boolean;
   required?: boolean;
+  /** Le champ grisé pendant un envoi ou une lecture en cours. */
+  disabled?: boolean;
   /** Le mot du bouton ; par défaut selon `multiple`. */
   libelle?: string;
   /** Ce qui se lit tant que rien n'est choisi. */
@@ -55,6 +59,8 @@ export function ChampFichier({
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
   ref?: Ref<HTMLInputElement>;
   "aria-label"?: string;
+  /** Une aide affichée à côté du champ (son `id`), lue avec lui. */
+  "aria-describedby"?: string;
 }) {
   const [noms, setNoms] = useState<string[]>([]);
   const [transfert, setTransfert] = useState<string | null>(null);
@@ -117,9 +123,10 @@ export function ChampFichier({
         accept={accept}
         multiple={multiple}
         required={required}
+        disabled={disabled}
         aria-label={ariaLabel}
         aria-invalid={erreur ? true : undefined}
-        aria-describedby={erreur ? `${id}-volume` : undefined}
+        aria-describedby={[ariaDescribedBy, erreur ? `${id}-volume` : null].filter(Boolean).join(" ") || undefined}
         className="sr-only"
         onChange={(e) => {
           // Les noms se lisent AVANT tout traitement (compression) : la liste

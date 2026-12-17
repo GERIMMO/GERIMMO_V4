@@ -1,7 +1,7 @@
 // L'étage d'un lot tel qu'il s'imprime (documents) et s'affiche (écrans). Module sans dépendance : les composants clients
 // l'importent comme les modèles de documents (communs.ts le réexporte).
 //
-// Le champ est libre (« Étage — Facultatif ») : on y lit « 3 », « 1er, porte droite », « 2e étage, porte gauche », « RDC »,
+// Le champ est libre (« Étage (facultatif) ») : on y lit « 3 », « 1er, porte droite », « 2e étage, porte gauche », « RDC »,
 // « Rez-de-jardin », « sous-sol »… Le mot « étage » ne complète qu'un numéro : après un ordinal (« 1er » → « 1er étage »),
 // devant un nombre seul (« 3 » → « étage 3 »). Une saisie qui le dit déjà, ou un niveau nommé (RDC, rez-de-jardin, sous-sol,
 // combles…), s'imprime telle quelle. Phase 3 : « étage 2e étage » (C09, C26, C63, C84), « étage sous-sol » (reprise du lot 35).

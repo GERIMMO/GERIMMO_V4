@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { MENTION_LANCEMENT } from "@/lib/lancement";
 import { CASE_CONDITIONS_CLIENTS } from "@/lib/conditions-acceptation";
 import { estBailleurSociete } from "@/lib/qualite-bailleur";
+import { LegendeChamps } from "@/components/titre-ecran";
 
 /**
  * « Que voulez-vous faire ? » — l'écran d'un compte connecté sans aucun espace.
@@ -69,13 +70,14 @@ export function ChoixEspace({
         </button>
         {ouvert && (
           <form data-saisie-libre action={action} className="space-y-3 border-t border-[var(--filet)] pt-3">
+            <LegendeChamps />
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="ouv-prenom">Prénom{societe ? " (obligatoire)" : ""}</Label>
+                <Label htmlFor="ouv-prenom">Prénom{societe ? " *" : ""}</Label>
                 <Input id="ouv-prenom" name="prenom" required={societe} maxLength={100} autoComplete="given-name" defaultValue={v.prenom ?? prenomInitial} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="ouv-nom">Nom</Label>
+                <Label htmlFor="ouv-nom">Nom *</Label>
                 <Input id="ouv-nom" name="nom" required maxLength={100} autoComplete="family-name" defaultValue={v.nom ?? nomInitial} />
               </div>
             </div>
@@ -98,7 +100,7 @@ export function ChoixEspace({
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ouv-societe">Nom de la société{societe ? " (obligatoire)" : " (si concerné)"}</Label>
+              <Label htmlFor="ouv-societe">Nom de la société{societe ? " *" : " (si concerné)"}</Label>
               <Input id="ouv-societe" name="raison_sociale" required={societe} maxLength={100} autoComplete="organization" defaultValue={v.raison_sociale ?? raisonSocialeInitiale} />
               <p className="text-xs text-muted-foreground">Pour une SCI, indiquez sa raison sociale : les biens lui seront attribués, et non à son gérant.</p>
             </div>

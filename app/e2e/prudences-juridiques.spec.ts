@@ -85,7 +85,7 @@ test("pièces demandées, notice, cautionnement et congé : Thira avertit et dit
     await expect(formulaire.locator('input[name="libelle"]')).toHaveCount(0);
     await expect(formulaire.getByRole("button", { name: /RIB|Avis d'imposition|Justificatif de domicile/ })).toHaveCount(0);
     const choix = formulaire.locator('select[name="piece_decret"]');
-    await expect(choix.locator("option")).toHaveCount(19); // « Choisir… » et les 18 choix de l'annexe I
+    await expect(choix.locator("option")).toHaveCount(19); // « Choisir » et les 18 choix de l'annexe I
     await expect(choix.locator("option", { hasText: /bancaire|\bRIB\b/ })).toHaveCount(0);
     await choix.selectOption("I-B");
     await expect(formulaire.locator("[data-texte-piece-decret]")).toContainText("Une seule pièce justificative de domicile parmi les documents suivants : 1. Trois dernières quittances de loyer ou, à défaut, attestation du précédent bailleur");

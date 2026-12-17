@@ -303,7 +303,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
           {/* flex + gap plutôt que space-y : la ligne d'aide, masquée sur
               bureau, ne laisse pas de marge fantôme sous le sélecteur. */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="categorie">De quoi s&apos;agit-il ?</Label>
+            <Label htmlFor="categorie">De quoi s&apos;agit-il ? *</Label>
             <div className="flex items-center gap-1">
               <select
                 id="categorie"
@@ -314,7 +314,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
                 className={`${classeSelect} min-w-0`}
               >
                 <option value="" disabled>
-                  Choisissez la catégorie la plus proche…
+                  Choisir la catégorie la plus proche
                 </option>
                 {CATEGORIES_INCIDENT.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -346,7 +346,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
           <div className="space-y-1.5">
             <Label htmlFor="piece">Dans quelle pièce ? (facultatif)</Label>
             <select id="piece" name="piece" value={piece} onChange={(e) => setPiece(e.target.value)} className={classeSelect}>
-              <option value="">—</option>
+              <option value="">Non précisée</option>
               {PIECES_INCIDENT.map((p) => (
                 <option key={p} value={p}>
                   {p}

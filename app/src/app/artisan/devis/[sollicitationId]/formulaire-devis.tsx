@@ -159,13 +159,13 @@ export function FormulaireDevis({sollicitationId,echeanceParDefaut,initiale,erre
             <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Valable jusqu’au</span><input name="valide_jusqu_au" type="date" required defaultValue={copieInitiale ? copieInitiale.contenu.valide_jusqu_au : saisie?.valideJusquAu||echeanceParDefaut} className={CLASSE_CHAMP}/></label>
           </div>
           <div className={styles.complements}>
-            <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Contraintes et accès <span className={styles.facultatif}>Facultatif</span></span><textarea name="contraintes" rows={3} maxLength={3000} defaultValue={saisie?.contraintes} placeholder="Accès au logement, matériel à prévoir…" className={CLASSE_ZONE_TEXTE}/></label>
-            <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Observations et conditions <span className={styles.facultatif}>Facultatif</span></span><textarea name="observations" rows={3} maxLength={3000} defaultValue={saisie?.observations} placeholder="Précisions sur la prestation, les fournitures…" className={CLASSE_ZONE_TEXTE}/></label>
+            <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Contraintes et accès <span className={styles.facultatif}>(facultatif)</span></span><textarea name="contraintes" rows={3} maxLength={3000} defaultValue={saisie?.contraintes} placeholder="Accès au logement, matériel à prévoir…" className={CLASSE_ZONE_TEXTE}/></label>
+            <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Observations et conditions <span className={styles.facultatif}>(facultatif)</span></span><textarea name="observations" rows={3} maxLength={3000} defaultValue={saisie?.observations} placeholder="Précisions sur la prestation, les fournitures…" className={CLASSE_ZONE_TEXTE}/></label>
           </div>
           {/* Audit palier 1, P2-02 : la garantie que l'artisan annonce. Facultative ; reprise telle quelle sur son devis et
               montrée au demandeur. C'est son engagement : Gerimmo ne la vérifie pas et ne garantit rien. */}
           <div className="space-y-1.5">
-            <label htmlFor="garantie-annoncee" className={CLASSE_LIBELLE}>Garantie que vous annoncez <span className={styles.facultatif}>Facultatif</span></label>
+            <label htmlFor="garantie-annoncee" className={CLASSE_LIBELLE}>Garantie que vous annoncez <span className={styles.facultatif}>(facultatif)</span></label>
             <input id="garantie-annoncee" name="garantie" maxLength={GARANTIE_ANNONCEE_MAX} defaultValue={saisie?.garantie ?? ""} aria-describedby="garantie-annoncee-aide" placeholder="Ex. : un an, pièces et main-d’œuvre" className={CLASSE_CHAMP}/>
             <p id="garantie-annoncee-aide" className={CLASSE_AIDE}>Reprise telle quelle sur votre devis et montrée au demandeur. C’est votre engagement : {MARQUE.nom} ne garantit rien à votre place.</p>
           </div>

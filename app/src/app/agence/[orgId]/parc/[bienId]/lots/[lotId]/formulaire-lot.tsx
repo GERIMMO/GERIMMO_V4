@@ -59,7 +59,7 @@ export function FormulaireLot({
           <Input id="lot-nom" name="nom" required maxLength={120} defaultValue={etat.valeurs?.nom ?? lot.nom} />
         </div>
         <div hidden={masquer("etage")} className="space-y-2">
-          <Label htmlFor="lot-etage">Étage — Facultatif</Label>
+          <Label htmlFor="lot-etage">Étage (facultatif)</Label>
           <Input id="lot-etage" name="etage" maxLength={40} defaultValue={etat.valeurs?.etage ?? lot.etage ?? ""} />
         </div>
         <div hidden={masquer("identifiant_fiscal")} className="space-y-2 sm:col-span-2">
@@ -89,7 +89,7 @@ export function FormulaireLot({
           <AlerteSurfaceLogement id="lot-surface-aide" surface={surface} typeBien={typeBien} />
         </div>
         <div hidden={masquer("surface_carrez")} className="space-y-2">
-          <Label htmlFor="lot-carrez">Surface Carrez (m²) — Facultatif</Label>
+          <Label htmlFor="lot-carrez">Surface Carrez (m²) (facultatif)</Label>
           <Input
             id="lot-carrez"
             name="surface_carrez"
@@ -115,7 +115,7 @@ export function FormulaireLot({
           />
         </div>
         <div hidden={copropriete === false || masquer("tantieme")} className="space-y-2">
-          <Label htmlFor="lot-tantieme">Tantième de copropriété — Facultatif</Label>
+          <Label htmlFor="lot-tantieme">Tantième de copropriété (facultatif)</Label>
           <Input
             id="lot-tantieme"
             name="tantieme"

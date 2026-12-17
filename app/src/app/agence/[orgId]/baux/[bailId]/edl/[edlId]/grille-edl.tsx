@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Modale } from "@/components/ui/modale";
+import { ChampFichier } from "@/components/champ-fichier";
 import {MAX_DEPOT_DIRECT,MARQUEUR_DEPOT} from "@/lib/depot-direct-commun";
 import {messageFichierTropGros} from "@/lib/taille-fichiers";
 import {preparerDepotsDirects,ErreurDepotDirect} from "@/lib/depot-direct-client";
@@ -513,7 +514,7 @@ export function GrilleEdl({
                   }}
                   className="h-7 rounded-lg border border-input bg-transparent px-1.5 text-xs text-muted-foreground"
                 >
-                  <option value="">— état —</option>
+                  <option value="">Choisir l’état</option>
                   {Object.entries(ETATS_ELEMENT).map(([v, lib]) => (
                     <option key={v} value={v}>
                       {lib}
@@ -578,7 +579,7 @@ export function GrilleEdl({
                       }
                       className="h-8 w-28 rounded-lg border border-input bg-transparent px-2 text-sm"
                     >
-                      <option value="">— état —</option>
+                      <option value="">Choisir l’état</option>
                       {Object.entries(ETATS_ELEMENT).map(([v, lib]) => (
                         <option key={v} value={v}>
                           {lib}
@@ -797,15 +798,18 @@ export function GrilleEdl({
                 Constat de commissaire de justice
               </label>
             </fieldset>
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">Document signé (PDF, JPEG ou PNG)</span>
-              <input
-                type="file"
+            {/* Lot D du visuel (17/12) : le champ de fichier en français, comme ailleurs.
+                Sans nom : le fichier part par `preuve_signature`, ajouté à l'envoi
+                (dépôt direct), pas une seconde fois avec le formulaire. */}
+            <div className="block space-y-1 text-sm">
+              <label htmlFor="edl-document-signe" className="font-medium">Document signé (PDF, JPEG ou PNG)</label>
+              <ChampFichier
+                id="edl-document-signe"
+                name=""
                 accept=".pdf,.jpg,.jpeg,.png"
                 onChange={(e) => setPreuve(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm"
               />
-            </label>
+            </div>
             {/* Cette fenêtre annonçait la suite sans jamais l'offrir : l'agent
                 repassait par « ← Bail » puis défilait jusqu'à la carte
                 (relevé du 11/09). */}

@@ -192,7 +192,7 @@ export function FormulaireConge({
             className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
           >
             <option value="" disabled>
-              Choisir un motif…
+              Choisir un motif
             </option>
             <option value="Reprise (bénéficiaire familial)">Reprise</option>
             <option value="Vente du logement">Vente</option>
@@ -203,7 +203,7 @@ export function FormulaireConge({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="conge-prix" className="text-sm">
-                Prix de vente proposé (vente — obligatoire en location nue)
+                Prix de vente proposé (obligatoire pour une vente en location nue)
               </Label>
               <Input id="conge-prix" name="prix_vente" inputMode="decimal" placeholder="ex. 250000" defaultValue={etat.valeurs?.prix_vente} />
             </div>

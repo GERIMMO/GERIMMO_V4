@@ -21,7 +21,7 @@ export function ChoisirReglementBail({ orgId, bailId, documents }: {
       <select id={`${id}-document`} name="document_id" required className={styles.select}
         defaultValue={documents.length === 1 ? documents[0].id : ""}
         disabled={enCours || Boolean(etat.succes)} aria-describedby={etat.erreur ? `${id}-erreur` : undefined}>
-        <option value="" disabled>Choisir un PDF…</option>
+        <option value="" disabled>Choisir un PDF</option>
         {documents.map(document => <option key={document.id} value={document.id}>{document.titre || "Règlement de copropriété"}</option>)}
       </select>
     </div>

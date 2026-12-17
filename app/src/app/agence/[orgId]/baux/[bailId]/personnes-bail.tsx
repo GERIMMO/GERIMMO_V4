@@ -95,7 +95,7 @@ function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false,
     { name: "nom", label: morale ? "Raison sociale" : "Nom", required: true, max: 120 },
     ...(!morale ? [{ name: "prenom", label: "Prénom", required: true, max: 120 }] : []),
     { name: "email", label: "Adresse e-mail", required: true, type: "email", max: 200 },
-    { name: "telephone", label: "Téléphone — Facultatif", type: "tel", max: 40 },
+    { name: "telephone", label: "Téléphone (facultatif)", type: "tel", max: 40 },
     // Décision du 20/11/2026 : la naissance d'un LOCATAIRE est facultative sur sa fiche (locataire déjà en place) ; la
     // pastille du champ dit toujours ce que le contrat rédigé par Gerimmo attend. Une valeur déjà enregistrée ne s'efface pas.
     ...(!morale ? [
@@ -180,7 +180,7 @@ function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrabl
     <div className="flex flex-wrap items-end gap-2"><div className="min-w-0 flex-1 basis-60 space-y-1.5">
       <Label htmlFor={`choix-bail-${role}`}>Choisir un {libelle} enregistré</Label>
       <select className={selectClasse} id={`choix-bail-${role}`} name="person_id" value={selection} onChange={e => setSelection(e.target.value)} required>
-        <option value="">Sélectionner dans mes personnes…</option>{resultats.map(p => <option key={p.id} value={p.id}>{nom(p)}{p.email ? ` — ${p.email}` : ""}</option>)}
+        <option value="">Choisir dans mes personnes</option>{resultats.map(p => <option key={p.id} value={p.id}>{nom(p)}{p.email ? ` — ${p.email}` : ""}</option>)}
       </select></div><Button type="button" variant="outline" onClick={() => setNouvelle(true)}><Plus size={15} />Créer une personne</Button>
     </div>
     {choix.length === 0 && <p className="text-sm text-muted-foreground">Aucune personne disponible. Créez sa fiche ici pour l’utiliser dans ce bail.</p>}
@@ -188,7 +188,7 @@ function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrabl
     {avertissement && <p role="status" className="text-sm text-warning-soft-foreground">{avertissement}</p>}
     {personne && selectionInitiale === personne.id && <p role="status" className="text-sm text-success-soft-foreground" data-personne-proposee>Fiche créée dans « Personnes » : vérifiez-la, puis confirmez.</p>}
     {personne && <><ResumePersonne personne={personne} badge="Fiche existante" /><p className="text-xs text-muted-foreground">Identité et coordonnées reprises de votre annuaire.</p></>}
-    {role === "garant" && <div className="space-y-1.5"><Label htmlFor="garant-couvre">Ce garant couvre</Label><select id="garant-couvre" name="garant_de" required className={selectClasse} defaultValue={couvrables.length === 1 ? couvrables[0].id : ""}><option value="">Choisir le locataire…</option>{couvrables.map(p => <option key={p.id} value={p.id}>{nom(p)}</option>)}</select><p className="text-xs text-muted-foreground">{couvrables.length === 1 ? "Le seul locataire du bail est présélectionné." : "Plusieurs locataires : choisissez la personne couverte."}</p></div>}
+    {role === "garant" && <div className="space-y-1.5"><Label htmlFor="garant-couvre">Ce garant couvre</Label><select id="garant-couvre" name="garant_de" required className={selectClasse} defaultValue={couvrables.length === 1 ? couvrables[0].id : ""}><option value="">Choisir le locataire</option>{couvrables.map(p => <option key={p.id} value={p.id}>{nom(p)}</option>)}</select><p className="text-xs text-muted-foreground">{couvrables.length === 1 ? "Le seul locataire du bail est présélectionné." : "Plusieurs locataires : choisissez la personne couverte."}</p></div>}
     <Retour etat={etat} /><div className="flex flex-wrap gap-2"><Button type="submit" disabled={enCours || !personne}>{enCours ? "Enregistrement…" : role === "principal" ? "Utiliser ce locataire" : `Ajouter ce ${libelle}`}</Button><Button type="button" variant="ghost" disabled={enCours} onClick={fermer}>Annuler</Button></div>
   </form>;
 }

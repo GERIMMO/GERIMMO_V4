@@ -15,14 +15,16 @@ import { IndicateurLien } from "@/components/ui/indicateur-lien";
 export type RangDuJour = ActionDuJour & { action: ReactNode };
 
 // Le geste-lien d'un rang : « Résoudre » sur un bail, « Valider » un rapport,
-// « Traiter » une alerte incident. Le rouge reste réservé au critique.
+// « Traiter » une alerte incident. Lot C du visuel (17/12) : toujours le même
+// bouton secondaire. Le critique se dit par la rangée (liseré et fond rouges,
+// `.rang-alerte.critique`) ; un bouton rouge sur une ligne et blanc sur la
+// voisine faisait croire à deux gestes différents, et le rouge plein est
+// réservé aux actions qui retirent ou suppriment.
 export function LienGeste({
   href,
-  critique = false,
   children,
 }: {
   href: string;
-  critique?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -30,7 +32,7 @@ export function LienGeste({
       href={href}
       className={buttonVariants({
         size: "sm",
-        variant: critique ? "destructive" : "outline",
+        variant: "outline",
         // Un <a> échappe au min-height tactile posé sur button/select :
         // 44 px au doigt (audit 27/09 : min-h-10 laissait 40 px).
         className: "pointer-coarse:min-h-11",

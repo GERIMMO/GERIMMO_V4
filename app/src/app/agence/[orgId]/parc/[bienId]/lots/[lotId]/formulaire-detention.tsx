@@ -444,7 +444,7 @@ export function BoutonSupprimerDetention({
   const formulaire = useRef<HTMLFormElement>(null);
   return (
     <form data-saisie-confirmee ref={formulaire} action={action} className="shrink-0">
-      <Button type="button" size="sm" variant="ghost" onClick={() => setConfirme(true)}>
+      <Button type="button" size="sm" onClick={() => setConfirme(true)} variant="outline" className="btn-retirer">
         Supprimer (erreur de saisie)
       </Button>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}

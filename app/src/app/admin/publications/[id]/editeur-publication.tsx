@@ -353,7 +353,7 @@ export function EditeurPublication(p: Props) {
             {confirmation === null && (
               <div className="flex flex-col gap-2">
                 <button type="button" className="btn-secondaire w-full justify-center" onClick={() => setConfirmation("brouillon")}>Passer en brouillon</button>
-                <button type="button" className="btn-secondaire w-full justify-center" onClick={() => setConfirmation("retrait")}>Retirer du journal</button>
+                <button type="button" className="btn-secondaire btn-retirer w-full justify-center" onClick={() => setConfirmation("retrait")}>Retirer du journal</button>
               </div>
             )}
             {confirmation === "brouillon" && (

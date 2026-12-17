@@ -247,7 +247,8 @@ export default async function PageCompte({ params }: { params: Promise<{ account
           comme un rôle donné à ce compte. */}
       <ConsoleSection titre="Actions faites par ce compte" description="Gestes sensibles dont ce compte est l’auteur, y compris sur d’autres comptes." icone="historique" statut={auditLu.error ? "Lecture indisponible" : undefined}>
         <div className="entete-carte">
-          <span className="puce puce-grise">{auditLu.error ? "—" : `${audit.length}${audit.length === 60 ? " derniers" : ""}`}</span>
+          {/* Lot C du visuel (17/12) : le nombre porte son nom ; seul, « 5 » ne disait pas ce qu’il comptait. */}
+          <span className="puce puce-grise">{auditLu.error ? "—" : `${audit.length === 60 ? "60 derniers gestes" : `${audit.length} geste${audit.length > 1 ? "s" : ""}`}`}</span>
           <InfoContextuelle libelle="Où trouver les gestes faits sur ce compte ?">Retrouvez-les sous « Contrôler l’accès ».</InfoContextuelle>
         </div>
         {auditLu.error ? (
@@ -273,7 +274,7 @@ export default async function PageCompte({ params }: { params: Promise<{ account
       </ConsoleSection>
 
       <ConsoleSection titre="Événements techniques" description="Éléments utiles pour rechercher un problème." icone="sante" statut={techLu.error ? "Lecture indisponible" : undefined}>
-        <div className="entete-carte"><span className="puce puce-grise">{techLu.error ? "—" : `${tech.length}${tech.length === 40 ? " derniers" : ""}`}</span></div>
+        <div className="entete-carte"><span className="puce puce-grise">{techLu.error ? "—" : `${tech.length === 40 ? "40 derniers événements" : `${tech.length} événement${tech.length > 1 ? "s" : ""}`}`}</span></div>
         {techLu.error ? <LectureIndisponible sujet="Journal technique" retour={retour} /> : tech.length === 0 ? (
           <p className="text-sm text-[var(--texte-secondaire)]">Aucun événement technique rattaché à ce compte.</p>
         ) : (

@@ -34,7 +34,7 @@ export function ListeEquipes({ rapports }: { rapports: RapportEquipe[] }) {
           <ArrowUpRight className={styles.rowArrow} size={17} aria-hidden="true" />
         </Link>;
       })}
-      {visibles.length === 0 && <div className={styles.emptyInbox}><Inbox size={25} aria-hidden="true" /><strong>{filtre === "lire" ? "Tous les comptes rendus ont été lus." : "Aucun compte rendu à vérifier."}</strong><span>Vous pouvez consulter l’ensemble des équipes.</span><button type="button" onClick={() => setFiltre("tous")}>Voir toutes les équipes <ArrowUpRight size={14} aria-hidden="true" /></button></div>}
+      {visibles.length === 0 && <div className={`vide-guide ${styles.emptyInbox}`}><Inbox size={25} aria-hidden="true" /><strong>{filtre === "lire" ? "Tous les comptes rendus ont été lus." : "Aucun compte rendu à vérifier."}</strong><span>Vous pouvez consulter l’ensemble des équipes.</span><button type="button" onClick={() => setFiltre("tous")}>Voir toutes les équipes <ArrowUpRight size={14} aria-hidden="true" /></button></div>}
     </div>
   </div>;
 }

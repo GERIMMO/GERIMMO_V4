@@ -49,7 +49,7 @@ export function RepresentantBail({ org, bail, societe, personnes, personnesSansP
       <label>Fin du pouvoir, si prévue <input type="date" name="fin" defaultValue={actuel?.fin_validite ?? ""} /></label>
       <label className="block"><input type="checkbox" required name="verifie" /> J’ai vérifié que cette personne peut signer ce bail pour la société.</label>
       <BoutonEnvoi disabled={pending || !pieces.length || !personnes.length}>Confirmer le représentant</BoutonEnvoi>
-      {actuel && <BoutonEnvoi name="operation" value="retirer" formNoValidate disabled={pending}>Retirer le pouvoir</BoutonEnvoi>}
+      {actuel && <BoutonEnvoi name="operation" value="retirer" formNoValidate disabled={pending} variant="outline" className="btn-retirer">Retirer le pouvoir</BoutonEnvoi>}
       {etat.erreur && <p role="alert">{etat.erreur}</p>}
       {etat.succes && <p role="status">{etat.succes}</p>}
     </form>

@@ -2,7 +2,7 @@ import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
-import { CalendarDays, Clock3, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Clock3, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { verifierAccesEspace } from "@/lib/espace";
 import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { chargerAgendaGestion, type RendezVousGestion } from "@/app/actions/agenda-gestion";
@@ -206,30 +206,32 @@ export default async function PageAgenda({ params, searchParams }: {
         <h2 className="text-lg">{jourLong(`${agenda.jour}T12:00:00Z`)}</h2>
         <EcheancesDuJour echeances={echeancesDuMois.get(agenda.jour) ?? []} base={base} />
         {duJour.length === 0 ? (
-          <div className="agenda-vide">
-            <CalendarDays className="size-8" aria-hidden="true" />
-            <h3>Aucun rendez-vous ce jour-là</h3>
+          // Lot C du visuel (17/12) : l'état vide commun des espaces (.vide-guide), au lieu d'un cadre propre à l'agenda.
+          <div className="vide-guide">
+            <h3 className="titre">Aucun rendez-vous ce jour-là</h3>
             {/* D'où viennent les dates, et le geste réel (25/09, D14) : on ne
                 pose pas de rendez-vous ici — il naît d'un incident, quand
                 l'artisan et vous convenez du créneau. Pas de bouton « Ajouter
                 un rendez-vous » qui n'existerait pas derrière. */}
-            <p>Un rendez-vous naît d’un dossier d’incident : une fois l’incident déclaré et l’artisan retenu, la date convenue s’inscrit ici d’elle-même. Un chiffre sur une case du calendrier signale un jour occupé.</p>
+            <p className="explication">Un rendez-vous naît d’un dossier d’incident : une fois l’incident déclaré et l’artisan retenu, la date convenue s’inscrit ici d’elle-même. Un chiffre sur une case du calendrier signale un jour occupé.</p>
             {/* Un geste, comme les états vides des deux autres onglets (24/09) :
                 vers les dates à confirmer s'il y en a, sinon vers la
                 déclaration — pas d'un état vide à un autre. */}
-            {(comptesVues?.["a-planifier"] ?? 0) > 0
-              ? <Link className="lien-discret" href={lien("a-planifier")}>Voir les dates à confirmer →</Link>
-              : <Link className="lien-discret" href={`${base}/incidents/nouveau`}>Déclarer un incident →</Link>}
+            <div className="geste">
+              {(comptesVues?.["a-planifier"] ?? 0) > 0
+                ? <Link className="btn-secondaire" href={lien("a-planifier")}>Voir les dates à confirmer</Link>
+                : <Link className="btn-secondaire" href={`${base}/incidents/nouveau`}>Déclarer un incident</Link>}
+            </div>
           </div>
         ) : duJour.map((r) => <CarteRendezVous key={r.id} r={r} base={base} />)}
       </section>
     </> : <>
       <p className="text-sm text-muted-foreground">{agenda.vue === "a-planifier" ? "Ces missions n’ont pas encore de rendez-vous confirmé. Ouvrez le dossier pour suivre l’acceptation de l’artisan et les propositions de créneaux." : "Le créneau est passé, mais l’intervention n’est pas indiquée comme terminée. Vérifiez son avancement avec l’artisan avant de conclure à un retard."}</p>
       <p className="text-sm text-muted-foreground">{agenda.total} intervention{agenda.total > 1 ? "s" : ""} dans cette vue</p>
-      {agenda.lignes.length === 0 ? <div className="agenda-vide"><CalendarDays className="size-8" aria-hidden="true" />
-        <h2>{agenda.total > 0 ? "Cette page ne contient plus de rendez-vous" : agenda.vue === "a-planifier" ? "Aucune date à confirmer" : "Aucune intervention à vérifier"}</h2>
-        <p>Vous pouvez continuer le suivi depuis vos incidents.</p>
-        <Link className="lien-discret" href={agenda.total > 0 ? lien(agenda.vue) : `${base}/incidents`}>{agenda.total > 0 ? "Revenir à la première page" : "Voir mes incidents"} →</Link>
+      {agenda.lignes.length === 0 ? <div className="vide-guide">
+        <h2 className="titre">{agenda.total > 0 ? "Cette page ne contient plus de rendez-vous" : agenda.vue === "a-planifier" ? "Aucune date à confirmer" : "Aucune intervention à vérifier"}</h2>
+        <p className="explication">Vous pouvez continuer le suivi depuis vos incidents.</p>
+        <div className="geste"><Link className="btn-secondaire" href={agenda.total > 0 ? lien(agenda.vue) : `${base}/incidents`}>{agenda.total > 0 ? "Revenir à la première page" : "Voir mes incidents"}</Link></div>
       </div> : <div className="space-y-3">{agenda.lignes.map((r) => <CarteRendezVous key={r.id} r={r} base={base} />)}</div>}
       {(agenda.total > TAILLE_PAGE_AGENDA || agenda.page > 1) && <nav className="dossier-nav" aria-label="Pages de l’agenda">
         {agenda.page > 1 && <Link href={lien(agenda.vue, { page: String(agenda.page - 1) })}>Page précédente</Link>}

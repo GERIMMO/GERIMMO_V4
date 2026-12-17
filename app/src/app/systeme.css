@@ -27,6 +27,11 @@ body.gerimmo-prestige,
   --titre-1: clamp(26px, 2.2vw, 34px);   /* titre d'écran, dans les quatre espaces */
   --titre-2: 22px;                       /* titre de section, de carte majeure, de fenêtre */
   --titre-3: 16px;                       /* titre de carte */
+  /* Lot C du visuel (17/12) : un seul texte de bouton. Principal, secondaire, « retirer », lien habillé en bouton : 14 px
+     sur 44 px de haut. Deux exceptions seulement : l'option « texte plus grand » (16 px) et l'espace artisan au téléphone
+     (16 px sur 48 px au moins, pour le chantier). Avant : 12, 13, 14 ou 16 px selon l'écran (relevé du 15/12). */
+  --texte-bouton: 14px;
+  --hauteur-bouton: var(--cible-tactile, 44px);
 
   /* --- Marque ------------------------------------------------------------------------------------------------------ */
   --champagne-vif: #d5b777;              /* liseré et repère posés sur le bleu nuit */
@@ -75,6 +80,16 @@ body.gerimmo-prestige,
   font-synthesis: none;
 }
 
+/* Lot C du visuel (17/12) : dans une rubrique de dossier (fiche bail, fiche bien…), le titre d'une carte est un titre
+   de carte (--titre-3) ; en police de titre à 22 px, « Bail signé » ou « Garants » paraissaient plus grands que la
+   rubrique qui les contient (« Bail signé et documents », « Informations du contrat »). */
+.gerimmo-prestige .dossier-rubrique-contenu [data-slot="card-title"] {
+  font-family: var(--font-interface), sans-serif;
+  font-size: var(--titre-3);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
 /* --- Menus des quatre espaces --------------------------------------------------------------------------------------- */
 .gerimmo-prestige :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a,
 .gerimmo-prestige .admin-nav-lien,
@@ -97,6 +112,14 @@ body.gerimmo-prestige,
   font-weight: 600;
   transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease, transform var(--duree-rapide) ease;
 }
+.gerimmo-prestige :is(.btn-or, .btn-secondaire, .bouton-gerimmo, [data-slot="button"]):not(.bouton-gerimmo-icone, [data-size^="icon"]) {
+  font-size: var(--texte-bouton);
+  min-height: var(--hauteur-bouton);
+}
+.texte-lisible { --texte-bouton: 1rem; }
+@media (max-width: 999px) {
+  .gerimmo-prestige .artisan-app { --texte-bouton: 16px; --hauteur-bouton: 48px; }
+}
 /* Les utilitaires du composant gardent leur contrat, avec les couleurs Maison au niveau du bouton. */
 .gerimmo-prestige .bouton-gerimmo {
   --primary: var(--action-principale);
@@ -109,6 +132,20 @@ body.gerimmo-prestige,
 .gerimmo-prestige .btn-or:hover:not(:disabled) { box-shadow: var(--ombre-2); }
 .gerimmo-prestige .btn-secondaire:hover:not(:disabled) { border-color: var(--marque); background: var(--action-secondaire-survol); transform: none; }
 .gerimmo-prestige :is(.btn-or, .btn-secondaire):disabled { box-shadow: none; }
+
+/* Lot C du visuel (17/12) : une action qui RETIRE ou SUPPRIME a son dessin, le même partout. Contour et texte rouges sur
+   le blanc ; le rouge plein reste au bouton qui confirme la suppression. Avant : « Retirer du journal » avait le dessin de
+   « Voir dans le journal », ailleurs un simple texte gris, ailleurs un texte rouge sans cadre. */
+.gerimmo-prestige .btn-retirer {
+  border-color: color-mix(in srgb, var(--destructive) 60%, var(--filet-champ));
+  color: var(--destructive-soft-foreground);
+  background: var(--carte);
+}
+.gerimmo-prestige .btn-retirer:hover:not(:disabled) {
+  border-color: var(--destructive);
+  background: var(--destructive-soft);
+  color: var(--destructive-soft-foreground);
+}
 
 /* Le bouton de recherche des en-têtes faisait 42 à 43 px : une cible tactile fait 44 px (audit du 20/11). */
 .gerimmo-prestige .recherche-ouvrir { min-height: var(--cible-tactile); }
@@ -272,6 +309,19 @@ body.gerimmo-prestige :is(input, select, textarea)[aria-invalid="true"]:focus {
   .gerimmo-prestige .vide-guide .titre { padding-right: 60px; }
 }
 @media (max-width: 640px) { .gerimmo-prestige .vide-guide { background-size: 52px auto; background-position: right 12px top 12px; } }
+/* Lot C du visuel (17/12) : la phrase seule « Aucun… » (.vide) prend le cadre de l'état vide commun, sans motif ni geste.
+   Avant : un texte gris centré à 13,5 px, flottant dans 40 px de marge, à côté des cadres en pointillés des autres
+   états vides. */
+.gerimmo-prestige .vide {
+  padding: 16px 20px;
+  text-align: left;
+  border: 1px dashed var(--filet);
+  border-radius: var(--rayon-carte);
+  background: var(--ivoire);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--texte-secondaire);
+}
 
 /* --- Fenêtres et tiroirs -------------------------------------------------------------------------------------------- */
 body.gerimmo-prestige :is([data-ui="modale"], .recherche-dialog) { border-radius: var(--rayon-fenetre); box-shadow: var(--ombre-3); }

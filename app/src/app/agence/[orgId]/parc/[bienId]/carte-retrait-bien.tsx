@@ -88,11 +88,10 @@ export function CarteRetraitBien({
           {!confirmer ? (
             <Button
               type="button"
-              variant="outline"
               size="sm"
-              className="mt-3 min-h-11"
+              className="mt-3 min-h-11 btn-retirer"
               onClick={() => setConfirmer(true)}
-            >
+             variant="outline">
               Retirer ce bien…
             </Button>
           ) : (

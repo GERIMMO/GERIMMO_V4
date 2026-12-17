@@ -57,7 +57,8 @@
 :global(.gerimmo-prestige) .shell :global(.admin-acces-action) { display: inline-flex; align-items: center; gap: 9px; margin-top: 16px; color: var(--marque); font-size: 14px; font-weight: 600; }
 
 /* --- Boutons, filtres, libellés : une seule taille de lecture --------------------------------------------------------- */
-:global(.gerimmo-prestige) .shell :global(.btn-secondaire), :global(.gerimmo-prestige) .shell :global(.btn-or) { border-radius: var(--rayon-bouton); min-height: 40px; font-size: 14px; }
+/* Lot C du visuel (17/12) : hauteur et texte communs (systeme.css) ; la console avait 40 px et 14 px pour elle seule. */
+:global(.gerimmo-prestige) .shell :global(.btn-secondaire), :global(.gerimmo-prestige) .shell :global(.btn-or) { border-radius: var(--rayon-bouton); }
 :global(.gerimmo-prestige) .shell :global(.filtre) { display: inline-flex; align-items: center; border-radius: var(--rayon-bouton); min-height: 40px; padding: 7px 12px; font-size: 13px; }
 /* Aucun texte sous 12 px dans la console : sur-titres, appuis, libellés et en-têtes de tableau remontent à 12 px. */
 :global(.gerimmo-prestige) .shell :global(:is(.eyebrow, .mono-discret, .libelle-champ, .badge-statut, .tableau th)) { font-size: 12px; }

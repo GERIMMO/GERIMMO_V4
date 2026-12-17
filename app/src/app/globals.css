@@ -1767,9 +1767,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
 .agenda-rendezvous h2, .agenda-rendezvous h3 { font-size:18px; overflow-wrap:anywhere; }
 .agenda-horaire { flex:0 0 190px; display:flex; align-items:flex-start; gap:8px; font-size:13px; color:var(--encre); }
 .agenda-horaire svg { flex-shrink:0; margin-top:2px; }
-.agenda-vide { display:flex; align-items:flex-start; flex-direction:column; gap:12px; padding:30px; background:var(--carte); border:1px solid var(--filet); border-radius:10px; }
-.agenda-vide h2, .agenda-vide h3 { font-size:20px; }
-.agenda-vide p { color:var(--texte-secondaire); font-size:14px; }
+/* .agenda-vide retiré (lot C du visuel, 17/12) : l'agenda prend l'état vide commun, .vide-guide. */
 @media (max-width:700px) { .agenda-rendezvous { flex-direction:column; gap:14px; padding:18px; } .agenda-horaire { flex-basis:auto; } }
 /* Le calendrier mensuel (24/09) : sept colonnes, une case par jour, le
    chiffre dit combien de rendez-vous commencent ce jour-là ; la case ouverte

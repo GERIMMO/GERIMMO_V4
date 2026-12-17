@@ -92,8 +92,13 @@
 .rowState[data-state="attente"] { color: var(--warning-soft-foreground); background: var(--warning-soft); }
 .rowState[data-state="erreur"] { color: var(--destructive-soft-foreground); background: var(--destructive-soft); }
 .rowArrow { color: var(--texte-secondaire); flex-shrink: 0; }
-.emptyInbox { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 32px 20px; color: var(--texte-secondaire); font-size: 14px; }
-.emptyInbox strong { font-size: 16px; color: var(--encre); }
+/* Lot C du visuel (17/12) : l'état vide prend le dessin commun des espaces (classe .vide-guide posée avec celle-ci :
+   cadre en pointillés, motif du toit et de la clé). Ici, seulement l'ordre du contenu ; l'icône centrée dans sa pastille
+   (un des quatre dessins relevés le 15/12) n'est plus montrée. */
+.emptyInbox { display: grid; justify-items: start; gap: 6px; }
+.emptyInbox > svg { display: none; }
+.emptyInbox h3, .emptyInbox strong { font: 600 var(--titre-3)/1.4 var(--font-interface), system-ui, sans-serif; color: var(--encre); margin: 0; }
+.emptyInbox p { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); max-width: 65ch; }
 .emptyInbox button { display: flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; cursor: pointer; color: var(--marque); }
 .teamsFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; color: var(--texte-secondaire); font-size: 13px; }
 .teamsFooter a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--marque); font-weight: 600; }

@@ -196,7 +196,8 @@ export function FormulaireCloture({
         </div>
       )}
       <Retour etat={etat} />
-      <BoutonEnvoi variant="outline" enCoursTexte="Clôture…">
+      {/* Lot C du visuel (17/12) : l’action finale de la carte est le bouton principal. */}
+      <BoutonEnvoi enCoursTexte="Clôture…">
         Clôturer l&apos;incident
       </BoutonEnvoi>
     </form>

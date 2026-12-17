@@ -373,7 +373,7 @@ function BoutonSupprimerPoste({
   );
   return (
     <form data-saisie-confirmee action={action}>
-      <BoutonEnvoi size="sm" variant="ghost" className="h-7 text-sm text-destructive">
+      <BoutonEnvoi size="sm" className="btn-retirer" variant="outline">
         Retirer
       </BoutonEnvoi>
     </form>
@@ -397,7 +397,7 @@ function BoutonSupprimerAppel({
   );
   return (
     <form data-saisie-confirmee action={action}>
-      <BoutonEnvoi size="sm" variant="ghost" className="text-sm text-destructive">
+      <BoutonEnvoi size="sm" className="btn-retirer" variant="outline">
         Supprimer
       </BoutonEnvoi>
     </form>

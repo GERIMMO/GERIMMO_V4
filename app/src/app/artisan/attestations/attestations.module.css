@@ -58,13 +58,11 @@
 @media(max-width:1150px) { .grille { grid-template-columns: minmax(0, 1fr); } .aide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .document { align-items: center; } .actionsDocument { flex-direction: row; } }
 @media(max-width:640px) {
   .page { gap: 17px; }
-  .indicateurs { gap: 8px; }
-  .indicateurs > div { flex-direction: column; align-items: flex-start; padding: 12px; gap: 9px; }
-  .indicateurs .icone { width: 30px; height: 30px; flex-basis: 30px; border-radius: 8px; }
-  .indicateurs .icone svg { width: 17px; }
-  .indicateurs strong { font-size: 25px; }
-  .indicateurs span > span { font-size: 12px; }
-  .indicateurs small { display: none; }
+  /* Lot C du visuel (17/12) : au téléphone, les chiffres du dossier se lisent comme ceux de la facturation, une carte par
+     ligne, l'icône à gauche, le sous-texte gardé (« hors certification facultative » disparaissait). Avant : trois
+     colonnes étroites, icône au-dessus. */
+  .indicateurs { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .indicateurs > div { padding: 14px 16px; }
   .enteteDossier { padding: 17px; }
   .document { align-items: flex-start; flex-wrap: wrap; padding: 17px; gap: 12px; }
   .document > .icone { flex-basis: 34px; height: 34px; border-radius: 10px; }

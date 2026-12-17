@@ -75,7 +75,9 @@ export function QualificationDuDiagnostic({ orgId, bienId, lotId, type, qualific
           {datePrecise
             ? <input id={`installation-${type}`} type="date" name="date_installation" min="1800-01-01" max={jourAParis()} value={dateSaisie} onChange={event => setDateSaisie(event.target.value)} />
             : <input id={`installation-${type}`} className={styles.champAnnee} type="text" inputMode="numeric" name="annee_installation" pattern="[0-9]{4}" maxLength={4} placeholder="Ex. 2018" value={anneeSaisie} onChange={event => setAnneeSaisie(event.target.value)} aria-describedby={`installation-aide-${type}`} />}
-          <BoutonEnvoi type="submit" size="sm">{enCours ? "Enregistrement…" : "Enregistrer"}</BoutonEnvoi>
+          {/* Lot C du visuel (17/12) : contour, comme « Ajouter le fichier » des autres cartes. En bleu plein, l'onglet
+              Documents alignait deux ou trois boutons principaux, un par diagnostic. */}
+          <BoutonEnvoi type="submit" size="sm" variant="outline">{enCours ? "Enregistrement…" : "Enregistrer"}</BoutonEnvoi>
           {modifier && <Button type="button" size="sm" variant="ghost" onClick={() => setModifier(false)}>Annuler</Button>}
         </div>
         <div className={styles.precisionInstallation}>
@@ -97,7 +99,7 @@ export function QualificationDuDiagnostic({ orgId, bienId, lotId, type, qualific
         Pas d’installation de gaz
       </label>}
       {sansGaz && <div className={styles.actions}>
-        <BoutonEnvoi type="submit" size="sm">{enCours ? "Enregistrement…" : etat.erreur ? "Réessayer" : "Enregistrer"}</BoutonEnvoi>
+        <BoutonEnvoi type="submit" size="sm" variant="outline">{enCours ? "Enregistrement…" : etat.erreur ? "Réessayer" : "Enregistrer"}</BoutonEnvoi>
         {modifier && <Button type="button" size="sm" variant="ghost" onClick={() => setModifier(false)}>Annuler</Button>}
       </div>}
     </fieldset>

@@ -259,7 +259,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   const geste = (a: ActionDuJour): ReactNode => {
     if (a.source === "bail") {
       return (
-        <LienGeste href={a.href} critique={a.criticite === "critique"}>
+        <LienGeste href={a.href}>
           Résoudre
         </LienGeste>
       );
@@ -267,7 +267,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
     if (a.source === "rapport") return <LienGeste href={a.href}>Valider</LienGeste>;
     if (a.href) {
       return (
-        <LienGeste href={a.href} critique={a.criticite === "critique"}>
+        <LienGeste href={a.href}>
           Traiter
         </LienGeste>
       );

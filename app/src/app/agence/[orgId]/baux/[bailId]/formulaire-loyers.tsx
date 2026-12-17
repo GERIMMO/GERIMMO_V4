@@ -237,7 +237,7 @@ function BoutonRetirerEncaissement({
   const [ouvert, setOuvert] = useState(false);
   if (!ouvert && !etat.erreur)
     return (
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOuvert(true)}>
+      <Button type="button" size="sm" onClick={() => setOuvert(true)} variant="outline" className="btn-retirer">
         Retirer l&apos;encaissement
       </Button>
     );
@@ -277,7 +277,7 @@ function BoutonRetirerRelance({
   );
   return (
     <form data-saisie-confirmee action={action} className="flex items-center gap-1">
-      <BoutonEnvoi variant="ghost" size="sm">
+      <BoutonEnvoi size="sm" variant="outline" className="btn-retirer">
         Retirer
       </BoutonEnvoi>
       {etat.erreur && <span className="text-sm text-destructive">{etat.erreur}</span>}

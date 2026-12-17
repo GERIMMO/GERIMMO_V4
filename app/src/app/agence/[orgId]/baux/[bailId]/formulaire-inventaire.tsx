@@ -32,7 +32,7 @@ function BoutonSupprimer({ orgId, bailId, ligneId }: { orgId: string; bailId: st
   );
   return (
     <div>
-      <form data-saisie-confirmee action={action}><BoutonEnvoi variant="ghost" size="sm">Retirer</BoutonEnvoi></form>
+      <form data-saisie-confirmee action={action}><BoutonEnvoi size="sm" variant="outline" className="btn-retirer">Retirer</BoutonEnvoi></form>
       {etat.erreur && <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}
     </div>
   );

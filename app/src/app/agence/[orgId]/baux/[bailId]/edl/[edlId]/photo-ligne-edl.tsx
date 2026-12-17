@@ -102,7 +102,7 @@ function PhotoModifiable({ orgId, bailId, edlId, ligne }: Props) {
         <span className="sr-only"> — {ligne.libelle}</span>
       </Button>
       {photo && (
-        <Button type="button" size="xs" variant="ghost" disabled={enCours} onClick={retirer}>
+        <Button type="button" size="xs" disabled={enCours} onClick={retirer} variant="outline" className="btn-retirer">
           Retirer la photo<span className="sr-only"> — {ligne.libelle}</span>
         </Button>
       )}

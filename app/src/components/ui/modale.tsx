@@ -146,7 +146,9 @@ export function Modale({
                   {surtitre}
                 </p>
               )}
-              <h3 className="mt-0.5 text-[var(--encre)]">{titre}</h3>
+              {/* Lot C du visuel (17/12) : une fenêtre est un contexte à part ; son titre est un h2. En h3, il
+                  sautait un niveau sous le h1 de la page (20 écrans relevés le 15/12). Même dessin (prestige.css). */}
+              <h2 className="mt-0.5 text-[var(--encre)]">{titre}</h2>
             </div>
           )}
           {/* Fermeture au doigt : Escape n'existe pas sur mobile et le tap

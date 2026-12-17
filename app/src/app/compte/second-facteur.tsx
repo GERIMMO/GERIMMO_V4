@@ -340,10 +340,9 @@ export function SecondFacteur({ obligatoire }: { obligatoire: boolean }) {
               ) : (
                 <Button
                   type="button"
-                  variant="ghost"
                   onClick={() => setRetraitDemande(verifies[0]?.id ?? null)}
                   disabled={enCours || verifies.length === 0}
-                >
+                 variant="outline" className="btn-retirer">
                   Retirer la double authentification
                 </Button>
               )}

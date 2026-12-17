@@ -727,7 +727,7 @@ function BoutonSupprimerRetenue({
   );
   return (
     <form data-saisie-confirmee action={action}>
-      <BoutonEnvoi size="sm" variant="ghost" className="text-sm text-destructive">
+      <BoutonEnvoi size="sm" className="btn-retirer" variant="outline">
         Retirer
       </BoutonEnvoi>
       {etat.erreur && <span className="block text-sm text-destructive">{etat.erreur}</span>}

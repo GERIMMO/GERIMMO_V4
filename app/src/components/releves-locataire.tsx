@@ -41,7 +41,7 @@ function Releve({ orgId, d, aujourdHui }: { orgId: string; d: MonReleveConsommat
       <ChampFichier key={reinitialisation} id={photoId} ref={lierPhoto} name="photo" accept="image/jpeg,image/png" libelle="Ajouter une photo (facultatif)" onChange={choisirPhoto} />
       {preparation && <p role="status" className={styles.muted}>Préparation de la photo…</p>}
       {erreurPhoto && <p role="alert" className={styles.error}>{erreurPhoto}</p>}
-      {(photo || erreurPhoto) && <Button type="button" size="sm" variant="ghost" onClick={retirerPhoto}>Retirer la photo</Button>}
+      {(photo || erreurPhoto) && <Button type="button" size="sm" onClick={retirerPhoto} variant="outline" className="btn-retirer">Retirer la photo</Button>}
       <LectureDocumentAssistee key={photo ? `${photo.name}-${photo.lastModified}` : "vide"} orgId={orgId} demandeId={d.demande_id} fichier={photo} appliquer={l => { if (l.index) setIndex(l.index); }} />
       {etat.erreur && <p role="alert" className={styles.error}>{etat.erreur}</p>}
       <BoutonEnvoi enCours={pending} enCoursTexte="Transmission…" disabled={preparation || !!erreurPhoto}>Transmettre mon relevé</BoutonEnvoi>

@@ -53,6 +53,14 @@ export const CLASSE_BOUTON_SECONDAIRE_EN_LIGNE =
 export const CLASSE_BOUTON_SOBRE =
   "bouton-gerimmo flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-4 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
 
+/**
+ * Lot C du visuel (17/12) : le bouton sobre à la largeur de son libellé, pour deux gestes de second rôle posés côte à
+ * côte (« Proposer d'autres créneaux », « Je démarre l'intervention »). Avant, ces gestes étaient un texte souligné sur
+ * un écran et un bouton sur l'autre.
+ */
+export const CLASSE_BOUTON_SOBRE_EN_LIGNE =
+  "bouton-gerimmo flex min-h-12 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-5 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
+
 export const CLASSE_BOUTON_REFUS =
   "bouton-gerimmo flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--destructive)] bg-[var(--ivoire)] px-4 text-center text-[1.0625rem] font-semibold text-[var(--destructive-soft-foreground)] hover:bg-[var(--destructive-soft)] disabled:opacity-60";
 

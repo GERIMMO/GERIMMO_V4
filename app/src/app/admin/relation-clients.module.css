@@ -9,10 +9,13 @@
 .panelHeading h2 { font: var(--graisse-titre) var(--titre-2)/1.25 var(--font-display); letter-spacing: -.01em; }
 .panelHeading p { margin-top: 6px; font-size: 14px; color: var(--texte-secondaire); line-height: 1.6; max-width: 62ch; }
 .panelHeading > svg { flex-shrink: 0; color: var(--texte-secondaire); }
-.empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 24px 34px; }
-.empty > svg { color: var(--prestige-champagne-texte); background: var(--or-clair); padding: 14px; box-sizing: content-box; border-radius: var(--rayon-carte); }
-.empty h3 { font: 600 18px/1.4 var(--font-interface), system-ui, sans-serif; }
-.empty p { font-size: 14px; line-height: 1.6; color: var(--texte-secondaire); max-width: 52ch; }
+/* Lot C du visuel (17/12) : l'état vide prend le dessin commun des espaces (classe .vide-guide posée avec celle-ci :
+   cadre en pointillés, motif du toit et de la clé). Ici, seulement l'ordre du contenu ; l'icône centrée dans sa pastille
+   (un des quatre dessins relevés le 15/12) n'est plus montrée. */
+.empty { display: grid; justify-items: start; gap: 6px; margin: 0 22px 22px; } /* le cadre pointillé ne colle plus au bord de la carte */
+.empty > svg { display: none; }
+.empty h3, .empty strong { font: 600 var(--titre-3)/1.4 var(--font-interface), system-ui, sans-serif; color: var(--encre); margin: 0; }
+.empty p { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); max-width: 65ch; }
 .empty a { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--marque); text-decoration: underline; text-underline-offset: 3px; }
 .notice { padding: 12px 16px; margin: 0 22px 18px; border-radius: var(--rayon-bouton); background: var(--warning-soft); color: var(--warning-soft-foreground); font-size: 14px; line-height: 1.6; }
 
@@ -138,7 +141,6 @@
  .requestTitle h3 { font-size: 16px; }
  .response summary { padding-inline: 14px; }
  .response > div { padding-inline: 14px; }
- .empty { padding: 26px 18px; }
  .review { padding: 18px; }
 }
 

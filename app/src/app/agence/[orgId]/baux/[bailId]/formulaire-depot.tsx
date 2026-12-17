@@ -265,10 +265,9 @@ function BoutonSupprimer({
       <Button
         type="button"
         size="sm"
-        variant="ghost"
-        className="text-sm text-destructive"
+        className="btn-retirer"
         onClick={() => setOuvert(true)}
-      >
+       variant="outline">
         Retirer l&apos;encaissement
       </Button>
     );

@@ -109,12 +109,14 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
             {moisEnFrancais(mois)}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 text-sm">
-          <Link href={`${base}/comptabilite`} className="lien-discret inline-flex min-h-11 items-center">
+        {/* Lot C du visuel (17/12) : les deux passages vers la comptabilité et le parc sont des boutons secondaires (sans
+            flèche), comme les autres gestes de l'espace ; avant, deux textes bleus dont un seul fléché. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`${base}/comptabilite`} className="btn-secondaire">
             {estProprietaire ? "Ouvrir le livre recettes-dépenses" : role === "agent" ? "Écritures & rapports de gestion" : "Ouvrir la comptabilité"}
           </Link>
           <div className="flex flex-wrap items-center gap-x-1">
-            <Link href={`${base}/parc`} className="lien-discret inline-flex min-h-11 items-center">{libelleParc} →</Link>
+            <Link href={`${base}/parc`} className="btn-secondaire">{libelleParc}</Link>
             <InfoContextuelle libelle="Où gérer les charges ?">
               Saisissez les appels de charges sur la fiche du lot et la régularisation annuelle sur la fiche du bail.
             </InfoContextuelle>

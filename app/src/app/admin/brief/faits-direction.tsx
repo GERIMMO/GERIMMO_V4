@@ -13,7 +13,7 @@ export function FaitsDeDirection({ snapshot, erreur }: { snapshot: FaitsDirectio
       {!erreur && snapshot && <span className={styles.updated}><CalendarClock size={14} aria-hidden="true" />Relevé du {formaterDateHeureParis(snapshot.genere_le)}</span>}
     </header>
     {erreur ? <p role="alert" className="err">La lecture des faits est indisponible. Aucun compte n’est confirmé.</p>
-      : !snapshot ? <p className={styles.empty}>Aucun relevé préparé pour ce jour. Utilisez « Préparer le point » pour réunir les sources.</p>
+      : !snapshot ? <p className={`vide-guide ${styles.empty}`}>Aucun relevé préparé pour ce jour. Utilisez « Préparer le point » pour réunir les sources.</p>
       : <>
         <div className={styles.grid}>{(Object.keys(SOURCES_DIRECTION) as SourceDirection[]).map(cle => {
           const source = snapshot.sources[cle];

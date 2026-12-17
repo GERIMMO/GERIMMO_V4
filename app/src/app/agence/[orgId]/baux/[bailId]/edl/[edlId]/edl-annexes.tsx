@@ -63,7 +63,7 @@ function BoutonRetirer({ onAction }: { onAction: () => Promise<EtatEdl> }) {
   return (
     <>
       <form data-saisie-libre onSubmit={formAction}>
-        <BoutonEnvoi enCours={enCours} variant="ghost" size="sm">
+        <BoutonEnvoi enCours={enCours} size="sm" variant="outline" className="btn-retirer">
           Retirer
         </BoutonEnvoi>
       </form>

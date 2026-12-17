@@ -140,7 +140,7 @@ export default async function PageAlertes(
   const surLesBaux: RangDuJour[] = actionsBaux.map((a) => ({
     ...a,
     action: (
-      <LienGeste href={a.href} critique={a.criticite === "critique"}>
+      <LienGeste href={a.href}>
         {traverseeLectureSeule ? "Consulter" : "Résoudre"}
       </LienGeste>
     ),

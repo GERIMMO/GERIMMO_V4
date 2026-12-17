@@ -37,6 +37,9 @@ function titreComptabilite(role: string, estProprietaire: boolean): string {
   return "Écritures & rapports de gestion";
 }
 
+
+/** Lien vers une autre page de la comptabilité (lot C du visuel, 17/12) : souligné, 14 px, cible de 44 px. */
+const LIEN_PASSAGE = "inline-flex min-h-11 items-center text-sm font-medium text-[var(--encre)] underline underline-offset-4";
 export async function generateMetadata(props: { params: Promise<{ orgId: string }> }) {
   const { orgId } = await props.params;
   const { role, estProprietaire } = await verifierAccesEspace(orgId);
@@ -389,40 +392,33 @@ export default async function PageComptabilite(props: {
             {moisEnFrancais(moisCourant)} ouvert
           </span>
         </div>
-        {estProprietaire && !traverseeLectureSeule &&
-          <Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/rapprochement`}>Rapprocher un relevé bancaire</Link>}
-        {!traverseeLectureSeule && (role === "admin_agence" || role === "proprietaire_direct") &&
-          <Link className="lien-discret inline-flex min-h-11 items-center ml-4" href={`${base}/comptabilite/generale`}>Comptabilité générale</Link>}
-        {!estProprietaire && !traverseeLectureSeule && role === "admin_agence" &&
-          <Link className="lien-discret inline-flex min-h-11 items-center ml-4" href={`${base}/comptabilite/fonds-mandants`}>Fonds mandants</Link>}
-        {/* La reprise des comptes ne concerne qu'une agence qui arrive avec un
-            portefeuille : on la propose au responsable, et on ne l'affiche plus
-            une fois la balance d'ouverture passée — la mention la remplace. */}
-        {!estProprietaire && role === "admin_agence" &&
-          (repriseFaite ? (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Balance d&apos;ouverture reprise le{" "}
-              {formaterDate(repriseFaite.basculee_le ?? repriseFaite.date_bascule ?? "")}.
-            </p>
-          ) : (
-            <p className="mt-2 text-sm">
-              <a
-                href={`${base}/comptabilite/reprise`}
-                className="lien-discret inline-block py-2 sm:py-0"
-              >
-                Reprendre mes comptes — balance d&apos;ouverture →
-              </a>
-            </p>
-          ))}
-        {/* S9a : seul le propriétaire direct bénéficie de l'aide fiscale */}
-        {estProprietaire && (
-          <p className="mt-2 text-sm">
-            <a
-              href={`${base}/comptabilite/fiscal`}
-              className="lien-discret inline-block py-2 sm:py-0"
-            >
-              Récapitulatif fiscal {anneeCourante} (déclaration 2044) →
-            </a>
+        {/* Lot C du visuel (17/12) : les passages vers les autres pages de la comptabilité forment une rangée de liens
+            soulignés, tous au même corps et sans flèche. Avant : des textes bleus de 12 px, deux fléchés et soulignés, deux
+            non. Pas en boutons : juste au-dessus des onglets, ils s'y seraient confondus. */}
+        <div className="mt-2 flex flex-wrap gap-x-5">
+          {estProprietaire && !traverseeLectureSeule &&
+            <Link className={LIEN_PASSAGE} href={`${base}/comptabilite/rapprochement`}>Rapprocher un relevé bancaire</Link>}
+          {!traverseeLectureSeule && (role === "admin_agence" || role === "proprietaire_direct") &&
+            <Link className={LIEN_PASSAGE} href={`${base}/comptabilite/generale`}>Comptabilité générale</Link>}
+          {!estProprietaire && !traverseeLectureSeule && role === "admin_agence" &&
+            <Link className={LIEN_PASSAGE} href={`${base}/comptabilite/fonds-mandants`}>Fonds mandants</Link>}
+          {/* La reprise des comptes ne concerne qu'une agence qui arrive avec un
+              portefeuille : on la propose au responsable, et on ne l'affiche plus
+              une fois la balance d'ouverture passée — la mention la remplace. */}
+          {!estProprietaire && role === "admin_agence" && !repriseFaite &&
+            <a href={`${base}/comptabilite/reprise`} className={LIEN_PASSAGE}>
+              Reprendre mes comptes — balance d&apos;ouverture
+            </a>}
+          {/* S9a : seul le propriétaire direct bénéficie de l'aide fiscale */}
+          {estProprietaire &&
+            <a href={`${base}/comptabilite/fiscal`} className={LIEN_PASSAGE}>
+              Récapitulatif fiscal {anneeCourante} (déclaration 2044)
+            </a>}
+        </div>
+        {!estProprietaire && role === "admin_agence" && repriseFaite && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Balance d&apos;ouverture reprise le{" "}
+            {formaterDate(repriseFaite.basculee_le ?? repriseFaite.date_bascule ?? "")}.
           </p>
         )}
       </div>

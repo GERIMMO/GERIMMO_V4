@@ -26,7 +26,7 @@ function BoutonRetirer({ orgId, bienId, lotId, pieceId }: { orgId: string; bienI
   return (
     <>
       <form data-saisie-confirmee action={formAction}>
-        <BoutonEnvoi variant="ghost" size="sm">
+        <BoutonEnvoi size="sm" variant="outline" className="btn-retirer">
           Retirer
         </BoutonEnvoi>
       </form>

@@ -52,7 +52,7 @@ function BoutonRetirer({ orgId, bailId, ligneId }: { orgId: string; bailId: stri
   return (
     <>
       <form data-saisie-confirmee action={formAction}>
-        <BoutonEnvoi variant="ghost" size="sm">
+        <BoutonEnvoi size="sm" variant="outline" className="btn-retirer">
           Retirer
         </BoutonEnvoi>
       </form>

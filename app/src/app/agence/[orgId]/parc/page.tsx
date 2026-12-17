@@ -288,11 +288,12 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                   part : on aligne le lien sur la garde, pas l'inverse. */}
               {/* Le lien porte le titre de l'écran qu'il ouvre (24/09) :
                   « Importer mes lots » pour le propriétaire, « Reprendre le
-                  parc » pour l'agence. */}
+                  parc » pour l'agence. Lot C du visuel (17/12) : bouton
+                  secondaire à côté du principal, plus un texte de 13 px. */}
               {ROLES_RESPONSABLES.includes(role) && (
                 <Link
                   href={`${base}/parc/import`}
-                  className="lien-discret text-[13px]"
+                  className="btn-secondaire"
                 >
                   {estProprietaire ? "Importer mes lots" : "Reprendre le parc"}
                 </Link>

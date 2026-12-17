@@ -419,7 +419,9 @@ export default async function PageDocuments(
                 </>
               )}
             </span>}
-            <Link href={`${base}/documents/catalogue`} className="lien-discret" aria-label={estProprietaire ? "Préparer un document" : undefined}>
+            {/* Lot C du visuel (17/12) : à côté du bouton « Déposer », le second geste est un bouton secondaire, pas un
+                texte bleu qu'on ne reconnaît pas comme une action. */}
+            <Link href={`${base}/documents/catalogue`} className="btn-secondaire" aria-label={estProprietaire ? "Préparer un document" : undefined}>
               {estProprietaire ? "Préparer" : "Préparer un document"}
             </Link>
             {/* Parc vide : le guide, dessous, porte le seul geste de dépôt */}

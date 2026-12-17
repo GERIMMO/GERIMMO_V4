@@ -250,7 +250,7 @@ function RetirerDemande({ orgId, demandeId }: { orgId: string; demandeId: string
           {etat.erreur}
         </p>
       )}
-      <BoutonEnvoi enCoursTexte="Retrait…" variant="outline" size="lg" className="min-h-11">
+      <BoutonEnvoi enCoursTexte="Retrait…" size="lg" className="min-h-11 btn-retirer" variant="outline">
         Retirer ma demande
       </BoutonEnvoi>
     </form>

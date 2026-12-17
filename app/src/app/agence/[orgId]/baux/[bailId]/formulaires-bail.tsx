@@ -51,7 +51,9 @@ function FormulairePieceBail({
             honoré ; le contrôle réel du contenu reste côté serveur. */}
         <ChampFichier depotDirect id={id} name="fichier" accept=".pdf,application/pdf" required />
       </div>
-      <BoutonEnvoi enCours={enCours} enCoursTexte="Dépôt…" size="sm" variant="outline">
+      {/* Lot C du visuel (17/12) : déposer est l’action finale du bloc, en principal ; « Choisir un fichier »
+          reste le secondaire à côté. */}
+      <BoutonEnvoi enCours={enCours} enCoursTexte="Dépôt…" size="sm">
         {bouton}
       </BoutonEnvoi>
       {etat.erreur && <p className="w-full text-sm text-destructive">{etat.erreur}</p>}

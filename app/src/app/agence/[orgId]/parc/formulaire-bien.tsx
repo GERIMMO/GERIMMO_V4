@@ -586,11 +586,10 @@ export function FormulaireBien({
                   {lots.length > 1 && (
                     <Button
                       type="button"
-                      variant="ghost"
                       size="sm"
                       onClick={() => retirerLot(i)}
-                      className="text-destructive"
-                    >
+                      className="btn-retirer"
+                     variant="outline">
                       Retirer
                     </Button>
                   )}

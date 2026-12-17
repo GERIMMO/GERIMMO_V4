@@ -17,10 +17,13 @@
 .intro { color:var(--texte-secondaire); font-size:14px; line-height:1.65; max-width:70ch; }
 .link { display:inline-flex; align-items:center; gap:7px; color:var(--marque); font-weight:600; font-size:14px; min-height:44px; }
 .link:hover { text-decoration:underline; text-underline-offset:3px; }
-.empty { display:flex; gap:15px; align-items:flex-start; padding:20px 0 10px; }
-.empty > svg { color:var(--prestige-champagne-texte); flex-shrink:0; }
-.empty h3 { font:600 var(--titre-3)/1.4 var(--font-interface), system-ui, sans-serif; margin-bottom:6px; }
-.empty p { font-size:14px; line-height:1.6; color:var(--texte-secondaire); max-width:65ch; }
+/* Lot C du visuel (17/12) : l'état vide prend le dessin commun des espaces (classe .vide-guide posée avec celle-ci :
+   cadre en pointillés, motif du toit et de la clé). Ici, seulement l'ordre du contenu ; l'icône centrée dans sa pastille
+   (un des quatre dessins relevés le 15/12) n'est plus montrée. */
+.empty { display: grid; justify-items: start; gap: 6px; }
+.empty > svg { display: none; }
+.empty h3, .empty strong { font: 600 var(--titre-3)/1.4 var(--font-interface), system-ui, sans-serif; color: var(--encre); margin: 0; }
+.empty p { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); max-width: 65ch; }
 .empty a { margin-top:10px; }
 .section { margin-block:26px; scroll-margin-top:95px; }
 .sectionTitle { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:16px; }

@@ -38,7 +38,7 @@ function EditionDuree({ regle, fermer }: { regle: RegleConservation; fermer: () 
     <label className="block space-y-1"><span>Raison du changement</span><textarea name="motif" className="w-full rounded-md border p-2" minLength={10} maxLength={1000} rows={3} value={motif} onChange={e => setMotif(e.target.value)} required disabled={pending}/></label>
     <label className="flex items-start gap-2 text-sm"><input name="confirme" type="checkbox" className="mt-1" checked={confirme} onChange={e => setConfirme(e.target.checked)} disabled={pending}/><span>Je valide cette durée et son effet. Elle sera également visible dans la politique de confidentialité ; les conditions archivées resteront intactes.</span></label>
     {erreur && <p role="alert" className="err">{erreur}</p>}{message && <p role="status" className="text-sm text-[var(--success-soft-foreground)]">{message}</p>}
-    <div className="flex flex-wrap gap-3"><BoutonEnvoi className="btn-primaire" enCours={pending} enCoursTexte="Enregistrement…" disabled={!valide || motif.trim().length < 10 || !confirme}>Enregistrer la durée</BoutonEnvoi><button className="btn-secondaire" type="button" onClick={fermer} disabled={pending}>Fermer</button></div>
+    <div className="flex flex-wrap gap-3"><BoutonEnvoi enCours={pending} enCoursTexte="Enregistrement…" disabled={!valide || motif.trim().length < 10 || !confirme}>Enregistrer la durée</BoutonEnvoi><button className="btn-secondaire" type="button" onClick={fermer} disabled={pending}>Fermer</button></div>
   </form>;
 }
 

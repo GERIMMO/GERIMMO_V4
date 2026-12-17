@@ -29,7 +29,7 @@ function BoutonRetirerAnnonce({
   );
   return (
     <form data-saisie-confirmee action={action} className="inline-flex items-center gap-1.5">
-      <BoutonEnvoi variant="ghost" size="sm" enCoursTexte="…">
+      <BoutonEnvoi size="sm" enCoursTexte="…" variant="outline" className="btn-retirer">
         Retirer
       </BoutonEnvoi>
       {etat.erreur && <span className="text-xs text-destructive">{etat.erreur}</span>}

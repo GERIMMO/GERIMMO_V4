@@ -238,7 +238,8 @@ export default async function PageFicheArtisan(
         <ConsoleSection titre="Agences clientes" description="Agences qui sollicitent cet artisan." icone="personnes">
           <div className="entete-carte">
 
-            <span className="mono-discret">{agences.error ? "—" : listeAgences.length}</span>
+            {/* Lot C du visuel (17/12) : le nombre porte son nom ; seul, « 5 » ne disait pas ce qu’il comptait. */}
+            <span className="mono-discret">{agences.error ? "Agences indisponibles" : `${listeAgences.length} agence${listeAgences.length > 1 ? "s" : ""}`}</span>
           </div>
           {/* Tout le rang est le lien (24/09) : seul le nom réagissait au clic,
               le reste de la largeur était inerte. La liste commune pose le

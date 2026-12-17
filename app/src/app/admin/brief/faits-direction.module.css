@@ -32,6 +32,9 @@
 .method p { font-size: 14px; line-height: 1.6; max-width: 90ch; margin-top: 4px; }
 .method summary::-webkit-details-marker, .details summary::-webkit-details-marker { display: none; }
 .method[open] summary > svg:last-child, .details[open] summary > svg { transform: rotate(180deg); }
-.empty { padding: 18px; border: 1px dashed var(--filet); border-radius: var(--rayon-carte); color: var(--texte-secondaire); font-size: 14px; }
+/* Lot C du visuel (17/12) : l'état vide prend le dessin commun des espaces (classe .vide-guide posée avec celle-ci :
+   cadre en pointillés, motif du toit et de la clé). Ici, seulement l'ordre du contenu ; l'icône centrée dans sa pastille
+   (un des quatre dessins relevés le 15/12) n'est plus montrée. */
+.empty { font-size: 14px; }
 @media(max-width:1250px) and (min-width:901px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .card[data-source="loyers"] { grid-column: auto; grid-row: auto; } }
 @media(max-width:700px) { .card[data-source="loyers"] { grid-column: auto; grid-row: auto; } .grid { grid-template-columns: minmax(0,1fr); } }

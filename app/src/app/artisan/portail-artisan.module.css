@@ -98,12 +98,12 @@
   .topbarActions { gap: 20px; }
   .content { padding: 28px 32px 48px; }
   :global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-carte) { padding: 22px; }
-  /* Au bureau, les cibles reviennent à la mesure commune : 44 px, filet d'un pixel, corps des boutons à 13 px. */
+  /* Au bureau, les cibles reviennent à la mesure commune : 44 px, filet d'un pixel, corps des boutons au texte commun (14 px). */
   :global(.gerimmo-prestige) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: var(--cible-tactile); }
   /* La zone de texte est dans la même liste que les champs : seule, sa règle perdait contre harmonie.css et gardait 2 px. */
   :global(.gerimmo-prestige) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { border-width: 1px; }
   :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-14),
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-12) { min-height: var(--cible-tactile); border-width: 1px; font-size: 13px; }
+  :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-12) { min-height: var(--cible-tactile); border-width: 1px; font-size: var(--texte-bouton); }
   /* Un bouton pleine largeur garde une mesure de bouton sur grand écran, comme dans les autres espaces. */
   :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-14):global(.w-full),
   :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-12):global(.w-full) { max-width: 26rem; }

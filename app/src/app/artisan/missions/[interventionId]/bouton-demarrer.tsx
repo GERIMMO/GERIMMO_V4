@@ -6,7 +6,7 @@ import {
   demarrerMonIntervention,
   type EtatArtisanAction,
 } from "@/app/actions/artisan";
-import { CLASSE_AIDE, CLASSE_BOUTON_PRINCIPAL, CLASSE_BOUTON_SOBRE, Erreur } from "../../ui";
+import { CLASSE_AIDE, CLASSE_BOUTON_PRINCIPAL, CLASSE_BOUTON_SOBRE, CLASSE_BOUTON_SOBRE_EN_LIGNE, Erreur } from "../../ui";
 
 // « Je suis sur place » : le geste qui ouvre le compte rendu. La base accepte
 // le démarrage depuis « acceptée » comme depuis « planifiée » — un dépannage
@@ -32,7 +32,8 @@ export function BoutonDemarrer({
   sansPhrase?: boolean;
   interventionId: string;
   sansRendezVous?: boolean;
-  /** En lien texte, quand l'écran dit déjà qu'il n'y a rien à faire (25/09, A10). */
+  /** En second rôle, quand l'écran dit déjà qu'il n'y a rien à faire (25/09, A10) : bouton sobre à la largeur du
+   *  libellé (lot C du visuel, 17/12), et non plus un texte souligné. */
   discret?: boolean;
 }) {
   const [etat, action] = useActionState<EtatArtisanAction, FormData>(
@@ -44,7 +45,7 @@ export function BoutonDemarrer({
     return (
       <form data-saisie-confirmee action={action} className="inline">
         {etat.erreur && <Erreur>{etat.erreur}</Erreur>}
-        <Bouton className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4 disabled:opacity-60" />
+        <Bouton className={CLASSE_BOUTON_SOBRE_EN_LIGNE} />
       </form>
     );
   }

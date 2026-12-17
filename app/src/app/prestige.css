@@ -574,8 +574,12 @@ body.gerimmo-prestige [role="dialog"] > div:last-child :is(a, button) { min-heig
 /* Dossiers privés : davantage de contenu utile dans le premier écran mobile. */
 @media screen and (max-width:640px) {
   .gerimmo-prestige :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) h1 { font-size:var(--titre-1, 26px); line-height:1.2; overflow-wrap:anywhere; }
-  .gerimmo-prestige :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) h2 { font-family:var(--font-interface),sans-serif; font-size:18px; line-height:1.35; font-weight:600; letter-spacing:0; }
+  /* Lot C du visuel (17/12) : un titre de section garde la police des titres au téléphone, comme au bureau ; il
+     raccourcit seulement (22 → 20 px). Les titres de carte (h2.titre-carte, 16 px) restent ce qu'ils sont. */
+  .gerimmo-prestige :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) { --titre-2: 20px; }
   .gerimmo-prestige :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) .entete-page:not(.accueil-bandeau) { padding-bottom:12px; margin-bottom:14px; gap:12px; }
-  .gerimmo-prestige :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) :is(.eyebrow,.dossier-surtitre) { letter-spacing:0; text-transform:none; font-size:12px; }
+  /* Lot C du visuel (17/12) : le surtitre garde ses capitales au téléphone, comme au bureau (« RECETTES » ici,
+     « Recettes » là, relevé du 15/12) ; seul l'espacement des lettres se resserre. */
+  .gerimmo-prestige :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) :is(.eyebrow,.dossier-surtitre) { letter-spacing:.06em; font-size:12px; }
   .gerimmo-prestige :is(.loc-carte,.artisan-carte,.dossier-panneau) { padding:16px; }
 }

@@ -32,6 +32,7 @@ import {
   CLASSE_AIDE,
   CLASSE_BOUTON_PRINCIPAL,
   CLASSE_BOUTON_SECONDAIRE,
+  CLASSE_BOUTON_SOBRE_EN_LIGNE,
   EnteteSousPage,
   Etiquette,
   LigneInfo,
@@ -263,10 +264,10 @@ export default async function PageMission(
           {creneaux.erreur && (
             <p className={`mt-2 ${CLASSE_AIDE}`}>Le détail des dates n&apos;a pas pu être chargé.</p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link
               href={`/artisan/missions/${mission.intervention_id}/creneaux`}
-              className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+              className={CLASSE_BOUTON_SOBRE_EN_LIGNE}
             >
               Proposer d&apos;autres créneaux
             </Link>

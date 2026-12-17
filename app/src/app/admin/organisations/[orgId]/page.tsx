@@ -338,9 +338,9 @@ export default async function PageAdminOrganisation(
 
       <ConsoleSection titre="Comptes rattachés" description="Membres et rôles dans cette organisation." icone="personnes" ouverte>
         <div className="entete-carte">
-
+          {/* Lot C du visuel (17/12) : le nombre porte son nom ; seul, « 5 » ne disait pas ce qu’il comptait. */}
           <span className="mono-discret">
-            {adhesionsLues.error ? "indisponibles" : adhesions.length}
+            {adhesionsLues.error ? "Comptes indisponibles" : `${adhesions.length} compte${adhesions.length > 1 ? "s" : ""}`}
           </span>
         </div>
         {adhesionsLues.error ? (

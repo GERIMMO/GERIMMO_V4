@@ -24,6 +24,7 @@ export function AideInvitation({ suivi = false, connecte = false, marque = `${MA
       catch { setRetour("Sélectionnez le message ci-dessus et copiez-le dans votre réponse à l’expéditeur."); }
     }}>Copier mon message</button>
     {retour && <p role="status" className="text-sm">{retour}</p>}
-    <Link href={connecte ? "/assistance?type=probleme#nouvelle" : "/#contact"} className="lien-discret inline-flex min-h-11 items-center text-sm">{`Contacter l’assistance${nom}`}</Link>
+    {/* Lot C du visuel (17/12) : second geste du bloc, même dessin que « Copier mon message » (plus un texte bleu). */}
+    <Link href={connecte ? "/assistance?type=probleme#nouvelle" : "/#contact"} className="btn-secondaire w-full">{`Contacter l’assistance${nom}`}</Link>
   </div>;
 }

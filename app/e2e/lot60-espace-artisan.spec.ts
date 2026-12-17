@@ -190,7 +190,7 @@ async function poserMission(db: Client, { jours, avecBail = false }: { jours: nu
   const incident = randomUUID(), mission = randomUUID();
   const { rows: [a] } = await db.query("select a.id from artisans a join auth.users u on u.id=a.account_id where u.email='artisan.alpha@example.com'");
   const { rows: [lot] } = await db.query("select i.organization_id,i.lot_id,i.bail_id,b.locataire_principal from incidents i join organizations o on o.id=i.organization_id left join baux b on b.id=i.bail_id where o.name='Agence Alpha' and i.id in (select incident_id from incident_interventions where artisan_id=$1) order by (i.bail_id is null), i.id limit 1", [a.id]);
-  if (avecBail) expect(lot.bail_id, "le jeu d'essai porte un incident rattaché à un bail").toBeTruthy();
+  if (avecBail) expect(lot.bail_id, "le jeu d’essai porte un incident rattaché à un bail").toBeTruthy();
   await db.query("insert into incidents(id,organization_id,lot_id,bail_id,numero,canal,categorie,description,etat,imputation,imputation_justification) values($1,$2,$3,$4,$5,'agence','plomberie_canalisation','ESSAI lot 60 : dates à garder libres','affecte','proprietaire','ESSAI : réparation fictive à la charge du propriétaire')", [incident, lot.organization_id, lot.lot_id, avecBail ? lot.bail_id : null, `L60-${incident.slice(0, 8)}`]);
   await db.query("insert into incident_interventions(id,organization_id,incident_id,artisan_id,nature_travaux,statut,acceptee_le) values($1,$2,$3,$4,'entretien_courant','acceptee',now())", [mission, lot.organization_id, incident, a.id]);
   for (const j of jours) {
@@ -267,7 +267,7 @@ test("« Sur place » : sans numéro, la carte dit qui lit la discussion — et 
     const posee = await poserMission(db, { jours: [7, 8, 9], avecBail: true });
     const mission = posee.mission;
     occupant = posee.occupant;
-    expect(occupant, "le bail du jeu d'essai a un locataire principal").toBeTruthy();
+    expect(occupant, "le bail du jeu d’essai a un locataire principal").toBeTruthy();
     telephoneInitial = (await db.query("select telephone from persons where id=$1", [occupant])).rows[0].telephone;
     await db.query("update persons set telephone=null where id=$1", [occupant]);
     await sansSyntheseAlertes(page);
@@ -315,7 +315,7 @@ test("compte rendu ouvert sans rendez-vous fixé : démarrer n'est pas le bouton
   try { ({ mission } = await poserMission(db, { jours: [10, 11, 12] })); } finally { await db.end(); }
   await sansSyntheseAlertes(page);
   await page.goto(`/artisan/missions/${mission}/compte-rendu`);
-  const demarrer = page.getByRole("button", { name: "Je démarre l'intervention", exact: true });
+  const demarrer = page.getByRole("button", { name: "Je démarre l’intervention", exact: true });
   await expect(demarrer).toBeVisible();
   const revenir = page.getByRole("link", { name: "Revenir à la mission", exact: true });
   // Même dessin sobre que « Revenir à la mission » (sur le code d'avant : le bouton plein de l'action principale).

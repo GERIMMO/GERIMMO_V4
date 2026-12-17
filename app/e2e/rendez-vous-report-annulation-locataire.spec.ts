@@ -121,7 +121,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     const demanderReport = carte.getByRole("button", { name: "Demander un report", exact: true });
     await ouvrir(l, plusLa, demanderReport);
     await demanderReport.click();
-    await expect(carte).toContainText("reste valable tant que l'artisan n'a pas répondu");
+    await expect(carte).toContainText("reste valable tant que l’artisan n’a pas répondu");
     await carte.getByLabel("Motif", { exact: true }).selectOption("travail");
     for (const [i, jour] of [j15, j16, j17].entries()) {
       await carte.getByLabel(`Date ${i + 1}`, { exact: true }).fill(jour);
@@ -190,7 +190,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     await l.reload();
     // Lot 47 : l'espace de ce parcours est celui d'un propriétaire qui gère lui-même (type proprietaire_direct) ; il n'a
     // pas de gestionnaire, le locataire lit « votre bailleur ». L'ancien texte attendu disait « votre gestionnaire ».
-    await expect(carte).toContainText("L'artisan ne peut pas : votre bailleur va vous appeler", { timeout: 30_000 });
+    await expect(carte).toContainText("L’artisan ne peut pas : votre bailleur va vous appeler", { timeout: 30_000 });
     await expect(carte).toContainText(`Sa réponse : « ${motifRefus} ».`);
     await expect(carte).toContainText("Votre rendez-vous actuel est maintenu en attendant.");
     await l.screenshot({ path: info.outputPath("locataire-report-refuse.png"), fullPage: true });
@@ -199,7 +199,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     const annulerChoix = carte.getByRole("button", { name: "Annuler le rendez-vous", exact: true });
     await ouvrir(l, plusLa, annulerChoix);
     await expect(demanderReport).toHaveCount(0);
-    await expect(carte).toContainText("Ce rendez-vous a déjà fait l'objet de 2 demandes de report : pour le changer encore, appelez votre bailleur.");
+    await expect(carte).toContainText("Ce rendez-vous a déjà fait l’objet de 2 demandes de report : pour le changer encore, appelez votre bailleur.");
     await annulerChoix.click();
     await expect(carte).toContainText("L’annulation prend effet tout de suite");
     await carte.getByLabel("Motif", { exact: true }).selectOption("sante");
@@ -216,7 +216,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     expect((await rdv()).statut).toBe("acceptee");
     await l.reload();
     await expect(carte).toContainText("Vous avez annulé le rendez-vous", { timeout: 30_000 });
-    await expect(carte).toContainText("L'artisan et votre bailleur sont prévenus.");
+    await expect(carte).toContainText("L’artisan et votre bailleur sont prévenus.");
     await l.screenshot({ path: info.outputPath("locataire-annule.png"), fullPage: true });
 
     // ── 5. L'artisan lit l'annulation et en prend acte.

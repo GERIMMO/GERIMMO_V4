@@ -150,7 +150,7 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   // et l'impression par le navigateur ne sort pas la lettre.
   await expect(imprimer).toBeDisabled();
   await expect(page.getByTestId("irl-lettre-manque")).toHaveText(
-    "Pour imprimer la lettre, renseignez le nom du bailleur, l'adresse du bailleur, le nom du locataire, l'adresse du logement, la date de la lettre et la date d'effet de la révision."
+    "Pour imprimer la lettre, renseignez le nom du bailleur, l’adresse du bailleur, le nom du locataire, l’adresse du logement, la date de la lettre et la date d’effet de la révision."
   );
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("#lettre")).toBeHidden();
@@ -192,7 +192,7 @@ const MENTIONS_QUITTANCE: [string, string][] = [
   ["Adresse du logement loué", "8 avenue Exemple, 69003 Lyon"],
 ];
 const MANQUE_MENTIONS =
-  "le mode de paiement, le nom du bailleur, l'adresse du bailleur, le nom du locataire et l'adresse du logement loué.";
+  "le mode de paiement, le nom du bailleur, l’adresse du bailleur, le nom du locataire et l’adresse du logement loué.";
 const AIDE_MOIS = "Au format AAAA-MM (ex. 2026-09) si votre navigateur n’affiche pas de calendrier.";
 
 test("quittance : rien de prérempli ; 850 + 120, reçu 500 → reçu de paiement partiel, reste dû 470,00 € ; impression complète seulement", async ({ page }) => {
@@ -308,7 +308,7 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
   await page.getByRole("radio", { name: "30 ans ou moins" }).check();
   await expect(page.getByLabel("Situation du locataire")).toHaveCount(0);
   await page.getByLabel("Taux de la prime").fill("2,7");
-  await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
+  await page.getByRole("group", { name: "Tranche marginale d’imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
   await expect(page.getByTestId("cmp-gli-brut")).toHaveText(/314,28\s€/);
   await expect(page.getByTestId("cmp-gli-net")).toHaveText(/165,94\s€/);
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
@@ -364,7 +364,7 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
   await remplir(page, [
     ["Charges déductibles", "3800"],
     ["Prix d’achat", "160000"],
-    ["Frais d'acquisition", "14000"],
+    ["Frais d’acquisition", "14000"],
     ["Part du terrain", "20"],
     ["Durée du bâti", "30"],
     ["Mobilier", "5000"],
@@ -372,7 +372,7 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
     ["Travaux", "10000"],
     ["Durée des travaux", "10"],
   ]);
-  await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
+  await page.getByRole("group", { name: "Tranche marginale d’imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
   await page.getByLabel("Recettes 2025").fill("9600");
   await expect(page.getByTestId("lmnp-impot-reel")).toHaveText(/^0,00\s€$/);
@@ -411,7 +411,7 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
   await expect(page.getByTestId("rt-brute")).toHaveCount(0);
   await premiereSaisie(page, "Prix d’achat", "150000", "rt-manque", "le prix d’achat");
   await remplir(page, [
-    ["Frais d'acquisition", "11000"],
+    ["Frais d’acquisition", "11000"],
     ["Travaux", "9000"],
     ["Loyer mensuel hors charges", "750"],
     ["Mois sans locataire par an", "1"],
@@ -426,7 +426,7 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
   await page.getByRole("radio", { name: "Calculer la mensualité" }).check();
   // Un crédit choisi ne se calcule pas sur une durée nulle : refusé, plus de « Sans crédit ».
   await remplir(page, [["Montant emprunté", "160000"], ["Taux annuel", "3,5"], ["Durée", "0"]]);
-  await expect(page.getByTestId("rt-manque")).toHaveText("Renseignez une durée du crédit d'au moins un mois.");
+  await expect(page.getByTestId("rt-manque")).toHaveText("Renseignez une durée du crédit d’au moins un mois.");
   await expect(page.getByTestId("rt-etat")).toHaveText("À compléter");
   await remplir(page, [["Durée", "20"]]);
   await expect(page.getByTestId("rt-brute")).toHaveText(/5,29\s%/);

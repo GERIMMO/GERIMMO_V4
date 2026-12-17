@@ -67,7 +67,7 @@ for (const largeur of [390, 768, 1440]) {
     expect(await debordementHorizontal(page)).toBe(0);
     expect((await new AxeBuilder({ page }).include(".dossier-location").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
     await page.screenshot({ path: info.outputPath(`fiche-lot-${largeur}.png`), fullPage: true });
-    await page.getByRole("link", { name: "← Biens & locations", exact: true }).click();
+    await page.getByRole("link", { name: "← Biens et locations", exact: true }).click();
     await expect(page).toHaveURL(`${base}/parc`);
     await expect(await lienLotProprietaire(page)).toBeVisible();
   });

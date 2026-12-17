@@ -71,7 +71,7 @@ test("Mes paiements et FAQ (jeu commun) : l'écran s'affiche, la FAQ dit la rés
 test("/compte/donnees : même renvoi vers le gestionnaire que /compte, même bandeau", async ({ page }) => {
   const base = `/locataire/${await entrerDansEspace(page, "locataire")}`;
   await page.goto("/compte");
-  const phraseCompte = "Pour tout ce qui concerne votre location, écrivez à votre gestionnaire depuis Mon gestionnaire : c'est lui qui y répond, sous un mois.";
+  const phraseCompte = "Pour tout ce qui concerne votre location, écrivez à votre gestionnaire depuis Mon gestionnaire : c’est lui qui y répond, sous un mois.";
   await expect(page.locator("#donnees-personnelles")).toContainText(phraseCompte);
   await page.getByRole("link", { name: "Gérer mes données et demander la fermeture de mon compte" }).click();
   await expect(page).toHaveURL(/\/compte\/donnees$/);

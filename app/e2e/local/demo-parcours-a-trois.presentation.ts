@@ -78,7 +78,7 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     );
 
     await page.goto(`/artisan/missions/${mission}`);
-    await page.getByRole("button", { name: "Je démarre l'intervention", exact: true }).click();
+    await page.getByRole("button", { name: "Je démarre l’intervention", exact: true }).click();
     await expect.poll(async () => (await db.query(
       "select statut from incident_interventions where id=$1", [mission],
     )).rows[0].statut).toBe("en_cours");

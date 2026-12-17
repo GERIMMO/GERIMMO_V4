@@ -83,7 +83,7 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   await expect(page).toHaveURL(url => url.pathname === `/artisan/missions/${mission}` && url.searchParams.get('raison') === 'demarrer');
   await expect(page.getByText("À vous :", { exact: true })).toBeVisible();
   if (mode === "sci") await capturer(page, info, "mission-artisan");
-  await page.getByRole('button',{name:"Je démarre l'intervention",exact:true}).click();
+  await page.getByRole('button',{name:"Je démarre l’intervention",exact:true}).click();
   await expect.poll(async()=>(await db.query('select statut from incident_interventions where id=$1',[mission])).rows[0].statut).toBe('en_cours');
   await page.goto(`/artisan/missions/${mission}/compte-rendu/bilan`);
   await expect(page).toHaveURL(url => url.pathname === `/artisan/missions/${mission}/compte-rendu` && url.searchParams.get('raison') === 'photo');

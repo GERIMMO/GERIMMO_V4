@@ -177,7 +177,7 @@ test("état des lieux : photo ajoutée à un élément, imprimée et numérotée
     await expect(page.getByRole("link", { name: "Voir la photo — Sols", exact: true })).toHaveAttribute("href", `/espace/${org}/documents/${seconde}/fichier`);
 
     // Un fichier qui n'est pas une image est refusé, la photo en place reste.
-    await page.getByLabel("Photo — Murs", { exact: true }).setInputFiles({ name: "note.png", mimeType: "image/png", buffer: Buffer.from("ceci n'est pas une image") });
+    await page.getByLabel("Photo — Murs", { exact: true }).setInputFiles({ name: "note.png", mimeType: "image/png", buffer: Buffer.from("ceci n’est pas une image") });
     await expect(blocs.nth(1).getByRole("alert")).toHaveText("Une photo doit être une image JPEG ou PNG.", { timeout: 30_000 });
     expect((await ligne(murs)).p).toBeNull();
 

@@ -80,7 +80,7 @@ test.describe("Côté agence", () => {
     const hautOnglets = await f
       .getByRole("tablist")
       .evaluate((el) => el.getBoundingClientRect().top);
-    expect(hautBandeau, "le bandeau d'action précède les onglets").toBeLessThan(hautOnglets);
+    expect(hautBandeau, "le bandeau d’action précède les onglets").toBeLessThan(hautOnglets);
   });
 
   test("l'échelle de relance montre les TROIS niveaux du produit", async ({ page }) => {
@@ -192,7 +192,7 @@ test.describe("Côté agence", () => {
     await expect(documents).toHaveAttribute("href", `/agence/${ORG}/documents`);
     await expect(menu.getByRole("link", { name: /Comptabilité/ })).toHaveCount(0);
     // « Loyers & charges » est revenu au menu de l'agent (décision du porteur, 24/09).
-    await expect(menu.getByRole("link", { name: /Loyers & charges/ })).toBeVisible();
+    await expect(menu.getByRole("link", { name: /Loyers et charges/ })).toBeVisible();
   });
 });
 
@@ -203,7 +203,7 @@ test.describe("Côté admin d'agence", () => {
     await page.goto(`/agence/${ORG}/parc`);
     const menu = await ouvrirMenuComplet(page);
     await expect(menu.getByRole("link", { name: /Documents/ })).toBeVisible();
-    await expect(menu.getByRole("link", { name: /Écritures & rapports/ })).toBeVisible();
+    await expect(menu.getByRole("link", { name: /Écritures et rapports/ })).toBeVisible();
   });
 
   test("il ouvre la MÊME fenêtre que l'agent", async ({ page }) => {

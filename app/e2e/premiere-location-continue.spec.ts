@@ -163,7 +163,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await depot.getByRole("button",{name:"Déposer le bail signé"}).click();
   await expect(page.getByText("Actif",{exact:true}).first()).toBeVisible();
   await page.goto(bail+"#loyers");
-  await page.getByRole("button",{name:"Générer l'échéancier",exact:true}).click();
+  await page.getByRole("button",{name:"Générer l’échéancier",exact:true}).click();
   await expect(page.locator("#loyers")).toContainText("1 terme appelé");
   await page.goto(espace+"/loyers");
   await page.locator("summary").filter({hasText:/^Voir le loyer /}).click();

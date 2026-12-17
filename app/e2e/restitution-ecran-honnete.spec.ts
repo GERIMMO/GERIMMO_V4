@@ -47,7 +47,7 @@ test("restitution du dépôt : durées de vie dites indicatives, pas de décompt
     // ── 1. Les durées de vie proposées sont dites pour ce qu'elles sont.
     const indicatif = carte.locator("[data-bareme-indicatif]");
     await expect(indicatif).toBeVisible();
-    await expect(indicatif).toHaveText("Les durées de vie proposées dans la liste sont indicatives : c'est vous qui les retenez. Elles ne viennent d'aucune grille de vétusté convenue avec le locataire.");
+    await expect(indicatif).toHaveText("Les durées de vie proposées dans la liste sont indicatives : c’est vous qui les retenez. Elles ne viennent d’aucune grille de vétusté convenue avec le locataire.");
     await expect(carte).not.toContainText(/réglementaire/i);
 
     // ── 2. La confirmation de « Finaliser » ne promet plus de décompte rectificatif.

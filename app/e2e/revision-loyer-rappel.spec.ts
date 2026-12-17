@@ -80,7 +80,7 @@ test("révision annuelle : rappelée à la date anniversaire, indice cherché ch
       return `terme ${/^[aeiouyéèêàâîôûh]/i.test(mois) ? "d’" : "de "}${mois}`;
     };
     await expect(revision.locator("[data-revision-limite]")).toHaveText(fr(d.limite));
-    await expect(revision.locator("[data-revision-dates]")).toContainText(`s'appliquerait à partir du ${termeEnClair(d.terme_suivant)}`);
+    await expect(revision.locator("[data-revision-dates]")).toContainText(`s’appliquerait à partir du ${termeEnClair(d.terme_suivant)}`);
     await expect(revision).toContainText("passé ce délai, elle est refusée");
 
     // ── « Chercher l'indice » : l'Insee répond (indice reporté, source dite) ou non (phrase claire). Jamais de silence.
@@ -105,7 +105,7 @@ test("révision annuelle : rappelée à la date anniversaire, indice cherché ch
     // de la révision SUIVANTE : la base le refuse en nommant l'indice attendu, et rien n'est enregistré. (Avant, cette
     // saisie affichait le champ de l'indice de l'année précédente et s'enregistrait avec lui : le défaut relevé à la
     // relecture. Le calcul sur un an avec l'indice précédent reste tenu par les tests de base et du formulaire rendu.)
-    await expect(revision.locator("[data-indice-attendu]")).toContainText(`Pour la révision prévue le ${fr(d.anniversaire)}, l'indice attendu est celui du T2 ${d.annee - 1}`);
+    await expect(revision.locator("[data-indice-attendu]")).toContainText(`Pour la révision prévue le ${fr(d.anniversaire)}, l’indice attendu est celui du T2 ${d.annee - 1}`);
     await revision.locator("#irl-nouv").fill("142");
     await revision.locator("#irl-trim").selectOption("2");
     await revision.locator("#irl-annee").fill(String(d.annee));

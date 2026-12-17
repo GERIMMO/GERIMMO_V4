@@ -285,7 +285,7 @@ test("envois automatiques : le locataire ne lit la promesse du rappel de la veil
     await connecterVers(l, emailLocataire, motDePasse, `/locataire/${org}/demandes`);
     const carte = l.locator("main:visible").first();
     await expect(carte).toContainText("Rendez-vous", { timeout: 30_000 });
-    await expect(carte).toContainText("Prévoyez d'être présent, ou de faire ouvrir. Notez bien cette date : aucun rappel ne vous sera envoyé.");
+    await expect(carte).toContainText("Prévoyez d’être présent, ou de faire ouvrir. Notez bien cette date : aucun rappel ne vous sera envoyé.");
     await expect(carte).not.toContainText("rappellerons");
     expect(await debordementHorizontal(l)).toBeLessThanOrEqual(1);
     await l.screenshot({ path: info.outputPath("locataire-rappel-ferme.png"), fullPage: true });
@@ -293,7 +293,7 @@ test("envois automatiques : le locataire ne lit la promesse du rappel de la veil
     // ── 2. Le superviseur a ouvert le rappel de rendez-vous : la promesse revient.
     await db.query("update public.envois_automatiques_reglage set rappel_rendez_vous = true");
     await l.reload();
-    await expect(carte).toContainText("Prévoyez d'être présent, ou de faire ouvrir. Nous vous le rappellerons la veille.", { timeout: 30_000 });
+    await expect(carte).toContainText("Prévoyez d’être présent, ou de faire ouvrir. Nous vous le rappellerons la veille.", { timeout: 30_000 });
     await expect(carte).not.toContainText("aucun rappel ne vous sera envoyé");
     await l.screenshot({ path: info.outputPath("locataire-rappel-ouvert.png"), fullPage: true });
 

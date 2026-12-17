@@ -247,7 +247,7 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await page.goto(`/espace/${ORG}/personnes/${locataireId}`);
     await expect(page.locator('#rattachements')).toContainText(`E2E chambres ${suffixe} · Chambre bleue ${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes/${garantId}`);
-    await expect(page.locator('#rattachements')).toContainText(`Garant de Coloc${suffixe} Inès`);
+    await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
     const ligne = (nom: string) => page.locator('li').filter({ hasText: nom }).first();
     await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · bail en préparation');

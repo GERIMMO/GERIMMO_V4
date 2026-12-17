@@ -83,7 +83,7 @@ test("on active son second facteur, on le vérifie à la reconnexion puis on le 
   await page.goto("/compte");
 
   const carte = page.locator(".loc-carte", { hasText: "Double authentification" });
-  await expect(carte.getByText("inactive")).toBeVisible();
+  await expect(carte.getByText("Inactive")).toBeVisible();
 
   // 1. Activation : on lit la clé plutôt que le QR — c'est le même secret, et
   //    un test ne sait pas scanner une image.
@@ -94,7 +94,7 @@ test("on active son second facteur, on le vérifie à la reconnexion puis on le 
 
   await carte.getByLabel("Code à six chiffres").fill(totp(secret));
   await carte.getByRole("button", { name: "Activer", exact: true }).click();
-  await expect(carte.getByText("active", { exact: true })).toBeVisible();
+  await expect(carte.getByText("Active", { exact: true })).toBeVisible();
   await expect(carte.getByRole("status")).toContainText(/activée/i);
 
   // 2. La session créée par le mot de passe seul ne rend ni le compte
@@ -119,11 +119,11 @@ test("on active son second facteur, on le vérifie à la reconnexion puis on le 
   await page.getByLabel("Code à six chiffres").fill(totp(secret));
   await page.getByRole("button", { name: "Vérifier et continuer" }).click();
   await expect(page).toHaveURL(/\/compte$/);
-  await expect(carte.getByText("active", { exact: true })).toBeVisible();
+  await expect(carte.getByText("Active", { exact: true })).toBeVisible();
 
   // 3. Retrait confirmé, après vérification du code.
   await carte.getByRole("button", { name: "Retirer la double authentification" }).click();
   await carte.getByRole("button", { name: "Confirmer le retrait" }).click();
-  await expect(carte.getByText("inactive")).toBeVisible();
+  await expect(carte.getByText("Inactive")).toBeVisible();
   await expect(carte.getByRole("button", { name: "Activer la double authentification" })).toBeVisible();
 });

@@ -121,7 +121,7 @@ for (const p of PERSONAS) {
       await context.setOffline(true);
       await sortir.click();
       await expect(page.getByRole("alert").filter({ hasText: "Déconnexion impossible hors ligne ; votre saisie est conservée" })).toBeVisible();
-      await expect(page.getByText("Cette page n'a pas pu s'afficher")).toHaveCount(0);
+      await expect(page.getByText("Cette page n’a pas pu s’afficher")).toHaveCount(0);
       expect(page.url()).toBe(adresse);
 
       // La session est intacte : une fois la connexion revenue, l'espace s'ouvre encore.

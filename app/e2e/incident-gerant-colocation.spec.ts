@@ -55,7 +55,7 @@ for (const largeur of [390, 1440]) {
       const chambre = page.getByLabel("Chambre concernée *", { exact: true });
       await expect(chambre).toHaveAttribute("required", "");
       await expect(chambre.locator("option")).toHaveText([
-        "Choisir la chambre", "Chambre A — TEST Coloc Alice", "Chambre B — TEST Coloc Benoît", "Espaces partagés ou tout le logement",
+        "Choisir la chambre", "Chambre A — Alice TEST Coloc", "Chambre B — Benoît TEST Coloc", "Espaces partagés ou tout le logement",
       ]);
       // Sans pièce enregistrée, la liste générique reste ; les chambres nommées remplacent « Chambre ».
       await expect(page.getByLabel("Pièce concernée (facultatif)").locator("option")).toHaveText([

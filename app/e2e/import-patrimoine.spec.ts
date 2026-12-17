@@ -134,7 +134,7 @@ test("100 biens fictifs, deux doublons repérés et une adresse corrigée au cla
     }
     const debutImport = performance.now();
     await page.getByRole("button", { name: "Importer 100 lignes" }).click();
-    const resultat = page.getByRole("list", { name: "Résultat ligne par ligne de l'import" });
+    const resultat = page.getByRole("list", { name: "Résultat ligne par ligne de l’import" });
     await expect(resultat.getByRole("link")).toHaveCount(100, { timeout: 45_000 });
     const importMs = performance.now() - debutImport;
     const mesures = info.outputPath("mesures.json");

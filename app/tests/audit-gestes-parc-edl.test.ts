@@ -93,9 +93,9 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
       for (const [champs, message] of [
         [{ personnes_presentes: " " }, /personnes présentes et les observations sont obligatoires/],
         [{ observations: "" }, /personnes présentes et les observations sont obligatoires/],
-        [{ detecteur_fumee_present: "" }, /détecteur de fumée, son état et l'attestation d'assurance sont obligatoires/],
-        [{ detecteur_fumee_etat: "" }, /détecteur de fumée, son état et l'attestation d'assurance sont obligatoires/],
-        [{ attestation_assurance_fournie: null }, /détecteur de fumée, son état et l'attestation d'assurance sont obligatoires/],
+        [{ detecteur_fumee_present: "" }, /détecteur de fumée, son état et l’attestation d’assurance sont obligatoires/],
+        [{ detecteur_fumee_etat: "" }, /détecteur de fumée, son état et l’attestation d’assurance sont obligatoires/],
+        [{ attestation_assurance_fournie: null }, /détecteur de fumée, son état et l’attestation d’assurance sont obligatoires/],
         [{ date_edl: "2999-01-01" }, /Vérifiez la date de l’état des lieux/],
         [{ date_edl: "2026-02-30" }, /Vérifiez la date de l’état des lieux/],
       ] as const) {
@@ -211,8 +211,8 @@ describe.skipIf(!urlBase)("gestes de l'état des lieux joués pour de vrai (acti
       const refusCle = await supprimerCle(org, location.bail, brouillon, k);
       // PA-EDL-02 (02/12/2026) : le relevé et la clé doivent être de l'état des lieux désigné ; ils ne le sont pas, rien
       // n'est retiré avant même la garde de la base (qui refusait : « État des lieux signé : il est figé… »).
-      expect(refusCompteur.erreur).toBe("Ce relevé n'a pas pu être retiré : il n'est plus dans cet état des lieux. Rechargez la page.");
-      expect(refusCle.erreur).toBe("Cette clé n'a pas pu être retirée : elle n'est plus dans cet état des lieux. Rechargez la page.");
+      expect(refusCompteur.erreur).toBe("Ce relevé n’a pas pu être retiré : il n’est plus dans cet état des lieux. Rechargez la page.");
+      expect(refusCle.erreur).toBe("Cette clé n’a pas pu être retirée : elle n’est plus dans cet état des lieux. Rechargez la page.");
       expect([await reste("edl_compteurs", c), await reste("edl_cles", k)]).toEqual([1, 1]);
     });
 

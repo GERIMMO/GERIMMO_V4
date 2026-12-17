@@ -47,12 +47,12 @@ describe.skipIf(!urlBase)("gestes du carnet d'artisans joués pour de vrai (acti
 
   describe("definirMetiersEtZones — « Enregistrer » les métiers et la zone d'une fiche du carnet", () => {
     it("enregistre métiers et zone d'un artisan sans compte, puis les remplace (décocher retire)", async () => {
-      expect(await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["serrurerie", "menuiserie"], codes_postaux: "75011, 91 ; 2a" }))).toEqual({ succes: "Métiers et zone d'intervention enregistrés." });
+      expect(await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["serrurerie", "menuiserie"], codes_postaux: "75011, 91 ; 2a" }))).toEqual({ succes: "Métiers et zone d’intervention enregistrés." });
       expect(await metiersDe(sansCompte)).toEqual(["menuiserie", "serrurerie"]);
       expect(await zonesDe(sansCompte)).toEqual(["2A", "75011", "91"]);
       // L'agent aussi tient le carnet ; un métier inconnu est écarté, pas enregistré.
       seConnecter(agent);
-      expect(await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["serrurerie", "astrologie"], codes_postaux: "75012" }))).toEqual({ succes: "Métiers et zone d'intervention enregistrés." });
+      expect(await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["serrurerie", "astrologie"], codes_postaux: "75012" }))).toEqual({ succes: "Métiers et zone d’intervention enregistrés." });
       expect(await metiersDe(sansCompte)).toEqual(["serrurerie"]);
       expect(await zonesDe(sansCompte)).toEqual(["75012"]);
       expect(banc.revalidations).toContain(`/agence/${agence.org}/artisans`);
@@ -61,7 +61,7 @@ describe.skipIf(!urlBase)("gestes du carnet d'artisans joués pour de vrai (acti
     it("refuse sans métier ou avec une zone illisible, avant tout appel à la base", async () => {
       oublierAppels();
       expect((await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["astrologie"], codes_postaux: "75011" }))).erreur).toMatch(/^Cochez au moins un métier/);
-      expect((await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["serrurerie"], codes_postaux: "7501" }))).erreur).toBe("« 7501 » n'est ni un code postal à cinq chiffres ni un département (91, 2A, 974…).");
+      expect((await definirMetiersEtZones(agence.org, sansCompte, {}, formulaire({ metiers: ["serrurerie"], codes_postaux: "7501" }))).erreur).toBe("« 7501 » n’est ni un code postal à cinq chiffres ni un département (91, 2A, 974…).");
       expect(banc.appels.filter((a) => a.startsWith("rpc:artisan_"))).toEqual([]);
       expect(await metiersDe(sansCompte)).toEqual([]);
     });
@@ -186,7 +186,7 @@ describe.skipIf(!urlBase)("gestes du portail de l'artisan joués pour de vrai (a
 
   describe("mettreAJourMetiersZones / definirMaVisibilite — « Mon entreprise »", () => {
     it("l'artisan enregistre ses métiers et sa zone, puis les remplace", async () => {
-      expect((await mettreAJourMetiersZones({}, formulaire({ metiers: ["plomberie", "chauffage"], codes_postaux: "69003 69" }))).succes).toMatch(/^Métiers et zone d'intervention enregistrés\./);
+      expect((await mettreAJourMetiersZones({}, formulaire({ metiers: ["plomberie", "chauffage"], codes_postaux: "69003 69" }))).succes).toMatch(/^Métiers et zone d’intervention enregistrés\./);
       expect([await metiersDe(artisan.artisan), await zonesDe(artisan.artisan)]).toEqual([["chauffage", "plomberie"], ["69", "69003"]]);
       expect((await mettreAJourMetiersZones({}, formulaire({ metiers: ["plomberie"], codes_postaux: "" }))).succes).toBeDefined();
       expect([await metiersDe(artisan.artisan), await zonesDe(artisan.artisan)]).toEqual([["plomberie"], []]);
@@ -196,7 +196,7 @@ describe.skipIf(!urlBase)("gestes du portail de l'artisan joués pour de vrai (a
 
     it("refuse sans métier, avec une zone illisible, et tout compte sans fiche d'artisan", async () => {
       expect((await mettreAJourMetiersZones({}, formulaire({ codes_postaux: "69003" }))).erreur).toBe("Choisissez au moins un métier.");
-      expect((await mettreAJourMetiersZones({}, formulaire({ metiers: ["plomberie"], codes_postaux: "Lyon" }))).erreur).toMatch(/^« LYON » n'est ni un code postal/);
+      expect((await mettreAJourMetiersZones({}, formulaire({ metiers: ["plomberie"], codes_postaux: "Lyon" }))).erreur).toMatch(/^« LYON » n’est ni un code postal/);
       for (const compte of [gerant, null]) {
         seConnecter(compte);
         expect(await mettreAJourMetiersZones({}, formulaire({ metiers: ["plomberie"], codes_postaux: "69003" }))).toEqual(REFUS_ARTISAN);

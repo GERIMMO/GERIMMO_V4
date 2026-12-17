@@ -62,7 +62,7 @@ describe.skipIf(!urlBase)("console : réglages et décisions du dirigeant, joué
       const avant = await budget();
       // L'action ne répète pas la garde : elle exige une session, puis la fonction SQL refuse (« Accès refusé »).
       await verifierGarde(profils, () => regler("500", avant.revision), (rendu, profil) => expect(rendu, profil.nom).toEqual({
-        erreur: profil.compte ? "Accès refusé" : "Connectez-vous à votre compte superadmin.",
+        erreur: profil.compte ? "Accès refusé" : "Connectez-vous à votre compte de supervision.",
       }), ["rpc:regler_budget_signature"]);
       expect(await budget()).toEqual(avant);
       expect(await journalAudit("signature_budget_modifie")).toEqual([]);

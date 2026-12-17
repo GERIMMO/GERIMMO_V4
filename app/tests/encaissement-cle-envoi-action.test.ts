@@ -175,7 +175,7 @@ describe.skipIf(!url)("Actions d'encaissement — clé d'envoi (D05) et confirma
       expect(r.dejaEnregistre).toBe(true);
       expect(r.succes).toContain("2,00 €");
       expect(r.succes).toContain("3,00 €");
-      expect(r.succes).toMatch(/n'a pas été pris en compte/);
+      expect(r.succes).toMatch(/n’a pas été pris en compte/);
       expect(await sommeEncaissee()).toBe(2);
     });
 
@@ -250,8 +250,8 @@ describe.skipIf(!url)("Actions d'encaissement — clé d'envoi (D05) et confirma
         expect(r.succes).toBeUndefined();
         expect(r.erreur).toBeUndefined();
         expect(r.confirmation).toMatchObject({ montant: 5040.01, resteDu: 1680, terme: 840, seuil: 5040 });
-        expect(r.confirmation?.message).toMatch(/Rien n'est encore enregistré/);
-        expect(r.confirmation?.message).toContain("5 040,01 €");
+        expect(r.confirmation?.message).toMatch(/Rien n’est encore enregistré/);
+        expect(r.confirmation?.message).toContain("5 040,01 €");
         expect(r.valeurs).toMatchObject({ montant: "5040.01", date_paiement: "2026-02-10" });
         expect(await compter("encaissements")).toBe(0);
         expect(await compter("quittances")).toBe(0);
@@ -260,8 +260,8 @@ describe.skipIf(!url)("Actions d'encaissement — clé d'envoi (D05) et confirma
       it("le cas du banc : « 840,00 » lu 84000 par un navigateur non francophone est signalé, avec le montant et le calcul", async () => {
         const r = await envoyer({ montant: "84000", cle_envoi: randomUUID() });
         expect(r.confirmation?.montant).toBe(84000);
-        expect(r.confirmation?.message).toContain("84 000,00 €");
-        expect(r.confirmation?.message).toContain("1 680,00 €");
+        expect(r.confirmation?.message).toContain("84 000,00 €");
+        expect(r.confirmation?.message).toContain("1 680,00 €");
         expect(r.confirmation?.message).toContain("840,00 €");
         expect(await compter("encaissements")).toBe(0);
       });

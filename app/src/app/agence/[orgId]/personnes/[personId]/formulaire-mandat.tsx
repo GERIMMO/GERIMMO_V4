@@ -86,7 +86,7 @@ export function FormulaireLigneMandat({
       <p className="text-sm text-muted-foreground">
         {nbLotsDetenus > 0
           ? "Tous les lots de cette personne figurent déjà dans un mandat, en préparation ou actif — rien à ajouter ici."
-          : "Cette personne ne détient aucun lot — ajoutez d'abord une détention sur un lot du parc pour composer le mandat."}
+          : "Cette personne ne détient aucun lot — ajoutez d’abord une détention sur un lot du parc pour composer le mandat."}
       </p>
     );
   }

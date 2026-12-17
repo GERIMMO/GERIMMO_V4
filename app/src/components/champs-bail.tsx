@@ -155,7 +155,7 @@ export function ChampsBail({
             <input type="hidden" name="nouveau_locataire_ville" value={nouveau.ville} />
             {!modaleOuverte && (
               <p className="text-xs text-muted-foreground">
-                Nouveau <b>locataire</b> : {nomComplet(nouveau) || "nom à compléter"} — {nouveau.email || "adresse email à compléter"}{" "}
+                Nouveau <b>locataire</b> : {nomComplet(nouveau) || "nom à compléter"} — {nouveau.email || "adresse e-mail à compléter"}{" "}
                 <button
                   type="button"
                   onClick={() => setModaleOuverte(true)}
@@ -220,7 +220,7 @@ export function ChampsBail({
               <div className="space-y-1.5"><Label htmlFor={`${prefixe}-nouveau-ville`}>Ville *</Label><Input id={`${prefixe}-nouveau-ville`} required maxLength={120} value={nouveau.ville} onChange={(e) => setNouveau({ ...nouveau, ville: e.target.value })} /></div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`${prefixe}-nouveau-email`}>Adresse email *</Label>
+              <Label htmlFor={`${prefixe}-nouveau-email`}>Adresse e-mail *</Label>
               <Input
                 id={`${prefixe}-nouveau-email`}
                 ref={refEmail}
@@ -231,8 +231,8 @@ export function ChampsBail({
                 onChange={(e) => setNouveau({ ...nouveau, email: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">
-                Une adresse ne peut appartenir qu&apos;à une seule fiche de
-                l&apos;agence.
+                Une adresse ne peut appartenir qu’à une seule fiche de
+                l’agence.
               </p>
             </div>
             <div className="flex items-center justify-end gap-2">
@@ -255,7 +255,7 @@ export function ChampsBail({
       {/* La date d'entrée est une mention obligatoire du contrat et pilote
           aussi l'échéancier : elle est exigée dès le brouillon. */}
       <div className="space-y-1.5">
-        <Label htmlFor={`${prefixe}-debut`}>Date d&apos;entrée *</Label>
+        <Label htmlFor={`${prefixe}-debut`}>Date d’entrée *</Label>
         <Input
           id={`${prefixe}-debut`}
           name="date_debut"
@@ -265,7 +265,7 @@ export function ChampsBail({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`${prefixe}-jour`}>Jour d&apos;échéance *</Label>
+        <Label htmlFor={`${prefixe}-jour`}>Jour d’échéance *</Label>
         <Input
           id={`${prefixe}-jour`}
           name="jour_echeance"
@@ -364,7 +364,7 @@ export function ChampsBail({
       </div>
       <p className="text-xs text-muted-foreground sm:col-span-2">
         * Mentions indispensables au contrat et à ses calculs. Saisissez 0
-        lorsqu&apos;un montant est volontairement nul.
+        lorsqu’un montant est volontairement nul.
       </p>
     </div>
   );

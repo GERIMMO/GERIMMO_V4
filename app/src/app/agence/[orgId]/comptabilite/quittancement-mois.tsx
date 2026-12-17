@@ -143,7 +143,7 @@ function ActionsLigne({ orgId, ligne: l, ventilationAffichee = false }: { orgId:
           <form data-saisie-confirmee action={actionEnc} className="relative z-10 inline-flex flex-wrap items-center gap-1.5">
             <BoutonEnvoi size="sm" variant="outline">
               {termeServiDAbord
-                ? `Encaisser ${eur(reste)} (${moisEnFrancais(termeServiDAbord)} d'abord)`
+                ? `Encaisser ${eur(reste)} (${moisEnFrancais(termeServiDAbord)} d’abord)`
                 : `Encaisser ${eur(reste)}`}
             </BoutonEnvoi>
           </form>
@@ -236,7 +236,7 @@ export function QuittancementMois({
         {/* Le mot du métier garde sa place ; une phrase le dit en clair (refonte du 20/11). */}
         {!proprietaire && (
           <CardDescription className="col-start-1">
-            Quittancer, c&apos;est encaisser le loyer puis remettre au locataire sa quittance, la preuve du paiement.
+            Quittancer, c’est encaisser le loyer puis remettre au locataire sa quittance, la preuve du paiement.
           </CardDescription>
         )}
         {/* « réglé en entier » : la formule de la tuile Encaissé de la page.
@@ -349,7 +349,7 @@ export function QuittancementMois({
             la bulle d'aide — faisaient lire l'écran comme une notice.
             Imputation du plus ancien au plus récent : RM-3.3.2. */}
         <p className="text-xs text-muted-foreground">
-          Un encaissement émet le reçu ou la quittance et passe l&apos;écriture —
+          Un encaissement émet le reçu ou la quittance et passe l’écriture —
           corrigeable depuis le bail.
         </p>
         <details className="information-depliable text-xs text-muted-foreground">
@@ -360,22 +360,22 @@ export function QuittancementMois({
           <ul className="mt-1 list-disc space-y-1 pl-4">
             <li>
               Un paiement partiel produit un reçu, promu en quittance au solde ;
-              l&apos;écriture de recette
+              l’écriture de recette
               {proprietaire
-                ? " s'inscrit au livre — sans honoraires, jamais."
-                : " s'accompagne des honoraires au taux du mandat."}
+                ? " s’inscrit au livre — sans honoraires, jamais."
+                : " s’accompagne des honoraires au taux du mandat."}
             </li>
             <li>
-              Le premier loyer d&apos;un bail est quittancé au prorata de la date
-              d&apos;entrée.
+              Le premier loyer d’un bail est quittancé au prorata de la date
+              d’entrée.
             </li>
             <li>
-              L&apos;argent s&apos;impute toujours du terme le plus ancien au plus
+              L’argent s’impute toujours du terme le plus ancien au plus
               récent : quand une dette antérieure existe, le bouton dit sur quel
               terme il ira, et le compte rendu dit où il est allé.
             </li>
             <li>
-              L&apos;encaissement en un clic vaut virement du jour ; un autre mode ou
+              L’encaissement en un clic vaut virement du jour ; un autre mode ou
               une autre date se saisit sur le bail.
             </li>
           </ul>

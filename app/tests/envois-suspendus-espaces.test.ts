@@ -107,8 +107,8 @@ describe("le profil d'un espace", () => {
     expect(ferme.match(/Envoi suspendu/g)).toHaveLength(2);
     const ouvert = rendre({ lectureSeule: true, envoisProposes: { avis: true, relances: true } });
     expect(ouvert).not.toContain("Envoi suspendu");
-    expect(ouvert).toMatch(/Avis d&#x27;échéance par e-mail[\s\S]{0,200}Automatique/);
-    expect(ouvert).toMatch(/Relances d&#x27;impayé par e-mail[\s\S]{0,200}Manuel/);
+    expect(ouvert).toMatch(/Avis d’échéance par e-mail[\s\S]{0,200}Automatique/);
+    expect(ouvert).toMatch(/Relances d’impayé par e-mail[\s\S]{0,200}Manuel/);
   });
 });
 
@@ -170,13 +170,14 @@ describe("l'enregistrement du profil", () => {
 describe("les phrases des écrans", () => {
   it("l'information de l'accueil dit ce qui reste suspendu et ce qui peut s'activer", () => {
     const ferme = texteInformationEnvois(false, false);
-    expect(ferme).toBe("Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement.");
+    expect(ferme).toBe("Vous pouvez préparer vos relances de loyer en PDF. Les relances locatives et les avis d’échéance par e-mail restent suspendus : ils ne sont pas envoyés automatiquement.");
     const avis = texteInformationEnvois(true, false);
-    expect(avis).toContain("Les avis d’échéance par courriel peuvent maintenant être activés");
-    expect(avis).toContain("Les relances locatives par courriel restent suspendues.");
+    expect(avis).toContain("Les avis d’échéance par e-mail peuvent maintenant être activés");
+    expect(avis).toContain("Les relances locatives par e-mail restent suspendues.");
     const relances = texteInformationEnvois(false, true);
-    expect(relances).toContain("Les relances automatiques par courriel peuvent maintenant être activées");
-    expect(relances).toContain("Les avis d’échéance par courriel restent suspendus.");
+    // Audit visuel du 15/12 (lot E) : « e-mail » partout à l’écran.
+    expect(relances).toContain("Les relances automatiques par e-mail peuvent maintenant être activées");
+    expect(relances).toContain("Les avis d’échéance par e-mail restent suspendus.");
     const tout = texteInformationEnvois(true, true);
     expect(tout).toContain("rien ne part tant que vous ne l’avez pas choisi");
     expect(tout).not.toContain("suspendu");

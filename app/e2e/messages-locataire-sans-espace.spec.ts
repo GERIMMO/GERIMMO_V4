@@ -51,13 +51,13 @@ for (const largeur of [390, 1440]) {
       await expect(page.getByRole("navigation", { name: "Dans cette fiche" }).getByRole("link", { name: "Biens et baux" })).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Dans cette fiche" }).getByRole("link", { name: "Messages" })).toBeVisible();
       const carte = page.locator("#messages");
-      await expect(carte).toContainText("invitez d'abord cette personne dans son espace locataire");
+      await expect(carte).toContainText("invitez d’abord cette personne dans son espace locataire");
       await expect(carte.locator("textarea")).toHaveCount(0);
       const inviter = carte.getByRole("link", { name: "Inviter", exact: true });
       await expect(inviter).toHaveAttribute("href", "#acces-locataire");
       await inviter.click();
       await expect(page).toHaveURL(/#acces-locataire$/);
-      await expect(page.locator("#acces-locataire")).toContainText("Donnez-lui l'accès à son espace locataire");
+      await expect(page.locator("#acces-locataire")).toContainText("Donnez-lui l’accès à son espace locataire");
       await expect(page.locator("#acces-locataire")).not.toContainText("futur locataire");
       expect(await debordementHorizontal(page)).toBe(0);
       await page.screenshot({ path: info.outputPath("fiche-sans-espace.png"), fullPage: true });

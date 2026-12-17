@@ -73,7 +73,7 @@ export type EtatReinitialisation = { message?: string; erreur?: string };
 // La réponse est TOUJOURS la même, que le compte existe ou non : on ne révèle
 // jamais quelles adresses ont un compte Gerimmo (énumération de comptes).
 const MESSAGE_NEUTRE =
-  "Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé. Pensez à vérifier vos courriers indésirables.";
+  "Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé. Pensez à vérifier vos courriers indésirables.";
 
 export async function demanderReinitialisation(
   _etat: EtatReinitialisation,
@@ -191,7 +191,7 @@ export async function definirNouveauMotDePasse(
   const { error } = await supabase.auth.updateUser({ password: motDePasse, ...(profil ? { data: profil } : {}) });
   if (error) {
     if (error.code === "same_password") {
-      return refus("Le nouveau mot de passe doit être différent de l'ancien.", "mot_de_passe");
+      return refus("Le nouveau mot de passe doit être différent de l’ancien.", "mot_de_passe");
     }
     if (error.code === "weak_password") {
       return refus(
@@ -324,7 +324,7 @@ export async function inscrireProprietaire(
   const { adresse, code_postal: codePostal, ville } = coordonnees;
 
   if (!nom) return { erreur: "Le nom est obligatoire.", valeurs };
-  if (!email) return { erreur: "L'adresse e-mail est obligatoire.", valeurs };
+  if (!email) return { erreur: "L’adresse e-mail est obligatoire.", valeurs };
   // Ces champs voyagent dans le jeton de session : une borne, dite en clair (audit du 13/10, AUD-B-02).
   const tropLong = champTropLong({ nom, prenom, email, telephone, adresse, code_postal: codePostal, ville });
   if (tropLong) return { erreur: tropLong, valeurs: valeursBornees(valeurs) };
@@ -336,7 +336,7 @@ export async function inscrireProprietaire(
   const codeParrainage = codeSaisi ? normaliserCode(codeSaisi) : null;
   if (codeSaisi && !codeParrainage) {
     return {
-      erreur: "Le code de parrainage n'a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.",
+      erreur: "Le code de parrainage n’a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.",
       valeurs,
     };
   }
@@ -417,7 +417,7 @@ export async function creerCompteArtisan(
   delete valeurs.confirmation;
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
-  if (!email) return { erreur: "L'adresse e-mail est obligatoire.", valeurs };
+  if (!email) return { erreur: "L’adresse e-mail est obligatoire.", valeurs };
   const emailTropLong = champTropLong({ email });
   if (emailTropLong) return { erreur: emailTropLong, valeurs: valeursBornees(valeurs) };
 
@@ -492,12 +492,12 @@ export async function ouvrirEspaceProprietaire(
     p_version: CONDITIONS_VERSION,
     p_source: "espace_proprietaire",
   });
-  if (erreurCgu) return { erreur: "L'acceptation des conditions n'a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
+  if (erreurCgu) return { erreur: "L’acceptation des conditions n’a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
 
   const { data: orgId, error } = await supabase.rpc("initialiser_espace_proprietaire");
   // Refus métier (adresse d'un mandant — exclusivité PD/PM) : dit tel quel.
   if (error || !orgId) {
-    return { erreur: error ? sansJargon(error.message) : "L'espace n'a pas pu être ouvert. Réessayez dans un instant.", valeurs };
+    return { erreur: error ? sansJargon(error.message) : "L’espace n’a pas pu être ouvert. Réessayez dans un instant.", valeurs };
   }
   redirect(baseEspace(orgId, true));
 }

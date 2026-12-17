@@ -41,7 +41,7 @@ test("la synthèse d'alertes qui s'ouvre à l'arrivée tient dans l'écran et se
   // 1. Elle tient dans la fenêtre, entièrement.
   const fenetre = page.viewportSize()!.width;
   const boite = (await modale.boundingBox())!;
-  expect(boite.x, "la modale commence dans l'écran").toBeGreaterThanOrEqual(0);
+  expect(boite.x, "la modale commence dans l’écran").toBeGreaterThanOrEqual(0);
   expect(
     boite.x + boite.width,
     `la modale déborde : elle finit à ${Math.round(boite.x + boite.width)} px pour une fenêtre de ${fenetre} px`
@@ -61,7 +61,7 @@ test("la synthèse d'alertes qui s'ouvre à l'arrivée tient dans l'écran et se
     `le voile ne couvre que ${Math.round(boiteVoile.height)} px sur ${hauteurFenetre} : ` +
       "un ancêtre capture le position:fixed (backdrop-filter, transform, filter…)"
   ).toBeGreaterThanOrEqual(hauteurFenetre - 1);
-  expect(boiteVoile.y, "le voile commence en haut de l'écran").toBeLessThanOrEqual(1);
+  expect(boiteVoile.y, "le voile commence en haut de l’écran").toBeLessThanOrEqual(1);
   // Et la fenêtre elle-même n'est pas rognée : son pied est visible.
   expect(
     boite.y + boite.height,

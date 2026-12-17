@@ -46,7 +46,7 @@ export function ChoixEspace({
   return (
     <div className="space-y-3">
       <p className="text-muted-foreground">
-        Votre compte est créé, mais il n&apos;est encore rattaché à aucun espace.
+        Votre compte est créé, mais il n’est encore rattaché à aucun espace.
       </p>
 
       {/* 1. Je gère mes propres biens — l'espace s'ouvre ici, en une étape. */}
@@ -157,7 +157,7 @@ export function ChoixEspace({
         <span className="min-w-0 flex-1">
           <span className="block font-medium">Je suis locataire</span>
           <span className="block text-xs text-muted-foreground">
-            C&apos;est votre bailleur, ou son gestionnaire, qui vous envoie l&apos;invitation, à cette adresse
+            C’est votre bailleur, ou son gestionnaire, qui vous envoie l’invitation, à cette adresse
             e-mail. Vérifiez vos courriers, ou demandez-la-lui.
           </span>
         </span>

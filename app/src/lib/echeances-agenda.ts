@@ -59,7 +59,10 @@ export type TermeBailLu = { bailId: string; jour: string; lotNom: string | null;
 export type LimiteCongeLue = { bailId: string; jour: string; terme: string; lotNom: string | null; locataire: string | null };
 
 const euros = (centimes: number) =>
-  `${(centimes / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  `${(centimes / 100)
+    .toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    // Audit visuel 15/12 : espace insécable visible pour les milliers, sans import (module tenu à ses seuls imports).
+    .replace(/\u202F/g, "\u00A0")} €`;
 
 const quiEtOu = (locataire: string | null, lotNom: string | null) =>
   [locataire?.trim() || "Locataire non renseigné", lotNom?.trim() || "Logement du bail"].join(" · ");

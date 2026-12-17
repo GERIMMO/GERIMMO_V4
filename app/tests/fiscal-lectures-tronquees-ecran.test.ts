@@ -89,6 +89,8 @@ describe("X12 (FIN-12) : qualifications et captures se lisent pour les écriture
     expect(texte).not.toContain("À compléter");
     expect(texte).not.toContain("pièces restent à qualifier");
     expect(texte).not.toContain("Aucun montant n'est affiché");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(texte).not.toContain("Aucun montant n’est affiché");
   });
 
   it("les deux lectures posent un filtre `in` sur les identifiants des écritures de l'année et de leurs pièces d'origine", async () => {
@@ -125,6 +127,8 @@ describe("X12 (FIN-12) : qualifications et captures se lisent pour les écriture
     const texte = await page();
     expect(texte).toContain("1 560,00 €");
     expect(texte).not.toContain("Aucun montant n'est affiché");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(texte).not.toContain("Aucun montant n’est affiché");
   });
 
   it("une pièce sans lot, qualifiée pour un lot du périmètre, reste lue", async () => {
@@ -158,6 +162,8 @@ describe("X12 : une lecture qui atteint le plafond fait refuser tout montant, av
     const texte = await page();
     expect(texte).toContain("Recettes confirmées");
     expect(texte).not.toContain("Aucun montant n'est affiché");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(texte).not.toContain("Aucun montant n’est affiché");
   });
 
   it("plus de 1 000 versions de qualification pour les pièces de l'année : la lecture des qualifications est nommée", async () => {

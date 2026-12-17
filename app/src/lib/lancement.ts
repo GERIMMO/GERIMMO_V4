@@ -31,15 +31,15 @@ export const LANCEMENT_GRATUIT = true;
 /** Le texte du dirigeant, phrase par phrase (la première est mise en avant à l'écran). Texte exact : ne pas reformuler. */
 export const PHRASES_LANCEMENT = [
   `${MARQUE.nom} est gratuit pendant toute sa période de lancement, sans limite de logements.`,
-  "Les premiers inscrits garderont un avantage à vie quand l'offre évoluera.",
-  "Vous serez toujours prévenu à l'avance, et rien ne sera jamais prélevé sans votre accord.",
+  "Les premiers inscrits garderont un avantage à vie quand l’offre évoluera.",
+  "Vous serez toujours prévenu à l’avance, et rien ne sera jamais prélevé sans votre accord.",
 ] as const;
 
 export const TEXTE_LANCEMENT = PHRASES_LANCEMENT.join(" ");
 
 /** Le refus d'un geste qui ferait payer, pendant le lancement. Aucun prix, aucune date. */
 export const MOTIF_LANCEMENT_GRATUIT =
-  `Pendant sa période de lancement, ${MARQUE.nom} est gratuit : aucun abonnement ni paiement n'est possible pour l'instant, et rien ne vous est prélevé.`;
+  `Pendant sa période de lancement, ${MARQUE.nom} est gratuit : aucun abonnement ni paiement n’est possible pour l’instant, et rien ne vous est prélevé.`;
 
 /** La courte mention des pages publiques et des espaces, à la place de « 2 mois d'essai ». */
 export const MENTION_LANCEMENT = "Gratuit pendant le lancement";
@@ -58,7 +58,7 @@ export function badgeOffre(lancement: boolean = LANCEMENT_GRATUIT): string {
 
 /** Le bouton d'inscription des outils et du journal. */
 export function appelInscription(lancement: boolean = LANCEMENT_GRATUIT): string {
-  return lancement ? `Créer mon compte — ${MENTION_LANCEMENT.toLowerCase()}` : `Créer mon compte — ${dureeEssai()} d'essai`;
+  return lancement ? `Créer mon compte — ${MENTION_LANCEMENT.toLowerCase()}` : `Créer mon compte — ${dureeEssai()} d’essai`;
 }
 
 /**
@@ -66,9 +66,9 @@ export function appelInscription(lancement: boolean = LANCEMENT_GRATUIT): string
  * première facture d'un filleul : aucune n'existe pendant le lancement. La carte du profil ne promet donc rien ; le code
  * et le lien restent valables, et le lien entre parrain et filleul reste enregistré à l'inscription.
  */
-export const PROMESSE_PARRAIN_LANCEMENT = "Invitez d'autres propriétaires";
+export const PROMESSE_PARRAIN_LANCEMENT = "Invitez d’autres propriétaires";
 export const PARRAINAGE_LANCEMENT =
-  `Pendant le lancement, ${MARQUE.nom} est gratuit pour tous : le parrainage ne donne lieu à aucun mois offert. Partagez votre code ou votre lien : il reste enregistré avec l'inscription de la personne invitée.`;
+  `Pendant le lancement, ${MARQUE.nom} est gratuit pour tous : le parrainage ne donne lieu à aucun mois offert. Partagez votre code ou votre lien : il reste enregistré avec l’inscription de la personne invitée.`;
 
 /** Le refus serveur, ou `null` hors lancement. Un seul point de décision pour toutes les actions qui feraient payer. */
 export function refusPaiementLancement(lancement: boolean = LANCEMENT_GRATUIT): string | null {

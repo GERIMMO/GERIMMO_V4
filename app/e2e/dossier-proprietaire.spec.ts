@@ -26,7 +26,7 @@ for (const largeur of [390, 1440]) {
       for (const nom of noms) await expect(page.getByRole('heading', { name: nom, exact: true })).toBeVisible();
     }
     // Un logement vacant n'affiche plus de carte occupants vide.
-    await expect(page.getByRole('heading', { name: 'Locataires & garants', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Locataires et garants', exact: true })).toHaveCount(0);
     const documents = page.locator('#documents-lot');
     await page.getByRole('tab', { name: 'Documents', exact: true }).click();
     await expect(documents).toBeVisible();
@@ -247,7 +247,7 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await page.goto(`/espace/${ORG}/personnes/${locataireId}`);
     await expect(page.locator('#rattachements')).toContainText(`E2E chambres ${suffixe} · Chambre bleue ${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes/${garantId}`);
-    await expect(page.locator('#rattachements')).toContainText(`Garant de Coloc${suffixe} Inès`);
+    await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
     const ligne = (nom: string) => page.locator('li').filter({ hasText: nom }).first();
     await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · bail en préparation');

@@ -71,7 +71,7 @@ export async function traiterAppels(request: Request) {
   const attendu = process.env.CRON_SECRET;
   if (!attendu) {
     return Response.json(
-      { erreur: "CRON_SECRET absente : la tâche d'envoi est désactivée." },
+      { erreur: "CRON_SECRET absente : la tâche d’envoi est désactivée." },
       { status: 503 }
     );
   }
@@ -83,7 +83,7 @@ export async function traiterAppels(request: Request) {
   const supabase = clientDeService();
   if (!supabase) {
     return Response.json(
-      { erreur: "SUPABASE_SERVICE_ROLE_KEY absente : la tâche d'envoi ne peut pas lire." },
+      { erreur: "SUPABASE_SERVICE_ROLE_KEY absente : la tâche d’envoi ne peut pas lire." },
       { status: 503 }
     );
   }

@@ -30,11 +30,11 @@ export async function envoyerMessageLocataire(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { erreur: "Vous n'êtes pas connecté." };
+  if (!user) return { erreur: "Vous n’êtes pas connecté." };
 
   const valeurs = valeursDuFormulaire(formData);
   const texte = String(formData.get("texte") ?? "").trim();
-  if (!texte) return { erreur: "Écrivez votre message avant d'envoyer.", valeurs };
+  if (!texte) return { erreur: "Écrivez votre message avant d’envoyer.", valeurs };
   const { error } = await supabase.rpc("envoyer_message_locataire", {
     p_org: orgId,
     p_texte: texte,
@@ -57,7 +57,7 @@ export async function repondreMessagePersonne(
 
   const valeurs = valeursDuFormulaire(formData);
   const texte = String(formData.get("texte") ?? "").trim();
-  if (!texte) return { erreur: "Écrivez votre réponse avant d'envoyer.", valeurs };
+  if (!texte) return { erreur: "Écrivez votre réponse avant d’envoyer.", valeurs };
   const { error } = await supabase.rpc("repondre_message_personne", {
     p_org: orgId,
     p_person: personId,
@@ -80,7 +80,7 @@ export async function repondreMessagePersonne(
     avertissement: envoi.envoyee
       ? undefined
       : envoi.motif === "sans_adresse"
-        ? "Le locataire n'a pas d'adresse e-mail : il ne sera prévenu qu'en ouvrant son espace."
-        : "L'e-mail d'annonce n'a pas pu partir ; la réponse reste lisible dans son espace.",
+        ? "Le locataire n’a pas d’adresse e-mail : il ne sera prévenu qu’en ouvrant son espace."
+        : "L’e-mail d’annonce n’a pas pu partir ; la réponse reste lisible dans son espace.",
   };
 }

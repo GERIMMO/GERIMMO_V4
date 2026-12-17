@@ -83,7 +83,7 @@ export async function importerParc(
 ): Promise<EtatImport> {
   const { supabase, user, role } = await verifierGerant(orgId);
   if (!user || !role || !ROLES_RESPONSABLES.includes(role)) {
-    return { erreur: "Réservé au responsable de l'organisation : un import engage tout le parc." };
+    return { erreur: "Réservé au responsable de l’organisation : un import engage tout le parc." };
   }
 
   const bascule = formData.get("bascule") !== null;
@@ -117,7 +117,7 @@ export async function importerParc(
     };
   }
   if (lecture.lignes.length === 0) {
-    return { erreur: "Le fichier ne contient aucune ligne sous l'en-tête.", contenu, fichier };
+    return { erreur: "Le fichier ne contient aucune ligne sous l’en-tête.", contenu, fichier };
   }
   if (lecture.lignes.length > LIGNES_MAX) {
     return {

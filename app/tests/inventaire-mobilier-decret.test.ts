@@ -39,7 +39,7 @@ describe("ajouterMobilierDecret", () => {
   it("crée les onze lignes d'un inventaire vide, en un exemplaire, sans état, dans l'ordre du décret", async () => {
     const { inserts, lectureFiltres } = client([]);
     const retour = await ajouterMobilierDecret("org", "bail", {}, new FormData());
-    expect(retour.succes).toBe("11 éléments ajoutés à l'inventaire : précisez l'état et la quantité de chacun.");
+    expect(retour.succes).toBe("11 éléments ajoutés à l’inventaire : précisez l’état et la quantité de chacun.");
     expect(lectureFiltres).toEqual([["bail_id", "bail"], ["organization_id", "org"]]);
     const lignes = inserts[0] as Record<string, unknown>[];
     expect(lignes.map((l) => l.designation)).toEqual([...MOBILIER_DECRET_2015_981]);
@@ -50,7 +50,7 @@ describe("ajouterMobilierDecret", () => {
   it("saute les éléments déjà présents et les compte dans le message", async () => {
     const { inserts } = client([{ designation: "luminaires" }, { designation: "Table et sièges" }, { designation: "Canapé" }]);
     const retour = await ajouterMobilierDecret("org", "bail", {}, new FormData());
-    expect(retour.succes).toBe("9 éléments ajoutés à l'inventaire : précisez l'état et la quantité de chacun. 2 éléments déjà présents.");
+    expect(retour.succes).toBe("9 éléments ajoutés à l’inventaire : précisez l’état et la quantité de chacun. 2 éléments déjà présents.");
     const lignes = inserts[0] as Record<string, unknown>[];
     expect(lignes).toHaveLength(9);
     expect(lignes.map((l) => l.designation)).not.toContain("Luminaires");

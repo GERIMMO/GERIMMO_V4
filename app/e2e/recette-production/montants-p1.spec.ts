@@ -168,7 +168,7 @@ test.describe("P1 « montant faux » (Q3/Q5) : D04, D05, D37, D38", MONTANTS, ()
     await page.goto(`${espaceDe("proprietaire")}/baux/${d.bail}`);
     await page.getByRole("tab", { name: "Suivi", exact: true }).click();
     await page.locator("#loyers > summary").click();
-    await expect(carteLoyers(page)).toContainText("Loyers & paiements");
+    await expect(carteLoyers(page)).toContainText(/Loyers (&|et) paiements/);
     await expect(montantSaisi(page)).toHaveAttribute("type", "text");
     // Le champ doit être visible et sélectionné avant la frappe, puis le bouton actif avant l'envoi.
     // La lecture de sa valeur distingue une saisie perdue dans le navigateur d'un refus du serveur.
@@ -187,7 +187,7 @@ test.describe("P1 « montant faux » (Q3/Q5) : D04, D05, D37, D38", MONTANTS, ()
     await cliquer(boutonEncaisser(page));
     await expect(carteLoyers(page)).toContainText(/840,00\s€ encaissés/);
     // Aucune demande de confirmation : 840,00 € est le terme dû, pas un montant cent fois trop grand.
-    await expect(carteLoyers(page).getByText("Vérifiez ce montant avant de l'enregistrer")).toHaveCount(0);
+    await expect(carteLoyers(page).getByText(/Vérifiez ce montant avant de l['’]enregistrer/)).toHaveCount(0);
     expect((await encaissements()).map((e) => e.montant)).toEqual(["840.00"]);
     // Après rechargement, la liste et le récapitulatif doivent restituer le montant exact.
     await rechargerLoyers(page);
@@ -228,7 +228,7 @@ test.describe("P1 « montant faux » (Q3/Q5) : D04, D05, D37, D38", MONTANTS, ()
     await expect(cle).toHaveValue(cleEnvoi);
     if ((await montantSaisi(page).inputValue()) !== "15,00") await montantSaisi(page).fill("15,00");
     await cliquer(boutonEncaisser(page));
-    await expect(carteLoyers(page)).toContainText("est déjà enregistré : il n'a pas été enregistré une seconde fois");
+    await expect(carteLoyers(page)).toContainText(/est déjà enregistré : il n['’]a pas été enregistré une seconde fois/);
     const lignes = await encaissements();
     expect(lignes.map((e) => e.montant)).toEqual(["840.00", "15.00"]);
     expect(lignes[1].cle_envoi).toBe(cleEnvoi);

@@ -34,7 +34,7 @@ import { MARQUE } from "@/lib/marque";
 function titreComptabilite(role: string, estProprietaire: boolean): string {
   if (estProprietaire) return "Livre recettes-dépenses";
   void role;
-  return "Écritures & rapports de gestion";
+  return "Écritures et rapports de gestion";
 }
 
 
@@ -313,12 +313,12 @@ export default async function PageComptabilite(props: {
         <div className="kpi vert">
           <span className="eyebrow">Recettes</span>
           <span className="chiffre montant mt-1 block">{eur(recettes)}</span>
-          <span className="block text-xs text-muted-foreground">depuis l&apos;origine</span>
+          <span className="block text-xs text-muted-foreground">depuis l’origine</span>
         </div>
         <div className="kpi">
           <span className="eyebrow">Dépenses</span>
           <span className="chiffre montant mt-1 block">{eur(depenses)}</span>
-          <span className="block text-xs text-muted-foreground">depuis l&apos;origine</span>
+          <span className="block text-xs text-muted-foreground">depuis l’origine</span>
         </div>
         <div className="kpi">
           <span className="eyebrow">Net</span>
@@ -369,7 +369,7 @@ export default async function PageComptabilite(props: {
 
               </CardDescription>
               <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:justify-self-start">
-                <span className="lien-discret">Loyers &amp; charges →</span>
+                <span className="lien-discret">Loyers et charges →</span>
               </CardAction>
             </CardHeader>
           </Card>
@@ -407,7 +407,7 @@ export default async function PageComptabilite(props: {
               une fois la balance d'ouverture passée — la mention la remplace. */}
           {!estProprietaire && role === "admin_agence" && !repriseFaite &&
             <a href={`${base}/comptabilite/reprise`} className={LIEN_PASSAGE}>
-              Reprendre mes comptes — balance d&apos;ouverture
+              Reprendre la comptabilité — balance d’ouverture
             </a>}
           {/* S9a : seul le propriétaire direct bénéficie de l'aide fiscale */}
           {estProprietaire &&
@@ -417,7 +417,7 @@ export default async function PageComptabilite(props: {
         </div>
         {!estProprietaire && role === "admin_agence" && repriseFaite && (
           <p className="mt-2 text-sm text-muted-foreground">
-            Balance d&apos;ouverture reprise le{" "}
+            Balance d’ouverture reprise le{" "}
             {formaterDate(repriseFaite.basculee_le ?? repriseFaite.date_bascule ?? "")}.
           </p>
         )}
@@ -453,9 +453,9 @@ export default async function PageComptabilite(props: {
           <CardTitle>Saisir une écriture</CardTitle>
           <CardDescription>
             Deux dates : celle de la pièce justificative, et celle à laquelle
-            l&apos;écriture compte (son mois comptable).
+            l’écriture compte (son mois comptable).
             {estProprietaire
-              ? " Les loyers encaissés s'inscrivent tout seuls."
+              ? " Les loyers encaissés s’inscrivent tout seuls."
               : " Les honoraires, eux, se créent tout seuls à chaque encaissement de loyer."}
           </CardDescription>
         </CardHeader>
@@ -561,8 +561,8 @@ export default async function PageComptabilite(props: {
           <CardDescription>
             {journalTronque
               ? portefeuille
-                ? `Les écritures de votre portefeuille parmi les ${LIGNES_JOURNAL} plus récentes de l'agence. Le livre en contient davantage : l'export porte tout votre portefeuille.`
-                : `Les ${LIGNES_JOURNAL} écritures les plus récentes, de la plus récente à la plus ancienne. Le livre en contient davantage : l'export les porte toutes.`
+                ? `Les écritures de votre portefeuille parmi les ${LIGNES_JOURNAL} plus récentes de l’agence. Le livre en contient davantage : l’export porte tout votre portefeuille.`
+                : `Les ${LIGNES_JOURNAL} écritures les plus récentes, de la plus récente à la plus ancienne. Le livre en contient davantage : l’export les porte toutes.`
               : portefeuille
                 ? "Les écritures de votre portefeuille, de la plus récente à la plus ancienne."
                 : "Toutes les écritures, de la plus récente à la plus ancienne."}{" "}
@@ -572,7 +572,7 @@ export default async function PageComptabilite(props: {
         <CardContent>
           {lignes.length === 0 ? (
             <div className="vide-guide">
-              <p className="titre">Aucune écriture pour l&apos;instant</p>
+              <p className="titre">Aucune écriture pour l’instant</p>
               <p className="explication">
                 Les encaissements alimentent automatiquement le journal.
                 <Link href={hrefVue("saisie")} className="mt-2 block font-medium text-primary underline">Ajouter une écriture</Link>

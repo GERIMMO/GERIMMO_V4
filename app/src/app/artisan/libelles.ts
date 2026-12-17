@@ -5,6 +5,8 @@
 // sont ce que l'artisan lit. Une seule source pour tous les écrans du portail —
 // aucun écran n'affiche jamais « remplacement_equipement » brut.
 
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
 export const METIERS: Record<string, string> = {
   plomberie: "Plomberie",
   chauffage: "Chauffage",
@@ -31,7 +33,7 @@ export const LISTE_METIERS = [
 // que le dire.
 export const NATURES_TRAVAUX: Record<string, string> = {
   entretien_courant: "Entretien courant",
-  remplacement_equipement: "Remplacement d'équipement",
+  remplacement_equipement: "Remplacement d’équipement",
   clos_et_couvert: "Clos et couvert",
   reseaux_encastres: "Réseaux encastrés",
   gros_oeuvre: "Gros œuvre",
@@ -50,10 +52,10 @@ export const PIECES_ARTISAN: Record<string, string> = {
 // autres pièces alertent sans jamais retirer des listes (module 8).
 export const PORTEE_PIECES: Record<string, string> = {
   decennale:
-    "Sans elle à jour, vous n'êtes plus proposé pour les travaux qui l'exigent : remplacement d'équipement, clos et couvert, réseaux encastrés, gros œuvre. L'entretien courant reste ouvert, et une intervention en cours n'est jamais interrompue.",
-  rc_pro: "Demandée à l'inscription. Son expiration ne vous retire d'aucune liste.",
-  urssaf: "Renouvelée tous les 6 mois. Son expiration ne vous retire d'aucune liste.",
-  kbis: "Renouvelé tous les 3 mois. Son expiration ne vous retire d'aucune liste.",
+    "Sans elle à jour, vous n’êtes plus proposé pour les travaux qui l’exigent : remplacement d’équipement, clos et couvert, réseaux encastrés, gros œuvre. L’entretien courant reste ouvert, et une intervention en cours n’est jamais interrompue.",
+  rc_pro: "Demandée à l’inscription. Son expiration ne vous retire d’aucune liste.",
+  urssaf: "Renouvelée tous les 6 mois. Son expiration ne vous retire d’aucune liste.",
+  kbis: "Renouvelé tous les 3 mois. Son expiration ne vous retire d’aucune liste.",
   certification: "Facultative, et sans date de fin obligatoire.",
 };
 
@@ -169,13 +171,33 @@ export function jourLong(iso: string | null | undefined): string {
   });
 }
 
+/**
+ * « 9 h », « 14 h 30 » : l'heure à la française, avec des espaces insécables (« h » ne part pas seul à la ligne).
+ * Audit visuel du 15/12 : « 09:00 – 11:00 » se lisait à l'anglaise, à côté de dates écrites en toutes lettres.
+ */
+export function heureEnFrancais(heures: number | string, minutes: number | string): string {
+  // Chiffres écrits, sans conversion en nombre : « 09 » → « 9 », « 00 » → pas de minutes.
+  const h = String(heures).replace(/^0(?=\d)/, "");
+  const mn = String(minutes).padStart(2, "0");
+  return mn === "00" ? `${h}\u00A0h` : `${h}\u00A0h\u00A0${mn}`;
+}
+
+/** « 09:00 » ou « 14:30 » (la valeur d'un champ horaire) → « 9 h », « 14 h 30 » ; tel quel s'il est illisible. */
+export function heureSaisieEnFrancais(hhmm: string): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(hhmm);
+  return m ? heureEnFrancais(m[1], m[2]) : hhmm;
+}
+
 export function heure(iso: string | null | undefined): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleTimeString("fr-FR", {
+  const parties = new Intl.DateTimeFormat("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: FUSEAU,
-  });
+  }).formatToParts(new Date(iso));
+  const valeur = (type: "hour" | "minute") => parties.find((p) => p.type === type)?.value ?? "00";
+  return heureEnFrancais(valeur("hour"), valeur("minute"));
 }
 
 export function creneauTexte(debut: string | null, fin: string | null): string {
@@ -230,7 +252,7 @@ export function formaterTelephone(telephone: string | null | undefined): string 
 
 export function euros(cents: number | null | undefined): string {
   if (cents === null || cents === undefined) return "—";
-  return (cents / 100).toLocaleString("fr-FR", {
+  return nombreAffiche(cents / 100, {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 2,
@@ -279,7 +301,7 @@ export function degreEcheance(jours: number | null, expiree: boolean): DegreEche
 export function texteEcheance(jours: number | null, expiree: boolean): string {
   if (expiree) return "Expirée";
   if (jours === null || jours === undefined) return "Sans date de fin";
-  if (jours === 0) return "Expire aujourd'hui";
+  if (jours === 0) return "Expire aujourd’hui";
   if (jours === 1) return "Expire demain";
   return `Expire dans ${jours} jours`;
 }

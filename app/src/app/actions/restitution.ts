@@ -229,7 +229,7 @@ export async function rafraichirMontantsRestitution(
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   return {
-    succes: `Montants réarrêtés à aujourd'hui — loyers et charges restant dus : ${Number(data)} €.`,
+    succes: `Montants réarrêtés à aujourd’hui — loyers et charges restant dus : ${Number(data)} €.`,
   };
 }
 
@@ -245,7 +245,7 @@ export async function marquerDecompteEnvoye(
   if (!user) return { erreur: "Accès refusé." };
   const valeurs = valeursDuFormulaire(formData);
   const date = String(formData.get("date") ?? "").trim();
-  if (!date) return { erreur: "Indiquez la date d'envoi.", valeurs };
+  if (!date) return { erreur: "Indiquez la date d’envoi.", valeurs };
   const { error } = await supabase.rpc("marquer_decompte_envoye", {
     p_restitution: restitutionId,
     p_date: date,
@@ -255,7 +255,7 @@ export async function marquerDecompteEnvoye(
   // Décision D36 : l'envoi n'est qu'un envoi. La mise à disposition du décompte au locataire
   // (« Mes documents », option C) est reportée : c'est un geste distinct (partager_document_locataire,
   // RM-12), et l'effet d'une créance publiée n'a pas encore été examiné.
-  return { succes: "Décompte marqué envoyé — l'alerte d'envoi est fermée." };
+  return { succes: "Décompte marqué envoyé — l’alerte d’envoi est fermée." };
 }
 
 export async function finaliserDecompte(
@@ -277,7 +277,7 @@ export async function finaliserDecompte(
       if (manque)
         return {
           erreur: `Le bail prévoit ${eur(manque.prevu)} de dépôt de garantie et ${manque.enregistre === 0
-            ? "aucun versement n'est enregistré"
+            ? "aucun versement n’est enregistré"
             : `${eur(manque.enregistre)} seulement sont enregistrés`} : confirmez ce montant avant de finaliser.`,
         };
     }

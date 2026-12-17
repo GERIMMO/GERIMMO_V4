@@ -25,6 +25,7 @@ import { COULEURS_STATUT_APPEL_LOYER, soldeDesTermesLocataire, termeLocataireARe
 import { LIBELLE_PAIEMENT_PARTIEL, tagLocataire } from "./pastille-locataire";
 import { FIN_ENGAGEMENT_EPOUX_PACS } from "@/lib/locataire-textes";
 import { colocationDesBaux, montantCommun, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "./votre-colocation";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 // Les cartes indicateurs se cliquent EN ENTIER (24/09), comme les tuiles
 // a.kpi de l'agence : seul le lien de 12 px du bas réagissait, le gros
@@ -268,7 +269,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
       cle: "creneau-illisible",
       titre: "Un rendez-vous attend peut-être votre choix",
       detail:
-        "Nous n'avons pas pu le vérifier à l'instant. Ouvrez « Mes demandes » : s'il y a des dates à choisir, elles s'y trouvent.",
+        "Nous n’avons pas pu le vérifier à l’instant. Ouvrez « Mes demandes » : s’il y a des dates à choisir, elles s’y trouvent.",
       href: `/locataire/${orgId}/demandes`,
       action: "Vérifier",
     });
@@ -280,7 +281,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
           ? `${interventionsAPlanifier} rendez-vous attendent votre choix`
           : "Un rendez-vous attend votre choix",
       detail:
-        "L'artisan a proposé des dates. Tant que vous n'en choisissez pas une, l'intervention n'est pas programmée.",
+        "L’artisan a proposé des dates. Tant que vous n’en choisissez pas une, l’intervention n’est pas programmée.",
       href: `/locataire/${orgId}/demandes`,
       action: "Choisir",
     });
@@ -314,11 +315,11 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
       titre: assuranceDateInconnue
         ? "La date de votre assurance est à vérifier"
         : derniere
-        ? "Votre attestation d'assurance a expiré"
-        : "Votre attestation d'assurance manque",
+        ? "Votre attestation d’assurance a expiré"
+        : "Votre attestation d’assurance manque",
       detail: assuranceDateInconnue
         ? `Votre attestation est déposée, mais sa date d’expiration n’est pas renseignée. Vérifiez-la avec votre ${qui}.`
-        : "L'assurance habitation est obligatoire pendant toute la durée du bail — une photo lisible suffit.",
+        : "L’assurance habitation est obligatoire pendant toute la durée du bail — une photo lisible suffit.",
       href: assuranceDateInconnue ? `/locataire/${orgId}/contact` : `/locataire/${orgId}/documents#assurance`,
       action: assuranceDateInconnue ? "Contacter" : "Déposer",
     });
@@ -327,9 +328,9 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
     // une pièce qu'on a déjà entre les mains contredirait la pastille.
     aFaire.push({
       cle: "assurance",
-      titre: `Votre attestation d'assurance expire le ${formaterDate(derniere.expire_le)}`,
+      titre: `Votre attestation d’assurance expire le ${formaterDate(derniere.expire_le)}`,
       detail:
-        "L'assurance habitation est obligatoire pendant toute la durée du bail — déposez la nouvelle attestation dès que votre assureur vous l'envoie, une photo lisible suffit.",
+        "L’assurance habitation est obligatoire pendant toute la durée du bail — déposez la nouvelle attestation dès que votre assureur vous l’envoie, une photo lisible suffit.",
       href: `/locataire/${orgId}/documents#assurance`,
       action: "Renouveler",
     });
@@ -345,7 +346,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         : `${aContester.length} signalements sont mis à votre charge`,
       detail:
         seul?.imputation_justification ||
-        `Votre ${qui} a tranché qui paie la réparation. Vous pouvez contester : c'est tracé et cela ne bloque rien.`,
+        `Votre ${qui} a tranché qui paie la réparation. Vous pouvez contester : c’est tracé et cela ne bloque rien.`,
       href: `/locataire/${orgId}/demandes`,
       action: "Voir / contester",
     });
@@ -408,7 +409,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         ) : restitution ? (
           <CarteDepotGarantie orgId={orgId} restitution={restitution} classeCarte={CARTE_KPI} classeLien={LIEN_ETIRE} />
         ) : !eSoldeHistorique && !eEcheancier && !prochaine && totalAVerifier === 0 && (
-          <p className="text-sm text-muted-foreground">Rien à régler pour l&apos;instant.</p>
+          <p className="text-sm text-muted-foreground">Rien à régler pour l’instant.</p>
         )}
       </div>
     );
@@ -460,7 +461,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         eGestionnaire,
         eAnnonces,
         eDemandes
-      ) && <PanneLecture quoi="l'essentiel de votre logement" interlocuteur={qui} />}
+      ) && <PanneLecture quoi="l’essentiel de votre logement" interlocuteur={qui} />}
 
       {bail && (
         <div className="loc-carte">
@@ -473,7 +474,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
             <p className="mt-0.5 text-[13px] text-muted-foreground">
               {[
                 bail.adresse ? bail.lot_nom : null,
-                bail.surface_m2 != null ? `${Number(bail.surface_m2).toLocaleString("fr-FR")}\u00a0m²` : null,
+                bail.surface_m2 != null ? `${nombreAffiche(Number(bail.surface_m2))}\u00a0m²` : null,
                 bail.pieces != null ? `${bail.pieces} pièce${bail.pieces > 1 ? "s" : ""}` : null,
                 mentionEtage(bail.etage, bail.lot_nom),
                 bail.meuble ? "meublé" : null,
@@ -612,7 +613,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               </div>
             ) : totalAVerifier === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
-                Rien à régler pour l&apos;instant.
+                Rien à régler pour l’instant.
               </p>
             )}
             {!eEcheancier && totalAVerifier > 0 && <p className="mt-2 text-sm">{eur(totalAVerifier)} à vérifier pour les périodes à cheval sur la fin de solidarité.</p>}

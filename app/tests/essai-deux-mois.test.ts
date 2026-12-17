@@ -59,7 +59,7 @@ describe("deux mois gratuits pour toute nouvelle inscription", () => {
     expect(lire("components/outils/coquille-outil.tsx")).toContain("{badgeOffre()}");
     expect(badgeOffre(true)).toBe(MENTION_LANCEMENT);
     expect(badgeOffre(false)).toBe(badgeEssai());
-    expect(appelInscription(false)).toBe(`Créer mon compte — ${dureeEssai()} d'essai`);
+    expect(appelInscription(false)).toBe(`Créer mon compte — ${dureeEssai()} d’essai`);
     // La page des prix et l'essai restent dans le code, prêts pour la fin du lancement.
     expect(lire("app/tarifs/page.tsx")).toContain("{badgeEssai()}");
     expect(lire("app/page.tsx")).toContain("Commencez par {duree} d’essai gratuit, sans carte bancaire.");
@@ -100,7 +100,7 @@ describe("deux mois gratuits pour toute nouvelle inscription", () => {
 
   it("la FAQ du propriétaire annonce le lancement gratuit, et deux mois d'essai une fois le lancement fini", () => {
     // Décision du dirigeant du 07/12/2026 : pendant le lancement, la réponse est son texte, sans prix ni essai.
-    expect(REPONSE_COUT_ABONNEMENT).toContain("L'essai gratuit est sans carte — 2 mois pour toute inscription");
+    expect(REPONSE_COUT_ABONNEMENT).toContain("L’essai gratuit est sans carte — 2 mois pour toute inscription");
     expect(QUESTIONS.find((question) => question.question === "Combien ça coûte ?")?.reponse).toBe(
       LANCEMENT_GRATUIT ? TEXTE_LANCEMENT : REPONSE_COUT_ABONNEMENT
     );

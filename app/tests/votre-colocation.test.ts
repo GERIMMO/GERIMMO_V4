@@ -95,7 +95,7 @@ describe("le bloc « Votre colocation »", () => {
     expect(rendre({ colocation: null })).toBe("");
     const panne = rendre({ colocation: null, erreur: true });
     expect(panne).toContain("Votre colocation");
-    expect(panne).toContain("Impossible d&#x27;afficher la liste de vos colocataires");
+    expect(panne).toContain("Impossible d’afficher la liste de vos colocataires");
   });
 });
 
@@ -158,7 +158,7 @@ describe("l'accueil de la colocataire", () => {
   it("lecture en échec sur un bail de colocation : le bloc le dit au lieu de disparaître", async () => {
     banc.erreurs.ma_colocation_locataire = { message: "panne" };
     const html = await accueil();
-    expect(html).toContain("Impossible d&#x27;afficher la liste de vos colocataires");
+    expect(html).toContain("Impossible d’afficher la liste de vos colocataires");
     expect(html).not.toContain("pour toute la colocation");
   });
 });

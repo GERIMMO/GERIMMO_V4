@@ -25,8 +25,8 @@ export function FormulaireInvitation({ orgId, personId, nomLocataire, email, dej
   const [annulation, annuler] = useActionState<EtatInvitation, FormData>(annulerInvitation.bind(null, orgId, personId, derniere?.id ?? ""), {});
   return <div className="space-y-3">
     {dejaInvite ? <p className="text-sm text-success-soft-foreground">Compte locataire actif : la personne accède à son espace.</p> : accesSuspendu ? <p className="text-sm text-muted-foreground">Accès locataire désactivé. Les documents conservés restent consultables ; une invitation ne réactive pas cet accès.</p> : !email ? <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Ajoutez un email à cette fiche pour pouvoir l’inviter comme locataire.</p>
-      <Link href={`${base}/personnes/${personId}?modifier=1#identite`} className="lien-discret text-sm">Ajouter un email</Link>
+      <p className="text-sm text-muted-foreground">Ajoutez un e-mail à cette fiche pour pouvoir l’inviter comme locataire.</p>
+      <Link href={`${base}/personnes/${personId}?modifier=1#identite`} className="lien-discret text-sm">Ajouter un e-mail</Link>
     </div> : <>
       <p className="text-sm text-muted-foreground">{email} recevra une invitation valable 30 jours. La personne choisira de l’accepter ou de la refuser avant d’accéder à son espace. Suivez sa réponse et l’état de l’envoi ici. {rappelsAutomatiquesOuverts ? "Sans réponse, un rappel automatique lui est envoyé trois jours puis dix jours après l’invitation." : "Les rappels automatiques restent suspendus dans le pilote."}</p>
       {derniere && <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">

@@ -173,7 +173,7 @@ export function EditeurPublication(p: Props) {
 
         <div className="space-y-1.5">
           <Label htmlFor="chapo" className="libelle-champ">
-            Chapô — ce qu&apos;on lit avant de cliquer
+            Chapô — ce qu’on lit avant de cliquer
           </Label>
           <textarea
             id="chapo"
@@ -192,7 +192,7 @@ export function EditeurPublication(p: Props) {
             visible pendant la saisie du corps (audit C18). */}
         <div data-bloc-barre-collante className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="corps" className="libelle-champ">Corps de l&apos;article (markdown)</Label>
+            <Label htmlFor="corps" className="libelle-champ">Corps de l’article (markdown)</Label>
             {/* La hauteur suit le texte (24/09) : 26 lignes fixes laissaient
                 580 px de blanc sous cinq lignes écrites. */}
             <textarea
@@ -306,9 +306,9 @@ export function EditeurPublication(p: Props) {
                 ))}
               </ul>
               <p className="mt-2.5 text-xs leading-snug text-[var(--warning-soft-foreground)]">
-                Remplacez chaque passage par le fait vérifié, source à l&apos;appui.
-                Tant qu&apos;il en reste un, la parution est refusée — le journal
-                n&apos;affirme rien qu&apos;on n&apos;ait vérifié.
+                Remplacez chaque passage par le fait vérifié, source à l’appui.
+                Tant qu’il en reste un, la parution est refusée — le journal
+                n’affirme rien qu’on n’ait vérifié.
               </p>
             </>
           )}

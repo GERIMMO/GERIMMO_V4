@@ -75,7 +75,7 @@ test("B1 et M1 : un devis pour deux retenues, l'état des lieux déjà rangé po
 
     // ── M1 : l'écran dit ce que le blocage ne fait pas, et qu'une même pièce se réutilise.
     const regle = carte.locator("[data-retenues-sans-justificatif]");
-    await expect(regle.locator("[data-delai-court-toujours]")).toHaveText(/Ce blocage n'arrête pas le délai de restitution du dépôt : il continue de courir depuis la remise des clés\./);
+    await expect(regle.locator("[data-delai-court-toujours]")).toHaveText(/Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de courir depuis la remise des clés\./);
     await expect(regle.locator("[data-meme-piece]")).toHaveText(/Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier, il est rattaché sans copie/);
     await expect(carte.locator("[data-decompte-finalise-sans-piece]")).toContainText("il ne peut plus être généré de nouveau tant que la pièce manque");
     expect(await debordementHorizontal(page), "débordement à 390 px").toBeLessThanOrEqual(1);

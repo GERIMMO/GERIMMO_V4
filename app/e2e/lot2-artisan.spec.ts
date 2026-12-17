@@ -176,14 +176,14 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     const dans300Jours = new Date(Date.now() + 300 * 86_400_000).toISOString().slice(0, 10);
     for (const type of ["rc_pro", "decennale"]) {
       await a.goto(`/artisan/attestations?type=${type}#deposer`);
-      const formulaire = a.locator("form").filter({ has: a.getByRole("button", { name: "Déposer l'attestation", exact: true }) });
+      const formulaire = a.locator("form").filter({ has: a.getByRole("button", { name: "Déposer l’attestation", exact: true }) });
       await formulaire.locator('[name="expire_le"]').fill(dans300Jours);
       await formulaire.locator('input[type="file"]').setInputFiles({
         name: `${type}.pdf`,
         mimeType: "application/pdf",
         buffer: Buffer.from(`%PDF-1.7\n% ATTESTATION FICTIVE ${type} ${marque}\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF`),
       });
-      await formulaire.getByRole("button", { name: "Déposer l'attestation", exact: true }).click();
+      await formulaire.getByRole("button", { name: "Déposer l’attestation", exact: true }).click();
       await expect(formulaire.getByRole("status").filter({ hasText: type === "decennale" ? "Décennale enregistrée" : "Attestation enregistrée" })).toBeVisible();
       await expect(formulaire.getByRole("status", { name: "Transfert du fichier" })).toHaveCount(0);
     }
@@ -258,7 +258,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect.poll(async()=>(await db.query("select etat from courriels_durables where contexte_metier->>'id'=$1 and contexte_metier->>'evenement'='mission_acceptee'",[mission])).rows[0]?.etat).toBe('accepte');
     await expect(a).toHaveURL(new RegExp(`/artisan/missions/${mission}/creneaux`));
     await a.goto(`/artisan/missions/${mission}`);
-    await a.getByRole('button',{name:"Je démarre l'intervention",exact:true}).click();
+    await a.getByRole('button',{name:"Je démarre l’intervention",exact:true}).click();
     await expect.poll(async()=>(await db.query('select statut from incident_interventions where id=$1',[mission])).rows[0].statut).toBe('en_cours');
     await a.screenshot({path:info.outputPath('7-mission-en-cours.png'),fullPage:true});
 

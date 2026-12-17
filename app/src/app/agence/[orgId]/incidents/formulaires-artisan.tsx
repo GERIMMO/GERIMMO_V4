@@ -60,7 +60,7 @@ export function FormulaireDecisionAvenant({ orgId, avenantId }: { orgId: string;
     <div className="space-y-2">
       <form data-saisie-confirmee action={accepter} className="space-y-2">
         <Input name="motif_decision" aria-label="Précision sur la décision" placeholder="Précision facultative" />
-        <BoutonEnvoi enCoursTexte="Acceptation…">Accepter l&apos;avenant</BoutonEnvoi>
+        <BoutonEnvoi enCoursTexte="Acceptation…">Accepter l’avenant</BoutonEnvoi>
         <Retour etat={etatAccepte} />
       </form>
       <form data-saisie-confirmee action={refuser} className="space-y-2">
@@ -138,7 +138,7 @@ export function FormulaireConsultation({
             ))}
           </select>
           {!estProprietaire && <p className="text-sm text-muted-foreground">
-            Signalé comme « {categorieLibelle} ». Le métier n&apos;en est pas déduit
+            Signalé comme « {categorieLibelle} ». Le métier n’en est pas déduit
             automatiquement : à vous de dire qui doit intervenir.
           </p>}
         </div>
@@ -163,7 +163,7 @@ export function FormulaireConsultation({
             ))}
           </select>
           {!estProprietaire && <p className="text-sm text-muted-foreground">
-            C&apos;est la nature, pas le métier, qui décide si l&apos;attestation
+            C’est la nature, pas le métier, qui décide si l’attestation
             décennale est exigée. Le filtre ne se désactive pas.
           </p>}
         </div>
@@ -196,7 +196,7 @@ export function FormulaireConsultation({
           className="mt-0.5 size-4 shrink-0 accent-[var(--encre)]"
         />
         <span>
-          {estProprietaire ? "Demander un seul devis" : <>J&apos;assume un devis unique</>}
+          {estProprietaire ? "Demander un seul devis" : <>J’assume un devis unique</>}
           <span className="block text-xs text-muted-foreground">
             Un seul artisan sollicité, donc pas de mise en concurrence. Le dossier
             conservera cette décision.
@@ -366,11 +366,11 @@ export function BoutonRefuserDevis({
       marque="data-devis-refuse"
       ouvrir={<>Refuser<span className="sr-only"> le devis de {raisonSociale}</span></>}
       titre={`Refuser le devis de ${raisonSociale}`}
-      libelle={<>Motif du refus (transmis à l&apos;artisan) *</>}
+      libelle={<>Motif du refus (transmis à l’artisan) *</>}
       exemple="Le montant dépasse le budget prévu pour cette réparation."
       aide={
         <>
-          Dix caractères au moins. L&apos;artisan lira ce motif tel quel ; sa demande sera close et la place
+          Dix caractères au moins. L’artisan lira ce motif tel quel ; sa demande sera close et la place
           libérée pour solliciter un autre artisan. Ce refus est définitif.
         </>
       }
@@ -406,13 +406,13 @@ export function BoutonDemanderRevision({
       marque="data-devis-revision"
       ouvrir={<>Demander une révision<span className="sr-only"> du devis de {raisonSociale}</span></>}
       titre={`Demander une révision du devis de ${raisonSociale}`}
-      libelle={<>Ce que vous demandez (transmis à l&apos;artisan) *</>}
+      libelle={<>Ce que vous demandez (transmis à l’artisan) *</>}
       exemple="Merci de détailler la main-d'œuvre et de revoir le prix du joint."
       aide={
         <>
-          Dix caractères au moins. L&apos;artisan a jusqu&apos;au {echeance} (sept jours) pour envoyer la version{" "}
+          Dix caractères au moins. L’artisan a jusqu’au {echeance} (sept jours) pour envoyer la version{" "}
           {version + 1} de son devis en disant ce qui change, ou renoncer. Cette version {version} ne pourra plus
-          être retenue ; elle reste consultable. Sans réponse à l&apos;échéance, la demande sera close et vous serez
+          être retenue ; elle reste consultable. Sans réponse à l’échéance, la demande sera close et vous serez
           alerté.
         </>
       }
@@ -622,7 +622,7 @@ export function FormulaireRendezVous({
           id={idMotif}
           name="motif"
           defaultValue={etat.valeurs?.motif}
-          placeholder="Accord téléphonique du 12/09 avec Mme Dupont et l'artisan."
+          placeholder="Accord téléphonique du 12/09 avec Mme Dupont et l’artisan."
         />
       </div>
       <details className="space-y-3 rounded-lg border p-3">
@@ -697,14 +697,14 @@ export function FormulaireRevisionImputation({
           required
           rows={2}
           defaultValue={etat.valeurs?.justification}
-          placeholder="Ce que le diagnostic de l'artisan a établi, et ce que vous en concluez."
+          placeholder="Ce que le diagnostic de l’artisan a établi, et ce que vous en concluez."
           className={classeTextarea}
         />
       </div>
       <Retour etat={etat} />
-      <BoutonEnvoi enCoursTexte="Révision…">Réviser l&apos;imputation</BoutonEnvoi>
+      <BoutonEnvoi enCoursTexte="Révision…">Réviser l’imputation</BoutonEnvoi>
       <p className="text-sm text-muted-foreground">
-        À faire avant la facturation : c&apos;est cette décision qui dira qui paie.
+        À faire avant la facturation : c’est cette décision qui dira qui paie.
         Le locataire en est informé, et peut la contester sans que cela suspende
         quoi que ce soit.
       </p>
@@ -726,7 +726,7 @@ export function FormulaireAnnulationMission({
   return (
     <form data-saisie-confirmee action={action} className="space-y-2">
       <div className="space-y-1.5">
-        <Label htmlFor={idMotif}>Motif d&apos;annulation *</Label>
+        <Label htmlFor={idMotif}>Motif d’annulation *</Label>
         <Input
           id={idMotif}
           name="motif"
@@ -740,7 +740,7 @@ export function FormulaireAnnulationMission({
         Annuler la mission
       </BoutonEnvoi>
       <p className="text-sm text-muted-foreground">
-        L&apos;incident revient en attente d&apos;affectation ; les créneaux
+        L’incident revient en attente d’affectation ; les créneaux
         deviennent caducs. Impossible sur une mission déjà terminée.
       </p>
     </form>
@@ -804,10 +804,10 @@ export function FormulaireEvaluation({
         />
       </div>
       <Retour etat={etat} />
-      <BoutonEnvoi enCoursTexte="Envoi…">Noter l&apos;artisan</BoutonEnvoi>
+      <BoutonEnvoi enCoursTexte="Envoi…">Noter l’artisan</BoutonEnvoi>
       <p className="text-sm text-muted-foreground">
         Votre note pèse la moitié de son score ; le locataire en apporte un quart.
-        L&apos;artisan verra sa moyenne, jamais votre commentaire ni le détail de
+        L’artisan verra sa moyenne, jamais votre commentaire ni le détail de
         qui a noté quoi. Une seule note par intervention.
       </p>
     </form>

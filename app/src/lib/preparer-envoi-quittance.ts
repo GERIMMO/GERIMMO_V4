@@ -48,11 +48,11 @@ export async function preparerQuittancePourEnvoi(
     .eq("organization_id", orgId)
     .maybeSingle();
   if (erreurBail) return { erreur: "Le destinataire ne peut pas être vérifié. Réessayez.", indisponible: true };
-  if (!bail?.locataire_principal) return { erreur: "Le locataire n'a pas d'email renseigné." };
+  if (!bail?.locataire_principal) return { erreur: "Le locataire n’a pas d’e-mail renseigné." };
   const { data: loc, error: erreurLocataire } = await supabase.from("persons").select("email, nom, prenom")
     .eq("id", bail.locataire_principal).maybeSingle();
   if (erreurLocataire) return { erreur: "Le destinataire ne peut pas être vérifié. Réessayez.", indisponible: true };
-  if (!loc?.email) return { erreur: "Le locataire n'a pas d'email renseigné." };
+  if (!loc?.email) return { erreur: "Le locataire n’a pas d’e-mail renseigné." };
   // Le lot tire ses montants et sa période du même document que la page PDF.
   // L’accord et le document se lisent en parallèle une fois le bail et son destinataire vérifiés.
   const [accord, conformeGroupe] = await Promise.all([

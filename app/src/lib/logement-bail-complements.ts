@@ -1,4 +1,5 @@
 import { TYPES_BIEN } from "./parc";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 /** Les champs requis par les formulaires existants, sans redemander les valeurs enregistrées. */
 type Valeurs = Record<string, unknown>;
@@ -22,7 +23,7 @@ export type InformationLogementBail = {
 
 const texte = (valeur: unknown) => absent(valeur) ? null : String(valeur).trim();
 const nombre = (valeur: unknown, unite = "") => absent(valeur) ? null
-  : `${Number.isFinite(Number(valeur)) ? Number(valeur).toLocaleString("fr-FR") : String(valeur)}${unite}`;
+  : `${Number.isFinite(Number(valeur)) ? nombreAffiche(Number(valeur)) : String(valeur)}${unite}`;
 const ouiNon = (valeur: unknown, oui = "Oui", non = "Non") => valeur === true ? oui : valeur === false ? non : null;
 
 /** Lecture exhaustive des données utiles au bail : une absence facultative ne

@@ -83,7 +83,7 @@ describe("avertissementsCloture — la règle", () => {
     expect(avertissements).toHaveLength(2);
     expect(avertissements[0]).toContain("n° F-9");
     expect(avertissements[1]).toBe(
-      "L’artisan a déclaré des travaux avant le rendez-vous confirmé avec le locataire (intervention démarrée 2 h avant le rendez-vous prévu le 19/10/2026 09:00 ; compte rendu de l'artisan 2 jours avant le rendez-vous prévu le 19/10/2026 09:00 ; facture de l'artisan déposée 4 jours avant le rendez-vous prévu le 19/10/2026 09:00) : vérifiez que le travail a bien été fait."
+      "L’artisan a déclaré des travaux avant le rendez-vous confirmé avec le locataire (intervention démarrée 2 h avant le rendez-vous prévu le 19/10/2026 09:00 ; compte rendu de l’artisan 2 jours avant le rendez-vous prévu le 19/10/2026 09:00 ; facture de l’artisan déposée 4 jours avant le rendez-vous prévu le 19/10/2026 09:00) : vérifiez que le travail a bien été fait."
     );
   });
 
@@ -136,18 +136,18 @@ describe("le formulaire de clôture", () => {
   const rendre = (avertissements?: string[]) =>
     renderToStaticMarkup(createElement(FormulaireCloture, { orgId: ORG, incidentId: INCIDENT, motifs: ["resolu"], avertissements }));
 
-  it("affiche les avertissements au-dessus du bouton, qui reste là : la clôture n'est pas bloquée", () => {
+  it("affiche les avertissements au-dessus du bouton, qui reste là : la clôture n’est pas bloquée", () => {
     const html = rendre(["La facture n° F-1 de l’artisan attend votre décision : elle n’est ni validée ni refusée."]);
     const note = html.indexOf("data-avertissements-cloture");
-    const bouton = html.indexOf("Clôturer l&#x27;incident");
+    const bouton = html.indexOf("Clôturer l’incident");
     expect(note).toBeGreaterThan(0);
     expect(bouton).toBeGreaterThan(note);
     expect(html).toMatch(/<div role="note" data-avertissements-cloture/);
     const t = texte(html);
     expect(t).toContain("Avant de clôturer : La facture n° F-1 de l’artisan attend votre décision");
-    expect(t).toContain("Vous pouvez tout de même clôturer l'incident.");
+    expect(t).toContain("Vous pouvez tout de même clôturer l’incident.");
     // Le bouton est exactement celui d'un formulaire sans avertissement : rien ne le désactive en plus.
-    const boutonDe = (h: string) => h.match(/<button[^>]*>Clôturer l&#x27;incident<\/button>/)?.[0];
+    const boutonDe = (h: string) => h.match(/<button[^>]*>Clôturer l’incident<\/button>/)?.[0];
     expect(boutonDe(html)).toBeDefined();
     expect(boutonDe(html)).toBe(boutonDe(rendre()));
   });
@@ -184,7 +184,7 @@ describe("le dossier d'incident passe les avertissements au formulaire de clôtu
       incidents: table("incidents", [{
         id: INCIDENT, organization_id: ORG, lot_id: "lot-1", numero: "INC-0001", categorie: "plomberie_canalisation",
         urgence: "normale", etat: etatIncident, created_at: "2026-10-01T08:00:00Z", responsable_account_id: null,
-        declarant_person_id: null, canal: "espace_locataire", piece: null, description: "Fuite sous l'évier", anciennete: null,
+        declarant_person_id: null, canal: "espace_locataire", piece: null, description: "Fuite sous l’évier", anciennete: null,
         imputation: "proprietaire", imputation_justification: "Usure normale", imputation_contestation: null,
         imputation_contestee_le: null, cloture_motif: null, cloture_commentaire: null, clos_le: null,
         lot: { id: "lot-1", nom: "Lot 1", bien_id: "bien-1" }, declarant: null,
@@ -210,7 +210,7 @@ describe("le dossier d'incident passe les avertissements au formulaire de clôtu
     const avertissements = props[0].avertissements as string[];
     expect(avertissements).toHaveLength(2);
     expect(avertissements[0]).toContain("La facture n° F-1 de l’artisan attend votre décision");
-    expect(avertissements[1]).toContain("compte rendu de l'artisan 2 jours avant le rendez-vous prévu le 19/10/2026 09:00");
+    expect(avertissements[1]).toContain("compte rendu de l’artisan 2 jours avant le rendez-vous prévu le 19/10/2026 09:00");
   });
 
   it("facture déjà validée et geste à l'heure : aucun avertissement, le formulaire est le même", async () => {

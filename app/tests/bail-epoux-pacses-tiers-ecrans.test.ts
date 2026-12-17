@@ -79,7 +79,7 @@ describe("A-01 — la carte « Colocataires & garants » d'un bail signé", () =
     expect(html).toContain(AVERTISSEMENT_AJOUT_EPOUX_PACS);
     expect(html.split(SOLIDAIRE_SANS_FIN_EPOUX_PACS)).toHaveLength(2); // une seule fois : l'époux B
     expect(html).toMatch(/Époux B .*parti le 31\/01\/2026 · aucune fin de solidarité enregistrée/);
-    expect(html).toMatch(/Tiers C .*parti le 31\/03\/2026 · solidaire jusqu'au 30\/09\/2026/);
+    expect(html).toMatch(/Tiers C .*parti le 31\/03\/2026 · solidaire jusqu['’]au 30\/09\/2026/);
     expect(html).toContain(AIDE_GARANTS_EPOUX_PACS);
   });
   it("case non cochée, ou brouillon : pas d'avertissement", () => {

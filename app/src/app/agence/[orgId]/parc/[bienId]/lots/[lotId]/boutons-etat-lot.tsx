@@ -52,8 +52,8 @@ const AILLEURS: Record<string, (bail: (texte: string) => ReactNode) => ReactNode
   loue: (bail) => <>Pour enregistrer un départ, passez par {bail("le bail et son congé")}.</>,
   preavis: (bail) => (
     <>
-      Le locataire a donné congé : son bail court jusqu&apos;au terme du préavis.
-      Quand il aura rendu les clés et que l&apos;état des lieux de sortie sera
+      Le locataire a donné congé : son bail court jusqu’au terme du préavis.
+      Quand il aura rendu les clés et que l’état des lieux de sortie sera
       signé, clôturez le bail depuis {bail("sa fiche")} — le lot redeviendra
       disponible tout seul.
     </>
@@ -121,7 +121,7 @@ export function BoutonsEtatLot({
       </div>
       {miseEnLocationBloquee && (
         <p id={idRaison} data-raison-blocage className="text-xs text-muted-foreground">
-          Mise en location impossible pour l&apos;instant : réglez d&apos;abord ce
+          Mise en location impossible pour l’instant : réglez d’abord ce
           qui bloque ce lot, listé plus haut.
         </p>
       )}
@@ -151,7 +151,7 @@ export function BoutonsEtatLot({
           à appuyer. */}
       {!compact && !miseEnLocationBloquee && transitions.some((t) => t.cible === "disponible") && (
         <p className="text-xs text-muted-foreground">
-          La mise en location vérifie une dernière fois qu&apos;il ne manque rien
+          La mise en location vérifie une dernière fois qu’il ne manque rien
           au lot.
         </p>
       )}

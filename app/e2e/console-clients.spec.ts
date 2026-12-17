@@ -3,6 +3,7 @@ import path from "node:path";
 import { Client } from "pg";
 import { writeFileSync } from "node:fs";
 import { formaterDateHeureParis } from "../src/lib/heure-paris";
+import { nombreAffiche } from "../src/lib/nombre-affiche";
 import { LIBELLES_MESURES, SOURCES_DIRECTION, type FaitsDirection } from "../src/lib/faits-direction";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 
@@ -80,7 +81,7 @@ test("les faits de direction se préparent manuellement avec cinq sources datée
       await expect(carte.getByText(`Observé le ${formaterDateHeureParis(source.observe_le)}`, { exact: true })).toBeVisible();
       for (const [mesure, valeur] of Object.entries(source.donnees!.mesures)) {
         const ligne = carte.locator("dl > div").filter({ has: page.getByText(LIBELLES_MESURES[mesure] ?? mesure, { exact: true }) });
-        const attendu = mesure.endsWith("_eur") ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(valeur) : valeur.toLocaleString("fr-FR");
+        const attendu = mesure.endsWith("_eur") ? nombreAffiche(valeur, { style: "currency", currency: "EUR" }) : nombreAffiche(valeur);
         await expect(ligne.getByRole("definition")).toHaveText(attendu);
       }
     }

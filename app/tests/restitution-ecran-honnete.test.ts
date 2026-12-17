@@ -35,8 +35,8 @@ describe("écran de restitution du dépôt : ce qui est promis existe", () => {
 
   it("les durées de vie proposées sont dites indicatives, sans grille convenue avec le locataire", () => {
     expect(texte).toContain("data-bareme-indicatif");
-    expect(texte).toContain("Les durées de vie proposées dans la liste sont indicatives : c'est vous qui les retenez.");
-    expect(texte).toContain("Elles ne viennent d'aucune grille de vétusté convenue avec le locataire.");
+    expect(texte).toContain("Les durées de vie proposées dans la liste sont indicatives : c’est vous qui les retenez.");
+    expect(texte).toContain("Elles ne viennent d’aucune grille de vétusté convenue avec le locataire.");
     // La liste reste une aide à la saisie, offerte par le champ « Durée de vie ».
     expect(source).toContain('list="bareme-vetuste"');
   });

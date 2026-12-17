@@ -7,10 +7,10 @@ import styles from "./information-envois-proprietaire.module.css";
 /** Ce que l'information dit, selon ce que le superviseur a ouvert (audit palier 1, P1-08). Fermé : la phrase d'avant. */
 export function texteInformationEnvois(avisProposes: boolean, relancesProposees: boolean): string {
   const pdf = "Vous pouvez préparer vos relances de loyer en PDF.";
-  if (avisProposes && relancesProposees) return `${pdf} Les avis d’échéance et les relances automatiques par courriel peuvent maintenant être activés dans vos réglages d’envoi : rien ne part tant que vous ne l’avez pas choisi.`;
-  if (avisProposes) return `${pdf} Les avis d’échéance par courriel peuvent maintenant être activés dans vos réglages d’envoi. Les relances locatives par courriel restent suspendues.`;
-  if (relancesProposees) return `${pdf} Les relances automatiques par courriel peuvent maintenant être activées dans vos réglages d’envoi. Les avis d’échéance par courriel restent suspendus.`;
-  return `${pdf} Les relances locatives et les avis d’échéance par courriel restent suspendus : ils ne sont pas envoyés automatiquement.`;
+  if (avisProposes && relancesProposees) return `${pdf} Les avis d’échéance et les relances automatiques par e-mail peuvent maintenant être activés dans vos réglages d’envoi : rien ne part tant que vous ne l’avez pas choisi.`;
+  if (avisProposes) return `${pdf} Les avis d’échéance par e-mail peuvent maintenant être activés dans vos réglages d’envoi. Les relances locatives par e-mail restent suspendues.`;
+  if (relancesProposees) return `${pdf} Les relances automatiques par e-mail peuvent maintenant être activées dans vos réglages d’envoi. Les avis d’échéance par e-mail restent suspendus.`;
+  return `${pdf} Les relances locatives et les avis d’échéance par e-mail restent suspendus : ils ne sont pas envoyés automatiquement.`;
 }
 
 /** Une information par accueil, reconsultable même après acquittement. Aucun réglage d’envoi n’est modifié. */

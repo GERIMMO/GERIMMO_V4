@@ -81,7 +81,7 @@ async function assembler(): Promise<string> {
   }
 }
 
-const CODE_MAL_FORME = "Le code de parrainage n'a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.";
+const CODE_MAL_FORME = "Le code de parrainage n’a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.";
 const TROP_DE_DEMANDES = "Trop de demandes de lien pour cette adresse ou depuis ce réseau. Réessayez dans une heure.";
 const LIMITE: ResultatInscription = { erreur: TROP_DE_DEMANDES, limite: true };
 const ADRESSE = ["camille-martin", "example.invalid"].join("@");

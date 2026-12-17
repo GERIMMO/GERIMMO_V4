@@ -24,7 +24,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{q?:stri
   </Carte>
   <Carte>
    <TitreSection>Ajouter un client</TitreSection>
-   <FormulairePrive action="client" libelle="Créer le client" desactive={!active}><Champ label="Nom ou raison sociale" name="nom" required maxLength={200}/><label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Type de client</span><select className={CLASSE_CHAMP} name="type"><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option></select></label><Champ label="Email (facultatif, aucun envoi automatique)" name="email" type="email" maxLength={254}/><Champ label="Téléphone (facultatif)" name="telephone" type="tel" maxLength={40}/><Texte label="Adresse" name="adresse"/></FormulairePrive>
+   <FormulairePrive action="client" libelle="Créer le client" desactive={!active}><Champ label="Nom ou raison sociale" name="nom" required maxLength={200}/><label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Type de client</span><select className={CLASSE_CHAMP} name="type"><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option></select></label><Champ label="E-mail (facultatif, aucun envoi automatique)" name="email" type="email" maxLength={254}/><Champ label="Téléphone (facultatif)" name="telephone" type="tel" maxLength={40}/><Texte label="Adresse" name="adresse"/></FormulairePrive>
   </Carte>
  </div>;
 }

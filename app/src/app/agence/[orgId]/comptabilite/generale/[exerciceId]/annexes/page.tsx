@@ -8,9 +8,10 @@ import { lireAnnexesSimplifiees, lireRetraitements } from "@/lib/lecture-comptab
 import { noticeLiasse } from "@/lib/millesimes-liasse";
 import { baseEspace } from "@/lib/racine-espace";
 import { FormulaireAnnexes } from "./formulaire";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: "Annexes fiscales 2033-E, F et G" };
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const euros = { format: (n: number) => nombreAffiche(n, { style: "currency", currency: "EUR" }) };
 
 export default async function PageAnnexes({ params }: { params: Promise<{ orgId: string; exerciceId: string }> }) {
   const { orgId, exerciceId } = await params;

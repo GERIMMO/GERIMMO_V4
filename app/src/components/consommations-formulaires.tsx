@@ -14,9 +14,10 @@ import { ApercuDocumentEspace } from "./apercu-document-espace";
 import { usePhotoConsommation } from "@/lib/use-photo-consommation";
 import { comparerFactureReleves, debutFactureSuivante } from "@/lib/rapprochement-fourniture";
 import { eur, formaterDate } from "@/lib/ged";
-import { lireMontantFacultatif } from "@/lib/saisie-montant";
+import { lireMontantFacultatif, montantPourSaisie } from "@/lib/saisie-montant";
 import { TYPES_COMPTEUR, CATEGORIES_FOURNITURE, consommationEntre, type CompteurConsommation, type ContratFourniture, type FactureFourniture, type DemandeReleve, type ReleveConsommation } from "@/lib/consommations";
 import styles from "./consommations.module.css";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type BailConso = { chambre_id?:string|null; id: string; lot_id: string; locataire_principal: string | null; nom: string; mode_charges: string | null; date_debut: string; date_fin: string | null; etat: string };
 export type SuggestionCompteur = { type: string; numero: string | null; index: string; date: string; lotId: string; bailId: string };
@@ -104,7 +105,7 @@ function Compteur({ p, c }: { p: Props; c: CompteurConsommation }) {
   try { if (dernier) delta = consommationEntre(lignes[1]?.index_releve ?? c.index_initial, dernier.index_releve); } catch { /* Historique signalé dans la fiche, pas de calcul inventé. */ }
   return <div className={styles.row}>
     <div className={styles.line}><strong>{c.libelle}{!p.lotId && c.lot_id ? ` · ${p.lots.find(l => l.id === c.lot_id)?.nom ?? "Logement"}` : ""}</strong><span className={styles.badge}>{demande ? `Relevé attendu le ${formaterDate(demande.echeance)}` : c.actif ? "Suivi actif" : "Arrêté"}</span></div>
-    <p className={styles.muted}>{TYPES_COMPTEUR[c.type]}{c.numero && ` · n° ${c.numero}`} · {Number(precedent).toLocaleString("fr-FR")} {unite} au {formaterDate(dernier?.date_releve ?? c.date_index_initial)}{delta != null ? ` · ${delta.toLocaleString("fr-FR")} ${unite} depuis le relevé précédent` : ""}</p>
+    <p className={styles.muted}>{TYPES_COMPTEUR[c.type]}{c.numero && ` · n° ${c.numero}`} · {nombreAffiche(Number(precedent))} {unite} au {formaterDate(dernier?.date_releve ?? c.date_index_initial)}{delta != null ? ` · ${nombreAffiche(delta)} ${unite} depuis le relevé précédent` : ""}</p>
     {c.compteur_principal_id && <p className={styles.caption}>Compteur principal · {(p.principaux ?? p.compteurs).find(m => m.id === c.compteur_principal_id)?.libelle ?? "Référence indisponible"}</p>}
     {c.bail_referent && <p className={styles.caption}>Relevés demandés à {p.baux.find(b => b.id === c.bail_referent)?.nom ?? "l’occupant désigné"}{c.actif ? ` · prochaine demande le ${formaterDate(c.prochaine_demande)}` : ""}</p>}
     {destinataireTermine && <p className={styles.warning}>Le bail du précédent destinataire est terminé. Choisissez qui recevra les prochains relevés.</p>}
@@ -119,7 +120,7 @@ function Compteur({ p, c }: { p: Props; c: CompteurConsommation }) {
       </div>
       <p className={styles.caption}>Les deux relevés sont conservés. Les prochaines demandes de relevé sont à votre charge jusqu’au choix du destinataire sur le nouveau compteur.</p>
     </Form>}<Form p={p} action="archiver_compteur" id={c.id} titre="Arrêter ce suivi" fini={() => setEdit(false)} /></details></>}
-    {lignes.length > 0 && <details><summary className={styles.muted}>{lignes.length === 1 ? "Voir le relevé" : `Voir les ${lignes.length} relevés`}</summary><ul className={styles.history}>{lignes.map(l => <li key={l.id}><span>{formaterDate(l.date_releve)} · {Number(l.index_releve).toLocaleString("fr-FR")} {unite} </span>{l.photo_document_id && <ApercuDocumentEspace fichier={`${p.base}/documents/${l.photo_document_id}/fichier`} titre={`Photo du compteur ${c.libelle}`} />}</li>)}</ul></details>}
+    {lignes.length > 0 && <details><summary className={styles.muted}>{lignes.length === 1 ? "Voir le relevé" : `Voir les ${lignes.length} relevés`}</summary><ul className={styles.history}>{lignes.map(l => <li key={l.id}><span>{formaterDate(l.date_releve)} · {nombreAffiche(Number(l.index_releve))} {unite} </span>{l.photo_document_id && <ApercuDocumentEspace fichier={`${p.base}/documents/${l.photo_document_id}/fichier`} titre={`Photo du compteur ${c.libelle}`} />}</li>)}</ul></details>}
   </div>;
 }
 function ChampsContrat({ p, c }: { p: Props; c?: ContratFourniture }) {
@@ -131,7 +132,7 @@ function ChampsContrat({ p, c }: { p: Props; c?: ContratFourniture }) {
       <Champ titre="Payé par"><input name="payeur" maxLength={150} defaultValue={c?.payeur ?? ""} placeholder="Nom de la personne ou de la société" /></Champ>
     </div>
     {historique && <p className={styles.caption}>Des factures sont rattachées à ce contrat. Pour changer son type ou son logement, archivez-le puis ajoutez un nouveau contrat. Les autres réglages restent modifiables.</p>}
-    <details open={!!c?.echeance}><summary>Montant et rappel d’échéance</summary><div className={styles.fields}><Champ titre="Montant habituel (€)"><input name="montant" inputMode="decimal" defaultValue={c?.montant_cents != null ? c.montant_cents / 100 : ""} /></Champ><Frequence valeur={c?.periodicite_mois} /><Champ titre="Fin de contrat / renouvellement"><input name="echeance" type="date" defaultValue={c?.echeance ?? ""} /></Champ><Champ titre="Préavis (jours)"><input name="preavis_jours" type="number" min="0" max="366" defaultValue={c?.preavis_jours ?? 30} /></Champ><Champ titre="Référence du contrat"><input name="reference" maxLength={150} defaultValue={c?.reference ?? ""} /></Champ></div></details>
+    <details open={!!c?.echeance}><summary>Montant et rappel d’échéance</summary><div className={styles.fields}><Champ titre="Montant habituel (€)"><input name="montant" inputMode="decimal" defaultValue={c?.montant_cents != null ? montantPourSaisie(c.montant_cents / 100) : ""} /></Champ><Frequence valeur={c?.periodicite_mois} /><Champ titre="Fin de contrat / renouvellement"><input name="echeance" type="date" defaultValue={c?.echeance ?? ""} /></Champ><Champ titre="Préavis (jours)"><input name="preavis_jours" type="number" min="0" max="366" defaultValue={c?.preavis_jours ?? 30} /></Champ><Champ titre="Référence du contrat"><input name="reference" maxLength={150} defaultValue={c?.reference ?? ""} /></Champ></div></details>
   </>;
 }
 function Contrat({ p, c }: { p: Props; c: ContratFourniture }) {
@@ -211,7 +212,7 @@ function Facture({ p, c, f, pleinePage = false, repartirDirectement = false }: {
   const comparaison = comparerFactureReleves(f, c, p.compteurs, p.releves, p.lots.map(l => l.id));
   const bilan = comparaison.bilan;
   return <article className={pleinePage ? styles.pageDecompte : styles.invoice}>
-    {pleinePage ? <><nav className={styles.filFacture} aria-label="Fil d’Ariane"><a href={`${p.base}/parc`}>Biens & locations</a><span>›</span><a href={`${p.base}/parc/${p.bienId}`}>{p.bienNom ?? "Le bien"}</a><span>›</span><span>Répartition de facture</span></nav>
+    {pleinePage ? <><nav className={styles.filFacture} aria-label="Fil d’Ariane"><a href={`${p.base}/parc`}>Biens et locations</a><span>›</span><a href={`${p.base}/parc/${p.bienId}`}>{p.bienNom ?? "Le bien"}</a><span>›</span><span>Répartition de facture</span></nav>
       <header className={styles.titreFacture}><span aria-hidden="true">▤</span><div><h1>{p.repartitions.some(r=>r.facture_id===f.id && r.statut==="validee") ? "Décompte validé" : "Répartition d’une facture"}</h1><p>{CATEGORIES_FOURNITURE[c.categorie]} · {c.fournisseur} · {f.reference}</p></div></header>
       <div className={styles.outilsDecompte}>
       <span>Période · {formaterDate(f.periode_debut)} → {formaterDate(f.periode_fin)}</span>
@@ -227,20 +228,20 @@ function Facture({ p, c, f, pleinePage = false, repartirDirectement = false }: {
     {pleinePage && !automatiqueEnCours && !p.lectureSeule && !p.repartitions.some(r=>r.facture_id===f.id && r.statut==="validee") && <details><summary>Corriger les informations de la facture</summary><Form p={p} action="modifier_facture" id={f.id} titre="Enregistrer les corrections">
       <div className={styles.fields}>
       <Champ titre="Référence"><input name="reference" defaultValue={f.reference} required/></Champ>
-      <Champ titre="Montant TTC (€)"><input name="total" defaultValue={Number(f.total_cents)/100} inputMode="decimal" required/></Champ>
+      <Champ titre="Montant TTC (€)"><input name="total" defaultValue={montantPourSaisie(Number(f.total_cents)/100)} inputMode="decimal" required/></Champ>
       <Champ titre="Début de période"><input name="periode_debut" type="date" defaultValue={f.periode_debut} required/></Champ>
       <Champ titre="Fin de période"><input name="periode_fin" type="date" defaultValue={f.periode_fin} required/></Champ>
       <Champ titre="Consommation facturée"><input name="consommation" inputMode="decimal" defaultValue={f.consommation ?? ""}/></Champ>
       <Champ titre="Unité"><select name="unite_consommation" defaultValue={f.unite_consommation ?? ""}><option value="">Sans unité</option><option value="m3">m³</option><option value="kwh">kWh</option></select></Champ>
-      <Champ titre="Dont frais fixes (€)"><input name="frais_fixes" defaultValue={Number(f.frais_fixes_cents)/100} inputMode="decimal"/></Champ>
-      <Champ titre="Dont frais non récupérables (€)"><input name="frais_gestion" defaultValue={Number(f.frais_gestion_cents)/100} inputMode="decimal"/></Champ>
+      <Champ titre="Dont frais fixes (€)"><input name="frais_fixes" defaultValue={montantPourSaisie(Number(f.frais_fixes_cents)/100)} inputMode="decimal"/></Champ>
+      <Champ titre="Dont frais non récupérables (€)"><input name="frais_gestion" defaultValue={montantPourSaisie(Number(f.frais_gestion_cents)/100)} inputMode="decimal"/></Champ>
       <input type="hidden" name="date_echeance" value={f.date_echeance ?? ""}/>
       </div><p>Le justificatif est conservé. Recalculez la répartition après toute correction.</p>
     </Form></details>}
     {!p.lectureSeule && <SuiviFactureAutomatique org={p.orgId} id={f.id} suivi={suiviAuto}/>}
     {!automatiqueEnCours && <RepartitionFacture pleinePage={pleinePage} decomptes={p.decomptes} cles={p.cles} bienId={p.bienId} key={`${f.id}:${factureActive===f.id}:${f.periode_debut}:${f.periode_fin}:${f.total_cents}:${f.consommation}`} ouvertInitialement={repartirDirectement || factureActive===f.id} aujourdhui={p.aujourdHui} base={p.base} orgId={p.orgId} factureId={f.id} existante={p.repartitions.find(r => r.facture_id === f.id)} lots={c.lot_id ? p.lots.filter(l => l.id === c.lot_id) : p.lots} baux={p.baux} lectureSeule={p.lectureSeule} categorie={c.categorie} compteurs={p.compteurs} releves={p.releves} demandes={p.demandes.filter(d=>p.liensReleves?.some(l=>l.facture_id===f.id && l.demande_id===d.id))} facture={f}
       reglagesPrecedents={p.factures.filter(x => x.contrat_id === c.id && x.periode_fin < f.periode_fin).map(x => p.repartitions.find(r => r.facture_id === x.id)?.source?.reglages).find(Boolean)} />}
-    {rapprochement && <div className={styles.warning}>{bilan ? <><p>Facture : {bilan.consommationFacturee.toLocaleString("fr-FR")} {comparaison.unite} · relevés : {bilan.consommationRelevee.toLocaleString("fr-FR")} {comparaison.unite} · écart : {bilan.ecart.toLocaleString("fr-FR")} {comparaison.unite}</p>{bilan.avertissements.map(a => <p key={a}>{a}</p>)}{!bilan.avertissements.length && <p>Les périodes et les consommations correspondent.</p>}</> : <p>{comparaison.erreur}</p>}</div>}
+    {rapprochement && <div className={styles.warning}>{bilan ? <><p>Facture : {nombreAffiche(bilan.consommationFacturee)} {comparaison.unite} · relevés : {nombreAffiche(bilan.consommationRelevee)} {comparaison.unite} · écart : {nombreAffiche(bilan.ecart)} {comparaison.unite}</p>{bilan.avertissements.map(a => <p key={a}>{a}</p>)}{!bilan.avertissements.length && <p>Les périodes et les consommations correspondent.</p>}</> : <p>{comparaison.erreur}</p>}</div>}
   </article>;
 }
 

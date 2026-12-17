@@ -1,5 +1,6 @@
 import { eur } from "./ged";
 import { lireMontantFacultatif } from "./saisie-montant";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type AvertissementLoyer = { code: string; message: string };
 export type DonneesCoherenceLoyer = {
@@ -60,7 +61,7 @@ export function avertissementsCoherenceLoyer(bail: DonneesCoherenceLoyer, surfac
   const base = centimes(loyer) - centimes(complement);
   const plafond = centimes(majore * surface);
   if (base > plafond) {
-    ajouter("base_superieure", `Le loyer de base (${eur(base / 100)}, hors charges et hors complément) dépasse le plafond calculé (${eur(plafond / 100)} pour ${surface.toLocaleString("fr-FR")} m² habitables). Vérifiez les montants et l’arrêté applicable.`);
+    ajouter("base_superieure", `Le loyer de base (${eur(base / 100)}, hors charges et hors complément) dépasse le plafond calculé (${eur(plafond / 100)} pour ${nombreAffiche(surface)} m² habitables). Vérifiez les montants et l’arrêté applicable.`);
   } else if (complement > 0 && base < plafond) {
     ajouter("base_inferieure_avec_complement", `Un complément est saisi alors que le loyer de base (${eur(base / 100)}) est inférieur au plafond (${eur(plafond / 100)}). Vérifiez le loyer hors charges, qui comprend déjà le complément.`);
   }

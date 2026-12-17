@@ -151,7 +151,7 @@ export default async function PageMission(
   return (
     <div className="space-y-5">
       {depuisAujourdhui ? (
-        <Retour href="/artisan">Aujourd&apos;hui</Retour>
+        <Retour href="/artisan">Aujourd’hui</Retour>
       ) : (
         <Retour href="/artisan/agenda">Mon agenda</Retour>
       )}
@@ -159,7 +159,7 @@ export default async function PageMission(
       {demandesRdv.erreur && <Erreur>Les demandes de changement de rendez-vous n’ont pas pu être chargées. Rechargez la page avant de modifier les dates.</Erreur>}
       {termine && mission.statut === "terminee" && mission.compte_rendu_depose && (
         <Succes>
-          Compte rendu enregistré. L&apos;intervention est terminée : vous pouvez
+          Compte rendu enregistré. L’intervention est terminée : vous pouvez
           déposer votre facture.
         </Succes>
       )}
@@ -220,7 +220,7 @@ export default async function PageMission(
           posée avant le titre, elle faisait un second bandeau). */}
       {raison === "demarrer" && mission.statut !== "en_cours" && (
         <Avertissement>
-          Le bilan ne s&apos;ouvre qu&apos;une fois l&apos;intervention démarrée : le
+          Le bilan ne s’ouvre qu’une fois l’intervention démarrée : le
           bouton est ci-dessous.
         </Avertissement>
       )}
@@ -262,34 +262,34 @@ export default async function PageMission(
             </ul>
           )}
           {creneaux.erreur && (
-            <p className={`mt-2 ${CLASSE_AIDE}`}>Le détail des dates n&apos;a pas pu être chargé.</p>
+            <p className={`mt-2 ${CLASSE_AIDE}`}>Le détail des dates n’a pas pu être chargé.</p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link
               href={`/artisan/missions/${mission.intervention_id}/creneaux`}
               className={CLASSE_BOUTON_SOBRE_EN_LIGNE}
             >
-              Proposer d&apos;autres créneaux
+              Proposer d’autres créneaux
             </Link>
             <BoutonDemarrer interventionId={mission.intervention_id} sansRendezVous discret />
           </div>
           <p className={`mt-1 ${CLASSE_AIDE}`}>
-            Proposer d&apos;autres dates annule celles en attente ; démarrer sans
-            rendez-vous n&apos;a de sens que pour un dépannage sans attendre.
+            Proposer d’autres dates annule celles en attente ; démarrer sans
+            rendez-vous n’a de sens que pour un dépannage sans attendre.
           </p>
         </Carte>
       )}
 
       {repondreLocataire && (
         <Carte className="border-l-4 border-l-[var(--warning)]">
-          <TitreSection>Le locataire vous propose d&apos;autres dates</TitreSection>
+          <TitreSection>Le locataire vous propose d’autres dates</TitreSection>
           <p className="mb-3 text-base text-[var(--corps)]">
-            Aucune de vos dates ne lui convenait. Retenez l&apos;une des siennes, ou
+            Aucune de vos dates ne lui convenait. Retenez l’une des siennes, ou
             refusez-les : le gérant fixera alors le rendez-vous.
           </p>
           {creneaux.erreur ? (
             <p className={CLASSE_AIDE}>
-              Les dates du locataire n&apos;ont pas pu être chargées. Rechargez la page.
+              Les dates du locataire n’ont pas pu être chargées. Rechargez la page.
             </p>
           ) : (
             <DatesLocataire
@@ -328,13 +328,13 @@ export default async function PageMission(
             {reportEnAttente.motif_texte ? ` — « ${reportEnAttente.motif_texte} »` : ""}.
           </p>
           <p className={`mt-1 mb-3 ${CLASSE_AIDE}`}>
-            Le rendez-vous actuel reste valable tant que vous n&apos;avez pas répondu
+            Le rendez-vous actuel reste valable tant que vous n’avez pas répondu
             {reportEnAttente.expire_le ? ` (au plus tard ${instantRdv(reportEnAttente.expire_le)})` : ""}. Sans
             réponse, il est maintenu et le gérant est prévenu.
           </p>
           {creneaux.erreur ? (
             <p className={CLASSE_AIDE}>
-              Les dates du locataire n&apos;ont pas pu être chargées. Rechargez la page.
+              Les dates du locataire n’ont pas pu être chargées. Rechargez la page.
             </p>
           ) : (
             <DatesLocataire
@@ -421,7 +421,7 @@ export default async function PageMission(
             Rendre compte du travail
           </Link>
           <div className="flex items-center gap-2">
-            <p className={CLASSE_AIDE}>Le compte rendu et la photo sont requis avant de terminer l&apos;intervention et de facturer.</p>
+            <p className={CLASSE_AIDE}>Le compte rendu et la photo sont requis avant de terminer l’intervention et de facturer.</p>
             <InfoContextuelle libelle="Comment se déroule le compte rendu ?">
               Vous ajoutez d’abord la photo du travail réalisé, puis vous décrivez ce que vous avez fait.
             </InfoContextuelle>
@@ -458,7 +458,7 @@ export default async function PageMission(
                 : "mt-2 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
             }
           >
-            Ouvrir l&apos;itinéraire
+            Ouvrir l’itinéraire
           </a>
         )}
       </Carte>
@@ -472,7 +472,7 @@ export default async function PageMission(
           <LigneInfo libelle="Nature des travaux">
             {libelle(NATURES_TRAVAUX, mission.nature_travaux)}
           </LigneInfo>
-          <LigneInfo libelle="Référence de l'incident">{mission.incident_numero}</LigneInfo>
+          <LigneInfo libelle="Référence de l’incident">{mission.incident_numero}</LigneInfo>
           {mission.montant_ttc_cents !== null && (
             <LigneInfo libelle="Devis retenu">
               {euros(mission.montant_ttc_cents)} TTC

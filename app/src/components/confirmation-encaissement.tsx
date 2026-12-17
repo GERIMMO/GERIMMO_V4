@@ -38,7 +38,7 @@ export function ConfirmationEncaissement({
   if (!confirmation || refermee === confirmation) return null;
   return (
     <div role="alert" className="w-full space-y-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-warning-soft-foreground">
-      <p className="font-medium">Vérifiez ce montant avant de l&apos;enregistrer</p>
+      <p className="font-medium">Vérifiez ce montant avant de l’enregistrer</p>
       <p>{confirmation.message}</p>
       <div className="flex flex-wrap gap-2">
         <BoutonEnvoi

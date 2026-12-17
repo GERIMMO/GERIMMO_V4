@@ -128,7 +128,7 @@ export async function envoyerQuittance(
   }
   return {
     envoyeLe, dateNonConsignee: true,
-    succes: `${libelleEnvoi} à ${email}, mais l'envoi n'a pas pu être mémorisé — le bouton peut réapparaître.`,
+    succes: `${libelleEnvoi} à ${email}, mais l’envoi n’a pas pu être mémorisé — le bouton peut réapparaître.`,
   };
 }
 
@@ -216,7 +216,7 @@ export async function regulariserCharges(
   const reellesLues = lireMontantFacultatif(formData.get("charges_reelles"));
   if ("erreur" in reellesLues) return { erreur: reellesLues.erreur, valeurs };
   if (reellesLues.montant === null)
-    return { erreur: "Indiquez les charges réelles de l'exercice — saisissez 0 si elles sont nulles.", valeurs };
+    return { erreur: "Indiquez les charges réelles de l’exercice — saisissez 0 si elles sont nulles.", valeurs };
   const reelles = reellesLues.montant;
   const erreurDepotDirect = await resoudreDepotsFormulaire(supabase, formData);
   if (erreurDepotDirect) return { erreur: erreurDepotDirect };
@@ -351,7 +351,7 @@ async function encaissementDeLEnvoi(
     .eq("organization_id", orgId)
     .eq("cle_envoi", cle)
     .maybeSingle();
-  if (error) return { erreur: "Impossible de vérifier que cet encaissement n'est pas déjà enregistré. Réessayez." };
+  if (error) return { erreur: "Impossible de vérifier que cet encaissement n’est pas déjà enregistré. Réessayez." };
   return { ligne: (data as EncaissementDeLEnvoi | null) ?? null };
 }
 
@@ -376,7 +376,7 @@ export async function ajouterEncaissement(
   if ("erreur" in lu) return { erreur: lu.erreur, valeurs };
   const montant = lu.montant;
   const date = String(formData.get("date_paiement") ?? "").trim() || null;
-  const dateRefusee = verifierDateDejaPassee(date, "La date d'encaissement");
+  const dateRefusee = verifierDateDejaPassee(date, "La date d’encaissement");
   if (dateRefusee) return { erreur: dateRefusee, valeurs };
   const mode = String(formData.get("mode") ?? "").trim() || null;
   const note = String(formData.get("note") ?? "").trim() || null;
@@ -388,7 +388,7 @@ export async function ajouterEncaissement(
   const dejaEnregistre = (ligne: EncaissementDeLEnvoi): EtatLoyers => {
     if (ligne.bail_id !== bailId) {
       return {
-        erreur: "Cette référence d'envoi a déjà servi pour un autre dossier. Rechargez la page avant d'enregistrer.",
+        erreur: "Cette référence d’envoi a déjà servi pour un autre dossier. Rechargez la page avant d’enregistrer.",
         valeurs,
       };
     }
@@ -467,7 +467,7 @@ export async function ajouterEncaissement(
       const gagnant = await encaissementDeLEnvoi(supabase, orgId, cle);
       if ("ligne" in gagnant && gagnant.ligne) return dejaEnregistre(gagnant.ligne);
       return {
-        succes: "Cet encaissement est déjà enregistré : il n'a pas été enregistré une seconde fois.",
+        succes: "Cet encaissement est déjà enregistré : il n’a pas été enregistré une seconde fois.",
         dejaEnregistre: true,
       };
     }
@@ -486,7 +486,7 @@ export async function ajouterEncaissement(
   revalidatePath(`/agence/${orgId}/comptabilite`);
   if (erreurApres)
     return {
-      succes: `Encaissement enregistré — l'imputation n'a pas pu être relue : ${sansJargon(erreurApres.message)}`,
+      succes: `Encaissement enregistré — l’imputation n’a pas pu être relue : ${sansJargon(erreurApres.message)}`,
     };
   // Le mois de l’aide est explicite, même si une réduction ultérieure du terme libère un reliquat.
   const compteRendu = moisCaf
@@ -572,7 +572,7 @@ export async function reviserLoyer(
   const anneeIndice = String(formData.get("irl_trimestre_annee") ?? "").trim();
   if (!nouv || !dateDemande || !trimestre || !anneeIndice)
     return {
-      erreur: "Indice IRL, trimestre et année de l'indice, et date de la demande obligatoires.",
+      erreur: "Indice IRL, trimestre et année de l’indice, et date de la demande obligatoires.",
       valeurs,
     };
   // Reprise du lot D2 (24/11/2026) : l'indice du même trimestre de l'année précédente, demandé par le formulaire quand la

@@ -20,12 +20,12 @@ const rendre = (estProprietaire?: boolean, informeLocataire = true) =>
 describe("Qualification d'un incident : le repère juridique parle à la bonne personne", () => {
   it("le propriétaire direct lit « C'est vous qui décidez qui paie »", () => {
     const html = rendre(true);
-    expect(html).toContain("C&#x27;est vous qui décidez qui paie.");
+    expect(html).toContain("C’est vous qui décidez qui paie.");
     expect(html).not.toContain("tranchez à la qualification");
   });
   it("le gestionnaire d'agence garde « C'est vous qui tranchez à la qualification »", () => {
     for (const html of [rendre(false), rendre()]) {
-      expect(html).toContain("C&#x27;est vous qui tranchez à la qualification.");
+      expect(html).toContain("C’est vous qui tranchez à la qualification.");
       expect(html).not.toContain("décidez qui paie");
     }
   });

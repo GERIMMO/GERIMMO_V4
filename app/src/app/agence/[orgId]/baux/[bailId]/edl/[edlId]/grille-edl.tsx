@@ -372,9 +372,9 @@ export function GrilleEdl({
     <div className="space-y-4">
       {reference && (
         <p className="text-sm text-muted-foreground">
-          Comparé à l&apos;entrée
+          Comparé à l’entrée
           {reference.date ? ` du ${formaterDate(reference.date)}` : ""} : pour chaque
-          élément, l&apos;état d&apos;entrée est rappelé avec son observation — la sortie
+          élément, l’état d’entrée est rappelé avec son observation — la sortie
           se juge par rapport à lui.
         </p>
       )}
@@ -490,7 +490,7 @@ export function GrilleEdl({
                       for (const l of reprenables) reprendreEntree(l);
                     }}
                   >
-                    Toute la section : conforme à l&apos;entrée
+                    Toute la section : conforme à l’entrée
                   </button>
                 )}
                 {/* Toute la section d'un coup, puis on ajuste ligne à ligne. Ce
@@ -547,7 +547,7 @@ export function GrilleEdl({
                   {(reference || estDegrade(l)) && (
                     <div className="flex basis-full flex-wrap items-center gap-2 sm:order-last">
                     {estDegrade(l) && (
-                      <span className="puce puce-rouge">Dégradé depuis l&apos;entrée</span>
+                      <span className="puce puce-rouge">Dégradé depuis l’entrée</span>
                     )}
                   {reference && (
                     <div className="edl-rappel">
@@ -557,12 +557,12 @@ export function GrilleEdl({
                             {ETATS_ELEMENT[r.etat] ?? r.etat}
                           </span>{" "}
                           <span className={r.commentaire ? "" : "italic"}>
-                            {r.commentaire || "Aucune observation à l'entrée"}
+                            {r.commentaire || "Aucune observation à l’entrée"}
                           </span>
                         </>
                       ) : (
                         <span className="italic">
-                          Élément absent de l&apos;entrée (grille modifiée) — non comparable.
+                          Élément absent de l’entrée (grille modifiée) — non comparable.
                         </span>
                       )}
                     </div>
@@ -601,10 +601,10 @@ export function GrilleEdl({
                         type="button"
                         size="sm"
                         variant="outline"
-                        title="Reprendre l'état et l'observation d'entrée"
+                        title="Reprendre l’état et l’observation d’entrée"
                         onClick={() => reprendreEntree(l)}
                       >
-                        Reprendre l&apos;entrée
+                        Reprendre l’entrée
                       </Button>
                     )}
                   </div>
@@ -713,14 +713,14 @@ export function GrilleEdl({
               }}
             />
             {!enLigne
-              ? "Hors ligne — saisie gardée sur l'appareil"
+              ? "Hors ligne — saisie gardée sur l’appareil"
               : attente > 0
                 ? `${attente} ligne${attente > 1 ? "s" : ""} à synchroniser`
                 : "Synchronisé"}
           </span>
           {grilleVide ? (
             <span className="order-3 text-sm text-warning-soft-foreground sm:order-none">
-              Grille vide : il n&apos;y a rien à signer — générez-la d&apos;abord.
+              Grille vide : il n’y a rien à signer — générez-la d’abord.
             </span>
           ) : (
             manquantes > 0 && (
@@ -739,7 +739,7 @@ export function GrilleEdl({
         </div>
         {confirmeSignature && (
           <Modale
-            titre={reference ? "Signer l'état des lieux de sortie" : "Signer l'état des lieux"}
+            titre={reference ? "Signer l’état des lieux de sortie" : "Signer l’état des lieux"}
             surtitre={reference ? "Sortie de bail" : "Preuve de signature"}
             fermer={() => setConfirmeSignature(false)}
             pied={
@@ -764,14 +764,14 @@ export function GrilleEdl({
             {reference && (
               <p className="text-sm">
                 {degradees > 0
-                  ? `${degradees} élément${degradees > 1 ? "s" : ""} dégradé${degradees > 1 ? "s" : ""} par rapport à l'entrée : ils alimenteront le décompte de restitution du dépôt de garantie — retenues à justifier, vétusté déduite.`
-                  : "Aucun élément dégradé par rapport à l'entrée : sauf sommes restant dues, le dépôt de garantie devra être restitué en totalité."}
+                  ? `${degradees} élément${degradees > 1 ? "s" : ""} dégradé${degradees > 1 ? "s" : ""} par rapport à l’entrée : ils alimenteront le décompte de restitution du dépôt de garantie — retenues à justifier, vétusté déduite.`
+                  : "Aucun élément dégradé par rapport à l’entrée : sauf sommes restant dues, le dépôt de garantie devra être restitué en totalité."}
               </p>
             )}
             <p className="text-sm">
-              L&apos;état des lieux est établi contradictoirement par les parties
+              L’état des lieux est établi contradictoirement par les parties
               (ou, à défaut, par un commissaire de justice). Déposez la preuve de
-              cette signature : c&apos;est elle qui fige la grille.
+              cette signature : c’est elle qui fige la grille.
             </p>
             <fieldset className="space-y-1.5 text-sm">
               <legend className="font-medium">Preuve de signature</legend>

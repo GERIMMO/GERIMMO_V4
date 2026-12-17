@@ -99,7 +99,7 @@ async function remplirLesMentions(i: Generateur) {
 
 const CHAMPS = ["q-periode", "q-date", "q-loyer", "q-charges", "q-recu", "q-bailleur", "q-bailleur-adresse", "q-locataire", "q-logement"];
 const MANQUE_DOCUMENT =
-  "le mode de paiement, le nom du bailleur, l'adresse du bailleur, le nom du locataire et l'adresse du logement loué";
+  "le mode de paiement, le nom du bailleur, l’adresse du bailleur, le nom du locataire et l’adresse du logement loué";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -130,7 +130,7 @@ describe("outil public de quittance : rien de prérempli (Q123)", () => {
     expect(champ(i, "q-periode")?.props.placeholder).toBeUndefined();
     // Firefox et Safari sur ordinateur en font un champ texte, sans gabarit : une aide toujours visible donne le format
     // (Champ la relie par aria-describedby, rendu HTML vérifié dans tests/outils-sans-valeur-rendu.test.ts et en e2e).
-    expect(champ(i, "q-periode")?.props.aide).toBe("Au format AAAA-MM (ex. 2026-09) si votre navigateur n'affiche pas de calendrier.");
+    expect(champ(i, "q-periode")?.props.aide).toBe("Au format AAAA-MM (ex. 2026-09) si votre navigateur n’affiche pas de calendrier.");
     expect(champ(i, "q-loyer")?.props.placeholder).toBe("Ex. 850");
     expect(champ(i, "q-charges")?.props.placeholder).toBe("Ex. 120");
     expect(champ(i, "q-recu")?.props.placeholder).toBe("Ex. 970");
@@ -144,7 +144,7 @@ describe("outil public de quittance : rien de prérempli (Q123)", () => {
     const aide = () => tous(i).find((e) => e.props.id === "q-mois-suivant-aide");
     expect(suivant()?.props.disabled).toBe(true);
     expect(suivant()?.props["aria-describedby"]).toBe("q-mois-suivant-aide");
-    expect(texte(aide()?.props.children)).toBe("Saisissez d'abord le mois.");
+    expect(texte(aide()?.props.children)).toBe("Saisissez d’abord le mois.");
     await saisir(i, "q-periode", "2026-09");
     expect(suivant()?.props.disabled).toBe(false);
     expect(suivant()?.props["aria-describedby"]).toBeUndefined();
@@ -166,7 +166,7 @@ describe("outil public de quittance : rien de prérempli (Q123)", () => {
     }
     // Vidé, le champ redevient un mois absent ; lisible, le bouton s'active.
     await saisir(i, "q-periode", "");
-    expect(texte(aide()?.props.children)).toBe("Saisissez d'abord le mois.");
+    expect(texte(aide()?.props.children)).toBe("Saisissez d’abord le mois.");
     await saisir(i, "q-periode", "2026-09");
     expect(suivant()?.props.disabled).toBe(false);
     expect(aide()).toBeUndefined();

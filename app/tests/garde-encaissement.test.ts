@@ -69,11 +69,11 @@ describe("évaluation d'un encaissement", () => {
     expect(verdict.confirmationRequise).toBe(true);
     if (!verdict.confirmationRequise) return;
     const { message } = verdict.confirmation;
-    expect(message).toContain("84 000,00 €");
-    expect(message).toContain("1 680,00 €");
+    expect(message).toContain("84 000,00 €");
+    expect(message).toContain("1 680,00 €");
     expect(message).toContain("840,00 €");
-    expect(message).toContain("5 040,00 €");
-    expect(message).toMatch(/Rien n'est encore enregistré/);
+    expect(message).toContain("5 040,00 €");
+    expect(message).toMatch(/Rien n’est encore enregistré/);
     expect(message).toMatch(/confirmez/i);
   });
 

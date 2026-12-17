@@ -56,7 +56,7 @@ export async function lienLotProprietaire(page: Page, lot: string | RegExp = /Ap
   return lien.first();
 }
 
-const CHAMP_RECHERCHE = "Nom, ville, email, SIRET ou référence";
+const CHAMP_RECHERCHE = "Nom, ville, e-mail, SIRET ou référence";
 
 /** Ouvre la fenêtre de recherche de la console depuis le point du matin et rend son champ. */
 export async function ouvrirRecherche(page: Page) {

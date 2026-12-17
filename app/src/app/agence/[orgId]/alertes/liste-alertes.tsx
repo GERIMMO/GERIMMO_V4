@@ -393,7 +393,7 @@ export function ListeAlertes({
           {miennes.map((a) => rang(a, false))}
           {autres.length > 0 && (
             <div className="tete-groupe">
-              <span className="libelle-champ">Confiées à d&apos;autres</span>
+              <span className="libelle-champ">Confiées à d’autres</span>
               <span className="libelle-champ">{autres.length}</span>
             </div>
           )}
@@ -403,7 +403,7 @@ export function ListeAlertes({
 
       {!estProprietaire && <p className="mt-3.5 text-xs text-muted-foreground">
         Une alerte critique non traitée sous 7 jours remonte au responsable de
-        l&apos;agence, une normale sous 15 jours. Les informatives ne remontent
+        l’agence, une normale sous 15 jours. Les informatives ne remontent
         jamais.
       </p>}
 

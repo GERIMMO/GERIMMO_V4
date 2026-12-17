@@ -8,6 +8,7 @@ import { lienLotDepuisBail } from "@/lib/parcours-lot";
 import { racineEspace } from "@/lib/racine-espace";
 import { BilanBail } from "./bilan-bail";
 import type { ReactNode } from "react";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export async function RecapitulatifParcoursBail({ orgId, lotId, bailId, bail, personnes, documents, signature, lectureSeule = false, estProprietaire = false, erreurPersonnes = false, piecesLues }: {
   orgId: string; lotId: string; bailId?: string; bail: ValeursParcoursBail;
@@ -34,7 +35,7 @@ export async function RecapitulatifParcoursBail({ orgId, lotId, bailId, bail, pe
   const rubriques = rubriquesRecapBail({
     bail, lot: lot ?? {}, bien: bien ?? {}, liens: { lot: lien("lot"), bien: lien("bien") }, duree,
     // Quote-part écrite à la française (« 33,33 % »), quel que soit le format rendu par l’API (audit #264, CB-16).
-    personnes: [...(detentions.data ?? []).map(d => ({ nom: `${nomComplet(premier(d.person) ?? { nom: "Identité indisponible", prenom: null })}${d.quote_part == null ? "" : ` · ${Number(d.quote_part).toLocaleString("fr-FR")} %`}`, role: "Propriétaire" })), ...personnes],
+    personnes: [...(detentions.data ?? []).map(d => ({ nom: `${nomComplet(premier(d.person) ?? { nom: "Identité indisponible", prenom: null })}${d.quote_part == null ? "" : ` · ${nombreAffiche(Number(d.quote_part))} %`}`, role: "Propriétaire" })), ...personnes],
     erreurLogement: logement.error || !lot || !bien ? "Les informations du logement et du bâtiment sont indisponibles." : undefined,
     erreurPersonnes: detentions.error || erreurPersonnes ? "Les personnes associées ne peuvent pas être vérifiées." : undefined,
   });

@@ -88,7 +88,7 @@ describe("l'action « demander une révision »", () => {
     const r = await demanderRevisionDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
     expect(banc.rpc).toHaveBeenCalledWith("demander_revision_devis", { p_org: "org", p_devis: "devis", p_motif: MOTIF, p_cle: CLE });
     expect(banc.notifier).toHaveBeenCalledTimes(1);
-    expect(r.succes).toMatch(/Révision demandée — l'artisan est prévenu/);
+    expect(r.succes).toMatch(/Révision demandée — l’artisan est prévenu/);
     banc.rpc.mockResolvedValue({ data: false, error: null });
     const rejeu = await demanderRevisionDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
     expect(rejeu.succes).toMatch(/déjà demandée/);
@@ -98,7 +98,7 @@ describe("l'action « demander une révision »", () => {
   it("pendant le lancement, l'e-mail retenu est dit comme une règle : l'artisan lit le texte dans son espace", async () => {
     banc.notifier.mockResolvedValue({ envoyee: false, motif: "echec_envoi" });
     const r = await demanderRevisionDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
-    expect(r.succes).toMatch(/Révision demandée — l'artisan lira votre texte dans son espace \(pendant le lancement, ce message ne part pas par e-mail\)/);
+    expect(r.succes).toMatch(/Révision demandée — l’artisan lira votre texte dans son espace \(pendant le lancement, ce message ne part pas par e-mail\)/);
     expect(r.avertissement).toBeUndefined();
   });
   it("rend le message de la base tel quel (dernière version possible)", async () => {
@@ -206,7 +206,7 @@ describe("le volet artisan du gérant", () => {
 describe("les écrans de l'artisan", () => {
   const ligne = {
     sollicitation_id: "s1", organization_id: "o1", agence_nom: "Agence Test", incident_numero: "INC-0007", categorie: "plomberie_canalisation",
-    description: "Fuite sous l'évier", urgence: "normale" as const, metier: "plomberie", nature_travaux: "entretien_courant", decennale_requise: false,
+    description: "Fuite sous l’évier", urgence: "normale" as const, metier: "plomberie", nature_travaux: "entretien_courant", decennale_requise: false,
     code_postal: "75011", ville: "Paris", envoyee_le: "2026-10-13T08:00:00.000Z", statut: "revision_demandee" as const, valide_jusqu_au: "2026-12-31",
     montant_ttc_cents: 48000, decision_motif: MOTIF, version: 1, revision_motif: MOTIF, revision_avant: "2026-10-22",
   };

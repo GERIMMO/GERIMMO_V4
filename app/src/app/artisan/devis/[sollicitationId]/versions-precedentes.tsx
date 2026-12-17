@@ -60,7 +60,7 @@ export function VersionsPrecedentes({
               <div className="mt-2">
                 <LigneInfo libelle="Montant">{euros(v.montant_ttc_cents)} TTC</LigneInfo>
                 <LigneInfo libelle="Envoyée le">{dateSimple(v.depose_le)}</LigneInfo>
-                <LigneInfo libelle="Valable jusqu'au">{dateSimple(v.valide_jusqu_au)}</LigneInfo>
+                <LigneInfo libelle="Valable jusqu’au">{dateSimple(v.valide_jusqu_au)}</LigneInfo>
                 {v.decide_le && (
                   <LigneInfo libelle={v.decision === "revision" ? "Révision demandée le" : "Décision du client le"}>{dateSimple(v.decide_le)}</LigneInfo>
                 )}

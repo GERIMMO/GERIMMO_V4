@@ -11,14 +11,15 @@ const rendre = (props: Partial<Parameters<typeof PresentationPersonne>[0]> = {})
 describe("présentation de la personne", () => {
   it("présente l’identité et les contacts avant l’action de modification", () => {
     const html = rendre();
-    expect(html).toContain('id="nom-personne">Moreau Claire</h1>'); expect(html).toContain("MC</span>");
+    // Audit visuel du 15/12 (lot E) : le prénom avant le nom, initiales comprises.
+    expect(html).toContain('id="nom-personne">Claire Moreau</h1>'); expect(html).toContain("CM</span>");
     expect(html).toContain('href="mailto:claire@example.test"'); expect(html).toContain('href="tel:+33601020304"');
     expect(html).toContain("4 rue Exemple, 75001 Paris"); expect(html).toContain("10/04/1980"); expect(html).toContain("Lyon");
     expect(html.indexOf("</dl>")).toBeLessThan(html.indexOf("Modifier la fiche"));
   });
   it("rend les coordonnées absentes explicites avec un accès exact à l’édition", () => {
     const html = rendre({ personne: { ...personne, email: null, telephone: null, address_line1: null, postal_code: null, city: null, date_naissance: null, commune_naissance: null } });
-    expect(html).toContain("Ajouter un email"); expect(html).toContain("Ajouter une adresse"); expect(html).toContain("Compléter l’état civil");
+    expect(html).toContain("Ajouter un e-mail"); expect(html).toContain("Ajouter une adresse"); expect(html).toContain("Compléter l’état civil");
     expect(html).toContain('href="/espace/org/personnes/personne?modifier=1#identite"');
     expect(html).not.toContain("mailto:"); expect(html).not.toContain("tel:");
   });

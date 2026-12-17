@@ -1,6 +1,7 @@
 import type { IdentiteContactLocataire } from "@/lib/identite-contact-locataire";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { AdresseEmail } from "@/components/adresse-email";
 
 export type Gestionnaire = {
   agence: string;
@@ -35,7 +36,7 @@ export function Interlocuteur({ gestionnaire }: { gestionnaire: Gestionnaire }) 
       </span>
       {email && (
         <a href={`mailto:${email}`} className="lien-discret block py-1 [overflow-wrap:anywhere]">
-          {email}
+          <AdresseEmail adresse={email} />
         </a>
       )}
     </>

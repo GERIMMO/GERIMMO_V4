@@ -134,7 +134,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
 
       {agenda.erreur && (
         <Erreur>
-          Votre agenda n&apos;a pas pu être lu à l&apos;instant. Ne partez pas sur
+          Votre agenda n’a pas pu être lu à l’instant. Ne partez pas sur
           une journée vide : rechargez dans un instant.
         </Erreur>
       )}
@@ -221,7 +221,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
           {semaine.some((d) => aGarder.has(jourCivil(d))) && (
             <p data-legende-a-garder className="mt-3 flex items-center gap-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
               <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-[var(--warning)]" />
-              Date proposée à un locataire : à garder libre jusqu&apos;à sa réponse.
+              Date proposée à un locataire : à garder libre jusqu’à sa réponse.
             </p>
           )}
         </Carte>
@@ -231,7 +231,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
         joursAVenir.map(cle => (
           <section key={cle} id={`jour-${cle}`} className="scroll-mt-28">
             <TitreSection>
-              {cle === aujourdhui ? "Aujourd'hui — " : ""}
+              {cle === aujourdhui ? "Aujourd’hui — " : ""}
               {jourLong(`${cle}T12:00:00Z`)}
             </TitreSection>
             {/* Une ligne par date proposée, pas une carte : la mission n'a qu'une carte, dans « Sans rendez-vous ». */}
@@ -256,7 +256,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
         // Rien de fixé, mais des missions attendent une date : l'état vide
         // renvoie à la liste juste dessous plutôt qu'ailleurs.
         <Vide>
-          Aucun rendez-vous fixé pour l&apos;instant. Les missions ci-dessous en
+          Aucun rendez-vous fixé pour l’instant. Les missions ci-dessous en
           attendent un.
         </Vide>
       ) : (

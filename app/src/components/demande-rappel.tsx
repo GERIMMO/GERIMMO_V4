@@ -69,7 +69,7 @@ export function DemandeRappel({ origine, titre = "Vous préférez en parler ?" }
           </div>
           <label className="demande-rappel-accord" htmlFor={champ("accord")}>
             <input id={champ("accord")} name="accord" type="checkbox" value="oui" required />
-            <span>J&apos;accepte que {MARQUE.nom} m&apos;appelle à ce numéro au sujet de ma demande.</span>
+            <span>J’accepte que {MARQUE.nom} m’appelle à ce numéro au sujet de ma demande.</span>
           </label>
           {etat.erreur && (
             <p role="alert" className="demande-rappel-erreur">

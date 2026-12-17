@@ -66,9 +66,9 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       oublierAppels();
       for (const [champs, message] of [
         [{ nom: "  " }, "La référence du bien est obligatoire."],
-        [{ city: "" }, "L'adresse complète du bien est obligatoire."],
-        [{ annee_construction: "" }, "L'année de construction est obligatoire."],
-        [{ annee_construction: "19,5" }, "L'année de construction est obligatoire."],
+        [{ city: "" }, "L’adresse complète du bien est obligatoire."],
+        [{ annee_construction: "" }, "L’année de construction est obligatoire."],
+        [{ annee_construction: "19,5" }, "L’année de construction est obligatoire."],
       ] as const) {
         const rendu = await modifierBien(org, logement.bien, {}, saisie(champs));
         expect(rendu.erreur, JSON.stringify(champs)).toBe(message);
@@ -117,7 +117,7 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
     });
 
     it("retire le bien et ses lots libres, trace le geste, puis le remet au parc", async () => {
-      expect(await retirerBien(org, logement.bien, {}, formulaire())).toEqual({ succes: "Bien retiré du parc : il n'est plus compté dans l'abonnement." });
+      expect(await retirerBien(org, logement.bien, {}, formulaire())).toEqual({ succes: "Bien retiré du parc : il n’est plus compté dans l’abonnement." });
       expect(await etat()).toEqual({ retire: true, archived_by: gerant, lot: "archive" });
       expect(await journal(org, "bien_retire")).toEqual([{ account_id: gerant, details: { bien_id: logement.bien, nom: "Logement fictif" } }]);
       expect(banc.revalidations).toEqual(expect.arrayContaining([`/agence/${org}/parc/${logement.bien}`, `/agence/${org}/parc`, `/agence/${org}/abonnement`]));
@@ -197,7 +197,7 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
 
     it("refuse de clore une détention qui n'a pas commencé, et de rouvrir au-delà de 100 %", async () => {
       const future = await detenir(logement, 40, "current_date + 10");
-      expect((await cloreDetention(org, logement.bien, logement.lot, future)).erreur).toMatch(/n'a pas encore débuté/);
+      expect((await cloreDetention(org, logement.bien, logement.lot, future)).erreur).toMatch(/n’a pas encore débuté/);
       expect(await fin(future)).toBeNull();
 
       // Sur un autre lot : une détention close aujourd'hui, remplacée dès demain ; la rouvrir ferait 120 %.
@@ -298,14 +298,14 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       expect(await ajouterEquipementCatalogue(org, {}, formulaire({ nom: " Lave-linge " }))).toEqual({ succes: "Équipement ajouté au catalogue." });
       expect(await catalogue()).toEqual([{ nom: "Lave-linge" }]);
       expect((await ajouterEquipementCatalogue(org, {}, formulaire({ nom: "Lave-linge" }))).erreur).toBe("Cet équipement existe déjà.");
-      expect((await ajouterEquipementCatalogue(org, {}, formulaire({ nom: "" }))).erreur).toBe("Le nom de l'équipement est obligatoire.");
+      expect((await ajouterEquipementCatalogue(org, {}, formulaire({ nom: "" }))).erreur).toBe("Le nom de l’équipement est obligatoire.");
       expect(await catalogue()).toEqual([{ nom: "Lave-linge" }]);
     });
 
     it("le catalogue d'une agence est réservé à son responsable : l'agent est refusé en clair", async () => {
       const agence = await creerEspace("admin_agence", "Agence fictive du catalogue");
       seConnecter(await ajouterMembre(agence.org, "agent"));
-      expect((await ajouterEquipementCatalogue(agence.org, {}, formulaire({ nom: "Four" }))).erreur).toBe("Le catalogue est géré par l'admin de l'agence.");
+      expect((await ajouterEquipementCatalogue(agence.org, {}, formulaire({ nom: "Four" }))).erreur).toBe("Le catalogue est géré par l’admin de l’agence.");
       seConnecter(agence.gerant);
       expect(await ajouterEquipementCatalogue(agence.org, {}, formulaire({ nom: "Four" }))).toEqual({ succes: "Équipement ajouté au catalogue." });
       expect(await catalogue(agence.org)).toEqual([{ nom: "Four" }]);

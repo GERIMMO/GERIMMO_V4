@@ -53,7 +53,7 @@ export function afficherEcheance(
   }
   if (jours === 0) {
     return {
-      texte: long ? "à échéance aujourd'hui" : "Aujourd'hui",
+      texte: long ? "à échéance aujourd’hui" : "Aujourd'hui",
       classe: "text-destructive",
       depassee: false,
       jours,

@@ -81,7 +81,7 @@ const CONFIRMATION = {
   resteDu: 840,
   terme: 840,
   seuil: 3360,
-  message: "Rien n'est encore enregistré. 84 000,00 € dépasse le double de ce qui est attendu.",
+  message: "Rien n’est encore enregistré. 84 000,00 € dépasse le double de ce qui est attendu.",
 };
 
 describe("la clé d'envoi est dans chacun des formulaires d'encaissement", () => {
@@ -157,9 +157,9 @@ describe("la demande de confirmation d'un montant très supérieur au dû", () =
     etatSimule.valeur = { confirmation: CONFIRMATION, valeurs: { montant: "84000" } };
     const form = formulaireEncaissement(rendre());
     expect(form).toContain('role="alert"');
-    expect(form).toContain("Vérifiez ce montant avant de l&#x27;enregistrer");
-    expect(form).toContain("Rien n&#x27;est encore enregistré");
-    expect(form).toContain("Oui, encaisser 84 000,00 €");
+    expect(form).toContain("Vérifiez ce montant avant de l’enregistrer");
+    expect(form).toContain("Rien n’est encore enregistré");
+    expect(form).toContain("Oui, encaisser 84 000,00 €");
     expect(form).toContain("Corriger le montant");
     // Le bouton de confirmation porte le montant confirmé, rien d'autre ; le bouton « Encaisser » n'en porte pas.
     const boutons = form.match(/<button\b[^>]*>/g) ?? [];

@@ -426,7 +426,7 @@ export async function lireActionsAttendues(
     if (!erreurs.edls && !bailsAvecEdl.has(bail.id) && !bail.loyers_suivis_depuis) {
       edls.push({
         cle: `edl-${bail.id}`,
-        titre: `État des lieux d'entrée à signer${surLeBail}`,
+        titre: `État des lieux d’entrée à signer${surLeBail}`,
         detail: "Décrire l’état du logement avec le locataire à la remise des clés",
         href: `${base}/baux/${bail.id}#edl`,
         critique: false,
@@ -472,7 +472,7 @@ export async function lireActionsAttendues(
           diags.push({
             cle: `erp-${bien.id}`,
             titre: `ERP absent ou expiré — ${bien.nom}`,
-            detail: "État des risques, validité 6 mois (à l'immeuble)",
+            detail: "État des risques, validité 6 mois (à l’immeuble)",
             href: `${base}/parc/${bien.id}#diagnostics`,
             critique: false,
             diagnosticIds: expires("erp", deposesBien),

@@ -34,11 +34,11 @@ export function CoordonneesBailleur({
   return (
     <section className="loc-carte" aria-labelledby={`${id}-titre`}>
       <h2 id={`${id}-titre`} className="text-lg font-semibold">
-        D&apos;abord, vos coordonnées de bailleur
+        D’abord, vos coordonnées de bailleur
       </h2>
       <p className="mesure-lecture mt-1.5 text-sm text-muted-foreground">
         Il manque {manquants.join(" et ")}. Ils vous désignent comme bailleur dans le bail, les quittances et les avis
-        d&apos;échéance : renseignez-les ici, puis créez votre bien.
+        d’échéance : renseignez-les ici, puis créez votre bien.
       </p>
       {/* Saisie suivie : quitter la page avec une adresse à moitié écrite avertit, comme sur le profil. */}
       <form data-saisie-confirmee action={action} className="mt-4 grid gap-3 sm:grid-cols-2">

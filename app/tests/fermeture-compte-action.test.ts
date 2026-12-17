@@ -150,7 +150,7 @@ describe("programmer la fermeture", () => {
     m.simulation = { abonnement: ABO_PAYE };
     m.preparer.mockResolvedValue({ ok: false, erreur: "Refus du prestataire." });
     const r = await programmerFermetureCompte({}, formulaire({ account_id: COMPTE, demande_id: DEMANDE, choix: "fin_periode" }));
-    expect(r.erreur).toMatch(/Stripe : Refus du prestataire\. Rien n'a été programmé\./);
+    expect(r.erreur).toMatch(/Stripe : Refus du prestataire\. Rien n’a été programmé\./);
     expect(m.serviceRpc).not.toHaveBeenCalledWith("programmer_fermeture_compte", expect.anything());
   });
 });

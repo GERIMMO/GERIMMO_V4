@@ -26,8 +26,8 @@ export function aEchoue(...erreurs: unknown[]): boolean {
 export function PanneLecture({ quoi, interlocuteur }: { quoi: string; interlocuteur: InterlocuteurLocataire }) {
   return (
     <div className="err !mb-0" role="alert">
-      <b className="font-semibold">Impossible d&apos;afficher {quoi}.</b> Ce
-      n&apos;est pas que vous n&apos;avez rien : la connexion à votre espace a
+      <b className="font-semibold">Impossible d’afficher {quoi}.</b> Ce
+      n’est pas que vous n’avez rien : la connexion à votre espace a
       échoué. Rechargez la page dans un instant — si cela dure, prévenez votre{" "}
       {interlocuteur}.
     </div>
@@ -41,8 +41,8 @@ export function PanneLecture({ quoi, interlocuteur }: { quoi: string; interlocut
 export function LectureImpossible({ quoi }: { quoi: string }) {
   return (
     <p className="text-sm text-destructive-soft-foreground" role="alert">
-      Impossible d&apos;afficher {quoi} : la connexion a échoué. Cet espace
-      n&apos;est pas vide — réessayez dans un instant.
+      Impossible d’afficher {quoi} : la connexion a échoué. Cet espace
+      n’est pas vide — réessayez dans un instant.
     </p>
   );
 }

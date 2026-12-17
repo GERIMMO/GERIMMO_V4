@@ -60,7 +60,7 @@ export function CoquilleOutil({
       <main className="flex-1 print:p-0">
         <header className="public-page-intro print:hidden">
           <div className="public-conteneur">
-            <nav aria-label="Fil d'Ariane">
+            <nav aria-label="Fil d’Ariane">
               <Link href="/outils" className="public-retour">
                 ← Tous les outils
               </Link>
@@ -78,7 +78,7 @@ export function CoquilleOutil({
                       <rect x="5" y="10.5" width="14" height="10" rx="2" />
                       <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
                     </svg>
-                    Rien de ce que vous saisissez n&apos;est envoyé à nos serveurs
+                    Rien de ce que vous saisissez n’est envoyé à nos serveurs
                   </p>
                 </div>
               </div>
@@ -96,7 +96,7 @@ export function CoquilleOutil({
                   <span className="outil-tuile size-9 rounded-[var(--rayon-bouton)]">
                     <IconeTrait nom="outils" className="size-[18px]" />
                   </span>
-                  <span className="text-[length:var(--titre-3)] font-semibold text-[var(--encre)]">Comment c&apos;est calculé</span>
+                  <span className="text-[length:var(--titre-3)] font-semibold text-[var(--encre)]">Comment c’est calculé</span>
                 </span>
                 <svg viewBox="0 0 24 24" aria-hidden className="outil-repli-chevron size-5 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <path d="m6 9 6 6 6-6" />

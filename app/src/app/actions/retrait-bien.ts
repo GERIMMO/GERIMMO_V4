@@ -34,7 +34,7 @@ export async function retirerBien(
   const { error } = await supabase.rpc("retirer_bien", { p_org: orgId, p_bien: bienId });
   if (error) return { erreur: sansJargon(error.message) };
   revalider(orgId, bienId);
-  return { succes: "Bien retiré du parc : il n'est plus compté dans l'abonnement." };
+  return { succes: "Bien retiré du parc : il n’est plus compté dans l’abonnement." };
 }
 
 export async function retablirBien(

@@ -119,7 +119,7 @@ test.describe("admin d'agence", () => {
     test("la page Loyers & charges s'affiche", async ({ page, surveillance }) => {
       const chemin = `${espaceDe("admin")}/loyers`;
       expect(await jugerEcran(page, chemin, surveillance)).toEqual([]);
-      await expect(page.getByRole("heading", { level: 1, name: /Loyers & charges/ })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: /Loyers (&|et) charges/ })).toBeVisible();
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(0);
     });
 

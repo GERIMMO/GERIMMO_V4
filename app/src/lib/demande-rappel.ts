@@ -18,7 +18,7 @@ export const CRENEAUX_RAPPEL = {
   indifferent: "Indifférent",
   matin: "Le matin (9 h – 12 h)",
   midi: "Entre 12 h et 14 h",
-  apres_midi: "L'après-midi (14 h – 18 h)",
+  apres_midi: "L’après-midi (14 h – 18 h)",
   soir: "En fin de journée (18 h – 20 h)",
 } as const;
 export type CreneauRappel = keyof typeof CRENEAUX_RAPPEL;

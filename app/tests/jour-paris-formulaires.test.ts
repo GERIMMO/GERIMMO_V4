@@ -101,7 +101,7 @@ describe("VFL-06 : le contrôle serveur de l'attestation compte le jour de Paris
 
   it("refuse toujours une date très ancienne, et un champ vide est réclamé", async () => {
     expect((await depot("2020-01-01")).erreur).toMatch(/déjà expirée/);
-    expect((await depot("")).erreur).toMatch(/date d'expiration/);
+    expect((await depot("")).erreur).toMatch(/date d['’]expiration/);
   });
 });
 

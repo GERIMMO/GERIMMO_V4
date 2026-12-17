@@ -31,7 +31,7 @@ export function verdictMotDePasse(
     return `Le nouveau mot de passe doit compter au moins ${LONGUEUR_MINIMALE} caractères.`;
   }
   if (nouveau === actuel) {
-    return "Le nouveau mot de passe doit être différent de l'ancien.";
+    return "Le nouveau mot de passe doit être différent de l’ancien.";
   }
   if (nouveau !== confirmation) return "Les deux saisies ne correspondent pas.";
   return null;
@@ -108,7 +108,7 @@ export function libelleFacteur(
       return `Application ajoutée le ${formaterDate(horodatage)}`;
     }
   }
-  return nom || "Application d'authentification";
+  return nom || "Application d’authentification";
 }
 
 /** Le nom donné à un facteur qu'on crée maintenant. */

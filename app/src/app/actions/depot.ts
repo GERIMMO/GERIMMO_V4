@@ -32,7 +32,7 @@ export async function encaisserDepot(
   if ("erreur" in lu) return { erreur: lu.erreur, valeurs };
   const montant = lu.montant;
   const date = String(formData.get("date") ?? "").trim() || null;
-  const dateRefusee = verifierDateDejaPassee(date, "La date d'encaissement");
+  const dateRefusee = verifierDateDejaPassee(date, "La date d’encaissement");
   if (dateRefusee) return { erreur: dateRefusee, valeurs };
   const moyen = String(formData.get("moyen") ?? "").trim() || null;
   const versantPerson = String(formData.get("versant_person") ?? "").trim() || null;
@@ -58,7 +58,7 @@ export async function encaisserDepot(
       .maybeSingle();
     if (ligne && ligne.bail_id !== bailId) {
       return {
-        erreur: "Cette référence d'envoi a déjà servi pour un autre dossier. Rechargez la page avant d'enregistrer.",
+        erreur: "Cette référence d’envoi a déjà servi pour un autre dossier. Rechargez la page avant d’enregistrer.",
         valeurs,
       };
     }

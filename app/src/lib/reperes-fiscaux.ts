@@ -81,7 +81,9 @@ export async function chargerReperesFiscaux(db: ClientLecture): Promise<ReperesF
 
 /** « 15 000 € » : un montant en euros entiers, espaces insécables (le « € » ne part pas seul à la ligne). */
 export function eurosEntiers(n: number): string {
-  return `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €`;
+  // Audit visuel 15/12 : l'espace fine des milliers devient une espace insécable visible, sans import (ce module
+  // tourne aussi dans le navigateur et n'importe que la marque), comme `nombreAffiche`.
+  return `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 }).replace(/\u202F/g, "\u00A0")} €`;
 }
 
 /** « 2026-11-23 » → « 23/11/2026 ». */

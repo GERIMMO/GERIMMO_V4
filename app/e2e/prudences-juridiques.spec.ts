@@ -83,7 +83,7 @@ test("pièces demandées, notice, cautionnement et congé : Thira avertit et dit
     await tientDansLEcran(page, rappelPieces);
     const formulaire = page.locator("form:visible").filter({ has: page.locator('select[name="piece_decret"]') });
     await expect(formulaire.locator('input[name="libelle"]')).toHaveCount(0);
-    await expect(formulaire.getByRole("button", { name: /RIB|Avis d'imposition|Justificatif de domicile/ })).toHaveCount(0);
+    await expect(formulaire.getByRole("button", { name: /RIB|Avis d’imposition|Justificatif de domicile/ })).toHaveCount(0);
     const choix = formulaire.locator('select[name="piece_decret"]');
     await expect(choix.locator("option")).toHaveCount(19); // « Choisir » et les 18 choix de l'annexe I
     await expect(choix.locator("option", { hasText: /bancaire|\bRIB\b/ })).toHaveCount(0);
@@ -123,7 +123,7 @@ test("pièces demandées, notice, cautionnement et congé : Thira avertit et dit
     await tientDansLEcran(page, rappelColocation);
     await expect(page.locator("#inventaire:visible").getByLabel(/je déclare que le logement est loué à un étudiant qui ne bénéficie pas d'une bourse/)).not.toBeChecked();
     // Le garant rattaché au bail est proposé, sous son nom puis son prénom (comme partout dans l'espace).
-    await expect(page.locator("#inventaire:visible")).toContainText("Garant Paul");
+    await expect(page.locator("#inventaire:visible")).toContainText("Paul Garant");
     await page.locator("#inventaire:visible").screenshot({ path: info.outputPath("prudences-cautionnement.png") });
 
     // ── 5. Le congé du bailleur : « à faire relire » pour la vente et la reprise.

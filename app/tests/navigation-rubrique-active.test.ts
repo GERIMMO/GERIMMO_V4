@@ -60,9 +60,9 @@ describe("Chaque page de l'espace allume une rubrique du menu", () => {
 
   it("le bail, l'état des lieux, un diagnostic et l'ancienne adresse d'un lot allument le parc", () => {
     const parc: Record<RoleEspace, string> = {
-      admin_agence: "Parc de l'agence",
+      admin_agence: "Parc de l’agence",
       agent: "Mon portefeuille",
-      proprietaire_direct: "Biens & locations",
+      proprietaire_direct: "Biens et locations",
     };
     for (const role of ROLES) {
       for (const suite of ["/baux/b1", "/baux/b1/edl/e1", "/diagnostics/d1", "/lots/l1"]) {
@@ -73,7 +73,7 @@ describe("Chaque page de l'espace allume une rubrique du menu", () => {
 
   it("la recherche d'artisans allume le carnet, le journal allume le tableau de bord", () => {
     for (const role of ROLES) {
-      expect(active(role, "/reseau"), role).toBe("Carnet d'artisans");
+      expect(active(role, "/reseau"), role).toBe("Carnet d’artisans");
       expect(active(role, "/journal/un-article"), role).toBe("Tableau de bord");
       // Le tableau de bord ne s'allume pas pour autant sur une page inconnue.
       expect(active(role, "/inconnu"), role).toBeNull();

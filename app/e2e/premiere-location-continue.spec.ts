@@ -50,7 +50,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await page.goto(espace + "/profil");
   const profil = page.locator("form").filter({ has: page.getByLabel("Nom de votre espace") });
   await profil.getByLabel("Nom de votre espace").fill("Parc d’Élise Morel");
-  await profil.getByLabel("Email de contact").fill("elise.morel@example.invalid");
+  await profil.getByLabel("E-mail de contact").fill("elise.morel@example.invalid");
   await profil.getByLabel("Téléphone", { exact: true }).fill("04 65 71 02 14");
   await profil.getByRole("button", { name: /^Suivant/ }).click();
   await profil.getByRole("button", { name: /^Suivant/ }).click();
@@ -163,7 +163,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await depot.getByRole("button",{name:"Déposer le bail signé"}).click();
   await expect(page.getByText("Actif",{exact:true}).first()).toBeVisible();
   await page.goto(bail+"#loyers");
-  await page.getByRole("button",{name:"Générer l'échéancier",exact:true}).click();
+  await page.getByRole("button",{name:"Générer l’échéancier",exact:true}).click();
   await expect(page.locator("#loyers")).toContainText("1 terme appelé");
   await page.goto(espace+"/loyers");
   await page.locator("summary").filter({hasText:/^Voir le loyer /}).click();

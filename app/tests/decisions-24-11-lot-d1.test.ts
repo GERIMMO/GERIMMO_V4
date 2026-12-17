@@ -126,10 +126,10 @@ describe("Q18 — menu court, liens vers Statistiques et Journal sur le tableau 
 describe("Q20 — le client qui a noté lit le motif du retrait, l'artisan non", () => {
   it("la phrase du client porte le motif", () => {
     expect(phraseNoteRetiree({ note_globale: 2, retrait_motif: "  Note déposée sur le mauvais dossier.  " })).toBe(
-      "Votre note (2/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l'artisan. Motif du retrait : « Note déposée sur le mauvais dossier. »");
+      "Votre note (2/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l’artisan. Motif du retrait : « Note déposée sur le mauvais dossier. »");
     // Sans motif lisible, l'annonce reste entière et n'affiche pas de guillemets vides.
     expect(phraseNoteRetiree({ note_globale: 2, retrait_motif: null })).toBe(
-      "Votre note (2/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l'artisan.");
+      "Votre note (2/5) a été retirée par Thira : elle ne compte plus dans la moyenne de l’artisan.");
   });
 
   // Reprise (M5) : seul l'AUTEUR de la note lit le motif. L'écran ne lit plus la colonne : il demande à la base les
@@ -184,7 +184,7 @@ describe("Q13 — mention « Rédigé avec l’aide de l’IA » sur chaque arti
     }
   });
 
-  it("la parution automatique n'est pas touchée par ce lot", () => {
+  it("la parution automatique n’est pas touchée par ce lot", () => {
     // Le réglage et la mission de parution ne citent pas la mention : elle n'est qu'un affichage.
     expect(lire("src/lib/missions-planifiees/marketing.ts")).not.toContain("mention-ia-article");
   });

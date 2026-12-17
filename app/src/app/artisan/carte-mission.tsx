@@ -147,7 +147,7 @@ export function CarteMission({
 
       {datesAGarder.length > 0 && (
         <div data-dates-a-garder className="mt-1.5 text-[0.9375rem] text-[var(--corps)]">
-          <p className="text-[var(--texte-secondaire)]">À garder libre{datesAGarder.length > 1 ? "s" : ""} jusqu&apos;à sa réponse :</p>
+          <p className="text-[var(--texte-secondaire)]">À garder libre{datesAGarder.length > 1 ? "s" : ""} jusqu’à sa réponse :</p>
           <ul className="mt-0.5 space-y-0.5 font-medium">
             {datesAGarder.map((d) => (
               <li key={d}>{d}</li>

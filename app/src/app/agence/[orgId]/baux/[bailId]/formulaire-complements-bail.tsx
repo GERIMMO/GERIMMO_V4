@@ -45,7 +45,7 @@ export type ComplementsBailDefauts = MentionsContrat & {
 // Modalités de fixation initiale du loyer (contrat type, décret 2015-587).
 const FIXATIONS: Record<string, string> = {
   libre: "Librement fixé",
-  plafonnement: "Plafonnement en zone d'encadrement",
+  plafonnement: "Plafonnement en zone d’encadrement",
   reevaluation: "Réévaluation après travaux",
 };
 
@@ -110,7 +110,7 @@ export function FormulaireComplementsBail({
       ],
       ["Paiement du loyer", defauts.paiement_echeance === "echu" ? "À terme échu" : "À échoir"],
       ["Lieu de paiement", defauts.lieu_paiement ?? "—"],
-      ["Valeur de l'IRL de référence", defauts.irl_valeur == null ? "—" : String(defauts.irl_valeur)],
+      ["Valeur de l’IRL de référence", defauts.irl_valeur == null ? "—" : String(defauts.irl_valeur)],
       // Lot T2 (R20-A1) : pas de durée réduite en location meublée.
       ...(meuble ? [] : ([["Événement justifiant une durée réduite", defauts.duree_reduite_evenement ?? "—"]] as [string, string, string?][])),
       // Lot 48 (U03) : une première location sans travaux saisis renvoie aussi au contrat signé, sous la rubrique elle-même.
@@ -130,7 +130,7 @@ export function FormulaireComplementsBail({
             ["Loyer de référence majoré", montant(defauts.loyer_reference_majore)],
             ["Complément de loyer", montant(defauts.complement_loyer)],
             ["Justification du complément", defauts.complement_justification ?? "—"],
-            ["Dernier loyer de l'ancien locataire", montant(defauts.dernier_loyer)],
+            ["Dernier loyer de l’ancien locataire", montant(defauts.dernier_loyer)],
             ["Dernier versement", formaterDate(defauts.dernier_loyer_versement)],
             ["Dernière révision", formaterDate(defauts.dernier_loyer_revision)],
           ] as [string, string][])
@@ -191,7 +191,7 @@ export function FormulaireComplementsBail({
           >
             <option value="">Choisir</option>
             <option value="libre">Librement fixé</option>
-            <option value="plafonnement">Plafonnement en zone d&apos;encadrement</option>
+            <option value="plafonnement">Plafonnement en zone d’encadrement</option>
             <option value="reevaluation">Réévaluation après travaux</option>
           </select>
         </div>
@@ -203,7 +203,7 @@ export function FormulaireComplementsBail({
             defaultValue={d("paiement_echeance", defauts.paiement_echeance || "echoir")}
             className={classeSelect}
           >
-            <option value="echoir">À échoir (d&apos;avance)</option>
+            <option value="echoir">À échoir (d’avance)</option>
             <option value="echu">À terme échu</option>
           </select>
         </div>
@@ -213,12 +213,12 @@ export function FormulaireComplementsBail({
             id="comp-lieu"
             name="lieu_paiement"
             maxLength={200}
-            placeholder="Virement au bailleur, au siège de l'agence…"
+            placeholder="Virement au bailleur, au siège de l’agence…"
             defaultValue={d("lieu_paiement", defauts.lieu_paiement)}
           />
         </div>
         <div hidden={etape !== "tous" && etape !== "paiement"} data-complement="paiement" className="space-y-1.5">
-          <Label htmlFor="comp-irl-valeur">Valeur de l&apos;IRL (facultatif sans révision annuelle)</Label>
+          <Label htmlFor="comp-irl-valeur">Valeur de l’IRL (facultatif sans révision annuelle)</Label>
           <Input
             id="comp-irl-valeur"
             name="irl_valeur"
@@ -252,7 +252,7 @@ export function FormulaireComplementsBail({
             name="travaux_recents"
             rows={2}
             maxLength={2000}
-            placeholder="Travaux d'amélioration depuis le dernier contrat ou les 6 derniers mois"
+            placeholder="Travaux d’amélioration depuis le dernier contrat ou les 6 derniers mois"
             defaultValue={d("travaux_recents", defauts.travaux_recents)}
             className={classeTextarea}
           />
@@ -278,7 +278,7 @@ export function FormulaireComplementsBail({
             name="travaux_locataire"
             rows={2}
             maxLength={2000}
-            placeholder="Travaux que le locataire s'engage à réaliser (contrepartie éventuelle)"
+            placeholder="Travaux que le locataire s’engage à réaliser (contrepartie éventuelle)"
             defaultValue={d("travaux_locataire", defauts.travaux_locataire)}
             className={classeTextarea}
           />
@@ -315,7 +315,7 @@ export function FormulaireComplementsBail({
             name="clauses_particulieres"
             rows={3}
             maxLength={4000}
-            placeholder="Clauses ajoutées d'un commun accord — vide : « Néant » au contrat"
+            placeholder="Clauses ajoutées d’un commun accord — vide : « Néant » au contrat"
             defaultValue={d("clauses_particulieres", defauts.clauses_particulieres)}
             className={classeTextarea}
           />
@@ -377,7 +377,7 @@ export function FormulaireComplementsBail({
             <fieldset disabled={situation !== "recente"} hidden={situation !== "recente"} className="contents">
             <div hidden={etape !== "tous" && etape !== "precedent"} data-complement="precedent" className="space-y-1.5">
               <Label htmlFor="comp-dernier-loyer">
-                Dernier loyer de l&apos;ancien locataire (€)
+                Dernier loyer de l’ancien locataire (€)
               </Label>
               <Input
                 id="comp-dernier-loyer"

@@ -30,7 +30,8 @@ export const SOURCE_REGLE_MICRO_BIC = {
   lu: "2026-12-03",
 } as const;
 
-export const DATE_LECTURE_REGLE_MICRO_BIC = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" })
+// Audit visuel du 15/12 : au format des autres dates de lecture (« lus le 29/11/2026 » en rénovation, « relue le … »).
+export const DATE_LECTURE_REGLE_MICRO_BIC = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })
   .format(new Date(SOURCE_REGLE_MICRO_BIC.lu));
 
 export type RecettesReferenceMicroBic = {
@@ -85,10 +86,10 @@ export const ANNEES_REPORT_DEFICIT_LMNP = 10;
  * (BOI-BIC-AMT-10-40-30, § 1 à 7). Le choix reste celui du loueur et de son comptable.
  */
 export const REPERES_DUREES = {
-  structure: { texte: "Maisons d'habitation ordinaires : taux usuel de 1 à 2 % par an, soit 50 à 100 ans.", source: "BOI-BIC-AMT-10-40-30, § 1 à 7 (indicatif)" },
-  composant: { texte: "Composants : durée de vie réelle de l'élément ; installations et agencements : 10 à 20 ans généralement admis.", source: "BOI-BIC-AMT-10-40-10, § 80" },
+  structure: { texte: "Maisons d’habitation ordinaires : taux usuel de 1 à 2 % par an, soit 50 à 100 ans.", source: "BOI-BIC-AMT-10-40-30, § 1 à 7 (indicatif)" },
+  composant: { texte: "Composants : durée de vie réelle de l’élément ; installations et agencements : 10 à 20 ans généralement admis.", source: "BOI-BIC-AMT-10-40-10, § 80" },
   mobilier: { texte: "Mobilier : taux usuel de 10 % par an, soit 10 ans.", source: "BOI-BIC-AMT-10-40-30, § 1 à 7 (indicatif)" },
-  travaux: { texte: "Travaux immobilisés : durée de vie réelle de l'élément créé ou remplacé.", source: "BOI-BIC-AMT-10-40-10, § 80 ; BOI-BIC-CHG-20-20-20" },
+  travaux: { texte: "Travaux immobilisés : durée de vie réelle de l’élément créé ou remplacé.", source: "BOI-BIC-AMT-10-40-10, § 80 ; BOI-BIC-CHG-20-20-20" },
 } as const;
 
 export function parametreAnnee<T>(table: Record<number, ParametreDate<T>>, annee: number): ParametreDate<T> | null {
@@ -106,7 +107,7 @@ export function parametreAnnee<T>(table: Record<number, ParametreDate<T>>, annee
 export const MICRO_BIC_TOURISME_NON_CLASSE: Record<number, ParametreDate<{ seuil: number; taux: number }>> = {
   2025: {
     valeur: { seuil: 15_000, taux: 0.3 },
-    source: "BOI-BAREME-000044, § 10 ; impots.gouv.fr « Les régimes d'imposition » (08/04/2026)",
+    source: "BOI-BAREME-000044, § 10 ; impots.gouv.fr « Les régimes d’imposition » (08/04/2026)",
     lu: "2026-11-29",
   },
   2026: {

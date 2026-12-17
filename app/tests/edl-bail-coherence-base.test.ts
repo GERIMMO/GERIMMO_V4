@@ -102,8 +102,8 @@ describe.skipIf(!urlBase)("PA-EDL-02 : les actions de l'état des lieux refusent
 
   it("un compteur ou une clé d'un AUTRE état des lieux du même bail ne se retire pas depuis celui-ci", async () => {
     const sortie = await creerEdl(a.bail, "sortie");
-    expect((await supprimerCompteur(org, a.bail, sortie, compteurA)).erreur).toMatch(/n'est plus dans cet état des lieux/);
-    expect((await supprimerCle(org, a.bail, sortie, cleA)).erreur).toMatch(/n'est plus dans cet état des lieux/);
+    expect((await supprimerCompteur(org, a.bail, sortie, compteurA)).erreur).toMatch(/n’est plus dans cet état des lieux/);
+    expect((await supprimerCle(org, a.bail, sortie, cleA)).erreur).toMatch(/n’est plus dans cet état des lieux/);
     expect(await lire("select (select count(*)::int from public.edl_compteurs where id=$1) c, (select count(*)::int from public.edl_cles where id=$2) k", [compteurA, cleA])).toEqual([{ c: 1, k: 1 }]);
   });
 

@@ -123,7 +123,7 @@ async function preparerFichierArtisan(
   if (mime === "application/pdf" && !pdfComplet(octets)) {
     return {
       erreur:
-        "Ce PDF est incomplet : il a probablement été coupé pendant l'envoi. Renvoyez-le.",
+        "Ce PDF est incomplet : il a probablement été coupé pendant l’envoi. Renvoyez-le.",
     };
   }
 
@@ -133,7 +133,7 @@ async function preparerFichierArtisan(
     .from("documents")
     .upload(chemin, octets, { contentType: mime });
   if (error) {
-    return { erreur: `L'envoi du fichier a échoué : ${sansJargon(error.message)}` };
+    return { erreur: `L’envoi du fichier a échoué : ${sansJargon(error.message)}` };
   }
   return { chemin, mime, taille: fichier.size, empreinte };
 }
@@ -204,7 +204,7 @@ export async function inscrireMonEntreprise(
   }
   if (!telephone) {
     return {
-      erreur: "Votre mobile est obligatoire — c'est par lui qu'on vous joint sur le chantier.",
+      erreur: "Votre mobile est obligatoire — c’est par lui qu’on vous joint sur le chantier.",
       valeurs,
     };
   }
@@ -251,7 +251,7 @@ export async function mettreAJourMetiersZones(
   revalidatePath("/artisan/entreprise");
   return {
     succes:
-      `Métiers et zone d'intervention enregistrés. Le réseau ${MARQUE.nom} vous propose dans cette zone dès que votre inscription est validée et que votre profil est public.`,
+      `Métiers et zone d’intervention enregistrés. Le réseau ${MARQUE.nom} vous propose dans cette zone dès que votre inscription est validée et que votre profil est public.`,
   };
 }
 
@@ -365,16 +365,16 @@ export async function deposerMaPiece(
   if (erreurDates) return { erreur: erreurDates, valeurs };
 
   if (!["decennale", "rc_pro", "urssaf", "kbis", "certification"].includes(type)) {
-    return { erreur: "Choisissez le type d'attestation.", valeurs };
+    return { erreur: "Choisissez le type d’attestation.", valeurs };
   }
   if (!(fichier instanceof File) || fichier.size === 0) {
-    return { erreur: "Joignez l'attestation (photo ou PDF).", valeurs };
+    return { erreur: "Joignez l’attestation (photo ou PDF).", valeurs };
   }
   // Contrôlé ici AVANT la montée du fichier : la RPC le refuserait ensuite, et
   // l'objet monté resterait au Storage sans possibilité de l'en retirer.
   if (type !== "certification" && !expireLe) {
     return {
-      erreur: "Indiquez la date de fin de validité — c'est elle qui fait foi.",
+      erreur: "Indiquez la date de fin de validité — c’est elle qui fait foi.",
       valeurs,
     };
   }
@@ -534,7 +534,7 @@ export async function proposerMesCreneaux(
       fin: String((c as { fin?: unknown }).fin ?? ""),
     }));
   } catch {
-    return { erreur: "Les créneaux saisis n'ont pas pu être lus. Reprenez-les.", valeurs };
+    return { erreur: "Les créneaux saisis n’ont pas pu être lus. Reprenez-les.", valeurs };
   }
 
   const complets = creneaux.filter((c) => c.debut && c.fin);
@@ -574,7 +574,7 @@ export async function proposerMesCreneaux(
 
   rafraichirMission(interventionId);
   return {
-    succes: `${complets.length} créneaux envoyés. Le locataire choisit, ou vous en propose d'autres à son tour.`,
+    succes: `${complets.length} créneaux envoyés. Le locataire choisit, ou vous en propose d’autres à son tour.`,
   };
 }
 
@@ -758,7 +758,7 @@ export async function deposerMaFacture(
   const mission = await maMission(supabase, interventionId);
   if (!mission) return { erreur: "Cette intervention ne vous est pas confiée.", valeurs };
   if (mission.statut !== "terminee") {
-    return { erreur: "La facture se dépose une fois l'intervention terminée.", valeurs };
+    return { erreur: "La facture se dépose une fois l’intervention terminée.", valeurs };
   }
   if (mission.facture_deposee) {
     return { erreur: "La facture de cette intervention a déjà été déposée.", valeurs };
@@ -799,7 +799,7 @@ export async function deposerMaFacture(
   const plafond = mission.montant_plafond_cents;
   if (plafond !== null && montant !== plafond && !justification) {
     return {
-      erreur: "Le montant diffère du devis retenu : expliquez l'écart, votre interlocuteur le tranchera.",
+      erreur: "Le montant diffère du devis retenu : expliquez l’écart, votre interlocuteur le tranchera.",
       valeurs,
     };
   }
@@ -894,7 +894,7 @@ export async function deposerPhotoChantier(
   revalidatePath(`/artisan/missions/${interventionId}/compte-rendu`);
 
   if (deposees === 0) {
-    return { erreur: echecs.join(" ; ") || "La photo n'est pas partie. Réessayez." };
+    return { erreur: echecs.join(" ; ") || "La photo n’est pas partie. Réessayez." };
   }
   return {
     succes: deposees === 1 ? "Photo envoyée." : `${deposees} photos envoyées.`,
@@ -939,7 +939,7 @@ export async function deposerMonCompteRendu(
   if (imputation && !causeReelle) {
     return {
       erreur:
-        "Expliquez ce que vous avez constaté : c'est votre constat qui permet à votre interlocuteur de trancher, pas la case cochée.",
+        "Expliquez ce que vous avez constaté : c’est votre constat qui permet à votre interlocuteur de trancher, pas la case cochée.",
       valeurs,
     };
   }

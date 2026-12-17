@@ -47,9 +47,12 @@ describe("detecterMimeReel", () => {
 
 describe("formaterTaille", () => {
   it("formate en octets, Ko et Mo", () => {
-    expect(formaterTaille(512)).toBe("512 o");
-    expect(formaterTaille(2048)).toBe("2 Ko");
-    expect(formaterTaille(3 * 1024 * 1024)).toBe("3.0 Mo");
+    // Audit visuel du 15/12 (lot E) : unités en toutes lettres, virgule décimale, espace insécable avant l’unité.
+    expect(formaterTaille(1)).toBe("1\u00A0octet");
+    expect(formaterTaille(512)).toBe("512\u00A0octets");
+    expect(formaterTaille(2048)).toBe("2\u00A0Ko");
+    expect(formaterTaille(3 * 1024 * 1024)).toBe("3,0\u00A0Mo");
+    expect(formaterTaille(1.5 * 1024 * 1024)).toBe("1,5\u00A0Mo");
   });
 });
 

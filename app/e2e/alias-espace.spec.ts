@@ -209,7 +209,7 @@ test.describe("Propriétaire direct : l'alias /espace", () => {
     const categorie = page.locator("#categorie");
     await categorie.selectOption((await categorie.locator("option:not([disabled])").first().getAttribute("value"))!);
     await page.locator("#description").fill(description);
-    await page.getByRole("button", { name: "Déclarer l'incident" }).click();
+    await page.getByRole("button", { name: "Déclarer l’incident" }).click();
     await expect(page).toHaveURL(new RegExp(`/espace/${PD}/incidents\\?sel=[0-9a-f-]{36}$`));
     await expect(page.locator("body")).toContainText(description);
     // L'envoi est parti sur l'adresse affichée (l'alias), pas sur /agence.

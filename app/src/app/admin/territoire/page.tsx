@@ -22,14 +22,15 @@ import { empreinteParDepartement, empreinteParRegion, type LigneBail, type Ligne
 import { MARQUE } from "@/lib/marque";
 import { rubriqueParCle } from "@/lib/rubriques-supervision";
 import { OngletsRubrique } from "@/app/admin/nav-admin";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 // Le nom de l'entrée de barre, partout (24/09).
 export const metadata = { title: rubriqueParCle('commercial').libelle };
 export const dynamic = 'force-dynamic';
-const nombre = (n: number | null | undefined) => n == null ? 'À mesurer' : n.toLocaleString('fr-FR');
-const euros = (n: number | null | undefined) => n == null ? 'À mesurer' : (n / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+const nombre = (n: number | null | undefined) => n == null ? 'À mesurer' : nombreAffiche(n);
+const euros = (n: number | null | undefined) => n == null ? 'À mesurer' : nombreAffiche(n / 100, { style: 'currency', currency: 'EUR' });
 const date = (v: string | null | undefined) => v && Number.isFinite(Date.parse(v)) ? formaterDateParis(v) : 'Date inconnue';
-const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`;
+const pluriel = (n: number, un: string, plusieurs: string) => `${nombreAffiche(n)} ${n > 1 ? plusieurs : un}`;
 function sourcePublique(url?: string) {
   if (!url) return null;
   try { const u = new URL(url); return u.protocol === 'https:' && ['api.insee.fr','www.insee.fr','recherche-entreprises.api.gouv.fr','www.data.gouv.fr','www.legifrance.gouv.fr'].includes(u.hostname) ? u.href : null; } catch { return null; }

@@ -159,7 +159,7 @@ const CAS: Cas[] = [
     },
     attendu: 7.5,
     formes: ["7,5", "7.5", "7.50"],
-    vide: { erreur: /indiquez le taux d'honoraires/i },
+    vide: { erreur: /indiquez le taux d['’]honoraires/i },
     zero: "accepte",
     format: FORMAT_DECIMAL,
     bornes: ["100,5", "101", "750"],
@@ -599,7 +599,7 @@ describe("le champ fautif est nommé", () => {
   it("taux d'honoraires, quote-part et surface disent de quel champ il s'agit", async () => {
     banc.etat.lectures.mandats = { etat: "brouillon" };
     const taux = await ajouterLigneMandat(ORG, "personne-test", "mandat-test", {}, formulaire({ lot_id: "lot-test", taux_honoraires: "7,5 %" }));
-    expect(taux.erreur).toMatch(/^Taux d'honoraires : valeur invalide/);
+    expect(taux.erreur).toMatch(/^Taux d['’]honoraires : valeur invalide/);
     const qp = await ajouterDetention(ORG, "bien-test", "lot-test", {}, formulaire({ person_id: "p1", quote_part: "un tiers" }));
     expect(qp.erreur).toMatch(/^Quote-part : valeur invalide/);
   });
@@ -611,7 +611,7 @@ describe("le champ fautif est nommé", () => {
   });
 });
 
-describe("règles inchangées : « 7,5 » n'est ni 75 ni 7 500", () => {
+describe("règles inchangées : « 7,5 » n’est ni 75 ni 7 500", () => {
   it("un taux de 7,5 % passe la borne 0-100 et s'écrit 7,5 (jamais 75, qui passerait aussi la borne)", async () => {
     banc.etat.lectures.mandats = { etat: "brouillon" };
     const r = await ajouterLigneMandat(ORG, "personne-test", "mandat-test", {}, formulaire({ lot_id: "lot-test", taux_honoraires: "7,5" }));

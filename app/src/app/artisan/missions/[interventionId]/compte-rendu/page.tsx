@@ -77,8 +77,8 @@ export default async function PageComptePhoto(
       {mission.statut !== "en_cours" ? (
         <>
           <Avertissement>
-            Démarrez l&apos;intervention avant d&apos;en rendre compte : les photos
-            et le bilan s&apos;ouvrent ensuite.
+            Démarrez l’intervention avant d’en rendre compte : les photos
+            et le bilan s’ouvrent ensuite.
           </Avertissement>
           <AvertissementRendezVousAnticipe debutPrevu={mission.debut_prevu} finPrevue={mission.fin_prevue} geste="demarrer" />
           {/* Phase 3, lot 60 (E119) : sans rendez-vous fixé, la fiche de mission présente ce geste en second rôle, avec une
@@ -88,7 +88,7 @@ export default async function PageComptePhoto(
           <BoutonDemarrer interventionId={interventionId} sansRendezVous={!mission.debut_prevu} sansPhrase />
           {!mission.debut_prevu && (
             <p className={CLASSE_AIDE} data-mise-en-garde-sans-rendez-vous>
-              Aucun rendez-vous n&apos;est fixé : démarrer sans rendez-vous n&apos;a de sens que pour un dépannage sans attendre.
+              Aucun rendez-vous n’est fixé : démarrer sans rendez-vous n’a de sens que pour un dépannage sans attendre.
             </p>
           )}
           <Link href={`/artisan/missions/${interventionId}`} className={CLASSE_BOUTON_SOBRE}>
@@ -101,8 +101,8 @@ export default async function PageComptePhoto(
               pourquoi au lieu de retomber sur l'écran sans un mot. */}
           {raison === "photo" && !mission.photo_apres_deposee && (
             <Avertissement>
-              La photo du travail terminé manque : le bilan ne s&apos;ouvre
-              qu&apos;une fois qu&apos;elle est envoyée.
+              La photo du travail terminé manque : le bilan ne s’ouvre
+              qu’une fois qu’elle est envoyée.
             </Avertissement>
           )}
 
@@ -114,7 +114,7 @@ export default async function PageComptePhoto(
             moment="apres"
             dejaEnvoyee={mission.photo_apres_deposee}
             titre="Photographier le travail terminé"
-            aide="Sans elle, l'intervention ne peut pas être terminée — donc pas de facture."
+            aide="Sans elle, l’intervention ne peut pas être terminée — donc pas de facture."
           />
 
           {mission.photo_apres_deposee ? (
@@ -132,7 +132,7 @@ export default async function PageComptePhoto(
           <Carte>
             <TitreSection>Avant et pendant (facultatif)</TitreSection>
             <p className="mb-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
-              Utile quand l&apos;état d&apos;origine explique le prix, ou quand on découvre
+              Utile quand l’état d’origine explique le prix, ou quand on découvre
               autre chose en ouvrant. Le locataire consulte ces photos avant de vous
               noter.
             </p>

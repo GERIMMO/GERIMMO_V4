@@ -30,7 +30,7 @@ export function FormulaireOuverture({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor={`${base}-nom`}>Nom de l&apos;organisation</Label>
+        <Label htmlFor={`${base}-nom`}>Nom de l’organisation</Label>
         <Input
           id={`${base}-nom`}
           name="nom"
@@ -39,8 +39,8 @@ export function FormulaireOuverture({
           placeholder="Cabinet Martin"
         />
         <p className="text-xs text-muted-foreground">
-          Tel qu&apos;il apparaîtra en tête des documents générés. Il se corrige
-          ensuite depuis le profil de l&apos;organisation.
+          Tel qu’il apparaîtra en tête des documents générés. Il se corrige
+          ensuite depuis le profil de l’organisation.
         </p>
       </div>
 
@@ -49,7 +49,7 @@ export function FormulaireOuverture({
         <legend className="text-sm font-medium">Type</legend>
         {(
           [
-            ["agence", "Agence de gestion", "Son responsable est administrateur d'agence et peut créer des agents."],
+            ["agence", "Agence de gestion", "Son responsable est administrateur d’agence et peut créer des agents."],
             ["proprietaire_direct", "Propriétaire en gestion directe", "Un parc géré par son propriétaire, sans mandat."],
           ] as const
         ).map(([v, libelle, aide]) => (
@@ -85,9 +85,9 @@ export function FormulaireOuverture({
           placeholder="contact@cabinet-martin.fr"
         />
         <p className="text-xs text-muted-foreground">
-          Cette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S&apos;il a déjà un
-          compte {MARQUE.nom} (autre agence, ou espace locataire), c&apos;est
-          celui-là qui est rattaché — on n&apos;en crée pas un second.
+          Cette adresse servira de contact sur les courriers. Le responsable recevra un lien pour définir son mot de passe. S’il a déjà un
+          compte {MARQUE.nom} (autre agence, ou espace locataire), c’est
+          celui-là qui est rattaché — on n’en crée pas un second.
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export function FormulaireOuverture({
             {/* Lot A du visuel (15/12/2026) : « en jours (vide : 2 mois) », avec « 2 mois » écrit dans le champ, mêlait
                 deux unités. Vide, la base applique l'essai standard en mois calendaires (essai_ordinaire_fin), qui ne
                 vaut pas un nombre fixe de jours : le libellé le dit, et le champ n'affiche plus de valeur en mois. */}
-            <Label htmlFor={`${base}-jours`}>Durée de l&apos;essai, en jours (vide : essai standard de {dureeEssai()} calendaires)</Label>
+            <Label htmlFor={`${base}-jours`}>Durée de l’essai, en jours (vide : essai standard de {dureeEssai()} calendaires)</Label>
             <Input
               id={`${base}-jours`}
               name="essai_jours"
@@ -121,8 +121,8 @@ export function FormulaireOuverture({
             />
             <p className="text-xs text-muted-foreground">
               Un propriétaire bénéficie d’au moins deux mois calendaires. Une durée plus longue peut être accordée. Pour une agence, laissez le champ vide pour appliquer l’essai standard.
-              À son terme, le compte passe en lecture seule : l&apos;agence garde
-              l&apos;accès à tout et à ses exports, mais ne saisit plus rien.
+              À son terme, le compte passe en lecture seule : l’agence garde
+              l’accès à tout et à ses exports, mais ne saisit plus rien.
             </p>
           </div>
         )}
@@ -153,7 +153,7 @@ export function FormulaireOuverture({
 
       {prefill?.demandeId && <label className="flex items-start gap-3 rounded-lg border border-[var(--filet)] p-3 text-sm"><input type="checkbox" name="demande_commerciale_confirmee" required className="mt-1 size-4 shrink-0" />Je confirme que cette demande concerne l’ouverture d’un espace client et que son responsable attend une invitation.</label>}
       <p className="text-xs text-muted-foreground">L’ouverture et l’activation de l’espace ne créent pas de souscription Stripe. La facturation se règle séparément.</p>
-      <BoutonEnvoi enCoursTexte="Ouverture…">Ouvrir l&apos;organisation</BoutonEnvoi>
+      <BoutonEnvoi enCoursTexte="Ouverture…">Ouvrir l’organisation</BoutonEnvoi>
     </form>
   );
 }

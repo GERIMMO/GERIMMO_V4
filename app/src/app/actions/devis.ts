@@ -50,7 +50,7 @@ export async function demanderDevis(
   if (!nom) return { erreur: "Indiquez votre nom." };
   if (!message) return { erreur: "Écrivez votre message : sans lui, nous ne saurions pas quoi vous répondre." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { erreur: "Indiquez une adresse email valide — c'est là que nous répondrons." };
+    return { erreur: "Indiquez une adresse e-mail valide — c’est là que nous répondrons." };
   }
 
   const service = clientDeService();
@@ -95,9 +95,9 @@ export async function demanderRappel(
   if (!nom) return { erreur: "Indiquez votre nom : nous saurons à qui nous parlons." };
   if (!telephone) return { erreur: "Indiquez un numéro de téléphone français, par exemple 06 12 34 56 78." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { erreur: "Indiquez une adresse e-mail valide : elle sert à vous envoyer le lien de votre espace après l'appel." };
+    return { erreur: "Indiquez une adresse e-mail valide : elle sert à vous envoyer le lien de votre espace après l’appel." };
   }
-  if (!accord) return { erreur: "Cochez la case pour accepter d'être rappelé : sans votre accord, nous ne pouvons pas vous appeler." };
+  if (!accord) return { erreur: "Cochez la case pour accepter d’être rappelé : sans votre accord, nous ne pouvons pas vous appeler." };
 
   const service = clientDeService();
   if (!service) {

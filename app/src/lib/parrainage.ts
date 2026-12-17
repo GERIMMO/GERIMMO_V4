@@ -89,7 +89,7 @@ export function libelleAvantage(a: AvantageParrainage, eur: (cents: number) => s
   }
   if (a.etat === "sans_objet") {
     if (a.nature === "essai_filleul" && a.jours === 0) {
-      return "Code de parrainage enregistré — pas d'avantage pour le filleul : l'essai ordinaire s'applique";
+      return "Code de parrainage enregistré — pas d’avantage pour le filleul : l’essai ordinaire s’applique";
     }
     return a.nature === "essai_filleul"
       ? "Essai déjà ouvert ou abonnement en cours : rien à rallonger."
@@ -97,7 +97,7 @@ export function libelleAvantage(a: AvantageParrainage, eur: (cents: number) => s
   }
   if (a.nature === "essai_filleul") return `Essai porté à ${a.jours} jours`;
   if (a.nature === "essai_parrain") {
-    return a.jours ? `Un mois d'essai offert (+${a.jours} jours)` : "Un mois d'essai offert";
+    return a.jours ? `Un mois d’essai offert (+${a.jours} jours)` : "Un mois d’essai offert";
   }
   const montant = eur(a.montant_cents ?? 0);
   return a.etat === "applique"
@@ -113,4 +113,4 @@ export const PROMESSE_PARRAIN = "1 mois offert à la conversion de chaque filleu
  * 30/09/2026). L’essai ordinaire du filleul reste indépendant de la récompense du parrain.
  */
 export const PARRAINAGE_PROGRAMME =
-  "Partagez votre code : quand une organisation inscrite avec lui paie sa première facture, vous recevez un mois offert — un avoir égal à votre mensuel courant (un douzième de l'annuel), déduit de votre prochaine facture, ou un mois d'essai de plus si vous êtes encore en essai. Une récompense par filleul. Votre filleul garde l'essai ordinaire — 2 mois pour toute inscription —, sans avantage supplémentaire.";
+  "Partagez votre code : quand une organisation inscrite avec lui paie sa première facture, vous recevez un mois offert — un avoir égal à votre mensuel courant (un douzième de l’annuel), déduit de votre prochaine facture, ou un mois d’essai de plus si vous êtes encore en essai. Une récompense par filleul. Votre filleul garde l’essai ordinaire — 2 mois pour toute inscription —, sans avantage supplémentaire.";

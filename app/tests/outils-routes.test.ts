@@ -80,7 +80,7 @@ describe("routes des outils gratuits", () => {
     expect(coquille).toContain("{badgeOffre()}");
     expect(coquille).toContain("const duree = dureeEssai();");
     expect(appelInscription(true)).toBe(`Créer mon compte — ${MENTION_LANCEMENT.toLowerCase()}`);
-    expect(appelInscription(false)).toBe("Créer mon compte — 2 mois d'essai");
+    expect(appelInscription(false)).toBe("Créer mon compte — 2 mois d’essai");
     expect(dureeEssai()).toBe("2 mois");
   });
 

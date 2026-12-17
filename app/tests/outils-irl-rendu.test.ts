@@ -35,7 +35,7 @@ describe("parcours automatique (série chargée)", () => {
     expect(coches(html, ["irl-trim-bail", "irl-dpe"])).toEqual([]);
     expect(t).not.toMatch(/859,79|146,68|148,37|850,00/);
     expect(t).toContain("À compléter");
-    expect(t).toMatch(/L'outil lit la série officielle de l'Insee\. Dernier indice disponible : T2 2026/);
+    expect(t).toMatch(/L’outil lit la série officielle de l’Insee\. Dernier indice disponible : T2 2026/);
   });
 
   it("l'exemple n'est qu'un texte indicatif, et chaque champ garde son libellé visible", () => {
@@ -50,7 +50,7 @@ describe("parcours automatique (série chargée)", () => {
   });
 
   // Audit visuel du 15/12/2026 (P8) : le rappel se lisait sous le choix de la classe, puis dans le résultat.
-  it("la mise en garde F ou G ne se lit qu'une fois, dans le résultat", () => {
+  it("la mise en garde F ou G ne se lit qu’une fois, dans le résultat", () => {
     expect(t.split("Logement classé F ou G").length - 1).toBe(1);
     expect(t.indexOf("Logement classé F ou G")).toBeGreaterThan(t.indexOf("Résultat"));
   });
@@ -94,6 +94,6 @@ describe("repli (série indisponible)", () => {
     const imprimer = /<button([^>]*)>(?:(?!<\/button>)[\s\S])*?Imprimer la lettre/.exec(html)?.[1] ?? "";
     expect(imprimer).toContain('disabled=""');
     expect(imprimer).toContain('aria-describedby="irl-lettre-manque"');
-    expect(t).toContain("Pour imprimer la lettre, complétez d'abord le calcul du nouveau loyer");
+    expect(t).toContain("Pour imprimer la lettre, complétez d’abord le calcul du nouveau loyer");
   });
 });

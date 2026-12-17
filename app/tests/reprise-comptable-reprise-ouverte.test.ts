@@ -145,7 +145,7 @@ describe("bascule : seulement la reprise qu'on vient de contrôler, sous les val
 describe("abandonner une reprise", () => {
   it("réservé au responsable : un agent ne peut pas, la base n'est pas appelée", async () => {
     banc.role = "agent";
-    expect(await abandonnerReprise(ORG, ANCIENNE)).toEqual({ erreur: "Réservé au responsable de l'organisation." });
+    expect(await abandonnerReprise(ORG, ANCIENNE)).toEqual({ erreur: "Réservé au responsable de l’organisation." });
     expect(banc.rpc).not.toHaveBeenCalled();
   });
 

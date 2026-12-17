@@ -157,7 +157,7 @@ export function RenvoiDonneesLocation({ espace, identite }: { espace: string; id
       <Link href={`/locataire/${espace}/contact`} className="lien-discret">
         {identite.titre}
       </Link>{" "}
-      : c&apos;est lui qui y répond, sous un mois.
+      : c’est lui qui y répond, sous un mois.
     </>
   );
 }

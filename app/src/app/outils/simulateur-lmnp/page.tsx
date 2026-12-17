@@ -34,7 +34,7 @@ const TOURISME_NON_CLASSE = PARAMETRES.map((p) => parametreAnnee(MICRO_BIC_TOURI
 export const metadata = metadonneesPubliques({
   titre: `Simulateur LMNP : micro-BIC ou régime réel — Outil gratuit ${MARQUE.nom}`,
   description:
-    "Location meublée de longue durée : comparez l'impôt au micro-BIC (abattement de 50 %) et au régime réel (charges et amortissements), avec l'amortissement reporté. Gratuit, sans compte.",
+    "Location meublée de longue durée : comparez l’impôt au micro-BIC (abattement de 50 %) et au régime réel (charges et amortissements), avec l’amortissement reporté. Gratuit, sans compte.",
   chemin: "/outils/simulateur-lmnp",
 });
 
@@ -47,16 +47,16 @@ export default function PageSimulateurLmnp() {
       titre="Simulateur LMNP"
       promesse={
         <>
-          Loueur en meublé non professionnel, location de longue durée : micro-BIC ou régime réel ? L&apos;impôt de
-          l&apos;année, côte à côte, amortissements compris.
+          Loueur en meublé non professionnel, location de longue durée : micro-BIC ou régime réel ? L’impôt de
+          l’année, côte à côte, amortissements compris.
         </>
       }
       calcul={
         <>
-          <p className="outil-formule">Impôt = base imposable × (tranche marginale + prélèvements sociaux de l&apos;année)</p>
+          <p className="outil-formule">Impôt = base imposable × (tranche marginale + prélèvements sociaux de l’année)</p>
           <p>
             Prélèvements sociaux en location meublée : {PRELEVEMENTS}. Seuil, abattement et taux sont ceux de
-            l&apos;année de revenus choisie dans le simulateur.
+            l’année de revenus choisie dans le simulateur.
           </p>
           <p>
             Micro-BIC : base = recettes − abattement forfaitaire
@@ -70,7 +70,7 @@ export default function PageSimulateurLmnp() {
           </p>
           <p>
             Régime réel : base = recettes − charges déductibles − amortissements (bâti hors terrain, mobilier, travaux,
-            chacun sur sa durée). L&apos;amortissement déduit ne peut pas dépasser le résultat positif ; l&apos;excédent se
+            chacun sur sa durée). L’amortissement déduit ne peut pas dépasser le résultat positif ; l’excédent se
             reporte.
           </p>
         </>
@@ -78,13 +78,13 @@ export default function PageSimulateurLmnp() {
       bonASavoir={
         <ul>
           <li>
-            Location meublée de longue durée uniquement. Les meublés de tourisme non classés relèvent d&apos;un autre
-            seuil et d&apos;un autre abattement
+            Location meublée de longue durée uniquement. Les meublés de tourisme non classés relèvent d’un autre
+            seuil et d’un autre abattement
             {TOURISME_NON_CLASSE
               ? ` (${euros(TOURISME_NON_CLASSE.seuil)} et ${formaterPourcent(TOURISME_NON_CLASSE.taux)})`
               : ""}
-            . Les meublés de tourisme classés et les chambres d&apos;hôtes suivent, pour ces années, le seuil et
-            l&apos;abattement de la longue durée. Les meublés de tourisme restent hors du périmètre de ce simulateur.
+            . Les meublés de tourisme classés et les chambres d’hôtes suivent, pour ces années, le seuil et
+            l’abattement de la longue durée. Les meublés de tourisme restent hors du périmètre de ce simulateur.
           </li>
           <li>
             Hors périmètre également : le statut de loueur professionnel (LMP), la plus-value à la revente, et les

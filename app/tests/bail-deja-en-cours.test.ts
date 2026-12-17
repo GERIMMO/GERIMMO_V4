@@ -74,7 +74,7 @@ describe("la fiche du bail", () => {
   });
 
   it("les mentions obligatoires ferment toujours le dépôt : locataire, date d'entrée, loyer", () => {
-    expect(page).toContain("Le dépôt reste fermé : ce bail n&apos;a pas encore toutes ses");
+    expect(page).toContain("Le dépôt reste fermé : ce bail n’a pas encore toutes ses");
   });
 });
 

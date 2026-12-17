@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { ChampFichier } from "@/components/champ-fichier";
 import { MARQUE } from "@/lib/marque";
 import { LegendeChamps } from "@/components/titre-ecran";
+import { montantPourSaisie } from "@/lib/saisie-montant";
 
 type Organisation = {
   name: string;
@@ -186,7 +187,7 @@ function Formulaire({
       <div key="identite" className="space-y-4">
       <LegendeChamps />
       <div className="space-y-2">
-        <Label htmlFor="pr-nom">{estProprietaire ? "Nom de votre espace *" : "Nom de l'agence *"}</Label>
+        <Label htmlFor="pr-nom">{estProprietaire ? "Nom de votre espace *" : "Nom de l’agence *"}</Label>
         <Input id="pr-nom" name="name" required defaultValue={valeur("name")} />
       </div>
       <div className="space-y-2">
@@ -230,7 +231,7 @@ function Formulaire({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="pr-email">Email de contact *</Label>
+          <Label htmlFor="pr-email">E-mail de contact *</Label>
           <Input
             id="pr-email"
             name="email_contact"
@@ -285,8 +286,8 @@ function Formulaire({
               placeholder="ex. FR 12 345678901"
             />
             <p className="text-sm text-muted-foreground">
-              Mention obligatoire des factures d&apos;honoraires. Sans elle,
-              l&apos;émission est refusée.
+              Mention obligatoire des factures d’honoraires. Sans elle,
+              l’émission est refusée.
             </p>
           </div>
           <label
@@ -303,7 +304,7 @@ function Formulaire({
             Franchise en base de TVA (article 293 B du CGI)
           </label>
           <p className="text-sm text-muted-foreground">
-            Cochée, les factures d&apos;honoraires ne portent aucune TVA et
+            Cochée, les factures d’honoraires ne portent aucune TVA et
             affichent la mention de franchise à la place.
           </p>
         </>
@@ -319,7 +320,7 @@ function Formulaire({
           placeholder="ex. FR76 …"
         />
         <p className="text-sm text-muted-foreground">
-          Reporté sur les avis d&apos;échéance, et affiché à vos locataires dans
+          Reporté sur les avis d’échéance, et affiché à vos locataires dans
           «&nbsp;Mes paiements&nbsp;».
         </p>
         {/* Sans IBAN, le locataire lisait « à régler par virement » sans
@@ -358,13 +359,13 @@ function Formulaire({
           </div>
           <p className="text-sm text-muted-foreground">Les couleurs trop claires sont légèrement foncées à l’affichage pour conserver des textes lisibles.</p>
           <div className="space-y-2"><Label htmlFor="pr-domaine">Adresse personnalisée (facultatif)</Label><Input id="pr-domaine" name="domaine_personnalise" defaultValue={valeur("domaine_personnalise")} placeholder="ex. espace.votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.domaine_personnalise_verifie_le ? "Adresse vérifiée. Toute modification demandera une nouvelle vérification." : organisation.domaine_personnalise ? `Enregistrée, à connecter : votre espace reste accessible à l’adresse habituelle de ${MARQUE.nom}.` : "Votre adresse sera vérifiée avant sa mise en service."}</p></div>
-          <div className="space-y-2"><Label htmlFor="pr-expediteur">Adresse d’envoi des emails (facultatif)</Label><Input id="pr-expediteur" name="email_expediteur" type="email" defaultValue={valeur("email_expediteur")} placeholder="ex. gestion@votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.email_expediteur_verifie_le ? "Expéditeur vérifié et utilisable. Toute modification demandera une nouvelle vérification." : organisation.email_expediteur ? `Enregistrée, à vérifier : les messages partent encore de ${MARQUE.nom} avec votre identité et votre adresse de réponse.` : "Les messages portent déjà votre nom ; l’adresse d’envoi personnalisée nécessite une vérification."}</p></div>
+          <div className="space-y-2"><Label htmlFor="pr-expediteur">Adresse d’envoi des e-mails (facultatif)</Label><Input id="pr-expediteur" name="email_expediteur" type="email" defaultValue={valeur("email_expediteur")} placeholder="ex. gestion@votre-agence.fr" /><p className="text-sm text-muted-foreground">{organisation.email_expediteur_verifie_le ? "Expéditeur vérifié et utilisable. Toute modification demandera une nouvelle vérification." : organisation.email_expediteur ? `Enregistrée, à vérifier : les messages partent encore de ${MARQUE.nom} avec votre identité et votre adresse de réponse.` : "Les messages portent déjà votre nom ; l’adresse d’envoi personnalisée nécessite une vérification."}</p></div>
         </SousSection>
       )}
       </div>,
       <div key="preferences" id={estProprietaire ? "envois" : undefined} className="space-y-4 scroll-mt-24">
 
-      <SousSection titre="Avis d'échéance">
+      <SousSection titre="Avis d’échéance">
         {envoisProposes.avis ? <>
           {/* Dit à l'enregistrement que la case a été proposée : décochée, elle est absente de l'envoi. Le serveur relit l'ouverture. */}
           <input type="hidden" name="avis_echeance_propose" value="1" />
@@ -399,13 +400,13 @@ function Formulaire({
           <Fonctionnement titre="quittances et reçus"><p>Seuls les documents émis depuis moins de 45 jours et jamais envoyés sont concernés. En désactivant l’option, vous gardez l’envoi manuel depuis Finances.</p></Fonctionnement>
         </> : <p className="text-sm text-muted-foreground">
           Une fois par jour, les quittances émises depuis moins de 45 jours et
-          jamais envoyées partent au locataire, sans qu&apos;il y ait à cliquer.
+          jamais envoyées partent au locataire, sans qu’il y ait à cliquer.
           Cocher cette case vaut validation permanente de leur envoi. Décochée,
-          rien ne part sans votre geste — l&apos;envoi groupé reste disponible
-          depuis « Loyers &amp; charges ».
+          rien ne part sans votre geste — l’envoi groupé reste disponible
+          depuis « Loyers et charges ».
         </p>}
       </SousSection>
-      <SousSection titre="Relances d'impayé" id="relances">
+      <SousSection titre="Relances d’impayé" id="relances">
         {envoisProposes.relances ? <>
           <input type="hidden" name="relance_loyer_propose" value="1" />
           <label htmlFor="pr-relances-auto" className="flex min-h-12 items-center gap-3 text-sm">
@@ -416,7 +417,7 @@ function Formulaire({
         </> : <p className="text-sm text-muted-foreground">Les courriers de relance automatiques sont suspendus. Vos seuils de suivi restent enregistrés.</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           <label htmlFor="pr-relance-1" className="text-sm">
-            <span className="block text-xs text-muted-foreground">Première relance, jours après l&apos;échéance</span>
+            <span className="block text-xs text-muted-foreground">Première relance, jours après l’échéance</span>
             <Input
               id="pr-relance-1"
               type="number"
@@ -428,7 +429,7 @@ function Formulaire({
             />
           </label>
           <label htmlFor="pr-relance-2" className="text-sm">
-            <span className="block text-xs text-muted-foreground">Seconde relance, jours après l&apos;échéance</span>
+            <span className="block text-xs text-muted-foreground">Seconde relance, jours après l’échéance</span>
             <Input
               id="pr-relance-2"
               type="number"
@@ -446,7 +447,7 @@ function Formulaire({
               type="text"
               inputMode="decimal"
               name="relance_seuil_montant"
-              defaultValue={organisation.relance_seuil_montant ?? 5}
+              defaultValue={montantPourSaisie(organisation.relance_seuil_montant ?? 5)}
               className="mt-1"
             />
           </label>
@@ -457,10 +458,10 @@ function Formulaire({
           première relance passé le premier délai, puis la seconde passé le
           second — jamais deux courriers le même jour, et une relance que vous
           avez saisie vous-même compte. La mise en demeure reste votre geste :
-          c&apos;est un recommandé. Chaque relance envoyée s&apos;inscrit sur
-          le bail, comme si vous l&apos;aviez saisie. Une dette totale sous le
-          seuil n&apos;est pas relancée ; à la seconde relance, la caution du
-          bail (si son e-mail est connu) est informée de l&apos;incident.
+          c’est un recommandé. Chaque relance envoyée s’inscrit sur
+          le bail, comme si vous l’aviez saisie. Une dette totale sous le
+          seuil n’est pas relancée ; à la seconde relance, la caution du
+          bail (si son e-mail est connu) est informée de l’incident.
           </> : RELANCES_QUAND_PROPOSEES}{" "}
           <span data-caution-relance>{CAUTION_ET_RELANCES}</span>
         </p>}
@@ -498,8 +499,9 @@ function Pastille({ couleur, parDefaut }: { couleur: string | null; parDefaut: s
         className="inline-block size-4 shrink-0 rounded-full border"
         style={{ backgroundColor: affichee }}
       />
-      <span className="montant">{affichee.toUpperCase()}</span>
-      {!choisie && <span className="text-muted-foreground">(par défaut)</span>}
+      {/* Lot E du visuel (17/12) : le code « #14304F » n'avait de sens que pour un graphiste ; la couleur
+          d'origine se dit en mots, une couleur choisie garde son code (c'est celui que l'agence a saisi). */}
+      {choisie ? <span className="montant">{affichee.toUpperCase()}</span> : <span className="text-muted-foreground">Couleur par défaut</span>}
     </span>
   );
 }
@@ -521,12 +523,12 @@ function FicheProfil({
   return (
     <div className="space-y-5">
       <dl>
-        <Ligne libelle={estProprietaire ? "Nom de votre espace" : "Nom de l'agence"}>{texte(o.name)}</Ligne>
+        <Ligne libelle={estProprietaire ? "Nom de votre espace" : "Nom de l’agence"}>{texte(o.name)}</Ligne>
         <Ligne libelle="Adresse">{texte(o.address_line1)}</Ligne>
         <Ligne libelle="Code postal">{texte(o.postal_code)}</Ligne>
         <Ligne libelle="Ville">{texte(o.city)}</Ligne>
         <Ligne libelle="Téléphone">{texte(o.telephone)}</Ligne>
-        <Ligne libelle="Email de contact">{texte(o.email_contact)}</Ligne>
+        <Ligne libelle="E-mail de contact">{texte(o.email_contact)}</Ligne>
         <Ligne libelle="SIRET">{texte(o.siret)}</Ligne>
         {!estProprietaire && (
           <>
@@ -567,7 +569,7 @@ function FicheProfil({
                 <Precision>{o.domaine_personnalise_verifie_le ? "vérifiée" : "à connecter"}</Precision>
               )}
             </Ligne>
-            <Ligne libelle="Adresse d’envoi des emails">
+            <Ligne libelle="Adresse d’envoi des e-mails">
               {texte(o.email_expediteur)}
               {o.email_expediteur && (
                 <Precision>{o.email_expediteur_verifie_le ? "vérifiée" : "à vérifier"}</Precision>
@@ -580,19 +582,19 @@ function FicheProfil({
       <div id="relances">
         <h3 className="eyebrow sm:!text-[length:var(--pas-mention)]">Envois automatiques</h3>
         <dl>
-          <Ligne libelle="Avis d'échéance par e-mail">
+          <Ligne libelle="Avis d’échéance par e-mail">
             {!envoisProposes.avis ? "Envoi suspendu" : o.appels_envoi_auto ? "Automatique" : "Manuel"}
           </Ligne>
           <Ligne libelle="Envoi des quittances">
             {o.quittances_envoi_auto ? "Automatique" : "Manuel"}
           </Ligne>
-          <Ligne libelle="Relances d'impayé par e-mail">
+          <Ligne libelle="Relances d’impayé par e-mail">
             {!envoisProposes.relances ? "Envoi suspendu" : o.relances_envoi_auto ? "Automatique" : "Manuel"}
             {/* Envoi fermé : « Envoi suspendu », sans les délais d'une ancienne préférence restée en base. */}
             {envoisProposes.relances && o.relances_envoi_auto && (
               <Precision>
                 à {o.relance_1_jours} puis {o.relance_2_jours} jours après
-                l&apos;échéance
+                l’échéance
               </Precision>
             )}
           </Ligne>

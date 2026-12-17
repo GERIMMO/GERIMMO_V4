@@ -34,9 +34,9 @@ export type PieceDemandee = {
 // Lot T3 (R19-A1) : ces raccourcis et le nom libre ne servent plus qu'APRÈS la signature du bail (locataire en place).
 // Avant, et pour une caution, la pièce se choisit dans les listes du décret du 5 novembre 2015 (`annexes`).
 const LIBELLES_COURANTS: [string, string][] = [
-  ["Avis d'imposition", "justificatif"],
+  ["Avis d’imposition", "justificatif"],
   ["Justificatif de domicile", "justificatif"],
-  ["Pièce d'identité", "piece_identite"],
+  ["Pièce d’identité", "piece_identite"],
 ];
 
 function BoutonsDemande({
@@ -257,7 +257,7 @@ export function CartePiecesDemandees({
             className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
           >
             <option value="justificatif">Justificatif</option>
-            <option value="piece_identite">Pièce d&apos;identité</option>
+            <option value="piece_identite">Pièce d’identité</option>
           </select>
           </>}
           {/* Taille par défaut (h-8) : à côté d'un champ h-8, le bouton sm

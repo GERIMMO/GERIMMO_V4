@@ -159,7 +159,7 @@ export function etatDemandeLocataire(rv: RendezVousLocataire, options: { rappelP
         ? `Vous avez annulé le rendez-vous du ${plageRdv(rv.demande_rdv_debut, rv.demande_rdv_fin)}`
         : "Vous avez annulé le rendez-vous",
       detail:
-        `L'artisan et votre ${qui} sont prévenus. L'artisan va vous proposer d'autres créneaux : vous choisirez ici.`,
+        `L’artisan et votre ${qui} sont prévenus. L’artisan va vous proposer d’autres créneaux : vous choisirez ici.`,
       ton: "info",
     };
   }
@@ -167,7 +167,7 @@ export function etatDemandeLocataire(rv: RendezVousLocataire, options: { rappelP
     case "en_attente":
       return {
         titre: `Report demandé${rv.demandee_le ? ` ${instantRdv(rv.demandee_le)}` : ""}`,
-        detail: `Votre rendez-vous actuel reste valable tant que l'artisan n'a pas répondu${
+        detail: `Votre rendez-vous actuel reste valable tant que l’artisan n’a pas répondu${
           rv.expire_le ? ` (réponse attendue avant ${instantRdv(rv.expire_le)})` : ""
         }.`,
         ton: "attention",
@@ -175,20 +175,20 @@ export function etatDemandeLocataire(rv: RendezVousLocataire, options: { rappelP
     case "acceptee":
       return {
         titre: rv.nouveau_debut
-          ? `L'artisan a accepté : nouveau rendez-vous le ${plageRdv(rv.nouveau_debut, rv.nouvelle_fin)}`
-          : "L'artisan a accepté votre report",
+          ? `L’artisan a accepté : nouveau rendez-vous le ${plageRdv(rv.nouveau_debut, rv.nouvelle_fin)}`
+          : "L’artisan a accepté votre report",
         detail: `Votre ancien rendez-vous est annulé. ${phraseRappel(options.rappelPromis === true, "report")}`,
         ton: "succes",
       };
     case "refusee":
       return {
-        titre: `L'artisan ne peut pas : votre ${qui} va vous appeler`,
+        titre: `L’artisan ne peut pas : votre ${qui} va vous appeler`,
         detail: `${rv.reponse_motif ? `Sa réponse : « ${rv.reponse_motif} ». ` : ""}Votre rendez-vous actuel est maintenu en attendant.`,
         ton: "attention",
       };
     case "expiree":
       return {
-        titre: "L'artisan n'a pas répondu à temps",
+        titre: "L’artisan n’a pas répondu à temps",
         detail: `Votre rendez-vous actuel est maintenu. Votre ${qui} est prévenu et peut vous appeler.`,
         ton: "attention",
       };
@@ -208,11 +208,11 @@ export function raisonSansReport(rv: RendezVousLocataire, interlocuteur: Interlo
   if (rv.report_possible || rv.statut_mission !== "planifiee" || !rv.rdv_debut) return null;
   if (rv.demande_statut === "en_attente") return null;
   if (rv.reports_restants <= 0) {
-    return `Ce rendez-vous a déjà fait l'objet de ${REGLES_RDV_LOCATAIRE.reportsMax} demandes de report : pour le changer encore, appelez votre ${interlocuteur}.`;
+    return `Ce rendez-vous a déjà fait l’objet de ${REGLES_RDV_LOCATAIRE.reportsMax} demandes de report : pour le changer encore, appelez votre ${interlocuteur}.`;
   }
   // Le délai, seulement quand la base le dit : jamais une raison devinée.
   if (!rv.annulation_tardive) return null;
-  return `Le rendez-vous est dans moins de ${REGLES_RDV_LOCATAIRE.delaiReportHeures} heures : il ne peut plus être reporté ici. Vous pouvez encore l'annuler, ou appeler votre ${interlocuteur}.`;
+  return `Le rendez-vous est dans moins de ${REGLES_RDV_LOCATAIRE.delaiReportHeures} heures : il ne peut plus être reporté ici. Vous pouvez encore l’annuler, ou appeler votre ${interlocuteur}.`;
 }
 
 /** Badge d’agenda : un report attend une réponse ; une annulation reste visible tant que la date n’est pas refixée. */

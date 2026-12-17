@@ -115,7 +115,7 @@ test.describe("agence", () => {
     await db.connect();
     const edl = (await db.query("select id, bail_id from public.etats_des_lieux where organization_id = $1 and etat = 'brouillon' order by created_at limit 1", [AGENCE])).rows[0];
     await db.end();
-    expect(edl, "le jeu d'essai porte un état des lieux en cours").toBeTruthy();
+    expect(edl, "le jeu d’essai porte un état des lieux en cours").toBeTruthy();
     await page.goto(`/agence/${AGENCE}/baux/${edl.bail_id}/edl/${edl.id}`);
     const navigation = page.getByRole("navigation", { name: "Étapes : État des lieux", exact: true });
     await expect(navigation).toBeVisible();

@@ -371,7 +371,7 @@ describe("gestes Stripe de la fermeture (doublure)", () => {
   });
 });
 
-describe("suites de nuit (doublures de la base, de Stripe et de l'envoi)", () => {
+describe("suites de nuit (doublures de la base, de Stripe et de l’envoi)", () => {
   function fausseBase(o: { suites?: unknown[]; aPrevenir?: unknown[]; panneSuites?: boolean; dus?: unknown[]; clients?: string[] } = {}) {
     const rpc: { nom: string; args: Record<string, unknown> }[] = [];
     const retraits: { compartiment: string; chemins: string[] }[] = [];

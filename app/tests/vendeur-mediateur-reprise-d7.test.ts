@@ -132,7 +132,7 @@ describe("1. la garde : particulier sans médiateur fermé par défaut, ouvert s
     }
   });
 
-  it.each(Object.keys(MEDIATEUR))("particulier : un médiateur dont %s manque n'est pas désigné — fermé par défaut", (cle) => {
+  it.each(Object.keys(MEDIATEUR))("particulier : un médiateur dont %s manque n’est pas désigné — fermé par défaut", (cle) => {
     const editeur = { ...VENDEUR, ...MEDIATEUR, [cle]: null };
     expect(mediateurDesigne(editeur)).toBe(false);
     expect(motifIdentiteEditeur(editeur, { ...particulier, blocageIdentiteActif: true })).toBe(MOTIF_MEDIATEUR);

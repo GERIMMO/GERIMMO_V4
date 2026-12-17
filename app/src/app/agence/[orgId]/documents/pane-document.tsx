@@ -107,7 +107,7 @@ export async function PaneDocument({
       <PanneauEchecLecture
         quoi={["ce document"]}
         lienFermer={lienFermer}
-        libelleFermer="Revenir à la vue d'ensemble"
+        libelleFermer="Revenir à la vue d’ensemble"
       />
     );
   }
@@ -121,7 +121,7 @@ export async function PaneDocument({
         </p>
         <span className="geste">
           <Link href={lienFermer} className="lien-discret">
-            Revenir à la vue d&apos;ensemble
+            Revenir à la vue d’ensemble
           </Link>
         </span>
       </div>
@@ -266,9 +266,9 @@ export async function PaneDocument({
     erreurRemplacee && "la version qui remplace celle-ci",
     erreurAnterieures && "les versions antérieures",
     erreurRegle && "la règle de conservation",
-    erreurPersonnes && "les personnes de l'agence",
-    erreurLots && "les lots de l'agence",
-    erreurBaux && "les baux de l'agence",
+    erreurPersonnes && "les personnes de l’agence",
+    erreurLots && "les lots de l’agence",
+    erreurBaux && "les baux de l’agence",
     erreurDemandes && "les demandes de signature",
     erreurIncidents && "les incidents rattachés",
     erreurUsages && "le diagnostic qui utilise ce rapport",
@@ -449,8 +449,8 @@ export async function PaneDocument({
           <CardContent>
             {!estProprietaire && <h3 className="text-base font-medium">Rattachements</h3>}
             {!estProprietaire && <p className="mt-1.5 mb-3 text-sm text-muted-foreground">
-              Ce document apparaît sur chacune de ces fiches. Il n&apos;est
-              stocké qu&apos;une fois.
+              Ce document apparaît sur chacune de ces fiches. Il n’est
+              stocké qu’une fois.
             </p>}
             <div className="mb-3.5 flex flex-wrap gap-1.5">
               {doc.liens.map((l) => (

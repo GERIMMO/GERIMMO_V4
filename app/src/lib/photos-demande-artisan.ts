@@ -43,14 +43,14 @@ export type ResultatPhoto = { url: string } | Refus;
 const INDISPONIBLE: Refus = {
   statut: 503,
   titre: "Photo momentanément indisponible",
-  message: "La photo n'a pas pu être chargée à l'instant. Elle n'est pas perdue : réessayez dans un instant.",
+  message: "La photo n’a pas pu être chargée à l’instant. Elle n’est pas perdue : réessayez dans un instant.",
 };
 
 /** Contrôle le droit en base, puis signe une lecture de 60 secondes. N'ouvre rien d'autre. */
 export async function adresseSigneePhoto(artisan: ClientArtisan, signature: ClientSignature, contexte: ContextePhoto, documentId: string): Promise<ResultatPhoto> {
   const origine = contexte.sollicitation ?? contexte.intervention;
   if (!UUID.test(documentId) || !origine || !UUID.test(origine)) {
-    return { statut: 404, titre: "Photo introuvable", message: "Cette photo n'existe pas ou n'est pas accessible avec votre compte." };
+    return { statut: 404, titre: "Photo introuvable", message: "Cette photo n’existe pas ou n’est pas accessible avec votre compte." };
   }
   const { data, error } = await artisan.rpc("lire_photo_incident_artisan", {
     p_document: documentId,
@@ -59,11 +59,11 @@ export async function adresseSigneePhoto(artisan: ClientArtisan, signature: Clie
   });
   if (error) {
     return error.code === "42501"
-      ? { statut: 403, titre: "Accès refusé", message: "Cette photo n'est pas accessible avec votre compte, ou la demande n'est plus ouverte." }
+      ? { statut: 403, titre: "Accès refusé", message: "Cette photo n’est pas accessible avec votre compte, ou la demande n’est plus ouverte." }
       : INDISPONIBLE;
   }
   if (typeof data !== "string" || data.length === 0) {
-    return { statut: 404, titre: "Photo introuvable", message: "Cette photo n'existe pas ou n'est pas accessible avec votre compte." };
+    return { statut: 404, titre: "Photo introuvable", message: "Cette photo n’existe pas ou n’est pas accessible avec votre compte." };
   }
   const { data: signee, error: erreurSignature } = await signature.storage.from(COMPARTIMENT).createSignedUrl(data, DUREE_LIEN_PHOTO_SECONDES);
   if (erreurSignature || !signee?.signedUrl) return INDISPONIBLE;

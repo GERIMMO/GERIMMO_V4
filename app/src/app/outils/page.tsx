@@ -33,7 +33,7 @@ export default function PageOutils() {
             <p>
               Les calculs de la gestion locative, prêts en une minute : révision de loyer, quittance, garantie des
               loyers, fiscalité du meublé, rentabilité. Sans compte et sans inscription ; rien de ce que vous saisissez
-              n&apos;est envoyé à nos serveurs.
+              n’est envoyé à nos serveurs.
             </p>
             <div className="public-page-reperes">
               <PucesGratuit />
@@ -53,7 +53,7 @@ export default function PageOutils() {
                       Une phrase par carte : le résumé, le plus complet. L'accroche reste celle des encarts « autres outils ». */}
                   <p className="mt-2 flex-1 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">{o.resume}</p>
                   <span className="public-lien mt-3">
-                    Ouvrir l&apos;outil
+                    Ouvrir l’outil
                     <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
                       →
                     </span>

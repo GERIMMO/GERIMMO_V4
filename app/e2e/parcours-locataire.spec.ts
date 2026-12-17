@@ -214,7 +214,7 @@ test("une photo refusée conserve la catégorie, la pièce, le texte et le fichi
   await page.getByRole("button", { name: "Envoyer le signalement", exact: true }).click();
 
   const formulaire = page.locator("form").filter({ has: page.locator("#photos") });
-  await expect(formulaire.getByRole("alert")).toContainText("n'est pas une image JPEG ou PNG");
+  await expect(formulaire.getByRole("alert")).toContainText("n’est pas une image JPEG ou PNG");
   await expect(page.locator("#categorie")).toHaveValue("plomberie_canalisation");
   await expect(page.locator("#piece")).toHaveValue("Cuisine");
   await expect(page.locator("#description")).toHaveValue("Fuite sous l'évier — saisie à conserver.");

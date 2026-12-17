@@ -27,8 +27,8 @@ export type EtatPieceDemandee = {
 // Le mot juste sur ce qui n'est pas parti — l'écran le montre, l'action le dit.
 function avertissementEnvoi(motif: string | undefined): string {
   return motif === "sans_adresse"
-    ? "Le locataire n'a pas d'adresse e-mail : il ne verra la demande qu'en ouvrant son espace."
-    : "L'e-mail au locataire n'a pas pu partir ; la demande reste visible dans son espace.";
+    ? "Le locataire n’a pas d’adresse e-mail : il ne verra la demande qu’en ouvrant son espace."
+    : "L’e-mail au locataire n’a pas pu partir ; la demande reste visible dans son espace.";
 }
 
 // Pièces réclamées au locataire (RM-0b.2.5) : le gérant demande, le locataire
@@ -80,7 +80,7 @@ export async function demanderPieceLocataire(
     type = piece.type;
     note = noteDecret(piece) ?? "";
   }
-  if (!libelle) return { erreur: "Nommez la pièce demandée (ex. : avis d'imposition, justificatif de domicile).", valeurs };
+  if (!libelle) return { erreur: "Nommez la pièce demandée (ex. : avis d’imposition, justificatif de domicile).", valeurs };
   if (libelle.length > 120) return { erreur: "Le nom de la pièce doit tenir sur 120 caractères.", valeurs };
   if (!["piece_identite", "justificatif", "attestation_assurance"].includes(type))
     return { erreur: "Type de pièce invalide.", valeurs };
@@ -107,7 +107,7 @@ export async function demanderPieceLocataire(
   return {
     succes: envoi.envoyee
       ? "Demande envoyée — le locataire est prévenu par e-mail et la voit dans son espace."
-      : "Demande envoyée — elle s'affiche dans l'espace du locataire.",
+      : "Demande envoyée — elle s’affiche dans l’espace du locataire.",
     avertissement: envoi.envoyee ? undefined : avertissementEnvoi(envoi.motif),
   };
 }
@@ -175,7 +175,7 @@ export async function deposerMaPiece(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { erreur: "Vous n'êtes pas connecté." };
+  if (!user) return { erreur: "Vous n’êtes pas connecté." };
 
   const erreurDepotDirect = await resoudreDepotsFormulaire(supabase, formData);
 
@@ -194,7 +194,7 @@ export async function deposerMaPiece(
   if (mime === "application/pdf" && !pdfComplet(octets))
     return {
       erreur:
-        "Ce PDF est incomplet : il a probablement été coupé pendant l'envoi. Renvoyez-le, un document tronqué ne s'ouvrira pas.",
+        "Ce PDF est incomplet : il a probablement été coupé pendant l’envoi. Renvoyez-le, un document tronqué ne s’ouvrira pas.",
     };
   const empreinte = createHash("sha256").update(octets).digest("hex");
   const chemin = `${orgId}/${randomUUID()}.${EXTENSIONS[mime]}`;

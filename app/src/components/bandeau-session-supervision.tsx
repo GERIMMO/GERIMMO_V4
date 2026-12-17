@@ -31,7 +31,7 @@ export async function BandeauSessionSupervision() {
     >
       <span>
         <b>Diagnostic en lecture seule</b> — espace de{" "}
-        <b>{session.raison_sociale}</b>, jusqu&apos;à {fin} (Paris).<br />
+        <b>{session.raison_sociale}</b>, jusqu’à {fin} (Paris).<br />
         Motif : {session.motif}. Aucune modification ni aucun envoi autorisé.
       </span>
       <form data-saisie-libre action={quitterSessionArtisan}>

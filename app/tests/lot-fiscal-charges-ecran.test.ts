@@ -141,6 +141,8 @@ describe("D03 (FIN-07, option A) : l'écran dit que le choix de qualification n'
     const texte = await page();
     expect(texte).toContain("Fonds travaux ALUR — à part");
     expect(texte).not.toContain("Votre choix de qualification n'est pas appliqué");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(texte).not.toContain("Votre choix de qualification n’est pas appliqué");
   });
 
   it("la pièce, dans « Qualifier les pièces », porte l'avertissement avant même la qualification", async () => {

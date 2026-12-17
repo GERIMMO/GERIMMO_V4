@@ -343,12 +343,12 @@ export default async function PageAlertes(
               </p>
               {erreurFermees ? (
                 <p className="err mb-0" role="alert">
-                  Impossible de lire l&apos;historique des alertes fermées —
+                  Impossible de lire l’historique des alertes fermées —
                   rechargez dans un instant.
                 </p>
               ) : (fermees ?? []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Aucune alerte fermée pour l&apos;instant.
+                  Aucune alerte fermée pour l’instant.
                 </p>
               ) : (
                 <ul className="divide-y">

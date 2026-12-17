@@ -114,19 +114,19 @@ export function periodesRetenues(lot: LotLmnp, annee: number): { periodes: Perio
     const debut = d.du > debutAnnee ? d.du : debutAnnee;
     const fin = d.au && d.au < finAnnee ? d.au : finAnnee;
     if (debut > fin) continue;
-    if (d.quotePart !== 100) { alertes.push(`${lot.nom} : détenu à ${String(d.quotePart).replace(".", ",")} % sur une période. L'indivision n'est pas calculée ici ; faites-la avec votre comptable.`); continue; }
+    if (d.quotePart !== 100) { alertes.push(`${lot.nom} : détenu à ${String(d.quotePart).replace(".", ",")} % sur une période. L’indivision n’est pas calculée ici ; faites-la avec votre comptable.`); continue; }
     detenues.push({ debut, fin });
   }
   let meublees: PeriodeMeublee[];
   if (lot.periodesMeublees) {
     meublees = [];
     for (const p of lot.periodesMeublees) {
-      if (p.quotePart !== undefined && p.quotePart !== 100) { alertes.push(`${lot.nom} : une période meublée confirmée à ${String(p.quotePart).replace(".", ",")} % n'est pas calculée ici.`); continue; }
+      if (p.quotePart !== undefined && p.quotePart !== 100) { alertes.push(`${lot.nom} : une période meublée confirmée à ${String(p.quotePart).replace(".", ",")} % n’est pas calculée ici.`); continue; }
       meublees.push(p);
     }
   } else if (lot.meubleSelonFiche) {
     meublees = [{ debut: debutAnnee, fin: finAnnee }];
-    if (detenues.length) alertes.push(`${lot.nom} : le régime meublé de ${annee} n'est pas confirmé dans l'aide fiscale ; ${MARQUE.nom} retient la fiche du logement.`);
+    if (detenues.length) alertes.push(`${lot.nom} : le régime meublé de ${annee} n’est pas confirmé dans l’aide fiscale ; ${MARQUE.nom} retient la fiche du logement.`);
   } else {
     meublees = [];
   }
@@ -139,7 +139,7 @@ export function periodesRetenues(lot: LotLmnp, annee: number): { periodes: Perio
   if (periodes.length) {
     const premier = periodes[0].debut;
     for (const depuis of lot.loyersSuivisDepuis) {
-      if (depuis > premier && depuis <= finAnnee) alertes.push(`${lot.nom} : ${MARQUE.nom} ne suit les loyers que depuis le ${depuis.split("-").reverse().join("/")} ; ceux d'avant manquent au total de ${annee}.`);
+      if (depuis > premier && depuis <= finAnnee) alertes.push(`${lot.nom} : ${MARQUE.nom} ne suit les loyers que depuis le ${depuis.split("-").reverse().join("/")} ; ceux d’avant manquent au total de ${annee}.`);
     }
   }
   return { periodes, alertes };
@@ -175,7 +175,7 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
     const periodes = retenus.get(a.lotId);
     if (!periodes || !a.periode.startsWith(String(annee))) continue;
     const montant = centimes(a.montantDu);
-    if (!Number.isSafeInteger(montant) || montant < 0) { alertes.add("Un appel de loyer porte un montant illisible : il n'est pas compté."); continue; }
+    if (!Number.isSafeInteger(montant) || montant < 0) { alertes.add("Un appel de loyer porte un montant illisible : il n’est pas compté."); continue; }
     // La part du mois couverte par CE bail : un bail meublé qui finit le 15 et un bail nu qui commence le 16 ne se mêlent pas.
     const debutMois = a.bailDebut && a.bailDebut > a.periode ? a.bailDebut : a.periode;
     const finMois = a.bailFin && a.bailFin < dernierJourDuMois(a.periode) ? a.bailFin : dernierJourDuMois(a.periode);
@@ -183,7 +183,7 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
   }
   for (const r of regularisations) {
     if (!r.dateEmission.startsWith(String(annee)) || !retenus.has(r.lotId)) continue;
-    if (!Number.isSafeInteger(r.ecartCents)) { alertes.add("Une régularisation de charges porte un montant illisible : elle n'est pas comptée."); continue; }
+    if (!Number.isSafeInteger(r.ecartCents)) { alertes.add("Une régularisation de charges porte un montant illisible : elle n’est pas comptée."); continue; }
     loyers -= r.ecartCents;
   }
 
@@ -196,7 +196,7 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
     if (JAMAIS_CHARGES.has(categorie)) continue;
     const sens = e.contreEcritureDe ? (e.sens === "recette" ? "depense" : "recette") : e.sens;
     const brut = centimes(e.montant);
-    if (!Number.isSafeInteger(brut) || brut <= 0) { alertes.add("Une pièce porte un montant illisible : elle n'est pas comptée."); continue; }
+    if (!Number.isSafeInteger(brut) || brut <= 0) { alertes.add("Une pièce porte un montant illisible : elle n’est pas comptée."); continue; }
     const signe = e.contreEcritureDe ? -1 : 1;
     const piece = e.contreEcritureDe ?? e.id;
     const ligne = { id: e.id, piece, date: e.datePiece, categorie: e.categorie, libelle: e.libelle ?? null, montantCents: signe * brut };
@@ -208,7 +208,7 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
       const lotsDuBien = lots.filter(l => l.bienId === e.bienId && retenus.has(l.id));
       if (!lotsDuBien.length) continue;
       if ((lotsParBien.get(e.bienId) ?? 0) !== 1 || lotsDuBien.length !== 1) {
-        if (sens === "depense") aRepartir.push({ ...ligne, motif: "Dépense commune à l'immeuble : sa part pour le meublé est à répartir.", classable: false });
+        if (sens === "depense") aRepartir.push({ ...ligne, motif: "Dépense commune à l’immeuble : sa part pour le meublé est à répartir.", classable: false });
         continue;
       }
       lotId = lotsDuBien[0].id;
@@ -220,14 +220,14 @@ export function assemblerExercice(annee: number, lots: LotLmnp[], appels: AppelL
     const classement = classements.get(piece);
     if (classement === "immobilisation") { enImmobilisation++; continue; }
     if (!classement && IMMOBILISABLE.test(categorie)) {
-      aClasser.push({ ...ligne, motif: "Travaux ou mobilier : charge de l'année, ou élément à inscrire au registre ? Classez-le.", classable: true });
+      aClasser.push({ ...ligne, motif: "Travaux ou mobilier : charge de l’année, ou élément à inscrire au registre ? Classez-le.", classable: true });
       continue;
     }
     charges += signe * brut;
     parCategorie.set(e.categorie, (parCategorie.get(e.categorie) ?? 0) + signe * brut);
   }
-  if (charges < 0) alertes.add("Les annulations dépassent les charges de l'année : vérifiez le livre.");
-  if (loyers < 0) alertes.add("Les remboursements de charges dépassent les loyers de l'année : vérifiez le livre.");
+  if (charges < 0) alertes.add("Les annulations dépassent les charges de l’année : vérifiez le livre.");
+  if (loyers < 0) alertes.add("Les remboursements de charges dépassent les loyers de l’année : vérifiez le livre.");
 
   return {
     annee,
@@ -272,7 +272,7 @@ export function enchainerExercices(params: {
       const d = dotationExercice(immo, annee, params.convention);
       if (d === null) return null;
       if (lots.has(immo.lotId)) dotations += d;
-      else if (d > 0) alertes.add(`${immo.lotNom} n'est pas retenu en meublé pour ${annee} : l'amortissement de ses éléments n'est pas compté.`);
+      else if (d > 0) alertes.add(`${immo.lotNom} n’est pas retenu en meublé pour ${annee} : l’amortissement de ses éléments n’est pas compté.`);
     }
     const resultat = resultatExercice({
       annee, loyersAcquisCents: donnees.loyersAcquisCents, chargesBienCents: donnees.chargesBienCents,

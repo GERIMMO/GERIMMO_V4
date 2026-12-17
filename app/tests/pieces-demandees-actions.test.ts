@@ -26,7 +26,7 @@ describe("demandes de justificatifs avant invitation",()=>{
     acces("compte"); expect((await demanderPieceLocataire("org","personne",{},form())).succes).toContain("e-mail");expect(m.notifier).toHaveBeenCalledTimes(1);
   });
   it("conserve un avertissement si l’email ne part pas",async()=>{
-    acces("compte");m.notifier.mockResolvedValue({envoyee:false});expect((await demanderPieceLocataire("org","personne",{},form())).avertissement).toContain("n'a pas pu partir");
+    acces("compte");m.notifier.mockResolvedValue({envoyee:false});expect((await demanderPieceLocataire("org","personne",{},form())).avertissement).toContain("n’a pas pu partir");
   });
   it("refuse une fiche inaccessible avant toute demande",async()=>{
     acces(null,false);expect((await demanderPieceLocataire("org","personne",{},form())).erreur).toBeTruthy();expect(m.insert).not.toHaveBeenCalled();expect(m.eq).toHaveBeenCalledWith("organization_id","org");

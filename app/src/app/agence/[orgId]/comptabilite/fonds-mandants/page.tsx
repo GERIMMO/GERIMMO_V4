@@ -13,11 +13,11 @@ import { baseEspace } from "@/lib/racine-espace";
 import { MOIS_BANCAIRE, moisPrecedent, moisSuivant } from "@/lib/rapprochement-bancaire";
 import { ControleDuReleve } from "../rapprochement/controle-du-releve";
 import { FormulaireCompte, FormulaireMouvement } from "./formulaires";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: `Fonds mandants — ${MARQUE.nom}` };
 const champ = "min-h-11 rounded-lg border border-input bg-background px-3";
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
-const montant = (centimes: number) => euros.format(centimes / 100);
+const montant = (centimes: number) => nombreAffiche(centimes / 100, { style: "currency", currency: "EUR" });
 
 export default async function PageFondsMandants({ params, searchParams }: {
   params: Promise<{ orgId: string }>;
@@ -59,7 +59,7 @@ export default async function PageFondsMandants({ params, searchParams }: {
       <header>
         {/* Audit visuel du 15/12/2026 : le retour disait « Finances », une entrée qui n'existe qu'au menu du propriétaire
             (cette page est réservée au responsable d'agence). Il reprend le titre de la page qu'il rouvre. */}
-        <Link className="lien-discret inline-flex min-h-11 items-center" href={base}>← Écritures &amp; rapports de gestion</Link>
+        <Link className="lien-discret inline-flex min-h-11 items-center" href={base}>← Écritures et rapports de gestion</Link>
         <div className="entete-page"><TitreEcran rubrique="finances">Fonds mandants</TitreEcran></div>
         <p className="text-sm text-muted-foreground">Suivez les sommes détenues pour vos mandats et rapprochez chaque compte de son relevé.</p>
       </header>

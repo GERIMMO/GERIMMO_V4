@@ -62,7 +62,7 @@ describe("B1 — une pièce déjà rangée justifie la retenue, sans copie", () 
     expect(etat).toEqual({ succes: "Justificatif joint. Ce fichier est déjà dans vos documents : il a été rattaché à cette retenue, sans copie supplémentaire." });
   });
 
-  it("ajout d'une retenue : le fichier déjà rangé devient son justificatif par ajouter_retenue, sans copie", async () => {
+  it("ajout d’une retenue : le fichier déjà rangé devient son justificatif par ajouter_retenue, sans copie", async () => {
     m.preparer.mockResolvedValue(DOUBLON);
     const etat = await ajouterRetenue(ORG, BAIL, RESTITUTION, {}, formulaire({ libelle: "Peinture de la chambre", cout: "150,00" }));
     expect(m.rpc.mock.calls).toEqual([["ajouter_retenue", { p_restitution: RESTITUTION, p_libelle: "Peinture de la chambre", p_cout: 150, p_duree_vie: null, p_age: null, p_justificatif: DEJA_RANGEE }]]);
@@ -89,7 +89,7 @@ describe("B1 — une pièce déjà rangée justifie la retenue, sans copie", () 
 
   it("l'écran le dit : une même pièce peut justifier plusieurs retenues", () => {
     expect(texteEcran("src/app/agence/[orgId]/baux/[bailId]/formulaire-restitution.tsx")).toContain(
-      "Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier, il est rattaché sans copie, même s'il est déjà rangé dans vos documents.");
+      "Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier, il est rattaché sans copie, même s’il est déjà rangé dans vos documents.");
   });
 });
 
@@ -99,7 +99,7 @@ describe("M1 — l'écran de la restitution dit ce que le blocage ne fait pas", 
   const ecran = texteEcran("src/app/agence/[orgId]/baux/[bailId]/formulaire-restitution.tsx");
 
   it("(a) le blocage du PDF n'arrête pas le délai de restitution : phrase neutre, sans article ni délai chiffré", () => {
-    const phrase = "Ce blocage n'arrête pas le délai de restitution du dépôt : il continue de courir depuis la remise des clés.";
+    const phrase = "Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de courir depuis la remise des clés.";
     expect(ecran).toContain(phrase);
     expect(phrase).not.toMatch(/\d|article|loi|décret/i);
     expect(brut).toContain("data-delai-court-toujours");
@@ -112,7 +112,7 @@ describe("M1 — l'écran de la restitution dit ce que le blocage ne fait pas", 
 
   it("un décompte finalisé dont une retenue n'a pas de pièce dit qu'il ne se génère plus, et que les PDF déjà rangés restent", () => {
     expect(brut).toContain("data-decompte-finalise-sans-piece");
-    expect(ecran).toContain("Ce décompte est finalisé, mais une retenue n'a pas de justificatif : il ne peut plus être généré de nouveau tant que la pièce manque.");
+    expect(ecran).toContain("Ce décompte est finalisé, mais une retenue n’a pas de justificatif : il ne peut plus être généré de nouveau tant que la pièce manque.");
     expect(ecran).toContain("Les décomptes déjà générés restent rangés dans vos documents.");
   });
 });

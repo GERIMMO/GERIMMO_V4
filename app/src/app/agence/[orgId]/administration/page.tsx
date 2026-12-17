@@ -192,14 +192,14 @@ export default async function PageAdministration(
           latérale et la barre haute portent déjà le nom. */}
       {/* La clé de l'entrée « Administration » du menu ; les curseurs restent au profil de l'agence (audit visuel du 15/12, lot B). */}
       <EnteteReglages titre="Administration" rubrique="administration">
-        Réservé à l&apos;admin d&apos;agence : qui travaille dans
-        l&apos;agence et sur quels lots, ce que compte l&apos;abonnement, et
+        Réservé à l’admin d’agence : qui travaille dans
+        l’agence et sur quels lots, ce que compte l’abonnement, et
         ce qui est tracé.
       </EnteteReglages>
 
       <div className="loc-carte">
         <div className="entete-carte">
-          <h2 className="titre-carte leading-[inherit]">Équipe &amp; portefeuilles</h2>
+          <h2 className="titre-carte leading-[inherit]">Équipe et portefeuilles</h2>
           <div className="flex flex-wrap items-center gap-x-1">
             {equipeLue && <span className="mono-discret">{equipe.length} membre{equipe.length > 1 ? "s" : ""}</span>}
             <InfoContextuelle libelle="Qu’est-ce qu’un portefeuille d’agent ?">
@@ -209,7 +209,7 @@ export default async function PageAdministration(
         </div>
         {!equipeLue ? (
           <EncadreLectureImpossible>
-            La liste des membres n&apos;a pas pu être lue — ce n&apos;est pas
+            La liste des membres n’a pas pu être lue — ce n’est pas
             une agence sans personne : rechargez la page dans un instant.
           </EncadreLectureImpossible>
         ) : equipe.length === 0 ? (
@@ -235,7 +235,7 @@ export default async function PageAdministration(
                     {m.email}
                     <small className="block text-muted-foreground">
                       {m.role === "admin_agence"
-                        ? "Admin d'agence — voit tout"
+                        ? "Admin d’agence — voit tout"
                         : "Agent"}
                     </small>
                   </span>
@@ -253,9 +253,9 @@ export default async function PageAdministration(
         {equipeLue && !portefeuillesLus && (
           <div className="mt-3">
             <EncadreLectureImpossible>
-              Les mandats n&apos;ont pas pu être lus : les portefeuilles ne
-              sont pas affichés. Personne n&apos;a perdu le sien —
-              c&apos;est la lecture qui a échoué.
+              Les mandats n’ont pas pu être lus : les portefeuilles ne
+              sont pas affichés. Personne n’a perdu le sien —
+              c’est la lecture qui a échoué.
             </EncadreLectureImpossible>
           </div>
         )}
@@ -271,8 +271,8 @@ export default async function PageAdministration(
             <p className="text-sm text-warning-soft-foreground">
               {nbAConfier} lot{nbAConfier > 1 ? "s" : ""} sous mandat
               {nbAConfier > 1 ? " ne figurent" : " ne figure"} dans le
-              portefeuille d&apos;aucun membre ci-dessus — mandat laissé à
-              «&nbsp;Toute l&apos;agence&nbsp;», ou confié à un agent parti. Un
+              portefeuille d’aucun membre ci-dessus — mandat laissé à
+              «&nbsp;Toute l’agence&nbsp;», ou confié à un agent parti. Un
               mandat se confie à un agent depuis la fiche du propriétaire
               (Personnes), champ «&nbsp;Confié à&nbsp;».
             </p>
@@ -311,7 +311,7 @@ export default async function PageAdministration(
 
       <div className="loc-carte">
         <div className="entete-carte">
-          <h2 className="titre-carte leading-[inherit]">Abonnement de l&apos;agence</h2>
+          <h2 className="titre-carte leading-[inherit]">Abonnement de l’agence</h2>
           {statut && (
             <span className={`puce ${statut.puce}`}>{statut.libelle}</span>
           )}
@@ -343,8 +343,8 @@ export default async function PageAdministration(
           </>
         ) : (
           <EncadreLectureImpossible>
-            Les mandats n&apos;ont pas pu être lus : le nombre de lots facturés
-            reste inconnu — mieux vaut le taire que l&apos;annoncer à zéro.
+            Les mandats n’ont pas pu être lus : le nombre de lots facturés
+            reste inconnu — mieux vaut le taire que l’annoncer à zéro.
           </EncadreLectureImpossible>
         )}
         <p className="mt-4 text-sm text-muted-foreground">

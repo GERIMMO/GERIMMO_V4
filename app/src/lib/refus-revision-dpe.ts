@@ -22,7 +22,7 @@ export const VERIFICATION_BAIL_ANCIEN = "Faites vérifier par un professionnel d
 
 /** Bail plus ancien, jamais renouvelé ni reconduit : le refus vient de Gerimmo. `objet` : « de la révision », « d'une hausse ». */
 export const limiteGerimmoBailAncien = (objet: string) =>
-  `Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis, ce refus vient de ${MARQUE.nom}, pas du gel des loyers prévu par la loi ; les autres conditions ${objet} restent à vérifier. ${VERIFICATION_BAIL_ANCIEN}`;
+  `Si le bail est plus ancien et n’a été ni renouvelé ni reconduit tacitement depuis, ce refus vient de ${MARQUE.nom}, pas du gel des loyers prévu par la loi ; les autres conditions ${objet} restent à vérifier. ${VERIFICATION_BAIL_ANCIEN}`;
 
 const REFUS_REVISION = /^Révision interdite : logement classé DPE ([FG])\b/;
 const REFUS_HAUSSE = /^Hausse du loyer refusée : le dernier diagnostic classe ce logement ([FG])\b/;
@@ -38,5 +38,5 @@ export function expliquerRefusRevisionDpe(message: string): string {
 export function expliquerRefusHausseDpe(message: string): string {
   const classe = REFUS_HAUSSE.exec(message)?.[1];
   if (!classe) return message;
-  return `Hausse du loyer refusée : le dernier DPE classe ce logement ${classe}. La loi interdit d'augmenter le loyer d'un logement classé F ou G ${CONDITION_GEL_DPE}. ${limiteGerimmoBailAncien("d'une hausse")}`;
+  return `Hausse du loyer refusée : le dernier DPE classe ce logement ${classe}. La loi interdit d’augmenter le loyer d’un logement classé F ou G ${CONDITION_GEL_DPE}. ${limiteGerimmoBailAncien("d’une hausse")}`;
 }

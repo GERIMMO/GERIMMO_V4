@@ -262,7 +262,7 @@ describe("accueil : compte neuf et fin du tutoriel", () => {
     expect(html.indexOf("À faire maintenant")).toBeLessThan(html.indexOf("Loyers du mois"));
     expect(html).toContain("Actions rapides");
     expect(html).toContain("À savoir sur vos envois");
-    expect(html).toContain("Les relances locatives et les avis d’échéance par courriel restent suspendus");
+    expect(html).toContain("Les relances locatives et les avis d’échéance par e-mail restent suspendus");
   });
   it("compte neuf : guide sans faux indicateurs ni raccourcis prématurés", async () => {
     const p = pilotage();

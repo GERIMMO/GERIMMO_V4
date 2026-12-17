@@ -55,7 +55,7 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
         <ol className="space-y-2 text-[0.9375rem] text-[var(--corps)]">
           <li>
             <b className="font-medium">1.</b> Vous déposez vos attestations —
-            décennale et responsabilité civile professionnelle d&apos;abord.
+            décennale et responsabilité civile professionnelle d’abord.
           </li>
           <li>
             <b className="font-medium">2.</b> {MARQUE.nom} vérifie votre SIRET et
@@ -99,7 +99,7 @@ function PremiereMarche({ invitationId }: { invitationId?: string }) {
 
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
         Ensuite : votre SIRET, vos métiers et votre mobile, puis vos
-        attestations. {MARQUE.nom} valide votre inscription avant que l&apos;on
+        attestations. {MARQUE.nom} valide votre inscription avant que l’on
         puisse vous solliciter.
       </p>
     </div>

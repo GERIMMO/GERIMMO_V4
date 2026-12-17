@@ -36,13 +36,13 @@ export function BoutonArchiverPersonne({
   return (
     <form data-saisie-confirmee action={formAction} className="flex items-center gap-2">
       <span className="text-xs text-muted-foreground">
-        La fiche disparaît des listes, rien n&apos;est supprimé.
+        La fiche disparaît des listes, rien n’est supprimé.
       </span>
       <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmation(false)}>
         Annuler
       </Button>
       <BoutonEnvoi variant="outline" size="sm" enCoursTexte="Archivage…">
-        Confirmer l&apos;archivage
+        Confirmer l’archivage
       </BoutonEnvoi>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}
     </form>
@@ -140,7 +140,7 @@ export function FormulaireIdentite({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`ident-email-${personId}`}>Adresse email *</Label>
+          <Label htmlFor={`ident-email-${personId}`}>Adresse e-mail *</Label>
           <Input
             id={`ident-email-${personId}`}
             name="email"

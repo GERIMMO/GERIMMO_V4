@@ -87,14 +87,14 @@ function EncartQuiPaiera({ slug, plat = false, interlocuteur }: { slug: string; 
             {chargeLocataire ? (
               <p className="text-muted-foreground">
                 Le propriétaire peut refuser de prendre en charge financièrement
-                l&apos;incident. Votre {interlocuteur} peut missionner un artisan pour
-                vous ; l&apos;intervention vous est alors refacturée après votre
+                l’incident. Votre {interlocuteur} peut missionner un artisan pour
+                vous ; l’intervention vous est alors refacturée après votre
                 accord sur le devis.
               </p>
             ) : (
               <p className="text-muted-foreground">
-                Vous n&apos;avancez rien : votre {interlocuteur} missionne
-                l&apos;artisan après examen de votre demande.
+                Vous n’avancez rien : votre {interlocuteur} missionne
+                l’artisan après examen de votre demande.
               </p>
             )}
           </>
@@ -268,7 +268,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
           <fieldset disabled={enCours || saisie.envoye} className="min-w-0 space-y-4">
           <LegendeChamps />
           <div className="space-y-1.5">
-            <Label htmlFor="photos">Photos (jusqu&apos;à 5)</Label>
+            <Label htmlFor="photos">Photos (jusqu’à 5)</Label>
             {/* Compressées à la prise (RM-19.1.3) : une photo de téléphone
                 pèse 8-15 Mo, le réseau d'un logement rarement autant */}
             {/* Champ fichier en français (25/09, D10) : le natif rendait
@@ -303,7 +303,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
           {/* flex + gap plutôt que space-y : la ligne d'aide, masquée sur
               bureau, ne laisse pas de marge fantôme sous le sélecteur. */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="categorie">De quoi s&apos;agit-il ? *</Label>
+            <Label htmlFor="categorie">De quoi s’agit-il ? *</Label>
             <div className="flex items-center gap-1">
               <select
                 id="categorie"
@@ -372,7 +372,7 @@ function SaisieIncident({ orgId, cleLocale, copie, interlocuteur }: { orgId: str
               name="description"
               ref={champDescription}
               rows={3}
-              placeholder="Où exactement, est-ce que cela s'aggrave, qu'avez-vous déjà essayé…"
+              placeholder="Où exactement, est-ce que cela s’aggrave, qu’avez-vous déjà essayé…"
               value={saisie.description} onChange={e => setSaisie(s => ({ ...s, description: e.target.value }))}
               className="w-full rounded-md border border-input bg-transparent px-2.5 py-2 text-sm"
             />

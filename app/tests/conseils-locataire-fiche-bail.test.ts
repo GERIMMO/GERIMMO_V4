@@ -185,7 +185,7 @@ describe("fiche d'un bail en cours : rappel des conseils, à côté des garants"
   it("en colocation, la carte des garants reste présente sans conseil non relu", async () => {
     banc.bail = bail({ type: "colocation" });
     const html = await fiche();
-    expect(html).toContain("Colocataires &amp; garants");
+    expect(html).toContain("Colocataires et garants");
     expect(occurrences(html, RAPPEL)).toBe(0);
   });
 

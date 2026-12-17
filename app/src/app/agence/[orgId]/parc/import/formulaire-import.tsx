@@ -69,7 +69,7 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
 
       {(etat.inconnues?.length ?? 0) > 0 && (
         <p className="text-sm text-muted-foreground">
-          Colonnes ignorées, faute d&apos;équivalent :{" "}
+          Colonnes ignorées, faute d’équivalent :{" "}
           {etat.inconnues!.join(", ")}.
         </p>
       )}
@@ -89,11 +89,11 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
             {apresBascule
               ? `${ok.length} lot${ok.length > 1 ? "s" : ""} en place${
                   baux > 0
-                    ? `, dont ${baux} avec un bail en brouillon — il reste à l'activer, lot par lot.`
+                    ? `, dont ${baux} avec un bail en brouillon — il reste à l’activer, lot par lot.`
                     : "."
                 }`
               : erreurs.length === 0
-                ? "Tout est lisible. L'import peut être lancé."
+                ? "Tout est lisible. L’import peut être lancé."
                 : `${erreurs.length} ligne${erreurs.length > 1 ? "s" : ""} à corriger avant d’importer — les autres passeront.`}
           </p>
 
@@ -181,8 +181,8 @@ export function FormulaireImport({ orgId }: { orgId: string }) {
           {etat.controle && ok.length > 0 && <div className="mt-4 border-t border-border pt-4"><p className="mb-3 text-sm">Après vérification de cet aperçu, importez les lignes prêtes.</p><button type="submit" form={`${base}-import`} name="bascule" value="1" disabled={enCours || ligneEnEdition !== undefined} className="btn-or disabled:opacity-50">{enCours ? "Import…" : "Importer"} {ok.length} ligne{ok.length > 1 ? "s" : ""}</button></div>}
           {apresBascule && baux > 0 && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Un bail en brouillon ne facture rien : il s&apos;active depuis la
-              fiche du lot, une fois les diagnostics et l&apos;état des lieux
+              Un bail en brouillon ne facture rien : il s’active depuis la
+              fiche du lot, une fois les diagnostics et l’état des lieux
               déposés. Votre parc en dit la liste, lot par lot.
             </p>
           )}

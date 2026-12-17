@@ -49,7 +49,7 @@ describe("resumerFacture — ce que l'artisan relit, et ce qui bloque le dépôt
   it("une facture conforme au devis : prête, aucun écart, montant au centime", () => {
     const r = resumerFacture(entrees());
     expect(r).toMatchObject({ numero: "ART-2026-0001", montantCents: 5500, ecartCents: 0, pret: true, alertes: [] });
-    expect(r.piece).toEqual({ nom: "facture-ART-2026-0001.pdf", taille: "121 Ko" });
+    expect(r.piece).toEqual({ nom: "facture-ART-2026-0001.pdf", taille: "121\u00A0Ko" });
   });
 
   it("le numéro est montré tel qu'il sera enregistré : espaces de bord retirés, casse conservée", () => {
@@ -111,7 +111,7 @@ describe("RelectureFacture — l'écran", () => {
     expect(html).toContain("ART-2026-0001");
     expect(html).toMatch(/55,00\s€/);
     expect(html).toContain("facture-ART-2026-0001.pdf");
-    expect(html).toContain("121 Ko");
+    expect(html).toContain("121\u00A0Ko");
   });
 
   it("sans écart : pas de ligne d'écart ; avec écart : dit de combien et dans quel sens, avec la justification", () => {
@@ -170,7 +170,8 @@ describe("fiche du chantier terminé — le formulaire de facture passe par la r
   it("le montant proposé est celui du devis accepté, au format que la relecture lit", async () => {
     const page = await html(PageChantier({ params: Promise.resolve({ chantierId: "h1" }) }));
     const champ = page.match(/<input[^>]*inputMode="decimal"[^>]*>/)?.[0] ?? "";
-    expect(champ).toContain('value="120.00"');
+    // Audit visuel du 15/12 (lot E) : le montant proposé s’écrit à la française, que la relecture lit aussi.
+    expect(champ).toContain('value="120,00"');
   });
 
   it("une fois la facture déposée, il n'y a plus de formulaire de dépôt", async () => {

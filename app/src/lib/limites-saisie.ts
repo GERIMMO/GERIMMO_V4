@@ -26,7 +26,7 @@ const LIBELLES: Record<ChampIdentite, string> = {
   nom: "Le nom est trop long",
   raison_sociale: "Le nom de la société est trop long",
   prenom: "Le prénom est trop long",
-  email: "L'adresse e-mail est trop longue",
+  email: "L’adresse e-mail est trop longue",
   telephone: "Le numéro de téléphone est trop long",
   adresse: "L'adresse est trop longue",
   code_postal: "Le code postal est trop long",

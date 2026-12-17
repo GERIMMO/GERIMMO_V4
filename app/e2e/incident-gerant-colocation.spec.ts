@@ -55,7 +55,7 @@ for (const largeur of [390, 1440]) {
       const chambre = page.getByLabel("Chambre concernée *", { exact: true });
       await expect(chambre).toHaveAttribute("required", "");
       await expect(chambre.locator("option")).toHaveText([
-        "Choisir la chambre", "Chambre A — TEST Coloc Alice", "Chambre B — TEST Coloc Benoît", "Espaces partagés ou tout le logement",
+        "Choisir la chambre", "Chambre A — Alice TEST Coloc", "Chambre B — Benoît TEST Coloc", "Espaces partagés ou tout le logement",
       ]);
       // Sans pièce enregistrée, la liste générique reste ; les chambres nommées remplacent « Chambre ».
       await expect(page.getByLabel("Pièce concernée (facultatif)").locator("option")).toHaveText([
@@ -66,7 +66,7 @@ for (const largeur of [390, 1440]) {
       await page.getByLabel("Catégorie *", { exact: true }).selectOption({ index: 1 });
       await page.getByLabel("Description *", { exact: true }).fill("Essai local : la porte de la chambre ne ferme plus");
       await page.getByLabel("Pièce concernée (facultatif)").selectOption("Cuisine");
-      await page.getByRole("button", { name: "Déclarer l'incident" }).click();
+      await page.getByRole("button", { name: "Déclarer l’incident" }).click();
       await expect(page).toHaveURL(/\/incidents\/nouveau/);
       expect(await chambre.evaluate((e) => (e as HTMLSelectElement).validity.valueMissing)).toBe(true);
       expect(await debordementHorizontal(page)).toBe(0);

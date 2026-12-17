@@ -136,7 +136,7 @@ describe("périmètre : périodes, détentions, quote-parts", () => {
   it("année non confirmée : la fiche meublée sert de repli, signalé ; un lot non meublé n'est pas retenu", () => {
     const repli = assembler([lot({ periodesMeublees: null })], douze("100.00"));
     expect(repli.loyersAcquisCents).toBe(120_000);
-    expect(repli.alertes[0]).toMatch(/n'est pas confirmé/);
+    expect(repli.alertes[0]).toMatch(/n['’]est pas confirmé/);
     expect(assembler([lot({ periodesMeublees: null, meubleSelonFiche: false })]).lotsRetenus).toEqual([]);
   });
 });
@@ -165,7 +165,7 @@ describe("enchaînement des exercices", () => {
       donnees: annee => assemblerExercice(annee, [lot({ periodesMeublees: null, meubleSelonFiche: false })], [], [], unLotParBien),
     })!;
     expect(r[0].dotationsCents).toBe(0);
-    expect(r[0].alertes.join(" ")).toMatch(/n'est pas retenu en meublé pour 2026/);
+    expect(r[0].alertes.join(" ")).toMatch(/n['’]est pas retenu en meublé pour 2026/);
   });
 
   it("une année dont les loyers ne sont suivis qu'en partie (reprise d'un bail) n'entre pas dans la chaîne", () => {

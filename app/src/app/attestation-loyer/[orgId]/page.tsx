@@ -120,7 +120,7 @@ export default async function PageAttestationLoyer(
   } else if (solidariteIncertaine) {
     contenu = (
       <div className="vide-guide">
-        <p className="titre max-sm:pr-14">Attestation indisponible pour l&apos;instant</p>
+        <p className="titre max-sm:pr-14">Attestation indisponible pour l’instant</p>
         <p className="explication">Une période à cheval sur la fin de solidarité doit être vérifiée avec votre {interlocuteur} avant de délivrer une attestation.</p>
         <div className="geste"><Link href={`/locataire/${orgId}/contact`} className="btn-or">Écrire à mon {interlocuteur}</Link></div>
       </div>
@@ -128,9 +128,9 @@ export default async function PageAttestationLoyer(
   } else if (!bail || (moisPayes.length === 0 && enSouffrance.length === 0)) {
     contenu = (
       <div className="vide-guide">
-        <p className="titre max-sm:pr-14">Pas encore d&apos;attestation à délivrer</p>
+        <p className="titre max-sm:pr-14">Pas encore d’attestation à délivrer</p>
         <p className="explication">
-          L&apos;attestation de bon paiement atteste des loyers déjà réglés :
+          L’attestation de bon paiement atteste des loyers déjà réglés :
           elle pourra être établie après le premier loyer réglé de votre bail en cours.
         </p>
       </div>
@@ -140,11 +140,11 @@ export default async function PageAttestationLoyer(
     // dans les deux cas.
     contenu = (
       <div className="vide-guide">
-        <p className="titre max-sm:pr-14">Attestation indisponible pour l&apos;instant</p>
+        <p className="titre max-sm:pr-14">Attestation indisponible pour l’instant</p>
         <p className="explication">
           {/* Audit visuel du 15/12/2026 (L11) : « 2 loyers restent dûs » ; « dû » ne prend l'accent qu'au masculin singulier. */}
           {enSouffrance.length} loyer{enSouffrance.length > 1 ? "s restent dus" : " reste dû"} sur
-          votre échéancier. L&apos;attestation sera disponible dès que
+          votre échéancier. L’attestation sera disponible dès que
           votre compte sera soldé.
         </p>
         <div className="geste">
@@ -161,9 +161,9 @@ export default async function PageAttestationLoyer(
     // dans les deux cas.
     contenu = (
       <div className="vide-guide">
-        <p className="titre max-sm:pr-14">Attestation indisponible pour l&apos;instant</p>
+        <p className="titre max-sm:pr-14">Attestation indisponible pour l’instant</p>
         <p className="explication">
-          Vos loyers sont à jour, mais l&apos;attestation doit porter l&apos;identité
+          Vos loyers sont à jour, mais l’attestation doit porter l’identité
           complète de celui qui la signe
           {emetteur ? ` (il manque ${emetteur.manquants.join(", ")})` : ""}. Demandez à
           votre {interlocuteur} de la compléter.
@@ -194,7 +194,7 @@ export default async function PageAttestationLoyer(
           <b className="font-semibold">{personne ? nomComplet(personne) : "le locataire"}</b>,
           locataire de <b className="font-semibold">{bail.lot_nom}</b>
           {bail.adresse ? ` — ${bail.adresse}` : ""}, est à jour du paiement de
-          ses loyers et charges à la date d&apos;établissement de la présente
+          ses loyers et charges à la date d’établissement de la présente
           attestation.
         </p>
         <div>
@@ -204,7 +204,7 @@ export default async function PageAttestationLoyer(
               {eur(loyerCc)}
               {duTerme.aVenir && (
                 <span className="block text-xs font-normal">
-                  jusqu&apos;au terme {deElide(moisLong(duTerme.aVenir.dernierTermeAvant))} ;{" "}
+                  jusqu’au terme {deElide(moisLong(duTerme.aVenir.dernierTermeAvant))} ;{" "}
                   {eur(duTerme.aVenir.loyer + (chargesDuTermeEnCours(bail.charges, bail.charges_mode, revisionsDuBail, duTerme.aVenir.premierTerme) ?? 0))} à compter du terme{" "}
                   {deElide(moisLong(duTerme.aVenir.premierTerme))} (révision annuelle du loyer)
                 </span>
@@ -241,7 +241,7 @@ export default async function PageAttestationLoyer(
           <p className="mt-1">{emetteur.nom}</p>
         </div>
         <p className="text-xs text-muted-foreground print:hidden">
-          Ce document est établi automatiquement d&apos;après votre échéancier —
+          Ce document est établi automatiquement d’après votre échéancier —
           utile pour un futur dossier de location.
         </p>
       </>

@@ -5,6 +5,7 @@ import { EnteteSousPage, Erreur, Etiquette } from "../ui";
 import { Contestation } from "./contestation";
 import styles from "./evaluations.module.css";
 import { MARQUE } from "../../../lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: "Mes évaluations" };
 
@@ -19,14 +20,14 @@ export default async function PageNote() {
   const publiee = Boolean(note?.publiable && moyenne !== null);
   const evaluations = note?.nb_evaluations ?? 0;
   const restant = Math.max(0, 3 - evaluations);
-  const format = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const format = (n: number) => nombreAffiche(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return <div className={styles.page}>
     <EnteteSousPage rubrique="evaluations" titre="Mes évaluations" mention="Votre note et les repères de qualité de vos interventions." action={<Link href="/artisan/entreprise" className={styles.retour}>Ma fiche entreprise <ArrowRight size={16} aria-hidden/></Link>}/>
     {(erreur || !note) ? <Erreur>Vos évaluations n’ont pas pu être lues à l’instant. <a href="/artisan/note" className="underline">Recharger la page</a>.</Erreur> : <>
       <section className={styles.resume} aria-label={`Votre note sur ${MARQUE.nom}`}>
         <div className={styles.note}><span className={styles.etoile}><Star size={26} aria-hidden/></span><span className={styles.surtitre}>Votre note {MARQUE.nom}</span>{publiee ? <><div className={styles.moyenne}>{format(moyenne!)}<span>/ 5</span></div><Etiquette ton="ok">Note publiée</Etiquette></> : <><h2>{restant > 0 ? "Votre réputation se construit" : "Publication en attente"}</h2><Etiquette ton="neutre">Pas encore publiée</Etiquette></>}<p>{evaluations} évaluation{evaluations > 1 ? "s" : ""} reçue{evaluations > 1 ? "s" : ""}</p></div>
-        <div className={styles.publication}><h2>{publiee ? "Une note visible dans le réseau" : "La publication commence à 3 évaluations"}</h2><p>{publiee ? "Cette moyenne accompagne votre nom dans les recherches. Elle reflète les appréciations des clients et des locataires." : "Avant ce seuil, votre profil apparaît comme « nouveau ». Les premières évaluations permettent de construire une moyenne représentative."}</p>
+        <div className={styles.publication}><h2>{publiee ? "Une note visible dans le réseau" : "La publication commence à 3 évaluations"}</h2><p>{publiee ? "Cette moyenne accompagne votre nom dans les recherches. Elle reflète les appréciations des clients et des locataires." : "Avant ce seuil, votre profil apparaît comme « nouveau ». Les premières évaluations permettent de construire une moyenne représentative."}</p>
           {!publiee && <><div className={styles.progression} role="group" aria-label={`${Math.min(evaluations, 3)} évaluations reçues sur les 3 nécessaires`}>{[1,2,3].map(i => <span key={i} data-atteint={evaluations >= i}>{evaluations >= i ? <Check size={16} aria-hidden/> : <Star size={16} aria-hidden/>}<span>{i}</span></span>)}</div><p className={styles.restant}>{restant > 0 ? `Encore ${restant} évaluation${restant > 1 ? "s" : ""} avant publication.` : "Le seuil est atteint. Votre note n’est pas encore disponible."}</p></>}
           <p className={styles.confidentialite}><LockKeyhole size={15} aria-hidden/>Les auteurs et les commentaires individuels ne sont pas affichés.</p>
         </div>

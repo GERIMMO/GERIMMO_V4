@@ -91,7 +91,7 @@ export function gabaritNotification(g: Gabarit): string {
   const action = g.action
     ? g.action.lien
       ? `<p style="margin:20px 0"><a href="${e(g.action.lien)}" style="display:inline-block;padding:10px 18px;background:#0f2352;color:#ffffff;text-decoration:none;border-radius:6px">${e(g.action.libelle)}</a></p>
-      <p style="font-size:12px;color:#555">Si le bouton ne s'affiche pas : ${e(g.action.lien)}</p>`
+      <p style="font-size:12px;color:#555">Si le bouton ne s’affiche pas : ${e(g.action.lien)}</p>`
       : `<p><strong>${e(g.action.libelle)}</strong> — connectez-vous à votre espace pour le faire.</p>`
     : "";
   return `
@@ -159,7 +159,7 @@ export function messageDevisDemande(p: {
       emetteur: p.emetteur,
       lignes: [
         `${p.emetteur} vous consulte pour : ${cat}${p.ville ? `, à ${p.ville}` : ""} (dossier ${p.numero}).`,
-        "Vous pouvez chiffrer depuis votre espace, ou décliner en un clic si vous n'êtes pas disponible — l'agence le saura tout de suite.",
+        "Vous pouvez chiffrer depuis votre espace, ou décliner en un clic si vous n’êtes pas disponible — l’agence le saura tout de suite.",
       ],
       action: { libelle: "Répondre à la demande", lien: p.lien },
     }),
@@ -180,8 +180,8 @@ export function messageMissionConfiee(p: {
       titre: "Votre devis est retenu",
       emetteur: p.emetteur,
       lignes: [
-        `${p.emetteur} vous confie l'intervention « ${cat} »${p.adresse ? `, ${p.adresse}` : ""} (dossier ${p.numero}).`,
-        "Acceptez la mission pour proposer vos créneaux au locataire. Si vous ne pouvez plus la prendre, refusez-la sans attendre : l'agence réaffecte aussitôt.",
+        `${p.emetteur} vous confie l’intervention « ${cat} »${p.adresse ? `, ${p.adresse}` : ""} (dossier ${p.numero}).`,
+        "Acceptez la mission pour proposer vos créneaux au locataire. Si vous ne pouvez plus la prendre, refusez-la sans attendre : l’agence réaffecte aussitôt.",
       ],
       action: { libelle: "Accepter ou refuser la mission", lien: p.lien },
     }),
@@ -204,12 +204,12 @@ export function messageRendezVousFixe(p: {
   const quand = `${jourDuRendezVous(p.debut)} ${creneauEnToutesLettres(p.debut, p.fin)}`;
   const cat = categorieLisible(p.categorie);
   const pourArtisan = [
-    `${p.emetteur} a fixé le rendez-vous d'intervention « ${cat} » au ${quand}${p.adresse ? `, ${p.adresse}` : ""}.`,
-    "Le locataire est prévenu du même créneau. En cas d'empêchement, signalez-le depuis votre espace.",
+    `${p.emetteur} a fixé le rendez-vous d’intervention « ${cat} » au ${quand}${p.adresse ? `, ${p.adresse}` : ""}.`,
+    "Le locataire est prévenu du même créneau. En cas d’empêchement, signalez-le depuis votre espace.",
   ];
   const pourLocataire = [
     `Le rendez-vous pour « ${cat} » est fixé au ${quand}. L'intervenant sera ${p.artisan}.`,
-    `Merci de permettre l'accès au logement sur ce créneau. Si vous ne pouvez pas être présent, prévenez votre ${p.interlocuteur} au plus tôt.`,
+    `Merci de permettre l’accès au logement sur ce créneau. Si vous ne pouvez pas être présent, prévenez votre ${p.interlocuteur} au plus tôt.`,
   ];
   return {
     sujet: `Rendez-vous fixé — ${quand}`,
@@ -237,7 +237,7 @@ export function messageMissionAnnulee(p: {
       emetteur: p.emetteur,
       lignes: [
         `${p.emetteur} retire la mission « ${categorieLisible(p.categorie)} » (dossier ${p.numero}). Motif : ${extrait(p.motif, 300)}`,
-        "Les créneaux proposés sont sans objet. Aucun déplacement n'est attendu.",
+        "Les créneaux proposés sont sans objet. Aucun déplacement n’est attendu.",
       ],
       action: { libelle: "Voir le dossier", lien: p.lien },
     }),
@@ -262,9 +262,9 @@ export function messageDevisRefuse(p: {
       titre: "Votre devis a été refusé",
       emetteur: p.emetteur,
       lignes: [
-        `${p.emetteur} n'a pas retenu votre devis de ${eur(p.montantCents / 100)} TTC pour « ${categorieLisible(p.categorie)} » (dossier ${p.numero}).`,
+        `${p.emetteur} n’a pas retenu votre devis de ${eur(p.montantCents / 100)} TTC pour « ${categorieLisible(p.categorie)} » (dossier ${p.numero}).`,
         `Motif transmis : ${extrait(p.motif, 600)}`,
-        "Cette demande est close pour vous : aucune autre action n'est attendue. Votre devis reste consultable dans votre espace.",
+        "Cette demande est close pour vous : aucune autre action n’est attendue. Votre devis reste consultable dans votre espace.",
       ],
       action: { libelle: "Voir la demande", lien: p.lien },
     }),
@@ -331,7 +331,7 @@ export function messageFactureReglee(p: {
       emetteur: p.emetteur,
       lignes: [
         declaration,
-        `Cette déclaration vient de votre client ; ${MARQUE.nom} n'effectue aucun paiement. Vérifiez la réception sur votre compte et, en cas d'écart, rapprochez-vous de lui.`,
+        `Cette déclaration vient de votre client ; ${MARQUE.nom} n’effectue aucun paiement. Vérifiez la réception sur votre compte et, en cas d’écart, rapprochez-vous de lui.`,
       ],
       action: { libelle: "Voir ma facturation", lien: p.lien },
     }),
@@ -366,7 +366,7 @@ export function messageReponseLocataireCreneaux(p: {
         emetteur: p.emetteur,
         lignes: [
           `Le locataire a retenu le ${quand} pour « ${cat} »${ou} (dossier ${p.numero}).`,
-          "Le rendez-vous est fixé : notez-le. En cas d'empêchement, proposez d'autres créneaux depuis votre espace — cela défait celui-ci.",
+          "Le rendez-vous est fixé : notez-le. En cas d’empêchement, proposez d’autres créneaux depuis votre espace — cela défait celui-ci.",
         ],
         action: { libelle: "Voir le rendez-vous", lien: p.lien },
       }),
@@ -374,13 +374,13 @@ export function messageReponseLocataireCreneaux(p: {
   }
   const n = p.reponse.nbCreneaux;
   return {
-    sujet: `Le locataire propose d'autres créneaux — dossier ${p.numero}`,
+    sujet: `Le locataire propose d’autres créneaux — dossier ${p.numero}`,
     html: gabaritNotification({
       titre: "Aucun de vos créneaux ne convenait",
       emetteur: p.emetteur,
       lignes: [
         `Le locataire propose ${n > 1 ? `${n} autres créneaux` : "un autre créneau"} pour « ${cat} »${ou} (dossier ${p.numero}).`,
-        "Reprenez l'une de ses dates en la proposant à votre tour depuis votre espace, ou proposez-en de nouvelles. Sans réponse, le rendez-vous reste en suspens.",
+        "Reprenez l’une de ses dates en la proposant à votre tour depuis votre espace, ou proposez-en de nouvelles. Sans réponse, le rendez-vous reste en suspens.",
       ],
       action: { libelle: "Voir ses disponibilités", lien: p.lien },
     }),
@@ -419,7 +419,7 @@ export function messageDemandeReportRdv(p: DemandeRdvMessage & { expireLe: strin
       emetteur: p.emetteur,
       lignes: [
         `Le locataire ne pourra pas être présent au rendez-vous du ${quand} pour « ${categorieLisible(p.categorie)} » (dossier ${p.numero}). Motif : ${p.motif}${p.precision ? ` — « ${extrait(p.precision, 300)} »` : ""}.`,
-        "Il propose trois autres disponibilités : retenez-en une, ou dites pourquoi aucune ne convient. Tant que vous n'avez pas répondu, le rendez-vous actuel reste valable.",
+        "Il propose trois autres disponibilités : retenez-en une, ou dites pourquoi aucune ne convient. Tant que vous n’avez pas répondu, le rendez-vous actuel reste valable.",
         p.expireLe
           ? `Sans réponse avant le ${jourDuRendezVous(p.expireLe)} à ${heureDuRendezVous(p.expireLe)}, la demande expire et le rendez-vous actuel est maintenu.`
           : "Sans réponse dans les 48 heures, la demande expire et le rendez-vous actuel est maintenu.",
@@ -453,8 +453,8 @@ export function messageReponseReportRdv(p: {
         prenom: p.prenom,
         emetteur: p.emetteur,
         lignes: [
-          `L'artisan a retenu l'une de vos disponibilités : le rendez-vous pour « ${cat} » est maintenant le ${quand}.`,
-          `L'ancien rendez-vous est annulé. ${phraseRappel(p.rappelPromis === true, "report")}`,
+          `L’artisan a retenu l’une de vos disponibilités : le rendez-vous pour « ${cat} » est maintenant le ${quand}.`,
+          `L’ancien rendez-vous est annulé. ${phraseRappel(p.rappelPromis === true, "report")}`,
         ],
         action: { libelle: "Voir le rendez-vous", lien: p.lien },
       }),
@@ -462,13 +462,13 @@ export function messageReponseReportRdv(p: {
   }
   const ancien = quandRdv(p.rdvDebut, p.rdvFin);
   return {
-    sujet: "L'artisan ne peut pas reporter le rendez-vous",
+    sujet: "L’artisan ne peut pas reporter le rendez-vous",
     html: gabaritNotification({
-      titre: "Votre report n'a pas pu être accepté",
+      titre: "Votre report n’a pas pu être accepté",
       prenom: p.prenom,
       emetteur: p.emetteur,
       lignes: [
-        `Aucune de vos disponibilités ne convient à l'artisan pour « ${cat} »${p.reponse.motif ? ` : « ${extrait(p.reponse.motif, 300)} »` : ""}.`,
+        `Aucune de vos disponibilités ne convient à l’artisan pour « ${cat} »${p.reponse.motif ? ` : « ${extrait(p.reponse.motif, 300)} »` : ""}.`,
         `Votre rendez-vous du ${ancien} est maintenu en attendant. Votre ${p.interlocuteur} va vous appeler pour trouver une solution.`,
       ],
       action: { libelle: "Voir ma demande", lien: p.lien },
@@ -491,9 +491,9 @@ export function messageAnnulationRdvLocataire(p: DemandeRdvMessage & { destinata
     : [
         `Le locataire a annulé le rendez-vous du ${quand} pour « ${cat} » (dossier ${p.numero}). ${motif}`,
         p.tardive
-          ? "L'annulation intervient moins de 24 heures avant le rendez-vous : elle est notée au dossier, sans autre suite."
-          : "L'artisan est prévenu et va proposer de nouveaux créneaux au locataire.",
-        "Vous pouvez aussi fixer vous-même le rendez-vous depuis la fiche de l'incident.",
+          ? "L’annulation intervient moins de 24 heures avant le rendez-vous : elle est notée au dossier, sans autre suite."
+          : "L’artisan est prévenu et va proposer de nouveaux créneaux au locataire.",
+        "Vous pouvez aussi fixer vous-même le rendez-vous depuis la fiche de l’incident.",
       ];
   return {
     sujet: `Rendez-vous annulé par le locataire — dossier ${p.numero}`,
@@ -525,7 +525,7 @@ export function messageCreneauxAChoisir(p: {
       emetteur: p.emetteur,
       lignes: [
         `${p.artisan} propose ${n > 1 ? `${n} créneaux` : "un créneau"} pour intervenir sur « ${categorieLisible(p.categorie)} ».`,
-        "Choisissez celui qui vous convient, ou proposez d'autres disponibilités. Sans réponse de votre part, l'intervention ne peut pas être planifiée.",
+        "Choisissez celui qui vous convient, ou proposez d’autres disponibilités. Sans réponse de votre part, l’intervention ne peut pas être planifiée.",
       ],
       action: { libelle: "Choisir un créneau", lien: p.lien },
     }),
@@ -547,7 +547,7 @@ export function messageReponseGestionnaire(p: {
       emetteur: p.emetteur,
       // Le texte de la réponse reste dans l'espace : un e-mail se transfère,
       // se lit sur un écran partagé, s'archive chez un tiers.
-      lignes: [`Votre ${p.interlocuteur} a répondu à votre message. Lisez sa réponse dans votre espace, et poursuivez l'échange au même endroit si besoin.`],
+      lignes: [`Votre ${p.interlocuteur} a répondu à votre message. Lisez sa réponse dans votre espace, et poursuivez l’échange au même endroit si besoin.`],
       action: { libelle: "Lire la réponse", lien: p.lien },
     }),
   };
@@ -643,7 +643,7 @@ export function messageDevisRecu(p: {
       emetteur: p.emetteur,
       lignes: [
         `${p.artisan} a déposé un devis de ${eur(p.montantCents / 100)} TTC pour « ${categorieLisible(p.categorie)} » (dossier ${p.numero}).`,
-        "Comparez-le aux autres réponses attendues, puis retenez-en un : c'est ce qui confie la mission.",
+        "Comparez-le aux autres réponses attendues, puis retenez-en un : c’est ce qui confie la mission.",
       ],
       action: { libelle: "Voir le devis", lien: p.lien },
     }),
@@ -734,7 +734,7 @@ export function messageRappelGeste(p: {
           emetteur: p.emetteur,
           lignes: [
             `Des créneaux pour « ${cat} » vous sont proposés ${depuis}, sans réponse.`,
-            "Tant que vous n'avez pas choisi, l'artisan ne peut pas venir. Un clic suffit — ou proposez d'autres disponibilités.",
+            "Tant que vous n’avez pas choisi, l’artisan ne peut pas venir. Un clic suffit — ou proposez d’autres disponibilités.",
           ],
           action: { libelle: "Choisir un créneau", lien: p.lien },
         }),
@@ -747,7 +747,7 @@ export function messageRappelGeste(p: {
           emetteur: p.emetteur,
           lignes: [
             `${p.emetteur} vous a confié « ${cat} » ${depuis}. Sans acceptation, le locataire n'a toujours pas de créneau.`,
-            "Acceptez pour proposer vos disponibilités, ou refusez pour que l'agence réaffecte.",
+            "Acceptez pour proposer vos disponibilités, ou refusez pour que l’agence réaffecte.",
           ],
           action: { libelle: "Répondre", lien: p.lien },
         }),
@@ -776,7 +776,7 @@ export function messageRappelGeste(p: {
           emetteur: p.emetteur,
           lignes: [
             `${p.emetteur} vous a demandé un devis pour « ${cat} » ${depuis}.`,
-            "Chiffrez-le, ou déclinez en un clic : l'agence consultera quelqu'un d'autre plutôt que d'attendre.",
+            "Chiffrez-le, ou déclinez en un clic : l’agence consultera quelqu’un d’autre plutôt que d’attendre.",
           ],
           action: { libelle: "Répondre à la demande", lien: p.lien },
         }),

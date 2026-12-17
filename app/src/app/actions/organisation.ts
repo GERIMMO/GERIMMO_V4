@@ -32,7 +32,7 @@ export async function modifierProfilOrganisation(
 ): Promise<EtatProfilOrganisation> {
   const { supabase, user, role } = await verifierGerant(orgId);
   if (!user || !role || !ROLES_RESPONSABLES.includes(role)) {
-    return { erreur: "Réservé au responsable de l'organisation." };
+    return { erreur: "Réservé au responsable de l’organisation." };
   }
   const valeurs = valeursDuFormulaire(formData);
   const nom = String(formData.get("name") ?? "").trim();
@@ -44,7 +44,7 @@ export async function modifierProfilOrganisation(
   const ville = champ("city");
   const emailContact = champ("email_contact");
   if (!adresse || !codePostal || !ville || !emailContact) {
-    return { erreur: "L'adresse complète et l'email de contact sont obligatoires pour les documents.", valeurs };
+    return { erreur: "L’adresse complète et l’e-mail de contact sont obligatoires pour les documents.", valeurs };
   }
   if (!emailValide(emailContact)) return { erreur: "Renseignez un e-mail de contact valide pour vos courriers.", valeurs };
   const estAgence = role === "admin_agence";
@@ -157,7 +157,7 @@ export async function modifierProfilOrganisation(
   if (role === "proprietaire_direct") {
     const { data: fichesCompletees, error: erreurFiche } = await supabase.rpc("completer_fiche_societe_depuis_profil", { p_org: orgId });
     if (erreurFiche) {
-      complementFiche = " La fiche de votre société n'a pas pu être complétée avec ces coordonnées : vérifiez-la dans votre annuaire.";
+      complementFiche = " La fiche de votre société n’a pas pu être complétée avec ces coordonnées : vérifiez-la dans votre annuaire.";
     } else if (Number(fichesCompletees) > 0) {
       complementFiche = " Les coordonnées manquantes de la fiche de votre société ont été complétées.";
       revalidatePath(`/agence/${orgId}/personnes`);
@@ -166,11 +166,11 @@ export async function modifierProfilOrganisation(
     if (user && adresse && codePostal && ville) {
       const fiche = await completerAdresseFicheTitulaire(supabase, orgId, user.id, { address_line1: adresse, postal_code: codePostal, city: ville });
       if (fiche === "completee") {
-        complementFiche += " Votre fiche de bailleur a reçu cette adresse : elle figurera sur vos baux et vos courriers.";
+        complementFiche += " Votre fiche de propriétaire a reçu cette adresse : elle figurera sur vos baux et vos courriers.";
         revalidatePath(`/agence/${orgId}/personnes`);
       } else if (fiche === "echec") complementFiche += AVIS_FICHE_NON_COMPLETEE;
       // Jamais par-dessus une autre adresse : un déménagement se corrige sur la fiche, et c'est dit.
-      else if (fiche === "discordante") complementFiche += " Votre fiche de bailleur garde son adresse actuelle : si vous avez déménagé, modifiez-la dans « Personnes ».";
+      else if (fiche === "discordante") complementFiche += " Votre fiche de propriétaire garde son adresse actuelle : si vous avez déménagé, modifiez-la dans « Personnes ».";
     }
   }
 
@@ -212,7 +212,7 @@ async function completerAdresseFicheTitulaire(
   }
 }
 
-const AVIS_FICHE_NON_COMPLETEE = " Votre fiche de bailleur n'a pas pu être complétée avec cette adresse : complétez-la dans « Personnes ».";
+const AVIS_FICHE_NON_COMPLETEE = " Votre fiche de propriétaire n’a pas pu être complétée avec cette adresse : complétez-la dans « Personnes ».";
 
 // LES COORDONNÉES DU BAILLEUR, SUR LA PAGE « AJOUTER UN BIEN » (20/11/2026).
 // D29 B : l'adresse reste facultative à l'inscription et se demande à la création du premier bien. Jusqu'ici, la page
@@ -285,7 +285,7 @@ export async function inviterAgent(
 ): Promise<EtatInvitationAgent> {
   const { supabase, user, role } = await verifierGerant(orgId);
   if (!user || role !== "admin_agence") {
-    return { erreur: "Réservé à l'admin de l'agence." };
+    return { erreur: "Réservé à l’admin de l’agence." };
   }
   const valeurs = valeursDuFormulaire(formData);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -294,7 +294,7 @@ export async function inviterAgent(
   const { data, error } = await supabase.rpc("inviter_agent", { p_org: orgId, p_email: email });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   const ligne = ((data ?? []) as { email: string; compte_deja_existant: boolean }[])[0];
-  if (!ligne) return { erreur: "L'invitation n'a pas pu être enregistrée. Réessayez.", valeurs };
+  if (!ligne) return { erreur: "L’invitation n’a pas pu être enregistrée. Réessayez.", valeurs };
 
   let erreurMail: string | undefined;
   if (ligne.compte_deja_existant) {

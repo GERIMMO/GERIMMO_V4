@@ -97,7 +97,7 @@ describe("volet artisan — devis expirés (AUT-01, D42 B)", () => {
       devis: [devis("d1", "s1", "a1", "expire", "2026-10-05"), devis("d2", "s2", "a2", "expire", "2026-10-12")],
       affectables: [affectable("a1"), affectable("a2")],
     });
-    expect(html).toContain("ont déjà été sollicités et aucune demande n&#x27;est en cours");
+    expect(html).toContain("ont déjà été sollicités et aucune demande n’est en cours");
     expect(html).not.toContain("attendez leur devis");
   });
 

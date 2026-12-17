@@ -17,7 +17,7 @@ import { MARQUE } from "@/lib/marque";
 export const metadata = { title: `Mes espaces — ${MARQUE.nom}` };
 
 const LIBELLES: Record<string, string> = {
-  super_admin: "Console d'administration",
+  super_admin: "Console d’administration",
   admin_agence: "Espace agence (administrateur)",
   agent: "Espace agence",
   proprietaire_direct: "Espace propriétaire",
@@ -233,7 +233,7 @@ export default async function PageEspaces() {
           <>
             {erreurOuverture && (
               <p role="alert" className="err mb-4">
-                Votre espace propriétaire n&apos;a pas pu être ouvert : {erreurOuverture}
+                Votre espace propriétaire n’a pas pu être ouvert : {erreurOuverture}
               </p>
             )}
             <ChoixEspace adresseInitiale={adresseInitiale}
@@ -334,7 +334,7 @@ export default async function PageEspaces() {
 
         <p className="mt-4.5 text-xs text-muted-foreground">
           Le même compte peut porter plusieurs rôles : ce que vous voyez change
-          avec l&apos;espace, pas avec l&apos;identifiant.
+          avec l’espace, pas avec l’identifiant.
         </p>
       </main>
     </div>

@@ -35,7 +35,7 @@ describe("la porte de santé", () => {
       maintenant
     );
     expect(porte.motifs).toEqual([
-      "erreurs d'écran : 6 sur 24 h (limite 5)",
+      "erreurs d’écran : 6 sur 24 h (limite 5)",
       "bugs bloquants ouverts : 1 (limite 0)",
     ]);
   });
@@ -47,7 +47,7 @@ describe("la porte de santé", () => {
       maintenant
     );
     expect(porte.ouverte).toBe(false);
-    expect(porte.motifs).toEqual(["erreurs d'écran : compteur illisible", "bugs bloquants : compteur illisible"]);
+    expect(porte.motifs).toEqual(["erreurs d’écran : compteur illisible", "bugs bloquants : compteur illisible"]);
   });
 
   it("tolère une passe exactement à la limite, pas au-delà", () => {

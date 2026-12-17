@@ -26,7 +26,7 @@ export default async function PageDevisAdmin() {
         <div className="entete-page"><TitreEcran rubrique="commercial">Demandes de contact</TitreEcran></div>
         <OngletsRubrique />
         <p role="alert" className="err">
-          Impossible de charger la page pour l&apos;instant — rechargez dans un
+          Impossible de charger la page pour l’instant — rechargez dans un
           instant.
         </p>
       </main>
@@ -71,9 +71,9 @@ export default async function PageDevisAdmin() {
         <div className="vide-guide">
           <p className="titre">Aucune demande de contact</p>
           <p className="explication">
-            Les demandes arrivent depuis le formulaire de contact de l&apos;accueil
-            du site vitrine. Ce formulaire ne s&apos;affiche que hors connexion :
-            pour le voir comme un visiteur, ouvrez l&apos;accueil du site dans une
+            Les demandes arrivent depuis le formulaire de contact de l’accueil
+            du site vitrine. Ce formulaire ne s’affiche que hors connexion :
+            pour le voir comme un visiteur, ouvrez l’accueil du site dans une
             fenêtre de navigation privée.
           </p>
         </div>

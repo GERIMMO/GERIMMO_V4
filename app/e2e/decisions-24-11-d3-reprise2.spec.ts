@@ -256,7 +256,7 @@ test.describe("agent limité à son portefeuille", () => {
       await expect(carte).not.toContainText("Justificatif introuvable");
       await expect(carte).not.toContainText("strictement identique");
       await expect(carte.getByText("Sans justificatif", { exact: true })).toHaveCount(1);
-      expect(await etat(), "rien n'est écrit : ni document, ni rattachement").toEqual(avant);
+      expect(await etat(), "rien n’est écrit : ni document, ni rattachement").toEqual(avant);
       await capturer(page, info, "point2-agent-piece-d-un-collegue", carte);
     } finally {
       await db!.query("rollback").catch(() => undefined);

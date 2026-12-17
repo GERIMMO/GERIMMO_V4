@@ -26,7 +26,7 @@ export async function enregistrerSignature(
 ): Promise<EtatSignature> {
   const { supabase, user, role } = await verifierGerant(orgId);
   if (!user || !role || !ROLES_RESPONSABLES.includes(role)) {
-    return { erreur: "Réservé au responsable de l'organisation." };
+    return { erreur: "Réservé au responsable de l’organisation." };
   }
   const { data: responsableReel, error: erreurDroit } = await supabase.rpc("has_org_role", {
     org: orgId, roles: ROLES_RESPONSABLES,
@@ -35,7 +35,7 @@ export async function enregistrerSignature(
   if(formData.get("autorisation_signature")!=="on") return {erreur:"Confirmez que cette signature est la vôtre et autorisez son utilisation sur vos documents courants."};
   const fichier = formData.get("fichier");
   if (!(fichier instanceof File) || fichier.size === 0) {
-    return { erreur: "Choisissez l'image de votre signature (PNG ou JPEG)." };
+    return { erreur: "Choisissez l’image de votre signature (PNG ou JPEG)." };
   }
   if (fichier.size > 1_000_000) {
     return { erreur: "Image trop lourde (1 Mo maximum) — une signature scannée suffit." };
@@ -61,14 +61,14 @@ export async function enregistrerSignature(
   revalidatePath(`/agence/${orgId}/profil`);
   return {
     succes:
-      "Signature enregistrée — elle s'apposera désormais sur vos quittances, reçus et courriers générés.",
+      "Signature enregistrée — elle s’apposera désormais sur vos quittances, reçus et courriers générés.",
   };
 }
 
 export async function retirerSignature(orgId: string): Promise<EtatSignature> {
   const { supabase, user, role } = await verifierGerant(orgId);
   if (!user || !role || !ROLES_RESPONSABLES.includes(role)) {
-    return { erreur: "Réservé au responsable de l'organisation." };
+    return { erreur: "Réservé au responsable de l’organisation." };
   }
   const { data: responsableReel, error: erreurDroit } = await supabase.rpc("has_org_role", {
     org: orgId, roles: ROLES_RESPONSABLES,
@@ -107,6 +107,6 @@ export async function partagerDocument(
   return {
     succes: partager
       ? "Mis à disposition — le locataire le voit dans « Mes documents »."
-      : "Retiré de l'espace du locataire.",
+      : "Retiré de l’espace du locataire.",
   };
 }

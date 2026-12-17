@@ -137,7 +137,7 @@ export default async function PageQuittance(props: {
             </p>
             <p className="text-muted-foreground">
               Ce document ne peut pas encore être délivré au locataire&nbsp;: une
-              quittance doit porter l&apos;identité et l&apos;adresse de son émetteur,
+              quittance doit porter l’identité et l’adresse de son émetteur,
               et chaque information obligatoire du modèle. Il manque&nbsp;:
             </p>
             <ul className="list-disc space-y-1 pl-5">
@@ -160,7 +160,7 @@ export default async function PageQuittance(props: {
               })}
             </ul>
             <p className="text-muted-foreground">
-              Tant qu&apos;il manque une de ces informations, le document n&apos;est pas
+              Tant qu’il manque une de ces informations, le document n’est pas
               envoyé par e-mail.
             </p>
           </section>
@@ -169,11 +169,11 @@ export default async function PageQuittance(props: {
           // geste — la rubrique était citée sans lien.
           <div className="vide-guide">
             <p className="titre max-sm:pr-14">
-              Votre {q.est_quittance ? "quittance" : "reçu"} n&apos;est pas encore disponible
+              Votre {q.est_quittance ? "quittance" : "reçu"} n’est pas encore disponible
             </p>
             <p className="explication">
               Paiement enregistré&nbsp;: <span className="montant">{eur(Number(q.montant))}</span>.
-              Votre {interlocuteur} doit d&apos;abord compléter les informations
+              Votre {interlocuteur} doit d’abord compléter les informations
               obligatoires du document (son identité, son adresse…). Vous pouvez
               le lui demander depuis votre espace.
             </p>

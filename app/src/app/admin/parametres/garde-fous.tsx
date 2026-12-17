@@ -6,6 +6,7 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { reglerGardeFous } from "@/app/actions/garde-fous-reglage";
 import { PLAFOND_COURRIELS_MAX, PLAFOND_COURRIELS_MIN } from "@/lib/garde-fous";
 import { TAILLE_FICHIER_MAX_MO, TAILLE_FICHIER_MIN_MO } from "@/lib/taille-fichiers";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type EspaceRetenu = { id: string; nom: string; retenus: number; envoyesAujourdhui: number; plusAncien: string | null };
 export type EtatGardeFous = {
@@ -77,7 +78,7 @@ export function GardeFous({ etat }: { etat: EtatGardeFous | null }) {
               <input id="plafond-courriels-jour" name="plafond_courriels_jour" type="number" inputMode="numeric" required
                 min={PLAFOND_COURRIELS_MIN} max={PLAFOND_COURRIELS_MAX} step={1} defaultValue={etat.plafond}
                 className="w-full rounded-md border border-[var(--bordure)] px-3 py-2" aria-describedby="aide-plafond-courriels" />
-              <span id="aide-plafond-courriels" className="block text-[var(--texte-secondaire)]">De {PLAFOND_COURRIELS_MIN} à {PLAFOND_COURRIELS_MAX.toLocaleString("fr-FR")}. 50 par défaut.</span>
+              <span id="aide-plafond-courriels" className="block text-[var(--texte-secondaire)]">De {PLAFOND_COURRIELS_MIN} à {nombreAffiche(PLAFOND_COURRIELS_MAX)}. 50 par défaut.</span>
             </label>
             <label className="space-y-1 text-sm" htmlFor="taille-max-fichier">
               <span className="block font-semibold">Taille maximale d’un fichier (Mo)</span>

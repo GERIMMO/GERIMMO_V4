@@ -73,9 +73,9 @@ export function messageDejaEnregistre(p: {
   const participe = p.feminin ? "enregistrée" : "enregistré";
   const sujet = p.feminin ? "elle" : "il";
   const quoi = p.montant == null ? p.objet : `${p.objet} de ${eur(p.montant)}${p.date ? ` du ${formaterDate(p.date)}` : ""}`;
-  const base = `${quoi} est déjà ${participe} : ${sujet} n'a pas été ${participe} une seconde fois.`;
+  const base = `${quoi} est déjà ${participe} : ${sujet} n’a pas été ${participe} une seconde fois.`;
   if (p.montantSaisi != null && p.montant != null && Math.round(p.montantSaisi * 100) !== Math.round(p.montant * 100)) {
-    return `${base} Le montant saisi, ${eur(p.montantSaisi)}, n'a pas été pris en compte : saisissez-le de nouveau s'il s'agit d'un autre versement.`;
+    return `${base} Le montant saisi, ${eur(p.montantSaisi)}, n’a pas été pris en compte : saisissez-le de nouveau s’il s’agit d’un autre versement.`;
   }
   return base;
 }

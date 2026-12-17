@@ -156,7 +156,7 @@ describe("la fiche « personne » du compte reçoit l'adresse du bailleur (26/11
     banc.fiches = [ficheVide()];
     banc[cle] = { message: "indisponible" };
     const r = await completerCoordonneesBailleur("org", {}, formulaire());
-    expect(r.succes).toMatch(/^Vos coordonnées sont enregistrées : vous pouvez créer votre bien\. Votre fiche de bailleur n'a pas pu être complétée/);
+    expect(r.succes).toMatch(/^Vos coordonnées sont enregistrées : vous pouvez créer votre bien\. Votre fiche de propriétaire n’a pas pu être complétée/);
     expect(banc.majs[0].table).toBe("organizations");
   });
 
@@ -231,7 +231,7 @@ describe("le formulaire sur la page « Ajouter un bien »", () => {
 
   it("dit ce qui manque et pourquoi, sous un titre de niveau 2", () => {
     const html = rendre();
-    expect(html).toContain("D&#x27;abord, vos coordonnées de bailleur");
+    expect(html).toContain("D’abord, vos coordonnées de bailleur");
     expect(html).toContain("Il manque votre adresse.");
     expect(html).not.toContain("<h1");
   });
@@ -271,18 +271,18 @@ describe("le profil complet recopie aussi l'adresse sur la fiche du particulier 
   it("fiche sans adresse : recopiée, et c'est dit", async () => {
     banc.fiches = [ficheVide()];
     const r = await modifierProfilOrganisation("org", {}, profil());
-    expect(r.succes).toMatch(/Votre fiche de bailleur a reçu cette adresse/);
+    expect(r.succes).toMatch(/Votre fiche de propriétaire a reçu cette adresse/);
     expect(ecrituresFiche()).toEqual([{ table: "persons", id: "fiche-compte", valeurs: { address_line1: "5 rue des Lilas", postal_code: "69003", city: "Lyon" }, vides: ["address_line1", "postal_code", "city"] }]);
   });
 
   it("fiche portant une autre adresse (déménagement) : rien n'est écrit, et c'est dit", async () => {
     banc.fiches = [ficheVide({ address_line1: "1 place Bellecour", postal_code: "69002", city: "Lyon" })];
     const r = await modifierProfilOrganisation("org", {}, profil());
-    expect(r.succes).toMatch(/Votre fiche de bailleur garde son adresse actuelle/);
+    expect(r.succes).toMatch(/Votre fiche de propriétaire garde son adresse actuelle/);
     expect(ecrituresFiche()).toEqual([]);
   });
 
-  it("profil sans adresse complète : la fiche n'est pas lue", async () => {
+  it("profil sans adresse complète : la fiche n’est pas lue", async () => {
     banc.fiches = [ficheVide()];
     await modifierProfilOrganisation("org", {}, profil({ city: "" }));
     expect(banc.filtresFiche).toEqual([]);

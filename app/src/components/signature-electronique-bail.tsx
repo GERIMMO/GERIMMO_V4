@@ -14,6 +14,7 @@ import { formaterDate } from "@/lib/ged";
 import { confirmationEdlSurPlace, dateVisiteFr, LIBELLE_SIGNATURE_ELECTRONIQUE } from "@/lib/textes-signature-actes";
 import { estResumeNoticeJoint } from "@/lib/documents-bail";
 import { MARQUE } from "@/lib/marque";
+import { AdresseEmail } from "@/components/adresse-email";
 
 /** Le jour de Paris, « AAAA-MM-JJ » : borne de la date de la visite (jamais dans le futur). */
 const aujourdhuiIso = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -125,7 +126,7 @@ export function SignatureElectroniqueBail({orgId,bailId,selection,apresSignature
       {parties.map((p,i)=><li key={p.personId} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 p-3 md:flex md:flex-wrap md:gap-3">
         <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${p.statut==="signed"?"bg-success-soft":"bg-muted"}`}>{p.statut==="signed"?<CheckCircle2 size={18}/>:i+1}</span>
         <div className="min-w-0 flex-1"><p className="font-medium text-sm break-words">{p.prenom} {p.nom} <span className="font-normal text-muted-foreground">· {p.qualite}</span></p>
-        <p className="text-xs text-muted-foreground break-all"><span>{p.email||"E-mail manquant"}</span><span className="block whitespace-nowrap md:inline"><span className="hidden md:inline"> · </span>{(code==="cautionnement"||estBail)&&p.qualite==="Garant"&&(!c||c.etat==="pret")?(p.telephoneConfirmeLe?`${p.telephone} · confirmé par ${quiConfirme}`:`Mobile à confirmer par ${quiConfirme}`):p.telephone||"Téléphone manquant"}</span></p></div>
+        <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]"><span>{p.email ? <AdresseEmail adresse={p.email} /> : "E-mail manquant"}</span><span className="block whitespace-nowrap md:inline"><span className="hidden md:inline"> · </span>{(code==="cautionnement"||estBail)&&p.qualite==="Garant"&&(!c||c.etat==="pret")?(p.telephoneConfirmeLe?`${p.telephone} · confirmé par ${quiConfirme}`:`Mobile à confirmer par ${quiConfirme}`):p.telephone||"Téléphone manquant"}</span></p></div>
         <span className="col-start-2 text-xs text-muted-foreground">{p.statut?PERSONNES[p.statut]??"À vérifier":"À vérifier avant l’envoi"}</span>
         {p.preuveDocumentId&&<a className="col-start-2 text-xs underline" href={`${base}/documents/${p.preuveDocumentId}/fichier`} target="_blank" rel="noreferrer">Preuve de signature<span className="sr-only"> de {p.prenom} {p.nom}</span></a>}
       </li>)}

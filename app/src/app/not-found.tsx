@@ -26,7 +26,7 @@ export default function PageIntrouvable() {
         <p className="text-xs text-[var(--texte-secondaire)]">Erreur 404</p>
         <h1 className="titre">Cette page est introuvable</h1>
         <p className="explication">
-          Le lien est peut-être ancien, incomplet, ou le document n&apos;est plus
+          Le lien est peut-être ancien, incomplet, ou le document n’est plus
           disponible. Vos données ne sont pas en cause&nbsp;: retrouvez vos documents
           et vos démarches depuis votre espace.
         </p>

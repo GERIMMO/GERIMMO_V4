@@ -113,7 +113,7 @@ describe.skipIf(!urlBase)("console : fermeture d'un compte (bilan, gel, nouveau 
     it("lever le gel : le motif disparaît, la levée est tracée ; un second clic ne casse rien", async () => {
       await geler("Litige en cours avec le titulaire");
       oublierAppels();
-      const LEVE = { succes: "Gel levé : la fermeture s'exécutera à sa date." };
+      const LEVE = { succes: "Gel levé : la fermeture s’exécutera à sa date." };
       expect(await geler("")).toEqual(LEVE);
       expect(await ligne()).toMatchObject({ statut: "programmee", gel_motif: null, gel_pose: false });
       expect(await journalAudit("fermeture_degelee")).toEqual([{ account_id: superviseur, organization_id: null, details: { fermeture_id: fermeture } }]);

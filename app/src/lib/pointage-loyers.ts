@@ -117,7 +117,10 @@ export async function avecCles(orgId: string, lignes: LigneReleve[]): Promise<Li
 }
 
 const euros = (centimes: number) =>
-  `${(centimes / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  `${(centimes / 100)
+    .toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    // Audit visuel 15/12 : espace insécable visible pour les milliers, sans import (module tenu à ses seuls imports).
+    .replace(/\u202F/g, "\u00A0")} €`;
 
 const jourFr = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
 

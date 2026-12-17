@@ -14,7 +14,7 @@ describe("L-01 : l'usure normale n'est jamais présentée comme retenue sur le d
 
   it("la carte « Mon logement » ne dit plus « l'usure normale déduite »", () => {
     expect(logement).not.toMatch(/usure normale déduite/);
-    expect(logement).toContain("L&apos;usure normale du logement ne peut pas vous être retenue.");
+    expect(logement).toContain("L’usure normale du logement ne peut pas vous être retenue.");
   });
 
   it("la FAQ dit la même règle sans le mot « déduite »", () => {

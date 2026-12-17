@@ -7,6 +7,7 @@ import { journaliserSupervision } from "@/lib/journal-supervision";
 import { lireEditeur } from "@/lib/editeur-serveur";
 import { phraseMediateurReclamation } from "@/lib/courriers-contrat";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type EtatRetour = { erreur?:string;succes?:string;id?:string };
 export async function envoyerRetour(_etat:EtatRetour,fd:FormData):Promise<EtatRetour>{
@@ -76,7 +77,7 @@ export async function retirerEvaluationContestee(retourId:string,evaluationId:st
  if(acces||sa!==true)return{erreur:`Accès réservé à la supervision ${MARQUE.nom}.`};
  if(!UUID.test(retourId)||!UUID.test(evaluationId))return{erreur:"Cette évaluation n’a pas pu être retrouvée. Rechargez la page."};
  const motif=String(fd.get('motif')??'').trim();
- if(motif.length<MOTIF_RETRAIT.min||motif.length>MOTIF_RETRAIT.max)return{erreur:`Précisez le motif du retrait (${MOTIF_RETRAIT.min} à ${MOTIF_RETRAIT.max.toLocaleString('fr-FR')} caractères).`};
+ if(motif.length<MOTIF_RETRAIT.min||motif.length>MOTIF_RETRAIT.max)return{erreur:`Précisez le motif du retrait (${MOTIF_RETRAIT.min} à ${nombreAffiche(MOTIF_RETRAIT.max)} caractères).`};
  if(fd.get('confirmation')!=='on')return{erreur:"Confirmez le retrait : il est définitif et l’organisation en est informée."};
  const{error}=await c.rpc('retirer_evaluation_contestee',{p_retour:retourId,p_evaluation:evaluationId,p_motif:motif});
  if(error)return{erreur:sansJargon(error.message)};

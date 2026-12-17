@@ -134,9 +134,9 @@ export function GenerateurQuittance() {
   const manquesDocument = [
     ...(mode ? [] : ["le mode de paiement"]),
     ...(bailleurNom.trim() ? [] : ["le nom du bailleur"]),
-    ...(bailleurAdresse.trim() ? [] : ["l'adresse du bailleur"]),
+    ...(bailleurAdresse.trim() ? [] : ["l’adresse du bailleur"]),
     ...(locataireNom.trim() ? [] : ["le nom du locataire"]),
-    ...(logementAdresse.trim() ? [] : ["l'adresse du logement loué"]),
+    ...(logementAdresse.trim() ? [] : ["l’adresse du logement loué"]),
   ];
 
   const du = bornes?.du ?? "…";
@@ -157,7 +157,7 @@ export function GenerateurQuittance() {
             libelle="Mois"
             valeur={periode}
             onChange={setPeriode}
-            aide="Au format AAAA-MM (ex. 2026-09) si votre navigateur n'affiche pas de calendrier."
+            aide="Au format AAAA-MM (ex. 2026-09) si votre navigateur n’affiche pas de calendrier."
           />
           <Champ id="q-date" type="date" libelle="Date du paiement" valeur={datePaiement} onChange={setDatePaiement} />
         </div>
@@ -177,7 +177,7 @@ export function GenerateurQuittance() {
               donne alors le format attendu. */}
           {!bornes && (
             <p id="q-mois-suivant-aide" className="mt-1.5 text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
-              {periode.trim() ? "Saisissez le mois au format AAAA-MM." : "Saisissez d'abord le mois."}
+              {periode.trim() ? "Saisissez le mois au format AAAA-MM." : "Saisissez d’abord le mois."}
             </p>
           )}
         </div>
@@ -330,7 +330,7 @@ export function GenerateurQuittance() {
       </ListeDetail>
       {!r.estQuittance && (
         <Alerte gravite="attention">
-          Le terme n&apos;est pas soldé : le document est un reçu de paiement partiel, qui ne vaut pas quittance.
+          Le terme n’est pas soldé : le document est un reçu de paiement partiel, qui ne vaut pas quittance.
         </Alerte>
       )}
       <div>

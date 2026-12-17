@@ -106,7 +106,7 @@ describe("GestesRendezVous — le choix et ses raisons", () => {
     sim.ouvert = "choix";
     const html = rendre(rv({ report_possible: false, reports_restants: 0 }));
     expect(html).not.toContain("Demander un report");
-    expect(html).toContain("déjà fait l&#x27;objet de 2 demandes de report");
+    expect(html).toContain("déjà fait l’objet de 2 demandes de report");
   });
 
   it("moins de 24 h (la base le dit) : pas de report, la raison du délai", () => {
@@ -122,7 +122,7 @@ describe("GestesRendezVous — l'annulation", () => {
     sim.ouvert = "annulation";
     // Le cas relevé : report impossible, des reports restants, aucune demande en attente — mais rendez-vous à 7 jours.
     const loin = rendre(rv({ report_possible: false, reports_restants: 1, demande_id: "d", demande_type: "report", demande_statut: "expiree", annulation_tardive: false }));
-    expect(loin).toContain("L&#x27;annulation prend effet tout de suite");
+    expect(loin).toContain("L’annulation prend effet tout de suite");
     expect(loin).not.toContain("moins de 24 heures");
     const proche = rendre(rv({ report_possible: false, reports_restants: 2, annulation_tardive: true }));
     expect(proche).toContain("moins de 24 heures");

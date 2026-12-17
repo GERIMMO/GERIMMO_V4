@@ -120,7 +120,7 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   await expect(page.getByTestId("irl-etat")).toHaveText("À compléter");
   await expect(page.getByTestId("irl-nouveau-loyer")).toHaveCount(0);
   await expect(imprimer).toBeDisabled();
-  await expect(page.getByTestId("irl-lettre-manque")).toContainText("complétez d'abord le calcul du nouveau loyer");
+  await expect(page.getByTestId("irl-lettre-manque")).toContainText("complétez d’abord le calcul du nouveau loyer");
   if (await manuel.isVisible()) {
     await expect(page.getByLabel("Date de signature du bail ou de la dernière révision")).toHaveValue("");
     await expect(page.getByRole("group", { name: "Trimestre de référence du bail" }).getByRole("radio", { checked: true })).toHaveCount(0);
@@ -131,7 +131,7 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   // Saisie manuelle (série non lue, ou choisie) : trimestres, années et indices vides — E054 = E167 pour les indices
   // (l'exemple écrit dans le code s'affichait comme un indice de l'Insee), décision du 25/11/2026 pour le reste.
   for (const groupe of [reference, nouveau]) {
-    await expect(groupe.getByLabel("Valeur de l'indice")).toHaveValue("");
+    await expect(groupe.getByLabel("Valeur de l’indice")).toHaveValue("");
     await expect(groupe.getByLabel("Année")).toHaveValue("");
     await expect(groupe.getByRole("radio", { checked: true })).toHaveCount(0);
   }
@@ -139,10 +139,10 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   await loyer.fill("850");
   await reference.getByRole("radio", { name: "T2" }).check();
   await reference.getByLabel("Année").selectOption("2025");
-  await reference.getByLabel("Valeur de l'indice").fill("146,68");
+  await reference.getByLabel("Valeur de l’indice").fill("146,68");
   await nouveau.getByRole("radio", { name: "T2" }).check();
   await nouveau.getByLabel("Année").selectOption("2026");
-  await nouveau.getByLabel("Valeur de l'indice").fill("148,37");
+  await nouveau.getByLabel("Valeur de l’indice").fill("148,37");
   await expect(page.getByTestId("irl-nouveau-loyer")).toHaveText(/859,79\s€/);
   await expect(page.getByTestId("irl-etat")).toHaveText("Indices cohérents");
   await expect(page.locator("#lettre")).toContainText("859,79");
@@ -150,7 +150,7 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   // et l'impression par le navigateur ne sort pas la lettre.
   await expect(imprimer).toBeDisabled();
   await expect(page.getByTestId("irl-lettre-manque")).toHaveText(
-    "Pour imprimer la lettre, renseignez le nom du bailleur, l'adresse du bailleur, le nom du locataire, l'adresse du logement, la date de la lettre et la date d'effet de la révision."
+    "Pour imprimer la lettre, renseignez le nom du bailleur, l’adresse du bailleur, le nom du locataire, l’adresse du logement, la date de la lettre et la date d’effet de la révision."
   );
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("#lettre")).toBeHidden();
@@ -163,7 +163,7 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   await page.getByLabel("Date d'effet de la révision").fill("2026-08-01");
   await expect(imprimer).toBeEnabled();
   await expect(page.getByTestId("irl-lettre-manque")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /série de l'IRL publiée par l'Insee/ }).first()).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /série de l’IRL publiée par l’Insee/ }).first()).toHaveAttribute(
     "href",
     "https://www.insee.fr/fr/statistiques/serie/001515333"
   );
@@ -192,8 +192,8 @@ const MENTIONS_QUITTANCE: [string, string][] = [
   ["Adresse du logement loué", "8 avenue Exemple, 69003 Lyon"],
 ];
 const MANQUE_MENTIONS =
-  "le mode de paiement, le nom du bailleur, l'adresse du bailleur, le nom du locataire et l'adresse du logement loué.";
-const AIDE_MOIS = "Au format AAAA-MM (ex. 2026-09) si votre navigateur n'affiche pas de calendrier.";
+  "le mode de paiement, le nom du bailleur, l’adresse du bailleur, le nom du locataire et l’adresse du logement loué.";
+const AIDE_MOIS = "Au format AAAA-MM (ex. 2026-09) si votre navigateur n’affiche pas de calendrier.";
 
 test("quittance : rien de prérempli ; 850 + 120, reçu 500 → reçu de paiement partiel, reste dû 470,00 € ; impression complète seulement", async ({ page }) => {
   const erreurs = surveillerConsole(page);
@@ -211,7 +211,7 @@ test("quittance : rien de prérempli ; 850 + 120, reçu 500 → reçu de paiemen
   await expect(page.getByRole("button", { name: "Mois suivant" })).toBeDisabled();
   // Inactif, « Mois suivant » dit pourquoi ; le champ du mois n'a pas de texte indicatif (Chromium ne l'affiche pas),
   // mais une aide visible, reliée au champ, donne le format (Firefox et Safari sur ordinateur en font un champ texte).
-  await expect(page.getByRole("button", { name: "Mois suivant" })).toHaveAccessibleDescription("Saisissez d'abord le mois.");
+  await expect(page.getByRole("button", { name: "Mois suivant" })).toHaveAccessibleDescription("Saisissez d’abord le mois.");
   await expect(page.getByLabel("Mois", { exact: true })).not.toHaveAttribute("placeholder");
   await expect(page.getByLabel("Mois", { exact: true })).toHaveAccessibleDescription(AIDE_MOIS);
   await expect(page.getByText(AIDE_MOIS)).toBeVisible();
@@ -308,7 +308,7 @@ test("comparateur : rien de prérempli ; GLI 314,28 € brut, 165,94 € net ; p
   await page.getByRole("radio", { name: "30 ans ou moins" }).check();
   await expect(page.getByLabel("Situation du locataire")).toHaveCount(0);
   await page.getByLabel("Taux de la prime").fill("2,7");
-  await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
+  await page.getByRole("group", { name: "Tranche marginale d’imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
   await expect(page.getByTestId("cmp-gli-brut")).toHaveText(/314,28\s€/);
   await expect(page.getByTestId("cmp-gli-net")).toHaveText(/165,94\s€/);
   await expect(page.getByTestId("cmp-visale-verdict")).toHaveText("Visale est possible");
@@ -354,7 +354,7 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
   await page.goto("/outils/simulateur-lmnp");
   // Q123 : ce test lisait le résultat des valeurs de départ (DEFAUTS_LMNP). Tout part vide ; l'exemple se saisit.
   await expect(page.getByLabel("Loyers encaissés (recettes)")).toHaveValue("");
-  await expect(page.getByLabel("Prix d'achat")).toHaveValue("");
+  await expect(page.getByLabel("Prix d’achat")).toHaveValue("");
   await expect(page.locator("main").getByRole("radio", { checked: true })).toHaveCount(1);
   await expect(page.getByRole("group", { name: "Année des revenus" }).getByRole("radio", { name: "Revenus 2026" })).toBeChecked();
   await expect(page.getByTestId("lmnp-parametres")).toContainText(/83\s600\s€/);
@@ -363,8 +363,8 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
   await premiereSaisie(page, "Loyers encaissés (recettes)", "9600", "lmnp-manque", "les loyers encaissés");
   await remplir(page, [
     ["Charges déductibles", "3800"],
-    ["Prix d'achat", "160000"],
-    ["Frais d'acquisition", "14000"],
+    ["Prix d’achat", "160000"],
+    ["Frais d’acquisition", "14000"],
     ["Part du terrain", "20"],
     ["Durée du bâti", "30"],
     ["Mobilier", "5000"],
@@ -372,7 +372,7 @@ test("LMNP : rien de prérempli sauf l'année ; revenus 2026 : réel 0,00 €, m
     ["Travaux", "10000"],
     ["Durée des travaux", "10"],
   ]);
-  await page.getByRole("group", { name: "Tranche marginale d'imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
+  await page.getByRole("group", { name: "Tranche marginale d’imposition" }).getByRole("radio", { name: /^30\s%$/ }).check();
   await expect(page.getByTestId("lmnp-impot-micro")).toHaveCount(0);
   await page.getByLabel("Recettes 2025").fill("9600");
   await expect(page.getByTestId("lmnp-impot-reel")).toHaveText(/^0,00\s€$/);
@@ -404,14 +404,14 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
   const erreurs = surveillerConsole(page);
   await page.goto("/outils/rentabilite-locative");
   // Q123 : ce test lisait le résultat de l'exemple prérempli (EXEMPLE_RENTABILITE). Tout part vide ; l'exemple se saisit.
-  await expect(page.getByLabel("Prix d'achat")).toHaveValue("");
+  await expect(page.getByLabel("Prix d’achat")).toHaveValue("");
   await expect(page.getByLabel("Loyer mensuel hors charges")).toHaveValue("");
   await expect(page.locator("main").getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(page.getByTestId("rt-etat")).toHaveText("À compléter");
   await expect(page.getByTestId("rt-brute")).toHaveCount(0);
-  await premiereSaisie(page, "Prix d'achat", "150000", "rt-manque", "le prix d'achat");
+  await premiereSaisie(page, "Prix d’achat", "150000", "rt-manque", "le prix d’achat");
   await remplir(page, [
-    ["Frais d'acquisition", "11000"],
+    ["Frais d’acquisition", "11000"],
     ["Travaux", "9000"],
     ["Loyer mensuel hors charges", "750"],
     ["Mois sans locataire par an", "1"],
@@ -426,7 +426,7 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
   await page.getByRole("radio", { name: "Calculer la mensualité" }).check();
   // Un crédit choisi ne se calcule pas sur une durée nulle : refusé, plus de « Sans crédit ».
   await remplir(page, [["Montant emprunté", "160000"], ["Taux annuel", "3,5"], ["Durée", "0"]]);
-  await expect(page.getByTestId("rt-manque")).toHaveText("Renseignez une durée du crédit d'au moins un mois.");
+  await expect(page.getByTestId("rt-manque")).toHaveText("Renseignez une durée du crédit d’au moins un mois.");
   await expect(page.getByTestId("rt-etat")).toHaveText("À compléter");
   await remplir(page, [["Durée", "20"]]);
   await expect(page.getByTestId("rt-brute")).toHaveText(/5,29\s%/);
@@ -439,7 +439,7 @@ for (const largeur of [390, 768, 1440]) {
   test(`aide contextuelle : pointe alignée et fermeture accessible à ${largeur} px`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: 844 });
     await page.goto("/outils/rentabilite-locative");
-    await premiereSaisie(page, "Prix d'achat", "150000", "rt-manque", "le prix d'achat");
+    await premiereSaisie(page, "Prix d’achat", "150000", "rt-manque", "le prix d’achat");
     const libelle = "Comment les mois sans locataire sont-ils comptés ?";
     const bouton = page.getByRole("button", { name: libelle, exact: true });
     const aide = page.getByRole("dialog", { name: libelle });

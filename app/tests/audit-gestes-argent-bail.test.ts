@@ -216,9 +216,9 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — bail et loyers", () => {
 
     it("locataire sans e-mail, bail en brouillon, bail sans PDF, site non configuré : refusés sans envoi", async () => {
       await bailSigne({ emailLocataire: null });
-      expect(await envoyerBailSigne(espace.org, b.bail)).toEqual({ erreur: "Le locataire n'a pas d'email renseigné." });
+      expect(await envoyerBailSigne(espace.org, b.bail)).toEqual({ erreur: "Le locataire n’a pas d’e-mail renseigné." });
       await bailSigne({ etat: "brouillon" });
-      expect(await envoyerBailSigne(espace.org, b.bail)).toEqual({ erreur: "Le bail n'est pas actif." });
+      expect(await envoyerBailSigne(espace.org, b.bail)).toEqual({ erreur: "Le bail n’est pas actif." });
       await bailSigne();
       await banc.sql("update public.baux set document_signe=null where id=$1", [b.bail]);
       expect(await envoyerBailSigne(espace.org, b.bail)).toEqual({ erreur: "Aucun bail signé déposé." });
@@ -282,7 +282,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — bail et loyers", () => {
       await brouillon();
       expect(await deposerReglementCopropriete(espace.org, b.bail, {}, formulaire({}))).toEqual({ erreur: "Choisissez le PDF." });
       const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])], "page1.png", { type: "image/png" });
-      expect(await deposerReglementCopropriete(espace.org, b.bail, {}, formulaire({ fichier: png }))).toEqual({ erreur: "Règlement de copropriété se dépose en PDF complet — une image d'une page ne vaut pas le document." });
+      expect(await deposerReglementCopropriete(espace.org, b.bail, {}, formulaire({ fichier: png }))).toEqual({ erreur: "Règlement de copropriété se dépose en PDF complet — une image d’une page ne vaut pas le document." });
       const coupe = new File(["%PDF-1.7\ncoupé en route"], "reglement.pdf", { type: "application/pdf" });
       expect((await deposerReglementCopropriete(espace.org, b.bail, {}, formulaire({ fichier: coupe }))).erreur).toMatch(/^Ce PDF est incomplet/);
       expect(await documents()).toEqual([]);

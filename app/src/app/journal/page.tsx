@@ -54,10 +54,10 @@ export default async function PageJournal() {
       <header className="public-page-intro">
         <div className="public-conteneur">
           <p className="eyebrow">Journal</p>
-          <h1>Ce qu&apos;il faut savoir, au moment où ça compte</h1>
+          <h1>Ce qu’il faut savoir, au moment où ça compte</h1>
           <p>
             Les règles de la gestion locative, expliquées quand elles servent —
-            et sourcées. Nous n&apos;écrivons rien que nous n&apos;ayons vérifié.
+            et sourcées. Nous n’écrivons rien que nous n’ayons vérifié.
           </p>
         </div>
       </header>
@@ -67,7 +67,7 @@ export default async function PageJournal() {
           <div className="vide-guide" role="alert">
             <p className="titre">Le journal est momentanément indisponible</p>
             <p className="explication">
-              Les articles n&apos;ont pas pu être chargés : ce n&apos;est pas un journal vide, c&apos;est la lecture qui
+              Les articles n’ont pas pu être chargés : ce n’est pas un journal vide, c’est la lecture qui
               a échoué. Réessayez dans un instant.
             </p>
             <div className="geste">
@@ -82,8 +82,8 @@ export default async function PageJournal() {
             <p className="explication">
               Le journal se remplit au fil du calendrier du métier : révision des
               loyers, régularisation des charges, restitution des dépôts.
-              Revenez bientôt — ou créez votre compte, l&apos;essentiel est déjà
-              dans l&apos;application.
+              Revenez bientôt — ou créez votre compte, l’essentiel est déjà
+              dans l’application.
             </p>
             {/* L'appel à créer un compte s'efface pour une personne venue de son espace (systeme.css). */}
             <div className="geste" data-appel-inscription>

@@ -217,7 +217,7 @@ export function FormulaireConge({
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            Le congé du bailleur prend effet au terme du bail ; il est refusé s&apos;il
+            Le congé du bailleur prend effet au terme du bail ; il est refusé s’il
             est reçu par le locataire moins de {meuble ? "3" : "6"} mois avant ce terme.
             {!meuble && ` Reprise : refusée quand le bailleur est une société qui n’est pas une SCI familiale. Logement acheté alors qu’il était déjà loué : la loi limite le congé pour vendre et repousse l’effet du congé pour reprise ; ${MARQUE.nom} ne le vérifie pas à l’enregistrement.`}
           </p>
@@ -232,7 +232,7 @@ export function FormulaireConge({
                 onChange={(e) => setReduit(e.target.checked)}
                 className="size-4"
               />
-              Préavis réduit à 1 mois : la lettre de congé précise l&apos;un des motifs prévus par la loi et le justifie
+              Préavis réduit à 1 mois : la lettre de congé précise l’un des motifs prévus par la loi et le justifie
             </label>
             {/* Audit Codex du 02/12/2026 (LA-01) : la case finissait par une liste partielle « (…mutation, santé, perte
                 d'emploi, RSA/AAH…) ». Les six cas de l'article 15 I, la même liste que dans l'espace du locataire, à la
@@ -244,24 +244,24 @@ export function FormulaireConge({
               <MotifsPreavisReduit
                 destinataire="gestion"
                 className="mt-1"
-                noteZoneTendue={zoneTendue ? "c'est le cas de ce logement" : zoneInconnue ? "zone non renseignée pour ce bail" : null}
+                noteZoneTendue={zoneTendue ? "c’est le cas de ce logement" : zoneInconnue ? "zone non renseignée pour ce bail" : null}
               />
             </details>
             {zoneTendue ? (
               <p className="text-sm text-muted-foreground" data-conge-zone-tendue>
-                Logement en zone tendue : le préavis est d&apos;un mois seulement si le locataire le demande dans
+                Logement en zone tendue : le préavis est d’un mois seulement si le locataire le demande dans
                 sa lettre de congé, en précisant ce motif et en le justifiant. Sinon, le préavis est de trois mois.
-                Cochez la case après l&apos;avoir vérifié sur la lettre ; vous pouvez joindre le justificatif.
+                Cochez la case après l’avoir vérifié sur la lettre ; vous pouvez joindre le justificatif.
               </p>
             ) : zoneInconnue ? (
               <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
                 Zone tendue non renseignée pour ce bail : un congé à 1 mois est accepté
                 sans justificatif, puis signalé à vérifier (en zone tendue, le locataire y a
-                droit s&apos;il le précise et le justifie dans sa lettre). Renseignez la zone sur la fiche du bien.
+                droit s’il le précise et le justifie dans sa lettre). Renseignez la zone sur la fiche du bien.
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Hors zone tendue (zone figée au bail à sa signature), le préavis d&apos;un mois demande un
+                Hors zone tendue (zone figée au bail à sa signature), le préavis d’un mois demande un
                 justificatif. À défaut de motif précisé et justifié dans la lettre, le préavis est de trois mois.
               </p>
             )}
@@ -356,7 +356,7 @@ export function FormulaireAnnulerConge({ orgId, bailId }: { orgId: string; bailI
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-1.5">
           <Label htmlFor="annulation-motif" className="text-sm">
-            Pourquoi le congé s&apos;annule (facultatif)
+            Pourquoi le congé s’annule (facultatif)
           </Label>
           {/* En erreur, la saisie est reposée via etat.valeurs (recette 22/08) */}
           <Input
@@ -374,7 +374,7 @@ export function FormulaireAnnulerConge({ orgId, bailId }: { orgId: string; bailI
       </div>
       <p className="text-sm text-muted-foreground">
         Le bail redevient actif, le lot reste loué, et le congé annulé reste au
-        dossier. Impossible une fois l&apos;état des lieux de sortie signé.
+        dossier. Impossible une fois l’état des lieux de sortie signé.
       </p>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}
       {etat.succes && <p className="text-sm text-success-soft-foreground">{etat.succes}</p>}
@@ -439,7 +439,7 @@ export function BoutonTerminerBail({
           <p>
             {dateEffet && ecartVuParLEcran ? (
               <>
-                Le préavis court jusqu&apos;au <b>{formaterDate(dateEffet)}</b> : cette
+                Le préavis court jusqu’au <b>{formaterDate(dateEffet)}</b> : cette
                 sortie est antérieure.
               </>
             ) : (
@@ -459,7 +459,7 @@ export function BoutonTerminerBail({
       </BoutonEnvoi>
       <p className="text-sm text-muted-foreground">
         État des lieux de sortie signé : le bail passe à « terminé », le lot
-        redevient disponible et l&apos;espace du locataire reste consultable
+        redevient disponible et l’espace du locataire reste consultable
         (quittances, décompte de restitution).
       </p>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}

@@ -68,15 +68,17 @@ export function sansRoleEnCours(roles: readonly Pick<RolePersonne, "libelle">[])
   return roles.every((role) => role.libelle.endsWith(" · bail en préparation"));
 }
 
-// « Dupont Alice » — dix-sept endroits concaténaient nom et prénom à la main
+// « Alice Dupont » — dix-sept endroits concaténaient nom et prénom à la main. Lot E du visuel (17/12) : le prénom
+// passe devant, comme dans les noms composés par la base (`concat_ws(' ', prenom, nom)`) ; les listes restent triées
+// par nom de famille.
 export function nomComplet(p: { nom: string; prenom?: string | null }): string {
-  return `${p.nom}${p.prenom ? ` ${p.prenom}` : ""}`;
+  return `${p.prenom ? `${p.prenom} ` : ""}${p.nom}`;
 }
 
-// Initiales pour l'avatar de la liste (maquette .avatar) : « Dupont Alice » → DA
+// Initiales pour l'avatar de la liste (maquette .avatar) : « Alice Dupont » → AD
 export function initiales(nom: string, prenom: string | null): string {
   const premiere = (texte: string) => texte.trim().charAt(0).toUpperCase();
-  return `${premiere(nom)}${prenom ? premiere(prenom) : ""}` || "?";
+  return `${prenom ? premiere(prenom) : ""}${premiere(nom)}` || "?";
 }
 
 // Recherche insensible aux accents et à la casse : « helene » trouve

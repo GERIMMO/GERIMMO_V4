@@ -91,7 +91,7 @@ describe("fiche 2044 — calcul", () => {
     expect(millesime2044(2023)).toBeNull();
     const recap = recapAvec({ "211": 1 });
     expect(raisonFicheIndisponible({ annee: 2023, anneeCouverte: false, nbDetenteurs: 1, recap })).toMatch(/2024 à 2026/);
-    expect(raisonFicheIndisponible({ annee: 2025, anneeCouverte: true, bien: "b", nbDetenteurs: 1, recap })).toMatch(/Tous mes biens/);
+    expect(raisonFicheIndisponible({ annee: 2025, anneeCouverte: true, bien: "b", nbDetenteurs: 1, recap })).toMatch(/Tous les biens/);
     expect(raisonFicheIndisponible({ annee: 2025, anneeCouverte: true, nbDetenteurs: 2, recap })).toMatch(/choisissez le propriétaire/);
     expect(raisonFicheIndisponible({ annee: 2025, anneeCouverte: true, entite: "p", nbDetenteurs: 2, recap: { ...recap, nbEcritures: 3 } })).toBeNull();
   });

@@ -32,7 +32,7 @@ export default async function PageComptabiliteGenerale({ params }: { params: Pro
       <header>
         {/* Audit visuel du 15/12/2026 : « Finances » n'existe qu'au menu du propriétaire (lib/navigation-espace.ts) ; à
             l'agence, le retour reprend le titre de la page qu'il rouvre (titreComptabilite, comptabilite/page.tsx). */}
-        <Link className="lien-discret inline-flex min-h-11 items-center" href={`${espace}/comptabilite`}>← {estProprietaire ? "Finances" : "Écritures & rapports de gestion"}</Link>
+        <Link className="lien-discret inline-flex min-h-11 items-center" href={`${espace}/comptabilite`}>← {estProprietaire ? "Finances" : "Écritures et rapports de gestion"}</Link>
         <div className="entete-page"><TitreEcran rubrique="finances">Comptabilité générale</TitreEcran></div>
         <p className="text-sm text-muted-foreground">Tenez le livre de chaque entité par exercice. Chaque écriture validée est équilibrée, numérotée et rattachée à sa pièce.</p>
         {!estProprietaire && <p className="text-sm text-muted-foreground">Cet espace tient les comptes propres de l’agence. Les opérations des mandants relèvent du journal de gestion locative.</p>}

@@ -26,7 +26,7 @@ test.describe("côté console", () => {
     await expect(formulaire).toBeVisible();
 
     // Les trois décisions du geste : qui, quel type, et comment ça démarre.
-    await expect(formulaire.getByRole("textbox", { name: "Nom de l'organisation", exact: true })).toBeVisible();
+    await expect(formulaire.getByRole("textbox", { name: "Nom de l’organisation", exact: true })).toBeVisible();
     await expect(formulaire.getByRole("textbox", { name: "Adresse du premier responsable", exact: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: /Agence de gestion/ })).toBeVisible();
     await expect(
@@ -34,10 +34,10 @@ test.describe("côté console", () => {
     ).toBeVisible();
 
     // L'essai est le cas courant : sa durée est visible d'emblée.
-    await expect(page.getByLabel("Durée de l'essai, en jours")).toBeVisible();
+    await expect(page.getByLabel("Durée de l’essai, en jours")).toBeVisible();
     // Contrat signé : la durée n'a plus de sens, elle disparaît.
     await page.getByRole("checkbox", { name: /Contrat déjà signé/ }).check();
-    await expect(page.getByLabel("Durée de l'essai, en jours")).toHaveCount(0);
+    await expect(page.getByLabel("Durée de l’essai, en jours")).toHaveCount(0);
 
     expect(await debordementHorizontal(page)).toBe(0);
   });

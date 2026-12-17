@@ -79,7 +79,7 @@ export function ListePersonnes({
           type="search"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Filtrer par nom, email ou rôle…"
+          placeholder="Filtrer par nom, e-mail ou rôle…"
         />
       </div>
 
@@ -100,7 +100,7 @@ export function ListePersonnes({
           /* L'échec se dit LÀ où la liste aurait été : un cadre vide sous une
              tête de colonne se lit comme une agence sans personne. */
           <div className="p-3.5">
-            <EchecLecture quoi={["les fiches de l'agence"]} />
+            <EchecLecture quoi={["les fiches de l’agence"]} />
           </div>
         ) : visibles.length === 0 ? (
           <div className="vide-guide" data-ton="violet">
@@ -163,7 +163,7 @@ export function ListePersonnes({
                 </b>
                 <small className="block truncate">
                   {[p.email, p.telephone].filter(Boolean).join(" · ") ||
-                    "Sans email ni téléphone"}
+                    "Sans e-mail ni téléphone"}
                 </small>
               </span>
               {/* Au téléphone, les puces passent SOUS le nom (46 px = avatar

@@ -97,7 +97,7 @@ function DepartColocataire({
     <form data-saisie-confirmee action={formAction} className="grid w-full gap-2 rounded-md border border-border p-2 sm:grid-cols-3">
       <div className="space-y-1">
         <Label htmlFor={`depart-${ligneId}`} className="text-xs">
-          Date d&apos;effet de son congé
+          Date d’effet de son congé
         </Label>
         <Input
           id={`depart-${ligneId}`}
@@ -209,7 +209,7 @@ export function FormulaireColocation({
           )}
         </p>
         {colocataires.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun colocataire ajouté pour l&apos;instant — seul le locataire principal figure au bail.</p>
+          <p className="text-sm text-muted-foreground">Aucun colocataire ajouté pour l’instant — seul le locataire principal figure au bail.</p>
         ) : (
           <ul className="divide-y divide-border">
             {colocataires.map((c) => (
@@ -226,7 +226,7 @@ export function FormulaireColocation({
                 {c.date_depart ? (
                   <span className="w-full text-xs text-muted-foreground sm:w-auto">
                     parti le {formaterDate(c.date_depart)}
-                    {c.date_solidarite_fin && ` · solidaire jusqu'au ${formaterDate(c.date_solidarite_fin)}`}
+                    {c.date_solidarite_fin && ` · solidaire jusqu’au ${formaterDate(c.date_solidarite_fin)}`}
                     {!c.date_solidarite_fin && epouxPacs && !c.entree_apres_signature && ` · ${SOLIDAIRE_SANS_FIN_EPOUX_PACS}`}
                   </span>
                 ) : brouillon ? (
@@ -314,7 +314,7 @@ export function FormulaireColocation({
                 </span>
                 {g.date_solidarite_fin && (
                   <span className="w-full text-xs text-muted-foreground sm:w-auto">
-                    engagé jusqu&apos;au {formaterDate(g.date_solidarite_fin)}
+                    engagé jusqu’au {formaterDate(g.date_solidarite_fin)}
                   </span>
                 )}
                 {brouillon && <BoutonRetirer orgId={orgId} bailId={bailId} ligneId={g.id} />}
@@ -385,7 +385,7 @@ export function FormulaireColocation({
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Le garant s&apos;engage par un acte de cautionnement, à générer depuis la
+            Le garant s’engage par un acte de cautionnement, à générer depuis la
             carte « Cautionnement » une fois le garant rattaché au bail.
           </p>
         )}

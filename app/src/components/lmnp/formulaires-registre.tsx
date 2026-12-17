@@ -14,7 +14,7 @@ const NATURES = [
   { valeur: "structure", libelle: "Bâti (gros œuvre)" },
   { valeur: "composant", libelle: "Composant (toiture, menuiseries, chauffage…)" },
   { valeur: "travaux", libelle: "Travaux immobilisés" },
-  { valeur: "frais_acquisition", libelle: "Frais d'acquisition incorporés" },
+  { valeur: "frais_acquisition", libelle: "Frais d’acquisition incorporés" },
   { valeur: "terrain", libelle: "Terrain (non amortissable)" },
 ] as const;
 
@@ -65,8 +65,8 @@ export function FormulaireImmobilisation({ orgId, personne, lots, reperes, desac
     </fieldset>
     <p id="repere-duree" className="text-xs text-muted-foreground">
       {nature === "terrain"
-        ? "Le terrain ne s'amortit pas. Sa part dans le prix d'achat se fixe d'après l'acte ou des ventes de terrains proches, sous votre responsabilité."
-        : `${repere ?? ""} Aucune durée n'est imposée par l'administration : choisissez-la avec votre comptable.`}
+        ? "Le terrain ne s’amortit pas. Sa part dans le prix d’achat se fixe d’après l’acte ou des ventes de terrains proches, sous votre responsabilité."
+        : `${repere ?? ""} Aucune durée n’est imposée par l’administration : choisissez-la avec votre comptable.`}
     </p>
     {nature === "mobilier" && <p className="text-xs text-muted-foreground">L’ameublement initial d’un logement s’inscrit ici, même si chaque meuble coûte moins de 500 € HT.</p>}
     <BoutonEnvoi enCours={enCours} enCoursTexte="Enregistrement…" disabled={desactive} className="min-h-11">Ajouter au registre</BoutonEnvoi>

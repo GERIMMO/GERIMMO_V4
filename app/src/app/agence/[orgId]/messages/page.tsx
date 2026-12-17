@@ -101,7 +101,7 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
 
       {fils.length === 0 ? (
         <div className="vide-guide">
-          <p className="titre">Aucune conversation pour l&apos;instant</p>
+          <p className="titre">Aucune conversation pour l’instant</p>
           {/* « Mon gestionnaire » est une page de l'espace locataire, que le
               gestionnaire n'a jamais vue : on dit « son espace ». */}
           <p className="explication">

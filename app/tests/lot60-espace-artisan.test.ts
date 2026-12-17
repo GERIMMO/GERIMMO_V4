@@ -132,7 +132,7 @@ describe("E006, E116 — les dates proposées au locataire, à garder libres", (
   it("la carte de l'agenda écrit les dates, plus seulement leur nombre", () => {
     const ligne = { intervention_id: "i1", organization_id: "o1", agence_nom: "Agence TEST", incident_numero: "INC-2026-0001", statut: "acceptee", debut_prevu: null, fin_prevue: null, categorie: "plomberie_canalisation", urgence: "normale", adresse: "1 rue des Tests", code_postal: "75012", ville: "Paris", lot_nom: null, etage: null, creneaux_en_attente: 2, dates_locataire_en_attente: 0 } as unknown as LigneAgenda;
     const avec = renderToStaticMarkup(createElement(CarteMission, { ligne, aFaire: "2 dates au choix du locataire", datesAGarder: ["jeu. 26 nov. · 09:00 – 11:00", "ven. 27 nov. · 09:00 – 11:00"] }));
-    expect(avec).toContain("À garder libres jusqu&#x27;à sa réponse");
+    expect(avec).toContain("À garder libres jusqu’à sa réponse");
     expect(avec).toContain("<li>jeu. 26 nov. · 09:00 – 11:00</li><li>ven. 27 nov. · 09:00 – 11:00</li>");
     const sans = renderToStaticMarkup(createElement(CarteMission, { ligne, aFaire: "2 dates au choix du locataire" }));
     expect(sans).not.toContain("data-dates-a-garder");
@@ -151,10 +151,11 @@ describe("E011, E012, E123, E128 — les pastilles des clients externes", () => 
     expect(renderToStaticMarkup(createElement(NavigationPrivee))).not.toContain("aria-current");
   });
 
-  it("« Agenda » et « Facturation » n'y répètent plus la navigation ; l'export dit le fichier", () => {
+  it("« Agenda » et « Facturation » n'y répètent plus la navigation ; l'export dit ce qu'il contient", () => {
     const textes = pastilles(renderToStaticMarkup(createElement(NavigationPrivee))).map((l) => l.replace(/<[^>]+>/g, ""));
     // Reprise du lot 60 (R1) : « Exporter toutes mes données (fichier JSON) » promettait plus que le fichier.
-    expect(textes).toEqual(["Clients externes", "Nouveau chantier et devis", "Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)"]);
+    // Audit visuel du 15/12 (lot E) : « fichier JSON » est un mot technique ; la bulle « Que contient l’export ? » le détaille.
+    expect(textes).toEqual(["Clients externes", "Nouveau chantier et devis", "Exporter mon activité (sans les discussions ni les pièces jointes)"]);
   });
 });
 
@@ -168,7 +169,8 @@ describe("Reprises du lot 60", () => {
   const source = (chemin: string) => readFileSync(chemin, "utf8");
 
   it("R1 — l'export dit ce qu'il contient, aux deux endroits : ni « toutes mes données », ni discussions, ni pièces jointes", () => {
-    expect(LIBELLE_EXPORT_ARTISAN).toBe("Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)");
+    expect(LIBELLE_EXPORT_ARTISAN).toBe("Exporter mon activité (sans les discussions ni les pièces jointes)");
+    expect(LIBELLE_EXPORT_ARTISAN).not.toMatch(/JSON/);
     expect(LIBELLE_EXPORT_ARTISAN).not.toMatch(/toutes? mes données/i);
     expect(PRECISION_EXPORT_ARTISAN).toContain("Les messages des discussions et les fichiers (photos, PDF, justificatifs) n’y figurent pas.");
     // Les pastilles des clients externes.
@@ -191,7 +193,7 @@ describe("Reprises du lot 60", () => {
   });
 
   describe("R2 — « Sur place » sans numéro : qui lit la discussion, et seulement si elle est ouverte", () => {
-    it("discussion ouverte : la phrase dit que le client la lit, et le locataire aussi s'il a un compte Thira", () => {
+    it("discussion ouverte : la phrase dit que le client la lit, et le locataire aussi s’il a un compte Thira", () => {
       const phrase = phraseContactOccupant({ telephone: null, discussion: "ouverte" });
       expect(phrase).toBe("Aucun numéro de téléphone n’a été communiqué pour cette personne. Son nom vous est donné le temps de la mission ; pour un message, écrivez dans la discussion de l’intervention, plus bas : votre client la lit, et le locataire aussi s’il a un compte Thira.");
       expect(phrase).not.toContain("voyez la discussion");
@@ -297,7 +299,7 @@ describe("Reprises du lot 60", () => {
     expect(avecPhrase).toContain("Si vous intervenez sans attendre le rendez-vous.");
     const sansPhrase = renderToStaticMarkup(createElement(BoutonDemarrer, { interventionId: "i1", sansRendezVous: true, sansPhrase: true }));
     expect(sansPhrase).not.toContain("Si vous intervenez sans attendre le rendez-vous.");
-    expect(sansPhrase).toContain("Je démarre l&#x27;intervention");
+    expect(sansPhrase).toContain("Je démarre l’intervention");
     const page = source("src/app/artisan/missions/[interventionId]/compte-rendu/page.tsx");
     expect(page).toContain("<BoutonDemarrer interventionId={interventionId} sansRendezVous={!mission.debut_prevu} sansPhrase />");
     expect(page.match(/data-mise-en-garde-sans-rendez-vous/g)).toHaveLength(1);

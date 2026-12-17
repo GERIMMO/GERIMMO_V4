@@ -13,7 +13,7 @@ export function BoutonBriefIA({ disponible }: { disponible: boolean }) {
   if (!disponible) {
     return (
       <p className="rounded-lg border border-dashed border-[var(--filet)] bg-[var(--ivoire)] p-3 text-sm text-[var(--texte-secondaire)]">
-        L&apos;analyse attend la connexion du service d’intelligence artificielle.
+        L’analyse attend la connexion du service d’intelligence artificielle.
         Vos priorités et vos dossiers restent accessibles.
       </p>
     );
@@ -35,8 +35,8 @@ export function BoutonBriefIA({ disponible }: { disponible: boolean }) {
           <p className="mt-2"><b>Constat :</b> {etat.analyse.constat}</p>
           <p className="mt-2"><b>Prochaine action :</b> {etat.analyse.prochaine_action}</p>
           <p className="mt-2"><b>Pourquoi :</b> {etat.analyse.justification}</p>
-          <p className="mt-2"><b>Ce qu&apos;on ignore :</b> {etat.analyse.inconnues}</p>
-          <p className="mt-3 text-xs text-[var(--texte-secondaire)]">Généré le {etat.genereLe ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(new Date(etat.genereLe)) : "—"}. Aucune action automatique n&apos;a été effectuée.</p>
+          <p className="mt-2"><b>Ce qu’on ignore :</b> {etat.analyse.inconnues}</p>
+          <p className="mt-3 text-xs text-[var(--texte-secondaire)]">Généré le {etat.genereLe ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(new Date(etat.genereLe)) : "—"}. Aucune action automatique n’a été effectuée.</p>
         </div>
       )}
     </div>

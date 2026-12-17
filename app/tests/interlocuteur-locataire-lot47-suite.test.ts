@@ -112,7 +112,7 @@ describe("quittance pas encore délivrable, vue par le locataire", () => {
       const html = texteDe(renderToStaticMarkup((await PageQuittance({
         params: Promise.resolve({ quittanceId: QUITTANCE }), searchParams: Promise.resolve({}),
       })) as never));
-      expect(html).toContain(`Votre ${t.qui} doit d'abord compléter les informations obligatoires du document`);
+      expect(html).toContain(`Votre ${t.qui} doit d’abord compléter les informations obligatoires du document`);
       expect(html).toContain(`Écrire à mon ${t.qui}`);
       if (t.qui === "bailleur") expect(html).not.toMatch(/gestionnaire/i);
     });
@@ -151,7 +151,7 @@ describe("attestation de bon paiement refusée : à qui écrire", () => {
     it(`${t.nom} : un loyer reste dû → « Écrire à mon ${t.qui} »`, async () => {
       m.client = client([{ periode: "2026-09-01", montant_du: 700, statut: "impaye" }], emetteur(t.type, "3 place de la Mairie"));
       const html = await page();
-      expect(html).toContain("Attestation indisponible pour l'instant");
+      expect(html).toContain("Attestation indisponible pour l’instant");
       expect(html).toContain(`Une difficulté ? Écrire à mon ${t.qui}`);
       if (t.qui === "bailleur") expect(html).not.toMatch(/gestionnaire/i);
     });
@@ -191,7 +191,7 @@ describe("page Compte : à qui s'adresse le locataire", () => {
     m.client = clientCompte([locataire], { type: "proprietaire_direct", nom: "ESSAI espace", bailleurs: [{ prenom: "Claire", nom: "Moreau" }] });
     const html = await page();
     expect(html).toContain("Demandez-la à votre bailleur, ou à l’assistance pour un compte propriétaire.");
-    expect(html).toContain("Pour tout ce qui concerne votre location, écrivez à votre bailleur depuis Mon bailleur : c'est lui qui y répond, sous un mois.");
+    expect(html).toContain("Pour tout ce qui concerne votre location, écrivez à votre bailleur depuis Mon bailleur : c’est lui qui y répond, sous un mois.");
     expect(html).not.toMatch(/gestionnaire/i);
   });
 
@@ -199,7 +199,7 @@ describe("page Compte : à qui s'adresse le locataire", () => {
     m.client = clientCompte([locataire], { type: "agence", nom: "Agence des Lilas" });
     const html = await page();
     expect(html).toContain("Demandez-la à votre gestionnaire, ou à l’assistance pour un compte propriétaire.");
-    expect(html).toContain("écrivez à votre gestionnaire depuis Mon gestionnaire : c'est lui qui y répond, sous un mois.");
+    expect(html).toContain("écrivez à votre gestionnaire depuis Mon gestionnaire : c’est lui qui y répond, sous un mois.");
   });
 
   it("identité illisible : « bailleur », comme le titre « Mon bailleur » de l'espace", async () => {
@@ -213,7 +213,7 @@ describe("page Compte : à qui s'adresse le locataire", () => {
     m.client = clientCompte([locataire, { role: "locataire", organization_id: "66666666-7777-4888-9999-aaaaaaaaaaaa" }], null);
     const html = await page();
     expect(html).toContain("Demandez-la à votre bailleur ou à son gestionnaire, ou à l’assistance pour un compte propriétaire.");
-    expect(html).toContain("Pour les données d'une location, adressez-vous à son bailleur ou à son gestionnaire ;");
+    expect(html).toContain("Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire ;");
     // « gestionnaire » n'y figure qu'en second terme d'une alternative (« ou son gestionnaire », « ou à son gestionnaire »).
     expect(html).not.toMatch(/(?<!ou )(?<!ou à )(votre|son) gestionnaire\b/);
   });

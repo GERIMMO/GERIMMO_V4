@@ -25,7 +25,7 @@ describe("tarifs : disponibilité de la signature électronique", () => {
     for (const circuit of ["du bail", "cautionnement", "acceptation des devis"]) expect(page).toContain(circuit);
     // Audit « concurrent hostile » du 01/12/2026 : « Elle n'est pas illimitée… peut être momentanément suspendue » se
     // lisait comme une signature rationnée. Les mêmes réserves restent, dites comme dans les conditions générales.
-    expect(page).toContain("dans la limite d&apos;un volume mensuel commun à l&apos;ensemble des clients");
+    expect(page).toContain("dans la limite d’un volume mensuel commun à l’ensemble des clients");
     expect(page).toContain("momentanément indisponible");
     expect(page).not.toMatch(/signatures? illimitée|SMS illimités|gratuite?s?\b.*signature/i);
   });
@@ -46,10 +46,10 @@ describe("tarifs : la signature électronique est rangée dans l'abonnement", ()
   };
 
   it("« Ce qui n'est pas dans l'abonnement » ne parle plus de la signature électronique", () => {
-    const hors = articles().get("Ce qui n'est pas dans l'abonnement");
+    const hors = articles().get("Ce qui n’est pas dans l’abonnement");
     expect(hors).toBeDefined();
     expect(hors).not.toMatch(/signature électronique/i);
-    expect(hors).toContain("Les travaux et interventions d'artisans");
+    expect(hors).toContain("Les travaux et interventions d’artisans");
     expect(hors).toContain("Aucun envoi de SMS en dehors du code de signature, aucun service bancaire.");
   });
 
@@ -58,18 +58,18 @@ describe("tarifs : la signature électronique est rangée dans l'abonnement", ()
   // Ni « gratuit » ni volume illimité pour autant.
   it("« Ce qui est dans l'abonnement » la nomme, avec ses réserves, sans supplément mais sans promettre ni gratuité ni volume", () => {
     const tous = articles();
-    const inclus = tous.get("Ce qui est dans l'abonnement");
+    const inclus = tous.get("Ce qui est dans l’abonnement");
     expect(inclus).toBeDefined();
     for (const circuit of ["signature électronique du bail", "acte de cautionnement", "état des lieux", "acceptation des devis"]) {
       expect(inclus).toContain(circuit);
     }
     expect(inclus).toContain("code envoyé par SMS à chaque signataire");
     expect(inclus).toContain("sans supplément pour vous ni pour les signataires");
-    expect(inclus).toContain("dans la limite d'un volume mensuel commun à l'ensemble des clients (conditions générales) ; si elle est momentanément indisponible, l'écran vous le dit.");
+    expect(inclus).toContain("dans la limite d’un volume mensuel commun à l’ensemble des clients (conditions générales) ; si elle est momentanément indisponible, l’écran vous le dit.");
     expect(inclus).not.toMatch(/gratuit|illimitées?\s*(?:[.,;]|$)|à volonté/i);
     // L'article précède « Ce qui n'est pas dans l'abonnement ».
     const titres = [...tous.keys()];
-    expect(titres.indexOf("Ce qui est dans l'abonnement")).toBeLessThan(titres.indexOf("Ce qui n'est pas dans l'abonnement"));
+    expect(titres.indexOf("Ce qui est dans l’abonnement")).toBeLessThan(titres.indexOf("Ce qui n’est pas dans l’abonnement"));
   });
 });
 

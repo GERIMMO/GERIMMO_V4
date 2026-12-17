@@ -61,7 +61,7 @@ export function situationLocataire(lecture: {
  * gestionnaire dans un espace d'agence, par le bailleur chez un propriétaire.
  */
 export function noteSignalementFerme(interlocuteur: InterlocuteurLocataire): string {
-  return `Le signalement s'ouvrira dès que votre bail sera actif, c'est-à-dire une fois le contrat signé déposé par votre ${interlocuteur}.`;
+  return `Le signalement s’ouvrira dès que votre bail sera actif, c’est-à-dire une fois le contrat signé déposé par votre ${interlocuteur}.`;
 }
 
 /** Ni bail actif lisible, ni départ affirmé (une lecture a échoué) : rien n'est promis. */

@@ -19,7 +19,7 @@ export function lireZones(brut: string): { zones?: string[]; erreur?: string } {
   const fautif = saisies.find((z) => !FORME_ZONE.test(z));
   if (fautif) {
     return {
-      erreur: `« ${fautif} » n'est ni un code postal à cinq chiffres ni un département (91, 2A, 974…).`,
+      erreur: `« ${fautif} » n’est ni un code postal à cinq chiffres ni un département (91, 2A, 974…).`,
     };
   }
   return { zones: [...new Set(saisies)] };

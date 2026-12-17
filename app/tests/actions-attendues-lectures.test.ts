@@ -326,14 +326,14 @@ describe("Actions attendues : pagination et périmètre", () => {
     const { db, lectures } = client(tables);
     const titres = (await lireActionsAttendues(db, "org")).actions.filter(a => a.cle.startsWith("edl-")).map(a => a.titre);
     expect(titres).toEqual([
-      "État des lieux d'entrée à signer — Logement",
-      "État des lieux d'entrée à signer — Logement · Chambre Jardin",
-      "État des lieux d'entrée à signer — Logement · Chambre Rue",
+      "État des lieux d’entrée à signer — Logement",
+      "État des lieux d’entrée à signer — Logement · Chambre Jardin",
+      "État des lieux d’entrée à signer — Logement · Chambre Rue",
     ]);
     expect(lectures.find(l => l.table === "lot_chambres")?.filtres).toContainEqual(["eq", "organization_id", "org"]);
     // Chambres illisibles : le lot reste le repère, sans incertitude sur les actions.
     const repli = await lireActionsAttendues(client(tables, { lot_chambres: "erreur" }).db, "org");
-    expect(repli.actions.filter(a => a.cle.startsWith("edl-")).map(a => a.titre)).toEqual(Array(3).fill("État des lieux d'entrée à signer — Logement"));
+    expect(repli.actions.filter(a => a.cle.startsWith("edl-")).map(a => a.titre)).toEqual(Array(3).fill("État des lieux d’entrée à signer — Logement"));
     expect(Object.values(repli.erreurs).some(Boolean)).toBe(false);
   });
 
@@ -518,7 +518,7 @@ describe("Actions attendues : rappel de la révision annuelle du loyer (P1-13)",
   });
 });
 
-describe("Actions attendues : attestation d'assurance du locataire absente (audit Thira du 10/12, ADM-05)", () => {
+describe("Actions attendues : attestation d’assurance du locataire absente (audit Thira du 10/12, ADM-05)", () => {
   const avecLocataire = () => {
     const tables = base();
     tables.baux[0].locataire_principal = "locataire";

@@ -73,7 +73,7 @@ test("fiche lot : la location passe avant les caractéristiques", async ({ page 
   await page.goto(CHEMIN_LOT);
   // `CardTitle` rend un <div>, pas un titre : on vise la fente de données.
   await expect(
-    page.locator('#location-apercu').getByRole('heading', { name: 'Locataire E2E', exact: true })
+    page.locator('#location-apercu').getByRole('heading', { name: 'E2E Locataire', exact: true })
   ).toBeVisible();
 
   await expect(page.getByRole("navigation", { name: "Rubriques du logement" })).toHaveCount(0);
@@ -81,7 +81,7 @@ test("fiche lot : la location passe avant les caractéristiques", async ({ page 
   await expect(page.getByRole("region", { name: "Le logement", exact: true })).toBeHidden();
 
   // Le locataire et le loyer se lisent sans rien déplier.
-  await expect(page.locator("#location-apercu").getByText("Locataire E2E", { exact: true })).toBeVisible();
+  await expect(page.locator("#location-apercu").getByText("E2E Locataire", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Caractéristiques du logement" })).toBeHidden();
   await expect(page.getByRole("link", { name: /Ouvrir le bail/ })).toBeVisible();
 });
@@ -89,7 +89,7 @@ test("fiche lot : la location passe avant les caractéristiques", async ({ page 
 test("fiche lot : l'état n'est dit qu'une fois de trop, pas quatre", async ({ page }) => {
   await page.goto(CHEMIN_LOT);
   await expect(
-    page.locator('#location-apercu').getByRole('heading', { name: 'Locataire E2E', exact: true })
+    page.locator('#location-apercu').getByRole('heading', { name: 'E2E Locataire', exact: true })
   ).toBeVisible();
   const texte = (await page.locator("main").innerText()).toLowerCase();
   // « Loué » : la pastille du titre. « État actuel : Loué » et « Ce lot est
@@ -120,7 +120,7 @@ test("fiche lot : une section se déplie en touchant sa rangée, pas un bouton l
   // La cible fait toute la largeur : c'est ce qui rend la distance sans objet.
   const boite = await rangee.boundingBox();
   expect(boite!.width, "la rangée entière doit être la cible").toBeGreaterThan(250);
-  expect(boite!.height, "cible tactile d'au moins 44 px").toBeGreaterThanOrEqual(44);
+  expect(boite!.height, "cible tactile d’au moins 44 px").toBeGreaterThanOrEqual(44);
 
   await rangee.click();
   await expect(rangee).toHaveAttribute("aria-expanded", "false");
@@ -131,7 +131,7 @@ test("fiche lot : une section se déplie en touchant sa rangée, pas un bouton l
 test("fiche bien : les lots passent avant l'administratif", async ({ page }) => {
   await page.goto(CHEMIN_BIEN);
   await expect(
-    page.locator('[data-slot="card-title"]').filter({ hasText: /^Votre lot|^Les \d+ lots/ })
+    page.locator('[data-slot="card-title"]').filter({ hasText: /^Le lot|^Les \d+ lots/ })
   ).toBeVisible();
 
   const lots = await hauteur(page, "#lots");

@@ -53,7 +53,7 @@ for (const largeur of [390, 1440]) {
 
       // Premier clic : dix lignes créées (Luminaires déjà présent), chacune « État à préciser ».
       await geste.click();
-      await expect(inventaire.getByRole('status')).toHaveText("10 éléments ajoutés à l'inventaire : précisez l'état et la quantité de chacun. 1 élément déjà présent.");
+      await expect(inventaire.getByRole('status')).toHaveText("10 éléments ajoutés à l’inventaire : précisez l’état et la quantité de chacun. 1 élément déjà présent.");
       await expect(inventaire.locator('ul li')).toHaveCount(11);
       await expect(inventaire.locator('ul li', { hasText: /Luminaires|luminaires/ })).toHaveCount(1);
       await expect(inventaire.locator('ul li .puce', { hasText: 'État à préciser' })).toHaveCount(10);

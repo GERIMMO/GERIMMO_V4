@@ -1,4 +1,5 @@
 import { RACINE_AGENCE } from "@/lib/racine-espace";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 // Référentiel partagé du parc (Sprint 2 — module 0).
 // Le bien est l'unité physique, le lot l'unité locative : le bail portera
 // toujours sur un lot, jamais sur un bien (RM-0.2.5).
@@ -212,7 +213,7 @@ export function proposerCle(
 
 export function formaterSurface(m2: number | string | null): string {
   if (m2 === null || m2 === "") return "—";
-  return `${Number(m2).toLocaleString("fr-FR")} m²`;
+  return `${nombreAffiche(Number(m2))} m²`;
 }
 
 // Rend un blocage de mise en location « actionnable » : à partir de son message
@@ -266,8 +267,8 @@ export function cibleBlocage(
     return { href: `${lot}#detention`, libelle: "Compléter la détention" };
   if (m.includes("erp"))
     return pageCourante === bien
-      ? { href: `${bien}#diagnostics`, libelle: "Déposer l'ERP" }
-      : { href: `${lot}#diagnostics-immeuble`, libelle: "Déposer l'ERP" };
+      ? { href: `${bien}#diagnostics`, libelle: "Déposer l’ERP" }
+      : { href: `${lot}#diagnostics-immeuble`, libelle: "Déposer l’ERP" };
   // La clé se valide sur la fiche bien : sans ce cas, on retomberait sur les
   // diagnostics du lot, qui n'ont rien à voir avec le blocage.
   if (m.includes("clé de répartition") || m.includes("cle de repartition"))

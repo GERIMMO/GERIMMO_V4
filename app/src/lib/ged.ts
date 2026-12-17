@@ -1,8 +1,10 @@
 // Référentiel partagé de la GED et des alertes (Sprint 1).
 // Le type du document pilote droits, affichage et conservation (module 12).
 
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
 export const TYPES_DOCUMENT: Record<string, string> = {
-  piece_identite: "Pièce d'identité",
+  piece_identite: "Pièce d’identité",
   justificatif: "Justificatif",
   attestation_assurance: "Attestation d'assurance",
   quittance: "Quittance / reçu",
@@ -14,11 +16,11 @@ export const TYPES_DOCUMENT: Record<string, string> = {
   mandat: "Mandat de gestion",
   diagnostic: "Diagnostic",
   courrier: "Courrier",
-  photo_incident: "Photo d'incident",
+  photo_incident: "Photo d’incident",
   rapport_gestion: "Rapport de gestion",
   autre: "Autre",
   // Déposée par l'artisan après l'intervention (audit du 27/09, module 9.7).
-  facture_artisan: "Facture d'artisan",
+  facture_artisan: "Facture d’artisan",
   document_test: "Document de test (purge immédiate)",
 };
 
@@ -131,7 +133,7 @@ export function formaterDate(iso: string | null | undefined): string {
 // bail). U+00A0, comme Intl.NumberFormat fr-FR, les tient ensemble.
 export function eur(montant: number | string | null | undefined): string {
   if (montant === null || montant === undefined || montant === "") return "—";
-  return `${Number(montant).toLocaleString("fr-FR", {
+  return `${nombreAffiche(Number(montant), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}\u00A0€`;

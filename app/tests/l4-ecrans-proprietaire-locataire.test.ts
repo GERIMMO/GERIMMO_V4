@@ -45,7 +45,7 @@ describe("E049, E160 — un lot bloqué ne propose plus « Mettre en location »
     const id = /aria-describedby="([^"]+)"/.exec(miseEnLocation)?.[1];
     expect(id).toBeTruthy();
     const raison = new RegExp(`<p id="${id}"[^>]*>([\\s\\S]*?)</p>`).exec(html)?.[1] ?? "";
-    expect(texteDe(raison)).toContain("Mise en location impossible pour l'instant : réglez d'abord ce qui bloque ce lot, listé plus haut.");
+    expect(texteDe(raison)).toContain("Mise en location impossible pour l’instant : réglez d’abord ce qui bloque ce lot, listé plus haut.");
     // L'autre geste reste offert, et la phrase « vérifie une dernière fois » ne promet plus un contrôle qui n'aura pas lieu.
     expect(bouton(html, "Archiver")).not.toMatch(/\sdisabled=""/);
     expect(html).not.toContain("La mise en location vérifie une dernière fois");
@@ -116,10 +116,10 @@ describe("profil, relances d'impayé : envoi fermé, l'écran ne décrit plus de
 
   it("fiche en lecture seule, fermé : « Envoi suspendu », sans les délais de l'ancienne préférence", () => {
     const ferme = rendre({ lectureSeule: true });
-    expect(ferme).toMatch(/Relances d'impayé par e-mail\s+Envoi suspendu/);
-    expect(ferme).not.toContain("jours après l'échéance");
+    expect(ferme).toMatch(/Relances d’impayé par e-mail\s+Envoi suspendu/);
+    expect(ferme).not.toContain("jours après l’échéance");
     // Témoin : ouvert et activé, les délais s'affichent.
-    expect(rendre({ lectureSeule: true, envoisProposes: { avis: false, relances: true } })).toContain("à 5 puis 15 jours après l'échéance");
+    expect(rendre({ lectureSeule: true, envoisProposes: { avis: false, relances: true } })).toContain("à 5 puis 15 jours après l’échéance");
   });
 });
 

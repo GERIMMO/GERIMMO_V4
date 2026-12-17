@@ -57,7 +57,7 @@ export function FormulaireDepot({
   if (depotDu <= 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Aucun dépôt de garantie prévu au bail — la garantie Visale peut s&apos;y substituer.
+        Aucun dépôt de garantie prévu au bail — la garantie Visale peut s’y substituer.
       </p>
     );
   }
@@ -137,7 +137,7 @@ export function FormulaireDepot({
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            La location est soldée : le dépôt ne s&apos;encaisse plus, il se restitue.
+            La location est soldée : le dépôt ne s’encaisse plus, il se restitue.
             Le reste dû se règle au décompte de restitution.
           </p>
         ))}
@@ -230,7 +230,7 @@ function FormEncaisser({
         </BoutonEnvoi>
       </div>
       <p className="text-sm text-muted-foreground">
-        Le montant total est plafonné au dépôt du bail ; le dépôt n&apos;est jamais
+        Le montant total est plafonné au dépôt du bail ; le dépôt n’est jamais
         révisé en cours de bail.
       </p>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}
@@ -268,7 +268,7 @@ function BoutonSupprimer({
         className="btn-retirer"
         onClick={() => setOuvert(true)}
        variant="outline">
-        Retirer l&apos;encaissement
+        Retirer l’encaissement
       </Button>
     );
   return (

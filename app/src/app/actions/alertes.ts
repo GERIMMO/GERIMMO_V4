@@ -64,10 +64,10 @@ export async function creerAlerte(
     return { erreur: "Criticité invalide.", valeurs };
   }
   // Règle générale : une alerte est forcément assignée à au moins une personne
-  if (!assignee) return { erreur: "Choisir à qui l'alerte est assignée.", valeurs };
+  if (!assignee) return { erreur: "Choisir à qui l’alerte est assignée.", valeurs };
   if (assignee === ASSIGNATION_TOUS && !ROLES_RESPONSABLES.includes(role)) {
     return {
-      erreur: "Seul le responsable de l'agence peut assigner à tout le monde.",
+      erreur: "Seul le responsable de l’agence peut assigner à tout le monde.",
       valeurs,
     };
   }
@@ -106,13 +106,13 @@ export async function escaladerAlerte(
   const valeurs = valeursDuFormulaire(formData);
   const vers = String(formData.get("vers") ?? "");
   const message = String(formData.get("message") ?? "").trim();
-  if (!vers) return { erreur: "Choisir à qui confier l'alerte.", valeurs };
+  if (!vers) return { erreur: "Choisir à qui confier l’alerte.", valeurs };
   // Recette 13/08 : on ne confie jamais une alerte sans un mot — le
   // destinataire doit savoir pourquoi elle lui arrive.
   if (!message) return { erreur: "Le message au destinataire est obligatoire.", valeurs };
   if (vers === ASSIGNATION_TOUS && !ROLES_RESPONSABLES.includes(role)) {
     return {
-      erreur: "Seul le responsable de l'agence peut assigner à tout le monde.",
+      erreur: "Seul le responsable de l’agence peut assigner à tout le monde.",
       valeurs,
     };
   }
@@ -129,7 +129,7 @@ export async function escaladerAlerte(
   }
   // Une alerte confiée à quelqu'un d'autre est intouchable (hors responsable)
   if (!peutAgir(alerte, user.id, role)) {
-    return { erreur: "Cette alerte est confiée à quelqu'un d'autre.", valeurs };
+    return { erreur: "Cette alerte est confiée à quelqu’un d’autre.", valeurs };
   }
   // Audit des gestes du 30/11 (A-4) : confier à qui l'a déjà (second clic, formulaire renvoyé) ne déplace rien et
   // ajoutait une ligne « de X vers X » à l'historique des transmissions.
@@ -177,7 +177,7 @@ export async function escaladerAlerte(
   if ((modifiees ?? []).length === 0) {
     revalidatePath(`/agence/${orgId}/alertes`);
     return {
-      erreur: "L'alerte a changé entre-temps — la liste vient d'être rechargée, revérifiez.",
+      erreur: "L’alerte a changé entre-temps — la liste vient d’être rechargée, revérifiez.",
       valeurs,
     };
   }
@@ -208,11 +208,11 @@ export async function fermerAlerte(
     .eq("organization_id", orgId)
     .maybeSingle();
   if (!alerte || alerte.statut !== "ouverte") {
-    return { erreur: "Cette alerte n'est plus ouverte.", valeurs };
+    return { erreur: "Cette alerte n’est plus ouverte.", valeurs };
   }
   // Une alerte confiée à quelqu'un d'autre est grisée : on ne la ferme pas
   if (!peutAgir(alerte, user.id, role)) {
-    return { erreur: "Cette alerte est confiée à quelqu'un d'autre.", valeurs };
+    return { erreur: "Cette alerte est confiée à quelqu’un d’autre.", valeurs };
   }
 
   const { data: ecrites, error } = await supabase
@@ -236,8 +236,8 @@ export async function fermerAlerte(
     revalidatePath(`/agence/${orgId}/alertes`);
     return {
       erreur: alerte.type === "facture_artisan_a_valider"
-        ? "Cette alerte ne se ferme pas à la main : contrôlez la facture de l'artisan depuis le dossier de l'incident. La valider ou la refuser ferme l'alerte."
-        : "L'alerte a changé entre-temps — la liste vient d'être rechargée, revérifiez.",
+        ? "Cette alerte ne se ferme pas à la main : contrôlez la facture de l’artisan depuis le dossier de l’incident. La valider ou la refuser ferme l’alerte."
+        : "L’alerte a changé entre-temps — la liste vient d’être rechargée, revérifiez.",
       valeurs,
     };
   }

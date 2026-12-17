@@ -7,6 +7,7 @@ import { biensDuPerimetre, dansPerimetreFinancier } from "@/lib/finances";
 import { lireEntitesPatrimoine, type EntitePatrimoine } from "@/lib/entites-patrimoine";
 import { recapitulatifFiscal, type ComposantesFiscales, type EcritureFiscale, type ExerciceFiscalLot, type QualificationFiscale, type RecapitulatifFiscal } from "@/lib/fiscal";
 import { identifiantsDesEcritures, lectureTronquee, lireParIdentifiants } from "@/lib/lectures-fiscales";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type LotFiscal = { id: string; nom: string; bien_id: string | null };
 export type PieceFiscale = EcritureFiscale & { bien_id?: string | null };
@@ -194,7 +195,7 @@ export async function verifierProprietairesFiche(db: SupabaseClient, orgId: stri
     for (const p of assemblage.exercices.get(lot.id)?.periodes.filter(x => x.regime === "nu") ?? []) {
       const couvrent = duLot.filter(d => d.date_debut <= p.debut && (!d.date_fin || d.date_fin >= p.fin));
       const part = couvrent.reduce((s, d) => s + Number(d.quote_part), 0);
-      if (!couvrent.length || Math.abs(part - Number(p.quote_part)) > 0.001) return { erreur: `Logement « ${lot.nom} » : les droits de la période fiscale (${p.quote_part} %) ne correspondent pas aux détentions enregistrées (${part.toLocaleString("fr-FR")} %). Corrigez la période fiscale ou la détention avant de créer la fiche.`, status: 409 };
+      if (!couvrent.length || Math.abs(part - Number(p.quote_part)) > 0.001) return { erreur: `Logement « ${lot.nom} » : les droits de la période fiscale (${p.quote_part} %) ne correspondent pas aux détentions enregistrées (${nombreAffiche(part)} %). Corrigez la période fiscale ou la détention avant de créer la fiche.`, status: 409 };
     }
   }
   return null;

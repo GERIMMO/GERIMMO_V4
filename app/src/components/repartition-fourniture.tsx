@@ -19,6 +19,7 @@ import { CATEGORIES_FOURNITURE, type DemandeReleve, type CompteurConsommation, t
 import { CircleCheck, ClipboardList, House, Droplets, Coins } from "lucide-react";
 import styles from "./consommations.module.css";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgId, base, factureId, existante, lots, lectureSeule, categorie, reglagesPrecedents, baux = [], compteurs = [], releves = [], demandes = [], facture, aujourdhui }: { pleinePage?: boolean; decomptes?: import("@/lib/regularisation-fournitures").EtatLigneDecompte[] | null; cles?: CleFacture[]; bienId: string; orgId: string; base: string; factureId: string; existante?: RepartitionFourniture; lots: { id: string; nom: string }[]; lectureSeule: boolean; categorie: string; reglagesPrecedents?: { mode_interface?: string; colocation?: string | null }; baux?: ({ id: string; nom: string; chambre_id?:string|null } & BailPourConseil)[]; compteurs?: CompteurConsommation[]; releves?: ReleveConsommation[]; demandes?: DemandeReleve[]; facture?: FactureFourniture; ouvertInitialement?: boolean; aujourdhui: string }) {
   const router=useRouter();
@@ -57,7 +58,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
   const mesures = [...indexes.values()];
   const selonReleves = mesures.length > 0 || r?.source?.mode === "consommations";
   const unite = mesures[0]?.unite;
-  const quantite = (n: number, u: string) => `${n.toLocaleString("fr-FR", {maximumFractionDigits: 3})} ${u === "m3" ? "m³" : u}`;
+  const quantite = (n: number, u: string) => `${nombreAffiche(n, {maximumFractionDigits: 3})} ${u === "m3" ? "m³" : u}`;
   const poidsTotal = r?.lignes.reduce((total, ligne) => total + Number(ligne.poids), 0) ?? 0;
   const destinataires = [...new Map((r?.lignes ?? []).filter(l=>l.recuperable && l.bail_id).map(l=>{
 
@@ -70,7 +71,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
   return <div className={styles.list}>
     <EtapesFacture etape={vue}/>
     {erreurCorrection && <p role="alert" className={styles.error}>{erreurCorrection}</p>}
-    {vue === 2 && facture && <section id="facture-etape-1" className={styles.factureDeposee}><h2>1 · Facture déposée</h2><div className={styles.line}><strong>{facture.reference}</strong><strong>{eur(Number(facture.total_cents)/100)}</strong></div><p>{formaterDate(facture.periode_debut)} – {formaterDate(facture.periode_fin)}</p>{facture.consommation!=null && <p>Consommation facturée · {Number(facture.consommation).toLocaleString("fr-FR")} {facture.unite_consommation==="m3"?"m³":facture.unite_consommation}</p>}</section>}
+    {vue === 2 && facture && <section id="facture-etape-1" className={styles.factureDeposee}><h2>1 · Facture déposée</h2><div className={styles.line}><strong>{facture.reference}</strong><strong>{eur(Number(facture.total_cents)/100)}</strong></div><p>{formaterDate(facture.periode_debut)} – {formaterDate(facture.periode_fin)}</p>{facture.consommation!=null && <p>Consommation facturée · {nombreAffiche(Number(facture.consommation))} {facture.unite_consommation==="m3"?"m³":facture.unite_consommation}</p>}</section>}
       {!lectureSeule && r?.statut !== "validee" && vue === 2 && <form data-saisie-confirmee action={form => { modifier(false); submit(form); }} onChange={() => modifier(true)} onReset={e => e.preventDefault()} id="facture-etape-2" className={styles.form}>
         <h2>Répartition conseillée par {MARQUE.nom}</h2>
         <p className={styles.muted}>{lots.length===1 ? "Cette facture concerne un seul logement : sa part est calculée selon les périodes d’occupation, sans exiger de compteur divisionnaire." : mode==="consommations" ? "Les compteurs individuels permettent une répartition selon la consommation. Les index déjà connus sont repris ; complétez seulement les dates manquantes." : `${MARQUE.nom} reprend la clé du bâtiment ou votre méthode précédente. Vous pouvez changer de méthode si les relevés et le bail le permettent.`}</p>
@@ -105,7 +106,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
                       {j<=aujourdhui && !releves.some(r=>r.compteur_id===m.id && r.date_releve>=j) && <DemandeIndex org={orgId} facture={factureId} compteur={m.id} jour={j} demande={demandes.find(d=>d.compteur_id===m.id && d.echeance===j && d.statut==="attendue")}/>}
                     </div>))}
                 <a href={`${base}/parc/${bienId}/lots/${lot.id}#compteurs-lot`}>Gérer les compteurs du logement</a></details>}
-              </th><td>{debut==null?"—":Number(debut).toLocaleString("fr-FR")}</td><td>{fin==null?"—":Number(fin).toLocaleString("fr-FR")}</td>
+              </th><td>{debut==null?"—":nombreAffiche(Number(debut))}</td><td>{fin==null?"—":nombreAffiche(Number(fin))}</td>
               <td>{compteur && debut!=null && fin!=null ? <span className={styles.recuperable}>{quantite(Number(fin)-Number(debut),compteur.unite)}</span> : "À vérifier"}</td></tr>;
           })}</tbody></table></div>
         </section>}
@@ -144,7 +145,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
             return <tr key={i}><th scope="row"><House aria-hidden="true" className={styles.iconeLogement}/>{lots.find(x=>x.id===l.lot_id)?.nom ?? "Logement"}
               <small>{l.bail_id ? baux.find(b=>b.id===l.bail_id)?.nom ?? "Bail concerné" : "Vacant"}</small>
               {(l.periode_debut !== facture?.periode_debut || l.periode_fin !== facture?.periode_fin) && l.periode_debut && l.periode_fin && <small>{formaterDate(l.periode_debut)} – {formaterDate(l.periode_fin)}</small>}</th>
-              <td>{selonReleves ? (index ? `${index.debut} → ${index.fin}` : "—") : poidsTotal ? (100*Number(l.poids)/poidsTotal).toLocaleString("fr-FR",{maximumFractionDigits:2})+" %" : "—"}</td>
+              <td>{selonReleves ? (index ? `${index.debut} → ${index.fin}` : "—") : poidsTotal ? nombreAffiche(100*Number(l.poids)/poidsTotal, {maximumFractionDigits:2})+" %" : "—"}</td>
               {selonReleves && <td>{index ? quantite(index.fin-index.debut, index.unite) : "—"}{index && r.lignes.some((autre,j)=>j!==i && autre.compteur_id===l.compteur_id && autre.periode_debut===l.periode_debut && autre.periode_fin===l.periode_fin) && <small>Compteur partagé</small>}</td>}
               <td>{eur(l.montant_cents/100)}{Number(l.fixe_cents)>0 && <small>dont {eur(Number(l.fixe_cents)/100)} fixes</small>}</td>
               <td><span className={l.recuperable ? styles.recuperable : undefined}>{eur(l.recuperable ? l.montant_cents/100 : 0)}</span>

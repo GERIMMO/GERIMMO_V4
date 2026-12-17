@@ -40,7 +40,7 @@ const estRecent = (ts: string) => Date.now() - new Date(ts).getTime() < 24 * 360
 
 function tempsRelatif(ts: string): string {
   const h = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 3600000));
-  if (h < 1) return "à l'instant";
+  if (h < 1) return "à l’instant";
   if (h < 24) return `il y a ${h} h`;
   if (h < 48) return "hier";
   return `il y a ${Math.round(h / 24)} j`;

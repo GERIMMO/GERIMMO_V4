@@ -443,7 +443,7 @@ export default async function PageDocuments(
           partagent la leur (24/09). Parc vide : rien à filtrer, pas de barre. */}
       {parcVide ? (
         <div className="vide-guide" data-ton="bleu">
-          <p className="titre">Aucun document pour l&apos;instant</p>
+          <p className="titre">Aucun document pour l’instant</p>
           <div className="geste flex flex-wrap items-center justify-center gap-x-1">
             <Link href={lien("depot")} className="btn-or">+ Déposer un document</Link>
             <InfoContextuelle libelle="Quels documents seront affichés ?">
@@ -589,7 +589,7 @@ export default async function PageDocuments(
                         <p className="titre">Aucun document ne correspond</p>
                         <p className="explication">
                           {estProprietaire ? "Essayez un autre titre ou retirez un filtre." : <>Le type, la période ou le titre cherché ne retiennent rien.
-                          Repartez de la liste complète, puis resserrez d&apos;un cran.</>}
+                          Repartez de la liste complète, puis resserrez d’un cran.</>}
                         </p>
                         <span className="geste">
                           <Link
@@ -605,10 +605,10 @@ export default async function PageDocuments(
                       /* Sans filtre, on n'arrive ici qu'avec une fiche ou le dépôt
                          ouverts à droite : l'en-tête porte déjà « Déposer ». */
                       <>
-                        <p className="titre">Aucun document pour l&apos;instant</p>
+                        <p className="titre">Aucun document pour l’instant</p>
                         <p className="explication">
                           Baux, diagnostics et justificatifs déposés ailleurs dans
-                          l&apos;application se retrouvent ici tout seuls.
+                          l’application se retrouvent ici tout seuls.
                         </p>
                       </>
                     )}
@@ -780,7 +780,7 @@ export default async function PageDocuments(
                       <h2 className="titre-carte text-base font-medium">Répartition des documents</h2>
                     </div>
                     {entreesTypes.length === 0 ? (
-                      <p className="vide">Aucun document à répartir pour l&apos;instant.</p>
+                      <p className="vide">Aucun document à répartir pour l’instant.</p>
                     ) : (
                       <>
                         <div
@@ -826,7 +826,7 @@ export default async function PageDocuments(
                           ))}
                         </ul>
                         <p className="mt-3 text-xs text-muted-foreground">
-                          Le type d&apos;un document décide de qui peut le voir et de
+                          Le type d’un document décide de qui peut le voir et de
                           sa durée de conservation. {totalVivants}{" "}
                           document{totalVivants > 1 ? "s" : ""} conservé
                           {totalVivants > 1 ? "s" : ""}, hors documents purgés (supprimés à la fin de leur durée de conservation).

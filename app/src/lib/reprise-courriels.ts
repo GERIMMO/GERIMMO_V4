@@ -8,7 +8,7 @@ import { empreinteCourriel, envoyerCourrielDurable, type ResultatCourriel } from
 export type ChargeCourriel = { canal?:'contact'; contexteMetier?:ContexteCourriel; to:string; subject:string; html:string; piecesJointes?:{nom:string;contenuBase64:string}[]; cleIdempotence?:string; organisationId?:string };
 function cle() {
  const hex=process.env.COURRIELS_CHIFFREMENT_CLE;
- if(!hex||!/^[a-f\d]{64}$/i.test(hex))throw new Error('Clé de conservation des courriels absente');
+ if(!hex||!/^[a-f\d]{64}$/i.test(hex))throw new Error('Clé de conservation des e-mails absente');
  return Buffer.from(hex,'hex');
 }
 export function chiffrerCourriel(id:string,p:ChargeCourriel) {
@@ -33,7 +33,7 @@ export async function conserverCourriel(db:SupabaseClient,p:ChargeCourriel) {
  // de 12 heures, avec relecture obligatoire de sa source et des droits avant émission.
  const duree=incidentContractuel(p.contexteMetier?.type) || ['confirmation_abonnement','accuse_resiliation','fin_essai_choisi','avertissement_inactivite'].includes(p.contexteMetier?.type??'') ? 23*60*60_000 : p.contexteMetier?.type==='notification'&&p.contexteMetier.source?12*60*60_000:15*60_000;
  const r=await db.rpc('conserver_courriel',{p_id:id,p_org:p.organisationId??null,p_empreinte:empreinteCourriel(contenu),p_charge:chiffrerCourriel(id,p),p_expire:new Date(Date.now()+duree).toISOString()});
- if(r.error||r.data!==true)throw new Error('Conservation du courriel indisponible');
+ if(r.error||r.data!==true)throw new Error('Conservation de l’e-mail indisponible');
  if(p.contexteMetier){
   const contexte={...p.contexteMetier,destinataire:empreinteCourriel(p.to.trim().toLowerCase())};
   const a=await db.rpc('attacher_contexte_courriel',{p_id:id,p_org:p.organisationId??null,p_contexte:contexte});
@@ -48,7 +48,7 @@ export async function reprendreCourriels(db:SupabaseClient,envoyer:(p:ChargeCour
   if(Date.now()-debut>=budgetMs)break;
   await avantEffet();
   let p:ChargeCourriel;
-  try {p=dechiffrerCourriel(m.id,m.charge_chiffree);}catch {throw new Error('Courriels conservés illisibles : vérifier la clé');}
+  try {p=dechiffrerCourriel(m.id,m.charge_chiffree);}catch {throw new Error('E-mails conservés illisibles : vérifier la clé');}
   const identite=identiteCourriel(p);
   if(identite.id!==m.id)throw new Error('Identité incohérente');
   if(piloteLimite()&&p.canal!=='contact'&&!circuitAdmisPilote(p)){

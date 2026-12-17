@@ -187,7 +187,7 @@ describe.skipIf(!URL_BASE)("Gestes d'argent — dépôt de garantie", () => {
       expect(await restitution(id)).toMatchObject({ statut: "en_cours", depot: 0 });
 
       expect(await finaliserDecompte(espace.org, b.bail, id)).toEqual({
-        erreur: "Le bail prévoit 780,00 € de dépôt de garantie et aucun versement n'est enregistré : confirmez ce montant avant de finaliser.",
+        erreur: "Le bail prévoit 780,00 € de dépôt de garantie et aucun versement n’est enregistré : confirmez ce montant avant de finaliser.",
       });
       expect(await finaliserDecompte(espace.org, b.bail, id, { depotConfirme: false })).toHaveProperty("erreur");
       expect(await restitution(id)).toMatchObject({ statut: "en_cours", solde: null, emise: false });

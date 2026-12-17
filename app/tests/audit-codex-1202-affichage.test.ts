@@ -31,11 +31,11 @@ describe("SP-08 — le journal n'a qu'un repère « bannière »", () => {
     expect(avantPrincipal.match(/<header\b/g)).toHaveLength(1);
     expect(avantPrincipal).toContain("bandeau-public");
     expect(principal).toContain('class="public-page-intro"');
-    expect(principal).toContain("<h1>Ce qu&#x27;il faut savoir, au moment où ça compte</h1>");
+    expect(principal).toContain("<h1>Ce qu’il faut savoir, au moment où ça compte</h1>");
   });
 });
 
-describe("PA-PROFIL-10 — changer d'étape ne marque pas le profil modifié", () => {
+describe("PA-PROFIL-10 — changer d’étape ne marque pas le profil modifié", () => {
   it("seul un champ nommé (envoyé avec le formulaire) compte comme une saisie", () => {
     expect(estChampDeDonnees({ name: "address_line1" } as unknown as EventTarget)).toBe(true);
     // Le sélecteur « Aller à une étape » (components/navigation-parcours.tsx) n'a pas de nom.

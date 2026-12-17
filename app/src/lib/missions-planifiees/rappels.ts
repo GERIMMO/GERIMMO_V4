@@ -170,7 +170,7 @@ export async function traiterRappels(request: Request) {
     // Un échec des charges ne bloque pas les rappels de rendez-vous et invitations.
   }
   const releves_compteurs = await planifierReleves(supabase);
-  await verifierCourrielsAcceptes(supabase).catch(() => consignerTache(supabase,"rappels",{erreur:"Rapprochement des courriels indisponible"}));
+  await verifierCourrielsAcceptes(supabase).catch(() => consignerTache(supabase,"rappels",{erreur:"Rapprochement des e-mails indisponible"}));
   await traiterFileFactures(supabase,()=>verifierAvantEffet(supabase,"rappels")).catch(async e=>{
     if(e instanceof ArretSupervision)throw e;
     await consignerTache(supabase,"factures",{erreur:"Traitement automatique à reprendre"});

@@ -26,18 +26,18 @@ export async function enregistrerImmobilisationLmnp(orgId: string, _etat: EtatRe
   if (!autorise) return { erreur: "Accès refusé." };
   const id = texte(f, "id"), personne = texte(f, "personne"), lot = texte(f, "lot"), nature = texte(f, "nature");
   if (![id, personne, lot].every(v => UUID.test(v))) return { erreur: "Formulaire incomplet : rechargez la page." };
-  if (!(NATURES as readonly string[]).includes(nature)) return { erreur: "Choisissez la nature de l'élément." };
+  if (!(NATURES as readonly string[]).includes(nature)) return { erreur: "Choisissez la nature de l’élément." };
   const libelle = texte(f, "libelle");
   if (libelle.length < 2 || libelle.length > 200) return { erreur: "Indiquez une désignation (2 à 200 caractères)." };
   const valeur = lireMontantAvecEspaces(f.get("valeur"));
   if ("erreur" in valeur) return { erreur: erreurDuChamp("Prix de revient", valeur.erreur) };
   const acquis = texte(f, "acquis_le"), service = texte(f, "mise_en_service"), sortie = texte(f, "sortie_le");
-  if (!DATE.test(acquis) || !DATE.test(service)) return { erreur: "Indiquez la date d'acquisition et la date de mise en service." };
+  if (!DATE.test(acquis) || !DATE.test(service)) return { erreur: "Indiquez la date d’acquisition et la date de mise en service." };
   if (sortie && !DATE.test(sortie)) return { erreur: "Date de sortie invalide." };
   let duree: number | null = null;
   if (nature !== "terrain") {
     const lue = lireDecimal(f.get("duree"));
-    if ("erreur" in lue) return { erreur: erreurDuChamp("Durée d'amortissement (années)", lue.erreur) };
+    if ("erreur" in lue) return { erreur: erreurDuChamp("Durée d’amortissement (années)", lue.erreur) };
     duree = lue.valeur;
   }
   const { error } = await supabase.rpc("enregistrer_immobilisation_lmnp", {
@@ -67,7 +67,7 @@ export async function classerDepenseLmnp(orgId: string, ecritureId: string, clas
   const { error } = await supabase.rpc("classer_ecriture_lmnp", { p_ecriture: ecritureId, p_classement: classement });
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath(`/agence/${orgId}/comptabilite/lmnp`);
-  return { succes: classement === "charge" ? "Comptée en charge de l'année." : "Notée comme élément du registre : elle n'est plus comptée en charge." };
+  return { succes: classement === "charge" ? "Comptée en charge de l’année." : "Notée comme élément du registre : elle n’est plus comptée en charge." };
 }
 
 /** Un montant facultatif en euros : vide vaut 0, sinon lu comme les autres montants (au centime, sans exposant). */

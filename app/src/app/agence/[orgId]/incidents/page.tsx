@@ -208,7 +208,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     erreurDevisADecider && "les devis reçus à décider",
     erreurAEvaluer && "les interventions à noter",
     erreurMembres &&
-      (estProprietaire ? "les membres de l'espace" : "les gestionnaires de l'agence"),
+      (estProprietaire ? "les membres de l’espace" : "les gestionnaires de l’agence"),
   ].filter((q): q is string => Boolean(q));
 
   // Ouvrir un dossier conserve la vue courante. Un changement de filtre ne
@@ -259,7 +259,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
         </div>
         <div className={`incidents-entete-actions${sel ? " max-[1100px]:hidden" : ""}`}>
           <Link href={`${base}/artisans`} className="btn-secondaire">
-            <Wrench size={16} aria-hidden="true" /> Carnet d&apos;artisans
+            <Wrench size={16} aria-hidden="true" /> Carnet d’artisans
           </Link>
           <Link href={`${base}/incidents/nouveau`} className="btn-or">
             <Plus size={17} aria-hidden="true" /> Déclarer un incident

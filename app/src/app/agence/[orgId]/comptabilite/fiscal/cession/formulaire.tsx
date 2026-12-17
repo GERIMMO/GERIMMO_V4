@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { lignesCession, lireCessionImmobiliere } from "@/lib/plus-value-immobiliere";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 const classe = "min-h-11 w-full rounded-lg border border-input bg-background px-3";
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const euros = { format: (n: number) => nombreAffiche(n, { style: "currency", currency: "EUR" }) };
 
 function Montant({ nom, libelle, requis = false }: { nom: string; libelle: string; requis?: boolean }) {
   return <label className="grid gap-1 text-sm">{libelle}<input name={nom} className={classe} inputMode="decimal" maxLength={14} required={requis} /></label>;

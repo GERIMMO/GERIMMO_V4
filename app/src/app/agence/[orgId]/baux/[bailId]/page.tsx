@@ -126,7 +126,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       <PageEchecLecture
         titre="Bail"
         quoi={["le bail"]}
-        retour={{ href: `${base}/parc`, libelle: estProprietaire ? "Biens & locations" : "Parc" }}
+        retour={{ href: `${base}/parc`, libelle: estProprietaire ? "Biens et locations" : "Parc" }}
       />
     );
   if (!bail) notFound();
@@ -469,11 +469,11 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
     if (edlEntreeAttendu && !edlEntreeSigne && piecesDuLot === 0 && !bail.chambre_id)
       aFaire.push({
         texte:
-          "Déclarer les pièces du lot — sans elles, l'état des lieux ne distingue pas la cuisine de la chambre",
+          "Déclarer les pièces du lot — sans elles, l’état des lieux ne distingue pas la cuisine de la chambre",
         href: `${base}/parc/${lot?.bien_id}/lots/${bail.lot_id}#pieces`,
       });
     if (edlEntreeAttendu && !edlEntreeSigne)
-      aFaire.push({ texte: "Réaliser et signer l'état des lieux d'entrée (à la remise des clés)", href: "#edl" });
+      aFaire.push({ texte: "Réaliser et signer l’état des lieux d’entrée (à la remise des clés)", href: "#edl" });
     if (mentions.length === 0)
       aFaire.push({
         texte: "Déposer le bail signé (PDF) — il active le bail et loue le lot",
@@ -485,7 +485,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
     if (edlEntreeAttendu && !edlEntreeSigne && piecesDuLot === 0 && !bail.chambre_id)
       aFaire.push({
         texte:
-          "Déclarer les pièces du lot — sans elles, l'état des lieux ne distingue pas la cuisine de la chambre",
+          "Déclarer les pièces du lot — sans elles, l’état des lieux ne distingue pas la cuisine de la chambre",
         href: `${base}/parc/${lot?.bien_id}/lots/${bail.lot_id}#pieces`,
       });
     // Les blocages calculés par la source commune (impayés, EDL d'entrée,
@@ -502,10 +502,10 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         href: "#depot",
       });
     if ((echeancier ?? []).length === 0)
-      aFaire.push({ texte: "Générer l'échéancier des loyers", href: "#loyers" });
+      aFaire.push({ texte: "Générer l’échéancier des loyers", href: "#loyers" });
     if (bail.etat === "preavis" && !edlSortieSigne)
       aFaire.push({
-        texte: `Prévoir l'état des lieux de sortie${bail.date_fin ? ` (départ le ${formaterDate(bail.date_fin)})` : ""}`,
+        texte: `Prévoir l’état des lieux de sortie${bail.date_fin ? ` (départ le ${formaterDate(bail.date_fin)})` : ""}`,
         href: "#edl",
       });
     if ((bail.etat === "preavis" || bail.etat === "termine") && edlSortieSigne && !restitution)
@@ -586,7 +586,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
             <CardTitle className="text-base">Inventaire du mobilier</CardTitle>
             <CardDescription>
               Annexe obligatoire du bail meublé (décret 2015-981), reprise dans
-              l&apos;état des lieux.
+              l’état des lieux.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -659,7 +659,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               // refusera de toute façon — on dit pourquoi et où corriger.
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  Le dépôt reste fermé : ce bail n&apos;a pas encore toutes ses
+                  Le dépôt reste fermé : ce bail n’a pas encore toutes ses
                   mentions obligatoires ({mentions.join(", ").toLowerCase()}).
                 </p>
                 <a href="#corriger" className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -677,7 +677,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   const piecesAdministratives = (<div className="space-y-4">      {/* Documents-0 : la notice d'information (05), annexe obligatoire */}
       <Card id="notice-information">
         <CardHeader>
-          <CardTitle className="text-base">Notice d&apos;information</CardTitle>
+          <CardTitle className="text-base">Notice d’information</CardTitle>
           {/* Seconde reprise du lot D3 (point 5) : hors habitation, la carte de la notice dit « non demandée » ; ce texte
               ne dit donc plus « annexe obligatoire » et ne renvoie plus à une notice à remettre. */}
           {!bienDuLot || estBienHabitation(bienDuLot.type) ? (
@@ -685,12 +685,12 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               Annexe obligatoire au contrat. {MARQUE.nom} en prépare un résumé, rangé dans
               Documents : il ne remplace pas la notice officielle, dont le texte complet
               est à remettre au locataire avec le bail (site officiel de
-              l&apos;administration, service-public.fr).
+              l’administration, service-public.fr).
             </CardDescription>
           ) : (
             <CardDescription data-notice-resume="hors-habitation">
-              Ce bien n&apos;est pas déclaré comme un logement (appartement, maison, immeuble) :{" "}
-              {MARQUE.nom} ne demande ni la notice d&apos;information ni son résumé. Vous pouvez
+              Ce bien n’est pas déclaré comme un logement (appartement, maison, immeuble) :{" "}
+              {MARQUE.nom} ne demande ni la notice d’information ni son résumé. Vous pouvez
               tout de même générer le résumé ; il sera rangé dans Documents.
             </CardDescription>
           )}
@@ -762,7 +762,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         premier(lot?.bien ?? null)?.zone_tendue == null && (
           <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
             Zone tendue non renseignée pour ce logement : elle fixe le préavis du
-            locataire (1 mois en zone tendue, s&apos;il le précise et le justifie dans sa lettre) et le plafond des
+            locataire (1 mois en zone tendue, s’il le précise et le justifie dans sa lettre) et le plafond des
             honoraires. Renseignez-la sur la fiche du bien, ou choisissez la zone
             des honoraires, avant la signature. À défaut, un congé du locataire à
             1 mois sera accepté puis signalé à vérifier.
@@ -776,8 +776,8 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <CardHeader>
             <CardTitle className="text-base">Corriger le brouillon</CardTitle>
             <CardDescription>
-              Type, date d&apos;entrée, montants — tout se reprend tant
-              que le bail n&apos;est pas signé.
+              Type, date d’entrée, montants — tout se reprend tant
+              que le bail n’est pas signé.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -796,9 +796,9 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
                   ))}
                 </ul>
                 <p className="mt-2 text-xs text-destructive-soft-foreground">
-                  Le dépôt du bail signé sera refusé tant qu&apos;elles manquent :
-                  sans loyer ni date d&apos;effet, les appels de loyer, le prorata
-                  d&apos;entrée et les quittances seraient faux.
+                  Le dépôt du bail signé sera refusé tant qu’elles manquent :
+                  sans loyer ni date d’effet, les appels de loyer, le prorata
+                  d’entrée et les quittances seraient faux.
                 </p>
               </div>
             )}
@@ -858,7 +858,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       {bail.type === "colocation" && !bail.chambre_id && bail.etat !== "termine" && bail.etat !== "brouillon" && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Colocataires & garants</CardTitle>
+            <CardTitle className="text-base">Colocataires et garants</CardTitle>
             <CardDescription>
               Bail unique solidaire : ajoutez les colocataires (quote-part) et les
               garants (nominatifs).
@@ -892,7 +892,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <CardHeader>
             <CardTitle className="text-base">Garants</CardTitle>
             <CardDescription>
-              Rattachez le ou les garants du bail — l&apos;acte de cautionnement
+              Rattachez le ou les garants du bail — l’acte de cautionnement
               se génère dans la carte « Cautionnement ».
             </CardDescription>
           </CardHeader>
@@ -952,7 +952,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               />
             ) : (
               <p className="text-sm text-muted-foreground">
-                Renseignez d&apos;abord le locataire principal (carte « Corriger le
+                Renseignez d’abord le locataire principal (carte « Corriger le
                 brouillon ») : le contrat se génère ensuite.
               </p>
             )}
@@ -982,11 +982,11 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
             ) : (
               <div className="border-l-[3px] border-l-destructive bg-destructive-soft p-3">
                 <p className="text-sm font-medium text-destructive-soft-foreground">
-                  Aucun état des lieux d&apos;entrée
+                  Aucun état des lieux d’entrée
                 </p>
                 <p className="mt-0.5 text-sm text-destructive-soft-foreground">
                   Le bail est {ETATS_BAIL[bail.etat]?.toLowerCase() ?? "dans un état à vérifier"} : sans
-                  état des lieux d&apos;entrée signé, la comparaison à la sortie sera
+                  état des lieux d’entrée signé, la comparaison à la sortie sera
                   plus délicate. Documentez l’état du logement avec les parties
                   et conservez les justificatifs.
                 </p>
@@ -1021,7 +1021,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
 
       {/* Loyers & quittances */}
       {loyersActif && (
-        <RubriqueDossier id="loyers" titre="Loyers & paiements" resume="Consulter les échéances, encaisser et retrouver les quittances">
+        <RubriqueDossier id="loyers" titre="Loyers et paiements" resume="Consulter les échéances, encaisser et retrouver les quittances">
           <div>
             <FormulaireLoyers
               orgId={orgId}
@@ -1120,7 +1120,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
                 {/* Audit Codex du 02/12/2026 (LA-01) : « À réception de sa lettre recommandée » ne citait qu'un des
                     trois modes de l'article 15 I ; le formulaire ci-dessous les accepte déjà tous. */}
                 <span className="block text-muted-foreground">
-                  Cette annonce n&apos;est pas le congé. À réception du congé (lettre recommandée avec avis de
+                  Cette annonce n’est pas le congé. À réception du congé (lettre recommandée avec avis de
                   réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement),
                   enregistrez-le ci-dessous avec sa date de réception, de signification ou de remise — le locataire
                   verra sa fin de bail confirmée.
@@ -1182,7 +1182,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <CardHeader>
             <CardTitle className="text-base">Comparatif entrée / sortie</CardTitle>
             <CardDescription>
-              Les écarts d&apos;état entre l&apos;entrée et la sortie sont mis en évidence.{" "}
+              Les écarts d’état entre l’entrée et la sortie sont mis en évidence.{" "}
               {REGLE_ECART_EDL}
             </CardDescription>
           </CardHeader>
@@ -1232,7 +1232,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           <CardHeader>
             <CardTitle className="text-base">Restitution du dépôt de garantie</CardTitle>
             <CardDescription>
-              Après la remise des clés : loyers et charges restant dus d&apos;abord, retenues avec
+              Après la remise des clés : loyers et charges restant dus d’abord, retenues avec
               décote de vétusté justifiées, solde de tout compte dans le délai légal.
             </CardDescription>
           </CardHeader>
@@ -1281,7 +1281,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
   const personneProposee = lirePersonneProposee(await props.searchParams);
   return (
     <main className={`${styles.page} dossier-bail mx-auto w-full max-w-6xl space-y-[1.125rem] p-4 sm:p-7 ${estProprietaire ? "texte-lisible" : ""}`}>
-      <Link href={lot ? `${base}/parc/${lot.bien_id}/lots/${lot.id}` : `${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {lot?.nom ?? (estProprietaire ? "Biens & locations" : "Parc")}</Link>
+      <Link href={lot ? `${base}/parc/${lot.bien_id}/lots/${lot.id}` : `${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {lot?.nom ?? (estProprietaire ? "Biens et locations" : "Parc")}</Link>
       <header className={`${styles.entete}${assistantBailAffiche ? ` ${styles.enteteBrouillon}` : ""}`}>
         <span className={styles.icone}><FileText size={26} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">

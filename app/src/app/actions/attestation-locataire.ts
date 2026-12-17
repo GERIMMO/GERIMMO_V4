@@ -31,7 +31,7 @@ export async function deposerMonAttestation(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { erreur: "Vous n'êtes pas connecté." };
+  if (!user) return { erreur: "Vous n’êtes pas connecté." };
 
   // Défense en profondeur : adhésion locataire active dans cette agence,
   // vérifiée avant de construire le chemin Storage (les policies base la
@@ -60,12 +60,12 @@ export async function deposerMonAttestation(
     return { erreur: `Fichier trop volumineux (${limiteFichierDepose(fichier) / 1024 / 1024} Mo maximum).`, valeurs };
   }
   if (!expire) {
-    return { erreur: "Indiquez la date d'expiration figurant sur l'attestation.", valeurs };
+    return { erreur: "Indiquez la date d’expiration figurant sur l’attestation.", valeurs };
   }
   // Le jour de Paris : Vercel tourne en UTC, dont le jour est la veille entre minuit et 2 h à Paris (VFL-06).
   if (expire < aujourdhuiParis()) {
     return {
-      erreur: "Cette attestation est déjà expirée — déposez l'attestation en cours de validité.",
+      erreur: "Cette attestation est déjà expirée — déposez l’attestation en cours de validité.",
       valeurs,
     };
   }
@@ -80,7 +80,7 @@ export async function deposerMonAttestation(
   if (mime === "application/pdf" && !pdfComplet(octets)) {
     return {
       erreur:
-        "Ce PDF est incomplet : il a probablement été coupé pendant l'envoi. Renvoyez-le, un document tronqué ne s'ouvrira pas.",
+        "Ce PDF est incomplet : il a probablement été coupé pendant l’envoi. Renvoyez-le, un document tronqué ne s’ouvrira pas.",
       valeurs,
     };
   }

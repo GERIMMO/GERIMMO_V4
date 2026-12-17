@@ -36,10 +36,10 @@ export default function ErreurGlobale({
         <main style={{ maxWidth: 560, margin: "0 auto" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- secours sans le layout ni le service d’optimisation */}
           <img src={CHARTE_GERIMMO.logo} alt={`${MARQUE.nom} — L’immobilier en confiance`} width={120} height={95} style={{ display: "block", marginBottom: 24 }} />
-          <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, margin: "0 0 12px" }}>{MARQUE.nom} n&apos;a pas pu s&apos;ouvrir</h1>
+          <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, margin: "0 0 12px" }}>{MARQUE.nom} n’a pas pu s’ouvrir</h1>
           <p style={{ margin: "0 0 20px", lineHeight: 1.5 }}>
             Réessayez dans un instant. Si le problème persiste, contactez
-            l&apos;assistance.
+            l’assistance.
           </p>
           <button
             type="button"

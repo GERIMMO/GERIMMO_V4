@@ -108,7 +108,7 @@ export function FormulaireCle({
       {tantiemesManquants && <p role="status" className="text-sm">Renseignez les tantièmes de chaque lot pour utiliser cette méthode.</p>}
       {mode === "surface" && !surfacesConnues && !modifier && (
         <p className="text-sm text-warning-soft-foreground">
-          Certains lots n&apos;ont pas de surface : la répartition par surface est
+          Certains lots n’ont pas de surface : la répartition par surface est
           incomplète. Renseignez les surfaces, ou ajustez la clé à la main.
         </p>
       )}

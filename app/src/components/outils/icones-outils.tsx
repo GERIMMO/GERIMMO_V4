@@ -78,12 +78,12 @@ const PRESENTATION: Record<string, Presentation> = {
   "/outils/simulateur-lmnp": {
     icone: "meuble",
     court: "Simulateur LMNP",
-    accroche: "Micro-BIC ou régime réel : l'impôt de l'année, côte à côte.",
+    accroche: "Micro-BIC ou régime réel : l’impôt de l’année, côte à côte.",
   },
   "/outils/rentabilite-locative": {
     icone: "rentabilite",
     court: "Rentabilité locative",
-    accroche: "Rentabilité brute, nette de charges et cash-flow mensuel.",
+    accroche: "Rentabilité brute, nette de charges et trésorerie mensuelle.",
   },
 };
 
@@ -132,7 +132,7 @@ export function TuileIcone({ nom, taille = "md" }: { nom: CleIcone; taille?: "sm
 /** Les pastilles « Gratuit · Sans compte ». */
 export function PucesGratuit({ claires = false }: { claires?: boolean }) {
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Conditions d'accès">
+    <ul className="flex flex-wrap gap-1.5" aria-label="Conditions d’accès">
       {["Gratuit", "Sans compte"].map((p) => (
         <li key={p} className={claires ? "outil-puce outil-puce-claire" : "outil-puce"}>
           {p}

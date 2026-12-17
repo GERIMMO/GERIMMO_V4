@@ -79,9 +79,9 @@ export default async function LayoutAgence({
   const envoisOuverts = estProprietaire ? null : await lireEnvoisProposes(supabase);
   const bandeauEnvoisSuspendus = !envoisOuverts ? null
     : envoisOuverts.avis_echeance && envoisOuverts.relance_loyer ? null
-    : envoisOuverts.avis_echeance ? "Vos relances de loyer se préparent en PDF. Les relances locatives par courriel restent suspendues."
-    : envoisOuverts.relance_loyer ? "Vos relances de loyer se préparent en PDF. Les avis d’échéance par courriel restent suspendus."
-    : "Vos relances de loyer se préparent en PDF. Les relances locatives et les avis d’échéance par courriel restent suspendus.";
+    : envoisOuverts.avis_echeance ? "Vos relances de loyer se préparent en PDF. Les relances locatives par e-mail restent suspendues."
+    : envoisOuverts.relance_loyer ? "Vos relances de loyer se préparent en PDF. Les avis d’échéance par e-mail restent suspendus."
+    : "Vos relances de loyer se préparent en PDF. Les relances locatives et les avis d’échéance par e-mail restent suspendus.";
 
   // « Mon portefeuille » (RM-18.1.3) d'abord : la pastille Incidents et le
   // plan du jour se lisent à travers lui — null : je vois tout.
@@ -222,7 +222,7 @@ export default async function LayoutAgence({
   // grille (quantité nulle).
   const rienARegler =
     essaiEchu && etatAbonnement && etatAbonnement.ecriture_ouverte && etatAbonnement.unites_facturees === 0
-      ? "Rien à régler pour l'instant"
+      ? "Rien à régler pour l’instant"
       : null;
   const essai =
     !traverseeLectureSeule && estResponsable && organisation.status === "essai" && organisation.essai_fin
@@ -237,7 +237,7 @@ export default async function LayoutAgence({
       : null;
 
   const liensCompte = traverseeLectureSeule ? [
-    { href: "/admin/brief", libelle: "Revenir au superadmin" },
+    { href: "/admin/brief", libelle: "Revenir à la supervision" },
     { href: `/admin/organisations/${orgId}`, libelle: "Fiche du client" },
     { href: "/compte", libelle: "Sécurité de mon compte" },
   ] : estProprietaire
@@ -248,7 +248,7 @@ export default async function LayoutAgence({
         { href: "/espaces", libelle: "Mes espaces" },
       ]
     : [
-        { href: `${base}/profil`, libelle: "Profil de l'agence" },
+        { href: `${base}/profil`, libelle: "Profil de l’agence" },
         { href: "/compte", libelle: "Sécurité du compte" },
         { href: "/espaces", libelle: "Mes espaces" },
       ];
@@ -298,7 +298,7 @@ export default async function LayoutAgence({
             }
             titre={traverseeLectureSeule ? "Superadmin · consultation" : estProprietaire ? "Espace propriétaire" : organisation.name}
             sousTitre={
-              traverseeLectureSeule ? undefined : estProprietaire ? undefined : role === "admin_agence" ? "Admin d'agence" : "Agent"
+              traverseeLectureSeule ? undefined : estProprietaire ? undefined : role === "admin_agence" ? "Admin d’agence" : "Agent"
             }
             liens={liensCompte}
             compteId={user.id}
@@ -312,15 +312,15 @@ export default async function LayoutAgence({
             qui s'adresser. Le responsable, lui, a le lien. */}
         {traverseeLectureSeule && (
           <p role="status" className="flex flex-wrap items-center gap-x-3 border-b border-[var(--trait)] bg-[var(--filet-leger)] px-4 py-2 text-sm">
-            <span><strong>Consultation superadmin · lecture seule</strong> · {organisation.name}</span>{" "}
-            <Link href="/admin/brief" className="font-semibold underline">Revenir au superadmin</Link>
+            <span><strong>Consultation en supervision · lecture seule</strong> · {organisation.name}</span>{" "}
+            <Link href="/admin/brief" className="font-semibold underline">Revenir à la supervision</Link>
             <Link href={`/admin/organisations/${orgId}/support`} className="font-semibold underline">Ouvrir le support</Link>
           </p>
         )}
         {ecritureFermee && !traverseeLectureSeule && (
           <p className="border-b border-[var(--trait)] bg-[var(--warning-soft)] px-4 py-1.5 text-center text-xs text-[var(--warning-soft-foreground)]">
             {organisation.status === "essai"
-              ? "Période d'essai terminée — lecture seule"
+              ? "Période d’essai terminée — lecture seule"
               : "Abonnement inactif ou impayé — lecture seule"}{" "}
             —{" "}
             {estResponsable ? (

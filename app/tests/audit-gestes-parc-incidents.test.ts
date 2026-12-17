@@ -241,10 +241,10 @@ describe.skipIf(!urlBase)("gestes des incidents et des alertes joués pour de vr
     it("refuse une alerte sans titre, sans destinataire, de criticité inconnue ; l'agent ne confie pas à toute l'agence", async () => {
       oublierAppels();
       expect((await creerAlerte(agence.org, {}, formulaire({ titre: " ", assignee: agent }))).erreur).toBe("Le titre est obligatoire.");
-      expect((await creerAlerte(agence.org, {}, formulaire({ titre: "Sans destinataire" }))).erreur).toBe("Choisir à qui l'alerte est assignée.");
+      expect((await creerAlerte(agence.org, {}, formulaire({ titre: "Sans destinataire" }))).erreur).toBe("Choisir à qui l’alerte est assignée.");
       expect((await creerAlerte(agence.org, {}, formulaire({ titre: "Criticité", criticite: "apocalyptique", assignee: agent }))).erreur).toBe("Criticité invalide.");
       seConnecter(agent);
-      expect((await creerAlerte(agence.org, {}, formulaire({ titre: "Pour tous", assignee: "tous" }))).erreur).toBe("Seul le responsable de l'agence peut assigner à tout le monde.");
+      expect((await creerAlerte(agence.org, {}, formulaire({ titre: "Pour tous", assignee: "tous" }))).erreur).toBe("Seul le responsable de l’agence peut assigner à tout le monde.");
       expect(banc.appels.filter((a) => a === "insert:alerts")).toEqual([]);
       for (const compte of [gerant, null]) {
         seConnecter(compte);
@@ -274,12 +274,12 @@ describe.skipIf(!urlBase)("gestes des incidents et des alertes joués pour de vr
       const normale = await poser({ assignee: agent, tous: false });
       const informative = await poser({ criticite: "informative" });
       const chezVoisin = await poser({}, voisin.org);
-      expect((await escaladerAlerte(agence.org, normale, {}, formulaire({ message: "Sans destinataire" }))).erreur).toBe("Choisir à qui confier l'alerte.");
+      expect((await escaladerAlerte(agence.org, normale, {}, formulaire({ message: "Sans destinataire" }))).erreur).toBe("Choisir à qui confier l’alerte.");
       expect((await escaladerAlerte(agence.org, normale, {}, formulaire({ vers: collegue, message: " " }))).erreur).toBe("Le message au destinataire est obligatoire.");
       expect((await escaladerAlerte(agence.org, informative, {}, formulaire({ vers: collegue, message: "Pour info" }))).erreur).toBe("Cette alerte ne peut pas être confiée.");
       expect((await escaladerAlerte(agence.org, chezVoisin, {}, formulaire({ vers: collegue, message: "Intrusion" }))).erreur).toBe("Cette alerte ne peut pas être confiée.");
       seConnecter(agent);
-      expect((await escaladerAlerte(agence.org, normale, {}, formulaire({ vers: "tous", message: "Pour tous" }))).erreur).toBe("Seul le responsable de l'agence peut assigner à tout le monde.");
+      expect((await escaladerAlerte(agence.org, normale, {}, formulaire({ vers: "tous", message: "Pour tous" }))).erreur).toBe("Seul le responsable de l’agence peut assigner à tout le monde.");
       // L'alerte confiée à un autre agent n'est pas visible du collègue (politique de la base) : il ne peut ni la prendre ni la clore.
       seConnecter(collegue);
       expect((await escaladerAlerte(agence.org, normale, {}, formulaire({ vers: collegue, message: "Je la prends" }))).erreur).toBe("Cette alerte ne peut pas être confiée.");
@@ -296,7 +296,7 @@ describe.skipIf(!urlBase)("gestes des incidents et des alertes joués pour de vr
       expect((await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "  " }))).erreur).toBe("Dire ce qui a été fait est obligatoire.");
       expect(await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "  Syndic rappelé, intervention le 12.  " }))).toEqual({ succes: "Alerte traitée." });
       expect((await alertes())[0]).toMatchObject({ statut: "fermee", closed_by: agent, closed_action: "Syndic rappelé, intervention le 12." });
-      expect((await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "Second clic" }))).erreur).toBe("Cette alerte n'est plus ouverte.");
+      expect((await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "Second clic" }))).erreur).toBe("Cette alerte n’est plus ouverte.");
       expect((await alertes())[0]).toMatchObject({ closed_action: "Syndic rappelé, intervention le 12." });
     });
 
@@ -304,9 +304,9 @@ describe.skipIf(!urlBase)("gestes des incidents et des alertes joués pour de vr
       const alerte = await poser({ assignee: agent, tous: false });
       const chezVoisin = await poser({}, voisin.org);
       seConnecter(collegue);
-      expect((await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "Je la ferme" }))).erreur).toBe("Cette alerte n'est plus ouverte.");
+      expect((await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "Je la ferme" }))).erreur).toBe("Cette alerte n’est plus ouverte.");
       seConnecter(agence.gerant);
-      expect((await fermerAlerte(agence.org, chezVoisin, {}, formulaire({ action_effectuee: "Intrusion" }))).erreur).toBe("Cette alerte n'est plus ouverte.");
+      expect((await fermerAlerte(agence.org, chezVoisin, {}, formulaire({ action_effectuee: "Intrusion" }))).erreur).toBe("Cette alerte n’est plus ouverte.");
       for (const compte of [gerant, voisin.gerant, null]) {
         seConnecter(compte);
         expect(await fermerAlerte(agence.org, alerte, {}, formulaire({ action_effectuee: "Intrusion" }))).toEqual(REFUS);

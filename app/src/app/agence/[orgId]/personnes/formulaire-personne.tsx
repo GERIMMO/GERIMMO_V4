@@ -220,7 +220,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
         <fieldset data-etape-personne="2" hidden={etape!==2} disabled={enCours || Boolean(etat.personneCreee)} className="min-w-0 space-y-5">
           <legend className="sr-only">Coordonnées</legend>
           <div className={styles.grille}>
-            {champ("email","Adresse email",{type:"email",max:200,autoComplete:"email",aide:"Une adresse email correspond à une seule fiche dans votre espace."})}
+            {champ("email","Adresse e-mail",{type:"email",max:200,autoComplete:"email",aide:"Une adresse e-mail correspond à une seule fiche dans votre espace."})}
             {champ("telephone","Téléphone",{type:"tel",max:40,autoComplete:"tel",facultatif:true})}
             <div className={styles.large}><ChampAdresse id="p-address_line1" name="address_line1" required libelle="Adresse *" valeur={valeurs.address_line1} onChange={adresse => setValeurs(v => ({...v,address_line1:adresse}))} onChoix={adresse => setValeurs(v => ({...v,address_line1:adresse.name,postal_code:adresse.postcode,city:adresse.city}))} /></div>
             {champ("postal_code","Code postal",{max:12,autoComplete:"postal-code"})}
@@ -242,7 +242,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
               {!personneMorale && <div><dt>Naissance</dt><dd>{naissanceFacultative && !valeurs.date_naissance && !valeurs.commune_naissance.trim() ? "Non renseignée (facultatif)" : <>{valeurs.date_naissance ? formaterDate(valeurs.date_naissance) : "À compléter"} · {valeurs.commune_naissance}</>}</dd></div>}
             </dl></section>
             <section><header><h3>Coordonnées</h3><button type="button" onClick={()=>changer(2)}><Pencil size={13} aria-hidden="true" />Modifier</button></header><dl>
-              <div><dt>Email</dt><dd>{valeurs.email}</dd></div><div><dt>Téléphone</dt><dd>{valeurs.telephone || "Non renseigné · Facultatif"}</dd></div><div><dt>Adresse</dt><dd>{valeurs.address_line1}<br />{valeurs.postal_code} {valeurs.city}</dd></div>
+              <div><dt>E-mail</dt><dd>{valeurs.email}</dd></div><div><dt>Téléphone</dt><dd>{valeurs.telephone || "Non renseigné · Facultatif"}</dd></div><div><dt>Adresse</dt><dd>{valeurs.address_line1}<br />{valeurs.postal_code} {valeurs.city}</dd></div>
               {estProprio && <div><dt>Lot à rattacher</dt><dd>{lotResume}</dd></div>}
             </dl></section>
           </div>

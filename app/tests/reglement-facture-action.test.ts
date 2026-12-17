@@ -72,7 +72,7 @@ describe("declarerReglementFacture", () => {
     expect(retour.erreur).toBeUndefined();
     expect(retour.dejaEnregistre).toBe(true);
     expect(retour.succes).toContain("déjà enregistré");
-    expect(retour.succes).toContain("n'a pas été enregistré une seconde fois");
+    expect(retour.succes).toContain("n’a pas été enregistré une seconde fois");
     expect(m.notifierEnCoulisses).not.toHaveBeenCalled();
     expect(m.revalider).toHaveBeenCalled();
   });
@@ -86,7 +86,7 @@ describe("declarerReglementFacture", () => {
     expect(m.notifierEnCoulisses).not.toHaveBeenCalled();
   });
 
-  it("refus de la base (dépassement du reste) : message repris, saisie rendue au formulaire, personne n'est prévenu", async () => {
+  it("refus de la base (dépassement du reste) : message repris, saisie rendue au formulaire, personne n’est prévenu", async () => {
     m.rpc.mockResolvedValue({ data: null, error: { code: "P0001", message: "Le montant dépasse le reste à régler (100,00 €) : le total des règlements ne peut pas dépasser le montant de la facture." } });
     const retour = await declarerReglementFacture("org", "facture-1", {}, saisie({ montant: "139,68", moyen: "cheque", reference: "CHQ 7" }));
     expect(retour.erreur).toContain("Le montant dépasse le reste à régler (100,00 €)");

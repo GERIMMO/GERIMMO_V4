@@ -52,13 +52,13 @@ describe("formulaire de révision rendu — aperçu (constat 6)", () => {
   it("demande du jour : la révision prévue le 15/10/2026 s'appliquerait au terme de décembre 2026, date limite le 14/10/2027", () => {
     const html = rendre({ echeancier: [terme("2026-10-01"), terme("2026-11-01")] });
     const texte = texteDe(html);
-    expect(texte).toContain("Demandée aujourd'hui, la révision prévue le 15/10/2026 s'appliquerait à partir du terme de décembre 2026 .");
+    expect(texte).toContain("Demandée aujourd’hui, la révision prévue le 15/10/2026 s’appliquerait à partir du terme de décembre 2026 .");
     expect(texte).toContain("Date limite pour la demander : 14/10/2027 .");
   });
 
   it("terme de décembre déjà appelé : l'aperçu annonce janvier, comme la base", () => {
     const texte = texteDe(rendre({ echeancier: [terme("2026-11-01"), terme("2026-12-01")] }));
-    expect(texte).toContain("s'appliquerait à partir du terme de janvier 2027 .");
+    expect(texte).toContain("s’appliquerait à partir du terme de janvier 2027 .");
   });
 });
 
@@ -78,7 +78,7 @@ describe("formulaire de révision rendu — indice de l'année précédente (con
     const html = rendre({ revisions: [premiereAnnee], valeurs: { irl_nouveau: "106", irl_trimestre_numero: "2", irl_trimestre_annee: "2027", date_demande: "2026-11-24", irl_precedent: "103" } });
     expect(html).not.toContain("data-irl-precedent");
     expect(html).toContain("data-indice-attendu");
-    expect(texteDe(html).replace(/\s/g, "")).toContain("Pour la révision prévue le 15/10/2026, l'indice attendu est celui du T2 2026 : le trimestre de l'indice du bail, une année de plus par année de bail écoulée. Un indice d'une autre année est refusé.".replace(/\s/g, ""));
+    expect(texteDe(html).replace(/\s/g, "")).toContain("Pour la révision prévue le 15/10/2026, l’indice attendu est celui du T2 2026 : le trimestre de l’indice du bail, une année de plus par année de bail écoulée. Un indice d’une autre année est refusé.".replace(/\s/g, ""));
   });
 
   it("bail repris en cours sans indice d'origine (début 15/10/2020, indice du bail T2 2023) : année 2026 saisie, deux ans après — le champ « IRL du T2 2025 » et l'explication", () => {
@@ -87,7 +87,7 @@ describe("formulaire de révision rendu — indice de l'année précédente (con
     // Le rendu sépare les valeurs calculées du texte par des commentaires : on les retire avant de comparer.
     expect(html.replace(/<!-- -->/g, "")).toMatch(/<label[^>]*for="irl-precedent"[^>]*>IRL du T2 2025<\/label>/);
     expect(html).toMatch(/name="irl_precedent"[^>]*value="103"/);
-    expect(texteDe(html).replace(/\s/g, "")).toContain("Aucune révision n'est enregistrée pour l'année de bail précédente, ou l'indice de référence de ce bail est plus ancien. Une révision qui n'a pas été faite n'est pas rattrapée : le loyer se révise sur un an, avec l'indice du même trimestre de l'année précédente (2025), à saisir ci-dessus. Le calcul devient : loyer actuel × IRL 2026 / IRL 2025.".replace(/\s/g, ""));
+    expect(texteDe(html).replace(/\s/g, "")).toContain("Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce bail est plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec l’indice du même trimestre de l’année précédente (2025), à saisir ci-dessus. Le calcul devient : loyer actuel × IRL 2026 / IRL 2025.".replace(/\s/g, ""));
     // Pour ce bail, la base accepte plusieurs années : aucun indice « attendu » n'est affirmé.
     expect(html).not.toContain("data-indice-attendu");
   });
@@ -115,7 +115,7 @@ describe("formulaire de révision rendu — indice de l'année précédente (con
       irl_trimestre: "T2 2026", ancien_loyer: 700, nouveau_loyer: 720.39, irl_reference: 103, irl_nouveau: 106, irl_reference_trimestre: "T2 2025" };
     const texte = texteDe(rendre({ revisions: [revision] }));
     // Seconde reprise : la ligne dit ce qui a servi au calcul, sans affirmer qu'une révision « n'a pas été faite ».
-    expect(texte).toContain("calcul sur un an, avec l'indice du T2 2025 (même trimestre, année précédente)");
+    expect(texte).toContain("calcul sur un an, avec l’indice du T2 2025 (même trimestre, année précédente)");
     expect(texte).toContain("loyer révisé appliqué à partir du terme de décembre 2026");
     // Un an plus tard (24/11/2027), la deuxième année de bail est révisée (référence T2 2026) : cas normal, pas de champ,
     // quelle que soit l'année saisie. Troisième reprise : pour ce bail (indice d'origine), une saisie de 2028 n'affiche
@@ -123,7 +123,7 @@ describe("formulaire de révision rendu — indice de l'année précédente (con
     for (const annee of ["2027", "2028"]) {
       const html = rendre({ revisions: [revision], aujourdhui: "2027-11-24", valeurs: { irl_trimestre_annee: annee } });
       expect(html, annee).not.toContain("data-irl-precedent");
-      expect(texteDe(html), annee).toContain("l'indice attendu est celui du T2 2027");
+      expect(texteDe(html), annee).toContain("l’indice attendu est celui du T2 2027");
     }
     // La révision de la date en cours est enregistrée : le loyer porte déjà son indice, rien n'est annoncé.
     expect(rendre({ revisions: [revision] })).not.toContain("data-indice-attendu");
@@ -139,8 +139,8 @@ describe("formulaire de révision rendu — seconde reprise : l'année non faite
     expect(html).toContain("data-irl-precedent");
     expect(html.replace(/<!-- -->/g, "")).toMatch(/<label[^>]*for="irl-precedent"[^>]*>IRL du T2 2025<\/label>/);
     const texte = texteDe(html).replace(/\s/g, "");
-    expect(texte).toContain("Aucune révision n'est enregistrée pour l'année de bail précédente, ou l'indice de référence de ce bail est plus ancien. Une révision qui n'a pas été faite n'est pas rattrapée : le loyer se révise sur un an, avec l'indice du même trimestre de l'année précédente (2025), à saisir ci-dessus. Le calcul devient : loyer actuel × IRL 2026 / IRL 2025.".replace(/\s/g, ""));
-    expect(texte).toContain("Pour la révision prévue le 15/10/2026, l'indice attendu est celui du T2 2026".replace(/\s/g, ""));
+    expect(texte).toContain("Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce bail est plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec l’indice du même trimestre de l’année précédente (2025), à saisir ci-dessus. Le calcul devient : loyer actuel × IRL 2026 / IRL 2025.".replace(/\s/g, ""));
+    expect(texte).toContain("Pour la révision prévue le 15/10/2026, l’indice attendu est celui du T2 2026".replace(/\s/g, ""));
     expect(texte).not.toContain("NaN");
   });
 

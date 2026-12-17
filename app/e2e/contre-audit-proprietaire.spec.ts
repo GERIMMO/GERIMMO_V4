@@ -51,7 +51,7 @@ for (const largeur of [390, 768, 1440]) {
     }
     await page.getByRole("tab", { name: "Documents", exact: true }).click();
     // Un logement vacant n'affiche plus de carte occupants vide.
-    await expect(page.getByRole('heading', { name: 'Locataires & garants', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Locataires et garants', exact: true })).toHaveCount(0);
     await page.getByRole("tab", { name: "Documents", exact: true }).click();
   const documents = page.locator("#documents-lot");
     await expect(documents).toBeVisible();
@@ -67,7 +67,7 @@ for (const largeur of [390, 768, 1440]) {
     expect(await debordementHorizontal(page)).toBe(0);
     expect((await new AxeBuilder({ page }).include(".dossier-location").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
     await page.screenshot({ path: info.outputPath(`fiche-lot-${largeur}.png`), fullPage: true });
-    await page.getByRole("link", { name: "← Biens & locations", exact: true }).click();
+    await page.getByRole("link", { name: "← Biens et locations", exact: true }).click();
     await expect(page).toHaveURL(`${base}/parc`);
     await expect(await lienLotProprietaire(page)).toBeVisible();
   });
@@ -153,7 +153,7 @@ for (const largeur of [390, 1440]) test(`incident : décider puis consulter l’
     await page.getByLabel("Logement concerné").selectOption({index: 1});
     await page.getByLabel("Catégorie *", {exact:true}).selectOption("plomberie_canalisation");
     await page.getByLabel("Description *", {exact:true}).fill("Essai fictif — une fuite est visible sous l’évier.");
-    await page.getByRole("button", {name:"Déclarer l'incident"}).click();
+    await page.getByRole("button", {name:"Déclarer l’incident"}).click();
     await expect(page).not.toHaveURL(/incidents\/nouveau/);
     await page.goto(`${base}/incidents`);
   }

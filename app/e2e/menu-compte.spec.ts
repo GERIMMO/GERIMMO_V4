@@ -25,8 +25,8 @@ const PERSONAS = [
   // « Sécurité du compte » (19/09) : le seul chemin vers son mot de passe et
   // son second facteur. Il manquait à tous les espaces — le locataire et
   // l'artisan n'en avaient AUCUN.
-  { nom: "agent", etat: "agent.json", espace: "agence" as const, attendus: ["Profil de l'agence", "Sécurité du compte", "Mes espaces"] },
-  { nom: "admin", etat: "admin.json", espace: "agence" as const, attendus: ["Profil de l'agence", "Sécurité du compte", "Mes espaces"] },
+  { nom: "agent", etat: "agent.json", espace: "agence" as const, attendus: ["Profil de l’agence", "Sécurité du compte", "Mes espaces"] },
+  { nom: "admin", etat: "admin.json", espace: "agence" as const, attendus: ["Profil de l’agence", "Sécurité du compte", "Mes espaces"] },
   { nom: "propriétaire", etat: "proprietaire.json", espace: "espace" as const, attendus: ["Paramètres", "Abonnement et factures", "Sécurité du compte", "Mes espaces"] },
   { nom: "locataire", etat: "locataire.json", espace: "locataire" as const, attendus: ["Sécurité du compte", "Mes données personnelles", "Mes espaces"] },
 ];
@@ -121,7 +121,7 @@ for (const p of PERSONAS) {
       await context.setOffline(true);
       await sortir.click();
       await expect(page.getByRole("alert").filter({ hasText: "Déconnexion impossible hors ligne ; votre saisie est conservée" })).toBeVisible();
-      await expect(page.getByText("Cette page n'a pas pu s'afficher")).toHaveCount(0);
+      await expect(page.getByText("Cette page n’a pas pu s’afficher")).toHaveCount(0);
       expect(page.url()).toBe(adresse);
 
       // La session est intacte : une fois la connexion revenue, l'espace s'ouvre encore.

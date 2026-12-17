@@ -21,7 +21,7 @@ import { evaluerQualificationDiagnostic, type QualificationDiagnostic } from "@/
 // « 2 manquants » sur le bien et « 3 manquants » sur son lot cessent de se
 // contredire en apparence.
 export const LIBELLES_NIVEAU_DIAGNOSTIC: Record<NiveauDiagnostic, string> = {
-  bien: "à l'immeuble",
+  bien: "à l’immeuble",
   lot: "au lot",
 };
 

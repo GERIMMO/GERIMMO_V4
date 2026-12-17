@@ -140,7 +140,7 @@ test("Q49 : une retenue sans justificatif bloque le décompte et dit où le join
     await expect(carte).toBeVisible({ timeout: 60_000 });
 
     // ── 1. L'écran dit la règle avant le geste.
-    await expect(carte.locator("[data-retenues-sans-justificatif]")).toHaveText(/Chaque retenue demande un justificatif : un devis suffit, comme une facture, un état des lieux ou des photos\. Tant qu'une retenue n'a pas le sien, ni le décompte de restitution ni le décompte des retenues ne peuvent être générés\./);
+    await expect(carte.locator("[data-retenues-sans-justificatif]")).toHaveText(/Chaque retenue demande un justificatif : un devis suffit, comme une facture, un état des lieux ou des photos\. Tant qu’une retenue n’a pas le sien, ni le décompte de restitution ni le décompte des retenues ne peuvent être générés\./);
 
     // ── 2. Le décompte est bloqué : une ligne « À renseigner » nomme la retenue et mène à la restitution du dépôt.
     await carte.getByRole("button", { name: "Générer le décompte PDF" }).click();

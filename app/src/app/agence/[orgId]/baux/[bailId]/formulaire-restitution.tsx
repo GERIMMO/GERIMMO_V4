@@ -246,14 +246,14 @@ export function FormulaireRestitution({
           <p>
             Le bail prévoit <span className="font-medium">{eur(depotManquant.prevu)}</span> de dépôt de garantie ;{" "}
             {depotManquant.enregistre === 0
-              ? "aucun versement n'est enregistré"
+              ? "aucun versement n’est enregistré"
               : <><span className="font-medium">{eur(depotManquant.enregistre)}</span> seulement sont enregistrés</>}.
             Le décompte part de ce montant.
           </p>
           <p>
             {encaissementDepotPossible
-              ? <>Si le locataire l&apos;a versé, enregistrez-le dans <a href="#depot" className="underline">Dépôt de garantie</a>, puis actualisez les montants avant de finaliser.</>
-              : <>Le bail est terminé : {MARQUE.nom} ne permet plus d&apos;enregistrer ce versement. S&apos;il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
+              ? <>Si le locataire l’a versé, enregistrez-le dans <a href="#depot" className="underline">Dépôt de garantie</a>, puis actualisez les montants avant de finaliser.</>
+              : <>Le bail est terminé : {MARQUE.nom} ne permet plus d’enregistrer ce versement. S’il a été versé, ne finalisez pas et écrivez-nous depuis <LienAssistance nomVisible className="underline">Aide et retours</LienAssistance>.</>}
           </p>
         </div>
       )}
@@ -261,7 +261,7 @@ export function FormulaireRestitution({
       {ecartMontants && montantsReels && !finalise && (
         <div className="space-y-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           <p>
-            Les comptes ont bougé depuis cet arrêté : aujourd&apos;hui{" "}
+            Les comptes ont bougé depuis cet arrêté : aujourd’hui{" "}
             <span className="font-medium">{eur(montantsReels.impayes)}</span> de loyers et charges restant dus
             {Number(montantsReels.trop_percu ?? 0) > 0 && (
               <> et <span className="font-medium">{eur(Number(montantsReels.trop_percu))}</span> de trop-perçu</>
@@ -281,10 +281,10 @@ export function FormulaireRestitution({
 
       {restitution.sans_edl_entree && (
         <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
-          Sans état des lieux d&apos;entrée signé, le locataire est présumé avoir reçu le
+          Sans état des lieux d’entrée signé, le locataire est présumé avoir reçu le
           logement en bon état (art. 1731 du Code civil) : une retenue reste possible, mais
           seulement justifiée (devis, facture, constat) — et la présomption tombe si le
-          bailleur a fait obstacle à l&apos;état des lieux. Le décompte le mentionne.
+          bailleur a fait obstacle à l’état des lieux. Le décompte le mentionne.
         </p>
       )}
 
@@ -316,14 +316,14 @@ export function FormulaireRestitution({
       {retenues.some(r => !retenueJustifiee(r)) && (
         <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground" data-retenues-sans-justificatif>
           Chaque retenue demande un justificatif : un devis suffit, comme une facture, un état des lieux ou des photos.
-          Tant qu&apos;une retenue n&apos;a pas le sien, ni le décompte de restitution ni le décompte des retenues ne
+          Tant qu’une retenue n’a pas le sien, ni le décompte de restitution ni le décompte des retenues ne
           peuvent être générés.{" "}
           {/* Reprise du lot D3 (B1) : un devis pour plusieurs réparations, ou l'état des lieux de sortie déjà rangé. */}
           <span data-meme-piece>Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier,
-          il est rattaché sans copie, même s&apos;il est déjà rangé dans vos documents.</span>{" "}
+          il est rattaché sans copie, même s’il est déjà rangé dans vos documents.</span>{" "}
           {/* Reprise du lot D3 (M1) : le blocage du PDF n'arrête pas le délai. Aucun article ni délai chiffré ajouté ici :
               le délai de ce dossier est affiché plus haut (« Délai légal »). */}
-          <span data-delai-court-toujours>Ce blocage n&apos;arrête pas le délai de restitution du dépôt : il continue de
+          <span data-delai-court-toujours>Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de
           courir depuis la remise des clés.</span>
         </p>
       )}
@@ -353,7 +353,7 @@ export function FormulaireRestitution({
               {creanceDecompte.reste > 0
                 ? <>Reste dû par le locataire à ce jour : <span className="font-semibold">{eur(creanceDecompte.reste)}</span>
                   {creanceDecompte.recuDepuis > 0 ? ` (${eur(creanceDecompte.recuDepuis)} reçus depuis le décompte)` : ""}.
-                  Son règlement s&apos;enregistre dans « Loyers &amp; paiements ».</>
+                  Son règlement s’enregistre dans « Loyers et paiements ».</>
                 : <>Créance réglée : le locataire a versé les {eur(creanceDecompte.creance)} dus.</>}
             </p>
           )}
@@ -361,8 +361,8 @@ export function FormulaireRestitution({
               « Non fourni ») ne se génère plus tant qu'une pièce manque. On le dit là où se trouve le bouton. */}
           {retenues.some(r => !retenueJustifiee(r)) && (
             <p className="text-sm text-warning-soft-foreground" data-decompte-finalise-sans-piece>
-              Ce décompte est finalisé, mais une retenue n&apos;a pas de justificatif : il ne peut plus être généré de
-              nouveau tant que la pièce manque. Joignez-la ci-dessus (c&apos;est encore possible après la finalisation).
+              Ce décompte est finalisé, mais une retenue n’a pas de justificatif : il ne peut plus être généré de
+              nouveau tant que la pièce manque. Joignez-la ci-dessus (c’est encore possible après la finalisation).
               Les décomptes déjà générés restent rangés dans vos documents.
             </p>
           )}
@@ -457,14 +457,14 @@ function FormDemarrer({
           <input type="hidden" name="correction" value="1" />
           <p className="text-sm text-muted-foreground">
             Une date de remise des clés ou un délai mal saisi se corrige ici, tant que le décompte
-            n&apos;est pas finalisé. Ces deux réponses ne changent aucun montant : le dépôt et les
+            n’est pas finalisé. Ces deux réponses ne changent aucun montant : le dépôt et les
             impayés restent ceux arrêtés le {formaterDateHeure(existante.montantsArretesLe)}.
           </p>
         </>
       ) : null}
       <p className="text-sm text-muted-foreground">
         Le délai de restitution court à compter de la remise des clés : 1 mois si
-        l&apos;état des lieux de sortie est conforme à l&apos;entrée, 2 mois sinon.
+        l’état des lieux de sortie est conforme à l’entrée, 2 mois sinon.
       </p>
       {/* Ce que le comparatif a relevé, DIT AVANT la case — la carte qui le
           détaille vivait sous le formulaire qui la consomme (relevé du 11/09).
@@ -505,7 +505,7 @@ function FormDemarrer({
             defaultChecked={etat.valeurs ? etat.valeurs.conforme === "on" : existante?.delaiMois === 1}
             className="size-4"
           />
-          Sortie conforme à l&apos;entrée (délai 1 mois)
+          Sortie conforme à l’entrée (délai 1 mois)
         </label>
         <BoutonEnvoi size="sm" variant={existante ? "outline" : "default"}>
           {existante ? "Corriger" : "Démarrer la restitution"}
@@ -614,7 +614,7 @@ function ChampsRetenue({
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">
             Préparer une retenue depuis un écart du comparatif — le bouton reporte
-            l&apos;emplacement dans l&apos;objet ci-dessous ; la nature des travaux
+            l’emplacement dans l’objet ci-dessous ; la nature des travaux
             reste à écrire.
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -666,7 +666,7 @@ function ChampsRetenue({
         <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           {/* RM-2.4.5 */}
           Élément entièrement amorti ({age} ans sur {dureeVie} ans) : aucune retenue
-          possible. Corrigez l&apos;âge ou la durée de vie.
+          possible. Corrigez l’âge ou la durée de vie.
         </p>
       )}
       {!amorti && apercu != null && (
@@ -677,7 +677,7 @@ function ChampsRetenue({
             : " — coût intégral, aucune vétusté déduite."}{" "}
           <span className="text-muted-foreground">
             Le montant retenu au locataire est celui que la base arrête à
-            l&apos;enregistrement.
+            l’enregistrement.
           </span>
         </p>
       )}
@@ -705,8 +705,8 @@ function ChampsRetenue({
       {/* Audit palier 1 du 22/11/2026, P1-12 (relevé B2) : les durées proposées sont une aide à la saisie, pas une
           grille de vétusté convenue avec le locataire — Gerimmo n'en annexe aucune au bail. */}
       <p className="text-sm text-muted-foreground" data-bareme-indicatif>
-        Les durées de vie proposées dans la liste sont indicatives : c&apos;est vous qui les retenez. Elles ne viennent
-        d&apos;aucune grille de vétusté convenue avec le locataire.
+        Les durées de vie proposées dans la liste sont indicatives : c’est vous qui les retenez. Elles ne viennent
+        d’aucune grille de vétusté convenue avec le locataire.
       </p>
     </div>
   );
@@ -819,8 +819,8 @@ function FormDecompteEnvoye({
         <p className="mb-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           Décompte AVEC retenues : il part en lettre recommandée avec accusé de
           réception, hors plateforme. Déposez le justificatif LRAR en GED,
-          rattaché au bail, avec sa date de première présentation — l&apos;email et
-          l&apos;espace locataire restent en parallèle pour la consultation.
+          rattaché au bail, avec sa date de première présentation — l’e-mail et
+          l’espace locataire restent en parallèle pour la consultation.
         </p>
       )}
     <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-2">
@@ -889,7 +889,7 @@ function BoutonFinaliser({
         </p>
       )}
       <span className="text-xs text-muted-foreground">
-        Fige le solde de tout compte et crée l&apos;alerte d&apos;envoi.
+        Fige le solde de tout compte et crée l’alerte d’envoi.
       </span>
       {etat.erreur && <span className="text-sm text-destructive">{etat.erreur}</span>}
       {etat.succes && <span className="text-sm text-success-soft-foreground">{etat.succes}</span>}
@@ -935,7 +935,7 @@ function BoutonFinaliser({
               </strong>
               <p>
                 Ce solde part de {eur(depotManquant.enregistre)} de dépôt. Si le locataire a versé davantage, le décompte
-                figé serait faux : choisissez « Annuler » et vérifiez d&apos;abord.
+                figé serait faux : choisissez « Annuler » et vérifiez d’abord.
               </p>
               <label className="flex items-start gap-2">
                 <input
@@ -947,8 +947,8 @@ function BoutonFinaliser({
                 <span>
                   Je confirme que le locataire{" "}
                   {depotManquant.enregistre === 0
-                    ? "n'a versé aucun dépôt de garantie"
-                    : `n'a versé que ${eur(depotManquant.enregistre)} de dépôt de garantie`}.
+                    ? "n’a versé aucun dépôt de garantie"
+                    : `n’a versé que ${eur(depotManquant.enregistre)} de dépôt de garantie`}.
                 </span>
               </label>
             </div>

@@ -50,9 +50,9 @@ const faq = (duree: string): [string, string][] => [
     "Vous pouvez suivre vos biens en nom propre et ceux de votre SCI dans un même espace. Le journal distingue les titulaires des opérations. Vos locataires retrouvent les pièces auxquelles ils ont droit.",
   ],
   [
-    "Que se passe-t-il si j'arrête ?",
+    "Que se passe-t-il si j’arrête ?",
     // Pendant le lancement, il n'y a pas d'abonnement à résilier : la suite de la réponse est celle d'avant, inchangée.
-    `${LANCEMENT_GRATUIT ? "Pendant le lancement, il n'y a aucun abonnement à résilier : vous arrêtez quand vous voulez. Vos données restent consultables et exportables." : "La résiliation prend effet à la prochaine échéance : l'accès payé reste ouvert jusque-là. Ensuite, vos données restent consultables et exportables, en lecture seule."} Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement, après deux avertissements par courriel ; certaines pièces suivent leur propre durée (page Confidentialité). Vous pouvez aussi demander la suppression après export. Aucun frais de sortie.`,
+    `${LANCEMENT_GRATUIT ? "Pendant le lancement, il n’y a aucun abonnement à résilier : vous arrêtez quand vous voulez. Vos données restent consultables et exportables." : "La résiliation prend effet à la prochaine échéance : l’accès payé reste ouvert jusque-là. Ensuite, vos données restent consultables et exportables, en lecture seule."} Le compte est supprimé après vingt-quatre mois sans connexion ni abonnement, après deux avertissements par courriel ; certaines pièces suivent leur propre durée (page Confidentialité). Vous pouvez aussi demander la suppression après export. Aucun frais de sortie.`,
   ],
   // Relecture du 23/10 (plan de conformité, lot 4) : la V1 réserve l'offre aux propriétaires qui gèrent eux-mêmes leurs
   // biens (conditions générales, articles 1 et 2) ; « le bien d'un proche » en sortait.
@@ -66,7 +66,7 @@ const faq = (duree: string): [string, string][] => [
   // revient, la réponse renvoie à /agences (section #agences ci-dessous) sans prix ni date.
   [
     `${MARQUE.nom} est-il ouvert aux agences de gestion ?`,
-    "Pas encore : la V1 s'adresse aux propriétaires bailleurs et aux SCI. L'offre pour les agences est en préparation ; inscrivez votre agence sur la liste d'attente et nous vous préviendrons à son ouverture.",
+    "Pas encore : la V1 s’adresse aux propriétaires bailleurs et aux SCI. L’offre pour les agences est en préparation ; inscrivez votre agence sur la liste d’attente et nous vous préviendrons à son ouverture.",
   ],
 ];
 
@@ -110,7 +110,7 @@ export default async function PageVitrine() {
             </div>
           </div>
           <div className="public-conteneur public-reperes">
-            <span><House aria-hidden /> Propriétaires & SCI</span><span><Wrench aria-hidden /> Un réseau d’artisans</span><span><Smartphone aria-hidden /> Un espace pour vos locataires</span><span><ShieldCheck aria-hidden /> Vos dossiers au même endroit</span>
+            <span><House aria-hidden /> Propriétaires et SCI</span><span><Wrench aria-hidden /> Un réseau d’artisans</span><span><Smartphone aria-hidden /> Un espace pour vos locataires</span><span><ShieldCheck aria-hidden /> Vos dossiers au même endroit</span>
           </div>
         </header>
 
@@ -177,13 +177,13 @@ export default async function PageVitrine() {
             texte mot pour mot (lib/lancement.ts). La grille et le simulateur reviennent tels quels à la fin du lancement. */}
         {LANCEMENT_GRATUIT ? (
           <section id="tarifs" className="public-section public-conteneur">
-            <div className="public-titre-section"><div><p className="eyebrow">Particuliers & SCI</p><h2>Gratuit pendant<br />le lancement.</h2></div><EncadreLancement variante="public" /></div>
+            <div className="public-titre-section"><div><p className="eyebrow">Particuliers et SCI</p><h2>Gratuit pendant<br />le lancement.</h2></div><EncadreLancement variante="public" /></div>
             <div className="public-actions"><Link href="/inscription" className="btn-or">Créer mon compte <ArrowUpRight size={18} aria-hidden /></Link></div>
             <p className="public-note">Travaux et interventions sur devis, facturés séparément.</p>
           </section>
         ) : (
           <section id="tarifs" className="public-section public-conteneur">
-            <div className="public-titre-section"><div><p className="eyebrow">Particuliers & SCI</p><h2>Un tarif à la taille<br />de votre patrimoine.</h2></div><p>Un abonnement, les mêmes fonctions de gestion pour tous. Le prix suit votre nombre de biens. Commencez par {duree} d’essai gratuit, sans carte bancaire.</p></div>
+            <div className="public-titre-section"><div><p className="eyebrow">Particuliers et SCI</p><h2>Un tarif à la taille<br />de votre patrimoine.</h2></div><p>Un abonnement, les mêmes fonctions de gestion pour tous. Le prix suit votre nombre de biens. Commencez par {duree} d’essai gratuit, sans carte bancaire.</p></div>
             <CartesOffresPubliques />
             <p className="public-note">{mentionTaxesPubliques(REGIME_TVA)} Travaux et interventions sur devis, facturés séparément.</p>
           </section>

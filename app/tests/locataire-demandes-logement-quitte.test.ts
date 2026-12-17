@@ -77,7 +77,7 @@ const props = { params: Promise.resolve({ orgId: ORG }), searchParams: Promise.r
 const rendre = async (page: (p: never) => Promise<unknown>) => renderToStaticMarkup((await page(props)) as never);
 const ACTIVATION = /activ|contrat signé|s'ouvrira|s’ouvrira/;
 const incidentClos = {
-  id: "a", numero: "INC-a", categorie: "plomberie_fuite", piece: "Cuisine", description: "Fuite sous l'évier", urgence: "normale", etat: "clos",
+  id: "a", numero: "INC-a", categorie: "plomberie_fuite", piece: "Cuisine", description: "Fuite sous l’évier", urgence: "normale", etat: "clos",
   imputation: "proprietaire", imputation_justification: null, imputation_contestee_le: null, clos_le: "2026-10-02T10:00:00Z",
   declare_le: "2026-09-20T10:00:00Z", nb_photos: 0, est_declarant: true,
 };
@@ -140,7 +140,7 @@ describe("Mes demandes, logement quitté", () => {
 
   it("témoin : bail en préparation, le texte d'attente reste (le signalement s'ouvrira à l'activation)", async () => {
     const texte = texteDe(await rendre(PageDemandes));
-    expect(texte).toContain("Le signalement s'ouvrira dès que votre bail sera actif");
+    expect(texte).toContain("Le signalement s’ouvrira dès que votre bail sera actif");
     expect(texte).not.toContain("Vous avez quitté ce logement");
     expect(texte).not.toContain("Votre bail est terminé");
   });

@@ -13,6 +13,7 @@ import { saisieDepuisRecherche, simuler, type Simulation } from "@/lib/renovatio
 import { dpeDepartDeficitFoncier, type Reponse } from "@/lib/renovation/regles";
 import { limiteGerimmoBailAncien } from "@/lib/refus-revision-dpe";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: `Rénovation et aides — ${MARQUE.nom}` };
 
@@ -184,7 +185,7 @@ function Logement({ l, date, jour }: { l: LogementRenovation; date: (iso: string
   if (l.dpe && l.dpe.autresClasses.length > 0) lignes.push(<><strong>Plusieurs DPE sont en vigueur</strong> pour ce logement (autre{l.dpe.autresClasses.length > 1 ? "s" : ""} classe{l.dpe.autresClasses.length > 1 ? "s" : ""} : {l.dpe.autresClasses.join(", ")}). Cette page retient le plus récent par date d’établissement ; archivez celui qui ne vaut plus sur la fiche du logement.</>);
   if (l.dpe?.classe && !l.territoire) lignes.push(<>Code postal du bien à vérifier : le calendrier applicable n’a pas pu être déterminé.</>);
   if (l.decence?.etat === "interdit") lignes.push(<><strong>Location :</strong> depuis le {date(l.decence.depuis)}, un logement classé {l.dpe!.classe} ne peut plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement.{!bauxSitues ? " Si le bail a été signé, renouvelé ou reconduit depuis cette date, le logement est déjà concerné ; pour un bail plus ancien, l’effet avant son renouvellement est à vérifier avec un professionnel du droit." : ""} <Reference s={SOURCES.decence} /></>);
-  if (l.decence?.etat === "echeance") lignes.push(<><strong>Location :</strong> à partir du {date(l.decence.le)} (dans {l.decence.jours.toLocaleString("fr-FR")} jours), un logement classé {l.dpe!.classe} ne pourra plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. <Reference s={SOURCES.decence} /></>);
+  if (l.decence?.etat === "echeance") lignes.push(<><strong>Location :</strong> à partir du {date(l.decence.le)} (dans {nombreAffiche(l.decence.jours)} jours), un logement classé {l.dpe!.classe} ne pourra plus faire l’objet d’un bail signé, renouvelé ou reconduit tacitement. <Reference s={SOURCES.decence} /></>);
   // Les baux en cours, lus avec leurs propres dates (29/11) : le calendrier se lit à partir de la date du bail. La reconduction
   // est une déduction de la durée légale : l'écran le dit (relecture indépendante du 29/11). Réponse du juriste du 30/11
   // (point 1 c) : « ce bail a été reconduit » était trop affirmatif quand Gerimmo ne connaît que le début du bail et applique

@@ -23,6 +23,7 @@ import { ProfilsFiscaux } from "@/components/profil-fiscal-detenteur";
 import { TitreEcran } from "@/components/titre-ecran";
 import { chargerReperesFiscaux, phrasesMicroFoncier } from "@/lib/reperes-fiscaux";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 
 
@@ -171,7 +172,7 @@ export async function RecapitulatifFiscal(props: {
   const choixPerimetre = <form data-saisie-libre action={`${base}/comptabilite/fiscal`} className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
     {entite && <input name="entite" type="hidden" value={entite} />}
     <label className="space-y-1 text-sm">Année des revenus<select name="annee" defaultValue={annee} className="min-h-11 w-full rounded-lg border border-input bg-background px-3">{anneesProposees.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
-    <label className="space-y-1 text-sm">Biens<select name="bien" defaultValue={bien ?? ""} className="min-h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Tous mes biens</option>{(biensDisponibles ?? []).map(b => <option key={b.id} value={b.id}>{b.nom}</option>)}</select></label>
+    <label className="space-y-1 text-sm">Biens<select name="bien" defaultValue={bien ?? ""} className="min-h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Tous les biens</option>{(biensDisponibles ?? []).map(b => <option key={b.id} value={b.id}>{b.nom}</option>)}</select></label>
     <button type="submit" className="btn-or">Afficher</button>
   </form>;
   const cadreFiscal = await lireCadreFiscal(supabase, orgId, annee, perimetre ?? undefined);
@@ -295,7 +296,7 @@ export async function RecapitulatifFiscal(props: {
         </p>
         {/* Les mots du fisc gardent leur place dans l'écran ; cette ligne les dit en clair (refonte du 20/11). */}
         <p className="mt-2 text-sm text-muted-foreground">
-          En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c&apos;est dire dans
+          En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c’est dire dans
           quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce.
         </p>
         <div className="flex flex-wrap gap-x-4">
@@ -327,7 +328,7 @@ export async function RecapitulatifFiscal(props: {
           <p className="titre">Aucune écriture datée de {annee} dans votre livre</p>
           <p className="explication">
             Ce récapitulatif restera à 0 € tant que vos loyers encaissés et vos
-            dépenses de {annee} n&apos;y sont pas saisis.
+            dépenses de {annee} n’y sont pas saisis.
           </p>
           <p className="geste">
             <Link href={`${base}/comptabilite`} className="lien-discret">
@@ -383,7 +384,7 @@ export async function RecapitulatifFiscal(props: {
         <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
           Un ou plusieurs lots sont détenus en indivision : la colonne « votre
           quote-part » applique votre pourcentage de détention à chaque
-          rubrique — c&apos;est elle qui se recopie sur votre 2044, chaque
+          rubrique — c’est elle qui se recopie sur votre 2044, chaque
           indivisaire déclarant sa part.
         </p>
       ))}
@@ -397,7 +398,7 @@ export async function RecapitulatifFiscal(props: {
               récapitulatif (BIC)
             </CardTitle>
             <CardDescription>
-              {lotsMeubles.map((l) => l.nom).join(", ")} : les revenus d&apos;une
+              {lotsMeubles.map((l) => l.nom).join(", ")} : les revenus d’une
               location meublée relèvent des BIC, pas des revenus fonciers — ils
               ne figurent donc pas ci-dessus. Cette année :{" "}
               <span className="montant">{eur(recap.meuble.recettes)}</span> de recettes et{" "}
@@ -475,7 +476,7 @@ export async function RecapitulatifFiscal(props: {
             <CardTitle>Fonds travaux ALUR — à part</CardTitle>
             <CardDescription>
               <span className="montant">{eur(recap.fondsTravauxAlur)}</span> versés cette année. Ils
-              se déduisent l&apos;année où les travaux sont réalisés, pas celle du
+              se déduisent l’année où les travaux sont réalisés, pas celle du
               versement : ils ne sont pas comptés dans les charges ci-dessus.
               {alurIgnorees.length > 0 && (
                 <>
@@ -536,7 +537,7 @@ export async function RecapitulatifFiscal(props: {
         {microFoncier.regle} {microFoncier.verification}
       </p>
       <p className="text-xs text-muted-foreground">
-        Le meublé (BIC) et la SCI relèvent d&apos;autres déclarations, que ce récapitulatif ne couvre pas.
+        Le meublé (BIC) et la SCI relèvent d’autres déclarations, que ce récapitulatif ne couvre pas.
       </p>
       </details>
     </main>
@@ -594,7 +595,7 @@ function TableauRubriques({
                           {c.nonVentile ? ` et ${eur(c.nonVentile)} restant à répartir` : ""}.
                         </p>}
                         <p>Montant retenu {eur(c.montant)}
-                          {ventile && <> × {c.quotePart.toLocaleString("fr-FR")} % = {eur(c.montant * c.quotePart / 100)}</>}
+                          {ventile && <> × {nombreAffiche(c.quotePart)} % = {eur(c.montant * c.quotePart / 100)}</>}
                         </p>
                         {c.justification && <p className="text-muted-foreground">{c.justification}</p>}
                         {liens.length ? <ul>{liens.map(l => <li key={l.href}>

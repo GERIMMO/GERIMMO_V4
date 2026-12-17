@@ -130,17 +130,17 @@ function lireChampsBail(
   const type = individuel ? "colocation" : choixType;
 
   const dateDebut = String(formData.get("date_debut") ?? "").trim();
-  if (!dateDebut) return { erreur: "La date d'entrée est obligatoire." };
+  if (!dateDebut) return { erreur: "La date d’entrée est obligatoire." };
   const loyerLu = montantObligatoireDuBail(formData, "loyer_hc", "Loyer hors charges", "Le loyer hors charges est obligatoire.");
   if ("erreur" in loyerLu) return loyerLu;
-  const chargesLu = montantObligatoireDuBail(formData, "charges", "Charges", "Le montant des charges est obligatoire. Saisissez 0 s'il n'y en a pas.");
+  const chargesLu = montantObligatoireDuBail(formData, "charges", "Charges", "Le montant des charges est obligatoire. Saisissez 0 s’il n’y en a pas.");
   if ("erreur" in chargesLu) return chargesLu;
-  const depotLu = montantObligatoireDuBail(formData, "depot_garantie", "Dépôt de garantie", "Le dépôt de garantie est obligatoire. Saisissez 0 s'il n'y en a pas.");
+  const depotLu = montantObligatoireDuBail(formData, "depot_garantie", "Dépôt de garantie", "Le dépôt de garantie est obligatoire. Saisissez 0 s’il n’y en a pas.");
   if ("erreur" in depotLu) return depotLu;
   const loyer = loyerLu.montant;
   const charges = chargesLu.montant;
   const depot = depotLu.montant;
-  if (!/^\d+$/.test(jour) || Number(jour) < 1 || Number(jour) > 28) return { erreur: "Le jour d'échéance doit être compris entre 1 et 28." };
+  if (!/^\d+$/.test(jour) || Number(jour) < 1 || Number(jour) > 28) return { erreur: "Le jour d’échéance doit être compris entre 1 et 28." };
 
   // Plafond légal du dépôt de garantie (audit 09/09, RM-2.1.1 / RM-2.1.2 —
   // wiki « Dépôt de garantie ») : 1 mois HORS CHARGES en nu, 2 en meublé.
@@ -151,7 +151,7 @@ function lireChampsBail(
   const plafond = mois * loyer;
   if (depot > plafond) {
     return {
-      erreur: `Dépôt de garantie trop élevé : le plafond légal d'un bail ${
+      erreur: `Dépôt de garantie trop élevé : le plafond légal d’un bail ${
         (TYPES_BAIL[type] ?? type).toLowerCase()
       } est de ${mois} mois de loyer hors charges, soit ${eur(plafond)}.`,
     };
@@ -207,7 +207,7 @@ async function resoudreLocatairePrincipal(
   const codePostal = String(formData.get("nouveau_locataire_code_postal") ?? "").trim();
   const ville = String(formData.get("nouveau_locataire_ville") ?? "").trim();
   if (!nom || !prenom || !email || !dateNaissance || !communeNaissance || !adresse || !codePostal || !ville) {
-    return { erreur: "Nouveau locataire : l'identité, la naissance, l'adresse complète et l'email sont obligatoires." };
+    return { erreur: "Nouveau locataire : l’identité, la naissance, l’adresse complète et l’e-mail sont obligatoires." };
   }
   const refusIdentite =
     verifierDateNaissance(dateNaissance, aujourdhuiParis()) ?? verifierCodePostalPersonne(codePostal);
@@ -222,7 +222,7 @@ async function resoudreLocatairePrincipal(
   if ((existante ?? []).length > 0) {
     return {
       erreur:
-        `Cette adresse email appartient déjà à une fiche ${deLEspaceDeGestion(role)} — choisissez la personne dans la liste.`,
+        `Cette adresse e-mail appartient déjà à une fiche ${deLEspaceDeGestion(role)} — choisissez la personne dans la liste.`,
     };
   }
   const { data: personne, error } = await supabase
@@ -291,14 +291,14 @@ export async function modifierBail(
 
 // Les nombres du complément de contrat, et le libellé qui les nomme dans un refus (le formulaire en porte huit).
 const NOMBRES_COMPLEMENTS_BAIL: [string, string][] = [
-  ["irl_valeur", "Valeur de l'IRL"],
+  ["irl_valeur", "Valeur de l’IRL"],
   ["travaux_recents_montant", "Montant des travaux récents"],
   ["honoraires_bailleur", "Honoraires du bailleur"],
   ["honoraires_locataire", "Honoraires du locataire"],
   ["loyer_reference", "Loyer de référence"],
   ["loyer_reference_majore", "Loyer de référence majoré"],
   ["complement_loyer", "Complément de loyer"],
-  ["dernier_loyer", "Dernier loyer de l'ancien locataire"],
+  ["dernier_loyer", "Dernier loyer de l’ancien locataire"],
 ];
 
 // Compléments du contrat (bail 100 % rempli, 09/09) : les conditions
@@ -424,7 +424,7 @@ async function blocagesActionables(
   }));
 }
 
-const BAIL_INTROUVABLE_POUR_PIECE = "Ce bail est introuvable dans cet espace : le document n'a pas été rattaché. Rechargez la page.";
+const BAIL_INTROUVABLE_POUR_PIECE = "Ce bail est introuvable dans cet espace : le document n’a pas été rattaché. Rechargez la page.";
 
 // Pièces PDF rattachées au bail : le bail signé et le règlement de
 // copropriété (facultatif). Même contrôle : un PDF complet, une image d'une
@@ -455,7 +455,7 @@ async function deposerPieceBail(
   // passait la GED (qui accepte les images) et valait document contractuel.
   const mime = detecterMimeReel(new Uint8Array(await fichier.arrayBuffer()));
   if (mime !== "application/pdf") {
-    return { erreur: `${piece.titre} se dépose en PDF complet — une image d'une page ne vaut pas le document.` };
+    return { erreur: `${piece.titre} se dépose en PDF complet — une image d’une page ne vaut pas le document.` };
   }
 
   // Le bail signé active le bail (sprint « Alertes & documents ») : les
@@ -522,7 +522,7 @@ async function deposerPieceBail(
       .eq("etat", "signe");
     succes =
       "Bail signé déposé — le contrat est actif, l’occupation du logement est actualisée." +
-      (count ? "" : " L'état des lieux d'entrée reste à signer : une alerte le rappelle.");
+      (count ? "" : " L’état des lieux d’entrée reste à signer : une alerte le rappelle.");
   } else {
     const { data: rattaches, error } = await supabase.from("baux").update({ [piece.colonne]: res.documentId })
       .eq("id", bailId).eq("organization_id", orgId).select("id");
@@ -603,7 +603,7 @@ export async function envoyerBailSigne(orgId: string, bailId: string): Promise<E
     .eq("organization_id", orgId)
     .maybeSingle();
   if (!bail?.document_signe) return { erreur: "Aucun bail signé déposé." };
-  if (bail.etat === "brouillon") return { erreur: "Le bail n'est pas actif." };
+  if (bail.etat === "brouillon") return { erreur: "Le bail n’est pas actif." };
   const { data: loc } = bail.locataire_principal
     ? await supabase
         .from("persons")
@@ -611,7 +611,7 @@ export async function envoyerBailSigne(orgId: string, bailId: string): Promise<E
         .eq("id", bail.locataire_principal)
         .maybeSingle()
     : { data: null };
-  if (!loc?.email) return { erreur: "Le locataire n'a pas d'email renseigné." };
+  if (!loc?.email) return { erreur: "Le locataire n’a pas d’e-mail renseigné." };
 
   // Audit du 30/09 (B4) : sans adresse configurée, le lien serait relatif —
   // mort dans un e-mail. On ne l'envoie pas, on dit quoi configurer.
@@ -644,7 +644,7 @@ export async function envoyerBailSigne(orgId: string, bailId: string): Promise<E
     .eq("organization_id", orgId);
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   if (erreurMemo) {
-    return { succes: `Bail envoyé à ${loc.email}, mais l'envoi n'a pas pu être mémorisé.` };
+    return { succes: `Bail envoyé à ${loc.email}, mais l’envoi n’a pas pu être mémorisé.` };
   }
   return { succes: `Bail envoyé à ${loc.email}.` };
 }
@@ -764,7 +764,7 @@ export async function terminerBail(
   const brute = String(formData.get("date_sortie") ?? "").trim();
   const dateSortie = lireDateSortie(brute);
   if (brute && !dateSortie) {
-    return { erreur: "La date de sortie réelle n'est pas une date valide.", valeurs };
+    return { erreur: "La date de sortie réelle n’est pas une date valide.", valeurs };
   }
   const { error } = await supabase.rpc("terminer_bail", {
     p_bail: bailId,
@@ -783,7 +783,7 @@ export async function terminerBail(
   revalidatePath(`/agence/${orgId}/parc`);
   return {
     succes:
-      "Bail clôturé — le lot est de nouveau disponible et l'espace du locataire passe en consultation.",
+      "Bail clôturé — le lot est de nouveau disponible et l’espace du locataire passe en consultation.",
   };
 }
 
@@ -816,7 +816,7 @@ export async function ajouterInventaireLigne(
   });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
-  return { succes: "Meuble ajouté à l'inventaire." };
+  return { succes: "Meuble ajouté à l’inventaire." };
 }
 
 export async function supprimerInventaireLigne(
@@ -834,9 +834,9 @@ export async function supprimerInventaireLigne(
     .eq("organization_id", orgId)
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
-  if (!data?.length) return { erreur: "Ce meuble n'a pas pu être retiré de ce bail. Rechargez l'inventaire avant de réessayer." };
+  if (!data?.length) return { erreur: "Ce meuble n’a pas pu être retiré de ce bail. Rechargez l’inventaire avant de réessayer." };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
-  return { succes: "Meuble retiré de l'inventaire." };
+  return { succes: "Meuble retiré de l’inventaire." };
 }
 
 // Décision du 27/10 (CB-14) : les onze éléments du décret 2015-981 en un geste.
@@ -877,7 +877,7 @@ export async function ajouterMobilierDecret(
   );
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
-  return { succes: `${pluriel(manquants.length, "élément")} ajouté${manquants.length > 1 ? "s" : ""} à l'inventaire : précisez l'état et la quantité de chacun.${rappelPresents}` };
+  return { succes: `${pluriel(manquants.length, "élément")} ajouté${manquants.length > 1 ? "s" : ""} à l’inventaire : précisez l’état et la quantité de chacun.${rappelPresents}` };
 }
 
 // Compléter une ligne (quantité, état) sans la retirer puis la ressaisir.
@@ -895,7 +895,7 @@ export async function modifierInventaireLigne(
   const quantite = Math.floor(Number(formData.get("quantite") ?? 1));
   if (!Number.isFinite(quantite) || quantite < 1) return { erreur: "La quantité doit être au moins 1.", valeurs };
   const etat = String(formData.get("etat") ?? "").trim();
-  if (etat && !(ETATS_INVENTAIRE as readonly string[]).includes(etat)) return { erreur: "Cet état n'est pas reconnu.", valeurs };
+  if (etat && !(ETATS_INVENTAIRE as readonly string[]).includes(etat)) return { erreur: "Cet état n’est pas reconnu.", valeurs };
 
   const { data, error } = await supabase
     .from("inventaire_lignes")
@@ -905,7 +905,7 @@ export async function modifierInventaireLigne(
     .eq("organization_id", orgId)
     .select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
-  if (!data?.length) return { erreur: "Ce meuble n'a pas pu être modifié dans ce bail. Rechargez l'inventaire avant de réessayer.", valeurs };
+  if (!data?.length) return { erreur: "Ce meuble n’a pas pu être modifié dans ce bail. Rechargez l’inventaire avant de réessayer.", valeurs };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   return { succes: "Meuble mis à jour." };
 }
@@ -931,7 +931,7 @@ export async function ajouterBailPersonne(
     .eq("organization_id", orgId)
     .maybeSingle();
   if (bail?.etat === "termine") {
-    return { erreur: "Le bail est terminé — plus d'ajout possible.", valeurs };
+    return { erreur: "Le bail est terminé — plus d’ajout possible.", valeurs };
   }
 
   const personId = String(formData.get("person_id") ?? "");
@@ -1012,7 +1012,7 @@ export async function supprimerBailPersonne(
     .eq("organization_id", orgId)
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
-  if (!data?.length) return { erreur: "Cette personne n'a pas pu être retirée du bail. Rechargez la page." };
+  if (!data?.length) return { erreur: "Cette personne n’a pas pu être retirée du bail. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
   return { succes: "Personne retirée du bail." };
 }
@@ -1033,7 +1033,7 @@ export async function enregistrerDepartColocataire(
   const valeurs = valeursDuFormulaire(formData);
   const dateEffet = String(formData.get("date_effet_conge") ?? "").trim();
   const remplacant = String(formData.get("remplacant") ?? "").trim();
-  if (!dateEffet) return { erreur: "Indiquez la date d'effet du congé du colocataire.", valeurs };
+  if (!dateEffet) return { erreur: "Indiquez la date d’effet du congé du colocataire.", valeurs };
   const { data, error } = await supabase.rpc("enregistrer_depart_colocataire", {
     p_ligne: ligneId,
     p_date_effet_conge: dateEffet,
@@ -1044,7 +1044,7 @@ export async function enregistrerDepartColocataire(
   const fin = typeof data === "string" ? data.split("-").reverse().join("/") : null;
   return {
     succes: fin
-      ? `Départ enregistré — solidarité (et garant lié) jusqu'au ${fin}.`
+      ? `Départ enregistré — solidarité (et garant lié) jusqu’au ${fin}.`
       // Case « mariés ou pacsés » : la base n'enregistre aucune date de fin ; le message dit pourquoi.
       : (await bailEpouxPacs(supabase, orgId, bailId)) ? SUCCES_DEPART_EPOUX_PACS
       : "Départ enregistré.",

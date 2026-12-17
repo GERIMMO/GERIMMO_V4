@@ -93,7 +93,7 @@ export function CarteBailSigne({
       {ouverte && (
         <Modale
           titre="Bail signé"
-          surtitre={locataireEmail ? `Locataire : ${locataireEmail}` : "Locataire sans email"}
+          surtitre={locataireEmail ? `Locataire : ${locataireEmail}` : "Locataire sans e-mail"}
           large
           haut
           fermer={() => setOuverte(false)}

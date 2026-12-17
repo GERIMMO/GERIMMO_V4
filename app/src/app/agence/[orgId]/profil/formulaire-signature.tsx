@@ -82,7 +82,7 @@ export function FormulaireSignature({
           {/* 24/09 : en lecture seule, l'état vide disait le manque sans dire
               à qui s'adresser — la carte Identité, elle, le dit. */}
           {lectureSeule &&
-            " Un responsable de l'organisation peut en déposer une depuis cette page."}
+            " Un responsable de l’organisation peut en déposer une depuis cette page."}
         </p>
       )}
 

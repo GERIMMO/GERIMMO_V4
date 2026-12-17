@@ -132,8 +132,9 @@ describe("DES-B-05 — navigation, boutons et cibles des modules « clients exte
     expect(masque("Nouveau chantier et devis")).toBe(false);
     // Lot 60 (E128) : l'ancien libellé « Exporter mon registre » n'annonçait ni le fichier ni son contenu.
     // Reprise du lot 60 (R1) : « toutes mes données » promettait plus que le fichier (ni discussions, ni pièces jointes).
-    expect(liens.some((l) => l.includes(">Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)<"))).toBe(true);
-    expect(masque("Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)")).toBe(false);
+    // Audit visuel du 15/12 (lot E) : « fichier JSON » est un mot technique, retiré du libellé.
+    expect(liens.some((l) => l.includes(">Exporter mon activité (sans les discussions ni les pièces jointes)<"))).toBe(true);
+    expect(masque("Exporter mon activité (sans les discussions ni les pièces jointes)")).toBe(false);
   });
 
   it("les noms de la liste des clients sont des cibles de 48 px (le lien en ligne ignorait min-h-12)", async () => {

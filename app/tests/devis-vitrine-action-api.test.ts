@@ -77,7 +77,7 @@ describe.skipIf(!actif)("X02 — formulaire de contact du site vitrine, de bout 
 
   it("3. les champs invalides sont refusés avant toute écriture, en français", async () => {
     expect((await demanderDevis({}, formulaire({ nom: "" }))).erreur).toBe("Indiquez votre nom.");
-    expect((await demanderDevis({}, formulaire({ email: "pas-une-adresse" }))).erreur).toMatch(/adresse email valide/);
+    expect((await demanderDevis({}, formulaire({ email: "pas-une-adresse" }))).erreur).toMatch(/adresse e-mail valide/);
     expect((await demanderDevis({}, formulaire({ message: "" }))).erreur).toMatch(/Écrivez votre message/);
     expect(await lignes(`marie${DOMAINE}`)).toHaveLength(0);
   });

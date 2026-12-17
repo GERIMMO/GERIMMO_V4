@@ -47,7 +47,7 @@ export function FormulaireAttestation({
           <ChampFichier depotDirect id="att-fichier" name="fichier" accept=".pdf,.jpg,.jpeg,.png" required />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="att-expire">Date d&apos;expiration *</Label>
+          <Label htmlFor="att-expire">Date d’expiration *</Label>
           {/* En erreur, la saisie est reposée via etat.valeurs (recette 22/08 —
               le fichier, lui, est à re-choisir). */}
           <Input

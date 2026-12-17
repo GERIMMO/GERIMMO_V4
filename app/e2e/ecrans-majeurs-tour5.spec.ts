@@ -164,7 +164,7 @@ test.describe("console du super admin", () => {
     // Les deux lignes de Stripe dans « Connexions des services » (lib/sante-service.ts) et leur pastille.
     const connexions = page.locator("details#connexions");
     let stripeManque = false;
-    for (const usage of ["Facturation des abonnements", "Réception des événements d'abonnement"]) {
+    for (const usage of ["Facturation des abonnements", "Réception des événements d’abonnement"]) {
       const pastille = connexions.locator("li.rang").filter({ hasText: usage }).first().locator(":scope > span.puce");
       if ((await pastille.textContent())?.trim() === "manque") stripeManque = true;
     }

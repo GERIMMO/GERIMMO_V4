@@ -103,7 +103,7 @@ describe("création d'une fiche : la naissance d'un locataire est facultative", 
     expect((await creerPersonne("org", {}, saisie({ role: "locataire", email: "autre@exemple.fr", date_naissance: "2992-03-04" }))).erreur)
       .toBe("La date de naissance ne peut pas être dans le futur.");
     expect((await creerPersonne("org", {}, saisie({ role: "locataire", email: "autre@exemple.fr", date_naissance: "1992-13-45" }))).erreur)
-      .toBe("La date de naissance n'est pas valide.");
+      .toBe("La date de naissance n’est pas valide.");
     expect(banc.inserts).toEqual([]);
   });
 
@@ -117,7 +117,7 @@ describe("création d'une fiche : la naissance d'un locataire est facultative", 
   );
 
   it("le reste de la fiche d'un locataire reste exigé : nom, prénom, e-mail, adresse", async () => {
-    for (const [champ, motif] of [["prenom", /prénom est obligatoire/], ["email", /adresse email est obligatoire/], ["city", /adresse complète/]] as const) {
+    for (const [champ, motif] of [["prenom", /prénom est obligatoire/], ["email", /adresse e-mail est obligatoire/], ["city", /adresse complète/]] as const) {
       const retour = await creerPersonne("org", {}, saisie({ role: "locataire", [champ]: "" }));
       expect(retour.erreur, champ).toMatch(motif);
     }
@@ -152,7 +152,7 @@ describe("modification d'une fiche : ce qui n'a jamais été renseigné peut le 
   ])("une naissance enregistrée (%o) ne s'efface pas par une saisie %o", async (enregistree, saisieNaissance) => {
     fiche(enregistree);
     const retour = await modifierPersonne("org", "p1", {}, saisie(saisieNaissance as Record<string, string>));
-    expect(retour.erreur).toMatch(/déjà enregistrées ne s'effacent pas/);
+    expect(retour.erreur).toMatch(/déjà enregistrées ne s’effacent pas/);
     expect(banc.majs).toEqual([]);
   });
 

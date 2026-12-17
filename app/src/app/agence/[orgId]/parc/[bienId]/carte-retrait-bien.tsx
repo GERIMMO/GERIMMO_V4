@@ -42,7 +42,7 @@ export function CarteRetraitBien({
         <h2 id="retrait-titre" className="text-base">Bien retiré du parc</h2>
         <p className="mt-1 text-muted-foreground">
           Retiré le {new Date(retireLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
-          {estProprietaire ? " : il n'est plus compté dans votre abonnement." : "."} Son
+          {estProprietaire ? " : il n’est plus compté dans votre abonnement." : "."} Son
           historique reste consultable.
         </p>
         {etatRetour.succes ? (
@@ -82,7 +82,7 @@ export function CarteRetraitBien({
         <>
           <p className="mt-1 text-muted-foreground">
             Vendu, créé par erreur, plus en gestion&nbsp;? Retiré, il sort du parc
-            {abonnement} ; ses lots libres sont archivés avec lui. Rien n&apos;est
+            {abonnement} ; ses lots libres sont archivés avec lui. Rien n’est
             supprimé, et le geste se défait.
           </p>
           {!confirmer ? (

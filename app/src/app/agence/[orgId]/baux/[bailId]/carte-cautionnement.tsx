@@ -25,9 +25,9 @@ export function CarteCautionnement({
     <div className="space-y-1">
       <p className="text-xs text-muted-foreground">
         Depuis 2022, la mention type peut être dactylographiée : le PDF
-        l&apos;imprime dans un encadré que la caution appose elle-même avant de
+        l’imprime dans un encadré que la caution appose elle-même avant de
         signer. La forme solidaire permet de poursuivre la caution sans
-        discuter d&apos;abord le locataire.
+        discuter d’abord le locataire.
       </p>
       {/* Textes officiels, lot T2 (R03-A1) : la règle de l'article 22-1 de la loi du 6 juillet 1989, lue dans le recueil ; le
           serveur refuse l'acte (assemblerCautionnement). L'ancien texte n'était qu'un rappel (« Gerimmo ne contrôle pas »). */}
@@ -123,7 +123,7 @@ function LigneGarant({
             code="cautionnement"
             cibleId={bailId}
             cheminRetour={`${base}/baux/${bailId}`}
-            libelle="Générer l'acte"
+            libelle="Générer l’acte"
             options={{
               garant: garant.id,
               forme,

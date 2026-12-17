@@ -22,6 +22,7 @@ import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
 import { lireIdentiteContact } from "../identite-contact";
 import { colocationDesBaux, montantCommun, MONTANT_COMMUN_COLOCATION, VotreColocation, type MembreColocation } from "../votre-colocation";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: "Mes paiements" };
 
@@ -441,7 +442,7 @@ export default async function PagePaiementsLocataire(
           {historiqueCommenceApresLeBail && (
             <p className="mt-3 text-xs text-muted-foreground" data-historique-depuis>
               Cet historique commence en {moisLong(lignesLoyer[0].periode)} : les mois antérieurs de votre bail
-              (depuis le {formaterDate(bail.date_debut)}) n&apos;y figurent pas. Pour un mois plus ancien, écrivez à
+              (depuis le {formaterDate(bail.date_debut)}) n’y figurent pas. Pour un mois plus ancien, écrivez à
               votre {qui}.
             </p>
           )}
@@ -556,10 +557,10 @@ export default async function PagePaiementsLocataire(
               restitué sous {restitution.delai_mois} mois
               {restitution.delai_mois === 2
                 ? restitution.sans_edl_entree
-                  ? " (sans état des lieux d'entrée, toute retenue devra être justifiée, pièces à l'appui)"
-                  : " (des écarts ont été relevés à l'état des lieux — les retenues seront justifiées, pièces à l'appui)"
+                  ? " (sans état des lieux d’entrée, toute retenue devra être justifiée, pièces à l’appui)"
+                  : " (des écarts ont été relevés à l’état des lieux — les retenues seront justifiées, pièces à l’appui)"
                 : " (état des lieux conforme)"}
-              . Le décompte détaillé apparaîtra ici dès qu&apos;il sera établi.
+              . Le décompte détaillé apparaîtra ici dès qu’il sera établi.
             </p>
           ) : (
             <>
@@ -570,7 +571,7 @@ export default async function PagePaiementsLocataire(
                 </div>
                 {Number(restitution.impayes ?? 0) > 0 && (
                   <div className="ligne-info">
-                    <span>Loyers et charges restés dus, imputés d&apos;abord</span>
+                    <span>Loyers et charges restés dus, imputés d’abord</span>
                     <span className="montant">− {eur(Number(restitution.impayes))}</span>
                   </div>
                 )}
@@ -588,7 +589,7 @@ export default async function PagePaiementsLocataire(
                 {aEchoue(eRetenues) && (
                   <div className="ligne-info">
                     <span className="text-destructive-soft-foreground">
-                      Le détail des retenues n&apos;a pas pu être lu — le solde
+                      Le détail des retenues n’a pas pu être lu — le solde
                       ci-dessous ne se déduit donc pas des lignes affichées.
                     </span>
                   </div>
@@ -600,7 +601,7 @@ export default async function PagePaiementsLocataire(
                       <small className="block text-muted-foreground">
                         coût {eur(Number(r.cout))}
                         {r.age_ans != null && r.duree_vie_ans != null
-                          ? ` · vétusté déduite (${Number(r.age_ans).toLocaleString("fr-FR")} an${Number(r.age_ans) > 1 ? "s" : ""} sur ${Number(r.duree_vie_ans).toLocaleString("fr-FR")})`
+                          ? ` · vétusté déduite (${nombreAffiche(Number(r.age_ans))} an${Number(r.age_ans) > 1 ? "s" : ""} sur ${nombreAffiche(Number(r.duree_vie_ans))})`
                           : ""}
                         {r.justificatif_document && (
                           <>
@@ -629,7 +630,7 @@ export default async function PagePaiementsLocataire(
               </div>
               <p className="mt-2.5 text-xs text-muted-foreground">
                 Décompte établi le{" "}
-                {restitution.date_emission ? formaterDate(restitution.date_emission) : "—"}. L&apos;usure
+                {restitution.date_emission ? formaterDate(restitution.date_emission) : "—"}. L’usure
                 normale du logement est déduite des retenues (décote de
                 vétusté) : elle ne peut pas vous être facturée. Un désaccord ?{" "}
                 <Link href={`/locataire/${orgId}/contact`} className="lien-discret">

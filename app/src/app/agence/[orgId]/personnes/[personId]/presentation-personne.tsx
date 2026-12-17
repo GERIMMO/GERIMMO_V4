@@ -32,7 +32,7 @@ export function PresentationPersonne({ personne, roles, sansRole, retour, editio
         </div>
       </header>
       <dl className={styles.coordonnees}>
-        <div><dt><Mail size={15} aria-hidden="true"/>Email</dt><dd>{personne.email ? <a href={`mailto:${personne.email.replace(/[\r\n]/g, "")}`} aria-label={`${personne.email} : écrire à ${nom}`}>{personne.email}</a> : <a href={lienModifier} className={styles.manquant}>Ajouter un email</a>}</dd></div>
+        <div><dt><Mail size={15} aria-hidden="true"/>E-mail</dt><dd>{personne.email ? <a href={`mailto:${personne.email.replace(/[\r\n]/g, "")}`} aria-label={`${personne.email} : écrire à ${nom}`}>{personne.email}</a> : <a href={lienModifier} className={styles.manquant}>Ajouter un e-mail</a>}</dd></div>
         <div><dt><Phone size={15} aria-hidden="true"/>Téléphone</dt><dd>{personne.telephone ? <a href={`tel:${personne.telephone.replace(/[^\d+]/g, "")}`} aria-label={`${personne.telephone} : appeler ${nom}`}>{personne.telephone}</a> : <span className={styles.nonRenseigne}>Non renseigné</span>}</dd></div>
         <div><dt><MapPin size={15} aria-hidden="true"/>Adresse</dt><dd>{adresse || <a href={lienModifier} className={styles.manquant}>Ajouter une adresse</a>}{adresse && !adresseComplete && <a className={styles.completer} href={lienModifier}>Compléter l’adresse</a>}</dd></div>
         {physique && <div><dt><UserRound size={15} aria-hidden="true"/>État civil</dt><dd>{personne.date_naissance || personne.commune_naissance ? <>

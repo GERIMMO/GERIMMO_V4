@@ -134,7 +134,7 @@ export async function creerPersonne(
     };
   }
   if (!morale && !prenom) return { erreur: "Le prénom est obligatoire.", valeurs };
-  if (!email) return { erreur: "L'adresse email est obligatoire.", valeurs };
+  if (!email) return { erreur: "L’adresse e-mail est obligatoire.", valeurs };
   // Décision du dirigeant du 20/11/2026 : la fiche d'un LOCATAIRE n'exige plus sa date ni sa commune de naissance. Un
   // locataire déjà en place a signé son bail ailleurs : ces deux mentions ne servent qu'au contrat que Gerimmo rédige,
   // et le récapitulatif du bail les réclame alors (« Date de naissance du locataire », « commune de naissance »).
@@ -144,7 +144,7 @@ export async function creerPersonne(
     return { erreur: "La date et la commune de naissance sont obligatoires pour établir les contrats.", valeurs };
   }
   if (!adresse || !codePostal || !ville) {
-    return { erreur: "L'adresse complète (voie, code postal et ville) est obligatoire pour les documents.", valeurs };
+    return { erreur: "L’adresse complète (voie, code postal et ville) est obligatoire pour les documents.", valeurs };
   }
   const refusFiche =
     verifierTelephone(telephone) ??
@@ -181,7 +181,7 @@ export async function creerPersonne(
   if (cle) {
     const deja = await ficheDeLaCle(supabase, orgId, cle);
     if (deja.indisponible) {
-      return { erreur: "La vérification de cette demande n'a pas pu être faite. Réessayez : la fiche ne sera pas créée deux fois.", valeurs };
+      return { erreur: "La vérification de cette demande n’a pas pu être faite. Réessayez : la fiche ne sera pas créée deux fois.", valeurs };
     }
     if (deja.fiche) {
       if (!memeDemande(deja.fiche, ligne)) return { ...refusSaisieDifferente(deja.fiche.id), valeurs };
@@ -192,7 +192,7 @@ export async function creerPersonne(
   if (!cree && (await emailDejaPris(supabase, orgId, email, estBailleurSociete(ligne.qualite)))) {
     return {
       erreur:
-        `Cette adresse email est déjà portée par une autre fiche ${deLEspaceDeGestion(roleGerant)} — une adresse ne peut appartenir qu'à une seule personne.`,
+        `Cette adresse e-mail est déjà portée par une autre fiche ${deLEspaceDeGestion(roleGerant)} — une adresse ne peut appartenir qu’à une seule personne.`,
       valeurs,
     };
   }
@@ -302,7 +302,7 @@ export async function creerPersonne(
     return {
       succes: "Fiche créée.",
       avertissement:
-        "Un homonyme avec la même date de naissance existe déjà (même en inversant nom et prénom) — vérifiez qu'il ne s'agit pas d'un doublon.",
+        "Un homonyme avec la même date de naissance existe déjà (même en inversant nom et prénom) — vérifiez qu’il ne s’agit pas d’un doublon.",
     };
   }
   revalidatePath(`/agence/${orgId}/personnes`);
@@ -368,10 +368,10 @@ export async function archiverPersonne(
         .limit(1),
     ]);
   if ((detentions ?? []).length > 0) {
-    return { erreur: "Cette personne détient un lot : clore la détention avant d'archiver." };
+    return { erreur: "Cette personne détient un lot : clore la détention avant d’archiver." };
   }
   if ((mandats ?? []).length > 0) {
-    return { erreur: "Cette personne a un mandat non résilié : résilier avant d'archiver." };
+    return { erreur: "Cette personne a un mandat non résilié : résilier avant d’archiver." };
   }
   if ((baux ?? []).length > 0 || (roles ?? []).length > 0) {
     return { erreur: "Cette personne figure sur un bail : la fiche reste active." };
@@ -429,14 +429,14 @@ export async function modifierPersonne(
   if (!actuelle) return { erreur: "Fiche introuvable.", valeurs };
   if (actuelle.prenom && !prenom) return { erreur: "Le prénom est obligatoire.", valeurs };
   // L'email reste obligatoire et unique dans l'agence (recette 08/08)
-  if (!email) return { erreur: "L'adresse email est obligatoire.", valeurs };
+  if (!email) return { erreur: "L’adresse e-mail est obligatoire.", valeurs };
   // Décision du 20/11/2026 : une fiche créée sans naissance (locataire déjà en place) reste modifiable sans elle.
   // Une naissance déjà enregistrée, en revanche, ne s'efface pas : un contrat rédigé par Gerimmo peut la porter.
   if (actuelle.prenom && ((actuelle.date_naissance && !dateNaissance) || (actuelle.commune_naissance && !communeNaissance))) {
-    return { erreur: "La date et la commune de naissance déjà enregistrées ne s'effacent pas : elles servent à établir les contrats. Corrigez-les si elles sont inexactes.", valeurs };
+    return { erreur: "La date et la commune de naissance déjà enregistrées ne s’effacent pas : elles servent à établir les contrats. Corrigez-les si elles sont inexactes.", valeurs };
   }
   if (!adresse || !codePostal || !ville) {
-    return { erreur: "L'adresse complète (voie, code postal et ville) est obligatoire pour les documents.", valeurs };
+    return { erreur: "L’adresse complète (voie, code postal et ville) est obligatoire pour les documents.", valeurs };
   }
   const refusFiche =
     verifierTelephone(telephone) ??
@@ -446,7 +446,7 @@ export async function modifierPersonne(
   if (await emailDejaPris(supabase, orgId, email, estBailleurSociete(qualite), personId)) {
     return {
       erreur:
-        `Cette adresse email est déjà portée par une autre fiche ${deLEspaceDeGestion(role)}.`,
+        `Cette adresse e-mail est déjà portée par une autre fiche ${deLEspaceDeGestion(role)}.`,
       valeurs,
     };
   }

@@ -258,13 +258,13 @@ describe("points 1 et 6 — formulaire de révision", () => {
     expect(formulaire).toContain("(anneeReference !== null && Number.isFinite(anneeIndiceRetenue) && anneeIndiceRetenue > anneeReference + 1);");
     expect(formulaire).toContain("{anneeSautee && (\n              <div className=\"space-y-1\" data-irl-precedent>");
     expect(formulaire).toContain('name="irl_precedent"');
-    expect(formulaire).toContain("Une révision qui n&apos;a pas été faite n&apos;est pas rattrapée : le loyer se révise sur un an");
+    expect(formulaire).toContain("Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an");
   });
 
   it("l'aperçu suit la date de demande saisie et dit le refus quand la base refuserait", () => {
     expect(formulaire).toContain("surChangement={setDateDemandeSaisie}");
     expect(formulaire).toContain("const datesDuJour = aujourdhui ? datesRevisionIrl(dateDebut, demandeApercu) : null;");
-    expect(formulaire).toContain("n&apos;a pas encore eu lieu : elle serait refusée.");
+    expect(formulaire).toContain("n’a pas encore eu lieu : elle serait refusée.");
     expect(formulaire).toContain("est passé, elle serait refusée.");
   });
 });

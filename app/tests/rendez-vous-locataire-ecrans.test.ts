@@ -99,13 +99,13 @@ describe("libellés, motifs et alertes", () => {
 describe("ce que le locataire lit de sa demande", () => {
   it("en attente : le rendez-vous actuel reste valable, avec l'échéance", () => {
     const e = etatDemandeLocataire(rv({ demande_id: "d", demande_type: "report", demande_statut: "en_attente", demandee_le: "2026-10-15T08:00:00Z", expire_le: "2026-10-17T08:00:00Z" }), { interlocuteur: "gestionnaire" });
-    expect(e?.detail).toMatch(/reste valable tant que l'artisan n'a pas répondu/);
+    expect(e?.detail).toMatch(/reste valable tant que l['’]artisan n['’]a pas répondu/);
     expect(e?.detail).toMatch(/réponse attendue avant le samedi 17 octobre à 10 h/);
   });
 
   it("acceptée : la nouvelle date ; refusée : le motif de l'artisan et le rendez-vous maintenu", () => {
     expect(etatDemandeLocataire(rv({ demande_id: "d", demande_type: "report", demande_statut: "acceptee", nouveau_debut: "2026-10-24T12:00:00Z", nouvelle_fin: "2026-10-24T16:00:00Z" }), { interlocuteur: "gestionnaire" })?.titre)
-      .toBe("L'artisan a accepté : nouveau rendez-vous le samedi 24 octobre, 14 h – 18 h");
+      .toBe("L’artisan a accepté : nouveau rendez-vous le samedi 24 octobre, 14 h – 18 h");
     const refus = etatDemandeLocataire(rv({ demande_id: "d", demande_type: "report", demande_statut: "refusee", reponse_motif: "Chantier ailleurs" }), { interlocuteur: "gestionnaire" });
     expect(refus?.titre).toMatch(/votre gestionnaire va vous appeler/);
     expect(refus?.detail).toContain("« Chantier ailleurs »");
@@ -125,7 +125,7 @@ describe("ce que le locataire lit de sa demande", () => {
   });
 
   it("report impossible : on dit pourquoi (plafond, ou moins de 24 h), jamais un bouton qui échouerait", () => {
-    expect(raisonSansReport(rv({ report_possible: false, reports_restants: 0 }), "gestionnaire")).toMatch(/déjà fait l'objet de 2 demandes de report/);
+    expect(raisonSansReport(rv({ report_possible: false, reports_restants: 0 }), "gestionnaire")).toMatch(/déjà fait l['’]objet de 2 demandes de report/);
     expect(raisonSansReport(rv({ report_possible: false, reports_restants: 1, annulation_tardive: true }), "gestionnaire")).toMatch(/moins de 24 heures/);
     // La raison du délai n'est jamais devinée : sans le drapeau de la base, aucune phrase (ex. demande échue).
     expect(raisonSansReport(rv({ report_possible: false, reports_restants: 1, demande_id: "d", demande_type: "report", demande_statut: "expiree" }), "gestionnaire")).toBeNull();
@@ -211,7 +211,7 @@ describe.each(HORLOGES_CRENEAUX)("les actions du locataire — $nom", ({ instant
     expect(m.rpc).not.toHaveBeenCalled();
   });
 
-  it("report refusé par la base (moins de 24 h) : le message de la base, et personne n'est prévenu", async () => {
+  it("report refusé par la base (moins de 24 h) : le message de la base, et personne n’est prévenu", async () => {
     m.rpc.mockResolvedValue({ data: null, error: { message: "Le rendez-vous est dans moins de 24 heures : il ne peut plus être reporté ici. Vous pouvez encore l'annuler, ou appeler votre gestionnaire" } });
     const r = await demanderReportRdv("org-1", "iv-1", {}, report());
     expect(r.erreur).toMatch(/moins de 24 heures/);
@@ -223,7 +223,7 @@ describe.each(HORLOGES_CRENEAUX)("les actions du locataire — $nom", ({ instant
     const f = new FormData();
     f.set("cle_envoi", CLE);
     f.set("motif", "probleme_resolu");
-    expect((await annulerRdvLocataire("org-1", "iv-1", {}, f)).erreur).toMatch(/Confirmez l'annulation/);
+    expect((await annulerRdvLocataire("org-1", "iv-1", {}, f)).erreur).toMatch(/Confirmez l’annulation/);
     expect(m.rpc).not.toHaveBeenCalled();
     f.set("confirmation", "oui");
     m.rpc.mockResolvedValue({ data: "demande-2", error: null });

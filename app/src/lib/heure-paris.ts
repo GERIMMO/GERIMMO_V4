@@ -8,7 +8,7 @@
 export const FUSEAU_PARIS = "Europe/Paris";
 
 /** La mention à poser une seule fois par page. */
-export const NOTE_FUSEAU = "Heures affichées à l'heure de Paris.";
+export const NOTE_FUSEAU = "Heures affichées à l’heure de Paris.";
 
 type Horodatage = string | number | Date | null | undefined;
 

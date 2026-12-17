@@ -78,7 +78,7 @@ describe("l'action « refuser le devis »", () => {
     const r = await refuserDevis("org", "devis", {}, formulaire({ motif: ` ${MOTIF} `, cle_envoi: CLE.toUpperCase() }));
     expect(banc.rpc).toHaveBeenCalledWith("refuser_devis", { p_org: "org", p_devis: "devis", p_motif: MOTIF, p_cle: CLE });
     expect(banc.notifier).toHaveBeenCalledTimes(1);
-    expect(r.succes).toMatch(/Devis refusé — l'artisan est prévenu/);
+    expect(r.succes).toMatch(/Devis refusé — l’artisan est prévenu/);
     expect(r.avertissement).toBeUndefined();
   });
 
@@ -87,7 +87,7 @@ describe("l'action « refuser le devis »", () => {
   it("pendant le lancement, l'e-mail retenu par la liste du pilote est dit comme une règle, pas comme une panne", async () => {
     banc.notifier.mockResolvedValue({ envoyee: false, motif: "echec_envoi" });
     const r = await refuserDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
-    expect(r.succes).toMatch(/Devis refusé — l'artisan lira votre motif dans son espace \(pendant le lancement, ce message ne part pas par e-mail\)/);
+    expect(r.succes).toMatch(/Devis refusé — l’artisan lira votre motif dans son espace \(pendant le lancement, ce message ne part pas par e-mail\)/);
     expect(r.avertissement).toBeUndefined();
   });
 
@@ -96,7 +96,7 @@ describe("l'action « refuser le devis »", () => {
     banc.notifier.mockResolvedValue({ envoyee: false, motif: "echec_envoi" });
     const r = await refuserDevis("org", "devis", {}, formulaire({ motif: MOTIF, cle_envoi: CLE }));
     expect(r.succes).toMatch(/Devis refusé/);
-    expect(r.avertissement).toMatch(/n'a pas pu partir/);
+    expect(r.avertissement).toMatch(/n['’]a pas pu partir/);
   });
 
   it("un envoi rejoué (la base répond « déjà prise ») n'envoie pas de second e-mail", async () => {
@@ -160,7 +160,7 @@ describe("le volet artisan du gérant", () => {
     expect(html).toContain("1 devis refusé");
     expect(html).toContain("Refusé le");
     expect(html).toContain("13/10/2026");
-    expect(html).toContain(`Motif transmis à l&#x27;artisan : « ${MOTIF} »`);
+    expect(html).toContain(`Motif transmis à l’artisan : « ${MOTIF} »`);
     expect(html).not.toContain("Retenir ce devis");
     expect(html).not.toContain("Confirmer le refus");
     // L'état de la demande refusée est nommé, jamais en clair technique.

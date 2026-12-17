@@ -288,8 +288,8 @@ export default async function PageEdl(
               problème à la sortie, au moment de justifier une retenue. */}
           {sortieDepuisEntree && (
             <p className="mb-4 text-sm text-muted-foreground">
-              La grille de sortie reprend exactement celle de l&apos;état des lieux
-              d&apos;entrée signé — élément par élément.
+              La grille de sortie reprend exactement celle de l’état des lieux
+              d’entrée signé — élément par élément.
               {/* RM-1.13.1 */}
             </p>
           )}
@@ -297,15 +297,15 @@ export default async function PageEdl(
             <div className="mb-4 border-l-[3px] border-l-warning bg-warning-soft p-3 text-sm">
               <p className="font-medium">
                 {toutesLignes.length === 0
-                  ? "Cet état des lieux n'a pas de grille."
+                  ? "Cet état des lieux n’a pas de grille."
                   : "Cet état des lieux ne détaille aucune pièce."}
               </p>
               <p className="mt-1 text-muted-foreground">
                 {toutesLignes.length === 0
-                  ? "Sa génération n'a pas abouti — régénérez-la avant toute saisie."
+                  ? "Sa génération n’a pas abouti — régénérez-la avant toute saisie."
                   : lotAPieces
                     ? "La grille a été générée avant la déclaration des pièces du lot : elle se limite aux éléments généraux. Régénérez-la pour détailler chaque pièce — sinon, à la sortie, il sera difficile de rattacher une dégradation à un endroit précis."
-                    : "Le lot n'a pas de pièces déclarées : la grille se limite aux éléments généraux. À la sortie, il sera difficile de rattacher une dégradation à un endroit précis — et donc de justifier une retenue sur le dépôt de garantie."}
+                    : "Le lot n’a pas de pièces déclarées : la grille se limite aux éléments généraux. À la sortie, il sera difficile de rattacher une dégradation à un endroit précis — et donc de justifier une retenue sur le dépôt de garantie."}
               </p>
               {/* Revue 23/08 : régénérer remplace la grille — le dire quand
                   des états ont déjà été saisis, plutôt que les perdre muet. */}
@@ -362,7 +362,7 @@ export default async function PageEdl(
 
       <Card key="annexes" id="edl-compteurs">
         <CardHeader>
-          <CardTitle className="text-base">Compteurs & clés</CardTitle>
+          <CardTitle className="text-base">Compteurs et clés</CardTitle>
           <CardDescription>
             {edl.type === "sortie"
               ? "Les compteurs et les clés de l’entrée sont repris ici : relevez l’index de sortie et comptez ce qui est rendu — l’entrée s’affiche en regard."

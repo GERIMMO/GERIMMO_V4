@@ -138,7 +138,7 @@ describe("outil public IRL, saisie manuelle : le garde-fou refuse le loyer et la
     expect(nouveauLoyer(i)).toBeUndefined();
     expect(pastille(i)).toBe("À corriger");
     expect(alertes(i).some((a) => a.startsWith("Révision refusée : vérifiez les indices saisis."))).toBe(true);
-    expect(tous(i).some((e) => e.type === "p" && texte(e.props.children) === "Aucun nouveau loyer n'est calculé avec ces indices.")).toBe(true);
+    expect(tous(i).some((e) => e.type === "p" && texte(e.props.children) === "Aucun nouveau loyer n’est calculé avec ces indices.")).toBe(true);
     expect(boutonImprimer(i)?.props.disabled).toBe(true);
     // Chaque mention de la lettre est remplie : plus rien ne manque à la lettre. Le bouton reste inactif à cause du
     // garde-fou seul, et le message dit de corriger les indices, pas de « compléter » le calcul (tout y est saisi).
@@ -153,8 +153,8 @@ describe("outil public IRL, saisie manuelle : le garde-fou refuse le loyer et la
     expect(pastille(i)).toBe("À corriger");
     expect(boutonImprimer(i)?.props.disabled).toBe(true);
     expect(boutonImprimer(i)?.props["aria-describedby"]).toBe("irl-lettre-manque");
-    expect(raisonLettre(i)).toBe("Pour imprimer la lettre, corrigez d'abord les indices saisis.");
-    expect(raisonImprimee(i)).toBe("Pour imprimer la lettre, corrigez d'abord les indices saisis.");
+    expect(raisonLettre(i)).toBe("Pour imprimer la lettre, corrigez d’abord les indices saisis.");
+    expect(raisonImprimee(i)).toBe("Pour imprimer la lettre, corrigez d’abord les indices saisis.");
     // L'indice corrigé : le calcul revient, la lettre s'imprime, aucun message.
     await saisir(i, "irl-indice-ref", "146,68");
     expect(nouveauLoyer(i)).toMatch(/^859,79\s€$/);
@@ -179,11 +179,11 @@ describe("outil public IRL, saisie manuelle : le garde-fou refuse le loyer et la
     await saisir(i, "irl-indice-nouv", "148,37");
     await saisir(i, "irl-bailleur-nom", "Durand Paul");
     expect(raisonLettre(i)).toBe(
-      "Pour imprimer la lettre, corrigez d'abord les indices saisis, puis renseignez l'adresse du bailleur, le nom du locataire, l'adresse du logement, la date de la lettre et la date d'effet de la révision."
+      "Pour imprimer la lettre, corrigez d’abord les indices saisis, puis renseignez l’adresse du bailleur, le nom du locataire, l’adresse du logement, la date de la lettre et la date d’effet de la révision."
     );
     // Un champ du calcul vide : c'est bien le calcul qui reste à compléter (message inchangé).
     await saisir(i, "irl-loyer", "");
-    expect(raisonLettre(i)).toMatch(/^Pour imprimer la lettre, complétez d'abord le calcul du nouveau loyer, puis renseignez /);
+    expect(raisonLettre(i)).toMatch(/^Pour imprimer la lettre, complétez d’abord le calcul du nouveau loyer, puis renseignez /);
     i.demonter();
   });
 });

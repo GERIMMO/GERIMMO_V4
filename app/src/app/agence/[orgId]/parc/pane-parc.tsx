@@ -43,7 +43,7 @@ export async function PaneParc({
   const retour = (
     // Sous 900px, le lien .retour-liste de la page fait le même travail
     <Link href={`${base}/parc`} className="lien-discret text-sm max-[900px]:hidden">
-      ← Vue d&apos;ensemble
+      ← Vue d’ensemble
     </Link>
   );
 
@@ -162,7 +162,7 @@ function Introuvable({ retour }: { retour: React.ReactNode }) {
   return (
     <div className="min-w-0 space-y-3">
       {retour}
-      <div className="vide">Cet élément n&apos;existe plus. Choisissez-en un autre dans la liste.</div>
+      <div className="vide">Cet élément n’existe plus. Choisissez-en un autre dans la liste.</div>
     </div>
   );
 }

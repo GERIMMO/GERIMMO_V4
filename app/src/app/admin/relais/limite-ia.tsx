@@ -3,6 +3,7 @@ import { nomArret } from '@/lib/nom-arret-supervision';
 import { formaterDateHeureParis } from '@/lib/heure-paris';
 import { FormulaireLimiteIA } from './limite-ia-formulaire';
 import { MARQUE } from "../../../lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type ReglageLimiteIA = { plafond_jour: number; modifie_le: string; modifie_par: string | null; ia_active?: boolean };
 
@@ -54,7 +55,7 @@ export function LimiteAppelsIA({ reglage, jour, lisible, auteur }: {
       )}
       <p className="text-sm text-muted-foreground">
         Limite par défaut : {PLAFOND_IA_PAR_DEFAUT} appels par jour. Elle se règle de 0 à{' '}
-        {PLAFOND_IA_MAXIMUM.toLocaleString('fr-FR')} ; à 0, plus aucun appel payant ne part.{' '}
+        {nombreAffiche(PLAFOND_IA_MAXIMUM)} ; à 0, plus aucun appel payant ne part.{' '}
         {reglage?.modifie_par
           ? `Dernier réglage le ${formaterDateHeureParis(reglage.modifie_le)}${auteur ? ` par ${auteur}` : ''}.`
           : 'Valeur par défaut, jamais modifiée.'}

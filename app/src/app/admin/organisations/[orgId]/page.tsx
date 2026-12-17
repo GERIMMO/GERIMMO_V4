@@ -143,7 +143,7 @@ export default async function PageAdminOrganisation(
   // n'est pas remplie. Une ligne le dit, avec le geste ; les champs remplis s'affichent.
   const champs: [string, string | null | undefined][] = [
     ["Adresse", [organisation.address_line1, [organisation.postal_code, organisation.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null],
-    ["Email de contact", organisation.email_contact],
+    ["E-mail de contact", organisation.email_contact],
     ["Téléphone", organisation.telephone],
     ...((famille === "agence" || organisation.siret) ? [["SIRET", organisation.siret]] as [string, string | null][] : []),
     ...(famille === "agence" ? ([["Carte professionnelle", organisation.carte_pro], ["Garantie financière", organisation.garantie_financiere]] as [string, string | null][]) : []),
@@ -278,7 +278,7 @@ export default async function PageAdminOrganisation(
                 <Info libelle={abo.annulation_demandee ? "Fin (résiliée)" : "Prochaine échéance"}>
                   {formaterDate(abo.periode_fin)}
                   {abo.periodicite_suivante && abo.periodicite_suivante !== abo.periodicite
-                    ? ` — passage ${abo.periodicite_suivante === "annuel" ? "à l'annuel" : "au mensuel"} programmé`
+                    ? ` — passage ${abo.periodicite_suivante === "annuel" ? "à l’annuel" : "au mensuel"} programmé`
                     : ""}
                 </Info>
               )}
@@ -287,7 +287,7 @@ export default async function PageAdminOrganisation(
               )}
               {abo.avantages_en_attente > 0 && (
                 <Info libelle="Parrainage">
-                  {abo.avantages_en_attente} avantage{abo.avantages_en_attente > 1 ? "s" : ""} en attente d&apos;arbitrage
+                  {abo.avantages_en_attente} avantage{abo.avantages_en_attente > 1 ? "s" : ""} en attente d’arbitrage
                 </Info>
               )}
             </>

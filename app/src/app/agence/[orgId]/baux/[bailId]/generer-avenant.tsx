@@ -30,7 +30,7 @@ export function GenererAvenant({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <Label htmlFor="avenant-objet">Objet de l&apos;avenant</Label>
+        <Label htmlFor="avenant-objet">Objet de l’avenant</Label>
         <Input
           id="avenant-objet"
           value={objet}
@@ -53,7 +53,7 @@ export function GenererAvenant({
           className={classeTextarea}
         />
         <p className="text-xs text-muted-foreground">
-          Chaque ligne devient un paragraphe de l&apos;avenant ; toutes les autres
+          Chaque ligne devient un paragraphe de l’avenant ; toutes les autres
           clauses du bail demeurent inchangées.
         </p>
       </div>
@@ -63,12 +63,12 @@ export function GenererAvenant({
           code="avenant"
           cibleId={bailId}
           cheminRetour={cheminRetour}
-          libelle="Générer l'avenant (PDF)"
+          libelle="Générer l’avenant (PDF)"
           options={{ objet: objet.trim(), modifications }}
         />
       ) : (
         <Button type="button" size="sm" variant="outline" disabled>
-          Générer l&apos;avenant (PDF)
+          Générer l’avenant (PDF)
         </Button>
       )}
     </div>

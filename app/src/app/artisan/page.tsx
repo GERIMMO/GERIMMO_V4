@@ -23,7 +23,7 @@ import { exclusionLue } from "@/lib/artisan-prive-exclusion";
 import { nonLusPar } from "@/lib/echanges-intervention";
 import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: `Aujourd'hui — ${MARQUE.nom}` };
+export const metadata = { title: `Aujourd’hui — ${MARQUE.nom}` };
 
 /**
  * L'écran d'arrivée : CE QUI M'ATTEND, dans l'ordre où il faut s'en occuper.
@@ -140,7 +140,7 @@ export default async function PageArtisanAccueil() {
       {lectureIncertaine && (
         <Erreur>
           Connexion instable : cette page peut être incomplète. Ne concluez pas
-          d&apos;une liste vide qu&apos;il n&apos;y a rien — rechargez dans un instant.
+          d’une liste vide qu’il n’y a rien — rechargez dans un instant.
         </Erreur>
       )}
 
@@ -154,7 +154,7 @@ export default async function PageArtisanAccueil() {
                 {texteEcheance(piece.jours_avant_echeance, piece.expiree)}
                 {piece.type === "decennale" && degre === "expiree" && (
                   <span className="block text-[var(--destructive-soft-foreground)]">
-                    Vous n&apos;êtes plus proposé pour les travaux qui l&apos;exigent.
+                    Vous n’êtes plus proposé pour les travaux qui l’exigent.
                     Vos interventions en cours, elles, ne sont pas interrompues.
                   </span>
                 )}

@@ -28,7 +28,7 @@ export async function preparerDepotsDirects(form:FormData,options:{imagesSeuleme
    if(fichier.size>MAX_DEPOT_DIRECT)throw new ErreurDepotDirect(messageFichierTropGros(fichier.name,fichier.size,MAX_DEPOT_DIRECT));
    informer('Vérification du fichier…');
    const octets=new Uint8Array(await fichier.arrayBuffer());const mime=detecterMimeReel(octets);
-   if(options.imagesSeulement&&mime!=='image/jpeg'&&mime!=='image/png')throw new ErreurDepotDirect(`Le fichier « ${fichier.name} » n'est pas une image JPEG ou PNG.`);
+   if(options.imagesSeulement&&mime!=='image/jpeg'&&mime!=='image/png')throw new ErreurDepotDirect(`Le fichier « ${fichier.name} » n’est pas une image JPEG ou PNG.`);
    if(!mime||(mime==='application/pdf'&&!pdfComplet(octets)))throw new ErreurDepotDirect('Choisissez un PDF complet, JPEG ou PNG.');
    if(mime!=='application/pdf'&&!(await imageLisible(octets,mime)))throw new ErreurDepotDirect(`L’image « ${fichier.name} » est endommagée ou illisible. Choisissez une photo ou un scan qui s’ouvre sur votre appareil.`);
    const precedent=transferts.get(fichier);

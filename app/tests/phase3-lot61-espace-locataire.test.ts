@@ -302,8 +302,8 @@ describe("Mes paiements : historique et dette", () => {
     const html = await rendre(PageLoyers);
     const situation = texteDe(carteSituation(html));
     expect(situation).toMatch(/Reste à payer.*Échu le 5 novembre 2025.*400,00 €/);
-    expect(situation).not.toContain("Impossible d'afficher");
-    expect(texteDe(html)).toContain("Impossible d'afficher le statut de votre départ");
+    expect(situation).not.toContain("Impossible d’afficher");
+    expect(texteDe(html)).toContain("Impossible d’afficher le statut de votre départ");
     expect(texteDe(html)).not.toContain("Demander un plan de paiement");
   });
 
@@ -321,14 +321,14 @@ describe("Mes paiements : historique et dette", () => {
 
   it("une lecture du départ en échec sans bail en cours est signalée dans la carte", async () => {
     banc.erreurDepart = true;
-    expect(texteDe(carteSituation(await rendre(PageLoyers)))).toContain("Impossible d'afficher la situation de votre bail");
+    expect(texteDe(carteSituation(await rendre(PageLoyers)))).toContain("Impossible d’afficher la situation de votre bail");
   });
 
   it("le bail commence avant le premier mois de l'historique : l'écran le dit", async () => {
     banc.donnees = { mon_echeancier_locataire: [novembre], mon_bail_locataire: [bail] };
     const texte = texteDe(await rendre(PageLoyers));
     expect(texte).toContain(
-      "Cet historique commence en novembre 2026 : les mois antérieurs de votre bail (depuis le 01/10/2026) n'y figurent pas. Pour un mois plus ancien, écrivez à votre gestionnaire.",
+      "Cet historique commence en novembre 2026 : les mois antérieurs de votre bail (depuis le 01/10/2026) n’y figurent pas. Pour un mois plus ancien, écrivez à votre gestionnaire.",
     );
   });
   it("témoin : l'historique commence le mois du bail, aucune mention", async () => {
@@ -512,9 +512,9 @@ describe("Accueil : un terme à vérifier n'est pas dit « à jour »", () => {
 
   it("témoin : sans terme à vérifier, l'accueil dit « Rien à régler pour l'instant »", async () => {
     banc.donnees = { mon_bail_locataire: [bail], mon_echeancier_locataire: [moisPaye] };
-    expect(texteDe(await rendre(PageAccueil))).toContain("Rien à régler pour l'instant");
+    expect(texteDe(await rendre(PageAccueil))).toContain("Rien à régler pour l’instant");
     banc.donnees = { mon_depart_individuel_locataire: true, mon_echeancier_locataire: [] };
-    expect(texteDe(await rendre(PageAccueil))).toContain("Rien à régler pour l'instant");
+    expect(texteDe(await rendre(PageAccueil))).toContain("Rien à régler pour l’instant");
   });
 });
 
@@ -541,7 +541,7 @@ describe("Mes demandes : la discussion suit SA demande et la nomme", () => {
   it("deux demandes, une seule intervention : la discussion est rendue sous la PREMIÈRE, avant la seconde, et la nomme", async () => {
     // L'ordre de la capture : la demande avec artisan d'abord, la demande « devis encore ouverte » ensuite.
     banc.donnees = {
-      mes_incidents_locataire: [incident("a", "Fuite sous l'évier"), incident("b", "Demande de devis encore ouverte")],
+      mes_incidents_locataire: [incident("a", "Fuite sous l’évier"), incident("b", "Demande de devis encore ouverte")],
       mon_suivi_intervention: [suivi("a", "artisan_retenu", "mission-a"), suivi("b", "recherche_artisan", null)],
       mon_bail_locataire: [bail],
     };
@@ -552,14 +552,14 @@ describe("Mes demandes : la discussion suit SA demande et la nomme", () => {
     // Avant le correctif : la discussion venait APRÈS la carte de la demande « b » (elle se lisait comme la sienne).
     expect(discussion).toBeLessThan(carteB);
     expect(html.match(/data-discussion=/g)).toHaveLength(1);
-    expect(texteDe(html)).toContain(`Discussion mission-a | ${nomDemande({ categorie: "plomberie_fuite", description: "Fuite sous l'évier" })}`);
+    expect(texteDe(html)).toContain(`Discussion mission-a | ${nomDemande({ categorie: "plomberie_fuite", description: "Fuite sous l’évier" })}`);
     // La carte et sa discussion sont dans un même bloc.
     expect(html).toMatch(/<div class="space-y-1.5" data-demande-et-discussion="a">/);
   });
 
   it("chaque demande a sa discussion quand les deux ont une intervention", async () => {
     banc.donnees = {
-      mes_incidents_locataire: [incident("a", "Fuite sous l'évier"), incident("b", "Chasse d'eau")],
+      mes_incidents_locataire: [incident("a", "Fuite sous l’évier"), incident("b", "Chasse d'eau")],
       mon_suivi_intervention: [suivi("a", "artisan_retenu", "mission-a"), suivi("b", "artisan_retenu", "mission-b")],
       mon_bail_locataire: [bail],
     };
@@ -604,8 +604,8 @@ describe("/compte/donnees : même renvoi, même bandeau que /compte", () => {
   const donnees = async (recherche: Record<string, string> = {}) =>
     renderToStaticMarkup((await PageDonnees({ searchParams: Promise.resolve(recherche) })) as never);
   for (const cas of [
-    { type: "agence" as const, phrase: "Pour tout ce qui concerne votre location, écrivez à votre gestionnaire depuis Mon gestionnaire : c'est lui qui y répond, sous un mois." },
-    { type: "proprietaire_direct" as const, phrase: "Pour tout ce qui concerne votre location, écrivez à votre bailleur depuis Mon bailleur : c'est lui qui y répond, sous un mois." },
+    { type: "agence" as const, phrase: "Pour tout ce qui concerne votre location, écrivez à votre gestionnaire depuis Mon gestionnaire : c’est lui qui y répond, sous un mois." },
+    { type: "proprietaire_direct" as const, phrase: "Pour tout ce qui concerne votre location, écrivez à votre bailleur depuis Mon bailleur : c’est lui qui y répond, sous un mois." },
   ]) {
     it(`locataire (${cas.type}) : la phrase de /compte est reprise mot pour mot, AVANT le formulaire, avec le lien`, async () => {
       banc.type = cas.type;
@@ -624,7 +624,7 @@ describe("/compte/donnees : même renvoi, même bandeau que /compte", () => {
   it("locataire de plusieurs espaces : la tournure de /compte, sans choisir un interlocuteur", async () => {
     banc.adhesions = [{ role: "locataire", organization_id: ORG }, { role: "locataire", organization_id: "22222222-2222-4222-8222-222222222222" }];
     const texte = texteDe(await donnees());
-    expect(texte).toContain("Pour les données d'une location, adressez-vous à son bailleur ou à son gestionnaire, depuis la messagerie de l'espace concerné.");
+    expect(texte).toContain("Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire, depuis la messagerie de l’espace concerné.");
   });
 
   // Reprise (M1). Ce test affirmait qu'un compte sans adhésion ACTIVE de locataire ne recevait aucun renvoi : c'est
@@ -636,12 +636,12 @@ describe("/compte/donnees : même renvoi, même bandeau que /compte", () => {
   ]) {
     it(`${cas.nom} : la tournure générique de /compte, avant le formulaire, sans lien vers un espace`, async () => {
       banc.adhesions = cas.adhesions;
-      const generique = "Pour les données d'une location, adressez-vous à son bailleur ou à son gestionnaire";
+      const generique = "Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire";
       expect(texteDe(renderToStaticMarkup((await PageCompte()) as never))).toContain(generique);
       const html = await donnees();
       const texte = texteDe(html);
       expect(html).toContain('data-renvoi-location="generique"');
-      expect(texte).toContain(`Les données d'une location${generique}.`);
+      expect(texte).toContain(`Les données d’une location${generique}.`);
       expect(texte.indexOf(generique)).toBeLessThan(texte.indexOf("Formulaire de demande"));
       expect(texte).toContain("Le formulaire ci-dessous ne lui est pas transmis");
       expect(texte).toContain("Faire une demande sur mon compte");
@@ -693,7 +693,8 @@ describe("/compte/donnees : même renvoi, même bandeau que /compte", () => {
   it("l'adresse de connexion ne se coupe plus au milieu d'un mot (E135)", async () => {
     const html = renderToStaticMarkup((await PageCompte()) as never);
     expect(html).not.toContain("break-all");
-    expect(html).toContain('<dd class="font-medium [overflow-wrap:anywhere]">zoe@exemple.invalid</dd>');
+    // Audit visuel du 15/12 (lot E) : l'adresse se coupe d'abord après « @ », puis devant les points du domaine.
+    expect(html).toContain('<dd class="font-medium [overflow-wrap:anywhere]">zoe@<wbr/>exemple<wbr/>.invalid</dd>');
   });
 });
 
@@ -702,7 +703,7 @@ describe("textes de l'espace", () => {
   it("attestation refusée : « sera disponible », pas « redeviendra » (E015, E136)", async () => {
     const source = sansCommentaires(readFileSync("src/app/attestation-loyer/[orgId]/page.tsx", "utf8"));
     expect(source).not.toContain("redeviendra");
-    expect(source.replace(/\s+/g, " ")).toContain("L&apos;attestation sera disponible dès que votre compte sera soldé.");
+    expect(source.replace(/\s+/g, " ")).toContain("L’attestation sera disponible dès que votre compte sera soldé.");
   });
 
   it("Mes relevés : la consigne ne s'affiche que s'il y a un relevé à transmettre, et ne promet plus de préremplissage (E017, E133)", async () => {

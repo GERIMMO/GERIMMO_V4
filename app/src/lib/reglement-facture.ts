@@ -42,10 +42,10 @@ export function moyenEnToutesLettres(moyen: string | null | undefined): string {
  */
 export function verifierDateReglement(brut: string | null, aujourdhui: string): string | null {
   if (!brut) return "Indiquez la date du règlement.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(brut)) return "La date du règlement n'est pas valide.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(brut)) return "La date du règlement n’est pas valide.";
   const d = new Date(`${brut}T00:00:00Z`);
-  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== brut) return "La date du règlement n'est pas valide.";
-  if (brut > aujourdhui) return `La date du règlement ne peut pas être dans le futur (aujourd'hui : ${formaterDate(aujourdhui)}).`;
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== brut) return "La date du règlement n’est pas valide.";
+  if (brut > aujourdhui) return `La date du règlement ne peut pas être dans le futur (aujourd’hui : ${formaterDate(aujourdhui)}).`;
   return null;
 }
 
@@ -158,7 +158,7 @@ export const MESSAGE_IMPUTATION_LOCATAIRE =
   "Vérifiez le bail et l’imputation avant de suivre la part du locataire. Le règlement enregistré ici correspond à votre paiement à l’artisan.";
 
 /** Le rappel posé sous le formulaire et sur la facture : rien ne part de la banque par Gerimmo. */
-export const MESSAGE_AUCUN_PAIEMENT = `Aucun paiement bancaire n'est effectué par ${MARQUE.nom} : vous déclarez un règlement déjà fait.`;
+export const MESSAGE_AUCUN_PAIEMENT = `Aucun paiement bancaire n’est effectué par ${MARQUE.nom} : vous déclarez un règlement déjà fait.`;
 
 /** Les imputations pour lesquelles le bandeau s'affiche. */
 export function imputationAuLocataire(imputation: string | null | undefined): boolean {

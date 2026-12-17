@@ -5,7 +5,7 @@ import { LANCEMENT_GRATUIT, STATUT_LANCEMENT } from "./lancement";
 
 export const LIBELLES_ROLES: Record<string, string> = {
   super_admin: "Super admin",
-  admin_agence: "Administrateur d'agence",
+  admin_agence: "Administrateur d’agence",
   agent: "Agent immobilier",
   proprietaire_direct: "Propriétaire direct",
   proprietaire_mandant: "Propriétaire mandant",
@@ -38,5 +38,5 @@ export function libelleStatutAdhesion(statut: string): string {
 // « l'agence » n'a de sens que pour un gérant d'agence : le propriétaire direct n'en a pas, et lire
 // « fiche de l'agence » dans son espace le laisse chercher une agence (PROP-09).
 export function deLEspaceDeGestion(role: string | null | undefined): string {
-  return role === "proprietaire_direct" ? "de votre espace" : "de l'agence";
+  return role === "proprietaire_direct" ? "de votre espace" : "de l’agence";
 }

@@ -7,7 +7,7 @@ import { MARQUE } from "@/lib/marque";
 export const metadata = metadonneesPubliques({
   titre: `Comparateur GLI / Visale — Outil gratuit ${MARQUE.nom}`,
   description:
-    "Votre locataire est-il éligible à la garantie Visale (plafonds 2026 par zone, conditions d'âge et de situation) ? Combien coûte une assurance loyers impayés, avant et après impôt ? Gratuit, sans compte.",
+    "Votre locataire est-il éligible à la garantie Visale (plafonds 2026 par zone, conditions d’âge et de situation) ? Combien coûte une assurance loyers impayés, avant et après impôt ? Gratuit, sans compte.",
   chemin: "/outils/comparateur-gli-visale",
 });
 
@@ -20,8 +20,8 @@ export default function PageComparateurGliVisale() {
       titre="Comparateur GLI / Visale"
       promesse={
         <>
-          Visale, la garantie gratuite d&apos;Action Logement, ou une assurance loyers impayés payée par le bailleur ?
-          Vérifiez l&apos;éligibilité de votre locataire et chiffrez le coût réel d&apos;une GLI, après impôt.
+          Visale, la garantie gratuite d’Action Logement, ou une assurance loyers impayés payée par le bailleur ?
+          Vérifiez l’éligibilité de votre locataire et chiffrez le coût réel d’une GLI, après impôt.
         </>
       }
       calcul={
@@ -29,7 +29,7 @@ export default function PageComparateurGliVisale() {
           <p className="outil-formule">Coût brut = loyer charges comprises × 12 × taux de la prime</p>
           <p className="outil-formule">Coût net = brut × (1 − (tranche marginale + 17,2 % de prélèvements sociaux))</p>
           <p>
-            La prime se déduit des revenus fonciers au régime réel : c&apos;est ce qui donne le coût net. Au
+            La prime se déduit des revenus fonciers au régime réel : c’est ce qui donne le coût net. Au
             micro-foncier, elle ne se déduit pas : le coût net est le coût brut.
           </p>
           <p>
@@ -42,7 +42,7 @@ export default function PageComparateurGliVisale() {
       bonASavoir={
         <>
           <p className="rounded-[var(--rayon-bouton)] border border-[var(--or-filet)] bg-[var(--carte)] px-3.5 py-2.5 text-[var(--encre)]">
-            Plafonds Visale vérifiés le {DATE_VERIFICATION_VISALE} auprès d&apos;Action Logement. Les plafonds changent
+            Plafonds Visale vérifiés le {DATE_VERIFICATION_VISALE} auprès d’Action Logement. Les plafonds changent
             chaque année : ils sont à revérifier chaque mois de janvier, sur{" "}
             <a href="https://www.visale.fr" target="_blank" rel="noopener noreferrer" className="lien-texte">
               visale.fr
@@ -58,7 +58,7 @@ export default function PageComparateurGliVisale() {
               Visale ne se cumule ni avec une assurance loyers impayés, ni avec une caution personne physique : il faut
               choisir.
             </li>
-            <li>Ce comparateur est une aide à la décision : il ne remplace pas l&apos;étude du dossier par Visale ou par l&apos;assureur.</li>
+            <li>Ce comparateur est une aide à la décision : il ne remplace pas l’étude du dossier par Visale ou par l’assureur.</li>
           </ul>
         </>
       }

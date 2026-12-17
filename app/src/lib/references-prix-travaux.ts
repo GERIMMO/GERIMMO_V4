@@ -1,6 +1,8 @@
 /** Repères éditoriaux vérifiés le 12/10/2026, pas un barème réglementaire.
  * Le centre d'une fourchette n'est jamais appelé « moyenne nationale ».
  * Ne pas convertir un prix TTC en HT en supposant le régime de TVA. */
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
 export const REFERENCES_TRAVAUX = [
   { code: "plomberie_heure", metier: "plomberie", libelle: "Main-d’œuvre de plomberie", unite: "h", min: 4000, max: 9000,
     url: "https://www.travaux.com/plomberie/guide-des-prix/prix-de-linstallation-dun-robinet" },
@@ -20,7 +22,7 @@ export const REFERENCES_VERIFIEES_LE = "2026-10-12";
  * sans repère sourcé ne rend rien : aucun chiffre n'est inventé.
  */
 export function reperesDuMetier(metier: string): { code: string; libelle: string; fourchette: string; url: string }[] {
-  const nombre = (centimes: number) => (centimes / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  const nombre = (centimes: number) => nombreAffiche(centimes / 100, { maximumFractionDigits: 2 });
   return REFERENCES_TRAVAUX.filter((r) => r.metier === metier).map((r) => ({
     code: r.code,
     libelle: r.libelle,

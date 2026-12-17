@@ -53,7 +53,7 @@ describe("Statistiques : « Coût constaté » seulement quand un artisan a donn
     banc.supabase = base([{ id: "cr-1", organization_id: ORG, intervention_id: "mission-1", montant_final_cents: 20_000 }]);
     const t = texte(renderToStaticMarkup(await PageStatistiques(params())));
     expect(t).toContain("Coût constaté");
-    expect(t).toContain("montant final de l'artisan, à défaut le devis retenu");
+    expect(t).toContain("montant final de l’artisan, à défaut le devis retenu");
     expect(t).not.toContain("Coût estimé");
   });
 });

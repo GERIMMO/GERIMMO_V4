@@ -29,8 +29,8 @@ type Reglages = { phase_editoriale?: Phase; actif: boolean; publication_automati
 const JOURS: Record<number, string> = { 1: "lundi", 2: "mardi", 3: "mercredi", 4: "jeudi", 5: "vendredi", 6: "samedi", 7: "dimanche" };
 // À l'heure de Paris (25/09) : sans fuseau, le serveur affichait l'heure UTC.
 const date = (valeur: string | null) => formaterDateHeureLongueParis(valeur, "Date à choisir");
-const argent = (cents: number | null) => cents == null ? "—" : new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const nombre = (n: number | null) => n == null ? "—" : new Intl.NumberFormat("fr-FR").format(n);
+const argent = (cents: number | null) => cents == null ? "—" : nombreAffiche(cents / 100, { style: "currency", currency: "EUR" });
+const nombre = (n: number | null) => n == null ? "—" : nombreAffiche(n);
 // UNE seule table d'objectifs (24/09) : le formulaire proposait « Obtenir des
 // inscriptions » et le calendrier affichait « obtenir de nouveaux clients »
 // pour la même valeur. Elle vit ici et descend au formulaire en propriété :
@@ -59,6 +59,7 @@ import { LIMITE_ARTICLES } from "@/lib/cadre-editorial";
 import base from "../repertoires.module.css";
 import styles from "../pilotage.module.css";
 import { OngletsRubrique } from "@/app/admin/nav-admin";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 export default async function PageAgentMarketing() {
   const supabase = await createClient();
   const { data: supervisionPermanente } = await supabase.rpc("is_permanent_super_admin");

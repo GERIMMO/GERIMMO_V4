@@ -82,8 +82,8 @@ describe("chaque refus, dans l'ordre des champs du formulaire", () => {
     expect(erreur({ agence: "" })).toBe("Indiquez le nom de votre agence.");
     expect(erreur({ agence: "   " })).toBe("Indiquez le nom de votre agence.");
     expect(valeurs({ agence: "A".repeat(120) }).agence).toHaveLength(120);
-    expect(erreur({ agence: "A".repeat(121) })).toBe("Le nom de l'agence ne doit pas dépasser 120 caractères.");
-    expect(erreur({ agence: `Agence${SONNERIE}du Parc` })).toBe("Le nom de l'agence contient un caractère invisible non admis (une tabulation, par exemple) : retirez-le.");
+    expect(erreur({ agence: "A".repeat(121) })).toBe("Le nom de l’agence ne doit pas dépasser 120 caractères.");
+    expect(erreur({ agence: `Agence${SONNERIE}du Parc` })).toBe("Le nom de l’agence contient un caractère invisible non admis (une tabulation, par exemple) : retirez-le.");
   });
 
   it("2. le nom du contact : obligatoire, 120 caractères au plus, sans caractère de contrôle", () => {
@@ -94,7 +94,7 @@ describe("chaque refus, dans l'ordre des champs du formulaire", () => {
   });
 
   it("3. l'adresse e-mail : une arobase, un domaine à deux lettres au moins, 254 caractères au plus, aucun blanc", () => {
-    const REFUS = "Indiquez une adresse e-mail valide : c'est là que nous vous écrirons.";
+    const REFUS = "Indiquez une adresse e-mail valide : c’est là que nous vous écrirons.";
     expect(erreur({ email: "" })).toBe(REFUS);
     expect(erreur({ email: "pas-une-adresse" })).toBe(REFUS);
     expect(erreur({ email: "marie@agence" })).toBe(REFUS);
@@ -120,7 +120,7 @@ describe("chaque refus, dans l'ordre des champs du formulaire", () => {
   });
 
   it("5. le code postal : cinq chiffres, les espaces retirés (« 75 011 » devient « 75011 »)", () => {
-    const REFUS = "Indiquez le code postal de l'agence : cinq chiffres.";
+    const REFUS = "Indiquez le code postal de l’agence : cinq chiffres.";
     expect(valeurs({ code_postal: "75 011" }).code_postal).toBe("75011");
     expect(valeurs({ code_postal: " 750 11 " }).code_postal).toBe("75011");
     expect(valeurs({ code_postal: "01000" }).code_postal).toBe("01000");
@@ -182,7 +182,7 @@ describe("les constantes partagées avec la base et la console", () => {
   });
 
   it("le message de succès ne promet ni prix ni date, et dit qu'aucune autre sollicitation ne suivra", () => {
-    expect(MESSAGE_SUCCES_LISTE_ATTENTE).toContain("liste d'attente");
+    expect(MESSAGE_SUCCES_LISTE_ATTENTE).toContain("liste d’attente");
     expect(MESSAGE_SUCCES_LISTE_ATTENTE).toContain("sans autre sollicitation");
     expect(MESSAGE_SUCCES_LISTE_ATTENTE).not.toMatch(/€|\b20[2-9][0-9]\b/);
   });

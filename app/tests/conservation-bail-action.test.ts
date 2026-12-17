@@ -53,7 +53,7 @@ describe("levée du gel : la date qui en résulte est dite", () => {
   const lever = () => gelerConservationBail({}, form({ ...BASE, geste: "lever", jusqu_au: "", motif: "" }));
   it("échéance déjà proche : préavis de trente jours, date annoncée", async () => {
     rpc.mockResolvedValueOnce({ data: { echeance: "2026-11-23", preavis: true }, error: null });
-    expect((await lever()).succes).toBe("Gel levé. Les pièces ont atteint leur durée de conservation : elles seront supprimées le 23/11/2026, après un préavis de trente jours. Vous serez prévenu par courriel ; téléchargez d’ici là celles que vous devez conserver.");
+    expect((await lever()).succes).toBe("Gel levé. Les pièces ont atteint leur durée de conservation : elles seront supprimées le 23/11/2026, après un préavis de trente jours. Vous serez prévenu par e-mail ; téléchargez d’ici là celles que vous devez conserver.");
   });
   it("échéance lointaine : la date de suppression", async () => {
     rpc.mockResolvedValueOnce({ data: { echeance: "2027-05-03", preavis: false }, error: null });

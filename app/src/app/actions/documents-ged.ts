@@ -83,11 +83,11 @@ export async function remplacerDocument(
   // échéance déjà passée ne se corrigerait plus. Jour de Paris, comme
   // l'attestation déposée par le locataire.
   if (expireLe && (!/^\d{4}-\d{2}-\d{2}$/.test(expireLe) || Number.isNaN(Date.parse(expireLe)))) {
-    return { erreur: "La date d'expiration n'est pas valide.", valeurs };
+    return { erreur: "La date d’expiration n’est pas valide.", valeurs };
   }
   if (expireLe && expireLe < aujourdhuiParis()) {
     return {
-      erreur: "Cette date d'expiration est déjà passée : indiquez celle qui figure sur le nouveau document.",
+      erreur: "Cette date d’expiration est déjà passée : indiquez celle qui figure sur le nouveau document.",
       valeurs,
     };
   }
@@ -107,7 +107,7 @@ export async function remplacerDocument(
   if (mime === "application/pdf" && !pdfComplet(octets)) {
     return {
       erreur:
-        "Ce PDF est incomplet : il a probablement été coupé pendant l'envoi. Renvoyez-le, un document tronqué ne s'ouvrira pas.",
+        "Ce PDF est incomplet : il a probablement été coupé pendant l’envoi. Renvoyez-le, un document tronqué ne s’ouvrira pas.",
       valeurs,
     };
   }
@@ -122,7 +122,7 @@ export async function remplacerDocument(
     .maybeSingle();
   if (doublon) {
     return {
-      erreur: `Un fichier au contenu strictement identique existe déjà dans la GED, sous le nom « ${doublon.titre ?? "sans titre"} ». La nouvelle version doit différer de l'existante.`,
+      erreur: `Un fichier au contenu strictement identique existe déjà dans la GED, sous le nom « ${doublon.titre ?? "sans titre"} ». La nouvelle version doit différer de l’existante.`,
       valeurs,
     };
   }
@@ -154,8 +154,8 @@ export async function remplacerDocument(
     if (erreurRpc?.code === "23505") {
       return {
         erreur: erreurRpc.message.includes("empreinte")
-          ? "Un fichier au contenu strictement identique vient d'être déposé par ailleurs (doublon détecté). Actualisez la liste."
-          : "Une version plus récente vient d'être déposée par ailleurs — actualisez la fiche.",
+          ? "Un fichier au contenu strictement identique vient d’être déposé par ailleurs (doublon détecté). Actualisez la liste."
+          : "Une version plus récente vient d’être déposée par ailleurs — actualisez la fiche.",
         valeurs,
       };
     }
@@ -202,7 +202,7 @@ export async function rattacherDocument(
     .eq("id", documentId)
     .eq("organization_id", orgId)
     .maybeSingle();
-  if (!doc) return { erreur: "Pièce introuvable dans l'agence.", valeurs };
+  if (!doc) return { erreur: "Pièce introuvable dans l’agence.", valeurs };
 
   // L'intégrité du rattachement est applicative (pas de FK polymorphe) : la
   // fiche cible doit exister dans la même agence
@@ -212,7 +212,7 @@ export async function rattacherDocument(
     .eq("id", entiteId)
     .eq("organization_id", orgId)
     .maybeSingle();
-  if (!fiche) return { erreur: `Impossible de trouver ${cible.libelle} dans l'agence.`, valeurs };
+  if (!fiche) return { erreur: `Impossible de trouver ${cible.libelle} dans l’agence.`, valeurs };
 
   const { error } = await supabase.from("document_liens").insert({
     document_id: documentId,

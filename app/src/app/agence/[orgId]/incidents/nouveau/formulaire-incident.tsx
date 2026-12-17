@@ -35,7 +35,7 @@ export function RepereJuridique({ slug, estProprietaire = false }: { slug: strin
       </span>{" "}
       — {repere.fondement}.{" "}
       {/* « qualification » est un mot d'agence (25/09, D06) */}
-      {estProprietaire ? "C'est vous qui décidez qui paie." : "C'est vous qui tranchez à la qualification."}
+      {estProprietaire ? "C’est vous qui décidez qui paie." : "C’est vous qui tranchez à la qualification."}
     </p>
   );
 }
@@ -126,7 +126,7 @@ export function FormulaireIncident({
             <option value="aucun">Espaces partagés ou tout le logement</option>
           </select>
           <p id="bail-aide" className="text-xs text-muted-foreground">
-            Seul le locataire de la chambre choisie suivra l&apos;incident depuis son espace. Espaces partagés ou tout
+            Seul le locataire de la chambre choisie suivra l’incident depuis son espace. Espaces partagés ou tout
             le logement : aucun colocataire ne le verra.
           </p>
         </div>
@@ -201,7 +201,7 @@ export function FormulaireIncident({
           aria-describedby="description-partagee"
           required
           rows={3}
-          placeholder="Ce que décrit le locataire : où exactement, depuis quand, est-ce que cela s'aggrave…"
+          placeholder="Ce que décrit le locataire : où exactement, depuis quand, est-ce que cela s’aggrave…"
           defaultValue={etat.valeurs?.description}
           className="w-full rounded-md border border-input bg-transparent px-2.5 py-2 text-sm"
         />
@@ -212,7 +212,7 @@ export function FormulaireIncident({
         <Input
           id="anciennete"
           name="anciennete"
-          placeholder="« Depuis dimanche, ça s'étend »"
+          placeholder="« Depuis dimanche, ça s’étend »"
           defaultValue={etat.valeurs?.anciennete}
         />
       </div>
@@ -238,7 +238,7 @@ export function FormulaireIncident({
       )}
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <BoutonEnvoi enCoursTexte="Envoi…">
-          Déclarer l&apos;incident
+          Déclarer l’incident
         </BoutonEnvoi>
       </div>
     </form>

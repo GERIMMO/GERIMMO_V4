@@ -32,7 +32,7 @@ export function TableauParticuliers() {
       </div>
       <p className="mt-2 text-[13px] text-[var(--texte-secondaire)]">
         Exemple : 25 biens = {euros(montantAbonnementUnique(25, "mensuel"))}{t} par mois, ou{" "}
-        {euros(montantAbonnementUnique(25, "annuel"))}{t} par an prélevés en une fois. L&apos;annuel équivaut à
+        {euros(montantAbonnementUnique(25, "annuel"))}{t} par an prélevés en une fois. L’annuel équivaut à
         deux mois offerts.
       </p>
     </div>
@@ -58,7 +58,7 @@ export function TableauAgences() {
             <tr key={t.du} className="border-b border-[var(--filet)]">
               <th scope="row" className="py-2 pr-3 font-normal">
                 {t.forfaitCents > 0
-                  ? `Socle, jusqu'à ${t.au} lots inclus`
+                  ? `Socle, jusqu’à ${t.au} lots inclus`
                   : t.au === null
                     ? `À partir du ${t.du}ᵉ lot`
                     : `Du ${t.du}ᵉ au ${t.au}ᵉ lot`}

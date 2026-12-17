@@ -12,6 +12,7 @@ import { EchecLecture } from "../documents/echec-lecture";
 import { baseEspace } from "@/lib/racine-espace";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: `Statistiques — ${MARQUE.nom}` };
 
@@ -228,7 +229,7 @@ export default async function PageStatistiques(
   const coutsIllisibles = [
     erreurDevis && "les devis retenus",
     erreurMissions && "les interventions",
-    erreurComptesRendus && "les comptes rendus d'artisans",
+    erreurComptesRendus && "les comptes rendus d’artisans",
   ].filter((x): x is string => Boolean(x));
 
   return (
@@ -272,7 +273,7 @@ export default async function PageStatistiques(
           </Link>
           {" · "}
           <Link href={`${base}/loyers`} className="lien-discret">
-            Loyers &amp; charges
+            Loyers et charges
           </Link>
           .
         </p>
@@ -307,7 +308,7 @@ export default async function PageStatistiques(
           <span className="eyebrow">Délai moyen de clôture</span>
           {delaiMoyen !== null ? (
             <span className="chiffre montant mt-1 block">
-              {delaiMoyen.toLocaleString("fr-FR")} j
+              {nombreAffiche(delaiMoyen)} j
             </span>
           ) : (
             <span className="mt-1 block text-sm text-muted-foreground">Pas encore mesurable</span>
@@ -333,10 +334,10 @@ export default async function PageStatistiques(
           <p className="explication">
             {/* Le propriétaire lit « votre parc », jamais « cette agence » (25/09, D04) */}
             {perimetre
-              ? "Aucun incident n'a encore été signalé sur les lots de votre portefeuille."
+              ? "Aucun incident n’a encore été signalé sur les lots de votre portefeuille."
               : estProprietaire
-                ? "Aucun incident n'a encore été signalé sur votre parc."
-                : "Aucun incident n'a encore été signalé dans cette agence."}{" "}
+                ? "Aucun incident n’a encore été signalé sur votre parc."
+                : "Aucun incident n’a encore été signalé dans cette agence."}{" "}
             Dès le premier signalement, cet écran chiffre le délai de clôture,
             la répartition des imputations et les lots qui reviennent le plus
             souvent.
@@ -401,10 +402,10 @@ export default async function PageStatistiques(
             <EchecLecture quoi={coutsIllisibles} />
             {idsChiffres.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Aucun devis n&apos;a encore été retenu
+                Aucun devis n’a encore été retenu
                 {perimetre ? " sur votre portefeuille" : estProprietaire ? " sur votre parc" : " dans cette agence"}. Dès
                 la première mission confiée à un artisan, cet écran chiffre le
-                coût moyen, l&apos;écart entre devis et réalisé, et la part
+                coût moyen, l’écart entre devis et réalisé, et la part
                 supportée par chacun.
               </p>
             ) : (
@@ -417,7 +418,7 @@ export default async function PageStatistiques(
                     </span>
                     <span className="block text-xs text-muted-foreground">
                       {coutConstate
-                        ? "montant final de l'artisan, à défaut le devis retenu"
+                        ? "montant final de l’artisan, à défaut le devis retenu"
                         : "d’après le devis retenu, en attendant le montant final de l’artisan"}
                     </span>
                   </div>
@@ -445,7 +446,7 @@ export default async function PageStatistiques(
                     <span className="block text-xs text-muted-foreground">
                       {idsCompares.length
                         ? `montant final moins devis retenu, sur ${idsCompares.length} intervention${idsCompares.length > 1 ? "s" : ""} terminée${idsCompares.length > 1 ? "s" : ""} et chiffrée${idsCompares.length > 1 ? "s" : ""}`
-                        : "aucune intervention n'a encore de montant final"}
+                        : "aucune intervention n’a encore de montant final"}
                     </span>
                   </div>
                 </div>
@@ -477,7 +478,7 @@ export default async function PageStatistiques(
                     {/* Le fait, sans la feuille de route du produit (24/09). */}
                     <p className="text-xs text-muted-foreground">
                       Seul le devis retenu compte : un devis reçu puis écarté
-                      n&apos;engage rien. Ces montants ne sont pas des factures.
+                      n’engage rien. Ces montants ne sont pas des factures.
                     </p>
                   </CardContent>
                 </Card>
@@ -536,8 +537,8 @@ export default async function PageStatistiques(
               <p className="mt-3 text-xs text-muted-foreground">
                 Un même lot signalé plusieurs fois pour la même famille de panne :
                 {estProprietaire
-                  ? " le signe chiffré qu'un travail de fond s'impose."
-                  : " l'argument chiffré à présenter au propriétaire pour des travaux de fond."}
+                  ? " le signe chiffré qu’un travail de fond s’impose."
+                  : " l’argument chiffré à présenter au propriétaire pour des travaux de fond."}
               </p>
             </CardContent>
           </Card>

@@ -267,7 +267,7 @@ const PAR_AUTEUR_CRENEAU: Record<string, string> = {
 // l'artisan répond aux siennes).
 const REPOND_AU_CRENEAU: Record<string, string> = {
   artisan: "du locataire",
-  locataire: "de l'artisan",
+  locataire: "de l’artisan",
 };
 
 // L'heure seule, à Paris : la fin d'un créneau tombe presque toujours le jour
@@ -331,8 +331,8 @@ export async function VoletArtisan({
         <CardHeader>
           <CardTitle className="text-base">Artisan</CardTitle>
           <CardDescription>
-            Qualifiez d&apos;abord l&apos;imputation : aucun artisan n&apos;est
-            sollicité tant qu&apos;on ne sait pas qui paie.
+            Qualifiez d’abord l’imputation : aucun artisan n’est
+            sollicité tant qu’on ne sait pas qui paie.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -546,14 +546,14 @@ export async function VoletArtisan({
     erreurDevis && "les devis reçus",
     erreurInterventions && "les interventions",
     erreurCreneaux && "les créneaux proposés",
-    erreurComptesRendus && "le compte rendu de l'artisan",
+    erreurComptesRendus && "le compte rendu de l’artisan",
     erreurPhotos && "les photos de chantier",
     erreurEvaluations && "les notes déjà données",
     erreurArtisans && "les fiches des artisans",
     erreurAffectables && "les artisans proposables",
     erreurCarnetBien && "les artisans de votre carnet pour ce bien",
     etatsReseau.error && "la disponibilité du réseau pour ce bien",
-    erreurAlerteRevision && "la révision d'imputation en attente",
+    erreurAlerteRevision && "la révision d’imputation en attente",
     erreurAvenants && "les demandes de dépassement de devis",
   ].filter((q): q is string => Boolean(q));
 
@@ -659,11 +659,11 @@ export async function VoletArtisan({
         <RubriqueIncident rubrique="suivi"><Card id="revision-imputation" data-tone="critical">
           <CardHeader>
             <p className="eyebrow" style={{ color: "var(--destructive)" }}>
-              L&apos;artisan signale une autre cause — à trancher avant facturation
+              L’artisan signale une autre cause — à trancher avant facturation
             </p>
             <CardDescription>
-              Il a constaté sur place ce que personne d&apos;autre n&apos;a vu. Il
-              ne requalifie pas : c&apos;est vous qui décidez, et votre décision
+              Il a constaté sur place ce que personne d’autre n’a vu. Il
+              ne requalifie pas : c’est vous qui décidez, et votre décision
               est opposable.
             </CardDescription>
           </CardHeader>
@@ -739,15 +739,15 @@ export async function VoletArtisan({
                 </p>
                 <p className="mt-1">
                   {mission.refus_motif ? `« ${mission.refus_motif} » — ` : ""}
-                  Le devis retenu est tombé avec elle et l&apos;incident est
-                  revenu en attente d&apos;affectation : ouvrez une nouvelle mise
+                  Le devis retenu est tombé avec elle et l’incident est
+                  revenu en attente d’affectation : ouvrez une nouvelle mise
                   en concurrence ci-dessous.
                 </p>
               </div>
             )}
             {mission.statut === "annulee" && (
               <p className="text-sm text-muted-foreground">
-                Mission annulée{estProprietaire ? "" : " par l'agence"}
+                Mission annulée{estProprietaire ? "" : " par l’agence"}
                 {mission.annulation_motif ? ` : « ${mission.annulation_motif} »` : ""}.
               </p>
             )}
@@ -775,7 +775,7 @@ export async function VoletArtisan({
                     ? `${formaterDateHeure(mission.debut_prevu)} → ${formaterDateHeure(mission.fin_prevue)}`
                     : creneauxEnAttente.length > 0
                       ? `pas encore fixé — en attente du choix ${
-                          REPOND_AU_CRENEAU[creneauxEnAttente[0].propose_par] ?? "de l'autre partie"
+                          REPOND_AU_CRENEAU[creneauxEnAttente[0].propose_par] ?? "de l’autre partie"
                         }`
                       : "pas encore fixé"}
                 </span>
@@ -822,7 +822,7 @@ export async function VoletArtisan({
                             la négociation ; il ne paraît plus qu'à partir du
                             deuxième tour, là où il apprend quelque chose. */}
                         <span className="block text-xs text-muted-foreground">
-                          jusqu&apos;à{" "}
+                          jusqu’à{" "}
                           {formaterDate(c.fin) === formaterDate(c.debut)
                             ? heureParis(c.fin)
                             : formaterDateHeure(c.fin)}{" "}
@@ -887,7 +887,7 @@ export async function VoletArtisan({
             {/* Le compte rendu — la pièce qui conditionne la facturation */}
             {compteRenduCourant ? (
               <div className="border-t border-border pt-3">
-                <p className="libelle-champ mb-1">Compte rendu de l&apos;artisan</p>
+                <p className="libelle-champ mb-1">Compte rendu de l’artisan</p>
                 <p className="text-sm">« {compteRenduCourant.travaux_realises} »</p>
                 <div className="mt-2">
                   <div className="ligne-info">
@@ -921,14 +921,14 @@ export async function VoletArtisan({
                 </div>
                 {compteRenduCourant.nouvelle_intervention_necessaire && (
                   <p className="mt-2 text-sm text-[var(--warning-soft-foreground)]">
-                    L&apos;artisan signale qu&apos;une nouvelle intervention sera
+                    L’artisan signale qu’une nouvelle intervention sera
                     nécessaire.
                   </p>
                 )}
               </div>
             ) : STATUTS_MISSION_VIVANTE.includes(mission.statut) ? (
               <p className="border-t border-border pt-3 text-sm text-muted-foreground">
-                Pas encore de compte rendu. L&apos;intervention ne peut pas être
+                Pas encore de compte rendu. L’intervention ne peut pas être
                 terminée sans lui — ni sans la photo du travail réalisé.
               </p>
             ) : null}
@@ -996,7 +996,7 @@ export async function VoletArtisan({
                       !e.retiree_le
                   )
                     ? " ; le locataire aussi."
-                    : " ; le locataire n'a pas encore donné la sienne — son absence ne bloque rien.")}
+                    : " ; le locataire n’a pas encore donné la sienne — son absence ne bloque rien.")}
               </p>
             )}
 
@@ -1050,7 +1050,7 @@ export async function VoletArtisan({
             </p>}
             <CardDescription>
               {estProprietaire ? "Précisez votre besoin pour voir les artisans disponibles." : <>Un incident peut aussi se clore sans artisan — un conseil au
-              téléphone suffit parfois. Si des travaux s&apos;imposent, mettez
+              téléphone suffit parfois. Si des travaux s’imposent, mettez
               deux entreprises en concurrence.</>}
             </CardDescription>
           </CardHeader>
@@ -1240,7 +1240,7 @@ export function ConsultationOuverte({
             </div>
             {comparables.length === 1 && !consultation.devis_unique_assume && (
               <p className="mb-2 text-xs text-muted-foreground">
-                Vous n&apos;avez qu&apos;une proposition : sollicitez un second
+                Vous n’avez qu’une proposition : sollicitez un second
                 artisan pour comparer, ou retenez celle-ci en connaissance de
                 cause.
               </p>
@@ -1288,7 +1288,7 @@ export function ConsultationOuverte({
                         </span>
                       </div>
                       <div className="ligne-info">
-                        <span>Valable jusqu&apos;au</span>
+                        <span>Valable jusqu’au</span>
                         <span>{formaterDate(d.valide_jusqu_au)}</span>
                       </div>
                       <GarantieAnnoncee texte={d.garantie_annoncee} />
@@ -1304,7 +1304,7 @@ export function ConsultationOuverte({
                       <p className="text-xs text-muted-foreground">
                         Cet artisan ne ressort plus de la recherche du jour
                         (décennale, zone, métier ou liste noire) : la sélection
-                        sera refusée si son profil n&apos;est plus affectable.
+                        sera refusée si son profil n’est plus affectable.
                       </p>
                     )}
                     <div className="space-y-2">
@@ -1337,9 +1337,9 @@ export function ConsultationOuverte({
               })}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Retenir un devis confie la mission : c&apos;est votre décision, pas
+              Retenir un devis confie la mission : c’est votre décision, pas
               celle du locataire. Le second artisan est écarté automatiquement.
-              Demander une révision renvoie le devis à l&apos;artisan, qui a sept
+              Demander une révision renvoie le devis à l’artisan, qui a sept
               jours pour envoyer une nouvelle version (trois au plus) ou renoncer.
               Refuser un devis le clôt pour cet artisan, qui lit votre motif, et
               libère la place pour en solliciter un autre.
@@ -1416,7 +1416,7 @@ export function ConsultationOuverte({
                   </div>
                   {d.decision_motif && (
                     <p className="text-sm">
-                      Motif transmis à l&apos;artisan : « {d.decision_motif} »
+                      Motif transmis à l’artisan : « {d.decision_motif} »
                     </p>
                   )}
                   <CorpsDevis base={base} d={d} />
@@ -1452,7 +1452,7 @@ export function ConsultationOuverte({
                     {montant(d.montant_ttc_cents)}
                   </p>
                   <div className="ligne-info">
-                    <span>Valable jusqu&apos;au</span>
+                    <span>Valable jusqu’au</span>
                     <span>{formaterDate(d.valide_jusqu_au)}</span>
                   </div>
                   <GarantieAnnoncee texte={d.garantie_annoncee} />
@@ -1469,7 +1469,7 @@ export function ConsultationOuverte({
         {/* ─── La recherche d'affectation ──────────────────────────────── */}
         {vivantes.length >= 2 ? (
           <p className="border-t border-border pt-3 text-sm text-muted-foreground">
-            Deux artisans sont déjà en lice — c&apos;est le maximum. Attendez leurs
+            Deux artisans sont déjà en lice — c’est le maximum. Attendez leurs
             devis, ou retirez-en un en attendant sa réponse.
           </p>
         ) : (
@@ -1482,7 +1482,7 @@ export function ConsultationOuverte({
               {/* 24/09 : l'ordre de la base (note publiée d'abord), dit sans
                   jargon — et seulement au-dessus d'une liste qui a un ordre. */}
               {restants.length > 0 && (
-                <span className="mono-discret">les mieux notés d&apos;abord</span>
+                <span className="mono-discret">les mieux notés d’abord</span>
               )}
             </div>
             {affectables.length === 0 ? (
@@ -1509,7 +1509,7 @@ export function ConsultationOuverte({
               <p className="text-sm text-muted-foreground">
                 {vivantes.length > 0
                   ? "Tous les artisans qui correspondent sont déjà sollicités — attendez leur devis, ou "
-                  : "Tous les artisans qui correspondent ont déjà été sollicités et aucune demande n'est en cours — "}
+                  : "Tous les artisans qui correspondent ont déjà été sollicités et aucune demande n’est en cours — "}
                 {estProprietaire ? (
                   <Link href={cheminCarnetInvitation(orgId)} className="lien-discret">
                     invitez un autre artisan
@@ -1572,7 +1572,7 @@ export function ConsultationOuverte({
             <p className="mt-2 text-xs text-muted-foreground">
               Ne sont proposés que les artisans du métier et de la zone, validés
               et non écartés, couverts par une décennale valide quand ces
-              travaux l&apos;exigent. Un artisan absent d&apos;ici ne peut pas
+              travaux l’exigent. Un artisan absent d’ici ne peut pas
               être sollicité.
             </p>
             {carnetBien && (

@@ -129,7 +129,7 @@ export function calculerFiche2044(annee: number, biens: BienFiche[], ventile: bo
 export const MESSAGE_PLUSIEURS_PROPRIETAIRES = "Plusieurs propriétaires sont enregistrés. S’ils forment un seul foyer fiscal (couple marié ou pacsé), créez la fiche du foyer ci-dessous ; sinon, choisissez le propriétaire depuis Finances, puis ouvrez « Préparer ma déclaration ».";
 export function raisonFicheIndisponible(p: { annee: number; anneeCouverte: boolean; bien?: string | null; entite?: string | null; foyer?: boolean; nbDetenteurs: number; recap: RecapitulatifFiscal }): string | null {
   if (!p.anneeCouverte) return "La fiche 2044 couvre les revenus 2024 à 2026 : les lignes du formulaire des autres années n’ont pas été vérifiées.";
-  if (p.bien) return "La fiche 2044 reprend tous vos biens : affichez « Tous mes biens » pour la créer.";
+  if (p.bien) return "La fiche 2044 reprend tous vos biens : affichez « Tous les biens » pour la créer.";
   if (!p.entite && p.nbDetenteurs !== 1 && !(p.foyer && p.nbDetenteurs > 1)) return MESSAGE_PLUSIEURS_PROPRIETAIRES;
   if (p.recap.incomplet) return "Complétez d’abord ce récapitulatif (pièces à qualifier, régularisation 230) : la fiche reprend exactement ses montants.";
   if (p.recap.nbEcritures === 0) return `Aucune écriture de ${p.annee} à reprendre.`;

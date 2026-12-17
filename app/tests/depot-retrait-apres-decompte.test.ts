@@ -32,14 +32,14 @@ const rendre = (props: { retraitOuvert?: boolean; encaissements?: (typeof encais
 describe("carte « Dépôt de garantie » : le retrait d'un encaissement après le décompte finalisé", () => {
   it("tant que le décompte n'est pas finalisé, « Retirer l'encaissement » est proposé (comportement par défaut)", () => {
     for (const html of [rendre({}), rendre({ retraitOuvert: true })]) {
-      expect(html).toContain("Retirer l&#x27;encaissement");
+      expect(html).toContain("Retirer l’encaissement");
       expect(html).not.toContain("ne se retirent plus");
     }
   });
 
   it("décompte finalisé : le bouton n'est plus proposé, la carte dit pourquoi, et l'encaissement reste affiché", () => {
     const html = rendre({ retraitOuvert: false });
-    expect(html).not.toContain("Retirer l&#x27;encaissement");
+    expect(html).not.toContain("Retirer l’encaissement");
     expect(html).not.toContain("Motif du retrait");
     expect(html).toContain("Le décompte de restitution est finalisé : les encaissements du dépôt ne se retirent plus.");
     expect(html).toMatch(/780,00\s€/);

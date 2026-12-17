@@ -46,7 +46,7 @@ for (const largeur of [390, 768, 1440]) test(`consommations : relevé locataire,
     const chemin = `/espace/${org}/parc/${bien}/lots/${lot}`;
     await connecterVers(page, emailProprietaire, motDePasse, chemin);
     await page.getByRole("tab", { name: "Location", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Locataires & garants", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Locataires et garants", exact: true })).toBeVisible();
     await page.getByRole("tab", { name: "Argent", exact: true }).click();
     const bloc = page.locator("section#compteurs-lot");
     await expect(bloc.getByRole("heading", { name: "Compteurs et abonnements" })).toBeVisible();

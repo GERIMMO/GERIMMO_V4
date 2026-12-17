@@ -51,7 +51,7 @@ describe("remplacerDocument : échéance de la nouvelle version", () => {
 
   it("refuse une date mal formée", async () => {
     const resultat = await remplacerDocument("org", "version-1", {}, saisie("30/06/2027"));
-    expect(resultat.erreur).toMatch(/n'est pas valide/);
+    expect(resultat.erreur).toMatch(/n['’]est pas valide/);
     expect(m.rpc).not.toHaveBeenCalled();
   });
 

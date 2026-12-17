@@ -104,10 +104,10 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     expect(parTestId(i, "cmp-visale-verdict")).toBeUndefined();
     expect(valeurDe(i, "cmp-gli-brut")).toBeUndefined();
     expect(texte(parTestId(i, "cmp-visale-manque")?.props.children)).toBe(
-      "Renseignez le loyer charges comprises, la situation du logement et l'âge du locataire."
+      "Renseignez le loyer charges comprises, la situation du logement et l’âge du locataire."
     );
     expect(texte(parTestId(i, "cmp-gli-manque")?.props.children)).toBe(
-      "Renseignez le loyer charges comprises, le taux de la prime et la tranche marginale d'imposition."
+      "Renseignez le loyer charges comprises, le taux de la prime et la tranche marginale d’imposition."
     );
   });
 
@@ -132,7 +132,7 @@ describe("comparateur GLI / Visale : rien de prérempli (Q123)", () => {
     expect(texte(parTestId(i, "cmp-visale-verdict")?.props.children)).toBe("Visale est possible");
     expect(pastille(i)).toBe("Visale possible");
     // Le coût attend encore le taux et la tranche.
-    expect(texte(parTestId(i, "cmp-gli-manque")?.props.children)).toBe("Renseignez le taux de la prime et la tranche marginale d'imposition.");
+    expect(texte(parTestId(i, "cmp-gli-manque")?.props.children)).toBe("Renseignez le taux de la prime et la tranche marginale d’imposition.");
     await saisir(i, "cmp-taux", "2,7");
     await cocher(i, "cmp-tmi", "0.3");
     expect(valeurDe(i, "cmp-gli-brut")).toMatch(/^314,28\s€$/);
@@ -216,7 +216,7 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
     // Aucune durée n'est demandée tant qu'aucun montant à amortir n'est saisi (celle du bâti suit la même règle que
     // celles du mobilier et des travaux : elle est demandée avec le prix, plus bas).
     expect(texte(parTestId(i, "lmnp-manque")?.props.children)).toBe(
-      "Renseignez les loyers encaissés, les charges déductibles, la tranche marginale d'imposition, le prix d'achat, les frais d'acquisition, la part du terrain, le mobilier et les travaux."
+      "Renseignez les loyers encaissés, les charges déductibles, la tranche marginale d’imposition, le prix d’achat, les frais d’acquisition, la part du terrain, le mobilier et les travaux."
     );
   });
 
@@ -232,7 +232,7 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
       await saisir(i, id, v);
     }
     await cocher(i, "lmnp-tmi", "0.3");
-    expect(texte(parTestId(i, "lmnp-manque")?.props.children)).toBe("Renseignez le prix d'achat et les frais d'acquisition.");
+    expect(texte(parTestId(i, "lmnp-manque")?.props.children)).toBe("Renseignez le prix d’achat et les frais d’acquisition.");
     // Rien à amortir (ni prix ni frais) : pas de durée du bâti, le calcul se fait.
     await saisir(i, "lmnp-prix", "0");
     await saisir(i, "lmnp-frais", "0");
@@ -292,7 +292,7 @@ describe("simulateur LMNP : rien de prérempli (Q123)", () => {
       await saisir(i, id, v);
     }
     expect(texte(parTestId(i, "lmnp-manque")?.props.children)).toBe(
-      "Renseignez la tranche marginale d'imposition, la durée du mobilier et la durée des travaux."
+      "Renseignez la tranche marginale d’imposition, la durée du mobilier et la durée des travaux."
     );
     await cocher(i, "lmnp-tmi", "0.3");
     await saisir(i, "lmnp-duree-mobilier", "7");
@@ -338,7 +338,7 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     expect(pastille(i)).toBe("À compléter");
     expect(valeurDe(i, "rt-nette")).toBeUndefined();
     expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe(
-      "Renseignez le prix d'achat, les frais d'acquisition, les travaux, le loyer mensuel, le nombre de mois sans locataire par an, les charges non récupérables, la taxe foncière, l'assurance propriétaire non occupant, les frais de gestion et le financement."
+      "Renseignez le prix d’achat, les frais d’acquisition, les travaux, le loyer mensuel, le nombre de mois sans locataire par an, les charges non récupérables, la taxe foncière, l’assurance propriétaire non occupant, les frais de gestion et le financement."
     );
   });
 
@@ -383,11 +383,11 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     await saisir(i, "rt-montant", "160000");
     await saisir(i, "rt-duree", "0");
     expect(pastille(i)).toBe("À compléter");
-    expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe("Renseignez une durée du crédit d'au moins un mois.");
+    expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe("Renseignez une durée du crédit d’au moins un mois.");
     await saisir(i, "rt-montant", "-1");
     await saisir(i, "rt-taux", "-1");
     expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe(
-      "Renseignez un montant emprunté supérieur à 0, un taux annuel positif ou nul et une durée du crédit d'au moins un mois."
+      "Renseignez un montant emprunté supérieur à 0, un taux annuel positif ou nul et une durée du crédit d’au moins un mois."
     );
     // Un taux de 0 reste admis (prêt à taux zéro).
     await saisir(i, "rt-montant", "160000");
@@ -395,7 +395,7 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     await saisir(i, "rt-duree", "20");
     expect(parTestId(i, "rt-manque")).toBeUndefined();
     expect(valeurDe(i, "rt-cashflow")).toMatch(/^-89,17\s€$/);
-    expect(pastille(i)).toBe("Cash-flow négatif");
+    expect(pastille(i)).toBe("Trésorerie négative");
   });
 
   it("mensualité choisie : 0 est refusé de même", async () => {
@@ -406,7 +406,7 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     expect(pastille(i)).toBe("À compléter");
     expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe("Renseignez une mensualité supérieure à 0.");
     await saisir(i, "rt-mensualite", "500");
-    expect(pastille(i)).toBe("Cash-flow positif");
+    expect(pastille(i)).toBe("Trésorerie positive");
   });
 
   it("sans crédit : rien de plus à saisir ; mensualité choisie : elle est demandée", async () => {

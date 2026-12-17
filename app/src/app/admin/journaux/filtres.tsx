@@ -27,7 +27,7 @@ export function FiltresJournaux({
   return (
     <form key={JSON.stringify(filtres)} method="get" className="loc-carte mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filtrer les journaux">
       <label className="grid gap-1">
-        <span className="libelle-champ">Type d&apos;événement</span>
+        <span className="libelle-champ">Type d’événement</span>
         <select className={champ} name="type" defaultValue={filtres.type}>
           <option value="">Tous les événements</option>
           <option value="tache_">Tous les travaux automatiques</option>
@@ -55,7 +55,7 @@ export function FiltresJournaux({
         <input className={champ} type="date" name="depuis" defaultValue={filtres.depuis} />
       </label>
       <label className="grid gap-1">
-        <span className="libelle-champ">Jusqu&apos;au</span>
+        <span className="libelle-champ">Jusqu’au</span>
         <input className={champ} type="date" name="jusqu" defaultValue={filtres.jusqu} />
       </label>
       <div className="flex flex-wrap items-end gap-2">

@@ -284,20 +284,20 @@ const suivi = (partiel: Partial<SuiviIntervention>): SuiviIntervention => ({
 
 describe("écrans du locataire d'un propriétaire (T23)", () => {
   it("l'état d'un signalement : « votre bailleur l'examine »", () => {
-    expect(libelleEtatLocataire("declare", null, "bailleur")).toBe("Reçu — votre bailleur l'examine");
-    expect(libelleEtatLocataire("declare", null, "gestionnaire")).toBe("Reçu — votre gestionnaire l'examine");
+    expect(libelleEtatLocataire("declare", null, "bailleur")).toBe("Reçu — votre bailleur l’examine");
+    expect(libelleEtatLocataire("declare", null, "gestionnaire")).toBe("Reçu — votre gestionnaire l’examine");
   });
 
   it("le rendez-vous : refus, échéance, arbitrage et raisons de ne plus reporter nomment le bailleur", () => {
     const qui = { interlocuteur: "bailleur" as const };
     expect(etatDemandeLocataire(rv({ demande_id: "d", demande_type: "report", demande_statut: "refusee" }), qui)?.titre)
-      .toBe("L'artisan ne peut pas : votre bailleur va vous appeler");
+      .toBe("L’artisan ne peut pas : votre bailleur va vous appeler");
     expect(etatDemandeLocataire(rv({ demande_id: "d", demande_type: "report", demande_statut: "expiree" }), qui)?.detail)
       .toBe("Votre rendez-vous actuel est maintenu. Votre bailleur est prévenu et peut vous appeler.");
     expect(etatDemandeLocataire(rv({ demande_id: "d", demande_type: "report", demande_statut: "arbitree" }), qui)?.titre)
       .toBe("Votre bailleur a fixé le rendez-vous");
     expect(etatDemandeLocataire(rv({ statut_mission: "acceptee", demande_id: "d", demande_type: "annulation", demande_statut: "acceptee" }), qui)?.detail)
-      .toContain("L'artisan et votre bailleur sont prévenus.");
+      .toContain("L’artisan et votre bailleur sont prévenus.");
     expect(raisonSansReport(rv({ reports_restants: 0 }), "bailleur")).toMatch(/pour le changer encore, appelez votre bailleur\.$/);
     expect(raisonSansReport(rv({ reports_restants: 1, annulation_tardive: true }), "bailleur")).toMatch(/ou appeler votre bailleur\.$/);
   });
@@ -306,7 +306,7 @@ describe("écrans du locataire d'un propriétaire (T23)", () => {
     const ecran = (s: Partial<SuiviIntervention>) =>
       texteDe(renderToStaticMarkup(createElement(SuiviInterventionLocataire, { orgId: "org", suivi: suivi(s), creneaux: [], peutAgir: true, interlocuteur: "bailleur" })));
     expect(ecran({ etape: "recherche" })).toContain("Votre bailleur consulte des artisans pour cette réparation.");
-    expect(ecran({ etape: "devis_recus", nb_devis_recus: 2 })).toContain("Votre bailleur les compare et choisit l'artisan.");
+    expect(ecran({ etape: "devis_recus", nb_devis_recus: 2 })).toContain("Votre bailleur les compare et choisit l’artisan.");
     expect(ecran({ etape: "creneaux_attendus", arbitrage: true })).toContain("Votre bailleur va vous appeler");
     for (const etape of ["recherche", "devis_recus", "reaffectation", "reaffectation_agence"]) expect(ecran({ etape })).not.toMatch(/gestionnaire/i);
   });

@@ -129,7 +129,7 @@ export async function calculerRemboursement(
     if (part > 0) factures.push({ facture: f.id, montant_cents: part });
   }
   const montant = factures.reduce((n, p) => n + p.montant_cents, 0);
-  if (montant <= 0) return { ok: false, erreur: "Le montant de la part non utilisée n'a pas pu être établi chez Stripe : choisissez la fin de la période payée, ou réessayez." };
+  if (montant <= 0) return { ok: false, erreur: "Le montant de la part non utilisée n’a pas pu être établi chez Stripe : choisissez la fin de la période payée, ou réessayez." };
   return { ok: true, montant_cents: montant, factures };
 }
 

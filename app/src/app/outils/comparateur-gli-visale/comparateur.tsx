@@ -55,13 +55,13 @@ export function ComparateurGliVisale() {
   const manquesVisale = [
     ...(loyerSaisi ? [] : ["le loyer charges comprises"]),
     ...(zone ? [] : ["la situation du logement"]),
-    ...(age ? [] : ["l'âge du locataire"]),
+    ...(age ? [] : ["l’âge du locataire"]),
     ...(age === "plus-de-30" && !situation ? ["la situation du locataire"] : []),
   ];
   const manquesGli = [
     ...(loyerSaisi ? [] : ["le loyer charges comprises"]),
     ...(tauxSaisi != null && tauxSaisi >= 0 ? [] : ["le taux de la prime"]),
-    ...(tmi ? [] : ["la tranche marginale d'imposition"]),
+    ...(tmi ? [] : ["la tranche marginale d’imposition"]),
   ];
   const evaluation =
     manquesVisale.length === 0 && zone && age
@@ -131,7 +131,7 @@ export function ComparateurGliVisale() {
         />
         <Segments
           nom="cmp-tmi"
-          libelle="Tranche marginale d'imposition"
+          libelle="Tranche marginale d’imposition"
           valeur={tmi}
           onChange={setTmi}
           options={TMI}
@@ -227,7 +227,7 @@ export function ComparateurGliVisale() {
                   : []),
                 { libelle: "GLI, coût brut", valeur: gli.brutAnnuel, texte: formaterEuros(gli.brutAnnuel), ton: "pale" as const },
                 {
-                  libelle: "GLI, net d'impôt (régime réel)",
+                  libelle: "GLI, net d’impôt (régime réel)",
                   valeur: gli.netAnnuel,
                   texte: formaterEuros(gli.netAnnuel),
                   ton: "marque" as const,
@@ -236,8 +236,8 @@ export function ComparateurGliVisale() {
             />
             <ListeDetail libelle="Coût de la GLI">
               <LigneDetail libelle="Coût brut par an" valeur={formaterEuros(gli.brutAnnuel)} testId="cmp-gli-brut" />
-              <LigneDetail libelle="Coût net d'impôt par mois" valeur={formaterEuros(gli.netMensuel)} />
-              <LigneDetail libelle="Coût net d'impôt par an" valeur={formaterEuros(gli.netAnnuel)} testId="cmp-gli-net" fort />
+              <LigneDetail libelle="Coût net d’impôt par mois" valeur={formaterEuros(gli.netMensuel)} />
+              <LigneDetail libelle="Coût net d’impôt par an" valeur={formaterEuros(gli.netAnnuel)} testId="cmp-gli-net" fort />
             </ListeDetail>
           </>
         ) : (

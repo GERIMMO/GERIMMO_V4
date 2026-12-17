@@ -41,7 +41,7 @@ function lireMetiersEtZones(formData: FormData): {
   if (metiers.length === 0) {
     return {
       erreur:
-        "Cochez au moins un métier — un artisan n'est jamais proposé hors de son métier.",
+        "Cochez au moins un métier — un artisan n’est jamais proposé hors de son métier.",
     };
   }
   const zone = codesPostauxValides(String(formData.get("codes_postaux") ?? ""));
@@ -65,10 +65,10 @@ export async function creerOuRattacherArtisan(
   const telephone = String(formData.get("telephone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
 
-  if (!raisonSociale) return { erreur: "Indiquez la raison sociale de l'entreprise.", valeurs };
+  if (!raisonSociale) return { erreur: "Indiquez la raison sociale de l’entreprise.", valeurs };
   if (!/^[0-9]{14}$/.test(siret)) {
     return {
-      erreur: "Le SIRET compte quatorze chiffres — c'est lui qui identifie l'entreprise.",
+      erreur: "Le SIRET compte quatorze chiffres — c’est lui qui identifie l’entreprise.",
       valeurs,
     };
   }
@@ -119,7 +119,7 @@ export async function definirMetiersEtZones(
   if (error) return { erreur: sansJargon(error.message), valeurs };
 
   revalidatePath(`/agence/${orgId}/artisans`);
-  return { succes: "Métiers et zone d'intervention enregistrés." };
+  return { succes: "Métiers et zone d’intervention enregistrés." };
 }
 
 // RM-8.5.1 : la désactivation est NEUTRE — aucun motif n'est demandé, et c'est
@@ -167,7 +167,7 @@ export async function blacklisterArtisanLocal(
   if (!motif) {
     return {
       erreur:
-        "Le motif est obligatoire : une liste noire sans motif n'est pas opposable. Pour un simple retrait, désactivez plutôt.",
+        "Le motif est obligatoire : une liste noire sans motif n’est pas opposable. Pour un simple retrait, désactivez plutôt.",
       valeurs,
     };
   }
@@ -207,6 +207,6 @@ export async function leverBlacklistArtisanLocal(
   // à la levée ; l'artisan n'y entre que par l'ajout par SIRET.
   return {
     succes:
-      "Liste noire levée. S'il n'était dans votre carnet que par cette liste noire, il en est retiré : ajoutez-le par son SIRET pour le solliciter de nouveau.",
+      "Liste noire levée. S’il n’était dans votre carnet que par cette liste noire, il en est retiré : ajoutez-le par son SIRET pour le solliciter de nouveau.",
   };
 }

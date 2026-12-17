@@ -19,7 +19,7 @@ export async function offrirMois(accountId: string, _etat: EtatMoisOfferts, form
  }
  const supabase = await createClient();
  const garde = await supabase.rpc("is_permanent_super_admin");
- if (garde.error || garde.data !== true) return { erreur: "Reconnectez votre compte superadmin avec son second facteur." };
+ if (garde.error || garde.data !== true) return { erreur: "Reconnectez votre compte de supervision avec son second facteur." };
  const confirmer = form.get("confirmation") === "oui";
  let attendu: EtatMoisOfferts["apercu"] | null = null;
  try { attendu = JSON.parse(String(form.get("apercu") ?? "null")); } catch { return { erreur: "Vérifiez le cadeau avant de confirmer." }; }

@@ -56,20 +56,20 @@ export function GenererCongeBailleur({
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
-        Le congé du bailleur ne vaut qu&apos;au terme du bail : le locataire doit l&apos;avoir reçu
+        Le congé du bailleur ne vaut qu’au terme du bail : le locataire doit l’avoir reçu
         au moins <b className="font-semibold">{meuble ? "3 mois" : "6 mois"}</b> avant
-        l&apos;échéance. À notifier par lettre recommandée avec demande d&apos;avis de réception, acte de
+        l’échéance. À notifier par lettre recommandée avec demande d’avis de réception, acte de
         commissaire de justice ou remise en main propre contre récépissé ou émargement — à chaque locataire
         individuellement. {MARQUE.nom} ne notifie pas ce congé : la date de réception est à
         enregistrer ensuite sur la fiche du bail.
         {terme
-          ? ` Terme de la période en cours : ${formaterDate(terme)} — si le préavis n'y tient plus à la date de réception, le congé vise l'échéance suivante.`
-          : " Le terme du bail ne se calcule pas (durée réduite ou date de début manquante) : il restera à compléter sur l'épreuve."}
+          ? ` Terme de la période en cours : ${formaterDate(terme)} — si le préavis n’y tient plus à la date de réception, le congé vise l’échéance suivante.`
+          : " Le terme du bail ne se calcule pas (durée réduite ou date de début manquante) : il restera à compléter sur l’épreuve."}
       </p>
       {terme && dateLimite && (
         <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-conge-date-limite={dateLimite}>
           <strong>Pour ce terme, le locataire doit avoir reçu le congé au plus tard le {formaterDate(dateLimite)}.</strong>{" "}
-          Gardez une marge. {CONGE_RECEPTION} Si la date est proche, l&apos;acte de commissaire de justice est le plus sûr.
+          Gardez une marge. {CONGE_RECEPTION} Si la date est proche, l’acte de commissaire de justice est le plus sûr.
         </p>
       )}
       <div className="grid gap-2 sm:grid-cols-2">
@@ -98,7 +98,7 @@ export function GenererCongeBailleur({
         </div>
         <div className="space-y-1">
           <Label htmlFor="conge-b-presentation" className="text-xs">
-            Réception prévue par le locataire (aujourd&apos;hui par défaut)
+            Réception prévue par le locataire (aujourd’hui par défaut)
           </Label>
           <Input
             id="conge-b-presentation"
@@ -127,7 +127,7 @@ export function GenererCongeBailleur({
               </Label>
               <Input
                 id="conge-b-conditions"
-                placeholder="ex. vente libre de toute occupation, frais d'acte à la charge de l'acquéreur"
+                placeholder="ex. vente libre de toute occupation, frais d’acte à la charge de l’acquéreur"
                 value={conditionsVente}
                 onChange={(e) => setConditionsVente(e.target.value)}
               />
@@ -138,7 +138,7 @@ export function GenererCongeBailleur({
           <>
             <div className="space-y-1">
               <Label htmlFor="conge-b-beneficiaire" className="text-xs">
-                Bénéficiaire de la reprise (bailleur SCI familiale : l&apos;un des associés)
+                Bénéficiaire de la reprise (bailleur SCI familiale : l’un des associés)
               </Label>
               <Input
                 id="conge-b-beneficiaire"
@@ -188,7 +188,7 @@ export function GenererCongeBailleur({
           <>
             <div className="space-y-1">
               <Label htmlFor="conge-b-achete-occupe" className="text-xs">
-                Logement acheté alors qu&apos;il était déjà loué ?
+                Logement acheté alors qu’il était déjà loué ?
               </Label>
               <select
                 id="conge-b-achete-occupe"
@@ -204,7 +204,7 @@ export function GenererCongeBailleur({
             {acheteOccupe === "oui" && (
               <div className="space-y-1">
                 <Label htmlFor="conge-b-acquisition" className="text-xs">
-                  Date d&apos;acquisition
+                  Date d’acquisition
                 </Label>
                 <Input
                   id="conge-b-acquisition"
@@ -240,10 +240,10 @@ export function GenererCongeBailleur({
       )}
       {motif === "vente" && !meuble && (
         <p className="text-xs text-muted-foreground" data-conge-texte-reproduit>
-          La lettre reproduit les cinq premiers alinéas de l&apos;article 15 II de la loi du 6 juillet 1989, dans la
-          version en vigueur depuis le 29 juillet 2023 : vérifiez sur Légifrance que ce texte n&apos;a pas changé. Elle
-          écrit toujours que le congé vaut offre de vente : ce modèle ne traite pas les cas où la loi l&apos;écarte
-          (vente à un parent jusqu&apos;au troisième degré, par exemple).
+          La lettre reproduit les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989, dans la
+          version en vigueur depuis le 29 juillet 2023 : vérifiez sur Légifrance que ce texte n’a pas changé. Elle
+          écrit toujours que le congé vaut offre de vente : ce modèle ne traite pas les cas où la loi l’écarte
+          (vente à un parent jusqu’au troisième degré, par exemple).
         </p>
       )}
       {nuVenteOuReprise && (

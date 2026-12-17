@@ -152,7 +152,7 @@ export async function ajouterEcriture(
     .eq("cle_envoi", cle)
     .maybeSingle();
   if (erreurLecture) {
-    return { erreur: "Impossible de vérifier que cette écriture n'est pas déjà enregistrée. Réessayez.", valeurs };
+    return { erreur: "Impossible de vérifier que cette écriture n’est pas déjà enregistrée. Réessayez.", valeurs };
   }
   if (connue) return dejaEnregistree();
   const { error } = await supabase.from("ecritures").insert(parts.map((part, rang) => ({
@@ -197,7 +197,7 @@ export async function passerContreEcriture(
   // rien (une seule contre-écriture par écriture d'origine), mais son refus d'unicité passait pour une panne à réessayer.
   if (error && estContreEcritureDejaPassee(error)) {
     revalidatePath(`/agence/${orgId}/comptabilite`);
-    return { erreur: "Cette écriture est déjà annulée : sa contre-écriture figure au journal. Rien n'a été écrit une seconde fois.", valeurs };
+    return { erreur: "Cette écriture est déjà annulée : sa contre-écriture figure au journal. Rien n’a été écrit une seconde fois.", valeurs };
   }
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/comptabilite`);

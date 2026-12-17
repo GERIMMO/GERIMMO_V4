@@ -81,7 +81,7 @@ export async function creerArticleIA(
         model: process.env.OPENAI_PUBLICATION_MODEL?.trim() || "gpt-5.6-luna",
         store: false,
         max_output_tokens: 1800,
-        instructions: `Tu rédiges au nom de ${MARQUE.nom}, logiciel français de gestion locative. Produis un article clair, utile et sobre en français. N'invente aucun chiffre, témoignage, client, résultat, règle juridique, intégration ou fonctionnalité. Utilise uniquement les faits fournis. Le corps est en Markdown avec des titres ##. Le texte Facebook est autonome, professionnel, sans parler d'IA, sans promesse absolue et sans URL. Réponds uniquement en JSON valide.`,
+        instructions: `Tu rédiges au nom de ${MARQUE.nom}, logiciel français de gestion locative. Produis un article clair, utile et sobre en français. N’invente aucun chiffre, témoignage, client, résultat, règle juridique, intégration ou fonctionnalité. Utilise uniquement les faits fournis. Le corps est en Markdown avec des titres ##. Le texte Facebook est autonome, professionnel, sans parler d’IA, sans promesse absolue et sans URL. Réponds uniquement en JSON valide.`,
         input: JSON.stringify({ sujet, public_vise: publicVise || "professionnels de la gestion locative", faits_valides: faits }),
         text: {
           format: {

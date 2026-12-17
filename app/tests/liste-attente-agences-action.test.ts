@@ -98,7 +98,7 @@ describe("un refus est { erreur, valeurs } : la saisie soumise revient telle que
   it("la validation : le premier défaut en français, la saisie entière (non normalisée), aucune écriture", async () => {
     baseQuiRepond(null);
     const r = await inscrireAgence({}, formulaire({ code_postal: "7501" }));
-    expect(r).toEqual({ erreur: "Indiquez le code postal de l'agence : cinq chiffres.", valeurs: { ...SAISIE, code_postal: "7501" } });
+    expect(r).toEqual({ erreur: "Indiquez le code postal de l’agence : cinq chiffres.", valeurs: { ...SAISIE, code_postal: "7501" } });
     expect(r.succes).toBeUndefined();
     expect(m.from).not.toHaveBeenCalled();
   });

@@ -16,6 +16,7 @@ import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { mentionEtage } from "@/lib/etage";
 import { CONDITION_PREAVIS_REDUIT, DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
 import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: "Mon logement" };
 
@@ -222,7 +223,7 @@ export default async function PageLogementLocataire(
             <span className="block text-[13px] text-muted-foreground">
               {[
                 bail.adresse ? bail.lot_nom : null,
-                bail.surface_m2 != null ? `${Number(bail.surface_m2).toLocaleString("fr-FR")}\u00a0m²` : null,
+                bail.surface_m2 != null ? `${nombreAffiche(Number(bail.surface_m2))}\u00a0m²` : null,
                 bail.pieces != null ? `${bail.pieces} pièce${bail.pieces > 1 ? "s" : ""}` : null,
                 mentionEtage(bail.etage, bail.lot_nom),
                 bail.meuble ? "meublé" : null,
@@ -277,7 +278,7 @@ export default async function PageLogementLocataire(
               </summary>
               <MotifsPreavisReduit
                 className="mt-1"
-                noteZoneTendue={zoneTendue ? "c'est le cas du vôtre" : zoneInconnue ? `en cours de vérification par votre ${qui}` : null}
+                noteZoneTendue={zoneTendue ? "c’est le cas du vôtre" : zoneInconnue ? `en cours de vérification par votre ${qui}` : null}
               />
               <p className="mt-2 pb-2">{CONDITION_PREAVIS_REDUIT}</p>
             </details>
@@ -289,14 +290,14 @@ export default async function PageLogementLocataire(
               {forfait ? "forfait" : "provision"} de charges
               {duTerme.aVenir && (
                 <span className="block text-xs font-normal text-muted-foreground" data-loyer-a-venir>
-                  loyer de {eur(Number(duTerme.loyer ?? 0))} jusqu&apos;au terme {deElide(moisDuTerme(duTerme.aVenir.dernierTermeAvant))},{" "}
+                  loyer de {eur(Number(duTerme.loyer ?? 0))} jusqu’au terme {deElide(moisDuTerme(duTerme.aVenir.dernierTermeAvant))},{" "}
                   {eur(duTerme.aVenir.loyer)} à compter du terme {deElide(moisDuTerme(duTerme.aVenir.premierTerme))}{" "}
                   (révision annuelle du loyer)
                 </span>
               )}
               {forfaitAVenir && (
                 <span className="block text-xs font-normal text-muted-foreground" data-forfait-a-venir>
-                  forfait de charges de {eur(Number(chargesEnCours ?? 0))} jusqu&apos;au terme {deElide(moisDuTerme(forfaitAVenir.dernierTermeAvant))},{" "}
+                  forfait de charges de {eur(Number(chargesEnCours ?? 0))} jusqu’au terme {deElide(moisDuTerme(forfaitAVenir.dernierTermeAvant))},{" "}
                   {eur(forfaitAVenir.loyer)} à compter du terme {deElide(moisDuTerme(forfaitAVenir.premierTerme))}{" "}
                   (révision annuelle du forfait)
                 </span>
@@ -335,7 +336,7 @@ export default async function PageLogementLocataire(
                 de l'état des lieux (art. 22) ; formulation commune : lib/rappels-droit-locataire. */}
             {depotRecu > 0 ? "Cet argent reste le vôtre : il vous est restitué" : "Le dépôt de garantie est restitué"}{" "}
             {DELAI_RESTITUTION_DEPOT} (toute retenue doit
-            être justifiée, pièces à l&apos;appui). L&apos;usure normale du logement ne peut pas vous être retenue.
+            être justifiée, pièces à l’appui). L’usure normale du logement ne peut pas vous être retenue.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -381,7 +382,7 @@ export default async function PageLogementLocataire(
         }[])[0];
         const lignes = infos
           ? ([
-              ["Local poubelles & tri", infos.local_poubelles],
+              ["Local poubelles et tri", infos.local_poubelles],
               ["Sortie des poubelles", infos.sortie_poubelles],
               ["Gardien", infos.gardien],
               ["Stationnement", infos.stationnement],

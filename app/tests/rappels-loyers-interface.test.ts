@@ -39,7 +39,7 @@ describe("rappels de loyers : étapes de la relance",()=>{
         { ...ligne, bail_id: "autre", appel_id: "autre", montant_du: "680.00", montant_couvert: "200.50" },
       ],
     }));
-    expect(html).toContain("1\u202f879,50\u00a0€");
+    expect(html).toContain("1\u00a0879,50\u00a0€");
     expect(html).toContain("3 échéances");
     expect(html.match(/<time dateTime="2026-10-05"/g)).toHaveLength(1);
     expect(html).not.toContain("Gérer la relance et le recommandé");
@@ -74,14 +74,14 @@ describe("rappels de loyers : étapes de la relance",()=>{
   it("laisse consulter le bail quand l'historique est indisponible",()=>{
     const html=rendre({historique_relances_disponible:false});expect(html).toContain("n’a pas pu être vérifié");expect(html).toContain("Suivre les relances");expect(html).not.toContain("Envoyer la première relance par e-mail");expect(html).not.toContain('data-modele="mise_en_demeure"');
   });
-  it("annonce la dette échue totale du bail avant l'envoi de la relance (audit du 27/10, NEW-01)",()=>{
+  it("annonce la dette échue totale du bail avant l’envoi de la relance (audit du 27/10, NEW-01)",()=>{
     const html=rendre({dette_bail:{echeances:2,reste:1400,termesEchus:2,resteEchu:1400}});
-    expect(html).toContain(`600,00\u00a0€ restant à recevoir, 1\u202f400,00\u00a0€ échus au total sur le bail`);
+    expect(html).toContain(`600,00\u00a0€ restant à recevoir, 1\u00a0400,00\u00a0€ échus au total sur le bail`);
     expect(rendre({dette_bail:{echeances:1,reste:600,termesEchus:1,resteEchu:600}})).not.toContain("au total sur le bail");
   });
   it("montre l'arriéré du bail sur sa ligne et le marque prioritaire à deux termes échus (audit du 27/10, LAT-03)",()=>{
     const html=rendre({dette_bail:{echeances:2,reste:1400,termesEchus:2,resteEchu:1400}});
-    expect(html).toContain("1 autre mois à recevoir sur ce bail");expect(html).toContain("1\u202f400,00\u00a0€ au total");expect(html).toContain(">Prioritaire<");
+    expect(html).toContain("1 autre mois à recevoir sur ce bail");expect(html).toContain("1\u00a0400,00\u00a0€ au total");expect(html).toContain(">Prioritaire<");
     const veille=rendre({dette_bail:{echeances:2,reste:1400,termesEchus:1,resteEchu:600}});
     expect(veille).toContain("1 autre mois à recevoir");expect(veille).not.toContain(">Prioritaire<");
     const seul=rendre({dette_bail:{echeances:1,reste:600,termesEchus:1,resteEchu:600}});

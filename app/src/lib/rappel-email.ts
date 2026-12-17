@@ -72,9 +72,9 @@ export function corpsRappel(r: Rappel): string {
         <li>Motif : ${echapperHtml(r.categorie)}</li>
         <li>Intervenant : ${echapperHtml(r.artisan)}</li>
       </ul>
-      <p>Merci de permettre l'accès au logement sur ce créneau. Si vous ne
+      <p>Merci de permettre l’accès au logement sur ce créneau. Si vous ne
          pouvez pas être présent, prévenez-nous au plus tôt : un rendez-vous
-         manqué décale l'intervention et peut être facturé.</p>`;
+         manqué décale l’intervention et peut être facturé.</p>`;
 
   const pourLArtisan = `
       <p>${annonce}</p>
@@ -83,7 +83,7 @@ export function corpsRappel(r: Rappel): string {
         <li>Désordre signalé : ${echapperHtml(r.categorie)}</li>
         <li>Dossier : ${echapperHtml(r.incidentNumero)}</li>
       </ul>
-      <p>Le locataire a été prévenu du même créneau. En cas d'empêchement,
+      <p>Le locataire a été prévenu du même créneau. En cas d’empêchement,
          signalez-le depuis votre espace : une absence non prévenue pèse sur
          votre fiabilité.</p>`;
 

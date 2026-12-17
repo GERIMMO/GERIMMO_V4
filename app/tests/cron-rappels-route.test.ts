@@ -106,7 +106,7 @@ describe("chacun lit ce qui le concerne", () => {
 
   it("au locataire : être là, et quoi faire s'il ne peut pas", () => {
     const html = corpsRappel(base);
-    expect(html).toMatch(/permettre l'accès/i);
+    expect(html).toMatch(/permettre l’accès/i);
     expect(html).toContain("Plomberie Durand");
     // On ne lui parle pas du numéro de dossier : ce n'est pas sa question.
     expect(html).not.toContain("INC-RAPPEL-001");
@@ -118,7 +118,7 @@ describe("chacun lit ce qui le concerne", () => {
     expect(html).toContain("INC-RAPPEL-001");
     expect(html).toMatch(/fiabilité/i);
     // Et on ne lui demande pas de donner accès à son propre logement.
-    expect(html).not.toMatch(/permettre l'accès/i);
+    expect(html).not.toMatch(/permettre l’accès/i);
   });
 
   it("« demain » n'est écrit que la veille", () => {

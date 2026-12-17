@@ -8,7 +8,7 @@ import { verifierAvantEffet } from "@/lib/controle-effets";
 export async function modifierDureeConservation(input: { categorie: string; mois: number; revision: number; motif: string; confirme: boolean }): Promise<{ erreur?: string }> {
   const db = await createClient();
   const droit = await db.rpc("is_permanent_super_admin");
-  if (droit.error || droit.data !== true) return { erreur: "Réservé au superadmin permanent avec second facteur." };
+  if (droit.error || droit.data !== true) return { erreur: "Réservé au compte de supervision permanent, avec son second facteur." };
   if (!input || input.confirme !== true || typeof input.categorie !== "string" || !/^[a-z_]+:[a-z_]+$/.test(input.categorie)
       || !Number.isInteger(input.mois) || input.mois < 0 || input.mois > 240
       || !Number.isSafeInteger(input.revision) || input.revision < 0
@@ -38,7 +38,7 @@ export type BilanConservation = {
 export async function simulerConservation(): Promise<BilanConservation> {
   const db = await createClient();
   const droit = await db.rpc("is_permanent_super_admin");
-  if (droit.error || droit.data !== true) return { erreur: "Réservé au superadmin avec vérification de sécurité." };
+  if (droit.error || droit.data !== true) return { erreur: "Réservé au compte de supervision, avec la vérification de sécurité." };
   const resultat = await db.rpc("simuler_conservation_contacts");
   if (resultat.error || !resultat.data || resultat.data.suppressions !== 0 || !Array.isArray(resultat.data.categories)) {
     return { erreur: "Le bilan est indisponible. Aucun nettoyage n’a été lancé." };

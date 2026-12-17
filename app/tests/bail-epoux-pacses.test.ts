@@ -214,7 +214,7 @@ describe("les messages des actions suivent la case (actions/baux.ts)", () => {
   it("départ enregistré : la date de fin rendue par la base, ou aucune date et pourquoi", async () => {
     const f = new FormData(); f.set("date_effet_conge", "2026-03-31");
     baseImitee({ baux: { locataires_epoux_pacses: false } }, { data: "2026-09-30", error: null });
-    expect((await enregistrerDepartColocataire("org", "bail", "ligne", {}, f)).succes).toBe("Départ enregistré — solidarité (et garant lié) jusqu'au 30/09/2026.");
+    expect((await enregistrerDepartColocataire("org", "bail", "ligne", {}, f)).succes).toBe("Départ enregistré — solidarité (et garant lié) jusqu’au 30/09/2026.");
     baseImitee({ baux: { locataires_epoux_pacses: true } }, { data: null, error: null });
     expect((await enregistrerDepartColocataire("org", "bail", "ligne", {}, f)).succes).toBe(SUCCES_DEPART_EPOUX_PACS);
   });

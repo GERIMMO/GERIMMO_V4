@@ -91,7 +91,7 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     const bilan = "Joint remplacé et écoulement vérifié. La fuite est arrêtée.";
     await page.getByLabel("Ce que vous avez fait").fill(bilan);
     await capture("06-compte-rendu")(page, page.getByLabel("Ce que vous avez fait"));
-    await page.getByRole("button", { name: "Terminer l'intervention", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer l’intervention", exact: true }).click();
     await expect(page).toHaveURL(url => url.searchParams.get("termine") === "1");
     await page.getByRole("link", { name: "Déposer ma facture" }).click();
     const numero = `DEMO-${suffixe.toUpperCase()}`;

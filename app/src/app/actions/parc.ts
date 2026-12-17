@@ -82,17 +82,17 @@ export async function creerBien(
   if (!nom) return { erreur: "La référence du bien est obligatoire.", valeurs };
   if (!(type in TYPES_BIEN)) return { erreur: "Type de bien invalide.", valeurs };
   if (!adresse1 || !codePostal || !ville) {
-    return { erreur: "L'adresse (voie, code postal, ville) est obligatoire.", valeurs };
+    return { erreur: "L’adresse (voie, code postal, ville) est obligatoire.", valeurs };
   }
   if (!annee || !Number.isInteger(Number(annee)) || Number(annee) < 1000 || Number(annee) > 2100) {
-    return { erreur: "L'année de construction est obligatoire pour déterminer les mentions et diagnostics du logement.", valeurs };
+    return { erreur: "L’année de construction est obligatoire pour déterminer les mentions et diagnostics du logement.", valeurs };
   }
   const refusBien =
     verifierCodePostalBien(codePostal) ??
     verifierAnneeConstruction(Number(annee), new Date().getFullYear());
   if (refusBien) return { erreur: refusBien, valeurs };
   if (!partiesCommunes || !accesTic) {
-    return { erreur: "Les parties communes et l'accès aux technologies sont obligatoires. Indiquez « Néant » si nécessaire.", valeurs };
+    return { erreur: "Les parties communes et l’accès aux technologies sont obligatoires. Indiquez « Néant » si nécessaire.", valeurs };
   }
   // Questionnaire progressif : un bien divisé arrive avec sa liste de lots.
   // Le serveur transmet une seule demande atomique, incluant tous les lots.
@@ -112,7 +112,7 @@ export async function creerBien(
   }
   if ((TYPES_NON_DECOUPABLES as readonly string[]).includes(type) && lotsSaisis.length > 1) {
     return {
-      erreur: `Un bien de type « ${TYPES_BIEN[type]} » est déjà l'unité locative : il ne se découpe pas en lots.`,
+      erreur: `Un bien de type « ${TYPES_BIEN[type]} » est déjà l’unité locative : il ne se découpe pas en lots.`,
       valeurs,
     };
   }
@@ -129,7 +129,7 @@ export async function creerBien(
   if (lotsAValider.some((lot, i) => surfaces[i] <= 0 || !lot.pieces || !Number.isInteger(Number(lot.pieces)) || Number(lot.pieces) < 1 || (lot.nom !== undefined && typeof lot.nom !== "string"))) {
     return { erreur: "La surface habitable et le nombre de pièces sont obligatoires pour chaque lot.", valeurs };
   }
-  const surfaceTropGrande = surfaces.map((valeur) => verifierSurface(valeur, "La surface d'un lot")).find(Boolean);
+  const surfaceTropGrande = surfaces.map((valeur) => verifierSurface(valeur, "La surface d’un lot")).find(Boolean);
   if (surfaceTropGrande) return { erreur: surfaceTropGrande, valeurs };
 
   const creation = String(formData.get("creation_id") ?? _etat.valeurs?.creation_id ?? "");
@@ -194,9 +194,9 @@ export async function modifierBien(
   const codePostal = String(formData.get("postal_code") ?? "").trim();
   const ville = String(formData.get("city") ?? "").trim();
   if (!nom) return { erreur: "La référence du bien est obligatoire.", valeurs };
-  if (!adresse1 || !codePostal || !ville) return { erreur: "L'adresse complète du bien est obligatoire.", valeurs };
+  if (!adresse1 || !codePostal || !ville) return { erreur: "L’adresse complète du bien est obligatoire.", valeurs };
   if (!annee || !Number.isInteger(Number(annee)) || Number(annee) < 1000 || Number(annee) > 2100) {
-    return { erreur: "L'année de construction est obligatoire.", valeurs };
+    return { erreur: "L’année de construction est obligatoire.", valeurs };
   }
   const refusBien =
     verifierCodePostalBien(codePostal) ??
@@ -228,7 +228,7 @@ export async function modifierBien(
   if (error) return { erreur: sansJargon(error.message), valeurs };
   // Audit des gestes du 30/11 (P-3) : un identifiant qui n'est pas (ou plus) de cet espace ne modifie rien, sans erreur
   // de la base. On relit la ligne écrite : rien de modifié, pas de « Bien mis à jour. ».
-  if (!modifies?.length) return { erreur: "Ce bien n'a pas pu être modifié : il est introuvable dans cet espace. Rechargez la page.", valeurs };
+  if (!modifies?.length) return { erreur: "Ce bien n’a pas pu être modifié : il est introuvable dans cet espace. Rechargez la page.", valeurs };
 
   revalidatePath(`/agence/${orgId}/parc`);
   revalidatePath(`/agence/${orgId}/parc/${bienId}`);
@@ -254,7 +254,7 @@ export async function modifierLot(
   if (!nom) return { erreur: "Le nom du lot est obligatoire.", valeurs };
   for (const champ of ["identifiant_fiscal", "description", "chauffage", "eau_chaude", "locaux_privatifs"]) {
     if (!String(formData.get(champ) ?? "").trim()) {
-      return { erreur: "Renseignez tous les champs du logement destinés au bail. Indiquez « Néant » lorsqu'un élément ne s'applique pas.", valeurs };
+      return { erreur: "Renseignez tous les champs du logement destinés au bail. Indiquez « Néant » lorsqu’un élément ne s’applique pas.", valeurs };
     }
   }
   if (["surface_m2", "pieces"].some((champ) => formData.has(champ) && !String(formData.get(champ) ?? "").trim())) {
@@ -375,8 +375,8 @@ export async function decouperBien(
   for (const [i, nom] of noms.entries()) {
     if (nom.length === 0) continue;
     const lue = lireDecimalFacultatif(surfaces[i] ?? "");
-    if ("erreur" in lue) return { erreur: erreurDuChamp("Surface d'un lot", lue.erreur) };
-    if (lue.valeur !== null && lue.valeur <= 0) return { erreur: "La surface d'un lot doit être supérieure à zéro." };
+    if ("erreur" in lue) return { erreur: erreurDuChamp("Surface d’un lot", lue.erreur) };
+    if (lue.valeur !== null && lue.valeur <= 0) return { erreur: "La surface d’un lot doit être supérieure à zéro." };
     lots.push({ nom, surface_m2: lue.valeur ?? "" });
   }
   if (lots.length === 0) return { erreur: "Renseigner au moins un lot à créer." };
@@ -441,8 +441,8 @@ export async function ajouterDetention(
     if (!estQualiteBailleur(qualiteLue)) return { erreur: `Qualité inconnue : choisissez parmi ${QUALITES_BAILLEUR.join(", ")}.`, valeurs };
     if (qualiteLue === "Personne physique" && !prenom) return { erreur: "Le prénom du propriétaire est obligatoire pour une personne physique.", valeurs };
     if (!nom) return { erreur: "Le nom du nouveau propriétaire est obligatoire.", valeurs };
-    if (!email) return { erreur: "L'adresse email du propriétaire est obligatoire.", valeurs };
-    if (!adresse || !codePostal || !ville) return { erreur: "L'adresse complète du propriétaire est obligatoire.", valeurs };
+    if (!email) return { erreur: "L’adresse e-mail du propriétaire est obligatoire.", valeurs };
+    if (!adresse || !codePostal || !ville) return { erreur: "L’adresse complète du propriétaire est obligatoire.", valeurs };
     if (prenom && (!dateNaissance || !communeNaissance)) return { erreur: "La date et la commune de naissance du propriétaire sont obligatoires.", valeurs };
     // Même règle que l'annuaire et l'index de la base (SCI-2, 19/11) : une société peut porter l'adresse de la
     // personne physique qui la gère ; deux fiches de même nature, jamais.
@@ -455,7 +455,7 @@ export async function ajouterDetention(
     if (((memeEmail ?? []) as { qualite?: string | null }[]).some((p) => estBailleurSociete(p.qualite) === estBailleurSociete(qualiteLue))) {
       return {
         erreur:
-          `Cette adresse email est déjà portée par une fiche ${deLEspaceDeGestion(role)} — choisissez la personne existante dans la liste.`,
+          `Cette adresse e-mail est déjà portée par une fiche ${deLEspaceDeGestion(role)} — choisissez la personne existante dans la liste.`,
         valeurs,
       };
     }
@@ -487,7 +487,7 @@ export async function ajouterDetention(
       revalidatePath(`/agence/${orgId}/parc/${bienId}`);
   revalidatePath(`/agence/${orgId}/baux`, "layout");
       return {
-        erreur: `La fiche propriétaire a été créée, mais la détention n'a pas été enregistrée : ${sansJargon(error.message)} Corrigez la détention puis réessayez avec cette fiche.`,
+        erreur: `La fiche propriétaire a été créée, mais la détention n’a pas été enregistrée : ${sansJargon(error.message)} Corrigez la détention puis réessayez avec cette fiche.`,
         valeurs: { ...valeurs, person_id: personneCreee.id },
         personneCreee,
       };
@@ -537,8 +537,8 @@ export async function cloreDetention(
   if (detention.date_debut > aujourdhui) {
     return {
       erreur:
-        "Cette détention n'a pas encore débuté : elle ne peut pas être close. " +
-        "S'il s'agit d'une erreur de saisie, utilisez « Corriger » (suppression).",
+        "Cette détention n’a pas encore débuté : elle ne peut pas être close. " +
+        "S’il s’agit d’une erreur de saisie, utilisez « Corriger » (suppression).",
     };
   }
 
@@ -605,7 +605,7 @@ export async function rouvrirDetention(
     .eq("organization_id", orgId)
     .maybeSingle();
   if (!detention) return { erreur: "Cette détention est introuvable dans cet espace. Rechargez la page." };
-  if (!detention.date_fin) return { erreur: "Cette détention est déjà ouverte : rien n'a été modifié." };
+  if (!detention.date_fin) return { erreur: "Cette détention est déjà ouverte : rien n’a été modifié." };
 
   const { error } = await supabase.rpc("rouvrir_detention", { p_detention: detentionId });
   if (error) return { erreur: sansJargon(error.message) };
@@ -872,7 +872,7 @@ export async function proposerPiecesLot(
   revalidatePath(`/agence/${orgId}/parc/${bienId}/lots/${lotId}`);
   revalidatePath(`/agence/${orgId}/baux`, "layout");
   return {
-    succes: `${aCreer.length} pièces proposées. Retirez celles qui n'existent pas, ajoutez les autres.`,
+    succes: `${aCreer.length} pièces proposées. Retirez celles qui n’existent pas, ajoutez les autres.`,
   };
 }
 
@@ -892,7 +892,7 @@ export async function supprimerPieceLot(
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
   // Audit des gestes du 30/11 (P-3) : aucune ligne retirée (pièce d'un autre espace, ou déjà retirée), pas de succès.
-  if (!retirees?.length) return { erreur: "Cette pièce n'a pas pu être retirée : elle n'est plus dans la liste de ce logement. Rechargez la page." };
+  if (!retirees?.length) return { erreur: "Cette pièce n’a pas pu être retirée : elle n’est plus dans la liste de ce logement. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/parc`);
   revalidatePath(`/agence/${orgId}/parc/${bienId}/lots/${lotId}`);
   revalidatePath(`/agence/${orgId}/baux`, "layout");
@@ -967,7 +967,7 @@ export async function validerCle(
   const lignes: { lot_id: string; pourcentage: number }[] = [];
   for (const [i, lot_id] of lotIds.entries()) {
     const lue = lireDecimal(pourcentages[i] ?? "");
-    if ("erreur" in lue) return { erreur: erreurDuChamp("Pourcentage d'un lot", lue.erreur) };
+    if ("erreur" in lue) return { erreur: erreurDuChamp("Pourcentage d’un lot", lue.erreur) };
     lignes.push({ lot_id, pourcentage: lue.valeur });
   }
 
@@ -996,7 +996,7 @@ export async function ajouterEquipementCatalogue(
 
   const valeurs = valeursDuFormulaire(formData);
   const nom = String(formData.get("nom") ?? "").trim();
-  if (!nom) return { erreur: "Le nom de l'équipement est obligatoire.", valeurs };
+  if (!nom) return { erreur: "Le nom de l’équipement est obligatoire.", valeurs };
 
   const { error } = await supabase
     .from("equipements_catalogue")
@@ -1007,7 +1007,7 @@ export async function ajouterEquipementCatalogue(
         error.code === "23505"
           ? "Cet équipement existe déjà."
           : error.code === "42501"
-            ? "Le catalogue est géré par l'admin de l'agence."
+            ? "Le catalogue est géré par l’admin de l’agence."
             : sansJargon(error.message),
       valeurs,
     };

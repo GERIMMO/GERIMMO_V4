@@ -378,7 +378,7 @@ describe("finitions du 24/10 : fermeture de compte et non-reconduction vues du w
     expect(m.envois).toHaveLength(0);
   });
 
-  it("I1 : un compte en impayé fermé à quatorze jours ne reçoit pas « résilié faute de règlement », et sa facture n'est pas annulée", async () => {
+  it("I1 : un compte en impayé fermé à quatorze jours ne reçoit pas « résilié faute de règlement », et sa facture n’est pas annulée", async () => {
     // Essai s7 de la relecture transverse 1.
     const arret = Date.parse("2026-11-07T23:00:00Z") / 1000;
     const s = souscription({ status: "canceled", cancel_at: arret, ended_at: arret, metadata: { gerimmo_grille: "2026-09-28", gerimmo_formule: "solo", gerimmo_unites: "1", gerimmo_fermeture: "programmee" },

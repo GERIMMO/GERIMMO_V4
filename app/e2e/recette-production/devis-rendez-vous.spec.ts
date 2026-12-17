@@ -147,7 +147,7 @@ test('D22 : report accepté, annulation immédiate et accusé artisan non bloqua
     await demande.getByRole('button', { name: 'Demander un report', exact: true }).click();
     await demande.locator('select[name="motif"]').selectOption('travail');
     for (let i = 0; i < 3; i++) await demande.locator(`[name="date-${i}"]`).fill(dossier.dates[i]);
-    await demande.getByRole('button', { name: "Envoyer à l'artisan", exact: true }).click();
+    await demande.getByRole('button', { name: /^Envoyer à l['’]artisan$/ }).click();
     await expect.poll(() => avecBaseRecette(async ({ db }) => (await db.query("select count(*)::int n from public.intervention_demandes_rdv where intervention_id=$1 and type='report' and statut='en_attente'", [dossier.mission])).rows[0].n)).toBe(1);
     expect((await etatMission()).debut_prevu.toISOString()).toBe(dossier.initial);
     await page.goto('/artisan/agenda');

@@ -19,6 +19,7 @@ import {
   LIEN_CONFIDENTIALITE,
 } from "./bandeau-compte";
 import { MARQUE } from "@/lib/marque";
+import { AdresseEmail } from "@/components/adresse-email";
 
 export async function generateMetadata(): Promise<Metadata> {
   const marque = await lireMarqueLocataire();
@@ -93,7 +94,7 @@ export default async function PageCompte() {
               <dt className="text-muted-foreground">Adresse de connexion</dt>
               {/* Lot 61 (E135) : `break-all` coupait l'adresse au milieu d'un mot (« examp / le.com ») alors que la carte
                   avait la place ; la coupure n'intervient plus que si un mot ne tient vraiment pas sur la ligne. */}
-              <dd className="font-medium [overflow-wrap:anywhere]">{user.email}</dd>
+              <dd className="font-medium [overflow-wrap:anywhere]">{user.email ? <AdresseEmail adresse={user.email} /> : null}</dd>
             </div>
             <div className="ligne-info">
               {/* Audit du 10/12 (ESP-14) : `last_sign_in_at` est l'ouverture de session la plus récente, souvent celle en
@@ -106,9 +107,9 @@ export default async function PageCompte() {
             {estArtisan
               ? "L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte auprès de tous vos clients. Pour la modifier, écrivez-nous depuis Aide et retours."
               : quiLocataire
-                ? `L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans toutes vos organisations. Demandez-la à ${quiLocataire}, ou à l’assistance pour un compte propriétaire.`
+                ? `L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans tous vos espaces. Demandez-la à ${quiLocataire}, ou à l’assistance pour un compte propriétaire.`
                 : // Audit du 10/12 (ESP-14) : un gérant ou un propriétaire n'a pas de « gestionnaire » à qui la demander.
-                  "L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans toutes vos organisations. Pour la modifier, écrivez à l’assistance depuis Aide et retours."}
+                  "L’adresse de connexion ne se change pas depuis cet écran : elle identifie votre compte dans tous vos espaces. Pour la modifier, écrivez à l’assistance depuis Aide et retours."}
           </p>
         </div>
 
@@ -147,7 +148,7 @@ export default async function PageCompte() {
               <RenvoiDonneesLocation espace={espaceLocataire} identite={identiteEspace} />
             ) : (
               <>
-                Pour les données d&apos;une location, adressez-vous à son bailleur ou à
+                Pour les données d’une location, adressez-vous à son bailleur ou à
                 son gestionnaire ;
                 pour votre compte, écrivez-nous depuis{" "}
                 <Link href="/assistance" className="lien-discret">
@@ -168,7 +169,7 @@ export default async function PageCompte() {
 
         <p className="text-sm text-muted-foreground">
           Mot de passe perdu et session fermée ? Depuis la page de connexion,
-          « Mot de passe oublié » vous envoie un lien par email. Second facteur
+          « Mot de passe oublié » vous envoie un lien par e-mail. Second facteur
           perdu sans code valable, en revanche, personne ne peut rouvrir le
           compte depuis l’application : il faut passer par l’assistance.
         </p>

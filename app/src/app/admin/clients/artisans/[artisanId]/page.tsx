@@ -80,14 +80,14 @@ export default async function PageFicheArtisan(
     )
     .eq("id", artisanId)
     .maybeSingle();
-  if (error) throw new Error("La fiche de cet artisan n'a pas pu être lue.");
+  if (error) throw new Error("La fiche de cet artisan n’a pas pu être lue.");
   if (!artisan) notFound();
   // Date de décision, échéance de conservation et motif d'exclusion : fermés à la lecture directe (20261014842000),
   // rendus par la fonction de la supervision.
   const { data: decisionsBrutes, error: erreurDecisions } = await supabase.rpc("decisions_artisan_supervision", {
     p_artisan: artisanId,
   });
-  if (erreurDecisions) throw new Error("La fiche de cet artisan n'a pas pu être lue.");
+  if (erreurDecisions) throw new Error("La fiche de cet artisan n’a pas pu être lue.");
   const decisions = ((decisionsBrutes ?? []) as {
     statut_decide_le: string | null;
     purge_prevue_le: string | null;
@@ -165,8 +165,8 @@ export default async function PageFicheArtisan(
         {artisan.statut_plateforme === "valide" && !pieces.error && !assuranceEnCours && (
           <div role="alert" className="mb-6 border border-[var(--warning)] bg-[var(--warning-soft)] p-3.5 text-[13px] text-[var(--warning-soft-foreground)]">
             <b>Anomalie : validé sans ses deux assurances</b> — {assurancesManquantes} en cours
-            manquante{assurancesManquantes.includes(" et ") ? "s" : ""} alors que l&apos;inscription est validée.
-            Demandez les pièces à l&apos;artisan, ou suspendez la validation ci-dessous.{" "}
+            manquante{assurancesManquantes.includes(" et ") ? "s" : ""} alors que l’inscription est validée.
+            Demandez les pièces à l’artisan, ou suspendez la validation ci-dessous.{" "}
             <a href="#statut-inscription" className="underline">Suspendre la validation</a>
           </div>
         )}
@@ -193,7 +193,7 @@ export default async function PageFicheArtisan(
             <Info libelle="Visibilité">
               {LIBELLES_VISIBILITE[artisan.visibilite] ?? artisan.visibilite}
             </Info>
-            <Info libelle="Zones d'intervention">
+            <Info libelle="Zones d’intervention">
               {listeZones.length > 0 ? listeZones.join(" · ") : "Non renseignées"}
             </Info>
           </dl>
@@ -246,7 +246,7 @@ export default async function PageFicheArtisan(
               filet entre deux rangs, jamais sous le dernier. */}
           {listeAgences.length === 0 ? (
             <p className="text-sm text-[var(--texte-secondaire)]">
-              Aucune agence ne l&apos;a encore sollicité.
+              Aucune agence ne l’a encore sollicité.
             </p>
           ) : (
             <div className="colonne-liste">
@@ -286,7 +286,7 @@ export default async function PageFicheArtisan(
               pour un artisan validé, la carte ne propose aucun geste. */}
           <p className="mesure-lecture mb-4 text-sm text-[var(--texte-secondaire)]">
             La validation appartient à {MARQUE.nom}. Elle ne modifie ni la visibilité
-            choisie par l&apos;artisan, ni les contrôles d&apos;assurance
+            choisie par l’artisan, ni les contrôles d’assurance
             appliqués à chaque intervention.
           </p>
           {artisan.siret_etat !== "verifie" && (

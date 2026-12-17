@@ -23,7 +23,7 @@ export function RecapBien({
       <div className="space-y-3">
         <FormulaireBien orgId={orgId} bien={bien} />
         <Button variant="ghost" size="sm" onClick={() => setModifier(false)}>
-          Fermer l&apos;édition
+          Fermer l’édition
         </Button>
       </div>
     );

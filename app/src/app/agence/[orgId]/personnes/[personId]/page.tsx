@@ -54,6 +54,7 @@ import { lienRetourBailApresSociete, lireBailBrouillonDeRetour } from "@/lib/ret
 import { etatInvitation, LIBELLES_INVITATION } from "@/lib/invitations-locataire";
 import { jourDuMois } from "@/lib/jour-du-mois";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: `Fiche personne — ${MARQUE.nom}` };
 
@@ -422,7 +423,7 @@ export default async function PagePersonne(
     (erreurLiensDossier || erreurDocs) && "l'historique des versions",
     erreurDetentions && "les lots détenus",
     (erreurMandats || erreurLignes) && "les mandats de gestion",
-    erreurGerants && "les gestionnaires de l'agence",
+    erreurGerants && "les gestionnaires de l’agence",
     erreurMessages && "le fil de messages",
     erreurDemandes && "les pièces réclamées",
     (erreurLots || erreurLotsManquants || erreurCouvrantes) &&
@@ -577,7 +578,7 @@ export default async function PagePersonne(
                     >
                       <span>{libelleLot(d.lot_id)}</span>
                       <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">
-                        {d.quote_part == null ? "Quote-part non renseignée" : `${Number(d.quote_part).toLocaleString("fr-FR")} %`}{d.date_debut ? ` · depuis le ${formaterDate(d.date_debut)}` : ""}{" "}
+                        {d.quote_part == null ? "Quote-part non renseignée" : `${nombreAffiche(Number(d.quote_part))} %`}{d.date_debut ? ` · depuis le ${formaterDate(d.date_debut)}` : ""}{" "}
                         <span aria-hidden>→</span>
                       </span>
                     </Link>
@@ -585,7 +586,7 @@ export default async function PagePersonne(
                     <div className="flex flex-col items-start gap-0.5 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                       <span>{libelleLot(d.lot_id)}</span>
                       <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">
-                        {d.quote_part == null ? "Quote-part non renseignée" : `${Number(d.quote_part).toLocaleString("fr-FR")} %`}{d.date_debut ? ` · depuis le ${formaterDate(d.date_debut)}` : ""}
+                        {d.quote_part == null ? "Quote-part non renseignée" : `${nombreAffiche(Number(d.quote_part))} %`}{d.date_debut ? ` · depuis le ${formaterDate(d.date_debut)}` : ""}
                       </span>
                     </div>
                   )}
@@ -773,12 +774,12 @@ export default async function PagePersonne(
             <CardDescription>
               {statutDerniereInvitation === "en_attente"
                 ? "Invitation envoyée : vous pourrez échanger ici dès que cette personne aura ouvert son espace locataire."
-                : "Pour échanger ici, invitez d'abord cette personne dans son espace locataire : vos messages y arrivent, ses réponses dans cette fiche."}
+                : "Pour échanger ici, invitez d’abord cette personne dans son espace locataire : vos messages y arrivent, ses réponses dans cette fiche."}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <a href="#acces-locataire" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              {statutDerniereInvitation === "en_attente" ? "Voir l'invitation" : "Inviter"}
+              {statutDerniereInvitation === "en_attente" ? "Voir l’invitation" : "Inviter"}
             </a>
           </CardContent>
         </Card>
@@ -795,12 +796,12 @@ export default async function PagePersonne(
           <CardTitle className="text-base">Mandats de gestion</CardTitle>
           <CardDescription>
             Un mandat porte sur des lots détenus par cette personne — chaque lot
-            avec son propre taux d&apos;honoraires, à renseigner selon le contrat.
+            avec son propre taux d’honoraires, à renseigner selon le contrat.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {erreurMandats ? <p role="alert" className="text-sm text-destructive">Les mandats n’ont pas pu être chargés.</p> : (mandats ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun mandat de gestion. C&apos;est lui qui autorise l&apos;agence à gérer les lots de cette personne et fixe les honoraires.</p>
+            <p className="text-sm text-muted-foreground">Aucun mandat de gestion. C’est lui qui autorise l’agence à gérer les lots de cette personne et fixe les honoraires.</p>
           ) : (
             (mandats ?? []).map((m) => {
               const sesLignes = (lignes ?? []).filter((l) => l.mandat_id === m.id);
@@ -830,9 +831,9 @@ export default async function PagePersonne(
                           Reprise du lot 43 : « le 1er de chaque mois », comme le mandat imprimé (plus « le 1 »). */}
                       <span className="text-sm text-muted-foreground">
                         Rapport de gestion le {jourDuMois(m.date_rapport)} de chaque mois · délégation
-                        de travaux jusqu&apos;à{" "}
+                        de travaux jusqu’à{" "}
                         {m.seuil_delegation != null
-                          ? `${Number(m.seuil_delegation).toLocaleString("fr-FR")}\u00A0€`
+                          ? `${nombreAffiche(Number(m.seuil_delegation))}\u00A0€`
                           : "500\u00A0€ (défaut agence)"}
                       </span>
                     </div>
@@ -902,7 +903,7 @@ export default async function PagePersonne(
                           )}
                           <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
                             {/* « 7 % », pas « 7.00 % » (24/09) */}
-                            {Number(l.taux_honoraires).toLocaleString("fr-FR", {
+                            {nombreAffiche(Number(l.taux_honoraires), {
                               maximumFractionDigits: 2,
                             })}
                             {"\u00A0"}%{l.date_fin ? " (clos)" : ""}
@@ -951,7 +952,7 @@ export default async function PagePersonne(
             <FormulaireMandat orgId={orgId} personId={personId} />
           ) : (detentions ?? []).length === 0 ? (
             <p className="border-t border-border pt-4 text-sm text-muted-foreground">
-              Cette personne ne détient aucun lot — rattachez-la d&apos;abord à un
+              Cette personne ne détient aucun lot — rattachez-la d’abord à un
               lot du parc pour lui proposer un mandat.{" "}
               <Link href={`${base}/parc`} className="lien-discret">
                 Aller au parc
@@ -999,8 +1000,8 @@ export default async function PagePersonne(
             <CardDescription>
               {/* FL-08 : la carte s'adresse aussi au locataire en cours, pas
                   seulement au futur locataire ; l'espace porte les messages. */}
-              Donnez-lui l&apos;accès à son espace locataire (messages, dépôt d&apos;attestation, suivi) via une
-              invitation par email.
+              Donnez-lui l’accès à son espace locataire (messages, dépôt d’attestation, suivi) via une
+              invitation par e-mail.
             </CardDescription>
           )}
         </CardHeader>

@@ -1,6 +1,7 @@
 // Vérification du type RÉEL d'un fichier par ses octets de signature
 // (RM-A4.9 : « attestation.pdf » peut être un exécutable renommé — on ne fait
 // jamais confiance à l'extension ni au Content-Type déclaré).
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type MimeAccepte = "application/pdf" | "image/jpeg" | "image/png";
 
@@ -62,8 +63,10 @@ export function estDocumentPdfComplet(octets: Uint8Array): boolean {
 export const TAILLE_MAX_OCTETS = 10 * 1024 * 1024; // Lecture des archives déjà conservées.
 export const TAILLE_MAX_DEPOT_OCTETS = 4 * 1024 * 1024; // Marge avant le plafond de transport de 4,5 Mo.
 
+// Audit visuel du 15/12 : « 160 o » laissait un « o » seul en fin de ligne et ne parlait à personne, « 1.5 Mo » s'écrivait
+// avec un point. L'unité est en toutes lettres pour les octets, toujours tenue au nombre par une espace insécable.
 export function formaterTaille(octets: number): string {
-  if (octets < 1024) return `${octets} o`;
-  if (octets < 1024 * 1024) return `${Math.round(octets / 1024)} Ko`;
-  return `${(octets / (1024 * 1024)).toFixed(1)} Mo`;
+  if (octets < 1024) return `${octets}\u00A0octet${octets > 1 ? "s" : ""}`;
+  if (octets < 1024 * 1024) return `${Math.round(octets / 1024)}\u00A0Ko`;
+  return `${nombreAffiche(octets / (1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00A0Mo`;
 }

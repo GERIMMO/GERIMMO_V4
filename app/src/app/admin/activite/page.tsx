@@ -7,6 +7,8 @@ import { libelleActionAudit } from "@/lib/libelles-journaux";
 import { LIBELLES_PAGES, LIMITE_GRATUITE_COURRIELS, libelleRoleActivite, lireActivite, tauxDeRetour, type Activite } from "@/lib/activite";
 import { LectureIndisponible } from "../lecture-indisponible";
 import { MarqueTest } from "./marque-test";
+import { nombreAffiche } from "@/lib/nombre-affiche";
+import { AdresseEmail } from "@/components/adresse-email";
 
 export const metadata = { title: "Activité" };
 export const dynamic = "force-dynamic";
@@ -14,7 +16,7 @@ export const dynamic = "force-dynamic";
 /** Le tableau de bord Web Analytics du projet sur Vercel (lecture seule ; aucune clé ici). */
 const TABLEAU_VERCEL = "https://vercel.com/gerimmo/gerimmo-v4/analytics";
 
-const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${n.toLocaleString("fr-FR")} ${n > 1 ? motPluriel : mot}`;
+const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${nombreAffiche(n)} ${n > 1 ? motPluriel : mot}`;
 
 /** Ambre à 80 % d'une limite, rouge à 100 %. */
 function accentLimite(valeur: number, limite: number): string {
@@ -54,19 +56,20 @@ export default async function PageActivite() {
 function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: boolean }) {
   const taux = tauxDeRetour(a.retour);
   const tuiles = [
-    { titre: "Inscriptions", valeur: a.inscriptions.total.toLocaleString("fr-FR"), accent: "",
+    { titre: "Inscriptions", valeur: nombreAffiche(a.inscriptions.total), accent: "",
       detail: `${pluriel(a.inscriptions.trenteJours, "nouvelle")} en 30 jours · ${pluriel(a.inscriptions.proprietaires, "propriétaire")}, ${pluriel(a.inscriptions.agences, "agence")}` },
-    { titre: "Actifs ce mois-ci", valeur: a.actifsMois.toLocaleString("fr-FR"), accent: "",
+    { titre: "Actifs ce mois-ci", valeur: nombreAffiche(a.actifsMois), accent: "",
       detail: "espaces avec un loyer enregistré ou une quittance émise depuis le 1er du mois" },
     { titre: "Taux de retour", valeur: taux === null ? "—" : `${taux} %`, accent: "",
       detail: taux === null
         ? "pas encore mesurable : aucun espace actif le mois dernier"
         : `${a.retour.revenus} sur ${a.retour.eligibles} espace${a.retour.eligibles > 1 ? "s" : ""} actif${a.retour.eligibles > 1 ? "s" : ""} le mois dernier, encore actif${a.retour.revenus > 1 ? "s" : ""} ce mois-ci` },
-    { titre: "Pages vues", valeur: a.pages.trenteJours.toLocaleString("fr-FR"), accent: "",
-      detail: `sur 30 jours · ${a.pages.septJours.toLocaleString("fr-FR")} sur 7 jours · ${a.pages.aujourdhui.toLocaleString("fr-FR")} aujourd’hui` },
-    { titre: "E-mails ce mois-ci", valeur: `${a.courriels.mois.toLocaleString("fr-FR")} / ${LIMITE_GRATUITE_COURRIELS.mois.toLocaleString("fr-FR")}`,
+    { titre: "Pages vues", valeur: nombreAffiche(a.pages.trenteJours), accent: "",
+      detail: `sur 30 jours · ${nombreAffiche(a.pages.septJours)} sur 7 jours · ${nombreAffiche(a.pages.aujourdhui)} aujourd’hui` },
+    // Lot E du visuel (15/12) : « E-MAILS CE MOIS- » / « CI » se coupait au trait d'union dans une tuile étroite.
+    { titre: "E-mails du mois", valeur: `${nombreAffiche(a.courriels.mois)} / ${nombreAffiche(LIMITE_GRATUITE_COURRIELS.mois)}`,
       accent: accentLimite(a.courriels.mois, LIMITE_GRATUITE_COURRIELS.mois), detail: "limite gratuite du mois" },
-    { titre: "E-mails aujourd’hui", valeur: `${a.courriels.aujourdhui.toLocaleString("fr-FR")} / ${LIMITE_GRATUITE_COURRIELS.jour}`,
+    { titre: "E-mails aujourd’hui", valeur: `${nombreAffiche(a.courriels.aujourdhui)} / ${LIMITE_GRATUITE_COURRIELS.jour}`,
       accent: accentLimite(a.courriels.aujourdhui, LIMITE_GRATUITE_COURRIELS.jour), detail: "limite gratuite du jour" },
   ];
   const procheLimite = tuiles.some((t) => t.accent);
@@ -103,7 +106,7 @@ function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: 
               <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm" data-compte-activite={c.id}>
                 <div className="min-w-0 space-y-1">
                   <p className="flex flex-wrap items-center gap-2">
-                    <Link className="lien-discret break-all font-semibold" href={`/admin/comptes/${c.id}`}>{c.email}</Link>
+                    <Link className="lien-discret [overflow-wrap:anywhere] font-semibold" href={`/admin/comptes/${c.id}`}><AdresseEmail adresse={c.email} /></Link>
                     {c.test && <span className="puce puce-prep">Test</span>}
                   </p>
                   <p>{libelleRoleActivite(c.role)}{c.espaces ? ` · ${c.espaces}` : ""}</p>
@@ -132,7 +135,7 @@ function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: 
             {a.comptesTest.map((c) => (
               <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm" data-compte-test={c.id}>
                 <div className="min-w-0">
-                  <Link className="lien-discret break-all font-semibold" href={`/admin/comptes/${c.id}`}>{c.email}</Link>
+                  <Link className="lien-discret [overflow-wrap:anywhere] font-semibold" href={`/admin/comptes/${c.id}`}><AdresseEmail adresse={c.email} /></Link>
                   <p className="text-[var(--texte-secondaire)]">Marqué le <span className="mono-discret">{formaterDateHeureParis(c.modifieLe)}</span></p>
                 </div>
                 <MarqueTest compte={c.id} email={c.email} test modifiable={modifiable} />
@@ -150,7 +153,7 @@ function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: 
         {a.pages.detail.length === 0 ? <p className="text-sm">Aucune page vue enregistrée sur les 30 derniers jours.</p> : (
           <ul className="space-y-1 text-sm">
             {a.pages.detail.map((p) => (
-              <li key={p.page} className="flex justify-between gap-3"><span>{LIBELLES_PAGES[p.page] ?? p.page}</span><span className="mono-discret">{p.vues.toLocaleString("fr-FR")}</span></li>
+              <li key={p.page} className="flex justify-between gap-3"><span>{LIBELLES_PAGES[p.page] ?? p.page}</span><span className="mono-discret">{nombreAffiche(p.vues)}</span></li>
             ))}
           </ul>
         )}
@@ -168,7 +171,7 @@ function Tableau({ activite: a, modifiable }: { activite: Activite; modifiable: 
           <li><b>Actifs ce mois-ci</b> : les espaces qui ont enregistré au moins un loyer ou émis au moins une quittance depuis le 1er du mois (heure de Paris).</li>
           <li><b>Taux de retour</b> : la part des espaces actifs le mois précédent qui le sont encore ce mois-ci (même règle que « Actifs ce mois-ci »). Le mois en cours n’étant pas fini, le taux peut encore monter jusqu’à son dernier jour.</li>
           <li><b>Pages vues</b> : les pages du site public (accueil, tarifs, inscription, journal…), comptées par jour. Les écrans des espaces ne sont jamais comptés.</li>
-          <li><b>E-mails</b> : les e-mails acceptés par le service d’envoi depuis le 1er du mois et depuis minuit, en temps universel comme le service. Les e-mails de connexion envoyés par le service d’authentification n’y figurent pas. Limites de l’offre gratuite relevées le {LIMITE_GRATUITE_COURRIELS.relevee_le} : {LIMITE_GRATUITE_COURRIELS.mois.toLocaleString("fr-FR")} par mois, {LIMITE_GRATUITE_COURRIELS.jour} par jour.</li>
+          <li><b>E-mails</b> : les e-mails acceptés par le service d’envoi depuis le 1er du mois et depuis minuit, en temps universel comme le service. Les e-mails de connexion envoyés par le service d’authentification n’y figurent pas. Limites de l’offre gratuite relevées le {LIMITE_GRATUITE_COURRIELS.relevee_le} : {nombreAffiche(LIMITE_GRATUITE_COURRIELS.mois)} par mois, {LIMITE_GRATUITE_COURRIELS.jour} par jour.</li>
           <li><b>Comptes de test</b> : un espace dont tous les titulaires sont marqués « test » est retiré des chiffres. Les e-mails, eux, comptent toujours : ils sont réellement partis.</li>
         </ul>
         <p className="mt-3 text-[var(--texte-secondaire)]">Chiffres calculés le {formaterDateHeureParis(a.genereLe)}.</p>

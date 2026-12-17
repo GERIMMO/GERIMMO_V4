@@ -51,8 +51,8 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
       reponse: (
         <>
           Avant toute intervention, votre {qui} examine votre demande et vous
-          dit qui paie : le propriétaire, ou vous-même s&apos;il s&apos;agit d&apos;une
-          petite réparation ou de l&apos;entretien courant du logement (par exemple un
+          dit qui paie : le propriétaire, ou vous-même s’il s’agit d’une
+          petite réparation ou de l’entretien courant du logement (par exemple un
           joint, une ampoule, un siphon à déboucher). Vous suivez chaque étape dans{" "}
           {rubrique("demandes", "Mes demandes")}.
         </>
@@ -73,9 +73,9 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
               présentait la lettre recommandée comme le seul moyen. L'article 15 I (et 25-8 en meublé) en prévoit trois,
               chacun avec son point de départ : lib/rappels-droit-locataire, formulation commune avec la carte du congé.
               L'annonce faite dans l'espace n'est qu'une information. */}
-          Votre congé se donne à votre {qui} de l&apos;une de ces trois façons :
+          Votre congé se donne à votre {qui} de l’une de ces trois façons :
           <ModesNotificationConge className="my-1.5" />
-          L&apos;annonce de votre départ depuis {rubrique("logement", "Mon logement")} prévient votre {qui}, mais elle
+          L’annonce de votre départ depuis {rubrique("logement", "Mon logement")} prévient votre {qui}, mais elle
           ne remplace pas le congé : à sa réception, votre {qui} confirme votre date de fin de bail.
           {/* Audit « droit visible » du 01/12/2026 (défaut 4) : la liste d'avant était partielle (ni premier emploi,
               ni nouvel emploi après une perte d'emploi, ni logement social). Les six cas de l'article 15 I et sa
@@ -94,7 +94,7 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
           Oui, pendant toute la durée du bail. Déposez votre attestation chaque
           année dans {rubrique("documents#assurance", "Mes documents")} — une photo
           lisible suffit. Votre espace vous signale quand elle approche de
-          l&apos;expiration.
+          l’expiration.
         </>
       ),
     },
@@ -111,7 +111,7 @@ function questions(orgId: string, qui: InterlocuteurLocataire): { question: stri
               Légifrance le 03/12/2026 : pas de « complément ou […] régularisation ultérieure », mais révision possible
               « chaque année aux mêmes conditions que le loyer principal » ; contrat type (recueil v6, note 10) : si les
               parties en sont convenues. La base n'ouvre le forfait qu'au meublé et à la colocation. */}{" "}
-          Au forfait (possible en meublé ou en colocation), il n&apos;y a pas de régularisation sur les dépenses
+          Au forfait (possible en meublé ou en colocation), il n’y a pas de régularisation sur les dépenses
           réelles : ni remboursement, ni complément. Son montant peut toutefois être révisé chaque année, aux mêmes
           conditions que le loyer, si votre bail le prévoit.
         </>

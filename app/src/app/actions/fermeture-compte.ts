@@ -63,7 +63,7 @@ export async function simulerFermetureCompte(accountId: string): Promise<BilanSi
   if ("erreur" in droit) return { erreur: droit.erreur };
   const session = await createClient();
   const { data, error } = await session.rpc("simuler_fermeture_compte", { p_account: accountId });
-  if (error || !data) return { erreur: error ? sansJargon(error.message) : "Le bilan est indisponible : rien n'a été programmé." };
+  if (error || !data) return { erreur: error ? sansJargon(error.message) : "Le bilan est indisponible : rien n’a été programmé." };
   return { bilan: data as BilanSimulationAffiche["bilan"] };
 }
 
@@ -76,11 +76,11 @@ export async function programmerFermetureCompte(_etat: EtatRetour, formulaire: F
   const droit = await superviseur();
   if ("erreur" in droit) return { erreur: droit.erreur };
   const service = clientDeService();
-  if (!service) return { erreur: "La clé de service n'est pas configurée sur ce serveur : la fermeture ne peut pas être programmée." };
+  if (!service) return { erreur: "La clé de service n’est pas configurée sur ce serveur : la fermeture ne peut pas être programmée." };
   // Déjà programmée (second clic, autre onglet) : refus AVANT tout geste Stripe — défaire l'arrêt d'un second essai
   // lèverait celui de la fermeture déjà programmée.
   const existante = await service.from("fermetures_comptes").select("id").eq("account_id", accountId).eq("statut", "programmee").limit(1).maybeSingle();
-  if (existante.error) return { erreur: "Les fermetures programmées sont illisibles : rien n'a été programmé." };
+  if (existante.error) return { erreur: "Les fermetures programmées sont illisibles : rien n’a été programmé." };
   if (existante.data) return { erreur: "Une fermeture est déjà programmée pour ce compte." };
 
   const simulation = await service.rpc("simuler_fermeture_compte", { p_account: accountId });
@@ -105,10 +105,10 @@ export async function programmerFermetureCompte(_etat: EtatRetour, formulaire: F
   try {
     if (abo.vivante) {
       const reglages = configurationStripe();
-      if (!reglages.pret) return { erreur: "Une souscription est en cours mais le paiement en ligne n'est pas configuré ici : rien n'a été programmé." };
+      if (!reglages.pret) return { erreur: "Une souscription est en cours mais le paiement en ligne n’est pas configuré ici : rien n’a été programmé." };
       const stripe = verrou && verrou.ok ? verrou.proteger(clientStripe(reglages.config)) : clientStripe(reglages.config);
       const preparation = await preparerStripeFermeture(stripe, abo, abo.payee_en_cours ? choix : null);
-      if (!preparation.ok) return { erreur: `Stripe : ${preparation.erreur} Rien n'a été programmé.` };
+      if (!preparation.ok) return { erreur: `Stripe : ${preparation.erreur} Rien n’a été programmé.` };
       remboursement = preparation.remboursement;
       avant = preparation.avant ?? null;
       annuler = () => annulerStripeFermeture(stripe, abo, abo.payee_en_cours ? choix : null, avant);
@@ -125,7 +125,7 @@ export async function programmerFermetureCompte(_etat: EtatRetour, formulaire: F
     if (error || !data) {
       // 23505 : une fermeture a été programmée entre-temps ; son arrêt Stripe est le même et doit rester.
       if (annuler && (error as { code?: string } | null)?.code !== "23505") await annuler();
-      return { erreur: error ? sansJargon(error.message) : "La programmation n'est pas confirmée : réessayez." };
+      return { erreur: error ? sansJargon(error.message) : "La programmation n’est pas confirmée : réessayez." };
     }
     const r = data as { effacement_prevu_le: string };
     revalidatePath("/admin/donnees");
@@ -145,9 +145,9 @@ export async function annulerFermetureCompte(_etat: EtatRetour, formulaire: Form
   const droit = await superviseur();
   if ("erreur" in droit) return { erreur: droit.erreur };
   const service = clientDeService();
-  if (!service) return { erreur: "La clé de service n'est pas configurée sur ce serveur." };
+  if (!service) return { erreur: "La clé de service n’est pas configurée sur ce serveur." };
   const { data, error } = await service.rpc("annuler_fermeture_compte", { p_fermeture: id, p_motif: motif });
-  if (error || !data) return { erreur: error ? sansJargon(error.message) : "L'annulation n'est pas confirmée." };
+  if (error || !data) return { erreur: error ? sansJargon(error.message) : "L’annulation n’est pas confirmée." };
   revalidatePath("/admin/donnees");
   const r = data as { choix: ChoixFermeture | null; abonnement: AbonnementFermeture; stripe_avant?: EtatStripeAvant | null; resiliation_notifiee_depuis?: boolean };
   if (!r.abonnement?.vivante) return { succes: "Fermeture annulée : rien ne sera effacé." };
@@ -208,5 +208,5 @@ export async function gelerFermetureCompte(_etat: EtatRetour, formulaire: FormDa
   const { error } = await session.rpc("geler_fermeture_compte", { p_fermeture: id, p_motif: motif === "" ? null : motif });
   if (error) return { erreur: sansJargon(error.message) };
   revalidatePath("/admin/donnees");
-  return { succes: motif === "" ? "Gel levé : la fermeture s'exécutera à sa date." : "Fermeture gelée : rien ne sera effacé tant que le gel est posé." };
+  return { succes: motif === "" ? "Gel levé : la fermeture s’exécutera à sa date." : "Fermeture gelée : rien ne sera effacé tant que le gel est posé." };
 }

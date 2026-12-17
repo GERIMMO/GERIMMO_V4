@@ -25,9 +25,9 @@ export function ReflexesUrgence({ hrefSignalement, surFormulaire = false, interl
     ` — répondez « oui » à « Est-ce urgent ? » : votre ${interlocuteur} est alors prévenu par e-mail.`;
   return (
     <div id="consignes-urgence" className={`loc-carte scroll-mt-24 ${BORD_ETAT.urgence}`}>
-      <h2 className="titre-carte text-base font-medium">En cas d&apos;urgence</h2>
+      <h2 className="titre-carte text-base font-medium">En cas d’urgence</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Fuite importante : fermez d&apos;abord le robinet d&apos;arrêt d&apos;eau.
+        Fuite importante : fermez d’abord le robinet d’arrêt d’eau.
         Odeur de gaz : aérez, ne touchez aucun interrupteur, appelez Urgence
         Sécurité Gaz. Danger pour les personnes : appelez le 112.
       </p>
@@ -44,7 +44,7 @@ export function ReflexesUrgence({ hrefSignalement, surFormulaire = false, interl
         <a
           href="tel:112"
           className={BOUTON_URGENCE}
-          aria-label="Appeler le 112, numéro d'urgence européen"
+          aria-label="Appeler le 112, numéro d’urgence européen"
         >
           Appeler le 112
         </a>

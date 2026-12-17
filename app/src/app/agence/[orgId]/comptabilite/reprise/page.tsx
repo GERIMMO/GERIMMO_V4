@@ -9,7 +9,7 @@ import { FormulaireReprise } from "./formulaire-reprise";
 import { baseEspace } from "@/lib/racine-espace";
 import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: `Reprendre mes comptes — ${MARQUE.nom}` };
+export const metadata = { title: `Reprendre la comptabilité — ${MARQUE.nom}` };
 
 /**
  * La reprise de portefeuille COMPTABLE (module 16 : balance d'ouverture à
@@ -69,13 +69,14 @@ export default async function PageRepriseComptable(
           className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline"
         >
           {/* Le mot du menu (audit 27/09), et 44 px au doigt. */}
-          ← {organisation.type === "proprietaire_direct" ? "Livre recettes-dépenses" : "Écritures & rapports de gestion"}
+          ← {organisation.type === "proprietaire_direct" ? "Livre recettes-dépenses" : "Écritures et rapports de gestion"}
         </Link>
         <div className="entete-page">
-          <TitreEcran rubrique="finances">Reprendre mes comptes</TitreEcran>
+          {/* Lot E du visuel (17/12) : la reprise ne concerne qu’une agence ; « mes comptes » parlait comme un propriétaire. */}
+          <TitreEcran rubrique="finances">Reprendre la comptabilité</TitreEcran>
           <div className="flex flex-wrap items-center gap-x-1">
             <span className="mono-discret">
-              Balance d&apos;ouverture ·{" "}
+              Balance d’ouverture ·{" "}
               {historiqueIllisible
                 ? "historique indisponible"
                 : dateReprise ? `reprise le ${formaterDate(dateReprise)}` : "aucune reprise"}
@@ -119,8 +120,8 @@ export default async function PageRepriseComptable(
           <h2 className="titre-carte leading-[inherit]">1. Le gabarit</h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Quatre questions par ligne : de quoi s&apos;agit-il, combien, pour qui,
-          et qui détient l&apos;argent. Partez de ce fichier ou de l&apos;export
+          Quatre questions par ligne : de quoi s’agit-il, combien, pour qui,
+          et qui détient l’argent. Partez de ce fichier ou de l’export
           de votre outil actuel — les en-têtes sont reconnus sans accents ni
           casse, et les colonnes inconnues sont ignorées, pas refusées.
         </p>
@@ -137,7 +138,7 @@ export default async function PageRepriseComptable(
             alignée sur bureau (24/09). */}
         <p className="mt-4 text-sm">
           Dans la colonne <code className="mono-discret sans-majuscules">type</code>,
-          écrivez l&apos;un de ces quatre mots, tel quel :
+          écrivez l’un de ces quatre mots, tel quel :
         </p>
         <dl className="mt-2 space-y-2 text-[13px]">
           {TYPES_SOLDE.map(([cle, quoi]) => (
@@ -162,15 +163,15 @@ export default async function PageRepriseComptable(
                 {/* Le libellé de la colonne « type » énumère les quatre codes
                     (il sert aussi d'en-tête au gabarit CSV) : ici, la liste
                     juste au-dessus les donne déjà. */}
-                {cle === "type" ? "Type — l'une des quatre natures ci-dessus" : libelle}
+                {cle === "type" ? "Type — l’une des quatre natures ci-dessus" : libelle}
               </span>
               {requise && <span className="text-[var(--destructive)]"> — obligatoire</span>}
             </li>
           ))}
         </ul>
         <p className="mt-2 text-[13px] text-muted-foreground">
-          Le locataire se retrouve par son email, ou par le nom de son lot (et
-          de son bien). Le propriétaire, par son email. Un dépôt exige son
+          Le locataire se retrouve par son e-mail, ou par le nom de son lot (et
+          de son bien). Le propriétaire, par son e-mail. Un dépôt exige son
           détenteur : sans lui, personne ne sait qui le rendra.
         </p>
       </section>
@@ -180,9 +181,9 @@ export default async function PageRepriseComptable(
           <h2 className="titre-carte leading-[inherit]">2. Le contrôle, puis la bascule</h2>
         </div>
         <p className="mt-1 mb-4 text-sm text-muted-foreground">
-          Le contrôle n&apos;écrit rien : il dit, ligne par ligne, ce qui
-          passera, et affiche l&apos;écart entre ce que vous annoncez et ce que
-          le détail justifie. La bascule ne s&apos;ouvre qu&apos;à écart nul : quand le
+          Le contrôle n’écrit rien : il dit, ligne par ligne, ce qui
+          passera, et affiche l’écart entre ce que vous annoncez et ce que
+          le détail justifie. La bascule ne s’ouvre qu’à écart nul : quand le
           total annoncé est égal au total du détail.
         </p>
         {historiqueIllisible ? (
@@ -208,15 +209,15 @@ export default async function PageRepriseComptable(
           <h2 className="titre-carte leading-[inherit]">À savoir avant de basculer</h2>
         </div>
         <p>
-          <b>Une dette de locataire n&apos;est pas écrite au compte.</b> Elle
+          <b>Une dette de locataire n’est pas écrite au compte.</b> Elle
           serait un appel de loyer pour une période que vos comptes ici
-          n&apos;ont pas connue : elle polluerait l&apos;échéancier et
+          n’ont pas connue : elle polluerait l’échéancier et
           déclencherait des quittances fausses. Elle est enregistrée dans la
           balance, signalée, et reste à traiter par le parcours de relance.
         </p>
         <p>
           <b>Un dépôt détenu par le propriétaire</b> est enregistré lui aussi,
-          mais n&apos;entre pas dans votre trésorerie : vous ne l&apos;avez pas.
+          mais n’entre pas dans votre trésorerie : vous ne l’avez pas.
         </p>
       </section>
     </main>

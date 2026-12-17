@@ -4,6 +4,8 @@
 // « 1 940 », « 2,7 ». Un champ vide ou illisible vaut `null`, jamais 0 : un
 // calcul ne se fait pas sur un montant qu'on n'a pas saisi.
 
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
 /** Lit un nombre saisi (virgule ou point décimal, espaces ignorés). */
 export function lireNombre(saisie: string | null | undefined): number | null {
   if (saisie == null) return null;
@@ -24,17 +26,17 @@ export function arrondiCentime(n: number): number {
 
 /** « 1 234,50 € » (espaces insécables, deux décimales). */
 export function formaterEuros(n: number): string {
-  return `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  return `${nombreAffiche(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
 
 /** « 146,68 » : un nombre sans unité, décimales utiles seulement. */
 export function formaterNombre(n: number, decimalesMax = 2): string {
-  return n.toLocaleString("fr-FR", { maximumFractionDigits: decimalesMax });
+  return nombreAffiche(n, { maximumFractionDigits: decimalesMax });
 }
 
 /** « 2,7 % » à partir d'une fraction (0,027). */
 export function formaterPourcent(fraction: number, decimalesMax = 2): string {
-  return `${(fraction * 100).toLocaleString("fr-FR", { maximumFractionDigits: decimalesMax })} %`;
+  return `${nombreAffiche(fraction * 100, { maximumFractionDigits: decimalesMax })} %`;
 }
 
 /** La date du jour au format ISO (AAAA-MM-JJ), à l'heure locale du navigateur. */

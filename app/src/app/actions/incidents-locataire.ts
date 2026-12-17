@@ -64,7 +64,7 @@ export async function choisirMonCreneau(
   if (!user) return { erreur: "Accès refusé." };
 
   const creneau = String(formData.get("creneau") ?? "");
-  if (!creneau) return { erreur: "Choisissez l'un des créneaux proposés." };
+  if (!creneau) return { erreur: "Choisissez l’un des créneaux proposés." };
 
   const { error } = await supabase.rpc("choisir_creneau", {
     p_org: orgId,
@@ -122,7 +122,7 @@ export async function proposerMesCreneaux(
     const cle = `${date}-${moment.valeur}`;
     if (vus.has(cle)) {
       return {
-        erreur: "Vos trois propositions doivent être différentes — sinon l'artisan n'a qu'un choix.",
+        erreur: "Vos trois propositions doivent être différentes — sinon l’artisan n’a qu’un choix.",
         valeurs,
       };
     }
@@ -152,7 +152,7 @@ export async function proposerMesCreneaux(
   revaliderSuivi(orgId);
   // Lot 47 : « votre gestionnaire » seulement dans un espace d'agence ; chez un propriétaire, « votre bailleur ».
   return {
-    succes: `Vos disponibilités sont transmises à l'artisan. Il confirme l'une d'elles, ou votre ${await lireInterlocuteurLocataire(supabase, orgId)} vous appelle.`,
+    succes: `Vos disponibilités sont transmises à l’artisan. Il confirme l’une d’elles, ou votre ${await lireInterlocuteurLocataire(supabase, orgId)} vous appelle.`,
   };
 }
 
@@ -250,7 +250,7 @@ export async function demanderReportRdv(
     }
     const cleCreneau = `${date}-${moment.valeur}`;
     if (vus.has(cleCreneau)) {
-      return { erreur: "Vos trois propositions doivent être différentes — sinon l'artisan n'a qu'un choix.", valeurs };
+      return { erreur: "Vos trois propositions doivent être différentes — sinon l’artisan n’a qu’un choix.", valeurs };
     }
     vus.add(cleCreneau);
     const debut = instantParis(date, moment.debut);
@@ -279,7 +279,7 @@ export async function demanderReportRdv(
   revaliderSuivi(orgId);
   return {
     succes:
-      "Votre demande de report est transmise à l'artisan. Votre rendez-vous actuel reste valable tant qu'il n'a pas répondu.",
+      "Votre demande de report est transmise à l’artisan. Votre rendez-vous actuel reste valable tant qu’il n’a pas répondu.",
   };
 }
 
@@ -300,7 +300,7 @@ export async function annulerRdvLocataire(
   if ("erreur" in saisie) return { erreur: saisie.erreur, valeurs };
   // Confirmation à deux temps (fiche C.8) : la case se coche au second temps.
   if (formData.get("confirmation") !== "oui") {
-    return { erreur: "Confirmez l'annulation : cochez la case avant d'envoyer.", valeurs };
+    return { erreur: "Confirmez l’annulation : cochez la case avant d’envoyer.", valeurs };
   }
 
   const { data: demandeId, error } = await supabase.rpc("annuler_rdv_locataire", {
@@ -321,7 +321,7 @@ export async function annulerRdvLocataire(
 
   revaliderSuivi(orgId);
   return {
-    succes: `Le rendez-vous est annulé. L'artisan et votre ${await lireInterlocuteurLocataire(supabase, orgId)} sont prévenus ; l'artisan va vous proposer d'autres créneaux.`,
+    succes: `Le rendez-vous est annulé. L’artisan et votre ${await lireInterlocuteurLocataire(supabase, orgId)} sont prévenus ; l’artisan va vous proposer d’autres créneaux.`,
   };
 }
 

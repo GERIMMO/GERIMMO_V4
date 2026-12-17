@@ -106,7 +106,7 @@ describe("le profil d'un espace propriétaire complète la fiche de la société
     banc.rpc.mockResolvedValue({ data: null, error: { message: "indisponible" } });
     const r = await modifierProfilOrganisation("org", {}, formulaireProfil());
     expect(r.erreur).toBeUndefined();
-    expect(r.succes).toContain("La fiche de votre société n'a pas pu être complétée");
+    expect(r.succes).toContain("La fiche de votre société n’a pas pu être complétée");
   });
 
   it("une agence n'a pas de fiche de société titulaire : aucun appel", async () => {

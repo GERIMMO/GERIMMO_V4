@@ -202,7 +202,7 @@ export function FormulaireDetention({
             <input type="hidden" name="nouveau_ville" value={nouveau.ville} />
             {!modaleOuverte && (
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                Nouveau <b>propriétaire</b> : {nomComplet(personnePhysique ? nouveau : { nom: nouveau.nom }) || "nom à compléter"}{nouveau.qualite ? ` · ${nouveau.qualite}` : ""} — {nouveau.email || "adresse email à compléter"}{" "}
+                Nouveau <b>propriétaire</b> : {nomComplet(personnePhysique ? nouveau : { nom: nouveau.nom }) || "nom à compléter"}{nouveau.qualite ? ` · ${nouveau.qualite}` : ""} — {nouveau.email || "adresse e-mail à compléter"}{" "}
                 <button
                   type="button"
                   onClick={() => setModaleOuverte(true)}
@@ -218,7 +218,7 @@ export function FormulaireDetention({
           <Label htmlFor="detention-debut">Début de détention</Label>
           <InputDateJour id="detention-debut" name="date_debut" valeurSoumise={etat.valeurs?.date_debut} />
           <p className="text-sm text-muted-foreground">
-            Vide = aujourd&apos;hui. La somme active ne peut pas dépasser 100&nbsp;%.
+            Vide = aujourd’hui. La somme active ne peut pas dépasser 100&nbsp;%.
           </p>
         </div>
       </div>
@@ -305,7 +305,7 @@ export function FormulaireDetention({
                 <div className="space-y-1.5"><Label htmlFor="detention-commune-naissance">Commune de naissance *</Label><Input id="detention-commune-naissance" required value={nouveau.communeNaissance} onChange={(e) => setNouveau({ ...nouveau, communeNaissance: e.target.value })} /></div>
               </div>}
               <div className="space-y-1.5">
-                <Label htmlFor="detention-email">Adresse email *</Label>
+                <Label htmlFor="detention-email">Adresse e-mail *</Label>
                 <Input
                   id="detention-email"
                   ref={refEmail}
@@ -316,7 +316,7 @@ export function FormulaireDetention({
                   onChange={(e) => setNouveau({ ...nouveau, email: e.target.value })}
                 />
                 <p className="text-sm text-muted-foreground">
-                  Une adresse ne peut appartenir qu&apos;à une seule fiche{" "}
+                  Une adresse ne peut appartenir qu’à une seule fiche{" "}
                   {estProprietaire ? "de votre espace" : "de l’agence"}.
                 </p>
               </div>
@@ -408,8 +408,8 @@ export function BoutonCloreDetention({
         >
           <p className="text-sm">
             <b>{proprietaire}</b> ({quotePart} %) reste propriétaire de ce lot jusqu’à la fin de la journée. Dès demain, la
-            détention figurera dans « Détentions passées et à venir ». Elle peut être rouverte en cas d&apos;erreur.
-            Tant que la propriété n&apos;est pas de nouveau répartie à 100 %, le lot ne peut pas être mis en location.
+            détention figurera dans « Détentions passées et à venir ». Elle peut être rouverte en cas d’erreur.
+            Tant que la propriété n’est pas de nouveau répartie à 100 %, le lot ne peut pas être mis en location.
           </p>
         </Modale>
       )}
@@ -475,9 +475,9 @@ export function BoutonSupprimerDetention({
         >
           <p className="text-sm">
             Supprimer la détention de <b>{proprietaire}</b> ({quotePart} %) ? La
-            ligne est effacée comme si elle n&apos;avait jamais existé —
+            ligne est effacée comme si elle n’avait jamais existé —
             réservé aux erreurs de saisie. Pour une détention réelle qui prend
-            fin, utilisez « Mettre fin à la détention » : l&apos;historique reste juste.
+            fin, utilisez « Mettre fin à la détention » : l’historique reste juste.
           </p>
         </Modale>
       )}

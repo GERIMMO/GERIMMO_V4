@@ -146,8 +146,8 @@ export function EdlAnnexes({
         {compteurs.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {entree
-              ? "L'état des lieux d'entrée ne portait aucun relevé de compteur : ajoutez ici les index de sortie."
-              : "Aucun relevé de compteur. Notez les index à l'entrée : ils feront foi à la sortie."}
+              ? "L’état des lieux d’entrée ne portait aucun relevé de compteur : ajoutez ici les index de sortie."
+              : "Aucun relevé de compteur. Notez les index à l’entrée : ils feront foi à la sortie."}
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -234,7 +234,7 @@ export function EdlAnnexes({
         {cles.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {entree
-              ? "L'état des lieux d'entrée ne recensait aucune clé : ajoutez ici ce qui est rendu."
+              ? "L’état des lieux d’entrée ne recensait aucune clé : ajoutez ici ce qui est rendu."
               : "Aucune clé enregistrée. Comptez les clés et badges remis : ils devront être rendus à la sortie."}
           </p>
         ) : (
@@ -251,7 +251,7 @@ export function EdlAnnexes({
                   </span>
                   {aEntree && (
                     <span className="mono-discret shrink-0">
-                      {nombresEntree.get(cle)} remis à l&apos;entrée
+                      {nombresEntree.get(cle)} remis à l’entrée
                     </span>
                   )}
                   {!signe && (

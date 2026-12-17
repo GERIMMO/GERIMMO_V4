@@ -34,7 +34,7 @@ export function pageErreurFichier(
     display: flex; align-items: center; justify-content: center;
     background: ${CHARTE.creme}; color: ${CHARTE.corps};
     font-family: ui-sans-serif, system-ui, sans-serif;
-    /* 16 px : sous cette taille, iOS zoome (acquis de l'audit mobile). */
+    /* 16 px : sous cette taille, iOS zoome (acquis de l’audit mobile). */
     font-size: 16px; line-height: 1.5;
   }
   main {

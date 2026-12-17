@@ -38,7 +38,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const responsable = !traverseeLectureSeule && ROLES_RESPONSABLES.includes(role);
-  const titre = estProprietaire ? (traverseeLectureSeule ? "Profil du propriétaire" : "Paramètres") : "Profil de l'agence";
+  const titre = estProprietaire ? (traverseeLectureSeule ? "Profil du propriétaire" : "Paramètres") : "Profil de l’agence";
   // 24/09 : côté agence, la barre latérale et la barre haute nomment déjà
   // l'organisation — la mention à droite du titre ne sert qu'au propriétaire.
   const mention = undefined;
@@ -59,8 +59,8 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
           titre={erreurProfil ? "Lecture impossible" : "Fiche introuvable"}
         >
           {erreurProfil
-            ? "Votre fiche n'a pas pu être lue — elle n'est pas vide pour autant, et rien n'a été perdu. Rechargez la page dans un instant."
-            : "Aucune fiche n'est accessible pour cette organisation depuis votre compte. Si vous venez de changer d'espace, revenez par « Mes espaces » ; sinon, signalez-le à votre administrateur."}
+            ? "Votre fiche n’a pas pu être lue — elle n’est pas vide pour autant, et rien n’a été perdu. Rechargez la page dans un instant."
+            : "Aucune fiche n’est accessible pour cette organisation depuis votre compte. Si vous venez de changer d’espace, revenez par « Mes espaces » ; sinon, signalez-le à votre administrateur."}
         </EncadreLectureImpossible>
       </main>
     );
@@ -121,7 +121,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
   const manquants = [
     !profil.address_line1 && "adresse",
     !profil.city && "ville (le « Fait à » des documents)",
-    !profil.email_contact && "email de contact",
+    !profil.email_contact && "e-mail de contact",
   ].filter(Boolean) as string[];
 
   return (
@@ -144,7 +144,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
           // peut pas la tenir. L'agent lit ce qui manque, en mention neutre.
           <p className="mesure-lecture text-sm text-muted-foreground">
             Fiche incomplète : {manquants.join("\u00a0· ")} — à renseigner par un
-            responsable de l&apos;organisation.
+            responsable de l’organisation.
           </p>
         ))}
 
@@ -160,7 +160,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         </div>}
         {!responsable && (
           <p className="mesure-lecture mb-4 text-sm text-muted-foreground">
-            Demandez à un responsable de l&apos;organisation de modifier ces
+            Demandez à un responsable de l’organisation de modifier ces
             informations.
           </p>
         )}

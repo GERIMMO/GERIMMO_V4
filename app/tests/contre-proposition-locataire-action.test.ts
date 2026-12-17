@@ -50,7 +50,7 @@ describe.each(HORLOGES_CRENEAUX)("proposerMesCreneaux — $nom", ({ instant, jou
     const formulaire = saisie();
     expect([0, 1, 2].map(i => formulaire.get(`date-${i}`))).toEqual(jours);
     const retour = await proposerMesCreneaux("org-test", "intervention-test", {}, formulaire);
-    expect(retour.succes).toContain("transmises à l'artisan");
+    expect(retour.succes).toContain("transmises à l’artisan");
     expect(m.rpc).toHaveBeenCalledOnce();
     expect(m.rpc.mock.calls[0][0]).toBe("contre_proposer_creneaux");
     expect(m.rpc.mock.calls[0][1].p_creneaux).toEqual(jours.map((jour, i) => ({
@@ -64,7 +64,7 @@ describe.each(HORLOGES_CRENEAUX)("proposerMesCreneaux — $nom", ({ instant, jou
     m.rpc.mockResolvedValue({ data: 0, error: null });
     const retour = await proposerMesCreneaux("org-test", "intervention-test", {}, saisie());
     expect(retour.erreur).toBeUndefined();
-    expect(retour.succes).toContain("transmises à l'artisan");
+    expect(retour.succes).toContain("transmises à l’artisan");
     expect(m.notifierEnCoulisses).not.toHaveBeenCalled();
   });
 

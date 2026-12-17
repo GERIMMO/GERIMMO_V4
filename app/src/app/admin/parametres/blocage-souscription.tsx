@@ -75,7 +75,7 @@ export function BlocageSouscription({ actif, revision, manquants, aCompleter, ve
               ? `Vous avez décidé, le ${venteSansMediateurDepuis}, de vendre aux particuliers sans médiateur${sansMediateur ? "" : " (un médiateur est saisi depuis : cette décision n’a plus d’effet)"}. Cette décision vous appartient, en tant que dirigeant ; elle est inscrite à l’historique des changements. La retirer referme la première souscription d’un particulier jusqu’à la saisie du médiateur.`
               : "C’est pourquoi la première souscription d’un particulier reste fermée tant que le médiateur n’est pas saisi dans « Médiateur de la consommation ». Vous pouvez décider d’ouvrir quand même la vente aux particuliers, sans médiateur : cette décision vous appartient, en tant que dirigeant. Elle est datée, inscrite à l’historique des changements, et se retire à tout moment. « Lever le blocage », ci-dessus, ne la remplace pas."}
           </p>
-          <p>Dans les deux cas, les pages légales, l’écran d’abonnement et les courriels disent qu’aucun médiateur n’est désigné tant qu’aucun n’est saisi : rien n’est inventé.</p>
+          <p>Dans les deux cas, les pages légales, l’écran d’abonnement et les e-mails disent qu’aucun médiateur n’est désigné tant qu’aucun n’est saisi : rien n’est inventé.</p>
           {revision !== null && <form key={`${revision}-${decidee}`} action={actionVente} className="space-y-3" data-saisie-confirmee>
             <input type="hidden" name="revision" value={revision} />
             <input type="hidden" name="vente_sans_mediateur" value={decidee ? "retirer" : "decider"} />

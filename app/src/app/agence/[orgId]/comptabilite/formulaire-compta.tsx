@@ -195,10 +195,10 @@ function BoutonGenererRapport({
       </BoutonEnvoi>
       {mois && !clos && (
         <p className="w-full text-xs text-muted-foreground">
-          {nomMois.charAt(0).toUpperCase() + nomMois.slice(1)} n&apos;est pas clôturé —{" "}
+          {nomMois.charAt(0).toUpperCase() + nomMois.slice(1)} n’est pas clôturé —{" "}
           {peutCloturer
             ? <Link className="font-medium text-primary underline" href={`${base}/comptabilite?vue=cloture`}>Clôturer ce mois</Link>
-            : "la clôture revient au responsable de l'agence."}
+            : "la clôture revient au responsable de l’agence."}
         </p>
       )}
       {etat.erreur && <span className="text-sm text-destructive">{etat.erreur}</span>}
@@ -219,7 +219,7 @@ function BoutonEnvoyerRapport({ orgId, rapportId, valide }: { orgId: string; rap
         placeholder="commentaire"
         className="h-8 w-32 text-xs"
       />}
-      <BoutonEnvoi size="sm" variant="ghost" enCours={enCours} enCoursTexte="Envoi…">{valide ? "Renvoyer le compte rendu" : "Valider & envoyer le PDF"}</BoutonEnvoi>
+      <BoutonEnvoi size="sm" variant="ghost" enCours={enCours} enCoursTexte="Envoi…">{valide ? "Renvoyer le compte rendu" : "Valider et envoyer le PDF"}</BoutonEnvoi>
       {etat.documentId && <a className="text-xs underline" href={`${base}/documents/${etat.documentId}/fichier`} target="_blank" rel="noopener noreferrer">Consulter le PDF</a>}
       {etat.erreur && <span className="text-sm text-destructive">{etat.erreur}</span>}
       {/* Le succès peut porter une réserve (mandant sans email, envoi manqué) */}
@@ -321,7 +321,7 @@ export function FormulaireEcriture({
         <InputDateJour id="ec-piece"   className="h-9 w-full sm:w-auto" name="date_piece" />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-imput" className="text-sm">Date d&apos;imputation</Label>
+        <Label htmlFor="ec-imput" className="text-sm">Date d’imputation</Label>
         <InputDateJour id="ec-imput"   className="h-9 w-full sm:w-auto" name="date_imputation" />
       </div>
       {/* Seul champ du formulaire à n'avoir eu qu'un placeholder : il porte
@@ -333,7 +333,7 @@ export function FormulaireEcriture({
       {/* L'action propre de la carte est le bouton plein ; le contour reste
           aux gestes secondaires (24/09). */}
       <BoutonEnvoi size="sm">
-        {"Ajouter l'écriture"}
+        {"Ajouter l’écriture"}
       </BoutonEnvoi>
       <p className="w-full text-xs text-muted-foreground">
         {estProprietaire
@@ -453,7 +453,7 @@ export function BoutonContre({ orgId, ecritureId }: { orgId: string; ecritureId:
   if (!ouvert && !etat.erreur)
     return (
       <Button type="button" size="sm" variant="ghost" onClick={() => setOuvert(true)}>
-        Annuler l&apos;écriture
+        Annuler l’écriture
       </Button>
     );
   return (

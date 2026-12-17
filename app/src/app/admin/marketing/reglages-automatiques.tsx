@@ -6,6 +6,7 @@ import { DiffusionFacebookMasquee } from "@/components/diffusion-facebook-masque
 import type { EtatPageFacebook } from "@/lib/diffusion-facebook";
 import { enregistrerReglagesMarketing, type EtatCampagne } from "./actions";
 import { MARQUE } from "@/lib/marque";
+import { montantPourSaisie } from "@/lib/saisie-montant";
 
 type Reglages = { phase_editoriale?: Phase; actif: boolean; publication_automatique: boolean; publicite_active: boolean; jours_semaine: number[]; heure_paris: number; budget_mensuel_cents: number; validation_obligatoire: boolean; veille_mots_inclus: string[]; veille_mots_exclus: string[] };
 const JOURS = [[1,"Lundi"],[2,"Mardi"],[3,"Mercredi"],[4,"Jeudi"],[5,"Vendredi"],[6,"Samedi"],[7,"Dimanche"]] as const;
@@ -43,7 +44,7 @@ export function ReglagesAutomatiques({ reglages, comptePublicitaire, pageFaceboo
       {/* 06/10 : l'heure est réglable et respectée (heure de Paris, été
           comme hiver) ; le post est préparé la veille à 18 h. */}
       <label className="grid gap-1"><span className="libelle-champ">Heure de parution (Paris)</span><select className={champ} name="heure_paris" defaultValue={reglages.heure_paris}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{h} h</option>)}</select></label>
-      <label className="grid gap-1"><span className="libelle-champ">Seuil d’alerte mensuel</span><span className={champAvecUnite}><input name="budget" type="text" inputMode="decimal" defaultValue={(reglages.budget_mensuel_cents/100).toFixed(2)} className="min-w-0 flex-1 bg-transparent py-2 outline-none" /><span aria-hidden className="text-[var(--texte-secondaire)]">€</span></span></label>
+      <label className="grid gap-1"><span className="libelle-champ">Seuil d’alerte mensuel</span><span className={champAvecUnite}><input name="budget" type="text" inputMode="decimal" defaultValue={montantPourSaisie(reglages.budget_mensuel_cents/100)} className="min-w-0 flex-1 bg-transparent py-2 outline-none" /><span aria-hidden className="text-[var(--texte-secondaire)]">€</span></span></label>
     </div>
     <p className="text-xs text-[var(--texte-secondaire)]">En phase Lancement et premières inscriptions, le premier jour de la semaine choisi est consacré à un article pratique et le second à une alerte sur un risque locatif, avec des gestes concrets.</p>
     <label className={caseACocher}><input type="checkbox" name="validation_obligatoire" defaultChecked={reglages.validation_obligatoire} className="mt-1" /><span><b>Validation obligatoire</b><small className="mt-1 block text-[var(--texte-secondaire)]">Décoché : la publication préparée la veille part à l’heure dite sauf si vous la reportez ou la refusez. Coché : rien ne part sans « Valider » ou « Publier maintenant ».</small></span></label>

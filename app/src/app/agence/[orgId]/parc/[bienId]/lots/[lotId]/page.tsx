@@ -338,7 +338,7 @@ export default async function PageLot(
             id="detention"
             titre={
               role === "proprietaire_direct"
-                ? "Détention & quotes-parts"
+                ? "Détention et quotes-parts"
                 : "Propriétaires mandants du lot"
             }
             alerte={totalQuoteParts !== 100 ? `${totalQuoteParts} % sur 100 %` : undefined}
@@ -361,8 +361,8 @@ export default async function PageLot(
               {(detentions ?? []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {role === "proprietaire_direct"
-                    ? "Aucune détention enregistrée. Le lot ne pourra pas être mis en location tant que la propriété n'est pas répartie à 100 % — en indivision, chaque quote-part compte pour votre récapitulatif fiscal."
-                    : "Aucun propriétaire mandant enregistré. Le lot ne pourra pas être mis en location tant que la propriété n'est pas répartie à 100 %."}
+                    ? "Aucune détention enregistrée. Le lot ne pourra pas être mis en location tant que la propriété n’est pas répartie à 100 % — en indivision, chaque quote-part compte pour votre récapitulatif fiscal."
+                    : "Aucun propriétaire mandant enregistré. Le lot ne pourra pas être mis en location tant que la propriété n’est pas répartie à 100 %."}
                 </p>
               ) : (
                 <ul className="divide-y divide-border">
@@ -525,7 +525,7 @@ export default async function PageLot(
           </SectionLot>);
   const rubriqueBaux = (<SectionLot
             id="baux"
-            titre="Baux & état des lieux"
+            titre="Baux et état des lieux"
             // L’onglet ouvre directement les contrats et leur formulaire.
             ouvertParDefaut
             resume={
@@ -862,9 +862,9 @@ export default async function PageLot(
               }
             >
               <p className="mb-3 text-sm text-muted-foreground">
-                Saisie de l&apos;appel du syndic poste par poste, ventilé récupérable
+                Saisie de l’appel du syndic poste par poste, ventilé récupérable
                 (locataire) / non récupérable (propriétaire). La part récupérable alimente
-                la régularisation, bloquée tant qu&apos;aucun appel n&apos;est ventilé.
+                la régularisation, bloquée tant qu’aucun appel n’est ventilé.
               </p>
               <AppelsCharges
                 lectureSeule={traverseeLectureSeule}
@@ -911,7 +911,7 @@ export default async function PageLot(
   const suiviLot = (lectureHistorique.error || lectureHistorique.data?.length > 0) ? <div className={styles.outilsLot}><SuiviLotProprietaire orgId={orgId} lotId={lotId} rubrique="historique" affichage="direct" /></div> : null;
   return (
     <main data-proprietaire={estProprietaire} className={`${styles.fiche} dossier-location mx-auto w-full max-w-7xl space-y-[1.125rem] p-4 sm:p-7`}>
-      <Link href={`${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {estProprietaire ? "Biens & locations" : role === "agent" ? "Mon portefeuille" : "Parc de l'agence"}</Link>
+      <Link href={`${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {estProprietaire ? "Biens et locations" : role === "agent" ? "Mon portefeuille" : "Parc de l’agence"}</Link>
       <header className={styles.entete}>
         <div className={styles.identite}><span className={styles.icone}><House size={28} aria-hidden="true" /></span><div className="min-w-0"><p className={styles.surtitre}>{estProprietaire ? <Link href={`${base}/parc/${bienId}`}>{bien.nom !== lot.nom ? bien.nom : "Gérer le bien"}</Link> : <>Fiche du lot{bien.nom !== lot.nom ? ` · ${bien.nom}` : ""}</>}</p><div className="flex flex-wrap items-center gap-3"><h1>{lot.nom}</h1><span className={COULEURS_ETAT_LOT[lot.etat] ?? "puce puce-grise"}>{ETATS_LOT[lot.etat] ?? lot.etat}</span></div><p className={styles.adresse}><MapPin size={15} aria-hidden="true" />{[bien.address_line1, bien.address_line2, [bien.postal_code, bien.city].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "Adresse à compléter"}</p></div></div>
         {!traverseeLectureSeule && <div className={`${styles.actions} ${estProprietaire ? styles.actionsEntete : ""}`}><LienModifierLot lotId={lotId} href={`${base}/parc/${bienId}/lots/${lotId}?modifier=1#caracteristiques`} />
@@ -938,7 +938,7 @@ export default async function PageLot(
           return <li key={point.cle}>{point.href ? <Link href={point.href}>{texte}<ArrowRight size={14} aria-hidden="true" /></Link> : point.ancre ? <a href={`#${point.ancre}`}>{texte}<ArrowRight size={14} aria-hidden="true" /></a> : <span>{texte}</span>}</li>;
         })}</ul>
       </aside>}<div id="incidents-lot"><div className={`${styles.panneau} ${styles.carteIncidents}`}><header className={styles.panneauEntete}><span className={styles.panneauIcone}><Wrench size={18} aria-hidden="true" /></span><h2 id="incidents-fiche">Incidents</h2></header><IncidentsLot orgId={orgId} lotId={lotId} base={base} lectureSeule={traverseeLectureSeule} /><Link className={styles.lienArtisan} href={`${base}/reseau?bien=${bienId}`}>Trouver un artisan <ArrowUpRight size={14} aria-hidden="true" /></Link></div></div></> },
-        { id: "location-logement", titre: "Location", contenu: <><div id="contrats-lot"><section className={`${styles.panneau} ${styles.carteBail}`} aria-labelledby="bail-fiche"><header className={styles.panneauEntete}><span className={styles.panneauIcone}><FileText size={18} aria-hidden="true" /></span><h2 id="bail-fiche">Bail et occupation</h2></header>{travailLocations}</section></div><div id="personnes-lot">{(!erreurBaux && !(baux ?? []).some(b=>b.etat!=="termine")) ? null : <section className={styles.panneau} aria-labelledby="personnes-fiche"><header className={styles.panneauEntete}><span className={styles.panneauIcone}><Users size={18} aria-hidden="true" /></span><h2 id="personnes-fiche">Locataires & garants</h2></header><PersonnesLot orgId={orgId} lotId={lotId} base={base} lectureSeule={traverseeLectureSeule} baux={baux ?? []} erreurBaux={Boolean(erreurBaux)} /></section>}</div></> },
+        { id: "location-logement", titre: "Location", contenu: <><div id="contrats-lot"><section className={`${styles.panneau} ${styles.carteBail}`} aria-labelledby="bail-fiche"><header className={styles.panneauEntete}><span className={styles.panneauIcone}><FileText size={18} aria-hidden="true" /></span><h2 id="bail-fiche">Bail et occupation</h2></header>{travailLocations}</section></div><div id="personnes-lot">{(!erreurBaux && !(baux ?? []).some(b=>b.etat!=="termine")) ? null : <section className={styles.panneau} aria-labelledby="personnes-fiche"><header className={styles.panneauEntete}><span className={styles.panneauIcone}><Users size={18} aria-hidden="true" /></span><h2 id="personnes-fiche">Locataires et garants</h2></header><PersonnesLot orgId={orgId} lotId={lotId} base={base} lectureSeule={traverseeLectureSeule} baux={baux ?? []} erreurBaux={Boolean(erreurBaux)} /></section>}</div></> },
         { id: "argent-logement", titre: "Argent", contenu: <><div id="finances-lot"><ConsommationsBien orgId={orgId} bienId={bienId} bienNom={bien.nom} lotId={lotId} base={base} lectureSeule={traverseeLectureSeule} /></div>{bien.copropriete && <section className={styles.panneau}>{chargesLot}</section>}</> },
         { id: "documents-logement", titre: "Documents", contenu: <div id="documents-lot"><div className={`${styles.panneau} ${styles.carteDocuments}`}><header className={styles.panneauEntete}><span className={styles.panneauIcone}><FileText size={18} aria-hidden="true" /></span><h2 id="documents-fiche">Documents et diagnostics</h2>{!traverseeLectureSeule && <Link href={`${base}/documents?sel=depot&lot=${lotId}&bien=${bienId}`}>Déposer un document</Link>}</header><SuiviLotProprietaire orgId={orgId} lotId={lotId} rubrique="documents" affichage="direct" limiteDocuments={5} lectureSeule={traverseeLectureSeule} /><Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" href={`${base}/documents?bien=${bienId}`}>Ouvrir la bibliothèque</Link><div className={styles.raccourcisDiagnostics}><a href="#diagnostics">Diagnostic du logement · {erreurDiagnostics ? "À vérifier" : bilanLot.aAjouter ? "À déposer" : nbDiag + " déposé(s)"}</a><a href="#diagnostics-immeuble">Diagnostic du bâtiment · {erreurDiagnosticsBien ? "À vérifier" : bilanBien.aAjouter ? "À déposer" : nbDiagBien + " déposé(s)"}</a></div><details className={styles.editionDiscrete}><summary>Consulter les diagnostics <ChevronDown size={14} aria-hidden="true" /></summary><div className={styles.diagnosticsGrille}>{rubriqueDiagnostics}{rubriqueDiagnosticsImmeuble}</div></details></div></div> },
         { id: "caracteristiques-logement", titre: "Caractéristiques", contenu: <><div id="logement-lot"><div className={styles.carteAssemblee}>{carteLogement}<div className={styles.complementsCarte}>{colocationLot}{statutLot}</div></div></div><div id="proprietaires-lot">{propriete}</div><div id="batiment-lot"><div className={styles.carteAssemblee}>{carteBatiment}<Link className={styles.lienArtisan} href={`${base}/parc/${bienId}`}>Voir le bâtiment · {bien.nom}</Link></div></div><div id="suivi-lot">{suiviLot}</div></> },

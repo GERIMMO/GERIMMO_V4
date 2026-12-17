@@ -91,7 +91,7 @@ export async function traiterQuittances(request: Request) {
     // Pas de secret configuré = pas d'envoi. Le silence vaut mieux qu'une
     // route qui expédie du courrier à qui l'appelle.
     return Response.json(
-      { erreur: "CRON_SECRET absente : la tâche d'envoi est désactivée." },
+      { erreur: "CRON_SECRET absente : la tâche d’envoi est désactivée." },
       { status: 503 }
     );
   }
@@ -103,7 +103,7 @@ export async function traiterQuittances(request: Request) {
   const supabase = clientDeService();
   if (!supabase) {
     return Response.json(
-      { erreur: "SUPABASE_SERVICE_ROLE_KEY absente : la tâche d'envoi ne peut pas lire." },
+      { erreur: "SUPABASE_SERVICE_ROLE_KEY absente : la tâche d’envoi ne peut pas lire." },
       { status: 503 }
     );
   }

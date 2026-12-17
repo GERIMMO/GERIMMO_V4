@@ -241,6 +241,8 @@ describe("écran « Rénovation et aides » — logements", () => {
     expect(c).toContain("reconduit depuis le 01/07/2024");
     expect(c).toContain("Logement en métropole : non — La rénovation d'ampleur ne s'applique pas en outre-mer.");
     expect(c).not.toContain("MaPrimeRénov' rénovation d'ampleur (sous conditions)");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(c).not.toContain("MaPrimeRénov’ rénovation d’ampleur (sous conditions)");
   });
 
   it("ancien DPE (2019) : plus valable depuis le 31/12/2024, même si le rapport annonce 2029 ; logement sans DPE : invitation à l'enregistrer", async () => {
@@ -282,6 +284,8 @@ describe("écran « Rénovation et aides » — logements", () => {
     const c = carte(texteDe(await afficher()), "Villa Saint-Martin");
     expect(c).toContain("Code postal du bien à vérifier : le calendrier applicable n'a pas pu être déterminé.");
     expect(c).not.toContain("ne peut plus faire l'objet");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(c).not.toContain("ne peut plus faire l’objet");
     expect(c).not.toContain("Gel du loyer");
     expect(c).toContain("Bailleur personne physique : à vérifier — Propriétaire du logement non renseigné.");
   });

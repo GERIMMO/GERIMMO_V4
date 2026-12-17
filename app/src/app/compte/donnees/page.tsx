@@ -53,15 +53,16 @@ export default async function PageDonnees({ searchParams }: { searchParams: Prom
       <h2 className="titre-carte">Les données de votre location</h2>
       <p className="text-sm">{espaceLocataire
         ? <RenvoiDonneesLocation espace={espaceLocataire} identite={contactLocataire.identite ?? identiteContactLocataire(null)} />
-        : <>Pour les données d&apos;une location, adressez-vous à son bailleur ou à son gestionnaire, depuis la messagerie de l&apos;espace concerné.</>}</p>
+        : <>Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire, depuis la messagerie de l’espace concerné.</>}</p>
       <p className="text-sm text-muted-foreground">Le formulaire ci-dessous ne lui est pas transmis : il sert aux demandes sur votre compte lui-même (copie ou correction de ses données, fermeture du compte).</p>
     </section> : !estArtisan && <section className="loc-carte space-y-2" data-renvoi-location="generique">
-      <h2 className="titre-carte">Les données d&apos;une location</h2>
-      <p className="text-sm">Pour les données d&apos;une location, adressez-vous à son bailleur ou à son gestionnaire.</p>
+      <h2 className="titre-carte">Les données d’une location</h2>
+      {/* Lot E du visuel (17/12) : ce bloc est lu aussi par un propriétaire ou une agence ; la phrase dit à qui elle s’adresse. */}
+      <p className="text-sm">Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire.</p>
       <p className="text-sm text-muted-foreground">Le formulaire ci-dessous ne lui est pas transmis : il sert aux demandes sur votre compte lui-même (copie ou correction de ses données, fermeture du compte).</p>
     </section>}
     <ArchiveComplete etat={parametres.archive}/>
-    <section className="loc-carte space-y-4"><h2 className="titre-carte">{contactLocataire || !estArtisan ? "Faire une demande sur mon compte" : "Faire une demande"}</h2><p className="text-sm">Nous vous répondons dans un délai d’un mois. Une prolongation motivée peut être nécessaire pour une demande complexe et vous sera expliquée dans ce délai.</p><FormulaireDonnees cle={randomUUID()}/></section>
+    <section className="loc-carte space-y-4"><h2 className="titre-carte">{contactLocataire || !estArtisan ? "Faire une demande sur mon compte" : "Faire une demande"}</h2><p className="text-sm">Nous vous répondons dans un délai d’un mois. Une prolongation motivée peut être nécessaire pour une demande complexe et vous sera expliquée dans ce délai.</p><FormulaireDonnees cle={randomUUID()} sansAbonnement={Boolean(contactLocataire) || estArtisan}/></section>
     {/* E020, E142 : « Mes demandes » est aussi le titre des demandes de réparation de l'espace locataire, et « Aucune
         demande sur cette page » laissait croire à d'autres pages. Le titre dit de quelles demandes il s'agit ; la
         première page vide dit qu'il n'y en a aucune (comme /assistance). E023 : le titre de chaque demande est un h3. */}

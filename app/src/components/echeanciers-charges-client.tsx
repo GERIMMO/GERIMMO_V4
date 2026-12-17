@@ -6,6 +6,7 @@ import {eur,formaterDate} from '@/lib/ged';
 import {BoutonEnvoi} from './ui/bouton-envoi';
 import {ApercuDocumentEspace} from './apercu-document-espace';
 import styles from './depenses-simplifiees.module.css';
+import { montantPourSaisie } from "@/lib/saisie-montant";
 export function ProposerPlanCharges({org,regularisation,annee,montant,aujourdhui,tardive}:{org:string;regularisation:string;annee:number;montant:number;aujourdhui:string;tardive:boolean}){
  const [etat,action,pending]=useActionStateProtegee(proposerEcheancierCharges.bind(null,org,regularisation),{} as EtatEcheancierCharges);
  return <details className={styles.avance}><summary>Charges {annee} · {eur(montant)} · proposer le paiement</summary><form action={action} data-saisie-confirmee className={styles.formulaire}>
@@ -28,7 +29,7 @@ export function PlanCharges({org,plan,proprietaire,aujourdhui,base,niveauTitre=4
    <ul className={styles.mensualites}>{plan.echeances.map(e=>{
     const solde=Math.max(0,Number(e.du_cents)-Number(e.recu_cents));
     return <li key={e.rang}><div><strong>{formaterDate(e.date)}</strong><span>{eur(e.du_cents/100)}{solde===0?' · Reçu':e.declare_le?' · Paiement signalé, réception à confirmer':e.date<=aujourdhui?' · À confirmer':''}</span></div>
-     {solde>0&&plan.accepte_le&&(proprietaire?<details><summary>Confirmer la réception</summary><form action={action} data-saisie-confirmee className={styles.champs}><input name="action" type="hidden" value="confirmer"/><input name="rang" type="hidden" value={e.rang}/><label>Total reçu sur cette échéance<input name="montant" inputMode="decimal" defaultValue={(e.du_cents/100).toFixed(2)} required/></label><label>Date de réception<input name="date" type="date" max={aujourdhui} defaultValue={aujourdhui} required/></label><BoutonEnvoi enCours={pending}>Enregistrer la réception</BoutonEnvoi></form></details>:!e.declare_le&&<form action={action} data-saisie-confirmee><input name="action" type="hidden" value="declarer"/><input name="rang" type="hidden" value={e.rang}/><BoutonEnvoi variant="outline" enCours={pending}>Signaler mon paiement</BoutonEnvoi></form>)}
+     {solde>0&&plan.accepte_le&&(proprietaire?<details><summary>Confirmer la réception</summary><form action={action} data-saisie-confirmee className={styles.champs}><input name="action" type="hidden" value="confirmer"/><input name="rang" type="hidden" value={e.rang}/><label>Total reçu sur cette échéance<input name="montant" inputMode="decimal" defaultValue={montantPourSaisie(e.du_cents/100)} required/></label><label>Date de réception<input name="date" type="date" max={aujourdhui} defaultValue={aujourdhui} required/></label><BoutonEnvoi enCours={pending}>Enregistrer la réception</BoutonEnvoi></form></details>:!e.declare_le&&<form action={action} data-saisie-confirmee><input name="action" type="hidden" value="declarer"/><input name="rang" type="hidden" value={e.rang}/><BoutonEnvoi variant="outline" enCours={pending}>Signaler mon paiement</BoutonEnvoi></form>)}
     </li>;
    })}</ul>
   </>}

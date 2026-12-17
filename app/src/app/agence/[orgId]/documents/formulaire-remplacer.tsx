@@ -72,7 +72,7 @@ export function FormulaireRemplacer({
       </div>
       {expireLe !== null && (
         <div className="space-y-2">
-          <Label htmlFor={`${identifiant}-expiration`}>Nouvelle date d&apos;expiration</Label>
+          <Label htmlFor={`${identifiant}-expiration`}>Nouvelle date d’expiration</Label>
           <Input
             id={`${identifiant}-expiration`}
             name="expire_le"

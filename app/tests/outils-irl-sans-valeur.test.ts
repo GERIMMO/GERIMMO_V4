@@ -98,7 +98,7 @@ async function remplirLaLettre(i: Calculateur) {
 
 const CHAMPS_TEXTE_COMMUNS = ["irl-logement", "irl-loyer", "irl-bailleur-nom", "irl-bailleur-adresse", "irl-locataire-nom", "irl-date-lettre", "irl-date-effet"];
 const MANQUE_LETTRE =
-  "le nom du bailleur, l'adresse du bailleur, le nom du locataire, l'adresse du logement, la date de la lettre et la date d'effet de la révision";
+  "le nom du bailleur, l’adresse du bailleur, le nom du locataire, l’adresse du logement, la date de la lettre et la date d’effet de la révision";
 
 describe("série de l'Insee lue (parcours automatique)", () => {
   it("au départ, et après le montage, aucun champ ne porte de valeur : ni loyer, ni date, ni trimestre, ni DPE", async () => {
@@ -114,7 +114,7 @@ describe("série de l'Insee lue (parcours automatique)", () => {
     // La lettre ne s'imprime pas, et le bouton dit pourquoi.
     expect(boutonImprimer(i)?.props.disabled).toBe(true);
     expect(boutonImprimer(i)?.props["aria-describedby"]).toBe("irl-lettre-manque");
-    expect(messageLettre(i)).toBe(`Pour imprimer la lettre, complétez d'abord le calcul du nouveau loyer, puis renseignez ${MANQUE_LETTRE}.`);
+    expect(messageLettre(i)).toBe(`Pour imprimer la lettre, complétez d’abord le calcul du nouveau loyer, puis renseignez ${MANQUE_LETTRE}.`);
   });
 
   it("un exemple n'est qu'un texte indicatif dans un champ vide, et chaque champ garde son libellé", async () => {
@@ -151,7 +151,7 @@ describe("série de l'Insee lue (parcours automatique)", () => {
     // Un champ requis vidé : de nouveau impossible.
     await saisir(i, "irl-date-effet", "");
     expect(boutonImprimer(i)?.props.disabled).toBe(true);
-    expect(messageLettre(i)).toBe("Pour imprimer la lettre, renseignez la date d'effet de la révision.");
+    expect(messageLettre(i)).toBe("Pour imprimer la lettre, renseignez la date d’effet de la révision.");
     i.demonter();
   });
 
@@ -174,7 +174,7 @@ describe("série non lue (saisie manuelle)", () => {
     }
     for (const nom of ["irl-trim-ref", "irl-trim-nouv", "irl-dpe"]) expect(segments(i, nom)?.props.valeur, nom).toBeNull();
     // L'année se choisit dans une liste qui commence par un choix vide, sans valeur.
-    expect(champ(i, "irl-annee-ref")?.props.vide).toBe("Choisir l'année");
+    expect(champ(i, "irl-annee-ref")?.props.vide).toBe("Choisir l’année");
     expect(pastille(i)).toBe("À compléter");
     expect(manque(i)).toBe(
       "Renseignez le loyer hors charges actuel, le trimestre et l'année de l'indice de référence, l'indice de référence, le trimestre et l'année du nouvel indice et le nouvel indice."

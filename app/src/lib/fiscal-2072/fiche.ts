@@ -6,6 +6,7 @@
 import type { RecapitulatifFiscal } from "@/lib/fiscal";
 import { calculerFiche2044, versEuros, type BienFiche, type LigneFiche, type OrigineMontant } from "@/lib/fiscal-2044/fiche";
 import { LIGNES_A1, type CodeLigneA1 } from "./lignes";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type Associe = { nom: string; parts: number };
 export type LigneA1 = { code: CodeLigneA1; libelle: string; total: boolean; exactCents: number | null; euros: number | null; origine: OrigineMontant };
@@ -75,7 +76,7 @@ export function lireAssocies(noms: string[], parts: string[], totalSociete: stri
   // Relecture du 29/11 (S3) : la quote-part se calcule sur le capital de la société ; un associé oublié gonflerait celle des autres.
   const total = totalSociete.trim().replace(/[\s  ]/g, ""), somme = associes.reduce((s, a) => s + a.parts, 0);
   if (!/^\d{1,10}$/.test(total) || Number(total) < 1) return { erreur: "Indiquez le nombre total de parts de la société (un nombre entier)." };
-  if (somme !== Number(total)) return { erreur: `Les parts saisies font ${somme.toLocaleString("fr-FR")} au total, pour ${Number(total).toLocaleString("fr-FR")} parts dans la société : indiquez tous les associés et leurs parts.` };
+  if (somme !== Number(total)) return { erreur: `Les parts saisies font ${nombreAffiche(somme)} au total, pour ${nombreAffiche(Number(total))} parts dans la société : indiquez tous les associés et leurs parts.` };
   return { associes };
 }
 
@@ -85,7 +86,7 @@ export const MESSAGE_SCI_INDIVISION = "La société ne détient pas tous ses log
 /** Pourquoi la fiche SCI ne peut pas être créée (`null` : elle le peut). Mêmes refus que la route. */
 export function raisonFicheSciIndisponible(p: { annee: number; anneeCouverte: boolean; bien?: string | null; recap: RecapitulatifFiscal }): string | null {
   if (!p.anneeCouverte) return "La fiche SCI couvre les revenus 2025 et 2026 : les lignes des autres années n’ont pas été vérifiées.";
-  if (p.bien) return "La fiche SCI reprend tous les biens de la société : affichez « Tous mes biens » pour la créer.";
+  if (p.bien) return "La fiche SCI reprend tous les biens de la société : affichez « Tous les biens » pour la créer.";
   if (p.recap.incomplet) return "Complétez d’abord ce récapitulatif (pièces à qualifier, régularisation 230) : la fiche reprend exactement ses montants.";
   if (p.recap.ventile) return MESSAGE_SCI_INDIVISION;
   if (p.recap.meuble.nbEcritures > 0) return "Location meublée détectée : faites vérifier le maintien de la société à l’impôt sur le revenu avant de préparer la déclaration.";

@@ -786,3 +786,51 @@ mot pour mot :
   l'agence (décision D33 du 14/10) ; la liste de raccourcis de la fiche d'une personne (ce ne sont pas des onglets) ; les
   chevrons « › » du fil d'Ariane et des menus ; les cartes de chiffres des autres espaces (un composant commun serait une
   refonte) ; les choix de mots, laissés au lot E.
+- **Fusion des lots C et D, 17/12 vers 9 h 15 (heure de Paris)**, texte reçu mot pour mot : « Oui » (à « fusionner les
+  PR #442 et #443, sans mise en ligne »). Fait : #442 (tête `dab34892`) fusionnée en `7a0860c9`, puis #443 (tête
+  `e69ce216`) en `82cba6f2` ; contrôle complet de `main` réussi ; aucune migration.
+- **Mise en ligne des lots C et D et lot E, 17/12 vers 12 h 30 (heure de Paris)**, texte reçu mot pour mot : « Oui et
+  commence le lot E » (réponse à « Voulez-vous que je mette en ligne les lots C et D ? »). Lecture prudente : lancer la
+  mise en ligne contrôlée de `main` `82cba6f2` (n° 51, sans migration), que le dirigeant approuve lui-même sur GitHub ;
+  préparer le lot E de l'audit du visuel du 15/12 (mots et petite typographie) dans une seule PR, sans fusion ni mise
+  en ligne. Les choix de mots du lot E n'ayant pas été donnés, les recommandations de l'audit sont appliquées avec
+  prudence et restent à confirmer.
+- **Décisions prudentes du lot E (mots et petite typographie), 17/12**, à confirmer par le dirigeant :
+  - « e-mail » partout à l'écran (au lieu de « email » et « courriel ») ; « et » au lieu de « & » dans les titres et
+    les menus ; prénom puis nom partout (initiales comprises), le tri des listes restant par nom ; « Tous les biens » ;
+    « fiche de propriétaire » au lieu de « fiche de bailleur » à l'écran. « Bailleur » est gardé dans les textes
+    juridiques, les documents, les textes destinés au locataire qui parlent du bail et les catégories de la console
+    (« propriétaire bailleur ») ; « bien », « lot » et « logement » ne sont pas remplacés en masse (chaque mot y a
+    aujourd'hui un sens précis) ; « interlocuteur » et « mandant » sont laissés.
+  - Textes adaptés au lecteur : les titres du réseau d'artisans, la reprise de la comptabilité, la fiche du bien, la
+    page « Mon compte » et ses données, la double authentification et le sous-titre des « Règles à connaître » disent
+    les choses selon qu'on est agence, propriétaire ou locataire.
+  - Mots techniques ou anglais retirés à l'écran : « superadmin » (« compte de supervision »), « cash-flow »
+    (« trésorerie »), le libellé de l'export de l'artisan, la pastille « Couleur par défaut », le bouton de
+    l'interrupteur de l'IA.
+  - Milliers : à l'écran, l'espace entre les milliers devient une espace insécable visible (l'espace fine du
+    navigateur était presque invisible dans la police de Thira) ; les PDF, les courriers du contrat et les exports
+    gardent leur écriture. Les exemples des champs de montant restent sans espace (« ex. 42000 »), car la saisie refuse
+    l'espace. Les montants préremplis dans un champ prennent la virgule (« 5,00 » et non « 5.00 »).
+  - Heures en français (« 9 h », « 14 h 30 ») chez l'artisan et le locataire ; une seule écriture de date par carte ;
+    la date de lecture de la règle du micro-BIC suit les autres (« lu le 03/12/2026 ») ; tailles de fichier en
+    français (« octets », « Ko », « Mo »).
+  - Coupures : les adresses e-mail longues se coupent après « @ » ou avant un point, plus au milieu d'un mot ; trois
+    exemples de champ trop longs pour le téléphone sont raccourcis ; la tuile « E-mails ce mois-ci » devient
+    « E-mails du mois ». Pas d'espace insécable ajoutée partout dans les guillemets (plus de 500 endroits), seulement
+    à l'endroit signalé ; pas de trait d'union insécable (la police de Thira ne l'a pas). Les champs de date du
+    navigateur restent dans la langue du navigateur (y toucher serait une nouvelle fonctionnalité).
+  - Apostrophes courbes (’) dans tous les textes de l'écran. Laissées droites : les pages légales, les conditions
+    générales et celles des artisans, les PDF et courriers, les textes que la base de données écrit elle-même, les
+    textes envoyés à l'IA, les exports, et les noms enregistrés en base (« Salle d'eau », « Porte d'entrée », « Numéro
+    d'urgence européen », le titre de la notice d'information déposée, « Attestation d'assurance »).
+  - Remis exactement comme avant, parce que les tests ont montré que le texte sert aussi ailleurs : les textes de
+    l'abonnement et du paiement (souscription, relance de paiement, blocage de facturation) ; les textes repris dans
+    les PDF (rappel du délai de restitution du dépôt de garantie, e-mail de l'avis d'échéance, avis de fermeture de
+    compte, qualité du bailleur, catégories d'incident, nature des travaux, statuts d'intervention, types de diagnostic) ;
+    la phrase de suppression du compte « après deux avertissements par courriel » sur l'accueil et la page des tarifs,
+    identique à la politique de confidentialité ; les conseils pour choisir un locataire, repris au mot près du contenu
+    relu ; la phrase « Pour les données d'une location, adressez-vous à son bailleur ou à son gestionnaire » des pages
+    « Mon compte » et « Mes données », identique à l'écran des espaces ; la documentation technique (« courriel »).
+  - Les espaces des milliers sont écrites directement dans trois petits modules qui tournent aussi dans le navigateur
+    et n'ont le droit d'importer que la marque (repères fiscaux, échéances de l'agenda, pointage des loyers).

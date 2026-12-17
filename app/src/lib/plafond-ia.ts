@@ -18,6 +18,7 @@ import { ArretSupervision } from "./controle-effets";
 import { ErreurIA } from "./erreur-ia";
 import { lireDecimal } from "./saisie-montant";
 import { MARQUE } from "./marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 /** La limite posée par la migration : 50 appels par jour de Paris. Prudente : l'usage normal en fait une dizaine. */
 export const PLAFOND_IA_PAR_DEFAUT = 50;
@@ -100,7 +101,7 @@ export function messageGardeIA(e: unknown): string | null {
 
 /** La limite saisie dans la console : un nombre entier d'appels, de 0 à 1 000 (lecture stricte, jamais `Number()`). */
 export function lirePlafondIA(brut: FormDataEntryValue | null): { plafond: number } | { erreur: string } {
-  const erreur = `Indiquez un nombre entier d’appels par jour, de 0 à ${PLAFOND_IA_MAXIMUM.toLocaleString("fr-FR")}.`;
+  const erreur = `Indiquez un nombre entier d’appels par jour, de 0 à ${nombreAffiche(PLAFOND_IA_MAXIMUM)}.`;
   const lu = lireDecimal(brut);
   if ("erreur" in lu || !Number.isInteger(lu.valeur) || lu.valeur < 0 || lu.valeur > PLAFOND_IA_MAXIMUM) return { erreur };
   return { plafond: lu.valeur };

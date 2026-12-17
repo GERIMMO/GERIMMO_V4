@@ -200,7 +200,7 @@ export default async function PageDemandesLocataire(
       {/* Le suivi tombé ne doit pas faire croire qu'il ne se passe rien : sans
           lui, la carte n'affiche que l'état de l'incident, muet sur l'artisan. */}
       {!aEchoue(eIncidents) && aEchoue(eSuivis, eCreneaux, eRendezVous) && (
-        <PanneLecture quoi="l'avancement de vos demandes" interlocuteur={interlocuteur} />
+        <PanneLecture quoi="l’avancement de vos demandes" interlocuteur={interlocuteur} />
       )}
 
       {/* Le seul geste attendu passe en premier, et la carte entière mène à
@@ -224,7 +224,7 @@ export default async function PageDemandesLocataire(
           <h2 className="titre-carte text-base font-medium">{etiquetteNouveauxMessages(nombreALire)} sur votre intervention</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {/* Lot 47 (reprise) : dans un espace d'agence, c'est le gestionnaire qui écrit dans la discussion. */}
-            {auteurCoteEspace(interlocuteur)} ou l&apos;artisan vous a écrit dans la discussion de l&apos;intervention.
+            {auteurCoteEspace(interlocuteur)} ou l’artisan vous a écrit dans la discussion de l’intervention.
           </p>
           <span className="btn-secondaire mt-3">Lire la discussion{"\u00a0"}→</span>
         </a>

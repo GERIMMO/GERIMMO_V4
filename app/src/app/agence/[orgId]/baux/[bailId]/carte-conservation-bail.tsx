@@ -51,39 +51,39 @@ export function CarteConservationBail({ conservation, erreur, orgId, bailId, bas
       <CardHeader>
         <CardTitle className="text-base">Conservation des pièces</CardTitle>
         <CardDescription>
-          Les pièces d&apos;un bail terminé sont supprimées au terme de leur durée de conservation, indiquée dans la
+          Les pièces d’un bail terminé sont supprimées au terme de leur durée de conservation, indiquée dans la
           politique de confidentialité. Un litige en cours suspend la suppression.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {!c ? (
           erreur === "acces" ? (
-            <p role="status" className="text-sm">La conservation des pièces de ce bail n&apos;est pas accessible depuis votre compte.</p>
+            <p role="status" className="text-sm">La conservation des pièces de ce bail n’est pas accessible depuis votre compte.</p>
           ) : (
-            <p role="alert" className="err">La durée de conservation de ce bail n&apos;a pas pu être lue. Rechargez la page.</p>
+            <p role="alert" className="err">La durée de conservation de ce bail n’a pas pu être lue. Rechargez la page.</p>
           )
         ) : (
           <>
             {c.etat !== "termine" ? (
               c.duree_mois ? (
                 <p className="text-sm">
-                  Rien n&apos;est supprimé tant que le bail n&apos;est pas terminé. Le compte des {c.duree_mois} mois part de la
+                  Rien n’est supprimé tant que le bail n’est pas terminé. Le compte des {c.duree_mois} mois part de la
                   plus tardive de ces dates : fin du bail, sortie réelle du locataire, état des lieux de sortie, restitution du
                   dépôt de garantie ou dernière modification du bail.
                 </p>
               ) : (
                 <p className="text-sm">
-                  Rien n&apos;est supprimé tant que le bail n&apos;est pas terminé. Aucune durée de conservation n’est active pour
+                  Rien n’est supprimé tant que le bail n’est pas terminé. Aucune durée de conservation n’est active pour
                   les pièces d’un bail : rien ne sera supprimé avant son activation.
                 </p>
               )
             ) : c.echeance ? (
               <p className="text-sm">
                 Les pièces de ce bail seront supprimées à partir du <strong>{formaterDate(c.echeance)}</strong>. Vous serez
-                prévenu trente jours avant ; téléchargez d&apos;ici là celles que vous devez conserver.
+                prévenu trente jours avant ; téléchargez d’ici là celles que vous devez conserver.
               </p>
             ) : (
-              <p className="text-sm">Aucune date de suppression n&apos;est fixée pour les pièces de ce bail.</p>
+              <p className="text-sm">Aucune date de suppression n’est fixée pour les pièces de ce bail.</p>
             )}
             {gelEnCours && (
               <div role="status" className="space-y-1 rounded-lg border border-[var(--filet)] bg-[var(--filet-leger)] p-3 text-sm">

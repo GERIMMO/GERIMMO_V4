@@ -19,7 +19,7 @@ import { baseEspace } from "@/lib/racine-espace";
 import { MARQUE } from "@/lib/marque";
 
 // Même nom que l'entrée de menu et le raccourci des incidents (24/09).
-export const metadata = { title: `Carnet d'artisans — ${MARQUE.nom}` };
+export const metadata = { title: `Carnet d’artisans — ${MARQUE.nom}` };
 
 // LE CARNET D'ARTISANS DE L'AGENCE.
 //
@@ -139,7 +139,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
   const carnetVide = relations.length === 0 && !erreurRelations;
 
   const lecturesManquees = [
-    erreurRelations && "votre carnet d'artisans",
+    erreurRelations && "votre carnet d’artisans",
     erreurProfils && "les fiches des artisans",
     erreurMetiers && "les métiers des artisans",
   ].filter((q): q is string => Boolean(q));
@@ -164,7 +164,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
           d'aide passe sous le filet, comme sur « Loyers & charges ». */}
       <div className="mb-6">
         <div className="entete-page">
-          <TitreEcran rubrique="artisans">Carnet d&apos;artisans</TitreEcran>
+          <TitreEcran rubrique="artisans">Carnet d’artisans</TitreEcran>
           <div className="flex flex-wrap items-center gap-3">
             <span className="mono-discret">
               {erreurRelations
@@ -184,7 +184,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
         <p className="text-sm text-muted-foreground">
           {traverseeLectureSeule
             ? "Artisans rattachés au client. Le suivi des invitations et les actions restent dans son compte."
-            : <>Votre carnet : les entreprises rattachées à {chezVous}. On les sollicite depuis la fiche d&apos;un incident, jamais d&apos;ici.</>}
+            : <>Votre carnet : les entreprises rattachées à {chezVous}. On les sollicite depuis la fiche d’un incident, jamais d’ici.</>}
         </p>
       </div>
 
@@ -239,7 +239,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
               </p>
               <p className="explication">
                 {relations.length === 0
-                  ? "Enregistrez une entreprise avec le formulaire «\u00a0Enregistrer un artisan\u00a0», ou, depuis la fiche d'un incident, consultez les artisans du réseau disponibles pour la commune du bien et le métier recherché."
+                  ? "Enregistrez une entreprise avec le formulaire «\u00a0Enregistrer un artisan\u00a0», ou, depuis la fiche d’un incident, consultez les artisans du réseau disponibles pour la commune du bien et le métier recherché."
                   : `Vos ${relations.length} artisans sont dans les autres onglets.`}
               </p>
             </div>
@@ -320,7 +320,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
               <CardHeader>
                 <CardTitle className="text-base">Enregistrer un artisan</CardTitle>
                 <CardDescription>
-                  Vous posez l&apos;identité et le périmètre ; l&apos;artisan
+                  Vous posez l’identité et le périmètre ; l’artisan
                   déposera lui-même ses attestations et choisira sa visibilité.
                 </CardDescription>
               </CardHeader>
@@ -332,14 +332,14 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
               <CardContent className="space-y-2 text-sm text-muted-foreground">
                 <p>
                   <b className="text-foreground">Validation {MARQUE.nom}.</b> Un artisan
-                  n&apos;est proposé à l&apos;affectation qu&apos;une fois validé
+                  n’est proposé à l’affectation qu’une fois validé
                   par la plateforme et son SIRET vérifié. Cette décision ne
-                  vous appartient pas — elle porte sur le droit d&apos;exister
+                  vous appartient pas — elle porte sur le droit d’exister
                   chez {MARQUE.nom}, pas sur un chantier.
                 </p>
                 <p>
-                  <b className="text-foreground">Décennale.</b> Vous n&apos;avez pas
-                  à surveiller ses attestations : la recherche d&apos;affectation ne
+                  <b className="text-foreground">Décennale.</b> Vous n’avez pas
+                  à surveiller ses attestations : la recherche d’affectation ne
                   vous propose que des artisans à jour pour la nature des travaux
                   demandée, et le contrôle est refait au moment de retenir le devis.
                 </p>

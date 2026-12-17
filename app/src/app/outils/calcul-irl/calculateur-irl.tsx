@@ -209,11 +209,11 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
   let manque: ReactNode = null;
   if (!r.ok) {
     // Rien ne manque : c'est le garde-fou de saisie qui refuse (le détail est dans les alertes).
-    if (r.manque.length === 0) manque = "Aucun nouveau loyer n'est calculé avec ces indices.";
+    if (r.manque.length === 0) manque = "Aucun nouveau loyer n’est calculé avec ces indices.";
     else if (auto && selection && !selection.reference)
-      manque = `Aucun indice publié par l'Insee pour le ${libRef} : vérifiez la date saisie.`;
+      manque = `Aucun indice publié par l’Insee pour le ${libRef} : vérifiez la date saisie.`;
     else if (auto && selection && !selection.nouveau)
-      manque = `Le nouvel indice (${libNouv}) n'est pas encore publié par l'Insee.`;
+      manque = `Le nouvel indice (${libNouv}) n’est pas encore publié par l’Insee.`;
     else {
       const aSaisir = auto
         ? [
@@ -228,11 +228,11 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
   // La lettre ne s'imprime que complète : le calcul fait, et chacun de ses champs saisi (décision du 25/11/2026).
   const manquesLettre = [
     ...(bailleurNom.trim() ? [] : ["le nom du bailleur"]),
-    ...(bailleurAdresse.trim() ? [] : ["l'adresse du bailleur"]),
+    ...(bailleurAdresse.trim() ? [] : ["l’adresse du bailleur"]),
     ...(locataireNom.trim() ? [] : ["le nom du locataire"]),
-    ...(adresse.trim() ? [] : ["l'adresse du logement"]),
+    ...(adresse.trim() ? [] : ["l’adresse du logement"]),
     ...(formaterDateIso(dateLettre) ? [] : ["la date de la lettre"]),
-    ...(formaterDateIso(dateEffet) ? [] : ["la date d'effet de la révision"]),
+    ...(formaterDateIso(dateEffet) ? [] : ["la date d’effet de la révision"]),
   ];
   const lettrePrete = r.ok && manquesLettre.length === 0;
   const puisLettre = manquesLettre.length > 0 ? `, puis renseignez ${enumerer(manquesLettre)}` : "";
@@ -242,8 +242,8 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
     ? null
     : !r.ok
       ? r.manque.length === 0
-        ? `Pour imprimer la lettre, corrigez d'abord les indices saisis${puisLettre}.`
-        : `Pour imprimer la lettre, complétez d'abord le calcul du nouveau loyer${puisLettre}.`
+        ? `Pour imprimer la lettre, corrigez d’abord les indices saisis${puisLettre}.`
+        : `Pour imprimer la lettre, complétez d’abord le calcul du nouveau loyer${puisLettre}.`
       : `Pour imprimer la lettre, renseignez ${enumerer(manquesLettre)}.`;
 
   const erreurs = r.alertes.some((a) => a.gravite === "erreur");
@@ -285,7 +285,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
             setCodePostal(s.postcode);
             viderSiZoneSpecifique(s.postcode);
           }}
-          aide="Suggestions de la Base Adresse Nationale. Le code postal désigne l'indice applicable (France métropolitaine, Corse ou outre-mer) ; l'adresse remplit la lettre."
+          aide="Suggestions de la Base Adresse Nationale. Le code postal désigne l’indice applicable (France métropolitaine, Corse ou outre-mer) ; l’adresse remplit la lettre."
         />
         <Segments
           nom="irl-dpe"
@@ -316,7 +316,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
           legende="Les indices"
           description={
             <>
-              L&apos;outil lit la série officielle de l&apos;Insee. Dernier indice disponible :{" "}
+              L’outil lit la série officielle de l’Insee. Dernier indice disponible :{" "}
               <b className="text-[var(--encre)]">{dernier ? libelleTrimestre(versTrimestre(dernier)) : "—"}</b>.
             </>
           }
@@ -350,9 +350,9 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
             </Alerte>
           ) : serie == null ? (
             <p data-testid="irl-serie-indisponible" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-3.5 py-2.5 text-[13px] text-[var(--texte-secondaire)]">
-              Les indices de l&apos;Insee n&apos;ont pas pu être chargés : saisissez-les ci-dessous, depuis{" "}
+              Les indices de l’Insee n’ont pas pu être chargés : saisissez-les ci-dessous, depuis{" "}
               <a href={URL_SERIE_INSEE_IRL} target="_blank" rel="noopener noreferrer" className="lien-texte">
-                la série de l&apos;IRL publiée par l&apos;Insee
+                la série de l’IRL publiée par l’Insee
               </a>
               .
             </p>
@@ -360,26 +360,26 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
           <Groupe legende="Indice de référence" description="Celui du bail, ou de la dernière révision appliquée.">
             <Segments nom="irl-trim-ref" libelle="Trimestre" valeur={trimRef} onChange={setTrimRef} options={TRIMESTRES} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Choix id="irl-annee-ref" libelle="Année" valeur={anneeRef} onChange={setAnneeRef} options={ANNEES} vide="Choisir l'année" />
-              <Champ id="irl-indice-ref" libelle="Valeur de l'indice" valeur={indiceRef} onChange={setIndiceRef} decimal />
+              <Choix id="irl-annee-ref" libelle="Année" valeur={anneeRef} onChange={setAnneeRef} options={ANNEES} vide="Choisir l’année" />
+              <Champ id="irl-indice-ref" libelle="Valeur de l’indice" valeur={indiceRef} onChange={setIndiceRef} decimal />
             </div>
           </Groupe>
           <Groupe legende="Nouvel indice" description="Même trimestre, un an plus tard.">
             <Segments nom="irl-trim-nouv" libelle="Trimestre" valeur={trimNouv} onChange={setTrimNouv} options={TRIMESTRES} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Choix id="irl-annee-nouv" libelle="Année" valeur={anneeNouv} onChange={setAnneeNouv} options={ANNEES} vide="Choisir l'année" />
-              <Champ id="irl-indice-nouv" libelle="Valeur de l'indice" valeur={indiceNouv} onChange={setIndiceNouv} decimal />
+              <Choix id="irl-annee-nouv" libelle="Année" valeur={anneeNouv} onChange={setAnneeNouv} options={ANNEES} vide="Choisir l’année" />
+              <Champ id="irl-indice-nouv" libelle="Valeur de l’indice" valeur={indiceNouv} onChange={setIndiceNouv} decimal />
             </div>
             {serie != null && !zoneSpecifique && (
               <button type="button" onClick={() => setSaisieManuelle(false)} className="btn-secondaire">
-                Reprendre les indices de l&apos;Insee
+                Reprendre les indices de l’Insee
               </button>
             )}
           </Groupe>
           <p className="text-[12.5px] text-[var(--texte-secondaire)]">
             Relevez les indices officiels sur{" "}
             <a href={URL_SERIE_INSEE_IRL} target="_blank" rel="noopener noreferrer" className="lien-texte">
-              la série de l&apos;IRL publiée par l&apos;Insee
+              la série de l’IRL publiée par l’Insee
             </a>
             .
           </p>
@@ -434,7 +434,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
             <LigneDetail libelle={`Indice de référence (${libRef})`} valeur={texteRef} />
             <LigneDetail libelle={`Nouvel indice (${libNouv})`} valeur={texteNouv} />
             <LigneDetail
-              libelle="Variation de l'indice"
+              libelle="Variation de l’indice"
               valeur={`${r.variation >= 0 ? "+" : ""}${formaterPourcent(r.variation)}`}
             />
             <LigneDetail
@@ -486,7 +486,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
           <CarteSaisie id="irl-lettre-saisie" titre="La lettre au locataire" className="print:hidden">
             <p className="mt-1.5 text-[14px] text-[var(--texte-secondaire)]">
               Complétez ces champs : la lettre ci-dessous se met à jour, puis imprimez-la ou enregistrez-la en PDF.
-              L&apos;adresse du logement est celle saisie plus haut. Rien n&apos;est envoyé ni conservé.
+              L’adresse du logement est celle saisie plus haut. Rien n’est envoyé ni conservé.
             </p>
             <Groupe legende="Les parties et les dates">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -558,9 +558,9 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
                 <p className="papier-titre pt-2 !text-[18px]">Objet : révision annuelle du loyer</p>
                 <p>Madame, Monsieur,</p>
                 <p>
-                  Conformément à la clause de révision de votre bail et à l&apos;article 17-1 de la loi n° 89-462 du 6 juillet
+                  Conformément à la clause de révision de votre bail et à l’article 17-1 de la loi n° 89-462 du 6 juillet
                   1989, le loyer hors charges du logement situé {adresse || <ACompleter quoi="adresse du logement" />} est
-                  révisé selon la variation de l&apos;indice de référence des loyers (IRL) publié par l&apos;Insee.
+                  révisé selon la variation de l’indice de référence des loyers (IRL) publié par l’Insee.
                 </p>
                 <table className="papier-montants">
                   <tbody>
@@ -587,12 +587,12 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
                   </tbody>
                 </table>
                 <p>
-                  À compter du {formaterDateIso(dateEffet) || <ACompleter quoi="date d'effet" />}, votre loyer mensuel hors
-                  charges s&apos;élève donc à{" "}
+                  À compter du {formaterDateIso(dateEffet) || <ACompleter quoi="date d’effet" />}, votre loyer mensuel hors
+                  charges s’élève donc à{" "}
                   <b className="montant">{r.ok ? formaterEuros(r.nouveauLoyer) : <ACompleter quoi="nouveau loyer" />}</b>. Le
-                  montant des charges n&apos;est pas modifié par la présente révision.
+                  montant des charges n’est pas modifié par la présente révision.
                 </p>
-                <p>Je vous prie d&apos;agréer, Madame, Monsieur, l&apos;expression de mes salutations distinguées.</p>
+                <p>Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.</p>
                 <p className="pt-8 font-bold">{bailleurNom || <ACompleter quoi="Nom et signature du bailleur" />}</p>
               </div>
             </FeuillePapier>

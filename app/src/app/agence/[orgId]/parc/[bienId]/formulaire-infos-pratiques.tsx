@@ -27,7 +27,7 @@ const CHAMPS: { nom: keyof InfosPratiques; label: string; aide: string }[] = [
   { nom: "local_poubelles", label: "Local / tri des poubelles", aide: "Emplacement, consignes de tri." },
   { nom: "gardien", label: "Gardien / concierge", aide: "Nom, téléphone, horaires, loge." },
   { nom: "travaux", label: "Travaux en cours (copropriété)", aide: "Nature, durée prévue, nuisances éventuelles." },
-  { nom: "stationnement", label: "Stationnement / accès", aide: "Consignes d'accès — ne pas mettre de code sensible en clair." },
+  { nom: "stationnement", label: "Stationnement / accès", aide: "Consignes d’accès — ne pas mettre de code sensible en clair." },
   { nom: "autres", label: "Autres consignes", aide: "Toute information utile au locataire." },
 ];
 
@@ -50,7 +50,7 @@ export function FormulaireInfosPratiques({
     <div className="space-y-4">
       {/* Numéros d'urgence — toujours affichés, non éditables */}
       <div className="rounded-lg bg-muted p-3">
-        <p className="mb-1.5 text-sm font-medium">Numéros d&apos;urgence</p>
+        <p className="mb-1.5 text-sm font-medium">Numéros d’urgence</p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
           {URGENCES.map(([num, libelle]) => (
             <li key={num}>

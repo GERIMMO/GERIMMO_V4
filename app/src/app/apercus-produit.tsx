@@ -52,7 +52,7 @@ export function ApercuTableauDeBord() {
 
       <div className="mt-3 overflow-clip rounded-[10px] border border-[var(--filet)] bg-[var(--ivoire)]">
         <div className="tete-liste !py-2">
-          <span className="libelle-champ">À faire aujourd&apos;hui</span>
+          <span className="libelle-champ">À faire aujourd’hui</span>
           <span className="mono-discret !text-[9px]">3</span>
         </div>
         <div className="rang-alerte critique !py-2">
@@ -93,7 +93,7 @@ export function ApercuTableauDeBord() {
         </div>
       </div>
       <p className="mt-2 text-center text-[10px] text-[var(--libelle)]">
-        Exemple d&apos;affichage — données fictives
+        Exemple d’affichage — données fictives
       </p>
     </div>
   );
@@ -104,7 +104,7 @@ export function ApercuQuittance() {
     <div
       className="rounded-[14px] border border-[var(--filet)] bg-[var(--ivoire)] p-4 shadow-[var(--ombre-portee)]"
       role="img"
-      aria-label="Aperçu d'une quittance de loyer : période, détail loyer et charges, total acquitté."
+      aria-label="Aperçu d’une quittance de loyer : période, détail loyer et charges, total acquitté."
     >
       <div className="flex items-baseline justify-between border-b border-[var(--filet)] pb-2">
         <span className="font-heading text-[15px] text-[var(--encre)]">Quittance de loyer</span>
@@ -141,7 +141,7 @@ export function ApercuMobileIncident() {
     <div
       className="mx-auto w-[210px] rounded-[26px] border-[6px] border-[var(--encre)] bg-[var(--creme)] p-2.5 shadow-[var(--ombre-flottante)]"
       role="img"
-      aria-label="Aperçu de l'espace locataire sur téléphone : signalement d'un incident avec photo."
+      aria-label="Aperçu de l’espace locataire sur téléphone : signalement d’un incident avec photo."
     >
       <div className="mb-2 flex items-center justify-between">
         <span className="mono-discret !text-[8px]">Mon logement</span>
@@ -150,7 +150,7 @@ export function ApercuMobileIncident() {
       <div className="rounded-[10px] border border-[var(--filet)] bg-[var(--ivoire)] p-2.5">
         <span className="libelle-champ">Signaler un incident</span>
         <p className="mt-1.5 text-[11px] leading-snug text-[var(--corps)]">
-          Fuite sous l&apos;évier de la cuisine
+          Fuite sous l’évier de la cuisine
         </p>
         <div className="mt-2 grid grid-cols-3 gap-1">
           <div className="aspect-square bg-[var(--filet-leger)]" />
@@ -162,7 +162,7 @@ export function ApercuMobileIncident() {
         <div className="btn-or mt-2.5 w-full justify-center !py-1.5 !text-[11px]">Envoyer</div>
       </div>
       <p className="mt-2 text-center text-[9px] leading-snug text-[var(--texte-secondaire)]">
-        Photo à l&apos;appui, compressée à la prise
+        Photo à l’appui, compressée à la prise
       </p>
     </div>
   );

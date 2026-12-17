@@ -80,7 +80,7 @@ describe("chaque message nomme le geste et le lien", () => {
     { nom: "créneaux à choisir", m: messageCreneauxAChoisir({ emetteur: AGENCE, prenom: "Marc", categorie: "plomberie_canalisation", artisan: "Plomberie Durand", nbCreneaux: 3, lien: LIEN }), geste: /Choisir un créneau/ },
     { nom: "réponse du gestionnaire", m: messageReponseGestionnaire({ emetteur: AGENCE, prenom: "Marc", lien: LIEN, interlocuteur: "gestionnaire" }), geste: /Lire la réponse/ },
     { nom: "pièce demandée", m: messagePieceDemandee({ emetteur: AGENCE, prenom: "Marc", libelle: "RIB", relance: false, lien: LIEN }), geste: /Déposer la pièce/ },
-    { nom: "incident urgent", m: messageIncidentUrgent({ emetteur: AGENCE, numero: "INC-001", categorie: "plomberie_canalisation", lot: "Lot 3", piece: "Cuisine", description: "Fuite sous l'évier", lien: LIEN }), geste: /Ouvrir le dossier/ },
+    { nom: "incident urgent", m: messageIncidentUrgent({ emetteur: AGENCE, numero: "INC-001", categorie: "plomberie_canalisation", lot: "Lot 3", piece: "Cuisine", description: "Fuite sous l’évier", lien: LIEN }), geste: /Ouvrir le dossier/ },
     { nom: "devis reçu", m: messageDevisRecu({ emetteur: AGENCE, artisan: "Plomberie Durand", montantCents: 45000, numero: "INC-001", categorie: "plomberie_canalisation", lien: LIEN }), geste: /Voir le devis/ },
     { nom: "mission refusée", m: messageMissionRefusee({ emetteur: AGENCE, artisan: "Plomberie Durand", motif: "Trop loin", numero: "INC-001", categorie: "plomberie_canalisation", lien: LIEN }), geste: /Réaffecter/ },
     { nom: "créneau choisi par le locataire", m: messageReponseLocataireCreneaux({ emetteur: AGENCE, categorie: "plomberie_canalisation", adresse: "9 rue X", numero: "INC-001", reponse: { type: "choisi", debut: "2026-07-06T07:00:00Z", fin: "2026-07-06T09:00:00Z" }, lien: LIEN }), geste: /Voir le rendez-vous/ },
@@ -138,7 +138,7 @@ describe("marque blanche et discrétion", () => {
     expect(a.html).toContain("9 rue X");
     expect(a.html).not.toContain("Bonjour Marc");
     expect(l.html).toContain("Plomberie Durand");
-    expect(l.html).toMatch(/permettre l(&#39;|')accès/);
+    expect(l.html).toMatch(/permettre l(&#39;|'|’)accès/);
   });
 
   it("l'incident urgent : sujet en majuscules qui dit le lieu et le dossier, description tronquée", () => {

@@ -41,18 +41,18 @@ describe("écran de restitution : le dépôt prévu se voit et se confirme avant
   it("avant la finalisation, l'écran rappelle le dépôt prévu et dit d'où part le décompte", () => {
     expect(texte).toContain("data-depot-prevu-manquant");
     expect(texte).toContain("de dépôt de garantie ;");
-    expect(texte).toContain("aucun versement n'est enregistré");
+    expect(texte).toContain("aucun versement n’est enregistré");
     expect(texte).toContain("Le décompte part de ce montant.");
     // Les deux issues sont vraies : enregistrer le versement tant que la base l'accepte, sinon ne pas finaliser.
     expect(texte).toContain("enregistrez-le dans");
     expect(texte).toContain('href="#depot"');
-    expect(texte).toContain("Le bail est terminé : {MARQUE.nom} ne permet plus d'enregistrer ce versement.");
+    expect(texte).toContain("Le bail est terminé : {MARQUE.nom} ne permet plus d’enregistrer ce versement.");
   });
 
   it("dans la fenêtre « Finaliser », une case à cocher conditionne le bouton et part avec l'envoi", () => {
     const bouton = texte.slice(texte.indexOf("function BoutonFinaliser"));
     expect(bouton).toContain("data-confirmation-depot");
-    expect(bouton).toContain("n'a versé aucun dépôt de garantie");
+    expect(bouton).toContain("n’a versé aucun dépôt de garantie");
     expect(bouton).toContain("disabled={Boolean(depotManquant) && !depotConfirme}");
     expect(bouton).toContain("finaliserDecompte(orgId, bailId, restitutionId, { depotConfirme: depotConfirmeLu.current })");
     // Rouvrir la fenêtre repart d'une case décochée.

@@ -74,10 +74,10 @@ export function SimulateurLmnp() {
       [recettes, "les loyers encaissés"],
       [charges, "les charges déductibles"],
     ]),
-    ...(tmi ? [] : ["la tranche marginale d'imposition"]),
+    ...(tmi ? [] : ["la tranche marginale d’imposition"]),
     ...nombresManquants([
-      [prix, "le prix d'achat"],
-      [frais, "les frais d'acquisition"],
+      [prix, "le prix d’achat"],
+      [frais, "les frais d’acquisition"],
       [terrain, "la part du terrain"],
     ]),
     ...duree(dureeBati, baseBati, "la durée du bâti", "une durée du bâti supérieure à 0"),
@@ -134,7 +134,7 @@ export function SimulateurLmnp() {
             }}
           />
         </div>
-        <Segments nom="lmnp-tmi" libelle="Tranche marginale d'imposition" valeur={tmi} onChange={setTmi} options={TMI} colonnes="grid-cols-5" />
+        <Segments nom="lmnp-tmi" libelle="Tranche marginale d’imposition" valeur={tmi} onChange={setTmi} options={TMI} colonnes="grid-cols-5" />
       </Groupe>
       <Groupe legende="Les recettes des années précédentes" description="Saisissez les recettes HT de votre activité, ou 0 € si vous n’aviez pas d’activité cette année-là. En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.">
         <div className="grid gap-4 sm:grid-cols-2" key={annee}>
@@ -144,8 +144,8 @@ export function SimulateurLmnp() {
       </Groupe>
       <Groupe legende="Le bien">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Champ id="lmnp-prix" libelle="Prix d'achat" valeur={prix} onChange={setPrix} suffixe="€" decimal placeholder={ex(d.prix)} />
-          <Champ id="lmnp-frais" libelle="Frais d'acquisition" valeur={frais} onChange={setFrais} suffixe="€" decimal placeholder={ex(d.frais)} />
+          <Champ id="lmnp-prix" libelle="Prix d’achat" valeur={prix} onChange={setPrix} suffixe="€" decimal placeholder={ex(d.prix)} />
+          <Champ id="lmnp-frais" libelle="Frais d’acquisition" valeur={frais} onChange={setFrais} suffixe="€" decimal placeholder={ex(d.frais)} />
           <Champ
             id="lmnp-terrain"
             libelle="Part du terrain"
@@ -154,12 +154,12 @@ export function SimulateurLmnp() {
             suffixe="%"
             decimal
             placeholder={ex(d.partTerrain * 100)}
-            aide="Le terrain ne s'amortit pas."
+            aide="Le terrain ne s’amortit pas."
           />
         </div>
-        <Case id="lmnp-frais-amortis" coche={fraisAmortis} onChange={setFraisAmortis} libelle="Amortir les frais d'acquisition avec le bien" />
+        <Case id="lmnp-frais-amortis" coche={fraisAmortis} onChange={setFraisAmortis} libelle="Amortir les frais d’acquisition avec le bien" />
       </Groupe>
-      <Groupe legende="Amortissements" description="Saisissez 0 s'il n'y a ni mobilier ni travaux.">
+      <Groupe legende="Amortissements" description="Saisissez 0 s’il n’y a ni mobilier ni travaux.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Champ id="lmnp-duree-bati" libelle="Durée du bâti" valeur={dureeBati} onChange={setDureeBati} suffixe="ans" decimal placeholder={ex(d.dureeBati)} />
           <div className="hidden sm:block" aria-hidden />
@@ -189,7 +189,7 @@ export function SimulateurLmnp() {
   );
 
   // SP-01 : le titre dit l'année des paramètres appliqués.
-  const titreResultat = parametres ? `Impôt sur les revenus ${parametres.annee}` : "Impôt de l'année";
+  const titreResultat = parametres ? `Impôt sur les revenus ${parametres.annee}` : "Impôt de l’année";
 
   if (!r || !parametres) {
     return (
@@ -238,7 +238,7 @@ export function SimulateurLmnp() {
     >
       {r.economieReel != null ? (
         <ChiffreHero
-          libelle={r.economieReel >= 0 ? "Économie du régime réel sur l'année" : "Surcoût du régime réel sur l'année"}
+          libelle={r.economieReel >= 0 ? "Économie du régime réel sur l’année" : "Surcoût du régime réel sur l’année"}
           valeur={formaterEuros(Math.abs(r.economieReel))}
           testId="lmnp-economie"
           ton={r.economieReel > 0 ? "succes" : "marque"}
@@ -327,13 +327,13 @@ export function SimulateurLmnp() {
           {reel.amortissementReporte > 0 && (
             <p data-testid="lmnp-reporte" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-3.5 py-3 text-[13.5px] leading-relaxed text-[var(--texte-secondaire)]">
               Amortissement reporté : <b className="montant text-[var(--encre)]">{formaterEuros(reel.amortissementReporte)}</b>.
-              L&apos;amortissement ne peut pas créer de déficit (article 39 C du CGI) : la part non déduite se reporte sur
+              L’amortissement ne peut pas créer de déficit (article 39 C du CGI) : la part non déduite se reporte sur
               les années suivantes, sans limite de durée.
             </p>
           )}
           {reel.deficitReportable > 0 && (
             <Alerte gravite="info">
-              Déficit de {formaterEuros(reel.deficitReportable)} avant amortissement : il s&apos;impute sur les bénéfices de
+              Déficit de {formaterEuros(reel.deficitReportable)} avant amortissement : il s’impute sur les bénéfices de
               location meublée non professionnelle des 10 années suivantes.
             </Alerte>
           )}

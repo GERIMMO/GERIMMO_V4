@@ -42,7 +42,7 @@ test.describe('Tour du matin de la supervision',()=>{
   const contenu=page.getByRole('main').filter({has:page.getByRole('heading',{name:'Santé et connexions',exact:true})});
   await expect(contenu).toBeVisible();
   await expect(contenu).not.toContainText('lib/editeur.ts');
-  await page.getByRole('link',{name:'Voir l’historique →'}).or(page.getByRole('link',{name:"Voir l'historique →"})).click();
+  await page.getByRole('link',{name:'Voir l’historique →'}).or(page.getByRole('link',{name:"Voir l’historique →"})).click();
   await expect(page).toHaveURL(/\/admin\/journaux#historique-service$/);
   await expect(page.locator('#historique-service')).toBeInViewport();
   await expect(page.locator('#historique-service')).toContainText('Travail automatique et incidents');
@@ -50,7 +50,7 @@ test.describe('Tour du matin de la supervision',()=>{
  test('filtre l’historique avec des choix compréhensibles et conserve les dates',async({page})=>{
   await page.goto('/admin/journaux?type=tache_&p_technique=2');
   const formulaire=page.getByRole('form',{name:'Filtrer les journaux'});
-  const type=formulaire.getByRole('combobox',{name:'Type d’événement'}).or(formulaire.getByRole('combobox',{name:"Type d'événement"}));
+  const type=formulaire.getByRole('combobox',{name:'Type d’événement'}).or(formulaire.getByRole('combobox',{name:"Type d’événement"}));
   await expect(type).toHaveValue('tache_');
   // Les noms des missions sont les mêmes que dans Santé et Équipes.
   await type.selectOption({label:'Sauvegarde quotidienne'});

@@ -25,7 +25,7 @@ export function FormulaireGelConservation({ orgId, bailId, base, minimum, maximu
         <input type="hidden" name="base" value={base} />
         <input type="hidden" name="geste" value="geler" />
         <label className="text-sm">
-          Suspendre jusqu&apos;au
+          Suspendre jusqu’au
           <input className="champ w-full" type="date" name="jusqu_au" required min={minimum} max={maximum} defaultValue={maximum} />
         </label>
         <label className="text-sm">

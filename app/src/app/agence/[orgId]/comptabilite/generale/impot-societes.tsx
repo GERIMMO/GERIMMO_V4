@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { calculerImpotSocietes, csvImpotSocietes, lignesImpotSocietes } from "@/lib/impot-societes";
+import { milliersVisibles } from "@/lib/nombre-affiche";
 
 const champ = "min-h-11 w-full rounded-lg border border-input bg-background px-3";
-const euros = (montant: bigint) => `${montant.toLocaleString("fr-FR")} €`;
+const euros = (montant: bigint) => `${milliersVisibles(montant.toLocaleString("fr-FR"))} €`;
 
 export function ImpotSocietes({ resultat, duree, annee }: { resultat: string; duree: number; annee: string }) {
   const [calcul, afficher] = useState<ReturnType<typeof calculerImpotSocietes> | undefined>();

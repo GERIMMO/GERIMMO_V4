@@ -187,8 +187,8 @@ it("la consultation superadmin ne reçoit pas les alertes ni l'identité du prop
   const html = renderToStaticMarkup((await LayoutAgence({ children: null, params: Promise.resolve({ orgId: ORG }) } as never)) as never);
   expect(m.alertes).not.toHaveBeenCalled();
   expect(html).not.toContain("data-alertes-client");
-  expect(html).toContain("Consultation superadmin · lecture seule");
-  expect(html).toContain("Revenir au superadmin");
+  expect(html).toContain("Consultation en supervision · lecture seule");
+  expect(html).toContain("Revenir à la supervision");
   expect(html).toContain('data-essai=""');
 });
 

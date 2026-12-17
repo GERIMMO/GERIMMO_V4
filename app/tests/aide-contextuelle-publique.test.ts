@@ -41,7 +41,7 @@ describe("outils publics et explications de saisie", () => {
   it("laisse les dates nécessaires à la lettre IRL au premier plan", () => {
     const html = renderToStaticMarkup(createElement(CalculateurIrl, { serie: null }));
     expect(html).toContain('aria-label="Quelle date indiquer sur la lettre ?"');
-    expect(html).toContain("Les indices de l&#x27;Insee n&#x27;ont pas pu être chargés");
+    expect(html).toContain("Les indices de l’Insee n’ont pas pu être chargés");
     expect(html).toContain("Date d&#x27;effet de la révision");
   });
 
@@ -62,6 +62,6 @@ describe("outils publics et explications de saisie", () => {
   it("replace les exemples de charges LMNP près du champ et garde l’exclusion du terrain", () => {
     const html = renderToStaticMarkup(createElement(SimulateurLmnp));
     expect(html).toContain('aria-label="Exemples de charges déductibles"');
-    expect(html).toContain("Le terrain ne s&#x27;amortit pas.");
+    expect(html).toContain("Le terrain ne s’amortit pas.");
   });
 });

@@ -73,7 +73,7 @@ describe("action refuserFactureArtisan", () => {
     ["un motif trop long", { motif_refus: "x".repeat(2001) }],
   ])("%s : refus à l'écran, la base n'est pas appelée", async (_libelle, champs) => {
     const r = await refuser(champs as Record<string, string>);
-    expect(r.erreur).toBe("Indiquez à l’artisan ce qui est à corriger (5 à 2 000 caractères).");
+    expect(r.erreur).toBe("Indiquez à l’artisan ce qui est à corriger (5 à 2 000 caractères).");
     expect(banc.rpc).not.toHaveBeenCalled();
     expect(banc.revalidatePath).not.toHaveBeenCalled();
   });
@@ -254,7 +254,7 @@ describe("l'artisan", () => {
     expect(r.lignes.map((l) => [l.facture_id, l.etat])).toEqual([["f1", "refusee"], ["f2", "validee"], ["f3", "deposee"]]);
   });
 
-  it("une lecture des refus en panne se dit : la facture n'est pas présentée comme simplement « déposée »", async () => {
+  it("une lecture des refus en panne se dit : la facture n’est pas présentée comme simplement « déposée »", async () => {
     clientArtisan({ reglements: [ligne("f1", "m1", "deposee")], panneRefus: true });
     expect((await chargerFacturesRefusees())).toEqual({ lignes: [], erreur: true });
     expect((await chargerReglementsFactures()).erreur).toBe(true);

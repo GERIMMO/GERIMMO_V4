@@ -24,7 +24,7 @@ import { MARQUE } from "@/lib/marque";
 // « Gerimmo »).
 export async function generateMetadata({ params }: { params: Promise<{ orgId: string }> }) {
   const { estProprietaire } = await verifierAccesEspace((await params).orgId);
-  return { title: `${estProprietaire ? "Finances" : "Loyers & charges"} — ${MARQUE.nom}` };
+  return { title: `${estProprietaire ? "Finances" : "Loyers et charges"} — ${MARQUE.nom}` };
 }
 
 /**
@@ -49,7 +49,7 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
   // Audit du 02/12/2026 (PA-ERREUR-04) : un portefeuille illisible n'est pas un portefeuille vide. On s'arrête avant
   // toute lecture et tout agrégat ; le refus reste fermé.
   if (portefeuille instanceof PortefeuilleIndisponible) {
-    return <EcranPortefeuilleIndisponible rubrique="finances" titre="Loyers & charges" reessayer={`${base}/loyers`} />;
+    return <EcranPortefeuilleIndisponible rubrique="finances" titre="Loyers et charges" reessayer={`${base}/loyers`} />;
   }
   const dansPortefeuille = (lotId: string | null | undefined) =>
     !portefeuille || (lotId != null && portefeuille.has(lotId));
@@ -103,7 +103,7 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
         {/* La marge sous l'en-tête est celle de `.entete-page`, commune à
             l'espace : plus de mb-4 / mb-6 posés page par page (24/09). */}
         <div className="entete-page">
-          <TitreEcran rubrique="finances">Loyers &amp; charges</TitreEcran>
+          <TitreEcran rubrique="finances">Loyers et charges</TitreEcran>
           <span className="mono-discret">
             {portefeuille ? "Mon portefeuille · " : ""}
             {moisEnFrancais(mois)}
@@ -113,7 +113,7 @@ export default async function PageLoyers({ params, searchParams }: PageProps<"/a
             flèche), comme les autres gestes de l'espace ; avant, deux textes bleus dont un seul fléché. */}
         <div className="flex flex-wrap items-center gap-3">
           <Link href={`${base}/comptabilite`} className="btn-secondaire">
-            {estProprietaire ? "Ouvrir le livre recettes-dépenses" : role === "agent" ? "Écritures & rapports de gestion" : "Ouvrir la comptabilité"}
+            {estProprietaire ? "Ouvrir le livre recettes-dépenses" : role === "agent" ? "Écritures et rapports de gestion" : "Ouvrir la comptabilité"}
           </Link>
           <div className="flex flex-wrap items-center gap-x-1">
             <Link href={`${base}/parc`} className="btn-secondaire">{libelleParc}</Link>

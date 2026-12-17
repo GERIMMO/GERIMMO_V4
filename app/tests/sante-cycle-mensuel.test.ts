@@ -169,7 +169,7 @@ describe("l'écran Santé", () => {
     expect(html).toContain("12 baux examinés");
     expect(html).toContain("Dernier passage");
     expect(html).toContain(`<time dateTime="${passage.created_at}">`);
-    expect(html).toContain("à l&#x27;heure");
+    expect(html).toContain("à l’heure");
     expect(html).not.toContain("Aucun passage depuis");
   });
 

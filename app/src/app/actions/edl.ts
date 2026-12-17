@@ -52,7 +52,7 @@ export async function enregistrerMentionsEdl(
     const detecteur = texte("detecteur_fumee_present");
     const assurance = texte("attestation_assurance_fournie");
     const etatDetecteur = texte("detecteur_fumee_etat");
-    if (!detecteur || !assurance || !etatDetecteur) return { erreur: "Le détecteur de fumée, son état et l'attestation d'assurance sont obligatoires.", valeurs };
+    if (!detecteur || !assurance || !etatDetecteur) return { erreur: "Le détecteur de fumée, son état et l’attestation d’assurance sont obligatoires.", valeurs };
     maj.detecteur_fumee_present = detecteur === "oui";
     maj.detecteur_fumee_etat = etatDetecteur;
     maj.attestation_assurance_fournie = assurance === "oui";
@@ -67,7 +67,7 @@ export async function enregistrerMentionsEdl(
   if (error) return { erreur: sansJargon(error.message), valeurs };
   // Audit des gestes du 30/11 (P-3) : un état des lieux qui n'est pas de cet espace, ou qui n'est plus en préparation,
   // n'est pas modifié, sans erreur de la base. On relit la ligne écrite : rien d'écrit, pas de « Mentions enregistrées ».
-  if (!enregistres?.length) return { erreur: "Les mentions n'ont pas pu être enregistrées : cet état des lieux est introuvable ou n'est plus en préparation. Rechargez la page.", valeurs };
+  if (!enregistres?.length) return { erreur: "Les mentions n’ont pas pu être enregistrées : cet état des lieux est introuvable ou n’est plus en préparation. Rechargez la page.", valeurs };
   // Audit Codex du 02/12/2026 (PA-EDL-11) : les deux adresses de l'écran (propriétaire sous /espace, agence sous /agence)
   // sont rafraîchies, et la réponse rend les valeurs relues dans la ligne écrite : le formulaire, remis à zéro par React
   // après l'action, les affiche aussitôt, sélecteurs compris, sans attendre ni exiger un rechargement.
@@ -99,7 +99,7 @@ export async function creerEdl(
     if (bail?.etat !== "preavis") {
       return {
         erreur:
-          "Un état des lieux de sortie se prépare pendant le préavis — enregistrez d'abord le congé.",
+          "Un état des lieux de sortie se prépare pendant le préavis — enregistrez d’abord le congé.",
       };
     }
   }
@@ -386,7 +386,7 @@ export async function supprimerCompteur(
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
   // Audit des gestes du 30/11 (P-3) : aucune ligne retirée (relevé d'un autre espace, ou déjà retiré), pas de succès.
-  if (!retires?.length) return { erreur: "Ce relevé n'a pas pu être retiré : il n'est plus dans cet état des lieux. Rechargez la page." };
+  if (!retires?.length) return { erreur: "Ce relevé n’a pas pu être retiré : il n’est plus dans cet état des lieux. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/baux/${bailId}/edl/${edlId}`);
   return { succes: "Relevé retiré." };
 }
@@ -439,7 +439,7 @@ export async function supprimerCle(
     .select("id");
   if (error) return { erreur: sansJargon(error.message) };
   // Audit des gestes du 30/11 (P-3) : aucune ligne retirée (clé d'un autre espace, ou déjà retirée), pas de succès.
-  if (!retirees?.length) return { erreur: "Cette clé n'a pas pu être retirée : elle n'est plus dans cet état des lieux. Rechargez la page." };
+  if (!retirees?.length) return { erreur: "Cette clé n’a pas pu être retirée : elle n’est plus dans cet état des lieux. Rechargez la page." };
   revalidatePath(`/agence/${orgId}/baux/${bailId}/edl/${edlId}`);
   return { succes: "Clé retirée." };
 }

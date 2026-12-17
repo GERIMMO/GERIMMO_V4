@@ -185,7 +185,7 @@ const CAS: Cas[] = [
     },
     attendu: 145.17,
     formes: ["145,17", "145.17", "145.17"],
-    vide: { erreur: /indice irl, trimestre et année de l'indice, et date de la demande obligatoires/i },
+    vide: { erreur: /indice irl, trimestre et année de l['’]indice, et date de la demande obligatoires/i },
     // Un indice nul n'en est pas un : refusé comme avant, avec le message « obligatoires ».
     zero: "refuse",
     format: FORMAT_DECIMAL,

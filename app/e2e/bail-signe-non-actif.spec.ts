@@ -60,7 +60,7 @@ for (const persona of ["proprietaire", "superadmin"]) {
         const fiche = `/espace/${ORG}/parc/${source.bien_id}/lots/${lot}`;
         await page.goto(fiche);
         if (persona === "superadmin") {
-          await expect(page.getByText("Consultation superadmin · lecture seule", { exact: true })).toBeVisible();
+          await expect(page.getByText("Consultation en supervision · lecture seule", { exact: true })).toBeVisible();
           await expect(page.locator('[role="dialog"]')).toHaveCount(0);
         }
         await page.getByRole("tab", { name: "Location", exact: true }).click();
@@ -135,7 +135,7 @@ for (const persona of ["proprietaire", "superadmin"]) {
           await expect(page.getByRole("main").locator("form")).toHaveCount(0);
           await expect(page.getByRole("button", {name:"Modifier le bien",exact:true})).toHaveCount(0);
           await page.goto(`/espace/${ORG}/reseau?bien=${source.bien_id}&metier=plomberie`);
-          await expect(page.getByRole("main")).toContainText("Consultation superadmin");
+          await expect(page.getByRole("main")).toContainText("Consultation en supervision");
           for (const name of ["Confirmer la commune", "Confirmer les communes évidentes", "Signaler mon intérêt"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
           await page.goto(`/espace/${ORG}/profil?retour=nouveau-lot`);
           await expect(page.getByRole("heading", { name: "Profil du propriétaire", exact: true })).toBeVisible();

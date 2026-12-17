@@ -221,7 +221,7 @@ test("mission acceptée, trois dates proposées : l'agenda écrit les dates de l
   expect(await carte.locator("[data-dates-a-garder] li").allInnerTexts()).toEqual(surFiche);
   for (const jour of jours) await expect(page.locator(`[data-jour-a-garder="${jour}"]`)).toHaveCount(1);
   await expect(page.locator(`[data-jour-a-garder="${jours[0]}"]`)).toContainText("à garder libre");
-  await expect(page.locator("[data-legende-a-garder]")).toContainText("à garder libre jusqu'à sa réponse");
+  await expect(page.locator("[data-legende-a-garder]")).toContainText("à garder libre jusqu’à sa réponse");
   await expect(page.locator("h1")).toHaveCount(1);
   expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
 });
@@ -320,7 +320,7 @@ test("compte rendu ouvert sans rendez-vous fixé : démarrer n'est pas le bouton
   const revenir = page.getByRole("link", { name: "Revenir à la mission", exact: true });
   // Même dessin sobre que « Revenir à la mission » (sur le code d'avant : le bouton plein de l'action principale).
   expect(await demarrer.getAttribute("class")).toBe(await revenir.getAttribute("class"));
-  await expect(page.locator("[data-mise-en-garde-sans-rendez-vous]")).toContainText("démarrer sans rendez-vous n'a de sens que pour un dépannage sans attendre");
+  await expect(page.locator("[data-mise-en-garde-sans-rendez-vous]")).toContainText("démarrer sans rendez-vous n’a de sens que pour un dépannage sans attendre");
   // Reprise R8 : le bouton ajoutait sa propre phrase juste au-dessus — deux mises en garde pour une seule idée.
   await expect(page.locator("main")).not.toContainText("Si vous intervenez sans attendre le rendez-vous.");
   await expect(page.getByText(/sans attendre/)).toHaveCount(1);

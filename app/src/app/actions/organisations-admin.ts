@@ -59,13 +59,13 @@ export async function ouvrirOrganisation(
   const codeSaisi = String(formData.get("code_parrainage") ?? "").trim();
   const codeParrainage = codeSaisi ? normaliserCode(codeSaisi) : null;
 
-  if (!nom) return { erreur: "Le nom de l'organisation est obligatoire.", valeurs };
-  if (!email) return { erreur: "L'adresse du responsable est obligatoire.", valeurs };
+  if (!nom) return { erreur: "Le nom de l’organisation est obligatoire.", valeurs };
+  if (!email) return { erreur: "L’adresse du responsable est obligatoire.", valeurs };
   if (!active && jours !== null && (!Number.isInteger(jours) || jours < 0 || jours > 365)) {
-    return { erreur: "La durée d'essai doit tenir entre 0 et 365 jours.", valeurs };
+    return { erreur: "La durée d’essai doit tenir entre 0 et 365 jours.", valeurs };
   }
   if (codeSaisi && !codeParrainage) {
-    return { erreur: "Le code de parrainage n'a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.", valeurs };
+    return { erreur: "Le code de parrainage n’a pas la bonne forme : huit lettres ou chiffres, comme 3FA2B9C0.", valeurs };
   }
   if (codeParrainage) {
     const { data: parrain } = await supabase
@@ -101,7 +101,7 @@ export async function ouvrirOrganisation(
     email_responsable: string;
     compte_deja_existant: boolean;
   }[])[0];
-  if (!ligne) return { erreur: "L'organisation n'a pas pu être ouverte.", valeurs };
+  if (!ligne) return { erreur: "L’organisation n’a pas pu être ouverte.", valeurs };
 
   // L'invitation : le responsable définit son mot de passe par le lien reçu.
   // Si elle échoue, on ne perd PAS l'organisation — on le dit, et le super

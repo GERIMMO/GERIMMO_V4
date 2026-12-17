@@ -238,7 +238,7 @@ function BoutonRetirerEncaissement({
   if (!ouvert && !etat.erreur)
     return (
       <Button type="button" size="sm" onClick={() => setOuvert(true)} variant="outline" className="btn-retirer">
-        Retirer l&apos;encaissement
+        Retirer l’encaissement
       </Button>
     );
   return (
@@ -524,7 +524,7 @@ export function FormulaireLoyers({
             {!recouvrementOuvert ? "Décompte à vérifier" : solde > 0
               ? "à régler par le locataire"
               : solde < 0
-                ? "versé d'avance par le locataire"
+                ? "versé d’avance par le locataire"
                 : "à jour"}
           </span>
         </div>
@@ -543,7 +543,7 @@ export function FormulaireLoyers({
           les loyers d'avant — et pour mener au premier geste utile : enregistrer le loyer du mois, déjà payé. */}
       {loyersSuivisDepuis && (
         <p className="text-sm" data-loyers-suivis-depuis>
-          {MARQUE.nom} suit les loyers de ce bail depuis {loyersSuivisDepuis}. Ceux d&apos;avant n&apos;y figurent pas : ils ne sont pas réclamés.
+          {MARQUE.nom} suit les loyers de ce bail depuis {loyersSuivisDepuis}. Ceux d’avant n’y figurent pas : ils ne sont pas réclamés.
         </p>
       )}
 
@@ -723,7 +723,7 @@ export function FormulaireLoyers({
                           code="avis_echeance"
                           cibleId={l.appel_id}
                           cheminRetour={`${base}/baux/${bailId}`}
-                          libelle="Avis d'échéance (PDF)"
+                          libelle="Avis d’échéance (PDF)"
                           variant="ghost"
                         />
                       )}
@@ -795,12 +795,12 @@ export function FormulaireLoyers({
                   {r.irl_reference} → {r.irl_nouveau}
                   {r.irl_trimestre ? `, ${r.irl_trimestre}` : ""})
                   {r.date_demande && r.date_echeance && r.date_demande > r.date_echeance
-                    ? ` · demandée le ${formaterDate(r.date_demande)}, après l'échéance du ${formaterDate(r.date_echeance)}`
+                    ? ` · demandée le ${formaterDate(r.date_demande)}, après l’échéance du ${formaterDate(r.date_echeance)}`
                     : ""}
                   {/* Seconde reprise du lot D2 : la ligne ne dit plus « révision de l'année précédente non faite ». Cet indice est
                       aussi demandé quand aucune révision n'est ENREGISTRÉE pour l'année précédente (bail repris en cours) : on
                       dit seulement ce qui a servi au calcul. */}
-                  {r.irl_reference_trimestre ? ` · calcul sur un an, avec l'indice du ${r.irl_reference_trimestre} (même trimestre, année précédente)` : ""}
+                  {r.irl_reference_trimestre ? ` · calcul sur un an, avec l’indice du ${r.irl_reference_trimestre} (même trimestre, année précédente)` : ""}
                   {r.premier_terme ? ` · loyer révisé appliqué à partir du terme ${deElide(moisDuTerme(r.premier_terme))}` : ""}
                   {r.ancien_forfait != null && r.nouveau_forfait != null ? ` · Forfait de charges : ${eur(r.ancien_forfait)} → ${eur(r.nouveau_forfait)}` : ""}
                   {/* Documents-0 : la lettre de révision (23) */}
@@ -858,7 +858,7 @@ export function FormulaireLoyers({
               </select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="irl-annee" className="text-sm">Année de l&apos;indice</Label>
+              <Label htmlFor="irl-annee" className="text-sm">Année de l’indice</Label>
               <Input
                 ref={champAnnee}
                 id="irl-annee"
@@ -902,9 +902,9 @@ export function FormulaireLoyers({
             </BoutonEnvoi>
             {anneeSautee && (
               <p className="w-full text-sm text-warning-soft-foreground" data-revision-annee-sautee>
-                Aucune révision n&apos;est enregistrée pour l&apos;année de bail précédente, ou l&apos;indice de référence de ce
-                bail est plus ancien. Une révision qui n&apos;a pas été faite n&apos;est pas rattrapée : le loyer se révise sur un an, avec l&apos;indice du même trimestre de
-                l&apos;année précédente{Number.isFinite(anneeIndiceRetenue) ? ` (${anneeIndiceRetenue - 1})` : ""}, à saisir ci-dessus.
+                Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce
+                bail est plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec l’indice du même trimestre de
+                l’année précédente{Number.isFinite(anneeIndiceRetenue) ? ` (${anneeIndiceRetenue - 1})` : ""}, à saisir ci-dessus.
                 {Number.isFinite(anneeIndiceRetenue) ? ` Le calcul devient : loyer actuel × IRL ${anneeIndiceRetenue} / IRL ${anneeIndiceRetenue - 1}.` : ""}
               </p>
             )}
@@ -913,33 +913,33 @@ export function FormulaireLoyers({
                 loyer porte déjà cet indice (révision de cette date déjà enregistrée). */}
             {attendu?.exact && (anneeReference === null || attendu.annee > anneeReference) && (
               <p className="w-full text-sm text-muted-foreground" data-indice-attendu>
-                Pour la révision prévue le {formaterDate(attendu.echeance)}, l&apos;indice attendu est celui du{" "}
+                Pour la révision prévue le {formaterDate(attendu.echeance)}, l’indice attendu est celui du{" "}
                 <span className="font-medium text-foreground">T{attendu.trimestre} {attendu.annee}</span> : le trimestre de
-                l&apos;indice du bail, une année de plus par année de bail écoulée. Un indice d&apos;une autre année est refusé.
+                l’indice du bail, une année de plus par année de bail écoulée. Un indice d’une autre année est refusé.
               </p>
             )}
             {etatRev.erreur && <p className="w-full text-sm text-destructive">{etatRev.erreur}</p>}
             {etatRev.succes && <p className="w-full text-sm text-success-soft-foreground">{etatRev.succes}</p>}
           </form>
           <p className="text-sm text-muted-foreground">
-            Nouveau loyer = loyer actuel × IRL nouveau / IRL de référence. L&apos;indice de
+            Nouveau loyer = loyer actuel × IRL nouveau / IRL de référence. L’indice de
             référence est celui de la dernière révision, à défaut celui figé au bail à sa
             signature {/* RM-3.8.2, RM-3.8.7 */} ; il ne se saisit pas ici. Le nouvel indice est
-            celui du même trimestre{trimestreReference ? ` (T${trimestreReference})` : ""}. Si la révision d&apos;une
-            année n&apos;a pas été faite, elle n&apos;est pas rattrapée : le calcul se fait sur un an, avec l&apos;indice du
-            même trimestre de l&apos;année précédente, qui vous est alors demandé. Le
-            loyer révisé ne s&apos;applique jamais à des jours antérieurs à la demande : il s&apos;applique au
+            celui du même trimestre{trimestreReference ? ` (T${trimestreReference})` : ""}. Si la révision d’une
+            année n’a pas été faite, elle n’est pas rattrapée : le calcul se fait sur un an, avec l’indice du
+            même trimestre de l’année précédente, qui vous est alors demandé. Le
+            loyer révisé ne s’applique jamais à des jours antérieurs à la demande : il s’applique au
             premier terme dont la période commence après la date de la demande et après le jour où vous
-            l&apos;enregistrez ici ; un terme déjà appelé n&apos;est pas modifié. La révision d&apos;une année se demande au plus tard un an après sa date
+            l’enregistrez ici ; un terme déjà appelé n’est pas modifié. La révision d’une année se demande au plus tard un an après sa date
             de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
             consultée le 24/11/2026). Une seule
             révision par année de bail ; le dépôt et les provisions ne changent pas. {MARQUE.nom} refuse la révision si le
-            dernier DPE classe le logement F ou G : la loi l&apos;interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
+            dernier DPE classe le logement F ou G : la loi l’interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
           </p>
           {datesDuJour && (
             <p className="text-sm text-muted-foreground" data-revision-dates>
               {demandeApercu > aujourdhui ? (
-                <>Une demande datée du {formaterDate(demandeApercu)} n&apos;a pas encore eu lieu : elle serait refusée.</>
+                <>Une demande datée du {formaterDate(demandeApercu)} n’a pas encore eu lieu : elle serait refusée.</>
               ) : limiteDuJour && aujourdhui > limiteDuJour ? (
                 <>
                   La révision prévue le {formaterDate(datesDuJour.echeance)} pouvait être demandée jusqu&apos;au{" "}
@@ -948,8 +948,8 @@ export function FormulaireLoyers({
                 </>
               ) : (
                 <>
-                  {demandeApercu === aujourdhui ? "Demandée aujourd'hui" : `Demandée le ${formaterDate(demandeApercu)} et enregistrée aujourd'hui`},
-                  la révision prévue le {formaterDate(datesDuJour.echeance)} s&apos;appliquerait à partir du{" "}
+                  {demandeApercu === aujourdhui ? "Demandée aujourd’hui" : `Demandée le ${formaterDate(demandeApercu)} et enregistrée aujourd’hui`},
+                  la révision prévue le {formaterDate(datesDuJour.echeance)} s’appliquerait à partir du{" "}
                   <span className="font-medium text-foreground">terme {deElide(moisDuTerme(premierTermeApercu))}</span>.
                   {limiteDuJour && (
                     <>
@@ -1107,7 +1107,7 @@ export function FormulaireLoyers({
             ) : (
               <>
                 <Label htmlFor="reg-reel" className="text-sm">
-                  Charges réelles de l&apos;exercice, logement entier (€)
+                  Charges réelles de l’exercice, logement entier (€)
                 </Label>
                 <Input id="reg-reel" name="charges_reelles" type="text" inputMode="decimal" required defaultValue={etatReg.valeurs?.charges_reelles} className="h-9 w-32" />
               </>
@@ -1123,7 +1123,7 @@ export function FormulaireLoyers({
               hors de ce cas. */}
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="etaler" className="size-4" defaultChecked={etatReg.valeurs?.etaler === "on"} />
-            Régularisation tardive : le locataire demande l&apos;étalement sur 12 mois
+            Régularisation tardive : le locataire demande l’étalement sur 12 mois
           </label>
           {/* D38 (CHF-02, option A) : exercice non terminé = avertissement fort + confirmation explicite. Le serveur refuse sans elle. */}
           {exerciceEnCours && (
@@ -1169,9 +1169,9 @@ export function FormulaireLoyers({
         )}
         {!chargesForfait && (
           <p className="text-sm text-muted-foreground">
-            Saisissez les charges de l&apos;année entière : la quote-part du locataire est
-            ensuite calculée au prorata de ses jours d&apos;occupation (ne saisissez pas une
-            part déjà proratisée). Provisions calculées depuis les appels de l&apos;année ;
+            Saisissez les charges de l’année entière : la quote-part du locataire est
+            ensuite calculée au prorata de ses jours d’occupation (ne saisissez pas une
+            part déjà proratisée). Provisions calculées depuis les appels de l’année ;
             justificatif obligatoire, joint au décompte du locataire. Contrat individuel de
             colocation : seule la part de la chambre (sa surface sur celle des chambres) est
             imputée. Un complément se prescrit par trois ans à compter du jour où le bailleur a connu
@@ -1193,7 +1193,7 @@ export function FormulaireLoyers({
           </summary>
           <div className="mt-1 space-y-2">
             <p className="text-sm text-muted-foreground">
-              À n&apos;utiliser que si l&apos;échéancier ou les documents ne
+              À n’utiliser que si l’échéancier ou les documents ne
               reflètent plus les encaissements du bail.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -1216,7 +1216,7 @@ function BoutonEcheancier({ orgId, bailId }: { orgId: string; bailId: string }) 
   return (
     <form data-saisie-confirmee action={action} className="flex flex-wrap items-center gap-2">
       <BoutonEnvoi size="sm" variant="outline">
-        {"Générer l'échéancier"}
+        {"Générer l’échéancier"}
       </BoutonEnvoi>
       {etat.erreur && <span className="text-sm text-destructive">{etat.erreur}</span>}
       {etat.succes && <span className="text-sm text-success-soft-foreground">{etat.succes}</span>}

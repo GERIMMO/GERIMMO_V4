@@ -16,11 +16,11 @@ export function VueTraitementsDurables({pilote,chiffrement,indisponible,factures
  const finalisationsAVerifier=courriels.filter(m=>m.finalisation_etat==="a_verifier").length;
  const compte=(n:number)=>`${n===50?"Au moins ":""}${n}`;
  const nombre=(n:number,nom:string)=>`${compte(n)} ${nom}${n>1?"s":""}`;
- return <section id="traitements-durables" className={styles.resume} aria-label="Courriels et factures à suivre">
-  <h2>Courriels et factures à suivre</h2>
+ return <section id="traitements-durables" className={styles.resume} aria-label="E-mails et factures à suivre">
+  <h2>E-mails et factures à suivre</h2>
   {!chiffrement&&<p role="alert">Les nouveaux envois ponctuels sont bloqués : leur protection doit être configurée.</p>}
   {indisponible?<p role="alert">Le suivi est indisponible. Impossible de confirmer l’absence de blocage ; actualisez la page.</p>:<>
-   <p>{bloques>0?`${bloques} courriel${bloques>1?"s":""} bloqué${bloques>1?"s":""} ou à vérifier dans les résultats consultés.`:"Aucun courriel bloqué dans les résultats consultés."}</p>
+   <p>{bloques>0?`${bloques} e-mail${bloques>1?"s":""} bloqué${bloques>1?"s":""} ou à vérifier dans les résultats consultés.`:"Aucun e-mail bloqué dans les résultats consultés."}</p>
    <p>{nombre(courriels.length,"courriel")} à suivre · {nombre(factures.length,"facture")} en attente · {nombre(intentions.length,"notification")} à préparer ou vérifier.</p>
    {facturesEnErreur>0&&<p role="alert">{nombre(facturesEnErreur,"facture")} nécessite{facturesEnErreur>1?"nt":""} une vérification.</p>}
    {notificationsAVerifier>0&&<p role="alert">{nombre(notificationsAVerifier,"notification")} nécessite{notificationsAVerifier>1?"nt":""} une vérification.</p>}

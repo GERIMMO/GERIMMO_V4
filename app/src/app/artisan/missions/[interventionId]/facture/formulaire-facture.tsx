@@ -120,7 +120,7 @@ export function FormulaireFacture({
         />
         <p className={CLASSE_AIDE}>
           Pré-rempli avec le montant engagé. Un autre montant reste possible :
-          expliquez alors l&apos;écart, votre interlocuteur le tranchera.
+          expliquez alors l’écart, votre interlocuteur le tranchera.
         </p>
       </div>}
 

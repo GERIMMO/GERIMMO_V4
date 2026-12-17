@@ -55,7 +55,7 @@ import PageAbonnement from "@/app/agence/[orgId]/abonnement/page";
 
 /** Le texte de la mission, recopié ici et non lu dans le code : le test fige la phrase du dirigeant. */
 const TEXTE_DU_DIRIGEANT =
-  "Thira est gratuit pendant toute sa période de lancement, sans limite de logements. Les premiers inscrits garderont un avantage à vie quand l'offre évoluera. Vous serez toujours prévenu à l'avance, et rien ne sera jamais prélevé sans votre accord.";
+  "Thira est gratuit pendant toute sa période de lancement, sans limite de logements. Les premiers inscrits garderont un avantage à vie quand l’offre évoluera. Vous serez toujours prévenu à l’avance, et rien ne sera jamais prélevé sans votre accord.";
 /** React écrit l'apostrophe droite « &#x27; » dans le HTML statique. */
 const enHtml = (texte: string) => texte.replace(/'/g, "&#x27;");
 const sansBalises = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();

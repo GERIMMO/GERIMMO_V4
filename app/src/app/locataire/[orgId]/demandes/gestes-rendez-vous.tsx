@@ -64,7 +64,7 @@ function ChampMotif({ id, valeurs, interlocuteur }: { id: string; valeurs?: Reco
         ))}
       </select>
       <Label htmlFor={`${id}-precision`} className="mt-2.5 mb-1 text-xs">
-        Une précision pour l&apos;artisan et votre {interlocuteur} (facultatif)
+        Une précision pour l’artisan et votre {interlocuteur} (facultatif)
       </Label>
       <textarea
         id={`${id}-precision`}
@@ -107,13 +107,13 @@ function FormulaireReport({
     <form data-saisie-confirmee action={action} className="mt-2.5">
       <CleEnvoi etat={etat} />
       <p className="mb-2 text-sm">
-        Votre rendez-vous du {rdvTexte} reste valable tant que l&apos;artisan n&apos;a pas répondu.
+        Votre rendez-vous du {rdvTexte} reste valable tant que l’artisan n’a pas répondu.
       </p>
       <ChampMotif id={id} valeurs={etat.valeurs} interlocuteur={interlocuteur} />
       <fieldset className="mt-3 border-0 p-0">
         <legend className="text-sm font-medium">Vos nouvelles disponibilités</legend>
         <p className="mb-2 text-xs text-muted-foreground">
-          Donnez-en {CRENEAUX_MINIMUM} : l&apos;artisan en retiendra une, ou vous dira pourquoi aucune ne convient.
+          Donnez-en {CRENEAUX_MINIMUM} : l’artisan en retiendra une, ou vous dira pourquoi aucune ne convient.
         </p>
         <div className="space-y-3">
           {Array.from({ length: CRENEAUX_MINIMUM }, (_, i) => (
@@ -160,7 +160,7 @@ function FormulaireReport({
       )}
       <div className="mt-2.5 flex flex-wrap gap-2">
         <BoutonEnvoi enCoursTexte="Envoi…" size="lg" className="min-h-11">
-          Envoyer à l&apos;artisan
+          Envoyer à l’artisan
         </BoutonEnvoi>
         <button type="button" onClick={onRevenir} className="lien-discret inline-flex min-h-11 items-center">
           Revenir
@@ -199,10 +199,10 @@ function FormulaireAnnulation({
     <form data-saisie-confirmee action={action} className="mt-2.5" onReset={() => setConfirme(false)}>
       <CleEnvoi etat={etat} />
       <p className="mb-2 text-sm">
-        L&apos;annulation prend effet tout de suite : l&apos;artisan ne viendra pas le {rdvTexte}. Il vous proposera
-        d&apos;autres créneaux ; votre {interlocuteur} est prévenu.
+        L’annulation prend effet tout de suite : l’artisan ne viendra pas le {rdvTexte}. Il vous proposera
+        d’autres créneaux ; votre {interlocuteur} est prévenu.
         {tardive
-          ? ` Le rendez-vous est dans moins de ${REGLES_RDV_LOCATAIRE.delaiReportHeures} heures : l'annulation reste possible, elle sera notée au dossier.`
+          ? ` Le rendez-vous est dans moins de ${REGLES_RDV_LOCATAIRE.delaiReportHeures} heures : l’annulation reste possible, elle sera notée au dossier.`
           : ""}
       </p>
       <ChampMotif id={id} valeurs={etat.valeurs} interlocuteur={interlocuteur} />
@@ -217,7 +217,7 @@ function FormulaireAnnulation({
           className="mt-1 size-5 shrink-0"
         />
         <Label htmlFor={`${id}-confirmation`} className="text-sm font-normal">
-          Je confirme l&apos;annulation du rendez-vous du {rdvTexte}.
+          Je confirme l’annulation du rendez-vous du {rdvTexte}.
         </Label>
       </div>
       {etat.erreur && (

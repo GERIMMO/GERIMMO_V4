@@ -8,6 +8,7 @@ import type { BienFormulaire } from "../../parc/formulaire-bien";
 import type { LotFormulaire } from "../../parc/[bienId]/lots/[lotId]/formulaire-lot";
 import styles from "./logement-bail.module.css";
 import { useRacineEspace } from "@/components/racine-espace-contexte";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 type Chambre = {
   id: string; nom: string; surface_m2: number; description: string; espaces_partages: string;
@@ -51,7 +52,7 @@ function lignesChambre(chambre: Chambre): InformationLogementBail[] {
     const numerique = Boolean(unite);
     return {
       champ: String(champ), libelle: String(libelle),
-      valeur: vide ? null : `${numerique ? Number(valeur).toLocaleString("fr-FR") : String(valeur)}${unite}`,
+      valeur: vide ? null : `${numerique ? nombreAffiche(Number(valeur)) : String(valeur)}${unite}`,
       etat: vide ? "manquant" : numerique && !(Number(valeur) > 0) ? "a_corriger" : "renseigne",
       large: !numerique,
     };

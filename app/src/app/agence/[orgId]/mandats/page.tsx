@@ -12,7 +12,7 @@ import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { TAILLE_PAQUET_IDENTIFIANTS } from "@/lib/lectures-fiscales";
 import { MARQUE } from "@/lib/marque";
 
-export const metadata = { title: `Mandats & versements — ${MARQUE.nom}` };
+export const metadata = { title: `Mandats et versements — ${MARQUE.nom}` };
 
 // Mandats & versements (maquette v6, admin d'agence) : chaque mandat actif avec
 // son mandant, ses lots, son dernier rapport de gestion et l'état du
@@ -83,7 +83,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
     return (
       <main className="mx-auto w-full max-w-5xl p-4 sm:p-7">
         <div className="entete-page">
-          <TitreEcran rubrique="mandats">Mandats &amp; versements</TitreEcran>
+          <TitreEcran rubrique="mandats">Mandats et versements</TitreEcran>
         </div>
         <div className="err" role="alert">
           <p className="font-medium">
@@ -137,7 +137,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
   return (
     <main className="mx-auto w-full max-w-5xl p-4 sm:p-7">
       <div className="entete-page">
-        <TitreEcran rubrique="mandats">Mandats &amp; versements</TitreEcran>
+        <TitreEcran rubrique="mandats">Mandats et versements</TitreEcran>
         {/* La requête écarte les mandats résiliés : dire « en cours », sinon
             le compte de tête se lit comme le nombre de mandats de l'agence. */}
         <span className="mono-discret">{liste.length} mandat{liste.length > 1 ? "s" : ""} en cours</span>
@@ -160,7 +160,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
             rapport est envoyé sans versement émis.
           </b>{" "}
           <span>
-            Le propriétaire a reçu son compte rendu et attend son argent : c&apos;est le
+            Le propriétaire a reçu son compte rendu et attend son argent : c’est le
             versement qui clôt le mois.
           </span>
         </div>
@@ -170,7 +170,7 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
         <div className="vide-guide">
           <p className="titre">Aucun mandat en cours</p>
           <p className="explication">
-            Un mandat de gestion lie l&apos;agence à un propriétaire bailleur : c&apos;est
+            Un mandat de gestion lie l’agence à un propriétaire bailleur : c’est
             lui qui ouvre les rapports de gestion et les versements. Pour en créer
             un, ouvrez la fiche du propriétaire dans Personnes, puis la carte
             « Mandats de gestion ».

@@ -74,7 +74,7 @@ export const LIBELLES_SIRET: Record<string, string> = {
 };
 
 export const LIBELLES_VISIBILITE: Record<string, string> = {
-  privee: "Visible des seules agences qui l'ont sollicité",
+  privee: "Visible des seules agences qui l’ont sollicité",
   publique: "Visible de toutes les agences",
 };
 

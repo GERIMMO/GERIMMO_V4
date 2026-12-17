@@ -77,7 +77,7 @@ export default async function PageNouveauBien(
         href={`${base}/parc`}
         className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline"
       >
-        ← {estProprietaire ? "Biens & locations" : role === "agent" ? "Mon portefeuille" : "Parc de l'agence"}
+        ← {estProprietaire ? "Biens et locations" : role === "agent" ? "Mon portefeuille" : "Parc de l’agence"}
       </Link>
       <header className={entete.entete}>
         <HousePlus size={27} aria-hidden="true"/>
@@ -100,7 +100,7 @@ export default async function PageNouveauBien(
             <span className="text-muted-foreground">
               Un bien de plus demande {depassement.offre.biensSupplementaires > 0 ? "un bien supplémentaire" : `la formule ${depassement.offre.formule.nom}`}{" "}
               — {euros(depassement.offre.montantCents)} TTC {parPeriode(depassement.periodicite)}. Rien ne change sans
-              votre accord : le nouveau montant, sa date d&apos;effet et le prorata vous sont présentés avant confirmation.
+              votre accord : le nouveau montant, sa date d’effet et le prorata vous sont présentés avant confirmation.
             </span>
           </p>
           <div className="mt-3">
@@ -113,7 +113,7 @@ export default async function PageNouveauBien(
       {manquants.length === 0 && ficheSansAdresse && (
         <div className="loc-carte mb-4" role="status">
           <p className="mesure-lecture text-sm">
-            <b className="font-semibold">Votre fiche de bailleur n&apos;a pas d&apos;adresse complète.</b>{" "}
+            <b className="font-semibold">Votre fiche de propriétaire n’a pas d’adresse complète.</b>{" "}
             <span className="text-muted-foreground">
               Le bail, les quittances et les courriers prennent votre domicile sur cette fiche : complétez-la avant de
               préparer un bail.

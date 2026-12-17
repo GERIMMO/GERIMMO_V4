@@ -46,7 +46,7 @@ export function CarteMessages({
       {/* Un fait (24/09) : la description de la carte dit déjà où part le
           message — l'état vide le redisait, au masculin pour tout le monde. */}
       {messages.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucun échange pour l&apos;instant.</p>
+        <p className="text-sm text-muted-foreground">Aucun échange pour l’instant.</p>
       ) : (
         <div className="space-y-2">
           {messages.map((m) => (

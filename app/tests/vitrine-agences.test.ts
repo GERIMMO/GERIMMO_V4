@@ -58,7 +58,7 @@ describe("le formulaire, tel que le serveur le rend", () => {
 
   it("les libellés : « (facultatif) » sur le téléphone et le message, rien sur les cinq obligatoires", () => {
     const html = rendre();
-    for (const libelle of ["Nom de l'agence", "Votre nom", "Votre e-mail professionnel", "Téléphone (facultatif)", "Code postal de l'agence", "Nombre de lots gérés", "Votre message (facultatif)"]) {
+    for (const libelle of ["Nom de l’agence", "Votre nom", "Votre e-mail professionnel", "Téléphone (facultatif)", "Code postal de l’agence", "Nombre de lots gérés", "Votre message (facultatif)"]) {
       expect(html).toMatch(apostrophe(libelle));
     }
     expect(html.match(/\(facultatif\)/g)).toHaveLength(2);
@@ -100,7 +100,7 @@ describe("le formulaire, tel que le serveur le rend", () => {
   it("le bouton « Rejoindre la liste d'attente », puis la phrase d'information et le lien vers la confidentialité", () => {
     const html = rendre();
     const bouton = /<button[^>]*type="submit"[^>]*>([\s\S]*?)<\/button>/.exec(html);
-    expect(bouton?.[1]).toMatch(apostrophe("Rejoindre la liste d'attente"));
+    expect(bouton?.[1]).toMatch(apostrophe("Rejoindre la liste d’attente"));
     // Plan de conformité du 23/10 (lot 4, constat R44) : réponses, opposition, trois ans après l'inscription, retrait dans le mois.
     expect(html).toMatch(apostrophe("Vos coordonnées servent uniquement à vous prévenir de l'ouverture de l'offre aux agences et à donner suite à vos réponses."));
     expect(html).toMatch(apostrophe("Vous pouvez vous y opposer à tout moment, en répondant à l'un de nos messages ou en nous écrivant ; elles sont supprimées au terme du délai indiqué dans notre politique, compté depuis votre inscription, ou dans le mois de votre demande de retrait"));
@@ -109,9 +109,9 @@ describe("le formulaire, tel que le serveur le rend", () => {
   });
 
   it("une erreur s'affiche en alerte, la saisie reposée dans les champs ; le succès remplace le formulaire", () => {
-    etatSimule.valeur = { erreur: "Indiquez le code postal de l'agence : cinq chiffres.", valeurs: { agence: "Agence du Parc", contact: "Marie Durand", nb_lots: "200_a_499", code_postal: "7501" } };
+    etatSimule.valeur = { erreur: "Indiquez le code postal de l’agence : cinq chiffres.", valeurs: { agence: "Agence du Parc", contact: "Marie Durand", nb_lots: "200_a_499", code_postal: "7501" } };
     let html = rendre();
-    expect(html).toMatch(/<p[^>]*role="alert"[^>]*>Indiquez le code postal de l&#x27;agence : cinq chiffres\.<\/p>/);
+    expect(html).toMatch(/<p[^>]*role="alert"[^>]*>Indiquez le code postal de l’agence : cinq chiffres\.<\/p>/);
     expect(html).toMatch(/<input[^>]*name="agence"[^>]*value="Agence du Parc"/);
     expect(html).toMatch(/<input[^>]*name="code_postal"[^>]*value="7501"/);
     expect(html).toMatch(/<option value="200_a_499"[^>]*selected=""/);
@@ -119,7 +119,7 @@ describe("le formulaire, tel que le serveur le rend", () => {
     etatSimule.valeur = { succes: MESSAGE_SUCCES_LISTE_ATTENTE };
     html = rendre();
     expect(html).not.toContain("<form");
-    expect(html).toContain("Votre agence est sur la liste d&#x27;attente");
+    expect(html).toContain("Votre agence est sur la liste d’attente");
   });
 });
 
@@ -136,7 +136,7 @@ describe("la page /agences", () => {
     expect(page).toMatch(/<p className="eyebrow">Agences de gestion<\/p>/);
     expect(page).toMatch(/<h1>\{MARQUE\.nom\} pour les agences arrive\.<\/h1>/);
     expect(page).toMatch(apostrophe("propriétaires bailleurs et aux SCI"));
-    expect(page).toMatch(apostrophe("Date d'ouverture et tarifs ne sont pas encore fixés : les agences inscrites en sont informées en premier."));
+    expect(page).toMatch(apostrophe("Date d’ouverture et tarifs ne sont pas encore fixés : les agences inscrites en sont informées en premier."));
     expect(page).toContain("<FormulaireListeAttenteAgences />");
     // Trois à cinq points « en préparation », fondés sur l'espace /agence existant.
     const puces = page.match(/<li><Check aria-hidden \/>.*?<\/li>/g) ?? [];
@@ -188,7 +188,7 @@ describe("le site mène à la page", () => {
     expect(section).toMatch(/<h2[^>]*>Vous gérez des biens pour des mandants \?<\/h2>/);
     expect(section).toMatch(/<Link href="\/agences" className="btn-secondaire[^"]*">Rejoindre la liste d(?:’|&apos;|')attente/);
     expect(accueil).toContain("`${MARQUE.nom} est-il ouvert aux agences de gestion ?`");
-    expect(accueil).toMatch(apostrophe("Pas encore : la V1 s'adresse aux propriétaires bailleurs et aux SCI. L'offre pour les agences est en préparation ; inscrivez votre agence sur la liste d'attente et nous vous préviendrons à son ouverture."));
+    expect(accueil).toMatch(apostrophe("Pas encore : la V1 s’adresse aux propriétaires bailleurs et aux SCI. L’offre pour les agences est en préparation ; inscrivez votre agence sur la liste d’attente et nous vous préviendrons à son ouverture."));
   });
 
   it("/tarifs : un article « Agences de gestion » après « Ce qui n'est pas dans l'abonnement », deux puces, le lien", () => {
@@ -197,7 +197,7 @@ describe("le site mène à la page", () => {
     const fichier = lire("src/app/tarifs/page.tsx");
     const tarifs = fichier.slice(fichier.indexOf("function PageTarifsAbonnement"));
     const lancement = fichier.slice(fichier.indexOf("function PageTarifsLancement"), fichier.indexOf("function PageTarifsAbonnement"));
-    const horsAbonnement = tarifs.indexOf("titre=\"Ce qui n'est pas dans l'abonnement\"");
+    const horsAbonnement = tarifs.indexOf("titre=\"Ce qui n’est pas dans l’abonnement\"");
     const agences = tarifs.indexOf('titre="Agences de gestion"');
     expect(horsAbonnement).toBeGreaterThan(0);
     expect(agences).toBeGreaterThan(horsAbonnement);
@@ -205,7 +205,7 @@ describe("le site mène à la page", () => {
     expect(article.match(/<li>/g)).toHaveLength(2);
     expect(article).toContain('href="/agences"');
     // L'antécédent est dans la phrase (« l'ouverture de l'offre aux agences »), pas dans la puce précédente.
-    expect(article).toMatch(apostrophe("Pour être prévenu de l'ouverture de l'offre aux agences, "));
+    expect(article).toMatch(apostrophe("Pour être prévenu de l’ouverture de l’offre aux agences, "));
     expect(sansCommentaires(article)).not.toMatch(/€|\b20[2-9][0-9]\b/);
     expect(/<Article titre="Agences de gestion">([\s\S]*?)<\/Article>/.exec(lancement)?.[1].replace(/\s+/g, " ")).toBe(article.replace(/\s+/g, " "));
   });

@@ -77,7 +77,7 @@ describe("messageDejaEnregistre", () => {
     const texte = messageDejaEnregistre({ objet: "Cet encaissement", montant: 2, date: "2026-10-14", montantSaisi: 3 });
     expect(texte).toContain("2,00 €");
     expect(texte).toContain("3,00 €");
-    expect(texte).toMatch(/n'a pas été pris en compte/);
+    expect(texte).toMatch(/n’a pas été pris en compte/);
   });
 
   it("sans montant connu, reste clair", () => {

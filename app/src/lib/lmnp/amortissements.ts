@@ -76,9 +76,9 @@ export function verifierImmobilisation(immo: Immobilisation): string | null {
     if (!fin) return "La date de sortie est invalide.";
     if (fin.utc < debut.utc) return "La date de sortie précède la mise en service.";
   }
-  if (!estAmortissable(immo.nature)) return immo.dureeAnnees == null ? null : "Le terrain ne s'amortit pas : il n'a pas de durée.";
+  if (!estAmortissable(immo.nature)) return immo.dureeAnnees == null ? null : "Le terrain ne s’amortit pas : il n’a pas de durée.";
   if (immo.dureeAnnees == null || !Number.isFinite(immo.dureeAnnees) || immo.dureeAnnees <= 0 || immo.dureeAnnees > 200) {
-    return "La durée d'amortissement doit être un nombre d'années positif.";
+    return "La durée d’amortissement doit être un nombre d’années positif.";
   }
   return null;
 }

@@ -256,10 +256,10 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
       <div className="entete-page">
         <TitreEcran rubrique={estProprietaire ? "lots" : "parc"}>
           {estProprietaire
-            ? "Biens & locations"
+            ? "Biens et locations"
             : role === "agent"
               ? "Mon portefeuille"
-              : "Parc de l'agence"}
+              : "Parc de l’agence"}
         </TitreEcran>
         <div className="flex flex-wrap items-center gap-4">
           {/* Plus de préfixe « Mon portefeuille · » (24/09) : il répétait le
@@ -324,7 +324,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
               <p className="titre">Aucun lot ne vous est confié</p>
               <p className="explication">
                 Votre portefeuille se remplit de deux façons : un mandat que
-                l&apos;administrateur vous confie, ou un bien que vous
+                l’administrateur vous confie, ou un bien que vous
                 enregistrez vous-même.
               </p>
               <div className="geste">
@@ -337,7 +337,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
             <>
               <p className="titre">Votre parc est vide</p>
               <p className="explication">
-                Commencez par un bien : son lot naît avec lui, et c&apos;est le lot
+                Commencez par un bien : son lot naît avec lui, et c’est le lot
                 qui portera le bail.
               </p>
               <div className="geste">
@@ -417,7 +417,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
               <span className="mono-discret">Lots</span>
               {selectionBien ? (
                 <Link href={`${base}/parc`} className="lien-discret text-xs">
-                  Vue d&apos;ensemble
+                  Vue d’ensemble
                   <IndicateurLien />
                 </Link>
               ) : (
@@ -515,7 +515,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                 (24/09) ; et « ce qui bloque ci-dessous » ne se dit que s'il y
                 a quelque chose dessous. */}
             <p className="text-sm text-muted-foreground max-[900px]:hidden">
-              Sélectionnez un bien pour le lire ici ; un lot s&apos;ouvre dans une
+              Sélectionnez un bien pour le lire ici ; un lot s’ouvre dans une
               fenêtre.
               Chaque barre indique l’avancement de la fiche du lot, indépendamment de son bail.
             </p>
@@ -556,7 +556,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
               </div>
               <div className="kpi bleu">
                 {/* Le mot du menu, pas le jargon d'agence (24/09) */}
-                <span className="eyebrow">Loyers &amp; charges</span>
+                <span className="eyebrow">Loyers et charges</span>
                 <span className="chiffre block">
                   {erreurBaux ? "—" : eur(quittancement)}
                 </span>
@@ -605,7 +605,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                     // Une phrase nue renvoyait aux lots en préparation sans y
                     // mener (24/09) : le lien y mène.
                     <p className="text-sm text-muted-foreground">
-                      Aucun lot disponible pour l&apos;instant.{" "}
+                      Aucun lot disponible pour l’instant.{" "}
                       <a href="#liste-lots" className="lien-discret text-[13px]">
                         Voir {enPreparation.length > 1 ? `les ${enPreparation.length} lots` : "le lot"} en
                         préparation&nbsp;→
@@ -647,8 +647,8 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
       <Card className="border-0 pt-1 shadow-none">
         <CardHeader>
           <CardDescription>
-            {estProprietaire ? "Votre liste" : "La liste de l'agence"}, cochée
-            ensuite sur chaque lot — elle prépare la grille d&apos;état des lieux.
+            {estProprietaire ? "Votre liste" : "La liste de l’agence"}, cochée
+            ensuite sur chaque lot — elle prépare la grille d’état des lieux.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -658,7 +658,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
             <p className="text-sm text-muted-foreground">
               {["admin_agence", "proprietaire_direct"].includes(role)
                 ? "Le catalogue est vide. Ajoutez un premier équipement ci-dessous : il sera proposé sur tous les lots."
-                : "Le catalogue est vide. Un administrateur de l'agence peut le remplir."}
+                : "Le catalogue est vide. Un administrateur de l’agence peut le remplir."}
             </p>
           ) : (
             <div className="flex flex-wrap gap-1.5">

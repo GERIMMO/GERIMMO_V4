@@ -58,10 +58,10 @@ export default async function PageLmnp({ params, searchParams }: {
   </>;
 
   if (!detenteurs) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire les propriétaires de cet espace. Rechargez la page.</p></main>;
-  if (!personne) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p>Aucun logement n&apos;est encore rattaché à un propriétaire dans cet espace.</p></main>;
+  if (!personne) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p>Aucun logement n’est encore rattaché à un propriétaire dans cet espace.</p></main>;
   if (!conventionLue) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire le décompte des jours enregistré. Rechargez la page.</p></main>;
   const convention = conventionLue.convention;
-  if (resultat?.etat === "societe") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="status" className="rounded-lg border p-3">{personne.nom} est une société, ou relève de l&apos;impôt sur les sociétés : ses revenus de location meublée ne relèvent pas du LMNP. Ce calcul ne s&apos;applique pas ; voyez-les avec votre comptable.</p></main>;
+  if (resultat?.etat === "societe") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="status" className="rounded-lg border p-3">{personne.nom} est une société, ou relève de l’impôt sur les sociétés : ses revenus de location meublée ne relèvent pas du LMNP. Ce calcul ne s’applique pas ; voyez-les avec votre comptable.</p></main>;
   if (!resultat || resultat.etat !== "ok") return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{resultat?.etat === "erreur" ? resultat.message : "Lecture impossible."}</p></main>;
   const { lecture, debut, reports, autresReports, chargesActivite, calcul, courant, avisRegime, indivision, prelevements, seuilMicro } = resultat;
   const alertesChaine = resultat.alertes, aVerifierChaine = resultat.aVerifier, baseMicro = resultat.baseMicroCents;
@@ -91,17 +91,17 @@ export default async function PageLmnp({ params, searchParams }: {
       <h2 id="titre-resultat" className="titre-rubrique text-lg font-semibold">Résultat estimé {annee} · {personne.nom}</h2>
       {!calcul || !r || !courant ? <p role="alert" className="err">Un élément du registre est incomplet : corrigez-le pour obtenir le calcul.</p> : <>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          <Ligne libelle="Loyers acquis de l'année (appels, provisions de charges comprises)" valeur={c(courant.donnees.loyersAcquisCents)} />
+          <Ligne libelle="Loyers acquis de l’année (appels, provisions de charges comprises)" valeur={c(courant.donnees.loyersAcquisCents)} />
           <Ligne libelle="Charges du bien relevées dans le livre" valeur={c(courant.donnees.chargesBienCents)} />
-          <Ligne libelle="Plafond d'amortissement (loyers − charges du bien)" valeur={c(r.plafondAmortissementCents)} />
-          <Ligne libelle="Amortissements de l'année" valeur={c(courant.dotationsCents)} />
+          <Ligne libelle="Plafond d’amortissement (loyers − charges du bien)" valeur={c(r.plafondAmortissementCents)} />
+          <Ligne libelle="Amortissements de l’année" valeur={c(courant.dotationsCents)} />
           <Ligne libelle="Amortissement déduit" valeur={c(r.amortissementDeductibleCents)} fort />
           <Ligne libelle="Amortissement différé, reporté sans limite de durée" valeur={c(r.amortissementsDifferesFinCents)} />
-          <Ligne libelle="Frais liés à l'activité (comptable, CFE…)" valeur={c(chargesActivite(annee))} />
-          <Ligne libelle="Résultat de l'année" valeur={c(r.resultatExerciceCents)} />
+          <Ligne libelle="Frais liés à l’activité (comptable, CFE…)" valeur={c(chargesActivite(annee))} />
+          <Ligne libelle="Résultat de l’année" valeur={c(r.resultatExerciceCents)} />
           <Ligne libelle="Déficits antérieurs imputés" valeur={c(r.deficitsImputes.reduce((s, d) => s + d.montantCents, 0))} />
           {r.deficitExerciceCents > 0
-            ? <Ligne libelle="Déficit de l'année (imputable sur vos revenus de meublé des 10 années suivantes)" valeur={c(r.deficitExerciceCents)} fort />
+            ? <Ligne libelle="Déficit de l’année (imputable sur vos revenus de meublé des 10 années suivantes)" valeur={c(r.deficitExerciceCents)} fort />
             : <Ligne libelle="Bénéfice imposable estimé" valeur={c(r.beneficeImposableCents)} fort />}
           {prelevements && !indivision && r.beneficeImposableCents > 0 && <Ligne libelle={`Prélèvements sociaux estimés (${String(prelevements.valeur * 100).replace(".", ",")} %)`} valeur={c(Math.round(r.beneficeImposableCents * prelevements.valeur))} />}
         </dl>
@@ -109,12 +109,12 @@ export default async function PageLmnp({ params, searchParams }: {
         <p className="text-xs text-muted-foreground">
           Calcul depuis {debut} avec les données de {MARQUE.nom} (années au réel selon votre profil fiscal)
           {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
-          d&apos;amortissement est appliqué à l&apos;ensemble de vos logements meublés retenus, et non logement par logement (BOFiP,
+          d’amortissement est appliqué à l’ensemble de vos logements meublés retenus, et non logement par logement (BOFiP,
           BOI-BIC-AMT-20-40-10-20, § 100). Il ne doit retenir que la part des loyers qui correspond aux biens amortissables (même
-          texte, § 50) : {MARQUE.nom} compte tous les loyers, sans retirer de part pour le terrain, qui ne s&apos;amortit pas — point à
-          vérifier avec votre comptable. Les reports d&apos;avant votre arrivée sur {MARQUE.nom} (amortissements différés,
-          déficits) se saisissent plus bas, une fois. Les frais liés à l&apos;activité (comptabilité, CFE…) ne figurent pas dans le livre
-          d&apos;un logement : ajoutez-les plus bas.
+          texte, § 50) : {MARQUE.nom} compte tous les loyers, sans retirer de part pour le terrain, qui ne s’amortit pas — point à
+          vérifier avec votre comptable. Les reports d’avant votre arrivée sur {MARQUE.nom} (amortissements différés,
+          déficits) se saisissent plus bas, une fois. Les frais liés à l’activité (comptabilité, CFE…) ne figurent pas dans le livre
+          d’un logement : ajoutez-les plus bas.
           {autresReports.length > 0 && !reports && ` Vos reports sont saisis pour ${autresReports.join(", ")} : ils ne servent que si le calcul part de cette année.`}
         </p>
         {(avisRegime || alertesChaine.length > 0) && <div role="status" className="rounded-lg border p-3 text-sm"><p className="font-medium">À vérifier</p><ul className="list-disc pl-5">{avisRegime && <li>{avisRegime}</li>}{[...new Set(alertesChaine)].map(a => <li key={a}>{a}</li>)}</ul></div>}
@@ -135,8 +135,8 @@ export default async function PageLmnp({ params, searchParams }: {
 
     <section aria-labelledby="titre-registre" className="carte-rubrique space-y-3 p-4 sm:p-5">
       <h2 id="titre-registre" className="titre-rubrique text-lg font-semibold">Registre des immobilisations</h2>
-      <p className="text-sm text-muted-foreground">Inscrivez ici le bâti, les composants, les meubles, les gros travaux et, si vous avez choisi de les incorporer, les frais d&apos;acquisition. Le terrain s&apos;inscrit mais ne s&apos;amortit pas.</p>
-      {lecture.registre.length === 0 ? <p className="text-sm">Aucun élément inscrit pour l&apos;instant.</p> :
+      <p className="text-sm text-muted-foreground">Inscrivez ici le bâti, les composants, les meubles, les gros travaux et, si vous avez choisi de les incorporer, les frais d’acquisition. Le terrain s’inscrit mais ne s’amortit pas.</p>
+      {lecture.registre.length === 0 ? <p className="text-sm">Aucun élément inscrit pour l’instant.</p> :
         // `relative` : le libellé « Actions » réservé aux lecteurs d'écran est en position absolue ; sans cela il échappait au
         // défilement du tableau et élargissait tout l'écran du téléphone (essai navigateur du 29/11 : 560 px au lieu de 390).
         <div className="relative overflow-x-auto"><table className="w-full text-sm">
@@ -159,7 +159,7 @@ export default async function PageLmnp({ params, searchParams }: {
         if (!tableau?.length) return null;
         return <details className="rounded-lg border p-3 text-sm">
           <summary className="min-h-11 cursor-pointer content-center font-medium">Mouvements de {annee} (aide pour le tableau des immobilisations 2033-C)</summary>
-          <p className="mt-2 text-xs text-muted-foreground">Regroupement indicatif des éléments ; les cases du formulaire de l&apos;année sont à recontrôler avec votre comptable.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Regroupement indicatif des éléments ; les cases du formulaire de l’année sont à recontrôler avec votre comptable.</p>
           <div className="relative mt-2 overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-left text-muted-foreground"><th className="py-2 pr-3">Groupe</th><th className="pr-3 text-right">Valeur au 1er janvier</th><th className="pr-3 text-right">Entrées</th><th className="pr-3 text-right">Sorties</th><th className="pr-3 text-right">Valeur au 31 décembre</th><th className="pr-3 text-right">Amortissements au 1er janvier</th><th className="pr-3 text-right">Dotations</th><th className="pr-3 text-right">Amortissements sortis</th><th className="text-right">Amortissements au 31 décembre</th></tr></thead>
             <tbody className="divide-y divide-border">{tableau.map(l => <tr key={l.groupe}>
@@ -175,10 +175,10 @@ export default async function PageLmnp({ params, searchParams }: {
         </p>
         <p className="text-sm text-muted-foreground">
           Il sert au prorata de la première et de la dernière année de chaque élément. Le texte fiscal compte le temps en jours
-          sans imposer l&apos;un ou l&apos;autre décompte (BOFiP, BOI-BIC-AMT-20-10) : en cas de doute, voyez votre comptable. Si
-          vous reprenez un plan d&apos;amortissement existant, gardez le sien : en changer modifie la dotation de la première et
-          de la dernière année de chaque élément, y compris pour des années déjà déclarées, à l&apos;écran comme dans
-          l&apos;export. {MARQUE.nom} garde la date et l&apos;auteur de chaque changement.
+          sans imposer l’un ou l’autre décompte (BOFiP, BOI-BIC-AMT-20-10) : en cas de doute, voyez votre comptable. Si
+          vous reprenez un plan d’amortissement existant, gardez le sien : en changer modifie la dotation de la première et
+          de la dernière année de chaque élément, y compris pour des années déjà déclarées, à l’écran comme dans
+          l’export. {MARQUE.nom} garde la date et l’auteur de chaque changement.
         </p>
         <FormulaireConventionJours key={personne.id} version={`${convention}:${conventionLue.enregistreeLe ?? ""}`} orgId={orgId} personne={personne.id} convention={convention} enregistree={Boolean(conventionLue.enregistreeLe)} desactive={traverseeLectureSeule} />
       </div>
@@ -190,17 +190,17 @@ export default async function PageLmnp({ params, searchParams }: {
     </section>
 
     <section aria-labelledby="titre-reports" className="carte-rubrique space-y-4 p-4 sm:p-5">
-      <h2 id="titre-reports" className="titre-rubrique text-lg font-semibold">Reports et frais de l&apos;activité</h2>
+      <h2 id="titre-reports" className="titre-rubrique text-lg font-semibold">Reports et frais de l’activité</h2>
       <div className="space-y-2">
-        <h3 className="font-medium">Frais liés à l&apos;activité en {annee}</h3>
-        <p className="text-sm text-muted-foreground">Ils diminuent le résultat mais pas le plafond d&apos;amortissement. Classement de la CFE et des charges de copropriété : à confirmer avec votre comptable.</p>
+        <h3 className="font-medium">Frais liés à l’activité en {annee}</h3>
+        <p className="text-sm text-muted-foreground">Ils diminuent le résultat mais pas le plafond d’amortissement. Classement de la CFE et des charges de copropriété : à confirmer avec votre comptable.</p>
         {lecture.chargesActivite.filter(x => x.annee === annee).length > 0 && <ul className="divide-y divide-border text-sm">{lecture.chargesActivite.filter(x => x.annee === annee).map(x =>
           <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-1"><span>{x.libelle}</span><span className="montant">{c(x.montantCents)}</span><BoutonRetirerCharge orgId={orgId} id={x.id} libelle={x.libelle} desactive={traverseeLectureSeule} /></li>)}</ul>}
         <FormulaireChargeActivite orgId={orgId} personne={personne.id} annee={annee} desactive={traverseeLectureSeule} />
       </div>
       <details className="rounded-lg border p-3" open={!reports && debut === annee}>
-        <summary className="min-h-11 cursor-pointer content-center font-medium">Reports d&apos;avant {MARQUE.nom}, au 1er janvier {debut}</summary>
-        <p className="mt-2 text-sm text-muted-foreground">Reprenez-les de votre dernière déclaration 2031 ou du tableau de suivi de votre comptable. Sans eux, le calcul suppose qu&apos;il n&apos;y en a pas.</p>
+        <summary className="min-h-11 cursor-pointer content-center font-medium">Reports d’avant {MARQUE.nom}, au 1er janvier {debut}</summary>
+        <p className="mt-2 text-sm text-muted-foreground">Reprenez-les de votre dernière déclaration 2031 ou du tableau de suivi de votre comptable. Sans eux, le calcul suppose qu’il n’y en a pas.</p>
         <div className="mt-3"><FormulaireReports orgId={orgId} personne={personne.id} annee={debut} desactive={traverseeLectureSeule}
           differesCents={reports?.amortissementsDifferesCents ?? 0} deficits={reports?.deficits ?? []} justification={reports?.justification ?? ""} /></div>
       </details>
@@ -210,9 +210,9 @@ export default async function PageLmnp({ params, searchParams }: {
       <summary className="min-h-11 cursor-pointer content-center font-medium">Règles appliquées et limites</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
         <li>Amortissement linéaire depuis la mise en service, première année au prorata des jours (BOFiP BOI-BIC-AMT-20-10). Le texte compte le temps en jours sans fixer le décompte : année de 360 jours par défaut, ou le décompte que vous avez enregistré.</li>
-        <li>Loyers acquis : les appels de loyer des mois meublés de l&apos;année, régularisations de charges comprises ; le dépôt de garantie et le trop-perçu rendu ne sont pas des charges.</li>
-        <li>L&apos;amortissement déduit ne dépasse pas les loyers moins les charges du bien ; le reste est reporté sans limite de durée (art. 39 C du CGI).</li>
-        <li>Un déficit s&apos;impute sur vos seuls revenus de location meublée des dix années suivantes (art. 156 du CGI).</li>
+        <li>Loyers acquis : les appels de loyer des mois meublés de l’année, régularisations de charges comprises ; le dépôt de garantie et le trop-perçu rendu ne sont pas des charges.</li>
+        <li>L’amortissement déduit ne dépasse pas les loyers moins les charges du bien ; le reste est reporté sans limite de durée (art. 39 C du CGI).</li>
+        <li>Un déficit s’impute sur vos seuls revenus de location meublée des dix années suivantes (art. 156 du CGI).</li>
         <li>Prélèvements sociaux de 18,6 % sur les revenus de location meublée (loi de financement de la sécurité sociale pour 2026).</li>
         <li>Indivision, passage du micro au réel, revente, meublé de tourisme : non calculés ici, à voir avec votre comptable.</li>
         <li>Le projet de loi de finances pour 2027 pourrait changer ces règles : à vérifier quand la loi sera publiée.</li>

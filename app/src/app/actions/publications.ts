@@ -301,7 +301,7 @@ export async function refuserPublication(
 
   const motif = String(formData.get("motif") ?? "").trim();
   if (!motif) {
-    return { erreur: "Dites pourquoi : le motif évite qu'on repropose la même chose." };
+    return { erreur: "Dites pourquoi : le motif évite qu’on repropose la même chose." };
   }
 
   const { error } = await supabase

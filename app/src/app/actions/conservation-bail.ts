@@ -25,7 +25,7 @@ function messageLevee(resultat: unknown): string {
   const echeance = typeof r.echeance === "string" && DATE.test(r.echeance) ? r.echeance : null;
   if (!echeance) return "Gel levé. Rien n’est supprimé tant que le bail n’est pas terminé.";
   if (r.preavis === true) {
-    return `Gel levé. Les pièces ont atteint leur durée de conservation : elles seront supprimées le ${enFrancais(echeance)}, après un préavis de trente jours. Vous serez prévenu par courriel ; téléchargez d’ici là celles que vous devez conserver.`;
+    return `Gel levé. Les pièces ont atteint leur durée de conservation : elles seront supprimées le ${enFrancais(echeance)}, après un préavis de trente jours. Vous serez prévenu par e-mail ; téléchargez d’ici là celles que vous devez conserver.`;
   }
   return `Gel levé. Les pièces de ce bail seront supprimées à partir du ${enFrancais(echeance)} ; vous serez prévenu trente jours avant.`;
 }

@@ -6,7 +6,8 @@ import {lireTresorerieStripe} from '@/lib/tresorerie-stripe';
 import {lirePage,numeroPage} from '@/lib/pagination-supervision';
 import {Pagination} from './pagination';
 import {CoutFormulaire} from './cout-formulaire';
-const euros=(n:number|null)=>n===null?'—':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n/100);
+import { nombreAffiche } from "@/lib/nombre-affiche";
+const euros=(n:number|null)=>n===null?'—':nombreAffiche(n/100, {style:'currency',currency:'EUR'});
 export async function Tresorerie({p}:{p:Record<string,string|undefined>}){
  const db=await createClient();const auth=await db.rpc('is_permanent_super_admin');
  if(auth.error||auth.data!==true)return <section className="loc-carte">La trésorerie est réservée au superviseur permanent.</section>;

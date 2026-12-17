@@ -167,7 +167,7 @@ describe("PRF-06 : la page Compte ne propose plus un lien qui ne mène nulle par
   });
   it("la phrase dit où retrouver le lien : sur la page de connexion", () => {
     expect(texteDe(source)).toContain("Mot de passe perdu et session fermée ?");
-    expect(texteDe(source)).toContain("Depuis la page de connexion, « Mot de passe oublié » vous envoie un lien par email");
+    expect(texteDe(source)).toContain("Depuis la page de connexion, « Mot de passe oublié » vous envoie un lien par e-mail");
   });
 });
 

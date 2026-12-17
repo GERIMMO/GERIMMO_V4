@@ -9808,3 +9808,14 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
   attestations de l'artisan lisibles au téléphone.
 - Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md` (sur la
   branche du lot D, pour éviter un conflit entre les deux PR).
+
+## [2026-12-17] maintenance | Lot E du visuel : mots et petite typographie (PR, sans fusion ni mise en ligne)
+
+- Mots : « e-mail » partout, « et » au lieu de « & », prénom puis nom, « Tous les biens », « fiche de propriétaire » ;
+  textes adaptés à l'agence, au propriétaire et au locataire ; mots techniques et anglais retirés.
+- Petite typographie : milliers lisibles à l'écran, virgule dans les montants préremplis, heures et tailles de fichier
+  en français, une seule écriture de date par carte, adresses e-mail qui se coupent proprement, apostrophes courbes.
+- Pages légales, conditions générales, PDF, courriers, exports et textes enregistrés en base non touchés. Remis comme
+  avant : textes de l'abonnement et du paiement, textes repris dans les PDF, phrase de suppression du compte (accueil,
+  tarifs), conseils pour choisir un locataire, phrase des données d'une location (Mon compte, Mes données).
+- Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md`.

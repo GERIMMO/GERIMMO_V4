@@ -195,7 +195,7 @@ export default async function PageRepondreDevis(
               <LigneInfo libelle="Montant">{euros(demande.montant_ttc_cents)} TTC</LigneInfo>
             )}
             {demande.valide_jusqu_au && (
-              <LigneInfo libelle="Valable jusqu'au">{dateSimple(demande.valide_jusqu_au)}</LigneInfo>
+              <LigneInfo libelle="Valable jusqu’au">{dateSimple(demande.valide_jusqu_au)}</LigneInfo>
             )}
           </div>
           {demande.montant_ttc_cents !== null ? (
@@ -209,7 +209,7 @@ export default async function PageRepondreDevis(
             </a>
           ) : (
             <p className={`mt-3 ${CLASSE_AIDE}`}>
-              Aucun devis n&apos;a été envoyé pour cette demande.
+              Aucun devis n’a été envoyé pour cette demande.
             </p>
           )}
         </Carte>
@@ -217,7 +217,7 @@ export default async function PageRepondreDevis(
         <>
           {decennaleManquante && (
             <Avertissement>
-              Ces travaux exigent une décennale valide, et la vôtre ne l&apos;est plus.
+              Ces travaux exigent une décennale valide, et la vôtre ne l’est plus.
               Elle est revérifiée au moment où votre interlocuteur retient un devis :{" "}
               <Link href="/artisan/attestations" className="font-semibold underline underline-offset-4">
                 mettez-la à jour

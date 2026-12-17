@@ -111,11 +111,11 @@ export function FormulaireQualification({
       </div>
       <Retour etat={etat} />
       <BoutonEnvoi enCoursTexte={estProprietaire ? "Enregistrement…" : "Qualification…"}>
-        {estProprietaire ? "Confirmer la prise en charge" : "Qualifier l'incident"}
+        {estProprietaire ? "Confirmer la prise en charge" : "Qualifier l’incident"}
       </BoutonEnvoi>
       {(!estProprietaire || informeLocataire) && <p className="text-sm text-muted-foreground">
         {estProprietaire ? <>Votre décision et cette justification seront visibles dans l’espace du locataire.</> : <>Le locataire est informé immédiatement — avant toute intervention, pas à la
-        facture. <strong>Cette justification lui est montrée telle que vous l&apos;écrivez</strong> : gardez
+        facture. <strong>Cette justification lui est montrée telle que vous l’écrivez</strong> : gardez
         vos notes personnelles pour vous.</>}
       </p>}
     </form>
@@ -192,13 +192,13 @@ export function FormulaireCloture({
               <li key={a}>{a}</li>
             ))}
           </ul>
-          <p>Vous pouvez tout de même clôturer l&apos;incident.</p>
+          <p>Vous pouvez tout de même clôturer l’incident.</p>
         </div>
       )}
       <Retour etat={etat} />
       {/* Lot C du visuel (17/12) : l’action finale de la carte est le bouton principal. */}
       <BoutonEnvoi enCoursTexte="Clôture…">
-        Clôturer l&apos;incident
+        Clôturer l’incident
       </BoutonEnvoi>
     </form>
   );
@@ -228,10 +228,10 @@ export function FormulaireReouverture({
       </div>
       <Retour etat={etat} />
       <BoutonEnvoi variant="outline" enCoursTexte="Réouverture…">
-        Rouvrir l&apos;incident
+        Rouvrir l’incident
       </BoutonEnvoi>
       <p className="text-sm text-muted-foreground">
-        L&apos;incident repasse par la qualification ; l&apos;historique de clôture est
+        L’incident repasse par la qualification ; l’historique de clôture est
         conservé dans la chronologie.
       </p>
     </form>
@@ -285,7 +285,7 @@ export function FormulaireAttribution({
           <form data-saisie-confirmee action={action}>
             <input type="hidden" name="responsable" value={monCompte} />
             <BoutonEnvoi variant="outline" size="sm" enCoursTexte="…">
-              Me l&apos;attribuer
+              Me l’attribuer
             </BoutonEnvoi>
           </form>
         )}

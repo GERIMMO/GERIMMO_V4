@@ -29,7 +29,7 @@ export type StatutListeAttente = keyof typeof STATUTS_LISTE_ATTENTE;
 
 /** Message de succès du formulaire ; c'est aussi celui d'un doublon (on ne révèle pas qu'une adresse est déjà connue). */
 export const MESSAGE_SUCCES_LISTE_ATTENTE =
-  "Merci ! Votre agence est sur la liste d'attente. Nous vous écrirons dès l'ouverture de l'offre aux agences, sans autre sollicitation.";
+  "Merci ! Votre agence est sur la liste d’attente. Nous vous écrirons dès l’ouverture de l’offre aux agences, sans autre sollicitation.";
 
 /** Bornes de la base (contraintes CHECK de public.liste_attente_agences) : à garder identiques. */
 export const BORNES_LISTE_ATTENTE = {
@@ -92,22 +92,22 @@ export function validerInscriptionAgence(f: FormData): { valeurs: InscriptionAge
 
   if (!agence) return { erreur: "Indiquez le nom de votre agence." };
   if (agence.length > BORNES_LISTE_ATTENTE.agence) {
-    return { erreur: `Le nom de l'agence ne doit pas dépasser ${BORNES_LISTE_ATTENTE.agence} caractères.` };
+    return { erreur: `Le nom de l’agence ne doit pas dépasser ${BORNES_LISTE_ATTENTE.agence} caractères.` };
   }
-  if (CONTROLE.test(agence)) return { erreur: caractereNonAdmis("Le nom de l'agence") };
+  if (CONTROLE.test(agence)) return { erreur: caractereNonAdmis("Le nom de l’agence") };
   if (!contact) return { erreur: "Indiquez votre nom." };
   if (contact.length > BORNES_LISTE_ATTENTE.contact) {
     return { erreur: `Votre nom ne doit pas dépasser ${BORNES_LISTE_ATTENTE.contact} caractères.` };
   }
   if (CONTROLE.test(contact)) return { erreur: caractereNonAdmis("Votre nom") };
   if (!EMAIL.test(email) || email.length > BORNES_LISTE_ATTENTE.email || BLANCS_UNICODE.test(email) || CONTROLE.test(email)) {
-    return { erreur: "Indiquez une adresse e-mail valide : c'est là que nous vous écrirons." };
+    return { erreur: "Indiquez une adresse e-mail valide : c’est là que nous vous écrirons." };
   }
   if (telephone && telephone.length > BORNES_LISTE_ATTENTE.telephone) {
     return { erreur: `Le téléphone ne doit pas dépasser ${BORNES_LISTE_ATTENTE.telephone} caractères.` };
   }
   if (telephone && CONTROLE.test(telephone)) return { erreur: caractereNonAdmis("Le téléphone") };
-  if (!/^[0-9]{5}$/.test(codePostal)) return { erreur: "Indiquez le code postal de l'agence : cinq chiffres." };
+  if (!/^[0-9]{5}$/.test(codePostal)) return { erreur: "Indiquez le code postal de l’agence : cinq chiffres." };
   if (!estTranche(nbLots)) return { erreur: "Indiquez le nombre de lots que vous gérez." };
   if (message && message.length > BORNES_LISTE_ATTENTE.message) {
     return { erreur: `Votre message ne doit pas dépasser ${BORNES_LISTE_ATTENTE.message} caractères.` };

@@ -29,7 +29,7 @@
 // la garde pour toute réponse `signUp` qu'on relirait un jour.
 
 export const MESSAGE_BOITE_MAIL =
-  "Vérifiez votre boîte mail : nous venons de vous écrire pour finir d'ouvrir votre accès. Si vous aviez déjà un compte, le message vous permet de vous reconnecter. Pensez à regarder vos courriers indésirables.";
+  "Vérifiez votre boîte mail : nous venons de vous écrire pour finir d’ouvrir votre accès. Si vous aviez déjà un compte, le message vous permet de vous reconnecter. Pensez à regarder vos courriers indésirables.";
 
 export type IssueInscription =
   | { type: "adresse_deja_inscrite" }

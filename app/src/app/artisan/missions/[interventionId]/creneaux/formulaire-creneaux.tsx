@@ -17,6 +17,7 @@ import {
 } from "../../../ui";
 import Link from "next/link";
 import { prochainsCreneaux, type AbsenceArtisan, type PlageJour } from "@/lib/semaine-type-artisan";
+import { heureSaisieEnFrancais } from "../../../libelles";
 
 /**
  * Proposer des créneaux (10.1) — RM-10.1.1 : l'artisan propose EN PREMIER,
@@ -176,11 +177,11 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {[{nom:"Matin",debut:"09:00",fin:"11:00"},{nom:"Après-midi",debut:"14:00",fin:"16:00"}].map(plage => <button key={plage.nom} type="button" aria-pressed={c.debut===plage.debut && c.fin===plage.fin} className="min-h-14 rounded-[var(--rayon-bouton)] border border-[var(--filet-champ)] bg-[var(--carte)] px-2 py-2 text-sm font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] aria-pressed:border-[var(--marque)] aria-pressed:bg-[var(--marque)] aria-pressed:text-[var(--sur-marque)]" onClick={() => setCreneaux(l => l.map((v,j)=>j===i?{...v,debut:plage.debut,fin:plage.fin}:v))}>{plage.nom}<span className="block text-xs">{plage.debut} – {plage.fin}</span></button>)}
+              {[{nom:"Matin",debut:"09:00",fin:"11:00"},{nom:"Après-midi",debut:"14:00",fin:"16:00"}].map(plage => <button key={plage.nom} type="button" aria-pressed={c.debut===plage.debut && c.fin===plage.fin} className="min-h-14 rounded-[var(--rayon-bouton)] border border-[var(--filet-champ)] bg-[var(--carte)] px-2 py-2 text-sm font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] aria-pressed:border-[var(--marque)] aria-pressed:bg-[var(--marque)] aria-pressed:text-[var(--sur-marque)]" onClick={() => setCreneaux(l => l.map((v,j)=>j===i?{...v,debut:plage.debut,fin:plage.fin}:v))}>{plage.nom}<span className="block text-xs">{heureSaisieEnFrancais(plage.debut)} – {heureSaisieEnFrancais(plage.fin)}</span></button>)}
               {i>0 && creneaux[i-1].debut && <button type="button" className="col-span-2 min-h-11 text-sm font-medium text-[var(--encre)] underline underline-offset-4" onClick={() => setCreneaux(l => l.map((v,j)=>j===i?{...v,debut:l[i-1].debut,fin:l[i-1].fin}:v))}>Même horaire que le précédent</button>}
             </div>
             <details className="rounded-[var(--rayon-champ)] border border-[var(--filet)] px-3">
-              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Préciser les heures{c.debut && c.fin ? ` · ${c.debut}–${c.fin}` : ""}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Préciser les heures{c.debut && c.fin ? ` · ${heureSaisieEnFrancais(c.debut)} – ${heureSaisieEnFrancais(c.fin)}` : ""}</summary>
             <div className="flex gap-3 pb-3">
               <div className="min-w-0 flex-1 space-y-1">
                 <label

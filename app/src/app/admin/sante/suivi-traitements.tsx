@@ -104,7 +104,7 @@ export function ReperesTraitement({ traitement, succes, maintenant }: {
     <div><dt className="font-semibold">Dernier passage</dt><dd>{passageAffiche ? <>{dateLue(passage)} · {bilan}</> : "Aucun passage enregistré"}</dd></div>
     <div><dt className="font-semibold">Dernier succès</dt><dd>{succes === null ? "Aucun succès enregistré" : dateLue(succes)}</dd></div>
     <div><dt className="font-semibold">Preuve de livraison</dt><dd>{
-      COURRIELS.has(nom) ? <Link className="lien-discret" href="/admin/sante#traitements-durables">Vérifier le suivi des courriels</Link> :
+      COURRIELS.has(nom) ? <Link className="lien-discret" href="/admin/sante#traitements-durables">Vérifier le suivi des e-mails</Link> :
         nom === "sauvegarde" ? <a className="lien-discret" href={SAUVEGARDE}>Vérifier le dépôt dans GitHub</a> :
           nom === "abonnements" ? <Link className="lien-discret" href="/admin/sante#traitements-durables">Vérifier le suivi des factures</Link> :
             "Aucune preuve de livraison suivie ici"

@@ -5,7 +5,7 @@ import { controlerCircuitConserve, type CircuitConservation } from "@/lib/conser
 
 export async function verifierPageArchives(apres?:string){
   const session=await createClient();const droit=await session.rpc("is_super_admin");
-  if(droit.error||droit.data!==true)return {erreur:"Réservé au superadmin."};
+  if(droit.error||droit.data!==true)return {erreur:"Réservé au compte de supervision."};
   if(apres!==undefined&&(typeof apres!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(apres)))return {erreur:"Référence de reprise invalide."};
   // Le superadmin ne possède pas les baux : leur RLS renverrait une liste vide.
   // Exception de lecture serveur APRÈS is_super_admin (MFA comprise), bornée

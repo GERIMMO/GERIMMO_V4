@@ -40,7 +40,7 @@ export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
 function LectureImpossible({ quoi }: { quoi: string }) {
   return (
     <p className="err mb-0" role="alert">
-      Impossible de lire {quoi} — ce n&apos;est pas un écran vide, c&apos;est une
+      Impossible de lire {quoi} — ce n’est pas un écran vide, c’est une
       lecture qui a échoué. Rechargez dans un instant.
     </p>
   );
@@ -345,7 +345,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   const etapesRestantes = premierBailEnCours ? etapes.filter((e) => !e.faite) : [];
   const FIN_DE_MISE_EN_PLACE: Record<string, { quoi: string; geste: string; href: string }> = {
     identite: {
-      quoi: "complétez l'identité de l'agence",
+      quoi: "complétez l’identité de l’agence",
       geste: "Compléter le profil",
       href: `/agence/${orgId}/profil`,
     },
@@ -356,14 +356,14 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
       href: `/agence/${orgId}/parc`,
     },
     locataire: {
-      quoi: "créez la fiche d'un locataire et invitez-le dans son espace",
+      quoi: "créez la fiche d’un locataire et invitez-le dans son espace",
       geste: "Créer sa fiche",
       href: `/agence/${orgId}/personnes#creer-fiche`,
     },
     // La sixième étape du démarrage (27/09) : l'encaissement se déclare.
     loyer: {
-      quoi: "déclarez le premier loyer encaissé — la quittance s'établit d'elle-même",
-      geste: "Déclarer l'encaissement",
+      quoi: "déclarez le premier loyer encaissé — la quittance s’établit d’elle-même",
+      geste: "Déclarer l’encaissement",
       href: `/agence/${orgId}/loyers`,
     },
   };
@@ -394,7 +394,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           <h1 className="mt-0.5">Bonjour{prenom ? ` ${prenom}` : ""}</h1>
           <p className={`accueil-phrase${toutEnOrdre ? " ok" : ""}`}>
             {planIllisible ? (
-              "Une partie de vos informations n'a pas pu être lue."
+              "Une partie de vos informations n’a pas pu être lue."
             ) : toutEnOrdre ? (
               "Aucune alerte en attente."
             ) : (
@@ -409,8 +409,8 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
 
       {lecturesEnEchec.length > 0 && (
         <div className="err mt-4" role="alert">
-          Une partie de cet écran n&apos;a pas pu être lue —{" "}
-          {lecturesEnEchec.join(", ")}. Ce qui manque ici n&apos;est pas
+          Une partie de cet écran n’a pas pu être lue —{" "}
+          {lecturesEnEchec.join(", ")}. Ce qui manque ici n’est pas
           forcément absent de votre agence : rechargez dans un instant.
         </div>
       )}
@@ -448,7 +448,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
               ? "Lecture impossible"
               : lotsActifs.length === 0
                 ? "Aucun lot suivi"
-                : `${tauxOccupation} % d'occupation`}
+                : `${tauxOccupation} % d’occupation`}
           </span>
         </Link>
 
@@ -524,7 +524,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
             le titre et le compte, comme toute carte de l'accueil. */}
         <div className="assistant-tete">
           <h2 id="assistant-titre" className="text-[length:var(--pas-sous-titre)]">
-            À traiter aujourd&apos;hui
+            À traiter aujourd’hui
             {!planIllisible && !planVide && (
               <span className="font-normal text-[var(--texte-3)]"> · {elementsEnAttente}</span>
             )}
@@ -744,13 +744,13 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
                 // lui-même. Une lecture du portefeuille en échec garde le texte général : l'encart d'échec dit pourquoi.
                 portefeuille && !(portefeuille instanceof PortefeuilleIndisponible) ? (
                   <p className="vide">
-                    Aucun lot ne vous est encore confié. L&apos;administrateur de l&apos;agence vous confie un mandat
+                    Aucun lot ne vous est encore confié. L’administrateur de l’agence vous confie un mandat
                     depuis la fiche du propriétaire (champ « Confié à »).
                   </p>
                 ) : (
                   <p className="vide">
-                    Aucun lot suivi pour l&apos;instant — le parc se remplit depuis
-                    l&apos;onglet Parc.
+                    Aucun lot suivi pour l’instant — le parc se remplit depuis
+                    l’onglet Parc.
                   </p>
                 )
               ) : (

@@ -40,7 +40,7 @@ const jpeg = () => new File([new Uint8Array([255,216,255,224,0,16,74,70,73,70,0,
 describe("Photos du locataire : valider avant toute création", () => {
   it.each(["", "Fuite sous l'évier, côté évacuation"])("refuse un faux JPEG et conserve la saisie (description = %s)", async description => {
     const r = await declarerMonIncident("org-test", {}, declaration([new File(["du texte"], "fuite.jpg", { type: "image/jpeg" })], description));
-    expect(r.erreur).toMatch(/n'est pas une image JPEG ou PNG/);
+    expect(r.erreur).toMatch(/n’est pas une image JPEG ou PNG/);
     expect(r.valeurs).toMatchObject({ piece: "Cuisine", description });
     expect(r.succes).toBeUndefined();
     expect(banc.rpc).not.toHaveBeenCalled();
@@ -68,7 +68,7 @@ describe("Photos du locataire : valider avant toute création", () => {
     expect(banc.rpc).toHaveBeenCalledWith("finaliser_photo_incident", expect.anything());
   });
   it("conserve la déclaration avec une description seule", async () => {
-    const r = await declarerMonIncident("org-test", {}, declaration([], "Fuite sous l'évier"));
+    const r = await declarerMonIncident("org-test", {}, declaration([], "Fuite sous l’évier"));
     expect(r.succes).toContain("Signalement envoyé");
     expect(banc.rpc).toHaveBeenCalledOnce();
     expect(banc.upload).not.toHaveBeenCalled();

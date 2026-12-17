@@ -25,8 +25,8 @@ export async function creerAnnonce(
   const valeurs = valeursDuFormulaire(formData);
   const texte = String(formData.get("texte") ?? "").trim();
   const jusquau = String(formData.get("visible_jusquau") ?? "").trim();
-  if (!texte) return { erreur: "Écrivez l'annonce avant de publier.", valeurs };
-  if (!jusquau) return { erreur: "Choisissez jusqu'à quand l'annonce s'affiche.", valeurs };
+  if (!texte) return { erreur: "Écrivez l’annonce avant de publier.", valeurs };
+  if (!jusquau) return { erreur: "Choisissez jusqu’à quand l’annonce s’affiche.", valeurs };
 
   const { error } = await supabase.from("annonces").insert({
     organization_id: orgId,

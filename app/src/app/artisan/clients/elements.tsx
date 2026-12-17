@@ -30,7 +30,7 @@ export function LienPiece({id,children}:{id:string|null|undefined;children:React
 // Reprise du lot 60 (R1) : « Exporter toutes mes données » promettait plus que le fichier. L'export rend le registre privé
 // et les lignes de plateforme rattachées à la fiche de l'artisan (`export_artisan_plateforme`) ; il ne contient ni les
 // messages des discussions, ni aucun fichier (photos, PDF, justificatifs). Le libellé le dit, aux deux endroits où il s'affiche.
-export const LIBELLE_EXPORT_ARTISAN="Exporter mon activité (fichier JSON, sans les discussions ni les pièces jointes)";
+export const LIBELLE_EXPORT_ARTISAN="Exporter mon activité (sans les discussions ni les pièces jointes)";
 export const PRECISION_EXPORT_ARTISAN=`Clients externes, chantiers, devis, factures et règlements déclarés, avec votre fiche et votre activité sur ${MARQUE.nom}. Les messages des discussions et les fichiers (photos, PDF, justificatifs) n’y figurent pas.`;
 export function NavigationPrivee({enCours}:{enCours?:"/artisan/clients"|"/artisan/devis/nouveau"}){
  const liens:[string,string,boolean][]=[['Clients externes','/artisan/clients',true],['Nouveau chantier et devis','/artisan/devis/nouveau',false]];

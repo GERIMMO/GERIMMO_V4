@@ -67,10 +67,10 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
   // Le lien retour porte le nom de l'entrée du menu (24/09) : « ← Parc »
   // ne se lisait nulle part ailleurs.
   const libelleParc = estProprietaire
-    ? "Biens & locations"
+    ? "Biens et locations"
     : role === "agent"
       ? "Mon portefeuille"
-      : "Parc de l'agence";
+      : "Parc de l’agence";
 
   const [
     { data: bien, error: erreurBien },
@@ -321,7 +321,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
         </div>
         <nav aria-label="Rubriques du bien" className="mt-4 flex flex-wrap gap-2">
           <Link href={`${base}/documents?bien=${bienId}`} className={buttonVariants({variant:"outline",size:"sm"})}>Documents du bien</Link>
-          <Link href={estProprietaire?`${base}/loyers?bien=${bienId}`:`${base}/loyers`} className={buttonVariants({variant:"outline",size:"sm"})}>{estProprietaire ? "Finances du bien" : "Loyers & charges"}</Link>
+          <Link href={estProprietaire?`${base}/loyers?bien=${bienId}`:`${base}/loyers`} className={buttonVariants({variant:"outline",size:"sm"})}>{estProprietaire ? "Finances du bien" : "Loyers et charges"}</Link>
         </nav>
         <ChiffresBien chiffres={[
             {icone:"cle",label:"Lots actifs",valeur:erreurLots ? "Indisponible" : String(lotsActifs.length)},
@@ -343,7 +343,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
       <Card id="lots" className={`scroll-mt-20 ${estProprietaire?styles.locations:""}`}>
         <CardHeader>
           <CardTitle className="text-base">
-            <span className="bien-visuel-titre"><IconeTrait nom="cle" />{estProprietaire?`Logements · ${lotsActifs.length}`:multiLots ? `Les ${lotsActifs.length} lots` : lotsAffiches.length ? "Votre lot" : "Lots du bien"}</span>
+            <span className="bien-visuel-titre"><IconeTrait nom="cle" />{estProprietaire?`Logements · ${lotsActifs.length}`:multiLots ? `Les ${lotsActifs.length} lots` : lotsAffiches.length ? "Le lot" : "Lots du bien"}</span>
             {lotsArchives.length > 0
               ? ` · ${lotsArchives.length} archivé${lotsArchives.length > 1 ? "s" : ""}`
               : ""}
@@ -558,7 +558,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
             >
               <div className="space-y-3">
                 <p className="text-xs text-muted-foreground">
-                  Les nouveaux lots héritent des propriétaires du lot d&apos;origine
+                  Les nouveaux lots héritent des propriétaires du lot d’origine
                   ; un lot loué ne se redécoupe pas.
                 </p>
                 <FormulaireDecoupage orgId={orgId} bienId={bienId} />
@@ -599,7 +599,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                 ) : (
                   <p className="text-sm text-warning-soft-foreground">
                     Aucune clé valide : les lots ne peuvent pas passer en disponible
-                    tant qu&apos;elle n&apos;est pas validée.
+                    tant qu’elle n’est pas validée.
                   </p>
                 )}
                 {!traverseeLectureSeule && <FormulaireCle
@@ -650,8 +650,8 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
           >
             <div className="space-y-3">
               <p className="text-xs text-muted-foreground">
-                Coupure d&apos;eau, travaux, passage du syndic… L&apos;annonce
-                s&apos;affiche sur l&apos;accueil des locataires du bien jusqu&apos;à la
+                Coupure d’eau, travaux, passage du syndic… L’annonce
+                s’affiche sur l’accueil des locataires du bien jusqu’à la
                 date choisie, puis disparaît seule.
               </p>
               <CarteAnnonces lectureSeule={traverseeLectureSeule}

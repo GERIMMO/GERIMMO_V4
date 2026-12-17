@@ -335,7 +335,8 @@ export function FormulaireBien({
           onChange={(e) => rechercherAdresse(e.target.value)}
           onFocus={() => { adresseFocalisee.current = true; }}
           onBlur={() => { adresseFocalisee.current = false; setTimeout(() => setSuggestions([]), 150); }}
-          placeholder="Adresse libre ou proposée — les suggestions sont facultatives"
+          // Lot E du visuel (15/12) : l'ancien exemple (« Adresse libre ou proposée — les suggestions… ») était coupé au téléphone.
+          placeholder="Numéro et nom de la rue"
           autoComplete="off"
         />
         {suggestions.length > 0 && (
@@ -355,7 +356,7 @@ export function FormulaireBien({
         )}
       </div>
       <div hidden={masquer("address_line2")} className="space-y-2">
-        <Label htmlFor={idComplement}>Complément d&apos;adresse{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
+        <Label htmlFor={idComplement}>Complément d’adresse{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
         <Input
           id={idComplement}
           name="address_line2"
@@ -396,7 +397,7 @@ export function FormulaireBien({
       </div>
       {communesDuCodePostal.length > 0 && (
         <div hidden={masquer("commune_insee")} className="space-y-2">
-          <Label htmlFor="bien-commune">Commune (réseau d&apos;artisans){guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
+          <Label htmlFor="bien-commune">Commune (réseau d’artisans){guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
           <select
             id="bien-commune"
             name="commune_insee"
@@ -413,7 +414,7 @@ export function FormulaireBien({
           </select>
           <p className="text-sm text-muted-foreground">
             Un code postal peut desservir plusieurs communes : choisissez celle
-            de l&apos;adresse. Elle permet de vérifier les métiers disponibles pour ce bien, selon les zones ouvertes par {MARQUE.nom}.
+            de l’adresse. Elle permet de vérifier les métiers disponibles pour ce bien, selon les zones ouvertes par {MARQUE.nom}.
           </p>
         </div>
       )}
@@ -467,8 +468,8 @@ export function FormulaireBien({
             <option value="non">Non — hors zone tendue</option>
           </select>
           <p className="text-sm text-muted-foreground">
-            Zone tendue : préavis du locataire d&apos;1 mois s&apos;il le précise et le
-            justifie dans sa lettre de congé. Tant qu&apos;elle n&apos;est pas vérifiée,
+            Zone tendue : préavis du locataire d&apos;1 mois s’il le précise et le
+            justifie dans sa lettre de congé. Tant qu’elle n’est pas vérifiée,
             un congé à 1 mois est accepté et signalé à vérifier.
           </p>
         </div>
@@ -533,7 +534,7 @@ export function FormulaireBien({
             <div className="space-y-3">
               <div>
                 <p className="text-sm font-medium">
-                  {type === "immeuble" ? "Lots de l'immeuble" : "Lots du bien"}
+                  {type === "immeuble" ? "Lots de l’immeuble" : "Lots du bien"}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   Un bail porte toujours sur un lot. Une clé de répartition sera à

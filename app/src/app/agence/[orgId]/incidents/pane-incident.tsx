@@ -128,14 +128,14 @@ export async function PaneIncident({
   // Lecture refusée ≠ dossier absent. « Introuvable » ferait croire le dossier
   // supprimé alors que la base n'a pas répondu (relevé du 11/09).
   if (erreurIncident) {
-    return <EchecLecture quoi={["ce dossier d'incident"]} />;
+    return <EchecLecture quoi={["ce dossier d’incident"]} />;
   }
   if (!incident || (portefeuille && !portefeuille.has(incident.lot_id))) {
     return (
       <div className="vide-guide">
         <p className="titre">Dossier introuvable</p>
         <p className="explication">
-          Ce dossier n&apos;est pas disponible dans votre espace.
+          Ce dossier n’est pas disponible dans votre espace.
           Choisissez un dossier dans la liste.
         </p>
       </div>
@@ -298,7 +298,7 @@ export async function PaneIncident({
           d.note_revision ? `ce qui change : « ${d.note_revision} »` : null,
         ].filter(Boolean).join(" — ") || null;
       case "devis_revision_expiree":
-        return d.revision_avant ? `aucune réponse de l'artisan avant le ${formaterDate(String(d.revision_avant))}` : null;
+        return d.revision_avant ? `aucune réponse de l’artisan avant le ${formaterDate(String(d.revision_avant))}` : null;
       case "mission_refusee":
       case "creneaux_refuses":
         return d.motif ? `« ${d.motif} »` : null;
@@ -480,7 +480,7 @@ export async function PaneIncident({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`${base}/documents/${p.id}/fichier?apercu=image`}
-                        alt={p.titre ?? "Photo de l'incident"}
+                        alt={p.titre ?? "Photo de l’incident"}
                         className="h-20 w-20 rounded-[var(--rayon-bouton)] border border-border object-cover"
                       />
                     </a>
@@ -518,7 +518,7 @@ export async function PaneIncident({
               <CardContent className="space-y-4">
                 {incident.imputation_contestation && (
                   <div className="border-l-2 border-l-[var(--warning)] bg-[var(--warning-soft)] px-3 py-2.5 text-sm text-[var(--warning-soft-foreground)]">
-                    {`Le locataire conteste l'imputation : « ${incident.imputation_contestation} » — requalifiez pour répondre, maintenir l'imputation vaut réponse.`}
+                    {`Le locataire conteste l’imputation : « ${incident.imputation_contestation} » — requalifiez pour répondre, maintenir l’imputation vaut réponse.`}
                   </div>
                 )}
                 {incident.imputation && (
@@ -741,7 +741,7 @@ export async function PaneIncident({
             <CardHeader>
               <CardTitle className="text-base"><MessageSquareText size={18} aria-hidden="true" />
                 {incident.canal === "espace_locataire"
-                  ? "Ce qu'a dit le locataire"
+                  ? "Ce qu’a dit le locataire"
                   : "Le signalement"}
               </CardTitle>
               {categorie && !estProprietaire && <CardDescription>{categorie.libelle} · {CANAUX_INCIDENT[incident.canal] ?? incident.canal}</CardDescription>}
@@ -841,14 +841,14 @@ export async function PaneIncident({
               ) : (
                 <p className="text-sm text-muted-foreground">
                   {incident.etat === "en_cours"
-                    ? "Une intervention est en cours : la clôture attend le compte rendu de l'artisan."
+                    ? "Une intervention est en cours : la clôture attend le compte rendu de l’artisan."
                     : incident.etat === "affecte"
                       ? // Depuis le 11/09 cet état existe vraiment : la mission
                         // est confiée, l'artisan n'a pas encore répondu.
-                        "La mission est confiée : la clôture attend que l'artisan intervienne et rende compte."
+                        "La mission est confiée : la clôture attend que l’artisan intervienne et rende compte."
                       : incident.etat === "rouvert"
-                        ? "Un incident rouvert repasse d'abord par la qualification."
-                        : "La clôture viendra après l'intervention."}
+                        ? "Un incident rouvert repasse d’abord par la qualification."
+                        : "La clôture viendra après l’intervention."}
                 </p>
               )}
             </CardContent>

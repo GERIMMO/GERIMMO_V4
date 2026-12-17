@@ -105,7 +105,7 @@ export function FormulairePiecesLot({
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        La liste des pièces sert à générer la grille d&apos;état des lieux, pièce par pièce.
+        La liste des pièces sert à générer la grille d’état des lieux, pièce par pièce.
       </p>
 
       {pieces.length === 0 ? (
@@ -113,9 +113,9 @@ export function FormulairePiecesLot({
         // d'après le nombre de pièces du lot : retirer est plus rapide qu'écrire.
         <div className="space-y-2 rounded-lg bg-muted p-3">
           <p className="text-sm">
-            Aucune pièce déclarée. L&apos;état des lieux se résumera alors à une
+            Aucune pièce déclarée. L’état des lieux se résumera alors à une
             grille générale — sols, murs, plafonds — sans distinguer la cuisine de
-            la chambre. C&apos;est ce document qui permet, ou non, de retenir une
+            la chambre. C’est ce document qui permet, ou non, de retenir une
             somme sur le dépôt de garantie à la sortie.
           </p>
           <FormProposition orgId={orgId} bienId={bienId} lotId={lotId} />

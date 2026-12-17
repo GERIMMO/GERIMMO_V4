@@ -296,7 +296,7 @@ describe("Relecture du lot L4 — la page de panne dit ce que la lecture a rendu
 
   it("témoin (passait déjà) : fiche relue, la phrase sur la fiche reste", async () => {
     const lu = texte(renderToStaticMarkup(await panne("1")));
-    expect(lu).toContain("La lecture de votre fiche a réussi à l'instant. Rien n'est perdu.");
+    expect(lu).toContain("La lecture de votre fiche a réussi à l’instant. Rien n’est perdu.");
   });
 
   it("le paramètre de la page est obligatoire : sans lui, l'appel ne se compile plus (tenu par tsc)", () => {

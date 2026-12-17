@@ -83,8 +83,8 @@ export async function calculerLmnp(supabase: SupabaseClient, orgId: string, pers
     autresReports: [...lecture.reports.keys()].filter(a => a !== debut),
     indivision,
     alertes: [...new Set([
-      ...(horsReel.length ? [`Le calcul part de vos reports au 1er janvier ${debut}, mais votre profil fiscal n'indique pas le réel pour ${horsReel.join(", ")}.`] : []),
-      ...(normaliserQualiteBailleur(personne.qualite) === "Indivision (personnes physiques)" ? ["Indivision : ce résultat est celui de l'indivision ; chaque indivisaire déclare sa part, avec son comptable."] : []),
+      ...(horsReel.length ? [`Le calcul part de vos reports au 1er janvier ${debut}, mais votre profil fiscal n’indique pas le réel pour ${horsReel.join(", ")}.`] : []),
+      ...(normaliserQualiteBailleur(personne.qualite) === "Indivision (personnes physiques)" ? ["Indivision : ce résultat est celui de l’indivision ; chaque indivisaire déclare sa part, avec son comptable."] : []),
       ...(calcul ?? []).flatMap(x => x.alertes.map(a => x.donnees.annee === annee ? a : `${x.donnees.annee} : ${a}`)),
     ])],
     aVerifier: (calcul ?? []).flatMap(x => [...x.donnees.aClasser, ...x.donnees.aRepartir]),

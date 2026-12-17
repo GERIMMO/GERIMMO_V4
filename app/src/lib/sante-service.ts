@@ -24,6 +24,7 @@ import type { RegimeTva } from "@/lib/tarifs";
 
 import { MISSIONS, TACHES_SUIVIES, estMission, type Equipe } from "./missions";
 import { MARQUE } from "./marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type Etat = "ok" | "attention" | "manque";
 
@@ -141,7 +142,7 @@ function valeurBilan(cle: string, valeur: unknown): string | null {
     : typeof valeur === "string" && /^\d+$/.test(valeur) ? Number(valeur) : null;
   if (nombre === null || !Number.isSafeInteger(nombre) || nombre < 0) return null;
   return cle === "budgetMensuelCents"
-    ? `${(nombre / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} par mois`
+    ? `${nombreAffiche(nombre / 100, { style: "currency", currency: "EUR" })} par mois`
     : String(nombre);
 }
 
@@ -178,7 +179,7 @@ export function etatConfiguration(env: Env, regimeTva: RegimeTva | null = REGIME
   });
   verifications.push({
     cle: "STRIPE_WEBHOOK_SECRET",
-    usage: "Réception des événements d'abonnement (statuts, échecs de prélèvement)",
+    usage: "Réception des événements d’abonnement (statuts, échecs de prélèvement)",
     etat: valeur(env, "STRIPE_WEBHOOK_SECRET") ? "ok" : "manque",
     detail: null,
   });
@@ -202,25 +203,25 @@ export function etatConfiguration(env: Env, regimeTva: RegimeTva | null = REGIME
   // souscription de la nouvelle grille ne s'ouvre — les taxes ne s'inventent pas.
   verifications.push({
     cle: "REGIME_TVA",
-    usage: "Régime de TVA de l'éditeur : taxes affichées et facturées",
+    usage: "Régime de TVA de l’éditeur : taxes affichées et facturées",
     etat: regimeTva ? "ok" : "manque",
     detail: regimeTva
       ? regimeTva.nature === "franchise"
         ? "franchise en base (art. 293 B)"
         : `assujetti, TVA ${regimeTva.tauxPourcent} %`
-      : "souscription en ligne fermée tant qu'il manque",
+      : "souscription en ligne fermée tant qu’il manque",
     ...(regimeTva
       ? {}
       : {
           commande:
-            "À fournir par le porteur, avec les faits de l'éditeur : franchise en base de TVA (article 293 B) ou assujettissement, avec son taux. Ce n'est pas une variable Vercel.",
+            "À fournir par le porteur, avec les faits de l’éditeur : franchise en base de TVA (article 293 B) ou assujettissement, avec son taux. Ce n’est pas une variable Vercel.",
         }),
   });
 
   // ── E-mails : quittances, avis, relances, rappels.
   verifications.push({
     cle: "RESEND_API_KEY",
-    usage: "Envoi des e-mails du service (quittances, avis d'échéance, relances, rappels)",
+    usage: "Envoi des e-mails du service (quittances, avis d’échéance, relances, rappels)",
     etat: valeur(env, "RESEND_API_KEY") ? "ok" : "manque",
     detail: null,
   });
@@ -228,7 +229,7 @@ export function etatConfiguration(env: Env, regimeTva: RegimeTva | null = REGIME
   const domaine = domaineDeLAdresse(expediteur || "no-reply@gerimmo.app");
   verifications.push({
     cle: "RESEND_EXPEDITEUR",
-    usage: "Adresse d'expédition",
+    usage: "Adresse d’expédition",
     etat: !expediteur
       ? "attention"
       : domaine === "resend.dev"
@@ -238,7 +239,7 @@ export function etatConfiguration(env: Env, regimeTva: RegimeTva | null = REGIME
     detail: !expediteur
       ? "repli sur no-reply@gerimmo.app — le domaine doit être vérifié chez Resend"
       : domaine === "resend.dev"
-        ? "adresse de test : elle ne livre qu'au titulaire du compte Resend"
+        ? "adresse de test : elle ne livre qu’au titulaire du compte Resend"
         : `domaine ${domaine} — à vérifier chez Resend (SPF, DKIM)`,
   });
 
@@ -324,7 +325,7 @@ export function etatConfiguration(env: Env, regimeTva: RegimeTva | null = REGIME
         : "sans https : les liens partiront en clair";
   } else if (repli) {
     etatSite = "attention";
-    detailSite = `repli sur l'adresse Vercel ${repli} — posez l'adresse définitive`;
+    detailSite = `repli sur l’adresse Vercel ${repli} — posez l’adresse définitive`;
   } else {
     etatSite = "manque";
     detailSite = "aucune adresse : les e-mails partiront sans lien";
@@ -368,12 +369,12 @@ export type Tache = {
 
 const ROLES: Record<keyof typeof TACHES_SUIVIES, [role: string, horaire: string]> = {
   orchestrateur: ["Actualise la prochaine étape des locations, incidents, signatures et comptes rendus", "Chaque matin"],
-  signatures: ["Reprend chaque document qui n'a pas été classé du premier coup", "Chaque nuit"],
+  signatures: ["Reprend chaque document qui n’a pas été classé du premier coup", "Chaque nuit"],
   abonnements: ["Suit les paiements refusés et ajuste la facturation au nombre de biens gérés", "Chaque nuit"],
   rappels: ["Prévient les locataires et les artisans avant une intervention", "Chaque matin"],
   quittances: ["Envoie les quittances lorsque le loyer est entièrement réglé", "Chaque matin"],
-  appels: ["Envoie l'avis du prochain loyer aux organisations qui le souhaitent", "Chaque matin"],
-  relances: ["Envoie les relances prévues lorsqu'un loyer reste impayé", "Chaque matin"],
+  appels: ["Envoie l’avis du prochain loyer aux organisations qui le souhaitent", "Chaque matin"],
+  relances: ["Envoie les relances prévues lorsqu’un loyer reste impayé", "Chaque matin"],
   veille: ["Collecte les actualités officielles et prépare leur étude", "Chaque matin"],
   marketing: ["Prépare et diffuse les contenus autorisés", "Chaque matin"],
   territoire: ["Actualise le marché et prépare la prochaine priorité territoriale", "Chaque matin"],

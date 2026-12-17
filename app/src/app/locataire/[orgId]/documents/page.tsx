@@ -24,6 +24,7 @@ import { lireIdentiteContact } from "../identite-contact";
 import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { recommandeElectroniqueConfigure } from "@/lib/recommande-disponible";
 import { servicePayantOuvert } from "@/lib/services-payants-serveur";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const metadata = { title: "Mes documents" };
 
@@ -53,7 +54,7 @@ type LigneEcheancier = {
 };
 
 function statutAssurance(expire: string | null, verifiee: boolean): { texte: string; classe: string } {
-  if (!expire) return { texte: "sans date d'expiration", classe: "text-muted-foreground" };
+  if (!expire) return { texte: "sans date d’expiration", classe: "text-muted-foreground" };
   // Minuit LOCAL des deux côtés (revue 23/08 : la date seule se parse en UTC,
   // le lendemain de l'expiration affichait encore « expire dans 0 j »), mais
   // sur l'horloge de PARIS depuis la revue du 11/09 : le compte partait de
@@ -199,7 +200,7 @@ export default async function PageDocumentsLocataire(
           )}
         </div>
         {lecturePiecesKO ? (
-          <LectureImpossible quoi="l'état de votre assurance" />
+          <LectureImpossible quoi="l’état de votre assurance" />
         ) : assurance ? (
           <p className="text-sm text-muted-foreground">
             {assurance.titre || "Attestation déposée"} —{" "}
@@ -232,7 +233,7 @@ export default async function PageDocumentsLocataire(
           <LectureImpossible quoi="les pièces conservées pour vous" />
         ) : total === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Aucune pièce pour l&apos;instant — votre bail signé, le règlement de
+            Aucune pièce pour l’instant — votre bail signé, le règlement de
             copropriété, vos quittances et vos attestations apparaîtront ici.
           </p>
         ) : (
@@ -291,7 +292,7 @@ export default async function PageDocumentsLocataire(
             <ul className="divide-y divide-border">{rectifications.data.map((r: { id: string; periode: string; montant_precedent: number; etait_quittance: boolean; retire: boolean; rectifie_le: string }) =>
               <li key={r.id} className="py-2 text-sm">
                 <b>{r.etait_quittance ? "Quittance" : "Reçu de paiement"} — {moisLong(r.periode)}</b>
-                <p>Ancien montant de {Number(r.montant_precedent).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}. Document {r.retire ? "retiré" : "remplacé"} le {new Date(r.rectifie_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.</p>
+                <p>Ancien montant de {nombreAffiche(Number(r.montant_precedent), { style: "currency", currency: "EUR" })}. Document {r.retire ? "retiré" : "remplacé"} le {new Date(r.rectifie_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.</p>
               </li>)}</ul>
           </section>}
       </div></> },

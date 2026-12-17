@@ -1,6 +1,8 @@
 "use client";
 
 import { phraseNoteRetiree } from "@/lib/evaluation-retiree";
+// L'heure à la française de l'espace artisan (« 9 h », « 14 h 30 ») : le locataire lisait « 09 h » (audit visuel du 15/12).
+import { heure } from "@/app/artisan/libelles";
 import { useEffect, useId, useRef, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
@@ -83,16 +85,6 @@ function jourLong(iso: string): string {
   });
 }
 
-function heure(iso: string): string {
-  return new Date(iso)
-    .toLocaleTimeString("fr-FR", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Paris",
-    })
-    .replace(":", " h ")
-    .replace(/ 00$/, "");
-}
 
 function plage(debut: string, fin: string): string {
   return `${jourLong(debut)}, ${heure(debut)} – ${heure(fin)}`;
@@ -137,7 +129,7 @@ function enMots(s: SuiviIntervention, peutAgir: boolean, rappelPromis: boolean, 
     return {
       titre: `Votre ${qui} va vous appeler`,
       detail:
-        "Plusieurs créneaux n'ont pas convenu de part et d'autre : le rendez-vous se fixe désormais avec lui, par téléphone.",
+        "Plusieurs créneaux n’ont pas convenu de part et d’autre : le rendez-vous se fixe désormais avec lui, par téléphone.",
     };
   }
   switch (s.etape) {
@@ -153,21 +145,21 @@ function enMots(s: SuiviIntervention, peutAgir: boolean, rappelPromis: boolean, 
       return {
         titre: `${s.nb_devis_recus} devis reçu${s.nb_devis_recus > 1 ? "s" : ""}`,
         detail:
-          `Votre ${qui} les compare et choisit l'artisan. Vous n'avez rien à valider.`,
+          `Votre ${qui} les compare et choisit l’artisan. Vous n’avez rien à valider.`,
       };
     case "reaffectation":
       return {
         titre: "L'artisan retenu s'est désisté",
         detail:
-          `Votre demande reste ouverte : votre ${qui} en cherche un autre. Vous n'avez rien à faire.`,
+          `Votre demande reste ouverte : votre ${qui} en cherche un autre. Vous n’avez rien à faire.`,
       };
     // L'AGENCE a retiré la mission (motif obligatoire). Le dire comme un
     // désistement d'artisan imputerait à un tiers un retard qu'elle a décidé.
     case "reaffectation_agence":
       return {
-        titre: `Votre ${qui} a changé d'artisan`,
+        titre: `Votre ${qui} a changé d’artisan`,
         detail:
-          "La mission confiée a été retirée et une autre entreprise va être cherchée. Votre demande reste ouverte ; vous n'avez rien à faire.",
+          "La mission confiée a été retirée et une autre entreprise va être cherchée. Votre demande reste ouverte ; vous n’avez rien à faire.",
       };
     case "artisan_retenu":
       return {
@@ -208,7 +200,7 @@ function enMots(s: SuiviIntervention, peutAgir: boolean, rappelPromis: boolean, 
     case "ma_proposition":
       return {
         titre: `Vos ${s.mes_creneaux_en_attente} disponibilités sont transmises`,
-        detail: `${artisan} doit confirmer l'une d'elles. Vous n'avez rien à faire d'ici là.`,
+        detail: `${artisan} doit confirmer l’une d’elles. Vous n’avez rien à faire d’ici là.`,
       };
     case "planifiee":
       // La promesse de rappel est revenue le 18/09 : elle avait été retirée le
@@ -219,12 +211,12 @@ function enMots(s: SuiviIntervention, peutAgir: boolean, rappelPromis: boolean, 
       // fermé, on dit de noter la date — une promesse non tenue fait manquer le rendez-vous.
       return {
         titre: s.rdv_debut && s.rdv_fin ? `Rendez-vous ${plage(s.rdv_debut, s.rdv_fin)}` : "Rendez-vous fixé",
-        detail: `${artisan} intervient chez vous. Prévoyez d'être présent, ou de faire ouvrir. ${phraseRappel(rappelPromis)}`,
+        detail: `${artisan} intervient chez vous. Prévoyez d’être présent, ou de faire ouvrir. ${phraseRappel(rappelPromis)}`,
       };
     case "en_cours":
       return {
         titre: "Intervention en cours",
-        detail: `${artisan} a démarré. Son compte rendu s'affichera ici dès qu'il l'aura déposé.`,
+        detail: `${artisan} a démarré. Son compte rendu s’affichera ici dès qu’il l’aura déposé.`,
       };
     case "terminee":
       return {
@@ -232,8 +224,8 @@ function enMots(s: SuiviIntervention, peutAgir: boolean, rappelPromis: boolean, 
           ? `Intervention réalisée le ${jourLong(s.terminee_le)}`
           : "Intervention réalisée",
         detail: s.nouvelle_intervention_necessaire
-          ? `L'artisan signale qu'un second passage sera nécessaire — votre ${qui} s'en occupe.`
-          : "Voici ce que l'artisan a fait.",
+          ? `L’artisan signale qu’un second passage sera nécessaire — votre ${qui} s’en occupe.`
+          : "Voici ce que l’artisan a fait.",
       };
     default:
       return { titre: "Votre demande avance", detail: "" };
@@ -378,7 +370,7 @@ function ChoixDuCreneau({
 
       {arbitrage ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          Plusieurs créneaux n&apos;ont pas convenu&nbsp;: c&apos;est maintenant votre{" "}
+          Plusieurs créneaux n’ont pas convenu&nbsp;: c’est maintenant votre{" "}
           {interlocuteur} qui fixe le rendez-vous avec vous, par téléphone.
         </p>
       ) : !contre ? (
@@ -396,7 +388,7 @@ function ChoixDuCreneau({
           <fieldset className="border-0 p-0">
             <legend className="text-sm font-medium">Vos disponibilités</legend>
             <p className="mb-2 text-xs text-muted-foreground">
-              Donnez-en {CRENEAUX_MINIMUM} : l&apos;artisan en retiendra une. Sans cela,
+              Donnez-en {CRENEAUX_MINIMUM} : l’artisan en retiendra une. Sans cela,
               le rendez-vous ne peut pas avancer.
             </p>
             <div className="space-y-3">
@@ -531,7 +523,7 @@ function TravailFait({
         <form data-saisie-confirmee onSubmit={action}>
           <fieldset disabled={enCours} className="border-0 p-0">
             <legend className="text-sm font-medium">
-              Votre avis sur l&apos;intervention
+              Votre avis sur l’intervention
             </legend>
             {/* RM-11.1 : il note ce qu'il a vu sur place. Ni le prix, ni la
                 technique — on ne lui fait pas juger ce qu'il n'a ni payé ni
@@ -562,7 +554,7 @@ function TravailFait({
               ))}
             </div>
             <Label htmlFor={`${idNote}-c`} className="mt-2.5 mb-1 text-xs">
-              Un mot sur l&apos;intervention (facultatif)
+              Un mot sur l’intervention (facultatif)
             </Label>
             <textarea
               id={`${idNote}-c`}

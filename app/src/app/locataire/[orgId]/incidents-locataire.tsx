@@ -51,8 +51,8 @@ export type IncidentLocataire = {
 // « Qui prend en charge », dans les mots du locataire (maquette). Lot 47 : « votre gestionnaire » seulement dans un
 // espace d'agence ; chez un propriétaire, « votre bailleur ».
 function priseEnCharge(i: IncidentLocataire, qui: InterlocuteurLocataire): string | null {
-  if (!i.imputation) return i.etat === "clos" ? null : `Votre ${qui} l'examine`;
-  if (i.imputation === "proprietaire") return "Le propriétaire — vous n'avancez rien";
+  if (!i.imputation) return i.etat === "clos" ? null : `Votre ${qui} l’examine`;
+  if (i.imputation === "proprietaire") return "Le propriétaire — vous n’avancez rien";
   return "Vous — réparation à votre charge";
 }
 
@@ -228,7 +228,7 @@ function CarteIncident({
       {charge &&
         (priseEnChargeAnnoncee ? (
           <p className="text-[13px] text-muted-foreground">
-            Vous n&apos;avancez rien.
+            Vous n’avancez rien.
             {incident.imputation_justification
               ? ` Motif : ${incident.imputation_justification}`
               : ""}
@@ -321,7 +321,7 @@ function CarteIncident({
           action={actionPersiste}
           nomChamp="motif"
           libelle="Précisions sur le problème"
-          placeholder="Qu'est-ce qui ne va toujours pas ?"
+          placeholder="Qu’est-ce qui ne va toujours pas ?"
           bouton="Rouvrir"
           valeurInitiale={etatPersiste.valeurs?.motif}
         />

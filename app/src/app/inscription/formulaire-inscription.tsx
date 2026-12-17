@@ -101,7 +101,7 @@ export function FormulaireInscription({
               <div className="flex items-center gap-1">
                 <Label htmlFor="code-parrainage">Code de parrainage (facultatif)</Label>
                 <InfoContextuelle libelle="À propos du code de parrainage">
-                  Le code identifie votre parrain. Il ne change rien à la gratuité du lancement : aucune carte n&apos;est demandée.
+                  Le code identifie votre parrain. Il ne change rien à la gratuité du lancement : aucune carte n’est demandée.
                 </InfoContextuelle>
               </div>
               <Input id="code-parrainage" name="code_parrainage" autoComplete="off" autoCapitalize="characters" placeholder="Ex. : ABCD1234" maxLength={12} className="min-h-11" defaultValue={etat.valeurs?.code_parrainage ?? codeParrain ?? ""} />
@@ -109,7 +109,7 @@ export function FormulaireInscription({
           </details>
           <p className="text-sm text-muted-foreground">
             Confirmez votre e-mail, puis choisissez votre mot de passe et acceptez les{" "}
-            <Link href="/conditions" target="_blank" rel="noopener" className="lien-texte">conditions générales d&apos;utilisation et de vente</Link>.
+            <Link href="/conditions" target="_blank" rel="noopener" className="lien-texte">conditions générales d’utilisation et de vente</Link>.
           </p>
           {etat.erreur && <AlerteFormulaire signal={etat}>{etat.erreur}</AlerteFormulaire>}
           {/* Information RGPD au moment de la collecte (art. 13) : une phrase
@@ -130,7 +130,7 @@ export function FormulaireInscription({
               href="/connexion"
               className="inline-flex min-h-11 items-center text-muted-foreground underline-offset-4 hover:underline"
             >
-              J&apos;ai déjà un compte
+              J’ai déjà un compte
             </Link>
           </p>
         </form>

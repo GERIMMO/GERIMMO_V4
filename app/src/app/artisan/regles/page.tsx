@@ -59,7 +59,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
       ) : lignes.length === 0 ? (
         // Audit visuel du 15/12/2026 (lot B) : le bouton de la liste vide doublait le retour « Ma fiche entreprise » du haut.
         <Vide>
-          Aucune nouvelle règle pour les artisans pour l&apos;instant. Ce qui vous
+          Aucune nouvelle règle pour les artisans pour l’instant. Ce qui vous
           concerne apparaîtra ici, relu avant publication.
         </Vide>
       ) : (
@@ -78,7 +78,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
               <p className={`mt-3 ${CLASSE_AIDE}`}>
                 {i.application_le
                   ? `Application annoncée : ${dateSimple(i.application_le)}.`
-                  : "Date d'application à vérifier dans la source selon votre situation."}
+                  : "Date d’application à vérifier dans la source selon votre situation."}
               </p>
               {source && (
                 <a
@@ -92,7 +92,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
               )}
               <p className={`mt-2 ${CLASSE_AIDE}`}>
                 Information relue le {dateSimple(i.valide_le)}. Vérifiez les conditions et
-                les règles locales dans la source avant d&apos;agir.
+                les règles locales dans la source avant d’agir.
               </p>
             </Carte>
           );
@@ -125,7 +125,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
       {/* Une mise en garde, pas une règle : elle n'a plus le poids d'une carte. */}
       <p className={CLASSE_AIDE}>
         Cette sélection aide à repérer les changements. Elle ne remplace pas
-        l&apos;examen de votre situation par un professionnel compétent.
+        l’examen de votre situation par un professionnel compétent.
       </p>
     </div>
   );

@@ -53,7 +53,7 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await expect(page.getByText("Photo envoyée.", { exact: true })).toBeVisible({ timeout: 20_000 });
     await page.getByRole("link", { name: "Continuer — le bilan", exact: true }).click();
     await page.getByLabel("Ce que vous avez fait", { exact: true }).fill(bilan);
-    await page.getByRole("button", { name: "Terminer l'intervention", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer l’intervention", exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === `/artisan/missions/${mission}` && url.searchParams.get("termine") === "1");
 
     // ── Première facture : déposée, à contrôler.

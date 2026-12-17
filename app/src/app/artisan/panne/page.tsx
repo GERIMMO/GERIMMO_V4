@@ -58,7 +58,7 @@ export default async function PagePanneArtisan(props: PageProps<"/artisan/panne"
       <div className="space-y-5">
         <EnteteSousPage rubrique="aide" titre={fiche ? TITRE_FICHE_RELUE : TITRE_LECTURE_RETABLIE} />
         <Succes>
-          {fiche ? <>La lecture de votre fiche a réussi à l&apos;instant. Rien n&apos;est perdu.</> : "La lecture fonctionne de nouveau."}
+          {fiche ? <>La lecture de votre fiche a réussi à l’instant. Rien n’est perdu.</> : "La lecture fonctionne de nouveau."}
         </Succes>
         <Link href="/artisan" className={`${CLASSE_BOUTON_PRINCIPAL} sm:w-fit`}>
           Revenir à mon espace
@@ -70,7 +70,7 @@ export default async function PagePanneArtisan(props: PageProps<"/artisan/panne"
     <div className="space-y-5">
       <EnteteSousPage rubrique="aide" titre="Lecture momentanément impossible" />
       <Erreur>
-        Votre fiche n&apos;a pas pu être lue à l&apos;instant. Rien n&apos;est perdu — ni
+        Votre fiche n’a pas pu être lue à l’instant. Rien n’est perdu — ni
         vos attestations, ni vos missions.
       </Erreur>
       {/* 25/09 (A17) : « signalez-le » mène à l'aide, au lieu de le laisser

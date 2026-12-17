@@ -55,7 +55,7 @@ export async function reglerVenteSansMediateur(_: Etat, form: FormData): Promise
   revalidatePath("/agence/[orgId]/abonnement", "page");
   revalidatePath("/espace/[orgId]/abonnement", "page");
   return { succes: choix === "decider"
-    ? "Décision enregistrée : la première souscription d’un particulier n’attend plus la saisie d’un médiateur de la consommation. Elle reste fermée tant que l’identité du vendeur est incomplète. Les pages légales, l’écran d’abonnement et les courriels continuent de dire qu’aucun médiateur n’est désigné. Cette décision est datée et inscrite à l’historique des changements ; elle se retire à tout moment."
+    ? "Décision enregistrée : la première souscription d’un particulier n’attend plus la saisie d’un médiateur de la consommation. Elle reste fermée tant que l’identité du vendeur est incomplète. Les pages légales, l’écran d’abonnement et les e-mails continuent de dire qu’aucun médiateur n’est désigné. Cette décision est datée et inscrite à l’historique des changements ; elle se retire à tout moment."
     : "Décision retirée : la première souscription d’un particulier attend de nouveau la saisie du médiateur de la consommation. Ce retrait est inscrit à l’historique des changements." };
 }
 

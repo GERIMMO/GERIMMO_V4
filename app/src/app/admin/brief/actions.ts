@@ -37,7 +37,7 @@ export async function analyserBriefIA(): Promise<EtatBriefIA> {
   ]);
   const lectures = [bugsN1, bugs, idees, devis, propositions, organisations, alertesCritiques, alertes];
   if (lectures.some((resultat) => resultat.error || resultat.count === null)) {
-    return { erreur: "Certaines données de pilotage sont indisponibles. L'analyse IA est reportée pour éviter une recommandation trompeuse." };
+    return { erreur: "Certaines données de pilotage sont indisponibles. L’analyse IA est reportée pour éviter une recommandation trompeuse." };
   }
 
   // Aucun titre, description, adresse, courriel, contenu de document ou
@@ -68,18 +68,18 @@ export async function analyserBriefIA(): Promise<EtatBriefIA> {
         model: process.env.OPENAI_BRIEF_MODEL?.trim() || "gpt-5.6-luna",
         store: false,
         max_output_tokens: 650,
-        instructions: `Tu aides le fondateur de ${MARQUE.nom} à choisir UNE prochaine action. Les données sont des compteurs agrégés ; ne prétends connaître ni la cause d'un bug, ni le revenu, ni les concurrents, ni l'état de production. Donne priorité aux alertes critiques et aux bugs critiques avant la croissance. Une alerte critique n'est pas un bug logiciel : distingue ces deux files. Énonce clairement les données manquantes et propose une vérification humaine. Tu ne peux déclencher aucune action, modifier aucun dossier ou décider d'une dépense. Réponds en français, de manière concise.`,
+        instructions: `Tu aides le fondateur de ${MARQUE.nom} à choisir UNE prochaine action. Les données sont des compteurs agrégés ; ne prétends connaître ni la cause d’un bug, ni le revenu, ni les concurrents, ni l’état de production. Donne priorité aux alertes critiques et aux bugs critiques avant la croissance. Une alerte critique n’est pas un bug logiciel : distingue ces deux files. Énonce clairement les données manquantes et propose une vérification humaine. Tu ne peux déclencher aucune action, modifier aucun dossier ou décider d’une dépense. Réponds en français, de manière concise.`,
         input: JSON.stringify(donnees),
         text: { format: FORMAT_BRIEF_IA },
       }),
       signal: AbortSignal.timeout(30_000),
     });
-    if (!reponse.ok) return { erreur: reponse.status === 401 ? "La connexion au service d’intelligence artificielle doit être rétablie." : "L'analyse IA est momentanément indisponible. Réessayez plus tard." };
+    if (!reponse.ok) return { erreur: reponse.status === 401 ? "La connexion au service d’intelligence artificielle doit être rétablie." : "L’analyse IA est momentanément indisponible. Réessayez plus tard." };
     const analyse = extraireAnalyseBrief(await reponse.json());
-    if (!analyse) return { erreur: "La réponse de l'IA n'a pas le format attendu. Aucun résultat n'a été retenu." };
+    if (!analyse) return { erreur: "La réponse de l’IA n’a pas le format attendu. Aucun résultat n’a été retenu." };
     return { analyse, genereLe: new Date().toISOString() };
   } catch {
-    return { erreur: "L'analyse IA n'a pas abouti. Les données du brief restent accessibles sans elle." };
+    return { erreur: "L’analyse IA n’a pas abouti. Les données du brief restent accessibles sans elle." };
   }
 }
 

@@ -11,7 +11,7 @@ export async function reglerBudgetSignatures(_:EtatBudgetSignature,form:FormData
  if(!Number.isSafeInteger(credits*2)||credits<0||credits>1_000_000||!Number.isSafeInteger(revision)||revision<1) return {erreur:"Choisissez un plafond en crédits entiers ou demi-crédits."};
  const db=await createClient();
  const {data:user}=await db.auth.getUser();
- if(!user.user)return {erreur:"Connectez-vous à votre compte superadmin."};
+ if(!user.user)return {erreur:"Connectez-vous à votre compte de supervision."};
  const {error}=await db.rpc("regler_budget_signature",{p_plafond:credits*2,p_revision:revision});
  if(error)return {erreur:sansJargon(error.message)};
  revalidatePath("/admin/sante");

@@ -172,7 +172,7 @@ describe("conditions générales d'utilisation et de vente (29/09)", () => {
 
   it("portent leur vrai nom, partout où on les nomme", () => {
     expect(cgu).toContain('titre="Conditions générales d\'utilisation et de vente"');
-    expect(lire("app/inscription/formulaire-inscription.tsx")).toContain("conditions générales d&apos;utilisation et de vente");
+    expect(lire("app/inscription/formulaire-inscription.tsx")).toContain("conditions générales d’utilisation et de vente");
     // 24/10 (plan de conformité, R60) : ces deux formulaires prennent le libellé unique de lib/conditions-acceptation.ts.
     expect(CASE_CONDITIONS_CLIENTS.lien).toBe("conditions générales d’utilisation et de vente");
     expect(lire("app/artisan/inscription/formulaire-compte.tsx")).toContain('caseConditions("artisan")');

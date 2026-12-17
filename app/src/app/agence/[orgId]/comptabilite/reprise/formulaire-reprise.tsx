@@ -75,7 +75,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
             />
             <p className="text-sm text-muted-foreground">
               Ce que vous recevez réellement. Le détail du fichier devra le
-              justifier à l&apos;euro près.
+              justifier à l’euro près.
             </p>
           </div>
         </div>
@@ -100,7 +100,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
             seulement dans les notes du bas de page (24/09). */}
         <p className="text-sm">
           <b>La bascule est définitive</b> : après elle, on corrige par écritures
-          rectificatives, pas par une seconde reprise — c&apos;est ce qu&apos;exige
+          rectificatives, pas par une seconde reprise — c’est ce qu’exige
           une comptabilité, et ce qui vous protège.
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -131,14 +131,14 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
 
       {(etat.inconnues?.length ?? 0) > 0 && (
         <p className="text-sm text-muted-foreground">
-          Colonnes ignorées, faute d&apos;équivalent : {etat.inconnues!.join(", ")}.
+          Colonnes ignorées, faute d’équivalent : {etat.inconnues!.join(", ")}.
         </p>
       )}
 
       {etat.basculee && resultats.length > 0 && (
         <p role="status" className="rounded-lg bg-[var(--success-soft)] p-3 text-sm text-[var(--success-soft-foreground)]">
-          Balance d&apos;ouverture enregistrée. Les dépôts détenus rejoignent les
-          dépôts de garantie de chaque bail, les avances s&apos;imputeront sur le
+          Balance d’ouverture enregistrée. Les dépôts détenus rejoignent les
+          dépôts de garantie de chaque bail, les avances s’imputeront sur le
           prochain appel, et les fonds mandants sont au compte mandant.
         </p>
       )}
@@ -171,7 +171,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
                 justifie {eur(tresorerieDetail)}.
                 {ecart === 0
                   ? " Le compte tombe juste."
-                  : " La bascule reste fermée tant que l'écart n'est pas nul."}
+                  : " La bascule reste fermée tant que l’écart n’est pas nul."}
               </p>
             </div>
           )}

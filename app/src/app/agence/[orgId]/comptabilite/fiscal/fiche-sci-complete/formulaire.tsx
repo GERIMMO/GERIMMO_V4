@@ -3,9 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { chiffreComptable } from "@/lib/comptabilite-generale";
 import { calculer2072C, FONCIER_2072_C, lire2072C, REGIMES_ASSOCIE_2072_C, RE_2072_C, type BienPrerempli2072C } from "@/lib/fiscal-2072/complete";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 const classe = "min-h-11 w-full rounded-lg border border-input bg-background px-3";
-const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const euro = { format: (n: number) => nombreAffiche(n, { style: "currency", currency: "EUR" }) };
 
 function Montants({ lignes, prefixe, valeurs }: {
   lignes: ReadonlyArray<readonly [string, string]>; prefixe: string; valeurs?: Record<string, number>;

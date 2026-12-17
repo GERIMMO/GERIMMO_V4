@@ -98,9 +98,9 @@ export async function PaneArtisan({
       <div className="vide-guide">
         <p className="titre">Fiche non consultable</p>
         <p className="explication">
-          Vous ne pouvez plus consulter ce profil : l&apos;artisan s&apos;est
+          Vous ne pouvez plus consulter ce profil : l’artisan s’est
           remis en privé, ou son profil a été retiré par {MARQUE.nom}. Votre
-          historique d&apos;interventions, lui, reste dans vos incidents.
+          historique d’interventions, lui, reste dans vos incidents.
         </p>
       </div>
     );
@@ -131,8 +131,8 @@ export async function PaneArtisan({
 
   const lecturesManquees = [
     erreurMetiers && "ses métiers",
-    erreurZones && "sa zone d'intervention",
-    erreurMissions && "son historique d'interventions",
+    erreurZones && "sa zone d’intervention",
+    erreurMissions && "son historique d’interventions",
     erreurIncidents && "les incidents de son historique",
   ].filter((q): q is string => Boolean(q));
 
@@ -242,7 +242,7 @@ export async function PaneArtisan({
               <CardDescription>
                 {missions.length === 0
                   ? "Aucune mission ne lui a encore été confiée."
-                  : `${missions.length} mission${missions.length > 1 ? "s" : ""} — les plus récentes d'abord.`}
+                  : `${missions.length} mission${missions.length > 1 ? "s" : ""} — les plus récentes d’abord.`}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -310,7 +310,7 @@ export async function PaneArtisan({
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                La visibilité appartient à l&apos;artisan seul : il choisit de
+                La visibilité appartient à l’artisan seul : il choisit de
                 rester privé ou de se rendre visible aux autres agences. De même,
                 ses attestations sont à lui — vous ne les collectez pas et ne les
                 consultez pas.
@@ -319,7 +319,7 @@ export async function PaneArtisan({
               {lectureSeule || !estResponsable ? (
                 <p className="text-sm text-muted-foreground">
                   Désactivation et liste noire sont réservées au responsable de
-                  l&apos;agence.
+                  l’agence.
                 </p>
               ) : enBlacklist ? (
                 <div className="space-y-3">
@@ -330,7 +330,7 @@ export async function PaneArtisan({
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {relation!.blacklist_motif
                         ? `« ${relation!.blacklist_motif} »`
-                        : "Motif purgé — la mesure n'est plus opposable."}
+                        : "Motif purgé — la mesure n’est plus opposable."}
                     </p>
                   </div>
                   <BoutonLeverBlacklist orgId={orgId} artisanId={artisanId} />
@@ -340,7 +340,7 @@ export async function PaneArtisan({
                   <div className="space-y-1.5">
                     <p className="libelle-champ">Désactiver — geste neutre</p>
                     <p className="text-xs text-muted-foreground">
-                      Il sort de vos listes sans qu&apos;aucun motif soit consigné :
+                      Il sort de vos listes sans qu’aucun motif soit consigné :
                       vous ne travaillez plus ensemble, rien de plus.
                     </p>
                     <BoutonStatutLocal
@@ -367,12 +367,12 @@ export async function PaneArtisan({
               <CardContent className="text-sm text-muted-foreground">
                 <p>
                   {profil.statut_plateforme === "en_attente"
-                    ? `${MARQUE.nom} n'a pas encore validé ce profil : il ne vous sera pas proposé à l'affectation tant que la validation n'est pas faite.`
+                    ? `${MARQUE.nom} n’a pas encore validé ce profil : il ne vous sera pas proposé à l’affectation tant que la validation n’est pas faite.`
                     : `Profil refusé par ${MARQUE.nom}. Il ne vous sera pas proposé.`}
                 </p>
                 <p className="mt-1">
                   Cette décision est celle de la plateforme, pas la vôtre — à ne
-                  pas confondre avec le choix d&apos;un devis, qui, lui, vous
+                  pas confondre avec le choix d’un devis, qui, lui, vous
                   appartient.
                 </p>
               </CardContent>

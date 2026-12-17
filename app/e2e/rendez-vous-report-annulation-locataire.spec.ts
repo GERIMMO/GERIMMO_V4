@@ -129,10 +129,10 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     }
     await tientDansLEcran(l, carte.getByLabel("Date 3", { exact: true }));
     await l.screenshot({ path: info.outputPath("locataire-report-formulaire.png"), fullPage: true });
-    await carte.getByRole("button", { name: "Envoyer à l'artisan", exact: true }).click();
+    await carte.getByRole("button", { name: "Envoyer à l’artisan", exact: true }).click();
     await expect(async () => expect(await demandes()).toEqual([{ type: "report", statut: "en_attente", motif_code: "travail", reponse_motif: null, vue: false }])).toPass({ timeout: 30_000 });
     await expect(carte).toContainText("Report demandé", { timeout: 30_000 });
-    await expect(carte).toContainText("Votre rendez-vous actuel reste valable tant que l'artisan n'a pas répondu");
+    await expect(carte).toContainText("Votre rendez-vous actuel reste valable tant que l’artisan n’a pas répondu");
     await expect(carte.getByRole("button", { name: "Retirer ma demande", exact: true })).toBeVisible();
     // Tant que l'artisan n'a pas répondu, ni nouveau report ni annulation ne se proposent par-dessus.
     await expect(plusLa).toHaveCount(0);
@@ -156,7 +156,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
 
     // Le locataire lit le nouveau rendez-vous.
     await l.reload();
-    await expect(carte).toContainText("L'artisan a accepté : nouveau rendez-vous le", { timeout: 30_000 });
+    await expect(carte).toContainText("L’artisan a accepté : nouveau rendez-vous le", { timeout: 30_000 });
     await expect(carte).toContainText("Votre ancien rendez-vous est annulé.");
     await l.screenshot({ path: info.outputPath("locataire-report-accepte.png"), fullPage: true });
 
@@ -168,7 +168,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
       await carte.getByLabel(`Date ${i + 1}`, { exact: true }).fill(jour);
       await carte.getByLabel(`Moment ${i + 1}`, { exact: true }).selectOption("matin");
     }
-    await carte.getByRole("button", { name: "Envoyer à l'artisan", exact: true }).click();
+    await carte.getByRole("button", { name: "Envoyer à l’artisan", exact: true }).click();
     await expect(async () => expect((await demandes()).map((d) => d.statut)).toEqual(["acceptee", "en_attente"])).toPass({ timeout: 30_000 });
 
     await page.goto(`/artisan/missions/${mission}`);
@@ -201,7 +201,7 @@ test("locataire : report demandé puis accepté, report refusé, puis annulation
     await expect(demanderReport).toHaveCount(0);
     await expect(carte).toContainText("Ce rendez-vous a déjà fait l'objet de 2 demandes de report : pour le changer encore, appelez votre bailleur.");
     await annulerChoix.click();
-    await expect(carte).toContainText("L'annulation prend effet tout de suite");
+    await expect(carte).toContainText("L’annulation prend effet tout de suite");
     await carte.getByLabel("Motif", { exact: true }).selectOption("sante");
     const envoyerAnnulation = carte.getByRole("button", { name: "Annuler le rendez-vous", exact: true });
     // Confirmation à deux temps : l'envoi reste inactif tant que la case n'est pas cochée.

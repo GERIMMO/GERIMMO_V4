@@ -289,7 +289,7 @@ describe("Relance : refusée pendant un plan d'apurement en cours, si elle est d
 // Phase 3, lot 44 (C65) : « suspendues tant qu'il est respecté » annonçait la reprise des relances dès la première tranche
 // manquée ; la base les suspend aussi pour un plan en défaut. Le message dit la même fin que le protocole.
 describe("Plan d'apurement : le message d'activation dit quand la suspension prend fin (lot 44)", () => {
-  it("jusqu'à sa fin : dette soldée, plan devenu caduc ou annulé", async () => {
+  it("jusqu’à sa fin : dette soldée, plan devenu caduc ou annulé", async () => {
     const f = new FormData();
     f.set("date_acceptation", "2026-11-20");
     f.set("accepte", "on");
@@ -454,7 +454,7 @@ describe("Email de quittance : distinguer un envoi refusé d'un envoi déjà par
     banc.erreurMemo = { message: "indisponibilité de la base" };
     const resultat = await envoyerQuittance("org-test", "bail-test", "quittance-test");
     expect(resultat.erreur).toBeUndefined();
-    expect(resultat.succes).toContain("n'a pas pu être mémorisé");
+    expect(resultat.succes).toContain("n’a pas pu être mémorisé");
     expect(banc.email).toHaveBeenCalledOnce();
   });
 
@@ -474,7 +474,7 @@ describe("Email de quittance : distinguer un envoi refusé d'un envoi déjà par
 
     expect(resultat.succes).toContain("Reçu de paiement partiel envoyé à locataire@recette.test");
     expect(resultat.succes).not.toContain("Quittance");
-    if (memoEnEchec) expect(resultat.succes).toContain("n'a pas pu être mémorisé");
+    if (memoEnEchec) expect(resultat.succes).toContain("n’a pas pu être mémorisé");
     expect(banc.email).toHaveBeenCalledOnce();
   });
 

@@ -68,7 +68,7 @@ function messageDeSuite(suite: string | null) {
   };
   return {
     texte: destination.startsWith("/assistance")
-      ? "Connectez-vous pour accéder à l'aide et aux retours ; vous y serez ramené."
+      ? "Connectez-vous pour accéder à l’aide et aux retours ; vous y serez ramené."
       : "Connectez-vous pour ouvrir la page demandée ; vous y serez ramené.",
     ton: "info" as const,
   };
@@ -108,7 +108,7 @@ export function FormulaireConnexion() {
       // tout laissait chercher une faute de frappe qui n'existait pas.
       if (error.code === "email_not_confirmed") {
         setErreur(
-          "Votre adresse e-mail n'est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis reconnectez-vous."
+          "Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis reconnectez-vous."
         );
       } else if (error.name === "AuthRetryableFetchError" || error.status === 0) {
         setErreur("Le service de connexion ne répond pas. Réessayez dans un instant.");

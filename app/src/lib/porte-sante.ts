@@ -66,9 +66,9 @@ export function evaluerPorte(
     }
   }
 
-  if (signaux.erreursEcran24h === null) motifs.push("erreurs d'écran : compteur illisible");
+  if (signaux.erreursEcran24h === null) motifs.push("erreurs d’écran : compteur illisible");
   else if (signaux.erreursEcran24h > seuils.erreursEcranMax24h)
-    motifs.push(`erreurs d'écran : ${signaux.erreursEcran24h} sur 24 h (limite ${seuils.erreursEcranMax24h})`);
+    motifs.push(`erreurs d’écran : ${signaux.erreursEcran24h} sur 24 h (limite ${seuils.erreursEcranMax24h})`);
 
   if (signaux.bugsBloquantsOuverts === null) motifs.push("bugs bloquants : compteur illisible");
   else if (signaux.bugsBloquantsOuverts > seuils.bugsBloquantsMax)

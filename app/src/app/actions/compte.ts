@@ -47,7 +47,7 @@ export async function changerMonMotDePasse(
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const cle = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !cle) {
-    return { erreur: "Le service d'authentification est indisponible. Réessayez dans un instant." };
+    return { erreur: "Le service d’authentification est indisponible. Réessayez dans un instant." };
   }
   const jetable = creerClientIsole(url, cle, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -69,7 +69,7 @@ export async function changerMonMotDePasse(
   const { error } = await supabase.auth.updateUser({ password: nouveau });
   if (error) {
     if (error.code === "same_password") {
-      return { erreur: "Le nouveau mot de passe doit être différent de l'ancien." };
+      return { erreur: "Le nouveau mot de passe doit être différent de l’ancien." };
     }
     if (error.code === "weak_password") {
       return {
@@ -80,7 +80,7 @@ export async function changerMonMotDePasse(
     if (error.code === "reauthentication_needed") {
       return {
         erreur:
-          "Le service demande une confirmation par email pour ce changement. Passez par « Mot de passe oublié » depuis l'écran de connexion.",
+          "Le service demande une confirmation par e-mail pour ce changement. Passez par « Mot de passe oublié » depuis l’écran de connexion.",
       };
     }
     return { erreur: `Changement impossible : ${sansJargon(error.message)}` };
@@ -112,7 +112,7 @@ export async function changerMonMotDePasse(
   if (erreurFermeture) {
     return {
       erreur:
-        "Mot de passe modifié, mais la déconnexion de vos autres appareils n'a pas pu être confirmée. Pour la retenter, utilisez « Se déconnecter » : ce bouton ferme la session sur tous vos appareils, celui-ci compris. Reconnectez-vous ensuite avec votre nouveau mot de passe.",
+        "Mot de passe modifié, mais la déconnexion de vos autres appareils n’a pas pu être confirmée. Pour la retenter, utilisez « Se déconnecter » : ce bouton ferme la session sur tous vos appareils, celui-ci compris. Reconnectez-vous ensuite avec votre nouveau mot de passe.",
     };
   }
 

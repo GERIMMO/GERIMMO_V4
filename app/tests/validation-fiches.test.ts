@@ -60,7 +60,7 @@ describe("date de naissance", () => {
     "répond « pas valide » à la date impossible %s, sans lever d'exception",
     (d) => {
       expect(() => verifierDateNaissance(d, AUJOURDHUI)).not.toThrow();
-      expect(verifierDateNaissance(d, AUJOURDHUI)).toBe("La date de naissance n'est pas valide.");
+      expect(verifierDateNaissance(d, AUJOURDHUI)).toBe("La date de naissance n’est pas valide.");
     }
   );
   it("accepte le 29 février d'une année bissextile", () => {
@@ -75,7 +75,7 @@ describe("année de construction", () => {
     expect(verifierAnneeConstruction(2031, 2026)).toBeNull();
   });
   it("refuse 1500 (cas de l'audit) et 2032", () => {
-    expect(verifierAnneeConstruction(1500, 2026)).toBe("L'année de construction doit être comprise entre 1600 et 2031.");
+    expect(verifierAnneeConstruction(1500, 2026)).toBe("L’année de construction doit être comprise entre 1600 et 2031.");
     expect(verifierAnneeConstruction(2032, 2026)).toMatch(/entre 1600 et 2031/);
   });
 });

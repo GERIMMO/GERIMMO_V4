@@ -68,6 +68,14 @@ export async function lireRegles(supabase: SupabaseClient, publicChoisi: PublicV
 
 const jour = (date: string) => new Date(date).toLocaleDateString("fr-FR");
 
+/** Lot E du visuel (17/12) : le locataire lisait « votre activité », écrit pour le bailleur. Une phrase par lecteur. */
+export const SOUS_TITRE_REGLES: Record<PublicVeille, string> = {
+  locataire: "Ce qui change pour votre location, et les démarches à prévoir.",
+  bailleur: "Ce qui change pour vos locations, et les démarches à prévoir.",
+  agence: "Ce qui change pour votre activité et les locations que vous gérez, et les démarches à prévoir.",
+  artisan: "Ce qui change pour votre activité, et les démarches à prévoir.",
+};
+
 export function ReglesAConnaitre({
   adresse,
   accueil,
@@ -77,7 +85,10 @@ export function ReglesAConnaitre({
   lignes,
   total,
   echec,
+  lecteur,
 }: {
+  /** Le public du profil qui lit la page : il choisit la phrase sous le titre. */
+  lecteur: PublicVeille;
   /** L'adresse de la page dans l'espace, sans requête : `/agence/<id>/regles`, `/espace/<id>/regles`, `/locataire/<id>/regles`. */
   adresse: string;
   /** L'accueil de l'espace, pour l'état vide. */
@@ -96,7 +107,7 @@ export function ReglesAConnaitre({
         <div>
           <TitreEcran rubrique="regles">Les règles à connaître</TitreEcran>
           <p className="mt-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
-            Ce qui change pour votre activité ou votre location, et les démarches à prévoir.
+            {SOUS_TITRE_REGLES[lecteur]}
           </p>
         </div>
       </header>

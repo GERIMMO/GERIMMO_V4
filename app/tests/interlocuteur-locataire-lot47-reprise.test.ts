@@ -158,7 +158,7 @@ describe("page Compte : le compte qui est aussi locataire, et le locataire d'age
       const html = await page();
       expect(html).toContain(`Demandez-la à votre ${t.qui}, ou à l’assistance pour un compte propriétaire.`);
       // Plusieurs espaces : la carte des données garde la tournure de l'écran des espaces.
-      expect(html).toContain("Pour les données d'une location, adressez-vous à son bailleur ou à son gestionnaire ;");
+      expect(html).toContain("Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire ;");
       if (t.qui === "bailleur") expect(html).not.toMatch(/(?<!ou )(?<!ou à )(votre|son) gestionnaire\b/);
     });
   }
@@ -187,7 +187,7 @@ describe("page Compte : le compte qui est aussi locataire, et le locataire d'age
     });
     const html = await page();
     expect(html).toContain("Demandez-la à votre gestionnaire, ou à l’assistance pour un compte propriétaire.");
-    expect(html).toContain("écrivez à votre gestionnaire depuis Mon gestionnaire : c'est lui qui y répond, sous un mois.");
+    expect(html).toContain("écrivez à votre gestionnaire depuis Mon gestionnaire : c’est lui qui y répond, sous un mois.");
     expect(html).not.toMatch(/bailleur/);
   });
 
@@ -197,7 +197,7 @@ describe("page Compte : le compte qui est aussi locataire, et le locataire d'age
       rpc: { attestation_emetteur_locataire: null },
     });
     const html = await page();
-    expect(html).toContain("écrivez à votre bailleur depuis Mon bailleur : c'est lui qui y répond, sous un mois.");
+    expect(html).toContain("écrivez à votre bailleur depuis Mon bailleur : c’est lui qui y répond, sous un mois.");
     expect(html).not.toMatch(/gestionnaire/i);
   });
 });
@@ -258,7 +258,7 @@ describe("Mes demandes : qui écrit, qui consigne un rendez-vous manqué", () =>
       const html = texteDe(renderToStaticMarkup((await PageDemandesLocataire({
         params: Promise.resolve({ orgId: ORG }), searchParams: Promise.resolve({}),
       } as never)) as never));
-      expect(html).toContain(`${attendu[t.qui]} ou l'artisan vous a écrit dans la discussion de l'intervention.`);
+      expect(html).toContain(`${attendu[t.qui]} ou l’artisan vous a écrit dans la discussion de l’intervention.`);
       expect(html).toContain(`${attendu[t.qui]} a consigné que l’artisan ne s’est pas présenté.`);
       if (t.qui === "gestionnaire") expect(html).not.toMatch(/propriétaire/);
     });

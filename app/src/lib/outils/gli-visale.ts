@@ -11,6 +11,7 @@
 // le coût net = brut × (1 − (TMI + prélèvements sociaux)).
 
 import { arrondiCentime } from "./nombres";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export const DATE_VERIFICATION_VISALE = "29/09/2026";
 export const DATE_VERIFICATION_SITUATIONS_VISALE = "03/12/2026";
@@ -113,7 +114,7 @@ export function evaluerVisale(e: EntreeVisale): ResultatVisale {
   const motifs: string[] = [];
   if (e.loyerCc != null && e.loyerCc > plafond) {
     motifs.push(
-      `Le loyer charges comprises dépasse le plafond Visale de la zone (${plafond.toLocaleString("fr-FR")} €${
+      `Le loyer charges comprises dépasse le plafond Visale de la zone (${nombreAffiche(plafond)} €${
         e.etudiantSansRevenus ? " pour un étudiant sans revenus" : ""
       }).`
     );
@@ -128,8 +129,8 @@ export function evaluerVisale(e: EntreeVisale): ResultatVisale {
 
 /** Ce que couvre Visale (Action Logement, vérifié le 29/09/2026). */
 export const COUVERTURE_VISALE = [
-  "Jusqu'à 36 mois d'impayés de loyer et de charges, survenus pendant les 3 premières années du bail.",
-  "Les dégradations locatives, jusqu'à 2 mois de loyer charges comprises.",
+  "Jusqu’à 36 mois d’impayés de loyer et de charges, survenus pendant les 3 premières années du bail.",
+  "Les dégradations locatives, jusqu’à 2 mois de loyer charges comprises.",
   "Gratuite pour le bailleur comme pour le locataire.",
 ];
 

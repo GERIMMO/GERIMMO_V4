@@ -164,7 +164,7 @@ describe("D06 / D46 : l'écran « Arrêt avant les prochains effets » et le mod
     expect(html).toContain("Si l’arrêt a couvert un 1er du mois");
     expect(html).toContain("l’avis d’échéance et une relance pour le même loyer");
     expect(html).toContain("gardez « Relances de loyers » arrêtée jusqu’à l’envoi des avis du rattrapage");
-    expect(html).toContain("Les relances automatiques par courriel restent suspendues dans le profil des organisations.");
+    expect(html).toContain("Les relances automatiques par e-mail restent suspendues dans le profil des organisations.");
     // Les deux noms sont ceux des missions affichées partout ailleurs, et la case citée est celle du profil de l'agence.
     expect(html).toContain(`« ${nomArret("appels")} »`);
     expect(html).toContain(`« ${nomArret("relances")} »`);
@@ -176,6 +176,7 @@ describe("D06 / D46 : l'écran « Arrêt avant les prochains effets » et le mod
     expect(doc).toContain("Si l'arrêt a couvert un 1er du mois");
     expect(doc).toContain("l'avis d'échéance et une relance pour le même loyer");
     expect(doc).toContain("garder la mission « Relances de loyers » arrêtée jusqu'à l'envoi des avis du rattrapage");
+    // La documentation technique (docs/) n’est pas reprise par le lot E de l’audit visuel : elle garde « courriel ».
     expect(doc).toContain("Les relances automatiques par courriel restent suspendues dans le profil des organisations.");
   });
 
@@ -183,7 +184,7 @@ describe("D06 / D46 : l'écran « Arrêt avant les prochains effets » et le mod
   // du relais : vers combien d'adresses (masquées), ou « relais non configuré ». Décision du 15/10 (« envoi immédiat
   // pour les urgences ») : une urgence part aussi tout de suite par e-mail vers les adresses du relais, jamais vers le
   // responsable ; une escalade, elle, n'est comptée qu'à 5 h.
-  it("IA-02, relais non configuré : personne n'est prévenu sur le moment, aucun e-mail ne reprend les urgences", async () => {
+  it("IA-02, relais non configuré : personne n’est prévenu sur le moment, aucun e-mail ne reprend les urgences", async () => {
     vi.stubEnv("GERIMMO_RELAIS_EMAILS", "");
     try {
       const html = await rendreVacances();
@@ -281,6 +282,7 @@ describe("D46 / IA-01 et IA-07 : la page « Relais en mon absence » et la liste
     const page = readFileSync("src/app/admin/autonomie/page.tsx", "utf8");
     expect(page).toContain("Consultez les dossiers des clients en lecture seule.");
     expect(page).toContain("Les actions de gestion leur appartiennent.");
-    expect(page).toContain("Vous restez connecté en superadmin pendant la consultation.");
+    // Audit visuel du 15/12 (lot E) : « superadmin » est un mot technique.
+    expect(page).toContain("Vous restez connecté en supervision pendant la consultation.");
   });
 });

@@ -4,6 +4,9 @@
 // l'API rend les numeric en texte, « 0 » + « 50 » donnait « 050 % » ; en production (PostgREST rend un nombre), le
 // total était juste, mais une part décimale s'écrivait « 33.33 % ». On additionne des nombres, au centième de
 // pourcent comme la fiche du lot, et on écrit le pourcentage à la française.
+
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
 export type ValeurQuotePart = number | string | null | undefined;
 
 export function quotePartCumulee(parts: ValeurQuotePart[]): number {
@@ -14,5 +17,5 @@ export function quotePartCumulee(parts: ValeurQuotePart[]): number {
 }
 
 export function formaterQuotePart(valeur: number | string): string {
-  return `${Number(valeur).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %`;
+  return `${nombreAffiche(Number(valeur), { maximumFractionDigits: 2 })} %`;
 }

@@ -46,7 +46,7 @@ export default async function PageCatalogue({params,searchParams}:{params:Promis
         const roles=await lireLignes(supabase.from("bail_personnes").select("person_id,bail_id").eq("organization_id",orgId).eq("role","garant").in("bail_id",cibles.choix.map(c=>c.id)));
         const ids=[...new Set(roles.map(r=>texte(r.person_id)))];
         const personnes=ids.length?await lireLignes(supabase.from("persons").select("id,nom,prenom").eq("organization_id",orgId).in("id",ids)):[];
-        garants=roles.flatMap(r=>{const p=personnes.find(p=>p.id===r.person_id);return p?[{id:texte(p.id),libelle:[p.nom,p.prenom].filter(Boolean).join(" "),bailId:texte(r.bail_id)}]:[];});
+        garants=roles.flatMap(r=>{const p=personnes.find(p=>p.id===r.person_id);return p?[{id:texte(p.id),libelle:[p.prenom,p.nom].filter(Boolean).join(" "),bailId:texte(r.bail_id)}]:[];});
       }
       // Phase 3 (C22) : le colocataire sortant se choisit parmi les titulaires du contrat commun (locataire principal et
       // colocataires), comme les titulaires que l'avenant lit lui-même.
@@ -60,7 +60,7 @@ export default async function PageCatalogue({params,searchParams}:{params:Promis
         const personnesIds=[...new Set(liens.map(l=>l.person_id))];
         const personnes=personnesIds.length?await lireLignes(supabase.from("persons").select("id,nom,prenom").eq("organization_id",orgId).in("id",personnesIds)):[];
         const vus=new Set<string>();
-        titulaires=liens.flatMap(l=>{const p=personnes.find(p=>p.id===l.person_id);const cle=`${l.bail_id}|${l.person_id}`;if(!p||vus.has(cle))return [];vus.add(cle);return [{id:texte(p.id),libelle:[p.nom,p.prenom].filter(Boolean).join(" "),bailId:l.bail_id}];});
+        titulaires=liens.flatMap(l=>{const p=personnes.find(p=>p.id===l.person_id);const cle=`${l.bail_id}|${l.person_id}`;if(!p||vus.has(cle))return [];vus.add(cle);return [{id:texte(p.id),libelle:[p.prenom,p.nom].filter(Boolean).join(" "),bailId:l.bail_id}];});
       }
     } catch {erreur="Les dossiers n’ont pas pu être chargés. Actualisez la page pour réessayer.";}
   }

@@ -131,7 +131,7 @@ test("fiche lot : une section se déplie en touchant sa rangée, pas un bouton l
 test("fiche bien : les lots passent avant l'administratif", async ({ page }) => {
   await page.goto(CHEMIN_BIEN);
   await expect(
-    page.locator('[data-slot="card-title"]').filter({ hasText: /^Votre lot|^Les \d+ lots/ })
+    page.locator('[data-slot="card-title"]').filter({ hasText: /^Le lot|^Les \d+ lots/ })
   ).toBeVisible();
 
   const lots = await hauteur(page, "#lots");

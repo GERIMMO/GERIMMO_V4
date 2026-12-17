@@ -107,11 +107,11 @@ export function navigationEspace({
   // Le propriétaire direct l'a aussi dans « Plus » (24/09) : il n'y arrivait
   // que par le petit lien de l'en-tête d'Incidents.
   // « Trouver un artisan » (la recherche dans le réseau) s'ouvre depuis le carnet et la fiche du lot : elle allume le carnet.
-  const artisans: EntreeNav = { href: `${base}/artisans`, libelle: "Carnet d'artisans", icone: "casque", alias: [`${base}/reseau`] };
-  const loyers: EntreeNav = { href: `${base}/loyers`, libelle: "Loyers & charges", icone: "euro", court: "Loyers" };
+  const artisans: EntreeNav = { href: `${base}/artisans`, libelle: "Carnet d’artisans", icone: "casque", alias: [`${base}/reseau`] };
+  const loyers: EntreeNav = { href: `${base}/loyers`, libelle: "Loyers et charges", icone: "euro", court: "Loyers" };
 
   if (role === "proprietaire_direct") {
-    const lots: EntreeNav = { href: `${base}/parc`, libelle: "Biens & locations", icone: "cle", court: "Biens", alias: sousLeParc };
+    const lots: EntreeNav = { href: `${base}/parc`, libelle: "Biens et locations", icone: "cle", court: "Biens", alias: sousLeParc };
     // « Rénovation et aides » s'ouvre depuis Finances (page réservée au propriétaire direct) : elle allume Finances.
     const finances: EntreeNav = { ...loyers, libelle: "Finances", court: "Finances", alias: [`${base}/comptabilite`, `${base}/renovation`] };
     // Ses alertes (« Voir toutes les demandes ») et ses statistiques s'ouvrent depuis le tableau de bord, ses règles
@@ -175,19 +175,19 @@ export function navigationEspace({
         // bord et son fil d'activité l'envoient ici (« Valider » un rapport de
         // gestion), et la validation des rapports n'existe que sur cet écran :
         // le lien devait exister quelque part dans le menu.
-        { href: `${base}/comptabilite`, libelle: "Écritures & rapports", icone: "livre" },
+        { href: `${base}/comptabilite`, libelle: "Écritures et rapports", icone: "livre" },
         // Décision du dirigeant (10/12) : « Ajoute documents à l'agent ». La
         // page lui était déjà ouverte, restreinte à son portefeuille (RLS et
         // lotsDuPortefeuille) ; elle n'était atteignable que par URL.
         documents,
         // La roue, comme le profil de l'agence chez le responsable ; « Mon compte » a la sienne (audit visuel du 15/12).
-        { href: `${base}/profil`, libelle: "Profil de l'agence", icone: "roue" },
+        { href: `${base}/profil`, libelle: "Profil de l’agence", icone: "roue" },
       ],
       barreBasse: [tableauDeBord, portefeuille, incidents, alertes],
     };
   }
 
-  const parc: EntreeNav = { href: `${base}/parc`, libelle: "Parc de l'agence", icone: "parc", court: "Parc", alias: sousLeParc };
+  const parc: EntreeNav = { href: `${base}/parc`, libelle: "Parc de l’agence", icone: "parc", court: "Parc", alias: sousLeParc };
 
   return {
     principales: [
@@ -199,7 +199,7 @@ export function navigationEspace({
       // « Comptabilité & fiscalité » du brief : la fiscalité (récapitulatif 2044)
       // n'existe que pour le propriétaire direct — l'entrée pointait sur une 404
       // pour l'agence (audit du 20/09).
-      { href: `${base}/comptabilite`, libelle: "Écritures & rapports", icone: "livre" },
+      { href: `${base}/comptabilite`, libelle: "Écritures et rapports", icone: "livre" },
       alertes,
       // Agenda et statistiques sortent de « Plus » (retour du porteur, 24/09) :
       // un clic de trop pour deux écrans consultés tous les jours.
@@ -207,7 +207,7 @@ export function navigationEspace({
       statistiques,
       messages,
       // Le profil de l'agence, nommé comme chez l'agent (audit 27/09).
-      { ...parametres, libelle: "Profil de l'agence" },
+      { ...parametres, libelle: "Profil de l’agence" },
     ],
     secondaires: [
       // Dans l'espace (20/11) : le menu ouvrait /veille, hors de la coquille. La page s'ouvre sur le public du profil.
@@ -215,7 +215,7 @@ export function navigationEspace({
       // « Mandats & versements » (audit 27/09) : deux entrées finissaient par
       // « rapports » (celle-ci et « Écritures & rapports ») ; l'écran suit
       // chaque mandat, son dernier rapport et l'état du versement.
-      { href: `${base}/mandats`, libelle: "Mandats & versements", icone: "mallette" },
+      { href: `${base}/mandats`, libelle: "Mandats et versements", icone: "mallette" },
       artisans,
       documents,
       abonnement,

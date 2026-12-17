@@ -149,7 +149,7 @@ describe("PA-ERREUR-04 : sans panne, les quatre pages de l'agent montrent son po
 });
 
 describe("PA-ERREUR-04 : sous une panne isolée du portefeuille, aucune page ne présente un état vide", () => {
-  const TITRES = { parc: "Mon portefeuille", loyers: "Loyers & charges", statistiques: "Statistiques", comptabilite: "Écritures & rapports de gestion" } as const;
+  const TITRES = { parc: "Mon portefeuille", loyers: "Loyers et charges", statistiques: "Statistiques", comptabilite: "Écritures et rapports de gestion" } as const;
   const RETOURS = { parc: "/agence/org/parc", loyers: "/agence/org/loyers", statistiques: "/agence/org/statistiques", comptabilite: "/agence/org/comptabilite" } as const;
 
   it.each(Object.keys(PAGES) as (keyof typeof PAGES)[])("%s : portefeuille indisponible, aucun chiffre, une reprise, aucune lecture métier", async (page) => {

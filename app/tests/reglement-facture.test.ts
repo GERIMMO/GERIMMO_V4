@@ -104,11 +104,11 @@ describe("la lecture du formulaire", () => {
   it("la date : obligatoire, valide, jamais dans le futur au jour de Paris (le refus dit la date d'aujourd'hui)", () => {
     expect(verifierDateReglement("2026-10-14", "2026-10-15")).toBeNull();
     expect(verifierDateReglement("2026-10-15", "2026-10-15")).toBeNull();
-    expect(verifierDateReglement("2026-10-16", "2026-10-15")).toBe("La date du règlement ne peut pas être dans le futur (aujourd'hui : 15/10/2026).");
+    expect(verifierDateReglement("2026-10-16", "2026-10-15")).toBe("La date du règlement ne peut pas être dans le futur (aujourd’hui : 15/10/2026).");
     expect(verifierDateReglement("", "2026-10-15")).toBe("Indiquez la date du règlement.");
     expect(verifierDateReglement(null, "2026-10-15")).toBe("Indiquez la date du règlement.");
-    expect(verifierDateReglement("2026-02-30", "2026-10-15")).toBe("La date du règlement n'est pas valide.");
-    expect(verifierDateReglement("15/10/2026", "2026-10-15")).toBe("La date du règlement n'est pas valide.");
+    expect(verifierDateReglement("2026-02-30", "2026-10-15")).toBe("La date du règlement n’est pas valide.");
+    expect(verifierDateReglement("15/10/2026", "2026-10-15")).toBe("La date du règlement n’est pas valide.");
   });
 
   it("le bandeau « locataire » s'affiche pour les deux imputations à sa charge et dit qu'aucune créance n'est créée", () => {
@@ -142,7 +142,7 @@ describe("l'e-mail à l'artisan (réponse 4 de B.15 : automatique, après le suc
     const m = messageFactureReglee({ ...base, partiel: false });
     expect(m.sujet).toBe("Votre client a déclaré le règlement de la facture n° F-2026-17");
     expect(m.html).toContain("Cabinet Martin a déclaré le règlement de votre facture n° F-2026-17, le 12/10/2026 par chèque.");
-    expect(m.html).toContain("Thira n&#39;effectue aucun paiement");
+    expect(m.html).toContain("Thira n’effectue aucun paiement");
     expect(m.html).toContain("https://exemple.fr/artisan/facturation");
     expect(m.html).not.toMatch(/€/);
     expect(m.html).not.toMatch(/IBAN|référence/i);

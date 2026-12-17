@@ -82,7 +82,7 @@ function banc(etatIncident: string, evenements: Ligne[]): BancFaux {
         declarant_person_id: null,
         canal: "espace_locataire",
         piece: null,
-        description: "Fuite sous l'évier",
+        description: "Fuite sous l’évier",
         anciennete: null,
         imputation: etatIncident === "declare" ? null : "proprietaire",
         imputation_justification: "Usure normale",
@@ -127,14 +127,14 @@ describe("la chronologie du dossier écrit l'écart avec le rendez-vous (D20)", 
   it("compte rendu : la cause constatée, puis l'écart (2 jours)", async () => {
     const t = texte(await afficher("termine", evenements));
     expect(t).toContain(
-      "Compte rendu de l'artisan cause constatée : « Joint usé » · 2 jours avant le rendez-vous prévu le 19/10/2026 09:00"
+      "Compte rendu de l’artisan cause constatée : « Joint usé » · 2 jours avant le rendez-vous prévu le 19/10/2026 09:00"
     );
   });
 
   it("facture : le numéro et le montant, puis l'écart (4 jours)", async () => {
     const t = texte(await afficher("termine", evenements));
     expect(t).toContain(
-      "Facture de l'artisan déposée n° F-2026-1 · 480,00 € · 4 jours avant le rendez-vous prévu le 19/10/2026 09:00"
+      "Facture de l’artisan déposée n° F-2026-1 · 480,00 € · 4 jours avant le rendez-vous prévu le 19/10/2026 09:00"
     );
   });
 
@@ -161,7 +161,7 @@ describe("la chronologie du dossier écrit l'écart avec le rendez-vous (D20)", 
   });
 });
 
-describe("la section « Clôturer l'incident » est la cible des liens #cloture (D17, D20)", () => {
+describe("la section « Clôturer l’incident » est la cible des liens #cloture (D17, D20)", () => {
   const cibles = (html: string) => [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
   const identifiants = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 

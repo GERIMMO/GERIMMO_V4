@@ -18,8 +18,8 @@ import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 const ORG = "3c1d1e95-3570-400b-8012-44530be145b1";
 const TEXTE_DU_DIRIGEANT = [
   "Thira est gratuit pendant toute sa période de lancement, sans limite de logements.",
-  "Les premiers inscrits garderont un avantage à vie quand l'offre évoluera.",
-  "Vous serez toujours prévenu à l'avance, et rien ne sera jamais prélevé sans votre accord.",
+  "Les premiers inscrits garderont un avantage à vie quand l’offre évoluera.",
+  "Vous serez toujours prévenu à l’avance, et rien ne sera jamais prélevé sans votre accord.",
 ];
 /** Ni prix ni date de fin : pas de « € », pas de montant, pas de date, pas de durée chiffrée. */
 const PRIX_OU_DATE = /€|\b\d+[,.]\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d+\s*(jours?|mois|ans?)\b|jusqu.au/i;

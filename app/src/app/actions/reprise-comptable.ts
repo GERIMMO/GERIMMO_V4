@@ -57,7 +57,7 @@ export async function reprendreSoldes(
   if (!user || !role || !ROLES_RESPONSABLES.includes(role)) {
     return {
       erreur:
-        "Réservé au responsable de l'organisation : une balance d'ouverture engage tout le portefeuille.",
+        "Réservé au responsable de l’organisation : une balance d’ouverture engage tout le portefeuille.",
     };
   }
 
@@ -90,7 +90,7 @@ export async function reprendreSoldes(
     };
   }
   if (lecture.lignes.length === 0) {
-    return { erreur: "Le fichier ne contient aucune ligne sous l'en-tête.", contenu, fichier, dateBascule };
+    return { erreur: "Le fichier ne contient aucune ligne sous l’en-tête.", contenu, fichier, dateBascule };
   }
   if (lecture.lignes.length > LIGNES_MAX) {
     return { erreur: `${lecture.lignes.length} lignes : ${LIGNES_MAX} au maximum par reprise.`, fichier };
@@ -107,7 +107,7 @@ export async function reprendreSoldes(
     return {
       erreur: tresorerieSaisie
         ? erreurDuChamp("Trésorerie reprise", tresorerieLue.erreur)
-        : "Indiquez la trésorerie que vous reprenez : c'est elle que le détail du fichier doit justifier.",
+        : "Indiquez la trésorerie que vous reprenez : c’est elle que le détail du fichier doit justifier.",
       contenu,
       fichier,
       dateBascule,
@@ -215,7 +215,7 @@ export async function reprendreSoldes(
 export async function abandonnerReprise(orgId: string, repriseId: string): Promise<{ erreur?: string }> {
   const { supabase, user, role } = await verifierGerant(orgId);
   if (!user || !role || !ROLES_RESPONSABLES.includes(role)) {
-    return { erreur: "Réservé au responsable de l'organisation." };
+    return { erreur: "Réservé au responsable de l’organisation." };
   }
   const { data, error } = await supabase.rpc("abandonner_reprise", { p_org: orgId, p_reprise: repriseId });
   if (error) return { erreur: sansJargon(error.message) };

@@ -212,7 +212,7 @@ function FormCreerAppel({
           <InputDateJour id="ac-date"   className="h-9" name="date_reception" />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="ac-total" className="text-sm">Total de l&apos;appel (€)</Label>
+          <Label htmlFor="ac-total" className="text-sm">Total de l’appel (€)</Label>
           <Input id="ac-total" name="total" type="text" inputMode="decimal" defaultValue={etat.valeurs?.total} className="h-9 w-32" />
         </div>
       </div>
@@ -227,7 +227,7 @@ function FormCreerAppel({
           <ChampFichier depotDirect id={idDocument} name="document" accept=".pdf,.jpg,.jpeg,.png" />
         </div>
         <BoutonEnvoi size="sm" variant="outline" enCoursTexte="…">
-          {"Créer l'appel"}
+          {"Créer l’appel"}
         </BoutonEnvoi>
       </div>
       <p className="text-sm text-muted-foreground">
@@ -349,7 +349,7 @@ function BoutonValider({
         Valider la ventilation
       </BoutonEnvoi>
       <span className="text-xs text-muted-foreground">
-        Total des postes = total de l&apos;appel, aucun poste à qualifier, aucune nature proposée restée sans confirmation.
+        Total des postes = total de l’appel, aucun poste à qualifier, aucune nature proposée restée sans confirmation.
       </span>
       {etat.erreur && <span className="text-sm text-destructive">{etat.erreur}</span>}
     </form>

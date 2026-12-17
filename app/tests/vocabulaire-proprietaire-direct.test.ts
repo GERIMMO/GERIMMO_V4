@@ -134,9 +134,9 @@ describe("PRO2-22 : la notation de l'artisan", () => {
 describe("PROP-09 : « une autre fiche de l'agence » quand l'adresse email existe déjà", () => {
   it("le mot dépend du type d'espace", () => {
     expect(deLEspaceDeGestion("proprietaire_direct")).toBe("de votre espace");
-    expect(deLEspaceDeGestion("admin_agence")).toBe("de l'agence");
-    expect(deLEspaceDeGestion("agent")).toBe("de l'agence");
-    expect(deLEspaceDeGestion(null)).toBe("de l'agence");
+    expect(deLEspaceDeGestion("admin_agence")).toBe("de l’agence");
+    expect(deLEspaceDeGestion("agent")).toBe("de l’agence");
+    expect(deLEspaceDeGestion(null)).toBe("de l’agence");
   });
 
   const fiche = () => {
@@ -159,7 +159,7 @@ describe("PROP-09 : « une autre fiche de l'agence » quand l'adresse email exis
     banc.role = "admin_agence";
     banc.personnes = [{ id: "existante", prenom: "Jeanne" }];
     const retour = await creerPersonne("org", {}, fiche());
-    expect(retour.erreur).toContain("déjà portée par une autre fiche de l'agence");
+    expect(retour.erreur).toContain("déjà portée par une autre fiche de l’agence");
   });
 
   it("à la modification d'une fiche, le propriétaire direct lit « de votre espace »", async () => {
@@ -183,7 +183,7 @@ describe("PROP-09 / PRO2-22 : le drapeau du propriétaire direct arrive jusqu'au
     expect(volet).toContain("<FormulaireEvaluation orgId={orgId} interventionId={mission.id} estProprietaire={estProprietaire} />");
   });
   it("une mission annulée n'est plus « annulée par l'agence » chez le propriétaire direct", () => {
-    expect(volet).toContain(`Mission annulée{estProprietaire ? "" : " par l'agence"}`);
+    expect(volet).toContain(`Mission annulée{estProprietaire ? "" : " par l’agence"}`);
   });
   it("un créneau fixé par le propriétaire lui-même est « proposé par vous »", () => {
     expect(volet).toContain('estProprietaire && c.propose_par === "agence" ? "vous" : PAR_AUTEUR_CRENEAU[c.propose_par]');
@@ -198,7 +198,7 @@ describe("PRO2-22 : ce que l'artisan lit quand il travaille pour un propriétair
     f.set("montant", "120,00");
     f.set("fichier", new File(["x"], "facture.pdf", { type: "application/pdf" }));
     const retour = await deposerMaFacture("mi", {}, f);
-    expect(retour.erreur).toContain("expliquez l'écart, votre interlocuteur le tranchera.");
+    expect(retour.erreur).toContain("expliquez l’écart, votre interlocuteur le tranchera.");
     expect(retour.erreur).not.toMatch(/agence/);
   });
 

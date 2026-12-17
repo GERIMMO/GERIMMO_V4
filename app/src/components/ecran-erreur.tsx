@@ -39,10 +39,10 @@ export function EcranErreur({
   return (
     <Enveloppe className="mx-auto w-full max-w-xl p-6 sm:p-10">
       <div className="vide-guide">
-        <h1 className="titre">Cette page n&apos;a pas pu s&apos;afficher</h1>
+        <h1 className="titre">Cette page n’a pas pu s’afficher</h1>
         <p className="explication">
           Réessayez dans un instant. Si le problème persiste, contactez
-          l&apos;assistance.
+          l’assistance.
         </p>
         <div className="geste flex flex-wrap gap-3">
           <button type="button" onClick={reset} className="btn-or inline-flex min-h-11 items-center">

@@ -116,7 +116,7 @@ export async function modifierPosteCharge(
     return { erreur: "Nature invalide.", valeurs };
   const fondsAlur = formData.get("fonds_alur") === "on";
   if (fondsAlur && nature === "recuperable")
-    return { erreur: "Le fonds travaux ALUR n'est jamais récupérable : il reste à la charge du propriétaire.", valeurs };
+    return { erreur: "Le fonds travaux ALUR n’est jamais récupérable : il reste à la charge du propriétaire.", valeurs };
   const { error } = await supabase
     .from("appel_charges_postes")
     .update({ nature, fonds_alur: fondsAlur, propose: false })

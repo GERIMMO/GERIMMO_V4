@@ -40,6 +40,7 @@ const regle = (n: number, publics: string[] = ["bailleur"]): RegleAConnaitre => 
 const rendre = (props: Partial<Parameters<typeof ReglesAConnaitre>[0]> = {}) =>
   renderToStaticMarkup(
     ReglesAConnaitre({
+      lecteur: "agence",
       adresse: `/agence/${ORG}/regles`,
       accueil: `/agence/${ORG}`,
       libelleAccueil: "Revenir au tableau de bord",

@@ -7,6 +7,8 @@
  * des formulaires classiques (transport limité à 4,5 Mo) : en dessous, il faudrait revoir chaque formulaire.
  * Le message dit le poids du fichier, la limite et quoi faire.
  */
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
 export const TAILLE_FICHIER_DEFAUT_MO = 10;
 export const TAILLE_FICHIER_MIN_MO = 4;
 export const TAILLE_FICHIER_MAX_MO = 10;
@@ -14,7 +16,7 @@ const MO = 1024 * 1024;
 
 export function formaterMo(octets: number): string {
   // Arrondi au dixième SUPÉRIEUR : un fichier à peine trop lourd ne s'affiche jamais au poids de la limite.
-  const texte = (Math.ceil((octets / MO) * 10) / 10).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+  const texte = nombreAffiche(Math.ceil((octets / MO) * 10) / 10, { maximumFractionDigits: 1 });
   return `${texte} Mo`;
 }
 

@@ -117,7 +117,7 @@ export function CarteConge({
           <h2 className="titre-carte text-base font-medium">Vous quittez le logement ?</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Prévenez votre {interlocuteur} ici, puis donnez-lui votre congé : {MODES_CONGE_EN_BREF}. Tout ce qui
-            suit (état des lieux, dépôt de garantie) s&apos;organise ensuite.
+            suit (état des lieux, dépôt de garantie) s’organise ensuite.
           </p>
           <Button
             type="button"
@@ -134,13 +134,13 @@ export function CarteConge({
           <h2 className="titre-carte text-base font-medium">Annoncer votre départ</h2>
           <div className="mt-1.5 text-sm text-muted-foreground">
             <p>
-              Votre préavis sera d&apos;environ <b className="font-semibold">{preavisMois} mois</b>
+              Votre préavis sera d’environ <b className="font-semibold">{preavisMois} mois</b>
               {preavisMois === 1 ? " (logement meublé)" : ""}. Son point de départ dépend de la façon dont vous donnez
               votre congé :
             </p>
             <ModesNotificationConge className="mt-1" />
             <p className="mt-1">
-              L&apos;annonce faite ici prévient votre {interlocuteur}, elle ne remplace pas le congé.
+              L’annonce faite ici prévient votre {interlocuteur}, elle ne remplace pas le congé.
             </p>
           </div>
           {/* Les motifs qui réduisent le préavis (audit du 27/09) : le champ
@@ -155,7 +155,7 @@ export function CarteConge({
               <p>
                 Le préavis est ramené à <b className="font-semibold">1 mois</b> dans les cas suivants :
               </p>
-              <MotifsPreavisReduit className="mt-1" noteZoneTendue={zoneTendue ? "c'est le cas du vôtre" : null} />
+              <MotifsPreavisReduit className="mt-1" noteZoneTendue={zoneTendue ? "c’est le cas du vôtre" : null} />
               <p className="mt-1">
                 Indiquez le motif dans votre lettre et joignez-y le justificatif — sans cela, le préavis reste de 3 mois.
               </p>

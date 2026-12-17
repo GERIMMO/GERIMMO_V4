@@ -276,10 +276,10 @@ describe("pages publiques (lot 4)", () => {
       const { default: PageTarifsApresLancement } = await import("../src/app/tarifs/page");
       const html = texte(renderToStaticMarkup(createElement(PageTarifsApresLancement)));
       expect(html).toContain("Si un prélèvement échoue, vous êtes prévenu le jour même.");
-      expect(html).toContain("la saisie reste ouverte quinze jours, puis le compte passe en lecture seule jusqu'au paiement");
-      expect(html).toContain("Rien n'est supprimé du fait de l'impayé (article 15 des conditions générales).");
+      expect(html).toContain("la saisie reste ouverte quinze jours, puis le compte passe en lecture seule jusqu’au paiement");
+      expect(html).toContain("Rien n’est supprimé du fait de l’impayé (article 15 des conditions générales).");
       for (const doc of ["du bail et de ses avenants", "acceptation des devis", "acte de cautionnement", "état des lieux"]) expect(html).toContain(doc);
-      expect(html).toContain("comprise dans l'abonnement et dans l'essai, sans supplément pour vous ni pour les signataires");
+      expect(html).toContain("comprise dans l’abonnement et dans l’essai, sans supplément pour vous ni pour les signataires");
     } finally {
       vi.doUnmock("@/lib/lancement");
       vi.resetModules();

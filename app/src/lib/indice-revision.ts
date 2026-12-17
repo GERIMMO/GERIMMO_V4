@@ -26,6 +26,7 @@
 import { derniereDateAnniversaire, indicePrecedentExige, numeroTrimestreIrl } from "@/lib/baux";
 import type { ObservationIrl } from "@/lib/outils/irl-insee";
 import { zoneIrlDuCodePostal } from "@/lib/outils/irl-logement";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type RevisionPassee = { date_effet: string; irl_trimestre: string | null; irl_nouveau: number | string | null };
 
@@ -206,5 +207,5 @@ export function proposerIndice(o: {
 
 /** « 146.2 » s'écrit « 146,20 » : deux décimales, comme l'Insee le publie. */
 export function indiceEnClair(v: number): string {
-  return v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return nombreAffiche(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }

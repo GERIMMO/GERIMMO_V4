@@ -241,7 +241,7 @@ describe("« Créer un lot » (D29 B) : la porte devant le formulaire", () => {
   it("profil incomplet : les coordonnées manquantes se demandent sur place, le profil complet reste proposé, et le formulaire du bien n'est pas affiché", async () => {
     acces("proprietaire_direct", { organizations: OK({ ...COMPLET, address_line1: null, email_contact: null }) });
     const html = await rendreNouveau();
-    expect(html).toContain("D&#x27;abord, vos coordonnées de bailleur");
+    expect(html).toContain("D’abord, vos coordonnées de bailleur");
     expect(html).toContain("Il manque votre adresse et votre e-mail de contact.");
     for (const nom of ["address_line1", "postal_code", "city", "email_contact"]) expect(html, nom).toMatch(new RegExp(`<input[^>]*name="${nom}"`));
     expect(liens(html)).toContainEqual({ href: "/agence/org-1/profil?retour=nouveau-lot", texte: "Compléter tout mon profil" });

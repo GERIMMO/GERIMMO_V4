@@ -163,14 +163,14 @@ describe("verifierDateDejaPassee", () => {
   });
 
   it("refuse demain et l'an prochain", () => {
-    expect(verifierDateDejaPassee("2026-10-14", "La date d'encaissement", AUJOURDHUI)).toBe(
-      "La date d'encaissement ne peut pas être dans le futur : un encaissement a déjà eu lieu."
+    expect(verifierDateDejaPassee("2026-10-14", "La date d’encaissement", AUJOURDHUI)).toBe(
+      "La date d’encaissement ne peut pas être dans le futur : un encaissement a déjà eu lieu."
     );
     expect(verifierDateDejaPassee("2027-01-01", "La date", AUJOURDHUI)).toMatch(/futur/);
   });
 
   it("refuse une date qui n'existe pas ou mal écrite", () => {
-    expect(verifierDateDejaPassee("2026-02-30", "La date", AUJOURDHUI)).toBe("La date n'est pas valide.");
-    expect(verifierDateDejaPassee("13/10/2026", "La date", AUJOURDHUI)).toBe("La date n'est pas valide.");
+    expect(verifierDateDejaPassee("2026-02-30", "La date", AUJOURDHUI)).toBe("La date n’est pas valide.");
+    expect(verifierDateDejaPassee("13/10/2026", "La date", AUJOURDHUI)).toBe("La date n’est pas valide.");
   });
 });

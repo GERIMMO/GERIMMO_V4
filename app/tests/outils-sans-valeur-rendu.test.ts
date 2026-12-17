@@ -95,6 +95,6 @@ describe("quittance de loyer : le champ du mois dit son format", () => {
     const aide = /<p[^>]*id="q-periode-aide"[^>]*>([^<]*)<\/p>/.exec(html);
     // Toujours visible : ni masquée, ni réservée aux lecteurs d'écran.
     expect(aide?.[0]).not.toMatch(/\b(?:hidden|sr-only)\b/);
-    expect(texte(aide?.[1] ?? "").trim()).toBe("Au format AAAA-MM (ex. 2026-09) si votre navigateur n'affiche pas de calendrier.");
+    expect(texte(aide?.[1] ?? "").trim()).toBe("Au format AAAA-MM (ex. 2026-09) si votre navigateur n’affiche pas de calendrier.");
   });
 });

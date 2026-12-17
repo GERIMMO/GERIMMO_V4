@@ -181,7 +181,7 @@ describe("D36 (B) — l'accueil du locataire", () => {
     banc.erreurs = { ma_restitution_locataire: { message: "panne" } };
     const html = await accueil();
     expect(html).not.toContain("Rien à régler pour l");
-    expect(html).toContain("Impossible d&#x27;afficher votre dépôt de garantie");
+    expect(html).toContain("Impossible d’afficher votre dépôt de garantie");
   });
 });
 
@@ -203,7 +203,7 @@ describe("D36 — l'envoi du décompte n'est qu'un envoi (option C reportée)", 
     expect(banc.rpc).not.toHaveBeenCalledWith("partager_document_locataire", expect.anything());
     expect(banc.generer).not.toHaveBeenCalled();
     expect(r.erreur).toBeUndefined();
-    expect(r.succes).toBe("Décompte marqué envoyé — l'alerte d'envoi est fermée.");
+    expect(r.succes).toBe("Décompte marqué envoyé — l’alerte d’envoi est fermée.");
     expect(r.succes).not.toContain("Mes documents");
   });
 

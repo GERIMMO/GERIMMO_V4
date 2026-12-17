@@ -66,7 +66,7 @@ for (const largeur of [390, 1440]) {
       await page.getByLabel("Catégorie *", { exact: true }).selectOption({ index: 1 });
       await page.getByLabel("Description *", { exact: true }).fill("Essai local : la porte de la chambre ne ferme plus");
       await page.getByLabel("Pièce concernée (facultatif)").selectOption("Cuisine");
-      await page.getByRole("button", { name: "Déclarer l'incident" }).click();
+      await page.getByRole("button", { name: "Déclarer l’incident" }).click();
       await expect(page).toHaveURL(/\/incidents\/nouveau/);
       expect(await chambre.evaluate((e) => (e as HTMLSelectElement).validity.valueMissing)).toBe(true);
       expect(await debordementHorizontal(page)).toBe(0);

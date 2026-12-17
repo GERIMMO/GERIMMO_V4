@@ -32,7 +32,7 @@ export async function donnerMonConge(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { erreur: "Vous n'êtes pas connecté." };
+  if (!user) return { erreur: "Vous n’êtes pas connecté." };
 
   const valeurs = valeursDuFormulaire(formData);
   const motif = String(formData.get("motif") ?? "").trim() || null;
@@ -49,6 +49,6 @@ export async function donnerMonConge(
   revalidatePath(`/locataire/${orgId}/logement`);
   // Lot 47 : « votre gestionnaire » seulement dans un espace d'agence ; chez un propriétaire, « votre bailleur ».
   return {
-    succes: `Votre ${await lireInterlocuteurLocataire(supabase, orgId)} est prévenu. Donnez-lui maintenant votre congé (${MODES_CONGE_EN_BREF}) : c'est lui qui fait courir le préavis.`,
+    succes: `Votre ${await lireInterlocuteurLocataire(supabase, orgId)} est prévenu. Donnez-lui maintenant votre congé (${MODES_CONGE_EN_BREF}) : c’est lui qui fait courir le préavis.`,
   };
 }

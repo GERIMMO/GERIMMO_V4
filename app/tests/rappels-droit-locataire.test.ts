@@ -94,7 +94,7 @@ describe("défaut 3 — le délai de restitution court à compter de la remise d
 
   it("Mon logement : même phrase sous le dépôt de garantie", async () => {
     const t = await logement();
-    expect(t).toContain(`Cet argent reste le vôtre : il vous est restitué ${DELAI_RESTITUTION_DEPOT} (toute retenue doit être justifiée, pièces à l'appui). L'usure normale du logement ne peut pas vous être retenue.`);
+    expect(t).toContain(`Cet argent reste le vôtre : il vous est restitué ${DELAI_RESTITUTION_DEPOT} (toute retenue doit être justifiée, pièces à l’appui). L’usure normale du logement ne peut pas vous être retenue.`);
     expect(t).not.toContain("après un état des lieux de sortie");
   });
 
@@ -160,7 +160,7 @@ describe("défaut 4 — le préavis du locataire : délai par défaut et motifs 
   it("location vide en zone tendue : le défaut reste 3 mois ; la zone tendue est dite comme un motif, pas comme un mois acquis", async () => {
     const t = await logement({ zone_tendue: true });
     expect(lignePreavis(t)).toBe("Préavis si vous partez 3 mois 1 mois si votre lettre de congé précise et justifie un motif prévu par la loi, comme la zone tendue où se trouve votre logement");
-    expect(t).toContain(`${motifsEnTexte[0]} (c'est le cas du vôtre)`);
+    expect(t).toContain(`${motifsEnTexte[0]} (c’est le cas du vôtre)`);
   });
 
   it("location vide, zone tendue non vérifiée : rien n'est promis, la vérification est dite", async () => {
@@ -222,9 +222,9 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Thir
   it("FAQ : les trois modes, la mise en garde sur la lettre non retirée, et l'annonce distinguée du congé", async () => {
     const t = texteDe(renderToStaticMarkup(await PageFaq(params)));
     const reponse = t.slice(t.indexOf("Comment donner mon congé ?"), t.indexOf("Mon assurance habitation"));
-    expect(reponse).toContain("Votre congé se donne à votre bailleur de l'une de ces trois façons :");
+    expect(reponse).toContain("Votre congé se donne à votre bailleur de l’une de ces trois façons :");
     for (const mode of MODES_NOTIFICATION_CONGE) expect(reponse).toContain(texteDe(mode));
-    expect(reponse).toContain("L'annonce de votre départ depuis Mon logement prévient votre bailleur, mais elle ne remplace pas le congé");
+    expect(reponse).toContain("L’annonce de votre départ depuis Mon logement prévient votre bailleur, mais elle ne remplace pas le congé");
     expect(reponse).not.toContain("c'est elle qui fait courir le préavis");
     expect(reponse).not.toMatch(/^Comment donner mon congé \? Par lettre recommandée/);
   });
@@ -249,17 +249,17 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Thir
     const carte = sansCommentaires(readFileSync("src/app/locataire/[orgId]/logement/carte-conge.tsx", "utf8"));
     expect(carte).toContain("<ModesNotificationConge");
     expect(carte).not.toContain("elle ne remplace pas le courrier");
-    expect(carte).toContain("L&apos;annonce faite ici prévient votre {interlocuteur}, elle ne remplace pas le congé");
+    expect(carte).toContain("L’annonce faite ici prévient votre {interlocuteur}, elle ne remplace pas le congé");
     const action = sansCommentaires(readFileSync("src/app/actions/conge-locataire.ts", "utf8"));
     expect(action).not.toContain("envoyez maintenant votre lettre recommandée");
-    expect(action).toMatch(/succes: `[^`]*Donnez-lui maintenant votre congé \(\$\{MODES_CONGE_EN_BREF\}\) : c'est lui qui fait courir le préavis\.`/);
+    expect(action).toMatch(/succes: `[^`]*Donnez-lui maintenant votre congé \(\$\{MODES_CONGE_EN_BREF\}\) : c’est lui qui fait courir le préavis\.`/);
     expect(MODES_CONGE_EN_BREF).toBe("lettre recommandée avec avis de réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement");
   });
 
   it("gestion : le bandeau d'une annonce de départ dit que ce n'est pas le congé et cite les trois modes", () => {
     const page = sansCommentaires(readFileSync("src/app/agence/[orgId]/baux/[bailId]/page.tsx", "utf8")).replace(/&apos;/g, "'");
     expect(page).not.toContain("À réception de sa lettre recommandée");
-    expect(page).toContain("Cette annonce n'est pas le congé. À réception du congé (lettre recommandée avec avis de réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement), enregistrez-le ci-dessous avec sa date de réception, de signification ou de remise");
+    expect(page).toContain("Cette annonce n’est pas le congé. À réception du congé (lettre recommandée avec avis de réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement), enregistrez-le ci-dessous avec sa date de réception, de signification ou de remise");
   });
 
   it("gestion : la liste des six cas existe à la troisième personne, mêmes cas que pour le locataire", () => {
@@ -291,7 +291,7 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Thir
     const t = texteDe(renderToStaticMarkup(await PageFaq(params)));
     const reponse = t.slice(t.indexOf("Ma provision de charges, ça couvre quoi ?"));
     expect(reponse).toContain(
-      "Au forfait (possible en meublé ou en colocation), il n'y a pas de régularisation sur les dépenses réelles : ni remboursement, ni complément. Son montant peut toutefois être révisé chaque année, aux mêmes conditions que le loyer, si votre bail le prévoit.",
+      "Au forfait (possible en meublé ou en colocation), il n’y a pas de régularisation sur les dépenses réelles : ni remboursement, ni complément. Son montant peut toutefois être révisé chaque année, aux mêmes conditions que le loyer, si votre bail le prévoit.",
     );
     expect(reponse).not.toContain("rien ne bouge");
     expect(reponse).not.toContain("définitif");

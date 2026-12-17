@@ -78,7 +78,7 @@ export async function preparerFichierGed(
   if (mime === "application/pdf" && !pdfComplet(octets)) {
     return {
       erreur:
-        "Ce PDF est incomplet : il a probablement été coupé pendant l'envoi. Renvoyez-le, un document tronqué ne s'ouvrira pas.",
+        "Ce PDF est incomplet : il a probablement été coupé pendant l’envoi. Renvoyez-le, un document tronqué ne s’ouvrira pas.",
     };
   }
 
@@ -188,8 +188,8 @@ export async function deposerFichierGed(
     if (erreurInsert?.code === "23505") {
       return {
         erreur: erreurInsert.message.includes("remplace_id")
-          ? "Une nouvelle version de cette pièce vient d'être déposée par ailleurs. Actualisez la page."
-          : "Ce fichier vient d'être déposé par ailleurs (doublon détecté). Actualisez la liste.",
+          ? "Une nouvelle version de cette pièce vient d’être déposée par ailleurs. Actualisez la page."
+          : "Ce fichier vient d’être déposé par ailleurs (doublon détecté). Actualisez la liste.",
       };
     }
     return { erreur: `Le fichier n’a pas pu être enregistré : ${sansJargon(erreurInsert?.message)}` };

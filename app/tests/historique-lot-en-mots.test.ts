@@ -16,8 +16,8 @@ describe("habillerEvenement", () => {
     expect(habillerEvenement({ nature: "incident", titre: "Incident déclaré", detail: "resolu" }).detail).toBe("resolu");
   });
   it("le type de bail, le mode de paiement et l'échéance de loyer se disent en mots", () => {
-    expect(habillerEvenement({ nature: "bail", titre: "Bail meuble pris d'effet", detail: "Léa Fontaine" }).titre).toBe("Bail meublé pris d'effet");
-    expect(habillerEvenement({ nature: "bail", titre: "Bail colocation pris d'effet", detail: null }).titre).toBe("Bail colocation pris d'effet");
+    expect(habillerEvenement({ nature: "bail", titre: "Bail meuble pris d'effet", detail: "Léa Fontaine" }).titre).toBe("Bail meublé pris d’effet");
+    expect(habillerEvenement({ nature: "bail", titre: "Bail colocation pris d’effet", detail: null }).titre).toBe("Bail colocation pris d’effet");
     expect(habillerEvenement({ nature: "encaissement", titre: "Encaissement", detail: "cheque" }).detail).toBe("Chèque");
     expect(habillerEvenement({ nature: "encaissement", titre: "Encaissement", detail: "virement" }).detail).toBe("Virement");
     expect(habillerEvenement({ nature: "appel", titre: "Terme appelé", detail: "Décembre 2026" })).toEqual({ titre: "Échéance de loyer", detail: "Décembre 2026" });

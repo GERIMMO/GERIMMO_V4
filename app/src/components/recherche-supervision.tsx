@@ -106,7 +106,7 @@ function FenetreRecherche({ fermer }: { fermer: () => void }) {
       </header>
       <div className="recherche-champ">
         <Search className="size-5 shrink-0" aria-hidden="true" />
-        <input ref={champ} value={saisie} onChange={(e) => saisir(e.target.value)} onKeyDown={clavier} maxLength={80} autoComplete="off" role="combobox" aria-expanded={liste.length > 0} aria-controls="recherche-supervision-liste" aria-activedescendant={actif >= 0 ? `recherche-resultat-${actif}` : undefined} aria-label="Nom, ville, email, SIRET ou référence" placeholder="Nom, ville, email, SIRET ou référence…" aria-describedby="recherche-supervision-aide" />
+        <input ref={champ} value={saisie} onChange={(e) => saisir(e.target.value)} onKeyDown={clavier} maxLength={80} autoComplete="off" role="combobox" aria-expanded={liste.length > 0} aria-controls="recherche-supervision-liste" aria-activedescendant={actif >= 0 ? `recherche-resultat-${actif}` : undefined} aria-label="Nom, ville, e-mail, SIRET ou référence" placeholder="Nom, ville, e-mail, SIRET ou référence…" aria-describedby="recherche-supervision-aide" />
         {saisie && <button type="button" className="recherche-fermer" aria-label="Effacer la recherche" onClick={() => { saisir(""); champ.current?.focus(); }}><X className="size-4" /></button>}
       </div>
       <div className="recherche-resultats" aria-busy={chargement}>

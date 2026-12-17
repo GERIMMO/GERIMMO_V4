@@ -181,7 +181,8 @@ describe("les écrans de l'artisan portent l'avertissement", () => {
   const MAINTENANT = "2026-10-14T09:00:00.000Z";
   const DEBUT = "2026-10-19T07:00:00.000Z";
   const FIN = "2026-10-19T09:00:00.000Z";
-  const CRENEAU = "lun. 19 oct. · 09:00 – 11:00";
+  // Audit visuel du 15/12 (lot E) : les heures s’écrivent en français, « 9 h – 11 h ».
+  const CRENEAU = "lun. 19 oct. · 9 h – 11 h";
   const AVERTISSEMENT = `Rendez-vous confirmé avec le locataire : ${CRENEAU}.`;
   const PHRASE_DEMARRER = "Vous pouvez démarrer dès maintenant, rien ne vous en empêche";
   const PHRASE_TERMINER = "Vous pouvez rendre compte dès maintenant, rien ne vous en empêche";
@@ -196,7 +197,7 @@ describe("les écrans de l'artisan portent l'avertissement", () => {
     debut_prevu: DEBUT,
     fin_prevue: FIN,
     categorie: "plomberie_canalisation",
-    description: "Fuite sous l'évier",
+    description: "Fuite sous l’évier",
     urgence: "normale",
     piece: null,
     nature_travaux: "entretien_courant",
@@ -254,7 +255,7 @@ describe("les écrans de l'artisan portent l'avertissement", () => {
     });
     it("planifiée : le rendez-vous de l'avertissement est le début prévu, pas la fin", async () => {
       const t = await mission(ligne("planifiee"));
-      expect(t).not.toContain("lun. 19 oct. · 11:00 – 11:00");
+      expect(t).not.toContain("lun. 19 oct. · 11 h – 11 h");
     });
     it("en cours, trois jours avant : l'avertissement « rendre compte » précède le lien, qui reste là", async () => {
       attendu(await mission(ligne("en_cours")), PHRASE_TERMINER, "Rendre compte du travail");

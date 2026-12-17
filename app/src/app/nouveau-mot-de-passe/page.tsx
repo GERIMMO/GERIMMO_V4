@@ -39,7 +39,7 @@ export default async function PageNouveauMotDePasse({ searchParams }: { searchPa
 
   return (
     <CoquilleAuth
-      promesse="Un mot de passe, et rien d'autre à retenir."
+      promesse="Un mot de passe, et rien d’autre à retenir."
       sousPromesse="Douze caractères au moins. Il est vérifié contre les fuites de données connues : un mot de passe déjà exposé ailleurs est refusé ici."
       mention="Un seul compte, tous vos espaces"
       titre={premiereActivation ? "Choisir mon mot de passe" : "Nouveau mot de passe"}
@@ -47,7 +47,7 @@ export default async function PageNouveauMotDePasse({ searchParams }: { searchPa
         apresInscription
           ? `Votre adresse ${user.email} est confirmée. Vérifiez vos informations puis choisissez le mot de passe de votre compte. Douze caractères au moins, vérifiés contre les fuites de données connues.`
           : apresConfirmation
-            ? `Votre adresse ${user.email} vient d'être confirmée par ce lien. Vérifiez vos informations puis choisissez le mot de passe de votre compte. Douze caractères au moins, vérifiés contre les fuites de données connues.`
+            ? `Votre adresse ${user.email} vient d’être confirmée par ce lien. Vérifiez vos informations puis choisissez le mot de passe de votre compte. Douze caractères au moins, vérifiés contre les fuites de données connues.`
             : `Compte : ${user.email}. Choisissez un mot de passe d'au moins 12 caractères — il sera vérifié contre les fuites de données connues.`
       }
     >

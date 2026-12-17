@@ -31,7 +31,7 @@ export default async function PageImportParc(
   // « Reprendre un parc », la page « Reprendre mon parc », le retour « ← Mon
   // parc » — alors que le propriétaire arrive de « Biens & locations ». Le retour
   // porte le nom de l'entrée du menu ; l'écran et son lien d'entrée, le même titre.
-  const libelleParc = estProprietaire ? "Biens & locations" : "Parc de l'agence";
+  const libelleParc = estProprietaire ? "Biens et locations" : "Parc de l’agence";
   const titre = estProprietaire ? "Importer mes lots" : "Reprendre le parc";
   // Ce qui décide si le fichier passera se lit sans ouvrir le dépliage.
   const obligatoires = COLONNES.filter(([, , requise]) => requise).map(([, libelle]) =>
@@ -51,8 +51,8 @@ export default async function PageImportParc(
           // Claire Moreau récupère… ») ni l'éditeur en marque blanche.
           <>
             Un tableur, une ligne par lot : le bien, son lot, son propriétaire,
-            et le locataire en place s&apos;il y en a un. Vous récupérez en une
-            fois ce qu&apos;il faudrait sinon saisir écran par écran.
+            et le locataire en place s’il y en a un. Vous récupérez en une
+            fois ce qu’il faudrait sinon saisir écran par écran.
           </>
         }
       />
@@ -96,8 +96,8 @@ export default async function PageImportParc(
           <h2 className="titre-carte leading-[inherit]">Importer en trois temps</h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Le contrôle n&apos;écrit rien : il dit, ligne par ligne, ce qui
-          passera. L&apos;import ne devient possible qu&apos;ensuite.
+          Le contrôle n’écrit rien : il dit, ligne par ligne, ce qui
+          passera. L’import ne devient possible qu’ensuite.
         </p>
         {/* La règle la plus lourde de conséquences de l'import vit ICI, dans
             la carte, à la taille du texte (24/09) : en 12 px gris sous les

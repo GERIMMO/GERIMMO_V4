@@ -134,7 +134,7 @@ export function FormulaireInventaire({
       </div>
 
       {lignes.length === 0 ? (
-        <p className="text-sm text-muted-foreground"><PastilleBail champ="inventaire"/> Aucun meuble inventorié. L&apos;inventaire est une annexe obligatoire du bail meublé : ajoutez les meubles ci-dessous.</p>
+        <p className="text-sm text-muted-foreground"><PastilleBail champ="inventaire"/> Aucun meuble inventorié. L’inventaire est une annexe obligatoire du bail meublé : ajoutez les meubles ci-dessous.</p>
       ) : (
         <ul className="divide-y divide-border">
           {lignes.map((l) => <LigneMobilier key={l.id} orgId={orgId} bailId={bailId} ligne={l} />)}

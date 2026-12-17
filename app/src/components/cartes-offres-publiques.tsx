@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { euros, montantAbonnementUnique, type Periodicite } from "@/lib/tarifs";
 import { AIDE_BOUTON_EN_ATTENTE, useHydrate } from "@/lib/use-hydrate";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export function CartesOffresPubliques() {
   const id = useId();
@@ -44,7 +45,7 @@ export function CartesOffresPubliques() {
         <button type="button" disabled={!pret} title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE} aria-pressed={periode === "annuel"} onClick={() => setPeriode("annuel")}>Annuel</button>
       </div>
       <div aria-live="polite" aria-atomic="true">
-        {!saisieValide ? <p id={`${id}-erreur`}>Saisissez un nombre entier de biens compris entre 1 et {maxSaisie.toLocaleString("fr-FR")}.</p> : <>
+        {!saisieValide ? <p id={`${id}-erreur`}>Saisissez un nombre entier de biens compris entre 1 et {nombreAffiche(maxSaisie)}.</p> : <>
           <p className="offre-prix">{euros(periode === "mensuel" ? mensuel : annuel)}
             <small>{periode === "mensuel" ? " par mois" : " en une fois par an"}</small>
           </p>

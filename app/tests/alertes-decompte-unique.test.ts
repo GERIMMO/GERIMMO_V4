@@ -58,7 +58,7 @@ describe("écran Alertes de l'agence : un seul décompte pour la phrase, les fil
     expect(html.indexOf("À débloquer sur les baux")).toBeGreaterThan(html.indexOf("Tous les niveaux"));
     expect(html).toContain("impaye TEST");
     // L'alerte d'un collègue reste lisible en bas, avec son propre compte.
-    expect(html).toContain("Confiées à d&#x27;autres");
+    expect(html).toContain("Confiées à d’autres");
     expect(html).toContain("Alerte a2 TEST");
   });
 

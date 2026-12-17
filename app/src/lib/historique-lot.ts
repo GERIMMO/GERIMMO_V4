@@ -15,7 +15,7 @@ const BAIL_PRIS_D_EFFET = /^Bail (\S+) pris d'effet$/;
 export function habillerEvenement(e: Evenement): { titre: string; detail: string | null } {
   let { titre, detail } = e;
   const bail = e.nature === "bail" ? BAIL_PRIS_D_EFFET.exec(titre) : null;
-  if (bail && TYPES_BAIL[bail[1]]) titre = `Bail ${TYPES_BAIL[bail[1]].toLowerCase()} pris d'effet`;
+  if (bail && TYPES_BAIL[bail[1]]) titre = `Bail ${TYPES_BAIL[bail[1]].toLowerCase()} pris d’effet`;
   if (e.nature === "appel" && titre === "Terme appelé") titre = "Échéance de loyer";
   if (e.nature === "incident" && titre === "Incident clos" && detail) detail = MOTIFS_CLOTURE[detail] ?? detail;
   if (e.nature === "encaissement" && detail) detail = LIBELLES_MODE[detail as keyof typeof LIBELLES_MODE] ?? detail;

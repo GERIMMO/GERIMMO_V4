@@ -154,7 +154,7 @@ export async function preparerEtPlanifierFuite(db: Client, browser: Browser, art
     for (const [i,{jour}] of jours.slice(0,3).entries()) {
       const proposition=artisan.locator("fieldset").nth(i);
       await proposition.getByLabel("Date",{exact:true}).fill(jour);
-      await proposition.getByRole("button",{name:"Matin 09:00 – 11:00",exact:true}).click();
+      await proposition.getByRole("button",{name:/^Matin 9\sh – 11\sh$/}).click();
     }
     await artisan.getByRole("button",{name:"Envoyer les créneaux"}).click();
     await expect.poll(async()=>(await db.query("select count(*)::int n from intervention_creneaux where intervention_id=$1 and statut='propose'",[mission])).rows[0].n).toBe(3);
@@ -174,7 +174,7 @@ export async function preparerEtPlanifierFuite(db: Client, browser: Browser, art
     await dossier.getByRole("button",{name:"Demander un report",exact:true}).click();
     await dossier.locator("select[name=motif]").selectOption("travail");
     for(const [i,{jour}] of jours.slice(3).entries()) await dossier.locator(`[name="date-${i}"]`).fill(jour);
-    await dossier.getByRole("button",{name:"Envoyer à l'artisan",exact:true}).click();
+    await dossier.getByRole("button",{name:"Envoyer à l’artisan",exact:true}).click();
     await expect.poll(async()=>(await db.query("select statut from intervention_demandes_rdv where intervention_id=$1 and type='report'",[mission])).rows[0]?.statut).toBe("en_attente");
     expect(await rendezVous()).toBe(premier);
     await verifierAvis?.({evenement:"rdv_report_demande",incident:incident.id,mission,destinataire:artisan});

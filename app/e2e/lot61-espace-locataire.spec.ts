@@ -165,7 +165,7 @@ test("reprise M1 — ancien locataire (bail terminé, adhésion inactive) : /com
     const espace = await creerEspaceLot61(db, "agence", true);
     const ancien = await creerLocataireLot61(db, espace, "termine");
     const ecran = await ouvrir(browser, page, ancien, "/compte");
-    const generique = "Pour les données d'une location, adressez-vous à son bailleur ou à son gestionnaire";
+    const generique = "Pour les données d’une location, adressez-vous à son bailleur ou à son gestionnaire";
     await expect(ecran.locator("#donnees-personnelles")).toContainText(generique);
     await ecran.getByRole("link", { name: "Gérer mes données et demander la fermeture de mon compte" }).click();
     await expect(ecran).toHaveURL(/\/compte\/donnees$/);

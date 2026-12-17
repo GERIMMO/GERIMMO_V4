@@ -100,7 +100,7 @@ export function libelleEtatLocataire(
 ): string {
   switch (etat) {
     case "declare":
-      return `Reçu — votre ${interlocuteur} l'examine`;
+      return `Reçu — votre ${interlocuteur} l’examine`;
     case "rouvert":
       return `Rouvert — votre ${interlocuteur} le réexamine`;
     case "qualifie":
@@ -108,10 +108,10 @@ export function libelleEtatLocataire(
         ? "Pris en charge par le propriétaire"
         : imputation
           ? "À votre charge"
-          : "En cours d'examen";
+          : "En cours d’examen";
     case "affecte":
     case "en_cours":
-      return "Un artisan s'en occupe";
+      return "Un artisan s’en occupe";
     case "termine":
       return "Intervention terminée";
     case "clos":
@@ -217,14 +217,14 @@ export const TYPES_EVENEMENT_INCIDENT: Record<string, string> = {
   creneau_retenu: "Rendez-vous retenu",
   arbitrage_creneau: "Rendez-vous arbitré par le gérant",
   intervention_demarree: "Intervention démarrée",
-  compte_rendu: "Compte rendu de l'artisan",
+  compte_rendu: "Compte rendu de l’artisan",
   revision_imputation: "Imputation révisée après diagnostic",
   // Audit palier 1 du 22/11/2026, P1-04 (migration 20261122140000) : la correction de l'urgence se lit au fil.
   urgence_corrigee: "Urgence corrigée par le gestionnaire",
   evaluation: "Artisan évalué",
   // Audit du 27/09 (migrations 20260927122000 et 20260927123000).
-  creneaux_refuses: "Dates du locataire refusées par l'artisan",
-  facture_deposee: "Facture de l'artisan déposée",
+  creneaux_refuses: "Dates du locataire refusées par l’artisan",
+  facture_deposee: "Facture de l’artisan déposée",
   facture_validee: "Facture contrôlée et validée",
   // Audit palier 1 (P1-03, migration 20261122170000) : refus motivé, l'artisan en dépose une autre.
   facture_refusee: "Facture refusée, à corriger par l'artisan",
@@ -241,8 +241,8 @@ export const TYPES_EVENEMENT_INCIDENT: Record<string, string> = {
   reglement_retire: "Règlement de facture retiré",
   // Décision D22 (migration 20261014620000) : le report ou l'annulation du rendez-vous par le locataire.
   rdv_report_demande: "Report du rendez-vous demandé par le locataire",
-  rdv_report_accepte: "Report accepté par l'artisan",
-  rdv_report_refuse: "Report refusé par l'artisan",
+  rdv_report_accepte: "Report accepté par l’artisan",
+  rdv_report_refuse: "Report refusé par l’artisan",
   rdv_report_retire: "Demande de report retirée",
   rdv_report_expire: "Demande de report sans réponse de l'artisan",
   rdv_annule_par_locataire: "Rendez-vous annulé par le locataire",

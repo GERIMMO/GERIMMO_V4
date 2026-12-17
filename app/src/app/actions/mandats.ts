@@ -63,14 +63,14 @@ export async function ajouterLigneMandat(
   const tauxRaw = String(formData.get("taux_honoraires") ?? "").trim();
   if (!lotId) return { erreur: "Choisissez un lot.", valeurs };
   // Recette 22/08 : le taux est contractuel — pas de valeur posée en silence.
-  if (!tauxRaw) return { erreur: "Indiquez le taux d'honoraires du lot.", valeurs };
+  if (!tauxRaw) return { erreur: "Indiquez le taux d’honoraires du lot.", valeurs };
   // Lu sur le texte tel que tapé (« 7,5 » vaut 7,5) : le champ est en `type="text"`, jamais `type="number"` qui
   // donne 75 à un navigateur non francophone — et 75 passe la borne 0-100 (VER-TS-02).
   const tauxLu = lireDecimal(tauxRaw);
-  if ("erreur" in tauxLu) return { erreur: erreurDuChamp("Taux d'honoraires", tauxLu.erreur), valeurs };
+  if ("erreur" in tauxLu) return { erreur: erreurDuChamp("Taux d’honoraires", tauxLu.erreur), valeurs };
   const taux = tauxLu.valeur;
   if (taux < 0 || taux > 100) {
-    return { erreur: "Le taux d'honoraires doit être un pourcentage entre 0 et 100.", valeurs };
+    return { erreur: "Le taux d’honoraires doit être un pourcentage entre 0 et 100.", valeurs };
   }
 
   // Les lots et taux se composent en brouillon uniquement (recette 21/08) :
@@ -85,7 +85,7 @@ export async function ajouterLigneMandat(
   if (mandat.etat !== "brouillon") {
     return {
       erreur:
-        "Les lots et taux d'un mandat se composent en brouillon — après signature, ils sont ceux du contrat.",
+        "Les lots et taux d’un mandat se composent en brouillon — après signature, ils sont ceux du contrat.",
       valeurs,
     };
   }
@@ -172,7 +172,7 @@ export async function changerEtatMandat(
   // Le retour en brouillon permet de le recomposer, puis d'avancer.
   const retourBrouillon = nouvelEtat === "brouillon" && mandat.etat !== "brouillon";
   if (!retourBrouillon && TRANSITIONS_MANDAT[mandat.etat] !== nouvelEtat) {
-    return { erreur: "Ce changement d'état n'est pas permis depuis l'état actuel." };
+    return { erreur: "Ce changement d’état n’est pas permis depuis l’état actuel." };
   }
   // Une lecture commune aux deux directions : l'absence de lot autorise le
   // retour en brouillon, mais empêche de poursuivre le cycle du contrat.
@@ -199,8 +199,8 @@ export async function changerEtatMandat(
     return {
       erreur:
         nouvelEtat === "a_signer"
-          ? "Un mandat sans lot ne part pas à la signature : ajoutez au moins un lot avec son taux d'honoraires."
-          : "Ce mandat ne porte ni lot ni taux : un contrat vide ne change plus d'état.",
+          ? "Un mandat sans lot ne part pas à la signature : ajoutez au moins un lot avec son taux d’honoraires."
+          : "Ce mandat ne porte ni lot ni taux : un contrat vide ne change plus d’état.",
     };
   }
 
@@ -211,11 +211,11 @@ export async function changerEtatMandat(
     .eq("organization_id", orgId)
     .eq("etat", mandat.etat)
     .select("id");
-  if (error) return { erreur: `Changement d'état impossible : ${sansJargon(error.message)}` };
+  if (error) return { erreur: `Changement d’état impossible : ${sansJargon(error.message)}` };
   // 0 ligne touchée = l'état a changé entre la lecture et l'écriture
   if ((modifies ?? []).length === 0) {
     revalidatePath(`/agence/${orgId}/personnes/${personId}`);
-    return { erreur: "Le mandat a changé entre-temps — l'écran vient d'être rechargé, revérifiez son état." };
+    return { erreur: "Le mandat a changé entre-temps — l’écran vient d’être rechargé, revérifiez son état." };
   }
 
   revalidatePath(`/agence/${orgId}/personnes/${personId}`);
@@ -246,7 +246,7 @@ export async function changerTitulaireMandat(
   revalidatePath(`/agence/${orgId}/personnes/${personId}`);
   revalidatePath(`/agence/${orgId}`);
   revalidatePath(`/agence/${orgId}/parc`);
-  return { succes: brut ? "Mandat confié." : "Mandat suivi par l'administrateur : aucun agent ne le voit." };
+  return { succes: brut ? "Mandat confié." : "Mandat suivi par l’administrateur : aucun agent ne le voit." };
 }
 
 function dateMandatValide(value:string):boolean {

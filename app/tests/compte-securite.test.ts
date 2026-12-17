@@ -90,7 +90,7 @@ describe("Sécurité du compte : changer son mot de passe sans passer par un ema
     mocks.signOut.mockResolvedValue({ error: { name: "AuthApiError", code: "unexpected_failure", status: 500, message: "Internal Server Error" } });
     const etat = await changerMonMotDePasse({}, saisie(ANCIEN, NOUVEAU));
     expect(etat.message).toBeUndefined();
-    expect(etat.erreur).toMatch(/^Mot de passe modifié, mais la déconnexion de vos autres appareils n'a pas pu être confirmée/);
+    expect(etat.erreur).toMatch(/^Mot de passe modifié, mais la déconnexion de vos autres appareils n’a pas pu être confirmée/);
     // Le message décrit ce que fait le bouton, sans affirmer le résultat (décision du 26/11/2026).
     expect(etat.erreur).toContain("utilisez « Se déconnecter » : ce bouton ferme la session sur tous vos appareils, celui-ci compris.");
     expect(etat.erreur).not.toMatch(/la session se ferme/);
@@ -106,7 +106,7 @@ describe("Sécurité du compte : changer son mot de passe sans passer par un ema
   it("une panne du réseau vers Auth (erreur sans code) est tracée par sa nature", async () => {
     mocks.signOut.mockResolvedValue({ error: { name: "AuthRetryableFetchError", status: 0, message: "fetch failed" } });
     const etat = await changerMonMotDePasse({}, saisie(ANCIEN, NOUVEAU));
-    expect(etat.erreur).toMatch(/n'a pas pu être confirmée/);
+    expect(etat.erreur).toMatch(/n['’]a pas pu être confirmée/);
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("log_tech", {
       evenement: "changement_mot_de_passe",
       details: { depuis: "compte", fermeture_autres_sessions: "echec", erreur: "AuthRetryableFetchError", statut: 0 },
@@ -154,7 +154,7 @@ describe("Sécurité du compte : l’état du second facteur", () => {
   it("nomme les applications en français, et sait relire ce qu’elle a écrit", () => {
     const formater = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     expect(libelleFacteur(verifie, formater)).toBe("Application ajoutée le 19/09/2026");
-    expect(libelleFacteur({ id: "f3" }, formater)).toBe("Application d'authentification");
+    expect(libelleFacteur({ id: "f3" }, formater)).toBe("Application d’authentification");
     expect(libelleFacteur({ id: "f4", friendly_name: "Application Thira pas-une-date" }, formater)).toBe(
       "Application Thira pas-une-date"
     );

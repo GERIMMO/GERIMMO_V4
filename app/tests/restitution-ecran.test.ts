@@ -239,7 +239,7 @@ it("un décompte négatif finalisé dit ce que le locataire doit encore, et où 
   expect(enCours).toContain("Reste dû par le locataire à ce jour");
   expect(enCours).toContain("360,00 €");
   expect(enCours).toContain("200,00 € reçus depuis le décompte");
-  expect(enCours).toContain("Loyers &amp; paiements");
+  expect(enCours).toContain("Loyers et paiements");
   expect(reste(rendre({ creance: 560, recuDepuis: 560, reste: 0 }))).toContain("Créance réglée : le locataire a versé les 560,00 € dus.");
   // Le solde de tout compte, lui, reste le chiffre du document remis au locataire.
   expect(rendre({ creance: 560, recuDepuis: 560, reste: 0 })).toContain("-560,00 €");

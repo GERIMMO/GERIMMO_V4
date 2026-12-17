@@ -1356,7 +1356,7 @@ describe("/nouveau-mot-de-passe après une confirmation d'inscription", () => {
     // Quatrième relecture : tout autre lien qui vient de confirmer l'adresse (motif « confirmation »).
     const confirmation = texte(renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ motif: "confirmation", suite: "/invitations/x" }) })));
     expect(confirmation).toContain("Choisir mon mot de passe");
-    expect(confirmation).toContain("Votre adresse artisan@entreprise.test vient d'être confirmée par ce lien");
+    expect(confirmation).toContain("Votre adresse artisan@entreprise.test vient d’être confirmée par ce lien");
     expect(confirmation).toContain("Vérifiez vos informations puis choisissez le mot de passe de votre compte");
     expect(confirmation).not.toContain("autre navigateur");
     // Sans motif : l'écran ordinaire du mot de passe oublié.
@@ -1384,7 +1384,7 @@ describe("/nouveau-mot-de-passe après une confirmation d'inscription", () => {
   });
 });
 
-describe("/mot-de-passe-oublie après une confirmation faite ailleurs que la session n'a pas pu finir", () => {
+describe("/mot-de-passe-oublie après une confirmation faite ailleurs que la session n’a pas pu finir", () => {
   it("dit que l'adresse est confirmée et comment choisir le mot de passe ; sans motif, l'écran ordinaire", async () => {
     const { renderToStaticMarkup } = await import("react-dom/server");
     const { default: Page } = await import("../src/app/mot-de-passe-oublie/page");

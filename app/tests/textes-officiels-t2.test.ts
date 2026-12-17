@@ -84,6 +84,8 @@ describe("passages du contrat type repris mot pour mot", () => {
     for (const phrase of [...CLAUSE_RESOLUTOIRE_CONTRAT_TYPE, RAPPEL_DECENCE_METHODE_DPE]) expect(texte).toContain(phrase);
     // Les anciennes rédactions ne sont plus imprimées.
     expect(texte).not.toContain("sous réserve des dispositions de l'article 24");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(texte).not.toContain("sous réserve des dispositions de l’article 24");
     expect(texte).not.toContain("doit également respecter le seuil applicable");
   });
   it.each([["nu", nu], ["meublé", meuble]] as const)("R08-A2 — bail %s d'une agence : les trois alinéas de l'article 5 I, les plafonds, le détail par partie", (_nom, rendre) => {
@@ -95,6 +97,8 @@ describe("passages du contrat type repris mot pour mot", () => {
     expect(texte).toContain("Honoraires à la charge du locataire : — prestations de visite du preneur, de constitution de son dossier et de rédaction de bail : 300,00 € TTC, dus à la signature du bail ; — prestation de réalisation de l'état des lieux d'entrée : 100,00 € TTC, dus à compter de la réalisation de la prestation.");
     // L'ancienne paraphrase n'est plus imprimée.
     expect(texte).not.toContain("Conformément à l'article 5-I");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(texte).not.toContain("Conformément à l’article 5-I");
   });
   it("sans agence, la rubrique des honoraires reste « sans objet »", () => {
     expect(nu(contexte())).toContain("Sans objet — location conclue sans intermédiaire.");

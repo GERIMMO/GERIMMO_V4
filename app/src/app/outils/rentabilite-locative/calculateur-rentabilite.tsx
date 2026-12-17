@@ -41,7 +41,7 @@ function manquesCredit(montant: string, taux: string, duree: string): string[] {
   return [
     ...(m == null ? ["le montant emprunté"] : m > 0 ? [] : ["un montant emprunté supérieur à 0"]),
     ...(t == null ? ["le taux annuel"] : t >= 0 ? [] : ["un taux annuel positif ou nul"]),
-    ...(d == null ? ["la durée du crédit"] : Math.round(d * 12) > 0 ? [] : ["une durée du crédit d'au moins un mois"]),
+    ...(d == null ? ["la durée du crédit"] : Math.round(d * 12) > 0 ? [] : ["une durée du crédit d’au moins un mois"]),
   ];
 }
 
@@ -75,14 +75,14 @@ export function CalculateurRentabilite() {
 
   const manques = [
     ...nombresManquants([
-      [prix, "le prix d'achat"],
-      [frais, "les frais d'acquisition"],
+      [prix, "le prix d’achat"],
+      [frais, "les frais d’acquisition"],
       [travaux, "les travaux"],
       [loyer, "le loyer mensuel"],
       [vacance, "le nombre de mois sans locataire par an"],
       [charges, "les charges non récupérables"],
       [taxe, "la taxe foncière"],
-      [pno, "l'assurance propriétaire non occupant"],
+      [pno, "l’assurance propriétaire non occupant"],
       [gestion, "les frais de gestion"],
     ]),
     ...(modeCredit ? [] : ["le financement"]),
@@ -115,14 +115,14 @@ export function CalculateurRentabilite() {
 
   const saisie = (
     <CarteSaisie id="rt-saisie" titre="L'investissement">
-      <Groupe legende="L'achat" description="Saisissez 0 s'il n'y a ni frais ni travaux.">
+      <Groupe legende="L'achat" description="Saisissez 0 s’il n’y a ni frais ni travaux.">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Champ id="rt-prix" libelle="Prix d'achat" valeur={prix} onChange={setPrix} suffixe="€" decimal placeholder={ex(e.prix)} />
-          <Champ id="rt-frais" libelle="Frais d'acquisition" valeur={frais} onChange={setFrais} suffixe="€" decimal placeholder={ex(e.frais)} />
+          <Champ id="rt-prix" libelle="Prix d’achat" valeur={prix} onChange={setPrix} suffixe="€" decimal placeholder={ex(e.prix)} />
+          <Champ id="rt-frais" libelle="Frais d’acquisition" valeur={frais} onChange={setFrais} suffixe="€" decimal placeholder={ex(e.frais)} />
           <Champ id="rt-travaux" libelle="Travaux" valeur={travaux} onChange={setTravaux} suffixe="€" decimal placeholder={ex(e.travaux)} />
         </div>
       </Groupe>
-      <Groupe legende="Le loyer et les charges" description="Montants annuels, sauf le loyer ; 0 pour une charge que vous n'avez pas.">
+      <Groupe legende="Le loyer et les charges" description="Montants annuels, sauf le loyer ; 0 pour une charge que vous n’avez pas.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Champ id="rt-loyer" libelle="Loyer mensuel hors charges" valeur={loyer} onChange={setLoyer} suffixe="€" decimal placeholder={ex(e.loyerMensuel)} />
           <Champ
@@ -213,9 +213,9 @@ export function CalculateurRentabilite() {
         r.cashFlowMensuel == null ? (
           <Pastille ton="neutre">Sans crédit</Pastille>
         ) : r.cashFlowMensuel >= 0 ? (
-          <Pastille ton="succes">Cash-flow positif</Pastille>
+          <Pastille ton="succes">Trésorerie positive</Pastille>
         ) : (
-          <Pastille ton="attention">Cash-flow négatif</Pastille>
+          <Pastille ton="attention">Trésorerie négative</Pastille>
         )
       }
     >
@@ -252,18 +252,18 @@ export function CalculateurRentabilite() {
       <p className="-mt-2 text-[12px] text-[var(--texte-secondaire)]">Échelle : de 0 à {formaterPourcent(echelle)}.</p>
       {r.cashFlowMensuel != null && (
         <div className="grid grid-cols-2 gap-3">
-          <Chiffre libelle="Cash-flow mensuel" valeur={formaterEuros(r.cashFlowMensuel)} testId="rt-cashflow" accent />
+          <Chiffre libelle="Trésorerie mensuelle" valeur={formaterEuros(r.cashFlowMensuel)} testId="rt-cashflow" accent />
           <Chiffre libelle="Mensualité de crédit" valeur={r.mensualite == null ? "—" : formaterEuros(r.mensualite)} />
         </div>
       )}
       <ListeDetail libelle="Détail">
         <LigneDetail libelle="Prix total (achat, frais, travaux)" valeur={formaterEuros(r.prixTotal)} />
-        <LigneDetail libelle="Loyers de l'année" valeur={formaterEuros(r.loyerAnnuel)} />
+        <LigneDetail libelle="Loyers de l’année" valeur={formaterEuros(r.loyerAnnuel)} />
         <LigneDetail libelle="Charges et vacance" valeur={`− ${formaterEuros(r.loyerAnnuel - r.revenuNet)}`} />
-        <LigneDetail libelle="Revenu net de l'année" valeur={formaterEuros(r.revenuNet)} fort />
+        <LigneDetail libelle="Revenu net de l’année" valeur={formaterEuros(r.revenuNet)} fort />
       </ListeDetail>
       <p className="text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
-        Avant impôt{modeCredit === "calcul" && " ; mensualité par la formule d'annuité, hors assurance emprunteur"}. Pour
+        Avant impôt{modeCredit === "calcul" && " ; mensualité par la formule d’annuité, hors assurance emprunteur"}. Pour
         un meublé,{" "}
         <Link href="/outils/simulateur-lmnp" className="lien-texte">
           le simulateur LMNP

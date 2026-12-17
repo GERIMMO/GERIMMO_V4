@@ -56,7 +56,7 @@ const PUCE_ETAT: Record<Etat, { classe: string; libelle: string }> = {
 };
 
 const PUCE_TACHE: Record<EtatTache, { classe: string; libelle: string }> = {
-  ok: { classe: "puce-loue", libelle: "à l'heure" },
+  ok: { classe: "puce-loue", libelle: "à l’heure" },
   echec: { classe: "puce-rouge", libelle: "en échec" },
   retard: { classe: "puce-prep", libelle: "en retard" },
   jamais: { classe: "puce-rouge", libelle: "aucune exécution" },
@@ -69,10 +69,10 @@ const PUCE_TACHE: Record<EtatTache, { classe: string; libelle: string }> = {
 
 // Le cycle mensuel (D07) : « jamais » n'est pas une panne annoncée (environnement neuf), « suspendu » est un arrêt voulu.
 const PUCE_CYCLE: Record<EtatCycleMensuel, { classe: string; libelle: string }> = {
-  ok: { classe: "puce-loue", libelle: "à l'heure" },
+  ok: { classe: "puce-loue", libelle: "à l’heure" },
   retard: { classe: "puce-rouge", libelle: "en retard" },
   jamais: { classe: "puce-prep", libelle: "aucun passage — à vérifier" },
-  suspendu: { classe: "puce-grise", libelle: "arrêt d'urgence" },
+  suspendu: { classe: "puce-grise", libelle: "arrêt d’urgence" },
 };
 
 // Où la valeur s'obtient, sans lien inventé : le tableau de bord du prestataire
@@ -173,7 +173,7 @@ export default async function PageSante() {
         <p>{detailPoints || "Aucun blocage remonté par ces contrôles."}{aVerifier}</p>
         {(taches === null || sante.tachesIllisibles || cycle === null) && <p role="alert">Certains résultats sont indisponibles. Actualisez avant de conclure au bon fonctionnement.</p>}
         <p>Ce suivi ne remplace pas la vérification d’un envoi ou d’un paiement auprès du prestataire.</p>
-        <nav aria-label="Accès aux contrôles" className={styles.liens}><a href="#connexions">Vérifier les services</a><a href="#taches">Voir les traitements et la sauvegarde</a><a href="#traitements-durables">Suivre les courriels et factures</a><a href="#budget-signatures">Budget des signatures</a></nav>
+        <nav aria-label="Accès aux contrôles" className={styles.liens}><a href="#connexions">Vérifier les services</a><a href="#taches">Voir les traitements et la sauvegarde</a><a href="#traitements-durables">Suivre les e-mails et factures</a><a href="#budget-signatures">Budget des signatures</a></nav>
       </section>
       <TraitementsDurables />
 
@@ -201,8 +201,8 @@ export default async function PageSante() {
                 <details className={styles.detail}><summary>Détails techniques</summary>
                   {v.detail && <p>{v.detail}</p>}
                   {v.etat !== "ok" && <p>{v.commande ?? (v.etat === "attention" && !v.absente
-                      ? <>Posée. Pour passer en production : remplacer la valeur de <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">{v.cle}</code> dans les variables d&apos;environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>
-                      : <>À poser : <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">{v.cle}</code> dans les variables d&apos;environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>)}
+                      ? <>Posée. Pour passer en production : remplacer la valeur de <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">{v.cle}</code> dans les variables d’environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>
+                      : <>À poser : <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">{v.cle}</code> dans les variables d’environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>)}
                   </p>}
                 </details>
               </span>
@@ -217,12 +217,12 @@ export default async function PageSante() {
         <div className="entete-carte mb-3">
 
           <Link href="/admin/journaux#historique-service" className="lien-discret text-sm">
-            Voir l&apos;historique →
+            Voir l’historique →
           </Link>
         </div>
         {taches === null ? (
           <p role="alert" className="err">
-            L&apos;historique n&apos;a pas pu être lu : l&apos;état du travail automatique est
+            L’historique n’a pas pu être lu : l’état du travail automatique est
             inconnu. Rechargez la page.
           </p>
         ) : (
@@ -320,8 +320,8 @@ export default async function PageSante() {
         </div>
         <p className="mesure-lecture text-sm text-[var(--texte-secondaire)]">
           {MARQUE.nom} contrôle le format et la taille des pièces déposées. Leur accès
-          reste réservé aux personnes autorisées. L&apos;analyse contre les virus
-          n&apos;est pas encore disponible : le service dédié doit être relié et
+          reste réservé aux personnes autorisées. L’analyse contre les virus
+          n’est pas encore disponible : le service dédié doit être relié et
           testé avant son activation.
         </p>
       </ConsoleSection>
@@ -343,7 +343,7 @@ export default async function PageSante() {
         </div>
         {aFournir === 0 && aCompleter.length === 0 ? (
           <p className="text-sm text-[var(--texte-secondaire)]">
-            L&apos;identité de l&apos;éditeur est complète : mentions légales,
+            L’identité de l’éditeur est complète : mentions légales,
             conditions et confidentialité sont publiables.
           </p>
         ) : (
@@ -416,11 +416,11 @@ export default async function PageSante() {
           </span>
         </div>
         {adoption === null ? (
-          <p role="alert" className="err">Les organisations n&apos;ont pas pu être lues.</p>
+          <p role="alert" className="err">Les organisations n’ont pas pu être lues.</p>
         ) : (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              ["Avis d'échéance", adoption.appels],
+              ["Avis d’échéance", adoption.appels],
               ["Quittances", adoption.quittances],
               ["Relances de loyers", adoption.relances],
               ["Tout à la main", adoption.toutManuel],

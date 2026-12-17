@@ -22,7 +22,7 @@ export type MessageFil = {
 export const SUGGESTIONS = [
   "Pouvez-vous me détailler ma provision de charges ?",
   "Pouvez-vous me rappeler ? Voici mes disponibilités :",
-  "J'aurai quelques jours de retard sur le loyer de ce mois — je vous tiens au courant.",
+  "J’aurai quelques jours de retard sur le loyer de ce mois — je vous tiens au courant.",
 ];
 
 // Fil de messages avec le gestionnaire (maquette v10) : bulles, suggestions
@@ -146,7 +146,7 @@ export function FilMessages({
       {/* Un intitulé (27/09) : sans lui, les pastilles se lisaient comme des
           messages déjà envoyés. */}
       <p id="idees-message" className="mt-4 text-xs font-medium text-muted-foreground">
-        Idées de message — touchez-en une pour l&apos;écrire à votre place
+        Idées de message — touchez-en une pour l’écrire à votre place
       </p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="idees-message">
         {SUGGESTIONS.map((s) => (

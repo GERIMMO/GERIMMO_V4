@@ -68,7 +68,7 @@ function detailsAudit(details: unknown): string | null {
     morceaux.push(`mois ${deElide(new Date(d.mois).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }))}`);
   }
   if (typeof d.essai_fin === "string" && Number.isFinite(Date.parse(d.essai_fin))) {
-    morceaux.push(`essai jusqu'au ${new Date(d.essai_fin).toLocaleDateString("fr-FR", { timeZone: "UTC" })}`);
+    morceaux.push(`essai jusqu’au ${new Date(d.essai_fin).toLocaleDateString("fr-FR", { timeZone: "UTC" })}`);
   }
   if (typeof d.motif === "string" && d.motif.trim()) morceaux.push(`motif : ${d.motif.trim()}`);
   return morceaux.length > 0 ? morceaux.join(" · ") : null;
@@ -176,7 +176,7 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
       <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-7">
         <div className="entete-page"><TitreEcran rubrique="historique">Historique et sauvegardes</TitreEcran></div>
         <p role="alert" className="err">
-          Impossible de charger la page pour l&apos;instant — rechargez dans un
+          Impossible de charger la page pour l’instant — rechargez dans un
           instant.
         </p>
       </main>
@@ -226,7 +226,7 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
 
           <div className="space-y-4">
             {audit.length === 0 ? (
-              <div className="vide">{filtreActif ? "Aucune action ne correspond à ces filtres." : "Aucune action sensible journalisée pour l'instant."}</div>
+              <div className="vide">{filtreActif ? "Aucune action ne correspond à ces filtres." : "Aucune action sensible journalisée pour l’instant."}</div>
             ) : (
               <ul className="divide-y">
                 {audit.map((l, i) => {
@@ -262,8 +262,8 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
                 de nuit doit y laisser une trace. L'état vide dit où vérifier. */}
             {filtres.org && (
               <p className="mb-3 text-sm text-muted-foreground">
-                L&apos;historique du service n&apos;est pas rattaché à une organisation : le filtre
-                d&apos;organisation ne s&apos;y applique pas.
+                L’historique du service n’est pas rattaché à une organisation : le filtre
+                d’organisation ne s’y applique pas.
               </p>
             )}
             {technique.length === 0 && filtreActif ? (
@@ -312,7 +312,7 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
 
           <div className="space-y-4">
             {acces.length === 0 ? (
-              <div className="vide">{filtreActif ? "Aucune consultation ne correspond à ces filtres." : "Aucune consultation de pièce tracée pour l'instant."}</div>
+              <div className="vide">{filtreActif ? "Aucune consultation ne correspond à ces filtres." : "Aucune consultation de pièce tracée pour l’instant."}</div>
             ) : (
               <ul className="divide-y">
                 {acces.map((l, i) => {

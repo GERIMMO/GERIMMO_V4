@@ -4,6 +4,7 @@ import { modifierConsentementDocument, type EtatConsentement } from "@/app/actio
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import type { InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
+import { AdresseEmail } from "@/components/adresse-email";
 // Audit palier 1 (P1-18) : l'accord pour les recommandés électroniques n'est demandé que si le service est relié
 // (`recommandesProposes`). Un accord déjà donné reste visible pour être retiré ; le bloc ne disparaît pas sous les
 // yeux du locataire après un retrait (choix figé à l'ouverture de la page).
@@ -25,7 +26,7 @@ function Choix({ orgId, nature, accepte, titre, texte, email, retraitSeulement, 
   });
   return <form data-saisie-confirmee onSubmit={soumettre} aria-labelledby={`${id}-titre`} className="space-y-2"><h2 id={`${id}-titre`} className="font-medium">{titre}</h2><p className="text-sm text-muted-foreground">{texte}</p>
     <p className="text-sm">{courant ? "Accord électronique enregistré" : "Aucun accord électronique enregistré"}</p>
-    <p className="text-sm break-all">Adresse : {email || `À renseigner auprès de votre ${interlocuteur}`}</p><input type="hidden" name="email" value={email} /><input type="hidden" name="accepte" value={courant ? "non" : "oui"} />
+    <p className="text-sm [overflow-wrap:anywhere]">Adresse : {email ? <AdresseEmail adresse={email} /> : `À renseigner auprès de votre ${interlocuteur}`}</p><input type="hidden" name="email" value={email} /><input type="hidden" name="accepte" value={courant ? "non" : "oui"} />
     {(!retraitSeulement || courant) && <BoutonEnvoi type="submit" disabled={enCours || (!courant && !email)} variant="outline">{courant ? "Retirer mon accord" : "J’accepte la réception électronique"}</BoutonEnvoi>}
     {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}{etat.succes && <p role="status" className="text-sm">{etat.succes}</p>}
   </form>;

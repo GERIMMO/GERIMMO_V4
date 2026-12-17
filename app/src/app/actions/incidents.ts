@@ -29,6 +29,7 @@ import { baseEspace } from "@/lib/racine-espace";
 import { estUuid } from "@/lib/identifiants";
 import { MOTIF_REFUS_FACTURE } from "@/lib/reglement-facture";
 import { notificationRetenuePilote } from "@/lib/perimetre-pilote";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type EtatIncidentAction = {
   erreur?: string;
@@ -66,7 +67,7 @@ function lireChampsDeclaration(formData: FormData, descriptionRequise = true, pi
   }
   if (!description && descriptionRequise) {
     return {
-      erreur: "Décrivez le problème en une phrase au moins — cela évite un aller-retour avec l'agence.",
+      erreur: "Décrivez le problème en une phrase au moins — cela évite un aller-retour avec l’agence.",
     };
   }
   // Le gérant peut aussi nommer une chambre ou une pièce enregistrée du lot (FL-01).
@@ -111,7 +112,7 @@ async function joindrePhotos(
         const octets = new Uint8Array(await fichier.arrayBuffer());
         const mime = detecterMimeReel(octets);
         if (mime !== "image/jpeg" && mime !== "image/png") {
-          echecs.push(`« ${fichier.name} » n'est pas une image JPEG ou PNG`);
+          echecs.push(`« ${fichier.name} » n’est pas une image JPEG ou PNG`);
           return null;
         }
         const empreinte = createHash("sha256").update(octets).digest("hex");
@@ -226,7 +227,7 @@ export async function declarerMonIncident(
     const octets = new Uint8Array(await fichier.arrayBuffer());
     const mime = detecterMimeReel(octets);
     if (mime !== "image/jpeg" && mime !== "image/png") {
-      return { erreur: `« ${fichier.name} » n'est pas une image JPEG ou PNG.`, valeurs };
+      return { erreur: `« ${fichier.name} » n’est pas une image JPEG ou PNG.`, valeurs };
     }
     const empreinte = createHash("sha256").update(octets).digest("hex");
     if (empreintes.has(empreinte)) {
@@ -507,7 +508,7 @@ export async function qualifierIncident(
   revalidatePath(`/espace/${orgId}/incidents`);
   revalidatePath(`/espace/${orgId}/alertes`);
   revalidatePath(`/espace/${orgId}`);
-  return { succes: "Incident qualifié — le locataire voit l'imputation dès maintenant." };
+  return { succes: "Incident qualifié — le locataire voit l’imputation dès maintenant." };
 }
 
 /**
@@ -631,7 +632,7 @@ export async function attribuerIncident(
 
   revalidatePath(`/agence/${orgId}/incidents`);
   revalidatePath(`/agence/${orgId}`);
-  return { succes: responsable ? "Dossier attribué." : "Dossier rendu : plus personne ne le porte pour l'instant." };
+  return { succes: responsable ? "Dossier attribué." : "Dossier rendu : plus personne ne le porte pour l’instant." };
 }
 
 // Photos complémentaires depuis la fiche agence (constat sur place)
@@ -656,7 +657,7 @@ export async function joindrePhotoIncident(
   if (avertissement) return { erreur: avertissement };
 
   revalidatePath(`/agence/${orgId}/incidents`);
-  return { succes: "Photo jointe à l'incident." };
+  return { succes: "Photo jointe à l’incident." };
 }
 
 // ============================================================
@@ -738,7 +739,7 @@ export async function ouvrirConsultation(
   if (!nature) {
     return {
       erreur:
-        "Choisissez la nature des travaux — c'est elle qui décide si la décennale est exigée.",
+        "Choisissez la nature des travaux — c’est elle qui décide si la décennale est exigée.",
       valeurs,
     };
   }
@@ -791,13 +792,13 @@ export async function solliciterArtisan(
   revaliderIncident(orgId);
   return {
     succes: envoi.envoyee
-      ? "Demande de devis envoyée — l'artisan est prévenu par e-mail et la voit dans son espace."
-      : "Demande de devis envoyée — l'artisan la voit dans son espace.",
+      ? "Demande de devis envoyée — l’artisan est prévenu par e-mail et la voit dans son espace."
+      : "Demande de devis envoyée — l’artisan la voit dans son espace.",
     avertissement: envoi.envoyee
       ? undefined
       : envoi.motif === "sans_adresse"
-        ? "L'artisan n'a pas d'adresse e-mail : il n'a pas été prévenu. Contactez-le directement."
-        : "L'e-mail à l'artisan n'a pas pu partir ; il verra la demande dans son espace.",
+        ? "L’artisan n’a pas d’adresse e-mail : il n’a pas été prévenu. Contactez-le directement."
+        : "L’e-mail à l’artisan n’a pas pu partir ; il verra la demande dans son espace.",
   };
 }
 
@@ -826,12 +827,12 @@ export async function retenirDevis(
   revaliderIncident(orgId);
   return {
     succes:
-      "Devis retenu — la mission est confiée à l'artisan, l'autre devis est écarté. Il proposera ses créneaux après acceptation.",
+      "Devis retenu — la mission est confiée à l’artisan, l’autre devis est écarté. Il proposera ses créneaux après acceptation.",
     avertissement: envoi.envoyee
       ? undefined
       : envoi.motif === "sans_adresse"
-        ? "L'artisan n'a pas d'adresse e-mail : il n'a pas été prévenu. Contactez-le directement."
-        : "L'e-mail à l'artisan n'a pas pu partir ; il verra la mission dans son espace.",
+        ? "L’artisan n’a pas d’adresse e-mail : il n’a pas été prévenu. Contactez-le directement."
+        : "L’e-mail à l’artisan n’a pas pu partir ; il verra la mission dans son espace.",
   };
 }
 
@@ -872,23 +873,23 @@ export async function refuserDevis(
   revaliderIncident(orgId);
   // Même envoi rejoué : la décision était déjà prise, l'artisan a déjà été prévenu.
   if (nouvelle === false) {
-    return { succes: "Ce devis est déjà refusé : rien n'a été refait, l'artisan avait été prévenu." };
+    return { succes: "Ce devis est déjà refusé : rien n’a été refait, l’artisan avait été prévenu." };
   }
   const envoi = await notifierDevisRefuse(supabase, orgId, devisId);
   // Audit du 10/12 (INC-02) : pendant le lancement, cet e-mail est retenu par la liste du pilote. Le dire comme une
   // règle, pas comme une panne.
   if (!envoi.envoyee && notificationRetenuePilote("devis_refuse")) {
     return {
-      succes: "Devis refusé — l'artisan lira votre motif dans son espace (pendant le lancement, ce message ne part pas par e-mail). La place est libre pour solliciter un autre artisan.",
+      succes: "Devis refusé — l’artisan lira votre motif dans son espace (pendant le lancement, ce message ne part pas par e-mail). La place est libre pour solliciter un autre artisan.",
     };
   }
   return {
-    succes: "Devis refusé — l'artisan est prévenu, avec votre motif. La place est libre pour solliciter un autre artisan.",
+    succes: "Devis refusé — l’artisan est prévenu, avec votre motif. La place est libre pour solliciter un autre artisan.",
     avertissement: envoi.envoyee
       ? undefined
       : envoi.motif === "sans_adresse"
-        ? "L'artisan n'a pas d'adresse e-mail : il lira le refus et son motif dans son espace."
-        : "L'e-mail à l'artisan n'a pas pu partir ; il lira le refus et son motif dans son espace.",
+        ? "L’artisan n’a pas d’adresse e-mail : il lira le refus et son motif dans son espace."
+        : "L’e-mail à l’artisan n’a pas pu partir ; il lira le refus et son motif dans son espace.",
   };
 }
 
@@ -928,22 +929,22 @@ export async function demanderRevisionDevis(
 
   revaliderIncident(orgId);
   if (nouvelle === false) {
-    return { succes: "La révision de ce devis est déjà demandée : rien n'a été refait, l'artisan avait été prévenu." };
+    return { succes: "La révision de ce devis est déjà demandée : rien n’a été refait, l’artisan avait été prévenu." };
   }
   const envoi = await notifierRevisionDemandee(supabase, orgId, devisId);
   // Audit du 10/12 (INC-02) : même règle du lancement que pour le refus.
   if (!envoi.envoyee && notificationRetenuePilote("devis_revision_demandee")) {
     return {
-      succes: "Révision demandée — l'artisan lira votre texte dans son espace (pendant le lancement, ce message ne part pas par e-mail). Il a sept jours pour envoyer une nouvelle version ou renoncer ; vous serez alerté à sa réponse.",
+      succes: "Révision demandée — l’artisan lira votre texte dans son espace (pendant le lancement, ce message ne part pas par e-mail). Il a sept jours pour envoyer une nouvelle version ou renoncer ; vous serez alerté à sa réponse.",
     };
   }
   return {
-    succes: "Révision demandée — l'artisan est prévenu, avec votre texte. Il a sept jours pour envoyer une nouvelle version ou renoncer ; vous serez alerté à sa réponse.",
+    succes: "Révision demandée — l’artisan est prévenu, avec votre texte. Il a sept jours pour envoyer une nouvelle version ou renoncer ; vous serez alerté à sa réponse.",
     avertissement: envoi.envoyee
       ? undefined
       : envoi.motif === "sans_adresse"
-        ? "L'artisan n'a pas d'adresse e-mail : il lira la demande dans son espace."
-        : "L'e-mail à l'artisan n'a pas pu partir ; il lira la demande dans son espace.",
+        ? "L’artisan n’a pas d’adresse e-mail : il lira la demande dans son espace."
+        : "L’e-mail à l’artisan n’a pas pu partir ; il lira la demande dans son espace.",
   };
 }
 
@@ -995,10 +996,10 @@ export async function fixerRendezVous(
   revaliderIncident(orgId);
   return {
     succes:
-      "Rendez-vous fixé — l'artisan et le locataire le voient dans leur espace, les créneaux en attente tombent.",
+      "Rendez-vous fixé — l’artisan et le locataire le voient dans leur espace, les créneaux en attente tombent.",
     avertissement:
       manques.length > 0
-        ? `L'e-mail de confirmation n'est pas parti vers ${manques.join(" ni ")} (adresse manquante ou service indisponible).`
+        ? `L’e-mail de confirmation n’est pas parti vers ${manques.join(" ni ")} (adresse manquante ou service indisponible).`
         : undefined,
   };
 }
@@ -1092,7 +1093,7 @@ export async function annulerMission(
   const valeurs = valeursDuFormulaire(formData);
   const motif = String(formData.get("motif") ?? "").trim();
   if (!motif) {
-    return { erreur: "Dites pourquoi vous annulez — l'artisan et le locataire l'apprendront.", valeurs };
+    return { erreur: "Dites pourquoi vous annulez — l’artisan et le locataire l’apprendront.", valeurs };
   }
 
   const { error } = await supabase.rpc("annuler_mission", {
@@ -1106,14 +1107,14 @@ export async function annulerMission(
   const envoi = await notifierMissionAnnulee(supabase, orgId, interventionId, motif);
   revaliderIncident(orgId);
   return {
-    succes: "Mission annulée — l'incident revient en attente d'affectation.",
+    succes: "Mission annulée — l’incident revient en attente d’affectation.",
     // Audit du 10/12 (INC-02) : pendant le lancement, l'e-mail d'annulation est retenu par la liste du pilote ; le
     // message disait une panne. L'appel direct reste conseillé : sinon l'artisan risque de se déplacer.
     avertissement: envoi.envoyee
       ? undefined
       : notificationRetenuePilote("mission_annulee")
-        ? "Pendant le lancement, l'artisan n'est pas prévenu par e-mail de cette annulation : il la voit dans son espace. S'il risque de se déplacer, prévenez-le directement."
-        : "L'e-mail d'annulation à l'artisan n'a pas pu partir : prévenez-le directement.",
+        ? "Pendant le lancement, l’artisan n’est pas prévenu par e-mail de cette annulation : il la voit dans son espace. S’il risque de se déplacer, prévenez-le directement."
+        : "L’e-mail d’annulation à l’artisan n’a pas pu partir : prévenez-le directement.",
   };
 }
 
@@ -1197,7 +1198,7 @@ export async function refuserFactureArtisan(orgId: string, factureId: string, _e
   if (!user) return { erreur: "Accès refusé." };
   const motif = String(formData.get("motif_refus") ?? "").trim();
   if (motif.length < MOTIF_REFUS_FACTURE.min || motif.length > MOTIF_REFUS_FACTURE.max) {
-    return { erreur: `Indiquez à l’artisan ce qui est à corriger (${MOTIF_REFUS_FACTURE.min} à ${MOTIF_REFUS_FACTURE.max.toLocaleString("fr-FR")} caractères).` };
+    return { erreur: `Indiquez à l’artisan ce qui est à corriger (${MOTIF_REFUS_FACTURE.min} à ${nombreAffiche(MOTIF_REFUS_FACTURE.max)} caractères).` };
   }
   const { error } = await supabase.rpc("refuser_facture_artisan", { p_org: orgId, p_facture: factureId, p_motif: motif });
   if (error) return { erreur: sansJargon(error.message) };

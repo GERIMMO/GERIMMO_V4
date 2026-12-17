@@ -24,7 +24,7 @@ describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limit
 
   it("bail jamais renouvelé ni reconduit : le refus vient de Thira, les autres conditions restent à vérifier, et on dit par qui", () => {
     const m = limiteGerimmoBailAncien("de la révision");
-    expect(m).toContain("Si le bail est plus ancien et n'a été ni renouvelé ni reconduit tacitement depuis");
+    expect(m).toContain("Si le bail est plus ancien et n’a été ni renouvelé ni reconduit tacitement depuis");
     expect(m).toContain("ce refus vient de Thira, pas du gel des loyers prévu par la loi");
     expect(m).toContain("les autres conditions de la révision restent à vérifier");
     expect(m).toContain("Faites vérifier par un professionnel du droit la date de son dernier renouvellement ou de sa dernière reconduction.");
@@ -43,7 +43,7 @@ describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limit
   it("hausse par avenant refusée par la base, F et G : même traitement ; plus d'« exception » qui suppose une interdiction générale", () => {
     for (const classe of ["F", "G"]) {
       const m = expliquerRefusHausseDpe(sansJargon(HAUSSE(classe)));
-      expect(m).toBe(`Hausse du loyer refusée : le dernier DPE classe ce logement ${classe}. La loi interdit d'augmenter le loyer d'un logement classé F ou G ${CONDITION_GEL_DPE}. ${limiteGerimmoBailAncien("d'une hausse")}`);
+      expect(m).toBe(`Hausse du loyer refusée : le dernier DPE classe ce logement ${classe}. La loi interdit d’augmenter le loyer d’un logement classé F ou G ${CONDITION_GEL_DPE}. ${limiteGerimmoBailAncien("d’une hausse")}`);
       expect(m).not.toContain("exception");
     }
   });
@@ -94,7 +94,7 @@ describe("loyer d'un logement F ou G : la loi, sa condition de date, et la limit
     expect(source("src/app/actions/loyers.ts")).toContain("expliquerRefusRevisionDpe(sansJargon(error.message))");
     expect(source("src/app/actions/avenant-bail.ts")).toContain("expliquerRefusHausseDpe(sansJargon(error.message))");
     const formulaire = source("src/app/agence/[orgId]/baux/[bailId]/formulaire-loyers.tsx");
-    expect(formulaire).toContain("la loi l&apos;interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien(\"de la révision\")}");
+    expect(formulaire).toContain("la loi l’interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien(\"de la révision\")}");
     expect(formulaire).not.toMatch(/interdite si DPE F\/G|24 août 2022/);
     expect(source("src/app/agence/[orgId]/renovation/page.tsx")).toContain("{limiteGerimmoBailAncien(\"de la révision\").replaceAll(\"'\", \"’\")} <Reference s={SOURCES.gel} />");
   });

@@ -39,7 +39,7 @@ const LIBELLES: Record<string, { titre: string; geste: string }> = {
   lot_pret: { titre: "Un lot en état d'être loué", geste: "Lever ce qui bloque" },
   locataire: { titre: "Un locataire", geste: "Créer sa fiche" },
   bail: { titre: "Le bail", geste: "Créer le bail" },
-  loyer: { titre: "Le premier loyer encaissé", geste: "Déclarer l'encaissement" },
+  loyer: { titre: "Le premier loyer encaissé", geste: "Déclarer l’encaissement" },
 };
 // Chez le propriétaire direct, « bien » et « lot » se disputaient l'écran
 // (25/09, D16) : pour qui possède un appartement, c'est la même chose. Un seul
@@ -207,8 +207,8 @@ export async function ParcoursDemarrage({
         <div className="assistant-suggestion mt-3 border-b-0">
           <p>
             Une fois le bail actif, le loyer du mois est calculé seul le 1ᵉʳ ;
-            vous déclarez l&apos;encaissement, la quittance s&apos;établit
-            d&apos;elle-même.{" "}
+            vous déclarez l’encaissement, la quittance s’établit
+            d’elle-même.{" "}
             Vous pouvez autoriser l’envoi des quittances aux locataires qui ont accepté de les recevoir par e-mail.
           </p>
           <Link href={`${base}/profil#quittances`} className="lien-discret whitespace-nowrap">
@@ -222,10 +222,10 @@ export async function ParcoursDemarrage({
           Une fois le bail actif, le loyer du mois est calculé seul le 1ᵉʳ
           . Il vous
           reste un geste&nbsp;: déclarer chaque encaissement — la quittance
-          s&apos;établit alors d&apos;elle-même
+          s’établit alors d’elle-même
           {envois.quittances_envoi_auto
             ? " et part au locataire."
-            : ", à lui envoyer d'un clic depuis la fiche du bail."}
+            : ", à lui envoyer d’un clic depuis la fiche du bail."}
         </p>
       ))}
         </div>

@@ -15,6 +15,7 @@ import type { AbsenceArtisan, PlageJour } from "@/lib/semaine-type-artisan";
 import { exclusionLue } from "@/lib/artisan-prive-exclusion";
 import styles from "./entreprise.module.css";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 // Phase 3, lot 60 (E121, E127) : la page s'appelait « Ma fiche entreprise » dans le menu latéral et dans les liens qui y
 // mènent (facturation, attestations, évaluations, devis), « Mon entreprise » dans son titre, le menu du compte et le menu
@@ -43,7 +44,7 @@ export default async function PageEntreprise() {
   const raccourcis = [
     { href: "/artisan/attestations", titre: "Mes attestations", icone: FileCheck2, ton: "or", detail: pieces.erreur ? "Chargement indisponible" : aucunePiece ? "Aucune attestation déposée" : piecesTendues ? `${piecesTendues} à renouveler` : `${pieces.lignes.length} déposée${pieces.lignes.length > 1 ? "s" : ""}`, tendu: aucunePiece || piecesTendues > 0 },
     { href: "/artisan/facturation", titre: "Ma facturation", icone: Banknote, ton: "vert", detail: "Interventions et factures déposées", tendu: false },
-    { href: "/artisan/note", titre: "Mes évaluations", icone: Star, ton: "violet", detail: note.erreur ? "Évaluations indisponibles" : note.note?.publiable ? `${Number(note.note.note_publiee ?? 0).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sur 5 · ${note.note.nb_evaluations} avis` : "Note pas encore publiée", tendu: false },
+    { href: "/artisan/note", titre: "Mes évaluations", icone: Star, ton: "violet", detail: note.erreur ? "Évaluations indisponibles" : note.note?.publiable ? `${nombreAffiche(Number(note.note.note_publiee ?? 0), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sur 5 · ${note.note.nb_evaluations} avis` : "Note pas encore publiée", tendu: false },
   ];
 
   return <div className={styles.page}>
@@ -56,7 +57,7 @@ export default async function PageEntreprise() {
       </div></div>
       <Link href="#entreprise-devis" className={styles.boutonDevis}><FilePenLine size={17} aria-hidden/>Personnaliser mes devis</Link>
     </section>
-    {aucunePiece && <p className={styles.alerteAttestation}><FileCheck2 size={17} aria-hidden/><span>Déposez votre décennale pour être proposé sur les {"travaux qui l'exigent"}. <Link href="/artisan/attestations">Ajouter une attestation <ArrowUpRight size={13} aria-hidden/></Link></span></p>}
+    {aucunePiece && <p className={styles.alerteAttestation}><FileCheck2 size={17} aria-hidden/><span>Déposez votre décennale pour être proposé sur les {"travaux qui l’exigent"}. <Link href="/artisan/attestations">Ajouter une attestation <ArrowUpRight size={13} aria-hidden/></Link></span></p>}
     <OngletsDossier libelle="Rubriques de mon entreprise" rubriques={[
       { id: "entreprise-coordonnees", titre: "Coordonnées", contenu: <>
         <Carte className={styles.bloc}>

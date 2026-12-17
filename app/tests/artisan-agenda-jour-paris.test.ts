@@ -79,7 +79,7 @@ it("lit le créneau proposé dans sa journée et permet de filtrer les missions 
   ];
   agenda.mockResolvedValueOnce({ erreur: false, lignes });
   const calendrier = renderToStaticMarkup(await PageAgendaArtisan({ params: Promise.resolve({}), searchParams: Promise.resolve({}) }));
-  expect(calendrier.match(/<section[^>]+id="jour-2026-11-21"[^>]*>[\s\S]*?<\/section>/)?.[0]).toContain("10:00 – 12:00 · Dossier INC-2026-0042 — date proposée au locataire, à garder libre");
+  expect(calendrier.match(/<section[^>]+id="jour-2026-11-21"[^>]*>[\s\S]*?<\/section>/)?.[0]).toContain("10 h – 12 h · Dossier INC-2026-0042 — date proposée au locataire, à garder libre");
   agenda.mockResolvedValueOnce({ erreur: false, lignes });
   const organisation = renderToStaticMarkup(await PageAgendaArtisan({ params: Promise.resolve({}), searchParams: Promise.resolve({ vue: "a-organiser" }) }));
   expect(organisation).toContain("mission-proposee");

@@ -28,6 +28,16 @@ export function erreurDuChamp(nom: string, erreur: string): string {
   return `${nom} : ${erreur.charAt(0).toLowerCase()}${erreur.slice(1)}`;
 }
 
+/**
+ * Un montant enregistré, remis dans un champ de saisie comme on le tape (audit visuel du 15/12) : « 5,00 », jamais
+ * « 5.00 » (le format de la base) ni « 1 234,50 » (refusé à la relecture : voir MESSAGE_MONTANT_INVALIDE).
+ */
+export function montantPourSaisie(montant: number | null | undefined): string {
+  // Un nombre déjà lu, jamais une saisie : aucune conversion ici (voir tests/lecture-saisies-sans-number.test.ts).
+  if (typeof montant !== "number" || !Number.isFinite(montant)) return "";
+  return montant.toFixed(2).replace(".", ",");
+}
+
 export type MontantLu = { montant: number } | { erreur: string };
 
 /**
@@ -126,9 +136,9 @@ export function verifierDateDejaPassee(
   aujourdhui: string = aujourdhuiParis()
 ): string | null {
   if (!brut) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(brut)) return `${nom} n'est pas valide.`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(brut)) return `${nom} n’est pas valide.`;
   const d = new Date(`${brut}T00:00:00Z`);
-  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== brut) return `${nom} n'est pas valide.`;
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== brut) return `${nom} n’est pas valide.`;
   if (brut > aujourdhui) return `${nom} ne peut pas être dans le futur : un encaissement a déjà eu lieu.`;
   return null;
 }

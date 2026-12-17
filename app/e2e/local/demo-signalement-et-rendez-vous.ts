@@ -130,7 +130,7 @@ export async function jouerLeSignalementEtLeRendezVous(db: Client, browser: Brow
     for (const [i,{jour}] of jours.entries()) {
       const proposition=artisan.locator("fieldset").nth(i);
       await proposition.getByLabel("Date",{exact:true}).fill(jour);
-      await proposition.getByRole("button",{name:"Matin 09:00 – 11:00",exact:true}).click();
+      await proposition.getByRole("button",{name:/^Matin 9\sh – 11\sh$/}).click();
     }
     await demo.creneaux(artisan);
     await artisan.getByRole("button",{name:"Envoyer les créneaux"}).click();

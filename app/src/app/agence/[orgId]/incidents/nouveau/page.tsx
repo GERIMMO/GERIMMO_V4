@@ -146,14 +146,14 @@ export default async function PageNouvelIncident(
             <CardDescription>
               {estProprietaire
                 ? "Décidez ensuite qui paie la réparation et expliquez pourquoi. Le locataire reçoit votre décision avant toute sollicitation d’un artisan."
-                : "L'incident arrive « à qualifier » : vous décidez qui paie la réparation (l'imputation) et vous écrivez pourquoi. Le locataire lit cette décision aussitôt et peut la contester. Rien n'est confié à un artisan avant cette décision."}
+                : "L’incident arrive « à qualifier » : vous décidez qui paie la réparation (l’imputation) et vous écrivez pourquoi. Le locataire lit cette décision aussitôt et peut la contester. Rien n’est confié à un artisan avant cette décision."}
             </CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             <p>
               {estProprietaire
                 ? "Le repère juridique est indicatif : la catégorie ne suffit pas à déterminer qui paie."
-                : "Le repère juridique affiché sous la catégorie est une information — la cause ne se déduit pas de la catégorie, c'est vous qui tranchez."}
+                : "Le repère juridique affiché sous la catégorie est une information — la cause ne se déduit pas de la catégorie, c’est vous qui tranchez."}
             </p>
           </CardContent>
         </Card>

@@ -6,7 +6,7 @@ import { MARQUE } from "@/lib/marque";
 export const metadata = metadonneesPubliques({
   titre: `Quittance de loyer gratuite à imprimer — Outil ${MARQUE.nom}`,
   description:
-    "Établissez une quittance de loyer conforme à l'article 21 de la loi du 6 juillet 1989, ou un reçu de paiement partiel si le terme n'est pas soldé. Gratuit, sans compte, à imprimer ou enregistrer en PDF.",
+    "Établissez une quittance de loyer conforme à l’article 21 de la loi du 6 juillet 1989, ou un reçu de paiement partiel si le terme n’est pas soldé. Gratuit, sans compte, à imprimer ou enregistrer en PDF.",
   chemin: "/outils/quittance-de-loyer",
 });
 
@@ -17,16 +17,16 @@ export default function PageQuittanceDeLoyer() {
     <CoquilleOutil
       chemin="/outils/quittance-de-loyer"
       titre="Quittance de loyer"
-      promesse="Une quittance en règle en une minute, à imprimer ou à enregistrer en PDF — ou un reçu de paiement partiel si le terme n'est pas soldé."
+      promesse="Une quittance en règle en une minute, à imprimer ou à enregistrer en PDF — ou un reçu de paiement partiel si le terme n’est pas soldé."
       calcul={
         <>
           <p className="outil-formule">Total du terme = loyer hors charges + provision pour charges</p>
           <p>
-            Le loyer et les charges sont détaillés séparément, comme l&apos;exige l&apos;article 21 de la loi du 6 juillet
+            Le loyer et les charges sont détaillés séparément, comme l’exige l’article 21 de la loi du 6 juillet
             1989. Si le montant reçu couvre le total, le document est une quittance.
           </p>
           <p>
-            S&apos;il ne le couvre pas, le document devient un reçu de paiement partiel : il indique le montant encaissé
+            S’il ne le couvre pas, le document devient un reçu de paiement partiel : il indique le montant encaissé
             et le reste dû (total − montant reçu), et ne vaut pas quittance.
           </p>
         </>
@@ -39,7 +39,7 @@ export default function PageQuittanceDeLoyer() {
             antérieurs.
           </li>
           <li>
-            Vos saisies restent dans votre navigateur. Elles ne sont retenues sur cet appareil que si vous activez l&apos;option
+            Vos saisies restent dans votre navigateur. Elles ne sont retenues sur cet appareil que si vous activez l’option
             « Retenir… ».
           </li>
         </ul>

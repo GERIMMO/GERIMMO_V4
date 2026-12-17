@@ -33,16 +33,16 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
     expect(n.principales).toHaveLength(11);
     expect(n.principales.map((e) => e.libelle)).toEqual([
       "Tableau de bord",
-      "Parc de l'agence",
+      "Parc de l’agence",
       "Personnes",
-      "Loyers & charges",
+      "Loyers et charges",
       "Incidents",
-      "Écritures & rapports",
+      "Écritures et rapports",
       "Alertes",
       "Agenda",
       "Statistiques",
       "Messages",
-      "Profil de l'agence",
+      "Profil de l’agence",
     ]);
   });
 
@@ -81,11 +81,11 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
     expect(n.principales.map((e) => e.href)).not.toContain(`/agence/${ORG}/comptabilite`);
     expect(n.secondaires.map((e) => e.href)).toContain(`/agence/${ORG}/comptabilite`);
     expect(entreeActive([...n.principales, ...n.secondaires], `/agence/${ORG}/comptabilite`)?.libelle).toBe(
-      "Écritures & rapports"
+      "Écritures et rapports"
     );
     expect(n.principales.map((e) => e.libelle)).toContain("Mon portefeuille");
     // Loyers & charges : au menu de l'agent depuis le 24/09 (décision du porteur).
-    expect(nav("agent").principales.map((e) => e.libelle)).toContain("Loyers & charges");
+    expect(nav("agent").principales.map((e) => e.libelle)).toContain("Loyers et charges");
     expect(c).toContain("/statistiques");
     // Rien de retiré : le profil de l'agence reste lisible, le carnet
     // d'artisans devient atteignable, et « Paramètres » ouvre son compte.
@@ -95,13 +95,13 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
     expect(nav("agent").principales.find((e) => e.libelle === "Mon compte")?.href).toBe("/compte");
     // Audit 27/09 : un même mot ne désigne plus deux écrans selon le rôle.
     expect(nav("agent").principales.map((e) => e.libelle)).not.toContain("Paramètres");
-    expect(nav("admin_agence").secondaires.map((e) => e.libelle)).toContain("Mandats & versements");
+    expect(nav("admin_agence").secondaires.map((e) => e.libelle)).toContain("Mandats et versements");
   });
 
   it("garde au propriétaire son vocabulaire et sa FAQ", () => {
     const n = nav("proprietaire_direct");
     const libelles = [...n.principales, ...n.secondaires].map((e) => e.libelle);
-    expect(libelles).toContain("Biens & locations");
+    expect(libelles).toContain("Biens et locations");
     expect(libelles).toContain("Personnes");
     expect(libelles).toContain("Aide");
     expect(libelles).not.toContain("Paramètres");
@@ -141,18 +141,18 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
     const n = nav("admin_agence");
     const toutes = [...n.principales, ...n.secondaires];
     expect(entreeActive(toutes, `/agence/${ORG}`)?.libelle).toBe("Tableau de bord");
-    expect(entreeActive(toutes, `/agence/${ORG}/parc/abc/lots/def`)?.libelle).toBe("Parc de l'agence");
-    expect(entreeActive(toutes, `/agence/${ORG}/loyers`)?.libelle).toBe("Loyers & charges");
-    expect(entreeActive(toutes, `/agence/${ORG}/comptabilite`)?.libelle).toBe("Écritures & rapports");
-    expect(entreeActive(toutes, `/agence/${ORG}/profil`)?.libelle).toBe("Profil de l'agence");
+    expect(entreeActive(toutes, `/agence/${ORG}/parc/abc/lots/def`)?.libelle).toBe("Parc de l’agence");
+    expect(entreeActive(toutes, `/agence/${ORG}/loyers`)?.libelle).toBe("Loyers et charges");
+    expect(entreeActive(toutes, `/agence/${ORG}/comptabilite`)?.libelle).toBe("Écritures et rapports");
+    expect(entreeActive(toutes, `/agence/${ORG}/profil`)?.libelle).toBe("Profil de l’agence");
     expect(entreeActive(toutes, `/agence/${ORG}/inconnu`)).toBeNull();
   });
 
   it("met dans la barre basse du téléphone les quatre entrées les plus fréquentes, alertes comprises", () => {
     const libelles = (role: RoleEspace) => entreesBarreBasse(nav(role)).map((e) => e.libelle);
-    expect(libelles("admin_agence")).toEqual(["Tableau de bord", "Parc de l'agence", "Loyers & charges", "Alertes"]);
+    expect(libelles("admin_agence")).toEqual(["Tableau de bord", "Parc de l’agence", "Loyers et charges", "Alertes"]);
     expect(libelles("agent")).toEqual(["Tableau de bord", "Mon portefeuille", "Incidents", "Alertes"]);
-    expect(libelles("proprietaire_direct")).toEqual(["Tableau de bord", "Biens & locations", "Finances", "Incidents"]);
+    expect(libelles("proprietaire_direct")).toEqual(["Tableau de bord", "Biens et locations", "Finances", "Incidents"]);
     // La barre basse ne montre que des entrées du menu : aucun chemin qu'elle seule ouvrirait.
     for (const role of ["admin_agence", "agent", "proprietaire_direct"] as RoleEspace[]) {
       const n = nav(role);
@@ -229,7 +229,7 @@ describe("Décision D27 : le propriétaire direct navigue sous /espace, les agen
     const toutes = [...n.principales, ...n.secondaires];
     expect(n.principales[0].href).toBe(`/espace/${ORG}`);
     expect(entreeActive(toutes, `/espace/${ORG}`)?.libelle).toBe("Tableau de bord");
-    expect(entreeActive(toutes, `/espace/${ORG}/parc/abc/lots/def`)?.libelle).toBe("Biens & locations");
+    expect(entreeActive(toutes, `/espace/${ORG}/parc/abc/lots/def`)?.libelle).toBe("Biens et locations");
     expect(entreeActive(toutes, `/espace/${ORG}/inconnu`)).toBeNull();
   });
 
@@ -243,7 +243,7 @@ describe("Décision D27 : le propriétaire direct navigue sous /espace, les agen
     }
     const agence = nav("admin_agence");
     for (const racine of ["/espace", "/agence"]) {
-      expect(entreeActive([...agence.principales, ...agence.secondaires], `${racine}/${ORG}/parc`)?.libelle, racine).toBe("Parc de l'agence");
+      expect(entreeActive([...agence.principales, ...agence.secondaires], `${racine}/${ORG}/parc`)?.libelle, racine).toBe("Parc de l’agence");
     }
   });
 });

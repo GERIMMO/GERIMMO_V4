@@ -39,7 +39,7 @@ test("reprise des comptes : après un rechargement, la reprise en cours se retro
 
     await sansSyntheseAlertes(page);
     await page.goto(`/espace/${ORG}/comptabilite/reprise`);
-    await expect(page.getByRole("heading", { level: 1, name: "Reprendre mes comptes" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Reprendre la comptabilité" })).toBeVisible();
     await expect(bandeau).toHaveCount(0);
 
     // ── Premier contrôle : la reprise s'ouvre.
@@ -85,7 +85,7 @@ test("reprise des comptes : après un rechargement, la reprise en cours se retro
     expect(await ouvertesDeLEspace()).toBe(0);
     expect((await reprises()).map((r) => r.statut)).toEqual(["abandonnee", "abandonnee"]);
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Reprendre mes comptes" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Reprendre la comptabilité" })).toBeVisible();
     await expect(bandeau).toHaveCount(0);
   } finally {
     try {

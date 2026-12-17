@@ -75,7 +75,7 @@ export function ReglageVisibilite({
       {/* Relecture sécurité du 23/10 : ce qu'un profil public montre, et à qui, se dit avant de le rendre public. */}
       <p className={styles.aide}>
         Profil public : les propriétaires dont un bien est dans votre zone voient le nom de votre entreprise, vos
-        métiers et votre note. Votre téléphone et votre e-mail ne leur sont transmis qu&apos;avec une demande de devis.
+        métiers et votre note. Votre téléphone et votre e-mail ne leur sont transmis qu’avec une demande de devis.
       </p>
 
       {etat.succes && (
@@ -91,8 +91,8 @@ export function ReglageVisibilite({
 
       {!publique && !siretVerifie ? (
         <p className="mt-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
-          La publication s&apos;ouvrira quand votre SIRET aura été vérifié par{" "}
-          {MARQUE.nom}. C&apos;est une vérification, effectuée par {MARQUE.nom}.
+          La publication s’ouvrira quand votre SIRET aura été vérifié par{" "}
+          {MARQUE.nom}. C’est une vérification, effectuée par {MARQUE.nom}.
         </p>
       ) : (
         <form data-saisie-confirmee action={action} className="mt-3">
@@ -173,8 +173,8 @@ export function FormulaireMetiersZones({
           </div>
         )}
         <p className={styles.aide}>
-          Vous n&apos;êtes proposé que dans vos métiers, et pour les biens situés
-          dans votre zone. C&apos;est vous qui la choisissez : vos clients ne
+          Vous n’êtes proposé que dans vos métiers, et pour les biens situés
+          dans votre zone. C’est vous qui la choisissez : vos clients ne
           peuvent pas la modifier.
         </p>
         {complement}
@@ -194,7 +194,7 @@ export function FormulaireMetiersZones({
         <fieldset>
           <legend className={CLASSE_LIBELLE}>Mes métiers</legend>
           <p className="mb-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
-            Un artisan n&apos;est proposé que dans son métier.
+            Un artisan n’est proposé que dans son métier.
           </p>
           <div className={styles.metiers}>
             {LISTE_METIERS.map((m) => (
@@ -222,13 +222,13 @@ export function FormulaireMetiersZones({
 
         <div className="space-y-1.5">
           <label htmlFor={idZones} className={CLASSE_LIBELLE}>
-            Ma zone d&apos;intervention
+            Ma zone d’intervention
           </label>
           <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
             Des codes postaux (91300) ou des départements entiers (91, 94, 77),
             séparés par des virgules. Un département couvre tous ses codes postaux.
             Le réseau {MARQUE.nom} vous propose pour les biens de cette zone ; un métier
-            retiré n&apos;est plus proposé nulle part.
+            retiré n’est plus proposé nulle part.
           </p>
           <input
             id={idZones}

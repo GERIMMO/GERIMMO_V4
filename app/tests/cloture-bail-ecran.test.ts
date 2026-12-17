@@ -194,6 +194,8 @@ describe("Clôture du bail : la date de sortie réelle (D34)", () => {
     // L'écran ne dit pas ce qu'il ne sait pas : pas de « le préavis court jusqu'au 14/10/2026 : antérieure »
     expect(html).toContain("Cette sortie est antérieure à la fin du préavis.");
     expect(html).not.toContain("Le préavis court jusqu&#x27;au");
+    // Lot E du visuel (17/12) : l’écran écrit l’apostrophe courbe ; le contrôle vaut pour les deux.
+    expect(html).not.toContain("Le préavis court jusqu’au");
     // La phrase de la base, elle, dit la vraie date
     expect(html).toContain("le préavis court jusqu&#x27;au 14/01/2027");
   });

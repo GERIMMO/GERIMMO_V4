@@ -12,6 +12,7 @@ import { saisieCompteur, saisieContrat, saisieFacture, saisieTaxeFonciere, texte
 import { indexEnMillUnites } from "@/lib/consommations";
 import { lireCollectionConsommations } from "@/lib/lecture-consommations";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 
 export type EtatConsommations = { erreur?: string; succes?: string; documentId?: string; documentEmpreinte?: string; synchronisationAReprendre?: boolean; factureId?: string };
 function actualiser(org: string) {
@@ -169,7 +170,7 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
       if (avis.error) return { erreur: sansJargon(avis.error.message), ...reprise };
       actualiser(orgId);
       return { succes: saisie.teom_cents + saisie.frais_gestion_cents > 0
-        ? `Avis enregistré : ${(saisie.teom_cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} de TEOM à répartir entre les locataires, le reste en charge déductible du propriétaire.`
+        ? `Avis enregistré : ${nombreAffiche(saisie.teom_cents / 100, { style: "currency", currency: "EUR" })} de TEOM à répartir entre les locataires, le reste en charge déductible du propriétaire.`
         : "Avis enregistré en charge déductible du propriétaire (aucune TEOM à répercuter)." };
     } else if (action === "remplacer_compteur" && cible) {
       const fin = texteConso(f, "index_fin").replace(",", ".");

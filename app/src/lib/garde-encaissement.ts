@@ -50,14 +50,14 @@ export function seuilDeConfirmation(resteDu: number, terme: number): number {
 function messageDeConfirmation(montant: number, resteDu: number, terme: number, seuil: number): string {
   if (enCentimes(resteDu) === 0 && enCentimes(terme) === 0) {
     return (
-      `Rien n'est encore enregistré. Aucun loyer n'est appelé sur ce bail et le bail n'indique pas de loyer : ` +
+      `Rien n’est encore enregistré. Aucun loyer n’est appelé sur ce bail et le bail n’indique pas de loyer : ` +
       `impossible de dire si ${eur(montant)} est un montant habituel. ` +
       `Si le locataire a bien versé ${eur(montant)}, confirmez ; sinon corrigez le montant.`
     );
   }
   const attendu = (enCentimes(resteDu) + enCentimes(terme)) / 100;
   return (
-    `Rien n'est encore enregistré. ${eur(montant)} dépasse le double de ce qui est attendu ` +
+    `Rien n’est encore enregistré. ${eur(montant)} dépasse le double de ce qui est attendu ` +
     `(reste dû ${eur(resteDu)} + un terme de ${eur(terme)} = ${eur(attendu)}, soit ${eur(seuil)} au plus pour un versement habituel). ` +
     `Vérifiez la virgule et les zéros. Si le locataire a bien versé ${eur(montant)}, confirmez ; sinon corrigez le montant.`
   );

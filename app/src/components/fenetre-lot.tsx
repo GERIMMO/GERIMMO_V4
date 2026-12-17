@@ -185,7 +185,7 @@ export function SuiviLotProprietaire({ orgId, lotId, rubrique, lectureSeule = fa
 }) {
   const [charge, charger] = useState(false);
   const titreId = useId();
-  const titre = rubrique === "documents" ? affichage === "direct" ? "Autres documents" : "Documents déposés" : rubrique === "compta" ? "Journal & dépenses" : "Historique du lot";
+  const titre = rubrique === "documents" ? affichage === "direct" ? "Autres documents" : "Documents déposés" : rubrique === "compta" ? "Journal et dépenses" : "Historique du lot";
   const contenu = (affichage === "direct" || charge) && <div className="pt-4">
     {rubrique === "documents" ? <OngletDocuments orgId={orgId} fiche={{ lot_id: lotId, portee: "gerant" }} fermer={() => {}} estProprietaire lectureSeule={lectureSeule} documentsDejaAffiches={documentsDejaAffiches} limite={limiteDocuments} autresDocuments={affichage === "direct" && !limiteDocuments} apercuIntegre={affichage === "direct"} depotDansEntete={affichage === "direct" && !!limiteDocuments} /> : rubrique === "historique" ? <OngletHistorique lotId={lotId} /> : <OngletComptabilite orgId={orgId} fiche={{ lot_id: lotId, bail_id: null }} rafraichir={() => {}} estProprietaire lectureSeule={lectureSeule} saisieDepense={saisieDepense} />}
   </div>;
@@ -547,7 +547,7 @@ function BandeauAction({
             {locataire ? "à régler" : termesImpayes > 1 ? "échus" : "échu"}
           </b>
           {locataire
-            ? " — le montant qu'il vous reste à régler."
+            ? " — le montant qu’il vous reste à régler."
             : " — le propriétaire est informé à chaque étape."}
           {!locataire && echelle && echelle.length > 0 && (
             <EchelleRelance echelons={echelle} />

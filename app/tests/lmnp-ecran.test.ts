@@ -56,15 +56,15 @@ const rendre = async (recherche: Record<string, string> = { annee: "2026" }) =>
 it("calcule le résultat de l'année depuis les appels, le livre et le registre, sans les données d'un autre espace", async () => {
   const t = await rendre();
   expect(t).toContain("Résultat estimé 2026 · Claire Fictive");
-  expect(t).toMatch(/Loyers acquis de l'année \(appels, provisions de charges comprises\) 7 800,00 €/);
+  expect(t).toMatch(/Loyers acquis de l’année \(appels, provisions de charges comprises\) 7 800,00 €/);
   expect(t).toMatch(/Charges du bien relevées dans le livre 1 080,00 €/);
-  expect(t).toMatch(/Amortissements de l'année 3 500,00 €/);
+  expect(t).toMatch(/Amortissements de l['’]année 3 500,00 €/);
   expect(t).toMatch(/Amortissement déduit 3 500,00 €/);
   expect(t).toMatch(/Bénéfice imposable estimé 3 220,00 €/);
   expect(t).toMatch(/Prélèvements sociaux estimés \(18,6 %\) 598,92 €/);
   // 30/11 (expert-comptable, point 2 b, relu au BOFiP) : plafond global, et part de loyer du terrain non retirée, dite telle quelle.
-  expect(t).toContain("appliqué à l'ensemble de vos logements meublés retenus, et non logement par logement (BOFiP, BOI-BIC-AMT-20-40-10-20, § 100)");
-  expect(t).toContain("Thira compte tous les loyers, sans retirer de part pour le terrain, qui ne s'amortit pas — point à vérifier avec votre comptable.");
+  expect(t).toContain("appliqué à l’ensemble de vos logements meublés retenus, et non logement par logement (BOFiP, BOI-BIC-AMT-20-40-10-20, § 100)");
+  expect(t).toContain("Thira compte tous les loyers, sans retirer de part pour le terrain, qui ne s’amortit pas — point à vérifier avec votre comptable.");
   expect(t).not.toContain("logement par logement, il peut différer");
   expect(t).not.toContain("Lot étranger");
   expect(t).not.toContain("999,00");
@@ -115,7 +115,7 @@ it("aucun décompte enregistré : année de 360 jours, dit comme un défaut ; le
     expect(t).toMatch(LIGNE_MARS("286,00"));
     expect(t).toContain("Décompte des jours de votre plan : année de 360 jours (mois de 30 jours) — appliqué par défaut, pas encore enregistré.");
     expect(t).toContain("Enregistrer ce décompte");
-    expect(t).toMatch(/Amortissements de l'année 3 786,00 €/);
+    expect(t).toMatch(/Amortissements de l['’]année 3 786,00 €/);
   }
   const html = renderToStaticMarkup(await PageLmnp({ params: Promise.resolve({ orgId: "parc" }), searchParams: Promise.resolve({ annee: "2026" }) }));
   // Le formulaire d'affichage ne porte plus le choix du décompte ; le lien d'export non plus.
@@ -135,13 +135,13 @@ it("décompte enregistré : la dernière version décide, à l'écran comme dans
   const t = await rendre();
   expect(t).toMatch(LIGNE_MARS("288,00"));
   // Le résultat de l'année suit le même décompte que le registre (3 500 € + 288 €), pas le défaut.
-  expect(t).toMatch(/Amortissements de l'année 3 788,00 €/);
+  expect(t).toMatch(/Amortissements de l['’]année 3 788,00 €/);
   expect(t).toMatch(/Amortissement déduit 3 788,00 €/);
   expect(t).toContain("Décompte des jours de votre plan : jours exacts (365 ou 366 jours), enregistré le 30/11/2026.");
   expect(t).toContain("Changer le décompte");
-  expect(t).toContain("Si vous reprenez un plan d'amortissement existant, gardez le sien : en changer modifie la dotation de la première et de la dernière année de chaque élément, y compris pour des années déjà déclarées");
-  expect(t).toContain("Le texte fiscal compte le temps en jours sans imposer l'un ou l'autre décompte (BOFiP, BOI-BIC-AMT-20-10)");
-  expect(t).toContain("Thira garde la date et l'auteur de chaque changement.");
+  expect(t).toContain("Si vous reprenez un plan d’amortissement existant, gardez le sien : en changer modifie la dotation de la première et de la dernière année de chaque élément, y compris pour des années déjà déclarées");
+  expect(t).toContain("Le texte fiscal compte le temps en jours sans imposer l’un ou l’autre décompte (BOFiP, BOI-BIC-AMT-20-10)");
+  expect(t).toContain("Thira garde la date et l’auteur de chaque changement.");
   expect(t).not.toMatch(/recalcule toutes les annuités|conservé dans l'historique|Les deux décomptes sont admis/);
   const csv = await (await exporter("annee=2026&personne=p1&jours=360")).text();
   expect(csv).toContain('"Décompte des jours";"Jours exacts"');
@@ -150,7 +150,7 @@ it("décompte enregistré : la dernière version décide, à l'écran comme dans
   banc.db!.tables.lmnp_conventions_jours.push({ ...org, person_id: "p1", version: 3, convention: "annee_360", cree_le: "2026-12-01T08:00:00Z" });
   const apres = await rendre();
   expect(apres).toMatch(LIGNE_MARS("286,00"));
-  expect(apres).toMatch(/Amortissements de l'année 3 786,00 €/);
+  expect(apres).toMatch(/Amortissements de l['’]année 3 786,00 €/);
   expect(await (await exporter()).text()).toContain('"Décompte des jours";"Année de 360 jours"');
 });
 
@@ -208,7 +208,7 @@ it("réservé au propriétaire direct ; en supervision, la saisie est fermée", 
 it("une société n'est pas calculée en LMNP", async () => {
   banc.db!.tables.persons[0].qualite = "SCI";
   const t = await rendre();
-  expect(t).toMatch(/est une société, ou relève de l'impôt sur les sociétés/);
+  expect(t).toMatch(/est une société, ou relève de l’impôt sur les sociétés/);
   expect(t).not.toMatch(/Bénéfice imposable/);
 });
 
@@ -247,7 +247,7 @@ it("frais de l'activité et reports d'avant Thira entrent dans le calcul de l'an
   banc.db!.tables.lmnp_reports_initiaux = [{ ...org, person_id: "p1", annee: 2026, version: 1, amortissements_differes_cents: 100_000, deficits: [{ annee: 2020, montant_cents: 30_000 }], justification: "Liasse 2031 de 2025" }];
   const t = await rendre();
   // Plafond 6 720 ; 3 500 de l'année + 1 000 reportés = 4 500 déduits ; 7 800 − 1 080 − 480 − 4 500 = 1 740 ; déficit 2020 imputé (300).
-  expect(t).toMatch(/Frais liés à l'activité \(comptable, CFE…\) 480,00 €/);
+  expect(t).toMatch(/Frais liés à l['’]activité \(comptable, CFE…\) 480,00 €/);
   expect(t).toMatch(/Amortissement déduit 4 500,00 €/);
   expect(t).toMatch(/Déficits antérieurs imputés 300,00 €/);
   expect(t).toMatch(/Bénéfice imposable estimé 1 440,00 €/);
@@ -300,7 +300,7 @@ it("reprise d'un bail en novembre 2025 : 2025 incomplète n'entre pas dans le ca
 it("indivision : résultat de l'indivision signalé, sans estimation de prélèvements ni comparaison micro", async () => {
   banc.db!.tables.persons[0].qualite = "Indivision (personnes physiques)";
   const t = await rendre();
-  expect(t).toMatch(/ce résultat est celui de l'indivision/);
+  expect(t).toMatch(/ce résultat est celui de l’indivision/);
   expect(t).not.toMatch(/Prélèvements sociaux estimés/);
   expect(t).not.toContain("Vérifier le plafond du micro-BIC");
 });

@@ -6,6 +6,7 @@ import { identifiantsOpposes, libelleTranche, STATUTS_LISTE_ATTENTE, type Statut
 import { createClient } from "@/lib/supabase/server";
 import { BoutonsStatutAgence } from "./boutons-statut";
 import { OngletsRubrique } from "@/app/admin/nav-admin";
+import { AdresseEmail } from "@/components/adresse-email";
 
 export const metadata = { title: "Liste d’attente des agences" };
 
@@ -53,7 +54,7 @@ export default async function PageListeAttenteAgences() {
         <div className="entete-page"><TitreEcran rubrique="commercial">Liste d’attente des agences</TitreEcran></div>
         <OngletsRubrique />
         <p role="alert" className="err">
-          Impossible de charger la page pour l&apos;instant — rechargez dans un instant.
+          Impossible de charger la page pour l’instant — rechargez dans un instant.
         </p>
       </main>
     );
@@ -144,7 +145,7 @@ export default async function PageListeAttenteAgences() {
                       {i.email}
                     </a>
                   ) : (
-                    <span className="break-all">{i.email}</span>
+                    <span className="[overflow-wrap:anywhere]"><AdresseEmail adresse={i.email} /></span>
                   )}
                   {i.telephone && <span className="text-muted-foreground"> · {i.telephone}</span>}
                   <span className="text-muted-foreground"> · {i.code_postal}</span>

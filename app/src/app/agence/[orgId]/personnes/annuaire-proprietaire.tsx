@@ -54,7 +54,7 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
         <Label htmlFor={idRecherche} className="sr-only">Filtrer les fiches</Label>
         <Input id={idRecherche} type="search" value={recherche} disabled={listeIllisible}
           onChange={(event) => setRecherche(event.target.value)} aria-controls={idListe}
-          placeholder="Nom, email, téléphone…" />
+          placeholder="Nom, e-mail, téléphone…" />
         {recherche && <button type="button" onClick={() => setRecherche("")} aria-label="Effacer la recherche"><X size={17} /></button>}
       </div>
       <p className={styles.repere}><UsersRound size={16} aria-hidden="true" />
@@ -105,7 +105,7 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
                 </span>
               </span>
               <span className={styles.coordonnees}>
-                <span data-manquant={!personne.email}><Mail size={15} aria-hidden="true" /><span>{personne.email || "Email non renseigné"}</span></span>
+                <span data-manquant={!personne.email}><Mail size={15} aria-hidden="true" /><span>{personne.email || "E-mail non renseigné"}</span></span>
                 <span data-manquant={!personne.telephone}><Phone size={15} aria-hidden="true" /><span>{personne.telephone || "Téléphone non renseigné"}</span></span>
               </span>
               <span className={styles.acces}>

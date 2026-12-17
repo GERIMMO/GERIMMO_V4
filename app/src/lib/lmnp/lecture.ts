@@ -122,7 +122,7 @@ export async function lireDonneesLmnp(supabase: SupabaseClient, orgId: string, p
       .is("retiree_le", null).gte("annee", debut).lte("annee", fin).order("id").range(a, b), l => l.id),
   ]);
   if (reportsLus.error || !reportsLus.data || reportsLus.data.length >= 1000) return echec("les reports saisis");
-  if (chargesLues.echec) return echec("les frais de l'activité");
+  if (chargesLues.echec) return echec("les frais de l’activité");
   const reports = new Map<number, ReportsInitiaux>();
   for (const r of reportsLus.data) {
     if (reports.has(r.annee)) continue;

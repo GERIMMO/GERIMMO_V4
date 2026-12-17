@@ -6,7 +6,7 @@ import { MARQUE } from "@/lib/marque";
 export const metadata = metadonneesPubliques({
   titre: `Calcul de rentabilité locative — Outil gratuit ${MARQUE.nom}`,
   description:
-    "Rentabilité brute et nette de charges d'un investissement locatif (taxe foncière, assurance, gestion, vacance), et cash-flow mensuel avec votre crédit. Gratuit, sans compte.",
+    "Rentabilité brute et nette de charges d’un investissement locatif (taxe foncière, assurance, gestion, vacance), et cash-flow mensuel avec votre crédit. Gratuit, sans compte.",
   chemin: "/outils/rentabilite-locative",
 });
 
@@ -17,19 +17,19 @@ export default function PageRentabiliteLocative() {
     <CoquilleOutil
       chemin="/outils/rentabilite-locative"
       titre="Rentabilité locative"
-      promesse="Ce que rapporte vraiment un investissement locatif : rentabilité brute, rentabilité nette de charges et, si vous empruntez, le cash-flow de chaque mois."
+      promesse="Ce que rapporte vraiment un investissement locatif : rentabilité brute, rentabilité nette de charges et, si vous empruntez, la trésorerie de chaque mois (le « cash-flow »)."
       calcul={
         <>
           <p className="outil-formule">Rentabilité brute = loyer annuel hors charges ÷ prix total</p>
           <p className="outil-formule">Rentabilité nette = (loyer annuel − charges − vacance) ÷ prix total</p>
           <p>
-            Le prix total additionne le prix d&apos;achat, les frais d&apos;acquisition et les travaux. La rentabilité nette
-            retire les charges non récupérables, la taxe foncière, l&apos;assurance, la gestion et la vacance (en mois de
+            Le prix total additionne le prix d’achat, les frais d’acquisition et les travaux. La rentabilité nette
+            retire les charges non récupérables, la taxe foncière, l’assurance, la gestion et la vacance (en mois de
             loyer).
           </p>
           <p>
-            Cash-flow mensuel = revenu net annuel ÷ 12 − mensualité. La mensualité se calcule par la formule
-            d&apos;annuité (hors assurance emprunteur), ou se saisit directement.
+            Trésorerie mensuelle = revenu net annuel ÷ 12 − mensualité. La mensualité se calcule par la formule
+            d’annuité (hors assurance emprunteur), ou se saisit directement.
           </p>
         </>
       }
@@ -37,10 +37,10 @@ export default function PageRentabiliteLocative() {
         <ul>
           <li>Les montants sont annuels, sauf le loyer et la mensualité.</li>
           <li>
-            Le cash-flow est calculé avant impôt ; ajoutez l&apos;assurance emprunteur à la mensualité si vous la payez à
+            La trésorerie est calculée avant impôt ; ajoutez l’assurance emprunteur à la mensualité si vous la payez à
             part.
           </li>
-          <li>La fiscalité dépend du régime (location nue ou meublée, micro ou réel) : elle n&apos;est pas comptée ici.</li>
+          <li>La fiscalité dépend du régime (location nue ou meublée, micro ou réel) : elle n’est pas comptée ici.</li>
         </ul>
       }
     >

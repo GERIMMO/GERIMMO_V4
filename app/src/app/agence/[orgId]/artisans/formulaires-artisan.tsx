@@ -69,7 +69,7 @@ function ChampsMetiersEtZones({
         </div>
       </fieldset>
       <div className="space-y-1.5">
-        <Label htmlFor={idCodes}>Zone d&apos;intervention — codes postaux ou départements *</Label>
+        <Label htmlFor={idCodes}>Zone d’intervention — codes postaux ou départements *</Label>
         <Input
           id={idCodes}
           name="codes_postaux"
@@ -79,7 +79,7 @@ function ChampsMetiersEtZones({
           required
         />
         <p className="text-sm text-muted-foreground">
-          Séparés par un espace ou une virgule. L&apos;artisan n&apos;est proposé
+          Séparés par un espace ou une virgule. L’artisan n’est proposé
           que pour un bien dont le code postal figure ici — mettez au moins celui
           de son secteur principal.
         </p>
@@ -132,7 +132,7 @@ export function FormulaireNouvelArtisan({ orgId }: { orgId: string }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={idEmail}>Courriel</Label>
+          <Label htmlFor={idEmail}>E-mail</Label>
           <Input
             id={idEmail}
             name="email"
@@ -144,12 +144,12 @@ export function FormulaireNouvelArtisan({ orgId }: { orgId: string }) {
       </div>
       <ChampsMetiersEtZones valeurs={etat.valeurs} />
       <Retour etat={etat} />
-      <BoutonEnvoi enCoursTexte="Enregistrement…">Enregistrer l&apos;artisan</BoutonEnvoi>
+      <BoutonEnvoi enCoursTexte="Enregistrement…">Enregistrer l’artisan</BoutonEnvoi>
       {/* Une place par idée (24/09) : attestations et visibilité sont dites
           sous le titre de la carte, pas ici. */}
       <p className="text-sm text-muted-foreground">
         Si le SIRET existe déjà chez {MARQUE.nom}, sa fiche vous est rattachée au lieu
-        d&apos;être dupliquée.
+        d’être dupliquée.
       </p>
     </form>
   );
@@ -236,7 +236,7 @@ export function FormulaireBlacklistLocale({
       </BoutonEnvoi>
       <p className="text-sm text-muted-foreground">
         Le motif est conservé trois ans, puis purgé — et la mesure tombe avec
-        lui. Elle ne vaut que pour {chezVous}. Impossible tant qu&apos;une
+        lui. Elle ne vaut que pour {chezVous}. Impossible tant qu’une
         intervention est en cours.
       </p>
     </form>

@@ -17,13 +17,13 @@ export const OUTILS: Outil[] = [
     titre: "Calcul de la révision de loyer (IRL)",
     suite: "Depuis la fiche du bail, vérifiez la clause et les indices avant de décider de la révision du loyer.",
     resume:
-      "Le nouveau loyer selon l'indice de référence des loyers, les pièges de trimestre et de délai, et la lettre au locataire.",
+      "Le nouveau loyer selon l’indice de référence des loyers, les pièges de trimestre et de délai, et la lettre au locataire.",
   },
   {
     chemin: "/outils/quittance-de-loyer",
     titre: "Quittance de loyer",
     suite: "Dans votre espace, enregistrez la somme réellement reçue pour retrouver la quittance de chaque loyer soldé ou un reçu partiel.",
-    resume: "Une quittance à imprimer, ou un reçu de paiement partiel si le terme n'est pas soldé.",
+    resume: "Une quittance à imprimer, ou un reçu de paiement partiel si le terme n’est pas soldé.",
   },
   {
     chemin: "/outils/comparateur-gli-visale",
@@ -36,13 +36,13 @@ export const OUTILS: Outil[] = [
     titre: "Simulateur LMNP",
     suite: "La simulation du meublé repose sur vos hypothèses. Votre espace vous permet de classer vos dépenses et d’exporter le journal à votre expert-comptable.",
     resume:
-      "Location meublée de longue durée : micro-BIC ou régime réel, l'impôt de l'année et l'amortissement reporté.",
+      "Location meublée de longue durée : micro-BIC ou régime réel, l’impôt de l’année et l’amortissement reporté.",
   },
   {
     chemin: "/outils/rentabilite-locative",
     titre: "Rentabilité locative",
     suite: "L’estimation dépend de vos hypothèses. Une fois le bien loué, suivez dans votre espace les sommes réellement reçues et les dépenses que vous enregistrez.",
     resume:
-      "Rentabilité brute et nette de charges d'un investissement, et trésorerie mensuelle si vous empruntez.",
+      "Rentabilité brute et nette de charges d’un investissement, et trésorerie mensuelle si vous empruntez.",
   },
 ];

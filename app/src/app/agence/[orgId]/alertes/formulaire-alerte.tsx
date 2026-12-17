@@ -114,7 +114,7 @@ export function FormulaireAlerte({
         </p>
       )}
       <BoutonEnvoi className="w-full" enCoursTexte="Création…">
-        {estProprietaire ? "Créer le rappel" : "Créer l'alerte"}
+        {estProprietaire ? "Créer le rappel" : "Créer l’alerte"}
       </BoutonEnvoi>
     </form>
   );

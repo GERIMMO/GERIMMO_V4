@@ -9819,3 +9819,15 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
   avant : textes de l'abonnement et du paiement, textes repris dans les PDF, phrase de suppression du compte (accueil,
   tarifs), conseils pour choisir un locataire, phrase des données d'une location (Mon compte, Mes données).
 - Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md`.
+
+## [2026-12-17] deploy | Formulaires et règle de dessin (PR #442 et #443) en production (`main` `82cba6f`)
+
+- Accord du dirigeant (« Oui et commence le lot E »), mise en ligne contrôlée n° 51 approuvée par lui, sans migration.
+- `/api/sante` affiche `82cba6f` ; recette de production n° 84 : 69 parcours réussis.
+
+## [2026-12-17] deploy | Mots et petite typographie (PR #445) en production (`main` `20f6571`)
+
+- Accord du dirigeant (« C'est approuvé, pour le lot E, fusionne et publie ») ; PR fusionnée après un contrôle complet
+  vert ; mise en ligne contrôlée n° 52 approuvée par lui (« C'est approuvé »), sans migration.
+- Avant la fusion, seuls les tests ont suivi les nouveaux textes de l'écran (tests avec base et parcours navigateur).
+- `/api/sante` affiche `20f6571` ; recette de production n° 85 : 69 parcours réussis.

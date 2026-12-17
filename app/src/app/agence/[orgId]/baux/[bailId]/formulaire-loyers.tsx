@@ -848,7 +848,7 @@ export function FormulaireLoyers({
                 className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
               >
                 <option value="" disabled>
-                  —
+                  Choisir
                 </option>
                 {[1, 2, 3, 4].map((t) => (
                   <option key={t} value={t}>

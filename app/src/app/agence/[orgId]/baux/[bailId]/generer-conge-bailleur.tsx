@@ -111,7 +111,7 @@ export function GenererCongeBailleur({
           <>
             <div className="space-y-1">
               <Label htmlFor="conge-b-prix" className="text-xs">
-                Prix de vente proposé (€){prixExige ? " — obligatoire" : " — facultatif en meublé"}
+                Prix de vente proposé (€){prixExige ? " (obligatoire)" : " (facultatif en meublé)"}
               </Label>
               <Input
                 id="conge-b-prix"
@@ -123,7 +123,7 @@ export function GenererCongeBailleur({
             </div>
             <div className="space-y-1">
               <Label htmlFor="conge-b-conditions" className="text-xs">
-                Conditions de la vente{prixExige ? " — obligatoires" : " — facultatives en meublé"}
+                Conditions de la vente{prixExige ? " (obligatoires)" : " (facultatives en meublé)"}
               </Label>
               <Input
                 id="conge-b-conditions"
@@ -196,7 +196,7 @@ export function GenererCongeBailleur({
                 onChange={(e) => setAcheteOccupe(e.target.value === "oui" ? "oui" : e.target.value === "non" ? "non" : "")}
                 className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
               >
-                <option value="">Choisir…</option>
+                <option value="">Choisir</option>
                 <option value="non">Non</option>
                 <option value="oui">Oui</option>
               </select>

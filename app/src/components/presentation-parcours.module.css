@@ -79,7 +79,6 @@
 .verification { color:var(--texte-secondaire); font-size:12px; margin:-8px 0 16px; }
 .verificationErreur { color:var(--destructive); font-size:13px; margin:-8px 0 16px; }
 
-.legendePastille { display:inline-block; width:8px; height:8px; margin-right:5px; border-radius:50%; background:var(--destructive); vertical-align:middle; }
 
 /* Création du lot : même gabarit, formulaire initial et repères en direct. */
 .etape:disabled { cursor:not-allowed; opacity:.55; }
@@ -100,7 +99,6 @@
 .creation :global(.saisie-repere > span) { display:none; }
 .creation :global(.saisie-repere h2) { font-family:var(--font-interface),sans-serif; font-size:15px; }
 .creation :global(.saisie-repere p) { font-size:12px; }
-.parcoursLot :global(label):has(~ :is(input,textarea,select):required:invalid)::after { content:""; width:8px; height:8px; flex-shrink:0; display:inline-block; border-radius:50%; background:var(--destructive); margin-left:4px; }
 .creation :global(input:required:invalid) { box-shadow:none; }
 .creation :global(.text-sm.text-muted-foreground) { font-size:12px; line-height:1.6; }
 .creation :global([data-lots-section]) { border:0; padding-top:0; }

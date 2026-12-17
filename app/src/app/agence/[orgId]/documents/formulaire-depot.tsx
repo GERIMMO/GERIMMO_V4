@@ -126,7 +126,7 @@ function ChampsDepot({ personnes, lienAnnuler, typeInitial, lot, etat, soumettre
       </label>}
 
       <details className={styles.options}>
-        <summary><span>{personnes.length ? "Renommer ou lier à une personne" : "Renommer le document"} <small>Facultatif</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
+        <summary><span>{personnes.length ? "Renommer ou lier à une personne" : "Renommer le document"} <small>(facultatif)</small></span><ChevronDown size={16} aria-hidden="true" /></summary>
         <div className={styles.champsOptions}>
           <div className={styles.champ}>
             <Label htmlFor={`${id}-titre`}>Nom du document</Label>

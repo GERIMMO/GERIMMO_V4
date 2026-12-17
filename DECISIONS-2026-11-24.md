@@ -733,3 +733,36 @@ mot pour mot :
   du réseau, Artisans à valider, Demandes de contact, Consignes du dirigeant), les autres doublons étant laissés au lot
   suivant ; le lien « Revenir à la mission » du compte rendu de l'artisan est gardé (décision du lot 60) ; les noms qui
   diffèrent entre menu, onglet et titre sont laissés au choix de mots (lot E).
+- **Surveillance de la PR #441, 16/12 (heure de Paris)**, texte reçu mot pour mot : « Oui », en réponse à « Voulez-vous
+  que je surveille le contrôle automatique de la PR n° 441 et que je corrige seul ses éventuelles erreurs, sans la
+  fusionner ? ». Lecture : surveillance de la PR #441 (lot B du visuel), corrections des seules erreurs du contrôle
+  automatique, sans fusion ni mise en ligne.
+- **Fusion de la PR #441, 16/12 vers 16 h 20 (heure de Paris)**, texte reçu mot pour mot : « Oui », en réponse à
+  « Voulez-vous que je fusionne la PR n° 441, sans la mettre en ligne ? ». Fait : fusion par squash sur sa tête vérifiée
+  `33e9c09c` (CI verte) ; `main` `affd309f`. Contrôle automatique de `main` `affd309f` réussi (passage 49831239985).
+  Aucune migration dans le lot B.
+- **Mise en ligne du lot B, 16/12 (heure de Paris)**, texte reçu mot pour mot : « Oui », en réponse à « Voulez-vous que
+  je mette en ligne le lot B ? ». Lecture : publication contrôlée de `main` `affd309f` (aucune migration, base
+  compatible) ; l'approbation de `gerimmo-production` reste au dirigeant. Puis, vers 23 h 35 (heure de Paris), texte
+  reçu mot pour mot : « C'est fait ». Approbation par le dirigeant de la mise en ligne n° 50 (passage 49869535643) ;
+  `/api/sante` affiche `affd309`. Recette de production n° 83 (passage 49922635844) : 69 parcours réussis, comptes
+  éphémères supprimés.
+- **Lots C et D du visuel, 17/12 vers 00 h 30 (heure de Paris)**, textes reçus mot pour mot : « La suite », puis « Fais
+  le lot c et d ». Lecture prudente : préparer le lot C (une seule règle de dessin : titres, boutons, onglets, états
+  vides, cartes, couleurs d'état) et le lot D (formulaires) de l'audit du visuel du 15/12, chacun dans sa propre PR,
+  sans fusion ni mise en ligne ; aucune nouvelle fonctionnalité, aucune migration ni changement de base ; contrôle
+  avant / après sur le banc local (pas de prévisualisation sur téléphone, comme demandé le 15/12) ; conditions
+  générales, conditions des artisans et pages légales non touchées ; choix de mots laissés au lot E. Ni fusion ni mise
+  en ligne sans « Fusionne » et « Publie ».
+- **Décisions prudentes du lot D (formulaires), 17/12**, à confirmer par le dirigeant : un seul repère des champs
+  obligatoires, l'astérisque « * » dans le libellé avec une seule légende « Les champs marqués * sont obligatoires. »
+  (la pastille rouge du parcours guidé du bien est remplacée par cette astérisque) ; la pastille de complétude du bail
+  est gardée (elle dit « rempli / à remplir », pas « obligatoire ») ; les obligations conditionnelles restent écrites en
+  toutes lettres (« obligatoire si révision annuelle », congé du bailleur « obligatoire » ou « facultatif en meublé ») ;
+  les formulaires qui ne marquaient rien restent sans repère ; un seul mot pour le reste, « (facultatif) » ; le choix
+  par défaut des listes dit « Choisir » (avec un complément quand il aide), sans tirets ni points de suspension, et
+  « Non précisée » quand la pièce n'est pas obligatoire ; le numéro d'étape n'apparaît qu'une fois (« Étape N sur M ») ;
+  les quatre envois de fichier encore natifs passent au bouton français « Choisir un fichier » ; les deux champs photo
+  cachés exprès sont laissés ; « Sélectionnez un bien » (un état vide) est laissé au lot E. La recette de production
+  accepte l'ancien et le nouveau libellé (« Nom du bien », « Adresse ») pour rester valable avant et après la mise en
+  ligne.

@@ -5,6 +5,7 @@ import consoStyles from "./consommations.module.css";
 import { useParcoursDepense } from "./parcours-depense";
 import { flushSync } from "react-dom";
 import { useId, useRef, useState } from "react";
+import { ChampFichier } from "@/components/champ-fichier";
 import { Plus, Upload } from "lucide-react";
 import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { ajouterDepenseSimple } from "@/app/actions/depense-simple";
@@ -47,6 +48,7 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
   const iaBientot=useIABientot();
   const [message,setMessage]=useState("");
   const listeFournisseurs=useId();
+  const idFichier=useId();
   const lots=p.lots.filter(l=>l.etat!=="archive");
   const [lotId,setLotId]=useState(p.lotId ?? "");
   const initial=contexteDepenseSimple(p.contrats,lotId||null);
@@ -78,7 +80,8 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
   const TitreSaisie = guide ? "h2" : "h3";
   return <form ref={form} action={action} onReset={e=>e.preventDefault()} data-saisie-confirmee className={styles.formulaire} aria-busy={pending||lecture}>
     <div className={styles.entete}><TitreSaisie>{guide ? "Facture et informations" : "Ajouter une facture"}</TitreSaisie><button type="button" disabled={pending||lecture} onClick={()=>fermer()}>Annuler</button></div>
-    <label className={styles.depot}><Upload size={22} aria-hidden="true"/><span>Facture ou justificatif</span><input ref={fichier} name="document" type="file" accept="application/pdf,image/jpeg,image/png" required disabled={pending||lecture} onChange={()=>{setMessage("");setNatureLue("");}}/></label>
+    {/* Lot D du visuel (17/12) : le champ de fichier en français, comme ailleurs. */}
+    <div className={styles.depot}><Upload size={22} aria-hidden="true"/><label htmlFor={idFichier}>Facture ou justificatif</label><ChampFichier ref={fichier} id={idFichier} name="document" accept="application/pdf,image/jpeg,image/png" required disabled={pending||lecture} onChange={()=>{setMessage("");setNatureLue("");}}/></div>
     {iaUtilisable && <><button type="button" onClick={lire} disabled={pending||lecture} className={styles.lire}>{lecture ? "Lecture…" : "Préremplir depuis la facture"}</button>
     <p className={styles.noteLecture}>Si vous utilisez ce bouton, la facture sera transmise à OpenAI, le prestataire d’IA de {MARQUE.nom}, établi aux États-Unis, pour y être lue. Sinon, renseignez les informations ci-dessous.</p></>}
     {!iaUtilisable && iaBientot && <div className="flex flex-wrap items-center gap-2" data-lecture-bientot><button type="button" disabled className={styles.lire}>Préremplir depuis la facture</button><BadgeBientot/></div>}

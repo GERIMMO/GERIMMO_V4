@@ -31,8 +31,8 @@ test("l'agent voit « Ajouter un bien » sur son portefeuille", async ({ page })
 test("le formulaire lui répond — et le bien qu'il crée reste visible", async ({ page }) => {
   const nom = `Bien agent ${Date.now()}`;
   await page.goto(`/agence/${ORG}/parc/nouveau`);
-  await page.getByLabel("Nom du bien", { exact: true }).fill(nom);
-  await page.getByLabel("Adresse", { exact: true }).fill("9 rue de l’Essai");
+  await page.getByLabel("Nom du bien *", { exact: true }).fill(nom);
+  await page.getByLabel("Adresse *", { exact: true }).fill("9 rue de l’Essai");
   await page.getByLabel("Code postal").fill("75011");
   await page.getByLabel("Ville").fill("Paris");
   await page.getByLabel(/Année de construction/).fill("1998");

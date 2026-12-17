@@ -159,7 +159,7 @@ export function FormulaireCloture({
           className={classeSelect}
         >
           <option value="" disabled>
-            Choisissez…
+            Choisir
           </option>
           {motifs.map((m) => (
             <option key={m} value={m}>
@@ -304,7 +304,7 @@ export function FormulaireAttribution({
             className={`${classeSelect} flex-1 basis-[180px]`}
             aria-label="Attribuer à"
           >
-            <option value="">— Non attribué —</option>
+            <option value="">Non attribué</option>
             {membres.map((m) => (
               <option key={m.account_id} value={m.account_id}>
                 {m.email}

@@ -57,8 +57,8 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await profil.getByRole("button", { name: "Enregistrer mon profil" }).click();
   await expect(profil.getByText("Vos modifications ont bien été sauvegardées.")).toBeVisible();
   await page.goto(espace+"/parc/nouveau");
-  for (const [nom,valeur] of [["Nom du bien","Résidence des Acacias"],["Adresse","9 rue des Acacias"],["Code postal","69003"],["Ville","Lyon"],["Année de construction","1998"],["Parties communes","Hall"],["Accès internet","Fibre"]]) {
-    await page.getByLabel(nom,{exact:["Nom du bien","Adresse"].includes(nom)}).fill(valeur);
+  for (const [nom,valeur] of [["Nom du bien *","Résidence des Acacias"],["Adresse *","9 rue des Acacias"],["Code postal","69003"],["Ville","Lyon"],["Année de construction","1998"],["Parties communes","Hall"],["Accès internet","Fibre"]]) {
+    await page.getByLabel(nom,{exact:["Nom du bien *","Adresse *"].includes(nom)}).fill(valeur);
   }
   await suivant();
   await page.getByLabel(/Surface.*m²/).fill("42");

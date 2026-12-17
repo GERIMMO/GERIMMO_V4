@@ -1,6 +1,7 @@
 "use client";
 
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+import { ChampFichier } from "@/components/champ-fichier";
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -109,10 +110,11 @@ export function ControleDuReleve({ orgId, mois, version, ecritures, compteFonds 
     <form data-saisie-confirmee className="loc-carte space-y-4" onSubmit={event => { event.preventDefault(); enregistrer(event.currentTarget); }}>
       <h2 className="text-lg font-semibold">Contrôler le relevé</h2>
       <fieldset disabled={attente} className="min-w-0 space-y-4">
-        <label className="grid gap-2 text-sm">Relevé bancaire du mois (CSV ou OFX)
-          <input type="file" name="releve_local" className="min-w-0 max-w-full" accept=".csv,.ofx,text/csv,application/x-ofx"
+        {/* Lot D du visuel (17/12) : le champ de fichier en français, comme ailleurs. */}
+        <div className="grid gap-2 text-sm"><label htmlFor="releve-local">Relevé bancaire du mois (CSV ou OFX)</label>
+          <ChampFichier id="releve-local" name="releve_local" accept=".csv,.ofx,text/csv,application/x-ofx"
             aria-describedby="aide-releve" onChange={e => void lireFichier(e.target.files?.[0])} />
-        </label>
+        </div>
         <p id="aide-releve" className="text-sm text-muted-foreground">
           Le fichier et ses libellés bancaires restent sur cet appareil. Les dates, montants et décisions sont conservés à la confirmation.
           Pour un mois sans mouvement, importez le CSV avec ses en-têtes et reportez les deux soldes identiques.

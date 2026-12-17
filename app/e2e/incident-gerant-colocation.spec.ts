@@ -52,20 +52,20 @@ for (const largeur of [390, 1440]) {
       await page.goto(`/espace/${ORG}/incidents/nouveau?lot=${lot}`);
 
       // Deux baux en cours : la chambre est demandée, avec les espaces partagés pour « aucune chambre ».
-      const chambre = page.getByLabel("Chambre concernée", { exact: true });
+      const chambre = page.getByLabel("Chambre concernée *", { exact: true });
       await expect(chambre).toHaveAttribute("required", "");
       await expect(chambre.locator("option")).toHaveText([
-        "Choisissez la chambre…", "Chambre A — TEST Coloc Alice", "Chambre B — TEST Coloc Benoît", "Espaces partagés ou tout le logement",
+        "Choisir la chambre", "Chambre A — TEST Coloc Alice", "Chambre B — TEST Coloc Benoît", "Espaces partagés ou tout le logement",
       ]);
       // Sans pièce enregistrée, la liste générique reste ; les chambres nommées remplacent « Chambre ».
-      await expect(page.getByLabel("Pièce concernée — Facultatif").locator("option")).toHaveText([
-        "—", "Cuisine", "Salle d'eau", "Séjour", "Chambre A", "Chambre B", "Entrée ou couloir", "Parties communes",
+      await expect(page.getByLabel("Pièce concernée (facultatif)").locator("option")).toHaveText([
+        "Non précisée", "Cuisine", "Salle d'eau", "Séjour", "Chambre A", "Chambre B", "Entrée ou couloir", "Parties communes",
       ]);
 
       // Sans chambre choisie, le navigateur bloque l'envoi.
-      await page.getByLabel("Catégorie", { exact: true }).selectOption({ index: 1 });
-      await page.getByLabel("Description", { exact: true }).fill("Essai local : la porte de la chambre ne ferme plus");
-      await page.getByLabel("Pièce concernée — Facultatif").selectOption("Cuisine");
+      await page.getByLabel("Catégorie *", { exact: true }).selectOption({ index: 1 });
+      await page.getByLabel("Description *", { exact: true }).fill("Essai local : la porte de la chambre ne ferme plus");
+      await page.getByLabel("Pièce concernée (facultatif)").selectOption("Cuisine");
       await page.getByRole("button", { name: "Déclarer l'incident" }).click();
       await expect(page).toHaveURL(/\/incidents\/nouveau/);
       expect(await chambre.evaluate((e) => (e as HTMLSelectElement).validity.valueMissing)).toBe(true);

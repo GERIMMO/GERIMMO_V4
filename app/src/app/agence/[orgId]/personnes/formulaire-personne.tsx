@@ -31,6 +31,7 @@ import { ETAPES_BAIL } from "@/lib/champs-etape-bail";
 import { ETAPE_PERSONNES_BAIL, lienRetourBailApresPersonne, type RolePersonneBail, type SuiteBailPersonne } from "@/lib/retour-bail-personne";
 import { FormulaireBailLot } from "../parc/[bienId]/lots/[lotId]/formulaire-bail-lot";
 import { MARQUE } from "@/lib/marque";
+import { LegendeChamps } from "@/components/titre-ecran";
 
 export type LotRattachable = { id: string; libelle: string };
 const ROLES = [
@@ -42,7 +43,7 @@ const ETAPES = [
   { titre: "Rôle", detail: "Choisir le rôle de la personne", icone: UserRoundPlus },
   { titre: "Identité", detail: "Renseigner les informations personnelles", icone: ContactRound },
   { titre: "Coordonnées", detail: "Indiquer les contacts et l’adresse", icone: MapPin },
-  { titre: "Justificatifs", detail: "Déposer les pièces ou préparer une demande — Facultatif", icone: Files },
+  { titre: "Justificatifs", detail: "Déposer les pièces ou préparer une demande (facultatif)", icone: Files },
   { titre: "Récapitulatif", detail: "Relire les informations avant de créer la fiche", icone: ClipboardCheck },
 ];
 const VIDE = { siren:"", nom:"", prenom:"", date_naissance:"", commune_naissance:"", email:"", telephone:"", address_line1:"", postal_code:"", city:"" };
@@ -147,7 +148,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
   const Icone = ETAPES[etape].icone;
   function champ(nom: Champ, libelle: string, options: {type?: string; facultatif?: boolean; max?: number; autoComplete?: string; large?: boolean; aide?: string} = {}) {
     return <div className={`${styles.champ} ${options.large ? styles.large : ""}`}>
-      <Label htmlFor={`p-${nom}`}>{libelle}{options.facultatif ? " — Facultatif" : " *"}</Label>
+      <Label htmlFor={`p-${nom}`}>{libelle}{options.facultatif ? " (facultatif)" : " *"}</Label>
       <Input id={`p-${nom}`} name={nom} type={options.type ?? "text"} required={!options.facultatif} maxLength={options.max ?? 120} autoComplete={options.autoComplete}
         value={valeurs[nom]} onChange={e => {
           const valeur = e.currentTarget.value;
@@ -198,9 +199,9 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
       {creationId && <input type="hidden" name="creation_id" value={creationId} />}
       {personneMorale && <input type="hidden" name="morale" value="on" />}
       {dansParcours && <input type="hidden" name="rester_dans_parcours" value="1" />}
-      <header className={parcours.entete}><span className={parcours.icone}><Icone size={23} aria-hidden="true" /></span><div><span className={parcours.surtitre}>Étape {String(etape+1).padStart(2,"0")} / 5</span><h2 ref={titre} tabIndex={-1} data-titre-reprise>{ETAPES[etape].titre}</h2><p>{ETAPES[etape].detail}.</p></div>{role && <div className={parcours.resumeLot}><strong>{roles.find(r=>r.cle===role)?.libelle}</strong><p>{personneMorale ? valeurs.nom : [valeurs.prenom,valeurs.nom].filter(Boolean).join(" ")}</p></div>}</header>
+      <header className={parcours.entete}><span className={parcours.icone}><Icone size={23} aria-hidden="true" /></span><div>{/* Le numéro d’étape ne se lit qu’une fois : « Étape 1 sur 5 », dans la navigation (lot D du visuel, 17/12). */}<h2 ref={titre} tabIndex={-1} data-titre-reprise>{ETAPES[etape].titre}</h2><p>{ETAPES[etape].detail}.</p></div>{role && <div className={parcours.resumeLot}><strong>{roles.find(r=>r.cle===role)?.libelle}</strong><p>{personneMorale ? valeurs.nom : [valeurs.prenom,valeurs.nom].filter(Boolean).join(" ")}</p></div>}</header>
       <div className={parcours.corps}>
-        {(etape===1 || etape===2) && <p className={parcours.aide}><span className={parcours.legendePastille} aria-hidden="true" />Pastille rouge : information obligatoire à compléter.</p>}
+        {(etape===1 || etape===2) && <LegendeChamps />}
         <div hidden={etape!==0}>
           <div className={styles.roles}>{roles.map(r=><button key={r.cle} type="button" disabled={enCours || Boolean(etat.personneCreee)} aria-pressed={role===r.cle} className={styles.role} onClick={()=>{setRole(r.cle); afficher(1);}}><span aria-hidden="true"><IconeTrait nom={r.icone} className="size-5" /></span><span><b>{r.libelle}</b><small>{r.sous}</small></span></button>)}</div>
           <p className={styles.note}>Une seule fiche par personne : les informations seront reprises lorsque vous la sélectionnerez dans un bail.</p>
@@ -226,7 +227,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
             {champ("city","Ville",{autoComplete:"address-level2"})}
           </div>
           <fieldset hidden={!estProprio} disabled={!estProprio} className={styles.champ}>
-            <Label htmlFor="p-lot">{estBailleurDirect ? "Rattacher à un lot" : "Rattacher à un lot de l’agence"} — Facultatif</Label><ComboboxLot lots={lots} id="p-lot" name="lot_id" valeurInitiale={lotId} onChoix={setLotId} />
+            <Label htmlFor="p-lot">{estBailleurDirect ? "Rattacher à un lot" : "Rattacher à un lot de l’agence"} (facultatif)</Label><ComboboxLot lots={lots} id="p-lot" name="lot_id" valeurInitiale={lotId} onChoix={setLotId} />
             <p>Le propriétaire devient détenteur du lot à 100 %. Les quotes-parts se règlent dans la fiche du lot.</p>
           </fieldset>
         </fieldset>

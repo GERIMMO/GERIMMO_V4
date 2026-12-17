@@ -184,7 +184,7 @@ export function CartePiecesDemandees({
                 onChange={(e) => setCodeChoisi(e.target.value)}
                 className="h-9 w-full max-w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
               >
-                <option value="">Choisir dans la liste…</option>
+                <option value="">Choisir dans la liste</option>
                 {annexes.flatMap((annexe) =>
                   Object.keys(RUBRIQUES_DECRET[annexe]).map((rubrique) => (
                     <optgroup key={`${annexe}-${rubrique}`} label={`${annexe === "II" ? "Caution" : "Candidat"} — ${GROUPES_DECRET[annexe][rubrique]}`}>

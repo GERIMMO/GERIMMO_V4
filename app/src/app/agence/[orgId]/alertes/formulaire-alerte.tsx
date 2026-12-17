@@ -39,7 +39,7 @@ export function FormulaireAlerte({
     <form data-saisie-confirmee ref={formulaire} action={action} className="formulaire-reperes space-y-4">
       <LegendeChamps />
       <div className="space-y-2">
-        <Label htmlFor="titre-alerte">{estProprietaire ? "Que devez-vous faire ?" : "Titre"}</Label>
+        <Label htmlFor="titre-alerte">{estProprietaire ? "Que devez-vous faire ? *" : "Titre *"}</Label>
         <Input
           id="titre-alerte"
           name="titre"
@@ -78,7 +78,7 @@ export function FormulaireAlerte({
         <input type="hidden" name="assignee" value={membres[0].account_id} />
       ) : (
         <div className="space-y-2">
-          <Label htmlFor="assignee">Confier à</Label>
+          <Label htmlFor="assignee">Confier à *</Label>
           <select
             id="assignee"
             name="assignee"
@@ -87,7 +87,7 @@ export function FormulaireAlerte({
             className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
           >
             <option value="" disabled>
-              — Choisir —
+              Choisir
             </option>
             {/* Seul le responsable de l'agence peut confier à tout le monde */}
             {estResponsable && <option value={ASSIGNATION_TOUS}>{estProprietaire ? "Tous les membres" : "Toute l’agence"}</option>}

@@ -268,7 +268,7 @@ describe("2. type de vendeur choisi : la forme juridique saisie ne décide de ri
     const formulaire = readFileSync("src/app/admin/parametres/identite.tsx", "utf8");
     expect(formulaire).toContain('champs: ["typeVendeur", "denomination",');
     expect(formulaire).toContain('k === "typeVendeur"');
-    expect(formulaire).toContain('<select className="champ mt-1 w-full" name={k} defaultValue={valeurs[k] ?? ""}><option value="">— À choisir —</option>{CHOIX_TYPE_VENDEUR.map(');
+    expect(formulaire).toContain('<select className="champ mt-1 w-full" name={k} defaultValue={valeurs[k] ?? ""}><option value="">Choisir</option>{CHOIX_TYPE_VENDEUR.map(');
     expect(CHOIX_TYPE_VENDEUR).toEqual([["entrepreneur_individuel", "Entrepreneur individuel"], ["personne_morale", "Société ou autre personne morale"]]);
     // Plus aucune devinette sur la forme dans le code.
     const lib = readFileSync("src/lib/editeur.ts", "utf8");

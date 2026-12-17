@@ -80,7 +80,7 @@ export function FormulaireIncident({
       {/* defaultValue={etat.valeurs?.…} : en erreur, le reset React retombe
           sur la saisie (recette 22/08 — mécanique commune, lib/formulaires.ts) */}
       <div className="space-y-1.5">
-        <Label htmlFor="lot">{estProprietaire ? "Logement concerné" : "Lot concerné"}</Label>
+        <Label htmlFor="lot">{estProprietaire ? "Logement concerné *" : "Lot concerné *"}</Label>
         <select
           id="lot"
           name="lot"
@@ -102,7 +102,7 @@ export function FormulaireIncident({
 
       {plusieursBaux && lot && (
         <div className="space-y-1.5">
-          <Label htmlFor="bail">Chambre concernée</Label>
+          <Label htmlFor="bail">Chambre concernée *</Label>
           {/* key : changer de lot repart d'un choix vide, jamais du bail d'un autre lot */}
           <select
             key={lot.id}
@@ -114,7 +114,7 @@ export function FormulaireIncident({
             aria-describedby="bail-aide"
           >
             <option value="" disabled>
-              Choisissez la chambre…
+              Choisir la chambre
             </option>
             {lot.baux.map((b) => (
               <option key={b.id} value={b.id}>
@@ -133,7 +133,7 @@ export function FormulaireIncident({
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="categorie">Catégorie</Label>
+        <Label htmlFor="categorie">Catégorie *</Label>
         <select
           id="categorie"
           name="categorie"
@@ -143,7 +143,7 @@ export function FormulaireIncident({
           onChange={(e) => setCategorie(e.target.value)}
         >
           <option value="" disabled>
-            La catégorie la plus proche…
+            Choisir la catégorie la plus proche
           </option>
           {CATEGORIES_INCIDENT.map((c) => (
             <option key={c.slug} value={c.slug}>
@@ -156,11 +156,11 @@ export function FormulaireIncident({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="piece">Pièce concernée — Facultatif</Label>
+          <Label htmlFor="piece">Pièce concernée (facultatif)</Label>
           {/* Les chambres et pièces du lot quand elles sont enregistrées (FL-01) ;
               key : la liste change avec le lot, la sélection repart de zéro. */}
           <select key={lot?.id ?? ""} id="piece" name="piece" defaultValue={etat.valeurs?.piece ?? ""} className={classeSelect}>
-            <option value="">—</option>
+            <option value="">Non précisée</option>
             {pieces.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -191,7 +191,7 @@ export function FormulaireIncident({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">Description *</Label>
         <p id="description-partagee" className="text-sm text-muted-foreground">
           Le locataire du bail concerné pourra suivre l’incident et lire cette description dans « Mes demandes ».
         </p>
@@ -208,7 +208,7 @@ export function FormulaireIncident({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="anciennete">Depuis quand ? — Facultatif</Label>
+        <Label htmlFor="anciennete">Depuis quand ? (facultatif)</Label>
         <Input
           id="anciennete"
           name="anciennete"
@@ -218,7 +218,7 @@ export function FormulaireIncident({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="photos">Photos — Facultatif (5 max, JPEG ou PNG)</Label>
+        <Label htmlFor="photos">Photos (facultatif, 5 au maximum, JPEG ou PNG)</Label>
         {/* Champ fichier habillé en français (25/09, D10) : le natif rendait
             « Choose Files / No file chosen » sur un navigateur en anglais. */}
         <ChampFichier depotDirect

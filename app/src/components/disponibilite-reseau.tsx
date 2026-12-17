@@ -84,7 +84,7 @@ export function ConfirmerCommuneBien({ orgId, bienId, communes, communeActuelle 
   return <form data-saisie-confirmee action={action} className="space-y-3 rounded-xl border border-[var(--filet)] bg-[var(--ivoire)] p-4">
     <label htmlFor={id} className="block text-sm font-medium">Commune exacte du bien</label>
     <select id={id} name="commune" required defaultValue={communeActuelle ?? ""} className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-      <option value="" disabled>Choisissez la commune figurant dans l’adresse</option>
+      <option value="" disabled>Choisir la commune figurant dans l’adresse</option>
       {communes.map(c => <option key={c.code} value={c.code}>{c.nom} ({c.departement})</option>)}
     </select>
     <p className="text-xs text-muted-foreground">Un même code postal peut desservir plusieurs communes. Ce choix doit correspondre à la ville enregistrée sur le bien.</p>

@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/client";
 import { communeEvidente, type CommuneReseau } from "@/lib/reseau";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { MARQUE } from "@/lib/marque";
+import { LegendeChamps } from "@/components/titre-ecran";
 
 type SuggestionAdresse = {
   label: string;
@@ -282,13 +283,13 @@ export function FormulaireBien({
       {etat.erreur && <p ref={erreurRef} role="alert" tabIndex={-1} className="scroll-mt-24 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{etat.erreur}</p>}
       {etat.repriseHref && <Link href={etat.repriseHref} className="btn-secondaire">Ouvrir le dossier déjà enregistré</Link>}
       {etat.doublonBien && <label className="flex items-center gap-2 text-sm"><input key={etat.doublonBien} type="checkbox" name="distinct_de" value={etat.doublonBien} />Je confirme qu’il s’agit d’un autre bien à gérer séparément.</label>}
-      {guideActif && <><input type="hidden" name="parcours" value="1" /><p className={styles.aide}><span className={styles.legendePastille} aria-hidden="true" /> Pastille rouge : information obligatoire à compléter. Les champs indiqués « facultatif » peuvent rester vides.</p></>}
+      {guideActif && <input type="hidden" name="parcours" value="1" />}<LegendeChamps />
       <div data-bien-groupes data-etape-creation="0" ref={groupeBien} hidden={guideActif && etapeCreation !== 0} className="space-y-6">
       <div hidden={["nom", "type", "address_line1", "address_line2", "postal_code", "city", "commune_insee"].every(masquer)} data-bien-section="adresse" className="space-y-6">
       <div className="saisie-repere"><span>1</span><div><h2>Adresse et localisation</h2><p>Identifiez le bien et sa commune.</p></div></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div hidden={masquer("nom")} className="space-y-2">
-          <Label htmlFor="bien-nom">{guideActif ? "Nom du bien" : "Référence interne *"}</Label>
+          <Label htmlFor="bien-nom">{guideActif ? "Nom du bien *" : "Référence interne *"}</Label>
           {/* defaultValue={etat.valeurs?.…} : en erreur, le reset React retombe
               sur la saisie (recette 22/08 — mécanique commune, lib/formulaires.ts) */}
           <Input
@@ -324,7 +325,7 @@ export function FormulaireBien({
       </div>
 
       <div hidden={masquer("address_line1")} className="relative space-y-2">
-        <Label htmlFor="bien-adresse1" champ="bien.address_line1" renseigne={String(adresse).trim() !== ""}>Adresse</Label>
+        <Label htmlFor="bien-adresse1" champ="bien.address_line1" renseigne={String(adresse).trim() !== ""}>Adresse *</Label>
         <Input
           id="bien-adresse1"
           name="address_line1"
@@ -354,7 +355,7 @@ export function FormulaireBien({
         )}
       </div>
       <div hidden={masquer("address_line2")} className="space-y-2">
-        <Label htmlFor={idComplement}>Complément d&apos;adresse{guideActif && <span className="text-xs font-normal text-muted-foreground"> — facultatif</span>}</Label>
+        <Label htmlFor={idComplement}>Complément d&apos;adresse{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
         <Input
           id={idComplement}
           name="address_line2"
@@ -365,7 +366,7 @@ export function FormulaireBien({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div hidden={masquer("postal_code")} className="space-y-2">
-          <Label htmlFor="bien-cp" champ="bien.postal_code" renseigne={String(codePostal).trim() !== ""}>Code postal{!guideActif && " *"}</Label>
+          <Label htmlFor="bien-cp" champ="bien.postal_code" renseigne={String(codePostal).trim() !== ""}>Code postal *</Label>
           {/* inputMode et non type=number : un code postal garde son zéro initial
               (01000). Un bien est en France : cinq chiffres (audit du 13/10, PROP-02). */}
           <Input
@@ -382,7 +383,7 @@ export function FormulaireBien({
           />
         </div>
         <div hidden={masquer("city")} className="space-y-2">
-          <Label htmlFor="bien-ville" champ="bien.city" renseigne={String(ville).trim() !== ""}>Ville{!guideActif && " *"}</Label>
+          <Label htmlFor="bien-ville" champ="bien.city" renseigne={String(ville).trim() !== ""}>Ville *</Label>
           <Input
             id="bien-ville"
             name="city"
@@ -395,7 +396,7 @@ export function FormulaireBien({
       </div>
       {communesDuCodePostal.length > 0 && (
         <div hidden={masquer("commune_insee")} className="space-y-2">
-          <Label htmlFor="bien-commune">Commune (réseau d&apos;artisans){guideActif && <span className="text-xs font-normal text-muted-foreground"> — facultatif</span>}</Label>
+          <Label htmlFor="bien-commune">Commune (réseau d&apos;artisans){guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
           <select
             id="bien-commune"
             name="commune_insee"
@@ -422,7 +423,7 @@ export function FormulaireBien({
       <div className="saisie-repere">{!guideActif && <span>2</span>}<div><h2>Caractéristiques du bâtiment</h2><p>Ces informations servent à préparer le dossier et ses documents.</p></div></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div hidden={masquer("annee_construction")} className="space-y-2">
-          <Label htmlFor="bien-annee" champ="bien.annee_construction" renseigne={String(etat.valeurs?.annee_construction ?? brouillonInitial?.champs.annee_construction ?? bien?.annee_construction ?? "").trim() !== ""}>Année de construction{!guideActif && " *"}</Label>
+          <Label htmlFor="bien-annee" champ="bien.annee_construction" renseigne={String(etat.valeurs?.annee_construction ?? brouillonInitial?.champs.annee_construction ?? bien?.annee_construction ?? "").trim() !== ""}>Année de construction *</Label>
           <Input
             id="bien-annee"
             name="annee_construction"
@@ -451,7 +452,7 @@ export function FormulaireBien({
             une case décochée valait « hors zone tendue » pour un bien que
             personne n'avait qualifié. */}
         <div hidden={masquer("zone_tendue")} className="space-y-1">
-          <Label htmlFor="bien-zone-tendue">Zone tendue{guideActif && <span className="text-xs font-normal text-muted-foreground"> — facultatif à cette étape</span>}</Label>
+          <Label htmlFor="bien-zone-tendue">Zone tendue{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif à cette étape)</span>}</Label>
           <select
             id="bien-zone-tendue"
             name="zone_tendue"
@@ -479,7 +480,7 @@ export function FormulaireBien({
         // Le formulaire les demande dès la création pour éviter un bail incomplet.
         <div className="grid gap-4 sm:grid-cols-2">
           <div hidden={masquer("parties_communes")} className="space-y-2">
-            <Label htmlFor="bien-parties-communes" champ="bien.parties_communes" renseigne={String(etat.valeurs?.parties_communes ?? brouillonInitial?.champs.parties_communes ?? bien?.parties_communes ?? "").trim() !== ""}>Parties communes{!guideActif && " *"}</Label>
+            <Label htmlFor="bien-parties-communes" champ="bien.parties_communes" renseigne={String(etat.valeurs?.parties_communes ?? brouillonInitial?.champs.parties_communes ?? bien?.parties_communes ?? "").trim() !== ""}>Parties communes *</Label>
             <Input
               id="bien-parties-communes"
               name="parties_communes"
@@ -543,7 +544,7 @@ export function FormulaireBien({
                 <div key={i} className={guideActif ? styles.lotLigne : "flex flex-wrap items-end gap-2"}>
                   <div className="space-y-1">
                     <Label htmlFor={`${idLot}-nom-${i}`} className="text-sm">
-                      Nom du lot{guideActif && <span className="text-xs font-normal text-muted-foreground"> — facultatif</span>}
+                      Nom du lot{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}
                     </Label>
                     <Input
                       id={`${idLot}-nom-${i}`}
@@ -555,7 +556,7 @@ export function FormulaireBien({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor={`${idLot}-surface-${i}`} className="text-sm">
-                      Surface (m²)
+                      Surface (m²) *
                     </Label>
                     <Input
                       id={`${idLot}-surface-${i}`}
@@ -571,7 +572,7 @@ export function FormulaireBien({
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor={`${idLot}-pieces-${i}`} className="text-sm">
-                      Pièces
+                      Pièces *
                     </Label>
                     <Input
                       id={`${idLot}-pieces-${i}`}
@@ -605,7 +606,7 @@ export function FormulaireBien({
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor={`${idLot}-unique-nom`}>Nom du lot</Label>
+                <Label htmlFor={`${idLot}-unique-nom`}>Nom du lot{guideActif && " *"}</Label>
                 <Input id={`${idLot}-unique-nom`} maxLength={200} required={guideActif}
                   value={lotUnique.nom ?? ""} onChange={e => setLotUnique(lot => ({...lot, nom:e.target.value}))}
                   placeholder="Appartement, studio, maison…" />
@@ -614,7 +615,7 @@ export function FormulaireBien({
               <input type="hidden" name="lots" value={JSON.stringify([lotUnique])} />
               <div className="space-y-2">
                 <Label htmlFor="lot-surface">
-                  Surface {nonDecoupable ? "" : "du lot unique "}(m²)
+                  Surface {nonDecoupable ? "" : "du lot unique "}(m²) *
                 </Label>
                 <Input
                   id="lot-surface"
@@ -629,7 +630,7 @@ export function FormulaireBien({
                 <AlerteSurfaceLogement id={`${idLot}-surface-aide`} surface={lotUnique.surface} typeBien={type} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lot-pieces">Nombre de pièces</Label>
+                <Label htmlFor="lot-pieces">Nombre de pièces *</Label>
                 <Input id="lot-pieces" name="pieces" type="number" min={1} required value={lotUnique.pieces} onChange={e => setLotUnique(l => ({...l, pieces:e.target.value}))} />
               </div>
             </div>

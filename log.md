@@ -9780,3 +9780,18 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
 - Console : les onglets d'une rubrique passent sous le titre de la page, deux par ligne au téléphone ; les fiches
   n'affichent plus la rangée ; quatre boutons d'en-tête qui répétaient l'onglet posé dessous sont retirés.
 - Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md`.
+
+## [2026-12-16] deploy | Navigation et en-têtes (PR #441) en production (`main` `affd309`)
+
+- Accord du dirigeant (« Oui »), mise en ligne contrôlée n° 50 approuvée par lui (« C'est fait »), sans migration.
+- `/api/sante` affiche `affd309` ; recette de production n° 83 : 69 parcours réussis.
+
+## [2026-12-17] maintenance | Lot D du visuel : formulaires (PR, sans fusion ni mise en ligne)
+
+- Un seul repère des champs obligatoires : l'astérisque dans le libellé et une légende unique ; la pastille rouge du
+  parcours guidé du bien disparaît ; « (facultatif) » partout pour le reste.
+- Le choix par défaut des listes dit « Choisir » partout (plus de « — Choisir — », « Choisissez… », « — »).
+- Le numéro d'étape n'apparaît plus qu'une fois (« Étape N sur M ») ; plus de surtitre « Étape 02 / 05 ».
+- Les quatre derniers envois de fichier natifs (état des lieux signé, relevé bancaire, logo de l'artisan, justificatif
+  de dépense) prennent le bouton français « Choisir un fichier ».
+- Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md`.

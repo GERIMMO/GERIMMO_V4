@@ -55,7 +55,7 @@ function ChampMotif({ id, valeurs, interlocuteur }: { id: string; valeurs?: Reco
         className="h-11 w-full rounded-md border border-input bg-transparent px-2 text-sm"
       >
         <option value="" disabled>
-          Choisissez un motif
+          Choisir un motif
         </option>
         {MOTIFS_RDV.map((m) => (
           <option key={m.valeur} value={m.valeur}>

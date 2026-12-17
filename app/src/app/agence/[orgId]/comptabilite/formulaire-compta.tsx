@@ -293,10 +293,10 @@ export function FormulaireEcriture({
         <select id="ec-lot" name="lot_id" required={estAgent} defaultValue={etat.valeurs?.lot_id ?? ""} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto sm:max-w-48">
           {estAgent ? (
             <option value="" disabled>
-              Choisir un lot…
+              Choisir un lot
             </option>
           ) : (
-            <option value="">— Aucun lot —</option>
+            <option value="">Aucun lot</option>
           )}
           {lots.map((l) => (
             <option key={l.id} value={l.id}>{l.nom}</option>
@@ -373,7 +373,7 @@ export function FormulaireVentilation({
         {/* max-w : un nom de bien long ne doit pas élargir la page (le select
             natif prend sinon la largeur de sa plus longue option) */}
         <select id="v-bien" name="bien_id" defaultValue={etat.valeurs?.bien_id ?? ""} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto sm:max-w-48">
-          <option value="" disabled>Choisir…</option>
+          <option value="" disabled>Choisir</option>
           {biens.map((b) => (
             <option key={b.id} value={b.id}>{b.nom}</option>
           ))}

@@ -10,8 +10,8 @@ test.describe("Couverture du réseau depuis le bien", () => {
     const nom = `E2E Réseau Lyon ${Date.now()}`;
     await sansSyntheseAlertes(page);
     await page.goto(`/agence/${ORG}/parc/nouveau`);
-    await page.getByLabel("Nom du bien", { exact: true }).fill(nom);
-    await page.getByLabel("Adresse", { exact: true }).fill("1 rue de la République");
+    await page.getByLabel("Nom du bien *", { exact: true }).fill(nom);
+    await page.getByLabel("Adresse *", { exact: true }).fill("1 rue de la République");
     await page.getByLabel("Code postal").fill("69003");
     await page.getByLabel("Ville").fill("Lyon");
     await page.getByLabel(/Année de construction/).fill("1998");

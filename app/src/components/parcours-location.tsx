@@ -23,7 +23,7 @@ export function CadreParcours({ etape, changer, accessibles = ETAPES_LOT.length,
     <section className={`assistant-carte ${styles.cadre}`}>
       <header className={styles.entete}>
         <span className={styles.icone}><Icone size={23} aria-hidden="true" /></span>
-        <div>{!correction && <span className={styles.surtitre}>Étape {String(etape+1).padStart(2,"0")} / {etapes.length}</span>}
+        <div>{/* Le numéro d’étape ne se lit qu’une fois : « Étape 1 sur N », dans la navigation (lot D du visuel, 17/12). */}
           <h2 id="assistant-titre" tabIndex={-1}>{etapes[etape].titre}</h2>
           <p>{etapes[etape].detail}.</p>
         </div>

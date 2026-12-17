@@ -41,7 +41,7 @@ export function FormulaireInvitationArtisan({ orgId }: { orgId: string }) {
           placeholder="contact@plomberie-martin.fr"
         />
       </div>
-      <details open={Boolean(etat.valeurs?.nom || etat.valeurs?.metier)}><summary className="min-h-11 cursor-pointer content-center text-sm">Nom et métier — facultatif</summary><div className="grid gap-3 pt-2 sm:grid-cols-2">
+      <details open={Boolean(etat.valeurs?.nom || etat.valeurs?.metier)}><summary className="min-h-11 cursor-pointer content-center text-sm">Nom et métier (facultatif)</summary><div className="grid gap-3 pt-2 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={idNom}>Nom dans votre carnet</Label>
           <Input id={idNom} name="nom" maxLength={LONGUEUR_MAX_NOM_MEMO} defaultValue={etat.valeurs?.nom} placeholder="M. Martin" />

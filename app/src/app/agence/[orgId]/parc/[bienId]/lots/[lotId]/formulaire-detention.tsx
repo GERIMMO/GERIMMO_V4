@@ -136,7 +136,7 @@ export function FormulaireDetention({
             className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
           >
             <option value="" disabled>
-              — Choisir —
+              Choisir
             </option>
             {dejaProprietaires.length > 0 && (
               <optgroup label="Propriétaires existants">
@@ -276,7 +276,7 @@ export function FormulaireDetention({
                   onChange={(e) => setNouveau({ ...nouveau, qualite: e.target.value })}
                   className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
                 >
-                  <option value="" disabled>— Choisir —</option>
+                  <option value="" disabled>Choisir</option>
                   {QUALITES_BAILLEUR.map((q) => (
                     <option key={q} value={q}>
                       {q} — {AIDE_QUALITE[q]}

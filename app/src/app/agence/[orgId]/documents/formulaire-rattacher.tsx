@@ -108,7 +108,7 @@ export function FormulaireRattacher({
           onChange={(e) => setEntiteId(e.target.value)}
           className="min-h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm"
         >
-          <option value="">— Choisir —</option>
+          <option value="">Choisir</option>
           {fiches[famille].map((f) => (
             <option key={f.id} value={f.id}>
               {f.libelle}

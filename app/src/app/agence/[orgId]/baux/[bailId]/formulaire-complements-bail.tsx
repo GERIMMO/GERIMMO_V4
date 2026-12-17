@@ -189,7 +189,7 @@ export function FormulaireComplementsBail({
             defaultValue={d("fixation_loyer", defauts.fixation_loyer)}
             className={classeSelect}
           >
-            <option value="">—</option>
+            <option value="">Choisir</option>
             <option value="libre">Librement fixé</option>
             <option value="plafonnement">Plafonnement en zone d&apos;encadrement</option>
             <option value="reevaluation">Réévaluation après travaux</option>
@@ -218,7 +218,7 @@ export function FormulaireComplementsBail({
           />
         </div>
         <div hidden={etape !== "tous" && etape !== "paiement"} data-complement="paiement" className="space-y-1.5">
-          <Label htmlFor="comp-irl-valeur">Valeur de l&apos;IRL — Facultatif sans révision annuelle</Label>
+          <Label htmlFor="comp-irl-valeur">Valeur de l&apos;IRL (facultatif sans révision annuelle)</Label>
           <Input
             id="comp-irl-valeur"
             name="irl_valeur"
@@ -246,7 +246,7 @@ export function FormulaireComplementsBail({
           </p>
         </div>}
         <div hidden={etape !== "tous" && etape !== "travaux"} data-complement="travaux" className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="comp-travaux">Travaux récents du bailleur (nature) — Facultatif</Label>
+          <Label htmlFor="comp-travaux">Travaux récents du bailleur (nature) (facultatif)</Label>
           <textarea
             id="comp-travaux"
             name="travaux_recents"
@@ -272,7 +272,7 @@ export function FormulaireComplementsBail({
           />
         </div>
         <div hidden={etape !== "tous" && etape !== "travaux"} data-complement="travaux" className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="comp-travaux-locataire">Travaux à la charge du locataire — Facultatif</Label>
+          <Label htmlFor="comp-travaux-locataire">Travaux à la charge du locataire (facultatif)</Label>
           <textarea
             id="comp-travaux-locataire"
             name="travaux_locataire"
@@ -308,7 +308,7 @@ export function FormulaireComplementsBail({
           </>
         )}
         <div hidden={etape !== "tous" && etape !== "travaux"} data-complement="travaux" className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="comp-clauses">Clauses particulières — Facultatif</Label>
+          <Label htmlFor="comp-clauses">Clauses particulières (facultatif)</Label>
           <textarea
             id="comp-clauses"
             aria-describedby="comp-clauses-aide"
@@ -348,7 +348,7 @@ export function FormulaireComplementsBail({
               />
             </div>
             <div hidden={etape !== "tous" && etape !== "precedent"} data-complement="precedent" className="space-y-1.5">
-              <Label htmlFor="comp-complement">Complément de loyer (€) — Facultatif</Label>
+              <Label htmlFor="comp-complement">Complément de loyer (€) (facultatif)</Label>
               <Input
                 id="comp-complement"
                 name="complement_loyer"
@@ -358,7 +358,7 @@ export function FormulaireComplementsBail({
               />
             </div>
             <div hidden={etape !== "tous" && etape !== "precedent"} data-complement="precedent" className="space-y-1.5">
-              <Label htmlFor="comp-complement-justif">Justification — Obligatoire si complément de loyer</Label>
+              <Label htmlFor="comp-complement-justif">Justification (obligatoire si complément de loyer)</Label>
               <Input
                 id="comp-complement-justif"
                 name="complement_justification"
@@ -428,7 +428,7 @@ export function FormulaireComplementsBail({
               className="size-4"
             />
             <Label htmlFor="comp-etudiant">
-              Bail étudiant — Facultatif · 9 mois, non reconduit tacitement
+              Bail étudiant (facultatif) · 9 mois, non reconduit tacitement
             </Label>
           </div>
         )}

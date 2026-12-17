@@ -7,14 +7,13 @@ import styles from "./presentation-parcours.module.css";
 
 /** Les panneaux restent montés : changer d’étape ne réinitialise aucun champ.
  * Les champs masqués restent soumis ; une erreur native ouvre leur panneau. */
-export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = true, afficherNumeroEtape = true, enregistrerAvantSuite = false }: {
+export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = true, enregistrerAvantSuite = false }: {
   titre: string;
   enregistrerAvantSuite?: boolean;
   etapes: EtapeParcours[];
   contenus: ReactNode[];
   conclusion?: ReactNode;
   activer?: boolean;
-  afficherNumeroEtape?: boolean;
 }) {
   const notifierParent = useContext(SuiviEnregistrement);
   const attente = useRef(false);
@@ -113,7 +112,7 @@ export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = tr
   }}>
     <NavigationParcours titre={titre} label={`Étapes : ${titre}`} etapes={etapes} etape={etape} changer={changer} />
     <div data-corps-etapes className={`${styles.corpsEtapes} p-4 sm:p-6`}>
-      {afficherNumeroEtape && <p className="eyebrow">Étape {etape + 1} / {etapes.length}</p>}
+      {/* Lot D du visuel (17/12) : le numéro d’étape ne se lit qu’une fois, « Étape 1 sur 4 », dans la navigation au-dessus. */}
       <h2 id={id} tabIndex={-1} className="mt-1 text-xl">{etapes[etape].titre}</h2>
       <p className="mb-5 mt-1 text-sm text-muted-foreground">{etapes[etape].detail}</p>
       {erreur && <p role="alert" className="mb-4 text-sm text-destructive">{erreur}</p>}

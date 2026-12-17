@@ -76,5 +76,5 @@ export function TitreEcran({ rubrique, children, id, tabIndex }: {
 }
 
 export function LegendeChamps() {
-  return <p className="legende-champs"><span aria-hidden="true" />Pastille rouge : champ obligatoire à compléter.</p>;
+  return <p className="legende-champs">Les champs marqués * sont obligatoires.</p>;
 }

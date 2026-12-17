@@ -264,7 +264,7 @@ export function FormulaireColocation({
               className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
             >
               <option value="" disabled>
-                Choisir…
+                Choisir
               </option>
               {dispo.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -337,7 +337,7 @@ export function FormulaireColocation({
               className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
             >
               <option value="" disabled>
-                Choisir…
+                Choisir
               </option>
               {dispo.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -363,7 +363,7 @@ export function FormulaireColocation({
               className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
             >
               <option value="" disabled>
-                Choisir…
+                Choisir
               </option>
               {couvrables.map((p) => (
                 <option key={p.id} value={p.id}>

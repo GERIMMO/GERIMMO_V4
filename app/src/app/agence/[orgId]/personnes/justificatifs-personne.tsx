@@ -25,7 +25,7 @@ export function JustificatifsPersonne({ pieces, changer, resultats, enCours, peu
   }
   return <div className={styles.documents}>
     <div className={styles.documentsIntro}>
-      <div><strong>Justificatifs — Facultatif à cette étape</strong><p>Ajoutez les documents disponibles ou préparez une demande. Vous pourrez compléter le dossier plus tard.</p></div>
+      <div><strong>Justificatifs (facultatif à cette étape)</strong><p>Ajoutez les documents disponibles ou préparez une demande. Vous pourrez compléter le dossier plus tard.</p></div>
       <span className={styles.documentBadge}>{pieces.length} document{pieces.length > 1 ? "s" : ""}</span>
     </div>
     <fieldset disabled={enCours} className="min-w-0 space-y-4">
@@ -52,7 +52,7 @@ export function JustificatifsPersonne({ pieces, changer, resultats, enCours, peu
               <div className={styles.champ}><Label htmlFor={`doc-titre-${p.id}`}>Nom du document</Label><Input id={`doc-titre-${p.id}`} value={p.titre} maxLength={p.mode === "demande" ? 120 : 200} onChange={e => modifier(p.id, { titre: e.currentTarget.value })} placeholder="Ex. : justificatif de revenus" /></div>
               <div className={styles.champ}><Label htmlFor={`doc-type-${p.id}`}>Catégorie</Label><select id={`doc-type-${p.id}`} className={styles.documentSelect} value={p.type} onChange={e => modifier(p.id, { type: e.currentTarget.value as JustificatifPrepare["type"] })}><option value="piece_identite">Pièce d’identité</option><option value="justificatif">Autre justificatif</option><option value="attestation_assurance">Attestation d’assurance</option></select></div>
               {p.mode === "depot" && <div className={`${styles.champ} ${styles.large}`}><Label htmlFor={`doc-fichier-${p.id}`}>Fichier — PDF, JPG ou PNG, 10 Mo maximum</Label><ChampFichier depotDirect id={`doc-fichier-${p.id}`} name={`document-${p.id}`} vide={p.fichier ? `Fichier prêt : ${p.fichier.name}` : undefined} accept=".pdf,.jpg,.jpeg,.png" onChange={e => modifier(p.id, { fichier: e.currentTarget.files?.[0] })} />{p.fichier && <p className="text-xs text-muted-foreground">Fichier prêt : {p.fichier.name}</p>}</div>}
-              {p.mode === "depot" && p.type === "attestation_assurance" && <div className={styles.champ}><Label htmlFor={`doc-date-${p.id}`}>Date d’expiration — Facultatif</Label><Input id={`doc-date-${p.id}`} type="date" value={p.expireLe ?? ""} onChange={e => modifier(p.id, { expireLe: e.currentTarget.value })} /></div>}
+              {p.mode === "depot" && p.type === "attestation_assurance" && <div className={styles.champ}><Label htmlFor={`doc-date-${p.id}`}>Date d’expiration (facultatif)</Label><Input id={`doc-date-${p.id}`} type="date" value={p.expireLe ?? ""} onChange={e => modifier(p.id, { expireLe: e.currentTarget.value })} /></div>}
             </div>
             {resultat?.succes && <p className="flex items-center gap-2 text-sm text-success-soft-foreground"><CheckCircle2 size={16} aria-hidden="true" />{resultat.succes}</p>}
             {resultat?.avertissement && <p role="status" className="text-sm text-warning-soft-foreground">{resultat.avertissement}</p>}

@@ -9795,3 +9795,16 @@ n° 10 sur la branche réussi. `main` `fbb32c67`.
 - Les quatre derniers envois de fichier natifs (état des lieux signé, relevé bancaire, logo de l'artisan, justificatif
   de dépense) prennent le bouton français « Choisir un fichier ».
 - Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md`.
+
+## [2026-12-17] maintenance | Lot C du visuel : une seule règle de dessin (PR, sans fusion ni mise en ligne)
+
+- Un seul texte de bouton (14 px sur 44 px), sauf l'option « texte plus grand » et l'espace artisan au téléphone ; un
+  seul bouton principal par carte ; une seule apparence pour « Retirer » et « Supprimer ».
+- Les liens qui lançaient une action deviennent des boutons secondaires ; les classes de bouton inexistantes sont
+  corrigées.
+- Titres : même police au téléphone et au bureau, surtitres en capitales partout, plus de saut de niveau dans les
+  fenêtres, titres de carte à leur taille dans les fiches.
+- États vides : un seul dessin pour l'agenda, la console et la phrase « Aucun… » ; nombres seuls de la console nommés ;
+  attestations de l'artisan lisibles au téléphone.
+- Aucune migration, aucune nouvelle fonctionnalité ; décisions prudentes notées dans `DECISIONS-2026-11-24.md` (sur la
+  branche du lot D, pour éviter un conflit entre les deux PR).

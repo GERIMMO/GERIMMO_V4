@@ -766,3 +766,23 @@ mot pour mot :
   cachés exprès sont laissés ; « Sélectionnez un bien » (un état vide) est laissé au lot E. La recette de production
   accepte l'ancien et le nouveau libellé (« Nom du bien », « Adresse ») pour rester valable avant et après la mise en
   ligne.
+- **Décisions prudentes du lot C (une seule règle de dessin), 17/12**, à confirmer par le dirigeant : un seul texte de
+  bouton, 14 px sur 44 px de haut, pour le principal, le secondaire et le bouton commun ; deux exceptions seulement,
+  l'option « texte plus grand » (16 px) et l'espace artisan au téléphone, qui garde ses boutons plus grands (48 à 56 px,
+  pour le chantier) ; un seul bouton principal par carte ou par onglet (l'enregistrement des diagnostics passe en
+  secondaire ; la clôture d'un incident et l'ajout d'une pièce au bail passent en principal) ; une seule apparence pour
+  « Retirer » et « Supprimer » (contour et texte rouges), le rouge plein restant au bouton qui confirme ; les liens qui
+  lançaient une action prennent l'apparence d'un bouton secondaire (« Préparer un document », reprise du parc, loyers,
+  « Contacter l'assistance », et chez l'artisan « Proposer d'autres créneaux » et « Je démarre l'intervention »
+  quand il n'y a pas de rendez-vous) ; en comptabilité, les
+  liens vers les sous-pages restent des liens soulignés, groupés sur une ligne et sans flèche, pour ne pas ressembler
+  aux onglets posés juste dessous ; le titre de section garde la police des titres au téléphone (20 px au lieu de 22) ;
+  le surtitre garde ses capitales au téléphone ; le titre d'une fenêtre passe au niveau 2 (plus de saut de niveau) ; le
+  titre d'une carte dans une fiche (bail, bien) prend la taille d'un titre de carte ; un seul dessin d'état vide (cadre
+  en pointillés) pour l'agenda et la console, et la phrase seule « Aucun… » prend le même cadre, sans motif ; au
+  téléphone, les chiffres des attestations de l'artisan passent à une carte par ligne ; les nombres seuls de la console
+  reçoivent leur nom (« 3 comptes », « 2 agences », « 60 derniers gestes »). Laissés en l'état : « Voir les prospects »
+  reste un lien (il est dans une liste de navigation) ; le filtre des « Règles à connaître » sans pastille allumée pour
+  l'agence (décision D33 du 14/10) ; la liste de raccourcis de la fiche d'une personne (ce ne sont pas des onglets) ; les
+  chevrons « › » du fil d'Ariane et des menus ; les cartes de chiffres des autres espaces (un composant commun serait une
+  refonte) ; les choix de mots, laissés au lot E.

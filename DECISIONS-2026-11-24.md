@@ -834,3 +834,14 @@ mot pour mot :
     « Mon compte » et « Mes données », identique à l'écran des espaces ; la documentation technique (« courriel »).
   - Les espaces des milliers sont écrites directement dans trois petits modules qui tournent aussi dans le navigateur
     et n'ont le droit d'importer que la marque (repères fiscaux, échéances de l'agenda, pointage des loyers).
+- **Mise en ligne des lots C et D, puis fusion et mise en ligne du lot E, 17/12 vers 15 h 05 (heure de Paris)**, texte
+  reçu mot pour mot : « C'est approuvé, pour le lot E, fusionne et publie ». Lecture : le dirigeant a approuvé lui-même
+  sur GitHub la mise en ligne n° 51 (passage 50042354928) ; elle a réussi, le site sert `82cba6f2`, et la recette de
+  production n° 84 (passage 50071813665) a réussi. Pour le lot E : fusionner la PR #445 une fois son contrôle complet
+  vert, puis lancer sa mise en ligne contrôlée, sans migration, que le dirigeant approuve lui-même sur GitHub.
+  Avant la fusion, trois retouches de tests seulement (aucun changement de l'écran au-delà de la carte de suivi de la
+  console, qui dit « e-mail » partout) : les tests avec base et les parcours navigateur attendent les nouveaux textes.
+- **Mise en ligne du lot E, 17/12 vers 22 h 15 (heure de Paris)**, texte reçu mot pour mot : « C'est approuvé ».
+  Lecture : le dirigeant a approuvé lui-même sur GitHub la mise en ligne n° 52 (passage 50128304613) du `main`
+  `20f65718` (PR #445 fusionnée) ; elle a réussi et le site sert `20f6571`. La recette de production n° 85 (passage
+  50160190487) a réussi : 69 parcours réussis.

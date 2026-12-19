@@ -1,0 +1,9 @@
+# Demandes au socle · 01 gestion locative · 19 décembre 2026
+
+Référence [revue documentaire 448](https://github.com/GERIMMO/GERIMMO_V4/pull/448). Aucune intervention sur la production. Conserver les routes historiques tant que la recette isolée n'est pas validée.
+
+1. Confirmer l'alias documentaire 01-gestion-locative pour le dossier de code 01-location et rendre compatibles les branches 01-gestion-locative/<tâche> avec la recette socle-NN-sujet. Prévoir les points de montage de prévisualisation des trois rôles.
+2. Priorité phase 1. Exposer côté serveur les droits sur organisation et bail, l'idempotence de commande et les imputations, une transaction paiement + émission, l'archivage des reçus successifs malgré l'état courant par appel, la preuve du canal et l'intention de remise dédupliquée. Vérifier la réutilisation de commandes_encaissement_reste et assemblerQuittanceDelivree. Tester concurrence, reprise et refus RLS.
+3. Attribuer ou exposer via services les supports historiques de signatures, pouvoirs, diagnostics, relances, plans_apurement, plan_apurement_tranches, revisions_loyer, regularisations_charges, edl_lignes, edl_compteurs et edl_cles. Vérifier les champs listés dans SPEC.md, notamment réception effective du congé, preuves du règlement et transition de vacance. Migrations additives, manifeste et retour arrière sous 00 uniquement.
+4. Prévoir deux projections locales isolées et des contrats versionnés pour les postes de facture de 08 et les références autorisées de candidature de 03. Les UUID v1 seuls ne permettent ni refacturation ni identification des parties.
+5. Brancher en recette les consommateurs 01 de loyer.recu, edl_sortie.signe, facture.validee et candidature.retenue puis les échéances périodiques selon la phase. Contrôler journal, reprise et absence de doublon avec les chemins historiques.

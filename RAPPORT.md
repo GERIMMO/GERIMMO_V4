@@ -1,6 +1,24 @@
+# Tira • activer la vérification automatique
+
+Cette demande prépare la relecture par Claude. Elle ne modifie ni le site ni la base de production. Une fusion ultérieure de la demande nº 447 dans `main` peut redéployer le site public. Elle reste soumise à votre accord.
+
+## À faire une seule fois
+
+1. **Installer Claude sur GitHub.** Ouvrez [l’application officielle Claude](https://github.com/apps/claude), cliquez sur **Install** ou **Configure**, choisissez **GERIMMO**, puis **Only select repositories** et **GERIMMO_V4**. Vérifiez les autorisations affichées avant de confirmer. Si le dépôt est déjà sélectionné, passez à la suite.
+2. **Obtenir votre code privé.** Sur votre ordinateur, ouvrez le Terminal ou PowerShell depuis le menu Démarrer. Avec Claude Code installé, tapez `claude setup-token` et appuyez sur Entrée. Connectez-vous dans le navigateur avec le compte Claude qui dispose de votre abonnement. Copiez le jeton obtenu. Gardez-le privé, même vis-à-vis de Codex. Si un achat vous est proposé, arrêtez-vous avant de payer.
+3. **Enregistrer le secret.** Ouvrez [les secrets GitHub du dépôt](https://github.com/GERIMMO/GERIMMO_V4/settings/secrets/actions). Cliquez sur **New repository secret**. Dans **Name**, écrivez exactement `CLAUDE_CODE_OAUTH_TOKEN`. Dans **Secret**, collez uniquement le jeton. Cliquez sur **Add secret**. Si le nom existe déjà, utilisez **Update** uniquement pour remplacer un jeton expiré. Ne mettez jamais ce code dans un commentaire ni dans un fichier.
+4. **Relancer cette première vérification.** Ouvrez [Actions](https://github.com/GERIMMO/GERIMMO_V4/actions), puis **Vérification automatique par Claude**. Sélectionnez l’exécution liée à **verification-auto** et cliquez sur **Re-run all jobs**. L’échec initial en l’absence du secret est prévu. Si aucune exécution n’apparaît, ouvrez la demande, onglet **Files changed**, ajoutez un commentaire sur une ligne modifiée contenant `@claude`, puis choisissez **Add single comment**.
+5. **Lire le résultat.** Dans **Conversation**, cherchez « Rapport de Claude » avec le numéro de la dernière révision. Lisez la partie B. Si la dernière ligne indique **À CORRIGER** ou **BLOQUANT**, ou si le rapport manque, laissez la demande ouverte. Le voyant vert seul ne vaut pas validation. Aucune fusion n’est automatique.
+
+## Pour les prochaines demandes
+
+La vérification démarre à l’ouverture des demandes internes par les personnes autorisées à écrire dans le dépôt. Après une correction, ajoutez un nouveau commentaire contenant `@claude`. Les commentaires de conversation nécessitent que le workflow soit déjà présent sur la branche par défaut `main`. D’ici là, utilisez un commentaire sur une ligne de code pour les demandes contenant ce workflow. Pour une branche plus ancienne, il faut d’abord y intégrer la vérification. Ne publiez pas le site pour activer cette fonction.
+
+La revue utilise votre abonnement Claude et les minutes GitHub Actions, y compris pendant l’attente des tests. Le code à examiner est transmis à Claude. Les tests s’exécutent séparément sur les bases fictives de GitHub. Aucun accès à Supabase ou Vercel n’est à ajouter. Voir les [instructions d’Anthropic](https://code.claude.com/docs/en/github-actions) et les [déclencheurs GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#issue_comment).
+
 # Tira • socle du 19 décembre 2026
 
-**À relire avant publication. La prévisualisation est disponible.** Aucune modification du site ni de la base de production. Aucun achat.
+**À relire avant publication. La prévisualisation est disponible.** Pendant la préparation, aucune modification du site ni de la base de production. Aucun achat.
 
 ## Ce qui change
 

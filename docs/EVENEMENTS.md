@@ -32,6 +32,15 @@ Accès serveur SQL de confiance seulement. Aucune API publique. Consulter socle.
 
 Seul un échec peut revenir en attente. L’opérateur SQL et le ticket restent au journal, sans contenu métier. Relancer le même consommateur et vérifier le succès et le compteur. Une erreur d’infrastructure qui annule la transaction entière laisse la livraison en attente. Aucun abonnement métier actif ni tâche périodique avant la discussion de raccordement 00. Les files ne doivent pas être purgées sans conserver les clés.
 
+## Vérification préalable des états du journal
+
+Avant le premier passage ou le rejeu de la migration `20261219232435_socle_etats_journal.sql`, vérifier les lignes historiques sur le banc isolé, après suspension des traitements.
+
+    select count(*) as etats_inconnus from socle.journal
+    where etat not in ('attente', 'succes', 'echec', 'reprise');
+
+Le résultat doit être zéro. Sinon, suspendre la migration et faire examiner l’origine des écarts par 00, sans effacer ni réécrire le journal. La contrainte contrôle aussi les lignes existantes lors de son ajout.
+
 ## Retour arrière sans perte
 
 1. Arrêter les producteurs, puis les consommateurs après la fin des transactions en cours. Avant le premier raccordement, aucun de ces services n’est actif.

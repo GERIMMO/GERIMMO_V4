@@ -2,6 +2,16 @@
 
 19 décembre 2026 · Chaque ligne représente au plus une journée, tests inclus. Le suffixe donne le nom de tâche. Commencer uniquement après le verdict **VALIDÉ** de Claude Code sur la demande documentaire. Une branche, une demande de fusion et une case cochée avec ses tests par tâche. Attendre le même verdict entre demandes. Aucune fusion ou publication par 01.
 
+## Point d’arrêt du 19 décembre 2026
+
+**1 tâche réalisée sur 46.** Le cadrage [n° 448](https://github.com/GERIMMO/GERIMMO_V4/pull/448) a été validé par Claude Code selon la confirmation du propriétaire. La [demande n° 454](https://github.com/GERIMMO/GERIMMO_V4/pull/454) reste ouverte sur `socle-01-acces`, en attente du verdict de Claude Code.
+
+- **01-acces** · Le contrôle serveur vérifie le compte, l’adhésion active, le rôle et le lien au bail dans l’organisation demandée avant d’autoriser la lecture du bail, sa modification, la lecture des loyers ou la saisie d’un paiement. Code dans `app/src/domaines/01-location/acces.ts`.
+- **Vérifié** · 20 tests ciblés réussis, dont le cas d’un même compte bailleur dans A et garant dans B. ESLint et compilation Webpack réussis. [CI GitHub réussie sur bed3085](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50491740128).
+- **Limites locales** · La suite générale Windows a relevé 37 tests en échec, dont des contrôles dépendant de grep. La résolution de Next.js par Turbopack a bloqué la compilation standard et le démarrage de la recette navigateur.
+- **Raccordement restant sous 00** · Fournir le contexte authentifié, brancher le contrôle aux routes et vérifier les refus en navigateur et en base avec RLS. Les écrans historiques restent inchangés.
+- **Arrêt après 01-acces** · 02-terme et les 44 tâches suivantes n’ont pas été commencées.
+
 ## Cadre commun
 
 - Suivre AGENTS.md en priorité. Dossier réservé au code `app/src/domaines/01-location`, tests sous `app/tests/domaines/01-location` et `app/e2e/domaines/01-location`. Documents dans `docs/domaines/01-gestion-locative`. Faire harmoniser par 00 le nom de branche souhaité `01-gestion-locative/<tâche>` avec le préfixe de recette obligatoire `socle-NN-sujet` avant les branches de code.

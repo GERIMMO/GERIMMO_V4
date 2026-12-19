@@ -88,3 +88,20 @@ test("chaque branche du dépôt exige le projet de test et refuse les accès ré
     { GERIMMO_PREPRODUCTION_VALIDEE: "" }, { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
   ]) assert.throws(() => verifierEnvironnement({ ...branche, ...modification }), /Construction suspendue/);
 });
+
+test("recette est limitée aux branches socle et à Tira Tests", () => {
+  const env = {
+    ...preproduction, VERCEL_TARGET_ENV: "recette", VERCEL_GIT_COMMIT_REF: "socle",
+    VERCEL_GIT_REPO_OWNER: "GERIMMO", VERCEL_GIT_REPO_SLUG: "GERIMMO_V4",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fictive",
+    GERIMMO_PREVIEW_PROJECT_REF: "tzvlzfmmsaxyeekoslqm",
+    NEXT_PUBLIC_SUPABASE_URL: "https://tzvlzfmmsaxyeekoslqm.supabase.co",
+  };
+  assert.doesNotThrow(() => verifierEnvironnement(env));
+  assert.doesNotThrow(() => verifierEnvironnement({ ...env, VERCEL_GIT_COMMIT_REF: "socle-01-bail" }));
+  for (const modification of [
+    { VERCEL_GIT_COMMIT_REF: "main" }, { VERCEL_GIT_COMMIT_REF: "autre" },
+    { GERIMMO_PREVIEW_PROJECT_REF: "a".repeat(20), NEXT_PUBLIC_SUPABASE_URL: "https://aaaaaaaaaaaaaaaaaaaa.supabase.co" },
+    { SUPABASE_SERVICE_ROLE_KEY: "interdit" }, { VERCEL_ENV: "production" },
+  ]) assert.throws(() => verifierEnvironnement({ ...env, ...modification }), /Construction suspendue/);
+});

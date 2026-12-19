@@ -1,7 +1,7 @@
 # Tira • règles pour chaque discussion
 
 - Ne jamais pousser sur main, ne jamais toucher la base de production, ne jamais mettre de secret dans le code. Données fictives et services isolés uniquement. Aucune opération réelle, même pour tester.
-- Une tâche = une branche = une demande de fusion avec ses tests. Claude Code vérifie chaque demande. Le propriétaire teste la prévisualisation et décide de publier. Ne pas fusionner à sa place.
+- Une tâche = une branche = une demande de fusion avec ses tests. Nommer chaque branche socle-NN-sujet pour déclencher la recette isolée sur Vercel. Claude Code vérifie chaque demande. Le propriétaire teste la prévisualisation et décide de publier. Ne pas fusionner à sa place.
 - Une discussion de domaine modifie seulement son dossier app/src/domaines/NN-nom et ses tests dans app/tests/domaines/NN-nom et app/e2e/domaines/NN-nom. Toute évolution partagée (socle, routage, migration, contrat, CI, code historique) passe par la discussion 00.
 - Les domaines communiquent uniquement par les événements de docs/EVENEMENTS.md. Ni import croisé, ni lecture ou écriture des tables voisines. Respecter docs/ARCHITECTURE.md.
 - Toutes les tables gardent leur isolation RLS par organisation. Vérifier côté serveur les droits et l’appartenance des objets, tester le refus entre deux organisations. Aucun contournement par clé privilégiée côté client.

@@ -20,7 +20,10 @@ export function verifierEnvironnement(env = process.env) {
     return;
   }
   // Un aperçu de branche exige les mêmes contrôles que la préproduction dédiée.
-  const branche = env.VERCEL_TARGET_ENV === "preview" && env.VERCEL === "1"
+  const recette = env.VERCEL_TARGET_ENV === "recette"
+    && env.VERCEL_GIT_COMMIT_REF?.startsWith("socle")
+    && env.GERIMMO_PREVIEW_PROJECT_REF === "tzvlzfmmsaxyeekoslqm";
+  const branche = (recette || env.VERCEL_TARGET_ENV === "preview") && env.VERCEL === "1"
     && env.VERCEL_GIT_REPO_SLUG?.toLowerCase() === "gerimmo_v4"
     && env.VERCEL_GIT_REPO_OWNER?.toLowerCase() === "gerimmo"
     && env.VERCEL_GIT_COMMIT_REF && env.VERCEL_GIT_COMMIT_REF !== "main"

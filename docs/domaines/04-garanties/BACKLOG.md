@@ -4,6 +4,15 @@
 
 Attendre **VALIDÉ** de Claude Code sur cette proposition avant le premier développement, puis sur chaque demande avant la suivante. Une ligne correspond à une branche **socle-04-** suivie du suffixe indiqué, conformément à AGENTS.md et à la recette Vercel. Une journée maximum, tests compris. Cocher uniquement la ligne livrée dans sa demande de fusion.
 
+## Point d’arrêt du 19 décembre 2026
+
+**1 tâche livrée sur 22.** La tâche 01 (C1) est terminée sur `socle-04-selection`. La [demande de fusion nº 453](https://github.com/GERIMMO/GERIMMO_V4/pull/453) reste ouverte vers `socle`, en attente du verdict de Claude Code. Les tâches 02 à 22 restent à faire. La tâche 02 (Visale) n’a pas commencé.
+
+- La logique locale produit une seule préparation par candidature retenue. Elle attend un lien vérifié pour associer un bail et refuse les références contradictoires ou étrangères à l’organisation.
+- Aucun écran, abonnement ou stockage raccordé. Le lien candidature–bail manque au contrat v1. La [demande à 00](../../DEMANDES_SOCLE.md) est enregistrée.
+- Sur la révision de code `8745278`, les 6 tests de sélection, le lint, le contrôle TypeScript et la compilation passent.
+- Suite générale locale sous Windows avec services absents — 13 417 tests réussis, 37 échecs hors domaine dans 18 fichiers et 5 012 tests ignorés. Les parcours Playwright restent non vérifiés. La génération de la matrice des écrans a échoué car PostgreSQL local a refusé la connexion sur le port 55432.
+
 ## Logique locale
 
 - [x] 01 · selection (½ j) — C1. Rejouer une candidature et inverser l’ordre des faits. Vérifier l’unicité et le refus d’une association par lot seul.

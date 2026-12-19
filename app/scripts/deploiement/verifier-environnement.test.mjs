@@ -70,3 +70,21 @@ test("le premier déploiement dérive son origine sans dépendre du domaine de p
 });
 
 test("la production sans configuration commerciale explicite est refusée",()=>{assert.throws(()=>verifierEnvironnement({VERCEL:"1",VERCEL_ENV:"production"}),/Construction suspendue/);});
+
+test("chaque branche du dépôt exige le projet de test et refuse les accès réels", () => {
+  const branche = {
+    ...preproduction, VERCEL_TARGET_ENV: "preview", VERCEL_GIT_COMMIT_REF: "socle",
+    VERCEL_GIT_REPO_OWNER: "GERIMMO", VERCEL_GIT_REPO_SLUG: "GERIMMO_V4",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fictive",
+    GERIMMO_PREVIEW_PROJECT_REF: "a".repeat(20),
+    NEXT_PUBLIC_SUPABASE_URL: "https://aaaaaaaaaaaaaaaaaaaa.supabase.co",
+  };
+  assert.doesNotThrow(() => verifierEnvironnement(branche));
+  for (const modification of [
+    { GERIMMO_PREVIEW_PROJECT_REF: "rddlxunppddzpsaatdaz", NEXT_PUBLIC_SUPABASE_URL: "https://rddlxunppddzpsaatdaz.supabase.co" },
+    { GERIMMO_PREVIEW_PROJECT_REF: "" }, { META_GRAPH_API_VERSION: "test" },
+    { VERCEL_GIT_COMMIT_REF: "main" }, { VERCEL_GIT_REPO_OWNER: "fork" },
+    { NEXT_PUBLIC_SUPABASE_URL: "https://autre.supabase.co" }, { SUPABASE_DB_URL: "interdit" },
+    { GERIMMO_PREPRODUCTION_VALIDEE: "" }, { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
+  ]) assert.throws(() => verifierEnvironnement({ ...branche, ...modification }), /Construction suspendue/);
+});

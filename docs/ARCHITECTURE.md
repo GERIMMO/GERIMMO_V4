@@ -1,0 +1,24 @@
+# Frontières de Tira
+
+00 maintient app/src/socle, les adaptateurs historiques src/lib, src/app et src/components, l’authentification Supabase, les migrations et le câblage Next.js. Les domaines utilisent ses services pour accounts, persons, organizations, memberships, documents, document_liens, audit_log et les tables socle.*. Les anciens journaux automation_events et incident_evenements restent en place. Ne pas y dupliquer les nouveaux messages.
+
+Chaque ligne désigne le propriétaire fonctionnel cible sous app/src/domaines. Toute table hors de la colonne centrale est interdite au domaine, y compris en lecture directe. Les tables non attribuées restent sous 00 jusqu’à décision datée. Les noms entre parenthèses sont proposés et n’existent pas encore. Le classement ne donne aucun droit SQL. Aucun déplacement de code existant dans ce lot.
+
+| Dossier | Tables attribuées | Interdiction particulièrement importante |
+|---|---|---|
+|01-location|biens, lots, baux, bail_personnes, conges, etats_des_lieux, appels_loyer, encaissements, quittances, restitutions, retenues|écritures fiscales|
+|02-agences|mandats, mandat_lignes, mouvements_mandants, comptes_fonds_mandants, rapports_gestion|baux et rôles|
+|03-mise-en-location|(offres_location, selections_location)|dossiers candidats et lots|
+|04-garanties|(garanties_location)|signatures et baux|
+|05-fiscalite|ecritures, fiscal_*, lmnp_*|encaissements et droits SCI|
+|06-sci|sci_*, compta_*|journal source de 05|
+|07-incidents|incidents, incident_evenements, incident_consultations, incident_sollicitations, depots_photos_incident|agenda et factures|
+|08-artisans|artisans, artisan_clients, artisan_chantiers, incident_devis, incident_interventions, intervention_factures, intervention_facture_reglements|créneaux et incidents|
+|09-rendez-vous|intervention_creneaux, intervention_demandes_rdv, intervention_rappels, artisan_rendez_vous, artisan_absences, artisan_semaine_type|devis et interventions|
+|10-copropriete|(decomptes_copropriete)|comptabilité et syndic|
+|11-demenagement|contrats_fourniture, compteurs_consommation, releves_consommation, factures_fourniture|états des lieux et congés|
+|12-recherche|(candidats, candidatures)|offres et sélection|
+
+## Intégration progressive
+
+Une route historique continue de fonctionner jusqu’à sa reprise par 00. Pour chaque branchement, 00 vérifie le rôle, l’organisation et les références dans la transaction source, adapte la route, inscrit le consommateur et teste l’ancien chemin avant bascule. Les lectures interdomaines passent par des projections locales alimentées par événements. Un fait manquant exige une extension du contrat par 00. Les préfixes fiscal_*, lmnp_* et compta_* couvrent les tables actuelles de ces familles uniquement. Les comptes multi-organisations ne transportent aucun droit d’une organisation à l’autre.

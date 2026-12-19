@@ -4,9 +4,17 @@
 
 Attendre le verdict **VALIDÉ** de Claude Code sur cette proposition. Chaque ligne représente au plus une journée, tests compris, hors attente de 00 et de revue. Les premières tâches utilisent des données fictives et des fonctions isolées. Si une dépendance manque, la consigner pour 00 et passer à la première tâche indépendante disponible. Aucune simulation ne vaut raccordement.
 
+## Point d’arrêt du 19 décembre 2026
+
+**1 tâche réalisée sur 33.** La [PR n°455](https://github.com/GERIMMO/GERIMMO_V4/pull/455) de la branche `socle-02-portefeuille` reste ouverte vers `socle`. Le verdict de Claude Code est attendu pour la tâche 01. Les tâches 02 à 33 ne sont pas commencées.
+
+- **Livré pour la tâche 01** — La fonction serveur `peutVoirMandat` vérifie le compte, l’organisation, l’adhésion active, le rôle et l’affectation ou la délégation en cours. Seul l’administrateur de l’agence voit un mandat sans titulaire.
+- **Vérifié** — Les 16 tests de `app/tests/domaines/02-agences/portefeuille.test.ts` passent, ainsi que le lint, TypeScript, la compilation Webpack et le test mobile de navigation publique. Ce dernier ne vérifie pas les droits.
+- **Limites** — La suite Vitest générale a signalé 34 fichiers en échec hors domaine au premier passage. La suite Playwright complète reste bloquée faute de matrice des écrans, la base PostgreSQL locale étant indisponible. Le raccordement aux listes, URL directes, PDF et commandes attend 00 et la tâche 22. C01 est vérifié uniquement sur la règle isolée.
+
 ## Règles et calculs isolés
 
-- [ ] **01 · portefeuille** (½ j) — Tester la portée à partir des droits fournis par 00. Quand l’adhésion expire ou change d’organisation, aucun mandat ne remonte. Sans titulaire, seul l’administrateur voit le dossier (C01).
+- [x] **01 · portefeuille** (½ j) — Tester la portée à partir des droits fournis par 00. Quand l’adhésion expire ou change d’organisation, aucun mandat ne remonte. Sans titulaire, seul l’administrateur voit le dossier (C01).
 - [ ] **02 · couverture** (1 j) — Quand deux lots de biens différents appartiennent au mandant, les accepter. Refuser lot tiers, dates inversées, chevauchement et activation sans pièce. Sans autorisation de fonds, empêcher l’encaissement (C02).
 - [ ] **03 · avenants** (½ j) — Quand un avenant signé change le taux, conserver l’historique à la veille. Refuser une modification rétroactive et un retrait isolé avec bail actif. À la fin du mandat, préparer les états finaux (C03).
 - [ ] **04 · lecture-csv** (1 j) — Quand le modèle est relu, restituer dates et centimes exactement. Numéroter les lignes invalides, détecter les clés dupliquées et un centime d’écart (C04).

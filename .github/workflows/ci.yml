@@ -99,6 +99,12 @@ jobs:
           node scripts/deploiement/preparer-pilote-local.mjs
           node --input-type=module -e 'import {Client} from "pg";const c=new Client({connectionString:process.env.SUPABASE_DB_URL});await c.connect();await c.query("create database gerimmo_ci_historique");await c.end();'
           SUPABASE_DB_URL="$GERIMMO_HISTORIQUE_DB" GERIMMO_BASE_AVANT_LOTS=1 node e2e/local/preparer-ci.mjs
+      - name: Tester les événements et la reprise sur une copie jetable
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "create database gerimmo_ci_socle template gerimmo_ci_sql"
+          export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261218220000_socle_evenements.sql
+          npm test -- socle-evenements.test
       - name: Vérifier les jointures et l'isolation avec 300 lots fictifs
         env:
           GERIMMO_CHARGE_DB: postgres://postgres:gerimmo-ci-local@127.0.0.1:5432/gerimmo_ci_charge_automatique

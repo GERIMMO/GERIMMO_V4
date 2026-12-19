@@ -10,7 +10,7 @@ Code dans `app/src/domaines/03-mise-en-location`, tests dans les répertoires co
 
 Dès le démarrage, consigner séparément les prérequis de la SPEC dans docs/DEMANDES_SOCLE.md pour 00. Continuer les lignes indépendantes pendant le traitement. Les simulations ne modifient jamais le contrat v1.
 
-- [ ] **01 · vacance · ½ j** — A, L. Rejouer deux fois le même fait produit un brouillon. Un préavis, une inscription ou un ancien bail ne l’ouvrent ni ne le ferment.
+- [x] **01 · vacance · ½ j** — A, L. Rejouer deux fois le même fait produit un brouillon. Un préavis, une inscription ou un ancien bail ne l’ouvrent ni ne le ferment.
 - [ ] **02 · fiche · ½ j** — A, C. Une correction remplace la version précédente sans ressaisie. Une ancienne révision reste sans effet. Une surface manquante est signalée.
 - [ ] **03 · loyers · 1 j** — B, C. Tester la limite au centime, le cumul des plafonds, le gel F et le complément non qualifié. Chaque blocage indique la règle concernée.
 - [ ] **04 · energie · ½ j** — C. Une échéance dépassée, une classe interdite à la date cible ou un territoire non qualifié suspendent la sortie. Un dossier valide lève ce blocage.

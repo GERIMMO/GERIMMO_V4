@@ -35,6 +35,12 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle", asy
       (await pool.query("select socle.emettre($1,$2,'test',$3) as id", [org,type,data])).rows[0].id;
     for (const [type, source, cibles, champs] of contrats) {
       const data = Object.fromEntries(champs.split(",").map(k => [k,randomUUID()]));
+      // Avant la première émission, aucun doublon ne peut masquer un défaut de validation.
+      await expect(emit(a, type, { ...data, hors_contrat: randomUUID() })).rejects.toThrow("Objet hors contrat");
+      const refus = await pool.query(
+        "select id from socle.evenements where organization_id = $1 and type = $2", [a, type],
+      );
+      expect(refus.rows).toHaveLength(0);
       const ids = await Promise.all([emit(a,type,data), emit(a,type,data)]);
       expect(ids[0]).toBe(ids[1]);
       const resultat = await pool.query(`select emetteur,domaine from socle.evenements e

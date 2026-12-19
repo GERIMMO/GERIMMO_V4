@@ -71,6 +71,41 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle", asy
     await expect(reprise(b)).rejects.toThrow();
     const journal = await pool.query("select etat from socle.journal where evenement_id=$1 and domaine='03' order by numero",[id]);
     expect(journal.rows.map(r => r.etat)).toEqual(["attente","echec","reprise","succes"]);
+
+    // Retour sur le banc jetable, après l'arrêt des traitements. Aucune purge.
+    const nom = "20261219232435_socle_etats_journal";
+    const instantane = async () => (await pool.query(
+      `select j.numero, j.etat, j.ticket, l.tentatives, l.etat as livraison
+       from socle.journal j join socle.livraisons l using (organization_id, evenement_id, domaine)
+       where j.organization_id = $1 order by j.numero`, [b],
+    )).rows;
+    const avant = await instantane();
+    const etatInconnu = () => pool.query(
+      "insert into socle.journal(organization_id, evenement_id, domaine, etat) values ($1,$2,'03','autre')",
+      [b, id],
+    );
+    const erreur = { code: "23514", constraint: "journal_etat_connu" };
+    await expect(etatInconnu()).rejects.toMatchObject(erreur);
+    const db = await pool.connect();
+    try {
+      await db.query("begin");
+      await db.query(readFileSync(`supabase/retours-arriere/${nom}.retour.sql`, "utf8"));
+      const controle = await db.query(
+        "select 1 from pg_constraint where conrelid='socle.journal'::regclass and conname='journal_etat_connu'",
+      );
+      expect(controle.rows).toHaveLength(0);
+      await db.query(readFileSync(`supabase/migrations/${nom}.sql`, "utf8"));
+      await db.query("commit");
+    } catch (erreur) {
+      await db.query("rollback");
+      throw erreur;
+    } finally {
+      db.release();
+    }
+    await expect(etatInconnu()).rejects.toMatchObject(erreur);
+    expect(await instantane()).toEqual(avant);
+    expect(await traiter(async () => { effets++; })).toBe("vide");
+    expect(effets).toBe(1);
   } finally {
     await pool.end();
   }

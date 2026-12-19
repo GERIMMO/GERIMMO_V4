@@ -41,6 +41,8 @@ export async function traiterUneLivraison(
     try {
       await action(db, fait);
     } catch {
+      // L'erreur reçue peut contenir des données personnelles. Le journal conserve
+      // l'état, l'identifiant du fait et le destinataire, jamais le message brut.
       // Annuler les effets partiels sans perdre le verrou ni la trace.
       await db.query("rollback to savepoint traitement");
       etat = "echec";

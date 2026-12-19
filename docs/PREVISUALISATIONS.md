@@ -1,9 +1,20 @@
-# Raccordement des branches par 00
+# Aperçus de branche gérés par la discussion 00
 
-État au 18 décembre 2026 • branche Supabase de recette historique supprimée (voir app/docs/conservation-et-preproduction.md). Aucun aperçu ne doit être ouvert avec les variables actuelles. La production est exclue.
+## Cible autorisée le 19 décembre 2026
 
-1. Identifier le projet de test existant, confirmer qu’il ne contient que des données fictives et vérifier son schéma, ses règles d’accès et ses services sortants. N’importer aucun jeu de production. La reconstruction locale suit app/e2e/local/ordre-migrations.txt. Le bootstrap local et ses rôles ne doivent jamais être appliqués à une instance hébergée.
-2. Dans Vercel, isoler les variables Preview des variables Production, y compris celles héritées. Ne pas modifier les valeurs de production. Exclure les services de paiement, signature, envoi, Meta, IA, clés privilégiées et connexions SQL. Configurer uniquement pour Preview GERIMMO_PREPRODUCTION_VALIDEE=1, GERIMMO_PREVIEW_PROJECT_REF (référence publique vérifiée), NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY de la même base. Laisser NEXT_PUBLIC_SITE_URL vide. Le garde vérifie l’URL mais ne peut pas prouver l’origine de la clé publique.
-3. Activer les variables système et le suivi Preview de toutes les branches du dépôt sauf main. Vérifier la commande de construction depuis app/ et retirer l’option limitant le build à la production seulement après isolation. Conserver la protection d’accès Vercel. Les anciennes branches doivent intégrer le garde avant tout déploiement.
-4. Redéployer la branche. Vérifier dans le navigateur que les requêtes Supabase vont seulement vers la référence admise. Valider les refus croisés avec deux organisations fictives et le parcours de RAPPORT.md. Consigner l’URL par révision. Si une vérification échoue, suspendre les aperçus et retirer le drapeau de validation Preview.
-5. Le contrôle GitHub requis reste « Lint, types, tests, build ». Attendre sa réussite, l’avis de Claude Code et la décision du propriétaire. Ne pas promouvoir le déploiement de test avec ses variables.
+Le projet Supabase indépendant [Tira Tests](https://supabase.com/dashboard/project/tzvlzfmmsaxyeekoslqm) est sur l’offre gratuite, à Paris. [Vercel recette](https://vercel.com/gerimmo/gerimmo-v4/settings/environments/recette) occupe l’emplacement personnalisé inclus. Toutes les branches de travail partagent cette base. Utiliser uniquement des données fictives, identifiables par branche.
+
+Nommer chaque branche socle-NN-sujet, sans barre oblique. La première branche s’appelle socle. Le suivi Git de recette sélectionne les noms commençant par socle. Les autres noms ne bénéficient pas de cet aperçu. Ne jamais utiliser le Preview standard qui partage encore des variables avec Production.
+
+## Vérifications d’un déploiement
+
+1. Vérifier la révision Git, la cible recette et la protection d’accès Vercel. Le fichier app/vercel.json conserve les constructions de production et autorise recette. Les autres aperçus sont ignorés. Le réglage global « Only build production » reste inchangé.
+2. Conserver les variables système et uniquement GERIMMO_PREPRODUCTION_VALIDEE=1, GERIMMO_PREVIEW_PROJECT_REF, NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY de Tira Tests. Laisser NEXT_PUBLIC_SITE_URL vide. Le garde vérifie le dépôt, la branche, la référence et l’origine. Il ne prouve pas l’origine de la clé publiable. Ne jamais importer les variables d’un autre environnement.
+3. Vérifier le comparateur selon RAPPORT.md et contrôler la destination Supabase dans les journaux de Tira Tests. Révision vérifiée le 19 décembre [6e2a6d1](https://gerimmo-v4-eokc77bsv-gerimmo.vercel.app/outils/comparateur-gli-visale).
+4. Si l’isolation échoue, désactiver le suivi de recette, retirer son drapeau de validation et bloquer l’accès aux déploiements concernés. Ne jamais promouvoir un aperçu en production. Attendre « Lint, types, tests, build », la revue Claude Code et la décision du propriétaire.
+
+## Entretien de la base
+
+La mise en place initiale suit les 615 entrées de app/e2e/local/ordre-migrations.txt, sans le bootstrap local. Les lots transactionnels sont consignés dans tira_recette.suivi. Les tâches planifiées sont simulées dans tira_recette.job et les appels réseau automatiques désactivés. Aucune copie de production. Vérification initiale sur les 266 tables publiques avec RLS activée et essai croisé de lecture de deux organisations sous rôle authenticated dans une transaction annulée.
+
+Les déploiements Vercel ne migrent pas cette base. Pour chaque évolution, 00 vérifie la destination et le journal avant de jouer uniquement les nouvelles migrations compatibles avec les autres branches, sans réactiver les services sortants. Ne jamais rejouer tout l’historique avec la CLI sur ce projet déjà initialisé.

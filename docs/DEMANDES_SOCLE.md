@@ -1,5 +1,51 @@
 # Demandes au socle
 
+## Arbitrage du 20 décembre 2026
+
+La discussion unique assure le rôle de 00 pour les services partagés. La [feuille de route](ROADMAP.md) place les parcours de paiement et d’intervention en phase 1, puis la mise en location et les garanties en phase 3. Les demandes de 03 et 04 restent ouvertes jusqu’à leur recette. Les règles isolées des nº 452 et 453 ne valent pas raccordement.
+
+Chaque demande se traite dans sa propre branche à partir de `socle`. Avant tout raccordement, 00 vérifie les droits sur les objets dans l’organisation et les limites des tables historiques, complète le [contrat](EVENEMENTS.md) si nécessaire et prépare la migration avec son retour. Prouver sur données fictives le refus entre organisations, l’absence de doublon et la reprise après panne. Cocher avec la preuve de la livraison validée.
+
+## Phase 1 · Gestion locative
+
+Les références reprennent les tâches confiées à 00 dans le [suivi de 01](domaines/01-gestion-locative/BACKLOG.md) et les scénarios de sa [spécification](domaines/01-gestion-locative/SPEC.md). Commencer par les droits et la transaction de paiement. Chaque ligne indique le résultat à vérifier.
+
+- [ ] `05-encaissement` — Reconstruire côté serveur le compte, l’adhésion active et le lien au bail pour le contrôle de 01. Enregistrer ensemble le paiement et `loyer.recu`. Deux requêtes concurrentes de même clé dans une organisation donnent un seul encaissement. Refuser un montant différent ou un bail étranger.
+- [ ] `08-livraison` — Raccorder le traitement de `loyer.recu` aux imputations par appel. Rejouer les versements dans le désordre, y compris un versement couvrant deux termes. Chaque centime est affecté une fois.
+- [ ] `09-archivage` — Archiver les reçus et la quittance finale. À solde nul, émettre `quittance.emise` une seule fois. Respecter le canal choisi et retrouver le même document après une panne du fournisseur fictif.
+- [ ] `12-recette-paiement` — Vérifier R1 à R4 du navigateur au journal SQL. Deux versements de 300 € et 600 € laissent le reçu initial et une quittance de 900 €. Le garant et un autre bailleur ne peuvent ni lire ces loyers ni modifier le solde.
+- [ ] `17-pieces` — Exposer les justificatifs autorisés et les références datées. Expliquer tout blocage avant signature, notamment une pièce requise manquante.
+- [ ] `22-signature` — Figer le document, les pouvoirs et les preuves par version. Invalider les invitations périmées. Une preuve incomplète empêche la signature définitive.
+- [ ] `23-activation` — Rejouer la dernière preuve. Un seul `bail.signe`, un exemplaire par partie, un seul appel pour la période et aucune fausse vacance au renouvellement.
+- [ ] `26-suivi-plan` — Suivre les paliers, la dette couverte et les tranches du plan signé. Rejouer les paiements sans double déduction.
+- [ ] `28-validation-irl` — Conserver clause, indices, demande et décision. Vérifier R7 et R7 bis, y compris le loyer inchangé sans clause de révision.
+- [ ] `31-decompte` — Projeter localement `facture.validee` par organisation et facture. Une référence seule ne justifie aucune charge. Vérifier les postes, preuves, délais et accès au décompte avant tout appel.
+- [ ] `34-entree` — Versionner les observations, photos privées, compteurs, clés et copies signées. Préserver le constat initial lors d’un complément.
+- [ ] `37-notification` — Distinguer présentation et réception effective du congé. Conserver les preuves, le sortant et le remplacement. Une seule émission de `conge.enregistre`.
+- [ ] `39-sortie` — Comparer les constats et rejouer la dernière signature. Un seul `edl_sortie.signe`, aucun à l’entrée.
+- [ ] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`.
+- [ ] `43-vacance` — Identifier chaque cycle d’occupation. Rejouer clés et départ dans les deux ordres. Un seul `lot.vacant` par cycle, même si le dépôt reste en attente. Conserver la référence pour 03.
+- [ ] `44-recette-depart` — Vérifier R9 et R10 sur mobile avec deux organisations, panne et reprise. Contrôler le journal et l’accès aux pièces.
+
+## Phase 1 · Incident et intervention
+
+- [ ] **07 et 08** — Après `incident.signale`, vérifier le choix explicite de l’artisan par une personne avant toute attribution. Prévoir le fait de choix et le lien à l’intervention dans le contrat avant raccordement. Une répétition ne doit pas créer un second chantier.
+- [ ] **09** — Garantir la réservation d’un créneau par une seule intervention, même en concurrence. Un rejeu de la confirmation conserve la réservation et émet `intervention.planifiee` une seule fois. Vérifier déplacement, annulation et rappels sur banc isolé. La réservation de visites de 03 attend la phase 3.
+- [ ] **08, 07 et 01** — Rattacher la facture à l’intervention vérifiée. Après validation, rejouer `facture.validee` sans doubler le suivi de 07 ni la dépense de 01. Aucun virement. Tester la chaîne complète après panne.
+
+## Phase 3 · Ordre de raccordement de 03 et 04
+
+| Demande en attente | Responsable et dépendance | Preuve attendue sur banc isolé |
+|---|---|---|
+| Cycle et fiche de 03 | 00 et 01 après `43-vacance`. Distinguer le cycle, sa révision et le bail qui le clôt. Prévoir un contrat versionné pour les données publiables et les contrôles datés. | Scénarios A à C et L de 03. Ancienne révision ignorée, ancienne signature sans effet sur la nouvelle offre. |
+| Visites et diffusion de 03 | 00 reprend avec 09 la réservation éprouvée en phase 1 et ajoute la portée de la visite. Séparer chaque canal et chaque destinataire. | D, E et J de 03. Une confirmation concurrente au maximum et aucun second envoi après reprise. |
+| Candidatures et accès de 03 | 00 prépare les tables proposées pour 03, les droits et les projections versionnées de 12. Vérifier la révocation et la fraîcheur des données au choix humain. Voir [Q127](../QUESTIONS.md) avant activation. | F à I et K de 03. Une seule sélection, retrait pris en compte et pièces inaccessibles hors périmètre. |
+| Candidature, bail et garantie | 00 coordonne 03, 01 et 04. Prévoir une référence vérifiée liant organisation, candidature, lot et bail. Rejouer les faits antérieurs au lien. Pour `46-projections`, contrôler l’unicité par objet source et organisation. | C1 et C12 de 04 et R11 de 01. Deux baux successifs sur le même lot ne se confondent pas. Refuser aussi deux candidatures contradictoires pour un même bail, cas signalé sur la nº 453. |
+| Profil, preuves et couverture de 04 | 00 prépare les droits de la table proposée, les accès aux calculs et les preuves par engagement. Définir sources, révisions et destinataires avant toute extension du contrat. | C2 à C9 et C12 de 04. Contrôler les bornes, refus, doubles activations et reprises avec des données fictives. |
+| Impayé et dossier de 04 | 00 coordonne avec 01 la projection des échéances et corrections. Prévoir un identifiant stable par épisode et des accès révocables aux justificatifs. | C10 à C12 de 04. Épisode et solde uniques après rejeu, export refusé après révocation. |
+
+Les demandes d’origine sont conservées ci-dessous. Les extensions envisagées restent à concevoir. Le [contrat v1](EVENEMENTS.md) reste inchangé.
+
 ## 03 · Mise en location · 19 décembre 2026 · Phase 3
 
 Demandes à 00 avant raccordement, détaillées dans la [spécification](domaines/03-mise-en-location/SPEC.md). Aucun changement du contrat v1 dans le domaine.

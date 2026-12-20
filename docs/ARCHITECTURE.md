@@ -21,4 +21,6 @@ Chaque ligne désigne le propriétaire fonctionnel cible sous app/src/domaines. 
 
 ## Intégration progressive
 
+00 gère la table privée `socle.imputations_loyer` pour les livraisons de paiement à 01. Seul le serveur de confiance y accède avec l’organisation et les références du fait. Les rôles API en sont exclus. Les tables historiques d’encaissements, d’appels et de quittances restent attribuées à 01.
+
 Une route historique continue de fonctionner jusqu’à sa reprise par 00. Pour chaque branchement, 00 vérifie le rôle, l’organisation et les références dans la transaction source, adapte la route, inscrit le consommateur et teste l’ancien chemin avant bascule. Les lectures interdomaines passent par des projections locales alimentées par événements. Un fait manquant exige une extension du contrat par 00. Les préfixes fiscal_*, lmnp_* et compta_* couvrent les tables actuelles de ces familles uniquement. Les comptes multi-organisations ne transportent aucun droit d’une organisation à l’autre.

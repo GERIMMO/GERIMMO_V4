@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { Pool, type PoolClient } from "pg";
 import { expect, test, vi } from "vitest";
 import { enregistrerEncaissement, type CommandeEncaissement } from "@/socle/encaissements";
+import { livrerLoyer } from "@/socle/livraison-loyer";
 
 const session = vi.hoisted(() => ({ compte: "" }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -38,12 +40,16 @@ async function preparer(db: PoolClient, compte: string) {
 // Les deux sessions doivent pouvoir valider la même commande sur une vraie
 // base isolée. Les données restent exclusivement sur la copie jetable de CI.
 const url = process.env.SOCLE_TEST_DB;
-test.skipIf(!url)("encaissement SQL, double soumission, refus R4 et annulation sur panne", async () => {
+function poolDeTest() {
   const cible = new URL(url!);
   expect(cible.hostname).toBe("127.0.0.1");
   expect(cible.pathname).toBe("/gerimmo_ci_socle");
   expect(cible.search).toBe("");
-  const pool = new Pool({ connectionString: url });
+  return new Pool({ connectionString: url });
+}
+
+test.skipIf(!url)("encaissement SQL, double soumission, refus R4 et annulation sur panne", async () => {
+  const pool = poolDeTest();
   const compte = randomUUID(), autreCompte = randomUUID();
   try {
     await pool.query(`insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
@@ -145,6 +151,112 @@ test.skipIf(!url)("encaissement SQL, double soumission, refus R4 et annulation s
     session.compte = autreCompte;
     await expect(payer(b)).rejects.toThrow("Accès refusé");
     expect(await bilan()).toEqual(avant);
+  } finally {
+    session.compte = "";
+    await pool.end();
+  }
+}, 30_000);
+
+test.skipIf(!url)("livraison SQL, inversion des paiements, reprise et versement sur deux mois", async () => {
+  const pool = poolDeTest();
+  const compte = randomUUID();
+  try {
+    await pool.query(`insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
+      values ($1,'authenticated','authenticated',$2,'x',now(),'{}','{}')`, [compte, `${compte}@test.invalid`]);
+    const db = await pool.connect();
+    let bail;
+    try {
+      await db.query("begin");
+      bail = await preparer(db, compte);
+      await db.query("commit");
+    } finally {
+      db.release(true);
+    }
+    const { organisationId, bailId } = bail;
+    session.compte = compte;
+    const payer = (montantCentimes: number, cle = randomUUID()) => enregistrerEncaissement(pool, {
+      organisationId, bailId, cle, datePaiement: "2024-04-04", montantCentimes, mode: "virement",
+    });
+    const lire = async () => (await pool.query(
+      `select a.periode::text, i.montant_centimes::int montant, i.reste_centimes::int reste, i.nature
+       from socle.imputations_loyer i left join public.appels_loyer a on a.id = i.appel_id
+       where i.organization_id = $1 order by a.periode, i.reste_centimes desc`, [organisationId],
+    )).rows;
+    const livrer = () => livrerLoyer(pool, organisationId);
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      expect((await pool.query(`select relrowsecurity and not has_table_privilege($1,oid,'SELECT,INSERT,UPDATE,DELETE') as isole
+        from pg_class where oid = 'socle.imputations_loyer'::regclass`, [role])).rows[0].isole).toBe(true);
+    }
+
+    const cle = randomUUID();
+    const [premier, double] = await Promise.all([payer(30_000, cle), payer(30_000, cle)]);
+    expect(double).toEqual(premier);
+    expect(await livrerLoyer(pool, randomUUID())).toBe("vide");
+    await payer(60_000);
+    const recu = { periode: "2024-01-01", montant: 30_000, reste: 60_000, nature: "recu" };
+    const quittance = { periode: "2024-01-01", montant: 60_000, reste: 0, nature: "quittance" };
+
+    // Une session a pris le premier message sans le traiter. L'autre doit
+    // terminer le second sans transformer le premier reçu en quittance.
+    const verrou = await pool.connect();
+    try {
+      await verrou.query("begin");
+      await verrou.query(`select 1 from socle.livraisons where organization_id = $1 and evenement_id = $2
+        and domaine = '01' for update`, [organisationId, premier.evenementId]);
+      expect(await livrer()).toBe("succes");
+      expect(await lire()).toEqual([{ ...recu, nature: null }, quittance]);
+    } finally {
+      await verrou.query("rollback");
+      verrou.release();
+    }
+    expect(await livrer()).toBe("succes");
+    expect(await livrer()).toBe("vide");
+    expect(await lire()).toEqual([recu, quittance]);
+    const piece = await pool.query(
+      `select q.est_quittance, q.montant::int, a.loyer_hc::int, a.charges::int
+       from public.quittances q join public.appels_loyer a on a.id = q.appel_id
+       where q.organization_id = $1 and q.bail_id = $2`, [organisationId, bailId],
+    );
+    expect(piece.rows).toEqual([{ est_quittance: true, montant: 900, loyer_hc: 800, charges: 100 }]);
+    expect(await payer(30_000, cle)).toEqual(premier);
+    expect(await livrer()).toBe("vide");
+
+    await pool.query(`insert into public.appels_loyer(organization_id,bail_id,periode,date_echeance,loyer_hc,charges,montant_du)
+      values ($1,$2,'2024-02-01','2024-02-05',800,100,900),($1,$2,'2024-03-01','2024-03-05',800,100,900)`,
+      [organisationId, bailId]);
+    const multiple = await payer(110_000);
+    // Simuler une répartition incomplète. Aucun mois ne doit être publié.
+    const changer = (montant: number) => pool.query(`update socle.imputations_loyer set montant_centimes = $3
+      where organization_id = $1 and evenement_id = $2 and reste_centimes > 0`,
+      [organisationId, multiple.evenementId, montant]);
+    await changer(19_999);
+    expect(await livrer()).toBe("echec");
+    expect((await lire()).slice(2).map((part) => part.nature)).toEqual([null, null]);
+    await changer(20_000);
+    await pool.query("select socle.reprendre($1,$2,'01','TEST-08')", [organisationId, multiple.evenementId]);
+    expect(await livrer()).toBe("succes");
+    const etats = await pool.query(`select etat from socle.journal
+      where organization_id = $1 and evenement_id = $2 and domaine = '01' order by numero`,
+      [organisationId, multiple.evenementId]);
+    expect(etats.rows.map((r) => r.etat)).toEqual(["attente", "echec", "reprise", "succes"]);
+    await payer(70_001);
+    expect(await livrer()).toBe("succes");
+    expect(await lire()).toEqual([recu, quittance,
+      { periode: "2024-02-01", montant: 90_000, reste: 0, nature: "quittance" },
+      { periode: "2024-03-01", montant: 20_000, reste: 70_000, nature: "recu" },
+      { periode: "2024-03-01", montant: 70_000, reste: 0, nature: "quittance" },
+      { periode: null, montant: 1, reste: null, nature: "credit" },
+    ]);
+    // Même si le garde-fou du retour régressait, la transaction serait annulée.
+    const retour = await pool.connect();
+    try {
+      await retour.query("begin");
+      const sql = readFileSync("supabase/retours-arriere/20261220170247_socle_imputations_loyer.retour.sql", "utf8");
+      await expect(retour.query(sql)).rejects.toThrow("Retour refusé");
+    } finally {
+      await retour.query("rollback");
+      retour.release();
+    }
   } finally {
     session.compte = "";
     await pool.end();

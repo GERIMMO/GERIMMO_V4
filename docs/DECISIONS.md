@@ -10,3 +10,4 @@
 - 2026-12-19 • Vercel suit le préfixe socle dans recette, sans import des paramètres partagés de Preview.
 - 2026-12-20 • 00 prépare en phase 1 les paiements, le cycle de vacance et les créneaux d’intervention. Les raccordements de 03 et 04 attendent la phase 3 et les contrôles de [DEMANDES_SOCLE.md](DEMANDES_SOCLE.md).
 - 2026-12-20 • 00 réutilise la clé d’envoi de l’encaissement pour `loyer.recu` dans la même transaction. Une ancienne saisie sans événement ne déclenche aucun rattrapage automatique.
+- 2026-12-20 • 00 fige la part du versement et le reste dû par appel avant de libérer le bail. La livraison de 01 retrouve le reçu initial même si le règlement du solde arrive en premier.

@@ -435,7 +435,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions: {}
     steps:
-      - name: Exiger le succès de chaque travail prévu pour la cible
+      - name: "Cible ${{ github.base_ref || github.ref_name }} · intégrale=${{ needs.integrale.result }} · lint et sécurité=${{ needs.qualite.result }} · build, types et navigation=${{ needs.compilation.result }} · migrations et domaines=${{ needs.domaines.result }}"
         env:
           INTEGRALE: ${{ needs.integrale.result }}
           QUALITE: ${{ needs.qualite.result }}

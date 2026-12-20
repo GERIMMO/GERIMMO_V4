@@ -85,12 +85,21 @@ function executer() {
     "--reporter=json", "--outputFile.json=" + fichier, ...tests]);
   verifierResultats(tests, JSON.parse(readFileSync(fichier, "utf8")));
 
+  testerParcours(parcours);
+}
+
+// Playwright démarre lui-même Next sur 3000 dans ce travail. Même sans
+// parcours de domaine, éprouver le démarrage avec la navigation du socle.
+export function testerParcours(parcours, demarrer = lancer) {
   if (parcours.length) {
-    lancer("e2e/local/seed-parcours.mjs", []);
-    lancer("e2e/local/generer-matrice.mjs", []);
-    lancer("node_modules/@playwright/test/cli.js", ["test", "--config", "e2e/playwright.config.ts",
-      "--project=mobile", ...parcours], { ...process.env, E2E_CI: "1", E2E_BASE_URL: "http://localhost:3000" });
+    demarrer("e2e/local/seed-parcours.mjs", []);
+    demarrer("e2e/local/generer-matrice.mjs", []);
   }
+  const cibles = parcours.length ? parcours : ["socle-navigation.spec.ts", "--no-deps"];
+  demarrer("node_modules/@playwright/test/cli.js", ["test", "--config", "e2e/playwright.config.ts",
+    "--project=mobile", ...cibles], {
+    ...process.env, E2E_CI: "1", E2E_USE_BUILD: "0", E2E_BASE_URL: "http://localhost:3000",
+  });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) executer();

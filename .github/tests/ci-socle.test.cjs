@@ -5,7 +5,7 @@ const { resolve } = require('node:path')
 const { spawnSync } = require('node:child_process')
 const yaml = require('../../app/node_modules/js-yaml')
 const { jobs } = yaml.load(readFileSync(resolve(__dirname, '../workflows/ci.yml'), 'utf8'))
-const { selection, verifierResultats, fichiersModifies } = require('../../app/scripts/tests/ci-socle.mjs')
+const { selection, verifierResultats, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
 const controles = ['qualite', 'compilation', 'domaines']
 const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts']
 const exemples = [
@@ -52,6 +52,21 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
   }
   assert.throws(() => verifierResultats(base, rapport(['passed'])), /absent/)
   verifierResultats([fichier], rapport(['passed']))
+})
+
+test('Playwright démarre en développement sur 3000 avec ou sans parcours de domaine', () => {
+  for (const dossiers of [[], ['domaines/01-location/', 'domaines/07-incidents/']]) {
+    const appels = []
+    testerParcours(dossiers, (script, args, env) => appels.push({ script, args, env }))
+    const { script, args, env } = appels.pop()
+    assert.equal(script, 'node_modules/@playwright/test/cli.js')
+    assert.equal(env.E2E_USE_BUILD, '0')
+    assert.equal(env.E2E_BASE_URL, 'http://localhost:3000')
+    assert.deepEqual(args, ['test', '--config', 'e2e/playwright.config.ts', '--project=mobile',
+      ...(dossiers.length ? dossiers : ['socle-navigation.spec.ts', '--no-deps'])])
+    assert.deepEqual(appels.map(a => a.script), dossiers.length
+      ? ['e2e/local/seed-parcours.mjs', 'e2e/local/generer-matrice.mjs'] : [])
+  }
 })
 
 test('seules les demandes vers socle prennent les trois voies parallèles', () => {

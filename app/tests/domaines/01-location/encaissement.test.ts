@@ -122,8 +122,21 @@ test.skipIf(!url)("encaissement SQL, double soumission, refus R4 et annulation s
     await expect(payer({ datePaiement: "2024-01-06" })).rejects.toThrow("incompatible");
     expect(await bilan()).toEqual(attendu);
     session.compte = autreCompte;
-    expect(await payer(b)).not.toEqual(premier);
+    const paiementB = await payer(b);
+    expect(paiementB).not.toEqual(premier);
     session.compte = compte;
+
+    // Deux organisations existantes et la même clé. La référence du fait
+    // de A est interdite sur une imputation de B, même avec le rôle du banc.
+    await expect(pool.query(`insert into socle.imputations_loyer
+        (organization_id, evenement_id, encaissement_id, bail_id, montant_centimes, date_paiement)
+        values ($1,$2,$3,$4,100,'2024-01-05')`,
+      [b.organisationId, premier.evenementId, paiementB.encaissementId, b.bailId],
+    )).rejects.toMatchObject({ code: "23503" });
+    expect(await livrerLoyer(pool, a.organisationId)).toBe("succes");
+    const etatB = await pool.query(`select evenement_id, nature from socle.imputations_loyer
+      where organization_id=$1 and encaissement_id=$2`, [b.organisationId, paiementB.encaissementId]);
+    expect(etatB.rows).toEqual([{ evenement_id: paiementB.evenementId, nature: null }]);
 
     // Une collision de fait provoque une erreur après l'insertion SQL.
     const cle = randomUUID();

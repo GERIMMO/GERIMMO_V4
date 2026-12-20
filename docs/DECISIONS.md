@@ -12,3 +12,4 @@
 - 2026-12-20 • 00 réutilise la clé d’envoi de l’encaissement pour `loyer.recu` dans la même transaction. Une ancienne saisie sans événement ne déclenche aucun rattrapage automatique.
 - 2026-12-20 • 00 fige la part du versement et le reste dû par appel avant de libérer le bail. La livraison de 01 retrouve le reçu initial même si le règlement du solde arrive en premier.
 - 2026-12-20 • 00 archive le texte imprimable et émet `quittance.emise` dans la même transaction. La remise fictive conserve l’identifiant de la pièce et permet une reprise tracée après échec ou après 15 minutes sans réponse.
+- 2026-12-20 • 00 vérifie le paiement et la remise avec deux fenêtres Chrome reliées à la copie PostgreSQL jetable. Les droits du locataire sont relus à chaque téléchargement, y compris si son écran est resté ouvert.

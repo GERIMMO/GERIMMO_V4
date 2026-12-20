@@ -48,6 +48,12 @@ Le solde figé détermine la nature de la pièce à préparer. Un versement de 3
 
 Suspendre l’archivage et les remises avant le [retour de la migration des archives](../app/supabase/retours-arriere/20261220184030_socle_archives_loyer.retour.sql). Le retour exige deux tables vides. Si des pièces existent, conserver les tables et revenir au code antérieur, puis rapprocher les remises du journal avant toute reprise.
 
+### Recette R1 à R4 de 01
+
+Sur la copie jetable, après l’enregistrement d’un paiement, le serveur de 00 appelle `traiterLoyers`. Une passe traite une livraison `loyer.recu` de 01 et retrouve les pièces non finalisées ou en attente pour la même organisation. Une nouvelle passe reprend le travail interrompu entre deux étapes. La reprise d’une remise en échec nécessite toujours un ticket. Une tentative déjà réussie ne repart jamais.
+
+Le [parcours navigateur et SQL](../app/tests/domaines/01-location/recette-paiement.test.ts) reproduit le double envoi, la perte de réponse, les livraisons inversées et le retrait d’un accès après affichage. Il vérifie le journal des deux paiements et de la remise, le contenu téléchargé et le refus de lecture et d’insertion sous le rôle SQL `authenticated`. La CI exige que ce test soit effectivement exécuté sur `gerimmo_ci_socle`. Seules les sessions, l’accord du scénario et le prestataire sont fournis par le banc. Aucun abonnement périodique ni route publique ne démarre avec ce test.
+
 La migration `20261220170247_socle_imputations_loyer.sql` est rejouable. Suspendre producteur et consommateur avant tout retour. Le [retour SQL](../app/supabase/retours-arriere/20261220170247_socle_imputations_loyer.retour.sql) exige une table vide et refuse toute perte de données. Si des lignes existent, conserver la table et revenir au code antérieur en gardant ce circuit suspendu jusqu’à réconciliation. Aucun rattrapage automatique des paiements antérieurs.
 
 ## Reprise par 00 sur banc isolé

@@ -16,7 +16,7 @@
 - [x] 02-terme · Calculer un mois. Quand le bail couvre la moitié d'avril, produire R5, et en février bissextile utiliser 29 jours.
 - [x] 03-echeancier · Construire la suite mensuelle. Quand le calcul est relancé, conserver un appel par période et isoler le solde antérieur.
 - [x] 04-imputation · Répartir un versement. Quand une dette est désignée, la servir en premier. À égalité d'intérêt entre dettes échues sans indication, servir la plus ancienne et conserver tout crédit.
-- [ ] 05-encaissement **00** · Écrire paiement et fait ensemble. Quand la commande est simultanée, obtenir R1 côté paiement. Si montant nul, négatif ou différent à clé identique, refuser sans second fait.
+- [x] 05-encaissement **00** · Écrire paiement et fait ensemble. Quand la commande est simultanée, obtenir R1 côté paiement. Si montant nul, négatif ou différent à clé identique, refuser sans second fait.
 - [ ] 06-recu · Préparer la pièce partielle. Quand deux versements distincts laissent un reste, fournir deux reçus datés de leurs montants respectifs, aucune quittance.
 - [ ] 07-quittance · Construire le document final. Quand R2 est soldé, afficher identités, période et ventilation. Si identité incomplète, conserver le paiement et signaler la pièce en attente.
 - [ ] 08-livraison **00** · Traiter loyer.recu. Quand deux livraisons arrivent à rebours, obtenir R1 et R2 sans double affectation, y compris si un paiement couvre deux termes.

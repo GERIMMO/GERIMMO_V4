@@ -24,6 +24,14 @@ Dans la transaction du fait, le serveur appelle socle.emettre(organisation, type
 
 Le serveur appelle traiterUneLivraison(pool, organisation, domaine, type, action) pour les couples branchés. Une transaction prend la plus ancienne livraison disponible, ignore les lignes verrouillées, exécute les écritures SQL de l’action puis enregistre le succès. Utiliser uniquement le client fourni, sans commit interne. Une erreur annule ces écritures et journalise l’échec. Une interruption avant commit libère le travail. Pas de garantie d’ordre global. Pour un effet externe, enregistrer une intention transactionnelle avec clé id + domaine et exiger la déduplication du fournisseur.
 
+### Encaissement en gestion directe sur banc isolé
+
+Le service serveur `app/src/socle/encaissements.ts` reçoit le pool SQL de confiance de 00 et une commande de paiement constaté. Le compte vient de la session Supabase vérifiée. Le serveur contrôle et verrouille l’adhésion, l’organisation, le bail et la détention du lot liée à la personne du compte. Il écrit le paiement sous le rôle authentifié avec RLS. Seul le serveur accède ensuite à la file privée dans la même transaction.
+
+La clé UUID de la commande est à la fois `encaissements.cle_envoi` et la clé de `loyer.recu` dans l’organisation. Le montant entier en centimes, le bail, la date civile et le mode doivent être identiques au rejeu. Le serveur rend les deux identifiants déjà enregistrés. En cas de conflit, de saisie historique sans fait correspondant ou d’échec avant validation de la transaction, il ne conserve aucune nouvelle écriture. Réutiliser la clé initiale après une réponse perdue.
+
+Le contrat v1 transporte uniquement les deux références prévues. Aucun branchement au formulaire historique à cette étape. Les reçus courants du banc proviennent du mécanisme historique. La conservation des pièces par versement, la désignation d’un appel et le traitement des livraisons restent à raccorder avant la recette du parcours.
+
 ## Reprise par 00 sur banc isolé
 
 Accès serveur SQL de confiance seulement. Aucune API publique. Consulter socle.journal par organization_id, evenement_id et domaine, trié par numero. Corriger la cause et appeler dans une session d’exploitation nominative

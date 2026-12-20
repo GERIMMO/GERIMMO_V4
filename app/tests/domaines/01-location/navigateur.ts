@@ -20,7 +20,10 @@ export async function assemblerEcran(entree: string) {
   try {
     const { output } = await paquet.generate({ format: "iife" });
     return async (page: Page) => {
-      await page.route("**/*", (route) => route.abort());
+      const adresse = "http://127.0.0.1/espace/banc-fictif/loyers";
+      await page.route("**/*", (route) => route.request().url() === adresse
+        ? route.fulfill({ contentType: "text/html", body: "<html></html>" }) : route.abort());
+      await page.goto(adresse);
       await page.setContent('<html lang="fr" style="--font-interface:system-ui;--font-titres:system-ui"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main></main></body></html>');
       await page.addStyleTag({ content: css });
       await page.addScriptTag({ content: output[0].code });

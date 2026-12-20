@@ -54,6 +54,16 @@ test("contrôle côté serveur des champs et de la confirmation d'un montant inh
     datePaiement: paiement.datePaiement, mode: paiement.mode });
 });
 
+test.each([["0,01", 1], ["0,29", 29], ["9999999,99", 999999999]] as const)(
+  "préserve la valeur exacte en centimes pour %s €", async (montant, centimes) => {
+    const inscrire = vi.fn(async () => ({
+      dossier, repartition: [{ ...bail, periode: appel.periode, montantCentimes: centimes }],
+    }));
+    await saisirPaiement(contexte, dossier, { ...paiement, montant, confirmation: centimes }, inscrire);
+    expect(inscrire).toHaveBeenCalledWith(expect.objectContaining({ montantCentimes: centimes }));
+  },
+);
+
 test("refuse de rendre une répartition incomplète ou d'un autre bail", async () => {
   const part = { ...bail, periode: appel.periode, montantCentimes: 30000 };
   for (const autre of [{ ...part, bailId: "autre" }, { ...part, organisationId: "autre" }]) {
@@ -101,9 +111,12 @@ describe("Loyers du bailleur dans Chromium", () => {
       await monter(page);
       const champ = page.getByLabel("Montant reçu");
       const bouton = page.getByRole("button");
+      const saisieProtegee = () => page.evaluate(() =>
+        !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
       await champ.fill("300,001");
       await bouton.click();
       await page.getByText(/deux décimales/).waitFor();
+      expect(await saisieProtegee()).toBe(true);
       await champ.fill("84000");
       await bouton.click();
       await page.getByRole("button", { name: /Confirmer 84 000,00 €/ }).waitFor();
@@ -117,6 +130,7 @@ describe("Loyers du bailleur dans Chromium", () => {
       interrompre();
       await page.getByText(/Réponse interrompue/).waitFor();
       expect(await champ.isDisabled()).toBe(true);
+      expect(await saisieProtegee()).toBe(true);
       await page.getByRole("button", { name: "Réessayer" }).click();
       await page.getByText("Paiement enregistré · 300,00 €").waitFor();
       expect(messages).toHaveLength(4);
@@ -124,6 +138,7 @@ describe("Loyers du bailleur dans Chromium", () => {
       expect(messages[3]).toMatchObject({ datePaiement: "2024-01-08", mode: "cheque", montant: "300,00" });
       expect(ecritures.size).toBe(1);
       expect(await champ.inputValue()).toBe("");
+      expect(await saisieProtegee()).toBe(false);
       await page.getByText("Reste dû 600,00 €").waitFor();
       await page.getByText("Voir la répartition").click();
       await page.locator("details").getByText("300,00 €").waitFor();

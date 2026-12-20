@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
 import { eur } from "@/lib/ged";
+import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import type { ReponsePaiement, Saisie, VueLoyers } from "./loyers";
 
 const mois = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -48,7 +49,7 @@ type Props = {
 export function LoyersBailleur({ initial, enregistrerAction }: Props) {
   const [vue, changerVue] = useState(initial);
   const [retour, afficher] = useState<ReponsePaiement | null>(null);
-  const [reprise, reprendre] = useState<Saisie | null>(null);
+  const [reprise, reprendre] = useState<{ saisie: Saisie; champs: FormData } | null>(null);
   const [attente, patienter] = useState(false);
   const verrou = useRef(false);
   const cle = useRef("");
@@ -58,9 +59,12 @@ export function LoyersBailleur({ initial, enregistrerAction }: Props) {
     // Le second clic peut précéder le rendu du bouton désactivé.
     if (verrou.current) return;
     const formulaire = e.currentTarget;
-    const champs = new FormData(formulaire);
+    // Conserver l'empreinte d'origine à la reprise. Les champs sont alors
+    // désactivés et une nouvelle FormData ne les contiendrait plus.
+    const champs = reprise?.champs ?? new FormData(formulaire);
+    if (!reprise) preparerSoumission(formulaire, champs);
     cle.current ||= nouvelleCleEnvoi();
-    const saisie = reprise ?? {
+    const saisie = reprise?.saisie ?? {
       cle: cle.current,
       montant: String(champs.get("montant") ?? ""),
       datePaiement: String(champs.get("date") ?? ""),
@@ -76,12 +80,12 @@ export function LoyersBailleur({ initial, enregistrerAction }: Props) {
       if ("vue" in resultat) {
         changerVue(resultat.vue);
         cle.current = "";
-        formulaire.reset();
+        if (confirmerSoumission(champs)) formulaire.reset();
       }
     } catch {
       // La réponse peut s'être perdue après l'écriture. Figer les valeurs
       // jusqu'à ce que le serveur confirme le résultat de cette commande.
-      reprendre(saisie);
+      reprendre({ saisie, champs });
       afficher({ erreur: "Réponse interrompue. Réessayez ce même paiement pour vérifier son enregistrement." });
     } finally {
       verrou.current = false;
@@ -99,7 +103,7 @@ export function LoyersBailleur({ initial, enregistrerAction }: Props) {
         : !vue.appels.length ? <p role="status">Aucune échéance sur ce bail.</p>
         : <div className="grid items-start gap-5 lg:grid-cols-[1fr_23rem]">
           <Echeancier appels={vue.appels} />
-          <form onSubmit={envoyer} onChange={() => afficher(null)} aria-busy={attente}
+          <form data-saisie-confirmee onSubmit={envoyer} onChange={() => afficher(null)} aria-busy={attente}
             className="min-w-0 space-y-4 rounded-2xl border bg-card p-5">
             <div>
               <h2 className="text-lg font-semibold">Enregistrer un paiement</h2>

@@ -1,6 +1,24 @@
+# Tira • activer la vérification automatique
+
+**Après activation, c’est la [demande nº 457](https://github.com/GERIMMO/GERIMMO_V4/pull/457) que vous devez fusionner dans `main`** pour que GitHub puisse lancer la vérification sur commentaire. La [nº 456](https://github.com/GERIMMO/GERIMMO_V4/pull/456) vise `socle` et contient ce guide et les tests. Laissez-la ouverte pendant cette étape.
+
+## À faire une seule fois
+
+1. **Installer Claude sur GitHub.** Ouvrez [l’application officielle Claude](https://github.com/apps/claude), cliquez sur **Install** ou **Configure**, choisissez **GERIMMO**, puis **Only select repositories** et **GERIMMO_V4**. Vérifiez les autorisations affichées avant de confirmer. Si le dépôt est déjà sélectionné, passez à la suite.
+2. **Obtenir votre code privé.** Sur votre ordinateur, ouvrez le Terminal ou PowerShell depuis le menu Démarrer. Avec Claude Code installé, tapez `claude setup-token` et appuyez sur Entrée. Connectez-vous dans le navigateur avec le compte Claude qui dispose de votre abonnement. Copiez le jeton obtenu. Gardez-le privé, même vis-à-vis de Codex. Si un achat vous est proposé, arrêtez-vous avant de payer.
+3. **Enregistrer le secret.** Ouvrez [les secrets GitHub du dépôt](https://github.com/GERIMMO/GERIMMO_V4/settings/secrets/actions). Cliquez sur **New repository secret**. Dans **Name**, écrivez exactement `CLAUDE_CODE_OAUTH_TOKEN`. Dans **Secret**, collez uniquement le jeton. Cliquez sur **Add secret**. Si le nom existe déjà, utilisez **Update** uniquement pour remplacer un jeton expiré. Ne mettez jamais ce code dans un commentaire ni dans un fichier.
+4. **Vérifier la nº 457.** Ouvrez [la nº 457](https://github.com/GERIMMO/GERIMMO_V4/pull/457), puis **Checks**. Si « Vérification automatique par Claude » a échoué avant l’enregistrement du secret, ouvrez son exécution dans **Actions** et cliquez sur **Re-run all jobs**. Attendez la fin des contrôles.
+5. **Lire le résultat et fusionner la nº 457.** Dans **Conversation**, ouvrez le dernier « Rapport de Claude » et lisez la partie B. Si le rapport de la dernière révision se termine par **VERDICT : VALIDÉ** et que les contrôles GitHub sont verts, cliquez sur **Merge pull request**, puis confirmez sur la nº 457. Si le rapport manque ou signale un problème, laissez la demande ouverte. Cette fusion ne change que trois fichiers de vérification. Comme tout changement de `main`, elle peut déclencher une nouvelle publication du site.
+
+## Pour les prochaines demandes
+
+Après la fusion de la nº 457, ajoutez un nouveau commentaire `@claude` dans **Conversation** sur [la nº 456](https://github.com/GERIMMO/GERIMMO_V4/pull/456) pour vérifier le déclenchement. Faites de même pour les demandes déjà ouvertes ou après chaque correction. La vérification démarre aussi à l’ouverture des nouvelles demandes internes par les personnes autorisées à écrire dans le dépôt. Aucune fusion n’est automatique.
+
+La revue utilise votre abonnement Claude et les minutes GitHub Actions, y compris pendant l’attente des tests. Le code à examiner est transmis à Claude. Les tests s’exécutent séparément sur les bases fictives de GitHub. Aucun accès à Supabase ou Vercel n’est à ajouter. Voir les [instructions d’Anthropic](https://code.claude.com/docs/en/github-actions) et les [déclencheurs GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#issue_comment).
+
 # Tira • socle du 19 décembre 2026
 
-**À relire avant publication. La prévisualisation est disponible.** Aucune modification du site ni de la base de production. Aucun achat.
+**À relire avant publication. La prévisualisation est disponible.** Pendant la préparation, aucune modification du site ni de la base de production. Aucun achat.
 
 ## Ce qui change
 

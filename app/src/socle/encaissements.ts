@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from "pg";
 import { createClient } from "@/lib/supabase/server";
 import { autoriseBail } from "@/domaines/01-location/acces";
 import { dateCivile } from "@/domaines/01-location/calendrier";
+import { figerImputations, lireCouverture } from "./livraison-loyer";
 
 const modes = ["virement", "cheque", "especes", "prelevement", "autre"] as const;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -94,6 +95,7 @@ export async function enregistrerEncaissement(pool: Pool, commande: CommandeEnca
   try {
     await db.query("begin");
     await verifierBail(db, user.id, c);
+    const avant = await lireCouverture(db, c);
     const paiement = await enregistrer(db, user.id, c);
     // Seul le serveur peut écrire dans la file privée. Un ancien paiement
     // sans événement ne doit jamais être repris comme une nouvelle commande.
@@ -107,6 +109,9 @@ export async function enregistrerEncaissement(pool: Pool, commande: CommandeEnca
       [c.organisationId, c.cle, donnees],
     );
     if (!resultat.rows.length) throw new Error("Commande historique sans événement correspondant.");
+    if (paiement.nouveau) {
+      await figerImputations(db, c, paiement.id, resultat.rows[0].id, avant);
+    }
     await db.query("commit");
     return { encaissementId: paiement.id, evenementId: resultat.rows[0].id };
   } catch (erreur) {

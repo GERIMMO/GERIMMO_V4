@@ -30,7 +30,17 @@ Le service serveur `app/src/socle/encaissements.ts` reçoit le pool SQL de confi
 
 La clé UUID de la commande est à la fois `encaissements.cle_envoi` et la clé de `loyer.recu` dans l’organisation. Le montant entier en centimes, le bail, la date civile et le mode doivent être identiques au rejeu. Le serveur rend les deux identifiants déjà enregistrés. En cas de conflit, de saisie historique sans fait correspondant ou d’échec avant validation de la transaction, il ne conserve aucune nouvelle écriture. Réutiliser la clé initiale après une réponse perdue.
 
-Le contrat v1 transporte uniquement les deux références prévues. Aucun branchement au formulaire historique à cette étape. Les reçus courants du banc proviennent du mécanisme historique. La conservation des pièces par versement, la désignation d’un appel et le traitement des livraisons restent à raccorder avant la recette du parcours.
+Le contrat v1 transporte uniquement les deux références prévues. Le formulaire historique reste inchangé. La désignation d’un appel reste à raccorder avant la recette du parcours.
+
+### Livraison de `loyer.recu` à 01
+
+Sur le banc, le service de 00 lit la couverture réelle de chaque appel avant et après le versement, dans la transaction du producteur. Il réutilise le calcul historique qui tient compte des aides et des congés. Dans `socle.imputations_loyer`, chaque ligne fige la part reçue sur un appel et son solde après ce versement. Un excédent devient une seule ligne de crédit sans appel. Une répétition de la commande ne recalcule aucune ligne.
+
+Le serveur de 00 appelle `livrerLoyer(pool, organisationId)` sur le banc. La livraison verrouillée par `traiterUneLivraison` vérifie les références de l’organisation, la clé, la date et la somme des parts. Si le contrôle échoue, aucune pièce du versement n’est préparée. Après correction, utiliser le ticket de reprise décrit ci-dessous. Le journal garde la trace pour 01, les files des autres destinataires restent intactes.
+
+Le solde figé détermine la nature de la pièce à préparer. Un versement de 300 € suivi de 600 € sur 900 € laisse un reçu de 300 € et une ligne de solde de 600 € qui donne droit à la quittance du **terme entier de 900 €**. Le montant de cette dernière ligne seul ne doit jamais servir de total de quittance. Une seule ligne par appel peut préparer la quittance. La finalisation documentaire et `quittance.emise` restent à traiter séparément.
+
+La migration `20261220170247_socle_imputations_loyer.sql` est rejouable. Suspendre producteur et consommateur avant tout retour. Le [retour SQL](../app/supabase/retours-arriere/20261220170247_socle_imputations_loyer.retour.sql) exige une table vide et refuse toute perte de données. Si des lignes existent, conserver la table et revenir au code antérieur en gardant ce circuit suspendu jusqu’à réconciliation. Aucun rattrapage automatique des paiements antérieurs.
 
 ## Reprise par 00 sur banc isolé
 

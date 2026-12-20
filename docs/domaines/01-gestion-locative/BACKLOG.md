@@ -19,7 +19,7 @@
 - [x] 05-encaissement **00** · Écrire paiement et fait ensemble. Quand la commande est simultanée, obtenir R1 côté paiement. Si montant nul, négatif ou différent à clé identique, refuser sans second fait.
 - [x] 06-recu · Préparer la pièce partielle. Quand deux versements distincts laissent un reste, fournir deux reçus datés de leurs montants respectifs, aucune quittance.
 - [x] 07-quittance · Construire le document final. Quand R2 est soldé, afficher identités, période et ventilation. Si identité incomplète, conserver le paiement et signaler la pièce en attente.
-- [ ] 08-livraison **00** · Traiter loyer.recu. Quand deux livraisons arrivent à rebours, obtenir R1 et R2 sans double affectation, y compris si un paiement couvre deux termes.
+- [x] 08-livraison **00** · Traiter loyer.recu. Quand deux livraisons arrivent à rebours, obtenir R1 et R2 sans double affectation, y compris si un paiement couvre deux termes.
 - [ ] 09-archivage **00** · Finaliser les pièces. Quand la pièce finale est disponible, émettre quittance.emise une fois. Sans accord numérique, préparer le papier. Simuler R3.
 - [ ] 10-loyers · Afficher échéancier et saisie bailleur. Quand le bouton est pressé deux fois, réutiliser la commande, montrer le montant reçu et le reste.
 - [ ] 11-mes-loyers · Afficher les pièces locataire. Quand le terme est soldé, retrouver la quittance gratuite et les reçus antérieurs. Un changement de canal est daté.

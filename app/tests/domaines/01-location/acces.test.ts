@@ -35,6 +35,25 @@ describe("Droits du bail en gestion directe", () => {
     for (const op of operations) expect(autoriseBail(acteur, cible, op)).toBe(false);
   });
 
+  it.each(["", "  "])("refuse des identifiants vides même s'ils concordent (%j)", (vide) => {
+    const sansCompte = {
+      compteId: vide,
+      adhesion: { ...adhesion, compteId: vide },
+      lien: { ...lien, compteId: vide },
+    };
+    const sansOrganisation = {
+      ...contexte,
+      adhesion: { ...adhesion, organisationId: vide },
+      lien: { ...lien, organisationId: vide },
+    };
+    const sansBail = { ...contexte, lien: { ...lien, bailId: vide } };
+    for (const op of operations) {
+      expect(autoriseBail(sansCompte, cible, op)).toBe(false);
+      expect(autoriseBail(sansOrganisation, { ...cible, organisationId: vide }, op)).toBe(false);
+      expect(autoriseBail(sansBail, { ...cible, bailId: vide }, op)).toBe(false);
+    }
+  });
+
   it.each(["", "agent", "super_admin", "toString", undefined])("refuse le rôle brut %s", (role) => {
     const brut = { ...contexte, adhesion: { ...adhesion, role }, lien: { ...lien, role } };
     for (const op of operations) expect(autoriseBail(brut as ContexteBail, cible, op)).toBe(false);
@@ -45,9 +64,6 @@ describe("Droits du bail en gestion directe", () => {
       expect(autoriseBail(contexte, cible, op)).toBe(true);
       expect(autoriseBail(contexte, { ...cible, bailId: "bail-2" }, op)).toBe(false);
       expect(autoriseBail(contexte, { ...cible, organisationId: "B" }, op)).toBe(false);
-      const vide = { ...contexte, adhesion: { ...adhesion, organisationId: "" },
-        lien: { ...lien, organisationId: "" } };
-      expect(autoriseBail(vide, { ...cible, organisationId: "" }, op)).toBe(false);
     }
   });
 });

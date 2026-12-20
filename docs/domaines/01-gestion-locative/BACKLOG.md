@@ -1,20 +1,10 @@
 # 01 · Ordre de réalisation
 
-19 décembre 2026 · Chaque ligne représente au plus une journée, tests inclus. Le suffixe donne le nom de tâche. Commencer uniquement après le verdict **VALIDÉ** de Claude Code sur la demande documentaire. Une branche, une demande de fusion et une case cochée avec ses tests par tâche. Attendre le même verdict entre demandes. Aucune fusion ou publication par 01.
-
-## Point d’arrêt du 19 décembre 2026
-
-**1 tâche réalisée sur 46.** Le cadrage [n° 448](https://github.com/GERIMMO/GERIMMO_V4/pull/448) a été validé par Claude Code selon la confirmation du propriétaire. La [demande n° 454](https://github.com/GERIMMO/GERIMMO_V4/pull/454) reste ouverte sur `socle-01-acces`, en attente du verdict de Claude Code.
-
-- **01-acces** · Le contrôle serveur vérifie le compte, l’adhésion active, le rôle et le lien au bail dans l’organisation demandée avant d’autoriser la lecture du bail, sa modification, la lecture des loyers ou la saisie d’un paiement. Code dans `app/src/domaines/01-location/acces.ts`.
-- **Vérifié** · 20 tests ciblés réussis, dont le cas d’un même compte bailleur dans A et garant dans B. ESLint et compilation Webpack réussis. [CI GitHub réussie sur bed3085](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50491740128).
-- **Limites locales** · La suite générale Windows a relevé 37 tests en échec, dont des contrôles dépendant de grep. La résolution de Next.js par Turbopack a bloqué la compilation standard et le démarrage de la recette navigateur.
-- **Raccordement restant sous 00** · Fournir le contexte authentifié, brancher le contrôle aux routes et vérifier les refus en navigateur et en base avec RLS. Les écrans historiques restent inchangés.
-- **Arrêt après 01-acces** · 02-terme et les 44 tâches suivantes n’ont pas été commencées.
+19 décembre 2026 · Chaque ligne représente au plus une journée, tests inclus. Le suffixe donne le nom de tâche. Commencer uniquement après le verdict **VALIDÉ** de Claude Code sur la demande documentaire. Une branche, une demande de fusion et une case cochée avec ses tests par tâche. La discussion unique reprend les travaux. Seules les demandes validées sur leur dernière révision avec les tests au vert peuvent être intégrées à `socle`. La publication reste réservée au propriétaire.
 
 ## Cadre commun
 
-- Suivre AGENTS.md en priorité. Dossier réservé au code `app/src/domaines/01-location`, tests sous `app/tests/domaines/01-location` et `app/e2e/domaines/01-location`. Documents dans `docs/domaines/01-gestion-locative`. Faire harmoniser par 00 le nom de branche souhaité `01-gestion-locative/<tâche>` avec le préfixe de recette obligatoire `socle-NN-sujet` avant les branches de code.
+- Suivre AGENTS.md en priorité. Dossier réservé au code `app/src/domaines/01-location`, tests sous `app/tests/domaines/01-location` et `app/e2e/domaines/01-location`. Documents dans `docs/domaines/01-gestion-locative`. Partir de la dernière version de `socle` et nommer les branches `socle-01-sujet` pour activer la recette isolée.
 - Commencer avec des données fictives et des services simulés dans le domaine. Les tâches marquées **00** exigent une interface autorisée pour leur raccordement. Si elle manque, consigner le besoin séparément dans docs/DEMANDES_SOCLE.md, laisser la case ouverte et passer à la première tâche indépendante. Toute incertitude juridique passe par QUESTIONS.md via 00.
 - Pour chaque ligne, prouver le résultat indiqué par un test automatisé, y compris les refus d'accès R4 sur les opérations concernées. Pour chaque écrit, tester double soumission et échec. Pour chaque écran, tester le parcours en français et les états vide et erreur. Aucun envoi réel.
 - Depuis app, lancer npm run lint, npm run typecheck, npm test, npm run build et npm run test:e2e sur banc isolé. Dans la demande, donner le changement pour l'utilisateur, le rôle, les données fictives, les clics et le résultat attendu en prévisualisation, puis les contrôles et limites datés. Une simulation ne vaut pas validation du raccordement.
@@ -54,7 +44,7 @@
 - [ ] 24-relances · Appliquer les seuils. Quand le seuil est franchi, générer une seule intention par palier. Solde, montant sous seuil ou barème absent empêchent l'envoi.
 - [ ] 25-plan · Préparer acompte et tranches. Quand leur somme diffère de la dette, signaler l'écart. Quand tous signent, couvrir uniquement la dette convenue.
 - [ ] 26-suivi-plan **00** · Afficher les paliers et la dette restante. Quand les paiements arrivent, obtenir R6 sans double déduction ni pénalité.
-- [ ] 27-irl · Calculer la proposition. Quand la clause manque, la série est incohérente, la hausse est gelée ou le délai expiré, empêcher la hausse. Sinon vérifier R7.
+- [ ] 27-irl · Calculer la proposition. Vérifier R7 avec clause et R7 bis sans clause. Empêcher la hausse si la série est incohérente, la hausse gelée ou le délai expiré.
 - [ ] 28-validation-irl **00** · Afficher indices et choix. Quand la proposition est écartée, conserver le loyer. Après demande valide en cours de mois, ne modifier que la période applicable.
 - [ ] 29-facture · Projeter facture.validee. Quand les UUID sont rejoués, vérifier R11. Avec données complètes simulées, exclure tout poste non récupérable et suspendre les postes non justifiés.
 - [ ] 30-prorata · Calculer la part annuelle. Quand l'année est bissextile, obtenir R8. Exclure les jours vacants et traiter séparément la consommation mesurée.

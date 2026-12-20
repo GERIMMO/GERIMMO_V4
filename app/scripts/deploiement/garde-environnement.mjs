@@ -19,23 +19,18 @@ export function verifierEnvironnement(env = process.env) {
     }
     return;
   }
-  // Un aperçu de branche exige les mêmes contrôles que la préproduction dédiée.
-  const recette = env.VERCEL_TARGET_ENV === "recette"
-    && env.VERCEL_GIT_COMMIT_REF?.startsWith("socle")
-    && env.GERIMMO_PREVIEW_PROJECT_REF === "tzvlzfmmsaxyeekoslqm";
-  const branche = (recette || env.VERCEL_TARGET_ENV === "preview") && env.VERCEL === "1"
+  // Vercel classe aussi la cible personnalisée « recette » dans VERCEL_ENV=preview.
+  // Seule VERCEL_TARGET_ENV permet de la distinguer du Preview partagé.
+  const recette = cible === "preview" && env.VERCEL_TARGET_ENV === "recette"
+    && env.VERCEL === "1" && env.VERCEL_GIT_COMMIT_REF?.startsWith("socle")
     && env.VERCEL_GIT_REPO_SLUG?.toLowerCase() === "gerimmo_v4"
-    && env.VERCEL_GIT_REPO_OWNER?.toLowerCase() === "gerimmo"
-    && env.VERCEL_GIT_COMMIT_REF && env.VERCEL_GIT_COMMIT_REF !== "main"
-    && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_");
-  if (cible !== "preview" || (!branche && env.VERCEL_TARGET_ENV !== "preproduction")) {
+    && env.VERCEL_GIT_REPO_OWNER?.toLowerCase() === "gerimmo";
+  if (!recette) {
     suspendre("la préproduction doit utiliser son environnement Vercel dédié.");
   }
-  // La référence de recette est validée séparément de l'URL publique.
-  // La production et l'ancienne branche supprimée sont toujours refusées.
-  const ref = branche ? env.GERIMMO_PREVIEW_PROJECT_REF : "hlkbvmfybxwqathchsdz";
-  if (!/^[a-z]{20}$/.test(ref ?? "") || ref === "rddlxunppddzpsaatdaz"
-    || (branche && ref === "hlkbvmfybxwqathchsdz")
+  const ref = "tzvlzfmmsaxyeekoslqm";
+  if (env.GERIMMO_PREVIEW_PROJECT_REF !== ref
+    || !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_")
     || env.NEXT_PUBLIC_SUPABASE_URL !== `https://${ref}.supabase.co`) {
     suspendre("la base Supabase n'est pas la base isolée autorisée.");
   }

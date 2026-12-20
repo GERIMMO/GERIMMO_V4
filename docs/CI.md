@@ -1,0 +1,64 @@
+# Durée et périmètre de la CI
+
+## Mesure de départ du 20 décembre 2026
+
+Sur les quatre dernières demandes réussies vers `socle` au début du travail, le contrôle durait **52 min 22 s en moyenne**. Les parcours par profil, la logique et les PDF, WebKit mobile et les tests à J+60 représentaient ensemble 78,6 % de ce temps.
+
+Durées en secondes d’après les heures de début et de fin de chaque étape fournies par GitHub. Une valeur de zéro signifie que les deux horodatages tombent dans la même seconde. Le total inclut les intervalles entre les étapes. Il exclut la file d’attente avant le premier démarrage, Vercel et la relecture de Claude.
+
+| Étape | [n° 466](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50647524956) | [n° 467](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50657994381) | [n° 468](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50665221690) | [n° 469](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50675325268) | Moyenne |
+|---|---:|---:|---:|---:|---:|
+| Préparation du travail | 1 | 1 | 1 | 1 | 0 min 01 s |
+| Démarrage des conteneurs | 15 | 16 | 11 | 15 | 0 min 14 s |
+| Récupération du dépôt | 12 | 8 | 9 | 9 | 0 min 10 s |
+| Configuration de Node et du cache npm | 4 | 3 | 4 | 2 | 0 min 03 s |
+| Contrôles de publication | 4 | 3 | 3 | 3 | 0 min 03 s |
+| Installation des dépendances | 48 | 51 | 40 | 57 | 0 min 49 s |
+| Vérification automatique de Claude, sans jeton | 0 | 0 | 0 | 0 | 0 min 00 s |
+| Audit des dépendances livrées | 0 | 1 | 1 | 0 | 0 min 01 s |
+| Installation du client PostgreSQL 18 | 27 | 26 | 29 | 26 | 0 min 27 s |
+| Préparation des bases isolées | 11 | 12 | 7 | 13 | 0 min 11 s |
+| Événements et reprise | 2 | 2 | 2 | 2 | 0 min 02 s |
+| Isolation de 300 lots fictifs | 7 | 7 | 5 | 8 | 0 min 07 s |
+| Accès après changement de rôle | 6 | 4 | 2 | 4 | 0 min 04 s |
+| Démarrage de l’API locale | 1 | 1 | 2 | 1 | 0 min 01 s |
+| PostgREST sur la base migrée | 3 | 4 | 3 | 4 | 0 min 04 s |
+| Activations concurrentes | 4 | 4 | 2 | 4 | 0 min 04 s |
+| Démarrage de l’authentification isolée | 3 | 2 | 2 | 2 | 0 min 02 s |
+| Lint | 88 | 101 | 76 | 105 | 1 min 33 s |
+| Construction Next.js | 102 | 114 | 87 | 120 | 1 min 46 s |
+| Types | 69 | 82 | 61 | 84 | 1 min 14 s |
+| Installation de Chromium et WebKit | 57 | 51 | 37 | 38 | 0 min 46 s |
+| Suite sans base à J+60 | 299 | 321 | 263 | 355 | 5 min 10 s |
+| Logique et production des PDF | 614 | 676 | 546 | 729 | 10 min 41 s |
+| Préparation des parcours | 0 | 1 | 1 | 1 | 0 min 01 s |
+| Parcours par profil et audit mobile | 970 | 1022 | 876 | 1087 | 16 min 29 s |
+| Envois avec boîte fictive | 87 | 87 | 81 | 95 | 1 min 28 s |
+| Parcours WebKit mobile | 528 | 553 | 476 | 570 | 8 min 52 s |
+| Dépôt et activation du bail | 55 | 58 | 53 | 60 | 0 min 57 s |
+| Invitation artisan | 54 | 55 | 51 | 57 | 0 min 54 s |
+| Archivage des résultats du navigateur | 6 | 6 | 5 | 6 | 0 min 06 s |
+| Archivage des épreuves PDF | 2 | 1 | 1 | 1 | 0 min 01 s |
+| Clôture du cache npm | 0 | 0 | 0 | 1 | 0 min 00 s |
+| Clôture de la récupération du dépôt | 0 | 0 | 0 | 0 | 0 min 00 s |
+| Arrêt des conteneurs | 2 | 2 | 2 | 2 | 0 min 02 s |
+| Clôture du travail | 0 | 0 | 0 | 0 | 0 min 00 s |
+| **Total du travail** | 3 086 | 3 277 | 2 743 | 3 463 | **52 min 22 s** |
+
+## Demandes vers socle
+
+Trois machines travaillent simultanément. Pour mesurer la durée obtenue, compter du début du premier travail à la fin de `Lint, types, tests, build`. Additionner les minutes des machines donnerait le temps de calcul consommé. La description de la demande d’optimisation donne le résultat observé et le lien GitHub.
+
+- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et de vérification automatique, les garde-fous des formulaires et les tests du registre et du manifeste.
+- **Compilation** construit l’application, vérifie les types générés et exécute le parcours mobile du socle sur cette construction.
+- **Domaines** prépare les bases PostgreSQL jetables à partir des migrations. Elle vérifie les événements, les droits et l’isolation, les retours arrière, les API et les tests des domaines concernés. Les tests SQL et les contrôles de sécurité du socle restent obligatoires, y compris pour les demandes documentaires.
+
+La [sélection](../app/scripts/tests/ci-socle.mjs) compare la base déclarée par GitHub à la fusion d’essai, sans limiter le nombre de fichiers. Un déplacement compte à la fois pour l’ancien et le nouveau domaine. Un changement extérieur aux dossiers de domaine lance les essais de tous les domaines. Les dossiers de documentation et de code sont rapprochés par numéro. Une base introuvable, du code de domaine sans tests ou une preuve Vitest incomplète font échouer le contrôle.
+
+Chaque machine conserve le cache des téléchargements npm associé au fichier de verrouillage et refait `npm ci`. La compilation peut restaurer les fichiers de travail de Turbopack et de TypeScript sous `.next/cache` en fonction du système, de l’architecture, de Node, des dépendances et de la configuration. Les résultats des tests et l’application livrable restent exclus. Une absence de cache entraîne une construction à froid. [Portée des caches de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) et [cache de construction Next.js](https://nextjs.org/docs/app/guides/ci-build-caching).
+
+## Contrôle obligatoire et publication
+
+Le [workflow CI](../.github/workflows/ci.yml) réserve le parcours rapide aux demandes visant `socle`. Les demandes vers `main`, les autres cibles, les poussées sur `main` et les exécutions manuelles conservent la suite complète.
+
+Le contrôle final `Lint, types, tests, build` s’exécute [même après l’échec d’une dépendance](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds). Il exige la réussite de chaque travail prévu pour la cible. Un travail obligatoire ignoré, annulé ou en échec bloque la fusion. Le contrôle final n’utilise aucun secret et ne récupère aucun code. La validation de Claude sur la dernière révision reste nécessaire pour fusionner dans `socle`.

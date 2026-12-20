@@ -7,12 +7,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  verifier:
-    name: Lint, types, tests, build
+  # Suite historique complète pour main, les autres cibles et les lancements manuels.
+  integrale:
+    name: Suite complète
+    if: github.event_name != 'pull_request' || github.base_ref != 'socle'
     # Version figée, pas ubuntu-latest (Ubuntu 26 dès le 19/10/2026) : le client Postgres vient du dépôt PGDG
     # nommé d'après la version (lsb_release -cs), qui pourrait ne pas encore exister pour une Ubuntu neuve.
     runs-on: ubuntu-24.04
-    services:
+    services: &postgres
       postgres:
         image: postgres:18
         env:
@@ -25,10 +27,10 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
-    defaults:
+    defaults: &application
       run:
         working-directory: app
-    env:
+    env: &banc
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle-locale
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
@@ -46,25 +48,30 @@ jobs:
       PLANNING_CONFLITS_CONCURRENCE: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - &node
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - name: Tester les contrôles de publication sans connexion externe
+      - &publication
+        name: Tester les contrôles de publication sans connexion externe
         run: node --test scripts/deploiement/conditionner-migration.test.mjs scripts/deploiement/controle.test.mjs scripts/deploiement/verifier-environnement.test.mjs scripts/surveillance/disponibilite.test.mjs scripts/surveillance/sauvegarde.test.mjs scripts/atelier/controle.test.mjs scripts/sauvegarde/fichiers.test.mjs e2e/local/liberer-port.test.mjs
       - run: npm ci
-      - name: Tester la vérification automatique sans jeton ni appel externe
+      - &claude
+        name: Tester la vérification automatique sans jeton ni appel externe
         run: node --test ../.github/tests/verification-auto.test.cjs
       # 03/10 (décision du porteur) : seules les dépendances livrées comptent.
       # Les outils de développement (CLI shadcn, greffon ESLint) tirent des
       # avis sans version corrigée (braces, GHSA-vfj7-8cjw-p6xm) qui
       # bloquaient la CI sans rien changer au code en production.
-      - name: Vérifier les vulnérabilités connues des dépendances livrées
+      - &audit
+        name: Vérifier les vulnérabilités connues des dépendances livrées
         run: npm audit --audit-level=high --omit=dev
       # L'exercice de restauration (tests/exercice-restauration.test.ts) lance
       # un vrai pg_dump : le client doit être de la version du serveur (18).
-      - name: Client PostgreSQL 18 (même version que le serveur)
+      - &client-pg
+        name: Client PostgreSQL 18 (même version que le serveur)
         run: |
           set -euo pipefail
           # Garder les miroirs disponibles : un miroir qui sert InRelease peut
@@ -94,14 +101,16 @@ jobs:
           echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
           /usr/lib/postgresql/18/bin/pg_dump --version
           /usr/lib/postgresql/18/bin/pg_restore --version
-      - name: Préparer les bases de test isolées
+      - &bases
+        name: Préparer les bases de test isolées
         run: |
           node e2e/local/preparer-ci.mjs
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "create database gerimmo_ci_invitation_api template gerimmo_ci_sql"
           node scripts/deploiement/preparer-pilote-local.mjs
           node --input-type=module -e 'import {Client} from "pg";const c=new Client({connectionString:process.env.SUPABASE_DB_URL});await c.connect();await c.query("create database gerimmo_ci_historique");await c.end();'
           SUPABASE_DB_URL="$GERIMMO_HISTORIQUE_DB" GERIMMO_BASE_AVANT_LOTS=1 node e2e/local/preparer-ci.mjs
-      - name: Tester les événements et la reprise sur une copie jetable
+      - &evenements
+        name: Tester les événements et la reprise sur une copie jetable
         run: |
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "create database gerimmo_ci_socle template gerimmo_ci_sql"
           export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
@@ -120,13 +129,15 @@ jobs:
                 || !tests.some(t => t.title.startsWith("archivage SQL,") && t.status === "passed")
                 || tests.some(t => t.status !== "passed")) throw Error("Suite SQL incomplète");
           ' "$RUNNER_TEMP/socle.json"
-      - name: Vérifier les jointures et l'isolation avec 300 lots fictifs
+      - &isolation
+        name: Vérifier les jointures et l'isolation avec 300 lots fictifs
         env:
           GERIMMO_CHARGE_DB: postgres://postgres:gerimmo-ci-local@127.0.0.1:5432/gerimmo_ci_charge_automatique
         run: |
           node --input-type=module -e 'import {Client} from "pg"; const c=new Client({connectionString:process.env.SUPABASE_DB_URL}); await c.connect(); await c.query("create database gerimmo_ci_charge_automatique template gerimmo_ci_sql"); await c.end();'
           node scripts/recette/charge-300-lots.mjs
-      - name: Vérifier les accès au portail après un changement de rôle sur PostgREST 14.5
+      - &portail
+        name: Vérifier les accès au portail après un changement de rôle sur PostgREST 14.5
         run: |
           set -euo pipefail
           export POSTGREST_REEL_JWT_SECRET="$(openssl rand -hex 32)"
@@ -135,7 +146,8 @@ jobs:
           trap 'docker stop portail-g11 >/dev/null' EXIT
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-max-time 60 "$POSTGREST_REEL_URL/" -o /dev/null
           node e2e/local/verifier-portail-postgrest.mjs
-      - name: Démarrer l’API de test locale
+      - &api
+        name: Démarrer l’API de test locale
         run: |
           node e2e/local/serveur-supabase-local.mjs > /tmp/gerimmo-api.log 2>&1 &
           echo $! > /tmp/gerimmo-api.pid
@@ -150,7 +162,8 @@ jobs:
           done
           cat /tmp/gerimmo-api.log
           exit 1
-      - name: Vérifier PostgREST 14.5 sur la base fictive migrée
+      - &postgrest
+        name: Vérifier PostgREST 14.5 sur la base fictive migrée
         run: |
           docker run -d --name postgrest-revue --network host \
             -e PGRST_DB_URI="$SUPALOCAL_DB" -e PGRST_DB_PRE_REQUEST=gerimmo_session_interne.verifier_session_api -e PGRST_DB_ANON_ROLE=anon \
@@ -158,7 +171,8 @@ jobs:
             -e PGRST_JWT_SECRET="$POSTGREST_REEL_JWT_SECRET" postgrest/postgrest:v14.5
           curl --fail --silent --retry 20 --retry-connrefused "$POSTGREST_REEL_URL/" -o /dev/null
           npx vitest run tests/auto-relation-documents-postgrest.test.ts tests/rattachement-documents-agent-postgrest.test.ts
-      - name: Vérifier deux activations concurrentes sur une base dédiée
+      - &concurrence
+        name: Vérifier deux activations concurrentes sur une base dédiée
         run: |
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c 'create database gerimmo_ci_contrats_api template gerimmo_ci_sql'
           export SUPALOCAL_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_contrats_api"
@@ -174,7 +188,8 @@ jobs:
           trap 'kill "$stockage_pid"' EXIT
           curl --fail --silent --retry 20 --retry-connrefused "$STORAGE_CONTRATS_URL/health" -o /dev/null
           node scripts/recette/exclusivite-contrat.mjs
-      - name: Démarrer Auth isolé sans messagerie externe
+      - &auth
+        name: Démarrer Auth isolé sans messagerie externe
         run: |
           node --input-type=module -e 'import {Client} from "pg"; const c=new Client({connectionString:process.env.SUPABASE_DB_URL});await c.connect();await c.query("create database gerimmo_ci_auth_reprise");await c.query("alter database gerimmo_ci_auth_reprise set search_path=auth,public");await c.end();const a=new Client({connectionString:process.env.GERIMMO_AUTH_REEL_DB});await a.connect();await a.query("create schema auth; create extension if not exists pgcrypto");await a.end();'
           docker run -d --name gerimmo-auth-test --network host \
@@ -196,7 +211,8 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run typecheck
-      - name: Installer Chromium et WebKit pour les PDF et les essais interactifs
+      - &navigateurs
+        name: Installer Chromium et WebKit pour les PDF et les essais interactifs
         run: |
           npx playwright install --with-deps chromium webkit
           node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
@@ -301,3 +317,122 @@ jobs:
             /tmp/gerimmo-recette-colocation
             app/tmp/pdfs
           if-no-files-found: ignore
+
+  # Les trois contrôles indépendants utilisent des machines et des bases jetables.
+  # Les ancres reprennent les mêmes versions et les mêmes contrôles que la suite complète.
+  qualite:
+    name: Socle · lint et contrôles de sécurité
+    if: &vers-socle github.event_name == 'pull_request' && github.base_ref == 'socle'
+    permissions: &lecture
+      contents: read
+    runs-on: ubuntu-24.04
+    defaults: *application
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *node
+      - *publication
+      - run: npm ci
+      - *claude
+      - *audit
+      - name: Tester la sélection et la décision de fusion
+        run: node --test ../.github/tests/ci-socle.test.cjs
+      - run: npm run lint
+      - name: Contrôler les formulaires et les engagements du socle
+        run: npm test -- tests/protection-saisie-formulaires.test.ts tests/bouton-envoi-hydratation.test.ts tests/socle-demandes.test.ts tests/relais-migrations-manifeste.test.ts
+
+  compilation:
+    name: Socle · build, types et navigation
+    if: *vers-socle
+    permissions: *lecture
+    runs-on: ubuntu-24.04
+    defaults: *application
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle-locale
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *node
+      - run: npm ci
+      # Aucun secret, résultat de test, téléchargement ou build déployable dans ce cache.
+      - name: Réutiliser le cache de compilation Next.js
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/.next/cache/turbopack
+            app/.next/cache/.tsbuildinfo
+          key: next-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Parcours mobile du socle sur le build local
+        env:
+          E2E_CI: "1"
+          E2E_USE_BUILD: "1"
+          E2E_BASE_URL: http://localhost:3100
+        run: npm run test:e2e -- socle-navigation.spec.ts --project=mobile --no-deps
+
+  domaines:
+    name: Socle · migrations, isolation et domaines
+    if: *vers-socle
+    permissions: *lecture
+    runs-on: ubuntu-24.04
+    services: *postgres
+    defaults: *application
+    env: *banc
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Le premier parent de la fusion d'essai est la base de la demande.
+          fetch-depth: 2
+          persist-credentials: false
+      - *node
+      - run: npm ci
+      - *client-pg
+      - *bases
+      - *evenements
+      - *isolation
+      - *portail
+      - *api
+      - *postgrest
+      - *concurrence
+      - *auth
+      - *navigateurs
+      - name: Vérifier la RLS et les tests de chaque domaine concerné
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
+          node scripts/tests/ci-socle.mjs
+
+  # Ce nom est le contrôle obligatoire de GitHub et la référence de la revue Claude.
+  # Sans always(), GitHub pourrait ignorer ce contrôle après un échec en amont.
+  verifier:
+    name: Lint, types, tests, build
+    if: always()
+    needs: [integrale, qualite, compilation, domaines]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Exiger le succès de chaque travail prévu pour la cible
+        env:
+          INTEGRALE: ${{ needs.integrale.result }}
+          QUALITE: ${{ needs.qualite.result }}
+          COMPILATION: ${{ needs.compilation.result }}
+          DOMAINES: ${{ needs.domaines.result }}
+        run: |
+          set -euo pipefail
+          echo "Suite complète=$INTEGRALE • Qualité=$QUALITE • Compilation=$COMPILATION • Domaines=$DOMAINES"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" == socle ]]; then
+            [[ "$INTEGRALE" == skipped && "$QUALITE" == success && "$COMPILATION" == success && "$DOMAINES" == success ]]
+          else
+            [[ "$INTEGRALE" == success && "$QUALITE" == skipped && "$COMPILATION" == skipped && "$DOMAINES" == skipped ]]
+          fi

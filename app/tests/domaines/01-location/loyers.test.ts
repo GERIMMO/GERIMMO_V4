@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { chromium, type Browser } from "@playwright/test";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import type { ContexteBail } from "@/domaines/01-location/acces";
+import { LoyersBailleur } from "@/domaines/01-location/loyers-bailleur";
 import { loyersBailleur, saisirPaiement, type DossierLoyers, type Saisie } from "@/domaines/01-location/loyers";
 import { assemblerEcran } from "./navigateur";
 
@@ -15,6 +18,14 @@ const contexte: ContexteBail = {
 const appel = { ...bail, periode: "2024-01-01", dateEcheance: "2024-01-05", du: 90_000, couvert: 0 };
 const dossier = { ...bail, logement: "Studio des Tilleuls · Lot 12", aujourdhui: "2024-01-15", appels: [appel] };
 const paiement = { cle: randomUUID(), mode: "virement", datePaiement: "2024-01-08", montant: "300" };
+
+test("la saisie attend le chargement du navigateur avant d'autoriser l'envoi", () => {
+  const html = renderToStaticMarkup(createElement(LoyersBailleur, {
+    initial: loyersBailleur(contexte, dossier), enregistrerAction: vi.fn(),
+  }));
+  expect(html).toMatch(/<button[^>]*\bdisabled=""[^>]*>Enregistrer le paiement<\/button>/);
+  expect(html).toContain("La page finit de se charger.");
+});
 
 test("R4, aucun échéancier ni paiement sans droit sur toutes les lignes", async () => {
   const inscrire = vi.fn();

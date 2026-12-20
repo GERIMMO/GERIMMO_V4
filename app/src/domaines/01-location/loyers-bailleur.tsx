@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
 import { eur } from "@/lib/ged";
@@ -128,10 +128,10 @@ export function LoyersBailleur({ initial, enregistrerAction }: Props) {
             </fieldset>
             {retour && "erreur" in retour && <p role="alert" className="text-sm text-destructive">{retour.erreur}</p>}
             {retour && "confirmation" in retour && <p role="alert" className="text-sm">{retour.message}</p>}
-            <Button type="submit" className="min-h-11 w-full whitespace-normal" disabled={attente}>
-              {attente ? "Enregistrement…" : reprise ? "Réessayer" : retour && "confirmation" in retour
+            <BoutonEnvoi className="min-h-11 w-full whitespace-normal" enCours={attente} enCoursTexte="Enregistrement…">
+              {reprise ? "Réessayer" : retour && "confirmation" in retour
                 ? "Confirmer " + euros(retour.confirmation) : "Enregistrer le paiement"}
-            </Button>
+            </BoutonEnvoi>
             {retour && "vue" in retour && (
               <div role="status" className="space-y-2 rounded-xl bg-muted p-3 text-sm">
                 <p className="font-semibold">Paiement enregistré · {euros(retour.recuCentimes)}</p>

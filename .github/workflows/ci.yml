@@ -211,8 +211,7 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run typecheck
-      - &navigateurs
-        name: Installer Chromium et WebKit pour les PDF et les essais interactifs
+      - name: Installer Chromium et WebKit pour les PDF et les essais interactifs
         run: |
           npx playwright install --with-deps chromium webkit
           node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
@@ -367,12 +366,17 @@ jobs:
           path: |
             app/.next/cache/turbopack
             app/.next/cache/.tsbuildinfo
+            app/tsconfig.tsbuildinfo
           key: next-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-${{ github.sha }}
           restore-keys: |
             next-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-
       - run: npm run build
       - run: npm run typecheck
-      - run: npx playwright install --with-deps chromium
+      - &chromium
+        name: Installer Chromium pour les parcours ciblés
+        run: |
+          npx playwright install --with-deps chromium
+          node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
       - name: Parcours mobile du socle sur le build local
         env:
           E2E_CI: "1"
@@ -405,7 +409,7 @@ jobs:
       - *postgrest
       - *concurrence
       - *auth
-      - *navigateurs
+      - *chromium
       - name: Vérifier la RLS et les tests de chaque domaine concerné
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

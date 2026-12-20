@@ -108,7 +108,8 @@ jobs:
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261218220000_socle_evenements.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219232435_socle_etats_journal.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220170247_socle_imputations_loyer.sql
-          npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220184030_socle_archives_loyer.sql
+          npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '
             const rapport = require(process.argv[1]);
@@ -116,6 +117,7 @@ jobs:
             if (!tests.some(t => t.title.startsWith("contrat SQL,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("encaissement SQL,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("livraison SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("archivage SQL,") && t.status === "passed")
                 || tests.some(t => t.status !== "passed")) throw Error("Suite SQL incomplète");
           ' "$RUNNER_TEMP/socle.json"
       - name: Vérifier les jointures et l'isolation avec 300 lots fictifs

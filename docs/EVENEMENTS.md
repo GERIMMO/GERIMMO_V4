@@ -38,7 +38,15 @@ Sur le banc, le service de 00 lit la couverture réelle de chaque appel avant et
 
 Le serveur de 00 appelle `livrerLoyer(pool, organisationId)` sur le banc. La livraison verrouillée par `traiterUneLivraison` vérifie les références de l’organisation, la clé, la date et la somme des parts. Si le contrôle échoue, aucune pièce du versement n’est préparée. Après correction, utiliser le ticket de reprise décrit ci-dessous. Le journal garde la trace pour 01, les files des autres destinataires restent intactes.
 
-Le solde figé détermine la nature de la pièce à préparer. Un versement de 300 € suivi de 600 € sur 900 € laisse un reçu de 300 € et une ligne de solde de 600 € qui donne droit à la quittance du **terme entier de 900 €**. Le montant de cette dernière ligne seul ne doit jamais servir de total de quittance. Une seule ligne par appel peut préparer la quittance. La finalisation documentaire et `quittance.emise` restent à traiter séparément.
+Le solde figé détermine la nature de la pièce à préparer. Un versement de 300 € suivi de 600 € sur 900 € laisse un reçu de 300 € et une ligne de solde de 600 € qui donne droit à la quittance du **terme entier de 900 €**. Le montant de cette dernière ligne seul ne doit jamais servir de total de quittance. Une seule ligne par appel peut préparer la quittance.
+
+### Émission et remise de la quittance sur le banc de 00
+
+1. Après la livraison à 01, appeler `archiverPiece` avec l’organisation et l’identifiant de la répartition. Si les informations de la pièce manquent, corriger la fiche puis rappeler avec les mêmes références. Une pièce déjà archivée garde son contenu initial.
+2. Seule la pièce finale déclenche `quittance.emise` dans la transaction d’archivage. La clé métier est l’identifiant de la quittance existante de 01. Les seules données transmises sont `quittance_id` et `bail_id`. La remise est suivie séparément. Préparer le papier sans accord numérique daté ou si l’accord est retiré avant la réservation de l’envoi.
+3. Pour une remise numérique, `remettrePiece` réserve la pièce et appelle le fournisseur fictif avec l’identifiant stable du document. Si la remise échoue ou reste en cours plus de 15 minutes, un opérateur de 00 contrôle le journal, appelle `reprendreRemise` avec l’organisation, le même document et un ticket technique, puis relance `remettrePiece`. Le fournisseur doit reconnaître la clé même après une perte de réponse. Une ancienne tentative ne peut plus clôturer la nouvelle.
+
+Suspendre l’archivage et les remises avant le [retour de la migration des archives](../app/supabase/retours-arriere/20261220184030_socle_archives_loyer.retour.sql). Le retour exige deux tables vides. Si des pièces existent, conserver les tables et revenir au code antérieur, puis rapprocher les remises du journal avant toute reprise.
 
 La migration `20261220170247_socle_imputations_loyer.sql` est rejouable. Suspendre producteur et consommateur avant tout retour. Le [retour SQL](../app/supabase/retours-arriere/20261220170247_socle_imputations_loyer.retour.sql) exige une table vide et refuse toute perte de données. Si des lignes existent, conserver la table et revenir au code antérieur en gardant ce circuit suspendu jusqu’à réconciliation. Aucun rattrapage automatique des paiements antérieurs.
 

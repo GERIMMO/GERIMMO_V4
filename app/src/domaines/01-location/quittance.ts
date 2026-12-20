@@ -21,7 +21,7 @@ export type Parties = {
   adresseLogement: string | null;
 };
 
-function euros(centimes: number) {
+export function euros(centimes: number) {
   const chiffres = String(centimes).padStart(3, "0");
   return `${Number(chiffres.slice(0, -2)).toLocaleString("fr-FR")},${chiffres.slice(-2)} €`;
 }

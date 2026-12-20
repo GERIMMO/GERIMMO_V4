@@ -8,3 +8,4 @@
 - 2026-12-18 • Toute branche doit utiliser une base Supabase de test existante validée par 00 et refuser les accès externes réels.
 - 2026-12-19 • Les essais utilisent le projet indépendant gratuit Tira Tests, sans copie de données de production.
 - 2026-12-19 • Vercel suit le préfixe socle dans recette, sans import des paramètres partagés de Preview.
+- 2026-12-20 • 00 prépare en phase 1 les paiements, le cycle de vacance et les créneaux d’intervention. Les raccordements de 03 et 04 attendent la phase 3 et les contrôles de [DEMANDES_SOCLE.md](DEMANDES_SOCLE.md).

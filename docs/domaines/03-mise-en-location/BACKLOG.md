@@ -2,15 +2,15 @@
 
 [Critères A à L du cahier des charges](SPEC.md#recette-vérifiable) · Phase 3 · 19 décembre 2026
 
-Attendre le verdict **VALIDÉ** de Claude Code sur le cadrage. Ensuite, une ligne par branche et par demande de fusion. Suivre le préfixe de recette imposé par AGENTS.md et docs/PREVISUALISATIONS.md, par exemple `socle-03-vacance`. Chaque estimation inclut les tests de la ligne. Cocher uniquement la ligne livrée, décrire en français le changement et les gestes de test sur l’aperçu isolé, puis attendre le verdict avant la suivante. Aucune fusion automatique.
+Une ligne par branche et par demande de fusion. Suivre le préfixe de recette imposé par AGENTS.md et docs/PREVISUALISATIONS.md, par exemple `socle-03-vacance`. Chaque estimation inclut les tests de la ligne. Cocher uniquement la ligne livrée, décrire en français le changement et les gestes de test sur l’aperçu isolé, puis attendre le verdict avant la suivante. Aucune fusion automatique.
 
 Code dans `app/src/domaines/03-mise-en-location`, tests dans les répertoires correspondants de `app/tests/domaines` et `app/e2e/domaines`. Vitest pour les règles, Playwright pour les parcours raccordés. Données fictives propres à la branche, aucun service réel. Appliquer les contrôles d’AGENTS.md et signaler toute limite de recette.
 
 ## Travaux indépendants sur données fictives
 
-Dès le démarrage, consigner séparément les prérequis de la SPEC dans docs/DEMANDES_SOCLE.md pour 00. Continuer les lignes indépendantes pendant le traitement. Les simulations ne modifient jamais le contrat v1.
+La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement la règle serveur de vacance et ses tests sur données fictives. Les prérequis de raccordement sont consignés dans [DEMANDES_SOCLE.md](../../DEMANDES_SOCLE.md). Les tâches suivantes attendent la phase 3. Les simulations ne modifient jamais le contrat v1.
 
-- [ ] **01 · vacance · ½ j** — A, L. Rejouer deux fois le même fait produit un brouillon. Un préavis, une inscription ou un ancien bail ne l’ouvrent ni ne le ferment.
+- [x] **01 · vacance · ½ j** — A, L. Rejouer deux fois le même fait produit un brouillon. Un préavis, une inscription ou un ancien bail ne l’ouvrent ni ne le ferment.
 - [ ] **02 · fiche · ½ j** — A, C. Une correction remplace la version précédente sans ressaisie. Une ancienne révision reste sans effet. Une surface manquante est signalée.
 - [ ] **03 · loyers · 1 j** — B, C. Tester la limite au centime, le cumul des plafonds, le gel F et le complément non qualifié. Chaque blocage indique la règle concernée.
 - [ ] **04 · energie · ½ j** — C. Une échéance dépassée, une classe interdite à la date cible ou un territoire non qualifié suspendent la sortie. Un dossier valide lève ce blocage.

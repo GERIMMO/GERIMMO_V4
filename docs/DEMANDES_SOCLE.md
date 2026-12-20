@@ -10,7 +10,7 @@ Chaque demande se traite dans sa propre branche à partir de `socle`. Avant tout
 
 Les références reprennent les tâches confiées à 00 dans le [suivi de 01](domaines/01-gestion-locative/BACKLOG.md) et les scénarios de sa [spécification](domaines/01-gestion-locative/SPEC.md). Commencer par les droits et la transaction de paiement. Chaque ligne indique le résultat à vérifier.
 
-- [ ] `05-encaissement` — Reconstruire côté serveur le compte, l’adhésion active et le lien au bail pour le contrôle de 01. Enregistrer ensemble le paiement et `loyer.recu`. Deux requêtes concurrentes de même clé dans une organisation donnent un seul encaissement. Refuser un montant différent ou un bail étranger.
+- [x] `05-encaissement` — Reconstruire côté serveur le compte, l’adhésion active et le lien au bail pour le contrôle de 01. Enregistrer ensemble le paiement et `loyer.recu`. Deux requêtes concurrentes de même clé dans une organisation donnent un seul encaissement. Refuser un montant différent ou un bail étranger. [Preuve SQL sur données fictives](../app/tests/domaines/01-location/encaissement.test.ts).
 - [ ] `08-livraison` — Raccorder le traitement de `loyer.recu` aux imputations par appel. Rejouer les versements dans le désordre, y compris un versement couvrant deux termes. Chaque centime est affecté une fois.
 - [ ] `09-archivage` — Archiver les reçus et la quittance finale. À solde nul, émettre `quittance.emise` une seule fois. Respecter le canal choisi et retrouver le même document après une panne du fournisseur fictif.
 - [ ] `12-recette-paiement` — Vérifier R1 à R4 du navigateur au journal SQL. Deux versements de 300 € et 600 € laissent le reçu initial et une quittance de 900 €. Le garant et un autre bailleur ne peuvent ni lire ces loyers ni modifier le solde.

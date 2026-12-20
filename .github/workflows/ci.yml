@@ -107,12 +107,13 @@ jobs:
           export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261218220000_socle_evenements.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219232435_socle_etats_journal.sql
-          npm test -- socle-evenements.test --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
+          npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '
             const rapport = require(process.argv[1]);
             const tests = rapport.testResults.flatMap(f => f.assertionResults);
             if (!tests.some(t => t.title.startsWith("contrat SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("encaissement SQL,") && t.status === "passed")
                 || tests.some(t => t.status !== "passed")) throw Error("Suite SQL incomplète");
           ' "$RUNNER_TEMP/socle.json"
       - name: Vérifier les jointures et l'isolation avec 300 lots fictifs

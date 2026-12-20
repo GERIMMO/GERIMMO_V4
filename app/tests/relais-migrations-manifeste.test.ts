@@ -398,6 +398,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261210191027_compta_payeurs_incidents.sql",
       "20261215115515_marketing_promotions_thira.sql",
       "20261218220000_socle_evenements.sql",
+      "20261219232435_socle_etats_journal.sql",
     ]);
   });
 

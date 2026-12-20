@@ -1,5 +1,6 @@
 import "server-only";
 import { autoriseBail, type ContexteBail } from "./acces";
+import { dateCivile } from "./calendrier";
 
 // Le serveur fournit les dates civiles de Paris déjà établies pour ce bail.
 // La fin des jours dus peut différer du départ physique du locataire.
@@ -11,16 +12,6 @@ export type BailPourTerme = {
   loyerHcCentimes: number;
   chargesCentimes: number;
 };
-
-function dateCivile(iso: string): Date {
-  // Utiliser UTC comme calendrier évite de perdre un jour au changement d'heure.
-  const date = new Date(`${iso}T00:00:00Z`);
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso
-    || iso.startsWith("0000-")) {
-    throw new RangeError("Date civile invalide.");
-  }
-  return date;
-}
 
 function partMensuelle(centimes: number, joursDus: number, joursMois: number): number {
   // Division entière avec arrondi au plus proche, demi-centime vers le haut.

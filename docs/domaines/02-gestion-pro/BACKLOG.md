@@ -6,7 +6,7 @@ Attendre le verdict **VALIDÉ** de Claude Code sur cette proposition. Chaque lig
 
 ## Règles et calculs isolés
 
-- [ ] **01 · portefeuille** (½ j) — Tester la portée à partir des droits fournis par 00. Quand l’adhésion expire ou change d’organisation, aucun mandat ne remonte. Sans titulaire, seul l’administrateur voit le dossier (C01).
+- [x] **01 · portefeuille** (½ j) — Tester la portée à partir des droits fournis par 00. Quand l’adhésion expire ou change d’organisation, aucun mandat ne remonte. Sans titulaire, seul l’administrateur voit le dossier (C01).
 - [ ] **02 · couverture** (1 j) — Quand deux lots de biens différents appartiennent au mandant, les accepter. Refuser lot tiers, dates inversées, chevauchement et activation sans pièce. Sans autorisation de fonds, empêcher l’encaissement (C02).
 - [ ] **03 · avenants** (½ j) — Quand un avenant signé change le taux, conserver l’historique à la veille. Refuser une modification rétroactive et un retrait isolé avec bail actif. À la fin du mandat, préparer les états finaux (C03).
 - [ ] **04 · lecture-csv** (1 j) — Quand le modèle est relu, restituer dates et centimes exactement. Numéroter les lignes invalides, détecter les clés dupliquées et un centime d’écart (C04).

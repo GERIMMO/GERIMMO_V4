@@ -13,7 +13,7 @@
 ## Priorité de phase 1 · Paiement et pièce unique
 
 - [x] 01-acces · Établir le contexte de bail. Quand le rôle, l'organisation ou le lien manque, refuser lecture et écriture, même pour un compte membre de deux structures (R4).
-- [ ] 02-terme · Calculer un mois. Quand le bail couvre la moitié d'avril, produire R5, et en février bissextile utiliser 29 jours.
+- [x] 02-terme · Calculer un mois. Quand le bail couvre la moitié d'avril, produire R5, et en février bissextile utiliser 29 jours.
 - [ ] 03-echeancier · Construire la suite mensuelle. Quand le calcul est relancé, conserver un appel par période et isoler le solde antérieur.
 - [ ] 04-imputation · Répartir un versement. Quand une dette est désignée, la servir en premier. À égalité d'intérêt entre dettes échues sans indication, servir la plus ancienne et conserver tout crédit.
 - [ ] 05-encaissement **00** · Écrire paiement et fait ensemble. Quand la commande est simultanée, obtenir R1 côté paiement. Si montant nul, négatif ou différent à clé identique, refuser sans second fait.

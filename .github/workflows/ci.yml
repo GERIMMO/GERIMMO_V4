@@ -375,7 +375,16 @@ jobs:
       - &chromium
         name: Installer Chromium pour les parcours ciblés
         run: |
-          npx playwright install --with-deps chromium
+          # Garder le navigateur de la version verrouillée de Playwright.
+          # Éviter les miroirs apt si le runner possède déjà ses bibliothèques.
+          npx playwright install chromium
+          verifier_chromium() {
+            node -e 'const {chromium}=require("@playwright/test"); chromium.launch({executablePath:chromium.executablePath()}).then(b=>b.close()).catch(e=>{console.error(e.message);process.exit(1)})'
+          }
+          if ! verifier_chromium; then
+            npx playwright install-deps chromium
+            verifier_chromium
+          fi
           node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
       - name: Parcours mobile du socle sur le build local
         env:

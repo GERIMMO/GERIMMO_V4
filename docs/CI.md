@@ -45,6 +45,8 @@ Durées en secondes d’après les heures de début et de fin de chaque étape f
 | Clôture du travail | 0 | 0 | 0 | 0 | 0 min 00 s |
 | **Total du travail** | 3 086 | 3 277 | 2 743 | 3 463 | **52 min 22 s** |
 
+Pendant cette mesure, la [n° 470](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50681875927) a terminé en 59 min 45 s, dont 13 min 52 s pour installer les navigateurs. Son journal montre plusieurs attentes sur les miroirs de paquets Ubuntu. Sur le parcours ciblé, chaque machine qui utilise Chromium installe la version de Playwright verrouillée par le projet et teste son démarrage. En cas d’échec, elle installe les bibliothèques système puis exige un nouveau démarrage réussi.
+
 ## Demandes vers socle
 
 Trois machines travaillent simultanément. Pour mesurer la durée obtenue, compter du début du premier travail à la fin de `Lint, types, tests, build`. Additionner les minutes des machines donnerait le temps de calcul consommé. La description de la demande d’optimisation donne le résultat observé et le lien GitHub.

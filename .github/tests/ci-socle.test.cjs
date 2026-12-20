@@ -73,6 +73,10 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   assert.match(commandes('domaines'), /e2e\/local\/preparer-ci.mjs/)
   assert.match(commandes('domaines'), /socle-evenements.test/)
   assert.match(commandes('domaines'), /ci-socle.mjs/)
+  for (const nom of ['compilation', 'domaines']) {
+    assert.match(commandes(nom), /npx playwright install chromium/)
+    assert.match(commandes(nom), /if ! verifier_chromium; then\s+npx playwright install-deps chromium\s+verifier_chromium\s+fi/)
+  }
   for (const commande of ['npm run lint', 'npm run build', 'npm run typecheck', 'verifier-horizon.mjs',
     'npm test -- --maxWorkers=1', 'npm run test:e2e', 'npm run test:e2e:webkit', 'playwright.courriels.config.ts']) {
     assert.ok(commandes('integrale').includes(commande), commande)

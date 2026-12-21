@@ -107,10 +107,20 @@ for (const cible of ['socle', 'main']) {
       'needs.integrale.result': rapide ? 'skipped' : 'success',
       'needs.domaines.outputs.details': rapide ? detail : '',
     }
+    // Reproduire les sorties GitHub avec les vrais noms et les identifiants
+    // des étapes exécutées. Les journaux du banc ne font pas partie de la preuve.
+    for (const [cle, preuve] of Object.entries(ci.jobs.integrale.outputs)) {
+      valeurs['needs.integrale.outputs.' + cle] = rapide ? '' :
+        preuve.replace(/\$\{\{ steps\.(\w+)\.outcome \}\}/g, (_, id) => {
+          assert.ok(ci.jobs.integrale.steps.some(s => s.id === id))
+          return 'success'
+        })
+    }
     const etapes = controle.steps.map(s => ({
       name: s.name.replace(/\$\{\{ (.*?) \}\}/g, (_, cle) =>
         valeurs[cle] ?? (cle.endsWith('.result') ? (rapide ? 'success' : 'skipped') : '1')),
-      conclusion: s.if && !rapide ? 'skipped' : 'success',
+      conclusion: !s.if || (rapide ? s.if === ci.jobs.qualite.if : s.if === ci.jobs.integrale.if)
+        ? 'success' : 'skipped',
       log: 'contenu privé',
     }))
     b.executions.push({ id: 42, html_url: 'lien', status: 'completed', conclusion: 'success',
@@ -131,7 +141,15 @@ for (const cible of ['socle', 'main']) {
       }
       assert.ok(reussites.some(s => s.includes(detail)))
     } else {
-      assert.equal(reussites.length, 1)
+      assert.equal(reussites.length, 5)
+      const recues = reussites.slice(1).join(' ')
+      for (const nom of ['npm ci', 'lint', 'build', 'types', 'migrations', 'contrat SQL, retour et rejeu',
+        'isolation', 'PostgREST', '01/07/08/09 SQL, RLS et reprise', 'J+60', 'Vitest tous domaines et PDF',
+        'Playwright et audit mobile', 'WebKit mobile', 'invitation artisan']) {
+        assert.ok(recues.includes(nom + '=success'), nom)
+      }
+      assert.equal(recues.match(/=success/g).length, ci.jobs.integrale.steps.length)
+      assert.ok(!recues.includes('contenu privé'))
     }
   })
 }

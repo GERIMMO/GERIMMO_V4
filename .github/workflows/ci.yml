@@ -400,15 +400,14 @@ jobs:
       - name: Réutiliser le cache de compilation Next.js
         uses: actions/cache@v6
         with:
-          path: |
-            app/.next/cache/turbopack
-            app/.next/cache/.tsbuildinfo
-            app/tsconfig.tsbuildinfo
-          key: next-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-${{ github.sha }}
+          path: app/.next/cache/turbopack
+          key: turbopack-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-${{ github.sha }}
           restore-keys: |
-            next-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-
+            turbopack-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-
       - run: npm run build
-      - run: npm run typecheck
+      # Un diagnostic incrémental a masqué une erreur TS2339 en local (n° 483).
+      # Vérifier le projet complet après la génération des types de Next.js.
+      - run: npm run typecheck -- --incremental false
       - &chromium
         name: Installer Chromium pour les parcours ciblés
         run: |

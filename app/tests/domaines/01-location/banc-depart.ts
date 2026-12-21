@@ -5,9 +5,11 @@ import { situation } from "./banc-constat";
 import { exemplaireSortie } from "@/socle/exemplaire-sortie";
 import { figerSortie, signerSortie, lireSortie, type SourceSortie } from "@/socle/sortie-logement";
 
-export async function bancDepart(pool: Pool, avecEntree = true) {
-  const b = await situation(pool, 20);
-  if (avecEntree) await b.signerLesDeux();
+export async function bancDepart(
+  pool: Pool, avecEntree = true, entreeSignee?: Awaited<ReturnType<typeof situation>>,
+) {
+  const b = entreeSignee ?? await situation(pool, 20);
+  if (avecEntree && !entreeSignee) await b.signerLesDeux();
   session.compte = b.bailleur;
   const visiteId = randomUUID();
   const grille = structuredClone(b.grille);

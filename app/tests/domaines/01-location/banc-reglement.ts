@@ -8,8 +8,10 @@ import {
   lireRestitution, livrerSortie, type SourceRestitution,
 } from "@/socle/restitution-depot";
 
-export async function bancRestitution(pool: Pool, signer = true) {
-  const b = await bancDepart(pool);
+export async function bancRestitution(
+  pool: Pool, signer = true, visite?: Awaited<ReturnType<typeof bancDepart>>,
+) {
+  const b = visite ?? await bancDepart(pool);
   const sha = await b.figer();
   await b.signer(b.attester(sha).preuveId);
   session.compte = b.locataire;

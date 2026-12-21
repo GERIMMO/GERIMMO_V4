@@ -367,14 +367,14 @@ jobs:
           verifier_contrat ci ci-socle
           verifier_contrat claude verification-auto
       - run: npm run lint
-      - name: Vérifier les formulaires, la lecture des saisies, les lots, les baux et le socle
+      - name: Vérifier les variables, les formulaires, la lecture des saisies, les lots, les baux et le socle
         id: historique
         run: |
           node scripts/tests/ci-socle.mjs qualite \
             tests/protection-saisie-formulaires.test.ts tests/bouton-envoi-hydratation.test.ts \
             tests/lecture-saisies-sans-number.test.ts tests/identite-lot.test.ts \
             tests/audit-baux-documents-2026-09-29.test.ts tests/socle-demandes.test.ts \
-            tests/relais-migrations-manifeste.test.ts
+            tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts
 
   compilation:
     name: Socle · build, types et navigation

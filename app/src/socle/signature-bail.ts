@@ -5,6 +5,7 @@ import { exigerPouvoirSignature, type DossierBailleur } from "@/domaines/01-loca
 import { mentionCautionConforme } from "@/lib/mention-caution";
 import { compteConnecte } from "./encaissements";
 import { dansTransaction } from "./transaction";
+import { finaliserBail, type Activation } from "./activation-bail";
 
 type Cible = { organisationId: string; bailId: string };
 type Role = "proprietaire_direct" | "locataire" | "garant";
@@ -43,18 +44,18 @@ export type SourceSignature = {
 const empreinte = (contenu: Uint8Array | string) => createHash("sha256").update(contenu).digest("hex");
 const memeBail = (a: Cible, b: Cible) => a.bailId === b.bailId && a.organisationId === b.organisationId;
 
-async function verrouiller(db: PoolClient, cible: Cible, compteId: string) {
+async function verrouiller(db: PoolClient, cible: Cible, compteId: string, avecReprise = false) {
   const { rows: [bail] } = await db.query<{
-    role: Role; principal: string; lot: string; contenu: string;
-  }>(`select m.role, b.locataire_principal as principal, b.lot_id as lot, to_jsonb(b)::text as contenu
+    role: Role; principal: string; lot: string; contenu: string; etat: string;
+  }>(`select m.role, b.etat, b.locataire_principal as principal, b.lot_id as lot, to_jsonb(b)::text as contenu
     from public.baux b join public.organizations o on o.id = b.organization_id
     join public.memberships m on m.organization_id = b.organization_id
     join public.accounts a on a.id = m.account_id
     where b.organization_id=$1 and b.id=$2 and a.id=$3 and a.efface_le is null
       and o.type='proprietaire_direct' and public.org_ecriture_ouverte(o.id)
       and m.status='active' and m.role in ('proprietaire_direct','locataire','garant')
-      and b.etat='brouillon' and b.locataire_principal is not null
-    for update of b for share of o, m, a`, [cible.organisationId, cible.bailId, compteId]);
+      and (b.etat='brouillon' or ($4 and b.etat='actif')) and b.locataire_principal is not null
+    for update of b for share of o, m, a`, [cible.organisationId, cible.bailId, compteId, avecReprise]);
   if (!bail) throw new Error("Accès refusé");
   return bail;
 }
@@ -171,7 +172,7 @@ export async function figerBail(pool: Pool, source: SourceSignature, cible: Cibl
 
 export type Invitation = Cible & { invitationId: string; versionId: string };
 
-export async function mesInvitations(pool: Pool, source: SourceSignature, cible: Cible) {
+async function invitationsVerifiees(pool: Pool, source: SourceSignature, cible: Cible) {
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
     const bail = await verrouiller(db, cible, compte);
@@ -185,21 +186,40 @@ export async function mesInvitations(pool: Pool, source: SourceSignature, cible:
             and p.version_id=i.version_id and (p.decision='refus' or p.invitation_id=i.invitation_id))`,
       [cible.organisationId, cible.bailId, compte, bail.role]);
     if (!rows.length) return [];
-    const { contenu } = await preparer(db, source, cible, bail);
+    const { contenu, documents } = await preparer(db, source, cible, bail);
     const version = await db.query(`select 1 from socle.versions_bail
       where organization_id=$1 and bail_id=$2 and version_id=$3 and empreinte=$4 and invalidee_le is null`,
     [cible.organisationId, cible.bailId, rows[0].versionId, contenu]);
-    return version.rowCount ? rows : [];
+    if (!version.rowCount) return [];
+    return rows.map(invitation => {
+      const piece = documents.find(p => p.id === invitation.documentId && p.empreinte === invitation.empreinte);
+      if (!piece) throw new Error("Nouvelle version requise");
+      return { invitation, piece };
+    });
   });
+}
+
+export async function mesInvitations(pool: Pool, source: SourceSignature, cible: Cible) {
+  return (await invitationsVerifiees(pool, source, cible)).map(i => i.invitation);
+}
+
+export async function lireAvantSignature(pool: Pool, source: SourceSignature, cible: Invitation) {
+  const invitations = await invitationsVerifiees(pool, source, cible);
+  const choix = invitations.find(({ invitation }) => invitation.invitationId === cible.invitationId
+    && invitation.versionId === cible.versionId);
+  if (!choix) throw new Error("Invitation indisponible");
+  return Buffer.from(choix.piece.contenu, "base64");
 }
 
 // Code civil, articles 1366 et 1367. L'identité et l'intégrité sont vérifiées
 // par l'adaptateur de preuve, jamais par un booléen transmis par la page.
 // https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032042456/
-export async function repondreInvitation(pool: Pool, source: SourceSignature, cible: Invitation, preuveId: string) {
+export async function repondreInvitation(
+  pool: Pool, source: SourceSignature, cible: Invitation, preuveId: string, activation?: Activation,
+) {
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
-    const bail = await verrouiller(db, cible, compte);
+    const bail = await verrouiller(db, cible, compte, !!activation);
     const cle = [cible.organisationId, cible.bailId, cible.versionId];
     const { rows: [i] } = await db.query(
       `select i.personne_id, i.document_id, i.empreinte, v.cree_le, v.empreinte as contenu, p.preuve_id,
@@ -210,7 +230,13 @@ export async function repondreInvitation(pool: Pool, source: SourceSignature, ci
          and i.compte_id=$5 and i.qualite=$6 and v.invalidee_le is null`,
       [...cle, cible.invitationId, compte, bail.role]);
     if (!i) throw new Error("Invitation indisponible");
-    const { d, contenu } = await preparer(db, source, cible, bail);
+    if (bail.etat === "actif") {
+      const archive = await db.query(`select 1 from socle.archives_bail where organization_id=$1
+        and bail_id=$2 and version_id=$3 and nature='bail'`, cle);
+      if (!archive.rowCount || i.preuve_id !== preuveId) throw new Error("Invitation indisponible");
+      return { etat: "actif", reprise: true };
+    }
+    const { d, contenu, documents } = await preparer(db, source, cible, bail);
     if (i.contenu !== contenu) throw new Error("Nouvelle version requise");
 
     if (!i.preuve_id) {
@@ -248,7 +274,15 @@ export async function repondreInvitation(pool: Pool, source: SourceSignature, ci
         count(*)=count(*) filter (where p.decision='signature') as complet
        from socle.invitations_bail i left join socle.preuves_bail p using(organization_id,bail_id,version_id,invitation_id)
        where i.organization_id=$1 and i.bail_id=$2 and i.version_id=$3`, cle);
-    // La tâche 23 prend en charge l'activation et l'événement bail.signe.
+    if (activation && etat.complet && !etat.refuse) {
+      const { rows: [titulaire] } = await db.query(
+        `select compte_id, personne_id from socle.invitations_bail where organization_id=$1 and bail_id=$2
+          and version_id=$3 and document_id=$4 and qualite='proprietaire_direct'`, [...cle,d.bail.documentId]);
+      const pouvoir = await verifierPouvoir(db, source, cible, titulaire.compte_id, d.revision);
+      if (pouvoir.signataireId !== titulaire.personne_id) throw new Error("Signature bloquée");
+      await finaliserBail(db, activation, cible, bail.lot, titulaire.compte_id, documents);
+      return { etat: "actif", reprise: !!i.preuve_id };
+    }
     return { etat: etat.refuse ? "refuse" : etat.complet ? "complet" : "en_attente", reprise: !!i.preuve_id };
   });
 }

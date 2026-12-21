@@ -36,7 +36,7 @@
 - [x] 19-modele-meuble · Produire la variante meublée. Quand le mobilier est incomplet, signaler les éléments manquants. Vérifier durée et inventaire joint.
 - [x] 20-modele-colocation · Générer la variante commune ou individuelle. Quand trois personnes partagent un bail commun, obtenir trois signataires locataires. En individuel, isoler les contrats.
 - [x] 21-caution · Préparer l'acte et l'espace garant. Quand la caution est incompatible, la mention manque ou la personne garantie est ambiguë, bloquer. Vérifier R4 et l'accès à la copie.
-- [ ] 22-signature **00** · Figer les versions et preuves. Quand une version change, invalider les invitations précédentes. Un refus ou une preuve incomplète ne produit aucun bail signé. Avant chaque signature bailleur, relire les droits et appeler `exigerPouvoirSignature` de 14-bailleur sur le dossier à jour. Tester le retrait du pouvoir après affichage et avant signature.
+- [x] 22-signature **00** · Figer les versions et preuves. Quand une version change, invalider les invitations précédentes. Un refus ou une preuve incomplète ne produit aucun bail signé. Avant chaque signature bailleur, relire les droits et appeler `exigerPouvoirSignature` de 14-bailleur sur le dossier à jour. Tester le retrait du pouvoir après affichage et avant signature.
 - [ ] 23-activation **00** · Finaliser le parcours bailleur et locataire. Quand la dernière preuve est rejouée, vérifier R5 et un exemplaire par partie. Aucune vacance au renouvellement.
 
 ## Suivi du bail

@@ -88,13 +88,19 @@ jobs:
               })
               const run = data.workflow_runs.find(r => r.pull_requests.some(p => p.number === numero))
               if (run?.status === 'completed') {
-                const {data: jobs} = await github.rest.actions.listJobsForWorkflowRun({...repo, run_id: run.id})
+                const {data: jobs} = await github.rest.actions.listJobsForWorkflowRun({...repo, run_id: run.id, per_page: 100})
                 const job = jobs.jobs.find(j => j.name === 'Lint, types, tests, build')
                 const ok = run.conclusion === 'success' && job?.conclusion === 'success'
                 core.setOutput('ci', ok ? 'success' : 'failure')
                 require('fs').writeFileSync('tests.txt', JSON.stringify({
-                  url: run.html_url, bilan: run.conclusion,
-                  etapes: job?.steps.map(s => [s.name, s.conclusion])
+                  url: run.html_url, bilan: run.conclusion, revision: process.env.REVISION,
+                  cible: run.pull_requests.find(p => p.number === numero).base?.ref,
+                  // Le contrôle obligatoire agrège plusieurs travaux. Ne transmettre
+                  // que leurs résultats et liens, jamais leurs journaux ni variables.
+                  travaux: jobs.jobs.map(j => ({
+                    nom: j.name, bilan: j.conclusion, url: j.html_url,
+                    etapes: (j.steps ?? []).map(s => [s.name, s.conclusion])
+                  }))
                 }))
                 return
               }

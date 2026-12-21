@@ -43,7 +43,7 @@ function banc() {
       }
     })
   }
-  return { pr, rest, env, sorties, messages, erreurs, executions, lancer }
+  return { pr, rest, env, sorties, messages, erreurs, executions, fichiers, lancer }
 }
 
 test('ouverture et mentions sur une demande, sans droit de modifier les fichiers', () => {
@@ -89,6 +89,25 @@ test('un résultat vert pour une autre demande ne valide rien', async () => {
     await b.lancer(etape('tests'))
     assert.equal(b.sorties.ci, bilan)
   }
+})
+
+test('la preuve pour Claude identifie la cible, la révision et les étapes de tous les travaux', async () => {
+  const b = banc()
+  b.executions.push({ status: 'completed', conclusion: 'success', pull_requests: [{ number: 12, base: { ref: 'socle' } }] })
+  b.rest.actions.listJobsForWorkflowRun = async () => ({ data: { jobs: [
+    { name: 'Lint, types, tests, build', conclusion: 'success', steps: [] },
+    { name: 'Domaine', conclusion: 'success', html_url: 'lien', steps: [
+      { name: 'Vitest', conclusion: 'success', log: 'contenu privé' },
+    ] },
+    { name: 'Suite complète', conclusion: 'skipped', steps: null },
+  ] } })
+  await b.lancer(etape('tests'))
+  const preuve = JSON.parse(b.fichiers['tests.txt'])
+  assert.equal(preuve.cible, 'socle')
+  assert.equal(preuve.revision, 'version')
+  assert.equal(preuve.travaux.length, 3)
+  assert.deepEqual(preuve.travaux[1], { nom: 'Domaine', bilan: 'success', url: 'lien', etapes: [['Vitest', 'success']] })
+  assert.deepEqual(preuve.travaux[2].etapes, [])
 })
 
 const publierRapport = publier.steps[0]

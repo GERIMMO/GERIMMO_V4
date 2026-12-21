@@ -402,6 +402,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261220170247_socle_imputations_loyer.sql",
       "20261220184030_socle_archives_loyer.sql",
       "20261221061722_socle_signatures_bail.sql",
+      "20261221063453_socle_activation_bail.sql",
     ]);
   });
 

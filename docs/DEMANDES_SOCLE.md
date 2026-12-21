@@ -21,7 +21,7 @@ Les références reprennent les tâches confiées à 00 dans le [suivi de 01](do
 - [ ] `28-validation-irl` — Conserver clause, indices, demande et décision. Vérifier R7 et R7 bis, y compris le loyer inchangé sans clause de révision.
 - [x] `31-decompte` — Projeter localement `facture.validee` par organisation et facture. Une référence seule ne justifie aucune charge. Vérifier les postes, preuves, délais et accès au décompte avant tout appel. [Projection, accès, délais et reprise du décompte sur le banc.](../app/tests/domaines/01-location/decompte.test.ts)
 - [x] `34-entree` — Versionner les observations, photos privées, compteurs, clés et copies signées. Préserver le constat initial lors d’un complément. [Constat, copies, droits et compléments sur le banc.](../app/tests/domaines/01-location/entree.test.ts)
-- [ ] `37-notification` — Distinguer présentation et réception effective du congé. Conserver les preuves, le sortant et le remplacement. Une seule émission de `conge.enregistre`.
+- [x] `37-notification` — Distinguer présentation et réception effective du congé. Conserver les preuves, le sortant et le remplacement. Une seule émission de `conge.enregistre`. [Destinataires, dernières preuves et reprise du congé.](../app/tests/domaines/01-location/notification.test.ts)
 - [ ] `39-sortie` — Comparer les constats et rejouer la dernière signature. Un seul `edl_sortie.signe`, aucun à l’entrée.
 - [ ] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`.
 - [ ] `43-vacance` — Identifier chaque cycle d’occupation. Rejouer clés et départ dans les deux ordres. Un seul `lot.vacant` par cycle, même si le dépôt reste en attente. Conserver la référence pour 03.

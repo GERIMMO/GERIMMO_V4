@@ -48,7 +48,7 @@
 - [ ] 28-validation-irl **00** · Afficher indices et choix. Quand la proposition est écartée, conserver le loyer. Après demande valide en cours de mois, ne modifier que la période applicable.
 - [x] 29-facture · Projeter facture.validee. Quand les UUID sont rejoués, vérifier R11. Avec données complètes simulées, exclure tout poste non récupérable et suspendre les postes non justifiés.
 - [x] 30-prorata · Calculer la part annuelle. Quand l'année est bissextile, obtenir R8. Exclure les jours vacants et traiter séparément la consommation mesurée.
-- [ ] 31-decompte **00** · Afficher et dater le détail. Quand le délai d'un mois n'est pas écoulé, ne produire aucun appel. Vérifier justificatifs accessibles pendant six mois.
+- [x] 31-decompte **00** · Afficher et dater le détail. Quand le délai d'un mois n'est pas écoulé, ne produire aucun appel. Vérifier justificatifs accessibles pendant six mois.
 - [ ] 32-solde-charges · Calculer complément ou avoir. Quand le locataire est parti, intégrer une seule fois le solde au décompte. Quand les douzièmes sont dus et demandés, préserver le total au centime.
 
 ## Visite et départ

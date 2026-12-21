@@ -480,6 +480,7 @@ jobs:
       fichiers: ${{ steps.selection.outputs.fichiers }}
       details: ${{ steps.selection.outputs.details }}
       evenements: ${{ steps.selection.outputs.evenements }}
+      restauration: ${{ steps.selection.outputs.restauration }}
       migrations: ${{ steps.selection.outputs.migrations }}
       couverture: ${{ steps.selection.outputs.couverture }}
       parcours: ${{ steps.selection.outputs.parcours }}
@@ -556,16 +557,17 @@ jobs:
           PARCOURS: ${{ needs.compilation.outputs.parcours }}
         run: |
           [[ "$PARCOURS" =~ ^[1-9][0-9]*$ ]]
-      - name: "Domaines=${{ needs.domaines.result }} · ${{ needs.domaines.outputs.migrations }} migrations, RLS, PostgREST · ${{ needs.domaines.outputs.tests }} tests sur ${{ needs.domaines.outputs.fichiers }} fichiers · mobile 3000, ${{ needs.domaines.outputs.parcours }} parcours · socle-evenements.test.ts=${{ needs.domaines.outputs.evenements }} (contrat SQL sur base jetable, retour et double application)"
+      - name: "Domaines=${{ needs.domaines.result }} · ${{ needs.domaines.outputs.migrations }} migrations, RLS, PostgREST · ${{ needs.domaines.outputs.tests }} tests sur ${{ needs.domaines.outputs.fichiers }} fichiers · mobile 3000, ${{ needs.domaines.outputs.parcours }} parcours · socle-evenements.test.ts=${{ needs.domaines.outputs.evenements }} (contrat SQL sur base jetable, retour et double application) · exercice-restauration.test.ts=${{ needs.domaines.outputs.restauration }}"
         if: *vers-socle
         env:
           TESTS: ${{ needs.domaines.outputs.tests }}
           FICHIERS: ${{ needs.domaines.outputs.fichiers }}
           EVENEMENTS: ${{ needs.domaines.outputs.evenements }}
+          RESTAURATION: ${{ needs.domaines.outputs.restauration }}
           MIGRATIONS: ${{ needs.domaines.outputs.migrations }}
           PARCOURS: ${{ needs.domaines.outputs.parcours }}
         run: |
-          [[ "$TESTS" =~ ^[1-9][0-9]*$ && "$FICHIERS" =~ ^[1-9][0-9]*$ && "$PARCOURS" =~ ^[1-9][0-9]*$ && "$EVENEMENTS" =~ ^[1-9][0-9]*$ && "$MIGRATIONS" =~ ^[1-9][0-9]*$ ]]
+          [[ "$TESTS" =~ ^[1-9][0-9]*$ && "$FICHIERS" =~ ^[1-9][0-9]*$ && "$PARCOURS" =~ ^[1-9][0-9]*$ && "$EVENEMENTS" =~ ^[1-9][0-9]*$ && "$MIGRATIONS" =~ ^[1-9][0-9]*$ && "$RESTAURATION" =~ ^[1-9][0-9]*$ ]]
       - name: "Vitest · par domaine ${{ needs.domaines.outputs.couverture }} · fichiers modifiés et recette de 00 · ${{ needs.domaines.outputs.details }}"
         if: *vers-socle
         env:

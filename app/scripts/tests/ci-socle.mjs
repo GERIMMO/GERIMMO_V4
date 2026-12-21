@@ -8,6 +8,7 @@ const domaine = /^(?:app\/(src|tests|e2e)|docs)\/domaines\/((?:0[1-9]|1[0-2])-[a
 const vitest = /^app\/tests\/domaines\/.+\.test\.ts$/;
 const navigateur = /^app\/e2e\/domaines\/.+\.spec\.ts$/;
 const recette = "tests/domaines/01-location/recette-paiement.test.ts";
+const restauration = "tests/exercice-restauration.test.ts";
 
 // Comparer par numéro, car les noms des répertoires de documentation et de
 // code peuvent différer. Une modification partagée engage tous les domaines.
@@ -27,7 +28,7 @@ export function selection(modifies, suivis) {
   }
 
   // La recette de 00 vérifie aussi la séparation des organisations en base.
-  const tests = ["tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette];
+  const tests = ["tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette, restauration];
   const parcours = new Set();
   for (const chemin of suivis) {
     if (/^app\/tests\/[^/]*securite[^/]*\.test\.ts$/.test(chemin)) {
@@ -71,6 +72,9 @@ export function verifierResultats(tests, rapport, modifies = []) {
     }
     if (fichier === recette && !resultat.assertionResults.some(t => t.title.startsWith("recette SQL,"))) {
       throw new Error("Recette des loyers incomplète");
+    }
+    if (fichier === restauration && !resultat.assertionResults.some(t => t.title.startsWith("restaure la base locale à l'identique,"))) {
+      throw new Error("Restauration PostgreSQL absente");
     }
     const nombre = resultat.assertionResults.length;
     total += nombre;
@@ -130,7 +134,10 @@ function testerFichiers(tests, modifies) {
     "--reporter=json", "--outputFile.json=" + fichier, ...tests]);
   const rapport = JSON.parse(readFileSync(fichier, "utf8"));
   const bilan = verifierResultats(tests, rapport, modifies);
-  if (modifies) publier("couverture", couvertureDomaines(tests, rapport));
+  if (modifies) {
+    publier("couverture", couvertureDomaines(tests, rapport));
+    publier("restauration", verifierResultats([restauration], rapport).total);
+  }
   else publier("manifeste", verifierResultats([manifeste], rapport).total);
   publier("tests", bilan.total);
   publier("fichiers", tests.length);

@@ -21,6 +21,8 @@ Chaque ligne désigne le propriétaire fonctionnel cible sous app/src/domaines. 
 
 ## Intégration progressive
 
+Pour [préparer le dossier du bail](../app/src/socle/pieces-brouillon.ts), 00 rattache la session vérifiée au titulaire du lot et au brouillon de son organisation. La lecture PostgreSQL conserve une vue cohérente du dossier. Les rapports doivent être courants et les fichiers vérifiés. Le zonage, l’arrêté local, la justification du complément, le résultat du constat plomb et le rattachement de la pièce bruit proviennent d’une source serveur séparée, simulée pour la [recette](../app/tests/domaines/01-location/pieces.test.ts). 01 vérifie les dates, le logement, les diagnostics requis et le montant. En cas de blocage, seules les explications sortent. Sinon, le [service](../app/src/socle/pieces-bail.ts) fournit les références datées et les identifiants des pièces exigibles. Aucun chemin de stockage ne sort. Ce contrôle ne signe aucun document.
+
 00 gère la table privée `socle.imputations_loyer` pour les livraisons de paiement à 01. Seul le serveur de confiance y accède avec l’organisation et les références du fait. Les rôles API en sont exclus. Les tables historiques d’encaissements, d’appels et de quittances restent attribuées à 01.
 
 Pour la recette des loyers, 00 conserve dans `socle.archives_loyer` le texte imprimable préparé par 01. L’identifiant de la répartition et l’organisation désignent une seule pièce. Seul le serveur de confiance lit cette archive privée. Le journal séparé `socle.journal_archives_loyer` contient les références techniques, l’état, l’heure, l’opérateur SQL et le ticket de reprise éventuel. Les deux tables ont la RLS active et aucun droit pour les rôles API. Aucun fichier dans le stockage public et aucun envoi réel.

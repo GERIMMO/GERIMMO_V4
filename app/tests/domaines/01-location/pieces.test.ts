@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { bailDeTest, poolDeTest, url } from "./banc-paiement";
+import { examinerBrouillon } from "@/socle/pieces-brouillon";
+import { dansTransaction } from "@/socle/transaction";
 import { beforeEach, expect, test, vi } from "vitest";
 import { controlerPieces, type DossierPieces } from "@/domaines/01-location/pieces";
 import { examinerPiecesBail, type SourcePieces } from "@/socle/pieces-bail";
@@ -181,4 +185,98 @@ test("R4, le remplacement du bail, d’une pièce ou de l’arrêté ne révèle
     }
   }
   expect(() => verifier({ pieces: [{ ...dpe, bienId: "ailleurs" }] })).toThrow("Accès refusé");
+});
+
+test.skipIf(!url)("pièces SQL, droits relus et rapport courant du seul brouillon", async () => {
+  const pool = poolDeTest();
+  const compte = randomUUID();
+  session.compte = compte;
+  try {
+    const actif = await bailDeTest(pool, compte);
+    const autre = await bailDeTest(pool, randomUUID());
+    const { organisationId } = actif;
+    const bailId = randomUUID();
+    const cibleBail = { organisationId, bailId };
+    const { rows: [b] } = await pool.query(
+      `insert into public.baux(id, organization_id, lot_id, type, etat, locataire_principal,
+        loyer_hc, charges, date_conclusion_prevue, date_debut, encadrement_loyer)
+       select $1, organization_id, lot_id, 'nu', 'brouillon', locataire_principal,
+        800, 100, '2026-06-30', '2026-07-01', true from public.baux where id = $2 returning lot_id`,
+      [bailId, actif.bailId],
+    );
+    const { rows: [immeuble] } = await pool.query(
+      "update public.biens set annee_construction = 2005 where organization_id = $1 returning id", [organisationId],
+    );
+    await dansTransaction(pool, async db => {
+      await db.query("select set_config('request.jwt.claims',$1,true)",
+        [JSON.stringify({ sub: compte, role: "authenticated", aal: "aal2" })]);
+      await db.query("set local role authenticated");
+      await db.query(
+        `insert into public.qualifications_diagnostics_lot(organization_id, lot_id, type, situation, date_installation)
+         values ($1,$2,'gaz','absente',null), ($1,$2,'electricite','date_connue','2025-01-01')`,
+        [organisationId, b.lot_id],
+      );
+    });
+    const logement = { ...cibleBail, lotId: b.lot_id, bienId: immeuble.id };
+    const complement = {
+      ...logement, reference: { ...reference, ...cibleBail, lotId: b.lot_id }, risquesRequis: false,
+      bruitRequis: false, encadrement: "applicable" as const, complementAdmissibleVerifie: false,
+    };
+    const lire = vi.fn(async () => complement);
+    for (const demande of [actif, { ...cibleBail, organisationId: autre.organisationId }]) {
+      await expect(examinerBrouillon(pool, demande, lire)).rejects.toThrow("Accès refusé");
+    }
+    session.compte = randomUUID();
+    await expect(examinerBrouillon(pool, cibleBail, lire)).rejects.toThrow("Accès refusé");
+    expect(lire).not.toHaveBeenCalled();
+    session.compte = compte;
+    await expect(examinerBrouillon(pool, cibleBail, async () => ({ ...complement, lotId: randomUUID() })))
+      .rejects.toThrow("Accès refusé");
+    const verifierBrouillon = () => examinerBrouillon(pool, cibleBail, lire);
+    expect((await verifierBrouillon()).blocages).toEqual(["Diagnostic de performance énergétique à joindre."]);
+    expect(lire).toHaveBeenCalledWith(compte, logement);
+
+    const documentId = randomUUID();
+    await pool.query(
+      `insert into public.documents(id, organization_id, type, storage_path, mime_type, taille_octets, empreinte)
+       values ($1,$2,'diagnostic',$2::uuid::text||'/'||$1::uuid::text||'.pdf','application/pdf',32,repeat('a',64))`,
+      [documentId, organisationId],
+    );
+    await pool.query(
+      `insert into public.diagnostics(organization_id, lot_id, type, date_realisation, date_expiration, classe_dpe, document_id)
+       values ($1,$2,'dpe','2025-01-01','2034-12-31','C',$3)`, [organisationId, logement.lotId, documentId],
+    );
+    expect((await verifierBrouillon()).pieces).toEqual([]);
+    await pool.query("update public.documents set verifie_le=now(), verifie_par=$1 where id=$2", [compte, documentId]);
+    const attendu = {
+      blocages: [], reference: { source: reference.source, du: reference.du, au: reference.au, plafondCentimes: 80000 },
+      pieces: [{ type: "dpe", documentId, realiseLe: dpe.realiseLe, valableJusquAu: dpe.valableJusquAu }],
+    };
+    expect(await verifierBrouillon()).toEqual(attendu);
+    expect(await verifierBrouillon()).toEqual(attendu);
+    const divergence = await examinerBrouillon(pool, cibleBail, async () => ({
+      ...complement, encadrement: "hors_zone", reference: null,
+    }));
+    expect(divergence.blocages.join(" ")).toMatch(/encadrement/);
+    expect(divergence.pieces).toEqual([]);
+    // Le bruit est une pièce du bien dont la référence est fournie à part.
+    // Même avec un rattachement déclaré, une pièce étrangère ne doit jamais sortir.
+    const bruitId = randomUUID();
+    const avecBruit = () => examinerBrouillon(pool, cibleBail, async () => ({
+      ...complement, bruitRequis: true,
+      bruit: { documentId: bruitId, realiseLe: "2026-06-05", valableJusquAu: null },
+    }));
+    await pool.query(
+      `insert into public.documents(id, organization_id, type, storage_path, mime_type, taille_octets, empreinte, verifie_le)
+       values ($1,$2,'diagnostic',$2::uuid::text||'/'||$1::uuid::text||'.pdf','application/pdf',32,repeat('b',64),now())`,
+      [bruitId, autre.organisationId],
+    );
+    const refus = await avecBruit();
+    expect(refus.blocages.join(" ")).toMatch(/nuisances/);
+    expect(refus.pieces).toEqual([]);
+    await pool.query("update public.diagnostics set archived_at=now() where document_id=$1", [documentId]);
+    expect((await verifierBrouillon()).pieces).toEqual([]);
+  } finally {
+    await pool.end();
+  }
 });

@@ -119,6 +119,7 @@ jobs:
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220184030_socle_archives_loyer.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221061722_socle_signatures_bail.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221063453_socle_activation_bail.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221071326_socle_suivi_plan.sql
           npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts tests/domaines/01-location/signature.test.ts tests/domaines/01-location/activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '
@@ -221,12 +222,13 @@ jobs:
       - name: Vérifier les loyers du navigateur au journal PostgreSQL sur la copie jetable
         run: |
           export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
-          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
+          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts tests/domaines/01-location/suivi-plan.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
           node -e '
             const rapport = require(process.argv[1]);
             const tests = rapport.testResults.flatMap(f => f.assertionResults);
             if (!tests.some(t => t.title.startsWith("recette SQL,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("recette activation,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("suivi SQL, R6,") && t.status === "passed")
                 || tests.some(t => t.status !== "passed")) throw Error("Recette des loyers incomplète");
           ' "$RUNNER_TEMP/recette-loyers.json"
       - name: Vérifier toute la suite sans base à J+60

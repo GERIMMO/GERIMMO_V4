@@ -1,4 +1,5 @@
 import "server-only";
+import { actualiserApresPaiement } from "./suivi-plan";
 import type { Pool, PoolClient } from "pg";
 import { traiterUneLivraison } from "./evenements";
 
@@ -74,6 +75,7 @@ export function livrerLoyer(pool: Pool, organisationId: string) {
       [organisationId, fait.id, bail_id, encaissement_id],
     );
     if (!controle?.complet || !controle.references_valides) throw new Error("Versement à vérifier.");
+    await actualiserApresPaiement(db,{ organisationId, bailId: bail_id });
 
     await db.query(
       `update socle.imputations_loyer set nature = case

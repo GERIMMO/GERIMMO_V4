@@ -16,7 +16,7 @@ export function lireDates(donnees: FormData) {
   return jours.map((jour,i) => ({ debut: jour + "T" + debuts[i], fin: jour + "T" + fins[i] }));
 }
 
-export function TroisDates() {
+export function TroisDates({ exactement = false }: { exactement?: boolean }) {
   const [nombre, modifier] = useState(3);
   return <>
     {Array.from({ length: nombre }, (_,i) => <fieldset className="grid min-w-0 grid-cols-2 gap-3 rounded-xl border p-3" key={i}>
@@ -25,7 +25,7 @@ export function TroisDates() {
       <label>Début<Input className="min-h-11" type="time" name="debut" required /></label>
       <label>Fin<Input className="min-h-11" type="time" name="fin" required /></label>
     </fieldset>)}
-    <button className="min-h-11 underline" type="button" onClick={() => modifier(nombre + 1)}>Ajouter un créneau</button>
+    {!exactement && <button className="min-h-11 underline" type="button" onClick={() => modifier(nombre + 1)}>Ajouter un créneau</button>}
     {nombre > 3 && <button className="min-h-11 underline" type="button" onClick={() => modifier(nombre - 1)}>Retirer le dernier</button>}
   </>;
 }

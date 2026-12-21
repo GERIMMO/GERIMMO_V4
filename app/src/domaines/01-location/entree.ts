@@ -7,13 +7,21 @@ import { verifierGrille, type GrilleVisite } from "./visite";
 export function verifierEntree(
   grille: GrilleVisite, equipements: string[], releves: string[], chauffage: string[],
 ) {
+  verifierConstat("entree", grille, equipements, releves, chauffage);
+}
+
+export function verifierConstat(
+  type: "entree" | "sortie", grille: GrilleVisite, equipements: string[], releves: string[], chauffage: string[],
+) {
   verifierGrille(grille, equipements);
   if (!grille.pieces.length || grille.pieces.some(p => !p.nom.trim()
     || ["Sol", "Murs", "Plafond"].some(nom => !p.elements.some(e => e.element === nom))
     || p.elements.some(e => !e.etat))) {
     throw new Error("Complétez la description de chaque pièce.");
   }
-  if (!grille.cles.length || grille.cles.some(c => !c.designation.trim() || Number(c.quantite) < 1)) {
+  // À la sortie, zéro clé rendue est un constat, une case vide ne l'est pas.
+  if (!grille.cles.length || grille.cles.some(c => !c.designation.trim() || !c.quantite
+    || (type === "entree" && Number(c.quantite) < 1))) {
     throw new Error("Précisez les clés remises.");
   }
   if (grille.compteurs.some(c => !c.designation.trim() || !c.index)

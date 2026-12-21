@@ -61,7 +61,7 @@
 - [x] 38-sortant · Suivre le colocataire. Quand le remplaçant entre avant six mois, arrêter la solidarité applicable à la bonne date. Sinon vérifier la borne de six mois, sans fermer le bail commun.
 - [x] 39-sortie **00** · Comparer les constats et signer. Quand la dernière preuve de sortie arrive deux fois, produire un seul edl_sortie.signe. Une entrée ne produit jamais ce fait.
 - [x] 40-depot · Préparer la restitution. Quand les clés sont rendues, calculer le délai selon conformité, distinguer vétusté, justificatifs et retenues validées. Sans entrée, bloquer les retenues pour dégradation.
-- [ ] 41-retard · Suivre provision collective et échéance. Quand le plafond de 20 % est dépassé, refuser l'excédent. Tester majoration et exception de l'adresse manquante imputable au locataire.
+- [x] 41-retard · Suivre provision collective et échéance. Quand le plafond de 20 % est dépassé, refuser l'excédent. Tester majoration et exception de l'adresse manquante imputable au locataire.
 - [ ] 42-restitution **00** · Consommer edl_sortie.signe et enregistrer le règlement. Quand seule la signature existe, aucun fait de paiement. Vérifier R10 et conserver un décompte même à solde nul.
 - [ ] 43-vacance **00** · Recalculer l'occupation après chaque changement. Quand clés et départ arrivent dans les deux ordres, obtenir R9 même si le dépôt reste en attente. Un nouveau cycle permet une nouvelle vacance.
 - [ ] 44-recette-depart **00** · Traverser congé, sortie mobile, clés, dépôt et vacance sur le banc. Quand une livraison échoue puis reprend, retrouver R9 et R10 et aucune fuite interorganisation.

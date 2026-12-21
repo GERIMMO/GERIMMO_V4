@@ -12,7 +12,7 @@ export async function missionTest(pool: Pool) {
   const autre = await b.devis("Bravo", 13000);
   const interventionId = await b.choisir(a.choix);
   const mission = { organisationId: b.org, interventionId };
-  const date = randomUUID();
+  const date: string = randomUUID();
   session.compte = a.compte;
   const repondre = (r: Reponse) => repondreMission(pool, mission, r);
   // 09 sera remplacé par le véritable producteur dans la recette commune.

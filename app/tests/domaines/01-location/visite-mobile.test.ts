@@ -122,11 +122,20 @@ test("visite à 390 px, coupure, copie chiffrée, réponse perdue et reprise pri
     await hotte.getByLabel("État").selectOption("usage");
     await hotte.getByLabel("Observation").fill("Filtre à remplacer");
     const fichier = hotte.getByLabel("Ajouter une photo");
+    // Même sur un téléphone en anglais, seul le libellé français est
+    // dessiné. Le champ reste accessible au clavier et par le libellé.
+    await fichier.focus();
+    expect(await fichier.evaluate(input => input === document.activeElement)).toBe(true);
+    expect(await fichier.evaluate(input => input.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
     await fichier.setInputFiles({ name: "erreur.png", mimeType: "image/png", buffer: Buffer.from("invalide") });
     await page.getByText(/Photo illisible/).waitFor();
     const image = await page.locator("h1").screenshot();
-    await fichier.setInputFiles({ name: "photo-privee.png", mimeType: "image/png", buffer: image });
+    const libelle = hotte.getByText("Ajouter une photo", { exact: true });
+    expect((await libelle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const [choix] = await Promise.all([page.waitForEvent("filechooser"), libelle.click()]);
+    await choix.setFiles({ name: "photo-privee.png", mimeType: "image/png", buffer: image });
     await hotte.getByRole("img").waitFor();
+    await hotte.getByText("Remplacer la photo", { exact: true }).waitFor();
     await bouton("Ajouter un compteur").click();
     await champ("Compteur et unité").fill("Eau (m³)");
     await champ("Index").fill("-8");

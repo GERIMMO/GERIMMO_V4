@@ -383,6 +383,7 @@ jobs:
         run: |
           node scripts/tests/ci-socle.mjs qualite \
             tests/protection-saisie-formulaires.test.ts tests/bouton-envoi-hydratation.test.ts \
+            tests/lot-d-visuel-formulaires.test.ts \
             tests/lecture-saisies-sans-number.test.ts tests/identite-lot.test.ts \
             tests/audit-baux-documents-2026-09-29.test.ts tests/socle-demandes.test.ts \
             tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts

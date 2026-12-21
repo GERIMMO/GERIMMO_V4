@@ -141,6 +141,7 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   const argumentsQualite = historique.run.replace(/\\\r?\n/g, ' ').trim().split(/\s+/)
   assert.deepEqual(argumentsQualite.slice(0, 3), ['node', 'scripts/tests/ci-socle.mjs', 'qualite'])
   assert.ok(argumentsQualite.slice(3).includes('tests/env-example.test.ts'))
+  assert.ok(argumentsQualite.slice(3).includes('tests/lot-d-visuel-formulaires.test.ts'))
   assert.match(commandes('compilation'), /npm run build\nnpm run typecheck/)
   assert.match(commandes('compilation'), /socle-navigation.spec.ts/)
   assert.match(commandes('domaines'), /e2e\/local\/preparer-ci.mjs/)

@@ -149,7 +149,7 @@ function Grille({ ouverture, enregistrerAction, copie }: Props & { copie: Copie 
             </picture>}
             <label className="relative mt-2 block cursor-pointer rounded-lg border p-3 text-center focus-within:ring-2">
               {ligne.photo ? "Remplacer la photo" : "Ajouter une photo"}
-              <input className="absolute inset-0 w-full cursor-pointer opacity-0" type="file" accept="image/jpeg,image/png"
+              <input className="sr-only" type="file" accept="image/jpeg,image/png"
                 onChange={e => {
                   const f = e.target.files?.[0];
                   e.target.value = "";

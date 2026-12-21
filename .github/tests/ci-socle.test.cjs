@@ -8,7 +8,11 @@ const { jobs } = yaml.load(readFileSync(resolve(__dirname, '../workflows/ci.yml'
 const { selection, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
 const controles = ['qualite', 'compilation', 'domaines']
 const recette = 'tests/domaines/01-location/recette-paiement.test.ts'
-const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette]
+const base = [
+  'tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette,
+  'tests/jour-de-paris-migrations-rejeu.test.ts',
+  'tests/jour-de-paris-suite-migrations-rejeu.test.ts',
+]
 const exemples = [
   'app/tests/domaines/01-location/loyers.test.ts',
   'app/tests/domaines/02-agences/portefeuille.test.ts',
@@ -53,6 +57,20 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
   }
   assert.throws(() => verifierResultats(base, rapport(['passed'])), /absent/)
   assert.deepEqual(verifierResultats([fichier], rapport(['passed', 'passed'])), { total: 2, details: '' })
+})
+
+test('les deux rejeux du jour de Paris sont obligatoires pour une migration du socle', () => {
+  const { tests } = selection(['app/supabase/migrations/20261221073850_socle_decisions_irl.sql'], exemples)
+  const testResults = tests.map(fichier => ({
+    name: resolve(__dirname, '../../app', fichier),
+    assertionResults: [{ title: 'recette SQL, simulation', status: 'passed' }],
+  }))
+  for (const prefixe of ['jour-de-paris-', 'jour-de-paris-suite-']) {
+    const nom = 'tests/' + prefixe + 'migrations-rejeu.test.ts'
+    assert.ok(tests.includes(nom))
+    const restants = testResults.filter(t => t.name !== resolve(__dirname, '../../app', nom))
+    assert.throws(() => verifierResultats(tests, { testResults: restants }), /Test absent/)
+  }
 })
 
 test('la preuve PostgreSQL et navigateur des loyers reste obligatoire même pour un autre domaine', () => {

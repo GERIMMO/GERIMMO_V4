@@ -127,6 +127,7 @@ jobs:
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221141352_socle_restitution_depot.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221142720_socle_cycles_occupation.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221150606_socle_contrat_intervention.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221152003_socle_signalements.sql
           npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts tests/domaines/01-location/signature.test.ts tests/domaines/01-location/activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '
@@ -229,7 +230,7 @@ jobs:
       - name: Vérifier les loyers du navigateur au journal PostgreSQL sur la copie jetable
         run: |
           export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
-          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts tests/domaines/01-location/suivi-plan.test.ts tests/domaines/01-location/decompte.test.ts tests/domaines/01-location/entree.test.ts tests/domaines/01-location/notification.test.ts tests/domaines/01-location/sortie.test.ts tests/domaines/01-location/restitution.test.ts tests/domaines/01-location/vacance.test.ts tests/domaines/01-location/recette-depart.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
+          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts tests/domaines/01-location/suivi-plan.test.ts tests/domaines/01-location/decompte.test.ts tests/domaines/01-location/entree.test.ts tests/domaines/01-location/notification.test.ts tests/domaines/01-location/sortie.test.ts tests/domaines/01-location/restitution.test.ts tests/domaines/01-location/vacance.test.ts tests/domaines/01-location/recette-depart.test.ts tests/domaines/07-incidents/signalement.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
           node -e '
             const rapport = require(process.argv[1]);
             const tests = rapport.testResults.flatMap(f => f.assertionResults);
@@ -243,6 +244,7 @@ jobs:
                 || !tests.some(t => t.title.startsWith("restitution SQL, R10,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("vacance SQL, R9,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("recette départ SQL, R9 et R10,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("incident SQL, double envoi,") && t.status === "passed")
                 || tests.some(t => t.status !== "passed")) throw Error("Recette des loyers incomplète");
           ' "$RUNNER_TEMP/recette-loyers.json"
       - name: Vérifier toute la suite sans base à J+60

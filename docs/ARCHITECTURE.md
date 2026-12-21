@@ -38,3 +38,9 @@ Le [test complet](../app/tests/domaines/01-location/recette-depart.test.ts) reli
 La signature de sortie émet `edl_sortie.signe`. La livraison à 01 ouvre un dossier de restitution par bail. En cas d’échec, les écritures partielles sont annulées et 00 peut [reprendre la livraison avec un ticket](EVENEMENTS.md). Seul un règlement effectif qui solde la restitution produit `depot.restitue`. Une pièce manquante ou une remise de clés non confirmée empêche l’émission du décompte.
 
 Le dernier départ et la remise des clés sont contrôlés séparément. `lot.vacant` est indépendant de la restitution. La clé du fait est l’identifiant du cycle d’occupation du lot. La révision et le bail suivant sont conservés par 00 pour la future projection de 03. Le banc appelle ces services sur des données fictives. Les écrans historiques ne sont pas basculés.
+
+### Signalement en gestion directe
+
+Les [formulaires de 07](../app/src/domaines/07-incidents/formulaires.tsx) sont exercés sur le banc isolé de 00. Le [service serveur](../app/src/socle/signalements.ts) relit la session, vérifie le logement, le rôle et la pièce, puis conserve dans `socle.signalements` une seule déclaration par organisation, auteur et clé. Le dépôt privé vérifié est simulé. Seule sa référence est conservée. L’urgence marque une alerte prête, sans envoi externe.
+
+Un dossier de lot sans bail certain reste visible du seul bailleur habilité. Une qualification exige une justification et ne choisit aucun artisan. Le bail et la qualification circulent par les [événements](EVENEMENTS.md) dans la même transaction que le dossier. Le serveur historique et ses écrans conservent leur fonctionnement actuel.

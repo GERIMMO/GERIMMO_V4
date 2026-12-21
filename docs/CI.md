@@ -51,7 +51,7 @@ Pendant cette mesure, la [n° 470](https://github.com/GERIMMO/GERIMMO_V4/actions
 
 Trois machines travaillent simultanément. Pour mesurer la durée obtenue, compter du début du premier travail à la fin de `Lint, types, tests, build`. Additionner les minutes des machines donnerait le temps de calcul consommé. La description de la demande d’optimisation donne le résultat observé et le lien GitHub.
 
-- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et les tests des workflows CI et Claude. Des tests historiques vérifient les formulaires, la lecture des nombres, les lots et les baux. Le registre et le manifeste sont aussi vérifiés.
+- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et les tests des workflows CI et Claude. Des tests historiques vérifient les formulaires, la lecture des nombres, les lots et les baux. Le registre et le manifeste sont aussi vérifiés. Le [contrôle des variables](../app/tests/env-example.test.ts) vérifie que chaque nom lu par le code ou les scripts figure dans `app/.env.example`, y compris quand GitHub fournit la valeur.
 - **Compilation** construit l’application, vérifie les types générés et exécute le parcours mobile du socle sur cette construction.
 - **Domaines** prépare les bases PostgreSQL jetables à partir des migrations. Elle vérifie les événements, les droits et l’isolation, les retours arrière, les API et les tests des domaines concernés. Les tests SQL et les contrôles de sécurité du socle restent obligatoires, y compris pour les demandes documentaires.
 
@@ -61,13 +61,19 @@ La recette de paiement de 00 est obligatoire sur chaque demande. Elle exerce le 
 
 La revue lancée sur commentaire reçoit les noms et conclusions des étapes de `Lint, types, tests, build`. La première étape identifie la révision proposée, la cible et l’exécution GitHub. Les trois suivantes indiquent le résultat de chaque travail rapide et vérifient ses [sorties GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/pass-job-outputs). Les nombres viennent des rapports TAP, Vitest et Playwright du passage. Une valeur manquante ou nulle bloque la fusion. Les rapports Playwright vides, ignorés, instables ou en échec sont refusés. Aucune publication sur la branche par défaut n’est nécessaire pour transmettre ces informations.
 
-Lorsque le workflow de vérification mis à jour sera actif, il joindra aussi les liens et la conclusion de chaque étape de chaque travail, sans leurs journaux.
+L’étape « Vitest · réussites par fichier modifié » précise le nombre d’assertions réussies de chaque fichier Vitest de domaine ajouté ou modifié. La recette de paiement de 00 sert de témoin sur chaque demande. Les fichiers inchangés restent inclus dans le total de la sélection. Par exemple, `tests/domaines/01-location/parc.test.ts=22` indique que les 22 assertions du fichier ont réussi. Les noms des deux suites de tests de workflows et leurs comptes figurent dans l’étape Qualité.
+
+La preuve est calculée sur le rapport JSON de cette exécution. Le script refuse les fichiers sans résultats, les assertions ignorées ou en échec et les noms incompatibles avec la sortie GitHub. Les titres des assertions, journaux et chemins de machine ne sont pas transmis. Le contrôle final exige une preuve valide, même en cas d’absence de test de domaine modifié. Lorsque le workflow de vérification mis à jour sera actif, il joindra aussi les liens et la conclusion de chaque étape de chaque travail, sans leurs journaux.
 
 La [sélection](../app/scripts/tests/ci-socle.mjs) compare la base déclarée par GitHub à la fusion d’essai, sans limiter le nombre de fichiers. Un déplacement compte à la fois pour l’ancien et le nouveau domaine. Un changement extérieur aux dossiers de domaine lance les essais de tous les domaines. Les dossiers de documentation et de code sont rapprochés par numéro. Une base introuvable, du code de domaine sans tests ou une preuve Vitest incomplète font échouer le contrôle.
 
 Chaque machine conserve le cache des téléchargements npm associé au fichier de verrouillage et refait `npm ci`. La compilation peut restaurer les fichiers de travail de Turbopack et de TypeScript sous `.next/cache` en fonction du système, de l’architecture, de Node, des dépendances et de la configuration. Les résultats des tests et l’application livrable restent exclus. Une absence de cache entraîne une construction à froid. [Portée des caches de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) et [cache de construction Next.js](https://nextjs.org/docs/app/guides/ci-build-caching).
 
 ## Contrôle obligatoire et publication
+
+L’ouverture et le commentaire utilisent le même [workflow de vérification](../.github/workflows/verification-auto.yml). Claude reçoit le lien de l’exécution, son bilan et les noms et conclusions des étapes du contrôle final. Ces étapes indiquent la révision, la cible et le résultat de la suite complète. Vers `socle`, elles donnent aussi les résultats des trois travaux parallèles et les comptes de tests. Les journaux détaillés restent sur GitHub.
+
+La n° 457 a installé ce workflow indépendamment de la n° 456. Tant que les historiques sont séparés, un changement divergent de ce fichier ajouté de chaque côté met la n° 447 en conflit. Vérifier la possibilité de fusion et la réussite des tests sur sa révision courante avant toute publication par le propriétaire.
 
 Le [workflow CI](../.github/workflows/ci.yml) réserve le parcours rapide aux demandes visant `socle`. Les demandes vers `main`, les autres cibles, les poussées sur `main` et les exécutions manuelles conservent la suite complète.
 

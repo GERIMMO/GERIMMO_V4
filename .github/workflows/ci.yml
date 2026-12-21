@@ -367,14 +367,14 @@ jobs:
           verifier_contrat ci ci-socle
           verifier_contrat claude verification-auto
       - run: npm run lint
-      - name: Vérifier les formulaires, la lecture des saisies, les lots, les baux et le socle
+      - name: Vérifier les variables, les formulaires, la lecture des saisies, les lots, les baux et le socle
         id: historique
         run: |
           node scripts/tests/ci-socle.mjs qualite \
             tests/protection-saisie-formulaires.test.ts tests/bouton-envoi-hydratation.test.ts \
             tests/lecture-saisies-sans-number.test.ts tests/identite-lot.test.ts \
             tests/audit-baux-documents-2026-09-29.test.ts tests/socle-demandes.test.ts \
-            tests/relais-migrations-manifeste.test.ts
+            tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts
 
   compilation:
     name: Socle · build, types et navigation
@@ -439,6 +439,7 @@ jobs:
     outputs:
       tests: ${{ steps.selection.outputs.tests }}
       fichiers: ${{ steps.selection.outputs.fichiers }}
+      details: ${{ steps.selection.outputs.details }}
       parcours: ${{ steps.selection.outputs.parcours }}
     if: *vers-socle
     permissions: *lecture
@@ -498,7 +499,7 @@ jobs:
           fi
       # La revue sur commentaire reçoit les noms et conclusions des étapes
       # de ce seul travail. Ces preuves proviennent des rapports de ce passage.
-      - name: "Qualité=${{ needs.qualite.result }} · npm ci, audit, lint, publication · ${{ needs.qualite.outputs.ci }} tests CI, ${{ needs.qualite.outputs.claude }} tests Claude, ${{ needs.qualite.outputs.historique }} tests historiques et socle"
+      - name: "Qualité=${{ needs.qualite.result }} · npm ci, audit, lint, publication · ci-socle.test.cjs=${{ needs.qualite.outputs.ci }} · verification-auto.test.cjs=${{ needs.qualite.outputs.claude }} · ${{ needs.qualite.outputs.historique }} tests historiques et socle"
         if: *vers-socle
         env:
           CI_TESTS: ${{ needs.qualite.outputs.ci }}
@@ -520,3 +521,12 @@ jobs:
           PARCOURS: ${{ needs.domaines.outputs.parcours }}
         run: |
           [[ "$TESTS" =~ ^[1-9][0-9]*$ && "$FICHIERS" =~ ^[1-9][0-9]*$ && "$PARCOURS" =~ ^[1-9][0-9]*$ ]]
+      - name: "Vitest · réussites par fichier modifié et recette de 00 · ${{ needs.domaines.outputs.details }}"
+        if: *vers-socle
+        env:
+          DETAILS: ${{ needs.domaines.outputs.details }}
+        run: |
+          # Env uniquement. Ne jamais injecter les noms issus du dépôt dans le script.
+          preuve='tests/([a-zA-Z0-9_-]+/)+[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*\.test\.ts=[1-9][0-9]*'
+          motif="^$preuve(, $preuve)*$"
+          [[ "$DETAILS" =~ $motif && "$DETAILS" == *"tests/domaines/01-location/recette-paiement.test.ts="* ]]

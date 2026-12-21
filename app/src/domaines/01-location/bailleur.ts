@@ -38,8 +38,8 @@ function identite(partie: Partie) {
   return { nom: partie.nom.trim(), adresse: partie.adresse.trim() };
 }
 
-function examiner(contexte: ContexteBail | null, dossier: DossierBailleur) {
-  const { qualite, titulaires, representant, preuve, version } = dossier;
+function verifierAcces(contexte: ContexteBail | null, dossier: DossierBailleur) {
+  const { titulaires, representant, preuve } = dossier;
   const memeBail = (cible: Cible) => cible.organisationId === dossier.organisationId
     && cible.bailId === dossier.bailId;
   if (!contexte || !autoriseBail(contexte, dossier, "modifierBail")
@@ -47,20 +47,51 @@ function examiner(contexte: ContexteBail | null, dossier: DossierBailleur) {
     || (preuve && !memeBail(preuve))) {
     throw new Error("Accès refusé");
   }
+  return contexte.compteId;
+}
 
+function identiteComplete(partie: Partie | null): partie is Partie {
+  return !!partie?.personneId.trim() && !!partie.nom.trim() && !!partie.adresse.trim();
+}
+
+function titulairesValides(dossier: DossierBailleur, ids: Set<string>) {
+  const { qualite, titulaires, representant } = dossier;
+  if (!titulaires.every(identiteComplete) || ids.size !== titulaires.length) return false;
+  switch (qualite) {
+    case "Personne physique": return ids.size === 1 && !representant;
+    case "Indivision (personnes physiques)": return ids.size >= 2;
+    case "SCI":
+    case "SCI familiale": return ids.size === 1;
+    default: return false;
+  }
+}
+
+// La liste identifie le périmètre de la preuve. Elle ne prescrit ni
+// unanimité des indivisaires ni nombre de signatures à recueillir.
+function memePerimetre(preuve: Preuve, ids: Set<string>) {
+  return preuve.titulaires.length === ids.size && new Set(preuve.titulaires).size === ids.size
+    && preuve.titulaires.every(id => ids.has(id));
+}
+
+function preuveApplicable(dossier: DossierBailleur, compteId: string, signataire: Partie, ids: Set<string>) {
+  const { preuve, version, qualite } = dossier;
+  const nature = qualite === "Personne physique" ? "identite" : "representation";
+  if (!preuve?.preuveId.trim() || preuve.etat !== "verifiee") return false;
+  if (preuve.acte !== "signer_bail" || preuve.version !== version || preuve.nature !== nature) return false;
+  if (preuve.compteId !== compteId || preuve.signataireId !== signataire.personneId) return false;
+  return memePerimetre(preuve, ids);
+}
+
+function examiner(contexte: ContexteBail | null, dossier: DossierBailleur) {
+  const compteId = verifierAcces(contexte, dossier);
+  const { qualite, titulaires, representant, preuve, version } = dossier;
   const propre = qualite === "Personne physique";
-  const indivision = qualite === "Indivision (personnes physiques)";
-  const societe = qualite === "SCI" || qualite === "SCI familiale";
   const signataire = propre ? titulaires[0] : representant;
   const ids = new Set(titulaires.map(t => t.personneId));
-  const incomplet = titulaires.some(t => !t.personneId.trim() || !t.nom.trim() || !t.adresse.trim());
-  if ((!propre && !societe && !indivision) || !version.trim()
-    || (indivision ? ids.size < 2 : ids.size !== 1)
-    || ids.size !== titulaires.length || incomplet || (propre && representant)) {
+  if (!version.trim() || !titulairesValides(dossier, ids)) {
     return { blocage: "Complétez la liste des bailleurs, leur identité et leur adresse pour cette version du bail." };
   }
-  if (!signataire?.personneId.trim() || !signataire.nom.trim() || !signataire.adresse.trim()
-    || (societe && ids.has(signataire.personneId))) {
+  if (!identiteComplete(signataire) || (estBailleurSociete(qualite) && ids.has(signataire.personneId))) {
     return { blocage: "Renseignez l’identité et l’adresse du représentant." };
   }
   const membre = titulaires.find(t => t.personneId === signataire.personneId);
@@ -68,14 +99,7 @@ function examiner(contexte: ContexteBail | null, dossier: DossierBailleur) {
     return { blocage: "Vérifiez l’identité du signataire dans la liste des bailleurs." };
   }
 
-  // La liste identifie le périmètre de la preuve. Elle ne prescrit ni
-  // unanimité des indivisaires ni nombre de signatures à recueillir.
-  if (!preuve || !preuve.preuveId.trim() || preuve.etat !== "verifiee"
-    || preuve.acte !== "signer_bail" || preuve.version !== version
-    || preuve.nature !== (propre ? "identite" : "representation")
-    || preuve.compteId !== contexte.compteId || preuve.signataireId !== signataire.personneId
-    || preuve.titulaires.length !== ids.size || new Set(preuve.titulaires).size !== ids.size
-    || preuve.titulaires.some(id => !ids.has(id))) {
+  if (!preuve || !preuveApplicable(dossier, compteId, signataire, ids)) {
     return { blocage: propre
       ? "Faites vérifier votre identité de bailleur pour cette version du bail."
       : "Faites vérifier le pouvoir de signer ce bail pour les titulaires indiqués." };

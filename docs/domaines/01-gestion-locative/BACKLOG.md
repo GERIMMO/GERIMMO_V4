@@ -28,7 +28,7 @@
 ## Bien, lot et engagement
 
 - [x] 13-parc · Relier bien et lots. Quand deux lots sont ajoutés, partager l'adresse du bien et conserver deux états indépendants. Refuser un bien étranger.
-- [ ] 14-bailleur · Présenter les parties. Quand le titulaire est une indivision ou SCI, afficher les représentés et empêcher une signature sans pouvoir établi.
+- [x] 14-bailleur · Présenter les parties. Quand le titulaire est une indivision ou SCI, afficher les représentés et empêcher une signature sans pouvoir établi.
 - [ ] 15-regime · Contrôler dates et dépôt. Quand le nu est porté par une SCI non familiale, refuser trois ans en régime ordinaire. Vérifier aussi SCI familiale, nom propre, étudiant et plafonds.
 - [x] 16-colocation · Distinguer contrat commun et individuel. Quand une chambre est louée séparément, vérifier surface, volume et cumul des loyers. Ne pas traiter un couple seul marié comme colocation.
 - [x] 17-pieces **00** · Contrôler pièces et éligibilité. Quand un diagnostic requis manque, une restriction énergétique s'applique ou le plafond local est dépassé sans fondement, expliquer le blocage.

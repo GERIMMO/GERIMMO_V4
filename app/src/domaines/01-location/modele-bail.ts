@@ -28,11 +28,12 @@ export type DossierModele = Cible & {
   annexes: { notice: boolean; dossierTechnique: boolean; extraitCopropriete: boolean };
 };
 
-export type ApercuBail = {
+type ProjetBail = {
   titre: string;
   html: string;
   aCompleter: string[];
-} | { erreur: string };
+};
+export type ApercuBail = ProjetBail | { erreur: string };
 
 function verifierPerimetre(contexte: ContexteBail | null, dossier: DossierModele) {
   if (!autoriseBail(contexte, dossier, "modifierBail")) throw new Error("Accès refusé");
@@ -58,17 +59,21 @@ function verifierPerimetre(contexte: ContexteBail | null, dossier: DossierModele
 // https://www.legifrance.gouv.fr/codes/section_lc/JORFTEXT000030649868/JORFSCTA000030649889/2026-10-01
 // https://www.service-public.gouv.fr/particuliers/vosdroits/F920
 export function preparerModele(
-  contexte: ContexteBail | null, dossier: DossierModele, type: "nu" | "meuble",
+  contexte: ContexteBail | null, dossier: DossierModele, type: "nu" | "meuble" | "colocation",
 ): { document: DossierModele["document"]; classe: string | null; manquants: Set<string> } | { erreur: string } {
   verifierPerimetre(contexte, dossier);
   const { document, dpe, annexes } = dossier;
   const { organisation, bail, lot, bien, bailleurs, locataires } = document;
   if (bail.etat !== "brouillon") return { erreur: "Seul un brouillon peut être prévisualisé ici." };
-  const meuble = type === "meuble";
+  const colocation = type === "colocation";
+  const meuble = colocation ? lot.meuble : type === "meuble";
+  const formeIncompatible = colocation
+    ? bail.locataires_epoux_pacses
+    : bail.chambre_id || document.chambre || (locataires.length > 1 && !bail.locataires_epoux_pacses);
   if (organisation.type !== "proprietaire_direct" || dossier.cadre !== "prive_principal"
-    || bail.type !== type || lot.meuble !== meuble || typeof bail.meuble_etudiant !== "boolean"
-    || (!meuble && bail.meuble_etudiant) || bail.chambre_id || document.chambre
-    || (locataires.length > 1 && !bail.locataires_epoux_pacses)) {
+    || bail.type !== type || typeof meuble !== "boolean" || lot.meuble !== meuble
+    || typeof bail.meuble_etudiant !== "boolean" || (!meuble && bail.meuble_etudiant) || formeIncompatible) {
+    if (colocation) return { erreur: "Vérifiez le régime de colocation privée en résidence principale." };
     const contrat = meuble ? "meublé" : "nu ordinaire";
     return { erreur: "Ce modèle est réservé au bail " + contrat + " d’une résidence principale du parc privé." };
   }
@@ -129,7 +134,7 @@ export function preparerModele(
 
 export function terminerApercu(
   titre: string, manquants: Set<string>, rendu: { html: string; manquants: string[] },
-): ApercuBail {
+): ProjetBail {
   // Les repères courts du document imprimé sont déjà nommés précisément
   // dans la liste ci-dessus, notamment les deux montants mensuels.
   for (const nom of rendu.manquants) {

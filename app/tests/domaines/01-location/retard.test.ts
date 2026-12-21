@@ -52,6 +52,18 @@ test("l’arrêté provisoire doit être justifié, en collectif, sans accord po
   });
 });
 
+test("un dépôt nul ne produit aucun retard, une ligne de retenue à zéro est refusée", () => {
+  const sansDepot = { ...dossier, depotRecuCentimes: 0 };
+  expect(suivre({ dossier: sansDepot })).toMatchObject({
+    premier: { duCentimes: 0, periodesRetard: 0 }, majorationCentimes: 0,
+  });
+  const ligne = {
+    ...cible, nature: "loyer" as const, ligneId: "vide", libelle: "À vérifier", coutCentimes: 0,
+    justificatif: null, validation: null,
+  };
+  expect(() => suivre({ dossier: { ...dossier, lignes: [ligne] } })).toThrow("Coût à vérifier");
+});
+
 test("le plafond ne permet pas de conserver davantage que le solde disponible", () => {
   const ligne = {
     ...cible, nature: "loyer" as const, ligneId: "impaye", libelle: "Loyer", coutCentimes: 70000,

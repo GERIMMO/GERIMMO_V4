@@ -51,7 +51,7 @@ Pendant cette mesure, la [n° 470](https://github.com/GERIMMO/GERIMMO_V4/actions
 
 Trois machines travaillent simultanément. Pour mesurer la durée obtenue, compter du début du premier travail à la fin de `Lint, types, tests, build`. Additionner les minutes des machines donnerait le temps de calcul consommé. La description de la demande d’optimisation donne le résultat observé et le lien GitHub.
 
-- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et les tests des workflows CI et Claude. Des tests historiques vérifient les formulaires, la lecture des nombres, les lots et les baux. Le registre et le manifeste sont aussi vérifiés.
+- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et les tests des workflows CI et Claude. Des tests historiques vérifient les formulaires, la lecture des nombres, les lots et les baux. Le registre et le manifeste sont aussi vérifiés. Le [contrôle des variables](../app/tests/env-example.test.ts) vérifie que chaque nom lu par le code ou les scripts figure dans `app/.env.example`, y compris quand GitHub fournit la valeur.
 - **Compilation** construit l’application, vérifie les types générés et exécute le parcours mobile du socle sur cette construction.
 - **Domaines** prépare les bases PostgreSQL jetables à partir des migrations. Elle vérifie les événements, les droits et l’isolation, les retours arrière, les API et les tests des domaines concernés. Les tests SQL et les contrôles de sécurité du socle restent obligatoires, y compris pour les demandes documentaires.
 

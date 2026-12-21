@@ -88,6 +88,17 @@ test.each([
   verifierBlocage({ ...indivision, preuve: { ...indivision.preuve!, ...modification } });
 });
 
+test("un identifiant vide bloque même quand la preuve reproduit la même valeur", () => {
+  verifierBlocage({
+    ...sci, titulaires: [{ ...societe, personneId: " " }],
+    preuve: { ...sci.preuve!, titulaires: [" "] },
+  });
+  verifierBlocage({
+    ...sci, representant: { ...alice, personneId: " " },
+    preuve: { ...sci.preuve!, signataireId: " " },
+  });
+});
+
 test("dossiers incomplets et identités incohérentes", () => {
   verifierBlocage({ ...sci, version: " ", preuve: { ...sci.preuve!, version: " " } });
   verifierBlocage({ ...sci, representant: { ...alice, nom: " " } });

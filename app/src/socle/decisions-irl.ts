@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { proposerRevision, type DossierIrl } from "@/domaines/01-location/irl";
+import { premierTermeSuivant } from "@/domaines/01-location/calendrier";
 import { loyerApplicable, type ChoixRevision, type PropositionIrl, type VueRevision } from "@/domaines/01-location/validation-irl";
 import { zoneIrlDuCodePostal } from "@/lib/outils/irl-logement";
 import { anneeTrimestreIrl } from "@/lib/indice-revision";
@@ -147,9 +148,11 @@ export async function relireMontantIrl(pool: Pool, cible: Cible, jour: string) {
       from socle.decisions_irl where organization_id=$1 and bail_id=$2 and echeance=$3 and compte_id=$4`,
     [...parametres(cible),compte]);
     if (!d) return null;
-    // La simulation est bornée à cette échéance. Elle ne prétend pas
-    // connaître la date d'effet d'une révision ultérieure.
-    if (jour > d.proposition.dateLimite || jour < d.proposition.echeance) return null;
+    // Une demande en fin de délai peut donner un premier terme le mois
+    // suivant. Inclure ce mois entier sans extrapoler les révisions futures.
+    const premier = d.demande_le && premierTermeSuivant(d.demande_le);
+    if (jour < d.proposition.echeance || (jour > d.proposition.dateLimite
+      && (!premier || jour.slice(0,7) > premier.slice(0,7)))) return null;
     return loyerApplicable({
       ...d.proposition, empreinte:d.empreinte, choix:d.choix, decideLe:d.decide_le, demandeLe:d.demande_le,
     },jour);

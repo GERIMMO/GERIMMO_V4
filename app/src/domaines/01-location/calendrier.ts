@@ -7,3 +7,11 @@ export function dateCivile(iso: string): Date {
   }
   return date;
 }
+
+// Q43 et Q133. Fixer le jour à 1 en même temps que le mois pour qu'une
+// demande du 31 janvier donne le 1er février, même en année bissextile.
+export function premierTermeSuivant(demandeLe: string) {
+  const date = dateCivile(demandeLe);
+  date.setUTCMonth(date.getUTCMonth() + 1, 1);
+  return date.toISOString().slice(0, 10);
+}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { eur } from "@/lib/ged";
+import { premierTermeSuivant } from "./calendrier";
 import type { Indice } from "./irl";
 import type { ChoixRevision, VueRevision } from "./validation-irl";
 
@@ -66,13 +67,15 @@ function Calcul({ initial, deciderAction }: {
       <a className="underline" href={vue.source} target="_blank" rel="noopener noreferrer">
         Consulter la série Insee {vue.nouveau.serie}
       </a>
-      {vue.demandeLe ? <p role="status">Demande transmise le {date(vue.demandeLe)}. Nouveau loyer mensuel
-        à compter de cette date · {euros(vue.propositionCentimes)}</p>
+      {vue.demandeLe ? <p role="status">Demande transmise le {date(vue.demandeLe)}.
+        Le loyer reste à {euros(vue.loyerHcCentimes)} pour tout ce mois.
+        Il passe à {euros(vue.propositionCentimes)} le {date(premierTermeSuivant(vue.demandeLe))}, sans prorata.</p>
         : vue.choix === "ecarter" ? <p role="status">Proposition écartée. Loyer maintenu à {euros(vue.loyerHcCentimes)}.</p>
         : vue.choix === "valider" ? <p role="status">Révision validée. En attente de la preuve de transmission.
           Loyer inchangé à {euros(vue.loyerHcCentimes)}.</p>
         : <>
-          <p>La validation ne transmet aucune demande au locataire.</p>
+          <p>La validation ne transmet aucune demande au locataire.
+            Le nouveau loyer s’appliquera le premier jour du mois suivant la demande, sans prorata.</p>
           <div className="flex flex-wrap gap-3">
             <Button disabled={attente} onClick={() => choisir("valider")}>Valider la révision</Button>
             <Button variant="outline" disabled={attente} onClick={() => choisir("ecarter")}>Écarter</Button>

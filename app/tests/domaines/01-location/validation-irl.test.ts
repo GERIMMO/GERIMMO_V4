@@ -65,8 +65,11 @@ test.skipIf(!url)("révision SQL, R7, validation et transmission sont deux faits
   b.pieces.clear();
   expect(await b.transmettre(preuve)).toEqual(accord);
   expect(accord).toMatchObject({ decideLe:b.jour, demandeLe:b.jour });
-  expect(loyerApplicable(accord,b.jour)).toBe(82400);
-  expect(await relireMontantIrl(pool,b.cible,b.jour)).toBe(82400);
+  expect(loyerApplicable(accord,b.jour)).toBe(80000);
+  expect(await relireMontantIrl(pool,b.cible,b.jour)).toBe(80000);
+  const suivant = new Date(b.jour.slice(0,7) + "-01T00:00:00Z");
+  suivant.setUTCMonth(suivant.getUTCMonth()+1);
+  expect(await relireMontantIrl(pool,b.cible,suivant.toISOString().slice(0,10))).toBe(82400);
   expect(await relireMontantIrl(pool,b.cible,"2023-12-20")).toBeNull();
   await expect(b.transmettre(await b.preuve(empreinte))).rejects.toThrow("déjà transmise");
   const { rows } = await pool.query(`select choix,clause,proposition->'nouveau' as indice,preuve_id from socle.decisions_irl
@@ -93,7 +96,7 @@ test.skipIf(!url)("révision SQL, R7 bis, sans clause ou après refus le loyer e
   expect((await pool.query("select 1 from socle.decisions_irl where bail_id=$1",[autre.cible.bailId])).rowCount).toBe(0);
 }));
 
-test.skipIf(!url)("révision SQL, la demande du 16 ne change aucun jour antérieur", () => avecBase(async pool => {
+test.skipIf(!url)("révision SQL, Q133, la demande du 16 ne change pas le mois en cours", () => avecBase(async pool => {
   const b = await situation(pool);
   const accord = await b.decider(signature(await b.lire()),"valider");
   if (accord.etat !== "proposition") throw new Error();
@@ -102,9 +105,46 @@ test.skipIf(!url)("révision SQL, la demande du 16 ne change aucun jour antérie
   const vue = { ...accord, decideLe:annee+"-04-12", demandeLe:annee+"-04-16" };
   expect(loyerApplicable(vue,annee+"-03-31")).toBe(80000);
   expect(loyerApplicable(vue,annee+"-04-15")).toBe(80000);
-  expect(loyerApplicable(vue,annee+"-04-16")).toBe(82400);
+  expect(loyerApplicable(vue,annee+"-04-16")).toBe(80000);
+  expect(loyerApplicable(vue,annee+"-04-30")).toBe(80000);
   expect(loyerApplicable(vue,annee+"-05-01")).toBe(82400);
   expect(() => loyerApplicable({ ...vue,demandeLe:annee+"-04-11" },b.jour)).toThrow("Dates");
+}));
+
+test.skipIf(!url)("révision SQL, Q133, seul le mois qui suit la transmission compte, même à la date limite", () => avecBase(async pool => {
+  const b = await situation(pool);
+  const accord = await b.decider(signature(await b.lire()),"valider");
+  if (accord.etat !== "proposition") throw new Error();
+  const calendrier = { ...accord, echeance:"2024-01-01", dateLimite:"2024-12-31", decideLe:"2024-01-01" };
+  for (const [demandeLe,fin,debut] of [
+    ["2024-02-01","2024-02-29","2024-03-01"],
+    ["2024-02-29","2024-02-29","2024-03-01"],
+    ["2024-08-31","2024-08-31","2024-09-01"],
+    ["2024-12-31","2024-12-31","2025-01-01"],
+  ]) {
+    const vue = { ...calendrier, demandeLe };
+    expect(loyerApplicable(vue,demandeLe)).toBe(80000);
+    expect(loyerApplicable(vue,fin)).toBe(80000);
+    expect(loyerApplicable(vue,debut)).toBe(82400);
+    expect(loyerApplicable(calendrier,debut)).toBe(80000);
+  }
+  expect(() => loyerApplicable({ ...calendrier, demandeLe:"2025-01-01" },"2025-02-01")).toThrow("Dates");
+}));
+
+test.skipIf(!url)("révision SQL, une preuve du dernier jour autorisé couvre encore le premier mois complet", () => avecBase(async pool => {
+  const b = await situation(pool);
+  const vue = await b.lire();
+  const cible = { ...b.cible, echeance:"2025-12-17" };
+  // Décision passée fictive pour tester la relecture indépendamment du jour du serveur.
+  await pool.query(`insert into socle.decisions_irl
+    (organization_id,bail_id,echeance,compte_id,choix,decide_le,empreinte,proposition,clause,preuve_id,demande_le,recue_le)
+    values ($1,$2,$3,$4,'valider','2026-12-12',$5,$6,$7,$8,'2026-12-16','2026-12-16T12:00Z')`,
+  [cible.organisationId,cible.bailId,cible.echeance,b.compte,signature(vue),
+    { ...vue, echeance:cible.echeance, dateLimite:"2026-12-16" }, b.dossier.clause,randomUUID()]);
+  expect(await relireMontantIrl(pool,cible,"2026-12-31")).toBe(80000);
+  expect(await relireMontantIrl(pool,cible,"2027-01-01")).toBe(82400);
+  expect(await relireMontantIrl(pool,cible,"2027-01-31")).toBe(82400);
+  expect(await relireMontantIrl(pool,cible,"2027-02-01")).toBeNull();
 }));
 
 test.skipIf(!url)("révision SQL, décision périmée, panne et preuves incomplètes ou étrangères", () => avecBase(async pool => {
@@ -171,6 +211,7 @@ test.skipIf(!url)("révision SQL, les deux choix sur téléphone et l'attente de
       });
       await afficher(page);
       await page.getByText(/800.*103,00.*100,00.*824/).waitFor();
+      await page.getByText(/mois suivant la demande.*sans prorata/i).waitFor();
       expect(await page.getByRole("link").getAttribute("href")).toBe("https://www.insee.fr/fr/statistiques/serie/001515333");
       const choix = page.getByRole("button",{ name:valider ? "Valider la révision" : "Écarter" });
       await choix.click();
@@ -178,6 +219,22 @@ test.skipIf(!url)("révision SQL, les deux choix sur téléphone et l'attente de
       await choix.click();
       await page.getByText(valider ? /En attente de la preuve/ : /Proposition écartée/).waitFor();
       expect(await page.getByRole("button").count()).toBe(0);
+      if (valider) {
+        await b.transmettre(await b.preuve(signature(await b.lire())));
+        await afficher(page);
+        const debut = new Date(b.jour.slice(0,7)+"-01T00:00:00Z");
+        debut.setUTCMonth(debut.getUTCMonth()+1);
+        const premier = debut.toISOString().slice(0,10).split("-").reverse().join("/");
+        await page.getByRole("status").filter({ hasText:"Demande transmise" }).waitFor();
+        const message = await page.getByRole("status").innerText();
+        expect(message).toContain(b.jour.split("-").reverse().join("/"));
+        expect(message).toContain(premier);
+        expect(message.replace(/\s+/g," ")).toMatch(/800.*824.*sans prorata/);
+        for (const width of [1366,768,390]) {
+          await page.setViewportSize({ width, height:844 });
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        }
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.close();
     }

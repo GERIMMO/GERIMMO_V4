@@ -275,8 +275,77 @@ test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission
   }
 })
 
+test('la revue intégrale exige le résultat de chaque étape sans autoriser de résultat manquant', () => {
+  const etapes = jobs.integrale.steps
+  const controles = jobs.verifier.steps.filter(s => s.if === jobs.integrale.if)
+  assert.deepEqual(jobs.verifier.permissions, {})
+  assert.equal(controles.length, 4)
+  const sources = []
+  for (const controle of controles) {
+    assert.equal(controle['continue-on-error'], undefined)
+    assert.ok(controle.name.includes(controle.env.PREUVE))
+    assert.ok(!controle.run.includes('${{'))
+    const cle = controle.env.PREUVE.match(/^\$\{\{ needs\.integrale\.outputs\.(\w+) \}\}$/)[1]
+    const modele = jobs.integrale.outputs[cle]
+    const preuve = modele.replace(/\$\{\{ steps\.(\w+)\.outcome \}\}/g, (_, id) => {
+      sources.push(id)
+      return 'success'
+    })
+    // La comparaison doit aussi rejeter une donnée manquante, même si
+    // le résultat global de la suite est au vert.
+    const verdict = PREUVE => {
+      const r = spawnSync('bash', ['-ec', controle.run], { env: { ...process.env, PREUVE } })
+      if (r.error) throw r.error
+      return r.status
+    }
+    assert.equal(verdict(preuve), 0)
+    assert.notEqual(verdict(''), 0)
+    for (const etat of ['', 'skipped', 'cancelled', 'failure']) {
+      assert.notEqual(verdict(preuve.replace('=success', '=' + etat)), 0)
+    }
+  }
+  assert.ok(etapes.every(s => s.id && !s['continue-on-error']))
+  assert.equal(new Set(sources).size, etapes.length)
+  assert.deepEqual(sources.sort(), etapes.map(s => s.id).sort())
+  for (const commande of ['lint', 'build', 'typecheck']) {
+    assert.equal(etapes.find(s => s.id === (commande === 'typecheck' ? 'types' : commande)).run, 'npm run ' + commande)
+  }
+  for (const [id, appel] of Object.entries({
+    migrations: 'e2e/local/preparer-ci.mjs', evenements: 'socle-evenements.test',
+    domaines: '09-rendez-vous/recette.test.ts', mobile: 'npm run test:e2e', vitest: 'npm test -- --maxWorkers=1',
+  })) assert.ok(etapes.find(s => s.id === id).run.includes(appel), id)
+})
+
+test('le relevé du 21 décembre relie les tâches de phase 1 aux bons fichiers, sauf le report Q134', () => {
+  const lire = fichier => readFileSync(resolve(__dirname, '../../docs', fichier), 'utf8')
+  const lignes = lire('PREUVES_PHASE_1.md').split(/\r?\n/).filter(l => /^\| \d\d-\d\d \|/.test(l))
+  const reperes = []
+  for (const domaine of ['01-gestion-locative', '07-incidents', '08-artisans', '09-rendez-vous']) {
+    const liste = lire('domaines/' + domaine + '/BACKLOG.md').split('## Préparation de la phase 3')[0]
+    for (const [, numero, nom] of liste.matchAll(/^- \[[ x]\] (\d\d)-([a-z-]+) /gm)) {
+      const repere = domaine.slice(0, 2) + '-' + numero
+      reperes.push(repere)
+      const ligne = lignes.find(l => l.startsWith('| ' + repere + ' |'))
+      assert.ok(ligne, repere)
+      if (repere === '01-28') {
+        assert.match(ligne, /Q134.*pull\/493.*en attente/)
+        continue
+      }
+      const fichier = repere === '01-08' ? 'encaissement' : nom
+      assert.ok(ligne.includes('/' + fichier + '.test.ts)'), repere)
+      assert.match(ligne, /actions\/runs\/\d+\).*pull\/\d+\)/)
+      for (const [, lien] of ligne.matchAll(/\]\((\.\.\/app\/tests\/[^)]+)\)/g)) {
+        assert.ok(lien.startsWith('../app/tests/domaines/' + domaine.slice(0, 2) + '-'))
+        assert.ok(lire(lien).length > 0)
+      }
+    }
+  }
+  assert.equal(reperes.length, 53)
+  assert.deepEqual(lignes.map(l => l.slice(2, 7)), reperes)
+})
+
 test('les preuves reçues sur commentaire lient la révision aux trois travaux et bloquent si un compte manque', () => {
-  const [revision, ...preuves] = jobs.verifier.steps
+  const [revision, ...preuves] = jobs.verifier.steps.filter(s => s.if !== jobs.integrale.if)
   for (const source of ['github.event.pull_request.head.sha', 'github.base_ref', 'github.run_id']) {
     assert.ok(revision.name.includes(source))
   }

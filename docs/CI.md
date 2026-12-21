@@ -88,3 +88,9 @@ Le contrôle final `Lint, types, tests, build` s’exécute [même après l’é
 ## Restauration du planning · 21 décembre 2026
 
 Le travail Domaines inclut `tests/exercice-restauration.test.ts` dans les tests communs à toutes les demandes vers `socle`. Le nombre de tests de ce fichier est compris dans le total Vitest et affiché séparément. L’absence de l’exercice réel ou son omission bloque la fusion. L’exercice restaure la copie jetable et compare aussi la contrainte d’exclusion des créneaux. Le programme prépare `btree_gist` sur la cible avant l’import car l’export limité aux schémas de l’application ne fournit pas cette extension. La suite intégrale exécute déjà cet exercice.
+
+## Preuves de la suite complète · 21 décembre 2026
+
+La revue sur commentaire reçoit dans `tests.txt` les intitulés et résultats du contrôle obligatoire. Pour une cible intégrale, chaque étape déclarée de la suite expose son [résultat GitHub avant toute tolérance d’erreur](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#steps-context). Le contrôle les compare aux succès attendus en quatre groupes. Un échec, un résultat vide ou une étape ignorée bloque le contrôle. Seuls les libellés fixés dans le workflow et les résultats GitHub sont transmis. Les commandes de la suite, les services et les permissions restent inchangés.
+
+Vers `socle`, les quatre groupes de la suite intégrale sont ignorés et les preuves du parcours rapide restent obligatoires. Pour les autres cibles, c’est l’inverse. Les [preuves de phase 1](PREUVES_PHASE_1.md) relient chaque tâche à un test et à son contrôle d’origine.

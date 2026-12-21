@@ -627,3 +627,4 @@
 20261221142720_socle_cycles_occupation.sql
 20261221150606_socle_contrat_intervention.sql
 20261221152003_socle_signalements.sql
+20261221154903_socle_suivi_incidents.sql

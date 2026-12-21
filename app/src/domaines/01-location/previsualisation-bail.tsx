@@ -1,4 +1,20 @@
-import type { ApercuBail } from "./modele-nu";
+import type { ApercuBail } from "./modele-bail";
+
+// Les marges du modèle imprimé laissent trop peu de place aux cinq
+// colonnes de l'inventaire sur téléphone. Adapter seulement la consultation.
+const styleApercu = `<style>
+  @media screen {
+    body { overflow-wrap: anywhere; }
+    td.d { white-space: normal; }
+  }
+  @media screen and (max-width: 640px) {
+    body { padding: 1rem 0.75rem; }
+    th { letter-spacing: normal; }
+    th, td { padding-right: 0.25rem; }
+    th.d + th, td.d + td { padding-left: 0.25rem; }
+    .signatures { flex-wrap: wrap; }
+  }
+</style>`;
 
 export function PrevisualisationBail({ apercu }: { apercu: ApercuBail | null }) {
   if (!apercu) return <p role="status">Sélectionnez un brouillon à prévisualiser.</p>;
@@ -28,7 +44,7 @@ export function PrevisualisationBail({ apercu }: { apercu: ApercuBail | null }) 
         </summary>
         {/* Document autonome. Aucun script, envoi ni accès à la fenêtre parente. */}
         <iframe title={"Projet de contrat · " + titre} sandbox="" referrerPolicy="no-referrer"
-          className="h-[70dvh] w-full border-t bg-white" srcDoc={html} />
+          className="h-[70dvh] w-full border-t bg-white" srcDoc={html.replace("</head>", styleApercu + "</head>")} />
       </details>
     </section>
   );

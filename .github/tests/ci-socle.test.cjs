@@ -5,9 +5,10 @@ const { resolve } = require('node:path')
 const { spawnSync } = require('node:child_process')
 const yaml = require('../../app/node_modules/js-yaml')
 const { jobs } = yaml.load(readFileSync(resolve(__dirname, '../workflows/ci.yml'), 'utf8'))
-const { selection, verifierResultats, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
+const { selection, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
 const controles = ['qualite', 'compilation', 'domaines']
-const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts']
+const recette = 'tests/domaines/01-location/recette-paiement.test.ts'
+const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette]
 const exemples = [
   'app/tests/domaines/01-location/loyers.test.ts',
   'app/tests/domaines/02-agences/portefeuille.test.ts',
@@ -51,7 +52,28 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
     assert.throws(() => verifierResultats([fichier], rapport(statuts)), /absent/)
   }
   assert.throws(() => verifierResultats(base, rapport(['passed'])), /absent/)
-  verifierResultats([fichier], rapport(['passed']))
+  assert.equal(verifierResultats([fichier], rapport(['passed', 'passed'])), 2)
+})
+
+test('la preuve PostgreSQL et navigateur des loyers reste obligatoire même pour un autre domaine', () => {
+  for (const chemin of ['app/src/socle/a.ts', exemples[0], exemples[1]]) {
+    const { tests } = selection([chemin], [...exemples, 'app/' + recette])
+    assert.equal(tests.filter(nom => nom === recette).length, 1)
+  }
+  const rapport = title => ({ testResults: [{
+    name: resolve(__dirname, '../../app', recette), assertionResults: [{ status: 'passed', title }],
+  }] })
+  assert.throws(() => verifierResultats([recette], rapport('autre test')), /Recette/)
+  assert.equal(verifierResultats([recette], rapport('recette SQL, R1 à R4')), 1)
+})
+
+test('un rapport Playwright vide, instable ou incomplet bloque le contrôle', () => {
+  const stats = { expected: 2, skipped: 0, unexpected: 0, flaky: 0 }
+  assert.equal(verifierParcours({ stats }), 2)
+  for (const ecart of [{ skipped: 1 }, { unexpected: 1 }, { expected: 0 }, { expected: '1' }, { flaky: 1 }]) {
+    assert.throws(() => verifierParcours({ stats: { ...stats, ...ecart } }), /Parcours/)
+  }
+  assert.throws(() => verifierParcours({}), /Parcours/)
 })
 
 test('Playwright démarre en développement sur 3000 avec ou sans parcours de domaine', () => {
@@ -63,6 +85,7 @@ test('Playwright démarre en développement sur 3000 avec ou sans parcours de do
     assert.equal(env.E2E_USE_BUILD, '0')
     assert.equal(env.E2E_BASE_URL, 'http://localhost:3000')
     assert.deepEqual(args, ['test', '--config', 'e2e/playwright.config.ts', '--project=mobile',
+      '--reporter=list,github,json', '--forbid-only',
       ...(dossiers.length ? dossiers : ['socle-navigation.spec.ts', '--no-deps'])])
     assert.deepEqual(appels.map(a => a.script), dossiers.length
       ? ['e2e/local/seed-parcours.mjs', 'e2e/local/generer-matrice.mjs'] : [])
@@ -83,6 +106,10 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   const commandes = (nom) => jobs[nom].steps.map(s => s.run || '').join('\n')
   assert.match(commandes('qualite'), /npm run lint/)
   assert.match(commandes('qualite'), /npm audit --audit-level=high/)
+  assert.match(commandes('qualite'), /verifier_contrat ci ci-socle/)
+  assert.match(commandes('qualite'), /verifier_contrat claude verification-auto/)
+  assert.match(commandes('qualite'), /lecture-saisies-sans-number\.test\.ts/)
+  assert.match(commandes('qualite'), /audit-baux-documents-2026-09-29\.test\.ts/)
   assert.match(commandes('compilation'), /npm run build\nnpm run typecheck/)
   assert.match(commandes('compilation'), /socle-navigation.spec.ts/)
   assert.match(commandes('domaines'), /e2e\/local\/preparer-ci.mjs/)
@@ -128,6 +155,39 @@ test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission
       for (const etat of ['failure', 'cancelled', 'skipped']) {
         assert.notEqual(verdict({ [nom.toUpperCase()]: etat }), 0, nom + ' ' + etat)
       }
+    }
+  }
+})
+
+test('les preuves reçues sur commentaire lient la révision aux trois travaux et bloquent si un compte manque', () => {
+  const [revision, ...preuves] = jobs.verifier.steps
+  for (const source of ['github.event.pull_request.head.sha', 'github.base_ref', 'github.run_id']) {
+    assert.ok(revision.name.includes(source))
+  }
+  assert.equal(preuves.length, controles.length)
+  for (const [index, etape] of preuves.entries()) {
+    const travail = controles[index]
+    assert.equal(etape.if, jobs[travail].if)
+    assert.equal(etape['continue-on-error'], undefined)
+    assert.ok(etape.name.includes('needs.' + travail + '.result'))
+    const env = {}
+    for (const [cle, valeur] of Object.entries(etape.env)) {
+      assert.ok(etape.name.includes(valeur))
+      const nom = valeur.match(/needs\.(\w+)\.outputs\.(\w+)/)
+      assert.equal(nom[1], travail)
+      const sortie = jobs[travail].outputs[nom[2]]
+      const id = sortie.match(/steps\.(\w+)\.outputs\./)[1]
+      assert.ok(jobs[travail].steps.some(s => s.id === id))
+      env[cle] = '1'
+    }
+    const lancer = ajout => {
+      const r = spawnSync('bash', ['-c', etape.run], { env: { ...process.env, ...env, ...ajout } })
+      if (r.error) throw r.error
+      return r.status
+    }
+    assert.equal(lancer({}), 0)
+    for (const cle of Object.keys(env)) {
+      for (const valeur of ['', '0', 'erreur']) assert.notEqual(lancer({ [cle]: valeur }), 0)
     }
   }
 })

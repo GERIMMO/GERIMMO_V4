@@ -14,3 +14,4 @@
 - 2026-12-20 • 00 archive le texte imprimable et émet `quittance.emise` dans la même transaction. La remise fictive conserve l’identifiant de la pièce et permet une reprise tracée après échec ou après 15 minutes sans réponse.
 - 2026-12-20 • 00 vérifie le paiement et la remise avec deux fenêtres Chrome reliées à la copie PostgreSQL jetable. Les droits du locataire sont relus à chaque téléchargement, y compris si son écran est resté ouvert.
 - 2026-12-20 • 00 parallélise les contrôles vers socle et y maintient les tests de sécurité et d’isolation. La [suite complète](CI.md) reste obligatoire vers main. Le contrôle final exige la réussite de chaque travail prévu pour la cible.
+- 2026-12-21 • 00 rend la preuve de révision et les comptes de tests visibles dans le contrôle obligatoire reçu par Claude sur commentaire. La recette de paiement et les vérifications historiques des formulaires, lots et baux font partie du contrôle rapide.

@@ -51,13 +51,17 @@ Pendant cette mesure, la [n° 470](https://github.com/GERIMMO/GERIMMO_V4/actions
 
 Trois machines travaillent simultanément. Pour mesurer la durée obtenue, compter du début du premier travail à la fin de `Lint, types, tests, build`. Additionner les minutes des machines donnerait le temps de calcul consommé. La description de la demande d’optimisation donne le résultat observé et le lien GitHub.
 
-- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et de vérification automatique, les garde-fous des formulaires et les tests du registre et du manifeste.
+- **Qualité** exécute le lint complet, l’audit des dépendances, les contrôles de publication et les tests des workflows CI et Claude. Des tests historiques vérifient les formulaires, la lecture des nombres, les lots et les baux. Le registre et le manifeste sont aussi vérifiés.
 - **Compilation** construit l’application, vérifie les types générés et exécute le parcours mobile du socle sur cette construction.
 - **Domaines** prépare les bases PostgreSQL jetables à partir des migrations. Elle vérifie les événements, les droits et l’isolation, les retours arrière, les API et les tests des domaines concernés. Les tests SQL et les contrôles de sécurité du socle restent obligatoires, y compris pour les demandes documentaires.
 
 Pour les domaines, Playwright lance le serveur de développement sur le port 3000 et exécute les parcours sélectionnés. En leur absence, il vérifie ce démarrage avec la navigation mobile du socle. Le travail de compilation teste séparément la construction locale sur le port 3100.
 
-Le nom de l’étape finale reprend les résultats des travaux. La vérification automatique joint aussi à Claude la cible, la révision, le lien et le résultat de chaque travail et les résultats des étapes. Les vérifications lancées par commentaire utiliseront ce détail une fois le workflow publié sur la branche par défaut.
+La recette de paiement de 00 est obligatoire sur chaque demande. Elle exerce le navigateur, le journal PostgreSQL et les refus entre organisations. Le contrôle échoue si le test correspondant manque, même quand les autres tests passent.
+
+La revue lancée sur commentaire reçoit les noms et conclusions des étapes de `Lint, types, tests, build`. La première étape identifie la révision proposée, la cible et l’exécution GitHub. Les trois suivantes indiquent le résultat de chaque travail rapide et vérifient ses [sorties GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/pass-job-outputs). Les nombres viennent des rapports TAP, Vitest et Playwright du passage. Une valeur manquante ou nulle bloque la fusion. Les rapports Playwright vides, ignorés, instables ou en échec sont refusés. Aucune publication sur la branche par défaut n’est nécessaire pour transmettre ces informations.
+
+Lorsque le workflow de vérification mis à jour sera actif, il joindra aussi les liens et la conclusion de chaque étape de chaque travail, sans leurs journaux.
 
 La [sélection](../app/scripts/tests/ci-socle.mjs) compare la base déclarée par GitHub à la fusion d’essai, sans limiter le nombre de fichiers. Un déplacement compte à la fois pour l’ancien et le nouveau domaine. Un changement extérieur aux dossiers de domaine lance les essais de tous les domaines. Les dossiers de documentation et de code sont rapprochés par numéro. Une base introuvable, du code de domaine sans tests ou une preuve Vitest incomplète font échouer le contrôle.
 

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,7 @@ const app = fileURLToPath(new URL("../../", import.meta.url));
 const domaine = /^(?:app\/(src|tests|e2e)|docs)\/domaines\/((?:0[1-9]|1[0-2])-[a-z0-9-]+)\//;
 const vitest = /^app\/tests\/domaines\/.+\.test\.ts$/;
 const navigateur = /^app\/e2e\/domaines\/.+\.spec\.ts$/;
+const recette = "tests/domaines/01-location/recette-paiement.test.ts";
 
 // Comparer par numéro, car les noms des répertoires de documentation et de
 // code peuvent différer. Une modification partagée engage tous les domaines.
@@ -25,7 +26,8 @@ export function selection(modifies, suivis) {
     if (type && !chemin.endsWith("/.gitkeep")) requis.add(dossier);
   }
 
-  const tests = ["tests/socle.test.ts", "tests/retours-atomicite.test.ts"];
+  // La recette de 00 vérifie aussi la séparation des organisations en base.
+  const tests = ["tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette];
   const parcours = new Set();
   for (const chemin of suivis) {
     if (/^app\/tests\/[^/]*securite[^/]*\.test\.ts$/.test(chemin)) {
@@ -37,7 +39,9 @@ export function selection(modifies, suivis) {
     if (!dossier) throw new Error("Nom de dossier de tests de domaine invalide.");
     if (!tous && !numeros.has(dossier.slice(0, 2))) continue;
     requis.delete(dossier);
-    if (vitest.test(chemin)) tests.push(chemin.slice(4));
+    if (vitest.test(chemin)) {
+      if (chemin.slice(4) !== recette) tests.push(chemin.slice(4));
+    }
     else parcours.add("domaines/" + dossier + "/");
   }
   if (requis.size) throw new Error("Domaine modifié sans tests : " + [...requis].join(", "));
@@ -57,12 +61,41 @@ export function fichiersModifies(base) {
 }
 
 export function verifierResultats(tests, rapport) {
+  let total = 0;
   for (const fichier of tests) {
     const resultat = rapport.testResults.find((r) => resolve(r.name) === resolve(app, fichier));
     if (!resultat?.assertionResults.length || resultat.assertionResults.some((t) => t.status !== "passed")) {
       throw new Error("Test absent, ignoré ou en échec : " + fichier);
     }
+    if (fichier === recette && !resultat.assertionResults.some(t => t.title.startsWith("recette SQL,"))) {
+      throw new Error("Recette des loyers incomplète");
+    }
+    total += resultat.assertionResults.length;
   }
+  if (!total) throw new Error("Aucun test exécuté");
+  return total;
+}
+
+export function verifierParcours({ stats }) {
+  if (!Number.isSafeInteger(stats?.expected) || stats.expected < 1
+    || stats.skipped !== 0 || stats.unexpected !== 0 || stats.flaky !== 0) {
+    throw new Error("Parcours absent, ignoré, instable ou en échec");
+  }
+  return stats.expected;
+}
+
+// Seuls les comptes vérifiés remontent au contrôle obligatoire. Aucun texte
+// libre, chemin du dépôt, justificatif ou journal n'est copié dans son nom.
+function publier(nom, nombre) {
+  appendFileSync(process.env.GITHUB_OUTPUT, nom + "=" + nombre + "\n");
+}
+
+function testerFichiers(tests) {
+  const fichier = resolve(process.env.RUNNER_TEMP, "socle-tests.json");
+  lancer("node_modules/vitest/vitest.mjs", ["run", "--maxWorkers=1", "--reporter=verbose",
+    "--reporter=json", "--outputFile.json=" + fichier, ...tests]);
+  publier("tests", verifierResultats(tests, JSON.parse(readFileSync(fichier, "utf8"))));
+  publier("fichiers", tests.length);
 }
 
 function lancer(script, args, env = process.env) {
@@ -79,13 +112,10 @@ function executer() {
   const modifies = fichiersModifies(process.env.BASE_SHA);
   const suivis = git("ls-files", "-z", "--", "app/tests", "app/e2e/domaines").split("\0");
   const { tests, parcours } = selection(modifies, suivis);
-  const fichier = resolve(process.env.RUNNER_TEMP, "socle-domaines.json");
   console.log("Tests du socle et des domaines", tests, parcours);
-  lancer("node_modules/vitest/vitest.mjs", ["run", "--maxWorkers=1", "--reporter=verbose",
-    "--reporter=json", "--outputFile.json=" + fichier, ...tests]);
-  verifierResultats(tests, JSON.parse(readFileSync(fichier, "utf8")));
-
+  testerFichiers(tests);
   testerParcours(parcours);
+  publier("parcours", verifierParcours(JSON.parse(readFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, "utf8"))));
 }
 
 // Playwright démarre lui-même Next sur 3000 dans ce travail. Même sans
@@ -97,9 +127,16 @@ export function testerParcours(parcours, demarrer = lancer) {
   }
   const cibles = parcours.length ? parcours : ["socle-navigation.spec.ts", "--no-deps"];
   demarrer("node_modules/@playwright/test/cli.js", ["test", "--config", "e2e/playwright.config.ts",
-    "--project=mobile", ...cibles], {
+    "--project=mobile", "--reporter=list,github,json", "--forbid-only", ...cibles], {
     ...process.env, E2E_CI: "1", E2E_USE_BUILD: "0", E2E_BASE_URL: "http://localhost:3000",
   });
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) executer();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const mode = process.argv[2];
+  if (mode === "qualite") testerFichiers(process.argv.slice(3));
+  else if (mode === "compilation") {
+    publier("parcours", verifierParcours(JSON.parse(readFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, "utf8"))));
+  } else if (!mode) executer();
+  else throw new Error("Contrôle inconnu");
+}

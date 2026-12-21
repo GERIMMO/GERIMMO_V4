@@ -16,7 +16,7 @@ export type DossierMeuble = DossierModele & {
 // à partir de la liste commune au formulaire et à l'ajout groupé.
 // https://www.legifrance.gouv.fr/loda/id/JORFTEXT000030967884
 // https://www.service-public.gouv.fr/particuliers/vosdroits/F34769
-function preparerInventaire(dossier: DossierMeuble, manquants: Set<string>) {
+export function preparerInventaire(dossier: DossierMeuble, manquants: Set<string>) {
   const lignes: LigneInventaire[] = [];
   for (const [index, ligne] of dossier.inventaire.entries()) {
     if (ligne.organisationId !== dossier.organisationId || ligne.bailId !== dossier.bailId
@@ -41,6 +41,16 @@ function preparerInventaire(dossier: DossierMeuble, manquants: Set<string>) {
   return lignes;
 }
 
+export function refusEtudiant(dossier: DossierMeuble) {
+  const { etudiant, document } = dossier;
+  if (etudiant && (etudiant.organisationId !== dossier.organisationId || etudiant.bailId !== dossier.bailId
+    || etudiant.locataireId !== document.bail.locataire_principal)) throw new Error("Accès refusé");
+  if (document.bail.meuble_etudiant && etudiant?.verifie !== true) {
+    return { erreur: "Vérifiez la qualité d’étudiant pour le bail de neuf mois." };
+  }
+  return null;
+}
+
 // Annexe 2 du décret 2015-587 et articles 25-5 et 25-7 de la loi de 1989.
 // https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000054393993/2026-11-20
 // https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000028779185/
@@ -49,12 +59,8 @@ export function previsualiserBailMeuble(contexte: ContexteBail | null, dossier: 
   const projet = preparerModele(contexte, dossier, "meuble");
   if ("erreur" in projet) return projet;
   const { document, manquants, classe } = projet;
-  const { etudiant } = dossier;
-  if (etudiant && (etudiant.organisationId !== dossier.organisationId || etudiant.bailId !== dossier.bailId
-    || etudiant.locataireId !== document.bail.locataire_principal)) throw new Error("Accès refusé");
-  if (document.bail.meuble_etudiant && etudiant?.verifie !== true) {
-    return { erreur: "Vérifiez la qualité d’étudiant pour le bail de neuf mois." };
-  }
+  const refus = refusEtudiant(dossier);
+  if (refus) return refus;
 
   // Les lignes prévisualisées sont annexées au contrat lui-même. Cet aperçu
   // ne vaut pas constat contradictoire à la remise ou à la restitution des clés.

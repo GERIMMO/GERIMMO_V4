@@ -7,7 +7,7 @@ export const referenceMission = (c: Mission) => [c.organisationId, c.interventio
 // 08 et 09 prennent le même verrou avant de démarrer ou libérer la visite.
 // Les seuls messages lus sont adressés au domaine qui prend la décision.
 // Un fait déjà publié fait foi même si son destinataire doit encore le traiter.
-export async function verrouillerConfirmation(
+export async function confirmationActive(
   db: PoolClient, mission: Mission, creneau: string, destinataire: "08" | "09",
 ) {
   const valeurs = [...referenceMission(mission), creneau];
@@ -21,5 +21,13 @@ export async function verrouillerConfirmation(
       where l.organization_id=$1 and e.donnees->>'intervention_id'=$2 and e.donnees->>'creneau_id'=$3
         and l.domaine=$4 and e.type=$5`,
     [...valeurs, destinataire, destinataire === "08" ? "creneau.libere" : "intervention.demarree"]);
-  if (autre.rowCount) throw new Error("Créneau libéré ou intervention déjà commencée.");
+  return !autre.rowCount;
+}
+
+export async function verrouillerConfirmation(
+  db: PoolClient, mission: Mission, creneau: string, destinataire: "08" | "09",
+) {
+  if (!await confirmationActive(db,mission,creneau,destinataire)) {
+    throw new Error("Créneau libéré ou intervention déjà commencée.");
+  }
 }

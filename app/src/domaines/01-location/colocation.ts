@@ -63,9 +63,10 @@ function cumulIndividuel(bail: DossierColocation) {
   return { forme: "individuel" as const, cumulHcCentimes: total };
 }
 
-// Loi du 6 juillet 1989, article 8-1. Les seuils de la chambre privative
-// se cumulent. Les pièces communes ne compensent aucune mesure manquante.
-// https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000041587279
+// Loi du 6 juillet 1989, art. 8-1, II, première dérogation pour plusieurs contrats.
+// Chaque chambre privative doit atteindre à la fois 9 m² et 20 m³.
+// Voir aussi la rubrique « Bail individuel », puis « Logement » de Service Public.
+// https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000041587279/2026-03-11
 // https://www.service-public.gouv.fr/particuliers/vosdroits/F34661
 export function controlerColocation(contexte: ContexteBail | null, bail: DossierColocation) {
   verifierAcces(contexte, bail);
@@ -76,6 +77,7 @@ export function controlerColocation(contexte: ContexteBail | null, bail: Dossier
   }
   if (situation === "epoux_seuls" || situation === "partenaires_pacses_seuls") {
     if (ids.size > 2) return { erreur: "Vérifiez les occupants à la conclusion du bail." };
+    // L’article 8-1, I exclut ce couple. Le parcours ordinaire garde ses propres contrôles.
     return { forme: "hors_colocation" as const };
   }
   if (situation !== "autre") return { erreur: "Précisez la situation des occupants à la conclusion du bail." };

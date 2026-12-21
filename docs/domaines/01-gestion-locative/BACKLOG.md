@@ -41,7 +41,7 @@
 
 ## Suivi du bail
 
-- [ ] 24-relances · Appliquer les seuils. Quand le seuil est franchi, générer une seule intention par palier. Solde, montant sous seuil ou barème absent empêchent l'envoi.
+- [x] 24-relances · Appliquer les seuils. Quand le seuil est franchi, générer une seule intention par palier. Solde, montant sous seuil ou barème absent empêchent l'envoi.
 - [ ] 25-plan · Préparer acompte et tranches. Quand leur somme diffère de la dette, signaler l'écart. Quand tous signent, couvrir uniquement la dette convenue.
 - [ ] 26-suivi-plan **00** · Afficher les paliers et la dette restante. Quand les paiements arrivent, obtenir R6 sans double déduction ni pénalité.
 - [ ] 27-irl · Calculer la proposition. Vérifier R7 avec clause et R7 bis sans clause. Empêcher la hausse si la série est incohérente, la hausse gelée ou le délai expiré.

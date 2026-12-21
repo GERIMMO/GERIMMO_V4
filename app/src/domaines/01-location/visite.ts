@@ -66,7 +66,7 @@ function champs(objet: object, attendus: string[]) {
   }
 }
 
-function photoPrivee(valeur: string | null) {
+export function photoPrivee(valeur: string | null) {
   if (valeur === null) return true;
   if (!texte(valeur, 2 * TAILLE_MAX_DEPOT_OCTETS) || !valeur.startsWith("data:image/jpeg;base64,")) return false;
   const contenu = valeur.slice("data:image/jpeg;base64,".length);

@@ -106,7 +106,7 @@ export async function figerSortie(pool: Pool, c: Cible, source: SourceSortie) {
   });
 }
 
-async function relire(db: PoolClient, c: Cible, compte: string) {
+export async function relireSortie(db: PoolClient, c: Cible, compte: string) {
   const b = await logement(db, c);
   const { rows: [r] } = await db.query(
     `select original, visite_id, empreinte, cree_le, evenement_id from socle.constats_sortie
@@ -129,7 +129,7 @@ async function relire(db: PoolClient, c: Cible, compte: string) {
 export async function signerSortie(pool: Pool, c: Cible, source: SourceSortie, preuveId: string) {
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
-    const { b, sortie, signatures, sha, creation, evenement } = await relire(db, c, compte);
+    const { b, sortie, signatures, sha, creation, evenement } = await relireSortie(db, c, compte);
     const avant = signatures.find(s => s.compte_id === compte);
     if (avant?.preuve_id === preuveId) return evenement;
     if (avant || evenement) throw new Error("Signature indisponible.");
@@ -157,7 +157,7 @@ export async function signerSortie(pool: Pool, c: Cible, source: SourceSortie, p
 export async function lireSortie(pool: Pool, c: Cible) {
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
-    const { sortie, signatures, moi, sha } = await relire(db, c, compte);
+    const { sortie, signatures, moi, sha } = await relireSortie(db, c, compte);
     const maSignature = signatures.find(s => s.compte_id === compte);
     return {
       empreinte: sha, etablieLe: sortie.etablieLe, adresse: sortie.adresse, domicile: sortie.domicile,

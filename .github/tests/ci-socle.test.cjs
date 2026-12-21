@@ -159,6 +159,22 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   assert.match(cache.with.key, /package-lock.json/)
 })
 
+test('socle réutilise Turbopack et vérifie tous les types sans réutiliser de diagnostic', () => {
+  const etapes = jobs.compilation.steps
+  const apresBuild = etapes.findIndex(s => s.run === 'npm run build') + 1
+  assert.ok(apresBuild > 0)
+  assert.deepEqual(etapes[apresBuild], { run: 'npm run typecheck -- --incremental false' })
+  const caches = etapes.filter(s => s.uses?.startsWith('actions/cache'))
+  assert.equal(caches.length, 1)
+  const { path, key, 'restore-keys': prefixes } = caches[0].with
+  assert.equal(path.trim(), 'app/.next/cache/turbopack')
+  assert.match(key, /^turbopack-socle-/)
+  assert.ok(key.endsWith('${{ github.sha }}'))
+  assert.equal(prefixes.trim(), key.slice(0, key.indexOf('${{ github.sha }}')))
+  assert.ok(jobs.integrale.steps.some(s => s.run === 'npm run typecheck'))
+  assert.ok(!jobs.integrale.steps.some(s => s.uses?.startsWith('actions/cache')))
+})
+
 test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission', () => {
   const fin = jobs.verifier
   assert.equal(fin.name, 'Lint, types, tests, build')

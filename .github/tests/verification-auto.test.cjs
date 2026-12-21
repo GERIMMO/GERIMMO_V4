@@ -91,23 +91,60 @@ test('un résultat vert pour une autre demande ne valide rien', async () => {
   }
 })
 
-test('la preuve pour Claude identifie la cible, la révision et les étapes de tous les travaux', async () => {
-  const b = banc()
-  b.executions.push({ status: 'completed', conclusion: 'success', pull_requests: [{ number: 12, base: { ref: 'socle' } }] })
-  b.rest.actions.listJobsForWorkflowRun = async () => ({ data: { jobs: [
-    { name: 'Lint, types, tests, build', conclusion: 'success', steps: [] },
-    { name: 'Domaine', conclusion: 'success', html_url: 'lien', steps: [
-      { name: 'Vitest', conclusion: 'success', log: 'contenu privé' },
-    ] },
-    { name: 'Suite complète', conclusion: 'skipped', steps: null },
-  ] } })
-  await b.lancer(etape('tests'))
-  const preuve = JSON.parse(b.fichiers['tests.txt'])
-  assert.equal(preuve.cible, 'socle')
-  assert.equal(preuve.revision, 'version')
-  assert.equal(preuve.travaux.length, 3)
-  assert.deepEqual(preuve.travaux[1], { nom: 'Domaine', bilan: 'success', url: 'lien', etapes: [['Vitest', 'success']] })
-  assert.deepEqual(preuve.travaux[2].etapes, [])
+// Utiliser les vrais intitulés de ci.yml. La revue sur commentaire et celle
+// à l'ouverture doivent toutes deux recevoir les preuves du contrôle final.
+for (const cible of ['socle', 'main']) {
+  test('le rapport pour Claude contient la preuve de la révision vers ' + cible, async () => {
+    const b = banc()
+    const ci = yaml.load(readFileSync(join(__dirname, '../workflows/ci.yml'), 'utf8'))
+    const controle = ci.jobs.verifier
+    const rapide = cible === 'socle'
+    const detail = 'tests/domaines/01-location/parc.test.ts=22'
+    const valeurs = {
+      'github.event.pull_request.head.sha || github.sha': b.env.REVISION,
+      'github.base_ref || github.ref_name': cible,
+      'github.run_id': '42',
+      'needs.integrale.result': rapide ? 'skipped' : 'success',
+      'needs.domaines.outputs.details': rapide ? detail : '',
+    }
+    const etapes = controle.steps.map(s => ({
+      name: s.name.replace(/\$\{\{ (.*?) \}\}/g, (_, cle) =>
+        valeurs[cle] ?? (cle.endsWith('.result') ? (rapide ? 'success' : 'skipped') : '1')),
+      conclusion: s.if && !rapide ? 'skipped' : 'success',
+      log: 'contenu privé',
+    }))
+    b.executions.push({ id: 42, html_url: 'lien', status: 'completed', conclusion: 'success',
+      pull_requests: [{ number: 12, base: { ref: cible } }] })
+    b.rest.actions.listJobsForWorkflowRun = async () => ({ data: { jobs: [
+      { name: 'Travail ignoré', conclusion: 'skipped', steps: null },
+      { name: controle.name, conclusion: 'success', steps: etapes },
+    ] } })
+    await b.lancer(etape('tests'))
+    const preuve = JSON.parse(b.fichiers['tests.txt'])
+    assert.equal(b.sorties.ci, 'success')
+    assert.deepEqual(preuve, { url: 'lien', bilan: 'success', etapes: etapes.map(s => [s.name, s.conclusion]) })
+    const reussites = preuve.etapes.filter(([, resultat]) => resultat === 'success').map(([nom]) => nom)
+    assert.equal(reussites[0], 'Révision version · cible ' + cible + ' · exécution 42 · suite complète=' + valeurs['needs.integrale.result'])
+    if (rapide) {
+      for (const nom of ['Qualité', 'Compilation', 'Domaines']) {
+        assert.ok(reussites.some(s => s.startsWith(nom + '=success')))
+      }
+      assert.ok(reussites.some(s => s.includes(detail)))
+    } else {
+      assert.equal(reussites.length, 1)
+    }
+  })
+}
+
+test('un bilan global vert ne remplace jamais le contrôle obligatoire', async () => {
+  for (const conclusion of [null, 'skipped', 'cancelled', 'failure']) {
+    const b = banc()
+    b.executions.push({ status: 'completed', conclusion: 'success', pull_requests: [{ number: 12 }] })
+    const jobs = conclusion ? [{ name: 'Lint, types, tests, build', conclusion, steps: [] }] : []
+    b.rest.actions.listJobsForWorkflowRun = async () => ({ data: { jobs } })
+    await b.lancer(etape('tests'))
+    assert.equal(b.sorties.ci, 'failure')
+  }
 })
 
 const publierRapport = publier.steps[0]

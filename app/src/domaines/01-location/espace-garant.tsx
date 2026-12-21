@@ -59,7 +59,7 @@ function Engagement({ dossier, copierAction, verifierAction }: Props & { dossier
           <div key={piece} className="min-w-0 rounded-xl border p-3">
             <Button type="button" className="min-h-11 w-full" aria-expanded={lecture === piece}
               onClick={() => afficher(lecture === piece ? null : piece)}>
-              {piece === "bail" ? "Lire le bail" : "Lire l’acte"}
+              {lecture === piece ? "Fermer" : "Lire"} {piece === "bail" ? "le bail" : "l’acte"}
             </Button>
             <Button type="button" className="mt-2 min-h-11 w-full whitespace-normal" variant="outline"
               disabled={attente} onClick={() => agir(piece)}>

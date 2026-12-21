@@ -17,7 +17,7 @@ function demande(): DossierCaution {
   d.document.garants = [{ ...locataire, id: "c1", nom: "Petit", prenom: "Noé", garant_de: locataire.id }];
   const copie = construireBailNu(d.document, { f: new Fusion(), dpeClasse: "C" });
   return {
-    ...d, choix: { ...cible, acteId: "acte-1", garantId: "c1", locataireId: locataire.id, version,
+    ...d, choix: { ...cible, acteId: "acte-1", garantId: "c1", locataireId: locataire.id, version, empreinteBail: copie.empreinte,
       forme: "solidaire", plafondCentimes: 1200050, personnePhysique: true, autreGarantie: "aucune", statut: "autre" },
     copieBail: { ...cible, version, document: copie },
   };
@@ -52,6 +52,7 @@ test("une caution simple sans clause de révision n’ajoute ni indexation ni re
   d.choix.forme = "simple";
   d.document.bail.revision_irl = false;
   d.copieBail!.document = construireBailNu(d.document, { f: new Fusion(), dpeClasse: "C" });
+  d.choix.empreinteBail = d.copieBail!.document.empreinte;
   const e = banc(d).engagement;
   expect(e.mention).not.toContain("divise ses poursuites");
   expect(e.acte.html).toContain("ne prévoit pas de révision annuelle");
@@ -99,6 +100,7 @@ test("la caution d’un colocataire n’engage pas les autres et ne peut pas êt
   expect(preparerActeCaution(acces, d)).not.toHaveProperty("acte");
   d.choix.locataireId = "p2";
   d.copieBail!.document = construireBailNu(d.document, { f: new Fusion(), dpeClasse: "C" });
+  d.choix.empreinteBail = d.copieBail!.document.empreinte;
   const e = banc(d).engagement;
   expect(e.mention).toContain("Richard");
   expect(e.mention).not.toContain("Leblanc");
@@ -123,6 +125,16 @@ test("sans identité, révision, plafond ou copie complète aucun acte n’est p
     modifier(d);
     expect(preparerActeCaution(acces, d)).not.toHaveProperty("acte");
   }
+});
+
+test("une copie différente avec la même référence courte n’est pas remise au garant", () => {
+  const d = demande();
+  const copie = d.copieBail!;
+  d.document.bail.loyer_hc = 655;
+  const ancienneReference = copie.document.reference;
+  copie.document = construireBailNu(d.document, { f: new Fusion(), dpeClasse: "C" });
+  expect(copie.document.reference).toBe(ancienneReference);
+  expect(preparerActeCaution(acces, d)).not.toHaveProperty("acte");
 });
 
 test("mention intégrale obligatoire, aucun accord abrégé, ni retrait des renonciations", async () => {
@@ -157,10 +169,19 @@ test("R4, les droits sur le bail ne suffisent jamais à lire l’acte d’un aut
     await expect(lireEngagement(etranger)).rejects.toThrow("Accès refusé");
     await expect(copierEngagement(etranger, version, "acte")).rejects.toThrow("Accès refusé");
   }
-  await expect(lireEngagement(async () => ({ engagement, contexte: acces, lien }))).rejects.toThrow("Accès refusé");
+  await expect(lireEngagement(async () => ({ engagement, contexte: acces, lien: { ...lien, compteId: acces.compteId } })))
+    .rejects.toThrow("Accès refusé");
   lien.actif = false;
   await expect(verifierMentionGarant(relire, version, engagement.mention)).rejects.toThrow("Accès refusé");
   await expect(copierEngagement(relire, version, "bail")).rejects.toThrow("Accès refusé");
+});
+
+test("R4, deux identifiants absents ne prouvent pas le lien du garant", async () => {
+  for (const cle of ["acteId", "garantId", "version"] as const) {
+    const { engagement, lien, relire } = banc();
+    engagement[cle] = lien[cle] = " ";
+    await expect(lireEngagement(relire)).rejects.toThrow("Accès refusé");
+  }
 });
 
 test("R4, un changement de version invalide la saisie et la copie précédentes", async () => {
@@ -200,6 +221,9 @@ test("espace du garant sur navigateur isolé, mention vide, copies PDF et retrai
       expect(await cadre.locator("body").innerText()).toContain("Leblanc");
       expect(await cadre.locator("html").evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // Refermer le lecteur du contrat avant de passer au formulaire.
+      await page.getByRole("button", { name: "Fermer l’acte" }).click();
+      await page.locator("iframe").waitFor({ state: "detached" });
       const champ = page.getByLabel("Saisir ma mention");
       const verifier = page.getByRole("button", { name: "Vérifier ma mention" });
       expect(await champ.inputValue()).toBe("");

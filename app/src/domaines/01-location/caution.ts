@@ -15,6 +15,7 @@ type IdentiteActe = Cible & { acteId: string; garantId: string; version: string 
 export type DossierCaution = DossierModele & {
   // Données vérifiées côté serveur pour ce seul engagement de personne physique.
   choix: IdentiteActe & {
+    empreinteBail: string;
     forme: "simple" | "solidaire";
     plafondCentimes: number;
     personnePhysique: boolean;
@@ -76,6 +77,7 @@ export function preparerActeCaution(contexte: ContexteBail | null, dossier: Doss
   if (!caution || !couvert || !bail.locataire_principal || caution.garant_de !== couvert.id
     || locataires.some(p => p.id === caution.id)) return { erreur: "Identifiez précisément la caution et le locataire garanti." };
   if (!copieBail || copieBail.document.manquants.length || !copieBail.document.html.trim()
+    || !choix.empreinteBail.trim() || choix.empreinteBail !== copieBail.document.empreinte
     || copieBail.document.reference !== referenceCourte("BAIL", bail.id)) return { erreur: "Joignez la copie complète du bail." };
   if ((forme !== "simple" && forme !== "solidaire") || !Number.isSafeInteger(plafondCentimes)
     || plafondCentimes <= 0 || plafondCentimes > 99_999_999) return { erreur: "Vérifiez la forme et le plafond de l’acte." };
@@ -146,6 +148,7 @@ function versionAffichee(e: Engagement) {
 async function relireAutorise(relire: RelireEngagement, version?: string) {
   const { contexte, lien, engagement } = await relire();
   if (!contexte || !autoriseBail(contexte, engagement, "lireBail") || contexte.adhesion?.role !== "garant"
+    || !engagement.garantId.trim() || !engagement.acteId.trim() || !engagement.version.trim()
     || !lien || lien.actif !== true || lien.compteId !== contexte.compteId || !memeBail(lien, engagement)
     || lien.garantId !== engagement.garantId || lien.acteId !== engagement.acteId
     || lien.version !== engagement.version || (version !== undefined && versionAffichee(engagement) !== version)) {

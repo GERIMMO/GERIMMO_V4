@@ -619,3 +619,4 @@
 20261221061722_socle_signatures_bail.sql
 20261221063453_socle_activation_bail.sql
 20261221071326_socle_suivi_plan.sql
+20261221103017_socle_decompte_charges.sql

@@ -3,6 +3,8 @@ import type { Pool, PoolClient } from "pg";
 import {
   preparerQualification, preparerSignalement, type Qualification, type Signalement,
 } from "@/domaines/07-incidents/signalement";
+import type { ApercuIncident } from "@/domaines/07-incidents/signalement";
+import { detecterMimeReel } from "@/lib/file-type";
 import { compteConnecte } from "./droits-bail";
 import { bailDuLot, verifierBailleurLot, verifierHabitant, type Logement } from "./droits-intervention";
 import { dansTransaction } from "./transaction";
@@ -11,15 +13,18 @@ export type Dossier = { organisationId: string; incidentId: string };
 // Adaptateur privé de 00. Seul un dépôt vérifié, privé et figé est recevable.
 // La fonction est fournie au serveur par le banc, jamais par le formulaire.
 export type DepotPrive = (db: PoolClient, id: string) => Promise<(Logement & {
-  photoId: string; auteurId: string; prive: boolean; imageVerifiee: boolean;
+  photoId: string; auteurId: string; prive: boolean; imageVerifiee: boolean; contenu: Uint8Array;
 }) | null>;
 
 async function controlerPhoto(db: PoolClient, s: Signalement, compte: string, depot: DepotPrive) {
-  if (!s.photoId) return;
+  if (!s.photoId) return null;
   const piece = await depot(db, s.photoId);
   if (!piece || !piece.prive || !piece.imageVerifiee || piece.auteurId !== compte
     || piece.photoId !== s.photoId || piece.organisationId !== s.organisationId
     || piece.lotId !== s.lotId || piece.bailId !== s.bailId) throw new Error("Photo indisponible.");
+  const mime = detecterMimeReel(piece.contenu);
+  if (mime !== "image/jpeg" && mime !== "image/png") throw new Error("Photo indisponible.");
+  return { mime, contenu: piece.contenu };
 }
 
 export async function declarerIncident(pool: Pool, saisie: Signalement, depot: DepotPrive) {
@@ -76,6 +81,25 @@ export async function lireIncident(pool: Pool, dossier: Dossier, role: Signaleme
         alerte_prete as urgent, photo_id is not null as photo, qualification_id is not null as qualifie
        from socle.signalements where organization_id=$1 and id=$2`, [d.organisationId, d.incidentId]);
     return fiche;
+  });
+}
+
+// Relire les droits et le dépôt au moment où le bailleur ouvre la pièce.
+// Le navigateur n’obtient ni adresse de stockage ni lien réutilisable.
+export async function apercuBailleur(pool: Pool, dossier: Dossier, depot: DepotPrive): Promise<ApercuIncident> {
+  const d = { ...dossier };
+  const compte = await compteConnecte();
+  return dansTransaction(pool, async db => {
+    await verifierAccesIncident(db, d, compte, "bailleur");
+    const { rows: [fiche] } = await db.query<{ demande: Signalement; auteur_id: string }>(
+      "select demande,auteur_id from socle.signalements where organization_id=$1 and id=$2",
+      [d.organisationId, d.incidentId]);
+    const image = await controlerPhoto(db, fiche.demande, fiche.auteur_id, depot);
+    const { titre, description, urgent } = fiche.demande;
+    return {
+      titre, description, urgent,
+      photoPrivee: image ? "data:" + image.mime + ";base64," + Buffer.from(image.contenu).toString("base64") : null,
+    };
   });
 }
 

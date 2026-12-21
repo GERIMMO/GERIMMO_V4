@@ -19,7 +19,8 @@ export async function logement(pool: Pool) {
      returning b.lot_id`, [organisationId, bailId, locataire]);
   const lotId = String(b.lot_id);
   const photoId = randomUUID();
-  const piece = { ...bail, lotId, photoId, auteurId: locataire, prive: true, imageVerifiee: true };
+  const contenu = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+  const piece = { ...bail, lotId, photoId, auteurId: locataire, prive: true, imageVerifiee: true, contenu };
   const depot: DepotPrive = async (_, id) => id === piece.photoId ? piece : null;
   const saisie: Signalement = {
     ...bail, lotId, cle: randomUUID(), auteur: "locataire", photoId,

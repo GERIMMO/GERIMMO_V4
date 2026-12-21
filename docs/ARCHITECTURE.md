@@ -41,6 +41,6 @@ Le dernier départ et la remise des clés sont contrôlés séparément. `lot.va
 
 ### Signalement en gestion directe
 
-Les [formulaires de 07](../app/src/domaines/07-incidents/formulaires.tsx) sont exercés sur le banc isolé de 00. Le [service serveur](../app/src/socle/signalements.ts) relit la session, vérifie le logement, le rôle et la pièce, puis conserve dans `socle.signalements` une seule déclaration par organisation, auteur et clé. Le dépôt privé vérifié est simulé. Seule sa référence est conservée. L’urgence marque une alerte prête, sans envoi externe.
+Les [formulaires de 07](../app/src/domaines/07-incidents/formulaires.tsx) sont exercés sur le banc isolé de 00. Le [service serveur](../app/src/socle/signalements.ts) relit la session, vérifie le logement, le rôle et la pièce, puis conserve dans `socle.signalements` une seule déclaration par organisation, auteur et clé. Le dépôt privé vérifié est simulé. Le dossier ne conserve que sa référence. Le serveur vérifie de nouveau le droit du bailleur et le dépôt lors de la lecture de la photo. L’urgence marque une alerte prête, sans envoi externe.
 
 Un dossier de lot sans bail certain reste visible du seul bailleur habilité. Une qualification exige une justification et ne choisit aucun artisan. Le bail et la qualification circulent par les [événements](EVENEMENTS.md) dans la même transaction que le dossier. Le serveur historique et ses écrans conservent leur fonctionnement actuel.

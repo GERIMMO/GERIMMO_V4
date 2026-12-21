@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { expect, test } from "vitest";
 import { avecBase, logement, nouveauCompte, session, url } from "../../socle/banc-intervention";
 import { preparerQualification, preparerSignalement, type Qualification, type Signalement } from "@/domaines/07-incidents/signalement";
-import { declarerIncident, lireIncident, qualifierIncident, type Dossier } from "@/socle/signalements";
+import { apercuBailleur, declarerIncident, lireIncident, qualifierIncident, type Dossier } from "@/socle/signalements";
 import { ecranDomaine } from "../../socle/navigateur";
 import { dansTransaction } from "@/socle/transaction";
 
@@ -90,6 +90,22 @@ test.skipIf(!url)("I1, refuser une pièce étrangère, un autre logement, un bai
   await expect(lireIncident(pool, d, "locataire")).rejects.toThrow("refusé");
 }));
 
+test.skipIf(!url)("la consultation revérifie la photo et la détention au moment de l’ouverture", () => avecBase(async pool => {
+  const b = await logement(pool);
+  session.compte = b.locataire;
+  const d = await declarerIncident(pool, b.saisie, b.depot);
+  await expect(apercuBailleur(pool, d, b.depot)).rejects.toThrow("refusé");
+  session.compte = b.bailleur;
+  expect((await apercuBailleur(pool, d, b.depot)).photoPrivee).toBe("data:image/png;base64," + b.piece.contenu.toString("base64"));
+  await expect(apercuBailleur(pool, d, async () => ({ ...b.piece, contenu: Buffer.from("%PDF-1.7") }))).rejects.toThrow("Photo");
+  await expect(apercuBailleur(pool, d, async () => null)).rejects.toThrow("Photo");
+  await pool.query("update public.detentions set date_fin='2024-12-01' where lot_id=$1", [b.lotId]);
+  let lectures = 0;
+  await expect(apercuBailleur(pool, d, async () => { lectures++; return b.piece; })).rejects.toThrow("refusé");
+  expect(lectures).toBe(0);
+  await expect(qualifierIncident(pool, d, choix)).rejects.toThrow("refusé");
+}));
+
 test.skipIf(!url)("un colocataire en préavis peut déclarer jusqu’à son départ", () => avecBase(async pool => {
   const b = await logement(pool);
   const compte = await nouveauCompte(pool, b.organisationId, "locataire");
@@ -161,13 +177,16 @@ test.skipIf(!url)("I1 et I2 sur téléphone et ordinateur, une photo et un envoi
     const page = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
     page.setDefaultTimeout(4500);
     const erreurs: string[] = [];
+    const saisieProtegee = () => page.evaluate(() =>
+      !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
     page.on("pageerror", e => erreurs.push(e.message));
     let depots = 0, essais = 0;
     let dossier: Dossier | undefined;
     session.compte = b.locataire;
-    await page.exposeFunction("initialiser", () => session.compte === b.locataire ? b.saisie : null);
-    await page.exposeFunction("image", (taille: number, cle: string) => {
-      expect(taille).toBeGreaterThan(0);
+    await page.exposeFunction("initialiser", () => session.compte === b.locataire
+      ? b.saisie : apercuBailleur(pool, dossier!, b.depot));
+    await page.exposeFunction("image", (octets: number[], cle: string) => {
+      b.piece.contenu = Buffer.from(octets);
       expect(cle).toBe(b.saisie.cle);
       depots++;
       return b.saisie.photoId;
@@ -200,20 +219,31 @@ test.skipIf(!url)("I1 et I2 sur téléphone et ordinateur, une photo et un envoi
     await page.getByRole("button", { name: "Envoyer le signalement" }).click();
     await page.getByRole("alert").waitFor();
     expect(await page.getByLabel("Incident urgent").isDisabled()).toBe(true);
+    expect(await saisieProtegee()).toBe(true);
     await page.getByRole("button", { name: "Réessayer" }).click();
     await page.getByText("Signalement enregistré", { exact: false }).waitFor();
     expect([depots, essais]).toEqual([1, 2]);
+    expect(await saisieProtegee()).toBe(false);
     session.compte = b.bailleur;
     await afficher(page);
+    const photo = page.getByRole("img", { name: "Photo privée du signalement" });
+    await photo.waitFor();
+    expect(await photo.evaluate(async (element: HTMLImageElement) => {
+      await element.decode();
+      return element.naturalWidth;
+    })).toBe(390);
+    await page.getByText("Incident urgent").waitFor();
     await page.getByRole("combobox", { name: "Imputation" }).selectOption("bailleur");
     await largeur();
     await page.getByLabel("Justification").fill("   ");
     await page.getByRole("button").click();
     await page.getByRole("alert").waitFor();
     await page.getByLabel("Justification").fill(choix.justification);
+    expect(await saisieProtegee()).toBe(true);
     await page.getByRole("button").click();
     await page.getByText("Imputation enregistrée", { exact: false }).waitFor();
     expect((await lireIncident(pool, dossier!, "bailleur")).qualifie).toBe(true);
     expect(erreurs).toEqual([]);
+    expect(await saisieProtegee()).toBe(false);
   } finally { await navigateur.close(); }
 }));

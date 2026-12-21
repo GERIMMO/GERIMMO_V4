@@ -10,6 +10,10 @@ export type Signalement = {
   photoId: string | null;
 };
 
+export type ApercuIncident = Pick<Signalement, "titre" | "description" | "urgent"> & {
+  photoPrivee: string | null;
+};
+
 export type Qualification = {
   imputation: "bailleur" | "locataire" | "tiers";
   justification: string;

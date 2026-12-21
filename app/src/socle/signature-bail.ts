@@ -172,7 +172,7 @@ export async function figerBail(pool: Pool, source: SourceSignature, cible: Cibl
 
 export type Invitation = Cible & { invitationId: string; versionId: string };
 
-export async function mesInvitations(pool: Pool, source: SourceSignature, cible: Cible) {
+async function invitationsVerifiees(pool: Pool, source: SourceSignature, cible: Cible) {
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
     const bail = await verrouiller(db, cible, compte);
@@ -186,12 +186,29 @@ export async function mesInvitations(pool: Pool, source: SourceSignature, cible:
             and p.version_id=i.version_id and (p.decision='refus' or p.invitation_id=i.invitation_id))`,
       [cible.organisationId, cible.bailId, compte, bail.role]);
     if (!rows.length) return [];
-    const { contenu } = await preparer(db, source, cible, bail);
+    const { contenu, documents } = await preparer(db, source, cible, bail);
     const version = await db.query(`select 1 from socle.versions_bail
       where organization_id=$1 and bail_id=$2 and version_id=$3 and empreinte=$4 and invalidee_le is null`,
     [cible.organisationId, cible.bailId, rows[0].versionId, contenu]);
-    return version.rowCount ? rows : [];
+    if (!version.rowCount) return [];
+    return rows.map(invitation => {
+      const piece = documents.find(p => p.id === invitation.documentId && p.empreinte === invitation.empreinte);
+      if (!piece) throw new Error("Nouvelle version requise");
+      return { invitation, piece };
+    });
   });
+}
+
+export async function mesInvitations(pool: Pool, source: SourceSignature, cible: Cible) {
+  return (await invitationsVerifiees(pool, source, cible)).map(i => i.invitation);
+}
+
+export async function lireAvantSignature(pool: Pool, source: SourceSignature, cible: Invitation) {
+  const invitations = await invitationsVerifiees(pool, source, cible);
+  const choix = invitations.find(({ invitation }) => invitation.invitationId === cible.invitationId
+    && invitation.versionId === cible.versionId);
+  if (!choix) throw new Error("Invitation indisponible");
+  return Buffer.from(choix.piece.contenu, "base64");
 }
 
 // Code civil, articles 1366 et 1367. L'identité et l'intégrité sont vérifiées

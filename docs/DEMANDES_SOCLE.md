@@ -25,7 +25,7 @@ Les références reprennent les tâches confiées à 00 dans le [suivi de 01](do
 - [x] `39-sortie` — Comparer les constats et rejouer la dernière signature. Un seul `edl_sortie.signe`, aucun à l’entrée. [Comparaison, exemplaires privés et preuve finale rejouée.](../app/tests/domaines/01-location/sortie.test.ts)
 - [x] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`. [Décompte, justificatifs et enregistrement du règlement R10.](../app/tests/domaines/01-location/restitution.test.ts)
 - [x] `43-vacance` — Identifier chaque cycle d’occupation. Rejouer clés et départ dans les deux ordres. Un seul `lot.vacant` par cycle, même si le dépôt reste en attente. Conserver la référence pour 03. [R9, clés, départ et cycles successifs.](../app/tests/domaines/01-location/vacance.test.ts)
-- [ ] `44-recette-depart` — Vérifier R9 et R10 sur mobile avec deux organisations, panne et reprise. Contrôler le journal et l’accès aux pièces.
+- [x] `44-recette-depart` — Vérifier R9 et R10 sur mobile avec deux organisations, panne et reprise. Contrôler le journal et l’accès aux pièces. [R9 et R10, parcours mobile et reprise avec ticket.](../app/tests/domaines/01-location/recette-depart.test.ts)
 
 ## Phase 1 · Incident et intervention
 

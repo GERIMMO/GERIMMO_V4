@@ -1,0 +1,22 @@
+# 09 · Rendez-vous en phase 1
+
+Le locataire choisit une date réellement disponible. Chacun retrouve le même rendez-vous après une interruption ou un report.
+
+## Parcours en gestion directe
+
+- **R1** Après acceptation de la mission, seul l’artisan concerné propose au moins trois dates futures distinctes, compatibles avec ses disponibilités. Le locataire habilité confirme une proposition. Deux interventions concurrentes sur une même plage du même artisan ne peuvent pas réussir ensemble, même avec des identifiants de créneau différents. Un double clic restitue la même réservation et le même fait.
+- **R2** Le locataire peut demander un report motivé au moins 24 h à l’avance, avec trois disponibilités et au plus deux demandes par mission. L’ancien rendez-vous tient jusqu’à l’accord de l’artisan. Retrait, refus, expiration après 48 h ou conflit laissent l’heure initiale intacte. Une acceptation remplace la réservation en une opération. Une annulation motivée libère immédiatement le créneau. Si elle est tardive, la tracer sans sanction. Un ancien message ne réactive rien.
+- **R3** Préparer des rappels simulés à J−7 si la réservation est assez ancienne, puis la veille, en jours de Paris. Vérifier au dernier instant le destinataire, les autorisations, les réglages et la réservation courante. Aucun envoi réel, aucune promesse quand le service est fermé. Un seul rappel par échéance, destinataire et réservation, même après panne.
+- **R4** Sur mobile, enchaîner un signalement, un choix humain, une acceptation, un créneau confirmé et une facture validée. Simuler une panne de livraison, reprendre avec un ticket et vérifier une seule trace métier chez 07 et une seule référence chez 01. Refuser les actions et lectures d’une seconde organisation.
+
+## Limites et échanges
+
+09 reçoit `incident.signale` et s’abonne à `conge.enregistre` pour réexaminer les droits, sans annulation implicite. Il publie `intervention.planifiee` pour chaque nouvelle réservation confirmée. 00 doit contractualiser le lien à l’artisan choisi, la réponse à la mission et la fin d’une réservation avant raccordement. La réservation de visites de 03 attend la phase 3.
+
+Référence métier dans [Planification d’intervention](../../../wiki/processus/Planification%20d'intervention.md).
+
+## Périmètre et preuves
+
+Code dans `app/src/domaines/09-rendez-vous`. Tables de référence selon [l’architecture](../../ARCHITECTURE.md) — intervention_creneaux, intervention_demandes_rdv, intervention_rappels, artisan_rendez_vous, artisan_absences, artisan_semaine_type. Accès interdits aux tables voisines (devis et interventions notamment). Seuls les faits du [contrat](../../EVENEMENTS.md) traversent les domaines. Aucune identité ni pièce dans le journal.
+
+Les scénarios de ce document sont des critères de recette sur données fictives. Vérifier les droits côté serveur à chaque action, l’isolation RLS entre deux organisations, la répétition et la reprise avec ticket. Tester les écrans en français au téléphone et sur ordinateur. Préserver les parcours historiques. Voir [l’ordre de réalisation](BACKLOG.md).

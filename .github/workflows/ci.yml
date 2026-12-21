@@ -407,12 +407,12 @@ jobs:
           verifier_contrat ci ci-socle
           verifier_contrat claude verification-auto
       - run: npm run lint
-      - name: Vérifier les variables, les formulaires, la lecture des saisies, les lots, les baux et le socle
+      - name: Vérifier les variables, l’inventaire des écrans, les formulaires, la lecture des saisies, les lots, les baux et le socle
         id: historique
         run: |
           node scripts/tests/ci-socle.mjs qualite \
             tests/protection-saisie-formulaires.test.ts tests/bouton-envoi-hydratation.test.ts \
-            tests/lot-d-visuel-formulaires.test.ts \
+            tests/lot-d-visuel-formulaires.test.ts tests/inventaire-ecrans.test.ts \
             tests/lecture-saisies-sans-number.test.ts tests/identite-lot.test.ts \
             tests/audit-baux-documents-2026-09-29.test.ts tests/socle-demandes.test.ts \
             tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts
@@ -557,7 +557,8 @@ jobs:
         env:
           PARCOURS: ${{ needs.compilation.outputs.parcours }}
         run: |
-          [[ "$PARCOURS" =~ ^[1-9][0-9]*$ ]]
+          # Comparateur, refus hors recette et ouverture sur une copie de recette.
+          [[ "$PARCOURS" =~ ^[1-9][0-9]*$ && "$PARCOURS" -ge 3 ]]
       - name: "Domaines=${{ needs.domaines.result }} · ${{ needs.domaines.outputs.migrations }} migrations, RLS, PostgREST · ${{ needs.domaines.outputs.tests }} tests sur ${{ needs.domaines.outputs.fichiers }} fichiers · mobile 3000, ${{ needs.domaines.outputs.parcours }} parcours · socle-evenements.test.ts=${{ needs.domaines.outputs.evenements }} (contrat SQL sur base jetable, retour et double application) · exercice-restauration.test.ts=${{ needs.domaines.outputs.restauration }}"
         if: *vers-socle
         env:

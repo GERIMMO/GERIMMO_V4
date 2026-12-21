@@ -157,6 +157,7 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   assert.deepEqual(argumentsQualite.slice(0, 3), ['node', 'scripts/tests/ci-socle.mjs', 'qualite'])
   assert.ok(argumentsQualite.slice(3).includes('tests/env-example.test.ts'))
   assert.ok(argumentsQualite.slice(3).includes('tests/lot-d-visuel-formulaires.test.ts'))
+  assert.ok(argumentsQualite.slice(3).includes('tests/inventaire-ecrans.test.ts'))
   assert.match(commandes('compilation'), /npm run build\nnpm run typecheck/)
   assert.match(commandes('compilation'), /socle-navigation.spec.ts/)
   assert.match(commandes('domaines'), /e2e\/local\/preparer-ci.mjs/)
@@ -320,12 +321,17 @@ test('les preuves reçues sur commentaire lient la révision aux trois travaux e
       assert.ok(jobs[travail].steps.some(s => s.id === id))
       env[cle] = '1'
     }
+    if (travail === 'compilation') env.PARCOURS = '3'
     const lancer = ajout => {
       const r = spawnSync('bash', ['-c', etape.run], { env: { ...process.env, ...env, ...ajout } })
       if (r.error) throw r.error
       return r.status
     }
     assert.equal(lancer({}), 0)
+    if (travail === 'compilation') {
+      for (const n of ['1', '2']) assert.notEqual(lancer({ PARCOURS: n }), 0)
+      assert.equal(jobs.compilation.steps.find(s => s.id === 'navigation').env.E2E_USE_BUILD, '1')
+    }
     for (const cle of Object.keys(env)) {
       for (const valeur of ['', '0', 'erreur']) assert.notEqual(lancer({ [cle]: valeur }), 0)
     }

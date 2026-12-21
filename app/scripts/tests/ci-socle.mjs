@@ -60,8 +60,10 @@ export function fichiersModifies(base) {
   return git("diff", "--no-renames", "--name-only", "-z", base, "HEAD", "--").split("\0").filter(Boolean);
 }
 
-export function verifierResultats(tests, rapport) {
+export function verifierResultats(tests, rapport, modifies = []) {
   let total = 0;
+  const details = [];
+  const changements = new Set(modifies);
   for (const fichier of tests) {
     const resultat = rapport.testResults.find((r) => resolve(r.name) === resolve(app, fichier));
     if (!resultat?.assertionResults.length || resultat.assertionResults.some((t) => t.status !== "passed")) {
@@ -70,10 +72,19 @@ export function verifierResultats(tests, rapport) {
     if (fichier === recette && !resultat.assertionResults.some(t => t.title.startsWith("recette SQL,"))) {
       throw new Error("Recette des loyers incomplète");
     }
-    total += resultat.assertionResults.length;
+    const nombre = resultat.assertionResults.length;
+    total += nombre;
+    if (fichier === recette || (fichier.startsWith("tests/domaines/") && changements.has("app/" + fichier))) {
+      // Aucun titre d'assertion ni chemin du runner dans la preuve. Les
+      // séparateurs de commandes et de sorties GitHub sont exclus du nom.
+      if (!/^tests\/(?:[A-Za-z0-9_-]+\/)+[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.test\.ts$/.test(fichier)) {
+        throw new Error("Nom de fichier de preuve non transmissible");
+      }
+      details.push(fichier + "=" + nombre);
+    }
   }
   if (!total) throw new Error("Aucun test exécuté");
-  return total;
+  return { total, details: details.join(", ") };
 }
 
 export function verifierParcours({ stats }) {
@@ -84,18 +95,19 @@ export function verifierParcours({ stats }) {
   return stats.expected;
 }
 
-// Seuls les comptes vérifiés remontent au contrôle obligatoire. Aucun texte
-// libre, chemin du dépôt, justificatif ou journal n'est copié dans son nom.
-function publier(nom, nombre) {
-  appendFileSync(process.env.GITHUB_OUTPUT, nom + "=" + nombre + "\n");
+// Seuls les comptes et les noms de fichiers validés remontent au contrôle.
+function publier(nom, valeur) {
+  appendFileSync(process.env.GITHUB_OUTPUT, nom + "=" + valeur + "\n");
 }
 
-function testerFichiers(tests) {
+function testerFichiers(tests, modifies) {
   const fichier = resolve(process.env.RUNNER_TEMP, "socle-tests.json");
   lancer("node_modules/vitest/vitest.mjs", ["run", "--maxWorkers=1", "--reporter=verbose",
     "--reporter=json", "--outputFile.json=" + fichier, ...tests]);
-  publier("tests", verifierResultats(tests, JSON.parse(readFileSync(fichier, "utf8"))));
+  const bilan = verifierResultats(tests, JSON.parse(readFileSync(fichier, "utf8")), modifies);
+  publier("tests", bilan.total);
   publier("fichiers", tests.length);
+  if (bilan.details) publier("details", bilan.details);
 }
 
 function lancer(script, args, env = process.env) {
@@ -113,7 +125,7 @@ function executer() {
   const suivis = git("ls-files", "-z", "--", "app/tests", "app/e2e/domaines").split("\0");
   const { tests, parcours } = selection(modifies, suivis);
   console.log("Tests du socle et des domaines", tests, parcours);
-  testerFichiers(tests);
+  testerFichiers(tests, modifies);
   testerParcours(parcours);
   publier("parcours", verifierParcours(JSON.parse(readFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, "utf8"))));
 }

@@ -30,7 +30,7 @@ Les références reprennent les tâches confiées à 00 dans le [suivi de 01](do
 ## Phase 1 · Incident et intervention
 
 - [x] **07 et 08** — Après `incident.signale`, vérifier le choix explicite de l’artisan par une personne avant toute attribution. Prévoir le fait de choix et le lien à l’intervention dans le contrat avant raccordement. Une répétition ne doit pas créer un second chantier. [Choix en concurrence, rejet des doublons et livraison à 07.](../app/tests/domaines/08-artisans/choix.test.ts)
-- [ ] **09** — Garantir la réservation d’un créneau par une seule intervention, même en concurrence. Un rejeu de la confirmation conserve la réservation et émet `intervention.planifiee` une seule fois. Vérifier déplacement, annulation et rappels sur banc isolé. La réservation de visites de 03 attend la phase 3.
+- [x] **09** — Garantir la réservation d’un créneau par une seule intervention, même en concurrence. Un rejeu de la confirmation conserve la réservation et émet `intervention.planifiee` une seule fois. Vérifier déplacement, annulation et rappels sur banc isolé. La réservation de visites de 03 attend la phase 3. [Réservation](../app/tests/domaines/09-rendez-vous/reservation.test.ts), [report et annulation](../app/tests/domaines/09-rendez-vous/report.test.ts) et [rappels](../app/tests/domaines/09-rendez-vous/rappels.test.ts).
 - [ ] **08, 07 et 01** — Rattacher la facture à l’intervention vérifiée. Après validation, rejouer `facture.validee` sans doubler le suivi de 07 ni la dépense de 01. Aucun virement. Tester la chaîne complète après panne.
 
 ## Phase 3 · Ordre de raccordement de 03 et 04

@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 // Installer la session du banc avant tout import du client serveur.
 import { avecBase, nouveauCompte, session } from "./banc-signature";
 import { verifierComplement } from "@/domaines/01-location/entree";
-import { exemplaireEntree } from "@/socle/exemplaire-entree";
+import { exemplaireEntree, rendreExemplaire } from "@/socle/exemplaire-entree";
 import {
   demanderComplement, figerEntree, lireEntree, signerEntree, type DemandeEntree, type SourceEntree,
 } from "@/socle/entree-logement";
@@ -74,6 +74,21 @@ async function situation(pool: Pool, anciennete = 0) {
   return { c, bailleur, locataire, source, attester, figer, lire, signer, signerLesDeux, copie, grille, dossier,
     demander, demande, chauffage, jour: b.jour };
 }
+
+test("à l’édition, une photo distante ou non conforme interdit la création du fichier", () => {
+  for (const photo of [
+    "https://example.invalid/photo.jpg", "data:image/svg+xml;base64,PHN2Zz4=",
+    "data:image/jpeg;base64,JVBERi0=", 'data:image/jpeg;base64,/9j/AAAA/9k=" autre="',
+  ]) {
+    const ligne = { id: "sol", element: "Sol", observation: "", etat: "bon", photo };
+    expect(() => rendreExemplaire({
+      empreinte: "test", etablieLe: "2026-03-01", adresse: "Test", domicile: "Test",
+      grille: { pieces: [{ id: "piece", nom: "Séjour", elements: [ligne] }], compteurs: [], cles: [] },
+      role: "locataire", signe: true, remisLe: "2026-03-01T10:00:00Z", demandes: [],
+      parties: [{ nom: "Test", role: "locataire", signeLe: "2026-03-01T10:00:00Z" }],
+    })).toThrow("Photo du constat invalide");
+  }
+});
 
 test("les dix jours calendaires partent de l'établissement, y compris en février bissextile", () => {
   expect(() => verifierComplement("2024-02-20", "2024-03-01", false, null)).not.toThrow();

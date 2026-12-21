@@ -59,7 +59,7 @@ export function previsualiserBailColocation(contexte: ContexteBail | null, dossi
   const { document, manquants, classe } = projet;
   const { bail, lot, locataires } = document;
   const controle = verifierContrat(contexte, dossier);
-  if (controle.erreur) return { erreur: controle.erreur };
+  if ("erreur" in controle && controle.erreur) return { erreur: controle.erreur };
   if (controle.forme === "hors_colocation") return { erreur: "Ce dossier ne correspond pas à une colocation." };
   if (!bail.locataire_principal) return { erreur: "Désignez le locataire principal du contrat." };
 

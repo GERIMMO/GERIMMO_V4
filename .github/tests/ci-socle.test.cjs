@@ -8,7 +8,22 @@ const { jobs } = yaml.load(readFileSync(resolve(__dirname, '../workflows/ci.yml'
 const { selection, preuveContrat, couvertureDomaines, verifierMigrations, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
 const controles = ['qualite', 'compilation', 'domaines']
 const recette = 'tests/domaines/01-location/recette-paiement.test.ts'
-const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette]
+const restauration = 'tests/exercice-restauration.test.ts'
+const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette, restauration]
+
+test('une restauration absente ou ignorée bloque le contrôle obligatoire', () => {
+  const etape = jobs.verifier.steps.find(s => s.name.includes('exercice-restauration.test.ts='))
+  assert.equal(etape.env.RESTAURATION, '${{ needs.domaines.outputs.restauration }}')
+  assert.equal(jobs.domaines.outputs.restauration, '${{ steps.selection.outputs.restauration }}')
+  assert.ok(etape.run.includes('"$RESTAURATION" =~ ^[1-9][0-9]*$'))
+  const rapport = (title, status) => ({ testResults: [{
+    name: resolve(__dirname, '../../app', restauration), assertionResults: [{ title, status }],
+  }] })
+  const titre = "restaure la base locale à l'identique, droits compris, sans rouvrir une fonction à anon"
+  assert.equal(verifierResultats([restauration], rapport(titre, 'passed')).total, 1)
+  assert.throws(() => verifierResultats([restauration], rapport(titre, 'pending')), /ignoré/)
+  assert.throws(() => verifierResultats([restauration], rapport('seul le garde est joué', 'passed')), /Restauration/)
+})
 const exemples = [
   'app/tests/domaines/01-location/loyers.test.ts',
   'app/tests/domaines/02-agences/portefeuille.test.ts',

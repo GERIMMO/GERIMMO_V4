@@ -84,3 +84,7 @@ La n° 457 a installé ce workflow indépendamment de la n° 456. Tant que les h
 Le [workflow CI](../.github/workflows/ci.yml) réserve le parcours rapide aux demandes visant `socle`. Les demandes vers `main`, les autres cibles, les poussées sur `main` et les exécutions manuelles conservent la suite complète.
 
 Le contrôle final `Lint, types, tests, build` s’exécute [même après l’échec d’une dépendance](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds). Il exige la réussite de chaque travail prévu pour la cible. Un travail obligatoire ignoré, annulé ou en échec bloque la fusion. Le contrôle final n’utilise aucun secret et ne récupère aucun code. La validation de Claude sur la dernière révision reste nécessaire pour fusionner dans `socle`.
+
+## Restauration du planning · 21 décembre 2026
+
+Le travail Domaines inclut `tests/exercice-restauration.test.ts` dans les tests communs à toutes les demandes vers `socle`. Le nombre de tests de ce fichier est compris dans le total Vitest et affiché séparément. L’absence de l’exercice réel ou son omission bloque la fusion. L’exercice restaure la copie jetable et compare aussi la contrainte d’exclusion des créneaux. Le programme prépare `btree_gist` sur la cible avant l’import car l’export limité aux schémas de l’application ne fournit pas cette extension. La suite intégrale exécute déjà cet exercice.

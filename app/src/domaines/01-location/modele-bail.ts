@@ -35,7 +35,7 @@ type ProjetBail = {
 };
 export type ApercuBail = ProjetBail | { erreur: string };
 
-function verifierPerimetre(contexte: ContexteBail | null, dossier: DossierModele) {
+export function verifierPerimetreModele(contexte: ContexteBail | null, dossier: DossierModele) {
   if (!autoriseBail(contexte, dossier, "modifierBail")) throw new Error("Accès refusé");
   const { organisationId, bailId, dpe, document } = dossier;
   const { bail, organisation, lot, bien, bailleurs, locataires, garants } = document;
@@ -61,7 +61,7 @@ function verifierPerimetre(contexte: ContexteBail | null, dossier: DossierModele
 export function preparerModele(
   contexte: ContexteBail | null, dossier: DossierModele, type: "nu" | "meuble" | "colocation",
 ): { document: DossierModele["document"]; classe: string | null; manquants: Set<string> } | { erreur: string } {
-  verifierPerimetre(contexte, dossier);
+  verifierPerimetreModele(contexte, dossier);
   const { document, dpe, annexes } = dossier;
   const { organisation, bail, lot, bien, bailleurs, locataires } = document;
   if (bail.etat !== "brouillon") return { erreur: "Seul un brouillon peut être prévisualisé ici." };

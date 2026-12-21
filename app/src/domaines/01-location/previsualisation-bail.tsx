@@ -16,6 +16,11 @@ const styleApercu = `<style>
   }
 </style>`;
 
+export function CadreProjet({ titre, html }: { titre: string; html: string }) {
+  return <iframe title={titre} sandbox="" referrerPolicy="no-referrer"
+    className="h-[70dvh] w-full border-t bg-white" srcDoc={html.replace("</head>", styleApercu + "</head>")} />;
+}
+
 export function PrevisualisationBail({ apercu }: { apercu: ApercuBail | null }) {
   if (!apercu) return <p role="status">Sélectionnez un brouillon à prévisualiser.</p>;
   if ("erreur" in apercu) return <p role="alert">{apercu.erreur}</p>;
@@ -43,8 +48,7 @@ export function PrevisualisationBail({ apercu }: { apercu: ApercuBail | null }) 
           Prévisualiser le contrat
         </summary>
         {/* Document autonome. Aucun script, envoi ni accès à la fenêtre parente. */}
-        <iframe title={"Projet de contrat · " + titre} sandbox="" referrerPolicy="no-referrer"
-          className="h-[70dvh] w-full border-t bg-white" srcDoc={html.replace("</head>", styleApercu + "</head>")} />
+        <CadreProjet titre={"Projet de contrat · " + titre} html={html} />
       </details>
     </section>
   );

@@ -71,6 +71,10 @@ Chaque machine conserve le cache des téléchargements npm associé au fichier d
 
 ## Contrôle obligatoire et publication
 
+L’ouverture et le commentaire utilisent le même [workflow de vérification](../.github/workflows/verification-auto.yml). Claude reçoit le lien de l’exécution, son bilan et les noms et conclusions des étapes du contrôle final. Ces étapes indiquent la révision, la cible et le résultat de la suite complète. Vers `socle`, elles donnent aussi les résultats des trois travaux parallèles et les comptes de tests. Les journaux détaillés restent sur GitHub.
+
+La n° 457 a installé ce workflow indépendamment de la n° 456. Tant que les historiques sont séparés, un changement divergent de ce fichier ajouté de chaque côté met la n° 447 en conflit. Vérifier la possibilité de fusion et la réussite des tests sur sa révision courante avant toute publication par le propriétaire.
+
 Le [workflow CI](../.github/workflows/ci.yml) réserve le parcours rapide aux demandes visant `socle`. Les demandes vers `main`, les autres cibles, les poussées sur `main` et les exécutions manuelles conservent la suite complète.
 
 Le contrôle final `Lint, types, tests, build` s’exécute [même après l’échec d’une dépendance](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds). Il exige la réussite de chaque travail prévu pour la cible. Un travail obligatoire ignoré, annulé ou en échec bloque la fusion. Le contrôle final n’utilise aucun secret et ne récupère aucun code. La validation de Claude sur la dernière révision reste nécessaire pour fusionner dans `socle`.

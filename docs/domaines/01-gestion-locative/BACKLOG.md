@@ -33,7 +33,7 @@
 - [x] 16-colocation · Distinguer contrat commun et individuel. Quand une chambre est louée séparément, vérifier surface, volume et cumul des loyers. Ne pas traiter un couple seul marié comme colocation.
 - [x] 17-pieces **00** · Contrôler pièces et éligibilité. Quand un diagnostic requis manque, une restriction énergétique s'applique ou le plafond local est dépassé sans fondement, expliquer le blocage.
 - [x] 18-modele-nu · Préremplir et prévisualiser le modèle nu. Quand un champ réglementaire manque, l'indiquer sans ouvrir la signature. Refuser les régimes exclus.
-- [ ] 19-modele-meuble · Produire la variante meublée. Quand le mobilier est incomplet, signaler les éléments manquants. Vérifier durée et inventaire joint.
+- [x] 19-modele-meuble · Produire la variante meublée. Quand le mobilier est incomplet, signaler les éléments manquants. Vérifier durée et inventaire joint.
 - [ ] 20-modele-colocation · Générer la variante commune ou individuelle. Quand trois personnes partagent un bail commun, obtenir trois signataires locataires. En individuel, isoler les contrats.
 - [ ] 21-caution · Préparer l'acte et l'espace garant. Quand la caution est incompatible, la mention manque ou la personne garantie est ambiguë, bloquer. Vérifier R4 et l'accès à la copie.
 - [ ] 22-signature **00** · Figer les versions et preuves. Quand une version change, invalider les invitations précédentes. Un refus ou une preuve incomplète ne produit aucun bail signé. Avant chaque signature bailleur, relire les droits et appeler `exigerPouvoirSignature` de 14-bailleur sur le dossier à jour. Tester le retrait du pouvoir après affichage et avant signature.

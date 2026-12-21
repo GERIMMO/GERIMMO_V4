@@ -23,7 +23,7 @@ Les références reprennent les tâches confiées à 00 dans le [suivi de 01](do
 - [x] `34-entree` — Versionner les observations, photos privées, compteurs, clés et copies signées. Préserver le constat initial lors d’un complément. [Constat, copies, droits et compléments sur le banc.](../app/tests/domaines/01-location/entree.test.ts)
 - [x] `37-notification` — Distinguer présentation et réception effective du congé. Conserver les preuves, le sortant et le remplacement. Une seule émission de `conge.enregistre`. [Destinataires, dernières preuves et reprise du congé.](../app/tests/domaines/01-location/notification.test.ts)
 - [x] `39-sortie` — Comparer les constats et rejouer la dernière signature. Un seul `edl_sortie.signe`, aucun à l’entrée. [Comparaison, exemplaires privés et preuve finale rejouée.](../app/tests/domaines/01-location/sortie.test.ts)
-- [ ] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`.
+- [x] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`. [Décompte, justificatifs et enregistrement du règlement R10.](../app/tests/domaines/01-location/restitution.test.ts)
 - [ ] `43-vacance` — Identifier chaque cycle d’occupation. Rejouer clés et départ dans les deux ordres. Un seul `lot.vacant` par cycle, même si le dépôt reste en attente. Conserver la référence pour 03.
 - [ ] `44-recette-depart` — Vérifier R9 et R10 sur mobile avec deux organisations, panne et reprise. Contrôler le journal et l’accès aux pièces.
 

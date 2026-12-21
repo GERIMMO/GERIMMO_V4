@@ -212,6 +212,22 @@ test('la couverture par domaine ne compte que les fichiers contrôlés et refuse
   assert.throws(() => couvertureDomaines(fichiers, { testResults }))
 })
 
+test('chaque preuve SQL de la suite complète correspond à un test du lot exécuté', () => {
+  const etapes = jobs.integrale.steps.filter(s => s.run?.includes('t.title.startsWith('))
+  assert.equal(etapes.length, 2)
+  for (const { run } of etapes) {
+    const commande = run.match(/npm test -- (.+?) --reporter=verbose/)[1]
+    const titres = commande.split(/\s+/).flatMap(fichier => {
+      const chemin = fichier === 'socle-evenements.test' ? 'tests/socle-evenements.test.ts' : fichier
+      const source = readFileSync(resolve(__dirname, '../../app', chemin), 'utf8')
+      return [...source.matchAll(/(?:test|it)(?:\.skipIf\([^)]+\))?\(\s*["']([^"']+)["']/g)].map(m => m[1])
+    })
+    for (const [, prefixe] of run.matchAll(/t\.title\.startsWith\("([^"]+)"\)/g)) {
+      assert.ok(titres.some(titre => titre.startsWith(prefixe)), 'Titre introuvable dans la suite SQL : ' + prefixe)
+    }
+  }
+})
+
 test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission', () => {
   const fin = jobs.verifier
   assert.equal(fin.name, 'Lint, types, tests, build')

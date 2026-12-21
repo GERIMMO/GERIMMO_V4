@@ -248,7 +248,7 @@ jobs:
                 || !tests.some(t => t.title.startsWith("recette départ SQL, R9 et R10,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("incident SQL, double envoi,") && t.status === "passed")
                 || !tests.some(t => t.title.startsWith("suivi incident SQL, refus,") && t.status === "passed")
-                || !tests.some(t => t.title.startsWith("choix artisan SQL, double envoi,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("choix artisan SQL, double envoi et deux décisions concurrentes donnent une mission et un fait") && t.status === "passed")
                 || tests.some(t => t.status !== "passed")) throw Error("Recette des loyers incomplète");
           ' "$RUNNER_TEMP/recette-loyers.json"
       - name: Vérifier toute la suite sans base à J+60

@@ -10,7 +10,7 @@ Le bailleur compare les devis et choisit la personne. L’artisan décide de pre
 
 ## Limites et échanges
 
-08 reçoit `incident.signale` et `intervention.planifiee`. Il émet `facture.validee` avec le lien contrôlé à l’intervention. 00 doit ajouter au contrat la qualification, le choix, la réponse à la mission et la fin d’une réservation avant tout raccordement. Le contrôle final inclut le suivi de 07 et la référence unique de dépense de 01. Le traitement fiscal de 05 attend la phase 2.
+08 reçoit `incident.signale` et `intervention.planifiee`. Il émet `facture.validee` avec le lien contrôlé à l’intervention. 08 reçoit `incident.qualifie` et `creneau.libere`. Il publie `artisan.choisi`, puis `intervention.acceptee` ou `intervention.refusee` sur la mission concernée. Le contrôle final inclut le suivi de 07 et la référence unique de dépense de 01. Le traitement fiscal de 05 attend la phase 2.
 
 Références métier dans [Sélection de devis](../../../wiki/processus/Demande%20et%20s%C3%A9lection%20de%20devis.md) et [Intervention et clôture](../../../wiki/processus/Intervention%20et%20cl%C3%B4ture.md).
 

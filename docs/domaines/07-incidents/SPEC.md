@@ -10,7 +10,7 @@ Le locataire signale un problème une seule fois depuis son téléphone. Le bail
 
 ## Limites et échanges
 
-07 publie `incident.signale` une fois par dossier. Il reçoit `intervention.planifiee` et `facture.validee`. Avant raccordement, 00 doit contractualiser la qualification, le choix, la réponse de l’artisan et la fin d’une réservation. Un lien manquant suspend le traitement pour reprise. Le dossier suit les références du devis et de l’intervention, sans commander ni payer.
+07 publie `incident.signale` une fois par dossier. Il reçoit `intervention.planifiee` et `facture.validee`. 07 publie aussi `incident.rattache` et `incident.qualifie` après vérification. Il reçoit `artisan.choisi`, `intervention.acceptee`, `intervention.refusee` et `creneau.libere`. Un lien manquant suspend le traitement pour reprise. Le dossier suit les références du devis et de l’intervention, sans commander ni payer.
 
 Références métier dans [Incident](../../../wiki/concepts/Incident.md) et [Cycle de vie](../../../wiki/processus/Cycle%20de%20vie%20d'un%20incident.md).
 

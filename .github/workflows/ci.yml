@@ -126,6 +126,7 @@ jobs:
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221133554_socle_sortie_logement.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221141352_socle_restitution_depot.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221142720_socle_cycles_occupation.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221150606_socle_contrat_intervention.sql
           npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts tests/domaines/01-location/signature.test.ts tests/domaines/01-location/activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '
@@ -354,6 +355,7 @@ jobs:
       ci: ${{ steps.contrats.outputs.ci }}
       claude: ${{ steps.contrats.outputs.claude }}
       historique: ${{ steps.historique.outputs.tests }}
+      manifeste: ${{ steps.historique.outputs.manifeste }}
     if: &vers-socle github.event_name == 'pull_request' && github.base_ref == 'socle'
     permissions: &lecture
       contents: read
@@ -460,6 +462,9 @@ jobs:
       tests: ${{ steps.selection.outputs.tests }}
       fichiers: ${{ steps.selection.outputs.fichiers }}
       details: ${{ steps.selection.outputs.details }}
+      evenements: ${{ steps.selection.outputs.evenements }}
+      migrations: ${{ steps.selection.outputs.migrations }}
+      couverture: ${{ steps.selection.outputs.couverture }}
       parcours: ${{ steps.selection.outputs.parcours }}
     if: *vers-socle
     permissions: *lecture
@@ -519,34 +524,41 @@ jobs:
           fi
       # La revue sur commentaire reçoit les noms et conclusions des étapes
       # de ce seul travail. Ces preuves proviennent des rapports de ce passage.
-      - name: "Qualité=${{ needs.qualite.result }} · npm ci, audit, lint, publication · ci-socle.test.cjs=${{ needs.qualite.outputs.ci }} · verification-auto.test.cjs=${{ needs.qualite.outputs.claude }} · ${{ needs.qualite.outputs.historique }} tests historiques et socle"
+      - name: "Qualité=${{ needs.qualite.result }} · npm ci, audit, lint, publication · ci-socle.test.cjs=${{ needs.qualite.outputs.ci }} · verification-auto.test.cjs=${{ needs.qualite.outputs.claude }} · ${{ needs.qualite.outputs.historique }} tests historiques et socle · relais-migrations-manifeste.test.ts=${{ needs.qualite.outputs.manifeste }}"
         if: *vers-socle
         env:
           CI_TESTS: ${{ needs.qualite.outputs.ci }}
           CLAUDE_TESTS: ${{ needs.qualite.outputs.claude }}
           HISTORIQUE: ${{ needs.qualite.outputs.historique }}
+          MANIFESTE: ${{ needs.qualite.outputs.manifeste }}
         run: |
-          [[ "$CI_TESTS" =~ ^[1-9][0-9]*$ && "$CLAUDE_TESTS" =~ ^[1-9][0-9]*$ && "$HISTORIQUE" =~ ^[1-9][0-9]*$ ]]
+          [[ "$CI_TESTS" =~ ^[1-9][0-9]*$ && "$CLAUDE_TESTS" =~ ^[1-9][0-9]*$ && "$HISTORIQUE" =~ ^[1-9][0-9]*$ && "$MANIFESTE" =~ ^[1-9][0-9]*$ ]]
       - name: "Compilation=${{ needs.compilation.result }} · npm ci, build, types · Playwright mobile sur 3100, ${{ needs.compilation.outputs.parcours }} parcours"
         if: *vers-socle
         env:
           PARCOURS: ${{ needs.compilation.outputs.parcours }}
         run: |
           [[ "$PARCOURS" =~ ^[1-9][0-9]*$ ]]
-      - name: "Domaines=${{ needs.domaines.result }} · migrations, RLS, PostgREST, loyers · ${{ needs.domaines.outputs.tests }} tests sur ${{ needs.domaines.outputs.fichiers }} fichiers · Playwright mobile sur 3000, ${{ needs.domaines.outputs.parcours }} parcours"
+      - name: "Domaines=${{ needs.domaines.result }} · ${{ needs.domaines.outputs.migrations }} migrations, RLS, PostgREST · ${{ needs.domaines.outputs.tests }} tests sur ${{ needs.domaines.outputs.fichiers }} fichiers · mobile 3000, ${{ needs.domaines.outputs.parcours }} parcours · socle-evenements.test.ts=${{ needs.domaines.outputs.evenements }} (contrat SQL sur base jetable, retour et double application)"
         if: *vers-socle
         env:
           TESTS: ${{ needs.domaines.outputs.tests }}
           FICHIERS: ${{ needs.domaines.outputs.fichiers }}
+          EVENEMENTS: ${{ needs.domaines.outputs.evenements }}
+          MIGRATIONS: ${{ needs.domaines.outputs.migrations }}
           PARCOURS: ${{ needs.domaines.outputs.parcours }}
         run: |
-          [[ "$TESTS" =~ ^[1-9][0-9]*$ && "$FICHIERS" =~ ^[1-9][0-9]*$ && "$PARCOURS" =~ ^[1-9][0-9]*$ ]]
-      - name: "Vitest · réussites par fichier modifié et recette de 00 · ${{ needs.domaines.outputs.details }}"
+          [[ "$TESTS" =~ ^[1-9][0-9]*$ && "$FICHIERS" =~ ^[1-9][0-9]*$ && "$PARCOURS" =~ ^[1-9][0-9]*$ && "$EVENEMENTS" =~ ^[1-9][0-9]*$ && "$MIGRATIONS" =~ ^[1-9][0-9]*$ ]]
+      - name: "Vitest · par domaine ${{ needs.domaines.outputs.couverture }} · fichiers modifiés et recette de 00 · ${{ needs.domaines.outputs.details }}"
         if: *vers-socle
         env:
           DETAILS: ${{ needs.domaines.outputs.details }}
+          COUVERTURE: ${{ needs.domaines.outputs.couverture }}
         run: |
           # Env uniquement. Ne jamais injecter les noms issus du dépôt dans le script.
           preuve='tests/([a-zA-Z0-9_-]+/)+[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*\.test\.ts=[1-9][0-9]*'
           motif="^$preuve(, $preuve)*$"
+          compte='(0[1-9]|1[0-2])=[1-9][0-9]*'
+          domaines="^$compte(, $compte)*$"
+          [[ "$COUVERTURE" =~ $domaines && "$COUVERTURE" == 01=* ]] &&
           [[ "$DETAILS" =~ $motif && "$DETAILS" == *"tests/domaines/01-location/recette-paiement.test.ts="* ]]

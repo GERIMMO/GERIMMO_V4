@@ -11,7 +11,7 @@ Le locataire choisit une date réellement disponible. Chacun retrouve le même r
 
 ## Limites et échanges
 
-09 reçoit `incident.signale` et s’abonne à `conge.enregistre` pour réexaminer les droits, sans annulation implicite. Il publie `intervention.planifiee` pour chaque nouvelle réservation confirmée. 00 doit contractualiser le lien à l’artisan choisi, la réponse à la mission et la fin d’une réservation avant raccordement. La réservation de visites de 03 attend la phase 3.
+09 reçoit `incident.signale` et s’abonne à `conge.enregistre` pour réexaminer les droits, sans annulation implicite. Il publie `intervention.planifiee` pour chaque nouvelle réservation confirmée. 09 reçoit `incident.rattache`, `artisan.choisi`, `intervention.acceptee` et `intervention.refusee`. Il publie `creneau.libere` quand un rendez-vous confirmé est déplacé ou annulé. La réservation de visites de 03 attend la phase 3.
 
 Référence métier dans [Planification d’intervention](../../../wiki/processus/Planification%20d'intervention.md).
 

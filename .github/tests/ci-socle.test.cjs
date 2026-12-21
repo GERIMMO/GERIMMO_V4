@@ -5,7 +5,7 @@ const { resolve } = require('node:path')
 const { spawnSync } = require('node:child_process')
 const yaml = require('../../app/node_modules/js-yaml')
 const { jobs } = yaml.load(readFileSync(resolve(__dirname, '../workflows/ci.yml'), 'utf8'))
-const { selection, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
+const { selection, preuveContrat, couvertureDomaines, verifierMigrations, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
 const controles = ['qualite', 'compilation', 'domaines']
 const recette = 'tests/domaines/01-location/recette-paiement.test.ts'
 const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette]
@@ -176,6 +176,42 @@ test('socle réutilise Turbopack et vérifie tous les types sans réutiliser de 
   assert.ok(!jobs.integrale.steps.some(s => s.uses?.startsWith('actions/cache')))
 })
 
+test('le contrat SQL doit réussir dans son propre fichier, avec retour et double application', () => {
+  const fichier = 'tests/socle-evenements.test.ts'
+  const titre = 'contrat SQL, concurrence, isolation et reprise manuelle, retour et double application'
+  const ligne = (nom, title, status) => ({
+    name: resolve(__dirname, '../../app', nom), assertionResults: [{ title, status }],
+  })
+  const valide = ligne(fichier, titre, 'passed')
+  assert.equal(preuveContrat({ testResults: [valide] }), 1)
+  for (const status of ['pending', 'skipped', 'failed']) {
+    assert.throws(() => preuveContrat({ testResults: [ligne(fichier, titre, status)] }))
+  }
+  assert.throws(() => preuveContrat({ testResults: [
+    ligne('tests/autre.test.ts', titre, 'passed'), ligne(fichier, 'autre test', 'passed'),
+  ] }))
+  assert.ok(jobs.verifier.steps.some(s => s.name.includes('socle-evenements.test.ts=') && s.env.EVENEMENTS))
+  assert.ok(jobs.verifier.steps.some(s => s.name.includes('relais-migrations-manifeste.test.ts=') && s.env.MANIFESTE))
+})
+
+test('la copie PostgreSQL doit contenir exactement les migrations du manifeste', () => {
+  const noms = ['a.sql', 'b.sql']
+  assert.equal(verifierMigrations(noms, ['b.sql', 'a.sql']), 2)
+  for (const lignes of [[], ['a.sql'], ['a.sql', 'a.sql'], ['a.sql', 'c.sql'], [...noms, 'c.sql']]) {
+    assert.throws(() => verifierMigrations(noms, lignes))
+  }
+})
+
+test('la couverture par domaine ne compte que les fichiers contrôlés et refuse toute omission', () => {
+  const fichiers = [recette, exemples[0].slice(4), exemples[1].slice(4)]
+  const testResults = fichiers.map(nom => ({
+    name: resolve(__dirname, '../../app', nom), assertionResults: [{ title: 'recette SQL, privé', status: 'passed' }],
+  }))
+  assert.equal(couvertureDomaines(fichiers, { testResults }), '01=2, 02=1')
+  testResults.pop()
+  assert.throws(() => couvertureDomaines(fichiers, { testResults }))
+})
+
 test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission', () => {
   const fin = jobs.verifier
   assert.equal(fin.name, 'Lint, types, tests, build')
@@ -219,14 +255,20 @@ test('les preuves reçues sur commentaire lient la révision aux trois travaux e
   assert.ok(detail.name.includes(detail.env.DETAILS))
   assert.ok(!detail.run.includes('${{'))
   assert.equal(detail['continue-on-error'], undefined)
-  const decision = DETAILS => {
-    const r = spawnSync('bash', ['-ec', detail.run], { env: { ...process.env, DETAILS } })
+  assert.equal(detail.env.COUVERTURE, '${{ needs.domaines.outputs.couverture }}')
+  assert.equal(jobs.domaines.outputs.couverture, '${{ steps.selection.outputs.couverture }}')
+  assert.ok(detail.name.includes(detail.env.COUVERTURE))
+  const decision = (DETAILS, COUVERTURE = '01=17, 02=5') => {
+    const r = spawnSync('bash', ['-ec', detail.run], { env: { ...process.env, DETAILS, COUVERTURE } })
     if (r.error) throw r.error
     return r.status
   }
   const controle = recette + '=1'
   const modifie = 'tests/domaines/01-location/parc.test.ts=22'
   assert.equal(decision(controle), 0)
+  for (const valeur of ['', '02=1', '01=0', '01=1, 02=0', '01=7, 13=2', '01=2\nprive']) {
+    assert.notEqual(decision(controle, valeur), 0)
+  }
   assert.equal(decision(controle + ', ' + modifie), 0)
   for (const invalide of ['', modifie, recette + '=0', controle + ', mauvaise ligne', controle + '\nprive']) {
     assert.notEqual(decision(invalide), 0)

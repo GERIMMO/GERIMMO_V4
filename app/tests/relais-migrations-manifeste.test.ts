@@ -410,6 +410,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261221133554_socle_sortie_logement.sql",
       "20261221141352_socle_restitution_depot.sql",
       "20261221142720_socle_cycles_occupation.sql",
+      "20261221150606_socle_contrat_intervention.sql",
     ]);
   });
 

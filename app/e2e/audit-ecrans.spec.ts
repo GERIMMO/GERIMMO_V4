@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { adresseEssai, ouvrirEssai } from "./local/essai-guide";
 
 // Audit visuel mobile : parcourt la matrice d'écrans par persona, capture
 // chaque page à 390×844 et mesure le débordement horizontal (le symptôme
@@ -48,7 +49,10 @@ for (const persona of PERSONAS) {
       });
       const slug = ecran.path.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "racine";
       try {
-        const reponse = await page.goto(ecran.path, { waitUntil: "load", timeout: 20_000 });
+        // Tester le véritable écran de recette avec les mêmes contrôles que les autres.
+        const reponse = ecran.path === adresseEssai
+          ? await ouvrirEssai(page)
+          : await page.goto(ecran.path, { waitUntil: "load", timeout: 20_000 });
         await page.locator("h1").first().waitFor({ state: "visible", timeout: 15_000 });
         await page.waitForTimeout(350);
         // Le rappel d'arrivée est testé dans son propre parcours. Pour juger

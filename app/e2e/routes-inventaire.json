@@ -576,6 +576,12 @@
     "dynamic": ""
   },
   {
+    "path": "/outils/recette-phase-1",
+    "persona": "public",
+    "label": "Essai guidé de la phase 1 — recette isolée uniquement",
+    "dynamic": ""
+  },
+  {
     "path": "/outils/simulateur-lmnp",
     "persona": "public",
     "label": "Outil gratuit — simulateur LMNP",

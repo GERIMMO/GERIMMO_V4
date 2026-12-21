@@ -52,7 +52,7 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
     assert.throws(() => verifierResultats([fichier], rapport(statuts)), /absent/)
   }
   assert.throws(() => verifierResultats(base, rapport(['passed'])), /absent/)
-  assert.equal(verifierResultats([fichier], rapport(['passed', 'passed'])), 2)
+  assert.deepEqual(verifierResultats([fichier], rapport(['passed', 'passed'])), { total: 2, details: '' })
 })
 
 test('la preuve PostgreSQL et navigateur des loyers reste obligatoire même pour un autre domaine', () => {
@@ -64,7 +64,33 @@ test('la preuve PostgreSQL et navigateur des loyers reste obligatoire même pour
     name: resolve(__dirname, '../../app', recette), assertionResults: [{ status: 'passed', title }],
   }] })
   assert.throws(() => verifierResultats([recette], rapport('autre test')), /Recette/)
-  assert.equal(verifierResultats([recette], rapport('recette SQL, R1 à R4')), 1)
+  assert.deepEqual(verifierResultats([recette], rapport('recette SQL, R1 à R4')), { total: 1, details: recette + '=1' })
+})
+
+test('la preuve de chaque fichier modifié vient du rapport Vitest, sans exposer de titre ni de chemin local', () => {
+  const ajouts = [exemples[0], exemples[1]]
+  const tests = [recette, ...ajouts.map(f => f.slice(4)), 'tests/socle.test.ts']
+  const testResults = tests.map((fichier, i) => ({
+    name: resolve(__dirname, '../../app', fichier),
+    assertionResults: Array.from({ length: i + 1 }, () => ({ status: 'passed', title: 'recette SQL, privé' })),
+  }))
+  const rapport = { testResults }
+  const details = recette + '=1, ' + tests[1] + '=2, ' + tests[2] + '=3'
+  assert.deepEqual(verifierResultats(tests, rapport, ajouts), { total: 10, details })
+  assert.equal(verifierResultats(tests, rapport, [ajouts[0]]).details, recette + '=1, ' + tests[1] + '=2')
+  assert.equal(verifierResultats(tests, rapport, ['app/tests/socle.test.ts']).details, recette + '=1')
+  testResults[1].assertionResults[0].status = 'pending'
+  assert.throws(() => verifierResultats(tests, rapport, ajouts), /absent/)
+})
+
+test('refus des noms qui pourraient modifier le contenu de la sortie GitHub', () => {
+  for (const nom of ['nom\nparcours=12', 'a,b', 'a=4', 'a$(id)', 'a%0Ab']) {
+    const fichier = 'tests/domaines/01-location/' + nom + '.test.ts'
+    const rapport = { testResults: [{
+      name: resolve(__dirname, '../../app', fichier), assertionResults: [{ status: 'passed' }],
+    }] }
+    assert.throws(() => verifierResultats([fichier], rapport, ['app/' + fichier]), /non transmissible/)
+  }
 })
 
 test('un rapport Playwright vide, instable ou incomplet bloque le contrôle', () => {
@@ -163,6 +189,25 @@ test('les preuves reçues sur commentaire lient la révision aux trois travaux e
   const [revision, ...preuves] = jobs.verifier.steps
   for (const source of ['github.event.pull_request.head.sha', 'github.base_ref', 'github.run_id']) {
     assert.ok(revision.name.includes(source))
+  }
+  const detail = preuves.pop()
+  assert.equal(detail.if, jobs.domaines.if)
+  assert.equal(detail.env.DETAILS, '${{ needs.domaines.outputs.details }}')
+  assert.equal(jobs.domaines.outputs.details, '${{ steps.selection.outputs.details }}')
+  assert.ok(detail.name.includes(detail.env.DETAILS))
+  assert.ok(!detail.run.includes('${{'))
+  assert.equal(detail['continue-on-error'], undefined)
+  const decision = DETAILS => {
+    const r = spawnSync('bash', ['-ec', detail.run], { env: { ...process.env, DETAILS } })
+    if (r.error) throw r.error
+    return r.status
+  }
+  const controle = recette + '=1'
+  const modifie = 'tests/domaines/01-location/parc.test.ts=22'
+  assert.equal(decision(controle), 0)
+  assert.equal(decision(controle + ', ' + modifie), 0)
+  for (const invalide of ['', modifie, recette + '=0', controle + ', mauvaise ligne', controle + '\nprive']) {
+    assert.notEqual(decision(invalide), 0)
   }
   assert.equal(preuves.length, controles.length)
   for (const [index, etape] of preuves.entries()) {

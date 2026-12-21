@@ -621,3 +621,4 @@
 20261221071326_socle_suivi_plan.sql
 20261221103017_socle_decompte_charges.sql
 20261221110906_socle_entree_logement.sql
+20261221130637_socle_notifications_conge.sql

@@ -9,7 +9,7 @@ import type { Page } from "@playwright/test";
 export async function ecranDomaine(domaine: string, entree: string) {
   const fichier = resolve("src/app/globals.css");
   const source = readFileSync(fichier, "utf8").replace('@import "tailwindcss";',
-    `@import "tailwindcss" source(none);\n@source "../domaines/${domaine}";\n@source "../components/ui";`);
+    `@import "tailwindcss" source(none);\n@source "../domaines/${domaine}";\n@source "../components/ui";\n@source "../socle";`);
   const { css } = await postcss([tailwind()]).process(source, { from: fichier });
   const paquet = await rolldown({
     input: resolve(__dirname, "../domaines", domaine, entree),

@@ -126,6 +126,7 @@ jobs:
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221133554_socle_sortie_logement.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221141352_socle_restitution_depot.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221142720_socle_cycles_occupation.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221150606_socle_contrat_intervention.sql
           npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts tests/domaines/01-location/signature.test.ts tests/domaines/01-location/activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '

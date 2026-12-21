@@ -9,6 +9,12 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |quittance.emise|01|02|quittance_id,bail_id|
 |ecriture.creee|05|06|ecriture_id|
 |incident.signale|07|08,09|incident_id,lot_id|
+|incident.rattache|07|09|incident_id,bail_id|
+|incident.qualifie|07|08|incident_id,qualification_id|
+|artisan.choisi|08|07,09|incident_id,qualification_id,devis_id,artisan_id,intervention_id|
+|intervention.acceptee|08|07,09|incident_id,intervention_id|
+|intervention.refusee|08|07,09|incident_id,intervention_id|
+|creneau.libere|09|07,08|intervention_id,creneau_id|
 |intervention.planifiee|09|07,08|intervention_id,creneau_id|
 |facture.validee|08|01,05,07|facture_id,intervention_id|
 |conge.enregistre|01|03,09,11|conge_id,bail_id|
@@ -17,6 +23,20 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |lot.vacant|01|03,11|lot_id|
 |candidat.inscrit|12|03|candidat_id|
 |candidature.retenue|03|01,04,12|candidature_id,lot_id|
+
+## Intervention en gestion directe
+
+Extension du 21 décembre 2026. Les treize faits initiaux restent inchangés. Les six ajouts suivent la version 1. Cette section définit les conditions de publication que chaque tâche métier doit faire respecter. Déclarer un type dans la file ne réalise aucune action utilisateur.
+
+1. **Signalement.** 07 publie `incident.signale` avec pour clé l’incident. Si un bail a été vérifié sur ce lot, 07 publie aussi `incident.rattache` avec la même clé, dans un autre type. Un dossier de lot ambigu reste sans rattachement. 09 doit vérifier le bail, le lot et l’accès actuel du locataire avant de proposer un rendez-vous. Un `conge.enregistre` commande un réexamen des droits.
+2. **Qualification.** Après imputation motivée du bailleur, 07 publie `incident.qualifie` avec pour clé la qualification. 08 attend aussi le signalement. Ni l’un ni l’autre ne désigne une personne. La motivation et les photos restent privées.
+3. **Choix.** Le bailleur habilité retient explicitement un devis valide, sur la qualification vérifiée. 08 lie en une transaction le devis, l’artisan et une seule intervention à l’incident. La clé de `artisan.choisi` est l’intervention. Seul l’artisan choisi peut répondre. 08 publie exactement une des deux réponses `intervention.acceptee` ou `intervention.refusee` avec la même clé métier. Le refus est définitif pour cette intervention. Un nouveau choix crée une autre intervention.
+4. **Rendez-vous.** 09 attend le choix et l’acceptation concordants. La clé de `intervention.planifiee` est le créneau confirmé. Sa référence est unique et jamais réutilisée. Annuler publie `creneau.libere` pour ce créneau. Déplacer publie dans une seule transaction la libération de l’ancien et la confirmation du nouveau. Une demande de report seule ne change rien. 07 et 08 gardent la trace de chaque libération, qui prime sur toute confirmation tardive du même créneau.
+5. **Facture.** Après intervention terminée et vérification humaine de la version déposée, 08 publie `facture.validee` avec pour clé la facture. 07 rattache ce fait à l’intervention choisie. 01 conserve une seule référence de dépense. Aucune écriture de paiement.
+
+Les identifiants sont propres à l’organisation. Un prérequis reçu en retard impose d’attendre ou de reprendre la livraison en échec avec un ticket. L’ordre d’arrivée seul ne suffit pas à autoriser une transition. Les émetteurs vérifient les liens et l’exclusivité des décisions sous verrou. Le contrôle de forme par `socle.emettre` ne vérifie ni les droits de la personne ni l’existence des objets.
+
+Pour revenir aux treize faits, arrêter les traitements de la nouvelle chaîne puis appliquer le [retour](../app/supabase/retours-arriere/20261221150606_socle_contrat_intervention.retour.sql). Les traces restent en place. Réappliquer la migration avant toute reprise de ces traitements.
 
 ## Exécution
 

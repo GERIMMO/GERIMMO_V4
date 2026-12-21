@@ -8,8 +8,34 @@ const contrats = readFileSync("../docs/EVENEMENTS.md", "utf8")
   .split("\n").filter(ligne => /^\|[a-z_]+\./.test(ligne))
   .map(ligne => ligne.split("|").slice(1, 5));
 
-test("les treize faits ont des destinataires uniques et un émetteur connu", () => {
-  expect(new Set(contrats.map(([type]) => type)).size).toBe(13);
+// L’attendu est indépendant du document et de la migration publiée.
+const initiaux = [
+  "bail.signe|01|02,03,04,05,06,11|bail_id,lot_id",
+  "loyer.recu|01|01,02,05|encaissement_id,bail_id",
+  "quittance.emise|01|02|quittance_id,bail_id",
+  "ecriture.creee|05|06|ecriture_id",
+  "incident.signale|07|08,09|incident_id,lot_id",
+  "intervention.planifiee|09|07,08|intervention_id,creneau_id",
+  "facture.validee|08|01,05,07|facture_id,intervention_id",
+  "conge.enregistre|01|03,09,11|conge_id,bail_id",
+  "edl_sortie.signe|01|01,11|edl_id,bail_id",
+  "depot.restitue|01|02,05|restitution_id,bail_id",
+  "lot.vacant|01|03,11|lot_id",
+  "candidat.inscrit|12|03|candidat_id",
+  "candidature.retenue|03|01,04,12|candidature_id,lot_id",
+];
+const intervention = [
+  "incident.rattache|07|09|incident_id,bail_id",
+  "incident.qualifie|07|08|incident_id,qualification_id",
+  "artisan.choisi|08|07,09|incident_id,qualification_id,devis_id,artisan_id,intervention_id",
+  "intervention.acceptee|08|07,09|incident_id,intervention_id",
+  "intervention.refusee|08|07,09|incident_id,intervention_id",
+  "creneau.libere|09|07,08|intervention_id,creneau_id",
+];
+
+test("les treize faits initiaux et les six ajouts ont exactement les rôles et données convenus", () => {
+  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention].sort());
+  expect(new Set(contrats.map(([type]) => type)).size).toBe(19);
   for (const [, source, cibles] of contrats) {
     const liste = cibles.split(",");
     expect(new Set(liste).size).toBe(liste.length);
@@ -37,6 +63,10 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle", asy
       const data = Object.fromEntries(champs.split(",").map(k => [k,randomUUID()]));
       // Avant la première émission, aucun doublon ne peut masquer un défaut de validation.
       await expect(emit(a, type, { ...data, hors_contrat: randomUUID() })).rejects.toThrow("Objet hors contrat");
+      for (const champ of champs.split(",")) {
+        await expect(emit(a, type, { ...data, [champ]: undefined })).rejects.toThrow("UUID requis");
+        await expect(emit(a, type, { ...data, [champ]: "invalide" })).rejects.toThrow();
+      }
       const refus = await pool.query(
         "select id from socle.evenements where organization_id = $1 and type = $2", [a, type],
       );
@@ -46,6 +76,69 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle", asy
       const resultat = await pool.query(`select emetteur,domaine from socle.evenements e
         join socle.livraisons l on l.evenement_id=e.id where e.id=$1 order by domaine`, [ids[0]]);
       expect(resultat.rows).toEqual(cibles.split(",").map(domaine => ({ emetteur: source, domaine })));
+      if (intervention.some(ligne => ligne.startsWith(type + "|"))) {
+        const premier = champs.split(",")[0];
+        await expect(emit(a, type, { ...data, [premier]: randomUUID() })).rejects.toMatchObject({ code: "P0002" });
+        const autre = await emit(b, type, data);
+        expect(autre).not.toBe(ids[0]);
+        const traces = await pool.query(
+          `select domaine, etat from socle.journal
+           where organization_id = $1 and evenement_id = $2 order by domaine`, [b, autre],
+        );
+        expect(traces.rows).toEqual(cibles.split(",").map(domaine => ({ domaine, etat: "attente" })));
+        await expect(pool.query("select socle.reprendre($1,$2,$3,'T-7')", [a, autre, cibles.split(",")[0]]))
+          .rejects.toThrow("Aucun échec à reprendre");
+      }
+    }
+    // Retirer les six nouvelles émissions puis les rétablir sans perdre une
+    // seule livraison, même si des messages sont encore en attente.
+    const migration = "20261221150606_socle_contrat_intervention";
+    const connexion = await pool.connect();
+    try {
+      await connexion.query("begin");
+      const preuves = async () => (await connexion.query(
+        `select e.id, e.type, e.donnees, l.domaine, l.etat, j.numero, j.etat as trace
+           from socle.evenements e join socle.livraisons l
+             on (e.organization_id, e.id) = (l.organization_id, l.evenement_id)
+           join socle.journal j
+             on (l.organization_id, l.evenement_id, l.domaine) = (j.organization_id, j.evenement_id, j.domaine)
+          where e.organization_id=$1 order by j.numero`, [a],
+      )).rows;
+      const existant = await preuves();
+      expect(existant).toHaveLength(contrats.reduce((n, [, , cibles]) => n + cibles.split(",").length, 0));
+      const retenter = (type: string) => {
+        const { donnees } = existant.find(ligne => ligne.type === type);
+        return connexion.query("select socle.emettre($1,$2,'test',$3) as id", [a, type, donnees]);
+      };
+      const verifierDroits = async () => {
+        for (const role of ["anon", "authenticated", "service_role"]) {
+          const droits = await connexion.query(
+            "select has_function_privilege($1,'socle.emettre(uuid,text,text,jsonb)','execute') as acces", [role],
+          );
+          expect(droits.rows).toEqual([{ acces: false }]);
+        }
+      };
+      await connexion.query(readFileSync(`supabase/retours-arriere/${migration}.retour.sql`, "utf8"));
+      await verifierDroits();
+      for (const ligne of initiaux) await retenter(ligne.split("|")[0]);
+      for (const ligne of intervention) {
+        await connexion.query("savepoint inconnu");
+        await expect(retenter(ligne.split("|")[0])).rejects.toMatchObject({ code: "P0002" });
+        await connexion.query("rollback to inconnu");
+      }
+      expect(await preuves()).toEqual(existant);
+      const sql = readFileSync(`supabase/migrations/${migration}.sql`, "utf8");
+      await connexion.query(sql);
+      await connexion.query(sql);
+      await verifierDroits();
+      for (const [type] of contrats) {
+        const precedent = existant.find(ligne => ligne.type === type);
+        expect((await retenter(type)).rows).toEqual([{ id: precedent.id }]);
+      }
+      expect(await preuves()).toEqual(existant);
+    } finally {
+      await connexion.query("rollback");
+      connexion.release();
     }
     await expect(emit(a,"lot.vacant",{})).rejects.toThrow();
     await expect(emit(a,"lot.vacant",{lot_id:randomUUID()})).rejects.toThrow();

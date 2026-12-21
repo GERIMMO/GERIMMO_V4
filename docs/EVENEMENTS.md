@@ -16,6 +16,7 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |intervention.refusee|08|07,09|incident_id,intervention_id|
 |creneau.libere|09|07,08|intervention_id,creneau_id|
 |intervention.planifiee|09|07,08|intervention_id,creneau_id|
+|intervention.demarree|08|09|intervention_id,creneau_id|
 |facture.validee|08|01,05,07|facture_id,intervention_id|
 |conge.enregistre|01|03,09,11|conge_id,bail_id|
 |edl_sortie.signe|01|01,11|edl_id,bail_id|
@@ -35,6 +36,12 @@ Extension du 21 décembre 2026. Les treize faits initiaux restent inchangés. Le
 5. **Facture.** Après intervention terminée et vérification humaine de la version déposée, 08 publie `facture.validee` avec pour clé la facture. 07 rattache ce fait à l’intervention choisie. 01 conserve une seule référence de dépense. Aucune écriture de paiement.
 
 Les identifiants sont propres à l’organisation. Un prérequis reçu en retard impose d’attendre ou de reprendre la livraison en échec avec un ticket. L’ordre d’arrivée seul ne suffit pas à autoriser une transition. Les émetteurs vérifient les liens et l’exclusivité des décisions sous verrou. Le contrôle de forme par `socle.emettre` ne vérifie ni les droits de la personne ni l’existence des objets.
+
+### Démarrage de la mission
+
+Le vingtième fait de la version 1, `intervention.demarree`, complète les six ajouts précédents. Seul l’artisan retenu ayant accepté la mission peut la démarrer. L’intervention est la clé, la référence du créneau doit être celle de l’unique confirmation active. 08 et 09 sérialisent le démarrage et le retrait sur le fait de confirmation. Une libération déjà émise vers 08 interdit le démarrage, même avant sa livraison. Un démarrage déjà émis vers 09 interdit le retrait. La lecture de ces messages est limitée au destinataire concerné dans le socle.
+
+Arrêter 08 et 09 avant tout retour. Revenir d’abord sur [le suivi à vide](../app/supabase/retours-arriere/20261221161647_socle_suivi_missions.retour.sql), puis [le démarrage](../app/supabase/retours-arriere/20261221161629_socle_demarrage_intervention.retour.sql) pour retrouver les dix-neuf faits précédents.
 
 Pour revenir aux treize faits, arrêter les traitements de la nouvelle chaîne puis appliquer le [retour](../app/supabase/retours-arriere/20261221150606_socle_contrat_intervention.retour.sql). Les traces restent en place. Réappliquer la migration avant toute reprise de ces traitements.
 

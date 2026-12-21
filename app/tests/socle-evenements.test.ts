@@ -24,6 +24,7 @@ const initiaux = [
   "candidat.inscrit|12|03|candidat_id",
   "candidature.retenue|03|01,04,12|candidature_id,lot_id",
 ];
+const demarrage = "intervention.demarree|08|09|intervention_id,creneau_id";
 const intervention = [
   "incident.rattache|07|09|incident_id,bail_id",
   "incident.qualifie|07|08|incident_id,qualification_id",
@@ -33,9 +34,9 @@ const intervention = [
   "creneau.libere|09|07,08|intervention_id,creneau_id",
 ];
 
-test("les treize faits initiaux et les six ajouts ont exactement les rôles et données convenus", () => {
-  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention].sort());
-  expect(new Set(contrats.map(([type]) => type)).size).toBe(19);
+test("les treize faits initiaux et les sept ajouts ont exactement les rôles et données convenus", () => {
+  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage].sort());
+  expect(new Set(contrats.map(([type]) => type)).size).toBe(20);
   for (const [, source, cibles] of contrats) {
     const liste = cibles.split(",");
     expect(new Set(liste).size).toBe(liste.length);
@@ -76,7 +77,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const resultat = await pool.query(`select emetteur,domaine from socle.evenements e
         join socle.livraisons l on l.evenement_id=e.id where e.id=$1 order by domaine`, [ids[0]]);
       expect(resultat.rows).toEqual(cibles.split(",").map(domaine => ({ emetteur: source, domaine })));
-      if (intervention.some(ligne => ligne.startsWith(type + "|"))) {
+      if ([...intervention, demarrage].some(ligne => ligne.startsWith(type + "|"))) {
         const premier = champs.split(",")[0];
         await expect(emit(a, type, { ...data, [premier]: randomUUID() })).rejects.toMatchObject({ code: "P0002" });
         const autre = await emit(b, type, data);
@@ -90,7 +91,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           .rejects.toThrow("Aucun échec à reprendre");
       }
     }
-    // Retirer les six nouvelles émissions puis les rétablir sans perdre une
+    // Retirer les sept nouvelles émissions puis les rétablir sans perdre une
     // seule livraison, même si des messages sont encore en attente.
     const migration = "20261221150606_socle_contrat_intervention";
     const connexion = await pool.connect();
@@ -118,6 +119,12 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           expect(droits.rows).toEqual([{ acces: false }]);
         }
       };
+      await connexion.query(readFileSync("supabase/retours-arriere/20261221161629_socle_demarrage_intervention.retour.sql", "utf8"));
+      await verifierDroits();
+      for (const ligne of [...initiaux, ...intervention]) await retenter(ligne.split("|")[0]);
+      await connexion.query("savepoint demarrage");
+      await expect(retenter("intervention.demarree")).rejects.toMatchObject({ code: "P0002" });
+      await connexion.query("rollback to demarrage");
       await connexion.query(readFileSync(`supabase/retours-arriere/${migration}.retour.sql`, "utf8"));
       await verifierDroits();
       for (const ligne of initiaux) await retenter(ligne.split("|")[0]);
@@ -130,6 +137,9 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const sql = readFileSync(`supabase/migrations/${migration}.sql`, "utf8");
       await connexion.query(sql);
       await connexion.query(sql);
+      const extension = readFileSync("supabase/migrations/20261221161629_socle_demarrage_intervention.sql", "utf8");
+      await connexion.query(extension);
+      await connexion.query(extension);
       await verifierDroits();
       for (const [type] of contrats) {
         const precedent = existant.find(ligne => ligne.type === type);

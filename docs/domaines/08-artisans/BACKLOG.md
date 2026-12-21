@@ -4,7 +4,7 @@
 
 Une ligne par branche et demande de fusion vers `socle`, avec ses tests dans `app/tests/domaines/08-artisans` ou `app/e2e/domaines/08-artisans`. Les mentions **00** réservent les migrations, les droits et les raccordements partagés à la discussion socle. Relire AGENTS.md et cette liste à chaque tâche. Cocher après validation de la dernière révision par Claude, contrôles verts et fusion.
 
-- [ ] 01-choix **00** · A1 — Comparer les devis et enregistrer le choix humain. Tester l’expiration, une habilitation retirée, deux choix concurrents et une seule mission.
+- [x] 01-choix **00** · A1 — Comparer les devis et enregistrer le choix humain. Tester l’expiration, une habilitation retirée, deux choix concurrents et une seule mission.
 - [ ] 02-mission **00** · A2 — Accepter ou refuser, contrôler la réservation, le compte rendu et la photo. Tester le mauvais artisan et une ancienne mission après refus.
 - [ ] 03-facture **00** · A3 — Déposer, refuser puis valider la bonne version. Vérifier les pièces, le montant, un autre bailleur, une panne et l’unicité du fait émis.
 

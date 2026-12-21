@@ -54,7 +54,7 @@
 ## Visite et départ
 
 - [x] 33-visite-mobile · Saisir pièce et équipements sur écran de 390 px. Quand la visite est interrompue, retrouver observations, photos privées, compteurs et clés sans doublon.
-- [ ] 34-entree **00** · Signer l'entrée et remettre les copies. Quand un complément est demandé dans le délai applicable, dater l'ajout sans modifier le constat initial. Tester le premier mois de chauffe.
+- [x] 34-entree **00** · Signer l'entrée et remettre les copies. Quand un complément est demandé dans le délai applicable, dater l'ajout sans modifier le constat initial. Tester le premier mois de chauffe.
 - [ ] 35-conge-locataire · Calculer le préavis. Quand seule la première présentation est connue, ne pas lancer le délai. Vérifier nu ordinaire, réduction justifiée et meublé.
 - [ ] 36-conge-bailleur · Préparer le congé motivé. Quand le délai est insuffisant, la protection non résolue ou la reprise interdite, bloquer l'édition définitive.
 - [ ] 37-notification **00** · Enregistrer preuve et destinataires. Quand une notification est rejouée, produire un seul conge.enregistre. Distinguer jours dus selon l'auteur et la relocation.

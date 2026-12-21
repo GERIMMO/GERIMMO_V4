@@ -45,7 +45,7 @@ test("les treize faits initiaux et les six ajouts ont exactement les rôles et d
 
 // Base jetable dédiée, jamais la base des autres suites de parcours.
 const url = process.env.SOCLE_TEST_DB;
-test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle", async () => {
+test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, retour et double application", async () => {
   const cible = new URL(url!);
   expect(cible.hostname).toBe("127.0.0.1");
   expect(cible.pathname).toBe("/gerimmo_ci_socle");

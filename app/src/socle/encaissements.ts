@@ -17,12 +17,21 @@ export type CommandeEncaissement = {
   mode: typeof modes[number];
 };
 
+export async function compteConnecte() {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) throw new Error("Accès refusé.");
+  return user.id;
+}
+
 // L'identité vient de la session vérifiée. Le serveur verrouille le bail et
 // les justificatifs du droit jusqu'à la fin de la transaction.
-async function verifierBail(db: PoolClient, compteId: string, c: CommandeEncaissement) {
+export async function verifierBail(
+  db: PoolClient, compteId: string, c: { organisationId: string; bailId: string; datePaiement?: string },
+) {
   const { rows: [droit] } = await db.query(
     `select m.account_id, m.organization_id, m.role, m.status, b.id as bail_id,
-            public.aujourdhui_paris() >= $4::date as date_valide
+            public.aujourdhui_paris() >= coalesce($4::date,public.aujourdhui_paris()) as date_valide
      from public.accounts a
      join public.memberships m on m.account_id = a.id
      join public.organizations o on o.id = m.organization_id
@@ -48,6 +57,7 @@ async function verifierBail(db: PoolClient, compteId: string, c: CommandeEncaiss
   };
   if (!autoriseBail(contexte, c, "enregistrerPaiement")) throw new Error("Accès refusé.");
   if (!droit.date_valide) throw new RangeError("Le paiement ne peut pas être futur.");
+  return contexte;
 }
 
 // La clé historique empêche un doublon, y compris si deux sessions arrivent
@@ -79,9 +89,7 @@ async function enregistrer(db: PoolClient, compteId: string, c: CommandeEncaisse
 
 export async function enregistrerEncaissement(pool: Pool, commande: CommandeEncaissement) {
   const c = { ...commande };
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) throw new Error("Accès refusé.");
+  const compteId = await compteConnecte();
   const champs = ["organisationId", "bailId", "cle", "datePaiement", "montantCentimes", "mode"];
   if (Object.keys(c).some((champ) => !champs.includes(champ))
     || ![c.organisationId, c.bailId, c.cle].every((id) => typeof id === "string" && uuid.test(id))
@@ -94,9 +102,9 @@ export async function enregistrerEncaissement(pool: Pool, commande: CommandeEnca
   let detruire = false;
   try {
     await db.query("begin");
-    await verifierBail(db, user.id, c);
+    await verifierBail(db, compteId, c);
     const avant = await lireCouverture(db, c);
-    const paiement = await enregistrer(db, user.id, c);
+    const paiement = await enregistrer(db, compteId, c);
     // Seul le serveur peut écrire dans la file privée. Un ancien paiement
     // sans événement ne doit jamais être repris comme une nouvelle commande.
     await db.query("reset role");

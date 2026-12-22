@@ -8,6 +8,8 @@ import { verifierChoix } from "@/domaines/08-artisans/choix";
 import { ExamenFacture } from "@/domaines/08-artisans/decision-facture";
 import { deciderFacture } from "@/domaines/08-artisans/facture";
 import { lireProposition, plagesCommunes } from "@/domaines/09-rendez-vous/reservation";
+import { Arbitrage } from "@/domaines/09-rendez-vous/arbitrage-bailleur";
+import { lireAccord } from "@/domaines/09-rendez-vous/arbitrage";
 import { Agenda, libelle } from "@/domaines/09-rendez-vous/agenda";
 import { suivreIncident, verifierSuite, type Etape } from "@/domaines/07-incidents/suivi";
 import { FilIncident } from "@/domaines/07-incidents/fil";
@@ -42,9 +44,9 @@ function Loyer({ exemples }: Props) {
   </section>;
 }
 
-type Ecran = "fuite" | "choix" | "date" | "travaux" | "facture" | "refus" | "panne" | "suivi";
+type Ecran = "fuite" | "choix" | "date" | "arbitrage" | "travaux" | "facture" | "refus" | "panne" | "suivi";
 const roles: Record<Ecran, string> = {
-  fuite: "Locataire", choix: "Bailleur", date: "Locataire", travaux: "Artisan",
+  fuite: "Locataire", choix: "Bailleur", date: "Locataire", arbitrage: "Bailleur", travaux: "Artisan",
   facture: "Bailleur", refus: "Artisan", panne: "Bailleur", suivi: "Locataire",
 };
 
@@ -87,13 +89,26 @@ function Intervention({ exemples }: Props) {
       <p>{offre.entreprise} a accepté la mission. L’artisan est disponible de 10 h à 12 h. Déposez les horaires du locataire pour trouver le créneau commun.</p>
       <Agenda planning={{ confirme: null, depose: false, desaccord: false }} exemple={exemples.disponibilite} deposerAction={async p => {
         const [commun] = plagesCommunes(exemples.dates,lireProposition(p).dates);
-        if (!commun) return { confirme: null, depose: true, desaccord: true };
+        if (!commun) {
+          aller("arbitrage");
+          return { confirme: null, depose: true, desaccord: true };
+        }
         const horaire = { ...commun, id: "date-0" };
         reserver(horaire);
         aller("travaux");
         return { confirme: horaire, depose: false, desaccord: false };
       }} />
     </>}
+    {etape === "arbitrage" && <Arbitrage
+      alerte={{ id: "00000000-0000-4000-8000-000000000002", revision: 1 }}
+      arbitrerAction={async accord => {
+        const { debut, fin } = lireAccord(accord);
+        if (Date.parse(debut) <= Date.now()) throw new Error("Date passée.");
+        const horaire = { debut, fin, id: "date-0" };
+        reserver(horaire);
+        aller("travaux");
+        return horaire;
+      }} />}
     {etape === "travaux" && <>
       <h2 className="text-xl font-semibold">Rendez-vous confirmé</h2>
       <p>{offre.entreprise} · {libelle(date)} (Paris)</p>

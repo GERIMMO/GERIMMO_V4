@@ -28,4 +28,36 @@ if (process.env.E2E_USE_BUILD === "1") {
     await page.getByRole("button", { name: /Incident et facture/ }).click();
     await expect(page.getByRole("button", { name: /Signaler la fuite/ })).toBeVisible();
   });
+
+  for (const desaccord of [false, true]) {
+    const chemin = desaccord ? "accord du bailleur après alerte" : "réservation automatique";
+    test("essai guidé • " + chemin, async ({ page }) => {
+      await ouvrirEssai(page);
+      const bouton = (name: RegExp) => page.getByRole("button", { name }).click();
+      await bouton(/Incident et facture/);
+      await bouton(/Signaler la fuite/);
+      await page.getByRole("radio").first().check();
+      await page.getByRole("checkbox").check();
+      await bouton(/Confirmer le choix/);
+      const date = page.locator('input[name="jour"]');
+      const jour = await date.inputValue();
+      const horaires = async (debut: string, fin: string) => {
+        await page.locator('input[name="debut"]').fill(debut);
+        await page.locator('input[name="fin"]').fill(fin);
+      };
+      if (desaccord) await horaires("14:00", "15:00");
+      await bouton(/Enregistrer mes disponibilités/);
+      if (desaccord) {
+        await expect(page.getByText("Rôle simulé · Bailleur")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Rendez-vous à arbitrer" })).toBeVisible();
+        await date.fill(jour);
+        await horaires("15:00", "16:00");
+        await page.getByRole("checkbox").check();
+        await bouton(/Enregistrer l’accord/);
+      }
+      await expect(page.getByRole("heading", { name: "Rendez-vous confirmé" })).toBeVisible();
+      await expect(page.getByText(desaccord ? /15:00 – 16:00/ : /10:00 – 11:00/)).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Rendez-vous à arbitrer" })).toHaveCount(0);
+    });
+  }
 }

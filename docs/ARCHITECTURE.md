@@ -74,3 +74,7 @@ La réception de `conge.enregistre` alimente `socle.conges_planning`. Un congé 
 ### Recette isolée de la phase 1 · 21 décembre 2026
 
 Le [parcours de 00](../app/tests/socle/recette-intervention.ts) utilise les services de chaque domaine sur PostgreSQL jetable, avec des comptes et des documents fictifs. L’[essai guidé](RECETTE_PHASE_1.md) dans `/outils/recette-phase-1` est une présentation distincte, sans écriture métier. Il réutilise la préparation de quittance et les composants de choix, de réservation, de facture et de suivi. La page vérifie la cible Vercel dédiée à chaque requête avec le garde de déploiement. Elle ne s’affiche ni en production ni sur le Preview partagé. Aucun changement de proxy ou de droits d’accès.
+
+### Désaccord de planning · 09-06
+
+Une ligne ouverte dans [le registre privé](../app/supabase/migrations/20261222081814_socle_arbitrages_planning.sql) porte l’alerte du dossier. [La décision](../app/src/socle/arbitrages-planning.ts) vérifie la détention du lot, les droits du locataire et la version de l’alerte. Les deux participants restent destinataires des rappels. Seul l’identifiant du créneau confirmé voyage avec celui de la mission. Le [retour à vide](../app/supabase/retours-arriere/20261222081814_socle_arbitrages_planning.retour.sql) refuse d’effacer les décisions.

@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
-import { DeclarerIncident, QualifierIncident } from "@/domaines/07-incidents/formulaires";
+import { BotIncident } from "@/domaines/07-incidents/bot";
+import { QualifierIncident } from "@/domaines/07-incidents/formulaires";
 import { FilIncident } from "@/domaines/07-incidents/fil";
 import { Comparaison } from "@/domaines/08-artisans/comparaison";
 import { EspaceMission } from "@/domaines/08-artisans/espace-mission";
@@ -117,10 +118,10 @@ export function Parcours({ vue, envoyerAction }: { vue: Vue; envoyerAction: Acti
         <Atelier fiche={d} envoyer={envoyer} />
       </article>)}
     </> : <>
-      {vue.role === "locataire" && vue.logements.map(({ logement, cle, nom, dossiers }) =>
-        <details key={logement.bailId} open={!dossiers.length} className="mx-auto w-full max-w-lg">
-          <summary className="min-h-11 cursor-pointer py-3 font-medium">Nouveau signalement · {nom}</summary>
-          <DeclarerIncident contexte={{ ...logement, cle, auteur: "locataire" }} logement={nom}
+      {vue.role === "locataire" && vue.logements.map(({ logement, cle, nom, dossiers, reprise }) =>
+        <details key={logement.bailId} open={!!reprise || !dossiers.length} className="mx-auto w-full max-w-lg">
+          <summary className="min-h-11 cursor-pointer py-3 font-medium">{reprise ? "Reprendre le signalement" : "Nouveau signalement"} · {nom}</summary>
+          <BotIncident key={cle} contexte={{ ...logement, cle }} nom={nom} reprise={reprise}
             deposerAction={(fichier,identifiant) => envoyer({ action: "photo", logement, cle: identifiant, fichier })}
             declarerAction={saisie => envoyer({ action: "signaler", saisie })} />
         </details>)}

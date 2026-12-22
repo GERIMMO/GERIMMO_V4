@@ -113,3 +113,7 @@ Le [test](../app/tests/domaines/09-rendez-vous/parcours-espaces.ts) est importé
 Deux problèmes repérés au premier passage ont été corrigés. Le compte artisan de test devait respecter le même prérequis que celui du jeu de données de démonstration. Sur téléphone, le formulaire de signalement repoussait le suivi sous le premier écran. Il se replie maintenant dès qu’un dossier existe. La rubrique de report de l’artisan ne s’ouvre que si une décision est attendue.
 
 Hors de cette preuve, le téléphone physique, les échanges d’argent, l’envoi de messages réels et l’hébergement du coffre pour de vrais comptes. La [prévisualisation guidée](RECETTE_PHASE_1.md) reste sans persistance.
+
+### Reprise du signalement · 07-03
+
+Dans le [même essai R4](#r4-sur-trois-comptes), le locataire choisit une photo, attend « Photo enregistrée », puis recharge la page. L’assistant retrouve la photo privée. Le passage sur le site compilé emprunte aussi « Signaler un problème » avant de confirmer, puis revient à « Mes demandes ». À 390, 768 et 1 366 pixels, les contrôles de largeur couvrent la demande et sa reprise. Le refus des autres comptes, le remplacement, la double confirmation et le rejeu après ouverture du dossier suivant sont vérifiés dans [les tests du bot](../app/tests/domaines/07-incidents/bot.ts), importés par [signalement.test.ts](../app/tests/domaines/07-incidents/signalement.test.ts).

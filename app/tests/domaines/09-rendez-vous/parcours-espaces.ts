@@ -8,6 +8,7 @@ import { avecBase, logement, session, url } from "../../socle/banc-intervention"
 import { entreprise } from "../../socle/banc-artisans";
 import { ecranDomaine } from "../../socle/navigateur";
 import { jourFutur } from "../../socle/banc-planning";
+import type { PhotoBot } from "@/domaines/07-incidents/bot";
 import type { Espace } from "@/socle/interventions/acces";
 import { adresseDuBanc } from "@/socle/interventions/banc";
 import { lireEspace } from "@/socle/interventions/lecture";
@@ -43,7 +44,7 @@ test.skipIf(!url)("R4 • le coffre efface les métadonnées et refuse un rempla
       fichier: new File([new Uint8Array(contenu)],"avant.jpg"),
     });
     await expect(photo(new Uint8Array(4_194_305))).rejects.toThrow("4 Mo");
-    const id = await photo(origine);
+    const { photoId: id } = await photo(origine) as PhotoBot;
     const autreImage = await sharp(b.piece.contenu).resize(2,2).jpeg().toBuffer();
     await expect(photo(autreImage)).rejects.toThrow("Dépôt déjà utilisé");
     const { rows } = await pool.query(
@@ -66,8 +67,9 @@ test.skipIf(!url)("R4 • comptes et pièces, refus d’un fichier invalide, d�
     session.compte = b.locataire;
     await expect(executer(pool,{ ...c, fichier: new File(["faux"],"avant.png") })).rejects.toThrow();
     await expect(executer(pool,{ ...c, logement: { organisationId, lotId, bailId: autre.bailId } })).rejects.toThrow("refusé");
-    const photoId = String(await executer(pool,c));
-    expect(await executer(pool,c)).toBe(photoId);
+    const premiere = await executer(pool,c) as PhotoBot;
+    const { photoId } = premiere;
+    expect(await executer(pool,c)).toEqual(premiere);
     const { rows: [piece] } = await pool.query("select contenu from socle.pieces_interventions where organization_id=$1 and id=$2",
       [organisationId,photoId]);
     expect(piece.contenu.subarray(0,3)).toEqual(Buffer.from([0xff,0xd8,0xff]));
@@ -185,8 +187,19 @@ test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion 
       await loc.locator('input[type="file"]').setInputFiles({
         name: "avant.png", mimeType: "image/png", buffer: b.piece.contenu,
       });
+      await loc.getByText(/Photo enregistrée/).waitFor();
+      await loc.page().reload();
+      await loc.getByText(/J’ai retrouvé la photo/).waitFor();
+      await loc.getByAltText("Votre photo avant envoi").waitFor();
+      await verifierLargeurs(loc,"reprise");
+      if (application) {
+        await loc.page().goto(application+"/locataire/"+organisationId+"/incident");
+        await loc.getByText(/J’ai retrouvé la photo/).waitFor();
+        expect(await loc.page().getByRole("region",{ name: "Assistant de signalement" }).count()).toBe(1);
+      }
       await loc.getByRole("button",{ name: "Envoyer le signalement" }).click();
       await loc.getByText("En attente de qualification").first().waitFor();
+      if (application) await loc.page().goto(application+"/locataire/"+organisationId+"/demandes");
       await loc.page().reload();
       await loc.getByText("En attente de qualification").first().waitFor();
       expect(await avecSession(autre.bailleur,() => lireEspace(pool,{ role: "bailleur", organisationId })))

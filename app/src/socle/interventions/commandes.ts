@@ -7,7 +7,8 @@ import type { DecisionFacture } from "@/domaines/08-artisans/facture";
 import type { Accord } from "@/domaines/09-rendez-vous/arbitrage";
 import type { Proposition } from "@/domaines/09-rendez-vous/reservation";
 import type { DemandeReport, DecisionReport } from "@/domaines/09-rendez-vous/report";
-import { declarerIncident, qualifierIncident, verifierAccesIncident, type Dossier } from "../signalements";
+import { confirmerBot, joindreAuBot } from "./bot";
+import { qualifierIncident, verifierAccesIncident, type Dossier } from "../signalements";
 import { solliciterArtisan } from "../consultations-artisans";
 import { choisirArtisan, deposerDevis } from "../choix-artisan";
 import { repondreMission, demarrerMission } from "../missions";
@@ -59,7 +60,7 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
       if (!permis.rowCount) throw new Error("Accès refusé.");
     });
   }
-  if (c.action === "photo") return deposerPiece(pool,{ type: "signalement", logement: c.logement },c.cle,c.fichier);
+  if (c.action === "photo") return joindreAuBot(pool,c.logement,c.cle,c.fichier);
   if (c.action === "apres") return deposerPiece(pool,{ type: "apres", mission: c.mission },c.cle,c.fichier);
   if (c.action === "chercher") return chercherArtisans(pool,c.dossier,c.travaux);
   if (c.action === "relire") return examinerFacture(pool,c.mission,coffre(c.mission.organisationId).justificatifs);
@@ -67,15 +68,14 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
   const org = c.action === "signaler" ? c.saisie.organisationId
     : c.action === "qualifier" || c.action === "consulter" || c.action === "devis" || c.action === "choisir"
       ? c.dossier.organisationId : c.mission.organisationId;
-  const { signalement, justificatifs } = coffre(org);
+  const { justificatifs } = coffre(org);
   async function livrer<T>(resultat: T) {
     await livraison(pool,org);
     return resultat;
   }
   switch (c.action) {
     case "signaler":
-      if (c.saisie.auteur !== "locataire") throw new Error("Accès refusé.");
-      await declarerIncident(pool,c.saisie,signalement);
+      await confirmerBot(pool,c.saisie);
       break;
     case "qualifier": await qualifierIncident(pool,c.dossier,c.decision); break;
     case "consulter": await solliciterArtisan(pool,c.dossier,c.artisan,c.travaux); break;

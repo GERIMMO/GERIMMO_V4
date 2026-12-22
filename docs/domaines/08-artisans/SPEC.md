@@ -30,3 +30,10 @@ Les scénarios de ce document sont des critères de recette sur données fictive
 ### Portée de la continuité d’une mission acceptée
 
 Le maintien après expiration porte sur le contrat accepté par l’artisan. Un créneau libéré ne permet aucun démarrage. Après la fin des travaux, le même compte conserve la lecture et peut déposer ou rectifier la facture selon les règles de 08. Répéter à l’identique le démarrage, le dépôt de la photo déjà retenue ou la fin renvoie le résultat initial. Aucun nouveau démarrage, aucune autre photo ni modification du compte rendu. Les réponses et réserves recueillies par 07 n’accordent aucun droit supplémentaire à 08. Une mission refusée ne bénéficie pas du maintien.
+
+## 08-05 · Publication du profil et nouvelle demande
+
+- [La fiche 08](FICHE.md) vise un réseau public. [Q145](../../../QUESTIONS.md) réserve la publication automatique et la reprise des anciens profils. Tant que ce point est ouvert, conserver le choix de l’artisan selon R-ART-05 et R-ART-09. Si seule la visibilité manque à un profil validé, ouvrir directement « Zone et métiers » depuis le rappel d’« Aujourd’hui ». L’artisan voit ce que la publication rend visible avant d’agir, puis peut revenir sur son choix.
+- Une invitation en attente ne donne aucun accès. L’acceptation autorise le propriétaire qui a invité l’artisan à le consulter, sous les mêmes contrôles de validation, de zone, de métier et d’habilitation. Les autres propriétaires ne voient pas ce profil privé. La recherche d’essai de devis ne donne aucune coordonnée.
+- Selon [Q30](../../../QUESTIONS.md), afficher seulement la fin de l’absence en cours à Paris. Les deux jours limites sont inclus. Ne proposer aucun bouton de demande pour une entreprise absente. La base vérifie de nouveau au moment de la demande, même après affichage de la liste.
+- Une demande réussie avant le départ garde sa référence en cas de nouvel envoi. L’artisan peut y répondre et le propriétaire peut choisir l’offre pendant l’absence. Le chantier continue.

@@ -5,7 +5,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { lireMontant } from "@/lib/saisie-montant";
-import type { Travaux } from "@/domaines/08-artisans/choix";
+import type { EntrepriseTrouvee, Travaux } from "@/domaines/08-artisans/choix";
 import type { Demande, DossierBailleur } from "./lecture";
 import type { Envoyer } from "./envoi";
 
@@ -19,11 +19,13 @@ const natures = {
 };
 
 export function Consulter({ fiche, envoyer }: { fiche: DossierBailleur; envoyer: Envoyer }) {
-  const [liste, afficher] = useState<{ id: string; nom: string }[] | null>(null);
+  const [liste, afficher] = useState<EntrepriseTrouvee[] | null>(null);
   const [message, informer] = useState("");
   const [envoi, patienter] = useState(false);
   const verrou = useRef(false);
   const { dossier, travaux } = fiche;
+  const disponibles = liste?.filter(a => !a.absentJusquAu) ?? [];
+  const absents = liste?.filter(a => a.absentJusquAu) ?? [];
   return <form className="mx-auto grid min-w-0 max-w-lg gap-4 p-4" method="post" data-saisie-confirmee onSubmit={async e => {
     e.preventDefault();
     if (verrou.current) return;
@@ -35,10 +37,10 @@ export function Consulter({ fiche, envoyer }: { fiche: DossierBailleur; envoyer:
     patienter(true);
     informer("");
     try {
-      if (!liste?.length) {
-        const disponibles = await envoyer({ action: "chercher", dossier, travaux: choix });
-        afficher(disponibles);
-        if (!disponibles.length) informer("Aucun artisan disponible pour ces travaux.");
+      if (!disponibles.length) {
+        const resultats = await envoyer({ action: "chercher", dossier, travaux: choix });
+        afficher(resultats);
+        if (!resultats.length) informer("Aucun artisan disponible pour ces travaux.");
       } else {
         const artisan = String(saisie.get("artisan"));
         await envoyer({ action: "consulter", dossier, artisan, travaux: choix });
@@ -46,7 +48,10 @@ export function Consulter({ fiche, envoyer }: { fiche: DossierBailleur; envoyer:
         afficher(null);
         informer("Demande de devis enregistrée.");
       }
-    } catch { informer("Vérifiez les travaux et les demandes en cours avant de réessayer."); }
+    } catch {
+      afficher(null);
+      informer("La disponibilité a pu changer. Vérifiez les travaux et relancez la recherche.");
+    }
     finally { verrou.current = false; patienter(false); }
   }}>
     <h3 className="text-lg font-semibold">Demander un devis</h3>
@@ -65,13 +70,16 @@ export function Consulter({ fiche, envoyer }: { fiche: DossierBailleur; envoyer:
         {Object.entries(natures).filter(([id]) => !travaux || travaux.nature === id)
           .map(([id,nom]) => <option key={id} value={id}>{nom}</option>)}
       </select></label>
-      {!!liste?.length && <label>Entreprise<select name="artisan" className="block min-h-11 w-full rounded-md border p-2" required defaultValue="">
+      {absents.length > 0 && <ul aria-label="Absences en cours" className="grid gap-2 text-sm [overflow-wrap:anywhere]">
+        {absents.map(a => <li key={a.id}>{a.nom} · Absent jusqu’au {a.absentJusquAu} inclus</li>)}
+      </ul>}
+      {disponibles.length > 0 && <label>Entreprise<select name="artisan" className="block min-h-11 w-full rounded-md border p-2" required defaultValue="">
         <option value="" disabled>Choisir</option>
-        {liste.map(a => <option key={a.id} value={a.id}>{a.nom}</option>)}
+        {disponibles.map(a => <option key={a.id} value={a.id}>{a.nom}</option>)}
       </select></label>}
     </fieldset>
     {message && <p role="status">{message}</p>}
-    <BoutonEnvoi className="min-h-11" enCours={envoi}>{liste?.length ? "Demander un devis" : "Trouver un artisan"}</BoutonEnvoi>
+    <BoutonEnvoi className="min-h-11" enCours={envoi}>{disponibles.length ? "Demander un devis" : "Trouver un artisan"}</BoutonEnvoi>
   </form>;
 }
 

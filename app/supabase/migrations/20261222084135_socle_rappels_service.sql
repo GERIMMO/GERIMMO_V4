@@ -80,6 +80,8 @@ begin
     -- La migration historique refuse à juste titre tout changement de signature
     -- qui perdrait la date de la précédente confirmation. Vérifier les deux règles
     -- avant de les déléguer, y compris si un environnement est en retard.
+    -- Un reformatage peut suffire à bloquer ce contrôle textuel. Dans ce cas,
+    -- relire D22 et ajuster les repères avant de relancer la migration.
     if position('r.debut_prevu = c.debut_prevu' in pg_get_functiondef(
         'public.rendez_vous_a_rappeler(integer)'::regprocedure))=0
       or position('on conflict (intervention_id, echeance, destinataire, debut_prevu)' in pg_get_functiondef(

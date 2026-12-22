@@ -14,7 +14,7 @@ C’est une démonstration sur des dossiers fictifs. Vous changez de rôle au co
 
 1. Revenez aux deux essais. Ouvrez **Incident et facture** et signalez la fuite fictive.
 2. Choisissez une entreprise. Vérifiez le nom et le montant avant de confirmer. L’acceptation de l’artisan est simulée.
-3. Choisissez un rendez-vous. Vérifiez la date et l’heure de Paris puis simulez la fin des travaux.
+3. L’artisan a indiqué 10 h à 12 h. Enregistrez la disponibilité proposée pour le locataire, de 9 h à 11 h. Vérifiez que le rendez-vous est automatiquement fixé de 10 h à 11 h, heure de Paris. Simulez ensuite la fin des travaux.
 4. Téléchargez le PDF fictif et comparez son montant à celui du devis. Pour tester une correction, refusez la facture avec le motif « Exemple fictif » et simulez un nouveau dépôt. La version doit changer.
 5. Validez la facture après avoir vérifié son montant. La panne qui apparaît est volontaire. Choisissez **Reprendre le suivi**. La validation doit apparaître une seule fois dans la liste des étapes.
 

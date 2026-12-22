@@ -24,10 +24,11 @@ test("le motif et les trois propositions sont obligatoires", () => {
 
 async function situation(pool: Pool) {
   const t = await planningTest(pool);
-  const [ancien] = await t.proposer();
+  await t.proposer();
   session.compte = t.b.locataire;
+  const saisie = plages();
+  const ancien = (await t.deposer(saisie)).confirme!;
   const initial = ancien.id;
-  await t.confirmer(initial);
   const demande = () => ({ ...plages(30), initial, motif: "Absent ce jour-là" });
   const soumettre = (d: DemandeReport) => demanderReport(pool,t.mission,d);
   const reponse = (d: DecisionReport) => repondreReport(pool,t.mission,d);
@@ -43,7 +44,7 @@ async function situation(pool: Pool) {
   const faits = async () => (await pool.query(
     `select type,donnees->>'creneau_id' as id from socle.evenements where organization_id=$1
       and type in ('creneau.libere','intervention.planifiee') order by cree_le`, [t.org])).rows;
-  return { ...t, ancien, initial, demande, soumettre, reponse, annuler, vue, enAttente, faits };
+  return { ...t, ancien, saisie, initial, demande, soumettre, reponse, annuler, vue, enAttente, faits };
 }
 
 test.skipIf(!url)("report SQL, double demande et accord unique, ancien horaire caduc même après rejeu", () => avecBase(async pool => {
@@ -53,7 +54,7 @@ test.skipIf(!url)("report SQL, double demande et accord unique, ancien horaire c
   await expect(t.soumettre({ ...d,motif: "Autre" })).rejects.toThrow("différente");
   await expect(t.soumettre(t.demande())).rejects.toThrow("en attente");
   await expect(t.reponse(accord)).rejects.toThrow("refusé");
-  await expect(t.confirmer(choix.id)).rejects.toThrow("impossible");
+  await expect(t.deposer({ ...plages(30), cle: choix.id })).rejects.toThrow("déjà");
   expect((await t.consulter()).confirme).toEqual(t.ancien);
   const dates = await pool.query("select demande_le,expire_le from socle.reports_planning where organization_id=$1", [t.org]);
   expect(dates.rowCount).toBe(1);
@@ -67,7 +68,7 @@ test.skipIf(!url)("report SQL, double demande et accord unique, ancien horaire c
   expect((await t.consulter(true)).confirme).toEqual(choix);
   session.compte = t.b.locataire;
   expect(await t.soumettre(d)).toBe("accepte");
-  await expect(t.confirmer(t.initial)).rejects.toThrow("indisponible");
+  expect((await t.deposer(t.saisie)).confirme?.id).not.toBe(t.initial);
   expect((await t.consulter()).confirme).toEqual(choix);
   expect(await t.faits()).toEqual([{ type: "intervention.planifiee", id: t.initial },
     { type: "creneau.libere", id: t.initial },{ type: "intervention.planifiee", id: choix.id }]);
@@ -121,11 +122,11 @@ test.skipIf(!url)("R2, indisponibilité après la demande et accès retiré du d
   const t = await situation(pool);
   const { accord } = await t.enAttente();
   const u = await autreMission(pool,t.a);
-  const [nouveau] = await u.proposer(plages(30));
+  await u.proposer(plages(30));
   session.compte = u.b.locataire;
   await expect(t.vue()).rejects.toThrow("refusé");
   await expect(t.annuler()).rejects.toThrow("refusé");
-  await u.confirmer(nouveau.id);
+  expect((await u.deposer(plages(30))).confirme).not.toBeNull();
   session.compte = t.a.compte;
   await pool.query("update public.memberships set status='inactive' where organization_id=$1 and account_id=$2", [t.org,t.b.locataire]);
   await expect(t.reponse(accord)).rejects.toThrow("refusé");
@@ -156,15 +157,16 @@ test.skipIf(!url)("R2, moins de 24 h, seule l’annulation motivée est permise 
   await expect(t.annuler(" ")).rejects.toThrow("Motif");
   expect(await Promise.all([t.annuler(),t.annuler()])).toEqual([{ tardive: true },{ tardive: true }]);
   await expect(t.annuler("Autre")).rejects.toThrow("incompatible");
-  await expect(t.confirmer(t.initial)).rejects.toThrow("indisponible");
+  expect((await t.deposer(t.saisie)).confirme?.id).not.toBe(t.initial);
   expect((await t.consulter()).confirme).toBeNull();
   expect((await pool.query("select motif,tardive from socle.liberations_planning where organization_id=$1", [t.org])).rows)
     .toEqual([{ motif: "Empêchement", tardive: true }]);
   expect(await t.faits()).toHaveLength(2);
   session.compte = t.a.compte;
-  const [nouveau] = await t.proposer(plages(20));
+  await t.proposer(plages(20));
   session.compte = t.b.locataire;
-  expect(await t.confirmer(nouveau.id)).toEqual(nouveau);
+  const nouveau = (await t.deposer(plages(20))).confirme!;
+  expect(nouveau.id).not.toBe(t.initial);
   await t.annuler();
   expect((await t.consulter()).confirme).toEqual(nouveau);
 }));

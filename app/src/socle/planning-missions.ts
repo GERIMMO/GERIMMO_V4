@@ -70,9 +70,10 @@ export async function ouvrirPlanning(db: PoolClient, m: Mission, compte: string,
       for update of m for share of p,a,u`, referenceMission(m));
   if (!fiche) throw new Error("Accès refusé.");
   if (role === "locataire") {
+    if (compte === fiche.compte_id) throw new Error("Accès refusé.");
     await verifierHabitant(db, compte, { organisationId: m.organisationId, lotId: fiche.lot_id, bailId: fiche.bail_id });
   } else if (role !== "artisan" || compte !== fiche.compte_id) throw new Error("Accès refusé.");
-  return { ...m, artisanId: String(fiche.artisan_id), artisan: String(fiche.compte_id) };
+  return { ...m, lotId: String(fiche.lot_id), bailId: fiche.bail_id as string | null, artisanId: String(fiche.artisan_id), artisan: String(fiche.compte_id) };
 }
 
 export type Agenda = Awaited<ReturnType<typeof ouvrirPlanning>>;

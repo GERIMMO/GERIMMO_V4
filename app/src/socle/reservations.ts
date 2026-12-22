@@ -1,6 +1,7 @@
 import "server-only";
 import type { Pool, PoolClient } from "pg";
-import { lireProposition, type Proposition, type Plage, type Creneau, type Planning } from "@/domaines/09-rendez-vous/reservation";
+import { habitantActuel } from "./droits-intervention";
+import { lireProposition, plagesCommunes, type Proposition, type Plage, type Creneau, type Planning } from "@/domaines/09-rendez-vous/reservation";
 import { compteConnecte } from "./droits-bail";
 import { referenceMission, type Mission } from "./confirmation-intervention";
 import { ouvrirPlanning, type Agenda, type RolePlanning } from "./planning-missions";
@@ -49,52 +50,78 @@ export async function lireCreneaux(db: PoolClient, a: Agenda) {
   return rows;
 }
 
-export async function proposerDates(pool: Pool, mission: Mission, proposition: Proposition) {
-  const m = { ...mission }, p = lireProposition(proposition);
-  const compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
-    const a = await ouvrirPlanning(db,m,compte,"artisan");
-    const lignes = await lireCreneaux(db,a);
-    const meme = lignes.filter(l => l.proposition_id === p.cle);
-    if (meme.length) {
-      if (meme.length !== p.dates.length || meme.some((l,i) => l.propose_par !== compte
-        || l.debut.toISOString() !== p.dates[i].debut || l.fin.toISOString() !== p.dates[i].fin)) {
-        throw new Error("Proposition différente.");
-      }
-      return meme.map(creneau);
-    }
-    if (lignes.some(l => l.statut === "confirme")) throw new Error("Rendez-vous déjà confirmé.");
-    await verrouillerAgenda(db,a);
-    for (const d of p.dates) {
-      if (!await disponible(db,a,d)) throw new Error("Créneau indisponible.");
-    }
-    await db.query(
-      `update socle.creneaux_planning set statut='ecarte' where organization_id=$1 and intervention_id=$2
-        and statut='propose'`, referenceMission(a));
-    const offres: Creneau[] = [];
-    for (const d of p.dates) {
-      const { rows: [l] } = await db.query(
-        `insert into socle.creneaux_planning
-          (organization_id,intervention_id,artisan_id,proposition_id,propose_par,debut,fin)
-         values($1,$2,$3,$4,$5,$6,$7) returning id`, [...referenceMission(a),a.artisanId,p.cle,compte,d.debut,d.fin]);
-      offres.push({ id: String(l.id), ...d });
-    }
-    return offres;
-  });
+type Depot = { cle: string; role_planning: RolePlanning; compte_id: string; plages: Plage[] };
+
+export async function depotsActuels(db: PoolClient, a: Agenda) {
+  const { rows } = await db.query<Depot>(
+    `select cle,role_planning,compte_id,plages from socle.disponibilites_planning
+      where organization_id=$1 and intervention_id=$2 and active`, referenceMission(a));
+  const artisan = rows.find(d => d.role_planning === "artisan" && d.compte_id === a.artisan);
+  const occupant = rows.find(d => d.role_planning === "locataire");
+  // Un ancien locataire ne peut jamais provoquer une réservation après son départ.
+  const locataire = occupant && await habitantActuel(db,occupant.compte_id,a) ? occupant : undefined;
+  return { artisan, locataire };
+}
+
+async function vue(db: PoolClient, a: Agenda, compte: string): Promise<Planning> {
+  const retenu = (await lireCreneaux(db,a)).find(l => l.statut === "confirme");
+  if (retenu) return { confirme: creneau(retenu), depose: false, desaccord: false };
+  const { artisan, locataire } = await depotsActuels(db,a);
+  return { confirme: null, depose: artisan?.compte_id === compte || locataire?.compte_id === compte,
+    desaccord: !!artisan && !!locataire };
 }
 
 export async function consulterPlanning(pool: Pool, mission: Mission, role: RolePlanning): Promise<Planning> {
   const m = { ...mission }, compte = await compteConnecte();
+  return dansTransaction(pool, async db => vue(db,await ouvrirPlanning(db,m,compte,role),compte));
+}
+
+// Le verrou de mission ordonne les dépôts, celui de l’agenda départage les
+// missions concurrentes. L’événement et les deux dépôts sont liés dans la même transaction.
+export async function deposerDisponibilites(pool: Pool, mission: Mission, role: RolePlanning, saisie: Proposition) {
+  const m = { ...mission }, p = lireProposition(saisie);
+  const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
     const a = await ouvrirPlanning(db,m,compte,role);
-    const lignes = await lireCreneaux(db,a);
-    const retenu = lignes.find(l => l.statut === "confirme");
-    if (retenu) return { confirme: creneau(retenu), choix: [] };
-    const choix: Creneau[] = [];
-    for (const l of lignes) {
-      if (l.statut === "propose" && l.propose_par === a.artisan && await disponible(db,a,creneau(l))) choix.push(creneau(l));
+    const ref = referenceMission(a);
+    const { rows: [deja] } = await db.query(
+      `select compte_id=$4 and role_planning=$5 and plages=$6::jsonb as identique
+         from socle.disponibilites_planning where organization_id=$1 and intervention_id=$2 and cle=$3`,
+      [...ref,p.cle,compte,role,JSON.stringify(p.dates)]);
+    if (deja) {
+      if (!deja.identique) throw new Error("Proposition différente.");
+      return vue(db,a,compte);
     }
-    return { confirme: null, choix };
+    const lignes = await lireCreneaux(db,a);
+    if (lignes.some(l => l.statut === "confirme")) throw new Error("Rendez-vous déjà confirmé.");
+    await verrouillerAgenda(db,a);
+    const { rows: [jour] } = await db.query("select clock_timestamp() as maintenant");
+    if (p.dates.some(d => new Date(d.debut) <= jour.maintenant)) throw new Error("Créneau indisponible.");
+    await db.query(
+      `update socle.disponibilites_planning set active=false
+        where organization_id=$1 and intervention_id=$2 and role_planning=$3 and active`, [...ref,role]);
+    await db.query(
+      `insert into socle.disponibilites_planning(organization_id,intervention_id,cle,role_planning,compte_id,plages)
+       values ($1,$2,$3,$4,$5,$6)`, [...ref,p.cle,role,compte,JSON.stringify(p.dates)]);
+    const { artisan, locataire } = await depotsActuels(db,a);
+    if (artisan && locataire) {
+      for (const plage of plagesCommunes(artisan.plages,locataire.plages)) {
+        if (!await disponible(db,a,plage)) continue;
+        // Les rappels utilisent les deux participants dans l’ordre réel des dépôts.
+        const premier = role === "artisan" ? locataire.compte_id : artisan.compte_id;
+        const { rows: [ligne] } = await db.query(
+          `insert into socle.creneaux_planning
+             (organization_id,intervention_id,artisan_id,proposition_id,propose_par,debut,fin)
+           values ($1,$2,$3,gen_random_uuid(),$4,$5,$6) returning id`,
+          [...ref,a.artisanId,premier,plage.debut,plage.fin]);
+        const confirme = await retenir(db,a,ligne.id,compte);
+        await db.query(
+          `update socle.disponibilites_planning set active=false,creneau_id=$3
+            where organization_id=$1 and intervention_id=$2 and active`, [...ref,confirme.id]);
+        return { confirme, depose: false, desaccord: false };
+      }
+    }
+    return { confirme: null, depose: true, desaccord: !!artisan && !!locataire };
   });
 }
 
@@ -111,17 +138,4 @@ export async function retenir(db: PoolClient, a: Agenda, id: string, compte: str
   await db.query("select socle.emettre($1,'intervention.planifiee',$2,$3)",
     [a.organisationId,id,{ intervention_id: a.interventionId, creneau_id: id }]);
   return creneau(choix);
-}
-
-export async function confirmerDate(pool: Pool, mission: Mission, id: string) {
-  const m = { ...mission }, compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
-    const a = await ouvrirPlanning(db,m,compte,"locataire");
-    const l = (await lireCreneaux(db,a)).find(l => l.id === id);
-    if (!l || l.propose_par !== a.artisan || l.propose_par === compte) throw new Error("Choix impossible.");
-    if (l.statut === "confirme" && l.confirme_par === compte) return creneau(l);
-    await verrouillerAgenda(db,a);
-    if (l.statut !== "propose" || !await disponible(db,a,creneau(l))) throw new Error("Créneau indisponible.");
-    return retenir(db,a,id,compte);
-  });
 }

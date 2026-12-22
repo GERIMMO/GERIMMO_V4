@@ -60,9 +60,10 @@ export function exemplesRecette(maintenant: Date) {
     emisLe: jour(0), valableJusquAu: jour(14), disponible: true, pdf: factureExemple(110 + i * 10),
   }));
   const proposition = lireProposition({ cle: "00000000-0000-4000-8000-000000000001",
-    dates: [5,7,9].map(n => ({ debut: jour(n) + "T10:00", fin: jour(n) + "T11:00" })) });
+    dates: [{ debut: jour(5) + "T10:00", fin: jour(5) + "T12:00" }] });
   return { recu: partiel.recus[0].montantCentimes, reste: partiel.resteCentimes,
     quittance: complet.quittance.texte, reprise: reprise.quittance.texte, offres,
+    disponibilite: { debut: jour(5) + "T09:00", fin: jour(5) + "T11:00" },
     dates: proposition.dates.map((d,i) => ({ ...d,id: "date-" + i })) };
 }
 export type ExemplesRecette = ReturnType<typeof exemplesRecette>;

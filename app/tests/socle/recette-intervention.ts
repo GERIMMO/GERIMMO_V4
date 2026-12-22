@@ -6,7 +6,7 @@ import { logement, session } from "./banc-intervention";
 import { ecranDomaine } from "./navigateur";
 import { entreprise, travaux } from "./banc-artisans";
 import { pieceFacture } from "./banc-factures";
-import { ouvrirAgenda, plages } from "./banc-planning";
+import { ouvrirAgenda, jourFutur, plages } from "./banc-planning";
 import type { Signalement, Qualification } from "@/domaines/07-incidents/signalement";
 import type { Choix } from "@/domaines/08-artisans/choix";
 import type { Reponse, CompteRendu } from "@/domaines/08-artisans/mission";
@@ -114,21 +114,24 @@ export async function interventionMobile(pool: Pool) {
     expect(await livrerSuivi(pool,org,"intervention.acceptee")).toBe("succes");
 
     const agenda = await ouvrirAgenda(pool,mission);
-    const dates = await agenda.proposer(plages());
+    await agenda.proposer(plages());
     session.compte = autre.locataire;
     await expect(agenda.consulter()).rejects.toThrow("refusé");
-    await expect(agenda.confirmer(dates[0].id)).rejects.toThrow("refusé");
+    await expect(agenda.deposer()).rejects.toThrow("refusé");
     session.compte = b.locataire;
     const calendrier = await telephone();
     await calendrier.exposeFunction("agenda", async () => ({ artisan: false, planning: await agenda.consulter() }));
-    await calendrier.exposeFunction("confirmer", agenda.confirmer);
+    const cle = randomUUID();
+    await calendrier.exposeFunction("deposer", async (p: ReturnType<typeof plages>) => agenda.deposer({ ...p, cle }));
     await (await ecranDomaine("09-rendez-vous","banc-reservation.tsx"))(calendrier);
-    await calendrier.getByRole("radio").first().check();
-    await calendrier.getByRole("button",{ name: "Confirmer le rendez-vous" }).click();
+    await calendrier.getByLabel("Date", { exact: true }).fill(jourFutur(15));
+    await calendrier.getByLabel("Début").fill("09:00");
+    await calendrier.getByLabel("Fin").fill("11:00");
+    await calendrier.getByRole("button",{ name: "Enregistrer mes disponibilités" }).click();
     await calendrier.getByText("Rendez-vous confirmé").waitFor();
     date = (await agenda.consulter()).confirme!.id;
-    expect(date).toBe(dates[0].id);
-    expect(await agenda.confirmer(date)).toEqual(dates[0]);
+    const [plage] = plages(15,"09:00","11:00").dates;
+    expect((await agenda.deposer({ cle, dates: [plage] })).confirme?.id).toBe(date);
 
     // 08 reçoit la date. La livraison à 07 est volontairement retardée.
     expect(await livrerReservation(pool,org,"intervention.planifiee")).toBe("succes");

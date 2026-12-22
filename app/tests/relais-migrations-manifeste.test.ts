@@ -420,6 +420,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261221164346_socle_reservations.sql",
       "20261221165643_socle_reports.sql",
       "20261221170924_socle_rappels_planning.sql",
+      "20261222075349_socle_disponibilites_croisees.sql",
     ]);
   });
 

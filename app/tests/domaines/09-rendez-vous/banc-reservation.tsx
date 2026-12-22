@@ -1,15 +1,12 @@
 import { createRoot } from "react-dom/client";
 import { installerProtectionSaisie } from "@/lib/protection-saisie";
 import { Agenda } from "@/domaines/09-rendez-vous/agenda";
-import type { Creneau, Planning, Proposition } from "@/domaines/09-rendez-vous/reservation";
+import type { Planning, Proposition } from "@/domaines/09-rendez-vous/reservation";
 
 declare function agenda(): Promise<{ artisan: boolean; planning: Planning }>;
-declare function proposer(p: Proposition): Promise<void>;
-declare function confirmer(id: string): Promise<Creneau>;
+declare function deposer(p: Proposition): Promise<Planning>;
 
-void agenda().then(({ artisan, planning }) => {
+void agenda().then(({ planning }) => {
   installerProtectionSaisie();
-  createRoot(document.querySelector("main")!).render(artisan
-    ? <Agenda planning={planning} proposerAction={proposer} />
-    : <Agenda planning={planning} confirmerAction={confirmer} />);
+  createRoot(document.querySelector("main")!).render(<Agenda planning={planning} deposerAction={deposer} />);
 });

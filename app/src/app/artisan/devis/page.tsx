@@ -1,3 +1,4 @@
+import { chargerInterventions } from "@/socle/interventions/espace";
 import { chargerFicheArtisan, chargerSollicitations, verifierAccesArtisan } from "../acces";
 import { CarteSollicitation } from "../carte-sollicitation";
 import { demandeAChiffrer } from "../libelles";
@@ -39,6 +40,7 @@ export default async function PageDevisArtisan(props: PageProps<"/artisan/devis"
   return (
     <div className="space-y-6">
       <EnteteSousPage rubrique="devis" titre="Demandes de devis" mention="Tous vos clients" />
+      {await chargerInterventions({ role: "artisan" })}
 
       {envoye && <Succes>Devis envoyé. Votre interlocuteur l’examine et vous répond.</Succes>}
 

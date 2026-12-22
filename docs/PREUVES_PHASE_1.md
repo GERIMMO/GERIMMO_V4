@@ -94,3 +94,22 @@ Les sources et les réserves sont conservées dans [QUESTIONS.md](../QUESTIONS.m
 | 09-02 | Conserver le rendez-vous initial en cas de refus ou de conflit | [report.test.ts](../app/tests/domaines/09-rendez-vous/report.test.ts) | [Réussi](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50854407667) · [n° 518](https://github.com/GERIMMO/GERIMMO_V4/pull/518) |
 | 09-03 | Revérifier les droits et la date avant toute simulation de rappel | [rappels.test.ts](../app/tests/domaines/09-rendez-vous/rappels.test.ts) | [Réussi](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50856964617) · [n° 519](https://github.com/GERIMMO/GERIMMO_V4/pull/519) |
 | 09-04 | Reprendre après une panne et retrouver une seule facture validée | [recette.test.ts](../app/tests/domaines/09-rendez-vous/recette.test.ts) | [Réussi](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50863425737) · [n° 521](https://github.com/GERIMMO/GERIMMO_V4/pull/521) |
+
+## R4 sur trois comptes
+
+Essais du 22/12/2026, Chrome sur Windows. Écrans vérifiés sur l’application compilée et l’émulateur Supabase local. Téléphone simulé à 390 × 844, tablette à 768 × 1 024, ordinateur à 1 366 × 844. Le parcours et les actions sont réalisés à 390 pixels. Les deux autres dimensions couvrent l’affichage et les débordements horizontaux.
+
+| Espace | Action | Résultat vérifié après rechargement |
+| --- | --- | --- |
+| Locataire, Mes demandes | Signaler avec photo, renseigner ses disponibilités | Suivi de la demande, horaire commun, puis mention de la validation sans montant ni PDF |
+| Propriétaire, Incidents | Examiner la photo, imputer au bailleur, consulter un artisan, retenir le devis et valider la facture | Même créneau, même version de facture à 110 €, même contenu à la relecture |
+| Artisan, Demandes de devis | Chiffrer, accepter, déposer une plage, commencer, joindre le compte rendu avec photo et déposer le PDF fictif | Même créneau de 10 h à 11 h, puis statut de la facture déposée et validée |
+
+Le [test](../app/tests/domaines/09-rendez-vous/parcours-espaces.ts) est importé par [recette.test.ts](../app/tests/domaines/09-rendez-vous/recette.test.ts). Deux passages sont complémentaires.
+
+1. En CI, les trois sessions de navigateur appellent les composants et services du socle sur PostgreSQL. L’identité de chaque page est fixée par le banc. Une panne volontaire chez 07 laisse une trace d’échec et 01 conserve sa référence. Après reprise avec ticket et deux distributions, 07 et 01 ne portent chacun qu’une seule référence à la facture. Les tests refusent aussi l’accès depuis une seconde organisation, la substitution de bail, une fausse image et la lecture directe du coffre.
+2. En local, compiler avec l’adresse Supabase `http://127.0.0.1:54321` et le site sur la boucle locale. Utiliser uniquement la base jetable `gerimmo_ci_socle` préparée par le banc de CI. Donner à `SOCLE_TEST_DB` et `SUPALOCAL_DB` la même adresse locale de test, sans mot de passe ni paramètre. Activer `GERIMMO_PARCOURS_LOCAL=1` pour l’émulateur, le serveur local et le test. Démarrer l’émulateur avec `npm run e2e:emulateur` puis le site avec `npm run start -- -H 127.0.0.1 -p 3199` pour un site configuré sur `http://127.0.0.1:3199`. Depuis `app/`, lancer `npm test -- tests/domaines/09-rendez-vous/recette.test.ts -t "R4 • trois espaces"`. Ce passage crée trois comptes fictifs, les connecte par le formulaire et utilise les vraies pages et actions serveur, sans panne provoquée. Arrêter les deux serveurs et désactiver le réglage après l’essai.
+
+Deux problèmes repérés au premier passage ont été corrigés. Le compte artisan de test devait respecter le même prérequis que celui du jeu de données de démonstration. Sur téléphone, le formulaire de signalement repoussait le suivi sous le premier écran. Il se replie maintenant dès qu’un dossier existe. La rubrique de report de l’artisan ne s’ouvre que si une décision est attendue.
+
+Hors de cette preuve, le téléphone physique, les échanges d’argent, l’envoi de messages réels et l’hébergement du coffre pour de vrais comptes. La [prévisualisation guidée](RECETTE_PHASE_1.md) reste sans persistance.

@@ -2,7 +2,7 @@ import "server-only";
 import type { Pool, PoolClient } from "pg";
 import { traiterUneLivraison } from "./evenements";
 import { referenceMission, type Mission } from "./confirmation-intervention";
-import { verifierHabitant } from "./droits-intervention";
+import { verifierHabitant, verifierBailleurLot } from "./droits-intervention";
 
 const faits = ["incident.signale","incident.rattache","artisan.choisi","intervention.acceptee",
   "intervention.refusee","intervention.demarree"] as const;
@@ -58,7 +58,7 @@ export function livrerPlanning(pool: Pool, organisationId: string, nature: FaitP
 
 export type RolePlanning = "artisan" | "locataire";
 
-export async function ouvrirPlanning(db: PoolClient, m: Mission, compte: string, role: RolePlanning) {
+async function missionAcceptee(db: PoolClient, m: Mission) {
   const { rows: [fiche] } = await db.query(
     `select p.lot_id,p.bail_id,m.artisan_id,m.compte_id from socle.missions_planning m
        join socle.dossiers_planning p using(organization_id,incident_id)
@@ -69,11 +69,22 @@ export async function ouvrirPlanning(db: PoolClient, m: Mission, compte: string,
         and public.org_ecriture_ouverte(m.organization_id)
       for update of m for share of p,a,u`, referenceMission(m));
   if (!fiche) throw new Error("Accès refusé.");
-  if (role === "locataire") {
-    if (compte === fiche.compte_id) throw new Error("Accès refusé.");
-    await verifierHabitant(db, compte, { organisationId: m.organisationId, lotId: fiche.lot_id, bailId: fiche.bail_id });
-  } else if (role !== "artisan" || compte !== fiche.compte_id) throw new Error("Accès refusé.");
   return { ...m, lotId: String(fiche.lot_id), bailId: fiche.bail_id as string | null, artisanId: String(fiche.artisan_id), artisan: String(fiche.compte_id) };
+}
+
+export async function ouvrirPlanning(db: PoolClient, m: Mission, compte: string, role: RolePlanning) {
+  const a = await missionAcceptee(db,m);
+  if (role === "locataire") {
+    if (compte === a.artisan) throw new Error("Accès refusé.");
+    await verifierHabitant(db,compte,a);
+  } else if (role !== "artisan" || compte !== a.artisan) throw new Error("Accès refusé.");
+  return a;
+}
+
+export async function ouvrirArbitrage(db: PoolClient, m: Mission, compte: string) {
+  const a = await missionAcceptee(db,m);
+  await verifierBailleurLot(db,compte,a);
+  return a;
 }
 
 export type Agenda = Awaited<ReturnType<typeof ouvrirPlanning>>;

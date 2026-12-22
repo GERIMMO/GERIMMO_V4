@@ -18,6 +18,10 @@ C’est une démonstration sur des dossiers fictifs. Vous changez de rôle au co
 4. Téléchargez le PDF fictif et comparez son montant à celui du devis. Pour tester une correction, refusez la facture avec le motif « Exemple fictif » et simulez un nouveau dépôt. La version doit changer.
 5. Validez la facture après avoir vérifié son montant. La panne qui apparaît est volontaire. Choisissez **Reprendre le suivi**. La validation doit apparaître une seule fois dans la liste des étapes.
 
+### Si les horaires ne se croisent pas
+
+Recommencez **Incident et facture**. À l’étape 3, remplacez les horaires du locataire par **14 h à 15 h**. Le bailleur doit voir « Rendez-vous à arbitrer ». Pour simuler un accord, renseignez une date future de **15 h à 16 h**, cochez la confirmation des deux personnes et choisissez **Enregistrer l’accord**. Vérifiez la disparition de l’alerte et la confirmation de 15 h à 16 h.
+
 ## Avant de publier
 
 Vérifiez aussi votre navigation habituelle sur l’aperçu avec des comptes de test. Si une étape échoue, relevez le bouton, ce que vous voyez et le téléphone utilisé. Gardez la publication en attente.

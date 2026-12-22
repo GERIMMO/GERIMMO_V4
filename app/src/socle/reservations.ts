@@ -109,17 +109,20 @@ export async function deposerDisponibilites(pool: Pool, mission: Mission, role: 
         if (!await disponible(db,a,plage)) continue;
         // Les rappels utilisent les deux participants dans l’ordre réel des dépôts.
         const premier = role === "artisan" ? locataire.compte_id : artisan.compte_id;
-        const { rows: [ligne] } = await db.query(
-          `insert into socle.creneaux_planning
-             (organization_id,intervention_id,artisan_id,proposition_id,propose_par,debut,fin)
-           values ($1,$2,$3,gen_random_uuid(),$4,$5,$6) returning id`,
-          [...ref,a.artisanId,premier,plage.debut,plage.fin]);
-        const confirme = await retenir(db,a,ligne.id,compte);
+        const confirme = await reserverPlage(db,a,plage,premier,compte);
         await db.query(
-          `update socle.disponibilites_planning set active=false,creneau_id=$3
-            where organization_id=$1 and intervention_id=$2 and active`, [...ref,confirme.id]);
+          `update socle.arbitrages_planning set decision='accord',cloture=clock_timestamp(),creneau_id=$3
+            where organization_id=$1 and intervention_id=$2 and cloture is null`, [...ref,confirme.id]);
         return { confirme, depose: false, desaccord: false };
       }
+      await db.query(
+        `insert into socle.arbitrages_planning as ar (organization_id,intervention_id)
+         values ($1,$2) on conflict (organization_id,intervention_id) where cloture is null
+         do update set revision=ar.revision+1`, ref);
+    } else {
+      await db.query(
+        `update socle.arbitrages_planning set decision='caduc',cloture=clock_timestamp()
+          where organization_id=$1 and intervention_id=$2 and cloture is null`, ref);
     }
     return { confirme: null, depose: true, desaccord: !!artisan && !!locataire };
   });
@@ -138,4 +141,20 @@ export async function retenir(db: PoolClient, a: Agenda, id: string, compte: str
   await db.query("select socle.emettre($1,'intervention.planifiee',$2,$3)",
     [a.organisationId,id,{ intervention_id: a.interventionId, creneau_id: id }]);
   return creneau(choix);
+}
+
+/** Appel interne sous les verrous de mission et d’agenda, après vérification de la plage.
+ * Les rappels vont aux participants. Le bailleur qui arbitre est tracé séparément. */
+export async function reserverPlage(db: PoolClient, a: Agenda, plage: Plage, premier: string, second: string) {
+  const ref = referenceMission(a);
+  const { rows: [ligne] } = await db.query(
+    `insert into socle.creneaux_planning
+       (organization_id,intervention_id,artisan_id,proposition_id,propose_par,debut,fin)
+     values ($1,$2,$3,gen_random_uuid(),$4,$5,$6) returning id`,
+    [...ref,a.artisanId,premier,plage.debut,plage.fin]);
+  const confirme = await retenir(db,a,ligne.id,second);
+  await db.query(
+    `update socle.disponibilites_planning set active=false,creneau_id=$3
+      where organization_id=$1 and intervention_id=$2 and active`, [...ref,confirme.id]);
+  return confirme;
 }

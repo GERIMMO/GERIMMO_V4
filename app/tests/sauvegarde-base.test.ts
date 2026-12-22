@@ -48,17 +48,20 @@ describe("argumentsConnexion", () => {
 
 describe("sauvegarder avant et après les migrations de sécurité", () => {
   it.each([
-    ["0:0:0:0:0:0", false, false, false],
-    ["1:1:0:0:0:0", true, false, false],
-    ["1:1:1:1:0:0", true, true, false],
-    ["1:1:1:1:1:1", true, true, true],
-    ["1:1:1:1:0:1", null, null, null],
-    ["1:1:1:1:1:0", null, null, null],
-    ["1:0:0:0:0:0", null, null, false],
-    ["0:1:0:0:0:0", null, null, false],
-    ["1:1:1:0:0:0", null, null, false],
-    ["1:1:0:1:0:0", null, null, false],
-  ] as const)("compare versions et schémas (%s)", async (etat, sessions, documents, socle) => {
+    ["0:0:0:0:0:0:0:0", false, false, false, false],
+    ["1:1:0:0:0:0:0:0", true, false, false, false],
+    ["1:1:1:1:0:0:0:0", true, true, false, false],
+    ["1:1:1:1:1:1:0:0", true, true, true, false],
+    ["1:1:1:1:0:1:0:0", null, null, null, false],
+    ["1:1:1:1:1:0:0:0", null, null, null, false],
+    ["1:0:0:0:0:0:0:0", null, null, false, false],
+    ["0:1:0:0:0:0:0:0", null, null, false, false],
+    ["1:1:1:0:0:0:0:0", null, null, false, false],
+    ["1:1:0:1:0:0:0:0", null, null, false, false],
+    ["1:1:1:1:1:1:1:1", true, true, true, true],
+    ["1:1:1:1:1:1:1:0", null, null, null, null],
+    ["1:1:1:1:1:1:0:1", null, null, null, null],
+  ] as const)("compare versions et schémas (%s)", async (etat, sessions, documents, socle, agenda) => {
     const psql = path.join(racine, "psql-" + etat.replaceAll(":", "-"));
     await fs.writeFile(psql, `#!/bin/sh\necho '${etat}'\n`, {mode: 0o700});
     const lecture = schemasSource(argumentsConnexion(CONNEXION), psql);
@@ -70,6 +73,7 @@ describe("sauvegarder avant et après les migrations de sécurité", () => {
     expect(schemas.includes("gerimmo_session_interne")).toBe(sessions);
     expect(schemas.includes("ged_securite_interne")).toBe(documents);
     expect(schemas.includes('socle')).toBe(socle);
+    expect(schemas.includes('agenda_prive')).toBe(agenda);
   });
 });
 
@@ -83,11 +87,11 @@ describe("exporter / verifier / extraire", () => {
     // D07 : l'export lit aussi les tâches pg_cron (cron.job) avec psql ; ici un psql de substitution qui répond « aucune tâche »
     // (le détail des tâches est gardé par sauvegarde-taches-planifiees.test.ts).
     const fauxPsql = path.join(racine, "psql");
-    await fs.writeFile(fauxPsql, `#!/bin/sh\ncase "$*" in *m0t-de-passe*) exit 2;; esac\n[ -n "$PGPASSWORD" ] || exit 3\ncase "$*" in *to_regnamespace*) echo 1:1:1:1:1:1;; *to_regclass*) echo true;; *) echo '[]';; esac\n`, { mode: 0o700 });
+    await fs.writeFile(fauxPsql, `#!/bin/sh\ncase "$*" in *m0t-de-passe*) exit 2;; esac\n[ -n "$PGPASSWORD" ] || exit 3\ncase "$*" in *to_regnamespace*) echo 1:1:1:1:1:1:1:1;; *to_regclass*) echo true;; *) echo '[]';; esac\n`, { mode: 0o700 });
     const bilan = await exporter(archive, cle, CONNEXION, { commande: enrobage, psql: fauxPsql });
     expect(bilan.octets).toBeGreaterThan(200);
     const m = await verifier(archive, cle);
-    expect(m).toMatchObject({ nature: "base", schemas: ["public", "auth", "storage", "support_interne", "consommations_interne", "gerimmo_session_interne", "ged_securite_interne", "socle", "supabase_migrations"], taille: bilan.octets, hote: "base.exemple.fr", taches_planifiees: { pg_cron: true, nombre: 0 } });
+    expect(m).toMatchObject({ nature: "base", schemas: ["public", "auth", "storage", "support_interne", "consommations_interne", "gerimmo_session_interne", "ged_securite_interne", "socle", "agenda_prive", "supabase_migrations"], taille: bilan.octets, hote: "base.exemple.fr", taches_planifiees: { pg_cron: true, nombre: 0 } });
     expect(JSON.stringify(m)).not.toMatch(/m0t-de-passe/);
     // Le fichier chiffré ne contient pas le dump en clair.
     const chiffre = await fs.readFile(path.join(archive, "base.dump.gcm"));
@@ -101,6 +105,7 @@ describe("exporter / verifier / extraire", () => {
     expect(dump).toContain('"--schema","support_interne"');
     expect(dump).toContain('"--schema","consommations_interne"');
     expect(dump).toContain('"--schema","ged_securite_interne"');
+    expect(dump).toContain('"--schema","agenda_prive"');
     expect(dump).toContain('"--no-owner"');
     expect(dump).toContain('"--strict-names"');
     // 27/09 : les droits (GRANT/REVOKE) font partie de la défense et de la copie.

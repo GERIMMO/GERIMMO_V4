@@ -1,3 +1,5 @@
+// La suite intégrale énumère report.test.ts. Importer ici les scénarios de l’agenda
+// garantit la même collecte dans cette suite et dans les tests de domaine vers socle.
 import "./agendas";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";

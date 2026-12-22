@@ -90,7 +90,7 @@ describe("D06 : le périmètre des tâches SQL affiché est celui de la migratio
     ]);
     expect(tachesSqlArretees("rappels")).toHaveLength(4);
     // L'arrêt « rappels » annonce qu'il coupe aussi l'expiration des devis d'artisans (D42, 20261014211000).
-    expect(tachesSqlArretees("rappels")).toContain("Expiration des devis d’artisans dont la durée de validité est dépassée");
+    expect(tachesSqlArretees("rappels")).toContain("Expiration des devis d’artisans et alertes sur les justificatifs à renouveler");
     expect(tachesSqlArretees("marketing")).toHaveLength(3);
     expect(tachesSqlArretees("territoire")).toEqual([]);
   });

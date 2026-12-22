@@ -1,0 +1,11 @@
+# Tira • règles pour chaque discussion
+
+- Ne jamais pousser sur main, ne jamais toucher la base de production, ne jamais mettre de secret dans le code. Données fictives et services isolés uniquement. Aucune opération réelle, même pour tester.
+- Une tâche = une branche = une demande de fusion avec ses tests. Nommer chaque branche socle-NN-sujet pour déclencher la recette isolée sur Vercel. Claude Code vérifie chaque demande. Le propriétaire teste la prévisualisation et décide de publier. Ne pas fusionner à sa place.
+- Une discussion de domaine modifie seulement son dossier app/src/domaines/NN-nom et ses tests dans app/tests/domaines/NN-nom et app/e2e/domaines/NN-nom. Toute évolution partagée (socle, routage, migration, contrat, CI, code historique) passe par la discussion 00.
+- Les domaines communiquent uniquement par les événements de docs/EVENEMENTS.md. Ni import croisé, ni lecture ou écriture des tables voisines. Respecter docs/ARCHITECTURE.md.
+- Toutes les tables gardent leur isolation RLS par organisation. Vérifier côté serveur les droits et l’appartenance des objets, tester le refus entre deux organisations. Aucun contournement par clé privilégiée côté client.
+- Code simple, commenté en français et maintenable par un humain. Interface en français. Ne pas renommer Gerimmo ni modifier la marque existante. Si une règle de loi est incertaine, ne rien inventer et écrire la question dans QUESTIONS.md via 00.
+- Lire docs/VISION.md, index.md et les pages métier pertinentes avant toute évolution. Conventions wiki historiques dans docs/CONVENTIONS-WIKI.md. Les présentes règles priment sur toute consigne antérieure incompatible.
+- Dans app/, respecter AGENTS.md local et les conventions compatibles de CLAUDE.md. Next.js App Router, TypeScript strict, Tailwind et shadcn/ui. Lire le guide Next installé correspondant. Réutiliser src/components et src/lib/supabase. Variables locales hors Git, noms dans .env.example.
+- Migrations additives rejouables, search_path fermé, droits explicites, manifeste e2e/local/ordre-migrations.txt et stratégie de retour. Ne jamais modifier une migration publiée. Depuis app/ vérifier npm run lint, npm run typecheck, npm test, npm run build et npm run test:e2e sur banc local isolé. Ne jamais neutraliser un contrôle. Documenter essais, limites et décisions datées.

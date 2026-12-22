@@ -19,10 +19,19 @@ export function verifierEnvironnement(env = process.env) {
     }
     return;
   }
-  if (cible !== "preview" || env.VERCEL_TARGET_ENV !== "preproduction") {
+  // Vercel classe aussi la cible personnalisée « recette » dans VERCEL_ENV=preview.
+  // Seule VERCEL_TARGET_ENV permet de la distinguer du Preview partagé.
+  const recette = cible === "preview" && env.VERCEL_TARGET_ENV === "recette"
+    && env.VERCEL === "1" && env.VERCEL_GIT_COMMIT_REF?.startsWith("socle")
+    && env.VERCEL_GIT_REPO_SLUG?.toLowerCase() === "gerimmo_v4"
+    && env.VERCEL_GIT_REPO_OWNER?.toLowerCase() === "gerimmo";
+  if (!recette) {
     suspendre("la préproduction doit utiliser son environnement Vercel dédié.");
   }
-  if (env.NEXT_PUBLIC_SUPABASE_URL !== "https://hlkbvmfybxwqathchsdz.supabase.co") {
+  const ref = "tzvlzfmmsaxyeekoslqm";
+  if (env.GERIMMO_PREVIEW_PROJECT_REF !== ref
+    || !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_")
+    || env.NEXT_PUBLIC_SUPABASE_URL !== `https://${ref}.supabase.co`) {
     suspendre("la base Supabase n'est pas la base isolée autorisée.");
   }
   const hote = env.VERCEL_URL ?? "";

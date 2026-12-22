@@ -7,12 +7,51 @@ on:
   workflow_dispatch:
 
 jobs:
-  verifier:
-    name: Lint, types, tests, build
+  # Suite historique complète pour main, les autres cibles et les lancements manuels.
+  integrale:
+    name: Suite complète
+    # Seuls les résultats GitHub de ces étapes sont transmis au contrôle final.
+    # Les commandes et les services de la suite restent identiques.
+    outputs:
+      outils: >-
+        dépôt=${{ steps.depot.outcome }}
+        Node=${{ steps.node.outcome }}
+        publication=${{ steps.publication.outcome }}
+        npm ci=${{ steps.installation.outcome }}
+        tests revue=${{ steps.claude.outcome }}
+        audit npm=${{ steps.audit.outcome }}
+        lint=${{ steps.lint.outcome }}
+        build=${{ steps.build.outcome }}
+        types=${{ steps.types.outcome }}
+        Chromium et WebKit=${{ steps.navigateurs.outcome }}
+      bases: >-
+        client PG=${{ steps.clientpg.outcome }}
+        migrations=${{ steps.migrations.outcome }}
+        contrat SQL, retour et rejeu=${{ steps.evenements.outcome }}
+        isolation=${{ steps.isolation.outcome }}
+        droits portail=${{ steps.portail.outcome }}
+        API=${{ steps.api.outcome }}
+        PostgREST=${{ steps.postgrest.outcome }}
+        concurrence=${{ steps.concurrence.outcome }}
+        Auth=${{ steps.auth.outcome }}
+      tests: >-
+        01/07/08/09 SQL, RLS et reprise=${{ steps.domaines.outcome }}
+        J+60=${{ steps.horizon.outcome }}
+        Vitest tous domaines et PDF=${{ steps.vitest.outcome }}
+        matrice=${{ steps.matrice.outcome }}
+        Playwright et audit mobile=${{ steps.mobile.outcome }}
+        courriels=${{ steps.envois.outcome }}
+        WebKit mobile=${{ steps.webkit.outcome }}
+      recettes: >-
+        dépôt et activation du bail=${{ steps.bail.outcome }}
+        invitation artisan=${{ steps.artisan.outcome }}
+        archive navigateur=${{ steps.rapport.outcome }}
+        archive PDF=${{ steps.pdf.outcome }}
+    if: &vers-integrale github.event_name != 'pull_request' || github.base_ref != 'socle'
     # Version figée, pas ubuntu-latest (Ubuntu 26 dès le 19/10/2026) : le client Postgres vient du dépôt PGDG
     # nommé d'après la version (lsb_release -cs), qui pourrait ne pas encore exister pour une Ubuntu neuve.
     runs-on: ubuntu-24.04
-    services:
+    services: &postgres
       postgres:
         image: postgres:18
         env:
@@ -25,10 +64,10 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
-    defaults:
+    defaults: &application
       run:
         working-directory: app
-    env:
+    env: &banc
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle-locale
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
@@ -46,23 +85,36 @@ jobs:
       PLANNING_CONFLITS_CONCURRENCE: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+        id: depot
+      - &node
+        id: node
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - name: Tester les contrôles de publication sans connexion externe
+      - &publication
+        id: publication
+        name: Tester les contrôles de publication sans connexion externe
         run: node --test scripts/deploiement/conditionner-migration.test.mjs scripts/deploiement/controle.test.mjs scripts/deploiement/verifier-environnement.test.mjs scripts/surveillance/disponibilite.test.mjs scripts/surveillance/sauvegarde.test.mjs scripts/atelier/controle.test.mjs scripts/sauvegarde/fichiers.test.mjs e2e/local/liberer-port.test.mjs
       - run: npm ci
+        id: installation
+      - name: Tester la vérification automatique sans jeton ni appel externe
+        id: claude
+        run: node --test ../.github/tests/verification-auto.test.cjs
       # 03/10 (décision du porteur) : seules les dépendances livrées comptent.
       # Les outils de développement (CLI shadcn, greffon ESLint) tirent des
       # avis sans version corrigée (braces, GHSA-vfj7-8cjw-p6xm) qui
       # bloquaient la CI sans rien changer au code en production.
-      - name: Vérifier les vulnérabilités connues des dépendances livrées
+      - &audit
+        id: audit
+        name: Vérifier les vulnérabilités connues des dépendances livrées
         run: npm audit --audit-level=high --omit=dev
       # L'exercice de restauration (tests/exercice-restauration.test.ts) lance
       # un vrai pg_dump : le client doit être de la version du serveur (18).
-      - name: Client PostgreSQL 18 (même version que le serveur)
+      - &client-pg
+        id: clientpg
+        name: Client PostgreSQL 18 (même version que le serveur)
         run: |
           set -euo pipefail
           # Garder les miroirs disponibles : un miroir qui sert InRelease peut
@@ -92,20 +144,70 @@ jobs:
           echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
           /usr/lib/postgresql/18/bin/pg_dump --version
           /usr/lib/postgresql/18/bin/pg_restore --version
-      - name: Préparer les bases de test isolées
+      - &bases
+        id: migrations
+        name: Préparer les bases de test isolées
         run: |
           node e2e/local/preparer-ci.mjs
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "create database gerimmo_ci_invitation_api template gerimmo_ci_sql"
           node scripts/deploiement/preparer-pilote-local.mjs
           node --input-type=module -e 'import {Client} from "pg";const c=new Client({connectionString:process.env.SUPABASE_DB_URL});await c.connect();await c.query("create database gerimmo_ci_historique");await c.end();'
           SUPABASE_DB_URL="$GERIMMO_HISTORIQUE_DB" GERIMMO_BASE_AVANT_LOTS=1 node e2e/local/preparer-ci.mjs
-      - name: Vérifier les jointures et l'isolation avec 300 lots fictifs
+      - &evenements
+        id: evenements
+        name: Tester les événements et la reprise sur une copie jetable
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "create database gerimmo_ci_socle template gerimmo_ci_sql"
+          export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261218220000_socle_evenements.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219232435_socle_etats_journal.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220170247_socle_imputations_loyer.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220184030_socle_archives_loyer.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221061722_socle_signatures_bail.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221063453_socle_activation_bail.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221071326_socle_suivi_plan.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221103017_socle_decompte_charges.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221110906_socle_entree_logement.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221130637_socle_notifications_conge.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221133554_socle_sortie_logement.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221141352_socle_restitution_depot.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221142720_socle_cycles_occupation.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221150606_socle_contrat_intervention.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221152003_socle_signalements.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221154903_socle_suivi_incidents.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221160232_socle_choix_artisan.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221161629_socle_demarrage_intervention.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221161647_socle_suivi_missions.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221162926_socle_factures_missions.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221164346_socle_reservations.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221165643_socle_reports.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221170924_socle_rappels_planning.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222135405_socle_echanges_travaux.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222135428_socle_receptions_travaux.sql
+          npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts tests/domaines/01-location/signature.test.ts tests/domaines/01-location/activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
+          # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
+          node -e '
+            const rapport = require(process.argv[1]);
+            const tests = rapport.testResults.flatMap(f => f.assertionResults);
+            if (!tests.some(t => t.title.startsWith("contrat SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("encaissement SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("livraison SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("archivage SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("signature SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("activation SQL, R5,") && t.status === "passed")
+                || tests.some(t => t.status !== "passed")) throw Error("Suite SQL incomplète");
+          ' "$RUNNER_TEMP/socle.json"
+      - &isolation
+        id: isolation
+        name: Vérifier les jointures et l'isolation avec 300 lots fictifs
         env:
           GERIMMO_CHARGE_DB: postgres://postgres:gerimmo-ci-local@127.0.0.1:5432/gerimmo_ci_charge_automatique
         run: |
           node --input-type=module -e 'import {Client} from "pg"; const c=new Client({connectionString:process.env.SUPABASE_DB_URL}); await c.connect(); await c.query("create database gerimmo_ci_charge_automatique template gerimmo_ci_sql"); await c.end();'
           node scripts/recette/charge-300-lots.mjs
-      - name: Vérifier les accès au portail après un changement de rôle sur PostgREST 14.5
+      - &portail
+        id: portail
+        name: Vérifier les accès au portail après un changement de rôle sur PostgREST 14.5
         run: |
           set -euo pipefail
           export POSTGREST_REEL_JWT_SECRET="$(openssl rand -hex 32)"
@@ -114,7 +216,9 @@ jobs:
           trap 'docker stop portail-g11 >/dev/null' EXIT
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-max-time 60 "$POSTGREST_REEL_URL/" -o /dev/null
           node e2e/local/verifier-portail-postgrest.mjs
-      - name: Démarrer l’API de test locale
+      - &api
+        id: api
+        name: Démarrer l’API de test locale
         run: |
           node e2e/local/serveur-supabase-local.mjs > /tmp/gerimmo-api.log 2>&1 &
           echo $! > /tmp/gerimmo-api.pid
@@ -129,7 +233,9 @@ jobs:
           done
           cat /tmp/gerimmo-api.log
           exit 1
-      - name: Vérifier PostgREST 14.5 sur la base fictive migrée
+      - &postgrest
+        id: postgrest
+        name: Vérifier PostgREST 14.5 sur la base fictive migrée
         run: |
           docker run -d --name postgrest-revue --network host \
             -e PGRST_DB_URI="$SUPALOCAL_DB" -e PGRST_DB_PRE_REQUEST=gerimmo_session_interne.verifier_session_api -e PGRST_DB_ANON_ROLE=anon \
@@ -137,7 +243,9 @@ jobs:
             -e PGRST_JWT_SECRET="$POSTGREST_REEL_JWT_SECRET" postgrest/postgrest:v14.5
           curl --fail --silent --retry 20 --retry-connrefused "$POSTGREST_REEL_URL/" -o /dev/null
           npx vitest run tests/auto-relation-documents-postgrest.test.ts tests/rattachement-documents-agent-postgrest.test.ts
-      - name: Vérifier deux activations concurrentes sur une base dédiée
+      - &concurrence
+        id: concurrence
+        name: Vérifier deux activations concurrentes sur une base dédiée
         run: |
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c 'create database gerimmo_ci_contrats_api template gerimmo_ci_sql'
           export SUPALOCAL_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_contrats_api"
@@ -153,7 +261,9 @@ jobs:
           trap 'kill "$stockage_pid"' EXIT
           curl --fail --silent --retry 20 --retry-connrefused "$STORAGE_CONTRATS_URL/health" -o /dev/null
           node scripts/recette/exclusivite-contrat.mjs
-      - name: Démarrer Auth isolé sans messagerie externe
+      - &auth
+        id: auth
+        name: Démarrer Auth isolé sans messagerie externe
         run: |
           node --input-type=module -e 'import {Client} from "pg"; const c=new Client({connectionString:process.env.SUPABASE_DB_URL});await c.connect();await c.query("create database gerimmo_ci_auth_reprise");await c.query("alter database gerimmo_ci_auth_reprise set search_path=auth,public");await c.end();const a=new Client({connectionString:process.env.GERIMMO_AUTH_REEL_DB});await a.connect();await a.query("create schema auth; create extension if not exists pgcrypto");await a.end();'
           docker run -d --name gerimmo-auth-test --network host \
@@ -173,17 +283,52 @@ jobs:
           docker logs --tail 30 gerimmo-auth-test
           exit 1
       - run: npm run lint
+        id: lint
       - run: npm run build
+        id: build
       - run: npm run typecheck
+        id: types
       - name: Installer Chromium et WebKit pour les PDF et les essais interactifs
+        id: navigateurs
         run: |
           npx playwright install --with-deps chromium webkit
           node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
+      - name: Vérifier les loyers du navigateur au journal PostgreSQL sur la copie jetable
+        id: domaines
+        run: |
+          export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
+          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts tests/domaines/01-location/suivi-plan.test.ts tests/domaines/01-location/decompte.test.ts tests/domaines/01-location/entree.test.ts tests/domaines/01-location/notification.test.ts tests/domaines/01-location/sortie.test.ts tests/domaines/01-location/restitution.test.ts tests/domaines/01-location/vacance.test.ts tests/domaines/01-location/recette-depart.test.ts tests/domaines/07-incidents/signalement.test.ts tests/domaines/07-incidents/suivi.test.ts tests/domaines/08-artisans/choix.test.ts tests/domaines/08-artisans/attestations.test.ts tests/domaines/08-artisans/mission.test.ts tests/domaines/08-artisans/facture.test.ts tests/domaines/09-rendez-vous/reservation.test.ts tests/domaines/09-rendez-vous/report.test.ts tests/domaines/09-rendez-vous/rappels.test.ts tests/domaines/09-rendez-vous/recette.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
+          node -e '
+            const rapport = require(process.argv[1]);
+            const tests = rapport.testResults.flatMap(f => f.assertionResults);
+            if (!tests.some(t => t.title.startsWith("recette SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("recette activation,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("suivi SQL, R6,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("décompte SQL, R8,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("entrée SQL, constat figé,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("congé SQL, dernière remise,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("sortie SQL, dernière preuve en double,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("restitution SQL, R10,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("vacance SQL, R9,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("recette départ SQL, R9 et R10,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("incident SQL, double envoi,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("suivi incident SQL, refus,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("choix artisan SQL, double envoi et deux décisions concurrentes donnent une mission et un fait") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("mission SQL, refus du seul artisan retenu et nouvelle décision explicite") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("facture artisan SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("réservation SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("report SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("rappels SQL,") && t.status === "passed")
+                || !tests.some(t => t.title.startsWith("recette intervention SQL,") && t.status === "passed")
+                || tests.some(t => t.status !== "passed")) throw Error("Recette des loyers incomplète");
+          ' "$RUNNER_TEMP/recette-loyers.json"
       - name: Vérifier toute la suite sans base à J+60
+        id: horizon
         run: |
           node --test scripts/tests/verifier-horizon.test.mjs
           node scripts/tests/verifier-horizon.mjs
       - name: Tester la logique et produire les documents PDF
+        id: vitest
         run: |
           export GERIMMO_CATALOGUE_PDF_DIR="$RUNNER_TEMP/gerimmo-pdfs"
           export GERIMMO_TEST_PDF=1
@@ -191,10 +336,12 @@ jobs:
           export SIGNATURE_TEST_DB_URL="$SUPALOCAL_DB"
           npm test -- --maxWorkers=1
       - name: Préparer les parcours navigateur isolés
+        id: matrice
         run: |
           node e2e/local/seed-parcours.mjs
           npm run e2e:matrice
       - name: Tester les parcours par profil et auditer les écrans mobiles
+        id: mobile
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
@@ -207,6 +354,7 @@ jobs:
           node e2e/local/liberer-port.mjs 3100
           npm run test:e2e
       - name: Vérifier les envois admis avec boîte fictive et réseau extérieur bloqué
+        id: envois
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
@@ -215,6 +363,7 @@ jobs:
           node e2e/local/liberer-port.mjs 3100 55520
           npx playwright test --config e2e/playwright.courriels.config.ts
       - name: Vérifier les parcours essentiels sur WebKit mobile
+        id: webkit
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
@@ -223,6 +372,7 @@ jobs:
           node e2e/local/liberer-port.mjs 3100
           npm run test:e2e:webkit
       - name: Vérifier le dépôt et l’activation du bail sur le véritable PostgREST
+        id: bail
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
@@ -241,6 +391,7 @@ jobs:
           node e2e/local/liberer-port.mjs 3100
           npx playwright test --config e2e/playwright.revue-lot.config.ts depot-bail-signe-papier.spec.ts detention-confirmation.spec.ts attestations-refus.spec.ts
       - name: Vérifier l’invitation artisan dans une base jetable indépendante
+        id: artisan
         env:
           E2E_CI: "1"
           E2E_USE_BUILD: "1"
@@ -257,6 +408,7 @@ jobs:
           kill -0 "$api"
           npx playwright test --config e2e/playwright.config.ts invitation-artisan.spec.ts --workers=1
       - name: Conserver les résultats du navigateur
+        id: rapport
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -270,6 +422,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
       - name: Conserver les épreuves PDF de recette
+        id: pdf
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -280,3 +433,247 @@ jobs:
             /tmp/gerimmo-recette-colocation
             app/tmp/pdfs
           if-no-files-found: ignore
+
+  # Les trois contrôles indépendants utilisent des machines et des bases jetables.
+  # Les ancres reprennent les mêmes versions et les mêmes contrôles que la suite complète.
+  qualite:
+    name: Socle · lint et contrôles de sécurité
+    outputs:
+      ci: ${{ steps.contrats.outputs.ci }}
+      claude: ${{ steps.contrats.outputs.claude }}
+      historique: ${{ steps.historique.outputs.tests }}
+      manifeste: ${{ steps.historique.outputs.manifeste }}
+    if: &vers-socle github.event_name == 'pull_request' && github.base_ref == 'socle'
+    permissions: &lecture
+      contents: read
+    runs-on: ubuntu-24.04
+    defaults: *application
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *node
+      - *publication
+      - run: npm ci
+      - *audit
+      - name: Tester les workflows CI et Claude après npm ci
+        id: contrats
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Le test de la CI charge js-yaml depuis l'installation verrouillée.
+          node -e 'require("js-yaml")'
+          verifier_contrat() {
+            local rapport="$RUNNER_TEMP/$1.tap"
+            node --test --test-reporter=tap "../.github/tests/$2.test.cjs" | tee "$rapport"
+            grep -qx '# skipped 0' "$rapport"
+            grep -qx '# todo 0' "$rapport"
+            local total
+            total=$(awk '/^# pass [0-9]+$/ {print $3}' "$rapport")
+            [[ "$total" =~ ^[1-9][0-9]*$ ]]
+            echo "$1=$total" >> "$GITHUB_OUTPUT"
+          }
+          verifier_contrat ci ci-socle
+          verifier_contrat claude verification-auto
+      - run: npm run lint
+      - name: Vérifier les variables, l’inventaire des écrans, les formulaires, la lecture des saisies, les lots, les baux et le socle
+        id: historique
+        run: |
+          node scripts/tests/ci-socle.mjs qualite \
+            tests/protection-saisie-formulaires.test.ts tests/bouton-envoi-hydratation.test.ts \
+            tests/lot-d-visuel-formulaires.test.ts tests/inventaire-ecrans.test.ts \
+            tests/lecture-saisies-sans-number.test.ts tests/identite-lot.test.ts \
+            tests/audit-baux-documents-2026-09-29.test.ts tests/socle-demandes.test.ts \
+            tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts tests/invitation-artisan-page.test.ts
+
+  compilation:
+    name: Socle · build, types et navigation
+    outputs:
+      parcours: ${{ steps.navigation.outputs.parcours }}
+    if: *vers-socle
+    permissions: *lecture
+    runs-on: ubuntu-24.04
+    defaults: *application
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle-locale
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *node
+      - run: npm ci
+      # Aucun secret, résultat de test, téléchargement ou build déployable dans ce cache.
+      - name: Réutiliser le cache de compilation Next.js
+        uses: actions/cache@v6
+        with:
+          path: app/.next/cache/turbopack
+          key: turbopack-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbopack-socle-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('app/package-lock.json', 'app/next.config.*', 'app/tsconfig.json') }}-
+      - run: npm run build
+      # Un diagnostic incrémental a masqué une erreur TS2339 en local (n° 483).
+      # Vérifier le projet complet après la génération des types de Next.js.
+      - run: npm run typecheck -- --incremental false
+      - &chromium
+        name: Installer Chromium pour les parcours ciblés
+        run: |
+          # Garder le navigateur de la version verrouillée de Playwright.
+          # Éviter les miroirs apt si le runner possède déjà ses bibliothèques.
+          npx playwright install chromium
+          verifier_chromium() {
+            node -e 'const {chromium}=require("@playwright/test"); chromium.launch({executablePath:chromium.executablePath()}).then(b=>b.close()).catch(e=>{console.error(e.message);process.exit(1)})'
+          }
+          if ! verifier_chromium; then
+            npx playwright install-deps chromium
+            verifier_chromium
+          fi
+          node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV,"GERIMMO_CHROME="+require("@playwright/test").chromium.executablePath()+"\n")'
+      - name: Parcours mobile du socle sur le build local
+        id: navigation
+        env:
+          E2E_CI: "1"
+          E2E_USE_BUILD: "1"
+          E2E_BASE_URL: http://localhost:3100
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/navigation.json
+        run: |
+          npm run test:e2e -- socle-navigation.spec.ts --project=mobile --no-deps --reporter=list,github,json --forbid-only
+          node scripts/tests/ci-socle.mjs compilation
+
+  domaines:
+    name: Socle · migrations, isolation et domaines
+    outputs:
+      tests: ${{ steps.selection.outputs.tests }}
+      fichiers: ${{ steps.selection.outputs.fichiers }}
+      details: ${{ steps.selection.outputs.details }}
+      evenements: ${{ steps.selection.outputs.evenements }}
+      restauration: ${{ steps.selection.outputs.restauration }}
+      migrations: ${{ steps.selection.outputs.migrations }}
+      couverture: ${{ steps.selection.outputs.couverture }}
+      parcours: ${{ steps.selection.outputs.parcours }}
+    if: *vers-socle
+    permissions: *lecture
+    runs-on: ubuntu-24.04
+    services: *postgres
+    defaults: *application
+    env: *banc
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Le premier parent de la fusion d'essai est la base de la demande.
+          fetch-depth: 2
+          persist-credentials: false
+      - *node
+      - run: npm ci
+      - *client-pg
+      - *bases
+      - *evenements
+      - *isolation
+      - *portail
+      - *api
+      - *postgrest
+      - *concurrence
+      - *auth
+      - *chromium
+      - name: Vérifier la RLS et les tests de chaque domaine concerné
+        id: selection
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/domaines.json
+        run: |
+          export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
+          node scripts/tests/ci-socle.mjs
+
+  # Ce nom est le contrôle obligatoire de GitHub et la référence de la revue Claude.
+  # Sans always(), GitHub pourrait ignorer ce contrôle après un échec en amont.
+  verifier:
+    name: Lint, types, tests, build
+    if: always()
+    needs: [integrale, qualite, compilation, domaines]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: "Révision ${{ github.event.pull_request.head.sha || github.sha }} · cible ${{ github.base_ref || github.ref_name }} · exécution ${{ github.run_id }} · suite complète=${{ needs.integrale.result }}"
+        env:
+          INTEGRALE: ${{ needs.integrale.result }}
+          QUALITE: ${{ needs.qualite.result }}
+          COMPILATION: ${{ needs.compilation.result }}
+          DOMAINES: ${{ needs.domaines.result }}
+        run: |
+          set -euo pipefail
+          echo "Suite complète=$INTEGRALE • Qualité=$QUALITE • Compilation=$COMPILATION • Domaines=$DOMAINES"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" == socle ]]; then
+            [[ "$INTEGRALE" == skipped && "$QUALITE" == success && "$COMPILATION" == success && "$DOMAINES" == success ]]
+          else
+            [[ "$INTEGRALE" == success && "$QUALITE" == skipped && "$COMPILATION" == skipped && "$DOMAINES" == skipped ]]
+          fi
+      # La revue sur commentaire reçoit les noms et conclusions des étapes
+      # de ce seul travail. Ces preuves proviennent des rapports de ce passage.
+      - name: "Qualité=${{ needs.qualite.result }} · npm ci, audit, lint, publication · ci-socle.test.cjs=${{ needs.qualite.outputs.ci }} · verification-auto.test.cjs=${{ needs.qualite.outputs.claude }} · ${{ needs.qualite.outputs.historique }} tests historiques et socle · relais-migrations-manifeste.test.ts=${{ needs.qualite.outputs.manifeste }}"
+        if: *vers-socle
+        env:
+          CI_TESTS: ${{ needs.qualite.outputs.ci }}
+          CLAUDE_TESTS: ${{ needs.qualite.outputs.claude }}
+          HISTORIQUE: ${{ needs.qualite.outputs.historique }}
+          MANIFESTE: ${{ needs.qualite.outputs.manifeste }}
+        run: |
+          [[ "$CI_TESTS" =~ ^[1-9][0-9]*$ && "$CLAUDE_TESTS" =~ ^[1-9][0-9]*$ && "$HISTORIQUE" =~ ^[1-9][0-9]*$ && "$MANIFESTE" =~ ^[1-9][0-9]*$ ]]
+      - name: "Compilation=${{ needs.compilation.result }} · npm ci, build, types · Playwright mobile sur 3100, ${{ needs.compilation.outputs.parcours }} parcours"
+        if: *vers-socle
+        env:
+          PARCOURS: ${{ needs.compilation.outputs.parcours }}
+        run: |
+          # Comparateur, refus hors recette et ouverture sur une copie de recette.
+          [[ "$PARCOURS" =~ ^[1-9][0-9]*$ && "$PARCOURS" -ge 3 ]]
+      - name: "Domaines=${{ needs.domaines.result }} · ${{ needs.domaines.outputs.migrations }} migrations, RLS, PostgREST · ${{ needs.domaines.outputs.tests }} tests sur ${{ needs.domaines.outputs.fichiers }} fichiers · mobile 3000, ${{ needs.domaines.outputs.parcours }} parcours · socle-evenements.test.ts=${{ needs.domaines.outputs.evenements }} (contrat SQL sur base jetable, retour et double application) · exercice-restauration.test.ts=${{ needs.domaines.outputs.restauration }}"
+        if: *vers-socle
+        env:
+          TESTS: ${{ needs.domaines.outputs.tests }}
+          FICHIERS: ${{ needs.domaines.outputs.fichiers }}
+          EVENEMENTS: ${{ needs.domaines.outputs.evenements }}
+          RESTAURATION: ${{ needs.domaines.outputs.restauration }}
+          MIGRATIONS: ${{ needs.domaines.outputs.migrations }}
+          PARCOURS: ${{ needs.domaines.outputs.parcours }}
+        run: |
+          [[ "$TESTS" =~ ^[1-9][0-9]*$ && "$FICHIERS" =~ ^[1-9][0-9]*$ && "$PARCOURS" =~ ^[1-9][0-9]*$ && "$EVENEMENTS" =~ ^[1-9][0-9]*$ && "$MIGRATIONS" =~ ^[1-9][0-9]*$ && "$RESTAURATION" =~ ^[1-9][0-9]*$ ]]
+      - name: "Vitest · par domaine ${{ needs.domaines.outputs.couverture }} · fichiers modifiés et recette de 00 · ${{ needs.domaines.outputs.details }}"
+        if: *vers-socle
+        env:
+          DETAILS: ${{ needs.domaines.outputs.details }}
+          COUVERTURE: ${{ needs.domaines.outputs.couverture }}
+        run: |
+          # Env uniquement. Ne jamais injecter les noms issus du dépôt dans le script.
+          preuve='tests/([a-zA-Z0-9_-]+/)+[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*\.test\.ts=[1-9][0-9]*'
+          motif="^$preuve(, $preuve)*$"
+          compte='(0[1-9]|1[0-2])=[1-9][0-9]*'
+          domaines="^$compte(, $compte)*$"
+          [[ "$COUVERTURE" =~ $domaines && "$COUVERTURE" == 01=* ]] &&
+          [[ "$DETAILS" =~ $motif && "$DETAILS" == *"tests/domaines/01-location/recette-paiement.test.ts="* ]]
+      # En dehors du parcours rapide, chaque résultat doit être présent et réussi.
+      - name: "Intégrale · Outils · ${{ needs.integrale.outputs.outils }}"
+        if: *vers-integrale
+        env:
+          PREUVE: ${{ needs.integrale.outputs.outils }}
+        run: |
+          [[ "$PREUVE" == 'dépôt=success Node=success publication=success npm ci=success tests revue=success audit npm=success lint=success build=success types=success Chromium et WebKit=success' ]]
+      - name: "Intégrale · PostgreSQL · ${{ needs.integrale.outputs.bases }}"
+        if: *vers-integrale
+        env:
+          PREUVE: ${{ needs.integrale.outputs.bases }}
+        run: |
+          [[ "$PREUVE" == 'client PG=success migrations=success contrat SQL, retour et rejeu=success isolation=success droits portail=success API=success PostgREST=success concurrence=success Auth=success' ]]
+      - name: "Intégrale · Tests · ${{ needs.integrale.outputs.tests }}"
+        if: *vers-integrale
+        env:
+          PREUVE: ${{ needs.integrale.outputs.tests }}
+        run: |
+          [[ "$PREUVE" == '01/07/08/09 SQL, RLS et reprise=success J+60=success Vitest tous domaines et PDF=success matrice=success Playwright et audit mobile=success courriels=success WebKit mobile=success' ]]
+      - name: "Intégrale · Parcours et archives · ${{ needs.integrale.outputs.recettes }}"
+        if: *vers-integrale
+        env:
+          PREUVE: ${{ needs.integrale.outputs.recettes }}
+        run: |
+          [[ "$PREUVE" == 'dépôt et activation du bail=success invitation artisan=success archive navigateur=success archive PDF=success' ]]

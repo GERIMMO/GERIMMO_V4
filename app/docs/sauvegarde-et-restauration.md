@@ -20,7 +20,7 @@ Pour prendre une nouvelle copie avant l'essai : Actions → **Sauvegarde quotidi
 
 ## Programmes et protections
 
-- `scripts/sauvegarde/base.mjs` : export PostgreSQL des schémas public, auth, storage, support_interne, consommations_interne et supabase_migrations, au format custom, sans propriétaires mais **avec les droits et les commentaires**. Il exporte aussi **les tâches planifiées** (`cron.job`, voir plus bas) dans `taches-pg-cron.gcm`, chiffré, avec son empreinte au manifeste. Si la lecture de `cron.job` échoue (droit refusé, connexion), la sauvegarde échoue : une copie qui omettrait les tâches sans le dire ne se déclare pas réussie. Sur un projet sans pg_cron, la liste est vide et le manifeste le note.
+- `scripts/sauvegarde/base.mjs` : export PostgreSQL des schémas public, auth, storage, support_interne, consommations_interne et supabase_migrations, ainsi que gerimmo_session_interne, ged_securite_interne, socle, agenda_prive et reseau_prive selon les migrations présentes, au format custom, sans propriétaires mais **avec les droits et les commentaires**. Il exporte aussi **les tâches planifiées** (`cron.job`, voir plus bas) dans `taches-pg-cron.gcm`, chiffré, avec son empreinte au manifeste. Si la lecture de `cron.job` échoue (droit refusé, connexion), la sauvegarde échoue : une copie qui omettrait les tâches sans le dire ne se déclare pas réussie. Sur un projet sans pg_cron, la liste est vide et le manifeste le note.
 - `scripts/sauvegarde/taches-planifiees.mjs` : lecture de `cron.job` (psql, mot de passe dans l'environnement du seul processus), validation de la liste et génération du script `rejouer-pg-cron.sql`.
 - `scripts/sauvegarde/fichiers.mjs` : copie des fichiers, contrôle des tailles et des empreintes SHA-256.
 - `scripts/sauvegarde/restaurer-archive.mjs` : exercice de la copie réelle, déchiffrement, import PostgreSQL, extraction des fichiers et contrôles de cohérence. Il rejoue aussi la liste des tâches sur un planificateur de façade (pg_cron et pg_net n'existent pas dans la base jetable) et le dit dans son bilan.
@@ -48,7 +48,7 @@ Après [l’exercice réel réussi du 16 octobre](https://github.com/GERIMMO/GER
 1. Suspendre les écritures concernées et les envois externes ; identifier la dernière copie saine et conserver la trace de l'incident.
 2. Obtenir la clé de chiffrement et télécharger uniquement les archives nécessaires dans un environnement privé.
 3. Exécuter l'exercice ci-dessus pour contrôler la copie, puis préparer **un projet Supabase de secours distinct**. Désactiver ses envois, paiements, signatures, publications et tâches métier.
-4. Restaurer les schémas applicatifs et les droits en respectant les schémas gérés par Supabase. Réimporter les fichiers aux mêmes chemins, dans des compartiments privés, sans écraser de données existantes.
+4. Avant l’import, vérifier que les extensions `pgcrypto` et `btree_gist` sont disponibles dans le schéma `extensions` de la base de secours. La seconde permet de rétablir la contrainte qui interdit deux rendez-vous simultanés du même artisan. Restaurer les schémas applicatifs et les droits en respectant les schémas gérés par Supabase. Réimporter les fichiers aux mêmes chemins, dans des compartiments privés, sans écraser de données existantes.
 5. Vérifier les comptes, un bail, une quittance, une photo d'incident, les refus d'accès entre organisations et les parcours des profils. Comparer le catalogue des fichiers et contrôler les permissions.
 6. Faire valider la bascule, changer les connexions du site, contrôler les parcours, puis reprendre progressivement les traitements. Conserver l'ancien environnement fermé en lecture tant que le contrôle n'est pas terminé.
 7. **Au moment de la reprise des traitements, et pas avant : activer pg_cron et pg_net, puis rejouer les `cron.schedule`.** Une restauration ne recrée pas les tâches planifiées de la base (voir la section suivante) ; sans cette étape, plus aucun appel de loyer, plus d'alerte d'impayés, plus de rétention et plus de publication programmée ne partent, et rien ne le signale avant 32 jours. Dans l'ordre :
@@ -71,7 +71,7 @@ Dix tâches SQL tournent dans la base, appelées par pg_cron (deux d'entre elles
 | `alertes-diagnostics-quotidiennes` | tous les jours, 03:30 | `generer_alertes_diagnostics()` | alertes d'expiration des diagnostics |
 | `alertes-assurance-quotidiennes` | tous les jours, 03:45 | `generer_alertes_assurance()` | alertes d'expiration des assurances |
 | `alertes-restitutions-quotidiennes` | tous les jours, 04:15 | `generer_alertes_restitution()` | alertes de restitution du dépôt de garantie |
-| `maintenance-artisans` | tous les jours, 04:30 | `maintenance_artisans_interne()` | passe à « expiré » les devis d'artisan dont la validité est dépassée |
+| `maintenance-artisans` | tous les jours, 04:30 | `maintenance_artisans_interne()` | passe les devis échus à « expiré » et signale les échéances des pièces à la supervision |
 | `cycle-mensuel` | le 1er du mois, 05:00 | `cycle_mensuel_interne()` | génère les appels de loyer du mois et les quittances qui en découlent |
 | `alertes-impayes-quotidiennes` | tous les jours, 05:30 | `generer_alertes_impayes()` | alertes d'impayés |
 | `propositions-publication-hebdo` | le lundi, 06:00 | `proposer_publications_interne()` | propositions de publication de la semaine |

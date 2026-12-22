@@ -4,7 +4,7 @@
  * français partout, un seul compteur d'étapes. Lecture des sources et rendus statiques, aucun accès réel.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -17,7 +17,11 @@ const sources = (dossier: string): string[] =>
     if (statSync(chemin).isDirectory()) return sources(chemin);
     return /\.tsx$/.test(nom) ? [chemin] : [];
   });
-const fichiers = sources(racine).map((chemin) => ({ chemin: relative(racine, chemin), texte: readFileSync(chemin, "utf8") }));
+// Les comparaisons de chemins doivent cibler le même composant sous Windows et Linux.
+const fichiers = sources(racine).map((chemin) => ({
+  chemin: relative(racine, chemin).split(sep).join("/"),
+  texte: readFileSync(chemin, "utf8"),
+}));
 const lire = (chemin: string) => readFileSync(join(racine, chemin), "utf8");
 const trouver = (motif: RegExp, exclus: string[] = []) =>
   fichiers.filter((f) => !exclus.includes(f.chemin) && motif.test(f.texte)).map((f) => f.chemin);
@@ -76,6 +80,7 @@ describe("Le champ de fichier en français partout", () => {
 
   it("le champ commun transmet l'aide et l'état grisé au champ natif", () => {
     const champ = lire("components/champ-fichier.tsx");
+    expect(champ).toMatch(/type="file"[^>]*className="sr-only"/);
     expect(champ).toMatch(/"aria-describedby"\?: string/);
     expect(champ).toMatch(/disabled=\{disabled\}/);
   });

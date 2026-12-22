@@ -1,3 +1,4 @@
+import { chargerInterventions } from "@/socle/interventions/espace";
 import { libelleEtatIncidentProprietaire } from "@/lib/consigne-incident";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -266,6 +267,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
           </Link>
         </div>
       </header>
+      {estProprietaire && await chargerInterventions({ role: "bailleur", organisationId: orgId })}
       <nav aria-label="Filtrer les incidents" className={`incidents-filtres${sel ? " max-[1100px]:hidden" : ""}`}>
         {VUES.map((v) => {
           const Icone = v.cle === "a-traiter" ? TriangleAlert : v.cle === "clos" ? CircleCheck : v.cle === "tous" ? Inbox : Clock3;

@@ -14,6 +14,14 @@ import { extraire as extraireBase, argumentsConnexion, SCHEMAS } from './base.mj
 import { extraire as extraireFichiers, verifier as verifierFichiers, lireCle } from './fichiers.mjs';
 import { FICHIER_TACHES_CLAIR, genererRejeu, normaliserTaches } from './taches-planifiees.mjs';
 
+// Les archives exportées par schémas ne contiennent pas le schéma extensions.
+// Préparer les opérateurs GiST nécessaires aux UUID des réservations avant pg_restore.
+export const extensionsRestauration = [
+  'create schema if not exists extensions',
+  'create extension if not exists pgcrypto with schema extensions',
+  'create extension if not exists btree_gist with schema extensions',
+].join('; ');
+
 export function verifierDestination(texte) {
   const url = new URL(texte);
   if (!['postgres:', 'postgresql:'].includes(url.protocol)
@@ -186,7 +194,7 @@ export async function restaurerArchive({ dossier, prefixe, cle, destination }) {
     }
     await admin.query(`create database "${base}"`); creee = true;
     cible = new pg.Client({ connectionString: url.toString() }); await cible.connect();
-    await cible.query('drop schema public; create schema extensions; create extension pgcrypto with schema extensions; create extension "uuid-ossp" with schema extensions;');
+    await cible.query('drop schema public; ' + extensionsRestauration + '; create extension "uuid-ossp" with schema extensions;');
     const { args, env } = argumentsConnexion(url.toString());
     const r = spawnSync('pg_restore', ['--no-owner', '--exit-on-error', ...args, path.join(travail, 'base/base.dump')],
       { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });

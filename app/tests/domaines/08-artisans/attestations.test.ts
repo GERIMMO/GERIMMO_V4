@@ -1,6 +1,10 @@
 import { chromium } from "@playwright/test";
 import { ecranDomaine } from "../../socle/navigateur";
 import { randomUUID } from "node:crypto";
+import { pieceFacture } from "../../socle/banc-factures";
+import { deposerFacture } from "@/socle/factures-missions";
+import { coffre, deposerPiece } from "@/socle/interventions/pieces";
+import { terminerMission } from "@/socle/rapport-mission";
 import { readFileSync } from "node:fs";
 import type { Pool, PoolClient } from "pg";
 import { expect, test } from "vitest";
@@ -207,13 +211,49 @@ test.skipIf(!url)("supervision mobile • lien vers la bonne fiche, date lisible
       await page.getByText("Alerte à 7 jours").waitFor();
       expect(await page.getByRole("link",{name:"Plomberie de test"}).getAttribute("href")).toBe("/admin/clients/artisans/"+id);
       await page.getByText(/Responsabilité civile professionnelle · échéance du \d{2}\/\d{2}\/\d{4}/).waitFor();
-      for (const width of [390,768,1366]) {
-        await page.setViewportSize({width,height:844});
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      async function verifierLargeurs() {
+        for (const width of [390,768,1366]) {
+          await page.setViewportSize({width,height:844});
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        }
       }
+      await verifierLargeurs();
       await deposer("rc_pro");
       await page.reload();
       await page.getByText("Aucune échéance signalée.").waitFor();
       expect(await page.getByRole("link").count()).toBe(0);
+      await verifierLargeurs();
     } finally { await navigateur.close(); }
   })));
+
+test.skipIf(!url)("mission terminée • l’expiration laisse facturer et rejouer sans rouvrir ni remplacer le constat", () =>
+  avecBase(async pool => {
+    const t = await missionTest(pool,undefined,{
+      travaux: { ...travaux, nature: "gros_oeuvre" },
+      preparer: id => piece(pool,id,"decennale",0),
+    });
+    await t.repondre({ accepte:true });
+    await t.planifier();
+    const debut = await t.commencer();
+    const fichier = new File([new Uint8Array(t.b.piece.contenu)],"preuve.png");
+    const cle = randomUUID();
+    const photo = (id: string) => deposerPiece(pool,{type:"apres",mission:t.mission},id,fichier);
+    const photoId = await photo(cle);
+    const piecesMission = coffre(t.b.org).justificatifs;
+    const finir = (travaux=t.rapport.travaux) => terminerMission(pool,t.mission,
+      { ...t.rapport,travaux,photoId },piecesMission.photo);
+    const fin = await finir();
+    await pool.query("update public.artisan_pieces set expire_le=public.aujourdhui_paris()-1 where artisan_id=$1",[t.a.artisanId]);
+    expect(await t.commencer()).toEqual(debut);
+    await expect(t.commencer(randomUUID())).rejects.toThrow("indisponible");
+    expect(await finir()).toEqual(fin);
+    await expect(finir("Nouveau chantier")).rejects.toThrow("différent");
+    expect(await photo(cle)).toBe(photoId);
+    await expect(photo(randomUUID())).rejects.toThrow("terminée");
+    const { pieces, documentId } = pieceFacture(t.mission,t.a.compte,piecesMission.photo);
+    const deposer = () => deposerFacture(pool,t.mission,documentId,pieces);
+    expect(await deposer()).toBe(await deposer());
+    const faits = await pool.query(`select type from socle.evenements where organization_id=$1 and
+      type in ('intervention.demarree','compte_rendu.a_reexaminer') order by type`,[t.b.org]);
+    expect(faits.rows).toEqual([{type:"compte_rendu.a_reexaminer"},{type:"intervention.demarree"}]);
+  }));

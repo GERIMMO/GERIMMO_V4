@@ -24,10 +24,20 @@ export async function deposerPiece(pool: Pool, depot: Depot, cle: string, fichie
     if (mission) {
       await missionArtisan(db,mission,auteur);
       const { rows: [rapport] } = await db.query(
-        `select fin,montant_centimes from socle.suivi_missions
+        `select fin,photo_id,montant_centimes from socle.suivi_missions
           where organization_id=$1 and intervention_id=$2 and repondu_par=$3 and debut is not null for share`,
         [org,mission.interventionId,auteur]);
       if (!rapport || (depot.type === "facture" && !rapport.fin)) throw new Error("Étape indisponible.");
+      if (depot.type === "apres" && rapport.fin) {
+        // Une réponse réseau perdue peut conduire à renvoyer la même photo.
+        // Après la fin, seule la pièce exacte du compte rendu est récupérable.
+        const deja = await db.query(
+          `select id from socle.pieces_interventions where organization_id=$1 and intervention_id=$2
+             and auteur_id=$3 and type_piece='apres' and id=$4 and cle=$5 and contenu=$6`,
+          [org,mission.interventionId,auteur,rapport.photo_id,cle,await imagePrivee(fichier)]);
+        if (!deja.rowCount) throw new Error("Mission terminée.");
+        return String(deja.rows[0].id);
+      }
       if (depot.type === "facture") centimes = Number(rapport.montant_centimes);
     }
     // Pour la recette R4, le serveur produit le PDF fictif et son montant d’un seul tenant.

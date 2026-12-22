@@ -110,6 +110,14 @@ export async function qualifierIncident(pool: Pool, dossier: Dossier, choix: Qua
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
     await verifierAccesIncident(db, d, compte, "bailleur");
+    // Même verrou que la clôture pour empêcher une qualification tardive
+    // d’ouvrir les consultations d’un dossier classé sans suite.
+    await db.query("select id from socle.signalements where organization_id=$1 and id=$2 for update",
+      [d.organisationId,d.incidentId]);
+    const clos = await db.query(
+      "select 1 from socle.clotures_incidents where organization_id=$1 and incident_id=$2 and rouvert_le is null",
+      [d.organisationId,d.incidentId]);
+    if (clos.rowCount) throw new Error("Dossier clos.");
     const valeurs = [d.organisationId, d.incidentId, compte, q.imputation, q.justification];
     const ajout = await db.query(
       `update socle.signalements set qualification_id=gen_random_uuid(), qualifie_par=$3,

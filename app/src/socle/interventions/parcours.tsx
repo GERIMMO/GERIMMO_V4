@@ -126,9 +126,10 @@ export function Parcours({ vue, envoyerAction }: { vue: Vue; envoyerAction: Acti
             declarerAction={saisie => envoyer({ action: "signaler", saisie })} />
         </details>)}
       {!vue.dossiers.length && <p>Aucun incident en cours.</p>}
-      {vue.dossiers.map(d => <article key={d.dossier.incidentId} className="min-w-0 rounded-lg border p-2">
+      {vue.dossiers.map(d => <article id={"incident-"+d.dossier.incidentId} key={d.dossier.incidentId} className="min-w-0 rounded-lg border p-2">
         <h3 className="font-medium">{d.nom} · {d.dossier.incidentId.slice(0,8)}</h3>
-        <FilIncident suivi={d.suivi} />
+        <FilIncident suivi={d.suivi} repere={d.repere}
+          changerAction={d.role === "bailleur" ? choix => envoyer({ action: "cloture", dossier: d.dossier, choix }) : undefined} />
         {d.role === "bailleur" ? <Propriete fiche={d} envoyer={envoyer} />
           : d.agenda && <Disponibilites agenda={d.agenda} envoyer={envoyer} lecture={d.suivi.situation === "Facture validée"} />}
       </article>)}

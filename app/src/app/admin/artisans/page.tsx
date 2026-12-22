@@ -1,3 +1,4 @@
+import { AlertesAttestations, PAR_PAGE, type AlertePiece } from "@/domaines/08-artisans/alertes-attestations";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ArrowUpRight, CheckCheck, ClipboardCheck, FileCheck2, History, MapPinned, ShieldCheck, Users, Wrench } from "lucide-react";
 import shared from "../repertoires.module.css";
@@ -26,7 +27,7 @@ const ETATS_SIRET: Record<string, string> = { verifie: "Vérifié", non_verifie:
 const DECISIONS_PAR_PAGE = 20;
 
 export default async function InscriptionsArtisan({ searchParams }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; attestations?: string | string[] }>;
 }) {
   const supabase = await createClient();
   const { data: autorise, error: erreurAcces } = await supabase.rpc("is_super_admin");
@@ -34,12 +35,17 @@ export default async function InscriptionsArtisan({ searchParams }: {
   const recherche = await searchParams;
   const pageDemandee = typeof recherche.page === "string" && /^[1-9]\d*$/.test(recherche.page)
     && Number.isSafeInteger(Number(recherche.page)) ? Number(recherche.page) : 1;
-  const [file, compteDecisions, invitations] = await Promise.all([
+  const pageAlertes = typeof recherche.attestations === "string" && /^[1-9]\d{0,6}$/.test(recherche.attestations)
+    ? Number(recherche.attestations) : 1;
+  const debutAlertes = (pageAlertes - 1) * PAR_PAGE;
+  const [file, compteDecisions, invitations, alertes] = await Promise.all([
     supabase.rpc("artisans_a_valider"),
     supabase.from("artisans").select("id", { count: "exact", head: true })
       .in("statut_plateforme", ["valide", "refuse"]),
     // Décision du 15/10/2026 : d'où vient l'artisan invité par un propriétaire. Une aide à l'examen, jamais une validation.
     supabase.rpc("invitations_des_artisans_a_valider"),
+    // Une ligne de plus permet de proposer la suite sans compter toute la file.
+    supabase.rpc("alertes_attestations").range(debutAlertes, debutAlertes + PAR_PAGE),
   ]);
   const invitePar = new Map<string, Invitation[]>();
   for (const i of (invitations.data ?? []) as Invitation[]) invitePar.set(i.artisan_id, [...(invitePar.get(i.artisan_id) ?? []), i]);
@@ -80,6 +86,8 @@ export default async function InscriptionsArtisan({ searchParams }: {
     </div>
     <div className={styles.layout}>
       <div className={styles.mainColumn}>
+        <AlertesAttestations page={pageAlertes} libelles={PIECES_ARTISAN}
+          alertes={alertes.error ? null : alertes.data as AlertePiece[] | null} />
         <section id="inscriptions" className={styles.panel} aria-labelledby="inscriptions-titre">
           <div className={styles.panelHeading}><div><h2 id="inscriptions-titre">Les inscriptions à examiner</h2><p>L’identité de l’entreprise, ses justificatifs, puis votre décision.</p></div><ClipboardCheck size={20} aria-hidden="true" /></div>
           {file.error ? <p role="alert" className={styles.notice}>Impossible de charger les inscriptions. Rechargez pour réessayer.</p> : inscriptions.length === 0 ? <div className={`vide-guide ${styles.empty}`}><CheckCheck size={28} aria-hidden="true" /><h3>Aucune inscription en attente</h3><p>Les nouvelles entreprises apparaîtront ici pour examen. Vous pouvez consulter les artisans déjà inscrits dans l’annuaire.</p><Link href="/admin/clients">Ouvrir l’annuaire <ArrowUpRight size={15} aria-hidden="true" /></Link></div> : <>

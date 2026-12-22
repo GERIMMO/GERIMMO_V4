@@ -46,25 +46,25 @@
 - [x] 26-suivi-plan **00** · Afficher les paliers et la dette restante. Quand les paiements arrivent, obtenir R6 sans double déduction ni pénalité.
 - [x] 27-irl · Calculer la proposition. Vérifier R7 avec clause et R7 bis sans clause. Empêcher la hausse si la série est incohérente, la hausse gelée ou le délai expiré.
 - [ ] 28-validation-irl **00** · Afficher indices et choix. Quand la proposition est écartée, conserver le loyer. Après demande valide en cours de mois, ne modifier que la période applicable.
-- [ ] 29-facture · Projeter facture.validee. Quand les UUID sont rejoués, vérifier R11. Avec données complètes simulées, exclure tout poste non récupérable et suspendre les postes non justifiés.
-- [ ] 30-prorata · Calculer la part annuelle. Quand l'année est bissextile, obtenir R8. Exclure les jours vacants et traiter séparément la consommation mesurée.
-- [ ] 31-decompte **00** · Afficher et dater le détail. Quand le délai d'un mois n'est pas écoulé, ne produire aucun appel. Vérifier justificatifs accessibles pendant six mois.
-- [ ] 32-solde-charges · Calculer complément ou avoir. Quand le locataire est parti, intégrer une seule fois le solde au décompte. Quand les douzièmes sont dus et demandés, préserver le total au centime.
+- [x] 29-facture · Projeter facture.validee. Quand les UUID sont rejoués, vérifier R11. Avec données complètes simulées, exclure tout poste non récupérable et suspendre les postes non justifiés.
+- [x] 30-prorata · Calculer la part annuelle. Quand l'année est bissextile, obtenir R8. Exclure les jours vacants et traiter séparément la consommation mesurée.
+- [x] 31-decompte **00** · Afficher et dater le détail. Quand le délai d'un mois n'est pas écoulé, ne produire aucun appel. Vérifier justificatifs accessibles pendant six mois.
+- [x] 32-solde-charges · Calculer complément ou avoir. Quand le locataire est parti, intégrer une seule fois le solde au décompte. Quand les douzièmes sont dus et demandés, préserver le total au centime.
 
 ## Visite et départ
 
-- [ ] 33-visite-mobile · Saisir pièce et équipements sur écran de 390 px. Quand la visite est interrompue, retrouver observations, photos privées, compteurs et clés sans doublon.
-- [ ] 34-entree **00** · Signer l'entrée et remettre les copies. Quand un complément est demandé dans le délai applicable, dater l'ajout sans modifier le constat initial. Tester le premier mois de chauffe.
-- [ ] 35-conge-locataire · Calculer le préavis. Quand seule la première présentation est connue, ne pas lancer le délai. Vérifier nu ordinaire, réduction justifiée et meublé.
-- [ ] 36-conge-bailleur · Préparer le congé motivé. Quand le délai est insuffisant, la protection non résolue ou la reprise interdite, bloquer l'édition définitive.
-- [ ] 37-notification **00** · Enregistrer preuve et destinataires. Quand une notification est rejouée, produire un seul conge.enregistre. Distinguer jours dus selon l'auteur et la relocation.
-- [ ] 38-sortant · Suivre le colocataire. Quand le remplaçant entre avant six mois, arrêter la solidarité applicable à la bonne date. Sinon vérifier la borne de six mois, sans fermer le bail commun.
-- [ ] 39-sortie **00** · Comparer les constats et signer. Quand la dernière preuve de sortie arrive deux fois, produire un seul edl_sortie.signe. Une entrée ne produit jamais ce fait.
-- [ ] 40-depot · Préparer la restitution. Quand les clés sont rendues, calculer le délai selon conformité, distinguer vétusté, justificatifs et retenues validées. Sans entrée, bloquer les retenues pour dégradation.
-- [ ] 41-retard · Suivre provision collective et échéance. Quand le plafond de 20 % est dépassé, refuser l'excédent. Tester majoration et exception de l'adresse manquante imputable au locataire.
-- [ ] 42-restitution **00** · Consommer edl_sortie.signe et enregistrer le règlement. Quand seule la signature existe, aucun fait de paiement. Vérifier R10 et conserver un décompte même à solde nul.
-- [ ] 43-vacance **00** · Recalculer l'occupation après chaque changement. Quand clés et départ arrivent dans les deux ordres, obtenir R9 même si le dépôt reste en attente. Un nouveau cycle permet une nouvelle vacance.
-- [ ] 44-recette-depart **00** · Traverser congé, sortie mobile, clés, dépôt et vacance sur le banc. Quand une livraison échoue puis reprend, retrouver R9 et R10 et aucune fuite interorganisation.
+- [x] 33-visite-mobile · Saisir pièce et équipements sur écran de 390 px. Quand la visite est interrompue, retrouver observations, photos privées, compteurs et clés sans doublon.
+- [x] 34-entree **00** · Signer l'entrée et remettre les copies. Quand un complément est demandé dans le délai applicable, dater l'ajout sans modifier le constat initial. Tester le premier mois de chauffe.
+- [x] 35-conge-locataire · Calculer le préavis. Quand seule la première présentation est connue, ne pas lancer le délai. Vérifier nu ordinaire, réduction justifiée et meublé.
+- [x] 36-conge-bailleur · Préparer le congé motivé. Quand le délai est insuffisant, la protection non résolue ou la reprise interdite, bloquer l'édition définitive.
+- [x] 37-notification **00** · Enregistrer preuve et destinataires. Quand une notification est rejouée, produire un seul conge.enregistre. Distinguer jours dus selon l'auteur et la relocation.
+- [x] 38-sortant · Suivre le colocataire. Quand le remplaçant entre avant six mois, arrêter la solidarité applicable à la bonne date. Sinon vérifier la borne de six mois, sans fermer le bail commun.
+- [x] 39-sortie **00** · Comparer les constats et signer. Quand la dernière preuve de sortie arrive deux fois, produire un seul edl_sortie.signe. Une entrée ne produit jamais ce fait.
+- [x] 40-depot · Préparer la restitution. Quand les clés sont rendues, calculer le délai selon conformité, distinguer vétusté, justificatifs et retenues validées. Sans entrée, bloquer les retenues pour dégradation.
+- [x] 41-retard · Suivre provision collective et échéance. Quand le plafond de 20 % est dépassé, refuser l'excédent. Tester majoration et exception de l'adresse manquante imputable au locataire.
+- [x] 42-restitution **00** · Consommer edl_sortie.signe et enregistrer le règlement. Quand seule la signature existe, aucun fait de paiement. Vérifier R10 et conserver un décompte même à solde nul.
+- [x] 43-vacance **00** · Recalculer l'occupation après chaque changement. Quand clés et départ arrivent dans les deux ordres, obtenir R9 même si le dépôt reste en attente. Un nouveau cycle permet une nouvelle vacance.
+- [x] 44-recette-depart **00** · Traverser congé, sortie mobile, clés, dépôt et vacance sur le banc. Quand une livraison échoue puis reprend, retrouver R9 et R10 et aucune fuite interorganisation.
 
 ## Préparation de la phase 3
 

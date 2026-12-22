@@ -5,14 +5,27 @@ const { resolve } = require('node:path')
 const { spawnSync } = require('node:child_process')
 const yaml = require('../../app/node_modules/js-yaml')
 const { jobs } = yaml.load(readFileSync(resolve(__dirname, '../workflows/ci.yml'), 'utf8'))
-const { selection, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
+const { selection, preuveContrat, couvertureDomaines, verifierMigrations, verifierResultats, verifierParcours, fichiersModifies, testerParcours } = require('../../app/scripts/tests/ci-socle.mjs')
 const controles = ['qualite', 'compilation', 'domaines']
 const recette = 'tests/domaines/01-location/recette-paiement.test.ts'
-const base = [
-  'tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette,
+const restauration = 'tests/exercice-restauration.test.ts'
+const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette, restauration,
   'tests/jour-de-paris-migrations-rejeu.test.ts',
-  'tests/jour-de-paris-suite-migrations-rejeu.test.ts',
-]
+  'tests/jour-de-paris-suite-migrations-rejeu.test.ts']
+
+test('une restauration absente ou ignorée bloque le contrôle obligatoire', () => {
+  const etape = jobs.verifier.steps.find(s => s.name.includes('exercice-restauration.test.ts='))
+  assert.equal(etape.env.RESTAURATION, '${{ needs.domaines.outputs.restauration }}')
+  assert.equal(jobs.domaines.outputs.restauration, '${{ steps.selection.outputs.restauration }}')
+  assert.ok(etape.run.includes('"$RESTAURATION" =~ ^[1-9][0-9]*$'))
+  const rapport = (title, status) => ({ testResults: [{
+    name: resolve(__dirname, '../../app', restauration), assertionResults: [{ title, status }],
+  }] })
+  const titre = "restaure la base locale à l'identique, droits compris, sans rouvrir une fonction à anon"
+  assert.equal(verifierResultats([restauration], rapport(titre, 'passed')).total, 1)
+  assert.throws(() => verifierResultats([restauration], rapport(titre, 'pending')), /ignoré/)
+  assert.throws(() => verifierResultats([restauration], rapport('seul le garde est joué', 'passed')), /Restauration/)
+})
 const exemples = [
   'app/tests/domaines/01-location/loyers.test.ts',
   'app/tests/domaines/02-agences/portefeuille.test.ts',
@@ -60,10 +73,10 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
 })
 
 test('les deux rejeux du jour de Paris sont obligatoires pour une migration du socle', () => {
-  const { tests } = selection(['app/supabase/migrations/20261221073850_socle_decisions_irl.sql'], exemples)
+  const { tests } = selection(['app/supabase/migrations/20261222191138_socle_decisions_irl.sql'], exemples)
   const testResults = tests.map(fichier => ({
     name: resolve(__dirname, '../../app', fichier),
-    assertionResults: [{ title: 'recette SQL, simulation', status: 'passed' }],
+    assertionResults: [{ title: fichier === restauration ? "restaure la base locale à l'identique, simulation" : "recette SQL, simulation", status: 'passed' }],
   }))
   for (const prefixe of ['jour-de-paris-', 'jour-de-paris-suite-']) {
     const nom = 'tests/' + prefixe + 'migrations-rejeu.test.ts'
@@ -159,6 +172,8 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   const argumentsQualite = historique.run.replace(/\\\r?\n/g, ' ').trim().split(/\s+/)
   assert.deepEqual(argumentsQualite.slice(0, 3), ['node', 'scripts/tests/ci-socle.mjs', 'qualite'])
   assert.ok(argumentsQualite.slice(3).includes('tests/env-example.test.ts'))
+  assert.ok(argumentsQualite.slice(3).includes('tests/lot-d-visuel-formulaires.test.ts'))
+  assert.ok(argumentsQualite.slice(3).includes('tests/inventaire-ecrans.test.ts'))
   assert.match(commandes('compilation'), /npm run build\nnpm run typecheck/)
   assert.match(commandes('compilation'), /socle-navigation.spec.ts/)
   assert.match(commandes('domaines'), /e2e\/local\/preparer-ci.mjs/)
@@ -193,6 +208,58 @@ test('socle réutilise Turbopack et vérifie tous les types sans réutiliser de 
   assert.ok(!jobs.integrale.steps.some(s => s.uses?.startsWith('actions/cache')))
 })
 
+test('le contrat SQL doit réussir dans son propre fichier, avec retour et double application', () => {
+  const fichier = 'tests/socle-evenements.test.ts'
+  const titre = 'contrat SQL, concurrence, isolation et reprise manuelle, retour et double application'
+  const ligne = (nom, title, status) => ({
+    name: resolve(__dirname, '../../app', nom), assertionResults: [{ title, status }],
+  })
+  const valide = ligne(fichier, titre, 'passed')
+  assert.equal(preuveContrat({ testResults: [valide] }), 1)
+  for (const status of ['pending', 'skipped', 'failed']) {
+    assert.throws(() => preuveContrat({ testResults: [ligne(fichier, titre, status)] }))
+  }
+  assert.throws(() => preuveContrat({ testResults: [
+    ligne('tests/autre.test.ts', titre, 'passed'), ligne(fichier, 'autre test', 'passed'),
+  ] }))
+  assert.ok(jobs.verifier.steps.some(s => s.name.includes('socle-evenements.test.ts=') && s.env.EVENEMENTS))
+  assert.ok(jobs.verifier.steps.some(s => s.name.includes('relais-migrations-manifeste.test.ts=') && s.env.MANIFESTE))
+})
+
+test('la copie PostgreSQL doit contenir exactement les migrations du manifeste', () => {
+  const noms = ['a.sql', 'b.sql']
+  assert.equal(verifierMigrations(noms, ['b.sql', 'a.sql']), 2)
+  for (const lignes of [[], ['a.sql'], ['a.sql', 'a.sql'], ['a.sql', 'c.sql'], [...noms, 'c.sql']]) {
+    assert.throws(() => verifierMigrations(noms, lignes))
+  }
+})
+
+test('la couverture par domaine ne compte que les fichiers contrôlés et refuse toute omission', () => {
+  const fichiers = [recette, exemples[0].slice(4), exemples[1].slice(4)]
+  const testResults = fichiers.map(nom => ({
+    name: resolve(__dirname, '../../app', nom), assertionResults: [{ title: 'recette SQL, privé', status: 'passed' }],
+  }))
+  assert.equal(couvertureDomaines(fichiers, { testResults }), '01=2, 02=1')
+  testResults.pop()
+  assert.throws(() => couvertureDomaines(fichiers, { testResults }))
+})
+
+test('chaque preuve SQL de la suite complète correspond à un test du lot exécuté', () => {
+  const etapes = jobs.integrale.steps.filter(s => s.run?.includes('t.title.startsWith('))
+  assert.equal(etapes.length, 2)
+  for (const { run } of etapes) {
+    const commande = run.match(/npm test -- (.+?) --reporter=verbose/)[1]
+    const titres = commande.split(/\s+/).flatMap(fichier => {
+      const chemin = fichier === 'socle-evenements.test' ? 'tests/socle-evenements.test.ts' : fichier
+      const source = readFileSync(resolve(__dirname, '../../app', chemin), 'utf8')
+      return [...source.matchAll(/(?:test|it)(?:\.skipIf\([^)]+\))?\(\s*["']([^"']+)["']/g)].map(m => m[1])
+    })
+    for (const [, prefixe] of run.matchAll(/t\.title\.startsWith\("([^"]+)"\)/g)) {
+      assert.ok(titres.some(titre => titre.startsWith(prefixe)), 'Titre introuvable dans la suite SQL : ' + prefixe)
+    }
+  }
+})
+
 test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission', () => {
   const fin = jobs.verifier
   assert.equal(fin.name, 'Lint, types, tests, build')
@@ -224,8 +291,77 @@ test('le vrai contrôle obligatoire refuse chaque échec, annulation et omission
   }
 })
 
+test('la revue intégrale exige le résultat de chaque étape sans autoriser de résultat manquant', () => {
+  const etapes = jobs.integrale.steps
+  const controles = jobs.verifier.steps.filter(s => s.if === jobs.integrale.if)
+  assert.deepEqual(jobs.verifier.permissions, {})
+  assert.equal(controles.length, 4)
+  const sources = []
+  for (const controle of controles) {
+    assert.equal(controle['continue-on-error'], undefined)
+    assert.ok(controle.name.includes(controle.env.PREUVE))
+    assert.ok(!controle.run.includes('${{'))
+    const cle = controle.env.PREUVE.match(/^\$\{\{ needs\.integrale\.outputs\.(\w+) \}\}$/)[1]
+    const modele = jobs.integrale.outputs[cle]
+    const preuve = modele.replace(/\$\{\{ steps\.(\w+)\.outcome \}\}/g, (_, id) => {
+      sources.push(id)
+      return 'success'
+    })
+    // La comparaison doit aussi rejeter une donnée manquante, même si
+    // le résultat global de la suite est au vert.
+    const verdict = PREUVE => {
+      const r = spawnSync('bash', ['-ec', controle.run], { env: { ...process.env, PREUVE } })
+      if (r.error) throw r.error
+      return r.status
+    }
+    assert.equal(verdict(preuve), 0)
+    assert.notEqual(verdict(''), 0)
+    for (const etat of ['', 'skipped', 'cancelled', 'failure']) {
+      assert.notEqual(verdict(preuve.replace('=success', '=' + etat)), 0)
+    }
+  }
+  assert.ok(etapes.every(s => s.id && !s['continue-on-error']))
+  assert.equal(new Set(sources).size, etapes.length)
+  assert.deepEqual(sources.sort(), etapes.map(s => s.id).sort())
+  for (const commande of ['lint', 'build', 'typecheck']) {
+    assert.equal(etapes.find(s => s.id === (commande === 'typecheck' ? 'types' : commande)).run, 'npm run ' + commande)
+  }
+  for (const [id, appel] of Object.entries({
+    migrations: 'e2e/local/preparer-ci.mjs', evenements: 'socle-evenements.test',
+    domaines: '09-rendez-vous/recette.test.ts', mobile: 'npm run test:e2e', vitest: 'npm test -- --maxWorkers=1',
+  })) assert.ok(etapes.find(s => s.id === id).run.includes(appel), id)
+})
+
+test('le relevé du 21 décembre relie les tâches de phase 1 aux bons fichiers, sauf le report Q134', () => {
+  const lire = fichier => readFileSync(resolve(__dirname, '../../docs', fichier), 'utf8')
+  const lignes = lire('PREUVES_PHASE_1.md').split(/\r?\n/).filter(l => /^\| \d\d-\d\d \|/.test(l))
+  const reperes = []
+  for (const domaine of ['01-gestion-locative', '07-incidents', '08-artisans', '09-rendez-vous']) {
+    const liste = lire('domaines/' + domaine + '/BACKLOG.md').split('## Préparation de la phase 3')[0]
+    for (const [, numero, nom] of liste.matchAll(/^- \[[ x]\] (\d\d)-([a-z-]+) /gm)) {
+      const repere = domaine.slice(0, 2) + '-' + numero
+      reperes.push(repere)
+      const ligne = lignes.find(l => l.startsWith('| ' + repere + ' |'))
+      assert.ok(ligne, repere)
+      if (repere === '01-28') {
+        assert.match(ligne, /Q134.*pull\/493.*en attente/)
+        continue
+      }
+      const fichier = repere === '01-08' ? 'encaissement' : nom
+      assert.ok(ligne.includes('/' + fichier + '.test.ts)'), repere)
+      assert.match(ligne, /actions\/runs\/\d+\).*pull\/\d+\)/)
+      for (const [, lien] of ligne.matchAll(/\]\((\.\.\/app\/tests\/[^)]+)\)/g)) {
+        assert.ok(lien.startsWith('../app/tests/domaines/' + domaine.slice(0, 2) + '-'))
+        assert.ok(lire(lien).length > 0)
+      }
+    }
+  }
+  assert.equal(reperes.length, 53)
+  assert.deepEqual(lignes.map(l => l.slice(2, 7)), reperes)
+})
+
 test('les preuves reçues sur commentaire lient la révision aux trois travaux et bloquent si un compte manque', () => {
-  const [revision, ...preuves] = jobs.verifier.steps
+  const [revision, ...preuves] = jobs.verifier.steps.filter(s => s.if !== jobs.integrale.if)
   for (const source of ['github.event.pull_request.head.sha', 'github.base_ref', 'github.run_id']) {
     assert.ok(revision.name.includes(source))
   }
@@ -236,14 +372,20 @@ test('les preuves reçues sur commentaire lient la révision aux trois travaux e
   assert.ok(detail.name.includes(detail.env.DETAILS))
   assert.ok(!detail.run.includes('${{'))
   assert.equal(detail['continue-on-error'], undefined)
-  const decision = DETAILS => {
-    const r = spawnSync('bash', ['-ec', detail.run], { env: { ...process.env, DETAILS } })
+  assert.equal(detail.env.COUVERTURE, '${{ needs.domaines.outputs.couverture }}')
+  assert.equal(jobs.domaines.outputs.couverture, '${{ steps.selection.outputs.couverture }}')
+  assert.ok(detail.name.includes(detail.env.COUVERTURE))
+  const decision = (DETAILS, COUVERTURE = '01=17, 02=5') => {
+    const r = spawnSync('bash', ['-ec', detail.run], { env: { ...process.env, DETAILS, COUVERTURE } })
     if (r.error) throw r.error
     return r.status
   }
   const controle = recette + '=1'
   const modifie = 'tests/domaines/01-location/parc.test.ts=22'
   assert.equal(decision(controle), 0)
+  for (const valeur of ['', '02=1', '01=0', '01=1, 02=0', '01=7, 13=2', '01=2\nprive']) {
+    assert.notEqual(decision(controle, valeur), 0)
+  }
   assert.equal(decision(controle + ', ' + modifie), 0)
   for (const invalide of ['', modifie, recette + '=0', controle + ', mauvaise ligne', controle + '\nprive']) {
     assert.notEqual(decision(invalide), 0)
@@ -264,12 +406,17 @@ test('les preuves reçues sur commentaire lient la révision aux trois travaux e
       assert.ok(jobs[travail].steps.some(s => s.id === id))
       env[cle] = '1'
     }
+    if (travail === 'compilation') env.PARCOURS = '3'
     const lancer = ajout => {
       const r = spawnSync('bash', ['-c', etape.run], { env: { ...process.env, ...env, ...ajout } })
       if (r.error) throw r.error
       return r.status
     }
     assert.equal(lancer({}), 0)
+    if (travail === 'compilation') {
+      for (const n of ['1', '2']) assert.notEqual(lancer({ PARCOURS: n }), 0)
+      assert.equal(jobs.compilation.steps.find(s => s.id === 'navigation').env.E2E_USE_BUILD, '1')
+    }
     for (const cle of Object.keys(env)) {
       for (const valeur of ['', '0', 'erreur']) assert.notEqual(lancer({ [cle]: valeur }), 0)
     }

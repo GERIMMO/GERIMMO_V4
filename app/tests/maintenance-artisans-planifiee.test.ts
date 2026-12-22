@@ -685,6 +685,8 @@ describe.skipIf(!DB_URL)("AUT-01 — rejeu et retour arrière", () => {
       if (existsSync(MIGRATION_REVISION_DEVIS)) await db.query(readFileSync(MIGRATION_REVISION_DEVIS, "utf8"));
       // D08-C complète la maintenance de console ; réappliquer la chaîne jusqu’à son dernier correctif.
       await db.query(readFileSync("supabase/migrations/20261016172453_traversee_lecture_seule.sql", "utf8"));
+      // 08-04 prolonge le passage quotidien avec les échéances des pièces.
+      await db.query(readFileSync("supabase/migrations/20261222144429_socle_alertes_attestations.sql", "utf8"));
       expect(await empreinte()).toEqual(avant);
     }
   });

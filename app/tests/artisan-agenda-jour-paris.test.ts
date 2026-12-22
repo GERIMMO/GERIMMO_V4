@@ -3,6 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const agenda = vi.hoisted(() => vi.fn(async (): Promise<{ lignes: Record<string, string | number>[]; erreur: boolean }> => ({ lignes: [], erreur: false })));
 
+// L’agenda lit également les dates partagées avec le compte courant.
+const datesPartagees = vi.hoisted(() => vi.fn(async (_nom: string, _parametres: object): Promise<{
+  data: Record<string,string>[]; error: null;
+}> => ({ data: [], error: null })));
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc: datesPartagees }) }));
+
 vi.mock("@/app/artisan/acces", () => ({
   verifierAccesArtisan: async () => ({ fiche: { statut_plateforme: "valide" } }),
   chargerAgenda: agenda,
@@ -27,6 +33,15 @@ afterEach(() => {
   vi.useRealTimers();
   if (fuseauInitial === undefined) delete process.env.TZ;
   else process.env.TZ = fuseauInitial;
+});
+
+it("rend la date partagée dès le premier affichage dans l’agenda artisan", async () => {
+  datesPartagees.mockResolvedValueOnce({ data: [{ intervention: "deffade1-1234", etat: "confirme",
+    debut: "2027-01-08T09:00:00Z", fin: "2027-01-08T10:00:00Z" }], error: null });
+  const html = renderToStaticMarkup(await PageAgendaArtisan({ params: Promise.resolve({}), searchParams: Promise.resolve({}) }));
+  expect(datesPartagees).toHaveBeenCalledWith("mes_dates_intervention",{ p_espace: "artisan", p_org: null });
+  expect(html).toContain("Intervention DEFFADE1");
+  expect(html).toContain("10:00");
 });
 
 describe("les sept jours de l’agenda commencent aujourd’hui à Paris", () => {

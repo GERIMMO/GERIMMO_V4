@@ -18,20 +18,20 @@ Les références reprennent les tâches confiées à 00 dans le [suivi de 01](do
 - [x] `22-signature` — Figer le document, les pouvoirs et les preuves par version. Invalider les invitations périmées. Une preuve incomplète empêche la signature définitive. [Preuves SQL de version, de refus et de reprise](../app/tests/domaines/01-location/signature.test.ts).
 - [x] `23-activation` — Rejouer la dernière preuve. Un seul `bail.signe`, un exemplaire par partie, un seul appel pour la période et aucune fausse vacance au renouvellement. [Activation et reprise](../app/tests/domaines/01-location/activation.test.ts) et [parcours des signataires](../app/tests/domaines/01-location/recette-activation.test.ts).
 - [x] `26-suivi-plan` — Suivre les paliers, la dette couverte et les tranches du plan signé. Rejouer les paiements sans double déduction. [Rejeu, simulation R6 et parcours sur téléphone](../app/tests/domaines/01-location/suivi-plan.test.ts).
-- [ ] `28-validation-irl` — Conserver clause, indices, demande et décision. Vérifier R7 et R7 bis, y compris le loyer inchangé sans clause de révision.
-- [ ] `31-decompte` — Projeter localement `facture.validee` par organisation et facture. Une référence seule ne justifie aucune charge. Vérifier les postes, preuves, délais et accès au décompte avant tout appel.
-- [ ] `34-entree` — Versionner les observations, photos privées, compteurs, clés et copies signées. Préserver le constat initial lors d’un complément.
-- [ ] `37-notification` — Distinguer présentation et réception effective du congé. Conserver les preuves, le sortant et le remplacement. Une seule émission de `conge.enregistre`.
-- [ ] `39-sortie` — Comparer les constats et rejouer la dernière signature. Un seul `edl_sortie.signe`, aucun à l’entrée.
-- [ ] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`.
-- [ ] `43-vacance` — Identifier chaque cycle d’occupation. Rejouer clés et départ dans les deux ordres. Un seul `lot.vacant` par cycle, même si le dépôt reste en attente. Conserver la référence pour 03.
-- [ ] `44-recette-depart` — Vérifier R9 et R10 sur mobile avec deux organisations, panne et reprise. Contrôler le journal et l’accès aux pièces.
+- [ ] `28-validation-irl` — Conserver clause, indices, demande et décision. Vérifier R7 et R7 bis, y compris le loyer inchangé sans clause de révision. Décision du propriétaire en [Q133](../QUESTIONS.md). La [n° 493](https://github.com/GERIMMO/GERIMMO_V4/pull/493) reste ouverte après deux avis sur la preuve des tests, voir [Q134](../QUESTIONS.md).
+- [x] `31-decompte` — Projeter localement `facture.validee` par organisation et facture. Une référence seule ne justifie aucune charge. Vérifier les postes, preuves, délais et accès au décompte avant tout appel. [Projection, accès, délais et reprise du décompte sur le banc.](../app/tests/domaines/01-location/decompte.test.ts)
+- [x] `34-entree` — Versionner les observations, photos privées, compteurs, clés et copies signées. Préserver le constat initial lors d’un complément. [Constat, copies, droits et compléments sur le banc.](../app/tests/domaines/01-location/entree.test.ts)
+- [x] `37-notification` — Distinguer présentation et réception effective du congé. Conserver les preuves, le sortant et le remplacement. Une seule émission de `conge.enregistre`. [Destinataires, dernières preuves et reprise du congé.](../app/tests/domaines/01-location/notification.test.ts)
+- [x] `39-sortie` — Comparer les constats et rejouer la dernière signature. Un seul `edl_sortie.signe`, aucun à l’entrée. [Comparaison, exemplaires privés et preuve finale rejouée.](../app/tests/domaines/01-location/sortie.test.ts)
+- [x] `42-restitution` — Conserver le décompte et la preuve du règlement. La seule signature de sortie ne déclenche aucun paiement ni `depot.restitue`. [Décompte, justificatifs et enregistrement du règlement R10.](../app/tests/domaines/01-location/restitution.test.ts)
+- [x] `43-vacance` — Identifier chaque cycle d’occupation. Rejouer clés et départ dans les deux ordres. Un seul `lot.vacant` par cycle, même si le dépôt reste en attente. Conserver la référence pour 03. [R9, clés, départ et cycles successifs.](../app/tests/domaines/01-location/vacance.test.ts)
+- [x] `44-recette-depart` — Vérifier R9 et R10 sur mobile avec deux organisations, panne et reprise. Contrôler le journal et l’accès aux pièces. [R9 et R10, parcours mobile et reprise avec ticket.](../app/tests/domaines/01-location/recette-depart.test.ts)
 
 ## Phase 1 · Incident et intervention
 
-- [ ] **07 et 08** — Après `incident.signale`, vérifier le choix explicite de l’artisan par une personne avant toute attribution. Prévoir le fait de choix et le lien à l’intervention dans le contrat avant raccordement. Une répétition ne doit pas créer un second chantier.
-- [ ] **09** — Garantir la réservation d’un créneau par une seule intervention, même en concurrence. Un rejeu de la confirmation conserve la réservation et émet `intervention.planifiee` une seule fois. Vérifier déplacement, annulation et rappels sur banc isolé. La réservation de visites de 03 attend la phase 3.
-- [ ] **08, 07 et 01** — Rattacher la facture à l’intervention vérifiée. Après validation, rejouer `facture.validee` sans doubler le suivi de 07 ni la dépense de 01. Aucun virement. Tester la chaîne complète après panne.
+- [x] **07 et 08** — Après `incident.signale`, vérifier le choix explicite de l’artisan par une personne avant toute attribution. Prévoir le fait de choix et le lien à l’intervention dans le contrat avant raccordement. Une répétition ne doit pas créer un second chantier. [Choix en concurrence, rejet des doublons et livraison à 07.](../app/tests/domaines/08-artisans/choix.test.ts)
+- [x] **09** — Garantir la réservation d’un créneau par une seule intervention, même en concurrence. Un rejeu de la confirmation conserve la réservation et émet `intervention.planifiee` une seule fois. Vérifier déplacement, annulation et rappels sur banc isolé. La réservation de visites de 03 attend la phase 3. [Réservation](../app/tests/domaines/09-rendez-vous/reservation.test.ts), [report et annulation](../app/tests/domaines/09-rendez-vous/report.test.ts) et [rappels](../app/tests/domaines/09-rendez-vous/rappels.test.ts).
+- [x] **08, 07 et 01** — Rattacher la facture à l’intervention vérifiée. Après validation, rejouer `facture.validee` sans doubler le suivi de 07 ni la dépense de 01. Aucun virement. Tester la chaîne complète après panne. [Parcours mobile du signalement à la validation, panne et reprise avec ticket](../app/tests/socle/recette-intervention.ts).
 
 ## Phase 3 · Ordre de raccordement de 03 et 04
 
@@ -68,3 +68,15 @@ Pour les raccordements suivants, prévoir avec les producteurs concernés :
 - migration de garanties_location avec unicité et RLS, droits documentaires par rôle, routes, abonnements et déclenchement aux dates futures sur banc isolé.
 
 Aucun changement de v1 ni branchement dans la tâche 01.
+
+## Relecture des phases suivantes · 21 décembre 2026
+
+Les six documents existants hors phase 1 couvrent 37 scénarios et 75 tâches. Cette relecture vérifie le découpage et les limites du [contrat v1](EVENEMENTS.md). Elle n’ouvre aucun nouveau développement.
+
+| Phase et domaine | Documents | Points à traiter par 00 avant raccordement |
+|---|---|---|
+| 3 · Mise en location | [Scénarios A à L](domaines/03-mise-en-location/SPEC.md) · [20 tâches](domaines/03-mise-en-location/BACKLOG.md) | Les cinq faits cités reprennent les producteurs, destinataires et identifiants de v1. Attendre la corrélation des cycles, les droits sur les dossiers et les échanges avec 09 et 12 détaillés ci-dessus. |
+| 3 · Garanties | [Scénarios C1 à C12](domaines/04-garanties/SPEC.md) · [22 tâches](domaines/04-garanties/BACKLOG.md) | `candidature.retenue` et `bail.signe` ciblent 04. Relier la candidature au bon bail exige une preuve supplémentaire. `loyer.impaye` et `garantie.activee` restent des propositions. |
+| 4 · Agences | [Scénarios C01 à C13](domaines/02-gestion-pro/SPEC.md) · [33 tâches](domaines/02-gestion-pro/BACKLOG.md) | Quatre faits ciblent 02 en v1. Pour `conge.enregistre`, `edl_sortie.signe` et `lot.vacant`, il faut encore ajouter 02 au contrat. Prévoir les dates et ventilations manquantes avant traitement. `rapport.envoye` et `versement.enregistre` restent des propositions. |
+
+Les premières tâches déjà cochées dans ces trois listes correspondent aux demandes antérieures [n° 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452), [n° 453](https://github.com/GERIMMO/GERIMMO_V4/pull/453) et [n° 455](https://github.com/GERIMMO/GERIMMO_V4/pull/455). La validation documentaire ne vaut ni branchement des services ni activation des abonnements.

@@ -191,7 +191,7 @@ test.skipIf(!url)("révision SQL, R4, droit retiré, autre organisation et retou
       where oid='socle.decisions_irl'::regclass`,[role]);
     expect(rows).toEqual([{ isole:true }]);
   }
-  const retour = readFileSync("supabase/retours-arriere/20261221073850_socle_decisions_irl.retour.sql","utf8");
+  const retour = readFileSync("supabase/retours-arriere/20261222191138_socle_decisions_irl.retour.sql","utf8");
   await expect(pool.query(retour)).rejects.toThrow("Retour refusé");
 }));
 

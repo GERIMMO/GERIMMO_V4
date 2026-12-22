@@ -8,6 +8,7 @@ const domaine = /^(?:app\/(src|tests|e2e)|docs)\/domaines\/((?:0[1-9]|1[0-2])-[a
 const vitest = /^app\/tests\/domaines\/.+\.test\.ts$/;
 const navigateur = /^app\/e2e\/domaines\/.+\.spec\.ts$/;
 const recette = "tests/domaines/01-location/recette-paiement.test.ts";
+const restauration = "tests/exercice-restauration.test.ts";
 
 // Comparer par numéro, car les noms des répertoires de documentation et de
 // code peuvent différer. Une modification partagée engage tous les domaines.
@@ -30,7 +31,7 @@ export function selection(modifies, suivis) {
   // La décision IRL de 01 dépend du jour de Paris. Vérifier l'ordre des
   // retours sur le schéma actuel et sur la copie historique dès la demande.
   const tests = [
-    "tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette,
+    "tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette, restauration,
     "tests/jour-de-paris-migrations-rejeu.test.ts",
     "tests/jour-de-paris-suite-migrations-rejeu.test.ts",
   ];
@@ -78,6 +79,9 @@ export function verifierResultats(tests, rapport, modifies = []) {
     if (fichier === recette && !resultat.assertionResults.some(t => t.title.startsWith("recette SQL,"))) {
       throw new Error("Recette des loyers incomplète");
     }
+    if (fichier === restauration && !resultat.assertionResults.some(t => t.title.startsWith("restaure la base locale à l'identique,"))) {
+      throw new Error("Restauration PostgreSQL absente");
+    }
     const nombre = resultat.assertionResults.length;
     total += nombre;
     if (fichier === recette || (fichier.startsWith("tests/domaines/") && changements.has("app/" + fichier))) {
@@ -106,11 +110,41 @@ function publier(nom, valeur) {
   appendFileSync(process.env.GITHUB_OUTPUT, nom + "=" + valeur + "\n");
 }
 
+const manifeste = "tests/relais-migrations-manifeste.test.ts";
+const evenements = "tests/socle-evenements.test.ts";
+const contrat = "contrat SQL, concurrence, isolation et reprise manuelle, retour et double application";
+
+// Les preuves viennent des fichiers réellement exécutés, jamais du seul
+// statut global du travail. Une homonymie de titre dans un autre test ne suffit pas.
+export function preuveContrat(rapport) {
+  const { total } = verifierResultats([evenements], rapport);
+  const fichier = rapport.testResults.find(r => resolve(r.name) === resolve(app, evenements));
+  if (!fichier.assertionResults.some(t => t.title === contrat)) throw new Error("Contrat SQL absent");
+  return total;
+}
+
+export function couvertureDomaines(tests, rapport) {
+  const totaux = new Map();
+  for (const fichier of tests) {
+    const numero = /^tests\/domaines\/(0[1-9]|1[0-2])-/.exec(fichier)?.[1];
+    if (!numero) continue;
+    const { total } = verifierResultats([fichier], rapport);
+    totaux.set(numero, (totaux.get(numero) ?? 0) + total);
+  }
+  return [...totaux].sort().map(([n, total]) => n + "=" + total).join(", ");
+}
+
 function testerFichiers(tests, modifies) {
   const fichier = resolve(process.env.RUNNER_TEMP, "socle-tests.json");
   lancer("node_modules/vitest/vitest.mjs", ["run", "--maxWorkers=1", "--reporter=verbose",
     "--reporter=json", "--outputFile.json=" + fichier, ...tests]);
-  const bilan = verifierResultats(tests, JSON.parse(readFileSync(fichier, "utf8")), modifies);
+  const rapport = JSON.parse(readFileSync(fichier, "utf8"));
+  const bilan = verifierResultats(tests, rapport, modifies);
+  if (modifies) {
+    publier("couverture", couvertureDomaines(tests, rapport));
+    publier("restauration", verifierResultats([restauration], rapport).total);
+  }
+  else publier("manifeste", verifierResultats([manifeste], rapport).total);
   publier("tests", bilan.total);
   publier("fichiers", tests.length);
   if (bilan.details) publier("details", bilan.details);
@@ -118,6 +152,15 @@ function testerFichiers(tests, modifies) {
 
 function lancer(script, args, env = process.env) {
   execFileSync(process.execPath, [script, ...args], { cwd: app, env, stdio: "inherit" });
+}
+
+export function verifierMigrations(noms, lignes) {
+  const appliquees = new Set(lignes);
+  if (!noms.length || noms.length !== appliquees.size || lignes.length !== noms.length
+    || new Set(noms).size !== noms.length || noms.some(n => !n.endsWith(".sql") || !appliquees.has(n))) {
+    throw new Error("Migrations appliquées différentes du manifeste");
+  }
+  return lignes.length;
 }
 
 function executer() {
@@ -131,6 +174,12 @@ function executer() {
       throw new Error("Base de test locale attendue pour " + variable);
     }
   }
+  const sql = JSON.parse(readFileSync(resolve(process.env.RUNNER_TEMP, "socle.json"), "utf8"));
+  publier("evenements", preuveContrat(sql));
+  const noms = readFileSync(resolve(app, "e2e/local/ordre-migrations.txt"), "utf8").trim().split(/\r?\n/);
+  const lignes = execFileSync("psql", [process.env.SOCLE_TEST_DB, "-XAt", "-v", "ON_ERROR_STOP=1",
+    "-c", "select name from e2e_local.migrations"], { encoding: "utf8" }).trim().split(/\r?\n/);
+  publier("migrations", verifierMigrations(noms, lignes));
   const modifies = fichiersModifies(process.env.BASE_SHA);
   const suivis = git("ls-files", "-z", "--", "app/tests", "app/e2e/domaines").split("\0");
   const { tests, parcours } = selection(modifies, suivis);

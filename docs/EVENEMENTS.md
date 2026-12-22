@@ -9,7 +9,18 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |quittance.emise|01|02|quittance_id,bail_id|
 |ecriture.creee|05|06|ecriture_id|
 |incident.signale|07|08,09|incident_id,lot_id|
+|incident.rattache|07|09|incident_id,bail_id|
+|incident.qualifie|07|08|incident_id,qualification_id|
+|artisan.choisi|08|07,09|incident_id,qualification_id,devis_id,artisan_id,intervention_id|
+|intervention.acceptee|08|07,09|incident_id,intervention_id|
+|intervention.refusee|08|07,09|incident_id,intervention_id|
+|creneau.libere|09|07,08|intervention_id,creneau_id|
 |intervention.planifiee|09|07,08|intervention_id,creneau_id|
+|intervention.demarree|08|09|intervention_id,creneau_id|
+|devis.envoye|08|07|incident_id,qualification_id,devis_id|
+|compte_rendu.depose|08|07|intervention_id,creneau_id|
+|compte_rendu.a_reexaminer|08|07|intervention_id,creneau_id|
+|intervention.terminee|07|08|intervention_id,compte_rendu_id|
 |facture.validee|08|01,05,07|facture_id,intervention_id|
 |conge.enregistre|01|03,09,11|conge_id,bail_id|
 |edl_sortie.signe|01|01,11|edl_id,bail_id|
@@ -17,6 +28,26 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |lot.vacant|01|03,11|lot_id|
 |candidat.inscrit|12|03|candidat_id|
 |candidature.retenue|03|01,04,12|candidature_id,lot_id|
+
+## Intervention en gestion directe
+
+Extension du 21 décembre 2026. Les treize faits initiaux restent inchangés. Les six ajouts suivent la version 1. Cette section définit les conditions de publication que chaque tâche métier doit faire respecter. Déclarer un type dans la file ne réalise aucune action utilisateur.
+
+1. **Signalement.** 07 publie `incident.signale` avec pour clé l’incident. Si un bail a été vérifié sur ce lot, 07 publie aussi `incident.rattache` avec la même clé, dans un autre type. Un dossier de lot ambigu reste sans rattachement. 09 doit vérifier le bail, le lot et l’accès actuel du locataire avant de proposer un rendez-vous. Un `conge.enregistre` commande un réexamen des droits.
+2. **Qualification.** Après imputation motivée du bailleur, 07 publie `incident.qualifie` avec pour clé la qualification. 08 attend aussi le signalement. Ni l’un ni l’autre ne désigne une personne. La motivation et les photos restent privées.
+3. **Choix.** Le bailleur habilité retient explicitement un devis valide, sur la qualification vérifiée. 08 lie en une transaction le devis, l’artisan et une seule intervention à l’incident. La clé de `artisan.choisi` est l’intervention. Seul l’artisan choisi peut répondre. 08 publie exactement une des deux réponses `intervention.acceptee` ou `intervention.refusee` avec la même clé métier. Le refus est définitif pour cette intervention. Un nouveau choix crée une autre intervention.
+4. **Rendez-vous.** 09 attend le choix et l’acceptation concordants. Pour le premier rendez-vous, le croisement des disponibilités réserve automatiquement la première plage commune libre. Les disponibilités individuelles ne quittent pas 09. La clé de `intervention.planifiee` est le créneau confirmé. Sa référence est unique et jamais réutilisée. Annuler publie `creneau.libere` pour ce créneau. Déplacer publie dans une seule transaction la libération de l’ancien et la confirmation du nouveau. Une demande de report seule ne change rien. 07 et 08 gardent la trace de chaque libération, qui prime sur toute confirmation tardive du même créneau.
+5. **Facture.** Après intervention terminée et vérification humaine de la version déposée, 08 publie `facture.validee` avec pour clé la facture. 07 rattache ce fait à l’intervention choisie. 01 conserve une seule référence de dépense. Aucune écriture de paiement.
+
+Les identifiants sont propres à l’organisation. Un prérequis reçu en retard impose d’attendre ou de reprendre la livraison en échec avec un ticket. L’ordre d’arrivée seul ne suffit pas à autoriser une transition. Les émetteurs vérifient les liens et l’exclusivité des décisions sous verrou. Le contrôle de forme par `socle.emettre` ne vérifie ni les droits de la personne ni l’existence des objets.
+
+### Démarrage de la mission
+
+Le vingtième fait de la version 1, `intervention.demarree`, complète les six ajouts précédents. Seul l’artisan retenu ayant accepté la mission peut la démarrer. L’intervention est la clé, la référence du créneau doit être celle de l’unique confirmation active. 08 et 09 sérialisent le démarrage et le retrait sur le fait de confirmation. Une libération déjà émise vers 08 interdit le démarrage, même avant sa livraison. Un démarrage déjà émis vers 09 interdit le retrait. La lecture de ces messages est limitée au destinataire concerné dans le socle.
+
+Arrêter 08 et 09 avant tout retour. Revenir d’abord sur [le suivi à vide](../app/supabase/retours-arriere/20261221161647_socle_suivi_missions.retour.sql), puis [le démarrage](../app/supabase/retours-arriere/20261221161629_socle_demarrage_intervention.retour.sql) pour retrouver les dix-neuf faits précédents.
+
+Pour revenir aux treize faits, arrêter les traitements de la nouvelle chaîne puis appliquer le [retour](../app/supabase/retours-arriere/20261221150606_socle_contrat_intervention.retour.sql). Les traces restent en place. Réappliquer la migration avant toute reprise de ces traitements.
 
 ## Exécution
 
@@ -81,3 +112,17 @@ Le résultat doit être zéro. Sinon, suspendre la migration et faire examiner l
 4. Avant de redémarrer, comparer les identifiants, les états et les compteurs d’essais à ceux relevés à l’arrêt. Reprendre les consommateurs, puis les producteurs. Une livraison réussie reste acquise. Une livraison en attente reste disponible. Un échec exige une reprise nominative.
 
 Le test PostgreSQL de `app/tests/socle-evenements.test.ts` vérifie le retour et le rejeu de la contrainte sur le banc jetable, la conservation de la trace et le refus d’un deuxième traitement réussi.
+
+## Devis et fin de travaux · extension du 22 décembre 2026
+
+Chaque envoi fait partie de la transaction de son émetteur. Les quatre lignes du contrat v1 ci-dessus ont des champs UUID obligatoires et exclusifs. Seuls les comptes habilités voient les documents dans leur espace. Aucune photo, identité, justification, description ni somme dans ces messages ou dans le journal.
+
+1. Lors du dépôt du devis par l’artisan sollicité, 08 émet `devis.envoye` une fois par devis. 07 rapproche le dossier et sa qualification. L’offre ne devient pas visible du locataire. Sa réception ne choisit personne.
+2. Après démarrage, 08 contrôle la photo après travaux et le compte rendu. Il produit **une seule** des deux variantes de dépôt, avec l’intervention comme clé. `compte_rendu.depose` indique une cause inchangée. `compte_rendu.a_reexaminer` signale un changement de cause au bailleur. Un second dépôt différent est refusé. Le type permet de déclencher le réexamen sans transmettre le diagnostic privé.
+3. 07 vérifie le choix, l’acceptation et l’unique créneau confirmé encore actif. Il conserve l’identifiant du fait de dépôt et l’heure de sa première réception. Un compte rendu arrivé trop tôt reste en échec. Distribuer les préalables manquants puis reprendre avec un ticket. Un doublon ne change ni l’heure ni le diagnostic.
+4. Après validation des travaux dans 07, `intervention.terminee` renvoie à 08 la référence de l’intervention (clé) et celle du message de dépôt accepté (`compte_rendu_id`). 08 vérifie son propre envoi, le créneau et la fin effective. Il conserve un seul retour. Le contrat seul ne déclenche pas la validation. Le service de réponse du locataire relève de 11/20.
+5. Le signal de fin, la clôture du dossier, le contrôle d’une facture et le paiement sont distincts. Aucune autorisation financière ne découle de cet échange. Les échanges antérieurs sans compte rendu conservent leur suivi de facture.
+
+### Décision d’essai de 07 · 11/20
+
+Sur le banc local uniquement, la transaction du dernier accord des occupants ou du traitement des silences échus émet `intervention.terminee`. La réponse reste enregistrée dans 07. 08 ne reçoit ni les noms, ni les motifs, ni la liste des occupants, ni leur mode de réponse. Les réserves et les changements du groupe suspendent l’émission. Voir [07-07](domaines/07-incidents/SPEC.md) et [Q143](../QUESTIONS.md).

@@ -34,3 +34,4 @@
 - 2026-12-22 • 07-06 reste ouverte en Q142. Q29 continue à protéger les offres du bailleur même après une révision visant l’occupant. Le parcours du locataire avec son propre artisan attend la clarification du donneur d’ordre.
 - 2026-12-22 • 00, 07 et 08 distinguent l’envoi du devis, le dépôt du compte rendu avec ou sans réexamen, puis la validation des travaux par 07. Seul ce dernier fait s’appelle `intervention.terminee`. Aucun paiement implicite.
 - 2026-12-22 • 07-07 simule les sept jours du kit à partir de la première mise à disposition dans 07. Une réserve ou un changement du groupe suspend le traitement. Q143 interdit d’en déduire une réception juridique ou un droit de payer.
+- 2026-12-22 • 07-08 limite les repères de 1, 2 et 10 ans au banc local. Le bailleur documente séparément chaque échéance ou indique qu’il ne retient aucune garantie. Une récidive invite à vérifier les pièces, sans décision juridique automatique (Q144).

@@ -1,3 +1,4 @@
+import type { Localisation } from "@/domaines/07-incidents/signalement";
 import { randomInt, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { logement, session } from "./banc-intervention";
@@ -23,10 +24,10 @@ export async function entreprise(pool: Pool, nom = "Plomberie de test") {
 }
 
 // Le banc passe par les commandes du socle, sans créer de mission en SQL.
-export async function consultationTest(pool: Pool, qualifier = true) {
+export async function consultationTest(pool: Pool, qualifier = true, localisation?: Localisation) {
   const b = await logement(pool);
   session.compte = b.locataire;
-  const dossier = await declarerIncident(pool, b.saisie, b.depot);
+  const dossier = await declarerIncident(pool, { ...b.saisie, localisation }, b.depot);
   const org = dossier.organisationId;
   await livrerConsultation(pool, org, "incident.signale");
   session.compte = b.bailleur;

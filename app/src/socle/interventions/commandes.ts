@@ -10,6 +10,8 @@ import type { DemandeReport, DecisionReport } from "@/domaines/09-rendez-vous/re
 import type { GesteDossier } from "@/domaines/07-incidents/recidive";
 import type { ChoixTravaux } from "@/domaines/07-incidents/reponse-travaux";
 import { repondreTravaux } from "../reponses-travaux";
+import type { DepotGarantie, Famille } from "@/domaines/07-incidents/garanties";
+import { enregistrerGarantie, lirePreuve } from "../garanties-travaux";
 import { contesterDecision, reviserDecision } from "../imputations";
 import type { Version } from "@/domaines/07-incidents/imputation";
 import { changerCloture } from "../recidives";
@@ -35,6 +37,8 @@ import { dansTransaction } from "../transaction";
 export type Commande =
   | { action: "photo"; logement: Logement; cle: string; fichier: File }
   | { action: "signaler"; saisie: Signalement }
+  | { action: "garantie"; dossier: Dossier; depot: DepotGarantie }
+  | { action: "preuve"; dossier: Dossier; famille: Famille }
   | { action: "avisTravaux"; dossier: Dossier; choix: ChoixTravaux }
   | { action: "contester"; dossier: Dossier; version: Version; motif: string }
   | { action: "reviser"; dossier: Dossier; decision: Qualification }
@@ -70,6 +74,8 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
       if (!permis.rowCount) throw new Error("Accès refusé.");
     });
   }
+  if (c.action === "garantie") return enregistrerGarantie(pool,c.dossier,c.depot);
+  if (c.action === "preuve") return lirePreuve(pool,c.dossier,c.famille);
   if (c.action === "contester") return contesterDecision(pool,c.dossier,c.version,c.motif);
   if (c.action === "reviser") return reviserDecision(pool,c.dossier,c.decision);
   if (c.action === "cloture") return changerCloture(pool,c.dossier,c.choix);

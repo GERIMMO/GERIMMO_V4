@@ -156,6 +156,9 @@ export const parcoursTroisEspaces = () =>
       }
       await page.exposeFunction("espace", () => avecSession(compte,() => lireEspace(pool,espace)));
       await page.exposeFunction("transmettre", (c: Commande) => avecSession(compte,async () => {
+        if (c.action === "garantie" && "fichier" in c.depot) {
+          c.depot.fichier = new File([Uint8Array.from(c.depot.fichier as unknown as number[])],"preuve.png");
+        }
         if ("fichier" in c) c.fichier = new File([Uint8Array.from(c.fichier as unknown as number[])],"photo.png");
         if (c.action !== "decider") return executer(pool,c);
         return executer(pool,c,async (p,org) => {
@@ -196,6 +199,8 @@ export const parcoursTroisEspaces = () =>
         await loc.getByText(/J’ai retrouvé la photo/).waitFor();
         expect(await loc.page().getByRole("region",{ name: "Assistant de signalement" }).count()).toBe(1);
       }
+      await loc.getByLabel("Pièce (facultatif)").fill("Cuisine");
+      await loc.getByLabel("Élément (facultatif)").fill("Robinet");
       await loc.getByRole("button",{ name: "Envoyer le signalement" }).click();
       await loc.getByText("En attente de qualification").first().waitFor();
       if (application) await loc.page().goto(application+"/locataire/"+organisationId+"/demandes");
@@ -362,6 +367,25 @@ export const parcoursTroisEspaces = () =>
       expect((await pool.query("select intervention_id from socle.validations_missions where organization_id=$1",
         [organisationId])).rows).toEqual([{ intervention_id: m.id }]);
       expect(await avecSession(b.bailleur,() => executer(pool,{ action: "relire", mission }))).toEqual(facture);
+      // Les dates viennent de la pièce du bailleur, jamais du constat.
+      await prop.getByText("Renseigner les garanties").click();
+      await prop.getByLabel("Garantie à suivre").selectOption("biennale");
+      await prop.getByLabel("Date de réception sur le justificatif").fill("2025-01-02");
+      const fin = prop.getByLabel("Échéance à vérifier et corriger");
+      expect(await fin.inputValue()).toBe("2027-01-02");
+      await fin.fill("2031-02-28");
+      await prop.getByLabel(/Justificatif privé/).setInputFiles({
+        name: "preuve.png", mimeType: "image/png", buffer: await prop.page().screenshot(),
+      });
+      await prop.getByRole("button",{ name: "Enregistrer le suivi" }).click();
+      await prop.getByText(/repère au 2031-02-28/).waitFor();
+      await prop.page().reload();
+      await prop.getByRole("button",{ name: "Voir le justificatif" }).click();
+      await prop.getByAltText(/Justificatif · Bon fonctionnement/).waitFor();
+      await verifierLargeurs(prop,"justificatif privé");
+      await loc.page().reload();
+      expect(await loc.textContent()).not.toContain("2031-02-28");
+      expect(await loc.getByText("Garanties des travaux").count()).toBe(0);
       const signaler = async () => {
         await loc.getByText(/Nouveau signalement ·/).click();
         await loc.locator('input[type="file"]').setInputFiles({
@@ -378,17 +402,24 @@ export const parcoursTroisEspaces = () =>
       await loc.page().reload();
       await signaler();
       await prop.page().reload();
+      await prop.getByText("À la date de cette nouvelle panne").waitFor();
+      await prop.getByText(/Bon fonctionnement · 2 ans minimum · avant le repère \(2031-02-28\)/).waitFor();
       await prop.getByRole("button",{ name: "Classer sans suite" }).click();
       await prop.getByText("Dossier clos",{ exact: true }).nth(1).waitFor();
       await loc.page().reload();
       await signaler();
       for (const session of [loc,prop]) {
         await session.page().reload();
-        await session.getByText("Récidive possible après clôture").waitFor();
-        const lien = session.getByRole("link",{ name: /Voir le dossier précédent/ });
-        const cible = await lien.getAttribute("href");
-        expect(cible).toMatch(/^#incident-[0-9a-f-]{36}$/);
-        expect(await session.locator(cible!).getByText("Dossier clos",{ exact: true }).count()).toBe(1);
+        await session.getByText("Récidive possible après clôture").nth(1).waitFor();
+        const liens = session.getByRole("link",{ name: /Voir le dossier précédent/ });
+        expect(await liens.count()).toBe(2);
+        const cibles = await liens.evaluateAll(liste => liste.map(l => l.getAttribute("href")));
+        expect(new Set(cibles).size).toBe(2);
+        expect(cibles).toContain("#incident-"+incident.id);
+        for (const cible of cibles) {
+          expect(cible).toMatch(/^#incident-[0-9a-f-]{36}$/);
+          expect(await session.locator(cible!).getByText("Dossier clos",{ exact: true }).count()).toBe(1);
+        }
         await verifierLargeurs(session,"récidive");
       }
       expect(erreurs).toEqual([]);

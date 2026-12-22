@@ -1,5 +1,6 @@
 // La recette intégrale lance explicitement cette entrée de 07.
 import "./echanges-travaux";
+import "./garanties";
 import "./reponse-travaux";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";

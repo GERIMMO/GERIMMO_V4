@@ -5,6 +5,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { BotIncident } from "@/domaines/07-incidents/bot";
 import { QualifierIncident } from "@/domaines/07-incidents/formulaires";
+import { Garanties } from "@/domaines/07-incidents/suivi-garanties";
 import { AvisTravaux } from "@/domaines/07-incidents/avis-travaux";
 import { PriseEnCharge } from "@/domaines/07-incidents/prise-en-charge";
 import { FilIncident } from "@/domaines/07-incidents/fil";
@@ -39,6 +40,9 @@ function Disponibilites({ agenda, envoyer, lecture }: { agenda: Calendrier; envo
 function Propriete({ fiche, envoyer }: { fiche: DossierBailleur; envoyer: Envoyer }) {
   const { dossier, offres, mission, alerte, rapport, facture } = fiche;
   return <>
+    <Garanties suivi={fiche.garanties}
+      enregistrerAction={depot => envoyer({ action: "garantie", dossier, depot })}
+      lireAction={famille => envoyer({ action: "preuve", dossier, famille })} />
     {fiche.fiche && <QualifierIncident fiche={fiche.fiche}
       qualifierAction={decision => envoyer({ action: "qualifier", dossier, decision })} />}
     {offres && <>

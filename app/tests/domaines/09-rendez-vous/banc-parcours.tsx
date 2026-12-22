@@ -18,7 +18,9 @@ async function actualiser() {
 
 async function envoyer(c: Commande) {
   const message = "fichier" in c ? { ...c, fichier: Array.from(new Uint8Array(await c.fichier.arrayBuffer())) } : c;
-  const resultat = await transmettre(message);
+  const transfert = c.action === "garantie" && "fichier" in c.depot
+    ? { ...c, depot: { ...c.depot, fichier: Array.from(new Uint8Array(await c.depot.fichier.arrayBuffer())) } } : message;
+  const resultat = await transmettre(transfert);
   if (c.action === "commencer") {
     // Reproduire une actualisation serveur qui arrive pendant la première saisie.
     const vue = await espace();
@@ -28,7 +30,7 @@ async function envoyer(c: Commande) {
     },{ once: true });
     return resultat;
   }
-  if (!["photo","apres","chercher","relire"].includes(c.action)) await actualiser();
+  if (!["photo","apres","chercher","relire","preuve"].includes(c.action)) await actualiser();
   return resultat;
 }
 void actualiser();

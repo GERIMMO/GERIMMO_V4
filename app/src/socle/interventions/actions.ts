@@ -7,7 +7,7 @@ import { executer, type Commande } from "./commandes";
 export async function interventionAction(commande: Commande) {
   try {
     const resultat = await executer(baseDuBanc(),commande);
-    if (!["photo","apres","chercher","relire"].includes(commande.action)) refresh();
+    if (!["photo","apres","chercher","relire","preuve"].includes(commande.action)) refresh();
     return resultat;
   } catch {
     // Une erreur SQL ne doit jamais exposer le contenu d’une demande ou d’un document.

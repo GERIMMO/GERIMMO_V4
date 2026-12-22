@@ -1,7 +1,6 @@
 import "server-only";
-import sharp from "sharp";
+import { imagePrivee } from "./image";
 import type { Pool, PoolClient } from "pg";
-import { detecterMimeReel } from "@/lib/file-type";
 import { compteConnecte } from "../droits-bail";
 import { verifierHabitant, type Logement } from "../droits-intervention";
 import type { Mission } from "../confirmation-intervention";
@@ -12,16 +11,6 @@ import { factureExemple } from "../recette-exemples";
 import { dansTransaction } from "../transaction";
 
 type Depot = { type: "signalement"; logement: Logement } | { type: "apres" | "facture"; mission: Mission };
-
-// On décode puis on réencode. Les métadonnées et le nom du fichier ne sont pas conservés.
-async function image(fichier?: File) {
-  if (!(fichier instanceof Blob) || fichier.size > 4_194_304) throw new Error("Image de 4 Mo maximum.");
-  const source = new Uint8Array(await fichier.arrayBuffer());
-  const mime = detecterMimeReel(source);
-  if (mime !== "image/jpeg" && mime !== "image/png") throw new Error("Image JPEG ou PNG requise.");
-  return sharp(source, { limitInputPixels: 32_000_000 }).rotate()
-    .resize(1920,1920,{ fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
-}
 
 export async function deposerPiece(pool: Pool, depot: Depot, cle: string, fichier?: File) {
   const auteur = await compteConnecte();
@@ -45,7 +34,7 @@ export async function deposerPiece(pool: Pool, depot: Depot, cle: string, fichie
     // Aucun PDF ou montant déclaré vérifié par le navigateur n’est accepté.
     const contenu = centimes !== null && mission
       ? Buffer.from(factureExemple(centimes / 100,mission.interventionId),"base64")
-      : await image(fichier);
+      : await imagePrivee(fichier);
     const { rows: [piece] } = await db.query(
       `insert into socle.pieces_interventions as p
         (organization_id,auteur_id,cle,type_piece,lot_id,bail_id,intervention_id,centimes,contenu)

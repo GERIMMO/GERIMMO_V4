@@ -6,6 +6,7 @@ import type { FactureAffichee } from "@/domaines/08-artisans/decision-facture";
 import type { interventionAction } from "./actions";
 
 type Retours = {
+  preuve: string;
   photo: PhotoBot; apres: string;
   chercher: { id: string; nom: string }[];
   dates: Planning; arbitrer: Creneau;

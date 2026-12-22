@@ -5,6 +5,7 @@ import { type Mission, referenceMission } from "../confirmation-intervention";
 import { verifierAccesIncident, apercuBailleur, type Dossier } from "../signalements";
 import { voirImputation } from "../imputations";
 import { avisTravaux } from "../reponses-travaux";
+import { garantiesDuBailleur } from "../garanties-travaux";
 import { repereIncident } from "../recidives";
 import { consulterSuivi } from "../suivi-incidents";
 import { comparerDevis } from "../choix-artisan";
@@ -73,7 +74,7 @@ async function coteBailleur(pool: Pool, dossier: Dossier) {
   const { mission, date, demandes, travaux } = etat;
   const { signalement, justificatifs } = coffre(organisationId);
   const suivi = await consulterSuivi(pool,dossier,"bailleur");
-  const repere = await repereIncident(pool,dossier,"bailleur");
+  const { repere, garanties } = await garantiesDuBailleur(pool,dossier);
   const fiche = etat.qualifie || repere.clos ? null : await apercuBailleur(pool,dossier,signalement);
   const offres = etat.consulter && !mission ? await comparerDevis(pool,dossier) : null;
   const alerte = mission && etat.planifie && !date ? await alerteBailleur(pool,mission) : null;
@@ -81,7 +82,7 @@ async function coteBailleur(pool: Pool, dossier: Dossier) {
   const document = mission && etat.facture ? await examinerFacture(pool,mission,justificatifs) : null;
   const facture = document && { factureId: document.factureId, revision: document.revision,
     centimes: document.centimes, montantFinal: document.montantFinal, aRevoir: document.aRevoir, statut: document.statut };
-  return { role: "bailleur" as const, dossier, suivi, repere, fiche, offres, demandes, travaux, mission, date, alerte, rapport, facture };
+  return { role: "bailleur" as const, dossier, suivi, repere, garanties, fiche, offres, demandes, travaux, mission, date, alerte, rapport, facture };
 }
 
 async function coteArtisan(pool: Pool, mission: Mission) {

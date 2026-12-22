@@ -1,3 +1,4 @@
+import type { Localisation } from "@/domaines/07-incidents/signalement";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { session } from "./banc-intervention";
@@ -6,8 +7,8 @@ import { demarrerMission, livrerReservation, repondreMission } from "@/socle/mis
 import { terminerMission, type PhotoTravaux } from "@/socle/rapport-mission";
 import type { CompteRendu, Reponse } from "@/domaines/08-artisans/mission";
 
-export async function missionTest(pool: Pool) {
-  const b = await consultationTest(pool);
+export async function missionTest(pool: Pool, localisation?: Localisation) {
+  const b = await consultationTest(pool,true,localisation);
   const a = await b.devis("Alpha", 11000);
   const autre = await b.devis("Bravo", 13000);
   const interventionId = await b.choisir(a.choix);

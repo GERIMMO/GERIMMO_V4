@@ -17,6 +17,10 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |creneau.libere|09|07,08|intervention_id,creneau_id|
 |intervention.planifiee|09|07,08|intervention_id,creneau_id|
 |intervention.demarree|08|09|intervention_id,creneau_id|
+|devis.envoye|08|07|incident_id,qualification_id,devis_id|
+|compte_rendu.depose|08|07|intervention_id,creneau_id|
+|compte_rendu.a_reexaminer|08|07|intervention_id,creneau_id|
+|intervention.terminee|07|08|intervention_id,compte_rendu_id|
 |facture.validee|08|01,05,07|facture_id,intervention_id|
 |conge.enregistre|01|03,09,11|conge_id,bail_id|
 |edl_sortie.signe|01|01,11|edl_id,bail_id|
@@ -108,3 +112,13 @@ Le résultat doit être zéro. Sinon, suspendre la migration et faire examiner l
 4. Avant de redémarrer, comparer les identifiants, les états et les compteurs d’essais à ceux relevés à l’arrêt. Reprendre les consommateurs, puis les producteurs. Une livraison réussie reste acquise. Une livraison en attente reste disponible. Un échec exige une reprise nominative.
 
 Le test PostgreSQL de `app/tests/socle-evenements.test.ts` vérifie le retour et le rejeu de la contrainte sur le banc jetable, la conservation de la trace et le refus d’un deuxième traitement réussi.
+
+## Devis et fin de travaux · extension du 22 décembre 2026
+
+Chaque envoi fait partie de la transaction de son émetteur. Les quatre lignes du contrat v1 ci-dessus ont des champs UUID obligatoires et exclusifs. Seuls les comptes habilités voient les documents dans leur espace. Aucune photo, identité, justification, description ni somme dans ces messages ou dans le journal.
+
+1. Lors du dépôt du devis par l’artisan sollicité, 08 émet `devis.envoye` une fois par devis. 07 rapproche le dossier et sa qualification. L’offre ne devient pas visible du locataire. Sa réception ne choisit personne.
+2. Après démarrage, 08 contrôle la photo après travaux et le compte rendu. Il produit **une seule** des deux variantes de dépôt, avec l’intervention comme clé. `compte_rendu.depose` indique une cause inchangée. `compte_rendu.a_reexaminer` signale un changement de cause au bailleur. Un second dépôt différent est refusé. Le type permet de déclencher le réexamen sans transmettre le diagnostic privé.
+3. 07 vérifie le choix, l’acceptation et l’unique créneau confirmé encore actif. Il conserve l’identifiant du fait de dépôt et l’heure de sa première réception. Un compte rendu arrivé trop tôt reste en échec. Distribuer les préalables manquants puis reprendre avec un ticket. Un doublon ne change ni l’heure ni le diagnostic.
+4. Après validation des travaux dans 07, `intervention.terminee` renvoie à 08 la référence de l’intervention (clé) et celle du message de dépôt accepté (`compte_rendu_id`). 08 vérifie son propre envoi, le créneau et la fin effective. Il conserve un seul retour. Le contrat seul ne déclenche pas la validation. Le service de réponse du locataire relève de 11/20.
+5. Le signal de fin, la clôture du dossier, le contrôle d’une facture et le paiement sont distincts. Aucune autorisation financière ne découle de cet échange. Les échanges antérieurs sans compte rendu conservent leur suivi de facture.

@@ -1,6 +1,8 @@
 import "server-only";
 import type { Pool } from "pg";
 import { faitsSuivis } from "@/domaines/07-incidents/suivi";
+import { livrerRetourArtisan, retoursArtisans } from "../receptions-incidents";
+import { livrerValidation } from "../validations-missions";
 import { livrerSuivi } from "../suivi-incidents";
 import { livrerConsultation } from "../consultations-artisans";
 import { livrerReservation } from "../missions";
@@ -9,6 +11,8 @@ import { livrerFacture } from "../decompte-charges";
 
 type Traitement = (pool: Pool, organisation: string) => Promise<string>;
 const destinataires = new Map<string,Traitement>();
+for (const fait of retoursArtisans) destinataires.set("07/"+fait,(p,o) => livrerRetourArtisan(p,o,fait));
+destinataires.set("08/intervention.terminee",livrerValidation);
 for (const fait of faitsSuivis) destinataires.set("07/"+fait,(p,o) => livrerSuivi(p,o,fait));
 for (const fait of ["incident.signale","incident.qualifie"] as const) {
   destinataires.set("08/"+fait,(p,o) => livrerConsultation(p,o,fait));

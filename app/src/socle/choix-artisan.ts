@@ -29,7 +29,10 @@ export async function deposerDevis(pool: Pool, dossier: Consultation, demandeId:
           where organization_id=$1 and incident_id=$2 and reponse is distinct from 'refusee')
         returning devis_id`, valeurs);
     if (!ajout.rowCount) throw new Error("Devis déjà déposé ou mission attribuée.");
-    return String(ajout.rows[0].devis_id);
+    const devisId = String(ajout.rows[0].devis_id);
+    await db.query("select socle.emettre($1,'devis.envoye',$2,$3)", [c.organisationId,devisId,
+      { incident_id: c.incidentId, qualification_id: fiche.qualificationId, devis_id: devisId }]);
+    return devisId;
   });
 }
 

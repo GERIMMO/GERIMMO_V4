@@ -10,7 +10,7 @@ Le bailleur compare les devis et choisit la personne. L’artisan décide de pre
 
 ## Limites et échanges
 
-08 reçoit `incident.signale` et `intervention.planifiee`. Il émet `facture.validee` avec le lien contrôlé à l’intervention. 08 reçoit `incident.qualifie` et `creneau.libere`. Il publie `artisan.choisi`, puis `intervention.acceptee` ou `intervention.refusee` sur la mission concernée. Le contrôle final inclut le suivi de 07 et la référence unique de dépense de 01. Le traitement fiscal de 05 attend la phase 2. 08 publie `intervention.demarree` au début effectif sur le créneau encore confirmé.
+08 reçoit `incident.signale` et `intervention.planifiee`. Il émet `facture.validee` avec le lien contrôlé à l’intervention. 08 reçoit `incident.qualifie` et `creneau.libere`. Il publie `artisan.choisi`, puis `intervention.acceptee` ou `intervention.refusee` sur la mission concernée. Le contrôle final inclut le suivi de 07 et la référence unique de dépense de 01. Le traitement fiscal de 05 attend la phase 2. 08 publie `devis.envoye` au dépôt de chaque offre et `intervention.demarree` au début effectif sur le créneau encore confirmé. Après contrôle de la photo, il notifie 07 par `compte_rendu.depose` ou `compte_rendu.a_reexaminer` si la cause change. Il reçoit `intervention.terminee` pour son compte rendu une fois la validation effective dans 07. Cet accusé reste distinct de la facture.
 
 Références métier dans [Sélection de devis](../../../wiki/processus/Demande%20et%20s%C3%A9lection%20de%20devis.md) et [Intervention et clôture](../../../wiki/processus/Intervention%20et%20cl%C3%B4ture.md).
 

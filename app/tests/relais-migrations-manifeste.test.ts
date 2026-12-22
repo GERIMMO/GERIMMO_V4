@@ -426,6 +426,8 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261222092022_socle_pieces_interventions.sql",
       "20261222122004_socle_clotures_incidents.sql",
       "20261222123146_socle_reexamen_imputation.sql",
+      "20261222135405_socle_echanges_travaux.sql",
+      "20261222135428_socle_receptions_travaux.sql",
     ]);
   });
 

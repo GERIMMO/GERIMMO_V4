@@ -1,3 +1,5 @@
+// La recette intégrale lance explicitement cette entrée de 07.
+import "./echanges-travaux";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Pool } from "pg";

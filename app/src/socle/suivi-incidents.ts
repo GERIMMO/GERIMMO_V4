@@ -20,7 +20,7 @@ async function etapes(db: PoolClient, d: Dossier) {
 
 // Les messages de 09 et la facture ne portent pas le numéro d’incident.
 // Seul le choix précédemment reçu dans cette organisation crée ce lien.
-async function retrouverIncident(db: PoolClient, organisationId: string, intervention: string) {
+export async function retrouverIncident(db: PoolClient, organisationId: string, intervention: string) {
   const { rows: [choix] } = await db.query<{ incident_id: string }>(
     `select incident_id from socle.suivi_incidents where organization_id=$1
       and nature='artisan.choisi' and reference_id=$2`, [organisationId, intervention]);

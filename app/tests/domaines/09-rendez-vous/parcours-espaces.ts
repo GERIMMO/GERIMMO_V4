@@ -272,7 +272,7 @@ export const parcoursTroisEspaces = () =>
       await pro.getByRole("button",{ name: "Commencer les travaux" }).click();
       await pro.getByLabel("Travaux réalisés").fill("Remplacement du joint");
       await pro.getByLabel("Cause constatée").fill("Usure");
-      await pro.getByRole("combobox").selectOption("non");
+      await pro.getByRole("combobox").selectOption("oui");
       await pro.getByLabel("Montant final TTC en euros").fill("110,00");
       await pro.getByLabel("Photo après travaux").setInputFiles({
         name: "apres.png", mimeType: "image/png", buffer: await pro.page().screenshot(),
@@ -281,6 +281,17 @@ export const parcoursTroisEspaces = () =>
       await pro.getByRole("button",{ name: "Déposer la facture fictive" }).click();
       await pro.getByText(/Facture déposée/).waitFor();
       await prop.page().reload();
+      // Le diagnostic traverse le contrat sans imposer de révision.
+      await prop.getByText("Réexaminer après diagnostic").click();
+      const prise = prop.getByLabel("Prise en charge après diagnostic");
+      expect(await prise.inputValue()).toBe("");
+      await prise.selectOption("bailleur");
+      await prop.getByLabel("Motif de la nouvelle décision").fill("Confirmation après examen");
+      await prop.getByRole("button",{ name: "Enregistrer la nouvelle décision" }).click();
+      await prop.getByText("Confirmation après examen").waitFor();
+      await loc.page().reload();
+      await loc.getByText("Confirmation après examen").waitFor();
+      expect(await loc.textContent()).not.toContain("Remplacement du joint");
       await prop.getByLabel("Valider la facture").waitFor();
       await verifierLargeurs(prop,"facture");
       await prop.getByLabel("Valider la facture").check();
@@ -317,6 +328,18 @@ export const parcoursTroisEspaces = () =>
       // dossier localisé peut aussi être classé sans consultation d’artisan.
       await prop.getByRole("button",{ name: "Clore comme résolu" }).click();
       await prop.getByText("Dossier clos",{ exact: true }).waitFor();
+      // Sans réponse du locataire, ni le dépôt, ni la facture, ni la clôture
+      // ne doivent produire une validation dans le domaine des artisans.
+      const retours = await pool.query(
+        `select e.type,l.etat from socle.evenements e join socle.livraisons l
+           on l.organization_id=e.organization_id and l.evenement_id=e.id
+          where e.organization_id=$1 and e.type in
+            ('devis.envoye','compte_rendu.depose','compte_rendu.a_reexaminer','intervention.terminee')
+          order by e.type`,[organisationId]);
+      expect(retours.rows).toEqual([
+        { type: "compte_rendu.a_reexaminer", etat: "succes" },
+        { type: "devis.envoye", etat: "succes" },
+      ]);
       const signaler = async () => {
         await loc.getByText(/Nouveau signalement ·/).click();
         await loc.locator('input[type="file"]').setInputFiles({

@@ -37,8 +37,12 @@ export async function terminerMission(pool: Pool, mission: Mission, saisie: Comp
         a_revoir=$6,montant_centimes=$7,photo_id=$8
        where organization_id=$1 and intervention_id=$2 and repondu_par=$3 and debut is not null
          and (fin is null or (travaux=$4 and cause=$5 and a_revoir=$6 and montant_centimes=$7 and photo_id=$8))
-       returning fin`, [...referenceMission(m), compte, r.travaux, r.cause, r.causeDifferente, r.centimes, r.photoId]);
+       returning fin,creneau_id`, [...referenceMission(m), compte, r.travaux, r.cause, r.causeDifferente, r.centimes, r.photoId]);
     if (!fin.rowCount) throw new Error("Démarrage manquant ou compte rendu différent.");
+    // Deux variantes exclusives pour ne transmettre ni motif ni photo.
+    const type = r.causeDifferente ? "compte_rendu.a_reexaminer" : "compte_rendu.depose";
+    await db.query("select socle.emettre($1,$2,$3,$4)", [m.organisationId,type,m.interventionId,
+      { intervention_id: m.interventionId, creneau_id: fin.rows[0].creneau_id }]);
     return fin.rows[0].fin as Date;
   });
 }

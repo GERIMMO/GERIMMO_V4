@@ -271,12 +271,18 @@ export const parcoursTroisEspaces = () =>
       await expect(avecSession(autre.locataire,() => consulterPlanning(pool,mission,"locataire"))).rejects.toThrow("refusé");
       await pro.getByRole("button",{ name: "Commencer les travaux" }).click();
       await pro.getByLabel("Travaux réalisés").fill("Remplacement du joint");
+      if (!application) await pro.page().locator('body[data-demarrage="actualise"]').waitFor();
       await pro.getByLabel("Cause constatée").fill("Usure");
       await pro.getByRole("combobox").selectOption("oui");
       await pro.getByLabel("Montant final TTC en euros").fill("110,00");
       await pro.getByLabel("Photo après travaux").setInputFiles({
         name: "apres.png", mimeType: "image/png", buffer: await pro.page().screenshot(),
       });
+      // Le retour du serveur sur le démarrage ne doit pas effacer une saisie rapide.
+      expect(await pro.getByLabel("Travaux réalisés").inputValue()).toBe("Remplacement du joint");
+      expect(await pro.getByLabel("Cause constatée").inputValue()).toBe("Usure");
+      expect(await pro.getByRole("combobox").inputValue()).toBe("oui");
+      expect(await pro.getByLabel("Montant final TTC en euros").inputValue()).toBe("110,00");
       await pro.getByRole("button",{ name: "Enregistrer le compte rendu" }).click();
       await pro.getByRole("button",{ name: "Déposer la facture fictive" }).click();
       await pro.getByText(/Facture déposée/).waitFor();
@@ -340,6 +346,22 @@ export const parcoursTroisEspaces = () =>
         { type: "compte_rendu.a_reexaminer", etat: "succes" },
         { type: "devis.envoye", etat: "succes" },
       ]);
+      // Le bailleur n’a pas répondu à la place du locataire. Ce dernier
+      // conserve sa propre invitation, indépendamment de la facture.
+      await loc.page().reload();
+      const avis = loc.getByRole("region",{ name: "Retour sur les travaux" });
+      await avis.getByText(/Le délai de sept jours/).waitFor();
+      await avis.getByLabel("J’ai des réserves").check();
+      await avis.getByLabel("Ce qui reste à corriger").waitFor();
+      await avis.getByLabel("Les travaux sont terminés").check();
+      await verifierLargeurs(loc,"avis sur les travaux");
+      await avis.getByRole("button",{ name: "Envoyer mon constat" }).click();
+      await avis.getByText("Travaux confirmés par les occupants").waitFor();
+      await prop.page().reload();
+      await prop.getByText("Travaux confirmés par les occupants").waitFor();
+      expect((await pool.query("select intervention_id from socle.validations_missions where organization_id=$1",
+        [organisationId])).rows).toEqual([{ intervention_id: m.id }]);
+      expect(await avecSession(b.bailleur,() => executer(pool,{ action: "relire", mission }))).toEqual(facture);
       const signaler = async () => {
         await loc.getByText(/Nouveau signalement ·/).click();
         await loc.locator('input[type="file"]').setInputFiles({

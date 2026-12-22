@@ -1,6 +1,7 @@
 import "server-only";
 import type { Pool, PoolClient } from "pg";
 import { traiterUneLivraison } from "./evenements";
+import { inviterOccupants } from "./invitations-travaux";
 import { noterCauseDifferente } from "./imputations";
 import type { Dossier } from "./signalements";
 import { retrouverIncident } from "./suivi-incidents";
@@ -50,6 +51,7 @@ export function livrerRetourArtisan(pool: Pool, organisationId: string, type: Re
     await db.query(
       `insert into socle.receptions_incidents(organization_id,nature,reference_id,incident_id,evenement_id)
        values ($1,$2,$3,$4,$5)`,[...cible,incidentId,fait.id]);
+    if (!devis) await inviterOccupants(db,d,fait.id);
   });
 }
 

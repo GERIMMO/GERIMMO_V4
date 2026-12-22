@@ -1,5 +1,6 @@
 import "server-only";
 import { Pool } from "pg";
+import { demarrerHorlogeLocale } from "./echeances";
 
 // Les pièces et les comptes de R4 sont fictifs. Ne jamais utiliser un accès
 // privilégié dans une prévisualisation, même si on y recopie la configuration.
@@ -16,5 +17,9 @@ let local: Pool | undefined;
 export function baseDuBanc() {
   const connectionString = adresseDuBanc();
   if (!connectionString) throw new Error("Parcours indisponible.");
-  return local ??= new Pool({ connectionString, max: 4, connectionTimeoutMillis: 3000 });
+  if (!local) {
+    local = new Pool({ connectionString, max: 4, connectionTimeoutMillis: 3000 });
+    demarrerHorlogeLocale(local);
+  }
+  return local;
 }

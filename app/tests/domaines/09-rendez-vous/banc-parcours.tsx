@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { installerProtectionSaisie } from "@/lib/protection-saisie";
 import { Parcours } from "@/socle/interventions/parcours";
@@ -18,6 +19,15 @@ async function actualiser() {
 async function envoyer(c: Commande) {
   const message = "fichier" in c ? { ...c, fichier: Array.from(new Uint8Array(await c.fichier.arrayBuffer())) } : c;
   const resultat = await transmettre(message);
+  if (c.action === "commencer") {
+    // Reproduire une actualisation serveur qui arrive pendant la première saisie.
+    const vue = await espace();
+    document.addEventListener("input",() => {
+      flushSync(() => racine.render(<Parcours vue={vue} envoyerAction={envoyer} />));
+      document.body.dataset.demarrage = "actualise";
+    },{ once: true });
+    return resultat;
+  }
   if (!["photo","apres","chercher","relire"].includes(c.action)) await actualiser();
   return resultat;
 }

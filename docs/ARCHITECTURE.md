@@ -102,3 +102,7 @@ La pièce et l’élément restent dans la demande privée de 07, sans changer l
 ### Décision sur la prise en charge · 07-05
 
 [Le suivi privé de 07](../app/src/socle/imputations.ts) conserve la décision initiale dans le signalement. [La table de réexamen](../app/supabase/migrations/20261222123146_socle_reexamen_imputation.sql) garde un diagnostic par dossier, lié à la mission acceptée, une décision révisée et une contestation par version et par compte. Elle ne sert ni de journal d’événements ni de source comptable. RLS sans accès direct, vérification du lot et du bail pour chaque lecture et écriture. [Retour à vide](../app/supabase/retours-arriere/20261222123146_socle_reexamen_imputation.retour.sql).
+
+### Réception des devis et des travaux · 00 pour 07 et 08
+
+07 garde dans `socle.receptions_incidents` les références des devis et des comptes rendus reçus. 08 garde dans `socle.validations_missions` le retour de 07 sur son propre envoi. Chaque table est privée sous RLS, sans droit direct, avec clés étrangères par organisation et unicité métier. Le [contrat](EVENEMENTS.md) relie les deux domaines. Aucun droit de consulter le devis ou la photo de l’autre domaine. La [migration des réceptions](../app/supabase/migrations/20261222135428_socle_receptions_travaux.sql) se retire seulement à vide. Le [retour du contrat](../app/supabase/retours-arriere/20261222135405_socle_echanges_travaux.retour.sql) rétablit les vingt faits précédents sans effacer le journal.

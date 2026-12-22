@@ -8,8 +8,10 @@ import { dansTransaction } from "./transaction";
 async function etat(db: PoolClient, d: Dossier) {
   const { rows: [s] } = await db.query(
     `select s.qualification_id is not null qualifie, s.demande->'localisation' localisation,
-       exists (select 1 from socle.suivi_incidents f
-         where f.organization_id=s.organization_id and f.incident_id=s.id and f.nature='facture.validee') termine
+       (exists (select 1 from socle.receptions_incidents r
+          where r.organization_id=s.organization_id and r.incident_id=s.id and r.nature='compte_rendu')
+        or exists (select 1 from socle.suivi_incidents f
+          where f.organization_id=s.organization_id and f.incident_id=s.id and f.nature='facture.validee')) termine
      from socle.signalements s where s.organization_id=$1 and s.id=$2 for update`,
     [d.organisationId,d.incidentId]);
   if (!s) throw new Error("Accès refusé.");

@@ -25,6 +25,12 @@ const initiaux = [
   "candidature.retenue|03|01,04,12|candidature_id,lot_id",
 ];
 const demarrage = "intervention.demarree|08|09|intervention_id,creneau_id";
+const travaux = [
+  "devis.envoye|08|07|incident_id,qualification_id,devis_id",
+  "compte_rendu.depose|08|07|intervention_id,creneau_id",
+  "compte_rendu.a_reexaminer|08|07|intervention_id,creneau_id",
+  "intervention.terminee|07|08|intervention_id,compte_rendu_id",
+];
 const intervention = [
   "incident.rattache|07|09|incident_id,bail_id",
   "incident.qualifie|07|08|incident_id,qualification_id",
@@ -34,9 +40,9 @@ const intervention = [
   "creneau.libere|09|07,08|intervention_id,creneau_id",
 ];
 
-test("les treize faits initiaux et les sept ajouts ont exactement les rôles et données convenus", () => {
-  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage].sort());
-  expect(new Set(contrats.map(([type]) => type)).size).toBe(20);
+test("les treize faits initiaux et les onze ajouts ont exactement les rôles et données convenus", () => {
+  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage, ...travaux].sort());
+  expect(new Set(contrats.map(([type]) => type)).size).toBe(24);
   for (const [, source, cibles] of contrats) {
     const liste = cibles.split(",");
     expect(new Set(liste).size).toBe(liste.length);
@@ -77,7 +83,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const resultat = await pool.query(`select emetteur,domaine from socle.evenements e
         join socle.livraisons l on l.evenement_id=e.id where e.id=$1 order by domaine`, [ids[0]]);
       expect(resultat.rows).toEqual(cibles.split(",").map(domaine => ({ emetteur: source, domaine })));
-      if ([...intervention, demarrage].some(ligne => ligne.startsWith(type + "|"))) {
+      if ([...intervention, demarrage, ...travaux].some(ligne => ligne.startsWith(type + "|"))) {
         const premier = champs.split(",")[0];
         await expect(emit(a, type, { ...data, [premier]: randomUUID() })).rejects.toMatchObject({ code: "P0002" });
         const autre = await emit(b, type, data);
@@ -91,7 +97,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           .rejects.toThrow("Aucun échec à reprendre");
       }
     }
-    // Retirer les sept nouvelles émissions puis les rétablir sans perdre une
+    // Retirer les onze nouvelles émissions puis les rétablir sans perdre une
     // seule livraison, même si des messages sont encore en attente.
     const migration = "20261221150606_socle_contrat_intervention";
     const connexion = await pool.connect();
@@ -119,6 +125,16 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           expect(droits.rows).toEqual([{ acces: false }]);
         }
       };
+      const echanges = "20261222135405_socle_echanges_travaux";
+      await connexion.query(readFileSync(`supabase/retours-arriere/${echanges}.retour.sql`, "utf8"));
+      await verifierDroits();
+      for (const ligne of [...initiaux, ...intervention, demarrage]) await retenter(ligne.split("|")[0]);
+      for (const ligne of travaux) {
+        await connexion.query("savepoint travaux");
+        await expect(retenter(ligne.split("|")[0])).rejects.toMatchObject({ code: "P0002" });
+        await connexion.query("rollback to travaux");
+      }
+      expect(await preuves()).toEqual(existant);
       await connexion.query(readFileSync("supabase/retours-arriere/20261221161629_socle_demarrage_intervention.retour.sql", "utf8"));
       await verifierDroits();
       for (const ligne of [...initiaux, ...intervention]) await retenter(ligne.split("|")[0]);
@@ -140,6 +156,10 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const extension = readFileSync("supabase/migrations/20261221161629_socle_demarrage_intervention.sql", "utf8");
       await connexion.query(extension);
       await connexion.query(extension);
+      await verifierDroits();
+      const dernier = readFileSync(`supabase/migrations/${echanges}.sql`, "utf8");
+      await connexion.query(dernier);
+      await connexion.query(dernier);
       await verifierDroits();
       for (const [type] of contrats) {
         const precedent = existant.find(ligne => ligne.type === type);

@@ -101,6 +101,12 @@ export const parcoursTroisEspaces = () =>
     const b = await logement(pool), autre = await logement(pool);
     const organisationId = b.organisationId;
     const artisan = await entreprise(pool,"Atelier " + randomUUID().slice(0,8));
+    const nomAbsent = "Atelier indisponible "+randomUUID().slice(0,8);
+    const absent = await entreprise(pool,nomAbsent);
+    const { rows:[absence] } = await pool.query(
+      `insert into public.artisan_absences(artisan_id,du,au)
+       values ($1,public.aujourdhui_paris(),public.aujourdhui_paris()+2)
+       returning to_char(au,'DD/MM/YYYY') fin`,[absent.artisanId]);
     const navigateur = await chromium.launch({ executablePath: process.env.GERIMMO_CHROME || process.env.PLAYWRIGHT_CHROMIUM });
     const erreurs: string[] = [];
     // Le banc simule uniquement la session authentifiée. Les pages ont chacune
@@ -233,7 +239,10 @@ export const parcoursTroisEspaces = () =>
       await prop.getByLabel("Métier").selectOption("plomberie");
       await prop.getByLabel("Nature des travaux").selectOption("entretien_courant");
       await prop.getByRole("button",{ name: "Trouver un artisan" }).click();
-      await prop.getByLabel("Entreprise").selectOption(artisan.artisanId);
+      await prop.getByText(nomAbsent+" · Absent jusqu’au "+absence.fin+" inclus",{ exact:true }).waitFor();
+      expect(await prop.getByRole("combobox",{ name:"Entreprise" }).locator('option[value="'+absent.artisanId+'"]').count()).toBe(0);
+      await verifierLargeurs(prop,"absence temporaire");
+      await prop.getByRole("combobox",{ name:"Entreprise" }).selectOption(artisan.artisanId);
       await prop.getByRole("button",{ name: "Demander un devis" }).click();
       await prop.getByText(/1 en attente de réponse/).waitFor();
       await pro.page().reload();

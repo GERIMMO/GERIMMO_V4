@@ -432,6 +432,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261222142725_socle_reperes_garanties.sql",
       "20261222144429_socle_alertes_attestations.sql",
       "20261222145115_socle_continuite_missions.sql",
+      "20261222151631_socle_absence_consultation.sql",
     ]);
   });
 

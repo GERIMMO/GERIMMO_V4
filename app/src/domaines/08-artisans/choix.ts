@@ -2,6 +2,9 @@ export type Travaux = {
   metier: "plomberie" | "chauffage" | "electricite" | "menuiserie" | "serrurerie" | "nuisibles" | "autre";
   nature: "entretien_courant" | "remplacement_equipement" | "clos_et_couvert" | "reseaux_encastres" | "gros_oeuvre";
 };
+// Seule la fin de l’absence en cours est utile au bailleur. Ne jamais
+// transmettre les prochaines absences, les coordonnées ou la semaine type.
+export type EntrepriseTrouvee = { id: string; nom: string; absentJusquAu: string | null };
 export type Devis = { centimes: number; emisLe: string; valableJusquAu: string };
 export type Proposition = Devis & { devisId: string; artisanId: string; entreprise: string; disponible: boolean };
 export type Choix = Pick<Proposition, "devisId" | "artisanId" | "centimes"> & { confirme: boolean };

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import type { Travaux } from "@/domaines/08-artisans/choix";
+import type { EntrepriseTrouvee, Travaux } from "@/domaines/08-artisans/choix";
 import { compteConnecte } from "../droits-bail";
 import { habitantActuel, verifierBailleurLot } from "../droits-intervention";
 import { artisanEligible, consultation } from "../consultations-artisans";
@@ -48,14 +48,17 @@ export async function mesLogements(pool: Pool, espace: Exclude<Espace,{role:"art
   });
 }
 
-// Le propriétaire ne voit que les entreprises qui peuvent effectivement intervenir.
+// Q30 distingue la visibilité du profil et le droit d’envoyer une nouvelle demande.
 export async function chercherArtisans(pool: Pool, dossier: Dossier, travaux: Travaux) {
   const compte = await compteConnecte();
   return dansTransaction(pool, async db => {
     const c = await consultation(db,dossier,compte);
     if (c.metier && (c.metier !== travaux.metier || c.nature !== travaux.nature)) throw new Error("Travaux incompatibles.");
-    const { rows } = await db.query<{ id: string; nom: string }>(
-      `select a.id,a.raison_sociale nom from public.artisans a
+    const { rows } = await db.query<EntrepriseTrouvee>(
+      `select a.id,a.raison_sociale nom,
+              (select to_char(max(ab.au),'DD/MM/YYYY') from public.artisan_absences ab
+               where ab.artisan_id=a.id and public.aujourdhui_paris() between ab.du and ab.au) as "absentJusquAu"
+         from public.artisans a
          join public.accounts u on u.id=a.account_id and u.efface_le is null
          join public.lots l on l.organization_id=$1 and l.id=$2
          join public.biens b on b.organization_id=l.organization_id and b.id=l.bien_id

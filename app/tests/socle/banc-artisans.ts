@@ -7,6 +7,8 @@ import { livrerConsultation, solliciterArtisan } from "@/socle/consultations-art
 import { choisirArtisan, comparerDevis, deposerDevis } from "@/socle/choix-artisan";
 import type { Choix, Travaux } from "@/domaines/08-artisans/choix";
 
+export type Chantier = { travaux: Travaux; preparer: (id: string) => Promise<unknown> };
+
 export const travaux: Travaux = { metier: "plomberie", nature: "entretien_courant" };
 
 export async function entreprise(pool: Pool, nom = "Plomberie de test") {
@@ -40,10 +42,11 @@ export async function consultationTest(pool: Pool, qualifier = true, localisatio
   const demander = (artisanId: string, t = travaux) => solliciterArtisan(pool, dossier, artisanId, t);
   const { rows: [date] } = await pool.query("select public.aujourdhui_paris()::text as jour");
   const jour = String(date.jour);
-  const devis = async (nom: string, centimes: number) => {
+  const devis = async (nom: string, centimes: number, chantier?: Chantier) => {
     const artisan = await entreprise(pool, nom);
     session.compte = b.bailleur;
-    const demandeId = await demander(artisan.artisanId);
+    await chantier?.preparer(artisan.artisanId);
+    const demandeId = await demander(artisan.artisanId,chantier?.travaux);
     session.compte = artisan.compte;
     const offre = { centimes, emisLe: jour, valableJusquAu: jour };
     const devisId = await deposerDevis(pool, dossier, demandeId, offre);

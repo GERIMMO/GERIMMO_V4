@@ -19,3 +19,14 @@ Références métier dans [Sélection de devis](../../../wiki/processus/Demande%
 Code dans `app/src/domaines/08-artisans`. Tables de référence selon [l’architecture](../../ARCHITECTURE.md) — artisans, artisan_clients, artisan_chantiers, incident_devis, incident_interventions, intervention_factures, intervention_facture_reglements. Accès interdits aux tables voisines (créneaux et incidents notamment). Seuls les faits du [contrat](../../EVENEMENTS.md) traversent les domaines. Aucune identité ni pièce dans le journal.
 
 Les scénarios de ce document sont des critères de recette sur données fictives. Vérifier les droits côté serveur à chaque action, l’isolation RLS entre deux organisations, la répétition et la reprise avec ticket. Tester les écrans en français au téléphone et sur ordinateur. Préserver les parcours historiques. Voir [l’ordre de réalisation](BACKLOG.md).
+
+## 08-04 · Pièces et alertes de la supervision
+
+- Appliquer les [décisions du 04/09 et du 27/09](../../../wiki/personas/Artisan.md) et [R-ART-08](../../../wiki/syntheses/Référentiel%20du%20palier%201.md). Le super administrateur relit les pièces puis décide de l’inscription. L’assurance décennale et la responsabilité civile professionnelle doivent toutes deux être en cours. Leur dernier jour à Paris est inclus.
+- Pour toute pièce datée encore en place, signaler au super administrateur les seuils de 60, 30, 7 et 0 jours. Dans la console du réseau, montrer uniquement le dernier seuil atteint, la date et le lien vers la fiche de l’artisan. Un renouvellement retire immédiatement l’ancienne ligne. Un retard du traitement provoque une alerte au seuil utile, sans rafale des seuils dépassés. Une certification sans date ne déclenche aucun rappel.
+- Vérifier la décennale avant une nouvelle demande et au choix du devis pour le remplacement d’équipement, le clos et couvert, les réseaux encastrés et le gros œuvre. L’entretien courant en est dispensé dans cette règle de sélection interne. Une mission acceptée se poursuit même si la pièce expire. Identité, habilitation, exclusions, métier et zone restent contrôlés.
+- Les rappels passent par la console de supervision, sans envoi externe. Ils n’apprécient ni l’étendue d’une couverture d’assurance ni les garanties du bailleur dans 07.
+
+### Portée de la continuité d’une mission acceptée
+
+Le maintien après expiration porte sur le contrat accepté par l’artisan. Un créneau libéré ne permet aucun démarrage. Après la fin des travaux, le même compte conserve la lecture et peut déposer ou rectifier la facture selon les règles de 08. Répéter à l’identique le démarrage, le dépôt de la photo déjà retenue ou la fin renvoie le résultat initial. Aucun nouveau démarrage, aucune autre photo ni modification du compte rendu. Les réponses et réserves recueillies par 07 n’accordent aucun droit supplémentaire à 08. Une mission refusée ne bénéficie pas du maintien.

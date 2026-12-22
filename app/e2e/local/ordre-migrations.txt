@@ -645,3 +645,5 @@
 20261222135428_socle_receptions_travaux.sql
 20261222140933_socle_reponses_travaux.sql
 20261222142725_socle_reperes_garanties.sql
+20261222144429_socle_alertes_attestations.sql
+20261222145115_socle_continuite_missions.sql

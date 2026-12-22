@@ -20,7 +20,7 @@ Pour prendre une nouvelle copie avant l'essai : Actions → **Sauvegarde quotidi
 
 ## Programmes et protections
 
-- `scripts/sauvegarde/base.mjs` : export PostgreSQL des schémas public, auth, storage, support_interne, consommations_interne et supabase_migrations, au format custom, sans propriétaires mais **avec les droits et les commentaires**. Il exporte aussi **les tâches planifiées** (`cron.job`, voir plus bas) dans `taches-pg-cron.gcm`, chiffré, avec son empreinte au manifeste. Si la lecture de `cron.job` échoue (droit refusé, connexion), la sauvegarde échoue : une copie qui omettrait les tâches sans le dire ne se déclare pas réussie. Sur un projet sans pg_cron, la liste est vide et le manifeste le note.
+- `scripts/sauvegarde/base.mjs` : export PostgreSQL des schémas public, auth, storage, support_interne, consommations_interne et supabase_migrations, ainsi que gerimmo_session_interne, ged_securite_interne, socle, agenda_prive et reseau_prive selon les migrations présentes, au format custom, sans propriétaires mais **avec les droits et les commentaires**. Il exporte aussi **les tâches planifiées** (`cron.job`, voir plus bas) dans `taches-pg-cron.gcm`, chiffré, avec son empreinte au manifeste. Si la lecture de `cron.job` échoue (droit refusé, connexion), la sauvegarde échoue : une copie qui omettrait les tâches sans le dire ne se déclare pas réussie. Sur un projet sans pg_cron, la liste est vide et le manifeste le note.
 - `scripts/sauvegarde/taches-planifiees.mjs` : lecture de `cron.job` (psql, mot de passe dans l'environnement du seul processus), validation de la liste et génération du script `rejouer-pg-cron.sql`.
 - `scripts/sauvegarde/fichiers.mjs` : copie des fichiers, contrôle des tailles et des empreintes SHA-256.
 - `scripts/sauvegarde/restaurer-archive.mjs` : exercice de la copie réelle, déchiffrement, import PostgreSQL, extraction des fichiers et contrôles de cohérence. Il rejoue aussi la liste des tâches sur un planificateur de façade (pg_cron et pg_net n'existent pas dans la base jetable) et le dit dans son bilan.
@@ -71,7 +71,7 @@ Dix tâches SQL tournent dans la base, appelées par pg_cron (deux d'entre elles
 | `alertes-diagnostics-quotidiennes` | tous les jours, 03:30 | `generer_alertes_diagnostics()` | alertes d'expiration des diagnostics |
 | `alertes-assurance-quotidiennes` | tous les jours, 03:45 | `generer_alertes_assurance()` | alertes d'expiration des assurances |
 | `alertes-restitutions-quotidiennes` | tous les jours, 04:15 | `generer_alertes_restitution()` | alertes de restitution du dépôt de garantie |
-| `maintenance-artisans` | tous les jours, 04:30 | `maintenance_artisans_interne()` | passe à « expiré » les devis d'artisan dont la validité est dépassée |
+| `maintenance-artisans` | tous les jours, 04:30 | `maintenance_artisans_interne()` | passe les devis échus à « expiré » et signale les échéances des pièces à la supervision |
 | `cycle-mensuel` | le 1er du mois, 05:00 | `cycle_mensuel_interne()` | génère les appels de loyer du mois et les quittances qui en découlent |
 | `alertes-impayes-quotidiennes` | tous les jours, 05:30 | `generer_alertes_impayes()` | alertes d'impayés |
 | `propositions-publication-hebdo` | le lundi, 06:00 | `proposer_publications_interne()` | propositions de publication de la semaine |

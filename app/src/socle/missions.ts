@@ -16,7 +16,7 @@ export async function missionArtisan(db: PoolClient, m: Mission, compte: string)
     [...referenceMission(m), compte]);
   if (!fiche) throw new Error("Accès refusé.");
   const c = { organisationId: m.organisationId, incidentId: String(fiche.incident_id) };
-  if ((await artisanEligible(db, c, fiche.artisan_id))?.compte !== compte) throw new Error("Accès refusé.");
+  if ((await artisanEligible(db, c, fiche.artisan_id, m.interventionId))?.compte !== compte) throw new Error("Accès refusé.");
   return { ...c, artisanId: String(fiche.artisan_id), reponse: fiche.reponse as string | null };
 }
 

@@ -638,3 +638,4 @@
 20261222075349_socle_disponibilites_croisees.sql
 20261222081814_socle_arbitrages_planning.sql
 20261222082942_socle_agendas_interventions.sql
+20261222084135_socle_rappels_service.sql

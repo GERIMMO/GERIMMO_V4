@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
-import type { Signalement } from "./signalement";
+import { localisationIncident, type Signalement } from "./signalement";
 
 export type PhotoBot = { cle: string; photoId: string; apercu: string };
 
@@ -52,10 +52,20 @@ export function BotIncident({ contexte, nom, reprise, deposerAction, declarerAct
     try {
       if (!enAttente.current) {
         const donnees = new FormData(formulaire);
+        let localisation;
+        try {
+          localisation = localisationIncident({
+            piece: String(donnees.get("piece") ?? ""), element: String(donnees.get("element") ?? ""),
+          });
+        } catch {
+          avertir("Indiquez la pièce et l’élément ou laissez les deux champs vides.");
+          definir("repos");
+          return;
+        }
         preparerSoumission(formulaire,donnees);
         const demande: Signalement = {
           ...contexte, auteur: "locataire", cle: photo.cle, photoId: photo.photoId,
-          titre: "", urgent: donnees.has("urgent"), description: String(donnees.get("description") ?? ""),
+          localisation, titre: "", urgent: donnees.has("urgent"), description: String(donnees.get("description") ?? ""),
         };
         enAttente.current = { demande, donnees };
       }
@@ -104,6 +114,13 @@ export function BotIncident({ contexte, nom, reprise, deposerAction, declarerAct
       </div>
       <fieldset disabled={fige} className="grid min-w-0 gap-2">
         <legend className="sr-only">Avant envoi</legend>
+        <p>Pour retrouver une panne au même endroit, précisez ces deux informations si vous les connaissez.</p>
+        <label>Pièce (facultatif)
+          <input name="piece" maxLength={80} placeholder="Cuisine" className="block min-h-11 w-full rounded-md border p-2" />
+        </label>
+        <label>Élément (facultatif)
+          <input name="element" maxLength={80} placeholder="Robinet de l’évier" className="block min-h-11 w-full rounded-md border p-2" />
+        </label>
         <label>Description (facultatif)
           <textarea name="description" rows={2} maxLength={2000} className="block w-full rounded-md border p-2" />
         </label>

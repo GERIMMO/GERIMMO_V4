@@ -28,3 +28,11 @@ Dans le parcours 07 en gestion directe, « Signaler un problème » et « Mes de
 - La confirmation vérifie ces conditions sur le serveur et déclenche I1. Deux envois identiques, y compris après perte de la réponse, produisent un seul dossier et un seul `incident.signale`. Un dépôt terminé ne réapparaît jamais à la reprise.
 - La [fiche](FICHE.md) autorise le bot de l’application. Aucun service de messagerie externe n’est nécessaire. La description obligatoire de C-25 reste une référence historique. Le bot suit la décision plus récente de I1. Les deux entrées de **gestion** confirmées par [Q26](../../../QUESTIONS.md) conservent leurs usages distincts, Incidents et fiche du bien avec parties communes. Elles ne constituent pas une deuxième voie de dépôt par le locataire.
 - Le [banc isolé](../../PREUVES_PHASE_1.md#r4-sur-trois-comptes) active ce parcours. L’ancienne action locataire refuse alors un dépôt même depuis un ancien onglet. Hors de ce banc, les parcours historiques restent inchangés.
+
+## 07-04 · Retrouver la panne au même endroit
+
+Dans le bot, préciser **pièce et élément ensemble** ou ne saisir ni l’un ni l’autre. La photo seule reste acceptée. Le serveur fixe le lot et le bail. Les espaces multiples et les majuscules ne changent pas le rapprochement. Utiliser un libellé précis lorsque la pièce contient deux équipements semblables, par exemple « robinet gauche ». Une désignation différente ne produit pas de correspondance automatique.
+
+Le fil relie le dernier signalement au même endroit si l’organisation, le lot et le bail concordent. Le statut du dossier précédent au moment du nouveau dépôt distingue une récidive possible après clôture d’un dossier encore ouvert. Aucune fusion automatique. Sans localisation complète, aucun rapprochement. Un double envoi avec la même clé reste un seul signalement.
+
+Dans le parcours d’essai, le bailleur peut classer sans suite avant la qualification, puis rouvrir le dossier. Pour les travaux, il peut clore comme résolu lorsqu’une fin est établie dans le suivi de 07. À ce stade du contrat, la facture validée est le seul fait reçu par 07 qui atteste cette fin. Elle ne clôture rien par elle-même. La [procédure historique](../../../wiki/processus/Cycle%20de%20vie%20d'un%20incident.md) reste indépendante du paiement. Le contrat de fin des travaux doit fournir une preuve plus tôt en 10/20.

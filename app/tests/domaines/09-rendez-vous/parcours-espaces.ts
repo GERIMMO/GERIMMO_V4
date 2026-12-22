@@ -301,6 +301,39 @@ test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion 
         "select facture_id id from socle.references_facture where organization_id=$1"]) {
         expect((await pool.query(requete,[organisationId])).rows).toEqual([{ id: donnees.facture_id }]);
       }
+      // La facture validée ne clôture pas à la place du bailleur. Un nouveau
+      // dossier localisé peut aussi être classé sans consultation d’artisan.
+      await prop.getByRole("button",{ name: "Clore comme résolu" }).click();
+      await prop.getByText("Dossier clos",{ exact: true }).waitFor();
+      const signaler = async () => {
+        await loc.getByText(/Nouveau signalement ·/).click();
+        await loc.locator('input[type="file"]').setInputFiles({
+          name: "fuite.png", mimeType: "image/png", buffer: b.piece.contenu,
+        });
+        await loc.getByLabel("Pièce (facultatif)").fill("Cuisine");
+        const bouton = loc.getByRole("button",{ name: "Envoyer le signalement" });
+        await bouton.click();
+        await loc.getByText(/Indiquez la pièce et l’élément/).waitFor();
+        await loc.getByLabel("Élément (facultatif)").fill("Robinet");
+        await bouton.click();
+        await loc.getByText("En attente de qualification",{ exact: true }).waitFor();
+      };
+      await loc.page().reload();
+      await signaler();
+      await prop.page().reload();
+      await prop.getByRole("button",{ name: "Classer sans suite" }).click();
+      await prop.getByText("Dossier clos",{ exact: true }).nth(1).waitFor();
+      await loc.page().reload();
+      await signaler();
+      for (const session of [loc,prop]) {
+        await session.page().reload();
+        await session.getByText("Récidive possible après clôture").waitFor();
+        const lien = session.getByRole("link",{ name: /Voir le dossier précédent/ });
+        const cible = await lien.getAttribute("href");
+        expect(cible).toMatch(/^#incident-[0-9a-f-]{36}$/);
+        expect(await session.locator(cible!).getByText("Dossier clos",{ exact: true }).count()).toBe(1);
+        await verifierLargeurs(session,"récidive");
+      }
       expect(erreurs).toEqual([]);
     } catch (e) {
       if (erreurs.length) throw new Error(erreurs.join(", "),{ cause: e });

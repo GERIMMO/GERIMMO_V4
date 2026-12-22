@@ -7,6 +7,8 @@ import type { DecisionFacture } from "@/domaines/08-artisans/facture";
 import type { Accord } from "@/domaines/09-rendez-vous/arbitrage";
 import type { Proposition } from "@/domaines/09-rendez-vous/reservation";
 import type { DemandeReport, DecisionReport } from "@/domaines/09-rendez-vous/report";
+import type { GesteDossier } from "@/domaines/07-incidents/recidive";
+import { changerCloture } from "../recidives";
 import { confirmerBot, joindreAuBot } from "./bot";
 import { qualifierIncident, verifierAccesIncident, type Dossier } from "../signalements";
 import { solliciterArtisan } from "../consultations-artisans";
@@ -29,6 +31,7 @@ import { dansTransaction } from "../transaction";
 export type Commande =
   | { action: "photo"; logement: Logement; cle: string; fichier: File }
   | { action: "signaler"; saisie: Signalement }
+  | { action: "cloture"; dossier: Dossier; choix: GesteDossier }
   | { action: "qualifier"; dossier: Dossier; decision: Qualification }
   | { action: "chercher"; dossier: Dossier; travaux: Travaux }
   | { action: "consulter"; dossier: Dossier; artisan: string; travaux: Travaux }
@@ -60,6 +63,7 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
       if (!permis.rowCount) throw new Error("Accès refusé.");
     });
   }
+  if (c.action === "cloture") return changerCloture(pool,c.dossier,c.choix);
   if (c.action === "photo") return joindreAuBot(pool,c.logement,c.cle,c.fichier);
   if (c.action === "apres") return deposerPiece(pool,{ type: "apres", mission: c.mission },c.cle,c.fichier);
   if (c.action === "chercher") return chercherArtisans(pool,c.dossier,c.travaux);

@@ -4,6 +4,8 @@ import type { Pool } from "pg";
 import { chromium } from "@playwright/test";
 import { expect, test } from "vitest";
 import { avecBase, logement, nouveauCompte, session, url } from "../../socle/banc-intervention";
+import { missionTest } from "../../socle/banc-missions";
+import { lireEspace } from "@/socle/interventions/lecture";
 import { ecranDomaine } from "../../socle/navigateur";
 import { suivreIncident, verifierSuite, type Etape, type FaitSuivi } from "@/domaines/07-incidents/suivi";
 import { declarerIncident, qualifierIncident } from "@/socle/signalements";
@@ -332,4 +334,32 @@ test.skipIf(!url)("imputation • chacun des colocataires lit sa contestation, s
     session.compte = b.bailleur;
     const vue = await voirImputation(pool,b.dossier,"bailleur");
     expect(vue?.initiale.contestations.sort()).toEqual(["Motif A","Motif B"]);
+  }));
+
+test.skipIf(!url)("Q29 • réviser la prise en charge ne transfère aucun devis du bailleur à l’occupant", () =>
+  avecBase(async pool => {
+    const { b, a, autre, mission, repondre } = await missionTest(pool);
+    await repondre({ accepte: true });
+    expect(await livrerSuivi(pool,b.org,"artisan.choisi")).toBe("succes");
+    expect(await livrerSuivi(pool,b.org,"intervention.acceptee")).toBe("succes");
+    const origine = await b.missions();
+    expect(origine).toMatchObject([{ devis_id: a.devisId, choisi_par: b.bailleur }]);
+    // Comme dans le test de réexamen, simuler ici le diagnostic reçu par 07.
+    await dansTransaction(pool,db => noterCauseDifferente(db,b.dossier,mission.interventionId));
+    session.compte = b.bailleur;
+    await reviserDecision(pool,b.dossier,{ imputation: "locataire", justification: "Cause différente observée" });
+
+    session.compte = b.locataire;
+    const vue = await lireEspace(pool,{ role: "locataire", organisationId: b.org });
+    expect(vue).toMatchObject({ dossiers: [{ decision: { revision: { imputation: "locataire" } } }] });
+    await expect(b.comparer()).rejects.toThrow("refusé");
+    for (const offre of [a,autre]) {
+      await expect(b.choisir(offre.choix)).rejects.toThrow("refusé");
+      for (const prive of [offre.devisId,offre.artisanId,offre.demandeId,offre.compte]) {
+        expect(JSON.stringify(vue)).not.toContain(prive);
+      }
+    }
+    expect(JSON.stringify(vue)).not.toMatch(/"(devisId|offres|centimes|montant|artisanId|garantie)"\s*:|:(11000|13000)\b/);
+    expect(await b.missions()).toEqual(origine);
+    expect(await b.faits()).toHaveLength(1);
   }));

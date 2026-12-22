@@ -44,7 +44,9 @@ export async function consultation(db: PoolClient, c: Consultation, bailleur?: s
 
 // La vérification existante tient compte de la zone, des exclusions, du métier,
 // du profil et des justificatifs requis selon la nature des travaux.
-export async function artisanEligible(db: PoolClient, c: Consultation, artisanId: string) {
+// Une mission déjà acceptée conserve les droits nécessaires à son exécution.
+// La dérogation concerne uniquement la décennale et cette mission précise.
+export async function artisanEligible(db: PoolClient, c: Consultation, artisanId: string, mission?: string | null) {
   const { rows: [artisan] } = await db.query<{ compte: string; entreprise: string }>(
     `select a.account_id as compte,a.raison_sociale as entreprise
        from socle.consultations_artisans c
@@ -54,8 +56,14 @@ export async function artisanEligible(db: PoolClient, c: Consultation, artisanId
       where c.organization_id=$1 and c.incident_id=$2 and b.archived_at is null and u.efface_le is null
         and c.metier is not null and c.nature is not null and b.postal_code is not null
         and public.org_ecriture_ouverte(c.organization_id)
-        and public.artisan_affectable(a.id,c.organization_id,c.metier,c.nature,b.postal_code)
-      for share of a,u,l,b`, [...cible(c), artisanId]);
+        and case when exists (
+          select 1 from socle.missions_artisans m
+           where m.organization_id=c.organization_id and m.incident_id=c.incident_id
+             and m.artisan_id=a.id and m.id=$4 and m.reponse='acceptee'
+        ) then socle.profil_affectable(a.id,c.organization_id,c.metier,b.postal_code)
+          else public.artisan_affectable(a.id,c.organization_id,c.metier,c.nature,b.postal_code)
+        end
+      for share of a,u,l,b`, [...cible(c), artisanId, mission ?? null]);
   return artisan;
 }
 

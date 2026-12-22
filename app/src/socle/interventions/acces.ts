@@ -85,7 +85,7 @@ export async function mesDemandes(pool: Pool) {
     const demandes = [];
     for (const ligne of rows) {
       const dossier = { organisationId: ligne.organisation, incidentId: ligne.dossier };
-      if ((await artisanEligible(db,dossier,ligne.artisan))?.compte !== compte) continue;
+      if ((await artisanEligible(db,dossier,ligne.artisan,ligne.mission))?.compte !== compte) continue;
       demandes.push({ dossier, demande: ligne.demande, devis: ligne.devis, jour: ligne.jour,
         metier: ligne.metier, nature: ligne.nature, mission: ligne.mission });
     }

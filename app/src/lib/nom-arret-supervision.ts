@@ -36,7 +36,7 @@ export const TACHES_SQL: Record<string, { libelle: string; cles: readonly string
   "propositions-publication-hebdo": { libelle: "Propositions hebdomadaires de publication", cles: ["marketing"] },
   "marketing-declencheur": { libelle: "Déclenchement des publications programmées", cles: ["marketing"] },
   "thira-promotions-declencheur": { libelle: "Déclenchement des promotions Facebook", cles: ["marketing"] },
-  "maintenance-artisans": { libelle: "Expiration des devis d’artisans dont la durée de validité est dépassée", cles: ["rappels"] },
+  "maintenance-artisans": { libelle: "Expiration des devis d’artisans et alertes sur les justificatifs à renouveler", cles: ["rappels"] },
   // 24/10/2026, plan de conformité (lot 1E, R14/R15) : migration 20261024130000.
   "fermetures-comptes": { libelle: "Fermeture des comptes arrivés à leur date d’effacement (demandes et comptes inactifs prévenus)", cles: ["purge"] },
   // 02/11/2026, plan d'apurement : migration 20261102224000 (clé « relances », comme l'alerte d'impayé).

@@ -11,6 +11,7 @@ const { runInNewContext } = require('node:vm')
 const branche = 'socle-01-essai', revision = 'a'.repeat(40)
 const controle = 'Lint, types, tests, build'
 const vert = { status:'completed', conclusion:'success', head_sha:revision }
+const domaines = { ...vert, run_id:1, id:22, name:'Socle · migrations, isolation et domaines' }
 const manuel = { ...vert, id:2, workflow_id:4, head_repository:{id:5}, html_url:'suite',
   event:'workflow_dispatch', head_branch:branche }
 const etape = name => ({ name, conclusion:'success', log:'PRIVÉ' })
@@ -20,7 +21,10 @@ const suite = { ...vert, name:'Suite complète', run_id:2, steps:[
   'Vérifier toute la suite sans base à J+60','Tester la logique et produire les documents PDF',
   'Vérifier les parcours essentiels sur WebKit mobile'].map(etape) }
 
-async function verifier({ executions = [manuel], travaux = [suite,bilan], rapide = 'success', journal, cible = branche } = {}) {
+async function verifier({
+  executions = [manuel], travaux = [suite,bilan], rapide = 'success',
+  travailDomaines = domaines, journal, cible = branche
+} = {}) {
   const contexte = { repo:{}, issue:{number:12}, payload:{repository:{id:5}} }
   const demande = { ...vert, head_branch:branche, id:1, workflow_id:4, pull_requests:[{number:12}], html_url:'rapide' }
   const actions = {
@@ -36,12 +40,16 @@ async function verifier({ executions = [manuel], travaux = [suite,bilan], rapide
       if (run_id!==1) return {data:{jobs:travaux}}
       return {data:{jobs:[
         { ...vert, run_id:1, name:controle, conclusion:rapide, steps:[etape(journal ? 'validation-irl.test.ts=8' : 'qualité')] },
-        { ...vert, run_id:1, id:22, name:'Socle · migrations, isolation et domaines' }
+        ...(travailDomaines ? [travailDomaines] : [])
       ]}}
     }
   }
-  const request = async (_,p) => { assert.equal(p.job_id,22); return { data:Buffer.from(journal) } }
-  const resultat = {}
+  const resultat = { lectures:0 }
+  const request = async (_,p) => {
+    resultat.lectures++
+    assert.equal(p.job_id,domaines.id)
+    return { data:Buffer.from(journal) }
+  }
   await runInNewContext('(async () => {\n'+script+'\n})()', {
     github:{rest:{actions},request}, context:contexte, process:{env:{REVISION:revision,BRANCHE_SOCLE:cible}},
     Buffer, setTimeout:fn => fn(), core:{setOutput:(k,v) => { resultat[k]=v }},
@@ -109,4 +117,23 @@ test('Q134 · seuls les deux décomptes de réussites quittent le journal de la 
   assert.equal(ci,'success')
   assert.deepEqual(JSON.parse(texte).rejeuxParis.map(s => s.reussites),[2,1])
   assert.equal((await verifier({journal:ligne})).ci,'failure')
+})
+
+test('Q134 · un travail Domaines absent, non réussi ou étranger ne prouve aucun rejeu', async () => {
+  // Même un journal contenant les deux réussites ne doit pas être lu dans ces cas.
+  const ligne = '✓ serie tests/jour-de-paris-migrations-rejeu.test.ts > PRIVÉ\n'
+  const journal = ligne + ligne.replace('paris-', 'paris-suite-')
+  const temoin = await verifier({journal})
+  assert.equal(temoin.ci,'success')
+  assert.equal(temoin.lectures,1)
+  for (const travailDomaines of [
+    null,
+    ...['failure','cancelled','skipped'].map(conclusion => ({...domaines,conclusion})),
+    {...domaines,head_sha:'autre'}, {...domaines,run_id:3}
+  ]) {
+    const {ci,texte,lectures} = await verifier({journal,travailDomaines})
+    assert.equal(ci,'failure')
+    assert.deepEqual(JSON.parse(texte).rejeuxParis,[])
+    assert.equal(lectures,0)
+  }
 })

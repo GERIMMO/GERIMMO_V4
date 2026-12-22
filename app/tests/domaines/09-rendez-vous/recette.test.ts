@@ -1,11 +1,16 @@
 // La suite intégrale énumère cette entrée pour la recette mobile sur base isolée.
-import "./parcours-espaces";
+import { parcoursTroisEspaces } from "./parcours-espaces";
 import { chromium } from "@playwright/test";
 import { expect, test } from "vitest";
 import { exemplesRecette, recetteDisponible } from "@/socle/recette-exemples";
 import { ecranDomaine } from "../../socle/navigateur";
 import { avecBase, url } from "../../socle/banc-intervention";
 import { interventionMobile } from "../../socle/recette-intervention";
+
+// Le parcours de contestation s’exécute dans les deux modes. Seule la
+// connexion au compte dépend de la présence du serveur Next local.
+test.skipIf(!url)("R4 • trois espaces sur mobile, contestation privée, rechargements, même date et facture, panne de 07 et reprise unique",
+  parcoursTroisEspaces, 90000);
 
 test.skipIf(!url)("recette intervention SQL, du signalement à la facture sur mobile, panne et reprise avec ticket",
   () => avecBase(interventionMobile), 90000);

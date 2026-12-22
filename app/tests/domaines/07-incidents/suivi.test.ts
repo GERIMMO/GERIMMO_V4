@@ -7,6 +7,7 @@ import { avecBase, logement, nouveauCompte, session, url } from "../../socle/ban
 import { ecranDomaine } from "../../socle/navigateur";
 import { suivreIncident, verifierSuite, type Etape, type FaitSuivi } from "@/domaines/07-incidents/suivi";
 import { declarerIncident, qualifierIncident } from "@/socle/signalements";
+import { factureTest } from "../../socle/banc-factures";
 import { dansTransaction } from "@/socle/transaction";
 import { contesterDecision, noterCauseDifferente, reviserDecision, voirImputation } from "@/socle/imputations";
 import { consulterSuivi, livrerSuivi } from "@/socle/suivi-incidents";
@@ -208,6 +209,39 @@ test.skipIf(!url)("aucune association par simple identifiant entre deux organisa
     expect(droits.rows[0].acces).toBe(false);
   }
 }));
+
+test.skipIf(!url)("imputation • le devis accepté, la mission, la facture et le suivi restent intacts après révision", () =>
+  avecBase(async pool => {
+    const { b, a, mission, version } = await factureTest(pool);
+    const facture = version();
+    const id = await facture.deposer();
+    for (const fait of ["artisan.choisi","intervention.acceptee","intervention.planifiee"] as const) {
+      expect(await livrerSuivi(pool,b.org,fait)).toBe("succes");
+    }
+    // Comparer toutes les colonnes sur des pièces existantes du banc de 00.
+    // Les comptes seuls ne détecteraient pas une modification du montant.
+    const etat = async () => (await pool.query(
+      `select (select jsonb_agg(d order by d.devis_id) from socle.devis_artisans d
+                  where d.organization_id=$1 and d.incident_id=$2) devis,
+              (select to_jsonb(m) from socle.missions_artisans m
+                  where m.organization_id=$1 and m.id=$3) mission,
+              (select jsonb_agg(f order by f.id) from socle.factures_missions f
+                  where f.organization_id=$1 and f.intervention_id=$3) factures,
+              (select jsonb_agg(s order by s.evenement_id) from socle.suivi_incidents s
+                  where s.organization_id=$1 and s.incident_id=$2) suivi`,[b.org,b.dossier.incidentId,mission.interventionId])).rows[0];
+    const avant = await etat();
+    expect(avant.devis).toHaveLength(2);
+    expect(avant.mission).toMatchObject({ devis_id: a.devisId, choisi_par: b.bailleur });
+    expect(avant.factures).toMatchObject([{ id, document_id: facture.documentId }]);
+    expect(avant.suivi).toHaveLength(3);
+    await dansTransaction(pool,db => noterCauseDifferente(db,b.dossier,mission.interventionId));
+    session.compte = b.bailleur;
+    await reviserDecision(pool,b.dossier,{ imputation: "locataire", justification: "Cause différente observée" });
+    expect(await etat()).toEqual(avant);
+    session.compte = b.locataire;
+    await contesterDecision(pool,b.dossier,"revision","Vérifier le diagnostic");
+    expect(await etat()).toEqual(avant);
+  }));
 
 test.skipIf(!url)("imputation • cause différente, deux décisions motivées et contestations sans dette ni événement parasite", () =>
   avecBase(async pool => {

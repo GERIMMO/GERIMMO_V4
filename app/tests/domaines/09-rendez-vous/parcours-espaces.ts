@@ -95,8 +95,7 @@ test.skipIf(!url)("R4 • comptes et pièces, refus d’un fichier invalide, d�
     } finally { await db.query("rollback"); db.release(); }
   }));
 
-test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion réelle au banc et conservation après actualisation"
-  : "R4 • trois espaces sur mobile, rechargements, même date et facture, panne de 07 et reprise unique", () =>
+export const parcoursTroisEspaces = () =>
   avecBase(async pool => {
     const application = adresseDuBanc() ? process.env.NEXT_PUBLIC_SITE_URL : null;
     const b = await logement(pool), autre = await logement(pool);
@@ -352,4 +351,4 @@ test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion 
       if (erreurs.length) throw new Error(erreurs.join(", "),{ cause: e });
       throw e;
     } finally { await navigateur.close(); }
-  }), 90000);
+  });

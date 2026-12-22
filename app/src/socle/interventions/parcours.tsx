@@ -5,6 +5,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { BotIncident } from "@/domaines/07-incidents/bot";
 import { QualifierIncident } from "@/domaines/07-incidents/formulaires";
+import { PriseEnCharge } from "@/domaines/07-incidents/prise-en-charge";
 import { FilIncident } from "@/domaines/07-incidents/fil";
 import { Comparaison } from "@/domaines/08-artisans/comparaison";
 import { EspaceMission } from "@/domaines/08-artisans/espace-mission";
@@ -130,6 +131,9 @@ export function Parcours({ vue, envoyerAction }: { vue: Vue; envoyerAction: Acti
         <h3 className="font-medium">{d.nom} · {d.dossier.incidentId.slice(0,8)}</h3>
         <FilIncident suivi={d.suivi} repere={d.repere}
           changerAction={d.role === "bailleur" ? choix => envoyer({ action: "cloture", dossier: d.dossier, choix }) : undefined} />
+        {d.decision && <PriseEnCharge etat={d.decision}
+          contesterAction={(version,motif) => envoyer({ action: "contester", dossier: d.dossier, version, motif })}
+          reviserAction={decision => envoyer({ action: "reviser", dossier: d.dossier, decision })} />}
         {d.role === "bailleur" ? <Propriete fiche={d} envoyer={envoyer} />
           : d.agenda && <Disponibilites agenda={d.agenda} envoyer={envoyer} lecture={d.suivi.situation === "Facture validée"} />}
       </article>)}

@@ -95,8 +95,7 @@ test.skipIf(!url)("R4 • comptes et pièces, refus d’un fichier invalide, d�
     } finally { await db.query("rollback"); db.release(); }
   }));
 
-test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion réelle au banc et conservation après actualisation"
-  : "R4 • trois espaces sur mobile, rechargements, même date et facture, panne de 07 et reprise unique", () =>
+export const parcoursTroisEspaces = () =>
   avecBase(async pool => {
     const application = adresseDuBanc() ? process.env.NEXT_PUBLIC_SITE_URL : null;
     const b = await logement(pool), autre = await logement(pool);
@@ -211,9 +210,21 @@ test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion 
       await prop.page().reload();
       await prop.getByAltText("Photo privée du signalement").waitFor();
       await verifierLargeurs(prop,"qualification");
+      await prop.getByText("Qui pourrait prendre en charge la réparation ?").click();
+      expect(await prop.getByLabel("Imputation").inputValue()).toBe("");
+      expect(await prop.getByRole("link",{ name: /Entretien courant/ }).getAttribute("href")).toContain("service-public.gouv.fr/");
       await prop.getByLabel("Imputation").selectOption("bailleur");
       await prop.getByLabel("Justification").fill("Joint usé");
       await prop.getByRole("button",{ name: "Confirmer l’imputation" }).click();
+      await prop.getByText("Décision initiale · Bailleur").waitFor();
+      await loc.page().reload();
+      await loc.getByText("Joint usé",{ exact: true }).waitFor();
+      await loc.getByText("Contester cette décision").click();
+      await loc.getByLabel("Motif de la contestation").fill("Motif confidentiel de test");
+      await loc.getByRole("button",{ name: "Envoyer la contestation" }).click();
+      await loc.getByText(/Contestation enregistrée/).waitFor();
+      await prop.page().reload();
+      await prop.getByText(/Contestation enregistrée · Motif confidentiel de test/).waitFor();
       await prop.getByLabel("Métier").selectOption("plomberie");
       await prop.getByLabel("Nature des travaux").selectOption("entretien_courant");
       await prop.getByRole("button",{ name: "Trouver un artisan" }).click();
@@ -223,6 +234,7 @@ test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion 
       await pro.page().reload();
       await pro.getByLabel("Montant du devis TTC en euros").waitFor();
       await verifierLargeurs(pro,"devis");
+      expect(await pro.textContent()).not.toContain("Motif confidentiel de test");
       await pro.getByLabel("Montant du devis TTC en euros").fill("110,00");
       await pro.getByLabel("Valable jusqu’au").fill(jourFutur(15));
       await pro.getByRole("button",{ name: "Envoyer mon devis" }).click();
@@ -339,4 +351,4 @@ test.skipIf(!url)(adresseDuBanc() ? "R4 • trois espaces sur mobile, connexion 
       if (erreurs.length) throw new Error(erreurs.join(", "),{ cause: e });
       throw e;
     } finally { await navigateur.close(); }
-  }), 90000);
+  });

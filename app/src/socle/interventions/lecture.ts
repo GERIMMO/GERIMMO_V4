@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { compteConnecte } from "../droits-bail";
 import { type Mission, referenceMission } from "../confirmation-intervention";
 import { verifierAccesIncident, apercuBailleur, type Dossier } from "../signalements";
+import { voirImputation } from "../imputations";
 import { repereIncident } from "../recidives";
 import { consulterSuivi } from "../suivi-incidents";
 import { comparerDevis } from "../choix-artisan";
@@ -112,7 +113,8 @@ export async function lireEspace(pool: Pool, espace: Espace) {
     for (const incidentId of l.dossiers) {
       const dossier = { organisationId: espace.organisationId, incidentId };
       const contenu = espace.role === "bailleur" ? await coteBailleur(pool,dossier) : await coteLocataire(pool,dossier);
-      dossiers.push({ nom: l.nom, ...contenu });
+      const decision = await voirImputation(pool,dossier,espace.role);
+      dossiers.push({ nom: l.nom, decision, ...contenu });
     }
   }
   return { role: espace.role, logements, dossiers };

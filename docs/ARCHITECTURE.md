@@ -98,3 +98,7 @@ Ce raccordement est réservé aux [essais sur base jetable](PREUVES_PHASE_1.md#r
 ### Localisation et clôture · 07-04
 
 La pièce et l’élément restent dans la demande privée de 07, sans changer les événements. [Le registre des clôtures](../app/supabase/migrations/20261222122004_socle_clotures_incidents.sql) est réservé à 07 via le socle. RLS sans accès direct. Chaque période numérotée garde le motif, l’auteur et les dates de clôture et de réouverture. [Le service](../app/src/socle/recidives.ts) vérifie les droits à chaque lecture et écriture. Un ancien clic ne peut pas rouvrir ou refermer la période suivante. L’index partiel évite de comparer les signalements sans localisation. [Retour à vide](../app/supabase/retours-arriere/20261222122004_socle_clotures_incidents.retour.sql) sans effacer les demandes.
+
+### Décision sur la prise en charge · 07-05
+
+[Le suivi privé de 07](../app/src/socle/imputations.ts) conserve la décision initiale dans le signalement. [La table de réexamen](../app/supabase/migrations/20261222123146_socle_reexamen_imputation.sql) garde un diagnostic par dossier, lié à la mission acceptée, une décision révisée et une contestation par version et par compte. Elle ne sert ni de journal d’événements ni de source comptable. RLS sans accès direct, vérification du lot et du bail pour chaque lecture et écriture. [Retour à vide](../app/supabase/retours-arriere/20261222123146_socle_reexamen_imputation.retour.sql).

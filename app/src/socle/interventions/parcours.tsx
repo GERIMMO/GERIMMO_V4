@@ -5,6 +5,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { BotIncident } from "@/domaines/07-incidents/bot";
 import { QualifierIncident } from "@/domaines/07-incidents/formulaires";
+import { AvisTravaux } from "@/domaines/07-incidents/avis-travaux";
 import { PriseEnCharge } from "@/domaines/07-incidents/prise-en-charge";
 import { FilIncident } from "@/domaines/07-incidents/fil";
 import { Comparaison } from "@/domaines/08-artisans/comparaison";
@@ -90,7 +91,9 @@ function Atelier({ fiche, envoyer }: { fiche: Demande; envoyer: Envoyer }) {
   const etat = !reponse ? "proposee" : commence ? "en_cours" : date ? "confirmee" : null;
   return <>
     {agenda && <Disponibilites agenda={agenda} envoyer={envoyer} lecture={commence} />}
-    {!termine && etat && <EspaceMission key={etat} etat={etat}
+    {/* Le formulaire passe lui-même au compte rendu après démarrage.
+        La mise à jour serveur de la même mission doit préserver la saisie. */}
+    {!termine && etat && <EspaceMission key={etat === "proposee" ? "proposee" : mission.interventionId} etat={etat}
       repondreAction={decision => envoyer({ action: "repondre", mission, decision })}
       demarrerAction={() => {
         if (!date) throw new Error("Rendez-vous requis.");
@@ -131,6 +134,8 @@ export function Parcours({ vue, envoyerAction }: { vue: Vue; envoyerAction: Acti
         <h3 className="font-medium">{d.nom} · {d.dossier.incidentId.slice(0,8)}</h3>
         <FilIncident suivi={d.suivi} repere={d.repere}
           changerAction={d.role === "bailleur" ? choix => envoyer({ action: "cloture", dossier: d.dossier, choix }) : undefined} />
+        {d.avis && <AvisTravaux avis={d.avis}
+          repondreAction={choix => envoyer({ action: "avisTravaux", dossier: d.dossier, choix })} />}
         {d.decision && <PriseEnCharge etat={d.decision}
           contesterAction={(version,motif) => envoyer({ action: "contester", dossier: d.dossier, version, motif })}
           reviserAction={decision => envoyer({ action: "reviser", dossier: d.dossier, decision })} />}

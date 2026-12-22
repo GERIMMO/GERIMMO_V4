@@ -106,3 +106,9 @@ La pièce et l’élément restent dans la demande privée de 07, sans changer l
 ### Réception des devis et des travaux · 00 pour 07 et 08
 
 07 garde dans `socle.receptions_incidents` les références des devis et des comptes rendus reçus. 08 garde dans `socle.validations_missions` le retour de 07 sur son propre envoi. Chaque table est privée sous RLS, sans droit direct, avec clés étrangères par organisation et unicité métier. Le [contrat](EVENEMENTS.md) relie les deux domaines. Aucun droit de consulter le devis ou la photo de l’autre domaine. La [migration des réceptions](../app/supabase/migrations/20261222135428_socle_receptions_travaux.sql) se retire seulement à vide. Le [retour du contrat](../app/supabase/retours-arriere/20261222135405_socle_echanges_travaux.retour.sql) rétablit les vingt faits précédents sans effacer le journal.
+
+### Constat des occupants · 07-07
+
+[Les invitations de 07](../app/supabase/migrations/20261222140933_socle_reponses_travaux.sql) restent privées dans `socle.reponses_travaux` sous RLS. La référence du fait reçu inclut l’organisation. Le rôle et le bail sont revérifiés avant chaque réponse. [Retour à vide](../app/supabase/retours-arriere/20261222140933_socle_reponses_travaux.retour.sql) avant celui des réceptions. Ne jamais journaliser un motif ou un nom.
+
+Le premier accès au banc local démarre [l’horloge d’essai](../app/src/socle/interventions/echeances.ts). Elle s’exécute immédiatement puis chaque minute tant que le serveur tourne. Elle est absente de Vercel. Au redémarrage du banc, elle reprend les échéances et les notifications encore en attente. Sur la base jetable, 00 peut relancer `rattraperEcheances(pool, organisation)` pour une seule organisation. Une erreur de livraison déjà consignée nécessite la [reprise avec ticket](EVENEMENTS.md). Aucun courrier ni opération bancaire. La portée réelle du silence reste en [Q143](../QUESTIONS.md).

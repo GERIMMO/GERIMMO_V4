@@ -122,3 +122,7 @@ Chaque envoi fait partie de la transaction de son émetteur. Les quatre lignes d
 3. 07 vérifie le choix, l’acceptation et l’unique créneau confirmé encore actif. Il conserve l’identifiant du fait de dépôt et l’heure de sa première réception. Un compte rendu arrivé trop tôt reste en échec. Distribuer les préalables manquants puis reprendre avec un ticket. Un doublon ne change ni l’heure ni le diagnostic.
 4. Après validation des travaux dans 07, `intervention.terminee` renvoie à 08 la référence de l’intervention (clé) et celle du message de dépôt accepté (`compte_rendu_id`). 08 vérifie son propre envoi, le créneau et la fin effective. Il conserve un seul retour. Le contrat seul ne déclenche pas la validation. Le service de réponse du locataire relève de 11/20.
 5. Le signal de fin, la clôture du dossier, le contrôle d’une facture et le paiement sont distincts. Aucune autorisation financière ne découle de cet échange. Les échanges antérieurs sans compte rendu conservent leur suivi de facture.
+
+### Décision d’essai de 07 · 11/20
+
+Sur le banc local uniquement, la transaction du dernier accord des occupants ou du traitement des silences échus émet `intervention.terminee`. La réponse reste enregistrée dans 07. 08 ne reçoit ni les noms, ni les motifs, ni la liste des occupants, ni leur mode de réponse. Les réserves et les changements du groupe suspendent l’émission. Voir [07-07](domaines/07-incidents/SPEC.md) et [Q143](../QUESTIONS.md).

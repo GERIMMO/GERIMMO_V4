@@ -8,6 +8,8 @@ import type { Accord } from "@/domaines/09-rendez-vous/arbitrage";
 import type { Proposition } from "@/domaines/09-rendez-vous/reservation";
 import type { DemandeReport, DecisionReport } from "@/domaines/09-rendez-vous/report";
 import type { GesteDossier } from "@/domaines/07-incidents/recidive";
+import type { ChoixTravaux } from "@/domaines/07-incidents/reponse-travaux";
+import { repondreTravaux } from "../reponses-travaux";
 import { contesterDecision, reviserDecision } from "../imputations";
 import type { Version } from "@/domaines/07-incidents/imputation";
 import { changerCloture } from "../recidives";
@@ -33,6 +35,7 @@ import { dansTransaction } from "../transaction";
 export type Commande =
   | { action: "photo"; logement: Logement; cle: string; fichier: File }
   | { action: "signaler"; saisie: Signalement }
+  | { action: "avisTravaux"; dossier: Dossier; choix: ChoixTravaux }
   | { action: "contester"; dossier: Dossier; version: Version; motif: string }
   | { action: "reviser"; dossier: Dossier; decision: Qualification }
   | { action: "cloture"; dossier: Dossier; choix: GesteDossier }
@@ -76,7 +79,7 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
   if (c.action === "relire") return examinerFacture(pool,c.mission,coffre(c.mission.organisationId).justificatifs);
 
   const org = c.action === "signaler" ? c.saisie.organisationId
-    : c.action === "qualifier" || c.action === "consulter" || c.action === "devis" || c.action === "choisir"
+    : c.action === "avisTravaux" || c.action === "qualifier" || c.action === "consulter" || c.action === "devis" || c.action === "choisir"
       ? c.dossier.organisationId : c.mission.organisationId;
   const { justificatifs } = coffre(org);
   async function livrer<T>(resultat: T) {
@@ -84,6 +87,7 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
     return resultat;
   }
   switch (c.action) {
+    case "avisTravaux": await repondreTravaux(pool,c.dossier,c.choix); break;
     case "signaler":
       await confirmerBot(pool,c.saisie);
       break;

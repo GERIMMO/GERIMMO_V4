@@ -48,3 +48,12 @@ Pour l’essai de C-24, une cause différente signalée sur la mission acceptée
 La [fiche](FICHE.md) demande que le locataire puisse choisir son artisan, fixer le rendez-vous, joindre une preuve et clore seul. Le même texte réserve le contrat au propriétaire et à l’artisan. La question [Q142](../../../QUESTIONS.md) laisse ce parcours ouvert. L’activation dépend de la réponse sur le donneur d’ordre et les droits sur la preuve. Ne pas cocher 09/20.
 
 Un changement de prise en charge ne transfère aucun devis du bailleur. Même si la nouvelle décision vise le locataire, celui-ci ne peut ni ouvrir les offres du bailleur, ni connaître leurs montants, ni choisir à sa place. L’essai [Q29](../../../app/tests/domaines/07-incidents/suivi.test.ts) vérifie ce point avec deux devis et une mission acceptée. À la reprise, prévoir une commande distincte si elle est autorisée, la preuve privée du travail effectué, la reprise après interruption, les deux sens de changement d’imputation et les refus entre baux.
+
+## 07-07 · Constat des occupants sur le banc isolé
+
+La [fiche](FICHE.md) fixe sept jours. Cette simulation réserve les conditions d’usage réel à [Q143](../../../QUESTIONS.md). Elle ne constitue ni une réception juridique ni une autorisation de payer. Aucun effet sur les garanties.
+
+- À la première réception valide du fait de dépôt dans 07, rendre l’invitation disponible dans chaque espace du bail, sans partager les documents. Le serveur fixe une échéance commune à 168 heures de cet instant. Ni le rechargement, ni la connexion, ni un rejeu du fait ne repoussent le délai.
+- Seul un occupant invité encore habilité peut répondre. Chaque accord vaut pour son auteur. Le dernier accord déclenche une seule notification de fin vers 08. Aucun bouton du bailleur ou de l’artisan ne donne cet accord. Les décisions de facture et de clôture restent indépendantes.
+- Une réserve motivée suspend le traitement pour tous. Seuls son auteur et le bailleur lisent le motif. Après changement du groupe d’occupants, suspendre toute nouvelle réponse et la validation tacite. Une liste d’occupants incomplète à la livraison ne déclenche aucun délai.
+- À l’échéance incluse, si le groupe reste identique et qu’aucune réserve n’existe, les réponses manquantes passent à « tacite ». Un double traitement ou une reprise après interruption transmet une seule validation. L’essai affiche le résultat à l’actualisation. Pour la levée de réserves et les cas litigieux, attendre la réponse à Q143.

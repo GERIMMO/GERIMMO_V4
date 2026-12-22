@@ -33,3 +33,4 @@
 - 2026-12-22 • 07-05 garde la décision humaine de R-INC-08, fournit des repères sourcés et applique R-INC-09 aux contestations. L’essai C-24 distingue le signal de l’artisan et la révision motivée du bailleur. Aucune modification du devis, de la facture ou du solde locatif. Voir Q141.
 - 2026-12-22 • 07-06 reste ouverte en Q142. Q29 continue à protéger les offres du bailleur même après une révision visant l’occupant. Le parcours du locataire avec son propre artisan attend la clarification du donneur d’ordre.
 - 2026-12-22 • 00, 07 et 08 distinguent l’envoi du devis, le dépôt du compte rendu avec ou sans réexamen, puis la validation des travaux par 07. Seul ce dernier fait s’appelle `intervention.terminee`. Aucun paiement implicite.
+- 2026-12-22 • 07-07 simule les sept jours du kit à partir de la première mise à disposition dans 07. Une réserve ou un changement du groupe suspend le traitement. Q143 interdit d’en déduire une réception juridique ou un droit de payer.

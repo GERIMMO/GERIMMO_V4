@@ -78,3 +78,9 @@ Le [parcours de 00](../app/tests/socle/recette-intervention.ts) utilise les serv
 ### Désaccord de planning · 09-06
 
 Une ligne ouverte dans [le registre privé](../app/supabase/migrations/20261222081814_socle_arbitrages_planning.sql) porte l’alerte du dossier. [La décision](../app/src/socle/arbitrages-planning.ts) vérifie la détention du lot, les droits du locataire et la version de l’alerte. Les deux participants restent destinataires des rappels. Seul l’identifiant du créneau confirmé voyage avec celui de la mission. Le [retour à vide](../app/supabase/retours-arriere/20261222081814_socle_arbitrages_planning.retour.sql) refuse d’effacer les décisions.
+
+### Agendas partagés · 09-07
+
+[Le composant serveur](../app/src/socle/agenda-partage.tsx) transmet le rôle et l’organisation de l’espace à [la lecture SQL](../app/supabase/migrations/20261222082942_socle_agendas_interventions.sql). La session authentifiée fournit l’identité. Le lecteur ne reçoit que la référence de mission, les deux bornes et l’état du dernier rendez-vous dont la fin est encore à venir. Les droits de détention, d’occupation ou d’affectation sont relus à chaque chargement. Aucune table du socle n’est ouverte au navigateur. La fonction publique s’exécute sous les droits de l’appelant et ne donne aucun accès direct au schéma privé.
+
+La réservation, le report et l’annulation de 09 conservent leurs événements. Pour le carnet historique, la fonction de contrôle utilise le même verrou de transaction de l’artisan avant chaque inscription à l’état retenu. Elle refuse le chevauchement sans donner l’origine du conflit. Le carnet reste privé. [Le retour](../app/supabase/retours-arriere/20261222082942_socle_agendas_interventions.retour.sql) retire la lecture et le contrôle après arrêt des écritures et retrait de l’écran partagé. Il conserve toutes les dates.

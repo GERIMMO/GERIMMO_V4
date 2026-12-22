@@ -26,3 +26,4 @@
 - 2026-12-21 • 00 réserve les [deux essais guidés](RECETTE_PHASE_1.md) à la recette isolée. Le propriétaire valide les parcours sur téléphone avant la sortie de phase. Pour 02, 03 et 04, la relecture documentaire ne déclenche aucun nouveau développement.
 - 2026-12-22 • 09-05 applique la décision du 28/08 pour R1. La première plage commune libre de l’artisan et du locataire est réservée dans la transaction du second dépôt. Le report R2 conserve ses trois dates et ses délais.
 - 2026-12-22 • 09-06 réserve l’arbitrage au propriétaire habilité en cas de désaccord. Il confirme l’horaire convenu avec les deux participants. La réservation et la clôture de l’alerte sont indivisibles.
+- 2026-12-22 • 09-07 affiche le même rendez-vous dans les espaces du locataire, du propriétaire et de l’artisan. Un chantier privé et une intervention confirmée ne peuvent occuper le même horaire, même avec un motif de maintien. La décision du 28/08 et le carnet sous option restent inchangés.

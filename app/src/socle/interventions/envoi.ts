@@ -1,3 +1,4 @@
+import type { PhotoBot } from "@/domaines/07-incidents/bot";
 import type { Commande } from "./commandes";
 import type { Planning, Creneau } from "@/domaines/09-rendez-vous/reservation";
 import type { EtatReport } from "@/domaines/09-rendez-vous/report";
@@ -5,7 +6,7 @@ import type { FactureAffichee } from "@/domaines/08-artisans/decision-facture";
 import type { interventionAction } from "./actions";
 
 type Retours = {
-  photo: string; apres: string;
+  photo: PhotoBot; apres: string;
   chercher: { id: string; nom: string }[];
   dates: Planning; arbitrer: Creneau;
   report: EtatReport; reponseReport: EtatReport; annuler: { tardive: boolean };

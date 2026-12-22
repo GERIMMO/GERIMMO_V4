@@ -6,6 +6,7 @@ import { compteConnecte } from "../droits-bail";
 import { habitantActuel, verifierBailleurLot } from "../droits-intervention";
 import { artisanEligible, consultation } from "../consultations-artisans";
 import type { Dossier } from "../signalements";
+import { reprendreBot } from "./bot";
 import { dansTransaction } from "../transaction";
 
 export type Espace = { role: "locataire" | "bailleur"; organisationId: string } | { role: "artisan" };
@@ -40,7 +41,8 @@ export async function mesLogements(pool: Pool, espace: Exclude<Espace,{role:"art
       const dossiers = await db.query<{ id: string }>(
         `select id from socle.signalements where organization_id=$1 and lot_id=$2
            and ($3::uuid is null or bail_id=$3) order by cree_le desc,id`,[organisationId,lot,bail]);
-      logements.push({ nom, logement, cle: randomUUID(), dossiers: dossiers.rows.map(d => d.id) });
+      const reprise = role === "locataire" ? await reprendreBot(db,compte,logement) : null;
+      logements.push({ nom, logement, reprise, cle: reprise?.cle ?? randomUUID(), dossiers: dossiers.rows.map(d => d.id) });
     }
     return logements;
   });

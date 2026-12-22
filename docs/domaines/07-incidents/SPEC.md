@@ -19,3 +19,12 @@ Références métier dans [Incident](../../../wiki/concepts/Incident.md) et [Cyc
 Code dans `app/src/domaines/07-incidents`. Tables de référence selon [l’architecture](../../ARCHITECTURE.md) — incidents, incident_evenements, incident_consultations, incident_sollicitations, depots_photos_incident. Accès interdits aux tables voisines (agenda et factures notamment). Seuls les faits du [contrat](../../EVENEMENTS.md) traversent les domaines. Aucune identité ni pièce dans le journal.
 
 Les scénarios de ce document sont des critères de recette sur données fictives. Vérifier les droits côté serveur à chaque action, l’isolation RLS entre deux organisations, la répétition et la reprise avec ticket. Tester les écrans en français au téléphone et sur ordinateur. Préserver les parcours historiques. Voir [l’ordre de réalisation](BACKLOG.md).
+
+## 07-03 · Assistant photo intégré
+
+Dans le parcours 07 en gestion directe, « Signaler un problème » et « Mes demandes » ouvrent le même bot. Il demande une photo JPEG ou PNG, puis propose de préciser le problème et l’urgence. Une photo seule suffit conformément à I1. Le locataire peut changer la photo ou la retrouver dans ces deux écrans après une interruption. Seule la photo est conservée avant confirmation. Rien n’est transmis au bailleur à ce stade.
+
+- Revoir le même brouillon exige le même compte, la même organisation, le même lot et le même bail encore accessible. Seule la dernière photo est proposée. Une nouvelle photo remplace la précédente dans le dialogue.
+- La confirmation vérifie ces conditions sur le serveur et déclenche I1. Deux envois identiques, y compris après perte de la réponse, produisent un seul dossier et un seul `incident.signale`. Un dépôt terminé ne réapparaît jamais à la reprise.
+- La [fiche](FICHE.md) autorise le bot de l’application. Aucun service de messagerie externe n’est nécessaire. La description obligatoire de C-25 reste une référence historique. Le bot suit la décision plus récente de I1. Les deux entrées de **gestion** confirmées par [Q26](../../../QUESTIONS.md) conservent leurs usages distincts, Incidents et fiche du bien avec parties communes. Elles ne constituent pas une deuxième voie de dépôt par le locataire.
+- Le [banc isolé](../../PREUVES_PHASE_1.md#r4-sur-trois-comptes) active ce parcours. L’ancienne action locataire refuse alors un dépôt même depuis un ancien onglet. Hors de ce banc, les parcours historiques restent inchangés.

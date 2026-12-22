@@ -1,3 +1,4 @@
+import "./bot";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";

@@ -20,10 +20,15 @@ create or replace trigger respecter_planning_interventions
   before insert or update of artisan_id,statut,debut,fin on public.artisan_rendez_vous
   for each row when (new.statut='retenu') execute function socle.proteger_planning_externe();
 
+-- Le rejeu des événements ferme tous les appels du schéma socle. Le lecteur
+-- est isolé dans son propre schéma privé, sans usage accordé au navigateur.
+create schema if not exists agenda_prive;
+revoke all on schema agenda_prive from public,anon,authenticated,service_role;
+
 -- Lecture en direct, sans copie à synchroniser. La session identifie le lecteur.
 -- La seule date du dossier est sa dernière confirmation, même après annulation.
 -- Jamais de coordonnées, de motif, de plages proposées ou de chantier privé.
-create or replace function socle.agenda_interventions(p_espace text, p_org uuid)
+create or replace function agenda_prive.agenda_interventions(p_espace text, p_org uuid)
 returns table (intervention uuid, debut timestamptz, fin timestamptz, etat text)
 language sql stable security definer set search_path = '' as $$
   with lecteur as (
@@ -84,8 +89,8 @@ language sql stable security definer set search_path = '' as $$
    where c.fin>now()
    order by c.debut,c.intervention_id;
 $$;
-revoke all on function socle.agenda_interventions(text,uuid) from public,anon,authenticated,service_role;
-grant execute on function socle.agenda_interventions(text,uuid) to authenticated;
+revoke all on function agenda_prive.agenda_interventions(text,uuid) from public,anon,authenticated,service_role;
+grant execute on function agenda_prive.agenda_interventions(text,uuid) to authenticated;
 
 -- Le corps SQL lié à la création permet d’appeler la seule fonction autorisée
 -- sans donner au navigateur l’accès au schéma privé ni à ses tables.
@@ -93,7 +98,7 @@ create or replace function public.mes_dates_intervention(p_espace text, p_org uu
 returns table (intervention uuid, debut timestamptz, fin timestamptz, etat text)
 language sql stable security invoker set search_path = ''
 begin atomic
-  select * from socle.agenda_interventions(p_espace,p_org);
+  select * from agenda_prive.agenda_interventions(p_espace,p_org);
 end;
 revoke all on function public.mes_dates_intervention(text,uuid) from public,anon,authenticated,service_role;
 grant execute on function public.mes_dates_intervention(text,uuid) to authenticated;

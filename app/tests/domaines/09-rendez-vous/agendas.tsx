@@ -152,9 +152,11 @@ test.skipIf(!url)("agendas • fausse organisation, rôle usurpé, droits retir�
   expect(await lire(pool,t.b.locataire,"locataire",t.org)).toEqual([]);
   const { rows: [droits] } = await pool.query(
     `select has_schema_privilege('authenticated','socle','usage') as schema,
+      has_schema_privilege('authenticated','agenda_prive','usage') as prive,
+      has_function_privilege('anon','agenda_prive.agenda_interventions(text,uuid)','execute') as fonction_privee,
       has_function_privilege('anon','public.mes_dates_intervention(text,uuid)','execute') as anonyme,
       has_function_privilege('authenticated','socle.proteger_planning_externe()','execute') as ecriture`);
-  expect(droits).toEqual({ schema: false, anonyme: false, ecriture: false });
+  expect(droits).toEqual({ schema: false, prive: false, fonction_privee: false, anonyme: false, ecriture: false });
 }));
 
 test("agendas • les trois points d’entrée conservent une lecture séparée et signalent une erreur", () => {

@@ -29,7 +29,7 @@ import { chiffrer, dechiffrer, lireCle } from './fichiers.mjs';
 import { lancerPsql, exporterTachesPlanifiees, FICHIER_REJEU, FICHIER_TACHES, FICHIER_TACHES_CLAIR, genererRejeu } from './taches-planifiees.mjs';
 
 /** Données, droits et historique des migrations, nécessaires à une reprise sans réappliquer les migrations. */
-export const SCHEMAS = ['public', 'auth', 'storage', 'support_interne', 'consommations_interne', 'gerimmo_session_interne', 'ged_securite_interne', 'socle', 'supabase_migrations'];
+export const SCHEMAS = ['public', 'auth', 'storage', 'support_interne', 'consommations_interne', 'gerimmo_session_interne', 'ged_securite_interne', 'socle', 'agenda_prive', 'supabase_migrations'];
 const LIMITE = 4 * 1024 * 1024 * 1024;
 const empreinte = b => createHash('sha256').update(b).digest('hex');
 
@@ -82,12 +82,16 @@ export async function schemasSource(connexion, psql) {
     (to_regnamespace('ged_securite_interne') is not null)::int || ':' ||
     exists(select 1 from supabase_migrations.schema_migrations
       where split_part(version, '_', 1) = '20261218220000')::int || ':' ||
-    (to_regnamespace('socle') is not null)::int`, psql);
-  const etat = /^([01]):\1:([01]):\2:([01]):\3$/.exec(resultat);
-  if (!etat) throw new Error('Les schémas privés des sessions, des documents ou du socle divergent de l’historique des migrations. Sauvegarde interrompue.');
+    (to_regnamespace('socle') is not null)::int || ':' ||
+    exists(select 1 from supabase_migrations.schema_migrations
+      where split_part(version, '_', 1) = '20261222082942')::int || ':' ||
+    (to_regnamespace('agenda_prive') is not null)::int`, psql);
+  const etat = /^([01]):\1:([01]):\2:([01]):\3:([01]):\4$/.exec(resultat);
+  if (!etat) throw new Error('Les schémas privés des sessions, des documents, du socle ou des agendas divergent de l’historique des migrations. Sauvegarde interrompue.');
   return SCHEMAS.filter(s => (s !== 'gerimmo_session_interne' || etat[1] === '1')
     && (s !== 'ged_securite_interne' || etat[2] === '1')
-    && (s !== 'socle' || etat[3] === '1'));
+    && (s !== 'socle' || etat[3] === '1')
+    && (s !== 'agenda_prive' || etat[4] === '1'));
 }
 
 export async function exporter(dossier, cle, connexion, options = {}) {

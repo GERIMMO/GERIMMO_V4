@@ -20,3 +20,9 @@ Référence métier dans [Planification d’intervention](../../../wiki/processu
 Code dans `app/src/domaines/09-rendez-vous`. Tables de référence selon [l’architecture](../../ARCHITECTURE.md) — intervention_creneaux, intervention_demandes_rdv, intervention_rappels, artisan_rendez_vous, artisan_absences, artisan_semaine_type. Accès interdits aux tables voisines (devis et interventions notamment). Seuls les faits du [contrat](../../EVENEMENTS.md) traversent les domaines. Aucune identité ni pièce dans le journal.
 
 Les scénarios de ce document sont des critères de recette sur données fictives. Vérifier les droits côté serveur à chaque action, l’isolation RLS entre deux organisations, la répétition et la reprise avec ticket. Tester les écrans en français au téléphone et sur ordinateur. Préserver les parcours historiques. Voir [l’ordre de réalisation](BACKLOG.md).
+
+## Agendas partagés · 09-07
+
+Dans **Mes demandes** du locataire et dans les deux agendas du bailleur et de l’artisan, chaque rechargement montre le même horaire à venir en heure de Paris. Une demande de report en attente laisse le créneau initial en place. L’accord le remplace par la date retenue. L’annulation la barre et libère immédiatement la place. Seuls les comptes qui ont encore accès au dossier peuvent le consulter.
+
+Les chantiers privés restent dans le carnet de l’artisan. Un chevauchement est refusé dans les deux sens, y compris si les deux demandes arrivent simultanément. Deux créneaux contigus sont permis. Les autres personnes n’apprennent ni le nom ni l’adresse du client privé.

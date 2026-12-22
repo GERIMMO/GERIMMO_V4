@@ -22,6 +22,16 @@ C’est une démonstration sur des dossiers fictifs. Vous changez de rôle au co
 
 Recommencez **Incident et facture**. À l’étape 3, remplacez les horaires du locataire par **14 h à 15 h**. Le bailleur doit voir « Rendez-vous à arbitrer ». Pour simuler un accord, renseignez une date future de **15 h à 16 h**, cochez la confirmation des deux personnes et choisissez **Enregistrer l’accord**. Vérifiez la disparition de l’alerte et la confirmation de 15 h à 16 h.
 
+## 3. Vérifier les agendas avec trois comptes de test
+
+Utilisez une intervention d’essai sur la base de recette équipée des migrations. Ouvrez **Mes demandes** côté locataire et **Mon agenda** côté propriétaire et artisan. Dans **Rendez-vous partagés**, comparez la référence et l’heure de Paris après chaque rechargement.
+
+1. Vérifiez le premier horaire. Demandez un report. Le créneau initial doit tenir jusqu’à l’accord.
+2. Après l’accord, vérifiez que seule la nouvelle date apparaît. Annulez puis vérifiez que cette date est barrée pour tous.
+3. Dans le carnet privé activé sur le compte artisan, essayez de réserver une heure occupée puis une heure libérée. Seule la deuxième doit être disponible. Les deux autres comptes ne doivent jamais voir le nom ni l’adresse du client privé.
+
+L’essai guidé en mémoire ne crée pas de rendez-vous dans ces trois comptes.
+
 ## Avant de publier
 
 Vérifiez aussi votre navigation habituelle sur l’aperçu avec des comptes de test. Si une étape échoue, relevez le bouton, ce que vous voyez et le téléphone utilisé. Gardez la publication en attente.

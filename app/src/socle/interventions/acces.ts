@@ -1,0 +1,92 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import type { Pool } from "pg";
+import type { Travaux } from "@/domaines/08-artisans/choix";
+import { compteConnecte } from "../droits-bail";
+import { habitantActuel, verifierBailleurLot } from "../droits-intervention";
+import { artisanEligible, consultation } from "../consultations-artisans";
+import type { Dossier } from "../signalements";
+import { dansTransaction } from "../transaction";
+
+export type Espace = { role: "locataire" | "bailleur"; organisationId: string } | { role: "artisan" };
+
+// Les seules références proposées viennent du compte connecté. Le choix d’un
+// espace ne vaut jamais autorisation, y compris si on appelle le serveur à la main.
+export async function mesLogements(pool: Pool, espace: Exclude<Espace,{role:"artisan"}>) {
+  const { organisationId, role } = espace;
+  const compte = await compteConnecte();
+  if (role !== "bailleur" && role !== "locataire") throw new Error("Accès refusé.");
+  return dansTransaction(pool, async db => {
+    const { rows } = await db.query<{ lot: string; nom: string; bail: string | null }>(
+      `select distinct l.id lot,l.nom,case when $3='locataire' then b.id end bail
+         from public.persons p
+         join public.lots l on l.organization_id=p.organization_id
+         join public.biens i on i.organization_id=l.organization_id and i.id=l.bien_id
+         left join public.baux b on b.organization_id=l.organization_id and b.lot_id=l.id
+        where p.account_id=$1 and p.organization_id=$2 and p.archived_at is null and i.archived_at is null
+          and (($3='bailleur' and exists (
+            select 1 from public.detentions d where d.organization_id=l.organization_id and d.person_id=p.id
+             and d.lot_id=l.id and d.date_debut<=public.aujourdhui_paris()
+             and (d.date_fin is null or d.date_fin>=public.aujourdhui_paris())))
+            or ($3='locataire' and b.etat in ('actif','preavis') and (b.locataire_principal=p.id or exists (
+              select 1 from public.bail_personnes bp where bp.organization_id=p.organization_id and bp.bail_id=b.id
+               and bp.person_id=p.id and bp.role='colocataire' and bp.date_depart is null))))
+        order by l.nom,l.id`, [compte,organisationId,role]);
+    const logements = [];
+    for (const { lot,nom,bail } of rows) {
+      const logement = { organisationId, lotId: lot, bailId: bail };
+      if (role === "bailleur") await verifierBailleurLot(db,compte,logement);
+      else if (!await habitantActuel(db,compte,logement)) continue;
+      const dossiers = await db.query<{ id: string }>(
+        `select id from socle.signalements where organization_id=$1 and lot_id=$2
+           and ($3::uuid is null or bail_id=$3) order by cree_le desc,id`,[organisationId,lot,bail]);
+      logements.push({ nom, logement, cle: randomUUID(), dossiers: dossiers.rows.map(d => d.id) });
+    }
+    return logements;
+  });
+}
+
+// Le propriétaire ne voit que les entreprises qui peuvent effectivement intervenir.
+export async function chercherArtisans(pool: Pool, dossier: Dossier, travaux: Travaux) {
+  const compte = await compteConnecte();
+  return dansTransaction(pool, async db => {
+    const c = await consultation(db,dossier,compte);
+    if (c.metier && (c.metier !== travaux.metier || c.nature !== travaux.nature)) throw new Error("Travaux incompatibles.");
+    const { rows } = await db.query<{ id: string; nom: string }>(
+      `select a.id,a.raison_sociale nom from public.artisans a
+         join public.accounts u on u.id=a.account_id and u.efface_le is null
+         join public.lots l on l.organization_id=$1 and l.id=$2
+         join public.biens b on b.organization_id=l.organization_id and b.id=l.bien_id
+        where a.account_id<>$3 and b.postal_code is not null
+          and public.artisan_affectable(a.id,$1,$4,$5,b.postal_code)
+          and not exists (select 1 from socle.devis_artisans d
+           where d.organization_id=$1 and d.incident_id=$6 and d.artisan_id=a.id)
+        order by a.raison_sociale,a.id`,
+      [dossier.organisationId,c.lotId,compte,travaux.metier,travaux.nature,dossier.incidentId]);
+    return rows;
+  });
+}
+
+// L’artisan n’a pas à connaître le bail, le téléphone ni la photo d’origine.
+export async function mesDemandes(pool: Pool) {
+  const compte = await compteConnecte();
+  return dansTransaction(pool, async db => {
+    const { rows } = await db.query<Travaux & { organisation: string; dossier: string; demande: string;
+      artisan: string; devis: boolean; jour: string; mission: string | null }>(
+      `select d.organization_id organisation,d.incident_id dossier,d.demande_id demande,d.artisan_id artisan,
+              d.devis_id is not null devis,c.metier,c.nature,public.aujourdhui_paris()::text jour,m.id mission
+         from socle.devis_artisans d join public.artisans a on a.id=d.artisan_id
+         join socle.consultations_artisans c using(organization_id,incident_id)
+         left join socle.missions_artisans m on m.organization_id=d.organization_id and m.devis_id=d.devis_id
+        where a.account_id=$1 and (d.depose_par is null or d.depose_par=$1)
+        order by d.demande_le desc,d.demande_id`,[compte]);
+    const demandes = [];
+    for (const ligne of rows) {
+      const dossier = { organisationId: ligne.organisation, incidentId: ligne.dossier };
+      if ((await artisanEligible(db,dossier,ligne.artisan))?.compte !== compte) continue;
+      demandes.push({ dossier, demande: ligne.demande, devis: ligne.devis, jour: ligne.jour,
+        metier: ligne.metier, nature: ligne.nature, mission: ligne.mission });
+    }
+    return demandes;
+  });
+}

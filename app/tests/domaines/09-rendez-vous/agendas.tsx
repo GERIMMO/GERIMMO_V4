@@ -10,7 +10,7 @@ import * as supabase from "@/lib/supabase/server";
 import type { Creneau } from "@/domaines/09-rendez-vous/reservation";
 import { lireProposition } from "@/domaines/09-rendez-vous/reservation";
 import { DatesPartagees } from "@/domaines/09-rendez-vous/dates-partagees";
-import { AgendaPartage } from "@/socle/agenda-partage";
+import { chargerAgendaPartage } from "@/socle/agenda-partage";
 import { annulerDate, demanderReport, repondreReport, voirReport } from "@/socle/reports";
 
 // Les lectures et l’écriture du carnet externe passent par le rôle réel du navigateur.
@@ -107,7 +107,7 @@ test.skipIf(!url)("agendas • les trois lecteurs retrouvent la dernière date d
       } };
       const espion = vi.spyOn(supabase,"createClient").mockResolvedValue(client as unknown as Awaited<ReturnType<typeof supabase.createClient>>);
       try {
-        const html = renderToStaticMarkup(await AgendaPartage(lecteur.role === "artisan"
+        const html = renderToStaticMarkup(await chargerAgendaPartage(lecteur.role === "artisan"
           ? { role: lecteur.role } : { role: lecteur.role, orgId: lecteur.orgId }));
         expect(espion).toHaveBeenCalledOnce();
         expect(html).not.toMatch(/témoin|secrète|Maintien|Privé|motif/);
@@ -161,9 +161,9 @@ test.skipIf(!url)("agendas • fausse organisation, rôle usurpé, droits retir�
 
 test("agendas • les trois points d’entrée conservent une lecture séparée et signalent une erreur", () => {
   const page = (chemin: string) => readFileSync("src/app/" + chemin + "/page.tsx","utf8");
-  expect(page("agence/[orgId]/agenda")).toContain('<AgendaPartage role="proprietaire_direct" orgId={orgId}');
-  expect(page("locataire/[orgId]/demandes")).toContain('<AgendaPartage role="locataire" orgId={orgId}');
-  expect(page("artisan/agenda")).toContain('<AgendaPartage role="artisan"');
+  expect(page("agence/[orgId]/agenda")).toContain('await chargerAgendaPartage({ role: "proprietaire_direct", orgId })');
+  expect(page("locataire/[orgId]/demandes")).toContain('await chargerAgendaPartage({ role: "locataire", orgId })');
+  expect(page("artisan/agenda")).toContain('await chargerAgendaPartage({ role: "artisan" })');
   expect(renderToStaticMarkup(<DatesPartagees dates={null} />)).toContain("Impossible de lire");
   expect(renderToStaticMarkup(<DatesPartagees dates={[]} />)).toBe("");
 });

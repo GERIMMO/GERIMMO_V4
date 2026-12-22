@@ -1,4 +1,4 @@
-import { AgendaPartage } from "@/socle/agenda-partage";
+import { chargerAgendaPartage } from "@/socle/agenda-partage";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { badgeDemandeRdv } from "@/lib/rendez-vous-locataire";
 import { ChantiersDansAgenda } from "../clients/resumes";
@@ -133,7 +133,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
     <div className="space-y-6">
       <EnteteSousPage rubrique="agenda" titre="Mon agenda" mention={jourLong(maintenant.toISOString())} />
 
-      <AgendaPartage role="artisan" />
+      {await chargerAgendaPartage({ role: "artisan" })}
 
       {agenda.erreur && (
         <Erreur>

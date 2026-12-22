@@ -1,3 +1,5 @@
+// La suite intégrale énumère cette entrée pour la recette mobile sur base isolée.
+import "./parcours-espaces";
 import { chromium } from "@playwright/test";
 import { expect, test } from "vitest";
 import { exemplesRecette, recetteDisponible } from "@/socle/recette-exemples";

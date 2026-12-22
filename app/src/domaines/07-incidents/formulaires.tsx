@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { Input } from "@/components/ui/input";
+import { ConseilImputation } from "./prise-en-charge";
 import type { ApercuIncident, Qualification, Signalement } from "./signalement";
 
 type Props = {
@@ -125,6 +126,7 @@ export function QualifierIncident({ fiche, qualifierAction }: {
         <img alt="Photo privée du signalement" src={fiche.photoPrivee} width={320} className="h-auto max-w-full rounded-lg" />
       </picture>}
     </section>
+    <ConseilImputation />
     <label>Imputation
       <select name="imputation" disabled={etat === "attente"} required className="block min-h-11 w-full rounded-md border p-2" defaultValue="">
         <option value="" disabled>Choisir</option>

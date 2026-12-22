@@ -3,10 +3,12 @@ import { readFileSync } from "node:fs";
 import type { Pool } from "pg";
 import { chromium } from "@playwright/test";
 import { expect, test } from "vitest";
-import { avecBase, logement, session, url } from "../../socle/banc-intervention";
+import { avecBase, logement, nouveauCompte, session, url } from "../../socle/banc-intervention";
 import { ecranDomaine } from "../../socle/navigateur";
 import { suivreIncident, verifierSuite, type Etape, type FaitSuivi } from "@/domaines/07-incidents/suivi";
 import { declarerIncident, qualifierIncident } from "@/socle/signalements";
+import { dansTransaction } from "@/socle/transaction";
+import { contesterDecision, noterCauseDifferente, reviserDecision, voirImputation } from "@/socle/imputations";
 import { consulterSuivi, livrerSuivi } from "@/socle/suivi-incidents";
 
 const etape = (nature: FaitSuivi, reference = "1", intervention = "1"): Etape => ({ nature, reference, intervention });
@@ -206,3 +208,94 @@ test.skipIf(!url)("aucune association par simple identifiant entre deux organisa
     expect(droits.rows[0].acces).toBe(false);
   }
 }));
+
+test.skipIf(!url)("imputation • cause différente, deux décisions motivées et contestations sans dette ni événement parasite", () =>
+  avecBase(async pool => {
+    const b = await situation(pool);
+    const id = randomUUID();
+    await b.choix(id);
+    expect(await b.livrer("artisan.choisi")).toBe("succes");
+    const diagnostic = (mission = id) => dansTransaction(pool,db => noterCauseDifferente(db,b.dossier,mission));
+    await expect(diagnostic()).rejects.toThrow("Accord");
+    await b.reponse(id,true);
+    expect(await b.livrer("intervention.acceptee")).toBe("succes");
+    await expect(diagnostic(randomUUID())).rejects.toThrow("Accord");
+    const revision = { imputation: "locataire", justification: "Nouveau motif fictif" } as const;
+    const relire = () => voirImputation(pool,b.dossier,"bailleur");
+    const reexaminer = () => reviserDecision(pool,b.dossier,revision);
+    const etat = async () => (await pool.query(
+      `select (select count(*) from public.appels_loyer where organization_id=$1) appels,
+        (select count(*) from public.ecritures where organization_id=$1) ecritures,
+        (select count(*) from socle.evenements where organization_id=$1) faits,
+        (select imputation from socle.signalements where organization_id=$1 and id=$2) origine`,
+      [b.org,b.incident])).rows[0];
+    const avant = await etat();
+    await expect(reexaminer()).rejects.toThrow("indisponible");
+    expect(await relire()).toMatchObject({ initiale: { imputation: "bailleur" }, revision: null, revisable: false });
+    session.compte = b.locataire;
+    const contester = (motif = "Cause à vérifier") => contesterDecision(pool,b.dossier,"initiale",motif);
+    await expect(contester(" ")).rejects.toThrow("motif");
+    await expect(contesterDecision(pool,b.dossier,"revision","Anticipée")).rejects.toThrow("Actualisez");
+    await Promise.all([contester(),contester()]);
+    await expect(contester("Autre texte")).rejects.toThrow("Actualisez");
+    // En attendant l’événement 10/20, simuler uniquement la livraison privée 07.
+    await Promise.all([diagnostic(),diagnostic()]);
+    await expect(reexaminer()).rejects.toThrow("refusé");
+    session.compte = b.bailleur;
+    expect(await relire()).toMatchObject({ initiale: { contestations: ["Cause à vérifier"] },
+      revision: null, causeDifferente: true, revisable: true });
+    await expect(reviserDecision(pool,b.dossier,{ ...revision, justification: "" })).rejects.toThrow("justifiez");
+    await Promise.all([reexaminer(),reexaminer()]);
+    await expect(reviserDecision(pool,b.dossier,{ ...revision, imputation: "tiers" })).rejects.toThrow("indisponible");
+    session.compte = b.locataire;
+    expect(await voirImputation(pool,b.dossier,"locataire")).toMatchObject({
+      initiale: { justification: "Réparation fictive" }, revision, contestable: "revision", revisable: false,
+    });
+    await contesterDecision(pool,b.dossier,"revision","Désaccord sur la révision");
+    expect(await etat()).toEqual(avant);
+    expect((await pool.query("select etape from socle.reexamens_imputation where organization_id=$1",[b.org])).rows).toHaveLength(4);
+    await expect(pool.query(readFileSync("supabase/retours-arriere/20261222123146_socle_reexamen_imputation.retour.sql","utf8")))
+      .rejects.toThrow("Retour refusé");
+  }));
+
+test.skipIf(!url)("imputation • accès refusé aux autres dossiers et aux rôles techniques bruts", () =>
+  avecBase(async pool => {
+    const b = await situation(pool);
+    const autre = await logement(pool);
+    session.compte = autre.locataire;
+    await expect(voirImputation(pool,b.dossier,"locataire")).rejects.toThrow("refusé");
+    await expect(contesterDecision(pool,b.dossier,"initiale","Essai")).rejects.toThrow("refusé");
+    session.compte = autre.bailleur;
+    await expect(reviserDecision(pool,b.dossier,{ imputation: "tiers", justification: "Essai" })).rejects.toThrow("refusé");
+    const resultat = await pool.query(
+      `select relrowsecurity and not has_table_privilege('authenticated',oid,'select, insert, update, delete')
+         and not has_table_privilege('anon',oid,'select, insert, update, delete')
+         and not has_table_privilege('service_role',oid,'select, insert, update, delete') protegee
+       from pg_class where oid='socle.reexamens_imputation'::regclass`);
+    expect(resultat.rows).toEqual([{ protegee: true }]);
+  }));
+
+test.skipIf(!url)("imputation • chacun des colocataires lit sa contestation, seul le bailleur reçoit les deux", () =>
+  avecBase(async pool => {
+    const b = await situation(pool);
+    const autre = await nouveauCompte(pool,b.org,"locataire");
+    const personne = randomUUID();
+    await pool.query("insert into public.persons(id,organization_id,account_id,nom,prenom) values ($1,$2,$3,'Test','Colocataire')",
+      [personne,b.org,autre]);
+    await pool.query("insert into public.bail_personnes(organization_id,bail_id,person_id,role) values ($1,$2,$3,'colocataire')",
+      [b.org,b.bailId,personne]);
+    const consulter = () => voirImputation(pool,b.dossier,"locataire");
+    session.compte = b.locataire;
+    await contesterDecision(pool,b.dossier,"initiale","Motif A");
+    session.compte = autre;
+    expect(await consulter()).toMatchObject({ initiale: { contestations: [] }, contestable: "initiale" });
+    await contesterDecision(pool,b.dossier,"initiale","Motif B");
+    expect(await consulter()).toMatchObject({ initiale: { contestations: ["Motif B"] }, contestable: null });
+    await pool.query("update public.bail_personnes set date_depart=public.aujourdhui_paris() where person_id=$1",[personne]);
+    await expect(consulter()).rejects.toThrow("refusé");
+    session.compte = b.locataire;
+    expect(await consulter()).toMatchObject({ initiale: { contestations: ["Motif A"] }, contestable: null });
+    session.compte = b.bailleur;
+    const vue = await voirImputation(pool,b.dossier,"bailleur");
+    expect(vue?.initiale.contestations.sort()).toEqual(["Motif A","Motif B"]);
+  }));

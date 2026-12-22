@@ -24,7 +24,11 @@ export async function verifierBailleurLot(db: PoolClient, compte: string, c: Omi
 }
 
 export async function verifierHabitant(db: PoolClient, compte: string, c: Logement) {
-  if (!c.bailId) throw new Error("Accès refusé.");
+  if (!await habitantActuel(db,compte,c)) throw new Error("Accès refusé.");
+}
+
+export async function habitantActuel(db: PoolClient, compte: string, c: Logement) {
+  if (!c.bailId) return false;
   const acces = await db.query(
     `select 1 from public.accounts a
        join public.memberships m on m.account_id=a.id
@@ -42,7 +46,7 @@ export async function verifierHabitant(db: PoolClient, compte: string, c: Logeme
           select 1 from public.bail_personnes bp where bp.organization_id=o.id and bp.bail_id=b.id
             and bp.person_id=p.id and bp.role='colocataire' and bp.date_depart is null for share))
       for share of a,m,o,p,b,l,i`, [compte, c.organisationId, c.lotId, c.bailId]);
-  if (!acces.rowCount) throw new Error("Accès refusé.");
+  return !!acces.rowCount;
 }
 
 // Une ambiguïté ne doit jamais partager le dossier avec un occupant au hasard.

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { NOTE_FUSEAU, formaterDateHeureParis } from "@/lib/heure-paris";
-import { TroisDates, libelle, lireDates } from "./agenda";
+import { ChampsHoraires, libelle, lireDates } from "./agenda";
 import { lireDemande, type DemandeReport, type DecisionReport, type EtatReport, type VueReport } from "./report";
 
 const resultat: Record<EtatReport, string> = {
@@ -83,7 +83,7 @@ export function ModifierRendezVous({ vue, artisan, demanderAction, repondreActio
         </label>)}
       {choix === "reporter" && <>
         <p>Proposez trois autres disponibilités. Le rendez-vous initial est maintenu jusqu’à l’accord de l’artisan.</p>
-        <TroisDates exactement />
+        <ChampsHoraires report />
       </>}
       {(choix === "reporter" || choix === "annuler") && <label className="grid gap-2">Motif
         <textarea className="min-h-24 rounded-md border p-2" name="motif" maxLength={1000} required />

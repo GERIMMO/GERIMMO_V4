@@ -2,7 +2,7 @@ import { FUSEAU_PARIS } from "@/lib/heure-paris";
 
 export type Plage = { debut: string; fin: string };
 export type Creneau = Plage & { id: string };
-export type Planning = { confirme: Creneau | null; choix: Creneau[] };
+export type Planning = { confirme: Creneau | null; depose: boolean; desaccord: boolean };
 export type Proposition = { cle: string; dates: Plage[] };
 
 const format = new Intl.DateTimeFormat("sv-SE", {
@@ -22,7 +22,9 @@ export function instantParis(heure: string) {
 
 export function lireProposition(p: Proposition): Proposition {
   if (typeof p.cle !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.cle)
-    || !Array.isArray(p.dates) || p.dates.length < 3) throw new Error("Proposez au moins trois créneaux.");
+    || !Array.isArray(p.dates) || p.dates.length < 1 || p.dates.length > 64) {
+    throw new Error("Indiquez de une à 64 disponibilités.");
+  }
   const dates = p.dates.map(({ debut, fin }) => {
     const plage = { debut: instantParis(debut), fin: instantParis(fin) };
     if (plage.debut >= plage.fin || debut.slice(0,10) !== fin.slice(0,10)) throw new Error("Plage incorrecte.");
@@ -30,4 +32,19 @@ export function lireProposition(p: Proposition): Proposition {
   }).sort((a,b) => a.debut.localeCompare(b.debut));
   if (dates.some((d,i) => i > 0 && dates[i-1].fin > d.debut)) throw new Error("Créneaux en double ou superposés.");
   return { cle: p.cle, dates };
+}
+
+// Les deux listes sont normalisées par lireProposition. On garde l’intersection
+// réelle des heures, sans exposer les autres disponibilités à l’autre personne.
+export function plagesCommunes(a: Plage[], b: Plage[]) {
+  const communes: Plage[] = [];
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    const debut = a[i].debut > b[j].debut ? a[i].debut : b[j].debut;
+    const fin = a[i].fin < b[j].fin ? a[i].fin : b[j].fin;
+    if (debut < fin) communes.push({ debut, fin });
+    if (a[i].fin <= b[j].fin) i++;
+    else j++;
+  }
+  return communes;
 }

@@ -7,6 +7,7 @@ import { Comparaison } from "@/domaines/08-artisans/comparaison";
 import { verifierChoix } from "@/domaines/08-artisans/choix";
 import { ExamenFacture } from "@/domaines/08-artisans/decision-facture";
 import { deciderFacture } from "@/domaines/08-artisans/facture";
+import { lireProposition, plagesCommunes } from "@/domaines/09-rendez-vous/reservation";
 import { Agenda, libelle } from "@/domaines/09-rendez-vous/agenda";
 import { suivreIncident, verifierSuite, type Etape } from "@/domaines/07-incidents/suivi";
 import { FilIncident } from "@/domaines/07-incidents/fil";
@@ -83,13 +84,14 @@ function Intervention({ exemples }: Props) {
       }} />
     </>}
     {etape === "date" && <>
-      <p>{offre.entreprise} a accepté la mission. Choisissez parmi ses trois disponibilités.</p>
-      <Agenda planning={{ confirme: null, choix: exemples.dates }} confirmerAction={async id => {
-        const horaire = exemples.dates.find(c => c.id === id);
-        if (!horaire) throw new Error("Créneau absent.");
+      <p>{offre.entreprise} a accepté la mission. L’artisan est disponible de 10 h à 12 h. Déposez les horaires du locataire pour trouver le créneau commun.</p>
+      <Agenda planning={{ confirme: null, depose: false, desaccord: false }} exemple={exemples.disponibilite} deposerAction={async p => {
+        const [commun] = plagesCommunes(exemples.dates,lireProposition(p).dates);
+        if (!commun) return { confirme: null, depose: true, desaccord: true };
+        const horaire = { ...commun, id: "date-0" };
         reserver(horaire);
         aller("travaux");
-        return horaire;
+        return { confirme: horaire, depose: false, desaccord: false };
       }} />
     </>}
     {etape === "travaux" && <>

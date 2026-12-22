@@ -62,8 +62,8 @@ test("l’aperçu isolé fait essayer le paiement, le refus de facture et la rep
     await page.getByRole("checkbox").check();
     await cliquer(/Confirmer le choix/);
     await page.getByText(/Atelier Bravo a accepté/).waitFor();
-    await page.getByRole("radio").first().check();
-    await cliquer(/Confirmer le rendez-vous/);
+    await cliquer(/Enregistrer mes disponibilités/);
+    await page.getByText(/10:00.*11:00/).waitFor();
     await page.getByText(/facture de 120/).waitFor();
     await cliquer(/Simuler la fin/);
     await page.getByLabel("Refuser la facture").check();

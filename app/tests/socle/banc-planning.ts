@@ -6,7 +6,7 @@ import { missionTest } from "./banc-missions";
 import { deposerDevis } from "@/socle/choix-artisan";
 import { repondreMission } from "@/socle/missions";
 import { livrerPlanning } from "@/socle/planning-missions";
-import { proposerDates, confirmerDate, consulterPlanning } from "@/socle/reservations";
+import { deposerDisponibilites, consulterPlanning } from "@/socle/reservations";
 import type { Mission } from "@/socle/confirmation-intervention";
 import type { Proposition } from "@/domaines/09-rendez-vous/reservation";
 
@@ -22,10 +22,10 @@ export async function ouvrirAgenda(pool: Pool, mission: Mission) {
   for (const fait of ["incident.signale","incident.rattache","artisan.choisi","intervention.acceptee"] as const) {
     if (await livrerPlanning(pool, org, fait) !== "succes") throw new Error("Échec du planning pour " + fait);
   }
-  const proposer = (p: Proposition = plages()) => proposerDates(pool, mission, p);
-  const confirmer = (id: string) => confirmerDate(pool, mission, id);
+  const proposer = (p: Proposition = plages()) => deposerDisponibilites(pool, mission, "artisan", p);
+  const deposer = (p: Proposition = plages()) => deposerDisponibilites(pool, mission, "locataire", p);
   const consulter = (artisan = false) => consulterPlanning(pool, mission, artisan ? "artisan" : "locataire");
-  return { mission, org, proposer, confirmer, consulter };
+  return { mission, org, proposer, deposer, consulter };
 }
 
 export async function planningTest(pool: Pool) {

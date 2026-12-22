@@ -32,9 +32,9 @@ test("confirmation tardive, aucun rattrapage de J−7 et veille conservée", () 
 
 async function situation(pool: Pool) {
   const t = await planningTest(pool);
-  const [ancien] = await t.proposer();
+  await t.proposer();
   session.compte = t.b.locataire;
-  await t.confirmer(ancien.id);
+  const ancien = (await t.deposer()).confirme!;
   let maintenant = new Date();
   const avancer = (jours: number, debut = ancien.debut) => {
     maintenant = new Date(Date.parse(debut) - jours * 86400000);
@@ -91,6 +91,22 @@ test.skipIf(!url)("rappels SQL, préparation et reprise après réponse perdue, 
   const faits = await pool.query("select etat from socle.rappels_planning where organization_id=$1", [t.org]);
   expect(faits.rows.map(l => l.etat)).toEqual(Array(4).fill("simule"));
   await expect(pool.query(readFileSync("supabase/retours-arriere/20261221170924_socle_rappels_planning.retour.sql", "utf8"))).rejects.toThrow("Retour refusé");
+}));
+
+test.skipIf(!url)("locataire en premier, un rappel par personne et aucun échange de compte", () => avecBase(async pool => {
+  const t = await planningTest(pool);
+  session.compte = t.b.locataire;
+  await t.deposer();
+  session.compte = t.a.compte;
+  const rdv = (await t.proposer()).confirme!;
+  await preparerRappels(pool,t.mission,() => new Date(Date.parse(rdv.debut) - 7 * 86400000));
+  const { rows } = await pool.query(
+    `select destinataire, compte_id from socle.rappels_planning
+      where organization_id=$1 and creneau_id=$2 order by destinataire`, [t.org,rdv.id]);
+  expect(rows).toEqual([
+    { destinataire: "artisan", compte_id: t.a.compte },
+    { destinataire: "locataire", compte_id: t.b.locataire },
+  ]);
 }));
 
 test.skipIf(!url)("R3, interrupteur fermé et retrait d’autorisation après préparation", () => avecBase(async pool => {

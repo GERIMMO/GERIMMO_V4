@@ -1,3 +1,7 @@
+import * as banc from "./socle/banc-intervention";
+import {
+  verifierSchemaSeuil, verifierIsolationSeuil, verifierMontantSeuil, verifierRevisionSeuil,
+} from "./socle/seuil-delegation";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
@@ -233,3 +237,12 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
     await pool.end();
   }
 });
+
+// Les deux CI exigent ce fichier sur PostgreSQL. Vérifier ce qui peut
+// ou non déclencher artisan.choisi, sans changer le contenu de l’événement.
+test.skipIf(!url)("seuil SQL, droits, retour et double application", () => banc.avecBase(verifierSchemaSeuil));
+test.skipIf(!url)("seuil SQL, propriétaire, isolation et reprise", () => banc.avecBase(verifierIsolationSeuil));
+test.skipIf(!url).each([9999, 10000, 10001])("seuil SQL, choix humain à %i centimes",
+  centimes => banc.avecBase(pool => verifierMontantSeuil(pool, centimes)));
+test.skipIf(!url)("seuil SQL, concurrence, ancienne version et nouvelle demande après refus", () =>
+  banc.avecBase(verifierRevisionSeuil));

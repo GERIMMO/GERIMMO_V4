@@ -1,3 +1,4 @@
+import { chargerInterventions } from "@/socle/interventions/espace";
 import { chargerAgendaPartage } from "@/socle/agenda-partage";
 import { RendezVousLocataireConfirme } from "@/components/rendez-vous-locataire-confirme";
 import { EchangesIntervention } from "@/components/echanges-intervention";
@@ -175,6 +176,7 @@ export default async function PageDemandesLocataire(
       </div>
 
       {!logementQuitte && await chargerAgendaPartage({ role: "locataire", orgId })}
+      {!logementQuitte && await chargerInterventions({ role: "locataire", organisationId: orgId })}
 
       {/* Audit du 01/12/2026 : le logement quitté a sa propre branche, avant la liste — ce qui reste (l'historique), ce
           qui n'est plus possible (une nouvelle demande pour ce logement), et à qui s'adresser. */}

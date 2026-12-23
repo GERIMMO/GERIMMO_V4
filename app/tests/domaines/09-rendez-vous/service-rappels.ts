@@ -111,7 +111,7 @@ test.skipIf(!url)("service R3 • J−7 et veille, fermeture Q6, réponse perdue
     expect((await db.query(
       "select etat,ticket from socle.traces_rappels where organization_id in ($1,$2) and etat='envoye'",[a.org,b.org]
     )).rows).toEqual(Array(4).fill({ etat: "envoye", ticket: null }));
-    await expect(db.query(readFileSync("supabase/retours-arriere/20261222084135_socle_rappels_service.retour.sql","utf8"))).rejects.toThrow("Retour refusé");
+    await expect(db.query(readFileSync("supabase/retours-arriere/20261223000604_socle_rappels_service.retour.sql","utf8"))).rejects.toThrow("Retour refusé");
   });
 }));
 

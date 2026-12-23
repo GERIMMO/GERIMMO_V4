@@ -182,6 +182,8 @@ jobs:
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221164346_socle_reservations.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221165643_socle_reports.sql
           psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221170924_socle_rappels_planning.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222135405_socle_echanges_travaux.sql
+          psql "$SOCLE_TEST_DB" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222135428_socle_receptions_travaux.sql
           npm test -- socle-evenements.test tests/domaines/01-location/encaissement.test.ts tests/domaines/01-location/archivage.test.ts tests/domaines/01-location/signature.test.ts tests/domaines/01-location/activation.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/socle.json"
           # Une exécution verte avec le test SQL ignoré ne constitue pas une preuve.
           node -e '
@@ -295,7 +297,7 @@ jobs:
         id: domaines
         run: |
           export SOCLE_TEST_DB="${SUPABASE_DB_URL%/*}/gerimmo_ci_socle"
-          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts tests/domaines/01-location/suivi-plan.test.ts tests/domaines/01-location/decompte.test.ts tests/domaines/01-location/entree.test.ts tests/domaines/01-location/notification.test.ts tests/domaines/01-location/sortie.test.ts tests/domaines/01-location/restitution.test.ts tests/domaines/01-location/vacance.test.ts tests/domaines/01-location/recette-depart.test.ts tests/domaines/07-incidents/signalement.test.ts tests/domaines/07-incidents/suivi.test.ts tests/domaines/08-artisans/choix.test.ts tests/domaines/08-artisans/mission.test.ts tests/domaines/08-artisans/facture.test.ts tests/domaines/09-rendez-vous/reservation.test.ts tests/domaines/09-rendez-vous/report.test.ts tests/domaines/09-rendez-vous/rappels.test.ts tests/domaines/09-rendez-vous/recette.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
+          npm test -- tests/domaines/01-location/recette-paiement.test.ts tests/domaines/01-location/recette-activation.test.ts tests/domaines/01-location/suivi-plan.test.ts tests/domaines/01-location/decompte.test.ts tests/domaines/01-location/entree.test.ts tests/domaines/01-location/notification.test.ts tests/domaines/01-location/sortie.test.ts tests/domaines/01-location/restitution.test.ts tests/domaines/01-location/vacance.test.ts tests/domaines/01-location/recette-depart.test.ts tests/domaines/07-incidents/signalement.test.ts tests/domaines/07-incidents/suivi.test.ts tests/domaines/08-artisans/choix.test.ts tests/domaines/08-artisans/attestations.test.ts tests/domaines/08-artisans/mission.test.ts tests/domaines/08-artisans/facture.test.ts tests/domaines/09-rendez-vous/reservation.test.ts tests/domaines/09-rendez-vous/report.test.ts tests/domaines/09-rendez-vous/rappels.test.ts tests/domaines/09-rendez-vous/recette.test.ts --reporter=verbose --reporter=json --outputFile.json="$RUNNER_TEMP/recette-loyers.json"
           node -e '
             const rapport = require(process.argv[1]);
             const tests = rapport.testResults.flatMap(f => f.assertionResults);
@@ -482,7 +484,7 @@ jobs:
             tests/lot-d-visuel-formulaires.test.ts tests/inventaire-ecrans.test.ts \
             tests/lecture-saisies-sans-number.test.ts tests/identite-lot.test.ts \
             tests/audit-baux-documents-2026-09-29.test.ts tests/socle-demandes.test.ts \
-            tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts
+            tests/relais-migrations-manifeste.test.ts tests/env-example.test.ts tests/invitation-artisan-page.test.ts
 
   compilation:
     name: Socle · build, types et navigation

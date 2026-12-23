@@ -1,3 +1,4 @@
+import type { Localisation } from "@/domaines/07-incidents/signalement";
 import { randomInt, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { logement, session } from "./banc-intervention";
@@ -5,6 +6,8 @@ import { declarerIncident, qualifierIncident } from "@/socle/signalements";
 import { livrerConsultation, solliciterArtisan } from "@/socle/consultations-artisans";
 import { choisirArtisan, comparerDevis, deposerDevis } from "@/socle/choix-artisan";
 import type { Choix, Travaux } from "@/domaines/08-artisans/choix";
+
+export type Chantier = { travaux: Travaux; preparer: (id: string) => Promise<unknown> };
 
 export const travaux: Travaux = { metier: "plomberie", nature: "entretien_courant" };
 
@@ -23,10 +26,10 @@ export async function entreprise(pool: Pool, nom = "Plomberie de test") {
 }
 
 // Le banc passe par les commandes du socle, sans créer de mission en SQL.
-export async function consultationTest(pool: Pool, qualifier = true) {
+export async function consultationTest(pool: Pool, qualifier = true, localisation?: Localisation) {
   const b = await logement(pool);
   session.compte = b.locataire;
-  const dossier = await declarerIncident(pool, b.saisie, b.depot);
+  const dossier = await declarerIncident(pool, { ...b.saisie, localisation }, b.depot);
   const org = dossier.organisationId;
   await livrerConsultation(pool, org, "incident.signale");
   session.compte = b.bailleur;
@@ -39,10 +42,11 @@ export async function consultationTest(pool: Pool, qualifier = true) {
   const demander = (artisanId: string, t = travaux) => solliciterArtisan(pool, dossier, artisanId, t);
   const { rows: [date] } = await pool.query("select public.aujourdhui_paris()::text as jour");
   const jour = String(date.jour);
-  const devis = async (nom: string, centimes: number) => {
+  const devis = async (nom: string, centimes: number, chantier?: Chantier) => {
     const artisan = await entreprise(pool, nom);
     session.compte = b.bailleur;
-    const demandeId = await demander(artisan.artisanId);
+    await chantier?.preparer(artisan.artisanId);
+    const demandeId = await demander(artisan.artisanId,chantier?.travaux);
     session.compte = artisan.compte;
     const offre = { centimes, emisLe: jour, valableJusquAu: jour };
     const devisId = await deposerDevis(pool, dossier, demandeId, offre);

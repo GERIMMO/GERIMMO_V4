@@ -14,10 +14,14 @@ export function recetteDisponible(env: NodeJS.ProcessEnv = process.env) {
 }
 
 // Petit document témoin suivant le modèle du PDF fictif des tests navigateur.
-// Seul le montant d’un devis prédéfini entre dans le document.
-function factureExemple(euros: number) {
+// Aucun texte libre. En R4, le serveur relit le montant et la référence de la mission.
+export function factureExemple(euros: number, reference?: string) {
+  if (reference !== undefined && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(reference)) {
+    throw new Error("Référence invalide.");
+  }
   const contenu = "BT /F1 16 Tf 42 752 Td (EXEMPLE FICTIF - SANS VALEUR) Tj 0 -48 Td " +
-    "(Remplacement du joint - " + euros + " EUR TTC) Tj ET\n";
+    (reference ? "(Intervention " + reference + ") Tj 0 -32 Td (" + euros.toFixed(2)
+      : "(Remplacement du joint - " + euros) + " EUR TTC) Tj ET\n";
   const objets = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",

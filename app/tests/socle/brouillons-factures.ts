@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Pool } from "pg";
-import { expect, test } from "vitest";
-import { avecBase, logement, session, url } from "./banc-intervention";
+import { expect } from "vitest";
+import { logement, session } from "./banc-intervention";
 import { registreBrouillons, type ArchiveDevis, type MandatFacturation } from "@/socle/brouillons-factures";
 import { missionTest } from "./banc-missions";
 import { pieceFacture } from "./banc-factures";
@@ -38,17 +38,31 @@ async function dossier(pool: Pool, final = 11000) {
   return { ...t, archive, mandat, registre, finir, ouvrir };
 }
 
-test.skipIf(!url)("brouillon SQL, droits privés, retour à vide et double application", () => avecBase(async pool => {
+export async function verifierRetourBrouillons(pool: Pool) {
   const db = await pool.connect();
   try {
     await db.query("begin");
-    // Ce test s’exécute avant la première préparation de ce fichier sur la copie jetable.
-    await db.query(retour);
-    await db.query(retour);
-    expect((await db.query("select to_regclass('socle.brouillons_factures') as nom")).rows[0].nom).toBeNull();
-    const sql = readFileSync(`supabase/migrations/${migration}.sql`, "utf8");
+    // Le schéma d’essai privé reproduit les deux parents, sans données.
+    // Seul le préfixe du schéma change dans les deux scripts. Le vrai
+    // registre, même rempli par une autre suite, reste intact.
+    await db.query("create schema essai_brouillons");
+    for (const table of ["missions_artisans", "suivi_missions"]) {
+      await db.query(`create table essai_brouillons.${table} (like socle.${table} including indexes)`);
+    }
+    const isoler = (sql: string) => sql.replaceAll("socle.", "essai_brouillons.");
+    const sql = isoler(readFileSync(`supabase/migrations/${migration}.sql`, "utf8"));
+    const presente = async () => (await db.query(
+      "select to_regclass('essai_brouillons.brouillons_factures') is not null as presente")).rows[0].presente;
     await db.query(sql);
     await db.query(sql);
+    expect(await presente()).toBe(true);
+    await db.query(isoler(retour));
+    await db.query(isoler(retour));
+    expect(await presente()).toBe(false);
+    await db.query(sql);
+    expect(await presente()).toBe(true);
+
+    // Les droits sont contrôlés sur la vraie migration du banc.
     const { rows } = await db.query(
       "select relrowsecurity from pg_class where oid='socle.brouillons_factures'::regclass");
     expect(rows[0].relrowsecurity).toBe(true);
@@ -58,9 +72,9 @@ test.skipIf(!url)("brouillon SQL, droits privés, retour à vide et double appli
       expect(droits.rows[0].acces).toBe(false);
     }
   } finally { await db.query("rollback"); db.release(); }
-}));
+}
 
-test.skipIf(!url)("brouillon SQL, contrôle du compte, de la mission, de l’organisation et de la copie signée", () => avecBase(async pool => {
+export async function verifierAccesBrouillons(pool: Pool) {
   const t = await dossier(pool);
   await expect(t.ouvrir()).rejects.toThrow("Compte rendu");
   await t.finir();
@@ -99,9 +113,9 @@ test.skipIf(!url)("brouillon SQL, contrôle du compte, de la mission, de l’org
   t.archive.empreinte = origine.empreinte;
   t.archive.lignes.reverse();
   await expect(t.ouvrir()).rejects.toThrow("modifié");
-}));
+}
 
-test.skipIf(!url)("brouillon SQL, réponse perdue, écart justifié, mandat relu et aucun fait avant la décision du bailleur", () => avecBase(async pool => {
+export async function verifierConfirmationBrouillon(pool: Pool) {
   const t = await dossier(pool, 11500);
   await t.finir();
   const [b, double] = await Promise.all([t.ouvrir(), t.ouvrir()]);
@@ -147,10 +161,15 @@ test.skipIf(!url)("brouillon SQL, réponse perdue, écart justifié, mandat relu
     "select 1 from socle.evenements where organization_id=$1 and type='facture.validee'", [t.b.org])).rows).toEqual([]);
   await expect(pool.query(retour)).rejects.toThrow("Retour refusé");
   t.mandat.actif = false;
+  expect(await t.ouvrir()).toEqual({ ...relu, mandatId: null });
   await expect(confirmer()).rejects.toThrow("Mandat");
-}));
+  t.mandat.actif = true;
+  t.mandat.id = randomUUID();
+  expect(await t.ouvrir()).toEqual({ ...relu, mandatId: null });
+  await expect(confirmer()).rejects.toThrow("Mandat");
+}
 
-test.skipIf(!url)("brouillon SQL, le PDF externe reste possible sans mandat et interdit une seconde facture", () => avecBase(async pool => {
+export async function verifierDepotExterne(pool: Pool) {
   const t = await dossier(pool);
   await t.finir();
   t.mandat.actif = false;
@@ -168,4 +187,4 @@ test.skipIf(!url)("brouillon SQL, le PDF externe reste possible sans mandat et i
   const deposer = () => deposerFacture(pool, t.mission, doc.documentId, doc.pieces);
   expect(await deposer()).toBe(await deposer());
   await expect(t.ouvrir()).rejects.toThrow("en vigueur");
-}));
+}

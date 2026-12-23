@@ -89,7 +89,12 @@ export function registreBrouillons(pool: Pool, sources: SourcesBrouillon) {
         id: copie.id, version: archive.version, lignes: calcul.lignes, devisCentimes, finalCentimes,
         mandatId, confirme: copie.confirme_le !== null, justification: copie.justification,
       };
-      if (brouillon.confirme && copie.mandat_id !== mandatId) throw new Error("Mandat modifié.");
+      // L’artisan habilité peut relire sa propre confirmation historique.
+      // Un retrait ou un remplacement n’autorise pas à la confirmer de nouveau.
+      if (brouillon.confirme && copie.mandat_id !== mandatId) {
+        if (visa) throw new Error("Mandat modifié.");
+        return { ...brouillon, mandatId: null };
+      }
       if (!visa) return brouillon;
       if (visa.confirme !== true || visa.id !== copie.id || visa.version !== archive.version
         || visa.finalCentimes !== finalCentimes) throw new Error("Vérifiez la version et le montant.");

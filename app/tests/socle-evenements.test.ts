@@ -5,7 +5,10 @@ import { expect, test } from "vitest";
 import { traiterUneLivraison } from "@/socle/evenements";
 // La CI des deux cibles fournit ici la base isolée et refuse tout cas ignoré.
 // Le brouillon ne doit pas anticiper l’événement facture.validee.
-import "./socle/brouillons-factures";
+import { avecBase } from "./socle/banc-intervention";
+import {
+  verifierRetourBrouillons, verifierAccesBrouillons, verifierConfirmationBrouillon, verifierDepotExterne,
+} from "./socle/brouillons-factures";
 
 const contrats = readFileSync("../docs/EVENEMENTS.md", "utf8")
   .split("\n").filter(ligne => /^\|[a-z_]+\./.test(ligne))
@@ -55,6 +58,17 @@ test("les treize faits initiaux et les onze ajouts ont exactement les rôles et 
 
 // Base jetable dédiée, jamais la base des autres suites de parcours.
 const url = process.env.SOCLE_TEST_DB;
+const casBrouillons = [
+  { nom: "droits privés, retour à vide et double application", verifier: verifierRetourBrouillons },
+  { nom: "contrôle du compte, de la mission, de l’organisation et de la copie signée", verifier: verifierAccesBrouillons },
+  { nom: "réponse perdue, écart justifié, mandat relu et aucun fait avant la décision du bailleur", verifier: verifierConfirmationBrouillon },
+  { nom: "le PDF externe reste possible sans mandat et interdit une seconde facture", verifier: verifierDepotExterne },
+];
+test("le contrat de non-émission exige les quatre scénarios des brouillons", () => {
+  expect(new Set(casBrouillons.map(cas => cas.verifier)).size).toBe(4);
+});
+test.skipIf(!url).each(casBrouillons)("brouillon SQL, $nom", ({ verifier }) => avecBase(verifier));
+
 test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, retour et double application", async () => {
   const cible = new URL(url!);
   expect(cible.hostname).toBe("127.0.0.1");

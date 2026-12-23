@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { avecBase, session, url, logement } from "../../socle/banc-intervention";
 import { missionTest } from "../../socle/banc-missions";
 import { factureTest, pieceFacture } from "../../socle/banc-factures";
@@ -10,6 +10,10 @@ import { deciderFacture, type DecisionFacture, type ReferenceFacture } from "@/d
 import { deposerFacture, examinerFacture, etatDepot } from "@/socle/factures-missions";
 import { consulterSuivi, livrerSuivi } from "@/socle/suivi-incidents";
 import { livrerFacture } from "@/socle/decompte-charges";
+import { scenariosBrouillon } from "./brouillon-facture";
+
+// Le fichier A3 est lancé sur PostgreSQL dans les deux suites GitHub.
+describe("08-09 · Devis signé et facture", scenariosBrouillon);
 
 const ref = { factureId: randomUUID(), revision: 1, centimes: 11000 };
 const accord = (f: ReferenceFacture) => ({

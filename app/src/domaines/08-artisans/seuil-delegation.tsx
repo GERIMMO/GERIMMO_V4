@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import type { Choix, Proposition } from "./choix";
-import { Comparaison } from "./comparaison";
+import { ListeDevis } from "./liste-devis";
 
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -72,7 +72,7 @@ export function SeuilDelegation({ initial, enregistrerAction, comparaison }: {
   return <>
     {choix !== "fini" && reglage}
     {etat === "repos" || etat === "fini"
-      ? <Comparaison key={seuil.version} offres={offres} choisirAction={async decision => {
+      ? <ListeDevis key={seuil.version} offres={offres} choisirAction={async decision => {
         attribuer("envoi");
         try {
           await comparaison.choisirAction(decision);

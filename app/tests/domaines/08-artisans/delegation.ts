@@ -6,7 +6,9 @@ import { ecranDomaine } from "../../socle/navigateur";
 import { repondreMission } from "@/socle/missions";
 import { seuilDepasse, verifierChoix, type Choix, type Proposition } from "@/domaines/08-artisans/choix";
 
+import { fixerSeuil, lireSeuil } from "@/socle/seuil-delegation";
 import { parcoursDelegation } from "./parcours-delegation";
+import { verifierRaccord } from "./raccord-delegation";
 
 function offre(centimes: number, seuilCentimes: number | null = 10000): Proposition {
   return {
@@ -19,22 +21,27 @@ function offre(centimes: number, seuilCentimes: number | null = 10000): Proposit
 // Déclarés dans choix.test.ts pour que les deux suites GitHub exécutent
 // ces scénarios sur la base de test, même avec la sélection par fichier.
 export function scenariosDelegation() {
-  test.skipIf(!url)("le changement de seuil efface le choix et la reprise conserve le même accord", async () => {
-    let seuil: { centimes: number | null; version: number } = { centimes: null, version: 0 };
-    const offres = [{ ...offre(10001, null), entreprise: "Alpha" },
-      { ...offre(9999, null), devisId: "autre", artisanId: "second", entreprise: "Bravo" }];
+  test.skipIf(!url)("délégation SQL, guide et page du bailleur, relecture puis double accord", () =>
+    avecBase(verifierRaccord), 30000);
+
+  test.skipIf(!url)("le changement de seuil efface le choix et la reprise conserve le même accord", () => avecBase(async pool => {
+    const autre = await logement(pool);
+    const b = await consultationTest(pool);
+    await b.devis("Alpha", 10001);
+    await b.devis("Bravo", 9999);
+    session.compte = autre.bailleur;
+    await expect(lireSeuil(pool, b.dossier)).rejects.toThrow("refusé");
+    await expect(fixerSeuil(pool, b.dossier, 10000, 0)).rejects.toThrow("refusé");
+    session.compte = b.bailleur;
+    expect(await lireSeuil(pool, b.dossier)).toEqual({ centimes: null, version: 0 });
     await parcoursDelegation({
-      lire: async () => ({ ...seuil, offres }),
-      enregistrer: async (centimes, version) => {
-        expect(version).toBe(seuil.version);
-        seuil = { centimes, version: version + 1 };
-        return seuil;
-      },
-      choisir: async choix => verifierChoix(choix, {
-        ...offres[0], seuilCentimes: seuil.centimes, versionSeuil: seuil.version,
-      }),
+      lire: async () => ({ ...await lireSeuil(pool, b.dossier), offres: await b.comparer() }),
+      enregistrer: (centimes, version) => fixerSeuil(pool, b.dossier, centimes, version),
+      choisir: b.choisir,
     });
-  }, 30000);
+    expect(await b.missions()).toHaveLength(1);
+    expect(await b.faits()).toHaveLength(1);
+  }), 30000);
   test.each([9999, 10000, 10001])("délégation, devis de %i centimes et choix toujours humain", centimes => {
     const d = offre(centimes);
     const c: Choix = { devisId: d.devisId, artisanId: d.artisanId, centimes, versionSeuil: 1, confirme: true };

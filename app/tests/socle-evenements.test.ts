@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { Pool } from "pg";
 import { expect, test } from "vitest";
 import { traiterUneLivraison } from "@/socle/evenements";
+// La CI des deux cibles fournit ici la base isolée et refuse tout cas ignoré.
+// Le brouillon ne doit pas anticiper l’événement facture.validee.
+import "./socle/brouillons-factures";
 
 const contrats = readFileSync("../docs/EVENEMENTS.md", "utf8")
   .split("\n").filter(ligne => /^\|[a-z_]+\./.test(ligne))

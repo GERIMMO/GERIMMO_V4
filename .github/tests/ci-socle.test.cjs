@@ -9,7 +9,9 @@ const { selection, preuveContrat, couvertureDomaines, verifierMigrations, verifi
 const controles = ['qualite', 'compilation', 'domaines']
 const recette = 'tests/domaines/01-location/recette-paiement.test.ts'
 const restauration = 'tests/exercice-restauration.test.ts'
-const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette, restauration]
+const base = ['tests/socle.test.ts', 'tests/retours-atomicite.test.ts', recette, restauration,
+  'tests/jour-de-paris-migrations-rejeu.test.ts',
+  'tests/jour-de-paris-suite-migrations-rejeu.test.ts']
 
 test('une restauration absente ou ignorée bloque le contrôle obligatoire', () => {
   const etape = jobs.verifier.steps.find(s => s.name.includes('exercice-restauration.test.ts='))
@@ -68,6 +70,20 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
   }
   assert.throws(() => verifierResultats(base, rapport(['passed'])), /absent/)
   assert.deepEqual(verifierResultats([fichier], rapport(['passed', 'passed'])), { total: 2, details: '' })
+})
+
+test('les deux rejeux du jour de Paris sont obligatoires pour une migration du socle', () => {
+  const { tests } = selection(['app/supabase/migrations/20261223133441_socle_decisions_irl.sql'], exemples)
+  const testResults = tests.map(fichier => ({
+    name: resolve(__dirname, '../../app', fichier),
+    assertionResults: [{ title: fichier === restauration ? "restaure la base locale à l'identique, simulation" : "recette SQL, simulation", status: 'passed' }],
+  }))
+  for (const prefixe of ['jour-de-paris-', 'jour-de-paris-suite-']) {
+    const nom = 'tests/' + prefixe + 'migrations-rejeu.test.ts'
+    assert.ok(tests.includes(nom))
+    const restants = testResults.filter(t => t.name !== resolve(__dirname, '../../app', nom))
+    assert.throws(() => verifierResultats(tests, { testResults: restants }), /Test absent/)
+  }
 })
 
 test('la preuve PostgreSQL et navigateur des loyers reste obligatoire même pour un autre domaine', () => {

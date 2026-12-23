@@ -648,3 +648,4 @@
 20261222144429_socle_alertes_attestations.sql
 20261222145115_socle_continuite_missions.sql
 20261222151631_socle_absence_consultation.sql
+20261223051506_socle_seuil_delegation.sql

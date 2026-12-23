@@ -1,5 +1,5 @@
 import * as banc from "./socle/banc-intervention";
-import { verifierRaccordSeuil } from "./socle/raccord-seuil";
+import { verifierRaccordSeuil, verifierRefusSeuil } from "./socle/raccord-seuil";
 import {
   verifierSchemaSeuil, verifierIsolationSeuil, verifierMontantSeuil, verifierRevisionSeuil,
 } from "./socle/seuil-delegation";
@@ -249,3 +249,5 @@ test.skipIf(!url)("seuil SQL, concurrence, ancienne version et nouvelle demande 
   banc.avecBase(verifierRevisionSeuil));
 test.skipIf(!url)("seuil SQL, réglage sur la page du bailleur, relecture et double confirmation", () =>
   banc.avecBase(verifierRaccordSeuil));
+test.skipIf(!url)("seuil SQL, refus du réglage par le bailleur quand les travaux incombent au locataire", () =>
+  banc.avecBase(verifierRefusSeuil));

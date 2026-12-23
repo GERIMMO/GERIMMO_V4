@@ -45,7 +45,7 @@ jobs:
 
       - name: Identifier la version et vérifier les droits de la personne
         id: cible
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const repo = context.repo
@@ -76,7 +76,7 @@ jobs:
       - name: Attendre les tests de cette demande et de cette révision
         if: steps.cible.outputs.numero
         id: tests
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           REVISION: ${{ steps.cible.outputs.revision }}
           BRANCHE_SOCLE: ${{ steps.cible.outputs.branche_socle }}
@@ -222,7 +222,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Publier le rapport de Claude sur la version vérifiée
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RESULTAT: ${{ needs.verifier.outputs.resultat }}
           REVISION: ${{ needs.verifier.outputs.revision }}

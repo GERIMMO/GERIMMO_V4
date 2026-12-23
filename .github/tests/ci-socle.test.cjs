@@ -73,7 +73,7 @@ test('échec si la base manque, si le code est sans tests ou si un test est igno
 })
 
 test('les deux rejeux du jour de Paris sont obligatoires pour une migration du socle', () => {
-  const { tests } = selection(['app/supabase/migrations/20261222191138_socle_decisions_irl.sql'], exemples)
+  const { tests } = selection(['app/supabase/migrations/20261223133441_socle_decisions_irl.sql'], exemples)
   const testResults = tests.map(fichier => ({
     name: resolve(__dirname, '../../app', fichier),
     assertionResults: [{ title: fichier === restauration ? "restaure la base locale à l'identique, simulation" : "recette SQL, simulation", status: 'passed' }],

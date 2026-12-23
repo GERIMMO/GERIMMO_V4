@@ -1,8 +1,9 @@
 import "./reseau";
+import { scenariosDelegation } from "./delegation";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { avecBase, logement, session, url } from "../../socle/banc-intervention";
 import { consultationTest, entreprise, travaux } from "../../socle/banc-artisans";
 import { ecranDomaine } from "../../socle/navigateur";
@@ -10,6 +11,8 @@ import { verifierDevis, type Choix } from "@/domaines/08-artisans/choix";
 import { deposerDevis } from "@/socle/choix-artisan";
 import { livrerConsultation } from "@/socle/consultations-artisans";
 import { consulterSuivi, livrerSuivi } from "@/socle/suivi-incidents";
+
+describe("Seuil fixé par le propriétaire", scenariosDelegation);
 
 const jour = "2026-12-21";
 const exemple = { centimes: 8400, emisLe: "2026-12-10", valableJusquAu: jour };

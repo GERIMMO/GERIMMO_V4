@@ -119,7 +119,7 @@ const retour = (v: string, f: string) => readFileSync(`supabase/retours-arriere/
 const LOTS_POSTERIEURS = [
   // La décision IRL prend le jour de Paris par défaut. Rejouer aussi son
   // retour contrôlé avant de retirer la fonction dont dépend cette colonne.
-  { version: "20261222191138", fichier: "socle_decisions_irl" },
+  { version: "20261223133441", fichier: "socle_decisions_irl" },
   // Compléments du 16/10, en ordre inverse : retirer leurs dépendances avant les lots historiques.
   { version: "20261016210000", fichier: "retour_adresse_confirmee" },
   { version: "20261016200000", fichier: "jour_paris_complements" },

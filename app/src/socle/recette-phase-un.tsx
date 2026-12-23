@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CheckCircle2, FileText, RotateCcw, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Comparaison } from "@/domaines/08-artisans/comparaison";
-import { verifierChoix } from "@/domaines/08-artisans/choix";
+import { verifierChoix, type Choix } from "@/domaines/08-artisans/choix";
 import { ExamenFacture } from "@/domaines/08-artisans/decision-facture";
 import { deciderFacture } from "@/domaines/08-artisans/facture";
 import { lireProposition, plagesCommunes } from "@/domaines/09-rendez-vous/reservation";
@@ -53,6 +53,28 @@ const roles: Record<Ecran, string> = {
 function Intervention({ exemples }: Props) {
   const [etape, aller] = useState<Ecran>("fuite");
   const [offre, choisir] = useState(exemples.offres[0]);
+  // Recette guidée, sans appel au serveur. Fermer l’essai efface le seuil.
+  const [seuil, regler] = useState<{ centimes: number | null; version: number }>({ centimes: null, version: 0 });
+  const comparaison = {
+    offres: exemples.offres,
+    delegation: {
+      initial: seuil,
+      enregistrerAction: async (centimes: number, version: number) => {
+        if (version !== seuil.version || !Number.isSafeInteger(centimes) || centimes < 0) throw new Error("Seuil invalide.");
+        const suivant = centimes === seuil.centimes ? seuil : { centimes, version: version + 1 };
+        regler(suivant);
+        return suivant;
+      },
+    },
+    choisirAction: async (choix: Choix) => {
+      const devis = exemples.offres.find(o => o.devisId === choix.devisId);
+      if (!devis) throw new Error("Devis absent.");
+      const relu = seuil.centimes === null ? devis : { ...devis, seuilCentimes: seuil.centimes, versionSeuil: seuil.version };
+      verifierChoix(choix, relu);
+      choisir(devis);
+      aller("date");
+    },
+  };
   const [date, reserver] = useState(exemples.dates[0]);
   const [revision, modifier] = useState(1);
   const [motif, preciser] = useState("");
@@ -77,13 +99,7 @@ function Intervention({ exemples }: Props) {
     </>}
     {etape === "choix" && <>
       <p>Pour cet essai, le bailleur a constaté l’usure du joint. Les deux entreprises fictives ont répondu.</p>
-      <Comparaison offres={exemples.offres} choisirAction={async d => {
-        const devis = exemples.offres.find(o => o.devisId === d.devisId);
-        if (!devis) throw new Error("Devis absent.");
-        verifierChoix(d,devis);
-        choisir(devis);
-        aller("date");
-      }} />
+      <Comparaison {...comparaison} />
     </>}
     {etape === "date" && <>
       <p>{offre.entreprise} a accepté la mission. L’artisan est disponible de 10 h à 12 h. Déposez les horaires du locataire pour trouver le créneau commun.</p>

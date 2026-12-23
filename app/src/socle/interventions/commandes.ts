@@ -1,7 +1,7 @@
 import "server-only";
 import type { Pool } from "pg";
 import type { Qualification, Signalement } from "@/domaines/07-incidents/signalement";
-import type { Choix, Devis, Travaux } from "@/domaines/08-artisans/choix";
+import type { Devis, Travaux } from "@/domaines/08-artisans/choix";
 import type { CompteRendu, Reponse } from "@/domaines/08-artisans/mission";
 import type { DecisionFacture } from "@/domaines/08-artisans/facture";
 import type { Accord } from "@/domaines/09-rendez-vous/arbitrage";
@@ -19,6 +19,7 @@ import { confirmerBot, joindreAuBot } from "./bot";
 import { qualifierIncident, verifierAccesIncident, type Dossier } from "../signalements";
 import { solliciterArtisan } from "../consultations-artisans";
 import { choisirArtisan, deposerDevis } from "../choix-artisan";
+import { fixerSeuil } from "../seuil-delegation";
 import { repondreMission, demarrerMission } from "../missions";
 import { terminerMission } from "../rapport-mission";
 import { traiterFacture, examinerFacture, deposerFacture } from "../factures-missions";
@@ -47,7 +48,8 @@ export type Commande =
   | { action: "chercher"; dossier: Dossier; travaux: Travaux }
   | { action: "consulter"; dossier: Dossier; artisan: string; travaux: Travaux }
   | { action: "devis"; dossier: Dossier; demande: string; offre: Devis }
-  | { action: "choisir"; dossier: Dossier; choix: Choix }
+  | { action: "seuil"; dossier: Dossier; centimes: number; version: number }
+  | { action: "choisir"; dossier: Dossier; choix: Parameters<typeof choisirArtisan>[2] }
   | { action: "repondre"; mission: Mission; decision: Reponse }
   | { action: "dates"; mission: Mission; role: RolePlanning; proposition: Proposition }
   | { action: "arbitrer"; mission: Mission; accord: Accord }
@@ -65,7 +67,7 @@ export type Commande =
 // références de pièces issues du coffre de cette organisation sont recevables.
 export async function executer(pool: Pool, c: Commande, livraison = distribuer) {
   const compte = await compteConnecte();
-  if (c.action === "chercher" || c.action === "consulter" || c.action === "choisir") {
+  if (c.action === "chercher" || c.action === "consulter" || c.action === "seuil" || c.action === "choisir") {
     await dansTransaction(pool, async db => {
       await verifierAccesIncident(db,c.dossier,compte,"bailleur");
       const permis = await db.query(
@@ -74,6 +76,7 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
       if (!permis.rowCount) throw new Error("Accès refusé.");
     });
   }
+  if (c.action === "seuil") return fixerSeuil(pool, c.dossier, c.centimes, c.version);
   if (c.action === "garantie") return enregistrerGarantie(pool,c.dossier,c.depot);
   if (c.action === "preuve") return lirePreuve(pool,c.dossier,c.famille);
   if (c.action === "contester") return contesterDecision(pool,c.dossier,c.version,c.motif);

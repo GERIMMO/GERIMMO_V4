@@ -42,3 +42,4 @@
 - 2026-12-23 • Le retrait du mandat interdit une nouvelle confirmation du brouillon sans effacer la preuve de l’accord antérieur de l’artisan habilité. Le [suivi technique Q146](../QUESTIONS.md) réserve les mises à jour des dépendances à une demande distincte.
 - 2026-12-23 • 08-08 conserve en gestion directe un seuil TTC facultatif par consultation qualifiée. Le choix humain reste obligatoire. Un dépassement strict exige l’accord du propriétaire sur la version courante. Deux demandes au maximum en parallèle, une place libérée après refus.
 - 2026-12-24 • Étape 1-audit : audit visuel complet. Elle se fait juste après la phase 1 bis, avant la publication de la n° 447 et avant toute autre phase.
+- 2026-12-24 • 08-07 compare les forfaits TTC de même métier et nature, hors incident courant et dans la même organisation. Seule la médiane de cinq devis distincts ou plus est proposée à l’artisan. Son montant corrigé fait foi au dépôt.

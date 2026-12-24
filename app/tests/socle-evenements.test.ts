@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierComparables, verifierRepriseChiffrage } from "./socle/comparables-devis";
 import { verifierRaccordSeuil, verifierRefusSeuil } from "./socle/raccord-seuil";
 import {
   verifierSchemaSeuil, verifierIsolationSeuil, verifierMontantSeuil, verifierRevisionSeuil,
@@ -254,6 +255,11 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
     await pool.end();
   }
 });
+
+test.skipIf(!url)("devis SQL, lecture isolée et prix médian uniquement à cinq devis comparables", () =>
+  banc.avecBase(verifierComparables));
+test.skipIf(!url)("devis SQL, aucun envoi à la lecture et un seul devis.envoye au rejeu du prix corrigé", () =>
+  banc.avecBase(verifierRepriseChiffrage));
 
 // Les deux CI exigent ce fichier sur PostgreSQL. Vérifier ce qui peut
 // ou non déclencher artisan.choisi, sans changer le contenu de l’événement.

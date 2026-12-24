@@ -367,6 +367,15 @@ describe("M5 — le locataire lit le motif du retrait de SA note, là où il voi
       "src/app/locataire/[orgId]/demandes/page.tsx",
       "src/app/locataire/[orgId]/demandes/suivi-intervention.tsx",
       "src/lib/evaluation-retiree.ts",
+      "src/socle/interventions/avis.ts",
     ]);
+    // Le nouveau lecteur est réservé au serveur, sur la session de l’auteur.
+    // Les essais « avis SQL » exercent le refus réel pour l’artisan et les tiers.
+    const service = lire("src/socle/interventions/avis.ts");
+    expect(service).toContain('import "server-only"');
+    expect(service).toContain('type Role = "locataire" | "bailleur"');
+    expect(service).toContain("if (avis && !avis.auteur) return null");
+    expect(service).toContain("select retrait_motif from public.retraits_de_mes_notes($1)");
+    expect(service).not.toContain("public.artisan_evaluations");
   });
 });

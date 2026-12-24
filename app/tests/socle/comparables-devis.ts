@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { expect } from "vitest";
+import { MAX_TOTAL_DEVIS_CENTS } from "@/lib/devis-structure";
 import { mesDemandes } from "@/socle/interventions/acces";
 import { deposerDevis } from "@/socle/choix-artisan";
 import { consultationTest, entreprise, travaux } from "./banc-artisans";
@@ -39,7 +40,14 @@ export async function verifierComparables(pool: Pool) {
   await voisin.ajouter(300);
   await ajouter(400, "chauffage");
   await ajouter(500, "plomberie", "remplacement_equipement");
-  await ajouter(100_000_000_001);
+  await ajouter(MAX_TOTAL_DEVIS_CENTS + 1);
+  // Une seconde consultation pour le même dossier et les mêmes travaux
+  // doublerait les montants dans la jointure. La clé primaire l’interdit.
+  await expect(pool.query(
+    `insert into socle.consultations_artisans(organization_id,incident_id,lot_id,qualification_id,metier,nature)
+     values ($1,$2,$3,$4,$5,$6)`,
+    [b.org, b.dossier.incidentId, b.lotId, randomUUID(), travaux.metier, travaux.nature],
+  )).rejects.toMatchObject({ code: "23505" });
   await b.devis("Seconde entreprise", 600);
   for (const prix of [3200, 1000, 1400, 3200]) await ajouter(prix);
   const attendu = { dossier: b.dossier, demande, devis: false, jour: b.jour, ...travaux, mission: null };

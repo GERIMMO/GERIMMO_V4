@@ -75,7 +75,9 @@ export async function chercherArtisans(pool: Pool, dossier: Dossier, travaux: Tr
 
 // Le seul prix comparable dans le registre est le forfait TTC de la demande.
 // La clé unique (organisation, devis) compte chaque devis une fois, même si
-// deux artisans ont proposé le même montant. La jointure est de un à un.
+// deux artisans ont proposé le même montant. La clé primaire des consultations
+// (organisation, incident) garantit une seule ligne jointe pour chaque devis.
+// Voir 20261221160232_socle_choix_artisan.sql, lignes 9 et 32.
 // Seul le résultat agrégé sort de PostgreSQL, jamais un échantillon de prix.
 async function medianeForfait(db: PoolClient, dossier: Dossier, travaux: Travaux) {
   const { rows: [resultat] } = await db.query<{ mediane: string | null }>(

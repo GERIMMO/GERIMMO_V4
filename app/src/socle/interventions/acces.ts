@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
+import { MAX_TOTAL_DEVIS_CENTS } from "@/lib/devis-structure";
 import type { EntrepriseTrouvee, Travaux } from "@/domaines/08-artisans/choix";
 import { compteConnecte } from "../droits-bail";
 import { habitantActuel, verifierBailleurLot } from "../droits-intervention";
@@ -72,6 +73,27 @@ export async function chercherArtisans(pool: Pool, dossier: Dossier, travaux: Tr
   });
 }
 
+// Le seul prix comparable dans le registre est le forfait TTC de la demande.
+// La clé unique (organisation, devis) compte chaque devis une fois, même si
+// deux artisans ont proposé le même montant. La jointure est de un à un.
+// Seul le résultat agrégé sort de PostgreSQL, jamais un échantillon de prix.
+async function medianeForfait(db: PoolClient, dossier: Dossier, travaux: Travaux) {
+  const { rows: [resultat] } = await db.query<{ mediane: string | null }>(
+    `with prix as (
+       select d.montant_centimes, row_number() over (order by d.montant_centimes) rang,
+              count(*) over () taille
+         from socle.devis_artisans d
+         join socle.consultations_artisans c using (organization_id, incident_id)
+        where d.organization_id=$1 and d.incident_id<>$2
+          and c.metier=$3 and c.nature=$4 and d.devis_id is not null
+          and d.montant_centimes between 1 and $5
+     )
+     select round(avg(montant_centimes)) as mediane from prix
+      where taille>=5 and rang between (taille+1)/2 and (taille+2)/2`,
+    [dossier.organisationId, dossier.incidentId, travaux.metier, travaux.nature, MAX_TOTAL_DEVIS_CENTS]);
+  return resultat.mediane === null ? null : Number(resultat.mediane);
+}
+
 // L’artisan n’a pas à connaître le bail, le téléphone ni la photo d’origine.
 export async function mesDemandes(pool: Pool) {
   const compte = await compteConnecte();
@@ -89,7 +111,10 @@ export async function mesDemandes(pool: Pool) {
     for (const ligne of rows) {
       const dossier = { organisationId: ligne.organisation, incidentId: ligne.dossier };
       if ((await artisanEligible(db,dossier,ligne.artisan,ligne.mission))?.compte !== compte) continue;
-      demandes.push({ dossier, demande: ligne.demande, devis: ligne.devis, jour: ligne.jour,
+      // Aucun prix proposé pour une offre déjà déposée. Le contrôle
+      // d’éligibilité ci-dessus précède même la consultation du repère.
+      const medianeCentimes = ligne.devis ? null : await medianeForfait(db, dossier, ligne);
+      demandes.push({ dossier, demande: ligne.demande, devis: ligne.devis, jour: ligne.jour, medianeCentimes,
         metier: ligne.metier, nature: ligne.nature, mission: ligne.mission });
     }
     return demandes;

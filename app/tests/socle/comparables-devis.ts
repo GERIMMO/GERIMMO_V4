@@ -9,7 +9,7 @@ import { session } from "./banc-intervention";
 
 // Seul l’historique fictif est préparé en SQL. Pour la demande étudiée,
 // la lecture, le dépôt et le rejeu passent par les services de 00.
-async function exemple(pool: Pool) {
+export async function exempleComparables(pool: Pool) {
   const b = await consultationTest(pool);
   const a = await entreprise(pool);
   const demande = await b.demander(a.artisanId);
@@ -33,8 +33,8 @@ async function exemple(pool: Pool) {
 }
 
 export async function verifierComparables(pool: Pool) {
-  const { b, a, ajouter, lire, demande } = await exemple(pool);
-  const voisin = await exemple(pool);
+  const { b, a, ajouter, lire, demande } = await exempleComparables(pool);
+  const voisin = await exempleComparables(pool);
   // Même métier dans une autre organisation, autre métier, autre nature,
   // offre concurrente du même dossier et montant hors saisie.
   await voisin.ajouter(300);
@@ -68,7 +68,7 @@ export async function verifierComparables(pool: Pool) {
 }
 
 export async function verifierRepriseChiffrage(pool: Pool) {
-  const { b, ajouter, lire, demande } = await exemple(pool);
+  const { b, ajouter, lire, demande } = await exempleComparables(pool);
   for (const prix of [9999, 1701, 2400, 1100, 500, 3000]) await ajouter(prix);
   const faits = async () => (await pool.query(
     "select donnees from socle.evenements where organization_id=$1 and type='devis.envoye'", [b.org])).rows;

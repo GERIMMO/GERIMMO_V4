@@ -28,7 +28,13 @@ export function selection(modifies, suivis) {
   }
 
   // La recette de 00 vérifie aussi la séparation des organisations en base.
-  const tests = ["tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette, restauration];
+  // La décision IRL de 01 dépend du jour de Paris. Vérifier l'ordre des
+  // retours sur le schéma actuel et sur la copie historique dès la demande.
+  const tests = [
+    "tests/socle.test.ts", "tests/retours-atomicite.test.ts", recette, restauration,
+    "tests/jour-de-paris-migrations-rejeu.test.ts",
+    "tests/jour-de-paris-suite-migrations-rejeu.test.ts",
+  ];
   const parcours = new Set();
   for (const chemin of suivis) {
     if (/^app\/tests\/[^/]*securite[^/]*\.test\.ts$/.test(chemin)) {
@@ -158,7 +164,11 @@ export function verifierMigrations(noms, lignes) {
 }
 
 function executer() {
-  for (const [variable, base] of [["SUPABASE_DB_URL", "gerimmo_ci_sql"], ["SOCLE_TEST_DB", "gerimmo_ci_socle"]]) {
+  for (const [variable, base] of [
+    ["SUPABASE_DB_URL", "gerimmo_ci_sql"],
+    ["SOCLE_TEST_DB", "gerimmo_ci_socle"],
+    ["GERIMMO_HISTORIQUE_DB", "gerimmo_ci_historique"],
+  ]) {
     const url = new URL(process.env[variable]);
     if (url.hostname !== "127.0.0.1" || url.pathname !== "/" + base || url.search) {
       throw new Error("Base de test locale attendue pour " + variable);

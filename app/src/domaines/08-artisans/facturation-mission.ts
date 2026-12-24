@@ -2,16 +2,13 @@ import "server-only";
 import type { Pool } from "pg";
 import type { Mission } from "@/socle/confirmation-intervention";
 import { etatDepot } from "@/socle/factures-missions";
-import type { Brouillon, Visa } from "./brouillon";
+import { registreBrouillons, type SourcesBrouillon } from "@/socle/brouillons-factures";
+import type { Visa } from "./brouillon";
 
-// Le serveur de 00 fournit le registre privé et ses sources vérifiées.
-// Aucune organisation, aucun mandat ni devis à choisir depuis le formulaire.
-export type Registre = {
-  ouvrir: (mission: Mission) => Promise<Brouillon>;
-  confirmer: (mission: Mission, visa: Visa) => Promise<Brouillon>;
-};
-
-export function facturationMission(pool: Pool, cible: Mission, registre: Registre) {
+// Seul le serveur fournit le coffre. Le formulaire ne choisit ni la mission,
+// ni la version signée du devis, ni le mandat de facturation.
+export function facturationMission(pool: Pool, cible: Mission, sources: SourcesBrouillon) {
+  const registre = registreBrouillons(pool, sources);
   const mission = { ...cible };
   const enAttente = (statut: string) => statut === "attendue" || statut === "refusee";
   return {

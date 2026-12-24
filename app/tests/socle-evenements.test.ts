@@ -1,8 +1,18 @@
+import * as banc from "./socle/banc-intervention";
+import { verifierRaccordSeuil, verifierRefusSeuil } from "./socle/raccord-seuil";
+import {
+  verifierSchemaSeuil, verifierIsolationSeuil, verifierMontantSeuil, verifierRevisionSeuil,
+} from "./socle/seuil-delegation";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
 import { expect, test } from "vitest";
 import { traiterUneLivraison } from "@/socle/evenements";
+// La CI des deux cibles fournit ici la base isolée et refuse tout cas ignoré.
+// Le brouillon ne doit pas anticiper l’événement facture.validee.
+import {
+  verifierRetourBrouillons, verifierAccesBrouillons, verifierConfirmationBrouillon, verifierDepotExterne,
+} from "./socle/brouillons-factures";
 
 const contrats = readFileSync("../docs/EVENEMENTS.md", "utf8")
   .split("\n").filter(ligne => /^\|[a-z_]+\./.test(ligne))
@@ -52,6 +62,17 @@ test("les treize faits initiaux et les onze ajouts ont exactement les rôles et 
 
 // Base jetable dédiée, jamais la base des autres suites de parcours.
 const url = process.env.SOCLE_TEST_DB;
+const casBrouillons = [
+  { nom: "droits privés, retour à vide et double application", verifier: verifierRetourBrouillons },
+  { nom: "contrôle du compte, de la mission, de l’organisation et de la copie signée", verifier: verifierAccesBrouillons },
+  { nom: "réponse perdue, écart justifié, mandat relu et aucun fait avant la décision du bailleur", verifier: verifierConfirmationBrouillon },
+  { nom: "le PDF externe reste possible sans mandat et interdit une seconde facture", verifier: verifierDepotExterne },
+];
+test("le contrat de non-émission exige les quatre scénarios des brouillons", () => {
+  expect(new Set(casBrouillons.map(cas => cas.verifier)).size).toBe(4);
+});
+test.skipIf(!url).each(casBrouillons)("brouillon SQL, $nom", ({ verifier }) => banc.avecBase(verifier));
+
 test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, retour et double application", async () => {
   const cible = new URL(url!);
   expect(cible.hostname).toBe("127.0.0.1");
@@ -233,3 +254,16 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
     await pool.end();
   }
 });
+
+// Les deux CI exigent ce fichier sur PostgreSQL. Vérifier ce qui peut
+// ou non déclencher artisan.choisi, sans changer le contenu de l’événement.
+test.skipIf(!url)("seuil SQL, droits, retour et double application", () => banc.avecBase(verifierSchemaSeuil));
+test.skipIf(!url)("seuil SQL, propriétaire, isolation et reprise", () => banc.avecBase(verifierIsolationSeuil));
+test.skipIf(!url).each([9999, 10000, 10001])("seuil SQL, choix humain à %i centimes",
+  centimes => banc.avecBase(pool => verifierMontantSeuil(pool, centimes)));
+test.skipIf(!url)("seuil SQL, concurrence, ancienne version et nouvelle demande après refus", () =>
+  banc.avecBase(verifierRevisionSeuil));
+test.skipIf(!url)("seuil SQL, réglage sur la page du bailleur, relecture et double confirmation", () =>
+  banc.avecBase(verifierRaccordSeuil));
+test.skipIf(!url)("seuil SQL, refus du réglage par le bailleur quand les travaux incombent au locataire", () =>
+  banc.avecBase(verifierRefusSeuil));

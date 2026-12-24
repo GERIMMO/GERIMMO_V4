@@ -5,9 +5,9 @@ import { avecBase, url } from "../../socle/banc-intervention";
 import { factureTest } from "../../socle/banc-factures";
 import { ecranDomaine } from "../../socle/navigateur";
 import { calculerDevis } from "@/lib/devis-structure";
-import { facturationMission, type Registre } from "@/domaines/08-artisans/facturation-mission";
+import { facturationMission } from "@/domaines/08-artisans/facturation-mission";
 import { visaArtisan, verifierConfirmation, type Brouillon } from "@/domaines/08-artisans/brouillon";
-import { lignes, parcoursBrouillon } from "./parcours-brouillon";
+import { coffreTest, lignes, parcoursBrouillon } from "./parcours-brouillon";
 
 function exemple(): Brouillon {
   return {
@@ -47,33 +47,21 @@ export function scenariosBrouillon() {
   });
 
   test.skipIf(!url)("devis signé, réponse perdue puis PDF validé une seule fois sans réception des travaux", () =>
-    avecBase(pool => parcoursBrouillon(pool, () => {
-      // Copie de test du registre de 00, sans signer ni créer de facture.
-      const copie = exemple();
-      return {
-        ouvrir: async () => ({ ...copie }),
-        confirmer: async (_, visa) => {
-          copie.confirme = true;
-          copie.justification = visa.justification;
-          return { ...copie };
-        },
-      };
-    })), 30000);
+    avecBase(parcoursBrouillon), 30000);
 
   test.skipIf(!url)("mandat manquant ou archive indisponible, le dépôt externe reste possible", () =>
     avecBase(async pool => {
       const t = await factureTest(pool);
       const v = t.version();
-      const copie = { ...exemple(), mandatId: null, finalCentimes: 11000 };
+      const sources = coffreTest(t);
       let indisponible = false;
-      const registre: Registre = {
-        ouvrir: async () => {
+      const dossier = facturationMission(pool, t.mission, {
+        ...sources, mandat: async () => null,
+        archive: async (db, id) => {
           if (indisponible) throw new Error("Information privée du coffre");
-          return copie;
+          return sources.archive(db, id);
         },
-        confirmer: async () => { throw new Error("Aucun mandat"); },
-      };
-      const dossier = facturationMission(pool, t.mission, registre);
+      });
       const afficher = await ecranDomaine("08-artisans", "banc-facture.tsx", "/banc/externe");
       const navigateur = await chromium.launch({ executablePath: process.env.GERIMMO_CHROME || process.env.PLAYWRIGHT_CHROMIUM });
       try {

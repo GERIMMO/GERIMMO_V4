@@ -2,7 +2,7 @@ import { FUSEAU_PARIS } from "@/lib/heure-paris";
 
 export type Echeance = "j7" | "veille";
 export type Destinataire = "artisan" | "locataire";
-export type EtatRappel = "attente" | "suspendu" | "echec" | "simule" | "obsolete";
+export type EtatRappel = "attente" | "suspendu" | "echec" | "simule" | "envoye" | "obsolete";
 
 const jour = new Intl.DateTimeFormat("sv-SE", { timeZone: FUSEAU_PARIS, dateStyle: "short" });
 export const jourParis = (date: Date) => jour.format(date);

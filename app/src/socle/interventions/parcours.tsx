@@ -10,6 +10,7 @@ import { AvisTravaux } from "@/domaines/07-incidents/avis-travaux";
 import { PriseEnCharge } from "@/domaines/07-incidents/prise-en-charge";
 import { FilIncident } from "@/domaines/07-incidents/fil";
 import { Comparaison } from "@/domaines/08-artisans/comparaison";
+import type { Choix } from "@/domaines/08-artisans/choix";
 import { EspaceMission } from "@/domaines/08-artisans/espace-mission";
 import { ExamenFacture } from "@/domaines/08-artisans/decision-facture";
 import { Agenda, libelle } from "@/domaines/09-rendez-vous/agenda";
@@ -38,7 +39,15 @@ function Disponibilites({ agenda, envoyer, lecture }: { agenda: Calendrier; envo
 }
 
 function Propriete({ fiche, envoyer }: { fiche: DossierBailleur; envoyer: Envoyer }) {
-  const { dossier, offres, mission, alerte, rapport, facture } = fiche;
+  const { dossier, offres, mission, alerte, rapport, facture, seuil } = fiche;
+  const comparaison = offres && seuil && {
+    offres,
+    choisirAction: (choix: Choix) => envoyer({ action: "choisir", dossier, choix }),
+    delegation: {
+      initial: seuil,
+      enregistrerAction: (centimes: number, version: number) => envoyer({ action: "seuil", dossier, centimes, version }),
+    },
+  };
   return <>
     <Garanties suivi={fiche.garanties}
       enregistrerAction={depot => envoyer({ action: "garantie", dossier, depot })}
@@ -47,7 +56,7 @@ function Propriete({ fiche, envoyer }: { fiche: DossierBailleur; envoyer: Envoye
       qualifierAction={decision => envoyer({ action: "qualifier", dossier, decision })} />}
     {offres && <>
       {offres.length + fiche.demandes < 2 && <Consulter fiche={fiche} envoyer={envoyer} />}
-      <Comparaison offres={offres} choisirAction={choix => envoyer({ action: "choisir", dossier, choix })} />
+      {comparaison && <Comparaison key={seuil?.version} {...comparaison} />}
     </>}
     {mission && alerte && <Arbitrage alerte={alerte} arbitrerAction={accord => envoyer({ action: "arbitrer", mission, accord })} />}
     {fiche.date && <p className="mx-auto max-w-lg p-4">Rendez-vous · {libelle(fiche.date)} (heure de Paris)</p>}

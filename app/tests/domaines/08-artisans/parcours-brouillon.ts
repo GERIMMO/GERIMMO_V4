@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { expect } from "vitest";
 import type { Pool } from "pg";
@@ -5,7 +6,8 @@ import { logement, session } from "../../socle/banc-intervention";
 import { missionTest } from "../../socle/banc-missions";
 import { pieceFacture } from "../../socle/banc-factures";
 import { ecranDomaine } from "../../socle/navigateur";
-import { facturationMission, type Registre } from "@/domaines/08-artisans/facturation-mission";
+import type { SourcesBrouillon } from "@/socle/brouillons-factures";
+import { facturationMission } from "@/domaines/08-artisans/facturation-mission";
 import type { Visa } from "@/domaines/08-artisans/brouillon";
 import { deposerFacture, examinerFacture, traiterFacture } from "@/socle/factures-missions";
 
@@ -14,11 +16,23 @@ export const lignes = [
   { libelle: "Pose", quantite: 1.5, prix_unitaire_ht_cents: 4000, tva_bps: 1000 },
 ];
 
-// Même parcours sur le banc de 08 et avec le registre privé de 00.
-// Le fournisseur de la copie signée est la seule dépendance variable.
-export async function parcoursBrouillon(pool: Pool, fournir: (
-  t: Awaited<ReturnType<typeof missionTest>>,
-) => Registre) {
+// Les justificatifs sont fictifs. L’écran, les contrôles du registre et les
+// écritures en base sont les mêmes que ceux du parcours de facturation.
+export function coffreTest(t: Awaited<ReturnType<typeof missionTest>>): SourcesBrouillon {
+  const mandat = {
+    id: randomUUID(), organisationId: t.b.org, artisanId: t.a.artisanId, acceptePar: t.a.compte, actif: true,
+  };
+  return {
+    photo: t.depot,
+    archive: async (_, id) => id !== t.a.devisId ? null : {
+      ...t.mission, artisanId: t.a.artisanId, devisId: id, version: 2, lignes,
+      empreinte: "a".repeat(64), prive: true, signatureVerifiee: true,
+    },
+    mandat: async () => mandat,
+  };
+}
+
+export async function parcoursBrouillon(pool: Pool) {
   const voisin = await logement(pool);
   const t = await missionTest(pool);
   await t.repondre({ accepte: true });
@@ -26,8 +40,8 @@ export async function parcoursBrouillon(pool: Pool, fournir: (
   await t.commencer();
   await t.finir({ ...t.rapport, centimes: 11500 });
   const piece = pieceFacture(t.mission, t.a.compte, t.depot, 11500);
-  const registre = fournir(t);
-  const dossier = facturationMission(pool, t.mission, registre);
+  const sources = coffreTest(t);
+  const dossier = facturationMission(pool, t.mission, sources);
   const faits = async () => (await pool.query(
     `select type,donnees from socle.evenements where organization_id=$1
       and type in ('facture.validee','intervention.terminee')`, [t.b.org])).rows;
@@ -95,13 +109,16 @@ export async function parcoursBrouillon(pool: Pool, fournir: (
     expect(await page.getByRole("button", { name: "Déposer la facture" }).count()).toBe(1);
     expect(depots).toEqual([]);
     expect(await faits()).toEqual([]);
-    expect((await dossier.consulter()).copie?.id).toBe(copie.id);
+    // Une autre instance du serveur doit retrouver le même accord après la coupure.
+    const reprise = facturationMission(pool, t.mission, sources);
+    expect((await reprise.consulter()).copie).toEqual({ ...copie, confirme: true, justification: "Joint supplémentaire" });
+    await expect(reprise.confirmer({ ...visas[0], justification: "Autre" })).rejects.toThrow("déjà confirmé");
 
     session.compte = voisin.bailleur;
     await expect(dossier.consulter()).rejects.toThrow("refusé");
     await expect(dossier.confirmer(visas[0])).rejects.toThrow("refusé");
     session.compte = t.a.compte;
-    const etranger = facturationMission(pool, { ...t.mission, organisationId: voisin.organisationId }, registre);
+    const etranger = facturationMission(pool, { ...t.mission, organisationId: voisin.organisationId }, sources);
     await expect(etranger.consulter()).rejects.toThrow();
     await expect(etranger.confirmer(visas[0])).rejects.toThrow();
 

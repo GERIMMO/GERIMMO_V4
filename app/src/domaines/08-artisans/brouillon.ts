@@ -1,17 +1,6 @@
-import type { LigneDevisCalculee } from "@/lib/devis-structure";
-
-// Vue privée fournie par le registre de 00. Ni les lignes ni la preuve
-// de signature ne sont acceptées en entrée lors de la confirmation.
-export type Brouillon = {
-  id: string; version: number; lignes: LigneDevisCalculee[];
-  devisCentimes: number; finalCentimes: number; mandatId: string | null;
-  confirme: boolean; justification: string | null;
-};
-
-export type Visa = {
-  id: string; version: number; finalCentimes: number; mandatId: string;
-  confirme: true; justification: string;
-};
+// Ces types ne chargent pas le registre serveur dans le navigateur.
+import type { BrouillonFacture as Brouillon, VisaArtisan as Visa } from "@/socle/brouillons-factures";
+export type { Brouillon, Visa };
 
 export function visaArtisan(b: Brouillon, accord: boolean, motif: string): Visa {
   if (accord !== true || b.confirme || !b.mandatId) throw new Error("Confirmation et mandat actif requis.");

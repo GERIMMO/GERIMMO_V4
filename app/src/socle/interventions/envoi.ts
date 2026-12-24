@@ -7,6 +7,7 @@ import type { FactureAffichee } from "@/domaines/08-artisans/decision-facture";
 import type { interventionAction } from "./actions";
 
 type Retours = {
+  seuil: { centimes: number | null; version: number };
   preuve: string;
   photo: PhotoBot; apres: string;
   chercher: EntrepriseTrouvee[];

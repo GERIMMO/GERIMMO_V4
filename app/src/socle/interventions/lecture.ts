@@ -9,6 +9,7 @@ import { garantiesDuBailleur } from "../garanties-travaux";
 import { repereIncident } from "../recidives";
 import { consulterSuivi } from "../suivi-incidents";
 import { comparerDevis } from "../choix-artisan";
+import { lireSeuil } from "../seuil-delegation";
 import { missionArtisan } from "../missions";
 import { alerteBailleur } from "../arbitrages-planning";
 import { ouvrirArbitrage, type RolePlanning } from "../planning-missions";
@@ -77,12 +78,17 @@ async function coteBailleur(pool: Pool, dossier: Dossier) {
   const { repere, garanties } = await garantiesDuBailleur(pool,dossier);
   const fiche = etat.qualifie || repere.clos ? null : await apercuBailleur(pool,dossier,signalement);
   const offres = etat.consulter && !mission ? await comparerDevis(pool,dossier) : null;
+  // Les offres sont lues ensemble sous verrou. Sans devis, le bailleur
+  // peut déjà régler son seuil, sans exposer ce montant aux autres rôles.
+  const seuil = !offres ? null : offres.length
+    ? { centimes: offres[0].seuilCentimes ?? null, version: offres[0].versionSeuil ?? 0 }
+    : await lireSeuil(pool, dossier);
   const alerte = mission && etat.planifie && !date ? await alerteBailleur(pool,mission) : null;
   const rapport = mission && etat.termine ? await rapportBailleur(pool,mission) : null;
   const document = mission && etat.facture ? await examinerFacture(pool,mission,justificatifs) : null;
   const facture = document && { factureId: document.factureId, revision: document.revision,
     centimes: document.centimes, montantFinal: document.montantFinal, aRevoir: document.aRevoir, statut: document.statut };
-  return { role: "bailleur" as const, dossier, suivi, repere, garanties, fiche, offres, demandes, travaux, mission, date, alerte, rapport, facture };
+  return { role: "bailleur" as const, dossier, suivi, repere, garanties, fiche, offres, seuil, demandes, travaux, mission, date, alerte, rapport, facture };
 }
 
 async function coteArtisan(pool: Pool, mission: Mission) {

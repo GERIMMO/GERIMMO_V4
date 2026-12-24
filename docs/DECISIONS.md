@@ -43,3 +43,4 @@
 - 2026-12-23 • 08-08 conserve en gestion directe un seuil TTC facultatif par consultation qualifiée. Le choix humain reste obligatoire. Un dépassement strict exige l’accord du propriétaire sur la version courante. Deux demandes au maximum en parallèle, une place libérée après refus.
 - 2026-12-24 • Étape 1-audit : audit visuel complet. Elle se fait juste après la phase 1 bis, avant la publication de la n° 447 et avant toute autre phase.
 - 2026-12-24 • 08-07 compare les forfaits TTC de même métier et nature, hors incident courant et dans la même organisation. Seule la médiane de cinq devis distincts ou plus est proposée à l’artisan. Son montant corrigé fait foi au dépôt.
+- 2026-12-24 • 00 raccorde le formulaire de 08-07 à la page d’intervention du banc isolé. Le devis déposé conserve le prix confirmé par l’artisan et le bailleur choisit séparément l’entreprise.

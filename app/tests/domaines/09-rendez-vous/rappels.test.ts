@@ -1,3 +1,4 @@
+import "./service-rappels";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Pool } from "pg";

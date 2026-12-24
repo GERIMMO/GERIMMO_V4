@@ -85,6 +85,14 @@ Une ligne ouverte dans [le registre privé](../app/supabase/migrations/202612220
 
 La réservation, le report et l’annulation de 09 conservent leurs événements. Pour le carnet historique, la fonction de contrôle utilise le même verrou de transaction de l’artisan avant chaque inscription à l’état retenu. Elle refuse le chevauchement sans donner l’origine du conflit. Le carnet reste privé. [Le retour](../app/supabase/retours-arriere/20261222082942_socle_agendas_interventions.retour.sql) retire la lecture et le contrôle après arrêt des écritures et retrait de l’écran partagé. Il conserve toutes les dates.
 
+### Livraison des rappels · 09-08
+
+La [mission de rappel existante](../app/src/lib/missions-planifiees/rappels.ts) consulte [les deux plannings](../app/supabase/migrations/20261223150840_socle_rappels_service.sql) avec son seul compte de service. Les rendez-vous historiques gardent leurs fonctions, placées dans le schéma privé. Pour 09, la référence transmise à cette mission désigne le créneau. Le courriel reprend la référence courte de l’intervention affichée dans les agendas. Le contrôle durable relit la même liste avant l’envoi. Une annulation, un report, un démarrage ou un retrait d’accès invalide la preuve. Un congé sans preuve d’occupation suspend le rappel du locataire. Aucun nouveau destinataire n’est ajouté.
+
+L’interrupteur Q6 reste fermé par défaut. En cas de panne, vérifier le journal des courriels puis relancer la mission dans la journée. Le service retrouve la même clé. Un accusé ne peut être consigné qu’une fois pour le créneau, la personne et l’échéance. Le journal de 09 ne contient ni adresse ni contenu. Les échecs restent dans le suivi durable. Les simulations isolées restent identifiées séparément et un rappel déjà envoyé ne peut plus être simulé.
+
+[Retour arrière](../app/supabase/retours-arriere/20261223150840_socle_rappels_service.retour.sql) après arrêt de la mission. Les fonctions historiques reprennent leur place. Le retour refuse de perdre la trace d’un envoi confirmé. [Les essais](../app/tests/domaines/09-rendez-vous/service-rappels.ts) passent par la sélection et la preuve SQL, puis par le service de courriel durable. Le fournisseur externe et les destinataires sont fictifs.
+
 ### R4 dans les espaces habituels · phase 1 bis, 05/20
 
 Le [locataire](../app/src/app/locataire/%5BorgId%5D/demandes/page.tsx) signale et suit sa demande. Le [propriétaire en gestion directe](../app/src/app/agence/%5BorgId%5D/incidents/page.tsx) qualifie, consulte des artisans, confirme son choix, arbitre un désaccord et examine la facture. L’[artisan](../app/src/app/artisan/devis/page.tsx) répond depuis **Demandes de devis**. Les disponibilités sont déposées séparément. La réservation présente le même horaire dans les trois espaces. Le locataire voit l’avancement sans le prix, le PDF ni le motif d’un refus de facture.

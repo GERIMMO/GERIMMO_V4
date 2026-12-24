@@ -33,9 +33,13 @@ async function situation(pool: Pool) {
   };
   const lire = () => lireRevision(pool,source,cible);
   const decider = (empreinte: string, choix: "valider" | "ecarter") => deciderRevision(pool,source,cible,empreinte,choix);
-  async function preuve(empreinte: string) {
-    const { rows: [r] } = await pool.query("select clock_timestamp() as instant");
-    const p = { ...cible,empreinte,preuveId:randomUUID(),horodatage:r.instant.toISOString(),transmissionVerifiee:true };
+  async function preuve(empreinte: string, instant?: string) {
+    // Une Date JavaScript perd les microsecondes. La preuve fictive pourrait
+    // alors précéder la décision, même si PostgreSQL vient de la produire.
+    const { rows: [r] } = await pool.query<{ horodatage: string }>(
+      `select to_char(coalesce($1::timestamptz, clock_timestamp()) at time zone 'UTC',
+        'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as horodatage`, [instant]);
+    const p = { ...cible,empreinte,preuveId:randomUUID(),horodatage:r.horodatage,transmissionVerifiee:true };
     pieces.set(p.preuveId,p);
     return p;
   }
@@ -47,6 +51,17 @@ function signature(vue: VueRevision) {
   if (vue.etat !== "proposition") throw new Error(vue.motif);
   return vue.empreinte;
 }
+
+test.skipIf(!url)("révision SQL, la preuve conserve les microsecondes de PostgreSQL", () => avecBase(async pool => {
+  const b = await situation(pool);
+  // Même milliseconde pour la décision et la preuve, mais 80 microsecondes d’écart.
+  const p = await b.preuve(signature(await b.lire()), "2026-04-16T13:00:00.123890+02:00");
+  expect(p.horodatage).toBe("2026-04-16T11:00:00.123890Z");
+  const { rows: [ordre] } = await pool.query(
+    `select $1::timestamptz between '2026-04-16T11:00:00.123810Z'::timestamptz
+      and '2026-04-16T11:00:00.123995Z'::timestamptz as valide`, [p.horodatage]);
+  expect(ordre.valide).toBe(true);
+}));
 
 test.skipIf(!url)("révision SQL, R7, validation et transmission sont deux faits distincts", () => avecBase(async pool => {
   const b = await situation(pool);

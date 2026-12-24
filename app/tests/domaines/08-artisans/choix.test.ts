@@ -1,4 +1,5 @@
 import "./reseau";
+import { scenariosDevisModifiable } from "./devis-modifiable";
 import { scenariosDelegation } from "./delegation";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import { livrerConsultation } from "@/socle/consultations-artisans";
 import { consulterSuivi, livrerSuivi } from "@/socle/suivi-incidents";
 
 describe("Seuil fixé par le propriétaire", scenariosDelegation);
+describe("08-07 · Devis modifiable", scenariosDevisModifiable);
 
 const jour = "2026-12-21";
 const exemple = { centimes: 8400, emisLe: "2026-12-10", valableJusquAu: jour };

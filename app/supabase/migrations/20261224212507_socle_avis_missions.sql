@@ -19,6 +19,18 @@ alter table public.artisan_evaluations
   add constraint avis_artisan_choisi foreign key (organization_id,mission_id,artisan_id)
     references socle.missions_artisans(organization_id,id,artisan_id);
 
+create index if not exists missions_avis_par_organisation
+  on public.artisan_evaluations(organization_id,mission_id,artisan_id);
+
+-- Projection privée modifiable, sans motif ni accès aux notes historiques.
+-- Les permissions et politiques de la table restent celles de l'appelant.
+create or replace view socle.avis_missions with (security_invoker = true) as
+  select organization_id,mission_id,artisan_id,source,evaluateur_account_id,
+         note_globale,note_qualite,note_delai,note_prix,retiree_le
+  from public.artisan_evaluations where mission_id is not null
+  with local check option;
+revoke all on socle.avis_missions from public,anon,authenticated,service_role;
+
 -- Le retrait ne rouvre jamais le droit de noter. Même règle que sur l'ancien parcours.
 create unique index if not exists un_avis_par_mission_et_source
   on public.artisan_evaluations(organization_id,mission_id,source) where mission_id is not null;

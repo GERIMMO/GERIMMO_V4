@@ -60,6 +60,7 @@ language sql stable security definer set search_path = '' as $$
     );
 $$;
 
+drop view if exists socle.avis_missions;
 alter table public.artisan_evaluations
   alter column intervention_id set not null,
   drop constraint if exists avis_une_origine,

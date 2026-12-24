@@ -10,7 +10,7 @@ export type InvitationAvis = { intervention: string; periode: number };
 export type AvisMission =
   | { etat: "invite"; invitation: InvitationAvis; entreprise: string }
   | { etat: "depose" }
-  | { etat: "retire"; motif: string };
+  | { etat: "retire"; motif: string | null };
 
 function mesurer(role: Role, saisie: Notes) {
   const champs = role === "locataire" ? "globale" : "delai,prix,qualite";
@@ -55,9 +55,8 @@ async function ouvrir(db: PoolClient, d: Dossier, role: Role, compte: string) {
   const source = role === "bailleur" ? "gerant" : "locataire";
   const ref = [d.organisationId,mission.id,source];
   const { rows: [avis] } = await db.query(
-    `select evaluateur_account_id=$4 auteur, note_globale,note_qualite,note_delai,note_prix,
-            case when evaluateur_account_id=$4 then retrait_motif end motif
-       from public.artisan_evaluations
+    `select evaluateur_account_id=$4 auteur, note_globale,note_qualite,note_delai,note_prix,retiree_le
+       from socle.avis_missions
       where organization_id=$1 and mission_id=$2 and source=$3 for share`, [...ref,compte]);
   if (avis && !avis.auteur) return null;
   const invitation = { intervention: String(mission.id), periode: Number(cloture.numero) };
@@ -70,7 +69,14 @@ export async function demandeAvis(pool: Pool, dossier: Dossier, role: Role): Pro
     const vue = await ouvrir(db,dossier,role,compte);
     if (!vue) return null;
     if (!vue.avis) return { etat: "invite", invitation: vue.invitation, entreprise: vue.entreprise };
-    return vue.avis.motif !== null ? { etat: "retire", motif: vue.avis.motif } : { etat: "depose" };
+    if (!vue.avis.retiree_le) return { etat: "depose" };
+    // Le compte vient de la session vérifiée. Le paramètre de transaction
+    // alimente auth.uid() uniquement pour la lecture réservée à l'auteur.
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[compte]);
+    const { rows: [retrait] } = await db.query(
+      `select retrait_motif from public.retraits_de_mes_notes($1)
+        where intervention_id=$2 and source=$3`, vue.ref);
+    return { etat: "retire", motif: retrait?.retrait_motif ?? null };
   });
 }
 
@@ -89,7 +95,7 @@ export async function deposerAvis(pool: Pool, dossier: Dossier, role: Role, cibl
       throw new Error("Avis déjà enregistré.");
     }
     await db.query(
-      `insert into public.artisan_evaluations
+      `insert into socle.avis_missions
        (organization_id,mission_id,source,artisan_id,evaluateur_account_id,note_globale,note_qualite,note_delai,note_prix)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [...ref,artisan,compte,...notes]);
   });

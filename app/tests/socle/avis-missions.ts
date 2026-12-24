@@ -76,7 +76,12 @@ export async function verifierInvitations(pool: Pool) {
     `select relrowsecurity and not has_table_privilege('authenticated',oid,'insert, update, delete')
        and not has_column_privilege('authenticated',oid,'retrait_motif','select')
        and not has_column_privilege('authenticated',oid,'mission_id','select')
-       and not has_any_column_privilege('anon',oid,'select') protegee
+       and not has_any_column_privilege('anon',oid,'select')
+       and not has_table_privilege('authenticated','socle.avis_missions','select, insert, update, delete')
+       and not has_table_privilege('anon','socle.avis_missions','select, insert, update, delete')
+       and not has_table_privilege('service_role','socle.avis_missions','select, insert, update, delete')
+       and not exists (select 1 from information_schema.columns where table_schema='socle'
+                       and table_name='avis_missions' and column_name='retrait_motif') protegee
        from pg_class where oid='public.artisan_evaluations'::regclass`);
   expect(droits.rows).toEqual([{ protegee: true }]);
   await Promise.all([executer(pool,actuelle),executer(pool,actuelle)]);

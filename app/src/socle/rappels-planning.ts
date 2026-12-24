@@ -131,7 +131,7 @@ export async function simulerRappel(
       `select creneau_id,destinataire,compte_id,echeance,etat from socle.rappels_planning
         where organization_id=$1 and intervention_id=$2 and id=$3 for update`, [...referenceMission(m),id]);
     if (!r) throw new Error("Rappel introuvable.");
-    if (r.etat === "simule" || r.etat === "obsolete") return r.etat;
+    if (r.etat === "envoye" || r.etat === "simule" || r.etat === "obsolete") return r.etat;
     if (r.etat === "echec") lireTicket(ticket ?? "");
     else if (ticket !== undefined) throw new Error("Aucun échec à reprendre.");
     const noter = async (etat: EtatRappel) => {

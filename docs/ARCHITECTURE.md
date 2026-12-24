@@ -143,6 +143,16 @@ Les arrêts global et « rappels » interrompent le passage. Sur la base jetable
 
 L’espace du bailleur passe par [la recherche contrôlée](../app/src/socle/interventions/acces.ts). Une entreprise qui remplit les conditions mais est temporairement absente est indiquée séparément, sans le début ni le motif d’absence. [Retour](../app/supabase/retours-arriere/20261222151631_socle_absence_consultation.retour.sql) avant la suppression des absences ou de la fonction du jour de Paris, après arrêt des envois. Aucun changement de données ou de droits directs.
 
+### 00 · Registre des brouillons de facture pour 08
+
+Le [registre serveur](../app/src/socle/brouillons-factures.ts) conserve une seule copie par organisation et mission dans [socle.brouillons_factures](../app/supabase/migrations/20261224112534_socle_brouillons_factures.sql). RLS est active et les rôles API n’ont aucun accès direct. La transaction verrouille la mission puis son compte rendu, dans le même ordre que le dépôt externe. Seul l’artisan retenu peut préparer la copie après contrôle de la photo. Une version différente, même au même montant, ne remplace jamais la copie signée. Le registre conserve le montant final à part et impose une justification en cas d’écart.
+
+Le coffre du serveur doit attester le devis signé avec ses lignes et son empreinte, puis relire le mandat actif accepté par ce compte. Les [essais](../app/tests/socle/brouillons-factures.ts) fournissent ces preuves fictives. Aucun fournisseur réel ni formulaire connecté dans ce lot. La confirmation explicite de l’artisan est horodatée. Elle ne vaut ni réception des travaux ni accord du bailleur. Aucun événement au stade du brouillon. Seule la validation d’une facture déposée par le circuit existant peut émettre `facture.validee`. Q14 reste fermé. Le [retour](../app/supabase/retours-arriere/20261224112534_socle_brouillons_factures.retour.sql) refuse de perdre le premier brouillon.
+
+Le retrait ou le remplacement du mandat laisse l’artisan toujours habilité relire sa propre confirmation historique, sans mandat utilisable. Toute nouvelle confirmation est alors refusée.
+
+[Le test du contrat](../app/tests/socle-evenements.test.ts) importe explicitement quatre fonctions de vérification du registre et les exécute sur la base jetable des deux contrôles GitHub. Un test exige quatre fonctions distinctes. La CI refuse les cas ignorés lors du passage SQL. Seul l’essai du retour à vide utilise un schéma temporaire dédié créé et annulé dans la transaction. Les droits, les écritures et le refus du retour après préparation sont vérifiés sur les tables migrées du banc.
+
 ### 08-08 · Seuil de délégation en gestion directe
 
 Le [service de 00](../app/src/socle/seuil-delegation.ts) conserve les versions du seuil TTC fixé par le propriétaire dans `socle.seuils_delegation`, par organisation et consultation qualifiée. Le serveur vérifie la détention du lot pour la lecture, le réglage et le choix. RLS active, aucun accès direct depuis les rôles API. Aucun accès aux mandats d’agence de 02. Sans réglage, le bailleur continue de choisir lui-même. Zéro demande un accord supplémentaire pour tout devis positif.

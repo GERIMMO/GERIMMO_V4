@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import { expect } from "vitest";
+import { expect, test } from "vitest";
+import { verifierPageDevis } from "./raccord-devis";
 import { chromium } from "@playwright/test";
-import { logement, session } from "./banc-intervention";
+import { avecBase, logement, session, url } from "./banc-intervention";
 import { ecranDomaine } from "./navigateur";
 import { entreprise, travaux } from "./banc-artisans";
 import { pieceFacture } from "./banc-factures";
@@ -22,6 +23,11 @@ import { terminerMission } from "@/socle/rapport-mission";
 import { traiterFacture, examinerFacture, deposerFacture } from "@/socle/factures-missions";
 import { livrerFacture } from "@/socle/decompte-charges";
 import { livrerPlanning } from "@/socle/planning-missions";
+
+// Les deux CI installent Chromium après les tests du contrat SQL. Ce scénario
+// fait partie du parcours commun de 00 chargé par la recette des trois espaces.
+test.skipIf(!url)("devis SQL, la page de l’artisan transmet le prix corrigé à celle du bailleur", () =>
+  avecBase(verifierPageDevis), 30000);
 
 // 00 pilote les vrais composants et services sur la même base. Seules
 // les identités, le coffre et les pièces de ces comptes sont fictifs.

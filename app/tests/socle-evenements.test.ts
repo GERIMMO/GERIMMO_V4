@@ -1,5 +1,5 @@
 import * as banc from "./socle/banc-intervention";
-import { verifierComparables, verifierRepriseChiffrage, verifierPageDevis } from "./socle/comparables-devis";
+import { verifierComparables, verifierRepriseChiffrage } from "./socle/comparables-devis";
 import { verifierRaccordSeuil, verifierRefusSeuil } from "./socle/raccord-seuil";
 import {
   verifierSchemaSeuil, verifierIsolationSeuil, verifierMontantSeuil, verifierRevisionSeuil,
@@ -260,9 +260,6 @@ test.skipIf(!url)("devis SQL, lecture isolée et prix médian uniquement à cinq
   banc.avecBase(verifierComparables));
 test.skipIf(!url)("devis SQL, aucun envoi à la lecture et un seul devis.envoye au rejeu du prix corrigé", () =>
   banc.avecBase(verifierRepriseChiffrage));
-
-test.skipIf(!url)("devis SQL, la page de l’artisan transmet le prix corrigé à celle du bailleur", () =>
-  banc.avecBase(verifierPageDevis), 30000);
 
 // Les deux CI exigent ce fichier sur PostgreSQL. Vérifier ce qui peut
 // ou non déclencher artisan.choisi, sans changer le contenu de l’événement.

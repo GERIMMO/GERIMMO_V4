@@ -1,6 +1,6 @@
 import * as banc from "./socle/banc-intervention";
 import { verifierInvitations, verifierRetrait } from "./socle/avis-missions";
-import { verifierExclusion, verifierMissionProtegee, verifierCourseExclusion } from "./socle/exclusions-artisans";
+import { verifierExclusion, verifierMissionProtegee, verifierCourseExclusion, verifierLimiteExclusion } from "./socle/exclusions-artisans";
 import { verifierComparables, verifierRepriseChiffrage } from "./socle/comparables-devis";
 import { verifierRaccordSeuil, verifierRefusSeuil } from "./socle/raccord-seuil";
 import {
@@ -281,6 +281,7 @@ test.skipIf(!url)("avis SQL, clôture, validation, ancien onglet, isolation et d
 test.skipIf(!url)("avis SQL, seuil commun et retrait par la supervision, motif réservé à l’auteur", () =>
   banc.avecBase(verifierRetrait));
 
+test.skipIf(!url)("exclusion SQL, commande fermée hors du banc", verifierLimiteExclusion);
 test.skipIf(!url)("exclusion SQL, supervision seule, carnet local, levée et suspension", () =>
   banc.avecBase(verifierExclusion));
 test.skipIf(!url)("exclusion SQL, ne pas interrompre la mission ou la facture", () =>

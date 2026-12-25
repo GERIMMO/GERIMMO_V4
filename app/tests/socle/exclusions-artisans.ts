@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Pool } from "pg";
+import { Pool } from "pg";
 import { expect } from "vitest";
 import { session } from "./banc-intervention";
 import { consultationTest, entreprise } from "./banc-artisans";
@@ -27,6 +27,21 @@ export async function supervisionExclusions(pool: Pool) {
       where artisan_id=$1 order by created_at desc,id desc`,[id]);
   }
   return { sa, agir, decider, historique };
+}
+
+// L'autre base jetable du même serveur ne doit pas activer la commande.
+// Aucun compte ni aucune fiche ne sont créés dans cette seconde base.
+export async function verifierLimiteExclusion() {
+  const cible = new URL(process.env.SOCLE_TEST_DB!);
+  expect(cible.hostname).toBe("127.0.0.1");
+  expect(cible.pathname).toBe("/gerimmo_ci_socle");
+  expect(cible.search).toBe("");
+  cible.pathname = "/gerimmo_ci_sql";
+  const autre = new Pool({ connectionString: cible.href });
+  try {
+    await expect(autre.query("select public.decider_exclusion_artisan(null,true,'Essai',null)"))
+      .rejects.toThrow("banc local");
+  } finally { await autre.end(); }
 }
 
 export async function verifierExclusion(pool: Pool) {
@@ -64,6 +79,9 @@ export async function verifierExclusion(pool: Pool) {
     expect(await historique(id,client.bailleur)).toEqual([]);
   }
   const decision = lignes[0].id;
+  await expect(agir(sa,"select public.artisan_decider_plateforme($1,'levee_blacklist',null)",[id]))
+    .rejects.toThrow("motif");
+  expect(await historique(id)).toEqual(lignes);
   await expect(decider(id,false,"",decision)).rejects.toThrow("motif");
   await expect(decider(id,false,"Après examen",decision,b.bailleur)).rejects.toThrow("supervision");
   await decider(id,false,"Après examen",decision);
@@ -71,6 +89,12 @@ export async function verifierExclusion(pool: Pool) {
   await expect(decider(id,true,motif,null)).rejects.toThrow("changé");
   expect(await historique(id)).toEqual([
     { id: expect.any(String),decision: "levee_blacklist",motif: "Après examen",decide_par: sa }, ...lignes,
+  ]);
+  const traces = await pool.query(
+    `select details from public.audit_log where account_id=$1 and action='exclusion_artisan' order by created_at`,[sa]);
+  expect(traces.rows).toEqual([
+    { details: { artisan_id: id, decision: "blacklist_globale" } },
+    { details: { artisan_id: id, decision: "levee_blacklist" } },
   ]);
   expect(await demander(b)).toBe(premiere);
   await expect(demander(a)).rejects.toThrow("indisponible");
@@ -122,7 +146,15 @@ export async function verifierMissionProtegee(pool: Pool) {
   await expect(exclusion()).rejects.toThrow("intervention");
   expect(await historique(id)).toEqual([]);
   session.compte = t.b.bailleur;
-  await traiterFacture(pool,t.mission,{ factureId,revision: 1,centimes: 11000,valider: true,confirme: true },p.pieces);
+  await traiterFacture(pool,t.mission,{ factureId,revision: 1,centimes: 11000,valider: false,motif: "Pièce à corriger" },p.pieces);
+  await expect(exclusion()).rejects.toThrow("intervention");
+  session.compte = t.a.compte;
+  const correction = pieceFacture(t.mission,t.a.compte,t.depot);
+  const seconde = await deposerFacture(pool,t.mission,correction.documentId,correction.pieces);
+  session.compte = t.b.bailleur;
+  await traiterFacture(pool,t.mission,{
+    factureId: seconde,revision: 2,centimes: 11000,valider: true,confirme: true,
+  },correction.pieces);
   await exclusion();
   expect(await historique(id)).toHaveLength(1);
 }

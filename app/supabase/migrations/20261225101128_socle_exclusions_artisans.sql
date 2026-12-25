@@ -66,6 +66,31 @@ create or replace trigger verifier_exclusion_avant_accord
   for each row when (new.reponse='acceptee')
   execute function socle.verifier_exclusion_avant_accord();
 
+-- L'ancienne commande de supervision reste utilisable. Contrôler aussi les
+-- décisions qui arrivent par ce chemin. Toute erreur annule la transaction.
+create or replace function socle.tracer_exclusion_artisan()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_super_admin() is not true or new.decide_par is distinct from auth.uid() then
+    raise exception 'Accès réservé à la supervision.';
+  end if;
+  if length(btrim(coalesce(new.motif,''), E' \t\r\n' || chr(160))) not between 1 and 1000 then
+    raise exception 'Précisez le motif de cette décision.';
+  end if;
+  -- Après l'attente du verrou de la fiche, dater la décision au moment
+  -- de son inscription et non à l'ouverture de la transaction.
+  new.created_at := clock_timestamp();
+  perform public.log_sa_access(null,'exclusion_artisan',
+    jsonb_build_object('artisan_id',new.artisan_id,'decision',new.decision));
+  return new;
+end;
+$$;
+revoke all on function socle.tracer_exclusion_artisan() from public,anon,authenticated,service_role;
+create or replace trigger tracer_exclusion_artisan
+  before insert on public.artisan_validations
+  for each row when (new.decision in ('blacklist_globale','levee_blacklist'))
+  execute function socle.tracer_exclusion_artisan();
+
 -- La fiche affiche les décisions par date puis identifiant décroissants.
 -- Le serveur compare la dernière décision affichée sous verrou et conserve
 -- l'historique déjà utilisé par la supervision et par l'artisan concerné.
@@ -74,12 +99,17 @@ create or replace function public.decider_exclusion_artisan(
 ) returns void language plpgsql security definer set search_path = '' as $$
 declare
   auteur uuid := auth.uid();
-  motif_saisi text := btrim(coalesce(p_motif,''), E' \t\r\n');
+  motif_saisi text := btrim(coalesce(p_motif,''), E' \t\r\n' || chr(160));
   choix public.artisan_decision_plateforme;
   exclu boolean;
   derniere public.artisan_validations;
   avant uuid;
 begin
+  -- Le circuit de notification de l'article A10 ne couvre pas encore
+  -- l'exclusion. En attendant, réserver la nouvelle commande au banc.
+  if current_database() <> 'gerimmo_ci_socle' then
+    raise exception 'Commande réservée au banc local.';
+  end if;
   if auteur is null or public.is_super_admin() is not true then
     raise exception 'Accès réservé à la supervision.';
   end if;
@@ -107,8 +137,6 @@ begin
   -- Un seul circuit pour le profil, les consultations historiques et la trace.
   -- Le motif reste dans la décision et ne passe jamais dans le journal.
   perform public.artisan_decider_plateforme(p_artisan,choix,motif_saisi);
-  perform public.log_sa_access(null,'exclusion_artisan',
-    jsonb_build_object('artisan_id',p_artisan,'decision',choix));
 end;
 $$;
 revoke all on function public.decider_exclusion_artisan(uuid,boolean,text,uuid) from public,anon,service_role;

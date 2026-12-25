@@ -60,4 +60,90 @@ if (process.env.E2E_USE_BUILD === "1") {
       await expect(page.getByRole("heading", { name: "Rendez-vous à arbitrer" })).toHaveCount(0);
     });
   }
+
+  for (const cas of ["silence", "réserves", "accord"] as const) {
+    test("essai complet • assistant, horaires, " + cas + " et décision sur la facture", async ({ page }) => {
+      await ouvrirEssai(page);
+      const envois: string[] = [];
+      page.on("request", r => { if (!["GET","HEAD"].includes(r.method())) envois.push(r.method()); });
+      const bouton = (name: RegExp) => page.getByRole("button", { name });
+      const texte = (t: string) => page.getByText(t, { exact: true });
+      const largeur = async () => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      };
+      await bouton(/Incident et facture/).click();
+      await bouton(/Démarrer avec l’assistant/).click();
+      await expect(page.getByRole("img", { name: "Votre photo avant envoi" })).toBeVisible();
+      await largeur();
+      if (cas === "silence") {
+        await page.getByLabel("Pièce (facultatif)").fill("Salle d’eau");
+        await bouton(/Envoyer le signalement/).click();
+        await expect(page.getByRole("region", { name: "Assistant de signalement" }).getByRole("alert")).toContainText("la pièce et l’élément");
+        await page.getByLabel("Élément (facultatif)").fill("Lavabo");
+      }
+      await bouton(/Envoyer le signalement/).click();
+      await expect(texte("Signalement de Lou reçu avec l’image d’essai.")).toBeVisible();
+      if (cas === "silence") await expect(texte("Pièce · salle d’eau — Élément · lavabo")).toBeVisible();
+      await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+      await page.getByRole("radio", { name: /Alpha/ }).check();
+      await page.getByRole("checkbox", { name: /mon choix/ }).check();
+      await bouton(/Confirmer le choix/).click();
+      await expect(texte("Rôle simulé · Artisan")).toBeVisible();
+      await page.locator('input[name="debut"]').fill("10:15");
+      await bouton(/Enregistrer mes disponibilités/).click();
+      await expect(texte("Rôle simulé · Locataire")).toBeVisible();
+      await expect(texte("Rendez-vous confirmé")).toHaveCount(0);
+      await bouton(/Enregistrer mes disponibilités/).click();
+      await expect(page.getByText(/Plomberie Alpha.*10:15 – 11:00/)).toBeVisible();
+      await bouton(/Simuler la fin des travaux/).click();
+      await expect(texte("Réponse des occupants attendue")).toBeVisible();
+      await largeur();
+      if (cas !== "silence") {
+        if (cas === "réserves") {
+          await page.getByLabel("J’ai des réserves").check();
+          await page.getByLabel("Ce qui reste à corriger").fill("Le joint fuit encore");
+        } else await page.getByLabel("Les travaux sont terminés").check();
+        await bouton(/Envoyer mon constat/).click();
+      }
+      if (cas !== "accord") {
+        await bouton(/Avancer de 6 jours/).click();
+        await expect(texte("Il reste une heure avant la fin des sept jours.")).toBeVisible();
+        await expect(page.getByText(/Validation tacite/)).toHaveCount(0);
+        await bouton(/Avancer d’une heure/).click();
+      }
+      if (cas === "silence") await expect(texte("Validation tacite d’essai après sept jours")).toBeVisible();
+      if (cas === "réserves") {
+        await expect(texte("Réserve · Le joint fuit encore")).toBeVisible();
+        await expect(page.getByText(/Validation tacite/)).toHaveCount(0);
+      }
+      if (cas === "accord") await expect(texte("Travaux confirmés par les occupants")).toBeVisible();
+      await expect(texte("Facture validée")).toHaveCount(0);
+      await bouton(/Examiner la facture/).click();
+      await expect(texte("Rôle simulé · Bailleur")).toBeVisible();
+      await expect(bouton(/Enregistrer la décision/)).toBeDisabled();
+      if (cas === "réserves") {
+        await expect(page.getByText(/Réserves du locataire maintenues/)).toBeVisible();
+        await page.getByLabel("Refuser la facture").check();
+        await page.getByLabel("Motif du refus").fill("Exemple fictif");
+        await bouton(/Enregistrer la décision/).click();
+        await bouton(/Simuler un nouveau dépôt/).click();
+        await expect(page.getByText(/version 2/)).toBeVisible();
+      }
+      await page.getByLabel("Valider la facture").check();
+      await bouton(/Enregistrer la décision/).click();
+      await expect(texte("Facture validée")).toHaveCount(0);
+      await page.getByLabel(/Je confirme la version/).check();
+      await bouton(/Enregistrer la décision/).click();
+      await expect(page.getByText(/Aucun paiement effectué/)).toBeVisible();
+      await bouton(/Reprendre le suivi/).click();
+      await expect(page.getByRole("listitem").filter({ hasText: "Facture validée" })).toHaveCount(1);
+      if (cas === "silence") await expect(texte("Pièce · salle d’eau — Élément · lavabo")).toBeVisible();
+      if (cas === "réserves") await expect(page.getByText(/Réserves du locataire maintenues/)).toBeVisible();
+      await largeur();
+      expect(envois).toEqual([]);
+      await page.reload();
+      await expect(texte("Tester les parcours")).toBeVisible();
+      await expect(texte("Facture validée")).toHaveCount(0);
+    });
+  }
 }

@@ -17,10 +17,10 @@
 [Ouvrir les deux exemples sur la recette](https://gerimmo-v4-env-recette-gerimmo.vercel.app/outils/recette-phase-1) avec votre compte Vercel habituel. Vérifiez le titre **Essai guidé · Phase 1**. Utilisez uniquement des données fictives. Actualisez pour repartir de zéro.
 
 1. **Loyer et quittance** — Enregistrez 300 € puis 600 €. Après le premier versement, il reste 600 € à payer. Après le second, la quittance indique 800 € de loyer et 100 € de charges. Rejouez le dernier versement. Vous devez toujours voir une seule quittance et un solde nul.
-2. **Incident et facture** — Signalez la fuite. Vérifiez qu’aucun des deux devis n’est présélectionné. Choisissez un artisan et une date. Simulez la fin des travaux, refusez la facture, puis validez la version corrigée. Après la panne simulée, appuyez sur **Reprendre le suivi**. Il doit rester une seule validation.
+2. **Incident et facture** — Choisissez **Démarrer avec l’assistant**. Utilisez l’image fournie, envoyez la demande et choisissez un artisan. Gardez 10 h à 12 h pour l’artisan et 9 h à 11 h pour Lou. Seule l’heure commune, de 10 h à 11 h, doit être réservée. Simulez la fin des travaux. Sans remplir le constat, avancez de six jours et 23 h, puis d’une heure. La validation d’essai apparaît seulement après sept jours. **Examiner la facture** laisse la décision au propriétaire. Refusez puis validez la version corrigée. Après **Reprendre le suivi**, vous devez voir une seule validation de facture.
 3. **Rappels** — Avec le compte fictif de supervision, ouvrez **Paramètres** puis **Envois automatiques**. Vérifiez que **Rappel d’un rendez-vous d’intervention** reste fermé après actualisation. Ne l’activez pas.
 
-Les deux exemples guidés fonctionnent en mémoire. Les essais de révision du loyer, de devis et de reprise après panne avec plusieurs comptes ont été joués sur une base locale jetable. Le [guide actuel](docs/RECETTE_PHASE_1.md) ne permet pas encore de les reproduire.
+Les deux exemples guidés fonctionnent en mémoire. Les essais de révision du loyer, de devis et de reprise après panne avec plusieurs comptes ont été joués sur une base locale jetable. Le [guide](docs/RECETTE_PHASE_1.md) permet d’essayer les écrans du parcours fictif. Il ne permet pas de vérifier les droits entre plusieurs comptes ni de modifier un dossier réel.
 
 ## Vos deux décisions en attente
 
@@ -31,7 +31,7 @@ Les deux exemples guidés fonctionnent en mémoire. Les essais de révision du l
 
 Les deux décisions demandent aussi un éclairage juridique. [QUESTIONS.md](QUESTIONS.md) conserve les autres points à confirmer par un professionnel, dont Q135 à Q137, Q141, Q143 et Q144. Les simulations sur le délai de sept jours et les garanties ne déclenchent aucun effet juridique. L’équipe suit aussi les mises à jour de sécurité en Q146.
 
-Après la phase 1 bis, il faudra rejouer le parcours complet sur la recette, du signalement par le bot jusqu’à la facture, avec les disponibilités croisées et la validation tacite. L’[audit visuel](docs/ROADMAP.md) couvrira les quatre rôles sur téléphone puis ordinateur. Les corrections indispensables précéderont la nouvelle vérification de la [n° 447](https://github.com/GERIMMO/GERIMMO_V4/pull/447). Attendez votre propre essai du parcours complet, la vérification de la base d’essai, la suite intégrale verte et le dernier verdict de Claude. La fusion dans `main` redéploierait le site public.
+Rejouez le [parcours complet](docs/RECETTE_PHASE_1.md) en signalant une réserve. Après sept jours simulés, elle doit bloquer la validation tacite, même si vous examinez la facture. L’[audit visuel](docs/ROADMAP.md) couvrira les quatre rôles sur téléphone puis ordinateur. Les corrections indispensables précéderont la nouvelle vérification de la [n° 447](https://github.com/GERIMMO/GERIMMO_V4/pull/447). Attendez votre propre essai du parcours complet, la vérification de la base d’essai, la suite intégrale verte et le dernier verdict de Claude. La fusion dans `main` redéploierait le site public.
 
 ## Vérification automatique déjà active
 

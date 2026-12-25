@@ -89,6 +89,7 @@ if (process.env.E2E_USE_BUILD === "1") {
       await page.getByRole("checkbox", { name: /mon choix/ }).check();
       await bouton(/Confirmer le choix/).click();
       await expect(texte("Rôle simulé · Artisan")).toBeVisible();
+      const jour = await page.locator('input[name="jour"]').inputValue();
       await page.locator('input[name="debut"]').fill("10:15");
       await bouton(/Enregistrer mes disponibilités/).click();
       await expect(texte("Rôle simulé · Locataire")).toBeVisible();
@@ -97,6 +98,12 @@ if (process.env.E2E_USE_BUILD === "1") {
       await expect(page.getByText(/Plomberie Alpha.*10:15 – 11:00/)).toBeVisible();
       await bouton(/Simuler la fin des travaux/).click();
       await expect(texte("Réponse des occupants attendue")).toBeVisible();
+      // Contrôle indépendant de l’horloge des boutons, y compris si Paris change d’heure.
+      // Le navigateur d’essai est réglé sur Europe/Paris.
+      const echeance = await page.evaluate(jour =>
+        new Date(Date.parse(jour + "T11:00") + 168 * 3600000).toISOString(),jour);
+      await expect(page.getByRole("region", { name: "Retour sur les travaux" }).locator("time"))
+        .toHaveAttribute("datetime", echeance);
       await largeur();
       if (cas !== "silence") {
         if (cas === "réserves") {

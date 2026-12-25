@@ -93,6 +93,17 @@ describe('Exclusion du réseau sur la fiche de supervision', () => {
       expect(mock.rpc).not.toHaveBeenCalled();
     });
 
+  it('la fiche et la commande refusent toujours une adresse locale avec mot de passe', async () => {
+    const base = new URL(process.env.SOCLE_TEST_DB!);
+    base.password = crypto.randomUUID();
+    vi.stubEnv('SUPALOCAL_DB',base.href);
+    vi.stubEnv('SOCLE_TEST_DB',base.href);
+    expect(await page()).not.toContain('Exclusion du réseau');
+    mock.rpc.mockClear();
+    expect(await deciderExclusionArtisan(decision)).toBe('refusee');
+    expect(mock.rpc).not.toHaveBeenCalled();
+  });
+
   it('refuse une saisie altérée et revérifie le droit de supervision avant de décider', async () => {
     for (const changement of [{ artisanId: 'absent' },{ precedente: 'x' },{ confirme: false },
       { exclure: 'oui' },{ motif: ' ' },{ motif: 'a'.repeat(1001) }]) {

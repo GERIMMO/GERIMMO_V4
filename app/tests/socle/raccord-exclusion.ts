@@ -4,6 +4,7 @@ import { chromium } from "@playwright/test";
 import { revalidatePath } from "next/cache";
 import * as serveur from "@/lib/supabase/server";
 import { deciderExclusionArtisan } from "@/app/actions/exclusion-artisan";
+import { adresseDuBanc } from "@/socle/interventions/banc";
 import type { DecisionExclusion } from "@/domaines/08-artisans/exclusion";
 import { ecranDomaine } from "./navigateur";
 import { entreprise } from "./banc-artisans";
@@ -38,12 +39,16 @@ export async function verifierFicheExclusion(pool: Pool) {
   const client = vi.spyOn(serveur,"createClient");
   try {
     client.mockResolvedValue({ rpc } as unknown as Awaited<ReturnType<typeof serveur.createClient>>);
-    const base = process.env.SOCLE_TEST_DB!.replace(/^postgres:/,"postgresql:");
-    vi.stubEnv("SOCLE_TEST_DB",base);
-    vi.stubEnv("SUPALOCAL_DB",base);
+    // Le pool SQL garde sa connexion d'origine. Le banc applicatif simulé
+    // n'accepte qu'une adresse locale sans le mot de passe de la CI.
+    const base = new URL(process.env.SOCLE_TEST_DB!.replace(/^postgres:/,"postgresql:"));
+    base.password = "";
+    vi.stubEnv("SOCLE_TEST_DB",base.href);
+    vi.stubEnv("SUPALOCAL_DB",base.href);
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL","http://127.0.0.1:54321");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL","http://localhost:3000");
     vi.stubEnv("GERIMMO_PARCOURS_LOCAL","1");
+    expect(adresseDuBanc()).not.toBeNull();
     const page = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
     page.setDefaultTimeout(5000);
     await page.exposeFunction("ficheEntreprise",async () => {

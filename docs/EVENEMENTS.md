@@ -28,6 +28,10 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |lot.vacant|01|03,11|lot_id|
 |candidat.inscrit|12|03|candidat_id|
 |candidature.retenue|03|01,04,12|candidature_id,lot_id|
+|visite.demandee|03|09|demande_id,offre_id,creneau_id,candidat_id|
+|visite.planifiee|09|03|demande_id,visite_id,creneau_id|
+|visite.indisponible|09|03|demande_id,creneau_id|
+|visite.annulee|09|03|demande_id,visite_id,creneau_id|
 
 ## Intervention en gestion directe
 
@@ -126,3 +130,13 @@ Chaque envoi fait partie de la transaction de son émetteur. Les quatre lignes d
 ### Décision d’essai de 07 · 11/20
 
 Sur le banc local uniquement, la transaction du dernier accord des occupants ou du traitement des silences échus émet `intervention.terminee`. La réponse reste enregistrée dans 07. 08 ne reçoit ni les noms, ni les motifs, ni la liste des occupants, ni leur mode de réponse. Les réserves et les changements du groupe suspendent l’émission. Voir [07-07](domaines/07-incidents/SPEC.md) et [Q143](../QUESTIONS.md).
+
+## Visites de logement · 09-09
+
+La réservation d’une visite ne choisit pas le futur locataire. Les créneaux de visite sont distincts des interventions d’artisans. Aucune adresse, coordonnée, pièce ou information financière dans les faits.
+
+1. Après contrôle de l’offre ouverte et du candidat, 03 émet `visite.demandee`. Sa clé est `demande_id`. Le candidat est une référence opaque, sans droit de lecture. En phase 1 bis, seuls les essais isolés simulent ce message de 03. Le raccordement des annonces est prévu en phase 3.
+2. À réception, 09 vérifie l’organisation, la plage et l’offre, puis fait contrôler les droits actuels du bailleur sur le lot par 00. Une référence incohérente donne un échec traçable et reprenable. Une place déjà prise ou passée donne une réponse métier `visite.indisponible` à 03. Pour une place libre, 09 réserve et envoie `visite.planifiee` à 03. Les deux réponses possibles utilisent la clé de la demande. La décision et son émission sont enregistrées ensemble.
+3. Quand le bailleur habilité annule une visite future, 09 libère la place et émet `visite.annulee` vers 03 avec `visite_id` pour clé. Une annulation reçue avant la confirmation du même identifiant reste prioritaire. 03 devra en tenir compte à la livraison. Le rejeu d’une ancienne demande ne réserve jamais de nouveau. Une nouvelle tentative nécessite une autre clé. Aucun message d’intervention n’est produit.
+
+Les réponses vers 03 restent dans la file en attendant son raccordement. Aucun envoi réel.

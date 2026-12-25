@@ -12,15 +12,26 @@ C’est une démonstration sur des dossiers fictifs. Vous changez de rôle au co
 
 ## 2. Incident et facture
 
-1. Revenez aux deux essais. Ouvrez **Incident et facture** et signalez la fuite fictive.
-2. Choisissez une entreprise. Vérifiez le nom et le montant avant de confirmer. L’acceptation de l’artisan est simulée.
-3. L’artisan a indiqué 10 h à 12 h. Enregistrez la disponibilité proposée pour le locataire, de 9 h à 11 h. Vérifiez que le rendez-vous est automatiquement fixé de 10 h à 11 h, heure de Paris. Simulez ensuite la fin des travaux.
-4. Téléchargez le PDF fictif et comparez son montant à celui du devis. Pour tester une correction, refusez la facture avec le motif « Exemple fictif » et simulez un nouveau dépôt. La version doit changer.
-5. Validez la facture après avoir vérifié son montant. La panne qui apparaît est volontaire. Choisissez **Reprendre le suivi**. La validation doit apparaître une seule fois dans la liste des étapes.
+1. Revenez aux deux essais. Ouvrez **Incident et facture** puis **Démarrer avec l’assistant**. Lou signale une fuite au lavabo. Utilisez le dessin fourni. Renseignez « Salle d’eau » et « Lavabo » ou laissez les deux champs vides. Choisissez **Envoyer le signalement**.
+2. Le bailleur retrouve le lieu saisi et deux devis. Vérifiez qu’aucun artisan n’est présélectionné. Choisissez **Plomberie Alpha** à 110 €, cochez votre accord puis **Confirmer le choix**. L’acceptation de l’artisan est simulée.
+3. En tant qu’artisan, gardez 10 h à 12 h et choisissez **Enregistrer mes disponibilités**. Aucun rendez-vous ne doit encore être confirmé. En tant que locataire, enregistrez 9 h à 11 h le même jour. Le rendez-vous commun doit être de 10 h à 11 h, heure de Paris.
+4. Cliquez sur **Simuler la fin des travaux**. Lou peut donner son avis sur les travaux. Pour essayer le silence, laissez le constat vide. **Avancer de 6 jours et 23 h** laisse la réponse en attente. **Avancer d’une heure** affiche la validation tacite d’essai. La facture reste à examiner.
+5. Choisissez **Examiner la facture**. Vérifiez qu’aucune décision n’est cochée. Téléchargez le document fictif et comparez son montant à celui du devis. Pour tester une correction, refusez la facture avec le motif « Exemple fictif » puis simulez un nouveau dépôt. La version doit changer.
+6. Validez la facture après avoir vérifié son montant. Cochez la confirmation, puis **Enregistrer la décision**. La panne qui apparaît est volontaire. Choisissez **Reprendre le suivi**. Il doit rester une seule validation de facture dans la liste des étapes et aucun paiement.
+
+### Si Lou signale un problème
+
+À l’étape 4, choisissez **J’ai des réserves**, indiquez « Le joint fuit encore », puis **Envoyer mon constat**. Faites avancer les sept jours. La réserve doit rester visible et empêcher la validation tacite. Examiner ou corriger la facture ne doit pas effacer la réserve. Essayez aussi **Les travaux sont terminés** pour confirmer vous-même les travaux.
+
+Ce délai de 168 heures à partir du compte rendu est une hypothèse d’essai [suivie en Q143](../QUESTIONS.md). Il n’entraîne aucune réception juridique, aucun départ de garantie et aucun paiement. Vous pouvez examiner la facture séparément, sans attendre la réponse de Lou.
 
 ### Si les horaires ne se croisent pas
 
 Recommencez **Incident et facture**. À l’étape 3, remplacez les horaires du locataire par **14 h à 15 h**. Le bailleur doit voir « Rendez-vous à arbitrer ». Pour simuler un accord, renseignez une date future de **15 h à 16 h**, cochez la confirmation des deux personnes et choisissez **Enregistrer l’accord**. Vérifiez la disparition de l’alerte et la confirmation de 15 h à 16 h.
+
+### Pour refaire seulement la comparaison et la facture
+
+L’**essai rapide** conserve le parcours court. **Signaler la fuite fictive** y simule le dialogue avec Lou. Les horaires de l’artisan sont fournis et le délai des travaux n’est pas joué.
 
 ## 3. Vérifier les agendas avec trois comptes de test
 

@@ -80,8 +80,10 @@ begin
   -- Après l'attente du verrou de la fiche, dater la décision au moment
   -- de son inscription et non à l'ouverture de la transaction.
   new.created_at := clock_timestamp();
-  perform public.log_sa_access(null,'exclusion_artisan',
-    jsonb_build_object('artisan_id',new.artisan_id,'decision',new.decision));
+  -- Comme la suspension, l'exclusion concerne la fiche de la plateforme.
+  -- Reprendre la catégorie et le format du journal de la supervision.
+  perform public.log_sa_access(null,'examen_inscription_artisan',
+    jsonb_build_object('artisan_id',new.artisan_id,'operation_demandee',new.decision));
   return new;
 end;
 $$;

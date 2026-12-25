@@ -91,10 +91,10 @@ export async function verifierExclusion(pool: Pool) {
     { id: expect.any(String),decision: "levee_blacklist",motif: "Après examen",decide_par: sa }, ...lignes,
   ]);
   const traces = await pool.query(
-    `select details from public.audit_log where account_id=$1 and action='exclusion_artisan' order by created_at`,[sa]);
+    `select details from public.audit_log where account_id=$1 and action='examen_inscription_artisan' order by created_at`,[sa]);
   expect(traces.rows).toEqual([
-    { details: { artisan_id: id, decision: "blacklist_globale" } },
-    { details: { artisan_id: id, decision: "levee_blacklist" } },
+    { details: { artisan_id: id, operation_demandee: "blacklist_globale" } },
+    { details: { artisan_id: id, operation_demandee: "levee_blacklist" } },
   ]);
   expect(await demander(b)).toBe(premiere);
   await expect(demander(a)).rejects.toThrow("indisponible");

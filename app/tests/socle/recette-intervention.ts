@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { expect, test } from "vitest";
 import { verifierPageDevis } from "./raccord-devis";
+import { verifierFicheExclusion } from "./raccord-exclusion";
 import { chromium } from "@playwright/test";
 import { avecBase, logement, session, url } from "./banc-intervention";
 import { ecranDomaine } from "./navigateur";
@@ -28,6 +29,8 @@ import { livrerPlanning } from "@/socle/planning-missions";
 // fait partie du parcours commun de 00 chargé par la recette des trois espaces.
 test.skipIf(!url)("devis SQL, la page de l’artisan transmet le prix corrigé à celle du bailleur", () =>
   avecBase(verifierPageDevis), 30000);
+test.skipIf(!url)("fiche exclusion SQL, décision, reprise, refus entre organisations et levée", () =>
+  avecBase(verifierFicheExclusion), 30000);
 
 // 00 pilote les vrais composants et services sur la même base. Seules
 // les identités, le coffre et les pièces de ces comptes sont fictifs.

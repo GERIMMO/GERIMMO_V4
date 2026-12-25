@@ -11,11 +11,24 @@ type Props = {
   noterAction: (invitation: InvitationAvis, notes: Notes) => Promise<void>;
 };
 
+const valeurs = [1,2,3,4,5] as const;
+
+// Reprendre un des cinq choix affichés, sans convertir un texte arbitraire.
+function lireNotes(role: Props["role"], donnees: FormData): Notes | null {
+  const note = (nom: string) => valeurs.find(n => String(n) === donnees.get(nom));
+  if (role === "locataire") {
+    const globale = note("globale");
+    return globale ? { globale } : null;
+  }
+  const qualite = note("qualite"), delai = note("delai"), prix = note("prix");
+  return qualite && delai && prix ? { qualite, delai, prix } : null;
+}
+
 function Critere({ nom, libelle }: { nom: string; libelle: string }) {
   return <fieldset className="min-w-0">
     <legend className="mb-2 font-medium">{libelle}</legend>
     <div className="flex flex-wrap gap-2">
-      {[1,2,3,4,5].map(valeur => <label key={valeur} className="cursor-pointer">
+      {valeurs.map(valeur => <label key={valeur} className="cursor-pointer">
         <input className="peer sr-only" type="radio" name={nom} value={valeur} required />
         <span className="grid size-11 place-items-center rounded-lg border border-input bg-background font-medium
           peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2
@@ -42,7 +55,7 @@ export function AvisArtisan({ role, avis, noterAction }: Props) {
 
 function Formulaire({ role, avis, noterAction }: Props & { avis: Extract<AvisMission,{ etat: "invite" }> }) {
   const verrou = useRef(false);
-  const [etat, indiquer] = useState<"repos" | "envoi" | "incertain" | "fini">("repos");
+  const [etat, indiquer] = useState<"repos" | "invalide" | "envoi" | "incertain" | "fini">("repos");
   // Une perte de réponse ne permet pas de substituer une autre note au premier envoi.
   const enAttente = useRef<Notes | null>(null);
   if (etat === "fini") return <p role="status" className="p-3">Votre avis est enregistré.</p>;
@@ -51,9 +64,8 @@ function Formulaire({ role, avis, noterAction }: Props & { avis: Extract<AvisMis
       e.preventDefault();
       if (verrou.current) return;
       const donnees = new FormData(e.currentTarget);
-      const note = (nom: string) => Number(donnees.get(nom));
-      enAttente.current ??= role === "locataire" ? { globale: note("globale") }
-        : { qualite: note("qualite"), delai: note("delai"), prix: note("prix") };
+      enAttente.current ??= lireNotes(role,donnees);
+      if (!enAttente.current) { indiquer("invalide"); return; }
       preparerSoumission(e.currentTarget,donnees);
       verrou.current = true;
       indiquer("envoi");
@@ -69,7 +81,7 @@ function Formulaire({ role, avis, noterAction }: Props & { avis: Extract<AvisMis
     }}>
     <h4 className="break-words text-lg font-semibold">Votre avis sur {avis.entreprise}</h4>
     <p>De 1 (très insatisfait) à 5 (très satisfait). L’artisan voit la moyenne à partir de trois avis, sans votre nom.</p>
-    <fieldset disabled={etat !== "repos"} className="grid min-w-0 gap-4">
+    <fieldset disabled={etat === "envoi" || etat === "incertain"} className="grid min-w-0 gap-4">
       <legend className="sr-only">Votre évaluation</legend>
       {role === "locataire" ? <Critere nom="globale" libelle="Satisfaction générale" /> : <>
         <Critere nom="qualite" libelle="Qualité des travaux" />
@@ -77,6 +89,7 @@ function Formulaire({ role, avis, noterAction }: Props & { avis: Extract<AvisMis
         <Critere nom="prix" libelle="Prix de la prestation" />
       </>}
     </fieldset>
+    {etat === "invalide" && <p role="alert">Choisissez une note de 1 à 5 pour chaque ligne.</p>}
     {etat === "incertain" && <p role="alert">Envoi non confirmé. Renvoyez le même avis ou actualisez le dossier pour vérifier.</p>}
     <BoutonEnvoi enCours={etat === "envoi"} className="min-h-11">
       {etat === "incertain" ? "Renvoyer le même avis" : "Envoyer mon avis"}

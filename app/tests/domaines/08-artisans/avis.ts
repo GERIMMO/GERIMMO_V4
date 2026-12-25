@@ -71,9 +71,14 @@ export function scenariosAvis() {
           await cible.click();
           expect(await groupe.getByRole("radio",{ name: valeur+" sur 5" }).isChecked()).toBe(true);
         };
+        await choisir("Satisfaction générale",1);
+        await page.locator("input:checked").evaluate(champ => { (champ as HTMLInputElement).value = "1e0"; });
+        await envoyer.click();
+        await page.getByText("Choisissez une note de 1 à 5 pour chaque ligne.").waitFor();
+        expect(envois).toHaveLength(0);
         await choisir("Satisfaction générale",4);
         await envoyer.click();
-        await page.getByRole("alert").waitFor();
+        await page.getByText(/Envoi non confirmé/).waitFor();
         expect(await page.locator("input:checked").inputValue()).toBe("4");
         await page.getByRole("button",{ name: "Renvoyer le même avis" }).click();
         await page.getByText("Votre avis est enregistré.").waitFor();

@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierInvitations, verifierRetrait } from "./socle/avis-missions";
 import { verifierComparables, verifierRepriseChiffrage } from "./socle/comparables-devis";
 import { verifierRaccordSeuil, verifierRefusSeuil } from "./socle/raccord-seuil";
 import {
@@ -273,3 +274,8 @@ test.skipIf(!url)("seuil SQL, réglage sur la page du bailleur, relecture et dou
   banc.avecBase(verifierRaccordSeuil));
 test.skipIf(!url)("seuil SQL, refus du réglage par le bailleur quand les travaux incombent au locataire", () =>
   banc.avecBase(verifierRefusSeuil));
+
+test.skipIf(!url)("avis SQL, clôture, validation, ancien onglet, isolation et double dépôt", () =>
+  banc.avecBase(verifierInvitations));
+test.skipIf(!url)("avis SQL, seuil commun et retrait par la supervision, motif réservé à l’auteur", () =>
+  banc.avecBase(verifierRetrait));

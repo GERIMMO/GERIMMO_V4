@@ -20,6 +20,7 @@ import { etatDepot, examinerFacture } from "../factures-missions";
 import { dansTransaction } from "../transaction";
 import { mesDemandes, mesLogements, type Espace } from "./acces";
 import { coffre } from "./pieces";
+import { demandeAvis, maNote } from "./avis";
 
 async function calendrier(pool: Pool, mission: Mission, role: RolePlanning) {
   const planning = await consulterPlanning(pool,mission,role);
@@ -113,7 +114,7 @@ export async function lireEspace(pool: Pool, espace: Espace) {
       const details = d.mission ? await coteArtisan(pool,{ organisationId: d.dossier.organisationId, interventionId: d.mission }) : null;
       demandes.push({ ...d, details });
     }
-    return { role: espace.role, demandes };
+    return { role: espace.role, demandes, note: await maNote(pool) };
   }
   const logements = await mesLogements(pool,espace);
   const dossiers = [];
@@ -123,7 +124,8 @@ export async function lireEspace(pool: Pool, espace: Espace) {
       const contenu = espace.role === "bailleur" ? await coteBailleur(pool,dossier) : await coteLocataire(pool,dossier);
       const decision = await voirImputation(pool,dossier,espace.role);
       const avis = await avisTravaux(pool,dossier,espace.role);
-      dossiers.push({ nom: l.nom, decision, avis, ...contenu });
+      const evaluation = contenu.repere.clos ? await demandeAvis(pool,dossier,espace.role) : null;
+      dossiers.push({ nom: l.nom, decision, avis, evaluation, ...contenu });
     }
   }
   return { role: espace.role, logements, dossiers };

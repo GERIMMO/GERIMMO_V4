@@ -33,9 +33,11 @@ import { compteConnecte } from "../droits-bail";
 import { chercherArtisans } from "./acces";
 import { coffre, deposerPiece } from "./pieces";
 import { distribuer } from "./distribution";
+import { deposerAvis, type InvitationAvis, type Notes } from "./avis";
 import { dansTransaction } from "../transaction";
 
 export type Commande =
+  | { action: "noter"; dossier: Dossier; role: "bailleur" | "locataire"; invitation: InvitationAvis; notes: Notes }
   | { action: "photo"; logement: Logement; cle: string; fichier: File }
   | { action: "signaler"; saisie: Signalement }
   | { action: "garantie"; dossier: Dossier; depot: DepotGarantie }
@@ -81,6 +83,7 @@ export async function executer(pool: Pool, c: Commande, livraison = distribuer) 
   if (c.action === "preuve") return lirePreuve(pool,c.dossier,c.famille);
   if (c.action === "contester") return contesterDecision(pool,c.dossier,c.version,c.motif);
   if (c.action === "reviser") return reviserDecision(pool,c.dossier,c.decision);
+  if (c.action === "noter") return deposerAvis(pool,c.dossier,c.role,c.invitation,c.notes);
   if (c.action === "cloture") return changerCloture(pool,c.dossier,c.choix);
   if (c.action === "photo") return joindreAuBot(pool,c.logement,c.cle,c.fichier);
   if (c.action === "apres") return deposerPiece(pool,{ type: "apres", mission: c.mission },c.cle,c.fichier);

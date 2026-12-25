@@ -27,6 +27,8 @@ import Compte from '@/app/admin/comptes/[accountId]/page';
 import Organisation from '@/app/admin/organisations/[orgId]/page';
 import Publication from '@/app/admin/publications/[id]/page';
 import Artisan from '@/app/admin/clients/artisans/[artisanId]/page';
+import { deciderExclusionArtisan } from '@/app/actions/exclusion-artisan';
+import type { DecisionExclusion } from '@/domaines/08-artisans/exclusion';
 import { Vacances } from '@/app/admin/relais/vacances';
 import Articles from '@/app/admin/publications/page';
 import { OrienterDemande } from '@/app/admin/devis/orienter-demande';
@@ -52,6 +54,74 @@ beforeEach(() => {
   mock.user.mockResolvedValue({ data: { user: { id: 'moi' } }, error: null });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+
+describe('Exclusion du réseau sur la fiche de supervision', () => {
+  const precedente = '22222222-2222-4222-8222-222222222222';
+  const decision = { artisanId: id, precedente, exclure: true, confirme: true, motif: ' Motif fictif ' } as const;
+  const page = async () => html(await Artisan(params('artisanId')));
+  beforeEach(() => {
+    const base = 'postgresql://postgres@127.0.0.1:55487/gerimmo_ci_socle';
+    for (const nom of ['VERCEL','VERCEL_ENV','VERCEL_TARGET_ENV','GERIMMO_MODE']) vi.stubEnv(nom,'');
+    vi.stubEnv('GERIMMO_PARCOURS_LOCAL','1');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','http://127.0.0.1:54321');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL','http://localhost:3000');
+    vi.stubEnv('SOCLE_TEST_DB',base);
+    vi.stubEnv('SUPALOCAL_DB',base);
+    mock.resultats.artisans = ok({ id, raison_sociale: 'Atelier fictif', statut_plateforme: 'valide', siret_etat: 'verifie' });
+  });
+
+  it('sur la fiche fictive, passe de l’exclusion à la levée avec la décision et son motif dans l’historique', async () => {
+    expect(await page()).toContain('Écarter du réseau');
+    mock.resultats.artisans = ok({ id, raison_sociale: 'Atelier fictif', statut_plateforme: 'en_attente',
+      siret_etat: 'verifie', blacklist_globale_le: '2026-12-01' });
+    mock.resultats.artisan_validations = ok([{ id: precedente, created_at: '2026-12-01',
+      decision: 'blacklist_globale', motif: 'Justificatif fictif incohérent' }]);
+    const contenu = await page();
+    expect(contenu).toContain('Lever l’exclusion du réseau');
+    expect(contenu).toContain('Historique des décisions');
+    expect(contenu).toContain('Justificatif fictif incohérent');
+    expect(contenu).not.toContain('Écarter du réseau');
+    expect(mock.mail).not.toHaveBeenCalled();
+  });
+
+  it.each([['VERCEL','1'],['GERIMMO_MODE','commercial'],['GERIMMO_PARCOURS_LOCAL',''],['SUPALOCAL_DB','']])(
+    'ni écran ni commande lorsque le banc est fermé (%s)', async (cle,valeur) => {
+      vi.stubEnv(cle,valeur);
+      expect(await page()).not.toContain('Exclusion du réseau');
+      mock.rpc.mockClear();
+      expect(await deciderExclusionArtisan(decision)).toBe('refusee');
+      expect(mock.rpc).not.toHaveBeenCalled();
+    });
+
+  it('refuse une saisie altérée et revérifie le droit de supervision avant de décider', async () => {
+    for (const changement of [{ artisanId: 'absent' },{ precedente: 'x' },{ confirme: false },
+      { exclure: 'oui' },{ motif: ' ' },{ motif: 'a'.repeat(1001) }]) {
+      expect(await deciderExclusionArtisan({ ...decision,...changement } as DecisionExclusion)).toBe('refusee');
+    }
+    expect(mock.rpc).not.toHaveBeenCalled();
+    mock.rpc.mockResolvedValue(ok(false));
+    await expect(page()).rejects.toThrow('redirection');
+    expect(await deciderExclusionArtisan(decision)).toBe('refusee');
+    expect(mock.rpc.mock.calls.map(c => c[0])).toEqual(['is_super_admin','is_super_admin']);
+  });
+
+  it('transmet la décision confirmée sans choisir l’auteur et distingue incident de réseau et refus', async () => {
+    const nom = 'decider_exclusion_artisan';
+    mock.resultats[nom] = panne;
+    expect(await deciderExclusionArtisan(decision)).toBe('incertaine');
+    mock.resultats[nom] = ok(null);
+    expect(await deciderExclusionArtisan(decision)).toBe('enregistree');
+    expect(mock.rpc.mock.calls.filter(c => c[0] === nom)).toEqual(Array(2).fill([nom,{
+      p_artisan: id, p_exclure: true, p_motif: 'Motif fictif', p_precedente: precedente,
+    }]));
+    for (const [message,etat] of [['Une intervention est en cours.','en_cours'],
+      ['La décision a changé. Rechargez la fiche.','obsolete'],['Accès réservé à la supervision.','refusee']]) {
+      mock.resultats[nom] = { data: null, error: { code: 'P0001', message } };
+      expect(await deciderExclusionArtisan(decision)).toBe(etat);
+    }
+    expect(mock.mail).not.toHaveBeenCalled();
+  });
+});
 
 describe('SA-07 : pages et totaux exhaustifs', () => {
   it('retrouve 1 051 fiches, y compris après le plafond implicite de 1 000', async () => {

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { avecBase, session, url } from "../../socle/banc-intervention";
 import { missionTest } from "../../socle/banc-missions";
 import { ecranDomaine } from "../../socle/navigateur";
@@ -10,6 +10,9 @@ import { rapportBailleur, terminerMission } from "@/socle/rapport-mission";
 import { verrouillerConfirmation } from "@/socle/confirmation-intervention";
 import { dansTransaction } from "@/socle/transaction";
 import { livrerSuivi } from "@/socle/suivi-incidents";
+import { scenariosAvis } from "./avis";
+
+describe("08-10 · Avis", scenariosAvis);
 
 test("le refus exige un motif", () => {
   expect(() => lireReponse({ accepte: false, motif: " " })).toThrow("Précision");

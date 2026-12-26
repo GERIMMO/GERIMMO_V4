@@ -27,6 +27,47 @@ if (process.env.E2E_USE_BUILD === "1") {
     await page.getByRole("button", { name: /Revenir aux deux/ }).click();
     await page.getByRole("button", { name: /Incident et facture/ }).click();
     await expect(page.getByRole("button", { name: /Signaler la fuite/ })).toBeVisible();
+    const envois: { methode: string; url: string; contenu: string | null }[] = [];
+    page.on("request", r => {
+      if (!["GET","HEAD"].includes(r.method())) envois.push({ methode: r.method(), url: r.url(), contenu: r.postData() });
+    });
+    const ouvrirAssistant = async () => {
+      await page.getByRole("button", { name: /Démarrer avec l’assistant/ }).click();
+      await expect(assistant).toContainText("Actualiser efface l’image et les informations saisies.");
+      await expect(photo).toHaveAttribute("src", /^data:image\/svg\+xml/);
+    };
+    const assistant = page.getByRole("region", { name: "Assistant de signalement" });
+    const photo = assistant.getByRole("img", { name: "Votre photo avant envoi" });
+    const verifierEssai = async () => {
+      await expect(assistant).toContainText("Actualiser efface l’image et les informations saisies.");
+      await expect(assistant).not.toContainText(/retrouvé la photo|Photo enregistrée|conservée pour la reprise/);
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    };
+    await ouvrirAssistant();
+    const dessin = await photo.getAttribute("src");
+    const fichier = assistant.getByLabel("Changer la photo");
+    await fichier.setInputFiles({ name: "erreur.txt", mimeType: "text/plain", buffer: Buffer.from("Essai") });
+    await expect(assistant.getByRole("alert")).toContainText("Choisissez un fichier JPEG ou PNG");
+    await expect(photo).toHaveAttribute("src", dessin!);
+    await verifierEssai();
+    await fichier.setInputFiles({
+      name: "lavabo.png", mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"),
+    });
+    await expect(photo).toHaveAttribute("src", /^blob:/);
+    await expect(assistant.getByRole("alert")).toHaveCount(0);
+    await verifierEssai();
+    const piece = assistant.getByLabel("Pièce (facultatif)");
+    await piece.fill("Cuisine");
+    expect(envois).toEqual([]);
+    await page.reload();
+    await page.getByRole("button", { name: /Incident et facture/ }).click();
+    await ouvrirAssistant();
+    await expect(photo).toHaveAttribute("src", dessin!);
+    await expect(piece).toHaveValue("");
+    await verifierEssai();
+    // Seule l'actualisation compte une visite de la page, jamais le contenu du formulaire.
+    expect(envois).toEqual([{ methode: "POST", url: new URL("/api/visite",page.url()).href, contenu: adresseEssai }]);
   });
 
   for (const desaccord of [false, true]) {
@@ -74,6 +115,9 @@ if (process.env.E2E_USE_BUILD === "1") {
       await bouton(/Incident et facture/).click();
       await bouton(/Démarrer avec l’assistant/).click();
       await expect(page.getByRole("img", { name: "Votre photo avant envoi" })).toBeVisible();
+      const assistant = page.getByRole("region", { name: "Assistant de signalement" });
+      await expect(assistant).toContainText("Image prête pour l’essai.");
+      await expect(assistant).not.toContainText(/retrouvé la photo|Photo enregistrée|conservée pour la reprise/);
       await largeur();
       if (cas === "silence") {
         await page.getByLabel("Pièce (facultatif)").fill("Salle d’eau");

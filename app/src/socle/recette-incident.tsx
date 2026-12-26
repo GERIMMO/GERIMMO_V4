@@ -34,9 +34,9 @@ export function FuiteFictive({ ouvrir }: {
   return <>
     <h2 className="text-2xl font-semibold">Fuite au lavabo</h2>
     {dialogue ? <>
-      <p>Lou a déjà joint le dessin d’essai. Indiquez « Salle d’eau » et « Lavabo » ou gardez seulement l’image.
-        Rien ne quitte cet onglet. Actualiser efface aussi l’image.</p>
-      <BotIncident contexte={contexte} nom="le logement de Lou" reprise={exemple}
+      <p>Gardez le dessin de Lou ou choisissez une image fictive. Rien ne quitte cet onglet.
+        Pour préciser le lieu, indiquez « Salle d’eau » et « Lavabo ».</p>
+      <BotIncident contexte={contexte} nom="le logement de Lou" reprise={exemple} essaiTemporaire
         deposerAction={async (fichier, cle) => {
           if (!["image/jpeg","image/png"].includes(fichier.type)) throw new Error("Image attendue.");
           if (image.current) URL.revokeObjectURL(image.current);

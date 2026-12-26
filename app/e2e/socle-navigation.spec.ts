@@ -71,10 +71,42 @@ if (process.env.E2E_USE_BUILD === "1") {
       const largeur = async () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       };
-      await bouton(/Incident et facture/).click();
-      await bouton(/Démarrer avec l’assistant/).click();
-      await expect(page.getByRole("img", { name: "Votre photo avant envoi" })).toBeVisible();
-      await largeur();
+      const assistant = page.getByRole("region", { name: "Assistant de signalement" });
+      const photo = assistant.getByRole("img", { name: "Votre photo avant envoi" });
+      const verifierEssai = async () => {
+        await expect(assistant).toContainText("Actualiser efface l’image et les informations saisies.");
+        await expect(assistant).toContainText("Image prête pour l’essai.");
+        await expect(assistant).not.toContainText(/retrouvé la photo|Photo enregistrée|conservée pour la reprise|Reprenons votre demande/);
+        await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+        await largeur();
+      };
+      const ouvrirDessin = async () => {
+        await bouton(/Incident et facture/).click();
+        await bouton(/Démarrer avec l’assistant/).click();
+        await expect(photo).toHaveAttribute("src", /^data:image\/svg\+xml/);
+        await verifierEssai();
+      };
+      await ouvrirDessin();
+      if (cas === "accord") {
+        const dessin = await photo.getAttribute("src");
+        const fichier = assistant.getByLabel("Changer la photo");
+        await fichier.setInputFiles({ name: "erreur.txt", mimeType: "text/plain", buffer: Buffer.from("Essai") });
+        await expect(assistant.getByRole("alert")).toContainText("Choisissez un fichier JPEG ou PNG");
+        await verifierEssai();
+        await fichier.setInputFiles({
+          name: "lavabo.png", mimeType: "image/png",
+          buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"),
+        });
+        await expect(photo).toHaveAttribute("src", /^blob:/);
+        await expect(assistant.getByRole("alert")).toHaveCount(0);
+        await verifierEssai();
+        const piece = assistant.getByLabel("Pièce (facultatif)");
+        await piece.fill("Cuisine");
+        await page.reload();
+        await ouvrirDessin();
+        await expect(photo).toHaveAttribute("src", dessin!);
+        await expect(piece).toHaveValue("");
+      }
       if (cas === "silence") {
         await page.getByLabel("Pièce (facultatif)").fill("Salle d’eau");
         await bouton(/Envoyer le signalement/).click();

@@ -1,4 +1,5 @@
 // La recette intégrale lance explicitement cette entrée de 07.
+import "./entretien";
 import "./echanges-travaux";
 import "./garanties";
 import "./reponse-travaux";

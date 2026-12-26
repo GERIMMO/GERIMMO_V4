@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoixPublication } from "@/domaines/08-artisans/choix-publication";
 import { useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { useFormStatus } from "react-dom";
@@ -39,7 +40,10 @@ function Envoyer() {
 }
 
 /** `invitationId` (décision du 15/10/2026) : inscrite depuis une invitation, l’entreprise ramène l’artisan à celle-ci. */
-export function FormulaireInscription({ invitationId }: { invitationId?: string } = {}) {
+export function FormulaireInscription({ invitationId, essaiReseau = false }: {
+  invitationId?: string;
+  essaiReseau?: boolean;
+} = {}) {
   const [etat, action] = useActionState<EtatArtisanAction, FormData>(
     inscrireMonEntreprise,
     {}
@@ -185,6 +189,7 @@ export function FormulaireInscription({ invitationId }: { invitationId?: string 
         />
       </div>
 
+      {essaiReseau && <ChoixPublication />}
       {etat.erreur && <Erreur>{etat.erreur}</Erreur>}
 
       <Envoyer />

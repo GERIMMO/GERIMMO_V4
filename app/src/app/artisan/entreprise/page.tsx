@@ -1,3 +1,4 @@
+import { adresseDuBanc } from "@/socle/interventions/banc";
 import { OngletsDossier } from "@/components/onglets-dossier";
 import Link from "next/link";
 import Image from "next/image";
@@ -27,6 +28,9 @@ const ETATS_PLATEFORME: Record<string, string> = { en_attente: "Inscription en c
 
 export default async function PageEntreprise() {
   const { supabase, fiche } = await verifierAccesArtisan();
+  const accordEnAttente = adresseDuBanc()
+    ? await supabase.rpc("ma_publication_en_attente")
+    : null;
   const service = clientDeService();
   // La liste noire globale écarte du réseau : la carte « Suis-je proposé ? » le dit (relecture produit du 23/10, M-2).
   const { data: exclusion } = await supabase.rpc("artisan_exclusion_plateforme");
@@ -77,7 +81,11 @@ export default async function PageEntreprise() {
 </> },
       { id: "entreprise-reseau", titre: "Zone et métiers", contenu: <>
         <PresenceReseau fiche={fiche} exclu={exclu}/>
-        <ReglageVisibilite visibilite={fiche.visibilite} siretVerifie={fiche.siret_etat === "verifie"}/>        <FormulaireMetiersZones metiers={(fiche.metiers ?? []).filter(m => m in METIERS)} codesPostaux={fiche.codes_postaux ?? []} complement={<div className={styles.noteZone}><p>Votre zone et vos métiers déterminent les demandes reçues. Le réseau vous propose dès que votre inscription est validée et votre profil public.</p><Link href="/artisan/regles">Les règles à connaître pour mon activité <ArrowUpRight size={14} aria-hidden/></Link></div>}/>
+        {accordEnAttente?.error
+          ? <Erreur>Impossible de vérifier votre choix de publication. Rechargez la page.</Erreur>
+          : <ReglageVisibilite visibilite={fiche.visibilite} siretVerifie={fiche.siret_etat === "verifie"}
+              enAttente={accordEnAttente?.data === true} />}
+        <FormulaireMetiersZones metiers={(fiche.metiers ?? []).filter(m => m in METIERS)} codesPostaux={fiche.codes_postaux ?? []} complement={<div className={styles.noteZone}><p>Votre zone et vos métiers déterminent les demandes reçues. Le réseau vous propose dès que votre inscription est validée et votre profil public.</p><Link href="/artisan/regles">Les règles à connaître pour mon activité <ArrowUpRight size={14} aria-hidden/></Link></div>}/>
 </> },
       { id: "entreprise-disponibilites", titre: "Disponibilités", contenu: <>
         {disponibilitesIllisibles ? <Erreur>Vos disponibilités ne sont pas disponibles pour le moment. Rechargez la page.</Erreur> : <>

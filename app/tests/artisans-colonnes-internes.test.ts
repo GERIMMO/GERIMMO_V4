@@ -30,6 +30,7 @@ const INTERNES = [
   "purge_motif_le",
   "purge_prevue_le",
   "cree_par_organization_id",
+  "publication_demandee_le",
 ];
 /** Ce que les écrans clients lisent (carnet, fiche de l'agence, réseau, documents) : inchangé. */
 const OUVERTES = [

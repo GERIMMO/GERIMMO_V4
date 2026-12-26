@@ -282,9 +282,20 @@ describe('Articles et demandes de contact : actions et pages accessibles', () =>
 // d'agence pour un artisan, s'y lisait comme un rôle d'artisan donné à ce compte.
 it("E070 : les actions faites PAR le compte ne se présentent plus comme faites sur lui", async () => {
   mock.resultats.dossier_compte_supervision = ok([{ email: 'fictif@example.test', est_super_admin: false, facteurs_mfa: 0 }]);
-  mock.resultats.audit_log = ok([{ id: 'geste-1', action: 'adhesion_creee', details: { role: 'artisan' }, created_at: '2026-11-24T03:37:00Z', organization_id: null, organisation: null }]);
+  const geste = { created_at: '2026-11-24T03:37:00Z', organization_id: null, organisation: null };
+  mock.resultats.audit_log = ok([
+    { ...geste, id: 'geste-1', action: 'adhesion_creee', details: { role: 'artisan' } },
+    { ...geste, id: 'geste-2', action: 'artisan_metiers_modifies', details: {
+      artisan: 'a7d131ea-58c8-43dc-afdc-679e6111ac69', ajoutes: ['plomberie'],
+      siret_etat: 'non_verifie', visibilite: 'privee', statut_plateforme: 'en_attente',
+    } },
+  ]);
   const rendu = html(await Compte(params('accountId')));
   expect(rendu).not.toContain('Actions sur ce compte');
+  expect(rendu).toContain('rôle : artisan');
+  expect(rendu).toContain('ajoutés : 1 élément · SIRET : non vérifié · visibilité de la fiche : privée · inscription de l’artisan : en attente de validation');
+  expect(rendu).not.toContain('a7d131ea-58c8-43dc-afdc-679e6111ac69');
+  expect(rendu).not.toContain('non_verifie');
   expect(rendu).toContain('Actions faites par ce compte');
   expect(rendu).toContain('dont ce compte est l’auteur');
   expect(rendu).toContain('Gestes faits sur ce compte');

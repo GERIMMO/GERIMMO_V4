@@ -1,12 +1,16 @@
 import { createRoot } from "react-dom/client";
 import { installerProtectionSaisie } from "@/lib/protection-saisie";
+import { ChoixPublication } from "@/domaines/08-artisans/choix-publication";
 import { Comparaison } from "@/domaines/08-artisans/comparaison";
 import type { Choix, Proposition } from "@/domaines/08-artisans/choix";
 
 declare function comparer(): Promise<Proposition[]>;
 declare function confirmer(choix: Choix): Promise<void>;
 
-void comparer().then(offres => {
+const racine = createRoot(document.querySelector("main")!);
+if (location.pathname === "/artisan/inscription") {
+  racine.render(<form><ChoixPublication /></form>);
+} else void comparer().then(offres => {
   installerProtectionSaisie();
-  createRoot(document.querySelector("main")!).render(<Comparaison offres={offres} choisirAction={confirmer} />);
+  racine.render(<Comparaison offres={offres} choisirAction={confirmer} />);
 });

@@ -1,5 +1,6 @@
 // La suite intégrale et la CI vers socle exécutent toutes deux ce fichier.
 import "./arbitrage";
+import "./visites";
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { expect, test } from "vitest";

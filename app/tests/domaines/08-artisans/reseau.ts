@@ -1,9 +1,61 @@
+import { chromium } from "@playwright/test";
+import { ecranDomaine } from "../../socle/navigateur";
+import { lireVisibiliteInscription } from "@/domaines/08-artisans/visibilite-inscription";
 import type { Pool, PoolClient } from "pg";
 import { expect, test } from "vitest";
 import { avecBase, session, url } from "../../socle/banc-intervention";
 import { consultationTest, entreprise, travaux } from "../../socle/banc-artisans";
 import { chercherArtisans } from "@/socle/interventions/acces";
 import { deposerDevis } from "@/socle/choix-artisan";
+
+test("08-05 • un choix unique et un accord explicite sont nécessaires pour publier", () => {
+  const lire = (choix: string[], accords: string[]) => {
+    const formulaire = new FormData();
+    for (const valeur of choix) formulaire.append("diffusion_profil", valeur);
+    for (const valeur of accords) formulaire.append("accord_publication", valeur);
+    return lireVisibiliteInscription(formulaire);
+  };
+  expect(lire(["publique"], ["oui"])).toBe("publique");
+  expect(lire(["privee"], [])).toBe("privee");
+  for (const valeurs of [[], ["non"], ["oui","oui"]]) expect(lire(["publique"], valeurs)).toBeNull();
+  for (const choix of [[], ["autre"], ["privee"], ["privee","publique"], ["publique","publique"]]) {
+    expect(lire(choix, ["oui"])).toBeNull();
+  }
+});
+
+test("08-05 • le réseau est proposé sans précocher l’accord, le privé reste possible", async () => {
+  const afficher = await ecranDomaine("08-artisans","banc-choix.tsx","/artisan/inscription");
+  const navigateur = await chromium.launch({ executablePath: process.env.GERIMMO_CHROME || process.env.PLAYWRIGHT_CHROMIUM });
+  try {
+    for (const width of [390,1440]) {
+      const page = await navigateur.newPage({ viewport: { width, height: 844 } });
+      page.setDefaultTimeout(4000);
+      await afficher(page);
+      const publicApresControle = page.getByRole("radio", { name: /Profil public après vérification du SIRET et validation/ });
+      const prive = page.getByRole("radio", { name: "Garder mon profil privé" });
+      const accord = page.getByRole("checkbox", { name: /J’accepte/ });
+      const valeurs = () => page.locator("form").evaluate(f =>
+        f instanceof HTMLFormElement && f.checkValidity() ? Object.fromEntries(new FormData(f)) : null);
+      expect(await publicApresControle.isChecked()).toBe(true);
+      expect(await accord.isChecked()).toBe(false);
+      expect(await valeurs()).toBeNull();
+      const texte = await page.getByRole("group", { name: "Visibilité de mon entreprise" }).innerText();
+      expect(texte).toContain("téléphone et votre adresse électronique restent hors des résultats");
+      expect(texte).toContain("Une invitation ne rend pas votre profil public");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await accord.focus();
+      await page.keyboard.press("Space");
+      expect(await valeurs()).toEqual({ diffusion_profil: "publique", accord_publication: "oui" });
+      await prive.check();
+      expect(await accord.count()).toBe(0);
+      expect(await valeurs()).toEqual({ diffusion_profil: "privee" });
+      await publicApresControle.check();
+      expect(await accord.isChecked()).toBe(false);
+      expect(await valeurs()).toBeNull();
+      await page.close();
+    }
+  } finally { await navigateur.close(); }
+}, 30000);
 
 // Les décisions passent par les fonctions historiques et une identité fictive
 // du banc, sans envoi du message d’invitation.

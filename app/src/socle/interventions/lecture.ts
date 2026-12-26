@@ -4,6 +4,7 @@ import { compteConnecte } from "../droits-bail";
 import { type Mission, referenceMission } from "../confirmation-intervention";
 import { verifierAccesIncident, apercuBailleur, type Dossier } from "../signalements";
 import { voirImputation } from "../imputations";
+import { voirEntretien } from "../entretiens-personnels";
 import { avisTravaux } from "../reponses-travaux";
 import { garantiesDuBailleur } from "../garanties-travaux";
 import { repereIncident } from "../recidives";
@@ -125,7 +126,12 @@ export async function lireEspace(pool: Pool, espace: Espace) {
       const decision = await voirImputation(pool,dossier,espace.role);
       const avis = await avisTravaux(pool,dossier,espace.role);
       const evaluation = contenu.repere.clos ? await demandeAvis(pool,dossier,espace.role) : null;
-      dossiers.push({ nom: l.nom, decision, avis, evaluation, ...contenu });
+      const personnel = decision?.initiale.imputation === "locataire" || decision?.revision?.imputation === "locataire";
+      const entretien = personnel ? await voirEntretien(pool,dossier,espace.role) : null;
+      const situation = entretien?.etape === "transmis" ? "Repris dans un nouveau dossier"
+        : (decision?.revision ?? decision?.initiale)?.imputation === "locataire" ? "Entretien à la charge du locataire" : null;
+      const suivi = situation ? { ...contenu.suivi, situation } : contenu.suivi;
+      dossiers.push({ nom: l.nom, decision, avis, evaluation, ...contenu, suivi, entretien });
     }
   }
   return { role: espace.role, logements, dossiers };

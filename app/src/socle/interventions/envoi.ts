@@ -9,6 +9,7 @@ import type { interventionAction } from "./actions";
 type Retours = {
   seuil: { centimes: number | null; version: number };
   preuve: string;
+  preuveEntretien: string;
   photo: PhotoBot; apres: string;
   chercher: EntrepriseTrouvee[];
   dates: Planning; arbitrer: Creneau;

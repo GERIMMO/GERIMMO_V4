@@ -60,6 +60,43 @@ test('ouverture et mentions sur une demande, sans droit de modifier les fichiers
   assert.match(etape('claude').with.prompt, /docs\/VERIFICATION\.md/)
 })
 
+// Claude lit ces consignes dans la révision proposée. Tester le texte réellement
+// livré, y compris dans une copie sans historique Git.
+const lireConsigne = chemin => readFileSync(join(__dirname, '../..', chemin), 'utf8')
+const protocole = lireConsigne('docs/VERIFICATION.md')
+
+test('Q148 et Q150 • CI rapide vers socle, quatre exceptions et publication', () => {
+  assert.match(protocole, /Vers `socle`, la CI rapide réussie sur cette révision suffit pour rendre VALIDÉ si aucun des quatre cas sensibles/)
+  const sensibles = protocole.split('\n').find(ligne => ligne.startsWith('- Si la tâche touche'))
+  assert.ok(sensibles)
+  for (const cas of ['argent', 'migrations de base', 'droits d’accès', 'règle juridique']) {
+    assert.ok(sensibles.includes(cas), cas)
+  }
+  assert.match(sensibles, /exige aussi la preuve de la suite intégrale réussie sur la même révision/)
+  assert.match(protocole, /Vers `main`, la suite intégrale réussie sur la révision à publier est toujours obligatoire/)
+  assert.match(protocole, /succès du contrôle obligatoire « Lint, types, tests, build »/)
+  assert.match(protocole, /preuve absente, incomplète, en échec ou portant sur une autre révision interdit VALIDÉ/)
+  assert.match(protocole, /Les essais locaux avant envoi restent obligatoires/)
+})
+
+test('la CI rapide conserve les huit contrôles et les deux parties du rapport', () => {
+  const titres = [...protocole.matchAll(/^\d+\. (.+?) :/gm)].map(m => m[1])
+  assert.deepEqual(titres, ['Périmètre', 'Conformité', 'Événements', 'Sécurité', 'Loi', 'Non-régression', 'Lisibilité', 'Simplicité'])
+  assert.match(protocole, /^Partie A, pour Codex/m)
+  assert.match(protocole, /^Partie B, pour le propriétaire/m)
+  assert.match(protocole, /Ne rends VALIDÉ que si tous les tests requis ci-dessus passent et qu'aucun point 1 à 6 n'est en défaut/)
+})
+
+test('les réponses Q148 et Q150 renvoient à la même règle de vérification', () => {
+  const questions = lireConsigne('QUESTIONS.md').split('\n')
+  for (const id of ['Q148', 'Q150']) {
+    const lignes = questions.filter(ligne => ligne.startsWith('| ' + id + ' |'))
+    assert.equal(lignes.length, 1, id)
+    assert.match(lignes[0].split('|').at(-2), /\]\(docs\/VERIFICATION\.md\)/)
+  }
+  assert.match(lireConsigne('docs/DECISIONS.md'), /Q148 et Q150 .*CI rapide verte suffit aussi pour rendre VALIDÉ.*suite intégrale reste obligatoire/)
+})
+
 test('le numéro et la version viennent de GitHub, jamais du commentaire', async () => {
   const b = banc()
   await b.lancer(etape('cible'))

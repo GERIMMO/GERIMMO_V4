@@ -4,6 +4,7 @@ import { preparerQualification, type Qualification } from "@/domaines/07-inciden
 import { motifContestation, type EtatImputation, type Version } from "@/domaines/07-incidents/imputation";
 import { verifierAccesIncident, type Dossier } from "./signalements";
 import { compteConnecte } from "./droits-bail";
+import { ouvrirDossierBailleur } from "./entretiens-personnels";
 import { dansTransaction } from "./transaction";
 
 type Role = "locataire" | "bailleur";
@@ -24,11 +25,13 @@ async function dossier(db: PoolClient, d: Dossier, ecriture = false) {
   const { rows } = await db.query<Ligne>(
     `select etape,motif,imputation,auteur_id,intervention_id from socle.reexamens_imputation
      where organization_id=$1 and incident_id=$2 order by cree_le,id`,cible);
-  const { rows: [etat] } = await db.query<{ clos: boolean; facture: boolean }>(
+  const { rows: [etat] } = await db.query<{ clos: boolean; facture: boolean; personnel: boolean }>(
     `select exists(select 1 from socle.clotures_incidents where organization_id=$1 and incident_id=$2
          and rouvert_le is null) clos,
        exists(select 1 from socle.suivi_incidents where organization_id=$1 and incident_id=$2
-         and nature='facture.validee') facture`,cible);
+         and nature='facture.validee') facture,
+       exists(select 1 from socle.entretiens_personnels where organization_id=$1 and incident_id=$2
+         and diagnostic_le is not null) personnel`,cible);
   return { fiche, rows, ...etat, revision: rows.find(l => l.etape === "revision"),
     diagnostic: rows.find(l => l.etape === "diagnostic") };
 }
@@ -65,8 +68,8 @@ export async function voirImputation(pool: Pool, d: Dossier, role: Role): Promis
       initiale: { ...fiche, contestations: motifs("initiale") },
       revision: revision ? { imputation: revision.imputation!, justification: revision.motif!,
         contestations: motifs("revision") } : null,
-      causeDifferente: !!diagnostic,
-      revisable: role === "bailleur" && !!diagnostic && !clos && !facture && !revision,
+      causeDifferente: !!diagnostic || etat.personnel,
+      revisable: role === "bailleur" && (!!diagnostic || etat.personnel) && !clos && !facture && !revision,
       contestable: role === "locataire" && !clos && !motifs(version).length ? version : null,
     };
   });
@@ -101,9 +104,14 @@ export async function reviserDecision(pool: Pool, d: Dossier, choix: Qualificati
     const etat = await dossier(db,d,true);
     const revision = etat?.revision;
     if (revision?.auteur_id === compte && revision.imputation === imputation && revision.motif === justification) return;
-    if (!etat?.diagnostic || revision || etat.clos || etat.facture) throw new Error("Réexamen indisponible.");
+    if (!etat || (!etat.diagnostic && !etat.personnel) || revision || etat.clos || etat.facture) {
+      throw new Error("Réexamen indisponible.");
+    }
     await db.query(
       `insert into socle.reexamens_imputation(organization_id,incident_id,etape,auteur_id,imputation,motif)
        values ($1,$2,'revision',$3,$4,$5)`,[d.organisationId,d.incidentId,compte,imputation,justification]);
+    if (etat.fiche.imputation === "locataire" && imputation === "bailleur") {
+      await ouvrirDossierBailleur(db,d,compte,justification);
+    }
   });
 }

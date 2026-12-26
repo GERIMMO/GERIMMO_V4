@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { aujourdhuiParis, formaterDate } from "@/lib/ged";
 import { METIERS, PIECES_ARTISAN } from "@/app/artisan/libelles";
 import { DecisionArtisan } from "@/app/admin/artisans/decision-artisan";
+import { ExclusionReseau } from "@/domaines/08-artisans/exclusion";
+import { deciderExclusionArtisan } from "@/app/actions/exclusion-artisan";
+import { adresseDuBanc } from "@/socle/interventions/banc";
 import { RenvoiMotifsArtisan } from "@/app/admin/artisans/renvoi-motifs";
 import { RetourDecisionsArtisan } from "@/app/admin/artisans/retour-decisions";
 import { BoutonEntrerSession } from "./bouton-entrer";
@@ -333,8 +336,17 @@ export default async function PageFicheArtisan(
           )}
         </ConsoleSection>
 
+        {adresseDuBanc() && (
+          <ConsoleSection titre="Exclusion du réseau" description="Essai réservé à la supervision." icone="securite" ton="ambre">
+            <ExclusionReseau fiche={{
+              artisanId: artisan.id, entreprise: artisan.raison_sociale, exclu: !!artisan.blacklist_globale_le,
+              precedente: validations.data?.[0]?.id ?? null,
+            }} deciderAction={deciderExclusionArtisan} />
+          </ConsoleSection>
+        )}
+
         {validations.data && validations.data.length > 0 && (
-          <ConsoleSection titre="Historique des décisions" description="Validations, refus et leurs motifs." icone="historique">
+          <ConsoleSection titre="Historique des décisions" description="Décisions sur l’inscription ou l’accès au réseau et leurs motifs." icone="historique">
             <ul className="space-y-3">
               {validations.data.map((v, rang) => (
                 <li key={v.id} className="border-t border-[var(--filet)] pt-3 text-sm first:border-t-0 first:pt-0">

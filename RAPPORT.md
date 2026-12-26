@@ -1,30 +1,37 @@
-# Tira • Bilan du 21 décembre 2026
+# Tira • Bilan du vendredi 25 décembre 2026
 
-**Vous pouvez essayer les deux parcours sur votre téléphone. Gardez la publication en attente.** Le travail est intégré dans la branche `socle`. Le site public et sa base n’ont pas été modifiés.
+**Gardez la publication en attente.** Le travail de cette semaine est dans `socle`. La [n° 447](https://github.com/GERIMMO/GERIMMO_V4/pull/447) reste à publier par vous seul, après les essais et l’audit visuel.
 
-## Ce que vous pouvez vérifier
+## Ce qui est intégré au 25 décembre
 
-[Ouvrir l’essai guidé de la n° 521](https://gerimmo-v4-jjn2jv64d-gerimmo.vercel.app/outils/recette-phase-1) avec votre compte Vercel habituel. Vérifiez le titre **Essai guidé · Phase 1**. Tout est fictif et disparaît quand vous actualisez la page. Ne saisissez aucune information réelle.
+- **Gestion locative.** Les 44 tâches de la première phase sont intégrées. La [n° 493](https://github.com/GERIMMO/GERIMMO_V4/pull/493) conserve le loyer si vous écartez la révision. Selon votre choix en Q133, une demande faite le 16 avril laisse avril inchangé. Le nouveau montant s’applique au premier mois complet, en mai.
+- **Incidents et rendez-vous.** Le signalement avec photo, le repérage des récidives, le croisement des disponibilités et la réponse du locataire fonctionnent sur les dossiers d’essai. La [n° 530](https://github.com/GERIMMO/GERIMMO_V4/pull/530) relie les rappels à l’interrupteur d’envoi. Le réglage par défaut est « Fermé ». Les deux blocages de vérification Q134 et Q140 sont levés.
+- **Artisans.** Les attestations, le seuil de délégation, la préparation d’une facture fictive et le prix médian modifiable sont intégrés. Vous gardez le choix de l’artisan et la décision sur la facture. [Essai du devis modifiable](https://github.com/GERIMMO/GERIMMO_V4/pull/553#issuecomment-8046655545).
+- **Avis sur les artisans.** Le [service d’enregistrement](https://github.com/GERIMMO/GERIMMO_V4/pull/554) est prêt. Les quatre essais du [formulaire](https://github.com/GERIMMO/GERIMMO_V4/pull/555) ont réussi. Claude a demandé deux fois un contrôle supplémentaire pour cette modification d’affichage. La vérification reste ouverte en Q148. Le formulaire ne fait pas encore partie du parcours.
+- **Accès au réseau.** L’exclusion d’un artisan et sa levée sont intégrées sur le banc d’essai. Le super admin doit motiver chaque décision. Une mission en cours est protégée. La [nouvelle commande](https://github.com/GERIMMO/GERIMMO_V4/pull/559#issuecomment-8071636828) reste fermée sur l’aperçu en attendant la vérification de l’information de l’artisan et du réexamen en Q149.
+- **Visites de logement.** Le [service de réservation](https://github.com/GERIMMO/GERIMMO_V4/pull/560#issuecomment-8073553813) est intégré. Deux candidats fictifs ont demandé la même place et un seul a obtenu confirmation. Le [raccordement aux rendez-vous](https://github.com/GERIMMO/GERIMMO_V4/pull/561#issuecomment-8074211292) attend toujours le verdict VALIDÉ, comme le formulaire d’avis. Ce désaccord sur les contrôles est suivi en Q150. Les annonces restent en phase 3.
+- **Phase 1 bis.** 16 des 20 tâches sont intégrées au soir du 25 décembre. Deux attendent votre décision, le [parcours du locataire](docs/domaines/07-incidents/BACKLOG.md) et la [visibilité des profils](docs/domaines/08-artisans/BACKLOG.md). Les deux autres, les avis et les [visites](docs/domaines/09-rendez-vous/BACKLOG.md), attendent la validation de Claude.
+
+## Ce que vous pouvez essayer dès maintenant
+
+[Ouvrir les deux exemples sur la recette](https://gerimmo-v4-env-recette-gerimmo.vercel.app/outils/recette-phase-1) avec votre compte Vercel habituel. Vérifiez le titre **Essai guidé · Phase 1**. Utilisez uniquement des données fictives. Actualisez pour repartir de zéro.
 
 1. **Loyer et quittance** — Enregistrez 300 € puis 600 €. Après le premier versement, il reste 600 € à payer. Après le second, la quittance indique 800 € de loyer et 100 € de charges. Rejouez le dernier versement. Vous devez toujours voir une seule quittance et un solde nul.
-2. **Incident et facture** — Signalez la fuite, choisissez le devis et confirmez une date. Ouvrez la facture et vérifiez le montant. Refusez-la une fois, puis validez la version corrigée. La panne qui suit est volontaire. Appuyez sur **Reprendre le suivi**. La validation doit apparaître une seule fois.
-3. **Navigation habituelle** — Revenez à l’accueil de la prévisualisation et essayez vos écrans habituels avec un compte d’essai. En cas de problème, relevez le bouton, le message et le modèle de téléphone. [Voir le guide détaillé](docs/RECETTE_PHASE_1.md).
+2. **Incident et facture** — Choisissez **Démarrer avec l’assistant**. Utilisez l’image fournie, envoyez la demande et choisissez un artisan. Gardez 10 h à 12 h pour l’artisan et 9 h à 11 h pour Lou. Seule l’heure commune, de 10 h à 11 h, doit être réservée. Simulez la fin des travaux. Sans remplir le constat, avancez de six jours et 23 h, puis d’une heure. La validation d’essai apparaît seulement après sept jours. **Examiner la facture** laisse la décision au propriétaire. Refusez puis validez la version corrigée. Après **Reprendre le suivi**, vous devez voir une seule validation de facture.
+3. **Rappels** — Avec le compte fictif de supervision, ouvrez **Paramètres** puis **Envois automatiques**. Vérifiez que **Rappel d’un rendez-vous d’intervention** reste fermé après actualisation. Ne l’activez pas.
 
-## Ce qui est intégré
+Les deux exemples guidés fonctionnent en mémoire. Les essais de révision du loyer, de devis et de reprise après panne avec plusieurs comptes ont été joués sur une base locale jetable. Le [guide](docs/RECETTE_PHASE_1.md) permet d’essayer les écrans du parcours fictif. Il ne permet pas de vérifier les droits entre plusieurs comptes ni de modifier un dossier réel.
 
-- **Gestion locative** — 43 tâches sur 44 de la phase 1, de la préparation du bail à la restitution du dépôt, avec les paiements, quittances, charges et états des lieux.
-- **Incidents, artisans et rendez-vous** — Les 9 tâches sont intégrées. Le choix du devis et la validation de la facture restent entre vos mains.
-- **Contrôles** — Sur la [n° 520](https://github.com/GERIMMO/GERIMMO_V4/actions/runs/50860702024), les contrôles vers `socle` ont pris 4 min 32 s, contre 52 min 22 s en moyenne avant l’accélération. La vérification complète reste obligatoire avant publication.
+## Vos deux décisions en attente
 
-L’aperçu montre les deux parcours sur des exemples en mémoire. Les droits, les écritures et les reprises après une panne ont été testés séparément sur une base locale jetable. Les nouveaux services restent à raccorder aux dossiers réels. Aucun paiement, message ou acte de signature réel n’est déclenché par ces essais.
+- **Q142** — Quand les travaux sont à la charge du locataire, qui commande et reçoit la facture, le locataire ou le propriétaire ? Qui peut consulter la preuve si la responsabilité change ?
+- **Q145** — Les nouveaux profils doivent-ils devenir publics par défaut ? Que faire des artisans qui ont choisi de rester privés, notamment après une invitation ? En attendant, leur choix est préservé.
 
-## Ce qui reste en attente
+## Avant de publier
 
-- **Révision du loyer** — Votre décision [Q133](QUESTIONS.md) est enregistrée. Pour une demande transmise le 16 avril, avril reste au loyer actuel. Le premier mois complet au nouveau loyer commence le 1er mai, sans prorata. La [n° 493](https://github.com/GERIMMO/GERIMMO_V4/pull/493) reste ouverte. Claude n’a pas reçu dans son rapport automatique toutes les preuves des tests réussis. Ce blocage technique est suivi en Q134. Vous n’avez pas à trancher de nouveau.
-- **Trois cas juridiques particuliers** — Q135 à Q137 restent à confirmer par un professionnel. Ils portent sur la reprise d’un meublé par une SCI familiale, le délai de restitution en cas de doute sur l’état du logement et deux restitutions en retard. Les décisions incertaines restent suspendues.
-- **Avant publication** — La dernière installation vérifiée sur la base hébergée Tira Tests compte 615 étapes. Les 637 étapes ont été éprouvées sur une base jetable. Il reste à vérifier la mise à niveau sur la base d’essai et les raccordements avant utilisation réelle.
+Les deux décisions demandent aussi un éclairage juridique. [QUESTIONS.md](QUESTIONS.md) conserve les autres points à confirmer par un professionnel, dont Q135 à Q137, Q141, Q143 et Q144. Les simulations sur le délai de sept jours et les garanties ne déclenchent aucun effet juridique. L’équipe suit aussi les mises à jour de sécurité en Q146.
 
-**Votre décision** sera de valider les parcours après essai. La [n° 447](https://github.com/GERIMMO/GERIMMO_V4/pull/447) regroupe les changements. La fusion dans `main` redéploierait le site public. Vous seul décidez de la publication après vérification des prérequis, des contrôles verts et du dernier avis de Claude sur cette version.
+Rejouez le [parcours complet](docs/RECETTE_PHASE_1.md) en signalant une réserve. Après sept jours simulés, elle doit bloquer la validation tacite, même si vous examinez la facture. L’[audit visuel](docs/ROADMAP.md) couvrira les quatre rôles sur téléphone puis ordinateur. Les corrections indispensables précéderont la nouvelle vérification de la [n° 447](https://github.com/GERIMMO/GERIMMO_V4/pull/447). Attendez votre propre essai du parcours complet, la vérification de la base d’essai, la suite intégrale verte et le dernier verdict de Claude. La fusion dans `main` redéploierait le site public.
 
 ## Vérification automatique déjà active
 
@@ -44,7 +51,7 @@ La revue utilise votre abonnement Claude et les minutes GitHub Actions, y compri
 <details>
 <summary>Repères de départ du 19 décembre 2026</summary>
 
-Le [premier inventaire](docs/INVENTAIRE.md) et la [feuille de route](docs/ROADMAP.md) fixent le point de départ. Le mécanisme de reprise gérait alors 13 événements. Le [contrat actuel](docs/EVENEMENTS.md) en prévoit 20.
+Le [premier inventaire](docs/INVENTAIRE.md) et la [feuille de route](docs/ROADMAP.md) fixent le point de départ. Le mécanisme de reprise gérait alors 13 événements. Le [contrat des événements](docs/EVENEMENTS.md) décrit les échanges ajoutés depuis.
 
 La base indépendante Tira Tests a été créée à Paris sur l’offre gratuite. Vercel utilise un environnement inclus dans le forfait actuel. Les 615 étapes ont été installées sans copier la production. Les 266 tables publiques ont leur protection d’accès activée. Deux propriétaires fictifs ont chacun vu uniquement leur organisation. L’essai a été annulé et la base ne contenait alors aucun compte ni organisation.
 

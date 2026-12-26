@@ -13,6 +13,10 @@ import { lireAccord } from "@/domaines/09-rendez-vous/arbitrage";
 import { Agenda, libelle } from "@/domaines/09-rendez-vous/agenda";
 import { suivreIncident, verifierSuite, type Etape } from "@/domaines/07-incidents/suivi";
 import { FilIncident } from "@/domaines/07-incidents/fil";
+import type { Localisation } from "@/domaines/07-incidents/signalement";
+import type { EtatTravaux } from "@/domaines/07-incidents/reponse-travaux";
+import type { Plage } from "@/domaines/09-rendez-vous/reservation";
+import { FuiteFictive, RetourFictif } from "./recette-incident";
 import type { ExemplesRecette } from "./recette-exemples";
 
 type Props = { exemples: ExemplesRecette };
@@ -44,14 +48,19 @@ function Loyer({ exemples }: Props) {
   </section>;
 }
 
-type Ecran = "fuite" | "choix" | "date" | "arbitrage" | "travaux" | "facture" | "refus" | "panne" | "suivi";
+type Ecran = "artisan" | "retour" | "fuite" | "choix" | "date" | "arbitrage" | "travaux" | "facture" | "refus" | "panne" | "suivi";
 const roles: Record<Ecran, string> = {
+  artisan: "Artisan", retour: "Locataire",
   fuite: "Locataire", choix: "Bailleur", date: "Locataire", arbitrage: "Bailleur", travaux: "Artisan",
   facture: "Bailleur", refus: "Artisan", panne: "Bailleur", suivi: "Locataire",
 };
 
 function Intervention({ exemples }: Props) {
   const [etape, aller] = useState<Ecran>("fuite");
+  const [complet, modeComplet] = useState(false);
+  const [lieu, situer] = useState<Localisation>();
+  const [retour, conserver] = useState<EtatTravaux["etat"]>("attente");
+  const [horaires, proposer] = useState<Plage[]>(exemples.dates);
   const [offre, choisir] = useState(exemples.offres[0]);
   // Recette guidée, sans appel au serveur. Fermer l’essai efface le seuil.
   const [seuil, regler] = useState<{ centimes: number | null; version: number }>({ centimes: null, version: 0 });
@@ -72,7 +81,7 @@ function Intervention({ exemples }: Props) {
       const relu = seuil.centimes === null ? devis : { ...devis, seuilCentimes: seuil.centimes, versionSeuil: seuil.version };
       verifierChoix(choix, relu);
       choisir(devis);
-      aller("date");
+      aller(complet ? "artisan" : "date");
     },
   };
   const [date, reserver] = useState(exemples.dates[0]);
@@ -92,19 +101,32 @@ function Intervention({ exemples }: Props) {
   ];
   return <section className="grid gap-4">
     <p className="text-sm font-semibold text-muted-foreground">Rôle simulé · {roles[etape]}</p>
-    {etape === "fuite" && <>
-      <h2 className="text-2xl font-semibold">Fuite au lavabo</h2>
-      <p>Lou signale une fuite dans la salle d’eau. Le dossier contient déjà une photo fictive et la référence du logement.</p>
-      <Button className="min-h-12" onClick={() => aller("choix")}>Signaler la fuite fictive</Button>
-    </>}
+    {etape === "fuite" && <FuiteFictive ouvrir={(avecAssistant, localisation) => {
+      modeComplet(avecAssistant);
+      situer(localisation);
+      aller("choix");
+    }} />}
     {etape === "choix" && <>
+      <p role="status">Signalement de Lou reçu avec l’image d’essai.</p>
+      {lieu && <p className="break-words">Pièce · {lieu.piece} — Élément · {lieu.element}</p>}
       <p>Pour cet essai, le bailleur a constaté l’usure du joint. Les deux entreprises fictives ont répondu.</p>
       <Comparaison {...comparaison} />
     </>}
+    {etape === "artisan" && <>
+      <p>{offre.entreprise} a accepté la mission. Proposez un horaire en tant qu’artisan. La réservation attend aussi la réponse de Lou.</p>
+      <Agenda planning={{ confirme: null, depose: false, desaccord: false }}
+        exemple={{ debut: exemples.disponibilite.debut.slice(0,10) + "T10:00", fin: exemples.disponibilite.fin.slice(0,10) + "T12:00" }}
+        deposerAction={async p => {
+          proposer(lireProposition(p).dates);
+          aller("date");
+          return { confirme: null, depose: true, desaccord: false };
+        }} />
+    </>}
     {etape === "date" && <>
-      <p>{offre.entreprise} a accepté la mission. L’artisan est disponible de 10 h à 12 h. Déposez les horaires du locataire pour trouver le créneau commun.</p>
+      <p>{complet ? "L’artisan a donné ses horaires. Rien n’est encore réservé."
+        : offre.entreprise + " a accepté la mission. L’artisan est disponible de 10 h à 12 h."} Indiquez quand Lou peut être présente.</p>
       <Agenda planning={{ confirme: null, depose: false, desaccord: false }} exemple={exemples.disponibilite} deposerAction={async p => {
-        const [commun] = plagesCommunes(exemples.dates,lireProposition(p).dates);
+        const [commun] = plagesCommunes(horaires,lireProposition(p).dates);
         if (!commun) {
           aller("arbitrage");
           return { confirme: null, depose: true, desaccord: true };
@@ -129,8 +151,18 @@ function Intervention({ exemples }: Props) {
       <h2 className="text-xl font-semibold">Rendez-vous confirmé</h2>
       <p>{offre.entreprise} · {libelle(date)} (Paris)</p>
       <p>Passez au jour du rendez-vous. L’artisan remplace le joint, joint sa photo et dépose une facture de {offre.centimes / 100} €.</p>
-      <Button className="min-h-12" onClick={() => aller("facture")}>Simuler la fin des travaux</Button>
+      <Button className="min-h-12" onClick={() => aller(complet ? "retour" : "facture")}>Simuler la fin des travaux</Button>
     </>}
+    {etape === "retour" && <RetourFictif fin={date.fin} examiner={etat => {
+      conserver(etat);
+      aller("facture");
+    }} />}
+    {complet && (etape === "facture" || etape === "suivi") && <p className="rounded-xl border bg-card p-4">
+      {retour === "tacite" && "Travaux validés dans l’essai après sept jours sans réponse."}
+      {retour === "reserves" && "Réserves du locataire maintenues. La facture ne les efface pas."}
+      {retour === "accord" && "Le locataire a confirmé les travaux."}
+      {retour === "attente" && "Le locataire n’a pas encore répondu."}
+    </p>}
     {etape === "facture" && <ExamenFacture facture={facture} relireAction={async () => ({ ...facture,pdf: offre.pdf })}
       traiterAction={async d => {
         const reponse = deciderFacture(d,facture,offre.centimes);
@@ -152,12 +184,12 @@ function Intervention({ exemples }: Props) {
       <Button className="min-h-12" onClick={() => {
         verifierSuite(fil.slice(0,3),fil[3]);
         aller("suivi");
-      }}>Reprendre le suivi · R4-REPRISE</Button>
+      }}>Reprendre le suivi</Button>
     </>}
     {etape === "suivi" && <>
       <p className="flex items-center gap-2 font-semibold"><CheckCircle2 aria-hidden />Suivi rétabli</p>
       <p>La validation apparaît une seule fois après la reprise.</p>
-      <FilIncident suivi={suivreIncident(true,fil)} />
+      <FilIncident suivi={suivreIncident(true,fil)} repere={{ localisation: lieu ?? null, precedent: null, clos: false, action: null }} />
     </>}
   </section>;
 }

@@ -7,12 +7,15 @@ import { coffre, deposerPiece } from "@/socle/interventions/pieces";
 import { terminerMission } from "@/socle/rapport-mission";
 import { readFileSync } from "node:fs";
 import type { Pool, PoolClient } from "pg";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
+import { scenariosExclusion } from "./exclusion";
 import { avecBase, logement, session, url } from "../../socle/banc-intervention";
 import { consultationTest, entreprise, travaux } from "../../socle/banc-artisans";
 import { mesDemandes } from "@/socle/interventions/acces";
 import { missionTest } from "../../socle/banc-missions";
 import type { AlertePiece } from "@/domaines/08-artisans/alertes-attestations";
+
+describe("08-06 · Liste noire globale", scenariosExclusion);
 
 async function piece(db: PoolClient | Pool, id: string, type: string, jours: number | null) {
   const { rows: [p] } = await db.query(

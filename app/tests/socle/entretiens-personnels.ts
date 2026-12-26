@@ -199,7 +199,13 @@ export async function verifierEcranEntretien(pool: Pool) {
     await region.getByText(/15\/01\/2027/).waitFor();
     await occupant.reload();
     await region.getByText(/15\/01\/2027/).waitFor();
-    await region.locator('input[type="file"]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: b.piece.contenu });
+    // Le même champ sert aussi à l'attestation. La preuve reste lisible sur mobile.
+    const nom = "Photo" + "B".repeat(90) + "2027.png";
+    await region.locator('input[type="file"]').setInputFiles({ name: nom, mimeType: "image/png", buffer: b.piece.contenu });
+    const libelle = region.getByText(nom, { exact: true });
+    await libelle.waitFor();
+    expect(await libelle.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+    expect(await occupant.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     await region.getByRole("checkbox").check();
     await region.getByRole("button",{ name: "Partager et clore le dossier" }).click();
     await region.getByText(/clos le dossier/).waitFor();

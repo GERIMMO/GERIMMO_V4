@@ -1,4 +1,6 @@
 "use server";
+import { adresseDuBanc } from "@/socle/interventions/banc";
+import { lireVisibiliteInscription } from "@/domaines/08-artisans/visibilite-inscription";
 import { resoudreDepotsFormulaire, limiteFichierDepose } from "@/lib/depot-direct";
 
 
@@ -211,14 +213,26 @@ export async function inscrireMonEntreprise(
   if (metiers.length === 0) return { erreur: "Choisissez au moins un métier.", valeurs };
   if (zones.erreur) return { erreur: zones.erreur, valeurs };
 
-  const { error } = await supabase.rpc("inscrire_mon_entreprise_artisan", {
+  // Le serveur choisit le circuit. Un champ ajouté dans le navigateur
+  // ne peut pas activer l'essai sur une prévisualisation ou un site réel.
+  const essaiReseau = Boolean(adresseDuBanc());
+  const diffusion = essaiReseau ? lireVisibiliteInscription(formData) : null;
+  if (essaiReseau && !diffusion) {
+    return { erreur: "Acceptez le profil public ou choisissez de garder le profil privé.", valeurs };
+  }
+  const entreprise = {
     p_raison_sociale: raisonSociale,
     p_siret: siret,
     p_telephone: telephone,
     p_email: email || null,
     p_metiers: metiers,
     p_codes_postaux: zones.codes ?? [],
-  });
+  };
+  const { error } = diffusion
+    ? await supabase.rpc("inscrire_entreprise_reseau_essai", {
+        ...entreprise, p_diffusion: diffusion, p_accord: diffusion === "publique",
+      })
+    : await supabase.rpc("inscrire_mon_entreprise_artisan", entreprise);
   if (error) return { erreur: sansJargon(error.message), valeurs };
 
   revalidatePath("/artisan", "layout");

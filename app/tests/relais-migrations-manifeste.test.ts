@@ -441,6 +441,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261225101128_socle_exclusions_artisans.sql",
       "20261225165655_socle_contrat_visites.sql",
       "20261225165721_socle_reservations_visites.sql",
+      "20261226124149_socle_visibilite_inscription.sql",
     ]);
   });
 

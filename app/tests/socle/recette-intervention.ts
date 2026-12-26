@@ -3,6 +3,8 @@ import type { Pool } from "pg";
 import { expect, test } from "vitest";
 import { verifierPageDevis } from "./raccord-devis";
 import { verifierFicheExclusion } from "./raccord-exclusion";
+import { verifierInscriptionReseau, verifierLimiteReseau } from "./inscription-reseau";
+import { verifierChoixReseau } from "./raccord-reseau";
 import { chromium } from "@playwright/test";
 import { avecBase, logement, session, url } from "./banc-intervention";
 import { ecranDomaine } from "./navigateur";
@@ -31,6 +33,11 @@ test.skipIf(!url)("devis SQL, la page de l’artisan transmet le prix corrigé �
   avecBase(verifierPageDevis), 30000);
 test.skipIf(!url)("fiche exclusion SQL, décision, reprise, refus entre organisations et levée", () =>
   avecBase(verifierFicheExclusion), 30000);
+
+test.skipIf(!url)("08-05 SQL, publication après contrôle humain, retrait, rejet, doublon, autre organisation et retour", () =>
+  avecBase(verifierInscriptionReseau), 30000);
+test.skipIf(!url)("08-05 SQL, essais interdits sur une autre base", verifierLimiteReseau);
+test.skipIf(!url)("08-05, formulaire, panne, reprise, retrait et refus du mode essai sur Vercel", verifierChoixReseau);
 
 // 00 pilote les vrais composants et services sur la même base. Seules
 // les identités, le coffre et les pièces de ces comptes sont fictifs.

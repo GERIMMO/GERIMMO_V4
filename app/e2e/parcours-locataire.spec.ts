@@ -126,6 +126,56 @@ async function completerAgence(orgId: string): Promise<(() => Promise<void>) | n
 }
 
 // UN SEUL GESTE DE CONSULTATION (décision du 27/10, audit #264 ED-04) : dans
+// Le navigateur mobile peut élargir la page et la réduire visuellement.
+// Comparer au téléphone demandé, pas seulement à la largeur après sélection.
+async function verifierAttestation(page: import("@playwright/test").Page, orgId: string) {
+  await page.goto(`/locataire/${orgId}/documents`);
+  await page.getByRole("tab", { name: "À transmettre" }).click();
+  const ouvrir = page.locator("details#depot-assurance:not([open]) > summary");
+  if (await ouvrir.isVisible()) await ouvrir.click();
+  const champ = page.locator("#att-fichier");
+  const cadre = champ.locator("..");
+  const nom = cadre.locator('[aria-live="polite"]');
+  await expect(nom).toHaveText("Aucun fichier choisi");
+
+  async function verifierLecture(fichier: string) {
+    await expect(nom).toHaveText(fichier);
+    await nom.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const largeur = page.viewportSize()!.width;
+    expect(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth, scrollX]))
+      .toEqual([largeur, largeur, 0]);
+    expect(await nom.evaluate(el => {
+      const boite = el.getBoundingClientRect();
+      const texte = document.createRange();
+      texte.selectNodeContents(el);
+      return boite.left >= 0 && boite.right <= innerWidth && el.scrollWidth <= el.clientWidth + 1
+        && el.scrollHeight <= el.clientHeight + 1 && Array.from(texte.getClientRects()).every(r =>
+          r.left >= boite.left - 1 && r.right <= boite.right + 1 && r.top >= boite.top - 1 && r.bottom <= boite.bottom + 1);
+    })).toBe(true);
+  }
+
+  await champ.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(champ).toBeFocused();
+  await expect(cadre).toHaveCSS("outline-width", "3px");
+  const pdf = { name: "Attestation-assurance-logement-nouveau-contrat-2027.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 fictif") };
+  const choisir = page.waitForEvent("filechooser");
+  await page.keyboard.press("Enter");
+  await (await choisir).setFiles(pdf);
+  await verifierLecture(pdf.name);
+  const remplacement = { ...pdf, name: "Attestation" + "B".repeat(90) + "2027.pdf" };
+  await champ.setInputFiles(remplacement);
+  await verifierLecture(remplacement.name);
+  await champ.setInputFiles({ ...remplacement, buffer: Buffer.alloc(0) });
+  await expect(champ).toHaveAttribute("aria-invalid", "true");
+  await expect(cadre.getByRole("alert")).toContainText("est vide");
+  await verifierLecture(remplacement.name);
+  await champ.setInputFiles([]);
+  await expect(cadre.getByRole("alert")).toHaveCount(0);
+  await expect(nom).toHaveText("Aucun fichier choisi");
+}
+
 // « Mes documents », le titre de chaque pièce, du bail signé et de chaque
 // quittance ouvre l'aperçu en fenêtre, et le téléchargement se fait dedans ;
 // plus de nouvel onglet, plus de bouton « Aperçu » ou « Ouvrir » à côté du
@@ -174,6 +224,7 @@ async function verifierConsultation(page: import("@playwright/test").Page) {
     await expect(fenetreAccueil.getByRole("button", { name: "Télécharger" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(fenetreAccueil).toBeHidden();
+    await verifierAttestation(page, orgId);
   } finally {
     await remettre?.();
   }

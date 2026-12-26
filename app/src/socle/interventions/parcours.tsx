@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { confirmerSoumission, preparerSoumission } from "@/lib/protection-saisie";
 import { BotIncident } from "@/domaines/07-incidents/bot";
+import { EntretienPersonnel } from "@/domaines/07-incidents/entretien-personnel";
 import { QualifierIncident } from "@/domaines/07-incidents/formulaires";
 import { Garanties } from "@/domaines/07-incidents/suivi-garanties";
 import { AvisTravaux } from "@/domaines/07-incidents/avis-travaux";
@@ -152,6 +153,9 @@ export function Parcours({ vue, envoyerAction }: { vue: Vue; envoyerAction: Acti
         {d.decision && <PriseEnCharge etat={d.decision}
           contesterAction={(version,motif) => envoyer({ action: "contester", dossier: d.dossier, version, motif })}
           reviserAction={decision => envoyer({ action: "reviser", dossier: d.dossier, decision })} />}
+        {d.entretien && <EntretienPersonnel vue={d.entretien}
+          enregistrerAction={geste => envoyer({ ...geste, action: "entretien", dossier: d.dossier })}
+          preuveAction={() => envoyer({ action: "preuveEntretien", dossier: d.dossier, role: d.role })} />}
         {d.role === "bailleur" ? <Propriete fiche={d} envoyer={envoyer} />
           : d.agenda && <Disponibilites agenda={d.agenda} envoyer={envoyer} lecture={d.suivi.situation === "Facture validée"} />}
       </article>)}

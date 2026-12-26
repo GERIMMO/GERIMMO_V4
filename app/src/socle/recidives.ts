@@ -20,7 +20,11 @@ async function etat(db: PoolClient, d: Dossier) {
      where organization_id=$1 and incident_id=$2 order by numero desc limit 1`,
     [d.organisationId,d.incidentId]);
   const clos = !!periode && !periode.rouvert_par;
-  const action = gestePossible(periode?.numero ?? 0,clos,s.qualifie,s.termine);
+  // La clôture d'une commande personnelle appartient au locataire seul.
+  const personnel = await db.query(
+    "select 1 from socle.entretiens_personnels where organization_id=$1 and incident_id=$2",
+    [d.organisationId,d.incidentId]);
+  const action = personnel.rowCount ? null : gestePossible(periode?.numero ?? 0,clos,s.qualifie,s.termine);
   return { localisation: s.localisation, periode, clos, action };
 }
 

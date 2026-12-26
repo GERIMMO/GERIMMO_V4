@@ -101,7 +101,7 @@ jobs:
         id: installation
       - name: Tester la vérification automatique sans jeton ni appel externe
         id: claude
-        run: node --test ../.github/tests/verification-auto.test.cjs
+        run: node --test ../.github/tests/verification-auto.test.cjs ../.github/tests/preuve-integrale.test.cjs
       # 03/10 (décision du porteur) : seules les dépendances livrées comptent.
       # Les outils de développement (CLI shadcn, greffon ESLint) tirent des
       # avis sans version corrigée (braces, GHSA-vfj7-8cjw-p6xm) qui
@@ -479,6 +479,7 @@ jobs:
           }
           verifier_contrat ci ci-socle
           verifier_contrat claude verification-auto
+          verifier_contrat preuve preuve-integrale
       - run: npm run lint
       - name: Vérifier les variables, l’inventaire des écrans, les formulaires, la lecture des saisies, les lots, les baux et le socle
         id: historique

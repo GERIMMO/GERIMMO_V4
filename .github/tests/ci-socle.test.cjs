@@ -165,6 +165,10 @@ test('seules les demandes vers socle prennent les trois voies parallèles', () =
   assert.match(commandes('qualite'), /npm audit --audit-level=high/)
   assert.match(commandes('qualite'), /verifier_contrat ci ci-socle/)
   assert.match(commandes('qualite'), /verifier_contrat claude verification-auto/)
+  // La n° 447 conserve à la fois la revue de socle et le contrôle de preuve de la n° 541.
+  assert.match(commandes('qualite'), /verifier_contrat preuve preuve-integrale/)
+  const revue = jobs.integrale.steps.find(s => s.id === 'claude')
+  assert.equal(revue.run, 'node --test ../.github/tests/verification-auto.test.cjs ../.github/tests/preuve-integrale.test.cjs')
   assert.match(commandes('qualite'), /lecture-saisies-sans-number\.test\.ts/)
   assert.match(commandes('qualite'), /audit-baux-documents-2026-09-29\.test\.ts/)
   const historique = jobs.qualite.steps.find(s => s.id === 'historique')

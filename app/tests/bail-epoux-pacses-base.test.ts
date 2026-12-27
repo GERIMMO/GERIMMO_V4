@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sansRetraitDuRegistre } from "./fixtures/registre-retour";
+import { avantQ116 } from "./avant-q116";
 import { verifierBaseDeTest } from "./garde-base";
 
 const NOM = "20261125152000_bail_locataires_epoux_pacses";
@@ -176,7 +177,7 @@ describe.skipIf(!url)("case « mariés ou pacsés » — départ, appels, relanc
     ]);
     const d2 = await dossier("epoux-remplace", true);
     const nouveau = await personne("Nouveau", "nouveau-epoux@exemple.invalid");
-    await db.query("insert into public.bail_personnes(organization_id,bail_id,person_id,role,quote_part) values($1,$2,$3,'colocataire',50)", [org, d2.bail, nouveau]);
+    await avantQ116(db, async () => db.query("insert into public.bail_personnes(organization_id,bail_id,person_id,role,quote_part) values($1,$2,$3,'colocataire',50)", [org, d2.bail, nouveau]));
     expect(await depart(d2.ligne, "2026-05-31", nouveau)).toBeNull();
     // Les autres gardes de la fonction ne bougent pas.
     expect(await depart(d.ligne, "2026-04-30")).toMatchObject({ refus: expect.stringMatching(/déjà enregistré/) });

@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { connecterVers, debordementHorizontal, sansSyntheseAlertes } from "./aides";
-import { AIDE_DEPART_EPOUX_PACS, AVERTISSEMENT_AJOUT_EPOUX_PACS, LIBELLE_CASE_EPOUX_PACS, OPTION_SANS_REMPLACANT_EPOUX_PACS, SOLIDAIRE_SANS_FIN_EPOUX_PACS } from "../src/lib/solidarite-colocation";
+import { AIDE_DEPART_EPOUX_PACS, REFUS_AJOUT_EPOUX_PACS, LIBELLE_CASE_EPOUX_PACS, OPTION_SANS_REMPLACANT_EPOUX_PACS, SOLIDAIRE_SANS_FIN_EPOUX_PACS } from "../src/lib/solidarite-colocation";
 
 // Décision du dirigeant du 24/11/2026 — case « mariés ou pacsés » au bail. Article 8-1 de la loi du 6 juillet 1989 (recueil
 // fourni par le dirigeant, non recontrôlé) : une location consentie exclusivement à des époux ou à des partenaires de PACS
@@ -83,9 +83,12 @@ test("case « mariés ou pacsés » : cochée à la préparation d'un bail à de
 
     // ── 2. Bail B signé, case cochée : départ de Paul, aucune fin de solidarité.
     await page.goto(`/espace/${ORG}/baux/${bailB}`);
-    // A-01 : l'ajout d'un colocataire à ce bail signé est précédé de l'avertissement (la personne ajoutée garde la règle
-    // de la colocation).
-    await expect(page.locator("[data-avertissement-ajout-epoux-pacs]")).toHaveText(AVERTISSEMENT_AJOUT_EPOUX_PACS, { timeout: 45_000 });
+    // Q116 protège également la fiche signée. Le garant et le départ restent accessibles.
+    const refus = page.locator("[data-refus-ajout-epoux-pacs]");
+    await expect(refus).toHaveText(REFUS_AJOUT_EPOUX_PACS, { timeout: 45_000 });
+    await tientDansLEcran(page, refus);
+    await expect(page.getByRole("button", { name: "Ajouter le colocataire" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Ajouter le garant" })).toBeVisible();
     const bouton = page.getByRole("button", { name: "Départ du colocataire" });
     await expect(bouton).toBeVisible({ timeout: 45_000 });
     await bouton.click();

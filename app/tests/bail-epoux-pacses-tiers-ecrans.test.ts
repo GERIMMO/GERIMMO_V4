@@ -1,15 +1,4 @@
-/**
- * Relecture de la fusion du 25/11/2026, constat A-01 — case « mariés ou pacsés » : ce que les écrans et l'action d'ajout
- * disent d'une personne ajoutée au bail après sa signature (la base : tests/bail-epoux-pacses-tiers-base.test.ts).
- *
- *  - Fiche d'un bail signé coché : l'ajout d'un colocataire est précédé d'un avertissement (la personne ajoutée garde la
- *    règle de la colocation, elle et son garant) ; pour une ligne marquée « entrée après la signature », les textes du départ
- *    sont ceux de la colocation, jamais « aucune fin de solidarité enregistrée (époux ou pacsés) ».
- *  - L'action d'ajout le redit dans son message de réussite.
- *  - Préparation d'un bail coché à deux locataires : le bouton « Ajouter un colocataire » laisse la place à une note
- *    (décocher d'abord) ; la base refuse aussi le troisième.
- *  - La fiche lit la marque à part, et une lecture en échec rend les textes d'avant (ceux que la base applique sans la
- *    migration 20261125153000).
+/** Q116 : refuser les nouveaux tiers. Conserver les règles de départ des tiers historiques.
  */
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -27,7 +16,7 @@ vi.mock("@/lib/supabase/service", () => ({ clientDeService: vi.fn() }));
 import { ajouterBailPersonne } from "@/app/actions/baux";
 import { FormulaireColocation, type LigneColoc } from "@/app/agence/[orgId]/baux/[bailId]/formulaire-colocation";
 import {
-  AIDE_GARANTS_EPOUX_PACS, AVERTISSEMENT_AJOUT_EPOUX_PACS, NOTE_TROISIEME_EPOUX_PACS, SOLIDAIRE_SANS_FIN_EPOUX_PACS, SUCCES_AJOUT_EPOUX_PACS,
+  AIDE_GARANTS_EPOUX_PACS, REFUS_AJOUT_EPOUX_PACS, NOTE_TROISIEME_EPOUX_PACS, SOLIDAIRE_SANS_FIN_EPOUX_PACS,
 } from "@/lib/solidarite-colocation";
 
 const texte = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
@@ -35,12 +24,13 @@ const source = (chemin: string) => readFileSync(chemin, "utf8");
 const D = "src/app/agence/[orgId]/baux/[bailId]/";
 
 /** Une base imitée : `baux` lu par maybeSingle, l'insertion notée. */
-function baseImitee(baux: Record<string, unknown>) {
+function baseImitee(baux: Record<string, unknown>, autres = ["p2"]) {
   const insertions: unknown[] = [];
   const from = (table: string) => {
     const q: Record<string, unknown> = {};
     for (const op of ["select", "eq", "is", "in", "order", "limit"]) q[op] = () => q;
-    q.maybeSingle = async () => ({ data: table === "baux" ? baux : null, error: null });
+    q.maybeSingle = async () => ({ data: table === "baux" ? { ...baux, locataire_principal: "p1" } : null, error: null });
+    if (table === "bail_personnes") q.data = autres.map((person_id) => ({ person_id }));
     q.insert = async (v: unknown) => { insertions.push(v); return { error: null }; };
     return q;
   };
@@ -51,10 +41,13 @@ const colocataire = () => { const f = new FormData(); f.set("person_id", "p3"); 
 beforeEach(() => vi.clearAllMocks());
 
 describe("A-01 — l'action d'ajout d'un colocataire", () => {
-  it("bail signé coché : le message dit que la personne ajoutée garde la règle de la colocation ; sinon, le message d'avant", async () => {
+  it("bail signé coché : refus avant insertion, sans toucher aux autres baux ni aux garants", async () => {
     const ins = baseImitee({ etat: "actif", locataires_epoux_pacses: true });
-    expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).succes).toBe(SUCCES_AJOUT_EPOUX_PACS);
-    expect(ins).toHaveLength(1);
+    expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).erreur).toBe(REFUS_AJOUT_EPOUX_PACS);
+    expect(ins).toHaveLength(0);
+    const incomplet = baseImitee({ etat: "actif", locataires_epoux_pacses: true }, []);
+    expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).succes).toBe("Colocataire ajouté.");
+    expect(incomplet).toHaveLength(1);
     baseImitee({ etat: "actif", locataires_epoux_pacses: false });
     expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).succes).toBe("Colocataire ajouté.");
     // Un garant ajouté : le message d'avant (son engagement suit la personne qu'il couvre).
@@ -69,22 +62,26 @@ describe("A-01 — la carte « Colocataires & garants » d'un bail signé", () =
   const rendre = (epouxPacs: boolean, lignes: LigneColoc[], etatBail = "actif") => texte(renderToStaticMarkup(
     createElement(FormulaireColocation, { orgId: "org", bailId: "bail", personnes: [], principal: { id: "pa", nom: "Époux A" }, colocation: true, lignes, etatBail, epouxPacs }),
   ));
-  it("case cochée : l'avertissement précède l'ajout ; l'époux parti « sans fin » ; le tiers parti, sa date, jamais le texte des époux", () => {
+  it("case cochée : le refus remplace l'ajout ; l'époux parti « sans fin » ; le tiers parti, sa date, jamais le texte des époux", () => {
     const html = rendre(true, [
       ligne({ id: "lb", person_id: "pb", person_nom: "Époux B", date_depart: "2026-01-31", date_solidarite_fin: null }),
       ligne({ id: "lc", person_id: "pc", person_nom: "Tiers C", date_depart: "2026-03-31", date_solidarite_fin: "2026-09-30", entree_apres_signature: true }),
       // Tiers parti avant la migration (fin vide) : le texte des époux ne le décrit pas non plus.
       ligne({ id: "ld", person_id: "pd", person_nom: "Tiers D", date_depart: "2026-02-28", date_solidarite_fin: null, entree_apres_signature: true }),
     ]);
-    expect(html).toContain(AVERTISSEMENT_AJOUT_EPOUX_PACS);
+    expect(html).toContain(REFUS_AJOUT_EPOUX_PACS);
+    expect(html).not.toContain("Ajouter le colocataire");
+    expect(html).toContain("Ajouter le garant");
     expect(html.split(SOLIDAIRE_SANS_FIN_EPOUX_PACS)).toHaveLength(2); // une seule fois : l'époux B
     expect(html).toMatch(/Époux B .*parti le 31\/01\/2026 · aucune fin de solidarité enregistrée/);
     expect(html).toMatch(/Tiers C .*parti le 31\/03\/2026 · solidaire jusqu['’]au 30\/09\/2026/);
     expect(html).toContain(AIDE_GARANTS_EPOUX_PACS);
   });
   it("case non cochée, ou brouillon : pas d'avertissement", () => {
-    expect(rendre(false, [])).not.toContain(AVERTISSEMENT_AJOUT_EPOUX_PACS);
-    expect(rendre(true, [], "brouillon")).not.toContain(AVERTISSEMENT_AJOUT_EPOUX_PACS);
+    expect(rendre(false, [])).toContain("Ajouter le colocataire");
+    expect(rendre(true, [])).toContain("Ajouter le colocataire");
+    expect(rendre(false, [])).not.toContain(REFUS_AJOUT_EPOUX_PACS);
+    expect(rendre(true, [], "brouillon")).not.toContain(REFUS_AJOUT_EPOUX_PACS);
   });
   it("le formulaire de départ d'une ligne entrée après la signature reçoit les textes de la colocation", () => {
     expect(source(`${D}formulaire-colocation.tsx`)).toContain("epouxPacs={epouxPacs && !c.entree_apres_signature}");
@@ -105,7 +102,7 @@ describe("A-01 — la fiche et la préparation", () => {
     expect(NOTE_TROISIEME_EPOUX_PACS).toBe("Case « mariés ou pacsés » cochée : ce bail est consenti à deux personnes. Décochez-la avant d’ajouter un troisième locataire.");
   });
   it("les textes ajoutés : seule l'article 8-1 est cité, rien de « conforme »", () => {
-    for (const t of [AVERTISSEMENT_AJOUT_EPOUX_PACS, SUCCES_AJOUT_EPOUX_PACS, NOTE_TROISIEME_EPOUX_PACS, AIDE_GARANTS_EPOUX_PACS]) {
+    for (const t of [REFUS_AJOUT_EPOUX_PACS, NOTE_TROISIEME_EPOUX_PACS, AIDE_GARANTS_EPOUX_PACS]) {
       expect(t).not.toMatch(/conforme/i);
       for (const ref of t.match(/art(?:icle|\.) [\d-]+/g) ?? []) expect(ref, t).toMatch(/8-1$/);
     }

@@ -78,20 +78,9 @@ export const AIDE_GARANTS_COLOCATION =
 export const AIDE_GARANTS_EPOUX_PACS =
   `Garant nominatif (couvre l’un des locataires) ; avec clause de solidarité, il peut être appelé au-delà de sa part. Bail consenti à des époux ou à des partenaires liés par un PACS : pour le garant de l’un d’eux, la limite de six mois de la colocation ne s’applique pas à son engagement, et ${MARQUE.nom} n’enregistre pas de date de fin. Pour le garant d’une personne ajoutée au bail après sa signature, ${MARQUE.nom} applique la règle de la colocation.`;
 
-/*
- * Relecture de la fusion du 25/11/2026 (A-01, migration 20261125153000) : la case ne vaut que pour les deux personnes
- * présentes au bail à sa signature (article 8-1, I : « au moment de la conclusion initiale du contrat »). Une personne
- * ajoutée à un bail signé, et son garant, gardent la règle de la colocation ; la base le tient (marque posée à l'ajout).
- * Au brouillon coché, un troisième locataire est refusé. Question au juriste : statut d'un tiers entré au bail des époux.
- */
-
-/** Au-dessus de l'ajout d'un colocataire, bail signé coché. */
-export const AVERTISSEMENT_AJOUT_EPOUX_PACS =
-  `Bail consenti à deux époux ou partenaires liés par un PACS : une personne ajoutée maintenant n’était pas au bail à sa signature. À son départ, ${MARQUE.nom} lui applique, ainsi qu’à son garant, la règle de la colocation (art. 8-1 de la loi du 6 juillet 1989) : fin de la solidarité au remplacement, ou au plus tard six mois après son congé.`;
-
-/** Colocataire ajouté à un bail signé coché. */
-export const SUCCES_AJOUT_EPOUX_PACS =
-  "Colocataire ajouté. Entré au bail après sa signature : à son départ, la règle de la colocation s’applique à lui et à son garant.";
+// Q116 : mesure de prudence dans l’attente de Q121. Les dossiers anciens restent inchangés.
+export const REFUS_AJOUT_EPOUX_PACS =
+  "Ce bail est signé par deux personnes mariées ou pacsées. Vous ne pouvez pas ajouter de troisième locataire. Pour un remplacement, consultez un professionnel du droit.";
 
 /** À la préparation, case cochée et deux locataires : pas d'ajout d'un troisième. */
 export const NOTE_TROISIEME_EPOUX_PACS =

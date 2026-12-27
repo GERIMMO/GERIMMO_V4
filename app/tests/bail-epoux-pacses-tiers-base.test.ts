@@ -22,6 +22,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { appliquerQ116, retirerQ116, avantQ116 } from "./avant-q116";
 import { verifierBaseDeTest } from "./garde-base";
 
 const NOM = "20261125153000_bail_epoux_pacses_personnes_a_la_signature";
@@ -144,10 +145,52 @@ describe.skipIf(!url)("case « mariés ou pacsés », personnes à la signature 
   afterEach(async () => { await db.query("rollback"); });
   afterAll(async () => { await db?.end(); });
 
+  it("Q116 — deux demandes, y compris après un départ, sans modifier le bail ni refuser le garant", async () => {
+    const { bail, b, ligneB } = await couple();
+    const tiers = await personne("Tiers");
+    const initial = await lignes(bail);
+    const refus = { refus: expect.stringContaining("Vous ne pouvez pas ajouter de troisième locataire") };
+    expect(await ajouter(bail, tiers)).toMatchObject(refus);
+    expect(await ajouter(bail, tiers, "colocataire", null, false)).toMatchObject(refus);
+    expect(await lignes(bail)).toEqual(initial);
+    const garant = await personne("Autre garant");
+    expect(await ajouter(bail, garant, "garant", b)).not.toHaveProperty("refus");
+    expect(await depart(ligneB, "2026-03-31")).toBeNull();
+    expect(await ajouter(bail, tiers)).toMatchObject(refus);
+  });
+
+  it("Q116 — même refus en cas de changement de rôle et après retour puis rejeu, sans effacer l'historique", async () => {
+    const { bail } = await couple();
+    const tiers = await personne("Tiers");
+    const initial = await lignes(bail);
+    await db.query(retirerQ116);
+    await db.query(retirerQ116);
+    expect(await ajouter(bail, tiers)).not.toHaveProperty("refus");
+    const historique = await lignes(bail);
+    expect(historique).toHaveLength(initial.length + 1);
+    await db.query(appliquerQ116);
+    await db.query(appliquerQ116);
+    expect(await lignes(bail)).toEqual(historique);
+    expect(await essai(() => db.query("update public.bail_personnes set role='colocataire',garant_de=null where bail_id=$1 and role='garant'", [bail])))
+      .toMatchObject({ refus: expect.stringContaining("troisième locataire") });
+    expect(await ajouter(bail, await personne("Autre tiers"))).toMatchObject({ refus: expect.stringContaining("troisième locataire") });
+    expect(await lignes(bail)).toEqual(historique);
+  });
+
+  it("Q116 — un compte extérieur ne peut ni ajouter quelqu'un ni connaître le statut du couple", async () => {
+    const { bail } = await couple();
+    const tiers = await personne("Tiers");
+    await agir(randomUUID());
+    const resultat = await essai(() => db.query("insert into public.bail_personnes(organization_id,bail_id,person_id,role) values($1,$2,$3,'colocataire')", [org, bail, tiers]));
+    expect(resultat).toMatchObject({ refus: expect.stringMatching(/inaccessible|accès refusé|row-level security/i) });
+    await base();
+    expect(await lignes(bail)).toHaveLength(2);
+  });
+
   it("A-01 — un tiers ajouté après la signature (le remplaçant de l'un des époux) : son départ et l'engagement de son garant suivent la règle de la colocation ; l'époux remplacé part sans date de fin", async () => {
     const { bail, ligneB } = await couple();
     const c = await personne("Tiers C"), gc = await personne("Garant de C");
-    const ligneC = String(await ajouter(bail, c));
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, c)));
     await ajouter(bail, gc, "garant", c);
     // B part, remplacé par C : époux présent à la signature, aucune fin (décision du 24/11).
     expect(await depart(ligneB, "2026-01-31", c)).toBeNull();
@@ -162,8 +205,8 @@ describe.skipIf(!url)("case « mariés ou pacsés », personnes à la signature 
     // Un second tiers qui remplace C : la fin de C est la date du remplacement (le VI s'applique à lui).
     const { bail: bail2 } = await couple();
     const c2 = await personne("Tiers C2"), d2 = await personne("Tiers D2");
-    const ligneC2 = String(await ajouter(bail2, c2));
-    await ajouter(bail2, d2);
+    const ligneC2 = String(await avantQ116(db, async () => ajouter(bail2, c2)));
+    await avantQ116(db, async () => ajouter(bail2, d2));
     expect(await depart(ligneC2, "2026-05-31", d2)).toBe("2026-05-31");
   });
 
@@ -172,7 +215,7 @@ describe.skipIf(!url)("case « mariés ou pacsés », personnes à la signature 
   it("A-01 — au 24/11/2026, sept mois après, l'appel de loyer écrit encore à l'époux parti, plus au tiers parti ; le garant du tiers n'est plus engagé", async () => {
     const { bail, ligneB } = await couple();
     const c = await personne("Tiers C"), gc = await personne("Garant de C");
-    const ligneC = String(await ajouter(bail, c));
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, c)));
     await ajouter(bail, gc, "garant", c);
     expect(await depart(ligneB, "2026-03-31")).toBeNull();
     expect(await depart(ligneC, "2026-03-31")).toBe("2026-09-30");
@@ -194,7 +237,7 @@ describe.skipIf(!url)("case « mariés ou pacsés », personnes à la signature 
   it("A-01 — la marque « entrée après la signature » est posée par la base, jamais par le client", async () => {
     const { bail } = await couple();
     const c = await personne("Tiers C");
-    const ligneC = String(await ajouter(bail, c, "colocataire", null, false)); // le client écrit « faux »
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, c, "colocataire", null, false))); // le client écrit « faux »
     expect((await un("select entree_apres_signature v from public.bail_personnes where id=$1", [ligneC])).v).toBe(true);
     // Le client ne modifie pas une ligne (aucun droit de mise à jour sur la table) ; une modification par la base garde la marque.
     await agir();
@@ -290,14 +333,14 @@ describe.skipIf(!url)("case « mariés ou pacsés », personnes à la signature 
     expect((await un("select count(*)::int n from information_schema.columns where table_name='bail_personnes' and column_name='entree_apres_signature'")).n).toBe(1);
     // L'avant, celui de la relecture : le tiers part sans date de fin.
     const { bail } = await couple();
-    const ligneC = String(await ajouter(bail, await personne("Tiers C")));
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, await personne("Tiers C"))));
     expect(await depart(ligneC, "2026-03-31")).toBeNull();
     await db.query(retour()); // rejouable
     expect(await etat()).toEqual(avant);
     await db.query(migration());
     expect(await etat()).toEqual(apres);
     const { bail: bail2 } = await couple();
-    const ligneC2 = String(await ajouter(bail2, await personne("Tiers C2")));
+    const ligneC2 = String(await avantQ116(db, async () => ajouter(bail2, await personne("Tiers C2"))));
     expect(await depart(ligneC2, "2026-03-31")).toBe("2026-09-30");
     expect((await un("select date_solidarite_fin::text f from public.bail_personnes where id=$1", [ligneC])).f).toBeNull(); // enregistré avant : pas réécrit
   });

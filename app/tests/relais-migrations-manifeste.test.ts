@@ -443,6 +443,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261225165721_socle_reservations_visites.sql",
       "20261226124149_socle_visibilite_inscription.sql",
       "20261226145505_socle_entretiens_personnels.sql",
+      "20261227174000_refus_tiers_bail_couple.sql",
     ]);
   });
 

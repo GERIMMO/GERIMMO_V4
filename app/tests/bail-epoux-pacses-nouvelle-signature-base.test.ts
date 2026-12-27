@@ -19,6 +19,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { avantQ116 } from "./avant-q116";
 import { verifierBaseDeTest } from "./garde-base";
 
 const NOM = "20261125154000_bail_epoux_pacses_marque_a_la_nouvelle_signature";
@@ -139,7 +140,7 @@ describe.skipIf(!url)("case « mariés ou pacsés », marque à la nouvelle sign
     const bail = await brouillon(a, true);
     const ligneB = String(await ajouter(bail, b));
     expect(await deposer(bail)).not.toHaveProperty("refus");
-    const ligneC = String(await ajouter(bail, c));
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, c)));
     const ligneGC = String(await ajouter(bail, gc, "garant", c));
     expect([await marque(ligneC), await marque(ligneGC)]).toEqual([true, true]); // ajoutés au bail signé (153000)
     expect(await corriger(bail)).not.toHaveProperty("refus");
@@ -179,7 +180,7 @@ describe.skipIf(!url)("case « mariés ou pacsés », marque à la nouvelle sign
   it("X-01 — un tiers ajouté APRÈS la nouvelle signature garde la marque et la règle de la colocation (six mois)", async () => {
     const { bail } = await correctionPuisNouvelleSignature();
     expect(await deposer(bail)).not.toHaveProperty("refus");
-    const ligneD = String(await ajouter(bail, await personne("Tiers D")));
+    const ligneD = String(await avantQ116(db, async () => ajouter(bail, await personne("Tiers D"))));
     expect(await marque(ligneD)).toBe(true);
     expect(await depart(ligneD, "2026-03-31")).toBe("2026-09-30");
   });
@@ -189,7 +190,7 @@ describe.skipIf(!url)("case « mariés ou pacsés », marque à la nouvelle sign
     const bail = await brouillon(a, true);
     const ligneB = String(await ajouter(bail, b));
     expect(await deposer(bail)).not.toHaveProperty("refus");
-    const ligneC = String(await ajouter(bail, c));
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, c)));
     expect(await corriger(bail)).not.toHaveProperty("refus");
     expect(await marque(ligneC)).toBe(true); // au brouillon, rien n'est encore signé
     expect(await deposer(bail)).toMatchObject({ refus: expect.stringContaining("le bail compte 3 locataire(s)") });
@@ -218,7 +219,7 @@ describe.skipIf(!url)("case « mariés ou pacsés », marque à la nouvelle sign
     const bail = await brouillon(a, true);
     const ligneB = String(await ajouter(bail, b));
     expect(await deposer(bail)).not.toHaveProperty("refus");
-    const ligneC = String(await ajouter(bail, c));
+    const ligneC = String(await avantQ116(db, async () => ajouter(bail, c)));
     await db.query("update public.bail_personnes set entree_apres_signature=false, quote_part=30 where id=$1", [ligneC]);
     expect(await marque(ligneC)).toBe(true);
     await agir();

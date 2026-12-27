@@ -1,7 +1,7 @@
 "use client";
 import { formaterQuotePart, quotePartCumulee } from "@/lib/quote-part";
 import {
-  AIDE_DEPART_COLOCATAIRE, AIDE_DEPART_EPOUX_PACS, AIDE_GARANTS_COLOCATION, AIDE_GARANTS_EPOUX_PACS, AVERTISSEMENT_AJOUT_EPOUX_PACS,
+  AIDE_DEPART_COLOCATAIRE, AIDE_DEPART_EPOUX_PACS, AIDE_GARANTS_COLOCATION, AIDE_GARANTS_EPOUX_PACS, REFUS_AJOUT_EPOUX_PACS,
   OPTION_SANS_REMPLACANT, OPTION_SANS_REMPLACANT_EPOUX_PACS, SOLIDAIRE_SANS_FIN_EPOUX_PACS,
 } from "@/lib/solidarite-colocation";
 import { useActionStateSuivi } from "@/lib/suivi-enregistrement";
@@ -246,54 +246,54 @@ export function FormulaireColocation({
             ))}
           </ul>
         )}
-        {/* Relecture de la fusion (A-01) : sur un bail signé coché, la personne ajoutée garde la règle de la colocation. */}
-        {epouxPacs && !brouillon && (
-          <p className="text-xs text-muted-foreground" data-avertissement-ajout-epoux-pacs>{AVERTISSEMENT_AJOUT_EPOUX_PACS}</p>
-        )}
-        <form data-saisie-confirmee action={formColoc} className="grid gap-2 sm:grid-cols-4">
-          <input type="hidden" name="role" value="colocataire" />
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="coloc-person" className="text-sm">
-              Personne
-            </Label>
-            {/* En erreur, la saisie est reposée via etatC.valeurs (recette 22/08) */}
-            <select
-              id="coloc-person"
-              name="person_id"
-              defaultValue={etatC.valeurs?.person_id ?? ""}
-              className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
-            >
-              <option value="" disabled>
-                Choisir
-              </option>
-              {dispo.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nom}
+        {epouxPacs && !brouillon ? (
+          <p className="text-sm text-muted-foreground" data-refus-ajout-epoux-pacs>{REFUS_AJOUT_EPOUX_PACS}</p>
+        ) : (
+          <form data-saisie-confirmee action={formColoc} className="grid gap-2 sm:grid-cols-4">
+            <input type="hidden" name="role" value="colocataire" />
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="coloc-person" className="text-sm">
+                Personne
+              </Label>
+              {/* En erreur, la saisie est reposée via etatC.valeurs (recette 22/08) */}
+              <select
+                id="coloc-person"
+                name="person_id"
+                defaultValue={etatC.valeurs?.person_id ?? ""}
+                className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
+              >
+                <option value="" disabled>
+                  Choisir
                 </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="coloc-qp" className="text-sm">
-              Quote-part %
-            </Label>
-            {/* Texte décimal, jamais type="number" : un navigateur non francophone lit « 33,5 » comme 335
-                (VER-TS-02) ; l'action lit le texte tapé et borne la quote-part entre 0 et 100. */}
-            <Input id="coloc-qp" name="quote_part" type="text" inputMode="decimal" defaultValue={etatC.valeurs?.quote_part} />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="coloc-surf" className="text-sm">
-              Surface privée (m²)
-            </Label>
-            <Input id="coloc-surf" name="surface_privative" type="text" inputMode="decimal" defaultValue={etatC.valeurs?.surface_privative} />
-          </div>
-          <div className="sm:col-span-4">
-            <BoutonEnvoi enCoursTexte="Ajout…" size="sm" variant="outline">
-              Ajouter le colocataire
-            </BoutonEnvoi>
-            {etatC.erreur && <p className="mt-1 text-sm text-destructive">{etatC.erreur}</p>}
-          </div>
-        </form>
+                {dispo.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nom}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="coloc-qp" className="text-sm">
+                Quote-part %
+              </Label>
+              {/* Texte décimal, jamais type="number" : un navigateur non francophone lit « 33,5 » comme 335
+                  (VER-TS-02) ; l'action lit le texte tapé et borne la quote-part entre 0 et 100. */}
+              <Input id="coloc-qp" name="quote_part" type="text" inputMode="decimal" defaultValue={etatC.valeurs?.quote_part} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="coloc-surf" className="text-sm">
+                Surface privée (m²)
+              </Label>
+              <Input id="coloc-surf" name="surface_privative" type="text" inputMode="decimal" defaultValue={etatC.valeurs?.surface_privative} />
+            </div>
+            <div className="sm:col-span-4">
+              <BoutonEnvoi enCoursTexte="Ajout…" size="sm" variant="outline">
+                Ajouter le colocataire
+              </BoutonEnvoi>
+              {etatC.erreur && <p className="mt-1 text-sm text-destructive">{etatC.erreur}</p>}
+            </div>
+          </form>
+        )}
       </div>
       )}
 

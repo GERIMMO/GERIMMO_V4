@@ -1,5 +1,5 @@
 "use server";
-import { REFUS_RETRAIT_BAIL_SIGNE, REFUS_RETRAIT_BAIL_SIGNE_EPOUX_PACS, SUCCES_AJOUT_EPOUX_PACS, SUCCES_DEPART_EPOUX_PACS, refusCaseEpouxPacsNombre } from "@/lib/solidarite-colocation";
+import { REFUS_RETRAIT_BAIL_SIGNE, REFUS_RETRAIT_BAIL_SIGNE_EPOUX_PACS, REFUS_AJOUT_EPOUX_PACS, SUCCES_DEPART_EPOUX_PACS, refusCaseEpouxPacsNombre } from "@/lib/solidarite-colocation";
 import { resoudreDepotsFormulaire, limiteFichierDepose } from "@/lib/depot-direct";
 
 
@@ -924,12 +924,13 @@ export async function ajouterBailPersonne(
   const valeurs = valeursDuFormulaire(formData);
 
   // Un bail terminé ne se complète plus (audit vie du bail 09/09)
-  const { data: bail } = await supabase
+  const { data: bail, error: erreurBail } = await supabase
     .from("baux")
-    .select("etat")
+    .select("etat, locataires_epoux_pacses")
     .eq("id", bailId)
     .eq("organization_id", orgId)
     .maybeSingle();
+  if (erreurBail || !bail) return { erreur: "Impossible de vérifier le bail. Rechargez la page.", valeurs };
   if (bail?.etat === "termine") {
     return { erreur: "Le bail est terminé — plus d’ajout possible.", valeurs };
   }
@@ -938,6 +939,9 @@ export async function ajouterBailPersonne(
   const role = String(formData.get("role") ?? "colocataire");
   if (!personId) return { erreur: "Choisissez la personne.", valeurs };
   if (role !== "colocataire" && role !== "garant") return { erreur: "Rôle invalide.", valeurs };
+  if (role === "colocataire" && bail.etat !== "brouillon" && bail.locataires_epoux_pacses) {
+    return { erreur: REFUS_AJOUT_EPOUX_PACS, valeurs };
+  }
 
   const garantDe = String(formData.get("garant_de") ?? "").trim();
   if (role === "garant" && !garantDe) {
@@ -975,9 +979,6 @@ export async function ajouterBailPersonne(
   });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/baux/${bailId}`);
-  // Relecture de la fusion (A-01) : sur un bail signé coché « mariés ou pacsés », la personne ajoutée n'était pas au bail
-  // à sa signature ; la base lui appliquera la règle de la colocation, le message le dit.
-  if (role === "colocataire" && bail?.etat !== "brouillon" && (await bailEpouxPacs(supabase, orgId, bailId))) return { succes: SUCCES_AJOUT_EPOUX_PACS };
   return { succes: role === "garant" ? "Garant ajouté." : "Colocataire ajouté." };
 }
 

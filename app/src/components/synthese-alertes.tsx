@@ -1,4 +1,5 @@
 "use client";
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import { cheminFicheAlerte } from "@/lib/chemin-alerte";
 import { afficherEcheance, dateDeReference } from "@/lib/echeances";
 
@@ -235,7 +236,7 @@ export function SyntheseAlertes({
                               <span
                                 className={`${etiquetteUtile ? "mt-1.5 " : ""}block text-[14.5px] font-semibold leading-snug`}
                               >
-                                {a.titre}
+                                {titreAlerteLisible(a.titre)}
                               </span>
                               {typeof a.details?.libelle === "string" &&
                                 // Le titre porte déjà souvent le lot et le

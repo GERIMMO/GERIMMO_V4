@@ -92,6 +92,17 @@ describe("carte de tâches sans écran intermédiaire", () => {
     taches: [], base, indisponible: false, prioritesPresentes: false, ...patch,
   }));
 
+  it("remplace le code de l’incident dans les tâches immédiates sans changer son lien", () => {
+    const html = rendre({ taches: [{
+      cle: "incident", type: "prioritaire", titre: "Incident à qualifier — INC-2026-0001", detail: null,
+      contexte: null, lieu: null, echeance: null, href: `${base}/incidents?sel=exemple`,
+      geste: "Voir l’incident", nature: "demande", poids: 1,
+    }] });
+    expect(html).toContain("Incident à qualifier — Dossier n° 0001 de 2026");
+    expect(html).not.toContain("INC-2026-0001");
+    expect(html).toContain('href="/espace/org/incidents?sel=exemple"');
+  });
+
   it("montre les cinq premières tâches puis conserve les autres dans un dépliage local", () => {
     const taches = preparer({ actions: Array.from({ length: 7 }, (_, i) => demande({ cle: `edl-${i}`, href: `${base}/baux/${i}#edl` })) });
     const html = rendre({ taches });

@@ -1,4 +1,5 @@
 "use client";
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 
 import Link from "next/link";
 import { BellCheck } from "lucide-react";
@@ -227,7 +228,7 @@ export function ListeAlertes({
           {niveauUtile && <span className="etiquette-alerte">
             {CRITICITES[a.criticite] ?? a.criticite}
           </span>}
-          <div className={`${niveauUtile ? "mt-1.5 " : ""}text-[14.5px] font-semibold`}>{a.titre}</div>
+          <div className={`${niveauUtile ? "mt-1.5 " : ""}text-[14.5px] font-semibold`}>{titreAlerteLisible(a.titre)}</div>
           {/* Le contexte que l'alerte transporte (recette 21/08 : treize
               « État des lieux à réaliser » identiques, illisibles).
               Deux lignes plutôt qu'une coupe nette : sur un téléphone,
@@ -262,14 +263,14 @@ export function ListeAlertes({
             rouvrir pour la confier à un autre ou la traiter à la place d'un absent.
             Une alerte incident emmène au dossier, dans l'onglet Incidents. */}
         {lectureSeule ? (fiche ? (
-          <Link href={fiche} className="lien-discret" aria-label={`Consulter le dossier : ${a.titre}`}>Consulter le dossier →</Link>
+          <Link href={fiche} className="lien-discret" aria-label={`Consulter le dossier : ${titreAlerteLisible(a.titre)}`}>Consulter le dossier →</Link>
         ) : <span className="text-xs text-muted-foreground">Suivi par le gestionnaire</span>) : (!grisee || estResponsable) &&
           (fiche && !grisee ? (
             <span className="flex shrink-0 items-center gap-2.5">
               <Link
                 href={fiche}
                 // Le nom accessible dit QUELLE alerte : le lien couvre le rang.
-                aria-label={`Traiter : ${a.titre}`}
+                aria-label={`Traiter : ${titreAlerteLisible(a.titre)}`}
                 className={buttonVariants({
                   variant: a.criticite === "critique" ? "destructive" : "outline",
                   size: "sm",
@@ -292,7 +293,7 @@ export function ListeAlertes({
                 variant="ghost"
                 size="sm"
                 className="relative z-10"
-                aria-label={`${texteBoutonCloture} l’alerte : ${a.titre}`}
+                aria-label={`${texteBoutonCloture} l’alerte : ${titreAlerteLisible(a.titre)}`}
                 title={libelleCloture}
                 onClick={() => setOuverte(a)}
               >

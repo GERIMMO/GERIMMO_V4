@@ -1,4 +1,5 @@
 "use client";
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -136,7 +137,7 @@ export function ModaleAlerte({
 
   return (
     <Modale
-      titre={alerte.titre}
+      titre={titreAlerteLisible(alerte.titre)}
       surtitre={membres.length > 1 ? `${niveau} · confiée à ${nomAssignation(alerte, membres)}` : niveau}
       variante={alerte.criticite === "critique" ? "critique" : "encre"}
       fermer={fermer}

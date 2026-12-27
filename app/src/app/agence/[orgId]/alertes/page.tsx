@@ -1,3 +1,4 @@
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import { TitreEcran } from "@/components/titre-ecran";
 import { aujourdhuiParis } from "@/lib/ged";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -358,7 +359,7 @@ export default async function PageAlertes(
                         <span className={`etiquette-alerte ${APLAT_CRITICITE[a.criticite] ?? ""}`}>
                           {CRITICITES[a.criticite] ?? a.criticite}
                         </span>
-                        <span className="font-medium">{a.titre}</span>
+                        <span className="font-medium">{titreAlerteLisible(a.titre)}</span>
                         {/* Le type et l'objet d'origine s'affichaient en codes
                             de base (« edl_a_realiser · bail ») : le titre dit
                             déjà de quoi il s'agit, les codes sont retirés. */}

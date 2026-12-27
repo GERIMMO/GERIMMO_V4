@@ -1,5 +1,5 @@
 import { expect, type Browser, type Page } from "@playwright/test";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import type { Client } from "pg";
 import { connecterVers, sansSyntheseAlertes } from "../aides";
 import { baseApiFictive } from "./base-api-fictive";
@@ -19,7 +19,7 @@ export async function preparerEtPlanifierFuite(db: Client, browser: Browser, art
     await sansSyntheseAlertes(page);
     await connecterVers(page,loc.email,loc.mot,`/locataire/${organisation}/incident`);
     await expect(page.getByRole("button",{name:"Envoyer le signalement",exact:true})).toBeEnabled();
-    const description = loc.description ?? "Fuite sous évier · dossier " + randomUUID().slice(0,8);
+    const description = loc.description ?? "Fuite sous évier au " + randomInt(1, 9999) + " rue des Essais, logement " + randomInt(1, 9999);
     await page.locator("#categorie").selectOption("plomberie_joint");
     await page.locator("textarea").first().fill(description);
     const image = await page.evaluate(texte => {

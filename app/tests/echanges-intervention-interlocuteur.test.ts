@@ -2,7 +2,7 @@
  * Phase 3 de la mission palier 1, lot 48 (U08) — le fil de discussion d'une intervention nomme le gestionnaire en agence.
  *
  * Le défaut : la carte de « Mes demandes » dit « Votre gestionnaire ou l'artisan vous a écrit » au locataire d'une agence
- * (lot 47), mais le fil vers lequel elle renvoie annonçait « Propriétaire · locataire · artisan ». Le composant est partagé :
+ * (lot 47), mais le fil vers lequel elle renvoie annonçait « Propriétaire · Locataire · Artisan ». Le composant est partagé :
  * l'écran qui connaît le type d'espace le transmet (locataire : `interlocuteur` ; gestionnaire d'agence : « gestionnaire »).
  * Le premier cas échouait avant le correctif ; les autres sont des témoins.
  */
@@ -37,12 +37,12 @@ const enTete = async (props: Parameters<typeof EchangesIntervention>[0]) => {
 };
 
 describe("U08 — en-tête du fil de discussion d'une intervention", () => {
-  it("locataire d'une agence : « Gestionnaire · locataire · artisan »", async () => {
-    expect(await enTete({ intervention: "i1", interlocuteur: "gestionnaire" })).toBe("Gestionnaire · locataire · artisan");
+  it("locataire d'une agence : « Gestionnaire · Locataire · Artisan »", async () => {
+    expect(await enTete({ intervention: "i1", interlocuteur: "gestionnaire" })).toBe("Gestionnaire · Locataire · Artisan");
   });
-  it("chez un propriétaire, ou sans type transmis (type de l'espace illisible) : « Propriétaire · locataire · artisan »", async () => {
-    expect(await enTete({ intervention: "i1", interlocuteur: "bailleur" })).toBe("Propriétaire · locataire · artisan");
-    expect(await enTete({ intervention: "i1" })).toBe("Propriétaire · locataire · artisan");
+  it("chez un propriétaire, ou sans type transmis (type de l'espace illisible) : « Propriétaire · Locataire · Artisan »", async () => {
+    expect(await enTete({ intervention: "i1", interlocuteur: "bailleur" })).toBe("Propriétaire · Locataire · Artisan");
+    expect(await enTete({ intervention: "i1" })).toBe("Propriétaire · Locataire · Artisan");
   });
   it("fil fermé : « Fermée », quel que soit l'espace", async () => {
     m.statut = "terminee";
@@ -57,7 +57,7 @@ describe("U08 — en-tête du fil de discussion d'une intervention", () => {
     expect(readFileSync("src/app/agence/[orgId]/incidents/volet-artisan.tsx", "utf8")).toContain('{mission && !estProprietaire && <EchangesIntervention intervention={mission.id} interlocuteur="gestionnaire" />}');
   });
   // Reprise du lot 48 (U08) : la mission de l'artisan appelait le fil sans type d'espace ; l'artisan d'une mission d'agence
-  // lisait « Propriétaire · locataire · artisan ». Elle lit le type de l'espace client dans `organisations_portail` (déjà
+  // lisait « Propriétaire · Locataire · Artisan ». Elle lit le type de l'espace client dans `organisations_portail` (déjà
   // ouverte à l'artisan membre de l'espace, aucun droit nouveau) et le transmet.
   it("la mission de l'artisan transmet le type de l'espace client, lu avec son propre accès", () => {
     const pageMission = readFileSync("src/app/artisan/missions/[interventionId]/page.tsx", "utf8");

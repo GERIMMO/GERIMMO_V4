@@ -16,11 +16,18 @@ export const LIBELLES_CATEGORIE_ECRITURE: Record<string, string> = {
   // Solde de tout compte (audit métier du 27/09) : avance restituée au locataire
   trop_percu_restitue: "Trop-perçu restitué",
   reversement: "Reversement",
+  solde_ouverture: "Solde d’ouverture",
+  restitution_depot: "Restitution du dépôt de garantie",
+  provision_travaux: "Provision pour travaux",
+  encaissement_loyer: "Encaissement du loyer",
+  transfert_entrant: "Transfert entrant",
+  transfert_sortant: "Transfert sortant",
+  teom: "Taxe d’enlèvement des ordures ménagères",
 };
 
 export function libelleCategorieEcriture(categorie: string): string {
-  const connu = LIBELLES_CATEGORIE_ECRITURE[categorie];
-  if (connu) return connu;
-  const texte = categorie.replace(/_/g, " ").trim();
+  const cle = categorie.trim();
+  if (Object.hasOwn(LIBELLES_CATEGORIE_ECRITURE, cle)) return LIBELLES_CATEGORIE_ECRITURE[cle];
+  const texte = cle.replace(/_+/g, " ").trim();
   return texte ? texte.charAt(0).toUpperCase() + texte.slice(1) : "Sans catégorie";
 }

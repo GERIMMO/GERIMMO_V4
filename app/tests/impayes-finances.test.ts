@@ -233,11 +233,11 @@ describe("le bloc « Impayés à ce jour » de Finances", () => {
     expect(html).toContain("Impayés à ce jour");
     expect(html).toMatch(/2\s240,00\s€ en retard/);
     expect(html).toContain("Marc Lefebvre");
-    expect(html).toContain("Studio 3e étage · bail terminé");
+    expect(html).toContain("Studio 3e étage · Bail terminé");
     expect(html).toContain("Repris au décompte de départ du 04/12/2026");
     expect(html).toContain("Sarah Roux");
     expect(html).toContain("En retard de 61 jours");
-    expect(html).toContain(" · depuis le 05/10/2026 · 2 échéances");
+    expect(html).toContain(" · Depuis le 05/10/2026 · 2 échéances");
     expect(html).toContain(`href="${base}/baux/roux#loyers"`);
     expect(html.indexOf("Marc Lefebvre")).toBeLessThan(html.indexOf("Sarah Roux"));
   });

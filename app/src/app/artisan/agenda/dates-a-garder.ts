@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import type { CreneauMission } from "../acces";
 import { heure, jourCivil } from "../libelles";
 
@@ -37,7 +38,7 @@ export function joursAGarder(parMission: Iterable<CreneauMission[]>): Map<string
  */
 export function ligneDateAGarder(creneau: CreneauMission, rang: number, total: number, dossier: string | null | undefined): string {
   const heures = `${heure(creneau.debut)} – ${heure(creneau.fin)}`;
-  const mission = dossier ? ` · Dossier ${dossier}` : "";
+  const mission = dossier ? ` · ${dossierLisible(dossier)}` : "";
   const quelle = total > 1 ? `date ${rang + 1} sur ${total} proposée au locataire` : "date proposée au locataire";
   return `${heures}${mission} — ${quelle}, à garder libre`;
 }

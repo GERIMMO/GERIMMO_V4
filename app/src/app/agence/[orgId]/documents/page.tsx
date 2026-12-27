@@ -571,7 +571,7 @@ export default async function PageDocuments(
                     <IndicateurLien />
                   </Link>
                 )}
-                {estProprietaire && !sel && !erreurDocuments && docs.length > 0 && <span className={styles.ordreListe}>Par bien · plus récents dans chaque dossier</span>}
+                {estProprietaire && !sel && !erreurDocuments && docs.length > 0 && <span className={styles.ordreListe}>Par bien · Plus récents dans chaque dossier</span>}
               </div>
               {erreurDocuments ? (
                 /* Ni liste ni état vide : proposer « déposez la première pièce »

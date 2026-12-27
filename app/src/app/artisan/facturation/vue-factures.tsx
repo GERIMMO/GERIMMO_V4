@@ -1,3 +1,4 @@
+import { factureLisible } from "@/lib/reperes-intervention";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { bilanReglements, activationModuleArtisan, type ActiviteArtisanPrivee } from "@/lib/artisan-prive";
@@ -22,9 +23,9 @@ export function preparerVueFactures(data: ActiviteArtisanPrivee, clients: Factur
     const statut = client?.etat === "refusee" ? "Refusée par votre client"
       : bilan.avoir ? "Annulée par avoir"
       : bilan.solde < 0 ? "Trop-perçu déclaré"
-      : bilan.solde === 0 ? (bilan.declare > 0 ? "Réglée · déclaré" : "Solde nul")
+      : bilan.solde === 0 ? (bilan.declare > 0 ? "Réglée · Déclaré" : "Solde nul")
       : client?.etat === "reglee" ? "Réglée selon votre client — vérifiez la réception"
-      : bilan.declare > 0 ? "Partiellement réglée · déclaré"
+      : bilan.declare > 0 ? "Partiellement réglée · Déclaré"
       : validationInconnue ? "Validation à vérifier"
       : client?.etat === "deposee" ? "En attente de validation" : "À régler";
     return { f, bilan, client, statut };
@@ -66,7 +67,7 @@ export function VueFactures({ data, erreur, clients, erreurClients, agenda, acti
         const chantier = data.chantiers.find(l => l.id === f.chantier_id);
         const url = `/artisan/facturation/${f.id}`;
         return <li key={`${f.origine}:${f.id}`} className={styles.ligneSimple} data-facture={f.id}>
-          <div className={styles.identiteFacture}><h2><Link href={url}>{f.client}</Link></h2><p>{chantier?.titre ?? (mission ? titreIncident(mission.categorie) : "Intervention facturée")}</p><small>Facture {f.numero}{f.origine === "externe" ? " · Client externe" : ""}</small></div>
+          <div className={styles.identiteFacture}><h2><Link href={url}>{f.client}</Link></h2><p>{chantier?.titre ?? (mission ? titreIncident(mission.categorie) : "Intervention facturée")}</p><small>{factureLisible(f.numero, f.created_at)}{f.origine === "externe" ? " · Client externe" : ""}</small></div>
           <dl className={styles.chiffres}><div><dt>Facturé TTC</dt><dd>{euros(Number(f.montant_ttc_cents))}</dd></div><div><dt>Reçu déclaré</dt><dd>{euros(bilan.declare)}</dd></div><div><dt>Solde</dt><dd>{euros(bilan.solde)}</dd></div></dl>
           <div className={styles.actionFacture}><span className={styles.etatSimple} data-soldee={bilan.solde === 0 && !bilan.avoir}>{statut}</span>
             {client && (client.etat !== "deposee" || bilan.declare > 0) && <small>{phraseEtatPourArtisan(client)}</small>}

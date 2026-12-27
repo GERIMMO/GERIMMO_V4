@@ -302,25 +302,25 @@ export const CATEGORIES_INCIDENT: CategorieIncident[] = [
     slug: "plomberie_joint",
     libelle: "Plomberie — joint, siphon, robinetterie",
     court: "Fuite / robinetterie",
-    repere: { charge: "locataire", fondement: "Décret 87-712 · réparations locatives" },
+    repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "plomberie_canalisation",
     libelle: "Plomberie — canalisation encastrée, colonne",
     court: "Canalisation / colonne",
-    repere: { charge: "proprietaire", fondement: "Gros entretien · hors décret 87-712" },
+    repere: { charge: "proprietaire", fondement: "Gros entretien · Hors décret 87-712" },
   },
   {
     slug: "chauffage_entretien",
     libelle: "Chauffage — entretien annuel de la chaudière",
     court: "Entretien chaudière",
-    repere: { charge: "locataire", fondement: "Décret 87-712 · réparations locatives" },
+    repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "chauffage_remplacement",
     libelle: "Chauffage — remplacement de l'appareil",
     court: "Remplacement chauffage",
-    repere: { charge: "proprietaire", fondement: "Vétusté · charge du bailleur" },
+    repere: { charge: "proprietaire", fondement: "Vétusté · Charge du bailleur" },
   },
   {
     slug: "chauffage_panne",
@@ -332,7 +332,7 @@ export const CATEGORIES_INCIDENT: CategorieIncident[] = [
     slug: "electricite_courant",
     libelle: "Électricité — interrupteur, prise, ampoule",
     court: "Prise / interrupteur",
-    repere: { charge: "locataire", fondement: "Décret 87-712 · réparations locatives" },
+    repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "electricite_tableau",
@@ -356,7 +356,7 @@ export const CATEGORIES_INCIDENT: CategorieIncident[] = [
     slug: "serrurerie_cle",
     libelle: "Serrurerie — clé perdue, cylindre",
     court: "Clé / cylindre",
-    repere: { charge: "locataire", fondement: "Décret 87-712 · réparations locatives" },
+    repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "serrurerie_porte",

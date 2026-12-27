@@ -26,7 +26,7 @@ export async function EchangesIntervention({intervention,interlocuteur,demande,d
  const terminee=!["acceptee","planifiee","en_cours"].includes(contexte.statut_intervention);
  const fermee=terminee||!!etat.data?.fermee_le;
  return <section id={`discussion-${intervention}`} className="space-y-3 rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-[var(--carte)] p-4 shadow-[var(--ombre-1)] sm:p-5" aria-label={demande?`Discussion de l’intervention — ${demande}`:"Discussion de l’intervention"}>
-  <header className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-base">Discussion de l’intervention</h3><span className="text-xs text-muted-foreground">{fermee?"Fermée":`${interlocuteur==="gestionnaire"?interlocuteurMajuscule(interlocuteur):"Propriétaire"} · locataire · artisan`}</span></header>
+  <header className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-base">Discussion de l’intervention</h3><span className="text-xs text-muted-foreground">{fermee?"Fermée":`${interlocuteur==="gestionnaire"?interlocuteurMajuscule(interlocuteur):"Propriétaire"} · Locataire · Artisan`}</span></header>
   {demande&&<p data-demande-concernee className="text-sm">Pour {demandeDUnAutre?"la":"votre"} demande : <strong className="font-medium">{demande}</strong></p>}
   <p className="text-xs text-muted-foreground">Les échanges sont partagés avec les participants autorisés à cette intervention.</p>
   {(messages.count??0)>50&&<p className="text-xs text-muted-foreground">Les 50 messages les plus récents.</p>}

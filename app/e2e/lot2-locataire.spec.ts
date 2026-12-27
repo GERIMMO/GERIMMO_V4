@@ -1,6 +1,6 @@
 import { baseApiFictive } from './local/base-api-fictive';
 import {test,expect} from '@playwright/test';
-import {randomUUID} from 'node:crypto';
+import {randomInt} from 'node:crypto';
 import {Client} from 'pg';
 import {connecterVers,sansSyntheseAlertes} from './aides';
 const org='3c1d1e95-3570-400b-8012-44530be145b1';
@@ -27,11 +27,12 @@ test('locataire : documents et déclaration avec photo, puis suivi',async({page,
  const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=200;c.height=120;const ctx=c.getContext('2d')!;ctx.fillStyle='#d4e3ed';ctx.fillRect(0,0,200,120);ctx.fillStyle='#17324f';ctx.fillText('PHOTO FICTIVE '+Date.now(),10,50);return c.toDataURL('image/png').split(',')[1]});
  await page.locator('#photos').setInputFiles({name:'incident-fictif.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await expect(page.getByText('1 photo jointe',{exact:false})).toBeVisible();
- await page.locator('#piece').selectOption({index:1});await page.locator('textarea').first().fill('ESSAI LOT2 fuite fictive '+randomUUID());
+ const description = 'Fuite fictive dans le logement '+randomInt(1, 1_000_000);
+ await page.locator('#piece').selectOption({index:1});await page.locator('textarea').first().fill(description);
  await page.getByRole('button',{name:'Envoyer le signalement',exact:true}).click();await expect(page.getByText(/^Signalement envoyé —/)).toBeVisible();
  await page.screenshot({path:info.outputPath('incident-declare.png'),fullPage:true});
- await page.getByRole('link',{name:'Voir mes demandes maintenant',exact:true}).click();await expect(page.locator('body')).toContainText('ESSAI LOT2');
- const message='Message fictif '+randomUUID(),reponse='Réponse fictive '+randomUUID();
+ await page.getByRole('link',{name:'Voir mes demandes maintenant',exact:true}).click();await expect(page.locator('body')).toContainText(description);
+ const message='Message fictif du '+new Date().toLocaleString('fr-FR'),reponse='Réponse fictive du '+new Date().toLocaleString('fr-FR');
  await page.goto(`/locataire/${org}/contact`);await page.locator('#msg-texte').fill(message);await page.getByRole('button',{name:'Envoyer le message',exact:true}).click();await expect(page.getByText(message,{exact:false})).toBeVisible();
  const owner=await browser.newContext({...info.project.use});
  try {

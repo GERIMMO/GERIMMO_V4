@@ -1,3 +1,4 @@
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
@@ -116,7 +117,7 @@ export function GroupeActions({
               <div
                 className={`${etiquetteUtile ? "mt-1.5" : ""} text-[14.5px] font-semibold leading-snug`}
               >
-                {a.titre}
+                {titreAlerteLisible(a.titre)}
               </div>
               {/* Deux lignes plutôt qu'une coupe nette : sur un téléphone,
                   `truncate` réduisait « Doublon possible : un incident du même

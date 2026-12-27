@@ -250,8 +250,8 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
     const ligne = (nom: string) => page.locator('li').filter({ hasText: nom }).first();
-    await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · bail en préparation');
-    await expect(ligne(`Garant${suffixe}`)).toContainText('Garant · bail en préparation');
+    await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · Bail en préparation');
+    await expect(ligne(`Garant${suffixe}`)).toContainText('Garant · Bail en préparation');
     await expect(ligne(`Coloc${suffixe}`)).not.toContainText('Sans bail en cours');
     // Un bail seulement en préparation n'est pas un bail en cours : les deux fiches restent dans ce filtre,
     // pas sous « Locataires » ni « Garants » (relecture de l’audit #264, FL-09).

@@ -104,14 +104,16 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     const avis = page.locator("[data-facture-refusee]");
     // Visible, pas seulement présent : la page arrive en flux, son contenu d'abord caché derrière « Chargement… ».
     await expect(avis).toBeVisible();
-    await expect(avis).toContainText(`Votre facture n° ${premiere}`);
+    await expect(avis).toContainText("Votre facture (100,00 € TTC) a été refusée");
+    await expect(avis).not.toContainText(premiere);
     await expect(avis).toContainText(`Ce qu’il vous demande de corriger : « ${MOTIF} »`);
     await expect(page.getByText("Refusée : à corriger", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Déposer une facture corrigée", exact: true })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath("artisan-facture-refusee.png"), fullPage: true });
     await page.goto("/artisan/facturation");
-    await expect(page.locator("main")).toContainText(`Facture n° ${premiere} refusée par votre client : « ${MOTIF} »`);
+    await expect(page.locator("main")).toContainText(`Facture refusée par votre client : « ${MOTIF} »`);
+    await expect(page.locator("main")).not.toContainText(premiere);
     await page.goto(`/artisan/missions/${mission}`);
     await page.getByRole("link", { name: "Déposer une facture corrigée", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Déposer une facture corrigée", exact: true })).toBeVisible();

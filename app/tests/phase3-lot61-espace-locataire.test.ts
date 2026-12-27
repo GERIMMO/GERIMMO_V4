@@ -406,7 +406,7 @@ describe("Paiements après un départ individuel", () => {
     };
     const texte = texteDe(await rendre(PageLoyers));
     // Audit du 10/12 (ECR-06) : le total dû à ce jour est le titre et le montant en gros, puis chaque échéance.
-    expect(texte).toMatch(/Total à régler à ce jour \(2 échéances\)1\s*140,00 €septembre 2026 · échu le 5 septembre 2025640,00 €novembre 2026 · échu le 5 novembre 2025500,00 €Détail de septembre 2026, le mois le plus ancien/);
+    expect(texte).toMatch(/Total à régler à ce jour \(2 échéances\)1\s*140,00 €septembre 2026 · Échu le 5 septembre 2025640,00 €novembre 2026 · Échu le 5 novembre 2025500,00 €Détail de septembre 2026, le mois le plus ancien/);
     expect(texte).toMatch(/Il reste 500,00 € à régler/);
     expect(texte).not.toMatch(/Il reste 1\s*480,00 € à régler/);
     banc.donnees.mon_echeancier_locataire = [{ ...septembre, statut: "impaye" }, moisPaye];

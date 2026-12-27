@@ -98,6 +98,13 @@ describe("accueil propriétaire : patrimoine et locations", () => {
     expect(chiffres).toContain('href="/espace/org/loyers"');
   });
 
+  it("remplace les références d’incident dans les demandes de l’accueil", async () => {
+    m.verifications.mockResolvedValue(lecture([action("Incident à qualifier — INC-2026-0018", true)]));
+    const page = await rendre();
+    expect(page).toContain("Incident à qualifier — Dossier n° 0018 de 2026");
+    expect(page).not.toContain(">Incident à qualifier — INC-");
+  });
+
   it("garde les deux états indisponibles et l’alerte quand la lecture du parc échoue", async () => {
     m.pilotage.mockResolvedValue({ ...pilotage(), patrimoine: null });
     const html = await rendre();

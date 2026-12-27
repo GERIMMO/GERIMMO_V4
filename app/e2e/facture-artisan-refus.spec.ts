@@ -1,3 +1,4 @@
+import { formaterDateHeureParis } from "../src/lib/heure-paris";
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -24,11 +25,12 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
   await db.connect();
   const incident = randomUUID(), mission = randomUUID(), marque = randomUUID().slice(0, 8);
   const premiere = `FA-${marque}-A`, seconde = `FA-${marque}-B`;
+  const finA = `(fin …${marque.slice(-4)}-A)`, finB = `(fin …${marque.slice(-4)}-B)`;
   const MOTIF = "Le montant ne correspond pas à ce qui était convenu : merci de corriger la ligne de main-d’œuvre.";
   const bilan = "Joint du siphon remplacé. Essai d’écoulement effectué, aucune fuite constatée.";
   const gestion = await browser.newContext({ storageState: "e2e/.auth/admin.json" });
   const factures = async () => (await db.query(
-    "select id, numero, montant_ttc_cents::int montant, document_id, refusee_le is not null refusee, refus_motif, validee_le is not null validee from intervention_factures where intervention_id=$1 order by deposee_le", [mission])).rows;
+    "select id, numero, deposee_le, montant_ttc_cents::int montant, document_id, refusee_le is not null refusee, refus_motif, validee_le is not null validee from intervention_factures where intervention_id=$1 order by deposee_le", [mission])).rows;
   try {
     // ── Décor : une mission acceptée chez l'agence fictive, pour l'artisan fictif.
     const { rows: [a] } = await db.query("select a.id from artisans a join auth.users u on u.id=a.account_id where u.email='artisan.alpha@example.com'");
@@ -72,7 +74,7 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     const gerant = await gestion.newPage();
     await sansSyntheseAlertes(gerant);
     await gerant.goto(`/agence/${lot.organization_id}/incidents/${incident}`);
-    await expect(gerant.getByRole("heading", { name: `Facture ${premiere} — 100,00 € TTC`, exact: true })).toBeVisible();
+    await expect(gerant.getByRole("heading", { name: `Facture enregistrée le ${formaterDateHeureParis(deposee.deposee_le)} ${finA} — 100,00 € TTC`, exact: true })).toBeVisible();
     await expect(gerant.getByRole("button", { name: "Valider cette facture" })).toBeVisible();
     const refus = gerant.locator("[data-refus-facture]");
     // Replié : le geste courant reste « valider ».
@@ -93,7 +95,8 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await expect(gerant.getByRole("link", { name: "Consulter la facture refusée", exact: true })).toBeVisible();
     // Le fil du dossier garde la trace, avec le motif ; l'alerte « facture à contrôler » est fermée.
     await expect(gerant.locator("body")).toContainText("Facture refusée, à corriger par l'artisan");
-    await expect(gerant.locator("body")).toContainText(`n° ${premiere} — « ${MOTIF} »`);
+    await expect(gerant.locator("body")).toContainText(`Facture ${finA} — « ${MOTIF} »`);
+    await expect(gerant.locator("body")).not.toContainText(premiere);
     expect((await db.query("select statut::text, closed_action from alerts where type='facture_artisan_a_valider' and details->>'facture_id'=$1", [deposee.id])).rows)
       .toEqual([{ statut: "fermee", closed_action: "Facture refusée, à corriger par l’artisan" }]);
     expect(await debordementHorizontal(gerant)).toBeLessThanOrEqual(1);
@@ -104,14 +107,16 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     const avis = page.locator("[data-facture-refusee]");
     // Visible, pas seulement présent : la page arrive en flux, son contenu d'abord caché derrière « Chargement… ».
     await expect(avis).toBeVisible();
-    await expect(avis).toContainText(`Votre facture n° ${premiere}`);
+    await expect(avis).toContainText(`Votre facture ${finA} (100,00 € TTC) a été refusée`);
+    await expect(avis).not.toContainText(premiere);
     await expect(avis).toContainText(`Ce qu’il vous demande de corriger : « ${MOTIF} »`);
     await expect(page.getByText("Refusée : à corriger", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Déposer une facture corrigée", exact: true })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath("artisan-facture-refusee.png"), fullPage: true });
     await page.goto("/artisan/facturation");
-    await expect(page.locator("main")).toContainText(`Facture n° ${premiere} refusée par votre client : « ${MOTIF} »`);
+    await expect(page.locator("main")).toContainText(`Facture ${finA} refusée par votre client : « ${MOTIF} »`);
+    await expect(page.locator("main")).not.toContainText(premiere);
     await page.goto(`/artisan/missions/${mission}`);
     await page.getByRole("link", { name: "Déposer une facture corrigée", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Déposer une facture corrigée", exact: true })).toBeVisible();
@@ -138,9 +143,9 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await gerant.reload();
     const sections = gerant.locator("section.incident-facture");
     await expect(sections).toHaveCount(2);
-    await expect(sections.nth(0).getByRole("heading", { name: `Facture ${seconde} — 90,00 € TTC`, exact: true })).toBeVisible();
+    await expect(sections.nth(0).getByRole("heading", { name: `Facture enregistrée le ${formaterDateHeureParis(apres[1].deposee_le)} ${finB} — 90,00 € TTC`, exact: true })).toBeVisible();
     await expect(sections.nth(0).getByRole("button", { name: "Valider cette facture" })).toBeVisible();
-    await expect(sections.nth(1).getByRole("heading", { name: `Facture ${premiere} — 100,00 € TTC`, exact: true })).toBeVisible();
+    await expect(sections.nth(1).getByRole("heading", { name: `Facture enregistrée le ${formaterDateHeureParis(deposee.deposee_le)} ${finA} — 100,00 € TTC`, exact: true })).toBeVisible();
     await expect(sections.nth(1).locator("[data-facture-refusee]")).toContainText(`« ${MOTIF} »`);
     await expect(sections.nth(1).getByRole("button")).toHaveCount(0);
     expect(await debordementHorizontal(gerant)).toBeLessThanOrEqual(1);

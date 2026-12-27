@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 
@@ -19,7 +19,8 @@ test("incident : le propriétaire marque urgent puis repasse en normal, motif à
   const db = new Client({ connectionString: cible });
   await db.connect();
   const incident = randomUUID();
-  const numero = `TEST-URG-${incident.slice(0, 8)}`;
+  const rang = randomInt(100000, 999999);
+  const numero = `INC-2026-${rang}`;
   try {
     const { rows: [lot] } = await db.query("select id from lots where organization_id=$1 order by created_at limit 1", [ORG]);
     await db.query("insert into incidents(id,organization_id,lot_id,numero,canal,categorie,description,etat,urgence) values($1,$2,$3,$4,'agence','plomberie_canalisation','TEST urgence : robinet qui goutte','declare','normale')", [incident, ORG, lot.id, numero]);
@@ -29,7 +30,8 @@ test("incident : le propriétaire marque urgent puis repasse en normal, motif à
     await page.goto(`/espace/${ORG}/incidents?sel=${incident}`);
     const dossier = page.locator(".incident-dossier");
     await expect(dossier).toBeVisible();
-    await expect(dossier).toContainText(numero);
+    await expect(dossier).toContainText(`Dossier n° ${rang} de 2026`);
+    await expect(dossier).not.toContainText(numero);
     await expect(dossier.getByText("Urgent", { exact: true })).toHaveCount(0);
 
     // ── Normal → urgent

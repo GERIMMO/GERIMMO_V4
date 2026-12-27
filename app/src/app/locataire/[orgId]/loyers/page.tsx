@@ -233,7 +233,7 @@ export default async function PagePaiementsLocataire(
                     <li key={`${l.bail_id}-${l.periode}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
                       <span>
                         <span className="capitalize">{moisLong(l.periode)}</span>
-                        {l.date_echeance && <span className="text-muted-foreground"> · échu le {dateLongue(l.date_echeance)}</span>}
+                        {l.date_echeance && <span className="text-muted-foreground"> · Échu le {dateLongue(l.date_echeance)}</span>}
                       </span>
                       <span className="montant shrink-0 font-semibold">{eur(soldeDesTermesLocataire([l], () => true))}</span>
                     </li>

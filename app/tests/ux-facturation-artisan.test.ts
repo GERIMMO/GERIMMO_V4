@@ -25,7 +25,7 @@ describe("facturation lisible sans modifier les comptes", () => {
     const d = activite([facture("a"), facture("b", "SCI des Amandiers", 20000), facture("c", "Client extérieur", 30000, "externe")], [reglement("b", 5000), { ...reglement("c", 30000), facture_gerimmo_id: null, facture_externe_id: "c" }]);
     const v = preparerVueFactures(d, [client("a", "validee"), client("b", "partiellement_reglee")]);
     expect([v.reste, v.attendues]).toEqual([25000, 2]);
-    expect(v.lignes.map(l => l.statut)).toEqual(["À régler", "Partiellement réglée · déclaré", "Réglée · déclaré"]);
+    expect(v.lignes.map(l => l.statut)).toEqual(["À régler", "Partiellement réglée · Déclaré", "Réglée · Déclaré"]);
     for (const l of v.lignes) expect(l.bilan).toEqual(bilanReglements(l.f, d.reglements, d.avoirs));
     const html = renderToStaticMarkup(createElement(VueFactures, { data: d, clients: [], erreurClients: false, agenda: [] }));
     for (const nom of ["Élise Morel", "SCI des Amandiers", "Client extérieur", "Les soldes tiennent compte des règlements que vous avez déclarés dans votre registre."]) expect(html).toContain(nom);

@@ -1,3 +1,4 @@
+import { dossierLisible, factureLisible } from "@/lib/reperes-intervention";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { OngletsDossier } from "@/components/onglets-dossier";
 import { chargerActivitePrivee } from "@/lib/artisan-prive";
@@ -45,7 +46,7 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
         </InfoContextuelle>
       </div>
     </EnteteSousPage>
-    {typeof facture === "string" && !reglements.erreur && reglementDe.has(facture) && <Succes>Facture n° {reglementDe.get(facture)!.numero} enregistrée. Son état de règlement est indiqué ci-dessous.</Succes>}
+    {typeof facture === "string" && !reglements.erreur && reglementDe.has(facture) && <Succes>{factureLisible(reglementDe.get(facture)!.numero)} enregistrée. Son état de règlement est indiqué ci-dessous.</Succes>}
     <OngletsDossier libelle="Rubriques de ma facturation" initiale="mes-factures" rubriques={[
       { id: "mes-factures", titre: "Mes factures", contenu: <>
         <VueFactures data={activite.data} erreur={activite.erreur} clients={reglements.lignes} erreurClients={reglements.erreur} agenda={agenda.lignes} actions={(aFacturer.length > 0 || aCompleter.length > 0) && <nav aria-label="Factures à préparer" className="flex flex-wrap gap-3">
@@ -71,8 +72,8 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
           <section id="a-completer" className={styles.section}>
             <div className={styles.titreSection}><div><h2>Dossiers à compléter <span>{aCompleter.length}</span></h2><p>Les pièces nécessaires pour débloquer la facturation.</p></div><ClipboardList size={21} aria-hidden/></div>
             {aCompleter.length ? <ul className={styles.liste}>{aCompleter.map(l => <li key={l.intervention_id} className={styles.aCompleter}>
-              <div><h3>{titreIncident(l.categorie)}</h3><p>{l.agence_nom} · {l.incident_numero}</p><div className={styles.pieces}><span data-present={l.compte_rendu_depose}>{l.compte_rendu_depose ? <Check size={14} aria-hidden/> : <span aria-hidden>○</span>}Compte rendu {l.compte_rendu_depose ? "déposé" : "manquant"}</span><span data-present={l.photo_apres_deposee}>{l.photo_apres_deposee ? <Check size={14} aria-hidden/> : <span aria-hidden>○</span>}Photo {l.photo_apres_deposee ? "déposée" : "manquante"}</span></div></div>
-              <Link href={`/artisan/missions/${l.intervention_id}/compte-rendu`} className={styles.boutonSecondaire} aria-label={`Compléter le dossier ${l.incident_numero}`}>Compléter <ArrowRight size={15} aria-hidden/></Link>
+              <div><h3>{titreIncident(l.categorie)}</h3><p>{l.agence_nom} · {dossierLisible(l.incident_numero)}</p><div className={styles.pieces}><span data-present={l.compte_rendu_depose}>{l.compte_rendu_depose ? <Check size={14} aria-hidden/> : <span aria-hidden>○</span>}Compte rendu {l.compte_rendu_depose ? "déposé" : "manquant"}</span><span data-present={l.photo_apres_deposee}>{l.photo_apres_deposee ? <Check size={14} aria-hidden/> : <span aria-hidden>○</span>}Photo {l.photo_apres_deposee ? "déposée" : "manquante"}</span></div></div>
+              <Link href={`/artisan/missions/${l.intervention_id}/compte-rendu`} className={styles.boutonSecondaire} aria-label={`Compléter ${dossierLisible(l.incident_numero)}`}>Compléter <ArrowRight size={15} aria-hidden/></Link>
             </li>)}</ul> : <p className={styles.rienACompleter}><CheckCircle2 size={18} aria-hidden/>Aucun dossier en attente de compte rendu ou de photo.</p>}
           </section>
           <section id="factures-deposees" className={styles.section}>
@@ -114,10 +115,10 @@ function LigneFacturation({ ligne, reglement, refusee }: { ligne: LigneAgenda; r
     <div className={styles.detailFacture}>
       <div>
         <h3>{titreIncident(ligne.categorie)}</h3>
-        <p>{[ligne.incident_numero, reglement ? `facture n° ${reglement.numero}` : null, ligne.debut_prevu ? jourCourt(ligne.debut_prevu) : null, ligne.ville].filter(Boolean).join(" · ")}</p>
+        <p>{[dossierLisible(ligne.incident_numero), reglement ? factureLisible(reglement.numero) : null, ligne.debut_prevu ? "Le " + jourCourt(ligne.debut_prevu) : null, ligne.ville].filter(Boolean).join(" · ")}</p>
         {deposee && engagement !== null && <p>Devis et avenants acceptés : {euros(engagement)} TTC{montant !== null && montant !== engagement ? ` · Écart : ${euros(montant - engagement)}` : ""}</p>}
         {deposee && reglement && <p>{phraseEtatPourArtisan(reglement)}</p>}
-        {!deposee && refusee && <p>Facture n° {refusee.numero} refusée par votre client : « {refusee.refus_motif} »</p>}
+        {!deposee && refusee && <p>{factureLisible(refusee.numero)} refusée par votre client : « {refusee.refus_motif} »</p>}
         {deposee && reglement && reglement.reglements.length > 0 && <ul>{reglement.reglements.map((r, i) => <li key={`${r.date_reglement}-${i}`}>{ligneReglementPourArtisan(r)}</li>)}</ul>}
       </div>
       <div className={styles.montant}><strong>{montant !== null ? euros(montant) : deposee ? "Montant indisponible" : "À préciser"}{montant !== null && <small> TTC</small>}</strong><span>{deposee ? "Montant facturé" : ligne.montant_plafond_cents !== null && ligne.montant_plafond_cents !== ligne.montant_ttc_cents ? "Avenant accepté" : "Devis retenu"}</span></div>

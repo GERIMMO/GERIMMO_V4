@@ -1,6 +1,8 @@
+import { auditerDossierProprietaire } from "./local/audit-dossier-proprietaire";
+import { repereFictif } from "./local/repere-fictif";
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { Client } from 'pg';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { sansSyntheseAlertes, debordementHorizontal } from './aides';
 import { locationIntervention } from "./local/location-intervention";
@@ -37,7 +39,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
  let incident=randomUUID() as string,mission=randomUUID() as string;
  const montantFacture = mode === "sci" ? 150 : 100;
  const montantAffiche = `${montantFacture},00`;
- const numero=`FA-${new Date().getFullYear()}-${randomUUID().slice(0,8)}`;
+ const annee = new Date().getFullYear(), rangFacture = randomInt(100000, 999999);
+ const numero=`FA-${annee}-${rangFacture}`;
  const bilan="Joint du siphon remplacé. Essai d’écoulement effectué, aucune fuite constatée.";
  const preuve:Record<string,unknown>={mission,statut:'en cours',fixture:'Mission acceptée sans devis ; tous les gestes suivants sont faits dans le navigateur'};
  const gestion=await browser.newContext({storageState:mode==='depot'?'e2e/.auth/admin.json':'e2e/.auth/proprietaire.json'});
@@ -182,12 +185,18 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   }
   expect((await db.query('select travaux_realises from intervention_comptes_rendus where intervention_id=$1',[mission])).rows[0].travaux_realises).toBe(bilan);
   const {rows:[p]}=await db.query("select document_id from intervention_photos where intervention_id=$1 and moment='apres'",[mission]);expect(p.document_id).toBeTruthy();
+  if (mode === "creation") {
+    const lecture = await gestion.newPage();
+    await sansSyntheseAlertes(lecture);
+    await auditerDossierProprietaire(db, lecture, lot.organization_id, incident);
+    await lecture.close();
+  }
   const gerant=await gestion.newPage();await sansSyntheseAlertes(gerant);
   await gerant.goto(`/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents/${incident}`);
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
   await expect(gerant.getByText("Prochaine action :", { exact: true })).toHaveCount(0);
   await expect(gerant.getByRole("region", { name: "Ce qu’il vous reste à faire" })).toHaveCount(mode === "depot" ? 0 : 1);
-  await expect(gerant.getByRole('heading',{name:`Facture ${numero} — ${montantAffiche} € TTC`,exact:true})).toBeVisible();
+  await expect(gerant.getByRole('heading',{name:`Facture n° ${rangFacture} de ${annee} (série FA) — ${montantAffiche} € TTC`,exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
   await expect(gerant.getByText(`« ${bilan} »`,{exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
@@ -248,7 +257,7 @@ test('devis privé : compléter son identité puis reprendre sans ressaisir ni a
  const db=new Client({connectionString:cible});await db.connect();
  try {
   await sansSyntheseAlertes(page);
-  const nom=`ESSAI identité ${randomUUID().slice(0,8)}`;
+  const nom=`Atelier fictif ${repereFictif()}`;
   await page.goto('/artisan/clients');
   await page.getByLabel('Nom ou raison sociale',{exact:true}).fill(nom);
   await page.getByLabel('Adresse',{exact:true}).fill('1 rue des Essais, 75012 Paris');

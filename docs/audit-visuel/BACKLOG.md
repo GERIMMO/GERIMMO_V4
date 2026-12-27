@@ -10,3 +10,7 @@ Une branche par ligne de correction, depuis la dernière version de `socle`. Con
 - [x] **V03 · 00 — Rendre les actions d’un compte compréhensibles.** Dans le résumé destiné à la supervision, distinguer contrôle du SIRET, visibilité et état de validation. Tester les valeurs connues et inconnues, le masquage des identifiants et la conservation des filtres. Aucune écriture supplémentaire dans les journaux. [Exemple](captures/compte-390.png).
 
 La vérification distante des quatre comptes et le second passage sur ordinateur restent nécessaires avant mise à jour de la n° 447. Aucune correction de ce carnet n’autorise le déploiement du parcours privé d’essai.
+
+## Après publication
+
+- [ ] **V09 · 00 — Texte brut réservé au super admin.** Corriger les libellés, identifiants, montants et dates relevés dans les rapports `texte-brut-superadmin-*.html` de l’archive navigateur, dont la recherche, les actions du compte et les détails de notifications. Rejouer les trois largeurs avec `E2E_AUDIT_V09=1` pour faire échouer le contrôle sur ces cas, puis retirer le report. Les occurrences des autres espaces restent bloquantes.

@@ -167,7 +167,7 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
 
   it("Incidents : 1 100 dossiers en cours sont tous comptés et listés", async () => {
     const vivants = Array.from({ length: 1100 }, (_, i) => ({
-      id: id("i", i), organization_id: ORG, lot_id: "lot-1", numero: `INC-${id("", i)}`, categorie: "plomberie_canalisation",
+      id: id("i", i), organization_id: ORG, lot_id: "lot-1", numero: id("INC", i), categorie: "plomberie_canalisation",
       urgence: "normale", etat: "qualifie", created_at: `2026-10-01T08:${String(Math.floor(i / 60) % 60).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}Z`,
       responsable_account_id: null, lot: { nom: "Lot 1" }, declarant: null,
     }));
@@ -182,7 +182,7 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     const html = renderToStaticMarkup(await PageIncidents(params({ vue: "en-cours" })) as never);
     const compte = html.match(/data-vue="en-cours"(?:(?!<\/a>)[\s\S])*?<strong>([^<]*)<\/strong>/)?.[1];
     expect(compte).toBe("1100");
-    expect((html.match(/INC--\d{5}/g) ?? []).length).toBeGreaterThanOrEqual(1100);
+    expect(new Set(html.match(/Dossier n° \d{5}/g)).size).toBe(1100);
   });
 
   it("Incidents : les 1 200 interventions à noter et le lien de la dernière sont présents", async () => {
@@ -193,7 +193,7 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     banc.supabase = clientPlafonne({}, { interventions_a_evaluer: evaluations });
     const html = renderToStaticMarkup(await PageIncidents(params()) as never);
     expect(texte(html)).toContain("1200 interventions à noter");
-    expect(html).toMatch(/href="[^"]*sel=incident-01199"[^>]*>Logement fictif — Artisan fictif 1200 \(INC-01199\)/);
+    expect(html).toMatch(/href="[^"]*sel=incident-01199"[^>]*>Logement fictif — Artisan fictif 1200 \(Dossier n° 01199\)/);
   });
 
   it("Incidents : un compte de notation incohérent affiche le bandeau et écarte les liens partiels", async () => {

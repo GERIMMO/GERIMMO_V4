@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import { consigneIncident, consigneMission } from "@/lib/consigne-incident";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Mail, Phone, Plus } from "lucide-react";
@@ -168,7 +169,7 @@ export async function IncidentsLot({ orgId, lotId, base, lectureSeule }: PropsLo
     <Link href={`${base}/incidents?${incident.etat === "clos" ? "vue=clos&" : ""}sel=${incident.id}`} className={styles.incident}>
       <div className={styles.incidentEntete}><strong>{incident.description || titreIncident(incident.categorie)}</strong><ArrowUpRight size={16} aria-hidden="true" /></div>
       <p className={styles.description}>{titreIncident(incident.categorie)}</p>
-      <div className={styles.precisionsIncident}><span>{incident.numero}</span>{incident.piece && <span>{incident.piece}</span>}<span>{formaterDate(incident.created_at.slice(0, 10))}</span></div>
+      <div className={styles.precisionsIncident}><span>{dossierLisible(incident.numero)}</span>{incident.piece && <span>{incident.piece}</span>}<span>{formaterDate(incident.created_at.slice(0, 10))}</span></div>
       <p className={styles.description}>{["annulee", "refusee"].includes(incident.mission_statut ?? "") ? "Dernier artisan sollicité" : "Artisan"} · {incident.artisan ?? (incident.mission_id ? "Nom indisponible" : "Aucun artisan attribué")}</p>
       {incident.etat !== "clos" && <p className={styles.description}><strong>Prochaine étape</strong> · {suite?.titre ?? "Consulter le suivi de l’intervention"}</p>}
       <div className={styles.etats}>

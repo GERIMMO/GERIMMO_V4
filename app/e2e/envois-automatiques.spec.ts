@@ -1,3 +1,4 @@
+import { repereFictif } from "./local/repere-fictif";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { Client } from "pg";
 import { randomUUID } from "node:crypto";
@@ -243,7 +244,7 @@ test("envois automatiques : le locataire ne lit la promesse du rappel de la veil
   await db.connect();
   const fermerTout = () => db.query("update public.envois_automatiques_reglage set avis_echeance = false, relance_loyer = false, rappel_rendez_vous = false, relance_invitation = false");
   const [org, compte, bailleur, bien, lot, cptLocataire, locataire, bail, incident, mission] = Array.from({ length: 10 }, () => randomUUID());
-  const marque = org.slice(0, 8), nom = `ESSAI Rappel ${marque}`;
+  const marque = repereFictif(), nom = `Essai de rappel ${marque}`;
   const email = `rappel-${org}@example.invalid`, emailLocataire = `rappel-loc-${org}@example.invalid`, motDePasse = randomUUID();
   let artisanId = "";
   const systeme = async (travail: () => Promise<void>) => {

@@ -1,3 +1,4 @@
+import { factureLisible } from "@/lib/reperes-intervention";
 import { PrioriteIncident } from "@/components/navigation-incident";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -97,7 +98,7 @@ export async function FacturesIncident({orgId,incidentId,imputation,suiviLocatai
     return <section id={`facture-${f.id}`} key={f.id} className={`incident-facture${f.refusee_le ? " incident-facture-refusee" : ""} rounded-xl border border-[var(--filet)] bg-[var(--carte)] p-4 space-y-3`}>
     {etat !== "reglee" && etat !== "refusee" && <PrioriteIncident id={`facture-${f.id}`} action={{ titre: etat === "deposee" ? "Vérifier la facture avant règlement" : "Déclarer un règlement déjà effectué", cible: `facture-${f.id}`, responsable: "Vous", priorite: etat === "deposee" ? 80 : 70, etat: "Facture à traiter" }}/>}
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="font-semibold">Facture {f.numero} — {eur(f.montant_ttc_cents / 100)} TTC</h3>
+      <h3 className="font-semibold">{factureLisible(f.numero, f.deposee_le, "Facture")} — {eur(f.montant_ttc_cents / 100)} TTC</h3>
       <span className={COULEUR_ETAT[etat] ?? "puce puce-grise"}>{LIBELLES_ETAT_REGLEMENT[etat]}</span>
     </div>
     {(mission?.debut_prevu || termineLe) && <p className="text-sm text-muted-foreground">
@@ -121,7 +122,7 @@ export async function FacturesIncident({orgId,incidentId,imputation,suiviLocatai
     </p> : f.validee_le ? <>
       <p>Validée le {formaterDateHeure(f.validee_le)}. {f.decision_motif}</p>
       {/* D23 : le règlement se déclare ici, sur la facture validée ; il n'est jamais exécuté par Gerimmo. */}
-      <div className="space-y-3" aria-label={`Règlement de la facture ${f.numero}`}>
+      <div className="space-y-3" aria-label={`Règlement de la ${factureLisible(f.numero, f.deposee_le, "Facture").replace(/^Facture/, "facture")}`}>
         <p className="font-medium">{phraseEtatReglement(etat, resteCents, f.reglee_le)}</p>
         {lignes.length > 0 && <ul className="space-y-2 text-sm">
           {lignes.map(r => {

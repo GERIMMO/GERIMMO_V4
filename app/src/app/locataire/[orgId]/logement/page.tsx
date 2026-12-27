@@ -190,7 +190,7 @@ export default async function PageLogementLocataire(
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="mono-discret">
             Bail {(TYPES_BAIL[bail.type] ?? "d'habitation").toLowerCase()}
-            {bail.date_debut ? ` · depuis le ${formaterDate(bail.date_debut)}` : ""}
+            {bail.date_debut ? ` · Depuis le ${formaterDate(bail.date_debut)}` : ""}
           </span>
           {bail.etat === "preavis" && (
             // La date de fin est déjà dite deux fois plus bas (ligne « Bail » et
@@ -245,7 +245,7 @@ export default async function PageLogementLocataire(
             <span>Bail</span>
             <span className="text-right">
               Bail {(TYPES_BAIL[bail.type] ?? "d'habitation").toLowerCase()}
-              {bail.date_debut ? ` · depuis le ${formaterDate(bail.date_debut)}` : ""}
+              {bail.date_debut ? ` · Depuis le ${formaterDate(bail.date_debut)}` : ""}
               {bail.etat === "preavis" && bail.date_fin
                 ? ` · fin le ${formaterDate(bail.date_fin)}`
                 : ""}

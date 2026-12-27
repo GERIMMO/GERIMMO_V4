@@ -132,7 +132,7 @@ export default async function PageDocumentsLocataire(
   const sousTitre = (p: Piece) =>
     [
       TYPES_DOCUMENT[p.type] ?? "Document",
-      `déposé le ${formaterDate(p.depose_le)}`,
+      `Déposé le ${formaterDate(p.depose_le)}`,
       p.expire_le ? `expire le ${formaterDate(p.expire_le)}` : null,
     ]
       .filter(Boolean)

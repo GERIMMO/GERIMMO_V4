@@ -65,7 +65,7 @@ export function rolesDePersonne(
 // rôles-là, ou aucun, reste « sans bail en cours » pour les filtres et la
 // recherche (audit #264, FL-09).
 export function sansRoleEnCours(roles: readonly Pick<RolePersonne, "libelle">[]): boolean {
-  return roles.every((role) => role.libelle.endsWith(" · bail en préparation"));
+  return roles.every((role) => role.libelle.toLowerCase().endsWith(" · bail en préparation"));
 }
 
 // « Alice Dupont » — dix-sept endroits concaténaient nom et prénom à la main. Lot E du visuel (17/12) : le prénom

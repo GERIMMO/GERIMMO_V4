@@ -1,3 +1,4 @@
+import { repereFictif } from "./local/repere-fictif";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
@@ -74,7 +75,7 @@ test.describe("propriétaire", () => {
     const db = baseFictive();
     test.skip(!db, "Base API fictive locale requise");
     await db!.connect();
-    const A = dossierNeuf(), B = dossierNeuf(), marque = A.bien.slice(0, 8);
+    const A = dossierNeuf(), B = dossierNeuf(), marque = repereFictif();
     const org = randomUUID(), compte = randomUUID();
     const email = `d3r2-${compte}@example.invalid`, motDePasse = randomUUID();
     const devis = pdfFictif(), constatLogementB = pdfFictif(), identiteB = pdfFictif(), ancienDevis = pdfFictif();
@@ -166,7 +167,7 @@ test.describe("propriétaire", () => {
     const db = baseFictive();
     test.skip(!db, "Base API fictive locale requise");
     await db!.connect();
-    const marque = randomUUID().slice(0, 8), bailleur = randomUUID(), locataire = randomUUID();
+    const marque = repereFictif(), bailleur = randomUUID(), locataire = randomUUID();
     const dossier = { logement: { bien: randomUUID(), lot: randomUUID(), bail: randomUUID(), type: "appartement" }, parking: { bien: randomUUID(), lot: randomUUID(), bail: randomUUID(), type: "parking" } };
     try {
       await db!.query("begin");
@@ -224,7 +225,7 @@ test.describe("agent limité à son portefeuille", () => {
     const db = baseFictive();
     test.skip(!db, "Base API fictive locale requise");
     await db!.connect();
-    const A = dossierNeuf(), marque = A.bien.slice(0, 8), mandant = randomUUID(), mandat = randomUUID();
+    const A = dossierNeuf(), marque = repereFictif(), mandant = randomUUID(), mandat = randomUUID();
     const devisDuCollegue = pdfFictif();
     try {
       const compte = async (email: string) => (await db!.query("select id from auth.users where email = $1", [email])).rows[0].id as string;

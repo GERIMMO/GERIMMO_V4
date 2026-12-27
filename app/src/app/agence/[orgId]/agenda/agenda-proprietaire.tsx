@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
 import { ArrowRight, Banknote, CalendarCheck2, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Info, LogOut, MapPin, SearchCheck, Wrench } from "lucide-react";
@@ -36,7 +37,7 @@ function RendezVous({ rendezVous: r, base }: { rendezVous: RendezVousGestion; ba
     <span className={styles.statut}>{r.statut === "terminee" && <Check size={12} aria-hidden="true" />}{STATUTS_MISSION[r.statut] ?? "À consulter"}</span>
     <span className={styles.detailRendezVous}><Wrench size={14} aria-hidden="true" />{artisan?.raison_sociale || "Artisan du dossier"}</span>
     {adresse && <span className={styles.detailRendezVous}><MapPin size={14} aria-hidden="true" />{adresse}</span>}
-    <span className={styles.ouvrir}>Dossier {incident.numero}<ArrowRight size={15} aria-hidden="true" /></span>
+    <span className={styles.ouvrir}>{dossierLisible(incident.numero)}<ArrowRight size={15} aria-hidden="true" /></span>
   </Link>;
 }
 

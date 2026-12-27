@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { prochaineActionIncident } from "@/lib/prochaine-action-incident";
 import { BandeauProchaineAction } from "@/components/prochaine-action-incident";
@@ -472,7 +473,7 @@ export default async function PageMission(
           <LigneInfo libelle="Nature des travaux">
             {libelle(NATURES_TRAVAUX, mission.nature_travaux)}
           </LigneInfo>
-          <LigneInfo libelle="Référence de l’incident">{mission.incident_numero}</LigneInfo>
+          <LigneInfo libelle="Référence de l’incident">{dossierLisible(mission.incident_numero)}</LigneInfo>
           {mission.montant_ttc_cents !== null && (
             <LigneInfo libelle="Devis retenu">
               {euros(mission.montant_ttc_cents)} TTC

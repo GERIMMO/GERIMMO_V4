@@ -1,3 +1,4 @@
+import { repereFictif } from "./local/repere-fictif";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
@@ -31,7 +32,7 @@ test("Q46 et Q28 : notice à déposer, signature électronique bloquée sans ell
   const db = baseFictive();
   test.skip(!db, "Base API fictive locale requise");
   await db!.connect();
-  const bien = randomUUID(), lot = randomUUID(), bailleur = randomUUID(), locataire = randomUUID(), bail = randomUUID(), marque = bien.slice(0, 8);
+  const bien = randomUUID(), lot = randomUUID(), bailleur = randomUUID(), locataire = randomUUID(), bail = randomUUID(), marque = repereFictif();
   try {
     await db!.query("begin");
     await db!.query("insert into biens(id,organization_id,nom,type,address_line1,postal_code,city,copropriete,zone_tendue) values($1,$2,$3,'appartement','1 rue ESSAI D3','69003','Lyon',false,false)", [bien, ORG, `ESSAI D3 notice ${marque}`]);
@@ -115,7 +116,7 @@ test("Q49 : une retenue sans justificatif bloque le décompte et dit où le join
   const db = baseFictive();
   test.skip(!db, "Base API fictive locale requise");
   await db!.connect();
-  const bien = randomUUID(), lot = randomUUID(), bailleur = randomUUID(), personne = randomUUID(), bail = randomUUID(), restitution = randomUUID(), marque = bien.slice(0, 8);
+  const bien = randomUUID(), lot = randomUUID(), bailleur = randomUUID(), personne = randomUUID(), bail = randomUUID(), restitution = randomUUID(), marque = repereFictif();
   const LIBELLE = `Remise en peinture du séjour, essai ${marque}`;
   try {
     const { rows: [d] } = await db!.query("select (public.aujourdhui_paris() - 400)::text debut, (public.aujourdhui_paris() - 10)::text fin, public.aujourdhui_paris()::text jour");

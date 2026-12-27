@@ -246,7 +246,7 @@ export function FormulaireColocation({
             ))}
           </ul>
         )}
-        {epouxPacs && !brouillon ? (
+        {epouxPacs && !brouillon && colocataires.some((c) => c.person_id !== principal.id) ? (
           <p className="text-sm text-muted-foreground" data-refus-ajout-epoux-pacs>{REFUS_AJOUT_EPOUX_PACS}</p>
         ) : (
           <form data-saisie-confirmee action={formColoc} className="grid gap-2 sm:grid-cols-4">

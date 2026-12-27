@@ -926,7 +926,7 @@ export async function ajouterBailPersonne(
   // Un bail terminé ne se complète plus (audit vie du bail 09/09)
   const { data: bail, error: erreurBail } = await supabase
     .from("baux")
-    .select("etat, locataires_epoux_pacses")
+    .select("etat, locataires_epoux_pacses, locataire_principal")
     .eq("id", bailId)
     .eq("organization_id", orgId)
     .maybeSingle();
@@ -940,7 +940,11 @@ export async function ajouterBailPersonne(
   if (!personId) return { erreur: "Choisissez la personne.", valeurs };
   if (role !== "colocataire" && role !== "garant") return { erreur: "Rôle invalide.", valeurs };
   if (role === "colocataire" && bail.etat !== "brouillon" && bail.locataires_epoux_pacses) {
-    return { erreur: REFUS_AJOUT_EPOUX_PACS, valeurs };
+    const { data: lignes, error } = await supabase.from("bail_personnes").select("person_id")
+      .eq("organization_id", orgId).eq("bail_id", bailId).eq("role", "colocataire");
+    if (error || !lignes) return { erreur: "Impossible de vérifier les locataires. Rechargez la page.", valeurs };
+    const titulaires = new Set([bail.locataire_principal, ...lignes.map((l: { person_id: string }) => l.person_id), personId].filter(Boolean));
+    if (titulaires.size > 2) return { erreur: REFUS_AJOUT_EPOUX_PACS, valeurs };
   }
 
   const garantDe = String(formData.get("garant_de") ?? "").trim();

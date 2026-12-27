@@ -24,12 +24,13 @@ const source = (chemin: string) => readFileSync(chemin, "utf8");
 const D = "src/app/agence/[orgId]/baux/[bailId]/";
 
 /** Une base imitée : `baux` lu par maybeSingle, l'insertion notée. */
-function baseImitee(baux: Record<string, unknown>) {
+function baseImitee(baux: Record<string, unknown>, autres = ["p2"]) {
   const insertions: unknown[] = [];
   const from = (table: string) => {
     const q: Record<string, unknown> = {};
     for (const op of ["select", "eq", "is", "in", "order", "limit"]) q[op] = () => q;
-    q.maybeSingle = async () => ({ data: table === "baux" ? baux : null, error: null });
+    q.maybeSingle = async () => ({ data: table === "baux" ? { ...baux, locataire_principal: "p1" } : null, error: null });
+    if (table === "bail_personnes") q.data = autres.map((person_id) => ({ person_id }));
     q.insert = async (v: unknown) => { insertions.push(v); return { error: null }; };
     return q;
   };
@@ -44,6 +45,9 @@ describe("A-01 — l'action d'ajout d'un colocataire", () => {
     const ins = baseImitee({ etat: "actif", locataires_epoux_pacses: true });
     expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).erreur).toBe(REFUS_AJOUT_EPOUX_PACS);
     expect(ins).toHaveLength(0);
+    const incomplet = baseImitee({ etat: "actif", locataires_epoux_pacses: true }, []);
+    expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).succes).toBe("Colocataire ajouté.");
+    expect(incomplet).toHaveLength(1);
     baseImitee({ etat: "actif", locataires_epoux_pacses: false });
     expect((await ajouterBailPersonne("org", "bail", {}, colocataire())).succes).toBe("Colocataire ajouté.");
     // Un garant ajouté : le message d'avant (son engagement suit la personne qu'il couvre).
@@ -75,6 +79,7 @@ describe("A-01 — la carte « Colocataires & garants » d'un bail signé", () =
   });
   it("case non cochée, ou brouillon : pas d'avertissement", () => {
     expect(rendre(false, [])).toContain("Ajouter le colocataire");
+    expect(rendre(true, [])).toContain("Ajouter le colocataire");
     expect(rendre(false, [])).not.toContain(REFUS_AJOUT_EPOUX_PACS);
     expect(rendre(true, [], "brouillon")).not.toContain(REFUS_AJOUT_EPOUX_PACS);
   });

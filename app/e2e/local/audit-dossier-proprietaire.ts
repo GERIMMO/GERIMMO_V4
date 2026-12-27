@@ -8,15 +8,18 @@ import { releverTexteBrut, texteAffiche } from "./texte-brut";
 // Utiliser le dossier créé par le parcours de l’artisan. Un agenda vide ou
 // la fiche d’un autre lot ne doivent jamais pouvoir valider ces trois vues.
 export async function auditerDossierProprietaire(db: Client, page: Page, org: string, incident: string) {
+  // Choisir la photo du signalement pour tester le libellé de rattachement
+  // sans confondre l’interface avec les numéros imprimés sur une pièce PDF.
   const { rows: [d] } = await db.query(`
     select i.numero, i.lot_id, l.bien_id, d.document_id,
            (m.debut_prevu at time zone 'Europe/Paris')::date::text jour
       from incidents i join lots l on l.id=i.lot_id and l.organization_id=i.organization_id
       join incident_interventions m on m.incident_id=i.id and m.organization_id=i.organization_id
       join document_liens d on d.entite='incident' and d.entite_id=i.id and d.organization_id=i.organization_id
-     where i.organization_id=$1 and i.id=$2 and m.debut_prevu is not null
-     order by d.document_id limit 1`, [org, incident]);
-  expect(d, "Un incident avec rendez-vous et document doit être présent").toBeTruthy();
+      join documents photo on photo.id=d.document_id and photo.organization_id=i.organization_id
+     where photo.mime_type like 'image/%' and i.organization_id=$1 and i.id=$2 and m.debut_prevu is not null
+     order by photo.created_at, photo.id limit 1`, [org, incident]);
+  expect(d, "Un incident avec rendez-vous et photo doit être présent").toBeTruthy();
   const [, annee, rang] = /^INC-(\d{4})-(\d+)$/.exec(d.numero)!;
   const repere = `Dossier n° ${rang} de ${annee}`;
   const base = `/espace/${org}`;
@@ -40,7 +43,8 @@ export async function auditerDossierProprietaire(db: Client, page: Page, org: st
 
     await page.goto(`${base}/parc/${d.bien_id}/lots/${d.lot_id}`, { waitUntil: "networkidle" });
     const lien = page.locator(`#incidents-lot a[href*="sel=${incident}"]`);
-    if (!await lien.isVisible()) await page.locator("#incidents-lot summary").filter({ hasText: "Historique" }).click();
+    const historique = page.locator("#incidents-lot details").filter({ has: page.locator(`a[href*="sel=${incident}"]`) });
+    if (await historique.count() && !await lien.isVisible()) await historique.locator("summary").click();
     await expect(lien).toBeVisible();
     await verifier("Fiche du logement — Incident", "lot");
 

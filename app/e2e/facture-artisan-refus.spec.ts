@@ -72,7 +72,7 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     const gerant = await gestion.newPage();
     await sansSyntheseAlertes(gerant);
     await gerant.goto(`/agence/${lot.organization_id}/incidents/${incident}`);
-    await expect(gerant.getByRole("heading", { name: `Facture ${premiere} — 100,00 € TTC`, exact: true })).toBeVisible();
+    await expect(gerant.getByRole("heading", { name: /^Facture enregistrée le \d\d\/\d\d\/\d{4}.*\d\d:\d\d — 100,00 € TTC$/ })).toBeVisible();
     await expect(gerant.getByRole("button", { name: "Valider cette facture" })).toBeVisible();
     const refus = gerant.locator("[data-refus-facture]");
     // Replié : le geste courant reste « valider ».
@@ -93,7 +93,8 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await expect(gerant.getByRole("link", { name: "Consulter la facture refusée", exact: true })).toBeVisible();
     // Le fil du dossier garde la trace, avec le motif ; l'alerte « facture à contrôler » est fermée.
     await expect(gerant.locator("body")).toContainText("Facture refusée, à corriger par l'artisan");
-    await expect(gerant.locator("body")).toContainText(`n° ${premiere} — « ${MOTIF} »`);
+    await expect(gerant.locator("body")).toContainText(`Facture — « ${MOTIF} »`);
+    await expect(gerant.locator("body")).not.toContainText(premiere);
     expect((await db.query("select statut::text, closed_action from alerts where type='facture_artisan_a_valider' and details->>'facture_id'=$1", [deposee.id])).rows)
       .toEqual([{ statut: "fermee", closed_action: "Facture refusée, à corriger par l’artisan" }]);
     expect(await debordementHorizontal(gerant)).toBeLessThanOrEqual(1);
@@ -140,9 +141,9 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await gerant.reload();
     const sections = gerant.locator("section.incident-facture");
     await expect(sections).toHaveCount(2);
-    await expect(sections.nth(0).getByRole("heading", { name: `Facture ${seconde} — 90,00 € TTC`, exact: true })).toBeVisible();
+    await expect(sections.nth(0).getByRole("heading", { name: /^Facture enregistrée le \d\d\/\d\d\/\d{4}.*\d\d:\d\d — 90,00 € TTC$/ })).toBeVisible();
     await expect(sections.nth(0).getByRole("button", { name: "Valider cette facture" })).toBeVisible();
-    await expect(sections.nth(1).getByRole("heading", { name: `Facture ${premiere} — 100,00 € TTC`, exact: true })).toBeVisible();
+    await expect(sections.nth(1).getByRole("heading", { name: /^Facture enregistrée le \d\d\/\d\d\/\d{4}.*\d\d:\d\d — 100,00 € TTC$/ })).toBeVisible();
     await expect(sections.nth(1).locator("[data-facture-refusee]")).toContainText(`« ${MOTIF} »`);
     await expect(sections.nth(1).getByRole("button")).toHaveCount(0);
     expect(await debordementHorizontal(gerant)).toBeLessThanOrEqual(1);

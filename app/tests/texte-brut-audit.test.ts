@@ -46,6 +46,7 @@ describe("Texte brut réellement présenté à l'écran", () => {
     expect(dossierLisible("INC-2026-0042")).toBe("Dossier n° 0042 de 2026");
     expect(titreAlerteLisible("Incident à qualifier — INC-2026-0042")).toBe("Incident à qualifier — Dossier n° 0042 de 2026");
     expect(titreAlerteLisible("Réponse attendue")).toBe("Réponse attendue");
+    expect(dossierLisible("INC-0042")).toBe("Dossier n° 0042");
     expect(dossierLisible("L60-df783daa")).toBe("Dossier d’intervention");
   });
 
@@ -55,6 +56,7 @@ describe("Texte brut réellement présenté à l'écran", () => {
     expect(titre).toContain("01:30");
     expect(releverTexteBrut(titre)).toEqual([]);
     expect(factureLisible("FA-2026-001")).toBe("Facture n° 001 de 2026");
+    expect(factureLisible("0a0c43e0-49f4-4a2d-b092-d867e2ce34cd")).toBe("Facture");
     expect(factureLisible("2026/47")).toBe("Facture n° 2026/47");
   });
 });
@@ -68,6 +70,7 @@ describe("Le report V09 concerne la supervision seule", () => {
     const resultat = resultatTexte("superadmin", vues);
     expect(resultat.bloquants).toHaveLength(0);
     expect(resultat.cas).toHaveLength(1);
+    expect(resultatTexte("superadmin", vues, true).bloquants).toEqual(resultat.cas);
     const rapport = rapportTexte("superadmin", 390, vues);
     expect(rapport).toContain("V09 · Après publication");
     expect(rapport).toContain('href="./agenda.png"');

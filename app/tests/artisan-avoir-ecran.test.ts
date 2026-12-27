@@ -232,10 +232,10 @@ describe("registre et suivi de la facture : la facture annulée et son avoir fig
   it("le registre de facturation liste la facture annulée, son avoir, et la facture qui la remplace", async () => {
     sim.activite = activite({ factures: [FACTURE_ANNULEE, FACTURE_REMPLACANTE], avoirs: [AVOIR] });
     const page = await html(ReglementsDansFacturation());
-    expect(page).toContain("ART-1 · Mme Test");
+    expect(page).toContain("Facture n° ART-1 — Mme Test");
     expect(page).toContain("Annulée par l’avoir AV-0001");
-    expect(page).toMatch(/Avoir AV-0001 du 14\/10\/2026 · annule la facture ART-1 · 120,00\s€/);
-    expect(page).toContain("ART-2 · Mme Test");
+    expect(page).toMatch(/Avoir AV-0001 du 14\/10\/2026 · Annule la facture n° ART-1 · 120,00\s€/);
+    expect(page).toContain("Facture n° ART-2 — Mme Test");
     expect(page).toMatch(/Facturé 125,00\s€ · Déclaré reçu 0,00\s€ · Solde 125,00\s€/);
   });
 
@@ -299,7 +299,7 @@ describe("l'avoir n'est pas une pièce à remettre au client : aucun texte ne le
     const suivi = await facture("f1");
     for (const page of [enVigueur, await chantier(), suivi, await html(ReglementsDansFacturation())]) expect(page).not.toMatch(PIECE_SUPPOSEE);
     expect(suivi).toContain(MESSAGE_AVOIR_SANS_PIECE);
-    expect(suivi).toMatch(/Enregistré le 14\/10\/2026 · 120,00\s€ TTC · annule la facture ART-1/);
+    expect(suivi).toMatch(/Enregistré le 14\/10\/2026 · 120,00\s€ TTC · Annule la facture n° ART-1/);
   });
 });
 

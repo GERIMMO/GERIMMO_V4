@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 
@@ -22,7 +22,8 @@ test("discussion d'intervention : un nouveau message est signalé aux trois part
   const db = new Client({ connectionString: cible });
   await db.connect();
   const incident = randomUUID(), mission = randomUUID(), marque = randomUUID().slice(0, 8);
-  const numero = `INC-${marque}`;
+  const rangEssai = randomInt(100000, 999999);
+  const numero = `INC-2026-${rangEssai}`, repere = `Dossier n° ${rangEssai} de 2026`;
   const MESSAGE_ARTISAN = `Je suis devant l'immeuble : quel est le code de la porte ? (${marque})`;
   const MESSAGE_GERANT = `Le code est affiché dans le hall, le locataire descend vous ouvrir. (${marque})`;
   // Même largeur que le téléphone du parcours : sur grand écran, la liste des incidents ouvre d'office le premier
@@ -79,9 +80,9 @@ test("discussion d'intervention : un nouveau message est signalé aux trois part
     const gerant = await gestion.newPage();
     await sansSyntheseAlertes(gerant);
     await gerant.goto(`/agence/${l.org}/alertes`);
-    await expect(gerant.getByText(`Nouveau message sur l'intervention — ${numero}`).first()).toBeVisible();
+    await expect(gerant.getByText(`Nouveau message sur l'intervention — ${repere}`).first()).toBeVisible();
     await gerant.goto(`/agence/${l.org}/incidents`);
-    const rang = gerant.getByRole("link").filter({ hasText: numero });
+    const rang = gerant.getByRole("link").filter({ hasText: repere });
     await expect(rang.locator("[data-nouveaux-messages]")).toHaveText("Nouveau message");
     expect(await debordementHorizontal(gerant)).toBeLessThanOrEqual(1);
     await gerant.screenshot({ path: info.outputPath("gestionnaire-liste-nouveau-message.png"), fullPage: true });
@@ -94,8 +95,8 @@ test("discussion d'intervention : un nouveau message est signalé aux trois part
     await expect.poll(async () => (await alertes())[0].statut, { timeout: 15_000 }).toBe("fermee");
     expect((await alertes())[0].closed_action).toBe("Discussion lue");
     await gerant.goto(`/agence/${l.org}/incidents`);
-    await expect(gerant.getByRole("link").filter({ hasText: numero })).toBeVisible();
-    await expect(gerant.getByRole("link").filter({ hasText: numero }).locator("[data-nouveaux-messages]")).toHaveCount(0);
+    await expect(gerant.getByRole("link").filter({ hasText: repere })).toBeVisible();
+    await expect(gerant.getByRole("link").filter({ hasText: repere }).locator("[data-nouveaux-messages]")).toHaveCount(0);
 
     // ── Sa lecture n'est que la sienne : le locataire a toujours le message à lire, en tête de « Mes demandes ».
     expect(await aJour("locataire.alpha@example.com")).toBe(false);
@@ -123,7 +124,8 @@ test("discussion d'intervention : un nouveau message est signalé aux trois part
     const aLire = page.locator("#messages-a-lire");
     await expect(aLire).toBeVisible();
     await expect(aLire.getByRole("heading")).toHaveText("Messages à lire (1)");
-    await expect(aLire).toContainText(numero);
+    await expect(aLire).toContainText(repere);
+    await expect(aLire).not.toContainText(numero);
     await expect(aLire.locator("[data-nouveaux-messages]")).toHaveText("Nouveau message");
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath("artisan-message-a-lire.png"), fullPage: true });

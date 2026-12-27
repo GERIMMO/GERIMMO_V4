@@ -116,7 +116,8 @@ function compte(html: string, vue: string): string | undefined {
 function rangs(html: string): [string, string][] {
   return [...html.matchAll(/<a [^>]*class="rang[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => {
     const t = texte(m[1]);
-    return [t.match(/INC-\d+/)![0], t];
+    expect(t).not.toContain("INC-");
+    return ["INC-" + t.match(/Dossier n° (\d+)/)![1], t];
   });
 }
 
@@ -270,7 +271,7 @@ describe("lot A de l’audit visuel (15/12/2026) : l’intitulé du dossier, dan
       searchParams: Promise.resolve({ vue: "tous", sel: "i2" }),
     } as never)) as never);
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1];
-    expect(texte(h1)).toContain("INC-0002 · Robinet de la douche qui fuit");
+    expect(texte(h1)).toContain("Dossier n° 0002 · Robinet de la douche qui fuit");
     // Sur bureau, la liste reste à gauche : le titre « Incidents » demeure.
     expect(texte(h1)).toContain("Incidents");
     expect(html.indexOf("← Tous les incidents")).toBeGreaterThan(-1);

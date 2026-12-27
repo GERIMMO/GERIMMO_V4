@@ -13,4 +13,4 @@ La vérification distante des quatre comptes et le second passage sur ordinateur
 
 ## Après publication
 
-- [ ] **V09 · 00 — Texte brut réservé au super admin.** Corriger les libellés, identifiants, montants et dates relevés dans les rapports `texte-brut-superadmin-*.html` de l’archive navigateur, dont la recherche, les actions du compte et les détails de notifications. Vérifier les trois largeurs. Les occurrences des autres espaces restent bloquantes.
+- [ ] **V09 · 00 — Texte brut réservé au super admin.** Corriger les libellés, identifiants, montants et dates relevés dans les rapports `texte-brut-superadmin-*.html` de l’archive navigateur, dont la recherche, les actions du compte et les détails de notifications. Rejouer les trois largeurs avec `E2E_AUDIT_V09=1` pour faire échouer le contrôle sur ces cas, puis retirer le report. Les occurrences des autres espaces restent bloquantes.

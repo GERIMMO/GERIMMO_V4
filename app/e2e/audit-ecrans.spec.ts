@@ -184,8 +184,10 @@ for (const persona of PERSONAS) {
     ).map((r) => ({ path: r.path, cheminFinal: r.cheminFinal, sessionPerdue: r.sessionPerdue, autreEspace: r.autreEspace, statut: r.statut, h1: r.h1, boutonsSansNom: r.boutonsSansNom, soft404: r.soft404, overflowPx: r.overflowPx, photos: r.photos, erreur: r.erreur, erreursPage: r.erreursPage, erreursConsole: r.erreursConsole }));
     if (controleTexte) {
       const fichier = `texte-brut-${persona}-${largeur}.json`;
-      const { cas, bloquants, etat } = resultatTexte(persona, textes);
-      fs.writeFileSync(path.join(SORTIE, fichier.replace(".json", ".html")), rapportTexte(persona, largeur, textes));
+      // Permet de rejouer aussi les constats différés de la supervision en mode bloquant.
+      const inclureV09 = process.env.E2E_AUDIT_V09 === "1";
+      const { cas, bloquants, etat } = resultatTexte(persona, textes, inclureV09);
+      fs.writeFileSync(path.join(SORTIE, fichier.replace(".json", ".html")), rapportTexte(persona, largeur, textes, inclureV09));
       fs.writeFileSync(path.join(SORTIE, fichier), JSON.stringify({ persona, largeur, etat, vues: textes }, null, 2));
       console.log(`Texte brut · ${persona} · ${largeur} px · ${textes.length} vues · ${cas.length} cas · ${fichier}`);
       if (cas.length && !bloquants.length) test.info().annotations.push({ type: "V09", description: etat + " · " + fichier });

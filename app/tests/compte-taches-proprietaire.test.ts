@@ -59,12 +59,16 @@ function lecture(actions: ActionDuJour[], lignesLoyers: RappelLoyer[]) {
     plan: { surLesBaux: [], enRetard: [], aVenir: [], total: 0, retards: 0, critiques: 0 },
     verifications: preparerVerificationsProprietaire({ actions, lignesLoyers, aujourdHui: "2026-10-27", loyersIndisponibles: false }) };
 }
-function client() {
+function client(historique: unknown[] = []) {
   const requete = () => {
+    let fermees = false;
     const q: unknown = new Proxy({}, {
       get(_cible, methode) {
-        if (methode === "then") return (resolve: (valeur: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(resolve);
-        return () => q;
+        if (methode === "then") return (resolve: (valeur: unknown) => unknown) => Promise.resolve({ data: fermees ? historique : [], error: null }).then(resolve);
+        return (champ: string, valeur: string) => {
+          if (methode === "eq" && champ === "statut" && valeur === "fermee") fermees = true;
+          return q;
+        };
       },
     });
     return q;
@@ -75,8 +79,8 @@ async function accueil() {
   return renderToStaticMarkup(await AccueilProprietaire({ supabase: client() as never, orgId: org, userId: "compte",
     organisation: { name: "SCI", status: "active", essai_fin: null } }));
 }
-async function aFaire() {
-  m.acces.mockResolvedValue({ supabase: client(), user: { id: "compte" }, role: "proprietaire_direct",
+async function aFaire(historique: unknown[] = []) {
+  m.acces.mockResolvedValue({ supabase: client(historique), user: { id: "compte" }, role: "proprietaire_direct",
     organisation: { type: "proprietaire_direct" }, estProprietaire: true, traverseeLectureSeule: false });
   return renderToStaticMarkup(await PageAlertes({ params: Promise.resolve({ orgId: org }), searchParams: Promise.resolve({}) } as never));
 }
@@ -89,6 +93,14 @@ beforeEach(() => {
     reglages: { appels_envoi_auto: false, quittances_envoi_auto: false, relances_envoi_auto: false },
   });
   m.consommations.mockResolvedValue({ taches: [taxe], indisponible: false });
+});
+
+it("la page des alertes conserve le numéro lisible dans son historique", async () => {
+  m.verifications.mockResolvedValue(lecture([], []));
+  const html = await aFaire([{ id: "clos", criticite: "normale", titre: "Suivi — INC-2026-0018",
+    closed_at: "2026-10-12T10:00:00Z", closed_action: "Traitée" }]);
+  expect(html).toContain("Suivi — Dossier n° 0018 de 2026");
+  expect(html).not.toContain("INC-2026-0018");
 });
 
 describe("le poids des lignes de l’accueil", () => {

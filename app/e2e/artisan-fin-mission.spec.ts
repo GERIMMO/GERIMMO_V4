@@ -1,3 +1,4 @@
+import { auditerDossierProprietaire } from "./local/audit-dossier-proprietaire";
 import { repereFictif } from "./local/repere-fictif";
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { Client } from 'pg';
@@ -184,12 +185,18 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   }
   expect((await db.query('select travaux_realises from intervention_comptes_rendus where intervention_id=$1',[mission])).rows[0].travaux_realises).toBe(bilan);
   const {rows:[p]}=await db.query("select document_id from intervention_photos where intervention_id=$1 and moment='apres'",[mission]);expect(p.document_id).toBeTruthy();
+  if (mode === "creation") {
+    const lecture = await gestion.newPage();
+    await sansSyntheseAlertes(lecture);
+    await auditerDossierProprietaire(db, lecture, lot.organization_id, incident);
+    await lecture.close();
+  }
   const gerant=await gestion.newPage();await sansSyntheseAlertes(gerant);
   await gerant.goto(`/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents/${incident}`);
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
   await expect(gerant.getByText("Prochaine action :", { exact: true })).toHaveCount(0);
   await expect(gerant.getByRole("region", { name: "Ce qu’il vous reste à faire" })).toHaveCount(mode === "depot" ? 0 : 1);
-  await expect(gerant.getByRole('heading',{name:`Facture n° ${rangFacture} de ${annee} — ${montantAffiche} € TTC`,exact:true})).toBeVisible();
+  await expect(gerant.getByRole('heading',{name:`Facture n° ${rangFacture} de ${annee} (série FA) — ${montantAffiche} € TTC`,exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
   await expect(gerant.getByText(`« ${bilan} »`,{exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();

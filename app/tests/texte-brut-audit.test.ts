@@ -47,7 +47,8 @@ describe("Texte brut réellement présenté à l'écran", () => {
     expect(titreAlerteLisible("Incident à qualifier — INC-2026-0042")).toBe("Incident à qualifier — Dossier n° 0042 de 2026");
     expect(titreAlerteLisible("Réponse attendue")).toBe("Réponse attendue");
     expect(dossierLisible("INC-0042")).toBe("Dossier n° 0042");
-    expect(dossierLisible("L60-df783daa")).toBe("Dossier d’intervention");
+    expect(dossierLisible("L60-df783daa")).toBe("Dossier d’intervention (fin …3daa)");
+    expect(dossierLisible("L60-df783daa")).not.toBe(dossierLisible("L60-606e1234"));
   });
 
   it("distingue la facture enregistrée d'une référence d'essai", () => {
@@ -55,8 +56,12 @@ describe("Texte brut réellement présenté à l'écran", () => {
     expect(titre).toContain("27/12/2026");
     expect(titre).toContain("01:30");
     expect(releverTexteBrut(titre)).toEqual([]);
-    expect(factureLisible("FA-2026-001")).toBe("Facture n° 001 de 2026");
-    expect(factureLisible("0a0c43e0-49f4-4a2d-b092-d867e2ce34cd")).toBe("Facture");
+    expect(factureLisible("FA-2026-001")).toBe("Facture n° 001 de 2026 (série FA)");
+    expect(factureLisible("FAC-2026-001")).toBe("Facture n° 001 de 2026 (série FAC)");
+    expect(factureLisible("FA-2026-001A")).toBe("Facture n° 001A de 2026 (série FA)");
+    expect(factureLisible("FA-2026-abcd9999", "2026-12-27T00:30:00Z")).not.toBe(titre);
+    expect(factureLisible("FA-cdef1234-A")).not.toBe(factureLisible("FA-cdef1234-B"));
+    expect(factureLisible("0a0c43e0-49f4-4a2d-b092-d867e2ce34cd")).toBe("Facture (fin …34cd)");
     expect(factureLisible("2026/47")).toBe("Facture n° 2026/47");
   });
 });

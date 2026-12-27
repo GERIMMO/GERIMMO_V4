@@ -1,3 +1,4 @@
+import { repereFictif } from "./local/repere-fictif";
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { Client } from 'pg';
 import { randomInt, randomUUID } from 'node:crypto';
@@ -249,7 +250,7 @@ test('devis privé : compléter son identité puis reprendre sans ressaisir ni a
  const db=new Client({connectionString:cible});await db.connect();
  try {
   await sansSyntheseAlertes(page);
-  const nom=`ESSAI identité ${randomUUID().slice(0,8)}`;
+  const nom=`Atelier fictif ${repereFictif()}`;
   await page.goto('/artisan/clients');
   await page.getByLabel('Nom ou raison sociale',{exact:true}).fill(nom);
   await page.getByLabel('Adresse',{exact:true}).fill('1 rue des Essais, 75012 Paris');

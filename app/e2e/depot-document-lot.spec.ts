@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
+import { repereFictif } from "./local/repere-fictif";
 import { Client } from 'pg';
 import { sansSyntheseAlertes, debordementHorizontal, lienLotProprietaire } from './aides';
 import { pdfFictif } from './pdf-fictif';
@@ -35,7 +35,7 @@ for (const largeur of [390, 1440]) {
     const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Déposer le document', exact: true }) });
     const rattacher = form.getByRole('checkbox', { name: /^Rattacher au lot « .+ »/ });
     await expect(rattacher).toBeChecked();
-    const titre = `ESSAI dépôt depuis le lot ${largeur} ${randomUUID().slice(0, 8)}`;
+    const titre = `Essai de dépôt depuis le lot ${largeur} · ${repereFictif()}`;
     await form.locator('input[type=file]').setInputFiles({ name: 'essai-depot-lot.pdf', mimeType: 'application/pdf', buffer: pdfFictif() });
     await form.getByLabel('Type de document', { exact: true }).selectOption({ label: 'Autre' });
     await form.locator('summary').filter({ hasText: 'Renommer ou lier à une personne' }).click();

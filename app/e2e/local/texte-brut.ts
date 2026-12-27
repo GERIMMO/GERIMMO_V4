@@ -4,7 +4,7 @@ export type DefautTexte = { motif: string; extrait: string; ligne: number };
 const formes: [string, RegExp][] = [
   ["mot avec soulignement", /[\p{L}\d]*_[\p{L}\d_]+|[\p{L}\d]+_/gu],
   ["unité en centimes", /(?<![\p{L}\d])(?:cents|centimes?)(?![\p{L}\d])/giu],
-  ["identifiant", /\b(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-f0-9]{32}|(?:FA|INC|DEV|FAC|INT|L60|RDV|BAIL|LOT|ORG|TKT|USR|DOC)-[\p{L}\d-]+|(?:dossier|demande|test|mission|intervention|incident|réf\.?)\s*(?:·|:|#)?\s*[a-f0-9]{8})\b/giu],
+  ["identifiant", /\b(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-f0-9]{32}|(?<!-)(?=[a-f0-9]{0,7}[a-f])(?=[a-f0-9]{0,7}\d)[a-f0-9]{8}(?!-)|(?:FA|INC|DEV|FAC|INT|L60|RDV|BAIL|LOT|ORG|ID|TKT|USR|DOC)-[\p{L}\d-]+|(?:dossier|demande|test|mission|intervention|incident|réf\.?)\s*(?:·|:|#)?\s*[a-f0-9]{8})\b/giu],
   ["date technique", /\b\d{4}-\d\d-\d\dT\d\d:\d\d/gi],
   ["valeur technique", /\b(?:null|undefined|NaN)\b|\[object Object\]/gi],
   ["minuscule après ·", /·\s*\p{Ll}/gu],
@@ -17,7 +17,7 @@ function montantSansEuro(avant: string, nombre: string, suite: string) {
   if (/^\s*(?:%|m²|m2\b|kWh|kg|km|jours?\b|mois\b|ans?\b|h\b|heures?\b|points?\b|documents?\b)/i.test(suite)) return false;
   return /[,.]\d{2}$/.test(nombre)
     || /^\s*(?:euros?|EUR|TTC|HT)\b/i.test(suite)
-    || /(?:montant|prix|loyer|dépôt de garantie|solde|total|reste à (?:payer|régler|recevoir)|à régler|tarif|facturé|déclaré reçu|reçu déclaré|charges|coût|honoraires|somme|frais)(?:\s+(?:TTC|HT|mensuel|de|du|dû|à payer|total|unitaire))*\s*[:=]?\s*$/iu.test(avant);
+    || /(?:montant|prix|loyer|dépôt de garantie|solde|total|reste à (?:payer|régler|recevoir)|à régler|à payer|à rembourser|tarif|facturé|déclaré reçu|reçu déclaré|charges|coût|honoraires|somme|frais)(?:\s+(?:TTC|HT|mensuel|de|du|dû|à payer|total|unitaire|reçu|payé|déclaré|facturé|prévu|restant|net|brut))*\s*[:=]?\s*$/iu.test(avant);
 }
 
 export function releverTexteBrut(texte: string): DefautTexte[] {

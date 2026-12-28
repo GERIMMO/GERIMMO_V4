@@ -34,9 +34,9 @@ export type LigneJournal = {
 
 export type Rapprochement = Versement & { ecritureId: string; dateImputation: string };
 
-const uuid = (id: string) => typeof id === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
+export const uuid = (id: string) => typeof id === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
 
-function dateValide(jour: string) {
+export function dateValide(jour: string) {
   if (typeof jour !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(jour) || jour.startsWith("0000")) return false;
   const date = new Date(jour + "T00:00:00Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === jour;

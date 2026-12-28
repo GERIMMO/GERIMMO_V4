@@ -31,7 +31,7 @@ function totaliser(mouvements: readonly MouvementLoyer[]) {
 }
 
 // Une même ligne peut revenir à la reprise. Deux versions différentes ne sont jamais interchangeables.
-function parIdentifiant<T extends { ecritureId: string }>(lignes: readonly T[]) {
+export function parIdentifiant<T extends { ecritureId: string }>(lignes: readonly T[]) {
   const uniques = new Map<string, T>();
   for (const ligne of lignes) {
     const avant = uniques.get(ligne.ecritureId);

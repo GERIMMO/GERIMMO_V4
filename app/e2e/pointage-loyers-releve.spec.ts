@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
+import { verifierLiensLoyers, retirerLiensLoyers } from "./local/liens-loyers";
 import { connecterVers, debordementHorizontal, sansSyntheseAlertes } from "./aides";
 
 // PROPRIÉTAIRE : POINTER SES LOYERS AVEC UN RELEVÉ DE BANQUE (audit palier 1 du 22/11/2026, P2-05).
@@ -215,6 +216,7 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
     await deja.locator("summary").click();
     await expect(deja.locator("li").first()).toContainText("Déjà enregistré à partir de ce relevé.");
     expect(await reglements()).toHaveLength(3);
+    await verifierLiensLoyers(db, ORG, 225000);
     await page.screenshot({ path: info.outputPath("pointage-releve-redonne.png"), fullPage: true });
 
     // Le bail de Camille montre les deux règlements avec leur provenance.
@@ -224,6 +226,7 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
     await db.query("rollback").catch(() => undefined);
     try {
       await db.query("begin");
+      await retirerLiensLoyers(db, ORG);
       for (const bail of [bailA, bailB]) {
         await db.query("delete from relances where organization_id=$1 and bail_id=$2", [ORG, bail]);
         await db.query("delete from commandes_encaissement_reste where bail_id=$1", [bail]);

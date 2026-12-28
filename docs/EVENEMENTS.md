@@ -140,3 +140,11 @@ La réservation d’une visite ne choisit pas le futur locataire. Les créneaux 
 3. Quand le bailleur habilité annule une visite future, 09 libère la place et émet `visite.annulee` vers 03 avec `visite_id` pour clé. Une annulation reçue avant la confirmation du même identifiant reste prioritaire. 03 devra en tenir compte à la livraison. Le rejeu d’une ancienne demande ne réserve jamais de nouveau. Une nouvelle tentative nécessite une autre clé. Aucun message d’intervention n’est produit.
 
 Les réponses vers 03 restent dans la file en attendant son raccordement. Aucun envoi réel.
+
+### Livre du propriétaire · 05-05 · 28 décembre 2026
+
+Les quatre messages v1 de 05 gardent leurs champs et leurs destinataires. Le [serveur de livraison](../app/src/socle/livraison-livre.ts) contrôle l'organisation et les preuves déjà enregistrées par 00. Il rattache `bail.signe` au lot, `facture.validee` à l'intervention et `depot.restitue` au bail. Ces trois références ne déclenchent aucune écriture de paiement.
+
+Sur un versement identifié du propriétaire direct, le déclencheur fige la source au moment de `loyer.recu`. Le formulaire historique a déjà produit ses pièces en base. Il rapproche la recette dans la transaction du versement. Pour la commande avec imputations, le serveur livre séparément après validation. Les deux chemins retrouvent la ligne d'origine sans la recréer. Le lien et `ecriture.creee` sont enregistrés ensemble. La clé de sortie est la référence de cette ligne. Seule `ecriture_id` part vers 06.
+
+Un échec de rapprochement annule le lien et l'émission. La trace d'échec ne contient pas le message d'erreur. Après correction, l'opérateur utilise `socle.reprendre` pour 05 avec le ticket, puis la passe privée `traiterLivre` reprend les livraisons en attente de l'organisation, au plus 64 à la fois. Une réussite ne repart pas. Une ancienne saisie sans événement reste dans le journal historique.

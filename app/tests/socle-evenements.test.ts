@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierRecetteLivre, verifierAncienFormulaire, verifierSchemaLivre, verifierPiecesLivre } from "./socle/livre-fiscal";
 import { verifierVisites, verifierRepriseVisite, verifierSchemaVisites, verifierPerimetreVisite } from "./socle/visites";
 import { verifierInvitations, verifierRetrait } from "./socle/avis-missions";
 import { verifierExclusion, verifierMissionProtegee, verifierCourseExclusion, verifierLimiteExclusion } from "./socle/exclusions-artisans";
@@ -321,3 +322,12 @@ test.skipIf(!url)("visites SQL, reprise après panne avant confirmation", () =>
   banc.avecBase(verifierRepriseVisite));
 test.skipIf(!url)("visites SQL, isolation des deux tables, protection du retour et double application", () =>
   banc.avecBase(verifierSchemaVisites));
+
+test.skipIf(!url)("livre SQL, concurrence, panne après le lien, ticket et isolation", () =>
+  banc.avecBase(verifierRecetteLivre));
+test.skipIf(!url)("livre SQL, formulaire historique, un seul règlement et une seule recette", () =>
+  banc.avecBase(verifierAncienFormulaire));
+test.skipIf(!url)("livre SQL, signature, facture, restitution et refus entre organisations", () =>
+  banc.avecBase(verifierPiecesLivre));
+test.skipIf(!url)("livre SQL, annulation avant livraison, RLS, retour et double application", () =>
+  banc.avecBase(verifierSchemaLivre));

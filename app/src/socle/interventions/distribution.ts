@@ -8,6 +8,7 @@ import { livrerConsultation } from "../consultations-artisans";
 import { livrerReservation } from "../missions";
 import { livrerPlanning, type FaitPlanning } from "../planning-missions";
 import { livrerFacture } from "../decompte-charges";
+import { livrerLivre } from "../livraison-livre";
 
 type Traitement = (pool: Pool, organisation: string) => Promise<string>;
 const destinataires = new Map<string,Traitement>();
@@ -24,6 +25,7 @@ const planning: FaitPlanning[] = ["incident.signale","incident.rattache","artisa
   "intervention.acceptee","intervention.refusee","intervention.demarree"];
 for (const fait of planning) destinataires.set("09/"+fait,(p,o) => livrerPlanning(p,o,fait));
 destinataires.set("01/facture.validee",livrerFacture);
+destinataires.set("05/facture.validee", (p,o) => livrerLivre(p,o,"facture.validee"));
 
 // Appelé après une commande autorisée. Uniquement les abonnés de ce parcours.
 // Chaque destinataire reprend son verrou dans sa transaction. Une panne ne

@@ -2,6 +2,7 @@ import "server-only";
 import type { Pool } from "pg";
 import { archiverPiece } from "./archives-loyer";
 import { livrerLoyer } from "./livraison-loyer";
+import { traiterLivre } from "./livraison-livre";
 import { remettrePiece, type FournisseurFictif } from "./remise-loyer";
 
 // Une passe du serveur de recette, à relancer après chaque fait ou reprise.
@@ -21,5 +22,6 @@ export async function traiterLoyers(pool: Pool, organisationId: string, fourniss
       await remettrePiece(pool, organisationId, id, fournisseur);
     }
   }
+  await traiterLivre(pool, organisationId);
   return livraison;
 }

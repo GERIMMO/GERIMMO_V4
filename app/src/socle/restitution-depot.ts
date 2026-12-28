@@ -9,6 +9,7 @@ import { compteConnecte, verifierBail } from "./droits-bail";
 import { traiterUneLivraison } from "./evenements";
 import { relireSortie } from "./sortie-logement";
 import { dansTransaction } from "./transaction";
+import { traiterLivre } from "./livraison-livre";
 
 export type SourceRestitution = {
   dossier(db: PoolClient, cible: DepotPrive): Promise<ArchiveDepot>;
@@ -77,7 +78,7 @@ async function notifierSiSolde(db: PoolClient, lecture: Lecture, archive: Archiv
 
 export async function etablirRestitution(pool: Pool, c: Cible, source: SourceRestitution) {
   const compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
+  const id = await dansTransaction(pool, async db => {
     const lecture = await charger(db, c, compte, true);
     const { d, cible, contexte, sortie, jour } = lecture;
     const archive = await source.dossier(db, cible);
@@ -101,13 +102,15 @@ export async function etablirRestitution(pool: Pool, c: Cible, source: SourceRes
     await notifierSiSolde(db, lecture, archive);
     return d.id;
   });
+  await traiterLivre(pool, c.organisationId);
+  return id;
 }
 
 // Preuve du versement effectué hors application. Ni ordre de virement
 // ni effet de bord extérieur dans la transaction.
 export async function constaterReglement(pool: Pool, c: Cible, source: SourceRestitution, preuveId: string) {
   const compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
+  const fait = await dansTransaction(pool, async db => {
     const lecture = await charger(db, c, compte, true);
     const { d, cible, beneficiaires, paiements } = lecture;
     if (!d.decompte) throw new Error("Décompte indisponible.");
@@ -122,6 +125,8 @@ export async function constaterReglement(pool: Pool, c: Cible, source: SourceRes
     paiements.push(p);
     return notifierSiSolde(db, lecture, d.decompte);
   });
+  if (fait) await traiterLivre(pool, c.organisationId);
+  return fait;
 }
 
 export async function lireRestitution(pool: Pool, c: Cible) {

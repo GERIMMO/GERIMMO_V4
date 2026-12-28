@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { ControleLoyers } from "@/socle/controle-loyers";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -82,6 +84,8 @@ export default async function PageComptabilite(props: {
   const recherche = await props.searchParams ?? {};
   const vues = [
     { id: "journal", libelle: "Journal" },
+    ...(estProprietaire && role === "proprietaire_direct" && !traverseeLectureSeule
+      ? [{ id: "controle", libelle: "Contrôle des loyers" }] : []),
     { id: "saisie", libelle: "Ajouter une écriture" },
     ...(role !== "agent" ? [{ id: "cloture", libelle: "Clôture" }] : []),
     ...(!estProprietaire ? [{ id: "rapports", libelle: "Rapports" }] : []),
@@ -432,6 +436,12 @@ export default async function PageComptabilite(props: {
           </Link>
         ))}
       </nav>
+
+      {vue === "controle" && (
+        <Suspense fallback={<p role="status">Vérification des loyers en cours…</p>}>
+          <ControleLoyers orgId={orgId} base={base} lots={lotsEcriture} />
+        </Suspense>
+      )}
 
       {vue === "journal" && <>
       {/* Solde en tuiles KPI (maquette) — même motif que le tableau de bord.

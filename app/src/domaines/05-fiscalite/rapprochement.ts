@@ -1,6 +1,6 @@
 import "server-only";
 
-type Fait = {
+export type Fait = {
   id: string;
   organization_id: string;
   type: string;

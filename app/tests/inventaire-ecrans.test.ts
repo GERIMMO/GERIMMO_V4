@@ -9,6 +9,11 @@ const inventaire: { path: string; persona: string }[] = JSON.parse(readFileSync(
 const normaliser = (route: string) => route.split("?")[0].replace(/^\/espace\//, "/agence/").replace(/\[[^\]]+\]|\b[A-Z][A-Z_]+\b/g, "[]");
 
 describe("Couverture des écrans", () => {
+  it("l’essai de phase 1 est audité sans compte applicatif et sans autre profil", () => {
+    const essai = inventaire.filter(r => r.path === "/outils/recette-phase-1");
+    expect(essai.map(r => r.persona)).toEqual(["public"]);
+  });
+
   it("chaque modèle de page figure dans l'audit navigateur", () => {
     const couverts = new Set(inventaire.map(r => normaliser(r.path)));
     const pages = readdirSync(racine, { recursive: true, encoding: "utf8" })

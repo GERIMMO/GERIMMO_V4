@@ -136,14 +136,14 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         (responsable ? (
           <div className="border-l-[3px] border-l-warning bg-warning-soft p-3">
             <p className="text-sm text-warning-soft-foreground">
-              Avant de générer vos documents : renseignez {manquants.join("\u00a0· ")}.
+              Avant de générer vos documents : renseignez {manquants.join(", ")}.
             </p>
           </div>
         ) : (
           // 25/09 : une alerte est une obligation non tenue — pas pour qui ne
           // peut pas la tenir. L'agent lit ce qui manque, en mention neutre.
           <p className="mesure-lecture text-sm text-muted-foreground">
-            Fiche incomplète : {manquants.join("\u00a0· ")} — à renseigner par un
+            Fiche incomplète : {manquants.join(", ")} — à renseigner par un
             responsable de l’organisation.
           </p>
         ))}

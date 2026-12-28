@@ -116,7 +116,7 @@ describe("« Aujourd'hui » : la carte « Dates proposées » écrit les dates e
   const accueil = async () => renderToStaticMarkup(await PageArtisanAccueil());
 
   it("trois dates comptées, deux encore à venir : « 2 dates », et les deux dates à garder libres", async () => {
-    b.agenda = { lignes: [mission({ intervention_id: "a", incident_numero: "INC-A", creneaux_en_attente: 3 })], erreur: false };
+    b.agenda = { lignes: [mission({ intervention_id: "a", incident_numero: "INC-2026-0001", creneaux_en_attente: 3 })], erreur: false };
     b.creneaux.set("a", { erreur: false, lignes: [
       creneau("2099-01-06T08:00:00Z", "2099-01-06T10:00:00Z"),
       creneau("2099-01-05T13:00:00Z", "2099-01-05T15:00:00Z"),
@@ -137,19 +137,19 @@ describe("« Aujourd'hui » : la carte « Dates proposées » écrit les dates e
 
   it("toutes les dates proposées sont passées : la mission revient « à fixer », avec la consigne de la fiche", async () => {
     b.agenda = { lignes: [
-      mission({ intervention_id: "a", incident_numero: "INC-A", creneaux_en_attente: 1 }),
-      mission({ intervention_id: "b", incident_numero: "INC-B", creneaux_en_attente: 2 }),
+      mission({ intervention_id: "a", incident_numero: "INC-2026-0001", creneaux_en_attente: 1 }),
+      mission({ intervention_id: "b", incident_numero: "INC-2026-0002", creneaux_en_attente: 2 }),
     ], erreur: false };
     b.creneaux.set("a", { erreur: false, lignes: [creneau("2099-01-05T08:00:00Z", "2099-01-05T10:00:00Z")] });
     b.creneaux.set("b", { erreur: false, lignes: [] });
     const lu = texte(await accueil());
     const aFixer = lu.slice(lu.indexOf("Rendez-vous à fixer (1)"), lu.indexOf("Dates proposées, réponse attendue (1)"));
-    expect(aFixer).toContain("INC-B");
+    expect(aFixer).toContain("Dossier n° 0002 de 2026");
     expect(aFixer).toContain(CONSIGNE_PLUS_DE_DATE);
     expect(aFixer).not.toContain("En attente du locataire");
     const enAttente = lu.slice(lu.indexOf("Dates proposées, réponse attendue (1)"));
-    expect(enAttente).toContain("INC-A");
-    expect(enAttente).not.toContain("INC-B");
+    expect(enAttente).toContain("Dossier n° 0001 de 2026");
+    expect(enAttente).not.toContain("Dossier n° 0002 de 2026");
     expect(lu).not.toContain("2 dates au choix du locataire");
   });
 

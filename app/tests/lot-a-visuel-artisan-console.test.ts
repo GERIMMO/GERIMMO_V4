@@ -46,7 +46,7 @@ describe("agenda : une date proposée se lit comme l'une des dates de la mission
   it("l'heure (le jour est dans le titre), le dossier et le rang parmi les dates proposées", () => {
     // 08:00Z le 17/12/2026 = 9 h à Paris (heure d'hiver).
     expect(ligneDateAGarder(creneau("2026-12-17T08:00:00Z", "2026-12-17T10:00:00Z"), 0, 3, "INC-2026-0001"))
-      .toBe("9 h – 11 h · Dossier INC-2026-0001 — date 1 sur 3 proposée au locataire, à garder libre");
+      .toBe("9 h – 11 h · Dossier n° 0001 de 2026 — date 1 sur 3 proposée au locataire, à garder libre");
     expect(ligneDateAGarder(creneau("2026-12-19T08:00:00Z", "2026-12-19T10:00:00Z"), 2, 3, "INC-2026-0001")).toContain("date 3 sur 3");
     expect(ligneDateAGarder(creneau("2026-12-17T08:00:00Z", "2026-12-17T10:00:00Z"), 0, 1, null))
       .toBe("9 h – 11 h — date proposée au locataire, à garder libre");

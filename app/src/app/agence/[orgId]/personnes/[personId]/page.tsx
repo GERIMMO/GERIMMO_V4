@@ -386,8 +386,8 @@ export default async function PagePersonne(
     },
     estProprietaire
   );
-  if (!estLocataire && locataireEnPreparation) roles.push({ libelle: "Locataire · bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" });
-  if (!estGarant && garantEnPreparation) roles.push({ libelle: "Garant · bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" });
+  if (!estLocataire && locataireEnPreparation) roles.push({ libelle: "Locataire · Bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" });
+  if (!estGarant && garantEnPreparation) roles.push({ libelle: "Garant · Bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" });
   // Même libellé que la puce de la liste pour une fiche sans lien vivant
   const sansRole = estProprietaire ? "Sans bail en cours" : "Fiche à rattacher à un lot ou à un bail";
   const estSaFiche = personne.account_id === user.id;

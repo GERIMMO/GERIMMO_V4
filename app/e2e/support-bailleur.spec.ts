@@ -1,7 +1,7 @@
 import { connecterSupervision } from "./session-supervision";
 import { test, expect } from "@playwright/test";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { ouvrirRecherche, sansSyntheseAlertes } from "./aides";
 import { baseApiFictive } from "./local/base-api-fictive";
 
@@ -10,7 +10,7 @@ test.use({storageState: path.join(__dirname, ".auth", "proprietaire.json")});
 test("le bailleur retrouve la réponse apportée à sa demande par la supervision", async ({ page, browser }, info) => {
   baseApiFictive(process.env.SUPALOCAL_DB);
   page.setDefaultTimeout(12000);
-  const sujet = "Justificatif des travaux · " + randomUUID().slice(0,6);
+  const sujet = "Justificatif des travaux · Logement " + randomInt(1000, 100000);
   const reponse = "Votre justificatif fictif est disponible dans le dossier de la dépense.";
   const admin = await browser.newContext({
     baseURL: info.project.use.baseURL,

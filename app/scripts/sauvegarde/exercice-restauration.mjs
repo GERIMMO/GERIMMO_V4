@@ -42,7 +42,7 @@ import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { exporter, extraire, SCHEMAS, verifier } from './base.mjs';
 import { verifierHistoriqueMigrations } from './historique-migrations.mjs';
-import { restaurerControleSession, verifierConsommationsInterne, verifierSupportInterne } from './restaurer-archive.mjs';
+import { extensionsRestauration, restaurerControleSession, verifierConsommationsInterne, verifierSupportInterne } from './restaurer-archive.mjs';
 
 const PRODUCTION = 'rddlxunppddzpsaatdaz';
 const LOCAUX = ['127.0.0.1', 'localhost', '::1'];
@@ -67,6 +67,9 @@ function psql(url, sql) {
 // Chaque instantané rend une liste triée de lignes texte : deux bases
 // identiques rendent deux listes identiques.
 const INSTANTANES = {
+  exclusions_planning: `select c.conname||' '||pg_get_constraintdef(c.oid)||' '||i.indisvalid::text
+    from pg_constraint c join pg_index i on i.indexrelid=c.conindid
+    where c.conrelid=to_regclass('socle.creneaux_planning') and c.contype='x' order by 1`,
   historique_migrations: `select version||' '||md5(row_to_json(m)::text) from supabase_migrations.schema_migrations m order by version`,
   politiques: `select schemaname||'.'||tablename||' '||policyname||' '||cmd||' '||array_to_string(roles,',')
                  from pg_policies where schemaname in (${SCHEMAS.map(s => `'${s}'`).join(',')}) order by 1`,
@@ -146,7 +149,7 @@ export async function exercer({ source, cible = 'gerimmo_restauration', garder =
     // Un projet Supabase neuf a déjà ses rôles (grappe) et le schéma des
     // extensions ; le dump apporte aussi le registre privé support_interne.
     psql(cibleUrl, 'drop schema if exists public cascade');
-    psql(cibleUrl, 'create schema if not exists extensions; create extension if not exists pgcrypto with schema extensions; grant usage on schema extensions to anon, authenticated, service_role');
+    psql(cibleUrl, extensionsRestauration + '; grant usage on schema extensions to anon, authenticated, service_role');
     const r = spawnSync('pg_restore', ['--no-owner', '--exit-on-error', '--dbname', cibleUrl, path.join(travail, 'clair', 'base.dump')], { encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`pg_restore : ${(r.stderr || '').trim().split('\n').slice(0, 3).join(' | ')}`);
     chrono('restauration', t);

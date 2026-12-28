@@ -241,7 +241,7 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
     expect(t).toContain("Partiellement réglée : 1 règlement déclaré par votre client");
     expect(t).toContain("Règlement déclaré le 01/10/2026 par chèque");
     expect(t).toContain("Validée, règlement à venir");
-    expect(t).toContain("facture n° F-1");
+    expect(t).toContain("Facture n° F-1");
   });
 
   it("explique dès l’accueil de la facturation que ces règlements sont déclarés, sans confirmation bancaire", async () => {
@@ -271,7 +271,7 @@ describe("la facturation de l'artisan : le règlement que son client déclare", 
     sim.refusees = { erreur: false, lignes: [REFUS] };
     const t = await afficher();
     expect(t).toContain("Validée, règlement à venir");
-    expect(t).toContain("facture n° F-5");
+    expect(t).toContain("Facture n° F-5");
     expect(t).not.toContain("refusée par votre client");
     expect(t).not.toContain("Déposer une facture corrigée");
   });

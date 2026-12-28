@@ -35,10 +35,10 @@ export function ImpayesFinances({ lecture, base, aujourdHui, lots, entite = null
           <Link href={`${base}/baux/${i.bail_id}#loyers`} className="flex min-h-11 items-start justify-between gap-3 py-3 no-underline">
             <span className="min-w-0 space-y-0.5">
               <b className="block">{i.locataire ?? "Locataire non renseigné"}</b>
-              <span className="block text-sm text-muted-foreground">{i.lot_nom}{i.bailTermine ? " · bail terminé" : ""}</span>
+              <span className="block text-sm text-muted-foreground">{i.lot_nom}{i.bailTermine ? " · Bail terminé" : ""}</span>
               <span className="block text-sm">
                 <span className="font-semibold text-[var(--destructive-soft-foreground)]">{retard?.enRetard ? retard.texte : "En retard"}</span>
-                {` · depuis le ${formaterDate(i.depuis)}`}
+                {` · Depuis le ${formaterDate(i.depuis)}`}
                 {i.termes > 1 ? ` · ${i.termes} échéances` : ""}
               </span>
               {i.decompte && <span className="block text-sm text-muted-foreground">Repris au décompte de départ du {formaterDate(i.decompte)}</span>}

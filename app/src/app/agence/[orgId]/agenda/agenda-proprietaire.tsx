@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
 import { ArrowRight, Banknote, CalendarCheck2, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Info, LogOut, MapPin, SearchCheck, Wrench } from "lucide-react";
@@ -36,7 +37,7 @@ function RendezVous({ rendezVous: r, base }: { rendezVous: RendezVousGestion; ba
     <span className={styles.statut}>{r.statut === "terminee" && <Check size={12} aria-hidden="true" />}{STATUTS_MISSION[r.statut] ?? "À consulter"}</span>
     <span className={styles.detailRendezVous}><Wrench size={14} aria-hidden="true" />{artisan?.raison_sociale || "Artisan du dossier"}</span>
     {adresse && <span className={styles.detailRendezVous}><MapPin size={14} aria-hidden="true" />{adresse}</span>}
-    <span className={styles.ouvrir}>Dossier {incident.numero}<ArrowRight size={15} aria-hidden="true" /></span>
+    <span className={styles.ouvrir}>{dossierLisible(incident.numero)}<ArrowRight size={15} aria-hidden="true" /></span>
   </Link>;
 }
 
@@ -79,7 +80,8 @@ export function EcheancesIllisibles() {
   return <p className={styles.echeancesIllisibles} role="status" data-echeances-illisibles>Les échéances de ce mois (loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer) n’ont pas pu être lues. Les rendez-vous restent affichés ; rechargez la page pour réessayer.</p>;
 }
 
-export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, echeances = null }: {
+export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, aujourdhui, echeances = null }: {
+  datesPartagees?: React.ReactNode;
   agenda: Agenda; comptesVues: Record<string, number> | null; base: string; aujourdhui: string;
   /** Loyers, états des lieux, fins et termes des baux, congés et dates limites du mois affiché ; `null` hors du calendrier. */
   echeances?: { liste: EcheanceAgenda[]; erreur: boolean } | null;
@@ -110,6 +112,7 @@ export function AgendaProprietaire({ agenda, comptesVues, base, aujourdhui, eche
       <Link href={`${base}/incidents`} className="btn-secondaire"><Wrench size={16} aria-hidden="true" />Voir mes incidents</Link>
     </header>
 
+    {datesPartagees}
     <nav className={styles.vues} aria-label="Vues de l’agenda">
       {VUES.map(({ id, nom, description, icone: Icone, ton }) => {
         const compte = id === "mois" ? (agenda.vue === "mois" && !agenda.erreur ? agenda.total : null) : comptesVues?.[id];

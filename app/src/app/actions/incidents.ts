@@ -1,4 +1,5 @@
 "use server";
+import { adresseDuBanc } from "@/socle/interventions/banc";
 import { resoudreDepotsFormulaire, limiteFichierDepose } from "@/lib/depot-direct";
 
 import { createHash, randomUUID } from "crypto";
@@ -190,6 +191,9 @@ export async function declarerMonIncident(
   _etat: EtatIncidentAction,
   formData: FormData
 ): Promise<EtatIncidentAction> {
+  // Quand le parcours 07 est actif, un ancien formulaire ouvert ne peut pas
+  // déposer un second dossier en parallèle du bot.
+  if (adresseDuBanc()) return { erreur: "Reprenez votre signalement avec l’assistant dans Mes demandes." };
   const { supabase, user } = await verifierLocataire(orgId);
   if (!user) return { erreur: "Accès refusé." };
 

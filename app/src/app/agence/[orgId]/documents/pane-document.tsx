@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import { titreDocumentProprietaire, presentationDocumentProprietaire } from "./presentation-proprietaire";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -254,7 +255,7 @@ export async function PaneDocument({
       .in("id", idsIncidents);
     erreurIncidents = Boolean(erreurNumeros);
     for (const i of incidents ?? []) {
-      nomsIncidents.set(i.id, `Incident ${i.numero}`);
+      nomsIncidents.set(i.id, dossierLisible(i.numero));
       if (i.description) descriptionsIncidents.push(i.description);
     }
   }

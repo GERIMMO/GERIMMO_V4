@@ -1,3 +1,4 @@
+import { repereFictif } from "./repere-fictif";
 import { randomUUID } from "node:crypto";
 import type { Client } from "pg";
 import { baseApiFictive } from "./base-api-fictive";
@@ -21,16 +22,17 @@ const un = async (db: Client, sql: string, args: unknown[]) => String((await db.
 export async function creerEspaceLot61(db: Client, type: "agence" | "proprietaire_direct", profilComplet: boolean): Promise<EspaceLot61> {
   baseApiFictive(process.env.SUPALOCAL_DB);
   const org = randomUUID(), marque = org.slice(0, 8);
+  const nom = repereFictif();
   await db.query("begin");
   try {
     await db.query("select public.tache_systeme()");
     await db.query(
       `insert into organizations(id,name,type,status,address_line1,postal_code,city,telephone,email_contact)
        values($1,$2,$3,'active',$4,$5,$6,'0400000000',$7)`,
-      [org, `${type === "agence" ? "ESSAI Agence" : "ESSAI Parc"} lot 61 ${marque}`, type,
+      [org, `${type === "agence" ? "ESSAI Agence" : "ESSAI Parc"} lot 61 ${nom}`, type,
         profilComplet ? "12 rue des Essais" : null, profilComplet ? "69003" : null, profilComplet ? "Lyon" : null, `lot61-${marque}@example.invalid`]);
-    const bien = await un(db, "insert into biens(organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'appartement','8 avenue des Essais','69003','Lyon') returning id", [org, `ESSAI lot 61 ${marque}`]);
-    const lot = await un(db, "insert into lots(organization_id,bien_id,nom,etat) values($1,$2,$3,'disponible') returning id", [org, bien, `ESSAI lot 61 ${marque} — T2`]);
+    const bien = await un(db, "insert into biens(organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'appartement','8 avenue des Essais','69003','Lyon') returning id", [org, `ESSAI lot 61 ${nom}`]);
+    const lot = await un(db, "insert into lots(organization_id,bien_id,nom,etat) values($1,$2,$3,'disponible') returning id", [org, bien, `ESSAI lot 61 ${nom} — T2`]);
     const bailleur = await un(db, "insert into persons(organization_id,nom,prenom,qualite,address_line1,postal_code,city) values($1,'Fictive','Jeanne','Personne physique','12 rue des Essais','69003','Lyon') returning id", [org]);
     await db.query("insert into detentions(organization_id,lot_id,person_id,quote_part) values($1,$2,$3,100)", [org, lot, bailleur]);
     await db.query("commit");

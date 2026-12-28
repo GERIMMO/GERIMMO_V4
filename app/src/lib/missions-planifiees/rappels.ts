@@ -205,6 +205,17 @@ export async function traiterRappels(request: Request) {
     return Response.json(bilan);
   }
 
+  const { rappeles, echecs, suspendus } = await expedierRappels(supabase, lignes, echeanceMs);
+  const invitations = await relancerInvitations(supabase, echeanceMs);
+  const alertes_conservation = await alerterConservation(supabase, echeanceMs);
+  const bilan = { releves_compteurs, rappels_charges_echec: Boolean(!rappelsCharges || rappelsCharges.error), rappeles, echecs: echecs.length, suspendus, gestes, demandes_rdv_expirees: demandesExpirees, reports_rdv_relances: reports, invitations, alertes_conservation };
+  await consignerTache(supabase, "rappels", bilan);
+  return Response.json(bilan);
+}
+
+// Même circuit pour les anciennes interventions et les créneaux du domaine 09.
+// L’échéance est relue par le service durable avant d’appeler le fournisseur.
+export async function expedierRappels(supabase: SupabaseClient, lignes: Ligne[], echeanceMs: number) {
   // Audit palier 1 (P1-08) : l'interrupteur du superviseur, lu une fois par passe. Fermé (le défaut) : aucun contexte
   // n'est joint, le rappel reste suspendu par la liste fermée, exactement comme avant. Ouvert : le contexte désigne le
   // rendez-vous, l'échéance et le destinataire, et la base refait la preuve avant l'envoi (migration 20261122200000).
@@ -264,32 +275,23 @@ export async function traiterRappels(request: Request) {
       echecs.push(envoi.erreur);
       continue;
     }
-    const { error: erreurTrace } = await supabase.rpc("marquer_rappel_envoye", {
+    const { error: erreurTrace, data: trace } = await supabase.rpc("marquer_rappel_envoye", {
       p_intervention: l.intervention_id,
       p_echeance: l.echeance,
       p_destinataire: l.destinataire,
       p_adresse: l.adresse,
     });
-    if (erreurTrace) {
+    if (erreurTrace || trace === false) {
       echecs.push("La confirmation du rappel doit être vérifiée.");
       // Parti mais non tracé : la prochaine passe le renverra, le même jour au
       // pire. On le dit au journal plutôt que de le taire.
-      console.error(
-        "[cron rappels] envoyé mais non tracé:",
-        l.intervention_id,
-        l.destinataire,
-        erreurTrace.message
-      );
+      console.error("[cron rappels] confirmation à vérifier");
     }
     rappeles += 1;
   }
 
   if (echecs.length > 0) {
-    console.error("[cron rappels] échecs:", [...new Set(echecs)].join(" · "));
+    console.error("[cron rappels] nombre d’échecs", echecs.length);
   }
-  const invitations = await relancerInvitations(supabase, echeanceMs);
-  const alertes_conservation = await alerterConservation(supabase, echeanceMs);
-  const bilan = { releves_compteurs, rappels_charges_echec: Boolean(!rappelsCharges || rappelsCharges.error), rappeles, echecs: echecs.length, suspendus, gestes, demandes_rdv_expirees: demandesExpirees, reports_rdv_relances: reports, invitations, alertes_conservation };
-  await consignerTache(supabase, "rappels", bilan);
-  return Response.json(bilan);
+  return { rappeles, echecs, suspendus };
 }

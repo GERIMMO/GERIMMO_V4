@@ -1,3 +1,4 @@
+import { chargerAgendaPartage } from "@/socle/agenda-partage";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -124,7 +125,7 @@ export default async function PageAgenda({ params, searchParams }: {
     : null;
 
   if (role === "proprietaire_direct") {
-    return <AgendaProprietaire agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} />;
+    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId })} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} />;
   }
 
   const echeancesLues = echeances && !echeances.erreur ? echeances.liste : [];

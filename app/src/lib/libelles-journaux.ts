@@ -307,6 +307,8 @@ const CLES_LIBELLES: Record<string, string> = {
   // Lot L1 (26/11/2026) : l'échec de la fermeture des autres sessions, noté dans le détail d'un changement de mot de passe
   // (lib/compte.ts, traceFermetureAutresSessions).
   fermeture_autres_sessions: "fermeture des autres sessions",
+  role: "rôle", ajoutes: "ajoutés", retires: "retirés",
+  siret_etat: "SIRET", visibilite: "visibilité de la fiche", statut_plateforme: "inscription de l’artisan",
 };
 // Liste d'attente des agences (20/10/2026) : les quatre statuts d'une inscription, posés sous « avant » / « apres » par
 // liste_attente_statut_modifie. Aucune autre trace ne met ces codes sous ces clés (états d'organisation : essai, active,
@@ -314,8 +316,16 @@ const CLES_LIBELLES: Record<string, string> = {
 const STATUTS_LISTE_ATTENTE_TRACE: Record<string, string> = {
   en_attente: "en attente", contactee: "contactée", convertie: "devenue cliente", retiree: "retirée à sa demande",
 };
+// Ces trois états sont indépendants. Une valeur inconnue ne vaut ni validation ni refus.
+const ETATS_ARTISAN = {
+  siret_etat: { non_verifie: "non vérifié", verifie: "vérifié", invalide: "invalide" },
+  visibilite: { privee: "privée", publique: "publique" },
+  statut_plateforme: { en_attente: "en attente de validation", valide: "validée", refuse: "refusée" },
+};
+
 // Les valeurs de ces clés se disent en français ; les autres s'affichent telles quelles (codes courts).
 const VALEURS_LIBELLES: Record<string, Record<string, string>> = {
+  ...ETATS_ARTISAN,
   resultat: { autorise: "autorisé", refuse: "refusé" },
   requete: { page: "page", action_serveur: "action", formulaire: "formulaire" },
   geste: GESTES_TRACE,
@@ -331,12 +341,16 @@ export function detailsExpurges(details: unknown): string | null {
   const morceaux: string[] = [];
   for (const [cle, valeur] of Object.entries(details as Record<string, unknown>)) {
     if (!/^[a-z][a-z0-9_]{0,40}$/i.test(cle) || CLES_MASQUEES.has(cle)) continue;
+    const etatArtisan = Object.hasOwn(ETATS_ARTISAN, cle);
+    if (etatArtisan && typeof valeur !== "string") continue;
     const libelle = CLES_LIBELLES[cle] ?? cle.replace(/_/g, " ");
     if (typeof valeur === "number" && Number.isFinite(valeur)) morceaux.push(`${libelle} : ${valeur}`);
     else if (typeof valeur === "boolean") morceaux.push(`${libelle} : ${valeur ? "oui" : "non"}`);
     else if (Array.isArray(valeur)) morceaux.push(`${libelle} : ${valeur.length} élément${valeur.length > 1 ? "s" : ""}`);
     else if (typeof valeur === "string" && /^[a-z0-9_.-]{1,40}$/i.test(valeur) && !/^[0-9a-f-]{32,}$/i.test(valeur)) {
-      const dit = Object.hasOwn(VALEURS_LIBELLES, cle) && Object.hasOwn(VALEURS_LIBELLES[cle], valeur) ? VALEURS_LIBELLES[cle][valeur] : valeur;
+      const repli = etatArtisan ? "état inconnu" : valeur;
+      const dit = Object.hasOwn(VALEURS_LIBELLES, cle) && Object.hasOwn(VALEURS_LIBELLES[cle], valeur)
+        ? VALEURS_LIBELLES[cle][valeur] : repli;
       morceaux.push(`${libelle} : ${dit}`);
     }
     if (morceaux.length >= 8) break;

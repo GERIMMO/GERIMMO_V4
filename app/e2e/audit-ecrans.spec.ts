@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { releverTexteBrut, texteAffiche } from "./local/texte-brut";
+import { rapportTexte, resultatTexte, type VueTexte } from "./local/rapport-texte";
+import { vuesComplementaires } from "./local/vues-texte";
 import fs from "node:fs";
 import path from "node:path";
+import { adresseEssai, ouvrirEssai } from "./local/essai-guide";
 
-// Audit visuel mobile : parcourt la matrice d'écrans par persona, capture
-// chaque page à 390×844 et mesure le débordement horizontal (le symptôme
+// Audit visuel à 390 px, complété à 768 et 1 440 px pour les quatre espaces.
+// Chaque capture mesure aussi le débordement horizontal (le symptôme
 // le plus objectif d'un écran cassé sur téléphone). Produit un rapport JSON
 // et des captures ; un écran en erreur, en 404 ou qui déborde fait échouer le run.
 type Ecran = { path: string; persona: string; label: string };
@@ -18,15 +22,19 @@ const PERSONAS = ["public", "agent", "admin", "locataire", "proprietaire", "supe
 
 for (const persona of PERSONAS) {
   const ecrans = MATRICE.filter((e) => e.persona === persona);
-  if (!ecrans.length) continue;
+  if (!ecrans.length) throw new Error("Aucun écran à contrôler pour " + persona);
 
-  test(`audit ${persona} (${ecrans.length} écrans)`, async ({ browser }) => {
+  const controleTexte = ["proprietaire", "locataire", "artisan", "superadmin"].includes(persona);
+  const largeurDemandee = Number(process.env.E2E_AUDIT_WIDTH);
+  const largeurs = largeurDemandee && !process.env.E2E_CI ? [largeurDemandee] : controleTexte ? [390, 768, 1440] : [390];
+  for (const largeur of largeurs) test(`audit ${persona} (${ecrans.length} écrans) à ${largeur} px`, async ({ browser }) => {
     test.setTimeout(30_000 + ecrans.length * 25_000);
-    const dossier = path.join(SORTIE, persona);
+    const sortie = largeur === 390 ? SORTIE : path.join(SORTIE, String(largeur));
+    const dossier = path.join(sortie, persona);
+    const textes: VueTexte[] = [];
     fs.mkdirSync(dossier, { recursive: true });
     const storageState =
       persona === "public" ? undefined : path.join(__dirname, ".auth", `${persona}.json`);
-    const largeur = Number(process.env.E2E_AUDIT_WIDTH ?? 390);
     const context = await browser.newContext({ storageState, viewport: { width: largeur, height: largeur > 800 ? 1000 : 844 }, isMobile: largeur < 800, hasTouch: largeur < 800 });
     const rapport: Array<Record<string, unknown>> = [];
 
@@ -48,7 +56,10 @@ for (const persona of PERSONAS) {
       });
       const slug = ecran.path.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "racine";
       try {
-        const reponse = await page.goto(ecran.path, { waitUntil: "load", timeout: 20_000 });
+        // Tester le véritable écran de recette avec les mêmes contrôles que les autres.
+        const reponse = ecran.path === adresseEssai
+          ? await ouvrirEssai(page)
+          : await page.goto(ecran.path, { waitUntil: "load", timeout: 20_000 });
         await page.locator("h1").first().waitFor({ state: "visible", timeout: 15_000 });
         await page.waitForTimeout(350);
         // Le rappel d'arrivée est testé dans son propre parcours. Pour juger
@@ -107,7 +118,16 @@ for (const persona of PERSONAS) {
           (persona === "locataire" && /^\/(admin|agence|espace|artisan)(\/|$)/.test(cheminFinal)) ||
           (persona === "artisan" && /^\/(admin|agence|espace|locataire)(\/|$)/.test(cheminFinal)) ||
           (persona === "superadmin" && ecran.path.startsWith("/admin") && /^\/(agence|espace|artisan|locataire)(\/|$)/.test(cheminFinal));
-        await page.screenshot({ path: path.join(dossier, `${slug}.png`), fullPage: true, animations: "disabled" });
+        async function capturer(suffixe = "", titre = "") {
+          const fichier = slug + (suffixe ? "--" + suffixe : "") + ".png";
+          const defauts = controleTexte ? releverTexteBrut(await page.evaluate(texteAffiche)) : [];
+          await page.screenshot({ path: path.join(dossier, fichier), fullPage: true, animations: "disabled" });
+          if (controleTexte) textes.push({
+            ecran: titre ? ecran.label + " — " + titre : ecran.label,
+            capture: path.relative(SORTIE, path.join(dossier, fichier)).split(path.sep).join("/"), defauts,
+          });
+        }
+        await capturer();
         rapport.push({
           ...ecran,
           statut: reponse?.status() ?? 0,
@@ -129,10 +149,11 @@ for (const persona of PERSONAS) {
           const panneau = await onglet.getAttribute("aria-controls");
           await page.locator(`[id="${panneau}"]`).waitFor({ state:"visible" });
           const sousMesure = await mesurer();
-          await page.screenshot({ path:path.join(dossier, `${slug}--rubrique-${index}.png`), fullPage:true, animations:"disabled" });
+          await capturer("rubrique-" + index, titre);
           rapport.push({ ...ecran, path:`${ecran.path}#${panneau}`, label:`${ecran.label} — ${titre}`,
             statut:reponse?.status() ?? 0, ...sousMesure, erreursConsole:erreursConsole.slice(0,5), erreursPage:erreursPage.slice(0,5) });
         }
+        if (controleTexte) await vuesComplementaires(page, ecran.path, capturer);
       } catch (err) {
         rapport.push({ ...ecran, statut: "erreur", erreur: String(err).slice(0, 300) });
       }
@@ -140,7 +161,7 @@ for (const persona of PERSONAS) {
     }
     await context.close();
     fs.writeFileSync(
-      path.join(SORTIE, `rapport-${persona}.json`),
+      path.join(sortie, `rapport-${persona}.json`),
       JSON.stringify(rapport, null, 2),
     );
     console.log(
@@ -161,6 +182,31 @@ for (const persona of PERSONAS) {
       // Plus d'exigence de photo par écran (24/09) : le porteur a retiré le
       // bandeau photo des espaces, « en trop ». Le compte reste au rapport.
     ).map((r) => ({ path: r.path, cheminFinal: r.cheminFinal, sessionPerdue: r.sessionPerdue, autreEspace: r.autreEspace, statut: r.statut, h1: r.h1, boutonsSansNom: r.boutonsSansNom, soft404: r.soft404, overflowPx: r.overflowPx, photos: r.photos, erreur: r.erreur, erreursPage: r.erreursPage, erreursConsole: r.erreursConsole }));
+    if (controleTexte) {
+      const fichier = `texte-brut-${persona}-${largeur}.json`;
+      // Permet de rejouer aussi les constats différés de la supervision en mode bloquant.
+      const inclureV09 = process.env.E2E_AUDIT_V09 === "1";
+      const { cas, bloquants, etat } = resultatTexte(persona, textes, inclureV09);
+      fs.writeFileSync(path.join(SORTIE, fichier.replace(".json", ".html")), rapportTexte(persona, largeur, textes, inclureV09));
+      fs.writeFileSync(path.join(SORTIE, fichier), JSON.stringify({ persona, largeur, etat, vues: textes }, null, 2));
+      console.log(`Texte brut · ${persona} · ${largeur} px · ${textes.length} vues · ${cas.length} cas · ${fichier}`);
+      if (cas.length && !bloquants.length) test.info().annotations.push({ type: "V09", description: etat + " · " + fichier });
+      expect.soft(textes.length, "Capture manquante").toBeGreaterThanOrEqual(rapport.length);
+      expect.soft(bloquants, "Texte brut, voir " + fichier).toEqual([]);
+    }
     expect(casses, `Écrans ${persona} cassés ou débordants`).toEqual([]);
   });
 }
+
+test("texte brut · ce qui est visible uniquement, y compris les onglets et champs", async ({ page }) => {
+  await page.setContent(`<p data-id="champ_cache">Versement · <span>échéance</span></p>
+    <div hidden>undefined</div><span class="sr-only" style="position:absolute;clip:rect(0,0,0,0)">NaN</span>
+    <input type="hidden" value="null"><label>Prix (€)<input value="65,00"></label>
+    <select><option>Facture</option><option>code_interne</option></select>
+    <details><summary>Détails</summary><p>FA-2026-1234</p></details>`);
+  const defauts = async () => releverTexteBrut(await page.evaluate(texteAffiche)).map(d => d.motif);
+  expect(await defauts()).toEqual(["minuscule après ·"]);
+  await page.locator("summary").click();
+  await page.locator("select").selectOption({ index: 1 });
+  expect(await defauts()).toEqual(["minuscule après ·", "mot avec soulignement", "identifiant"]);
+});

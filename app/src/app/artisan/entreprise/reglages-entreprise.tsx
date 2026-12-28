@@ -53,9 +53,11 @@ function BoutonEnregistrer({
 export function ReglageVisibilite({
   visibilite,
   siretVerifie,
+  enAttente = false,
 }: {
   visibilite: "privee" | "publique";
   siretVerifie: boolean;
+  enAttente?: boolean;
 }) {
   const [etat, action] = useActionState<EtatArtisanAction, FormData>(
     definirMaVisibilite,
@@ -89,7 +91,13 @@ export function ReglageVisibilite({
         </div>
       )}
 
-      {!publique && !siretVerifie ? (
+      {enAttente && (
+        <p className={styles.aide}>
+          Vous avez demandé à rejoindre le réseau d’essai. Votre profil reste privé
+          jusqu’à la vérification du SIRET et la validation de votre inscription.
+        </p>
+      )}
+      {!publique && !siretVerifie && !enAttente ? (
         <p className="mt-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
           La publication s’ouvrira quand votre SIRET aura été vérifié par{" "}
           {MARQUE.nom}. C’est une vérification, effectuée par {MARQUE.nom}.
@@ -99,7 +107,7 @@ export function ReglageVisibilite({
           <input
             type="hidden"
             name="visibilite"
-            value={publique ? "privee" : "publique"}
+            value={publique || enAttente ? "privee" : "publique"}
           />
           {/* 25/09 (A9) : un réglage rare, en bouton sobre à sa largeur — pas
               un contour bleu pleine largeur qui se lisait comme l'action de
@@ -107,7 +115,8 @@ export function ReglageVisibilite({
           <BoutonEnregistrer
             classe={`${CLASSE_BOUTON_SOBRE} ${styles.visibiliteBouton} sm:w-auto`}
             libelleBouton={
-              publique ? "Repasser mon profil en privé" : "Rendre mon profil public"
+              enAttente ? "Retirer mon accord et rester en privé"
+                : publique ? "Repasser mon profil en privé" : "Rendre mon profil public"
             }
           />
         </form>

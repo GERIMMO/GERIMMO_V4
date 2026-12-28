@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { chargerFicheArtisan } from "../acces";
 import { Carte, EnteteSousPage, TitreSection } from "../ui";
 import styles from "../portail-artisan.module.css";
+import { adresseDuBanc } from "@/socle/interventions/banc";
 import { FormulaireInscription } from "./formulaire-inscription";
 import { FormulaireCompteArtisan } from "./formulaire-compte";
 import { estUuid } from "@/lib/identifiants";
@@ -37,6 +38,7 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
   const { user, fiche } = await chargerFicheArtisan();
   if (!user) return <PremiereMarche invitationId={invitationId} />;
   if (fiche) redirect(invitationId ? cheminInvitationArtisan(invitationId) : "/artisan");
+  const essaiReseau = Boolean(adresseDuBanc());
 
   return (
     <div className="space-y-6">
@@ -63,15 +65,16 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
             avant.
           </li>
           <li>
-            <b className="font-medium">3.</b> Vous décidez seul de votre
-            visibilité : privée par défaut, publique si vous le voulez. Public,
-            vous êtes proposé par le réseau {MARQUE.nom} aux propriétaires dont le
-            bien est dans votre zone, pour vos métiers.
+            <b className="font-medium">3.</b>{" "}
+            {essaiReseau ? "Dans cet essai, vous seul pouvez accepter de figurer dans le réseau."
+              : <>Vous décidez seul de votre visibilité : privée par défaut, publique si vous le voulez. Public,
+                vous êtes proposé par le réseau {MARQUE.nom} aux propriétaires dont le
+                bien est dans votre zone, pour vos métiers.</>}
           </li>
         </ol>
       </Carte>
 
-      <FormulaireInscription invitationId={invitationId} />
+      <FormulaireInscription invitationId={invitationId} essaiReseau={essaiReseau} />
 
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
         Sans document déposé dans les six mois, votre inscription est supprimée.

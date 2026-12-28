@@ -51,6 +51,7 @@ describe("exercice de restauration", () => {
     async () => {
       const bilan = await exercer({ source: DB_URL, cible: "gerimmo_restauration_test" });
       expect(bilan.tables_differentes).toEqual([]);
+      expect(bilan.objets_compares.exclusions_planning).toBe(1);
       expect(bilan.ecarts_droits).toEqual({});
       expect(bilan.fonctions_ouvertes_a_anon).toBe(0);
       expect(bilan.support_interne).toEqual({ present: true, protections: "validées" });

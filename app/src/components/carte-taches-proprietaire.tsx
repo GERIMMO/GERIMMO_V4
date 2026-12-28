@@ -1,3 +1,4 @@
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, ClipboardList, FileText, KeyRound, Wrench } from "lucide-react";
@@ -36,7 +37,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
     if ("taches" in tache) return <li key={tache.cle}><details className={styles.groupe}>
       <summary className={styles.tache}>
         <span className={styles.icone}><Icone size={18} aria-hidden="true" /></span>
-        <span className={styles.contenu}><b>{tache.titre}</b>{tache.detail && <small>{tache.detail}</small>}
+        <span className={styles.contenu}><b>{titreAlerteLisible(tache.titre)}</b>{tache.detail && <small>{tache.detail}</small>}
           {tache.echeance && (echeanceDeTache(tache.echeance.slice(0, 10), reference)?.enRetard
             ? echeance(tache.echeance)
             : <small>Prochaine échéance : <time dateTime={tache.echeance}>{formaterDate(tache.echeance)}</time></small>)}
@@ -51,7 +52,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
     </details></li>;
     return <li key={tache.cle}><Link href={tache.href} className={styles.tache}>
       <span className={styles.icone}><Icone size={18} aria-hidden="true" /></span>
-      <span className={styles.contenu}><b>{tache.titre}</b>
+      <span className={styles.contenu}><b>{titreAlerteLisible(tache.titre)}</b>
         {(tache.contexte || tache.detail) && <small>{[tache.contexte, tache.detail].filter(Boolean).join(" · ")}</small>}
         {tache.echeance && echeance(tache.echeance)}
       </span>

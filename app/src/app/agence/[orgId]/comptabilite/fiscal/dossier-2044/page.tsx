@@ -110,9 +110,9 @@ export default async function PageDossier2044({ params, searchParams }: {
           : "Les douze mois ont été contrôlés et les soldes se suivent.")}</p>
         {couverture && <ul className="grid gap-x-4 sm:grid-cols-2">
           {moisTermines.map(mois => {
-            const statut = couverture.ruptures.includes(mois) ? "solde de début à vérifier"
-              : couverture.aRevoir.includes(mois) ? "journal modifié"
-              : couverture.aFaire.includes(mois) ? "à contrôler" : "contrôlé";
+            const statut = couverture.ruptures.includes(mois) ? "Solde de début à vérifier"
+              : couverture.aRevoir.includes(mois) ? "Journal modifié"
+              : couverture.aFaire.includes(mois) ? "À contrôler" : "Contrôlé";
             return <li key={mois}><Link className="lien-discret inline-flex min-h-11 items-center" href={`${base}/comptabilite/rapprochement?mois=${mois.slice(0, 7)}`}>
               {moisEnFrancais(mois)} · {statut}
             </Link></li>;

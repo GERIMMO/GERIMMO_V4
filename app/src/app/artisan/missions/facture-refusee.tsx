@@ -1,3 +1,4 @@
+import { factureLisible } from "@/lib/reperes-intervention";
 import { formaterDate } from "@/lib/ged";
 import type { FactureRefusee } from "../acces";
 import { euros } from "../libelles";
@@ -12,7 +13,7 @@ export function AvisFactureRefusee({ facture }: { facture: FactureRefusee }) {
   return (
     <div role="note" data-facture-refusee className="rounded-lg border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-sm text-[var(--warning-soft-foreground)]">
       <p>
-        <b className="font-semibold">Votre facture n° {facture.numero} ({euros(facture.montant_ttc_cents)} TTC) a été refusée</b> par
+        <b className="font-semibold">Votre {factureLisible(facture.numero).replace(/^Facture/, "facture")} ({euros(facture.montant_ttc_cents)} TTC) a été refusée</b> par
         votre client le {formaterDate(facture.refusee_le)}.
       </p>
       <p className="mt-1">Ce qu’il vous demande de corriger : « {facture.refus_motif} »</p>

@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import type { LigneDevis } from "@/lib/devis-structure";
 import { clientDeService } from "@/lib/supabase/service";
 import { LectureImpossibleArtisan } from "../../../ui";
@@ -58,7 +59,7 @@ export default async function PageFacture(
       </div>
       <EnteteSousPage
         titre={factureRefusee ? "Déposer une facture corrigée" : "Déposer ma facture"}
-        mention={`${titreIncident(mission.categorie)} · ${mission.incident_numero}`}
+        mention={`${titreIncident(mission.categorie)} · ${dossierLisible(mission.incident_numero)}`}
       />
       {factureRefusee && <AvisFactureRefusee facture={factureRefusee} />}
 
@@ -88,7 +89,7 @@ export default async function PageFacture(
         plafondCents={plafond}
         avecAvenant={avecAvenant}
         lignesDevis={lignes}
-        referenceDossier={mission.incident_numero}
+        referenceDossier={dossierLisible(mission.incident_numero)}
         adresseEntreprise={profil?.data?.adresse ?? ""}
         mentionsEntreprise={profil?.data?.mentions ?? ""}
         lieuTravaux={[mission.adresse, mission.code_postal, mission.ville].filter(Boolean).join(" ")}

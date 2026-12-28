@@ -18,6 +18,7 @@ const banc = vi.hoisted(() => ({
   user: { id: "u1", email: "pro@entreprise.test" } as { id: string; email: string } | null,
   fiche: null as Record<string, unknown> | null,
   invitations: [] as Record<string, unknown>[],
+  nombreAlertes: 1,
   invitationsAValider: [] as Record<string, unknown>[],
 }));
 
@@ -43,9 +44,14 @@ const resultat = (r: unknown) => {
 };
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    rpc: async (nom: string) =>
+    rpc: (nom: string) =>
       ({
         is_super_admin: { data: true, error: null },
+        alertes_attestations: { range: (debut: number, fin: number) => ({
+          data: Array.from({ length:banc.nombreAlertes },(_,i) => ({
+            artisan_id:"id-"+i, entreprise:"Société n°"+(i+1), nature:"rc_pro", expiration:"2027-01-03", seuil:7,
+          })).slice(debut,fin+1), error: null,
+        }) },
         artisans_a_valider: {
           data: [{
             artisan_id: "a-valider", raison_sociale: "Plomberie à valider", siret: "12345678900011", siret_etat: "verifie",
@@ -144,6 +150,27 @@ describe("le nom de l'invitant n'est jamais affiché brut (page rendue)", () => 
     expect(texte).toContain("Plomberie à valider");
     for (const interdit of INTERDITS) expect(texte, interdit).not.toContain(interdit);
     expect(texte).toContain("Invité par un propriétaire (nom masqué : il contient un lien, un numéro ou le nom de Thira)");
+  });
+
+  it("la console présente la pièce à vérifier et l’échéance de la supervision", async () => {
+    const texte = await rendreConsole();
+    expect(texte).toContain("Responsabilité civile professionnelle · échéance du 03/01/2027");
+    expect(texte).toContain("Alerte à 7 jours");
+  });
+
+  it("21 alertes en deux pages, sans doublon ni perte au changement de page", async () => {
+    banc.nombreAlertes = 21;
+    try {
+      const afficher = async (attestations: string) => renderToStaticMarkup(
+        await PageArtisansAValider({ searchParams: Promise.resolve({ attestations }) }));
+      const premiere = await afficher("1"), seconde = await afficher("2");
+      expect(premiere.match(/Société n°\d+/g)).toEqual(Array.from({length:20},(_,i) => "Société n°"+(i+1)));
+      expect(premiere).toContain('href="?attestations=2#attestations"');
+      expect(premiere).not.toContain("Alertes précédentes");
+      expect(seconde.match(/Société n°\d+/g)).toEqual(["Société n°21"]);
+      expect(seconde).toContain('href="?attestations=1#attestations"');
+      expect(seconde).not.toContain("Alertes suivantes");
+    } finally { banc.nombreAlertes = 1; }
   });
 
   it("console de validation : un nom ordinaire est affiché", async () => {

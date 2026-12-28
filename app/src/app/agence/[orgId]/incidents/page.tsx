@@ -1,3 +1,5 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
+import { chargerInterventions } from "@/socle/interventions/espace";
 import { libelleEtatIncidentProprietaire } from "@/lib/consigne-incident";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
@@ -235,7 +237,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   // restait titré « Incidents », le retour placé sous ce titre. Il est titré par le dossier (référence et intitulé),
   // le retour au-dessus ; sur bureau, la liste reste à gauche et le titre « Incidents » demeure.
   const dossierSelectionne = sel ? incidentsParId.get(sel) : undefined;
-  const titreDossier = dossierSelectionne ? `${dossierSelectionne.numero} · ${intitule(dossierSelectionne)}` : null;
+  const titreDossier = dossierSelectionne ? `${dossierLisible(dossierSelectionne.numero)} · ${intitule(dossierSelectionne)}` : null;
 
   return (
     <main className="incidents-page mx-auto w-full max-w-7xl flex-1 p-4 sm:p-7" data-parcours-intervention={estProprietaire || undefined} data-proprietaire={estProprietaire || undefined} data-selection={sel ? "active" : undefined}>
@@ -266,6 +268,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
           </Link>
         </div>
       </header>
+      {estProprietaire && await chargerInterventions({ role: "bailleur", organisationId: orgId })}
       <nav aria-label="Filtrer les incidents" className={`incidents-filtres${sel ? " max-[1100px]:hidden" : ""}`}>
         {VUES.map((v) => {
           const Icone = v.cle === "a-traiter" ? TriangleAlert : v.cle === "clos" ? CircleCheck : v.cle === "tous" ? Inbox : Clock3;
@@ -295,7 +298,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
               const adresse = premier(dossier?.bien ?? null)?.address_line1 ?? premier(premier(dossier?.lot ?? null)?.bien ?? null)?.address_line1 ?? i.lot_nom;
               return <li key={i.intervention_id}>
                 <Link href={lien(vue, i.incident_id)} className="inline-flex min-h-11 items-center underline">
-                  {adresse} — {i.raison_sociale} ({i.incident_numero})
+                  {adresse} — {i.raison_sociale} ({dossierLisible(i.incident_numero)})
                 </Link>
               </li>;
             })}
@@ -382,7 +385,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
                   aria-current={actif ? "true" : undefined}
                 >
                   <span className="incident-rang-reperes">
-                    <span>{i.numero}</span>
+                    <span>{dossierLisible(i.numero)}</span>
                     <time dateTime={i.created_at}>{formaterDate(i.created_at)}</time>
                   </span>
                   <b className="incident-rang-titre">{intitule(i)}</b>

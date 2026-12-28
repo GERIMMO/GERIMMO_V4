@@ -124,6 +124,11 @@ describe("écrans : plus d'état « fermée », plus de décision d'ouverture", 
     }
   });
 
+  it("le rappel du profil privé conduit au réglage de visibilité de l’artisan", () => {
+    expect(lire("src/app/artisan/page.tsx")).toContain('href="/artisan/entreprise#entreprise-reseau"');
+    expect(lire("src/app/artisan/entreprise/page.tsx")).toMatch(/id: "entreprise-reseau"[^]*?<ReglageVisibilite/);
+  });
+
   it("l'artisan voit dans « Mon entreprise » s'il est proposé, et l'agence ne peut plus modifier la zone d'un artisan qui a son compte", () => {
     expect(lire("src/app/artisan/entreprise/page.tsx")).toContain("<PresenceReseau fiche={fiche} exclu={exclu}/>");
     const pane = lire("src/app/agence/[orgId]/artisans/pane-artisan.tsx");

@@ -67,7 +67,8 @@ test("l'agenda montre la mission acceptée, avec l'adresse du chantier", async (
   // La mission du seed porte sur « E2E Résidence des Tests », 75012 Paris.
   await expect(page.locator("body")).toContainText(/75012|Paris/);
   // Le numéro d'incident identifie le dossier sans ouvrir la fiche.
-  await expect(page.locator("body")).toContainText(/INC-\d{4}-\d{4}/);
+  await expect(page.locator("body")).toContainText(/Dossier n° \d{4,} de \d{4}/);
+  await expect(page.locator("body")).not.toContainText(/INC-\d{4}-\d{4}/);
 });
 
 test("chaque cible tactile de l'accueil fait au moins 44 px", async ({ page }) => {

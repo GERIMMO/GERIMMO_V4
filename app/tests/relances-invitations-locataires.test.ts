@@ -126,7 +126,11 @@ describe.skipIf(!DB_URL)("Relances des invitations de locataire (X16)", () => {
   };
   const journal = async (action: string) => {
     await admin();
-    return (await db.query("select account_id, details from public.audit_log where organization_id = $1 and action = $2 order by created_at", [org, action])).rows;
+    // Dans cette transaction, now() donne la même date aux deux relances.
+    // Départager les lignes par rang quel que soit le plan choisi par PostgreSQL.
+    return (await db.query(`select account_id, details from public.audit_log
+      where organization_id = $1 and action = $2
+      order by created_at, (details->>'rang')::int`, [org, action])).rows;
   };
 
   async function compte(prefixe = "relance"): Promise<string> {
@@ -196,6 +200,7 @@ describe.skipIf(!DB_URL)("Relances des invitations de locataire (X16)", () => {
     expect(envois).toHaveLength(1);
     expect(envois[0].invitationId).toBe(invite);
     expect(await relances()).toEqual([{ rang: 1, etat: "envoyee", jour: jour(3), envoyee: true }]);
+    expect((await journal("invitation_locataire_relancee")).map((l) => l.details.rang)).toEqual([1]);
 
     // Rejeu le même jour (seconde passe, mission relancée) : rien de plus.
     expect(await passe()).toMatchObject({ envoyees: 0 });

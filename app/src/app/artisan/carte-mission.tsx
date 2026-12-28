@@ -1,3 +1,4 @@
+import { dossierLisible } from "@/lib/reperes-intervention";
 import Link from "next/link";
 import { titreIncident } from "@/lib/incidents";
 import { mentionEtage } from "@/lib/etage";
@@ -102,7 +103,7 @@ export function CarteMission({
           fiche de mission, un écran plus loin. Nommée et à 15 px (24/09) : nue
           et en 11 px, c'était le plus petit texte de la carte. */}
       <p className={`${attendLocataire ? "mt-3" : "mt-2"} text-[0.9375rem] tabular-nums text-[var(--texte-secondaire)]`}>
-        Dossier {ligne.incident_numero}
+        {dossierLisible(ligne.incident_numero)}
       </p>
 
       <p className="mt-1 text-base font-medium text-[var(--corps)]">

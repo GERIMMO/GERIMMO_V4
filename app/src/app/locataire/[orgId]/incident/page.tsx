@@ -1,3 +1,4 @@
+import { chargerInterventions } from "@/socle/interventions/espace";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
 import { noteSignalementFerme, situationLocataire } from "../types";
@@ -33,6 +34,7 @@ export default async function PageSignalerIncident(
     adhesionActive, baux: baux as { etat: string }[] | null, erreurBaux: erreurBail, depart, erreurDepart,
   });
   const bailActif = !erreurBail && situation.peutSignaler;
+  const assistant = bailActif ? await chargerInterventions({ role: "locataire", organisationId: orgId }) : null;
   const logementQuitte = !bailActif && situation.historique;
   // Bail en préparation (recette 03/10) : dire ce qui manque, pas seulement
   // « contactez votre gestionnaire ».
@@ -69,9 +71,8 @@ export default async function PageSignalerIncident(
 
       <ReflexesUrgence surFormulaire={bailActif} interlocuteur={qui} />
       {bailActif ? (
-        <>
+        assistant ? <div id="votre-signalement">{assistant}</div> :
           <FormulaireIncidentLocataire compteId={user.id} orgId={orgId} interlocuteur={qui} />
-        </>
       ) : (
         <div className="loc-carte">
           <p className="text-sm text-muted-foreground">

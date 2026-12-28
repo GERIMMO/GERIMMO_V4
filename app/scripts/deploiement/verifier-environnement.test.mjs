@@ -40,8 +40,11 @@ test("une prévisualisation est refusée même si son URL de site indique la pro
 });
 
 const preproduction = {
-  VERCEL:"1", VERCEL_ENV:"preview", VERCEL_TARGET_ENV:"preproduction", GERIMMO_PREPRODUCTION_VALIDEE:"1",
-  NEXT_PUBLIC_SUPABASE_URL:"https://hlkbvmfybxwqathchsdz.supabase.co", VERCEL_URL:"gerimmo-v4-verification-gerimmo.vercel.app",
+  VERCEL:"1", VERCEL_ENV:"preview", VERCEL_TARGET_ENV:"recette", GERIMMO_PREPRODUCTION_VALIDEE:"1",
+  VERCEL_GIT_REPO_OWNER: "GERIMMO", VERCEL_GIT_REPO_SLUG: "GERIMMO_V4", VERCEL_GIT_COMMIT_REF: "socle",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fictive",
+  GERIMMO_PREVIEW_PROJECT_REF: "tzvlzfmmsaxyeekoslqm",
+  NEXT_PUBLIC_SUPABASE_URL:"https://tzvlzfmmsaxyeekoslqm.supabase.co", VERCEL_URL:"gerimmo-v4-verification-gerimmo.vercel.app",
   NEXT_PUBLIC_SITE_URL:"https://gerimmo-v4-verification-gerimmo.vercel.app",
 };
 test("seul l'environnement dédié, sans service externe, est autorisé",()=>{
@@ -70,3 +73,33 @@ test("le premier déploiement dérive son origine sans dépendre du domaine de p
 });
 
 test("la production sans configuration commerciale explicite est refusée",()=>{assert.throws(()=>verifierEnvironnement({VERCEL:"1",VERCEL_ENV:"production"}),/Construction suspendue/);});
+
+test("les anciennes cibles restent interdites même avec le drapeau de validation", () => {
+  for (const modification of [
+    { VERCEL_TARGET_ENV: "preview" },
+    { VERCEL_TARGET_ENV: "preview", GERIMMO_PREVIEW_PROJECT_REF: "a".repeat(20),
+      NEXT_PUBLIC_SUPABASE_URL: "https://aaaaaaaaaaaaaaaaaaaa.supabase.co" },
+    { VERCEL_TARGET_ENV: "preproduction", NEXT_PUBLIC_SUPABASE_URL: "https://hlkbvmfybxwqathchsdz.supabase.co" },
+  ]) assert.throws(() => verifierEnvironnement({ ...preproduction, ...modification }), /Construction suspendue/);
+});
+
+test("chaque branche du dépôt exige le projet de test et refuse les accès réels", () => {
+  for (const modification of [
+    { GERIMMO_PREVIEW_PROJECT_REF: "rddlxunppddzpsaatdaz", NEXT_PUBLIC_SUPABASE_URL: "https://rddlxunppddzpsaatdaz.supabase.co" },
+    { GERIMMO_PREVIEW_PROJECT_REF: "" }, { META_GRAPH_API_VERSION: "test" },
+    { VERCEL_GIT_COMMIT_REF: "main" }, { VERCEL_GIT_REPO_OWNER: "fork" },
+    { NEXT_PUBLIC_SUPABASE_URL: "https://autre.supabase.co" }, { SUPABASE_DB_URL: "interdit" },
+    { GERIMMO_PREPRODUCTION_VALIDEE: "" }, { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
+  ]) assert.throws(() => verifierEnvironnement({ ...preproduction, ...modification }), /Construction suspendue/);
+});
+
+test("recette est limitée aux branches socle et à Tira Tests", () => {
+  const env = preproduction;
+  assert.doesNotThrow(() => verifierEnvironnement(env));
+  assert.doesNotThrow(() => verifierEnvironnement({ ...env, VERCEL_GIT_COMMIT_REF: "socle-01-bail" }));
+  for (const modification of [
+    { VERCEL_GIT_COMMIT_REF: "main" }, { VERCEL_GIT_COMMIT_REF: "autre" },
+    { GERIMMO_PREVIEW_PROJECT_REF: "a".repeat(20), NEXT_PUBLIC_SUPABASE_URL: "https://aaaaaaaaaaaaaaaaaaaa.supabase.co" },
+    { SUPABASE_SERVICE_ROLE_KEY: "interdit" }, { VERCEL_ENV: "production" },
+  ]) assert.throws(() => verifierEnvironnement({ ...env, ...modification }), /Construction suspendue/);
+});

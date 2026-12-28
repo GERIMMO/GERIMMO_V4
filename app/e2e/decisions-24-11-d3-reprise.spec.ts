@@ -1,3 +1,4 @@
+import { repereFictif } from "./local/repere-fictif";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
@@ -30,7 +31,7 @@ test("B1 et M1 : un devis pour deux retenues, l'état des lieux déjà rangé po
   const db = baseFictive();
   test.skip(!db, "Base API fictive locale requise");
   await db!.connect();
-  const bien = randomUUID(), lot = randomUUID(), bailleur = randomUUID(), personne = randomUUID(), bail = randomUUID(), autreBail = randomUUID(), restitution = randomUUID(), marque = bien.slice(0, 8);
+  const bien = randomUUID(), lot = randomUUID(), bailleur = randomUUID(), personne = randomUUID(), bail = randomUUID(), autreBail = randomUUID(), restitution = randomUUID(), marque = repereFictif();
   const devis = pdfFictif(), edlSortie = pdfFictif(), pieceAutreBail = pdfFictif();
   const empreinte = (octets: Buffer) => createHash("sha256").update(octets).digest("hex");
   try {
@@ -133,7 +134,7 @@ test("M4 et M7 : parking sans notice exigée ; les anciennes versions de la noti
   const db = baseFictive();
   test.skip(!db, "Base API fictive locale requise");
   await db!.connect();
-  const marque = randomUUID().slice(0, 8), bailleur = randomUUID(), locataire = randomUUID();
+  const marque = repereFictif(), bailleur = randomUUID(), locataire = randomUUID();
   const dossier = { logement: { bien: randomUUID(), lot: randomUUID(), bail: randomUUID(), type: "appartement" }, parking: { bien: randomUUID(), lot: randomUUID(), bail: randomUUID(), type: "parking" } };
   try {
     await db!.query("begin");

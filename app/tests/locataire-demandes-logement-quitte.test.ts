@@ -101,6 +101,21 @@ describe("La lecture partagée avec l'accueil", () => {
 });
 
 describe("Mes demandes, logement quitté", () => {
+  it("affiche l’horaire partagé dans la page du logement actuel et le retire après le départ", async () => {
+    banc.donnees = { mon_bail_locataire: [{ etat: "actif" }], mes_dates_intervention: [{
+      intervention: "abcd1234-5678", etat: "reporte", debut: "2027-01-08T09:00:00Z", fin: "2027-01-08T10:00:00Z",
+    }] };
+    const html = await rendre(PageDemandes);
+    expect(html).toContain("Intervention ABCD1234");
+    expect(html).toContain("Reporté au nouvel horaire");
+    // Le bail de la colocation continue, mais cette personne ne le voit plus parmi ses baux actifs.
+    banc.donnees.mon_bail_locataire = [];
+    banc.donnees.mon_depart_individuel_locataire = true;
+    const apres = await rendre(PageDemandes);
+    expect(apres).toContain("Vous avez quitté ce logement");
+    expect(apres).not.toContain("Intervention ABCD1234");
+  });
+
   it("bail terminé (agence), aucune demande : l'historique reste, plus de nouvelle demande, l'agence de gestion à contacter", async () => {
     banc.adhesionActive = false;
     const html = await rendre(PageDemandes);

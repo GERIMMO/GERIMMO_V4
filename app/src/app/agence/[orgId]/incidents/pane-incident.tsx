@@ -1,3 +1,4 @@
+import { dossierLisible, factureLisible } from "@/lib/reperes-intervention";
 import { PresentationSignalementIncident } from "@/components/presentation-signalement-incident";
 import { CadreIncident, NavigationIncident, RubriqueIncident } from "@/components/navigation-incident";
 import { consigneIncident, libelleEtatIncidentProprietaire } from "@/lib/consigne-incident";
@@ -305,20 +306,20 @@ export async function PaneIncident({
       case "facture_deposee":
         return [
           d.montant_ttc_cents != null
-            ? `${d.numero ? `n° ${d.numero} · ` : ""}${eur(centsEnEuros(Number(d.montant_ttc_cents)))}`
+            ? `${d.numero ? `${factureLisible(String(d.numero), undefined, "n°")} · ` : ""}${eur(centsEnEuros(Number(d.montant_ttc_cents)))}`
             : null,
           mentionEcartChronologie(d, formaterDateHeure),
         ].filter(Boolean).join(" · ") || null;
       // Audit palier 1 (P1-03) : la facture refusée, avec ce que l'artisan doit corriger.
       case "facture_refusee":
         return [
-          d.numero ? `n° ${d.numero}` : null,
+          d.numero ? factureLisible(String(d.numero), undefined, "n°") : null,
           d.motif ? `« ${d.motif} »` : null,
         ].filter(Boolean).join(" — ") || null;
       // D23 : le règlement déclaré (jamais exécuté par Gerimmo) et son retrait, dans les mots du gérant.
       case "facture_reglee":
         return [
-          d.numero ? `n° ${d.numero}` : null,
+          d.numero ? factureLisible(String(d.numero), undefined, "n°") : null,
           d.montant_cents != null ? eur(centsEnEuros(Number(d.montant_cents))) : null,
           d.date_reglement ? `le ${formaterDate(String(d.date_reglement))}` : null,
           d.moyen ? (MOYENS_REGLEMENT[String(d.moyen) as MoyenReglement] ?? String(d.moyen)).toLowerCase() : null,
@@ -326,7 +327,7 @@ export async function PaneIncident({
         ].filter(Boolean).join(" · ") || null;
       case "reglement_retire":
         return [
-          d.numero ? `n° ${d.numero}` : null,
+          d.numero ? factureLisible(String(d.numero), undefined, "n°") : null,
           d.montant_cents != null ? eur(centsEnEuros(Number(d.montant_cents))) : null,
           d.motif ? `« ${d.motif} »` : null,
         ].filter(Boolean).join(" · ") || null;
@@ -384,7 +385,7 @@ export async function PaneIncident({
         ].filter(Boolean).join(" · ") || null;
       case "facture_relancee":
         return [
-          d.numero ? `n° ${d.numero}` : null,
+          d.numero ? factureLisible(String(d.numero), undefined, "n°") : null,
           d.relance != null ? `relance n° ${d.relance}` : null,
           d.jours_depuis_depot != null ? `déposée depuis ${d.jours_depuis_depot} jours` : null,
           d.etat === "deposee" ? "pas encore contrôlée"
@@ -493,7 +494,7 @@ export async function PaneIncident({
     ? descriptionSignalement.slice(titreAffiche.length + 1).trim()
     : descriptionSignalement.toLocaleLowerCase("fr-FR") === titreAffiche.toLocaleLowerCase("fr-FR") ? "" : descriptionSignalement;
   const presentationSignalement = estProprietaire && <PresentationSignalementIncident
-    compact numero={incident.numero} titre={titreAffiche}
+    compact numero={dossierLisible(incident.numero)} titre={titreAffiche}
     statut={<>{incident.urgence === "urgente" && <span className="puce puce-rouge">Urgent</span>}<span className={`incident-statut ${COULEURS_ETAT_INCIDENT[incident.etat] ?? "puce puce-grise"}`}>{libelleEtatIncidentProprietaire(incident.etat)}</span></>}
     lieu={<div>{lot ? <Link href={`${base}/parc/${lot.bien_id}/lots/${lot.id}`}>{lot.nom}</Link> : <Link href={`${base}/parc?sel=bien:${incident.bien_id}`}>{bienConcerne?.nom ?? "Bien"} · Parties communes</Link>}{(chambre || incident.piece) && <span> · {[...new Set([chambre, incident.piece].filter(Boolean))].join(" · ")}</span>}{incident.anciennete && <small>Depuis : {incident.anciennete}</small>}{/* Audit palier 1, P2-02 : lu sans déplier, avant de proposer un créneau. */}{incident.disponibilites_locataire && <small data-disponibilites-locataire>Disponibilités du locataire : {incident.disponibilites_locataire}</small>}</div>}
     informations={informationsSignalement} description={descriptionSansTitre || null}
@@ -661,7 +662,7 @@ export async function PaneIncident({
     return <CadreIncident key={incidentId} actif={estProprietaire} action={actionPrincipale} etat={etatIncident}><div className="incident-dossier incident-communs min-w-0 space-y-3" data-proprietaire={estProprietaire || undefined}>
       {estProprietaire ? presentationSignalement : (
       <section className="incident-entete" aria-label="Résumé du signalement des parties communes">
-        <div className="incident-entete-haut"><div><p className="incident-reference">{incident.numero}</p><h2>{incident.titre?.trim() || "Incident du bâtiment"}</h2></div><span className={`incident-statut ${COULEURS_ETAT_INCIDENT[incident.etat]??"puce puce-grise"}`}>{ETATS_INCIDENT[incident.etat]??incident.etat}</span></div>
+        <div className="incident-entete-haut"><div><p className="incident-reference">{dossierLisible(incident.numero)}</p><h2>{incident.titre?.trim() || "Incident du bâtiment"}</h2></div><span className={`incident-statut ${COULEURS_ETAT_INCIDENT[incident.etat]??"puce puce-grise"}`}>{ETATS_INCIDENT[incident.etat]??incident.etat}</span></div>
         <p className="incident-commun-lieu"><Building2 size={16} aria-hidden="true"/>{bienIncident?.nom??"Bien"} · Parties communes</p>
         {note && note.trim().toLocaleLowerCase("fr-FR") !== incident.titre?.trim().toLocaleLowerCase("fr-FR") && <p className="incident-description-resume">{note}</p>}
       </section>
@@ -689,7 +690,7 @@ export async function PaneIncident({
       <section className="incident-entete" aria-label="Résumé du signalement">
         <div className="incident-entete-haut">
           <div>
-            <p className="incident-reference">{incident.numero}{!estProprietaire && <> · <time dateTime={incident.created_at}>{formaterDateHeure(incident.created_at)}</time></>}</p>
+            <p className="incident-reference">{dossierLisible(incident.numero)}{!estProprietaire && <> · <time dateTime={incident.created_at}>{formaterDateHeure(incident.created_at)}</time></>}</p>
             <h2>{estProprietaire ? titreIncidentProprietaire(incident) : titreIncident(incident.categorie)}</h2>
           </div>
           <div className="incident-badges">

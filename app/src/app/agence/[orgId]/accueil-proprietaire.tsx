@@ -1,3 +1,4 @@
+import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import { deElide } from "@/lib/elision";
 import { chargerTachesConsommations } from "@/lib/taches-consommations";
 import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges";
@@ -77,11 +78,11 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       if (incident) {
         incidentsAvecActions.add(incident.id);
         return <li key={a.cle} className={styles.demandeIncident}>
-          <div className={styles.titreIncident}><div><h3>{a.titre}</h3>{contexteAction(a) && <p>{contexteAction(a)}</p>}{a.detail && a.detail.trim() !== incident.description?.trim() && <p>{a.detail}</p>}</div>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}</div>
+          <div className={styles.titreIncident}><div><h3>{titreAlerteLisible(a.titre)}</h3>{contexteAction(a) && <p>{contexteAction(a)}</p>}{a.detail && a.detail.trim() !== incident.description?.trim() && <p>{a.detail}</p>}</div>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}</div>
           <ActionsRapidesIncident orgId={orgId} href={`${base}/incidents?sel=${incident.id}`} incident={incident} lectureSeule={lectureSeule} />
         </li>;
       }
-      return <li key={a.cle}><Link className={styles.rang} href={cible(a)}><span><b>{a.titre}</b>{contexteAction(a) && <small className={styles.contexte}>{contexteAction(a)}</small>}{a.detail && <small>{a.detail}</small>}{a.echeance && <small>{echeanceDeTache(a.echeance.slice(0, 10), dateDeReference(aujourdHui))?.texte}</small>}</span><span className={styles.geste}>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}{geste(a)}<ArrowRight size={14} aria-hidden="true" /></span></Link></li>;
+      return <li key={a.cle}><Link className={styles.rang} href={cible(a)}><span><b>{titreAlerteLisible(a.titre)}</b>{contexteAction(a) && <small className={styles.contexte}>{contexteAction(a)}</small>}{a.detail && <small>{a.detail}</small>}{a.echeance && <small>{echeanceDeTache(a.echeance.slice(0, 10), dateDeReference(aujourdHui))?.texte}</small>}</span><span className={styles.geste}>{a.criticite === "critique" && <strong className={styles.urgent}>Prioritaire</strong>}{geste(a)}<ArrowRight size={14} aria-hidden="true" /></span></Link></li>;
     })}</ul>
   </section>;
   const nomMois = moisEnFrancais(mois);

@@ -148,9 +148,9 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     roles: [
       ...rolesDePersonne(p.id, liens, role === "proprietaire_direct"),
       ...(!liens.locataires.has(p.id) && enPreparation.locataires.has(p.id)
-        ? [{ libelle: "Locataire · bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" }] : []),
+        ? [{ libelle: "Locataire · Bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" }] : []),
       ...(!liens.garants.has(p.id) && enPreparation.garants.has(p.id)
-        ? [{ libelle: "Garant · bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" }] : []),
+        ? [{ libelle: "Garant · Bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" }] : []),
     ],
     messagesNonLus: nonLusParPersonne.get(p.id) ?? 0,
   }));

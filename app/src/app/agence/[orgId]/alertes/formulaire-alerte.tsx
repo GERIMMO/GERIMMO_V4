@@ -9,6 +9,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LegendeChamps } from "@/components/titre-ecran";
+import type { CibleRappel } from "@/lib/rattachements-rappels";
 
 type Membre = { account_id: string; email: string; role: string };
 
@@ -17,12 +18,14 @@ export function FormulaireAlerte({
   membres,
   estResponsable,
   estProprietaire = false,
+  ciblesRappel,
 }: {
   orgId: string;
   membres: Membre[];
   // Seul le responsable de l'agence peut confier à tout le monde
   estResponsable: boolean;
   estProprietaire?: boolean;
+  ciblesRappel?: CibleRappel[] | null;
 }) {
   const actionLiee = creerAlerte.bind(null, orgId);
   const [etat, action] = useActionState<EtatAlerte, FormData>(
@@ -70,6 +73,29 @@ export function FormulaireAlerte({
         <Label htmlFor="echeance">Échéance (facultatif)</Label>
         <Input id="echeance" name="echeance" type="date" defaultValue={etat.valeurs?.echeance} />
       </div>
+      {ciblesRappel && ciblesRappel.length > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="rattachement-rappel">Bien ou lot (facultatif)</Label>
+          <select
+            id="rattachement-rappel"
+            name="rattachement"
+            defaultValue={etat.valeurs?.rattachement ?? ""}
+            className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
+            aria-invalid={Boolean(etat.erreurRattachement)}
+            aria-describedby={etat.erreurRattachement ? "erreur-rattachement-rappel" : undefined}
+          >
+            <option value="">Sans rattachement</option>
+            {(["bien", "lot"] as const).map((type) => {
+              const cibles = ciblesRappel.filter((cible) => cible.type === type);
+              return cibles.length > 0 && <optgroup key={type} label={type === "bien" ? "Biens" : "Lots"}>
+                {cibles.map((cible) => <option key={cible.id} value={`${cible.type}:${cible.id}`}>{cible.libelle}</option>)}
+              </optgroup>;
+            })}
+          </select>
+        </div>
+      )}
+      {ciblesRappel === null && <p className="err" role="status">Impossible de lire les biens et les lots. Rechargez la page pour rattacher le rappel.</p>}
+      {etat.erreurRattachement && <p id="erreur-rattachement-rappel" className="err" role="alert">{etat.erreurRattachement}</p>}
       {/* Seul dans l'espace (le propriétaire en gestion directe, le plus
           souvent) : l'alerte lui revient d'office. Choisir son propre e-mail
           dans une liste d'une ligne était un clic en trop à chaque création

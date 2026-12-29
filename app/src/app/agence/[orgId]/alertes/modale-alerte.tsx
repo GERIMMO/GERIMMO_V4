@@ -19,6 +19,7 @@ import { Modale } from "@/components/ui/modale";
 import { afficherToast } from "@/components/ui/toast";
 import { useRacineEspace } from "@/components/racine-espace-contexte";
 import { MARQUE } from "@/lib/marque";
+import type { LienRattachementRappel } from "@/lib/rattachements-rappels";
 
 export type AlerteRang = {
   id: string;
@@ -31,6 +32,7 @@ export type AlerteRang = {
   assigned_all: boolean;
   escalades: unknown;
   details: Record<string, unknown> | null;
+  rattachementRappel?: LienRattachementRappel;
 };
 
 export type Membre = { account_id: string; email: string; role: string };
@@ -151,6 +153,9 @@ export function ModaleAlerte({
           <p>Sans échéance.</p>
         )}
         {nbEscalades > 0 && <p>Transmise {nbEscalades} fois.</p>}
+        {alerte.rattachementRappel && <Link href={alerte.rattachementRappel.href} className="lien-discret">
+          {alerte.rattachementRappel.libelle}
+        </Link>}
       </div>
 
       {/* LE GESTE, EN PREMIER ET EN GRAND. C'est la seule chose de cette modale

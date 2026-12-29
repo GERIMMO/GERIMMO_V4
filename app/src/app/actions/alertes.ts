@@ -6,9 +6,11 @@ import { verifierGerant } from "@/lib/ged-acces";
 import { ASSIGNATION_TOUS } from "@/lib/alertes";
 import { ROLES_RESPONSABLES } from "@/lib/ged";
 import { valeursDuFormulaire } from "@/lib/formulaires";
+import { lireChoixRattachement, verifierRattachementRappel } from "@/lib/rattachements-rappels";
 
 export type EtatAlerte = {
   erreur?: string;
+  erreurRattachement?: string;
   succes?: string;
   // Saisie renvoyée en erreur pour que le formulaire la repose (recette 22/08)
   valeurs?: Record<string, string>;
@@ -58,6 +60,7 @@ export async function creerAlerte(
   const criticite = String(formData.get("criticite") ?? "normale");
   const echeance = String(formData.get("echeance") ?? "");
   const assignee = String(formData.get("assignee") ?? "");
+  const rattachement = formData.get("rattachement");
 
   if (!titre) return { erreur: "Le titre est obligatoire.", valeurs };
   if (!["informative", "normale", "critique"].includes(criticite)) {
@@ -76,6 +79,22 @@ export async function creerAlerte(
     if (refus) return { erreur: refus, valeurs };
   }
 
+  const cible = rattachement ? lireChoixRattachement(String(rattachement)) : null;
+  if (rattachement) {
+    if (!cible || role !== "proprietaire_direct") {
+      return { erreurRattachement: "Choisissez un bien ou un lot de votre espace.", valeurs };
+    }
+    const controle = await verifierRattachementRappel(supabase, orgId, cible);
+    if (!controle.accessible) {
+      return {
+        erreurRattachement: controle.erreur
+          ? "Impossible de vérifier le bien ou le lot. Réessayez dans un instant."
+          : "Ce bien ou ce lot n’est pas disponible dans votre espace.",
+        valeurs,
+      };
+    }
+  }
+
   const { error } = await supabase.from("alerts").insert({
     organization_id: orgId,
     type: "manuelle",
@@ -84,6 +103,7 @@ export async function creerAlerte(
     echeance: echeance || null,
     assignee_account_id: assignee === ASSIGNATION_TOUS ? null : assignee,
     assigned_all: assignee === ASSIGNATION_TOUS,
+    ...(cible ? { details: { rattachement_rappel: cible } } : {}),
   });
   if (error) return { erreur: `Création impossible : ${sansJargon(error.message)}`, valeurs };
 

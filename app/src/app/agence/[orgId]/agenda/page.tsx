@@ -94,7 +94,7 @@ export default async function PageAgenda({ params, searchParams }: {
   const { orgId } = await params;
   // cache() : même lecture que le layout et que l'action, pour la mention
   // « Mon portefeuille » de l'agent (comme Loyers, Statistiques, Messages).
-  const { supabase, user, role, estProprietaire } = await verifierAccesEspace(orgId);
+  const { supabase, user, role, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const sp = await searchParams;
@@ -126,7 +126,7 @@ export default async function PageAgenda({ params, searchParams }: {
         lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille) =>
           chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, portefeuille),
         ),
-        chargerRappelsAgenda(supabase, orgId, user.id, agenda.mois, base, aujourdhui),
+        chargerRappelsAgenda(supabase, orgId, user.id, agenda.mois, base, aujourdhui, role === "proprietaire_direct" && !traverseeLectureSeule),
       ])
     : [null, null];
 

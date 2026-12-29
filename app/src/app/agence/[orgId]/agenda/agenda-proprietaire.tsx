@@ -7,6 +7,7 @@ import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import type { chargerAgendaGestion, RendezVousGestion } from "@/app/actions/agenda-gestion";
 import { jourParis, decalerJour, TAILLE_PAGE_AGENDA } from "@/lib/agenda-gestion";
 import { compteEcheances, echeancesParJour, type EcheanceAgenda, type NatureEcheance } from "@/lib/echeances-agenda";
+import type { LectureRappelsAgenda } from "@/lib/rappels-agenda";
 import { premier } from "@/lib/postgrest";
 import { jourLong, heure, creneauTexte, STATUTS_MISSION } from "@/app/artisan/libelles";
 import { EchecLecture } from "../documents/echec-lecture";
@@ -54,7 +55,12 @@ function Echeance({ echeance: e, base }: { echeance: EcheanceAgenda; base: strin
       {e.etat && <span className={styles.etatEcheance} data-etat-echeance>{e.etat}</span>}
     </span>
     <ArrowRight size={15} aria-hidden="true" className={styles.flecheEcheance} />
-  </Link><LienDecompteDepart base={base} documentId={e.decompteDocumentId} /></li>;
+  </Link>
+    <LienDecompteDepart base={base} documentId={e.decompteDocumentId} />
+    {e.rattachementRappel && <Link href={e.rattachementRappel.href} className="lien-discret ml-2 mt-1 inline-block text-sm">
+      {e.rattachementRappel.libelle}
+    </Link>}
+  </li>;
 }
 
 // Audit du 10/12 (ADM-04) : ces trois morceaux servent aussi à l'agenda de l'agence et de l'agent (page.tsx), pour
@@ -89,7 +95,7 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
   agenda: Agenda; comptesVues: Record<string, number> | null; base: string; aujourdhui: string;
   /** Loyers, états des lieux, fins et termes des baux, congés et dates limites du mois affiché ; `null` hors du calendrier. */
   echeances?: { liste: EcheanceAgenda[]; erreur: boolean } | null;
-  rappels?: { liste: EcheanceAgenda[]; erreur: boolean } | null;
+  rappels?: LectureRappelsAgenda | null;
 }) {
   const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra })}`;
   const lienMois = (mois: string, jour?: string) => lien("mois", { mois, ...(jour ? { jour } : {}) });
@@ -162,6 +168,7 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
         <footer className={styles.legende}><span><i className={styles.repereAujourdhui} />Aujourd’hui</span><span><i className={styles.repereSelection} />Jour sélectionné</span><span><i className={styles.repereRendezVous} />Rendez-vous</span>{echeances && <span><i className={styles.repereEcheance} />Échéance</span>}<span className={styles.fuseau}>Heure de Paris</span></footer>
         {echeances?.erreur && <EcheancesIllisibles />}
         {rappels?.erreur && <RappelsIllisibles />}
+        {rappels?.erreurRattachements && <p className={styles.echeancesIllisibles} role="status">Les biens et lots liés aux rappels n’ont pas pu être lus. Rechargez la page pour réessayer.</p>}
       </section>
 
       <section id="rendez-vous-du-jour" className={styles.journee} aria-live="polite" aria-label={`Rendez-vous du ${jourLong(`${agenda.jour}T12:00:00Z`)}`}>

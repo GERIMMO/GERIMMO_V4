@@ -17,6 +17,7 @@
 // Ce module ne dépend d'aucune API serveur : il transforme des lignes lues en échéances affichables.
 
 import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";
+import type { LienRattachementRappel } from "./rattachements-rappels";
 
 export type NatureEcheance = "loyer" | "edl" | "fin_bail" | "conge" | "limite_revision" | "terme_bail" | "limite_conge_bailleur" | "rappel";
 
@@ -34,6 +35,7 @@ export type EcheanceAgenda = {
   aFaire: boolean;
   href: string;
   decompteDocumentId?: string;
+  rattachementRappel?: LienRattachementRappel;
 };
 
 export type LoyerLu = {

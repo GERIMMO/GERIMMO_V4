@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EcheanceAgenda } from "./echeances-agenda";
+import { chargerCiblesRappels, lierRattachementRappel, rattachementDeRappel, valeurRattachement } from "./rattachements-rappels";
 
 const PLAFOND_RAPPELS = 500;
+export type LectureRappelsAgenda = { liste: EcheanceAgenda[]; erreur: boolean; erreurRattachements?: boolean };
 
 /** Un rappel déjà créé dans « À faire » apparaît au jour de son échéance dans l'agenda. */
 export async function chargerRappelsAgenda(
@@ -11,9 +13,10 @@ export async function chargerRappelsAgenda(
   mois: { premier: string; suivant: string },
   base: string,
   aujourdhui: string,
-): Promise<{ liste: EcheanceAgenda[]; erreur: boolean }> {
+  avecRattachements = false,
+): Promise<LectureRappelsAgenda> {
   const { data, error } = await supabase.from("alerts")
-    .select("id, titre, echeance")
+    .select("id, titre, echeance, details")
     .eq("organization_id", orgId)
     .eq("type", "manuelle")
     .eq("statut", "ouverte")
@@ -24,8 +27,12 @@ export async function chargerRappelsAgenda(
     .order("id")
     .limit(PLAFOND_RAPPELS + 1);
   if (error || !data || data.length > PLAFOND_RAPPELS) return { liste: [], erreur: true };
+  const cibles = avecRattachements && data.some((ligne) => rattachementDeRappel(ligne.details))
+    ? await chargerCiblesRappels(supabase, orgId, base)
+    : [];
+  const ciblesParChoix = new Map(cibles?.map((cible) => [valeurRattachement(cible), cible]));
   return {
-    liste: data.map(({ id, titre, echeance }) => ({
+    liste: data.map(({ id, titre, echeance, details }) => ({
       cle: `rappel-${id}`,
       jour: echeance,
       nature: "rappel",
@@ -34,7 +41,9 @@ export async function chargerRappelsAgenda(
       etat: null,
       aFaire: echeance <= aujourdhui,
       href: `${base}/alertes?traiter=${id}`,
+      ...(ciblesParChoix.size > 0 ? { rattachementRappel: lierRattachementRappel(details, ciblesParChoix) } : {}),
     })),
     erreur: false,
+    ...(cibles === null ? { erreurRattachements: true } : {}),
   };
 }

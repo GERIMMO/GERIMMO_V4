@@ -239,6 +239,9 @@ export function ListeAlertes({
               {libelle}
             </div>
           )}
+          {a.rattachementRappel && <Link href={a.rattachementRappel.href} className="lien-discret relative z-10 text-sm">
+            {a.rattachementRappel.libelle}
+          </Link>}
           {echeance && (
             <div className={`consequence-alerte${enRetard ? " en-retard" : ""}`}>{echeance}</div>
           )}

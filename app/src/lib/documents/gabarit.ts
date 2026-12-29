@@ -13,13 +13,12 @@
 
 import { createHash } from "node:crypto";
 import { CSS_POLICES } from "./polices";
-import { ORIGINE_DEFINITIVE_SITE } from "@/lib/site";
 import { jourDuMois } from "@/lib/jour-du-mois";
 import { MARQUE } from "../marque";
 
 export const VERSION_MODELES = "2026.11-g8";
 // Le domaine de marque imprimé est identique sur les PDF de tous les déploiements.
-export const DOMAINE_PIED_DOCUMENT = new URL(ORIGINE_DEFINITIVE_SITE).hostname;
+export const DOMAINE_PIED_DOCUMENT = `www.${MARQUE.domaine}`;
 
 // ------------------------------------------------------------------
 // La charte, en valeurs imprimables

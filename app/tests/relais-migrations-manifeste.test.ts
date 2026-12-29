@@ -447,6 +447,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261228175510_socle_livre_fiscal.sql",
       "20261228235347_socle_livraison_sci.sql",
       "20261229152136_socle_projection_offres.sql",
+      "20261229172050_socle_acces_visites.sql",
     ]);
   });
 

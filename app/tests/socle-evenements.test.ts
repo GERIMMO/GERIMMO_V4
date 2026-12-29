@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierReportVisite, verifierAvisVisite, verifierAccesVisite } from "./socle/acces-visites";
 import { verifierCycleOffre, verifierFicheOffre, verifierSchemaOffre } from "./socle/projection-offres";
 import { verifierBailSci, verifierRepriseSci, verifierLectureSci, verifierSchemaSci } from "./socle/livraison-sci";
 import { verifierRecetteLivre, verifierAncienFormulaire, verifierSchemaLivre, verifierPiecesLivre } from "./socle/livre-fiscal";
@@ -162,6 +163,10 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           expect(droits.rows).toEqual([{ acces: false }]);
         }
       };
+      const acces = "20261229172050_socle_acces_visites";
+      const retirerAcces = readFileSync(`supabase/retours-arriere/${acces}.retour.sql`, "utf8");
+      await connexion.query(retirerAcces);
+      await connexion.query(retirerAcces);
       const projection = "20261229152136_socle_projection_offres";
       await connexion.query(readFileSync(`supabase/retours-arriere/${projection}.retour.sql`, "utf8"));
       await verifierDroits();
@@ -225,6 +230,9 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const contratOffres = readFileSync(`supabase/migrations/${projection}.sql`, "utf8");
       await connexion.query(contratOffres);
       await connexion.query(contratOffres);
+      const ajoutAcces = readFileSync(`supabase/migrations/${acces}.sql`, "utf8");
+      await connexion.query(ajoutAcces);
+      await connexion.query(ajoutAcces);
       await verifierDroits();
       for (const [type] of contrats) {
         const precedent = existant.find(ligne => ligne.type === type);
@@ -330,6 +338,12 @@ test.skipIf(!url)("exclusion SQL, ne pas interrompre la mission ou la facture", 
 test.skipIf(!url)("exclusion SQL, accord de mission simultané", () =>
   banc.avecBase(verifierCourseExclusion));
 
+test.skipIf(!url)("visites SQL, compte relié, déplacement atomique et reprise", () =>
+  banc.avecBase(verifierReportVisite));
+test.skipIf(!url)("visites SQL, accès révoqué et annulation avant la confirmation", () =>
+  banc.avecBase(verifierAvisVisite));
+test.skipIf(!url)("visites SQL, Q127, isolation et retour des droits à vide seulement", () =>
+  banc.avecBase(verifierAccesVisite));
 test.skipIf(!url)("visites SQL, deux candidats, une place, annulation et refus entre organisations", () =>
   banc.avecBase(verifierVisites));
 test.skipIf(!url)("visites SQL, une intervention, une autre offre ou une date passée ne réservent rien", () =>

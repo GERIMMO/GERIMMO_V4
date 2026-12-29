@@ -7,28 +7,62 @@ import { traiterUneLivraison } from "@/socle/evenements";
 import { inscrirePlace, libererVisite, reserverPlace } from "@/socle/visites";
 import { logement, session } from "./banc-intervention";
 
-// 03 n'est pas encore raccordé. Simuler uniquement ses messages, jamais
-// une écriture dans les annonces ou les dossiers des candidats.
+// Une offre fictive déjà ouverte pour les tests du planning de 09.
+// Les deux faits de préparation sont exclus du décompte des réponses.
 export async function exempleVisite(pool: Pool) {
   const b = await logement(pool);
   const place = { organisationId: b.organisationId, lotId: b.lotId, offreId: randomUUID(), creneauId: randomUUID() };
   const org = b.organisationId;
+  const cycle = randomUUID(), fiche = randomUUID();
+  const { rows: [vacance] } = await pool.query("select socle.emettre($1,'lot.vacant',$2,$3) id",
+    [org,cycle,{ lot_id:b.lotId }]);
+  const { rows: [correction] } = await pool.query("select socle.emettre($1,'fiche_location.actualisee',$2,$3) id",
+    [org,fiche,{ fiche_id:fiche, lot_id:b.lotId }]);
+  await pool.query(`insert into socle.cycles_occupation(organization_id,lot_id,id,revision,vacant_le,evenement_id)
+    values ($1,$2,$3,1,public.aujourdhui_paris(),$4)`,[org,b.lotId,cycle,vacance.id]);
+  await pool.query(`insert into socle.fiches_location
+    (organization_id,lot_id,id,evenement_vacance_id,evenement_id,revision_source,contenu)
+    values ($1,$2,$3,$4,$5,1,'{}')`,[org,b.lotId,fiche,vacance.id,correction.id]);
+  await pool.query(`insert into socle.offres_location
+    (organization_id,lot_id,id,evenement_vacance_id,revision_source,etat,annonce,controles)
+    values ($1,$2,$3,$4,1,'ouverte','{}','{}')`,[org,b.lotId,place.offreId,vacance.id]);
   const donnees = () => ({
     demande_id: randomUUID(), offre_id: place.offreId, creneau_id: place.creneauId, candidat_id: randomUUID(),
   });
   async function emettre(d = donnees(), organisation = org) {
     const { rows: [fait] } = await pool.query(
       "select socle.emettre($1,'visite.demandee',$2,$3) id",[organisation,d.demande_id,d]);
+    if (organisation === org && d.offre_id === place.offreId) {
+      await inscrireVisiteurFictif(pool,place,d.candidat_id);
+      await pool.query(`insert into socle.intentions_visite(organization_id,evenement_id,offre_id,candidat_id)
+        values ($1,$2,$3,$4) on conflict do nothing`,[org,fait.id,d.offre_id,d.candidat_id]);
+    }
     return fait.id as string;
   }
   const reponses = async () => (await pool.query(
     `select type,donnees from socle.evenements where organization_id=$1
-       and type<>'visite.demandee' order by cree_le,id`,[org])).rows;
+       and type<>'visite.demandee' and id not in ($2,$3) order by cree_le,id`,
+    [org,vacance.id,correction.id])).rows;
   const actives = async () => (await pool.query(
     `select demande_id,visite_id from socle.demandes_visites where organization_id=$1
        and visite_id is not null and annulee_le is null`,[org])).rows;
   session.compte = b.bailleur;
   return { b, place, org, donnees, emettre, reponses, actives };
+}
+
+// Compte fictif sans adhésion à l'organisation du bailleur.
+export async function inscrireVisiteurFictif(pool: Pool, a: { organisationId: string; offreId: string },
+  candidat: string = randomUUID()) {
+  const { rows: [existant] } = await pool.query<{ compte_id:string }>(
+    "select compte_id from socle.acces_visites where organization_id=$1 and offre_id=$2 and candidat_id=$3",
+    [a.organisationId,a.offreId,candidat]);
+  if (existant) return existant.compte_id;
+  const id = randomUUID();
+  await pool.query(`insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
+    values ($1,'authenticated','authenticated',$2,'x',now(),'{}','{}')`, [id,id+"@test.invalid"]);
+  await pool.query(`insert into socle.acces_visites(organization_id,offre_id,candidat_id,compte_id)
+    values ($1,$2,$3,$4)`,[a.organisationId,a.offreId,candidat,id]);
+  return id;
 }
 
 const debut = () => new Date(Date.now()+10*86400000).toISOString();

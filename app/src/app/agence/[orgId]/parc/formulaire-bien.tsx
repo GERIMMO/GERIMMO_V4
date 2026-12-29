@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label } from "@/components/pastille-bail";
 import { createClient } from "@/lib/supabase/client";
-import { communeEvidente, type CommuneReseau } from "@/lib/reseau";
+import { communeEvidente, nomCommuneNormalise, type CommuneReseau } from "@/lib/reseau";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { MARQUE } from "@/lib/marque";
 import { LegendeChamps } from "@/components/titre-ecran";
@@ -64,7 +64,9 @@ function verifierControleBien(controle: ControleBien): string | undefined {
     return CHAMPS_REQUIS[nom] ?? "Ce champ est obligatoire.";
   }
   if (nom === "annee_construction") {
-    return verifierAnneeConstruction(Number(valeur), new Date().getFullYear()) ?? undefined;
+    const annee = lireDecimal(valeur);
+    if ("erreur" in annee || !Number.isInteger(annee.valeur)) return "Saisissez une année de construction entière.";
+    return verifierAnneeConstruction(annee.valeur, new Date().getFullYear()) ?? undefined;
   }
   if (nom === "pieces" && validite.rangeUnderflow) return "Le nombre de pièces doit être au moins égal à 1.";
   if (nom === "surface_m2") {
@@ -284,7 +286,11 @@ export function FormulaireBien({
     };
   }, [codePostal]);
   const communesDuCodePostal = communes.filter(c => c.codes_postaux.includes(codePostal.trim()));
-  const communeProposee = communeEvidente(communesDuCodePostal, ville);
+  const villeNormalisee = nomCommuneNormalise(ville);
+  const communeProposee = communeEvidente(
+    communesDuCodePostal.filter(c => nomCommuneNormalise(c.nom) === villeNormalisee),
+    ville,
+  );
   const communeRetenue = communesDuCodePostal.some((c) => c.code === commune)
     ? commune
     : communeProposee?.code ?? "";

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { estUuid } from "./identifiants";
 import { lireToutesLesPages } from "./lecture-complete";
+import { libelleLot } from "./parc";
 
 type RattachementRappel = { type: "bien" | "lot"; id: string };
 export type LienRattachementRappel = { href: string; libelle: string };
@@ -15,6 +16,10 @@ export function lireChoixRattachement(valeur: string): RattachementRappel | null
 
 export function valeurRattachement(cible: RattachementRappel): string {
   return `${cible.type}:${cible.id}`;
+}
+
+export function libelleRattachement(cible: CibleRappel): string {
+  return `${cible.type === "bien" ? "Bien" : "Lot"} — ${cible.libelle}`;
 }
 
 export function rattachementDeRappel(details: Record<string, unknown> | null): RattachementRappel | null {
@@ -60,7 +65,7 @@ export async function chargerCiblesRappels(supabase: SupabaseClient, orgId: stri
   for (const lot of lots.lignes) {
     const bien = biensParId.get(lot.bien_id);
     if (bien) cibles.push({
-      type: "lot", id: lot.id, href: `${base}/parc/${bien.id}/lots/${lot.id}`, libelle: `${lot.nom} (${bien.nom})`,
+      type: "lot", id: lot.id, href: `${base}/parc/${bien.id}/lots/${lot.id}`, libelle: libelleLot(lot.nom, bien.nom),
     });
   }
   return cibles.sort((a, b) => a.libelle.localeCompare(b.libelle, "fr"));
@@ -72,5 +77,5 @@ export function lierRattachementRappel(
 ): LienRattachementRappel | undefined {
   const choix = rattachementDeRappel(details);
   const cible = choix && cibles.get(valeurRattachement(choix));
-  if (cible) return { href: cible.href, libelle: `${cible.type === "bien" ? "Bien" : "Lot"} — ${cible.libelle}` };
+  if (cible) return { href: cible.href, libelle: libelleRattachement(cible) };
 }

@@ -198,7 +198,7 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
     const lienBien = `/espace/${ORG}/parc/${bien}`;
     const lienLot = `${lienBien}/lots/${lotA}`;
     const texteBien = `Bien — TEST Agenda ${suffixe}`;
-    const texteLot = `Lot — ${nomA} (TEST Agenda ${suffixe})`;
+    const texteLot = `Lot — TEST Agenda ${suffixe} · ${nomA}`;
     await expect(page.getByRole("link", { name: texteBien, exact: true })).toHaveAttribute("href", lienBien);
     await expect(champTitre).toHaveValue("");
     await champTitre.fill(titreRappelLot);

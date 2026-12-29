@@ -9,7 +9,8 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LegendeChamps } from "@/components/titre-ecran";
-import type { CibleRappel } from "@/lib/rattachements-rappels";
+import { normaliserLibelleParc } from "@/lib/parc";
+import { libelleRattachement, valeurRattachement, type CibleRappel } from "@/lib/rattachements-rappels";
 
 type Membre = { account_id: string; email: string; role: string };
 
@@ -87,8 +88,14 @@ export function FormulaireAlerte({
             <option value="">Sans rattachement</option>
             {(["bien", "lot"] as const).map((type) => {
               const cibles = ciblesRappel.filter((cible) => cible.type === type);
+              const autresLibelles = new Set(ciblesRappel.filter((cible) => cible.type !== type)
+                .map((cible) => normaliserLibelleParc(cible.libelle)));
               return cibles.length > 0 && <optgroup key={type} label={type === "bien" ? "Biens" : "Lots"}>
-                {cibles.map((cible) => <option key={cible.id} value={`${cible.type}:${cible.id}`}>{cible.libelle}</option>)}
+                {cibles.map((cible) => (
+                  <option key={cible.id} value={valeurRattachement(cible)}>
+                    {autresLibelles.has(normaliserLibelleParc(cible.libelle)) ? libelleRattachement(cible) : cible.libelle}
+                  </option>
+                ))}
               </optgroup>;
             })}
           </select>

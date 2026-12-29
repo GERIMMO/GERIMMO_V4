@@ -419,12 +419,12 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     localisation: "Prestataire établi aux États-Unis (transfert hors UE)",
     documentation: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
   },
-  // Le navigateur envoie le texte tapé au service de géocodage IGN qui utilise la BAN.
+  // Le navigateur demande des suggestions à l’IGN et le serveur vérifie les adresses nouvelles ou modifiées.
   {
     cle: "ban",
     nom: "Base Adresse Nationale (Géoplateforme IGN, data.geopf.fr)",
-    // Plan de conformité du 23/10 (lot 4) : un service public appelé par le navigateur, pas un sous-traitant de Gerimmo.
-    role: "Service public appelé directement par votre navigateur pour compléter l'adresse d'un bien ; il reçoit le texte tapé et l'adresse IP de votre connexion",
+    // Plan de conformité du 23/10 (lot 4) : service public distinct des sous-traitants de Gerimmo.
+    role: "Suggestions d’adresse à partir du texte saisi. Le service reçoit aussi l’adresse IP de votre connexion. Pour vérifier une adresse nouvelle ou modifiée, Thira transmet la voie, le code postal et la ville",
     // Non établie par le code : à saisir dans /admin/parametres (clé `localisationBan`), jamais devinée ici.
     localisation: null,
     documentation: "https://adresse.data.gouv.fr/donnees-personnelles",
@@ -452,7 +452,7 @@ export const PRESTATAIRES: readonly Prestataire[] = [
 /**
  * Les sous-traitants ultérieurs des annexes « article 28 » des conditions (plan de conformité du 23/10, R11) : liste
  * figée du code — Supabase, Vercel, Resend, Zoho Sign, Scaleway, GitHub (Actions), OpenAI —, sans la Base Adresse
- * Nationale (service public appelé par le navigateur, pas un sous-traitant) ni Yousign (inactif, aucune donnée).
+ * Nationale (service public de géocodage) ni Yousign (inactif, aucune donnée).
  * Lue depuis les constantes, jamais depuis la base : ni localisation ni coordonnées saisies n'y entrent, si bien que
  * le texte accepté ne change pas au gré des paramètres. Le rôle affiché est celui qui concerne le Client.
  */
@@ -597,7 +597,8 @@ export const CONDITIONS_DATE = "24 novembre 2026";
 // 07/12/2026 : le service change de nom (Gerimmo devient Thira).
 // 15/12/2026 : audit du visuel, deux espaces manquants autour du nom du service (« Thiraen informe », « àThira ») ;
 // le sens du texte ne change pas, la date suit la règle Q99.
-export const CONFIDENTIALITE_DATE = "15 décembre 2026";
+// 29/12/2026 : géocodage IGN et vérification de l’adresse lors de l’enregistrement d’un bien.
+export const CONFIDENTIALITE_DATE = "29 décembre 2026";
 
 // ── Version des conditions de l'espace artisan ─────────────────────────────
 //

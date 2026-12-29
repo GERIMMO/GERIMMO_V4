@@ -28,7 +28,7 @@ La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement l
 
 N’activer chaque ligne qu’avec les contrats, tables, droits et routes correspondants fournis par 00. En cas de dépendance manquante, avancer sur la prochaine ligne indépendante. Conserver les changements de 03 dans ses seuls dossiers.
 
-- [ ] **14 · projections · 1 j** — A, L. Sur banc isolé, rejouer vacance, correction et bail hors ordre conserve une seule offre à jour. Une panne annule les écritures, la reprise aboutit une fois.
+- [x] **14 · projections · 1 j** — A, L. Sur banc isolé, rejouer vacance, correction et bail hors ordre conserve une seule offre à jour. Une panne annule les écritures, la reprise aboutit une fois.
 - [ ] **15 · reservations · 1 j** — E, K. Deux réservations concurrentes donnent une place. Une annulation autorisée la libère et informe le visiteur une fois. Un tiers ne peut ni déplacer ni annuler.
 - [ ] **16 · candidatures · 1 j** — F, G, H. L’inscription seule ne crée aucune sélection. Une projection liée alimente la comparaison. Correction, révocation et retrait actualisent uniquement le dossier visé.
 - [ ] **17 · transaction · 1 j** — H, I. Vérifier sous concurrence le choix unique, les UUID exacts, les trois destinataires, le double clic, la révision périmée et le retour arrière sur panne.

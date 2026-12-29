@@ -20,9 +20,9 @@ La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement l
 - [x] **08 · disponibilites · ½ j** — E. L’écran propriétaire reprend les plages connues, refuse une fin antérieure au début et distingue retrait libre et annulation réservée.
 - [x] **09 · visite · 1 j** — E, F. L’écran candidat propose seulement les places libres. Simuler un conflit de déplacement conserve l’ancienne réservation. Aucune pièce demandée.
 - [x] **10 · dossier · 1 j** — F, H. Après visite, les deux modes de dépôt conduisent au parcours de 12 simulé. Une pièce interdite n’est jamais proposée. Un partage révoqué coupe la consultation.
-- [ ] **11 · comparaison · 1 j** — G. Tester les fractions exactes, ex æquo, alternatives, doublons et valeurs absentes. Changer les données étrangères aux deux indicateurs ne change aucun rang.
-- [ ] **12 · choix · 1 j** — G, H. L’écran explique chaque calcul. Retour, classement et retrait ne produisent aucune commande de choix. Seule la confirmation explicite en produit une.
-- [ ] **13 · fermeture · ½ j** — J, L. Simuler le choix ferme les entrées, liste les retraits manuels et prépare les annulations. Le bail du même cycle clôt l’offre.
+- [x] **11 · comparaison · 1 j** — G. Tester les fractions exactes, ex æquo, alternatives, doublons et valeurs absentes. Changer les données étrangères aux deux indicateurs ne change aucun rang.
+- [x] **12 · choix · 1 j** — G, H. L’écran explique chaque calcul. Retour, classement et retrait ne produisent aucune commande de choix. Seule la confirmation explicite en produit une.
+- [x] **13 · fermeture · ½ j** — J, L. Simuler le choix ferme les entrées, liste les retraits manuels et prépare les annulations. Le bail du même cycle clôt l’offre.
 
 ## Raccordements après livraison des dépendances de 00
 

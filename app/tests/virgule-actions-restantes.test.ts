@@ -66,6 +66,10 @@ vi.mock("@/lib/ged-acces", () => ({
   verifierGerant: async () => ({ user: { id: "gerant-test" }, role: "proprietaire_direct", supabase: banc.supabase }),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => banc.supabase }));
+vi.mock("@/lib/validation-adresse-bien", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/validation-adresse-bien")>(),
+  verifierAdresseBien: vi.fn().mockResolvedValue(null),
+}));
 
 import { ajouterLigneMandat } from "@/app/actions/mandats";
 import { ajouterBailPersonne, enregistrerConge } from "@/app/actions/baux";
@@ -141,7 +145,7 @@ const BIEN = {
 };
 
 const LOT_MODIFIE = {
-  nom: "Lot 1", identifiant_fiscal: "1234567890123", description: "Appartement", chauffage: "Collectif", eau_chaude: "Collective",
+  nom: "Lot 1", identifiant_fiscal: "123456789012", description: "Appartement", chauffage: "Collectif", eau_chaude: "Collective",
   locaux_privatifs: "Cave", surface_m2: "40", pieces: "2",
 };
 
@@ -622,7 +626,7 @@ describe("règles inchangées : « 7,5 » n’est ni 75 ni 7 500", () => {
   });
 
   it("un lot loué dont la surface est verrouillée : seuls les champs soumis sont écrits", async () => {
-    const f = formulaire({ nom: "Lot 1", identifiant_fiscal: "1234567890123", description: "A", chauffage: "C", eau_chaude: "C", locaux_privatifs: "Cave" });
+    const f = formulaire({ nom: "Lot 1", identifiant_fiscal: "123456789012", description: "A", chauffage: "C", eau_chaude: "C", locaux_privatifs: "Cave" });
     const r = await modifierLot(ORG, "bien-test", "lot-test", {}, f);
     expect(r.erreur).toBeUndefined();
     const ecrit = ecritureDe("lots");

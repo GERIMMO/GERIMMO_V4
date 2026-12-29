@@ -1,4 +1,10 @@
 import { defineConfig } from "@playwright/test";
+import path from "node:path";
+
+const adresseBanc = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const origineBanc = new URL(adresseBanc);
+const bancLocal = origineBanc.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origineBanc.hostname);
+export const prechargerBanFictive = `--require=${JSON.stringify(path.resolve(__dirname, "local/ban-fictive.cjs"))}`;
 
 // Suite E2E mobile : tout tourne au gabarit téléphone (390×844, tactile).
 // Le serveur visé est le dev local (npm run dev) ; les comptes sont ceux du
@@ -40,7 +46,7 @@ export default defineConfig({
     // Avant de conclure qu'un écran est cassé : rejouer contre la production —
     //   npm run build && npx next start -p 3002
     //   E2E_BASE_URL=http://localhost:3002 npm run test:e2e
-    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+    baseURL: adresseBanc,
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
@@ -60,7 +66,10 @@ export default defineConfig({
   ],
   webServer: {
     command: process.env.E2E_USE_BUILD === "1" ? "npm run start -- -p 3100" : "npm run dev",
-    url: new URL("/connexion", process.env.E2E_BASE_URL ?? "http://localhost:3000").toString(),
+    url: new URL("/connexion", adresseBanc).toString(),
+    ...(bancLocal ? {
+      env: { NODE_OPTIONS: [process.env.NODE_OPTIONS, prechargerBanFictive].filter(Boolean).join(" ") },
+    } : {}),
     reuseExistingServer: true,
     timeout: 120_000,
   },

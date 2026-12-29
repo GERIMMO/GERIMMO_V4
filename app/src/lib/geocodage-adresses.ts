@@ -11,8 +11,9 @@ export type SuggestionAdresse = {
 };
 
 /** Suggestions de la BAN via l’index des adresses de la Géoplateforme IGN. */
-export function urlRechercheAdresse(saisie: string): string {
-  return `${URL_API_ADRESSE}?q=${encodeURIComponent(saisie.trim())}&index=address&limit=5&autocomplete=1`;
+export function urlRechercheAdresse(saisie: string, options: { autocomplete?: boolean; codePostal?: string } = {}): string {
+  const filtrePostal = options.codePostal ? `&postcode=${encodeURIComponent(options.codePostal)}` : "";
+  return `${URL_API_ADRESSE}?q=${encodeURIComponent(saisie.trim())}&index=address&limit=5&autocomplete=${options.autocomplete === false ? 0 : 1}${filtrePostal}`;
 }
 
 export function lireSuggestionsAdresse(json: unknown): SuggestionAdresse[] {

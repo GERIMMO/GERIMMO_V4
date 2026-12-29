@@ -2,7 +2,8 @@
 -- Le seul renseignement exposé est le résultat des deux interrupteurs, sans le montant du budget.
 create or replace function public.signature_devis_ouverte()
 returns boolean language sql stable security definer set search_path = '' as $$
-  select public.service_payant_ouvert('signature_electronique')
+  select (select auth.uid()) is not null
+    and public.service_payant_ouvert('signature_electronique')
     and coalesce((select devis_actif from public.signature_budget where singleton), false);
 $$;
 revoke all on function public.signature_devis_ouverte() from public, anon, service_role;

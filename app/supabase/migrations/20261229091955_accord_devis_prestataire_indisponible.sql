@@ -27,8 +27,13 @@ revoke all on function gerimmo_session_interne.retenir_devis(uuid, uuid, boolean
   from public, anon, authenticated, service_role;
 
 create or replace function public.retenir_devis(p_org uuid, p_devis uuid)
-returns uuid language sql security definer set search_path = '' as $$
-  select gerimmo_session_interne.retenir_devis(p_org, p_devis, false);
+returns uuid language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Accès refusé' using errcode = '42501';
+  end if;
+  return gerimmo_session_interne.retenir_devis(p_org, p_devis, false);
+end;
 $$;
 revoke all on function public.retenir_devis(uuid, uuid) from public, anon;
 grant execute on function public.retenir_devis(uuid, uuid) to authenticated;

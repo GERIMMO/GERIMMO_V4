@@ -67,6 +67,12 @@ describe.skipIf(!url)('Devis signé : offre figée, droits et absence de mission
   expect((await db.query('select public.signature_devis_ouverte() as ouverte')).rows[0].ouverte).toBe(true);
   await expect(db.query('select public.retenir_devis($1,$2)', [org, devis])).rejects.toThrow(/Signez ce devis/);
  });
+ it('sans identité, le réglage ne s’ouvre pas et aucun accord ne peut être confirmé', async () => {
+  await db.query('update public.services_payants_reglage set signature_electronique=true');
+  await role(null);
+  expect((await db.query('select public.signature_devis_ouverte() as ouverte')).rows[0].ouverte).toBe(false);
+  await expect(db.query('select public.retenir_devis($1,$2)', [org, devis])).rejects.toMatchObject({code: '42501'});
+ });
  it('signature fermée : un circuit déjà envoyé reste protégé', async () => {
   await db.query('update public.services_payants_reglage set signature_electronique=false');
   await role(null, 'service_role');

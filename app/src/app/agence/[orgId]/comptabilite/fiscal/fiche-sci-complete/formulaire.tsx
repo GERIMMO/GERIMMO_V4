@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { chiffreComptable } from "@/lib/comptabilite-generale";
 import { calculer2072C, FONCIER_2072_C, lire2072C, REGIMES_ASSOCIE_2072_C, RE_2072_C, type BienPrerempli2072C } from "@/lib/fiscal-2072/complete";
 import { nombreAffiche } from "@/lib/nombre-affiche";
+import type { ControleDroits } from "@/domaines/06-sci/droits";
 
 const classe = "min-h-11 w-full rounded-lg border border-input bg-background px-3";
 const euro = { format: (n: number) => nombreAffiche(n, { style: "currency", currency: "EUR" }) };
@@ -19,9 +20,13 @@ function Montants({ lignes, prefixe, valeurs }: {
   ))}</div>;
 }
 
-export function Formulaire2072C({ entite, action, propositions }: { entite: string; action: string; propositions: BienPrerempli2072C[] }) {
+export function Formulaire2072C({ entite, action, propositions, droits, retour }: {
+  entite: string; action: string; propositions: BienPrerempli2072C[];
+  droits: Extract<ControleDroits, { etat: "verifie" }> | null; retour: string;
+}) {
+  const fiche = droits?.fiche;
   const [nbBiens, modifierBiens] = useState(Math.max(propositions.length, 1));
-  const [nbAssocies, modifierAssocies] = useState(1);
+  const [nbAssocies, modifierAssocies] = useState(fiche?.associes.length ?? 1);
   const [erreur, afficherErreur] = useState("");
   const [resultat, afficherResultat] = useState<ReturnType<typeof calculer2072C> | null>(null);
   function verifier(e: FormEvent<HTMLFormElement>) {
@@ -59,21 +64,35 @@ export function Formulaire2072C({ entite, action, propositions }: { entite: stri
       </section>
       <section className="loc-carte space-y-3">
         <h2 className="text-lg font-semibold">Associés et usufruitiers</h2>
-        <label className="grid gap-1 text-sm">Nombre total de parts du capital<input className={classe} name="capital" inputMode="numeric" maxLength={9} required /></label>
+        {droits ? (
+          <div className="text-sm">
+            <input type="hidden" name="registre" value={droits.reference} />
+            <p>Parts reprises de la répartition enregistrée. Vérifiez le régime de chaque personne.</p>
+            <a className="lien-discret inline-flex min-h-11 items-center" href={retour}>Corriger les parts dans le récapitulatif</a>
+          </div>
+        ) : <p className="text-sm">Aucune répartition enregistrée pour cette année. Renseignez les parts pour cette fiche.</p>}
+        <label className="grid gap-1 text-sm">Nombre total de parts du capital
+          <input className={classe} name="capital" inputMode="numeric" maxLength={9} required
+            readOnly={!!fiche} defaultValue={fiche?.capital} />
+        </label>
         {Array.from({ length: nbAssocies }, (_, i) => <fieldset className="grid min-w-0 gap-3 rounded border border-border p-3 sm:grid-cols-2" key={i}>
           <legend className="px-1 text-sm font-medium">Personne {i + 1}</legend>
-          <label className="grid gap-1 text-sm">Nom ou dénomination {i + 1}<input className={classe} name={`associe-${i}`} required maxLength={160} /></label>
+          <label className="grid gap-1 text-sm">Nom ou dénomination {i + 1}
+            <input className={classe} name={`associe-${i}`} required maxLength={160}
+              readOnly={!!fiche} defaultValue={fiche?.associes[i].nom} />
+          </label>
           <label className="grid gap-1 text-sm">Régime {i + 1}<select className={classe} name={`regime-${i}`}>
             {Object.entries(REGIMES_ASSOCIE_2072_C).map(([v, libelle]) => <option value={v} key={v}>{libelle}</option>)}
           </select></label>
           <label className="grid gap-1 text-sm">SIREN {i + 1}<input className={classe} name={`siren-${i}`} inputMode="numeric" maxLength={9} /></label>
           {([["pleine","Pleine propriété"], ["nue","Nue-propriété"], ["usufruit","Usufruit"]] as const).map(([v, libelle]) =>
             <label key={v} className="grid gap-1 text-sm">Parts en {libelle.toLowerCase()} {i + 1}
-              <input className={classe} name={`${v}-${i}`} inputMode="numeric" maxLength={9} />
+              <input className={classe} name={`${v}-${i}`} inputMode="numeric" maxLength={9}
+                readOnly={!!fiche} defaultValue={fiche?.associes[i][v]} />
             </label>)}
         </fieldset>)}
-        <button type="button" className="btn-secondaire min-h-11" disabled={nbAssocies >= 40} onClick={() => modifierAssocies(n => n + 1)}>Ajouter un associé ou usufruitier</button>
-        {nbAssocies > 1 && <button type="button" className="lien-discret min-h-11 sm:ml-3" onClick={() => modifierAssocies(n => n - 1)}>Retirer la dernière personne</button>}
+        {!fiche && <button type="button" className="btn-secondaire min-h-11" disabled={nbAssocies >= 40} onClick={() => modifierAssocies(n => n + 1)}>Ajouter un associé ou usufruitier</button>}
+        {!fiche && nbAssocies > 1 && <button type="button" className="lien-discret min-h-11 sm:ml-3" onClick={() => modifierAssocies(n => n - 1)}>Retirer la dernière personne</button>}
       </section>
       {([["pro","BIC et IS","bicNul"], ["ba","BA réel","baNul"]] as const).map(([code, libelle, nul]) => <details className="loc-carte space-y-3" key={code}>
         <summary className="min-h-9 cursor-pointer content-center text-lg font-semibold">Résultat professionnel · {libelle}</summary>

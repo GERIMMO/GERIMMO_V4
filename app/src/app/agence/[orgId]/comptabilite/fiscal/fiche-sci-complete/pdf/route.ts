@@ -4,6 +4,8 @@ import { ANNEE_2072_C, lire2072C } from "@/lib/fiscal-2072/complete";
 import { document2072C } from "@/lib/fiscal-2072/document-complet";
 import { lireSociete2072C } from "@/lib/fiscal-2072/lecture-complete";
 import { estUuid } from "@/lib/identifiants";
+import { droitsConformes } from "@/domaines/06-sci/droits";
+import { lireDroitsFiche } from "@/socle/droits-fiche-sci";
 
 const prive = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const refus = (message: string, status: number) => new Response(message, { status, headers: prive });
@@ -21,6 +23,13 @@ export async function POST(requete: Request, { params }: { params: Promise<{ org
   if (!societe) return refus("Impossible de vérifier une SCI à l’IR pour cet exercice.", 404);
   const lecture = lire2072C(formulaire);
   if ("erreur" in lecture) return refus(lecture.erreur, 400);
+  const droits = await lireDroitsFiche(supabase, orgId, entite).catch(() => null);
+  if (!droits) return refus("Impossible de vérifier les parts. Réessayez depuis la fiche.", 503);
+  const references = formulaire.getAll("registre");
+  const conforme = droits.etat === "absent"
+    ? references.length === 0
+    : references.length === 1 && typeof references[0] === "string" && droitsConformes(droits, references[0], lecture.saisie);
+  if (!conforme) return refus("La répartition est à vérifier. Rouvrez la fiche depuis le récapitulatif fiscal.", 409);
   try {
     const pdf = await rendrePdf(document2072C(societe.nom, lecture.saisie));
     return new Response(new Uint8Array(pdf), { headers: { ...prive, "Content-Type": "application/pdf",

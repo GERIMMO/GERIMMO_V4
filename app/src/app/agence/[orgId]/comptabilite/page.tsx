@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ControleLoyers } from "@/socle/controle-loyers";
+import { ControleLoyers, ControleSci } from "@/socle/controle-loyers";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -440,6 +440,7 @@ export default async function PageComptabilite(props: {
       {vue === "controle" && (
         <Suspense fallback={<p role="status">Vérification des loyers en cours…</p>}>
           <ControleLoyers orgId={orgId} base={base} lots={lotsEcriture} />
+          <ControleSci orgId={orgId} base={base} />
         </Suspense>
       )}
 

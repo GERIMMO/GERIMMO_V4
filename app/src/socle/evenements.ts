@@ -16,6 +16,7 @@ export async function traiterUneLivraison(
   domaine: string,
   type: string,
   action: (db: PoolClient, evenement: Evenement) => Promise<void>,
+  evenementId?: string,
 ) {
   const db = await pool.connect();
   let detruire = false;
@@ -27,8 +28,9 @@ export async function traiterUneLivraison(
          on (e.organization_id, e.id) = (l.organization_id, l.evenement_id)
        where l.organization_id = $1 and l.domaine = $2 and e.type = $3
          and e.version = 1 and l.etat = 'attente'
+         and ($4::uuid is null or e.id = $4)
        order by e.cree_le, e.id limit 1 for update of l skip locked`,
-      [organisation, domaine, type],
+      [organisation, domaine, type, evenementId ?? null],
     );
     if (!fait) {
       await db.query("commit");

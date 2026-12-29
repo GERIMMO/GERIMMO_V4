@@ -26,6 +26,7 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |edl_sortie.signe|01|01,11|edl_id,bail_id|
 |depot.restitue|01|02,05|restitution_id,bail_id|
 |lot.vacant|01|03,11|lot_id|
+|fiche_location.actualisee|01|03|fiche_id,lot_id|
 |candidat.inscrit|12|03|candidat_id|
 |candidature.retenue|03|01,04,12|candidature_id,lot_id|
 |visite.demandee|03|09|demande_id,offre_id,creneau_id,candidat_id|
@@ -154,3 +155,13 @@ Un échec de rapprochement annule le lien et l'émission. La trace d'échec ne c
 00 livre à 06 les deux événements v1 sans changer leur contenu. Pour `bail.signe`, l'archive du bail signé doit confirmer le fait, le bail et son lot dans la même organisation. Aucun montant ne provient de la signature. Pour `ecriture.creee`, la clé est celle de la recette. Le lien du livre et la source du versement doivent confirmer la ligne. Un ancien bail sans signature enregistrée peut donc être pris en compte.
 
 La migration traite aussi les livraisons de ce circuit encore en attente. En cas de panne, le paiement ou le bail reste enregistré et la livraison échouée est tracée sans message brut. Après correction, l'opérateur appelle `socle.reprendre` avec l'organisation, le fait, la cible `06` et le ticket. La trace de reprise déclenche immédiatement une nouvelle tentative sous verrou. Une référence déjà livrée n'est jamais ajoutée deux fois.
+
+### Mise en location · 03-14 · Contrat de projection du 29 décembre 2026
+
+Les deux faits `lot.vacant` et `bail.signe` restent inchangés. Le premier désigne le cycle d’occupation par sa clé. Pour le second, 00 vérifie le bail suivant de ce cycle et l’exemplaire signé du même bail sur le même lot. Sans ce lien, une signature reste en attente. L’arrivée du lien relance les livraisons. Une référence contradictoire provoque un échec reprenable.
+
+01 transmet par 00 `fiche_location.actualisee` en version 1, une fois par vacance et révision source. Sa clé est `fiche_id`. La [copie privée v1](../app/src/socle/fiche-location.ts) porte la référence de vacance, la révision, la date de la fiche, le logement sans adresse précise, les références de médias autorisés, la date cible du bail, le diagnostic, les contrôles de loyer et les mentions applicables. Une source qualifiée relue sous verrou fournit ces données. Seuls les deux UUID circulent dans le fait.
+
+À réception, 03 reprend les contrôles à la date du traitement. Une correction plus ancienne ne modifie rien. Deux contenus distincts de même révision sont refusés à la source. Une correction invalide retire l’aperçu publiable et suspend une annonce ouverte. Ni ouverture automatique d’un brouillon ni réouverture d’une offre retenue ou clôturée. Les contrôles sont aussi rejoués avant une sortie par 03. Les échéances et corrections de la source doivent être transmises sous une nouvelle révision.
+
+La [livraison](../app/src/socle/livraison-offres.ts) traite jusqu’à 64 faits par passe, chacun dans sa transaction. Après un échec, corriger la cause, appeler `socle.reprendre` avec l’organisation, l’événement, le domaine `03` et un ticket, puis `traiterOffres`. Aucune notification, diffusion ni ouverture des candidatures en attente de Q127.

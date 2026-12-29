@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierCycleOffre, verifierFicheOffre, verifierSchemaOffre } from "./socle/projection-offres";
 import { verifierBailSci, verifierRepriseSci, verifierLectureSci, verifierSchemaSci } from "./socle/livraison-sci";
 import { verifierRecetteLivre, verifierAncienFormulaire, verifierSchemaLivre, verifierPiecesLivre } from "./socle/livre-fiscal";
 import { verifierVisites, verifierRepriseVisite, verifierSchemaVisites, verifierPerimetreVisite } from "./socle/visites";
@@ -63,9 +64,11 @@ const visites = [
   "visite.annulee|09|03|demande_id,visite_id,creneau_id",
 ];
 
-test("les treize faits initiaux et les quinze ajouts ont exactement les rôles et données convenus", () => {
-  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage, ...travaux, ...visites].sort());
-  expect(new Set(contrats.map(([type]) => type)).size).toBe(28);
+const correction = "fiche_location.actualisee|01|03|fiche_id,lot_id";
+
+test("les treize faits initiaux et les seize ajouts ont exactement les rôles et données convenus", () => {
+  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage, ...travaux, ...visites, correction].sort());
+  expect(new Set(contrats.map(([type]) => type)).size).toBe(29);
   for (const [, source, cibles] of contrats) {
     const liste = cibles.split(",");
     expect(new Set(liste).size).toBe(liste.length);
@@ -117,7 +120,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const resultat = await pool.query(`select emetteur,domaine from socle.evenements e
         join socle.livraisons l on l.evenement_id=e.id where e.id=$1 order by domaine`, [ids[0]]);
       expect(resultat.rows).toEqual(cibles.split(",").map(domaine => ({ emetteur: source, domaine })));
-      if ([...intervention, demarrage, ...travaux, ...visites].some(ligne => ligne.startsWith(type + "|"))) {
+      if ([...intervention, demarrage, ...travaux, ...visites, correction].some(ligne => ligne.startsWith(type + "|"))) {
         const premier = champs.split(",")[0];
         await expect(emit(a, type, { ...data, [premier]: randomUUID() })).rejects.toMatchObject({ code: "P0002" });
         const autre = await emit(b, type, data);
@@ -131,7 +134,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           .rejects.toThrow("Aucun échec à reprendre");
       }
     }
-    // Retirer les quinze nouvelles émissions puis les rétablir sans perdre une
+    // Retirer les seize nouvelles émissions puis les rétablir sans perdre une
     // seule livraison, même si des messages sont encore en attente.
     const migration = "20261221150606_socle_contrat_intervention";
     const connexion = await pool.connect();
@@ -159,6 +162,14 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           expect(droits.rows).toEqual([{ acces: false }]);
         }
       };
+      const projection = "20261229152136_socle_projection_offres";
+      await connexion.query(readFileSync(`supabase/retours-arriere/${projection}.retour.sql`, "utf8"));
+      await verifierDroits();
+      for (const ligne of visites) await retenter(ligne.split("|")[0]);
+      await connexion.query("savepoint correction");
+      await expect(retenter("fiche_location.actualisee")).rejects.toMatchObject({ code: "P0002" });
+      await connexion.query("rollback to correction");
+      expect(await preuves()).toEqual(existant);
       const contratVisites = "20261225165655_socle_contrat_visites";
       const retourVisites = readFileSync(`supabase/retours-arriere/${contratVisites}.retour.sql`, "utf8");
       await connexion.query(retourVisites);
@@ -210,6 +221,10 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const contratEtendu = readFileSync(`supabase/migrations/${contratVisites}.sql`, "utf8");
       await connexion.query(contratEtendu);
       await connexion.query(contratEtendu);
+      await verifierDroits();
+      const contratOffres = readFileSync(`supabase/migrations/${projection}.sql`, "utf8");
+      await connexion.query(contratOffres);
+      await connexion.query(contratOffres);
       await verifierDroits();
       for (const [type] of contrats) {
         const precedent = existant.find(ligne => ligne.type === type);
@@ -341,3 +356,10 @@ test.skipIf(!url)("SCI SQL, loyer sans signature locale et lecture limitée au b
   banc.avecBase(verifierLectureSci));
 test.skipIf(!url)("SCI SQL, droits, retour, rattrapage et seconde application", () =>
   banc.avecBase(verifierSchemaSci));
+
+test.skipIf(!url)("offres SQL, vacance et bail, corrélation tardive et reprise", () =>
+  banc.avecBase(verifierCycleOffre));
+test.skipIf(!url)("offres SQL, révision, coût, médias et refus interorganisation", () =>
+  banc.avecBase(verifierFicheOffre));
+test.skipIf(!url)("offres SQL, absence de droits API, isolation du lot et retour protégé", () =>
+  banc.avecBase(verifierSchemaOffre));

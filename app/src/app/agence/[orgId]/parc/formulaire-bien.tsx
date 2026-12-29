@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label } from "@/components/pastille-bail";
 import { createClient } from "@/lib/supabase/client";
-import { communeEvidente, type CommuneReseau } from "@/lib/reseau";
+import { communeEvidente, nomCommuneNormalise, type CommuneReseau } from "@/lib/reseau";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { MARQUE } from "@/lib/marque";
 import { LegendeChamps } from "@/components/titre-ecran";
@@ -170,9 +170,10 @@ export function FormulaireBien({
       abandon = true;
     };
   }, [codePostal]);
-  const communesDuCodePostal = /^\d{5}$/.test(codePostal.trim()) ? communes : [];
-  const communeProposee = communeEvidente(communesDuCodePostal, ville);
-  const communeRetenue = communesDuCodePostal.some((c) => c.code === commune)
+  const communesDuCodePostal = communes.filter(c => c.codes_postaux.includes(codePostal.trim()));
+  const communesCompatibles = communesDuCodePostal.filter(c => nomCommuneNormalise(c.nom) === nomCommuneNormalise(ville));
+  const communeProposee = communeEvidente(communesCompatibles, ville);
+  const communeRetenue = communesCompatibles.some((c) => c.code === commune)
     ? commune
     : communeProposee?.code ?? "";
 
@@ -453,24 +454,12 @@ export function FormulaireBien({
             une case décochée valait « hors zone tendue » pour un bien que
             personne n'avait qualifié. */}
         <div hidden={masquer("zone_tendue")} className="space-y-1">
-          <Label htmlFor="bien-zone-tendue">Zone tendue{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif à cette étape)</span>}</Label>
-          <select
-            id="bien-zone-tendue"
-            name="zone_tendue"
-            defaultValue={
-              etat.valeurs?.zone_tendue ?? brouillonInitial?.champs.zone_tendue ??
-              (bien?.zone_tendue === true ? "oui" : bien?.zone_tendue === false ? "non" : "")
-            }
-            className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
-          >
-            <option value="">Non vérifiée</option>
-            <option value="oui">Oui — commune en zone tendue</option>
-            <option value="non">Non — hors zone tendue</option>
-          </select>
+          <p className="text-sm font-medium">Zone tendue</p>
+          {bien && bien.postal_code === codePostal.trim() && nomCommuneNormalise(bien.city) === nomCommuneNormalise(ville) && (
+            <p className="text-sm">{bien.zone_tendue == null ? "À vérifier" : bien.zone_tendue ? "Oui" : "Non"}</p>
+          )}
           <p className="text-sm text-muted-foreground">
-            Zone tendue : préavis du locataire d&apos;1 mois s’il le précise et le
-            justifie dans sa lettre de congé. Tant qu’elle n’est pas vérifiée,
-            un congé à 1 mois est accepté et signalé à vérifier.
+            La zone est déterminée à partir de la commune lors de l’enregistrement.
           </p>
         </div>
       </div>

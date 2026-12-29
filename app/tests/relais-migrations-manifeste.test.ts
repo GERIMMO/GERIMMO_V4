@@ -448,6 +448,8 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261228235347_socle_livraison_sci.sql",
       "20261229152136_socle_projection_offres.sql",
       "20261229172050_socle_acces_visites.sql",
+      "20261229200325_zone_tendue_commune_bail.sql",
+      "20261229200326_attestation_demandee_ferme_alerte.sql",
     ]);
   });
 

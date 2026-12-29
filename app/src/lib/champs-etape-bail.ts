@@ -44,7 +44,8 @@ export function lireEtapeBail(etape: EtapeSaisieBail, form: FormData, actuel: Va
     } else {
       if (brut.length > (nom === "clauses_particulieres" ? 4000 : nom.startsWith("travaux_") ? 2000 : 500)) return erreur("Un texte est trop long. Raccourcissez-le avant d’enregistrer.");
       if (dates.has(nom) && brut && (!/^\d{4}-\d{2}-\d{2}$/.test(brut) || !Number.isFinite(Date.parse(brut)) || new Date(brut).toISOString().slice(0,10) !== brut)) return erreur("Vérifiez les dates renseignées.", nom);
-      if (options[nom] && brut && !options[nom].includes(brut)) return erreur("Choisissez une valeur proposée dans la liste.", nom);
+      const trimestreAvecAnnee = nom === "irl_trimestre" && (/^T[1-4] \d{4}$/.test(brut) || brut === actuel.irl_trimestre);
+      if (options[nom] && brut && !options[nom].includes(brut) && !trimestreAvecAnnee) return erreur("Choisissez une valeur proposée dans la liste.", nom);
       patch[nom] = brut || null;
     }
   }

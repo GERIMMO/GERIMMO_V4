@@ -98,7 +98,7 @@ describe("creerBien : la fiche créée s'ouvre sous la racine du profil", () => 
   for (const p of PROFILS) {
     it(`${p.nom} → ${p.attendu}/parc/…`, async () => {
       const rpc = vi.fn(async () => ({ data: { bien_id: "bien-1", lot_unique_id: "lot-1", saisie_differente: false }, error: null }));
-      m.verifierGerant.mockResolvedValue({ supabase: { rpc, from: vi.fn() }, user: { id: "compte" }, role: p.role });
+      m.verifierGerant.mockResolvedValue({ supabase: { ...base({}), rpc }, user: { id: "compte" }, role: p.role });
       const url = await urlDeRedirection(creerBien(ORG, {}, saisie()));
       expect(url).toBe(`${p.attendu}/parc/bien-1/lots/lot-1`);
       expect(url).not.toContain(p.interdit);

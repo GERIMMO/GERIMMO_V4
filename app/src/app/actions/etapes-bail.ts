@@ -88,8 +88,8 @@ export async function commencerBail(orgId:string,lotId:string,bienId:string,_eta
   let bailId=existant.id;
   if(!bailId){
     // Relocation (décision du 27/10, CB-08) : le bail précédent le plus récent du lot propose son type (nu/meublé),
-    // son loyer, ses charges et leur mode, son échéance et sa référence IRL ; l’étape Loyer le signale et tout reste
-    // modifiable. Jamais le locataire, les garants, les dates ni le dépôt de garantie versé.
+    // son loyer, ses charges et leur mode, son échéance et sa clause de révision. L’étape Loyer propose l’IRL publié
+    // pour le nouveau contrat. Jamais le locataire, les garants, les dates ni le dépôt de garantie versé.
     const {data:precedents,error:lecturePrecedents}=await supabase.from("baux").select("id, chambre_id, type, date_debut, date_fin, date_sortie_reelle, loyer_hc, charges, charges_mode, jour_echeance, paiement_echeance, revision_irl, irl_trimestre, irl_valeur").eq("organization_id",orgId).eq("lot_id",lotId).in("etat",["termine","preavis"]);
     if(lecturePrecedents)return {erreur:"Les contrats précédents du logement n’ont pas pu être lus. Rechargez la fiche."};
     const precedent=bailPrecedentDuLot(precedents??[]);

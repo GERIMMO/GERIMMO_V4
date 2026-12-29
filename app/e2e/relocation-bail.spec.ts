@@ -61,7 +61,7 @@ for (const largeur of [390, 1440]) {
       const bailId = page.url().match(/baux\/([0-9a-f-]{36})/)![1];
       const enBase = async () => (await db.query(`select type, loyer_hc::float as loyer, charges::float as charges, depot_garantie::float as depot, jour_echeance as jour, revision_irl, irl_trimestre, irl_valeur::float as irl, charges_mode, locataire_principal, date_debut
         from public.baux where id=$1`, [bailId])).rows[0];
-      expect(await enBase()).toEqual({ type: 'nu', loyer: 930, charges: 65, depot: null, jour: 5, revision_irl: true, irl_trimestre: 'T2', irl: 140.59, charges_mode: 'provision', locataire_principal: null, date_debut: null });
+      expect(await enBase()).toEqual({ type: 'nu', loyer: 930, charges: 65, depot: null, jour: 5, revision_irl: true, irl_trimestre: null, irl: null, charges_mode: 'provision', locataire_principal: null, date_debut: null });
 
       // FL-02 / CB-02 tiennent aussi en relocation : le brouillon pré-rempli, que personne n’a touché, est repris par
       // l’en-tête et par le geste secondaire « Préparer un autre contrat », jamais doublé.
@@ -83,7 +83,7 @@ for (const largeur of [390, 1440]) {
       await expect(page.locator('#assistant-bail-titre')).toHaveText('Loyer');
       const mention = page.locator('#reprise-bail-precedent');
       await expect(mention).toBeVisible();
-      await expect(mention).toContainText('Repris du bail précédent (du 01/09/2023 au 31/08/2026), à vérifier : loyer hors charges, charges mensuelles, mode de charges, jour d’échéance, paiement du loyer, révision annuelle du loyer, trimestre IRL, valeur de l’IRL de référence.');
+      await expect(mention).toContainText('Repris du bail précédent (du 01/09/2023 au 31/08/2026), à vérifier : loyer hors charges, charges mensuelles, mode de charges, jour d’échéance, paiement du loyer, révision annuelle du loyer.');
       // Les montants se relisent « 930 » (PostgREST) ou « 930.00 » (émulateur local) : même loyer.
       await expect(page.locator('#parcours-loyer_hc')).toHaveValue(/^930(\.00)?$/);
       await expect(page.locator('#parcours-charges')).toHaveValue(/^65(\.00)?$/);
@@ -93,8 +93,9 @@ for (const largeur of [390, 1440]) {
       await expect(page.locator('#parcours-precedente_location')).toHaveValue('');
       await page.locator('details#complements-paiement summary').click();
       await expect(page.locator('#parcours-revision_irl')).toHaveValue('true');
-      await expect(page.locator('#parcours-irl_trimestre')).toHaveValue('T2');
-      await expect(page.locator('#parcours-irl_valeur')).toHaveValue('140.59');
+      await expect(page.locator('#parcours-irl_trimestre')).toHaveValue('');
+      await expect(page.locator('#parcours-irl_valeur')).toHaveValue('');
+      await expect(page.getByText('Renseignez la date prévue du contrat pour compléter l’IRL automatiquement.')).toBeVisible();
       expect(await debordementHorizontal(page)).toBe(0);
 
       // Le lien efface les valeurs reprises ; elles restent à saisir, l'étape est marquée non enregistrée.

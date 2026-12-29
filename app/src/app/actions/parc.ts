@@ -24,6 +24,8 @@ import {
 import { baseEspace } from "@/lib/racine-espace";
 import { erreurEcheanceDpe } from "@/lib/documents-bail";
 import { QUALITES_BAILLEUR, estBailleurSociete, estQualiteBailleur, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
+import { deduireZoneTendueBien } from "@/lib/zone-tendue-commune";
+import { nomCommuneNormalise } from "@/lib/reseau";
 
 export type EtatParc = {
   erreur?: string;
@@ -42,15 +44,6 @@ export type EtatParc = {
   // rapport (DOC-02) — l'écran le dit, et la pièce sera reclassée en « Diagnostic » par la base.
   pieceExistante?: { id: string; titre: string | null; type?: string };
 };
-
-// Zone tendue saisie : « oui », « non » ou non vérifiée (NULL). Un ancien
-// formulaire à case à cocher envoie « on » (audit gestion du 29/09).
-function zoneTendueSaisie(formData: FormData): boolean | null {
-  const v = String(formData.get("zone_tendue") ?? "");
-  if (v === "oui" || v === "on") return true;
-  if (v === "non") return false;
-  return null;
-}
 
 // Code INSEE choisi dans le formulaire du bien, ou rien.
 function communeSaisie(formData: FormData): string | null {
@@ -139,14 +132,20 @@ export async function creerBien(
   valeurs.creation_id = creation;
   let resultat: { bien_id: string; lot_unique_id: string | null; saisie_differente: boolean };
   try {
+    // Un zonage recalculé ne doit pas faire passer une réponse perdue pour une nouvelle saisie.
+    const { data: reprise, error: erreurReprise } = await supabase.from("biens").select("creation_requete")
+      .eq("organization_id", orgId).eq("created_by", user.id).eq("creation_cle", creation).maybeSingle();
+    if (erreurReprise) throw erreurReprise;
+    const commune = communeSaisie(formData);
+    const zoneTendue = reprise ? reprise.creation_requete?.zone_tendue ?? null : await deduireZoneTendueBien(supabase, codePostal, ville, commune);
     const { data, error } = await supabase.rpc("creer_bien_verifie", {
       p_distinct_de: formData.get("distinct_de") || null,
       p_org: orgId, p_creation: creation,
       p_saisie: {
         nom, type, address_line1: adresse1, address_line2: adresse2 || null,
         postal_code: codePostal, city: ville, annee_construction: Number(annee),
-        copropriete: formData.get("copropriete") === "on", zone_tendue: zoneTendueSaisie(formData),
-        parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: communeSaisie(formData),
+        copropriete: formData.get("copropriete") === "on", zone_tendue: zoneTendue,
+        parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: commune,
         lots: lotsAValider.map((l, i) => ({ nom: l.nom?.trim() || null, surface_m2: surfaces[i], pieces: Number(l.pieces) })),
       },
     });
@@ -203,6 +202,14 @@ export async function modifierBien(
     verifierAnneeConstruction(Number(annee), new Date().getFullYear());
   if (refusBien) return { erreur: refusBien, valeurs };
 
+  const { data: precedent, error: erreurLecture } = await supabase.from("biens").select("postal_code, city, zone_tendue")
+    .eq("id", bienId).eq("organization_id", orgId).maybeSingle();
+  if (erreurLecture || !precedent) return { erreur: "Ce bien n’a pas pu être relu dans cet espace. Rechargez la page.", valeurs };
+  const commune = communeSaisie(formData);
+  const zonage = await deduireZoneTendueBien(supabase, codePostal, ville, commune);
+  const memeCommune = precedent.postal_code === codePostal && nomCommuneNormalise(precedent.city) === nomCommuneNormalise(ville);
+  const zoneTendue = zonage ?? (memeCommune ? precedent.zone_tendue : null);
+
   // L'adresse est verrouillée en base si un lot est loué (trigger RM-0.5.1)
   const { data: modifies, error } = await supabase
     .from("biens")
@@ -214,16 +221,18 @@ export async function modifierBien(
       city: ville,
       annee_construction: Number(annee),
       copropriete: formData.get("copropriete") === "on",
-      zone_tendue: zoneTendueSaisie(formData),
+      zone_tendue: zoneTendue,
       // Commune du réseau : posée si choisie ; sinon la base garde celle déjà
       // confirmée tant qu'elle reste cohérente avec l'adresse (audit 29/09).
-      ...(communeSaisie(formData) ? { commune_insee: communeSaisie(formData) } : {}),
+      ...(commune ? { commune_insee: commune } : {}),
       // Désignation du bail (art. 3 loi 89-462) — saisis en édition seulement
       parties_communes: String(formData.get("parties_communes") ?? "").trim() || null,
       acces_tic: String(formData.get("acces_tic") ?? "").trim() || null,
     })
     .eq("id", bienId)
     .eq("organization_id", orgId)
+    .eq("postal_code", precedent.postal_code)
+    .eq("city", precedent.city)
     .select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
   // Audit des gestes du 30/11 (P-3) : un identifiant qui n'est pas (ou plus) de cet espace ne modifie rien, sans erreur

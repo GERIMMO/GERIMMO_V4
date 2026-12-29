@@ -18,6 +18,8 @@ vi.mock("@/lib/supabase/server", async () => (await import("./audit-gestes-parc-
 vi.mock("next/cache", async () => (await import("./audit-gestes-parc-banc.test")).simulacreCache());
 vi.mock("next/navigation", async () => (await import("./audit-gestes-parc-banc.test")).simulacreNavigation());
 vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => null }));
+const deduireZoneTendueBien = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/zone-tendue-commune", () => ({ deduireZoneTendueBien }));
 
 import { ajouterEquipementCatalogue, ajouterPieceLot, cloreDetention, definirEquipementsLot, enregistrerInfosPratiques, modifierBien, rouvrirDetention, supprimerDetention, supprimerPieceLot } from "@/app/actions/parc";
 import { retablirBien, retirerBien } from "@/app/actions/retrait-bien";
@@ -37,6 +39,7 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
     autre = await creerEspace("proprietaire_direct", "Parc fictif voisin");
     logement = await creerLogement(org);
     chezLAutre = await creerLogement(autre.org, "disponible", "Logement du voisin");
+    deduireZoneTendueBien.mockReset().mockResolvedValue(true);
     seConnecter(gerant);
   });
   afterEach(annuler);
@@ -56,9 +59,10 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
         annee_construction: 1975, copropriete: true, zone_tendue: true, parties_communes: "Local vélos", acces_tic: "Fibre",
       }]);
       expect(banc.revalidations).toContain(`/agence/${org}/parc/${logement.bien}`);
-      // Cases décochées et champs vidés : enregistrés comme tels (zone « non vérifiée » = NULL, jamais « non »).
+      // Cases décochées et champs vidés : enregistrés comme tels. Une panne du référentiel ne remet pas en cause la zone du même bien.
+      deduireZoneTendueBien.mockResolvedValue(null);
       expect(await modifierBien(org, logement.bien, {}, saisie({ copropriete: null, zone_tendue: "", address_line2: " ", parties_communes: "", acces_tic: "" }))).toMatchObject({ succes: "Bien mis à jour." });
-      expect(await fiche()).toMatchObject([{ copropriete: false, zone_tendue: null, address_line2: null, parties_communes: null, acces_tic: null }]);
+      expect(await fiche()).toMatchObject([{ copropriete: false, zone_tendue: true, address_line2: null, parties_communes: null, acces_tic: null }]);
     });
 
     it("refuse une saisie incomplète ou invraisemblable avant toute écriture, et rend la saisie", async () => {

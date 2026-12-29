@@ -20,9 +20,11 @@ export type BailPrecedent = {
   irl_valeur: number | null;
 };
 
-/** Champs de l’étape Loyer proposés au nouveau brouillon depuis le bail précédent. Jamais le locataire, les garants,
- * les dates ni le dépôt de garantie versé : la mention « Repris du bail précédent » et son effacement portent sur eux. */
-export const CHAMPS_LOYER_REPRIS = ["loyer_hc", "charges", "charges_mode", "jour_echeance", "paiement_echeance", "revision_irl", "irl_trimestre", "irl_valeur"] as const;
+/** Conditions reprises en relocation. Le nouveau bail a sa propre date pour établir l’IRL de référence. */
+const CONDITIONS_REPRISES = ["loyer_hc", "charges", "charges_mode", "jour_echeance", "paiement_echeance", "revision_irl"] as const;
+
+/** L’affichage signale aussi la référence IRL déjà reprise par une ancienne version du formulaire. */
+export const CHAMPS_LOYER_REPRIS = [...CONDITIONS_REPRISES, "irl_trimestre", "irl_valeur"] as const;
 
 /** Fin d’occupation connue (sortie réelle, sinon terme), à défaut le début : sert à désigner le bail le plus récent. */
 const finOccupation = (bail: BailPrecedent) => bail.date_sortie_reelle ?? bail.date_fin ?? bail.date_debut ?? "";
@@ -51,7 +53,7 @@ export function premiereEntreePossible(sorties: readonly SortieDeLocation[], cha
  * provisions sur charges, le forfait n’étant ouvert qu’à la colocation ou au meublé (contrat type, section IV.B). */
 export function valeursReprisesDuBail(precedent: BailPrecedent, typeParDefaut: "nu" | "meuble"): ValeursParcoursBail {
   const reprises: ValeursParcoursBail = { type: precedent.type === "nu" || precedent.type === "meuble" ? precedent.type : typeParDefaut };
-  for (const nom of CHAMPS_LOYER_REPRIS) if (precedent[nom] != null) reprises[nom] = precedent[nom];
+  for (const nom of CONDITIONS_REPRISES) if (precedent[nom] != null) reprises[nom] = precedent[nom];
   if (reprises.type === "nu" && reprises.charges_mode === "forfait") reprises.charges_mode = "provision";
   return reprises;
 }

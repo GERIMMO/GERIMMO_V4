@@ -31,8 +31,8 @@ describe("bail précédent du lot", () => {
 });
 
 describe("valeurs reprises", () => {
-  it("reprend le type nu/meublé, le loyer, les charges et leur mode, l’échéance, le paiement et la référence IRL", () => {
-    expect(valeursReprisesDuBail(termine({}), "meuble")).toEqual({ type: "nu", loyer_hc: 930, charges: 65, charges_mode: "provision", jour_echeance: 5, paiement_echeance: "echoir", revision_irl: true, irl_trimestre: "T2", irl_valeur: 140.59 });
+  it("reprend les conditions et la clause de révision, en laissant l’indice du nouveau contrat à rechercher", () => {
+    expect(valeursReprisesDuBail(termine({}), "meuble")).toEqual({ type: "nu", loyer_hc: 930, charges: 65, charges_mode: "provision", jour_echeance: 5, paiement_echeance: "echoir", revision_irl: true });
   });
   it("ne reprend jamais le locataire, les dates ni le dépôt de garantie", () => {
     const reprises = valeursReprisesDuBail({ ...termine({}), locataire_principal: "ancien-locataire", depot_garantie: 900 } as BailPrecedent, "nu");

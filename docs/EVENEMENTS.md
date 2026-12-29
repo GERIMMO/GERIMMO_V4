@@ -28,6 +28,7 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |lot.vacant|01|03,11|lot_id|
 |fiche_location.actualisee|01|03|fiche_id,lot_id|
 |candidat.inscrit|12|03|candidat_id|
+|candidature.actualisee|12|03|projection_id,candidature_id,offre_id|
 |candidature.retenue|03|01,04,12|candidature_id,lot_id|
 |visite.demandee|03|09|demande_id,offre_id,creneau_id,candidat_id|
 |visite.planifiee|09|03|demande_id,visite_id,creneau_id|
@@ -166,3 +167,11 @@ Les deux faits `lot.vacant` et `bail.signe` restent inchangés. Le premier dési
 À réception, 03 reprend les contrôles à la date du traitement. Une correction plus ancienne ne modifie rien. Deux contenus distincts de même révision sont refusés à la source. Une correction invalide retire l’aperçu publiable et suspend une annonce ouverte. Ni ouverture automatique d’un brouillon ni réouverture d’une offre retenue ou clôturée. Les contrôles sont aussi rejoués avant une sortie par 03. Les échéances et corrections de la source doivent être transmises sous une nouvelle révision.
 
 La [livraison](../app/src/socle/livraison-offres.ts) traite jusqu’à 64 faits par passe, chacun dans sa transaction. Après un échec, corriger la cause, appeler `socle.reprendre` avec l’organisation, l’événement, le domaine `03` et un ticket, puis `traiterOffres`. Aucune notification, diffusion ni ouverture des candidatures en attente de Q127.
+
+## Dossiers de location · 29 décembre 2026
+
+`candidat.inscrit` de 12 reçu par 03 reste un accusé de réception. Il ne crée ni dossier ni droit de lecture. `candidature.actualisee` en version 1 relie une candidature à son offre et à une révision privée. Clé `projection_id`. Aucun lien de consultation, document, montant ou nom dans le message.
+
+- La [source de 12 simulée par 00](../app/src/socle/transmission-candidatures.ts) confirme la visite effectuée, la portée et l’accord de partage. La visite doit aussi être réservée par ce compte, terminée et non annulée dans le planning. La première transmission est active et porte la révision 1. Les corrections portent une révision strictement supérieure. Même révision et même contenu redonnent le même fait.
+- Une révocation coupe la consultation. La ligne reste à compléter, sans rejet. Le retrait empêche une nouvelle sélection. Une mise à jour en attente rend immédiatement l’ancienne copie inaccessible. Une révision dépassée ne peut ni rétablir un partage ni remplacer un choix humain. La livraison n’émet jamais `candidature.retenue`.
+- Chaque livraison à 03 est isolée. Après correction de la cause, demander la reprise avec `socle.reprendre` en précisant l’organisation, le fait, le domaine 03 et le ticket, puis [relivrer ce seul fait](../app/src/socle/livraison-candidatures.ts). Q127 reste ouverte. Essais fictifs locaux uniquement.

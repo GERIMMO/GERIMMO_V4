@@ -2,7 +2,7 @@
 // et les libellés nécessaires. Le mode d'application exige le SHA du plan relu.
 import { createHash } from "node:crypto";
 import { open, readFile, realpath } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "pg";
 
@@ -25,6 +25,7 @@ const nomSql = (nom) => '"' + nom.replaceAll('"', '""') + '"';
 const tableSql = (schema, table) => nomSql(schema) + "." + nomSql(table);
 const liste = (lignes) => lignes.map(({ id }) => id).sort();
 const somme = (texte) => createHash("sha256").update(texte).digest("hex");
+const formatEmpreinte = /^[0-9a-f]{64}$/;
 const parametres = process.argv.slice(2);
 const projet = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 
@@ -70,19 +71,35 @@ function validerPerimetre(configuration) {
   return { organisation, selection, artisan, comptes };
 }
 
-async function connecter() {
-  const { PGHOST, PGDATABASE, PGUSER, PGPASSWORD } = process.env;
-  const local = ["127.0.0.1", "localhost"].includes(PGHOST) && /^gerimmo_ci_[a-z0-9_]+$/.test(PGDATABASE ?? "");
-  const production = PGHOST === "aws-0-eu-west-3.pooler.supabase.com" &&
-    PGUSER === "postgres.rddlxunppddzpsaatdaz" && PGDATABASE === "postgres" && Boolean(PGPASSWORD);
-  exiger(local || production, "Seuls le banc local dédié et la cible Supabase documentée sont admis.");
-  const ssl = production ? {
-    ca: await readFile(new URL("../e2e/recette-production/supabase-ca.crt", import.meta.url), "utf8"),
-    rejectUnauthorized: true,
-  } : false;
-  const db = new Client({ connectionTimeoutMillis: 10_000, ssl });
-  await db.connect();
-  return db;
+async function horsDuDepot(chemin) {
+  const relatif = relative(await realpath(projet), chemin);
+  return relatif.startsWith(`..${sep}`) || isAbsolute(relatif);
+}
+
+function cibleLocale() {
+  const { PGHOST, PGDATABASE, PGUSER, PGPASSWORD, PGPORT = "5432" } = process.env;
+  const port = Number(PGPORT);
+  exiger(["127.0.0.1", "localhost"].includes(PGHOST) && /^gerimmo_ci_[a-z0-9_]+$/.test(PGDATABASE ?? "") &&
+    PGUSER && Number.isInteger(port) && port > 0 && port <= 65535,
+    "Seul le banc local dédié est admis pour cette commande.");
+  return { host: PGHOST, port, user: PGUSER, database: PGDATABASE, password: PGPASSWORD, ssl: false };
+}
+
+async function cibleProduction(cible, empreinte) {
+  exiger(cible && typeof cible === "object", "Renseignez la cible Supabase dans le périmètre privé.");
+  const { hote, utilisateur, base, certificat, empreinteApprouvee } = cible;
+  const messageCible = "Renseignez la connexion Supabase directe ou Session pooler et le chemin absolu de son certificat.";
+  exiger([hote, utilisateur, base, certificat].every((valeur) => typeof valeur === "string"), messageCible);
+  const accesDirect = /^db\.[a-z0-9]+\.supabase\.co$/.test(hote) && /^[a-z0-9_]+$/i.test(utilisateur);
+  const accesSession = /^aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com$/.test(hote) &&
+    /^[a-z0-9_]+\.[a-z0-9]+$/i.test(utilisateur);
+  exiger((accesDirect || accesSession) && /^[a-z0-9_]+$/i.test(base) && isAbsolute(certificat), messageCible);
+  exiger(empreinte === undefined || empreinteApprouvee === empreinte,
+    "Le périmètre de production doit porter l’empreinte approuvée par le responsable.");
+  const password = process.env.NETTOYAGE_AUDIT_PRODUCTION_PGPASSWORD;
+  exiger(password, "Fournissez le mot de passe de la connexion dédiée.");
+  const ca = await readFile(certificat, "utf8");
+  return { host: hote, port: 5432, user: utilisateur, database: base, password, ssl: { ca, rejectUnauthorized: true } };
 }
 
 async function inventorier(db, perimetre, destination) {
@@ -312,27 +329,43 @@ async function sauvegarder(db, plan, chemin) {
 
 async function lancer() {
   const [mode, cheminPerimetre, empreinte, cheminSauvegarde] = parametres;
+  const production = mode === "inventaire-production" || mode === "appliquer-production";
+  const inventaire = mode === "inventaire" || mode === "inventaire-production";
+  const appliquer = mode === "appliquer" || mode === "appliquer-production";
   exiger(
-    (mode === "inventaire" && parametres.length === 2) ||
-      (mode === "appliquer" && parametres.length === 4 && /^[0-9a-f]{64}$/.test(empreinte)),
-    "Usage : node scripts/nettoyage-audit-29-12.mjs inventaire <périmètre.json> ; appliquer <périmètre.json> <empreinte> <sauvegarde.json>",
+    (inventaire && parametres.length === 2) || (appliquer && parametres.length === 4 && formatEmpreinte.test(empreinte)),
+    "Consultez les commandes disponibles avec node scripts/nettoyage-audit-29-12.mjs --help.",
   );
   let sauvegardePrivee;
-  if (mode === "appliquer") {
+  if (appliquer) {
     exiger(isAbsolute(cheminSauvegarde), "Utilisez un chemin absolu de sauvegarde hors du dépôt.");
     sauvegardePrivee = join(await realpath(dirname(cheminSauvegarde)), basename(cheminSauvegarde));
-    exiger(relative(await realpath(projet), sauvegardePrivee).startsWith("../"),
-      "Utilisez un chemin absolu de sauvegarde hors du dépôt.");
+    exiger(await horsDuDepot(sauvegardePrivee), "Utilisez un chemin absolu de sauvegarde hors du dépôt.");
   }
-  const perimetre = validerPerimetre(JSON.parse(await readFile(cheminPerimetre, "utf8")));
-  const destination = `${process.env.PGUSER}@${process.env.PGHOST}:${process.env.PGPORT ?? "5432"}/${process.env.PGDATABASE}`;
-  const db = await connecter();
+  const fichierPerimetre = await realpath(cheminPerimetre);
+  if (production) {
+    exiger(await horsDuDepot(fichierPerimetre), "Conservez le périmètre de production hors du dépôt.");
+  }
+  const configuration = JSON.parse(await readFile(fichierPerimetre, "utf8"));
+  const perimetre = validerPerimetre(configuration);
+  exiger(production || !configuration.production, "Utilisez les commandes dédiées pour un périmètre de production.");
+  const connexion = production ? await cibleProduction(configuration.production, empreinte) : cibleLocale();
+  const destination = {
+    environnement: production ? "production" : "local",
+    hote: connexion.host,
+    port: connexion.port,
+    utilisateur: connexion.user,
+    base: connexion.database,
+    ...(connexion.ssl ? { empreinteCertificat: somme(connexion.ssl.ca) } : {}),
+  };
+  const db = new Client({ ...connexion, connectionTimeoutMillis: 10_000 });
+  await db.connect();
   try {
-    await db.query(mode === "inventaire" ? "begin isolation level repeatable read read only" : "begin isolation level serializable");
+    await db.query(inventaire ? "begin isolation level repeatable read read only" : "begin isolation level serializable");
     await db.query("set local lock_timeout = '3s'");
     await db.query("set local statement_timeout = '15s'");
     const plan = await inventorier(db, perimetre, destination);
-    if (mode === "inventaire") {
+    if (inventaire) {
       const { blocages } = await ordreSuppression(db, plan);
       console.log(JSON.stringify({ ...plan, blocages }, null, 2));
       await db.query("rollback");
@@ -362,8 +395,10 @@ async function lancer() {
 }
 
 if (parametres.length === 1 && parametres[0] === "--help") {
-  console.log("Inventaire : node scripts/nettoyage-audit-29-12.mjs inventaire <périmètre.json>");
-  console.log("Application après accord : node scripts/nettoyage-audit-29-12.mjs appliquer <périmètre.json> <empreinte> <sauvegarde.json>");
+  console.log("node scripts/nettoyage-audit-29-12.mjs inventaire <périmètre.json>");
+  console.log("node scripts/nettoyage-audit-29-12.mjs appliquer <périmètre.json> <empreinte> <sauvegarde.json>");
+  console.log("node scripts/nettoyage-audit-29-12.mjs inventaire-production <périmètre-privé.json>");
+  console.log("node scripts/nettoyage-audit-29-12.mjs appliquer-production <périmètre-privé.json> <empreinte-approuvée> <sauvegarde.json>");
 } else {
   lancer().catch((erreur) => {
     // Une erreur SQL pourrait citer une donnée métier. Le journal reste générique.

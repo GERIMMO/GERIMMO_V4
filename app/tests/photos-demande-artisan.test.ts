@@ -84,7 +84,7 @@ describe.skipIf(!DB_URL)("D16 — photos du locataire visibles de l'artisan : la
     }
   });
   beforeEach(async () => { await postgres(); await db.query("savepoint cas"); });
-  afterEach(async () => { await postgres(); await db.query("rollback to savepoint cas"); await db.query("release savepoint cas"); });
+  afterEach(async () => { await db.query("rollback to savepoint cas"); await db.query("release savepoint cas"); });
   afterAll(async () => { await db?.query("rollback"); await db?.end(); });
 
   describe("la liste des photos visibles", () => {
@@ -319,6 +319,8 @@ describe.skipIf(!DB_URL)("D16 — photos du locataire visibles de l'artisan : la
 
     it("se rejoue sans effet", async () => {
       const avant = (await db.query("select md5(pg_get_functiondef('public.mes_photos_incident_artisan(uuid,uuid)'::regprocedure) || pg_get_functiondef('public.lire_photo_incident_artisan(uuid,uuid,uuid)'::regprocedure)) m")).rows[0].m;
+      // D18 attend le corps métier de la sélection du devis sous sa signature publique d'origine.
+      await db.query(readFileSync("supabase/retours-arriere/20261229091955_accord_devis_prestataire_indisponible.retour.sql", "utf8"));
       await db.query(readFileSync(MIGRATION, "utf8"));
       // Les migrations ultérieures qui complètent ces fonctions (D18, révision des devis) se rejouent à leur suite,
       // comme dans la chaîne réelle : rejouée seule, cette migration défait leur ajout (create or replace complet).

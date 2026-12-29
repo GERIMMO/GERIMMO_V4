@@ -42,6 +42,17 @@ describe("contrôle du SIRET", () => {
     expect(await verifierSiretDansLeRegistre("13002526500014")).toBe("cle_invalide");
     expect(fetch).toHaveBeenCalledTimes(4);
   });
+
+  it.each([
+    { entreprise: "A", etablissement: null, attendu: "indisponible" },
+    { entreprise: null, etablissement: "A", attendu: "indisponible" },
+    { entreprise: "C", etablissement: "A", attendu: "ferme" },
+  ])("exige deux états actifs (entreprise $entreprise, établissement $etablissement)", async ({ entreprise, etablissement, attendu }) => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      results: [{ siren, etat_administratif: entreprise, matching_etablissements: [{ siret, etat_administratif: etablissement }] }],
+    })));
+    expect(await verifierSiretDansLeRegistre(siret)).toBe(attendu);
+  });
 });
 
 it("demande les deux justificatifs en cours de validité", () => {

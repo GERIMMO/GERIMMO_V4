@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierChoix, verifierRefusChoix, verifierChoixPerime, verifierChoixOffre } from "./socle/selection-location";
 import {
   verifierDossier, verifierRepriseDossier, verifierSchemaCandidatures,
 } from "./socle/projections-candidatures";
@@ -401,3 +402,11 @@ test.skipIf(!url)("candidatures SQL, révision en panne, ordre et reprise avec t
   banc.avecBase(verifierRepriseDossier));
 test.skipIf(!url)("candidatures SQL, contrôle des droits et retour à vide", () =>
   banc.avecBase(verifierSchemaCandidatures));
+test.skipIf(!url)("choix du bailleur, annulation sur panne et double clic", () =>
+  banc.avecBase(verifierChoix));
+test.skipIf(!url)("choix du bailleur, accès refusés et confirmation explicite", () =>
+  banc.avecBase(verifierRefusChoix));
+test.skipIf(!url)("choix du bailleur, dossier en attente de reprise", () =>
+  banc.avecBase(verifierChoixPerime));
+test.skipIf(!url)("choix du bailleur, correction ou fin de vacance en attente", () =>
+  banc.avecBase(verifierChoixOffre));

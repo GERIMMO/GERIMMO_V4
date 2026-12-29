@@ -112,7 +112,8 @@ describe("Q18 — menu court, liens vers Statistiques et Journal sur le tableau 
     const menu = navigationEspace({ orgId: "org-1", role: "proprietaire_direct", badges: {} });
     const chemins = [...menu.principales, ...menu.secondaires, ...menu.barreBasse].map((e) => e.href);
     expect(chemins.filter((c) => /\/(statistiques|journal)$/.test(c))).toEqual([]);
-    expect(menu.principales).toHaveLength(6);
+    expect(menu.principales).toContainEqual(expect.objectContaining({ libelle: "À faire", href: "/espace/org-1/alertes" }));
+    expect(menu.principales).toHaveLength(7);
     expect(menu.secondaires).toHaveLength(4);
   });
 

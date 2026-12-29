@@ -1,6 +1,6 @@
 import { factureLisible } from "@/lib/reperes-intervention";
+import { ApercuDocumentEspace } from "@/components/apercu-document-espace";
 import { PrioriteIncident } from "@/components/navigation-incident";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { eur, formaterDate, formaterDateHeure } from "@/lib/ged";
 import { avantRendezVous } from "@/lib/rendez-vous-anticipe";
@@ -87,6 +87,7 @@ export async function FacturesIncident({orgId,incidentId,imputation,suiviLocatai
     <div><dt>À recevoir par l’artisan</dt><dd className="font-semibold">{eur(totaux.aRecevoir / 100)}</dd></div>
     <div><dt>En attente de validation</dt><dd className="font-semibold">{eur(totaux.enValidation / 100)}</dd></div>
   </dl>{ordonnees.map(f=>{
+    const titre = factureLisible(f.numero, f.deposee_le, "Facture");
     const mission = missionDe.get(f.intervention_id);
     const termineLe = mission?.terminee_le ?? null;
     const termineAvant = termineLe !== null && avantRendezVous(mission?.debut_prevu, new Date(termineLe));
@@ -98,7 +99,7 @@ export async function FacturesIncident({orgId,incidentId,imputation,suiviLocatai
     return <section id={`facture-${f.id}`} key={f.id} className={`incident-facture${f.refusee_le ? " incident-facture-refusee" : ""} rounded-xl border border-[var(--filet)] bg-[var(--carte)] p-4 space-y-3`}>
     {etat !== "reglee" && etat !== "refusee" && <PrioriteIncident id={`facture-${f.id}`} action={{ titre: etat === "deposee" ? "Vérifier la facture avant règlement" : "Déclarer un règlement déjà effectué", cible: `facture-${f.id}`, responsable: "Vous", priorite: etat === "deposee" ? 80 : 70, etat: "Facture à traiter" }}/>}
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="font-semibold">{factureLisible(f.numero, f.deposee_le, "Facture")} — {eur(f.montant_ttc_cents / 100)} TTC</h3>
+      <h3 className="font-semibold">{titre} — {eur(f.montant_ttc_cents / 100)} TTC</h3>
       <span className={COULEUR_ETAT[etat] ?? "puce puce-grise"}>{LIBELLES_ETAT_REGLEMENT[etat]}</span>
     </div>
     {(mission?.debut_prevu || termineLe) && <p className="text-sm text-muted-foreground">
@@ -115,14 +116,15 @@ export async function FacturesIncident({orgId,incidentId,imputation,suiviLocatai
     {f.relancee_le && etat !== "reglee" && etat !== "refusee" && <p role="note" data-facture-relancee className="rounded-lg border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-sm text-[var(--warning-soft-foreground)]">
       L’artisan vous a relancé le {formaterDate(f.relancee_le)} pour cette facture{Number(f.relances) > 1 ? ` (${f.relances} relances)` : ""}, déposée le {formaterDate(f.deposee_le)}.
     </p>}
-    <Link className="text-[var(--marque-sombre)] underline" href={`${base}/documents/${f.document_id}/fichier`}>{f.refusee_le ? "Consulter la facture refusée" : "Consulter la facture avant de décider"}</Link>
+    <ApercuDocumentEspace fichier={`${base}/documents/${f.document_id}/fichier`} titre={titre}
+      libelleAction={f.refusee_le ? "Consulter la facture refusée" : f.validee_le ? "Consulter la facture" : "Consulter la facture avant de décider"} />
     {f.montant_reference_cents != null && f.montant_ttc_cents !== f.montant_reference_cents && <p>Écart avec le montant autorisé de {eur(f.montant_reference_cents / 100)} : {f.ecart_justification}</p>}
     {f.refusee_le ? <p data-facture-refusee>
       Refusée le {formaterDateHeure(f.refusee_le)} : « {f.refus_motif} » Elle reste au dossier, sans être modifiée ; l’artisan peut déposer une autre facture.
     </p> : f.validee_le ? <>
       <p>Validée le {formaterDateHeure(f.validee_le)}. {f.decision_motif}</p>
       {/* D23 : le règlement se déclare ici, sur la facture validée ; il n'est jamais exécuté par Gerimmo. */}
-      <div className="space-y-3" aria-label={`Règlement de la ${factureLisible(f.numero, f.deposee_le, "Facture").replace(/^Facture/, "facture")}`}>
+      <div className="space-y-3" aria-label={`Règlement de la ${titre.replace(/^Facture/, "facture")}`}>
         <p className="font-medium">{phraseEtatReglement(etat, resteCents, f.reglee_le)}</p>
         {lignes.length > 0 && <ul className="space-y-2 text-sm">
           {lignes.map(r => {

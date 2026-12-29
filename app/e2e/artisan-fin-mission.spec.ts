@@ -201,8 +201,16 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
   await expect(gerant.getByText(`« ${bilan} »`,{exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
-  const lien=gerant.getByRole('link',{name:'Consulter la facture avant de décider',exact:true});await expect(lien).toBeVisible();
-  const lecture=await gerant.request.get((await lien.getAttribute('href'))!);expect(lecture.status()).toBe(200);expect(await lecture.text()).toContain('URL.createObjectURL');
+  const urlDossier = gerant.url();
+  const consulter = gerant.getByRole('button', { name: 'Consulter la facture avant de décider', exact: true });
+  await consulter.click();
+  const lecteur = gerant.getByRole('dialog', { name: `Facture n° ${rangFacture} de ${annee} (série FA)`, exact: true });
+  const pageFacture = lecteur.getByRole('document', { name: /^Page 1 sur / });
+  await expect(pageFacture.locator('canvas')).toBeVisible();
+  await expect(pageFacture).toContainText(mode === 'depot' ? 'ESSAI FICTIF SANS ENGAGEMENT' : /facture/i);
+  await expect(lecteur.getByRole('alert')).toHaveCount(0);
+  await expect(gerant).toHaveURL(urlDossier);
+  await lecteur.getByRole('button', { name: 'Fermer', exact: true }).click();
   expect(await debordementHorizontal(gerant)).toBe(0);
   await capturer(gerant, info, "reception-gestionnaire");
   if (mode !== 'depot') {

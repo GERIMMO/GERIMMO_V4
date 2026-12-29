@@ -92,7 +92,15 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await expect(marqueRefus).toContainText("Elle reste au dossier, sans être modifiée ; l’artisan peut déposer une autre facture.");
     await expect(gerant.getByRole("button", { name: "Valider cette facture" })).toHaveCount(0);
     await expect(gerant.locator("[data-refus-facture]")).toHaveCount(0);
-    await expect(gerant.getByRole("link", { name: "Consulter la facture refusée", exact: true })).toBeVisible();
+    const accesDocument = gerant.waitForResponse(reponse => {
+      const url = new URL(reponse.url());
+      return url.pathname.endsWith(`/documents/${refusee.document_id}/fichier`) && url.searchParams.get("apercu") === "integre";
+    });
+    await gerant.getByRole("button", { name: "Consulter la facture refusée", exact: true }).click();
+    expect((await accesDocument).ok()).toBe(true);
+    const lecteur = gerant.getByRole("dialog", { name: /Facture enregistrée/ });
+    await expect(lecteur.getByRole("document")).toContainText("ESSAI FICTIF SANS ENGAGEMENT");
+    await lecteur.getByRole("button", { name: "Fermer", exact: true }).click();
     // Le fil du dossier garde la trace, avec le motif ; l'alerte « facture à contrôler » est fermée.
     await expect(gerant.locator("body")).toContainText("Facture refusée, à corriger par l'artisan");
     await expect(gerant.locator("body")).toContainText(`Facture ${finA} — « ${MOTIF} »`);

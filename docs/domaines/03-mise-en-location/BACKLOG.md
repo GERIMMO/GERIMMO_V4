@@ -14,7 +14,7 @@ La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement l
 - [x] **02 · fiche · ½ j** — A, C. Une correction remplace la version précédente sans ressaisie. Une ancienne révision reste sans effet. Une surface manquante est signalée.
 - [x] **03 · loyers · 1 j** — B, C. Tester la limite au centime, le cumul des plafonds, le gel F et le complément non qualifié. Chaque blocage indique la règle concernée.
 - [x] **04 · energie · ½ j** — C. Une échéance dépassée, une classe interdite à la date cible ou un territoire non qualifié suspendent la sortie. Un dossier valide lève ce blocage.
-- [ ] **05 · annonce · 1 j** — B, D. L’aperçu affiche 820 €, les charges, les classes, les dépenses et les mentions applicables. Vérifier les variantes nue, meublée et encadrée, sans donnée privée.
+- [x] **05 · annonce · 1 j** — B, D. L’aperçu affiche 820 €, les charges, les classes, les dépenses et les mentions applicables. Vérifier les variantes nue, meublée et encadrée, sans donnée privée.
 - [ ] **06 · export · 1 j** — C, D. Copier et télécharger produisent les mêmes montants, visuels requis dans le dossier, lien et médias autorisés. En cas de blocage, aucune sortie publiable.
 - [ ] **07 · canaux · 1 j** — D, J. Deux partenaires simulés reçoivent chacun une intention. Sans contrat actif ou déduplication, seul l’export est disponible. Un échec ne relance pas les succès.
 - [ ] **08 · disponibilites · ½ j** — E. L’écran propriétaire reprend les plages connues, refuse une fin antérieure au début et distingue retrait libre et annulation réservée.

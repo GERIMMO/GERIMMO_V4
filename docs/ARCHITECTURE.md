@@ -208,3 +208,9 @@ Le [raccordement de 00](../app/supabase/migrations/20261228235347_socle_livraiso
 Le [serveur de 00](../app/src/socle/controle-sci.ts) relit les références, les mouvements, les détentions et les exercices sous les droits de l'utilisateur. Il refuse une lecture incomplète ou une annulation antérieure au loyer. Une période ambiguë sur l'une des deux lignes écarte la paire du total et laisse une alerte. 06 reçoit uniquement les copies privées prévues par [R1 et R3](domaines/06-sci/SPEC.md).
 
 [Retour à vide](../app/supabase/retours-arriere/20261228235347_socle_livraison_sci.retour.sql) après arrêt des traitements. Dès la première référence, corriger en avant. Les [essais SQL](../app/tests/socle/livraison-sci.ts) vérifient le refus, la reprise, l'isolation et le rattrapage.
+
+### Offres de location · 00 pour 03-14 · 29 décembre 2026
+
+Le [raccordement de 00](../app/supabase/migrations/20261229152136_socle_projection_offres.sql) garde sous RLS dans le schéma privé `socle` les copies versionnées `fiches_location` et la projection `offres_location` de 03. Aucun rôle API ne peut les lire ou écrire. L’organisation, le lot et le fait de vacance doivent concorder. Un seul cycle non clôturé par lot. Les dates, révisions et références des faits restent distinctes. Les anciens écrans ne sont pas basculés.
+
+Le [contrat des événements](EVENEMENTS.md) ajoute une correction sans enrichir les anciens faits. Après arrêt des traitements, [retour à vide](../app/supabase/retours-arriere/20261229152136_socle_projection_offres.retour.sql) uniquement. Le retour conserve le journal et les événements. Dès la première copie ou offre, corriger en avant. Les [essais SQL](../app/tests/socle/projection-offres.ts) couvrent notamment les droits, la reprise et la corrélation.

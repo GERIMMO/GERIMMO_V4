@@ -50,8 +50,8 @@ Les demandes d’origine sont conservées ci-dessous. Les extensions envisagées
 
 Demandes à 00 avant raccordement, détaillées dans la [spécification](domaines/03-mise-en-location/SPEC.md). Aucun changement du contrat v1 dans le domaine.
 
-- [ ] **Cycles de vacance (01)**. Fournir par contrat versionné la corrélation organisation, lot, événement de vacance et bail, ainsi que la révision source. Permettre de reprendre une livraison reçue avant son cycle. Un bail tardif ne doit jamais clôturer une nouvelle offre.
-- [ ] **Fiche et contrôles (01)**. Projeter les données publiques du lot, les médias autorisés, le DPE et les contrôles de loyer datés et sourcés. Livrer les corrections et échéances. Une révision dépassée ne remplace jamais la dernière fiche.
+- [x] **Cycles de vacance (01)**. Fournir par contrat versionné la corrélation organisation, lot, événement de vacance et bail, ainsi que la révision source. Permettre de reprendre une livraison reçue avant son cycle. Un bail tardif ne doit jamais clôturer une nouvelle offre. [Livraison des cycles](../app/src/socle/livraison-offres.ts).
+- [ ] **Fiche et contrôles (01)**. Projeter les données publiques du lot, les médias autorisés, le DPE et les contrôles de loyer datés et sourcés. Livrer les corrections et échéances. Une révision dépassée ne remplace jamais la dernière fiche. [Copie v1 de 00](../app/src/socle/fiche-location.ts) disponible pour le raccordement. Les sources qualifiées des essais sont fictives.
 - [ ] **Visites (09)**. Prévoir disponibilités, réservation et déplacement atomiques, annulation et notifications dédupliquées. Deux demandes simultanées donnent une seule réservation.
 - [ ] **Candidatures (12)**. Relier offre et candidature, transmettre les agrégats autorisés, corrections et retraits, garantir la fraîcheur au choix et un accès révocable aux pièces et partages DossierFacile. Une inscription seule ne donne aucun droit.
 - [ ] **Persistance et accès**. Créer par migration les deux tables proposées avec unicités, RLS et contrôles serveur. Câbler routes et consommateurs transactionnels. Tester refus interorganisation, concurrence et reprise après panne.

@@ -5,6 +5,7 @@ import {
 } from "@/domaines/01-location/vacance";
 import { compteConnecte, verifierBail } from "./droits-bail";
 import { dansTransaction } from "./transaction";
+import { traiterOffres } from "./livraison-offres";
 
 export type SourceOccupationLot = (db: PoolClient, id: string) => Promise<ConstatOccupation | null>;
 type Cycle = {
@@ -79,7 +80,7 @@ export async function actualiserOccupation(
   pool: Pool, c: CibleOccupation, changement?: { preuveId: string; source: SourceOccupationLot },
 ) {
   const compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
+  const evenement = await dansTransaction(pool, async db => {
     const { contexte, jour } = await verrouiller(db, c, compte);
     const lie = await cycle(db, c, true);
     const preuve = changement && await changement.source(db, changement.preuveId);
@@ -128,4 +129,7 @@ export async function actualiserOccupation(
       where organization_id=$1 and id=$2`, [c.organisationId, id, date, fait.id]);
     return fait.id as string;
   });
+  // Un nouveau bail peut aussi apporter le lien qui manquait à une signature.
+  await traiterOffres(pool, c.organisationId);
+  return evenement;
 }

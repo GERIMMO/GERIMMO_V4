@@ -1,6 +1,7 @@
 // Démarrer, terminer ou facturer avant le rendez-vous confirmé (audit du 13/10/2026, ART-21, décision D20,
-// option B) : rien n'est bloqué — une arrivée anticipée ou une urgence sont légitimes — mais l'artisan est
-// prévenu avant le geste, et l'écart s'écrit à la chronologie de l'incident.
+// option B) : une arrivée anticipée ou une urgence sont légitimes. L'artisan est prévenu avant le
+// geste et confirme explicitement le travail anticipé dans le bilan. Les écarts de plus de deux
+// heures s'écrivent à la chronologie de l'incident.
 //
 // LA MARGE EST DE DEUX HEURES, et elle est écrite aux DEUX endroits qui la jugent : ici (l'avertissement affiché
 // avant le geste) et en base, dans `public.ecart_rendez_vous` (migration 20261014301000), qui écrit l'écart à la
@@ -26,13 +27,21 @@ export function avantRendezVous(
   return maintenant.getTime() < debut - MARGE_RENDEZ_VOUS_ANTICIPE_MS;
 }
 
+/** La confirmation du travail réalisé suit l'heure du créneau, sans la marge du journal. */
+export function creneauAConfirmer(
+  debutPrevu: string | null | undefined,
+  maintenant: Date = new Date()
+): string | null {
+  return debutPrevu && Date.parse(debutPrevu) > maintenant.getTime() ? debutPrevu : null;
+}
+
 /** La phrase affichée à l'artisan AVANT le geste. Elle dit que le geste reste possible. */
 export function phraseAvantLeGeste(geste: GesteAnticipe): string {
   switch (geste) {
     case "demarrer":
       return "Vous pouvez démarrer dès maintenant, rien ne vous en empêche : le démarrage avant le rendez-vous sera inscrit au dossier de l’incident.";
     case "terminer":
-      return "Vous pouvez rendre compte dès maintenant, rien ne vous en empêche : l’écart avec le rendez-vous sera inscrit au dossier de l’incident.";
+      return "Le bilan vous demandera de confirmer que l’intervention a eu lieu avant le créneau prévu. L’écart sera inscrit au dossier de l’incident.";
     case "facturer":
       return "Vous pouvez déposer votre facture dès maintenant, rien ne vous en empêche : l’écart avec le rendez-vous sera inscrit au dossier de l’incident, et votre client le lira avant de la valider.";
   }

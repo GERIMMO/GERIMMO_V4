@@ -125,6 +125,17 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await page.reload();
   }
   await page.getByLabel('Ce que vous avez fait',{exact:true}).fill(bilan);
+  const confirmation = page.getByRole("group", { name: "L’intervention a eu lieu avant le créneau prévu ?" });
+  if (mode === "depot") {
+    await expect(confirmation).toHaveCount(0);
+  } else {
+    const oui = confirmation.getByRole("checkbox", { name: "Oui, je confirme" });
+    await expect(oui).not.toBeChecked();
+    await page.getByRole("button", { name: "Terminer l’intervention", exact: true }).click();
+    await expect(oui).toBeFocused();
+    await expect(page).toHaveURL(url => url.pathname.endsWith("/compte-rendu/bilan"));
+    await oui.check();
+  }
   await page.getByRole('button',{name:"Terminer l’intervention",exact:true}).click();
   await expect(page).toHaveURL(url => url.pathname === `/artisan/missions/${mission}` && url.searchParams.get('termine') === '1');
   await page.getByRole('link',{name:'Déposer ma facture',exact:true}).click();

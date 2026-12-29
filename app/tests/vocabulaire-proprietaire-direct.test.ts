@@ -47,7 +47,9 @@ vi.mock("@/lib/ged-acces", () => ({
 vi.mock("@/app/artisan/acces", () => ({
   verifierArtisanAction: async () => ({
     supabase: {
-      rpc: async (nom: string) => ({ data: nom === "mon_agenda_artisan" && banc.mission ? [banc.mission] : [], error: null }),
+      rpc: (nom: string, args: unknown) => nom === "mon_agenda_artisan"
+        ? Promise.resolve({ data: banc.mission ? [banc.mission] : [], error: null })
+        : banc.rpc(nom, args),
     },
     fiche: banc.fiche,
   }),
@@ -215,5 +217,40 @@ describe("PRO2-22 : ce que l'artisan lit quand il travaille pour un propriétair
     const retour = await deposerMonCompteRendu("mi", {}, f);
     expect(retour.erreur).toContain("permet à votre interlocuteur de trancher");
     expect(retour.erreur).not.toMatch(/agence/);
+  });
+});
+
+describe("confirmation du compte rendu déposé avant le rendez-vous", () => {
+  const creneau = "2099-12-29T14:00:00.000Z";
+  const travaux = "Joint remplacé et écoulement vérifié.";
+  const bilan = (confirmation?: string) => {
+    const f = new FormData();
+    f.set("travaux", travaux);
+    if (confirmation) f.set("confirmation_avant_creneau", confirmation);
+    return f;
+  };
+
+  it.each([undefined, "2099-12-27T14:00:00.000Z"])("refuse avant le créneau avec une confirmation absente ou périmée (%s)", async (confirmation) => {
+    banc.mission = { intervention_id: "mi", debut_prevu: creneau };
+    const resultat = await deposerMonCompteRendu("mi", {}, bilan(confirmation));
+    expect(resultat).toMatchObject({
+      erreur: "Confirmez que l’intervention a eu lieu avant le créneau prévu.",
+      creneauAnticipe: creneau,
+      valeurs: { travaux },
+    });
+    expect(banc.rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [creneau, creneau],
+    [null, undefined],
+    ["2000-12-29T14:00:00.000Z", undefined],
+  ])("envoie le bilan avec une confirmation valide ou quand elle est inutile (%s)", async (debut, confirmation) => {
+    banc.mission = { intervention_id: "mi", debut_prevu: debut };
+    await deposerMonCompteRendu("mi", {}, bilan(confirmation));
+    expect(banc.rpc).toHaveBeenCalledWith(
+      "deposer_compte_rendu",
+      expect.objectContaining({ p_intervention: "mi", p_travaux: travaux }),
+    );
   });
 });

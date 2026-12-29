@@ -10,9 +10,10 @@ import {
 } from "@/app/actions/artisan";
 import type { LigneDevis } from "@/lib/devis-structure";
 import { LignesDevis } from "../../../../lignes-devis";
-import { IMPUTATIONS } from "../../../../libelles";
+import { creneauTexte, IMPUTATIONS } from "../../../../libelles";
 import {
   Carte,
+  CLASSE_AIDE,
   CLASSE_BOUTON_PRINCIPAL,
   CLASSE_CHAMP,
   CLASSE_LIBELLE,
@@ -53,11 +54,13 @@ function EnvoyerAvenant() {
 
 export function FormulaireBilan({
   interventionId,
+  creneauAnticipe,
   montantDevisCents,
   lignesInitiales = [],
   avenants = [],
 }: {
   interventionId: string;
+  creneauAnticipe: string | null;
   montantDevisCents: number | null;
   lignesInitiales?: LigneDevis[];
   avenants?: {id: string; statut: string; motif: string; nouveau_montant_cents: number; decision_motif: string | null}[];
@@ -76,6 +79,7 @@ export function FormulaireBilan({
   const idCause = useId();
   const idImputation = useId();
   const idNouvelle = useId();
+  const creneau = etat.creneauAnticipe ?? creneauAnticipe;
 
   const euros = (cents: number) => nombreAffiche(cents/100, {style:"currency",currency:"EUR"});
   const enAttente = avenants.some(a => a.statut === "a_decider");
@@ -225,6 +229,19 @@ export function FormulaireBilan({
         />
         Une autre intervention sera nécessaire
       </label>
+
+      {creneau && (
+        <fieldset className="space-y-2">
+          <legend className={CLASSE_LIBELLE}>L’intervention a eu lieu avant le créneau prévu ?</legend>
+          <p className={CLASSE_AIDE}>Rendez-vous confirmé avec le locataire : {creneauTexte(creneau, null)}.</p>
+          <label className="flex min-h-12 items-center gap-3 text-base text-[var(--corps)]">
+            <input key={creneau} type="checkbox" name="confirmation_avant_creneau" value={creneau} required
+              defaultChecked={etat.valeurs?.confirmation_avant_creneau === creneau}
+              className="size-6 shrink-0 accent-[var(--encre)]" />
+            Oui, je confirme
+          </label>
+        </fieldset>
+      )}
 
       {etat.erreur && <Erreur>{etat.erreur}</Erreur>}
 

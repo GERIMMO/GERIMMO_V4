@@ -90,6 +90,8 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     await page.getByRole("link", { name: "Continuer — le bilan" }).click();
     const bilan = "Joint remplacé et écoulement vérifié. La fuite est arrêtée.";
     await page.getByLabel("Ce que vous avez fait").fill(bilan);
+    const confirmation = page.getByRole("group", { name: "L’intervention a eu lieu avant le créneau prévu ?" });
+    await confirmation.getByRole("checkbox", { name: "Oui, je confirme" }).check();
     await capture("06-compte-rendu")(page, page.getByLabel("Ce que vous avez fait"));
     await page.getByRole("button", { name: "Terminer l’intervention", exact: true }).click();
     await expect(page).toHaveURL(url => url.searchParams.get("termine") === "1");

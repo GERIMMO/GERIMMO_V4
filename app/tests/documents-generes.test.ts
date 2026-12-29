@@ -141,16 +141,7 @@ function donneesCompletes(): DonneesQuittance {
   };
 }
 
-describe("L'adresse publique du produit, écrite une fois (12/09)", () => {
-  /**
-   * CE QUE CES TESTS PROTÈGENT. `gerimmo.app` était écrit EN DUR dans le pied de
-   * page de tous les PDF générés. Tant que le domaine n'était pas branché, le
-   * produit IMPRIMAIT une adresse morte sur des baux, des quittances et des
-   * rapports — des documents contractuels qui partent chez des locataires et
-   * des propriétaires. Le domaine est acquis depuis ; la constante reste une
-   * mauvaise idée, parce qu'une adresse de déploiement change et qu'une
-   * constante, elle, ne change que si quelqu'un y pense.
-   */
+describe("Le domaine de marque imprimé dans les PDF", () => {
   const siteInitial = process.env.NEXT_PUBLIC_SITE_URL;
   const vercelInitial = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
@@ -172,29 +163,24 @@ describe("L'adresse publique du produit, écrite une fois (12/09)", () => {
     }).piedHtml;
   }
 
-  it("le pied imprime le DOMAINE configuré, sans protocole", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://gerimmo.app";
-    expect(piedDe()).toContain("gerimmo.app");
-    expect(piedDe()).not.toContain("https://gerimmo.app");
-  });
-
-  it("un sous-domaine ou une préproduction suit, sans qu'on y repense", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://app.gerimmo.app/";
+  it.each([
+    "https://www.gerimmo.app",
+    "https://gerimmo-v4-recette.vercel.app",
+    "https://www.thirahome.fr",
+    "pas une url",
+  ])("imprime l’adresse officielle, même avec l’origine %s", origine => {
+    process.env.NEXT_PUBLIC_SITE_URL = origine;
     const pied = piedDe();
-    expect(pied).toContain("app.gerimmo.app");
-    // La barre oblique finale ne doit pas s'imprimer sur un bail.
-    expect(pied).not.toContain("app.gerimmo.app/");
+    expect(pied).toContain(">www.thirahome.fr</span>");
+    expect(pied).not.toContain(origine);
+    expect(pied).not.toMatch(/gerimmo|\.vercel\.app/i);
   });
 
-  it("sans configuration, le pied du bail indique le domaine définitif", () => {
+  it("imprime aussi l’adresse officielle sans origine explicite, même sur Vercel", () => {
     delete process.env.NEXT_PUBLIC_SITE_URL;
-    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
-    expect(piedDe()).toContain("www.thirahome.fr");
-  });
-
-  it("une valeur mal formée ne fait pas tomber la génération d'un bail", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "pas une url";
-    expect(() => piedDe()).not.toThrow();
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "gerimmo-v4-recette.vercel.app";
+    expect(piedDe()).toContain(">www.thirahome.fr</span>");
+    expect(piedDe()).not.toContain(".vercel.app");
   });
 });
 

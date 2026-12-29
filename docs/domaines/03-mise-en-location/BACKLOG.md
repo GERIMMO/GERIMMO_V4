@@ -11,7 +11,7 @@ Code dans `app/src/domaines/03-mise-en-location`, tests dans les répertoires co
 La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement la règle serveur de vacance et ses tests sur données fictives. Les prérequis de raccordement sont consignés dans [DEMANDES_SOCLE.md](../../DEMANDES_SOCLE.md). Les tâches suivantes attendent la phase 3. Les simulations ne modifient jamais le contrat v1.
 
 - [x] **01 · vacance · ½ j** — A, L. Rejouer deux fois le même fait produit un brouillon. Un préavis, une inscription ou un ancien bail ne l’ouvrent ni ne le ferment.
-- [ ] **02 · fiche · ½ j** — A, C. Une correction remplace la version précédente sans ressaisie. Une ancienne révision reste sans effet. Une surface manquante est signalée.
+- [x] **02 · fiche · ½ j** — A, C. Une correction remplace la version précédente sans ressaisie. Une ancienne révision reste sans effet. Une surface manquante est signalée.
 - [ ] **03 · loyers · 1 j** — B, C. Tester la limite au centime, le cumul des plafonds, le gel F et le complément non qualifié. Chaque blocage indique la règle concernée.
 - [ ] **04 · energie · ½ j** — C. Une échéance dépassée, une classe interdite à la date cible ou un territoire non qualifié suspendent la sortie. Un dossier valide lève ce blocage.
 - [ ] **05 · annonce · 1 j** — B, D. L’aperçu affiche 820 €, les charges, les classes, les dépenses et les mentions applicables. Vérifier les variantes nue, meublée et encadrée, sans donnée privée.

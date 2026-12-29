@@ -268,9 +268,10 @@ const CAS: Cas[] = [
     },
     attendu: 45.5,
     formes: ["45,5", "45.5", "45.50"],
-    vide: { erreur: /surface habitable et le nombre de pièces sont obligatoires/ },
+    vide: { erreur: /La surface habitable est obligatoire/ },
     zero: "refuse",
     format: FORMAT_DECIMAL,
+    refus: ["abc", "1 234,50", "1.234,50", "1e2"],
   },
   {
     action: "modifierLot",
@@ -285,6 +286,7 @@ const CAS: Cas[] = [
     vide: { lu: null },
     zero: "refuse",
     format: FORMAT_DECIMAL,
+    refus: ["abc", "1 234,50", "1.234,50", "1e2"],
   },
   {
     action: "modifierLot",
@@ -632,6 +634,15 @@ describe("règles inchangées : « 7,5 » n’est ni 75 ni 7 500", () => {
   it("une surface au-delà du plafond reste refusée sur la valeur lue", async () => {
     const r = await modifierLot(ORG, "bien-test", "lot-test", {}, formulaire({ ...LOT_MODIFIE, surface_m2: "10000,5" }));
     expect(r.erreur).toMatch(/dépasse/);
+    expect(ecritureDe("lots")).toBeUndefined();
+  });
+
+  it.each([
+    ["surface_m2", "La surface doit être positive."],
+    ["surface_carrez", "La surface Carrez doit être positive."],
+  ])("associe le message à %s quand la surface est négative, sans écriture", async (champErreur, erreur) => {
+    const r = await modifierLot(ORG, "bien-test", "lot-test", {}, formulaire({ ...LOT_MODIFIE, [champErreur]: "-5" }));
+    expect(r).toMatchObject({ erreur, champErreur });
     expect(ecritureDe("lots")).toBeUndefined();
   });
 });

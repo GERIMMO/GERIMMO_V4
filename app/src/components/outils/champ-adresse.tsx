@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { lireSuggestionsAdresse, urlRechercheAdresse, type SuggestionAdresse } from "@/lib/outils/irl-logement";
+import { lireSuggestionsAdresse, urlRechercheAdresse, type SuggestionAdresse } from "@/lib/geocodage-adresses";
 
 // L'ADRESSE DU LOGEMENT, AVEC LES SUGGESTIONS DE LA BASE ADRESSE NATIONALE
 // (30/09). Même appel que l'écran « Ajouter un bien » (agence/parc) :
-// api-adresse.data.gouv.fr, 5 suggestions, après 4 caractères et 300 ms de
+// Géoplateforme IGN, 5 suggestions, après 4 caractères et 300 ms de
 // pause ; la CSP l'autorise déjà (connect-src). Hors ligne ou API muette, la
 // saisie libre reste possible. Motif « combobox » de l'ARIA : flèches,
 // Entrée pour choisir, Échap pour fermer.

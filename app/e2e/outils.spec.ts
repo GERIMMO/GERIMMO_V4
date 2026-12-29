@@ -95,8 +95,18 @@ test("index /outils : les cinq outils, sans débordement", async ({ page }) => {
 
 test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €, lettre complète seulement, alerte au-delà d'un an, DPE F bloque", async ({ page }) => {
   const erreurs = surveillerConsole(page);
-  // Les suggestions d'adresse (Base Adresse Nationale) ne sortent pas du banc : réponse vide, sans réseau.
-  await page.route("https://api-adresse.data.gouv.fr/**", (route) => route.fulfill({ json: { features: [] } }));
+  // Réponse fictive de l’IGN, avec le code de l’arrondissement séparé du code postal.
+  const adresseSuggeree = {
+    label: "5 Rue de Lobau 75004 Paris", name: "5 Rue de Lobau", postcode: "75004", city: "Paris",
+    citycode: "75104", type: "housenumber",
+  };
+  await page.route("https://data.geopf.fr/geocodage/search**", (route) => {
+    const q = new URL(route.request().url()).searchParams.get("q");
+    return route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { features: q === "5 rue de Lobau" ? [{ properties: adresseSuggeree }] : [] },
+    });
+  });
   await page.goto("/outils/calcul-irl");
   // 30/09 : la série de l'Insee est lue côté serveur. Chargée, l'outil choisit
   // les indices lui-même ; sinon (réseau fermé, comme en local), saisie
@@ -158,7 +168,13 @@ test("calcul IRL : rien de prérempli, 850 € × 148,37 ÷ 146,68 = 859,79 €,
   await page.getByLabel("Nom du bailleur").fill("Durand Paul");
   await page.getByLabel("Adresse du bailleur").fill("3 rue Fictive, 75011 Paris");
   await page.getByLabel("Nom du locataire").fill("Martin Claire");
-  await page.getByLabel("Adresse du logement loué").fill("8 avenue Exemple, 69003 Lyon");
+  const adresseLogement = page.getByLabel("Adresse du logement loué");
+  await adresseLogement.fill("5 rue de Lobau");
+  await expect(page.getByRole("option", { name: /5 Rue de Lobau 75004 Paris/ })).toBeVisible();
+  await adresseLogement.press("ArrowDown");
+  await adresseLogement.press("Enter");
+  await expect(adresseLogement).toHaveValue(adresseSuggeree.label);
+  await adresseLogement.fill("8 avenue Exemple, 69003 Lyon");
   await page.getByLabel("Date de la lettre").fill("2026-07-25");
   await page.getByLabel("Date d'effet de la révision").fill("2026-08-01");
   await expect(imprimer).toBeEnabled();

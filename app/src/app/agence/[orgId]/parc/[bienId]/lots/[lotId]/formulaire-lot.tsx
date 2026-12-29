@@ -48,6 +48,9 @@ export function FormulaireLot({
   const actionLiee = modifierLot.bind(null, orgId, bienId, lot.id);
   const { etat, soumettre: action, enCours } = useActionFormulaire<EtatParc>(actionLiee);
   const [surface, setSurface] = useState(String(lot.surface_m2 ?? ""));
+  const [carrez, setCarrez] = useState(String(lot.surface_carrez ?? ""));
+  const erreurSurface = etat.champErreur === "surface_m2" && etat.valeurs?.surface_m2 === surface ? etat.erreur : undefined;
+  const erreurCarrez = etat.champErreur === "surface_carrez" && etat.valeurs?.surface_carrez === carrez ? etat.erreur : undefined;
 
   return (
     <form data-saisie-confirmee data-champs-cibles={champsVisibles !== undefined || undefined} onSubmit={action} className="space-y-4">
@@ -55,7 +58,7 @@ export function FormulaireLot({
           la saisie, pas sur les valeurs d'origine (recette 22/08). */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div hidden={masquer("nom")} className="space-y-2">
-          <Label htmlFor="lot-nom">Nom du lot</Label>
+          <Label htmlFor="lot-nom">Nom du lot *</Label>
           <Input id="lot-nom" name="nom" required maxLength={120} defaultValue={etat.valeurs?.nom ?? lot.nom} />
         </div>
         <div hidden={masquer("etage")} className="space-y-2">
@@ -80,12 +83,14 @@ export function FormulaireLot({
             name="surface_m2"
             type="text"
             inputMode="decimal"
-            required
+            aria-required="true"
             value={surface}
             onChange={event => setSurface(event.target.value)}
-            aria-describedby="lot-surface-aide"
+            aria-invalid={Boolean(erreurSurface)}
+            aria-describedby={erreurSurface ? "lot-surface-erreur lot-surface-aide" : "lot-surface-aide"}
             disabled={verrouille}
           />
+          {erreurSurface && <p id="lot-surface-erreur" role="alert" className="text-sm text-destructive">{erreurSurface}</p>}
           <AlerteSurfaceLogement id="lot-surface-aide" surface={surface} typeBien={typeBien} />
         </div>
         <div hidden={masquer("surface_carrez")} className="space-y-2">
@@ -95,10 +100,14 @@ export function FormulaireLot({
             name="surface_carrez"
             type="text"
             inputMode="decimal"
-            defaultValue={etat.valeurs?.surface_carrez ?? lot.surface_carrez ?? ""}
+            value={carrez}
+            onChange={event => setCarrez(event.target.value)}
+            aria-invalid={Boolean(erreurCarrez)}
+            aria-describedby={erreurCarrez ? "lot-carrez-erreur lot-carrez-aide" : "lot-carrez-aide"}
             disabled={verrouille}
           />
-          <p className="text-sm text-muted-foreground">
+          {erreurCarrez && <p id="lot-carrez-erreur" role="alert" className="text-sm text-destructive">{erreurCarrez}</p>}
+          <p id="lot-carrez-aide" className="text-sm text-muted-foreground">
             Reprenez la surface privative indiquée sur l’attestation Carrez, si le logement est concerné.
           </p>
         </div>
@@ -183,7 +192,9 @@ export function FormulaireLot({
           className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
         />
       </div>
-      {etat.erreur && <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}
+      {etat.erreur && (!etat.champErreur || masquer(etat.champErreur)) && (
+        <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>
+      )}
       {etat.succes && (
         <p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>
       )}

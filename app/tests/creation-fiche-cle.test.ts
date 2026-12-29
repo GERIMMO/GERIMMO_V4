@@ -44,6 +44,13 @@ function table(nom: string) {
     ? { data: null, error: { message: "lecture impossible" } }
     : { data: resultat()[0] ?? null, error: null });
   q.then = (suite: (r: unknown) => unknown) => Promise.resolve({ data: resultat(), error: null }).then(suite);
+  q.update = (valeurs: Record<string, unknown>) => {
+    q.then = (suite: (r: unknown) => unknown) => {
+      for (const ligne of resultat()) Object.assign(ligne, valeurs);
+      return Promise.resolve({ error: null }).then(suite);
+    };
+    return q;
+  };
   q.insert = (valeurs: Record<string, unknown>) => {
     if (nom === "detentions") { banc.detentions.push(valeurs as { lot_id: string; person_id: string }); return Promise.resolve({ error: null }); }
     return {
@@ -72,7 +79,7 @@ vi.mock("@/lib/ged-acces", () => ({
   verifierGerant: async () => ({ user: { id: "gerant" }, supabase: { from: table, rpc: vi.fn() }, role: "proprietaire_direct" }),
 }));
 
-import { creerPersonne } from "../src/app/actions/personnes";
+import { creerPersonne, modifierPersonne } from "../src/app/actions/personnes";
 
 const CLE = "7f1d6c7e-9b0a-4a54-8f31-0c2f4a6d9a10";
 const AUTRE_CLE = "0b9f1c2e-5d34-4e0f-9a5e-3d6a7c8b9e21";
@@ -93,6 +100,36 @@ beforeEach(() => {
   banc.lectureEnPanne = false;
   banc.concurrente = null;
   banc.revalider.mockReset();
+});
+
+describe("SIREN saisi sur une fiche de société", () => {
+  const sci = (siren: string) => fiche({ morale: "on", qualite: "SCI", nom: "SCI des Lilas", siren });
+
+  it.each(["012 345 678", "000 000 000"])("refuse %s malgré ses neuf chiffres", async (siren) => {
+    const retour = await creerPersonne("org", {}, sci(siren));
+    expect(retour.erreur).toBe("La clé de contrôle de ce SIREN est incorrecte.");
+    expect(retour.valeurs?.siren).toBe(siren);
+    expect(banc.inserts).toHaveLength(0);
+  });
+
+  it("enregistre un SIREN valide sans espaces et conserve son zéro initial", async () => {
+    expect((await creerPersonne("org", {}, sci("012 345 674"))).personneCreee?.id).toBe("fiche-1");
+    expect(banc.inserts[0]).toMatchObject({ qualite: "SCI", siren: "012345674" });
+  });
+
+  it("retrouve un ancien enregistrement inchangé et vérifie une correction", async () => {
+    await creerPersonne("org", {}, sci("012345674"));
+    banc.personnes[0].siren = "012345678"; // Fiche datant d’avant le contrôle de clé.
+    expect((await creerPersonne("org", {}, sci("012 345 678"))).personneCreee?.id).toBe("fiche-1");
+    const modification = sci("012 345 678");
+    modification.set("nom", "SCI des Lilas et du Canal");
+    expect((await modifierPersonne("org", "fiche-1", {}, modification)).succes).toBe("Fiche mise à jour.");
+    expect(banc.personnes[0]).toMatchObject({ nom: "SCI des Lilas et du Canal", siren: "012345678" });
+    expect((await modifierPersonne("org", "fiche-1", {}, sci("012345679"))).erreur).toBe("La clé de contrôle de ce SIREN est incorrecte.");
+    expect(banc.personnes[0].siren).toBe("012345678");
+    expect((await modifierPersonne("org", "fiche-1", {}, sci("012345674"))).succes).toBe("Fiche mise à jour.");
+    expect(banc.personnes[0].siren).toBe("012345674");
+  });
 });
 
 describe("D31 : la création d'une fiche personne est rejouable", () => {

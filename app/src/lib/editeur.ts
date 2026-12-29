@@ -419,12 +419,10 @@ export const PRESTATAIRES: readonly Prestataire[] = [
     localisation: "Prestataire établi aux États-Unis (transfert hors UE)",
     documentation: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
   },
-  // Autocomplétion d'adresse de la fiche d'un bien (parc/formulaire-bien.tsx) :
-  // le navigateur envoie le texte de l'adresse tapée à l'API de la Base
-  // Adresse Nationale, admise dans la CSP (next.config.ts) le 27/09.
+  // Le navigateur envoie le texte tapé au service de géocodage IGN qui utilise la BAN.
   {
     cle: "ban",
-    nom: "Base Adresse Nationale (api-adresse.data.gouv.fr)",
+    nom: "Base Adresse Nationale (Géoplateforme IGN, data.geopf.fr)",
     // Plan de conformité du 23/10 (lot 4) : un service public appelé par le navigateur, pas un sous-traitant de Gerimmo.
     role: "Service public appelé directement par votre navigateur pour compléter l'adresse d'un bien ; il reçoit le texte tapé et l'adresse IP de votre connexion",
     // Non établie par le code : à saisir dans /admin/parametres (clé `localisationBan`), jamais devinée ici.

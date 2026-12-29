@@ -19,7 +19,7 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     org = (await db.query("insert into organizations(name,type,status,address_line1,postal_code,city,email_contact) values($1,'proprietaire_direct','essai','1 rue TEST','75001','Paris','test@example.invalid') returning id", [nom])).rows[0].id;
     await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'proprietaire_direct')", [compte, org]);
     await sansSyntheseAlertes(page);
-    await page.route('https://api-adresse.data.gouv.fr/**', route => route.fulfill({ json: { features: [] } }));
+    await page.route('https://data.geopf.fr/geocodage/search**', route => route.fulfill({ json: { features: [] } }));
     await page.setViewportSize({ width: largeur, height: 1000 });
     await page.goto('/connexion'); await page.locator('#email').fill(email); await page.locator('#mot-de-passe').fill(motDePasse); await page.getByRole('button', { name: 'Se connecter', exact: true }).click(); await page.waitForURL(/\/(espaces|espace|agence)(\/|$)/);
     await page.goto(`/espace/${org}/parc/nouveau`);

@@ -45,7 +45,7 @@ const OUTILLAGE_VERCEL = ["https://vercel.live"];
 // le navigateur interroge la Base Adresse Nationale. Absente de connect-src,
 // elle était bloquée sans un mot (audit du 27/09). Déclarée dans PRESTATAIRES
 // (lib/editeur.ts).
-const BASE_ADRESSE_NATIONALE = "https://api-adresse.data.gouv.fr";
+const BASE_ADRESSE_NATIONALE = "https://data.geopf.fr";
 const STRIPE_FORMULAIRES = ["https://checkout.stripe.com", "https://billing.stripe.com"];
 
 export function politiqueDeSecurite(): string {

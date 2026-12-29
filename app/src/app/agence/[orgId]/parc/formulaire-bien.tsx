@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, unstable_rethrow } from "next/navigation";
 import { champsBrouillonBien, sauverBrouillonBien, effacerBrouillonBien, type BrouillonBien } from "@/lib/brouillon-bien";
 import { valeursDuFormulaire } from "@/lib/formulaires";
+import { lireSuggestionsAdresse, urlRechercheAdresse, type SuggestionAdresse } from "@/lib/geocodage-adresses";
 
 import styles from "@/components/presentation-parcours.module.css";
 import { ArrowLeft, ArrowRight, Info, UserRoundCheck } from "lucide-react";
@@ -22,13 +23,6 @@ import { communeEvidente, type CommuneReseau } from "@/lib/reseau";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { MARQUE } from "@/lib/marque";
 import { LegendeChamps } from "@/components/titre-ecran";
-
-type SuggestionAdresse = {
-  label: string;
-  name: string;
-  postcode: string;
-  city: string;
-};
 
 export type BienFormulaire = {
   id: string;
@@ -189,14 +183,10 @@ export function FormulaireBien({
     }
     minuterieRecherche.current = setTimeout(async () => {
       try {
-        const reponse = await fetch(
-          `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(saisie)}&limit=5&autocomplete=1`
-        );
+        const reponse = await fetch(urlRechercheAdresse(saisie));
         if (!reponse.ok) return;
-        const donnees = (await reponse.json()) as {
-          features?: { properties: SuggestionAdresse }[];
-        };
-        if (adresseFocalisee.current) setSuggestions((donnees.features ?? []).map((f) => f.properties));
+        const suggestions = lireSuggestionsAdresse(await reponse.json());
+        if (adresseFocalisee.current) setSuggestions(suggestions);
       } catch {
         // Hors ligne ou API indisponible : la saisie manuelle reste possible
       }

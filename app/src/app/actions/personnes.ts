@@ -9,6 +9,7 @@ import { aujourdhuiParis, motifLitteral } from "@/lib/ged";
 import { verifierCodePostalPersonne, verifierDateNaissance, verifierTelephone } from "@/lib/validation-fiches";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { QUALITES_BAILLEUR, estBailleurSociete, lireSirenSociete, estQualiteBailleur, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
+import { estCleSirenValide, MESSAGE_CLE_SIREN_INVALIDE } from "@/lib/identifiants-entreprise";
 import { baseEspace } from "@/lib/racine-espace";
 
 export type EtatPersonne = {
@@ -189,6 +190,10 @@ export async function creerPersonne(
     }
   }
   let rejoue = cree !== null;
+  // Un renvoi d’une ancienne création doit pouvoir retrouver la fiche déjà enregistrée.
+  if (!cree && siren && !estCleSirenValide(siren)) {
+    return { erreur: MESSAGE_CLE_SIREN_INVALIDE, valeurs };
+  }
   if (!cree && (await emailDejaPris(supabase, orgId, email, estBailleurSociete(ligne.qualite)))) {
     return {
       erreur:
@@ -451,14 +456,16 @@ export async function modifierPersonne(
     };
   }
 
-  let modificationSiren: { siren?: string | null } = {};
+  let siren = actuelle.siren;
   if (formData.has("siren")) {
-    try { modificationSiren = { siren: lireSirenSociete(formData.get("siren")) }; }
+    try { siren = lireSirenSociete(formData.get("siren")); }
     catch { return { erreur: "Le SIREN doit comporter neuf chiffres.", valeurs }; }
   }
-  const sirenApresModification = formData.has("siren") ? modificationSiren.siren : actuelle.siren;
-  if (sirenApresModification && !["SCI", "SCI familiale", "Personne morale"].includes(qualite ?? "")) {
+  if (siren && !estBailleurSociete(qualite)) {
     return { erreur: "Le SIREN est réservé à une société. Effacez-le pour enregistrer cette autre qualité.", valeurs };
+  }
+  if (siren && siren !== actuelle.siren && !estCleSirenValide(siren)) {
+    return { erreur: MESSAGE_CLE_SIREN_INVALIDE, valeurs };
   }
   const { error } = await supabase
     .from("persons")
@@ -473,7 +480,7 @@ export async function modifierPersonne(
       postal_code: codePostal || null,
       city: ville || null,
       qualite: qualite || null,
-      ...modificationSiren,
+      ...(siren !== actuelle.siren ? { siren } : {}),
     })
     .eq("id", personId)
     .eq("organization_id", orgId);

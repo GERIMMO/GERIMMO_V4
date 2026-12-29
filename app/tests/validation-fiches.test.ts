@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SURFACE_MAX_M2,
+  dateNaissanceMineure,
   verifierAnneeConstruction,
   verifierCodePostalBien,
   verifierCodePostalPersonne,
@@ -66,6 +67,19 @@ describe("date de naissance", () => {
   it("accepte le 29 février d'une année bissextile", () => {
     expect(verifierDateNaissance("2024-02-29", AUJOURDHUI)).toBeNull();
   });
+});
+
+describe("date de naissance et majorité", () => {
+  const AUJOURDHUI = "2026-12-29";
+
+  it("signale le mineur la veille de ses 18 ans", () => {
+    expect(dateNaissanceMineure("2008-12-30", AUJOURDHUI)).toBe(true);
+  });
+
+  it.each(["2008-12-29", "2008-12-28", null, undefined, "", "2008-02-31", "2026-12-30"])(
+    "ne signale pas une personne majeure ou faute de date valide (%s)",
+    date => expect(dateNaissanceMineure(date, AUJOURDHUI)).toBe(false),
+  );
 });
 
 describe("année de construction", () => {

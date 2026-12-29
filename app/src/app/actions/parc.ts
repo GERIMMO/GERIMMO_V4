@@ -23,10 +23,12 @@ import {
 } from "@/lib/parc";
 import { baseEspace } from "@/lib/racine-espace";
 import { erreurEcheanceDpe } from "@/lib/documents-bail";
-import { QUALITES_BAILLEUR, estBailleurSociete, estQualiteBailleur, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
+import { QUALITES_BAILLEUR, estBailleurSociete, estQualiteBailleur, lireSirenSociete, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
+import { estCleSirenValide, MESSAGE_CLE_SIREN_INVALIDE } from "@/lib/identifiants-entreprise";
 
 export type EtatParc = {
   erreur?: string;
+  champErreur?: "surface_m2" | "surface_carrez";
   succes?: string;
   repriseHref?: string;
   doublonBien?: string;
@@ -257,8 +259,11 @@ export async function modifierLot(
       return { erreur: "Renseignez tous les champs du logement destinés au bail. Indiquez « Néant » lorsqu’un élément ne s’applique pas.", valeurs };
     }
   }
-  if (["surface_m2", "pieces"].some((champ) => formData.has(champ) && !String(formData.get(champ) ?? "").trim())) {
-    return { erreur: "La surface habitable et le nombre de pièces sont obligatoires.", valeurs };
+  if (formData.has("surface_m2") && !String(formData.get("surface_m2") ?? "").trim()) {
+    return { erreur: "La surface habitable est obligatoire.", champErreur: "surface_m2", valeurs };
+  }
+  if (formData.has("pieces") && !String(formData.get("pieces") ?? "").trim()) {
+    return { erreur: "Le nombre de pièces est obligatoire.", valeurs };
   }
 
   // Surface, Carrez et pièces sont verrouillées en base si le lot est loué
@@ -277,7 +282,7 @@ export async function modifierLot(
     eau_chaude: String(formData.get("eau_chaude") ?? "").trim() || null,
     locaux_privatifs: String(formData.get("locaux_privatifs") ?? "").trim() || null,
   };
-  for (const champ of ["surface_m2", "surface_carrez", "pieces"]) {
+  for (const champ of ["surface_m2", "surface_carrez", "pieces"] as const) {
     if (!formData.has(champ)) continue;
     if (champ === "pieces") {
       const valeur = String(formData.get(champ) ?? "").trim();
@@ -286,15 +291,20 @@ export async function modifierLot(
     }
     // Les surfaces se lisent sur le texte tel que tapé (« 45,5 » vaut 45,5) : champs en `type="text"`, jamais
     // `type="number"` qui donne 455 à un navigateur non francophone (VER-TS-02).
-    const nomSurface = champ === "surface_carrez" ? "Surface Carrez" : "Surface habitable";
-    const lue = lireDecimalFacultatif(formData.get(champ));
-    if ("erreur" in lue) return { erreur: erreurDuChamp(nomSurface, lue.erreur), valeurs };
+    const estCarrez = champ === "surface_carrez";
+    const nomSurface = estCarrez ? "Surface Carrez" : "Surface habitable";
+    const saisie = String(formData.get(champ) ?? "").trim();
+    const negative = saisie.startsWith("-");
+    const lue = negative ? lireDecimal(saisie.slice(1)) : lireDecimalFacultatif(saisie);
+    if ("erreur" in lue) return { erreur: erreurDuChamp(nomSurface, lue.erreur), champErreur: champ, valeurs };
     maj[champ] = lue.valeur;
     if (lue.valeur !== null) {
       // Le minimum que le champ numérique portait (min 0,01) : le serveur le dit, la base le garde aussi.
-      if (lue.valeur <= 0) return { erreur: `La ${nomSurface.charAt(0).toLowerCase()}${nomSurface.slice(1)} doit être supérieure à zéro.`, valeurs };
-      const refus = verifierSurface(lue.valeur, champ === "surface_carrez" ? "La surface Carrez" : "La surface habitable");
-      if (refus) return { erreur: refus, valeurs };
+      if (negative || lue.valeur === 0) {
+        return { erreur: estCarrez ? "La surface Carrez doit être positive." : "La surface doit être positive.", champErreur: champ, valeurs };
+      }
+      const refus = verifierSurface(lue.valeur, estCarrez ? "La surface Carrez" : "La surface habitable");
+      if (refus) return { erreur: refus, champErreur: champ, valeurs };
     }
   }
   const { error } = await supabase
@@ -444,6 +454,12 @@ export async function ajouterDetention(
     if (!email) return { erreur: "L’adresse e-mail du propriétaire est obligatoire.", valeurs };
     if (!adresse || !codePostal || !ville) return { erreur: "L’adresse complète du propriétaire est obligatoire.", valeurs };
     if (prenom && (!dateNaissance || !communeNaissance)) return { erreur: "La date et la commune de naissance du propriétaire sont obligatoires.", valeurs };
+    let siren: string | null = null;
+    if (estBailleurSociete(qualiteLue)) {
+      try { siren = lireSirenSociete(formData.get("nouveau_siren")); }
+      catch { return { erreur: "Le SIREN doit comporter neuf chiffres.", valeurs }; }
+      if (siren && !estCleSirenValide(siren)) return { erreur: MESSAGE_CLE_SIREN_INVALIDE, valeurs };
+    }
     // Même règle que l'annuaire et l'index de la base (SCI-2, 19/11) : une société peut porter l'adresse de la
     // personne physique qui la gère ; deux fiches de même nature, jamais.
     const { data: memeEmail } = await supabase
@@ -461,7 +477,7 @@ export async function ajouterDetention(
     }
     const { data: personne, error: erreurPersonne } = await supabase
       .from("persons")
-      .insert({ organization_id: orgId, nom, prenom: prenom || null, email, date_naissance: dateNaissance || null, commune_naissance: communeNaissance || null, address_line1: adresse, postal_code: codePostal, city: ville, qualite: qualiteLue })
+      .insert({ organization_id: orgId, nom, prenom: prenom || null, email, date_naissance: dateNaissance || null, commune_naissance: communeNaissance || null, address_line1: adresse, postal_code: codePostal, city: ville, qualite: qualiteLue, ...(siren ? { siren } : {}) })
       .select("id, nom, prenom")
       .single();
     if (erreurPersonne) return { erreur: sansJargon(erreurPersonne.message), valeurs };

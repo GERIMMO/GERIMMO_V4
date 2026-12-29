@@ -12,15 +12,17 @@ export type CibleDossiers = AnnonceVisite & { lotId: string; evenementVacanceId:
 // Le dossier précédent disparaît dès l'enregistrement d'une révision,
 // même en cas d'échec du consommateur. La lecture prend le verrou du lot
 // avant celui de l'offre, comme lors d'une correction de sa fiche.
-export async function relireCandidatures(db: PoolClient, compte: string, cible: CibleDossiers): Promise<LectureChoix> {
+export async function verrouillerDossiers(db: PoolClient, compte: string, cible: CibleDossiers)
+  : Promise<LectureChoix | { retenue: true; revisionOffre: number }> {
   await verifierBancVisites(db);
   await verifierBailleurLot(db,compte,cible);
   const { organisationId, offreId, lotId, evenementVacanceId } = cible;
   const { rows: [offre] } = await db.query(
-    `select version,annonce from socle.offres_location where organization_id=$1 and id=$2
-       and lot_id=$3 and evenement_vacance_id=$4 and etat='ouverte' for update`,
+    `select version,annonce,etat from socle.offres_location where organization_id=$1 and id=$2
+       and lot_id=$3 and evenement_vacance_id=$4 and etat in ('ouverte','retenue') for update`,
     [organisationId,offreId,lotId,evenementVacanceId]);
   if (!offre) throw new Error("Annonce indisponible.");
+  if (offre.etat === "retenue") return { retenue:true, revisionOffre:Number(offre.version) };
   const { rows } = await db.query(
     `select s.numero,p.id,p.candidature_id,p.candidat_id,p.revision_source,p.partage_id,
          p.ressources_mensuelles_centimes,p.rubriques_applicables,p.rubriques_satisfaites
@@ -48,6 +50,12 @@ export async function relireCandidatures(db: PoolClient, compte: string, cible: 
       necessaires:p.rubriques_applicables,satisfaites:p.rubriques_satisfaites,
     })),
   };
+}
+
+export async function relireCandidatures(db: PoolClient, compte: string, cible: CibleDossiers): Promise<LectureChoix> {
+  const source = await verrouillerDossiers(db,compte,cible);
+  if ("retenue" in source) throw new Error("Annonce indisponible.");
+  return source;
 }
 
 export async function comparerDossiers(pool: Pool, cible: CibleDossiers) {

@@ -10,7 +10,7 @@ import { mesPlacesVisite } from "@/socle/demande-visite";
 import { session } from "./banc-intervention";
 import { exempleVisite, inscrireVisiteurFictif } from "./visites";
 
-async function dossier(pool: Pool) {
+export async function dossier(pool: Pool) {
   const { b, place, org } = await exempleVisite(pool);
   const { rows: [offre] } = await pool.query(
     `update socle.offres_location set annonce=$3 where organization_id=$1 and id=$2 returning evenement_vacance_id`,
@@ -88,7 +88,7 @@ export async function verifierDossier(pool: Pool) {
 
 // Provoquer une vraie erreur SQL juste après la mise à jour, sur la même
 // connexion. Le serveur doit annuler cette écriture sans perdre l'événement.
-function interrompreApresEcriture(pool: Pool) {
+export function interrompreApresEcriture(pool: Pool, requete = /insert into socle\.selections_location/i) {
   return {
     query: pool.query.bind(pool),
     connect: async () => {
@@ -97,7 +97,7 @@ function interrompreApresEcriture(pool: Pool) {
         release: db.release.bind(db),
         query: async (sql: string, valeurs?: unknown[]) => {
           const resultat = await db.query(sql, valeurs);
-          if (/insert into socle\.selections_location/i.test(sql) && resultat.rowCount === 1) {
+          if (requete.test(sql) && resultat.rowCount === 1) {
             await db.query("select 1/0");
           }
           return resultat;

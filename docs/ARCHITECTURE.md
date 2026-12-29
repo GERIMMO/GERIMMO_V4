@@ -200,3 +200,11 @@ Le [raccordement de 00](../app/supabase/migrations/20261228175510_socle_livre_fi
 Le propriétaire lit les liens dans `fiscal_loyers_rapproches` et le détail dans la vue `fiscal_controles_livre` avec ses droits ordinaires. Le [contrôle](../app/src/socle/controle-livre.ts) exige une lecture complète avant de regrouper les pièces et leurs inverses. Q73 reste fermée. Le contrôle porte uniquement sur les loyers rapprochés. Il ne remplace ni le journal complet ni la déclaration.
 
 [Retour à vide](../app/supabase/retours-arriere/20261228175510_socle_livre_fiscal.retour.sql) après arrêt des traitements. Dès qu'une source ou un lien existe, conserver les données et corriger en avant. Les [essais SQL](../app/tests/socle/livre-fiscal.ts) couvrent notamment ce refus, la reprise après interruption, le double envoi et l'isolation.
+
+### Références SCI · 06-03 · décision du 29 décembre 2026
+
+Le [raccordement de 00](../app/supabase/migrations/20261228235347_socle_livraison_sci.sql) conserve dans `public.sci_references` le fait livré, la référence et le lot dans la même organisation. Seul le propriétaire direct, hors traversée de supervision, peut lire les références d'écritures qu'il voit déjà. Les références de signature restent privées. Aucun rôle applicatif ne peut écrire dans cette table ni exécuter les deux fonctions internes.
+
+Le [serveur de 00](../app/src/socle/controle-sci.ts) relit les références, les mouvements, les détentions et les exercices sous les droits de l'utilisateur. Il refuse une lecture incomplète ou une annulation antérieure au loyer. Une période ambiguë sur l'une des deux lignes écarte la paire du total et laisse une alerte. 06 reçoit uniquement les copies privées prévues par [R1 et R3](domaines/06-sci/SPEC.md).
+
+[Retour à vide](../app/supabase/retours-arriere/20261228235347_socle_livraison_sci.retour.sql) après arrêt des traitements. Dès la première référence, corriger en avant. Les [essais SQL](../app/tests/socle/livraison-sci.ts) vérifient le refus, la reprise, l'isolation et le rattrapage.

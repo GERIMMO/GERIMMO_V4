@@ -153,6 +153,10 @@ test.skipIf(!url)("inscription • le super admin doit relire une décennale et 
     await deposer("decennale");
     await expect(valider()).rejects.toThrow(/responsabilité|RC pro/i);
     await piece(db,id,"rc_pro",0);
+    await piece(db,id,"kbis",0);
+    await piece(db,id,"urssaf",0);
+    await db.query(`select public.consigner_siret_registre_artisan(id,siret,statut_plateforme)
+      from public.artisans where id=$1`, [id]);
     await expect(valider(artisan)).rejects.toThrow();
     await expect(valider(sa,false)).rejects.toThrow();
     await valider();

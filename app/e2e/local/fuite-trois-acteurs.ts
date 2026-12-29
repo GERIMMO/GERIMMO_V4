@@ -140,8 +140,19 @@ export async function preparerEtPlanifierFuite(db: Client, browser: Browser, art
       expect(refus.headers()["content-type"]).not.toContain("application/pdf");
       await gestion.getByRole("button",{name:/Retenir ce devis/}).click();
       // P-42 (05/12/2026) : le bouton ouvre une fenêtre de confirmation ; la sélection part au clic sur « Confirmer ».
-      await gestion.getByRole("dialog",{name:/^Retenir le devis de /}).getByRole("button",{name:"Confirmer",exact:true}).click();
+      const confirmation = gestion.getByRole("dialog",{name:/^Retenir le devis de /});
+      await expect(confirmation).toContainText("Votre accord est daté et conservé dans l’historique de l’incident.");
+      await confirmation.getByRole("button",{name:"Confirmer",exact:true}).click();
       await expect.poll(async ()=>(await db.query("select count(*)::int n from incident_interventions where organization_id=$1 and incident_id=$2 and devis_id is not null",[organisation,incident.id])).rows[0].n).toBe(1);
+      const accords = await db.query(
+        `select e.acteur_account_id = d.retenu_par and e.created_at = d.retenu_le as trace
+         from public.incident_evenements e
+         join public.incident_devis d on d.id::text = e.details->>'devis_id'
+           and d.organization_id = e.organization_id and d.incident_id = e.incident_id
+         where e.organization_id = $1 and e.incident_id = $2 and e.type = 'selection_devis'`,
+        [organisation, incident.id],
+      );
+      expect(accords.rows).toEqual([{ trace: true }]);
     } finally { await responsable.close(); }
     const {rows:[intervention]}=await db.query("select id from incident_interventions where organization_id=$1 and incident_id=$2",[organisation,incident.id]);
     const mission = intervention.id as string;

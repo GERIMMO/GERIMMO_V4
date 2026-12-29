@@ -1,6 +1,7 @@
 "use server";
 import { adresseDuBanc } from "@/socle/interventions/banc";
 import { lireVisibiliteInscription } from "@/domaines/08-artisans/visibilite-inscription";
+import { estCleSiretValide } from "@/domaines/08-artisans/inscription";
 import { resoudreDepotsFormulaire, limiteFichierDepose } from "@/lib/depot-direct";
 
 
@@ -204,6 +205,7 @@ export async function inscrireMonEntreprise(
   if (!/^\d{14}$/.test(siret)) {
     return { erreur: "Le SIRET compte quatorze chiffres.", valeurs };
   }
+  if (!estCleSiretValide(siret)) return { erreur: "La clé de contrôle de ce SIRET est incorrecte.", valeurs };
   if (!telephone) {
     return {
       erreur: "Votre mobile est obligatoire — c’est par lui qu’on vous joint sur le chantier.",

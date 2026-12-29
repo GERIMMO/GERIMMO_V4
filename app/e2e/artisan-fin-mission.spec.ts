@@ -76,7 +76,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       if (mode === "sci") await capturer(page, info, "agenda-a-organiser");
     });
     incident=dossier.incidentId; mission=dossier.mission; sessionLocataire=dossier.sessionLocataire;
-    Object.assign(preuve,{mission,fixture:'Déclaration avec photo et choix du créneau en navigateur ; accord sur le devis dans le portail de gestion ; qualification, préparation du devis et décision depuis les portails.'});
+    Object.assign(preuve,{incident,mission,organisation:lot.organization_id,fiche:`/espace/${lot.organization_id}/incidents/${incident}`,
+      fixture:'Déclaration avec photo et choix du créneau en navigateur ; accord sur le devis dans le portail de gestion ; qualification, préparation du devis et décision depuis les portails.'});
   } else {
   await db.query("insert into incidents(id,organization_id,lot_id,numero,canal,categorie,description,etat,imputation,imputation_justification) values($1,$2,$3,$4,'agence','plomberie_canalisation','ESSAI fin de mission fictive','affecte','proprietaire','ESSAI : réparation fictive à la charge du propriétaire')",[incident,lot.organization_id,lot.lot_id,numero]);
   await db.query("insert into incident_interventions(id,organization_id,incident_id,artisan_id,nature_travaux,statut,acceptee_le) values($1,$2,$3,$4,'entretien_courant','acceptee',now())",[mission,lot.organization_id,incident,a.id]);
@@ -208,17 +209,6 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await gerant.getByLabel('Résultat du contrôle de la facture').fill('Intervention réalisée, facture et justificatif vérifiés.');
     await gerant.getByRole('button',{name:'Valider cette facture'}).click();
     await expect.poll(async()=>(await db.query('select validee_le is not null and reglee_le is null ok from intervention_factures where intervention_id=$1',[mission])).rows[0].ok).toBe(true);
-    const avisLocataire = await browser.newContext({storageState:sessionLocataire, viewport:page.viewportSize()});
-    try {
-      const suivi = await avisLocataire.newPage();
-      await sansSyntheseAlertes(suivi);
-      await suivi.goto(`/locataire/${lot.organization_id}/demandes`);
-      const avis = suivi.locator("#demande-"+incident).getByRole("group",{name:"Votre avis sur l’intervention"});
-      await avis.locator("label").filter({hasText:/^5$/}).click();
-      await avis.getByLabel(/Un mot sur l.intervention/).fill("L’évier ne fuit plus depuis le remplacement du joint.");
-      await suivi.locator("#demande-"+incident).getByRole("button",{name:"Envoyer mon avis"}).click();
-      await expect(suivi.locator("#demande-"+incident)).toContainText(/votre avis.*enregistré/i);
-    } finally { await avisLocataire.close(); }
     await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
     const cloture=gerant.locator('#cloture');
     await expect(cloture.locator('summary')).toBeVisible();
@@ -239,9 +229,17 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     const locataire=await browser.newContext({storageState:sessionLocataire,viewport:page.viewportSize()});
     try {
       const suivi=await locataire.newPage();
+      await sansSyntheseAlertes(suivi);
       await suivi.goto(`/locataire/${lot.organization_id}/demandes`);
-      await expect(suivi.locator('#demande-'+incident)).toContainText('Prochaine action : Dossier clos');
-      await expect(suivi.locator('#demande-'+incident).getByRole('button',{name:'Le problème persiste'})).toBeVisible();
+      const demande = suivi.locator('#demande-' + incident);
+      await expect(demande).toContainText('Prochaine action : Dossier clos');
+      await expect(demande.getByRole('button',{name:'Le problème persiste'})).toBeVisible();
+      const avis = demande.getByRole("group", {name: "Votre avis sur l’intervention"});
+      await avis.locator("label").filter({hasText:/^5$/}).click();
+      await avis.getByLabel(/Un mot sur l.intervention/).fill("L’évier ne fuit plus depuis le remplacement du joint.");
+      await demande.getByRole("button", {name: "Envoyer mon avis"}).click();
+      await expect(demande).toContainText(/votre avis.*enregistré/i);
+      if (mode === "sci") await capturer(suivi, info, "avis-locataire-apres-cloture");
     } finally { await locataire.close(); }
     Object.assign(preuve,{incidentClos:true,resolutionConfirmeeParLocataire:true,factureValideeSansReglement:true,locatairePeutSignalerUnePersistance:true});
   }

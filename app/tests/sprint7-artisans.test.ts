@@ -210,6 +210,15 @@ describe.skipIf(!DB_URL)("Sprint 7 — socle artisans", () => {
       essai(`select public.artisan_decider_plateforme($1,'validation',null)`, [artisan])
     ).rejects.toThrow(/Vérifiez d'abord le SIRET/);
     await db.query(`select public.artisan_definir_siret_etat($1,'verifie')`, [artisan]);
+    await enTantQuePostgres();
+    await db.query(`select public.consigner_siret_registre_artisan(id,siret,statut_plateforme)
+      from public.artisans where id=$1`, [artisan]);
+    await db.query(`insert into public.artisan_pieces
+      (artisan_id,type,storage_path,mime_type,taille_octets,empreinte,expire_le)
+      select $1::uuid,t::public.artisan_piece_type,'artisans/'||$1::text||'/'||t||'.pdf',
+        'application/pdf',100,t||$1::text,current_date+300
+      from unnest(array['kbis','urssaf']) t`, [artisan]);
+    await agir(sa);
     await db.query(`select public.artisan_decider_plateforme($1,'validation',null)`, [artisan]);
     await enTantQuePostgres();
     const { rows } = await db.query(

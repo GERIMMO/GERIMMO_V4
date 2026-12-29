@@ -336,6 +336,7 @@ export function BoutonRetenirDevis({
           </dl>
           <p className="mt-3 text-sm">
             La mission est confiée à {raisonSociale}, prévenu par e-mail. Les autres devis de cet incident seront écartés.
+            {" "}Votre accord est daté et conservé dans l’historique de l’incident.
           </p>
         </Modale>
       )}

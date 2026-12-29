@@ -72,6 +72,9 @@
 // une réservation atomique dans la session fige destinataire, consentement, solde, tarif et empreinte.
 // Le service ne fait qu’appeler enregistrer_suivi_ar24 pour CETTE commande, après la réponse prestataire.
 // L’utilisateur ne peut pas affirmer lui-même une expédition ou une preuve fournisseur. Aucun secret OTP conservé.
+// Et le constat d’inscription artisan : après contrôle de la session de
+// supervision et réponse de l’Annuaire, seule consigner_siret_registre_artisan
+// écrit la date du contrôle de la fiche en attente dont le SIRET est identique.
 import "server-only";
 import { createClient as creerClientSupabase } from "@supabase/supabase-js";
 

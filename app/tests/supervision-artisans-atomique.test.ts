@@ -39,12 +39,23 @@ async function fiche(db: Client, siretVerifie = false, assurance = true) {
   return artisan.id as string;
 }
 
-async function piece(db: Client, artisan: string, type: "rc_pro" | "decennale", expireLe = "2099-12-31") {
+async function piece(db: Client, artisan: string, type: "rc_pro" | "decennale" | "kbis" | "urssaf", expireLe = "2099-12-31") {
   await db.query(
     `insert into public.artisan_pieces (artisan_id, type, storage_path, mime_type, taille_octets, empreinte, expire_le)
      values ($1::uuid, $2::public.artisan_piece_type, 'artisans/' || $1::text || '/' || gen_random_uuid() || '.pdf', 'application/pdf', 100, gen_random_uuid()::text, $3::date)`,
     [artisan, type, expireLe]
   );
+}
+
+async function constaterRegistre(db: Client, artisan: string) {
+  await db.query(`select public.consigner_siret_registre_artisan(id,siret,statut_plateforme)
+    from public.artisans where id=$1`, [artisan]);
+}
+
+async function completerDossier(db: Client, artisan: string) {
+  await constaterRegistre(db, artisan);
+  await piece(db, artisan, "kbis");
+  await piece(db, artisan, "urssaf");
 }
 
 async function agir(db: Client, utilisateur: string) {
@@ -119,11 +130,28 @@ describe.skipIf(!DB_URL)("Supervision artisan — décisions atomiques", () => {
     expect(traces.map((r) => r.details.operation_demandee)).toEqual(["verifier_siret"]);
   });
 
-  it("exige le SIRET vérifié et la relecture, sans ajouter de condition d’assurance globale", async () => {
+  it("exige le registre, le Kbis non échu, l’URSSAF et la relecture avant de journaliser la validation", async () => {
     await agir(db, sa);
     await expect(essai(db, [artisan, "validation", null, false, true])).rejects.toThrow(/Vérifiez d’abord le SIRET/);
     await db.query(APPEL, [artisan, "verifier_siret", null, true, false]);
     await expect(essai(db, [artisan, "validation", null, false, null])).rejects.toThrow(/Confirmez avoir relu/);
+    await expect(essai(db, [artisan, "validation", null, false, true])).rejects.toThrow(/Annuaire des Entreprises/);
+    await db.query("reset role");
+    const { rows: [droits] } = await db.query(`select has_function_privilege('authenticated',
+      'public.consigner_siret_registre_artisan(uuid,text,public.artisan_statut_plateforme)', 'execute') as accessible`);
+    expect(droits.accessible).toBe(false);
+    await constaterRegistre(db, artisan);
+    await piece(db, artisan, "kbis", "2020-01-01");
+    await agir(db, sa);
+    await expect(essai(db, [artisan, "validation", null, false, true])).rejects.toThrow(/Kbis/);
+    await db.query("reset role");
+    await db.query("update public.artisan_pieces set retiree_le=now() where artisan_id=$1 and type='kbis'", [artisan]);
+    await piece(db, artisan, "kbis");
+    await agir(db, sa);
+    await expect(essai(db, [artisan, "validation", null, false, true])).rejects.toThrow(/URSSAF/);
+    await db.query("reset role");
+    await piece(db, artisan, "urssaf");
+    await agir(db, sa);
     await db.query(APPEL, [artisan, "validation", null, false, true]);
     const { rows: [a] } = await db.query("select statut_plateforme, visibilite from public.artisans where id=$1", [artisan]);
     expect(a).toEqual({ statut_plateforme: "valide", visibilite: "privee" });
@@ -147,6 +175,7 @@ describe.skipIf(!DB_URL)("Supervision artisan — décisions atomiques", () => {
     await expect(essai(db, [sansAssurance, "validation", null, false, true])).rejects.toThrow(/il manque la décennale/);
     await db.query("reset role");
     await piece(db, sansAssurance, "decennale");
+    await completerDossier(db, sansAssurance);
     await agir(db, sa);
     await db.query(APPEL, [sansAssurance, "validation", null, false, true]);
     const { rows: [a] } = await db.query("select statut_plateforme from public.artisans where id=$1", [sansAssurance]);
@@ -154,6 +183,7 @@ describe.skipIf(!DB_URL)("Supervision artisan — décisions atomiques", () => {
   });
 
   it("suspend une validation avec motif, la remet à examiner et le trace (audit console 27/09)", async () => {
+    await completerDossier(db, artisan);
     await agir(db, sa);
     await db.query(APPEL, [artisan, "verifier_siret", null, true, false]);
     await expect(essai(db, [artisan, "suspension", "Pièces échues", false, false])).rejects.toThrow(/déjà changé d’état/);
@@ -229,6 +259,7 @@ describe.skipIf(!DB_URL)("Supervision artisan — deux examens simultanés", () 
   ])("%s déjà en cours bloque puis rejette %s", async (operationA, operationB, statutFinal) => {
     const artisan = await fiche(semeur, true);
     artisans.push(artisan);
+    await completerDossier(semeur, artisan);
     await Promise.all([premiere.query("begin"), seconde.query("begin")]);
     await Promise.all([agir(premiere, sa!), agir(seconde, sa!)]);
     await seconde.query("set local statement_timeout = '8s'");

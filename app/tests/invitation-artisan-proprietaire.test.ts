@@ -802,7 +802,7 @@ describe.skipIf(!DB)("Invitation d'un artisan par un propriétaire direct", () =
   it("parcours complet : invité, inscrit, attestations déposées, PAS sollicitable avant validation, validé par Thira, sollicité par le carnet (resté privé, il n'est pas au réseau)", async () => {
     const r = await inviter();
     const artisan = await inscrire();
-    for (const type of ["rc_pro", "decennale"]) {
+    for (const type of ["rc_pro", "decennale", "kbis", "urssaf"]) {
       await db.query(
         "select public.deposer_ma_piece_artisan($1::public.artisan_piece_type,$2,'application/pdf',2048,$3,current_date-10,current_date+300)",
         [type, `artisans/${artisan}/${type}.pdf`, `empreinte-${type}-${artisan}`]
@@ -823,6 +823,8 @@ describe.skipIf(!DB)("Invitation d'un artisan par un propriétaire direct", () =
     expect((await db.query("select public.artisan_affectable($1,$2,'plomberie','entretien_courant','75011') ok", [artisan, org])).rows[0].ok).toBe(false);
 
     // Gerimmo valide (SIRET vérifié, justificatifs relus) : jamais automatiquement.
+    await db.query(`select public.consigner_siret_registre_artisan(id,siret,statut_plateforme)
+      from public.artisans where id=$1`, [artisan]);
     await devenir(superviseur);
     await db.query("select public.traiter_inscription_artisan_atomique($1,'verifier_siret',null,true,false)", [artisan]);
     await db.query("select public.traiter_inscription_artisan_atomique($1,'validation',null,false,true)", [artisan]);

@@ -23,6 +23,7 @@ import {
 } from "@/lib/clients-supervision";
 import { MARQUE } from "@/lib/marque";
 import { rubriqueParCle } from "@/lib/rubriques-supervision";
+import { piecesAdministrativesManquantes } from "@/domaines/08-artisans/inscription";
 
 export const metadata = { title: "Artisan" };
 
@@ -79,7 +80,7 @@ export default async function PageFicheArtisan(
   const { data: artisan, error } = await supabase
     .from("artisans")
     .select(
-      "id, raison_sociale, siret, siret_etat, statut_plateforme, visibilite, email, telephone, created_at, blacklist_globale_le"
+      "id, raison_sociale, siret, siret_etat, siret_registre_verifie_le, statut_plateforme, visibilite, email, telephone, created_at, blacklist_globale_le"
     )
     .eq("id", artisanId)
     .maybeSingle();
@@ -129,6 +130,8 @@ export default async function PageFicheArtisan(
   const decennaleEnCours = listePieces.some((p) => p.type === "decennale" && p.expire_le !== null && p.expire_le >= aujourdhui);
   const rcProEnCours = listePieces.some((p) => p.type === "rc_pro" && (p.expire_le === null || p.expire_le >= aujourdhui));
   const assuranceEnCours = decennaleEnCours && rcProEnCours;
+  const piecesManquantes = piecesAdministrativesManquantes(listePieces, aujourdhui).map(type => PIECES_ARTISAN[type]);
+  const siretVerifie = artisan.siret_etat === "verifie" && !!artisan.siret_registre_verifie_le;
   const assurancesManquantes = [!decennaleEnCours && "décennale", !rcProEnCours && "RC pro"].filter(Boolean).join(" et ");
   const listeAgences = (agences.data ?? []) as unknown as {
     organization: { id: string; name: string; status: string } | null;
@@ -187,6 +190,9 @@ export default async function PageFicheArtisan(
           <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
             <Info libelle="SIRET">
               {artisan.siret ?? "—"} · {LIBELLES_SIRET[artisan.siret_etat] ?? artisan.siret_etat}
+              <span className="block">{artisan.siret_registre_verifie_le
+                ? `Annuaire des Entreprises consulté le ${formaterDate(artisan.siret_registre_verifie_le)}`
+                : "À contrôler dans l’Annuaire des Entreprises"}</span>
             </Info>
             <Info libelle="Métiers">
               {listeMetiers.length > 0 ? listeMetiers.join(" · ") : "Non renseignés"}
@@ -213,8 +219,8 @@ export default async function PageFicheArtisan(
             </p>
           ) : listePieces.length === 0 ? (
             <p className="text-sm text-[var(--texte-secondaire)]">
-              Aucune pièce déposée. Une inscription se valide avec une décennale
-              ET une RC pro en cours.
+              Aucune pièce déposée. La validation exige une décennale et une RC pro en cours,
+              un extrait Kbis et une attestation de vigilance URSSAF.
             </p>
           ) : (
             <ul className="space-y-2">
@@ -292,7 +298,7 @@ export default async function PageFicheArtisan(
             choisie par l’artisan, ni les contrôles d’assurance
             appliqués à chaque intervention.
           </p>
-          {artisan.siret_etat !== "verifie" && (
+          {artisan.statut_plateforme === "en_attente" && !siretVerifie && (
             <div className="mb-4 border border-[var(--filet)] p-3">
               <DecisionArtisan artisanId={artisan.id} operation="verifier_siret" />
             </div>
@@ -302,7 +308,8 @@ export default async function PageFicheArtisan(
               <DecisionArtisan
                 artisanId={artisan.id}
                 operation="validation"
-                siretVerifie={artisan.siret_etat === "verifie"}
+                siretVerifie={siretVerifie}
+                piecesManquantes={piecesManquantes}
               />
               <details className="mt-4 border-t border-[var(--filet)] pt-3">
                 <summary className="cursor-pointer text-sm">Refuser cette inscription</summary>
@@ -319,6 +326,12 @@ export default async function PageFicheArtisan(
                 Inscription validée
                 {decisions.statut_decide_le ? ` le ${formaterDate(decisions.statut_decide_le)}` : ""}.
               </p>
+              <div className="mt-4 border-t border-[var(--filet)] pt-3">
+                {piecesManquantes.length > 0 && <p className="mb-3 text-sm text-[var(--warning-soft-foreground)]">
+                  Pièces à vérifier ou renouveler : {piecesManquantes.join(" et ")}.
+                </p>}
+                <DecisionArtisan artisanId={artisan.id} operation="reexaminer_siret" />
+              </div>
               {/* Le geste de contrôle (audit console 27/09) : suspendre, motivé, confirmé, journalisé. */}
               <details className="mt-4 border-t border-[var(--filet)] pt-3" open={!assuranceEnCours && !pieces.error}>
                 <summary className="cursor-pointer text-sm">Suspendre la validation</summary>

@@ -36,6 +36,7 @@ describe("identité agence lisible et sûre", () => {
     expect(marqueDoc.html).toContain("<p>Conditions contractuelles</p>");
     expect(marqueDoc.html).toContain("&lt;Agence &quot;test&quot;&gt;");
     expect(marqueDoc.piedHtml).toContain("&lt;Agence &quot;test&quot;&gt;");
+    expect(marqueDoc.piedHtml).not.toContain(">THIRA</span>");
     expect(marqueDoc.manquants).toEqual(document.manquants);
     expect(marqueDoc.empreinte).toBe(document.empreinte);
   });

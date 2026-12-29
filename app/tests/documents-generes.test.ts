@@ -65,6 +65,9 @@ describe("Modèle 18/19 — quittance et reçu", () => {
     expect(doc.html).toContain("<h2>Détail des sommes</h2>");
     expect(doc.piedHtml).toContain(VERSION_MODELES);
     expect(doc.piedHtml).toContain(doc.empreinte);
+    expect(doc.piedHtml).toContain(">THIRA</span>");
+    expect(doc.piedHtml).toContain("Document généré avec Thira");
+    expect(doc.piedHtml).not.toMatch(/>\s*G\s*E\s*R\s*I\s*M\s*M\s*O\s*</i);
   });
 
   it("le reçu partiel affiche le solde restant dû et ne dit jamais « quittance »", () => {

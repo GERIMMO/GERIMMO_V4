@@ -1,4 +1,5 @@
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
+import { MARQUE } from "../marque";
 import { couleurLisible, couleurValide, domaineValide, echapperMarque, enteteMarqueHtml, nomMarque, type MarqueOrganisation } from "../marque-organisation";
 import { domaineDuSite } from "../site";
 import type { DocumentAssemble } from "./gabarit";
@@ -13,6 +14,8 @@ export function appliquerMarqueDocument(document: DocumentAssemble, marque: Marq
   return {
     ...document,
     html: document.html.replace("</head>", `${css}</head>`).replace("<body>", `<body>${enteteMarqueHtml(marque)}`),
-    piedHtml: document.piedHtml.replace("G E R I M M O", nom).replace(echapperMarque(domaineDuSite()), marque.domaine_personnalise_verifie_le && marque.domaine_personnalise && domaineValide(marque.domaine_personnalise) ? echapperMarque(marque.domaine_personnalise) : echapperMarque(domaineDuSite())),
+    piedHtml: document.piedHtml
+      .replace(`>${MARQUE.nomCapitales}</span>`, () => `>${nom}</span>`)
+      .replace(echapperMarque(domaineDuSite()), marque.domaine_personnalise_verifie_le && marque.domaine_personnalise && domaineValide(marque.domaine_personnalise) ? echapperMarque(marque.domaine_personnalise) : echapperMarque(domaineDuSite())),
   };
 }

@@ -3,7 +3,7 @@
 // L'ADN vient des épreuves `pdf-vierges/` (version 2026.11) : A4, corps
 // Caladea 10,5 pt, titres en capitales très espacées entre deux filets,
 // cartouches méta en deux colonnes, tableaux à filets fins, pied
-// « Réf · Modèle · Empreinte · Généré avec Gerimmo ». Les COULEURS, elles,
+// « Réf · Modèle · Empreinte · Généré avec Thira ». Les COULEURS, elles,
 // ne viennent plus des épreuves mais de la charte de l'application — voir
 // le bloc CHARTE ci-dessous.
 //
@@ -466,7 +466,7 @@ function piedDePage(nom: string, reference: string, empreinte: string): string {
       <span style="white-space:nowrap;">Page <span class="pageNumber"></span> / <span class="totalPages"></span></span>
     </div>
     <div style="text-align:center;padding-top:3px;">
-      <span style="color:${CHARTE.encre};letter-spacing:3px;font-size:7.5px;">G E R I M M O</span>
+      <span style="color:${CHARTE.encre};letter-spacing:3px;font-size:7.5px;">${MARQUE.nomCapitales}</span>
       <span>&nbsp;&nbsp;Document généré avec ${MARQUE.nom}&nbsp;&nbsp;</span>
       <span style="color:${CHARTE.laiton};">${echapper(domaineDuSite())}</span>
     </div>

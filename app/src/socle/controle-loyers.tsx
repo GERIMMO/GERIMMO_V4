@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { eur } from "@/lib/ged";
+import { eur, formaterDate } from "@/lib/ged";
+import { lireControlesSci } from "./controle-sci";
 import { lireControlesLivre } from "./controle-livre";
 
 type Exercice = Awaited<ReturnType<typeof lireControlesLivre>>["exercices"][number];
@@ -46,6 +47,56 @@ function BilanLot({ nom, bilan }: { nom: string; bilan: Exercice }) {
         </CardContent>
       </Card>
     </article>
+  );
+}
+
+export async function ControleSci({ orgId, base }: { orgId: string; base: string }) {
+  const releve = await lireControlesSci(orgId).catch(() => null);
+  if (!releve || releve.totaux.some(t => !t.nom?.trim())) {
+    return (
+      <div role="alert">
+        <p>Le contrôle des loyers par SCI est indisponible pour le moment.</p>
+        <a className="inline-flex min-h-11 items-center underline underline-offset-4"
+          href={`${base}/comptabilite?vue=controle`}>Réessayer</a>
+      </div>
+    );
+  }
+  const alertes = new Set(releve.aVerifier.map(a => a.motif));
+  return (
+    <section className="space-y-4" aria-labelledby="titre-sci">
+      <h2 className="font-heading text-2xl" id="titre-sci">Loyers par SCI</h2>
+      {!releve.totaux.length && !alertes.size && <p>Aucun loyer rattaché à une SCI pour le moment.</p>}
+      {alertes.size > 0 && (
+        <div role="alert" className="space-y-1">
+          <p>Certains loyers sont écartés du calcul. Les totaux sont incomplets.</p>
+          {alertes.has("détention") && <p>Vérifiez qui détenait chaque logement à la date du loyer et dans quelle proportion.</p>}
+          {alertes.has("exercice") && <p>Vérifiez les dates des exercices. Chaque mouvement doit appartenir à un seul exercice.</p>}
+        </div>
+      )}
+      {releve.totaux.length > 0 && (
+        <p className="max-w-prose text-sm text-muted-foreground">
+          Les loyers et les annulations sont classés à la date de leur prise en compte dans le journal.
+          Sans exercice enregistré, les montants sont regroupés par année civile.
+        </p>
+      )}
+      {releve.totaux.map(t => (
+        <article key={t.sciId + "/" + t.debut}>
+          <Card>
+            <CardHeader>
+              <h3 className="font-heading text-lg font-semibold [overflow-wrap:anywhere]">{t.nom}</h3>
+              <p>{t.exerciceId ? `Exercice du ${formaterDate(t.debut)} au ${formaterDate(t.fin)}` : `Année civile ${t.debut.slice(0, 4)}`}</p>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid gap-3 sm:grid-cols-3">
+                <Montant titre="Loyers reçus" valeur={t.recettesCentimes} />
+                <Montant titre="Annulations" valeur={t.annulationsCentimes} />
+                <Montant titre="Solde" valeur={t.soldeCentimes} />
+              </dl>
+            </CardContent>
+          </Card>
+        </article>
+      ))}
+    </section>
   );
 }
 

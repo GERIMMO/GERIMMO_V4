@@ -217,6 +217,13 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
     await expect(deja.locator("li").first()).toContainText("Déjà enregistré à partir de ce relevé.");
     expect(await reglements()).toHaveLength(3);
     await verifierLiensLoyers(db, ORG, 225000);
+    // Contrôler aussi les mêmes trois règlements à la date d'imputation
+    // sur un exercice commun, même quand les dates de pièces changent d'année.
+    const nomSci = `SCI des Lilas ${suffixe}`;
+    await db.query("update persons set qualite='SCI',nom=$1,prenom=null where id=$2 and organization_id=$3", [nomSci,bailleur,ORG]);
+    await db.query("update detentions set date_debut=public.aujourdhui_paris()-120 where organization_id=$1", [ORG]);
+    await db.query(`insert into compta_exercices(organization_id,person_id,siren,denomination,regime,debut,fin,demarrage)
+      values ($1,$2,'123456782',$3,'is',public.aujourdhui_paris()-100,public.aujourdhui_paris()+100,'creation')`, [ORG,bailleur,nomSci]);
     await page.screenshot({ path: info.outputPath("pointage-releve-redonne.png"), fullPage: true });
 
     // Le même relevé a été présenté deux fois. Contrôler le livre dans l’interface réelle,
@@ -243,6 +250,10 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
         await expect(exercice(anneePrecedente).getByRole("article").locator("dd")).toHaveText(["800,00 €", "800,00 €", "0,00 €"]);
       }
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      const sci = page.getByRole("region", { name: "Loyers par SCI" });
+      await expect(sci.getByRole("heading", { name: nomSci })).toBeVisible();
+      await expect(sci).toContainText(`Exercice du ${await jour(-100,"fr")} au ${await jour(100,"fr")}`);
+      await expect(sci.locator("dd")).toHaveText(["2 250,00 €", "0,00 €", "2 250,00 €"]);
       await page.screenshot({ path: info.outputPath(`controle-loyers-${width}.png`), fullPage: true });
     }
 
@@ -256,7 +267,10 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
       await expect(visite.getByRole("heading", { name: "Cette page est introuvable" })).toBeVisible();
       await expect(visite.locator("body")).not.toContainText(nomA);
       await expect(visite.locator("body")).not.toContainText(nomB);
+      await expect(visite.locator("body")).not.toContainText(nomSci);
       await visite.goto("/espace/3c1d1e95-3570-400b-8012-44530be145b1/comptabilite?vue=controle");
+      await expect(visite.getByRole("region", { name: "Loyers par SCI" })).toBeVisible();
+      await expect(visite.locator("body")).not.toContainText(nomSci);
       await expect(visite.getByRole("heading", { name: "Contrôle des loyers" })).toBeVisible();
       await expect(visite.locator("body")).not.toContainText(nomA);
       await expect(visite.locator("body")).not.toContainText(nomB);
@@ -282,6 +296,7 @@ test("le propriétaire pointe ses loyers à partir d'un relevé de banque, sans 
         await db.query("delete from appels_loyer where bail_id=$1", [bail]);
         await db.query("delete from automation_events where organization_id=$1 and dossier_id=$2", [ORG, bail]);
       }
+      await db.query("delete from compta_exercices where organization_id=$1", [ORG]);
       await db.query("delete from detentions where lot_id in ($1,$2)", [lotA, lotB]);
       await db.query("delete from baux where id in ($1,$2)", [bailA, bailB]);
       await db.query("delete from lots where id in ($1,$2)", [lotA, lotB]);

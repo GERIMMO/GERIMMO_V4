@@ -148,3 +148,9 @@ Les quatre messages v1 de 05 gardent leurs champs et leurs destinataires. Le [se
 Sur un versement identifié du propriétaire direct, le déclencheur fige la source au moment de `loyer.recu`. Le formulaire historique a déjà produit ses pièces en base. Il rapproche la recette dans la transaction du versement. Pour la commande avec imputations, le serveur livre séparément après validation. Les deux chemins retrouvent la ligne d'origine sans la recréer. Le lien et `ecriture.creee` sont enregistrés ensemble. La clé de sortie est la référence de cette ligne. Seule `ecriture_id` part vers 06.
 
 Un échec de rapprochement annule le lien et l'émission. La trace d'échec ne contient pas le message d'erreur. Après correction, l'opérateur utilise `socle.reprendre` pour 05 avec le ticket, puis la passe privée `traiterLivre` reprend les livraisons en attente de l'organisation, au plus 64 à la fois. Une réussite ne repart pas. Une ancienne saisie sans événement reste dans le journal historique.
+
+### SCI · 06-03
+
+00 livre à 06 les deux événements v1 sans changer leur contenu. Pour `bail.signe`, l'archive du bail signé doit confirmer le fait, le bail et son lot dans la même organisation. Aucun montant ne provient de la signature. Pour `ecriture.creee`, la clé est celle de la recette. Le lien du livre et la source du versement doivent confirmer la ligne. Un ancien bail sans signature enregistrée peut donc être pris en compte.
+
+La migration traite aussi les livraisons de ce circuit encore en attente. En cas de panne, le paiement ou le bail reste enregistré et la livraison échouée est tracée sans message brut. Après correction, l'opérateur appelle `socle.reprendre` avec l'organisation, le fait, la cible `06` et le ticket. La trace de reprise déclenche immédiatement une nouvelle tentative sous verrou. Une référence déjà livrée n'est jamais ajoutée deux fois.

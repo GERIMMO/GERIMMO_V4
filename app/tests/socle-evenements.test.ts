@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierBailSci, verifierRepriseSci, verifierLectureSci, verifierSchemaSci } from "./socle/livraison-sci";
 import { verifierRecetteLivre, verifierAncienFormulaire, verifierSchemaLivre, verifierPiecesLivre } from "./socle/livre-fiscal";
 import { verifierVisites, verifierRepriseVisite, verifierSchemaVisites, verifierPerimetreVisite } from "./socle/visites";
 import { verifierInvitations, verifierRetrait } from "./socle/avis-missions";
@@ -331,3 +332,12 @@ test.skipIf(!url)("livre SQL, signature, facture, restitution et refus entre org
   banc.avecBase(verifierPiecesLivre));
 test.skipIf(!url)("livre SQL, annulation avant livraison, RLS, retour et double application", () =>
   banc.avecBase(verifierSchemaLivre));
+
+test.skipIf(!url)("SCI SQL, bail signé, sans recette et sans usurpation de la preuve", () =>
+  banc.avecBase(verifierBailSci));
+test.skipIf(!url)("SCI SQL, panne, organisation étrangère et deux reprises simultanées", () =>
+  banc.avecBase(verifierRepriseSci));
+test.skipIf(!url)("SCI SQL, loyer sans signature locale et lecture limitée au bailleur", () =>
+  banc.avecBase(verifierLectureSci));
+test.skipIf(!url)("SCI SQL, droits, retour, rattrapage et seconde application", () =>
+  banc.avecBase(verifierSchemaSci));

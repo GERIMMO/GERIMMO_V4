@@ -261,6 +261,19 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     await filtre('Locataires').click();
     await expect(page.locator('li').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
+    const recherche = page.getByRole('searchbox', { name: 'Filtrer les fiches' });
+    await recherche.fill(suffixe);
+    await expect(filtre('Toutes les fiches')).toHaveText(/Toutes les fiches\s*2$/);
+    await expect(filtre('Locataires')).toHaveText(/Locataires\s*0$/);
+    await expect(filtre('Garants')).toHaveText(/Garants\s*0$/);
+    await expect(filtre('Baux en préparation')).toHaveText(/Baux en préparation\s*2$/);
+    await filtre('Baux en préparation').click();
+    await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
+    await expect(ligne(`Garant${suffixe}`)).toBeVisible();
+    await recherche.fill(`Garant${suffixe}`);
+    await expect(filtre('Baux en préparation')).toHaveText(/Baux en préparation\s*1$/);
+    await expect(ligne(`Coloc${suffixe}`)).toHaveCount(0);
+    await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     expect(await debordementHorizontal(page)).toBe(0);
   } finally {
     await db.query('delete from public.bail_personnes where bail_id=$1 and organization_id=$2', [bailId, ORG]);

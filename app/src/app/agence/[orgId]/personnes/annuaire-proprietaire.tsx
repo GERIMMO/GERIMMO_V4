@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { ArrowRight, Info, Mail, MessageCircle, Phone, Search, ShieldCheck, UserRound, UsersRound, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { correspond, initiales, nomComplet, sansRoleEnCours } from "@/lib/roles-personnes";
+import { correspondFichePersonne, initiales, nomComplet, roleEnPreparation, sansRoleEnCours } from "@/lib/roles-personnes";
 import { EchecLecture } from "../documents/echec-lecture";
 import type { PersonneListe } from "./liste-personnes";
 import styles from "./annuaire-personnes.module.css";
@@ -16,14 +16,16 @@ const FILTRES = [
   { id: "Locataire", libelle: "Locataires", ton: "locataire" },
   { id: "Garant", libelle: "Garants", ton: "garant" },
   { id: "Propriétaire", libelle: "Propriétaires", ton: "proprietaire" },
+  { id: "preparation", libelle: "Baux en préparation", ton: "neutre" },
   { id: "sans-bail", libelle: "Sans bail en cours", ton: "neutre" },
 ] as const;
 type Filtre = (typeof FILTRES)[number]["id"];
 
 function dansFiltre(personne: PersonneListe, filtre: Filtre) {
-  return filtre === "toutes" || (filtre === "sans-bail"
-    ? sansRoleEnCours(personne.roles)
-    : personne.roles.some((role) => role.libelle === filtre));
+  if (filtre === "toutes") return true;
+  if (filtre === "sans-bail") return sansRoleEnCours(personne.roles);
+  if (filtre === "preparation") return personne.bailEnPreparation ?? personne.roles.some(roleEnPreparation);
+  return personne.roles.some((role) => role.libelle === filtre);
 }
 
 function tonRole(libelle: string) {
@@ -31,8 +33,8 @@ function tonRole(libelle: string) {
   return libelle.toLowerCase().endsWith("bail en préparation") ? "neutre" : libelle === "Locataire" ? "locataire" : libelle === "Garant" ? "garant" : "proprietaire";
 }
 
-export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
-  orgId: string; personnes: PersonneListe[]; listeIllisible: boolean;
+export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIllisibles = false }: {
+  orgId: string; personnes: PersonneListe[]; listeIllisible: boolean; rolesIllisibles?: boolean;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
@@ -40,11 +42,9 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
   const [filtre, setFiltre] = useState<Filtre>("toutes");
   const idRecherche = useId();
   const idListe = useId();
-  const visibles = personnes.filter((personne) => dansFiltre(personne, filtre) && correspond(
-    recherche, personne.nom, personne.prenom, personne.email, personne.telephone,
-    ...personne.roles.map((role) => role.libelle), ...(sansRoleEnCours(personne.roles) ? ["Sans bail en cours"] : []),
-  ));
-  const filtreActif = recherche.trim() !== "" || filtre !== "toutes";
+  const filtreCourant = rolesIllisibles ? "toutes" : filtre;
+  const correspondantes = personnes.filter((personne) => correspondFichePersonne(recherche, personne, "Sans bail en cours"));
+  const visibles = correspondantes.filter((personne) => dansFiltre(personne, filtreCourant));
   function reinitialiser() { setRecherche(""); setFiltre("toutes"); }
 
   return <div className={styles.annuaire}>
@@ -62,17 +62,19 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
       </p>
       <div className={styles.filtres} role="group" aria-label="Filtrer par rôle">
         {FILTRES.map((item) => <button key={item.id} type="button" data-ton={item.ton}
-          aria-pressed={filtre === item.id} aria-controls={idListe} disabled={listeIllisible}
+          aria-pressed={filtreCourant === item.id} aria-controls={idListe}
+          disabled={listeIllisible || (rolesIllisibles && item.id !== "toutes")}
           onClick={() => setFiltre(item.id)}>
           {item.id !== "toutes" && <span className={styles.point} aria-hidden="true" />}
-          {item.libelle}<span className={styles.compteur}>{listeIllisible ? "—" : personnes.filter((p) => dansFiltre(p, item.id)).length}</span>
+          {item.libelle}<span className={styles.compteur}>{listeIllisible || (rolesIllisibles && item.id !== "toutes")
+            ? "—" : correspondantes.filter((p) => dansFiltre(p, item.id)).length}</span>
         </button>)}
       </div>
     </div>
 
     <div className={styles.enteteListe}>
-      <h2>{FILTRES.find((item) => item.id === filtre)?.libelle}</h2>
-      <span role="status">{listeIllisible ? "" : `${visibles.length} fiche${visibles.length > 1 ? "s" : ""}${filtreActif ? ` sur ${personnes.length}` : ""}`}</span>
+      <h2>{FILTRES.find((item) => item.id === filtreCourant)?.libelle}</h2>
+      <span role="status">{listeIllisible ? "" : `${visibles.length} fiche${visibles.length !== 1 ? "s" : ""}${filtreCourant !== "toutes" ? ` sur ${correspondantes.length}` : ""}`}</span>
     </div>
     <div id={idListe}>
       {listeIllisible ? <EchecLecture quoi={["vos fiches"]} /> : visibles.length === 0 ? (
@@ -101,6 +103,8 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
                     {personne.roles.length ? personne.roles.map((role) => <span key={role.libelle} className={`puce ${role.puce}`}>
                       {role.libelle === "Garant" ? <ShieldCheck size={12} aria-hidden="true" /> : <UserRound size={12} aria-hidden="true" />}{role.libelle}
                     </span>) : <span className="puce puce-grise">Sans bail en cours</span>}
+                    {personne.bailEnPreparation && !personne.roles.some(roleEnPreparation) &&
+                      <span className="puce puce-grise">Bail en préparation</span>}
                   </span>
                 </span>
               </span>
@@ -117,6 +121,6 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible }: {
         })}
       </ul>}
     </div>
-    {!listeIllisible && personnes.length > 0 && <p className={styles.note}><Info size={15} aria-hidden="true" />Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Vos autres fiches restent disponibles pour un prochain bail.</p>}
+    {!listeIllisible && personnes.length > 0 && <p className={styles.note}><Info size={15} aria-hidden="true" />Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Une même fiche peut aussi être liée à un bail en préparation.</p>}
   </div>;
 }

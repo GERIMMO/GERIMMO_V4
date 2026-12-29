@@ -168,6 +168,25 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
     await page.getByRole("link", { name: "Mois suivant", exact: true }).click();
     await expect(page.locator("[data-compte-mois]:visible")).toHaveText("0 rendez-vous ce mois-ci · 0 échéance", { timeout: 30_000 });
     await expect(page.locator("[data-echeances-du-jour]")).toHaveCount(0);
+
+    // Un rappel saisi dans « À faire » apparaît uniquement au jour de son échéance et rouvre ce rappel.
+    const titreRappel = `Rappeler le syndic ${suffixe}`;
+    await page.goto(`/espace/${ORG}/alertes`);
+    await page.getByText("Créer un rappel", { exact: true }).click();
+    await page.getByLabel("Que devez-vous faire ?").fill(titreRappel);
+    await page.getByLabel("Échéance (facultatif)").fill(autreJour);
+    await page.getByRole("button", { name: "Créer le rappel" }).click();
+    await expect(page.getByText("Alerte créée.", { exact: true })).toBeVisible();
+    await page.goto(`/espace/${ORG}/agenda`);
+    const rappel = panneau.locator('[data-echeance="rappel"]');
+    await expect(rappel).toHaveCount(0);
+    await expect(autreCase.locator('[data-echeances-jour="4"]')).toBeVisible();
+    await autreCase.click();
+    await expect(rappel).toContainText(titreRappel);
+    await page.reload();
+    await expect(rappel).toBeVisible();
+    await rappel.click();
+    await expect(page.getByRole("dialog")).toContainText(titreRappel);
   } finally {
     await db.query("rollback").catch(() => undefined);
     try {

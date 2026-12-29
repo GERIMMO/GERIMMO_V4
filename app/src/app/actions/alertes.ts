@@ -88,6 +88,7 @@ export async function creerAlerte(
   if (error) return { erreur: `Création impossible : ${sansJargon(error.message)}`, valeurs };
 
   revalidatePath(`/agence/${orgId}/alertes`);
+  revalidatePath(`/agence/${orgId}/agenda`);
   return { succes: "Alerte créée." };
 }
 
@@ -183,6 +184,7 @@ export async function escaladerAlerte(
   }
 
   revalidatePath(`/agence/${orgId}/alertes`);
+  revalidatePath(`/agence/${orgId}/agenda`);
   revalidatePath(`/agence/${orgId}`);
   return { succes: "Alerte confiée." };
 }
@@ -243,6 +245,7 @@ export async function fermerAlerte(
   }
 
   revalidatePath(`/agence/${orgId}/alertes`);
+  revalidatePath(`/agence/${orgId}/agenda`);
   revalidatePath(`/agence/${orgId}`);
   return { succes: "Alerte traitée." };
 }

@@ -9,11 +9,12 @@ import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille
 import { chargerAgendaGestion, type RendezVousGestion } from "@/app/actions/agenda-gestion";
 import { jourParis, TAILLE_PAGE_AGENDA } from "@/lib/agenda-gestion";
 import { chargerEcheancesAgenda } from "@/lib/echeances-agenda-lecture";
+import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { compteEcheances, echeancesParJour } from "@/lib/echeances-agenda";
 import { premier } from "@/lib/postgrest";
 import { jourLong, creneauTexte, STATUTS_MISSION } from "@/app/artisan/libelles";
 import { EchecLecture } from "../documents/echec-lecture";
-import { AgendaProprietaire, EcheancesDuJour, EcheancesIllisibles, RepereEcheances } from "./agenda-proprietaire";
+import { AgendaProprietaire, EcheancesDuJour, EcheancesIllisibles, RappelsIllisibles, RepereEcheances } from "./agenda-proprietaire";
 import { baseEspace } from "@/lib/racine-espace";
 import { MARQUE } from "@/lib/marque";
 
@@ -120,15 +121,21 @@ export default async function PageAgenda({ params, searchParams }: {
   // Audit du 10/12 (ADM-04) : celui de l'agence et de l'agent aussi — seul le propriétaire direct les recevait. Celles
   // d'un agent sont bornées à son portefeuille (même périmètre que ses rendez-vous) ; portefeuille illisible : aucune
   // échéance, et l'écran dit qu'elles n'ont pas pu être lues.
-  const echeances = agenda.vue === "mois" && !agenda.erreur
-    ? await chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, await lotsDuPortefeuille(supabase, orgId, role, user.id))
-    : null;
+  const [echeances, rappels] = agenda.vue === "mois" && !agenda.erreur
+    ? await Promise.all([
+        lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille) =>
+          chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, portefeuille),
+        ),
+        chargerRappelsAgenda(supabase, orgId, user.id, agenda.mois, base, aujourdhui),
+      ])
+    : [null, null];
 
   if (role === "proprietaire_direct") {
-    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId })} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} />;
+    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId })} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} rappels={rappels} />;
   }
 
-  const echeancesLues = echeances && !echeances.erreur ? echeances.liste : [];
+  const echeancesLues = [...(echeances?.liste ?? []), ...(rappels?.liste ?? [])];
+  const compteEcheancesLisible = echeancesLues.length > 0 || (echeances && !echeances.erreur && !rappels?.erreur);
   const echeancesDuMois = echeancesParJour(echeancesLues);
 
   return <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
@@ -145,7 +152,7 @@ export default async function PageAgenda({ params, searchParams }: {
             {agenda.vue === "mois" ? moisLong(agenda.mois.premier) : `${agenda.total} intervention${agenda.total > 1 ? "s" : ""}`}
           </span>
           <InfoContextuelle libelle="Quels rendez-vous sont affichés ?">
-            L’agenda rassemble les rendez-vous de vos dossiers. Ouvrez une intervention pour retrouver son adresse et les personnes concernées. Le calendrier porte aussi les échéances des baux : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.
+            L’agenda rassemble les rendez-vous de vos dossiers. Ouvrez une intervention pour retrouver son adresse et les personnes concernées. Le calendrier porte aussi les échéances des baux et vos rappels datés créés dans Alertes.
           </InfoContextuelle>
         </div>
       </div>
@@ -165,7 +172,7 @@ export default async function PageAgenda({ params, searchParams }: {
           cible de 44 px, et la rangée se distingue des onglets de vue
           (.agenda-nav-mois). */}
       <section className="agenda-periode" aria-label={`Mois affiché : ${moisLong(agenda.mois.premier)}`}>
-        <p className="text-xs text-muted-foreground" data-compte-mois>{agenda.total} rendez-vous ce mois-ci{echeances && !echeances.erreur ? ` · ${compteEcheances(echeancesLues.length)}` : ""} · Heure de Paris</p>
+        <p className="text-xs text-muted-foreground" data-compte-mois>{agenda.total} rendez-vous ce mois-ci{compteEcheancesLisible ? ` · ${compteEcheances(echeancesLues.length)}` : ""} · Heure de Paris</p>
         <nav className="dossier-nav agenda-nav-mois" aria-label="Changer de mois">
           <Link href={lienMois(agenda.mois.precedent.slice(0, 7))} aria-label="Mois précédent" className="inline-flex min-w-11 items-center justify-center"><ChevronLeft className="size-4" aria-hidden="true" /></Link>
           <Link href={`${base}/agenda`} className="inline-flex items-center">Ce mois-ci</Link>
@@ -202,6 +209,7 @@ export default async function PageAgenda({ params, searchParams }: {
         })}
       </div>
       {echeances?.erreur && <EcheancesIllisibles />}
+      {rappels?.erreur && <RappelsIllisibles />}
 
       <section aria-live="polite" className="space-y-3">
         <h2 className="text-lg">{jourLong(`${agenda.jour}T12:00:00Z`)}</h2>

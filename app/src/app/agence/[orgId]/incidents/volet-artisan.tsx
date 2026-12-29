@@ -16,11 +16,7 @@ import { servicePayantOuvert } from "@/lib/services-payants-serveur";
 import { createClient } from "@/lib/supabase/server";
 import { aujourdhuiParis, eur, formaterDate, formaterDateHeure } from "@/lib/ged";
 import { formaterTelephone } from "@/app/artisan/libelles";
-import {
-  IMPUTATIONS_INCIDENT,
-  categorieIncident,
-  titreIncident,
-} from "@/lib/incidents";
+import { IMPUTATIONS_INCIDENT } from "@/lib/incidents";
 import {
   Card,
   CardContent,
@@ -1020,7 +1016,11 @@ export async function VoletArtisan({
       {estProprietaire && devisRetenu && <RubriqueIncident rubrique="devis"><section className="rounded-xl border border-border bg-card p-4 space-y-2"><h3 className="font-semibold">Devis retenu — {montant(devisRetenu.montant_ttc_cents)}</h3><p className="text-sm">{nom(devisRetenu.artisan_id)}</p><GarantieAnnoncee texte={devisRetenu.garantie_annoncee} />{devisRetenu.document_id && <Link className="inline-flex min-h-11 items-center text-sm underline" href={`${base}/documents/${devisRetenu.document_id}/fichier`}>Consulter le devis retenu</Link>}</section></RubriqueIncident>}
       {consultationOuverte && (
         <RubriqueIncident rubrique="devis"><div id="devis-incident" className="space-y-3">
-        {bienId && disponibiliteOuverte && <><MessageReseau orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} communeSeuleManquante={communeSeuleManquante} /><InteretReseau key={`${bienId}-${disponibiliteOuverte.metier}-${disponibiliteOuverte.nature}`} orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} /></>}
+        {bienId && disponibiliteOuverte && <>
+          <MessageReseau orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte}
+            communeSeuleManquante={communeSeuleManquante} artisanPropose={affectables.length > 0} />
+          <InteretReseau key={`${bienId}-${disponibiliteOuverte.metier}-${disponibiliteOuverte.nature}`} orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} />
+        </>}
         <ConsultationOuverte
           orgId={orgId}
           base={base}
@@ -1063,9 +1063,7 @@ export async function VoletArtisan({
               communeSeuleManquante={communeSeuleManquante}
               estProprietaire={estProprietaire}
               carnetBien={carnetBien}
-              categorieLibelle={
-                categorieIncident(categorie)?.libelle ?? titreIncident(categorie)
-              }
+              categorie={categorie}
             />
             {estProprietaire && <div className="incident-solution-alternative"><LienSectionIncident cible="cloture">Le problème est déjà réglé →</LienSectionIncident></div>}
           </CardContent>

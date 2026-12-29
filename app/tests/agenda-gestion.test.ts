@@ -3,11 +3,12 @@ import { minuitParis, semaineAgenda, pageAgenda, vueAgenda } from "@/lib/agenda-
 import { chargerAgendaGestion } from "@/app/actions/agenda-gestion";
 import { PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { construireEcheances } from "@/lib/echeances-agenda";
-const mocks = vi.hoisted(() => ({ acces: vi.fn(), portefeuille: vi.fn(), echeances: vi.fn() }));
+const mocks = vi.hoisted(() => ({ acces: vi.fn(), portefeuille: vi.fn(), echeances: vi.fn(), rappels: vi.fn() }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: mocks.acces }));
 vi.mock("@/lib/portefeuille", () => ({ lotsDuPortefeuille: mocks.portefeuille, PortefeuilleIndisponible: class extends Set {} }));
 // Audit du 10/12 (ADM-04) : la lecture des échéances est éprouvée dans tests/echeances-agenda.test.ts ; ici, l'écran.
 vi.mock("@/lib/echeances-agenda-lecture", () => ({ chargerEcheancesAgenda: mocks.echeances }));
+vi.mock("@/lib/rappels-agenda", () => ({ chargerRappelsAgenda: mocks.rappels }));
 function contexte(data: unknown[] = [], erreur = false) {
   const appels: [string, ...unknown[]][] = [];
   const q: Record<string, unknown> = {};
@@ -126,6 +127,7 @@ describe("échéances dans l’agenda de l’agence et de l’agent (audit du 10
     mocks.acces.mockResolvedValue({ supabase: { from: c.from }, user: { id: "compte" }, role });
     mocks.portefeuille.mockResolvedValue(portefeuille);
     mocks.echeances.mockResolvedValue(echeances);
+    if (!mocks.rappels.getMockImplementation()) mocks.rappels.mockResolvedValue({ liste: [], erreur: false });
     const { default: PageAgenda } = await import("@/app/agence/[orgId]/agenda/page");
     const { renderToStaticMarkup } = await import("react-dom/server");
     return renderToStaticMarkup(await PageAgenda({ params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ vue: "mois", ...recherche }) }));
@@ -170,9 +172,26 @@ describe("échéances dans l’agenda de l’agence et de l’agent (audit du 10
     expect(panne).not.toContain("data-echeances-jour=");
     expect(panne).not.toContain("data-echeances-du-jour");
     mocks.echeances.mockClear();
+    mocks.rappels.mockClear();
     const autreVue = await rendre("agent", new Set(["lot-a"]), { liste, erreur: false }, { vue: "a-planifier" });
     expect(mocks.echeances).not.toHaveBeenCalled();
+    expect(mocks.rappels).not.toHaveBeenCalled();
     expect(autreVue).not.toContain("data-echeances-du-jour");
+  });
+
+  it("intègre les rappels du mois et conserve les échéances du bail si leur lecture échoue", async () => {
+    const rappel = { cle: "rappel-a", jour: JOUR, nature: "rappel", titre: "Rappeler le syndic", detail: "Rappel manuel", etat: null, aFaire: true, href: "/agence/org/alertes?traiter=a" };
+    mocks.rappels.mockResolvedValue({ liste: [rappel], erreur: false });
+    const html = await rendre("agent", new Set(["lot-a"]), { liste, erreur: false });
+    expect(mocks.rappels).toHaveBeenCalledWith(expect.anything(), "org", "compte", expect.objectContaining({ premier: "2026-11-01", suivant: "2026-12-01" }), "/agence/org", expect.any(String));
+    expect(html).toContain('data-echeances-jour="3"');
+    expect(html).toMatch(/data-echeance="rappel" data-a-faire="true" href="\/agence\/org\/alertes\?traiter=a"/);
+    expect(html).toContain("Rappeler le syndic");
+
+    mocks.rappels.mockResolvedValue({ liste: [], erreur: true });
+    const panne = await rendre("agent", new Set(["lot-a"]), { liste, erreur: false });
+    expect(panne).toContain("Les rappels de ce mois n’ont pas pu être lus.");
+    expect(panne).toContain('data-echeance="loyer"');
   });
 
   it("portefeuille illisible : l’agenda dit l’échec et ne lit aucune échéance — jamais le parc entier", async () => {

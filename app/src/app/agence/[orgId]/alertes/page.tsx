@@ -303,7 +303,7 @@ export default async function PageAlertes(
 
           {lectureAutres && (autres.length > 0 || lectureAutres.indisponible) && <CarteTachesProprietaire
             titre={listeAvantAutres ? "Autres tâches" : "Tâches à traiter"} taches={autres} base={base} indisponible={lectureAutres.indisponible}
-            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} compteur={false} />}
+            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} compteur={false} regrouperReleves />}
 
           {/* Une lecture en échec ne se déguise pas en « aucune alerte » :
               l'écran vide et l'écran illisible ne disent pas la même chose. */}

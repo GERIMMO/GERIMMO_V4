@@ -18,7 +18,7 @@
 
 import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";
 
-export type NatureEcheance = "loyer" | "edl" | "fin_bail" | "conge" | "limite_revision" | "terme_bail" | "limite_conge_bailleur";
+export type NatureEcheance = "loyer" | "edl" | "fin_bail" | "conge" | "limite_revision" | "terme_bail" | "limite_conge_bailleur" | "rappel";
 
 export type EcheanceAgenda = {
   cle: string;
@@ -67,7 +67,7 @@ const euros = (centimes: number) =>
 const quiEtOu = (locataire: string | null, lotNom: string | null) =>
   [locataire?.trim() || "Locataire non renseigné", lotNom?.trim() || "Logement du bail"].join(" · ");
 
-const ORDRE: Record<NatureEcheance, number> = { loyer: 0, edl: 1, conge: 2, fin_bail: 3, limite_revision: 4, terme_bail: 5, limite_conge_bailleur: 6 };
+const ORDRE: Record<NatureEcheance, number> = { loyer: 0, edl: 1, conge: 2, fin_bail: 3, limite_revision: 4, terme_bail: 5, limite_conge_bailleur: 6, rappel: 7 };
 
 /** « 2026-11-30 » → « 30/11/2026 ». */
 const formater = (j: string) => j.slice(0, 10).split("-").reverse().join("/");

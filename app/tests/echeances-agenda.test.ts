@@ -17,6 +17,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { compteEcheances, construireEcheances, echeancesParJour } from "@/lib/echeances-agenda";
 import { chargerEcheancesAgenda, dansLePortefeuille, echeancesDuTerme } from "@/lib/echeances-agenda-lecture";
+import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { dateLimiteCongeBailleur } from "@/lib/delai-conge-bailleur";
 import { PortefeuilleIndisponible } from "@/lib/portefeuille";
 
@@ -125,7 +126,7 @@ describe("échéances : la lecture", () => {
         const appel: Appel = { table, filtres: [] };
         appels.push(appel);
         const q: Record<string, unknown> = {};
-        for (const m of ["select", "eq", "in", "is", "gte", "lt", "order", "limit"])
+        for (const m of ["select", "eq", "in", "is", "or", "gte", "lt", "order", "limit"])
           q[m] = (...a: unknown[]) => { appel.filtres.push([m, String(a[0]), a[1]]); return q; };
         q.then = (ok: (v: unknown) => unknown) => {
           const prevue = reponses[table];
@@ -140,6 +141,25 @@ describe("échéances : la lecture", () => {
   }
   const MOIS = { premier: "2026-11-01", suivant: "2026-12-01" };
   const bail = (etat = "actif") => ({ id: "bail", etat, locataire: { nom: "Fictif", prenom: "Camille" }, lot: [{ id: "lot", nom: "Appartement T2" }] });
+
+  it("lit les rappels ouverts, de l’espace, du mois et confiés au compte ou à tous", async () => {
+    const { client, appels } = faux({ alerts: { data: [{ id: "a1", titre: "Préparer les clés", echeance: JOUR }] } });
+    const resultat = await chargerRappelsAgenda(client, "org", "compte", MOIS, BASE, JOUR);
+    expect(appels).toHaveLength(1);
+    expect(appels[0].table).toBe("alerts");
+    expect(appels[0].filtres).toEqual(expect.arrayContaining([
+      ["eq", "organization_id", "org"],
+      ["eq", "type", "manuelle"],
+      ["eq", "statut", "ouverte"],
+      ["or", "assigned_all.eq.true,assignee_account_id.eq.compte", undefined],
+      ["gte", "echeance", MOIS.premier],
+      ["lt", "echeance", MOIS.suivant],
+    ]));
+    expect(resultat).toEqual({ liste: [{
+      cle: "rappel-a1", jour: JOUR, nature: "rappel", titre: "Préparer les clés", detail: "Rappel manuel",
+      etat: null, aFaire: true, href: `${BASE}/alertes?traiter=a1`,
+    }], erreur: false });
+  });
 
   it("borne chaque lecture à l'espace et au mois, et rassemble les quatre natures", async () => {
     const f = faux({
@@ -562,9 +582,10 @@ describe("échéances : le calendrier du propriétaire", () => {
   // tests/agenda-gestion.test.ts.
   it("chaque rôle gérant reçoit les échéances, seulement dans la vue du mois ; celles de l'agent sont bornées à son portefeuille", () => {
     const page = readFileSync("src/app/agence/[orgId]/agenda/page.tsx", "utf8");
-    const bloc = page.slice(page.indexOf("const echeances ="), page.indexOf('if (role === "proprietaire_direct") {'));
+    const bloc = page.slice(page.indexOf("const [echeances, rappels]"), page.indexOf('if (role === "proprietaire_direct") {'));
     expect(bloc).toContain('agenda.vue === "mois" && !agenda.erreur');
-    expect(bloc).toContain("await chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, await lotsDuPortefeuille(supabase, orgId, role, user.id))");
+    expect(bloc).toContain("lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille)");
+    expect(bloc).toContain("chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, portefeuille)");
     expect(page.match(/chargerEcheancesAgenda\(/g)).toHaveLength(1);
     // Le même affichage que le propriétaire : les morceaux du calendrier du propriétaire, réutilisés.
     expect(page).toContain("<EcheancesDuJour echeances={echeancesDuMois.get(agenda.jour) ?? []} base={base} />");

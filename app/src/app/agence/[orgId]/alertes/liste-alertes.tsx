@@ -20,6 +20,7 @@ import {
 } from "./modale-alerte";
 import { racineEspace } from "@/lib/racine-espace";
 import { MARQUE, nomActuel } from "@/lib/marque";
+import { relanceVerificationPiece } from "@/lib/relance-verification-piece";
 import { GroupeActions, type RangDuJour } from "./groupe-actions";
 
 export type { AlerteRang } from "./modale-alerte";
@@ -150,7 +151,15 @@ export function ListeAlertes({
 
   // Chez le propriétaire, les retards d'abord, du plus ancien au plus récent (audit des écrans du 05/12, P-30). L'agence
   // garde l'ordre du serveur (niveau, puis échéance).
-  const ordonnees = estProprietaire ? trierTachesParRetard(alertes, reference) : alertes;
+  const referenceParis = aujourdhui ? new Date(`${aujourdhui}T12:00:00Z`) : reference;
+  const relances = new Map(alertes.map((a) => [a.id, relanceVerificationPiece(a, referenceParis)]));
+  const ordonnees = estProprietaire
+    ? trierTachesParRetard(alertes.map((alerte) => ({
+      alerte,
+      criticite: alerte.criticite,
+      echeance: relances.get(alerte.id)?.echeance ?? alerte.echeance,
+    })), reference).map(({ alerte }) => alerte)
+    : alertes;
   const filtrees =
     filtre === "toutes" ? ordonnees : ordonnees.filter((a) => a.criticite === filtre);
   const miennes = lectureSeule ? filtrees : filtrees.filter((a) => estConfieeAMoi(a, monCompte));
@@ -203,8 +212,9 @@ export function ListeAlertes({
     // P-30 (05/12) : chez le propriétaire, « En retard de 39 jours » ou « À faire avant le 31/12/2026 » ; le retard se
     // lit dans les mots, la couleur ne fait que le redire (`en-retard`, rouge foncé lisible à 13 px).
     const tache = estProprietaire ? echeanceDeTache(a.echeance, reference) : null;
-    const echeance = estProprietaire ? tache?.texte : consequence(a, reference);
-    const enRetard = estProprietaire ? Boolean(tache?.enRetard) : Boolean(afficherEcheance(a.echeance, reference)?.depassee);
+    const relance = relances.get(a.id);
+    const echeance = relance?.texte ?? (estProprietaire ? tache?.texte : consequence(a, reference));
+    const enRetard = Boolean(relance) || (estProprietaire ? Boolean(tache?.enRetard) : Boolean(afficherEcheance(a.echeance, reference)?.depassee));
     const niveauUtile = !estProprietaire || a.criticite !== "normale";
     // Le contexte (`details.libelle`) est souvent déjà dans le titre — « État
     // des lieux d'entrée — Lot · Locataire » puis « Lot · Locataire » : il ne

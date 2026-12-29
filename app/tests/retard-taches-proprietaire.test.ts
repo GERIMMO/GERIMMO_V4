@@ -79,7 +79,8 @@ describe("le rouge du texte se lit (au moins 4,5:1)", () => {
 
   it("la liste du propriétaire trie par retard et marque le retard ; la fenêtre dit la même chose", () => {
     const liste = readFileSync("src/app/agence/[orgId]/alertes/liste-alertes.tsx", "utf8");
-    expect(liste).toContain("estProprietaire ? trierTachesParRetard(alertes, reference) : alertes");
+    expect(liste).toContain("trierTachesParRetard(alertes.map(");
+    expect(liste).toContain("echeance: relances.get(alerte.id)?.echeance ?? alerte.echeance");
     expect(liste).toContain("estProprietaire ? echeanceDeTache(a.echeance, reference) : null");
     expect(liste).toContain('className={`consequence-alerte${enRetard ? " en-retard" : ""}`}');
     const fenetre = readFileSync("src/app/agence/[orgId]/alertes/modale-alerte.tsx", "utf8");

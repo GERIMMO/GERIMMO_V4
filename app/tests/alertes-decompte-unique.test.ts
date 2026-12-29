@@ -13,6 +13,7 @@ import type { RangDuJour } from "@/app/agence/[orgId]/alertes/groupe-actions";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/" }));
 
 import { ListeAlertes } from "@/app/agence/[orgId]/alertes/liste-alertes";
+import { regrouperActionsDuJour } from "@/lib/actions-du-jour";
 
 const ORG = "11111111-2222-4333-8444-555555555555";
 
@@ -75,5 +76,33 @@ describe("écran Alertes de l'agence : un seul décompte pour la phrase, les fil
     expect(html).toContain("impaye TEST");
     expect(html).not.toContain("Votre journée est dégagée");
     expect(html).not.toContain("Aucune alerte ouverte");
+  });
+});
+
+describe("relance du bailleur pour les pièces déposées par le locataire", () => {
+  it("affiche le délai dépassé dans À faire et mène à la fiche de la personne", () => {
+    const piece = {
+      ...alerte("ancienne", "normale", null),
+      type: "piece_deposee", created_at: "2026-12-07T08:00:00Z", details: { person_id: "locataire" },
+    };
+    const recente = { ...piece, id: "recente", created_at: "2026-12-08T08:00:00Z" };
+    const html = rendre({ alertes: [recente, piece], estProprietaire: true, groupes: undefined, actionsAuDessus: 0 });
+    expect(html.match(/Pièce du locataire à vérifier · déposée il y a 8 jours/g)).toHaveLength(1);
+    expect(html).toContain(`/espace/${ORG}/personnes/locataire#pieces`);
+  });
+
+  it("passe la même alerte en retard au huitième jour calendaire de Paris", () => {
+    const attente = {
+      ...alerte("assurance", "normale", null),
+      type: "attestation_a_verifier",
+      created_at: "2026-10-24T22:30:00Z", // 25 octobre à Paris, avant le changement d'heure
+    };
+    const entree = { orgId: ORG, userId: "moi", portefeuille: null, attendues: [], rapports: [], alertes: [attente] };
+    expect(regrouperActionsDuJour({ ...entree, aujourdhui: "2026-11-01" }).enRetard).toHaveLength(0);
+    const plan = regrouperActionsDuJour({ ...entree, aujourdhui: "2026-11-02" });
+    expect(plan.total).toBe(1);
+    expect(plan.enRetard).toEqual([expect.objectContaining({
+      cle: "a-assurance", echeance: "2026-11-01", detail: "Pièce du locataire à vérifier · déposée il y a 8 jours",
+    })]);
   });
 });

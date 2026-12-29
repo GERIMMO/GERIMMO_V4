@@ -73,7 +73,7 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     // ── Le gestionnaire la refuse, en écrivant ce qui est à corriger.
     const gerant = await gestion.newPage();
     await sansSyntheseAlertes(gerant);
-    await gerant.goto(`/agence/${lot.organization_id}/incidents/${incident}`);
+    await gerant.goto(`/agence/${lot.organization_id}/incidents?sel=${incident}`);
     await expect(gerant.getByRole("heading", { name: `Facture enregistrée le ${formaterDateHeureParis(deposee.deposee_le)} ${finA} — 100,00 € TTC`, exact: true })).toBeVisible();
     await expect(gerant.getByRole("button", { name: "Valider cette facture" })).toBeVisible();
     const refus = gerant.locator("[data-refus-facture]");

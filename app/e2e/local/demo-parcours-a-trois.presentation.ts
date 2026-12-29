@@ -106,7 +106,7 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     const bailleur = await gestion.newPage();
     expect(await bailleur.evaluate(() => navigator.language)).toBe("fr-FR");
     await sansSyntheseAlertes(bailleur);
-    await bailleur.goto(`${racine}/incidents/${incidentId}`);
+    await bailleur.goto(`${racine}/incidents?sel=${incidentId}`);
     await bailleur.getByRole("link", { name: "Suivi", exact: true }).click();
     await expect(bailleur.getByText(`« ${bilan} »`, { exact: true })).toBeVisible();
     await bailleur.getByRole("link", { name: "Devis et facture", exact: true }).click();

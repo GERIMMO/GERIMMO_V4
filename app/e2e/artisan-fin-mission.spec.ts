@@ -193,7 +193,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await lecture.close();
   }
   const gerant=await gestion.newPage();await sansSyntheseAlertes(gerant);
-  await gerant.goto(`/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents/${incident}`);
+  const dossierIncident = `/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents?sel=${incident}`;
+  await gerant.goto(dossierIncident);
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
   await expect(gerant.getByText("Prochaine action :", { exact: true })).toHaveCount(0);
   await expect(gerant.getByRole("region", { name: "Ce qu’il vous reste à faire" })).toHaveCount(mode === "depot" ? 0 : 1);

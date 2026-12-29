@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { simulerFermeture } from "@/domaines/03-mise-en-location/fermeture";
 import type { Pool, PoolClient } from "pg";
 import { compteConnecte } from "./droits-bail";
 import { verifierBailleurLot } from "./droits-intervention";
@@ -135,9 +136,42 @@ async function annulerSousVerrou(db: PoolClient, p: AnnonceVisite & { creneauId:
           and p.organization_id=d.organization_id and p.id=d.creneau_id and p.debut>clock_timestamp()`,
     [p.organisationId,visiteId,compte]);
   if (!annulation.rowCount) throw new Error("Cette visite a déjà commencé.");
-  await db.query("select socle.emettre($1,'visite.annulee',$2,$3)",[p.organisationId,visiteId,{
-    demande_id: reservation.demande_id, visite_id: visiteId, creneau_id: p.creneauId,
-  }]);
+  const { rows: [avis] } = await db.query<{ id:string }>(
+    "select socle.emettre($1,'visite.annulee',$2,$3) id",[p.organisationId,visiteId,{
+      demande_id: reservation.demande_id, visite_id: visiteId, creneau_id: p.creneauId,
+    }]);
+  return avis.id;
+}
+
+// Le lot puis l'offre sont déjà verrouillés par la confirmation du
+// propriétaire. Les réponses aux visiteurs restent dans leur fil privé.
+export async function annulerVisitesRetenues(db: PoolClient, offre: Parameters<typeof simulerFermeture>[0],
+  choix: Parameters<typeof simulerFermeture>[1]) {
+  await verifierBancVisites(db);
+  const { organisationId,offreId,lotId } = offre;
+  const { rows } = await db.query<{ id:string; debut:Date; fin:Date; visite_id:string }>(
+    `select p.id,p.debut,p.fin,d.visite_id from socle.plages_visites p
+       join socle.demandes_visites d on d.organization_id=p.organization_id
+         and d.offre_id=p.offre_id and d.creneau_id=p.id
+       where p.organization_id=$1 and p.offre_id=$2 and p.lot_id=$3 and p.debut>$4
+         and d.visite_id is not null and d.annulee_le is null
+         and exists (select from socle.selections_location s where s.organization_id=p.organization_id
+           and s.offre_id=p.offre_id and s.id=$5 and s.choisi_par=$6 and s.etat='retenue')
+       order by p.id for update of p,d`,
+    [organisationId,offreId,lotId,choix.confirmeLe,choix.selectionId,choix.auteurId]);
+  const plages = rows.map(p => ({
+    id:p.id, debut:p.debut.toISOString(), fin:p.fin.toISOString(), etat:"reservee" as const,
+  }));
+  const plan = simulerFermeture(offre,choix,{
+    ...offre, usage:"essai", version:offre.revisionOffre, fuseau:"Europe/Paris", plages,
+  },[]);
+  const avis: string[] = [];
+  for (const action of plan.annulations) {
+    const p = rows.find(v => v.id === action.plageId)!;
+    const id = await annulerSousVerrou(db,{ organisationId,offreId,creneauId:p.id },p.visite_id,choix.auteurId);
+    if (id) avis.push(id);
+  }
+  return avis;
 }
 
 export async function organiserVisite(pool: Pool, d: Demande) {

@@ -181,3 +181,11 @@ La [livraison](../app/src/socle/livraison-offres.ts) traite jusqu’à 64 faits 
 Sur le banc fictif uniquement, [la confirmation du propriétaire](../app/src/socle/selection-location.ts) vérifie ses droits sous verrou et relit le cycle de vacance, la version de l’annonce et celle du dossier. Une correction en attente bloque le choix périmé. Le classement ne déclenche rien. Q127 reste fermée hors essais.
 
 Le choix, son auteur, l’heure, le passage de l’offre à l’état retenu et `candidature.retenue` sont enregistrés ensemble. Le fait v1 prend pour clé l’UUID de la sélection, avec les deux seules références de la candidature et du lot. Les trois livraisons à 01, 04 et 12 commencent en attente. Après une panne avant validation, le propriétaire peut confirmer de nouveau. Si seule la réponse a été perdue, la même confirmation par le même auteur habilité retrouve le fait sans rouvrir le dossier, sans nouvel envoi et sans remplacement de la personne choisie.
+
+## Diffusion sur partenaires fictifs · 29 décembre 2026
+
+Le [service d’essai](../app/src/socle/diffusion-location.ts) est fermé hors du banc local. Il réserve les opérations dans le suivi privé de l’offre. La publication porte la référence du fait de fiche et la clé de 03 par destination, opération et version. L’annonce et les accords sont relus avant l’essai. Un export seul ne justifie aucun retrait.
+
+La même transaction enregistre le choix humain, [réserve les retraits](../app/src/socle/fermeture-location.ts) et annule les seules visites futures encore réservées. Les retraits prennent la référence de `candidature.retenue` et la clé de 03 par sélection, destination, opération et version. Même une publication sans réponse peut avoir été acceptée. Chaque visite annulée produit son propre `visite.annulee` selon le contrat existant.
+
+Après validation, les avis vont dans le fil privé et le simulateur traite les retraits. Le suivi de chaque action conserve les heures, états, une référence opaque ou un motif neutre. Pour reprendre, rappeler `diffuserSurBanc` sur la version encore ouverte ou `reprendreRetraits` après choix. Le simulateur doit reconnaître la même clé. Les confirmations acquises ne sont pas rejouées. Aucun nouvel événement de choix, aucun envoi réel. Les avis en échec se reprennent selon la procédure des visites.

@@ -4,6 +4,9 @@ import { confirmerChoix, type Confirmation } from "@/domaines/03-mise-en-locatio
 import { estUuid } from "@/lib/identifiants";
 import { compteConnecte } from "./droits-bail";
 import { verrouillerDossiers, type CibleDossiers } from "./lecture-candidatures";
+import { livrerAvisVisite } from "./demande-visite";
+import { reprendreRetraits, type PartenaireFictif } from "./diffusion-location";
+import { reserverFermeture } from "./fermeture-location";
 import { dansTransaction } from "./transaction";
 
 const champs = ["offreId","revisionOffre","candidatureId","revision","confirmation"];
@@ -24,7 +27,8 @@ async function retrouverChoix(db: PoolClient, cible: CibleDossiers, compte: stri
   return fait.id;
 }
 
-export async function retenirCandidature(pool: Pool, cible: CibleDossiers, choix: Confirmation) {
+export async function retenirCandidature(pool: Pool, cible: CibleDossiers, choix: Confirmation,
+  simuler?: PartenaireFictif) {
   const compte = await compteConnecte();
   const { organisationId, offreId, lotId, evenementVacanceId } = cible;
   if (!choix || choix.confirmation !== true || choix.offreId !== offreId
@@ -35,7 +39,8 @@ export async function retenirCandidature(pool: Pool, cible: CibleDossiers, choix
     throw new Error(refus);
   }
 
-  return dansTransaction(pool,async db => {
+  let avis: string[] = [];
+  const id = await dansTransaction(pool,async db => {
     // Relire la session autorisée, le lot et l'offre avant de distinguer
     // un double clic d'un nouveau choix. Q127 reste fermée hors banc local.
     const source = await verrouillerDossiers(db,compte,cible);
@@ -62,10 +67,18 @@ export async function retenirCandidature(pool: Pool, cible: CibleDossiers, choix
              and etat='active' returning id`,
         [organisationId,offreId,demande.candidatureId,demande.revision,compte]);
       if (!selection) throw new Error(refus);
-      await db.query("select socle.emettre($1,'candidature.retenue',$2,$3)",
+      const { rows: [fait] } = await db.query<{ id: string }>(
+        "select socle.emettre($1,'candidature.retenue',$2,$3) id",
         [organisationId,selection.id,{ candidature_id:demande.candidatureId, lot_id:lotId }]);
+      avis = await reserverFermeture(db,cible,compte,fait.id);
     });
     if (!confirme) throw new Error(refus);
     return retrouverChoix(db,cible,compte,choix);
   });
+
+  // Seulement après validation. Chaque avis a sa livraison et les
+  // retraits peuvent être repris séparément, sans rejouer la sélection.
+  for (const evenement of avis) await livrerAvisVisite(pool,organisationId,"visite.annulee",evenement);
+  if (simuler) await reprendreRetraits(pool,cible,simuler);
+  return id;
 }

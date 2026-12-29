@@ -1,7 +1,7 @@
 import "server-only";
 
 type Lot = Readonly<{ organisationId: string; lotId: string }>;
-type Offre = Lot & Readonly<{
+export type Offre = Lot & Readonly<{
   evenementVacanceId: string;
   etat: "brouillon" | "ouverte" | "suspendue" | "retenue" | "cloturee";
 }>;

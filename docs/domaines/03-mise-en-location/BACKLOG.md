@@ -17,8 +17,8 @@ La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement l
 - [x] **05 · annonce · 1 j** — B, D. L’aperçu affiche 820 €, les charges, les classes, les dépenses et les mentions applicables. Vérifier les variantes nue, meublée et encadrée, sans donnée privée.
 - [x] **06 · export · 1 j** — C, D. Copier et télécharger produisent les mêmes montants, visuels requis dans le dossier, lien et médias autorisés. En cas de blocage, aucune sortie publiable.
 - [x] **07 · canaux · 1 j** — D, J. Deux partenaires simulés reçoivent chacun une intention. Sans contrat actif ou déduplication, seul l’export est disponible. Un échec ne relance pas les succès.
-- [ ] **08 · disponibilites · ½ j** — E. L’écran propriétaire reprend les plages connues, refuse une fin antérieure au début et distingue retrait libre et annulation réservée.
-- [ ] **09 · visite · 1 j** — E, F. L’écran candidat propose seulement les places libres. Simuler un conflit de déplacement conserve l’ancienne réservation. Aucune pièce demandée.
+- [x] **08 · disponibilites · ½ j** — E. L’écran propriétaire reprend les plages connues, refuse une fin antérieure au début et distingue retrait libre et annulation réservée.
+- [x] **09 · visite · 1 j** — E, F. L’écran candidat propose seulement les places libres. Simuler un conflit de déplacement conserve l’ancienne réservation. Aucune pièce demandée.
 - [ ] **10 · dossier · 1 j** — F, H. Après visite, les deux modes de dépôt conduisent au parcours de 12 simulé. Une pièce interdite n’est jamais proposée. Un partage révoqué coupe la consultation.
 - [ ] **11 · comparaison · 1 j** — G. Tester les fractions exactes, ex æquo, alternatives, doublons et valeurs absentes. Changer les données étrangères aux deux indicateurs ne change aucun rang.
 - [ ] **12 · choix · 1 j** — G, H. L’écran explique chaque calcul. Retour, classement et retrait ne produisent aucune commande de choix. Seule la confirmation explicite en produit une.

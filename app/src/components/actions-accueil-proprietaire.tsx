@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Euro, FilePlus2, HousePlus, KeyRound, Wrench } from "lucide-react";
+import { ArrowRight, Euro, FilePlus2, KeyRound, Plus, TriangleAlert } from "lucide-react";
 import { Modale } from "./ui/modale";
 import type { LotPilotage } from "@/lib/pilotage-proprietaire";
 import { correspond } from "@/lib/roles-personnes";
@@ -14,14 +14,14 @@ export function ActionsAccueilProprietaire({ base, lots, lectureSeule }: { base:
   if (lectureSeule) return null;
   const disponibles = lots?.filter(l => ["disponible", "brouillon"].includes(l.etat)) ?? [];
   const visibles = disponibles.filter(l => correspond(recherche, l.nom));
-  return <section className={styles.actionsSection} aria-labelledby="actions-accueil-titre">
-    <h2 id="actions-accueil-titre" className={styles.titreLigne}>Actions rapides</h2>
+  return <section aria-labelledby="actions-accueil-titre">
+    <h2 id="actions-accueil-titre" className="sr-only">Actions rapides</h2>
     <nav className={styles.actionsRapides} aria-label="Actions rapides">
-      <Link href={`${base}/parc/nouveau`}><span><HousePlus aria-hidden="true" size={25}/></span><b>Ajouter<br/>un bien</b><ArrowRight size={17} aria-hidden="true"/></Link>
-      <button type="button" aria-haspopup="dialog" aria-expanded={location} onClick={()=>{chercher("");ouvrirLocation(true);}}><span><KeyRound aria-hidden="true" size={25}/></span><b>Créer<br/>une location</b><ArrowRight size={17} aria-hidden="true"/></button>
-      <Link href={`${base}/comptabilite?vue=saisie`}><span><Euro aria-hidden="true" size={26}/></span><b>Ajouter<br/>une opération</b><ArrowRight size={17} aria-hidden="true"/></Link>
-      <Link href={`${base}/incidents/nouveau`}><span><Wrench aria-hidden="true" size={25}/></span><b>Déclarer<br/>un incident</b><ArrowRight size={17} aria-hidden="true"/></Link>
-      <Link href={`${base}/documents?sel=depot`}><span><FilePlus2 aria-hidden="true" size={25}/></span><b>Ajouter<br/> un document</b><ArrowRight size={17} aria-hidden="true"/></Link>
+      <Link href={`${base}/parc/nouveau`}><Plus aria-hidden="true"/><b>Ajouter un bien</b></Link>
+      <button type="button" aria-haspopup="dialog" aria-expanded={location} onClick={()=>{chercher("");ouvrirLocation(true);}}><KeyRound aria-hidden="true"/><b>Créer une location</b></button>
+      <Link href={`${base}/comptabilite?vue=saisie`}><Euro aria-hidden="true"/><b>Ajouter une opération</b></Link>
+      <Link href={`${base}/incidents/nouveau`}><TriangleAlert aria-hidden="true"/><b>Déclarer un incident</b></Link>
+      <Link href={`${base}/documents?sel=depot`}><FilePlus2 aria-hidden="true"/><b>Ajouter un document</b></Link>
     </nav>
     {location && <Modale titre="Quel logement souhaitez-vous louer ?" fermer={()=>ouvrirLocation(false)}>
       <p className="mb-4 text-sm text-muted-foreground">Retrouvez ses informations et commencez le bail depuis sa fiche.</p>

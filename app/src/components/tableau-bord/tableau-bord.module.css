@@ -1,0 +1,115 @@
+/* Tableau de bord du propriétaire, d'après la maquette validée le 30/12/2026. Jetons uniquement. */
+.carte { min-width: 0; padding: 20px 22px 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; min-height: 40px; }
+.entete h2 { display: flex; align-items: center; gap: 13px; margin: 0; font-size: var(--titre-2); line-height: 1.25; }
+.entete h2 > svg { flex-shrink: 0; }
+.suite { display: grid; place-items: center; width: 44px; height: 44px; margin: -2px -12px -2px 0; border-radius: var(--rayon-bouton); color: var(--encre); }
+.suite:hover { background: var(--palette-panneau); }
+.vide { padding: 12px 0 2px; color: var(--texte-secondaire); font-size: var(--pas-corps); }
+
+/* Chiffres clés, posés sur la façade. */
+.chiffres { display: flex; flex-wrap: wrap; gap: 12px 0; width: 100%; padding: 12px 6px; border: 1px solid var(--carte); border-radius: var(--rayon-carte); background: color-mix(in srgb, var(--palette-selection) 93%, transparent); }
+.chiffre { display: flex; flex: 1 1 200px; align-items: center; gap: 12px; min-width: 0; padding: 0 14px; color: var(--encre); }
+.chiffre > svg { flex: none; width: 28px; height: 28px; color: var(--palette-or-texte); }
+.chiffre > span { display: grid; min-width: 0; }
+.chiffre b { color: var(--palette-bleu); font-size: var(--pas-chiffre); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.chiffre small { font-size: var(--pas-appui); line-height: 1.35; }
+a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+/* Deux colonnes : ce qui se lit à gauche, ce qui se règle à droite. */
+.duo { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.pile { display: grid; gap: 18px; align-content: start; }
+
+.liste { margin: 0; padding: 0; list-style: none; }
+.ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--filet); }
+.ligne > div:first-child { min-width: 0; }
+.ligne b { display: block; font-size: var(--pas-corps); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ligne small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.4; }
+.ligne .etat { font-weight: 600; }
+.etat[data-ton="urgent"] { color: var(--destructive-soft-foreground); }
+.etat[data-ton="attente"] { color: var(--warning-soft-foreground); }
+.etat[data-ton="bon"] { color: var(--success-soft-foreground); }
+.etat[data-ton="suite"] { color: var(--palette-bleu); }
+.gestes { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
+.bouton { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
+.bouton:hover { border-color: var(--marque); background: var(--survol); }
+.lien { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--palette-bleu); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
+.lien:hover { text-decoration: underline; text-underline-offset: 3px; }
+.message { display: block; width: 100%; padding: 4px 0; }
+.message:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.lienPied { display: inline-flex; align-items: center; min-height: 44px; color: var(--encre); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Loyers du mois : la part reçue. */
+.bilan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: var(--pas-corps); }
+.bilan > :last-child { color: var(--texte-secondaire); }
+.jauge { display: block; height: 10px; margin: 8px 0 12px; overflow: hidden; border-radius: 5px; background: color-mix(in srgb, var(--champagne-vif) 45%, var(--palette-blanc)); }
+.jauge > i { display: block; height: 100%; background: var(--palette-bleu-fort); }
+.note { padding-top: 10px; border-top: 1px solid var(--filet); color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.5; }
+
+/* Ce qu'il vous reste. */
+.bascule { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
+.bascule button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--encre); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
+.bascule button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
+.reste { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 28px; align-items: end; margin-top: 6px; }
+.grandChiffre { font-size: var(--pas-affiche); font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.sous { margin-top: 4px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
+.postes { margin: 14px 0 0; }
+.postes > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
+.postes dd { margin: 0; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.postes dd[data-ton="bon"] { color: var(--success-soft-foreground); }
+.graphe { margin: 0; min-width: 0; }
+.graphe ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.graphe li { display: grid; gap: 6px; justify-items: center; min-width: 0; }
+.graphe small { color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.barres { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; height: 190px; border-bottom: 1px solid var(--filet); }
+.barres > i { flex: 1; max-width: 12px; border-radius: 3px 3px 0 0; background: var(--palette-bleu-fort); }
+.barres > i + i { background: var(--champagne-vif); }
+.graphe figcaption { display: flex; gap: 20px; margin-top: 12px; font-size: var(--pas-appui); }
+.graphe figcaption span { display: inline-flex; align-items: center; gap: 8px; }
+.graphe figcaption i { width: 13px; height: 13px; border-radius: 4px; background: var(--palette-bleu-fort); }
+.graphe figcaption span + span i { background: var(--champagne-vif); }
+
+/* Mes biens. */
+.immeubles { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
+.immeubles thead th { padding: 6px; border-bottom: 1px solid var(--filet-champ); color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 500; text-align: left; }
+.immeubles tbody th, .immeubles tfoot th { padding: 9px 6px; font-weight: 600; text-align: left; }
+.immeubles tbody th small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 400; }
+.immeubles tbody th a { overflow-wrap: anywhere; }
+.immeubles tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.immeubles td { padding: 9px 6px; white-space: nowrap; }
+.immeubles :is(th, td):nth-child(n + 3) { text-align: right; }
+.immeubles tbody tr { border-bottom: 1px solid var(--filet); }
+.immeubles td[data-ton="attente"] { color: var(--warning-soft-foreground); font-weight: 600; }
+.immeubles tfoot { background: var(--palette-panneau); font-weight: 700; }
+.occupation { display: flex; align-items: center; gap: 14px; }
+.occupation > i { flex: 0 1 80px; height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--champagne-vif) 45%, var(--palette-blanc)); }
+.occupation > i > i { display: block; height: 100%; background: var(--palette-bleu-fort); }
+
+/* Prochaines échéances : une date par colonne, le trait en dit l'urgence. */
+.echeances { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; margin: 4px 0 0; padding: 0; list-style: none; }
+.echeances li { border-top: 3px solid var(--palette-bleu); }
+.echeances a { display: block; padding-top: 10px; min-height: 44px; }
+.echeances time { color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 700; }
+.echeances b { display: block; margin-top: 2px; font-size: var(--pas-corps); font-weight: 600; }
+.echeances small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); overflow-wrap: anywhere; }
+.echeances a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.echeances li[data-ton="urgent"] { border-color: var(--destructive); }
+.echeances li[data-ton="urgent"] time { color: var(--destructive-soft-foreground); }
+
+.liens { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.liens a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--pas-corps); text-decoration: underline; text-underline-offset: 4px; }
+.attente { min-height: 180px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
+
+@media (max-width: 1099px) { .duo { grid-template-columns: minmax(0, 1fr); } .echeances { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .carte { padding: 16px; }
+  .chiffre { flex: 1 1 44%; padding: 0 8px; gap: 9px; }
+  .chiffre > svg { width: 22px; height: 22px; }
+  .reste { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .barres { height: 130px; }
+  .occupation > i { display: none; }
+  .immeubles thead th:nth-child(2) { width: 60px; }
+  .immeubles :is(td, th) { padding-inline: 4px; }
+  .immeubles td { white-space: normal; }
+}
+@media (max-width: 240px) { .echeances { grid-template-columns: minmax(0, 1fr); } .ligne { flex-wrap: wrap; } }

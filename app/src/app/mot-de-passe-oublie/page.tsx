@@ -18,7 +18,6 @@ export default async function PageMotDePasseOublie({ searchParams }: { searchPar
       // « une heure » était une promesse que le réglage Auth ne tient pas
       // forcément — on dit « une durée limitée », comme l'e-mail.
       sousPromesse="Vous retrouvez vos baux, vos quittances et vos échéances là où vous les aviez laissés."
-      mention="Un seul compte, tous vos espaces"
       titre={apresConfirmation ? "Choisissez votre mot de passe" : "Mot de passe oublié"}
       chapo={
         apresConfirmation

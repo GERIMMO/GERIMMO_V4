@@ -36,7 +36,6 @@ export default async function PageInscription(props: PageProps<"/inscription">) 
     <CoquilleAuth
       promesse="Vos locations, simplement."
       sousPromesse="L’essentiel de votre gestion locative, au même endroit."
-      mention={MENTION_LANCEMENT}
       titre="Ouvrir mon espace propriétaire"
       largeur="420px"
     >

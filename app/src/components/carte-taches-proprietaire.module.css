@@ -35,9 +35,32 @@
   background-color: var(--destructive-soft);
   box-shadow: inset 3px 0 var(--destructive-soft-foreground);
 }
-.carteAccueil .liste > li + li { margin-top: 6px; border-top: 0; }
-.carteAccueil .groupe > summary { min-height: 48px; }
-.carteAccueil .groupe[open] > summary[data-signal-alerte="true"] { background-color: var(--carte); }
+/* Sur le tableau de bord (maquette du 30/12/2026) : une rangée encadrée par tâche, le bord gauche dit l'urgence, le geste
+   est un bouton. */
+.carteAccueil { padding: 20px 22px 22px; }
+.carteAccueil .liste { display: grid; gap: 10px; margin-top: 12px; }
+.carteAccueil .liste > li + li { margin-top: 0; border-top: 0; }
+.carteAccueil .liste > li > a.tache,
+.carteAccueil .groupe { border: 1px solid var(--filet); border-left: 4px solid var(--palette-barre-suite); border-radius: 14px; background: var(--carte); }
+.carteAccueil .liste > li > a.tache,
+.carteAccueil .groupe > summary { gap: 14px; min-height: 70px; padding: 10px 14px; border-radius: 14px; }
+.carteAccueil .icone { width: 56px; height: 46px; border-radius: 12px; background: var(--palette-bleu-fond); color: var(--palette-bleu); }
+.carteAccueil .icone svg { width: 22px; height: 22px; }
+/* Rouge : une priorité ou un retard. Ambre : une alerte ouverte. Bleu : le reste. */
+.carteAccueil :is(.liste > li > a.tache[data-signal-alerte="true"], .groupe:has(> summary[data-signal-alerte="true"])) { border-left-color: var(--palette-barre-attente); }
+.carteAccueil [data-signal-alerte="true"] > .icone { background: var(--warning-soft); color: var(--warning-soft-foreground); }
+.carteAccueil :is(.liste > li > a.tache, .groupe):has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) { border-left-color: var(--destructive); }
+.carteAccueil :is(.icone[data-type="prioritaire"], .icone[data-type="loyers"]),
+.carteAccueil .tache:has([data-en-retard="true"]) > .icone { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.carteAccueil .liste > li > a.tache .geste { justify-content: center; max-width: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 11px; }
+.carteAccueil .liste > li > a.tache:hover .geste { border-color: var(--marque); }
+.carteAccueil .liste > li > a.tache .geste svg { display: none; }
+.carteAccueil .liste > li > a.tache:has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) .geste { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
+.carteAccueil .contenu b { font-size: var(--pas-sous-titre); font-weight: 700; line-height: 1.35; }
+.carteAccueil .contenu small { margin-top: 1px; }
+.carteAccueil .lots, .carteAccueil .detailGroupe { margin-inline: 14px; }
+/* Le fond rosé et sa pulsation restent à la page « À faire » ; ici le bord et le bouton suffisent. */
+.carteAccueil [data-signal-alerte="true"] { padding-inline: 14px; background-color: var(--carte); box-shadow: none; animation: none; }
 .carteAccueil .lots { row-gap: 4px; margin-block-start: 6px; }
 .carteAccueil .lots a { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 8px; }
 .carteAccueil .lots a > span { min-width: 0; }
@@ -45,7 +68,7 @@
 .destinationLot svg { flex-shrink: 0; }
 .detailGroupe { margin: 4px 8px 8px 46px; color: var(--texte-secondaire); font-size: var(--pas-sous-titre); line-height: 1.45; }
 @media (prefers-reduced-motion: no-preference) {
-  .carte [data-signal-alerte="true"] { animation: pulsation-alerte 2.6s ease-in-out infinite; }
+  .carte:not(.carteAccueil) [data-signal-alerte="true"] { animation: pulsation-alerte 2.6s ease-in-out infinite; }
   .carte .groupe[open] > summary[data-signal-alerte="true"] { animation: none; }
 }
 @keyframes pulsation-alerte {
@@ -71,7 +94,11 @@
   .icone { width: 30px; height: 30px; }
   .contenu { flex-basis: calc(100% - 40px); }
   .geste { margin-left: 40px; max-width: 100%; text-align: left; }
-  .carteAccueil .groupe > summary { display: grid; grid-template-columns: 30px minmax(0, 1fr) 16px; align-items: center; column-gap: 8px; }
+  .carteAccueil { padding: 16px; }
+  .carteAccueil .icone { width: 44px; height: 42px; }
+  .carteAccueil .contenu { flex-basis: calc(100% - 60px); }
+  .carteAccueil .liste > li > a.tache .geste { margin-left: 54px; }
+  .carteAccueil .groupe > summary { display: grid; grid-template-columns: 44px minmax(0, 1fr) 16px; align-items: center; column-gap: 10px; }
   .carteAccueil .groupe > summary .geste { margin-left: 0; }
   .detailGroupe { margin-inline-start: 8px; }
 }

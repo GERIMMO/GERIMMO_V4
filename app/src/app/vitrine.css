@@ -287,7 +287,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-appel-bouton:hover { background: var(--or-clair); box-shadow: var(--ombre-2); }
 
 /* --- Portes d'entrée (connexion, inscription, mots de passe, liens reçus par e-mail) ----------------------------------- */
-.theme-thira .coquille-auth .panneau-marque .auth-promesse { max-width: 16ch; font-family: var(--font-display); font-weight: var(--graisse-titre); font-size: var(--titre-1); line-height: 1.12; letter-spacing: -.02em; color: var(--sur-marque); text-wrap: balance; }
+.theme-thira .coquille-auth .panneau-marque .auth-promesse { max-width: 22ch; font-family: var(--font-display); font-weight: var(--graisse-titre); font-size: clamp(var(--pas-titre), 3.1vw, var(--pas-promesse)); line-height: 1.12; letter-spacing: -.02em; color: var(--sur-marque); text-wrap: balance; }
 /* Sans chapo (lien reçu par e-mail incomplet), la carte ne colle pas au titre. */
 .coquille-auth h1 + [data-slot="card"] { margin-top: 20px; }
 /* Messages d'arrivée et de confirmation : un seul dessin, le ton vient de l'état. */

@@ -140,6 +140,9 @@
   --marge-page: clamp(16px, 2vw, 28px);
   --gouttiere: max(var(--marge-page), calc((100vw - var(--largeur-late) - var(--largeur-page)) / 2 + var(--marge-page)));
   --pas-compteur: 0.75rem;
+  --pas-promesse: 2.75rem;
+  --pas-chiffre: 1.375rem;
+  --pas-bienvenue: 2.375rem;
   --ambiance-accent: var(--champagne-vif);
   --ambiance-encre: color-mix(in srgb, var(--palette-ardoise) 15%, var(--palette-or-texte));
   --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
@@ -199,6 +202,8 @@
 @media (max-width: 640px) {
   :root {
     --pas-titre: 1.75rem;
+    --pas-chiffre: 1.125rem;
+    --pas-bienvenue: 1.875rem;
     --taille-photo-bandeau: 420px;
     --voile-bandeau: linear-gradient(90deg, var(--palette-bandeau) 45%, color-mix(in srgb, var(--palette-bandeau) 82%, transparent) 70%, color-mix(in srgb, var(--palette-bandeau) 35%, transparent) 100%);
   }

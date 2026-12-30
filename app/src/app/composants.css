@@ -166,7 +166,7 @@ body.theme-thira,
 .raccourci-haut:hover { background: var(--palette-panneau); }
 .raccourci-haut > svg { width: 22px; height: 22px; }
 .raccourci-haut-point { position: absolute; top: 9px; right: 9px; width: 11px; height: 11px; border: 2px solid var(--carte); border-radius: 50%; background: var(--destructive); box-sizing: content-box; }
-.raccourci-haut-compteur { position: absolute; top: 2px; right: 0; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border: 2px solid var(--carte); border-radius: 11px; background: var(--destructive); color: var(--sur-encre); font-size: var(--pas-compteur); font-weight: 700; line-height: 1; box-sizing: content-box; }
+.raccourci-haut-compteur { position: absolute; top: 2px; right: 0; display: grid; place-items: center; min-width: 9px; height: 19px; padding: 0 5px; border: 2px solid var(--carte); border-radius: 12px; background: var(--destructive); color: var(--sur-encre); font-size: var(--pas-compteur); font-weight: 700; line-height: 1; box-sizing: content-box; }
 
 /* Tablette : un rail de 104 px dans les espaces du propriétaire et du locataire, des libellés entiers sous les icônes. */
 @media (min-width: 641px) and (max-width: 1023px) { .theme-thira .coquille-late { --pas-mention: var(--pas-compteur); } }
@@ -416,9 +416,21 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
 .theme-thira :is(.coquille-marque > a, .loc-logo > a):has(.marque-gerimmo) { padding: 0; background: transparent; }
 .theme-thira .coquille-marque { justify-content: center; padding: 22px 20px 12px; }
 .theme-thira .loc-logo:has(.marque-gerimmo) { align-items: center; padding: 22px 20px 12px; }
-.theme-thira .coquille-auth .marque-gerimmo-sur-encre { width: 180px; }
-.theme-thira .coquille-auth .panneau-marque { background-color: var(--prestige-nuit); }
-.theme-thira .coquille-auth .panneau-marque > div > p:first-child { font-family: var(--font-display, Georgia, "Times New Roman", serif); font-weight: 400; }
+/* Portes d'entrée (maquette du 30/12/2026) : la promesse sous le logo, la façade au pied du panneau, le formulaire à nu sur
+   le blanc. */
+.theme-thira .coquille-auth { background: var(--carte); }
+.theme-thira .coquille-auth .marque-gerimmo-sur-encre { width: 148px; }
+.theme-thira .coquille-auth .panneau-marque {
+  gap: 48px;
+  padding: 56px;
+  background: linear-gradient(180deg, var(--nuit-menu) 0, transparent 55%) center bottom / 100% min(38%, 340px) no-repeat, var(--photo-bandeau) 78% bottom / auto min(38%, 340px) no-repeat, var(--nuit-menu);
+}
+.theme-thira .coquille-auth h1 + p { margin-bottom: 26px; font-size: var(--pas-corps); }
+.theme-thira .coquille-auth form input:not([type="checkbox"], [type="radio"], [type="hidden"]) { min-height: 54px; padding-inline: 16px; border-radius: 14px; }
+.theme-thira .coquille-auth form > [type="submit"] { min-height: 54px; font-size: var(--pas-sous-titre); }
+.auth-afficher { display: flex; margin: -2px 0 0 auto; min-height: 44px; align-items: center; background: none; border: 0; color: var(--palette-bleu-fort); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.auth-ouvrir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 8px; padding: 18px 16px; border-radius: var(--rayon-carte); background: var(--palette-panneau); color: var(--texte-secondaire); font-size: var(--pas-corps); line-height: 1.4; }
+.auth-ouvrir b { display: block; color: var(--encre); font-weight: 700; }
 .theme-thira :is(.bandeau-appli, .bandeau-public) { box-shadow: none; border-bottom: 1px solid var(--filet); }
 .theme-thira .bandeau-public .marque-gerimmo { width: 88px; }
 .theme-thira .vitrine-hero h1 { font-size: clamp(var(--pas-affiche), 4.5vw, var(--pas-affiche)); }
@@ -641,6 +653,11 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
 .titre-ecran { min-width: 0; }
 .titre-ecran h1 { margin: 0; overflow-wrap: anywhere; }
 .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) :is(p, .sous-titre) { max-width: 62ch; margin-top: 2px; font-size: var(--pas-sous-titre); line-height: 1.5; color: var(--encre); }
+/* Le haut des tableaux de bord : la date, « Bonjour », une phrase. */
+.theme-thira .bienvenue h1 { margin: 2px 0 0; font-size: var(--pas-bienvenue); line-height: 1.15; letter-spacing: -.01em; }
+.theme-thira .entete-page .bienvenue-date { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--pas-corps); font-weight: 500; }
+.bienvenue-date time::first-letter { text-transform: uppercase; }
+.bienvenue-date time { display: inline-block; }
 /* À droite du titre, la photo : une mention y prend un fond clair pour rester lisible. */
 .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > :is(:is(.mono-discret, .eyebrow, .puce, .badge-statut, p):not(:first-child), div:not(:first-child) > .mono-discret) { padding: 8px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--encre); }
 .theme-thira .barre-filtres { padding: 14px 16px; background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
@@ -894,11 +911,6 @@ body:has(.experience-unifiee) [data-ui="modale-corps"] { padding: 24px; }
   html[data-ambiance-site] .ambiance-repere { visibility: visible; }
   html[data-ambiance-site] .theme-thira .public-navigation {
     box-shadow: inset 0 -2px var(--ambiance-filet);
-  }
-  html[data-ambiance-site] .theme-thira .coquille-auth .panneau-marque {
-    background-image: linear-gradient(110deg, color-mix(in srgb, color-mix(in srgb, var(--palette-nuit) 15%, var(--palette-encre)) 96%, transparent) 0%, color-mix(in srgb, color-mix(in srgb, var(--palette-nuit) 15%, var(--palette-encre)) 90%, transparent) 48%, color-mix(in srgb, color-mix(in srgb, var(--palette-nuit) 15%, var(--palette-encre)) 84%, transparent) 100%), var(--ambiance-image);
-    background-position: center;
-    background-size: cover;
   }
   .ambiance-marque-auth { display: flex; align-items: center; gap: 24px; }
   .public-logo .ambiance-repere { margin-left: 16px; width: 24px; height: 24px; flex-basis: 24px; }

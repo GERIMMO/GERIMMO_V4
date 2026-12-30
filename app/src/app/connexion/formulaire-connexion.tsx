@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { Card, CardContent } from "@/components/ui/card";
 import { AlerteFormulaire } from "@/components/alerte-formulaire";
+import { LANCEMENT_GRATUIT, MENTION_LANCEMENT } from "@/lib/lancement";
 
 type Message = {
   texte: string;
@@ -85,6 +85,7 @@ export function FormulaireConnexion() {
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   // Atterrir sur la page de connexion = nouvelle session utilisateur : on oublie
   // la synthèse d'alertes déjà vue, sinon une reconnexion dans le même onglet
@@ -125,8 +126,7 @@ export function FormulaireConnexion() {
   }
 
   return (
-    <Card className="min-h-[29.5rem]">
-      <CardContent className="pt-6">
+    <div className="min-h-[29.5rem]">
         {message && (
           <p
             role={message.ton === "attention" ? "alert" : undefined}
@@ -161,13 +161,16 @@ export function FormulaireConnexion() {
             <Label htmlFor="mot-de-passe">Mot de passe</Label>
             <Input
               id="mot-de-passe"
-              type="password"
+              type={visible ? "text" : "password"}
               autoComplete="current-password"
               required
               disabled={!pret || enCours}
               value={motDePasse}
               onChange={(e) => setMotDePasse(e.target.value)}
             />
+            <button type="button" className="auth-afficher" aria-controls="mot-de-passe" aria-pressed={visible} onClick={() => setVisible(v => !v)}>
+              {visible ? "Masquer" : "Afficher"}<span className="sr-only"> le mot de passe</span>
+            </button>
           </div>
           {erreur && <AlerteFormulaire>{erreur}</AlerteFormulaire>}
           <Button type="submit" className="w-full" disabled={enCours || !pret} title={!pret ? AIDE_BOUTON_EN_ATTENTE : undefined}>
@@ -176,38 +179,27 @@ export function FormulaireConnexion() {
           {/* Cibles de 44 px au doigt (24/09) : ces liens texte n'en
               faisaient que 20, sous un bouton qui en fait 44. Le style du
               texte ne change pas ; l'espacement se resserre d'autant. */}
-          <p className="-mt-2 text-center text-sm">
+          <p className="text-center">
             <Link
               href="/mot-de-passe-oublie"
-              className="inline-flex min-h-11 items-center text-muted-foreground underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             >
               Mot de passe oublié ?
             </Link>
           </p>
-          {/* 25/09 (P6) : une porte par persona sans compte. V1 (13/10) : propriétaire
-              et artisan ; l'agence n'est plus proposée au public. */}
-          <div className="space-y-1 border-t border-border pt-2 text-center text-sm text-muted-foreground">
-            <p>
-              Propriétaire bailleur ?{" "}
-              <Link
-                href="/inscription"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4"
-              >
-                Ouvrir mon espace
-              </Link>
-            </p>
-            <p>
-              Artisan ?{" "}
-              <Link
-                href="/artisan/inscription"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4"
-              >
-                Inscrire mon entreprise
-              </Link>
-            </p>
+          {/* 25/09 (P6) : une porte par persona sans compte. V1 (13/10) : propriétaire et artisan ; l'agence n'est plus
+              proposée au public. Le locataire arrive par l'invitation de son bailleur. */}
+          <div className="auth-ouvrir">
+            <p><b>Vous êtes propriétaire</b>{LANCEMENT_GRATUIT ? MENTION_LANCEMENT : "Ouvrez votre espace en quelques minutes"}</p>
+            <Link href="/inscription" className="btn-secondaire">Créer mon compte</Link>
           </div>
+          <p className="text-sm text-muted-foreground">
+            Locataire : votre invitation arrive par e-mail. Artisan ?{" "}
+            <Link href="/artisan/inscription" className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4">
+              Inscrire mon entreprise
+            </Link>
+          </p>
         </form>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

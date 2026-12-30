@@ -25,7 +25,7 @@ export function resumerPilotage(biens: { id: string; nom?: string }[], lots: Lot
   const engages = new Set(baux.filter(b => ["brouillon", "actif", "preavis"].includes(b.etat)).map(b => b.lot_id));
   const occupations = visibles.map(l => occupationLot(chambres.filter(c => c.lot_id === l.id), contrats.filter(b => b.lot_id === l.id)));
   return {
-    biens: biens.length, lots: visibles, contrats: contrats.length, lotsOccupes: occupes.size,
+    biens: biens.length, lots: visibles, contrats: contrats.length, lotsOccupes: occupes.size, idsLotsOccupes: [...occupes],
     chambresSansBail: occupations.reduce((n, o) => n + o.chambresSansBail, 0),
     lotsSansBail: visibles.filter(l => l.etat === "disponible" && !engages.has(l.id)),
     // Un bail commencé reste une tâche jusqu'à son activation (audit #264, CB-03).

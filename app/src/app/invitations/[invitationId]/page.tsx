@@ -15,11 +15,11 @@ const PASTILLE_INVITATION: Record<string, string> = { en_attente: "puce puce-pre
 export default async function PageInvitation({ params }: { params: Promise<{ invitationId: string }> }) {
   const { invitationId } = await params;
   const db = await createClient(); const { data: { user } } = await db.auth.getUser();
-  if (!estUuid(invitationId)) return <CoquilleAuth promesse="Votre location, dans un espace à vous." sousPromesse="Vos documents et vos échanges avec le bailleur." mention="Invitation personnelle" titre="Ce lien n’est pas valable"><Card><CardContent className="space-y-4 pt-6"><p>Ouvrez le lien complet reçu par e-mail.</p><AideInvitation connecte={!!user} marque={null}/></CardContent></Card></CoquilleAuth>;
+  if (!estUuid(invitationId)) return <CoquilleAuth promesse="Votre location, dans un espace à vous." sousPromesse="Vos documents et vos échanges avec le bailleur." titre="Ce lien n’est pas valable"><Card><CardContent className="space-y-4 pt-6"><p>Ouvrez le lien complet reçu par e-mail.</p><AideInvitation connecte={!!user} marque={null}/></CardContent></Card></CoquilleAuth>;
   if (!user) redirect(`/connexion?suite=${encodeURIComponent(`/invitations/${invitationId}`)}`);
   const { data, error } = await db.rpc("mes_invitations_locataire", { p_id: invitationId });
   const invitation = data?.[0];
-  return <CoquilleAuth promesse="Votre location, dans un espace à vous." sousPromesse="Retrouvez vos documents, vos loyers et le suivi de vos demandes." mention="Invitation personnelle" titre="Votre invitation locataire" chapo={invitation ? `Proposée par ${invitation.organisation}` : "Connectez-vous avec l’adresse qui a reçu cette invitation."}>
+  return <CoquilleAuth promesse="Votre location, dans un espace à vous." sousPromesse="Retrouvez vos documents, vos loyers et le suivi de vos demandes." titre="Votre invitation locataire" chapo={invitation ? `Proposée par ${invitation.organisation}` : "Connectez-vous avec l’adresse qui a reçu cette invitation."}>
     <Card><CardContent className="space-y-4 pt-6">
       <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">Connecté avec {user.email ? <AdresseEmail adresse={user.email} /> : null}</p>
       {error ? <p role="alert" className="err !mb-0">L’invitation n’a pas pu être chargée. Réessayez dans un instant.</p> : !invitation ? <><p>Cette invitation n’est pas accessible avec ce compte. Utilisez l’adresse qui l’a reçue.</p><AideInvitation connecte={!!user} marque={null}/></> : <>

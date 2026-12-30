@@ -1,71 +1,21 @@
 /* Accueil du propriétaire — Design System « Maison » (20/11/2026).
    Jetons uniquement : cartes blanches, filet, rayon et ombre communs ; aucun dégradé, aucun bord coloré décoratif.
    L'anneau de focus et le fond de page viennent de systeme.css : ils ne sont pas redéfinis ici. */
-.page { display:flex; flex-direction:column; gap:14px; width:100%; color:var(--encre); }
-:global(.espace-proprietaire) :global(.coquille-corps) > .page { padding:16px 18px 40px; }
+.page { display:flex; flex-direction:column; gap:18px; width:100%; color:var(--encre); }
 
-/* --- Chiffres clés : loyers et aperçu du parc ---------------------------------------------------------------------- */
-.indicateurs { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); align-items:start; gap:12px; }
-.indicateur,.apercuPatrimoine { position:relative; min-width:0; border:1px solid var(--filet); border-radius:var(--rayon-carte); background:var(--carte); box-shadow:var(--ombre-1); }
-.indicateur { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:16px 24px 14px 62px; background:var(--sauge-fond); }
-.indicateur > span { color:var(--texte-secondaire); font-size:var(--pas-sous-titre); line-height:1.4; }
-.indicateur small { color:var(--texte-secondaire); font-size:var(--pas-sous-titre); line-height:1.45; }
-.indicateur > span > svg,.lignePatrimoine dt > svg { width:34px; height:34px; padding:8px; border-radius:50%; background:var(--or-clair); color:var(--prestige-champagne-texte); }
-.indicateur > span > svg { position:absolute; top:13px; left:14px; }
-.apercuPatrimoine { display:block; padding:7px 38px 7px 14px; background:var(--or-fond); transition:box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
-.indicateur > span > svg { background:var(--sauge-fond); color:var(--sauge); }
-.lignePatrimoine dt > svg { background:var(--or-fond); color:var(--or-texte); }
-.apercuPatrimoine:hover { border-color:color-mix(in srgb, var(--marque) 28%, var(--filet)); box-shadow:var(--ombre-2); }
-.lignePatrimoine { position:relative; padding:8px 0 8px 46px; }
-.lignePatrimoine + .lignePatrimoine { border-top:1px solid var(--filet); }
-.lignePatrimoine dt { color:var(--encre); font-weight:600; }
-.lignePatrimoine dt > svg { position:absolute; top:10px; left:0; }
-.lignePatrimoine dd { display:flex; flex-wrap:wrap; gap:0 6px; color:var(--texte-secondaire); font-size:var(--pas-sous-titre); font-variant-numeric:tabular-nums; line-height:1.45; overflow-wrap:anywhere; }
-.lignePatrimoine strong { color:var(--encre); }
-.flecheIndicateur { position:absolute; top:14px; right:14px; width:16px; height:16px; color:var(--texte-secondaire); }
-.progressionLoyer { display:flex; align-items:center; gap:10px; width:100%; }
-.progressionLoyer > span { display:block; flex:1; height:4px; overflow:hidden; border-radius:999px; background:var(--filet-leger); }
-.progressionLoyer i { display:block; height:100%; background:var(--sauge); border-radius:inherit; }
-.progressionLoyer small { white-space:nowrap; }
-
-/* --- Titres de section ---------------------------------------------------------------------------------------------- */
-.titreLigne { display:flex; align-items:center; gap:12px; margin:0; color:var(--encre); font:var(--graisse-titre) var(--titre-2)/1.2 var(--font-display); }
-.titreLigne::after { content:""; flex:1; min-width:22px; height:1px; background:var(--filet); }
-.titreLigne svg { flex-shrink:0; }
+/* --- Bandeau : la date, « Bonjour » et les chiffres clés sur la façade ------------------------------------------------ */
+:global(.theme-thira) .page:global(.texte-lisible) > .bandeau { --taille-photo-bandeau:360px; flex-direction:column; align-items:stretch; gap:16px; margin-bottom:0; padding-bottom:18px; }
 
 /* --- Actions rapides ------------------------------------------------------------------------------------------------ */
-.actionsSection { display:grid; gap:10px; }
-.actionsRapides { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
-.actionsRapides > :is(a,button) { display:flex; align-items:center; gap:10px; width:100%; min-width:0; min-height:56px; padding:9px 12px; border:1px solid var(--filet); border-radius:var(--rayon-bouton); background:var(--carte); color:var(--encre); text-align:left; transition:background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
-.actionsRapides > :is(a,button):hover { border-color:var(--marque); background:var(--survol); }
-.actionsRapides > :is(a,button) > span { display:grid; place-items:center; flex-shrink:0; width:30px; height:30px; border-radius:50%; background:var(--filet-leger); color:var(--marque); }
-.actionsRapides > :is(a,button):nth-child(1) > span { background:var(--or-fond); color:var(--or-texte); }
-.actionsRapides > :is(a,button):nth-child(2) > span { background:var(--sauge-fond); color:var(--sauge); }
-.actionsRapides > :is(a,button):nth-child(4) > span { background:var(--terre-fond); color:var(--terre); }
-.actionsRapides > :is(a,button) > span > svg { width:19px; height:19px; }
-.actionsRapides > :is(a,button) > svg { flex-shrink:0; width:14px; height:14px; color:var(--texte-secondaire); }
-.actionsRapides b { flex:1; min-width:0; font-size:var(--pas-sous-titre); font-weight:600; line-height:1.3; }
+.actionsRapides { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+.actionsRapides > :is(a,button) { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-width:0; min-height:52px; padding:8px 12px; border:1px solid var(--filet); border-radius:16px; background:var(--carte); box-shadow:var(--ombre-1); color:var(--encre); cursor:pointer; }
+.actionsRapides > :is(a,button):hover { border-color:var(--marque); }
+.actionsRapides > :is(a,button) > svg { flex-shrink:0; width:21px; height:21px; color:var(--palette-or-texte); }
+.actionsRapides b { min-width:0; font-size:var(--pas-appui); font-weight:600; line-height:1.3; }
+@media (max-width:1099px) { .actionsRapides { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); } }
+@media (max-width:640px) { .actionsRapides { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .actionsRapides > :is(a,button) { justify-content:flex-start; } .actionsRapides > :is(a,button):last-child { grid-column:1/-1; } }
 
-/* --- Deux colonnes : informations et conseils ----------------------------------------------------------------------- */
-.grille { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr); align-items:start; gap:14px; }
-.principal,.secondaire { min-width:0; }
-.carte { min-width:0; padding:16px 18px; border:1px solid var(--filet); border-radius:var(--rayon-carte); background:var(--carte); box-shadow:var(--ombre-1); }
-.conseils .titreLigne { gap:9px; margin-bottom:12px; }
-.conseils .titreLigne > svg { width:20px; height:20px; color:var(--prestige-champagne-texte); }
-.articleVedette { display:flex; align-items:center; gap:12px; min-width:0; padding:0 0 10px; border-bottom:1px solid var(--filet); }
-.vignetteConseil { display:block; flex-shrink:0; width:88px; height:66px; overflow:hidden; border:0; border-radius:6px; background:var(--or-clair); }
-.vignetteConseil img { width:100%; height:100%; object-fit:cover; }
-.articleVedette > div { flex:1; min-width:0; }
-.articleVedette small { display:inline-block; margin-bottom:5px; padding:2px 7px; background:var(--or-clair); color:var(--prestige-champagne-texte); border-radius:4px; font-size:var(--pas-mention); font-weight:600; }
-.articleVedette h3 { font-size:var(--pas-sous-titre); font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
-.articleVedette > svg { flex-shrink:0; }
-.articleVedette:hover h3 { text-decoration:underline; text-underline-offset:3px; }
-.conseilsListe { list-style:none; padding:0; margin:0; }
-.conseilsListe li { border-bottom:1px solid var(--filet); }
-.conseilsListe a { display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 0; }
-.conseilsListe a > span { display:grid; place-items:center; flex-shrink:0; width:30px; height:30px; border-radius:50%; background:var(--filet-leger); color:var(--marque); }
-.conseilsListe b { flex:1; min-width:0; font-size:var(--pas-sous-titre); line-height:1.35; font-weight:500; overflow-wrap:anywhere; }
-.conseilsListe a:hover b { text-decoration:underline; text-underline-offset:3px; }
+/* --- Liens et réglages ----------------------------------------------------------------------------------------------- */
 .lienPied { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--marque); font-size:var(--pas-sous-titre); font-weight:600; }
 .lienPied:hover { text-decoration:underline; text-underline-offset:3px; }
 
@@ -115,29 +65,12 @@
 .suiviPrioritaire > summary { padding:12px 0; min-height:48px; cursor:pointer; color:var(--encre); font-size:var(--pas-sous-titre); font-weight:600; }
 .suiviPrioritaire > div { padding-bottom:16px; scroll-margin-top:90px; }
 
-@media(max-width:1200px) { .grille { grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr); } }
-@media(max-width:1000px) { .actionsRapides { grid-template-columns:repeat(3,minmax(0,1fr)); } .grille { grid-template-columns:minmax(0,1fr); } }
-@media(max-width:900px) { .indicateurs { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:600px) {
-  .page { gap:12px; }
-  :global(.espace-proprietaire) :global(.coquille-corps) > .page { padding:14px 12px 32px; }
-  .indicateurs { gap:8px; }
-  .indicateur { padding:10px 14px 10px 58px; }
-  .actionsRapides { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .actionsRapides > :is(a,button) { gap:8px; min-height:48px; padding:4px 10px; }
-  .actionsRapides > :is(a,button) > svg { display:none; }
-  .actionsRapides > :is(a,button):last-child { grid-column:1/-1; }
-  .actionsRapides > :is(a,button):last-child br { display:none; }
-  .carte { padding:14px; }
+  .page { gap:14px; }
+  :global(.theme-thira) .page:global(.texte-lisible) > .bandeau { --taille-photo-bandeau:520px; }
   .outilsSecondaires { grid-template-columns:minmax(0,1fr); gap:8px; }
   .geste { flex-wrap:wrap; justify-content:flex-end; max-width:35%; }
   .rang { gap:10px; }
   .demarrage :global(.loc-carte) { padding:16px; }
 }
-@media (max-width:330px) {
-  .indicateur > dl { grid-template-columns:minmax(0,1fr); }
-  .actionsRapides { grid-template-columns:minmax(0,1fr); }
-}
-@media (prefers-reduced-motion:reduce) {
-  .apercuPatrimoine,.actionsRapides > :is(a,button) { transition:none; }
-}
+@media (max-width:330px) { .actionsRapides { grid-template-columns:minmax(0,1fr); } }

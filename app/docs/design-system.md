@@ -129,8 +129,8 @@ Dans un module CSS, utiliser `font: var(--graisse-titre) var(--titre-2)/1.25 var
 - Au pied du menu, la pastille « Mon compte » (`PastilleCompte`) mène aux réglages du compte ou de l’entreprise. Dans
   l’en-tête du propriétaire et de l’agence, un raccourci mène aux messages ; chez le propriétaire, la cloche mène à
   « À faire ». Leurs compteurs sont ceux du menu.
-- Les photos de saison restent aux pages publiques, à la connexion et à l’accueil ; les menus et les bandeaux des espaces
-  gardent la même image toute l’année.
+- Les photos de saison restent aux pages publiques et à l’accueil de l’agence ; les menus, les bandeaux des espaces et les
+  portes d’entrée (connexion, inscription) gardent la même image toute l’année.
 - L'entrée active porte un **liseré champagne**.
 - Une page servie hors d'un espace (conditions, confidentialité, aide, compte, quittance, outils, journal) affiche
   le bandeau **« Revenir à mon espace… »** dès que l'on vient d'un espace (`ContinuiteEspace`, layout racine). Les

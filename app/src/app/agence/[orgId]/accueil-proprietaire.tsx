@@ -2,8 +2,9 @@ import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import { deElide } from "@/lib/elision";
 import { chargerTachesConsommations } from "@/lib/taches-consommations";
 import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges";
+import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Banknote, Building2, FileText, Settings2 } from "lucide-react";
+import { ArrowRight, Coins, KeyRound, Settings2, TrendingUp, TriangleAlert } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { eur, aujourdhuiParis, moisEnFrancais } from "@/lib/ged";
 import { dateDeReference, echeanceDeTache } from "@/lib/echeances";
@@ -14,7 +15,6 @@ import { chargerPilotageProprietaire } from "@/lib/pilotage-proprietaire";
 import { ParcoursDemarrage } from "@/components/parcours-demarrage";
 import { RappelsLoyers } from "@/components/rappels-loyers";
 import { ActionsAccueilProprietaire } from "@/components/actions-accueil-proprietaire";
-import { ConseilsAccueilProprietaire } from "@/components/conseils-accueil-proprietaire";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { lireEcheancesMensuelles } from "@/lib/suivi-mensuel-loyers";
@@ -28,9 +28,13 @@ import { poidsDesActions, type TacheAccueil } from "@/lib/taches-accueil-proprie
 import { autresTaches, compterTachesProprietaire, lirePreparationLocations, listerTachesAccueil } from "@/lib/compte-taches-proprietaire";
 import { ActionsRapidesIncident } from "@/components/actions-rapides-incident";
 import { chargerIncidentsVerifications } from "@/lib/incidents-verifications";
-import { ValeurVivante } from "@/components/valeur-vivante";
 import { LiensTableauDeBord } from "@/components/liens-tableau-de-bord";
 import { InfoContextuelle } from "@/components/info-contextuelle";
+import { CarteEcheances, CarteImmeubles, CarteIncidents, CarteLotsLibres, CarteMessages, CarteReste, NetDuMois } from "@/components/tableau-bord/cartes";
+import { LoyersARecevoir } from "@/components/tableau-bord/loyers-du-mois";
+import { eurCourt } from "@/lib/montant-court";
+import { lireBiensAccueil } from "@/lib/tableau-bord-proprietaire";
+import tableau from "@/components/tableau-bord/tableau-bord.module.css";
 import styles from "./accueil-proprietaire.module.css";
 
 export async function AccueilProprietaire({ supabase, orgId, prenom = null, userId, lectureSeule = false }: {
@@ -124,6 +128,10 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     ...tachesPrioritaires.map(tache => tache.cle),
     ...taches.filter(tache => tache.echeance && tache.echeance.slice(0, 10) < aujourdHui).map(tache => tache.cle),
   ]);
+  // Le bien de chaque bail, pour situer un loyer : « Appartement 2 » existe dans plusieurs immeubles.
+  const nomsBiens = !compteNeuf && rappels.dus.length > 0 ? new Map((await lireBiensAccueil(supabase, orgId) ?? []).map(b => [b.id, b.nom])) : new Map<string, string>();
+  const bienDuLot = new Map(patrimoine?.lots.map(l => [l.id, nomsBiens.get(l.bien_id)]) ?? []);
+  const biensDesBaux = Object.fromEntries((echeances ?? []).flatMap(l => { const bien = bienDuLot.get(l.lot_id); return bien ? [[l.bail_id, bien] as const] : []; }));
   const automatisations = [
     // Audit palier 1 (P1-08) : « suspendu » tant que le superviseur n'a pas ouvert l'envoi ; ensuite, l'accord de l'espace.
     { nom: "Avis d’échéance", suspendu: !envoisOuverts.avis_echeance, active: reglages?.appels_envoi_auto },
@@ -131,8 +139,38 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     { nom: "Relances d’impayés", suspendu: !envoisOuverts.relance_loyer, active: reglages?.relances_envoi_auto },
   ];
 
+  // Les cartes du tableau de bord (maquette validée le 30/12/2026). Chaque lecture lente attend dans son propre cadre : le
+  // titre, les chiffres et les tâches s'affichent sans elle.
+  const contexte = { supabase, orgId, base, aujourdHui };
+  const attente = <div className={tableau.attente} aria-hidden="true" />;
+  const occupation = patrimoine && patrimoine.lots.length > 0 ? Math.round((patrimoine.lotsOccupes / patrimoine.lots.length) * 100) : null;
+  const phrase = patrimoine === null ? null : `${patrimoine.biens} bien${patrimoine.biens > 1 ? "s" : ""}, ${patrimoine.lots.length} lot${patrimoine.lots.length > 1 ? "s" : ""}.`;
+  const termesDuMois = (echeances ?? []).filter(l => l.statut !== "non_du" && l.statut !== "au_decompte" && Number(l.montant_du) > 0);
+  const termesRecus = termesDuMois.filter(l => Number(l.montant_couvert) >= Number(l.montant_du)).length;
+  const LIMITE_LOYERS = 5;
+
   return <main className={`${styles.page} texte-lisible`}>
-    <AccueilBienvenue jourParis={aujourdHui} prenom={prenom} base={base} lectureSeule={lectureSeule} />
+    <div className={`entete-page ${styles.bandeau}`}>
+      <AccueilBienvenue jourParis={aujourdHui} prenom={prenom} phrase={phrase} />
+      {!compteNeuf && <section className={tableau.chiffres} aria-label="Votre patrimoine en bref">
+        <Link className={tableau.chiffre} href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`}><Coins aria-hidden="true" /><span>
+          {loyersMois === null ? <><b>Indisponible</b><small>Montants indisponibles</small></>
+            : moisSansLoyer ? <><b>Aucun loyer</b><small>Aucun loyer attendu en {nomMois}.</small></>
+            : <><b>{eurCourt(loyersMois.recu)}</b><small>encaissés sur {eurCourt(loyersMois.attendu)}</small></>}
+        </span></Link>
+        {loyersMois !== null && !moisSansLoyer && <Link className={tableau.chiffre} href={hrefDetailLoyers}><TriangleAlert aria-hidden="true" /><span>
+          <b>{eurCourt(loyersMois.aEncaisser)}</b><small>à encaisser{termesDuMois.length > termesRecus && `, ${termesDuMois.length - termesRecus} loyer${termesDuMois.length - termesRecus > 1 ? "s" : ""}`}</small>
+        </span></Link>}
+        <Link className={tableau.chiffre} href={`${base}/comptabilite`}><TrendingUp aria-hidden="true" /><span>
+          <Suspense fallback={<><b>…</b><small>en poche ce mois</small></>}><NetDuMois supabase={supabase} orgId={orgId} aujourdHui={aujourdHui} /></Suspense>
+        </span></Link>
+        <Link className={tableau.chiffre} href={`${base}/parc`}><KeyRound aria-hidden="true" /><span>
+          {patrimoine === null ? <><b>Indisponible</b><small>Patrimoine indisponible, locations indisponibles</small></>
+            : occupation === null ? <><b>0 lot</b><small>Aucun lot enregistré</small></>
+            : <><b>{occupation} %</b><small>d’occupation, {patrimoine.lotsOccupes} lot{patrimoine.lotsOccupes > 1 ? "s" : ""} sur {patrimoine.lots.length}</small></>}
+        </span></Link>
+      </section>}
+    </div>
 
     {compteNeuf && <div className={styles.demarrage}>
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire premierBien={compteNeuf} automatiqueProposeAilleurs />
@@ -140,52 +178,32 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
 
     {!compteNeuf && <ActionsAccueilProprietaire base={base} lots={patrimoine?.lots ?? null} lectureSeule={lectureSeule}/>}
 
-    {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} compteur={false} surAccueil
-      taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null} clesAlertes={clesAlertes}
-      prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
-
-    {!compteNeuf && <section className={styles.indicateurs} aria-label="Votre patrimoine en bref">
-      <div className={styles.indicateur}>
-        <span><Banknote size={22} aria-hidden="true"/>Loyers du mois</span>
-        {loyersMois === null ? <small>Montants indisponibles</small> : moisSansLoyer ? <>
-          <small>Aucun loyer attendu en {nomMois}.</small>
-          {arrieresConnus && <small>Des loyers de mois précédents restent à traiter.</small>}
+    <div className={compteNeuf ? undefined : tableau.duo}>
+      {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" introduction={<p className={tableau.sous}>La plus urgente en premier, tous logements réunis</p>} limite={5} compteur={false} surAccueil
+        taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null} clesAlertes={clesAlertes}
+        prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
+      {!compteNeuf && <section className={tableau.carte} aria-labelledby="loyers-mois-titre">
+        <header className={tableau.entete}><h2 id="loyers-mois-titre"><Coins size={24} aria-hidden="true" />Loyers du mois</h2></header>
+        {loyersMois === null ? <p className={tableau.vide}>Montants indisponibles</p> : moisSansLoyer ? <>
+          <p className={tableau.vide}>Aucun loyer attendu en {nomMois}.</p>
+          {arrieresConnus && <p className={tableau.sous}>Des loyers de mois précédents restent à traiter.</p>}
         </> : <>
-          <small>Échéances {deElide(nomMois)}</small>
-          <MontantsDuLoyer montants={loyersMois} hrefDecompte={hrefDetailLoyers} compact />
-          {pourcentage !== null && <div className={styles.progressionLoyer}><span role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{width:`${pourcentage}%`}}/></span><small>{pourcentage} %</small></div>}
+          <p className={tableau.bilan}><span><b>{termesRecus}</b> reçu{termesRecus > 1 ? "s" : ""} sur {termesDuMois.length}</span><span>reste {eurCourt(loyersMois.aEncaisser)}</span></p>
+          {pourcentage !== null && <span className={tableau.jauge} role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{ width: `${pourcentage}%` }} /></span>}
+          {loyersMois.reprisAuDecompte > 0 && <p className={tableau.sous}>{eurCourt(loyersMois.reprisAuDecompte)} repris au décompte de départ</p>}
         </>}
-        {encaissementsDuMois === null ? <small>Encaissements du mois indisponibles</small>
-          : afficherEncaissements && <div className="flex flex-wrap items-center gap-x-1">
-            <small>{eur(encaissementsDuMois)} reçus en {nomMois}, toutes échéances confondues.</small>
+        {rappels.dus.length > 0 && <LoyersARecevoir lignes={rappels.dus.slice(0, LIMITE_LOYERS)} biens={biensDesBaux} lectureSeule={lectureSeule}
+          suite={rappels.dus.length > LIMITE_LOYERS && <Link href={`${base}/loyers`} className={tableau.lienPied}>Voir les {rappels.dus.length - LIMITE_LOYERS} autres</Link>} />}
+        {encaissementsDuMois === null ? <p className={tableau.note}>Encaissements du mois indisponibles</p>
+          : afficherEncaissements && <div className={`${tableau.note} flex items-center gap-x-1`}>
+            <span className="min-w-0 flex-1">{eur(encaissementsDuMois)} reçus en {nomMois}, toutes échéances confondues.</span>
             <InfoContextuelle libelle="Comprendre les encaissements du mois">
               Ce total comprend les règlements dont la date de paiement est dans le mois, même s’ils concernent une autre échéance.
             </InfoContextuelle>
           </div>}
-        <Link href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`} className="inline-flex min-h-11 items-center gap-2 text-sm underline">{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}<ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-      <Link href={`${base}/parc`} className={styles.apercuPatrimoine}>
-        <dl>
-          <div className={styles.lignePatrimoine}>
-            <dt><Building2 size={18} aria-hidden="true" />Patrimoine</dt>
-            <dd>{patrimoine ? <>
-              <strong><ValeurVivante valeur={patrimoine.biens}>{`${patrimoine.biens} bien${patrimoine.biens > 1 ? "s" : ""}`}</ValeurVivante></strong>
-              <span aria-hidden="true">·</span>
-              <span>{patrimoine.lots.length} lot{patrimoine.lots.length > 1 ? "s" : ""}</span>
-            </> : "Patrimoine indisponible"}</dd>
-          </div>
-          <div className={styles.lignePatrimoine}>
-            <dt><FileText size={18} aria-hidden="true" />Locations en cours</dt>
-            <dd>{patrimoine ? <>
-              <strong><ValeurVivante valeur={patrimoine.contrats}>{`${patrimoine.contrats} contrat${patrimoine.contrats > 1 ? "s" : ""}`}</ValeurVivante></strong>
-              <span aria-hidden="true">·</span>
-              <span>{patrimoine.lotsOccupes} lot{patrimoine.lotsOccupes > 1 ? "s occupés" : " occupé"}</span>
-            </> : "Locations indisponibles"}</dd>
-          </div>
-        </dl>
-        <ArrowRight size={18} className={styles.flecheIndicateur} aria-hidden="true" />
-      </Link>
-    </section>}
+        <Link href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`} className={tableau.lienPied}>{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}</Link>
+      </section>}
+    </div>
     {(loyersMois === null || patrimoine === null) && <p className="err" role="alert">Certains chiffres n’ont pas pu être vérifiés. Rechargez la page.</p>}
 
     {/* Audit du 10/12 (ESP-04, P-34) : ouvert d'office. Entre le premier bien et le premier bail, c'est le moment où
@@ -194,6 +212,23 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       <summary>Les étapes de ma première location</summary>
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire automatiqueProposeAilleurs />
     </details>}
+
+    <SuiviEcheanciersCharges org={orgId} proprietaire base={base} rappelsSeulement niveauTitre={2} />
+
+    {!compteNeuf && patrimoine && <>
+      <div className={tableau.duo}>
+        <Suspense fallback={attente}><CarteReste {...{ supabase, orgId, aujourdHui }} aEncaisser={loyersMois?.aEncaisser ?? 0} /></Suspense>
+        <Suspense fallback={attente}><CarteIncidents {...{ supabase, orgId, base }} lots={patrimoine.lots} /></Suspense>
+      </div>
+      <div className={tableau.duo}>
+        <Suspense fallback={attente}><CarteImmeubles {...{ supabase, orgId, base }} lots={patrimoine.lots} occupes={patrimoine.idsLotsOccupes ?? []} echeances={echeances} mois={nomMois.split(" ")[0]} /></Suspense>
+        <div className={tableau.pile}>
+          <Suspense fallback={attente}><CarteLotsLibres {...{ supabase, orgId, base }} libres={patrimoine.lotsSansBail} /></Suspense>
+          <Suspense fallback={attente}><CarteMessages {...{ supabase, orgId, base }} /></Suspense>
+        </div>
+      </div>
+      <Suspense fallback={attente}><CarteEcheances {...contexte} /></Suspense>
+    </>}
 
     {(!compteNeuf || totalPrioritaire > 0 || incertain || lectureIncidents.indisponible) && <details className={styles.suiviPrioritaire}>
       <summary>Réception des loyers et demandes prioritaires</summary>
@@ -210,16 +245,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       </div>
     </details>}
 
-    <SuiviEcheanciersCharges org={orgId} proprietaire base={base} rappelsSeulement niveauTitre={2} />
-
-    <div className={styles.grille}>
-      <div className={styles.principal}>
-        {piloteLimite() && <InformationEnvoisProprietaire base={base} compte={userId} avisProposes={envoisOuverts.avis_echeance} relancesProposees={envoisOuverts.relance_loyer} />}
-      </div>
-      <aside className={styles.secondaire} aria-label="Articles et outils du propriétaire">
-        <ConseilsAccueilProprietaire db={supabase} base={base}/>
-      </aside>
-    </div>
+    {piloteLimite() && <InformationEnvoisProprietaire base={base} compte={userId} avisProposes={envoisOuverts.avis_echeance} relancesProposees={envoisOuverts.relance_loyer} />}
     {/* Décision du 24/11/2026 (Q18) : Statistiques et Journal s'ouvrent d'ici, le menu reste court. */}
     <LiensTableauDeBord base={base} />
     <details className={styles.reglagesDiscrets}>

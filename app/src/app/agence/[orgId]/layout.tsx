@@ -292,7 +292,7 @@ export default async function LayoutAgence({
           </Link>
           {estProprietaire && <Link href={`${base}/alertes`} className="raccourci-haut max-[640px]:hidden!">
             <Bell aria-hidden="true" />
-            <span className="sr-only">À faire{aFaire > 0 ? ` : ${aFaire} action${aFaire > 1 ? "s" : ""}` : ""}</span>
+            <span className="sr-only">À faire{aFaire > 0 ? " : des actions vous attendent" : ""}</span>
             {aFaire > 0 && <span className="raccourci-haut-point" aria-hidden="true" />}
           </Link>}
           <MenuCompte

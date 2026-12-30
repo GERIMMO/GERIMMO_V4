@@ -117,10 +117,13 @@ export async function PageFinances({ orgId, recherche }: {
     {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand ». Un patrimoine choisi : chaque échéance revient
         au détenteur du lot à sa date (contre-vérification de Codex). Replié (30/12) : la grille dit déjà qui doit combien ;
         un lien vers #impayes l'ouvre. */}
+    {/* Audit palier 1, P2-05 : partir du relevé exporté par la banque plutôt que confirmer les loyers un par un. Hors des
+        cartes repliées (30/12) : le geste resterait caché. */}
+    <p><Link className={`${bouton} min-h-11`} href={`${base}/loyers/pointage`} data-lien-pointage>Pointer mes loyers avec un relevé de banque</Link></p>
     <details className={styles.repli} open={lectureImpayes.erreur || undefined}><summary>Détail des impayés<span>{lectureImpayes.erreur ? "lecture impossible" : enRetard.length ? `${enRetard.length} locataire${enRetard.length > 1 ? "s" : ""}` : "aucun retard"}</span></summary><div>
       <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null} lots={lotsDuBien} />
     </div></details>
-    <details className={styles.repli} open={recherche.detail === "1" || recherche.mois !== undefined || Boolean(entiteId || bien) || lignes.length === 0 || !totaux || undefined}><summary>Loyers et charges {deElide(moisEnFrancais(mois))}<span>quittances, exports, relevé de banque</span></summary><div>
+    <details className={styles.repli} open={recherche.detail === "1" || recherche.mois !== undefined || Boolean(entiteId || bien) || lignes.length === 0 || !totaux || undefined}><summary>Loyers et charges {deElide(moisEnFrancais(mois))}<span>quittances, exports</span></summary><div>
     <section id="loyers" aria-labelledby="titre-loyers" data-ton="bleu" className="carte-rubrique p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges du mois</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
       {!totaux ? <p role="alert" className="err">Impossible de lire les loyers de cette période.</p> : <>
@@ -158,8 +161,6 @@ export async function PageFinances({ orgId, recherche }: {
         </div>}
         {lignes.length ? <details className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer content-center text-sm font-medium">Voir {lignes.length === 1 ? "le loyer" : `les ${lignes.length} loyers`} {deElide(moisEnFrancais(mois))}</summary>{mois === actuel.slice(0, 7) ? <Card size="sm" id="loyers-du-mois" className="mt-3 scroll-mt-24"><QuittancementMois orgId={orgId} mois={mois} moisLabel={moisEnFrancais(mois)} lignes={lignesDocumentees} proprietaire envoiGroupe={!bien && !entiteId} /></Card> : <ul className="mt-3 divide-y divide-border">{lignes.map(l => <li key={l.appel_id}><Link className="flex flex-wrap justify-between gap-2 py-3 text-sm" href={`${base}/baux/${l.bail_id}#loyers`}><span>{l.locataire ?? "Locataire non renseigné"} · {l.lot_nom}</span><span>Voir cette échéance →</span></Link></li>)}</ul>}</details> : <p className="text-sm text-muted-foreground">Aucun loyer demandé sur cette période.{premierBail?.data?.length === 1 && <> <Link className="underline" href={`${base}/baux/${premierBail.data[0].id}#loyers`}>Vérifier l’échéancier du bail</Link></>}</p>}
       </>}
-      {/* Audit palier 1, P2-05 : partir du relevé exporté par la banque plutôt que confirmer les loyers un par un. */}
-      <p><Link className={`${bouton} min-h-11`} href={`${base}/loyers/pointage`} data-lien-pointage>Pointer mes loyers avec un relevé de banque</Link></p>
       <details><summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium">Historique des loyers <span aria-hidden>⌄</span></summary><nav aria-label="Mois des loyers" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{Array.from({length:12},(_,i) => <Link key={i} href={href(annee,i+1,"#loyers")} aria-current={i+1 === numeroMois ? "date" : undefined} className={`rounded-lg px-3 py-2 text-sm ${i+1 === numeroMois ? "bg-primary text-primary-foreground" : "bg-muted hover:underline"}`}>{moisEnFrancais(`${annee}-${String(i+1).padStart(2,"0")}`)}</Link>)}</nav></details>
     </section>
     </div></details>

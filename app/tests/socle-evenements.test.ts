@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierDiffusion, verifierRetraitsEtVisites, verifierRefusDiffusion } from "./socle/diffusion-location";
 import { verifierChoix, verifierRefusChoix, verifierChoixPerime, verifierChoixOffre } from "./socle/selection-location";
 import {
   verifierDossier, verifierRepriseDossier, verifierSchemaCandidatures,
@@ -410,3 +411,9 @@ test.skipIf(!url)("choix du bailleur, dossier en attente de reprise", () =>
   banc.avecBase(verifierChoixPerime));
 test.skipIf(!url)("choix du bailleur, correction ou fin de vacance en attente", () =>
   banc.avecBase(verifierChoixOffre));
+test.skipIf(!url)("diffusion fictive, réponse perdue puis reprise sans doublon", () =>
+  banc.avecBase(verifierDiffusion));
+test.skipIf(!url)("diffusion fictive, choix, retraits et annulation de la visite future", () =>
+  banc.avecBase(verifierRetraitsEtVisites));
+test.skipIf(!url)("diffusion fictive, refus entre organisations et version dépassée", () =>
+  banc.avecBase(verifierRefusDiffusion));

@@ -53,7 +53,7 @@ Source : [[2026-08-05-bailpdf-contrat-de-bail|BailPDF]].
 
 | Mention | Détail |
 |---|---|
-| **Identifiant fiscal du logement** | 13 chiffres, sur l'avis de taxe foncière, affiché sous l'adresse du bien |
+| **Identifiant fiscal du logement** | Invariant du local de 12 caractères, avec les préfixes 2A ou 2B en Corse dans le format historique. Le format national comporte une lettre finale supplémentaire. À retrouver dans « Biens immobiliers » et à afficher sous l’adresse du logement. L’application contrôle le format à la saisie. [DGFiP EDI-IR](https://www.impots.gouv.fr/sites/default/files/media/1_metier/3_partenaire/edi/cdc_edi_ir/edi-ir-vol-iv_2026-04_v1.0.pdf#page=71) · [DGFiP Gérer mes biens immobiliers](https://www.impots.gouv.fr/sites/default/files/media/1_metier/3_partenaire/bailleurs/cahier_des_charges_v2026.1.1.pdf#page=46) |
 | **Classe énergétique DPE** | Lettre A–G + dépenses théoriques annuelles d'énergie |
 | **Calendrier passoires thermiques** | Bloc rappelant l'interdiction de location G (2025), F (2028), E (2034) — voir [[Diagnostic]] |
 

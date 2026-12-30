@@ -10,19 +10,20 @@ import { SuiviEnregistrement } from "@/lib/suivi-enregistrement";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label, PastilleBail, ProfilBailACompleter } from "@/components/pastille-bail";
-import { QUALITES_BAILLEUR, estPersonnePhysique } from "@/lib/qualite-bailleur";
+import { QUALITES_BAILLEUR, estBailleurSociete, estPersonnePhysique } from "@/lib/qualite-bailleur";
 import { formaterDate } from "@/lib/ged";
 import { correspond } from "@/lib/roles-personnes";
 import { nouvelleCleEnvoi } from "@/lib/cle-envoi";
 import { enregistrerLocatairesEpouxPacs, type EtatBail } from "@/app/actions/baux";
 import { AIDE_CASE_EPOUX_PACS, LIBELLE_CASE_EPOUX_PACS, NOTE_TROISIEME_EPOUX_PACS } from "@/lib/solidarite-colocation";
 import { choixPourPersonneProposee, type RolePersonneBail } from "@/lib/retour-bail-personne";
+import { AvertissementLocataireMineur } from "./avertissement-locataire-mineur";
 
 export type PersonneBail = {
   id: string; nom: string; prenom: string | null; email: string | null; telephone: string | null;
   date_naissance: string | null; commune_naissance: string | null;
   address_line1: string | null; postal_code: string | null; city: string | null;
-  qualite: string | null; archived_at: string | null;
+  qualite: string | null; siren?: string | null; archived_at: string | null;
 };
 export type DetentionBail = { id: string; person_id: string; quote_part: number; date_debut: string };
 export type ParticipantBail = { id: string; person_id: string; role: string; garant_de: string | null };
@@ -32,7 +33,7 @@ const selectClasse = "min-h-11 w-full rounded-lg border border-input bg-card px-
 function Retour({ etat }: { etat: EtatPersonnesBail }) {
   return <>{etat.erreur && <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}{etat.succes && <p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>}{etat.avertissement && <p role="status" className="text-sm text-warning-soft-foreground">{etat.avertissement}</p>}</>;
 }
-function ResumePersonne({ personne: p, badge, actions }: { personne: PersonneBail; badge?: string; actions?: ReactNode }) {
+function ResumePersonne({ personne: p, badge, actions, locataire = false }: { personne: PersonneBail; badge?: string; actions?: ReactNode; locataire?: boolean }) {
   const adresse = [p.address_line1, [p.postal_code, p.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   return <div className="bail-personne-resume">
     <span className="bail-personne-avatar" aria-hidden="true">{[p.prenom?.[0], p.nom[0]].filter(Boolean).join("")}</span>
@@ -42,6 +43,7 @@ function ResumePersonne({ personne: p, badge, actions }: { personne: PersonneBai
       <p className="mt-1 break-words text-xs text-muted-foreground">{adresse || "Adresse à compléter"}</p>
       {p.prenom && <p className="mt-1 text-xs text-muted-foreground">Naissance : {p.date_naissance ? formaterDate(p.date_naissance) : "date à compléter"}{p.commune_naissance ? ` · ${p.commune_naissance}` : " · commune à compléter"}</p>}
       {p.archived_at && <p className="mt-1 text-xs text-destructive">Fiche archivée : choisissez une personne active.</p>}
+      {locataire && <AvertissementLocataireMineur nom={nom(p)} dateNaissance={p.date_naissance} qualite={p.qualite} />}
     </div>
     {actions && <div className="flex shrink-0 flex-wrap gap-1">{actions}</div>}
   </div>;
@@ -73,7 +75,7 @@ function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false,
   const [qualite, setQualite] = useState(personne?.qualite ?? (morale ? "Personne morale" : "Personne physique"));
   const [creationId] = useState(nouvelleCleEnvoi);
   const [valeurs, setValeurs] = useState<Record<string,string>>(() => Object.fromEntries(
-    ["nom","prenom","email","telephone","date_naissance","commune_naissance","address_line1","postal_code","city"]
+    ["nom","prenom","siren","email","telephone","date_naissance","commune_naissance","address_line1","postal_code","city"]
       .map(champ => [champ, personne?.[champ as keyof PersonneBail] ?? (champ === "email" ? emailInitial : "")]),
   ));
   const [adresseReprise, setAdresseReprise] = useState(false);
@@ -87,13 +89,15 @@ function EditerPersonne({ orgId, bailId, personne, proprietaire, garant = false,
       const valeur = (champ: string) => String(donnees.get(champ) ?? "").trim() || null;
       enregistrer({ id: personId, nom: valeur("nom")!, prenom: morale ? null : valeur("prenom"), email: valeur("email"), telephone: valeur("telephone"),
         date_naissance: morale ? null : valeur("date_naissance"), commune_naissance: morale ? null : valeur("commune_naissance"), address_line1: valeur("address_line1"),
-        postal_code: valeur("postal_code"), city: valeur("city"), qualite: valeur("qualite") ?? (morale ? "Personne morale" : "Personne physique"), archived_at: null }, retour.avertissement);
+        postal_code: valeur("postal_code"), city: valeur("city"), qualite: valeur("qualite") ?? (morale ? "Personne morale" : "Personne physique"),
+        siren: valeur("siren"), archived_at: null }, retour.avertissement);
     }
     return retour;
   });
   const champs = [
     { name: "nom", label: morale ? "Raison sociale" : "Nom", required: true, max: 120 },
     ...(!morale ? [{ name: "prenom", label: "Prénom", required: true, max: 120 }] : []),
+    ...(estBailleurSociete(qualite) || personne?.siren ? [{ name: "siren", label: "SIREN (facultatif)", max: 16 }] : []),
     { name: "email", label: "Adresse e-mail", required: true, type: "email", max: 200 },
     { name: "telephone", label: "Téléphone (facultatif)", type: "tel", max: 40 },
     // Décision du 20/11/2026 : la naissance d'un LOCATAIRE est facultative sur sa fiche (locataire déjà en place) ; la
@@ -187,7 +191,7 @@ function ChoisirPersonne({ orgId, bailId, role, personnes, principalId, couvrabl
     {choix.length > 0 && recherche.trim() && <p role="status" className="text-xs text-muted-foreground">{resultats.length ? `${resultats.length} fiche${resultats.length > 1 ? "s" : ""} trouvée${resultats.length > 1 ? "s" : ""}.` : "Aucune fiche ne correspond à cette recherche."}</p>}
     {avertissement && <p role="status" className="text-sm text-warning-soft-foreground">{avertissement}</p>}
     {personne && selectionInitiale === personne.id && <p role="status" className="text-sm text-success-soft-foreground" data-personne-proposee>Fiche créée dans « Personnes » : vérifiez-la, puis confirmez.</p>}
-    {personne && <><ResumePersonne personne={personne} badge="Fiche existante" /><p className="text-xs text-muted-foreground">Identité et coordonnées reprises de votre annuaire.</p></>}
+    {personne && <><ResumePersonne personne={personne} badge="Fiche existante" locataire={role !== "garant"} /><p className="text-xs text-muted-foreground">Identité et coordonnées reprises de votre annuaire.</p></>}
     {role === "garant" && <div className="space-y-1.5"><Label htmlFor="garant-couvre">Ce garant couvre</Label><select id="garant-couvre" name="garant_de" required className={selectClasse} defaultValue={couvrables.length === 1 ? couvrables[0].id : ""}><option value="">Choisir le locataire</option>{couvrables.map(p => <option key={p.id} value={p.id}>{nom(p)}</option>)}</select><p className="text-xs text-muted-foreground">{couvrables.length === 1 ? "Le seul locataire du bail est présélectionné." : "Plusieurs locataires : choisissez la personne couverte."}</p></div>}
     <Retour etat={etat} /><div className="flex flex-wrap gap-2"><Button type="submit" disabled={enCours || !personne}>{enCours ? "Enregistrement…" : role === "principal" ? "Utiliser ce locataire" : `Ajouter ce ${libelle}`}</Button><Button type="button" variant="ghost" disabled={enCours} onClick={fermer}>Annuler</Button></div>
   </form>;
@@ -270,7 +274,7 @@ export function PersonnesBail({ orgId, bailId, personnes, detentions, participan
     if (!p) return <p role="alert" key={id}>La fiche de cette personne est indisponible.</p>;
     const incomplet = !p.address_line1 || !p.postal_code || !p.city || !p.email || (p.prenom && (!p.date_naissance || !p.commune_naissance));
     return <div key={id} id={`completer-personne-${id}`} className="space-y-3">
-      <ResumePersonne personne={p} badge={id === personneConnecteeId ? `${badge} · Vous` : badge} actions={<>
+      <ResumePersonne personne={p} badge={id === personneConnecteeId ? `${badge} · Vous` : badge} locataire={!proprietaire && ligne?.role !== "garant"} actions={<>
         <Button type="button" variant="ghost" size="sm" onClick={() => setEdition(edition === id ? null : id)} aria-label={`${incomplet ? "Compléter" : "Modifier"} la fiche de ${nom(p)}`}><Pencil size={14} />{incomplet ? "Compléter" : "Modifier"}<PastilleBail champ={Object.entries(p).filter(([,v])=>v==null||v==="").map(([k])=>`${proprietaire ? "proprietaire" : ligne?.role === "garant" ? "garant" : "locataire"}.${k}`)}/></Button>
         {ligne && <Button type="button" variant="ghost" size="sm" disabled={retraitEnCours} onClick={() => retirer(ligne)} aria-label={`Retirer ${nom(p)} du bail`}><X size={14} /></Button>}
       </>} />

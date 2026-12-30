@@ -53,6 +53,14 @@ export function verifierDateNaissance(date: string, aujourdhui: string): string 
   return null;
 }
 
+/** Une date connue et valide permet de signaler la minorité jusqu'au dix-huitième anniversaire. */
+export function dateNaissanceMineure(date: string | null | undefined, aujourdhui: string): boolean {
+  const naissance = date?.trim();
+  if (!naissance || verifierDateNaissance(naissance, aujourdhui)) return false;
+  const anneeMajorite = Number(naissance.slice(0, 4)) + 18;
+  return `${anneeMajorite}${naissance.slice(4)}` > aujourdhui;
+}
+
 /**
  * L'année de construction pilote les diagnostics et les mentions du bail : un
  * entier plausible (1600 jusqu'à cinq ans après l'année en cours, pour un

@@ -40,6 +40,31 @@ export const RUBRIQUES_FISCALES=[
  {code:'250',libelle:'Intérêts d’emprunt',sens:'depense'},
 ] as const;
 export const HORS_2044='hors';
+
+// Valeurs stables du journal. Le forfait 222 et la régularisation 230
+// se renseignent dans leurs outils fiscaux et ne sont pas des dépenses saisies ici.
+const CATEGORIES_PAR_LIGNE: Partial<Record<(typeof RUBRIQUES_FISCALES)[number]['code'], string>> = {
+ '221':'Frais de gestion',
+ '223':'Assurance',
+ '224':'Travaux',
+ '225':'Charges récupérables non récupérées au départ du locataire',
+ '227':'Taxe foncière',
+ '229':'Provisions de copropriété',
+ '250':'Intérêts d’emprunt',
+};
+export const CATEGORIES_DEPENSE_SAISIE = [
+ ...RUBRIQUES_FISCALES.flatMap(({code,libelle})=>{
+  const valeur=CATEGORIES_PAR_LIGNE[code];
+  return valeur ? [{valeur,libelle:`${code} — ${libelle}`,rubrique:code}] : [];
+ }),
+ {valeur:'TEOM',libelle:'Taxe d’enlèvement des ordures ménagères (TEOM)',rubrique:HORS_2044},
+ {valeur:'Fonds de travaux ALUR',libelle:'Fonds de travaux ALUR',rubrique:'autres'},
+ {valeur:'Hors déclaration 2044',libelle:'Hors déclaration 2044',rubrique:HORS_2044},
+ {valeur:'Autre dépense à qualifier',libelle:'Autre dépense à qualifier',rubrique:'autres'},
+];
+export function categorieDepenseDeSaisie(valeur:string){
+ return CATEGORIES_DEPENSE_SAISIE.find(categorie=>categorie.valeur===valeur);
+}
 /** Ce que recouvrent vraiment les deux totaux « hors déclaration » (FIN-08). `chargesRecuperees` cumule les parts de charges des loyers
  * encaissés ET toute recette qualifiée « hors revenus fonciers » ; `teomExclue` cumule toute dépense qualifiée ainsi, pas seulement
  * la TEOM. Les écrans et les documents s'appuient sur ces deux phrases pour ne pas prêter une nature que le choix de l'utilisateur
@@ -52,6 +77,8 @@ const MOTIF_VENTILATION='Des encaissements attendent leur ventilation historique
 const normaliser=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 /** Proposition seulement, jamais une validation de déductibilité. */
 export function rubriqueDe(categorie:string,sens:string):string{
+ const saisie=sens==='depense' ? categorieDepenseDeSaisie(categorie) : undefined;
+ if(saisie)return saisie.rubrique;
  const c=normaliser(categorie);
  if(/construction|reconstruction|agrandissement|achat.*terrain|nouvel.*etage/.test(c))return 'non_deductible';
  if(/teom|ordures/.test(c))return HORS_2044;

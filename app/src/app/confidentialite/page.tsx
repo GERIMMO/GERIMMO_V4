@@ -446,11 +446,12 @@ export default async function PageConfidentialite() {
           contact indiquée en tête de page.
         </p>
         <p>
-          <b className="font-semibold">Base Adresse Nationale.</b> Ce service
-          public n&apos;est pas un prestataire de {MARQUE.nom} : votre navigateur
-          l&apos;appelle directement pour compléter l&apos;adresse d&apos;un bien,
-          et il reçoit le texte tapé et l&apos;adresse IP de votre connexion. Il
-          figure dans le tableau pour que vous le sachiez.
+          <b className="font-semibold">Base Adresse Nationale.</b> Pour proposer
+          des adresses, votre navigateur envoie le texte saisi au service de
+          géocodage de l&apos;IGN, qui reçoit aussi l&apos;adresse IP de votre
+          connexion. Quand vous créez un bien ou modifiez son adresse,
+          {' '}{MARQUE.nom} transmet la voie, le code postal et la ville à ce même
+          service pour vérifier leur correspondance.
         </p>
         {/* La même liste que les mentions légales (lib/editeur.ts). */}
         <TableauPrestataires prestataires={prestataires} />

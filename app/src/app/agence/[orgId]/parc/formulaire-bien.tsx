@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter, unstable_rethrow } from "next/navigation";
 import { champsBrouillonBien, sauverBrouillonBien, effacerBrouillonBien, type BrouillonBien } from "@/lib/brouillon-bien";
 import { valeursDuFormulaire } from "@/lib/formulaires";
+import { lireSuggestionsAdresse, urlRechercheAdresse, type SuggestionAdresse } from "@/lib/geocodage-adresses";
 
 import styles from "@/components/presentation-parcours.module.css";
 import { ArrowLeft, ArrowRight, Info, UserRoundCheck } from "lucide-react";
 import { CadreParcours } from "@/components/parcours-location";
 import { ETAPES_LOT } from "@/lib/parcours-lot";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { creerBien, modifierBien, type EtatParc } from "@/app/actions/parc";
 import { TYPES_BIEN, TYPES_NON_DECOUPABLES } from "@/lib/parc";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
@@ -18,17 +19,70 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label } from "@/components/pastille-bail";
 import { createClient } from "@/lib/supabase/client";
-import { communeEvidente, type CommuneReseau } from "@/lib/reseau";
+import { communeEvidente, nomCommuneNormalise, type CommuneReseau } from "@/lib/reseau";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { MARQUE } from "@/lib/marque";
 import { LegendeChamps } from "@/components/titre-ecran";
+import { lireDecimal } from "@/lib/saisie-montant";
+import { verifierAnneeConstruction, verifierSurface } from "@/lib/validation-fiches";
 
-type SuggestionAdresse = {
-  label: string;
-  name: string;
-  postcode: string;
-  city: string;
+const CHAMPS_ADRESSE = ["address_line1", "postal_code", "city"] as const;
+type ChampAdresse = (typeof CHAMPS_ADRESSE)[number];
+type ControleBien = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+const CHAMPS_REQUIS: Record<string, string> = {
+  nom: "Le nom du bien est obligatoire.",
+  reference_bien: "La référence du bien est obligatoire.",
+  type: "Choisissez le type du bien.",
+  annee_construction: "L’année de construction est obligatoire.",
+  parties_communes: "Indiquez les parties communes ou saisissez « Néant ».",
+  acces_tic: "Indiquez l’accès à internet, au téléphone et à la TV ou saisissez « Néant ».",
+  nom_lot: "Le nom du lot est obligatoire.",
+  surface_m2: "La surface habitable est obligatoire.",
+  pieces: "Le nombre de pièces est obligatoire.",
 };
+
+function estChampAdresse(nom: string | undefined): nom is ChampAdresse {
+  return nom === "address_line1" || nom === "postal_code" || nom === "city";
+}
+
+function verifierChampAdresse(champ: ChampAdresse, valeur: string): string | undefined {
+  if (champ === "postal_code" && !/^\d{5}$/.test(valeur.trim())) return "Saisissez un code postal à cinq chiffres.";
+  if (valeur.trim()) return undefined;
+  return champ === "address_line1" ? "Saisissez l’adresse du bien." : "Saisissez la ville du bien.";
+}
+
+function verifierControleBien(controle: ControleBien): string | undefined {
+  const nom = controle.dataset.validation ?? controle.name;
+  const valeur = controle.value.trim();
+  const validite = controle.validity;
+  if (estChampAdresse(nom)) return verifierChampAdresse(nom, valeur);
+  if (validite.badInput || validite.stepMismatch) {
+    return nom === "annee_construction" ? "Saisissez une année de construction entière." : "Saisissez un nombre entier de pièces.";
+  }
+  if ((controle.required && !valeur) || validite.valueMissing) {
+    return CHAMPS_REQUIS[nom] ?? "Ce champ est obligatoire.";
+  }
+  if (nom === "annee_construction") {
+    const annee = lireDecimal(valeur);
+    if ("erreur" in annee || !Number.isInteger(annee.valeur)) return "Saisissez une année de construction entière.";
+    return verifierAnneeConstruction(annee.valeur, new Date().getFullYear()) ?? undefined;
+  }
+  if (nom === "pieces" && validite.rangeUnderflow) return "Le nombre de pièces doit être au moins égal à 1.";
+  if (nom === "surface_m2") {
+    if (/^-\d+(?:[.,]\d+)?$/.test(valeur)) return "La surface doit être positive.";
+    const surface = lireDecimal(valeur);
+    if ("erreur" in surface) return "Saisissez une surface en m², par exemple 42,5.";
+    if (surface.valeur <= 0) return "La surface doit être positive.";
+    return verifierSurface(surface.valeur, "La surface habitable") ?? undefined;
+  }
+  if (validite.tooLong && "maxLength" in controle) return `Saisissez au plus ${controle.maxLength} caractères.`;
+  return validite.valid ? undefined : "Vérifiez la valeur de ce champ.";
+}
+
+function ErreurChampBien({ champ, erreur }: { champ: string; erreur?: string }) {
+  return erreur && <p id={`${champ}-erreur`} role="alert" className="text-sm text-destructive">{erreur}</p>;
+}
 
 export type BienFormulaire = {
   id: string;
@@ -83,16 +137,18 @@ export function FormulaireBien({
   const [restants, setRestants] = useState([7, 3]);
   function actualiserReperes() {
     requestAnimationFrame(() => {
-      if (!formulaire.current) return;
-      setRestants([0,1].map(i => Array.from(formulaire.current!.querySelectorAll<HTMLInputElement>(`[data-etape-creation="${i}"] input[required]`)).filter(c => !c.validity.valid).length));
+      const formulaireActif = formulaire.current;
+      if (!formulaireActif) return;
+      setRestants([0, 1].map(etape => Array.from(formulaireActif.querySelectorAll<ControleBien>(
+        `[data-etape-creation="${etape}"] :is(input, select, textarea)[required]`
+      )).filter(champ => verifierControleBien(champ)).length));
     });
   }
   const groupeBien = useRef<HTMLDivElement>(null);
   const guideActif = guide && !bien;
   function changerEtape(i: number) {
     if (i === 1) {
-      const champs = groupeBien.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea");
-      for (const champ of champs ?? []) if (!champ.reportValidity()) return;
+      if (!verifierSaisie(groupeBien.current)) return;
       const nomBien = String(new FormData(formulaire.current ?? undefined).get("nom") ?? "").trim();
       setLotUnique(lot => lot.nom === undefined ? {...lot, nom: nomBien} : lot);
     }
@@ -111,6 +167,7 @@ export function FormulaireBien({
     try {
       if (cleBrouillon) { contenu.set("confirmation_creation", "1"); sauvegardeCourante.current(); }
       const resultat = await actionLiee(precedent, contenu);
+      if (guideActif && estChampAdresse(resultat.champErreur)) setEtapeCreation(0);
       if (resultat.creationConfirmeeHref && cleBrouillon && creationId) {
         confirme.current = true;
         effacerBrouillonBien(cleBrouillon, creationId);
@@ -125,16 +182,29 @@ export function FormulaireBien({
     }
   }, {});
   const erreurRef = useRef<HTMLParagraphElement>(null);
+  const champErreurAdresse = estChampAdresse(etat.champErreur) && !masquer(etat.champErreur) ? etat.champErreur : undefined;
   useEffect(() => {
     if (!etat.erreur) return;
+    if (champErreurAdresse) {
+      const focus = requestAnimationFrame(() => {
+        const input = formulaire.current?.elements.namedItem(champErreurAdresse);
+        if (!(input instanceof HTMLInputElement)) return;
+        input.focus({ preventScroll: true });
+        input.scrollIntoView({ block: "center" });
+      });
+      return () => cancelAnimationFrame(focus);
+    }
     erreurRef.current?.focus({ preventScroll: true });
     erreurRef.current?.scrollIntoView({ block: "center" });
-  }, [etat]);
+  }, [etat, champErreurAdresse]);
 
   // Identifiants tirés de useId() — jamais une chaîne en dur : la page peut
   // rendre deux fois le même formulaire, et des id identiques décrocheraient
   // les libellés de leurs champs.
   const idType = useId();
+  const idAdresse = useId();
+  const idCodePostal = useId();
+  const idVille = useId();
   const idComplement = useId();
   const idLot = useId();
 
@@ -143,9 +213,54 @@ export function FormulaireBien({
   const [adresse, setAdresse] = useState(bien?.address_line1 ?? brouillonInitial?.champs.address_line1 ?? "");
   const [codePostal, setCodePostal] = useState(bien?.postal_code ?? brouillonInitial?.champs.postal_code ?? "");
   const [ville, setVille] = useState(bien?.city ?? brouillonInitial?.champs.city ?? "");
+  const [erreursSaisie, setErreursSaisie] = useState<Record<string, string>>({});
+  const adresseSaisie = { address_line1: adresse, postal_code: codePostal, city: ville };
+  const adresseInchangee = bien && CHAMPS_ADRESSE.every(champ => adresseSaisie[champ].trim() === (bien[champ] ?? "").trim());
+  const adresseEnvoyee = CHAMPS_ADRESSE.every(champ => etat.valeurs?.[champ] === adresseSaisie[champ]);
   const [suggestions, setSuggestions] = useState<SuggestionAdresse[]>([]);
-  const adresseFocalisee = useRef(false);
   const minuterieRecherche = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requeteAdresse = useRef<AbortController | null>(null);
+
+  function verifierSaisie(conteneur: HTMLElement | null) {
+    const champs = conteneur?.querySelectorAll<ControleBien>("input, select, textarea");
+    const erreurs: Record<string, string> = {};
+    let premierInvalide: ControleBien | undefined;
+    for (const champ of champs ?? []) {
+      if (!champ.willValidate || masquer(champ.name) || (adresseInchangee && estChampAdresse(champ.name))) continue;
+      const erreur = verifierControleBien(champ);
+      if (!erreur) continue;
+      erreurs[champ.id] = erreur;
+      premierInvalide ??= champ;
+    }
+    setErreursSaisie(erreurs);
+    if (!premierInvalide) return true;
+    const champ = premierInvalide;
+    if (guideActif) setEtapeCreation(groupeBien.current?.contains(champ) ? 0 : 1);
+    requestAnimationFrame(() => champ.focus());
+    return false;
+  }
+
+  function erreurAdresse(champ: ChampAdresse, id: string) {
+    return erreursSaisie[id] ?? (adresseEnvoyee && champErreurAdresse === champ ? etat.erreur : undefined);
+  }
+
+  function attributsErreur(id: string, aide?: string) {
+    const erreur = erreursSaisie[id];
+    return { "aria-invalid": Boolean(erreur), "aria-describedby": [erreur && `${id}-erreur`, aide].filter(Boolean).join(" ") || undefined };
+  }
+
+  function effacerErreurs(ids: string[]) {
+    setErreursSaisie(erreurs => {
+      if (!ids.some(id => erreurs[id])) return erreurs;
+      const suivantes = { ...erreurs };
+      for (const id of ids) delete suivantes[id];
+      return suivantes;
+    });
+  }
+
+  const erreurVoie = erreurAdresse("address_line1", idAdresse);
+  const erreurCodePostal = erreurAdresse("postal_code", idCodePostal);
+  const erreurVille = erreurAdresse("city", idVille);
 
   // Audit gestion du 29/09 : la commune du bien (réseau d'artisans) se choisit
   // dès la saisie, parmi les communes desservies par le code postal. Une seule
@@ -170,35 +285,40 @@ export function FormulaireBien({
       abandon = true;
     };
   }, [codePostal]);
-  const communesDuCodePostal = /^\d{5}$/.test(codePostal.trim()) ? communes : [];
-  const communeProposee = communeEvidente(communesDuCodePostal, ville);
+  const communesDuCodePostal = communes.filter(c => c.codes_postaux.includes(codePostal.trim()));
+  const villeNormalisee = nomCommuneNormalise(ville);
+  const communeProposee = communeEvidente(
+    communesDuCodePostal.filter(c => nomCommuneNormalise(c.nom) === villeNormalisee),
+    ville,
+  );
   const communeRetenue = communesDuCodePostal.some((c) => c.code === commune)
     ? commune
     : communeProposee?.code ?? "";
 
-  useEffect(() => () => {
+  function annulerRechercheAdresse() {
     if (minuterieRecherche.current) clearTimeout(minuterieRecherche.current);
-  }, []);
+    requeteAdresse.current?.abort();
+  }
+
+  useEffect(() => annulerRechercheAdresse, []);
 
   const rechercherAdresse = (saisie: string) => {
     setAdresse(saisie);
-    if (minuterieRecherche.current) clearTimeout(minuterieRecherche.current);
-    if (saisie.trim().length < 4) {
-      setSuggestions([]);
-      return;
-    }
+    annulerRechercheAdresse();
+    setSuggestions([]);
+    if (saisie.trim().length < 4) return;
     minuterieRecherche.current = setTimeout(async () => {
+      const controleur = new AbortController();
+      requeteAdresse.current = controleur;
       try {
-        const reponse = await fetch(
-          `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(saisie)}&limit=5&autocomplete=1`
-        );
+        const reponse = await fetch(urlRechercheAdresse(saisie), { signal: controleur.signal });
         if (!reponse.ok) return;
-        const donnees = (await reponse.json()) as {
-          features?: { properties: SuggestionAdresse }[];
-        };
-        if (adresseFocalisee.current) setSuggestions((donnees.features ?? []).map((f) => f.properties));
+        const propositions = lireSuggestionsAdresse(await reponse.json());
+        if (!controleur.signal.aborted) setSuggestions(propositions.filter(p =>
+          /^\d{5}$/.test(p.postcode) && p.city && (p.type === "housenumber" || p.type === "street" || p.type === "locality")
+        ));
       } catch {
-        // Hors ligne ou API indisponible : la saisie manuelle reste possible
+        // La saisie complète reste possible et sera vérifiée par le serveur.
       }
     }, 300);
   };
@@ -207,7 +327,12 @@ export function FormulaireBien({
     setAdresse(s.name);
     setCodePostal(s.postcode);
     setVille(s.city);
+    setCommune("");
+    effacerErreurs([idAdresse, idCodePostal, idVille]);
+    annulerRechercheAdresse();
     setSuggestions([]);
+    const champ = formulaire.current?.elements.namedItem("address_line1");
+    if (champ instanceof HTMLInputElement) champ.focus({ preventScroll: true });
     if (guideActif) actualiserReperes();
   };
 
@@ -226,12 +351,23 @@ export function FormulaireBien({
     setLots((l) => l.map((x, j) => (j === i ? { ...x, [champ]: valeur } : x)));
   const [lotUnique, setLotUnique] = useState<{nom?: string; surface: string; pieces: string}>(brouillonInitial?.lotUnique ?? {surface: "", pieces: ""});
   const ajouterLot = () => { modifie.current = true; setLots((l) => [...l, { nom: "", surface: "", pieces: "" }]); if (guideActif) actualiserReperes(); };
-  const retirerLot = (i: number) => { modifie.current = true; setLots((l) => l.filter((_, j) => j !== i)); if (guideActif) actualiserReperes(); };
+
+  function effacerErreursLots() {
+    effacerErreurs([`${idLot}-unique-nom`, "lot-surface", "lot-pieces", ...lots.flatMap((_, i) => [`${idLot}-nom-${i}`, `${idLot}-surface-${i}`, `${idLot}-pieces-${i}`])]);
+  }
+
+  function retirerLot(i: number) {
+    modifie.current = true;
+    setLots(l => l.filter((_, j) => j !== i));
+    effacerErreursLots();
+    if (guideActif) actualiserReperes();
+  }
 
   // Les deux saisies restent en mémoire si l’utilisateur change de type ou de découpage.
   const changerType = (nouveau: string) => {
     setType(nouveau);
     setDivise(false);
+    effacerErreursLots();
     if (guideActif) actualiserReperes();
   };
 
@@ -254,7 +390,8 @@ export function FormulaireBien({
     window.addEventListener("pagehide", sauver);
     return () => window.removeEventListener("pagehide", sauver);
   }, []);
-  function saisieModifiee() {
+  function saisieModifiee(event: FormEvent<HTMLFormElement>) {
+    if (event.target instanceof HTMLElement && event.target.id) effacerErreurs([event.target.id]);
     modifie.current = true;
     requestAnimationFrame(() => sauvegardeCourante.current());
     if (guideActif) actualiserReperes();
@@ -265,22 +402,17 @@ export function FormulaireBien({
       onReset={event => event.preventDefault()}
       onInputCapture={saisieModifiee}
       onChangeCapture={saisieModifiee}
-      action={action} className={`saisie-bien space-y-6 ${guideActif ? styles.creation : ""}`} noValidate={guideActif}
+      action={action} className={`saisie-bien space-y-6 ${guideActif ? styles.creation : ""}`} noValidate
       onSubmit={(e) => {
-        if (!guideActif) return;
         // Entrée depuis la première étape fait avancer, sans créer prématurément.
-        if (etapeCreation === 0) { e.preventDefault(); changerEtape(1); return; }
-        const champs = e.currentTarget.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea");
-        for (const champ of champs) if (!champ.validity.valid) {
-          e.preventDefault(); setEtapeCreation(groupeBien.current?.contains(champ) ? 0 : 1);
-          requestAnimationFrame(() => champ.reportValidity()); break;
-        }
+        if (guideActif && etapeCreation === 0) { e.preventDefault(); changerEtape(1); return; }
+        if (!verifierSaisie(e.currentTarget)) e.preventDefault();
       }}>
       {cleBrouillon && <p role="status" className={`rounded-lg border px-3 py-2 text-xs ${etatBrouillon === "indisponible" ? "border-warning/40 text-warning-foreground" : "border-primary/15 bg-primary/5 text-muted-foreground"}`}>
         {etatBrouillon === "indisponible" ? "La sauvegarde sur cet appareil est indisponible. Gardez cet onglet ouvert jusqu’à l’enregistrement." : etatBrouillon === "sauve" ? "Brouillon conservé sur cet appareil. Reprise disponible pendant 7 jours. Le lot sera enregistré avec le bouton de création." : "Votre saisie sera conservée sur cet appareil pendant 7 jours, pour ce compte."}
       </p>}
       {!bien && <input type="hidden" name="creation_id" value={creationId ?? ""} />}
-      {etat.erreur && <p ref={erreurRef} role="alert" tabIndex={-1} className="scroll-mt-24 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{etat.erreur}</p>}
+      {etat.erreur && !champErreurAdresse && <p ref={erreurRef} role="alert" tabIndex={-1} className="scroll-mt-24 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{etat.erreur}</p>}
       {etat.repriseHref && <Link href={etat.repriseHref} className="btn-secondaire">Ouvrir le dossier déjà enregistré</Link>}
       {etat.doublonBien && <label className="flex items-center gap-2 text-sm"><input key={etat.doublonBien} type="checkbox" name="distinct_de" value={etat.doublonBien} />Je confirme qu’il s’agit d’un autre bien à gérer séparément.</label>}
       {guideActif && <input type="hidden" name="parcours" value="1" />}<LegendeChamps />
@@ -295,14 +427,17 @@ export function FormulaireBien({
           <Input
             id="bien-nom"
             name="nom"
+            data-validation={guideActif ? "nom" : "reference_bien"}
             required
             maxLength={120}
+            {...attributsErreur("bien-nom")}
             defaultValue={etat.valeurs?.nom ?? brouillonInitial?.champs.nom ?? bien?.nom}
             placeholder="ex. 12 rue des Lilas"
           />
+          <ErreurChampBien champ="bien-nom" erreur={erreursSaisie["bien-nom"]} />
         </div>
         <div hidden={masquer("type")} className="space-y-2">
-          <Label htmlFor={idType}>Type</Label>
+          <Label htmlFor={idType}>Type{!bien && " *"}</Label>
           {bien ? (
             // Le type conditionne les diagnostics attendus : figé après création
             <Input id={idType} disabled value={TYPES_BIEN[bien.type] ?? bien.type} />
@@ -310,6 +445,8 @@ export function FormulaireBien({
             <select
               id={idType}
               name="type"
+              required
+              {...attributsErreur(idType)}
               value={type}
               onChange={(e) => changerType(e.target.value)}
               className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
@@ -321,31 +458,42 @@ export function FormulaireBien({
               ))}
             </select>
           )}
+          <ErreurChampBien champ={idType} erreur={erreursSaisie[idType]} />
         </div>
       </div>
 
-      <div hidden={masquer("address_line1")} className="relative space-y-2">
-        <Label htmlFor="bien-adresse1" champ="bien.address_line1" renseigne={String(adresse).trim() !== ""}>Adresse *</Label>
+      <div hidden={masquer("address_line1")} className="relative space-y-2" onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        annulerRechercheAdresse();
+        setSuggestions([]);
+      }}>
+        <Label htmlFor={idAdresse} champ="bien.address_line1" renseigne={adresse.trim() !== ""}>Adresse *</Label>
         <Input
-          id="bien-adresse1"
+          id={idAdresse}
           name="address_line1"
           required
           maxLength={200}
           value={adresse}
+          aria-invalid={Boolean(erreurVoie)}
+          aria-describedby={erreurVoie ? `${idAdresse}-erreur ${idAdresse}-aide` : `${idAdresse}-aide`}
           onChange={(e) => rechercherAdresse(e.target.value)}
-          onFocus={() => { adresseFocalisee.current = true; }}
-          onBlur={() => { adresseFocalisee.current = false; setTimeout(() => setSuggestions([]), 150); }}
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            annulerRechercheAdresse();
+            setSuggestions([]);
+          }}
           // Lot E du visuel (15/12) : l'ancien exemple (« Adresse libre ou proposée — les suggestions… ») était coupé au téléphone.
           placeholder="Numéro et nom de la rue"
           autoComplete="off"
         />
         {suggestions.length > 0 && (
-          <ul className="absolute z-10 w-full rounded-md border border-border bg-background shadow-md">
+          <ul aria-label="Adresses proposées" className="absolute z-10 w-full rounded-md border border-border bg-background shadow-md">
             {suggestions.map((s) => (
-              <li key={s.label}>
+              <li key={`${s.label}-${s.citycode ?? ""}`}>
                 <button
                   type="button"
                   onClick={() => choisirAdresse(s)}
+                  onMouseDown={(e) => e.preventDefault()}
                   className="w-full px-3 py-1.5 text-left text-sm hover:bg-accent"
                 >
                   {s.label}
@@ -354,6 +502,8 @@ export function FormulaireBien({
             ))}
           </ul>
         )}
+        {erreurVoie && <p id={`${idAdresse}-erreur`} role="alert" className="text-sm text-destructive">{erreurVoie}</p>}
+        <p id={`${idAdresse}-aide`} className="text-sm text-muted-foreground">Choisissez une suggestion IGN ou saisissez l’adresse complète pour la faire vérifier par la Base Adresse Nationale.</p>
       </div>
       <div hidden={masquer("address_line2")} className="space-y-2">
         <Label htmlFor={idComplement}>Complément d’adresse{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif)</span>}</Label>
@@ -367,32 +517,43 @@ export function FormulaireBien({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div hidden={masquer("postal_code")} className="space-y-2">
-          <Label htmlFor="bien-cp" champ="bien.postal_code" renseigne={String(codePostal).trim() !== ""}>Code postal *</Label>
+          <Label htmlFor={idCodePostal} champ="bien.postal_code" renseigne={codePostal.trim() !== ""}>Code postal *</Label>
           {/* inputMode et non type=number : un code postal garde son zéro initial
               (01000). Un bien est en France : cinq chiffres (audit du 13/10, PROP-02). */}
           <Input
-            id="bien-cp"
+            id={idCodePostal}
             name="postal_code"
             required
             maxLength={5}
             pattern="[0-9]{5}"
-            title="Cinq chiffres, par exemple 75011"
             inputMode="numeric"
             autoComplete="postal-code"
             value={codePostal}
-            onChange={(e) => setCodePostal(e.target.value)}
+            aria-invalid={Boolean(erreurCodePostal)}
+            aria-describedby={erreurCodePostal ? `${idCodePostal}-erreur` : undefined}
+            onChange={(e) => {
+              setCodePostal(e.target.value);
+              setCommune("");
+            }}
           />
+          {erreurCodePostal && <p id={`${idCodePostal}-erreur`} role="alert" className="text-sm text-destructive">{erreurCodePostal}</p>}
         </div>
         <div hidden={masquer("city")} className="space-y-2">
-          <Label htmlFor="bien-ville" champ="bien.city" renseigne={String(ville).trim() !== ""}>Ville *</Label>
+          <Label htmlFor={idVille} champ="bien.city" renseigne={ville.trim() !== ""}>Ville *</Label>
           <Input
-            id="bien-ville"
+            id={idVille}
             name="city"
             required
             maxLength={120}
             value={ville}
-            onChange={(e) => setVille(e.target.value)}
+            aria-invalid={Boolean(erreurVille)}
+            aria-describedby={erreurVille ? `${idVille}-erreur` : undefined}
+            onChange={(e) => {
+              setVille(e.target.value);
+              setCommune("");
+            }}
           />
+          {erreurVille && <p id={`${idVille}-erreur`} role="alert" className="text-sm text-destructive">{erreurVille}</p>}
         </div>
       </div>
       {communesDuCodePostal.length > 0 && (
@@ -432,9 +593,11 @@ export function FormulaireBien({
             min={1600}
             max={2100}
             required
+            {...attributsErreur("bien-annee", "bien-annee-aide")}
             defaultValue={etat.valeurs?.annee_construction ?? brouillonInitial?.champs.annee_construction ?? bien?.annee_construction ?? ""}
           />
-          <p className="text-sm text-muted-foreground">
+          <ErreurChampBien champ="bien-annee" erreur={erreursSaisie["bien-annee"]} />
+          <p id="bien-annee-aide" className="text-sm text-muted-foreground">
             Elle déduit les diagnostics attendus (plomb avant 1949, amiante
             avant 1997…).
           </p>
@@ -487,23 +650,27 @@ export function FormulaireBien({
               name="parties_communes"
               maxLength={300}
               required
+              {...attributsErreur("bien-parties-communes")}
               defaultValue={etat.valeurs?.parties_communes ?? brouillonInitial?.champs.parties_communes ?? bien?.parties_communes ?? ""}
               // Une maison ou un parking n'en a pas (audit du 27/09) : la
               // clause du bail accepte « Néant », on le dit.
               placeholder="Hall, ascenseur… ou « Néant » (maison)"
             />
+            <ErreurChampBien champ="bien-parties-communes" erreur={erreursSaisie["bien-parties-communes"]} />
           </div>
           <div hidden={masquer("acces_tic")} className="space-y-2">
             {/* « TIC » seul était du jargon (audit du 27/09). */}
-            <Label htmlFor="bien-acces-tic" champ="bien.acces_tic" renseigne={String(etat.valeurs?.acces_tic ?? brouillonInitial?.champs.acces_tic ?? bien?.acces_tic ?? "").trim() !== ""}>Accès internet, téléphone, TV{!guideActif && " (TIC) *"}</Label>
+            <Label htmlFor="bien-acces-tic" champ="bien.acces_tic" renseigne={String(etat.valeurs?.acces_tic ?? brouillonInitial?.champs.acces_tic ?? bien?.acces_tic ?? "").trim() !== ""}>Accès internet, téléphone, TV *</Label>
             <Input
               id="bien-acces-tic"
               name="acces_tic"
               maxLength={200}
               required
+              {...attributsErreur("bien-acces-tic")}
               defaultValue={etat.valeurs?.acces_tic ?? brouillonInitial?.champs.acces_tic ?? bien?.acces_tic ?? ""}
               placeholder="Fibre optique, TNT… ou « Néant »"
             />
+            <ErreurChampBien champ="bien-acces-tic" erreur={erreursSaisie["bien-acces-tic"]} />
           </div>
         </div>
       )}
@@ -522,6 +689,7 @@ export function FormulaireBien({
                 checked={divise}
                 onChange={(e) => {
                   setDivise(e.target.checked);
+                  effacerErreursLots();
                   if (guideActif) actualiserReperes();
                 }}
                 className="size-4"
@@ -549,11 +717,15 @@ export function FormulaireBien({
                     </Label>
                     <Input
                       id={`${idLot}-nom-${i}`}
+                      data-validation="nom_lot"
+                      maxLength={200}
+                      {...attributsErreur(`${idLot}-nom-${i}`)}
                       value={lot.nom}
                       onChange={(e) => majLot(i, "nom", e.target.value)}
                       placeholder={`Lot ${i + 1}`}
                       className="w-44"
                     />
+                    <ErreurChampBien champ={`${idLot}-nom-${i}`} erreur={erreursSaisie[`${idLot}-nom-${i}`]} />
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor={`${idLot}-surface-${i}`} className="text-sm">
@@ -561,14 +733,16 @@ export function FormulaireBien({
                     </Label>
                     <Input
                       id={`${idLot}-surface-${i}`}
+                      data-validation="surface_m2"
                       value={lot.surface}
                       onChange={(e) => majLot(i, "surface", e.target.value)}
                       type="text"
                       inputMode="decimal"
                       required
                       className="w-28"
-                      aria-describedby={`${idLot}-surface-aide-${i}`}
+                      {...attributsErreur(`${idLot}-surface-${i}`, `${idLot}-surface-aide-${i}`)}
                     />
+                    <ErreurChampBien champ={`${idLot}-surface-${i}`} erreur={erreursSaisie[`${idLot}-surface-${i}`]} />
                     <AlerteSurfaceLogement id={`${idLot}-surface-aide-${i}`} surface={lot.surface} typeBien={type} />
                   </div>
                   <div className="space-y-1">
@@ -577,13 +751,16 @@ export function FormulaireBien({
                     </Label>
                     <Input
                       id={`${idLot}-pieces-${i}`}
+                      data-validation="pieces"
                       value={lot.pieces}
                       onChange={(e) => majLot(i, "pieces", e.target.value)}
                       type="number"
                       min={1}
                       required
                       className="w-20"
+                      {...attributsErreur(`${idLot}-pieces-${i}`)}
                     />
+                    <ErreurChampBien champ={`${idLot}-pieces-${i}`} erreur={erreursSaisie[`${idLot}-pieces-${i}`]} />
                   </div>
                   {lots.length > 1 && (
                     <Button
@@ -607,9 +784,11 @@ export function FormulaireBien({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor={`${idLot}-unique-nom`}>Nom du lot{guideActif && " *"}</Label>
-                <Input id={`${idLot}-unique-nom`} maxLength={200} required={guideActif}
+                <Input id={`${idLot}-unique-nom`} data-validation="nom_lot" maxLength={200} required={guideActif}
+                  {...attributsErreur(`${idLot}-unique-nom`)}
                   value={lotUnique.nom ?? ""} onChange={e => setLotUnique(lot => ({...lot, nom:e.target.value}))}
                   placeholder="Appartement, studio, maison…" />
+                <ErreurChampBien champ={`${idLot}-unique-nom`} erreur={erreursSaisie[`${idLot}-unique-nom`]} />
                 <p className="text-xs text-muted-foreground">Le nom affiché dans votre parc. Vous pouvez l’adapter ici.</p>
               </div>
               <input type="hidden" name="lots" value={JSON.stringify([lotUnique])} />
@@ -625,13 +804,15 @@ export function FormulaireBien({
                   required
                   value={lotUnique.surface}
                   onChange={e => setLotUnique(l => ({...l, surface:e.target.value}))}
-                  aria-describedby={`${idLot}-surface-aide`}
+                  {...attributsErreur("lot-surface", `${idLot}-surface-aide`)}
                 />
+                <ErreurChampBien champ="lot-surface" erreur={erreursSaisie["lot-surface"]} />
                 <AlerteSurfaceLogement id={`${idLot}-surface-aide`} surface={lotUnique.surface} typeBien={type} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lot-pieces">Nombre de pièces *</Label>
-                <Input id="lot-pieces" name="pieces" type="number" min={1} required value={lotUnique.pieces} onChange={e => setLotUnique(l => ({...l, pieces:e.target.value}))} />
+                <Input id="lot-pieces" name="pieces" type="number" min={1} required {...attributsErreur("lot-pieces")} value={lotUnique.pieces} onChange={e => setLotUnique(l => ({...l, pieces:e.target.value}))} />
+                <ErreurChampBien champ="lot-pieces" erreur={erreursSaisie["lot-pieces"]} />
               </div>
             </div>
           )}

@@ -19,7 +19,7 @@ export async function EtapePersonnesBail({ orgId, bailId, lotId, principalId, co
 }) {
   const { supabase, user, estProprietaire } = await verifierAccesEspace(orgId);
   const [annuaire, detentions, participants, lot] = await Promise.all([
-    supabase.from("persons").select("id,nom,prenom,email,telephone,date_naissance,commune_naissance,address_line1,postal_code,city,qualite,account_id,archived_at")
+    supabase.from("persons").select("id,nom,prenom,email,telephone,date_naissance,commune_naissance,address_line1,postal_code,city,qualite,siren,account_id,archived_at")
       .eq("organization_id", orgId).order("nom"),
     supabase.from("detentions").select("id,person_id,quote_part,date_debut")
       .eq("organization_id", orgId).eq("lot_id", lotId).is("date_fin", null).order("id"),

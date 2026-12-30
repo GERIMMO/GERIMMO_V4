@@ -5,36 +5,11 @@ import commun from "@/components/liste-fiche.module.css";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
 import { ETATS_EDL } from "@/lib/baux";
 import { jourLu, type Ton } from "@/lib/fiche-immeuble";
+import { MOIS, loyersDeLAnnee, phraseDesLoyers, type TermeDuMois } from "@/lib/loyers-annee";
 import { eurCourt } from "@/lib/montant-court";
 import { initiales, nomComplet } from "@/lib/roles-personnes";
 import type { PersonneListe } from "./liste-personnes";
 import styles from "./annuaire-personnes.module.css";
-
-const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-type Terme = { periode: string; montant_du: number | string; montant_couvert: number | string; statut: string };
-type Case = { etat: "recu" | "partiel" | "attendu" | "avenir" | "vide"; texte: string };
-
-/** Les douze loyers de l'année, d'après les échéances du bail : un mois sans échéance n'est ni payé ni dû. */
-export function loyersDeLAnnee(termes: readonly Terme[], annee: number): Case[] {
-  return MOIS.map((_, i) => {
-    const duMois = termes.filter(t => t.periode.slice(0, 7) === `${annee}-${String(i + 1).padStart(2, "0")}` && t.statut !== "non_du" && t.statut !== "au_decompte");
-    const du = duMois.reduce((s, t) => s + Math.round(Number(t.montant_du) * 100), 0), couvert = duMois.reduce((s, t) => s + Math.round(Number(t.montant_couvert) * 100), 0);
-    if (du === 0) return { etat: "vide", texte: "aucune échéance suivie" };
-    if (couvert >= du) return { etat: "recu", texte: "reçu" };
-    if (couvert > 0) return { etat: "partiel", texte: `reste ${eurCourt((du - couvert) / 100)}` };
-    return duMois.some(t => t.statut === "impaye") ? { etat: "attendu", texte: "attendu" } : { etat: "avenir", texte: "à venir" };
-  });
-}
-
-/** « Décembre attendu, 2 mois payés en partie » ; rien si tout est reçu. */
-export function phraseDesLoyers(cases: readonly Case[]): string | null {
-  const attendus = cases.flatMap((c, i) => c.etat === "attendu" ? [MOIS[i]] : []), partiels = cases.filter(c => c.etat === "partiel").length;
-  const morceaux = [
-    attendus.length === 0 ? null : attendus.length <= 2 ? `${attendus.map((m, i) => i ? m.toLowerCase() : m).join(" et ")} attendu${attendus.length > 1 ? "s" : ""}` : `${attendus.length} mois attendus`,
-    partiels ? `${partiels} mois payé${partiels > 1 ? "s" : ""} en partie` : null,
-  ].filter(Boolean);
-  return morceaux.length ? morceaux.join(", ") : null;
-}
 
 /** La fiche en bref à droite du tableau : joindre la personne, son bail, ses loyers de l'année et les pièces de son dossier. */
 export async function ApercuPersonne({ supabase, orgId, base, personne, bail, annee }: {
@@ -48,7 +23,7 @@ export async function ApercuPersonne({ supabase, orgId, base, personne, bail, an
     bail ? supabase.from("etats_des_lieux").select("id, etat").eq("organization_id", orgId).eq("bail_id", bail.id).eq("type", "entree").order("created_at", { ascending: false }).limit(1) : null,
   ]);
   const nom = nomComplet(personne), telephone = personne.telephone?.replace(/[^\d+]/g, "");
-  const cases = termes && !termes.error ? loyersDeLAnnee((termes.data ?? []) as Terme[], annee) : null;
+  const cases = termes && !termes.error ? loyersDeLAnnee((termes.data ?? []) as TermeDuMois[], annee) : null;
   const phrase = cases ? phraseDesLoyers(cases) : null;
   const pieces = dossier.error ? null : (dossier.data ?? []) as { type: string; expire_le: string | null; verifie_le: string | null; depose_le: string }[];
   const dernier = (type: string) => [...(pieces ?? [])].filter(p => p.type === type).sort((a, b) => b.depose_le.localeCompare(a.depose_le))[0];

@@ -3,6 +3,7 @@ import type { LigneQuittancement } from "@/app/agence/[orgId]/comptabilite/quitt
 import { lireEntitesPatrimoine, titulaireDuLoyer } from "./entites-patrimoine";
 import { aujourdhuiParis } from "./ged";
 import { lireToutesLesPages } from "./lecture-complete";
+import { nomComplet } from "./roles-personnes";
 import { ventilerLoyersMensuels } from "./loyers-parc-mois";
 
 export function lireSelectionLoyers(recherche: Record<string, string | string[] | undefined>, actuel = aujourdhuiParis()) {
@@ -27,6 +28,32 @@ export async function lireEcheancesMensuelles(supabase: SupabaseClient, orgId: s
     return !error && Array.isArray(data) && data.length < 1000 ? data : null;
   } catch {
     return null;
+  }
+}
+
+/** Le quittancement de chaque mois commencé de l'année. Un mois illisible vaut `null` : la grille le dit, elle ne le vide pas. */
+export async function lireLoyersAnnee(db: SupabaseClient, orgId: string, annee: number, aujourdHui: string): Promise<(LigneQuittancement[] | null)[]> {
+  const enCours = Number(aujourdHui.slice(0, 4)), dernier = annee < enCours ? 12 : annee > enCours ? 0 : Number(aujourdHui.slice(5, 7));
+  return Promise.all(Array.from({ length: dernier }, (_, i) => lireEcheancesMensuelles(db, orgId, `${annee}-${String(i + 1).padStart(2, "0")}`)));
+}
+
+/**
+ * Le nom du locataire de chaque bail, écrit « Prénom Nom » comme sur sa fiche et dans les impayés ; le quittancement écrit
+ * « Nom Prénom ». Lecture d'appoint : en échec, l'écran garde le nom du quittancement.
+ */
+export async function lireNomsDesLocataires(db: SupabaseClient, orgId: string): Promise<Map<string, string>> {
+  try {
+    const [baux, personnes] = await Promise.all([
+      lireToutesLesPages<{ id: string; locataire_principal: string | null }>((debut, fin) => db.from("baux").select("id,locataire_principal", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin), b => b.id),
+      lireToutesLesPages<{ id: string; nom: string; prenom: string | null }>((debut, fin) => db.from("persons").select("id,nom,prenom", { count: "exact" })
+        .eq("organization_id", orgId).order("id").range(debut, fin), p => p.id),
+    ]);
+    if (baux.echec || personnes.echec) return new Map();
+    const noms = new Map(personnes.lignes.map(p => [p.id, nomComplet(p)]));
+    return new Map(baux.lignes.flatMap(b => { const nom = b.locataire_principal ? noms.get(b.locataire_principal) : undefined; return nom ? [[b.id, nom] as const] : []; }));
+  } catch {
+    return new Map();
   }
 }
 

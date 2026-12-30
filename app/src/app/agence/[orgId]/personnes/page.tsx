@@ -33,11 +33,11 @@ export async function generateMetadata(props: PageProps<"/agence/[orgId]/personn
 // sinon elle n'apprend rien.
 export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/personnes">) {
   const { orgId } = await props.params;
-  const { supabase, role, user } = await verifierAccesEspace(orgId);
+  const { supabase, role, user, estProprietaire } = await verifierAccesEspace(orgId);
+  const base = baseEspace(orgId, estProprietaire);
   // Audit du 01/12/2026 : une fiche créée depuis un bail en préparation y revient (lib/retour-bail-personne.ts).
   const demande = await props.searchParams;
   const retourDemande = lireRetourBailPersonne(demande);
-  const estProprietaire = role === "proprietaire_direct";
 
   const aujourdhui = aujourdhuiParis();
   const [
@@ -247,7 +247,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
         liste={<ListePersonnes orgId={orgId} personnes={fiches} listeIllisible={Boolean(erreurPersonnes)} rolesIllisibles={rolesIllisibles} estBailleurDirect={estProprietaire}
           moisCourt={MOIS_COURTS[Number(mois.slice(5, 7)) - 1]} choisie={choisie?.id ?? null}
           apercu={choisie && <Suspense key={choisie.id} fallback={<div className={listeFiche.carte} aria-hidden="true" style={{ minHeight: 420 }} />}>
-            <ApercuPersonne supabase={supabase} orgId={orgId} base={baseEspace(orgId, true)} personne={choisie} annee={Number(mois.slice(0, 4))}
+            <ApercuPersonne supabase={supabase} orgId={orgId} base={base} personne={choisie} annee={Number(mois.slice(0, 4))}
               bail={bailChoisi ? { id: bailChoisi.id, debut: bailChoisi.date_debut, fin: termes.get(bailChoisi.id) ?? null, loyer: totalLoyersDuParc([{ lot_id: "", loyer_hc: bailChoisi.loyer_hc, charges: bailChoisi.charges }], new Set([""])) } : null} />
           </Suspense>} />}
         creation={<FormulairePersonne compteId={user.id} orgId={orgId} lots={lotsRattachables} estBailleurDirect={role === "proprietaire_direct"} suiteBail={suiteBail} />}

@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { correspond, correspondFichePersonne, normaliser, rolesDePersonne, sansRoleEnCours } from "../src/lib/roles-personnes";
-import { loyersDeLAnnee, phraseDesLoyers } from "@/app/agence/[orgId]/personnes/apercu-personne";
+import { loyersDeLAnnee, phraseDesLoyers } from "@/lib/loyers-annee";
 import { AnnuaireProprietaire } from "../src/app/agence/[orgId]/personnes/annuaire-proprietaire";
 
 vi.mock("next/navigation", async (original) => ({ ...await original<object>(), useRouter: () => ({ push: () => undefined }) }));

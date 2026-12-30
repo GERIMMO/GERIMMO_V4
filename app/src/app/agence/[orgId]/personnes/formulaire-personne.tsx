@@ -211,6 +211,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
           <legend className="sr-only">Identité</legend>
           {estProprio && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={morale} onChange={e=>setMorale(e.target.checked)} />Personne morale (SCI, société…)</label>}
           {personneMorale && <label className="block space-y-1 text-sm">Type de société<select name="qualite" value={qualiteSociete} onChange={e => setQualiteSociete(e.target.value as BrouillonPersonne["qualiteSociete"])} className="min-h-11 w-full rounded-lg border border-border bg-background px-3"><option value="SCI">SCI</option><option value="SCI familiale">SCI familiale</option><option value="Personne morale">Autre société</option></select></label>}
+          {personneMorale && estBailleurDirect && qualiteSociete !== "Personne morale" && <p className={styles.note}>Avant la signature électronique d’un bail de cette SCI, désignez son représentant légal ou une personne habilitée dans l’étape « Personnes » du bail.</p>}
           <div className={styles.grille}>
             {personneMorale && champ("siren", "SIREN", { facultatif:true, max:16, aide:"Les neuf chiffres qui identifient la société." })}
             {champ("nom",personneMorale ? "Raison sociale" : "Nom",{autoComplete:personneMorale ? "organization" : "family-name",large:personneMorale})}

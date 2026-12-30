@@ -18,6 +18,9 @@ vi.mock("@/lib/supabase/server", async () => (await import("./audit-gestes-parc-
 vi.mock("next/cache", async () => (await import("./audit-gestes-parc-banc.test")).simulacreCache());
 vi.mock("next/navigation", async () => (await import("./audit-gestes-parc-banc.test")).simulacreNavigation());
 vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => null }));
+vi.mock("@/lib/validation-adresse-bien", async (original) => ({
+  ...(await original<typeof import("@/lib/validation-adresse-bien")>()), verifierAdresseBien: vi.fn().mockResolvedValue(null),
+}));
 
 import { ajouterEquipementCatalogue, ajouterPieceLot, cloreDetention, definirEquipementsLot, enregistrerInfosPratiques, modifierBien, rouvrirDetention, supprimerDetention, supprimerPieceLot } from "@/app/actions/parc";
 import { retablirBien, retirerBien } from "@/app/actions/retrait-bien";
@@ -66,7 +69,7 @@ describe.skipIf(!urlBase)("gestes du parc joués pour de vrai (actions serveur s
       oublierAppels();
       for (const [champs, message] of [
         [{ nom: "  " }, "La référence du bien est obligatoire."],
-        [{ city: "" }, "L’adresse complète du bien est obligatoire."],
+        [{ city: "" }, "La ville du bien est obligatoire."],
         [{ annee_construction: "" }, "L’année de construction est obligatoire."],
         [{ annee_construction: "19,5" }, "L’année de construction est obligatoire."],
       ] as const) {

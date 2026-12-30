@@ -74,8 +74,8 @@ describe("CSP et en-têtes (majeur, détail)", () => {
     .map((d) => d.trim())
     .find((d) => d.startsWith("connect-src"))!;
 
-  it("l'autocomplétion d'adresse n'est plus bloquée : api-adresse.data.gouv.fr est dans connect-src", () => {
-    expect(connect.split(/\s+/)).toContain("https://api-adresse.data.gouv.fr");
+  it("le géocodeur de l’IGN est autorisé par connect-src", () => {
+    expect(connect.split(/\s+/)).toContain("https://data.geopf.fr");
   });
 
   it("Cross-Origin-Opener-Policy est posé", () => {

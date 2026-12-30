@@ -57,17 +57,20 @@ test('propriétaire : un refus d’enregistrement reste visible sans perdre la s
   const href = await (await lienLotProprietaire(page)).getAttribute('href');
   await page.goto(href! + '?parcours=1&etape=bien');
   const formulaire = page.locator('form.saisie-bien');
-  await formulaire.locator('[name="nom"]').fill('   ');
+  const reference = formulaire.locator('[name="nom"]');
+  await reference.fill('   ');
   await formulaire.locator('[name="annee_construction"]').fill('1990');
   await formulaire.locator('[name="parties_communes"]').fill('Néant — essai de refus');
   await formulaire.locator('[name="acces_tic"]').fill('Fibre — saisie à conserver');
-  // Les espaces passent le contrôle HTML required, mais le serveur les refuse
-  // avant toute écriture. Aucune donnée du bien n’est changée par cet essai.
+  // Le formulaire traite les espaces seuls comme un champ vide avant l’envoi.
+  // Le propriétaire peut corriger ce champ sans ressaisir le reste.
   for (let tentative = 0; tentative < 2; tentative++) {
     await formulaire.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     const erreur = formulaire.getByRole('alert');
     await expect(erreur).toHaveText('La référence du bien est obligatoire.');
-    await expect(erreur).toBeFocused();
+    await expect(reference).toHaveAttribute('aria-invalid', 'true');
+    await expect(reference).toHaveAccessibleDescription('La référence du bien est obligatoire.');
+    await expect(reference).toBeFocused();
     await expect(erreur).toBeInViewport();
     await expect(formulaire.locator('[name="parties_communes"]')).toHaveValue('Néant — essai de refus');
     await expect(formulaire.locator('[name="acces_tic"]')).toHaveValue('Fibre — saisie à conserver');

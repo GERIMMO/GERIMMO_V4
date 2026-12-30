@@ -302,7 +302,7 @@ export async function creerBien(page: Page, espace: string, nom: string) {
   await page.goto(`${espace}/parc/nouveau`);
   await expect(page.getByLabel(/^Nom du bien( \*)?$/)).toBeVisible();
   await saisir(page.getByLabel(/^Nom du bien( \*)?$/), nom);
-  await saisir(page.getByLabel(/^Adresse( \*)?$/), "12 rue de la Recette");
+  await saisir(page.getByLabel(/^Adresse( \*)?$/), "1 Place de la Comédie");
   await saisir(page.getByLabel("Code postal"), "69001");
   await saisir(page.getByLabel("Ville"), "Lyon");
   await saisir(page.getByLabel(/Année de construction/), "2005");

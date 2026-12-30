@@ -1,3 +1,4 @@
+import { TYPES_LOT, type TypeLot } from "@/lib/type-lot";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, MapPin } from "lucide-react";
@@ -50,6 +51,7 @@ export const metadata = { title: `Parc — ${MARQUE.nom}` };
 type LotResume = {
   id: string;
   nom: string;
+  type_lot: TypeLot;
   etat: string;
   surface_m2: number | null;
   pieces: number | null;
@@ -461,7 +463,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                     <span className="min-w-0 flex-1 text-left text-[13px]">
                       <b className="block break-words font-medium">{lot.nom === "Lot unique" ? bien.nom : lot.nom}</b>
                       <span className="mt-1 block text-xs text-muted-foreground">
-                        {TYPES_BIEN[bien.type] ?? bien.type} · {lot.surface_m2 !== null ? formaterSurface(lot.surface_m2) : "Surface non renseignée"}
+                        {TYPES_LOT[lot.type_lot]} · {lot.surface_m2 !== null ? formaterSurface(lot.surface_m2) : "Surface non renseignée"}
                       </span>
                       <span className="mt-1 block break-words text-xs text-muted-foreground">
                         {bien.address_line1}, {bien.postal_code} {bien.city}

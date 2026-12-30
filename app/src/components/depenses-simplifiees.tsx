@@ -11,7 +11,7 @@ import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { ajouterDepenseSimple } from "@/app/actions/depense-simple";
 import { proposerLectureDocument } from "@/app/actions/lecture-document";
 import type { EtatConsommations } from "@/app/actions/consommations";
-import { CATEGORIES_FOURNITURE } from "@/lib/consommations";
+import { CATEGORIES_FOURNITURE, ROLES_FOURNITURE, type RoleFourniture } from "@/lib/consommations";
 import { contexteDepenseSimple, naturePourFacture, valeursLectureFacture } from "@/lib/contexte-depense-simple";
 import { FormulairesConsommations, FicheFactureFourniture, type Props } from "./consommations-formulaires";
 import { BoutonEnvoi } from "./ui/bouton-envoi";
@@ -29,7 +29,7 @@ export function DepensesSimplifiees(p: Props & { masquerVide?: boolean }) {
     {ouvert && <Saisie p={p} fermer={(id)=>{setOuvert(false);if(id)setFactureActive(id);}}/>}
     {p.factures.length > 0 ? <ul className={styles.factures}>{p.factures.map(f=>{
       const c=contrats.get(f.contrat_id);if(!c)return null;
-      return <li key={f.id}><div className={styles.facture}><div><strong>{c.fournisseur}</strong><span>{CATEGORIES_FOURNITURE[c.categorie]} · {p.repartitions.find(r => r.facture_id === f.id)?.statut === "validee" ? "Répartition validée" : p.repartitions.some(r => r.facture_id === f.id) ? "À vérifier" : "À répartir"}</span></div></div>
+      return <li key={f.id}><div className={styles.facture}><div><strong>{c.fournisseur}</strong><span>{CATEGORIES_FOURNITURE[c.categorie]} · {p.repartitions.find(r => r.facture_id === f.id)?.statut === "validee" ? "Répartition validée" : c.role_payeur === "locataire" ? "Règlement direct" : p.repartitions.some(r => r.facture_id === f.id) ? "À vérifier" : "À répartir"}</span></div></div>
         <FicheFactureFourniture key={`${f.id}:${factureActive===f.id}`} p={p} c={c} f={f} repartirDirectement={factureActive===f.id}/>
 
       </li>;
@@ -58,6 +58,9 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
   const contexte=contexteDepenseSimple(p.contrats,lotId||null);
   const contrats = p.contrats.filter(c => c.lot_id === (lotId || null));
   const categorie = naturePourFacture(natureSaisie, natureLue, contrats, fournisseur);
+  const contratConnu = contrats.find(c => c.actif && c.fournisseur === fournisseur.trim() && c.categorie === categorie);
+  const [payeurSaisi, choisirPayeur] = useState<RoleFourniture>("proprietaire");
+  const reglementDirect = (contratConnu ? contratConnu.role_payeur : payeurSaisi) === "locataire";
   async function lire(){
     if(lecture)return;
     const doc=fichier.current?.files?.[0];if(!doc){setMessage("Choisissez d’abord votre facture.");fichier.current?.focus();return;}
@@ -96,12 +99,18 @@ function Saisie({p,fermer,guide=false}:{p:Props;fermer:(id?:string)=>void;guide?
       {!p.lotId && lots.length > 0 ? <label>Concerne<select name="lot_id" value={lotId} onChange={e=>{const id=e.target.value;setLotId(id);}}><option value="">Tout le bien / parties communes</option>{lots.map(l=><option key={l.id} value={l.id}>{l.nom}</option>)}</select></label>:<input name="lot_id" type="hidden" value={lotId}/>}
       <label>Début de la période<input name="periode_debut" type="date" required/></label><label>Fin de la période<input name="periode_fin" type="date" required/></label>
     </div>
+    {contratConnu ? <p className={styles.aide}>Contrat repris · Souscrit par {contratConnu.role_souscripteur ? ROLES_FOURNITURE[contratConnu.role_souscripteur] : contratConnu.souscripteur || "à renseigner"} · Payé par {contratConnu.role_payeur ? ROLES_FOURNITURE[contratConnu.role_payeur] : contratConnu.payeur || "à renseigner"}</p> : <div className={styles.champs}>
+      <label>Souscrit par<select name="role_souscripteur" defaultValue="proprietaire">{Object.entries(ROLES_FOURNITURE).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}</select></label>
+      <label>Payé par<select name="role_payeur" value={payeurSaisi} onChange={event => choisirPayeur(event.target.value as RoleFourniture)}>{Object.entries(ROLES_FOURNITURE).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}</select></label>
+    </div>}
     {categorie==="teom" && <p className={styles.aide}>Recopiez uniquement le montant de la ligne « taxe d’enlèvement des ordures ménagères » et ses frais de gestion. Le total de l’avis fiscal n’est pas repris automatiquement.</p>}
     <p className={styles.aide}>Les dates de la facture servent à calculer la part de chaque location. Les informations incertaines restent à compléter.</p>
     <details><summary>Référence, abonnement et frais non récupérables</summary><div className={styles.champs}><label>Référence<input name="reference" maxLength={150} placeholder="Reprise du nom du fichier si vide"/></label><label>Abonnement compris dans le total<input name="frais_fixes" inputMode="decimal" placeholder="0,00 €"/></label><label>Frais de gestion non récupérables<input name="frais_gestion" inputMode="decimal" placeholder="0,00 €"/></label></div></details>
     {etat.erreur && <p role="alert" className={styles.erreur}>{etat.erreur}</p>}
-    <label><input type="checkbox" name="automatique" defaultChecked/> Préparer automatiquement les relevés et la répartition</label>
-    <p className={styles.aide}>Vérifiez les montants proposés avant de valider la répartition et de partager les décomptes.</p>
+    {reglementDirect ? <p className={styles.aide}>Le locataire règle cette facture directement au fournisseur.</p> : <>
+      <label><input type="checkbox" name="automatique" defaultChecked/> Préparer automatiquement les relevés et la répartition</label>
+      <p className={styles.aide}>Vérifiez les montants proposés avant de valider la répartition et de partager les décomptes.</p>
+    </>}
     <div className={consoStyles.piedParcours}>
       {guide && <BoutonEnvoi name="suite" value="conserver" variant="outline" enCours={pending} disabled={lecture}>Enregistrer pour plus tard</BoutonEnvoi>}
       <BoutonEnvoi name="suite" value="repartir" enCours={pending} disabled={lecture} enCoursTexte="Enregistrement…">{guide ? "Enregistrer la facture" : "Enregistrer la dépense"}</BoutonEnvoi></div>

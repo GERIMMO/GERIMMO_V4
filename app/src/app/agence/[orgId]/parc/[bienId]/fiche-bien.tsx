@@ -1,3 +1,6 @@
+import { comparerLotsParType, TYPES_LOT, type TypeLot } from "@/lib/type-lot";
+import { nombreAffiche } from "@/lib/nombre-affiche";
+import { CATEGORIES_FOURNITURE } from "@/lib/consommations";
 import { DepliantBien } from "./depliant-bien";
 import styles from "./fiche-bien.module.css";
 import { lireLiensConsommations } from "@/lib/lecture-consommations";
@@ -76,7 +79,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
     { data: bien, error: erreurBien },
     { data: lots, error: erreurLots },
     { data: diagnostics, error: erreurDiagnostics },
-    { data: cle, error: erreurCle },
+    { data: clesCharges, error: erreurCle },
     { data: infos, error: erreurInfos },
     { data: detentionsBien, error: erreurDetentions },
     { data: annonces, error: erreurAnnonces },
@@ -89,7 +92,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
       .maybeSingle(),
     supabase
       .from("lots")
-      .select("id, nom, etat, surface_m2, tantieme, pieces, meuble")
+      .select("id, nom, etat, surface_m2, tantieme, pieces, meuble, type_lot")
       .eq("bien_id", bienId)
       .order("created_at"),
     supabase
@@ -100,10 +103,10 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
       .order("type"),
     supabase
       .from("cles_repartition")
-      .select("id, mode, date_effet, cle_repartition_lignes(lot_id, pourcentage)")
+      .select("id, mode, date_effet, categorie_fourniture, cle_repartition_lignes(lot_id, pourcentage)")
       .eq("bien_id", bienId)
       .is("invalidated_at", null)
-      .maybeSingle(),
+      .order("categorie_fourniture", { nullsFirst: true }),
     supabase
       .from("bien_infos_pratiques")
       .select("sortie_poubelles, local_poubelles, gardien, travaux, stationnement, autres")
@@ -150,6 +153,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
 
   // Blocages de mise en location, affichés directement sur la fiche bien :
   // en mono-lot personne n'ouvre la fiche lot pour y trouver le bouton
+  const clesActives = clesCharges ?? [];
   const { data: blocagesBien, error: erreurBlocages } = await supabase.rpc("lots_blocages_location", {
     p_org: orgId,
     p_bien: bienId,
@@ -161,12 +165,13 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
     ])
   );
 
-  const lotsActifs = (lots ?? []).filter((l) => l.etat !== "archive");
+  const lotsTries = ((lots ?? []) as ((NonNullable<typeof lots>)[number] & { type_lot: TypeLot })[]).sort(comparerLotsParType);
+  const lotsActifs = lotsTries.filter((l) => l.etat !== "archive");
   // Les lots ARCHIVÉS restent listés (la fiche bien est le seul chemin vers le
   // bouton de réactivation), mais ils étaient comptés nulle part : le titre
   // annonçait « 2 lots » au-dessus d'une liste de trois (relevé du 11/09).
   // Ils passent désormais en fin de liste et le titre les nomme.
-  const lotsArchives = (lots ?? []).filter((l) => l.etat === "archive");
+  const lotsArchives = lotsTries.filter((l) => l.etat === "archive");
   const lotsAffiches = [...lotsActifs, ...lotsArchives];
   const multiLots = lotsActifs.length > 1;
   const { data: chambresDuBien, error: erreurChambres } = lotsActifs.length
@@ -279,7 +284,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
       ancre: "diagnostics",
     });
   }
-  if (multiLots && !cle) {
+  if (multiLots && !clesActives.length) {
     attention.push({
       cle: "cle",
       texte:
@@ -343,7 +348,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
       <Card id="lots" className={`scroll-mt-20 ${estProprietaire?styles.locations:""}`}>
         <CardHeader>
           <CardTitle className="text-base">
-            <span className="bien-visuel-titre"><IconeTrait nom="cle" />{estProprietaire?`Logements · ${lotsActifs.length}`:multiLots ? `Les ${lotsActifs.length} lots` : lotsAffiches.length ? "Le lot" : "Lots du bien"}</span>
+            <span className="bien-visuel-titre"><IconeTrait nom="cle" />{estProprietaire?`Lots · ${lotsActifs.length}`:multiLots ? `Les ${lotsActifs.length} lots` : lotsAffiches.length ? "Le lot" : "Lots du bien"}</span>
             {lotsArchives.length > 0
               ? ` · ${lotsArchives.length} archivé${lotsArchives.length > 1 ? "s" : ""}`
               : ""}
@@ -388,7 +393,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
               const blocages = blocagesParLot.get(lot.id) ?? [];
               const colocation = chambresDuBien?.some(chambre => chambre.lot_id === lot.id) || locationsCourantes.data?.some(bail => bail.lot_id === lot.id && bail.type === "colocation");
               const IconeLot = colocation ? UsersRound : lot.meuble ? Sofa : bien.type === "maison" ? House : Building2;
-              const typeLot = colocation ? "Colocation" : lot.meuble ? "Logement meublé" : "Logement non meublé";
+              const typeLot = lot.type_lot !== "logement" ? TYPES_LOT[lot.type_lot] : colocation ? "Colocation" : lot.meuble ? "Logement meublé" : "Logement non meublé";
               const propres = blocages.filter((b) => !blocagesCommuns.includes(b));
               return (
                 <li key={lot.id} className={`space-y-2 py-3 ${lot.etat === "archive" ? "opacity-60" : ""}`}>
@@ -414,7 +419,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {formaterSurface(lot.surface_m2)}
-                      {lot.pieces ? ` · ${lot.pieces} pièce${lot.pieces > 1 ? "s" : ""}` : ""}
+                      {lot.type_lot === "logement" && lot.pieces ? ` · ${lot.pieces} pièce${lot.pieces > 1 ? "s" : ""}` : ""}
                     </span>
                     {blocages.length > 0 && (
                       <BadgeStatut ton="attente">{blocages.length} à régler</BadgeStatut>
@@ -444,7 +449,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                     </details>
                   )}
 
-                  {!traverseeLectureSeule && <details className={styles.optionsLot}><summary>Options du logement</summary>                  <BoutonsEtatLot
+                  {!traverseeLectureSeule && <details className={styles.optionsLot}><summary>{lot.type_lot === "logement" ? "Options du logement" : "Options du lot"}</summary>                  <BoutonsEtatLot
                     orgId={orgId}
                     bienId={bienId}
                     lotId={lot.id}
@@ -571,11 +576,9 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
             <SectionLot
               id="cle"
               titre="Clé de répartition"
-              alerte={cle ? undefined : "À valider"}
+              alerte={clesActives.length ? undefined : "À valider"}
               resume={
-                cle
-                  ? `En vigueur (${MODES_CLE[cle.mode] ?? cle.mode}, effet au ${formaterDate(cle.date_effet)})`
-                  : "À valider"
+                clesActives.length ? `${clesActives.length} ${clesActives.length > 1 ? "clés en vigueur" : "clé en vigueur"}` : "À valider"
               }
             >
               <div className="space-y-4">
@@ -583,20 +586,23 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                   100 % exactement, datée, jamais recalculée rétroactivement — une
                   clé fausse fausse toutes les régularisations du bien.
                 </p>
-                {cle ? (
-                  <ul className="flex flex-wrap gap-1.5">
+                {clesActives.length ? clesActives.map(cle => (
+                  <div key={cle.id}>
+                    <p className="mb-1 text-sm font-medium">{cle.categorie_fourniture ? CATEGORIES_FOURNITURE[cle.categorie_fourniture as keyof typeof CATEGORIES_FOURNITURE] : "Clé générale du bâtiment"} · {MODES_CLE[cle.mode] ?? cle.mode} · effet au {formaterDate(cle.date_effet)}</p>
+                    <ul className="flex flex-wrap gap-1.5">
                     {(cle.cle_repartition_lignes as { lot_id: string; pourcentage: number }[]).map(
                       (ligne) => {
                         const lot = (lots ?? []).find((l) => l.id === ligne.lot_id);
                         return (
                           <li key={ligne.lot_id} className="puce puce-grise">
-                            {lot?.nom ?? "Lot"} : {ligne.pourcentage} %
+                            {lot?.nom ?? "Lot"} : {Number(ligne.pourcentage) ? `${nombreAffiche(Number(ligne.pourcentage))} %` : "exclu"}
                           </li>
                         );
                       }
                     )}
-                  </ul>
-                ) : (
+                    </ul>
+                  </div>
+                )) : (
                   <p className="text-sm text-warning-soft-foreground">
                     Aucune clé valide : les lots ne peuvent pas passer en disponible
                     tant qu’elle n’est pas validée.
@@ -606,7 +612,8 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                   // Remonté à neuf quand la structure des lots change (découpage)
                   key={lotsActifs.map((l) => l.id).join("-")}
                   aujourdHui={aujourdhuiParis()}
-                  proposerDate={!cle}
+                  proposerDate={!clesActives.some(cle => !cle.categorie_fourniture)}
+                  categoriesExistantes={clesActives.map(cle => cle.categorie_fourniture)}
                   orgId={orgId}
                   bienId={bienId}
                   lots={lotsActifs.map((l) => ({

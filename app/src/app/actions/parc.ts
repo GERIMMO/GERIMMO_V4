@@ -1,4 +1,5 @@
 "use server";
+import { estTypeLot, natureLotDuBien } from "@/lib/type-lot";
 import { isDeepStrictEqual } from "node:util";
 import { resoudreDepotsFormulaire } from "@/lib/depot-direct";
 
@@ -121,7 +122,7 @@ export async function creerBien(
   }
   // Questionnaire progressif : un bien divisé arrive avec sa liste de lots.
   // Le serveur transmet une seule demande atomique, incluant tous les lots.
-  type LotSaisi = { nom?: string; surface?: string; pieces?: string };
+  type LotSaisi = { nom?: string; surface?: string; pieces?: string; type_lot?: string };
   let lotsSaisis: LotSaisi[] = [];
   const lotsBrut = String(formData.get("lots") ?? "").trim();
   if (lotsBrut) {
@@ -144,18 +145,28 @@ export async function creerBien(
   const lotsAValider = lotsSaisis.length > 0 ? lotsSaisis : [{ surface, pieces }];
   // La surface se lit sur le texte tel que tapé (« 45,5 » vaut 45,5) : le champ est en `type="text"`, jamais
   // `type="number"` qui donne 455 à un navigateur non francophone (VER-TS-02). Illisible, elle est refusée en le disant.
-  const surfaces: number[] = [];
+  const typeParDefaut = natureLotDuBien(type);
+  const lotsPourCreation = [];
   for (const lot of lotsAValider) {
-    const brute = String(lot.surface ?? "").trim();
-    const lue = brute ? lireDecimal(brute) : null;
-    if (lue && "erreur" in lue) return { erreur: erreurDuChamp("Surface habitable", lue.erreur), valeurs };
-    surfaces.push(lue ? lue.valeur : 0);
+    const nature = lot.type_lot || typeParDefaut;
+    if (!estTypeLot(nature)) return { erreur: "Choisissez un type de lot proposé.", valeurs };
+    const lue = lireDecimalFacultatif(String(lot.surface ?? ""));
+    if ("erreur" in lue) return { erreur: erreurDuChamp("Surface du lot", lue.erreur), valeurs };
+    const surface = lue.valeur;
+    const piecesSaisies = nature === "logement" ? String(lot.pieces ?? "").trim() : "";
+    const pieces = piecesSaisies ? Number(piecesSaisies) : null;
+    if ((surface !== null && surface <= 0) || (pieces !== null && (!Number.isInteger(pieces) || pieces < 1))) {
+      return { erreur: "Indiquez une surface positive et un nombre de pièces entier.", valeurs };
+    }
+    if (nature === "logement" && (surface === null || pieces === null)) {
+      return { erreur: "La surface habitable et le nombre de pièces sont obligatoires pour chaque logement.", valeurs };
+    }
+    if (lot.nom !== undefined && typeof lot.nom !== "string") return { erreur: "Vérifiez le nom du lot.", valeurs };
+    const refus = surface !== null && verifierSurface(surface, "La surface d’un lot");
+    if (refus) return { erreur: refus, valeurs };
+    lotsPourCreation.push({ nom: lot.nom?.trim() || null, surface_m2: surface, pieces: nature === "logement" ? pieces : null,
+      ...(nature !== typeParDefaut ? { type_lot: nature } : {}) });
   }
-  if (lotsAValider.some((lot, i) => surfaces[i] <= 0 || !lot.pieces || !Number.isInteger(Number(lot.pieces)) || Number(lot.pieces) < 1 || (lot.nom !== undefined && typeof lot.nom !== "string"))) {
-    return { erreur: "La surface habitable et le nombre de pièces sont obligatoires pour chaque lot.", valeurs };
-  }
-  const surfaceTropGrande = surfaces.map((valeur) => verifierSurface(valeur, "La surface d’un lot")).find(Boolean);
-  if (surfaceTropGrande) return { erreur: surfaceTropGrande, valeurs };
 
   const creation = String(formData.get("creation_id") ?? _etat.valeurs?.creation_id ?? "");
   if (!estUuid(creation)) {
@@ -167,7 +178,7 @@ export async function creerBien(
     nom, type, ...adresse, address_line2: adresse2 || null, annee_construction: Number(annee),
     copropriete: formData.get("copropriete") === "on",
     parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: commune,
-    lots: lotsAValider.map((l, i) => ({ nom: l.nom?.trim() || null, surface_m2: surfaces[i], pieces: Number(l.pieces) })),
+    lots: lotsPourCreation,
   };
   let resultat: ResultatCreationBien;
   try {
@@ -298,27 +309,31 @@ export async function modifierLot(
   if ("erreur" in tantiemeLu) return { erreur: erreurDuChamp("Tantième", tantiemeLu.erreur), valeurs };
   if (!nom) return { erreur: "Le nom du lot est obligatoire.", valeurs };
 
+  const lotLu = await supabase.from("lots").select("type_lot,identifiant_fiscal")
+    .eq("id", lotId).eq("bien_id", bienId).eq("organization_id", orgId).maybeSingle();
+  if (lotLu.error || !lotLu.data) return { erreur: "Ce lot n’est pas accessible.", valeurs };
+  const nature = String(formData.get("type_lot") ?? lotLu.data.type_lot);
+  if (!estTypeLot(nature)) return { erreur: "Choisissez un type de lot proposé.", valeurs };
+  const habitation = nature === "logement";
+
   const fiscalSaisi = String(formData.get("identifiant_fiscal") ?? "");
   const fiscalLu = lireIdentifiantFiscalLogement(fiscalSaisi);
   let conserverFiscal = false;
   if (fiscalSaisi.trim() && ("erreur" in fiscalLu || fiscalLu.valeur !== fiscalSaisi)) {
     // Une ancienne valeur identique à la base ne bloque pas la modification d'un autre champ.
-    const { data: lotActuel, error } = await supabase.from("lots").select("identifiant_fiscal")
-      .eq("id", lotId).eq("organization_id", orgId).maybeSingle();
-    if (error) return { erreur: sansJargon(error.message), valeurs };
-    conserverFiscal = lotActuel?.identifiant_fiscal?.trim() === fiscalSaisi.trim();
+    conserverFiscal = lotLu.data.identifiant_fiscal?.trim() === fiscalSaisi.trim();
   }
   if ("erreur" in fiscalLu && !conserverFiscal) return { erreur: fiscalLu.erreur, champErreur: "identifiant_fiscal", valeurs };
 
-  for (const champ of ["description", "chauffage", "eau_chaude", "locaux_privatifs"]) {
+  for (const champ of habitation ? ["description", "chauffage", "eau_chaude", "locaux_privatifs"] : []) {
     if (!String(formData.get(champ) ?? "").trim()) {
       return { erreur: "Renseignez tous les champs du logement destinés au bail. Indiquez « Néant » lorsqu’un élément ne s’applique pas.", valeurs };
     }
   }
-  if (formData.has("surface_m2") && !String(formData.get("surface_m2") ?? "").trim()) {
+  if (habitation && formData.has("surface_m2") && !String(formData.get("surface_m2") ?? "").trim()) {
     return { erreur: "La surface habitable est obligatoire.", champErreur: "surface_m2", valeurs };
   }
-  if (formData.has("pieces") && !String(formData.get("pieces") ?? "").trim()) {
+  if (habitation && formData.has("pieces") && !String(formData.get("pieces") ?? "").trim()) {
     return { erreur: "Le nombre de pièces est obligatoire.", valeurs };
   }
 
@@ -337,7 +352,8 @@ export async function modifierLot(
     eau_chaude: String(formData.get("eau_chaude") ?? "").trim() || null,
     locaux_privatifs: String(formData.get("locaux_privatifs") ?? "").trim() || null,
   };
-  if (!conserverFiscal && "valeur" in fiscalLu) maj.identifiant_fiscal = fiscalLu.valeur;
+  if (formData.has("type_lot")) maj.type_lot = nature;
+  if (formData.has("identifiant_fiscal") && !conserverFiscal && "valeur" in fiscalLu) maj.identifiant_fiscal = fiscalLu.valeur;
   for (const champ of ["surface_m2", "surface_carrez", "pieces"] as const) {
     if (!formData.has(champ)) continue;
     if (champ === "pieces") {
@@ -435,15 +451,23 @@ export async function decouperBien(
 
   const noms = formData.getAll("lot_nom").map((n) => String(n).trim());
   const surfaces = formData.getAll("lot_surface").map((s) => String(s).trim());
+  const types = formData.getAll("lot_type");
+  const pieces = formData.getAll("lot_pieces");
   // La surface, facultative, se lit sur le texte tel que tapé (« 45,5 » vaut 45,5) : champ en `type="text"`, jamais
   // `type="number"` qui donne 455 à un navigateur non francophone (VER-TS-02). Vide, elle reste vide pour la base.
-  const lots: { nom: string; surface_m2: number | "" }[] = [];
+  const lots: { nom: string; surface_m2: number | ""; type_lot?: string; pieces?: number | null }[] = [];
   for (const [i, nom] of noms.entries()) {
     if (nom.length === 0) continue;
     const lue = lireDecimalFacultatif(surfaces[i] ?? "");
     if ("erreur" in lue) return { erreur: erreurDuChamp("Surface d’un lot", lue.erreur) };
     if (lue.valeur !== null && lue.valeur <= 0) return { erreur: "La surface d’un lot doit être supérieure à zéro." };
-    lots.push({ nom, surface_m2: lue.valeur ?? "" });
+    const nature = String(types[i] || natureLotDuBien(bien.type));
+    if (!estTypeLot(nature)) return { erreur: "Choisissez un type de lot proposé." };
+    const nombrePieces = String(pieces[i] ?? "").trim() ? Number(pieces[i]) : null;
+    if (types.length && nature === "logement" && (lue.valeur === null || !nombrePieces || !Number.isInteger(nombrePieces) || nombrePieces < 1)) {
+      return { erreur: "Indiquez la surface et les pièces de chaque logement." };
+    }
+    lots.push({ nom, surface_m2: lue.valeur ?? "", type_lot: nature, pieces: nature === "logement" ? nombrePieces : null });
   }
   if (lots.length === 0) return { erreur: "Renseigner au moins un lot à créer." };
 
@@ -1048,6 +1072,7 @@ export async function validerCle(
     p_mode: mode,
     p_lignes: lignes,
     p_date_effet: String(formData.get("date_effet") || aujourdhuiParis()),
+    p_categorie: String(formData.get("categorie_fourniture") ?? "") || null,
   });
   if (error) return { erreur: `Validation impossible : ${sansJargon(error.message)}` };
 

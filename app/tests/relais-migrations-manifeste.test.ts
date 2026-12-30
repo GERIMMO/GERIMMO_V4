@@ -455,6 +455,8 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261229091955_accord_devis_prestataire_indisponible.sql",
       "20261229200325_zone_tendue_commune_bail.sql",
       "20261229200326_attestation_demandee_ferme_alerte.sql",
+      "20261230164000_nature_lots_et_annexes.sql",
+      "20261230165000_cles_charges_et_contrats_compteurs.sql",
     ]);
   });
 

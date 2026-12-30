@@ -85,7 +85,8 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
           .eq("type", saisie.type).eq("unite", saisie.unite).maybeSingle();
         if (!scopeLot || lecture.error || !lecture.data) return { erreur: "Choisissez un compteur principal du bâtiment avec le même fluide et la même unité." };
       }
-      const row = { ...saisie, compteur_principal_id: principal, organization_id: orgId, bien_id: bienId, lot_id: scopeLot, bail_referent: bail, personne_referente: personne };
+      const contrat = id(f, "contrat_id", true);
+      const row = { ...saisie, contrat_id: contrat, compteur_principal_id: principal, organization_id: orgId, bien_id: bienId, lot_id: scopeLot, bail_referent: bail, personne_referente: personne };
       const q = cible ? supabase.from("compteurs_consommation").update(row).eq("id", cible).eq("organization_id", orgId).eq("bien_id", bienId) : supabase.from("compteurs_consommation").insert(row);
       const r = await q.select("id").single(); erreur = r.error;
       if (!erreur) {
@@ -105,7 +106,7 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
     } else if (action === "facture") {
       const saisie = saisieFacture(f);
       const contrat = id(f, "contrat_id")!;
-      const { data } = await supabase.from("contrats_fourniture").select("id,lot_id").eq("id", contrat).eq("organization_id", orgId).eq("bien_id", bienId).maybeSingle();
+      const { data } = await supabase.from("contrats_fourniture").select("id,lot_id,role_payeur").eq("id", contrat).eq("organization_id", orgId).eq("bien_id", bienId).maybeSingle();
       if (!data || (lotId && data.lot_id !== lotId)) return { erreur: "Ce contrat n’est pas accessible depuis cette fiche." };
       // Le document peut être repris après une erreur de validation, sans dépôt en double.
       let docId = id(f, "document_id", true);
@@ -135,10 +136,11 @@ export async function enregistrerConsommation(orgId: string, bienId: string, lot
       const dejaLa = factureDejaEnregistree(error);
       if (dejaLa) { actualiser(orgId); return { erreur: dejaLa, ...reprise }; }
       if (error || !factureCreee) return { erreur: sansJargon(error?.message ?? "La facture n’a pas pu être conservée."), ...reprise };
-      const automatique=f.get("automatique")==="on" && f.get("suite")!=="conserver";
+      const direct = data.role_payeur === "locataire";
+      const automatique = !direct && f.get("automatique") === "on" && f.get("suite") !== "conserver";
       const auto=automatique ? await supabase.rpc("regler_facture_automatique",{p_facture:factureCreee.id,p_actif:true}) : null;
       actualiser(orgId);
-      return { succes: auto?.error ? "Facture enregistrée. Activez la gestion automatique depuis son suivi." : automatique ? `Facture enregistrée. ${MARQUE.nom} prépare les calculs. Vous pourrez vérifier les montants avant de partager les décomptes.` : "Facture enregistrée. Vérifiez maintenant sa répartition.", factureId: factureCreee.id };
+      return { succes: direct ? "Facture enregistrée. Le locataire la règle directement au fournisseur." : auto?.error ? "Facture enregistrée. Activez la gestion automatique depuis son suivi." : automatique ? `Facture enregistrée. ${MARQUE.nom} prépare les calculs. Vous pourrez vérifier les montants avant de partager les décomptes.` : "Facture enregistrée. Vérifiez maintenant sa répartition.", factureId: factureCreee.id };
     } else if (action === "taxe_fonciere") {
       // Avis de taxe foncière (02/11/2026) : une saisie, deux usages. La ligne TEOM (et ses frais de gestion)
       // devient une facture du contrat « TEOM » du bâtiment, répartissable entre les locataires comme les autres

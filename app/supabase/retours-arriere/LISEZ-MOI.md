@@ -1336,3 +1336,7 @@ La migration `20261112195752_relances_apres_decompte.sql` attend une ancienne d�
 Pour rejouer la garde sur un banc de recette, défaire d’abord `20261129210823`, rejouer
 `20261112195752`, puis réappliquer `20261129210823`. Le test `finance-dates-rejeu.test.ts`
 compare les définitions finales.
+
+## Lots, annexes et charges par catégorie
+
+Sur un banc qui n’utilise aucun des nouveaux réglages, appliquer le retour `20261230165000`, puis `20261230164000`. Les scripts refusent de retirer un type de lot explicite, une clé dédiée, un rattachement de compteur ou un rôle déjà enregistré. Si ces données existent, conserver le schéma et corriger en avant pour que les anciennes interfaces ne puissent pas répartir une charge en ignorant une exclusion ou un paiement direct. Les décomptes validés, les justificatifs et les écritures restent conservés.

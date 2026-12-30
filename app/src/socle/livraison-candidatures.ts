@@ -22,14 +22,16 @@ export async function projeterCandidature(db: PoolClient, fait: Fait) {
   const offre = await db.query(
     "select id from socle.offres_location where organization_id=$1 and id=$2 for update",[org,offre_id]);
   const { rows: [p] } = await db.query(
-    `select p.revision_source,p.etat,exists(select from socle.projections_candidatures r
+    `select p.revision_source,p.etat,
+         (p.purgee_le is not null or p.purger_le<=clock_timestamp()) expiree,
+         exists(select from socle.projections_candidatures r
          where r.organization_id=p.organization_id and r.offre_id=p.offre_id
            and r.candidature_id=p.candidature_id and r.revision_source>p.revision_source) depassee
        from socle.projections_candidatures p where p.organization_id=$1 and p.offre_id=$2
          and p.candidature_id=$3 and p.id=$4 and p.evenement_id=$5`,
     [org,offre_id,candidature_id,projection_id,id]);
   if (!offre.rowCount || !p) throw new Error("Projection à reprendre.");
-  if (p.depassee) return;
+  if (p.depassee || p.expiree) return;
 
   // Le partage révoqué laisse le dossier visible à compléter. Le retrait
   // ne remplace jamais une personne déjà choisie par une autre.

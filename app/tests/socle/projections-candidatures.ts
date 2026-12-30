@@ -97,7 +97,7 @@ export function interrompreApresEcriture(pool: Pool, requete = /insert into socl
         release: db.release.bind(db),
         query: async (sql: string, valeurs?: unknown[]) => {
           const resultat = await db.query(sql, valeurs);
-          if (requete.test(sql) && resultat.rowCount === 1) {
+          if (requete.test(sql) && (resultat.rowCount ?? 0) > 0) {
             await db.query("select 1/0");
           }
           return resultat;

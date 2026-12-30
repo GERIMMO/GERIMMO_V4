@@ -62,9 +62,14 @@ export async function retenirCandidature(pool: Pool, cible: CibleDossiers, choix
         [organisationId,offreId,demande.revisionOffre]);
       if (!offre.rowCount) throw new Error(refus);
       const { rows: [selection] } = await db.query<{ id: string }>(
-        `update socle.selections_location set etat='retenue',choisi_par=$5,choisi_le=clock_timestamp()
+        `update socle.selections_location s set etat='retenue',choisi_par=$5,choisi_le=clock_timestamp()
            where organization_id=$1 and offre_id=$2 and candidature_id=$3 and revision_source=$4
-             and etat='active' returning id`,
+             and etat='active' and exists (
+               select from socle.projections_candidatures p
+                where p.organization_id=s.organization_id and p.offre_id=s.offre_id
+                  and p.candidature_id=s.candidature_id and p.revision_source=s.revision_source
+                  and p.purgee_le is null and (p.purger_le is null or p.purger_le>clock_timestamp())
+             ) returning id`,
         [organisationId,offreId,demande.candidatureId,demande.revision,compte]);
       if (!selection) throw new Error(refus);
       const { rows: [fait] } = await db.query<{ id: string }>(

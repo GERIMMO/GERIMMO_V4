@@ -449,6 +449,7 @@ describe("lot relais-alertes — manifeste et procédure de retour (sans base)",
       "20261229152136_socle_projection_offres.sql",
       "20261229172050_socle_acces_visites.sql",
       "20261229191301_socle_projections_candidatures.sql",
+      "20261230002608_socle_echeances_candidatures.sql",
     ]);
   });
 

@@ -3459,7 +3459,7 @@ h2 { font-size: var(--pas-section); }
 /* Sur les écrans prioritaires, les textes du parcours restent lisibles sans modifier la taille des titres. */
 .texte-lisible {
   min-inline-size: 0;
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
   overflow-wrap: break-word;
 }
 .texte-lisible :is(
@@ -3469,14 +3469,14 @@ h2 { font-size: var(--pas-section); }
   .public-page-intro p:not(.eyebrow, .public-essai), .offre-publique p:not(.offre-prix), .public-note,
   label, input, select, textarea
 ) {
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
 }
 .texte-lisible :is(
   .dossier-chiffres span, .dossier-chiffres small, .dossier-chiffres a, .ligne-info small, .rang small,
   .bouton-thira:not(.bouton-thira-icone), [role="tab"], .btn-or, .btn-secondaire,
   .offre-publique th, .offre-prix small, .outil-lien-carte span span, .public-lien, .offres-choix button
 ) {
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
 }
 /* Deuxième relecture de la M7 (03/12/2026) : à 200 % de zoom sur un téléphone (195 px), « Mensuel » et « Annuel » se
    coupaient au milieu du mot ; sous 240 px, les deux boutons s'empilent sur toute la largeur. */

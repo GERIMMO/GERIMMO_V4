@@ -69,7 +69,7 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
             texte.selectNodeContents(e);
             return { lignes: texte.getClientRects().length, police: getComputedStyle(e).fontSize, hauteur: e.clientHeight, largeur: e.clientWidth };
           });
-          expect(mesures, await onglet.innerText()).toMatchObject({ lignes: 1, police: "17px" });
+          expect(mesures, await onglet.innerText()).toMatchObject({ lignes: 1, police: "16px" });
           expect(mesures.hauteur).toBeGreaterThanOrEqual(44);
           expect(mesures.largeur).toBeGreaterThanOrEqual(44);
         }

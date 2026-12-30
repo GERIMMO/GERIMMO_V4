@@ -204,6 +204,12 @@ body.theme-thira,
       var(--palette-bandeau);
     pointer-events: none;
   }
+  /* En tête de page, le bandeau s'arrête à la barre haute : la façade y tient tout entière, feuillage compris. */
+  .theme-thira :is(.coquille-corps > main, .coquille-corps > main > div:first-child, .loc-corps, .artisan-corps, .portail-ecrans > main) > :is(.entete-page, .incidents-entete):not(.accueil-bandeau):first-child::before {
+    top: -20px;
+    background-size: auto, auto max(100%, 170px), auto;
+    background-position: 0 0, right 42%, 0 0;
+  }
 }
 
 /* Panneaux, champs et actions : les mêmes proportions dans tous les dossiers. */
@@ -659,7 +665,8 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
 .bienvenue-date time::first-letter { text-transform: uppercase; }
 .bienvenue-date time { display: inline-block; }
 /* À droite du titre, la photo : une mention y prend un fond clair pour rester lisible. */
-.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > :is(:is(.mono-discret, .eyebrow, .puce, .badge-statut, p):not(:first-child), div:not(:first-child) > .mono-discret) { padding: 8px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--encre); }
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > :is(.mono-discret, .eyebrow, .puce, .badge-statut, p):not(:first-child),
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > div:not(:first-child) > .mono-discret { padding: 8px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--encre); }
 .theme-thira .barre-filtres { padding: 14px 16px; background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
 .theme-thira .barre-filtres label { text-transform: none; letter-spacing: 0; font-size: var(--pas-mention); }
 .theme-thira .barre-filtres select { max-width: 100%; }
@@ -1022,7 +1029,7 @@ body:has(.experience-unifiee) [data-ui="modale-corps"] { padding: 24px; }
   font-size: var(--texte-bouton);
   min-height: var(--hauteur-bouton);
 }
-.texte-lisible { --texte-bouton: var(--pas-sous-titre); }
+.texte-lisible { --texte-bouton: var(--pas-corps); }
 @media (max-width: 999px) {
   .theme-thira .artisan-app { --texte-bouton: var(--pas-sous-titre); --hauteur-bouton: 48px; }
 }

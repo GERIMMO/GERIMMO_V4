@@ -4,7 +4,7 @@
 .page { display:flex; flex-direction:column; gap:18px; width:100%; color:var(--encre); }
 
 /* --- Bandeau : la date, « Bonjour » et les chiffres clés sur la façade ------------------------------------------------ */
-:global(.theme-thira) .page:global(.texte-lisible) > .bandeau { --taille-photo-bandeau:360px; flex-direction:column; align-items:stretch; gap:16px; margin-bottom:0; padding-bottom:18px; }
+:global(.theme-thira) .page:global(.texte-lisible) > .bandeau { flex-direction:column; align-items:stretch; gap:16px; margin-bottom:0; padding-bottom:18px; }
 
 /* --- Actions rapides ------------------------------------------------------------------------------------------------ */
 .actionsRapides { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
@@ -67,7 +67,6 @@
 
 @media(max-width:600px) {
   .page { gap:14px; }
-  :global(.theme-thira) .page:global(.texte-lisible) > .bandeau { --taille-photo-bandeau:520px; }
   .outilsSecondaires { grid-template-columns:minmax(0,1fr); gap:8px; }
   .geste { flex-wrap:wrap; justify-content:flex-end; max-width:35%; }
   .rang { gap:10px; }

@@ -45,7 +45,7 @@ export function entreesMenuArtisan({ clientsExternes, piecesAAJour }: { clientsE
     { href: "/artisan/entreprise", libelle: "Ma fiche entreprise" },
     { href: "/artisan/attestations", libelle: "Mes attestations", point: !piecesAAJour },
     ...(clientsExternes ? [{ href: "/artisan/clients", libelle: "Clients externes", aussi: PAGES_CLIENTS_EXTERNES }] : []),
-    { href: "/artisan/note", libelle: "Mes évaluations" },
+    { href: "/artisan/note", libelle: "Évaluations" },
     { href: "/artisan/regles", libelle: "Les règles à connaître" },
     // Reprise du lot 60 (R7) : l'adresse était figée sur l'accueil (`ecran=/artisan`, `retour=/artisan`) ; ouverte depuis une
     // mission, l'aide partait avec le mauvais écran et « Retour » ne ramenait pas d'où l'on venait. L'entrée est rendue
@@ -129,7 +129,7 @@ export function NavArtisan({
       { titre: "Mon entreprise", liens: [
         { href: "/artisan/entreprise", libelle: "Ma fiche entreprise", icone: Building2 },
         { href: "/artisan/attestations", libelle: "Mes attestations", icone: FileCheck2, point: !piecesAAJour },
-        { href: "/artisan/note", libelle: "Mes évaluations", icone: Star },
+        { href: "/artisan/note", libelle: "Évaluations", icone: Star },
         { href: "/artisan/regles", libelle: "Les règles à connaître", icone: Scale },
       ] },
     ];

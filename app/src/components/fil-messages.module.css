@@ -1,0 +1,25 @@
+.historique {
+  max-block-size: 440px;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .historique {
+    max-block-size: min(440px, 42dvh);
+  }
+
+  .redaction {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    background: var(--carte);
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .redaction textarea {
+    font-size: 16px;
+  }
+}

@@ -761,13 +761,14 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
       {bail.etat === "brouillon" &&
         bail.zone_tendue == null &&
         premier(lot?.bien ?? null)?.zone_tendue == null && (
-          <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
-            Zone tendue non renseignée pour ce logement : elle fixe le préavis du
-            locataire (1 mois en zone tendue, s’il le précise et le justifie dans sa lettre) et le plafond des
-            honoraires. Renseignez-la sur la fiche du bien, ou choisissez la zone
-            des honoraires, avant la signature. À défaut, un congé du locataire à
-            1 mois sera accepté puis signalé à vérifier.
-          </p>
+          <div className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
+            <p>Renseignez la zone du logement avant la signature pour vérifier le préavis et le plafond des honoraires.</p>
+            <details className="mt-1">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>En zone tendue, le locataire peut bénéficier d’un mois de préavis s’il le précise et le justifie dans sa lettre.</p>
+              <p>Si la zone reste inconnue, un congé à un mois est accepté et marqué à vérifier.</p>
+            </details>
+          </div>
         )}
       {/* Brouillon corrigeable (recette 21/08) : la saisie de création se
           reprend ici tant que le bail n'est pas signé. */}
@@ -1113,20 +1114,16 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
               />
             </div>
             {((intentions ?? []) as { created_at: string; motif: string | null }[]).map((it) => (
-              <p key={it.created_at} className="mb-3 rounded-lg bg-warning-soft p-3 text-sm">
-                <b className="font-semibold">
-                  Le locataire a annoncé son départ le {formaterDate(it.created_at)}
-                </b>
-                {it.motif ? <> — « {it.motif} »</> : null}
-                {/* Audit Codex du 02/12/2026 (LA-01) : « À réception de sa lettre recommandée » ne citait qu'un des
-                    trois modes de l'article 15 I ; le formulaire ci-dessous les accepte déjà tous. */}
-                <span className="block text-muted-foreground">
-                  Cette annonce n’est pas le congé. À réception du congé (lettre recommandée avec avis de
-                  réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement),
-                  enregistrez-le ci-dessous avec sa date de réception, de signification ou de remise — le locataire
-                  verra sa fin de bail confirmée.
-                </span>
-              </p>
+              <div key={it.created_at} className="mb-3 rounded-lg bg-warning-soft p-3 text-sm">
+                <p className="font-semibold">Le locataire a annoncé son départ le {formaterDate(it.created_at)}.</p>
+                {it.motif && <p>« {it.motif} »</p>}
+                <p>Enregistrez son congé officiel dès sa réception.</p>
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                  <p>Le congé peut arriver par lettre recommandée avec avis de réception, par acte de commissaire de justice ou en main propre contre récépissé ou émargement.</p>
+                  <p>Saisissez la date de réception, de signification ou de remise pour confirmer au locataire la fin du bail.</p>
+                </details>
+              </div>
             ))}
             <FormulaireConge
               orgId={orgId}
@@ -1313,8 +1310,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         <div className="rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-card p-4 text-sm" data-raccourci-bail-en-cours>
           <strong>Ce bail a déjà commencé.</strong>
           <p className="mt-1">
-            Le contrat est déjà signé ? Indiquez le locataire, le loyer et la date d’entrée, puis déposez le contrat signé (PDF) : il active le bail.
-            Les autres étapes servent à rédiger un nouveau contrat ; vous pouvez les laisser.
+            Pour un contrat déjà signé, indiquez le locataire, le loyer et la date d’entrée, puis déposez le PDF signé.
           </p>
           <a href="#bail-signe" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-2">Déposer le contrat signé</a>
         </div>

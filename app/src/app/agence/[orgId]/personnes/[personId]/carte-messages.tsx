@@ -1,6 +1,8 @@
 "use client";
 
 import { useId } from "react";
+import { useFilMessages } from "@/lib/use-fil-messages";
+import styles from "@/components/fil-messages.module.css";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { repondreMessagePersonne, type EtatMessage } from "@/app/actions/messages";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
@@ -32,6 +34,7 @@ export function CarteMessages({
     {}
   );
   const idTexte = useId();
+  const historique = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null);
   const quand = (ts: string) =>
     new Date(ts).toLocaleDateString("fr-FR", {
       day: "numeric",
@@ -48,7 +51,7 @@ export function CarteMessages({
       {messages.length === 0 ? (
         <p className="text-sm text-muted-foreground">Aucun échange pour l’instant.</p>
       ) : (
-        <div className="space-y-2">
+        <div {...historique} className={`space-y-2 ${styles.historique}`} role="region" aria-label="Historique des messages" tabIndex={0}>
           {messages.map((m) => (
             <div
               key={m.id}
@@ -70,7 +73,7 @@ export function CarteMessages({
           ))}
         </div>
       )}
-      <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-2">
+      <form data-saisie-confirmee action={action} className={`flex flex-wrap items-end gap-2 ${styles.redaction}`}>
         {/* Ligne compacte (saisie + bouton) : le libellé est pour la seule
             synthèse vocale — le placeholder disparaît à la première frappe. */}
         <Label htmlFor={idTexte} className="sr-only">

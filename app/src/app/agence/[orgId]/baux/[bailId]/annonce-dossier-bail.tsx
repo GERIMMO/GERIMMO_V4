@@ -21,12 +21,12 @@ export function AnnonceDossierBail({ orgId, bailId, pieces, activation, locatair
   const groupes = annoncerDossierBail({ controle, pieces, activation, locataireDesigne, meuble, profilHref: joindreRetourBail(`${base}/profil`, bailId, 1) });
   const lignes = groupes.flatMap(g => g.lignes);
   const connues = lignes.filter(l => l.statut === "connu").length;
-  return <details open className={styles.annonce} data-annonce-bail>
+  return <details className={styles.annonce} data-annonce-bail>
     <summary>
       <span className={styles.icone}><ListChecks size={19} aria-hidden="true" /></span>
       <span><strong>Ce que ce bail va vous demander</strong><small>{connues} élément{connues > 1 ? "s" : ""} déjà connu{connues > 1 ? "s" : ""} sur {lignes.length}</small></span>
     </summary>
-    <p className={styles.introduction}>Le PDF du bail n’est produit que lorsque toutes les mentions du contrat type sont renseignées ; le bail s’active ensuite au dépôt du contrat signé. Ce qui est déjà enregistré est repris, sans nouvelle saisie.</p>
+    <p className={styles.introduction}>Complétez les informations manquantes pour générer le contrat. Le dépôt du contrat signé permettra d’activer le bail.</p>
     <div className={styles.groupes}>{groupes.map(g => <section key={g.id} aria-labelledby={`annonce-${g.id}`}>
       <h4 id={`annonce-${g.id}`}>{g.titre}</h4>
       <ul>{g.lignes.map(l => {

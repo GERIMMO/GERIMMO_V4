@@ -200,10 +200,7 @@ export default async function PageComptabilite(props: {
             : {lecturesEnEchec.join(", ")}.
           </p>
           <p className="mt-1">
-            Ce n’est pas un livre vide : c’est la lecture qui n’a pas abouti. Les
-            montants ne sont donc pas affichés — un total calculé sur une lecture
-            incomplète serait faux. Rechargez la page dans un instant, et ne
-            saisissez rien sur la foi de cet écran.
+            Le livre de comptes est momentanément indisponible. Rechargez la page avant de saisir un nouveau montant.
           </p>
         </div>
       </main>
@@ -461,14 +458,8 @@ export default async function PageComptabilite(props: {
       {vue === "saisie" && (
       <Card>
         <CardHeader>
-          <CardTitle>Saisir une écriture</CardTitle>
-          <CardDescription>
-            Deux dates : celle de la pièce justificative, et celle à laquelle
-            l’écriture compte (son mois comptable).
-            {estProprietaire
-              ? " Les loyers encaissés s’inscrivent tout seuls."
-              : " Les honoraires, eux, se créent tout seuls à chaque encaissement de loyer."}
-          </CardDescription>
+          <CardTitle>Ajouter une recette ou une dépense</CardTitle>
+          <CardDescription>Enregistrez un montant et le mois auquel il se rapporte.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <FormulaireEcriture
@@ -477,6 +468,10 @@ export default async function PageComptabilite(props: {
             estProprietaire={estProprietaire}
             estAgent={role === "agent"}
           />
+          <details className="text-sm text-muted-foreground">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p>{estProprietaire ? "Les loyers encaissés s’ajoutent automatiquement au livre de comptes." : "Les honoraires s’ajoutent automatiquement quand vous enregistrez un loyer encaissé."}</p>
+          </details>
           <details className="rounded-lg border border-border p-3">
             <summary className="min-h-11 cursor-pointer content-center py-2 text-sm font-medium">
               Répartir une dépense entre plusieurs lots

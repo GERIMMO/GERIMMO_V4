@@ -104,6 +104,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   const tachesPrioritaires: TacheAccueil[] = critiques.map(a => ({
     cle: a.cle, type: "prioritaire", titre: a.titre, detail: a.detail,
     contexte: contexteAction(a) ?? null, lieu: contexteAction(a) ?? null,
+    logementId: a.source === "bail" ? a.logementId : a.source === "alerte" && typeof a.alerte.details?.lot_id === "string" ? a.alerte.details.lot_id : undefined,
     echeance: a.echeance ?? null, href: cible(a), geste: geste(a), nature: "demande", poids: poids.get(a.cle) ?? 1,
   }));
   // La ligne des loyers vaut chaque échéance due, comme « À faire » : celles déjà signalées non reçues, en relance ou
@@ -133,7 +134,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire premierBien={compteNeuf} automatiqueProposeAilleurs />
     </div>}
 
-    {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} total={compte.total}
+    {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} total={compte.total} logements={patrimoine?.lots ?? []}
       taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null}
       prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
 

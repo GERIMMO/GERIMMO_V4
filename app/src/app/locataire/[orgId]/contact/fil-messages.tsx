@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { useFilMessages } from "@/lib/use-fil-messages";
+import styles from "@/components/fil-messages.module.css";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { AIDE_BOUTON_EN_ATTENTE, useHydrate } from "@/lib/use-hydrate";
 import { envoyerMessageLocataire, type EtatMessage } from "@/app/actions/messages";
@@ -50,6 +52,7 @@ export function FilMessages({
     {}
   );
   const champ = useRef<HTMLTextAreaElement>(null);
+  const historique = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null);
   const pret = useHydrate();
 
   const quand = (ts: string) =>
@@ -70,10 +73,10 @@ export function FilMessages({
         </div>
       ) : messages.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          {lectureSeule ? "Aucun message dans ce fil." : "Posez votre question ici : elle arrive directement chez votre contact, et sa réponse restera conservée dans ce fil."}
+          {lectureSeule ? "Aucun message dans ce fil." : "Les échanges avec votre contact s’afficheront ici."}
         </p>
       ) : (
-        <div className="mt-3 space-y-2.5">
+        <div {...historique} className={`mt-3 space-y-2.5 ${styles.historique}`} role="region" aria-label="Historique des messages" tabIndex={0}>
           {messages.map((m) => (
             <div
               key={m.id}
@@ -104,7 +107,35 @@ export function FilMessages({
         </p>
       ) : (
       <>
-      <form data-saisie-confirmee action={action} className="mt-3">
+      {/* Un intitulé (27/09) : sans lui, les pastilles se lisaient comme des
+          messages déjà envoyés. */}
+      <p id="idees-message" className="mt-4 text-xs font-medium text-muted-foreground">
+        Idées de message — touchez-en une pour l’écrire à votre place
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="idees-message">
+        {SUGGESTIONS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            disabled={!pret}
+            title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE}
+            // La phrase entière, qui est celle insérée (24/09) : coupée à 42
+            // caractères, elle ne se lisait qu'au survol du title, donc
+            // jamais au doigt. La pastille passe à la ligne au besoin.
+            // Au doigt, 44 px de haut (20/11) : la pastille en faisait une trentaine.
+            className="filtre text-left pointer-coarse:min-h-11 hover:!bg-[var(--ardoise)]"
+            onClick={() => {
+              if (champ.current) {
+                champ.current.value = s;
+                champ.current.focus();
+              }
+            }}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      <form data-saisie-confirmee action={action} className={`mt-3 ${styles.redaction}`}>
         <Label htmlFor="msg-texte">Votre message</Label>
         {/* Non contrôlé, re-monté à chaque nouveau message : le champ se vide
             quand l'envoi aboutit, sans état React. En erreur, la saisie est
@@ -143,34 +174,6 @@ export function FilMessages({
           </p>
         )}
       </form>
-      {/* Un intitulé (27/09) : sans lui, les pastilles se lisaient comme des
-          messages déjà envoyés. */}
-      <p id="idees-message" className="mt-4 text-xs font-medium text-muted-foreground">
-        Idées de message — touchez-en une pour l’écrire à votre place
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="idees-message">
-        {SUGGESTIONS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            disabled={!pret}
-            title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE}
-            // La phrase entière, qui est celle insérée (24/09) : coupée à 42
-            // caractères, elle ne se lisait qu'au survol du title, donc
-            // jamais au doigt. La pastille passe à la ligne au besoin.
-            // Au doigt, 44 px de haut (20/11) : la pastille en faisait une trentaine.
-            className="filtre text-left pointer-coarse:min-h-11 hover:!bg-[var(--ardoise)]"
-            onClick={() => {
-              if (champ.current) {
-                champ.current.value = s;
-                champ.current.focus();
-              }
-            }}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
       </>
       )}
     </div>

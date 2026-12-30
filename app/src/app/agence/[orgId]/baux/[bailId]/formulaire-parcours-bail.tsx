@@ -309,7 +309,7 @@ export function FormulaireParcoursBail({orgId,bailId,defauts,bailPrecedent,sorti
       {c.nom === "clauses_particulieres" && <AvertissementClauses id={`${id}-aide`} />}
       {c.aide&&<p id={`${id}-aide`} className="text-xs text-muted-foreground">{c.aide}</p>}
       {/* Phase 3 (C08) : une première location n'a pas de « dernier contrat » : le bail n'imprime pas ces travaux, l'écran le dit. */}
-      {c.nom==="travaux_recents"&&valeurs.precedente_location==="premiere"&&<p data-travaux-premiere-location className="text-xs text-muted-foreground">Vous avez indiqué une première location : le contrat imprime « Sans objet — première location » pour cette rubrique, qui porte sur les travaux faits depuis la fin du dernier contrat. Ce que vous saisissez ici n’y figure pas.</p>}
+      {c.nom==="travaux_recents"&&valeurs.precedente_location==="premiere"&&<p data-travaux-premiere-location className="text-xs text-muted-foreground">Pour une première location, le contrat affiche « Sans objet » à la place des travaux réalisés depuis le bail précédent.</p>}
      </div>;
     })}</div>
     {actif && g.ancre === "complements-paiement" && revisionIrl && (

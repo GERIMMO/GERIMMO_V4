@@ -164,3 +164,14 @@ Tout s'éteint sous `prefers-reduced-motion: reduce`.
 - Un `h1` par écran, puis des `h2` : pas de saut de niveau.
 - Le nom accessible d'un bouton contient son libellé visible.
 - L'information ne passe jamais par la couleur seule.
+
+## Liste et fiche (30/12/2026)
+
+`components/liste-fiche.module.css` porte le dessin commun des listes du propriétaire : un tableau à gauche, la fiche de la
+ligne choisie à droite, des filtres qui comptent, une recherche. Biens et locations et Personnes l'utilisent ; une nouvelle
+liste le reprend au lieu de le redessiner.
+
+- Toute la ligne se clique, le nom reste le vrai bouton ou le vrai lien (clavier, nouvel onglet).
+- L'état se lit en mot et en couleur (`data-ton` : `bon`, `attente`, `urgent`), jamais en couleur seule.
+- Sous 1100 px, la fiche passe sous le tableau (Biens et locations) ou le nom mène à la page entière (Personnes).
+- Une lecture en échec se dit (« Non lu »), elle ne devient ni zéro ni « À jour ».

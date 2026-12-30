@@ -224,10 +224,6 @@ export async function PageFinances({ orgId, recherche }: {
   </main>;
 }
 
-function libellePatrimoine({ nom, qualite }: { nom: string; qualite?: string | null }) {
-  return nom + (qualite?.includes("SCI") ? " · SCI" : "");
-}
-
 function Chiffres({ valeurs }: { valeurs: [string, number][] }) {
   return <dl className="chiffres-finances grid grid-cols-3 gap-3">{valeurs.map(([label,valeur])=><div key={label}><dt className="text-xs leading-snug text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-base sm:text-xl font-semibold montant">{eur(valeur)}</dd></div>)}</dl>;
 }

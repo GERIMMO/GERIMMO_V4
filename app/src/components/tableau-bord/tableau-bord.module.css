@@ -3,7 +3,7 @@
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; min-height: 40px; }
 .entete h2 { display: flex; align-items: center; gap: 13px; margin: 0; font-size: var(--titre-2); line-height: 1.25; }
 .entete h2 > svg { flex-shrink: 0; }
-.suite { display: grid; place-items: center; width: 44px; height: 44px; margin: -2px -12px -2px 0; border-radius: var(--rayon-bouton); color: var(--encre); }
+.suite { display: grid; place-items: center; width: var(--cible-tactile); height: var(--cible-tactile); margin: -2px -8px -2px 0; border-radius: var(--rayon-bouton); color: var(--encre); }
 .suite:hover { background: var(--palette-panneau); }
 .vide { padding: 12px 0 2px; color: var(--texte-secondaire); font-size: var(--pas-corps); }
 
@@ -100,7 +100,7 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
 .liens a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-corps); text-decoration: underline; text-underline-offset: 4px; }
 .attente { min-height: 180px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
 
-@media (max-width: 1099px) { .duo { grid-template-columns: minmax(0, 1fr); } .echeances { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 959px) { .duo { grid-template-columns: minmax(0, 1fr); } .echeances { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .carte { padding: 16px; }
   .chiffre { flex: 1 1 44%; padding: 0 8px; gap: 9px; }
@@ -113,3 +113,25 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
   .immeubles td { white-space: normal; }
 }
 @media (max-width: 240px) { .echeances { grid-template-columns: minmax(0, 1fr); } .ligne { flex-wrap: wrap; } }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .duo, .pile { gap: 12px; }
+  .entete { min-height: 30px; margin-bottom: 4px; }
+  .entete h2 { gap: 9px; }
+  .entete h2 > svg { width: 18px; height: 18px; }
+  .chiffres { padding: 8px 4px; }
+  .chiffre { flex-basis: 170px; }
+  .chiffre > svg { width: 22px; height: 22px; }
+  .ligne { min-height: 44px; padding-block: 5px; }
+  .bouton { padding-inline: 11px; border-color: var(--filet); border-radius: 8px; }
+  .bascule { padding: 2px; border-radius: 9px; }
+  .bascule button { min-height: 26px; padding-inline: 11px; border-radius: 7px; }
+  .reste { margin-top: 2px; }
+  .postes { margin-top: 8px; }
+  .postes > div { padding-block: 5px; }
+  .barres { height: 120px; }
+  .graphe figcaption { margin-top: 6px; }
+  .jauge { height: 7px; margin: 6px 0 8px; }
+  .immeubles :is(td, tbody th, tfoot th, thead th) { padding-block: 5px; line-height: 1.35; }
+  .echeances a { padding-top: 7px; }
+}

@@ -210,18 +210,30 @@
   }
 }
 
-/* Poste de travail, à la souris : tout se resserre d'un cran (demande du propriétaire, 30/12/2026 : « l'impression d'avoir
-   fait un zoom »). Textes 15, 14 et 13 px comme sur la maquette, gestes de 38 px. Au doigt, 16 px et 44 px restent la règle.
-   La taille racine est un pourcentage : le réglage du navigateur reste respecté. */
+/* Poste de travail, à la souris : dense et calme, comme une application de bureau (demandes du propriétaire du 30/12/2026 :
+   « trop d'espace », « pas assez Apple »). Textes 14, 13 et 12 px, gestes de 32 px, titres serrés, ombres presque absentes.
+   Au doigt, 16 px et 44 px restent la règle. La taille racine est un pourcentage : le réglage du navigateur est respecté. */
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
   :root {
-    font-size: 93.75%;
-    --cible-tactile: 38px;
-    --hauteur-haut: 62px;
-    --pas-titre: 1.875rem;
-    --pas-bienvenue: 1.875rem;
-    --marge-carte: 15px 18px 16px;
-    --rythme-3: 0.875rem;
+    font-size: 87.5%;
+    --pas-mention: 0.875rem;
+    --cible-tactile: 32px;
+    --hauteur-haut: 52px;
+    --largeur-late: 216px;
+    --marge-page: clamp(14px, 1.6vw, 22px);
+    --pas-titre: 1.7rem;
+    --pas-bienvenue: 1.7rem;
+    --pas-section: 1.15rem;
+    --pas-sous-titre: 1rem;
+    --pas-affiche: 2.1rem;
+    --pas-chiffre: 1.3rem;
+    --marge-carte: 12px 16px 13px;
+    --rythme-3: 0.75rem;
+    --rayon-champ: 9px;
+    --rayon-bouton: 8px;
+    --rayon-carte: 14px;
+    --ombre-1: 0 1px 2px color-mix(in srgb, var(--palette-encre) 5%, transparent);
+    --taille-photo-bandeau: 220px;
   }
 }
 

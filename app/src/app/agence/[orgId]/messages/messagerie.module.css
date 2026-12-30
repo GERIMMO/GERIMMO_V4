@@ -111,3 +111,24 @@
 
 .messagerie[data-vide="true"] .accueilConversation { min-height:0; padding:28px 22px; align-items:flex-start; text-align:left; gap:10px; }
 .messagerie[data-vide="true"] { border-radius: var(--rayon-carte); }
+
+.assistant { margin-top: 16px; }
+/* Poste de travail, à la souris : une ligne par conversation, la messagerie dans la hauteur de l'écran (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .messagerie { min-height: min(560px, calc(100dvh - var(--hauteur-haut) - 190px)); }
+  .enteteAnnuaire { padding: 13px 16px 9px; }
+  .outils { padding: 0 12px 11px; }
+  .filtres { gap: 2px; margin-top: 9px; padding: 3px; border-radius: var(--rayon-bouton); background: var(--filet-leger); }
+  .filtres button { min-height: 26px; padding: 3px 10px; border: 0; }
+  .filtres button[aria-pressed="true"] { background: var(--carte); color: var(--encre); font-weight: 650; box-shadow: var(--ombre-1); }
+  .fil { min-height: 0; padding: 10px 12px; }
+  .apercuFil { gap: 1px; }
+  .avatar { flex-basis: 34px; height: 34px; border-radius: 50%; }
+  .annuaireLien { min-height: 40px; padding: 9px 16px; }
+  .enteteConversation { min-height: 0; padding: 12px 18px; }
+  .contenuConversation { padding: 14px 18px; }
+  .message { padding: 9px 13px; gap: 3px; }
+  .message p { line-height: 1.55; }
+  .redaction { padding: 12px; }
+  .redaction textarea { min-height: 64px; }
+}

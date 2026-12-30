@@ -108,7 +108,7 @@ function LotsDeLImmeuble({ base, immeuble, moisNomme }: { base: string; immeuble
   const ouvrir = (id: string) => {
     choisir(id);
     // Sous le tableau (téléphone, tablette), la fiche se choisit hors de vue : on y mène. À côté, le focus reste où il est.
-    if (window.matchMedia("(max-width: 1099px)").matches) requestAnimationFrame(() => {
+    if (window.matchMedia("(max-width: 959px)").matches) requestAnimationFrame(() => {
       fiche.current?.focus({ preventScroll: true });
       fiche.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
@@ -157,7 +157,8 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
   const chambres = lot.occupation?.chambresPreparees ?? 0;
   return <>
     <header className={commun.enteteFiche}>
-      <h2 id={idTitre}><Link href={lot.href}>{lot.nom}</Link></h2>
+      <h2 id={idTitre}>{lot.nom}</h2>
+      <Link href={lot.href} className={commun.lien}>Fiche du logement</Link>
       <p>{[lot.nom === immeuble.nom ? null : immeuble.nom, lot.type || null].filter(Boolean).join(", ")}</p>
     </header>
     {lot.baux.map(bail => <div key={bail.id} className={styles.locataire}>
@@ -192,7 +193,6 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
       {seul?.personneId && <Link href={`${base}/personnes/${seul.personneId}`}>Fiche locataire</Link>}
       {lot.baux.length > 1 && lot.baux.map(b => <Link key={b.id} href={`${base}/baux/${b.id}`}>Bail de {b.locataire}</Link>)}
       {lot.baux.length === 0 && !lot.bailEnPreparation && lot.etat === "disponible" && <Link href={`${lot.href}#contrats-lot`} data-principal>Créer une location</Link>}
-      <Link href={lot.href}>Fiche du logement</Link>
     </div>
   </>;
 }

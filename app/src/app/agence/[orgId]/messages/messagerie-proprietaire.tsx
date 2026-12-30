@@ -33,7 +33,6 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
       <div><TitreEcran rubrique="messages">Messages</TitreEcran>{nonLus > 0 && <p>{nonLus} message{nonLus > 1 ? "s" : ""} non lu{nonLus > 1 ? "s" : ""}</p>}</div>
     </header>
 
-    {assistant}
     {erreurContacts && <p role="alert" className="mb-3 text-sm text-destructive">Certains contacts n’ont pas pu être chargés. Vos échanges existants restent disponibles.</p>}
     <nav aria-label="Types de discussions" className="dossier-nav mb-4"><Link className="agenda-onglet-actif inline-flex items-center font-semibold" aria-current="page" href={`${base}/messages`}>Locataires</Link><Link className="inline-flex items-center font-semibold" href={`${base}/messages?vue=interventions`}>Interventions</Link></nav>
 
@@ -86,5 +85,6 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
         </div>}
       </section>
     </div>
+    {assistant && <div className={styles.assistant}>{assistant}</div>}
   </main>;
 }

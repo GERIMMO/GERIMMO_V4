@@ -25,7 +25,7 @@
 .entete h2 a:hover, .enteteFiche h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .lien { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
 .filtres { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
-.filtres button { min-height: var(--cible-tactile); padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
+.filtres button { min-height: calc(var(--cible-tactile) - 6px); padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
 .filtres button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
 
 .tableau { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
@@ -47,6 +47,8 @@
 .tableau th .quiTelephone { display: none; }
 .aucun { color: var(--texte-secondaire); }
 
+.enteteFiche:has(> .lien) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.enteteFiche:has(> .lien) > p { grid-column: 1 / -1; }
 .enteteFiche p { margin-top: 2px; color: var(--texte-secondaire); font-size: var(--pas-corps); }
 .reperes { margin: 14px 0 0; }
 .reperes > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
@@ -58,7 +60,7 @@
 .gestes [data-principal] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
 .gestes [data-principal]:hover { background: color-mix(in srgb, var(--marque) 88%, var(--palette-blanc)); }
 
-@media (max-width: 1099px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 959px) { .duo { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .page { gap: 14px; }
   .carte { padding: 16px; }
@@ -71,3 +73,24 @@
   .gestes > :is(a, button) { flex: 1 1 auto; }
 }
 @media (max-width: 240px) { .filtres { flex-wrap: wrap; } .filtres button { white-space: normal; flex-shrink: 1; } .reperes > div { flex-wrap: wrap; } }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 12px; }
+  .duo { gap: 12px; }
+  .entete { min-height: 32px; margin-bottom: 4px; }
+  .filtres { padding: 2px; border-radius: 9px; }
+  .filtres button { padding-inline: 11px; border-radius: 7px; font-weight: 500; }
+  .filtres button[aria-pressed="true"] { font-weight: 600; }
+  .tableau thead th { padding-block: 5px; border-color: var(--filet); }
+  .tableau :is(td, th[scope="row"]) { padding-block: 5px; line-height: 1.35; }
+  .tableau th[scope="row"] :is(a, button) { min-height: 0; font-weight: 600; text-decoration: none; }
+  .tableau tr:is(:hover, [data-choisi]) th :is(a, button) { text-decoration: underline; }
+  .recherche { padding-inline: 10px 2px; }
+  .enteteFiche p { margin-top: 0; }
+  .reperes { margin-top: 8px; }
+  .reperes > div { padding-block: 5px; }
+  .gestes { gap: 6px; margin-top: 8px; }
+  .gestes :is(a, button) { padding-inline: 11px; border-color: var(--filet); border-radius: 8px; }
+}
+/* La fiche sous le tableau a toute la largeur : ses repères se lisent sur deux colonnes. */
+@media (min-width: 641px) and (max-width: 959px) { .reperes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }

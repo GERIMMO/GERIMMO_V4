@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { ManquantsProprietaire } from "./manquants-proprietaire";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { titreDocumentProprietaire, presentationDocumentProprietaire } from "./presentation-proprietaire";
 import { lireParIdentifiants } from "@/lib/lectures-fiscales";
@@ -180,7 +182,8 @@ export default async function PageDocuments(
     requete,
     // La vue d'ensemble se calcule sur TOUTES les pièces courantes, agrégées
     // EN SQL — jamais sur une fenêtre plafonnée (revue 26/08, passes 1 et 2)
-    estProprietaire
+    // Chez le propriétaire, ce compte nourrit les onglets de types ; il est du parc entier, donc muet sous un bien choisi.
+    estProprietaire && (bienChoisi || sel)
       ? Promise.resolve({ data: [], error: null })
       : supabase.rpc("documents_stats_par_type", { p_org: orgId, p_lots: lotsPerimetre }),
     bienChoisi ? supabase.rpc(rpcDocuments,argsDocuments).select("id,titre,expire_le").not("expire_le","is",null).is("purged_at",null).lte("expire_le",limiteRenouvellement()).order("expire_le").limit(100) : supabase.rpc("documents_a_renouveler", {
@@ -403,7 +406,8 @@ export default async function PageDocuments(
           sous le filet. */}
       <div className={estProprietaire ? styles.entetePage : "mb-6"}>
         <div className="entete-page">
-          <TitreEcran rubrique="documents">Documents</TitreEcran>
+          {estProprietaire ? <div><TitreEcran rubrique="documents">Documents</TitreEcran><p>Classés par bien, les plus récents d’abord.</p></div>
+            : <TitreEcran rubrique="documents">Documents</TitreEcran>}
           <div className={`flex flex-wrap items-center gap-3${estProprietaire ? ` ${styles.actionsPage}` : ""}`}>
             {!estProprietaire && <span className="mono-discret">
               {portefeuille ? "Mon portefeuille · " : ""}
@@ -421,8 +425,8 @@ export default async function PageDocuments(
             </span>}
             {/* Lot C du visuel (17/12) : à côté du bouton « Déposer », le second geste est un bouton secondaire, pas un
                 texte bleu qu'on ne reconnaît pas comme une action. */}
-            <Link href={`${base}/documents/catalogue`} className="btn-secondaire" aria-label={estProprietaire ? "Préparer un document" : undefined}>
-              {estProprietaire ? "Préparer" : "Préparer un document"}
+            <Link href={`${base}/documents/catalogue`} className="btn-secondaire" aria-label={estProprietaire ? "Créer un document" : undefined}>
+              {estProprietaire ? "Créer un document" : "Préparer un document"}
             </Link>
             {/* Parc vide : le guide, dessous, porte le seul geste de dépôt */}
             {!parcVide && (
@@ -441,6 +445,8 @@ export default async function PageDocuments(
           Sous 640 px (audit 09/09), chaque champ prend sa propre ligne :
           aucun débordement horizontal au niveau page. Les deux dates, courtes,
           partagent la leur (24/09). Parc vide : rien à filtrer, pas de barre. */}
+      <div className={estProprietaire && !sel ? styles.colonnes : undefined}>
+      <div className="min-w-0">
       {parcVide ? (
         <div className="vide-guide" data-ton="bleu">
           <p className="titre">Aucun document pour l’instant</p>
@@ -453,6 +459,12 @@ export default async function PageDocuments(
         </div>
       ) : (
         <>
+          {/* Les types présents, en onglets (maquette du 30/12/2026) ; la liste complète reste dans le filtre. */}
+          {estProprietaire && entreesTypes.length > 1 && <nav className={styles.types} aria-label="Types de documents">
+            <Link href={lien(null, "")} aria-current={!recherche.type ? "page" : undefined}>Tous</Link>
+            {entreesTypes.slice().sort(([, a], [, b]) => b - a).slice(0, 6).map(([type, nombre]) =>
+              <Link key={type} href={lien(null, type)} aria-current={recherche.type === type ? "page" : undefined}>{type === "devis" ? "Devis" : TYPES_DOCUMENT[type] ?? type}<span>{nombre}</span></Link>)}
+          </nav>}
           {estProprietaire ? <FiltresProprietaire recherche={recherche} lienEffacer={`${base}/documents`} lienPersonnes={`${base}/personnes`} /> : <form method="get" className="barre-filtres mb-4 flex flex-wrap items-end gap-2">
             <div className="w-full sm:w-auto">
               <label htmlFor="type" className="libelle-champ mb-1 block">
@@ -840,6 +852,9 @@ export default async function PageDocuments(
           </div>
         </>
       )}
+      </div>
+      {estProprietaire && !sel && <Suspense fallback={null}><ManquantsProprietaire supabase={supabase} orgId={orgId} userId={user.id} base={base} /></Suspense>}
+      </div>
     </main>
   );
 }

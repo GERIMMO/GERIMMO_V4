@@ -53,7 +53,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
 
   if (erreurProfil || !profil) {
     return (
-      <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-7">
+      <main className={`mx-auto w-full space-y-4 p-4 sm:p-7 ${estProprietaire ? "max-w-5xl" : "max-w-3xl"}`}>
         <EnteteReglages titre={titre} mention={mention} />
         <EncadreLectureImpossible
           titre={erreurProfil ? "Lecture impossible" : "Fiche introuvable"}
@@ -153,7 +153,8 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         <Link href={`${base}/parc/nouveau`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline">Reprendre la création du lot →</Link>
       </div>}
       {retourAuBail && <Link href={retourAuBail} className="inline-flex min-h-11 items-center font-semibold underline">Revenir au bail</Link>}
-      <div className={estProprietaire ? "space-y-4" : "loc-carte"}>
+      <div className={estProprietaire ? "deux-colonnes" : "contents"}>
+      <div className={estProprietaire ? "min-w-0 space-y-4" : "loc-carte"}>
         {!estProprietaire && <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Identité</h2>
           {!responsable && <span className="puce puce-grise">lecture seule</span>}
@@ -173,6 +174,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         />
       </div>
 
+      <div className={estProprietaire ? "min-w-0 space-y-4" : "contents"}>
       {/* Audit du 10/12 (ESP-16) : volet fermé pour tous. Ouvert d'office chez l'agence, il plaçait un message
           commercial au premier plan d'une page de réglages. Décision du dirigeant (10/12) : « cache le
           "parrainage" » à l'agent — le parrainage engage l'agence, c'est l'affaire de son administrateur. */}
@@ -291,6 +293,8 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         /> : <p className="rounded-lg bg-muted p-4 text-sm">La signature reste sous le contrôle du responsable de cette organisation. L’accès de supervision ne permet ni de la remplacer ni de l’apposer sur de nouveaux documents.</p>}
       </div>
       </details>
+      </div>
+      </div>
     </main>
   );
 }

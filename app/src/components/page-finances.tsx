@@ -115,8 +115,12 @@ export async function PageFinances({ orgId, recherche }: {
     <div className="carte-rubrique p-4 sm:p-5"><GrilleLoyers base={base} annee={annee} lignes={grille} illisibles={loyersAnnee.flatMap((l, i) => l ? [] : [i])}
       quittances={!traverseeLectureSeule && mois === actuel.slice(0, 7) && lignes.length > 0 ? `Envoyer les quittances ${deElide(nomMois)}` : null} /></div>
     {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand ». Un patrimoine choisi : chaque échéance revient
-        au détenteur du lot à sa date (contre-vérification de Codex). */}
-    <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null} lots={lotsDuBien} />
+        au détenteur du lot à sa date (contre-vérification de Codex). Replié (30/12) : la grille dit déjà qui doit combien ;
+        un lien vers #impayes l'ouvre. */}
+    <details className={styles.repli} open={lectureImpayes.erreur || undefined}><summary>Détail des impayés<span>{lectureImpayes.erreur ? "lecture impossible" : enRetard.length ? `${enRetard.length} locataire${enRetard.length > 1 ? "s" : ""}` : "aucun retard"}</span></summary><div>
+      <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null} lots={lotsDuBien} />
+    </div></details>
+    <details className={styles.repli} open={recherche.detail === "1" || recherche.mois !== undefined || Boolean(entiteId || bien) || lignes.length === 0 || !totaux || undefined}><summary>Loyers et charges {deElide(moisEnFrancais(mois))}<span>quittances, exports, relevé de banque</span></summary><div>
     <section id="loyers" aria-labelledby="titre-loyers" data-ton="bleu" className="carte-rubrique p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges du mois</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
       {!totaux ? <p role="alert" className="err">Impossible de lire les loyers de cette période.</p> : <>
@@ -158,6 +162,7 @@ export async function PageFinances({ orgId, recherche }: {
       <p><Link className={`${bouton} min-h-11`} href={`${base}/loyers/pointage`} data-lien-pointage>Pointer mes loyers avec un relevé de banque</Link></p>
       <details><summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium">Historique des loyers <span aria-hidden>⌄</span></summary><nav aria-label="Mois des loyers" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{Array.from({length:12},(_,i) => <Link key={i} href={href(annee,i+1,"#loyers")} aria-current={i+1 === numeroMois ? "date" : undefined} className={`rounded-lg px-3 py-2 text-sm ${i+1 === numeroMois ? "bg-primary text-primary-foreground" : "bg-muted hover:underline"}`}>{moisEnFrancais(`${annee}-${String(i+1).padStart(2,"0")}`)}</Link>)}</nav></details>
     </section>
+    </div></details>
 </div>}
       depenses={
     <section id="depenses" aria-labelledby="titre-depenses" data-ton="vert" className="carte-rubrique space-y-4 p-4 sm:p-5">

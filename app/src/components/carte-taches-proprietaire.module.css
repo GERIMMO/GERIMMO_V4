@@ -129,3 +129,12 @@
 :global(.texte-lisible) .suite > summary,
 :global(.texte-lisible) .calme,
 :global(.texte-lisible) .incomplet { font-size: var(--pas-corps); }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .carteAccueil .liste { gap: 6px; margin-top: 8px; }
+  .carteAccueil .liste > li > a.tache, .carteAccueil .groupe > summary { gap: 11px; min-height: 48px; padding: 6px 11px; }
+  .carteAccueil .liste > li > a.tache, .carteAccueil .groupe, .carteAccueil .groupe > summary { border-radius: 10px; }
+  .carteAccueil .icone { width: 34px; height: 32px; border-radius: 8px; }
+  .carteAccueil .icone svg { width: 17px; height: 17px; }
+  .carteAccueil .liste > li > a.tache .geste { padding-inline: 12px; border-radius: 8px; }
+}

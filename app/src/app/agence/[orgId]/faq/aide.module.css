@@ -52,3 +52,29 @@
  .question summary { min-height: 76px; }
 }
 @media(prefers-reduced-motion: reduce) { .question summary > svg { transition: none; } }
+
+/* Poste de travail (maquette du 30/12/2026) : les réponses à gauche, l'échange avec Thira à droite. */
+@media (min-width: 1100px) {
+  .page { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px 16px; align-items: start; }
+  .introduction { display: contents; }
+  .introduction > * { grid-column: 1 / -1; }
+  .introduction > .faq { grid-column: 1; }
+  .page > :last-child { grid-column: 2; margin: 0; }
+  .questions { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .question, .question[open] { border: 0; border-top: 1px solid var(--filet-leger); border-radius: 0; }
+  .question summary { min-height: 0; padding: 11px 2px; }
+  .question summary small { display: none; }
+  .question > div { padding: 0 2px 12px; }
+}
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .faq { padding: 15px 18px; }
+  .enteteQuestions { margin-bottom: 11px; }
+  .icone { display: none; }
+  .champRecherche input { min-height: 34px; padding-block: 5px; }
+  .champRecherche button { width: 34px; height: 34px; }
+  .rubriques { margin-bottom: 8px; }
+  .filtres { gap: 2px; padding: 3px; border-radius: var(--rayon-bouton); background: var(--filet-leger); }
+  .filtres button { min-height: 26px; padding: 3px 11px; border: 0; background: transparent; }
+  .filtres button[aria-pressed="true"] { background: var(--carte); color: var(--encre); font-weight: 650; box-shadow: var(--ombre-1); }
+  .raccourcis a { padding: 5px 12px; border-color: var(--filet); }
+}

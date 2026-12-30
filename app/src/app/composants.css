@@ -819,7 +819,7 @@ body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) :is(a, button, select
 /* Le choix du patrimoine : des pastilles dans le bandeau de page, l'actif en bleu nuit. */
 .patrimoine-contexte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: var(--largeur-page); margin-inline: auto; padding: 16px var(--marge-page) 0; }
 .patrimoine-contexte nav { display: contents; }
-.patrimoine-pastille { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 22px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; overflow-wrap: anywhere; }
+.patrimoine-pastille { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); max-width: 100%; padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 22px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; overflow-wrap: anywhere; }
 .patrimoine-pastille:hover { border-color: var(--encre); }
 .patrimoine-pastille[aria-current] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
 @media print { .patrimoine-contexte { display: none; } }
@@ -1352,9 +1352,72 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: 8px 4px; }
   .theme-thira .coquille-late .coquille-menu a { flex-basis: 60px; min-height: 40px; padding: 3px 4px; gap: 3px; }
 }
-/* À la souris, la barre haute se resserre avec le reste. */
+/* À la souris : barre haute, bandeau, menu et commandes d'une application de bureau (30/12/2026). */
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
-  .theme-thira :is(.coquille-haut, .loc-haut) { padding-block: 10px; }
-  .theme-thira .coquille-haut .recherche-ouvrir { min-height: 40px; }
-  .raccourci-haut { width: 40px; height: 40px; }
+  .theme-thira { letter-spacing: -.003em; }
+  .theme-thira :is(h1, .bienvenue h1) { letter-spacing: -.022em; }
+  .theme-thira :is(h2, h3) { letter-spacing: -.014em; }
+  .theme-thira :is(.coquille-haut, .loc-haut) { padding-block: 8px; }
+  .theme-thira .coquille-haut .recherche-ouvrir { flex-basis: 420px; min-height: 34px; white-space: nowrap; overflow: hidden; padding-inline: 11px; border-color: transparent; border-radius: 9px; background: var(--palette-panneau); }
+  .theme-thira .coquille-haut .recherche-ouvrir > svg { width: 16px; height: 16px; }
+  .raccourci-haut { width: 34px; height: 34px; border-radius: 9px; }
+  .raccourci-haut > svg { width: 19px; height: 19px; }
+  .raccourci-haut-point { top: 5px; right: 5px; width: 8px; height: 8px; }
+  .raccourci-haut-compteur { top: -3px; right: -3px; height: 15px; padding: 0 4px; }
+  .theme-thira button.menu-compte-bouton { min-height: 34px; }
+  .theme-thira :is(.min-h-11, .min-h-12) { min-height: var(--cible-tactile); }
+  .theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]):not(.bouton-thira-icone, [data-size^="icon"]) { padding: 5px 13px; }
+  .theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira) > svg { width: 15px; height: 15px; }
+  /* Le contour d'un bouton n'est pas nécessaire pour le reconnaître (son texte suffit) : il s'allège. Les champs gardent 3:1. */
+  .theme-thira :is(.btn-secondaire, .patrimoine-pastille:not([aria-current])) { border-color: var(--filet); }
+  .theme-thira .patrimoine-pastille { padding-inline: 12px; font-weight: 500; }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) { padding-bottom: 12px; margin-bottom: 14px; gap: 8px 16px; }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) :is(p, .sous-titre) { margin-top: 3px; line-height: 1.4; }
+  .theme-thira .entete-page > .flex { gap: 8px; }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) { min-height: 0; }
+  body.theme-thira :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [role="combobox"], [hidden], .sr-only)) { min-height: 34px; padding-block: 5px; }
+  body.theme-thira textarea { min-height: 76px; }
+  .theme-thira :is(.loc-carte, .artisan-carte, .assistant-carte, .dossier-panneau, .carte-rubrique) { padding: 15px 18px; }
+  .theme-thira [data-slot="card"] { --card-spacing: 14px; }
+  .theme-thira .rang { padding: 8px 14px; }
+  .theme-thira .barre-filtres { padding: 9px 12px; }
+  .theme-thira :is(.vide-guide) { padding-block: 18px; }
+  .theme-thira :is(.colonne-liste-split, .colonne-liste) .tete-liste { min-height: 34px; }
+  .theme-thira .coquille-corps > main { padding-top: 14px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) svg { width: 17px; height: 17px; }
+  .theme-thira :is(.coquille-badge, .loc-badge) { min-width: 20px; height: 18px; padding: 0 6px; }
 }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .theme-thira { --largeur-late: 216px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) { padding-inline: 10px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a { flex-basis: 34px; gap: 11px; padding-inline: 11px; border-radius: 8px; box-shadow: none; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a.actif { box-shadow: inset 3px 0 0 var(--champagne-vif); }
+  .theme-thira .coquille-late .coquille-marque .marque-gerimmo { width: clamp(76px, 13dvh, 108px); }
+  .theme-thira .coquille-late .coquille-compte { min-height: 40px; }
+  .theme-thira .coquille-late .coquille-compte-initiales { width: 30px; height: 30px; }
+}
+@media (min-width: 641px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .espace-proprietaire { --largeur-late: 92px; }
+  .theme-thira .coquille-late .coquille-menu a { flex-basis: 50px; }
+}
+
+/* Un contenu principal et ce qui l'accompagne, côte à côte sur un poste, l'un sous l'autre ailleurs (30/12/2026). */
+.deux-colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.deux-colonnes > * { margin-block: 0; }
+@media (min-width: 1100px) { .deux-colonnes { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); } }
+
+/* Accueils du locataire et de l'artisan (maquette du 30/12/2026) : le travail à gauche, les repères à droite. */
+.loc-accueil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.theme-thira .loc-accueil .loc-carte { margin: 0; }
+.loc-accueil-principal, .loc-accueil-cote { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 1100px) { .loc-accueil:has(> .loc-accueil-cote > *) { grid-template-columns: minmax(0, 1fr) 340px; } }
+/* Les titres de carte se lisent d'un coup d'œil, comme sur la maquette. */
+.theme-thira :is(.loc-corps, .artisan-corps) :is(h2.titre-carte, .loc-carte h2, .artisan-carte h2) { font-weight: 700; }
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira .loc-accueil-grille .loc-carte, .theme-thira .artisan-carte { padding: 14px 16px; }
+  .theme-thira .loc-accueil-grille > .grille-kpi { gap: 12px; }
+  .theme-thira .dossier-nav { width: fit-content; max-width: 100%; gap: 2px; padding: 3px; border: 0; border-radius: var(--rayon-bouton); background: var(--filet-leger); box-shadow: none; }
+  .theme-thira .dossier-nav > * { min-height: 28px; padding: 4px 14px; border: 0; background: transparent; color: var(--corps); }
+  .theme-thira .dossier-nav > :is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], .agenda-onglet-actif) { background: var(--carte); color: var(--encre); font-weight: 650; box-shadow: var(--ombre-1); }
+}
+.theme-thira .loc-corps .entete-page p::first-letter { text-transform: uppercase; }

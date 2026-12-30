@@ -20,7 +20,7 @@ function presenterGroupeAccueil(groupe: GroupeTaches): { titre: string; detail: 
   return groupe;
 }
 
-export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, surAccueil = false, compteur = true, regrouperReleves = false, clesAlertes }: {
+export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, surAccueil = false, compteur = true, regrouperReleves = false, id = "taches-proprietaire", seuil, clesAlertes }: {
   taches: TacheAccueil[]; base: string; indisponible: boolean; prioritesPresentes: boolean; chambresSansBail?: number;
   titre?: string; introduction?: ReactNode; limite?: number;
   /** Le chiffre de « À faire » (P-20, audit du 05/12) : le même nombre sur l'accueil et sur cette page. */
@@ -31,12 +31,14 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   /** Sur « À faire », l'en-tête de la page dit déjà le chiffre (audit visuel du 15/12) : la carte ne le répète pas. */
   compteur?: boolean;
   regrouperReleves?: boolean;
+  /** « À faire » pose une carte par urgence : chacune a son identifiant et réunit une même obligation dès deux lots. */
+  id?: string; seuil?: number;
   clesAlertes?: ReadonlySet<string>;
 }) {
   // Grand parc : une ligne par obligation, dépliable sur ses lots ; le compteur reste le nombre de tâches.
-  const entrees = regrouperTachesAccueil(taches, regrouperReleves);
+  const entrees = regrouperTachesAccueil(taches, regrouperReleves, seuil);
   const suite = entrees.slice(limite);
-  const idSuite = surAccueil && suite.length > 0 ? "taches-proprietaire-suite" : undefined;
+  const idSuite = surAccueil && suite.length > 0 ? `${id}-suite` : undefined;
   // PRO-03 (audit des écrans du 05/12) : « Échéance : 26/10/2026 » en rouge ne disait le retard qu'à la couleur. La
   // tâche dit maintenant « En retard de 40 jours » ou « À faire avant le 31/12/2026 », comme la page « À faire » (P-30).
   const reference = dateDeReference(aujourdhuiParis());
@@ -54,7 +56,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
     const Icone = icones[tache.nature];
     if ("taches" in tache) {
       const { titre, detail, destination } = surAccueil ? presenterGroupeAccueil(tache) : { ...tache, destination: undefined };
-      return <li key={tache.cle}><details className={styles.groupe} name={surAccueil ? "groupes-taches-accueil" : undefined}>
+      return <li key={tache.cle}><details className={styles.groupe} name={surAccueil ? `groupes-${id}` : undefined}>
         <summary className={styles.tache} data-signal-alerte={tache.taches.some(estAlerte) || undefined}>
           <span className={styles.icone} data-nature={tache.nature}><Icone size={18} aria-hidden="true" /></span>
           <span className={styles.contenu}><b>{titreAlerteLisible(titre)}</b>{!surAccueil && detail && <small>{detail}</small>}
@@ -86,9 +88,9 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
       <span className={styles.geste}>{tache.geste}<ArrowRight size={16} aria-hidden="true" /></span>
     </Link></li>;
   })}</ul>;
-  return <section id="taches-proprietaire" className={surAccueil ? `${styles.carte} ${styles.carteAccueil}` : styles.carte} aria-labelledby="taches-proprietaire-titre" tabIndex={-1}>
+  return <section id={id} className={surAccueil ? `${styles.carte} ${styles.carteAccueil}` : styles.carte} aria-labelledby={`${id}-titre`} tabIndex={-1}>
     <header className={styles.entete}>
-      <h2 id="taches-proprietaire-titre">{titre}{compteur && compte > 0 && <span className={styles.compteur}>{compte} tâche{compte > 1 ? "s" : ""} {indisponible ? compte > 1 ? "connues" : "connue" : "dans vos logements"}</span>}</h2>
+      <h2 id={`${id}-titre`}>{titre}{compteur && compte > 0 && <span className={styles.compteur}>{compte} tâche{compte > 1 ? "s" : ""} {indisponible ? compte > 1 ? "connues" : "connue" : "dans vos logements"}</span>}</h2>
       {lienToutes && !surAccueil && <Link href={`${base}/alertes`}>Toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
     </header>
     {introduction}

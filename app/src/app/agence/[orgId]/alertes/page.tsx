@@ -23,6 +23,7 @@ import { ListeAlertes, type AlerteRang } from "./liste-alertes";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
 import { autresTachesProprietaire, compterTachesProprietaire, detaillerCompteTaches, lireSourcesTachesProprietaire } from "@/lib/compte-taches-proprietaire";
+import { urgenceTache, type Urgence } from "@/lib/taches-accueil-proprietaire";
 import styles from "./alertes-proprietaire.module.css";
 import { MARQUE } from "@/lib/marque";
 import { chargerCiblesRappels, lierRattachementRappel, valeurRattachement } from "@/lib/rattachements-rappels";
@@ -157,6 +158,23 @@ export default async function PageAlertes(
     .filter((a): a is Extract<ActionDuJour, { source: "rapport" }> => a.source === "rapport")
     .map((a) => ({ ...a, action: <LienGeste href={a.href}>{traverseeLectureSeule ? "Consulter" : "Valider"}</LienGeste> }));
   const actionsAuDessus = surLesBaux.length + rapports.length;
+  // Chez le propriétaire (maquette du 30/12/2026) : les locations, les rapports et les autres tâches se lisent ensemble,
+  // une ligne par obligation, rangés par urgence. Une action que cette liste ne porterait pas garde son rang d'avant.
+  const jour = aujourdhuiParis();
+  const clesAlertes = new Set((verifications?.actions ?? []).filter(a => a.source === "alerte").map(a => a.cle));
+  const taches = (lectureAutres?.toutes ?? []).filter(t => !clesAlertes.has(t.cle));
+  const clesTaches = new Set(taches.map(t => t.cle));
+  const horsListe = (liste: RangDuJour[]) => estProprietaire && lectureAutres ? liste.filter(a => !clesTaches.has(a.cle)) : liste;
+  const bauxRestants = horsListe(surLesBaux), rapportsRestants = horsListe(rapports);
+  const parUrgence = (u: Urgence) => taches.filter(t => urgenceTache(t, jour) === u);
+  const URGENCES: { cle: Urgence; titre: string }[] = [
+    { cle: "retard", titre: "En retard" }, { cle: "urgent", titre: "Aujourd’hui et demain" }, { cle: "suite", titre: "À préparer" },
+  ];
+  const cartesTaches = lectureAutres && URGENCES.flatMap(({ cle, titre }) => {
+    const liste = parUrgence(cle);
+    return liste.length === 0 ? [] : [<CarteTachesProprietaire key={cle} id={`taches-${cle}`} titre={titre} taches={liste} base={base} indisponible={false} surAccueil seuil={1}
+      clesAlertes={cle === "suite" ? undefined : new Set(liste.map(t => t.cle))} prioritesPresentes limite={liste.length} lienToutes={false} compteur={false} regrouperReleves />];
+  });
   // Audit visuel du 15/12 : chez l'agence, ces rangs passent sous les filtres
   // de la liste, qui les comptent avec les alertes — le chiffre de l'en-tête,
   // de la pastille du menu et des filtres est le même. Sans liste lisible, ils
@@ -178,8 +196,6 @@ export default async function PageAlertes(
   const alertesATraiter = Math.max(0, totalDemandes - actionsAuDessus - bauxAvecLoyer.size);
   // Le détail du compte du propriétaire, quand il partage le chiffre de l'en-tête (vide sinon).
   const detailCompte = compte && !compteIllisible && compte.total > 0 ? detaillerCompteTaches(compte) : "";
-  // « Autres tâches » suppose une liste avant elle : les loyers à confirmer ou les locations.
-  const listeAvantAutres = (verifications?.rappels.dus.length ?? 0) > 0 || actionsAuDessus > 0;
 
   // PAR QUOI COMMENCER — la phrase du bandeau (gabarit du 12/09). L'écran
   // ouvrait sur le mot « Alertes » et un compteur en mono de 11 px : il disait
@@ -201,6 +217,41 @@ export default async function PageAlertes(
     </CardContent>
   </Card>;
 
+  // Un ou deux loyers se traitent d'un regard ; au-delà, une ligne qui se déplie.
+  const loyersAConfirmer = verifications?.rappels.dus.length ?? 0;
+  const blocLoyers = estProprietaire && !traverseeLectureSeule && verifications && <RappelsLoyers
+    supabase={supabase} orgId={orgId} lectureSeule={traverseeLectureSeule} dansFenetre={false}
+    rappelsLus={lectureLoyers?.error ? undefined : verifications.rappels}
+  />;
+  // Une lecture en échec ne se déguise pas en « aucune alerte » : l'écran vide et l'écran illisible ne disent pas la même chose.
+  const listeAlertes = erreurOuvertes ? (
+            <p className="err" role="alert">
+              Impossible de lire les alertes ouvertes. Rechargez la page.
+            </p>
+          ) : (
+            <ListeAlertes
+              orgId={orgId}
+              aujourdhui={aujourdhuiParis()}
+              alertes={rangs}
+              membres={membres}
+              estProprietaire={organisation.type === "proprietaire_direct"}
+              monCompte={user.id}
+              estResponsable={estResponsable}
+              lectureSeule={traverseeLectureSeule}
+              ouvrirAlerteId={traiterId}
+              actionsAuDessus={actionsAuDessus + bauxAvecLoyer.size + autres.length}
+              listeIncomplete={listeIncomplete}
+              groupes={groupesDansLaListe ? [
+                { titre: "À débloquer sur les baux", actions: surLesBaux },
+                { titre: "Rapports de gestion à valider", actions: rapports },
+              ] : undefined}
+            />
+          );
+  const enBref = [
+    ...(rangs.length > 0 ? [{ href: "#alertes", nom: rangs.length > 1 ? "Alertes" : "Alerte", nombre: rangs.length }] : []),
+    ...(compte && compte.loyers > 0 ? [{ href: "#loyers-a-confirmer", nom: "Loyers à confirmer", nombre: compte.loyers }] : []),
+    ...URGENCES.map(({ cle, titre }) => ({ href: `#taches-${cle}`, nom: titre, nombre: parUrgence(cle).length })).filter(l => l.nombre > 0),
+  ];
   return (
     <main className={`mx-auto w-full max-w-5xl flex-1 p-4 sm:p-7 ${estProprietaire ? styles.page : ""}`}>
       {source_introuvable === "diagnostic" && (
@@ -216,7 +267,10 @@ export default async function PageAlertes(
       <div className="mb-6">
         {/* L'écart sous le filet est celui de .entete-page (24/09). */}
         <div className="entete-page">
-          <TitreEcran rubrique="alertes">{traverseeLectureSeule ? "Alertes du client" : estProprietaire ? "À faire" : "Alertes"}</TitreEcran>
+          <div>
+            <TitreEcran rubrique="alertes">{traverseeLectureSeule ? "Alertes du client" : estProprietaire ? "À faire" : "Alertes"}</TitreEcran>
+            {estProprietaire && !compteIllisible && totalDemandes > 0 && <p>{detailCompte ? `${detailCompte}.` : "La plus urgente en premier."}</p>}
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             {/* Le chiffre de la tuile « À faire » et de la pastille : ce que
                 cette page liste, et rien d'autre. */}
@@ -244,10 +298,10 @@ export default async function PageAlertes(
         </div>
         {/* Sans rien à traiter, la phrase se tait (24/09) : « rien à
             traiter » est déjà la mention, et la carte vide dit le reste. */}
-        {detailCompte && <p className="text-sm text-muted-foreground">{detailCompte}.</p>}
-        {(compteIllisible || (estProprietaire ? totalCritiques > 0 : totalDemandes > 0) || nbAutres > 0) && (
+        {!estProprietaire && detailCompte && <p className="text-sm text-muted-foreground">{detailCompte}.</p>}
+        {(compteIllisible || (!estProprietaire && totalDemandes > 0) || nbAutres > 0) && (
           <p className="text-sm text-muted-foreground">
-            {estProprietaire && !compteIllisible ? totalCritiques > 0 ? `${totalCritiques} action${totalCritiques > 1 ? "s" : ""} prioritaire${totalCritiques > 1 ? "s" : ""}.` : "" : parQuoi}
+            {estProprietaire && !compteIllisible ? "" : parQuoi}
             {/* Les alertes des collègues ne se disent que s'il y en a :
                 « 0 confiée à d'autres » n'apprend rien. */}
             {!compteIllisible && nbAutres > 0 &&
@@ -256,10 +310,6 @@ export default async function PageAlertes(
         )}
       </div>
 
-      {estProprietaire && creation && <details className={styles.creation}>
-        <summary>Créer un rappel</summary>
-        {creation}
-      </details>}
 
       {/* `min-w-0` SUR LES DEUX COLONNES, et ce n'est pas décoratif (mesure au
           navigateur, 12/09). Un élément de grille vaut `min-width: auto` par
@@ -269,29 +319,31 @@ export default async function PageAlertes(
           390. Le navigateur ne débordait pas : il DÉZOOMAIT, et tout l'écran
           se lisait 17 % plus petit que partout ailleurs. Le parc et le tableau
           de bord, eux, tenaient dans leurs 390 px. */}
-      <div className={`grid gap-4 ${traverseeLectureSeule || estProprietaire ? "" : "md:grid-cols-[1fr_20rem]"}`}>
+      <div className={`grid gap-4 ${estProprietaire ? styles.colonnes : traverseeLectureSeule ? "" : "md:grid-cols-[1fr_20rem]"}`}>
         <div className="min-w-0 space-y-4">
-          {estProprietaire && !traverseeLectureSeule && verifications && <RappelsLoyers
-            supabase={supabase} orgId={orgId} lectureSeule={traverseeLectureSeule} dansFenetre={false}
-            rappelsLus={lectureLoyers?.error ? undefined : verifications.rappels}
-          />}
+          {estProprietaire && <div id="alertes" className="scroll-mt-20">{listeAlertes}</div>}
+          {blocLoyers && <div id="loyers-a-confirmer" className="scroll-mt-20">{(lectureLoyers?.error || loyersAConfirmer < 3 ? blocLoyers : <details className={styles.loyers}>
+            <summary><span><b>Confirmer les loyers reçus</b><small>{verifications?.rappels.totalEcheancesDues} échéances à vérifier avant toute relance</small></span><span className={styles.voir}>Voir les {loyersAConfirmer}</span></summary>
+            <div>{blocLoyers}</div>
+          </details>)}</div>}
+          {cartesTaches}
           {/* CE QUE LA PASTILLE COMPTE SE TROUVE ICI (24/09). « Alertes · 2 »
               dans la barre, un seul rang sur cette page : le compte
               additionnait les baux bloqués et les rapports à valider, que
               seul l'accueil montrait. Les mêmes rangs, le même composant,
               au-dessus de la table — ouverts : on vient ici pour tout voir. */}
-          {actionsAuDessus > 0 && !groupesDansLaListe && (
+          {bauxRestants.length + rapportsRestants.length > 0 && !groupesDansLaListe && (
             <div className="colonne-liste">
               <GroupeActions
                 titre={estProprietaire ? "Locations" : "À débloquer sur les baux"}
-                actions={surLesBaux}
-                total={surLesBaux.length}
+                actions={bauxRestants}
+                total={bauxRestants.length}
                 ouvert
               />
               <GroupeActions
                 titre="Rapports de gestion à valider"
-                actions={rapports}
-                total={rapports.length}
+                actions={rapportsRestants}
+                total={rapportsRestants.length}
                 ouvert
               />
             </div>
@@ -308,35 +360,9 @@ export default async function PageAlertes(
             </p>
           )}
 
-          {lectureAutres && (autres.length > 0 || lectureAutres.indisponible) && <CarteTachesProprietaire
-            titre={listeAvantAutres ? "Autres tâches" : "Tâches à traiter"} taches={autres} base={base} indisponible={lectureAutres.indisponible}
-            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} compteur={false} regrouperReleves />}
+          {lectureAutres?.indisponible && <p className="err" role="alert">Certaines tâches n’ont pas pu être vérifiées. La liste peut être incomplète.</p>}
 
-          {/* Une lecture en échec ne se déguise pas en « aucune alerte » :
-              l'écran vide et l'écran illisible ne disent pas la même chose. */}
-          {erreurOuvertes ? (
-            <p className="err" role="alert">
-              Impossible de lire les alertes ouvertes. Rechargez la page.
-            </p>
-          ) : (
-            <ListeAlertes
-              orgId={orgId}
-              aujourdhui={aujourdhuiParis()}
-              alertes={rangs}
-              membres={membres}
-              estProprietaire={organisation.type === "proprietaire_direct"}
-              monCompte={user.id}
-              estResponsable={estResponsable}
-              lectureSeule={traverseeLectureSeule}
-              ouvrirAlerteId={traiterId}
-              actionsAuDessus={actionsAuDessus + bauxAvecLoyer.size + autres.length}
-              listeIncomplete={listeIncomplete}
-              groupes={groupesDansLaListe ? [
-                { titre: "À débloquer sur les baux", actions: surLesBaux },
-                { titre: "Rapports de gestion à valider", actions: rapports },
-              ] : undefined}
-            />
-          )}
+          {!estProprietaire && listeAlertes}
 
           <details className="historique-carte">
             <summary>Historique des alertes{erreurFermees ? " · Indisponible" : ""}</summary>
@@ -385,6 +411,16 @@ export default async function PageAlertes(
         </div>
 
         {!estProprietaire && creation}
+        {estProprietaire && <aside className={styles.cote}>
+          {enBref.length > 1 && <nav className={styles.bref} aria-label="Aller à">
+            <h2>En bref</h2>
+            {enBref.map(l => <a key={l.href} href={l.href}><span>{l.nom}</span><b>{l.nombre}</b></a>)}
+          </nav>}
+          {creation && <details className={styles.creation}>
+            <summary>Créer un rappel</summary>
+            {creation}
+          </details>}
+        </aside>}
       </div>
     </main>
   );

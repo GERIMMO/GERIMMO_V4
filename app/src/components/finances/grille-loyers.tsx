@@ -8,7 +8,7 @@ import { eurCourt } from "@/lib/montant-court";
 import styles from "./finances.module.css";
 
 const COURTS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
-const LIGNES_VISIBLES = 8;
+const LIGNES_VISIBLES = 10;
 
 /** Douze carrés par locataire (maquette du 30/12/2026). Un carré mène aux paiements du bail, où le loyer s'enregistre. */
 export function GrilleLoyers({ base, annee, lignes, illisibles, quittances = null }: {

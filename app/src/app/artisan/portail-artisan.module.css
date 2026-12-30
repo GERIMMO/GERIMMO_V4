@@ -135,3 +135,12 @@
 .networkNote { border: 1px solid var(--filet); border-radius: var(--rayon-carte); padding: 8px 16px; background: var(--carte); box-shadow: var(--ombre-1); color: var(--texte-secondaire); font-size: var(--pas-appui); }
 .networkNote summary { display: list-item; min-height: var(--cible-tactile); padding-block: 12px; cursor: pointer; color: var(--encre); font-weight: 600; }
 .networkNote p { margin-block: 8px; line-height: 1.6; }
+
+/* Poste de travail, à la souris : la même densité que les autres espaces (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .topbar { min-height: var(--hauteur-haut); padding-block: 4px; }
+  .content { padding-bottom: 40px; }
+  .content :global(.artisan-liste) { gap: 10px; }
+  .content :global(.artisan-mission), .content :global(.artisan-demande) { padding: 13px 16px; }
+  .content :global(.loc-accueil .artisan-liste) { grid-template-columns: minmax(0, 1fr); }
+}

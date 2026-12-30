@@ -78,7 +78,9 @@ for (const largeur of [390, 768, 1440]) test(`suivi des loyers : SCI, versement 
     await page.goto(`${espace}/loyers?entite=${titulaire}&detail=1`);
     const pastille = page.getByRole("navigation", { name: "Choisir un patrimoine" }).getByRole("link", { name: nomSci, exact: true });
     await expect(pastille).toHaveAttribute("aria-current", "true");
-    expect((await pastille.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // 44 px au doigt ; 32 px à la souris, densité validée par le propriétaire le 30/12/2026.
+    const souris = await page.evaluate(() => matchMedia("(min-width: 641px) and (hover: hover) and (pointer: fine)").matches);
+    expect((await pastille.boundingBox())!.height).toBeGreaterThanOrEqual(souris ? 32 : 44);
     await expect(page.getByText(`Loyers attribuables à ${nomSci}`, { exact: false })).toBeVisible();
     // La grille de l'année n'attribue pas à la SCI le mois où elle est devenue propriétaire du logement.
     const grille = page.getByRole("region", { name: /^Loyers reçus en/ });

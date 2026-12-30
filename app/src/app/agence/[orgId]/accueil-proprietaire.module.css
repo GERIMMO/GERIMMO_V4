@@ -12,7 +12,7 @@
 .actionsRapides > :is(a,button):hover { border-color:var(--marque); }
 .actionsRapides > :is(a,button) > svg { flex-shrink:0; width:21px; height:21px; color:var(--palette-or-texte); }
 .actionsRapides b { min-width:0; font-size:var(--pas-appui); font-weight:600; line-height:1.3; }
-@media (max-width:1099px) { .actionsRapides { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); } }
+@media (max-width:959px) { .actionsRapides { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); } }
 @media (max-width:640px) { .actionsRapides { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .actionsRapides > :is(a,button) { justify-content:flex-start; } .actionsRapides > :is(a,button):last-child { grid-column:1/-1; } }
 
 /* --- Liens et réglages ----------------------------------------------------------------------------------------------- */
@@ -73,3 +73,11 @@
   .demarrage :global(.loc-carte) { padding:16px; }
 }
 @media (max-width:330px) { .actionsRapides { grid-template-columns:minmax(0,1fr); } }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 12px; }
+  :global(.theme-thira) .page:global(.texte-lisible) > .bandeau { gap: 10px; padding-bottom: 12px; }
+  .actionsRapides { gap: 10px; }
+  .actionsRapides > :is(a, button) { gap: 8px; min-height: 36px; padding: 4px 10px; border-radius: 10px; }
+  .actionsRapides > :is(a, button) > svg { width: 17px; height: 17px; }
+}

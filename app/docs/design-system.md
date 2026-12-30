@@ -173,5 +173,15 @@ liste le reprend au lieu de le redessiner.
 
 - Toute la ligne se clique, le nom reste le vrai bouton ou le vrai lien (clavier, nouvel onglet).
 - L'état se lit en mot et en couleur (`data-ton` : `bon`, `attente`, `urgent`), jamais en couleur seule.
-- Sous 1100 px, la fiche passe sous le tableau (Biens et locations) ou le nom mène à la page entière (Personnes).
+- Sous 960 px, la fiche passe sous le tableau (Biens et locations) ou le nom mène à la page entière (Personnes).
 - Une lecture en échec se dit (« Non lu »), elle ne devient ni zéro ni « À jour ».
+
+## Deux densités (30/12/2026)
+
+- Au doigt (téléphone, tablette) : texte courant 16 px, cibles de 44 px. C'est la règle par défaut.
+- À la souris (`(min-width: 641px) and (hover: hover) and (pointer: fine)`) : texte courant 14 px, appui 13 px, mentions 12 px,
+  gestes de 32 px. Le réglage tient dans `jetons.css` (taille de la racine, `--cible-tactile`, marges). Un composant n'ajoute
+  un bloc à la souris que pour ses propres espacements.
+- Un choix court (type, période, vue) prend la forme d'onglets groupés sur fond gris, l'onglet actif en blanc.
+- Une page à deux temps utilise `.deux-colonnes` (contenu, puis ce qui l'accompagne) ; les accueils du locataire et de
+  l'artisan utilisent `.loc-accueil`.

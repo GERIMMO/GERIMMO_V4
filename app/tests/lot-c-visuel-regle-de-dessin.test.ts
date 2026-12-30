@@ -61,7 +61,7 @@ describe("Boutons : une famille", () => {
   });
 
   it("à côté d'un bouton, un second geste est un bouton secondaire, pas un texte bleu", () => {
-    expect(lire("app/agence/[orgId]/documents/page.tsx")).toMatch(/className="btn-secondaire"[^>]*>\s*\{estProprietaire \? "Préparer"/);
+    expect(lire("app/agence/[orgId]/documents/page.tsx")).toMatch(/className="btn-secondaire"[^>]*>\s*\{estProprietaire \? "Créer un document"/);
     expect(lire("app/agence/[orgId]/parc/page.tsx")).toMatch(/href=\{`\$\{base\}\/parc\/import`\}\s*className="btn-secondaire"/);
     const compta = lire("app/agence/[orgId]/comptabilite/page.tsx");
     expect(compta).not.toMatch(/lien-discret[^>]*>\s*Rapprocher un relevé bancaire/);

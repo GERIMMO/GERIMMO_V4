@@ -433,13 +433,22 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
           h2 et h3 précédaient le titre de la page. La carte est une carte du
           système — fond blanc, filet, ombre de repos — sans dégradé ; le h1
           prend la taille commune des titres d'écran (`--titre-1`). */}
-      <div className="loc-carte">
-        <p className="text-xs font-semibold tracking-[0.08em] text-[var(--prestige-champagne-texte)] uppercase">{aujourdhui}</p>
-        <h1 className="mt-1">
-          Bonjour{personne?.prenom ? ` ${personne.prenom}` : ""},
-        </h1>
-        {!priorite && !aUnRendezVousConfirme && <div className="mt-3 flex flex-wrap gap-2">{documents}{contact}</div>}
+      <div className="entete-page">
+        <div>
+          <p>{aujourdhui}</p>
+          <h1>
+            Bonjour{personne?.prenom ? ` ${personne.prenom}` : ""},
+          </h1>
+          {bail?.lot_nom && <p>{bail.lot_nom}</p>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {documents}{contact}
+          {peutSignaler && <Link href={`/locataire/${orgId}/incident`} className={buttonVariants({ size: "sm" })}>Signaler un problème</Link>}
+        </div>
       </div>
+      {/* Deux colonnes sur un poste (maquette du 30/12/2026) : ce qui attend le locataire, puis son logement et son contact. */}
+      <div className="loc-accueil">
+      <div className="loc-accueil-principal">
       {priorite && (
         <section className="loc-carte" aria-labelledby="priorite-locataire">
           <h2 id="priorite-locataire" className="titre-carte text-base font-medium">À faire en priorité</h2>
@@ -463,58 +472,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
         eDemandes
       ) && <PanneLecture quoi="l’essentiel de votre logement" interlocuteur={qui} />}
 
-      {bail && (
-        <div className="loc-carte">
-          {/* 24/09 : plus de vignette à initiale (une lettre qui ne disait rien)
-              ni de slogan Gerimmo sous la marque de l'agence. Le titre est
-              l'ADRESSE, que le locataire connaît ; le nom du lot, saisi par
-              l'agence, passe en appui avec les caractéristiques. */}
-          <div className="min-w-0">
-            <p className="font-heading text-xl text-[var(--encre)]">{bail.adresse || bail.lot_nom}</p>
-            <p className="mt-0.5 text-[length:var(--pas-mention)] text-muted-foreground">
-              {[
-                bail.adresse ? bail.lot_nom : null,
-                bail.surface_m2 != null ? `${nombreAffiche(Number(bail.surface_m2))}\u00a0m²` : null,
-                bail.pieces != null ? `${bail.pieces} pièce${bail.pieces > 1 ? "s" : ""}` : null,
-                mentionEtage(bail.etage, bail.lot_nom),
-                bail.meuble ? "meublé" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            {/* Le bail signé avait deux portes (/logement et /documents) et
-                l'accueil n'en nommait aucune (relevé 11/09). La route
-                /bail/fichier refait elle-même le contrôle d'accès — parcours
-                1.14, locataire principal ou colocataire, bail actif ou en
-                préavis : le lecteur ne déplace aucun droit. document_signe est
-                déjà porté par mon_bail_locataire, aucune lecture de plus.
-                En fenêtre, comme depuis « Mes documents » (27/10, ED-04) : le
-                même bail s'ouvrait ici dans un nouvel onglet.
-                pointer-coarse:min-h-11 : les liens stylés en bouton sm (28 px)
-                échappent au filet tactile du socle. */}
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <Link
-                href={`/locataire/${orgId}/logement`}
-                className={`pointer-coarse:min-h-11 ${buttonVariants({ variant: "outline", size: "sm" })}`}
-              >
-                Voir les détails →
-              </Link>
-              {bail.document_signe && (
-                <ConsultationDocument
-                  titre="Mon bail signé"
-                  cible={{ fichier: `/locataire/${orgId}/bail/fichier`, mime: null }}
-                  className={`pointer-coarse:min-h-11 ${buttonVariants({ variant: "outline", size: "sm" })}`}
-                >
-                  Consulter mon bail signé
-                </ConsultationDocument>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
       {priorite && rendezVousConfirme}
-      {(priorite || aUnRendezVousConfirme) && <div className="flex flex-wrap gap-2">{documents}{contact}</div>}
 
       {autresActions.length > 0 && (
         <div className="loc-carte">
@@ -753,7 +711,59 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
           </div>
         </div>
 
-        <div className="space-y-4">
+      </div>
+      </div>
+        <div className="loc-accueil-cote">
+      {bail && (
+        <div className="loc-carte">
+          {/* 24/09 : plus de vignette à initiale (une lettre qui ne disait rien)
+              ni de slogan Gerimmo sous la marque de l'agence. Le titre est
+              l'ADRESSE, que le locataire connaît ; le nom du lot, saisi par
+              l'agence, passe en appui avec les caractéristiques. */}
+          <div className="min-w-0">
+            <p className="font-heading text-xl text-[var(--encre)]">{bail.adresse || bail.lot_nom}</p>
+            <p className="mt-0.5 text-[length:var(--pas-mention)] text-muted-foreground">
+              {[
+                bail.adresse ? bail.lot_nom : null,
+                bail.surface_m2 != null ? `${nombreAffiche(Number(bail.surface_m2))}\u00a0m²` : null,
+                bail.pieces != null ? `${bail.pieces} pièce${bail.pieces > 1 ? "s" : ""}` : null,
+                mentionEtage(bail.etage, bail.lot_nom),
+                bail.meuble ? "meublé" : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            {/* Le bail signé avait deux portes (/logement et /documents) et
+                l'accueil n'en nommait aucune (relevé 11/09). La route
+                /bail/fichier refait elle-même le contrôle d'accès — parcours
+                1.14, locataire principal ou colocataire, bail actif ou en
+                préavis : le lecteur ne déplace aucun droit. document_signe est
+                déjà porté par mon_bail_locataire, aucune lecture de plus.
+                En fenêtre, comme depuis « Mes documents » (27/10, ED-04) : le
+                même bail s'ouvrait ici dans un nouvel onglet.
+                pointer-coarse:min-h-11 : les liens stylés en bouton sm (28 px)
+                échappent au filet tactile du socle. */}
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <Link
+                href={`/locataire/${orgId}/logement`}
+                className={`pointer-coarse:min-h-11 ${buttonVariants({ variant: "outline", size: "sm" })}`}
+              >
+                Voir les détails →
+              </Link>
+              {bail.document_signe && (
+                <ConsultationDocument
+                  titre="Mon bail signé"
+                  cible={{ fichier: `/locataire/${orgId}/bail/fichier`, mime: null }}
+                  className={`pointer-coarse:min-h-11 ${buttonVariants({ variant: "outline", size: "sm" })}`}
+                >
+                  Consulter mon bail signé
+                </ConsultationDocument>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
           <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && mesBaux.some(b => b.type === "colocation")} aujourdHui={jourParis} qui={qui} />
           <CarteGestionnaire orgId={orgId} gestionnaire={gestionnaire} identite={identiteContact} />
         </div>

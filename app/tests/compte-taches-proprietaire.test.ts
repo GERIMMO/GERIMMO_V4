@@ -175,12 +175,12 @@ describe("lot A de l’audit visuel (15/12/2026) : « À faire » dit le chiffre
     expect(detaillerCompteTaches({ total: 3, loyers: 3, locations: 0, rapports: 0, alertes: 0, autres: 0 })).toBe("");
   });
 
-  it("sans loyer ni location avant elle, la carte s’appelle « Tâches à traiter » et ne recompte pas", async () => {
+  it("les tâches se rangent par urgence, sans recompter le total (maquette du 30/12/2026)", async () => {
     // Cas du banc : la location du studio à préparer et l’avis de taxe foncière, rien d’autre.
     m.verifications.mockResolvedValue(lecture([], []));
     const page = await aFaire();
     expect(page).toContain("2 à traiter");
-    expect(page).toContain("Tâches à traiter");
+    expect(page).toContain("À préparer");
     expect(page).not.toContain("Autres tâches");
     expect(page).not.toContain("2 autres tâches.");
     expect(page).not.toContain("tâches dans vos logements");

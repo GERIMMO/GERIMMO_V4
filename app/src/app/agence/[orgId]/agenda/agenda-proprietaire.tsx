@@ -42,6 +42,21 @@ function RendezVous({ rendezVous: r, base }: { rendezVous: RendezVousGestion; ba
   </Link>;
 }
 
+/** Le nom court d'une échéance dans une case, au singulier et au pluriel. */
+const NOMS_ECHEANCE: Record<NatureEcheance, [string, string]> = {
+  loyer: ["Loyer", "loyers"], edl: ["État des lieux", "états des lieux"], conge: ["Congé", "congés"], fin_bail: ["Fin de bail", "fins de bail"],
+  limite_revision: ["Révision du loyer", "révisions"], terme_bail: ["Terme du bail", "termes de bail"], limite_conge_bailleur: ["Limite de congé", "limites de congé"], rappel: ["Rappel", "rappels"],
+};
+const TON_ECHEANCE: Record<NatureEcheance, "argent" | "limite" | "rendez-vous" | "bail"> = {
+  loyer: "argent", edl: "rendez-vous", rappel: "rendez-vous", limite_revision: "limite", limite_conge_bailleur: "limite", conge: "bail", fin_bail: "bail", terme_bail: "bail",
+};
+const nomEcheance = (nature: NatureEcheance, n: number) => n > 1 ? `${n} ${NOMS_ECHEANCE[nature][1]}` : NOMS_ECHEANCE[nature][0];
+function parNature(echeances: EcheanceAgenda[]) {
+  const compte = new Map<NatureEcheance, number>();
+  for (const e of echeances) compte.set(e.nature, (compte.get(e.nature) ?? 0) + 1);
+  return [...compte];
+}
+
 const ICONES_ECHEANCE: Record<NatureEcheance, typeof Banknote> = { loyer: Banknote, edl: ClipboardCheck, conge: LogOut, fin_bail: CalendarClock, limite_revision: CalendarClock, terme_bail: CalendarClock, limite_conge_bailleur: CalendarClock, rappel: Bell };
 
 /** Une échéance du jour (audit palier 1, P2-06) : ce qu'elle est, pour qui, où en est-on ; toute la ligne mène à l'écran concerné. */
@@ -76,8 +91,17 @@ export function EcheancesDuJour({ echeances, base }: { echeances: EcheanceAgenda
 }
 
 /** Le repère d'une case du calendrier : combien d'échéances ce jour-là (le nombre est aussi dans le nom de la case). */
-export function RepereEcheances({ nombre }: { nombre: number }) {
+export function RepereEcheances({ nombre, echeances }: { nombre: number; echeances?: EcheanceAgenda[] }) {
   if (nombre === 0) return null;
+  if (echeances) {
+    // Maquette du 30/12/2026 : la case nomme l'échéance (« 22 loyers », « État des lieux ») ; au-delà de deux natures, le reste se compte.
+    const groupes = parNature(echeances);
+    return <span className={styles.etiquettes} aria-hidden="true" data-echeances-jour={nombre}>
+      {groupes.slice(0, 2).map(([nature, n]) => <span key={nature} className={styles.etiquette} data-ton={TON_ECHEANCE[nature]}>{nomEcheance(nature, n)}</span>)}
+      {groupes.length > 2 && <span className={styles.autres}>+{groupes.slice(2).reduce((t, [, n]) => t + n, 0)}</span>}
+      <span className={styles.nombreSeul}>{nombre}</span>
+    </span>;
+  }
   return <span className={styles.repereEcheances} aria-hidden="true" data-echeances-jour={nombre}><span className={styles.pointEcheance} /><span className={styles.nombreEcheances}>{nombre}<span className={styles.motEcheance}> éch.</span></span></span>;
 }
 
@@ -110,6 +134,9 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
   const compteEcheancesLisible = echeancesLues.length > 0 || (echeances && !echeances.erreur && !rappels?.erreur);
   const echeancesDuMois = echeancesParJour(echeancesLues);
   const echeancesDuJour = echeancesDuMois.get(agenda.jour) ?? [];
+  // Les prochaines échéances du mois affiché, une ligne par jour et par nature.
+  const aVenir = [...echeancesDuMois].filter(([jour]) => jour > aujourdhui && jour !== agenda.jour).sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([jour, liste]) => parNature(liste).map(([nature, nombre]) => ({ jour, nature, nombre, detail: nombre === 1 ? liste.find((e) => e.nature === nature)?.detail ?? null : null }))).slice(0, 6);
   const dateSelectionnee = new Date(`${agenda.jour}T12:00:00Z`);
   const joursFin = (7 - (agenda.mois.decalage + agenda.mois.jours.length) % 7) % 7;
   const moisAffiche = moisLong(agenda.mois.premier);
@@ -119,7 +146,7 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
   return <main className={`mx-auto w-full p-4 sm:p-7 ${styles.page}`}>
     <header className={`entete-page ${styles.entete}`}>
       <div><TitreEcran rubrique="agenda">Agenda</TitreEcran>
-        <p>{echeances ? "Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer." : "Vos interventions, leurs dates et les rendez-vous à venir."}</p>
+        <p>{echeances ? "Vos rendez-vous et vos échéances, au même endroit." : "Vos interventions, leurs dates et les rendez-vous à venir."}</p>
       </div>
       <Link href={`${base}/incidents`} className="btn-secondaire"><Wrench size={16} aria-hidden="true" />Voir mes incidents</Link>
     </header>
@@ -160,12 +187,12 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
               className={styles.jour} data-aujourdhui={jourActuel} data-weekend={(i + agenda.mois.decalage) % 7 >= 5}>
               <span className={styles.numero}>{Number(jour.slice(8))}</span>
               {nb > 0 && <span className={styles.evenement} aria-hidden="true"><span className={styles.pointEvenement} /><span className={styles.heureEvenement}>{heure(rendezVous[0].debut_prevu)}</span><span className={styles.nombreEvenements}>{nb > 1 ? `+${nb - 1}` : "1 RDV"}</span></span>}
-              <RepereEcheances nombre={nbEcheances} />
+              <RepereEcheances nombre={nbEcheances} echeances={echeancesDuMois.get(jour) ?? []} />
             </Link>;
           })}
           {Array.from({ length: joursFin }, (_, i) => <span key={`apres-${i}`} className={styles.horsMois} aria-hidden="true">{i + 1}</span>)}
         </div>
-        <footer className={styles.legende}><span><i className={styles.repereAujourdhui} />Aujourd’hui</span><span><i className={styles.repereSelection} />Jour sélectionné</span><span><i className={styles.repereRendezVous} />Rendez-vous</span>{echeances && <span><i className={styles.repereEcheance} />Échéance</span>}<span className={styles.fuseau}>Heure de Paris</span></footer>
+        <footer className={styles.legende}><span><i className={styles.repereAujourdhui} />Aujourd’hui</span><span><i className={styles.repereSelection} />Jour sélectionné</span><span><i className={styles.repereRendezVous} />Rendez-vous</span>{echeances && <><span><i data-ton="argent" />Loyer</span><span><i data-ton="limite" />Date limite</span><span><i data-ton="bail" />Bail</span><span><i data-ton="rendez-vous" />État des lieux, rappel</span></>}<span className={styles.fuseau}>Heure de Paris</span></footer>
         {echeances?.erreur && <EcheancesIllisibles />}
         {rappels?.erreur && <RappelsIllisibles />}
         {rappels?.erreurRattachements && <p className={styles.echeancesIllisibles} role="status">Les biens et lots liés aux rappels n’ont pas pu être lus. Rechargez la page pour réessayer.</p>}
@@ -181,6 +208,15 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
           <span className={styles.iconeVide}><CalendarCheck2 size={28} strokeWidth={1.5} aria-hidden="true" /></span>
           <h3>Aucun rendez-vous ce jour</h3>
           {aConfirmer > 0 && <Link className={styles.lienAction} href={lien("a-planifier")}>Confirmer une date<ArrowRight size={15} aria-hidden="true" /></Link>}
+        </div>}
+        {aVenir.length > 0 && <div className={styles.aVenir}>
+          <h3>À venir ce mois-ci</h3>
+          <ul>{aVenir.map(({ jour, nature, nombre, detail }) => <li key={`${jour}-${nature}`}>
+            <Link href={lienMois(agenda.mois.mois, jour)} scroll={false}>
+              <time dateTime={jour} data-ton={TON_ECHEANCE[nature]}>{new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" })}</time>
+              <span><strong>{nomEcheance(nature, nombre)}</strong>{detail && <small>{detail}</small>}</span>
+            </Link>
+          </li>)}</ul>
         </div>}
         <div className={styles.conseil}><Info size={16} aria-hidden="true" /><p>Les rendez-vous apparaissent ici dès qu’un créneau est convenu dans le dossier d’incident.{echeances && " Les échéances viennent de vos baux : loyers appelés, états des lieux datés, date de fin du bail et congés enregistrés ; le terme du bail et les dates limites sont calculés comme sur la fiche du bail."}{rappels && " Les rappels datés viennent de la page À faire."}</p></div>
       </section>

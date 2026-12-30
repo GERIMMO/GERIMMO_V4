@@ -525,7 +525,9 @@ describe("échéances : le calendrier du propriétaire", () => {
     const html = await rendre({ liste, erreur: false });
     // Décision Q34 du 24/11/2026 : l'en-tête nomme aussi les dates limites de révision du loyer.
     // Audit du 10/12 (ADM-03) : et les termes des baux, avec la date limite du congé.
-    expect(html).toContain("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.");
+    // Maquette du 30/12/2026 : l'en-tête tient en une ligne ; la liste des échéances suivies est sous la journée.
+    expect(html).toContain("Vos rendez-vous et vos échéances, au même endroit.");
+    expect(html).toContain("le terme du bail et les dates limites sont calculés comme sur la fiche du bail");
     expect(html).toMatch(/<p data-compte-mois="true">0 rendez-vous ce mois-ci · 3 échéances<\/p>/);
     expect(html).toContain('aria-label="dimanche 22 novembre 2026, aujourd’hui, 0 rendez-vous, 2 échéances"');
     expect(html).toContain('aria-label="lundi 30 novembre 2026, 0 rendez-vous, 1 échéance"');
@@ -540,7 +542,7 @@ describe("échéances : le calendrier du propriétaire", () => {
     expect(panneau).toContain("Camille Fictif · Appartement T2");
     expect(panneau).not.toContain("Date de fin inscrite au bail");
     expect(html).toContain("Aucun rendez-vous d’intervention ce jour.");
-    expect(html).toContain("Échéance</span>");
+    expect(html).toContain("Date limite</span>");
     expect(html).toContain("Les échéances viennent de vos baux");
     expect(html).not.toContain("data-echeances-illisibles");
   });

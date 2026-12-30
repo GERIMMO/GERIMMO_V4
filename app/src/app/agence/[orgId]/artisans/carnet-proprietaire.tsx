@@ -57,6 +57,7 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
   return <main data-parcours-intervention className="mx-auto w-full max-w-5xl flex-1 space-y-5 p-4 sm:p-7">
     <div className="entete-page"><div><TitreEcran rubrique="artisans">Carnet d’artisans</TitreEcran><p className="mt-2 text-sm text-muted-foreground">Les artisans que vous avez invités, et le suivi de leurs interventions.</p></div><div className="flex flex-wrap gap-2"><Link href={`#${ANCRE_INVITER_ARTISAN}`} className="btn-or">+ Inviter un artisan</Link><Link href={`${base}/reseau`} className="btn-secondaire">Consulter le réseau</Link></div></div>
 
+    <div className="deux-colonnes">
     <section aria-labelledby="mes-artisans" className="loc-carte space-y-4">
       <div>
         <h2 id="mes-artisans" className="font-heading text-xl">Mes artisans</h2>
@@ -94,6 +95,7 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
       <div className="flex items-start gap-3"><span className="rounded-xl bg-[var(--marque-clair)] p-3 text-[var(--marque-sombre)]"><UserPlus size={20} aria-hidden="true" /></span><div><h2 id="titre-inviter-artisan" className="font-heading text-xl">Inviter un artisan</h2><p className="mt-1 text-sm text-muted-foreground">Son e-mail suffit. Il complète son profil ; {MARQUE.nom} vérifie son inscription avant toute intervention.</p></div></div>
       <FormulaireInvitationArtisan orgId={orgId} />
     </section>
+    </div>
 
     <h2 className="font-heading text-xl">Historique des interventions</h2>
     {erreur ? <p role="alert" className="err">Votre historique n’a pas pu être chargé. Rechargez la page.</p> : !missions.length ? <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">Les interventions confiées à vos artisans apparaîtront ici.</p> : <>

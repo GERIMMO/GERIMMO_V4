@@ -76,3 +76,26 @@ a.case:hover::before { box-shadow: 0 0 0 3px var(--palette-bleu-fond); }
   .case { width: 44px; }
 }
 @media (max-width: 240px) { .chiffres dl { grid-template-columns: minmax(0, 1fr); } .grille tbody td[data-mois] { grid-column: span 3; } }
+
+/* Ce que la maquette ne montre pas reste à portée, replié. */
+.repli { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
+.repli > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 18px; font-size: var(--pas-corps); font-weight: 600; cursor: pointer; list-style: none; }
+.repli > summary::-webkit-details-marker { display: none; }
+.repli > summary > span { color: var(--texte-secondaire); font-weight: 500; }
+.repli[open] > summary { border-bottom: 1px solid var(--filet); }
+.repli > div > section { border: 0; box-shadow: none; }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .chiffres { padding: 11px 18px; }
+  .onglets { padding: 2px; border-radius: 9px; }
+  .onglets a { min-height: 26px; padding: 2px 14px; border-radius: 7px; font-weight: 500; }
+  .onglets a[aria-current] { font-weight: 600; }
+  .barre select { min-height: 32px; border-radius: 8px; }
+  .grille > header { margin-bottom: 4px; }
+  .grille thead th { padding-block: 5px; border-color: var(--filet); }
+  .grille tbody :is(th, td:last-child) { padding-block: 5px; line-height: 1.35; }
+  .case { height: 34px; }
+  .case::before { width: 20px; height: 20px; border-width: 1.5px; border-radius: 6px; }
+  .case > svg { width: 13px; height: 13px; }
+  .repli > summary { min-height: 38px; }
+}

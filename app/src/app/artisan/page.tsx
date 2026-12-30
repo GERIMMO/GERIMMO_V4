@@ -144,32 +144,6 @@ export default async function PageArtisanAccueil() {
         </Erreur>
       )}
 
-      {piecesTendues.length > 0 && (
-        <Carte className="border-l-4 border-l-[var(--warning)]">
-          <TitreSection>Vos attestations</TitreSection>
-          <ul className="space-y-1.5">
-            {piecesTendues.map(({ piece, degre }) => (
-              <li key={piece.piece_id} className="text-[length:var(--pas-corps)] text-[var(--corps)]">
-                <span className="font-medium">{libelle(PIECES_ARTISAN, piece.type)}</span> —{" "}
-                {texteEcheance(piece.jours_avant_echeance, piece.expiree)}
-                {piece.type === "decennale" && degre === "expiree" && (
-                  <span className="block text-[var(--destructive-soft-foreground)]">
-                    Vous n’êtes plus proposé pour les travaux qui l’exigent.
-                    Vos interventions en cours, elles, ne sont pas interrompues.
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/artisan/attestations"
-            className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
-          >
-            Déposer une attestation à jour
-          </Link>
-        </Carte>
-      )}
-
       {!agenda.erreur && !sollicitations.erreur && !demandesRdv.erreur && (
         <nav className={styles.overview} aria-label="Résumé de mon activité">
           {[
@@ -186,6 +160,9 @@ export default async function PageArtisanAccueil() {
         </nav>
       )}
 
+      {/* Maquette du 30/12/2026 : ce qui attend un geste à gauche, les attestations et la suite à droite. */}
+      <div className="loc-accueil">
+      <div className="min-w-0">
       {rienAFaire && !lectureIncertaine ? (
         <Carte ton="vert">
           <div className="flex items-center gap-2">
@@ -304,6 +281,34 @@ export default async function PageArtisanAccueil() {
         </div>
       )}
 
+      </div>
+      <div className="loc-accueil-cote">
+      {piecesTendues.length > 0 && (
+        <Carte className="border-l-4 border-l-[var(--warning)]">
+          <TitreSection>Vos attestations</TitreSection>
+          <ul className="space-y-1.5">
+            {piecesTendues.map(({ piece, degre }) => (
+              <li key={piece.piece_id} className="text-[length:var(--pas-corps)] text-[var(--corps)]">
+                <span className="font-medium">{libelle(PIECES_ARTISAN, piece.type)}</span> —{" "}
+                {texteEcheance(piece.jours_avant_echeance, piece.expiree)}
+                {piece.type === "decennale" && degre === "expiree" && (
+                  <span className="block text-[var(--destructive-soft-foreground)]">
+                    Vous n’êtes plus proposé pour les travaux qui l’exigent.
+                    Vos interventions en cours, elles, ne sont pas interrompues.
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/artisan/attestations"
+            className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
+          >
+            Déposer une attestation à jour
+          </Link>
+        </Carte>
+      )}
+
       {aVenir.length > 0 && (
         <section>
           <TitreSection>Prochaines interventions</TitreSection>
@@ -320,6 +325,8 @@ export default async function PageArtisanAccueil() {
           </Link>
         </section>
       )}
+      </div>
+      </div>
       {rappelReseau?.ton === "information" && (
         <details className={styles.networkNote}>
           <summary>Votre profil est privé</summary>

@@ -95,7 +95,9 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
     // Audit du 10/12 (ADM-03) : il nomme aussi les termes des baux et la date limite du congé. Les baux nus de Camille
     // (entrée il y a dix jours) et de Hugo (entrée il y a deux ans) ont leur terme au plus tôt dans un an, sa date limite
     // au plus tôt dans six mois : rien de nouveau dans ce mois ni dans le suivant, les comptes ne changent pas.
-    await expect(page.locator("main:visible").first()).toContainText("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.");
+    // Maquette du 30/12/2026 : l'en-tête tient en une ligne, la liste des échéances suivies se lit sous la journée.
+    await expect(page.locator("main:visible").first()).toContainText("Vos rendez-vous et vos échéances, au même endroit.");
+    await expect(page.locator("#rendez-vous-du-jour")).toContainText("le terme du bail et les dates limites sont calculés comme sur la fiche du bail");
     await expect(page.locator("[data-compte-mois]:visible")).toHaveText("0 rendez-vous ce mois-ci · 5 échéances");
     const caseDuJour = page.locator('a[aria-current="date"]:visible');
     await expect(caseDuJour).toHaveAttribute("aria-label", /aujourd’hui, 0 rendez-vous, 2 échéances$/);

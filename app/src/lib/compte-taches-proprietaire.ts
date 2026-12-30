@@ -61,6 +61,8 @@ export function autresTachesProprietaire(sources: Awaited<ReturnType<typeof lire
   const { pilotage, consommations, preparation } = sources;
   const taches = listerTachesAccueil({ base, actions, pilotage, consommations: consommations.taches, preparation });
   return {
+    /** Tout, actions comprises : « À faire » les réunit par obligation. */
+    toutes: taches,
     autres: autresTaches(taches, actions),
     indisponible: consommations.indisponible || pilotage.patrimoine === null || pilotage.diagnostics === null,
   };

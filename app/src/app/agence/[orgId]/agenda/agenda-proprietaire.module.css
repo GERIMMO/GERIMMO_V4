@@ -133,3 +133,51 @@
   .suiviVide { padding: 28px 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .vues > a, .jour, .rendezVous, .echeance, .lienAction, .navigationMois a { transition: none; } }
+
+/* Échéances nommées dans la case, et la liste des prochaines (maquette du 30/12/2026). */
+.etiquettes { display: grid; gap: 3px; width: 100%; min-width: 0; }
+.etiquette { overflow: hidden; padding: 2px 6px; border-radius: 5px; font-size: var(--pas-mention); font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.etiquette[data-ton="argent"] { background: var(--or-clair); color: var(--prestige-champagne-texte); }
+.etiquette[data-ton="limite"] { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.etiquette[data-ton="bail"] { background: var(--success-soft); color: var(--success-soft-foreground); }
+.etiquette[data-ton="rendez-vous"] { background: var(--turquoise-doux); color: var(--turquoise-texte); }
+.autres { color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.nombreSeul { display: none; justify-self: start; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--or-clair); color: var(--prestige-champagne-texte); font-size: var(--pas-mention); font-weight: 650; text-align: center; }
+.legende i[data-ton="argent"] { background: var(--prestige-champagne); }
+.legende i[data-ton="limite"] { background: var(--destructive); }
+.legende i[data-ton="bail"] { background: var(--success); }
+.legende i[data-ton="rendez-vous"] { background: var(--turquoise); }
+.aVenir { padding: 12px 16px; border-top: 1px solid var(--filet-leger); }
+.aVenir h3 { margin-bottom: 4px; font-size: var(--pas-corps); font-weight: 700; }
+.aVenir ul { margin: 0; padding: 0; list-style: none; }
+.aVenir li + li { border-top: 1px solid var(--filet-leger); }
+.aVenir a { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 10px; align-items: start; min-height: var(--cible-tactile); padding: 8px 0; font-size: var(--pas-appui); }
+.aVenir a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.aVenir time { font-weight: 650; }
+.aVenir time[data-ton="argent"] { color: var(--prestige-champagne-texte); }
+.aVenir time[data-ton="limite"] { color: var(--destructive); }
+.aVenir time[data-ton="bail"] { color: var(--success-soft-foreground); }
+.aVenir time[data-ton="rendez-vous"] { color: var(--turquoise-texte); }
+.aVenir strong { display: block; font-weight: 600; }
+.aVenir small { display: block; color: var(--texte-secondaire); font-size: var(--pas-mention); overflow-wrap: anywhere; }
+@media (max-width: 819px) { .etiquette, .autres { display: none; } .nombreSeul { display: block; } }
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .vues { margin-bottom: 14px; }
+  .vues > a { min-height: 0; padding: 9px 14px; }
+  .iconeVue { width: 30px; height: 30px; }
+  .iconeVue svg { width: 17px; height: 17px; }
+  .vues small { margin-top: 0; }
+  .compteur { min-width: 24px; height: 24px; }
+  .enteteMois { padding: 12px 16px; }
+  .nomJour { padding: 4px 0; }
+  .jour, .horsMois { min-height: 72px; border-color: var(--filet-leger); }
+  .horsMois { border: 1px solid var(--filet-leger); background: var(--creme); }
+  .numero { width: 23px; height: 23px; }
+  .legende { padding: 10px 16px; }
+  .enteteJournee { padding: 12px 16px; }
+  .dateBadge { flex-basis: 44px; height: 48px; }
+  .journeeVide { padding: 18px; gap: 8px; }
+  .iconeVide { width: 40px; height: 40px; }
+  .conseil { padding: 11px 16px; }
+  .conseil p { line-height: 1.5; }
+}

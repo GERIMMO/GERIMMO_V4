@@ -28,7 +28,7 @@
 .pieces li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--cible-tactile); border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
 .pieces span:last-child { flex: none; color: var(--texte-secondaire); }
 /* Sans la place d'une fiche à côté, le lien mène à la fiche entière : aucune ligne n'est « choisie ». */
-@media (max-width: 1099px) {
+@media (max-width: 959px) {
   .apercu { display: none; }
   .tableau tbody tr[data-choisi] { background: none; }
   .tableau tr[data-choisi] .avatar { background: var(--palette-bleu-fond); color: var(--palette-bleu); }
@@ -39,3 +39,14 @@
   .tableau :is(td, th):is(:nth-child(2), :nth-child(4)) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .apercu { transition: none; } }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .avatar { width: 28px; height: 28px; }
+  .personne { gap: 9px; }
+  .tete { gap: 11px; }
+  .tete > span { width: 44px; height: 44px; }
+  .sousTitre { margin: 10px 0 5px; }
+  .mois i { max-width: 22px; border-radius: 6px; }
+  .pieces li { min-height: 32px; }
+  .note { margin-top: 6px; }
+}

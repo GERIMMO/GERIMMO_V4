@@ -47,7 +47,7 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIl
   function reinitialiser() { setRecherche(""); setFiltre("toutes"); }
   /** À côté du tableau (grand écran), la ligne ouvre la fiche en bref ; ailleurs, le lien mène à la fiche entière. */
   function ouvrir(evenement: MouseEvent, id: string) {
-    if (evenement.metaKey || evenement.ctrlKey || evenement.shiftKey || !window.matchMedia("(min-width: 1100px)").matches) return;
+    if (evenement.metaKey || evenement.ctrlKey || evenement.shiftKey || !window.matchMedia("(min-width: 960px)").matches) return;
     evenement.preventDefault();
     demander(id);
     commencer(() => routeur.push(`${base}/personnes?fiche=${id}`, { scroll: false }));

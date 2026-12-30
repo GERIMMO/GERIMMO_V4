@@ -132,3 +132,13 @@
  .pageIntegree .natures > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
  .pageIntegree .natures .nature { min-width: 0; padding: 12px 8px; font-size: var(--pas-mention); }
 }
+
+/* Dans l'espace propriétaire, à côté des réponses : une seule colonne étroite (30/12/2026). */
+@media (min-width: 1100px) {
+ .pageIntegree .contenu[data-formulaire="true"], .pageIntegree .colonneSuivi, .pageIntegree .formulaire { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+ .pageIntegree .natures > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+ .pageIntegree .natures .nature { flex-direction: row; align-items: center; min-height: 40px; padding: 7px 10px; }
+ .pageIntegree .nouvelle, .pageIntegree .suivi, .ideesIntegrees { padding: 15px 18px; }
+ .pageIntegree .titreSection { margin-bottom: 12px; }
+ .pageIntegree .titreSuivi { margin-bottom: 10px; }
+}

@@ -217,6 +217,8 @@ async function observer(page, essai) {
       await page.waitForURL(attendreRenvoi, { waitUntil: "domcontentloaded", timeout: 10_000 }).catch(() => undefined);
     }
     await page.locator("body").waitFor({ state: "visible", timeout: 10_000 });
+    await page.getByText("Chargement de la page…", { exact: true }).filter({ visible: true }).first()
+      .waitFor({ state: "hidden", timeout: 12_000 });
     const panneau = page.locator('.fixed.z-50 button[aria-label="Fermer"]').first();
     if (await panneau.isVisible()) await panneau.click({ timeout: 3_000 }).catch(() => undefined);
     await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 3_000))]));
@@ -234,7 +236,7 @@ async function observer(page, essai) {
     const attenteSatisfaite = type === "fiche absente" ? introuvable || diagnosticAbsent
       : bonneDestination && !introuvable && Boolean(releve.texte) && attenduObserve;
     const etat = introuvable || incident || diagnosticAbsent ? "erreur" : !memePage ? "redirection" :
-      essai.etatAttendu && attenduObserve ? `${essai.etatAttendu} · scénario observé` :
+      essai.etatAttendu && essai.attendu && attenduObserve ? `${essai.etatAttendu} · scénario observé` :
         releve.titresVides.length && !releve.tableaux ? "vide visible" :
       releve.tableaux ? "rempli visible" : "rendu de référence";
     resultat = { largeur, type, etat, renvoiAttendu: Boolean(renvoiAttendu), statut: incident || (introuvable && type === "référence") ? "défaut constaté" :
@@ -288,7 +290,8 @@ for (const page of pages) {
   page.observations = rendu.get(page.route) ?? [];
   page.note = variantesIgnorees.get(page.route) ?? (page.variantes.length ? null : "Aucune variante dans le catalogue E2E.");
   page.matrice = Object.fromEntries(largeurs.map(largeur => [largeur, Object.fromEntries(etats.map(etat => {
-    const observe = page.observations.find(r => r.largeur === largeur && r.statut === "vérifié" && r.etat?.startsWith(etat));
+    const preuves = page.observations.filter(r => r.largeur === largeur && r.statut === "vérifié" && r.etat?.startsWith(etat));
+    const observe = preuves.find(r => r.etat.includes("scénario observé")) ?? preuves[0];
     return [etat, observe ? { statut: "vérifié", capture: observe.capture, releve: observe.releve } : { statut: "non testé" }];
   }))]));
 }

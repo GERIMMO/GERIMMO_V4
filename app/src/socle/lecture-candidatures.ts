@@ -33,6 +33,7 @@ export async function verrouillerDossiers(db: PoolClient, compte: string, cible:
        join public.accounts c on c.id=v.compte_id
        where s.organization_id=$1 and s.offre_id=$2 and s.etat='active' and p.etat<>'retiree'
          and v.revoque_le is null and c.efface_le is null
+         and p.purgee_le is null and (p.purger_le is null or p.purger_le>clock_timestamp())
          and not exists(select from socle.projections_candidatures r
            where r.organization_id=s.organization_id and r.offre_id=s.offre_id
              and r.candidature_id=s.candidature_id and r.revision_source>s.revision_source)
@@ -75,6 +76,17 @@ export async function verifierJustificatifs(pool: Pool, cible: CibleDossiers, re
   return dansTransaction(pool,async db => {
     const source = await relireCandidatures(db,compte,cible);
     return voirJustificatifs({ ...cible, usage:"essai" },reference,async () => source,
-      id => lire(db,id),(id,version) => ouvrir(db,id,version));
+      id => lire(db,id),async (id,version) => {
+        // La lecture du partage peut avoir pris du temps. Vérifier de
+        // nouveau l'échéance au moment de donner accès aux pièces.
+        const valide = await db.query(
+          `select 1 from socle.projections_candidatures
+             where organization_id=$1 and offre_id=$2 and candidature_id=$3
+               and partage_id=$4 and revision_source=$5 and purgee_le is null
+               and (purger_le is null or purger_le>clock_timestamp())`,
+          [cible.organisationId,cible.offreId,reference.candidatureId,id,version]);
+        if (!valide.rowCount) throw new Error("Partage indisponible.");
+        await ouvrir(db,id,version);
+      });
   });
 }

@@ -1,4 +1,5 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierEcheance, verifierEffacement, verifierEchecLivraison } from "./socle/conservation-candidatures";
 import { verifierDiffusion, verifierRetraitsEtVisites, verifierRefusDiffusion } from "./socle/diffusion-location";
 import { verifierChoix, verifierRefusChoix, verifierChoixPerime, verifierChoixOffre } from "./socle/selection-location";
 import {
@@ -169,6 +170,11 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           expect(droits.rows).toEqual([{ acces: false }]);
         }
       };
+      const delais = "20261230002608_socle_echeances_candidatures";
+      const retirerDelais = readFileSync(`supabase/retours-arriere/${delais}.retour.sql`, "utf8");
+      await connexion.query(retirerDelais);
+      await connexion.query(retirerDelais);
+      expect((await connexion.query("select to_regclass('socle.projections_a_purger') cible")).rows).toEqual([{ cible:null }]);
       const dossiers = "20261229191301_socle_projections_candidatures";
       const retirerDossiers = readFileSync(`supabase/retours-arriere/${dossiers}.retour.sql`, "utf8");
       await connexion.query(retirerDossiers);
@@ -252,6 +258,9 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const ajoutDossiers = readFileSync(`supabase/migrations/${dossiers}.sql`, "utf8");
       await connexion.query(ajoutDossiers);
       await connexion.query(ajoutDossiers);
+      const ajoutDelais = readFileSync(`supabase/migrations/${delais}.sql`, "utf8");
+      await connexion.query(ajoutDelais);
+      await connexion.query(ajoutDelais);
       await verifierDroits();
       for (const [type] of contrats) {
         const precedent = existant.find(ligne => ligne.type === type);
@@ -417,3 +426,9 @@ test.skipIf(!url)("diffusion fictive, choix, retraits et annulation de la visite
   banc.avecBase(verifierRetraitsEtVisites));
 test.skipIf(!url)("diffusion fictive, refus entre organisations et version dépassée", () =>
   banc.avecBase(verifierRefusDiffusion));
+test.skipIf(!url)("échéance des candidatures, source, refus, correction et migration rejouée", () =>
+  banc.avecBase(verifierEcheance));
+test.skipIf(!url)("échéance des candidatures, accès coupé, panne et reprise concurrente", () =>
+  banc.avecBase(verifierEffacement));
+test.skipIf(!url)("échéance des candidatures, aucun retour des données après reprise de la livraison", () =>
+  banc.avecBase(verifierEchecLivraison));

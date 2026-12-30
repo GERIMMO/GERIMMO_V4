@@ -52,6 +52,12 @@ export async function transmettreCandidature(pool: Pool, a: AnnonceVisite, lire:
       "select etat from socle.offres_location where organization_id=$1 and id=$2 for update",[org,offreId]);
     if (!offre) throw new Error("Accès refusé.");
     const candidatId = await accesVisite(db,a,compte);
+    const { rows: [courante] } = await db.query(
+      `select candidature_id,visite_id,revision_source,etat,purger_le,
+          (purger_le<=clock_timestamp() or purgee_le is not null) expiree from socle.projections_candidatures
+         where organization_id=$1 and offre_id=$2 and candidat_id=$3 order by revision_source desc limit 1`,
+      [org,offreId,candidatId]);
+    if (courante?.expiree) throw new Error("Dossier arrivé à échéance.");
     const s = await lire(db,{ organisationId:org, offreId, candidatId });
     if (!s || s.organisationId !== org || s.offreId !== offreId || s.candidatId !== candidatId
         || !estUuid(s.candidatureId) || !estUuid(s.visiteId) || !Number.isSafeInteger(s.revision)
@@ -74,10 +80,6 @@ export async function transmettreCandidature(pool: Pool, a: AnnonceVisite, lire:
       if (!ancienne.identique) throw new Error("Révision contradictoire.");
       return ancienne.evenement_id as string;
     }
-    const { rows: [courante] } = await db.query(
-      `select candidature_id,visite_id,revision_source,etat from socle.projections_candidatures
-         where organization_id=$1 and offre_id=$2 and candidat_id=$3 order by revision_source desc limit 1`,
-      [org,offreId,candidatId]);
     if ((!courante && (s.revision !== 1 || s.etat !== "active"))
         || (courante && (courante.candidature_id !== s.candidatureId || courante.visite_id !== s.visiteId
           || courante.etat === "retiree" || Number(courante.revision_source) >= s.revision))
@@ -91,8 +93,8 @@ export async function transmettreCandidature(pool: Pool, a: AnnonceVisite, lire:
     await db.query(
       `insert into socle.projections_candidatures(organization_id,offre_id,candidat_id,candidature_id,
          visite_id,revision_source,etat,mode,partage_id,ressources_mensuelles_centimes,
-         rubriques_applicables,rubriques_satisfaites,id,evenement_id)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,[...contenu,projection,fait.id]);
+         rubriques_applicables,rubriques_satisfaites,id,evenement_id,purger_le)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,[...contenu,projection,fait.id,courante?.purger_le ?? null]);
     return fait.id;
   });
   await livrerCandidature(pool,a.organisationId,"candidature.actualisee",id);

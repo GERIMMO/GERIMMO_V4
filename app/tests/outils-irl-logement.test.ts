@@ -5,14 +5,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { lireSuggestionsAdresse, urlRechercheAdresse } from "../src/lib/geocodage-adresses";
 import {
   CLASSES_DPE,
   MESSAGE_GEL_DPE,
   MESSAGE_ZONE_SPECIFIQUE,
   codePostalDeAdresse,
-  lireSuggestionsAdresse,
   revisionInterditeDpe,
-  urlRechercheAdresse,
   zoneIrlDuCodePostal,
 } from "../src/lib/outils/irl-logement";
 
@@ -47,30 +46,32 @@ describe("code postal → série de l'IRL", () => {
   });
 });
 
-describe("Base Adresse Nationale", () => {
-  it("adresse de recherche : autocomplétion, 5 suggestions", () => {
+describe("Géocodage de la Base Adresse Nationale", () => {
+  it("cherche cinq suggestions dans l’index des adresses de l’IGN", () => {
     expect(urlRechercheAdresse(" 12 rue des Lilas ")).toBe(
-      "https://api-adresse.data.gouv.fr/search/?q=12%20rue%20des%20Lilas&limit=5&autocomplete=1"
+      "https://data.geopf.fr/geocodage/search?q=12%20rue%20des%20Lilas&index=address&limit=5&autocomplete=1"
     );
   });
 
-  it("lit les suggestions, ignore une réponse inattendue", () => {
+  it("conserve le code postal et le code d’arrondissement dans leurs champs respectifs", () => {
+    const adresse = {
+      label: "5 Rue de Lobau 75004 Paris", name: "5 Rue de Lobau", postcode: "75004", city: "Paris",
+      citycode: "75104", type: "housenumber",
+    };
     const json = {
       features: [
-        { properties: { label: "12 Rue des Lilas 69003 Lyon", name: "12 Rue des Lilas", postcode: "69003", city: "Lyon" } },
+        { properties: adresse },
         { properties: { name: "sans libellé" } },
       ],
     };
-    expect(lireSuggestionsAdresse(json)).toEqual([
-      { label: "12 Rue des Lilas 69003 Lyon", name: "12 Rue des Lilas", postcode: "69003", city: "Lyon" },
-    ]);
+    expect(lireSuggestionsAdresse(json)).toEqual([adresse]);
     expect(lireSuggestionsAdresse(null)).toEqual([]);
     expect(lireSuggestionsAdresse({ features: "x" })).toEqual([]);
   });
 
-  it("la CSP autorise déjà la BAN (connect-src), rien à y ajouter", () => {
+  it("la CSP autorise le géocodeur de l’IGN", () => {
     const config = readFileSync(path.resolve(__dirname, "../next.config.ts"), "utf8");
-    expect(config).toContain('"https://api-adresse.data.gouv.fr"');
+    expect(config).toContain('"https://data.geopf.fr"');
     expect(config).not.toContain("insee.fr");
   });
 });

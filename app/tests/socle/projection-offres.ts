@@ -51,16 +51,12 @@ export async function verifierCycleOffre(pool: Pool) {
   expect(await v.offres()).toEqual([{ ...offre, etat: "cloturee", version: "2", terminee: true }]);
 }
 
-export async function verifierFicheOffre(pool: Pool) {
-  const b = await logement(pool);
-  const autre = await logement(pool);
-  const v = await vacance(pool,b.organisationId,b.lotId);
-  await v.enregistrer();
+export async function exemplesFiche(pool: Pool, cible: { organisationId:string; lotId:string; evenementVacanceId:string }) {
   const { rows: [dates] } = await pool.query(`select public.aujourdhui_paris()::text as jour,
     (public.aujourdhui_paris()+1)::text as bail,(public.aujourdhui_paris()+365)::text as fin`);
   const autorise = randomUUID(), prive = randomUUID();
   function fiche(revision: number, surface: string | null = "40"): FicheLocation {
-    const p = { ...v.cible, revision };
+    const p = { ...cible, revision };
     const f = { ...p, dateSource: dates.jour, commune: "Lyon", arrondissement: 3, meuble: false,
       pieces: 2, surfaceHabitableM2: surface, adresse: "rue secrète" };
     return {
@@ -77,6 +73,15 @@ export async function verifierFicheOffre(pool: Pool) {
       photos: [{ ...p, documentId: autorise, autorisee: true }, { ...p, documentId: prive, autorisee: false }],
     };
   }
+  return { fiche, autorise, prive };
+}
+
+export async function verifierFicheOffre(pool: Pool) {
+  const b = await logement(pool);
+  const autre = await logement(pool);
+  const v = await vacance(pool,b.organisationId,b.lotId);
+  await v.enregistrer();
+  const { fiche, autorise, prive } = await exemplesFiche(pool,v.cible);
   const lire = vi.fn(async () => fiche(2));
   const publier = () => transmettreFicheLocation(pool, v.cible, lire);
   for (const compte of [autre.bailleur, b.locataire]) {

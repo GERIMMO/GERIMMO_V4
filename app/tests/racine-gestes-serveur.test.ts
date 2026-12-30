@@ -36,6 +36,9 @@ vi.mock("@/lib/ged-depot", () => ({ deposerFichierGed: vi.fn(), preparerFichierG
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 vi.mock("@/lib/portefeuille", () => ({ lotsDuPortefeuille: m.portefeuille, PortefeuilleIndisponible: class extends Set {} }));
 vi.mock("@/lib/email", () => ({ envoyerEmail: m.envoyer }));
+vi.mock("@/lib/validation-adresse-bien", async (original) => ({
+  ...(await original<typeof import("@/lib/validation-adresse-bien")>()), verifierAdresseBien: vi.fn().mockResolvedValue(null),
+}));
 
 import { creerBien } from "@/app/actions/parc";
 import { ouvrirIncident } from "@/app/actions/incidents";

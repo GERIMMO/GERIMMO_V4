@@ -9,9 +9,11 @@ import { aujourdhuiParis } from "@/lib/ged";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { erreurDuChamp, lireMontant, lireMontantFacultatif } from "@/lib/saisie-montant";
 import { estRejeuCleEnvoi, lireCleEnvoi, messageDejaEnregistre } from "@/lib/cle-envoi";
+import { categorieDepenseDeSaisie } from "@/lib/fiscal";
 
 export type EtatCompta = {
   erreur?: string;
+  champErreur?: "categorie" | "montant" | "teom" | "bien_id" | "lot_id";
   succes?: string;
   // Saisie renvoyée en erreur pour que le formulaire la repose (recette 22/08)
   valeurs?: Record<string, string>;
@@ -26,6 +28,7 @@ export type EtatCompta = {
 // Années 1900 à 2099 : tout ce que le motif admet est une date que la base sait lire.
 const MOIS_SAISI = /^(19|20)\d{2}-(0[1-9]|1[0-2])$/;
 const MOIS_MAL_ECRIT = "Écrivez le mois sous la forme AAAA-MM, par exemple 2026-10 pour octobre 2026.";
+const CHOISIR_CATEGORIE = "Choisissez une catégorie de dépense dans la liste.";
 
 // Générer le rapport de gestion d'un mandat pour un mois (clôture requise).
 export async function genererRapport(
@@ -100,25 +103,25 @@ export async function ajouterEcriture(
   _etat: EtatCompta,
   formData: FormData
 ): Promise<EtatCompta> {
-  const { supabase, user } = await verifierGerant(orgId, { geste: "ecriture_comptable" });
+  const { supabase, user, role } = await verifierGerant(orgId, { geste: "ecriture_comptable" });
   if (!user) return { erreur: "Accès refusé." };
   const valeurs = valeursDuFormulaire(formData);
   const categorie = String(formData.get("categorie") ?? "").trim();
   const sens = String(formData.get("sens") ?? "");
   const lu = lireMontant(formData.get("montant"));
-  if (!categorie) return { erreur: "Catégorie obligatoire.", valeurs };
   if (sens !== "recette" && sens !== "depense") return { erreur: "Sens invalide.", valeurs };
-  if ("erreur" in lu) return { erreur: lu.erreur, valeurs };
+  if (!categorie) return { erreur: sens === "depense" ? CHOISIR_CATEGORIE : "Indiquez la catégorie de la recette.", champErreur: "categorie", valeurs };
+  if ("erreur" in lu) return { erreur: lu.erreur, champErreur: "montant", valeurs };
   const montant = lu.montant;
   // La part de TEOM se lit sur le texte tel que tapé (« 168,50 » vaut 168,5) : champ en `type="text"` (VER-TS-02).
   // Vide : pas de TEOM, zéro. Un texte illisible est refusé en disant quoi écrire.
   const teomLue = lireMontantFacultatif(formData.get("teom"));
-  if ("erreur" in teomLue) return { erreur: erreurDuChamp("Part de TEOM", teomLue.erreur), valeurs };
+  if ("erreur" in teomLue) return { erreur: erreurDuChamp("Part de TEOM", teomLue.erreur), champErreur: "teom", valeurs };
   let parts;
   try {
     parts = ventilerTeom(montant, teomLue.montant ?? 0, categorie, sens);
   } catch (erreur) {
-    return { erreur: (erreur as Error).message, valeurs };
+    return { erreur: (erreur as Error).message, champErreur: "teom", valeurs };
   }
   // D05 (PR178-B-06) : la même saisie ne s'écrit qu'une fois. La clé du formulaire est posée sur la PREMIÈRE ligne
   // (une saisie ventilée en écrit deux, dans une seule instruction : le rejeu est refusé tout entier).
@@ -155,6 +158,12 @@ export async function ajouterEcriture(
     return { erreur: "Impossible de vérifier que cette écriture n’est pas déjà enregistrée. Réessayez.", valeurs };
   }
   if (connue) return dejaEnregistree();
+  // Un ancien envoi déjà enregistré doit encore être reconnu même si sa catégorie était libre.
+  if (sens === "depense" && !categorieDepenseDeSaisie(categorie)) {
+    return { erreur: CHOISIR_CATEGORIE, champErreur: "categorie", valeurs };
+  }
+  const lotId = String(formData.get("lot_id") ?? "").trim();
+  if (role === "agent" && !lotId) return { erreur: "Choisissez un lot.", champErreur: "lot_id", valeurs };
   const { error } = await supabase.from("ecritures").insert(parts.map((part, rang) => ({
     organization_id: orgId,
     ...part,
@@ -162,7 +171,7 @@ export async function ajouterEcriture(
     date_piece: String(formData.get("date_piece") ?? "").trim() || undefined,
     date_imputation: String(formData.get("date_imputation") ?? "").trim() || undefined,
     libelle: String(formData.get("libelle") ?? "").trim() || null,
-    lot_id: String(formData.get("lot_id") ?? "").trim() || null,
+    lot_id: lotId || null,
     cle_envoi: rang === 0 ? cle : null,
   })));
   if (error) {
@@ -216,19 +225,19 @@ export async function ventilerDepense(
   if (!user) return { erreur: "Accès refusé." };
   const valeurs = valeursDuFormulaire(formData);
   const bienId = String(formData.get("bien_id") ?? "");
-  const categorie = String(formData.get("categorie") ?? "").trim();
+  const categorie = categorieDepenseDeSaisie(String(formData.get("categorie") ?? "").trim());
   const lu = lireMontant(formData.get("montant"));
-  if (!bienId) return { erreur: "Choisissez le bien.", valeurs };
-  if (!categorie) return { erreur: "Catégorie obligatoire.", valeurs };
-  if ("erreur" in lu) return { erreur: lu.erreur, valeurs };
+  if (!bienId) return { erreur: "Choisissez le bien.", champErreur: "bien_id", valeurs };
+  if (!categorie) return { erreur: CHOISIR_CATEGORIE, champErreur: "categorie", valeurs };
+  if ("erreur" in lu) return { erreur: lu.erreur, champErreur: "montant", valeurs };
   const montant = lu.montant;
   const { data, error } = await supabase.rpc("ventiler_depense_bien", {
     p_bien: bienId,
-    p_categorie: categorie,
+    p_categorie: categorie.valeur,
     p_montant: montant,
     p_date_piece: String(formData.get("date_piece") ?? "").trim() || aujourdhuiParis(),
     p_date_imputation: String(formData.get("date_imputation") ?? "").trim() || aujourdhuiParis(),
-    p_libelle: String(formData.get("libelle") ?? "").trim() || categorie,
+    p_libelle: String(formData.get("libelle") ?? "").trim() || categorie.valeur,
   });
   if (error) return { erreur: sansJargon(error.message), valeurs };
   revalidatePath(`/agence/${orgId}/comptabilite`);

@@ -219,7 +219,12 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   const lecteur = gerant.getByRole('dialog', { name: `Facture n° ${rangFacture} de ${annee} (série FA)`, exact: true });
   const pageFacture = lecteur.getByRole('document', { name: /^Page 1 sur / });
   await expect(pageFacture.locator('canvas')).toBeVisible();
-  await expect(pageFacture).toContainText(mode === 'depot' ? 'ESSAI FICTIF SANS ENGAGEMENT' : /facture/i);
+  if (mode === 'depot') {
+    await expect(pageFacture).toContainText('ESSAI FICTIF SANS ENGAGEMENT');
+  } else {
+    // PDF.js peut séparer chaque lettre et chaque chiffre du titre espacé.
+    await expect.poll(async () => (await pageFacture.textContent())?.replace(/\s/g, '')).toContain(`FACTUREDETRAVAUX${numero}`);
+  }
   await expect(lecteur.getByRole('alert')).toHaveCount(0);
   await expect(gerant).toHaveURL(urlDossier);
   await lecteur.getByRole('button', { name: 'Fermer', exact: true }).click();

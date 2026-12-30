@@ -147,7 +147,7 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await expect(page.locator("[data-facture-refusee]")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Déposer une facture corrigée", exact: true })).toHaveCount(0);
 
-    // ── Le gestionnaire retrouve les deux : la corrigée en tête, à valider ; la refusée dessous, sans geste.
+    // ── Le gestionnaire retrouve la facture corrigée à valider et la facture refusée à consulter.
     await gerant.reload();
     const sections = gerant.locator("section.incident-facture");
     await expect(sections).toHaveCount(2);
@@ -155,7 +155,8 @@ test("facture d'artisan erronée : le gestionnaire la refuse avec un motif, l'ar
     await expect(sections.nth(0).getByRole("button", { name: "Valider cette facture" })).toBeVisible();
     await expect(sections.nth(1).getByRole("heading", { name: `Facture enregistrée le ${formaterDateHeureParis(deposee.deposee_le)} ${finA} — 100,00 € TTC`, exact: true })).toBeVisible();
     await expect(sections.nth(1).locator("[data-facture-refusee]")).toContainText(`« ${MOTIF} »`);
-    await expect(sections.nth(1).getByRole("button")).toHaveCount(0);
+    await expect(sections.nth(1).getByRole("button", { name: "Consulter la facture refusée", exact: true })).toBeVisible();
+    await expect(sections.nth(1).getByRole("button")).toHaveCount(1);
     expect(await debordementHorizontal(gerant)).toBeLessThanOrEqual(1);
     await gerant.screenshot({ path: info.outputPath("gestionnaire-deux-factures.png"), fullPage: true });
     await sections.nth(0).getByLabel("Résultat du contrôle de la facture").fill("Facture corrigée conforme : pièce et montant vérifiés.");

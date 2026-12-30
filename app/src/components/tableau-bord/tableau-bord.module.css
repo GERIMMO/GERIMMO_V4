@@ -52,7 +52,7 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
 .bascule button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
 .reste { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 28px; align-items: end; margin-top: 6px; }
 .grandChiffre { font-size: var(--pas-affiche); font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.sous { margin-top: 4px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
+.sous { margin-top: 4px; color: var(--texte-secondaire); font-size: var(--pas-corps); }
 .postes { margin: 14px 0 0; }
 .postes > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
 .postes dd { margin: 0; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -59,7 +59,7 @@ export function CoquilleAuth({
             <ul className="mt-6 max-w-[26em] space-y-4 text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-marque)]/90">
               {benefices.map(benefice => <li key={benefice} className="flex gap-3"><span aria-hidden="true">✓</span><span>{benefice}</span></li>)}
             </ul>
-          ) : <p className="mt-4 max-w-[26em] text-[length:var(--pas-sous-titre)] leading-relaxed text-[var(--sur-nuit-doux)]">{sousPromesse}</p>}
+          ) : <p className="mt-4 max-w-[26em] text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-nuit-doux)]">{sousPromesse}</p>}
         </div>
       </div>
 

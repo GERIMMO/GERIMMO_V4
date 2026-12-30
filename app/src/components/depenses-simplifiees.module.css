@@ -24,12 +24,12 @@
 .facture > div { display:grid;gap:4px;min-width:0;flex:1;overflow-wrap:anywhere; }
 .facture strong { font-size:var(--pas-appui); }
 .facture :is(span,small) { color:var(--texte-secondaire);font-size:var(--pas-mention);line-height:1.5; }
-.facture > b { font-size:var(--pas-sous-titre);white-space:nowrap;font-variant-numeric:tabular-nums; }
+.facture > b { font-size:var(--pas-corps);white-space:nowrap;font-variant-numeric:tabular-nums; }
 .avance { border-top:1px solid var(--filet);padding-top:8px;font-size:var(--pas-mention);line-height:1.6; }
 .avance > summary,.formulaire details > summary { display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--texte-secondaire);font-size:var(--pas-mention); }
 .avance section { margin-top:14px; }
 .avance h4 { font-size:var(--pas-appui);font-weight:600;margin-bottom:8px; }
-@media(max-width:600px){ .champs{grid-template-columns:minmax(0,1fr)}.champs :is(input,select){font-size:var(--pas-sous-titre)}.formulaire{padding:14px}.facture{flex-wrap:wrap}.facture > b{margin-left:30px} }
+@media(max-width:600px){ .champs{grid-template-columns:minmax(0,1fr)}.champs :is(input,select){font-size:var(--pas-corps)}.formulaire{padding:14px}.facture{flex-wrap:wrap}.facture > b{margin-left:30px} }
 /* Suivi des échéanciers : une carte du Design System (elle était lilas, seule de sa couleur). */
 .suivi { display:grid;gap:14px;border:1px solid var(--filet);border-radius:var(--rayon-carte);background:var(--carte);box-shadow:var(--ombre-1);padding:18px; }
 /* Titre de carte, en <h2> ou en <h3> selon l'écran : la classe l'emporte sur le dessin des titres de section. */

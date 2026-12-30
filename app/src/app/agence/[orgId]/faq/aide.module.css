@@ -46,7 +46,7 @@
  .faq { padding: 17px; }
  .enteteQuestions { gap: 16px; }
  .champRecherche { flex-basis: 100%; }
- .champRecherche input { font-size: var(--pas-sous-titre); }
+ .champRecherche input { font-size: var(--pas-corps); }
  .filtres button { padding: 8px 10px; }
  .questions { grid-template-columns: 1fr; }
  .question summary { min-height: 76px; }

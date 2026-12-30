@@ -57,7 +57,7 @@
   .outils { padding: 14px; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .repere { display: none; }
   .recherche { max-width: none; }
-  .recherche input { font-size: var(--pas-sous-titre); }
+  .recherche input { font-size: var(--pas-corps); }
   .filtres { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding: 3px 3px 8px; }
   .filtres button { flex-shrink: 0; min-height: 44px; padding: 8px 10px; font-size: var(--pas-mention); }
   .enteteListe { margin-top: 22px; }

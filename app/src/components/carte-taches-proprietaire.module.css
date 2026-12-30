@@ -56,7 +56,7 @@
 .carteAccueil .liste > li > a.tache:hover .geste { border-color: var(--marque); }
 .carteAccueil .liste > li > a.tache .geste svg { display: none; }
 .carteAccueil .liste > li > a.tache:has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) .geste { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
-.carteAccueil .contenu b { font-size: var(--pas-sous-titre); font-weight: 700; line-height: 1.35; }
+.carteAccueil .contenu b { font-size: var(--pas-corps); font-weight: 700; line-height: 1.35; }
 .carteAccueil .contenu small { margin-top: 1px; }
 .carteAccueil .lots, .carteAccueil .detailGroupe { margin-inline: 14px; }
 /* Le fond rosé et sa pulsation restent à la page « À faire » ; ici le bord et le bouton suffisent. */
@@ -64,9 +64,9 @@
 .carteAccueil .lots { row-gap: 4px; margin-block-start: 6px; }
 .carteAccueil .lots a { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 8px; }
 .carteAccueil .lots a > span { min-width: 0; }
-.destinationLot { display: inline-flex; align-items: center; gap: 5px; font-size: var(--pas-sous-titre); }
+.destinationLot { display: inline-flex; align-items: center; gap: 5px; font-size: var(--pas-corps); }
 .destinationLot svg { flex-shrink: 0; }
-.detailGroupe { margin: 4px 8px 8px 46px; color: var(--texte-secondaire); font-size: var(--pas-sous-titre); line-height: 1.45; }
+.detailGroupe { margin: 4px 8px 8px 46px; color: var(--texte-secondaire); font-size: var(--pas-corps); line-height: 1.45; }
 @media (prefers-reduced-motion: no-preference) {
   .carte:not(.carteAccueil) [data-signal-alerte="true"] { animation: pulsation-alerte 2.6s ease-in-out infinite; }
   .carte .groupe[open] > summary[data-signal-alerte="true"] { animation: none; }
@@ -128,4 +128,4 @@
 :global(.texte-lisible) .lots small,
 :global(.texte-lisible) .suite > summary,
 :global(.texte-lisible) .calme,
-:global(.texte-lisible) .incomplet { font-size: var(--pas-sous-titre); }
+:global(.texte-lisible) .incomplet { font-size: var(--pas-corps); }

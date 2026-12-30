@@ -356,7 +356,7 @@ body.theme-thira :is(input, select, textarea, button, a, summary):focus-visible 
   .theme-thira .loc-haut { background: transparent; border: 0; }
   .theme-thira .assistant-pied { gap: 10px; }
   .theme-thira .assistant-pied > :is(button, a) { flex: 1; }
-  body.theme-thira :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { font-size: var(--pas-sous-titre); }
+  body.theme-thira :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { font-size: var(--pas-corps); }
 }
 
 @media print {
@@ -646,11 +646,11 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
   --ton-vert-fond: color-mix(in srgb, var(--palette-sauge-clair) 90%, var(--palette-bleu-clair));
   --ton-vert-fin: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-sauge-clair));
   --ton-vert-filet: color-mix(in srgb, var(--palette-sauge-clair) 85%, var(--palette-turquoise));
-  --ton-vert-encre: color-mix(in srgb, var(--palette-terre-claire) 15%, var(--palette-positif));
+  --ton-vert-encre: var(--palette-positif);
   --ton-violet-fond: color-mix(in srgb, var(--palette-blanc) 65%, var(--palette-bleu-clair));
   --ton-violet-fin: color-mix(in srgb, var(--palette-blanc) 85%, var(--palette-bleu-clair));
   --ton-violet-filet: color-mix(in srgb, var(--palette-blanc) 20%, var(--palette-bleu-clair));
-  --ton-violet-encre: color-mix(in srgb, var(--palette-texte-doux) 90%, var(--palette-bleu-clair));
+  --ton-violet-encre: var(--palette-texte-doux);
 }
 .theme-thira [data-ton="bleu"] { --rubrique-fond: var(--ton-bleu-fond); --rubrique-fin: var(--ton-bleu-fin); --rubrique-filet: var(--ton-bleu-filet); --rubrique-encre: var(--ton-bleu-encre); }
 .theme-thira [data-ton="or"] { --rubrique-fond: var(--ton-or-fond); --rubrique-fin: var(--ton-or-fin); --rubrique-filet: var(--ton-or-filet); --rubrique-encre: var(--ton-or-encre); }
@@ -661,7 +661,7 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
 .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) :is(p, .sous-titre) { max-width: 62ch; margin-top: 2px; font-size: var(--pas-sous-titre); line-height: 1.5; color: var(--encre); }
 /* Le haut des tableaux de bord : la date, « Bonjour », une phrase. */
 .theme-thira .bienvenue h1 { margin: 2px 0 0; font-size: var(--pas-bienvenue); line-height: 1.15; letter-spacing: -.01em; }
-.theme-thira .entete-page .bienvenue-date { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--pas-corps); font-weight: 500; }
+.theme-thira .entete-page:not(.accueil-bandeau) .bienvenue-date { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--pas-corps); font-weight: 500; }
 .bienvenue-date time::first-letter { text-transform: uppercase; }
 .bienvenue-date time { display: inline-block; }
 /* À droite du titre, la photo : une mention y prend un fond clair pour rester lisible. */
@@ -726,9 +726,9 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
 .theme-thira .loc-kpi .v { font-size: var(--pas-titre); }
 .theme-thira .artisan-carte { padding: 22px; border-radius: var(--rayon-carte); }
 .theme-thira .artisan-app .portail-hero-accueil { padding: 22px 26px; }
-.theme-thira .artisan-app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { font-size: var(--pas-sous-titre); min-height: 52px; border-width: 2px; }
-.theme-thira .artisan-app :is(button, a).min-h-14 { min-height: 56px; font-size: var(--pas-sous-titre); }
-.theme-thira .artisan-app :is(button, a).min-h-12 { min-height: 48px; font-size: var(--pas-sous-titre); }
+.theme-thira .artisan-app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { font-size: var(--pas-corps); min-height: 52px; border-width: 2px; }
+.theme-thira .artisan-app :is(button, a).min-h-14 { min-height: 56px; font-size: var(--pas-corps); }
+.theme-thira .artisan-app :is(button, a).min-h-12 { min-height: 48px; font-size: var(--pas-corps); }
 .theme-thira .kpi { border-radius: var(--rayon-carte); padding: 18px 20px; }
 @media (max-width: 1100px) and (min-width: 901px) {
   .theme-thira .loc-accueil-grille > .grille-kpi { grid-template-columns: 1fr; }
@@ -1031,7 +1031,7 @@ body:has(.experience-unifiee) [data-ui="modale-corps"] { padding: 24px; }
 }
 .texte-lisible { --texte-bouton: var(--pas-corps); }
 @media (max-width: 999px) {
-  .theme-thira .artisan-app { --texte-bouton: var(--pas-sous-titre); --hauteur-bouton: 48px; }
+  .theme-thira .artisan-app { --texte-bouton: var(--pas-corps); --hauteur-bouton: 48px; }
 }
 /* Les utilitaires du composant gardent leur contrat, avec les couleurs Maison au niveau du bouton. */
 .theme-thira .bouton-thira {

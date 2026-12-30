@@ -138,7 +138,7 @@
  .chiffresParc dt { font-size:var(--pas-mention); line-height:1.5; }
  .chiffresParc dd { font-size:var(--pas-section); }
  .rechercheParc { min-width:0; flex-basis:100%; }
- .rechercheParc input,.choixBien select { font-size:var(--pas-sous-titre); }
+ .rechercheParc input,.choixBien select { font-size:var(--pas-corps); }
  .choixBien { width:100%; max-width:none; }
  .filtresParc { gap:6px; }
  .filtresParc button { padding-inline:11px; font-size:var(--pas-mention); }
@@ -156,7 +156,7 @@
 .chiffresParc dt svg { flex-shrink: 0; color: var(--prestige-champagne-texte); }
 .chiffresParc dd { font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-titre); line-height: 1.25; color: var(--encre); }
 .carteLoyers > dd { min-width: 0; }
-.chiffresParc .carteLoyers dl dd { font-family: var(--font-interface), system-ui, sans-serif; font-size: var(--pas-sous-titre); letter-spacing: normal; }
+.chiffresParc .carteLoyers dl dd { font-family: var(--font-interface), system-ui, sans-serif; font-size: var(--pas-corps); letter-spacing: normal; }
 .precisionLoyers { margin-top: -5px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .messageLoyers { font-size: var(--pas-appui); font-weight: 500; line-height: 1.6; letter-spacing: normal; color: var(--texte-secondaire); }
 @media (max-width: 700px) {

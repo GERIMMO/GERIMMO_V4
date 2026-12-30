@@ -20,7 +20,7 @@
 .recap dl { display:grid; gap:12px; }
 .recap dt { color:var(--texte-secondaire); font-size:var(--pas-mention); margin-bottom:3px; }
 .recap dd { font-size:var(--pas-appui); overflow-wrap:anywhere; }
-@media(max-width:639px) { .grille, .recap, .roles { grid-template-columns:minmax(0,1fr); } .role { min-height:90px; padding:16px; } .formulaire input { min-height:44px; font-size:var(--pas-sous-titre); } }
+@media(max-width:639px) { .grille, .recap, .roles { grid-template-columns:minmax(0,1fr); } .role { min-height:90px; padding:16px; } .formulaire input { min-height:44px; font-size:var(--pas-corps); } }
 @media(prefers-reduced-motion:reduce) { .role { transition:none; } }
 
 .documents { display:grid; gap:20px; }
@@ -60,4 +60,4 @@
 .creationReussie h2 { font-size:var(--titre-2); }
 .creationReussie ul { display:grid; gap:12px; }
 .creationReussie li { display:grid; gap:4px; font-size:var(--pas-mention); padding:12px; border:1px solid var(--filet); border-radius:var(--rayon-bouton); }
-@media(max-width:639px) { .modesDocuments { grid-template-columns:1fr; } .documentsIntro { flex-wrap:wrap; } .documentPrepare { padding:14px; } .documentSelect { min-height:44px; font-size:var(--pas-sous-titre); } .resumeDocuments li { flex-wrap:wrap; } }
+@media(max-width:639px) { .modesDocuments { grid-template-columns:1fr; } .documentsIntro { flex-wrap:wrap; } .documentPrepare { padding:14px; } .documentSelect { min-height:44px; font-size:var(--pas-corps); } .resumeDocuments li { flex-wrap:wrap; } }

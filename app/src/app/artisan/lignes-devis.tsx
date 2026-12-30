@@ -120,11 +120,11 @@ export function LignesDevis({ initiales = [], saisieInitiale, titre = "Détail d
     <div data-totaux-devis aria-live="polite">
       {afficherHtIncomplet ? <>
         <p className="text-[length:var(--pas-sous-titre)] text-[var(--encre)]"><strong>Total HT : {totalHt === null ? "À compléter" : euros(totalHt)}</strong><span className="block text-sm font-normal">{total ? `TVA : ${euros(total.montant_tva_cents)}` : tvaManquante ? "TVA : à préciser" : "TVA : calcul en attente"}</span></p>
-        <p className="text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)]">Total TTC : {total ? euros(total.montant_ttc_cents) : "À compléter"}</p>
+        <p className="text-[length:var(--pas-corps)] font-semibold text-[var(--encre)]">Total TTC : {total ? euros(total.montant_ttc_cents) : "À compléter"}</p>
         {!total && <p id={`${id}-tva-aide`} className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">{aDesErreurs ? "Corrigez les quantités ou prix signalés pour calculer le total." : tvaManquante ? "Choisissez la TVA de chaque prestation pour calculer le TTC, y compris 0 % si elle ne s’applique pas." : "Complétez la prestation, la quantité et le prix pour calculer le TTC."}</p>}
       </> : <>
         <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">Total HT : {euros(total?.montant_ht_cents ?? 0)} · TVA : {euros(total?.montant_tva_cents ?? 0)}</p>
-        <p className="text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)]">Total TTC : {euros(total?.montant_ttc_cents ?? 0)}</p>
+        <p className="text-[length:var(--pas-corps)] font-semibold text-[var(--encre)]">Total TTC : {euros(total?.montant_ttc_cents ?? 0)}</p>
         {!total && <p className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">{aDesErreurs ? "Le total n’est pas calculé : corrigez les champs signalés ci-dessus." : "Le total se met à jour à mesure que les lignes se complètent (prestation, prix et taux de TVA)."}</p>}
       </>}
       {ecart !== null && <p className="text-sm">

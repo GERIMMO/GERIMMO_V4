@@ -7,7 +7,7 @@
 .demande { min-width: 0; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); overflow: hidden; }
 .description { padding: 17px 20px; }
 .page .description h2 { font-family: var(--font-interface), sans-serif; font-size: var(--pas-mention); font-weight: 600; letter-spacing: 0; margin: 0 0 6px; color: var(--texte-secondaire); }
-.description p { font-size: var(--pas-sous-titre); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.description p { font-size: var(--pas-corps); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 .reperes { display: flex; flex-wrap: wrap; gap: 12px 24px; border-top: 1px solid var(--filet-leger); padding: 12px 20px; background: var(--filet-leger); }
 .reperes li { display: flex; align-items: center; gap: 8px; font-size: var(--pas-appui); color: var(--texte-secondaire); }
 .reperes svg { flex-shrink: 0; color: var(--texte-secondaire); }

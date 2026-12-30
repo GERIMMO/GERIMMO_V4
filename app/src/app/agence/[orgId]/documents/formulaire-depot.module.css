@@ -20,13 +20,13 @@
 .lienLot input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--marque); }
 .lienLot small { display: block; margin-top: 3px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .succes { display: grid; justify-items: start; gap: 20px; padding: 8px 0; }
-.succes > p[role="status"] { font-size: var(--pas-sous-titre); font-weight: 600; }
+.succes > p[role="status"] { font-size: var(--pas-corps); font-weight: 600; }
 .iconeSucces { padding: 12px; border-radius: 50%; background: var(--success-soft); color: var(--success-soft-foreground); }
 .avertissement { font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
 @media (max-width: 640px) {
   .formulaire { gap: 18px; }
   .fichier { padding: 16px; gap: 16px; }
-  .champ select, .champ input { font-size: var(--pas-sous-titre); }
+  .champ select, .champ input { font-size: var(--pas-corps); }
   .options summary small { display: block; margin: 4px 0 0; }
   .actions > :first-child { flex: 1; }
 }

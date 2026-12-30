@@ -14,7 +14,7 @@
 .periode { min-width: 0; }
 .periode > summary { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); cursor: pointer; list-style: none; font-size: var(--pas-mention); }
 .periode > summary::-webkit-details-marker { display: none; }
-.periode > summary::after { content: '+'; font-size: var(--pas-sous-titre); }
+.periode > summary::after { content: '+'; font-size: var(--pas-corps); }
 .periode[open] > summary::after { content: '−'; }
 .filtreActif { color: var(--prestige-champagne-texte); font-size: var(--pas-mention); font-weight: 600; }
 .champsDates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 300px; padding-top: 8px; }
@@ -56,7 +56,7 @@
 .renouvellements > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; font-size: var(--pas-mention); font-weight: 550; cursor: pointer; list-style: none; }
 .renouvellements > summary::-webkit-details-marker { display: none; }
 .renouvellements > summary svg { flex-shrink: 0; }
-.renouvellements > summary::after { content: '+'; font-size: var(--pas-sous-titre); }
+.renouvellements > summary::after { content: '+'; font-size: var(--pas-corps); }
 .renouvellements[open] > summary::after { content: '−'; }
 .voirRenouvellements { margin-left: auto; font-size: var(--pas-mention); font-weight: 400; }
 .renouvellements ul { margin: 0 14px; border-top: 1px solid color-mix(in srgb, var(--warning) 35%, var(--palette-blanc)); }
@@ -138,12 +138,12 @@
   .periode { grid-column: 3 / 5; grid-row: 2; }
   .periode > summary { justify-content: center; min-height: 44px; padding-inline: 6px; gap: 5px; font-size: var(--pas-mention); }
   .periode[open] { grid-column: 1 / -1; grid-row: 3; }
-  .page .filtres :is(input, select) { font-size: var(--pas-sous-titre); }
+  .page .filtres :is(input, select) { font-size: var(--pas-corps); }
   .effacer { grid-column: 1 / -1; }
   .enteteDocument { flex-wrap: wrap; gap: 4px 8px; }
   .enteteDocument > div { flex: 1 1 200px; }
   .panneauAction { padding: 12px; }
-  .panneauAction :is(input, select) { font-size: var(--pas-sous-titre); }
+  .panneauAction :is(input, select) { font-size: var(--pas-corps); }
   .barreActionsFiche > :is(button, a) { flex: 1 1 auto; }
   .documentLigne { grid-template-columns: 32px minmax(0, 1fr) auto 16px; gap: 6px 9px; padding: 14px 12px; }
   .iconeFichier { grid-column: 1; grid-row: 1 / 3; width: 30px; height: 36px; align-self: start; }

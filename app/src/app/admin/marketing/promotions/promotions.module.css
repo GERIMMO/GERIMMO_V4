@@ -25,7 +25,7 @@
 .formulaire,.formulaire label,.action,.creneaux fieldset { display:grid; gap:7px; }
 .formulaire { gap:13px; justify-items:start; }
 .formulaire label:not(.case), .formulaire .creneaux { width:100%; }
-.formulaire :is(textarea,select,input[type="time"]) { width:100%; min-height:44px; padding:8px 11px; border:1px solid var(--filet-champ); border-radius:var(--rayon-champ); font-size:var(--pas-sous-titre); background:var(--surface); }
+.formulaire :is(textarea,select,input[type="time"]) { width:100%; min-height:44px; padding:8px 11px; border:1px solid var(--filet-champ); border-radius:var(--rayon-champ); font-size:var(--pas-corps); background:var(--surface); }
 .formulaire textarea { resize:vertical; }
 .formulaire .case,.case { display:flex; align-items:center; gap:9px; min-height:44px; }
 .case input { inline-size:22px; block-size:22px; }

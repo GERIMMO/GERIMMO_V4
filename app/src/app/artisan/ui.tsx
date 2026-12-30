@@ -35,10 +35,10 @@ import { initialesAgence } from "./libelles";
  */
 
 export const CLASSE_BOUTON_PRINCIPAL =
-  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--marque)] px-4 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--sur-marque)] hover:border-[var(--marque-sombre)] hover:bg-[var(--marque-sombre)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--marque)] px-4 text-center text-[length:var(--pas-corps)] font-semibold text-[var(--sur-marque)] hover:border-[var(--marque-sombre)] hover:bg-[var(--marque-sombre)] disabled:opacity-60";
 
 export const CLASSE_BOUTON_SECONDAIRE =
-  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-4 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-4 text-center text-[length:var(--pas-corps)] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 /**
  * Le bouton secondaire posé à côté d'un champ (« Rechercher », « Choisir »),
@@ -48,7 +48,7 @@ export const CLASSE_BOUTON_SECONDAIRE =
  * largeur : un seul langage de boutons dans le portail.
  */
 export const CLASSE_BOUTON_SECONDAIRE_EN_LIGNE =
-  "bouton-thira flex min-h-14 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-5 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-5 text-center text-[length:var(--pas-corps)] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 export const CLASSE_BOUTON_SOBRE =
   "bouton-thira flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-4 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
@@ -62,7 +62,7 @@ export const CLASSE_BOUTON_SOBRE_EN_LIGNE =
   "bouton-thira flex min-h-12 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-5 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 export const CLASSE_BOUTON_REFUS =
-  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--destructive)] bg-[var(--ivoire)] px-4 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--destructive-soft-foreground)] hover:bg-[var(--destructive-soft)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--destructive)] bg-[var(--ivoire)] px-4 text-center text-[length:var(--pas-corps)] font-semibold text-[var(--destructive-soft-foreground)] hover:bg-[var(--destructive-soft)] disabled:opacity-60";
 
 /** 16 px minimum : en dessous, iOS zoome à la mise au point du champ. */
 export const CLASSE_CHAMP =

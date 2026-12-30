@@ -194,7 +194,7 @@ export default async function PageMission(
           déjà « rendez-vous à fixer », 40 px plus haut (24/09). */}
       <EnteteSousPage titre={titreIncident(mission.categorie)}>
         {mission.debut_prevu && (
-          <p className="mt-1 text-[length:var(--pas-sous-titre)] font-medium text-[var(--corps)]">
+          <p className="mt-1 text-[length:var(--pas-corps)] font-medium text-[var(--corps)]">
             {creneauTexte(mission.debut_prevu, mission.fin_prevue)}
           </p>
         )}

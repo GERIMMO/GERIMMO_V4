@@ -23,7 +23,7 @@
 .formulaire [hidden] { display:none; }
 @media(max-width:600px) {
   .formulaire { gap:18px; }
-  .formulaire input, .formulaire select, .formulaire textarea { font-size:var(--pas-sous-titre); min-height:44px; }
+  .formulaire input, .formulaire select, .formulaire textarea { font-size:var(--pas-corps); min-height:44px; }
   .options > summary { padding:12px; gap:8px; }
   .options > .groupe { padding:15px 12px; }
 }

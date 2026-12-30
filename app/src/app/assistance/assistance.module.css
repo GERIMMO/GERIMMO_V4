@@ -90,7 +90,7 @@
  .nouvelle { padding: 17px; }
  .natures > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
  .nature { padding: 10px 8px; font-size: var(--pas-mention); min-height: 102px; }
- .formulaire input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), .formulaire textarea, .formulaire select { font-size: var(--pas-sous-titre); }
+ .formulaire input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), .formulaire textarea, .formulaire select { font-size: var(--pas-corps); }
  .envoi button { width: 100%; }
  .formulaire summary { padding: 8px 0; }
 }

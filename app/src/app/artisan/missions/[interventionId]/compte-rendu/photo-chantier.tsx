@@ -97,7 +97,7 @@ export function PhotoChantier({
           />
           <circle cx="12" cy="13" r="3.4" />
         </svg>
-        <span className="text-[length:var(--pas-sous-titre)] font-medium">
+        <span className="text-[length:var(--pas-corps)] font-medium">
           {envoyee ? `${titre} — envoyée` : titre}
         </span>
         {aide && <span className="text-[length:var(--pas-corps)] font-normal">{aide}</span>}

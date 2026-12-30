@@ -92,7 +92,7 @@
   .listeVide { padding: 22px; gap: 8px; }
   .listeVide > svg { display: none; }
   .outils { padding-bottom: 12px; }
-  .recherche input { font-size: var(--pas-sous-titre); }
+  .recherche input { font-size: var(--pas-corps); }
   .filtres button { min-height: 44px; }
   .accueilConversation { min-height: 360px; padding: 30px 20px; }
   .retour { display: grid; place-items: center; width: var(--cible-tactile); min-height: var(--cible-tactile); flex-shrink: 0; color: var(--texte-secondaire); }
@@ -103,7 +103,7 @@
   .historique { padding: 0 0 8px; max-height: 420px; }
   .message { max-width: 94%; padding: 12px; }
   .redaction { padding: 14px; }
-  .redaction textarea { font-size: var(--pas-sous-titre); }
+  .redaction textarea { font-size: var(--pas-corps); }
   .piedRedaction { flex-wrap: wrap; }
   .piedRedaction button { margin-left: auto; min-height: 44px; }
 }

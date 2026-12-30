@@ -205,7 +205,7 @@
   .espace-proprietaire [data-parcours-intervention] .incident-entete-haut { padding: 13px 14px 0; }
   .espace-proprietaire [data-parcours-intervention] .incident-reperes { grid-template-columns: minmax(0,1fr); padding: 12px 14px; gap: 10px; }
   .espace-proprietaire [data-parcours-intervention] :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 14px; }
-  .espace-proprietaire [data-parcours-intervention] :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),select,textarea) { font-size: var(--pas-sous-titre); }
+  .espace-proprietaire [data-parcours-intervention] :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),select,textarea) { font-size: var(--pas-corps); }
   .espace-proprietaire .incident-creation-page .incident-creation-grille { grid-template-columns: minmax(0,1fr); }
 }
 .espace-proprietaire [data-parcours-intervention] .incident-lien-depenses { display: inline-flex; align-items: center; justify-self: start; min-height: var(--cible-tactile); padding: 2px 0; color: var(--texte-secondaire); font-size: var(--pas-mention); text-decoration: underline; text-underline-offset: 3px; }
@@ -233,7 +233,7 @@
 .espace-proprietaire [data-parcours-intervention] .incident-consigne nav a:first-child:hover { border-color: var(--marque); background: var(--survol); }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary { display: flex; align-items: center; gap: 7px; min-height: var(--cible-tactile); padding: 10px 14px; font-size: var(--pas-mention); color: var(--texte-secondaire); cursor: pointer; }
-.espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary::after { content: "+"; margin-left: auto; color: var(--texte-secondaire); font-size: var(--pas-sous-titre); }
+.espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary::after { content: "+"; margin-left: auto; color: var(--texte-secondaire); font-size: var(--pas-corps); }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee[open] > summary::after { content: "−"; }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > [data-slot="card"] { border: 0; border-top: 1px solid var(--filet-leger); border-radius: 0 0 var(--rayon-carte) var(--rayon-carte); box-shadow: none; }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > [data-slot="card"] > [data-slot="card-header"] { display: none; }

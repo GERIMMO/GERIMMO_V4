@@ -90,7 +90,7 @@ export function CarteMission({
           travaux et l'adresse. */}
       {!attendLocataire && (
         <p
-          className={`mt-3 text-[length:var(--pas-sous-titre)] font-medium ${
+          className={`mt-3 text-[length:var(--pas-corps)] font-medium ${
             planifiee ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)]"
           }`}
         >

@@ -46,7 +46,7 @@
 .calcul > p, .recours > p, .recours li { font-size: var(--pas-appui); line-height: 1.8; color: var(--texte-secondaire); }
 .sources { display: grid; gap: 12px; margin: 20px 0; }
 .sources > div { display: flex; align-items: center; gap: 13px; }
-.sources > div > span { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; color: var(--ton-bleu-encre); background: var(--ton-bleu-fond); border: 1px solid var(--ton-bleu-filet); border-radius: 12px; font-size: var(--pas-sous-titre); font-weight: 600; }
+.sources > div > span { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; color: var(--ton-bleu-encre); background: var(--ton-bleu-fond); border: 1px solid var(--ton-bleu-filet); border-radius: 12px; font-size: var(--pas-corps); font-weight: 600; }
 .sources h3 { font-family: var(--font-interface), sans-serif; font-size: var(--pas-appui); font-weight: 600; }
 .sources p { margin-top: 3px; font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
 .calcul .aide { border-top: 1px solid var(--filet-leger); padding-top: 15px; font-size: var(--pas-mention); }

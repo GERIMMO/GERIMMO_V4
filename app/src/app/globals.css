@@ -12,7 +12,7 @@
   --font-heading: var(--font-display);
   --text-xs: var(--pas-mention);
   --text-sm: var(--pas-appui);
-  --text-base: var(--pas-sous-titre);
+  --text-base: var(--pas-corps);
   --text-lg: var(--pas-section);
   --text-xl: var(--pas-section);
   --text-2xl: var(--pas-titre);
@@ -130,7 +130,7 @@
     font-weight: 600;
   }
   h3 {
-    font-size: var(--pas-sous-titre); /* 16 px */
+    font-size: var(--pas-corps); /* 16 px */
     font-weight: 600;
   }
 
@@ -280,7 +280,7 @@ a.kpi::after {
   top: 12px;
   right: 14px;
   color: var(--libelle);
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
   transition: transform var(--duree), color var(--duree);
 }
 a.kpi:hover { transform: translateY(-2px); border-color: var(--marque); box-shadow: var(--ombre-portee); }
@@ -903,7 +903,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   margin-left: auto;
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums;
   font-weight: 600;
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
   color: var(--encre);
   max-width: 200px;
   text-align: right;
@@ -1261,7 +1261,7 @@ p a {
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
-    font-size: var(--pas-sous-titre);
+    font-size: var(--pas-corps);
   }
 }
 
@@ -1386,7 +1386,7 @@ p a {
   .loc-logo [data-initiales] { font-size: 0; }
   .loc-logo [data-initiales]::before { content: attr(data-initiales); font-size: var(--pas-sous-titre); }
 }
-.marque-organisation-nom { font-family: var(--font-interface), sans-serif; font-size: var(--pas-sous-titre); }
+.marque-organisation-nom { font-family: var(--font-interface), sans-serif; font-size: var(--pas-corps); }
 
 /* Demandes transverses des correcteurs de zone (10/09) : les LIENS stylés en
    bouton (buttonVariants pose la classe littérale group/button, la vitrine
@@ -1491,7 +1491,7 @@ p a {
 .vide-guide .titre {
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums;
   font-weight: 600;
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
   color: var(--encre);
   margin-bottom: var(--rythme-2);
 }
@@ -1585,7 +1585,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
 .recherche-fermer { min-width:44px; min-height:44px; display:grid; place-items:center; border-radius:6px; }
 .recherche-fermer:hover { background:var(--survol); }
 .recherche-champ { display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--filet); background:var(--carte); }
-.recherche-champ input { min-width:0; width:100%; min-height:44px; font-size:var(--pas-sous-titre); outline:none; }
+.recherche-champ input { min-width:0; width:100%; min-height:44px; font-size:var(--pas-corps); outline:none; }
 .recherche-champ:focus-within { box-shadow:inset 0 -2px var(--or); }
 .recherche-resultats { padding:18px 20px; overflow:auto; min-height:0; }
 .recherche-resultat { display:flex; align-items:center; gap:14px; padding:12px; border-radius:8px; min-height:64px; }
@@ -1782,7 +1782,8 @@ a:focus-visible > .carte-espace {
   box-shadow: var(--ombre-portee);
   border-color: var(--marque);
 }
-.carte-espace.indisponible { opacity: 0.6; }
+/* Sans transparence : à 60 %, le nom et l'explication passaient sous 4,5:1. */
+.carte-espace.indisponible { background: var(--palette-panneau); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   a:hover > .carte-espace, a:focus-visible > .carte-espace { transform: none; }
 }
@@ -3286,7 +3287,7 @@ h2 { font-size: var(--pas-section); }
 }
 @media print {
   .outil-bureau { border: 0; background: none; padding: 0; border-radius: 0; }
-  .outil-papier { max-width: none; box-shadow: none; border-radius: 0; padding: 0; font-size: var(--pas-sous-titre); color: var(--palette-encre); }
+  .outil-papier { max-width: none; box-shadow: none; border-radius: 0; padding: 0; font-size: var(--pas-corps); color: var(--palette-encre); }
 }
 
 /* Les titres des outils : leur taille est portée par une classe, pas par un
@@ -3416,7 +3417,7 @@ h2 { font-size: var(--pas-section); }
 .bien-visuel-chiffres svg { position: absolute; left: 0; top: 2px; width: 18px; height: 18px; color: var(--marque); }
 .bien-visuel-chiffres dt, .bien-visuel-chiffres dd { padding-left: 27px; }
 .bien-visuel-chiffres dt { position: relative; font-size: var(--pas-mention); color: var(--texte-secondaire); }
-.bien-visuel-chiffres dd { font-size: var(--pas-sous-titre); font-weight: 600; margin-top: 3px; }
+.bien-visuel-chiffres dd { font-size: var(--pas-corps); font-weight: 600; margin-top: 3px; }
 .bien-visuel-titre { display: flex; align-items: center; gap: 9px; }
 .bien-visuel-titre svg { width: 20px; height: 20px; flex: none; color: var(--marque); }
 .bien-visuel-vide { display: flex; align-items: center; gap: 14px; border: 1px dashed var(--filet); border-radius: 12px; padding: 16px; background: var(--filet-leger); }

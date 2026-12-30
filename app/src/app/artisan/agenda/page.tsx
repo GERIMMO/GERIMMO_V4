@@ -172,7 +172,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
                   <span className="text-[length:var(--pas-mention)] uppercase tracking-wide text-[var(--texte-secondaire)]">
                     {JOURS_COURTS[d.getUTCDay()]}
                   </span>
-                  <span className="text-[length:var(--pas-sous-titre)] font-medium tabular-nums text-[var(--encre)]">
+                  <span className="text-[length:var(--pas-corps)] font-medium tabular-nums text-[var(--encre)]">
                     {d.getUTCDate()}
                   </span>
                   {(nombre > 0 || gardees === 0) && (

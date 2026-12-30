@@ -31,7 +31,7 @@ export function CarteChantierExterne({ chantier, client, debut = null, fin = nul
           {libelleEtatPrive(chantier.statut)}
         </Etiquette>
       </div>
-      <p className={`mt-3 text-[length:var(--pas-sous-titre)] font-medium ${debut ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)]"}`}>
+      <p className={`mt-3 text-[length:var(--pas-corps)] font-medium ${debut ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)]"}`}>
         {creneauTexte(debut, fin)}
       </p>
       <p className="mt-1 text-base font-medium break-words text-[var(--corps)]">{chantier.titre}</p>

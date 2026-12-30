@@ -25,7 +25,7 @@ for (const url of [cible, api]) {
 const largeurs = [390, 768, 1440];
 const etats = ["vide", "rempli", "erreur"];
 const reference = "e29f517387f0a94887359a2dcadc7a286d88997a";
-const commit = git("rev-parse", "HEAD");
+const commit = git("rev-parse", "--verify", `${process.env.E2E_AUDIT_COMMIT ?? "HEAD"}^{commit}`);
 const fichiersPages = (commit) => git("ls-tree", "-r", "--name-only", commit, "app/src/app/").split("\n")
   .filter(fichier => fichier.endsWith("/page.tsx"));
 const modele = (fichier) => "/" + fichier.split("/").slice(3, -1)

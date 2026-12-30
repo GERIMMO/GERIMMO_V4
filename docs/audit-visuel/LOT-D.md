@@ -30,6 +30,8 @@ E2E_AUDIT_SCENARIOS=/chemin/de/sortie/scenarios-demo.json E2E_AUDIT_COMPLEMENTS_
 
 `E2E_AUDIT_GESTES=1` ouvre et referme jusqu’à six blocs de détails visibles par page, relève l’effet et vérifie le retour à l’état initial.
 
+Renseigner `E2E_AUDIT_COMMIT` avec le commit du build du banc si la branche du collecteur a avancé depuis ce build. Cette même référence rassemble les relevés déjà produits pour ce build.
+
 ## Parcours vérifiés indépendamment de la matrice de rendu
 
 | Sujet | Preuve à réunir |

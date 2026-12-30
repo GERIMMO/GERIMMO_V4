@@ -1456,7 +1456,8 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .champs-deux-colonnes > :not(.space-y-2, .grid) { grid-column: 1 / -1; }
 }
 
-.theme-thira .coquille-auth h1 + .auth-message { margin-top: 16px; }
+/* Au téléphone, le bouton d'inscription doit rester visible sans défiler : l'air n'est ajouté que sur un poste. */
+@media (min-width: 641px) { .theme-thira .coquille-auth h1 + .auth-message { margin-top: 16px; } }
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
   /* Le logo public garde sa hauteur : l'en-tête du site n'est pas aussi bas que celui des espaces. */
   .theme-thira .site-public, .theme-thira.site-public, .site-public { --hauteur-haut: 70px; }
@@ -1472,4 +1473,13 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .contact-colonnes > :nth-child(1) { grid-area: 1 / 2; }
   .contact-colonnes > :nth-child(2) { grid-area: 1 / 1 / span 2; }
   .contact-colonnes > :nth-child(3) { grid-area: 2 / 2; }
+}
+
+/* Inscription au téléphone : le message de lancement et le bouton tiennent sur le premier écran (30/12/2026 ; les textes
+   passés à 16 px et les champs de 54 px avaient repoussé le bouton sous la limite). La connexion, plus courte, ne change pas. */
+@media (max-width: 640px) {
+  body.theme-thira .coquille-auth h1:has(+ .auth-message) { font-size: var(--pas-section); }
+  .theme-thira .coquille-auth h1 + .auth-message { margin-block: 10px 14px; padding: 10px 14px; font-size: var(--pas-appui); line-height: 1.45; }
+  .theme-thira .coquille-auth h1 + .auth-message ~ * input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  .theme-thira .coquille-auth h1 + .auth-message ~ form input:not([type="checkbox"], [type="radio"], [type="hidden"]) { min-height: 46px; }
 }

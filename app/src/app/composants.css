@@ -1486,3 +1486,8 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira .coquille-auth h1 + .auth-message ~ * input:not([type="checkbox"], [type="radio"], [type="hidden"]),
   .theme-thira .coquille-auth h1 + .auth-message ~ form input:not([type="checkbox"], [type="radio"], [type="hidden"]) { min-height: 46px; }
 }
+
+/* Mission d'un artisan : où, quoi et qui se lisent côte à côte sur un poste (30/12/2026). */
+.mission-reperes { display: grid; gap: 16px; }
+.mission-reperes > * { margin-block: 0; min-width: 0; }
+@media (min-width: 1100px) { .mission-reperes { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }

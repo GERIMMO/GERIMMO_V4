@@ -452,3 +452,6 @@
 .surtitre a { display:inline-flex; align-items:center; min-height:28px; text-decoration:underline; text-underline-offset:3px; }
 .surtitre:has(a) { margin-bottom:0; }
 @media (pointer:coarse), (max-width:639px) { .surtitre a { min-height:44px; } }
+
+/* Sur un poste, les deux gestes de l'en-tête tiennent côte à côte. */
+@media (min-width: 1100px) { .actions.actionsEntete { flex-flow:row wrap;align-items:center;justify-content:flex-end;max-width:none; } .actionsEntete > div, .actionsEntete form { width:auto; } }

@@ -431,6 +431,7 @@ export default async function PageMission(
       )}
 
       {/* Où aller — en gros, et cliquable : sur un chantier, on ouvre l'itinéraire. */}
+      <div className="mission-reperes">
       <Carte>
         <TitreSection>Où</TitreSection>
         <p className="text-base break-words text-[var(--corps)]">
@@ -511,6 +512,8 @@ export default async function PageMission(
           </p>
         </Carte>
       )}
+
+      </div>
 
       {mission.statut === "terminee" && (
         <Carte>

@@ -3485,7 +3485,7 @@ h2 { font-size: var(--pas-section); }
   .texte-lisible .offres-choix { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 .texte-lisible :is(button, [role="tab"], [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a) {
-  min-block-size: 44px;
+  min-block-size: var(--cible-tactile);
 }
 /* Les onglets gardent leur largeur minimale intrinsèque et se répartissent sur plusieurs lignes. */
 .texte-lisible :is(button, [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a):not([role="tab"]) {

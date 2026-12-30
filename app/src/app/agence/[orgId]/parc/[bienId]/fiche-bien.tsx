@@ -391,7 +391,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
               const typeLot = colocation ? "Colocation" : lot.meuble ? "Logement meublé" : "Logement non meublé";
               const propres = blocages.filter((b) => !blocagesCommuns.includes(b));
               return (
-                <li key={lot.id} className={`space-y-2 py-3 ${lot.etat === "archive" ? "opacity-60" : ""}`}>
+                <li key={lot.id} className={`${styles.rangLot} space-y-2 py-3 ${lot.etat === "archive" ? "opacity-60" : ""}`}>
                   {/* Depuis la fiche du bien, ouvrir directement le dossier complet. */}
                   <Link
                     href={`${base}/parc/${bienId}/lots/${lot.id}`}

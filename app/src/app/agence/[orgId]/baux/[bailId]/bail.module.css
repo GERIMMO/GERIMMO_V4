@@ -55,3 +55,10 @@
   .resumeBrouillon { gap:7px 18px; padding-top:8px; }
   .resumeBrouillon > div { column-gap:8px; }
 }
+
+/* À la souris : les prochaines actions se suivent, sans vide entre elles. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .attention { padding:12px 18px; }
+  .attention :global(.entete-carte) { margin-bottom:4px; }
+  .attention li { margin-block:0; }
+}

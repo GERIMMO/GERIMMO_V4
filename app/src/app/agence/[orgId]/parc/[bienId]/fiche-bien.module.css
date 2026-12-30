@@ -43,3 +43,15 @@
   .batiment > summary small { flex-basis:100%;order:3;padding-bottom:10px; }
   .optionsLot > summary { min-height:44px; }
 }
+
+/* À la souris, un lot tient sur deux lignes : le logement, puis son locataire, son loyer et ses accès (30/12/2026). */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .rangLot { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 18px;padding-block:7px; }
+  .rangLot > * { grid-column:1 / -1;margin-block:0; }
+  .rangLot > a > :first-child { width:32px;height:32px; }
+  .rangLot > a > :first-child svg { width:18px;height:18px; }
+  .rangLot > .locationResume { grid-column:1;padding:0 0 0 44px; }
+  .rangLot > .locationResume > div:first-child { display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px; }
+  .rangLot > .optionsLot:not([open]) { grid-column:2;padding:0; }
+  .rangLot > .optionsLot[open] { padding-left:44px; }
+}

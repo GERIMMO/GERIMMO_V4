@@ -263,11 +263,12 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
 
 
 describe("accueil : compte neuf et fin du tutoriel", () => {
-  it("place les tâches avant les chiffres et conserve un accès aux actions", async () => {
+  it("place les actions rapides avant les tâches et les chiffres", async () => {
     m.verifications.mockResolvedValue(lecture([action("DPE Lilas")]));
     const html = await rendre();
-    expect(html.indexOf("À faire maintenant")).toBeLessThan(html.indexOf("Loyers du mois"));
     expect(html).toContain("Actions rapides");
+    expect(html.indexOf("Actions rapides")).toBeLessThan(html.indexOf("À faire maintenant"));
+    expect(html.indexOf("À faire maintenant")).toBeLessThan(html.indexOf("Loyers du mois"));
     expect(html).toContain("À savoir sur vos envois");
     expect(html).toContain("Les relances locatives et les avis d’échéance par e-mail restent suspendus");
   });

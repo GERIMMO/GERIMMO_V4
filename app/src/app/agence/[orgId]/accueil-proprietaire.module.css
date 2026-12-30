@@ -124,7 +124,8 @@
   .indicateurs { gap:8px; }
   .indicateur { padding:10px 14px 10px 58px; }
   .actionsRapides { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .actionsRapides > :is(a,button) { padding:8px 10px; }
+  .actionsRapides > :is(a,button) { gap:8px; min-height:48px; padding:4px 10px; }
+  .actionsRapides > :is(a,button) > svg { display:none; }
   .actionsRapides > :is(a,button):last-child { grid-column:1/-1; }
   .actionsRapides > :is(a,button):last-child br { display:none; }
   .carte { padding:14px; }

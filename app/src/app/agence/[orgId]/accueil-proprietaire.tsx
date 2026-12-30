@@ -133,6 +133,8 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire premierBien={compteNeuf} automatiqueProposeAilleurs />
     </div>}
 
+    {!compteNeuf && <ActionsAccueilProprietaire base={base} lots={patrimoine?.lots ?? null} lectureSeule={lectureSeule}/>}
+
     {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} total={compte.total}
       taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null}
       prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
@@ -202,8 +204,6 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
         {actions.length > 0 && <Link className={styles.toutesDemandes} href={`${base}/alertes`}>Voir toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
       </div>
     </details>}
-
-    {!compteNeuf && <ActionsAccueilProprietaire base={base} lots={patrimoine?.lots ?? null} lectureSeule={lectureSeule}/>}
 
     <SuiviEcheanciersCharges org={orgId} proprietaire base={base} rappelsSeulement niveauTitre={2} />
 

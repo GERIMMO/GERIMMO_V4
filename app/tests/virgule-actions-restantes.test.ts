@@ -91,7 +91,7 @@ const ORG = "org-test";
 beforeEach(() => {
   banc.etat.ecritures.length = 0;
   banc.etat.rpcs.length = 0;
-  banc.etat.lectures = {};
+  banc.etat.lectures = { lots: { type_lot: "logement", identifiant_fiscal: null } };
   banc.etat.listes = {};
   // La base répond « bien créé » : l'action va jusqu'à sa confirmation (drapeau `confirmation_creation`).
   banc.etat.reponsesRpc = { creer_bien_verifie: { bien_id: "bien-1", lot_unique_id: null, saisie_differente: false } };
@@ -258,7 +258,7 @@ const CAS: Cas[] = [
     },
     attendu: 45.5,
     formes: ["45,5", "45.5", "45.50"],
-    vide: { erreur: /surface habitable et le nombre de pièces sont obligatoires pour chaque lot/ },
+    vide: { erreur: /surface habitable et le nombre de pièces sont obligatoires pour chaque logement/ },
     zero: "refuse",
     format: FORMAT_DECIMAL,
   },

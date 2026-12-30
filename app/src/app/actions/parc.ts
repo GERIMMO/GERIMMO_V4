@@ -317,13 +317,18 @@ export async function modifierLot(
   const habitation = nature === "logement";
 
   const fiscalSaisi = String(formData.get("identifiant_fiscal") ?? "");
-  const fiscalLu = lireIdentifiantFiscalLogement(fiscalSaisi);
-  let conserverFiscal = false;
-  if (fiscalSaisi.trim() && ("erreur" in fiscalLu || fiscalLu.valeur !== fiscalSaisi)) {
+  const fiscalRenseigne = fiscalSaisi.trim() !== "";
+  let identifiantFiscal: string | undefined;
+  if (habitation || fiscalRenseigne) {
+    const fiscalLu = lireIdentifiantFiscalLogement(fiscalSaisi);
     // Une ancienne valeur identique à la base ne bloque pas la modification d'un autre champ.
-    conserverFiscal = lotLu.data.identifiant_fiscal?.trim() === fiscalSaisi.trim();
+    const conserverFiscal = fiscalRenseigne && ("erreur" in fiscalLu || fiscalLu.valeur !== fiscalSaisi)
+      && lotLu.data.identifiant_fiscal?.trim() === fiscalSaisi.trim();
+    if (!conserverFiscal) {
+      if ("erreur" in fiscalLu) return { erreur: fiscalLu.erreur, champErreur: "identifiant_fiscal", valeurs };
+      identifiantFiscal = fiscalLu.valeur;
+    }
   }
-  if ("erreur" in fiscalLu && !conserverFiscal) return { erreur: fiscalLu.erreur, champErreur: "identifiant_fiscal", valeurs };
 
   for (const champ of habitation ? ["description", "chauffage", "eau_chaude", "locaux_privatifs"] : []) {
     if (!String(formData.get(champ) ?? "").trim()) {
@@ -353,7 +358,7 @@ export async function modifierLot(
     locaux_privatifs: String(formData.get("locaux_privatifs") ?? "").trim() || null,
   };
   if (formData.has("type_lot")) maj.type_lot = nature;
-  if (formData.has("identifiant_fiscal") && !conserverFiscal && "valeur" in fiscalLu) maj.identifiant_fiscal = fiscalLu.valeur;
+  if (identifiantFiscal !== undefined) maj.identifiant_fiscal = identifiantFiscal;
   for (const champ of ["surface_m2", "surface_carrez", "pieces"] as const) {
     if (!formData.has(champ)) continue;
     if (champ === "pieces") {

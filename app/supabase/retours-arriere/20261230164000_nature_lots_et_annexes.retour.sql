@@ -86,6 +86,7 @@ begin
  execute replace(definition,apres,avant);
 end $$;
 drop trigger nature_lot on public.lots;
+drop trigger nature_lot_insertion on public.lots;
 drop function public.garder_type_lot();
 alter table public.lots drop column type_lot;
 drop function public.nature_lot_du_bien(public.bien_type);

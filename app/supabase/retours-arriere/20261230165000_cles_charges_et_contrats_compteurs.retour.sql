@@ -1,13 +1,16 @@
 begin;
 set local lock_timeout='10s';
-do $$
+do $retour$
 begin
+  -- La procédure complète est aussi rejouée sur des sauvegardes antérieures à ce lot.
+  if to_regprocedure('public.valider_cle_repartition(uuid,public.cle_mode,jsonb,date,text)') is null then
+    return;
+  end if;
   if exists(select from public.cles_repartition where categorie_fourniture is not null)
     or exists(select from public.compteurs_consommation where contrat_id is not null)
     or exists(select from public.contrats_fourniture where role_souscripteur is not null or role_payeur is not null) then
     raise exception 'Retour refusé : des réglages de charges ou de compteurs sont utilisés. Conservez leurs données et corrigez en avant.';
   end if;
-end $$;
 -- La première clé peut couvrir une période passée. Les validations déjà enregistrées restent immuables.
 create or replace function public.valider_cle_repartition(
   p_bien uuid, p_mode public.cle_mode, p_lignes jsonb, p_date_effet date
@@ -93,4 +96,5 @@ alter table public.compteurs_consommation drop column contrat_id;
 alter table public.contrats_fourniture drop column role_souscripteur, drop column role_payeur;
 alter table public.cles_repartition drop column categorie_fourniture;
 delete from supabase_migrations.schema_migrations where version in ('20261230165000','20261230165000_cles_charges_et_contrats_compteurs');
+end $retour$;
 commit;

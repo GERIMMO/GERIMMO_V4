@@ -1,4 +1,4 @@
-import { comparerLotsParType, TYPES_LOT, type TypeLot } from "@/lib/type-lot";
+import { comparerLotsParType, estTypeLot, TYPES_LOT, type TypeLot } from "@/lib/type-lot";
 import { nombreAffiche } from "@/lib/nombre-affiche";
 import { CATEGORIES_FOURNITURE } from "@/lib/consommations";
 import { DepliantBien } from "./depliant-bien";
@@ -393,7 +393,8 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
               const blocages = blocagesParLot.get(lot.id) ?? [];
               const colocation = chambresDuBien?.some(chambre => chambre.lot_id === lot.id) || locationsCourantes.data?.some(bail => bail.lot_id === lot.id && bail.type === "colocation");
               const IconeLot = colocation ? UsersRound : lot.meuble ? Sofa : bien.type === "maison" ? House : Building2;
-              const typeLot = lot.type_lot !== "logement" ? TYPES_LOT[lot.type_lot] : colocation ? "Colocation" : lot.meuble ? "Logement meublé" : "Logement non meublé";
+              const type: unknown = lot.type_lot;
+              const typeLot = estTypeLot(type) && type !== "logement" ? TYPES_LOT[type] : colocation ? "Colocation" : lot.meuble ? "Logement meublé" : "Logement non meublé";
               const propres = blocages.filter((b) => !blocagesCommuns.includes(b));
               return (
                 <li key={lot.id} className={`space-y-2 py-3 ${lot.etat === "archive" ? "opacity-60" : ""}`}>

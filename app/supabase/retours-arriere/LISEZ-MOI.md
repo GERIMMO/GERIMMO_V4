@@ -697,6 +697,7 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
+`20261230165000` (clés de charges et contrats des compteurs : exécuter le retour uniquement si aucun des nouveaux réglages n’est utilisé. Sinon, conserver les données et corriger en avant), puis
 `20261229091955` (accord de devis quand la signature est indisponible : rend à `public.retenir_devis` la transaction qui utilise le jour de Paris), puis
 `20261229090447` (accord de devis quand la signature est fermée : remet le contrôle antérieur du budget dans `public.retenir_devis`). Ces deux retours précèdent celui du lot B5 et conservent les accords, missions et preuves. Continuer avec
 `20261229090437` (contrôle du SIRET au registre et des justificatifs lors de la validation des artisans). Après arrêt des validations, exécuter `20261229090437_socle_controle_siret_justificatifs.retour.sql` si aucune preuve de vérification du SIRET n’a été consignée. Si une preuve existe, conserver la migration et corriger en avant. Continuer avec

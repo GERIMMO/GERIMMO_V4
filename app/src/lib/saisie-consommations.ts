@@ -44,13 +44,19 @@ export function saisieContrat(f: FormData) {
   if (!Object.hasOwn(CATEGORIES_FOURNITURE, categorie) || !fournisseur) throw new Error("Indiquez le fournisseur et le type de contrat.");
   const preavis = Number(texteConso(f, "preavis_jours") || 30);
   if (!Number.isInteger(preavis) || preavis < 0 || preavis > 366) throw new Error("Le préavis doit être compris entre 0 et 366 jours.");
-  const role = (nom: string) => {
+  const role = (nom: string): RoleFourniture | null => {
     const valeur = texteConso(f, nom);
-    if (valeur && !Object.hasOwn(ROLES_FOURNITURE, valeur)) throw new Error("Choisissez Propriétaire ou Locataire.");
-    return valeur as RoleFourniture || null;
+    if (!valeur) return null;
+    if (!Object.hasOwn(ROLES_FOURNITURE, valeur)) throw new Error("Choisissez Propriétaire ou Locataire.");
+    return valeur as RoleFourniture;
   };
   const rolesExplicites = ["role_souscripteur", "role_payeur"].some(champ => f.has(champ));
-  const personnes = rolesExplicites ? { role_souscripteur: role("role_souscripteur"), role_payeur: role("role_payeur") }
+  const personnes: {
+    role_souscripteur?: RoleFourniture | null;
+    role_payeur?: RoleFourniture | null;
+    souscripteur?: string | null;
+    payeur?: string | null;
+  } = rolesExplicites ? { role_souscripteur: role("role_souscripteur"), role_payeur: role("role_payeur") }
     : { souscripteur: texteConso(f, "souscripteur") || null, payeur: texteConso(f, "payeur") || null };
   return { fournisseur, categorie, ...personnes, reference: texteConso(f, "reference") || null, montant_cents: centsConso(f, "montant"),
     periodicite_mois: frequenceConso(f), echeance: dateConso(texteConso(f, "echeance"), false), preavis_jours: preavis };

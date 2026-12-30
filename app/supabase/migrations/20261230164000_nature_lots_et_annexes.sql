@@ -27,8 +27,13 @@ begin
 end $$;
 revoke all on function public.garder_type_lot() from public,anon,authenticated;
 drop trigger if exists nature_lot on public.lots;
-create trigger nature_lot before insert or update of type_lot on public.lots
+create trigger nature_lot before update of type_lot on public.lots
  for each row execute function public.garder_type_lot();
+-- À l'insertion, les chargements historiques sans type doivent aussi remplir la colonne en mode réplica.
+drop trigger if exists nature_lot_insertion on public.lots;
+create trigger nature_lot_insertion before insert on public.lots
+ for each row execute function public.garder_type_lot();
+alter table public.lots enable always trigger nature_lot_insertion;
 
 -- Les fonctions en vigueur gardent tous leurs contrôles et les signatures utilisées par les appels historiques.
 do $migration$

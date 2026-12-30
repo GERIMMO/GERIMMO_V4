@@ -64,7 +64,7 @@ begin
    foreign key(contrat_id,organization_id) references public.contrats_fourniture(id,organization_id);
  end if;
 end $$;
-create index if not exists compteurs_contrat_idx on public.compteurs_consommation(contrat_id) where contrat_id is not null;
+create index if not exists compteurs_contrat_organisation_idx on public.compteurs_consommation(contrat_id,organization_id);
 
 create or replace function consommations_interne.garder_compteur_contrat()
 returns trigger language plpgsql security invoker set search_path='' as $$

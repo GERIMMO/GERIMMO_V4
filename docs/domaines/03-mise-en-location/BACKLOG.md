@@ -20,20 +20,20 @@ La [nº 452](https://github.com/GERIMMO/GERIMMO_V4/pull/452) couvre uniquement l
 - [x] **08 · disponibilites · ½ j** — E. L’écran propriétaire reprend les plages connues, refuse une fin antérieure au début et distingue retrait libre et annulation réservée.
 - [x] **09 · visite · 1 j** — E, F. L’écran candidat propose seulement les places libres. Simuler un conflit de déplacement conserve l’ancienne réservation. Aucune pièce demandée.
 - [x] **10 · dossier · 1 j** — F, H. Après visite, les deux modes de dépôt conduisent au parcours de 12 simulé. Une pièce interdite n’est jamais proposée. Un partage révoqué coupe la consultation.
-- [ ] **11 · comparaison · 1 j** — G. Tester les fractions exactes, ex æquo, alternatives, doublons et valeurs absentes. Changer les données étrangères aux deux indicateurs ne change aucun rang.
-- [ ] **12 · choix · 1 j** — G, H. L’écran explique chaque calcul. Retour, classement et retrait ne produisent aucune commande de choix. Seule la confirmation explicite en produit une.
-- [ ] **13 · fermeture · ½ j** — J, L. Simuler le choix ferme les entrées, liste les retraits manuels et prépare les annulations. Le bail du même cycle clôt l’offre.
+- [x] **11 · comparaison · 1 j** — G. Tester les fractions exactes, ex æquo, alternatives, doublons et valeurs absentes. Changer les données étrangères aux deux indicateurs ne change aucun rang.
+- [x] **12 · choix · 1 j** — G, H. L’écran explique chaque calcul. Retour, classement et retrait ne produisent aucune commande de choix. Seule la confirmation explicite en produit une.
+- [x] **13 · fermeture · ½ j** — J, L. Simuler le choix ferme les entrées, liste les retraits manuels et prépare les annulations. Le bail du même cycle clôt l’offre.
 
 ## Raccordements après livraison des dépendances de 00
 
 N’activer chaque ligne qu’avec les contrats, tables, droits et routes correspondants fournis par 00. En cas de dépendance manquante, avancer sur la prochaine ligne indépendante. Conserver les changements de 03 dans ses seuls dossiers.
 
-- [ ] **14 · projections · 1 j** — A, L. Sur banc isolé, rejouer vacance, correction et bail hors ordre conserve une seule offre à jour. Une panne annule les écritures, la reprise aboutit une fois.
-- [ ] **15 · reservations · 1 j** — E, K. Deux réservations concurrentes donnent une place. Une annulation autorisée la libère et informe le visiteur une fois. Un tiers ne peut ni déplacer ni annuler.
-- [ ] **16 · candidatures · 1 j** — F, G, H. L’inscription seule ne crée aucune sélection. Une projection liée alimente la comparaison. Correction, révocation et retrait actualisent uniquement le dossier visé.
-- [ ] **17 · transaction · 1 j** — H, I. Vérifier sous concurrence le choix unique, les UUID exacts, les trois destinataires, le double clic, la révision périmée et le retour arrière sur panne.
-- [ ] **18 · reprises · 1 j** — D, J. Sur partenaires factices, simuler une réponse perdue puis reprendre. Compter une publication et un retrait effectifs par destination, sans réémission du choix.
-- [ ] **19 · confidentialite · 1 j** — K. Tester le refus interorganisation et entre candidats en lecture et écriture, l’absence de secrets au journal et la purge à échéance.
-- [ ] **20 · parcours · 1 j** — A à L. Automatiser sur l’aperçu isolé le parcours vacance, annonce, visite, dossier, choix humain et clôture au fait de bail signé. Vérifier les résultats des tests ciblés de panne, doublon et isolation. Documenter les gestes de recette pour le propriétaire.
+- [x] **14 · projections · 1 j** — A, L. Sur banc isolé, rejouer vacance, correction et bail hors ordre conserve une seule offre à jour. Une panne annule les écritures, la reprise aboutit une fois.
+- [x] **15 · reservations · 1 j** — E, K. Deux réservations concurrentes donnent une place. Une annulation autorisée la libère et informe le visiteur une fois. Un tiers ne peut ni déplacer ni annuler.
+- [x] **16 · candidatures · 1 j** — F, G, H. L’inscription seule ne crée aucune sélection. Une projection liée alimente la comparaison. Correction, révocation et retrait actualisent uniquement le dossier visé.
+- [x] **17 · transaction · 1 j** — H, I. Vérifier sous concurrence le choix unique, les UUID exacts, les trois destinataires, le double clic, la révision périmée et le retour arrière sur panne.
+- [x] **18 · reprises · 1 j** — D, J. Sur partenaires factices, simuler une réponse perdue puis reprendre. Compter une publication et un retrait effectifs par destination, sans réémission du choix.
+- [x] **19 · confidentialite · 1 j** — K. Tester le refus interorganisation et entre candidats en lecture et écriture, l’absence de secrets au journal et la purge à échéance.
+- [x] **20 · parcours · 1 j** — A à L. Automatiser sur l’aperçu isolé le parcours vacance, annonce, visite, dossier, choix humain et clôture au fait de bail signé. Vérifier les résultats des tests ciblés de panne, doublon et isolation. Documenter les gestes de recette pour le propriétaire.
 
 La sortie de phase requiert le contrôle de Claude Code et la validation humaine de l’aperçu isolé. Le propriétaire conserve la décision de publication.

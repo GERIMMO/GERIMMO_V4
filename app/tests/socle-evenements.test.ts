@@ -1,4 +1,12 @@
 import * as banc from "./socle/banc-intervention";
+import { verifierEcheance, verifierEffacement, verifierEchecLivraison } from "./socle/conservation-candidatures";
+import { verifierDiffusion, verifierRetraitsEtVisites, verifierRefusDiffusion } from "./socle/diffusion-location";
+import { verifierChoix, verifierRefusChoix, verifierChoixPerime, verifierChoixOffre } from "./socle/selection-location";
+import {
+  verifierDossier, verifierRepriseDossier, verifierSchemaCandidatures,
+} from "./socle/projections-candidatures";
+import { verifierReportVisite, verifierAvisVisite, verifierAccesVisite } from "./socle/acces-visites";
+import { verifierCycleOffre, verifierFicheOffre, verifierSchemaOffre } from "./socle/projection-offres";
 import { verifierBailSci, verifierRepriseSci, verifierLectureSci, verifierSchemaSci } from "./socle/livraison-sci";
 import { verifierRecetteLivre, verifierAncienFormulaire, verifierSchemaLivre, verifierPiecesLivre } from "./socle/livre-fiscal";
 import { verifierVisites, verifierRepriseVisite, verifierSchemaVisites, verifierPerimetreVisite } from "./socle/visites";
@@ -63,9 +71,12 @@ const visites = [
   "visite.annulee|09|03|demande_id,visite_id,creneau_id",
 ];
 
-test("les treize faits initiaux et les quinze ajouts ont exactement les rôles et données convenus", () => {
-  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage, ...travaux, ...visites].sort());
-  expect(new Set(contrats.map(([type]) => type)).size).toBe(28);
+const candidature = "candidature.actualisee|12|03|projection_id,candidature_id,offre_id";
+const correction = "fiche_location.actualisee|01|03|fiche_id,lot_id";
+
+test("les treize faits initiaux et les dix-sept ajouts ont exactement les rôles et données convenus", () => {
+  expect(contrats.map(c => c.join("|")).sort()).toEqual([...initiaux, ...intervention, demarrage, ...travaux, ...visites, correction, candidature].sort());
+  expect(new Set(contrats.map(([type]) => type)).size).toBe(30);
   for (const [, source, cibles] of contrats) {
     const liste = cibles.split(",");
     expect(new Set(liste).size).toBe(liste.length);
@@ -117,7 +128,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const resultat = await pool.query(`select emetteur,domaine from socle.evenements e
         join socle.livraisons l on l.evenement_id=e.id where e.id=$1 order by domaine`, [ids[0]]);
       expect(resultat.rows).toEqual(cibles.split(",").map(domaine => ({ emetteur: source, domaine })));
-      if ([...intervention, demarrage, ...travaux, ...visites].some(ligne => ligne.startsWith(type + "|"))) {
+      if ([...intervention, demarrage, ...travaux, ...visites, correction, candidature].some(ligne => ligne.startsWith(type + "|"))) {
         const premier = champs.split(",")[0];
         await expect(emit(a, type, { ...data, [premier]: randomUUID() })).rejects.toMatchObject({ code: "P0002" });
         const autre = await emit(b, type, data);
@@ -131,7 +142,7 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           .rejects.toThrow("Aucun échec à reprendre");
       }
     }
-    // Retirer les quinze nouvelles émissions puis les rétablir sans perdre une
+    // Retirer les dix-sept nouvelles émissions puis les rétablir sans perdre une
     // seule livraison, même si des messages sont encore en attente.
     const migration = "20261221150606_socle_contrat_intervention";
     const connexion = await pool.connect();
@@ -159,6 +170,33 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
           expect(droits.rows).toEqual([{ acces: false }]);
         }
       };
+      const delais = "20261230002608_socle_echeances_candidatures";
+      const retirerDelais = readFileSync(`supabase/retours-arriere/${delais}.retour.sql`, "utf8");
+      await connexion.query(retirerDelais);
+      await connexion.query(retirerDelais);
+      expect((await connexion.query("select to_regclass('socle.projections_a_purger') cible")).rows).toEqual([{ cible:null }]);
+      const dossiers = "20261229191301_socle_projections_candidatures";
+      const retirerDossiers = readFileSync(`supabase/retours-arriere/${dossiers}.retour.sql`, "utf8");
+      await connexion.query(retirerDossiers);
+      await connexion.query(retirerDossiers);
+      await verifierDroits();
+      await retenter("fiche_location.actualisee");
+      await connexion.query("savepoint candidature");
+      await expect(retenter("candidature.actualisee")).rejects.toMatchObject({ code:"P0002" });
+      await connexion.query("rollback to candidature");
+      expect(await preuves()).toEqual(existant);
+      const acces = "20261229172050_socle_acces_visites";
+      const retirerAcces = readFileSync(`supabase/retours-arriere/${acces}.retour.sql`, "utf8");
+      await connexion.query(retirerAcces);
+      await connexion.query(retirerAcces);
+      const projection = "20261229152136_socle_projection_offres";
+      await connexion.query(readFileSync(`supabase/retours-arriere/${projection}.retour.sql`, "utf8"));
+      await verifierDroits();
+      for (const ligne of visites) await retenter(ligne.split("|")[0]);
+      await connexion.query("savepoint correction");
+      await expect(retenter("fiche_location.actualisee")).rejects.toMatchObject({ code: "P0002" });
+      await connexion.query("rollback to correction");
+      expect(await preuves()).toEqual(existant);
       const contratVisites = "20261225165655_socle_contrat_visites";
       const retourVisites = readFileSync(`supabase/retours-arriere/${contratVisites}.retour.sql`, "utf8");
       await connexion.query(retourVisites);
@@ -210,6 +248,19 @@ test.skipIf(!url)("contrat SQL, concurrence, isolation et reprise manuelle, reto
       const contratEtendu = readFileSync(`supabase/migrations/${contratVisites}.sql`, "utf8");
       await connexion.query(contratEtendu);
       await connexion.query(contratEtendu);
+      await verifierDroits();
+      const contratOffres = readFileSync(`supabase/migrations/${projection}.sql`, "utf8");
+      await connexion.query(contratOffres);
+      await connexion.query(contratOffres);
+      const ajoutAcces = readFileSync(`supabase/migrations/${acces}.sql`, "utf8");
+      await connexion.query(ajoutAcces);
+      await connexion.query(ajoutAcces);
+      const ajoutDossiers = readFileSync(`supabase/migrations/${dossiers}.sql`, "utf8");
+      await connexion.query(ajoutDossiers);
+      await connexion.query(ajoutDossiers);
+      const ajoutDelais = readFileSync(`supabase/migrations/${delais}.sql`, "utf8");
+      await connexion.query(ajoutDelais);
+      await connexion.query(ajoutDelais);
       await verifierDroits();
       for (const [type] of contrats) {
         const precedent = existant.find(ligne => ligne.type === type);
@@ -315,6 +366,12 @@ test.skipIf(!url)("exclusion SQL, ne pas interrompre la mission ou la facture", 
 test.skipIf(!url)("exclusion SQL, accord de mission simultané", () =>
   banc.avecBase(verifierCourseExclusion));
 
+test.skipIf(!url)("visites SQL, compte relié, déplacement atomique et reprise", () =>
+  banc.avecBase(verifierReportVisite));
+test.skipIf(!url)("visites SQL, accès révoqué et annulation avant la confirmation", () =>
+  banc.avecBase(verifierAvisVisite));
+test.skipIf(!url)("visites SQL, Q127, isolation et retour des droits à vide seulement", () =>
+  banc.avecBase(verifierAccesVisite));
 test.skipIf(!url)("visites SQL, deux candidats, une place, annulation et refus entre organisations", () =>
   banc.avecBase(verifierVisites));
 test.skipIf(!url)("visites SQL, une intervention, une autre offre ou une date passée ne réservent rien", () =>
@@ -341,3 +398,37 @@ test.skipIf(!url)("SCI SQL, loyer sans signature locale et lecture limitée au b
   banc.avecBase(verifierLectureSci));
 test.skipIf(!url)("SCI SQL, droits, retour, rattrapage et seconde application", () =>
   banc.avecBase(verifierSchemaSci));
+
+test.skipIf(!url)("offres SQL, vacance et bail, corrélation tardive et reprise", () =>
+  banc.avecBase(verifierCycleOffre));
+test.skipIf(!url)("offres SQL, révision, coût, médias et refus interorganisation", () =>
+  banc.avecBase(verifierFicheOffre));
+test.skipIf(!url)("offres SQL, absence de droits API, isolation du lot et retour protégé", () =>
+  banc.avecBase(verifierSchemaOffre));
+
+test.skipIf(!url)("candidatures SQL, visite effective, partage et retrait", () =>
+  banc.avecBase(verifierDossier));
+test.skipIf(!url)("candidatures SQL, révision en panne, ordre et reprise avec ticket", () =>
+  banc.avecBase(verifierRepriseDossier));
+test.skipIf(!url)("candidatures SQL, contrôle des droits et retour à vide", () =>
+  banc.avecBase(verifierSchemaCandidatures));
+test.skipIf(!url)("choix du bailleur, annulation sur panne et double clic", () =>
+  banc.avecBase(verifierChoix));
+test.skipIf(!url)("choix du bailleur, accès refusés et confirmation explicite", () =>
+  banc.avecBase(verifierRefusChoix));
+test.skipIf(!url)("choix du bailleur, dossier en attente de reprise", () =>
+  banc.avecBase(verifierChoixPerime));
+test.skipIf(!url)("choix du bailleur, correction ou fin de vacance en attente", () =>
+  banc.avecBase(verifierChoixOffre));
+test.skipIf(!url)("diffusion fictive, réponse perdue puis reprise sans doublon", () =>
+  banc.avecBase(verifierDiffusion));
+test.skipIf(!url)("diffusion fictive, choix, retraits et annulation de la visite future", () =>
+  banc.avecBase(verifierRetraitsEtVisites));
+test.skipIf(!url)("diffusion fictive, refus entre organisations et version dépassée", () =>
+  banc.avecBase(verifierRefusDiffusion));
+test.skipIf(!url)("échéance des candidatures, source, refus, correction et migration rejouée", () =>
+  banc.avecBase(verifierEcheance));
+test.skipIf(!url)("échéance des candidatures, accès coupé, panne et reprise concurrente", () =>
+  banc.avecBase(verifierEffacement));
+test.skipIf(!url)("échéance des candidatures, aucun retour des données après reprise de la livraison", () =>
+  banc.avecBase(verifierEchecLivraison));

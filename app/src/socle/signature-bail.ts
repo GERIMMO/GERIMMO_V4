@@ -6,6 +6,7 @@ import { mentionCautionConforme } from "@/lib/mention-caution";
 import { compteConnecte } from "./encaissements";
 import { dansTransaction } from "./transaction";
 import { traiterLivre } from "./livraison-livre";
+import { traiterOffres } from "./livraison-offres";
 import { finaliserBail, type Activation } from "./activation-bail";
 
 type Cible = { organisationId: string; bailId: string };
@@ -286,6 +287,9 @@ export async function repondreInvitation(
     }
     return { etat: etat.refuse ? "refuse" : etat.complet ? "complet" : "en_attente", reprise: !!i.preuve_id };
   });
-  if (resultat.etat === "actif") await traiterLivre(pool, cible.organisationId);
+  if (resultat.etat === "actif") {
+    await traiterLivre(pool, cible.organisationId);
+    await traiterOffres(pool, cible.organisationId);
+  }
   return resultat;
 }

@@ -7,8 +7,8 @@ Attendre **VALIDÉ** de Claude Code sur cette proposition avant le premier déve
 ## Logique locale
 
 - [x] 01 · selection (½ j) — C1. Rejouer une candidature et inverser l’ordre des faits. Vérifier l’unicité et le refus d’une association par lot seul.
-- [ ] 02 · visale (1 j) — C2. Tester 29, 30 et 31 ans, les deux côtés du plafond, les données manquantes et une règle périmée sur un barème fictif daté.
-- [ ] 03 · comparaison (½ j) — C3. Vérifier la prime brute, l’absence de valeur par défaut et les points à contrôler pour un étudiant et un salarié en CDD.
+- [x] 02 · visale (1 j) — C2. Tester 29, 30 et 31 ans, les deux côtés du plafond, les données manquantes et une règle périmée sur un barème fictif daté.
+- [x] 03 · comparaison (½ j) — C3. Vérifier la prime brute, l’absence de valeur par défaut et les points à contrôler pour un étudiant et un salarié en CDD.
 - [ ] 04 · preuves (1 j) — C4 et C6. Distinguer visa, contrat et acte. Tester dates, mentions attestées, rattachement, personne morale et exceptions étudiant ou apprenti.
 - [ ] 05 · cumul (½ j) — C5. Tester chaque paire interdite dans les deux sens, borne ouverte et périodes adjacentes.
 - [ ] 06 · solidarite (1 j) — C7 et C8. Rejouer les dates de 01, la résiliation, le terme plus court et la fin spéciale. Préserver les dettes antérieures.

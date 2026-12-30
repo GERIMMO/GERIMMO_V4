@@ -31,8 +31,10 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     await page.getByLabel(/Année de construction/).fill('1998');
     await page.getByLabel(/Parties communes/).fill('Hall TEST conservé');
     await page.getByLabel(/Accès internet, téléphone, TV/).fill('Fibre TEST conservée');
+    await expect(page.getByLabel('Code postal')).toHaveValue('75001');
     await page.getByRole('button', { name: 'Suivant', exact: true }).click();
     await page.getByLabel(/Surface.*m²/).fill('42.25'); await page.getByLabel('Nombre de pièces').fill('2');
+    await expect(page.getByLabel(/Surface.*m²/)).toHaveValue('42.25');
     await expect(page.getByRole('status').filter({hasText:'Brouillon conservé'})).toBeVisible();
     const contexte = page.context(); await page.close(); page = await contexte.newPage();
     await page.setViewportSize({width:largeur,height:1000});
@@ -47,6 +49,7 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     const codePostal = page.getByLabel('Code postal');
     await codePostal.fill('69003');
     await page.getByRole('button', { name: 'Suivant', exact: true }).click();
+    await expect(codePostal).toHaveValue('69003');
     await envoyer.click();
     await expect(codePostal).toBeVisible();
     await expect(codePostal).toHaveAttribute('aria-invalid', 'true');
@@ -58,6 +61,7 @@ for (const largeur of [390, 1440]) test(`creation bien : panne, reponse perdue e
     await page.screenshot({path:info.outputPath('code-postal-refuse.png'),fullPage:true});
     await codePostal.fill('75001');
     await page.getByRole('button', { name: 'Suivant', exact: true }).click();
+    await expect(codePostal).toHaveValue('75001');
     await expect(page.getByLabel(/Surface.*m²/)).toHaveValue('42.25');
     preuve.codePostalIncompatibleRefuse = true;
     // Défaut ciblé sur la seule demande de ce test, après l'insertion réelle.

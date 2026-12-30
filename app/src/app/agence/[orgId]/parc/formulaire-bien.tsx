@@ -348,6 +348,8 @@ export function FormulaireBien({
   const majLot = (i: number, champ: "nom" | "surface" | "pieces", valeur: string) =>
     setLots((l) => l.map((x, j) => (j === i ? { ...x, [champ]: valeur } : x)));
   const [lotUnique, setLotUnique] = useState<{nom?: string; surface: string; pieces: string}>(brouillonInitial?.lotUnique ?? {surface: "", pieces: ""});
+  const majLotUnique = (champ: "nom" | "surface" | "pieces", valeur: string) =>
+    setLotUnique(lot => ({ ...lot, [champ]: valeur }));
   const ajouterLot = () => { modifie.current = true; setLots((l) => [...l, { nom: "", surface: "", pieces: "" }]); if (guideActif) actualiserReperes(); };
 
   function effacerErreursLots() {
@@ -529,8 +531,8 @@ export function FormulaireBien({
             value={codePostal}
             aria-invalid={Boolean(erreurCodePostal)}
             aria-describedby={erreurCodePostal ? `${idCodePostal}-erreur` : undefined}
-            onChange={(e) => {
-              setCodePostal(e.target.value);
+            onInput={(e) => {
+              setCodePostal(e.currentTarget.value);
               setCommune("");
             }}
           />
@@ -772,7 +774,7 @@ export function FormulaireBien({
                 <Label htmlFor={`${idLot}-unique-nom`}>Nom du lot{guideActif && " *"}</Label>
                 <Input id={`${idLot}-unique-nom`} data-validation="nom_lot" maxLength={200} required={guideActif}
                   {...attributsErreur(`${idLot}-unique-nom`)}
-                  value={lotUnique.nom ?? ""} onChange={e => setLotUnique(lot => ({...lot, nom:e.target.value}))}
+                  value={lotUnique.nom ?? ""} onChange={e => majLotUnique("nom", e.currentTarget.value)}
                   placeholder="Appartement, studio, maison…" />
                 <ErreurChampBien champ={`${idLot}-unique-nom`} erreur={erreursSaisie[`${idLot}-unique-nom`]} />
                 <p className="text-xs text-muted-foreground">Le nom affiché dans votre parc. Vous pouvez l’adapter ici.</p>
@@ -789,7 +791,7 @@ export function FormulaireBien({
                   inputMode="decimal"
                   required
                   value={lotUnique.surface}
-                  onChange={e => setLotUnique(l => ({...l, surface:e.target.value}))}
+                  onChange={e => majLotUnique("surface", e.currentTarget.value)}
                   {...attributsErreur("lot-surface", `${idLot}-surface-aide`)}
                 />
                 <ErreurChampBien champ="lot-surface" erreur={erreursSaisie["lot-surface"]} />
@@ -797,7 +799,7 @@ export function FormulaireBien({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lot-pieces">Nombre de pièces *</Label>
-                <Input id="lot-pieces" name="pieces" type="number" min={1} required {...attributsErreur("lot-pieces")} value={lotUnique.pieces} onChange={e => setLotUnique(l => ({...l, pieces:e.target.value}))} />
+                <Input id="lot-pieces" name="pieces" type="number" min={1} required {...attributsErreur("lot-pieces")} value={lotUnique.pieces} onChange={e => majLotUnique("pieces", e.currentTarget.value)} />
                 <ErreurChampBien champ="lot-pieces" erreur={erreursSaisie["lot-pieces"]} />
               </div>
             </div>

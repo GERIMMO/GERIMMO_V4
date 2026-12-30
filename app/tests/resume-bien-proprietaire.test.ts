@@ -66,7 +66,6 @@ describe("l'impayé échu de chaque bien", () => {
 });
 
 describe("les écrans s'en servent", () => {
-  const vue = readFileSync("src/app/agence/[orgId]/parc/vue-parc-proprietaire.tsx", "utf8");
   const page = readFileSync("src/app/agence/[orgId]/parc/page.tsx", "utf8");
   const fiche = readFileSync("src/app/agence/[orgId]/parc/[bienId]/fiche-bien.tsx", "utf8");
 

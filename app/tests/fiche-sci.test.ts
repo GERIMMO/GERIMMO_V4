@@ -233,7 +233,8 @@ describe("fiche SCI — route PDF et écran", () => {
   it("l'écran reste ouvert à la SCI à l'IR et propose le formulaire des associés ; une SCI à l'IS reste bloquée", async () => {
     const page = async () => renderToStaticMarkup(await PageRecap({ params: Promise.resolve({ orgId: "org" }), searchParams: Promise.resolve({ annee: "2025", entite: SCI }) }));
     const html = await page();
-    expect(html).toContain("est une SCI à l’impôt sur le revenu");
+    expect(html).toContain("SCI Les Tilleuls relève de l’impôt sur le revenu.");
+    expect(html).toContain("La société dépose la déclaration n° 2072 et chaque associé déclare sa part.");
     const balise = html.match(/<form[^>]*fiche-sci[^>]*>/)?.[0] ?? "";
     expect(balise).toContain('action="/espace/org/comptabilite/fiscal/fiche-sci"');
     expect(balise).toContain('method="post"');

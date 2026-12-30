@@ -66,7 +66,7 @@ describe("le bloc « Votre colocation »", () => {
     expect(html).toContain("Locataire principal (référent)");
     expect(html).toContain("Inès Garcia");
     expect(html).toContain("Paul Moreau");
-    expect(html).toContain("le montant à régler est commun à la colocation");
+    expect(html).toContain("Le montant du loyer est commun à toute la colocation.");
     expect(html).toContain("Si votre bail contient une clause de solidarité, chacun de vous peut être appelé à régler la totalité.");
     // Sans part enregistrée, aucune part n'est inventée.
     expect(html).not.toContain("Part :");

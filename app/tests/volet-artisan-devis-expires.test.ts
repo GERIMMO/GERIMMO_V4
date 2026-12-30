@@ -161,12 +161,12 @@ describe("lot A de l’audit visuel (15/12/2026) : le devis unique ne parle pas 
     const html = rendreMode(true);
     expect(html).toContain("1 sollicité");
     expect(html).not.toContain("2 au plus en parallèle");
-    expect(html).toContain("Devis unique assumé");
+    expect(html).toContain("Un seul devis est demandé. Le propriétaire en sera informé.");
   });
 
   it("en mise en concurrence : le plafond reste dit", () => {
     const html = rendreMode(false);
     expect(html).toContain("1 sollicité · 2 au plus en parallèle");
-    expect(html).not.toContain("Devis unique assumé");
+    expect(html).not.toContain("Un seul devis est demandé");
   });
 });

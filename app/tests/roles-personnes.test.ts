@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { correspond, normaliser, rolesDePersonne, sansRoleEnCours } from "../src/lib/roles-personnes";
+import { correspond, correspondFichePersonne, normaliser, rolesDePersonne, sansRoleEnCours } from "../src/lib/roles-personnes";
 import { AnnuaireProprietaire } from "../src/app/agence/[orgId]/personnes/annuaire-proprietaire";
 
 const vide = new Set<string>();
@@ -85,6 +85,16 @@ describe("recherche", () => {
     expect(correspond("", "LEROY")).toBe(true);
     expect(correspond("   ", "LEROY")).toBe(true);
   });
+
+  it("trouve le téléphone et le bail en préparation sur une fiche qui a déjà un rôle en cours", () => {
+    const personne = {
+      nom: "Dupont", prenom: "Élise", email: null, telephone: "0601020304",
+      roles: [{ libelle: "Locataire" }], bailEnPreparation: true,
+    };
+    expect(correspondFichePersonne("elise 060102", personne, "Sans bail en cours")).toBe(true);
+    expect(correspondFichePersonne("bail en preparation", personne, "Sans bail en cours")).toBe(true);
+    expect(correspondFichePersonne("sans bail", personne, "Sans bail en cours")).toBe(false);
+  });
 });
 
 describe("filtres de la liste « Locataires & garants » (audit #264, FL-09)", () => {
@@ -108,11 +118,12 @@ describe("filtres de la liste « Locataires & garants » (audit #264, FL-09)", (
         fiche("Chloé", "Locataire · bail en préparation"),
         fiche("Paul", "Garant · bail en préparation"),
         fiche("Lucas"),
-        fiche("Claire", "Propriétaire", "Locataire · bail en préparation"),
+        { ...fiche("Claire", "Locataire"), bailEnPreparation: true },
+        fiche("Jean", "Propriétaire"),
       ],
     }));
     expect(compteurs(html)).toEqual({
-      "Toutes les fiches": 5, Locataires: 1, Garants: 0, Propriétaires: 1, "Sans bail en cours": 3,
+      "Toutes les fiches": 6, Locataires: 2, Garants: 0, Propriétaires: 1, "Baux en préparation": 3, "Sans bail en cours": 3,
     });
   });
 });

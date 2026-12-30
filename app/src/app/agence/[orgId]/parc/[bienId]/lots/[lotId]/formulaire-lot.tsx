@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
 import { modifierLot, type EtatParc } from "@/app/actions/parc";
@@ -8,11 +8,57 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label } from "@/components/pastille-bail";
 
+const INSTALLATIONS = {
+  chauffage: [
+    ["Individuel", ["Électricité", "Gaz", "Pompe à chaleur", "Bois ou granulés", "Fioul", "Autre énergie"]],
+    ["Collectif", ["Gaz", "Réseau de chaleur", "Pompe à chaleur", "Électricité", "Bois ou granulés", "Fioul", "Autre énergie"]],
+  ],
+  eau_chaude: [
+    ["Individuelle", ["Ballon électrique", "Chauffe-eau thermodynamique", "Gaz", "Solaire", "Autre énergie"]],
+    ["Collective", ["Gaz", "Réseau de chaleur", "Électricité", "Pompe à chaleur", "Solaire", "Autre énergie"]],
+  ],
+} as const;
+
+function ChoixInstallation({ champ, titre, valeur, erreur }: {
+  champ: keyof typeof INSTALLATIONS;
+  titre: string;
+  valeur?: string | null;
+  erreur?: string;
+}) {
+  const id = useId();
+  const choix = INSTALLATIONS[champ].map(([mode, energies]) => [mode, energies.map(energie => `${mode} : ${energie}`)] as const);
+  const historique = valeur && valeur !== "Sans installation" && !choix.some(([, options]) => options.includes(valeur));
+  return (
+    <>
+      <Label htmlFor={id} champ={`lot.${champ}`} renseigne={Boolean(valeur?.trim())}>{titre} *</Label>
+      <select
+        id={id}
+        name={champ}
+        required
+        defaultValue={valeur ?? ""}
+        aria-invalid={erreur ? true : undefined}
+        aria-describedby={erreur ? `${id}-erreur` : undefined}
+        className="min-h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+      >
+        <option value="">Choisir</option>
+        {historique && <option value={valeur}>Valeur enregistrée : {valeur}</option>}
+        {choix.map(([mode, options]) => (
+          <optgroup label={mode} key={mode}>
+            {options.map(option => <option key={option} value={option}>{option}</option>)}
+          </optgroup>
+        ))}
+        <option value="Sans installation">Sans installation</option>
+      </select>
+      <ErreurRequise id={id} message={erreur} />
+    </>
+  );
+}
+
 const MESSAGES_REQUIS: Record<string, string | undefined> = {
   nom: "Le nom du lot est obligatoire.",
   pieces: "Le nombre de pièces est obligatoire.",
-  chauffage: "Indiquez le chauffage ou saisissez « Néant ».",
-  eau_chaude: "Indiquez l’eau chaude ou saisissez « Néant ».",
+  chauffage: "Choisissez le chauffage ou sélectionnez « Sans installation ».",
+  eau_chaude: "Choisissez l’eau chaude ou sélectionnez « Sans installation ».",
   locaux_privatifs: "Indiquez les locaux privatifs ou saisissez « Néant ».",
   description: "Indiquez les autres parties du logement ou saisissez « Néant ».",
 };
@@ -74,8 +120,8 @@ export function FormulaireLot({
 
   function soumettre(event: FormEvent<HTMLFormElement>) {
     const erreurs: Record<string, string> = {};
-    let premier: HTMLInputElement | HTMLTextAreaElement | undefined;
-    for (const controle of event.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[required], textarea[required]")) {
+    let premier: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | undefined;
+    for (const controle of event.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input[required], textarea[required], select[required]")) {
       const { name, validity } = controle;
       const message = MESSAGES_REQUIS[name];
       if (!message || controle.disabled || masquer(name)) continue;
@@ -97,7 +143,7 @@ export function FormulaireLot({
   }
 
   function effacerErreur(event: FormEvent<HTMLFormElement>) {
-    const nom = (event.target as HTMLInputElement | HTMLTextAreaElement).name;
+    const nom = (event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).name;
     if (erreursRequises[nom]) setErreursRequises(courantes => ({ ...courantes, [nom]: undefined }));
   }
 
@@ -195,30 +241,10 @@ export function FormulaireLot({
         {/* Régimes de chauffage/eau chaude et accessoires : repris tels quels
             dans la désignation du bail (art. 3 loi 89-462) */}
         <div hidden={masquer("chauffage")} className="space-y-2">
-          <Label htmlFor="lot-chauffage" champ="lot.chauffage" renseigne={String(etat.valeurs?.chauffage ?? lot.chauffage ?? "").trim() !== ""}>Chauffage *</Label>
-          <Input
-            id="lot-chauffage"
-            name="chauffage"
-            maxLength={200}
-            required
-            defaultValue={etat.valeurs?.chauffage ?? lot.chauffage ?? ""}
-            placeholder="Individuel — électricité"
-            {...attributsErreur("chauffage", "lot-chauffage")}
-          />
-          <ErreurRequise id="lot-chauffage" message={erreurRequise("chauffage")} />
+          <ChoixInstallation champ="chauffage" titre="Chauffage" valeur={etat.valeurs?.chauffage ?? lot.chauffage} erreur={erreurRequise("chauffage")} />
         </div>
         <div hidden={masquer("eau_chaude")} className="space-y-2">
-          <Label htmlFor="lot-eau-chaude" champ="lot.eau_chaude" renseigne={String(etat.valeurs?.eau_chaude ?? lot.eau_chaude ?? "").trim() !== ""}>Eau chaude *</Label>
-          <Input
-            id="lot-eau-chaude"
-            name="eau_chaude"
-            maxLength={200}
-            required
-            defaultValue={etat.valeurs?.eau_chaude ?? lot.eau_chaude ?? ""}
-            placeholder="Individuelle — ballon électrique"
-            {...attributsErreur("eau_chaude", "lot-eau-chaude")}
-          />
-          <ErreurRequise id="lot-eau-chaude" message={erreurRequise("eau_chaude")} />
+          <ChoixInstallation champ="eau_chaude" titre="Eau chaude" valeur={etat.valeurs?.eau_chaude ?? lot.eau_chaude} erreur={erreurRequise("eau_chaude")} />
         </div>
         <div hidden={masquer("locaux_privatifs")} className="space-y-2 sm:col-span-2">
           <Label htmlFor="lot-locaux-privatifs" champ="lot.locaux_privatifs" renseigne={String(etat.valeurs?.locaux_privatifs ?? lot.locaux_privatifs ?? "").trim() !== ""}>Locaux privatifs *</Label>

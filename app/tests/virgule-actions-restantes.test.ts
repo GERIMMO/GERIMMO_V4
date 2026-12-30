@@ -27,7 +27,7 @@ const banc = vi.hoisted(() => {
   function requete(table: string) {
     let ecriture = false;
     const q: Record<string, unknown> = {};
-    for (const methode of ["select", "eq", "is", "in", "order", "limit", "ilike", "neq", "gte", "lt"]) q[methode] = () => q;
+    for (const methode of ["select", "eq", "is", "in", "order", "limit", "ilike", "neq", "gte", "lt", "contains"]) q[methode] = () => q;
     const ecrire = (op: Ecriture["op"]) => (valeur: Ecriture["valeur"]) => {
       ecriture = true;
       etat.ecritures.push({ table, op, valeur });

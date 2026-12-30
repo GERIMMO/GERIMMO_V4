@@ -28,6 +28,8 @@ import { erreurEcheanceDpe } from "@/lib/documents-bail";
 import { QUALITES_BAILLEUR, estBailleurSociete, estQualiteBailleur, lireSirenSociete, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
 import { estCleSirenValide, MESSAGE_CLE_SIREN_INVALIDE } from "@/lib/identifiants-entreprise";
 import { lireIdentifiantFiscalLogement } from "@/lib/identifiant-fiscal-logement";
+import { deduireZoneTendueBien } from "@/lib/zone-tendue-commune";
+import { nomCommuneNormalise } from "@/lib/reseau";
 
 export type EtatParc = {
   erreur?: string;
@@ -48,15 +50,6 @@ export type EtatParc = {
   pieceExistante?: { id: string; titre: string | null; type?: string };
 };
 
-// Zone tendue saisie : « oui », « non » ou non vérifiée (NULL). Un ancien
-// formulaire à case à cocher envoie « on » (audit gestion du 29/09).
-function zoneTendueSaisie(formData: FormData): boolean | null {
-  const v = String(formData.get("zone_tendue") ?? "");
-  if (v === "oui" || v === "on") return true;
-  if (v === "non") return false;
-  return null;
-}
-
 // Code INSEE choisi dans le formulaire du bien, ou rien.
 function communeSaisie(formData: FormData): string | null {
   const v = String(formData.get("commune_insee") ?? "").trim();
@@ -71,7 +64,7 @@ async function lireRepriseCreationBien(
   orgId: string,
   compte: string,
   creation: string,
-  saisie: unknown,
+  saisie: Record<string, unknown>,
 ): Promise<ResultatCreationBien | null> {
   const { data: bien, error } = await supabase.from("biens")
     .select("id, creation_requete").eq("organization_id", orgId).eq("created_by", compte)
@@ -82,10 +75,13 @@ async function lireRepriseCreationBien(
   const { data: lots, error: erreurLots } = await supabase.from("lots").select("id")
     .eq("organization_id", orgId).eq("bien_id", bien.id).neq("etat", "archive").limit(2);
   if (erreurLots) throw erreurLots;
+  // Le zonage enregistré est issu du référentiel, pas de la saisie du gérant.
+  const saisieEnregistree = { ...bien.creation_requete };
+  delete saisieEnregistree.zone_tendue;
   return {
     bien_id: bien.id,
     lot_unique_id: lots?.length === 1 ? lots[0].id : null,
-    saisie_differente: !isDeepStrictEqual(bien.creation_requete, saisie),
+    saisie_differente: !isDeepStrictEqual(saisieEnregistree, saisie),
   };
 }
 
@@ -166,10 +162,11 @@ export async function creerBien(
     return { erreur: "La référence de cette demande manque. Rechargez le formulaire avant de créer le bien.", valeurs };
   }
   valeurs.creation_id = creation;
+  const commune = communeSaisie(formData);
   const saisie = {
     nom, type, ...adresse, address_line2: adresse2 || null, annee_construction: Number(annee),
-    copropriete: formData.get("copropriete") === "on", zone_tendue: zoneTendueSaisie(formData),
-    parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: communeSaisie(formData),
+    copropriete: formData.get("copropriete") === "on",
+    parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: commune,
     lots: lotsAValider.map((l, i) => ({ nom: l.nom?.trim() || null, surface_m2: surfaces[i], pieces: Number(l.pieces) })),
   };
   let resultat: ResultatCreationBien;
@@ -181,9 +178,10 @@ export async function creerBien(
       const refusAdresse = await verifierAdresseBien(adresse);
       if (refusAdresse) return { ...refusAdresse, valeurs };
 
+      const zoneTendue = await deduireZoneTendueBien(supabase, codePostal, ville, commune);
       const { data, error } = await supabase.rpc("creer_bien_verifie", {
         p_distinct_de: formData.get("distinct_de") || null,
-        p_org: orgId, p_creation: creation, p_saisie: saisie,
+        p_org: orgId, p_creation: creation, p_saisie: { ...saisie, zone_tendue: zoneTendue },
       });
       if (!error && data?.doublon_id) {
         return { erreur: "Un bien de même nom existe déjà à cette adresse dans votre espace.", valeurs,
@@ -238,7 +236,7 @@ export async function modifierBien(
   if (refusBien) return { erreur: refusBien, valeurs };
 
   const { data: actuel, error: erreurLecture } = await supabase.from("biens")
-    .select("address_line1, postal_code, city, updated_at").eq("id", bienId).eq("organization_id", orgId).maybeSingle();
+    .select("address_line1, postal_code, city, zone_tendue, updated_at").eq("id", bienId).eq("organization_id", orgId).maybeSingle();
   if (erreurLecture) return { erreur: "L’adresse enregistrée n’a pas pu être lue. Réessayez.", valeurs };
   if (!actuel) return { erreur: "Ce bien n’a pas pu être modifié : il est introuvable dans cet espace. Rechargez la page.", valeurs };
 
@@ -248,6 +246,10 @@ export async function modifierBien(
     const refusAdresse = erreurSaisieAdresseBien(adresse) ?? await verifierAdresseBien(adresse);
     if (refusAdresse) return { ...refusAdresse, valeurs };
   }
+  const commune = communeSaisie(formData);
+  const zonage = await deduireZoneTendueBien(supabase, codePostal, ville, commune);
+  const memeCommune = actuel.postal_code.trim() === codePostal && nomCommuneNormalise(actuel.city) === nomCommuneNormalise(ville);
+  const zoneTendue = zonage ?? (memeCommune ? actuel.zone_tendue : null);
 
   // L'adresse est verrouillée en base si un lot est loué (trigger RM-0.5.1)
   const { data: modifies, error } = await supabase
@@ -258,10 +260,10 @@ export async function modifierBien(
       address_line2: String(formData.get("address_line2") ?? "").trim() || null,
       annee_construction: Number(annee),
       copropriete: formData.get("copropriete") === "on",
-      zone_tendue: zoneTendueSaisie(formData),
+      zone_tendue: zoneTendue,
       // Commune du réseau : posée si choisie ; sinon la base garde celle déjà
       // confirmée tant qu'elle reste cohérente avec l'adresse (audit 29/09).
-      ...(communeSaisie(formData) ? { commune_insee: communeSaisie(formData) } : {}),
+      ...(commune ? { commune_insee: commune } : {}),
       // Désignation du bail (art. 3 loi 89-462) — saisis en édition seulement
       parties_communes: String(formData.get("parties_communes") ?? "").trim() || null,
       acces_tic: String(formData.get("acces_tic") ?? "").trim() || null,

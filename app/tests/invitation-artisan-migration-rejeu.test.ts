@@ -304,6 +304,7 @@ describe.skipIf(!DB_URL)("métiers et zone sans propriétaire direct — rejeu d
  */
 const MIGRATION_COLONNES = readFileSync("supabase/migrations/20261014842000_artisans_colonnes_internes.sql", "utf8");
 const RETOUR_COLONNES = readFileSync("supabase/retours-arriere/20261014842000_artisans_colonnes_internes.retour.sql", "utf8");
+const RETOUR_PREUVE_SIRET = readFileSync("supabase/retours-arriere/20261229090437_socle_controle_siret_justificatifs.retour.sql", "utf8");
 const FONCTIONS_COLONNES = ["public.decisions_artisans_supervision(integer,integer)", "public.decisions_artisan_supervision(uuid)"];
 
 describe.skipIf(!DB_URL)("colonnes internes de la fiche artisan — rejeu de 20261014842000 et retour arrière", () => {
@@ -331,6 +332,8 @@ describe.skipIf(!DB_URL)("colonnes internes de la fiche artisan — rejeu de 202
     db = new Client({ connectionString: DB_URL });
     await db.connect();
     await db.query("begin");
+    // Le REVOKE de 20261014842000 retire aussi les droits par colonne. Revenir avant l'ajout du droit sur le constat SIRET.
+    await db.query(RETOUR_PREUVE_SIRET);
   });
   afterAll(async () => {
     await db?.query("rollback");

@@ -91,13 +91,16 @@ export async function preparerFichierGed(
 
   // Empreinte anti-doublon : le même contenu ne se dépose pas deux fois
   const empreinte = createHash("sha256").update(octets).digest("hex");
-  const { data: doublon } = await supabase
+  const { data: doublon, error: erreurVerification } = await supabase
     .from("documents")
     .select("id, titre, type")
     .eq("organization_id", orgId)
     .eq("empreinte", empreinte)
     .is("purged_at", null)
     .maybeSingle();
+  if (erreurVerification) {
+    return { erreur: "La vérification des doublons est indisponible. Réessayez le dépôt dans un instant." };
+  }
   if (doublon) {
     if (reutiliserReglement && doublon.type === "reglement_copropriete") {
       return { documentExistantId: doublon.id, avertissement: "Le règlement déjà enregistré a été réutilisé, sans copie supplémentaire." };

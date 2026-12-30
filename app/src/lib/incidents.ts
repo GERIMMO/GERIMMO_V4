@@ -294,6 +294,7 @@ export type CategorieIncident = {
   slug: string;
   libelle: string;
   court: string;
+  metierSuggere?: string;
   repere: { charge: "locataire" | "proprietaire"; fondement: string } | null;
 };
 
@@ -302,48 +303,56 @@ export const CATEGORIES_INCIDENT: CategorieIncident[] = [
     slug: "plomberie_joint",
     libelle: "Plomberie — joint, siphon, robinetterie",
     court: "Fuite / robinetterie",
+    metierSuggere: "plomberie",
     repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "plomberie_canalisation",
     libelle: "Plomberie — canalisation encastrée, colonne",
     court: "Canalisation / colonne",
+    metierSuggere: "plomberie",
     repere: { charge: "proprietaire", fondement: "Gros entretien · Hors décret 87-712" },
   },
   {
     slug: "chauffage_entretien",
     libelle: "Chauffage — entretien annuel de la chaudière",
     court: "Entretien chaudière",
+    metierSuggere: "chauffage",
     repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "chauffage_remplacement",
     libelle: "Chauffage — remplacement de l'appareil",
     court: "Remplacement chauffage",
+    metierSuggere: "chauffage",
     repere: { charge: "proprietaire", fondement: "Vétusté · Charge du bailleur" },
   },
   {
     slug: "chauffage_panne",
     libelle: "Chauffage — radiateur ou eau chaude en panne",
     court: "Panne de chauffage",
+    metierSuggere: "chauffage",
     repere: null,
   },
   {
     slug: "electricite_courant",
     libelle: "Électricité — interrupteur, prise, ampoule",
     court: "Prise / interrupteur",
+    metierSuggere: "electricite",
     repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "electricite_tableau",
     libelle: "Électricité — mise aux normes du tableau",
     court: "Tableau électrique",
+    metierSuggere: "electricite",
     repere: { charge: "proprietaire", fondement: "Décence du logement" },
   },
   {
     slug: "menuiserie_vitre",
     libelle: "Menuiserie — vitre brisée",
     court: "Vitre brisée",
+    metierSuggere: "menuiserie",
     repere: { charge: "locataire", fondement: "Décret 87-712, sauf cause extérieure" },
   },
   {
@@ -356,18 +365,21 @@ export const CATEGORIES_INCIDENT: CategorieIncident[] = [
     slug: "serrurerie_cle",
     libelle: "Serrurerie — clé perdue, cylindre",
     court: "Clé / cylindre",
+    metierSuggere: "serrurerie",
     repere: { charge: "locataire", fondement: "Décret 87-712 · Réparations locatives" },
   },
   {
     slug: "serrurerie_porte",
     libelle: "Serrurerie — serrure de porte palière grippée",
     court: "Serrure grippée",
+    metierSuggere: "serrurerie",
     repere: null,
   },
   {
     slug: "nuisibles",
     libelle: "Nuisibles — punaises, cafards, rongeurs",
     court: "Nuisibles",
+    metierSuggere: "nuisibles",
     repere: { charge: "proprietaire", fondement: "Décence à la remise des clés" },
   },
   {

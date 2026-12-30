@@ -51,14 +51,7 @@ export async function actualiserMarchePublic(entree: Marche, maintenant = new Da
   const datesTension = Object.values(marche.departements).map(m => m.observations?.communes_zone_tendue?.recupere_le).filter((v): v is string => Boolean(v));
   if (datesTension.length < 101 || datesTension.some(ancien)) {
     try {
-      const meta = await lireJson<{ organization?: { id?: string }; resources?: { format?: string; url?: string; last_modified?: string }[] }>('https://www.data.gouv.fr/api/1/datasets/liste-des-communes-selon-le-zonage-tlv-1/');
-      if (meta.organization?.id !== '534fff8da3a7292c64a77eee') throw new Error('Producteur officiel non reconnu');
-      const ressource = meta.resources?.find(r => r.format === 'csv');
-      const url = new URL(ressource?.url ?? '');
-      if (url.protocol !== 'https:' || url.hostname !== 'static.data.gouv.fr') throw new Error('Source de zonage non reconnue');
-      const r = await fetch(url.href, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
-      if (!r.ok) throw new Error('Zonage indisponible');
-      const chiffres = lireZonesTenduesCsv(await r.text());
+      const chiffres = lireZonesTenduesCsv(await chargerCsvZonage());
       if (chiffres.size !== 101) throw new Error('Couverture du zonage incomplète');
       for (const [code,v] of chiffres) {
         const m = marche.departements[code]; if (!m) continue;
@@ -84,7 +77,21 @@ export async function actualiserMarchePublic(entree: Marche, maintenant = new Da
 
 export const SOURCE_ZONAGE = 'https://www.data.gouv.fr/datasets/liste-des-communes-selon-le-zonage-tlv-1';
 export const DEFINITION_ZONAGE = 'Nombre de communes classées tendues ou touristiques et tendues dans le fichier du ministère relatif au décret du 22 décembre 2025. Indicateur de marché, sans décision fiscale ou locative automatique.';
-export function lireZonesTenduesCsv(texte: string): Map<string, number> {
+
+export async function chargerCsvZonage(init: RequestInit = { cache: 'no-store' }): Promise<string> {
+  const options = { ...init, signal: AbortSignal.timeout(4000) };
+  const resultat = await fetch('https://www.data.gouv.fr/api/1/datasets/liste-des-communes-selon-le-zonage-tlv-1/', options);
+  if (!resultat.ok) throw new Error('Référentiel de zonage indisponible');
+  const meta = await resultat.json() as { organization?: { id?: string }; resources?: { format?: string; url?: string }[] };
+  if (meta.organization?.id !== '534fff8da3a7292c64a77eee') throw new Error('Producteur officiel non reconnu');
+  const url = new URL(meta.resources?.find(r => r.format === 'csv')?.url ?? '');
+  if (url.protocol !== 'https:' || url.hostname !== 'static.data.gouv.fr') throw new Error('Source de zonage non reconnue');
+  const reponse = await fetch(url.href, { ...options, signal: AbortSignal.timeout(4000) });
+  if (!reponse.ok) throw new Error('Zonage indisponible');
+  return reponse.text();
+}
+
+export function lireZonageCommunesCsv(texte: string): Map<string, { departement: string; zone: string }> {
   const lignes: string[][] = []; let ligne: string[] = []; let champ = ''; let cite = false;
   texte = texte.replace(/^\uFEFF/, '');
   for (let i = 0; i < texte.length; i++) {
@@ -98,12 +105,20 @@ export function lireZonesTenduesCsv(texte: string): Map<string, number> {
   if (champ || ligne.length) { ligne.push(champ.replace(/\r$/, '')); lignes.push(ligne); }
   const entete = lignes.shift() ?? []; const dep = entete.indexOf('DEP'); const commune = entete.indexOf('CODGEO25'); const zone = entete.indexOf('Zonage TLV post décret 22/12/2025');
   if ([dep, commune, zone].some(i => i < 0)) throw new Error('Structure officielle du zonage modifiée');
-  const resultat = new Map<string, number>(); const communes = new Set<string>();
+  const resultat = new Map<string, { departement: string; zone: string }>();
   for (const l of lignes) {
     const d = l[dep]; const code = l[commune]; const z = l[zone];
-    if (!/^(\d{2,3}|2[AB])$/.test(d) || !/^(\d{5}|2[AB]\d{3})$/.test(code) || communes.has(code) || !['1. Zone tendue','2. Zone touristique et tendue','3. Non tendue'].includes(z)) throw new Error('Ligne de zonage invalide ou en double');
-    communes.add(code); resultat.set(d, (resultat.get(d) ?? 0) + (z.startsWith('3.') ? 0 : 1));
+    if (!/^(\d{2,3}|2[AB])$/.test(d) || !/^(\d{5}|2[AB]\d{3})$/.test(code) || resultat.has(code) || !['1. Zone tendue','2. Zone touristique et tendue','3. Non tendue'].includes(z)) throw new Error('Ligne de zonage invalide ou en double');
+    resultat.set(code, { departement: d, zone: z });
   }
   if (!resultat.size) throw new Error('Zonage vide');
   return resultat;
+}
+
+export function lireZonesTenduesCsv(texte: string): Map<string, number> {
+  const compteur = new Map<string, number>();
+  for (const { departement, zone } of lireZonageCommunesCsv(texte).values()) {
+    compteur.set(departement, (compteur.get(departement) ?? 0) + (zone.startsWith('3.') ? 0 : 1));
+  }
+  return compteur;
 }

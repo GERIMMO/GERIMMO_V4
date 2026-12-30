@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { sansJargon } from "@/lib/erreurs";
 import { envoyerMotifsDecisionArtisan, phraseEnvoiMotifs } from "@/lib/decision-artisan-email";
 import { MARQUE } from "@/lib/marque";
+import { verifierSiretDansLeRegistre } from "@/domaines/08-artisans/registre-siret";
+import { clientDeService } from "@/lib/supabase/service";
 
 export type EtatDecisionArtisan = { erreur?: string; succes?: string };
 
@@ -18,14 +20,15 @@ export async function traiterInscriptionArtisan(
   if (erreurAcces || autorise !== true) return { erreur: `Accès réservé à la supervision ${MARQUE.nom}.` };
 
   const operation = String(formData.get("operation") ?? "");
-  if (!["verifier_siret", "validation", "refus", "remise_en_attente", "suspension"].includes(operation)) {
+  if (!["verifier_siret", "reexaminer_siret", "validation", "refus", "remise_en_attente", "suspension"].includes(operation)) {
     return { erreur: "Choisissez une décision proposée sur cet écran." };
   }
   const { data: artisan, error: erreurArtisan } = await supabase.from("artisans")
-    .select("id, statut_plateforme, siret_etat").eq("id", artisanId).maybeSingle();
+    .select("id, statut_plateforme, siret, siret_etat, siret_registre_verifie_le").eq("id", artisanId).maybeSingle();
   if (erreurArtisan) return { erreur: "Impossible de relire cette inscription. Réessayez." };
   if (!artisan) return { erreur: "Inscription introuvable." };
-  const attendu = operation === "remise_en_attente" ? "refuse" : operation === "suspension" ? "valide" : "en_attente";
+  const attendu = operation === "remise_en_attente" ? "refuse"
+    : operation === "suspension" || operation === "reexaminer_siret" ? "valide" : "en_attente";
   if (artisan.statut_plateforme !== attendu) return { erreur: "Cette inscription a déjà changé d’état. Rechargez la page." };
 
   const motif = String(formData.get("motif") ?? "").trim();
@@ -37,8 +40,30 @@ export async function traiterInscriptionArtisan(
   if (operation === "verifier_siret" && formData.get("verification_effectuee") !== "oui") {
     return { erreur: "Confirmez avoir vérifié le SIRET avant d’enregistrer ce constat." };
   }
+  if (operation === "verifier_siret" || operation === "reexaminer_siret") {
+    const registre = await verifierSiretDansLeRegistre(artisan.siret);
+    if (registre !== "actif") return { erreur: {
+      cle_invalide: "La clé de contrôle de ce SIRET est incorrecte.",
+      ferme: "L’Annuaire des Entreprises indique que cet établissement est fermé.",
+      introuvable: "Ce SIRET exact n’a pas été retrouvé dans l’Annuaire des Entreprises.",
+      indisponible: "L’Annuaire des Entreprises n’a pas confirmé le SIRET. Réessayez plus tard.",
+    }[registre] };
+    if (operation === "reexaminer_siret") {
+      return { succes: "SIRET confirmé dans l’Annuaire des Entreprises." };
+    }
+    // L’action a contrôlé la supervision avec sa session. Seule cette RPC
+    // réservée au serveur consigne la réponse officielle pour la fiche relue.
+    const service = clientDeService();
+    if (!service) return { erreur: "Impossible de conserver le contrôle du SIRET pour le moment." };
+    const { error } = await service.rpc("consigner_siret_registre_artisan", {
+      p_artisan: artisanId, p_siret: artisan.siret, p_statut: attendu,
+    });
+    if (error) return { erreur: "Impossible de conserver le contrôle du SIRET. Rechargez la fiche." };
+  }
   if (operation === "validation") {
-    if (artisan.siret_etat !== "verifie") return { erreur: "Vérifiez d’abord le SIRET." };
+    if (artisan.siret_etat !== "verifie" || !artisan.siret_registre_verifie_le) {
+      return { erreur: "Vérifiez d’abord le SIRET dans l’Annuaire des Entreprises." };
+    }
     if (formData.get("pieces_relues") !== "oui") return { erreur: "Confirmez avoir relu les justificatifs avant de valider l’inscription." };
   }
   // La lecture ci-dessus sert au retour immédiat. La RPC recontrôle l’état

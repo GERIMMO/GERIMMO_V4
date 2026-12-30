@@ -114,9 +114,9 @@ export function navigationEspace({
     const lots: EntreeNav = { href: `${base}/parc`, libelle: "Biens et locations", icone: "cle", court: "Biens", alias: sousLeParc };
     // « Rénovation et aides » s'ouvre depuis Finances (page réservée au propriétaire direct) : elle allume Finances.
     const finances: EntreeNav = { ...loyers, libelle: "Finances", court: "Finances", alias: [`${base}/comptabilite`, `${base}/renovation`] };
-    // Ses alertes (« Voir toutes les demandes ») et ses statistiques s'ouvrent depuis le tableau de bord, ses règles
-    // depuis l'aide : sans entrée à leur nom dans son menu, elles allument celle d'où l'on vient (audit visuel du 15/12).
-    const accueilProprietaire: EntreeNav = { ...tableauDeBord, alias: [...(tableauDeBord.alias ?? []), `${base}/alertes`, `${base}/statistiques`] };
+    // Les statistiques s’ouvrent depuis le tableau de bord et allument son entrée.
+    const accueilProprietaire: EntreeNav = { ...tableauDeBord, alias: [...(tableauDeBord.alias ?? []), `${base}/statistiques`] };
+    const aFaire: EntreeNav = { href: alertes.href, libelle: "À faire", icone: alertes.icone };
     return {
       separateurEnTete: true,
       // Tour du 24/09 : le livre (l'écran d'argent du bailleur, vers lequel
@@ -124,6 +124,7 @@ export function navigationEspace({
       // Paramètres, déjà atteignable par le menu du compte, y entre.
       principales: [
         accueilProprietaire,
+        aFaire,
         lots,
         { href: `${base}/personnes`, libelle: "Personnes", icone: "gens", court: "Personnes" },
         finances,

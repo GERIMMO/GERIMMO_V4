@@ -9,7 +9,7 @@ import styles from "./carte-taches-proprietaire.module.css";
 
 const icones = { incident: Wrench, document: FileText, location: KeyRound, demande: ClipboardList };
 
-export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, compteur = true }: {
+export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, compteur = true, regrouperReleves = false }: {
   taches: TacheAccueil[]; base: string; indisponible: boolean; prioritesPresentes: boolean; chambresSansBail?: number;
   titre?: string; introduction?: ReactNode; limite?: number;
   /** Le chiffre de « À faire » (P-20, audit du 05/12) : le même nombre sur l'accueil et sur cette page. */
@@ -18,9 +18,10 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   lienToutes?: boolean;
   /** Sur « À faire », l'en-tête de la page dit déjà le chiffre (audit visuel du 15/12) : la carte ne le répète pas. */
   compteur?: boolean;
+  regrouperReleves?: boolean;
 }) {
   // Grand parc : une ligne par obligation, dépliable sur ses lots ; le compteur reste le nombre de tâches.
-  const entrees = regrouperTachesAccueil(taches);
+  const entrees = regrouperTachesAccueil(taches, regrouperReleves);
   // PRO-03 (audit des écrans du 05/12) : « Échéance : 26/10/2026 » en rouge ne disait le retard qu'à la couleur. La
   // tâche dit maintenant « En retard de 40 jours » ou « À faire avant le 31/12/2026 », comme la page « À faire » (P-30).
   const reference = dateDeReference(aujourdhuiParis());

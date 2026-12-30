@@ -189,7 +189,14 @@ describe.skipIf(!url)('les huit retours du lot « supervision et signatures » :
     for (const f of RETOURS_1910) await db.query(retour1910(f));
   };
 
-  beforeAll(async () => { db = new Client({ connectionString: url }); await db.connect(); await db.query('begin'); });
+  beforeAll(async () => {
+    db = new Client({ connectionString: url });
+    await db.connect();
+    await db.query('begin');
+    // Le retour de B5 attend la transaction complète sous sa signature publique d'origine.
+    await db.query(sql('20261229091955_accord_devis_prestataire_indisponible', true));
+    await db.query(sql('20261229090447_accord_devis_signature_fermee', true));
+  });
   afterAll(async () => { await db?.query('rollback'); await db?.end(); });
   beforeEach(async () => {
     await db.query('savepoint cas');

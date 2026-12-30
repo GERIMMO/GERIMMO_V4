@@ -25,6 +25,7 @@ import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire"
 import { autresTachesProprietaire, compterTachesProprietaire, detaillerCompteTaches, lireSourcesTachesProprietaire } from "@/lib/compte-taches-proprietaire";
 import styles from "./alertes-proprietaire.module.css";
 import { MARQUE } from "@/lib/marque";
+import { chargerCiblesRappels, lierRattachementRappel, valeurRattachement } from "@/lib/rattachements-rappels";
 
 export async function generateMetadata({ params }: PageProps<"/agence/[orgId]/alertes">) {
   const { orgId } = await params;
@@ -82,6 +83,7 @@ export default async function PageAlertes(
     // P-20 (audit des écrans du 05/12) : ce que l'accueil du propriétaire compte en plus (location à préparer,
     // diagnostics, consommations, coordonnées), lu avec les mêmes fonctions que l'accueil.
     sourcesAutres,
+    ciblesRappel,
   ] = await Promise.all([
       supabase
         .from("alerts")
@@ -105,6 +107,7 @@ export default async function PageAlertes(
         : chargerActionsDuJour(supabase, orgId, { userId: user.id, portefeuille, racine: racineEspace(estProprietaire) })
           .then(lecture => ({ ...lecture, verifications: null, lectureLoyers: null })),
       avecAutresTaches ? lireSourcesTachesProprietaire(supabase, orgId, base, aujourdhuiParis()) : null,
+      role === "proprietaire_direct" && !traverseeLectureSeule ? chargerCiblesRappels(supabase, orgId, base) : undefined,
     ]);
   const membres = (donneesMembres ?? []) as {
     account_id: string;
@@ -116,10 +119,14 @@ export default async function PageAlertes(
   // du bail) ne s'affiche pas deux fois : le rang « Sur un bail » fait foi,
   // comme sur l'accueil — sinon la page montrait un rang de plus que le compte.
   const bauxAvecLoyer = new Set(verifications?.rappels.dus.map(loyer => loyer.bail_id) ?? []);
+  const ciblesParChoix = new Map(ciblesRappel?.map((cible) => [valeurRattachement(cible), cible]));
   const rangs = sansAlertesDoublonnees(
     (ouvertes ?? []) as (AlerteRang & { type: string })[],
     attendues
-  ).filter(alerte => alerte.type !== "loyer_impaye" || typeof alerte.details?.bail_id !== "string" || !verifications || verifications.alerteImpayeVisible(alerte.details.bail_id));
+  ).filter(alerte => alerte.type !== "loyer_impaye" || typeof alerte.details?.bail_id !== "string" || !verifications || verifications.alerteImpayeVisible(alerte.details.bail_id))
+    .map(alerte => alerte.type === "manuelle" && ciblesParChoix.size > 0
+      ? { ...alerte, rattachementRappel: lierRattachementRappel(alerte.details, ciblesParChoix) }
+      : alerte);
   // Les alertes confiées à d'autres restent lisibles en bas de la table,
   // grisées — mais elles n'attendent rien de moi : hors du compte.
   const nbAutres = traverseeLectureSeule ? 0 : rangs.filter((a) => !estConfieeAMoi(a, user.id)).length;
@@ -190,7 +197,7 @@ export default async function PageAlertes(
     </CardHeader>}
     <CardContent>
       {erreurMembres && <p className="err" role="alert">Impossible de lire les membres de votre espace. La création est momentanément indisponible.</p>}
-      <FormulaireAlerte orgId={orgId} membres={membres} estResponsable={estResponsable} estProprietaire={estProprietaire} />
+      <FormulaireAlerte orgId={orgId} membres={membres} estResponsable={estResponsable} estProprietaire={estProprietaire} ciblesRappel={ciblesRappel} />
     </CardContent>
   </Card>;
 
@@ -303,7 +310,7 @@ export default async function PageAlertes(
 
           {lectureAutres && (autres.length > 0 || lectureAutres.indisponible) && <CarteTachesProprietaire
             titre={listeAvantAutres ? "Autres tâches" : "Tâches à traiter"} taches={autres} base={base} indisponible={lectureAutres.indisponible}
-            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} compteur={false} />}
+            prioritesPresentes limite={Math.max(autres.length, 1)} total={autres.length} lienToutes={false} compteur={false} regrouperReleves />}
 
           {/* Une lecture en échec ne se déguise pas en « aucune alerte » :
               l'écran vide et l'écran illisible ne disent pas la même chose. */}

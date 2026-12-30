@@ -22,7 +22,7 @@
 //   node e2e/local/seed-parcours.mjs
 
 import { createClient } from "@supabase/supabase-js";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { totp } from "./mfa-local.mjs";
 
@@ -995,6 +995,24 @@ if (ficheArtisan.siret_etat !== "verifie") {
   );
 }
 if (ficheArtisan.statut_plateforme !== "valide") {
+  // La démonstration tourne exclusivement sur l’émulateur local. Les pièces
+  // et le retour du registre sont fictifs, comme le reste de ces données.
+  const encodage = obj => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const assertions = encodage({ alg: "HS256", typ: "JWT" }) + "." + encodage({ role: "service_role", exp: Math.floor(Date.now() / 1000) + 60 });
+  const signature = createHmac("sha256", "gerimmo-local-secret").update(assertions).digest("base64url");
+  const service = createClient(URL_LOCALE, assertions + "." + signature, { auth: { persistSession: false, autoRefreshToken: false } });
+  ok("constat fictif du SIRET", await service.rpc("consigner_siret_registre_artisan", {
+    p_artisan: ficheArtisan.id, p_siret: SIRET_ARTISAN, p_statut: "en_attente",
+  }));
+  for (const [type, mois] of [["kbis", 3], ["urssaf", 6]]) {
+    const chemin = `artisans/${ficheArtisan.id}/${randomUUID()}.pdf`;
+    const pdf = pdfMinimal(`Justificatif fictif ${type}`);
+    ok(`stockage du ${type}`, await artisan.storage.from("documents").upload(chemin, pdf, { contentType: "application/pdf" }));
+    ok(`dépôt du ${type}`, await artisan.rpc("deposer_ma_piece_artisan", {
+      p_type: type, p_storage_path: chemin, p_mime: "application/pdf", p_taille: pdf.length,
+      p_empreinte: sha256(pdf), p_emise_le: dateJour, p_expire_le: plusMois(mois),
+    }));
+  }
   ok(
     "artisan_decider_plateforme",
     await superadmin.rpc("artisan_decider_plateforme", {

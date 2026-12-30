@@ -17,6 +17,12 @@ export const URL_SDMX_SERIE_IRL = "https://bdm.insee.fr/series/sdmx/data/SERIES_
 
 export type CodeTrimestre = "T1" | "T2" | "T3" | "T4";
 
+const SERIES_TERRITORIALES = {
+  metropole: URL_SDMX_SERIE_IRL,
+  corse: "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/010760507",
+  "outre-mer": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/010760509",
+} as const;
+
 export type ObservationIrl = {
   trimestre: CodeTrimestre;
   annee: number;
@@ -91,9 +97,9 @@ export function lireSerieSdmx(xml: string): ObservationIrl[] {
  * Charge la série officielle (serveur uniquement, cache d'une journée).
  * `null` si l'Insee ne répond pas, répond en erreur ou sans observation.
  */
-export async function chargerSerieIrl(): Promise<ObservationIrl[] | null> {
+export async function chargerSerieIrl(zone: keyof typeof SERIES_TERRITORIALES = "metropole"): Promise<ObservationIrl[] | null> {
   try {
-    const r = await fetch(URL_SDMX_SERIE_IRL, {
+    const r = await fetch(SERIES_TERRITORIALES[zone], {
       headers: { Accept: "application/xml" },
       signal: AbortSignal.timeout(DELAI_MS),
       next: { revalidate: UNE_JOURNEE },

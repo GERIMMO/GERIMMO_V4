@@ -17,6 +17,7 @@ import {
   ETATS_LOT,
   COULEURS_ETAT_LOT,
   formaterSurface,
+  libelleLot,
 } from "@/lib/parc";
 import {
   Card,
@@ -173,7 +174,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   // Le lot se nomme AVEC son bien (audit 27/09) : plusieurs « Lot unique → »
   // identiques ne se distinguaient pas dans les cartes de préparation.
   const tousLots = biensVisibles.flatMap((b) =>
-    b.lotsVisibles.map((l) => ({ ...l, bien_id: b.id, nomComplet: `${b.nom} · ${l.nom}` }))
+    b.lotsVisibles.map((l) => ({ ...l, bien_id: b.id, nomComplet: libelleLot(l.nom, b.nom) }))
   );
   const enPreparation = tousLots.filter((l) => l.etat === "brouillon");
   const disponibles = tousLots.filter((l) => l.etat === "disponible");
@@ -448,7 +449,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                   <BoutonLot
                     key={lot.id}
                     lotId={lot.id}
-                    libelle={`${bien.nom} · ${lot.nom}`}
+                    libelle={libelleLot(lot.nom, bien.nom)}
                     href={`${base}/parc/${bien.id}/lots/${lot.id}`}
                     className={estProprietaire ? styles.carte : "rang-lot"}
                     data-etat={lot.etat}

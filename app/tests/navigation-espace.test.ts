@@ -128,13 +128,14 @@ describe("La navigation v4 préserve les accès de chaque rôle", () => {
     expect(critique.principales.find((e) => e.libelle === "Alertes")!.critique).toBe(true);
   });
 
-  it("retire À faire du propriétaire sur ordinateur et téléphone, sans retirer les alertes des agences", () => {
+  it("ajoute À faire au menu du propriétaire en conservant Alertes pour les agences", () => {
     const n = nav("proprietaire_direct", { alertes: 3, alertesCritiques: 1 });
-    for (const entree of [...n.principales, ...n.secondaires, ...n.barreBasse]) {
-      expect(entree.libelle).not.toBe("À faire");
-      expect(entree.href).not.toBe(`/espace/${ORG}/alertes`);
+    expect(n.principales.filter((entree) => entree.href === `/espace/${ORG}/alertes`)).toEqual([
+      expect.objectContaining({ libelle: "À faire" }),
+    ]);
+    for (const role of ["admin_agence", "agent"] as const) {
+      expect(nav(role).principales.find((entree) => entree.href === `/agence/${ORG}/alertes`)?.libelle).toBe("Alertes");
     }
-    for (const role of ["admin_agence", "agent"] as const) expect(chemins(role)).toContain("/alertes");
   });
 
   it("allume l'entrée la plus précise, et l'accueil seulement sur son chemin exact", () => {

@@ -3,6 +3,7 @@ import { Client } from "pg";
 import { randomUUID } from "node:crypto";
 import { debordementHorizontal, sansSyntheseAlertes } from "./aides";
 import { terminerInscriptionLocale } from "./confirmation-locale";
+import { siretFictif } from "./local/siret-fictif";
 
 /**
  * Invitation d'un artisan par un propriétaire direct (décision du dirigeant du 15/10/2026), de bout en bout, au
@@ -52,7 +53,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
   // Une boîte distincte par passage : les alias « + » partagent volontairement le plafond anti-abus.
   const email = `artisan-invite-${marque}@resend.dev`;
   const raisonSociale = `Plomberie Invitée ${marque}`;
-  const siret = `7${String(Date.now()).slice(-13)}`;
+  const siret = siretFictif();
 
   // Un bien à Bordeaux (commune confirmée, aucun artisan du réseau pour la plomberie) et un incident de plomberie qualifié.
   const { rows: [{ id: incident }] } = await db.query(
@@ -151,9 +152,9 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await a.getByRole("button", { name: "Accepter l’invitation" }).click();
     await expect(a.getByRole("heading", { name: "Vous êtes dans le carnet d’artisans de Parc de Claire Moreau" })).toBeVisible();
 
-    // 4. Il dépose RC pro et décennale.
+    // 4. Il dépose les quatre pièces demandées.
     const dans300Jours = new Date(Date.now() + 300 * 86_400_000).toISOString().slice(0, 10);
-    for (const type of ["rc_pro", "decennale"]) {
+    for (const type of ["rc_pro", "decennale", "kbis", "urssaf"]) {
       await a.goto(`/artisan/attestations?type=${type}#deposer`);
       const formulaire = a.locator("form").filter({ has: a.getByRole("button", { name: "Déposer l’attestation", exact: true }) });
       await formulaire.locator('[name="expire_le"]').fill(dans300Jours);
@@ -168,7 +169,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     }
     const { rows: [fiche] } = await db.query("select id, statut_plateforme from public.artisans where siret=$1", [siret]);
     expect(fiche.statut_plateforme).toBe("en_attente");
-    expect((await db.query("select count(*)::int n from public.artisan_pieces where artisan_id=$1 and retiree_le is null", [fiche.id])).rows[0].n).toBe(2);
+    expect((await db.query("select count(*)::int n from public.artisan_pieces where artisan_id=$1 and retiree_le is null", [fiche.id])).rows[0].n).toBe(4);
 
     // 5. AVANT la validation de Gerimmo : dans le carnet, mais PAS sollicitable ; la voie de sortie propose d'inviter.
     await p.goto(`/espace/${ORG}/artisans`);
@@ -177,9 +178,10 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect(ligneArtisan).toContainText("Inscrit, en attente de validation par Thira");
     await expect(ligneArtisan).toContainText("0611223344");
     await p.goto(`/espace/${ORG}/incidents/${incident}`);
-    await p.getByLabel("Quel artisan ? *").selectOption("plomberie");
+    const aucunArtisan = p.getByText(/^Aucun artisan du réseau n’est actuellement disponible pour ce métier et ces travaux dans cette zone\./);
+    await expect(p.getByLabel("Quel artisan ? *")).toHaveValue("plomberie");
     await p.getByLabel("Pour quels travaux ? *").selectOption("entretien_courant");
-    await expect(p.getByText(/^Aucun artisan du réseau n’est actuellement disponible pour ce métier et ces travaux dans cette zone\./)).toBeVisible();
+    await expect(aucunArtisan).toBeVisible();
     await expect(p.getByRole("link", { name: "Inviter un artisan" })).toHaveAttribute("href", `/espace/${ORG}/artisans#inviter-un-artisan`);
     await expect(p.getByRole("button", { name: "Chercher un artisan" })).toBeDisabled();
     // Seconde relecture du 15/10 : la fiche dit pourquoi l'artisan du carnet n'est pas proposé pour ce bien.
@@ -198,9 +200,11 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     const examen = s.getByRole("article").filter({ has: s.getByRole("heading", { name: raisonSociale, exact: true }) });
     await expect(examen).toContainText("Invité par Parc de Claire Moreau");
     await s.screenshot({ path: info.outputPath("5-supervision-invite-par.png"), fullPage: true });
-    await examen.getByRole("checkbox", { name: /J’ai vérifié l’existence/ }).check();
-    await examen.getByRole("button", { name: "Enregistrer le SIRET comme vérifié" }).click();
-    await expect.poll(async () => (await db.query("select siret_etat from public.artisans where id=$1", [fiche.id])).rows[0].siret_etat).toBe("verifie");
+    await expect(examen.getByRole("button", { name: "Vérifier le SIRET dans l’Annuaire" })).toBeVisible();
+    await expect(examen.getByRole("button", { name: "Valider l’inscription" })).toBeDisabled();
+    // La preuve du registre est fictive, comme l’entreprise de cette recette locale.
+    await db.query("select public.consigner_siret_registre_artisan($1,$2,'en_attente')", [fiche.id, siret]);
+    await db.query("update public.artisans set siret_etat='verifie' where id=$1", [fiche.id]);
     await s.reload();
     const examen2 = s.getByRole("article").filter({ has: s.getByRole("heading", { name: raisonSociale, exact: true }) });
     await examen2.getByRole("checkbox", { name: /J’ai relu les justificatifs/ }).check();
@@ -215,9 +219,10 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect(ligneValidee.getByText("Validé", { exact: true })).toBeVisible();
     await expect(ligneValidee).not.toContainText("peut être sollicité");
     await p.goto(`/espace/${ORG}/incidents/${incident}`);
-    await p.getByLabel("Quel artisan ? *").selectOption("plomberie");
+    await expect(p.getByLabel("Quel artisan ? *")).toHaveValue("plomberie");
     await p.getByLabel("Pour quels travaux ? *").selectOption("entretien_courant");
     await expect(p.getByText(/Vous pouvez continuer avec 1 artisan de votre carnet personnel/)).toBeVisible();
+    await expect(aucunArtisan).toHaveCount(0);
     await p.locator("summary").filter({hasText:"Options du devis"}).click();
     await p.getByRole("checkbox", { name: /Demander un seul devis/ }).check();
     await p.getByRole("button", { name: "Ouvrir avec mon carnet" }).click();
@@ -226,6 +231,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect(prochaineAction).toContainText("Artisan à solliciter");
     await expect(prochaineAction).toContainText("Responsable : Vous");
     await p.getByRole("link", { name: "Devis et facture", exact: true }).click();
+    await expect(aucunArtisan).toHaveCount(0);
     await p.getByRole("button", { name: `Demander un devis à ${raisonSociale}` }).click();
     await expect.poll(async () => (await db.query(
       "select origine_reseau from public.incident_sollicitations where incident_id=$1 and artisan_id=$2", [incident, fiche.id]

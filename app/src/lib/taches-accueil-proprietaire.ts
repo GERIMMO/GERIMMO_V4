@@ -170,10 +170,16 @@ const plusProche = (a: string | null, b: string | null) => a === null ? b : b ==
 /**
  * Les lignes de la carte : les tâches elles-mêmes jusqu'au seuil, puis une ligne par obligation partagée par au moins
  * deux tâches (ordre de première apparition conservé) ; une obligation isolée garde sa ligne.
+ * Sur « À faire », les relevés attendus et à venir se regroupent même dans un petit parc.
  */
-export function regrouperTachesAccueil(taches: TacheAccueil[]): (TacheAccueil | GroupeTaches)[] {
-  if (taches.length <= SEUIL_REGROUPEMENT_TACHES) return taches;
-  const cleGroupe = (tache: TacheAccueil) => `${tache.type}|${obligation(tache)}`;
+export function regrouperTachesAccueil(taches: TacheAccueil[], regrouperReleves = false): (TacheAccueil | GroupeTaches)[] {
+  const grandParc = taches.length > SEUIL_REGROUPEMENT_TACHES;
+  if (!grandParc && !regrouperReleves) return taches;
+  const cleReleves = "releves-compteurs";
+  const cleGroupe = (tache: TacheAccueil) => {
+    if (regrouperReleves && (tache.type === "releve_attendu" || tache.type === "releve_prevu")) return cleReleves;
+    return grandParc ? `${tache.type}|${obligation(tache)}` : `tache-${tache.cle}`;
+  };
   const membres = new Map<string, TacheAccueil[]>();
   for (const tache of taches) {
     const cle = cleGroupe(tache);
@@ -188,7 +194,9 @@ export function regrouperTachesAccueil(taches: TacheAccueil[]): (TacheAccueil | 
     vues.add(cle);
     const groupe = membres.get(cle)!;
     if (groupe.length < 2) { entrees.push(tache); continue; }
-    entrees.push({ cle: `groupe-${cle}`, titre: `${groupe.length} ${unite(tache)} : ${obligation(tache)}`, unite: unite(tache),
+    const releves = cle === cleReleves;
+    const uniteGroupe = releves ? "relevés" : unite(tache);
+    entrees.push({ cle: `groupe-${cle}`, titre: releves ? `${groupe.length} relevés de compteurs` : `${groupe.length} ${uniteGroupe} : ${obligation(tache)}`, unite: uniteGroupe,
       detail: groupe.every(t => t.detail === groupe[0].detail) ? groupe[0].detail : null,
       echeance: groupe.reduce<string | null>((e, t) => plusProche(e, t.echeance), null), nature: tache.nature, taches: [...groupe].sort(parLieu) });
   }

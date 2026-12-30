@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
-import { chargerIncidentsVerifications, lireDevisADecider, type IncidentVerification } from "@/lib/incidents-verifications";
+import { chargerIncidentsVerifications, compterIncidentsOuverts, lireDevisADecider, type IncidentVerification } from "@/lib/incidents-verifications";
+import { PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { fauxClient, table, type BancFaux } from "./faux-postgrest";
 
 const orgId = "11111111-1111-4111-8111-111111111111";
@@ -24,6 +25,43 @@ const alerte = (incidentId: unknown): ActionDuJour => ({
 const lire = (db: ReturnType<typeof fauxClient>, actions: ActionDuJour[]) =>
   chargerIncidentsVerifications(db as unknown as SupabaseClient, orgId, actions, JOUR);
 const bancAvecDevis = (banc: BancFaux) => fauxClient({ incident_devis: table("incident_devis", []), ...banc });
+
+describe("compteurs Incidents du menu et de l’accueil", () => {
+  it("compte toute l’organisation au-delà du plafond API et les deux états à qualifier dans le portefeuille", async () => {
+    const lignes = [
+      ...Array.from({ length: 1_201 }, (_, n) => ({ ...incident(n), lot_id: "lot-1", etat: "qualifie" })),
+      { ...incident(1_201), lot_id: "lot-1", etat: "declare" },
+      { ...incident(1_202), lot_id: "lot-2", etat: "rouvert" },
+      { ...incident(1_203), lot_id: "lot-3", etat: "declare" },
+      { ...incident(1_204), lot_id: "lot-1", etat: "clos" },
+      { ...incident(1_205), lot_id: "lot-1", organization_id: "autre-organisation", etat: "declare" },
+    ];
+    const client = fauxClient({ incidents: table("incidents", lignes) }, {}, { plafondLignes: 1_000 }) as unknown as SupabaseClient;
+    const portefeuille = new Set(["lot-1", "lot-2"]);
+    expect(await compterIncidentsOuverts(client, orgId, null)).toBe(1_204);
+    expect(await compterIncidentsOuverts(client, orgId, portefeuille)).toBe(1_203);
+    expect(await compterIncidentsOuverts(client, orgId, portefeuille, true)).toBe(2);
+  });
+
+  it("additionne les comptes des lots sans dépasser la taille d'un filtre", async () => {
+    const lots = Array.from({ length: 101 }, (_, n) => id(n + 500));
+    const lignes = lots.map((lot_id, n) => ({ ...incident(n), lot_id }));
+    const faux = fauxClient({ incidents: table("incidents", lignes) });
+    const lecture = vi.spyOn(faux, "from");
+    const client = faux as unknown as SupabaseClient;
+    expect(await compterIncidentsOuverts(client, orgId, new Set(lots))).toBe(101);
+    expect(lecture).toHaveBeenCalledTimes(2);
+    expect(await compterIncidentsOuverts(client, orgId, new Set())).toBe(0);
+    expect(await compterIncidentsOuverts(client, orgId, new PortefeuilleIndisponible())).toBeNull();
+    expect(lecture).toHaveBeenCalledTimes(2);
+  });
+
+  it("ne substitue pas un zéro à un compte indisponible", async () => {
+    const client = fauxClient({ incidents: table("incidents", [], "lecture refusée") }) as unknown as SupabaseClient;
+    expect(await compterIncidentsOuverts(client, orgId, null)).toBeNull();
+    expect(await compterIncidentsOuverts(client, orgId, null, true)).toBeNull();
+  });
+});
 
 describe("incidents ouverts depuis les vérifications du propriétaire", () => {
   it("ne lit rien sans identifiant valide ni pour les autres sources", async () => {

@@ -9,6 +9,8 @@ Ce dossier **n'est pas** un dossier de migrations. Aucun chantier ne le lit : `m
 
 | Fichier | Défait | Objets touchés |
 |---|---|---|
+| `20261229200325_zone_tendue_commune_bail.retour.sql` | `20261229200325_zone_tendue_commune_bail.sql` | Rend au zonage des honoraires sa priorité historique sur les futurs calculs du déclencheur des baux. Garde explicite du texte rétabli. Aucun bail ni zonage déjà enregistré n’est réécrit. Retire sa seule version d’historique. |
+| `20261229200326_attestation_demandee_ferme_alerte.retour.sql` | `20261229200326_attestation_demandee_ferme_alerte.sql` | Rétablit le filtre de clôture des futures validations et retire sa version de l’historique des migrations. Les attestations vérifiées et leurs alertes déjà fermées restent consultables. |
 | `20261219232435_socle_etats_journal.retour.sql` | `20261219232435_socle_etats_journal.sql` | Retire le contrôle des états de socle.journal sans modifier les lignes. Voir docs/EVENEMENTS.md. |
 | `20261220170247_socle_imputations_loyer.retour.sql` | `20261220170247_socle_imputations_loyer.sql` | Retire la table privée des imputations uniquement si elle est vide. En présence de lignes, retour applicatif seul. Voir docs/EVENEMENTS.md. |
 | `20261220184030_socle_archives_loyer.retour.sql` | `20261220184030_socle_archives_loyer.sql` | Retour réservé au banc vide. En présence de pièces, conserver les archives et leur journal. Voir docs/EVENEMENTS.md. |
@@ -695,6 +697,9 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
+`20261229091955` (accord de devis quand la signature est indisponible : rend à `public.retenir_devis` la transaction qui utilise le jour de Paris), puis
+`20261229090447` (accord de devis quand la signature est fermée : remet le contrôle antérieur du budget dans `public.retenir_devis`). Ces deux retours précèdent celui du lot B5 et conservent les accords, missions et preuves. Continuer avec
+`20261229090437` (contrôle du SIRET au registre et des justificatifs lors de la validation des artisans). Après arrêt des validations, exécuter `20261229090437_socle_controle_siret_justificatifs.retour.sql` si aucune preuve de vérification du SIRET n’a été consignée. Si une preuve existe, conserver la migration et corriger en avant. Continuer avec
 `20261223133441` (décisions IRL de 01, la date de décision utilise le jour de Paris. Après arrêt du service, ne poursuivre que si la table est vide. En présence de décisions, conserver les preuves et corriger en avant), puis
 `20261222151631` (arrêter les demandes de devis et retirer leur contrôle des absences avec `20261222151631_socle_absence_consultation.retour.sql`), puis
 `20261222082942` (agendas partagés). Après arrêt des deux plannings, exécuter `20261222082942_socle_agendas_interventions.retour.sql` pour retirer le lecteur privé qui utilise le jour de Paris et le contrôle des conflits. Dans la même transaction, retirer uniquement la ligne de cette version du registre `supabase_migrations.schema_migrations` après succès du script. Avant de reprendre les sauvegardes, vérifier que le schéma `agenda_prive` et la version sont tous deux absents. Aucune réservation n’est supprimée. Continuer avec

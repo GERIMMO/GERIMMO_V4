@@ -16,12 +16,20 @@ import styles from "./formulaire-parcours-bail.module.css";
 import { EtapeComplementsBail } from "@/lib/etape-complements-bail";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
 import { modifierEtapeBail } from "@/app/actions/etapes-bail";
+import { chercherReferenceIrlBail, type RetourReferenceIrlBail } from "@/app/actions/irl-reference-bail";
 import type { EtatBail } from "@/app/actions/baux";
 import { CHAMPS_ETAPE_BAIL, ETAPES_BAIL, champsDifferents, memeValeurEtapeBail, type EtapeSaisieBail, type ValeursParcoursBail } from "@/lib/champs-etape-bail";
 import { Input } from "@/components/ui/input";
 import { LabelBail as Label } from "@/components/pastille-bail";
 import { lireMontantFacultatif } from "@/lib/saisie-montant";
 import { MARQUE } from "@/lib/marque";
+import { nombreAffiche } from "@/lib/nombre-affiche";
+
+type IndiceReference = Extract<RetourReferenceIrlBail, { indice: unknown }>["indice"];
+
+function valeursIndice(indice: IndiceReference) {
+  return { irl_trimestre: `${indice.trimestre} ${indice.annee}`, irl_valeur: String(indice.valeur) };
+}
 
 type Champ = { nom:string; titre:string; type?:"number"|"montant"|"date"|"textarea"; options?:[string,string][]; requis?:boolean; aide?:string; visible?:(v:Record<string,string>)=>boolean; min?:number; max?:number; entier?:boolean };
 type Groupe = { etapes:string[]; titre:string; aide?:string; agence?:boolean; repliable?:boolean; resume?:string; ancre?:string; champs:Champ[] };
@@ -143,6 +151,29 @@ export function FormulaireParcoursBail({orgId,bailId,defauts,bailPrecedent,sorti
  }));};
  const [retourEtape,setRetourEtape]=useState("");
  const [modifie,setModifie]=useState(false);
+ const [lectureIrl, setLectureIrl] = useState<{ cle: string; retour: RetourReferenceIrlBail } | null>(null);
+ const [tentativeIrl, setTentativeIrl] = useState(0);
+ const dateContrat = valeurs.date_conclusion_prevue ?? "";
+ const cleIrl = `${dateContrat}:${tentativeIrl}`;
+ const revisionIrl = etape === "loyer" && valeurs.revision_irl === "true";
+ const referenceVide = !valeurs.irl_trimestre && !valeurs.irl_valeur;
+ const peutChercherIrl = revisionIrl && ((referenceVide && Boolean(dateContrat)) || tentativeIrl > 0);
+ const retourIrl = lectureIrl?.cle === cleIrl ? lectureIrl.retour : null;
+ useEffect(() => {
+   if (!peutChercherIrl || retourIrl) return;
+   let abandon = false;
+   chercherReferenceIrlBail(orgId, bailId, dateContrat).catch(() => ({
+     erreur: "La recherche Insee est indisponible. Réessayez ou renseignez l’indice vous-même.",
+   })).then(retour => {
+     if (abandon) return;
+     setLectureIrl({ cle: cleIrl, retour });
+     if (referenceVide && "indice" in retour && !retour.provisoire) {
+       setValeurs(v => v.irl_trimestre || v.irl_valeur ? v : { ...v, ...valeursIndice(retour.indice) });
+       setModifie(true);
+     }
+   });
+   return () => { abandon = true; };
+ }, [peutChercherIrl, retourIrl, orgId, bailId, dateContrat, cleIrl, referenceVide]);
  const {etat,soumettre,enCours}=useActionFormulaire<EtatBail>(async (ancien,form)=>{
    const active=etape as EtapeSaisieBail;
    setRetourEtape(active);
@@ -263,7 +294,9 @@ export function FormulaireParcoursBail({orgId,bailId,defauts,bailPrecedent,sorti
      const erreurChamp = erreursNatives[c.nom] || (retourEtape === etape && etat.champErreur === c.nom && valeurs[c.nom] === etat.valeurs?.[c.nom] ? etat.erreur : undefined);
      const id=`parcours-${c.nom}`,affiche=!c.visible||c.visible(contexte);
      const dateMinimum = c.nom === "date_debut" ? entreeMin : undefined;
-     const opts=c.nom==="chambre_id"?[["","Choisir une chambre"],...chambres.map(ch=>[ch.id,ch.nom])] as [string,string][]:c.options;
+     const optionIrl = valeurs.irl_trimestre;
+     const opts=c.nom==="chambre_id"?[["","Choisir une chambre"],...chambres.map(ch=>[ch.id,ch.nom])] as [string,string][]
+       :c.nom==="irl_trimestre"&&optionIrl&&!c.options?.some(([v])=>v===optionIrl)?[...(c.options??[]),[optionIrl,optionIrl] as [string,string]]:c.options;
      return <div key={c.nom} hidden={!affiche} className={c.type==="textarea"?"space-y-1.5 sm:col-span-2":"space-y-1.5"}>
       <Label htmlFor={id} champ={`bail.${c.nom}`} renseigne={Boolean(valeurs[c.nom]?.trim())}>{c.titre}{c.requis?" *":""}</Label>
       {opts?<select id={id} name={c.nom} value={valeurs[c.nom]??""} required={c.requis&&affiche} disabled={!affiche} aria-invalid={Boolean(erreurChamp)} aria-describedby={[erreurChamp ? `${id}-erreur` : "", c.aide ? `${id}-aide` : ""].filter(Boolean).join(" ") || undefined} onChange={e=>modifierValeur(c.nom,e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">{opts.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
@@ -279,6 +312,29 @@ export function FormulaireParcoursBail({orgId,bailId,defauts,bailPrecedent,sorti
       {c.nom==="travaux_recents"&&valeurs.precedente_location==="premiere"&&<p data-travaux-premiere-location className="text-xs text-muted-foreground">Vous avez indiqué une première location : le contrat imprime « Sans objet — première location » pour cette rubrique, qui porte sur les travaux faits depuis la fin du dernier contrat. Ce que vous saisissez ici n’y figure pas.</p>}
      </div>;
     })}</div>
+    {actif && g.ancre === "complements-paiement" && revisionIrl && (
+      <div className="space-y-2 text-sm" data-reference-irl>
+        {referenceVide && !dateContrat && !retourIrl && !peutChercherIrl && <p>Renseignez la date prévue du contrat pour compléter l’IRL automatiquement.</p>}
+        {peutChercherIrl && !retourIrl && <p role="status">Recherche de l’indice publié par l’Insee…</p>}
+        {retourIrl && "erreur" in retourIrl && <p role="status">{retourIrl.erreur}</p>}
+        {retourIrl && "indice" in retourIrl && (
+          <>
+            <p role="status">IRL {retourIrl.indice.trimestre} {retourIrl.indice.annee} : {nombreAffiche(retourIrl.indice.valeur)}, publié par l’Insee le {formaterDate(retourIrl.indice.publication)}.
+              {retourIrl.provisoire && " Indice actuellement publié. Vérifiez-le à la signature."}
+            </p>
+            {(!memeValeurEtapeBail("irl_valeur", valeurs.irl_valeur, String(retourIrl.indice.valeur)) || valeurs.irl_trimestre !== valeursIndice(retourIrl.indice).irl_trimestre) && (
+              <button type="button" className="underline" onClick={() => {
+                setValeurs(v => ({ ...v, ...valeursIndice(retourIrl.indice) }));
+                setModifie(true);
+              }}>Utiliser cet indice</button>
+            )}
+          </>
+        )}
+        {(!peutChercherIrl || (retourIrl && "erreur" in retourIrl)) && (
+          <button type="button" className="underline" onClick={() => setTentativeIrl(t => t + 1)}>Rechercher l’IRL officiel</button>
+        )}
+      </div>
+    )}
     {g.titre==="Loyer et charges"&&totalMensuel!=null&&<div className={styles.total} role="status"><span>Loyer + charges, par mois</span><strong>{eur(totalMensuel)}</strong></div>}
    </fieldset>;
    // Replier ne désactive rien : tous les réglages applicables restent soumis.

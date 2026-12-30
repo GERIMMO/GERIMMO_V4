@@ -60,25 +60,30 @@ for (const largeur of [390, 768, 1440]) test(`suivi des loyers : SCI, versement 
     await db.query("commit");
     await sansSyntheseAlertes(page);
     await connecterVers(page, email, motDePasse, espace);
-    await expect(page.locator(groupe).first()).toContainText(montantTousBiens);
-    await expect(page.locator(groupe).first()).not.toContainText("Compensé");
+    // Le tableau de bord (maquette du 30/12/2026) dit la même chose en chiffres clés.
+    const chiffres = page.getByRole("region", { name: "Votre patrimoine en bref" });
+    await expect(chiffres).toContainText(/300\s*€\s*encaissés sur 1\s?540\s*€/);
+    await expect(chiffres).toContainText(/700\s*€\s*à encaisser/);
+    await expect(page.getByRole("main")).toContainText(/540\s*€ repris au décompte de départ/);
     await expect(page.getByRole("heading", { name: "À faire maintenant", exact: true })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await page.getByRole("main").screenshot({ scale: "css", path: join(captures, `accueil-${largeur}.png`) });
-    await page.getByRole("link", { name: "D’où vient ce total ?" }).click();
+    await chiffres.getByRole("link", { name: /encaissés sur/ }).click();
     const details = page.locator("#detail-total-loyers");
     await expect(details).toHaveAttribute("open", "");
     await expect(page.locator(groupe).first()).toContainText(montantTousBiens);
     await expect(details).toContainText("Logement à rattacher");
     await expect(details).toContainText("Logement SCI de recette");
-    const filtre = page.getByRole("combobox", { name: "Patrimoine", exact: true });
-    expect((await filtre.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    if (largeur === 390) expect((await filtre.boundingBox())!.width).toBeGreaterThanOrEqual(290);
-    await filtre.selectOption(titulaire);
+    // Le patrimoine se choisit par les pastilles du bandeau ; un seul détenteur n'en affiche pas, son adresse reste valable.
+    await page.goto(`${espace}/loyers?entite=${titulaire}&detail=1`);
+    const pastille = page.getByRole("navigation", { name: "Choisir un patrimoine" }).getByRole("link", { name: nomSci, exact: true });
+    await expect(pastille).toHaveAttribute("aria-current", "true");
+    expect((await pastille.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(page.getByText(`Loyers attribuables à ${nomSci}`, { exact: false })).toBeVisible();
-    const libelleSelectionne = page.locator("label").filter({ has: filtre }).locator("span[aria-hidden=true]");
-    await expect(libelleSelectionne).toHaveText(`${nomSci} · SCI`);
-    await expect(libelleSelectionne).toBeVisible();
+    // La grille de l'année n'attribue pas à la SCI le mois où elle est devenue propriétaire du logement.
+    const grille = page.getByRole("region", { name: /^Loyers reçus en/ });
+    await expect(grille).toContainText("Logement SCI de recette");
+    await expect(grille).not.toContainText("Logement à rattacher");
     await expect(page.locator(groupe).first()).toContainText(montantSCI);
     await expect(page.locator(groupe).first()).not.toContainText("Compensé");
     const exclusion = page.getByRole("status").filter({ hasText: "Loyers à rattacher" });

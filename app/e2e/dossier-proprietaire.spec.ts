@@ -252,29 +252,30 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await page.goto(`/espace/${ORG}/personnes/${garantId}`);
     await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
-    const ligne = (nom: string) => page.locator('li').filter({ hasText: nom }).first();
+    const ligne = (nom: string) => page.getByRole('row').filter({ hasText: nom }).first();
     await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · Bail en préparation');
     await expect(ligne(`Garant${suffixe}`)).toContainText('Garant · Bail en préparation');
     await expect(ligne(`Coloc${suffixe}`)).not.toContainText('Sans bail en cours');
     // Un bail seulement en préparation n'est pas un bail en cours : les deux fiches restent dans ce filtre,
-    // pas sous « Locataires » ni « Garants » (relecture de l’audit #264, FL-09).
-    const filtre = (nom: string) => page.getByRole('group', { name: 'Filtrer par rôle' }).getByRole('button').filter({ hasText: nom });
-    await filtre('Sans bail en cours').click();
+    // pas sous « Locataires » (relecture de l’audit #264, FL-09).
+    const filtre = (nom: string) => page.getByRole('group', { name: 'Filtrer les fiches' }).getByRole('button').filter({ hasText: nom });
+    await filtre('Autres').click();
     await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     await filtre('Locataires').click();
-    await expect(page.locator('li').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
+    await expect(page.getByRole('row').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
     const recherche = page.getByRole('searchbox', { name: 'Filtrer les fiches' });
     await recherche.fill(suffixe);
-    await expect(filtre('Toutes les fiches')).toHaveText(/Toutes les fiches\s*2$/);
-    await expect(filtre('Locataires')).toHaveText(/Locataires\s*0$/);
-    await expect(filtre('Garants')).toHaveText(/Garants\s*0$/);
-    await expect(filtre('Baux en préparation')).toHaveText(/Baux en préparation\s*2$/);
-    await filtre('Baux en préparation').click();
+    await expect(filtre('Toutes')).toHaveText('Toutes, 2');
+    await expect(filtre('Locataires')).toHaveText('Locataires, 0');
+    await expect(filtre('Autres')).toHaveText('Autres, 2');
+    // Le rôle se cherche aussi : « bail en préparation » retrouve les deux fiches.
+    await recherche.fill(`${suffixe} bail en préparation`);
+    await filtre('Autres').click();
     await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     await recherche.fill(`Garant${suffixe}`);
-    await expect(filtre('Baux en préparation')).toHaveText(/Baux en préparation\s*1$/);
+    await expect(filtre('Autres')).toHaveText('Autres, 1');
     await expect(ligne(`Coloc${suffixe}`)).toHaveCount(0);
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     expect(await debordementHorizontal(page)).toBe(0);

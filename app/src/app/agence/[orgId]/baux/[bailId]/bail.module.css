@@ -19,7 +19,7 @@
 @media(max-width:850px) { .chiffres { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:500px) { .entete { padding:16px; gap:12px; } .entete > a { width:100%; justify-content:center; } .chiffres > div { padding:12px; } .chiffres dd { font-size:var(--pas-corps); } .chiffres dt { align-items:start; font-size:var(--pas-mention); } }
 
-.page:global(.texte-lisible) .chiffres :is(dt, .precision), .page:global(.texte-lisible) .surtitre { font-size: var(--pas-sous-titre); }
+.page:global(.texte-lisible) .chiffres :is(dt, .precision), .page:global(.texte-lisible) .surtitre { font-size: var(--pas-corps); }
 
 @media (max-width: 240px) {
   .page:global(.texte-lisible) .entete > div { flex-basis: 100%; }

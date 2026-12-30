@@ -235,6 +235,16 @@
     --ombre-1: 0 1px 2px color-mix(in srgb, var(--palette-encre) 5%, transparent);
     --taille-photo-bandeau: 220px;
   }
+  /* Le site public se lit, il ne se manie pas : il garde le texte à 16 px et de grands titres. */
+  :root:has(.site-public) {
+    font-size: 100%;
+    --cible-tactile: 40px;
+    --hauteur-haut: 70px;
+    --pas-titre: 2.25rem;
+    --pas-section: 1.25rem;
+    --pas-sous-titre: 1.0625rem;
+    --pas-affiche: 2.5rem;
+  }
 }
 
 /* Accents des illustrations saisonnières. */

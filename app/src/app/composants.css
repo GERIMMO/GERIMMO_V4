@@ -1352,6 +1352,11 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: 8px 4px; }
   .theme-thira .coquille-late .coquille-menu a { flex-basis: 60px; min-height: 40px; padding: 3px 4px; gap: 3px; }
 }
+/* Rail du locataire (641 à 860 px) : l'icône et deux lignes de libellé demandent 56 px, sans quoi elles se chevauchent. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .theme-thira .loc-late .loc-menu a { flex: 0 0 auto; min-height: 50px; padding: 5px 2px; gap: 3px; }
+  .theme-thira .loc-late .loc-menu .lib { line-height: 1.2; }
+}
 /* À la souris : barre haute, bandeau, menu et commandes d'une application de bureau (30/12/2026). */
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
   .theme-thira { letter-spacing: -.003em; }
@@ -1459,8 +1464,6 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
 /* Au téléphone, le bouton d'inscription doit rester visible sans défiler : l'air n'est ajouté que sur un poste. */
 @media (min-width: 641px) { .theme-thira .coquille-auth h1 + .auth-message { margin-top: 16px; } }
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
-  /* Le logo public garde sa hauteur : l'en-tête du site n'est pas aussi bas que celui des espaces. */
-  .theme-thira .site-public, .theme-thira.site-public, .site-public { --hauteur-haut: 70px; }
   /* Onglet retenu en blanc, y compris quand il est un lien (la règle générale le peignait en bleu nuit). */
   .theme-thira .dossier-nav a:is([aria-current="page"], .agenda-onglet-actif) { background: var(--carte); color: var(--encre); border-color: transparent; }
 }

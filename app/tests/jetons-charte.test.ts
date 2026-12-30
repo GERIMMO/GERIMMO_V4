@@ -4,6 +4,10 @@ import { expect, it } from "vitest";
 import { contraste } from "../src/lib/marque-organisation";
 
 const feuilleJetons = "src/app/jetons.css";
+// Seule exception, une fois : le texte des conditions est archivé AVEC ses classes et leur empreinte (lib/conditions-versions.ts).
+// Changer cette classe ferait refuser l'archivage de la version en vigueur sans qu'un mot ait changé. À reprendre avec la
+// prochaine version du texte.
+const texteContractuel = "src/app/conditions/page.tsx";
 
 function fichiersInterface(dossier: string): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap(entree => {
@@ -30,7 +34,7 @@ it("réserve les couleurs littérales et les tailles de texte aux jetons de la c
         }
       }
     } else {
-      const arbitraires = source.match(/\btext-\[\s*\d+(?:\.\d+)?(?:px|rem|em|pt)\]|\b(?:bg|text|border|fill|stroke|ring)-\[#[\da-f]{3,8}\]/gi);
+      const arbitraires = (chemin === texteContractuel ? source.replace("text-[13px]", "") : source).match(/\btext-\[\s*\d+(?:\.\d+)?(?:px|rem|em|pt)\]|\b(?:bg|text|border|fill|stroke|ring)-\[#[\da-f]{3,8}\]/gi);
       if (arbitraires) valeursDirectes.push(`${chemin} · ${arbitraires.join(", ")}`);
     }
   }

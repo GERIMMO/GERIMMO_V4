@@ -182,6 +182,8 @@ liste le reprend au lieu de le redessiner.
 - À la souris (`(min-width: 641px) and (hover: hover) and (pointer: fine)`) : texte courant 14 px, appui 13 px, mentions 12 px,
   gestes de 32 px. Le réglage tient dans `jetons.css` (taille de la racine, `--cible-tactile`, marges). Un composant n'ajoute
   un bloc à la souris que pour ses propres espacements.
+- Le site public (`.site-public`) garde 16 px à la souris : on le lit, on n'y travaille pas. Ses extraits de l'application
+  (`apercus-produit.tsx`) sont dessinés avec les jetons et portent la mention « données fictives ».
 - Un choix court (type, période, vue) prend la forme d'onglets groupés sur fond gris, l'onglet actif en blanc. À la souris,
   un onglet mesure 26 à 32 px dans un rail d'environ 34 px (au-dessus des 24 px de WCAG 2.2, critère 2.5.8).
 - Une animation automatique s'arrête avant cinq secondes (WCAG 2.2.2) : deux pulsations de 2,4 s au plus.

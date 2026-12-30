@@ -22,6 +22,15 @@ import { ChiffresBien } from "../src/app/agence/[orgId]/parc/[bienId]/chiffres-b
 
 const css = (nom: string) => readFileSync(path.join(__dirname, "../src/app", nom), "utf8");
 
+/** La plus petite taille de `--pas-mention`, en pixels : chaque valeur du jeton, à la plus petite taille racine (87,5 %). */
+function tailleMentionMinimale(): number {
+  const jetons = css("jetons.css");
+  const racines = [16, ...[...jetons.matchAll(/^\s*font-size:\s*([\d.]+)%;/gm)].map(([, v]) => 16 * Number(v) / 100)];
+  const tailles = [...jetons.matchAll(/--pas-mention:\s*([\d.]+)rem;/g)].map(([, v]) => Number(v));
+  expect(tailles.length).toBeGreaterThan(0);
+  return Math.min(...tailles) * Math.min(...racines);
+}
+
 describe("cibleDeTabulation — le piège à focus du tiroir « Menu » (DES-A-09)", () => {
   const liste = ["fermer", "organisation", "accueil", "aide"];
 
@@ -134,15 +143,15 @@ describe("feuilles de style — barres fixes, rail de tablette", () => {
     // aucune règle de masquage ne vise plus `.lib` en bloc : seul le titre de groupe reste caché ailleurs
     expect(rail).not.toMatch(/\.coquille-menu \.lib[\s,][^{]*\{[^}]*display:\s*none/);
     expect(rail).toMatch(/\.coquille-late \.coquille-menu a \.lib\s*\{[^}]*display:\s*block/);
-    expect(rail).toMatch(/\.coquille-late \.coquille-menu a \.lib\s*\{[^}]*font-size:\s*10\.5px/);
+    expect(rail).toMatch(/\.coquille-late \.coquille-menu a \.lib\s*\{[^}]*font-size:\s*var\(--pas-mention\)/);
+    expect(tailleMentionMinimale()).toBeGreaterThanOrEqual(10.5);
     expect(rail).toMatch(/\.coquille-late \.coquille-menu a\s*\{[^}]*flex-direction:\s*column/);
   });
 
   it("DES-A-05 : les libellés du rail locataire ne descendent plus sous 10,5 px", () => {
     const bande = /@media \(min-width: 641px\) and \(max-width: 860px\) \{\s*\.loc-app[\s\S]*?\n\}/.exec(globals)![0];
-    const taille = /\.loc-menu \.lib\s*\{[^}]*font-size:\s*([\d.]+)px/.exec(bande);
-    expect(taille).not.toBeNull();
-    expect(Number(taille![1])).toBeGreaterThanOrEqual(10.5);
+    expect(bande).toMatch(/\.loc-menu \.lib\s*\{[^}]*font-size:\s*var\(--pas-mention\)/);
+    expect(tailleMentionMinimale()).toBeGreaterThanOrEqual(10.5);
   });
 
   it("DES-B-01 / ARC-05 : la piste des listes de cartes de l'artisan et de la page d'un devis ne s'élargit plus avec un nom long", () => {

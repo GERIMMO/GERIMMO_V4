@@ -677,7 +677,7 @@ export async function PaneIncident({
       <RubriqueIncident rubrique="suivi">{estProprietaire && !decisionRequise && decisionCommuns}</RubriqueIncident>
       <RubriqueIncident rubrique="devis"><div id="factures" className="space-y-4"><FacturesIncident orgId={orgId} incidentId={incidentId} imputation={incident.imputation} base={base}
         suiviLocataire={suiviLocataire}/></div></RubriqueIncident>
-      <Link href={`${base}/parc?sel=bien:${incident.bien_id}#consommations`} className={estProprietaire ? "incident-lien-depenses" : "btn-or"}>Dépenses et charges du bien →</Link>
+      <Link href={`${base}/parc/${incident.bien_id}#consommations`} className={estProprietaire ? "incident-lien-depenses" : "btn-or"}>Dépenses et charges du bien →</Link>
       <RubriqueIncident rubrique="suivi">{incident.etat==="clos"?<p id="cloture" className="text-sm">Incident clos{incident.clos_le?` le ${formaterDate(incident.clos_le)}`:""}.</p>:motifsCloture.length>0&&<details id="cloture"><summary className="cursor-pointer py-3 font-medium">Clôturer l’incident</summary><FormulaireCloture orgId={orgId} incidentId={incidentId} motifs={motifsCloture} avertissements={avertissementsDeCloture}/></details>}</RubriqueIncident>
       {chronologie}
     </div></CadreIncident>;

@@ -5,13 +5,15 @@ type Montant = number | string | null;
 export type BailActifDuParc = {
   id: string; lot_id: string; etat: string; chambre_id: string | null;
   loyer_hc: Montant; charges: Montant;
+  type: string; date_debut: string | null; date_fin: string | null; depot_garantie: Montant; revision_irl: boolean | null;
+  locataire_principal: string | null;
   locataire: { nom: string; prenom: string | null } | { nom: string; prenom: string | null }[] | null;
 };
 export type ChambreDuParc = { id: string; lot_id: string };
 
 export async function chargerBauxActifsDuParc(db: SupabaseClient, orgId: string) {
   const lecture = await lireToutesLesPages<BailActifDuParc>((debut, fin) => db.from("baux")
-    .select("id,loyer_hc,charges,lot_id,etat,chambre_id,locataire:persons!baux_locataire_meme_org_fk(nom,prenom)", { count: "exact" })
+    .select("id,loyer_hc,charges,lot_id,etat,chambre_id,type,date_debut,date_fin,depot_garantie,revision_irl,locataire_principal,locataire:persons!baux_locataire_meme_org_fk(nom,prenom)", { count: "exact" })
     .eq("organization_id", orgId).in("etat", ["actif", "preavis"]).order("id").range(debut, fin), bail => bail.id);
   return { data: lecture.lignes, error: lecture.echec };
 }
@@ -57,14 +59,14 @@ export type LotDuPatrimoine = {
 // du parc l'attend (la lecture de l'agence passe par ici depuis le 03/12, PA-VOLUME-06).
 type BienDuPatrimoine = {
   id: string; nom: string; type: string; address_line1: string; postal_code: string;
-  city: string; archived_at: string | null;
+  city: string; archived_at: string | null; annee_construction: number | null; zone_tendue: boolean | null;
 };
 
 /** Les lots se paginent indépendamment : le compte d'une jointure imbriquée ne prouve pas leur exhaustivité. */
 export async function chargerPatrimoineDuParc(db: SupabaseClient, orgId: string) {
   const [biens, lots] = await Promise.all([
     lireToutesLesPages<BienDuPatrimoine>((debut, fin) => db.from("biens")
-      .select("id,nom,type,address_line1,postal_code,city,archived_at", { count: "exact" })
+      .select("id,nom,type,address_line1,postal_code,city,archived_at,annee_construction,zone_tendue", { count: "exact" })
       .eq("organization_id", orgId).order("nom").order("id").range(debut, fin), bien => bien.id),
     lireToutesLesPages<LotDuPatrimoine>((debut, fin) => db.from("lots")
       .select("id,bien_id,nom,etat,surface_m2,pieces,identifiant_fiscal,chauffage,eau_chaude,locaux_privatifs,description,meuble", { count: "exact" })

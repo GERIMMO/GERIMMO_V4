@@ -1,0 +1,122 @@
+/* Biens et locations du propriétaire, d'après la maquette validée le 30/12/2026. Jetons uniquement. */
+.parc { display: grid; gap: 18px; }
+.carte { min-width: 0; padding: 20px 22px 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); scroll-margin-top: 90px; }
+.carte:focus { outline: none; }
+.carte:focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
+.parc [data-ton="urgent"] { color: var(--destructive-soft-foreground); }
+.parc [data-ton="attente"] { color: var(--warning-soft-foreground); }
+.parc [data-ton="bon"] { color: var(--success-soft-foreground); }
+.detenteurs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vide { padding: 14px 0; color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.vide :is(a, button) { min-height: 44px; color: var(--palette-bleu); text-decoration: underline; text-underline-offset: 3px; }
+
+.recherche { display: flex; align-items: center; gap: 8px; max-width: 520px; padding-inline: 14px 4px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-champ); background: var(--carte); }
+.recherche:focus-within { border-color: var(--palette-bleu); box-shadow: 0 0 0 1px var(--palette-bleu); }
+.recherche > svg { flex: none; color: var(--texte-secondaire); }
+.recherche input { flex: 1; min-width: 0; min-height: 46px; border: 0; outline: 0; background: none; font-size: var(--pas-corps); }
+.recherche input::-webkit-search-cancel-button { appearance: none; }
+.recherche button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
+.trouves { flex: none; padding-inline-end: 10px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
+
+/* Les immeubles. */
+.immeubles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.immeubles > li { min-width: 0; }
+.immeuble { display: grid; align-content: start; height: 100%; padding: 17px 19px 15px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); color: var(--encre); transition: border-color var(--duree-rapide) ease; }
+.immeuble:hover { border-color: var(--filet-champ); }
+.immeuble[aria-current] { border-color: var(--palette-bleu); box-shadow: inset 0 0 0 1px var(--palette-bleu), var(--ombre-1); }
+.immeuble strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--pas-sous-titre); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.immeuble small { color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.45; overflow-wrap: anywhere; }
+.occupation { display: flex; align-items: center; gap: 10px; min-height: 24px; margin-top: 10px; font-size: var(--pas-corps); }
+.occupation > i { flex: 1; height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--champagne-vif) 45%, var(--palette-blanc)); }
+.occupation > i > i { display: block; height: 100%; background: var(--palette-bleu-fort); }
+.occupation b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.revenu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin-top: 3px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
+.revenu [data-ton] { font-weight: 600; }
+.tousLesBiens { min-height: 44px; margin-top: 8px; color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Les lots à gauche, le lot choisi à droite. */
+.duo { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 48px; margin-bottom: 8px; }
+.entete h2, .enteteLot h2 { margin: 0; font-size: var(--titre-2); line-height: 1.25; overflow-wrap: anywhere; }
+.entete h2 a:hover, .enteteLot h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lien { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
+.filtres { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
+.filtres button { min-height: 44px; padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
+.filtres button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
+
+.lots { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
+.lots thead th { padding: 8px; border-bottom: 1px solid var(--filet-champ); color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 500; text-align: left; }
+.lots :is(td, th[scope="row"]) { padding: 7px 8px; text-align: left; }
+.lots :is(td, th):nth-child(n + 3) { text-align: right; white-space: nowrap; }
+.lots td:nth-child(2) { overflow-wrap: break-word; }
+.lots tbody tr { position: relative; border-bottom: 1px solid var(--filet); }
+.lots tbody tr:last-child { border-bottom: 0; }
+.lots tbody tr:hover { background: var(--survol); }
+.lots tbody tr[data-choisi] { background: var(--palette-bleu-fond); }
+/* Toute la ligne choisit le lot ; le bouton reste le nom. */
+.lots th button { min-height: 24px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--filet-champ); text-underline-offset: 4px; overflow-wrap: break-word; }
+.lots th button::after { position: absolute; inset: 0; content: ""; cursor: pointer; }
+.lots th button:focus-visible { outline: none; }
+.lots tr:has(button:focus-visible) { outline: 3px solid var(--prestige-champagne-texte); outline-offset: -3px; }
+.lots th small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 400; }
+.lots td[data-ton] { font-weight: 600; }
+.lots th .quiTelephone { display: none; }
+.aucun { color: var(--texte-secondaire); }
+
+.enteteLot p { margin-top: 2px; color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.locataire { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--palette-panneau); }
+.locataire > span { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--palette-bleu-fort); color: var(--palette-blanc); font-weight: 600; }
+.locataire > div { flex: 1; min-width: 0; }
+.locataire b { display: block; font-size: var(--pas-corps); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.locataire small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.4; }
+.locataire > a, .gestes a { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; text-align: center; }
+:is(.locataire, .gestes) > a:hover { border-color: var(--marque); background: var(--survol); }
+.reperes { margin: 14px 0 0; }
+.reperes > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
+.reperes dt { color: var(--texte-secondaire); }
+.reperes dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gestes a[data-principal] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
+.gestes a[data-principal]:hover { background: color-mix(in srgb, var(--marque) 88%, var(--palette-blanc)); }
+.libre { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: var(--palette-panneau); font-size: var(--pas-corps); line-height: 1.5; }
+.parc .libre[data-ton="attente"] { background: var(--warning-soft); color: var(--encre); }
+.libre b { display: block; }
+.avant { margin: 16px 0 6px; font-size: var(--pas-corps); font-weight: 700; }
+.controles { margin: 0; padding: 0; list-style: none; }
+.controles li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
+.controles li > span { flex: 1; min-width: 0; }
+.controles i { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border: 2px solid var(--palette-barre-attente); border-radius: 50%; }
+.controles li[data-fait="true"] i { border-color: var(--success); background: var(--success); color: var(--palette-blanc); }
+.controles b { font-size: var(--pas-appui); font-weight: 600; }
+.controles a { display: inline-flex; align-items: center; min-height: 44px; color: var(--warning-soft-foreground); font-size: var(--pas-appui); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.preparation a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* L'immeuble en règle : le trait dit l'état, le mot aussi. */
+.regles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px 26px; margin: 0; padding: 0; list-style: none; }
+.regles li { display: grid; align-content: start; min-width: 0; padding-top: 10px; border-top: 3px solid var(--success); font-size: var(--pas-corps); line-height: 1.4; }
+.regles li[data-ton="attente"] { border-color: var(--palette-barre-attente); }
+.regles li > strong { font-weight: 600; }
+.regles li > b { color: var(--encre); font-weight: 700; }
+.regles li > span { color: var(--texte-secondaire); overflow-wrap: anywhere; }
+
+.pied { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 24px; margin-top: 18px; font-size: var(--pas-corps); }
+.pied :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pied ul { margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 1099px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .parc { gap: 14px; }
+  .carte { padding: 16px; }
+  .immeubles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .filtres { width: 100%; }
+  .filtres button { flex: 1; padding-inline: 4px; }
+  .lots :is(td, th) { padding-inline: 4px; }
+  /* Au téléphone : le lot et son locataire à gauche, l'état à droite ; le reste se lit dans la fiche. */
+  .lots :is(td, th):is(:nth-child(2), :nth-child(3), :nth-child(4)) { display: none; }
+  .lots th .quiTelephone { display: block; }
+  .lots td:last-child { white-space: normal; }
+  .locataire { flex-wrap: wrap; }
+  .gestes a { flex: 1 1 auto; }
+}
+@media (max-width: 240px) { .filtres { flex-wrap: wrap; } .occupation, .reperes > div { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .immeuble { transition: none; } }

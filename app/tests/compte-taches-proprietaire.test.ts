@@ -23,7 +23,6 @@ vi.mock("@/lib/incidents-verifications", () => ({ chargerIncidentsVerifications:
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 vi.mock("@/lib/portefeuille", async importer => ({ ...await importer<typeof import("@/lib/portefeuille")>(), lotsDuPortefeuille: async () => null }));
 vi.mock("@/components/suivi-echeanciers-charges", () => ({ SuiviEcheanciersCharges: () => null }));
-vi.mock("@/components/conseils-accueil-proprietaire", () => ({ ConseilsAccueilProprietaire: () => null }));
 vi.mock("@/components/accueil-bienvenue", () => ({ AccueilBienvenue: () => null }));
 vi.mock("@/components/parcours-demarrage", () => ({ ParcoursDemarrage: () => null }));
 vi.mock("@/components/actions-rapides-incident", () => ({ ActionsRapidesIncident: () => null }));

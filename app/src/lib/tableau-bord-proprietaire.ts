@@ -51,9 +51,14 @@ export const lireFinancesAnnee = cache(async (db: SupabaseClient, orgId: string,
 
 export type BienAccueil = { id: string; nom: string; city: string | null };
 export const lireBiensAccueil = cache(async (db: SupabaseClient, orgId: string): Promise<BienAccueil[] | null> => {
-  const r = await lireToutesLesPages<BienAccueil>((debut, fin) => db.from("biens").select("id,nom,city", { count: "exact" })
-    .eq("organization_id", orgId).is("archived_at", null).order("nom").order("id").range(debut, fin), b => b.id);
-  return r.echec ? null : r.lignes;
+  // Une rupture de transport ne fait pas tomber le tableau de bord : le nom du bien manque, les loyers et les tâches restent.
+  try {
+    const r = await lireToutesLesPages<BienAccueil>((debut, fin) => db.from("biens").select("id,nom,city", { count: "exact" })
+      .eq("organization_id", orgId).is("archived_at", null).order("nom").order("id").range(debut, fin), b => b.id);
+    return r.echec ? null : r.lignes;
+  } catch {
+    return null;
+  }
 });
 
 export type LigneImmeuble = BienAccueil & { lots: number; loues: number; encaisse: number | null; reste: number | null };

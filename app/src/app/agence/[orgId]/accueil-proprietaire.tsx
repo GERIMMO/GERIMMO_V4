@@ -1,5 +1,4 @@
 import { titreAlerteLisible } from "@/lib/reperes-intervention";
-import { deElide } from "@/lib/elision";
 import { chargerTachesConsommations } from "@/lib/taches-consommations";
 import { SuiviEcheanciersCharges } from "@/components/suivi-echeanciers-charges";
 import { Suspense } from "react";
@@ -15,7 +14,6 @@ import { chargerPilotageProprietaire } from "@/lib/pilotage-proprietaire";
 import { ParcoursDemarrage } from "@/components/parcours-demarrage";
 import { RappelsLoyers } from "@/components/rappels-loyers";
 import { ActionsAccueilProprietaire } from "@/components/actions-accueil-proprietaire";
-import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { lireEcheancesMensuelles } from "@/lib/suivi-mensuel-loyers";
 import { AccueilBienvenue } from "@/components/accueil-bienvenue";

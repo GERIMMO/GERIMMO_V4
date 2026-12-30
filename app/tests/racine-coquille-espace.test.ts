@@ -381,4 +381,3 @@ describe("accueil : les alertes ouvrent de vraies actions sur le bon incident", 
 // Composant serveur asynchrone, testé séparément avec ses données et droits.
 vi.mock("@/components/suivi-echeanciers-charges", () => ({ SuiviEcheanciersCharges: () => null }));
 
-vi.mock("@/components/conseils-accueil-proprietaire", () => ({ ConseilsAccueilProprietaire: () => null }));

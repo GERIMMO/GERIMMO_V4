@@ -10,7 +10,6 @@ vi.mock("@/lib/pilotage-proprietaire", () => ({ chargerPilotageProprietaire: m.p
 vi.mock("@/lib/lecture-verifications-proprietaire", () => ({ chargerVerificationsProprietaire: m.verifications }));
 vi.mock("@/lib/incidents-verifications", () => ({ chargerIncidentsVerifications: async () => ({ incidents: new Map(), indisponible: false }) }));
 vi.mock("@/components/suivi-echeanciers-charges", () => ({ SuiviEcheanciersCharges: () => null }));
-vi.mock("@/components/conseils-accueil-proprietaire", () => ({ ConseilsAccueilProprietaire: () => null }));
 vi.mock("@/components/accueil-bienvenue", () => ({ AccueilBienvenue: () => null }));
 vi.mock("@/components/parcours-demarrage", () => ({ ParcoursDemarrage: (props: { premierBien?: boolean }) => { m.demarrage(props); return createElement("p", null, "GUIDE PREMIÈRE LOCATION"); } }));
 vi.mock("@/components/actions-rapides-incident", () => ({ ActionsRapidesIncident: () => null }));
@@ -94,7 +93,7 @@ describe("accueil propriétaire : patrimoine et locations", () => {
     const chiffres = chiffresDuPatrimoine(await rendre());
     const ouverturesParc = [...chiffres.matchAll(/<a [^>]*href="\/espace\/org\/parc"[^>]*>([\s\S]*?)<\/a>/g)];
     expect(ouverturesParc).toHaveLength(1);
-    expect(texte(ouverturesParc[0][1])).toMatch(/Patrimoine 2 biens.*2 lots.*Locations en cours 1 contrat.*1 lot occupé/);
+    expect(texte(ouverturesParc[0][1])).toMatch(/50 % d’occupation, 1 lot sur 2/);
     expect(chiffres).toContain('href="/espace/org/loyers"');
   });
 
@@ -109,8 +108,8 @@ describe("accueil propriétaire : patrimoine et locations", () => {
     m.pilotage.mockResolvedValue({ ...pilotage(), patrimoine: null });
     const html = await rendre();
     const chiffres = chiffresDuPatrimoine(html);
-    expect(texte(chiffres)).toMatch(/Patrimoine.*Patrimoine indisponible.*Locations en cours.*Locations indisponibles/);
-    expect(texte(chiffres)).not.toMatch(/0 (?:bien|lot|contrat)/);
+    expect(texte(chiffres)).toMatch(/Patrimoine indisponible, locations indisponibles/);
+    expect(texte(chiffres)).not.toMatch(/\d+ (?:%|bien|lot|contrat)/);
     expect(html).toMatch(/role="alert"[^>]*>Certains chiffres n’ont pas pu être vérifiés/);
   });
 });
@@ -132,7 +131,7 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     ] : [] }));
     const html = await rendre();
     expect(html).toContain('aria-valuenow="40"');
-    expect(html).toContain("400,00");
+    expect(html).toMatch(/400\s€<\/b><small>encaissés sur 1\s000\s€/);
     expect(m.rpc).toHaveBeenCalledWith("quittancement_mois", { p_org: "org", p_mois: expect.stringMatching(/^\d{4}-\d{2}-01$/) });
     expect(html).toContain("Actions rapides");
     expect(html).toContain("À faire maintenant");
@@ -147,7 +146,9 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
       { lot_id: "lot", montant_du: 500, montant_couvert: 0, statut: "impaye" },
     ] : [] }));
     const texte = (await rendre()).replace(/[\u00a0\u202f]/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(texte).toContain("Attendu 1 332,00 € Reçu 192,00 € À encaisser 500,00 € Repris au décompte de départ 640,00 €");
+    expect(texte).toContain("192 € encaissés sur 1 332 €");
+    expect(texte).toContain("500 € à encaisser, 1 loyer");
+    expect(texte).toContain("640 € repris au décompte de départ");
     m.rpc.mockImplementation(async (nom: string) => ({ error: null, data: nom === "quittancement_mois" ? [
       { lot_id: "lot", montant_du: 640, montant_couvert: 0, statut: "impaye" },
     ] : [] }));
@@ -162,7 +163,7 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
       : [] }));
     const html = await rendre();
     expect(html).toContain("Loyers du mois");
-    expect(html).toContain("640,00");
+    expect(html).toMatch(/encaissés sur 640\s€/);
     expect(m.demarrage).not.toHaveBeenCalledWith(expect.objectContaining({ premierBien: true }));
   });
 
@@ -208,7 +209,7 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     m.verifications.mockResolvedValue(lecture());
     const apres = await rendre();
     expect(apres).toContain("Aucune tâche détectée");
-    expect(apres).toContain("Patrimoine");
+    expect(apres).toContain("Votre patrimoine en bref");
     expect(apres).not.toContain('data-signal-alerte="true"');
   });
 
@@ -297,17 +298,17 @@ describe("accueil : compte neuf et fin du tutoriel", () => {
     expect(html).toContain("Votre patrimoine en bref");
     expect(html).toContain("700,00");
   });
-  it("montre trois tâches, puis les suivantes sur demande, sans les supprimer", async () => {
-    m.verifications.mockResolvedValue(lecture(Array.from({ length: 6 }, (_, i) => action(`Demande ${i + 1}`))));
+  it("montre cinq tâches, puis les suivantes sur demande, sans les supprimer", async () => {
+    m.verifications.mockResolvedValue(lecture(Array.from({ length: 8 }, (_, i) => action(`Demande ${i + 1}`))));
     const html = await rendre();
     const avantDepliage = html.slice(0, html.indexOf("<details"));
     const boutonPlus = '<button type="button" aria-controls="taches-proprietaire-suite" aria-expanded="false">Plus';
-    expect(html.indexOf(boutonPlus)).toBeGreaterThan(html.indexOf("Demande 6"));
+    expect(html.indexOf(boutonPlus)).toBeGreaterThan(html.indexOf("Demande 8"));
     expect(html).toContain('<details id="taches-proprietaire-suite"');
     expect(avantDepliage).not.toContain("Autres tâches à faire");
     expect(html).toContain("Autres tâches à faire");
-    for (const n of [1, 2, 3]) expect(avantDepliage).toContain(`Demande ${n}`);
-    for (const n of [4, 5, 6]) {
+    for (const n of [1, 2, 3, 4, 5]) expect(avantDepliage).toContain(`Demande ${n}`);
+    for (const n of [6, 7, 8]) {
       expect(avantDepliage).not.toContain(`Demande ${n}`);
       expect(html).toContain(`Demande ${n}`);
     }

@@ -139,6 +139,9 @@ const renvois = new Map([
   ["/espaces", (url) => /^\/(?:agence|espace|locataire)\/[^/]+$/.test(url.pathname) || ["/artisan", "/admin/brief"].includes(url.pathname)],
   ["/nouveau-mot-de-passe", (url) => url.pathname === "/connexion" && url.searchParams.get("raison") === "lien-invalide"],
 ]);
+const renvoisObligatoires = new Set([
+  "/agence/[orgId]/diagnostics/[diagnosticId]", "/agence/[orgId]/incidents/[incidentId]", "/agence/[orgId]/lots/[lotId]",
+]);
 const rapportsAnterieurs = (process.env.E2E_AUDIT_SOURCES ?? "").split(delimiter).filter(Boolean);
 const cas = pages.filter(page => !rapportsAnterieurs.length && (!filtres.length || filtres.some(filtre => page.route.includes(filtre)))).flatMap((page) => {
   const ordonnees = page.variantes.filter(v => v.chemin).sort((a, b) => {
@@ -207,6 +210,12 @@ async function observer(page, essai) {
   let resultat;
   try {
     const reponse = await page.goto(chemin.href, { waitUntil: "domcontentloaded", timeout: 30_000 });
+    const attendreRenvoi = type === "référence" ? renvois.get(essai.route)
+      : type === "fiche absente" && essai.route === "/agence/[orgId]/diagnostics/[diagnosticId]"
+        ? url => url.searchParams.get("source_introuvable") === "diagnostic" : null;
+    if (attendreRenvoi) {
+      await page.waitForURL(attendreRenvoi, { waitUntil: "domcontentloaded", timeout: 10_000 }).catch(() => undefined);
+    }
     await page.locator("body").waitFor({ state: "visible", timeout: 10_000 });
     const panneau = page.locator('.fixed.z-50 button[aria-label="Fermer"]').first();
     if (await panneau.isVisible()) await panneau.click({ timeout: 3_000 }).catch(() => undefined);
@@ -215,13 +224,16 @@ async function observer(page, essai) {
     const urlFinale = new URL(page.url());
     const destination = urlFinale.pathname;
     const introuvable = reponse?.status() === 404 || /^(404|Cette page est introuvable)$/i.test(releve.titre ?? "");
+    const diagnosticAbsent = type === "fiche absente" && urlFinale.searchParams.get("source_introuvable") === "diagnostic"
+      && releve.texte.includes("Le diagnostic lié à cette alerte n’est plus disponible");
     const memePage = destination === chemin.pathname;
     const incident = Boolean((reponse?.status() ?? 0) >= 500 || erreursJS.length || releve.debordementPx > 8);
     const attenduObserve = !essai.attendu || releve.texte.includes(essai.attendu);
     const renvoiAttendu = type === "référence" && renvois.get(essai.route)?.(urlFinale);
-    const attenteSatisfaite = type === "fiche absente" ? introuvable
-      : (memePage || renvoiAttendu) && !introuvable && Boolean(releve.texte) && attenduObserve;
-    const etat = introuvable || incident ? "erreur" : !memePage ? "redirection" :
+    const bonneDestination = renvoiAttendu || (memePage && !renvoisObligatoires.has(essai.route));
+    const attenteSatisfaite = type === "fiche absente" ? introuvable || diagnosticAbsent
+      : bonneDestination && !introuvable && Boolean(releve.texte) && attenduObserve;
+    const etat = introuvable || incident || diagnosticAbsent ? "erreur" : !memePage ? "redirection" :
       essai.etatAttendu && attenduObserve ? `${essai.etatAttendu} · scénario observé` :
         releve.titresVides.length && !releve.tableaux ? "vide visible" :
       releve.tableaux ? "rempli visible" : "rendu de référence";
@@ -253,8 +265,12 @@ async function groupe(essais) {
   try {
     await context.route("**/*", route => [cible.origin, api.origin].includes(new URL(route.request().url()).origin)
       ? route.continue() : route.abort());
-    const page = await context.newPage();
-    for (const essai of essais) await observer(page, essai);
+    for (const essai of essais) {
+      // Une redirection App Router peut être résolue après l’événement DOMContentLoaded.
+      // Un nouvel onglet évite qu’elle interrompe la navigation de l’essai suivant.
+      const page = await context.newPage();
+      try { await observer(page, essai); } finally { await page.close(); }
+    }
     console.log(`${variante.profil} · ${largeur} px · ${essais.length} relevés enregistrés`);
   } finally { await context.close(); }
 }
@@ -310,6 +326,6 @@ details{padding:.75rem 1rem;margin:.5rem 0;border:1px solid #cbd5e1;border-radiu
 table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.8rem 0}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #cbd5e1}a{color:#174a9d}
 </style><main><h1>Lot D · Inventaire et rendu</h1><p>${pages.length} pages physiques · ${totaux}.</p>
 <p>Commit <code>${commit}</code> · ${rapport.navigateur} · Banc local · ${rapport.date}.</p>
-<p>Les états vide et rempli qualifient respectivement un guide vide rendu ou des lignes de tableau visibles. L’état d’erreur vérifié correspond au rejet d’une fiche absente. Les autres formes de rendu apparaissent dans le détail, et les effets des commandes se vérifient dans les parcours distincts.</p>
+<p>Les états vide et rempli sont attestés par un guide vide, des lignes visibles ou un scénario qui vérifie son résultat. Les erreurs sont vérifiées par une fiche absente ou par un scénario fonctionnel qui observe un refus. Le détail indique les gestes éprouvés et les commandes simplement relevées.</p>
 <p><a href="audit.json">Données du rapport</a></p>${lignes}</main></html>`, "utf8");
 console.log(`${pages.length} pages physiques · ${rendu.size} parcourues · ${resultats.length} relevés.`);

@@ -29,6 +29,8 @@ const banc = vi.hoisted(() => ({
   adhesion: null as unknown,
   bail: null as unknown,
   superAdmin: false,
+  personnes: [] as { id: string; nom: string; prenom: string; email: string; date_naissance?: string }[],
+  participants: [] as unknown[],
 }));
 
 vi.mock("next/navigation", () => ({
@@ -72,7 +74,9 @@ vi.mock("@/lib/supabase/server", () => {
       case "lots":
         return { id: "33333333-3333-4333-8333-333333333333", nom: "Studio du port", bien_id: "44444444-4444-4444-8444-444444444444", meuble: false, colocation_loyer_reference: null, bien: { zone_tendue: true, copropriete: false } };
       case "persons":
-        return [{ id: "55555555-5555-4555-8555-555555555555", nom: "Martin", prenom: "Léa", email: "lea@example.org" }];
+        return banc.personnes;
+      case "bail_personnes":
+        return banc.participants;
       default:
         return [];
     }
@@ -149,6 +153,8 @@ beforeEach(() => {
   banc.adhesion = PROFILS.proprietaire;
   banc.bail = bail();
   banc.superAdmin = false;
+  banc.personnes = [{ id: LOCATAIRE, nom: "Martin", prenom: "Léa", email: "lea@example.org" }];
+  banc.participants = [];
 });
 
 // ── Tests ─────────────────────────────────────────────────────────────────
@@ -212,4 +218,32 @@ describe("fiche d'un bail en cours : rappel des conseils, à côté des garants"
     const html = await fiche();
     expect(occurrences(html, RAPPEL)).toBe(0);
   });
+});
+
+it("récapitule la minorité connue du locataire principal et du colocataire encore présent avant la signature", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-29T13:00:00Z"));
+  try {
+    banc.adhesion = PROFILS.adminAgence;
+    banc.bail = bail({ etat: "brouillon", type: "colocation" });
+    const dateNaissance = "2008-12-30";
+    banc.personnes[0].date_naissance = dateNaissance;
+    banc.personnes.push(
+      { id: "colocataire", nom: "Dupont", prenom: "Camille", email: "camille@example.org" },
+      { id: "garant", nom: "Dubois", prenom: "Sam", email: "sam@example.org" },
+      { id: "depart", nom: "Durand", prenom: "Lou", email: "lou@example.org" },
+    );
+    banc.participants = [
+      { id: "p1", person_id: "colocataire", role: "colocataire", date_depart: null, person: { date_naissance: dateNaissance, qualite: "Personne physique" } },
+      { id: "p2", person_id: "garant", role: "garant", date_depart: null, person: { date_naissance: dateNaissance, qualite: "Personne physique" } },
+      { id: "p3", person_id: "depart", role: "colocataire", date_depart: "2026-12-01", person: { date_naissance: dateNaissance, qualite: "Personne physique" } },
+    ];
+    const html = await fiche();
+    expect(html).toContain("Léa Martin a moins de 18 ans.");
+    expect(html).toContain("Camille Dupont a moins de 18 ans.");
+    expect(html).not.toContain("Sam Dubois a moins de 18 ans.");
+    expect(html).not.toContain("Lou Durand a moins de 18 ans.");
+  } finally {
+    vi.useRealTimers();
+  }
 });

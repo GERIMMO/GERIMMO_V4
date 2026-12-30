@@ -66,9 +66,10 @@ describe.skipIf(!chrome)("Personnes du bail : parcours sans détour", () => {
     await qualite.selectOption("SCI familiale");
     expect(await page.getByLabel("Prénom *",{exact:true}).count()).toBe(0);
     await page.getByLabel("Raison sociale *",{exact:true}).fill("SCI Exemple");
+    await page.getByLabel("SIREN (facultatif)",{exact:true}).fill("012 345 674");
     await page.getByRole("button", {name:"Enregistrer la fiche",exact:true}).click();
     await page.waitForFunction(() => window.__personnesBailEnvois.length === 1);
-    expect((await page.evaluate(() => window.__personnesBailEnvois))[0]).toMatchObject({qualite:"SCI familiale",morale:"on",nom:"SCI Exemple"});
+    expect((await page.evaluate(() => window.__personnesBailEnvois))[0]).toMatchObject({qualite:"SCI familiale",morale:"on",nom:"SCI Exemple",siren:"012 345 674"});
   });
   it("sans personne disponible, ouvre la création ; Annuler quitte sans créer de fiche", async () => {
     await page.getByRole("button",{name:"Choisir un locataire",exact:true}).click();
@@ -89,6 +90,35 @@ describe.skipIf(!chrome)("Personnes du bail : parcours sans détour", () => {
     await page.getByRole("button",{name:"Utiliser ce locataire",exact:true}).click();
     await page.waitForFunction(()=>window.__personnesBailEnvois.length===1);
     expect((await page.evaluate(()=>window.__personnesBailEnvois))[0]).toMatchObject({person_id:"existante",role:"principal"});
+  });
+  it.each([1440, 390])("signale un locataire mineur sans bloquer sa sélection à %i px", async largeur => {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    // Il est encore le 28 en UTC, mais déjà le jour de la majorité à Paris.
+    await page.clock.setFixedTime(new Date("2026-12-28T23:30:00Z"));
+    await page.goto("http://localhost/banc?scenario=mineur");
+    await page.getByRole("button", { name: "Choisir un locataire", exact: true }).click();
+    const choix = page.getByLabel("Choisir un locataire enregistré", { exact: true });
+    const signalement = page.getByRole("status").filter({ hasText: "Hélène Leroy a moins de 18 ans." });
+    await choix.selectOption("principal");
+    expect(await page.getByText("a moins de 18 ans.").count()).toBe(0);
+    await choix.selectOption("autre");
+    expect(await page.getByText("a moins de 18 ans.").count()).toBe(0);
+    await choix.selectOption("existante");
+    await signalement.waitFor();
+    expect(await signalement.textContent()).toContain("représentant légal");
+    const boite = await signalement.boundingBox();
+    expect(boite && boite.x >= 0 && boite.x + boite.width <= largeur).toBe(true);
+    await page.getByRole("button", { name: "Utiliser ce locataire", exact: true }).click();
+    await page.waitForFunction(() => window.__personnesBailEnvois.length === 1);
+    expect(await page.evaluate(() => window.__personnesBailEnvois[0])).toMatchObject({ person_id: "existante", role: "principal" });
+  });
+  it("signale à la relecture le colocataire même s’il est déjà rattaché", async () => {
+    await page.clock.setFixedTime(new Date("2026-12-29T13:00:00Z"));
+    await page.goto("http://localhost/banc?scenario=mineur_colocation");
+    const carte = page.locator("#completer-personne-existante");
+    await carte.getByRole("status").filter({ hasText: "Hélène Leroy a moins de 18 ans." }).waitFor();
+    expect(await carte.getByText("Colocataire", { exact: true }).isVisible()).toBe(true);
+    expect(await page.getByRole("status").filter({ hasText: "a moins de 18 ans." }).count()).toBe(1);
   });
   it("propose la fiche connue dès que son e-mail est saisi et empêche de la créer en double", async () => {
     await page.goto("http://localhost/banc?scenario=annuaire");

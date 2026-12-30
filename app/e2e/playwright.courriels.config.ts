@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 import path from 'node:path';
-import commun from './playwright.config';
+import commun, { prechargerBanFictive } from './playwright.config';
 
 // Passe distincte : le reste de la suite vérifie aussi le fournisseur absent.
 // Même build, même base fictive ; seul le processus serveur utilise le transport local.
@@ -22,7 +22,7 @@ export default defineConfig({
       env: {
         RESEND_API_KEY: 'fictif-sans-service',
         COURRIELS_CHIFFREMENT_CLE: 'cd'.repeat(32),
-        NODE_OPTIONS: `--max-old-space-size=4096 --require=${JSON.stringify(path.resolve(__dirname, 'local/reseau-fictif.cjs'))}`,
+        NODE_OPTIONS: `--max-old-space-size=4096 --require=${JSON.stringify(path.resolve(__dirname, 'local/reseau-fictif.cjs'))} ${prechargerBanFictive}`,
       },
     },
   ],

@@ -2,8 +2,8 @@
  * Audit des écrans du 05/12/2026, P-20 (point 5 du plan) : sur le même compte, l'accueil du propriétaire annonçait
  * « 23 tâches dans vos logements » et « À faire » « 26 à traiter ». L'accueil comptait la ligne des loyers pour 1
  * quelle que soit le nombre d'échéances, et quatre tâches que « À faire » ne listait pas (location à préparer, avis de
- * taxe foncière) ; « À faire » comptait chaque échéance et chaque demande. Un seul calcul maintenant
- * (lib/compte-taches-proprietaire.ts) : les deux écrans disent le même nombre, et « À faire » liste tout ce qu'il compte.
+ * taxe foncière) ; « À faire » comptait chaque échéance et chaque demande. Les deux écrans partagent le calcul
+ * de lib/compte-taches-proprietaire.ts. Le total est affiché sur « À faire », qui liste tout ce qu'il compte.
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -124,7 +124,7 @@ describe("le poids des lignes de l’accueil", () => {
   });
 });
 
-describe("un seul chiffre pour l’accueil et « À faire »", () => {
+describe("un calcul partagé par l’accueil et « À faire »", () => {
   it("dit chaque partie dans l’ordre de la page et tait les zéros", () => {
     expect(detaillerCompteTaches({ total: 30, loyers: 8, locations: 12, rapports: 0, alertes: 6, autres: 4 }))
       .toBe("8 échéances de loyer · 12 sur les locations · 4 autres tâches · 6 alertes");
@@ -134,14 +134,14 @@ describe("un seul chiffre pour l’accueil et « À faire »", () => {
     expect(compte).toEqual({ total: 6, loyers: 3, locations: 1, rapports: 0, alertes: 1, autres: 1 });
   });
 
-  it("le même compte donne le même nombre sur les deux écrans (cas du banc : loyers sur plusieurs mois, incident, location, taxe foncière)", async () => {
+  it("le tableau présente les demandes et « À faire » affiche le total détaillé", async () => {
     const actions = [bail("dpe-1"), bail("dpe-2"), bail("edl-3", true), alerte("1", "i1", true), alerte("2", "i1"), alerte("3", null)];
     const loyers = [loyer({ appel_id: "septembre", periode: "2026-09-01", date_echeance: "2026-09-05" }), loyer({}),
       loyer({ appel_id: "autre", bail_id: "bail-2" })];
     m.verifications.mockResolvedValue(lecture(actions, loyers));
     // 3 échéances + 6 actions + 2 autres tâches (le studio sans bail, l'avis de taxe foncière).
     const tableau = await accueil();
-    expect(tableau).toContain("11 tâches dans vos logements");
+    expect(tableau).not.toContain("tâches dans vos logements");
     expect(tableau).toContain("Confirmer les loyers reçus");
     const page = await aFaire();
     expect(page).toContain("11 à traiter");
@@ -156,7 +156,6 @@ describe("un seul chiffre pour l’accueil et « À faire »", () => {
     m.consommations.mockResolvedValue({ taches: [], indisponible: false });
     m.pilotage.mockResolvedValue({ ...(await m.pilotage()), patrimoine: { biens: 1, lots: [lotLibre], contrats: 1, lotsOccupes: 1, lotsSansBail: [], lotsEnPreparation: [], chambresSansBail: 0 } });
     const tableau = await accueil();
-    expect(tableau).toContain("1 tâche dans vos logements");
     expect(tableau).toContain("Suivre les loyers impayés");
     expect(tableau).toContain("1 échéance due, suivi en cours");
     expect(await aFaire()).toContain("1 à traiter");
@@ -187,7 +186,6 @@ describe("lot A de l’audit visuel (15/12/2026) : « À faire » dit le chiffre
     expect(page).not.toContain("2 autres tâches.");
     expect(page).not.toContain("tâches dans vos logements");
     expect(page).toContain("Saisir l’avis de taxe foncière 2026");
-    // L’accueil garde son compteur : c’est le seul chiffre de sa carte.
-    expect(await accueil()).toContain("2 tâches dans vos logements");
+    expect(await accueil()).not.toContain("tâches dans vos logements");
   });
 });

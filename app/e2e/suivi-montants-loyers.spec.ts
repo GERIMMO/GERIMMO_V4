@@ -62,7 +62,7 @@ for (const largeur of [390, 768, 1440]) test(`suivi des loyers : SCI, versement 
     await connecterVers(page, email, motDePasse, espace);
     await expect(page.locator(groupe).first()).toContainText(montantTousBiens);
     await expect(page.locator(groupe).first()).not.toContainText("Compensé");
-    await expect(page.getByRole("heading", { name: /À faire maintenant.*tâches? dans vos logements/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "À faire maintenant", exact: true })).toBeVisible();
     expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
     await page.getByRole("main").screenshot({ scale: "css", path: join(captures, `accueil-${largeur}.png`) });
     await page.getByRole("link", { name: "D’où vient ce total ?" }).click();

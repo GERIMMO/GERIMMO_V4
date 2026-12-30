@@ -120,7 +120,7 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     m.consommations.mockResolvedValue({ taches: [{ cle: "repartition:f", type: "facture_repartition", titre: "Répartir la facture EAU-TEST", detail: null, contexte: "Eau", lieu: null, echeance: null, href: "/espace/org/parc/bien#consommations", geste: "Préparer", nature: "demande" }], indisponible: false });
     const html = await rendre();
     expect(html).toContain("Répartir la facture EAU-TEST");
-    expect(html).toContain('1 tâche dans vos logements');
+    expect(html).not.toContain('data-signal-alerte="true"');
     m.consommations.mockResolvedValue({ taches: [], indisponible: true });
     expect(await rendre()).toContain("La liste peut être incomplète");
     expect(await rendre()).not.toContain("Aucune tâche détectée");
@@ -187,10 +187,9 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     expect(html).toContain("1 échéance à vérifier");
     expect(html).not.toContain("avant toute relance");
   });
-  it("compte toutes les demandes du même espace et affiche les urgences en premier", async () => {
+  it("affiche les urgences du même espace en premier", async () => {
     m.verifications.mockResolvedValue(lecture([action("Urgence TEST", true), action("Demande courante TEST")], true));
     const html = await rendre();
-    expect(html).toContain('3 tâches dans vos logements');
     const carteTaches = html.split('id="taches-proprietaire"')[1];
     expect(carteTaches).toContain("Demande courante TEST");
     expect(carteTaches.indexOf("Urgence TEST")).toBeLessThan(carteTaches.indexOf("Confirmer les loyers reçus"));
@@ -201,25 +200,29 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
   it("oriente les demandes courantes vers la liste visible, puis revient au patrimoine une fois traitées", async () => {
     m.verifications.mockResolvedValue(lecture([action("Demande TEST")]));
     const html = await rendre();
-    expect(html).toContain('1 tâche dans vos logements');
-    expect(html).toContain('href="/espace/org/alertes"');
+    expect(html).toMatch(/<h2 id="taches-proprietaire-titre">À faire maintenant<\/h2>/);
+    expect(html).toMatch(/<a [^>]*data-signal-alerte="true"[^>]*>(?:(?!<\/a>)[\s\S])*Demande TEST/);
+    expect(html).not.toContain("Mettre le clignotement en pause");
+    expect(html).not.toContain('Toutes les demandes');
+    expect(html).not.toContain('aria-controls="taches-proprietaire-suite"');
     m.verifications.mockResolvedValue(lecture());
     const apres = await rendre();
     expect(apres).toContain("Aucune tâche détectée");
     expect(apres).toContain("Patrimoine");
-    expect(apres).not.toContain('1 tâche dans vos logements');
+    expect(apres).not.toContain('data-signal-alerte="true"');
   });
 
-  it("réunit les demandes et préparations dans un seul compteur", async () => {
+  it("réunit les demandes, diagnostics et préparations dans la même liste", async () => {
     const donnees = pilotage();
     const loue = { ...lot, id: "loue", nom: "T2 loué", etat: "loue" };
     m.pilotage.mockResolvedValue({ ...donnees, patrimoine: { ...donnees.patrimoine, lots: [lot, loue], lotsSansBail: [lot] },
       diagnostics: [{ id: "dpe", lot_id: "loue", classe_dpe: "F", date_realisation: "2020-01-01", lot: loue }] });
     m.verifications.mockResolvedValue(lecture([action("Demande TEST")]));
     const html = await rendre();
-    expect(html).toContain('href="/espace/org/alertes"');
+    expect(html).toContain("Demande TEST");
+    expect(html).toContain("Vérifier les conditions de location");
+    expect(html).toContain("Le logement est prêt pour son bail");
     expect(html).not.toContain("À vérifier</span>");
-    expect(html).toContain('3 tâches dans vos logements');
   });
 
   it("le montant des échéances du mois mène à leur détail avec une aide sur les encaissements", async () => {
@@ -238,7 +241,6 @@ describe("accueil propriétaire : priorités et tâches à leur place", () => {
     expect(html).toContain("Demande connue");
     expect(html).toContain("La liste peut être incomplète");
     expect(html).not.toContain("Aucune tâche");
-    expect(html).toContain('1 tâche connue');
   });
 
   it("garde la préparation accessible après une rupture de transport du contrôle", async () => {
@@ -299,12 +301,16 @@ describe("accueil : compte neuf et fin du tutoriel", () => {
     m.verifications.mockResolvedValue(lecture(Array.from({ length: 6 }, (_, i) => action(`Demande ${i + 1}`))));
     const html = await rendre();
     const avantDepliage = html.slice(0, html.indexOf("<details"));
+    const boutonPlus = '<button type="button" aria-controls="taches-proprietaire-suite" aria-expanded="false">Plus';
+    expect(html.indexOf(boutonPlus)).toBeGreaterThan(html.indexOf("Demande 6"));
+    expect(html).toContain('<details id="taches-proprietaire-suite"');
+    expect(avantDepliage).not.toContain("Autres tâches à faire");
+    expect(html).toContain("Autres tâches à faire");
     for (const n of [1, 2, 3]) expect(avantDepliage).toContain(`Demande ${n}`);
     for (const n of [4, 5, 6]) {
       expect(avantDepliage).not.toContain(`Demande ${n}`);
       expect(html).toContain(`Demande ${n}`);
     }
-    expect(html).toContain('6 tâches dans vos logements');
-    expect(html).toContain("Voir les 3 autres tâches");
+    expect(html).not.toContain("Voir les 3 autres tâches");
   });
 });

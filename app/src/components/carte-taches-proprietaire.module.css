@@ -2,9 +2,13 @@
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 6px; }
 .entete h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: var(--graisse-titre) var(--titre-2)/1.25 var(--font-display); color: var(--encre); }
 .compteur { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; min-height: 23px; padding-inline: 9px; border-radius: 999px; background: var(--filet-leger); color: var(--encre); font: 600 var(--pas-mention)/1.3 var(--font-interface), sans-serif; }
-.entete a, .colocations { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
-.entete a:hover, .colocations:hover { text-decoration: underline; text-underline-offset: 3px; }
-.entete svg, .colocations svg { flex-shrink: 0; }
+.entete a, .pied button, .colocations { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
+.pied { display: flex; justify-content: flex-end; border-top: 1px solid var(--filet); }
+.pied:has(button[aria-expanded="true"]) { position: sticky; bottom: 0; z-index: 1; background: var(--carte); overflow-anchor: none; }
+.pied button { cursor: pointer; }
+.pied button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.entete a:hover, .pied button:hover, .colocations:hover { text-decoration: underline; text-underline-offset: 3px; }
+.entete svg, .pied svg, .colocations svg { flex-shrink: 0; }
 .liste { margin: 0; padding: 0; list-style: none; }
 .liste > li + li { border-top: 1px solid var(--filet); }
 .tache { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 0; border-radius: 6px; color: var(--encre); }
@@ -25,10 +29,36 @@
 .lots a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 36px; padding-block: 6px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .lots a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lots small { color: var(--texte-secondaire); font-size: var(--pas-mention); font-weight: 400; }
+.carte [data-signal-alerte="true"] {
+  padding-inline: 8px;
+  border-radius: 6px;
+  background-color: var(--destructive-soft);
+  box-shadow: inset 3px 0 var(--destructive-soft-foreground);
+}
+.carteAccueil .liste > li + li { margin-top: 6px; border-top: 0; }
+.carteAccueil .groupe > summary { min-height: 48px; }
+.carteAccueil .groupe[open] > summary[data-signal-alerte="true"] { background-color: var(--carte); }
+.carteAccueil .lots { row-gap: 4px; margin-block-start: 6px; }
+.carteAccueil .lots a { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 8px; }
+.carteAccueil .lots a > span { min-width: 0; }
+.destinationLot { display: inline-flex; align-items: center; gap: 5px; font-size: var(--pas-sous-titre); }
+.destinationLot svg { flex-shrink: 0; }
+.detailGroupe { margin: 4px 8px 8px 46px; color: var(--texte-secondaire); font-size: var(--pas-sous-titre); line-height: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .carte [data-signal-alerte="true"] { animation: pulsation-alerte 2.6s ease-in-out infinite; }
+  .carte .groupe[open] > summary[data-signal-alerte="true"] { animation: none; }
+}
+@keyframes pulsation-alerte {
+  0%, 100% { background-color: var(--destructive-soft); }
+  50% { background-color: color-mix(in srgb, var(--destructive-soft) 78%, var(--destructive-soft-foreground)); }
+}
 .suite { border-top: 1px solid var(--filet); }
 .suite > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
 .suite > summary::-webkit-details-marker { display: none; }
 .suite[open] > summary svg { transform: rotate(180deg); }
+.suiteEnPied[open] { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--filet); }
+.suiteEnPied :is(a, summary) { scroll-margin-bottom: 48px; }
+.titreSuite { margin: 0 0 10px; color: var(--encre); font: var(--graisse-titre) var(--titre-2)/1.25 var(--font-display); }
 .calme { display: flex; align-items: center; gap: 10px; padding-block: 14px; color: var(--texte-secondaire); font-size: var(--pas-mention); line-height: 1.5; }
 .calme svg { flex-shrink: 0; color: var(--success); }
 .incomplet { margin-block: 8px; color: var(--warning-soft-foreground); font-size: var(--pas-mention); line-height: 1.6; }
@@ -41,9 +71,17 @@
   .icone { width: 30px; height: 30px; }
   .contenu { flex-basis: calc(100% - 40px); }
   .geste { margin-left: 40px; max-width: 100%; text-align: left; }
+  .carteAccueil .groupe > summary { display: grid; grid-template-columns: 30px minmax(0, 1fr) 16px; align-items: center; column-gap: 8px; }
+  .carteAccueil .groupe > summary .geste { margin-left: 0; }
+  .detailGroupe { margin-inline-start: 8px; }
+}
+
+@media (max-width: 640px) {
+  .pied:has(button[aria-expanded="true"]) { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 
 @media (max-width: 240px) {
+  .pied:has(button[aria-expanded="true"]) { bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
   .entete h2 { flex-wrap: wrap; min-width: 0; }
   .compteur { min-width: 0; }
 }
@@ -54,6 +92,7 @@
    carte sous 16 px ; les titres gardent leur taille. */
 :global(.texte-lisible) .compteur,
 :global(.texte-lisible) .entete a,
+:global(.texte-lisible) .pied button,
 :global(.texte-lisible) .colocations,
 :global(.texte-lisible) .contenu b,
 :global(.texte-lisible) .contenu small,

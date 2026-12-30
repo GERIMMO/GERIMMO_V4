@@ -119,6 +119,11 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     poids: echeancesDues,
   });
   const tachesAccueil = [...tachesPrioritaires, ...taches];
+  const clesAlertes = new Set([
+    ...actions.map(action => action.cle),
+    ...tachesPrioritaires.map(tache => tache.cle),
+    ...taches.filter(tache => tache.echeance && tache.echeance.slice(0, 10) < aujourdHui).map(tache => tache.cle),
+  ]);
   const automatisations = [
     // Audit palier 1 (P1-08) : « suspendu » tant que le superviseur n'a pas ouvert l'envoi ; ensuite, l'accord de l'espace.
     { nom: "Avis d’échéance", suspendu: !envoisOuverts.avis_echeance, active: reglages?.appels_envoi_auto },
@@ -135,8 +140,8 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
 
     {!compteNeuf && <ActionsAccueilProprietaire base={base} lots={patrimoine?.lots ?? null} lectureSeule={lectureSeule}/>}
 
-    {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} total={compte.total}
-      taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null}
+    {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" limite={3} compteur={false} surAccueil
+      taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null} clesAlertes={clesAlertes}
       prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
 
     {!compteNeuf && <section className={styles.indicateurs} aria-label="Votre patrimoine en bref">

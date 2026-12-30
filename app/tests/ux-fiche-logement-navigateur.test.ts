@@ -7,7 +7,7 @@ const root=resolve(__dirname,"..");
 const chrome=[process.env.GERIMMO_CHROME,chromium.executablePath()].find(p=>p&&existsSync(p));
 describe.skipIf(!chrome)("Fiche logement : cinq onglets sans perte de fonctions",()=>{
  let browser:Browser,context:BrowserContext,page:Page,script:string;
- const css=readFileSync(resolve(root,"src/components/onglets-dossier.module.css"),"utf8")+readFileSync(resolve(root,"src/app/agence/[orgId]/parc/[bienId]/lots/[lotId]/fiche-lot.module.css"),"utf8");
+ const css=readFileSync(resolve(root,"src/app/jetons.css"),"utf8")+readFileSync(resolve(root,"src/components/onglets-dossier.module.css"),"utf8")+readFileSync(resolve(root,"src/app/agence/[orgId]/parc/[bienId]/lots/[lotId]/fiche-lot.module.css"),"utf8");
  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dossier fictif</title><style>*{box-sizing:border-box}body{margin:0;color:#17364e;background:#f6f8fb;font:16px system-ui}main{padding:16px;max-width:960px;margin:auto}button,input{font:inherit;min-height:44px}a{display:inline-flex;align-items:center;min-height:44px;color:#17364e}h1{font-size:24px}label{display:block}input{display:block;max-width:100%}[hidden]{display:none!important}summary{min-height:44px;cursor:pointer}button{cursor:pointer}section{min-width:0}${css}</style></head><body><div id="racine"></div><script src="/banc.js"></script></body></html>`;
  beforeAll(async()=>{
   const bundle=await rolldown({input:resolve(root,"tests/fixtures/navigateur/banc-fiche-logement.tsx"),platform:"browser",plugins:[{name:"cadre-next",resolveId(id){if(id==="next/navigation")return "\0navigation";if(id.endsWith(".module.css"))return "\0css"},load(id){if(id==="\0navigation")return 'export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);';if(id==="\0css")return 'export default new Proxy({},{get:(_,k)=>k})';}}],resolve:{alias:{"@":resolve(root,"src")}},transform:{jsx:"react-jsx",define:{"process.env.NODE_ENV":JSON.stringify("development")}},logLevel:"silent"});
@@ -23,7 +23,7 @@ describe.skipIf(!chrome)("Fiche logement : cinq onglets sans perte de fonctions"
    expect(await page.getByRole("tabpanel").count()).toBe(1);
    expect(await page.locator('[role="tabpanel"]').count()).toBe(5);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   const rect=await page.getByRole("tab",{name:nom,exact:true}).boundingBox();/* 44 px au téléphone ; onglets groupés de 28 px à la souris (densité validée le 30/12/2026). */expect(rect!.height).toBeGreaterThanOrEqual(width===390?44:28);expect(rect!.x+rect!.width).toBeLessThanOrEqual(width);
+   const rect=await page.getByRole("tab",{name:nom,exact:true}).boundingBox();/* 44 px au téléphone ; onglets groupés de 32 px à la souris (--cible-tactile, densité validée le 30/12/2026). */expect(rect!.height).toBeGreaterThanOrEqual(width===390?44:32);expect(rect!.x+rect!.width).toBeLessThanOrEqual(width);
   }
  });
  it("les ancres ouvrent le bon onglet et les saisies survivent au changement",async()=>{

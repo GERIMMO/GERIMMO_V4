@@ -92,11 +92,12 @@ export default async function PageResiliation(props: PageProps<"/agence/[orgId]/
               <dd className="montant">{fin ? `${fin} (prochaine échéance)` : "la prochaine échéance"}</dd>
             </div>
           </dl>
-          <p className="mesure-lecture text-sm">
-            Votre abonnement prendra fin le {fin ?? "jour de la prochaine échéance"}. Jusque-là, votre accès payé reste entier. Ensuite,
+          <div className="mesure-lecture text-sm">
+            <p>Votre abonnement prendra fin le {fin ?? "jour de la prochaine échéance"}. Jusque-là, votre accès payé reste entier.</p>
+            <p className="mt-1">Ensuite,
             votre compte passe en lecture seule : vos données restent consultables et exportables ; rien n&apos;est supprimé du seul
-            fait de la résiliation. La période en cours n&apos;est pas remboursée.
-          </p>
+            fait de la résiliation. La période en cours n&apos;est pas remboursée.</p>
+          </div>
           {retractation.ouverte && retractation.dernierJour && (
             <p className="mesure-lecture rounded-[var(--rayon-carte)] border border-[var(--or-filet)] bg-[var(--or-clair)] p-3 text-sm">
               Vous êtes encore dans votre délai de rétractation, jusqu&apos;au {jourEnLettres(retractation.dernierJour)} inclus : vous pouvez

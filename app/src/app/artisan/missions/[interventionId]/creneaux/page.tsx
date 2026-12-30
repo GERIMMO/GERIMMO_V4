@@ -114,9 +114,8 @@ export default async function PageCreneaux(
           interlocuteur peut arbitrer un maintien justifié.
         </p>
         <p className="text-[0.9375rem] text-[var(--corps)]">
-          Le locataire peut refuser tous vos créneaux, mais il doit alors vous en
-          proposer trois à son tour. Au sixième refus, le rendez-vous se règle
-          avec votre interlocuteur, par téléphone : vous n’avez plus rien à proposer.
+          S’il refuse tous vos créneaux, le locataire doit en proposer trois.
+          Au sixième refus, fixez le rendez-vous par téléphone avec votre interlocuteur.
         </p>
       </DetailsInformation>
     </div>

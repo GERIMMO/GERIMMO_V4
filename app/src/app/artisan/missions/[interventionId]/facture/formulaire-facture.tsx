@@ -98,8 +98,7 @@ export function FormulaireFacture({
         {creation && (
           <p className={CLASSE_AIDE} data-aide-numero-facture>
             {MARQUE.nom} ne numérote pas à votre place : il vérifie seulement que ce numéro n’est pas déjà utilisé ici.
-            Reprenez le numéro suivant de votre propre série de factures, et relisez les mentions de la facture avant
-            de l’envoyer : vous en restez responsable.
+            Prenez le prochain de votre série. Relisez la facture : vous en restez responsable.
           </p>
         )}
       </div>

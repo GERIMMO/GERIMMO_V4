@@ -63,16 +63,28 @@ export default function PageSimulateurLmnp() {
             {ABATTEMENT ? ` de ${formaterPourcent(ABATTEMENT.taux)} (${euros(ABATTEMENT.minimum)} au minimum)` : ""}. Seuil
             de recettes : {SEUILS}.
           </p>
-          <p>
-            Le seuil correspond à l’année simulée. Le réel s’applique si les recettes HT des deux années précédentes le dépassent.
-            Le micro-BIC peut rester applicable si une seule année dépasse ce seuil, sauf option pour le réel ou situation particulière.
-            {" "}<a href={SOURCE_REGLE_MICRO_BIC.url}>Règle du seuil (BOFiP, lu le {DATE_LECTURE_REGLE_MICRO_BIC})</a>.
-          </p>
-          <p>
-            Régime réel : base = recettes − charges déductibles − amortissements (bâti hors terrain, mobilier, travaux,
-            chacun sur sa durée). L’amortissement déduit ne peut pas dépasser le résultat positif ; l’excédent se
-            reporte.
-          </p>
+          <div>
+            <p className="text-sm">Le seuil du micro-BIC dépend de l’année choisie et des recettes des années précédentes.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>
+              Le seuil correspond à l’année simulée. Le réel s’applique si les recettes HT des deux années précédentes le dépassent.
+              Le micro-BIC peut rester applicable si une seule année dépasse ce seuil, sauf option pour le réel ou situation particulière.
+              {" "}<a href={SOURCE_REGLE_MICRO_BIC.url}>Règle du seuil (BOFiP, lu le {DATE_LECTURE_REGLE_MICRO_BIC})</a>.
+            </p>
+            </details>
+          </div>
+          <div>
+            <p className="text-sm">Au régime réel, les charges et les amortissements réduisent la base imposable.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>
+              Régime réel : base = recettes − charges déductibles − amortissements (bâti hors terrain, mobilier, travaux,
+              chacun sur sa durée). L’amortissement déduit ne peut pas dépasser le résultat positif ; l’excédent se
+              reporte.
+            </p>
+            </details>
+          </div>
         </>
       }
       bonASavoir={

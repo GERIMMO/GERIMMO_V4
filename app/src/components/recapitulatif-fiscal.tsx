@@ -137,10 +137,7 @@ export async function RecapitulatifFiscal(props: {
             {lecturesEnEchec.length > 1 ? "es" : "e"}.
           </p>
           <p className="mt-1">
-            Ce n’est pas une année sans recettes ni charges : c’est la lecture
-            qui a échoué. Un récapitulatif calculé sur une lecture incomplète
-            donnerait des montants faux — à recopier sur une déclaration. Nous
-            préférons ne rien avancer : rechargez la page dans un instant.
+            Rechargez la page avant de reporter vos montants sur une déclaration.
           </p>
         </div>
       </main>
@@ -177,7 +174,7 @@ export async function RecapitulatifFiscal(props: {
   </form>;
   const cadreFiscal = await lireCadreFiscal(supabase, orgId, annee, perimetre ?? undefined);
   const profilsFiscaux = <ProfilsFiscaux orgId={orgId} annee={annee} base={base} detenteurs={cadreFiscal.detenteurs} profils={cadreFiscal.profils} erreur={cadreFiscal.erreur} lectureSeule={traverseeLectureSeule} />;
-  const preparation = <section className="loc-carte space-y-2"><h2 className="text-lg">Dossier pour votre déclaration ou votre comptable</h2><p className="text-sm text-muted-foreground">Les situations fiscales et le journal du 1er janvier au 31 décembre du périmètre sélectionné, sans calcul d’impôt ni liasse fiscale. Les montants restent à affecter au bon propriétaire et au bon régime.</p><a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/preparation?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Exporter le dossier de préparation</a></section>;
+  const preparation = <section className="loc-carte space-y-2"><h2 className="text-lg">Dossier pour votre déclaration ou votre comptable</h2><p className="text-sm text-muted-foreground">Exportez les situations fiscales et le journal de l’année. Vérifiez ensuite à quel propriétaire et à quel régime rattacher chaque montant.</p><a className="btn-secondaire inline-flex" href={`${base}/comptabilite/fiscal/preparation?annee=${annee}${bien ? `&bien=${encodeURIComponent(bien)}` : ""}${entite ? `&entite=${encodeURIComponent(entite)}` : ""}`}>Exporter le dossier de préparation</a></section>;
   // 29/11/2026 : une SCI seule, confirmée à l'impôt sur le revenu, garde l'écran (qualifier ses pièces) ; sa fiche est la 2072.
   const sciIr = cadreFiscal.blocage2044 ? cadreFiscal.sciIr : null;
   const {qualifications,composantes,lots,pieces,taxeFonciereARattacher,recap,exercices}=assemblerLivreFiscal(lecture,annee,perimetre,bien,entite);
@@ -256,7 +253,7 @@ export async function RecapitulatifFiscal(props: {
           ["Solde des montants confirmés", recap.ventile ? recap.revenuNetQuotePart : recap.revenuNet],
         ].map(([label, montant]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-base sm:text-xl font-semibold montant">{eur(Number(montant))}</dd></div>)}
       </dl>
-      {recap.ventile && <p className="text-xs text-muted-foreground">Montants selon votre quote-part de détention.</p>}
+      {recap.ventile && <p className="text-xs text-muted-foreground">Montants selon votre part de détention.</p>}
       {recap.meuble.nbEcritures > 0 && <p className="text-sm">Locations meublées, hors revenus fonciers : {eur(recap.meuble.recettes)} de recettes et {eur(recap.meuble.depenses)} de dépenses.</p>}
     </>}
     <p className="text-xs text-muted-foreground">Aide à la déclaration de revenus fonciers ; aucune déclaration n’est envoyée.</p>
@@ -285,20 +282,16 @@ export async function RecapitulatifFiscal(props: {
               celles des lots meublés sont totalisées à part (BIC). Annoncer
               « n écritures » tout court laissait croire à l'année entière. */}
           <span className="mono-discret">
-            {recap.nbEcritures} écriture{recap.nbEcritures > 1 ? "s" : ""} examinée
+            {recap.nbEcritures} opération{recap.nbEcritures > 1 ? "s" : ""} examinée
             {recap.nbEcritures > 1 ? "s" : ""} · selon la date du justificatif
           </span>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Vos recettes et charges de l’année, rangées selon les rubriques de la déclaration 2044.{" "}
-          {MARQUE.nom} vous aide à préparer votre déclaration. Vérifiez chaque montant avec vos pièces.
-          Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration fiscale.
-        </p>
-        {/* Les mots du fisc gardent leur place dans l'écran ; cette ligne les dit en clair (refonte du 20/11). */}
-        <p className="mt-2 text-sm text-muted-foreground">
-          En clair : la « 2044 » est le formulaire des revenus fonciers ; « qualifier » une pièce, c’est dire dans
-          quelle rubrique elle se range ; le « détenteur » est le propriétaire du lot à la date de la pièce.
-        </p>
+        <p className="text-sm text-muted-foreground">Vos recettes et charges de l’année sont classées par ligne de la déclaration 2044.</p>
+        <details className="text-sm text-muted-foreground">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p>La 2044 est le formulaire des revenus fonciers. Vérifiez les montants à partir de vos justificatifs et confirmez la ligne de déclaration de chaque pièce.</p>
+          <p>Le propriétaire concerné est celui qui détient le logement à la date du justificatif. Pour un conseil fiscal, adressez-vous à votre comptable ou à l’administration.</p>
+        </details>
         <div className="flex flex-wrap gap-x-4">
           {lienCession}
           {sciIr && annee === ANNEE_2072_C && !traverseeLectureSeule && role === "proprietaire_direct" &&
@@ -338,9 +331,10 @@ export async function RecapitulatifFiscal(props: {
         </div>
       )}
 
-      {sciIr && <p role="status" className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
-        {sciIr.nom} est une SCI à l’impôt sur le revenu : la société dépose la déclaration n° 2072 (en ligne), et chaque associé reporte sa part sur sa propre déclaration. Les rubriques ci-dessous, numérotées comme la déclaration n° 2044, alimentent les lignes de la 2072 ; la fiche SCI donne la correspondance.
-      </p>}
+      {sciIr && <div role="status" className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
+        <p>{sciIr.nom} relève de l’impôt sur le revenu. La société dépose la déclaration n° 2072 et chaque associé déclare sa part.</p>
+        <p>Consultez la fiche SCI pour reporter les montants dans les lignes correspondantes du formulaire 2072.</p>
+      </div>}
       {/* Recettes en vert, charges en neutre : la couleur dit ce qu'on compte
           (24/09 — `.kpi.or` et `.kpi.bleu` rendaient la même tuile). */}
       <div className="grid gap-3.5 sm:grid-cols-3">
@@ -350,7 +344,7 @@ export async function RecapitulatifFiscal(props: {
             {eur(recap.ventile ? recap.totalRecettesQuotePart : recap.totalRecettes)}
           </span>
           <span className="block text-xs text-muted-foreground">
-            {recap.ventile ? "votre quote-part" : `pièces datées de ${annee}`}
+            {recap.ventile ? "votre part" : `pièces datées de ${annee}`}
           </span>
         </div>
         <div className="kpi">
@@ -359,7 +353,7 @@ export async function RecapitulatifFiscal(props: {
             {eur(recap.ventile ? recap.totalChargesQuotePart : recap.totalCharges)}
           </span>
           <span className="block text-xs text-muted-foreground">
-            {recap.ventile ? "votre quote-part" : `pièces datées de ${annee}`}
+            {recap.ventile ? "votre part" : `pièces datées de ${annee}`}
           </span>
         </div>
         <div className="kpi">
@@ -368,7 +362,7 @@ export async function RecapitulatifFiscal(props: {
             {eur(recap.ventile ? recap.revenuNetQuotePart : recap.revenuNet)}
           </span>
           <span className="block text-xs text-muted-foreground">
-            {recap.ventile ? "votre quote-part" : "recettes moins charges"}
+            {recap.ventile ? "votre part" : "recettes moins charges"}
           </span>
         </div>
       </div>
@@ -377,15 +371,11 @@ export async function RecapitulatifFiscal(props: {
           (les tantièmes de copropriété restent informatifs, jamais une clé) */}
       {recap.ventile && (sciIr ? (
         <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
-          La société ne détient pas un ou plusieurs lots en entier : la colonne « votre
-          quote-part » applique sa part à chaque rubrique. La fiche SCI ne traite pas ce cas.
+          La société ne détient pas un ou plusieurs lots en entier : la colonne « Votre part » applique son pourcentage de détention à chaque ligne. La fiche SCI ne traite pas ce cas.
         </p>
       ) : (
         <p className="border-l-[3px] border-l-[var(--or)] bg-[var(--or-clair)] p-3 text-sm">
-          Un ou plusieurs lots sont détenus en indivision : la colonne « votre
-          quote-part » applique votre pourcentage de détention à chaque
-          rubrique — c’est elle qui se recopie sur votre 2044, chaque
-          indivisaire déclarant sa part.
+          Pour un lot en indivision, reportez sur votre 2044 les montants de la colonne « Votre part », calculés selon votre pourcentage de détention.
         </p>
       ))}
 
@@ -575,7 +565,7 @@ function TableauRubriques({
                   <span className="font-medium">{r.libelle}</span>
                   <span className="mt-1 block pl-5 sm:inline sm:pl-3">
                     {r.aCompleter ? "à compléter" : eur(r.montant)}
-                    {ventile && !r.aCompleter && <> · Votre quote-part {eur(r.montantQuotePart)}</>}
+                    {ventile && !r.aCompleter && <> · Votre part {eur(r.montantQuotePart)}</>}
                   </span>
                 </summary>
                 <div className="space-y-3 py-2 pl-5 text-sm">
@@ -609,7 +599,7 @@ function TableauRubriques({
                   </ul>}
                   {r.detail.length > 0 && <p>
                     Sous-total confirmé {eur(r.montant)}
-                    {ventile && <> · Votre quote-part après arrondi {eur(r.montantQuotePart)}</>}
+                    {ventile && <> · Votre part après arrondi {eur(r.montantQuotePart)}</>}
                   </p>}
                 </div>
               </details>

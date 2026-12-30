@@ -33,12 +33,20 @@ export default async function PageCalculIrl() {
       calcul={
         <>
           <p className="outil-formule">Nouveau loyer = loyer actuel × nouvel indice ÷ indice de référence</p>
-          <p>
-            Le résultat est arrondi au centime (article 17-1 de la loi du 6 juillet 1989). L’indice de référence est
-            celui du trimestre fixé au bail, pour l’année de la signature ou de la dernière révision ; le nouvel
-            indice est celui du même trimestre, pour la dernière année publiée.
-          </p>
-          <p>
+          <div>
+            <p className="text-sm">Le calcul utilise les indices du même trimestre et arrondit le nouveau loyer au centime.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>
+              Le résultat est arrondi au centime (article 17-1 de la loi du 6 juillet 1989). L’indice de référence est
+              celui du trimestre fixé au bail, pour l’année de la signature ou de la dernière révision ; le nouvel
+              indice est celui du même trimestre, pour la dernière année publiée.
+            </p>
+            </details>
+          </div>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p>
             Les indices viennent de la série officielle de l’IRL (France métropolitaine) publiée par l’Insee et
             reprise au Journal officiel :{" "}
             <a href={URL_SERIE_INSEE_IRL} target="_blank" rel="noopener noreferrer" className="lien-texte">
@@ -47,6 +55,7 @@ export default async function PageCalculIrl() {
             . Si elle ne peut pas être lue, ou pour un logement en Corse ou outre-mer (indices spécifiques), les deux
             indices se saisissent à la main.
           </p>
+          </details>
         </>
       }
       bonASavoir={

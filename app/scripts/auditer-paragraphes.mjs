@@ -26,6 +26,11 @@ export function paragraphesTropLongs(fichier, source) {
   function lire(noeud, replie) {
     if (ts.isJsxElement(noeud)) {
       const nom = noeud.openingElement.tagName.getText(arbre);
+      if (nom === "FeuillePapier") {
+        // Le corps correspond à la lettre imprimée. La légende de l’aperçu reste une aide de l’interface.
+        lire(noeud.openingElement, replie);
+        return;
+      }
       if (nom === "details") {
         replie ||= !noeud.openingElement.attributes.properties.some(a =>
           ts.isJsxAttribute(a) && a.name.getText(arbre) === "open",
@@ -53,8 +58,14 @@ function* ecrans(dossier) {
   }
 }
 
+export function auditerParagraphes() {
+  return dossiers.flatMap(dossier => Array.from(ecrans(dossier)).flatMap(fichier =>
+    paragraphesTropLongs(fichier, readFileSync(fichier, "utf8")),
+  ));
+}
+
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const erreurs = dossiers.flatMap(d => Array.from(ecrans(d)).flatMap(f => paragraphesTropLongs(f, readFileSync(f, "utf8"))));
+  const erreurs = auditerParagraphes();
   if (erreurs.length > 0) {
     for (const erreur of erreurs) console.error(erreur);
     console.error(`${erreurs.length} paragraphes rédigés de plus de 200 caractères.`);

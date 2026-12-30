@@ -113,11 +113,9 @@ export function FormulairePiecesLot({
         // d'après le nombre de pièces du lot : retirer est plus rapide qu'écrire.
         <div className="space-y-2 rounded-lg bg-muted p-3">
           <p className="text-sm">
-            Aucune pièce déclarée. L’état des lieux se résumera alors à une
-            grille générale — sols, murs, plafonds — sans distinguer la cuisine de
-            la chambre. C’est ce document qui permet, ou non, de retenir une
-            somme sur le dépôt de garantie à la sortie.
+            Aucune pièce déclarée. L’état des lieux proposera une seule grille pour les sols, murs et plafonds de tout le logement.
           </p>
+          <p className="text-sm">À la sortie, l’état des lieux aide à justifier les éventuelles retenues sur le dépôt de garantie.</p>
           <FormProposition orgId={orgId} bienId={bienId} lotId={lotId} />
         </div>
       ) : (

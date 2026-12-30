@@ -563,7 +563,7 @@ export async function VoletArtisan({
     erreurAffectables && "les artisans proposables",
     erreurCarnetBien && "les artisans de votre carnet pour ce bien",
     etatsReseau.error && "la disponibilité du réseau pour ce bien",
-    erreurAlerteRevision && "la révision d’imputation en attente",
+    erreurAlerteRevision && "la révision de la prise en charge",
     erreurAvenants && "les demandes de dépassement de devis",
   ].filter((q): q is string => Boolean(q));
 

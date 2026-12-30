@@ -258,7 +258,13 @@ export function FormulaireComplementsBail({
           />
           {/* Phase 3 (C08) : pour une première location, le contrat n'imprime pas ces travaux (il n'y a pas de dernier
               contrat) : l'écran le dit, plutôt que de perdre la saisie sans prévenir. */}
-          {situation === "premiere" && <p data-travaux-premiere-location className="text-xs text-muted-foreground">Vous avez indiqué une première location : le contrat imprime « Sans objet — première location » pour cette rubrique, qui porte sur les travaux faits depuis la fin du dernier contrat. Ce que vous saisissez ici n’y figure pas.</p>}
+          {situation === "premiere" && <div>
+            <p className="text-sm">Pour une première location, le bail affiche « Sans objet » pour les travaux réalisés depuis le bail précédent.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p data-travaux-premiere-location className="text-xs text-muted-foreground">Vous avez indiqué une première location : le contrat imprime « Sans objet — première location » pour cette rubrique, qui porte sur les travaux faits depuis la fin du dernier contrat. Ce que vous saisissez ici n’y figure pas.</p>
+            </details>
+          </div>}
         </div>
         <div hidden={etape !== "tous" && etape !== "travaux"} data-complement="travaux" className="space-y-1.5">
           {/* Phase 3, reprise du lot 40 (C08) : en première location, le contrat n'imprime ni les travaux ni leur montant. */}

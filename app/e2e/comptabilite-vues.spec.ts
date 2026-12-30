@@ -14,7 +14,7 @@ test("comptabilité mobile : journal, saisie, clôture, rapports et retour", asy
   expect(await debordementHorizontal(page)).toBe(0);
   await page.screenshot({ path: testInfo.outputPath("journal-mobile.png"), fullPage: true });
 
-  await navigation.getByRole("link", { name: "Ajouter une écriture", exact: true }).click();
+  await navigation.getByRole("link", { name: "Ajouter au journal", exact: true }).click();
   await expect(page.getByText("Ajouter une recette ou une dépense", { exact: true })).toBeVisible();
   await expect(page.getByText("Clôturer un mois", { exact: true })).toHaveCount(0);
   expect(await debordementHorizontal(page)).toBe(0);
@@ -22,7 +22,7 @@ test("comptabilité mobile : journal, saisie, clôture, rapports et retour", asy
 
   await navigation.getByRole("link", { name: "Clôture", exact: true }).click();
   await expect(page.getByText("Clôturer un mois", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Fige les écritures.*irréversible/)).toBeVisible();
+  await expect(page.getByText(/clôture définitive du dernier mois terminé/)).toBeVisible();
   expect(await debordementHorizontal(page)).toBe(0);
   await page.screenshot({ path: testInfo.outputPath("cloture-mobile.png"), fullPage: true });
 

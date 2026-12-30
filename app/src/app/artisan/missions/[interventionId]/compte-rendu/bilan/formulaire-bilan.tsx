@@ -161,9 +161,8 @@ export function FormulaireBilan({
       <Carte>
         <TitreSection>Avez-vous trouvé autre chose que prévu ?</TitreSection>
         <p className="text-[0.9375rem] text-[var(--corps)]">
-          Vous êtes le seul à avoir vu la cause réelle. Si elle ne correspond pas
-          à ce qu’on vous avait décrit, dites-le : votre interlocuteur réexaminera la prise en charge
-          avant la facturation. Vous signalez la cause, votre interlocuteur décide de l’imputation.
+          Si la cause diffère du signalement, décrivez ce que vous avez constaté.
+          Votre interlocuteur décidera qui prend la réparation en charge avant la facturation.
         </p>
 
         <label className="mt-3 flex min-h-12 items-center gap-3 text-base text-[var(--corps)]">

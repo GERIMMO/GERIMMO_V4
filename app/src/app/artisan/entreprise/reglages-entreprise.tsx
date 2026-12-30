@@ -76,8 +76,8 @@ export function ReglageVisibilite({
       </p>
       {/* Relecture sécurité du 23/10 : ce qu'un profil public montre, et à qui, se dit avant de le rendre public. */}
       <p className={styles.aide}>
-        Profil public : les propriétaires dont un bien est dans votre zone voient le nom de votre entreprise, vos
-        métiers et votre note. Votre téléphone et votre e-mail ne leur sont transmis qu’avec une demande de devis.
+        Dans votre zone, les propriétaires voient votre entreprise, vos métiers et votre note.
+        Ils reçoivent votre téléphone et votre e-mail seulement avec une demande de devis.
       </p>
 
       {etat.succes && (
@@ -234,11 +234,13 @@ export function FormulaireMetiersZones({
             Ma zone d’intervention
           </label>
           <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
-            Des codes postaux (91300) ou des départements entiers (91, 94, 77),
-            séparés par des virgules. Un département couvre tous ses codes postaux.
-            Le réseau {MARQUE.nom} vous propose pour les biens de cette zone ; un métier
-            retiré n’est plus proposé nulle part.
+            Séparez les codes postaux (91300) ou départements (91, 94, 77) par des virgules.
+            Un département inclut tous ses codes postaux.
           </p>
+          <details className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+            <summary>En savoir plus</summary>
+            <p>Le réseau {MARQUE.nom} vous propose dans cette zone. Un métier retiré cesse d’être proposé dans toutes les zones.</p>
+          </details>
           <input
             id={idZones}
             name="codes_postaux"

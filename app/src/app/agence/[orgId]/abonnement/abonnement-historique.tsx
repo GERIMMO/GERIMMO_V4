@@ -211,12 +211,10 @@ export async function PageAbonnementHistorique(props: PageProps<"/agence/[orgId]
             <b className="font-semibold">
               Votre abonnement prend fin le {formaterDate(paiement.periode_fin)}.
             </b>{" "}
-            <span className="text-muted-foreground">
-              Le mois en cours vous est acquis : rien ne change d&apos;ici là.
-              Passé cette date, le compte passe en lecture seule — vos données
-              restent entières et exportables. Vous pouvez revenir sur cette
-              décision depuis « Gérer mon abonnement ».
-            </span>
+            <span className="text-muted-foreground">Votre accès reste entier jusqu’à cette date.</span>
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Ensuite, vous pourrez consulter et exporter vos données. Vous pouvez revenir sur cette décision depuis « Gérer mon abonnement ».
           </p>
         </div>
       )}
@@ -227,15 +225,10 @@ export async function PageAbonnementHistorique(props: PageProps<"/agence/[orgId]
             <b className="font-semibold">
               Votre compte est en lecture seule.
             </b>{" "}
-            <span className="text-muted-foreground">
-              {etat?.statut === "essai"
-                ? "Votre essai est arrivé à son terme."
-                : "L'abonnement n'est plus actif."}{" "}
-              Vos données restent entières : vous pouvez tout consulter et tout
-              exporter, y compris le journal de gestion. Seules les nouvelles
-              saisies sont suspendues — baux, quittances, incidents. Elles
-              reprendront exactement où elles se sont arrêtées.
-            </span>
+            <span className="text-muted-foreground">Vous pouvez consulter et exporter vos données.</span>
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Vous pourrez reprendre vos saisies dès la réouverture de l’accès.
           </p>
         </div>
       )}

@@ -14,6 +14,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ client: vi.fn(), revalidate: vi.fn(), envoyer: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: m.client }));
+vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => ({
+  rpc: async () => ({ error: null }),
+  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+}) }));
+vi.mock("@/domaines/08-artisans/registre-siret", () => ({ verifierSiretDansLeRegistre: async () => "actif" }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("@/lib/email", async (original) => ({ ...(await original<typeof import("@/lib/email")>()), envoyerEmail: m.envoyer }));
 
@@ -40,7 +45,7 @@ function banc({ sa = true, statut = "en_attente", erreurDecision = "", derniere,
         lectures.push(`${table}:${colonnes.join("|")}`);
         if (table === "artisan_validations") return erreurLecture ? { data: null, error: { message: "indisponible" } } : { data: decision, error: null };
         // La fiche : relue une fois pour le contrôle d'état, une fois pour l'adresse de l'e-mail.
-        return { data: { id: "artisan", statut_plateforme: statut, siret_etat: "verifie", raison_sociale: "Atelier fictif", email }, error: null };
+        return { data: { id: "artisan", statut_plateforme: statut, siret_etat: "verifie", siret: "13002526500013", siret_registre_verifie_le: "2026-12-29T09:00:00Z", raison_sociale: "Atelier fictif", email }, error: null };
       },
     };
     return q;

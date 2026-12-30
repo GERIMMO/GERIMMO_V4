@@ -32,13 +32,14 @@ const INTERNES = [
   "cree_par_organization_id",
   "publication_demandee_le",
 ];
-/** Ce que les écrans clients lisent (carnet, fiche de l'agence, réseau, documents) : inchangé. */
+/** Colonnes lisibles pour `authenticated` sous la politique de visibilité de la fiche. */
 const OUVERTES = [
   "id",
   "account_id",
   "raison_sociale",
   "siret",
   "siret_etat",
+  "siret_registre_verifie_le",
   "email",
   "telephone",
   "visibilite",
@@ -153,6 +154,19 @@ describe.skipIf(!DB)("Fiche artisan : colonnes internes fermées aux clients", (
       // Ni par un filtre ou un tri, qui révéleraient la valeur sans la rendre.
       expect(await echec(`select id from public.artisans where ${colonne} is not null`), colonne).toMatch(/permission denied/);
     }
+  });
+
+  it("le constat du registre se lit sur une fiche autorisée et reste inaccessible hors de son carnet", async () => {
+    await db.query("update public.artisans set siret_registre_verifie_le = now() where id=$1", [artisan]);
+    const autreCompte = await compte(`hors-carnet-${org}@test.local`);
+    const autreAgence = await id("insert into public.organizations(name,type,status) values('Autre agence','agence','active') returning id");
+    await db.query("insert into public.memberships(account_id,organization_id,role) values($1,$2,'admin_agence')", [autreCompte, autreAgence]);
+
+    const constat = "select siret_registre_verifie_le is not null as verifie from public.artisans where id=$1";
+    await devenir(adminAgence);
+    expect((await db.query(constat, [artisan])).rows).toEqual([{ verifie: true }]);
+    await devenir(autreCompte);
+    expect((await db.query(constat, [artisan])).rows).toEqual([]);
   });
 
   it("l'artisan lit toujours son motif, dans son espace (mon_artisan)", async () => {

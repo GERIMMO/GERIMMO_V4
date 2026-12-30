@@ -86,7 +86,14 @@ describe.skipIf(!url)('B5 — devis signé : rejeu, retour arrière, gardes, dro
       [d.org, d.incident, d.doc, d.owner, JSON.stringify([{ qualite: 'Propriétaire', prenom: 'Client', nom: 'Test', email: 'client@example.test', externalId: 's1', statut: etat === 'termine' ? 'signed' : 'pending' }]), etat]);
   const circuitTermine = (d: Awaited<ReturnType<typeof dossier>>) => circuit(d, 'termine');
 
-  beforeAll(async () => { db = new Client({ connectionString: url }); await db.connect(); await db.query('begin'); });
+  beforeAll(async () => {
+    db = new Client({ connectionString: url });
+    await db.connect();
+    await db.query('begin');
+    // Rétablir l'entrée métier de B5 avant de tester ses ancres historiques.
+    await db.query(readFileSync('supabase/retours-arriere/20261229091955_accord_devis_prestataire_indisponible.retour.sql', 'utf8'));
+    await db.query(readFileSync('supabase/retours-arriere/20261229090447_accord_devis_signature_fermee.retour.sql', 'utf8'));
+  });
   afterAll(async () => { await db?.query('rollback'); await db?.end(); });
   beforeEach(async () => { await db.query('savepoint cas'); });
   afterEach(async () => { await db.query('rollback to cas'); });

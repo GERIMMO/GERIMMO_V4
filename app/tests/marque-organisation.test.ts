@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { couleurLisible, contraste, domaineValide, emailValide, enteteMarqueHtml, logoAffichable, logoInlineValide, liensMarque, styleMarque, typeImageLogo } from "../src/lib/marque-organisation";
 import { appliquerMarqueDocument } from "../src/lib/documents/marque";
 import { assemblerPage, Fusion } from "../src/lib/documents/gabarit";
@@ -36,8 +36,29 @@ describe("identité agence lisible et sûre", () => {
     expect(marqueDoc.html).toContain("<p>Conditions contractuelles</p>");
     expect(marqueDoc.html).toContain("&lt;Agence &quot;test&quot;&gt;");
     expect(marqueDoc.piedHtml).toContain("&lt;Agence &quot;test&quot;&gt;");
+    expect(marqueDoc.piedHtml).not.toContain(">THIRA</span>");
     expect(marqueDoc.manquants).toEqual(document.manquants);
     expect(marqueDoc.empreinte).toBe(document.empreinte);
+  });
+  it("imprime le domaine d’organisation uniquement s’il est vérifié et valide", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://gerimmo-v4-recette.vercel.app");
+    try {
+      const corps = '<p><a href="https://gerimmo-v4-recette.vercel.app/documents">Consulter</a></p>';
+      const document = assemblerPage({ f: new Fusion(), titreDocument: "Devis", nomPied: "Devis", reference: "D1", corps });
+      const marque = { name: "Agence fictive", domaine_personnalise: "espace.alpha.fr" };
+      const sansVerification = appliquerMarqueDocument(document, marque);
+      expect(sansVerification.piedHtml).toContain(">www.thirahome.fr</span>");
+      expect(sansVerification.piedHtml).not.toMatch(/espace\.alpha\.fr|gerimmo/i);
+      const verifiee = appliquerMarqueDocument(document, { ...marque, domaine_personnalise_verifie_le: "2026-09-22" });
+      expect(verifiee.piedHtml).toContain(">espace.alpha.fr</span>");
+      expect(verifiee.piedHtml).not.toMatch(/thirahome\.fr|gerimmo/i);
+      expect(verifiee.html).toContain(corps);
+      const invalide = appliquerMarqueDocument(document, { ...marque, domaine_personnalise: "javascript:alert(1)", domaine_personnalise_verifie_le: "2026-09-22" });
+      expect(invalide.piedHtml).toContain(">www.thirahome.fr</span>");
+      expect(invalide.piedHtml).not.toContain("javascript:");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

@@ -14,7 +14,7 @@ export async function verifierChoixReseau() {
   }));
   const formulaire = new FormData();
   for (const [cle,valeur] of Object.entries({
-    raison_sociale: "Démo fictive", siret: "00000000000000", telephone: "0600000000",
+    raison_sociale: "Démo fictive", siret: "13002526500013", telephone: "0600000000",
     metiers: "plomberie", codes_postaux: "75011", diffusion_profil: "publique",
   })) formulaire.set(cle,valeur);
   const creer = vi.spyOn(serveur,"createClient");

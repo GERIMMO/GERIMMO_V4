@@ -106,6 +106,15 @@ const MARQUE_X13 = "Décision X13 du 15/10 (FIN-13)";
 const migration = (v: string, f: string) => readFileSync(`supabase/migrations/${v}_${f}.sql`, "utf8");
 const retour = (v: string, f: string) => readFileSync(`supabase/retours-arriere/${v}_${f}.retour.sql`, "utf8");
 
+const ACCORD_SIGNATURE_DEVIS = { version: "20261018193308", fichier: "signature_devis_accord_client" };
+const PRESTATAIRE_DEVIS_INDISPONIBLE = { version: "20261229091955", fichier: "accord_devis_prestataire_indisponible" };
+const SIGNATURES_DEVIS = [
+  "public.retenir_devis(uuid,uuid)",
+  "gerimmo_session_interne.retenir_devis(uuid,uuid,boolean)",
+  "public.retenir_devis_prestataire_indisponible(uuid,uuid,uuid)",
+  "public.signature_devis_ouverte()",
+];
+
 /**
  * Les lots postérieurs dont les fonctions citent aussi `public.aujourdhui_paris()` (décision D18, lot « devis-revisable » :
  * refuser_devis, demander_revision_devis, deposer_devis, expirer_revisions_devis ; lot « fuseau-suite » : dépôt de garantie,
@@ -117,9 +126,13 @@ const retour = (v: string, f: string) => readFileSync(`supabase/retours-arriere/
  * n'ont pas été joués : ils le précèdent ici.
  */
 const LOTS_POSTERIEURS = [
+  PRESTATAIRE_DEVIS_INDISPONIBLE,
+  { version: "20261229090447", fichier: "accord_devis_signature_fermee" },
   // La décision IRL prend le jour de Paris par défaut. Rejouer aussi son
   // retour contrôlé avant de retirer la fonction dont dépend cette colonne.
   { version: "20261223133441", fichier: "socle_decisions_irl" },
+  { version: "20261019124000", fichier: "devis_signes_sort_et_jour_de_paris" },
+  ACCORD_SIGNATURE_DEVIS,
   // Compléments du 16/10, en ordre inverse : retirer leurs dépendances avant les lots historiques.
   { version: "20261016210000", fichier: "retour_adresse_confirmee" },
   { version: "20261016200000", fichier: "jour_paris_complements" },
@@ -152,11 +165,8 @@ const LOTS_POSTERIEURS = [
   { version: "20261014600000", fichier: "devis_refus_motive" },
 ].filter((l) => existsSync(`supabase/migrations/${l.version}_${l.fichier}.sql`));
 
-const MIGRATIONS = [
-  migration(FONCTION_DU_JOUR.version, FONCTION_DU_JOUR.fichier),
-  ...FAMILLES.map((f) => migration(f.version, f.fichier)),
-  ...[...LOTS_POSTERIEURS].reverse().map((l) => migration(l.version, l.fichier)),
-];
+const ORDRE_MIGRATIONS = [FONCTION_DU_JOUR, ...FAMILLES, ...[...LOTS_POSTERIEURS].reverse()];
+const MIGRATIONS = ORDRE_MIGRATIONS.map(({ version, fichier }) => migration(version, fichier));
 
 /** Le script de retour gère sa propre transaction et refuse de se jouer dans un lot : on lui retire cette enveloppe seule. */
 function sansEnveloppe(script: string): string {
@@ -174,9 +184,9 @@ describe.skipIf(!DB_URL)("jour de Paris — migrations et retours arrière", () 
   let db: Client;
 
   /** Tout ce que le lot peut changer : définitions, droits, valeurs par défaut, présence de la fonction du jour de Paris. */
-  async function empreinte(): Promise<Record<string, string>> {
+  async function empreinte(signatures = SIGNATURES): Promise<Record<string, string>> {
     const etat: Record<string, string> = {};
-    for (const signature of ["public.aujourdhui_paris()", ...SIGNATURES]) {
+    for (const signature of ["public.aujourdhui_paris()", ...signatures]) {
       const { rows } = await db.query(
         `select coalesce(md5(pg_get_functiondef(to_regprocedure($1))), 'absente') || ' ' ||
                 coalesce((select p.proacl::text from pg_proc p where p.oid = to_regprocedure($1)), '-') as v`,
@@ -300,12 +310,22 @@ describe.skipIf(!DB_URL)("jour de Paris — migrations et retours arrière", () 
 
   describe("rejeu", () => {
     it("chaque migration, rejouée sur une base déjà migrée, ne change rien (deux fois de suite)", async () => {
-      const avant = await empreinte();
-      for (const sql of MIGRATIONS) {
+      const final = await empreinte([...SIGNATURES, ...SIGNATURES_DEVIS]);
+      // D18 et B5 réécrivent le corps métier qu'enveloppe la dernière migration.
+      // Son retour le rend à sa signature historique pour la durée du rejeu.
+      await db.query(retour(PRESTATAIRE_DEVIS_INDISPONIBLE.version, PRESTATAIRE_DEVIS_INDISPONIBLE.fichier));
+      const avant = await empreinte([...SIGNATURES, ...SIGNATURES_DEVIS]);
+      for (const { version, fichier } of ORDRE_MIGRATIONS) {
+        if (version === ACCORD_SIGNATURE_DEVIS.version || version === PRESTATAIRE_DEVIS_INDISPONIBLE.version) continue;
+        const sql = migration(version, fichier);
         await db.query(sql);
-        expect(await empreinte()).toEqual(avant);
+        expect(await empreinte([...SIGNATURES, ...SIGNATURES_DEVIS])).toEqual(avant);
         await db.query(sql);
-        expect(await empreinte()).toEqual(avant);
+        expect(await empreinte([...SIGNATURES, ...SIGNATURES_DEVIS])).toEqual(avant);
+      }
+      for (let passage = 0; passage < 2; passage++) {
+        await db.query(migration(PRESTATAIRE_DEVIS_INDISPONIBLE.version, PRESTATAIRE_DEVIS_INDISPONIBLE.fichier));
+        expect(await empreinte([...SIGNATURES, ...SIGNATURES_DEVIS])).toEqual(final);
       }
     });
 
@@ -621,13 +641,18 @@ describe.skipIf(!DB_URL)("jour de Paris — migrations et retours arrière", () 
     });
 
     it("tout défaire retire la fonction du jour de Paris ; tout refaire redonne EXACTEMENT l'état migré (aller, retour, aller)", async () => {
-      const migre = await empreinte();
+      const signatures = [...SIGNATURES, ...SIGNATURES_DEVIS];
+      const migre = await empreinte(signatures);
       await toutDefaire();
-      const defait = await empreinte();
+      const defait = await empreinte(signatures);
       expect(defait["fonction public.aujourdhui_paris()"].startsWith("absente")).toBe(true);
       expect(defait).not.toEqual(migre);
+      // Le retour de l'accord client conserve ces colonnes pour protéger les preuves.
+      // Le banc sans circuit devis peut rétablir leur absence pour rejouer le DDL d'origine.
+      expect((await db.query("select 1 from public.bail_signature_circuits where modele = 'devis_artisan' limit 1")).rowCount).toBe(0);
+      await db.query("alter table public.bail_signature_circuits drop column incident_id; alter table public.signature_budget drop column devis_actif");
       for (const sql of MIGRATIONS) await db.query(sql);
-      expect(await empreinte()).toEqual(migre);
+      expect(await empreinte(signatures)).toEqual(migre);
     });
 
     it("la fonction du jour de Paris se retire en dernier : tant qu'un objet s'en sert, le retour refuse et les nomme", async () => {

@@ -2,6 +2,7 @@ import { LectureImpossibleArtisan } from "../../../../ui";
 import { notFound, redirect } from "next/navigation";
 import type { LigneDevis } from "@/lib/devis-structure";
 import { titreIncident } from "@/lib/incidents";
+import { creneauAConfirmer } from "@/lib/rendez-vous-anticipe";
 import { chargerAgenda, verifierAccesArtisan } from "../../../../acces";
 import { euros } from "../../../../libelles";
 import { EnteteSousPage, Erreur, Etiquette, MarqueAgence, Retour, Succes } from "../../../../ui";
@@ -76,6 +77,7 @@ export default async function PageBilan(
       {erreurBudget && <Erreur>Le budget autorisé n’a pas pu être relu. Rechargez cette page avant de terminer l’intervention.</Erreur>}
       {!erreurBudget && <FormulaireBilan
         interventionId={interventionId}
+        creneauAnticipe={creneauAConfirmer(mission.debut_prevu)}
         montantDevisCents={budget?.plafond_cents ?? mission.montant_ttc_cents}
         lignesInitiales={budget?.lignes ?? []}
         avenants={budget?.avenants ?? []}

@@ -42,6 +42,80 @@ describe.skipIf(!url)('Devis signé : offre figée, droits et absence de mission
  }
  const etatDevis=(d=devis)=>lire('select d.statut::text statut,s.statut::text sollicitation,i.etat::text incident from incident_devis d join incident_sollicitations s on s.id=d.sollicitation_id join incidents i on i.id=d.incident_id where d.id=$1',[d]);
  const etatCircuit=(c=circuit)=>lire('select etat,document_signe from bail_signature_circuits where id=$1',[c]);
+ it('signature fermée : retient le devis et trace un seul accord même si le budget des devis reste actif', async () => {
+  await db.query('delete from public.bail_signature_circuits where id=$1', [circuit]);
+  await db.query('update public.services_payants_reglage set signature_electronique=false');
+  await role(owner);
+  expect((await db.query('select public.signature_devis_ouverte() as ouverte')).rows[0].ouverte).toBe(false);
+  const intervention = await id('select public.retenir_devis($1,$2) as id', [org, devis]);
+  expect(await etatDevis()).toEqual({statut:'retenu', sollicitation:'retenue', incident:'affecte'});
+  const decision = await lire('select retenu_le, retenu_par from public.incident_devis where id=$1', [devis]);
+  const accord = await lire(`select count(*) over()::int as nombre, acteur_account_id, created_at, details
+    from public.incident_evenements where organization_id=$1 and incident_id=$2 and type='selection_devis'`, [org, incident]);
+  expect(decision.retenu_par).toBe(owner);
+  expect(decision.retenu_le).toBeInstanceOf(Date);
+  expect(accord).toMatchObject({
+    nombre: 1, acteur_account_id: owner, created_at: decision.retenu_le,
+    details: {devis_id: devis, montant_ttc_cents: 11000, intervention_id: intervention},
+  });
+  expect(await lire('select count(*)::int as nombre from public.bail_signature_circuits where organization_id=$1 and incident_id=$2', [org, incident])).toMatchObject({nombre: 0});
+ });
+ it('signature ouverte : refuse de retenir le devis sans preuve archivée', async () => {
+  await db.query('delete from public.bail_signature_circuits where id=$1', [circuit]);
+  await db.query('update public.services_payants_reglage set signature_electronique=true');
+  await role(owner);
+  expect((await db.query('select public.signature_devis_ouverte() as ouverte')).rows[0].ouverte).toBe(true);
+  await expect(db.query('select public.retenir_devis($1,$2)', [org, devis])).rejects.toThrow(/Signez ce devis/);
+ });
+ it('sans identité, le réglage ne s’ouvre pas et aucun accord ne peut être confirmé', async () => {
+  await db.query('update public.services_payants_reglage set signature_electronique=true');
+  await role(null);
+  expect((await db.query('select public.signature_devis_ouverte() as ouverte')).rows[0].ouverte).toBe(false);
+  await expect(db.query('select public.retenir_devis($1,$2)', [org, devis])).rejects.toMatchObject({code: '42501'});
+ });
+ it('signature fermée : un circuit déjà envoyé reste protégé', async () => {
+  await db.query('update public.services_payants_reglage set signature_electronique=false');
+  await role(null, 'service_role');
+  await reserver();
+  await role(owner);
+  await expect(db.query('select public.retenir_devis($1,$2)', [org, devis])).rejects.toThrow(/Attendez la fin des signatures/);
+ });
+ const accordServeur = (acteur = owner, organisation = org) =>
+  db.query('select public.retenir_devis_prestataire_indisponible($1,$2,$3) as id', [organisation, devis, acteur]);
+ it('prestataire indisponible : la voie serveur trace l’accord au nom du propriétaire', async () => {
+  await db.query('delete from public.bail_signature_circuits where id=$1', [circuit]);
+  await db.query('update public.services_payants_reglage set signature_electronique=true');
+  await role(null, 'service_role');
+  const intervention = (await accordServeur()).rows[0].id;
+  expect((await db.query('select auth.uid() as acteur, auth.role() as role')).rows[0]).toEqual({acteur: null, role: 'service_role'});
+  const accord = await lire(`select e.acteur_account_id, d.retenu_par, d.retenu_le = e.created_at as date_tracee, e.details
+    from public.incident_evenements e join public.incident_devis d on d.id=$2 and d.organization_id=e.organization_id and d.incident_id=e.incident_id
+    where e.incident_id=$1 and e.type='selection_devis'`, [incident, devis]);
+  expect(accord).toMatchObject({
+    acteur_account_id: owner, retenu_par: owner, date_tracee: true,
+    details: {devis_id: devis, montant_ttc_cents: 11000, intervention_id: intervention},
+  });
+ });
+ it('la voie de secours est inaccessible au navigateur, même au propriétaire', async () => {
+  await role(owner);
+  await expect(accordServeur()).rejects.toThrow(/permission denied/);
+ });
+ it('la voie serveur refuse un compte sans l’adhésion propriétaire demandée', async () => {
+  await role(null, 'service_role');
+  await expect(accordServeur(artisanCompte)).rejects.toThrow(/Accès refusé/);
+ });
+ it('la voie serveur refuse un devis qui appartient à un autre espace', async () => {
+  const autre = await id("insert into auth.users(id,email) values(gen_random_uuid(),gen_random_uuid()||'@example.test') returning id");
+  const autreOrg = await id("insert into organizations(name,type,status) values('Autre espace fictif','proprietaire_direct','active') returning id");
+  await db.query("insert into memberships(account_id,organization_id,role) values($1,$2,'proprietaire_direct')", [autre, autreOrg]);
+  await role(null, 'service_role');
+  await expect(accordServeur(autre, autreOrg)).rejects.toThrow(/Devis introuvable/);
+ });
+ it('la voie serveur respecte le circuit de signature déjà envoyé', async () => {
+  await role(null, 'service_role');
+  await reserver();
+  await expect(accordServeur()).rejects.toThrow(/Attendez la fin des signatures/);
+ });
  it('réserve un seul signataire client et son coût sans créer de mission',async()=>{
   await role(owner);const r=(await db.query('select lire_signature_devis($1,$2) v',[org,devis])).rows[0].v;
   expect(r.proprietaires).toHaveLength(1);expect(r.document.id).toBe(doc);

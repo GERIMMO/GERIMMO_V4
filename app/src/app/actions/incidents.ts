@@ -31,6 +31,8 @@ import { estUuid } from "@/lib/identifiants";
 import { MOTIF_REFUS_FACTURE } from "@/lib/reglement-facture";
 import { notificationRetenuePilote } from "@/lib/perimetre-pilote";
 import { nombreAffiche } from "@/lib/nombre-affiche";
+import { voieElectronique } from "@/lib/signature-ouverture";
+import { clientDeService } from "@/lib/supabase/service";
 
 export type EtatIncidentAction = {
   erreur?: string;
@@ -816,13 +818,22 @@ export async function retenirDevis(
   _etat: EtatIncidentAction,
   _formData: FormData
 ): Promise<EtatIncidentAction> {
-  const { supabase, user } = await verifierGerant(orgId);
+  const { supabase, user, role } = await verifierGerant(orgId);
   if (!user) return { erreur: "Accès refusé." };
 
-  const { error } = await supabase.rpc("retenir_devis", {
-    p_org: orgId,
-    p_devis: devisId,
-  });
+  const prestataireIndisponible = role === "proprietaire_direct"
+    && voieElectronique("devis_artisan", orgId, true) !== "ouverte";
+  const reglage = prestataireIndisponible ? await supabase.rpc("signature_devis_ouverte") : null;
+  if (reglage?.error) return { erreur: "Impossible de vérifier le réglage de signature. Réessayez." };
+
+  // Le propriétaire confirme le même accord dans les deux cas. Seul le serveur
+  // constate que le prestataire est indisponible malgré l'ouverture en base.
+  const voieDeSecours = reglage?.data === true;
+  const service = voieDeSecours ? clientDeService() : null;
+  if (voieDeSecours && !service) return { erreur: "Le service d’enregistrement de l’accord est momentanément indisponible." };
+  const { error } = service
+    ? await service.rpc("retenir_devis_prestataire_indisponible", { p_org: orgId, p_devis: devisId, p_acteur: user.id })
+    : await supabase.rpc("retenir_devis", { p_org: orgId, p_devis: devisId });
   if (error) return { erreur: sansJargon(error.message) };
 
   // 25/09 : la mission lui est signifiée par e-mail — un artisan qui n'ouvre

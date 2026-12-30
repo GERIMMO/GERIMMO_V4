@@ -8,7 +8,7 @@
 // techniques (formule « gerimmo », classes CSS, clés de stockage du navigateur) et le nom des fichiers d'images, que
 // des e-mails déjà envoyés référencent.
 //
-// L'adresse en service vient de `NEXT_PUBLIC_SITE_URL` (lib/site.ts), pour les liens et les PDF.
+// Les liens de l’application suivent l’adresse du déploiement (lib/site.ts). Les PDF impriment le domaine de marque.
 // `domaine` définit l'adresse définitive de la marque. La configuration du site ne changera qu'à la bascule.
 export const MARQUE = {
   /** Le nom, tel qu'on l'écrit dans une phrase. */

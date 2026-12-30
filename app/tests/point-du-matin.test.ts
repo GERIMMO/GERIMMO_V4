@@ -48,7 +48,7 @@ describe('Le point du matin',()=>{
   const attentes:Attentes={
    developpements:[{id:'d1',titre:'Corriger le tri',probleme:'Le tri est instable.',risque:'faible',statut:'autorisation',revision:'a'.repeat(40)},{id:'d2',titre:'Sans version',probleme:null,risque:'moyen',statut:'autorisation',revision:null},{id:'d3',titre:'Pas prête',probleme:null,risque:'moyen',statut:'en_test',revision:null}],
    publications:[{id:'p1',titre:'Le dépôt de garantie',statut:'brouillon',corps:'x'.repeat(300)},{id:'p2',titre:'À compléter',statut:'brouillon',corps:'[[à compléter]]'}],
-   artisans:[{artisan_id:'a1',raison_sociale:'Plomberie Durand',siret_etat:'verifie',decennale_valide:true,rc_pro_deposee:true,nb_pieces:3},{artisan_id:'a2',raison_sociale:'Élec Martin',siret_etat:'declare',decennale_valide:false,rc_pro_deposee:false,nb_pieces:0}],
+   artisans:[{artisan_id:'a1',raison_sociale:'Plomberie Durand',siret_etat:'verifie',registre_confirme:true,pieces_administratives_completes:true,decennale_valide:true,rc_pro_deposee:true,nb_pieces:4},{artisan_id:'a2',raison_sociale:'Élec Martin',siret_etat:'declare',registre_confirme:false,pieces_administratives_completes:false,decennale_valide:false,rc_pro_deposee:false,nb_pieces:0}],
    // r4 : un problème signalé reçoit N2 par défaut (audit du 23/10) ; r5 est déjà pris en charge, r3 requalifié mineur.
    retours:[{id:'r1',titre:'Exporter en CSV',nature:'idee',gravite:'N2',etat:'nouveau'},{id:'r2',titre:'Écran blanc',nature:'bug',gravite:'N1',etat:'nouveau'},{id:'r3',titre:'Bug mineur',nature:'bug',gravite:'N3',etat:'nouveau'},
     {id:'r4',titre:'Quittance illisible',nature:'bug',gravite:'N2',etat:'en_examen'},{id:'r5',titre:'Déjà pris en charge',nature:'bug',gravite:'N2',etat:'en_cours'}],
@@ -174,7 +174,7 @@ describe('Artisans en attente — lus par le client de service',()=>{
   const {db,appels}=clientDeService({artisans:[durand]});
   await lireAttentes(db,maintenant);
   const surArtisans=appels.filter(a=>a.table==='artisans');
-  expect(surArtisans.find(a=>a.methode==='select')!.arguments[0]).toBe('id,raison_sociale,siret_etat,artisan_pieces(type,expire_le,retiree_le)');
+  expect(surArtisans.find(a=>a.methode==='select')!.arguments[0]).toBe('id,raison_sociale,siret_etat,siret_registre_verifie_le,artisan_pieces(type,expire_le,retiree_le)');
   expect(surArtisans.find(a=>a.methode==='eq')!.arguments).toEqual(['statut_plateforme','en_attente']);
   expect(surArtisans.find(a=>a.methode==='order')!.arguments).toEqual(['created_at',{ascending:true}]);
   // Aucune seconde requête : pas de liste d’identifiants dans l’adresse.
@@ -182,7 +182,7 @@ describe('Artisans en attente — lus par le client de service',()=>{
  });
  it('lit décennale, RC pro et justificatifs comme la fonction SQL',async()=>{
   const {db}=clientDeService({artisans:[
-   {...durand,artisan_pieces:[
+   {...durand,siret_registre_verifie_le:'2026-09-25T10:00:00Z',artisan_pieces:[
     // décennale qui expire aujourd’hui (valide), RC pro à venir, autres justificatifs, un justificatif retiré (ignoré).
     {type:'decennale',expire_le:'2026-09-25',retiree_le:null},{type:'rc_pro',expire_le:'2026-09-26',retiree_le:null},
     {type:'kbis',expire_le:'2027-01-01',retiree_le:null},{type:'certification',expire_le:null,retiree_le:null},
@@ -201,11 +201,11 @@ describe('Artisans en attente — lus par le client de service',()=>{
   const {attentes,indisponibles}=await lireAttentes(db,maintenant);
   expect(indisponibles).toEqual([]);
   expect(attentes.artisans).toEqual([
-   {artisan_id:'a1',raison_sociale:'Plomberie Durand',siret_etat:'verifie',decennale_valide:true,rc_pro_deposee:true,nb_pieces:4},
-   {artisan_id:'a2',raison_sociale:'Élec Martin',siret_etat:'non_verifie',decennale_valide:false,rc_pro_deposee:false,nb_pieces:2},
-   {artisan_id:'a3',raison_sociale:'Peinture Roux',siret_etat:'invalide',decennale_valide:false,rc_pro_deposee:false,nb_pieces:0},
-   {artisan_id:'a4',raison_sociale:'Sols Petit',siret_etat:'non_verifie',decennale_valide:false,rc_pro_deposee:false,nb_pieces:0},
-   {artisan_id:'a5',raison_sociale:'Toitures Blanc',siret_etat:'verifie',decennale_valide:false,rc_pro_deposee:true,nb_pieces:2},
+   {artisan_id:'a1',raison_sociale:'Plomberie Durand',siret_etat:'verifie',registre_confirme:true,pieces_administratives_completes:false,decennale_valide:true,rc_pro_deposee:true,nb_pieces:4},
+   {artisan_id:'a2',raison_sociale:'Élec Martin',siret_etat:'non_verifie',registre_confirme:false,pieces_administratives_completes:false,decennale_valide:false,rc_pro_deposee:false,nb_pieces:2},
+   {artisan_id:'a3',raison_sociale:'Peinture Roux',siret_etat:'invalide',registre_confirme:false,pieces_administratives_completes:false,decennale_valide:false,rc_pro_deposee:false,nb_pieces:0},
+   {artisan_id:'a4',raison_sociale:'Sols Petit',siret_etat:'non_verifie',registre_confirme:false,pieces_administratives_completes:false,decennale_valide:false,rc_pro_deposee:false,nb_pieces:0},
+   {artisan_id:'a5',raison_sociale:'Toitures Blanc',siret_etat:'verifie',registre_confirme:false,pieces_administratives_completes:false,decennale_valide:false,rc_pro_deposee:true,nb_pieces:2},
   ]);
  });
  it('compare les échéances au jour de Paris, pas au jour UTC',async()=>{

@@ -45,6 +45,9 @@
    n'existe pas : il était transparent partout où l'écran ne le corrigeait pas. */
 .corpsEtapes { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
 @media (max-width: 640px) and (min-height: 500px) {
+  :global(html:has(.coquille-basse)):has(.pied:global(.assistant-pied), .piedEtapes) {
+    scroll-padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
   .pied:global(.assistant-pied), .piedEtapes {
     position: sticky;
     z-index: 4;
@@ -56,6 +59,9 @@
   .piedEtapes { padding: 10px 12px; }
   :global(html:has(.coquille-basse):has(.texte-lisible)) :is(.pied:global(.assistant-pied), .piedEtapes) {
     bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+  :global(html:has(.coquille-basse):has(.texte-lisible)):has(.pied:global(.assistant-pied), .piedEtapes) {
+    scroll-padding-bottom: calc(192px + env(safe-area-inset-bottom, 0px));
   }
 }
 .presentation .cadre:global(.assistant-carte) { min-width: 0; padding: 0; overflow: clip; border-radius: var(--rayon-carte); }
